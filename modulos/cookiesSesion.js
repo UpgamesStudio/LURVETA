@@ -5,7 +5,7 @@
 // vive exclusivamente en una cookie HttpOnly de host, nunca en JSON.
 const HEADER = 'x-lurveta-session';
 const nombres = { admin: 'lurveta_admin', web: 'lurveta_web', probe: 'lurveta_probe' };
-const solicita = req => req.get(HEADER) === 'cookie';
+const solicita = req => req?.get?.(HEADER) === 'cookie';
 const local = req => process.env.NODE_ENV !== 'production' && /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(req.hostname || '');
 function permitido(req, origenes = []) {
     const origin = req.get('origin');
