@@ -62,6 +62,7 @@ function crear({ secreto, usuarioOpcional, ahora = () => Date.now() } = {}) {
                 res.on('finish', () => { if (res.statusCode < 400) vaciar(); });
             return next();
         }
+        if (req.headers['x-lurveta-session'] === 'cookie') return next();
         const ttl = ttlDe(req.path);
         if (!ttl) return next();
         const quien = usuarioDe(req);
