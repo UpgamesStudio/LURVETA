@@ -19,7 +19,7 @@
     let u = destino(input);
     if (!u) return original(input, init);
     if (oficial && u.origin === anterior) {
-      u = new URL(u.pathname + u.search, canonica);
+      const nuevo = new URL(canonica); nuevo.pathname = u.pathname; nuevo.search = u.search; u = nuevo;
       input = input instanceof Request ? new Request(u.href, input) : u.href;
     }
     const h = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
@@ -29,7 +29,9 @@
       if (!autorizada(u)) throw new Error('Origen de sesión no autorizado');
       h.delete('Authorization');
       h.set('x-lurveta-session', 'cookie'); h.set('x-lurveta-session-id', id);
-      return original(input, { ...init, headers: h, credentials: 'include', cache: 'no-store', redirect: 'error' });
+      const respuesta = await original(input, { ...init, headers: h, credentials: 'include', cache: 'no-store', redirect: 'error' });
+      if (respuesta.status === 401) { const d = await respuesta.clone().json().catch(() => ({})); if (['NO_TOKEN','SESSION_REVOKED','TOKEN_EXPIRED','TOKEN_INVALID'].includes(d.code)) { try { if (localStorage.getItem('token') === 'cookie:' + id) { localStorage.removeItem('token'); localStorage.removeItem('user_admin'); } } catch (_) {} } }
+      return respuesta;
     }
     return original(input, init);
   };
@@ -41,7 +43,7 @@
       const a = await original(u.origin + '/auth/cookie-probe', op);
       if (!a.ok) return false;
       const b = await original(u.origin + '/auth/cookie-probe', op);
-      return b.ok && (await b.json()).disponible === true;
+      const d = b.ok ? await b.json() : {}; return d.disponible === true && d.versionWeb === 2;
     } catch (_) { return false; }
   }
   window.UG_SESION = Object.freeze({ marcador, probar, opciones: id => ({ credentials: 'include', cache: 'no-store', redirect: 'error', headers: { 'x-lurveta-session': 'cookie', ...(id ? { 'x-lurveta-session-id': id } : {}) } }) });

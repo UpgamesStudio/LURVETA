@@ -32,6 +32,7 @@ const PRECACHE_URLS = [
     '/public/lurveta-portada.js?v=2',
     '/public/portada/inicio-oscuro.webp',
     '/public/upgames-anuncios-aislados.js',
+    '/public/ug-session.js?v=1',
     '/public/upgames-app.css',
     '/public/upgames-estilo.css',
     '/public/upgames-cyber.css',

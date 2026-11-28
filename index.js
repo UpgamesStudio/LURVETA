@@ -1325,7 +1325,7 @@ const live = require('./rutas/live').registrar(app, server, {
     estaSuspendido: u => adminPanel.estaSuspendido(u), getPayPalAccessToken,
 });
 // Lurveta RACING (games/monoplaza): mejoras y cosméticos con UpCoins y salas multijugador (Socket.IO /apexgp)
-require('./rutas/apexgp').registrar(app, { verificarToken, Usuario, LiveTx: live.LiveTx, io: live.io, logger, JWT_SECRET, estaSuspendido: u => adminPanel.estaSuspendido(u) });
+require('./rutas/apexgp').registrar(app, { verificarToken, Usuario, LiveTx: live.LiveTx, io: live.io, logger, JWT_SECRET, validarSesion, estaSuspendido: u => adminPanel.estaSuspendido(u) });
 // Lurveta Studio: IA en la nube (fotos → modelo 3D completo con TRELLIS; necesita HF_TOKEN)
 require('./rutas/studio').registrar(app, { verificarToken, logger });
 

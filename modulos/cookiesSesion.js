@@ -40,9 +40,9 @@ function proteger(origenes) {
 function registrarPrueba(app) {
     app.post('/auth/cookie-probe', (req, res) => {
         if (!solicita(req)) return res.status(400).json({ success: false });
-        if (leer(req, 'probe') === '1') { borrar(req, res, 'probe'); return res.json({ success: true, disponible: true }); }
+        if (leer(req, 'probe') === '1') { borrar(req, res, 'probe'); return res.json({ success: true, disponible: true, versionWeb: 2 }); }
         escribir(req, res, 'probe', '1', 30);
-        res.json({ success: true, disponible: false });
+        res.json({ success: true, disponible: false, versionWeb: 2 });
     });
 }
 function leerSocket(req) {

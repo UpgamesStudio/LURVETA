@@ -103,6 +103,7 @@ function registrar(app, server, deps) {
         maxHttpBufferSize: 64 * 1024,     // SDP/ICE caben de sobra; nada de archivos
     });
 
+    const credencialesSocket = new WeakMap();
     io.use(async (socket, next) => {
         const auth = socket.handshake.auth || {};
         let token = auth.token;
@@ -113,7 +114,7 @@ function registrar(app, server, deps) {
         const { datos } = await validarSesion(token);
         socket.data.usuario = datos?.usuario || null;
         // Nunca se devuelve la credencial en un evento al navegador.
-        if (datos) socket.data.tokenSesion = token;
+        if (datos) credencialesSocket.set(socket, token);
         next();
     });
 
@@ -231,7 +232,7 @@ function registrar(app, server, deps) {
         const yo = () => socket.data.usuario;
         socket.data.lives = new Set();
         if (yo()) {
-            const token = socket.data.tokenSesion;
+            const token = credencialesSocket.get(socket);
             let comprobacion;
             const comprobar = () => {
                 comprobacion ??= validarSesion(token).finally(() => { comprobacion = undefined; });

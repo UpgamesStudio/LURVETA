@@ -103,7 +103,7 @@ const r2 = n => Math.round(n * 100) / 100;
 const LIVERY_MAX = 50000;      // librea propia compartida en la sala (JPEG en base64)
 
 function registrar(app, deps) {
-    const { verificarToken, Usuario, LiveTx, io, logger, JWT_SECRET, estaSuspendido } = deps;
+    const { verificarToken, Usuario, LiveTx, io, logger, JWT_SECRET, estaSuspendido, validarSesion } = deps;
     const Perfil = mongoose.models.ApexPerfil || mongoose.model('ApexPerfil', PerfilSchema);
     const Tiempo = mongoose.models.ApexTiempo || mongoose.model('ApexTiempo', TiempoSchema);
     const Mundial = mongoose.models.ApexMundial || mongoose.model('ApexMundial', MundialSchema);
@@ -398,11 +398,26 @@ function registrar(app, deps) {
     const rid = c => `apex:${c}`;
     const emparejador = new A.Emparejador();
 
-    ns.use((socket, next) => {
-        const t = socket.handshake.auth?.token;
+    ns.use(async (socket, next) => {
+        const auth = socket.handshake.auth || {};
+        let t = auth.token;
+        if (auth.cookie === true) {
+            const cookie = require('../modulos/cookiesSesion').leerSocket(socket.request);
+            t = cookie && auth.sesionId && jwt.decode(cookie)?.jti === auth.sesionId ? cookie : undefined;
+        }
         socket.data.usuario = null;
         if (t && typeof t === 'string' && t.length > 20) {
-            try { const u = jwt.verify(t, JWT_SECRET).usuario; if (u && !estaSuspendido(u)) socket.data.usuario = u; } catch (_) { /* invitado */ }
+            try {
+                const { datos } = await validarSesion(t);
+                if (datos?.usuario) socket.data.usuario = datos.usuario;
+            } catch (_) { /* invitado */ }
+        }
+        if (socket.data.usuario) {
+            let pendiente;
+            const revisar = () => pendiente ||= validarSesion(t).finally(() => { pendiente = undefined; });
+            socket.use(async (_packet, continuar) => { try { if ((await revisar()).datos) continuar(); else socket.disconnect(true); } catch (_) { socket.disconnect(true); } });
+            const timer = setInterval(async () => { try { if (!(await revisar()).datos) socket.disconnect(true); } catch (_) { socket.disconnect(true); } }, 30000).unref();
+            socket.once('disconnect', () => clearInterval(timer));
         }
         next();
     });
