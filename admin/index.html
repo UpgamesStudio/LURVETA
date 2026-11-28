@@ -1471,10 +1471,45 @@ async function api(path, { method = 'GET', body, auth = true, raw = false } = {}
 // Respuesta correcta o error con su código HTTP (un 500 no es una lista vacía)
 const okD = r => { if (!r.ok) throw Object.assign(new Error(String(r.status)), { status: r.status }); return r.d; };
 
-function om(id) { $(id).classList.add('on'); document.body.style.overflow = 'hidden'; }
-function cm(id) { $(id).classList.remove('on'); if (!document.querySelector('.modal.on')) document.body.style.overflow = ''; if (id === 'mVideo') $('mvBox').innerHTML = ''; }
+const modalFocus = new Map();
+function modalTop() { return [...document.querySelectorAll('.modal.on')].at(-1); }
+function syncModalInert() {
+  const top = modalTop(), turno = $('turno'), app = $('app');
+  app.inert = !turno.hidden || !!top;
+  turno.inert = !!top;
+  document.querySelectorAll('.modal.on').forEach(m => { m.inert = m !== top; });
+  document.body.style.overflow = top || !turno.hidden ? 'hidden' : '';
+}
+function om(id) {
+  const m = $(id); if (!m.classList.contains('on')) modalFocus.set(id, document.activeElement);
+  m.classList.add('on'); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.tabIndex = -1; syncModalInert(); m.focus({ preventScroll: true });
+}
+function cm(id) {
+  const m = $(id), abierto = m.classList.contains('on'), foco = modalFocus.get(id);
+  m.classList.remove('on'); m.inert = false; modalFocus.delete(id); syncModalInert();
+  if (id === 'mVideo') $('mvBox').innerHTML = '';
+  if (abierto && foco?.isConnected && !foco.closest('[inert]')) foco.focus({ preventScroll: true });
+  else if (abierto && modalTop()) modalTop().focus({ preventScroll: true });
+  else if (abierto && !$('turno').hidden) $('turno').querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+}
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) cm(m.id); }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.querySelectorAll('.modal.on').forEach(m => cm(m.id)); closeMenu(); $('nxDock')?.classList.remove('open'); } });
+document.addEventListener('keydown', e => {
+  const top = modalTop();
+  if (e.key === 'Tab' && top) {
+    const lista = [...top.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')].filter(el => el.getClientRects().length && !el.closest('[inert]'));
+    const primero = lista[0], ultimo = lista.at(-1);
+    if (!primero) { e.preventDefault(); top.focus(); }
+    else if (!lista.includes(document.activeElement) || (e.shiftKey && document.activeElement === primero) || (!e.shiftKey && document.activeElement === ultimo)) {
+      e.preventDefault(); (e.shiftKey ? ultimo : primero).focus();
+    }
+  }
+  if (e.key !== 'Escape') return;
+  if (top) { e.preventDefault(); e.stopImmediatePropagation(); cm(top.id); return; }
+  if ($('cmd').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); cmdCerrar(); return; }
+  if (!$('turno').hidden) { e.preventDefault(); e.stopImmediatePropagation(); tnCerrar(); return; }
+  closeMenu(); $('nxDock')?.classList.remove('open');
+}, true);
 
 // ─────────── Login ───────────
 let usePin = false;
@@ -1942,7 +1977,7 @@ function cmdAbrir() { if (!S.admin) return; $('cmd').classList.add('on'); $('cmd
 function cmdCerrar() { $('cmd').classList.remove('on'); }
 function cmdHacer(i) { const o = cmdOps[i]; cmdCerrar(); o && o.f(); }
 document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('cmd').classList.contains('on') ? cmdCerrar() : cmdAbrir(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { if (modalTop() || !$('turno').hidden) return; e.preventDefault(); $('cmd').classList.contains('on') ? cmdCerrar() : cmdAbrir(); return; }
   if (!$('cmd').classList.contains('on')) return;
   if (e.key === 'Escape') cmdCerrar();
   else if (e.key === 'ArrowDown') { e.preventDefault(); cmdSel = Math.min(cmdOps.length - 1, cmdSel + 1); cmdPintar(); }
@@ -3574,17 +3609,20 @@ function tnBoton() {
 async function tnAbrir() {
   if (!S.admin || !tnPuede()) return;
   closeMenu?.();
-  TN.abierto = true; $('turno').hidden = false; document.body.style.overflow = 'hidden';
+  TN.focoAnterior = document.activeElement;
+  TN.abierto = true; $('turno').hidden = false; syncModalInert();
   try { sessionStorage.removeItem('ug_tn_off'); } catch (_) {}
-  tnPintar(true);
+  tnPintar(true); $('turno').querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
   if (can(['revision', 'contenido']) && !D.sosp) { await cargarSosp(); tnPintar(true); }
   clearInterval(TN.t); TN.t = setInterval(() => { if (TN.abierto) tnPintar(); }, 1000);
 }
 function tnCerrar(ir) {
   TN.abierto = false; clearInterval(TN.t); $('turno').hidden = true;
-  if (!document.querySelector('.modal.on')) document.body.style.overflow = '';
+  syncModalInert();
   try { sessionStorage.setItem('ug_tn_off', '1'); } catch (_) {}
   if (ir) go(ir);
+  if (TN.focoAnterior?.isConnected && !TN.focoAnterior.closest('[inert]')) TN.focoAnterior.focus({ preventScroll: true });
+  TN.focoAnterior = null;
 }
 // Firma del contenido de una tarea: si cambia (enlace nuevo, reporte nuevo, monto…), las respuestas anteriores ya no valen
 function firmaContenido(it) {   // misma función que modulos/revisionIA.js
@@ -3799,7 +3837,6 @@ function tnPintar(forzar) {
   if (foco) box.querySelector(`[data-f="${foco}"]`)?.focus({ preventScroll: true });
   tnBoton();
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && TN.abierto && !document.querySelector('.modal.on')) tnCerrar(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token) sync(); });
 </script>
 </body>
