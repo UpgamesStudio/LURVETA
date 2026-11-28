@@ -11,10 +11,10 @@
  window.addEventListener('ug:tema',()=>paint(get()));
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){const m=read();paint(m);window.dispatchEvent(new CustomEvent('ug:modo',{detail:m}))}});
  window.addEventListener('pageshow',()=>paint(read()));
- const mount=()=>{const body=document.body;if(!body)return;const p=body.dataset.lvPage;if(p==='library'||document.querySelector('[data-lv-mode]'))return;
+ const mount=()=>{const body=document.body;if(!body)return;const p=body.dataset.lvPage;if(document.querySelector('[data-lv-mode]'))return;if(p==='library'){const menu=document.getElementById('pf-menu-aj');if(!menu)return;const item=document.createElement('button');item.type='button';item.className='lv-profile-mode';item.setAttribute('role','menuitem');item.dataset.lvMode='';item.addEventListener('click',()=>set(get()==='claro'?'oscuro':'claro'));menu.insertBefore(item,menu.querySelector('.peligro'));paint(get());return;}
  const b=document.createElement('button');b.type='button';b.className='lv-global-mode';b.dataset.lvMode='';b.addEventListener('click',()=>set(get()==='claro'?'oscuro':'claro'));
  // Nonintrusive fallback outside pages with stable header elements.
- const selectors={landing:'.lp-header .lp-nav',live:'.top',profile:'.top-bar',legal:'.lg-top',admin:'.top'};
+ const selectors={landing:'.lp-header .lp-header-acc',live:'.top',chats:'.side-hdr',profile:'.top-bar',legal:'.lg-top',admin:'.top'};
  const target=selectors[p]&&document.querySelector(selectors[p]);if(target)target.append(b);else{b.classList.add('lv-mode-fallback');body.append(b)}paint(get());
  };
  document.addEventListener('DOMContentLoaded',()=>{paint(read());mount()});

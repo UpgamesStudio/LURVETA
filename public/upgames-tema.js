@@ -82,6 +82,7 @@
           b.innerHTML = `<ion-icon name="${ico}" aria-hidden="true"></ion-icon>`;
         };
         pintar();
+        window.addEventListener('ug:modo', pintar);
         b.addEventListener('click', e => {
           e.stopPropagation();
           setModo(html.dataset.modo === 'claro' ? 'oscuro' : 'claro'); pintar();
