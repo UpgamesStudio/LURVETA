@@ -413,9 +413,9 @@ if (process.env.NODE_ENV === 'production' && (!JWT_REFRESH_SECRET || JWT_REFRESH
 }
 
 const { APP_URL } = config;
-const API_URL_SELF = process.env.RAILWAY_PUBLIC_DOMAIN
-    ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
-    : `http://localhost:${process.env.PORT || 10000}`;
+const API_URL_SELF = process.env.API_PUBLIC_URL || (config.NODE_ENV === 'production' && APP_URL === 'https://lurveta.com'
+    ? 'https://api.lurveta.com'
+    : process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : `http://localhost:${process.env.PORT || 10000}`);
 
 // ── EMAIL ──────────────────────────────────────────────────────────
 // Railway bloquea el SMTP (Gmail) en el plan Hobby: se envía por la API HTTPS de
@@ -837,7 +837,12 @@ const validarSesion = require('./modulos/sesiones').crear({
     estaSuspendido: usuario => adminPanel.estaSuspendido(usuario),
 });
 function tokenDePeticion(req) {
-    return /^Bearer (\S+)$/i.exec(req.headers.authorization || '')?.[1] || (cookiesSesion.solicita(req) ? cookiesSesion.leer(req, 'web') : undefined);
+    const bearer = /^Bearer (\S+)$/i.exec(req.headers.authorization || '')?.[1];
+    if (bearer) return bearer;
+    if (!cookiesSesion.solicita(req)) return undefined;
+    const token = cookiesSesion.leer(req, 'web'), esperado = req.get('x-lurveta-session-id');
+    if (esperado && jwt.decode(token)?.jti !== esperado) return undefined;
+    return token;
 }
 
 // ========== MIDDLEWARE JWT ==========

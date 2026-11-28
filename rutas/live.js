@@ -104,8 +104,16 @@ function registrar(app, server, deps) {
     });
 
     io.use(async (socket, next) => {
-        const { datos } = await validarSesion(socket.handshake.auth?.token);
+        const auth = socket.handshake.auth || {};
+        let token = auth.token;
+        if (auth.cookie === true) {
+            const cookie = require('../modulos/cookiesSesion').leerSocket(socket.request);
+            token = cookie && auth.sesionId && require('jsonwebtoken').decode(cookie)?.jti === auth.sesionId ? cookie : undefined;
+        }
+        const { datos } = await validarSesion(token);
         socket.data.usuario = datos?.usuario || null;
+        // Nunca se devuelve la credencial en un evento al navegador.
+        if (datos) socket.data.tokenSesion = token;
         next();
     });
 
@@ -223,7 +231,7 @@ function registrar(app, server, deps) {
         const yo = () => socket.data.usuario;
         socket.data.lives = new Set();
         if (yo()) {
-            const token = socket.handshake.auth.token;
+            const token = socket.data.tokenSesion;
             let comprobacion;
             const comprobar = () => {
                 comprobacion ??= validarSesion(token).finally(() => { comprobacion = undefined; });

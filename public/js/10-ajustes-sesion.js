@@ -238,6 +238,11 @@ async function pfLogout() {
     okDanger: true
   });
   if(!ok) return;
+  if (window.UG_SESION?.marcador(LS.get('token'))) {
+    try { const r = await fetch(API_URL + '/auth/cookie-logout', { method: 'POST', headers: { Authorization: 'Bearer ' + LS.get('token') } });
+      if (!r.ok && r.status !== 401) { toast('No se pudo cerrar la sesión en el servidor. Reintenta.'); return; }
+    } catch (_) { toast('No se pudo cerrar la sesión en el servidor. Reintenta.'); return; }
+  }
   ['user_admin','token','RefreshToken','user_avatar','user_verified','user_rol',
    'upgames_items_cache','upgames_users_cache'].forEach(k => LS.remove(k));
   // Limpiar los datos de la cuenta en este navegador (se conservan las preferencias del dispositivo)
