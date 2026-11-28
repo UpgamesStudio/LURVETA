@@ -413,9 +413,13 @@ function registrar(app, deps) {
             } catch (_) { /* invitado */ }
         }
         if (socket.data.usuario) {
-            let pendiente;
-            const revisar = () => pendiente ||= validarSesion(t).finally(() => { pendiente = undefined; });
-            socket.use(async (_packet, continuar) => { try { if ((await revisar()).datos) continuar(); else socket.disconnect(true); } catch (_) { socket.disconnect(true); } });
+            let pendiente, ultima = Date.now(), resultado = { datos: { usuario: socket.data.usuario } };
+            // Los paquetes de telemetría llegan 15 veces por segundo: no consultar Mongo por cada coche y frame.
+            const revisar = (forzar = false) => {
+                if (!forzar && Date.now() - ultima < 5000) return Promise.resolve(resultado);
+                return pendiente ||= validarSesion(t).then(r => { resultado = r; ultima = Date.now(); return r; }).finally(() => { pendiente = undefined; });
+            };
+            socket.use(async (packet, continuar) => { try { const telemetria = ['estado', 'estadosBots', 'reloj'].includes(packet[0]); if ((await revisar(!telemetria)).datos) continuar(); else socket.disconnect(true); } catch (_) { socket.disconnect(true); } });
             const timer = setInterval(async () => { try { if (!(await revisar()).datos) socket.disconnect(true); } catch (_) { socket.disconnect(true); } }, 30000).unref();
             socket.once('disconnect', () => clearInterval(timer));
         }
