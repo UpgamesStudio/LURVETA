@@ -215,6 +215,32 @@ app.get('/economia/mis-estadisticas', verificarToken, async (req, res) => {
     }
 });
 
+// La intención y el bloqueo se escriben juntos en el usuario. Crear por ID fijo es idempotente;
+// si el proceso cae antes de crear el documento, el recuperador termina exactamente esa solicitud.
+async function materializarRetiro(usuario, solicitud) {
+    const { id, creadoEn, monto, metodo, resumen, datosCobro, paypalEmail } = solicitud;
+    try {
+        await Pago.updateOne({ _id: id }, { $setOnInsert: { usuario, monto, metodo, resumen, datosCobro, paypalEmail, estado: 'pendiente', fecha: creadoEn, historial: [{ fecha: creadoEn, accion: 'solicitado', por: usuario, detalle: resumen }] } }, { upsert: true });
+    } catch (e) {
+        if (e.code !== 11000 || !(await Pago.exists({ _id: id, usuario }))) throw e;
+    }
+    const pago = await Pago.findOne({ _id: id, usuario });
+    if (!pago) throw new Error('No se pudo recuperar la solicitud de retiro');
+    await Usuario.updateOne({ usuario, 'solicitudPagoCreacion.id': id }, { $unset: { solicitudPagoCreacion: 1 } });
+    return pago;
+}
+async function recuperarSolicitudes() {
+    try {
+        const pendientes = await Usuario.find({ 'solicitudPagoCreacion.creadoEn': { $lte: new Date(Date.now() - 5 * 60e3) } }).select('usuario +solicitudPagoCreacion').limit(100).lean();
+        for (const u of pendientes) {
+            try { await materializarRetiro(u.usuario, u.solicitudPagoCreacion); }
+            catch (e) { logger.error('[retiros] recuperar solicitud @' + u.usuario + ': ' + e.message); }
+        }
+    } catch (e) { logger.error('[retiros] recuperar solicitudes: ' + e.message); }
+}
+setTimeout(recuperarSolicitudes, 60e3).unref();
+setInterval(recuperarSolicitudes, 5 * 60e3).unref();
+
 app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
     try {
         const usuario = await Usuario.findOne({ usuario: req.usuario });
@@ -234,18 +260,21 @@ app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
         // Reclamo atómico de la marca, y el monto se lee EN la misma operación: un doble clic creaba dos
         // solicitudes, y gastar UpCoins ganados entre la lectura y la marca dejaba un monto mayor que el saldo.
         // Con la marca puesta, upcoins.cobrar ya no toca lo ganado, así que el monto queda fijo y cubierto.
+        const intencion = { id: new mongoose.Types.ObjectId().toString(), creadoEn: new Date(), metodo: metodo.tipo, resumen: metodo.resumen, datosCobro: metodo.cifrado, paypalEmail: metodo.tipo === 'paypal' ? (usuario.paypalEmail || '') : '' };
         const marcado = await Usuario.findOneAndUpdate({ _id: usuario._id, solicitudPagoPendiente: { $ne: true }, saldo: { $gte: MIN_WITHDRAWAL }, isVerificado: true, verificadoNivel: { $gte: 1 }, emailVerificado: true, suspendido: { $ne: true }, 'cobro.actualizado': usuario.cobro?.actualizado || null, paypalEmail: usuario.paypalEmail || { $in: ['', null] }, $or: [{ 'cobro.esperaHasta': null }, { 'cobro.esperaHasta': { $lte: new Date() } }] },
-            { $set: { solicitudPagoPendiente: true } }, { new: true }).select('usuario saldo cobro paypalEmail').lean();
+            [{ $set: { solicitudPagoPendiente: true, solicitudPagoCreacion: { ...Object.fromEntries(Object.entries(intencion).map(([k, v]) => [k, { $literal: v }])), monto: '$saldo' } } }], { new: true }).select('usuario saldo cobro paypalEmail +solicitudPagoCreacion').lean();
         if (!marcado) {
             const ahora = await Usuario.findById(usuario._id).select('saldo solicitudPagoPendiente').lean();
             return res.status(400).json({ success: false, error: ahora?.solicitudPagoPendiente ? "Ya tienes una solicitud de pago pendiente" : `Necesitas al menos ${Math.round(MIN_WITHDRAWAL / 0.02)} UpCoins ganados (US$${MIN_WITHDRAWAL}) para retirar.` });
         }
         const monto = marcado.saldo;
-        const metodoFinal = cobros.metodoDe(marcado) || metodo;
-        const nuevoPago = new Pago({ usuario: usuario.usuario, monto, metodo: metodoFinal.tipo, resumen: metodoFinal.resumen, datosCobro: metodoFinal.cifrado,
-            paypalEmail: metodoFinal.tipo === 'paypal' ? (marcado.paypalEmail || '') : '', estado: 'pendiente', historial: [{ fecha: new Date(), accion: 'solicitado', por: usuario.usuario, detalle: metodoFinal.resumen }] });
-        try { await nuevoPago.save(); }
-        catch (e) { await Usuario.updateOne({ _id: usuario._id }, { $set: { solicitudPagoPendiente: false } }); throw e; }
+        const metodoFinal = metodo;
+        let nuevoPago;
+        try { nuevoPago = await materializarRetiro(usuario.usuario, marcado.solicitudPagoCreacion); }
+        catch (e) {
+            logger.error('[retiros] solicitud reservada, pendiente de recuperación: ' + e.message);
+            return res.status(503).json({ success: false, code: 'SOLICITUD_EN_RECUPERACION', error: 'Tu solicitud está reservada. El servidor terminará de registrarla; no necesitas volver a solicitarla.' });
+        }
         logger.info(`Solicitud de pago creada - @${usuario.usuario}, Monto: $${monto.toFixed(2)}`);
         res.json({ success: true, mensaje: `Solicitud enviada. Recibirás el dinero en ${metodoFinal.resumen} cuando el administrador la procese (24-72 h hábiles).`, solicitud: { monto, metodo: metodoFinal.tipo, resumen: metodoFinal.resumen, fecha: nuevoPago.fecha } });
     } catch (error) {
