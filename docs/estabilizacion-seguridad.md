@@ -80,3 +80,13 @@ evitar que una decisión vieja pise una nueva.
   pestaña «Novedades» y su marcado anterior, renombrada a «Blogs» con el feed editorial. Se actualizó el simulador
   (mismas intenciones, nuevo marcado) y ambas quedan en verde. No era un fallo de la aplicación.
 - `test/real/blog-editorial.js` pasaba en local pero no corría en CI: ya está en `pruebas-reales.yml`.
+
+
+## 7. Seguimiento de auditoría (rama stability/followup-audit-20261128)
+
+- Revisión: el permiso `revision` admite los metadatos de decisión, no la edición de contenido. Las aprobaciones guiadas exigen cuatro respuestas verdaderas y estado esperado válido; las acciones tradicionales sin metadatos mantienen su contrato. El control de reportes conserva tanto el estado que vio el administrador como el leído antes de escribir.
+- Finanzas: `procesar-pago` exige `modo` explícito. El registro `retiro_referencias` utiliza el índice único nativo de `_id` con clave método + referencia; detecta referencias históricas y conserva reservas de operaciones inciertas. No requiere modificar ni borrar registros históricos. La reserva se conserva por seguridad incluso si el retiro falla antes de completarse; una incidencia con reserva errónea requiere revisión humana, no borrado automático. Los procesos que escriban pagos deben respetar el mismo contrato; no ejecutar despliegues con versiones mixtas. El comprobante se persiste al reclamar el retiro.
+- Blogs: `blog_feed_instantaneas` guarda únicamente IDs de un ranking durante 15 minutos (índice TTL creado bajo demanda). El cursor mantiene un orden fijo entre páginas, incluso si las señales cambian; visibilidad y bloqueos se vuelven a comprobar. El usuario puede renovar el feed al caducar el cursor. Se necesita permiso de creación de colección e índice en la BD de la aplicación; probar con el mismo rol de MongoDB de producción antes de desplegar.
+- Panel: aislamiento de foco del modo turno y de los modales, Escape cierra solo la capa activa, y cambios de datos invalidan comprobaciones o datos de cobro obsoletos. Sin cambios en CSS.
+- Se amplían las pruebas de permisos, pagos concurrentes, modo obligatorio, validaciones, Escape y paginación editorial. La revisión de sintaxis no sustituye CI ni pruebas de navegador y MongoDB. No fusionar si falla alguna prueba.
+- Pendientes externos: dominio propio de API y cookies HttpOnly/CSRF, secretos de firma de Mercado Pago, estado/logs de Railway. No se modificaron DNS, credenciales ni configuración de producción. Antes de desplegar validar compatibilidad de clientes antiguos con el nuevo campo modo, permisos de colecciones, y comparar capturas reales. No ejecutar transferencias reales en QA.
