@@ -123,13 +123,13 @@ app.get('/admin/finanzas/solicitudes-pendientes', verificarAdmin, async (req, re
         const solicitudes = await Pago.find({ estado: 'pendiente' }).sort({ fecha: -1 }).lean();
         const usernames = solicitudes.map(s => s.usuario);
         const [usuariosData, juegosAgg] = await Promise.all([
-            Usuario.find({ usuario: { $in: usernames } }).select('usuario email verificadoNivel isVerificado descargasTotales').lean(),
+            Usuario.find({ usuario: { $in: usernames } }).select('usuario email verificadoNivel isVerificado descargasTotales listaNegraAdmin suspendido').lean(),
             Juego.aggregate([{ $match: { usuario: { $in: usernames }, descargasEfectivas: { $gt: 0 } } }, { $group: { _id: '$usuario', count: { $sum: 1 } } }])
         ]);
         const usuarioMap = Object.fromEntries(usuariosData.map(u => [u.usuario, u]));
         const juegosMap  = Object.fromEntries(juegosAgg.map(j => [j._id, j.count]));
         // automatico: lo que hará «registrar» con la configuración efectiva del servidor (el panel no lo adivina)
-        const solicitudesEnriquecidas = solicitudes.map(s => ({ ...s, automatico: esAutomatico(s), datosUsuario: { email: usuarioMap[s.usuario]?.email || '', verificadoNivel: usuarioMap[s.usuario]?.verificadoNivel || 0, isVerificado: usuarioMap[s.usuario]?.isVerificado || false, descargasTotales: usuarioMap[s.usuario]?.descargasTotales || 0, juegosElegibles: juegosMap[s.usuario] || 0 } }));
+        const solicitudesEnriquecidas = solicitudes.map(s => ({ ...s, automatico: esAutomatico(s), datosUsuario: { email: usuarioMap[s.usuario]?.email || '', verificadoNivel: usuarioMap[s.usuario]?.verificadoNivel || 0, isVerificado: usuarioMap[s.usuario]?.isVerificado || false, listaNegraAdmin: !!usuarioMap[s.usuario]?.listaNegraAdmin, suspendido: !!usuarioMap[s.usuario]?.suspendido, descargasTotales: usuarioMap[s.usuario]?.descargasTotales || 0, juegosElegibles: juegosMap[s.usuario] || 0 } }));
         const enRevision = await Pago.countDocuments({ estado: 'procesado' }).catch(() => 0);   // a medias o inciertos: GET /admin/finanzas/pagos-en-revision
         res.json({ success: true, solicitudes: solicitudesEnriquecidas, total: solicitudesEnriquecidas.length, enRevision });
     } catch (error) {
