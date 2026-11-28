@@ -88,6 +88,8 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       await p.waitForSelector('#app.on', { timeout: 15000 }).catch(() => {});
       await espera(2500);
       C.prueba('entra con la llave maestra', await p.evaluate(() => document.getElementById('app').classList.contains('on')));
+      const cs = (await ctx.cookies(A)).find(c => /lurveta_admin$/.test(c.name));
+      C.prueba('sesión admin HttpOnly, sin JWT en storage', !!cs?.httpOnly && await p.evaluate(() => S.token === 'sesion-cookie' && !document.cookie.includes('lurveta_admin=') && JSON.parse(sessionStorage.getItem('ugAdmin') || localStorage.getItem('ugAdmin') || '{}').t === 'sesion-cookie'));
       C.prueba('diseño L: el dueño entra directamente al turno', await p.evaluate(() => !document.getElementById('turno').hidden && document.getElementById('app').inert));
       await p.click('#turno .tn-lnk:nth-child(2)');
       C.prueba('diseño L: Ver todo el panel conserva el acceso y pausa la apertura automática', await p.evaluate(() => document.getElementById('turno').hidden && !document.getElementById('app').inert && sessionStorage.getItem('ug_tn_off') === '1'));
@@ -152,10 +154,9 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
         await p.fill('#mtNum', '13'); await p.fill('#mtV', 'PayPal: RETURNED (cuenta inexistente)'); await p.click('#mtOk'); await espera(1200);
         const caroDb = await db.collection('usuarios').findOne({ usuario: 'caro' }), pagoDb = await pagos.findOne({ _id: P.dev });
         C.prueba('con el monto exacto: +13 USD al saldo y la incidencia queda resuelta (con quién y cuándo)', caroDb.saldo === 13 && pagoDb.incidencia.estado === 'resuelta' && pagoDb.incidencia.resolucion === 'saldo_devuelto' && pagoDb.incidencia.resueltaPor === 'llave-maestra', JSON.stringify({ saldo: caroDb.saldo, inc: pagoDb.incidencia }));
-        const tok = await p.evaluate(() => S.token);
-        const otra = await fetch(`${A}/admin/finanzas/pagos/${P.dev}/resolver`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-token': tok }, body: JSON.stringify({ accion: 'restaurar', confirmo: 13 }) });
+        const otra = await p.evaluate(id => api('/admin/finanzas/pagos/' + id + '/resolver', { method: 'POST', body: { accion: 'restaurar', confirmo: 13 } }), String(P.dev));
         C.prueba('repetir la acción por la API → 409 y el saldo no cambia', otra.status === 409 && (await db.collection('usuarios').findOne({ usuario: 'caro' })).saldo === 13, otra.status);
-        const aud = await fetch(`${A}/admin/auditoria?limite=20&soloCambios=1`, { headers: { 'x-admin-token': tok } }).then(r => r.json());
+        const aud = await p.evaluate(async () => (await api('/admin/auditoria?limite=20&soloCambios=1')).d);
         C.prueba('la acción quedó en la auditoría del panel', (aud.logs || []).some(l => /resolver/.test(l.accion)), JSON.stringify((aud.logs || []).map(l => l.accion)));
         // Reportar una incidencia de un pago manual desde «Historial»
         await p.click('#pF [data-f="hist"]'); await espera(900);
@@ -236,6 +237,21 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     await pagos.deleteMany({ usuario: 'retiroqa' }); await db.collection('usuarios').deleteOne({ usuario: 'retiroqa' });
     await juegos.deleteMany({ usuario: 'retiroqa' }); await db.collection('reportes').deleteMany({ juegoId: J.normal });
     await juegos.updateOne({ _id: J.normal }, { $set: { reportes: 0 }, $unset: { reportesDesglose: 1 } });
+    const hCookie = { Origin: web.url, 'x-lurveta-session': 'cookie', 'Content-Type': 'application/json' };
+    const co = await fetch(A + '/admin/auth/login', { method: 'POST', headers: hCookie, body: JSON.stringify({ pin: PIN }) });
+    const coData = await co.json(), cred = co.headers.get('set-cookie') || '', jar = cred.split(';')[0];
+    C.prueba('login cookie no entrega JWT a JavaScript', co.ok && coData.sesionCookie === true && !coData.adminToken && /HttpOnly/i.test(cred));
+    C.prueba('cookie sin cabecera deliberada no autentica', (await fetch(A + '/admin/auth/me', { headers: { Origin: web.url, Cookie: jar } })).status === 401);
+    C.prueba('cookie autenticada con origen autorizado', (await fetch(A + '/admin/auth/me', { headers: { ...hCookie, Cookie: jar } })).status === 200);
+    C.prueba('logout cookie revoca credencial y rechaza reutilización', (await fetch(A + '/admin/auth/logout', { method: 'POST', headers: { ...hCookie, Cookie: jar } })).ok && (await fetch(A + '/admin/auth/me', { headers: { ...hCookie, Cookie: jar } })).status === 401);
+    const huerfano = await db.collection('usuarios').insertOne({ usuario: 'huerfanoqa', email: 'huerfanoqa@t.test', saldo: 27, solicitudPagoPendiente: true, updatedAt: ahora });
+    const casos = await adm('GET', '/admin/finanzas/recuperacion');
+    const caso = casos.d.casos?.find(x => x.id === String(huerfano.insertedId));
+    C.prueba('recuperación detecta bloqueo sin documento', !!caso);
+    const intento = await adm('POST', '/admin/finanzas/recuperacion/' + huerfano.insertedId, { version: caso?.version, evidencia: 'Comprobé que no existe transferencia en el registro de pruebas', sinEnvio: true });
+    const uRec = await db.collection('usuarios').findOne({ _id: huerfano.insertedId });
+    C.prueba('desbloqueo auditado no mueve saldo', intento.s === 200 && uRec.saldo === 27 && !uRec.solicitudPagoPendiente && await db.collection('retiro_recuperaciones').countDocuments({ usuario: 'huerfanoqa', estado: 'liberado' }) === 1);
+    await db.collection('usuarios').deleteOne({ _id: huerfano.insertedId });
     const sesionRevocable = (await (await fetch(A + '/admin/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN }) })).json()).adminToken;
     const revHeaders = { 'x-admin-token': sesionRevocable };
     const salida = await fetch(A + '/admin/auth/logout', { method: 'POST', headers: revHeaders });
