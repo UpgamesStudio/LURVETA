@@ -240,8 +240,10 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     const hCookie = { Origin: web.url, 'x-lurveta-session': 'cookie', 'Content-Type': 'application/json' };
     const co = await fetch(A + '/admin/auth/login', { method: 'POST', headers: hCookie, body: JSON.stringify({ pin: PIN }) });
     const coData = await co.json(), cred = co.headers.get('set-cookie') || '', jar = cred.split(';')[0];
+    hCookie['x-lurveta-session-id'] = coData.sesionId;
     C.prueba('login cookie no entrega JWT a JavaScript', co.ok && coData.sesionCookie === true && !coData.adminToken && /HttpOnly/i.test(cred));
     C.prueba('cookie sin cabecera deliberada no autentica', (await fetch(A + '/admin/auth/me', { headers: { Origin: web.url, Cookie: jar } })).status === 401);
+    C.prueba('cookie de otra pestaña no cambia la identidad', (await fetch(A + '/admin/auth/me', { headers: { ...hCookie, Cookie: jar, 'x-lurveta-session-id': 'otra' } })).status === 401);
     C.prueba('cookie autenticada con origen autorizado', (await fetch(A + '/admin/auth/me', { headers: { ...hCookie, Cookie: jar } })).status === 200);
     C.prueba('logout cookie revoca credencial y rechaza reutilización', (await fetch(A + '/admin/auth/logout', { method: 'POST', headers: { ...hCookie, Cookie: jar } })).ok && (await fetch(A + '/admin/auth/me', { headers: { ...hCookie, Cookie: jar } })).status === 401);
     const huerfano = await db.collection('usuarios').insertOne({ usuario: 'huerfanoqa', email: 'huerfanoqa@t.test', saldo: 27, solicitudPagoPendiente: true, updatedAt: ahora });
