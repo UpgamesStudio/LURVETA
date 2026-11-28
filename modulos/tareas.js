@@ -47,7 +47,7 @@ function iniciarJobsAutomaticos() {
     async function resetearReportesOnline() {
         try {
             const hace48h = new Date(Date.now() - 48 * 60 * 60 * 1000);
-            const resultado = await Juego.updateMany({ linkStatus: 'online', reportes: { $gt: 0 }, updatedAt: { $lte: hace48h } }, { $set: { reportes: 0 } });
+            const resultado = await Juego.updateMany({ linkStatus: 'online', reportes: { $gt: 0 }, updatedAt: { $lte: hace48h }, $expr: { $lte: [{ $ifNull: ['$reportesDesglose.malware', 0] }, { $ifNull: ['$revisionReportes.malware', 0] }] } }, { $set: { reportes: 0 } });
             if (resultado.modifiedCount > 0) logger.info(`JOB 3 Reportes: ${resultado.modifiedCount} juegos reseteados`);
         } catch (err) { logger.error(`JOB 3 Error: ${err.message}`); }
     }
