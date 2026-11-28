@@ -206,6 +206,27 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     const tok = (await (await fetch(A + '/admin/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN }) })).json()).adminToken;
     const adm = async (mt, r, body) => { const x = await fetch(A + r, { method: mt, headers: { 'Content-Type': 'application/json', 'x-admin-token': tok }, body: body ? JSON.stringify(body) : undefined }); return { s: x.status, d: await x.json().catch(() => ({})) }; };
     const sol = (await adm('GET', '/admin/finanzas/solicitudes-pendientes')).d.solicitudes || [];
+    const jwt = require('jsonwebtoken');
+    await db.collection('usuarios').insertOne({ usuario: 'retiroqa', email: 'retiroqa@t.test', password: 'x', emailVerificado: true, isVerificado: true, verificadoNivel: 1, saldo: 21, paypalEmail: 'retiroqa@pp.test', createdAt: ahora });
+    await juegos.insertOne({ ...base, usuario: 'retiroqa', title: 'Prueba retiro real', status: 'aprobado', linkStatus: 'online', descargasEfectivas: 1 });
+    const tokenQa = jwt.sign({ usuario: 'retiroqa', sv: 0 }, 's'.repeat(40), { expiresIn: '1h' });
+    const pedir = () => fetch(A + '/economia/solicitar-pago', { method: 'POST', headers: { Authorization: 'Bearer ' + tokenQa } });
+    const solicitudes = await Promise.all([pedir(), pedir()]);
+    const estados = solicitudes.map(x => x.status);
+    const retiroQa = await pagos.find({ usuario: 'retiroqa' }).toArray();
+    const cuentaQa = await db.collection('usuarios').findOne({ usuario: 'retiroqa' });
+    C.prueba('dos solicitudes concurrentes crean un único retiro y limpian la intención durable', estados.filter(x => x === 200).length === 1 && retiroQa.length === 1 && retiroQa[0].monto === 21 && cuentaQa.solicitudPagoPendiente && !cuentaQa.solicitudPagoCreacion, JSON.stringify(estados));
+    const reportar = () => fetch(A + '/items/report/' + J.normal, { method: 'PUT', headers: { Authorization: 'Bearer ' + tokenQa, 'Content-Type': 'application/json' }, body: JSON.stringify({ motivo: 'caido' }) });
+    const reportados = await Promise.all([reportar(), reportar(), reportar()]);
+    const estadosRep = reportados.map(x => x.status);
+    C.prueba('reportes concurrentes admiten solo uno', estadosRep.filter(x => x === 200).length === 1 && estadosRep.filter(x => x === 429).length === 2, JSON.stringify(estadosRep));
+    const publico = await (await fetch(A + '/items/reportes/' + J.normal)).json();
+    const privado = await adm('GET', '/admin/items/' + J.normal + '/reportes');
+    C.prueba('identidades de reportantes solo visibles al equipo autorizado', publico.reportes?.length === 1 && !('usuarioReportante' in publico.reportes[0]) && privado.s === 200 && privado.d.reportes?.[0]?.usuarioReportante === 'retiroqa');
+    // Limpiar únicamente las fixtures de este escenario aislado antes de las pruebas del turno.
+    await pagos.deleteMany({ usuario: 'retiroqa' }); await db.collection('usuarios').deleteOne({ usuario: 'retiroqa' });
+    await juegos.deleteMany({ usuario: 'retiroqa' }); await db.collection('reportes').deleteMany({ juegoId: J.normal });
+    await juegos.updateOne({ _id: J.normal }, { $set: { reportes: 0 }, $unset: { reportesDesglose: 1 } });
     const sesionRevocable = (await (await fetch(A + '/admin/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN }) })).json()).adminToken;
     const revHeaders = { 'x-admin-token': sesionRevocable };
     const salida = await fetch(A + '/admin/auth/logout', { method: 'POST', headers: revHeaders });
