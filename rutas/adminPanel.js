@@ -157,11 +157,10 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
 
     // jti de sesiones cerradas con "Salir" (las demás caducan a las 8 h o
     // al subir adminSesionVer desde "Cerrar sesiones")
-    const revocadas = new Map();
-    setInterval(() => {
-        const lim = Date.now() - SESION_MS;
-        for (const [k, t] of revocadas) if (t < lim) revocadas.delete(k);
-    }, 60 * 60 * 1000).unref();
+    const Revocada = mongoose.models.AdminSesionRevocada || mongoose.model('AdminSesionRevocada', new mongoose.Schema({
+        _id: String, expira: { type: Date, expires: 0 },
+    }, { collection: 'admin_sesiones_revocadas' }));
+    // La revocación se consulta en cada petición; un reinicio o una segunda instancia no recuperan un token cerrado.
 
     // Rol actual de una cuenta, cacheado 15 s para no ir a la BD en cada clic
     const cacheRol = new Map();
@@ -196,7 +195,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
         let p;
         try { p = jwt.verify(token, ADMIN_SECRET); }
         catch (e) { return { status: 401, error: e.name === 'TokenExpiredError' ? 'Sesión admin expirada' : 'Sesión admin inválida' }; }
-        if (!p.adm || (p.jti && revocadas.has(p.jti))) return { status: 401, error: 'Sesión admin cerrada' };
+        if (!p.adm || (p.jti && await Revocada.exists({ _id: p.jti }))) return { status: 401, error: 'Sesión admin cerrada' };
         if (p.adm === '__pin__') return { admin: { usuario: 'llave-maestra', rol: 'owner', permisos: CLAVES.slice(), jti: p.jti, exp: p.exp } };
         const r = await rolDe(p.adm);
         if (!r) return { status: 401, error: 'Tu cuenta ya no tiene acceso al panel' };
@@ -340,12 +339,16 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
     });
 
     app.post('/admin/auth/logout', async (req, res) => {
+        let p;
+        try { p = jwt.verify(req.headers['x-admin-token'] || '', ADMIN_SECRET); } catch (_) { return res.json({ success: true, message: 'Sesión cerrada' }); }
         try {
-            const p = jwt.verify(req.headers['x-admin-token'] || '', ADMIN_SECRET);
-            if (p.jti) revocadas.set(p.jti, Date.now());
+            if (p.jti) await Revocada.updateOne({ _id: p.jti }, { $setOnInsert: { expira: new Date(p.exp * 1000) } }, { upsert: true });
             registrarLog({ admin: p.adm === '__pin__' ? 'llave-maestra' : p.adm, rol: p.rol, accion: 'LOGOUT', estado: 200, ip: req.ip });
-        } catch (_) {}
-        res.json({ success: true, message: 'Sesión cerrada' });
+            res.json({ success: true, message: 'Sesión cerrada' });
+        } catch (e) {
+            logger.error('[admin] no se pudo persistir la revocación: ' + e.message);
+            res.status(503).json({ success: false, error: 'No se pudo revocar la sesión en el servidor' });
+        }
     });
 
     // ══════════════ EQUIPO (solo dueño) ══════════════
