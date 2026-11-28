@@ -212,14 +212,15 @@ app.put("/admin/items/:id", verificarAdmin, [
         // El flujo guiado tiene un contrato estricto; las ediciones tradicionales sin metadatos conservan su API.
         const guiado = ['esperado', 'comprobaciones', 'resolverReportes'].some(k => Object.prototype.hasOwnProperty.call(req.body, k));
         if (guiado) {
-            const e = req.body.esperado;
-            const campos = condicionesEsperadas(e);
-            if (!e || typeof e !== 'object' || Array.isArray(e) || !campos.status || !campos.linkStatus ||
-                Object.keys(e).some(k => !Object.prototype.hasOwnProperty.call(campos, k)))
-                return res.status(422).json({ success: false, code: 'ESTADO_REQUERIDO', error: 'Recarga la tarea antes de decidir: falta su estado anterior válido.' });
             if (updates.status === 'aprobado' &&
                 (!Array.isArray(req.body.comprobaciones) || req.body.comprobaciones.length !== 4 || req.body.comprobaciones.some(v => v !== true)))
                 return res.status(422).json({ success: false, code: 'CONTRADICCION', error: 'Confirma las cuatro comprobaciones antes de aprobar.' });
+            const e = req.body.esperado;
+            const campos = condicionesEsperadas(e);
+            if (!e || typeof e !== 'object' || Array.isArray(e) || !Object.keys(campos).length ||
+                ((updates.status === 'aprobado' || req.body.resolverReportes === true) && (!campos.status || !campos.linkStatus)) ||
+                Object.keys(e).some(k => !Object.prototype.hasOwnProperty.call(campos, k)))
+                return res.status(422).json({ success: false, code: 'ESTADO_REQUERIDO', error: 'Recarga la tarea antes de decidir: falta su estado anterior válido.' });
             if (req.body.resolverReportes !== undefined && (req.body.resolverReportes !== true ||
                 (updates.status !== 'rechazado' && updates.linkStatus !== 'caido') ||
                 updates.status === 'aprobado' || updates.linkStatus === 'online' || updates.reportes !== undefined))
