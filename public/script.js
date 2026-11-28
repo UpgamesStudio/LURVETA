@@ -6626,7 +6626,7 @@ function ecoRenderPubStats() {
     const r = await fetch(API_URL + ruta, { method: metodo, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(data ? { 'Content-Type': 'application/json' } : {}) }, body: data ? JSON.stringify(data) : undefined });
     const d = await r.json();
-    if (!r.ok || d.success === false) throw new Error(d.error || 'No se pudo completar. Inténtalo de nuevo.');
+    if (!r.ok || d.success === false) throw Object.assign(new Error(d.error || 'No se pudo completar. Inténtalo de nuevo.'), { code: d.code });
     return d;
   }
 
@@ -6752,7 +6752,7 @@ function ecoRenderPubStats() {
       const d = await api('/blogs/descubrir?' + q);
       s.ids = [...new Set([...s.ids, ...d.entradas.map(guardarEntrada)])];
       s.siguiente = d.siguiente; s.cargado = true;
-    } catch (e) { s.error = e.message || 'No se pudo cargar el feed.'; }
+    } catch (e) { if (e.code === 'CURSOR_CADUCADO' && s.siguiente) { s.siguiente = null; s.cargado = false; s.ids = []; s.error = 'El feed se actualizó. Pulsa Reintentar para cargarlo de nuevo.'; } else s.error = e.message || 'No se pudo cargar el feed.'; }
     finally { s.cargando = false; if (clave() === k) pintar(); }
   }
 
