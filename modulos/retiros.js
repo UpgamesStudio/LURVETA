@@ -81,8 +81,10 @@ async function finalizar({ Pago, Usuario }, pago, set = {}, por = '') {
  * hecha por el admin). Devuelve { codigo, ... }.
  */
 async function procesar({ Pago, Usuario }, id, { enviar = null, notas = '', referencia = '', por = '' } = {}) {
+    // Guardar el comprobante al reclamar, no después de descontar: sobrevive a un fallo a mitad de operación.
+    const refManual = !enviar && referencia ? String(referencia).slice(0, 120) : '';
     const pago = await Pago.findOneAndUpdate({ _id: id, estado: 'pendiente' },
-        { $set: { estado: 'procesado', procesadoEn: new Date(), revision: '' }, $push: pushHist(evento('procesando', por, enviar ? 'PayPal automático' : 'manual')) }, { new: true });
+        { $set: { estado: 'procesado', procesadoEn: new Date(), revision: '', ...(refManual ? { referencia: refManual } : {}) }, $push: pushHist(evento('procesando', por, enviar ? 'PayPal automático' : 'manual')) }, { new: true });
     if (!pago) {
         const existe = await Pago.exists({ _id: id });
         return fallo(existe ? 409 : 404, existe ? 'Este pago ya fue procesado (o se está procesando)' : 'Pago no encontrado');
