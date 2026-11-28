@@ -212,6 +212,7 @@ app.use(helmet({
 }));
 
 const allowedOrigins = config.ALLOWED_ORIGINS;
+const cookiesSesion = require('./modulos/cookiesSesion');
 
 const opcionesCors = {
     origin: (origin, callback) => {
@@ -225,11 +226,12 @@ const opcionesCors = {
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-token']
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-token', cookiesSesion.HEADER, 'x-lurveta-session-id']
 };
 // El preflight usa la misma lista (antes respondía «*» a cualquier origen)
 app.options('*', cors(opcionesCors));
 app.use(cors(opcionesCors));
+app.use(cookiesSesion.proteger(allowedOrigins.filter(o => /^https:\/\//i.test(o) || (config.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(o)))));
 
 // Los listados públicos no llevan el enlace de descarga (solo la página puente lo entrega): modulos/sinEnlace.js
 // La antigua categoría de copias de consola («ROM») ya no existe: no se puede publicar ni pasar una publicación a ella
@@ -318,6 +320,7 @@ app.use('/auth/register', rateLimit({
 app.use('/items/add', createLimiter);
 app.use('/economia/validar-descarga', downloadValidationLimiter);
 app.use(generalLimiter);
+cookiesSesion.registrarPrueba(app);
 
 app.use((req, res, next) => {
     const token = tokenDePeticion(req);
@@ -823,16 +826,18 @@ const Story = mongoose.model('Story', StorySchema);
 // robado seguía sirviendo 30 días aunque cambiaras la contraseña).
 const origenWeb = new URL(config.APP_URL).origin;
 const firmarToken = (u, req) => {
-    const web = req?.userTokenData?.web === true || [origenWeb, 'https://lurveta.com', 'https://www.lurveta.com'].includes(req?.get('origin'));
-    return jwt.sign({ usuario: u.usuario, sv: u.sesionVer || 0, ...(web ? { web: true } : {}) }, JWT_SECRET, { expiresIn: web ? '24h' : '30d' });
+    const web = cookiesSesion.solicita(req) || req?.userTokenData?.web === true || [origenWeb, 'https://lurveta.com', 'https://www.lurveta.com'].includes(req?.get('origin'));
+    return jwt.sign({ usuario: u.usuario, sv: u.sesionVer || 0, ...(web ? { web: true } : {}), ...(cookiesSesion.solicita(req) ? { jti: crypto.randomBytes(16).toString('hex'), cookie: true } : {}) }, JWT_SECRET, { expiresIn: web ? '24h' : '30d' });
 };
+const SesionWebRevocada = mongoose.models.SesionWebRevocada || mongoose.model('SesionWebRevocada', new mongoose.Schema({ _id: String, expira: { type: Date, expires: 0 } }, { collection: 'web_sesiones_revocadas' }));
 const validarSesion = require('./modulos/sesiones').crear({
+    revocada: jti => SesionWebRevocada.exists({ _id: jti }),
     secreto: JWT_SECRET,
     buscarCuenta: usuario => Usuario.findOne({ usuario }).select('sesionVer suspendido').lean(),
     estaSuspendido: usuario => adminPanel.estaSuspendido(usuario),
 });
 function tokenDePeticion(req) {
-    return /^Bearer (\S+)$/i.exec(req.headers.authorization || '')?.[1];
+    return /^Bearer (\S+)$/i.exec(req.headers.authorization || '')?.[1] || (cookiesSesion.solicita(req) ? cookiesSesion.leer(req, 'web') : undefined);
 }
 
 // ========== MIDDLEWARE JWT ==========
@@ -1155,6 +1160,12 @@ require('./rutas/tarjetas')({ Juego, Pago, Usuario, app, body, config, paypalPay
 // El nombre se guarda en minúsculas, así "Pepe" y "pepe" son la MISMA cuenta.
 // Solo a-z, 0-9 y _ (evita nombres casi idénticos con espacios, puntos o
 // letras de otros alfabetos que se ven iguales, ej. "pеpe" con е cirílica).
+// Sesión web opcional. Los clientes heredados conservan Bearer hasta migrar su transporte completo.
+app.get('/auth/cookie-session', verificarToken, (req, res) => res.json({ success: true, usuario: req.usuario }));
+app.post('/auth/cookie-logout', verificarToken, async (req, res, next) => {
+    if (!cookiesSesion.solicita(req) || !req.userTokenData.cookie || !req.userTokenData.jti) return res.status(400).json({ success: false, error: 'Se requiere sesión de cookie' });
+    try { await SesionWebRevocada.updateOne({ _id: req.userTokenData.jti }, { $setOnInsert: { expira: new Date(req.userTokenData.exp * 1000) } }, { upsert: true }); cookiesSesion.borrar(req, res, 'web'); res.json({ success: true }); } catch (e) { next(e); }
+});
 const { errorNombreUsuario, mensajeDuplicado } = require('./rutas/auth')({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Limites, RegistroPendiente, Usuario, app, bcrypt, body, crypto, correoPermitido, emailVerifTemplate, firmarToken, gamification, gmailLegacyEmail, logger, sendEmail, twoFactor, validationResult });   // Autenticación: registro, login y sesión
 
 // ==========================================

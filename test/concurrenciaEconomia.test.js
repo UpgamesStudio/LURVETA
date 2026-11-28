@@ -294,6 +294,22 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.strictEqual(await saldo('carrera-confirmar'), 0);
             assert.strictEqual((await Pago.findById(p._id).lean()).estado, 'completado');
         });
+        await test('retiro histórico pendiente ya descontado no vuelve a enviar dinero', async () => {
+            const p = await retiro('historicoqa', 15);
+            await Retiros.descontar(Usuario, p);
+            const rep = await Retiros.recuperarHistoricos({ Pago, Usuario }, null, 100);
+            assert.ok(rep.revisados >= 1);
+            const q = await Pago.findById(p._id).lean();
+            assert.strictEqual(q.estado, 'procesado');
+            assert.strictEqual(q.recuperacionHistorica, true);
+            let envios = 0;
+            const enviar = async () => { envios++; return { batchId: 'NO' }; };
+            assert.strictEqual((await Retiros.procesar({ Pago, Usuario }, p._id, { enviar })).codigo, 409);
+            assert.strictEqual((await Retiros.reconciliar({ Pago, Usuario }, p._id, 'reintentar', { enviar })).codigo, 409);
+            assert.strictEqual((await Retiros.reconciliar({ Pago, Usuario }, p._id, 'anular')).codigo, 409);
+            assert.strictEqual(envios, 0);
+            assert.strictEqual(await saldo('historicoqa'), 0);
+        });
         await test('confirmar monto requiere un número válido y exacto', async () => {
             for (const valor of [undefined, null, '', 'abc', NaN, Infinity, true, [], {}, 11, 13]) assert.strictEqual(Retiros.montoConfirmado(valor, 12), false);
             for (const valor of [12, '12', '12.00']) assert.strictEqual(Retiros.montoConfirmado(valor, 12), true);

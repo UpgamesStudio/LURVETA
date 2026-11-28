@@ -808,15 +808,15 @@ body::before{opacity:.45}body::after{display:none}
 #turno button{font-family:inherit;cursor:pointer}
 #turno a{color:inherit}
 #turno :focus-visible{outline:2px solid #0F7B4A;outline-offset:2px}
-.tn-cab{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 32px;background:rgba(255,255,255,.94);border-bottom:1px solid #E3E5E0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tn-cab{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 32px;background:#fff;border-bottom:1px solid #E3E5E0}
 .tn-marca{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
 .tn-marca i{width:26px;height:26px;border-radius:8px;background:#101412;color:#fff;display:grid;place-items:center;font-size:13px;font-style:normal}
 .tn-rol{height:28px;padding:0 12px;border-radius:999px;background:#E3F2EA;color:#0F7B4A;font-size:13px;font-weight:700;display:inline-flex;align-items:center}
-.tn-cab nav{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:14px;color:#5A625E}
+.tn-cab nav{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:14px;color:#5A625E}
 .tn-lnk{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;color:#5A625E;font-size:14px;font-weight:500}
 .tn-lnk:hover{color:#101412}
 .tn-pausa{height:36px;padding:0 14px;border-radius:999px;border:1px solid #E3E5E0;background:#fff;color:#101412;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.tn-cuerpo{width:100%;max-width:1240px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:22px}
+.tn-cuerpo{width:100%;max-width:1240px;margin:0 auto;padding:28px 32px 40px;display:flex;flex-direction:column;gap:22px}
 .tn-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 .tn-top small{display:block;font-size:14px;color:#5A625E;margin-bottom:4px}
 .tn-top h1{margin:0;font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
@@ -839,9 +839,10 @@ body::before{opacity:.45}body::after{display:none}
 .tn-pill.warn{background:#FDF1DC;color:#9A5B00}.tn-pill.bad{background:#FBE7E3;color:#B1361F}.tn-pill.ok{background:#E3F2EA;color:#0F7B4A}.tn-pill.mut{background:#F0F1EE;color:#5A625E}
 .tn-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;background:#EEF0EC}
 .tn-tit{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
+.tn-meta{display:flex;flex-direction:column;gap:6px}
 .tn-sub{font-size:14px;color:#5A625E}
 .tn-acc{display:flex;flex-wrap:wrap;gap:8px}
-.tn-acc a,.tn-acc button{flex:1 1 160px;height:40px;border-radius:10px;border:1px solid #E3E5E0;background:#fff;color:#101412;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600}
+.tn-acc a,.tn-acc button{flex:1 1 auto;height:40px;border-radius:10px;border:1px solid #E3E5E0;background:#fff;color:#101412;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600}
 .tn-acc a:hover,.tn-acc button:hover{border-color:#C9CDC6}
 .tn-nx{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:#F4F5F2;font-size:13.5px;line-height:1.5;color:#5A625E}
 .tn-nx>svg{flex:none;color:#0F7B4A;margin-top:2px}
@@ -854,6 +855,10 @@ body::before{opacity:.45}body::after{display:none}
 .tn-h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .tn-h3 h3{margin:0;font-size:18px;font-weight:600}
 .tn-h3 small{font-size:13px;color:#5A625E}
+.tn-h3 .tn-explica{border:0;background:none;padding:2px 0;color:#0F7B4A;font-size:13px;font-weight:600;text-align:right}
+.tn-h3 .tn-explica:hover{text-decoration:underline}
+.tn-ayuda{margin:0;padding:12px 14px;border-radius:12px;background:#F4F5F2;font-size:13.5px;color:#5A625E;line-height:1.5}
+.tn-ayuda[hidden]{display:none}
 .tn-pasos{margin:0;padding:0;list-style:none}
 .tn-paso{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #E3E5E0}
 .tn-paso:last-child{border-bottom:0}
@@ -874,8 +879,8 @@ body::before{opacity:.45}body::after{display:none}
 .tn-chip{height:28px;padding:0 12px;border-radius:999px;border:0;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
 .tn-chip.si{background:#E3F2EA;color:#0F7B4A}.tn-chip.no{background:#FBE7E3;color:#B1361F}
 .tn-dec{display:flex;flex-wrap:wrap;gap:10px;padding-top:14px;border-top:1px solid #E3E5E0}
-.tn-dec button{height:50px;border-radius:12px;font-size:15px;font-weight:600}
-.tn-ok{flex:2 1 220px;border:0;background:#0F7B4A;color:#fff;font-size:16px!important}
+.tn-dec button{min-height:50px;padding:10px 12px;border-radius:12px;font-size:15px;font-weight:600;white-space:normal}
+.tn-ok{flex:2 1 200px;border:0;background:#0F7B4A;color:#fff;font-size:16px!important}
 .tn-ok.mal{background:#C2412D}
 .tn-ok:disabled{background:#C9CDC6;color:#fff;cursor:not-allowed}
 .tn-rech{flex:1 1 140px;border:1px solid #E3E5E0;background:#fff;color:#B1361F}
@@ -1454,13 +1459,38 @@ let toastT;
 function toast(msg, type = '') { const t = $('toast'); t.className = type; t.textContent = msg; void t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
 function cp(t) { if (!t) return; navigator.clipboard?.writeText(t).then(() => toast('📋 Copiado')).catch(() => {}); }
 
+const COOKIE_ADMIN = 'sesion-cookie'; // marcador local, no es una credencial
+function fetchAdmin(url, init = {}) {
+  const headers = new Headers(init.headers || {});
+  if (headers.get('x-admin-token') === COOKIE_ADMIN) {
+    headers.delete('x-admin-token');
+    headers.set('x-lurveta-session', 'cookie');
+    if (S.cookieId) headers.set('x-lurveta-session-id', S.cookieId);
+  }
+  const destino = new URL(url, location.href);
+  if (headers.has('x-lurveta-session')) {
+    if (destino.origin !== new URL(API).origin) return Promise.reject(new Error('Origen no autorizado'));
+    return fetch(destino.href, { ...init, headers, credentials: 'include', cache: 'no-store', redirect: 'error' });
+  }
+  return fetch(url, { ...init, headers });
+}
+async function probarCookieAdmin() {
+  try {
+    const opciones = { method: 'POST', headers: { 'x-lurveta-session': 'cookie' }, signal: AbortSignal.timeout(5000) };
+    const a = await fetchAdmin(API + '/auth/cookie-probe', opciones);
+    if (!a.ok) return false;
+    const b = await fetchAdmin(API + '/auth/cookie-probe', opciones);
+    return b.ok && (await b.json()).disponible === true;
+  } catch (_) { return false; }
+}
 const PEND = new Set();   // peticiones en vuelo: se cancelan al cerrar sesión
-async function api(path, { method = 'GET', body, auth = true, raw = false } = {}) {
+async function api(path, { method = 'GET', body, auth = true, raw = false, cookie = false } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (auth && S.token) headers['x-admin-token'] = S.token;
+  if (cookie) headers['x-lurveta-session'] = 'cookie';
   const gen = S.gen, ctl = new AbortController(); PEND.add(ctl);
   try {
-    const r = await fetch(API + path, { method, headers, body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined, signal: ctl.signal });
+    const r = await fetchAdmin(API + path, { method, headers, body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined, signal: ctl.signal });
     let d = null; const txt = await r.text();
     try { d = JSON.parse(txt); } catch (_) { d = raw ? txt : {}; }
     if (gen !== S.gen) throw new Error('401');   // la sesión cambió mientras tanto: esta respuesta no repuebla nada
@@ -1531,9 +1561,10 @@ $('lgForm').addEventListener('submit', async e => {
   if (usePin ? !body.pin : (!body.email || !body.password)) { err.textContent = 'Completa los campos'; return; }
   btn.disabled = true; btn.textContent = 'Verificando…'; err.textContent = '';
   try {
-    const { d } = await api('/admin/auth/login', { method: 'POST', body, auth: false });
-    if (d.success && d.adminToken) {
-      guardarSesion(d.adminToken, d.admin, d.expiraEn, $('lgRec').checked);
+    const cookie = await probarCookieAdmin();
+    const { d } = await api('/admin/auth/login', { method: 'POST', body: { ...body, recordar: $('lgRec').checked }, auth: false, cookie });
+    if (d.success && (d.sesionCookie || d.adminToken)) {
+      guardarSesion(d.sesionCookie ? COOKIE_ADMIN : d.adminToken, d.admin, d.expiraEn, $('lgRec').checked, d.sesionId);
       $('lgPass').value = ''; $('lgPin').value = ''; $('lgCode').value = '';
       await entrar();
     } else {
@@ -1546,16 +1577,22 @@ $('lgForm').addEventListener('submit', async e => {
 });
 
 function store(rec) { return rec ? localStorage : sessionStorage; }
-function guardarSesion(token, admin, exp, rec) {
-  S.token = token; S.admin = admin; S.exp = exp || Date.now() + 8 * 3600e3;
-  try { sessionStorage.removeItem('ugAdmin'); localStorage.removeItem('ugAdmin'); store(rec).setItem('ugAdmin', JSON.stringify({ t: token, e: S.exp })); } catch (_) {}
+function guardarSesion(token, admin, exp, rec, sesionId) {
+  S.token = token; S.cookieId = sesionId || null; S.admin = admin; S.exp = exp || Date.now() + 8 * 3600e3;
+  try { sessionStorage.removeItem('ugAdmin'); localStorage.removeItem('ugAdmin'); store(rec).setItem('ugAdmin', JSON.stringify({ t: token, e: S.exp, ...(sesionId ? { i: sesionId } : {}) })); } catch (_) {}
 }
-function leerSesion() { try { const v = JSON.parse(sessionStorage.getItem('ugAdmin') || localStorage.getItem('ugAdmin') || 'null'); if (v && v.e > Date.now()) return v; } catch (_) {} return null; }
+function leerSesion() { try { const v = JSON.parse(sessionStorage.getItem('ugAdmin') || localStorage.getItem('ugAdmin') || 'null'); if (v && v.e > Date.now() && (v.t !== COOKIE_ADMIN || v.i)) return v; } catch (_) {} return null; }
 
 async function logout(msg) {
-  if (S.token) fetch(API + '/admin/auth/logout', { method: 'POST', headers: { 'x-admin-token': S.token }, keepalive: true }).catch(() => {});
+  if (S.cerrando) return; S.cerrando = true;
+  if (S.token) {
+    try {
+      const r = await fetchAdmin(API + '/admin/auth/logout', { method: 'POST', headers: { 'x-admin-token': S.token }, keepalive: true, signal: AbortSignal.timeout(5000) });
+      if (!r.ok) msg = 'No se confirmó el cierre remoto. No compartas este dispositivo y vuelve a intentarlo.';
+    } catch (_) { msg = 'No se confirmó el cierre remoto. No compartas este dispositivo y vuelve a intentarlo.'; }
+  }
   S.gen++; PEND.forEach(c => c.abort()); PEND.clear();
-  S.token = null; S.admin = null;
+  S.token = null; S.cookieId = null; S.admin = null;
   try { sessionStorage.removeItem('ugAdmin'); localStorage.removeItem('ugAdmin'); sessionStorage.removeItem('ug_tn_off'); if (msg) sessionStorage.setItem('ugAdminMsg', String(msg).slice(0, 200)); } catch (_) {}
   Object.values(timers).forEach(t => { clearInterval(t); clearTimeout(t); });
   if (TN) { TN.abierto = false; clearInterval(TN.t); }
@@ -1580,10 +1617,15 @@ async function entrar() {
   $('meAv').textContent = (S.admin.usuario || 'A')[0].toUpperCase();
   $('hola').textContent = `Hola, ${S.admin.usuario} 👋`;
   buildNav(); tnBoton();
-  if (!isOwner() && tnPuede()) { let off = null; try { off = sessionStorage.getItem('ug_tn_off'); } catch (_) {} if (!off) setTimeout(tnAbrir, 400); }
-  setTimeout(() => infRevisarMes().catch(() => {}), 2500);
   const h = (location.hash || '').slice(1);
-  go(NAV.some(n => n.id === h && navOk(n)) ? h : inicioDeRol());
+  // El diseño L es la entrada de trabajo para todos los roles habilitados, incluido el dueño.
+  // Los enlaces explícitos a secciones siguen abriendo el panel completo, y pausar se respeta en la sesión.
+  let turnoPausado = false; try { turnoPausado = sessionStorage.getItem('ug_tn_off') === '1'; } catch (_) {}
+  const rutaSeccion = NAV.some(n => n.id === h && navOk(n));
+  const abrirTurno = tnPuede() && (h === 'turno' || (!turnoPausado && (!rutaSeccion || h === 'dash')));
+  go(rutaSeccion ? h : inicioDeRol());
+  if (abrirTurno) tnAbrir();
+  setTimeout(() => infRevisarMes().catch(() => {}), 2500);
   sync();
   nxHist = []; nxBrief = null; $('nxMsgs').innerHTML = ''; setTimeout(() => nxBriefing(), 1200);
   clearInterval(timers.nx); timers.nx = setInterval(() => { if (!document.hidden) nxBriefing(); }, 10 * 60e3);
@@ -1885,7 +1927,7 @@ async function loadInf() {
 }
 async function infDescargar(formato, mes = infMesSel(), silencioso = false) {
   try {
-    const r = await fetch(`${API}/admin/informes/mensual?mes=${mes}${formato === 'csv' ? '&formato=csv' : ''}`, { headers: { 'x-admin-token': S.token } });
+    const r = await fetchAdmin(`${API}/admin/informes/mensual?mes=${mes}${formato === 'csv' ? '&formato=csv' : ''}`, { headers: { 'x-admin-token': S.token } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const blob = formato === 'csv' ? await r.blob() : new Blob([JSON.stringify((await r.json()).informe, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Lurveta-informe-${mes}.${formato}`; document.body.appendChild(a); a.click(); a.remove();
@@ -2833,7 +2875,7 @@ async function empDelCosto(id) {
 async function empCSV() {
   try {
     const mes = $('empMes').value || empMesHoy();
-    const r = await fetch(`${API}/admin/empresa?mes=${mes}&formato=csv`, { headers: { 'x-admin-token': S.token } });
+    const r = await fetchAdmin(`${API}/admin/empresa?mes=${mes}&formato=csv`, { headers: { 'x-admin-token': S.token } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `Lurveta-resultados-${mes}.csv`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Estado de resultados descargado', 'ok');
@@ -2843,7 +2885,7 @@ async function empRespaldo() {
   if (!confirm('Se descargará una copia COMPLETA de la base de datos, con datos personales y contraseñas cifradas.\n\nGuárdala en un lugar seguro y no la compartas. ¿Continuar?')) return;
   const b = $('empRespBtn'); if (b) { b.disabled = true; b.innerHTML = '<ion-icon name="hourglass-outline"></ion-icon> Generando… no cierres el panel'; }
   try {
-    const r = await fetch(`${API}/admin/empresa/respaldo`, { method: 'POST', headers: { 'x-admin-token': S.token } });
+    const r = await fetchAdmin(`${API}/admin/empresa/respaldo`, { method: 'POST', headers: { 'x-admin-token': S.token } });
     if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'HTTP ' + r.status); }
     const blob = await r.blob();
     // un respaldo cortado a medias no termina en }} : no se guarda como si fuera válido
@@ -3129,10 +3171,11 @@ function rFin() {
     el.innerHTML = lista.length ? lista.map(p => `<div class="card fin-c"><div class="pay-h"><div><b class="fin-u">@${esc(p.usuario)}</b><div class="row" style="gap:6px;margin-top:4px">${p.revision === 'incierto' ? '<span class="tag t-warn">Resultado desconocido</span>' : '<span class="tag t-info">A medias</span>'}${ppTag(p.paypal?.estado)}</div></div><div class="pay-m">${money(p.monto)}</div></div>
       ${finKv(p, `<div><small>Procesado</small><span>${fhora(p.procesadoEn)}</span></div>`)}${p.notas ? `<p class="small muted" style="margin:0 0 10px">${esc(p.notas)}</p>` : ''}${finHist(p)}
       <div class="fin-acts">${p.payoutBatchId ? `<button class="btn sm info" onclick="finRecon('${p._id}','consultar')"><ion-icon name="search-outline"></ion-icon> Consultar PayPal</button>` : ''}
-        ${p.metodo === 'paypal' && p.paypalEmail ? `<button class="btn sm" onclick="finRecon('${p._id}','reintentar')" title="Mismo lote: PayPal no paga dos veces"><ion-icon name="refresh-outline"></ion-icon> Reintentar (mismo lote)</button>` : ''}
+        ${!p.recuperacionHistorica && p.metodo === 'paypal' && p.paypalEmail ? `<button class="btn sm" onclick="finRecon('${p._id}','reintentar')" title="Mismo lote: PayPal no paga dos veces"><ion-icon name="refresh-outline"></ion-icon> Reintentar (mismo lote)</button>` : ''}
         <button class="btn sm ok" onclick="finRecon('${p._id}','confirmar')"><ion-icon name="checkmark-done-outline"></ion-icon> Verifiqué: sí llegó</button>
-        <button class="btn sm bad" onclick="finRecon('${p._id}','anular')"><ion-icon name="arrow-undo-outline"></ion-icon> Verifiqué: no salió</button></div></div>`).join('')
+        ${p.recuperacionHistorica ? '<span class="tag t-warn">Descuento previo: no reenviar ni anular</span>' : `<button class="btn sm bad" onclick="finRecon('${p._id}','anular')"><ion-icon name="arrow-undo-outline"></ion-icon> Verifiqué: no salió</button>`}</div></div>`).join('')
       : '<div class="empty"><ion-icon name="shield-checkmark-outline"></ion-icon>Ningún retiro en revisión</div>';
+    if (isOwner()) el.insertAdjacentHTML('beforeend', finPanelRecuperacion());
     return;
   }
   const abiertas = lista.filter(p => p.incidencia?.estado === 'abierta'), cerradas = lista.filter(p => p.incidencia?.estado !== 'abierta');
@@ -3152,6 +3195,31 @@ function rFin() {
     + `<p class="small muted" style="margin-top:12px">Detección: ${FIN.auto ? 'payouts automáticos activos: se revisan en PayPal cada 6 h y al consultar; también entran por el webhook si se suscriben los eventos PAYMENT.PAYOUTS-ITEM.*.' : 'los payouts automáticos están apagados: las incidencias se abren a mano desde «Historial» con la evidencia.'}</p>`;
 }
 const finLuego = async () => { await loadFin(); if (pF === 'pend') { await sync(); } };
+function finPanelRecuperacion() {
+  const r = FIN.recuperacion;
+  return `<div class="card"><div class="row"><b>Recuperación de bloqueos históricos</b><button class="btn sm" onclick="finRecuperar()">Consultar bloqueos</button></div>
+    <p class="small muted">Solo para el dueño. No devuelve dinero ni crea otro retiro: libera una marca sin documento únicamente después de verificar que no hubo envío.</p>
+    ${r?.error ? `<p class="small">${esc(r.error)}</p>` : r ? `${r.casos.map(u => `<div class="row"><span>@${esc(u.usuario)}</span><button class="btn sm" onclick="finLiberar('${esc(u.id)}')">Revisar y liberar</button></div>`).join('') || '<p class="small muted">No se encontraron bloqueos en este lote.</p>'}${r.siguiente ? '<button class="btn sm" onclick="finRecuperar(true)">Siguiente lote</button>' : ''}` : ''}</div>`;
+}
+async function finRecuperar(mas = false) {
+  if (!isOwner()) return;
+  const cursor = mas ? FIN.recuperacion?.siguiente : null;
+  try {
+    const { ok, d } = await api('/admin/finanzas/recuperacion' + (cursor ? '?despues=' + encodeURIComponent(cursor) : ''));
+    FIN.recuperacion = ok ? d : { error: d.error || 'No se pudo consultar' };
+    if (view === 'pays' && pF === 'revi') rFin();
+  } catch (_) {}
+}
+function finLiberar(id) {
+  if (!isOwner()) return;
+  const u = FIN.recuperacion?.casos?.find(x => x.id === id); if (!u) return;
+  txtModal({ t: 'Resolver bloqueo de @' + u.usuario, s: 'Comprueba el historial y el proveedor. Confirma únicamente si NO hubo una transferencia asociada a este bloqueo. No se modificará el saldo.', l: 'Evidencia de la comprobación (mín. 20 caracteres)', ok: 'Verifiqué: liberar bloqueo', cls: 'btn ok', fn: async evidencia => {
+    if (evidencia.trim().length < 20) return toast('Registra evidencia suficiente', 'err');
+    const { ok, d } = await api('/admin/finanzas/recuperacion/' + id, { method: 'POST', body: { version: u.version, evidencia, sinEnvio: true } });
+    toast(ok ? d.mensaje : d.error || 'Error', ok ? '' : 'err');
+    if (ok) cm('mTxt'); await finRecuperar();
+  }});
+}
 async function finRecon(id, accion) {
   const p = (FIN.revi || []).find(x => x._id === id); if (!p) return;
   const txt = { consultar: null, reintentar: `Reintentar el envío a @${p.usuario} con el MISMO lote de PayPal (no paga dos veces).`,
@@ -3249,7 +3317,7 @@ async function runEndpoints() {
     const t = performance.now(); let code = 0;
     const headers = auth ? { 'x-admin-token': S.token } : {};
     if (cuerpo) headers['Content-Type'] = 'application/json';
-    try { const r = await fetch(API + p, { method: m, headers, body: cuerpo ? JSON.stringify(cuerpo) : undefined }); code = r.status; } catch (_) { code = 0; }
+    try { const r = await fetchAdmin(API + p, { method: m, headers, body: cuerpo ? JSON.stringify(cuerpo) : undefined }); code = r.status; } catch (_) { code = 0; }
     const ms = Math.round(performance.now() - t), el = $('ep' + i); if (!el) return;
     // Algunos endpoints DEBEN rechazar sin sesión: ese código es el correcto (antes salía en rojo)
     const bien = esperado ? esperado.includes(code) : code >= 200 && code < 400;
@@ -3266,7 +3334,7 @@ async function runConsole() {
   $('cOut').textContent = 'Enviando…'; const t = performance.now();
   try {
     const h = { 'Content-Type': 'application/json' }; if ($('cAuth').checked) h['x-admin-token'] = S.token;
-    const r = await fetch(API + p, { method: m, headers: h, body });
+    const r = await fetchAdmin(API + p, { method: m, headers: h, body });
     const txt = await r.text(), ms = Math.round(performance.now() - t);
     $('cMeta').innerHTML = `<span class="tag ${r.ok ? 't-ok' : 't-bad'}">${r.status}</span> ${ms} ms · ${(txt.length / 1024).toFixed(1)} KB`;
     try { $('cOut').textContent = JSON.stringify(JSON.parse(txt), null, 2).slice(0, 60000); } catch (_) { $('cOut').textContent = txt.slice(0, 20000); }
@@ -3520,7 +3588,7 @@ async function loadAudit(more) {
 (async () => {
   try { const m = sessionStorage.getItem('ugAdminMsg'); if (m) { sessionStorage.removeItem('ugAdminMsg'); $('lgErr').textContent = m; } } catch (_) {}
   const s = leerSesion();
-  if (s) { S.token = s.t; S.exp = s.e; try { await entrar(); } catch (_) {} }
+  if (s) { S.token = s.t; S.cookieId = s.i || null; S.exp = s.e; try { await entrar(); } catch (_) {} }
   else setTimeout(() => $('lgEmail').focus(), 200);
 })();
 
@@ -3747,12 +3815,12 @@ async function tnDatosCobro(id) {
     tnPrefill(actual); TN.cobro[id] = d; tnPintar(true);
   } catch (_) {}
 }
-function tnTarjeta(t) {
+function tnTarjeta(t, numero) {
   const j = t.it, enlace = esc(safeUrl(j.link) || '#');
   const verEnlace = `<a href="${enlace}" target="_blank" rel="noopener noreferrer">${tnSvg(TN_IC.link, 15)}Abrir enlace</a>`;
   if (t.tipo === 'pag') {
     const du = j.datosUsuario || {}, c = TN.cobro[j._id], L = { email: 'Email', celular: 'Celular', cuenta: 'Cuenta', titular: 'Titular' };
-    return `<div class="tn-eti"><span>RETIRO</span><span class="tn-pill ${j.automatico ? 'ok' : 'mut'}">${j.automatico ? 'PayPal automático' : 'Pago manual'}</span><span class="tn-pill mut">${esc(fdate(j.fecha || j.createdAt))}</span></div>
+    return `<div class="tn-eti"><span>TAREA ${numero} · RETIRO</span><span class="tn-pill ${j.automatico ? 'ok' : 'mut'}">${j.automatico ? 'PayPal automático' : 'Pago manual'}</span><span class="tn-pill mut">${esc(fdate(j.fecha || j.createdAt))}</span></div>
       <div class="tn-monto">${money(j.monto)}</div>
       <div><h2 class="tn-tit">@${esc(j.usuario)}</h2><div class="tn-sub">${esc(j.resumen || ('PayPal · ' + (j.paypalEmail || '—')))}</div></div>
       ${du.listaNegraAdmin ? '<span class="tn-pill bad">🚫 Usuario en lista negra: revisa antes de pagar</span>' : ''}
@@ -3776,9 +3844,9 @@ function tnTarjeta(t) {
     const s = j.sospecha || {};
     extra = `<div class="tn-nx">${tnSvg(TN_IC.ver, 18)}<div><b>Coincide con ${esc(s.juego || 'un juego comercial')}.</b>${(s.motivos || []).length ? `<ul class="tn-lista">${s.motivos.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</div></div>`;
   }
-  return `<div class="tn-eti"><span>${esc(TN_COLAS[t.tipo][0].toUpperCase())}</span>${cab}</div>
+  return `<div class="tn-eti"><span>TAREA ${numero} · ${esc(TN_COLAS[t.tipo][0].toUpperCase())}</span>${cab}</div>
     <img class="tn-img" src="${esc(thumb(j))}" alt="Portada de ${esc(j.title)}" onerror="this.src='${PH}'">
-    <div><h2 class="tn-tit">${esc(j.title || 'Sin título')}</h2><div class="tn-sub">${esc(j.category || 'General')} · @${esc(j.usuario)}${j.descargasEfectivas ? ' · ' + num(j.descargasEfectivas) + ' descargas' : ''}</div></div>
+    <div class="tn-meta"><h2 class="tn-tit">${esc(j.title || 'Sin título')}</h2><div class="tn-sub">${esc(j.category || 'General')} · @${esc(j.usuario)}${j.descargasEfectivas ? ' · ' + num(j.descargasEfectivas) + ' descargas' : ''}</div></div>
     <div class="tn-acc">${verEnlace}<a href="../?id=${encodeURIComponent(j._id)}" target="_blank" rel="noopener noreferrer">${tnSvg(TN_IC.ojo, 15)}Ver como usuario</a></div>
     ${extra}`;
 }
@@ -3798,10 +3866,16 @@ function tnPasos(t) {
     rep: 'Limpiar los reportes la deja online. Marcarla como caída la oculta hasta que el creador la arregle. Los reportes quedan en el historial y la tarea vuelve si llega uno nuevo.',
     ver: 'La decisión queda en la auditoría y el creador recibe un aviso.',
     pag: t.it.automatico ? 'El envío por PayPal es único: si PayPal no confirma, el retiro pasa a «En revisión» y no se vuelve a enviar.' : 'Registrar el pago lo marca como enviado a tu nombre y te pide el número de comprobante.' }[t.tipo];
-  return `<div class="tn-h3"><h3>Revisa en ${pasos.length} pasos</h3><small>${r.filter(v => v !== undefined).length} de ${r.length}</small></div>
-    <ol class="tn-pasos">${items}</ol>
+  return `<div class="tn-h3"><h3>Revisa en ${pasos.length} pasos</h3><button type="button" class="tn-explica" data-f="explica" aria-controls="tnAyuda" aria-expanded="false" onclick="tnAlternarAyuda(this)">¿Por qué estos pasos?</button></div>
+    <p class="tn-ayuda" id="tnAyuda" hidden>Las comprobaciones protegen a los usuarios y creadores. Nexus aporta evidencia, pero tú confirmas cada paso; las decisiones y operaciones quedan sujetas a los permisos y validaciones del servidor. <button type="button" class="tn-explica" onclick="tnCerrar('ayuda')">Abrir guía completa</button></p>
+    <ol class="tn-pasos" aria-label="${r.filter(v => v !== undefined).length} de ${r.length} pasos respondidos">${items}</ol>
     <div class="tn-dec"><button type="button" id="tnOk" data-f="ok" class="tn-ok${d.mal ? ' mal' : ''}" ${d.off ? 'disabled' : ''} onclick="tnHacer()">${esc(d.txt)}</button>${rech}<button type="button" class="tn-salta" data-f="salta" onclick="tnSaltar()">Saltar por ahora</button></div>
     <p class="tn-pie">${esc(pie)}</p>`;
+}
+function tnAlternarAyuda(btn) {
+  const panel = $('tnAyuda'); if (!panel) return;
+  panel.hidden = !panel.hidden;
+  btn.setAttribute('aria-expanded', String(!panel.hidden));
 }
 function tnPintar(forzar) {
   const box = $('turno'); if (!box || !TN.abierto) return;
@@ -3828,6 +3902,8 @@ function tnPintar(forzar) {
   const h1 = L.length ? `${L.length} tarea${L.length === 1 ? '' : 's'} · empieza por la más urgente` : est.listo ? 'Todo al día' : est.mal.length ? 'No se pudo comprobar tus tareas' : 'Cargando tus tareas…';
   const vacio = est.listo ? ['No tienes tareas pendientes', 'Cuando llegue algo a tus colas aparecerá aquí, ordenado por urgencia.'] : est.mal.length ? ['No se pudo comprobar si hay tareas', 'No es que la cola esté vacía: el servidor no respondió. Reintenta en un momento.'] : ['Cargando tus tareas…', 'Comprobando tus colas.'];
   const scroll = box.scrollTop, foco = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+  const ayudaAbierta = !!$('tnAyuda') && !$('tnAyuda').hidden && box.dataset.tarea === TN.k;
+  box.dataset.tarea = TN.k || '';
   box.innerHTML = `<header class="tn-cab"><span class="tn-marca"><i>L</i>Lurveta · Turno</span><span class="tn-rol">${esc(rol)}</span>
     <nav><button type="button" class="tn-lnk" onclick="tnCerrar('ayuda')">${tnSvg(TN_IC.libro, 16)}Guía del panel</button><button type="button" class="tn-lnk" onclick="tnCerrar()">${tnSvg(TN_IC.grid, 16)}Ver todo el panel</button>
     <button type="button" class="tn-pausa" onclick="tnCerrar()">${tnSvg(TN_IC.pausa, 14)}Pausar turno</button></nav></header>
@@ -3836,9 +3912,10 @@ function tnPintar(forzar) {
       ${total ? `<div class="tn-prog" aria-label="Progreso del turno"><div><i style="width:${Math.round(hechas / total * 100)}%"></i></div><span>${hechas} de ${total}</span></div>` : ''}</div>
     ${aviso}
     <div class="tn-colas">${colas}</div>
-    ${t ? `<div class="tn-zona"><section class="tn-caja">${tnTarjeta(t)}</section><section class="tn-caja pasos">${tnPasos(t)}</section></div>`
+    ${t ? `<div class="tn-zona"><section class="tn-caja">${tnTarjeta(t, hechas + 1)}</section><section class="tn-caja pasos">${tnPasos(t)}</section></div>`
       : `<div class="tn-vacio">${tnSvg(TN_IC.check, 40, 2)}<h2>${vacio[0]}</h2><p>${vacio[1]}</p><button type="button" onclick="${est.mal.length ? 'sync(true)' : 'tnCerrar()'}">${est.mal.length ? 'Reintentar' : 'Ver todo el panel'}</button></div>`}
   </div>`;
+  if (ayudaAbierta && $('tnAyuda')) tnAlternarAyuda(box.querySelector('.tn-h3 .tn-explica'));
   box.scrollTop = scroll;
   if (foco) box.querySelector(`[data-f="${foco}"]`)?.focus({ preventScroll: true });
   tnBoton();

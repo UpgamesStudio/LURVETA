@@ -189,7 +189,7 @@ function isApiRequest(url) {
 const API_PUBLICA = [/^\/items\/?$/, /^\/items\/[0-9a-f]{24}$/i, /^\/items\/user\/[\w.-]+$/, /^\/usuarios\/(perfil-publico|stats-seguimiento)\/[\w.-]+$/,
     /^\/auth\/users\/public$/, /^\/comentarios\/[0-9a-f]{24}$/i, /^\/tienda\/catalogo$/, /^\/blogs\/comunidad\/(feed|publicaciones\/[0-9a-f]{24})$/i];
 function apiPublica(request) {
-    if (request.headers.has('Authorization') || request.headers.has('x-admin-token') || request.credentials === 'include') return false;
+    if (request.headers.has('Authorization') || request.headers.has('x-admin-token') || request.headers.has('x-lurveta-session') || request.credentials === 'include') return false;
     return API_PUBLICA.some(r => r.test(new URL(request.url).pathname));
 }
 // El servidor también decide: private/no-store o una cookie en la respuesta → no se guarda
