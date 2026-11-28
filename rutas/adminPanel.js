@@ -141,6 +141,13 @@ function normalizarPermisos(u) {
 
 function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SECRET, logger, twoFactor, authLimiter }) {
     const ADMIN_SECRET = JWT_SECRET + '_ADMIN';
+    const cookies = require('../modulos/cookiesSesion');
+    const tokenAdmin = req => req.headers['x-admin-token'] || (cookies.solicita(req) ? cookies.leer(req, 'admin') : undefined);
+    function entregarAdmin(req, res, sesion) {
+        if (!cookies.solicita(req)) return sesion;
+        cookies.escribir(req, res, 'admin', sesion.adminToken, SESION_MS / 1000, req.body?.recordar !== false);
+        return { sesionCookie: true, expiraEn: sesion.expiraEn, expiresIn: sesion.expiresIn };
+    }
 
     const AdminLog = mongoose.models.AdminLog || mongoose.model('AdminLog', new mongoose.Schema({
         admin:   { type: String, index: true },
@@ -232,7 +239,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
 
     const verificarAdmin = async (req, res, next) => {
         try {
-            const s = await sesionDesdeToken(req.headers['x-admin-token']);
+            const s = await sesionDesdeToken(tokenAdmin(req));
             if (!s.admin) return res.status(s.status).json({ success: false, error: s.error });
             const adm = s.admin;
             const negar = (error, extra = {}) => {
@@ -297,7 +304,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
                     return res.status(401).json({ success: false, error: PIN ? 'PIN incorrecto' : 'La llave maestra no está configurada (ADMIN_PIN)' });
                 }
                 registrarLog({ admin: 'llave-maestra', rol: 'owner', accion: 'LOGIN pin', estado: 200, ip });
-                return res.json({ success: true, ...firmarSesion({ usuario: '__pin__', rol: 'owner' }), admin: infoAdmin({ usuario: 'llave-maestra', rol: 'owner', permisos: CLAVES }) });
+                return res.json({ success: true, ...entregarAdmin(req, res, firmarSesion({ usuario: '__pin__', rol: 'owner' })), admin: infoAdmin({ usuario: 'llave-maestra', rol: 'owner', permisos: CLAVES }) });
             }
 
             const id = String(email || '').toLowerCase().trim();
@@ -321,7 +328,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             }
             registrarLog({ admin: adm.usuario, rol: adm.rol, accion: 'LOGIN', estado: 200, ip });
             logger.info(`Sesión admin: @${adm.usuario} (${adm.rol}) - IP: ${ip}`);
-            res.json({ success: true, ...firmarSesion(adm), admin: infoAdmin(adm) });
+            res.json({ success: true, ...entregarAdmin(req, res, firmarSesion(adm)), admin: infoAdmin(adm) });
         } catch (e) {
             logger.error(`[admin login] ${e.message}`);
             res.status(500).json({ success: false, error: 'Error al iniciar sesión' });
@@ -330,7 +337,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
 
     app.get('/admin/auth/verify', async (req, res) => {
         try {
-            const s = await sesionDesdeToken(req.headers['x-admin-token']);
+            const s = await sesionDesdeToken(tokenAdmin(req));
             if (!s.admin) return res.status(s.status).json({ success: false, error: s.error });
             res.json({ success: true, message: 'Sesión activa' });
         } catch (e) { logger.error('[admin] verificar sesión: ' + e.message); res.status(503).json({ success: false, error: 'No se pudo comprobar la sesión' }); }
@@ -342,10 +349,11 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
 
     app.post('/admin/auth/logout', async (req, res) => {
         let p;
-        try { p = jwt.verify(req.headers['x-admin-token'] || '', ADMIN_SECRET); } catch (_) { return res.json({ success: true, message: 'Sesión cerrada' }); }
+        try { p = jwt.verify(tokenAdmin(req) || '', ADMIN_SECRET); } catch (_) { if (cookies.solicita(req)) cookies.borrar(req, res, 'admin'); return res.json({ success: true, message: 'Sesión cerrada' }); }
         try {
             if (p.jti) await Revocada.updateOne({ _id: p.jti }, { $setOnInsert: { expira: new Date(p.exp * 1000) } }, { upsert: true });
             registrarLog({ admin: p.adm === '__pin__' ? 'llave-maestra' : p.adm, rol: p.rol, accion: 'LOGOUT', estado: 200, ip: req.ip });
+            if (cookies.solicita(req)) cookies.borrar(req, res, 'admin');
             res.json({ success: true, message: 'Sesión cerrada' });
         } catch (e) {
             logger.error('[admin] no se pudo persistir la revocación: ' + e.message);
