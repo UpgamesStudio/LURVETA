@@ -181,7 +181,7 @@ app.get('/admin/items/:id/analisis-ia', verificarAdmin, [param('id').isMongoId()
         const item = await Juego.findById(req.params.id).lean();
         if (!item) return res.status(404).json({ success: false, error: 'Publicación no encontrada' });
         const previo = item.analisisIA;
-        if (previo && req.query.forzar !== '1' && Date.now() - new Date(previo.fecha) < 6 * 3600e3) return res.json({ success: true, analisis: previo, cache: true });
+        if (previo && previo.version === revisionIA.VERSION_REVISION && previo.contenido === revisionIA.firmaContenido(item) && req.query.forzar !== '1' && Date.now() - new Date(previo.fecha) < 6 * 3600e3) return res.json({ success: true, analisis: previo, cache: true });
         const analisis = await revisionIA.analizar(item, { Juego, Usuario, errorLinkPublicacion, gameDetector, logger });
         // timestamps:false → no reinicia el plazo de revisión (JOB 4 usa updatedAt)
         await Juego.updateOne({ _id: item._id }, { $set: { analisisIA: analisis } }, { timestamps: false });
@@ -283,7 +283,7 @@ app.put("/admin/items/:id/reset-reports", verificarAdmin, [param('id').isMongoId
         const malware = antes.reportesDesglose?.malware || 0;
         if (malware > (antes.revisionReportes?.malware || 0) && req.body?.confirmaMalware !== true)
             return res.status(422).json({ success: false, code: 'MALWARE_SIN_REVISAR', error: `Tiene ${malware} reporte(s) de malware: revisa el archivo y confírmalo antes de dejarla online.` });
-        const filtro = { _id: req.params.id, reportes: antes.reportes || 0, ...condicionesEsperadas(req.body?.esperado) };
+        const filtro = { _id: req.params.id, ...condicionesEsperadas(req.body?.esperado), $and: [{ reportes: antes.reportes || 0 }] };
         const item = await Juego.findOneAndUpdate(filtro, { $set: { reportes: 0, linkStatus: 'online',
             revisionReportes: { estado: 'resuelta', accion: 'online', por: req.admin?.usuario || 'admin', en: new Date(), reportes: 0, malware, previos: antes.reportes || 0 } } }, { new: true });
         if (!item) return res.status(409).json({ success: false, code: 'CONFLICTO', error: 'Llegaron reportes nuevos u otro administrador ya la revisó. Se actualizó la tarea.' });
