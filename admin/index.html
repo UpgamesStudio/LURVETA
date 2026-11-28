@@ -2158,7 +2158,7 @@ async function doBulk(action) {
   const L = { aprobar: 'aprobar', online: 'marcar online', caido: 'marcar caídas', rechazar: 'rechazar', eliminar: 'ELIMINAR' };
   if (!confirm(`¿${L[action]} ${sel.size} entradas?`)) return;
   try { const { d } = await api('/admin/items/bulk-action', { method: 'PUT', body: { ids: [...sel], action } });
-    if (d.success) { toast(`✓ ${d.afectados ?? sel.size} entradas actualizadas`); toggleBulk(false); sync(); } else toast(d.error || 'Error', 'err');
+    if (d.success) { toast(`✓ ${d.afectados ?? sel.size} entradas actualizadas${d.omitidos ? ' · ' + d.omitidos + ' omitidas' : ''}`); toggleBulk(false); sync(); } else toast(d.error || 'Error', 'err');
   } catch (_) {}
 }
 
@@ -3162,7 +3162,7 @@ async function finRecon(id, accion) {
   if (!txt) return enviar();
   if (accion === 'reintentar') { if (confirm(txt)) enviar(); return; }
   txtModal({ t: accion === 'confirmar' ? 'Confirmar que llegó' : 'Anular: no salió', s: txt, l: 'Nota o comprobante (queda en el historial)', ok: accion === 'confirmar' ? 'Confirmar' : 'Anular', cls: accion === 'confirmar' ? 'btn ok' : 'btn bad',
-    fn: async nota => { if (nota.length < 6) return toast('Escribe la evidencia (mín. 6 caracteres)', 'err'); if (await enviar(nota.slice(0, 120), nota)) cm('mTxt'); } });
+    fn: async nota => { if (nota.length < 6) return toast('Escribe la evidencia (mín. 6 caracteres)', 'err'); if (await enviar(accion === 'confirmar' ? (p.referencia || nota.slice(0, 120)) : undefined, nota)) cm('mTxt'); } });
 }
 async function finPP(id, ruta) { const { ok, d } = await api(`/admin/finanzas/pagos/${id}/${ruta}`, { method: 'POST' }); toast(ok ? `PayPal: ${d.paypal?.item || d.paypal?.estado || '—'}${d.incidenciaAbierta ? ' · incidencia abierta' : ''}` : (d.error || 'Error'), ok ? '' : 'err'); loadFin(); }
 function finCancelar(id) {
