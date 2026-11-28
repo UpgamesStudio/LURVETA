@@ -234,7 +234,7 @@ app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
         // Reclamo atómico de la marca, y el monto se lee EN la misma operación: un doble clic creaba dos
         // solicitudes, y gastar UpCoins ganados entre la lectura y la marca dejaba un monto mayor que el saldo.
         // Con la marca puesta, upcoins.cobrar ya no toca lo ganado, así que el monto queda fijo y cubierto.
-        const marcado = await Usuario.findOneAndUpdate({ _id: usuario._id, solicitudPagoPendiente: { $ne: true }, saldo: { $gte: MIN_WITHDRAWAL } },
+        const marcado = await Usuario.findOneAndUpdate({ _id: usuario._id, solicitudPagoPendiente: { $ne: true }, saldo: { $gte: MIN_WITHDRAWAL }, isVerificado: true, verificadoNivel: { $gte: 1 }, emailVerificado: true, suspendido: { $ne: true }, 'cobro.actualizado': usuario.cobro?.actualizado || null, paypalEmail: usuario.paypalEmail || { $in: ['', null] }, $or: [{ 'cobro.esperaHasta': null }, { 'cobro.esperaHasta': { $lte: new Date() } }] },
             { $set: { solicitudPagoPendiente: true } }, { new: true }).select('usuario saldo cobro paypalEmail').lean();
         if (!marcado) {
             const ahora = await Usuario.findById(usuario._id).select('saldo solicitudPagoPendiente').lean();
