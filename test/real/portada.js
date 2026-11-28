@@ -32,10 +32,14 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     return r.fulfill({ status: 200, body: '[]', contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
   });
 
+  const apiPedidas = [];
+  p.on('requestfinished', async q => { if (/\/items(\?|$)/.test(q.url())) apiPedidas.push(`${q.url().slice(0, 80)} → ${(await q.response())?.status()}`); });
   await p.goto(`${web.url}/public/biblioteca.html`, { waitUntil: 'domcontentloaded' });
-  await p.waitForFunction(() => document.querySelectorAll('#output .game-tile').length > 3, null, { timeout: 30000 }).catch(() => {});
-  const n = await p.evaluate(() => typeof todosLosItems !== 'undefined' ? todosLosItems.length : 0);
-  if (!C.prueba('el catálogo real cargó', n > 3, `publicaciones: ${n}`)) { await b.close(); web.cerrar(); process.exit(1); }
+  let espera1 = '';
+  await p.waitForFunction(() => document.querySelectorAll('#output .game-tile').length > 3, null, { timeout: 30000 }).catch(e => { espera1 = e.message.split('\n')[0]; });
+  const n = await p.evaluate(() => typeof todosLosItems !== 'undefined' ? todosLosItems.length : 0).catch(e => `sin contexto: ${e.message.split('\n')[0]}`);
+  // Si no carga, que el registro diga por qué (espera, URL, errores de la página y respuesta del catálogo)
+  if (!C.prueba('el catálogo real cargó', n > 3, `publicaciones: ${n} · espera: ${espera1 || 'ok'} · url: ${p.url()} · errores: ${errores.slice(0, 3).join(' | ') || 'ninguno'} · /items: ${apiPedidas.join(' ; ') || 'sin pedir'}`)) { await b.close(); web.cerrar(); process.exit(1); }
   await espera(1500);
 
   C.seccion('Carrusel «Recomendados para ti»');
