@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://upgames-production.up.railway.app; frame-src 'none'; worker-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.lurveta.com https://upgames-production.up.railway.app; frame-src 'none'; worker-src 'self'">
     <!-- No cachear — el estado de sesión puede haber cambiado -->
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
-    <script>
+    <script src="/public/ug-session.js?v=1"></script>
+<script>
       (function() {
         var p = new URLSearchParams(window.location.search);
         // Enlace de invitación (?ref=usuario): se recuerda 30 días para el registro
@@ -52,7 +53,7 @@
     <meta name="twitter:image"       content="https://lurveta.com/public/og-upgames.jpg">
     <!-- WhatsApp / Telegram usan og: tags ↑ automáticamente -->
     <link rel="preconnect" href="https://unpkg.com">
-    <link rel="preconnect" href="https://upgames-production.up.railway.app">
+    <link rel="preconnect" href="https://api.lurveta.com">
 
     <!-- ╔══════════════════════════════════════════════╗
          ║  Lurveta · Configuración Centralizada        ║
@@ -60,7 +61,7 @@
          ╚══════════════════════════════════════════════╝ -->
     <script>
       window.UG_CONFIG = {
-        API_URL    : ["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : "https://upgames-production.up.railway.app"
+        API_URL    : ["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : window.UG_CONFIG.API_URL
       };
     </script>
     <meta name="theme-color" content="#0C0D10">
@@ -521,9 +522,11 @@ de gente como tú.</h1>
             setLoading(true, btn);
 
             try {
+                const cookie = await window.UG_SESION.probar(API_URL);
                 const res = await fetch(`${API_URL}/auth/login`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    ...(cookie ? window.UG_SESION.opciones() : {}),
+                    headers: { "Content-Type": "application/json", ...(cookie ? { "x-lurveta-session": "cookie" } : {}) },
                     body: JSON.stringify({
                         usuario: identificador, // Puede ser email o nombre
                         password,
@@ -550,7 +553,8 @@ de gente como tú.</h1>
                 if (data.success) {
                     tfa.pendiente = null;
                     // Validar que el token es una cadena real antes de guardar
-                    if (!data.token || typeof data.token !== 'string' || data.token.length < 20) {
+                    const credencial = data.sesionCookie && /^[a-f0-9]{32}$/.test(data.sesionId || '') ? 'cookie:' + data.sesionId : data.token;
+                    if (!credencial || typeof credencial !== 'string' || credencial.length < 20) {
                         showMsg("❌ Error de autenticación — intenta de nuevo", "#FF6B6B");
                         setLoading(false, btn);
                         return;
@@ -558,7 +562,7 @@ de gente como tú.</h1>
                     // Limpiar sesión anterior antes de guardar la nueva (se conserva lo del dispositivo
                     // y lo hecho sin cuenta: favoritos y me gusta se suben solos a la cuenta)
                     ugLimpiarSesion();
-                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("token", credencial);
                     localStorage.setItem("user_admin", data.usuario);
                     localStorage.setItem("email", data.email);
                     
