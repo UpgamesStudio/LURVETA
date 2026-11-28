@@ -204,7 +204,9 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     const adm = async (mt, r, body) => { const x = await fetch(A + r, { method: mt, headers: { 'Content-Type': 'application/json', 'x-admin-token': tok }, body: body ? JSON.stringify(body) : undefined }); return { s: x.status, d: await x.json().catch(() => ({})) }; };
     const sol = (await adm('GET', '/admin/finanzas/solicitudes-pendientes')).d.solicitudes || [];
     C.prueba('la cola dice si el retiro se paga solo (sin PayPal configurado: manual)', sol.find(x => String(x._id) === String(P.pend))?.automatico === false, JSON.stringify(sol.map(x => x.automatico)));
-    let r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, { modo: 'automatico' });
+    let r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, {});
+    C.prueba('sin modo explícito no se puede procesar un retiro', r.s === 400 && r.d.code === 'MODO_REQUERIDO', JSON.stringify(r));
+    r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, { modo: 'automatico' });
     C.prueba('un panel que cree que es automático no registra un pago manual (409 MODO_CAMBIO)', r.s === 409 && r.d.code === 'MODO_CAMBIO', JSON.stringify(r));
     r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, { modo: 'manual', referencia: '  ' });
     C.prueba('pago manual sin comprobante → 400 y el retiro sigue pendiente', r.s === 400 && r.d.code === 'REFERENCIA_REQUERIDA' && (await pagos.findOne({ _id: P.pend })).estado === 'pendiente', JSON.stringify(r));
@@ -220,6 +222,11 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, { modo: 'manual', referencia: 'TRX-998877' });
     C.prueba('el mismo pago no se registra dos veces (409)', r.s === 409, r.s);
 
+    // Dos retiros distintos no pueden reclamar el mismo comprobante en paralelo.
+    const simultaneos = await pagos.insertMany(['dani', 'eva'].map(usuario => ({ usuario, monto: 1, metodo: 'paypal', estado: 'pendiente', fecha: ahora })));
+    const idsSim = Object.values(simultaneos.insertedIds);
+    const rsSim = await Promise.all(idsSim.map(id => adm('POST', `/admin/finanzas/procesar-pago/${id}`, { modo: 'manual', referencia: 'CONCURRENTE-7788' })));
+    C.prueba('una referencia concurrente entre retiros: solo uno la registra', rsSim.filter(x => x.s === 200).length === 1 && rsSim.filter(x => x.s === 409 && x.d.code === 'REFERENCIA_DUPLICADA').length === 1, JSON.stringify(rsSim));
     const rep = await juegos.findOne({ _id: J.rep });
     C.prueba('marcar caído cerró la tarea de reportes sin borrar los reportes', rep.revisionReportes?.estado === 'resuelta' && rep.revisionReportes.reportes === rep.reportes && rep.reportes === 2, JSON.stringify(rep.revisionReportes));
     await juegos.updateOne({ _id: J.rep }, { $inc: { reportes: 1, 'reportesDesglose.malware': 1 } });
@@ -229,6 +236,10 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     C.prueba('un reporte de malware nuevo no se limpia solo porque el enlace funcione (422)', r.s === 422 && r.d.code === 'MALWARE_SIN_REVISAR', JSON.stringify(r.d));
     r = await adm('PUT', `/admin/items/${J.normal}`, { status: 'aprobado', comprobaciones: [true, false, true, true] });
     C.prueba('aprobar con una comprobación en «No» → 422 CONTRADICCION', r.s === 422 && r.d.code === 'CONTRADICCION' && (await juegos.findOne({ _id: J.normal })).status === 'pendiente', JSON.stringify(r.d));
+    for (const comprobaciones of [[], [true], [true, true, true], [true, true, true, true, true]]) {
+      r = await adm('PUT', `/admin/items/${J.normal}`, { status: 'aprobado', esperado: { status: 'pendiente', linkStatus: 'revision' }, comprobaciones });
+      C.prueba('no permite aprobar con comprobaciones incompletas o inválidas', r.s === 422 && r.d.code === 'CONTRADICCION', JSON.stringify(r.d));
+    }
     const sos = (await juegos.insertOne({ ...base, usuario: 'eva', title: 'Juego completo dudoso', status: 'aprobado', pagoPausado: true, sospecha: { juego: 'X', desde: ahora } })).insertedId;
     r = await adm('POST', `/admin/items/${sos}/sospecha`, { decision: 'ok' });
     C.prueba('volver a pagar sin verificar el enlace → 422', r.s === 422 && r.d.code === 'ENLACE_SIN_VERIFICAR' && (await juegos.findOne({ _id: sos })).pagoPausado === true, JSON.stringify(r.d));
