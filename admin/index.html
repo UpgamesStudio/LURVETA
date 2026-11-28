@@ -3170,10 +3170,11 @@ function rFin() {
     el.innerHTML = lista.length ? lista.map(p => `<div class="card fin-c"><div class="pay-h"><div><b class="fin-u">@${esc(p.usuario)}</b><div class="row" style="gap:6px;margin-top:4px">${p.revision === 'incierto' ? '<span class="tag t-warn">Resultado desconocido</span>' : '<span class="tag t-info">A medias</span>'}${ppTag(p.paypal?.estado)}</div></div><div class="pay-m">${money(p.monto)}</div></div>
       ${finKv(p, `<div><small>Procesado</small><span>${fhora(p.procesadoEn)}</span></div>`)}${p.notas ? `<p class="small muted" style="margin:0 0 10px">${esc(p.notas)}</p>` : ''}${finHist(p)}
       <div class="fin-acts">${p.payoutBatchId ? `<button class="btn sm info" onclick="finRecon('${p._id}','consultar')"><ion-icon name="search-outline"></ion-icon> Consultar PayPal</button>` : ''}
-        ${p.metodo === 'paypal' && p.paypalEmail ? `<button class="btn sm" onclick="finRecon('${p._id}','reintentar')" title="Mismo lote: PayPal no paga dos veces"><ion-icon name="refresh-outline"></ion-icon> Reintentar (mismo lote)</button>` : ''}
+        ${!p.recuperacionHistorica && p.metodo === 'paypal' && p.paypalEmail ? `<button class="btn sm" onclick="finRecon('${p._id}','reintentar')" title="Mismo lote: PayPal no paga dos veces"><ion-icon name="refresh-outline"></ion-icon> Reintentar (mismo lote)</button>` : ''}
         <button class="btn sm ok" onclick="finRecon('${p._id}','confirmar')"><ion-icon name="checkmark-done-outline"></ion-icon> Verifiqué: sí llegó</button>
-        <button class="btn sm bad" onclick="finRecon('${p._id}','anular')"><ion-icon name="arrow-undo-outline"></ion-icon> Verifiqué: no salió</button></div></div>`).join('')
+        ${p.recuperacionHistorica ? '<span class="tag t-warn">Descuento previo: no reenviar ni anular</span>' : `<button class="btn sm bad" onclick="finRecon('${p._id}','anular')"><ion-icon name="arrow-undo-outline"></ion-icon> Verifiqué: no salió</button>`}</div></div>`).join('')
       : '<div class="empty"><ion-icon name="shield-checkmark-outline"></ion-icon>Ningún retiro en revisión</div>';
+    if (isOwner()) el.insertAdjacentHTML('beforeend', finPanelRecuperacion());
     return;
   }
   const abiertas = lista.filter(p => p.incidencia?.estado === 'abierta'), cerradas = lista.filter(p => p.incidencia?.estado !== 'abierta');
@@ -3193,6 +3194,31 @@ function rFin() {
     + `<p class="small muted" style="margin-top:12px">Detección: ${FIN.auto ? 'payouts automáticos activos: se revisan en PayPal cada 6 h y al consultar; también entran por el webhook si se suscriben los eventos PAYMENT.PAYOUTS-ITEM.*.' : 'los payouts automáticos están apagados: las incidencias se abren a mano desde «Historial» con la evidencia.'}</p>`;
 }
 const finLuego = async () => { await loadFin(); if (pF === 'pend') { await sync(); } };
+function finPanelRecuperacion() {
+  const r = FIN.recuperacion;
+  return `<div class="card"><div class="row"><b>Recuperación de bloqueos históricos</b><button class="btn sm" onclick="finRecuperar()">Consultar bloqueos</button></div>
+    <p class="small muted">Solo para el dueño. No devuelve dinero ni crea otro retiro: libera una marca sin documento únicamente después de verificar que no hubo envío.</p>
+    ${r?.error ? `<p class="small">${esc(r.error)}</p>` : r ? `${r.casos.map(u => `<div class="row"><span>@${esc(u.usuario)}</span><button class="btn sm" onclick="finLiberar('${esc(u.id)}')">Revisar y liberar</button></div>`).join('') || '<p class="small muted">No se encontraron bloqueos en este lote.</p>'}${r.siguiente ? '<button class="btn sm" onclick="finRecuperar(true)">Siguiente lote</button>' : ''}` : ''}</div>`;
+}
+async function finRecuperar(mas = false) {
+  if (!isOwner()) return;
+  const cursor = mas ? FIN.recuperacion?.siguiente : null;
+  try {
+    const { ok, d } = await api('/admin/finanzas/recuperacion' + (cursor ? '?despues=' + encodeURIComponent(cursor) : ''));
+    FIN.recuperacion = ok ? d : { error: d.error || 'No se pudo consultar' };
+    if (view === 'pays' && pF === 'revi') rFin();
+  } catch (_) {}
+}
+function finLiberar(id) {
+  if (!isOwner()) return;
+  const u = FIN.recuperacion?.casos?.find(x => x.id === id); if (!u) return;
+  txtModal({ t: 'Resolver bloqueo de @' + u.usuario, s: 'Comprueba el historial y el proveedor. Confirma únicamente si NO hubo una transferencia asociada a este bloqueo. No se modificará el saldo.', l: 'Evidencia de la comprobación (mín. 20 caracteres)', ok: 'Verifiqué: liberar bloqueo', cls: 'btn ok', fn: async evidencia => {
+    if (evidencia.trim().length < 20) return toast('Registra evidencia suficiente', 'err');
+    const { ok, d } = await api('/admin/finanzas/recuperacion/' + id, { method: 'POST', body: { version: u.version, evidencia, sinEnvio: true } });
+    toast(ok ? d.mensaje : d.error || 'Error', ok ? '' : 'err');
+    if (ok) cm('mTxt'); await finRecuperar();
+  }});
+}
 async function finRecon(id, accion) {
   const p = (FIN.revi || []).find(x => x._id === id); if (!p) return;
   const txt = { consultar: null, reintentar: `Reintentar el envío a @${p.usuario} con el MISMO lote de PayPal (no paga dos veces).`,
