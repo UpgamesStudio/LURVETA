@@ -1,0 +1,10 @@
+/* Read-only visual smoke test; no production API requests or account mutations. */
+const {chromium}=require('playwright'),fs=require('node:fs');
+const routes=["index.html","login.html","public/biblioteca.html","public/blog.html","public/blogs-guia.html","public/live.html","public/chats.html","public/perfil-publico.html","public/puente.html","public/politica-privacidad.html","public/terminos_condiciones.html","public/offline.html","404.html","admin/index.html","public/blog-comentarios.html"];
+(async()=>{const browser=await chromium.launch();fs.mkdirSync('preview-output',{recursive:true});const report=[];
+for(const size of [{width:390,height:844},{width:1440,height:900}])for(const mode of ['oscuro','claro']){
+const ctx=await browser.newContext({viewport:size,deviceScaleFactor:1});await ctx.addInitScript(m=>localStorage.setItem('ug_modo',m),mode);
+await ctx.route('**/*',r=>{const u=new URL(r.request().url());return u.hostname==='127.0.0.1'||['fonts.googleapis.com','fonts.gstatic.com','unpkg.com','cdn.jsdelivr.net','res.cloudinary.com'].includes(u.hostname)?r.continue():r.abort()});
+for(const route of routes){const p=await ctx.newPage();const key=route.replaceAll('/','-').replace('.html','')+'-'+mode+'-'+size.width;try{await p.goto('http://127.0.0.1:8765/'+route,{waitUntil:'domcontentloaded',timeout:20000});await p.waitForTimeout(700);const info=await p.evaluate(()=>({mode:document.documentElement.dataset.modo,width:document.documentElement.scrollWidth,viewport:innerWidth,title:document.title}));await p.screenshot({path:'preview-output/'+key+'.png',animations:'disabled',timeout:15000});report.push({route,mode,size,...info});}catch(e){report.push({route,mode,size,error:String(e)})}await p.close()}await ctx.close()}
+fs.writeFileSync('preview-output/report.json',JSON.stringify(report,null,2));await browser.close();if(report.some(x=>x.error||x.mode!==undefined && !['claro','oscuro'].includes(x.mode)))process.exitCode=1;
+})().catch(e=>{console.error(e);process.exitCode=1});
