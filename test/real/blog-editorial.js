@@ -225,6 +225,14 @@ async function escenarios(db, media) {
     assert.equal(new Set(vistos).size, vistos.length, 'el cursor por relevancia no repite entradas');
     assert.ok(vistos.includes(String(base._id)) && vistos.length >= 16, `recorre todo el conjunto (${vistos.length})`);
     assert.equal((await llamar('/blogs/descubrir?vista=todo&cursor=xyz')).status, 400);
+    const expirable = await feed('todo');
+    assert.ok(expirable.siguiente);
+    const c = JSON.parse(Buffer.from(expirable.siguiente, 'base64url').toString());
+    await db.collection('blog_feed_instantaneas').updateOne({ _id: c.sid }, { $set: { expira: new Date(Date.now() - 1000) } });
+    const vencido = await llamar('/blogs/descubrir?vista=todo&cursor=' + encodeURIComponent(expirable.siguiente));
+    assert.equal(vencido.status, 400);
+    assert.equal(vencido.data.code, 'CURSOR_CADUCADO');
+    assert.ok((await feed('todo')).entradas.length);
     await entradasDb.deleteMany({ slug: /^relleno-/ });
     const siguiendo = await feed('siguiendo', f.token);
     assert.ok(siguiendo.entradas.length && siguiendo.entradas.every(x => x.usuario === y.usuario));
