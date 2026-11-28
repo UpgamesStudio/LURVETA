@@ -140,6 +140,15 @@ app.get('/admin/finanzas/solicitudes-pendientes', verificarAdmin, async (req, re
 
 // Retiros: reclamo atómico, envío idempotente a PayPal y recuperación de pagos a medias (modulos/retiros.js)
 const Retiros = require('../modulos/retiros');
+let recuperandoHistoricos = false, cursorHistoricos = null;
+async function recuperarHistoricos() {
+    if (recuperandoHistoricos) return; recuperandoHistoricos = true;
+    try { const r = await Retiros.recuperarHistoricos({ Pago, Usuario }, cursorHistoricos); cursorHistoricos = r.siguiente; if (r.revisados) logger.warn('[retiros] históricos puestos en revisión: ' + r.revisados); }
+    catch (e) { logger.error('[retiros] recuperación histórica: ' + e.message); }
+    finally { recuperandoHistoricos = false; }
+}
+setTimeout(recuperarHistoricos, 60e3).unref();
+setInterval(recuperarHistoricos, 5 * 60e3).unref();
 const esAutomatico = p => config.FEATURES.ENABLE_AUTO_PAYMENTS && (p.metodo || 'paypal') === 'paypal' && !!p.paypalEmail;
 const enviarPayPal = p => paypalPayouts.enviarPayout({ email: p.paypalEmail, monto: p.monto, pagoId: Retiros.idLote(p) });
 const resumenPago = p => ({ usuario: p.usuario, monto: p.monto, paypalEmail: p.paypalEmail, fecha: p.fecha });
@@ -339,6 +348,11 @@ setInterval(barridoPayPal, 6 * 3600e3).unref();
 
 app.post('/admin/finanzas/rechazar-pago/:id', verificarAdmin, [param('id').isMongoId(), body('motivo').optional().trim()], async (req, res) => {
     try {
+        const previo = await Pago.findOne({ _id: req.params.id, estado: 'pendiente' });
+        if (previo && await Retiros.yaDescontado(Usuario, previo)) {
+            await Pago.updateOne({ _id: previo._id, estado: 'pendiente' }, { $set: { estado: 'procesado', revision: 'incierto', recuperacionHistorica: true, procesadoEn: new Date() } });
+            return res.status(409).json({ success: false, error: 'Retiro descontado anteriormente: verifica la evidencia en En revisión.' });
+        }
         const pago = await Pago.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' },
             { $set: { estado: 'rechazado', notas: req.body.motivo || 'Rechazado por el administrador' }, $push: { historial: { $each: [{ fecha: new Date(), accion: 'rechazado', por: req.admin?.usuario || 'admin', detalle: String(req.body.motivo || '').slice(0, 300) }], $slice: -100 } } }, { new: true });
         if (!pago) {
@@ -354,6 +368,39 @@ app.post('/admin/finanzas/rechazar-pago/:id', verificarAdmin, [param('id').isMon
     }
 });
 
+// Solo el dueño puede examinar y desbloquear una marca histórica sin documento.
+app.get('/admin/finanzas/recuperacion', verificarAdmin, async (req, res) => {
+    if (req.admin.rol !== 'owner') return res.status(403).json({ success: false, error: 'Solo el dueño puede revisar bloqueos históricos' });
+    try {
+        const despues = req.query.despues;
+        if (despues && !mongoose.isValidObjectId(despues)) return res.status(400).json({ success: false, error: 'Cursor inválido' });
+        const candidatos = await Usuario.find({ solicitudPagoPendiente: true, solicitudPagoCreacion: null, ...(despues ? { _id: { $gt: despues } } : {}) }).select('usuario updatedAt').sort({ _id: 1 }).limit(100).lean();
+        const activos = new Set(await Pago.distinct('usuario', { usuario: { $in: candidatos.map(u => u.usuario) }, estado: { $in: ['pendiente', 'procesado'] } }));
+        const casos = candidatos.filter(u => !activos.has(u.usuario)).map(u => ({ id: String(u._id), usuario: u.usuario, version: u.updatedAt?.toISOString() || null }));
+        res.set('Cache-Control', 'private, no-store');
+        res.json({ success: true, casos, siguiente: candidatos.length === 100 ? String(candidatos.at(-1)._id) : null });
+    } catch (e) { logger.error('[retiros] recuperación: ' + e.message); res.status(500).json({ success: false, error: 'No se pudo revisar la recuperación' }); }
+});
+app.post('/admin/finanzas/recuperacion/:id', verificarAdmin, async (req, res) => {
+    if (req.admin.rol !== 'owner') return res.status(403).json({ success: false, error: 'Solo el dueño puede resolver bloqueos históricos' });
+    try {
+        const evidencia = typeof req.body?.evidencia === 'string' ? req.body.evidencia.trim() : '';
+        const version = req.body?.version;
+        if (!mongoose.isValidObjectId(req.params.id) || evidencia.length < 20 || evidencia.length > 600 || (version !== null && (typeof version !== 'string' || !Number.isFinite(Date.parse(version)))) || req.body?.sinEnvio !== true)
+            return res.status(400).json({ success: false, error: 'Confirma que no hubo envío y registra evidencia (20–600 caracteres)' });
+        const filtro = { _id: req.params.id, solicitudPagoPendiente: true, solicitudPagoCreacion: null, updatedAt: version ? new Date(version) : null };
+        const u = await Usuario.findOne(filtro).select('usuario').lean();
+        if (!u || await Pago.exists({ usuario: u.usuario, estado: { $in: ['pendiente', 'procesado'] } }))
+            return res.status(409).json({ success: false, error: 'El bloqueo cambió o existe un retiro activo; vuelve a consultar' });
+        // Registrar evidencia ANTES de modificar el estado. Nunca modificar saldos.
+        const col = Pago.db.collection('retiro_recuperaciones');
+        const { insertedId } = await col.insertOne({ usuario: u.usuario, por: req.admin.usuario, evidencia, version, fecha: new Date(), estado: 'intentado' });
+        const r = await Usuario.updateOne(filtro, { $set: { solicitudPagoPendiente: false } });
+        await col.updateOne({ _id: insertedId }, { $set: { estado: r.modifiedCount === 1 ? 'liberado' : 'conflicto' } });
+        if (r.modifiedCount !== 1) return res.status(409).json({ success: false, error: 'El bloqueo cambió; no se modificó el saldo' });
+        res.json({ success: true, mensaje: 'Bloqueo liberado sin modificar el saldo' });
+    } catch (e) { logger.error('[retiros] resolver recuperación: ' + e.message); res.status(500).json({ success: false, error: 'No se pudo resolver el bloqueo' }); }
+});
 app.get('/admin/finanzas/historial', verificarAdmin, async (req, res) => {
     try {
         const { estado, usuario, limite = 50 } = req.query;
