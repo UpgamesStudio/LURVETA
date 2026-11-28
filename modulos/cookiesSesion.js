@@ -48,7 +48,8 @@ function registrarPrueba(app) {
 function leerSocket(req) {
     // Solo la interfaz oficial (y el desarrollo local) puede usar una cookie en el handshake.
     const origin = req.headers.origin;
-    const local = process.env.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '');
+    const local = process.env.NODE_ENV !== 'production' && (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '') ||
+        (!origin && req.headers['sec-fetch-site'] === 'same-origin' && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '')));
     if (!local && !['https://lurveta.com','https://www.lurveta.com'].includes(origin)) return undefined;
     const nombresValidos = local ? ['lurveta_web', '__Host-lurveta_web'] : ['__Host-lurveta_web'];
     const partes = String(req.headers.cookie || '').split(';').map(x => x.trim()).filter(x => nombresValidos.some(n => x.startsWith(n + '=')));

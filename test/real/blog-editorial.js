@@ -91,6 +91,7 @@ async function escenarios(db, media) {
     const navegador = await require('./util').navegador();
     try {
         const ctx = await navegador.newContext({ serviceWorkers: 'block', bypassCSP: true });
+        await ctx.addInitScript(() => localStorage.setItem('metadata_tutorial_done', 'login'));
         await ctx.route('**/*', r => r.request().url().startsWith(origen + '/') ? r.continue() : r.abort());
         // Login real, con destino ligero en el mismo origen, sin contactar producción.
         await ctx.route(origen + '/public/biblioteca.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><script src="/public/ug-session.js?v=1"></script><p>Prueba de sesión</p>' }));
