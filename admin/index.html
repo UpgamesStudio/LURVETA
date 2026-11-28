@@ -808,15 +808,15 @@ body::before{opacity:.45}body::after{display:none}
 #turno button{font-family:inherit;cursor:pointer}
 #turno a{color:inherit}
 #turno :focus-visible{outline:2px solid #0F7B4A;outline-offset:2px}
-.tn-cab{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 32px;background:rgba(255,255,255,.94);border-bottom:1px solid #E3E5E0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tn-cab{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 32px;background:#fff;border-bottom:1px solid #E3E5E0}
 .tn-marca{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
 .tn-marca i{width:26px;height:26px;border-radius:8px;background:#101412;color:#fff;display:grid;place-items:center;font-size:13px;font-style:normal}
 .tn-rol{height:28px;padding:0 12px;border-radius:999px;background:#E3F2EA;color:#0F7B4A;font-size:13px;font-weight:700;display:inline-flex;align-items:center}
-.tn-cab nav{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:14px;color:#5A625E}
+.tn-cab nav{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:14px;color:#5A625E}
 .tn-lnk{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;color:#5A625E;font-size:14px;font-weight:500}
 .tn-lnk:hover{color:#101412}
 .tn-pausa{height:36px;padding:0 14px;border-radius:999px;border:1px solid #E3E5E0;background:#fff;color:#101412;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.tn-cuerpo{width:100%;max-width:1240px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:22px}
+.tn-cuerpo{width:100%;max-width:1240px;margin:0 auto;padding:28px 32px 40px;display:flex;flex-direction:column;gap:22px}
 .tn-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 .tn-top small{display:block;font-size:14px;color:#5A625E;margin-bottom:4px}
 .tn-top h1{margin:0;font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
@@ -839,9 +839,10 @@ body::before{opacity:.45}body::after{display:none}
 .tn-pill.warn{background:#FDF1DC;color:#9A5B00}.tn-pill.bad{background:#FBE7E3;color:#B1361F}.tn-pill.ok{background:#E3F2EA;color:#0F7B4A}.tn-pill.mut{background:#F0F1EE;color:#5A625E}
 .tn-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;background:#EEF0EC}
 .tn-tit{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
+.tn-meta{display:flex;flex-direction:column;gap:6px}
 .tn-sub{font-size:14px;color:#5A625E}
 .tn-acc{display:flex;flex-wrap:wrap;gap:8px}
-.tn-acc a,.tn-acc button{flex:1 1 160px;height:40px;border-radius:10px;border:1px solid #E3E5E0;background:#fff;color:#101412;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600}
+.tn-acc a,.tn-acc button{flex:1 1 auto;height:40px;border-radius:10px;border:1px solid #E3E5E0;background:#fff;color:#101412;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600}
 .tn-acc a:hover,.tn-acc button:hover{border-color:#C9CDC6}
 .tn-nx{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:#F4F5F2;font-size:13.5px;line-height:1.5;color:#5A625E}
 .tn-nx>svg{flex:none;color:#0F7B4A;margin-top:2px}
@@ -854,6 +855,10 @@ body::before{opacity:.45}body::after{display:none}
 .tn-h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .tn-h3 h3{margin:0;font-size:18px;font-weight:600}
 .tn-h3 small{font-size:13px;color:#5A625E}
+.tn-h3 .tn-explica{border:0;background:none;padding:2px 0;color:#0F7B4A;font-size:13px;font-weight:600;text-align:right}
+.tn-h3 .tn-explica:hover{text-decoration:underline}
+.tn-ayuda{margin:0;padding:12px 14px;border-radius:12px;background:#F4F5F2;font-size:13.5px;color:#5A625E;line-height:1.5}
+.tn-ayuda[hidden]{display:none}
 .tn-pasos{margin:0;padding:0;list-style:none}
 .tn-paso{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #E3E5E0}
 .tn-paso:last-child{border-bottom:0}
@@ -874,8 +879,8 @@ body::before{opacity:.45}body::after{display:none}
 .tn-chip{height:28px;padding:0 12px;border-radius:999px;border:0;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
 .tn-chip.si{background:#E3F2EA;color:#0F7B4A}.tn-chip.no{background:#FBE7E3;color:#B1361F}
 .tn-dec{display:flex;flex-wrap:wrap;gap:10px;padding-top:14px;border-top:1px solid #E3E5E0}
-.tn-dec button{height:50px;border-radius:12px;font-size:15px;font-weight:600}
-.tn-ok{flex:2 1 220px;border:0;background:#0F7B4A;color:#fff;font-size:16px!important}
+.tn-dec button{min-height:50px;padding:10px 12px;border-radius:12px;font-size:15px;font-weight:600;white-space:normal}
+.tn-ok{flex:2 1 200px;border:0;background:#0F7B4A;color:#fff;font-size:16px!important}
 .tn-ok.mal{background:#C2412D}
 .tn-ok:disabled{background:#C9CDC6;color:#fff;cursor:not-allowed}
 .tn-rech{flex:1 1 140px;border:1px solid #E3E5E0;background:#fff;color:#B1361F}
@@ -1580,10 +1585,15 @@ async function entrar() {
   $('meAv').textContent = (S.admin.usuario || 'A')[0].toUpperCase();
   $('hola').textContent = `Hola, ${S.admin.usuario} 👋`;
   buildNav(); tnBoton();
-  if (!isOwner() && tnPuede()) { let off = null; try { off = sessionStorage.getItem('ug_tn_off'); } catch (_) {} if (!off) setTimeout(tnAbrir, 400); }
-  setTimeout(() => infRevisarMes().catch(() => {}), 2500);
   const h = (location.hash || '').slice(1);
-  go(NAV.some(n => n.id === h && navOk(n)) ? h : inicioDeRol());
+  // El diseño L es la entrada de trabajo para todos los roles habilitados, incluido el dueño.
+  // Los enlaces explícitos a secciones siguen abriendo el panel completo, y pausar se respeta en la sesión.
+  let turnoPausado = false; try { turnoPausado = sessionStorage.getItem('ug_tn_off') === '1'; } catch (_) {}
+  const rutaSeccion = NAV.some(n => n.id === h && navOk(n));
+  const abrirTurno = tnPuede() && (h === 'turno' || (!turnoPausado && (!rutaSeccion || h === 'dash')));
+  go(rutaSeccion ? h : inicioDeRol());
+  if (abrirTurno) tnAbrir();
+  setTimeout(() => infRevisarMes().catch(() => {}), 2500);
   sync();
   nxHist = []; nxBrief = null; $('nxMsgs').innerHTML = ''; setTimeout(() => nxBriefing(), 1200);
   clearInterval(timers.nx); timers.nx = setInterval(() => { if (!document.hidden) nxBriefing(); }, 10 * 60e3);
@@ -3747,12 +3757,12 @@ async function tnDatosCobro(id) {
     tnPrefill(actual); TN.cobro[id] = d; tnPintar(true);
   } catch (_) {}
 }
-function tnTarjeta(t) {
+function tnTarjeta(t, numero) {
   const j = t.it, enlace = esc(safeUrl(j.link) || '#');
   const verEnlace = `<a href="${enlace}" target="_blank" rel="noopener noreferrer">${tnSvg(TN_IC.link, 15)}Abrir enlace</a>`;
   if (t.tipo === 'pag') {
     const du = j.datosUsuario || {}, c = TN.cobro[j._id], L = { email: 'Email', celular: 'Celular', cuenta: 'Cuenta', titular: 'Titular' };
-    return `<div class="tn-eti"><span>RETIRO</span><span class="tn-pill ${j.automatico ? 'ok' : 'mut'}">${j.automatico ? 'PayPal automático' : 'Pago manual'}</span><span class="tn-pill mut">${esc(fdate(j.fecha || j.createdAt))}</span></div>
+    return `<div class="tn-eti"><span>TAREA ${numero} · RETIRO</span><span class="tn-pill ${j.automatico ? 'ok' : 'mut'}">${j.automatico ? 'PayPal automático' : 'Pago manual'}</span><span class="tn-pill mut">${esc(fdate(j.fecha || j.createdAt))}</span></div>
       <div class="tn-monto">${money(j.monto)}</div>
       <div><h2 class="tn-tit">@${esc(j.usuario)}</h2><div class="tn-sub">${esc(j.resumen || ('PayPal · ' + (j.paypalEmail || '—')))}</div></div>
       ${du.listaNegraAdmin ? '<span class="tn-pill bad">🚫 Usuario en lista negra: revisa antes de pagar</span>' : ''}
@@ -3776,9 +3786,9 @@ function tnTarjeta(t) {
     const s = j.sospecha || {};
     extra = `<div class="tn-nx">${tnSvg(TN_IC.ver, 18)}<div><b>Coincide con ${esc(s.juego || 'un juego comercial')}.</b>${(s.motivos || []).length ? `<ul class="tn-lista">${s.motivos.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</div></div>`;
   }
-  return `<div class="tn-eti"><span>${esc(TN_COLAS[t.tipo][0].toUpperCase())}</span>${cab}</div>
+  return `<div class="tn-eti"><span>TAREA ${numero} · ${esc(TN_COLAS[t.tipo][0].toUpperCase())}</span>${cab}</div>
     <img class="tn-img" src="${esc(thumb(j))}" alt="Portada de ${esc(j.title)}" onerror="this.src='${PH}'">
-    <div><h2 class="tn-tit">${esc(j.title || 'Sin título')}</h2><div class="tn-sub">${esc(j.category || 'General')} · @${esc(j.usuario)}${j.descargasEfectivas ? ' · ' + num(j.descargasEfectivas) + ' descargas' : ''}</div></div>
+    <div class="tn-meta"><h2 class="tn-tit">${esc(j.title || 'Sin título')}</h2><div class="tn-sub">${esc(j.category || 'General')} · @${esc(j.usuario)}${j.descargasEfectivas ? ' · ' + num(j.descargasEfectivas) + ' descargas' : ''}</div></div>
     <div class="tn-acc">${verEnlace}<a href="../?id=${encodeURIComponent(j._id)}" target="_blank" rel="noopener noreferrer">${tnSvg(TN_IC.ojo, 15)}Ver como usuario</a></div>
     ${extra}`;
 }
@@ -3798,10 +3808,16 @@ function tnPasos(t) {
     rep: 'Limpiar los reportes la deja online. Marcarla como caída la oculta hasta que el creador la arregle. Los reportes quedan en el historial y la tarea vuelve si llega uno nuevo.',
     ver: 'La decisión queda en la auditoría y el creador recibe un aviso.',
     pag: t.it.automatico ? 'El envío por PayPal es único: si PayPal no confirma, el retiro pasa a «En revisión» y no se vuelve a enviar.' : 'Registrar el pago lo marca como enviado a tu nombre y te pide el número de comprobante.' }[t.tipo];
-  return `<div class="tn-h3"><h3>Revisa en ${pasos.length} pasos</h3><small>${r.filter(v => v !== undefined).length} de ${r.length}</small></div>
-    <ol class="tn-pasos">${items}</ol>
+  return `<div class="tn-h3"><h3>Revisa en ${pasos.length} pasos</h3><button type="button" class="tn-explica" data-f="explica" aria-controls="tnAyuda" aria-expanded="false" onclick="tnAlternarAyuda(this)">¿Por qué estos pasos?</button></div>
+    <p class="tn-ayuda" id="tnAyuda" hidden>Las comprobaciones protegen a los usuarios y creadores. Nexus aporta evidencia, pero tú confirmas cada paso; las decisiones y operaciones quedan sujetas a los permisos y validaciones del servidor. <button type="button" class="tn-explica" onclick="tnCerrar('ayuda')">Abrir guía completa</button></p>
+    <ol class="tn-pasos" aria-label="${r.filter(v => v !== undefined).length} de ${r.length} pasos respondidos">${items}</ol>
     <div class="tn-dec"><button type="button" id="tnOk" data-f="ok" class="tn-ok${d.mal ? ' mal' : ''}" ${d.off ? 'disabled' : ''} onclick="tnHacer()">${esc(d.txt)}</button>${rech}<button type="button" class="tn-salta" data-f="salta" onclick="tnSaltar()">Saltar por ahora</button></div>
     <p class="tn-pie">${esc(pie)}</p>`;
+}
+function tnAlternarAyuda(btn) {
+  const panel = $('tnAyuda'); if (!panel) return;
+  panel.hidden = !panel.hidden;
+  btn.setAttribute('aria-expanded', String(!panel.hidden));
 }
 function tnPintar(forzar) {
   const box = $('turno'); if (!box || !TN.abierto) return;
@@ -3828,6 +3844,8 @@ function tnPintar(forzar) {
   const h1 = L.length ? `${L.length} tarea${L.length === 1 ? '' : 's'} · empieza por la más urgente` : est.listo ? 'Todo al día' : est.mal.length ? 'No se pudo comprobar tus tareas' : 'Cargando tus tareas…';
   const vacio = est.listo ? ['No tienes tareas pendientes', 'Cuando llegue algo a tus colas aparecerá aquí, ordenado por urgencia.'] : est.mal.length ? ['No se pudo comprobar si hay tareas', 'No es que la cola esté vacía: el servidor no respondió. Reintenta en un momento.'] : ['Cargando tus tareas…', 'Comprobando tus colas.'];
   const scroll = box.scrollTop, foco = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+  const ayudaAbierta = !!$('tnAyuda') && !$('tnAyuda').hidden && box.dataset.tarea === TN.k;
+  box.dataset.tarea = TN.k || '';
   box.innerHTML = `<header class="tn-cab"><span class="tn-marca"><i>L</i>Lurveta · Turno</span><span class="tn-rol">${esc(rol)}</span>
     <nav><button type="button" class="tn-lnk" onclick="tnCerrar('ayuda')">${tnSvg(TN_IC.libro, 16)}Guía del panel</button><button type="button" class="tn-lnk" onclick="tnCerrar()">${tnSvg(TN_IC.grid, 16)}Ver todo el panel</button>
     <button type="button" class="tn-pausa" onclick="tnCerrar()">${tnSvg(TN_IC.pausa, 14)}Pausar turno</button></nav></header>
@@ -3836,9 +3854,10 @@ function tnPintar(forzar) {
       ${total ? `<div class="tn-prog" aria-label="Progreso del turno"><div><i style="width:${Math.round(hechas / total * 100)}%"></i></div><span>${hechas} de ${total}</span></div>` : ''}</div>
     ${aviso}
     <div class="tn-colas">${colas}</div>
-    ${t ? `<div class="tn-zona"><section class="tn-caja">${tnTarjeta(t)}</section><section class="tn-caja pasos">${tnPasos(t)}</section></div>`
+    ${t ? `<div class="tn-zona"><section class="tn-caja">${tnTarjeta(t, hechas + 1)}</section><section class="tn-caja pasos">${tnPasos(t)}</section></div>`
       : `<div class="tn-vacio">${tnSvg(TN_IC.check, 40, 2)}<h2>${vacio[0]}</h2><p>${vacio[1]}</p><button type="button" onclick="${est.mal.length ? 'sync(true)' : 'tnCerrar()'}">${est.mal.length ? 'Reintentar' : 'Ver todo el panel'}</button></div>`}
   </div>`;
+  if (ayudaAbierta && $('tnAyuda')) tnAlternarAyuda(box.querySelector('.tn-h3 .tn-explica'));
   box.scrollTop = scroll;
   if (foco) box.querySelector(`[data-f="${foco}"]`)?.focus({ preventScroll: true });
   tnBoton();
