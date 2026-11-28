@@ -61,7 +61,8 @@ const cleanup = [];
 function conectar() {
   if (socket) return socket;
   // WebSocket primero; si la red lo bloquea (algunas redes móviles/corporativas), long-polling HTTP
-  socket = io(API, { transports: ['websocket', 'polling'], tryAllTransports: true, auth: { token: TOKEN }, reconnectionDelayMax: 6000 });
+  const sid = window.UG_SESION?.marcador(TOKEN);
+  socket = io(API, { transports: ['websocket', 'polling'], tryAllTransports: true, withCredentials: !!sid, auth: sid ? { cookie: true, sesionId: sid } : { token: TOKEN }, reconnectionDelayMax: 6000 });
   return socket;
 }
 async function cargarConfig() {

@@ -5,7 +5,8 @@ import * as ia from './ia.js';
 import { importar } from '../archivo/proyecto.js';
 
 // IA en la nube (servidor de Lurveta → TRELLIS). La web comparte la sesión de lurveta.com.
-const API = new URLSearchParams(location.search).get('api')?.match(/^http:\/\/(localhost|127\.0\.0\.1):\d+$/)?.[0] || 'https://upgames-production.up.railway.app';
+const webOficial = ['https://lurveta.com','https://www.lurveta.com'].includes(location.origin);
+const API = new URLSearchParams(location.search).get('api')?.match(/^http:\/\/(localhost|127\.0\.0\.1):\d+$/)?.[0] || (webOficial ? 'https://api.lurveta.com' : 'https://upgames-production.up.railway.app');
 function tokenUpGames() {
   try { const t = localStorage.getItem('token') || localStorage.getItem('apexgp.token'); return t && t.length > 20 && t !== 'null' ? t : null; } catch { return null; }
 }
@@ -169,20 +170,22 @@ export function instalarDialogoFoto({ alCrear, aviso }) {
       if (!est.disponible) { aviso('La IA en la nube aún no está activada en el servidor (falta la clave HF_TOKEN).'); return; }
       const t = tokenUpGames();
       if (!t) { aviso('Inicia sesión en Lurveta (lurveta.com) para usar la IA en la nube.'); return; }
-      const cab = { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' };
+      const sid = webOficial ? /^cookie:([a-f0-9]{32})$/.exec(t)?.[1] : null;
+      const cab = { ...(sid ? { 'x-lurveta-session': 'cookie', 'x-lurveta-session-id': sid } : { Authorization: `Bearer ${t}` }), 'Content-Type': 'application/json' };
+      const transporte = sid ? { credentials: 'include', cache: 'no-store', redirect: 'error' } : {};
       const datos = fotos.filter(valida).map((f) => { const c = document.createElement('canvas'); c.width = f.img.width; c.height = f.img.height; c.getContext('2d').putImageData(f.img, 0, 0); return c.toDataURL('image/png'); });
-      const r = await fetch(`${API}/studio/ia3d`, { method: 'POST', headers: cab, body: JSON.stringify({ fotos: datos }) }).then((x) => x.json());
+      const r = await fetch(`${API}/studio/ia3d`, { ...transporte, method: 'POST', headers: cab, body: JSON.stringify({ fotos: datos }) }).then((x) => x.json());
       if (!r.success) { aviso(r.error || 'No se pudo enviar'); return; }
       const FASES = { cola: 'En cola', subiendo: 'Subiendo fotos', preparando: 'Preparando', generando: 'Generando el modelo 3D', descargando: 'Descargando' };
       for (let i = 0; i < 200; i++) {
         await new Promise((ok) => setTimeout(ok, 3000));
-        const e = await fetch(`${API}/studio/ia3d/${r.id}`, { headers: cab }).then((x) => x.json());
+        const e = await fetch(`${API}/studio/ia3d/${r.id}`, { ...transporte, headers: cab }).then((x) => x.json());
         if (e.estado === 'error') { aviso(e.error || 'La IA no pudo generar el modelo'); estado(''); return; }
         if (e.estado === 'listo') break;
         estado(`${FASES[e.fase] || 'Trabajando'}${e.posicion ? ` (puesto ${e.posicion})` : ''}… ${(i + 1) * 3} s`);
       }
       estado('Importando…');
-      const glb = await fetch(`${API}/studio/ia3d/${r.id}/glb`, { headers: cab }).then((x) => { if (!x.ok) throw new Error('No se pudo descargar'); return x.blob(); });
+      const glb = await fetch(`${API}/studio/ia3d/${r.id}/glb`, { ...transporte, headers: cab }).then((x) => { if (!x.ok) throw new Error('No se pudo descargar'); return x.blob(); });
       const objs = await importar(new File([glb], 'modelo-ia.glb'));
       estado('');
       hoja.hidden = true;

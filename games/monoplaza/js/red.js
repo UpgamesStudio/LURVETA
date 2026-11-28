@@ -4,7 +4,9 @@ import { io } from '../lib/socket.io.esm.min.js';
 
 // ?api=http://localhost:PUERTO permite probar contra un servidor local (solo localhost)
 const apiLocal = new URLSearchParams(location.search).get('api');
-export const API = apiLocal && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(apiLocal) ? apiLocal : 'https://upgames-production.up.railway.app';
+const webOficial = ['https://lurveta.com','https://www.lurveta.com'].includes(location.origin);
+const sesionCookie = t => webOficial ? /^cookie:([a-f0-9]{32})$/.exec(String(t || ''))?.[1] : undefined;
+export const API = apiLocal && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(apiLocal) ? apiLocal : webOficial ? 'https://api.lurveta.com' : 'https://upgames-production.up.railway.app';
 const LS = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },
@@ -13,14 +15,16 @@ const LS = {
 // La web comparte la sesión de lurveta.com (mismo origen); la app usa la suya
 export function token() {
   const t = LS.get('apexgp.token') || LS.get('token');
+  if (String(t || '').startsWith('cookie:') && !sesionCookie(t)) return null;
   return t && t !== 'null' && t !== 'undefined' && t.length > 20 ? t : null;
 }
 
 async function api(ruta, opc = {}) {
-  const t = token();
+  const t = ruta === '/auth/login' ? null : token(), sid = sesionCookie(t);
   const r = await fetch(API + ruta, {
+    ...(sid ? { credentials: 'include', cache: 'no-store', redirect: 'error' } : {}),
     method: opc.method || 'GET',
-    headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    headers: { 'Content-Type': 'application/json', ...(sid ? { 'x-lurveta-session': 'cookie', 'x-lurveta-session-id': sid } : t ? { Authorization: `Bearer ${t}` } : {}) },
     body: opc.body ? JSON.stringify(opc.body) : undefined,
   });
   let d = {};
@@ -138,7 +142,8 @@ export class Multijugador {
   conectar() {
     if (this.socket?.connected) return Promise.resolve();
     return new Promise((resolve, reject) => {
-      const s = this.socket = io(API + '/apexgp', { auth: { token: token() }, transports: ['websocket', 'polling'], reconnectionAttempts: 5 });
+      const t = token(), sid = sesionCookie(t);
+      const s = this.socket = io(API + '/apexgp', { withCredentials: !!sid, auth: sid ? { cookie: true, sesionId: sid } : { token: t }, transports: ['websocket', 'polling'], reconnectionAttempts: 5 });
       const t = setTimeout(() => reject(new Error('No se pudo conectar con el servidor')), 12000);
       s.on('connect', async () => {
         clearTimeout(t); await this.sincronizarReloj();

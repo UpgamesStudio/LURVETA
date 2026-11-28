@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src 'self' https:; media-src 'self' https: blob:">
-    <script src="/public/upgames-anuncios-aislados.js"></script>
+    <script src="/public/ug-session.js?v=1"></script>
+<script src="/public/upgames-anuncios-aislados.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lurveta | Redirección Segura</title>
@@ -150,7 +151,7 @@
 
     <script>
         // ⭐ CONFIGURACIÓN
-        const API_URL   = ["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : "https://upgames-production.up.railway.app";
+        const API_URL   = ["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : window.UG_CONFIG.API_URL;
         const DEBUG_MODE = false; // Cambiar a true para ver logs detallados
 
         // ── Notifica la descarga al backend de Lurveta ──────────────

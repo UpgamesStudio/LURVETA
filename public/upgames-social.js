@@ -19,9 +19,11 @@
   const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
   const aviso = (m, t) => (window.UGX?.aviso || window.showToast || alert)(m, t);
   async function api(path, opts = {}) {
-    const r = await fetch(API + path, { method: opts.method || 'GET', cache: 'no-store', headers: { 'Content-Type': 'application/json', ...(tok() ? { Authorization: 'Bearer ' + tok() } : {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined });
-    const d = await r.json().catch(() => ({}));
-    return { ok: r.ok && d.success !== false, status: r.status, d };
+    try {
+      const r = await fetch(API + path, { method: opts.method || 'GET', cache: 'no-store', headers: { 'Content-Type': 'application/json', ...(tok() ? { Authorization: 'Bearer ' + tok() } : {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+      const d = await r.json().catch(() => ({}));
+      return { ok: r.ok && d.success !== false, status: r.status, d };
+    } catch (_) { return { ok: false, status: 0, d: { error: 'Sin conexión. Reintenta en unos instantes.' } }; }
   }
   const hoja = (t, h, f) => window.UGX?.hoja ? window.UGX.hoja(t, h, f) : null;
   const cerrar = () => window.UGX?.cerrarHoja?.();
@@ -48,7 +50,7 @@
     caja.innerHTML = '<div class="ugrs-cargando">Cargando reseñas…</div>';
     const r = await api(`/items/${item._id}/resenas`);
     if (actual !== item) return;
-    if (!r.ok || !r.d || !r.d.resumen) { caja.innerHTML = ''; return; }
+    if (!r.ok || !r.d || !r.d.resumen) { caja.innerHTML = r.status === 0 ? '<div class="ugrs-cargando">No se pudieron cargar las reseñas. Reintenta al abrir la ficha.</div>' : ''; return; }
     pintar(caja, item, r.d);
     colEnDetalle(item);
   }

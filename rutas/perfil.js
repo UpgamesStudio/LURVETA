@@ -2,7 +2,7 @@ const cookieSesion = require('../modulos/cookiesSesion');
 function entregarSesion(req, res, token, campo) {
     if (!cookieSesion.solicita(req)) return { [campo]: token };
     cookieSesion.escribir(req, res, 'web', token, 24 * 3600);
-    return { sesionCookie: true };
+    return { sesionCookie: true, sesionId: require('jsonwebtoken').decode(token).jti, [campo]: 'cookie:' + require('jsonwebtoken').decode(token).jti };
 }
 /**
  * Perfil: datos, seguidores, ajustes y subida directa a Cloudinary
