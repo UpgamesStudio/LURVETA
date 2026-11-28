@@ -143,6 +143,21 @@ const Retiros = require('../modulos/retiros');
 const esAutomatico = p => config.FEATURES.ENABLE_AUTO_PAYMENTS && (p.metodo || 'paypal') === 'paypal' && !!p.paypalEmail;
 const enviarPayPal = p => paypalPayouts.enviarPayout({ email: p.paypalEmail, monto: p.monto, pagoId: Retiros.idLote(p) });
 const resumenPago = p => ({ usuario: p.usuario, monto: p.monto, paypalEmail: p.paypalEmail, fecha: p.fecha });
+// Registro de comprobantes: _id único nativo de MongoDB, sin migraciones destructivas ni depender de autoIndex.
+// Se conserva una reserva aun tras un fallo incierto; el mismo retiro puede reintentar, otro no puede reutilizarla.
+async function reservarReferencia(pago, referencia) {
+    const metodo = pago.metodo || 'paypal';
+    const id = String(pago._id);
+    const filtroMetodo = metodo === 'paypal' ? { $or: [{ metodo: 'paypal' }, { metodo: { $exists: false } }, { metodo: null }] } : { metodo };
+    if (await Pago.exists({ _id: { $ne: pago._id }, ...filtroMetodo, referencia, estado: { $in: ['procesado', 'completado'] } })) return false;
+    const col = Pago.db.collection('retiro_referencias');
+    const clave = JSON.stringify([metodo, referencia]);
+    try { await col.insertOne({ _id: clave, pago: id, creadoEn: new Date() }); return true; }
+    catch (e) {
+        if (e.code !== 11000) throw e;
+        return (await col.findOne({ _id: clave }))?.pago === id;
+    }
+}
 
 app.post('/admin/finanzas/procesar-pago/:id', verificarAdmin, [param('id').isMongoId(), body('notas').optional().trim(), body('referencia').optional().trim().isLength({ max: 120 })], async (req, res) => {
     try {
@@ -150,11 +165,15 @@ app.post('/admin/finanzas/procesar-pago/:id', verificarAdmin, [param('id').isMon
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "ID inválido" });
         const { id } = req.params;
         // Payouts automáticos solo existen para PayPal; Mercado Pago lo transfiere el admin
-        const previo = await Pago.findById(id).select('metodo paypalEmail datosCobro historial.accion').lean();
+        const previo = await Pago.findById(id).select('metodo paypalEmail datosCobro historial.accion estado referencia').lean();
+        if (!previo) return res.status(404).json({ success: false, error: 'Pago no encontrado' });
+        if (previo.estado !== 'pendiente') return res.status(409).json({ success: false, error: 'Este pago ya fue procesado (o se está procesando)' });
         const automatico = !!previo && esAutomatico(previo);
         // El panel dice qué cree que va a pasar; si la configuración cambió desde que cargó, no se adivina
         const modo = req.body.modo;
-        if (previo && (modo === 'automatico' || modo === 'manual') && modo !== (automatico ? 'automatico' : 'manual'))
+        if (!['automatico', 'manual'].includes(modo))
+            return res.status(400).json({ success: false, code: 'MODO_REQUERIDO', error: 'Indica explícitamente si el pago es manual o automático.' });
+        if (modo !== (automatico ? 'automatico' : 'manual'))
             return res.status(409).json({ success: false, code: 'MODO_CAMBIO', automatico, error: automatico ? 'Este retiro ahora se paga AUTOMÁTICAMENTE por PayPal. Recarga y no envíes el dinero a mano.' : 'Los pagos automáticos no están activos: este retiro se paga a mano. Recarga el panel.' });
         // Manual: sin comprobante no hay registro (el dinero lo movió una persona fuera de Lurveta)
         const referencia = String(req.body.referencia || '').trim();
@@ -163,7 +182,7 @@ app.post('/admin/finanzas/procesar-pago/:id', verificarAdmin, [param('id').isMon
                 return res.status(400).json({ success: false, code: 'REFERENCIA_REQUERIDA', error: 'Escribe el número de comprobante o la referencia de la transferencia (mínimo 4 letras o números).' });
             if (previo.datosCobro && !(previo.historial || []).some(h => h.accion === 'datos_consultados'))
                 return res.status(409).json({ success: false, code: 'DATOS_SIN_VER', error: 'Abre «Ver datos para pagar» y compruébalos antes de registrar el pago.' });
-            if (await Pago.exists({ _id: { $ne: id }, metodo: previo.metodo || 'paypal', referencia, estado: { $in: ['procesado', 'completado'] } }))
+            if (!(await reservarReferencia(previo, referencia)))
                 return res.status(409).json({ success: false, code: 'REFERENCIA_DUPLICADA', error: 'Esa referencia ya está registrada en otro retiro. Revisa el comprobante.' });
         }
         const r = await Retiros.procesar({ Pago, Usuario }, id, { enviar: automatico ? enviarPayPal : null, notas: req.body.notas, referencia: automatico ? '' : referencia, por: req.admin?.usuario || '' });
@@ -190,8 +209,17 @@ app.get('/admin/finanzas/pagos-en-revision', verificarAdmin, async (req, res) =>
 app.post('/admin/finanzas/reconciliar-pago/:id', verificarAdmin, [param('id').isMongoId(), body('accion').isIn(['consultar', 'reintentar', 'confirmar', 'anular']), body('referencia').optional().trim().isLength({ max: 120 }), body('notas').optional().trim()], async (req, res) => {
     try {
         if (!validationResult(req).isEmpty()) return res.status(400).json({ success: false, error: 'Datos inválidos' });
-        const previo = await Pago.findById(req.params.id).select('metodo paypalEmail').lean();
+        const previo = await Pago.findById(req.params.id).select('metodo paypalEmail referencia estado').lean();
         const automatico = !!previo && esAutomatico(previo);
+        const ref = String(req.body.referencia || '').trim();
+        if (previo?.estado === 'procesado' && req.body.accion === 'confirmar' && ref) {
+            if (ref.length < 4 || (ref.match(/[\p{L}\p{N}]/gu) || []).length < 4)
+                return res.status(400).json({ success: false, code: 'REFERENCIA_REQUERIDA', error: 'Referencia inválida.' });
+            if (previo.referencia && previo.referencia !== ref)
+                return res.status(409).json({ success: false, code: 'REFERENCIA_CAMBIO', error: 'Conserva el comprobante ya registrado en este retiro.' });
+            if (!(await reservarReferencia(previo, ref)))
+                return res.status(409).json({ success: false, code: 'REFERENCIA_DUPLICADA', error: 'Esa referencia pertenece a otro retiro.' });
+        }
         const r = await Retiros.reconciliar({ Pago, Usuario }, req.params.id, req.body.accion, {
             enviar: automatico ? enviarPayPal : null,
             consultar: automatico ? async b => { const r = await paypalPayouts.consultarPayout(b); await Retiros.registrarEstadoPayPal(Pago, { pagoId: req.params.id }, r, { fuente: 'consulta', por: quien(req) }); return r; } : null,
