@@ -8,7 +8,7 @@
  *    interfaz exige el monto exacto y acredita UNA vez (repetir por la API → 409); reportar una incidencia de
  *    un pago manual desde «Historial»
  *  - las rutas nuevas de finanzas exigen sesión de admin
- *  - Modo turno: no se abre solo para el dueño; junta revisión, reportes y retiros; los pasos deciden la acción
+ *  - Diseño L: abre por defecto para el dueño y roles habilitados; permite volver al panel completo sin perder secciones.
  *    (aprobar, marcar caído) y se guarda en la base; «Ver todo el panel» vuelve al panel
  * Sin PayPal real: los payouts sembrados ya tienen su estado. Uso: node test/real/admin.js  (CAPTURAS=dir)
  */
@@ -88,6 +88,9 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       await p.waitForSelector('#app.on', { timeout: 15000 }).catch(() => {});
       await espera(2500);
       C.prueba('entra con la llave maestra', await p.evaluate(() => document.getElementById('app').classList.contains('on')));
+      C.prueba('diseño L: el dueño entra directamente al turno', await p.evaluate(() => !document.getElementById('turno').hidden && document.getElementById('app').inert));
+      await p.click('#turno .tn-lnk:nth-child(2)');
+      C.prueba('diseño L: Ver todo el panel conserva el acceso y pausa la apertura automática', await p.evaluate(() => document.getElementById('turno').hidden && !document.getElementById('app').inert && sessionStorage.getItem('ug_tn_off') === '1'));
 
       const nav = await p.evaluate(() => ({ grupos: [...document.querySelectorAll('#nav .nav-g span:not(.nbadge)')].map(x => x.textContent), secciones: [...document.querySelectorAll('#nav .nav-i')].map(x => x.dataset.v) }));
       C.prueba('6 áreas en orden', JSON.stringify(nav.grupos) === JSON.stringify(['Resumen', 'Finanzas', 'Comunidad y moderación', 'Contenido', 'Plataforma', 'Sistema y seguridad']), JSON.stringify(nav.grupos));
@@ -168,7 +171,7 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       if (CAPT) { await p.screenshot({ path: path.join(CAPT, `admin-inicio-${nombre}.png`) }); }
 
       // ── Modo turno ──
-      C.prueba('turno: no se abre solo para el dueño', await p.evaluate(() => document.getElementById('turno').hidden));
+      C.prueba('turno: se mantiene pausado al navegar por el panel completo', await p.evaluate(() => document.getElementById('turno').hidden));
       const btn = await p.evaluate(() => ({ visible: !document.getElementById('tnBtn').hidden, n: document.getElementById('tnBtnN').textContent }));
       C.prueba('turno: botón «Modo turno» en el menú con sus tareas (2 revisión + 1 reporte + 1 retiro)', btn.visible && btn.n === '4', JSON.stringify(btn));
       await p.evaluate(() => tnAbrir()); await espera(1200);
@@ -176,6 +179,12 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
         ok: document.getElementById('tnOk')?.disabled, sobra: document.getElementById('turno').scrollWidth - innerWidth, colas: [...document.querySelectorAll('#turno .tn-cola b')].map(b => b.innerText) }));
       C.prueba('turno: abre con la prioritaria primero y «Aprobar» bloqueado hasta responder los pasos', t0.abierto && /4 tareas/.test(t0.h1) && /Prioritaria/i.test(t0.eti) && t0.ok === true, JSON.stringify(t0));
       C.prueba('turno: colas de revisión, reportes, verificación y retiros, sin desborde', t0.colas.length === 4 && t0.sobra <= 1, JSON.stringify(t0));
+      C.prueba('diseño L: etiqueta de tarea y dos bloques reales', await p.evaluate(() => /^TAREA 1 · REVISIÓN/.test(document.querySelector('#turno .tn-eti').textContent) && document.querySelectorAll('#turno .tn-zona > section').length === 2));
+      await p.click('#turno .tn-h3 .tn-explica');
+      C.prueba('diseño L: explicación contextual abre sin abandonar la tarea', await p.evaluate(() => !document.getElementById('tnAyuda').hidden && document.querySelector('#turno .tn-h3 .tn-explica').getAttribute('aria-expanded') === 'true'));
+      await p.evaluate(() => tnPintar(true));
+      C.prueba('diseño L: explicación se mantiene al sincronizar', await p.evaluate(() => !document.getElementById('tnAyuda').hidden));
+      await p.click('#turno .tn-h3 .tn-explica');
       if (CAPT) await p.screenshot({ path: path.join(CAPT, `admin-turno-${nombre}.png`), fullPage: false });
       await p.evaluate(() => om('mTxt'));
       await p.keyboard.press('Escape');
