@@ -1,3 +1,9 @@
+const cookieSesion = require('../modulos/cookiesSesion');
+function entregarSesion(req, res, token, campo) {
+    if (!cookieSesion.solicita(req)) return { [campo]: token };
+    cookieSesion.escribir(req, res, 'web', token, 24 * 3600);
+    return { sesionCookie: true };
+}
 /**
  * Perfil: datos, seguidores, ajustes y subida directa a Cloudinary
  *
@@ -253,7 +259,7 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
         }
         const nuevoToken = firmarToken({ ...usuario.toObject?.() ?? usuario, usuario: newName }, req);
         logger.info(`[update-username] ${oldName} → ${newName} | Cascada completada`);
-        res.json({ success: true, nuevoToken, nuevoUsuario: newName });
+        res.json({ success: true, ...entregarSesion(req, res, nuevoToken, 'nuevoToken'), nuevoUsuario: newName });
     } catch (err) {
         const dup = mensajeDuplicado(err);
         if (dup) return res.status(409).json({ success: false, error: dup });
@@ -286,7 +292,7 @@ app.put('/usuarios/update-email', [verificarToken, body('nuevoEmail').isEmail().
         logger.info(`Usuario ${req.usuario} cambió su email a ${nuevoEmail}`);
         const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
         sendEmail({ to: nuevoEmail, subject: '✅ Verifica tu nuevo email en Lurveta', html: emailVerifTemplate(req.usuario.toLowerCase(), verifLink) }).catch(() => {});
-        res.json({ success: true, nuevoToken, mensaje: 'Email actualizado. Revisa tu bandeja para verificar el nuevo email.' });
+        res.json({ success: true, ...entregarSesion(req, res, nuevoToken, 'nuevoToken'), mensaje: 'Email actualizado. Revisa tu bandeja para verificar el nuevo email.' });
     } catch (err) {
         const dup = mensajeDuplicado(err);
         if (dup) return res.status(409).json({ success: false, error: dup });
@@ -313,7 +319,7 @@ app.put('/usuarios/update-password', [verificarToken, body('passwordActual').not
         ).select('usuario email sesionVer').lean();
         if (!actualizado) return res.status(409).json({ success: false, error: 'La contraseña cambió. Vuelve a iniciar sesión.' });
         logger.info(`Usuario ${req.usuario} cambió su contraseña (otras sesiones cerradas)`);
-        res.json({ success: true, token: firmarToken(actualizado, req), mensaje: 'Contraseña actualizada. Se cerró tu sesión en los demás dispositivos.' });
+        res.json({ success: true, ...entregarSesion(req, res, firmarToken(actualizado, req), 'token'), mensaje: 'Contraseña actualizada. Se cerró tu sesión en los demás dispositivos.' });
     } catch (err) {
         logger.error(`Error en update-password: ${err.message}`);
         res.status(500).json({ success: false, error: 'Error al actualizar contraseña' });
