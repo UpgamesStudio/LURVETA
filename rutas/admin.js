@@ -233,7 +233,7 @@ app.put("/admin/items/:id", verificarAdmin, [
             por: quien, en: new Date(), reportes: antes.reportes || 0, malware: antes.reportesDesglose?.malware || 0 };
         // Control optimista: lo que el panel vio debe seguir igual; si otro admin decidió antes, no se pisa
         const filtro = { _id: req.params.id, ...condicionesEsperadas(req.body.esperado) };
-        if (updates.revisionReportes) filtro.reportes = antes.reportes || 0;
+        if (updates.revisionReportes) (filtro.$and ||= []).push({ reportes: antes.reportes || 0 });
         const item = await Juego.findOneAndUpdate(filtro, { $set: updates }, { new: true, runValidators: true });
         if (!item) {
             const actual = await Juego.findById(req.params.id).select('status linkStatus reportes reportesDesglose revisadoPor revisionReportes').lean();
