@@ -68,6 +68,13 @@ test('todas las plantillas usan permisos existentes', () => {
 console.log('limiteRevision');
 const rq = (method, path, body) => ({ method, path, body });
 test('revisor puede cambiar estado', () => assert.strictEqual(limiteRevision(rq('PUT', '/admin/items/1', { status: 'aprobado', linkStatus: 'online', reportes: 0 })), null));
+test('revisor puede decidir en turno sin permiso de edición', () => {
+    const esperado = { status: 'pendiente', linkStatus: 'revision', reportes: 0 };
+    assert.strictEqual(limiteRevision(rq('PUT', '/admin/items/1', { status: 'aprobado', linkStatus: 'online', reportes: 0, esperado, comprobaciones: [true, true, true, true] })), null);
+    assert.strictEqual(limiteRevision(rq('PUT', '/admin/items/1', { linkStatus: 'caido', esperado, resolverReportes: true })), null);
+    assert.ok(limiteRevision(rq('PUT', '/admin/items/1', { link: 'https://x', esperado, comprobaciones: [true, true, true, true] })));
+    assert.ok(limiteRevision(rq('PUT', '/admin/items/1', { title: 'nuevo', resolverReportes: true })));
+});
 test('revisor no puede cambiar el enlace', () => assert.ok(limiteRevision(rq('PUT', '/admin/items/1', { link: 'https://x' }))));
 test('revisor no puede eliminar en lote', () => assert.ok(limiteRevision(rq('PUT', '/admin/items/bulk-action', { action: 'eliminar' }))));
 test('revisor puede aprobar en lote', () => assert.strictEqual(limiteRevision(rq('PUT', '/admin/items/bulk-action', { action: 'aprobar' })), null));
