@@ -1459,13 +1459,37 @@ let toastT;
 function toast(msg, type = '') { const t = $('toast'); t.className = type; t.textContent = msg; void t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
 function cp(t) { if (!t) return; navigator.clipboard?.writeText(t).then(() => toast('📋 Copiado')).catch(() => {}); }
 
+const COOKIE_ADMIN = 'sesion-cookie'; // marcador local, no es una credencial
+function fetchAdmin(url, init = {}) {
+  const headers = new Headers(init.headers || {});
+  if (headers.get('x-admin-token') === COOKIE_ADMIN) {
+    headers.delete('x-admin-token');
+    headers.set('x-lurveta-session', 'cookie');
+  }
+  const destino = new URL(url, location.href);
+  if (headers.has('x-lurveta-session')) {
+    if (destino.origin !== new URL(API).origin) return Promise.reject(new Error('Origen no autorizado'));
+    return fetch(destino.href, { ...init, headers, credentials: 'include', cache: 'no-store', redirect: 'error' });
+  }
+  return fetch(url, { ...init, headers });
+}
+async function probarCookieAdmin() {
+  try {
+    const opciones = { method: 'POST', headers: { 'x-lurveta-session': 'cookie' }, signal: AbortSignal.timeout(5000) };
+    const a = await fetchAdmin(API + '/auth/cookie-probe', opciones);
+    if (!a.ok) return false;
+    const b = await fetchAdmin(API + '/auth/cookie-probe', opciones);
+    return b.ok && (await b.json()).disponible === true;
+  } catch (_) { return false; }
+}
 const PEND = new Set();   // peticiones en vuelo: se cancelan al cerrar sesión
-async function api(path, { method = 'GET', body, auth = true, raw = false } = {}) {
+async function api(path, { method = 'GET', body, auth = true, raw = false, cookie = false } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (auth && S.token) headers['x-admin-token'] = S.token;
+  if (cookie) headers['x-lurveta-session'] = 'cookie';
   const gen = S.gen, ctl = new AbortController(); PEND.add(ctl);
   try {
-    const r = await fetch(API + path, { method, headers, body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined, signal: ctl.signal });
+    const r = await fetchAdmin(API + path, { method, headers, body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined, signal: ctl.signal });
     let d = null; const txt = await r.text();
     try { d = JSON.parse(txt); } catch (_) { d = raw ? txt : {}; }
     if (gen !== S.gen) throw new Error('401');   // la sesión cambió mientras tanto: esta respuesta no repuebla nada
@@ -1536,9 +1560,10 @@ $('lgForm').addEventListener('submit', async e => {
   if (usePin ? !body.pin : (!body.email || !body.password)) { err.textContent = 'Completa los campos'; return; }
   btn.disabled = true; btn.textContent = 'Verificando…'; err.textContent = '';
   try {
-    const { d } = await api('/admin/auth/login', { method: 'POST', body, auth: false });
-    if (d.success && d.adminToken) {
-      guardarSesion(d.adminToken, d.admin, d.expiraEn, $('lgRec').checked);
+    const cookie = await probarCookieAdmin();
+    const { d } = await api('/admin/auth/login', { method: 'POST', body: { ...body, recordar: $('lgRec').checked }, auth: false, cookie });
+    if (d.success && (d.sesionCookie || d.adminToken)) {
+      guardarSesion(d.sesionCookie ? COOKIE_ADMIN : d.adminToken, d.admin, d.expiraEn, $('lgRec').checked);
       $('lgPass').value = ''; $('lgPin').value = ''; $('lgCode').value = '';
       await entrar();
     } else {
@@ -1558,7 +1583,13 @@ function guardarSesion(token, admin, exp, rec) {
 function leerSesion() { try { const v = JSON.parse(sessionStorage.getItem('ugAdmin') || localStorage.getItem('ugAdmin') || 'null'); if (v && v.e > Date.now()) return v; } catch (_) {} return null; }
 
 async function logout(msg) {
-  if (S.token) fetch(API + '/admin/auth/logout', { method: 'POST', headers: { 'x-admin-token': S.token }, keepalive: true }).catch(() => {});
+  if (S.cerrando) return; S.cerrando = true;
+  if (S.token) {
+    try {
+      const r = await fetchAdmin(API + '/admin/auth/logout', { method: 'POST', headers: { 'x-admin-token': S.token }, keepalive: true, signal: AbortSignal.timeout(5000) });
+      if (!r.ok) msg = 'No se confirmó el cierre remoto. No compartas este dispositivo y vuelve a intentarlo.';
+    } catch (_) { msg = 'No se confirmó el cierre remoto. No compartas este dispositivo y vuelve a intentarlo.'; }
+  }
   S.gen++; PEND.forEach(c => c.abort()); PEND.clear();
   S.token = null; S.admin = null;
   try { sessionStorage.removeItem('ugAdmin'); localStorage.removeItem('ugAdmin'); sessionStorage.removeItem('ug_tn_off'); if (msg) sessionStorage.setItem('ugAdminMsg', String(msg).slice(0, 200)); } catch (_) {}
@@ -1895,7 +1926,7 @@ async function loadInf() {
 }
 async function infDescargar(formato, mes = infMesSel(), silencioso = false) {
   try {
-    const r = await fetch(`${API}/admin/informes/mensual?mes=${mes}${formato === 'csv' ? '&formato=csv' : ''}`, { headers: { 'x-admin-token': S.token } });
+    const r = await fetchAdmin(`${API}/admin/informes/mensual?mes=${mes}${formato === 'csv' ? '&formato=csv' : ''}`, { headers: { 'x-admin-token': S.token } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const blob = formato === 'csv' ? await r.blob() : new Blob([JSON.stringify((await r.json()).informe, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Lurveta-informe-${mes}.${formato}`; document.body.appendChild(a); a.click(); a.remove();
@@ -2843,7 +2874,7 @@ async function empDelCosto(id) {
 async function empCSV() {
   try {
     const mes = $('empMes').value || empMesHoy();
-    const r = await fetch(`${API}/admin/empresa?mes=${mes}&formato=csv`, { headers: { 'x-admin-token': S.token } });
+    const r = await fetchAdmin(`${API}/admin/empresa?mes=${mes}&formato=csv`, { headers: { 'x-admin-token': S.token } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `Lurveta-resultados-${mes}.csv`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Estado de resultados descargado', 'ok');
@@ -2853,7 +2884,7 @@ async function empRespaldo() {
   if (!confirm('Se descargará una copia COMPLETA de la base de datos, con datos personales y contraseñas cifradas.\n\nGuárdala en un lugar seguro y no la compartas. ¿Continuar?')) return;
   const b = $('empRespBtn'); if (b) { b.disabled = true; b.innerHTML = '<ion-icon name="hourglass-outline"></ion-icon> Generando… no cierres el panel'; }
   try {
-    const r = await fetch(`${API}/admin/empresa/respaldo`, { method: 'POST', headers: { 'x-admin-token': S.token } });
+    const r = await fetchAdmin(`${API}/admin/empresa/respaldo`, { method: 'POST', headers: { 'x-admin-token': S.token } });
     if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'HTTP ' + r.status); }
     const blob = await r.blob();
     // un respaldo cortado a medias no termina en }} : no se guarda como si fuera válido
@@ -3259,7 +3290,7 @@ async function runEndpoints() {
     const t = performance.now(); let code = 0;
     const headers = auth ? { 'x-admin-token': S.token } : {};
     if (cuerpo) headers['Content-Type'] = 'application/json';
-    try { const r = await fetch(API + p, { method: m, headers, body: cuerpo ? JSON.stringify(cuerpo) : undefined }); code = r.status; } catch (_) { code = 0; }
+    try { const r = await fetchAdmin(API + p, { method: m, headers, body: cuerpo ? JSON.stringify(cuerpo) : undefined }); code = r.status; } catch (_) { code = 0; }
     const ms = Math.round(performance.now() - t), el = $('ep' + i); if (!el) return;
     // Algunos endpoints DEBEN rechazar sin sesión: ese código es el correcto (antes salía en rojo)
     const bien = esperado ? esperado.includes(code) : code >= 200 && code < 400;
@@ -3276,7 +3307,7 @@ async function runConsole() {
   $('cOut').textContent = 'Enviando…'; const t = performance.now();
   try {
     const h = { 'Content-Type': 'application/json' }; if ($('cAuth').checked) h['x-admin-token'] = S.token;
-    const r = await fetch(API + p, { method: m, headers: h, body });
+    const r = await fetchAdmin(API + p, { method: m, headers: h, body });
     const txt = await r.text(), ms = Math.round(performance.now() - t);
     $('cMeta').innerHTML = `<span class="tag ${r.ok ? 't-ok' : 't-bad'}">${r.status}</span> ${ms} ms · ${(txt.length / 1024).toFixed(1)} KB`;
     try { $('cOut').textContent = JSON.stringify(JSON.parse(txt), null, 2).slice(0, 60000); } catch (_) { $('cOut').textContent = txt.slice(0, 20000); }
