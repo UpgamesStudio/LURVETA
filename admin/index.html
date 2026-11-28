@@ -1465,6 +1465,7 @@ function fetchAdmin(url, init = {}) {
   if (headers.get('x-admin-token') === COOKIE_ADMIN) {
     headers.delete('x-admin-token');
     headers.set('x-lurveta-session', 'cookie');
+    if (S.cookieId) headers.set('x-lurveta-session-id', S.cookieId);
   }
   const destino = new URL(url, location.href);
   if (headers.has('x-lurveta-session')) {
@@ -1563,7 +1564,7 @@ $('lgForm').addEventListener('submit', async e => {
     const cookie = await probarCookieAdmin();
     const { d } = await api('/admin/auth/login', { method: 'POST', body: { ...body, recordar: $('lgRec').checked }, auth: false, cookie });
     if (d.success && (d.sesionCookie || d.adminToken)) {
-      guardarSesion(d.sesionCookie ? COOKIE_ADMIN : d.adminToken, d.admin, d.expiraEn, $('lgRec').checked);
+      guardarSesion(d.sesionCookie ? COOKIE_ADMIN : d.adminToken, d.admin, d.expiraEn, $('lgRec').checked, d.sesionId);
       $('lgPass').value = ''; $('lgPin').value = ''; $('lgCode').value = '';
       await entrar();
     } else {
@@ -1576,11 +1577,11 @@ $('lgForm').addEventListener('submit', async e => {
 });
 
 function store(rec) { return rec ? localStorage : sessionStorage; }
-function guardarSesion(token, admin, exp, rec) {
-  S.token = token; S.admin = admin; S.exp = exp || Date.now() + 8 * 3600e3;
-  try { sessionStorage.removeItem('ugAdmin'); localStorage.removeItem('ugAdmin'); store(rec).setItem('ugAdmin', JSON.stringify({ t: token, e: S.exp })); } catch (_) {}
+function guardarSesion(token, admin, exp, rec, sesionId) {
+  S.token = token; S.cookieId = sesionId || null; S.admin = admin; S.exp = exp || Date.now() + 8 * 3600e3;
+  try { sessionStorage.removeItem('ugAdmin'); localStorage.removeItem('ugAdmin'); store(rec).setItem('ugAdmin', JSON.stringify({ t: token, e: S.exp, ...(sesionId ? { i: sesionId } : {}) })); } catch (_) {}
 }
-function leerSesion() { try { const v = JSON.parse(sessionStorage.getItem('ugAdmin') || localStorage.getItem('ugAdmin') || 'null'); if (v && v.e > Date.now()) return v; } catch (_) {} return null; }
+function leerSesion() { try { const v = JSON.parse(sessionStorage.getItem('ugAdmin') || localStorage.getItem('ugAdmin') || 'null'); if (v && v.e > Date.now() && (v.t !== COOKIE_ADMIN || v.i)) return v; } catch (_) {} return null; }
 
 async function logout(msg) {
   if (S.cerrando) return; S.cerrando = true;
@@ -1591,7 +1592,7 @@ async function logout(msg) {
     } catch (_) { msg = 'No se confirmó el cierre remoto. No compartas este dispositivo y vuelve a intentarlo.'; }
   }
   S.gen++; PEND.forEach(c => c.abort()); PEND.clear();
-  S.token = null; S.admin = null;
+  S.token = null; S.cookieId = null; S.admin = null;
   try { sessionStorage.removeItem('ugAdmin'); localStorage.removeItem('ugAdmin'); sessionStorage.removeItem('ug_tn_off'); if (msg) sessionStorage.setItem('ugAdminMsg', String(msg).slice(0, 200)); } catch (_) {}
   Object.values(timers).forEach(t => { clearInterval(t); clearTimeout(t); });
   if (TN) { TN.abierto = false; clearInterval(TN.t); }
@@ -3587,7 +3588,7 @@ async function loadAudit(more) {
 (async () => {
   try { const m = sessionStorage.getItem('ugAdminMsg'); if (m) { sessionStorage.removeItem('ugAdminMsg'); $('lgErr').textContent = m; } } catch (_) {}
   const s = leerSesion();
-  if (s) { S.token = s.t; S.exp = s.e; try { await entrar(); } catch (_) {} }
+  if (s) { S.token = s.t; S.cookieId = s.i || null; S.exp = s.e; try { await entrar(); } catch (_) {} }
   else setTimeout(() => $('lgEmail').focus(), 200);
 })();
 
