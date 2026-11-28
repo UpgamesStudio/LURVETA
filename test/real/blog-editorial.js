@@ -215,6 +215,11 @@ async function escenarios(db, media) {
     const vistos = [];
     for (let pag = await feed('todo'), n = 0; ; pag = await feed('todo', null, '&cursor=' + encodeURIComponent(pag.siguiente)), n++) {
         vistos.push(...pag.entradas.map(x => x.id));
+        if (n === 0 && pag.siguiente) {
+            // Cambiar señales entre páginas no cambia los IDs del orden que se está recorriendo.
+            await entradasDb.updateMany({ _id: { $nin: pag.entradas.map(x => new (require('mongoose').Types.ObjectId)(x.id)) }, slug: /^relleno-/ }, { $inc: { vistas: 100000 } });
+            await entradasDb.updateMany({ _id: { $in: pag.entradas.map(x => new (require('mongoose').Types.ObjectId)(x.id)) } }, { $set: { vistas: 0 } });
+        }
         if (!pag.siguiente || n > 20) break;
     }
     assert.equal(new Set(vistos).size, vistos.length, 'el cursor por relevancia no repite entradas');

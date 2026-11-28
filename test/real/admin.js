@@ -177,6 +177,9 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       C.prueba('turno: abre con la prioritaria primero y «Aprobar» bloqueado hasta responder los pasos', t0.abierto && /4 tareas/.test(t0.h1) && /Prioritaria/i.test(t0.eti) && t0.ok === true, JSON.stringify(t0));
       C.prueba('turno: colas de revisión, reportes, verificación y retiros, sin desborde', t0.colas.length === 4 && t0.sobra <= 1, JSON.stringify(t0));
       if (CAPT) await p.screenshot({ path: path.join(CAPT, `admin-turno-${nombre}.png`), fullPage: false });
+      await p.evaluate(() => om('mTxt'));
+      await p.keyboard.press('Escape');
+      C.prueba('Escape cierra únicamente el modal y mantiene aislado el turno', await p.evaluate(() => !document.getElementById('mTxt').classList.contains('on') && !document.getElementById('turno').hidden && document.getElementById('app').inert && !document.getElementById('turno').inert));
       if (nombre === 'escritorio') {
         for (let i = 0; i < 4; i++) { await p.click('#turno .tn-si'); await espera(150); }
         const listo = await p.evaluate(() => ({ off: document.getElementById('tnOk').disabled, txt: document.getElementById('tnOk').innerText }));
@@ -204,7 +207,9 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     const adm = async (mt, r, body) => { const x = await fetch(A + r, { method: mt, headers: { 'Content-Type': 'application/json', 'x-admin-token': tok }, body: body ? JSON.stringify(body) : undefined }); return { s: x.status, d: await x.json().catch(() => ({})) }; };
     const sol = (await adm('GET', '/admin/finanzas/solicitudes-pendientes')).d.solicitudes || [];
     C.prueba('la cola dice si el retiro se paga solo (sin PayPal configurado: manual)', sol.find(x => String(x._id) === String(P.pend))?.automatico === false, JSON.stringify(sol.map(x => x.automatico)));
-    let r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, { modo: 'automatico' });
+    let r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, {});
+    C.prueba('sin modo explícito no se puede procesar un retiro', r.s === 400 && r.d.code === 'MODO_REQUERIDO', JSON.stringify(r));
+    r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, { modo: 'automatico' });
     C.prueba('un panel que cree que es automático no registra un pago manual (409 MODO_CAMBIO)', r.s === 409 && r.d.code === 'MODO_CAMBIO', JSON.stringify(r));
     r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, { modo: 'manual', referencia: '  ' });
     C.prueba('pago manual sin comprobante → 400 y el retiro sigue pendiente', r.s === 400 && r.d.code === 'REFERENCIA_REQUERIDA' && (await pagos.findOne({ _id: P.pend })).estado === 'pendiente', JSON.stringify(r));
@@ -220,6 +225,11 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, { modo: 'manual', referencia: 'TRX-998877' });
     C.prueba('el mismo pago no se registra dos veces (409)', r.s === 409, r.s);
 
+    // Dos retiros distintos no pueden reclamar el mismo comprobante en paralelo.
+    const simultaneos = await pagos.insertMany(['dani', 'eva'].map(usuario => ({ usuario, monto: 1, metodo: 'paypal', estado: 'pendiente', fecha: ahora })));
+    const idsSim = Object.values(simultaneos.insertedIds);
+    const rsSim = await Promise.all(idsSim.map(id => adm('POST', `/admin/finanzas/procesar-pago/${id}`, { modo: 'manual', referencia: 'CONCURRENTE-7788' })));
+    C.prueba('una referencia concurrente entre retiros: solo uno la registra', rsSim.filter(x => x.s === 200).length === 1 && rsSim.filter(x => x.s === 409 && x.d.code === 'REFERENCIA_DUPLICADA').length === 1, JSON.stringify(rsSim));
     const rep = await juegos.findOne({ _id: J.rep });
     C.prueba('marcar caído cerró la tarea de reportes sin borrar los reportes', rep.revisionReportes?.estado === 'resuelta' && rep.revisionReportes.reportes === rep.reportes && rep.reportes === 2, JSON.stringify(rep.revisionReportes));
     await juegos.updateOne({ _id: J.rep }, { $inc: { reportes: 1, 'reportesDesglose.malware': 1 } });
@@ -229,12 +239,35 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     C.prueba('un reporte de malware nuevo no se limpia solo porque el enlace funcione (422)', r.s === 422 && r.d.code === 'MALWARE_SIN_REVISAR', JSON.stringify(r.d));
     r = await adm('PUT', `/admin/items/${J.normal}`, { status: 'aprobado', comprobaciones: [true, false, true, true] });
     C.prueba('aprobar con una comprobación en «No» → 422 CONTRADICCION', r.s === 422 && r.d.code === 'CONTRADICCION' && (await juegos.findOne({ _id: J.normal })).status === 'pendiente', JSON.stringify(r.d));
+    for (const comprobaciones of [[], [true], [true, true, true], [true, true, true, true, true]]) {
+      r = await adm('PUT', `/admin/items/${J.normal}`, { status: 'aprobado', esperado: { status: 'pendiente', linkStatus: 'revision' }, comprobaciones });
+      C.prueba('no permite aprobar con comprobaciones incompletas o inválidas', r.s === 422 && r.d.code === 'CONTRADICCION', JSON.stringify(r.d));
+    }
     const sos = (await juegos.insertOne({ ...base, usuario: 'eva', title: 'Juego completo dudoso', status: 'aprobado', pagoPausado: true, sospecha: { juego: 'X', desde: ahora } })).insertedId;
     r = await adm('POST', `/admin/items/${sos}/sospecha`, { decision: 'ok' });
     C.prueba('volver a pagar sin verificar el enlace → 422', r.s === 422 && r.d.code === 'ENLACE_SIN_VERIFICAR' && (await juegos.findOne({ _id: sos })).pagoPausado === true, JSON.stringify(r.d));
     r = await adm('POST', `/admin/items/${sos}/sospecha`, { decision: 'mantener', esperado: { revision: '' } });
     const r2 = await adm('POST', `/admin/items/${sos}/sospecha`, { decision: 'ok', enlaceVerificado: true, esperado: { revision: '' } });
     C.prueba('dos admins a la vez: la segunda decisión sobre la misma versión → 409 y gana la primera', r.s === 200 && r2.s === 409 && (await juegos.findOne({ _id: sos })).sospecha.revision === 'mantener', JSON.stringify([r.s, r2.s]));
+
+    C.seccion('Turno: permisos efectivos de cuentas del equipo');
+    const passwordEquipo = 'equipo-prueba-123456';
+    const hashEquipo = await require('bcryptjs').hash(passwordEquipo, 10);
+    for (const [usuario, rol, permisos] of [['revisionqa', 'revisor', ['revision']], ['tesoreriaqa', 'tesorero', ['finanzas']]]) {
+      await db.collection('usuarios').insertOne({ usuario, email: usuario + '@t.test', password: hashEquipo, emailVerificado: true, adminRol: rol, adminPermisos: permisos, adminPermisosV: 2, createdAt: ahora });
+      const login = await fetch(A + '/admin/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: usuario + '@t.test', password: passwordEquipo }) });
+      const ses = await login.json();
+      C.prueba('inicia sesión con rol ' + rol, login.ok && ses.admin?.rol === rol);
+      const equipo = async (mt, ruta, body) => {
+        const x = await fetch(A + ruta, { method: mt, headers: { 'Content-Type': 'application/json', 'x-admin-token': ses.adminToken }, body: body ? JSON.stringify(body) : undefined });
+        return x.status;
+      };
+      const pruebaId = (await juegos.insertOne({ ...base, usuario: 'ana', title: 'Rol ' + rol, status: 'pendiente', linkStatus: 'revision', reportes: 0 })).insertedId;
+      const decision = { status: 'aprobado', linkStatus: 'online', reportes: 0, esperado: { status: 'pendiente', linkStatus: 'revision', reportes: 0 }, comprobaciones: [true, true, true, true] };
+      C.prueba(rol + ': decidir publicación solo con permiso', (await equipo('PUT', '/admin/items/' + pruebaId, decision)) === (rol === 'revisor' ? 200 : 403));
+      C.prueba(rol + ': no puede editar enlaces', (await equipo('PUT', '/admin/items/' + pruebaId, { link: 'https://example.com/otro' })) === 403);
+      C.prueba(rol + ': solo tesorería ve retiros', (await equipo('GET', '/admin/finanzas/solicitudes-pendientes')) === (rol === 'tesorero' ? 200 : 403));
+    }
 
     C.seccion('Turno: un error del servidor no es «Todo al día»');
     {
