@@ -6,7 +6,7 @@
  */
 module.exports = function items({ CeroTolerancia, ContenidoLegal, Juego, Limites, Moderacion, Notificacion, Ranking, Reporte, Sospecha, StatsItems, Usuario, app, body, cacheado, calcularScoreRecomendacion, cloudinary, crearNotif, esCategoriaRom, gameDetector, gamification, logger, moderarPublicacion, mongoose, nexusLLM, nexusMentor, param, recommendations, revisionIA, series, usuarioOpcional, validationResult, verificarAdmin, verificarToken }) {
 // Creadas en index.js después de registrar este módulo: llegan con vincularTarde()
-let paginasSeoPronto;
+let paginasSeoPronto, indiceVentanasReportes;
 app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('motivo').isIn(['caido', 'viejo', 'malware'])], async (req, res) => {
     try {
         const errors = validationResult(req);
@@ -20,6 +20,8 @@ app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('mot
         if (!(await Juego.exists({ _id: req.params.id }))) return res.status(404).json({ success: false, error: "Item no encontrado" });
         // La clave única nativa impide que dos peticiones del mismo origen reserven la misma ventana.
         const reservas = Reporte.db.collection('reportes_ventanas');
+        if (!indiceVentanasReportes) indiceVentanasReportes = reservas.createIndex({ hasta: 1 }, { expireAfterSeconds: 0 }).catch(e => { indiceVentanasReportes = null; throw e; });
+        await indiceVentanasReportes;
         const clave = require('crypto').createHash('sha256').update(JSON.stringify([req.params.id.toLowerCase(), ip])).digest('hex');
         const ahora = new Date(), hasta = new Date(+ahora + 24 * 3600e3);
         try {
