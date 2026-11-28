@@ -76,6 +76,17 @@ async function escenarios(db, media) {
     const e = await cuenta(db, 'demo_abril', 'Escribo ensayos sobre las cosas que pasan desapercibidas.');
     const n = await cuenta(db, 'demo_estudio', 'Equipo independiente de diseño para negocios.');
     const d = await cuenta(db, 'demo_teo', 'Documento mis experimentos de programación.');
+    const ch = { Origin: origen, 'Content-Type': 'application/json', 'x-lurveta-session': 'cookie' };
+    const cookieLogin = await fetch(origen + '/auth/login', { method: 'POST', headers: ch, body: JSON.stringify({ usuario: y.usuario, password: clave }) });
+    const datoCookie = await cookieLogin.json(), cookie = cookieLogin.headers.get('set-cookie');
+    assert.ok(cookieLogin.ok && datoCookie.sesionCookie && !datoCookie.token && /HttpOnly/i.test(cookie));
+    const jar = cookie.split(';')[0], cookieHeaders = { ...ch, Cookie: jar };
+    assert.equal((await fetch(origen + '/auth/cookie-session', { headers: { Origin: origen, Cookie: jar } })).status, 401);
+    assert.equal((await (await fetch(origen + '/auth/cookie-session', { headers: cookieHeaders })).json()).usuario, y.usuario);
+    assert.ok(!(await fetch(origen + '/auth/cookie-session', { headers: { ...cookieHeaders, Origin: 'https://origen-no-autorizado.example' } })).ok);
+    assert.ok((await fetch(origen + '/auth/cookie-logout', { method: 'POST', headers: cookieHeaders })).ok);
+    assert.equal((await fetch(origen + '/auth/cookie-session', { headers: cookieHeaders })).status, 401);
+    console.log('✓ Sesión web HttpOnly: no entrega JWT, protege origen y revoca al salir');
     const equipo = [y, f, e, n].map(a => a.usuario);
     assert.equal(await db.collection('juegos').countDocuments({ usuario: { $in: equipo } }), 0);
 
