@@ -83,7 +83,7 @@ async function finalizar({ Pago, Usuario }, pago, set = {}, por = '') {
     const filtro = { _id: pago._id, estado: 'procesado', ...intentoDe(pago) };
     const claim = await Pago.findOneAndUpdate({ ...filtro, envioHasta: pago.envioHasta || null }, { $set: { faseCierre: 'confirmando', ...set }, $unset: { envioHasta: 1 } }, { new: true });
     if (!claim) return fallo(409, 'El retiro cambió mientras se confirmaba');
-    const descontado = await descontar(Usuario, claim);
+    const descontado = claim.recuperacionHistorica ? false : await descontar(Usuario, claim); // nunca volver a descontar un histórico, aun si se perdió su marca
     if (!descontado && !(await yaDescontado(Usuario, claim))) return fallo(409, 'No se pudo aplicar el retiro al saldo; permanece en revisión');
     const p = await Pago.findOneAndUpdate({ ...filtro, faseCierre: 'confirmando' }, { $set: { estado: 'completado', revision: '' },
         $unset: { faseCierre: 1, envioHasta: 1 }, $push: pushHist(evento('completado', por, set.payoutBatchId ? `PayPal · lote ${set.payoutBatchId}` : (set.notas || ''))) }, { new: true });
@@ -166,7 +166,7 @@ async function reconciliar({ Pago, Usuario }, id, accion, { enviar = null, consu
     const nota = n => ({ notas: notas || `${n} el ${new Date().toLocaleString('es-ES')}` });
 
     if (pago.envioHasta && new Date(pago.envioHasta) > new Date()) return fallo(409, 'Hay un envío en curso: espera su resultado antes de reconciliar');
-    if (pago.recuperacionHistorica && accion !== 'confirmar') return fallo(409, 'Este retiro histórico requiere confirmar la evidencia del proveedor; no puede reenviarse ni anularse');
+    if (pago.recuperacionHistorica && !['confirmar', 'consultar'].includes(accion)) return fallo(409, 'Este retiro histórico requiere confirmar la evidencia del proveedor; no puede reenviarse ni anularse');
     if (accion === 'reintentar' && await yaDescontado(Usuario, pago)) return fallo(409, 'Este retiro ya tiene un descuento registrado; no se puede reenviar');
     if (pago.faseCierre === 'confirmando' && accion !== 'confirmar') return fallo(409, 'El retiro ya se está confirmando; termina la confirmación');
     if (accion === 'confirmar') return finalizar({ Pago, Usuario }, pago, { ...ref, ...nota('Reconciliado: el admin confirmó el envío') }, por);
