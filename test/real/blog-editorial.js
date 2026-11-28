@@ -87,6 +87,40 @@ async function escenarios(db, media) {
     assert.ok((await fetch(origen + '/auth/cookie-logout', { method: 'POST', headers: cookieHeaders })).ok);
     assert.equal((await fetch(origen + '/auth/cookie-session', { headers: cookieHeaders })).status, 401);
     console.log('✓ Sesión web HttpOnly: no entrega JWT, protege origen y revoca al salir');
+    assert.match(datoCookie.sesionId, /^[a-f0-9]{32}$/);
+    const navegador = await require('./util').navegador();
+    try {
+        const ctx = await navegador.newContext({ serviceWorkers: 'block', bypassCSP: true });
+        await ctx.route('**/*', r => r.request().url().startsWith(origen + '/') ? r.continue() : r.abort());
+        // Login real, con destino ligero en el mismo origen, sin contactar producción.
+        await ctx.route(origen + '/public/biblioteca.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><script src="/public/ug-session.js?v=1"></script><p>Prueba de sesión</p>' }));
+        const p = await ctx.newPage();
+        await p.goto(origen + '/login.html', { waitUntil: 'domcontentloaded' });
+        await p.fill('#user', y.usuario); await p.fill('#pass', clave); await p.click('#btnAction');
+        await p.waitForURL('**/public/biblioteca.html', { timeout: 20000 });
+        const sid = await p.evaluate(() => localStorage.getItem('token'));
+        assert.match(sid, /^cookie:[a-f0-9]{32}$/);
+        assert.ok((await ctx.cookies(origen)).some(c => /lurveta_web$/.test(c.name) && c.httpOnly));
+        assert.equal(await p.evaluate(() => document.cookie.includes('lurveta_web=')), false);
+        const identidad = await p.evaluate(async t => (await (await fetch(location.origin + '/auth/cookie-session', { headers: { Authorization: 'Bearer ' + t } })).json()).usuario, sid);
+        assert.equal(identidad, y.usuario);
+        // Socket.IO real autenticado con la misma cookie, sin JWT en el handshake.
+        const live = await p.evaluate(async t => (await (await fetch(location.origin + '/live/iniciar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ titulo: 'Prueba local' }) })).json()).live, sid);
+        assert.ok(live && (live.id || live._id));
+        await p.addScriptTag({ url: origen + '/socket.io/socket.io.js' });
+        const recibido = await p.evaluate(async ({ id, liveId }) => {
+            const socket = io(location.origin, { transports: ['polling'], withCredentials: true, auth: { cookie: true, sesionId: id } });
+            try { return await new Promise((resolve, reject) => {
+                socket.on('connect_error', reject);
+                socket.on('connect', () => socket.timeout(5000).emit('unirse', { liveId, rol: 'host' }, (err, datos) => err ? reject(err) : resolve(datos)));
+            }); } finally { socket.disconnect(); }
+        }, { id: sid.slice(7), liveId: String(live.id || live._id) });
+        assert.equal(recibido.yo, y.usuario);
+        await p.evaluate(t => fetch(location.origin + '/live/finalizar', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }), sid);
+        assert.equal(await p.evaluate(async t => (await fetch(location.origin + '/auth/cookie-logout', { method: 'POST', headers: { Authorization: 'Bearer ' + t } })).status, sid), 200);
+        assert.equal(await p.evaluate(async t => (await fetch(location.origin + '/auth/cookie-session', { headers: { Authorization: 'Bearer ' + t } })).status, sid), 401);
+        console.log('✓ Login real web, cookie HttpOnly sin JWT local, Socket.IO y cierre de sesión');
+    } finally { await navegador.close(); }
     const equipo = [y, f, e, n].map(a => a.usuario);
     assert.equal(await db.collection('juegos').countDocuments({ usuario: { $in: equipo } }), 0);
 
