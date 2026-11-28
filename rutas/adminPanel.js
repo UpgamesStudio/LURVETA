@@ -142,11 +142,20 @@ function normalizarPermisos(u) {
 function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SECRET, logger, twoFactor, authLimiter }) {
     const ADMIN_SECRET = JWT_SECRET + '_ADMIN';
     const cookies = require('../modulos/cookiesSesion');
-    const tokenAdmin = req => req.headers['x-admin-token'] || (cookies.solicita(req) ? cookies.leer(req, 'admin') : undefined);
+    const tokenAdmin = req => {
+        if (req.headers['x-admin-token']) return req.headers['x-admin-token'];
+        if (!cookies.solicita(req)) return undefined;
+        const token = cookies.leer(req, 'admin');
+        // Una cookie compartida por pestañas nunca debe cambiar la identidad administrativa
+        // silenciosamente. El jti del marcador no autentica: el JWT aún se verifica normalmente.
+        const esperado = req.get('x-lurveta-session-id');
+        try { return token && esperado && jwt.decode(token)?.jti === esperado ? token : undefined; }
+        catch (_) { return undefined; }
+    };
     function entregarAdmin(req, res, sesion) {
         if (!cookies.solicita(req)) return sesion;
         cookies.escribir(req, res, 'admin', sesion.adminToken, SESION_MS / 1000, req.body?.recordar !== false);
-        return { sesionCookie: true, expiraEn: sesion.expiraEn, expiresIn: sesion.expiresIn };
+        return { sesionCookie: true, sesionId: jwt.decode(sesion.adminToken).jti, expiraEn: sesion.expiraEn, expiresIn: sesion.expiresIn };
     }
 
     const AdminLog = mongoose.models.AdminLog || mongoose.model('AdminLog', new mongoose.Schema({
@@ -349,6 +358,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
 
     app.post('/admin/auth/logout', async (req, res) => {
         let p;
+        if (cookies.solicita(req) && cookies.leer(req, 'admin') && !tokenAdmin(req)) return res.status(409).json({ success: false, error: 'La sesión de esta pestaña cambió; vuelve a entrar' });
         try { p = jwt.verify(tokenAdmin(req) || '', ADMIN_SECRET); } catch (_) { if (cookies.solicita(req)) cookies.borrar(req, res, 'admin'); return res.json({ success: true, message: 'Sesión cerrada' }); }
         try {
             if (p.jti) await Revocada.updateOne({ _id: p.jti }, { $setOnInsert: { expira: new Date(p.exp * 1000) } }, { upsert: true });
