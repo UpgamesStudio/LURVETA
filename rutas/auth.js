@@ -131,7 +131,9 @@ app.post('/auth/login', [body('usuario').isString().notEmpty(), body('password')
         // Fire & forget — no bloquea la respuesta
         Usuario.updateOne({ usuario: usuario.usuario }, { $set: { ultimoLogin: new Date() } }).catch(() => {});
 
-        res.json({ success: true, ok: true, token, usuario: usuario.usuario, email: usuario.email, datosUsuario: { usuario: usuario.usuario, email: usuario.email, verificadoNivel: usuario.verificadoNivel, isVerificado: usuario.isVerificado, saldo: usuario.saldo, socialLinks: usuario.socialLinks || [], lastUsernameChange: usuario.lastUsernameChange || null, lastEmailChange: usuario.lastEmailChange || null } });
+        const cookie = require('../modulos/cookiesSesion');
+        if (cookie.solicita(req)) cookie.escribir(req, res, 'web', token, 24 * 3600);
+        res.json({ success: true, ok: true, ...(cookie.solicita(req) ? { sesionCookie: true } : { token }), usuario: usuario.usuario, email: usuario.email, datosUsuario: { usuario: usuario.usuario, email: usuario.email, verificadoNivel: usuario.verificadoNivel, isVerificado: usuario.isVerificado, saldo: usuario.saldo, socialLinks: usuario.socialLinks || [], lastUsernameChange: usuario.lastUsernameChange || null, lastEmailChange: usuario.lastEmailChange || null } });
     } catch (error) {
         logger.error(`Error en login: ${error.message}`);
         res.status(500).json({ success: false, error: "Error al iniciar sesión" });
