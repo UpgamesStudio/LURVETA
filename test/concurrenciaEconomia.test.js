@@ -58,6 +58,7 @@ const silencio = { info() {}, warn() {}, error() {} };
         const Usuario = mongoose.model('Usuario', new mongoose.Schema({
             usuario: { type: String, unique: true }, saldo: { type: Number, default: 0 }, monedas: { type: Number, default: 0 },
             descargasTotales: { type: Number, default: 0 }, listaNegraAdmin: Boolean, solicitudPagoPendiente: Boolean,
+            solicitudPagoCreacion: { type: mongoose.Schema.Types.Mixed, select: false }, suspendido: Boolean,
             // mismos campos (y select: false) que el esquema real de index.js
             retirosAplicados: { type: [String], default: undefined, select: false }, comprasAplicadas: { type: [String], default: undefined, select: false }, retirosDevueltos: { type: [String], default: undefined, select: false },
             planHasta: Date, planId: String, planAvisadoHasta: Date, paseFondoUsd: Number, iaCreditos: Number,
