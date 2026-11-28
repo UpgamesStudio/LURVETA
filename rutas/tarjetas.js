@@ -174,9 +174,13 @@ app.post('/admin/finanzas/procesar-pago/:id', verificarAdmin, [param('id').isMon
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "ID inválido" });
         const { id } = req.params;
         // Payouts automáticos solo existen para PayPal; Mercado Pago lo transfiere el admin
-        const previo = await Pago.findById(id).select('metodo paypalEmail datosCobro historial estado referencia').lean();
+        const previo = await Pago.findById(id).select('usuario metodo paypalEmail datosCobro historial estado referencia').lean();
         if (!previo) return res.status(404).json({ success: false, error: 'Pago no encontrado' });
         if (previo.estado !== 'pendiente') return res.status(409).json({ success: false, error: 'Este pago ya fue procesado (o se está procesando)' });
+        if (await Retiros.yaDescontado(Usuario, previo)) {
+            await Pago.updateOne({ _id: id, estado: 'pendiente' }, { $set: { estado: 'procesado', revision: 'incierto', recuperacionHistorica: true, procesadoEn: new Date() }, $push: { historial: { $each: [{ fecha: new Date(), accion: 'recuperacion_historica', por: req.admin.usuario, detalle: 'Descuento previo; no reenviar' }], $slice: -100 } } });
+            return res.status(409).json({ success: false, incierto: true, error: 'El retiro ya tiene un descuento registrado; verifica la evidencia en En revisión' });
+        }
         const automatico = !!previo && esAutomatico(previo);
         // El panel dice qué cree que va a pasar; si la configuración cambió desde que cargó, no se adivina
         const modo = req.body.modo;
