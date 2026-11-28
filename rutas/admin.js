@@ -209,9 +209,22 @@ app.put("/admin/items/:id", verificarAdmin, [
         const antes = await Juego.findById(req.params.id).select('status usuario linkStatus reportes reportesDesglose').lean();
         if (!antes) return res.status(404).json({ success: false, error: "Item no encontrado" });
         if (updates.title !== undefined) updates.serie = series.serieDe(updates.title, antes.usuario);
-        // Decisiones con pasos (modo turno): ninguna respuesta «No» puede acabar en una aprobación
-        if (updates.status === 'aprobado' && Array.isArray(req.body.comprobaciones) && req.body.comprobaciones.some(v => v !== true))
-            return res.status(422).json({ success: false, code: 'CONTRADICCION', error: 'No se puede aprobar con una comprobación en «No». Recházala con el motivo.' });
+        // El flujo guiado tiene un contrato estricto; las ediciones tradicionales sin metadatos conservan su API.
+        const guiado = ['esperado', 'comprobaciones', 'resolverReportes'].some(k => Object.prototype.hasOwnProperty.call(req.body, k));
+        if (guiado) {
+            const e = req.body.esperado;
+            const campos = condicionesEsperadas(e);
+            if (!e || typeof e !== 'object' || Array.isArray(e) || !campos.status || !campos.linkStatus ||
+                Object.keys(e).some(k => !Object.prototype.hasOwnProperty.call(campos, k)))
+                return res.status(422).json({ success: false, code: 'ESTADO_REQUERIDO', error: 'Recarga la tarea antes de decidir: falta su estado anterior válido.' });
+            if (updates.status === 'aprobado' &&
+                (!Array.isArray(req.body.comprobaciones) || req.body.comprobaciones.length !== 4 || req.body.comprobaciones.some(v => v !== true)))
+                return res.status(422).json({ success: false, code: 'CONTRADICCION', error: 'Confirma las cuatro comprobaciones antes de aprobar.' });
+            if (req.body.resolverReportes !== undefined && (req.body.resolverReportes !== true ||
+                (updates.status !== 'rechazado' && updates.linkStatus !== 'caido') ||
+                updates.status === 'aprobado' || updates.linkStatus === 'online' || updates.reportes !== undefined))
+                return res.status(422).json({ success: false, code: 'RESOLUCION_INVALIDA', error: 'Solo se pueden cerrar reportes sin borrarlos al rechazar o marcar como caído.' });
+        }
         const quien = req.admin?.usuario || req.admin?.email || 'admin';
         if (updates.status && updates.status !== antes.status) Object.assign(updates, { revisadoPor: quien, revisadoEn: new Date() });
         // Cerrar la tarea de reportes sin borrar los reportes (son la evidencia): vuelve si llega uno nuevo
