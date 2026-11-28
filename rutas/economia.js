@@ -231,7 +231,7 @@ async function materializarRetiro(usuario, solicitud) {
 }
 async function recuperarSolicitudes() {
     try {
-        const pendientes = await Usuario.find({ 'solicitudPagoCreacion.creadoEn': { $lte: new Date(Date.now() - 5 * 60e3) } }).select('usuario +solicitudPagoCreacion').limit(100).lean();
+        const pendientes = await Usuario.find({ 'solicitudPagoCreacion.creadoEn': { $lte: new Date(Date.now() - 5 * 60e3) } }).select('usuario solicitudPagoCreacion').limit(100).lean();
         for (const u of pendientes) {
             try { await materializarRetiro(u.usuario, u.solicitudPagoCreacion); }
             catch (e) { logger.error('[retiros] recuperar solicitud @' + u.usuario + ': ' + e.message); }
@@ -262,7 +262,7 @@ app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
         // Con la marca puesta, upcoins.cobrar ya no toca lo ganado, así que el monto queda fijo y cubierto.
         const intencion = { id: new mongoose.Types.ObjectId().toString(), creadoEn: new Date(), metodo: metodo.tipo, resumen: metodo.resumen, datosCobro: metodo.cifrado, paypalEmail: metodo.tipo === 'paypal' ? (usuario.paypalEmail || '') : '' };
         const marcado = await Usuario.findOneAndUpdate({ _id: usuario._id, solicitudPagoPendiente: { $ne: true }, saldo: { $gte: MIN_WITHDRAWAL }, isVerificado: true, verificadoNivel: { $gte: 1 }, emailVerificado: true, suspendido: { $ne: true }, 'cobro.actualizado': usuario.cobro?.actualizado || null, paypalEmail: usuario.paypalEmail || { $in: ['', null] }, $or: [{ 'cobro.esperaHasta': null }, { 'cobro.esperaHasta': { $lte: new Date() } }] },
-            [{ $set: { solicitudPagoPendiente: true, solicitudPagoCreacion: { ...Object.fromEntries(Object.entries(intencion).map(([k, v]) => [k, { $literal: v }])), monto: '$saldo' } } }], { new: true }).select('usuario saldo cobro paypalEmail +solicitudPagoCreacion').lean();
+            [{ $set: { solicitudPagoPendiente: true, solicitudPagoCreacion: { ...Object.fromEntries(Object.entries(intencion).map(([k, v]) => [k, { $literal: v }])), monto: '$saldo' } } }], { new: true }).select('usuario saldo cobro paypalEmail solicitudPagoCreacion').lean();
         if (!marcado) {
             const ahora = await Usuario.findById(usuario._id).select('saldo solicitudPagoPendiente').lean();
             return res.status(400).json({ success: false, error: ahora?.solicitudPagoPendiente ? "Ya tienes una solicitud de pago pendiente" : `Necesitas al menos ${Math.round(MIN_WITHDRAWAL / 0.02)} UpCoins ganados (US$${MIN_WITHDRAWAL}) para retirar.` });
