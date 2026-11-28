@@ -84,7 +84,7 @@ app.put('/admin/items/bulk-action', verificarAdmin, [body('ids').isArray({ min: 
         let resultado;
         const sensibles = ['aprobar', 'online'].includes(action);
         const filtro = { _id: { $in: ids }, ...(sensibles ? sinMalwarePendiente() : {}) };
-        if (sensibles && await Juego.exists({ _id: { $in: ids }, $nor: [sinMalwarePendiente()] }))
+        if (sensibles && await Juego.exists({ _id: { $in: ids }, $expr: { $gt: [{ $ifNull: ['$reportesDesglose.malware', 0] }, { $ifNull: ['$revisionReportes.malware', 0] }] } }))
             return res.status(422).json({ success: false, code: 'MALWARE_SIN_REVISAR', error: 'Hay publicaciones con reportes de malware sin revisar. Resuélvelas individualmente antes de continuar.' });
         if (action === 'aprobar')    resultado = await Juego.updateMany(filtro, { $set: { status: 'aprobado', revisadoPor: req.admin?.usuario || 'admin', revisadoEn: new Date() } });
         else if (action === 'rechazar') resultado = await Juego.updateMany({ _id: { $in: ids } }, { $set: { status: 'rechazado' } });
