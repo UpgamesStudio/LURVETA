@@ -177,6 +177,9 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       C.prueba('turno: abre con la prioritaria primero y «Aprobar» bloqueado hasta responder los pasos', t0.abierto && /4 tareas/.test(t0.h1) && /Prioritaria/i.test(t0.eti) && t0.ok === true, JSON.stringify(t0));
       C.prueba('turno: colas de revisión, reportes, verificación y retiros, sin desborde', t0.colas.length === 4 && t0.sobra <= 1, JSON.stringify(t0));
       if (CAPT) await p.screenshot({ path: path.join(CAPT, `admin-turno-${nombre}.png`), fullPage: false });
+      await p.evaluate(() => om('mTxt'));
+      await p.keyboard.press('Escape');
+      C.prueba('Escape cierra únicamente el modal y mantiene aislado el turno', await p.evaluate(() => !document.getElementById('mTxt').classList.contains('on') && !document.getElementById('turno').hidden && document.getElementById('app').inert && !document.getElementById('turno').inert));
       if (nombre === 'escritorio') {
         for (let i = 0; i < 4; i++) { await p.click('#turno .tn-si'); await espera(150); }
         const listo = await p.evaluate(() => ({ off: document.getElementById('tnOk').disabled, txt: document.getElementById('tnOk').innerText }));
@@ -246,6 +249,25 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     r = await adm('POST', `/admin/items/${sos}/sospecha`, { decision: 'mantener', esperado: { revision: '' } });
     const r2 = await adm('POST', `/admin/items/${sos}/sospecha`, { decision: 'ok', enlaceVerificado: true, esperado: { revision: '' } });
     C.prueba('dos admins a la vez: la segunda decisión sobre la misma versión → 409 y gana la primera', r.s === 200 && r2.s === 409 && (await juegos.findOne({ _id: sos })).sospecha.revision === 'mantener', JSON.stringify([r.s, r2.s]));
+
+    C.seccion('Turno: permisos efectivos de cuentas del equipo');
+    const passwordEquipo = 'equipo-prueba-123456';
+    const hashEquipo = await require('bcryptjs').hash(passwordEquipo, 10);
+    for (const [usuario, rol, permisos] of [['revisionqa', 'revisor', ['revision']], ['tesoreriaqa', 'tesorero', ['finanzas']]]) {
+      await db.collection('usuarios').insertOne({ usuario, email: usuario + '@t.test', password: hashEquipo, emailVerificado: true, adminRol: rol, adminPermisos: permisos, adminPermisosV: 2, createdAt: ahora });
+      const login = await fetch(A + '/admin/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: usuario + '@t.test', password: passwordEquipo }) });
+      const ses = await login.json();
+      C.prueba('inicia sesión con rol ' + rol, login.ok && ses.admin?.rol === rol);
+      const equipo = async (mt, ruta, body) => {
+        const x = await fetch(A + ruta, { method: mt, headers: { 'Content-Type': 'application/json', 'x-admin-token': ses.adminToken }, body: body ? JSON.stringify(body) : undefined });
+        return x.status;
+      };
+      const pruebaId = (await juegos.insertOne({ ...base, usuario: 'ana', title: 'Rol ' + rol, status: 'pendiente', linkStatus: 'revision', reportes: 0 })).insertedId;
+      const decision = { status: 'aprobado', linkStatus: 'online', reportes: 0, esperado: { status: 'pendiente', linkStatus: 'revision', reportes: 0 }, comprobaciones: [true, true, true, true] };
+      C.prueba(rol + ': decidir publicación solo con permiso', (await equipo('PUT', '/admin/items/' + pruebaId, decision)) === (rol === 'revisor' ? 200 : 403));
+      C.prueba(rol + ': no puede editar enlaces', (await equipo('PUT', '/admin/items/' + pruebaId, { link: 'https://example.com/otro' })) === 403);
+      C.prueba(rol + ': solo tesorería ve retiros', (await equipo('GET', '/admin/finanzas/solicitudes-pendientes')) === (rol === 'tesorero' ? 200 : 403));
+    }
 
     C.seccion('Turno: un error del servidor no es «Todo al día»');
     {
