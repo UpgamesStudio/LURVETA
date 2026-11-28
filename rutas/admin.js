@@ -74,20 +74,26 @@ app.put('/admin/users/ajustar-saldo/:id', verificarAdmin, [param('id').isMongoId
     }
 });
 
+// Los reportes de malware no revisados bloquean las rutas rápidas, incluidas las masivas.
+const sinMalwarePendiente = () => ({ $expr: { $lte: [{ $ifNull: ['$reportesDesglose.malware', 0] }, { $ifNull: ['$revisionReportes.malware', 0] }] } });
 app.put('/admin/items/bulk-action', verificarAdmin, [body('ids').isArray({ min: 1, max: 500 }), body('ids.*').isMongoId(), body('action').isIn(['aprobar', 'rechazar', 'eliminar', 'online', 'caido'])], async (req, res) => {
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "Datos inválidos" });
         const { ids, action } = req.body;
         let resultado;
-        if (action === 'aprobar')    resultado = await Juego.updateMany({ _id: { $in: ids } }, { $set: { status: 'aprobado' } });
+        const sensibles = ['aprobar', 'online'].includes(action);
+        const filtro = { _id: { $in: ids }, ...(sensibles ? sinMalwarePendiente() : {}) };
+        if (sensibles && await Juego.exists({ _id: { $in: ids }, $expr: { $gt: [{ $ifNull: ['$reportesDesglose.malware', 0] }, { $ifNull: ['$revisionReportes.malware', 0] }] } }))
+            return res.status(422).json({ success: false, code: 'MALWARE_SIN_REVISAR', error: 'Hay publicaciones con reportes de malware sin revisar. Resuélvelas individualmente antes de continuar.' });
+        if (action === 'aprobar')    resultado = await Juego.updateMany(filtro, { $set: { status: 'aprobado', revisadoPor: req.admin?.usuario || 'admin', revisadoEn: new Date() } });
         else if (action === 'rechazar') resultado = await Juego.updateMany({ _id: { $in: ids } }, { $set: { status: 'rechazado' } });
         else if (action === 'eliminar') resultado = await Juego.deleteMany({ _id: { $in: ids } });
-        else if (action === 'online') resultado = await Juego.updateMany({ _id: { $in: ids } }, { $set: { linkStatus: 'online', reportes: 0 } });
+        else if (action === 'online') resultado = await Juego.updateMany(filtro, { $set: { linkStatus: 'online' } });
         else if (action === 'caido')  resultado = await Juego.updateMany({ _id: { $in: ids } }, { $set: { linkStatus: 'caido' } });
         const afectados = resultado?.modifiedCount || resultado?.deletedCount || 0;
         logger.info(`ADMIN BULK: ${action} en ${afectados} items`);
-        res.json({ success: true, afectados, action });
+        res.json({ success: true, afectados, action, omitidos: sensibles ? Math.max(0, new Set(ids).size - (resultado?.matchedCount || 0)) : 0 });
     } catch (error) {
         res.status(500).json({ success: false, error: "Error en acción en lote" });
     }
@@ -181,7 +187,7 @@ app.get('/admin/items/:id/analisis-ia', verificarAdmin, [param('id').isMongoId()
         const item = await Juego.findById(req.params.id).lean();
         if (!item) return res.status(404).json({ success: false, error: 'Publicación no encontrada' });
         const previo = item.analisisIA;
-        if (previo && req.query.forzar !== '1' && Date.now() - new Date(previo.fecha) < 6 * 3600e3) return res.json({ success: true, analisis: previo, cache: true });
+        if (previo && previo.version === revisionIA.VERSION_REVISION && previo.contenido === revisionIA.firmaContenido(item) && req.query.forzar !== '1' && Date.now() - new Date(previo.fecha) < 6 * 3600e3) return res.json({ success: true, analisis: previo, cache: true });
         const analisis = await revisionIA.analizar(item, { Juego, Usuario, errorLinkPublicacion, gameDetector, logger });
         // timestamps:false → no reinicia el plazo de revisión (JOB 4 usa updatedAt)
         await Juego.updateOne({ _id: item._id }, { $set: { analisisIA: analisis } }, { timestamps: false });
@@ -234,6 +240,7 @@ app.put("/admin/items/:id", verificarAdmin, [
         // Control optimista: lo que el panel vio debe seguir igual; si otro admin decidió antes, no se pisa
         const filtro = { _id: req.params.id, ...condicionesEsperadas(req.body.esperado) };
         if (updates.revisionReportes) (filtro.$and ||= []).push({ reportes: antes.reportes || 0 });
+        if (updates.status === 'aprobado' || updates.linkStatus === 'online' || updates.reportes === 0 || updates.reportes === '0') Object.assign(filtro, sinMalwarePendiente());
         const item = await Juego.findOneAndUpdate(filtro, { $set: updates }, { new: true, runValidators: true });
         if (!item) {
             const actual = await Juego.findById(req.params.id).select('status linkStatus reportes reportesDesglose revisadoPor revisionReportes').lean();
@@ -283,7 +290,7 @@ app.put("/admin/items/:id/reset-reports", verificarAdmin, [param('id').isMongoId
         const malware = antes.reportesDesglose?.malware || 0;
         if (malware > (antes.revisionReportes?.malware || 0) && req.body?.confirmaMalware !== true)
             return res.status(422).json({ success: false, code: 'MALWARE_SIN_REVISAR', error: `Tiene ${malware} reporte(s) de malware: revisa el archivo y confírmalo antes de dejarla online.` });
-        const filtro = { _id: req.params.id, reportes: antes.reportes || 0, ...condicionesEsperadas(req.body?.esperado) };
+        const filtro = { _id: req.params.id, ...condicionesEsperadas(req.body?.esperado), $and: [{ reportes: antes.reportes || 0 }] };
         const item = await Juego.findOneAndUpdate(filtro, { $set: { reportes: 0, linkStatus: 'online',
             revisionReportes: { estado: 'resuelta', accion: 'online', por: req.admin?.usuario || 'admin', en: new Date(), reportes: 0, malware, previos: antes.reportes || 0 } } }, { new: true });
         if (!item) return res.status(409).json({ success: false, code: 'CONFLICTO', error: 'Llegaron reportes nuevos u otro administrador ya la revisó. Se actualizó la tarea.' });
@@ -298,8 +305,8 @@ app.put("/admin/items/:id/link-status", verificarAdmin, [param('id').isMongoId()
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "Estado inválido" });
-        const item = await Juego.findByIdAndUpdate(req.params.id, { $set: { linkStatus: req.body.linkStatus } }, { new: true });
-        if (!item) return res.status(404).json({ success: false, error: "Item no encontrado" });
+        const item = await Juego.findOneAndUpdate({ _id: req.params.id, ...(req.body.linkStatus === 'online' ? sinMalwarePendiente() : {}) }, { $set: { linkStatus: req.body.linkStatus } }, { new: true });
+        if (!item) return (await Juego.exists({ _id: req.params.id })) ? res.status(422).json({ success: false, code: 'MALWARE_SIN_REVISAR', error: 'Revisa los reportes de malware antes de marcar online.' }) : res.status(404).json({ success: false, error: "Item no encontrado" });
         logger.info(`ADMIN: Link status → ${req.body.linkStatus} para ${item.title}`);
         res.json({ success: true, item });
     } catch (error) {

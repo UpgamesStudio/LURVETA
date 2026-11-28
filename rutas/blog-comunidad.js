@@ -157,7 +157,7 @@ function registrar(app, {
         if (cursor?.r === 2) {
             col = await instantaneasFeed();
             const snapshot = await col.findOne({ _id: cursor.sid, scope, expira: { $gt: ahora() } });
-            if (!snapshot || cursor.pos >= snapshot.ids.length) return error(res, 400, 'La página editorial ha caducado. Actualiza el feed.');
+            if (!snapshot || cursor.pos >= snapshot.ids.length) return res.status(400).json({ success: false, code: 'CURSOR_CADUCADO', error: 'La página editorial ha caducado. Actualiza el feed.' });
             ({ ids, corte } = snapshot); sid = cursor.sid; pos = cursor.pos;
         } else {
             corte = cursor ? new Date(cursor.corte) : ahora();

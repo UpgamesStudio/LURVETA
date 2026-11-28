@@ -33,6 +33,9 @@ function modelo(mongoose) {
         procesadoEn:   { type: Date },                     // cuándo se reclamó para pagar
         revision:      { type: String, default: '' },      // 'incierto' = resultado de PayPal desconocido
         payoutBatchId: { type: String, default: '' },
+        modoProcesamiento: { type: String, enum: ['manual', 'automatico'] },
+        faseCierre: { type: String, enum: ['confirmando'] },
+        envioHasta: Date,
         // Intento de PayPal: forma parte del sender_batch_id. Solo sube cuando un admin ANULA tras verificar
         // que el dinero no salió (PayPal no acepta reusar un sender_batch_id ya creado, aunque terminara rechazado).
         intentoPayout: { type: Number, default: 0 },
@@ -54,6 +57,11 @@ function modelo(mongoose) {
 }
 
 const fallo = (codigo, error, extra = {}) => ({ codigo, error, ...extra });
+const montoConfirmado = (valor, monto) => (typeof valor === 'number' || (typeof valor === 'string' && /^\d+(?:\.\d+)?$/.test(valor.trim()))) && Number.isFinite(Number(valor)) && Number.isFinite(monto) && Math.abs(Number(valor) - monto) <= 1e-6;
+const intentoDe = p => ({ intentoPayout: p.intentoPayout || { $in: [0, null] } });
+const sinEnvio = () => ({ $or: [{ envioHasta: null }, { envioHasta: { $lte: new Date() } }] });
+const plazoEnvio = () => new Date(Date.now() + ATASCADO_MS);
+
 
 /** Descuenta el retiro del saldo UNA sola vez y libera la marca de solicitud pendiente. */
 async function descontar(Usuario, pago) {
@@ -69,11 +77,17 @@ const yaDescontado = (Usuario, pago) => Usuario.exists({ usuario: pago.usuario, 
 
 /** Dinero confirmado como enviado: descontar (idempotente) y luego cerrar el Pago. */
 async function finalizar({ Pago, Usuario }, pago, set = {}, por = '') {
-    const descontado = await descontar(Usuario, pago);
-    if (!descontado) await Usuario.updateOne({ usuario: pago.usuario }, { $set: { solicitudPagoPendiente: false } });   // ya descontado antes: igual se libera la marca
-    const p = await Pago.findOneAndUpdate({ _id: pago._id, estado: 'procesado' }, { $set: { estado: 'completado', revision: '', ...set },
-        $push: pushHist(evento('completado', por, set.payoutBatchId ? `PayPal · lote ${set.payoutBatchId}` : (set.notas || ''))) }, { new: true });
-    return { codigo: 200, pago: p || pago, descontado };
+    // Primero se reclama el cierre en el documento del retiro. Una anulación concurrente
+    // no puede volverlo pendiente una vez iniciada la confirmación; el mismo cierre es recuperable.
+    const filtro = { _id: pago._id, estado: 'procesado', ...intentoDe(pago) };
+    const claim = await Pago.findOneAndUpdate({ ...filtro, envioHasta: pago.envioHasta || null }, { $set: { faseCierre: 'confirmando', ...set }, $unset: { envioHasta: 1 } }, { new: true });
+    if (!claim) return fallo(409, 'El retiro cambió mientras se confirmaba');
+    const descontado = await descontar(Usuario, claim);
+    if (!descontado && !(await yaDescontado(Usuario, claim))) return fallo(409, 'No se pudo aplicar el retiro al saldo; permanece en revisión');
+    const p = await Pago.findOneAndUpdate({ ...filtro, faseCierre: 'confirmando' }, { $set: { estado: 'completado', revision: '' },
+        $unset: { faseCierre: 1, envioHasta: 1 }, $push: pushHist(evento('completado', por, set.payoutBatchId ? `PayPal · lote ${set.payoutBatchId}` : (set.notas || ''))) }, { new: true });
+    if (!p) { const actual = await Pago.findOne({ _id: pago._id, estado: 'completado', ...intentoDe(pago) }); return actual ? { codigo: 200, pago: actual, descontado } : fallo(409, 'El retiro cambió mientras se completaba'); }
+    return { codigo: 200, pago: p, descontado };
 }
 
 /**
@@ -84,7 +98,7 @@ async function procesar({ Pago, Usuario }, id, { enviar = null, notas = '', refe
     // Guardar el comprobante al reclamar, no después de descontar: sobrevive a un fallo a mitad de operación.
     const refManual = !enviar && referencia ? String(referencia).slice(0, 120) : '';
     const pago = await Pago.findOneAndUpdate({ _id: id, estado: 'pendiente' },
-        { $set: { estado: 'procesado', procesadoEn: new Date(), revision: '', ...(refManual ? { referencia: refManual } : {}) }, $push: pushHist(evento('procesando', por, enviar ? 'PayPal automático' : 'manual')) }, { new: true });
+        { $set: { estado: 'procesado', procesadoEn: new Date(), revision: '', modoProcesamiento: enviar ? 'automatico' : 'manual', ...(enviar ? { envioHasta: plazoEnvio() } : {}), ...(refManual ? { referencia: refManual } : {}) }, $push: pushHist(evento('procesando', por, enviar ? 'PayPal automático' : 'manual')) }, { new: true });
     if (!pago) {
         const existe = await Pago.exists({ _id: id });
         return fallo(existe ? 409 : 404, existe ? 'Este pago ya fue procesado (o se está procesando)' : 'Pago no encontrado');
@@ -96,10 +110,10 @@ async function procesar({ Pago, Usuario }, id, { enviar = null, notas = '', refe
     try { r = await enviar(pago); }
     catch (e) {
         if (e.definitivo) {
-            await Pago.updateOne({ _id: id, estado: 'procesado' }, { $set: { estado: 'pendiente', revision: '' }, $push: pushHist(evento('rechazado_por_paypal', por, e.message)) });
+            await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago), envioHasta: pago.envioHasta, faseCierre: { $ne: 'confirmando' } }, { $set: { estado: 'pendiente', revision: '' }, $unset: { envioHasta: 1 }, $push: pushHist(evento('rechazado_por_paypal', por, e.message)) });
             return fallo(502, `El pago no se pudo enviar vía PayPal: ${e.message}`, { detalle: 'PayPal lo rechazó: no se envió dinero y el saldo del usuario NO fue modificado.' });
         }
-        await Pago.updateOne({ _id: id, estado: 'procesado' }, { $set: { revision: 'incierto', notas: `Resultado desconocido de PayPal (${new Date().toISOString()}): ${String(e.message).slice(0, 200)}` }, $push: pushHist(evento('incierto', por, e.message)) });
+        await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago), envioHasta: pago.envioHasta, faseCierre: { $ne: 'confirmando' } }, { $set: { revision: 'incierto', notas: `Resultado desconocido de PayPal (${new Date().toISOString()}): ${String(e.message).slice(0, 200)}` }, $unset: { envioHasta: 1 }, $push: pushHist(evento('incierto', por, e.message)) });
         return fallo(504, 'PayPal no confirmó el envío: el resultado es DESCONOCIDO. No lo pagues otra vez; reconcílialo en "Pagos en revisión".', { incierto: true });
     }
     return finalizar({ Pago, Usuario }, pago, {
@@ -131,10 +145,12 @@ async function reconciliar({ Pago, Usuario }, id, accion, { enviar = null, consu
     const ref = referencia ? { referencia: String(referencia).slice(0, 120) } : {};
     const nota = n => ({ notas: notas || `${n} el ${new Date().toLocaleString('es-ES')}` });
 
+    if (pago.envioHasta && new Date(pago.envioHasta) > new Date()) return fallo(409, 'Hay un envío en curso: espera su resultado antes de reconciliar');
+    if (pago.faseCierre === 'confirmando' && accion !== 'confirmar') return fallo(409, 'El retiro ya se está confirmando; termina la confirmación');
     if (accion === 'confirmar') return finalizar({ Pago, Usuario }, pago, { ...ref, ...nota('Reconciliado: el admin confirmó el envío') }, por);
     if (accion === 'anular') {
         if (await yaDescontado(Usuario, pago)) return fallo(409, 'El saldo de este retiro ya se descontó: no se puede anular. Confírmalo.');
-        const r = await Pago.updateOne({ _id: id, estado: 'procesado' }, { $set: { estado: 'pendiente', revision: '', payoutBatchId: '' }, $inc: { intentoPayout: 1 }, $push: pushHist(evento('anulado', por, 'el admin verificó que no salió')) });
+        const r = await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago), faseCierre: { $ne: 'confirmando' }, ...sinEnvio() }, { $set: { estado: 'pendiente', revision: '', payoutBatchId: '' }, $unset: { envioHasta: 1, faseCierre: 1, modoProcesamiento: 1 }, $inc: { intentoPayout: 1 }, $push: pushHist(evento('anulado', por, 'el admin verificó que no salió')) });
         return r.modifiedCount ? { codigo: 200, anulado: true } : fallo(409, 'El pago cambió mientras tanto');
     }
     if (accion === 'consultar') {
@@ -145,12 +161,14 @@ async function reconciliar({ Pago, Usuario }, id, accion, { enviar = null, consu
     }
     if (accion === 'reintentar') {
         if (!enviar) return fallo(409, 'Este retiro no se paga por PayPal automático');
+        const claim = await Pago.findOneAndUpdate({ _id: id, estado: 'procesado', ...intentoDe(pago), faseCierre: { $ne: 'confirmando' }, ...sinEnvio() }, { $set: { envioHasta: plazoEnvio() } }, { new: true });
+        if (!claim) return fallo(409, 'Otro administrador está conciliando este retiro');
         try {
-            const r = await enviar(pago);
-            return finalizar({ Pago, Usuario }, pago, { payoutBatchId: r.batchId || '', ...nota(`Reintento aceptado por PayPal. Batch ID: ${r.batchId || 'N/A'}`) }, por);
+            const r = await enviar(claim);
+            return finalizar({ Pago, Usuario }, claim, { payoutBatchId: r.batchId || '', ...nota(`Reintento aceptado por PayPal. Batch ID: ${r.batchId || 'N/A'}`) }, por);
         } catch (e) {
             // Aunque PayPal responda error, el primer envío pudo llegar: el retiro sigue en revisión
-            await Pago.updateOne({ _id: id, estado: 'procesado' }, { $set: { revision: 'incierto' } });
+            await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago), envioHasta: claim.envioHasta, faseCierre: { $ne: 'confirmando' } }, { $set: { revision: 'incierto' }, $unset: { envioHasta: 1 } });
             return fallo(504, `PayPal: ${e.message}. Sigue en revisión: verifica en PayPal y confirma o anula.`, { incierto: true });
         }
     }
@@ -245,7 +263,7 @@ async function resolverIncidencia({ Pago, Usuario }, id, accion, { por = '', not
     if (!dineroDevuelto(p)) return fallo(409, p.payoutBatchId
         ? `PayPal no confirma que el dinero volvió (estado: ${p.paypal?.estado || 'desconocido'}). Consulta PayPal; si está NO RECLAMADO, cancélalo primero.`
         : 'Falta evidencia de que el dinero volvió');
-    if (Math.abs(Number(confirmo) - p.monto) > 1e-6) return fallo(400, `Para confirmar escribe el monto exacto: ${p.monto}`);
+    if (!montoConfirmado(confirmo, p.monto)) return fallo(400, `Para confirmar escribe el monto exacto: ${p.monto}`);
     if (accion === 'reenviar' && !metodo) return fallo(409, 'El creador no tiene método de cobro configurado: devuelve el saldo en su lugar');
     nuevoId = String(nuevoId || new (require('mongoose').Types.ObjectId)());
     const sid = String(p._id);
@@ -291,5 +309,5 @@ function incidencias(Pago, { soloAbiertas = false } = {}) {
         .sort({ 'incidencia.estado': 1, 'incidencia.abierta': -1 }).limit(200).select('-datosCobro').lean();
 }
 
-module.exports = { modelo, procesar, reconciliar, enRevision, descontar, finalizar, idLote, ATASCADO_MS,
+module.exports = { montoConfirmado, modelo, procesar, reconciliar, enRevision, descontar, finalizar, idLote, ATASCADO_MS,
     registrarEstadoPayPal, abrirIncidencia, resolverIncidencia, incidencias, dineroDevuelto, TIPO, DINERO_DEVUELTO };

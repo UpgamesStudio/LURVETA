@@ -110,7 +110,8 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, logger, sendE
             const tenia = !!metodoDe(u);
             const cobro = { tipo: req.body.tipo, cifrado: cifrar(datos), resumen, actualizado: new Date(),
                 esperaHasta: tenia && ESPERA_H > 0 ? new Date(Date.now() + ESPERA_H * 3600e3) : null };
-            await Usuario.updateOne({ usuario: req.usuario }, { $set: { cobro, ...(paypalEmail ? { paypalEmail } : {}) } });
+            const guardado = await Usuario.updateOne({ usuario: req.usuario, solicitudPagoPendiente: { $ne: true }, 'cobro.actualizado': u.cobro?.actualizado || null, paypalEmail: u.paypalEmail || { $in: ['', null] } }, { $set: { cobro, ...(paypalEmail ? { paypalEmail } : {}) } });
+            if (!guardado.matchedCount) return err(res, 409, 'El método o el retiro cambió mientras lo configurabas. Actualiza e inténtalo de nuevo.');
             logger.info(`[cobros] @${req.usuario} configuró su método de cobro: ${TIPOS[cobro.tipo].nombre}`);
             if (tenia && u.email) sendEmail?.({ to: u.email, subject: '🔐 Cambiaste tu método de cobro en Lurveta',
                 html: plantillaAviso ? plantillaAviso(u.usuario, `Tu método de cobro ahora es: <b>${resumen}</b>. Por seguridad, los retiros quedan en espera ${ESPERA_H} horas. Si no fuiste tú, cambia tu contraseña y escríbenos de inmediato.`)
@@ -135,7 +136,9 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, logger, sendE
             if (!datos) return err(res, 409, 'No se pudieron leer los datos de cobro (¿cambió COBROS_CLAVE o JWT_SECRET?)');
             logger.warn(`[cobros] Admin @${req.admin?.usuario || '?'} consultó los datos de cobro del pago ${p._id} (@${p.usuario})`);
             // Queda en el historial del retiro: registrar un pago manual exige haber visto antes estos datos
-            await mongoose.model('Pago').updateOne({ _id: p._id }, { $push: { historial: { $each: [{ fecha: new Date(), accion: 'datos_consultados', por: String(req.admin?.usuario || 'admin').slice(0, 40), detalle: '' }], $slice: -100 } } }).catch(() => {});
+            const auditado = await mongoose.model('Pago').updateOne({ _id: p._id }, { $push: { historial: { $each: [{ fecha: new Date(), accion: 'datos_consultados', por: String(req.admin?.usuario || 'admin').slice(0, 40), detalle: '' }], $slice: -100 } } });
+            if (!auditado.matchedCount) return err(res, 409, 'El retiro cambió; vuelve a cargarlo.');
+            res.set('Cache-Control', 'no-store');
             ok(res, { usuario: p.usuario, metodo: p.metodo || 'paypal', nombre: TIPOS[p.metodo || 'paypal']?.nombre, datos, monto: p.monto });
         } catch (e) { logger.error(`[cobros] datos admin: ${e.message}`); err(res, 500, 'Error al leer los datos'); }
     });

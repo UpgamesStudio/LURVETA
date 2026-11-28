@@ -165,7 +165,7 @@ app.post('/admin/finanzas/procesar-pago/:id', verificarAdmin, [param('id').isMon
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "ID inválido" });
         const { id } = req.params;
         // Payouts automáticos solo existen para PayPal; Mercado Pago lo transfiere el admin
-        const previo = await Pago.findById(id).select('metodo paypalEmail datosCobro historial.accion estado referencia').lean();
+        const previo = await Pago.findById(id).select('metodo paypalEmail datosCobro historial estado referencia').lean();
         if (!previo) return res.status(404).json({ success: false, error: 'Pago no encontrado' });
         if (previo.estado !== 'pendiente') return res.status(409).json({ success: false, error: 'Este pago ya fue procesado (o se está procesando)' });
         const automatico = !!previo && esAutomatico(previo);
@@ -180,7 +180,7 @@ app.post('/admin/finanzas/procesar-pago/:id', verificarAdmin, [param('id').isMon
         if (previo && !automatico) {
             if (referencia.length < 4 || (referencia.match(/[\p{L}\p{N}]/gu) || []).length < 4)
                 return res.status(400).json({ success: false, code: 'REFERENCIA_REQUERIDA', error: 'Escribe el número de comprobante o la referencia de la transferencia (mínimo 4 letras o números).' });
-            if (previo.datosCobro && !(previo.historial || []).some(h => h.accion === 'datos_consultados'))
+            if (previo.datosCobro && !(previo.historial || []).some(h => h.accion === 'datos_consultados' && h.por === String(req.admin?.usuario || 'admin').slice(0, 40)))
                 return res.status(409).json({ success: false, code: 'DATOS_SIN_VER', error: 'Abre «Ver datos para pagar» y compruébalos antes de registrar el pago.' });
             if (!(await reservarReferencia(previo, referencia)))
                 return res.status(409).json({ success: false, code: 'REFERENCIA_DUPLICADA', error: 'Esa referencia ya está registrada en otro retiro. Revisa el comprobante.' });
@@ -209,10 +209,12 @@ app.get('/admin/finanzas/pagos-en-revision', verificarAdmin, async (req, res) =>
 app.post('/admin/finanzas/reconciliar-pago/:id', verificarAdmin, [param('id').isMongoId(), body('accion').isIn(['consultar', 'reintentar', 'confirmar', 'anular']), body('referencia').optional().trim().isLength({ max: 120 }), body('notas').optional().trim()], async (req, res) => {
     try {
         if (!validationResult(req).isEmpty()) return res.status(400).json({ success: false, error: 'Datos inválidos' });
-        const previo = await Pago.findById(req.params.id).select('metodo paypalEmail referencia estado').lean();
-        const automatico = !!previo && esAutomatico(previo);
-        const ref = String(req.body.referencia || '').trim();
-        if (previo?.estado === 'procesado' && req.body.accion === 'confirmar' && ref) {
+        const previo = await Pago.findById(req.params.id).select('metodo paypalEmail referencia estado modoProcesamiento payoutBatchId historial').lean();
+        const ultimoInicio = (previo?.historial || []).filter(h => h.accion === 'procesando').at(-1);
+        const modoHistorico = previo?.modoProcesamiento || (previo?.payoutBatchId || ultimoInicio?.detalle === 'PayPal automático' ? 'automatico' : (previo?.referencia || ultimoInicio?.detalle === 'manual' || previo?.metodo === 'mercadopago' ? 'manual' : null));
+        const automatico = modoHistorico === 'automatico';
+        const ref = String(req.body.referencia || previo?.referencia || '').trim();
+        if (previo?.estado === 'procesado' && req.body.accion === 'confirmar' && (!automatico || ref)) {
             if (ref.length < 4 || (ref.match(/[\p{L}\p{N}]/gu) || []).length < 4)
                 return res.status(400).json({ success: false, code: 'REFERENCIA_REQUERIDA', error: 'Referencia inválida.' });
             if (previo.referencia && previo.referencia !== ref)
@@ -223,7 +225,7 @@ app.post('/admin/finanzas/reconciliar-pago/:id', verificarAdmin, [param('id').is
         const r = await Retiros.reconciliar({ Pago, Usuario }, req.params.id, req.body.accion, {
             enviar: automatico ? enviarPayPal : null,
             consultar: automatico ? async b => { const r = await paypalPayouts.consultarPayout(b); await Retiros.registrarEstadoPayPal(Pago, { pagoId: req.params.id }, r, { fuente: 'consulta', por: quien(req) }); return r; } : null,
-            referencia: req.body.referencia, notas: req.body.notas, por: req.admin?.usuario || '',
+            referencia: ref, notas: req.body.notas, por: req.admin?.usuario || '',
         });
         const { codigo, pago, ...resto } = r;
         if (codigo !== 200) return res.status(codigo).json({ success: false, ...resto });
@@ -283,7 +285,7 @@ app.post('/admin/finanzas/pagos/:id/paypal-cancelar', verificarAdmin, idValido, 
         const p = await Pago.findById(req.params.id).select('monto paypal estado').lean();
         if (!p) return res.status(404).json({ success: false, error: 'Pago no encontrado' });
         if (p.paypal?.estado !== 'UNCLAIMED' || !p.paypal?.itemId) return res.status(409).json({ success: false, error: 'Solo se puede cancelar un payout que PayPal marca como NO RECLAMADO (consulta su estado primero)' });
-        if (Math.abs(Number(req.body?.confirmo) - p.monto) > 1e-6) return res.status(400).json({ success: false, error: `Para confirmar escribe el monto exacto: ${p.monto}` });
+        if (!Retiros.montoConfirmado(req.body?.confirmo, p.monto)) return res.status(400).json({ success: false, error: `Para confirmar escribe el monto exacto: ${p.monto}` });
         const r = await paypalPayouts.cancelarItemPayout(p.paypal.itemId);
         const reg = await Retiros.registrarEstadoPayPal(Pago, { pagoId: p._id }, r, { fuente: 'cancelacion', por: quien(req) });
         logger.warn(`[retiros] @${quien(req)} canceló en PayPal el payout no reclamado ${p._id} → ${r.item}`);

@@ -6,7 +6,7 @@
  */
 module.exports = function items({ CeroTolerancia, ContenidoLegal, Juego, Limites, Moderacion, Notificacion, Ranking, Reporte, Sospecha, StatsItems, Usuario, app, body, cacheado, calcularScoreRecomendacion, cloudinary, crearNotif, esCategoriaRom, gameDetector, gamification, logger, moderarPublicacion, mongoose, nexusLLM, nexusMentor, param, recommendations, revisionIA, series, usuarioOpcional, validationResult, verificarAdmin, verificarToken }) {
 // Creadas en index.js después de registrar este módulo: llegan con vincularTarde()
-let paginasSeoPronto;
+let paginasSeoPronto, indiceVentanasReportes;
 app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('motivo').isIn(['caido', 'viejo', 'malware'])], async (req, res) => {
     try {
         const errors = validationResult(req);
@@ -17,10 +17,27 @@ app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('mot
         const hace24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
         const reporteExistente = await Reporte.findOne({ juegoId: req.params.id, ip, fecha: { $gte: hace24h } });
         if (reporteExistente) return res.status(429).json({ success: false, error: "Ya reportaste este contenido. Espera 24h." });
-        await new Reporte({ juegoId: req.params.id, motivo, usuarioReportante, ip }).save();
+        if (!(await Juego.exists({ _id: req.params.id }))) return res.status(404).json({ success: false, error: "Item no encontrado" });
+        // La clave única nativa impide que dos peticiones del mismo origen reserven la misma ventana.
+        const reservas = Reporte.db.collection('reportes_ventanas');
+        if (!indiceVentanasReportes) indiceVentanasReportes = reservas.createIndex({ hasta: 1 }, { expireAfterSeconds: 0 }).catch(e => { indiceVentanasReportes = null; throw e; });
+        await indiceVentanasReportes;
+        const clave = require('crypto').createHash('sha256').update(JSON.stringify([req.params.id.toLowerCase(), ip])).digest('hex');
+        const ahora = new Date(), hasta = new Date(+ahora + 24 * 3600e3);
+        try {
+            await reservas.updateOne({ _id: clave, hasta: { $lte: ahora } }, { $set: { hasta } }, { upsert: true });
+        } catch (e) {
+            if (e.code === 11000) return res.status(429).json({ success: false, error: "Ya reportaste este contenido. Espera 24h." });
+            throw e;
+        }
+        try { await new Reporte({ juegoId: req.params.id, motivo, usuarioReportante, ip }).save(); }
+        catch (e) { await reservas.deleteOne({ _id: clave, hasta }).catch(() => {}); throw e; }
         const juego = await Juego.findByIdAndUpdate(req.params.id, { $inc: { reportes: 1, [`reportesDesglose.${motivo}`]: 1 } }, { new: true });
         if (!juego) return res.status(404).json({ success: false, error: "Item no encontrado" });
-        if (juego.reportes >= 5 && juego.linkStatus !== 'revision') { juego.linkStatus = 'revision'; await juego.save(); }
+        if (juego.reportes >= 5 && juego.linkStatus === 'online') {
+            const cambio = await Juego.findOneAndUpdate({ _id: juego._id, status: 'aprobado', linkStatus: 'online', reportes: { $gte: 5 } }, { $set: { linkStatus: 'revision' } }, { new: true });
+            if (cambio) juego.linkStatus = cambio.linkStatus;
+        }
         logger.info(`Reporte #${juego.reportes} (${motivo}) para: ${juego.title}`);
         res.json({ success: true, ok: true, reportes: juego.reportes, linkStatus: juego.linkStatus, motivoReportado: motivo });
     } catch (error) {
@@ -29,17 +46,19 @@ app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('mot
     }
 });
 
-app.get("/items/reportes/:id", async (req, res) => {
+async function consultarReportes(req, res, privado = false) {
     try {
         const juego = await Juego.findById(req.params.id).select('reportes reportesDesglose linkStatus usuario title');
         if (!juego) return res.status(404).json({ success: false, error: "Juego no encontrado" });
-        const reportesDetallados = await Reporte.find({ juegoId: req.params.id }).sort({ fecha: -1 }).limit(100).select('motivo usuarioReportante fecha').lean();
+        const reportesDetallados = await Reporte.find({ juegoId: req.params.id }).sort({ fecha: -1 }).limit(100).select(privado ? 'motivo usuarioReportante fecha' : 'motivo fecha').lean();
         res.json({ success: true, juego: { id: juego._id, title: juego.title, autor: juego.usuario, reportesTotales: juego.reportes, linkStatus: juego.linkStatus, desglose: juego.reportesDesglose || { caido: 0, viejo: 0, malware: 0 } }, reportes: reportesDetallados });
     } catch (error) {
         logger.error(`Error: ${error?.message}`);
         res.status(500).json({ success: false, error: "Error al obtener reportes" });
     }
-});
+}
+app.get("/items/reportes/:id", (req, res) => consultarReportes(req, res));
+app.get("/admin/items/:id/reportes", verificarAdmin, (req, res) => consultarReportes(req, res, true));
 
 app.get("/items/mis-reportes/:usuario", async (req, res) => {
     try {

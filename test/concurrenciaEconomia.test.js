@@ -58,6 +58,7 @@ const silencio = { info() {}, warn() {}, error() {} };
         const Usuario = mongoose.model('Usuario', new mongoose.Schema({
             usuario: { type: String, unique: true }, saldo: { type: Number, default: 0 }, monedas: { type: Number, default: 0 },
             descargasTotales: { type: Number, default: 0 }, listaNegraAdmin: Boolean, solicitudPagoPendiente: Boolean,
+            solicitudPagoCreacion: { type: mongoose.Schema.Types.Mixed, select: false }, suspendido: Boolean,
             // mismos campos (y select: false) que el esquema real de index.js
             retirosAplicados: { type: [String], default: undefined, select: false }, comprasAplicadas: { type: [String], default: undefined, select: false }, retirosDevueltos: { type: [String], default: undefined, select: false },
             planHasta: Date, planId: String, planAvisadoHasta: Date, paseFondoUsd: Number, iaCreditos: Number,
@@ -280,6 +281,23 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.strictEqual((await Pago.findById(p._id).lean()).estado, 'completado');
         });
 
+        await test('confirmación y anulación concurrentes no dejan saldo descontado con retiro pendiente', async () => {
+            const p = await retiro('carrera-confirmar', 12, { estado: 'procesado', revision: 'incierto' });
+            let liberar, alcanzado;
+            const listo = new Promise(r => alcanzado = r), continuar = new Promise(r => liberar = r);
+            const U = { updateOne: async (...args) => { alcanzado(); await continuar; return Usuario.updateOne(...args); }, exists: (...args) => Usuario.exists(...args) };
+            const confirmando = Retiros.reconciliar({ Pago, Usuario: U }, p._id, 'confirmar');
+            await listo;
+            try { assert.strictEqual((await Retiros.reconciliar({ Pago, Usuario }, p._id, 'anular')).codigo, 409); }
+            finally { liberar(); }
+            assert.strictEqual((await confirmando).codigo, 200);
+            assert.strictEqual(await saldo('carrera-confirmar'), 0);
+            assert.strictEqual((await Pago.findById(p._id).lean()).estado, 'completado');
+        });
+        await test('confirmar monto requiere un número válido y exacto', async () => {
+            for (const valor of [undefined, null, '', 'abc', NaN, Infinity, true, [], {}, 11, 13]) assert.strictEqual(Retiros.montoConfirmado(valor, 12), false);
+            for (const valor of [12, '12', '12.00']) assert.strictEqual(Retiros.montoConfirmado(valor, 12), true);
+        });
         await test('anular (el admin verificó que no salió): vuelve a la cola con el saldo intacto', async () => {
             const p = await retiro('mia', 14, { estado: 'procesado', revision: 'incierto', procesadoEn: new Date() });
             assert.strictEqual((await Retiros.reconciliar({ Pago, Usuario }, p._id, 'anular')).codigo, 200);
