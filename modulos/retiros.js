@@ -80,7 +80,7 @@ async function finalizar({ Pago, Usuario }, pago, set = {}, por = '') {
     // Primero se reclama el cierre en el documento del retiro. Una anulación concurrente
     // no puede volverlo pendiente una vez iniciada la confirmación; el mismo cierre es recuperable.
     const filtro = { _id: pago._id, estado: 'procesado', ...intentoDe(pago) };
-    const claim = await Pago.findOneAndUpdate(filtro, { $set: { faseCierre: 'confirmando', ...set }, $unset: { envioHasta: 1 } }, { new: true });
+    const claim = await Pago.findOneAndUpdate({ ...filtro, envioHasta: pago.envioHasta || null }, { $set: { faseCierre: 'confirmando', ...set }, $unset: { envioHasta: 1 } }, { new: true });
     if (!claim) return fallo(409, 'El retiro cambió mientras se confirmaba');
     const descontado = await descontar(Usuario, claim);
     if (!descontado && !(await yaDescontado(Usuario, claim))) return fallo(409, 'No se pudo aplicar el retiro al saldo; permanece en revisión');
@@ -165,7 +165,7 @@ async function reconciliar({ Pago, Usuario }, id, accion, { enviar = null, consu
         if (!claim) return fallo(409, 'Otro administrador está conciliando este retiro');
         try {
             const r = await enviar(claim);
-            return finalizar({ Pago, Usuario }, pago, { payoutBatchId: r.batchId || '', ...nota(`Reintento aceptado por PayPal. Batch ID: ${r.batchId || 'N/A'}`) }, por);
+            return finalizar({ Pago, Usuario }, claim, { payoutBatchId: r.batchId || '', ...nota(`Reintento aceptado por PayPal. Batch ID: ${r.batchId || 'N/A'}`) }, por);
         } catch (e) {
             // Aunque PayPal responda error, el primer envío pudo llegar: el retiro sigue en revisión
             await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago), faseCierre: { $ne: 'confirmando' } }, { $set: { revision: 'incierto' }, $unset: { envioHasta: 1 } });
