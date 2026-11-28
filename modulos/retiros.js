@@ -35,6 +35,7 @@ function modelo(mongoose) {
         payoutBatchId: { type: String, default: '' },
         modoProcesamiento: { type: String, enum: ['manual', 'automatico'] },
         faseCierre: { type: String, enum: ['confirmando'] },
+        recuperacionHistorica: Boolean,
         envioHasta: Date,
         // Intento de PayPal: forma parte del sender_batch_id. Solo sube cuando un admin ANULA tras verificar
         // que el dinero no salió (PayPal no acepta reusar un sender_batch_id ya creado, aunque terminara rechazado).
@@ -103,6 +104,12 @@ async function procesar({ Pago, Usuario }, id, { enviar = null, notas = '', refe
         const existe = await Pago.exists({ _id: id });
         return fallo(existe ? 409 : 404, existe ? 'Este pago ya fue procesado (o se está procesando)' : 'Pago no encontrado');
     }
+    // Un retiro histórico pudo quedar pendiente aun cuando el saldo ya se descontó.
+    // Nunca volver a enviarlo: ponerlo en revisión con la evidencia local intacta.
+    if (await yaDescontado(Usuario, pago)) {
+        await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago) }, { $set: { revision: 'incierto', recuperacionHistorica: true }, $unset: { envioHasta: 1 }, $push: pushHist(evento('recuperacion_historica', por, 'Descuento anterior detectado; verificar el proveedor antes de cerrar')) });
+        return fallo(409, 'Retiro con descuento previo: se envió a revisión. No lo pagues otra vez.', { incierto: true });
+    }
     const ref = referencia ? String(referencia).slice(0, 120) : undefined;
     if (!enviar) return finalizar({ Pago, Usuario }, pago, { notas: notas || `Pago procesado manualmente el ${new Date().toLocaleString('es-ES')}`, ...(ref ? { referencia: ref } : {}) }, por);
 
@@ -127,6 +134,19 @@ async function procesar({ Pago, Usuario }, id, { enviar = null, notas = '', refe
 const idLote = pago => (pago.intentoPayout ? `${pago._id}_${pago.intentoPayout}` : String(pago._id));
 
 /** Retiros a medias: resultado incierto o `procesado` desde hace más de 10 min. */
+// Reparación automática limitada a estados demostrables. No envía dinero, no acredita,
+ // no descuenta y no libera bloqueos cuyo origen sea desconocido.
+async function recuperarHistoricos({ Pago, Usuario }, despues = null, limite = 100) {
+    const filtro = { estado: 'pendiente', ...(despues ? { _id: { $gt: despues } } : {}) };
+    const candidatos = await Pago.find(filtro).sort({ _id: 1 }).limit(limite).select('_id usuario estado').lean();
+    let revisados = 0;
+    for (const p of candidatos) {
+        if (!(await yaDescontado(Usuario, p))) continue;
+        const r = await Pago.updateOne({ _id: p._id, estado: 'pendiente' }, { $set: { estado: 'procesado', revision: 'incierto', procesadoEn: new Date(), recuperacionHistorica: true }, $push: pushHist(evento('recuperacion_historica', 'sistema', 'Descuento anterior registrado; bloqueado reenvío')) });
+        revisados += r.modifiedCount || 0;
+    }
+    return { revisados, siguiente: candidatos.length === limite ? candidatos.at(-1)._id : null };
+}
 function enRevision(Pago, ahora = Date.now()) {
     return Pago.find({ estado: 'procesado', $or: [{ revision: 'incierto' }, { procesadoEn: { $lt: new Date(ahora - ATASCADO_MS) } }, { procesadoEn: { $exists: false } }] })
         .sort({ fecha: 1 }).lean();
@@ -146,6 +166,8 @@ async function reconciliar({ Pago, Usuario }, id, accion, { enviar = null, consu
     const nota = n => ({ notas: notas || `${n} el ${new Date().toLocaleString('es-ES')}` });
 
     if (pago.envioHasta && new Date(pago.envioHasta) > new Date()) return fallo(409, 'Hay un envío en curso: espera su resultado antes de reconciliar');
+    if (pago.recuperacionHistorica && accion !== 'confirmar') return fallo(409, 'Este retiro histórico requiere confirmar la evidencia del proveedor; no puede reenviarse ni anularse');
+    if (accion === 'reintentar' && await yaDescontado(Usuario, pago)) return fallo(409, 'Este retiro ya tiene un descuento registrado; no se puede reenviar');
     if (pago.faseCierre === 'confirmando' && accion !== 'confirmar') return fallo(409, 'El retiro ya se está confirmando; termina la confirmación');
     if (accion === 'confirmar') return finalizar({ Pago, Usuario }, pago, { ...ref, ...nota('Reconciliado: el admin confirmó el envío') }, por);
     if (accion === 'anular') {
@@ -309,5 +331,5 @@ function incidencias(Pago, { soloAbiertas = false } = {}) {
         .sort({ 'incidencia.estado': 1, 'incidencia.abierta': -1 }).limit(200).select('-datosCobro').lean();
 }
 
-module.exports = { montoConfirmado, modelo, procesar, reconciliar, enRevision, descontar, finalizar, idLote, ATASCADO_MS,
+module.exports = { recuperarHistoricos, yaDescontado, montoConfirmado, modelo, procesar, reconciliar, enRevision, descontar, finalizar, idLote, ATASCADO_MS,
     registrarEstadoPayPal, abrirIncidencia, resolverIncidencia, incidencias, dineroDevuelto, TIPO, DINERO_DEVUELTO };
