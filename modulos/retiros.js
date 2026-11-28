@@ -110,10 +110,10 @@ async function procesar({ Pago, Usuario }, id, { enviar = null, notas = '', refe
     try { r = await enviar(pago); }
     catch (e) {
         if (e.definitivo) {
-            await Pago.updateOne({ _id: id, estado: 'procesado' }, { $set: { estado: 'pendiente', revision: '' }, $unset: { envioHasta: 1 }, $push: pushHist(evento('rechazado_por_paypal', por, e.message)) });
+            await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago), envioHasta: pago.envioHasta, faseCierre: { $ne: 'confirmando' } }, { $set: { estado: 'pendiente', revision: '' }, $unset: { envioHasta: 1 }, $push: pushHist(evento('rechazado_por_paypal', por, e.message)) });
             return fallo(502, `El pago no se pudo enviar vía PayPal: ${e.message}`, { detalle: 'PayPal lo rechazó: no se envió dinero y el saldo del usuario NO fue modificado.' });
         }
-        await Pago.updateOne({ _id: id, estado: 'procesado' }, { $set: { revision: 'incierto', notas: `Resultado desconocido de PayPal (${new Date().toISOString()}): ${String(e.message).slice(0, 200)}` }, $unset: { envioHasta: 1 }, $push: pushHist(evento('incierto', por, e.message)) });
+        await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago), envioHasta: pago.envioHasta, faseCierre: { $ne: 'confirmando' } }, { $set: { revision: 'incierto', notas: `Resultado desconocido de PayPal (${new Date().toISOString()}): ${String(e.message).slice(0, 200)}` }, $unset: { envioHasta: 1 }, $push: pushHist(evento('incierto', por, e.message)) });
         return fallo(504, 'PayPal no confirmó el envío: el resultado es DESCONOCIDO. No lo pagues otra vez; reconcílialo en "Pagos en revisión".', { incierto: true });
     }
     return finalizar({ Pago, Usuario }, pago, {
@@ -168,7 +168,7 @@ async function reconciliar({ Pago, Usuario }, id, accion, { enviar = null, consu
             return finalizar({ Pago, Usuario }, claim, { payoutBatchId: r.batchId || '', ...nota(`Reintento aceptado por PayPal. Batch ID: ${r.batchId || 'N/A'}`) }, por);
         } catch (e) {
             // Aunque PayPal responda error, el primer envío pudo llegar: el retiro sigue en revisión
-            await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago), faseCierre: { $ne: 'confirmando' } }, { $set: { revision: 'incierto' }, $unset: { envioHasta: 1 } });
+            await Pago.updateOne({ _id: id, estado: 'procesado', ...intentoDe(pago), envioHasta: claim.envioHasta, faseCierre: { $ne: 'confirmando' } }, { $set: { revision: 'incierto' }, $unset: { envioHasta: 1 } });
             return fallo(504, `PayPal: ${e.message}. Sigue en revisión: verifica en PayPal y confirma o anula.`, { incierto: true });
         }
     }
