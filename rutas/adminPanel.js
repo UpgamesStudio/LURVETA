@@ -329,9 +329,11 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
     });
 
     app.get('/admin/auth/verify', async (req, res) => {
-        const s = await sesionDesdeToken(req.headers['x-admin-token']);
-        if (!s.admin) return res.status(s.status).json({ success: false, error: s.error });
-        res.json({ success: true, message: 'Sesión activa' });
+        try {
+            const s = await sesionDesdeToken(req.headers['x-admin-token']);
+            if (!s.admin) return res.status(s.status).json({ success: false, error: s.error });
+            res.json({ success: true, message: 'Sesión activa' });
+        } catch (e) { logger.error('[admin] verificar sesión: ' + e.message); res.status(503).json({ success: false, error: 'No se pudo comprobar la sesión' }); }
     });
 
     app.get('/admin/auth/me', verificarAdmin, (req, res) => {
