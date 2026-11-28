@@ -206,6 +206,10 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     const tok = (await (await fetch(A + '/admin/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN }) })).json()).adminToken;
     const adm = async (mt, r, body) => { const x = await fetch(A + r, { method: mt, headers: { 'Content-Type': 'application/json', 'x-admin-token': tok }, body: body ? JSON.stringify(body) : undefined }); return { s: x.status, d: await x.json().catch(() => ({})) }; };
     const sol = (await adm('GET', '/admin/finanzas/solicitudes-pendientes')).d.solicitudes || [];
+    const sesionRevocable = (await (await fetch(A + '/admin/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN }) })).json()).adminToken;
+    const revHeaders = { 'x-admin-token': sesionRevocable };
+    const salida = await fetch(A + '/admin/auth/logout', { method: 'POST', headers: revHeaders });
+    C.prueba('logout persiste revocación y rechaza token anterior', salida.ok && await db.collection('admin_sesiones_revocadas').countDocuments() > 0 && (await fetch(A + '/admin/auth/me', { headers: revHeaders })).status === 401);
     C.prueba('la cola dice si el retiro se paga solo (sin PayPal configurado: manual)', sol.find(x => String(x._id) === String(P.pend))?.automatico === false, JSON.stringify(sol.map(x => x.automatico)));
     let r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, {});
     C.prueba('sin modo explícito no se puede procesar un retiro', r.s === 400 && r.d.code === 'MODO_REQUERIDO', JSON.stringify(r));
@@ -235,6 +239,8 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     await juegos.updateOne({ _id: J.rep }, { $inc: { reportes: 1, 'reportesDesglose.malware': 1 } });
     r = await adm('PUT', `/admin/items/${J.rep}`, { linkStatus: 'online', esperado: { reportes: 2 } });
     C.prueba('una decisión sobre datos viejos no pisa un reporte nuevo (409 CONFLICTO)', r.s === 409 && r.d.code === 'CONFLICTO', JSON.stringify(r.d));
+    r = await adm('PUT', '/admin/items/bulk-action', { ids: [String(J.rep)], action: 'online' });
+    C.prueba('el lote no evita la protección de malware', r.s === 422 && r.d.code === 'MALWARE_SIN_REVISAR', JSON.stringify(r.d));
     r = await adm('PUT', `/admin/items/${J.rep}/reset-reports`, {});
     C.prueba('un reporte de malware nuevo no se limpia solo porque el enlace funcione (422)', r.s === 422 && r.d.code === 'MALWARE_SIN_REVISAR', JSON.stringify(r.d));
     r = await adm('PUT', `/admin/items/${J.normal}`, { status: 'aprobado', comprobaciones: [true, false, true, true] });
