@@ -29,6 +29,8 @@ function modelo(mongoose) {
         origen:     { type: String, default: '' },
     }, { collection: 'aceptaciones_legales', versionKey: false });
     s.index({ usuario: 1, sesion: 1, version: 1 }, { unique: true });
+    // Conservación limitada de constancias: también cubre los registros existentes.
+    s.index({ fecha: 1 }, { expireAfterSeconds: 5 * 365 * 24 * 60 * 60 });
     return mongoose.model('AceptacionLegal', s);
 }
 

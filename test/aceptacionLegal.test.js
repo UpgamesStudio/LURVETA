@@ -46,6 +46,14 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
         assert.ok(!/UG_INVITADO\s*\|\|/.test(js), 'los invitados no quedan excluidos');
     });
 
+    await test('login dirige destinos internos a la biblioteca antes de volver y la API tiene plazo', () => {
+        const login = leer('login.html'), js = leer('public/js/11-bienvenida.js');
+        assert.ok(login.includes("legal_destino=' + encodeURIComponent(destino)"));
+        assert.ok(js.includes("url.origin === location.origin"));
+        assert.ok(js.includes('controller.abort()') && js.includes('10000'));
+        assert.ok(leer('index.js').includes("jti: crypto.randomBytes(16).toString('hex')"));
+    });
+
     const mongo = await MongoMemoryServer.create();
     await mongoose.connect(mongo.getUri('legal'));
     const secreto = 'secreto-de-pruebas-legal';
@@ -58,6 +66,10 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
     };
     const { Modelo } = require('../rutas/legal').registrar(app, { verificarToken, tokenDePeticion, mongoose, logger: { error() {} } });
     await Modelo.init();
+    await test('la constancia expira automáticamente a los cinco años', async () => {
+        const indices = await Modelo.collection.indexes();
+        assert.ok(indices.some(i => i.key.fecha === 1 && i.expireAfterSeconds === 5 * 365 * 24 * 60 * 60));
+    });
     const server = app.listen(0); await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}`;
     const pedir = (token, metodo = 'GET', cuerpo) => fetch(`${base}/legal/aceptacion`, { method: metodo, headers: { 'Content-Type': 'application/json', 'User-Agent': 'prueba/1.0', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: cuerpo && JSON.stringify(cuerpo) })

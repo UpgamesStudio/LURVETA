@@ -830,7 +830,7 @@ const Story = mongoose.model('Story', StorySchema);
 const origenWeb = new URL(config.APP_URL).origin;
 const firmarToken = (u, req) => {
     const web = cookiesSesion.solicita(req) || req?.userTokenData?.web === true || [origenWeb, 'https://lurveta.com', 'https://www.lurveta.com'].includes(req?.get('origin'));
-    return jwt.sign({ usuario: u.usuario, sv: u.sesionVer || 0, ...(web ? { web: true } : {}), ...(cookiesSesion.solicita(req) ? { jti: crypto.randomBytes(16).toString('hex'), cookie: true } : {}) }, JWT_SECRET, { expiresIn: web ? '24h' : '30d' });
+    return jwt.sign({ usuario: u.usuario, sv: u.sesionVer || 0, ...(web ? { web: true } : {}), jti: crypto.randomBytes(16).toString('hex'), ...(cookiesSesion.solicita(req) ? { cookie: true } : {}) }, JWT_SECRET, { expiresIn: web ? '24h' : '30d' });
 };
 const SesionWebRevocada = mongoose.models.SesionWebRevocada || mongoose.model('SesionWebRevocada', new mongoose.Schema({ _id: String, expira: { type: Date, expires: 0 } }, { collection: 'web_sesiones_revocadas' }));
 const validarSesion = require('./modulos/sesiones').crear({

@@ -567,7 +567,11 @@ de gente como tú.</h1>
                     localStorage.setItem("email", data.email);
                     
                     showMsg("✅ Acceso concedido", "#5BF0A8");
-                    setTimeout(() => window.location.replace(REDIRECT_URL), 500);
+                    // Una sesión nueva pasa por el banner antes de continuar a cualquier destino interno.
+                    const destino = REDIRECT_URL;
+                    const biblioteca = /^\.\/public\/biblioteca\.html(?:\?|$)/.test(destino);
+                    const pasoLegal = biblioteca ? destino : './public/biblioteca.html?legal_destino=' + encodeURIComponent(destino);
+                    setTimeout(() => window.location.replace(pasoLegal), 500);
                 } else {
                     showMsg("❌ " + (data.error || "Error de credenciales"), "#FF6B6B");
                     setLoading(false, btn);
