@@ -336,9 +336,9 @@ async function renderFavs() {
       const card = document.createElement('div');
       card.className='pf-vault-card';
       card.innerHTML=`
-        <img src="${escH(item.image||window.UG_PH)}" alt="${escH(item.title||'')}" onerror="this.onerror=null;this.src=window.UG_PH">
+        <img src="${escH(cldOpt(item.image||window.UG_PH, CLD_TILE))}" alt="${escH(item.title||'')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.UG_PH">
         <div class="pf-vault-info">
-          <div class="pf-vault-title">${(item.title||'Sin título').substring(0,40)}</div>
+          <div class="pf-vault-title">${escH(String(item.title||'Sin título').substring(0,40))}</div>
           <div class="pf-vault-user">@${escH(item.usuario||'Anónimo')}</div>
           <div class="pf-vault-actions">
             <button class="pf-vault-btn access" onclick="window.open('puente.html?id=${item._id}','_blank')"><ion-icon name="cloud-download"></ion-icon> Acceder</button>

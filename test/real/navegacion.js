@@ -123,7 +123,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     C.prueba('perfil: accesos Favoritos · Ganancias · Economía', JSON.stringify(pf.accesos) === JSON.stringify(['Favoritos', 'Ganancias', 'Economía']), JSON.stringify(pf));
     C.prueba('perfil: sin Logros; siguen Publicaciones, Videos, Colecciones, Pagos y Reportes', !pf.logros && JSON.stringify(pf.tabs) === JSON.stringify(['Publicaciones', 'Videos', 'Colecciones', 'Pagos', 'Reportes']), JSON.stringify(pf.tabs));
     const cover = await p.evaluate(() => { const e=document.querySelector('#pf-cover'), r=e.getBoundingClientRect(), parent=document.querySelector('#pf-logged').getBoundingClientRect(), mask=getComputedStyle(e).maskImage; return {left:r.left,right:r.right,parentLeft:parent.left,parentRight:parent.right,mask}; });
-    C.prueba('perfil: portada ajustada y degradado inferior sin máscara lateral', Math.abs(cover.left-cover.parentLeft)<=2 && Math.abs(cover.right-cover.parentRight)<=2 && /180deg/.test(cover.mask) && !/90deg/.test(cover.mask), JSON.stringify(cover));
+    C.prueba('perfil: portada ajustada y degradado inferior sin máscara lateral', Math.abs(cover.left-cover.parentLeft)<=2 && Math.abs(cover.right-cover.parentRight)<=2 && /^linear-gradient\((?:(?:180deg|to bottom),\s*)?rgb\(/.test(cover.mask) && !/\)\s*,\s*linear-gradient\(/.test(cover.mask) && /45%/.test(cover.mask) && /100%/.test(cover.mask), JSON.stringify(cover));
     if (CAPT) await p.screenshot({ path: path.join(CAPT, `perfil-${nombre}.png`) });
 
     await p.locator('.pf-acceso', { hasText: 'Favoritos' }).click(); await espera(500);

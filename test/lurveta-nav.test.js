@@ -12,3 +12,7 @@ assert.equal(sandbox.cldOpt('https://example.com/foto.png','f_webp'),'https://ex
 assert.equal(sandbox.cldOpt(url.replace('.jpg','.gif'),'f_webp'),url.replace('.jpg','.gif'));
 assert.match(sandbox.cldOpt(url.replace('/v123/','/c_fill,w_600,h_600/v123/'),'f_webp'),/c_fill,w_600,h_600\/f_webp\/v123/);
 console.log('Sintaxis, bundle, cinco accesos y transformaciones de imágenes: OK');
+
+// The browser normalizes a downward CSS gradient to the implicit default direction.
+const favSource=fs.readFileSync('public/js/05-favoritos-navegacion.js','utf8');assert.ok(favSource.includes("escH(String(item.title||'Sin título').substring(0,40))"));
+const navSource=fs.readFileSync('public/lurveta-nav.js','utf8');assert.ok(navSource.includes('setTimeout(cancel,8000)'));assert.ok(navSource.includes("signal.removeEventListener('abort',cancel)"));
