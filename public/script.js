@@ -554,6 +554,12 @@ const HERO_MS = 5000;      // cada portada se muestra 5 s (la barra de progreso 
 let heroUltimoGesto = 0;   // último deslizamiento: el «click» que lo sigue no abre nada
 
 function initHeroCarousel(items, isVideoMode) {
+  // El carrusel hero de gran formato se retira del catálogo. Las filas y el carrusel editorial independiente siguen activos.
+  heroStop(); heroItems = [];
+  const removedHero = document.getElementById('hero-carousel');
+  if (removedHero) removedHero.style.display = 'none';
+  if (removedHero?.dataset.enabled !== 'true') return;
+  // Controlador conservado para compatibilidad con módulos existentes.
   // En modo video: top 10 más vistos. En modo normal: primeros 6
   heroItems = items.slice(0, isVideoMode ? 10 : 6);
   if(heroItems.length < 2) {
@@ -695,6 +701,7 @@ function heroNext() { heroGoTo(heroIdx + 1); }
 function heroPrev() { heroGoTo(heroIdx - 1); }
 
 function heroStartAutoplay() {
+  if (!heroItems.length) { heroStop(); return; }
   if(heroTimer) clearInterval(heroTimer);
   heroTimer = setInterval(() => {
     // No animar si la página no es visible

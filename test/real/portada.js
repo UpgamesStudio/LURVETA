@@ -65,18 +65,12 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     }
   }
 
-  // El usuario solicitó restaurar el carrusel, no ocultarlo. Verificar la interacción real.
-  C.seccion('Inicio: portada rotativa restaurada');
+  // El hero grande se retira expresamente; el carrusel editorial anterior sigue probado arriba.
+  C.seccion('Inicio: sin portada rotativa grande');
   await p.evaluate(() => { for (let i = 0; i < 3; i++) render(todosLosItems); });
   await espera(800);
-  const hero = await p.evaluate(() => { const c = document.getElementById('hero-carousel'); return {visible: !!c && getComputedStyle(c).display !== 'none', slides: c?.querySelectorAll('.hero-slide').length || 0}; });
-  C.prueba('la portada rotativa se muestra con varias publicaciones', hero.visible && hero.slides >= 2, JSON.stringify(hero));
-  if(hero.visible && hero.slides >= 2) {
-    await p.evaluate(() => { heroGoTo(1); });
-    await espera(700);
-    const h = await p.evaluate(() => ({indice:heroIdx, id:heroItems[heroIdx]?._id, visible:document.querySelectorAll('#hero-carousel .hero-slide').length}));
-    C.prueba('el carrusel navega a otra publicación válida', h.indice === 1 && !!h.id && h.visible >= 2, JSON.stringify(h));
-  }
+  const hero = await p.evaluate(() => { const c = document.getElementById('hero-carousel'); return {hidden:!!c && getComputedStyle(c).display==='none', slides:c?.querySelectorAll('.hero-slide').length||0,timer:heroTimer}; });
+  C.prueba('hero eliminado de la interfaz y sin imágenes ni temporizador', hero.hidden && hero.slides===0 && hero.timer===null, JSON.stringify(hero));
   const filasTit = await p.evaluate(() => [...document.querySelectorAll('.ugx-fila h2, .section-title')].map(e => e.textContent.trim()).join(' | '));
   C.prueba('ya no hay fila «Continúa donde lo dejaste»', !/contin[uú]a donde/i.test(filasTit), filasTit);
   C.prueba('ya no hay fila «Para Android»', !/para android/i.test(filasTit), filasTit);

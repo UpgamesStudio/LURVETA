@@ -144,7 +144,7 @@ html[data-lv-ui] body[data-lv-page="library"] #hero-carousel .hero-cta{backgroun
 
 /* Theme regression hotfix: local component tokens, never invert images or remove controls. */
 @media screen {
-html[data-lv-ui][data-tema] #profile-view .pf2-cover {mask-image:none!important;-webkit-mask-image:none!important;mask-composite:add!important;-webkit-mask-composite:source-over!important;border-radius:0!important}
+html[data-lv-ui][data-tema] #profile-view .pf2-cover {mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.5) 72%,transparent 100%)!important;-webkit-mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.5) 72%,transparent 100%)!important;mask-composite:add!important;-webkit-mask-composite:source-over!important;border-radius:0!important;width:calc(100% + 40px)!important;max-width:none!important;align-self:center;margin:0 -20px!important;box-sizing:border-box}
 html[data-lv-ui][data-tema] #profile-view .pf-amb {display:none!important}
 html[data-lv-ui][data-tema] #profile-view :is(#pf-tabs,.hist-subnav,.pf-menu) {background:var(--lv-glass)!important;border-color:var(--lv-border)!important;box-shadow:var(--lv-shadow)!important}
 html[data-lv-ui][data-tema] #profile-view :is(#pf-tabs .perfil-tab,.hist-subnav-tab) {color:var(--lv-muted)!important}

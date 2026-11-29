@@ -88,6 +88,10 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     C.prueba('Blogs se abre (y oculta el inicio)', nw.visible && nw.main === 'none' && nw.activa === 'Blogs', JSON.stringify(nw));
     C.prueba('Blogs pinta una tarjeta por publicación, con la destacada marcada', nw.tarjetas >= 8 && nw.destacada, `tarjetas ${nw.tarjetas} · fallidas: ${fallidas.filter(f => /railway/.test(f)).join(' | ')}`);
     C.prueba('la tarjeta abre la publicación y el autor lleva a su blog', /[?&]publicacion=/.test(nw.enlace || '') && /[?&]perfilBlog=/.test(nw.autor || ''), JSON.stringify(nw));
+    C.prueba('Blogs: una lupa y ningún buscador fijo', await p.evaluate(() => getComputedStyle(document.querySelector('#editorial-search')).display==='none' && getComputedStyle(document.querySelector('#lv-search-toggle')).display!=='none'));
+    await p.locator('#lv-search-toggle').click();
+    C.prueba('la lupa de Blogs abre el buscador contextual', await p.evaluate(() => document.querySelector('#lv-universal-search').open && [...document.querySelectorAll('#lv-universal-search [aria-pressed=true]')].some(b=>b.textContent==='Blogs')));
+    await p.evaluate(() => document.querySelector('#lv-universal-search').close());
     const desborde = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     C.prueba('sin desborde horizontal', desborde <= 1, `${desborde}px`);
     if (CAPT) await p.screenshot({ path: path.join(CAPT, `new-${nombre}.png`) });
@@ -118,6 +122,8 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     const pf = await p.evaluate(() => ({ accesos: [...document.querySelectorAll('#profile-view .pf-acceso b')].map(x => x.textContent), tabs: [...document.querySelectorAll('#pf-tabs .perfil-tab')].map(x => x.textContent.trim()), logros: !!document.querySelector('[data-pftab="logros"], #pf-tab-logros') }));
     C.prueba('perfil: accesos Favoritos · Ganancias · Economía', JSON.stringify(pf.accesos) === JSON.stringify(['Favoritos', 'Ganancias', 'Economía']), JSON.stringify(pf));
     C.prueba('perfil: sin Logros; siguen Publicaciones, Videos, Colecciones, Pagos y Reportes', !pf.logros && JSON.stringify(pf.tabs) === JSON.stringify(['Publicaciones', 'Videos', 'Colecciones', 'Pagos', 'Reportes']), JSON.stringify(pf.tabs));
+    const cover = await p.evaluate(() => { const e=document.querySelector('#pf-cover'), r=e.getBoundingClientRect(), parent=document.querySelector('#pf-logged').getBoundingClientRect(), mask=getComputedStyle(e).maskImage; return {left:r.left,right:r.right,parentLeft:parent.left,parentRight:parent.right,mask}; });
+    C.prueba('perfil: portada ajustada y degradado inferior sin máscara lateral', Math.abs(cover.left-cover.parentLeft)<=2 && Math.abs(cover.right-cover.parentRight)<=2 && /180deg/.test(cover.mask) && !/90deg/.test(cover.mask), JSON.stringify(cover));
     if (CAPT) await p.screenshot({ path: path.join(CAPT, `perfil-${nombre}.png`) });
 
     await p.locator('.pf-acceso', { hasText: 'Favoritos' }).click(); await espera(500);

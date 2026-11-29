@@ -32,10 +32,10 @@
   function syncTab() { body.classList.toggle('lv-home',isHome()); setSearch(false); showChrome(); last=Math.max(0,scrollY);delta=0; }
   window.addEventListener('ug:tab',syncTab); syncTab();
   // Keep modal/radial and keyboard navigation reachable. A deliberate scroll closes search.
-  function protectedUI() { return body.classList.contains('nx-open') || document.querySelector('#detail-sheet.open') || (document.activeElement !== input && document.activeElement?.matches(':focus-visible') && (header.contains(document.activeElement) || nav.contains(document.activeElement))); }
+  function protectedUI() { return body.classList.contains('nx-open') || document.querySelector('#detail-sheet.open,dialog[open]') || (document.activeElement !== input && document.activeElement?.matches(':focus-visible') && (header.contains(document.activeElement) || nav.contains(document.activeElement))); }
   function onScroll(){
     frame=0; const y=Math.max(0,scrollY), d=y-last; last=y;
-    if(!isHome()) {showChrome();return;}
+    if(!isHome() && body.dataset.tab!=='new') {showChrome();return;}
     if(y<25){delta=0;showChrome();return;}
     if(Math.abs(d)<1)return;
     if(protectedUI()){delta=0;showChrome();return;}

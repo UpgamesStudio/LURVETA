@@ -34,8 +34,8 @@ results.append(button('Preguntar a Nexus','sparkles-outline',()=>{save(term);sea
 }
 q.addEventListener('input',()=>{clearTimeout(timer);seq++;controller?.abort();timer=setTimeout(run,220)});q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);run()}});
 search.addEventListener('close',()=>{seq++;controller?.abort();clearTimeout(timer)});
-function openSearch(){if(hub.open)hub.close();if(search.open)return;scope=body.dataset.tab==='new'?'blogs':(body.dataset.tab==='main' && activeCategory || 'all');q.value='';paintChips();suggest();search.showModal();q.focus()}
-const toggle=$('#lv-search-toggle');if(toggle){toggle.addEventListener('click',e=>{e.stopImmediatePropagation();openSearch()},true);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-controls','lv-universal-search')}
+function openSearch(){if(hub.open)hub.close();if(search.open)return;scope=body.dataset.tab==='new'?'blogs':(body.dataset.tab==='main' && activeCategory || 'all');q.value='';paintChips();suggest();search.showModal();$('#lv-search-toggle')?.setAttribute('aria-expanded','true');q.focus()}
+const toggle=$('#lv-search-toggle');if(toggle){toggle.addEventListener('click',e=>{e.stopImmediatePropagation();openSearch()},true);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-controls','lv-universal-search');search.addEventListener('close',()=>toggle.setAttribute('aria-expanded','false'));search.addEventListener('cancel',()=>toggle.setAttribute('aria-expanded','false'))}
 const global=button('Buscar','search-outline',openSearch);global.id='lv-global-search';global.setAttribute('aria-label','Búsqueda universal');header.insertBefore(global,$('.hdr-actions'));
 const grid=make('div','lv-services-grid');hub.append(make('p','lv-nav-status','Todos tus servicios en un solo lugar.'),grid);
 function use(fn){return ()=>{hub.close();fn()}}
