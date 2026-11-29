@@ -104,6 +104,15 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
   C.prueba('Blogs aplica el tema claro también al formulario', editorialClaro.modo==='claro' && editorialClaro.bg==='rgb(255, 255, 255)' && editorialClaro.esquema==='light', JSON.stringify(editorialClaro));
   await p.evaluate(() => window.LurvetaAppearance.set('oscuro'));
   
+  // El buscador concentra las categorías sin eliminar los controladores antiguos.
+    await p.evaluate(() => switchTab('main')); await espera(400);
+    C.prueba('categorías fuera del catálogo y buscador disponible', await p.evaluate(() => getComputedStyle(document.querySelector('#category-row')).display === 'none' && !!window.LurvetaNavigation));
+    await p.evaluate(() => window.LurvetaNavigation.openSearch());
+    C.prueba('buscador universal abre diez sugerencias', await p.evaluate(() => document.querySelector('#lv-universal-search').open && document.querySelectorAll('#lv-universal-search .lv-nav-chips button').length >= 10));
+    await p.evaluate(() => document.querySelector('#lv-universal-search').close());
+    await p.evaluate(() => window.LurvetaNavigation.openHub());
+    C.prueba('centro de servicios conserva los accesos', await p.evaluate(() => ['Live','Blogs','Chats','Economía','Premium','Comprar UpCoins'].every(s=>document.querySelector('#lv-services').textContent.includes(s))));
+    await p.evaluate(() => document.querySelector('#lv-services').close());
   // Perfil
     await p.locator('#bottom-nav .nav-tab[data-tab="profile"]').click(); await espera(900);
     const pf = await p.evaluate(() => ({ accesos: [...document.querySelectorAll('#profile-view .pf-acceso b')].map(x => x.textContent), tabs: [...document.querySelectorAll('#pf-tabs .perfil-tab')].map(x => x.textContent.trim()), logros: !!document.querySelector('[data-pftab="logros"], #pf-tab-logros') }));

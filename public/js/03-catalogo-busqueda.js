@@ -60,7 +60,7 @@ async function loadContent() {
     const changed = ordenados.length !== todosLosItems.length ||
       ordenados.some((it,i) => !todosLosItems[i] || it._id !== todosLosItems[i]._id || it.descargasEfectivas !== todosLosItems[i].descargasEfectivas || it.likesCount !== todosLosItems[i].likesCount);
     todosLosItems = ordenados;
-    filteredItems = activeCategory
+    if (!document.getElementById('buscador')?.value.trim()) filteredItems = activeCategory
       ? ordenados.filter(i=>i.category===activeCategory)
       : ordenados.filter(i=>i.category!=='Video');
 

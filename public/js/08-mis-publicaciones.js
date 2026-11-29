@@ -10,7 +10,7 @@ function cldOpt(url, t) {
   const u = String(url || '');
   if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u)) return u;
   // No convertir vectores, animaciones ni URLs firmadas; mantener el original almacenado.
-  if (/\.(gif|svg|webp)(?:\?|$)/i.test(u) || /\/s--[^/]+--\//.test(u)) return u;
+  if (/\.(gif|svg)(?:\?|$)/i.test(u) || /\/s--[^/]+--\//.test(u)) return u;
   const transformed = /\/image\/upload\/(?!v\d+\/)[a-z]{1,3}_[^/]*\//.test(u);
   if (transformed) {
     if (/\bf_auto(?=[,\/])/.test(u)) return u.replace(/\bf_auto(?=[,\/])/g, 'f_webp');

@@ -92,11 +92,11 @@
   // ── Pistas (una burbuja, una vez, sin bloquear) ──────────────────────────
   let ultimaPista = 0, pistaActual = null;
   const vistas = () => LSx.get('ug_pistas', {});
-  const bloqueado = () => document.getElementById('onboarding-modal')?.classList.contains('show') || document.querySelector('.ugx-ov') || document.querySelector('.pf-modal-overlay.show') || document.getElementById('btut-lock')?.classList.contains('on');
+  const bloqueado = () => document.querySelector('dialog[open]') || document.getElementById('onboarding-modal')?.classList.contains('show') || document.querySelector('.ugx-ov') || document.querySelector('.pf-modal-overlay.show') || document.getElementById('btut-lock')?.classList.contains('on');
   function cerrarPista() { if (!pistaActual) return; pistaActual.b.remove(); pistaActual.r.remove(); pistaActual = null; removeEventListener('scroll', cerrarPista, true); removeEventListener('resize', cerrarPista); }
   /** Muestra una pista junto a `sel`. `id` evita repetirla (salvo 'guia', que es a pedido). */
   function pista(sel, texto, id, opts = {}) {
-    if (bloqueado()) return false;
+    if (bloqueado() || (document.body.classList.contains('lv-navigation-ready') && id !== 'guia')) return false;
     if (id !== 'guia') { if (vistas()[id] || Date.now() - ultimaPista < 25000) return false; }
     // Visible = tiene caja en pantalla (offsetParent es null en elementos position:fixed como el botón de ayuda)
     const el = typeof sel === 'string' ? [...document.querySelectorAll(sel)].find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }) : sel;
@@ -163,7 +163,7 @@
     ['☁️', 'Publicar y ganar', ['Ve a Perfil → Crear publicación: título, categoría, portada y un enlace de una plataforma permitida (MediaFire, MEGA, Drive…).', 'NEXUS revisa tu publicación y el equipo la aprueba antes de salir en el inicio. Con la revisión prioritaria pasa al frente de la fila.', 'Ganas 75 UpCoins (US$1,50) por cada 1.000 visualizaciones de publicidad en la página puente (no se paga por descargas ni por vistas), más el 50 % de regalos, Super Chats y apoyos.', 'Retira desde 500 UC ganados (US$10) con PayPal o Mercado Pago. Necesitas verificación (100 seguidores) y email verificado.']],
     ['🪙', 'UpCoins y Premium', ['1 UpCoin = US$0,02. Recárgalos con tarjeta o PayPal en Economía.', 'Úsalos en regalos y Super Chat en lives, apoyos, NEXUS, Premium, destacar tu publicación y el estilo de tu perfil.', 'Lo que ganas como creador se retira como dinero; lo que compras o te regalan se usa dentro de Lurveta.', 'Premium: sin anuncios ni espera, NEXUS ilimitado y más visibilidad. Es prepago: no hay cobros automáticos.']],
     ['🎯', 'Misiones y estilo', ['Cada semana tienes misiones (comentar, seguir creadores, mirar un live…) que dan UpCoins de regalo o insignias.', 'Reclámalas en Economía → Usa tus UpCoins (necesitas el email verificado). Se reinician cada lunes.', 'En Perfil → Editar perfil → Estilo ✨ compras marcos animados, color del nombre, fondos e insignias: se ven en tus publicaciones, comentarios y lives, y son tuyos para siempre.']],
-    ['🔴', 'Lives', ['Toca el menú rápido (arriba a la derecha) → En vivo.', 'Para transmitir: comparte tu pantalla desde el PC o usa la cámara del móvil.', 'Los espectadores chatean, dan likes, envían regalos y Super Chats; tú recibes el 25 %.']],
+    ['🔴', 'Lives', ['Abre el centro de servicios → Live.', 'Para transmitir: comparte tu pantalla desde el PC o usa la cámara del móvil.', 'Los espectadores chatean, dan likes, envían regalos y Super Chats; tú recibes el 25 %.']],
     ['✦', 'NEXUS IA', ['El asistente de Lurveta: recomienda contenido real, resuelve dudas y te ayuda a publicar.', '10 mensajes gratis al día; más con UpCoins o ilimitado con Premium.', 'Si no sabe algo, te lo dice: no inventa títulos.']],
     ['🔐', 'Cuenta y seguridad', ['Verifica tu email desde el aviso del inicio o en Ajustes.', 'Cambia avatar, portada, bio, nombre y contraseña en Perfil → Editar perfil.', 'Activa las notificaciones push desde la campana → Ajustes.', 'Reporta abuso o contenido ilegal con "Reportar" o escribiendo a soporte.']],
   ];

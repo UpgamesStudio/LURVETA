@@ -852,7 +852,7 @@ async function loadContent() {
     const changed = ordenados.length !== todosLosItems.length ||
       ordenados.some((it,i) => !todosLosItems[i] || it._id !== todosLosItems[i]._id || it.descargasEfectivas !== todosLosItems[i].descargasEfectivas || it.likesCount !== todosLosItems[i].likesCount);
     todosLosItems = ordenados;
-    filteredItems = activeCategory
+    if (!document.getElementById('buscador')?.value.trim()) filteredItems = activeCategory
       ? ordenados.filter(i=>i.category===activeCategory)
       : ordenados.filter(i=>i.category!=='Video');
 
@@ -1766,7 +1766,7 @@ function ugFavInvitado(id) {
   window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));
   if (favs.length >= 3 && !LS.get('ug_fav_aviso')) {
     LS.set('ug_fav_aviso', '1');
-    setTimeout(() => ugPedirSesion(`no perder tus ${favs.length} favoritos`), 600);
+    toast('Guardado en este dispositivo. Inicia sesión desde Perfil si quieres sincronizarlo.');
   } else toast(favs.length === 1 ? '🔖 Guardado en Favoritos (en este teléfono)' : `🔖 Guardado · llevas ${favs.length} en Favoritos`);
 }
 async function ugSubirFavsInvitado() {
@@ -3154,7 +3154,7 @@ function cldOpt(url, t) {
   const u = String(url || '');
   if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u)) return u;
   // No convertir vectores, animaciones ni URLs firmadas; mantener el original almacenado.
-  if (/\.(gif|svg|webp)(?:\?|$)/i.test(u) || /\/s--[^/]+--\//.test(u)) return u;
+  if (/\.(gif|svg)(?:\?|$)/i.test(u) || /\/s--[^/]+--\//.test(u)) return u;
   const transformed = /\/image\/upload\/(?!v\d+\/)[a-z]{1,3}_[^/]*\//.test(u);
   if (transformed) {
     if (/\bf_auto(?=[,\/])/.test(u)) return u.replace(/\bf_auto(?=[,\/])/g, 'f_webp');
@@ -5346,10 +5346,10 @@ document.querySelectorAll('.nav-nexus, #nxFab').forEach(b => b.addEventListener(
 // arrancaban solos y bloqueaban la pantalla; lo demás se aprende con la Guía de inicio y
 // pistas puntuales (upgames-guia.js).
 const TUT_STEPS = [
-  { sel: '#buscador', title: '🔍 Busca lo que quieras', body: 'Escribe el nombre de un juego, mod, app o creador: los resultados aparecen mientras escribes.' },
+  { sel: '#lv-search-toggle', title: '🔍 Busca lo que quieras', body: 'Escribe el nombre de un juego, mod, app o creador: los resultados aparecen mientras escribes.' },
   { sel: '#lv-search-toggle', title: '🏷️ Filtra por categoría', body: 'Abre el buscador para descubrir juegos, mods, apps, software y videos.' },
   { sel: '.game-tile', title: '📦 Abre una publicación', body: 'Toca una tarjeta para ver su detalle: portada, descripción, comentarios y el botón para <strong>descargar</strong>.' },
-  { sel: '#hdr-uc, #lv-services-toggle', title: '🪙 Tus UpCoins', body: 'La moneda de Lurveta. Tócala para recargar y úsala en lives, NEXUS, Premium y el estilo de tu perfil. Si aún no tienes cuenta, aquí entras.' },
+  { sel: '#hdr-uc, #lv-services-toggle', title: '🪙 Tus UpCoins', body: 'La moneda de Lurveta. Tócala para recargar y úsala en lives, NEXUS, Premium y el estilo de tu perfil. Si aún no tienes cuenta, entra desde Perfil.' },
   { sel: '#bottom-nav', title: '🧭 Navegación', body: '<strong>Inicio</strong>, <strong>Videos</strong>, <strong>NEXUS</strong> (tu asistente de IA), <strong>Blogs</strong> (publicaciones de la comunidad) y tu <strong>Perfil</strong> (publicar, ajustes, Favoritos, Ganancias y Economía).' },
   { sel: '#tut-fab', title: '❔ Ayuda y guía de inicio', body: 'Aquí tienes tu lista de primeros pasos, guías cortas con buscador y acceso a NEXUS y soporte. ¡Listo! 🚀' },
 ];

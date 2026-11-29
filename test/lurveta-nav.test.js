@@ -1,0 +1,14 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm'),cp=require('node:child_process');
+for(const p of ['public/script.js','public/lurveta-nav.js','public/upgames-videos.js','public/upgames-guia.js','service-worker.js'])new vm.Script(fs.readFileSync(p,'utf8'),{filename:p});
+cp.execFileSync(process.execPath,['scripts/unir-js.js','--check'],{stdio:'inherit'});
+const h=fs.readFileSync('public/biblioteca.html','utf8'),nav=h.match(/<nav id="bottom-nav">[\s\S]*?<\/nav>/)[0];
+for(const t of ['Inicio','Videos','Nexus','Blogs','Perfil'])assert.match(nav,new RegExp('>'+t+'<'));
+assert.equal((nav.match(/class="nav-tab/g)||[]).length,5);
+const s=fs.readFileSync('public/js/08-mis-publicaciones.js','utf8'),fn=s.slice(s.indexOf('function cldOpt('),s.indexOf('// srcset:'));
+const sandbox={};vm.runInNewContext(fn,sandbox);
+const url='https://res.cloudinary.com/test/image/upload/v123/foto.jpg';
+assert.equal(sandbox.cldOpt(url,'c_limit,w_960,q_auto,f_auto'),'https://res.cloudinary.com/test/image/upload/c_limit,w_960,q_auto,f_webp/v123/foto.jpg');
+assert.equal(sandbox.cldOpt('https://example.com/foto.png','f_webp'),'https://example.com/foto.png');
+assert.equal(sandbox.cldOpt(url.replace('.jpg','.gif'),'f_webp'),url.replace('.jpg','.gif'));
+assert.match(sandbox.cldOpt(url.replace('/v123/','/c_fill,w_600,h_600/v123/'),'f_webp'),/c_fill,w_600,h_600\/f_webp\/v123/);
+console.log('Sintaxis, bundle, cinco accesos y transformaciones de imágenes: OK');

@@ -23,7 +23,7 @@ function ugFavInvitado(id) {
   window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));
   if (favs.length >= 3 && !LS.get('ug_fav_aviso')) {
     LS.set('ug_fav_aviso', '1');
-    setTimeout(() => ugPedirSesion(`no perder tus ${favs.length} favoritos`), 600);
+    toast('Guardado en este dispositivo. Inicia sesión desde Perfil si quieres sincronizarlo.');
   } else toast(favs.length === 1 ? '🔖 Guardado en Favoritos (en este teléfono)' : `🔖 Guardado · llevas ${favs.length} en Favoritos`);
 }
 async function ugSubirFavsInvitado() {
