@@ -1145,6 +1145,26 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
     const blogPorDireccion = d => conCache(`dir:${d}`, 30, () => Blog.findOne({ direccion: d }).lean());
     const blogPorDominio = h => conCache(`dom:${h}`, 60, () => Blog.findOne({ 'dominio.nombre': { $in: [h, h.startsWith('www.') ? h.slice(4) : `www.${h}`] }, 'dominio.verificado': true }).lean());
 
+    // Índice de sitemaps de blogs públicos alojados en el mismo origen de la API.
+    // Los dominios propios y subdominios anuncian sus sitemaps en su robots.txt.
+    app.get('/blogs-sitemap.xml', async (req, res) => {
+        try {
+            const origen = new URL(API_URL_SELF).origin;
+            const blogs = BLOGS_DOMINIO ? [] : await Blog.find({ estado: 'activo', visibilidad: 'publico' })
+                .select('direccion dominio').sort({ direccion: 1 }).limit(50000).lean();
+            const direcciones = blogs.filter(b => !b.dominio?.verificado || !b.dominio?.nombre)
+                .map(b => b.direccion).filter(d => /^[a-z0-9-]{3,30}$/.test(d));
+            const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+                [...new Set(direcciones)].map(d => '<sitemap><loc>' + origen + '/b/' + d + '/sitemap.xml</loc></sitemap>').join('') + '</sitemapindex>';
+            res.type('application/xml').set('Cache-Control', 'public, max-age=600').send(xml);
+        } catch (e) { logger.error(`[blogs] sitemap: ${e.message}`); res.status(500).type('text/plain').send('Error al generar sitemap'); }
+    });
+    app.get('/robots.txt', (req, res, next) => {
+        if (String(req.hostname).toLowerCase() !== HOST_API) return next();
+        res.type('text/plain').set('Cache-Control', 'public, max-age=600')
+            .send('User-agent: *\nAllow: /\nSitemap: ' + API_URL_SELF + '/blogs-sitemap.xml\n');
+    });
+
     // Dirección gratis: /b/<direccion>/…
     app.get(/^\/b\/([a-z0-9-]{3,30})(\/.*)?$/i, async (req, res) => {
         try {
