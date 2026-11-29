@@ -71,4 +71,12 @@ let start=null;
 document.addEventListener('touchstart',e=>{if(scrollY===0&&body.dataset.tab==='main'&&!document.querySelector('dialog[open],#detail-sheet.open,.ugv-abierto')&&!e.target.closest('button,a,input,textarea,#hero-carousel,.ugc')){start={x:e.touches[0].clientX,y:e.touches[0].clientY}}else start=null},{passive:true});
 document.addEventListener('touchend',e=>{if(!start)return;const p=e.changedTouches[0],d=p.clientY-start.y,x=p.clientX-start.x;start=null;if(scrollY===0&&d>130&&Math.abs(x)<45&&!document.querySelector('dialog[open],#detail-sheet.open')){body.classList.remove('lv-chrome-hidden');toast('Actualizando catálogo…');loadContent()}},{passive:true});
 window.LurvetaNavigation={openSearch,openHub};
+// Same-origin service links: only invoke existing read/navigation controllers, never submit a payment.
+const requested=new URL(location.href).searchParams.get('lvservice');
+const actions={search:openSearch,nexus:()=>nxToggle(),profile:()=>switchTab('profile'),favs:()=>switchTab('favs'),economy:()=>eco('ganar'),earnings:()=>eco('resumen'),settings:()=>{if(ugPedirSesion('editar tu perfil')){switchTab('profile');setTimeout(()=>pfOpenSettings(),250)}},premium:()=>eco('cobros','#eco-plan'),coins:()=>eco('cobros','#eco-tienda'),notifications:()=>{if(!ugPedirSesion('ver tus notificaciones'))return;const b=document.getElementById('notif-btn');if(b)b.click();else if(typeof ugnArrancar==='function'){ugnArrancar();setTimeout(()=>{const n=document.getElementById('notif-btn');if(n)n.click();else toast('No se pudieron abrir las notificaciones. Inténtalo de nuevo.')},300)}}};
+if(Object.prototype.hasOwnProperty.call(actions,requested)){const u=new URL(location.href);u.searchParams.delete('lvservice');history.replaceState(history.state,'',u);setTimeout(()=>actions[requested](),500)}
+let lastRefresh=0;
+function refreshAccount(){if(document.hidden||!ugSesion()||Date.now()-lastRefresh<5000)return;lastRefresh=Date.now();window.ugContadorUC?.();if(currentTab==='economia'&&typeof ecoCargarPlan==='function')ecoCargarPlan()}
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshAccount()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccount()});
+
 })();

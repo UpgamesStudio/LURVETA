@@ -1,0 +1,83 @@
+/* Lurveta One / shared component contract. Scoped to institutional surfaces.
+   No changes to layout, media, user-authored pages, editor canvas or game content. */
+html[data-lv-ui] {
+ --lv-control-radius:12px;--lv-dialog-radius:24px;--lv-control-height:44px;
+ --lv-control-bg:var(--lv-raised);--lv-control-border:var(--lv-border);
+ --lv-dialog-bg:var(--lv-surface);--lv-toast-bg:var(--lv-glass-solid);
+}
+@media screen {
+html[data-lv-ui] .lv-shell-trigger,html[data-lv-ui] .lv-shell-action{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--lv-control-height);
+ border:1px solid var(--lv-control-border);border-radius:var(--lv-control-radius);background:var(--lv-control-bg);
+ color:var(--lv-text);font:600 13px/1.3 var(--lv-font);text-decoration:none;cursor:pointer;box-sizing:border-box;
+}
+html[data-lv-ui] .lv-shell-trigger{width:36px;height:36px;min-height:36px;flex:0 0 36px;padding:0;border-radius:50%;background:var(--lv-glass);color:var(--lv-text)}
+html[data-lv-ui] .lv-shell-trigger svg,html[data-lv-ui] .lv-shell-action svg{width:19px;height:19px;flex:none}
+html[data-lv-ui] .lv-shell-trigger:focus-visible,html[data-lv-ui] .lv-shell-action:focus-visible{outline:2px solid var(--lv-accent);outline-offset:2px}
+html[data-lv-ui] .lv-shell-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(540px,calc(100vw - 24px));max-height:min(82dvh,740px);overflow:auto;overscroll-behavior:contain;padding:18px;border:1px solid var(--lv-border);border-radius:var(--lv-dialog-radius);background:var(--lv-dialog-bg);color:var(--lv-text);box-shadow:0 20px 80px #0005;font:14px/1.4 var(--lv-font)}
+html[data-lv-ui] .lv-shell-dialog::backdrop{background:#07111588;backdrop-filter:blur(6px)}
+.lv-shell-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.lv-shell-head h2{font:700 21px/1.2 var(--lv-display);margin:0}
+.lv-shell-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lv-shell-grid .lv-shell-action{padding:11px;justify-content:flex-start;min-width:0;white-space:normal}
+.lv-shell-grid .lv-shell-action[aria-current="page"]{background:rgba(var(--lv-accent-rgb),.12);border-color:var(--lv-accent);color:var(--lv-accent)}
+.lv-shell-grid .lv-shell-action.lv-shell-primary{background:var(--lv-accent);color:var(--lv-ink);border-color:var(--lv-accent)}
+.lv-shell-caption{color:var(--lv-muted);margin:12px 0 8px}
+html[data-lv-ui] body[data-lv-page="blogs"] .barra:has(#cambiar),html[data-lv-ui] body[data-lv-page="chats"] .side-hdr,html[data-lv-ui] body[data-lv-page="live"] .top{
+ background:var(--lv-glass)!important;border-color:var(--lv-border)!important;box-shadow:var(--lv-shadow);backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);
+}
+html[data-lv-ui] body[data-lv-page="blogs"] :is(.barra,.nav,#hoja,.toast),html[data-lv-ui] body[data-lv-page="live"] .top,html[data-lv-ui] body[data-lv-page="chats"] :is(.side-hdr,.chat-hdr,.tabs,.ov),html[data-lv-ui] body[data-lv-page="admin"] :is(.top,.nav,.bnav){font-family:var(--lv-font)}
+/* Preserve semantic color and all existing click handlers. */
+html[data-lv-ui] body[data-lv-page="blogs"] :is(.barra,.nav,#hoja) :is(.btn:not(.pri):not(.rojo):not(.nexus),.ico),html[data-lv-ui] body[data-lv-page="chats"] :is(.side-hdr,.chat-hdr,.ov) :is(.btn:not(.pri):not(.danger),.ico-btn:not(.on)),html[data-lv-ui] body[data-lv-page="live"] .top .ico-btn {
+ border-color:var(--lv-border);color:var(--lv-text);border-radius:var(--lv-control-radius);
+}
+html[data-lv-ui] body[data-lv-page="blogs"] #hoja .btn.pri,html[data-lv-ui] body[data-lv-page="chats"] .ov .btn.pri {background:var(--lv-accent)!important;color:var(--lv-ink)!important;border-color:var(--lv-accent)}
+html[data-lv-ui] body[data-lv-page="blogs"] #hoja .caja,html[data-lv-ui] body[data-lv-page="chats"] .ov :is(.sheet,.modal),html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl {
+ background:var(--lv-dialog-bg)!important;color:var(--lv-text)!important;border-color:var(--lv-border)!important;
+}
+html[data-lv-ui] body[data-lv-page="blogs"] #hoja :is(.inp,input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),textarea,select),html[data-lv-ui] body[data-lv-page="chats"] .ov :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select){
+ background:var(--lv-bg);color:var(--lv-text);border-color:var(--lv-border);border-radius:var(--lv-control-radius);
+}
+html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl p{color:var(--lv-muted)!important}
+html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl .p{background:var(--lv-accent)!important;color:var(--lv-ink)!important}
+html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl .s{color:var(--lv-text)!important;border-color:var(--lv-border)!important}
+html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl button{color:var(--lv-muted)!important}
+html[data-lv-ui] body[data-lv-page="blogs"] .toast,html[data-lv-ui] body[data-lv-page="admin"] #toast,html[data-lv-ui] body[data-lv-page="chats"] .toasts > *{
+ background:var(--lv-toast-bg)!important;color:var(--lv-text)!important;border:1px solid var(--lv-border);border-radius:var(--lv-control-radius);font-family:var(--lv-font);
+}
+html[data-lv-ui] body[data-lv-page="blogs"] .toast.mal{color:var(--lv-danger)!important;border-color:var(--lv-danger)}
+/* Public profile: same single vertical mask as the personal profile. No lateral fade. */
+html[data-lv-ui][data-tema] body[data-lv-page="profile"] .hero-cover{
+ width:100%!important;max-width:none!important;margin-inline:0!important;
+ mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.5) 72%,transparent 100%)!important;
+ -webkit-mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.5) 72%,transparent 100%)!important;mask-composite:add!important;-webkit-mask-composite:source-over!important;
+}
+html[data-lv-ui][data-tema] body[data-lv-page="profile"] .pp-amb{display:none!important}
+html[data-lv-ui][data-tema] body[data-lv-page="profile"] :is(.profile-hero,.container,.top-bar) *:not(ion-icon):not(svg):not(svg *){font-family:var(--lv-font)!important}
+html[data-lv-ui][data-tema] body[data-lv-page="profile"] .hero-avatar-wrap .avatar{border-color:var(--lv-surface)!important}
+html[data-lv-ui][data-tema] body[data-lv-page="profile"] .top-bar.scrolled,html[data-lv-ui][data-tema] body[data-lv-page="profile"] .pub-subnav{background:var(--lv-glass)!important;border-color:var(--lv-border)!important;box-shadow:var(--lv-shadow)}
+html[data-lv-ui][data-tema] body[data-lv-page="profile"] .top-bar .tb-btn{background:var(--lv-glass)!important;color:var(--lv-text)!important}
+html[data-lv-ui][data-tema] body[data-lv-page="profile"] .pub-subnav-tab{color:var(--lv-muted)!important}
+html[data-lv-ui][data-tema] body[data-lv-page="profile"] .pub-subnav-tab.active{background:var(--lv-accent)!important;color:var(--lv-ink)!important}
+html[data-lv-ui][data-tema] body[data-lv-page="profile"] .pp-stats,html[data-lv-ui][data-tema] body[data-lv-page="profile"] .pp-stats .stat-item{border-color:var(--lv-border)!important}
+html[data-lv-ui][data-modo="claro"][data-tema] body[data-lv-page="profile"] .hero-meta > span[style*="ffcc4d"],html[data-lv-ui][data-modo="claro"][data-tema] body[data-lv-page="profile"] #pp-regalar{color:#80520a!important}
+@media(max-width:380px){html[data-lv-ui] .lv-shell-trigger{width:30px;height:30px;min-height:30px;flex-basis:30px}.lv-shell-dialog{padding:12px}.lv-shell-grid .lv-shell-action{padding:8px}}
+@media(min-width:1100px){html[data-lv-ui] .lv-shell-dialog{margin:auto 20px auto auto;width:min(420px,calc(100vw - 40px))}}
+@media(prefers-reduced-motion:no-preference){.lv-shell-dialog[open]{animation:lv-shell-in .2s var(--lv-ease)}@keyframes lv-shell-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}}
+}
+@media print{.lv-shell-trigger,.lv-shell-dialog{display:none!important}}
+
+/* Responsive chrome must never force existing controls offscreen. */
+@media screen{
+html[data-lv-ui] body[data-lv-page="live"] .top{flex-wrap:wrap;gap:6px}
+html[data-lv-ui] body[data-lv-page="live"] .top .brand{min-width:0}
+html[data-lv-ui] body[data-lv-page="chats"] .side-hdr{flex-wrap:wrap}
+html[data-lv-ui] body[data-lv-page="chats"] .side-hdr .brand{min-width:94px}
+html[data-lv-ui] body[data-lv-page="chats"] .toasts .toast{clip-path:none!important}
+html[data-lv-ui] body[data-lv-page="admin"] #toast.err{color:var(--lv-danger)!important;border-color:var(--lv-danger)!important}
+html[data-lv-ui] body[data-lv-page="admin"] #toast.warn{color:var(--lv-warning)!important;border-color:var(--lv-warning)!important}
+@media(max-width:420px){
+html[data-lv-ui] body[data-lv-page="live"] .top{padding-inline:8px}
+html[data-lv-ui] body[data-lv-page="chats"] .side-hdr{padding-inline:8px;gap:4px}
+html[data-lv-ui] body[data-lv-page="profile"] .top-bar{gap:4px;padding-inline:8px}
+}}
