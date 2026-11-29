@@ -23,7 +23,10 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
+      - run: git worktree add --detach /tmp/lv-before 6e64dc18e490a9f768d4cd0ca0aebd26a40bfe80
       - run: node test/real/consistency.js
+        env:
+          LV_BASE_DIR: /tmp/lv-before
       - uses: actions/upload-artifact@v4
         if: always()
         with:
