@@ -51,7 +51,7 @@ async function snapshot(browser,web,c,width,mode,version){
  assert.ok(v.overflow<=1,c.name+' '+width+' overflow '+v.overflow);
  if(c.name==='landing')assert.ok(v.titleRight<=width+1,'headline clipped '+v.titleRight);
  if(c.name==='blogs')assert.ok(await p.locator('.panel > .barra').evaluate(e=>e.getBoundingClientRect().height<=90),'oversized Blogs header');
- if(c.name==='live'&&width<=420)assert.ok(await p.locator('.top .brand').evaluate(e=>e.getBoundingClientRect().right<=document.querySelector('#btn-coins').getBoundingClientRect().left+1),'header overlap');
+ if(c.name==='live'&&width<=420)assert.ok(await p.locator('.top .brand').evaluate(e=>e.getBoundingClientRect().right<=document.querySelector('#btn-coins').getBoundingClientRect().left+1&&e.firstElementChild.getBoundingClientRect().right<=e.getBoundingClientRect().right+1),'header overlap or clipped wordmark');
  if(c.name==='profile')assert.ok(v.mask&&!/90deg|\)\s*,\s*linear-gradient\(/.test(v.mask),'side mask remains '+v.mask);
  if(['live','profile','blogs','chats'].includes(c.name)){
  const launch=p.locator('button.lv-service-launch');assert.equal(await launch.count(),1);assert.ok(await launch.isVisible(),c.name+' launcher hidden');

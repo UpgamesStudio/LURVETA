@@ -76,3 +76,15 @@ html[data-lv-ui][data-modo="claro"] body[data-lv-page="profile"] .hero-meta > sp
 html[data-lv-ui][data-tema] body[data-lv-page="profile"] .pp-stats .stat-item{min-width:0;box-sizing:border-box}
 html[data-lv-ui][data-tema] body[data-lv-page="profile"] .pp-stats .stat-label{max-width:100%;overflow-wrap:anywhere;font-size:clamp(10px,2.6vw,12px)!important;line-height:1.25}
 @media(max-width:480px){html[data-lv-ui][data-tema] body[data-lv-page="profile"] .hero-action-row{gap:6px!important}html[data-lv-ui][data-tema] body[data-lv-page="profile"] .hero-action-row > :is(.btn-seguir,.btn-mensaje){flex:1 1 0!important;min-width:0!important;font-size:13px!important;padding-inline:8px!important;gap:4px!important}html[data-lv-ui][data-tema] body[data-lv-page="profile"] .hero-action-row > .btn-compartir{flex:0 0 44px!important;width:44px!important}}
+
+/* The flexible spacer must not compete with the wordmark on small screens. */
+@media(max-width:420px){
+html[data-lv-ui] body[data-lv-page="live"] .top .spacer{flex:0 0 0;width:0}
+html[data-lv-ui] body[data-lv-page="live"] .top .brand>span:first-child{font-size:13px;flex:0 0 auto;overflow:visible;text-overflow:clip}
+html[data-lv-ui] body[data-lv-page="chats"] .side-hdr .brand-mark{display:none}
+html[data-lv-ui] body[data-lv-page="chats"] .side-hdr .brand-txt b{font-size:12px;white-space:nowrap}
+}
+@media(max-width:360px){
+html[data-lv-ui] body[data-lv-page="live"] .top #btn-back{width:34px}
+html[data-lv-ui] body[data-lv-page="live"] .top :is(.lv-service-launch,.lv-global-mode){width:32px;height:32px;min-width:32px;min-height:32px;flex-basis:32px}
+}

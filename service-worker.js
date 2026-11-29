@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.7.6';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
+const CACHE_VERSION = 'upgames-v8.7.7';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -67,7 +67,7 @@ const PRECACHE_URLS = [
     '/public/lurveta-liquid.css?v=2',
     '/public/lurveta-liquid.js?v=2',
     '/public/lurveta-login.css',
-    '/public/lurveta-consistency.css?v=4',
+    '/public/lurveta-consistency.css?v=5',
     '/public/lurveta-consistency.js?v=4',
     '/public/og-upgames.jpg'
 ];
