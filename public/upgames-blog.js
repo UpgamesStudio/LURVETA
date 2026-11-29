@@ -13,7 +13,7 @@
 
 // ── 1. BASE ─────────────────────────────────────────────────────────
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
-const API = (LOCAL && new URLSearchParams(location.search).get('api')) || (LOCAL ? location.origin : window.UG_CONFIG?.API_URL) || 'https://upgames-production.up.railway.app';
+const API = (LOCAL && new URLSearchParams(location.search).get('api')) || (LOCAL ? location.origin : window.UG_CONFIG?.API_URL) || 'https://api.lurveta.com';
 const leer = k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
 const Q = new URLSearchParams(location.search);
 const TOKEN = leer('token'), YO = leer('user_admin').toLowerCase();

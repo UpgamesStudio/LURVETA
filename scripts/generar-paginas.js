@@ -12,13 +12,22 @@ const fs = require('fs'), path = require('path');
 const Seo = require('../modulos/seo');
 
 (async () => {
-    const fuente = process.argv[2] || 'https://upgames-production.up.railway.app/seo/paginas.json';
-    const data = /^https?:/.test(fuente) ? await (await fetch(fuente)).json() : JSON.parse(fs.readFileSync(fuente, 'utf8'));
+    const fuente = process.argv[2] || 'https://api.lurveta.com/seo/paginas.json';
+    async function cargar(f) {
+        if (!/^https?:/.test(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
+        const r = await fetch(f, { signal: AbortSignal.timeout(60000) });
+        if (!r.ok) throw new Error(`SEO HTTP ${r.status}: ${f}`);
+        return r.json();
+    }
+    const data = await cargar(fuente);
     if (!data?.success || !Array.isArray(data.items)) throw new Error('Respuesta inválida del backend');
     const dir = process.env.SEO_DIR || path.join(__dirname, '..', 'public', 'p');   // SEO_DIR: carpeta de pruebas
     fs.mkdirSync(dir, { recursive: true });
     const quedan = new Set();
     const validos = data.items.filter(it => /^[a-f\d]{24}$/i.test(it.id) && it.title);
+    if (validos.length !== data.items.length || new Set(validos.map(it => it.id)).size !== validos.length) throw new Error('SEO: publicaciones inválidas o duplicadas; se conserva la versión anterior');
+    const anteriores = fs.readdirSync(dir).filter(f => /\.html$/.test(f));
+    if (!validos.length && anteriores.length && process.env.SEO_ALLOW_EMPTY !== '1') throw new Error('SEO: respuesta vacía inesperada; se conserva la versión anterior');
     const grupos = Seo.grupos(validos);
     // Cada publicación enlaza a su juego (o, si no tiene, a su primer tema)
     const grupoDe = new Map();
@@ -26,8 +35,9 @@ const Seo = require('../modulos/seo');
     // Perfiles de creadores (también para enlazar cada ficha a la página estática de su creador)
     const fuenteP = process.argv[3] || fuente.replace(/paginas\.json$/, 'perfiles.json');
     let dp = null;
-    try { dp = /^https?:/.test(fuenteP) ? await (await fetch(fuenteP)).json() : JSON.parse(fs.readFileSync(fuenteP, 'utf8')); } catch (e) { console.warn('Perfiles: ' + e.message); }
+    try { dp = await cargar(fuenteP); } catch (e) { console.warn('Perfiles: ' + e.message); }
     const conPerfil = new Set(dp?.success && Array.isArray(dp.perfiles) ? dp.perfiles.map(p => p.usuario).filter(Seo.usuarioValido) : []);
+    const porId = new Map(validos.map(it => [it.id, it]));
     // Relacionadas: primero las de su juego o tema, luego las del mismo creador, luego las de su categoría (más descargadas primero)
     const orden = (a, b) => (b.descargas || 0) - (a.descargas || 0) || String(b.fecha).localeCompare(String(a.fecha)) || a.id.localeCompare(b.id);
     const porDescargas = [...validos].sort(orden);
@@ -45,15 +55,26 @@ const Seo = require('../modulos/seo');
         // Copia con nombre fijo (<id>.html): es el enlace que se comparte. No depende del título, así que
         // sigue funcionando aunque el autor lo cambie (antes el enlace compartido daba 404). Su canónica es la de arriba.
         // Quien abre el enlace compartido va DIRECTO a la publicación dentro de Lurveta. WhatsApp, Telegram y
-        // Google no ejecutan scripts: siguen leyendo aquí el título y la imagen para la vista previa.
+        // Google puede ejecutar scripts: las fichas canónicas no redirigen; los alias compartidos conservan el flujo de la app.
         // Directo a la portada (la biblioteca): sin pasar por el puente /public/biblioteca.html
         const directo = html.replace('</title>', `</title>\n<script>location.replace(${JSON.stringify(`${Seo.INICIO}?id=${it.id}`)})</script>`);
         const fijo = `${it.id}.html`, rutaFija = path.join(dir, fijo); quedan.add(fijo);
         if (!fs.existsSync(rutaFija) || fs.readFileSync(rutaFija, 'utf8') !== directo) fs.writeFileSync(rutaFija, directo);
     }
-    let borradas = 0;
-    for (const f of fs.readdirSync(dir)) if (f.endsWith('.html') && !quedan.has(f)) { fs.unlinkSync(path.join(dir, f)); borradas++; }
-    console.log(`Páginas: ${quedan.size / 2} · borradas: ${borradas}`);
+    let borradas = 0, historicas = 0;
+    for (const f of anteriores) {
+        if (quedan.has(f)) continue;
+        const id = f.match(/-([a-f\d]{24})\.html$/i)?.[1];
+        const it = porId.get(id);
+        if (it) {
+            const destino = Seo.urlPagina(it); // URL canónica vigente; el slug se genera con caracteres seguros.
+            const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Publicación en Lurveta</title><link rel="canonical" href="${destino}"><meta http-equiv="refresh" content="0;url=${destino}"></head><body><a href="${destino}">Ver publicación en Lurveta</a></body></html>\n`;
+            const ruta = path.join(dir, f);
+            if (fs.readFileSync(ruta, 'utf8') !== html) fs.writeFileSync(ruta, html);
+            historicas++;
+        } else { fs.unlinkSync(path.join(dir, f)); borradas++; }
+    }
+    console.log(`Páginas: ${validos.length} · históricas: ${historicas} · borradas: ${borradas}`);
 
     // Juegos y temas → public/j/<slug>.html
     const dirJ = process.env.SEO_DIR_J || path.join(dir, '..', 'j');

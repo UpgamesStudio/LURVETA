@@ -13,7 +13,7 @@
 const { filtrarPublicacion } = require('./textoPublico');   // títulos y descripciones sin palabras vetadas
 
 const SITIO = 'https://lurveta.com/public';
-const INICIO = 'https://lurveta.com/';   // la biblioteca es la portada (antes /public/biblioteca.html, hoy un puente)
+const INICIO = 'https://lurveta.com/';   // landing canónica; la biblioteca es una aplicación separada
 const esc = v => String(v ?? '').replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&#39;', '"': '&quot;' }[c]));
 
 function slug(t) {
@@ -282,7 +282,7 @@ ${otros.length ? `<div class="mas">${otros.map(o => `<a href="${esc(o.slug)}.htm
 `;
 }
 
-// ── Enlaces de la portada (index.html = la biblioteca, entre <!--SEO:ENLACES--> y <!--/SEO:ENLACES-->) ──
+// ── Enlaces de la portada (landing index.html, entre <!--SEO:ENLACES--> y <!--/SEO:ENLACES-->) ──
 // La portada es la página con más autoridad; antes no enlazaba a ninguna página de la comunidad y estas solo se
 // descubrían por el sitemap. Rutas relativas a la raíz del sitio.
 function enlacesPortada({ grupos: gs = [], items = [], perfiles = [] } = {}) {
@@ -305,7 +305,7 @@ function ponerEnlacesPortada(html, bloque) {
 }
 
 /**
- * Limpia un sitemap ya generado: quita /public/biblioteca.html (hoy un puente hacia la portada; con o sin parámetros)
+ * Limpia un sitemap ya generado: quita /public/biblioteca.html (canónica deliberadamente consolidada en la landing; con o sin parámetros)
  * y se asegura de que la portada https://lurveta.com/ sea la primera URL. Idempotente.
  */
 function limpiarSitemap(xml) {
@@ -314,6 +314,10 @@ function limpiarSitemap(xml) {
     out = out.replace(/\s*<url>\s*<loc>https:\/\/lurveta\.com\/public\/biblioteca\.html[^<]*<\/loc>[\s\S]*?<\/url>/g, '');
     if (!/<loc>https:\/\/lurveta\.com\/<\/loc>/.test(out))
         out = out.replace(/(<urlset[^>]*>)/, `$1\n<url><loc>${INICIO}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`);
+    // Mantener las páginas públicas del producto incluso con un backend anterior.
+    const blog = SITIO + '/blog.html';
+    if (!out.includes('<loc>' + blog + '</loc>'))
+        out = out.replace('</urlset>', '<url><loc>' + blog + '</loc></url>\n</urlset>');
     return out;
 }
 

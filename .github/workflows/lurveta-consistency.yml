@@ -18,12 +18,17 @@ jobs:
           node-version: 22
       - run: node test/lurveta-consistency.test.js
         env:
-          LV_BASE: 6e64dc18e490a9f768d4cd0ca0aebd26a40bfe80
+          # La igualdad exacta de HTML y lista de archivos era propia de la fase 3.
+          # Las demás PR mantienen las comprobaciones de recursos, sintaxis y navegador.
+          LV_BASE: ${{ (github.head_ref == 'feat/consistency-phase-3' || github.ref_name == 'feat/consistency-phase-3') && '6e64dc18e490a9f768d4cd0ca0aebd26a40bfe80' || '' }}
       - working-directory: test/real
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - run: git worktree add --detach /tmp/lv-before 6e64dc18e490a9f768d4cd0ca0aebd26a40bfe80
+      - name: Preparar referencia anterior para comparación visual
+        env:
+          BASE_SHA: ${{ (github.head_ref == 'feat/consistency-phase-3' || github.ref_name == 'feat/consistency-phase-3') && '6e64dc18e490a9f768d4cd0ca0aebd26a40bfe80' || github.event.pull_request.base.sha || github.event.before }}
+        run: git worktree add --detach /tmp/lv-before "$BASE_SHA"
       - run: node test/real/consistency.js
         env:
           LV_BASE_DIR: /tmp/lv-before

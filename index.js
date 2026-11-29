@@ -413,9 +413,12 @@ if (process.env.NODE_ENV === 'production' && (!JWT_REFRESH_SECRET || JWT_REFRESH
 }
 
 const { APP_URL } = config;
-const API_URL_SELF = process.env.RAILWAY_PUBLIC_DOMAIN
-    ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
-    : `http://localhost:${process.env.PORT || 10000}`;
+// La URL pública estable de producción no depende del hostname interno del proveedor.
+const API_URL_SELF = config.NODE_ENV === 'production' && APP_URL === 'https://lurveta.com'
+    ? 'https://api.lurveta.com'
+    : process.env.RAILWAY_PUBLIC_DOMAIN
+        ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
+        : `http://localhost:${process.env.PORT || 10000}`;
 
 // ── EMAIL ──────────────────────────────────────────────────────────
 // Railway bloquea el SMTP (Gmail) en el plan Hobby: se envía por la API HTTPS de
