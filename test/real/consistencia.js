@@ -19,7 +19,7 @@ for(const width of [360,1440]){
   C.prueba(page+' '+width+' servicios y búsqueda',await p.evaluate(()=>document.querySelector('#lv-shell-services').open&&['Biblioteca','Videos','Nexus IA','Blogs','Live','Chats','Favoritos','Publicar','Economía'].every(t=>[...document.querySelectorAll('#lv-shell-services a')].some(a=>a.textContent===t))));
   await p.getByRole('button',{name:'Cambiar a tema oscuro'}).click();C.prueba(page+' '+width+' cambio de tema',await p.evaluate(()=>document.documentElement.dataset.modo==='oscuro'));
   C.prueba(page+' '+width+' sin desborde del diálogo',await p.evaluate(()=>{const r=document.querySelector('#lv-shell-services').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1}));
-  await p.keyboard.press('Escape');C.prueba(page+' '+width+' Escape y foco',await p.evaluate(()=>!document.querySelector('#lv-shell-services').open&&document.activeElement.classList.contains('lv-shell-trigger')));
+  await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('#lv-shell-services').open&&document.activeElement.classList.contains('lv-shell-trigger'));C.prueba(page+' '+width+' Escape y foco',await p.evaluate(()=>!document.querySelector('#lv-shell-services').open&&document.activeElement.classList.contains('lv-shell-trigger')));
   await p.close();
  }
  await ctx.close();
