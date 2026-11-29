@@ -1216,7 +1216,6 @@ async function abrirMonedas() {
   }
 })();
 window.addEventListener('pagehide', () => cleanup.forEach(f => { try { f(); } catch (_) {} }));
-})();
-
 window.addEventListener('pageshow',e=>{if(e.persisted&&TOKEN)refrescarMonedas()});
 window.addEventListener('ug:upcoins',()=>{if(TOKEN)refrescarMonedas()});
+})();
