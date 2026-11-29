@@ -1,0 +1,19 @@
+/* Shared controls, scoped to institutional pages. Existing layouts and handlers remain intact. */
+html[data-lv-ui] .lv-service-launch{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--lv-border);border-radius:999px;background:var(--lv-glass);color:var(--lv-text);font:600 13px var(--lv-font);cursor:pointer;box-shadow:var(--lv-shadow)}
+html[data-lv-ui] .lv-service-launch svg{width:20px;height:20px}
+html[data-lv-ui] .lv-service-dock{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:16px;z-index:45}
+html[data-lv-ui] .lv-service-dialog{box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:20px;border:1px solid var(--lv-border);border-radius:24px;background:var(--lv-glass-solid);color:var(--lv-text);font-family:var(--lv-font);box-shadow:var(--lv-shadow)}
+html[data-lv-ui] .lv-service-dialog::backdrop{background:#0008;backdrop-filter:blur(5px)}
+.lv-service-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.lv-service-head h2{font-size:20px;margin:0}
+.lv-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html[data-lv-ui] .lv-service-grid a{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px;border:1px solid var(--lv-border);border-radius:var(--lv-radius-sm);background:var(--lv-surface);color:var(--lv-text);text-decoration:none;font:600 13px var(--lv-font)}
+.lv-service-grid a svg{width:20px;height:20px;flex:none}
+html[data-lv-ui] .lv-service-grid a[aria-current="page"]{border-color:var(--lv-accent);color:var(--lv-accent)}
+html[data-lv-ui] body:is([data-lv-page="blogs"],[data-lv-page="live"],[data-lv-page="chats"],[data-lv-page="profile"]) :is(.btn,.inp){font-family:var(--lv-font);border-radius:var(--lv-radius-sm);letter-spacing:normal;text-transform:none}
+html[data-lv-ui] body:is([data-lv-page="blogs"],[data-lv-page="chats"],[data-lv-page="live"],[data-lv-page="admin"]) :is(#toast,.toasts .toast):not([hidden]){font-family:var(--lv-font);border-radius:var(--lv-radius);border-color:var(--lv-border)}
+html[data-lv-ui] body[data-lv-page="profile"] .hero-cover{border-radius:0}
+html[data-lv-ui] body[data-lv-page="profile"] .hero-cover::after{background:linear-gradient(180deg,transparent 45%,var(--lv-bg) 100%)}
+@media(max-width:600px){.lv-service-dialog{margin:auto auto 8px}.lv-service-launch .lv-service-label{display:none}}
+@media(prefers-reduced-motion:reduce){.lv-service-dialog,.lv-service-launch{animation:none!important;transition:none!important}}
+@media print{.lv-service-launch,.lv-service-dialog{display:none!important}}
