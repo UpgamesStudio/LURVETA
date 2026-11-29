@@ -50,13 +50,15 @@ async function snapshot(browser,web,c,width,mode,version){
  if(version==='after'){
  assert.ok(v.overflow<=1,c.name+' '+width+' overflow '+v.overflow);
  if(c.name==='landing')assert.ok(v.titleRight<=width+1,'headline clipped '+v.titleRight);
+ if(c.name==='blogs')assert.ok(await p.locator('.panel > .barra').evaluate(e=>e.getBoundingClientRect().height<=90),'oversized Blogs header');
+ if(c.name==='live'&&width<=420)assert.ok(await p.locator('.top .brand').evaluate(e=>e.getBoundingClientRect().right<=document.querySelector('#btn-coins').getBoundingClientRect().left+1),'header overlap');
  if(c.name==='profile')assert.ok(v.mask&&!/90deg|\)\s*,\s*linear-gradient\(/.test(v.mask),'side mask remains '+v.mask);
  if(['live','profile','blogs','chats'].includes(c.name)){
  const launch=p.locator('button.lv-service-launch');assert.equal(await launch.count(),1);assert.ok(await launch.isVisible(),c.name+' launcher hidden');
  await launch.click({timeout:3500});const d=p.locator('.lv-service-dialog');assert.ok(await d.evaluate(e=>e.open));assert.equal(await d.locator('a').count(),17);
  assert.equal(await d.locator('a',{hasText:'Mi perfil'}).getAttribute('href'),'/public/biblioteca.html?tab=perfil');
  await p.screenshot({path:'consistency-output/after/'+c.name+'-services-'+width+'-'+mode+'.png',animations:'disabled',timeout:7000});
- await p.keyboard.press('Escape');assert.ok(!(await d.evaluate(e=>e.open)));assert.equal(await launch.getAttribute('aria-expanded'),'false');
+ await p.keyboard.press('Escape');assert.ok(!(await d.evaluate(e=>e.open)));await p.waitForFunction(()=>document.querySelector('button.lv-service-launch')?.getAttribute('aria-expanded')==='false');
  if(c.name==='blogs'){await p.locator('.nav [data-v="paginas"]').click();await p.waitForSelector('.panel .lv-service-launch');await p.waitForFunction(()=>document.querySelector('#vista h1')?.textContent==='Páginas');assert.equal(await p.locator('.panel .lv-service-launch').count(),1)}
  if(c.name==='live'){balance=777;await p.evaluate(()=>window.dispatchEvent(new CustomEvent('ug:upcoins')));await p.waitForFunction(()=>document.querySelector('#coins-n')?.textContent.includes('777'))}
  if(c.name==='live'||c.name==='profile'){const rail=p.locator('.lv-shell-rail');assert.equal(await rail.locator('a').count(),5);assert.equal(await rail.isVisible(),width>=1100)}

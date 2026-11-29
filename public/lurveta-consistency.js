@@ -28,7 +28,9 @@ services.push(['upcoins','Comprar UpCoins','/public/biblioteca.html?lv=upcoins',
 services.push(['gains','Ganancias','/public/biblioteca.html?lv=ganancias','M3 20h18M5 17V9M12 17V4M19 17v-5'],['payments','Cobros','/public/biblioteca.html?lv=cobros','M3 5h18v14H3zM3 10h18'],['settings','Ajustes','/public/biblioteca.html?lv=ajustes','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2']);
 for(const [id,label,url,path] of services){const a=make('a');a.href=url;a.append(icon(path),make('span','',label));if(id===page&&id!=='profile')a.setAttribute('aria-current','page');grid.append(a)}
 dialog.append(head,grid);document.body.append(dialog);
-function mount(){const host=document.querySelector(hosts[page]);if(host){if(launch.parentElement!==host)host.append(launch)}else if(page==='blogs'){launch.remove()}else if(!launch.isConnected){launch.classList.add('lv-service-dock');document.body.append(launch)}}
+let modeButton=null;
+function mount(){const host=document.querySelector(hosts[page]);if(page==='blogs'){modeButton ||= document.querySelector('[data-lv-mode]');document.body.classList.toggle('lv-blog-panel',!!host)}if(host){if(launch.parentElement!==host)host.append(launch);if(page==='blogs'&&modeButton&&modeButton.parentElement!==host){modeButton.classList.remove('lv-mode-fallback');host.append(modeButton)}}else if(page==='blogs'){launch.remove();if(modeButton&&modeButton.parentElement!==document.body){modeButton.classList.add('lv-mode-fallback');document.body.append(modeButton)}}else if(!launch.isConnected){launch.classList.add('lv-service-dock');document.body.append(launch)}}
+document.addEventListener('DOMContentLoaded',mount,{once:true});
 mount();
 // Main app destinations share a compact desktop rail. Workspaces retain their own navigation.
 const primary=['library','videos','nexus','feed','profile'];
@@ -37,7 +39,8 @@ function buildRail(){const rail=make('nav','lv-shell-rail');rail.setAttribute('a
 if(page==='profile'||(page==='live'&&!new URLSearchParams(location.search).has('u')&&!new URLSearchParams(location.search).has('estudio'))){document.body.classList.add('lv-shell-desktop');document.body.append(buildRail())}
 if(page==='blogs'){const app=document.querySelector('#app');if(app)new MutationObserver(mount).observe(app,{childList:true,subtree:true})}
 launch.addEventListener('click',()=>{if(typeof dialog.showModal!=='function'){location.href='/public/biblioteca.html';return}dialog.showModal();launch.setAttribute('aria-expanded','true')});
-close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{launch.setAttribute('aria-expanded','false');launch.focus()});
+const reset=()=>launch.setAttribute('aria-expanded','false');
+close.addEventListener('click',()=>{reset();dialog.close()});dialog.addEventListener('cancel',reset);dialog.addEventListener('close',()=>{reset();if(launch.isConnected)launch.focus()});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 window.addEventListener('pagehide',()=>{if(dialog.open)dialog.close()});
 })();
