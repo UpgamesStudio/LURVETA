@@ -47,7 +47,7 @@ html[data-lv-ui] body :is(button,input,textarea,select) {font-family:inherit}
 html[data-lv-ui] body :is(h1,h2) {font-family:var(--lv-display)}
 html[data-lv-ui] body :is(button,a,input,select,textarea,[tabindex]):focus-visible {outline:2px solid var(--lv-accent)!important;outline-offset:3px}
 html[data-lv-ui] body #cb-scan {display:none!important}
-html[data-lv-ui] body:not(.lv-home)::before,html[data-lv-ui] body:not(.lv-home)::after {background-image:none!important}
+/* Preserve existing decorative layers. */
 html[data-lv-ui] :is(.lp-header,.barra,.top-bar,body[data-lv-page="live"] .top,body[data-lv-page="admin"] .top,body[data-lv-page="chats"] .chat-hdr,.lg-top) {
   background:var(--lv-glass)!important;border-color:var(--lv-border)!important;box-shadow:var(--lv-shadow);backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);
 }
@@ -103,3 +103,41 @@ html[data-lv-ui] .lv-global-mode:active {transform:scale(.96)}
 html[data-lv-ui] .lv-global-mode {transition:transform .16s var(--lv-ease)}
 @media(max-width:600px){html[data-lv-ui] .lp-header .lv-global-mode{width:36px;height:36px;flex-basis:36px}html[data-lv-ui] .lp-header-in {gap:8px}}
 }
+
+@media screen {
+html[data-lv-ui]{background:var(--lv-bg)}
+html[data-lv-ui] body[data-lv-page="legal"] :is(.lg-wrap,.lg-card,.lg-sec,.lg-tile,.lg-scroll){min-width:0;max-width:100%;overflow-wrap:anywhere}
+html[data-lv-ui] body[data-lv-page="legal"] :is(.lg-grid,.lg-toc ol){grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+html[data-lv-ui] body[data-lv-page="legal"] .lg-cert dl{grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
+html[data-lv-ui] body[data-lv-page="legal"] .lg-top nav{min-width:0}
+html[data-lv-ui] body[data-lv-page="legal"] .lg-top nav a.on{background:var(--lv-text);color:var(--lv-bg)}
+html[data-lv-ui] body[data-lv-page="legal"] .lg-btn{color:var(--lv-ink)!important}
+html[data-lv-ui][data-modo="claro"] .lp-brillo{background:none;color:var(--lv-accent);-webkit-text-fill-color:currentColor}
+html[data-lv-ui][data-modo="claro"] .lp-perfil--jugador{--rgb:105,65,163}
+html[data-lv-ui][data-modo="claro"] .lp-perfil--dev{--rgb:8,115,78}
+html[data-lv-ui][data-modo="claro"] .lp-perfil--escritor{--rgb:137,88,14}
+html[data-lv-ui][data-modo="claro"] .lp-perfil--streamer{--rgb:165,29,54}
+html[data-lv-ui] body[data-lv-page="login"] .lv-mode-fallback{top:18px;right:72px;z-index:60}
+html[data-lv-ui] body[data-lv-page="login"] #tut-trigger{background:var(--lv-glass);color:var(--lv-text)}
+html[data-lv-ui][data-modo="claro"] body[data-lv-page="login"] .lg-velo{background:linear-gradient(180deg,#eef0f320,#eef0f3bb 35%,var(--lv-bg) 66%)}
+html[data-lv-ui] body[data-lv-page="admin"] #login{background:var(--lv-aurora)}
+html[data-lv-ui] body[data-lv-page="admin"] #login .al-fondo{background:none}
+html[data-lv-ui] body[data-lv-page="admin"] #login :is(.al-volver,.al-logo){background:var(--lv-glass);border-color:var(--lv-border);color:var(--lv-text)}
+html[data-lv-ui] body[data-lv-page="admin"] #login :is(.al-logo span,.al-chip,.al-nota ion-icon){color:var(--lv-accent)}
+html[data-lv-ui] body[data-lv-page="admin"] #login .al-chip{background:rgba(var(--lv-accent-rgb),.12)}
+html[data-lv-ui] body[data-lv-page="admin"] #login :is(.lg-t,.al-campo input,.lg-alt){color:var(--lv-text)}
+html[data-lv-ui] body[data-lv-page="admin"] #login :is(.lg-s,.al-etq,.al-ojo,.al-rec,.al-nota){color:var(--lv-muted)}
+html[data-lv-ui] body[data-lv-page="admin"] #login :is(.al-card,.lg-alt){background:var(--lv-surface);border-color:var(--lv-border)}
+html[data-lv-ui] body[data-lv-page="admin"] #login :is(.al-campo,.al-sw){background:var(--lv-raised)}
+html[data-lv-ui] body[data-lv-page="admin"] #login :is(.al-pri,#lgBtn),html[data-lv-ui] body[data-lv-page="admin"] .btn.pri{background:var(--lv-accent);color:var(--lv-ink)}
+html[data-lv-ui] body[data-lv-page="admin"] #login .al-campo input::placeholder{color:var(--lv-muted);opacity:.8}
+html[data-lv-ui] body[data-lv-page="admin"] #login .al-rec input:checked+.al-sw{background:var(--lv-accent)}
+html[data-lv-ui] body[data-lv-page="admin"] #login .al-rec input:checked+.al-sw::after{background:var(--lv-ink)}
+html[data-lv-ui] body[data-lv-page="admin"] #login .lv-global-mode{position:fixed;top:20px;right:20px;z-index:2}
+html[data-lv-ui] body[data-lv-page="admin"] .in{background:var(--lv-raised);color:var(--lv-text)}
+html[data-lv-ui] body[data-lv-page="admin"] .lg-err{color:var(--lv-danger)}
+html[data-lv-ui] body[data-lv-page="library"] #hero-carousel{color:#eef5f3}
+html[data-lv-ui] body[data-lv-page="library"] #hero-carousel .hero-title{color:#eef5f3!important}
+html[data-lv-ui] body[data-lv-page="library"] #hero-carousel .hero-cta{background:#71edba!important;color:#08231a!important}
+}
+@media print{html[data-lv-ui] .lv-global-mode{display:none!important}}

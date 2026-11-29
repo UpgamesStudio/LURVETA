@@ -8,7 +8,7 @@
    • Card abierta → página de producto (icono, título, autor, datos,
      «Obtener», capturas en tira y «Sobre esta publicación»), en ambos modos.
    • «Elegidos por Nexus»: portada completa arriba y datos debajo.
-   • La portada rotativa de arriba (#hero-carousel) no se muestra en el inicio.
+   • El carrusel conserva la visibilidad de su controlador original.
    El modo lo pone upgames-tema.js antes de pintar (localStorage 'ug_modo');
    fichaModo() (js/04-ficha.js) mete las capturas dentro de la ficha.
    Solo toca las cards del inicio (#output con body.lv-home) y #detail-sheet.
@@ -54,7 +54,7 @@ html[data-modo="claro"] body.lv-discovery.lv-home #output {
   --f-acc: #15803D; --f-ink: #FFFFFF; --f-ph: #DDE1E6;
 }
 /* Portada rotativa de arriba: fuera (las filas de F ya cumplen ese papel) */
-html[data-modo] body.lv-discovery.lv-home #hero-carousel { display: none !important; }
+/* Visibilidad del carrusel controlada por la aplicación. */
 
 html[data-modo] body.lv-discovery.lv-home #output .game-tile:not(.game-tile--video) {
   container-type: inline-size;
