@@ -46,7 +46,7 @@
 
   const irInicio = () => { window.closeDetail?.(); window.switchTab?.('main'); };
   const PASOS_INV = [
-    { id: 'explorar', ic: '🔎', t: 'Explora el catálogo', d: 'Toca una categoría o busca un juego, mod o app.', ir: () => { irInicio(); pista('#category-row', 'Toca una categoría o usa el buscador de arriba 🔎', 'guia'); } },
+    { id: 'explorar', ic: '🔎', t: 'Explora el catálogo', d: 'Toca una categoría o busca un juego, mod o app.', ir: () => { irInicio(); pista('#lv-search-toggle', 'Abre el buscador para filtrar por categoría 🔎', 'guia'); } },
     { id: 'abrir', ic: '📦', t: 'Abre una publicación', d: 'Mira el detalle, la portada y cómo descargar.', ir: () => { irInicio(); setTimeout(() => pista('.game-tile', 'Toca cualquier publicación para ver su detalle', 'guia'), 350); } },
     { id: 'cuenta', ic: '👤', t: 'Crea tu cuenta gratis', d: 'Para guardar favoritos, comentar, publicar y ganar.', ir: () => window.ugPedirSesion?.('guardar tu progreso') },
   ];

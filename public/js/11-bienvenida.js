@@ -172,56 +172,12 @@ function ugBienvAnim(escena, prog, { alTerminar } = {}) {
 // ── BIENVENIDA — animación + términos ───────────────────
 (function initOnboarding() {
   const TERMINOS_VERSION = '8.5';   // súbela al cambiar los Términos o la Privacidad
-  // La bienvenida animada (con la aceptación de términos y privacidad) es OBLIGATORIA:
-  //  · sin cuenta: una vez al día (día de Colombia);
-  //  · con cuenta: cada vez que inicia sesión (cada inicio trae un token nuevo; se guarda
-  //    solo una huella del token, nunca el token).
-  // Se marca como vista solo al pulsar «Acepto».
+  // La landing explica el producto. En la biblioteca solo se solicita aceptación si corresponde.
+  const BIENV_MARCA = 'terminos:' + TERMINOS_VERSION;
   const esBot = /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || '');
-  const huella = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  const BIENV_MARCA = window.UG_INVITADO
-    ? 'dia:' + new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })
-    : 'ses:' + huella((() => { try { return localStorage.getItem('token') || ''; } catch (_) { return ''; } })());
-  if (LS.get('ug_bienv_marca') !== BIENV_MARCA && !esBot) {
-    if (window.UG_INVITADO) window.ugAbrirBienvenida = () => abrir(true);
-    abrir(false);
-    return;
-  }
-  function avisoTerminosNuevos() {
-    const a = document.createElement('div'); a.className = 'ug-terminos-aviso'; a.setAttribute('role', 'status');
-    a.innerHTML = `<span>📜 Actualizamos los <a href="./terminos_condiciones.html" target="_blank" rel="noopener">Términos (v${TERMINOS_VERSION})</a> y la <a href="./politica-privacidad.html" target="_blank" rel="noopener">Privacidad</a>: juegos y herramientas de Lurveta, novedades de Lurveta Blogs, sin reconocimiento automático de títulos (tú escribes tus metadatos) un protocolo claro para los fondos de cuentas suspendidas, y apoyos con UpCoins y enlaces de afiliado en los blogs, reparto 50/50 en regalos y métodos de cobro PayPal y Mercado Pago.</span><button type="button">Entendido</button>`;
-    a.querySelector('button').onclick = () => { LS.set('upgames_terms_v', TERMINOS_VERSION); a.remove(); };
-    setTimeout(() => document.body.appendChild(a), 2500);
-  }
-  // Invitados: en su PRIMERA visita también ven la bienvenida animada completa (después de la
-  // intro) y aceptan los términos, igual que las cuentas. Si ya la aceptaron, solo queda la barra
-  // elegante que vuelve a abrirla con "Crear cuenta". (Los buscadores no ven ninguna de las dos.)
-  if (window.UG_INVITADO) {
-    window.ugAbrirBienvenida = () => abrir(true);
-    // Aparece cuando la persona ya mostró interés: bajó por el catálogo o abrió y cerró una ficha
-    const mostrarTeaser = fn => {
-      let hecho = false;
-      const go = () => { if (hecho) return; hecho = true; removeEventListener('scroll', alBajar); removeEventListener('ug:detalle-cerrado', alCerrar); setTimeout(fn, 900); };
-      const alBajar = () => { if (scrollY > innerHeight * 1.2) go(); };
-      const alCerrar = () => go();
-      addEventListener('scroll', alBajar, { passive: true }); addEventListener('ug:detalle-cerrado', alCerrar);
-    };
-    if (!LS.get('ug_bienv_inv')) mostrarTeaser(() => {
-      if (!window.UG_INVITADO || document.getElementById('obh-teaser') || document.getElementById('detail-sheet')?.classList.contains('open')) return;
-      const t = document.createElement('div'); t.id = 'obh-teaser'; t.className = 'obh-teaser'; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Bienvenida');
-      t.innerHTML = `<span class="obh-teaser-ic">✦</span><span><b>Esto no existe en otro lugar</b><small>Descargas, lives, red social e IA que te paga.</small></span><button type="button" data-a="ver">Descúbrelo</button><button type="button" data-a="x" aria-label="Cerrar">✕</button>`;
-      t.onclick = e => { const a = e.target.closest('button')?.dataset.a; if (!a) return; LS.set('ug_bienv_inv', '1'); t.remove(); if (a === 'ver') abrir(true); };
-      document.body.appendChild(t);
-    });
-    return;
-  }
-  // Bienvenida UNA vez por versión de los términos (antes volvía cada semana).
-  // Quien ya la había aceptado antes solo ve un aviso pequeño de "términos actualizados".
-  const aceptada = LS.get('upgames_terms_v');
-  if (aceptada === TERMINOS_VERSION) return;
-  if (aceptada || LS.getJSON('upgames_terms_seen_ts')) { avisoTerminosNuevos(); return; }
+  window.ugAbrirBienvenida = () => { location.href = '/'; };
+  if (esBot || window.UG_INVITADO || LS.get('upgames_terms_v') === TERMINOS_VERSION) return;
   abrir(false);
-
   function abrir(invitado) {
   if (abrir.listo) { document.getElementById('onboarding-modal').classList.add('show'); document.body.style.overflow = 'hidden'; return; }
   abrir.listo = true;
@@ -270,7 +226,7 @@ function ugBienvAnim(escena, prog, { alTerminar } = {}) {
   const anim = ugBienvAnim(document.getElementById('oba-escena'), document.getElementById('oba-prog'), { alTerminar: () => _goTo(1) });
   slides[0].classList.add('active');
   _syncFooter(0);
-  anim.iniciar();
+  _goTo(TOTAL - 1); // ir directamente a términos; no reproducir la animación comercial
 
   function _goTo(idx) {
     if (idx < 0 || idx >= TOTAL || idx === current) return;
@@ -321,7 +277,7 @@ function ugBienvAnim(escena, prog, { alTerminar } = {}) {
     LS.set('ug_bienv_marca', BIENV_MARCA);
     modal.classList.remove('show');
     document.body.style.overflow = '';
-    if (!window.UG_INVITADO) setTimeout(() => window.UGG?.bienvenida(), 700);   // presenta la Guía de inicio (no bloquea)
+    // La ayuda permanece disponible bajo demanda.   // presenta la Guía de inicio (no bloquea)
   });
   }   // fin abrir()
 })();

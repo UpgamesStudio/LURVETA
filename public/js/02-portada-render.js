@@ -204,9 +204,10 @@ function render(list, reset=true) {
     const carouselSource = isVideoMode
       ? [...list].filter(i=>i.category==='Video').sort((a,b)=>(b.likesCount||0)-(a.likesCount||0))
       : [...list].filter(i=>i.category!=='Video').sort((a,b)=>(b.likesCount||0)-(a.likesCount||0));
-    if(carouselSource.length) initHeroCarousel(carouselSource, isVideoMode);
+    initHeroCarousel(carouselSource, isVideoMode);
   }
   if(!list.length) {
+    heroStop(); const hero = document.getElementById('hero-carousel'); if (hero) hero.style.display = 'none';
     out.innerHTML=`<div class="empty-state">
       <ion-icon name="cloud-offline-outline"></ion-icon>
       <h3>Sin resultados</h3>

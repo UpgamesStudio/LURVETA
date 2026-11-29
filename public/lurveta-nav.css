@@ -1,0 +1,27 @@
+/* Progressive enhancement: no selectors remove feature controllers or content. */
+body.lv-navigation-ready #category-row{display:none!important}
+body.lv-navigation-ready #hdr-entrar{display:none!important}
+.lv-nav-dialog{width:min(620px,calc(100vw - 24px));max-height:min(82dvh,780px);overflow:auto;margin:auto;padding:20px;border:1px solid var(--lv-border);border-radius:24px;background:var(--lv-surface);color:var(--lv-text);box-shadow:0 20px 80px #0005;overscroll-behavior:contain;font:15px/1.4 var(--lv-font)}
+.lv-nav-dialog::backdrop{background:#07111588;backdrop-filter:blur(6px)}
+.lv-nav-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.lv-nav-dialog-head h2{font:700 22px/1.15 var(--lv-display);margin:0;color:var(--lv-text)}
+.lv-nav-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;border:1px solid var(--lv-border);border-radius:13px;background:var(--lv-raised);color:var(--lv-text);font:600 13px/1.25 var(--lv-font);cursor:pointer}
+.lv-nav-action ion-icon{font-size:21px;flex:none;color:var(--lv-accent)}
+.lv-nav-action:focus-visible,.lv-nav-input:focus-visible{outline:2px solid var(--lv-accent);outline-offset:2px}
+.lv-nav-action[aria-pressed=true]{background:var(--lv-accent);color:var(--lv-ink)}
+.lv-nav-input{box-sizing:border-box;width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--lv-border);border-radius:14px;background:var(--lv-bg);color:var(--lv-text);font:inherit}
+.lv-nav-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lv-nav-status{margin:12px 0;color:var(--lv-muted);font-size:13px}
+.lv-nav-results{display:grid;gap:8px}.lv-nav-results .lv-nav-action{justify-content:flex-start;text-align:left}.lv-nav-results .lv-nav-action small{margin-left:auto;color:var(--lv-muted);font-size:11px;max-width:36%;overflow-wrap:anywhere}
+.lv-services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.lv-services-grid .lv-nav-action{flex-direction:column;min-height:80px;text-align:center;white-space:normal}.lv-services-grid .lv-nav-action:first-child{border-color:var(--lv-accent)}
+#lv-services-toggle,#lv-global-search{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;flex:none;border-radius:50%;background:var(--lv-glass);color:var(--lv-text)}
+#lv-services-toggle span,#lv-global-search span{display:none}
+body.lv-home #lv-global-search{display:none!important}
+html[data-tema] #profile-view .lv-compact-access{display:flex!important;flex-wrap:wrap;gap:6px!important;margin-block:12px!important}
+html[data-tema] #profile-view .lv-compact-access :is(.pf-acceso,.lv-nav-action){flex:1 1 90px;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:42px!important;padding:6px!important;background:var(--lv-raised)!important;border:1px solid var(--lv-border)!important;border-radius:12px!important;color:var(--lv-text)!important}
+html[data-tema] #profile-view .lv-compact-access .pf-acceso small{display:none!important}
+html[data-tema] #profile-view .lv-compact-access .pf-acceso b{font-size:12px!important}
+html[data-tema] #profile-view .lv-compact-access ion-icon{font-size:17px!important;margin:0!important;color:var(--lv-accent)!important}
+@media(min-width:1100px){html[data-tema] body.lv-navigation-ready #bottom-nav{position:fixed!important;left:16px!important;right:auto!important;top:50%!important;bottom:auto!important;width:104px!important;height:auto!important;flex-direction:column!important;padding:8px!important;transform:translateY(-50%)!important;border-radius:25px!important;background:var(--lv-glass)!important;box-shadow:var(--lv-shadow)!important;z-index:55}html[data-tema] body.lv-navigation-ready #bottom-nav .nav-tab{min-height:64px!important;flex:0 0 auto!important;width:100%!important}html[data-tema] body.lv-navigation-ready #bottom-nav .ug-nav-pill{display:none!important}body.lv-navigation-ready :is(#main-view,#new-view,#profile-view,#favs-view,#economia-view){max-width:min(1240px,calc(100% - 160px))!important;margin-left:max(136px,calc((100% - 1240px)/2))!important;margin-right:auto!important}html body.lv-home.lv-chrome-hidden #bottom-nav{visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:translateY(-50%)!important}}
+@media(max-width:380px){.lv-nav-dialog{padding:12px}.lv-services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#lv-services-toggle,#lv-global-search{width:32px;min-width:32px;height:32px;min-height:32px}}
+@media(prefers-reduced-motion:no-preference){.lv-nav-dialog[open]{animation:lv-dialog-in .20s cubic-bezier(.2,.8,.2,1)}@keyframes lv-dialog-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}}

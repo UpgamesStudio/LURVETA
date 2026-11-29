@@ -151,7 +151,7 @@ let currentObserver = null;
     setTimeout(()=>{
       preloader.classList.add('hide');
       if(typeof startTutorial === 'function') afterPreloader();
-    }, 350);
+    }, 80);
   };
 
   // Si no hay caché, mostrar mensaje de estado al usuario
@@ -164,7 +164,7 @@ let currentObserver = null;
     }
   }
 
-  setTimeout(()=>{ window.closePreloader && window.closePreloader(); }, 1500);
+  setTimeout(()=>{ window.closePreloader && window.closePreloader(); }, 420);
 })();
 
 // (Se quitaron los "pings de despertar" no-cors: en Railway el backend no se
@@ -748,9 +748,10 @@ function render(list, reset=true) {
     const carouselSource = isVideoMode
       ? [...list].filter(i=>i.category==='Video').sort((a,b)=>(b.likesCount||0)-(a.likesCount||0))
       : [...list].filter(i=>i.category!=='Video').sort((a,b)=>(b.likesCount||0)-(a.likesCount||0));
-    if(carouselSource.length) initHeroCarousel(carouselSource, isVideoMode);
+    initHeroCarousel(carouselSource, isVideoMode);
   }
   if(!list.length) {
+    heroStop(); const hero = document.getElementById('hero-carousel'); if (hero) hero.style.display = 'none';
     out.innerHTML=`<div class="empty-state">
       <ion-icon name="cloud-offline-outline"></ion-icon>
       <h3>Sin resultados</h3>
@@ -844,7 +845,7 @@ async function loadContent() {
     const r = await fetchTimeout(`${API_URL}/items`, 12000);
     const data = await r.json();
     if (!Array.isArray(data)) throw new Error('catálogo no disponible');   // un error del servidor no debe reemplazar el catálogo
-    await pUsers;   // las insignias de verificado necesitan el mapa antes de pintar
+    await pUsers;   // conservar insignias de verificación al pintar
     cacheSet(CACHE_KEY_ITEMS, data);
 
     const ordenados = nexusOrdena(data);
@@ -856,7 +857,7 @@ async function loadContent() {
       : ordenados.filter(i=>i.category!=='Video');
 
     window.closePreloader && window.closePreloader();
-    if(changed || !cachedItems) render(filteredItems);
+    if (!document.getElementById('buscador')?.value.trim() && (changed || !cachedItems)) render(filteredItems);
 
     ugAbrirEnlaceCompartido();
 
@@ -891,18 +892,18 @@ function invalidateCache() {
 let _searchTimer = null;
 document.getElementById('buscador').addEventListener('input', function(e) {
   if (this.value.trim().length >= 3) window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'explorar' }));
-  clearTimeout(_searchTimer);
+  clearTimeout(_searchTimer); _busqSeq++;
   _searchTimer = setTimeout(() => {
     const q = e.target.value.toLowerCase().trim();
     // Nexus ya respondió a esta misma frase (upgames-nexus-plus.js): no pisar sus resultados
     if (q && window.UG_NEXUS_Q === q) return;
     if(q) {
       const res = todosLosItems.filter(i=>
-        i.title.toLowerCase().includes(q) ||
+        (!activeCategory || i.category === activeCategory) && (String(i.title || '').toLowerCase().includes(q) ||
         (i.description&&i.description.toLowerCase().includes(q)) ||
-        i.usuario.toLowerCase().includes(q) ||
+        String(i.usuario || '').toLowerCase().includes(q) ||
         (i.category&&i.category.toLowerCase().includes(q)) ||
-        (i.tags&&i.tags.some(t=>t.toLowerCase().includes(q)))
+        (Array.isArray(i.tags)&&i.tags.some(t=>String(t).toLowerCase().includes(q))))
       );
       // Frase sin coincidencias literales: Nexus la está interpretando, no mostrar "Sin resultados" mientras tanto
       // Sin coincidencias en lo cargado: se espera al servidor antes de decir "Sin resultados"
@@ -953,7 +954,7 @@ document.querySelectorAll('.chip').forEach(c=>{
   c.addEventListener('click',function() {
     document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
     this.classList.add('active');
-    activeCategory = this.dataset.cat;
+    activeCategory = this.dataset.cat; _busqSeq++; clearTimeout(_searchTimer);
     window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'explorar' }));
     // Limpiar buscador al cambiar categoría para evitar doble filtro silencioso
     const buscEl = document.getElementById('buscador');
@@ -1967,6 +1968,7 @@ document.querySelectorAll('.nav-tab[data-tab]').forEach(tab=>{
 //   si fue hace menos de 30 min, con la misma categoría y sin una búsqueda distinta.
 const UG_POS = 'ug_pos_inicio';
 let ugScrollInicio = 0, ugGuardarPosT = null;
+const lvTabPositions = new Map(); let lvTabFrame = 0;
 // Posición relativa al catálogo: lo de arriba (carrusel, avisos) puede pintarse después y no debe correrla
 const ugTopCatalogo = () => { const o = document.getElementById('output'); return o ? o.getBoundingClientRect().top + scrollY : 0; };
 function ugGuardarPosicion() {
@@ -2004,6 +2006,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) ugGua
 function switchTab(t) {
   if (t === 'upload' && !ugPedirSesion('publicar contenido')) return;
   const desde = typeof currentTab !== 'undefined' ? currentTab : '';
+  if (desde && desde !== t && !document.getElementById('detail-sheet')?.classList.contains('open')) lvTabPositions.set(desde, scrollY);
   if (desde === 'main' && t !== 'main') ugScrollInicio = scrollY;
   const abrirPublicar = t === 'upload';
   if(t==='upload') t='profile';
@@ -2033,7 +2036,7 @@ function switchTab(t) {
   else               { pfStopEcoPolling(); }
   if(t==='profile')  renderProfile();
   // Cada pestaña empieza arriba; el inicio vuelve a donde lo dejaste
-  if (desde !== t) requestAnimationFrame(() => scrollTo({ top: t === 'main' ? ugScrollInicio : 0, behavior: 'instant' }));
+  if (desde !== t) { cancelAnimationFrame(lvTabFrame); lvTabFrame = requestAnimationFrame(() => { if (currentTab === t) scrollTo({ top: lvTabPositions.get(t) ?? (t === 'main' ? ugScrollInicio : 0), behavior: 'instant' }); }); }
 }
 
 // ── FAVORITES VIEW ────────────────────────────────────────
@@ -3150,9 +3153,15 @@ function ugEsc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;
 function cldOpt(url, t) {
   const u = String(url || '');
   if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u)) return u;
-  // Ya trae transformaciones (recorte del widget, q_auto…): no anteponer otra o el recorte se descuadra
-  if (/\/image\/upload\/(?!v\d+\/)[a-z]{1,3}_[^/]*\//.test(u)) return u.replace(/\.(heic|heif)(\?|$)/i, '.jpg$2');
-  return u.replace('/image/upload/', `/image/upload/${t}/`).replace(/\.(heic|heif)(\?|$)/i, '.jpg$2');
+  // No convertir vectores, animaciones ni URLs firmadas; mantener el original almacenado.
+  if (/\.(gif|svg|webp)(?:\?|$)/i.test(u) || /\/s--[^/]+--\//.test(u)) return u;
+  const transformed = /\/image\/upload\/(?!v\d+\/)[a-z]{1,3}_[^/]*\//.test(u);
+  if (transformed) {
+    if (/\bf_auto(?=[,\/])/.test(u)) return u.replace(/\bf_auto(?=[,\/])/g, 'f_webp');
+    return u.replace(/(\/image\/upload\/.*?)(\/v\d+\/)/, '$1/f_webp$2');
+  }
+  const opts = String(t || 'q_auto:good,f_webp').replace(/\bf_auto\b/g, 'f_webp');
+  return u.replace('/image/upload/', '/image/upload/' + opts + '/');
 }
 // srcset: cada pantalla recibe su tamaño exacto. En móviles premium (DPR 3) las
 // portadas se ven nítidas y en los demás no se baja de más.
@@ -3161,7 +3170,7 @@ const UG_SIZES_TILE = '(min-width: 1100px) 22vw, (min-width: 700px) 31vw, 47vw';
 function cldSrcset(url, anchos, sizes, comoObjeto) {
   const u = String(url || '');
   const t = w => `c_limit,w_${w},q_auto,f_auto`;
-  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u) || cldOpt(u, t(1)) === u) return comoObjeto ? null : '';
+  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u) || /\/image\/upload\/(?!v\d+\/)[a-z]{1,3}_[^/]*\//.test(u) || cldOpt(u, t(1)) === u) return comoObjeto ? null : '';
   const srcset = anchos.map(w => `${cldOpt(u, t(w))} ${w}w`).join(', ');
   return comoObjeto ? { srcset, sizes } : ` srcset="${escH(srcset)}" sizes="${escH(sizes)}"`;
 }
@@ -4962,56 +4971,12 @@ function ugBienvAnim(escena, prog, { alTerminar } = {}) {
 // ── BIENVENIDA — animación + términos ───────────────────
 (function initOnboarding() {
   const TERMINOS_VERSION = '8.5';   // súbela al cambiar los Términos o la Privacidad
-  // La bienvenida animada (con la aceptación de términos y privacidad) es OBLIGATORIA:
-  //  · sin cuenta: una vez al día (día de Colombia);
-  //  · con cuenta: cada vez que inicia sesión (cada inicio trae un token nuevo; se guarda
-  //    solo una huella del token, nunca el token).
-  // Se marca como vista solo al pulsar «Acepto».
+  // La landing explica el producto. En la biblioteca solo se solicita aceptación si corresponde.
+  const BIENV_MARCA = 'terminos:' + TERMINOS_VERSION;
   const esBot = /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || '');
-  const huella = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  const BIENV_MARCA = window.UG_INVITADO
-    ? 'dia:' + new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })
-    : 'ses:' + huella((() => { try { return localStorage.getItem('token') || ''; } catch (_) { return ''; } })());
-  if (LS.get('ug_bienv_marca') !== BIENV_MARCA && !esBot) {
-    if (window.UG_INVITADO) window.ugAbrirBienvenida = () => abrir(true);
-    abrir(false);
-    return;
-  }
-  function avisoTerminosNuevos() {
-    const a = document.createElement('div'); a.className = 'ug-terminos-aviso'; a.setAttribute('role', 'status');
-    a.innerHTML = `<span>📜 Actualizamos los <a href="./terminos_condiciones.html" target="_blank" rel="noopener">Términos (v${TERMINOS_VERSION})</a> y la <a href="./politica-privacidad.html" target="_blank" rel="noopener">Privacidad</a>: juegos y herramientas de Lurveta, novedades de Lurveta Blogs, sin reconocimiento automático de títulos (tú escribes tus metadatos) un protocolo claro para los fondos de cuentas suspendidas, y apoyos con UpCoins y enlaces de afiliado en los blogs, reparto 50/50 en regalos y métodos de cobro PayPal y Mercado Pago.</span><button type="button">Entendido</button>`;
-    a.querySelector('button').onclick = () => { LS.set('upgames_terms_v', TERMINOS_VERSION); a.remove(); };
-    setTimeout(() => document.body.appendChild(a), 2500);
-  }
-  // Invitados: en su PRIMERA visita también ven la bienvenida animada completa (después de la
-  // intro) y aceptan los términos, igual que las cuentas. Si ya la aceptaron, solo queda la barra
-  // elegante que vuelve a abrirla con "Crear cuenta". (Los buscadores no ven ninguna de las dos.)
-  if (window.UG_INVITADO) {
-    window.ugAbrirBienvenida = () => abrir(true);
-    // Aparece cuando la persona ya mostró interés: bajó por el catálogo o abrió y cerró una ficha
-    const mostrarTeaser = fn => {
-      let hecho = false;
-      const go = () => { if (hecho) return; hecho = true; removeEventListener('scroll', alBajar); removeEventListener('ug:detalle-cerrado', alCerrar); setTimeout(fn, 900); };
-      const alBajar = () => { if (scrollY > innerHeight * 1.2) go(); };
-      const alCerrar = () => go();
-      addEventListener('scroll', alBajar, { passive: true }); addEventListener('ug:detalle-cerrado', alCerrar);
-    };
-    if (!LS.get('ug_bienv_inv')) mostrarTeaser(() => {
-      if (!window.UG_INVITADO || document.getElementById('obh-teaser') || document.getElementById('detail-sheet')?.classList.contains('open')) return;
-      const t = document.createElement('div'); t.id = 'obh-teaser'; t.className = 'obh-teaser'; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Bienvenida');
-      t.innerHTML = `<span class="obh-teaser-ic">✦</span><span><b>Esto no existe en otro lugar</b><small>Descargas, lives, red social e IA que te paga.</small></span><button type="button" data-a="ver">Descúbrelo</button><button type="button" data-a="x" aria-label="Cerrar">✕</button>`;
-      t.onclick = e => { const a = e.target.closest('button')?.dataset.a; if (!a) return; LS.set('ug_bienv_inv', '1'); t.remove(); if (a === 'ver') abrir(true); };
-      document.body.appendChild(t);
-    });
-    return;
-  }
-  // Bienvenida UNA vez por versión de los términos (antes volvía cada semana).
-  // Quien ya la había aceptado antes solo ve un aviso pequeño de "términos actualizados".
-  const aceptada = LS.get('upgames_terms_v');
-  if (aceptada === TERMINOS_VERSION) return;
-  if (aceptada || LS.getJSON('upgames_terms_seen_ts')) { avisoTerminosNuevos(); return; }
+  window.ugAbrirBienvenida = () => { location.href = '/'; };
+  if (esBot || window.UG_INVITADO || LS.get('upgames_terms_v') === TERMINOS_VERSION) return;
   abrir(false);
-
   function abrir(invitado) {
   if (abrir.listo) { document.getElementById('onboarding-modal').classList.add('show'); document.body.style.overflow = 'hidden'; return; }
   abrir.listo = true;
@@ -5060,7 +5025,7 @@ function ugBienvAnim(escena, prog, { alTerminar } = {}) {
   const anim = ugBienvAnim(document.getElementById('oba-escena'), document.getElementById('oba-prog'), { alTerminar: () => _goTo(1) });
   slides[0].classList.add('active');
   _syncFooter(0);
-  anim.iniciar();
+  _goTo(TOTAL - 1); // ir directamente a términos; no reproducir la animación comercial
 
   function _goTo(idx) {
     if (idx < 0 || idx >= TOTAL || idx === current) return;
@@ -5111,7 +5076,7 @@ function ugBienvAnim(escena, prog, { alTerminar } = {}) {
     LS.set('ug_bienv_marca', BIENV_MARCA);
     modal.classList.remove('show');
     document.body.style.overflow = '';
-    if (!window.UG_INVITADO) setTimeout(() => window.UGG?.bienvenida(), 700);   // presenta la Guía de inicio (no bloquea)
+    // La ayuda permanece disponible bajo demanda.   // presenta la Guía de inicio (no bloquea)
   });
   }   // fin abrir()
 })();
@@ -5382,9 +5347,9 @@ document.querySelectorAll('.nav-nexus, #nxFab').forEach(b => b.addEventListener(
 // pistas puntuales (upgames-guia.js).
 const TUT_STEPS = [
   { sel: '#buscador', title: '🔍 Busca lo que quieras', body: 'Escribe el nombre de un juego, mod, app o creador: los resultados aparecen mientras escribes.' },
-  { sel: '#category-row', title: '🏷️ Filtra por categoría', body: 'Juegos, mods, apps, software y videos. Desliza para ver más.' },
+  { sel: '#lv-search-toggle', title: '🏷️ Filtra por categoría', body: 'Abre el buscador para descubrir juegos, mods, apps, software y videos.' },
   { sel: '.game-tile', title: '📦 Abre una publicación', body: 'Toca una tarjeta para ver su detalle: portada, descripción, comentarios y el botón para <strong>descargar</strong>.' },
-  { sel: '#hdr-uc, #hdr-entrar', title: '🪙 Tus UpCoins', body: 'La moneda de Lurveta. Tócala para recargar y úsala en lives, NEXUS, Premium y el estilo de tu perfil. Si aún no tienes cuenta, aquí entras.' },
+  { sel: '#hdr-uc, #lv-services-toggle', title: '🪙 Tus UpCoins', body: 'La moneda de Lurveta. Tócala para recargar y úsala en lives, NEXUS, Premium y el estilo de tu perfil. Si aún no tienes cuenta, aquí entras.' },
   { sel: '#bottom-nav', title: '🧭 Navegación', body: '<strong>Inicio</strong>, <strong>Videos</strong>, <strong>NEXUS</strong> (tu asistente de IA), <strong>Blogs</strong> (publicaciones de la comunidad) y tu <strong>Perfil</strong> (publicar, ajustes, Favoritos, Ganancias y Economía).' },
   { sel: '#tut-fab', title: '❔ Ayuda y guía de inicio', body: 'Aquí tienes tu lista de primeros pasos, guías cortas con buscador y acceso a NEXUS y soporte. ¡Listo! 🚀' },
 ];

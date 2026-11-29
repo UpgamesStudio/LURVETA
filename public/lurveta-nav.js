@@ -1,0 +1,58 @@
+/* Lurveta navigation — existing feature controllers remain the source of truth. */
+(() => {
+'use strict';
+const $=s=>document.querySelector(s), body=document.body, header=$('#app-header'), original=$('#category-row');
+if(!header||!original||!window.HTMLDialogElement?.prototype.showModal)return;
+const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
+const ico=n=>{const e=make('ion-icon');e.setAttribute('name',n);e.setAttribute('aria-hidden','true');return e};
+const button=(txt,icon,fn)=>{const b=make('button','lv-nav-action');b.type='button';if(icon)b.append(ico(icon));b.append(make('span','',txt));b.addEventListener('click',fn);return b};
+function dialog(id,title){const d=make('dialog','lv-nav-dialog');d.id=id;d.setAttribute('aria-labelledby',id+'-title');const h=make('header','lv-nav-dialog-head'),t=make('h2','',title);t.id=id+'-title';h.append(t,button('Cerrar','close-outline',()=>d.close()));d.append(h);body.append(d);d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});return d}
+const search=dialog('lv-universal-search','Buscar en Lurveta'),hub=dialog('lv-services','Servicios de Lurveta');
+const q=make('input','lv-nav-input');q.type='search';q.placeholder='Juegos, artículos, creadores…';q.setAttribute('aria-label','Buscar en todo Lurveta');q.maxLength=80;
+const chips=make('div','lv-nav-chips'),results=make('div','lv-nav-results'),status=make('p','lv-nav-status');status.setAttribute('role','status');
+search.append(q,make('p','lv-nav-status','Explora por categoría'),chips,status,results);
+let scope='all',seq=0,controller,timer,recents=[];
+try{recents=JSON.parse(sessionStorage.getItem('lv_recent_searches')||'[]');if(!Array.isArray(recents))recents=[]}catch(_){}
+const scopes=[['all','Todo'],['Juego','Juegos'],['Mod','Mods'],['Apps','Apps'],['Ajustes','Herramientas'],['Optimizacion','Optimización'],['Software','Software'],['Video','Videos'],['blogs','Blogs'],['creators','Creadores']];
+function save(term){recents=[term,...recents.filter(x=>x!==term)].slice(0,5);try{sessionStorage.setItem('lv_recent_searches',JSON.stringify(recents))}catch(_){}}
+function routeCategory(cat){search.close();switchTab('main');const old=[...original.querySelectorAll('.chip')].find(b=>b.dataset.cat===cat);if(old)old.click();scrollTo({top:0,behavior:'instant'})}
+function paintChips(){chips.replaceChildren();for(const [key,label] of scopes){const b=button(label,null,()=>{scope=key;paintChips();if(q.value.trim().length>=2)run();else if(key==='blogs'){search.close();switchTab('new')}else if(key==='Video'){search.close();window.UGVideos?.abrir()}else if(key!=='all'&&key!=='creators')routeCategory(key);else suggest()});b.setAttribute('aria-pressed',String(scope===key));chips.append(b)}}
+function suggest(){results.replaceChildren();status.textContent='';for(const term of recents){results.append(button(term,'time-outline',()=>{q.value=term;run()}))}}
+const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+async function get(path,signal){const r=await fetch(API_URL+path,{signal});if(!r.ok)throw Error('No se pudo consultar');return r.json()}
+function add(title,sub,icon,fn){const b=button(title,icon,()=>{save(q.value.trim());search.close();fn()});b.append(make('small','',sub));results.append(b)}
+async function run(){const term=q.value.trim(),n=++seq;controller?.abort();results.replaceChildren();if(term.length<2){suggest();return}controller=new AbortController();const signal=controller.signal;status.textContent='Buscando…';
+const jobs=[];
+if(scope!=='blogs'&&scope!=='creators')jobs.push(['catalog',get('/search/query?q='+encodeURIComponent(term)+'&limit=24'+(scope==='all'?'':'&categoria='+encodeURIComponent(scope)),signal)]);
+if(scope==='all'||scope==='blogs')jobs.push(['blogs',get('/blogs/comunidad/feed?vista=explorar&q='+encodeURIComponent(term),signal)]);
+if(scope==='all'||scope==='creators')jobs.push(['creators',get('/auth/users/public',signal)]);
+const all=await Promise.allSettled(jobs.map(x=>x[1]));if(n!==seq||!search.open)return;let count=0,errors=0;
+all.forEach((r,i)=>{if(r.status!=='fulfilled'){errors++;return}const kind=jobs[i][0],d=r.value;if(kind==='catalog'){const list=Array.isArray(d.items)?d.items:[];for(const item of list.slice(0,16)){if(!item?._id)continue;count++;add(item.title||'Publicación',item.category||'Catálogo','game-controller-outline',()=>{const full=todosLosItems.find(x=>x._id===item._id)||item;switchTab('main');window.openDetail(full)})}}else if(kind==='blogs'){for(const e of (d.entradas||[]).slice(0,8)){if(!e.id)continue;count++;add(e.titulo||e.resumen||'Nota',e.blog||'Blogs','newspaper-outline',()=>{location.href='/public/biblioteca.html?tab=new&publicacion='+encodeURIComponent(e.id)})}}else{for(const u of (Array.isArray(d)?d:[]).filter(x=>normalized(x.usuario).includes(normalized(term))).slice(0,8)){if(!u.usuario)continue;count++;add('@'+u.usuario,'Creador','person-outline',()=>visitarPerfil(u.usuario))}}});
+status.textContent=count?count+' resultados'+(errors?' · Algunos servicios no respondieron':''):(errors?'No se pudo completar la búsqueda. Inténtalo nuevamente.':'Sin coincidencias.');
+if(scope==='all'||!['blogs','creators'].includes(scope))results.append(button('Ver todos en el catálogo','arrow-forward-outline',()=>{save(term);search.close();switchTab('main');const old=[...original.querySelectorAll('.chip')].find(b=>b.dataset.cat===(scope==='all'?'':scope));old?.click();const input=$('#buscador');input.value=term;input.dispatchEvent(new Event('input',{bubbles:true}));scrollTo({top:0,behavior:'instant'})}));
+results.append(button('Preguntar a Nexus','sparkles-outline',()=>{save(term);search.close();nexusPreguntar(term)}));
+}
+q.addEventListener('input',()=>{clearTimeout(timer);seq++;controller?.abort();timer=setTimeout(run,220)});q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);run()}});
+search.addEventListener('close',()=>{seq++;controller?.abort();clearTimeout(timer)});
+function openSearch(){if(hub.open)hub.close();if(search.open)return;scope=body.dataset.tab==='new'?'blogs':'all';q.value='';paintChips();suggest();search.showModal();q.focus()}
+const toggle=$('#lv-search-toggle');if(toggle){toggle.addEventListener('click',e=>{e.stopImmediatePropagation();openSearch()},true);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-controls','lv-universal-search')}
+const global=button('Buscar','search-outline',openSearch);global.id='lv-global-search';global.setAttribute('aria-label','Búsqueda universal');header.insertBefore(global,$('.hdr-actions'));
+const grid=make('div','lv-services-grid');hub.append(make('p','lv-nav-status','Todos tus servicios en un solo lugar.'),grid);
+function use(fn){return ()=>{hub.close();fn()}}
+function eco(sec,anchor){if(!ugPedirSesion('acceder a tu economía'))return;switchTab('economia');window.ecoSec?.(sec);if(anchor)setTimeout(()=>$(anchor)?.scrollIntoView({block:'center',behavior:'smooth'}),180)}
+function addService(label,icon,fn){grid.append(button(label,icon,use(fn)))}
+function openHub(){if(search.open)search.close();grid.replaceChildren();if(ugSesion()){addService('Comprar UpCoins','wallet-outline',()=>{eco('cobros','#eco-tienda');if(typeof ecoAbrirTienda==='function')ecoAbrirTienda()});addService('Premium','star-outline',()=>eco('cobros','#eco-plan'))}
+addService('Biblioteca','home-outline',()=>switchTab('main'));addService('Videos','play-circle-outline',()=>window.UGVideos?.abrir());addService('Nexus IA','sparkles-outline',()=>nxToggle());addService('Blogs','newspaper-outline',()=>switchTab('new'));addService('Post Studio','create-outline',()=>location.href='./blog.html');addService('Live','radio-outline',()=>location.href='./live.html');addService('Chats','chatbubbles-outline',()=>location.href='./chats.html');addService('Favoritos','heart-outline',()=>switchTab('favs'));addService('Publicar','cloud-upload-outline',()=>switchTab('upload'));addService('Ganancias','stats-chart-outline',()=>eco('resumen'));addService('Economía','cash-outline',()=>eco('ganar'));addService('Cobros','card-outline',()=>eco('cobros'));addService('Ajustes','settings-outline',()=>{if(ugPedirSesion('editar tu perfil')){switchTab('profile');pfOpenSettings()}});hub.showModal()}
+const h=button('Servicios','grid-outline',openHub);h.id='lv-services-toggle';h.setAttribute('aria-label','Centro de servicios');header.insertBefore(h,$('.hdr-actions'));
+const quick=$('#profile-view .pf-accesos');if(quick){quick.classList.add('lv-compact-access');quick.append(button('Premium','star-outline',()=>eco('cobros','#eco-plan')),button('Servicios','grid-outline',openHub),button('Buscar','search-outline',openSearch))}
+const guest=$('#pf-not-logged');if(guest)guest.append(button('Explorar servicios','grid-outline',openHub));
+body.classList.add('lv-navigation-ready');
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}});
+document.querySelectorAll('#bottom-nav .nav-tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('active')&&body.dataset.tab===b.dataset.tab&&b.dataset.lvWasActive==='1')scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}));
+document.querySelectorAll('#bottom-nav .nav-tab[data-tab]').forEach(b=>b.addEventListener('pointerdown',()=>b.dataset.lvWasActive=b.classList.contains('active')?'1':'0'));
+// Long press complements, never replaces, the existing card menu. Only use existing menu buttons.
+let press=null;
+document.addEventListener('pointerdown',e=>{const tile=e.target.closest('.game-tile');if(!tile||e.target.closest('button,a,input')||e.pointerType==='mouse')return;const menu=tile.querySelector('button[aria-label*="menú" i],button[aria-label*="opciones" i]');if(!menu)return;press={x:e.clientX,y:e.clientY,t:setTimeout(()=>{menu.click();press=null},550)}});
+const cancel=()=>{if(press)clearTimeout(press.t);press=null};document.addEventListener('pointerup',cancel);document.addEventListener('pointercancel',cancel);document.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)cancel()});
+window.LurvetaNavigation={openSearch,openHub};
+})();

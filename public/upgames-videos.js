@@ -35,7 +35,7 @@
     return (typeof ugVideoThumb === 'function' && ugVideoThumb(it.link)) || '';
   };
 
-  let raiz, lista, slides = [], base = [], orden = 'parati', activo = -1, abierto = false, sonido = true;
+  let raiz, lista, slides = [], base = [], orden = 'parati', activo = -1, abierto = false, sonido = true, ultimoVideo = '';
   let musicaSonaba = false, io = null, siguiendo = new Map();
 
   /* ── Construcción ── */
@@ -232,7 +232,7 @@
     reproducir(s);
     if (typeof registrarVista === 'function') registrarVista(s.item);
     contarComentarios(s); estadoSeguir(s);
-    try { history.replaceState(history.state, '', `${location.pathname}?v=${encodeURIComponent(s.item._id)}`); } catch (_) {}
+    try { const u = new URL(location.href); u.searchParams.set('v', s.item._id); history.replaceState(history.state, '', u); } catch (_) {}
     if (i >= slides.length - 3) agregarRonda();
   }
   function ir(i) { const s = slides[Math.max(0, i)]; if (s) lista.scrollTo({ top: s.el.offsetTop, behavior: 'smooth' }); }
@@ -380,7 +380,7 @@
     document.documentElement.classList.add('ugv-abierto');
     raiz.classList.add('on');
     if (!base.length) { lista.innerHTML = '<div class="ugv-carga"><span></span>Cargando videos…</div>'; base = await cargarVideos(); }
-    reiniciar(inicioId);
+    if (abierto) reiniciar(inicioId || ultimoVideo);
   }
   function reiniciar(inicioId) {
     slides.forEach(s => { io.unobserve(s.el); descargar(s); });
@@ -395,13 +395,14 @@
   }
   function cerrar(desdeAtras) {
     if (!abierto) return;
+    ultimoVideo = slides[activo]?.item?._id || ultimoVideo;
     abierto = false;
     slides.forEach(pausar);
     raiz.classList.remove('on', 'com-on');
     document.documentElement.classList.remove('ugv-abierto');
     if (musicaSonaba) window.UGMusica?.play();
-    try { history.replaceState(null, '', location.pathname); } catch (_) {}
-    if (!desdeAtras) { try { if (history.state?.ugv) history.back(); } catch (_) {} }
+    if (!desdeAtras && history.state?.ugv) { try { history.back(); } catch (_) {} }
+    else if (!desdeAtras) { try { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(history.state, '', u); } catch (_) {} }
     setTimeout(() => { if (!abierto) { slides.forEach(descargar); } }, 400);
   }
   window.UGVideos = { abrir, cerrar };

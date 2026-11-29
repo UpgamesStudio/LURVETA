@@ -53,7 +53,7 @@ async function loadContent() {
     const r = await fetchTimeout(`${API_URL}/items`, 12000);
     const data = await r.json();
     if (!Array.isArray(data)) throw new Error('catálogo no disponible');   // un error del servidor no debe reemplazar el catálogo
-    await pUsers;   // las insignias de verificado necesitan el mapa antes de pintar
+    await pUsers;   // conservar insignias de verificación al pintar
     cacheSet(CACHE_KEY_ITEMS, data);
 
     const ordenados = nexusOrdena(data);
@@ -65,7 +65,7 @@ async function loadContent() {
       : ordenados.filter(i=>i.category!=='Video');
 
     window.closePreloader && window.closePreloader();
-    if(changed || !cachedItems) render(filteredItems);
+    if (!document.getElementById('buscador')?.value.trim() && (changed || !cachedItems)) render(filteredItems);
 
     ugAbrirEnlaceCompartido();
 
@@ -100,18 +100,18 @@ function invalidateCache() {
 let _searchTimer = null;
 document.getElementById('buscador').addEventListener('input', function(e) {
   if (this.value.trim().length >= 3) window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'explorar' }));
-  clearTimeout(_searchTimer);
+  clearTimeout(_searchTimer); _busqSeq++;
   _searchTimer = setTimeout(() => {
     const q = e.target.value.toLowerCase().trim();
     // Nexus ya respondió a esta misma frase (upgames-nexus-plus.js): no pisar sus resultados
     if (q && window.UG_NEXUS_Q === q) return;
     if(q) {
       const res = todosLosItems.filter(i=>
-        i.title.toLowerCase().includes(q) ||
+        (!activeCategory || i.category === activeCategory) && (String(i.title || '').toLowerCase().includes(q) ||
         (i.description&&i.description.toLowerCase().includes(q)) ||
-        i.usuario.toLowerCase().includes(q) ||
+        String(i.usuario || '').toLowerCase().includes(q) ||
         (i.category&&i.category.toLowerCase().includes(q)) ||
-        (i.tags&&i.tags.some(t=>t.toLowerCase().includes(q)))
+        (Array.isArray(i.tags)&&i.tags.some(t=>String(t).toLowerCase().includes(q))))
       );
       // Frase sin coincidencias literales: Nexus la está interpretando, no mostrar "Sin resultados" mientras tanto
       // Sin coincidencias en lo cargado: se espera al servidor antes de decir "Sin resultados"
@@ -162,7 +162,7 @@ document.querySelectorAll('.chip').forEach(c=>{
   c.addEventListener('click',function() {
     document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
     this.classList.add('active');
-    activeCategory = this.dataset.cat;
+    activeCategory = this.dataset.cat; _busqSeq++; clearTimeout(_searchTimer);
     window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'explorar' }));
     // Limpiar buscador al cambiar categoría para evitar doble filtro silencioso
     const buscEl = document.getElementById('buscador');

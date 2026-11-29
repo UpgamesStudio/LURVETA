@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.6.2';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
+const CACHE_VERSION = 'upgames-v8.7.0';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -132,7 +132,9 @@ self.addEventListener('fetch', (event) => {
     if (url.protocol === 'chrome-extension:') return;
     // Panel de administración (datos privados) y juegos con su propio service worker: siempre directo a la red
     if (url.origin === self.location.origin && /^\/(admin|games|studio)\//.test(url.pathname)) return;
-    if (request.headers.has('x-admin-token') || request.headers.has('Authorization') || request.headers.has('x-lurveta-session') || request.credentials === 'include') return;
+    if (request.headers.has('x-admin-token') || request.headers.has('Authorization') || request.headers.has('x-lurveta-session')) return;
+    // credentials=include es normal en documentos del mismo origen; no excluir HTML offline.
+    if (isApiRequest(url) && request.credentials === 'include') return;
     // Tiempo real y video en vivo: nunca pasar por caché (Socket.IO, HLS)
     if (url.pathname.startsWith('/socket.io/') || /\.(m3u8|m4s|ts)(\?|$)/i.test(url.pathname)) return;
     // Video y audio: el navegador los pide por rangos (Range/206) para avanzar y adelantar; no se guardan en caché

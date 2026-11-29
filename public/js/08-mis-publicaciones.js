@@ -9,9 +9,15 @@ function ugEsc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;
 function cldOpt(url, t) {
   const u = String(url || '');
   if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u)) return u;
-  // Ya trae transformaciones (recorte del widget, q_auto…): no anteponer otra o el recorte se descuadra
-  if (/\/image\/upload\/(?!v\d+\/)[a-z]{1,3}_[^/]*\//.test(u)) return u.replace(/\.(heic|heif)(\?|$)/i, '.jpg$2');
-  return u.replace('/image/upload/', `/image/upload/${t}/`).replace(/\.(heic|heif)(\?|$)/i, '.jpg$2');
+  // No convertir vectores, animaciones ni URLs firmadas; mantener el original almacenado.
+  if (/\.(gif|svg|webp)(?:\?|$)/i.test(u) || /\/s--[^/]+--\//.test(u)) return u;
+  const transformed = /\/image\/upload\/(?!v\d+\/)[a-z]{1,3}_[^/]*\//.test(u);
+  if (transformed) {
+    if (/\bf_auto(?=[,\/])/.test(u)) return u.replace(/\bf_auto(?=[,\/])/g, 'f_webp');
+    return u.replace(/(\/image\/upload\/.*?)(\/v\d+\/)/, '$1/f_webp$2');
+  }
+  const opts = String(t || 'q_auto:good,f_webp').replace(/\bf_auto\b/g, 'f_webp');
+  return u.replace('/image/upload/', '/image/upload/' + opts + '/');
 }
 // srcset: cada pantalla recibe su tamaño exacto. En móviles premium (DPR 3) las
 // portadas se ven nítidas y en los demás no se baja de más.
@@ -20,7 +26,7 @@ const UG_SIZES_TILE = '(min-width: 1100px) 22vw, (min-width: 700px) 31vw, 47vw';
 function cldSrcset(url, anchos, sizes, comoObjeto) {
   const u = String(url || '');
   const t = w => `c_limit,w_${w},q_auto,f_auto`;
-  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u) || cldOpt(u, t(1)) === u) return comoObjeto ? null : '';
+  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u) || /\/image\/upload\/(?!v\d+\/)[a-z]{1,3}_[^/]*\//.test(u) || cldOpt(u, t(1)) === u) return comoObjeto ? null : '';
   const srcset = anchos.map(w => `${cldOpt(u, t(w))} ${w}w`).join(', ');
   return comoObjeto ? { srcset, sizes } : ` srcset="${escH(srcset)}" sizes="${escH(sizes)}"`;
 }

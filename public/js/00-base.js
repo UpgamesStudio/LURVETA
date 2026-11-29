@@ -151,7 +151,7 @@ let currentObserver = null;
     setTimeout(()=>{
       preloader.classList.add('hide');
       if(typeof startTutorial === 'function') afterPreloader();
-    }, 350);
+    }, 80);
   };
 
   // Si no hay caché, mostrar mensaje de estado al usuario
@@ -164,7 +164,7 @@ let currentObserver = null;
     }
   }
 
-  setTimeout(()=>{ window.closePreloader && window.closePreloader(); }, 1500);
+  setTimeout(()=>{ window.closePreloader && window.closePreloader(); }, 420);
 })();
 
 // (Se quitaron los "pings de despertar" no-cors: en Railway el backend no se

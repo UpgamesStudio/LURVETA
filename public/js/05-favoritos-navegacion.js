@@ -225,6 +225,7 @@ document.querySelectorAll('.nav-tab[data-tab]').forEach(tab=>{
 //   si fue hace menos de 30 min, con la misma categoría y sin una búsqueda distinta.
 const UG_POS = 'ug_pos_inicio';
 let ugScrollInicio = 0, ugGuardarPosT = null;
+const lvTabPositions = new Map(); let lvTabFrame = 0;
 // Posición relativa al catálogo: lo de arriba (carrusel, avisos) puede pintarse después y no debe correrla
 const ugTopCatalogo = () => { const o = document.getElementById('output'); return o ? o.getBoundingClientRect().top + scrollY : 0; };
 function ugGuardarPosicion() {
@@ -262,6 +263,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) ugGua
 function switchTab(t) {
   if (t === 'upload' && !ugPedirSesion('publicar contenido')) return;
   const desde = typeof currentTab !== 'undefined' ? currentTab : '';
+  if (desde && desde !== t && !document.getElementById('detail-sheet')?.classList.contains('open')) lvTabPositions.set(desde, scrollY);
   if (desde === 'main' && t !== 'main') ugScrollInicio = scrollY;
   const abrirPublicar = t === 'upload';
   if(t==='upload') t='profile';
@@ -291,7 +293,7 @@ function switchTab(t) {
   else               { pfStopEcoPolling(); }
   if(t==='profile')  renderProfile();
   // Cada pestaña empieza arriba; el inicio vuelve a donde lo dejaste
-  if (desde !== t) requestAnimationFrame(() => scrollTo({ top: t === 'main' ? ugScrollInicio : 0, behavior: 'instant' }));
+  if (desde !== t) { cancelAnimationFrame(lvTabFrame); lvTabFrame = requestAnimationFrame(() => { if (currentTab === t) scrollTo({ top: lvTabPositions.get(t) ?? (t === 'main' ? ugScrollInicio : 0), behavior: 'instant' }); }); }
 }
 
 // ── FAVORITES VIEW ────────────────────────────────────────
