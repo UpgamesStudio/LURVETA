@@ -9,7 +9,7 @@ por síntesis (sin licencias), locución provisional con voz neuronal local y su
 ```bash
 cd marketing/promo
 python3 locucion.py --voces <carpeta>     # voz.wav, subtitulos.srt y tiempos.json (Piper: pip install piper-tts)
-node render.js                            # ≈ 25 min con 4 núcleos → lurveta-promo-4k.mp4 y sus versiones
+node render.js                            # ≈ 12 min con 4 núcleos → lurveta-promo-4k.mp4 y sus versiones
 PREVIEW="4.6,12.9,26,35.3" ESCALA=1 node render.js   # solo esos instantes como PNG en previas/
 SOLO_AUDIO=1 node render.js               # rehace el sonido sobre el video ya grabado (.sin-audio.mp4)
 ```

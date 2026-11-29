@@ -74,9 +74,9 @@ const ff = args => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args],
   execFileSync('node', [path.join(__dirname, 'audio.js'), sinVoz, String(dur), 'sin-voz'], { stdio: 'inherit' });
   // Máster: video + sonido + subtítulos como pista (se activan en el reproductor)
   ff(['-i', tmp, '-i', conVoz, '-i', srt, '-map', '0:v', '-map', '1:a', '-map', '2:s', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-c:s', 'mov_text',
-    '-metadata:s:a:0', 'language=spa', '-metadata:s:s:0', 'language=spa', '-shortest', '-movflags', '+faststart', salida]);
+    '-metadata:s:a:0', 'language=spa', '-metadata:s:s:0', 'language=spa', '-t', String(dur), '-movflags', '+faststart', salida]);
   // Sin voz (para grabar una locución humana encima)
-  ff(['-i', tmp, '-i', sinVoz, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest', '-movflags', '+faststart', salida.replace(/\.mp4$/, '-sin-voz.mp4')]);
+  ff(['-i', tmp, '-i', sinVoz, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', String(dur), '-movflags', '+faststart', salida.replace(/\.mp4$/, '-sin-voz.mp4')]);
   // Redes: 1080p con los subtítulos quemados (alto contraste, abajo, fuera de la interfaz)
   const estilo = 'FontName=Inter,FontSize=11,PrimaryColour=&H00F6F7F5,BorderStyle=3,OutlineColour=&H40050706,BackColour=&H40050706,Outline=5,Shadow=0,MarginV=9';
   ff(['-i', salida, '-vf', `scale=1920:1080:flags=lanczos,subtitles=${srt.replace(/([:\\'])/g, '\\$1')}:force_style='${estilo}'`, '-map', '0:v', '-map', '0:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
