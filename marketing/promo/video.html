@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lurveta · Promo</title>
+<!--
+  Video promocional de Lurveta · 1920×1080 (render.js lo graba a 3840×2160) · 24 fps · 69 s.
+  window.render(t) dibuja cada fotograma de forma exacta (sin transiciones CSS ni relojes).
+  Vista previa (servida desde la raíz del repo): video.html?t=12.5 (un instante) · video.html?play (tiempo real).
+  Tiempos de escena = guion del brief; las frases de la locución empiezan donde dice guion.json.
+  Interfaz: capturas reales (escena 4) y recreaciones fieles de la UI con proyectos y nombres de demostración.
+-->
+<style>
+@font-face { font-family: SG; src: url(fuentes/space-grotesk-latin-500-normal.woff2); font-weight: 500; }
+@font-face { font-family: SG; src: url(fuentes/space-grotesk-latin-600-normal.woff2); font-weight: 600; }
+@font-face { font-family: SG; src: url(fuentes/space-grotesk-latin-700-normal.woff2); font-weight: 700; }
+@font-face { font-family: In; src: url(../lanzamiento/fuentes/Inter-Medium.otf); font-weight: 500; }
+@font-face { font-family: In; src: url(../lanzamiento/fuentes/Inter-SemiBold.otf); font-weight: 600; }
+@font-face { font-family: In; src: url(../lanzamiento/fuentes/InterDisplay-Bold.otf); font-weight: 700; }
+:root { --bg: #050607; --c1: #0B0D0E; --c2: #111416; --c3: #1A1D1F; --ln: rgba(255,255,255,.09); --tx: #F5F7F6; --mu: #9AA3A1; --mi: #5BF0A8; --mi2: #A7F7CF; --vi: #9B8CFF; --rojo: #FF4D5E; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+#s { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); font-family: In, sans-serif; font-weight: 500; color: var(--tx); }
+.l { position: absolute; inset: 0; } .a { position: absolute; } .esc { position: absolute; inset: 0; display: none; } .cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.sg { font-family: SG; letter-spacing: -.02em; } .nw { white-space: nowrap; } .mu { color: var(--mu); }
+.f { display: flex; align-items: center; } .col { display: flex; flex-direction: column; }
+.ui { position: absolute; overflow: hidden; background: #07090A; border-radius: 30px; box-shadow: 0 60px 130px -40px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.12); }
+.card { background: var(--c2); border: 1px solid var(--ln); border-radius: 20px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--mi); color: #04140B; font-weight: 600; border-radius: 999px; white-space: nowrap; }
+.btn2 { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: rgba(255,255,255,.05); color: var(--tx); border: 1px solid rgba(255,255,255,.14); font-weight: 600; border-radius: 999px; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; border: 1px solid var(--ln); background: rgba(255,255,255,.035); color: #C9D0CE; white-space: nowrap; }
+.chip.on { background: #F5F7F6; color: #050607; border-color: #F5F7F6; }
+.rot { position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-family: SG; font-weight: 600; font-size: 54px; letter-spacing: -.02em; white-space: nowrap; text-shadow: 0 6px 40px rgba(0,0,0,.8); }
+.brillo { background: linear-gradient(92deg, #5BF0A8 10%, #A7F7CF 60%, #C9C1FF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pan { position: absolute; overflow: hidden; background: #0A0F0D; box-shadow: 0 60px 130px -40px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.13); }
+.pan img { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; }
+.aro { position: absolute; border-radius: 22px; box-shadow: 0 0 0 3px var(--mi), 0 0 34px 6px rgba(91,240,168,.45); pointer-events: none; }
+.av { border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: SG; font-weight: 700; color: #04140B; flex: none; overflow: hidden; }
+.sk { height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); }
+.caret { display: inline-block; width: 3px; height: 1em; background: var(--mi); vertical-align: -.12em; margin-left: 3px; }
+#grano { position: absolute; inset: -60px; opacity: .06; mix-blend-mode: overlay; pointer-events: none; }
+#vin { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(125% 100% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.55) 100%); }
+#negro { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+#demo { position: absolute; right: 34px; top: 26px; font-size: 15px; color: rgba(245,247,246,.42); letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div id="s">
+  <div id="fondo" class="l"></div>
+  <div id="dom" class="l"></div>
+  <div id="demo">Contenido de demostración</div>
+  <canvas id="grano" width="1040" height="600"></canvas>
+  <div id="vin"></div>
+  <div id="negro"></div>
+</div>
+<script type="module">
+// ═══ Constantes de marca ═══
+const DURACION = 69, DOMINIO = 'lurveta.com', TAGLINE = 'Todo lo que creas, en un solo lugar.', LEMA = 'Descubre. Crea. Ve más allá.';
+const CAP = '../lanzamiento/capturas/', POR = '../ecosistema/portadas/', LOGO_URL = '../../public/icons/logo-lurveta.svg';
+const W = 1920, H = 1080;
+
+// ═══ Utilidades (las mismas del film de lanzamiento) ═══
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const S = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eo = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
+const eio = k => k < .5 ? 16 * k ** 5 : 1 - Math.pow(-2 * k + 2, 5) / 2;
+const co = k => 1 - Math.pow(1 - k, 3);
+const sio = k => -(Math.cos(Math.PI * k) - 1) / 2;
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const $ = id => document.getElementById(id);
+function el(tag, cls, css, padre, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; (padre || $('dom')).appendChild(e); return e; }
+const precarga = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { console.error('falta', src); ok(i); }; i.src = src; });
+const SFX = [];
+const sfx = (t, tipo, g = 1, p = 0) => SFX.push({ t, tipo, g, p });
+
+// Entrada y salida de un elemento: aparece en [a, a+din] subiendo y enfocándose; se va en [b-dout, b]
+function vis(e, t, a, b = 1e9, { dy = 26, din = .7, dout = .45, blur = 10, esc = 0, extra = '' } = {}) {
+  const k = eo(S(t, a, a + din)), z = S(t, b - dout, b), o = k * (1 - z);
+  e.style.opacity = o; e.style.display = o <= .001 ? 'none' : '';
+  e.style.transform = `translateY(${(1 - k) * dy - z * dy * .5}px) scale(${1 - (1 - k) * esc}) ${extra}`;
+  e.style.filter = (1 - k) * blur + z * blur > .05 ? `blur(${(1 - k) * blur + z * blur * .7}px)` : 'none';
+  return o;
+}
+function tipea(e, txt, t, a, cps = 20, caret = true) {
+  const n = clamp(Math.floor((t - a) * cps), 0, txt.length), parp = Math.floor(t * 2.2) % 2 === 0 || (t - a) * cps < txt.length + 2;
+  e.innerHTML = txt.slice(0, n).replace(/ /g, '&nbsp;') + (caret && t >= a - .4 && parp ? '<span class="caret"></span>' : '');
+  return n;
+}
+const teclas = (a, txt, cps = 20, g = .45) => { for (let i = 0; i < txt.length; i += 2) if (txt[i] !== ' ') sfx(a + i / cps, 'tecla', g); };
+
+// ═══ Íconos (trazo 24×24) ═══
+const IC = {
+  buscar: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
+  corazon: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+  nube: '<path d="M7 18.5a4.2 4.2 0 0 1-.6-8.4A5.6 5.6 0 0 1 17.2 9a3.9 3.9 0 0 1 .3 9.5"/><path d="M12 12v8m-3-3 3 3 3-3"/>',
+  mando: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="13.8" r=".6" fill="currentColor"/>',
+  llave: '<path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L3.5 17.5l3 3 5.3-5.3a4.5 4.5 0 0 0 5.9-5.9l-2.8 2.8-2.4-.6-.6-2.4z"/>',
+  rayo: '<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>',
+  movil: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 18.5h3"/>',
+  engrane: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',
+  codigo: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4.5l-4 15"/>',
+  video: '<rect x="2.5" y="6" width="13.5" height="12" rx="2.8"/><path d="m16 10.2 5.5-3.2v10l-5.5-3.2"/>',
+  subir: '<path d="M12 16V4.5m-4.5 4.5L12 4.5 16.5 9M4.5 19.5h15"/>',
+  cuadros: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/>',
+  pluma: '<path d="M4 20h4.2L19.5 8.7a2.6 2.6 0 0 0-3.7-3.7L4.5 16.3z"/><path d="m14 6.5 3.5 3.5"/>',
+  vivo: '<circle cx="12" cy="12" r="2.2"/><path d="M8.3 8.3a5.3 5.3 0 0 0 0 7.4M15.7 8.3a5.3 5.3 0 0 1 0 7.4M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/>',
+  candado: '<rect x="5.5" y="10.5" width="13" height="10" rx="2.4"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/>',
+  enlace: '<path d="M10 14.2a4.2 4.2 0 0 0 6 0l3.2-3.2a4.2 4.2 0 0 0-6-6l-1.2 1.2"/><path d="M14 9.8a4.2 4.2 0 0 0-6 0L4.8 13a4.2 4.2 0 0 0 6 6l1.2-1.2"/>',
+  check: '<path d="m4.5 12.5 5 5L19.5 7"/>',
+  regalo: '<rect x="3.5" y="9" width="17" height="11.5" rx="2.2"/><path d="M12 9v11.5M3.5 13.5h17M12 9C10.2 5 6.5 4.6 6.5 7S10 9 12 9zm0 0c1.8-4 5.5-4.4 5.5-2S14 9 12 9z"/>',
+  burbuja: '<path d="M4.5 19V7.2A2.7 2.7 0 0 1 7.2 4.5h9.6a2.7 2.7 0 0 1 2.7 2.7v6.6a2.7 2.7 0 0 1-2.7 2.7H8.5z"/>',
+  ojo: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  mas: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
+  imagen: '<rect x="3" y="4.5" width="18" height="15" rx="2.8"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5.2-5.2 4.3 4.3 2.8-2.8L20.5 18.5"/>',
+  texto: '<path d="M5 6.5h14M5 11.5h14M5 16.5h9"/>',
+  seguir: '<circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
+  atras: '<path d="M15 5l-7 7 7 7"/>', x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+};
+const ic = (n, s = 24, c = 'currentColor', w = 1.9) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block">${IC[n]}</svg>`;
+const DESTELLO = (s = 20, c = 'currentColor') => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" style="flex:none;display:block"><path fill="${c}" d="M12 2.5c.7 5 3 7.3 9 9.5-6 2.2-8.3 4.5-9 9.5-.7-5-3-7.3-9-9.5 6-2.2 8.3-4.5 9-9.5z"/></svg>`;
+const ESTRELLAS = (n = 5, s = 16) => `<span style="color:#F4C451;letter-spacing:1px;font-size:${s}px">${'★'.repeat(n)}</span>`;
+
+// Avatares de demostración: iniciales sobre degradados propios
+const AV = { nova_dev: null, 'luz.dev': ['#5BF0A8', '#2BB3A3'], kale_ab: ['#9B8CFF', '#5C6CFF'], 'maria.juega': ['#FFB86B', '#FF7A8A'], 'sofi.viaja': ['#7FD6FF', '#4B8BFF'], 'tomi.dev': ['#F4C451', '#E07A3E'] };
+const avatar = (u, s) => AV[u] ? `<span class="av" style="width:${s}px;height:${s}px;font-size:${s * .44}px;background:linear-gradient(135deg,${AV[u][0]},${AV[u][1]})">${u[0].toUpperCase()}</span>`
+  : `<span class="av" style="width:${s}px;height:${s}px;background:url(${POR}avatar.jpg) center/cover"></span>`;
+
+// Ilustraciones propias para los blogs (sin fotos de terceros)
+function ilus(tipo) {
+  const v = 'viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="display:block"';
+  if (tipo === 'costa') return `<svg ${v}><defs><linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD7A8"/><stop offset=".55" stop-color="#F59E7C"/><stop offset="1" stop-color="#E57B7B"/></linearGradient></defs>
+    <rect width="400" height="220" fill="url(#cs)"/><circle cx="270" cy="112" r="44" fill="#FFF1D6"/><path d="M0 120 L70 86 L130 112 L190 78 L250 118Z" fill="#C86B6B" opacity=".6"/>
+    <rect y="128" width="400" height="92" fill="#2F6F8F"/>${[0, 1, 2, 3, 4].map(i => `<path d="M0 ${140 + i * 16} q25 -7 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="#9FD3E6" stroke-width="2.4" opacity="${.75 - i * .12}"/>`).join('')}
+    <path d="M0 196 Q120 178 230 196 T400 190 V220 H0Z" fill="#F2D3A2"/></svg>`;
+  if (tipo === 'mercado') return `<svg ${v}><rect width="400" height="220" fill="#F4E6D4"/><circle cx="200" cy="112" r="82" fill="#FFFFFF"/><circle cx="200" cy="112" r="64" fill="#F7EFE4"/>
+    <circle cx="176" cy="98" r="22" fill="#E8604C"/><circle cx="222" cy="92" r="17" fill="#F2B84B"/><circle cx="214" cy="132" r="20" fill="#6DB36D"/><circle cx="178" cy="136" r="13" fill="#B04A7A"/><path d="M300 40 l40 120" stroke="#C9A27A" stroke-width="8" stroke-linecap="round"/><path d="M80 50 l-30 110" stroke="#C9A27A" stroke-width="8" stroke-linecap="round"/></svg>`;
+  if (tipo === 'atardecer') return `<svg ${v}><defs><linearGradient id="at" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3F7A"/><stop offset=".6" stop-color="#C76B8B"/><stop offset="1" stop-color="#F2A86B"/></linearGradient></defs><rect width="400" height="220" fill="url(#at)"/>
+    <circle cx="120" cy="150" r="40" fill="#FFD28A"/><path d="M0 160 L90 120 L160 150 L250 100 L330 140 L400 120 V220 H0Z" fill="#2B2D52"/><rect x="250" y="150" width="70" height="46" rx="8" fill="#14152B"/><circle cx="285" cy="173" r="15" fill="#3B3F7A" stroke="#F2A86B" stroke-width="4"/></svg>`;
+  if (tipo === 'guitarra') return `<svg ${v}><rect width="400" height="220" fill="#1E2A2A"/>${[0, 1, 2, 3, 4].map(i => `<path d="M0 ${70 + i * 18} H400" stroke="#7FD6C0" stroke-width="1.6" opacity=".55"/>`).join('')}
+    <circle cx="150" cy="${70 + 18}" r="8" fill="#F4C451"/><circle cx="210" cy="${70 + 54}" r="8" fill="#F4C451"/><circle cx="270" cy="${70 + 36}" r="8" fill="#F4C451"/><circle cx="330" cy="${70 + 72}" r="8" fill="#F4C451"/></svg>`;
+  return '';
+}
+
+// ═══ Ventana sobre una captura real: muestra la región r=[x,y,w,h] (px de la captura) en un panel w×h ═══
+const IMGS = {};
+function ventana(src, w, h, radio, padre) {
+  const p = el('div', 'pan', `width:${w}px;height:${h}px;border-radius:${radio}px`, padre);
+  const im = el('img', '', '', p); im.src = src;
+  const v = { p, im, w, h, src,
+    tam(a, b) { v.w = a; v.h = b; p.style.width = a + 'px'; p.style.height = b + 'px'; },
+    region(r) { const k = Math.max(v.w / r[2], v.h / r[3]); im.style.width = (IMGS[v.src].naturalWidth * k) + 'px'; im.style.transform = `translate(${-r[0] * k + (v.w - r[2] * k) / 2}px,${-r[1] * k + (v.h - r[3] * k) / 2}px)`; v.k = k; v.r = r; },
+    punto(x, y) { const r = v.r, k = v.k; return [(x - r[0]) * k + (v.w - r[2] * k) / 2, (y - r[1]) * k + (v.h - r[3] * k) / 2]; },
+  };
+  return v;
+}
+const mezclaR = (a, b, k) => a.map((x, i) => lerp(x, b[i], k));
+
+// ═══ Logo oficial (el SVG de public/icons, sin tocar) ═══
+let LOGO_SVG = '';
+
+// ═══ Cursor de una persona (uno por escena, comparte la cámara de la escena) ═══
+function nuevoCursor(padre) {
+  const onda = el('div', 'a', 'width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid var(--mi);display:none', padre);
+  const c = el('div', 'a', 'width:40px;height:40px;margin:-4px 0 0 -6px;display:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))', padre,
+    '<svg viewBox="0 0 24 24" width="40" height="40"><path d="M5 2.8l14.5 9-6.4 1.2-3.5 6.2z" fill="#fff" stroke="#050607" stroke-width="1.3" stroke-linejoin="round"/></svg>');
+  return { c, onda };
+}
+// ruta: [[t, x, y, clic], …] (coordenadas de la escena). Entre puntos se mueve con suavidad y se detiene antes del clic
+function cursor(cu, t, ruta) {
+  const t0 = ruta[0][0], t1 = ruta[ruta.length - 1][0];
+  const o = S(t, t0 - .45, t0) * (1 - S(t, t1 + .25, t1 + .7));
+  cu.c.style.display = cu.onda.style.display = 'none'; if (o <= 0) return;
+  let x = ruta[0][1], y = ruta[0][2];
+  const i = ruta.findIndex(p => p[0] > t);
+  if (i > 0) { const a = ruta[i - 1], b = ruta[i], k = sio(S(t, a[0], b[0] - .14)); x = lerp(a[1], b[1], k); y = lerp(a[2], b[2], k); }
+  else if (i < 0) { x = ruta[ruta.length - 1][1]; y = ruta[ruta.length - 1][2]; }
+  let sc = 1;
+  for (const p of ruta) if (p[3] && t >= p[0] && t < p[0] + .55) {
+    const k = S(t, p[0], p[0] + .55); sc = 1 - .18 * Math.sin(Math.PI * S(t, p[0], p[0] + .2));
+    Object.assign(cu.onda.style, { display: 'block', left: p[1] + 'px', top: p[2] + 'px', opacity: (1 - k) * o, transform: `scale(${.35 + k * .9})` });
+  }
+  Object.assign(cu.c.style, { display: 'block', left: x + 'px', top: y + 'px', opacity: o, transform: `scale(${sc})` });
+}
+const clics = ruta => ruta.forEach(p => { if (p[3]) sfx(p[0], 'tic', .8, p[0] * 7 | 0); });
+
+// ═══ Escenas ═══
+const ESCENAS = [];
+function escena(a, b, crear, dibujar) {
+  const raiz = el('div', 'esc'), cam = el('div', 'cam', '', raiz);
+  const o = { a, b, raiz, cam }; raiz.style.display = 'block'; o.ctx = crear(cam, raiz, o) || {}; raiz.style.display = 'none'; o.dibujar = dibujar; ESCENAS.push(o); return o;
+}
+const rotulo = (raiz, html, css = '') => el('div', 'rot', css, raiz, html);
+
+// Ficha pública de un proyecto (biblioteca y publicación usan la misma)
+function ficha(p) {
+  const r = {};
+  el('div', 'a', 'left:0;top:0;right:0;height:250px', p, `<img class="cover" src="${POR}neon-drift.jpg" style="object-position:50% 46%">
+    <div class="a" style="inset:0;background:linear-gradient(180deg,rgba(7,9,10,0) 45%,rgba(7,9,10,.95))"></div>
+    <div class="a f" style="right:16px;top:16px;width:40px;height:40px;border-radius:50%;background:rgba(5,6,7,.6);justify-content:center">${ic('x', 20, '#fff')}</div>`);
+  r.capturas = el('div', 'a f', 'left:24px;top:222px;gap:10px', p, ['neon-drift', 'turbo-circuit', 'pixel-tide'].map((n, i) =>
+    `<div style="width:104px;height:62px;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 0 0 2px #07090A,0 10px 20px rgba(0,0,0,.5)"><img class="cover" src="${POR}${n}.jpg" style="object-position:50% ${[42, 40, 38][i]}%"></div>`).join(''));
+  el('div', 'a', 'left:24px;top:304px;color:var(--mi);font-size:16px;font-weight:600', p, 'Juego · Android');
+  el('div', 'a sg nw', 'left:24px;top:328px;font-size:42px;font-weight:700', p, 'NEON DRIFT');
+  const autor = el('div', 'a f', 'left:24px;top:390px;gap:12px;font-size:17px', p, `${avatar('nova_dev', 38)}<span>@nova_dev</span>`);
+  r.seguir = el('div', 'a btn2', 'right:24px;top:388px;height:40px;padding:0 18px;font-size:16px', p, `${ic('seguir', 18)}<span>Seguir</span>`);
+  el('div', 'a f', 'left:24px;right:24px;top:448px;height:66px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);justify-content:space-around;text-align:center', p,
+    [['★ 4,7', 'reseñas'], ['Juego', 'categoría'], ['Gratis', 'sin tarjeta']].map(([a, b]) => `<div><div style="font-size:20px;font-weight:600">${a}</div><div class="mu" style="font-size:13px;margin-top:2px">${b}</div></div>`).join(''));
+  el('div', 'a btn', 'left:24px;right:92px;top:532px;height:58px;font-size:19px', p, `${ic('nube', 22, '#04140B')}Obtener link`);
+  r.corazon = el('div', 'a f', 'right:24px;top:532px;width:58px;height:58px;border-radius:18px;border:1px solid rgba(255,255,255,.16);justify-content:center;color:#fff', p, ic('corazon', 24));
+  el('div', 'a mu f', 'left:24px;right:24px;top:604px;font-size:13.5px;gap:7px;justify-content:center', p, `${ic('enlace', 15)}Enlaza al archivo del creador: Lurveta no lo aloja`);
+  r.resena = el('div', 'a card', 'left:24px;right:24px;top:640px;padding:16px 18px;border-radius:18px', p,
+    `<div class="f" style="gap:10px;font-size:15px">${avatar('luz.dev', 30)}<b style="font-weight:600">@luz.dev</b>${ESTRELLAS(5, 14)}</div>
+     <div style="font-size:15.5px;line-height:1.45;margin-top:8px;color:#D7DDDB">«Corre fluido en mi celular y los controles se sienten muy bien.»</div>`);
+  return r;
+}
+
+let NEGRO = 0;
+function construir() {
+  $('fondo').innerHTML = '<div class="l" id="fg1" style="background:radial-gradient(60% 55% at 22% 18%, rgba(91,240,168,.07), rgba(0,0,0,0) 70%)"></div><div class="l" id="fg2" style="background:radial-gradient(55% 55% at 82% 85%, rgba(155,140,255,.06), rgba(0,0,0,0) 70%)"></div>';
+  LOGO_SVG = LOGO_SVG.replace(/<title>.*?<\/title>/, '');
+
+  // ─────────── 1 · IDEAS DISPERSAS (0–7) ───────────
+  escena(0, 7.25, cam => {
+    const lineas = el('div', 'l', '', cam, `<svg width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 0 7px rgba(91,240,168,.9))">${[0, 1, 2, 3, 4].map(i => `<path id="hl${i}" fill="none" stroke="#5BF0A8" stroke-width="2.6" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/>`).join('')}${[0, 1, 2, 3, 4].map(i => `<circle id="hp${i}" r="5" fill="#C8FFE5"/>`).join('')}</svg>`);
+    const F = [
+      { x: 420, y: 330, w: 230, h: 307, r: -7, html: `<div class="ui" style="inset:0;border-radius:20px"><img class="cover" src="${POR}neon-drift.jpg"></div>` },
+      { x: 1500, y: 300, w: 400, h: 225, r: 5, html: `<div class="ui" style="inset:0;border-radius:18px"><img class="cover" src="${POR}turbo-circuit.jpg" style="object-position:50% 40%"></div>` },
+      { x: 1480, y: 790, w: 350, h: 250, r: -3, html: `<div class="ui" style="inset:0;border-radius:18px;background:#F6F3EE;color:#16181A"><div style="height:118px">${ilus('costa')}</div>
+          <div style="padding:14px 18px"><div class="sg" style="font-size:21px;font-weight:600">Tres días en la costa</div><div class="sk" style="background:#E4DED5;margin-top:12px;width:92%"></div><div class="sk" style="background:#E4DED5;margin-top:8px;width:70%"></div></div></div>` },
+      { x: 440, y: 800, w: 330, h: 216, r: 4, html: `<div class="ui card" style="inset:0;padding:18px"><div class="f" style="gap:8px;font-size:14px;font-weight:600;color:#fff"><span style="background:var(--rojo);padding:4px 10px;border-radius:999px">● EN VIVO</span></div>
+          ${[['luz.dev', '¡Qué curva! 🔥'], ['kale_ab', '¿Qué mando usas?'], ['maria.juega', '❤️❤️❤️']].map(([u, m]) => `<div class="f" style="gap:9px;margin-top:12px;font-size:15px">${avatar(u, 26)}<span class="mu">${u}</span><span>${m}</span></div>`).join('')}</div>` },
+      { x: 960, y: 205, w: 360, h: 104, r: 0, html: `<div class="ui card f" style="inset:0;padding:0 20px;gap:14px">${avatar('nova_dev', 58)}<div style="flex:1"><div style="font-size:19px;font-weight:600">nova_dev</div><div class="mu" style="font-size:14px;margin-top:3px">Estudio indie</div></div><span class="btn" style="height:40px;padding:0 18px;font-size:15px">Seguir</span></div>` },
+    ];
+    F.forEach((f, i) => { f.e = el('div', 'a', `left:${f.x - f.w / 2}px;top:${f.y - f.h / 2}px;width:${f.w}px;height:${f.h}px`, cam, f.html); });
+    const frase = el('div', 'a sg nw', 'left:0;right:0;top:500px;text-align:center;font-size:72px;font-weight:600;letter-spacing:-.03em;text-shadow:0 0 30px #050607,0 0 60px #050607', cam, 'Una idea. <span class="brillo">Muchas posibilidades.</span>');
+    return { F, frase };
+  }, (t, c, o) => {
+    o.cam.style.transform = `scale(${1 + .05 * sio(S(t, 0, 7))})`;
+    const junta = eio(S(t, 6.2, 7.15));
+    const pos = c.F.map((f, i) => {
+      const x = lerp(f.x + 12 * Math.sin(t * .55 + i * 1.7), 960, junta), y = lerp(f.y + 9 * Math.cos(t * .45 + i * 1.3), 540, junta);
+      const a = .35 + i * .55, k = eo(S(t, a, a + 1.1));
+      f.e.style.opacity = k * (1 - S(t, 6.7, 7.15));
+      f.e.style.transform = `translate(${x - f.x}px,${y - f.y}px) rotate(${f.r * (1 - junta)}deg) scale(${(.9 + .1 * k) * (1 - .7 * junta)})`;
+      f.e.style.filter = `blur(${(1 - k) * 14 + junta * 6}px)`;
+      return [x, y];
+    });
+    // Hilos de luz: recorren el contorno (chat → portada → perfil → captura → blog → chat)
+    [3, 0, 4, 1, 2].forEach((de, i, ord) => {
+      const a = pos[de], b = pos[ord[(i + 1) % 5]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      const cx = lerp(mx, 960, -.38), cy = lerp(my, 540, -.38), k = co(S(t, 2.8 + i * .5, 3.75 + i * .5));
+      const p = $('hl' + i); p.setAttribute('d', `M${a[0]} ${a[1]} Q${cx} ${cy} ${b[0]} ${b[1]}`);
+      p.style.strokeDashoffset = 1 - k; p.style.opacity = (k > 0 ? 1 : 0) * (1 - S(t, 6.3, 6.9));
+      const q = $('hp' + i), u = (t * .32 + i * .2) % 1, L = p.getTotalLength(), pt = p.getPointAtLength(L * u);
+      q.setAttribute('cx', pt.x); q.setAttribute('cy', pt.y); q.style.opacity = S(t, 3.75 + i * .5, 4.3 + i * .5) * (1 - S(t, 6.2, 6.7));
+    });
+    vis(c.frase, t, 3.4, 6.55, { dy: 30, din: .9, blur: 14 });
+  });
+  sfx(.35, 'brillo', .35); sfx(.9, 'pop', .25); sfx(1.45, 'pop', .25); sfx(2.0, 'pop', .25); sfx(2.55, 'pop', .25);
+  [0, 1, 2, 3, 4].forEach(i => sfx(2.85 + i * .5, 'trazo', .55)); sfx(3.4, 'brillo', .6); sfx(6.35, 'whoosh', .7);
+
+  // ─────────── 2 · UN LUGAR PARA ENCONTRAR (7–14) ───────────
+  const BX = 250, BY = 168, BW = 1420, BH = 772, CW = 290, CG = 22;
+  const FILA1 = [['void-harvest', 'Void Harvest', 'Mod · PC', 'kale_ab', 'Mod'], ['lumen', 'Lumen', 'App · Android', 'luz.dev', 'App'], ['neon-drift', 'Neon Drift', 'Juego · Android', 'nova_dev', 'Juego'],
+    ['turbo-circuit', 'Turbo Circuit', 'Juego · PC', 'nova_dev', 'Juego'], ['iron-orbit', 'Iron Orbit', 'App · PC', 'luz.dev', 'App'], ['ashen-vale', 'Ashen Vale', 'Mod · PC', 'kale_ab', 'Mod'], ['skyblade', 'Skyblade', 'Juego · Android', 'tomi.dev', 'Juego']];
+  const FILA2 = [['echo-garden', 'Echo Garden', 'Juego · PC', 'maria.juega', 'Juego'], ['crypt-signal', 'Crypt Signal', 'Mod · Android', 'kale_ab', 'Mod'], ['pixel-tide', 'Pixel Tide', 'Juego · Android', 'tomi.dev', 'Juego'],
+    ['starlorn', 'Starlorn', 'App · Android', 'luz.dev', 'App'], ['emberfall', 'Emberfall', 'Juego · PC', 'maria.juega', 'Juego'], ['void-harvest', 'Void Harvest HD', 'Mod · PC', 'kale_ab', 'Mod'], ['lumen', 'Lumen Pro', 'App · PC', 'luz.dev', 'App']];
+  const tarjeta = (padre, [img, tit, cat, u], x) => el('div', 'a', `left:${x}px;top:0;width:${CW}px;height:176px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08)`, padre,
+    `<img class="cover" src="${POR}${img}.jpg" style="object-position:50% 36%"><div class="a" style="inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(5,6,7,.92))"></div>
+     <div class="a f" style="left:14px;right:14px;bottom:12px;gap:10px">${avatar(u, 30)}<div style="flex:1;min-width:0"><div class="nw" style="font-size:16px;font-weight:600">${tit}</div><div class="mu nw" style="font-size:12.5px;margin-top:2px">${cat}</div></div><span class="btn" style="height:32px;padding:0 13px;font-size:13px">Obtener</span></div>`);
+  const CHIPS = ['Todo', 'Juegos', 'Mods', 'Apps', 'Videos', 'Herramientas', 'Optimización', 'Software'];
+  escena(6.75, 14.05, (cam, raiz) => {
+    const nav = el('div', 'ui', `left:${BX}px;top:${BY}px;width:${BW}px;height:${BH}px;border-radius:24px;background:#060808`, cam);
+    el('div', 'a f', 'left:0;right:0;top:0;height:78px;padding:0 30px;gap:24px;border-bottom:1px solid var(--ln);background:rgba(255,255,255,.015)', nav,
+      `<div style="width:150px">${LOGO_SVG.replace('<svg', '<svg width="150" height="26"')}</div>
+       <div class="f" style="width:560px;height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:#0C0F10;padding:0 8px 0 18px;gap:12px">${ic('buscar', 20, '#9AA3A1')}<span class="mu" style="flex:1;font-size:16px">Buscar juegos, mods, apps…</span><span class="chip" style="height:34px;padding:0 14px;color:var(--mi);border-color:rgba(91,240,168,.35);font-size:14.5px;font-weight:600">${DESTELLO(14, '#5BF0A8')}Nexus AI</span></div>
+       <div style="flex:1"></div><span class="btn" style="height:44px;padding:0 24px;font-size:16px">Entrar</span>`);
+    el('div', 'a nw', 'left:40px;top:104px;font-size:14px;letter-spacing:.06em;color:var(--mu)', nav, '<span style="color:var(--mi)">●</span>&nbsp; Lurveta / Explorar');
+    el('div', 'a sg nw', 'left:38px;top:128px;font-size:56px;font-weight:700;letter-spacing:-.035em', nav, 'Tu próximo descubrimiento.');
+    const chips = CHIPS.map((n, i) => el('span', 'chip a', `top:212px;height:40px;padding:0 18px;font-size:15.5px`, nav, n));
+    let x = 40; chips.forEach(ch => { ch.style.left = x + 'px'; x += ch.offsetWidth + 10; });
+    el('div', 'a f nw', 'left:40px;top:278px;gap:14px;align-items:baseline', nav, '<span class="sg" style="font-size:28px;font-weight:600">Lo más descargado</span><span class="mu" style="font-size:15px">Lo favorito de la comunidad</span>');
+    el('div', 'a f nw', 'left:40px;top:518px;gap:14px;align-items:baseline', nav, '<span class="sg" style="font-size:28px;font-weight:600">Nuevos</span><span class="mu" style="font-size:15px">Recién publicados</span>');
+    const f1 = el('div', 'a', 'left:40px;top:324px;height:176px;width:3000px', nav), f2 = el('div', 'a', 'left:40px;top:564px;height:176px;width:3000px', nav);
+    const t1 = FILA1.map((d, i) => tarjeta(f1, d, i * (CW + CG))), t2 = FILA2.map((d, i) => tarjeta(f2, d, i * (CW + CG)));
+    const hoja = el('div', 'ui', 'left:1290px;top:150px;width:520px;height:790px;border-radius:28px', cam);
+    const fic = ficha(hoja);
+    const cu = nuevoCursor(cam);
+    const r1 = rotulo(raiz, 'Juegos <span class="mu">·</span> Mods <span class="mu">·</span> Apps'), r2 = rotulo(raiz, 'Explora <span class="brillo">sin cuenta</span>');
+    return { nav, chips, f1, f2, t1, t2, hoja, fic, cu, r1, r2 };
+  }, (t, c, o) => {
+    const ent = eo(S(t, 6.75, 7.9));
+    c.nav.style.opacity = ent; c.nav.style.transform = `scale(${lerp(.9, 1, ent)})`; c.nav.style.filter = `blur(${(1 - ent) * 10}px) brightness(${1 - .45 * eo(S(t, 12.25, 12.9))})`;
+    const d1 = -300 * sio(S(t, 7.2, 13.6)), d2 = -360 + 300 * sio(S(t, 7.2, 13.6));
+    c.f1.style.transform = `translateX(${d1}px)`; c.f2.style.transform = `translateX(${d2}px)`;
+    const on = t < 8.95 ? 0 : t < 9.75 ? 1 : t < 10.55 ? 2 : t < 11.3 ? 3 : 0, filtro = ['', 'Juego', 'Mod', 'App'][on];
+    c.chips.forEach((ch, i) => ch.classList.toggle('on', i === on));
+    [[c.t1, FILA1], [c.t2, FILA2]].forEach(([ts, D]) => ts.forEach((e, i) => { e.style.opacity = !filtro || D[i][4] === filtro ? 1 : .28; }));
+    // la persona explora: categorías y luego abre Neon Drift (la primera tarjeta, que se desplaza)
+    const chipX = i => BX + c.chips[i].offsetLeft + c.chips[i].offsetWidth / 2, chipY = BY + 232;
+    const cardX = BX + 40 + d1 + 2 * (CW + CG) + CW / 2 + 10, cardY = BY + 324 + 88;
+    cursor(c.cu, t, [[7.9, 1500, 900], [8.95, chipX(1), chipY, 1], [9.75, chipX(2), chipY, 1], [10.55, chipX(3), chipY, 1], [11.3, chipX(0), chipY, 1], [12.15, cardX, cardY, 1], [12.6, cardX + 60, cardY + 40]]);
+    // ficha: entra desde la derecha; al final se amplía hacia el centro (será la mesa del creador)
+    const fe = eo(S(t, 12.25, 12.95)), am = eio(S(t, 13.25, 14.05));
+    const x = lerp(lerp(1360, 1290, fe), 680, am), y = lerp(150, 160, am), w = lerp(520, 560, am), h = lerp(790, 780, am);
+    Object.assign(c.hoja.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: fe, display: fe > 0 ? '' : 'none' });
+    c.fic.resena.style.opacity = eo(S(t, 12.75, 13.3)); c.fic.resena.style.transform = `translateY(${(1 - eo(S(t, 12.75, 13.3))) * 20}px)`;
+    [...c.hoja.children].forEach(e => { if (e !== c.fic.resena) e.style.opacity = 1 - S(t, 13.6, 14.0); });
+    if (t > 13.6) c.fic.resena.style.opacity = 1 - S(t, 13.6, 14.0);
+    c.nav.style.opacity = ent * (1 - S(t, 13.3, 14.0));
+    vis(c.r1, t, 7.8, 10.6); vis(c.r2, t, 10.85, 13.5);
+  });
+  sfx(6.95, 'swish', .6); sfx(12.25, 'whoosh', .55); sfx(12.8, 'pop', .3); sfx(13.3, 'swish', .55);
+  clics([[8.95, 0, 0, 1], [9.75, 0, 0, 1], [10.55, 0, 0, 1], [11.3, 0, 0, 1], [12.15, 0, 0, 1]]);
+
+  // ─────────── 3 · PUBLICAR Y LLEGAR A MÁS PERSONAS (14–22) ───────────
+  const PX = 680, PY = 160, PW = 560, PH = 780;
+  const TIPOS = [['mando', 'Juego', 'Tu juego o uno indie que puedes compartir'], ['llave', 'Mod', 'Cambios, parches y mejoras para un juego'], ['rayo', 'Optimización', 'Más FPS y menos lag'], ['movil', 'App', 'Aplicaciones para Android o PC'],
+    ['engrane', 'Herramienta', 'Emuladores, launchers y utilidades'], ['codigo', 'Software', 'Programas para PC'], ['video', 'Video', 'Tutoriales, gameplays y reseñas']];
+  escena(13.85, 22.4, (cam, raiz) => {
+    const pan = el('div', 'ui', `left:${PX}px;top:${PY}px;width:${PW}px;height:${PH}px;border-radius:28px`, cam);
+    const cab = el('div', 'a', 'left:0;right:0;top:0;height:118px', pan, `<div class="a sg" style="left:28px;top:24px;font-size:26px;font-weight:600">Publicar</div><div class="a" style="right:24px;top:26px;color:var(--mu)">${ic('x', 24)}</div>`);
+    const pasos = ['Tipo', 'Contenido', 'Enlace', 'Publicar'].map((n, i) => el('div', 'a nw', `left:${28 + i * 128}px;top:72px;font-size:15.5px;font-weight:600`, cab, n));
+    el('div', 'a', 'left:28px;right:28px;top:102px;height:4px;border-radius:2px;background:rgba(255,255,255,.08)', cab); const barra = el('div', 'a', 'left:28px;top:102px;height:4px;border-radius:2px;background:var(--mi);box-shadow:0 0 12px rgba(91,240,168,.6)', cab);
+    // paso 1 · tipo
+    const p1 = el('div', 'a', 'left:28px;right:28px;top:140px;bottom:20px', pan, `<div class="sg" style="font-size:30px;font-weight:600">¿Qué deseas publicar hoy?</div><div class="mu" style="font-size:16px;margin-top:6px">Elige el tipo de contenido. Puedes cambiarlo después.</div>`);
+    const op = TIPOS.map(([i, n, d], k) => el('div', 'a card', `left:${(k % 2) * 256}px;top:${92 + Math.floor(k / 2) * 122}px;width:242px;height:108px;padding:16px;box-sizing:border-box;border-radius:16px`, p1,
+      `<div class="f" style="gap:10px;color:var(--mi)">${ic(i, 24)}<b style="color:var(--tx);font-size:18px;font-weight:600">${n}</b></div><div class="mu" style="font-size:13.5px;line-height:1.35;margin-top:8px">${d}</div>`));
+    // paso 2 · contenido
+    const p2 = el('div', 'a', 'left:28px;right:28px;top:140px;bottom:20px', pan);
+    el('div', 'a mu', 'left:0;top:0;font-size:14px;font-weight:600;letter-spacing:.04em', p2, 'TÍTULO');
+    const tit = el('div', 'a f', 'left:0;right:0;top:26px;height:56px;border-radius:14px;border:1px solid rgba(91,240,168,.45);background:#0C0F10;padding:0 18px;font-size:21px;font-weight:600', p2);
+    el('div', 'a mu', 'left:0;top:104px;font-size:14px;font-weight:600;letter-spacing:.04em', p2, 'PORTADA');
+    const zona = el('div', 'a f', 'left:0;right:0;top:130px;height:250px;border-radius:16px;border:2px dashed rgba(255,255,255,.16);justify-content:center;color:var(--mu);gap:10px;font-size:16px;overflow:hidden', p2, `${ic('imagen', 26)}Arrastra tu portada`);
+    const portada = el('div', 'a', 'left:0;right:0;top:130px;height:250px;border-radius:16px;overflow:hidden', p2, `<img class="cover" src="${POR}neon-drift.jpg" style="object-position:50% 46%">`);
+    el('div', 'a mu', 'left:0;top:404px;font-size:14px;font-weight:600;letter-spacing:.04em', p2, 'CAPTURAS');
+    const caps = ['neon-drift', 'turbo-circuit', 'pixel-tide'].map((n, i) => el('div', 'a', `left:${i * 168}px;top:430px;width:156px;height:96px;border-radius:12px;overflow:hidden`, p2, `<img class="cover" src="${POR}${n}.jpg" style="object-position:50% 40%">`));
+    // paso 3 · enlace
+    const p3 = el('div', 'a', 'left:28px;right:28px;top:140px;bottom:20px', pan);
+    el('div', 'a mu', 'left:0;top:0;font-size:14px;font-weight:600;letter-spacing:.04em', p3, 'ENLACE DE DESCARGA');
+    const enl = el('div', 'a f', 'left:0;right:0;top:26px;height:56px;border-radius:14px;border:1px solid rgba(91,240,168,.45);background:#0C0F10;padding:0 18px;font-size:18px;gap:10px', p3);
+    el('div', 'a f card', 'left:0;right:0;top:104px;padding:16px 18px;gap:12px;font-size:15.5px;line-height:1.4;border-radius:16px', p3, `<span style="color:var(--mi)">${ic('enlace', 24)}</span><span>Lurveta enlaza a tu archivo; no lo almacena. Tú decides dónde se aloja.</span>`);
+    el('div', 'a mu', 'left:0;top:212px;font-size:14px;font-weight:600;letter-spacing:.04em', p3, 'INSTRUCCIONES');
+    el('div', 'a card', 'left:0;right:0;top:238px;height:150px;padding:18px;box-sizing:border-box;border-radius:16px', p3, '<div class="sk" style="width:88%"></div><div class="sk" style="width:74%;margin-top:14px"></div><div class="sk" style="width:56%;margin-top:14px"></div>');
+    // paso 4 · publicar (revisión)
+    const p4 = el('div', 'a', 'left:28px;right:28px;top:140px;bottom:20px', pan);
+    el('div', 'a card f', 'left:0;right:0;top:0;padding:16px;gap:16px;border-radius:18px', p4, `<div style="width:120px;height:80px;border-radius:12px;overflow:hidden;position:relative;flex:none"><img class="cover" src="${POR}neon-drift.jpg" style="object-position:50% 45%"></div><div><div class="sg" style="font-size:24px;font-weight:600">Neon Drift</div><div class="mu" style="font-size:15px;margin-top:4px">Juego · Android · 3 capturas</div></div>`);
+    const bPub = el('div', 'a btn', 'left:0;right:0;top:136px;height:60px;font-size:19px', p4, `${ic('subir', 22, '#04140B')}Publicar`);
+    const rev = el('div', 'a f', 'left:0;right:0;top:220px;height:64px;border-radius:16px;justify-content:center;gap:12px;font-size:18px;font-weight:600;background:rgba(244,196,81,.1);color:#F4C451;border:1px solid rgba(244,196,81,.28)', p4, '<span style="width:10px;height:10px;border-radius:50%;background:#F4C451"></span>En revisión');
+    const ok = el('div', 'a f', 'left:0;right:0;top:220px;height:64px;border-radius:16px;justify-content:center;gap:10px;font-size:18px;font-weight:600;background:rgba(91,240,168,.1);color:var(--mi);border:1px solid rgba(91,240,168,.32)', p4, `${ic('check', 22)}Aprobado · ya es público`);
+    el('div', 'a mu', 'left:0;right:0;top:304px;font-size:14.5px;line-height:1.45;text-align:center', p4, 'El equipo revisa cada publicación antes de mostrarla.');
+    // ficha pública
+    const pf = el('div', 'a', 'inset:0', pan); const fic = ficha(pf);
+    // fuera del panel: portada y capturas que el creador trae; reacción de la comunidad
+    const vuela = el('div', 'a', 'left:250px;top:300px;width:230px;height:307px;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.6)', cam, `<img class="cover" src="${POR}neon-drift.jpg">`);
+    const vcaps = ['neon-drift', 'turbo-circuit', 'pixel-tide'].map((n, i) => el('div', 'a', `left:${300 + i * 26}px;top:${650 + i * 30}px;width:156px;height:96px;border-radius:12px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.6)`, cam, `<img class="cover" src="${POR}${n}.jpg" style="object-position:50% 40%">`));
+    const toast = el('div', 'a f card', 'left:1290px;top:380px;height:48px;padding:0 20px;gap:10px;border-radius:999px;font-size:16px;font-weight:600;background:#14181A', cam, `<span style="color:#FF7A8A">${ic('corazon', 20)}</span>Guardado en favoritos`);
+    const res2 = el('div', 'a card', 'left:1290px;top:470px;width:400px;padding:20px 22px;box-sizing:border-box;border-radius:20px;background:#121618;box-shadow:0 30px 70px rgba(0,0,0,.6)', cam,
+      `<div class="f" style="gap:10px;font-size:16px">${avatar('maria.juega', 34)}<b style="font-weight:600">@maria.juega</b></div><div style="margin-top:8px">${ESTRELLAS(5, 17)}</div><div style="font-size:17px;line-height:1.45;margin-top:8px;color:#D7DDDB">«Lo probé en gama media y va genial. ¡Gracias por compartirlo!»</div>`);
+    const segs = el('div', 'a card f', 'left:260px;top:520px;padding:16px 20px;gap:14px;border-radius:20px;background:#121618;box-shadow:0 30px 70px rgba(0,0,0,.6)', cam,
+      `<div class="f">${['luz.dev', 'kale_ab', 'maria.juega'].map((u, i) => `<span style="margin-left:${i ? -12 : 0}px;border-radius:50%;box-shadow:0 0 0 3px #121618;display:inline-flex">${avatar(u, 40)}</span>`).join('')}</div><div style="font-size:16px;line-height:1.35"><b style="font-weight:600">luz.dev, kale_ab y maria.juega</b><div class="mu" style="font-size:14px">empezaron a seguir a nova_dev</div></div>`);
+    const cu = nuevoCursor(cam);
+    const r1 = rotulo(raiz, 'Publica <span class="brillo">tu proyecto</span>'), r2 = rotulo(raiz, 'Reseñas <span class="mu">·</span> Seguidores');
+    return { pan, pasos, barra, p1, op, p2, tit, zona, portada, caps, p3, enl, p4, bPub, rev, ok, pf, fic, vuela, vcaps, toast, res2, segs, cu, r1, r2 };
+  }, (t, c) => {
+    const paso = t < 15.7 ? 0 : t < 17.7 ? 1 : t < 18.8 ? 2 : 3;
+    c.pasos.forEach((p, i) => { p.style.color = i === paso ? 'var(--tx)' : i < paso ? 'var(--mi)' : 'rgba(245,247,246,.38)'; });
+    c.barra.style.width = (504 * lerp(.25, 1, eio(S(t, 15.5, 19.0)))) + 'px';
+    const capa = (e, a, b) => { const k = S(t, a, a + .3) * (1 - S(t, b - .25, b)); e.style.opacity = k; e.style.display = k > 0 ? '' : 'none'; e.style.transform = `translateX(${(1 - S(t, a, a + .3)) * 30 - S(t, b - .25, b) * 30}px)`; };
+    capa(c.p1, 13.95, 15.75); capa(c.p2, 15.65, 17.75); capa(c.p3, 17.65, 18.85); capa(c.p4, 18.75, 20.1);
+    c.op.forEach((e, k) => { const sel = k === 0 && t >= 14.95; e.style.borderColor = sel ? 'var(--mi)' : ''; e.style.background = sel ? 'rgba(91,240,168,.09)' : ''; e.style.boxShadow = sel ? '0 0 30px rgba(91,240,168,.25)' : ''; });
+    tipea(c.tit, 'Neon Drift', t, 15.85, 14, t < 16.6);
+    // la portada vuela desde la mesa del creador hasta su lugar
+    const v = eio(S(t, 16.25, 16.95));
+    Object.assign(c.vuela.style, { opacity: S(t, 15.7, 16.0) * (1 - S(t, 16.85, 16.95)), transform: `translate(${v * (PX + 28 - 250)}px,${v * (PY + 140 + 130 - 300)}px) rotate(${-8 * (1 - v)}deg)`, width: lerp(230, 504, v) + 'px', height: lerp(307, 250, v) + 'px', display: t < 17 ? '' : 'none' });
+    c.portada.style.opacity = S(t, 16.88, 16.95);
+    c.vcaps.forEach((e, i) => { const k = eio(S(t, 16.95 + i * .16, 17.45 + i * .16)); e.style.opacity = S(t, 16.2, 16.5) * (1 - S(t, 17.4 + i * .16, 17.45 + i * .16)); e.style.transform = `translate(${k * (PX + 28 + i * 168 - (300 + i * 26))}px,${k * (PY + 140 + 430 - (650 + i * 30))}px) rotate(${(i - 1) * 6 * (1 - k)}deg)`; });
+    c.caps.forEach((e, i) => { e.style.opacity = S(t, 17.43 + i * .16, 17.47 + i * .16); });
+    tipea(c.enl, 'https://tu-enlace.com/neon-drift', t, 17.85, 38, t < 18.7);
+    c.bPub.style.transform = `scale(${1 - .05 * Math.sin(Math.PI * S(t, 19.0, 19.2))})`;
+    c.rev.style.opacity = S(t, 19.1, 19.25) * (1 - S(t, 19.6, 19.7)); c.ok.style.opacity = S(t, 19.65, 19.8);
+    c.pf.style.opacity = S(t, 19.95, 20.3); c.pf.style.display = t > 19.9 ? '' : 'none';
+    const gu = t >= 20.55; c.fic.corazon.style.color = gu ? '#FF7A8A' : '#fff'; c.fic.corazon.querySelector('svg').setAttribute('fill', gu ? '#FF7A8A' : 'none');
+    c.fic.corazon.style.transform = `scale(${1 + .22 * Math.sin(Math.PI * S(t, 20.55, 20.8))})`;
+    const sg = t >= 21.05; c.fic.seguir.innerHTML = sg ? `${ic('check', 18)}<span>Siguiendo</span>` : `${ic('seguir', 18)}<span>Seguir</span>`; c.fic.seguir.style.color = sg ? 'var(--mi)' : '';
+    c.fic.resena.style.display = 'none';
+    vis(c.toast, t, 20.6, 21.9, { dy: -16, din: .4 });
+    vis(c.res2, t, 20.95, 22.4, { dy: 40, din: .6, extra: `translateX(${(1 - eo(S(t, 20.95, 21.55))) * 60}px)` });
+    vis(c.segs, t, 21.25, 22.4, { dy: 40, din: .6, extra: `translateX(${(1 - eo(S(t, 21.25, 21.85))) * -60}px)` });
+    const sale = S(t, 21.95, 22.4); c.pan.style.opacity = S(t, 13.85, 14.05) * (1 - sale); c.pan.style.filter = sale ? `blur(${sale * 10}px)` : 'none';
+    cursor(c.cu, t, [[14.3, 1100, 860], [14.95, PX + 28 + 120, PY + 140 + 92 + 54, 1], [15.5, PX + 400, PY + 600], [18.6, PX + 300, PY + 600], [19.0, PX + 280, PY + 140 + 166, 1], [19.4, PX + 380, PY + 420],
+      [20.55, PX + PW - 52, PY + 561, 1], [21.05, PX + PW - 80, PY + 408, 1], [21.5, PX + PW - 40, PY + 470]]);
+    vis(c.r1, t, 14.5, 18.65); vis(c.r2, t, 20.05, 22.2);
+  });
+  teclas(15.85, 'Neon Drift', 14); teclas(17.85, 'https://tu-enlace.com/neon-drift', 38, .3);
+  sfx(15.7, 'swish', .35); sfx(16.95, 'pop', .4); [0, 1, 2].forEach(i => sfx(17.45 + i * .16, 'pop', .25)); sfx(17.7, 'swish', .35); sfx(18.8, 'swish', .35);
+  sfx(19.1, 'tic', .4); sfx(19.65, 'brillo', .55); sfx(19.95, 'whoosh', .45); sfx(20.6, 'pop', .35); sfx(20.95, 'pop', .3); sfx(21.25, 'pop', .3); sfx(21.95, 'whoosh', .5);
+  clics([[14.95, 0, 0, 1], [19.0, 0, 0, 1], [20.55, 0, 0, 1], [21.05, 0, 0, 1]]);
+
+  // ─────────── 4 · NEXUS, UNA BÚSQUEDA MÁS NATURAL (22–31) · capturas reales ───────────
+  const R0 = [0, 20, 1170, 836], R1 = [0, 520, 1170, 1304], Q = 'juegos de carreras para android';
+  escena(22.1, 31.4, (cam, raiz) => {
+    const v0 = ventana(CAP + 'm-busca-0.webp', 980, 700, 30, cam), v1 = ventana(CAP + 'm-busca-resultado.webp', 980, 700, 30, cam);
+    // la frase se escribe sobre la barra real (tapando su texto de ejemplo con el mismo color de la barra)
+    const caja = el('div', 'a', 'overflow:hidden', v0.p), txt = el('div', 'a nw', 'left:0;top:0;color:#F5F7F6;font-family:In;font-weight:500', caja);
+    const parche = el('div', 'a', 'overflow:hidden', v1.p), pim = el('img', '', 'position:absolute;left:0;top:0;transform-origin:0 0', parche); pim.src = CAP + 'm-busca-0.webp';   // la barra limpia (mismo encuadre) sobre la del resultado
+    const caja2 = el('div', 'a', 'overflow:hidden', v1.p), txt2 = el('div', 'a nw', 'left:0;top:0;color:#F5F7F6;font-family:In;font-weight:500', caja2);
+    const barrido = el('div', 'a', 'pointer-events:none;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(91,240,168,0),rgba(91,240,168,.35),rgba(91,240,168,0))', cam);
+    const aro = el('div', 'aro', '', cam);
+    // tarjeta de compatibilidad (recreada a partir de upgames-nexus-plus.js, con su advertencia real)
+    const comp = el('div', 'ui', 'left:1010px;top:280px;width:650px;height:540px;border-radius:28px;background:#0A0D0E', cam);
+    const mini = ventana(CAP + 'm-busca-resultado.webp', 96, 96, 18, comp); Object.assign(mini.p.style, { left: '30px', top: '30px' }); mini.region([60, 900, 490, 490]);
+    el('div', 'a', 'left:146px;top:38px', comp, '<div class="sg" style="font-size:28px;font-weight:700">LURVETA RACING</div><div class="mu" style="font-size:16px;margin-top:6px">Juego · Android · por @lurveta</div>');
+    const bt = el('div', 'a btn2', 'left:30px;right:30px;top:156px;height:62px;font-size:19px;color:var(--mi);border-color:rgba(91,240,168,.45)', comp, `${DESTELLO(20, '#5BF0A8')}¿Funciona en mi celular?`);
+    const carga = el('div', 'a f card', 'left:30px;right:30px;top:242px;padding:22px;gap:16px;border-radius:20px;font-size:17px;line-height:1.4', comp,
+      '<span class="orbe" style="width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#C8FFE5,#5BF0A8 45%,#0E3B27 80%)"></span><span>Nexus está revisando tu equipo y lo que pide esta publicación…</span>');
+    const res = el('div', 'a card', 'left:30px;right:30px;top:242px;padding:24px;border-radius:20px;border-color:rgba(91,240,168,.3)', comp,
+      `<div class="f" style="gap:14px"><span style="width:20px;height:20px;border-radius:50%;background:var(--mi);box-shadow:0 0 18px var(--mi);flex:none"></span><div><div style="font-size:22px;font-weight:600">Probablemente funcione</div><div class="mu" style="font-size:15px;margin-top:3px">Estimación orientativa de Nexus</div></div></div>
+       <div style="margin-top:20px;font-size:16.5px;line-height:1.5;color:#D7DDDB"><div class="f" style="gap:10px"><span style="color:var(--mi)">${ic('check', 18)}</span>Revisó lo que pide esta publicación</div><div class="f" style="gap:10px;margin-top:8px"><span style="color:var(--mi)">${ic('check', 18)}</span>Lo comparó con lo que tu navegador sabe de tu equipo</div></div>
+       <div class="mu" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--ln);font-size:14.5px;line-height:1.45">Estimación de Nexus: puede variar según el emulador y los ajustes.</div>`);
+    const cu = nuevoCursor(cam);
+    const r1 = rotulo(raiz, 'Pregunta <span class="brillo">como buscas.</span>'), r2 = rotulo(raiz, `<span class="f" style="justify-content:center;gap:16px">${DESTELLO(46, '#5BF0A8')}Nexus AI</span>`);
+    return { v0, v1, caja, txt, parche, pim, caja2, txt2, barrido, aro, comp, bt, carga, res, cu, r1, r2, fondo: null };
+  }, (t, c) => {
+    if (!c.fondo) {   // color real de la barra de búsqueda (se toma de la captura una sola vez)
+      const cv = document.createElement('canvas'), im = IMGS[CAP + 'm-busca-0.webp']; cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+      const x = cv.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(170, 205, 1, 1).data; c.fondo = `rgb(${d[0]},${d[1]},${d[2]})`;
+      c.caja.style.background = c.fondo;
+    }
+    // panel: entra, se escribe la consulta, aparece el resultado real y baja hasta la tarjeta
+    const e = eo(S(t, 22.1, 23.0)), m = eio(S(t, 26.7, 27.7));
+    const x = lerp(470, 200, m), y = lerp(185, 170, m), w = lerp(980, 700, m), h = lerp(700, 780, m), r = mezclaR(R0, R1, m);
+    for (const v of [c.v0, c.v1]) { v.tam(w, h); v.region(r); Object.assign(v.p.style, { left: x + 'px', top: y + 'px' }); }
+    c.v0.p.style.opacity = e * (1 - S(t, 25.3, 25.65)); c.v0.p.style.transform = `scale(${lerp(.94, 1, e)})`;
+    c.v1.p.style.opacity = S(t, 25.3, 25.65) * (1 - S(t, 30.7, 31.1)); c.v1.p.style.display = t > 25.25 ? '' : 'none';
+    const [ix, iy] = c.v0.punto(150, 198), [ix2] = c.v0.punto(795, 198), fs = 42 * c.v0.k;
+    Object.assign(c.caja.style, { left: ix + 'px', top: iy + 'px', width: (ix2 - ix) + 'px', height: (100 * c.v0.k) + 'px' });
+    c.txt.style.fontSize = fs + 'px'; c.txt.style.lineHeight = (100 * c.v0.k) + 'px'; c.txt.style.left = (54 * c.v0.k) + 'px';
+    tipea(c.txt, Q, t, 23.2, 15, t < 25.3);
+    const sobra = c.txt.scrollWidth + 54 * c.v0.k - (ix2 - ix); c.txt.style.transform = `translateX(${Math.min(0, -sobra)}px)`;
+    c.caja2.style.cssText = c.caja.style.cssText; c.caja2.style.background = c.fondo;
+    const [px, py] = c.v1.punto(36, 168), [px2, py2] = c.v1.punto(1134, 324), [ox, oy] = c.v1.punto(0, 0);
+    Object.assign(c.parche.style, { left: px + 'px', top: py + 'px', width: (px2 - px) + 'px', height: (py2 - py) + 'px' }); c.pim.style.width = c.v1.im.style.width; c.pim.style.transform = `translate(${ox - px}px,${oy - py}px)`; c.txt2.style.cssText = c.txt.style.cssText; c.txt2.textContent = Q;
+    // Nexus procesa: destello sobre la barra y anillo en el resultado
+    const [bx, by] = c.v1.punto(36, 168), [bx2, by2] = c.v1.punto(1134, 324), kb = S(t, 25.2, 25.9);
+    Object.assign(c.barrido.style, { left: (x + bx) + 'px', top: (y + by) + 'px', width: (bx2 - bx) + 'px', height: (by2 - by) + 'px', opacity: Math.sin(Math.PI * kb), backgroundPosition: '0 0', transform: `translateX(${(kb - .5) * 200}px)` });
+    const [ax, ay] = c.v1.punto(36, 561), [ax2, ay2] = c.v1.punto(1134, 840), ka = S(t, 25.8, 26.15) * (1 - S(t, 26.6, 26.9));
+    Object.assign(c.aro.style, { left: (x + ax) + 'px', top: (y + ay) + 'px', width: (ax2 - ax) + 'px', height: (ay2 - ay) + 'px', opacity: ka });
+    // compatibilidad
+    c.comp.style.opacity = eo(S(t, 27.7, 28.3)) * (1 - S(t, 30.7, 31.1)); c.comp.style.transform = `translateX(${(1 - eo(S(t, 27.7, 28.4))) * 70}px)`; c.comp.style.display = t > 27.65 ? '' : 'none';
+    c.bt.style.background = t > 28.4 ? 'rgba(91,240,168,.12)' : '';
+    const kc = S(t, 28.5, 28.7) * (1 - S(t, 29.45, 29.6)); c.carga.style.opacity = kc; c.carga.style.display = kc > 0 ? '' : 'none';
+    c.carga.querySelector('.orbe').style.transform = `scale(${1 + .12 * Math.sin(t * 9)})`;
+    vis(c.res, t, 29.5, 1e9, { dy: 18, din: .5 });
+    const [tx, ty] = c.v1.punto(304, 1300);
+    cursor(c.cu, t, [[27.0, 900, 900], [27.55, x + tx, y + ty, 1], [28.4, 1335, 467, 1], [28.9, 1450, 600]]);
+    vis(c.r1, t, 22.75, 26.6); vis(c.r2, t, 27.15, 30.95);
+  });
+  teclas(23.2, Q, 15, .4); sfx(25.25, 'nexus', 1); sfx(25.85, 'pop', .3); sfx(26.7, 'swish', .45); sfx(27.7, 'whoosh', .45); sfx(29.5, 'nexus', .7);
+  clics([[27.55, 0, 0, 1], [28.4, 0, 0, 1]]);
+
+  // ─────────── 5 · TU ESPACIO, TU VOZ · LURVETA BLOGS (31–41) ───────────
+  const TEMAS = { neon: { bg: '#0B0E12', tx: '#EEF2F1', mu: '#8E9897', ac: '#5BF0A8', ln: 'rgba(255,255,255,.08)', sk: 'rgba(255,255,255,.1)' }, lienzo: { bg: '#F6F3EE', tx: '#17191B', mu: '#6E6A64', ac: '#1E7A55', ln: 'rgba(0,0,0,.08)', sk: '#E4DED5' } };
+  escena(31.1, 41.45, (cam, raiz) => {
+    // editor (recreado del editor real de Lurveta Blogs)
+    const ed = el('div', 'ui', 'left:230px;top:170px;width:470px;height:770px;border-radius:28px', cam);
+    el('div', 'a f', 'left:0;right:0;top:0;height:76px;padding:0 20px;gap:12px;border-bottom:1px solid var(--ln)', ed,
+      `<span class="mu">${ic('atras', 22)}</span><b style="font-size:18px;font-weight:600;flex:1" class="nw">Nueva entrada</b><span class="chip" style="height:30px;padding:0 12px;font-size:13px">Borrador</span><span class="chip" style="height:34px;padding:0 13px;font-size:14px;color:var(--mi);border-color:rgba(91,240,168,.35)">${DESTELLO(13, '#5BF0A8')}Nexus</span><span class="mu">${ic('ojo', 22)}</span>`);
+    const etit = el('div', 'a sg', 'left:24px;right:24px;top:100px;font-size:31px;font-weight:600;line-height:1.15;min-height:72px', ed);
+    const bq = [
+      el('div', 'a card', 'left:24px;right:24px;top:186px;padding:16px;border-radius:16px', ed, `<div class="f mu" style="gap:8px;font-size:13px;font-weight:600">${ic('texto', 16)}TEXTO</div><div style="font-size:15.5px;line-height:1.45;margin-top:8px">Lo que aprendí recorriendo el litoral en bus y a pie, con poco presupuesto.</div>`),
+      el('div', 'a card', 'left:24px;right:24px;top:300px;padding:12px;border-radius:16px', ed, `<div class="f mu" style="gap:8px;font-size:13px;font-weight:600;margin:2px 4px 10px">${ic('imagen', 16)}IMAGEN</div><div style="height:120px;border-radius:12px;overflow:hidden">${ilus('costa')}</div>`),
+      el('div', 'a card', 'left:24px;right:24px;top:484px;padding:12px;border-radius:16px', ed, `<div class="f mu" style="gap:8px;font-size:13px;font-weight:600;margin:2px 4px 10px">${ic('video', 16)}VIDEO</div><div class="f" style="height:76px;border-radius:12px;background:linear-gradient(120deg,#203a4a,#1a2530);justify-content:center"><span style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="#17191B"/></svg></span></div>`),
+    ];
+    const anadir = el('div', 'a f', 'left:24px;right:24px;top:186px;height:52px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.16);justify-content:center;gap:9px;color:var(--mu);font-size:16px', ed, `${ic('mas', 20)}Añadir bloque`);
+    el('div', 'a f', 'left:0;right:0;bottom:0;height:86px;padding:0 20px;gap:12px;border-top:1px solid var(--ln)', ed, `<span class="btn2" style="height:52px;flex:1;font-size:16px">Guardar borrador</span><span class="btn" style="height:52px;flex:1;font-size:17px">${ic('subir', 19, '#04140B')}Publicar</span>`);
+    const pub = el('div', 'a f card', 'left:350px;top:110px;height:48px;padding:0 20px;gap:10px;border-radius:999px;font-size:16px;font-weight:600;background:#14181A;color:var(--mi)', cam, `${ic('check', 20)}<span style="color:var(--tx)">Entrada publicada</span>`);
+    // vista del blog: el mismo contenido en dos temas (Neón → Lienzo)
+    const nav = el('div', 'ui', 'left:760px;top:170px;width:930px;height:620px;border-radius:22px;background:#0B0E12', cam);
+    const barra = el('div', 'a f', 'left:0;right:0;top:0;height:58px;padding:0 18px;gap:14px;background:#15191C;border-bottom:1px solid rgba(255,255,255,.06)', nav,
+      `<span class="f" style="gap:7px"><i style="width:12px;height:12px;border-radius:50%;background:#FF5F57"></i><i style="width:12px;height:12px;border-radius:50%;background:#FEBC2E"></i><i style="width:12px;height:12px;border-radius:50%;background:#28C840"></i></span>`);
+    const url = el('div', 'f', 'flex:1;height:36px;border-radius:10px;background:#0B0E12;padding:0 14px;gap:9px;font-size:15.5px;color:#C9D0CE;overflow:hidden', barra);
+    const pagina = tema => { const T = TEMAS[tema];
+      return `<div class="a" style="inset:58px 0 0 0;background:${T.bg};color:${T.tx}">
+        <div class="f" style="height:70px;padding:0 44px;border-bottom:1px solid ${T.ln}"><b class="sg" style="font-size:24px;font-weight:700;flex:1">Cuaderno de Mar</b><span style="font-size:15px;color:${T.mu};margin-left:26px">Inicio</span><span style="font-size:15px;color:${T.mu};margin-left:26px">Sobre mí</span></div>
+        <div style="padding:30px 44px 0;display:flex;gap:34px">
+          <div style="flex:1"><div style="font-size:13px;font-weight:600;letter-spacing:.08em;color:${T.ac}">GUÍA DE VIAJE</div><div class="sg tit" style="font-size:38px;font-weight:700;line-height:1.08;margin-top:10px;min-height:82px"></div>
+            <div class="f" style="gap:10px;margin-top:14px;font-size:14px;color:${T.mu}">${avatar('sofi.viaja', 28)}por @sofi.viaja</div>
+            <div class="b0" style="font-size:16px;line-height:1.55;margin-top:18px">Lo que aprendí recorriendo el litoral en bus y a pie, con poco presupuesto.</div>
+            <div class="b2 f" style="margin-top:18px;height:90px;border-radius:14px;background:linear-gradient(120deg,#203a4a,#1a2530);justify-content:center"><span style="width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="#17191B"/></svg></span></div></div>
+          <div class="b1" style="width:380px;height:300px;border-radius:18px;overflow:hidden;flex:none">${ilus('costa')}</div></div></div>`; };
+    const vN = el('div', 'a', 'inset:0', nav, pagina('neon')), vL = el('div', 'a', 'inset:0', nav, pagina('lienzo'));
+    const filo = el('div', 'a', 'top:58px;bottom:0;width:3px;background:var(--mi);box-shadow:0 0 18px 3px rgba(91,240,168,.7)', nav);
+    // más entradas (aparecen cuando el sitio toma forma)
+    const mas = el('div', 'a', 'left:44px;right:44px;top:505px;display:flex;gap:22px', vL, ['mercado', 'atardecer', 'guitarra'].map((i, k) => `<div style="flex:1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.06)"><div style="height:110px">${ilus(i)}</div><div style="padding:12px 14px;font-size:15px;font-weight:600;color:#17191B">${['Mercados de la costa', 'Fotografiar al atardecer', 'Lo que escucho en ruta'][k]}</div></div>`).join(''));
+    // temas
+    const temas = el('div', 'a f', 'left:760px;top:820px;gap:20px', cam, [['Neón', 'linear-gradient(135deg,#0B0E12,#0F1A16)', '#5BF0A8'], ['Cristal', 'linear-gradient(135deg,#1A2233,#2A2148)', '#C9C1FF'], ['Lienzo', '#F6F3EE', '#1E7A55']].map(([n, bg, ac]) =>
+      `<div class="tema" style="width:296px;height:96px;border-radius:18px;background:${bg};box-shadow:0 0 0 1px rgba(255,255,255,.12);display:flex;align-items:center;padding:0 20px;box-sizing:border-box;gap:16px"><div style="width:74px;height:58px;border-radius:10px;border:1px solid ${ac}44;padding:9px;box-sizing:border-box"><div style="height:7px;width:70%;border-radius:4px;background:${ac}"></div><div style="height:5px;width:90%;border-radius:3px;background:${ac}55;margin-top:7px"></div><div style="height:5px;width:60%;border-radius:3px;background:${ac}55;margin-top:5px"></div></div><b class="sg" style="font-size:22px;font-weight:600;color:${n === 'Lienzo' ? '#17191B' : '#F5F7F6'}">${n}</b></div>`).join(''));
+    // otros sitios, otros temas: cualquier tema cabe
+    const otros = [
+      el('div', 'ui', 'left:30px;top:270px;width:520px;height:380px;border-radius:20px;background:#FBF4EA;color:#2A211A', cam, `<div style="height:200px">${ilus('mercado')}</div><div style="padding:20px 26px"><div style="font-size:13px;font-weight:600;letter-spacing:.08em;color:#C25B3A">RECETAS</div><div class="sg" style="font-size:30px;font-weight:700;margin-top:8px">Cocina de casa</div><div style="font-size:15px;color:#7A6B5E;margin-top:8px">Sopas, panes y postres para el fin de semana.</div></div>`),
+      el('div', 'ui', 'left:1370px;top:270px;width:520px;height:380px;border-radius:20px;background:#0B0E12', cam, `<div style="height:200px;position:relative"><img class="cover" src="${POR}turbo-circuit.jpg" style="object-position:50% 30%"></div><div style="padding:20px 26px;text-align:right"><div style="font-size:13px;font-weight:600;letter-spacing:.08em;color:#5BF0A8">GUÍAS</div><div class="sg" style="font-size:30px;font-weight:700;margin-top:8px">Kale · Mods y trucos</div><div class="mu" style="font-size:15px;margin-top:8px">Reseñas y guías de mods para móvil.</div></div>`),
+    ];
+    const cu = nuevoCursor(cam);
+    const r1 = rotulo(raiz, 'Lurveta <span class="brillo">Blogs</span>'), r2 = rotulo(raiz, 'Tu contenido. Tu estilo. <span class="brillo">Tu espacio.</span>');
+    return { ed, etit, bq, anadir, pub, nav, url, vN, vL, filo, mas, temas, otros, cu, r1, r2 };
+  }, (t, c) => {
+    const TIT = 'Guía: tres días en la costa';
+    const e = eo(S(t, 31.1, 32.0));
+    tipea(c.etit, TIT, t, 31.75, 22, t < 33.2);
+    const n = clamp(Math.floor((t - 31.75) * 22), 0, TIT.length);
+    for (const v of [c.vN, c.vL]) v.querySelector('.tit').textContent = TIT.slice(0, n);
+    const bt = [33.0, 33.6, 34.2];
+    c.bq.forEach((b, i) => { const k = eo(S(t, bt[i], bt[i] + .45)); b.style.opacity = k; b.style.transform = `translateY(${(1 - k) * -26}px) scale(${lerp(.96, 1, k)})`; });
+    const tops = [186, 300, 484, 624]; const iA = bt.filter(x => t >= x).length;
+    c.anadir.style.top = lerp(tops[Math.max(0, iA - 1)], tops[iA], eo(S(t, bt[iA - 1] ?? 0, (bt[iA - 1] ?? 0) + .45))) + 'px';
+    for (const v of [c.vN, c.vL]) ['.b0', '.b1', '.b2'].forEach((s, i) => { const k = eo(S(t, bt[i] + .15, bt[i] + .6)); const q = v.querySelector(s); q.style.opacity = k; q.style.transform = `translateY(${(1 - k) * 16}px)`; });
+    // tema Lienzo
+    const kt = eio(S(t, 34.95, 35.6)); c.vL.style.clipPath = `inset(0 ${(1 - kt) * 100}% 0 0)`; c.filo.style.left = (kt * c.nav.offsetWidth - 1) + 'px'; c.filo.style.opacity = Math.sin(Math.PI * kt);
+    [...c.temas.children].forEach((x, i) => { x.style.boxShadow = i === 2 && t >= 34.95 ? '0 0 0 3px #5BF0A8, 0 0 30px rgba(91,240,168,.35)' : '0 0 0 1px rgba(255,255,255,.12)'; });
+    // publica; el editor se retira y el sitio toma forma; dirección gratis → tu dominio
+    const ex = eio(S(t, 36.4, 37.5));
+    c.ed.style.opacity = e * (1 - ex); c.ed.style.transform = `translateX(${(1 - e) * -40 - ex * 120}px)`; c.ed.style.display = ex >= 1 ? 'none' : '';
+    c.temas.style.opacity = eo(S(t, 34.2, 34.7)) * (1 - S(t, 36.3, 36.8)); c.temas.style.transform = `translateY(${(1 - eo(S(t, 34.2, 34.7))) * 30}px)`;
+    vis(c.pub, t, 35.95, 37.0, { dy: -14, din: .35 });
+    const sh = eio(S(t, 39.0, 39.8));
+    Object.assign(c.nav.style, { left: lerp(lerp(760, 360, ex), 430, sh) + 'px', top: lerp(lerp(170, 160, ex), 175, sh) + 'px', width: lerp(lerp(930, 1200, ex), 1060, sh) + 'px', height: lerp(lerp(620, 780, ex), 740, sh) + 'px', opacity: eo(S(t, 31.3, 32.2)), transform: `translateY(${(1 - eo(S(t, 31.3, 32.2))) * 30}px)` });
+    c.mas.style.opacity = eo(S(t, 37.2, 37.8)); c.mas.style.transform = `translateY(${(1 - eo(S(t, 37.2, 37.8))) * 30}px)`;
+    const gratis = '…/b/cuaderno-de-mar', propio = 'tudominio.com';
+    const borra = clamp(Math.floor((t - 38.2) * 40), 0, gratis.length), escribe = clamp(Math.floor((t - 38.95) * 18), 0, propio.length);
+    const txtU = t < 38.2 ? gratis : t < 38.95 ? gratis.slice(0, gratis.length - borra) : propio.slice(0, escribe);
+    const pill = t < 38.2 ? '<span class="chip" style="height:26px;padding:0 10px;font-size:12.5px;margin-left:auto">Dirección gratis</span>' : t > 39.7 ? '<span class="chip" style="height:26px;padding:0 10px;font-size:12.5px;margin-left:auto;color:#04140B;background:var(--mi);border-color:var(--mi);font-weight:600">Tu dominio</span>' : '';
+    c.url.innerHTML = `${ic('candado', 16, '#9AA3A1')}<span class="nw">${txtU}</span>${pill}`;
+    c.otros.forEach((o, i) => { const k = eo(S(t, 39.2 + i * .25, 40.0 + i * .25)); o.style.opacity = k * .92; o.style.transform = `translateX(${(1 - k) * (i ? 80 : -80)}px) scale(.82) rotate(${i ? 2.5 : -2.5}deg)`; o.style.zIndex = 0; o.style.display = k > 0 ? '' : 'none'; });
+    c.nav.style.zIndex = 2;
+    const sale = S(t, 40.65, 41.05); if (sale > 0) { c.nav.style.opacity = 1 - sale; c.otros.forEach(o => o.style.opacity = .92 * (1 - sale)); }
+    cursor(c.cu, t, [[32.6, 600, 900], [33.0, 465, 382, 1], [33.6, 465, 496, 1], [34.2, 465, 680, 1], [35.0, 1540, 868, 1], [35.8, 576, 897, 1], [36.3, 640, 960]]);
+    vis(c.r1, t, 31.8, 35.6); vis(c.r2, t, 36.45, 40.95);
+  });
+  teclas(31.75, 'Guía: tres días en la costa', 22, .35); sfx(31.15, 'swish', .45);
+  [33.0, 33.6, 34.2].forEach(x => sfx(x + .05, 'pop', .4)); sfx(35.0, 'brillo', .5); sfx(35.95, 'brillo', .6); sfx(36.45, 'whoosh', .55); sfx(39.75, 'pop', .4); sfx(39.2, 'swish', .4);
+  clics([[33.0, 0, 0, 1], [33.6, 0, 0, 1], [34.2, 0, 0, 1], [35.0, 0, 0, 1], [35.8, 0, 0, 1]]);
+
+  // ─────────── 6 · LA COMUNIDAD COBRA VIDA · LURVETA LIVE (41–51) ───────────
+  const CHAT = [[42.0, 'luz.dev', '¡Qué curva! 🔥'], [42.75, 'kale_ab', '¿Qué mando usas?'], [43.5, 'maria.juega', 'Llegué justo a tiempo 🙌'], [44.3, 'nova_dev', '¡Bienvenidos! Otra vuelta y les cuento', 1],
+    [45.1, 'kale_ab', 'envió un regalo', 2], [45.9, 'tomi.dev', '¡Saludos desde Lima!'], [46.6, 'luz.dev', 'Esa vuelta estuvo limpia 👏'], [47.3, 'maria.juega', '¿Cuándo es el próximo directo?']];
+  escena(41.0, 51.35, (cam, raiz) => {
+    const jug = ventana(CAP + 'd-racing.webp', 1200, 675, 24, cam); Object.assign(jug.p.style, { left: '140px', top: '172px' }); jug.im.style.filter = 'brightness(1.28) saturate(1.15) contrast(1.06)';
+    const vel = el('div', 'a', 'inset:0;pointer-events:none', jug.p, Array.from({ length: 14 }, (_, i) => `<i class="vl" style="position:absolute;left:50%;top:58%;width:${120 + hash(i) * 160}px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55));transform-origin:0 50%"></i>`).join(''));
+    el('div', 'a', 'left:0;right:0;top:0;height:150px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0))', jug.p);
+    el('div', 'a', 'left:0;right:0;bottom:0;height:150px;background:linear-gradient(0deg,rgba(0,0,0,.6),rgba(0,0,0,0))', jug.p);
+    el('div', 'a f', 'left:26px;top:24px;gap:14px', jug.p, `<span style="background:var(--rojo);color:#fff;font-size:15px;font-weight:700;padding:6px 13px;border-radius:999px;letter-spacing:.03em">● EN VIVO</span><b style="font-size:21px;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.7)">Probando la nueva pista con ustedes</b>`);
+    el('div', 'a f', 'left:26px;bottom:24px;gap:12px;font-size:18px;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.7)', jug.p, `${avatar('nova_dev', 42)}nova_dev<span class="chip" style="height:28px;padding:0 12px;font-size:13px;color:#fff;background:rgba(0,0,0,.35)">LURVETA RACING</span>`);
+    const reac = Array.from({ length: 16 }, (_, i) => el('div', 'a', 'font-size:34px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))', jug.p, ['❤️', '🔥', '👏', '💚'][i % 4]));
+    const regalo = el('div', 'a f', 'right:30px;bottom:30px;width:92px;height:92px;border-radius:26px;justify-content:center;background:rgba(5,6,7,.55);border:1px solid rgba(91,240,168,.5);box-shadow:0 0 40px rgba(91,240,168,.45);color:var(--mi)', jug.p, ic('regalo', 46, '#5BF0A8', 1.7));
+    const chat = el('div', 'ui', 'left:1370px;top:172px;width:410px;height:675px;border-radius:24px;background:#0A0D0E', cam);
+    el('div', 'a f', 'left:0;right:0;top:0;height:64px;padding:0 22px;gap:10px;border-bottom:1px solid var(--ln);font-size:17px;font-weight:600', chat, `${ic('burbuja', 20, '#5BF0A8')}Chat en vivo`);
+    const lista = el('div', 'a', 'left:0;right:0;top:64px;bottom:84px;overflow:hidden', chat), pila = el('div', 'a', 'left:18px;right:18px;bottom:12px', lista);
+    const msgs = CHAT.map(([, u, m, tipo]) => el('div', 'f', `gap:10px;align-items:flex-start;margin-top:14px;font-size:16px;line-height:1.4;${tipo === 2 ? 'padding:12px 14px;border-radius:16px;background:rgba(91,240,168,.1);border:1px solid rgba(91,240,168,.35)' : ''}`, pila,
+      `${avatar(u, 32)}<div><span style="color:${tipo === 1 ? 'var(--mi)' : 'var(--mu)'};font-weight:600">${u}${tipo === 1 ? ' · creador' : ''}</span> ${tipo === 2 ? `<span class="f" style="gap:8px;display:inline-flex;vertical-align:-4px;color:var(--mi)">${ic('regalo', 19)}<b style="font-weight:600">${m}</b></span>` : `<span>${m}</span>`}</div>`));
+    el('div', 'a f', 'left:16px;right:16px;bottom:16px;height:54px;gap:10px', chat, `<div class="f mu" style="flex:1;height:54px;border-radius:999px;background:#121618;border:1px solid var(--ln);padding:0 18px;font-size:15.5px">Escribe un mensaje…</div><span class="btn" style="height:54px;padding:0 16px;font-size:15px">${ic('regalo', 19, '#04140B')}Enviar regalo</span>`);
+    // perfil del creador
+    const per = el('div', 'ui', 'left:610px;top:165px;width:700px;height:780px;border-radius:28px;background:#07090A', cam);
+    el('div', 'a', 'left:0;right:0;top:0;height:200px', per, `<img class="cover" src="${POR}banner.jpg"><div class="a" style="inset:0;background:linear-gradient(180deg,rgba(7,9,10,0) 40%,#07090A)"></div>`);
+    el('div', 'a', 'left:40px;top:120px;border-radius:50%;padding:5px;background:conic-gradient(from 200deg,#5BF0A8,#A7F7CF,#9B8CFF,#5BF0A8)', per, avatar('nova_dev', 140));
+    el('div', 'a', 'left:40px;top:290px', per, `<div class="sg" style="font-size:40px;font-weight:700">nova_dev</div><div class="mu" style="font-size:17px;margin-top:4px">@nova_dev · Estudio indie · juegos ligeros para móvil</div>`);
+    const seg = el('div', 'a btn', 'left:40px;top:388px;width:300px;height:58px;font-size:18px', per);
+    el('div', 'a btn2', 'left:356px;top:388px;width:300px;height:58px;font-size:18px', per, `${ic('burbuja', 20)}Mensaje`);
+    el('div', 'a f', 'left:40px;right:40px;top:478px;gap:28px;font-size:16px;font-weight:600;border-bottom:1px solid var(--ln);height:46px', per, '<span style="color:var(--mi);border-bottom:2px solid var(--mi);height:44px;display:flex;align-items:center">Publicaciones</span><span class="mu">Videos</span><span class="mu">Colecciones</span>');
+    el('div', 'a f', 'left:40px;right:40px;top:546px;gap:14px', per, ['neon-drift', 'turbo-circuit', 'skyblade'].map(n => `<div style="flex:1;height:200px;border-radius:14px;overflow:hidden;position:relative"><img class="cover" src="${POR}${n}.jpg"></div>`).join(''));
+    const com = [['luz.dev', '¡Gran directo! La pista nueva se ve increíble.'], ['maria.juega', 'Gracias por responder en el chat 💚']].map(([u, m], i) => el('div', 'a card', `left:${i ? 1350 : 170}px;top:${i ? 560 : 300}px;width:400px;padding:18px 20px;box-sizing:border-box;border-radius:20px;background:#121618;box-shadow:0 30px 70px rgba(0,0,0,.6)`, cam,
+      `<div class="f" style="gap:10px;font-size:15.5px">${avatar(u, 32)}<b style="font-weight:600">${u}</b><span class="mu" style="font-size:13.5px">comentó</span></div><div style="font-size:17px;line-height:1.45;margin-top:10px;color:#D7DDDB">${m}</div>`));
+    const cu = nuevoCursor(cam);
+    const r1 = rotulo(raiz, 'Lurveta <span class="brillo">Live</span>'), r2 = rotulo(raiz, 'En vivo <span class="brillo">con tu comunidad</span>');
+    return { jug, vel, reac, regalo, chat, pila, msgs, per, seg, com, cu, r1, r2 };
+  }, (t, c) => {
+    // directo: la pista avanza (zoom lento, vaivén y líneas de velocidad)
+    const e = eo(S(t, 41.0, 41.9)), z = 1 + .1 * S(t, 41, 48), sx = Math.sin(t * 1.7) * 14, sy = Math.sin(t * 2.3) * 6;
+    c.jug.region([1290 + sx - 580 / z, 700 + sy - 326.5 / z, 1160 / z, 653 / z]);
+    c.vel.querySelectorAll('.vl').forEach((v, i) => { const u = (t * (1.1 + hash(i + 4) * .6) + hash(i)) % 1, ang = -170 + 160 * hash(i + 9) + (hash(i + 2) > .5 ? 180 : 0);
+      v.style.transform = `rotate(${ang}deg) translateX(${80 + u * 520}px)`; v.style.opacity = Math.sin(Math.PI * u) * .7; });
+    c.reac.forEach((r, i) => { const t0 = 41.9 + i * .38, u = S(t, t0, t0 + 2.4); r.style.opacity = Math.sin(Math.PI * u) * (u > 0 && u < 1 ? 1 : 0);
+      r.style.transform = `translate(${1080 - 40 * hash(i) + 26 * Math.sin(u * 6 + i)}px,${560 - u * 360}px) scale(${.7 + .4 * hash(i + 1)})`; });
+    const kg = S(t, 45.0, 45.25) * (1 - S(t, 46.6, 47.0)); c.regalo.style.opacity = kg; c.regalo.style.transform = `scale(${.6 + .4 * eo(S(t, 45.0, 45.4)) + .06 * Math.sin(t * 8)})`;
+    const lv = eo(S(t, 41.0, 41.9)) * (1 - eio(S(t, 47.5, 48.1)));
+    c.jug.p.style.opacity = lv; c.jug.p.style.transform = `translateX(${(1 - e) * -50 - eio(S(t, 47.6, 48.4)) * 220}px) scale(${lerp(1, .9, eio(S(t, 47.6, 48.4)))})`;
+    c.chat.style.opacity = lv; c.chat.style.transform = `translateX(${(1 - e) * 50 + eio(S(t, 47.6, 48.4)) * 220}px)`;
+    // chat: cada mensaje empuja a los anteriores
+    let alto = 0; c.msgs.forEach((m, i) => { const k = eo(S(t, CHAT[i][0], CHAT[i][0] + .35)); m.style.opacity = k; m.style.display = k > 0 ? '' : 'none'; m.style.transform = `translateY(${(1 - k) * 14}px)`; });
+    c.pila.style.transform = 'none';
+    // perfil
+    const kp = eo(S(t, 47.95, 48.65)); c.per.style.opacity = kp * (1 - S(t, 50.95, 51.35)); c.per.style.transform = `scale(${lerp(.94, 1, kp)})`; c.per.style.display = kp > 0 ? '' : 'none';
+    const sg = t >= 48.95; c.seg.innerHTML = sg ? `${ic('check', 20, '#04140B')}Siguiendo` : `${ic('seguir', 20, '#04140B')}Seguir`; c.seg.style.transform = `scale(${1 - .05 * Math.sin(Math.PI * S(t, 48.95, 49.15))})`;
+    c.com.forEach((x, i) => vis(x, t, 49.35 + i * .45, 51.3, { dy: 34, extra: `translateX(${(1 - eo(S(t, 49.35 + i * .45, 49.95 + i * .45))) * (i ? 60 : -60)}px)` }));
+    cursor(c.cu, t, [[44.6, 1600, 960], [45.0, 1690, 804, 1], [45.5, 1660, 900], [48.5, 900, 900], [48.95, 800, 580, 1], [49.4, 860, 680]]);
+    vis(c.r1, t, 41.75, 46.0); vis(c.r2, t, 46.55, 50.9);
+  });
+  CHAT.forEach(([t0, , , tipo]) => sfx(t0, tipo === 2 ? 'brillo' : 'pop', tipo === 2 ? .7 : .22)); sfx(41.05, 'whoosh', .5); sfx(47.6, 'whoosh', .5); sfx(49.35, 'pop', .3); sfx(49.8, 'pop', .3);
+  clics([[45.0, 0, 0, 1], [48.95, 0, 0, 1]]);
+
+  // ─────────── 7 · UN ECOSISTEMA (51–59) ───────────
+  const NODOS = [['cuadros', 'Biblioteca'], ['subir', 'Publicar'], ['destello', 'Nexus'], ['pluma', 'Blogs'], ['vivo', 'Live']];
+  const GENTE = [['nova_dev', -150, -10, 'pluma'], ['luz.dev', -40, -70, 'buscar'], ['maria.juega', 80, -20, 'burbuja'], ['kale_ab', 170, 50, 'subir'], ['sofi.viaja', -60, 60, 'burbuja'], ['tomi.dev', 40, 80, 'buscar']];
+  escena(51.1, 59.4, (cam, raiz) => {
+    el('div', 'a', 'left:0;top:0;width:1920px;height:1080px', cam, `<svg width="1920" height="1080" style="position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 0 9px rgba(91,240,168,.85))"><ellipse id="orb" cx="960" cy="610" rx="640" ry="230" fill="none" stroke="#5BF0A8" stroke-width="3" pathLength="1" stroke-dasharray="1 1"/></svg>`);
+    const halo = el('div', 'a', 'left:660px;top:430px;width:600px;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(91,240,168,.16),rgba(91,240,168,0))', cam);
+    const gente = GENTE.map(([u, x, y, i]) => el('div', 'a', `left:${960 + x * 1.35 - 50}px;top:${610 + y * 1.35 - 50}px;width:100px;height:100px`, cam,
+      `<span style="display:inline-flex;border-radius:50%;box-shadow:0 0 0 3px #050607,0 14px 30px rgba(0,0,0,.6)">${avatar(u, 100)}</span><span class="a f" style="right:-8px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#121618;border:1px solid rgba(91,240,168,.45);justify-content:center;color:var(--mi)">${i === 'destello' ? DESTELLO(16, '#5BF0A8') : ic(i, 17)}</span>`));
+    const nodos = NODOS.map(([i, n]) => el('div', 'a f', 'left:0;top:0;height:76px;padding:0 26px 0 14px;gap:14px;border-radius:999px;background:rgba(17,20,22,.86);border:1px solid rgba(91,240,168,.35);box-shadow:0 20px 50px rgba(0,0,0,.6);white-space:nowrap', cam,
+      `<span class="f" style="width:50px;height:50px;border-radius:50%;background:rgba(91,240,168,.14);justify-content:center;color:var(--mi)">${i === 'destello' ? DESTELLO(24, '#5BF0A8') : ic(i, 25)}</span><b class="sg" style="font-size:25px;font-weight:600">${n}</b>`));
+    const frase = el('div', 'a sg nw', 'left:0;right:0;top:110px;text-align:center;font-size:56px;font-weight:600;letter-spacing:-.025em', cam,
+      '<span class="p0">Para jugadores.</span> <span class="p1">Para creadores.</span> <span class="p2 brillo">Para comunidades.</span>');
+    return { halo, gente, nodos, frase };
+  }, (t, c, o) => {
+    const col = eio(S(t, 58.3, 59.3)), dib = co(S(t, 51.3, 53.0));
+    const orb = $('orb'); orb.style.strokeDashoffset = 1 - dib; orb.setAttribute('rx', 640 * (1 - col)); orb.setAttribute('ry', 230 * (1 - col)); orb.style.opacity = 1 - S(t, 58.9, 59.3);
+    o.cam.style.transform = `scale(${1 + .04 * sio(S(t, 51.1, 58.3))})`;
+    c.halo.style.opacity = eo(S(t, 52, 53.5)) * (1 + .8 * col);
+    c.gente.forEach((g, i) => { const k = eo(S(t, 51.9 + i * .18, 52.5 + i * .18)), b = Math.sin(t * 1.2 + i) * 6;
+      g.style.opacity = k * (1 - col); g.style.transform = `translate(${-GENTE[i][1] * 1.35 * col}px,${b - GENTE[i][2] * 1.35 * col}px) scale(${lerp(.6, 1, k) * (1 - .6 * col)})`; });
+    c.nodos.forEach((n, i) => { const k = eo(S(t, 52.3 + i * .22, 52.9 + i * .22)), th = (-90 + i * 72 + 9 * (t - 51.1)) * Math.PI / 180, prof = (Math.sin(th) + 1) / 2;
+      const x = 960 + 640 * (1 - col) * Math.cos(th), y = 610 + 230 * (1 - col) * Math.sin(th);
+      n.style.left = (x - n.offsetWidth / 2) + 'px'; n.style.top = (y - 38) + 'px'; n.style.zIndex = Math.round(prof * 10);
+      n.style.opacity = k * (.62 + .38 * prof) * (1 - S(t, 58.7, 59.2)); n.style.transform = `scale(${(.8 + .25 * prof) * lerp(.7, 1, k)})`; });
+    ['.p0', '.p1', '.p2'].forEach((s, i) => { const q = c.frase.querySelector(s); const k = eo(S(t, 52.2 + i * 1.0, 52.9 + i * 1.0)); q.style.opacity = k * (1 - S(t, 58.1, 58.6)); q.style.filter = `blur(${(1 - k) * 10}px)`; });
+  });
+  sfx(51.3, 'trazo', .7); [0, 1, 2, 3, 4].forEach(i => sfx(52.3 + i * .22, 'tic', .45, i)); sfx(57.7, 'riser', .6);
+
+  // ─────────── 8 · CIERRE DE MARCA (59–69) ───────────
+  escena(58.9, DURACION + 1, (cam, raiz) => {
+    const luz = el('div', 'a', 'left:460px;top:250px;width:1000px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(91,240,168,.13),rgba(91,240,168,0))', cam);
+    const logo = el('div', 'a', 'left:570px;top:372px;width:780px;height:134px', cam, LOGO_SVG.replace('<svg', '<svg width="780" height="134" style="display:block;overflow:visible"'));
+    const barrido = el('div', 'a', `left:570px;top:362px;width:780px;height:154px;-webkit-mask:url(${LOGO_URL}) center/780px 134px no-repeat;mask:url(${LOGO_URL}) center/780px 134px no-repeat`, cam,
+      '<div class="a" style="top:0;bottom:0;width:260px;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(220,255,238,.95),rgba(255,255,255,0))"></div>');
+    const tag = el('div', 'a sg nw', 'left:0;right:0;top:566px;text-align:center;font-size:48px;font-weight:500;letter-spacing:-.02em', cam, TAGLINE);
+    const lema = el('div', 'a nw', 'left:0;right:0;top:648px;text-align:center;font-size:25px;font-weight:500;letter-spacing:.08em;color:var(--mu)', cam, LEMA);
+    const cta = el('div', 'a f', 'left:0;right:0;top:722px;justify-content:center', cam, `<span class="f" style="height:64px;padding:0 34px;border-radius:999px;border:1.5px solid rgba(91,240,168,.6);gap:12px;font-size:25px;font-weight:600;background:rgba(91,240,168,.06)">Explora <span style="color:var(--mi)">${DOMINIO}</span></span>`);
+    return { luz, logo, barrido, tag, lema, cta };
+  }, (t, c) => {
+    const k = eo(S(t, 59.2, 60.3));
+    c.logo.style.opacity = k; c.logo.style.clipPath = `inset(-20% ${50 * (1 - k)}% -20% ${50 * (1 - k)}%)`; c.logo.style.transform = `scale(${lerp(1.06, 1, k)})`; c.logo.style.filter = `blur(${(1 - k) * 8}px)`;
+    c.luz.style.opacity = eo(S(t, 59.4, 61)) * (.8 + .2 * Math.sin(t * 1.3));
+    const b = S(t, 60.1, 61.5); c.barrido.firstChild.style.left = lerp(-300, 820, sio(b)) + 'px'; c.barrido.style.opacity = Math.sin(Math.PI * b);
+    vis(c.tag, t, 60.65, 1e9, { dy: 24, din: .9 }); vis(c.lema, t, 63.75, 1e9, { dy: 16, din: .9 }); vis(c.cta, t, 64.5, 1e9, { dy: 18, din: .8 });
+    NEGRO = Math.max(NEGRO, sio(S(t, 68.15, 69)));
+  });
+  sfx(59.2, 'motivo', 1); sfx(59.25, 'golpeSeco', .55); sfx(60.1, 'brillo', .7); sfx(64.5, 'pop', .3);
+}
+
+// ═══ Grano (8 cuadros de ruido precalculados) ═══
+const GRANOS = [];
+function prepararGrano() {
+  for (let k = 0; k < 8; k++) {
+    const c = document.createElement('canvas'); c.width = 1040; c.height = 600; const x = c.getContext('2d'), d = x.createImageData(1040, 600);
+    let s = 1234 + k * 777; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (rnd() + rnd() + rnd() - 1.5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0); GRANOS.push(c);
+  }
+}
+
+// ═══ Dibujar un instante ═══
+function render(t) {
+  NEGRO = 0;
+  for (const e of ESCENAS) { const dentro = t >= e.a && t < e.b; e.raiz.style.display = dentro ? 'block' : 'none'; if (dentro) e.dibujar(t, e.ctx, e); }
+  $('fg1').style.transform = `translate(${Math.sin(t * .13) * 60}px,${Math.cos(t * .11) * 40}px)`; $('fg2').style.transform = `translate(${Math.cos(t * .12) * 60}px,${Math.sin(t * .1) * 40}px)`;
+  $('demo').style.opacity = S(t, 7.6, 8.4) * (1 - S(t, 50.6, 51.1)) * (t > 22.4 && t < 31.1 ? 0 : 1);
+  $('negro').style.opacity = clamp(Math.max(NEGRO, 1 - S(t, 0, .35)));
+  const g = $('grano').getContext('2d'), f = Math.floor(t * 24);
+  g.drawImage(GRANOS[f % 8], 0, 0); $('grano').style.transform = `translate(${(hash(f) - .5) * 60}px,${(hash(f + 3) - .5) * 60}px)`;
+}
+
+// ═══ Arranque ═══
+window.listo = (async () => {
+  LOGO_SVG = await (await fetch(LOGO_URL)).text();
+  const imgs = ['m-busca-0', 'm-busca-resultado', 'd-racing'].map(n => CAP + n + '.webp')
+    .concat(['neon-drift', 'turbo-circuit', 'pixel-tide', 'void-harvest', 'lumen', 'iron-orbit', 'ashen-vale', 'skyblade', 'echo-garden', 'crypt-signal', 'starlorn', 'emberfall', 'avatar', 'banner'].map(n => POR + n + '.jpg'));
+  await Promise.all(imgs.map(async s => { IMGS[s] = await precarga(s); }));
+  for (const f of ['500 40px SG', '600 40px SG', '700 40px SG', '500 40px In', '600 40px In', '700 40px In']) await document.fonts.load(f);
+  await document.fonts.load('40px "Noto Color Emoji"').catch(() => {});
+  prepararGrano(); construir();
+  await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })));
+  window.DURACION = DURACION; window.SFX = SFX.sort((a, b) => a.t - b.t); window.render = render;
+  const q = new URLSearchParams(location.search);
+  if (q.has('t')) render(+q.get('t'));
+  if (q.has('play')) { const t0 = performance.now() - (+q.get('play') || 0) * 1000; const paso = () => { render(((performance.now() - t0) / 1000) % DURACION); requestAnimationFrame(paso); }; paso(); }
+  return true;
+})();
+</script>
+</body>
+</html>
