@@ -664,7 +664,7 @@ de gente como tú.</h1>
         // (tema, música, id anónimo de métricas) y lo hecho sin cuenta, que se sube a la cuenta
         function ugLimpiarSesion() {
             const conservar = ['ug_ab_bienv', 'ug_vid', 'ug_tema', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'favoritos_inv', 'ug_megusta_inv',
-                'ug_historial', 'ug_elecciones', 'ug_descargadas', 'ug_bienv_inv', 'upgames_terms_v'];
+                'ug_historial', 'ug_elecciones', 'ug_descargadas', 'ug_bienv_inv', 'upgames_terms_v', 'ug_legal_inv'];
             const guardado = {};
             try { conservar.forEach(k => { const v = localStorage.getItem(k); if (v !== null) guardado[k] = v; }); localStorage.clear(); Object.entries(guardado).forEach(([k, v]) => localStorage.setItem(k, v)); }
             catch (_) { try { localStorage.clear(); } catch (__) {} }

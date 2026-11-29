@@ -14,16 +14,6 @@
   html[data-tema="cyber"] #buscador::placeholder { font-size: .84rem; }
 }
 
-/* ── Cartel de bienvenida (invitados): más compacto, sin tapar el contenido ── */
-.obh-teaser { padding: 8px 8px 8px 12px; gap: 8px; width: min(520px, calc(100vw - 24px)); }
-.obh-teaser b { font-size: .78rem; }
-@media (max-width: 480px) {
-  .obh-teaser small { display: none; }
-  .obh-teaser-ic { font-size: 1rem; }
-  .obh-teaser button[data-a="ver"] { padding: 8px 10px; }
-  .obh-teaser button[data-a="x"] { width: 28px; height: 28px; }
-}
-
 /* ── Descargas en la tarjeta ── */
 .tile-dl-count { font-size: .62rem; color: var(--txt3); display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .tile-dl-count ion-icon { font-size: .78rem; color: var(--g); }

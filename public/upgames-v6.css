@@ -86,9 +86,7 @@ html[data-tema] #bottom-nav .nav-nexus ion-icon { color: var(--v6-g) !important;
 
 /* ── Botones flotantes: discretos y de cristal (la música necesita su control) ── */
 html[data-tema] #tut-fab, html[data-tema] .ugm .ugm-btn { clip-path: none !important; border-radius: 50% !important; width: 40px !important; height: 40px !important; background: rgba(20,22,28,.6) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi), 0 10px 24px -12px rgba(0,0,0,.9) !important; -webkit-backdrop-filter: var(--v6-blur); backdrop-filter: var(--v6-blur); }
-html[data-tema] .obh-teaser { background: rgba(18,20,26,.72) !important; -webkit-backdrop-filter: var(--v6-blur); backdrop-filter: var(--v6-blur); border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi), 0 18px 40px -18px rgba(0,0,0,.9) !important; border-radius: 18px !important; clip-path: none !important; }
-html[data-tema] .obh-teaser b { font-family: 'Manrope', system-ui, sans-serif !important; letter-spacing: -.01em !important; font-size: .95rem !important; }
-html[data-tema] .obh-teaser button[data-a="ver"] { background: var(--v6-g) !important; color: var(--v6-ink) !important; border-radius: 11px !important; clip-path: none !important; font-family: 'Manrope', system-ui, sans-serif !important; letter-spacing: 0 !important; font-weight: 800 !important; }
+
 html[data-tema] #output .ugc [data-ver] { background: var(--v6-g) !important; color: var(--v6-ink) !important; box-shadow: 0 10px 24px -12px rgba(54,224,138,.8), inset 0 1px 0 rgba(255,255,255,.35) !important; font-weight: 800 !important; }
 
 /* ══ Ficha: la portada no va encajada — se funde con un brillo de su propio color ══ */

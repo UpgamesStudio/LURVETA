@@ -229,6 +229,16 @@ function pfCloseTooltip(id) {
 }
 
 // ── Logout ──
+// Borra la sesión de este navegador (la usan «Cerrar sesión» y «No acepto» del banner legal)
+function ugCerrarSesionLocal() {
+  ['user_admin','token','RefreshToken','user_avatar','user_verified','user_rol',
+   'upgames_items_cache','upgames_users_cache'].forEach(k => LS.remove(k));
+  // Limpiar los datos de la cuenta en este navegador (se conservan las preferencias del dispositivo)
+  try { const keep = ['ug_vid', 'ug_tema', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'upgames_terms_v', 'ug_legal_inv'], g = {};
+    keep.forEach(k => { const v = localStorage.getItem(k); if (v !== null) g[k] = v; }); localStorage.clear(); Object.entries(g).forEach(([k, v]) => localStorage.setItem(k, v)); } catch(_) {}
+  // Lo de la cuenta que vive en esta pestaña y en la caché del service worker tampoco pasa a la siguiente sesión
+  try { ['ug_gustos_srv', 'ug_mg_ok'].forEach(k => sessionStorage.removeItem(k)); navigator.serviceWorker?.controller?.postMessage({ type: 'LIMPIAR_API' }); } catch(_) {}
+}
 async function pfLogout() {
   const ok = await customConfirm({
     icon: '👋',
@@ -238,13 +248,7 @@ async function pfLogout() {
     okDanger: true
   });
   if(!ok) return;
-  ['user_admin','token','RefreshToken','user_avatar','user_verified','user_rol',
-   'upgames_items_cache','upgames_users_cache'].forEach(k => LS.remove(k));
-  // Limpiar los datos de la cuenta en este navegador (se conservan las preferencias del dispositivo)
-  try { const keep = ['ug_vid', 'ug_tema', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'ug_ab_bienv', 'upgames_terms_v'], g = {};
-    keep.forEach(k => { const v = localStorage.getItem(k); if (v !== null) g[k] = v; }); localStorage.clear(); Object.entries(g).forEach(([k, v]) => localStorage.setItem(k, v)); } catch(_) {}
-  // Lo de la cuenta que vive en esta pestaña y en la caché del service worker tampoco pasa a la siguiente sesión
-  try { ['ug_gustos_srv', 'ug_mg_ok'].forEach(k => sessionStorage.removeItem(k)); navigator.serviceWorker?.controller?.postMessage({ type: 'LIMPIAR_API' }); } catch(_) {}
+  ugCerrarSesionLocal();
   toast('👋 Sesión cerrada');
   // replace() elimina biblioteca.html del historial — el botón "atrás" no puede regresar
   setTimeout(()=>{ location.replace('../login.html'); }, 800);

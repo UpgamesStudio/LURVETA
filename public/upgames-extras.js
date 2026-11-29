@@ -479,13 +479,13 @@
     }
     pintarPrecios();
     // Llegó desde el bloque «Apoyar» de un blog: abre la hoja (y limpia la dirección).
-    // Espera a que terminen la intro y la bienvenida, para que la hoja no quede tapada.
+    // Espera a que terminen la intro y la aceptación legal, para que la hoja no quede tapada.
     try {
       const q = new URLSearchParams(location.search), idBlog = q.get('apoyarBlog');
       if (idBlog) {
         q.delete('apoyarBlog');
         history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
-        const tapada = () => { const ob = document.getElementById('onboarding-modal'); return !!ob && ob.classList.contains('show'); };
+        const tapada = () => !!window.UG_LEGAL_ABIERTO;   // banner legal «Antes de continuar»
         const abrir = () => { const t = setInterval(() => { if (tapada()) return; clearInterval(t); setTimeout(() => apoyarBlog(idBlog), 400); }, 500); };
         if (window.UG_INTRO_ACTIVA) addEventListener('ug:intro-fin', abrir, { once: true }); else abrir();
       }

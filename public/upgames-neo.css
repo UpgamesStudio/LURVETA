@@ -169,7 +169,7 @@ html[data-tema="cyber"] .empty-state h3 { color: #fff; text-shadow: none; letter
 /* ── 6. BOTONES ───────────────────────────────────────────── */
 html[data-tema="cyber"] .sheet-download, html[data-tema="cyber"] .pf-btn-submit, html[data-tema="cyber"] .pf-btn-save,
 html[data-tema="cyber"] .btn-login-action, html[data-tema="cyber"] .empty-action, html[data-tema="cyber"] #hdr-entrar,
-html[data-tema="cyber"] .btn-seguir, html[data-tema="cyber"] .btn-volver-inicio, html[data-tema="cyber"] .ob-btn-accept {
+html[data-tema="cyber"] .btn-seguir, html[data-tema="cyber"] .btn-volver-inicio {
   border-radius: 14px !important; clip-path: none;
   font-weight: 800 !important; letter-spacing: .08em !important;
   background: linear-gradient(120deg, #39FF88 0%, #4BF0C4 55%, #5CE1FF 100%) !important; color: #031109 !important;

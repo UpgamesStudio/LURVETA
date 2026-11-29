@@ -237,7 +237,7 @@ html[data-tema="cyber"] .empty-state ion-icon { color: var(--g) !important; filt
 /* ── Botones principales (descargar, publicar, guardar, entrar) ── */
 html[data-tema="cyber"] .sheet-download, html[data-tema="cyber"] .pf-btn-submit, html[data-tema="cyber"] .pf-btn-save,
 html[data-tema="cyber"] .btn-login-action, html[data-tema="cyber"] .empty-action, html[data-tema="cyber"] #hdr-entrar,
-html[data-tema="cyber"] .btn-seguir, html[data-tema="cyber"] .btn-volver-inicio, html[data-tema="cyber"] .ob-btn-accept {
+html[data-tema="cyber"] .btn-seguir, html[data-tema="cyber"] .btn-volver-inicio {
   position: relative; border-radius: var(--cb-r) !important; border: 0 !important;
   font-family: var(--ff-disp) !important; font-weight: 800 !important; letter-spacing: .1em !important; text-transform: uppercase;
   background: var(--cb-y) !important; color: #02140A !important;
@@ -390,20 +390,19 @@ html[data-tema="cyber"] .top-bar::after { content: ''; position: absolute; left:
 html[data-tema="cyber"] .tb-title b { font-family: var(--ff-disp); text-transform: uppercase; letter-spacing: .05em; }
 html[data-tema="cyber"] .hero-meta, html[data-tema="cyber"] .hero-at { font-family: var(--ff-mono) !important; }
 
-
 /* ── Piezas sueltas: entrar, comprar, guía y bienvenida ── */
 html[data-tema="cyber"] #hdr-entrar { padding-left: 16px !important; padding-right: 16px !important; font-size: .7rem !important; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 html[data-tema="cyber"] .hero-dl { border-radius: var(--cb-r) !important; font-family: var(--ff-mono) !important; background: rgba(3,6,12,.7) !important; color: var(--cy) !important; }
-html[data-tema="cyber"] .ugg-pista, html[data-tema="cyber"] .obh-teaser {
+html[data-tema="cyber"] .ugg-pista {
   border-radius: var(--cb-r) !important; background: rgba(6,10,19,.96) !important; border: 1px solid rgba(57,255,136,.45) !important;
   box-shadow: 0 0 24px rgba(57,255,136,.2), 0 20px 40px rgba(0,0,0,.6) !important; font-family: var(--ff) !important;
   clip-path: none;
 }
-html[data-tema="cyber"] .ugg-pista button, html[data-tema="cyber"] .obh-teaser button[data-a="ver"] {
+html[data-tema="cyber"] .ugg-pista button {
   border-radius: var(--cb-r) !important; background: var(--g) !important; color: #02140A !important; font-family: var(--ff-disp) !important; font-weight: 800 !important;
   text-transform: uppercase; letter-spacing: .08em; font-size: .7rem !important; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
-html[data-tema="cyber"] .obh-teaser b { font-family: var(--ff-disp); text-transform: uppercase; letter-spacing: .04em; font-size: .8rem; }
+
 html[data-tema="cyber"] .ugg-ring { border-radius: var(--cb-r) !important; border-color: var(--cb-y) !important; box-shadow: 0 0 0 9999px rgba(3,6,12,.55), 0 0 20px rgba(57,255,136,.6) !important; }
 html[data-tema="cyber"] .pf2-cover-btn, html[data-tema="cyber"] .pf2-cover-share, html[data-tema="cyber"] .hero-cover-edit { border-radius: var(--cb-r) !important; font-family: var(--ff-mono) !important; border-color: rgba(57,255,136,.4) !important; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 /* Carrusel en móvil: se desliza con el dedo; las flechas tapaban el título */
@@ -432,7 +431,6 @@ html[data-tema="cyber"] .cb-glitch::after { color: var(--g); animation: cbCorte2
 @keyframes cbCorte2 { 0%, 92%, 100% { clip-path: inset(0 0 100% 0); transform: none; } 93% { clip-path: inset(40% 0 35% 0); transform: translate(3px, 0); } 96% { clip-path: inset(75% 0 5% 0); transform: translate(-2px, 0); } }
 
 /* Interruptor de tema (menú rápido) */
-
 
 /* ── 11. MOVIMIENTO: transiciones rápidas y fluidas (≈0,35 s) ─────
    Solo se animan transform y opacity (los mueve la GPU sin repintar):

@@ -92,7 +92,7 @@
   // ── Pistas (una burbuja, una vez, sin bloquear) ──────────────────────────
   let ultimaPista = 0, pistaActual = null;
   const vistas = () => LSx.get('ug_pistas', {});
-  const bloqueado = () => document.querySelector('dialog[open]') || document.getElementById('onboarding-modal')?.classList.contains('show') || document.querySelector('.ugx-ov') || document.querySelector('.pf-modal-overlay.show') || document.getElementById('btut-lock')?.classList.contains('on');
+  const bloqueado = () => document.querySelector('dialog[open]') || window.UG_LEGAL_ABIERTO || document.querySelector('.ugx-ov') || document.querySelector('.pf-modal-overlay.show') || document.getElementById('btut-lock')?.classList.contains('on');
   function cerrarPista() { if (!pistaActual) return; pistaActual.b.remove(); pistaActual.r.remove(); pistaActual = null; removeEventListener('scroll', cerrarPista, true); removeEventListener('resize', cerrarPista); }
   /** Muestra una pista junto a `sel`. `id` evita repetirla (salvo 'guia', que es a pedido). */
   function pista(sel, texto, id, opts = {}) {

@@ -104,6 +104,8 @@
     function mostrarPromptInstalar() {
         if (!deferredInstallPrompt) return;
         if (document.getElementById('upgames-install-prompt')) return;
+        // Primero la aceptación legal («Antes de continuar»); la invitación a instalar llega después
+        if (window.UG_LEGAL_ABIERTO) { window.addEventListener('ug:legal-aceptado', () => setTimeout(mostrarPromptInstalar, 25000), { once: true }); return; }
 
         const prompt = document.createElement('div');
         prompt.id = 'upgames-install-prompt';

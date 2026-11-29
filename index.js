@@ -1169,6 +1169,7 @@ app.post('/auth/cookie-logout', verificarToken, async (req, res, next) => {
     if (!cookiesSesion.solicita(req) || !req.userTokenData.cookie || !req.userTokenData.jti) return res.status(400).json({ success: false, error: 'Se requiere sesión de cookie' });
     try { await SesionWebRevocada.updateOne({ _id: req.userTokenData.jti }, { $setOnInsert: { expira: new Date(req.userTokenData.exp * 1000) } }, { upsert: true }); cookiesSesion.borrar(req, res, 'web'); res.json({ success: true }); } catch (e) { next(e); }
 });
+require('./rutas/legal').registrar(app, { verificarToken, tokenDePeticion, ipDe: req => CeroTolerancia.ipDe(req), mongoose, logger });   // Constancia de aceptación de Términos y Privacidad (por cuenta y sesión)
 const { errorNombreUsuario, mensajeDuplicado } = require('./rutas/auth')({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Limites, RegistroPendiente, Usuario, app, bcrypt, body, crypto, correoPermitido, emailVerifTemplate, firmarToken, gamification, gmailLegacyEmail, logger, sendEmail, twoFactor, validationResult });   // Autenticación: registro, login y sesión
 
 // ==========================================

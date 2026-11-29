@@ -4766,6 +4766,16 @@ function pfCloseTooltip(id) {
 }
 
 // ── Logout ──
+// Borra la sesión de este navegador (la usan «Cerrar sesión» y «No acepto» del banner legal)
+function ugCerrarSesionLocal() {
+  ['user_admin','token','RefreshToken','user_avatar','user_verified','user_rol',
+   'upgames_items_cache','upgames_users_cache'].forEach(k => LS.remove(k));
+  // Limpiar los datos de la cuenta en este navegador (se conservan las preferencias del dispositivo)
+  try { const keep = ['ug_vid', 'ug_tema', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'upgames_terms_v', 'ug_legal_inv'], g = {};
+    keep.forEach(k => { const v = localStorage.getItem(k); if (v !== null) g[k] = v; }); localStorage.clear(); Object.entries(g).forEach(([k, v]) => localStorage.setItem(k, v)); } catch(_) {}
+  // Lo de la cuenta que vive en esta pestaña y en la caché del service worker tampoco pasa a la siguiente sesión
+  try { ['ug_gustos_srv', 'ug_mg_ok'].forEach(k => sessionStorage.removeItem(k)); navigator.serviceWorker?.controller?.postMessage({ type: 'LIMPIAR_API' }); } catch(_) {}
+}
 async function pfLogout() {
   const ok = await customConfirm({
     icon: '👋',
@@ -4775,13 +4785,7 @@ async function pfLogout() {
     okDanger: true
   });
   if(!ok) return;
-  ['user_admin','token','RefreshToken','user_avatar','user_verified','user_rol',
-   'upgames_items_cache','upgames_users_cache'].forEach(k => LS.remove(k));
-  // Limpiar los datos de la cuenta en este navegador (se conservan las preferencias del dispositivo)
-  try { const keep = ['ug_vid', 'ug_tema', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'ug_ab_bienv', 'upgames_terms_v'], g = {};
-    keep.forEach(k => { const v = localStorage.getItem(k); if (v !== null) g[k] = v; }); localStorage.clear(); Object.entries(g).forEach(([k, v]) => localStorage.setItem(k, v)); } catch(_) {}
-  // Lo de la cuenta que vive en esta pestaña y en la caché del service worker tampoco pasa a la siguiente sesión
-  try { ['ug_gustos_srv', 'ug_mg_ok'].forEach(k => sessionStorage.removeItem(k)); navigator.serviceWorker?.controller?.postMessage({ type: 'LIMPIAR_API' }); } catch(_) {}
+  ugCerrarSesionLocal();
   toast('👋 Sesión cerrada');
   // replace() elimina biblioteca.html del historial — el botón "atrás" no puede regresar
   setTimeout(()=>{ location.replace('../login.html'); }, 800);
@@ -4804,290 +4808,179 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// ── Prueba A/B de la bienvenida: cada dispositivo ve siempre la misma versión ──
-// A = "ecosistema que no existe en otro lugar" · B = "lo que creas te genera dinero real"
-const UG_AB = (() => { try { let v = localStorage.getItem('ug_ab_bienv'); if (v !== 'A' && v !== 'B') { v = Math.random() < 0.5 ? 'A' : 'B'; localStorage.setItem('ug_ab_bienv', v); } return v; } catch (_) { return 'A'; } })();
-function ugAB(evento, modo) {
-  try {
-    const env = JSON.parse(localStorage.getItem('ug_ab_env') || '{}'), k = `${evento}:${modo}`;
-    if (env[k]) return; env[k] = Date.now(); localStorage.setItem('ug_ab_env', JSON.stringify(env));
-    fetch(`${API_URL}/ab/evento`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ exp: 'bienvenida', variante: UG_AB, evento, modo }) }).catch(() => {});
-  } catch (_) {}
-}
+// ── ACEPTACIÓN LEGAL · banner «Antes de continuar» ───────────────────────────
+// La landing (/) presenta Lurveta; aquí solo se pide aceptar los Términos y la Privacidad.
+//   · Invitado: la primera vez (y con cada versión nueva). Se recuerda en este navegador.
+//   · Con cuenta: después de CADA inicio de sesión, aunque haya aceptado como invitado.
+//     La constancia (cuenta, sesión, versión y fecha) queda en el servidor: /legal/aceptacion.
+//   · Recargar, cambiar de pestaña o navegar en la misma sesión no lo vuelve a mostrar.
+//   · Solo cuenta «Aceptar y continuar», habilitado al llegar al final del resumen.
+//     Hacer scroll, navegar o tocar fuera no acepta nada. «No acepto» lleva a la landing
+//     (y cierra la sesión si la hay).
+(function ugAceptacionLegal() {
+  // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
+  const TERMINOS_VERSION = 'T8.4-P4.3';
+  const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
+  const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
+  const LANDING = '/';
+  window.ugAbrirBienvenida = () => { location.href = LANDING; };   // «Descubre Lurveta» (guía) abre la landing
+  window.UG_LEGAL_ABIERTO = false;
+  if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || '')) return;
 
-// ── Bienvenida animada: la información de la bienvenida contada en 6 capítulos ──
-// Animación tipo "SaaS" hecha con el DOM: render(t) es una función pura del tiempo
-// (así se puede pausar, adelantar por capítulos y grabar). Al terminar llama a alTerminar().
-function ugBienvAnim(escena, prog, { alTerminar } = {}) {
-  const CAPS = [0, 5.6, 12.4, 18.2, 25.6, 32.4, 36.6];   // inicio de cada capítulo · fin (el 4 tiene 5 novedades)
-  const DUR = CAPS[CAPS.length - 1];
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const lerp = (a, b, k) => a + (b - a) * k;
-  const E = { out: k => 1 - Math.pow(1 - k, 3), io: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2,
-    back: k => { const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } };
-  const en = (t, a, d, e = E.out) => e(clamp((t - a) / d));
-  // aparece: opacidad + subida + desenfoque (sin movimiento con "reducir movimiento")
-  const entra = (el, k, { dy = 18, s = 1, blur = 6 } = {}) => {
-    if (!el) return;
-    el.style.opacity = k;
-    el.style.transform = reducido ? '' : `translateY(${(1 - k) * dy}px) scale(${lerp(s, 1, k)})`;
-    el.style.filter = reducido || k > .98 ? '' : `blur(${(1 - k) * blur}px)`;
-  };
-  const caps = [...escena.querySelectorAll('.oba-cap')];
-  const q = (i, sel) => [...caps[i].querySelectorAll(sel)];
-  const barras = [...prog.querySelectorAll('b')];
+  const tpl = document.getElementById('ug-legal-tpl');
+  if (!tpl) return;
 
-  // Palabras y letras sueltas para animarlas una a una (respeta <br>, <b> y <span>)
-  const partir = (el, porLetra) => {
-    const piezas = [];
-    const recorrer = nodo => [...nodo.childNodes].forEach(n => {
-      if (n.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        (porLetra ? [...n.textContent] : n.textContent.split(/(\s+)/)).forEach(w => {
-          if (!w) return;
-          if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
-          const sp = document.createElement('span'); sp.className = 'oba-w'; sp.textContent = w; frag.appendChild(sp); piezas.push(sp);
-        });
-        n.replaceWith(frag);
-      } else if (n.nodeType === 1 && n.tagName !== 'BR') recorrer(n);
+  // Huella de la sesión: SHA-256 del token (la misma que guarda el servidor). Nunca se guarda el token.
+  async function huella(token) {
+    try {
+      const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+      return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (_) {   // sin crypto.subtle (http): huella local FNV-1a, solo para no repetir el banner en este navegador
+      let h = 0x811c9dc5; for (let i = 0; i < token.length; i++) { h ^= token.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      return 'f' + h.toString(16) + token.length;
+    }
+  }
+  const sesion = () => { const token = LS.get('token'), usuario = LS.get('user_admin'); return token && usuario ? { token, usuario } : null; };
+  const marcaInvitado = () => LS.getJSON(K_INV)?.v === TERMINOS_VERSION;
+  const marcaSesion = (s, h) => { const m = LS.getJSON(K_SES); return !!m && m.v === TERMINOS_VERSION && m.u === s.usuario && m.s === h; };
+  const api = (s, opts = {}) => fetch(`${API_URL}/legal/aceptacion`, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.token}`, ...(opts.headers || {}) } });
+
+  async function decidir() {
+    const s = sesion();
+    if (!s) { if (!marcaInvitado()) mostrar(null, ''); return; }
+    const h = await huella(s.token);
+    if (marcaSesion(s, h)) return;
+    // Sin marca en este navegador (datos borrados, otra pestaña…): el servidor sabe si esta sesión ya aceptó
+    try {
+      const r = await api(s), d = await r.json().catch(() => ({}));
+      if (r.ok && d.aceptada && d.version === TERMINOS_VERSION) { LS.setJSON(K_SES, { v: TERMINOS_VERSION, u: s.usuario, s: h, f: d.fecha }); return; }
+    } catch (_) {}
+    if (sesion()?.token === s.token) mostrar(s, h);
+  }
+
+  function mostrar(s, h) {
+    if (document.getElementById('ug-legal')) return;
+    document.body.appendChild(tpl.content.cloneNode(true));
+    const raiz = document.getElementById('ug-legal');
+    const caja = raiz.querySelector('.ugl'), cuerpo = raiz.querySelector('.ugl-cuerpo');
+    const barra = raiz.querySelector('.ugl-prog'), relleno = barra.querySelector('i');
+    const estado = raiz.querySelector('.ugl-estado'), si = raiz.querySelector('.ugl-si'), no = raiz.querySelector('.ugl-no');
+    raiz.querySelector('[data-ugl="vt"]').textContent = 'v' + VT;
+    raiz.querySelector('[data-ugl="vp"]').textContent = 'v' + VP;
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const previo = document.activeElement;
+    let listo = false, ocupado = false, cerrado = false;
+
+    // El resto de la página queda inactiva (sin tapar la pantalla): ni el teclado ni los toques la alcanzan
+    const inertes = [...document.body.children].filter(el => el !== raiz && !el.inert && !/^(SCRIPT|TEMPLATE|STYLE|LINK)$/.test(el.tagName));
+    inertes.forEach(el => { el.inert = true; });
+    document.documentElement.classList.add('ugl-abierto');
+    window.UG_LEGAL_ABIERTO = true;
+
+    const avisar = (txt, tipo = '') => { estado.textContent = txt; estado.className = 'ugl-estado' + (tipo ? ' ' + tipo : ''); };
+    avisar('Desliza hasta el final del resumen para aceptar.');
+    function medir() {
+      const max = cuerpo.scrollHeight - cuerpo.clientHeight;
+      const pct = max <= 4 ? 1 : Math.min(1, Math.max(0, cuerpo.scrollTop / max));
+      relleno.style.transform = `scaleX(${pct})`;
+      barra.setAttribute('aria-valuenow', String(Math.round(pct * 100)));
+      // Todo visible sin desplazar (pantallas grandes) o llegó al final: se habilita y ya no se vuelve a bloquear
+      if (!listo && (max <= 4 || max - cuerpo.scrollTop <= 6)) {
+        listo = true;
+        si.setAttribute('aria-disabled', 'false');
+        cuerpo.classList.add('fin');
+        avisar('Listo. Ya puedes aceptar.', 'listo');
+      }
+    }
+    cuerpo.addEventListener('scroll', medir, { passive: true });
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(medir) : null;
+    if (ro) { ro.observe(cuerpo); ro.observe(raiz.querySelector('.ugl-secs')); } else addEventListener('resize', medir);
+
+    function cerrar(alTerminar) {
+      if (cerrado) return; cerrado = true;
+      ro?.disconnect(); removeEventListener('resize', medir); removeEventListener('storage', otraPestana); document.removeEventListener('keydown', teclado, true);
+      inertes.forEach(el => { el.inert = false; });
+      document.documentElement.classList.remove('ugl-abierto');
+      window.UG_LEGAL_ABIERTO = false;
+      raiz.classList.add('sale');
+      setTimeout(() => { raiz.remove(); alTerminar && alTerminar(); }, reducido ? 0 : 280);
+      try { if (previo && previo.focus && document.contains(previo)) previo.focus({ preventScroll: true }); } catch (_) {}
+    }
+    const llamar = () => { if (reducido) return; caja.classList.remove('llama'); void caja.offsetWidth; caja.classList.add('llama'); };
+
+    async function aceptar() {
+      if (ocupado) return;
+      if (!listo) { llamar(); cuerpo.focus({ preventScroll: true }); cuerpo.scrollBy({ top: cuerpo.clientHeight * .8, behavior: reducido ? 'auto' : 'smooth' }); avisar('Primero lee el resumen hasta el final.'); return; }
+      const fecha = new Date().toISOString();
+      if (!s) {
+        LS.setJSON(K_INV, { v: TERMINOS_VERSION, f: fecha });
+      } else {
+        if (sesion()?.token !== s.token) { location.reload(); return; }   // la sesión cambió en otra pestaña
+        ocupado = true; si.setAttribute('aria-busy', 'true'); avisar('Registrando tu aceptación…');
+        try {
+          const r = await api(s, { method: 'POST', body: JSON.stringify({ version: TERMINOS_VERSION, acepto: true }) });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.success) {
+            ocupado = false; si.removeAttribute('aria-busy');
+            if (d.code === 'VERSION_DESACTUALIZADA') { avisar('Los documentos se actualizaron. Recargando…', 'error'); setTimeout(() => location.reload(), 1200); return; }
+            avisar(d.error || 'No pudimos registrar tu aceptación. Reintenta.', 'error'); return;
+          }
+          LS.setJSON(K_SES, { v: TERMINOS_VERSION, u: s.usuario, s: h, f: d.fecha || fecha });
+        } catch (_) {
+          ocupado = false; si.removeAttribute('aria-busy');
+          avisar('Sin conexión. Conéctate y vuelve a tocar «Aceptar y continuar».', 'error'); return;
+        }
+      }
+      LS.set('upgames_terms_v', TERMINOS_VERSION);   // compatibilidad: la guía de inicio lo usa como «ya pasó la bienvenida»
+      cerrar(() => window.dispatchEvent(new CustomEvent('ug:legal-aceptado', { detail: { version: TERMINOS_VERSION, cuenta: !!s } })));
+    }
+    function rechazar() {
+      if (ocupado) return;
+      ocupado = true;   // se va de la biblioteca: el banner se queda hasta que cargue la landing
+      if (s && typeof ugCerrarSesionLocal === 'function') ugCerrarSesionLocal();
+      location.replace(LANDING);
+    }
+    si.addEventListener('click', aceptar);
+    no.addEventListener('click', rechazar);
+    raiz.querySelector('.ugl-velo').addEventListener('click', () => { llamar(); avisar(listo ? 'Elige «Aceptar y continuar» o «No acepto».' : 'Desliza hasta el final del resumen para aceptar.', listo ? 'listo' : ''); });
+
+    // Teclado: el foco no sale del banner; Escape no cierra (cerrar no es aceptar)
+    function teclado(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); llamar(); avisar('Para continuar elige «Aceptar y continuar» o «No acepto».'); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...caja.querySelectorAll('a[href],button,[tabindex="0"]')].filter(el => el.offsetParent !== null);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+    }
+    document.addEventListener('keydown', teclado, true);
+
+    // Aceptó en otra pestaña con la misma sesión: este banner sobra
+    function otraPestana(e) {
+      if (e.key !== K_SES && e.key !== K_INV) return;
+      if (s ? marcaSesion(s, h) : marcaInvitado()) cerrar();
+    }
+    addEventListener('storage', otraPestana);
+
+    requestAnimationFrame(() => {
+      raiz.classList.add('on');
+      medir();
+      cuerpo.focus({ preventScroll: true });
     });
-    recorrer(el);
-    return piezas;
-  };
-  let pal0, letras, palT3, palT5;
-  const preparar = () => {
-    pal0 = partir(caps[0].querySelector('.obh-titulo'));
-    letras = partir(caps[0].querySelector('.oba-logo'), true);
-    palT3 = partir(caps[3].querySelector('.oba-titulo'));
-    palT5 = partir(caps[5].querySelector('.oba-titulo'));
-  };
-
-  const fmt = n => Math.round(n).toLocaleString('es-CO');
-  const render = t => {
-    // capítulo visible (fundido cruzado de 0,45 s)
-    caps.forEach((c, i) => {
-      const a = CAPS[i], b = CAPS[i + 1];
-      const vis = Math.min(clamp((t - a + .05) / .45), i === caps.length - 1 ? 1 : clamp((b - t) / .45));
-      c.style.opacity = vis; c.style.visibility = vis > 0 ? 'visible' : 'hidden';
-      const entraY = (1 - clamp((t - a) / .45)) * 14, saleY = i < caps.length - 1 ? (1 - clamp((b - t) / .45)) * 14 : 0;
-      c.style.transform = reducido ? '' : `translateY(${entraY - saleY}px)`;
-    });
-    // barra de progreso por capítulos
-    barras.forEach((b, i) => { b.style.width = clamp((t - CAPS[i]) / (CAPS[i + 1] - CAPS[i])) * 100 + '%'; });
-
-    // 0 · Bienvenida: pastilla, logo letra a letra, titular palabra a palabra
-    if (t < CAPS[1] + .5) {
-      entra(caps[0].querySelector('.obh-pill'), en(t, .2, .6), { dy: -14 });
-      letras.forEach((l, i) => entra(l, en(t, .7 + i * .06, .5), { dy: 22, s: .6, blur: 10 }));
-      pal0.forEach((w, i) => entra(w, en(t, 1.6 + i * .11, .5), { dy: 16, blur: 8 }));
-      entra(caps[0].querySelector('.obh-sub'), en(t, 1.9 + pal0.length * .11, .7), { dy: 12 });
-    }
-    // 1 · Nueve apps que se funden en Lurveta
-    if (t > CAPS[1] - .5 && t < CAPS[2] + .5) {
-      const a = CAPS[1];
-      entra(caps[1].querySelector('.oba-kicker'), en(t, a + .1, .5));
-      const apps = q(1, '.oba-app'), junta = en(t, a + 3.9, .9, E.io);
-      const g = caps[1].querySelector('.oba-fusion').getBoundingClientRect();
-      apps.forEach((el, i) => {
-        const k = en(t, a + .3 + i * .22, .55, E.back);
-        const r = el.getBoundingClientRect();
-        const cx = g.left + g.width / 2 - (r.left + r.width / 2) + (parseFloat(el.dataset.dx) || 0), cy = g.top + g.height / 2 - (r.top + r.height / 2) + (parseFloat(el.dataset.dy) || 0);
-        // la posición se mide sin la transformación propia: se guarda el desplazamiento aplicado
-        const dx = reducido ? 0 : cx * junta, dy = reducido ? 0 : cy * junta;
-        el.dataset.dx = dx; el.dataset.dy = dy;
-        el.style.opacity = clamp(k * 1.5) * (1 - junta * .9);
-        el.style.transform = reducido ? '' : `translate(${dx}px, ${dy}px) translateY(${(1 - Math.min(k, 1)) * 26}px) scale(${lerp(.7, 1, k) * (1 - junta * .55)})`;
-      });
-      const seis = caps[1].querySelector('.oba-seis'), uno = caps[1].querySelector('.oba-uno');
-      entra(seis, en(t, a + 3.2, .4));
-      seis.style.setProperty('--tachado', en(t, a + 4.4, .4) * 100 + '%');
-      entra(caps[1].querySelector('.oba-igual i'), en(t, a + 4.6, .3));
-      entra(uno, en(t, a + 4.8, .6, E.back), { s: .4, dy: 0, blur: 10 });
-      uno.style.boxShadow = `0 0 ${20 + 30 * Math.abs(Math.sin(t * 2.5))}px rgba(50,213,131,.6)`;
-    }
-    // 2 · Gratis · Te paga · Tuyo · Insignia Fundador
-    if (t > CAPS[2] - .5 && t < CAPS[3] + .5) {
-      const a = CAPS[2];
-      entra(caps[2].querySelector('.oba-kicker'), en(t, a + .1, .5));
-      q(2, '.oba-props > div').forEach((el, i) => entra(el, en(t, a + .4 + i * .55, .6, E.back), { dy: 30, s: .85 }));
-      const f = caps[2].querySelector('.oba-fundador');
-      entra(f, en(t, a + 2.4, .7, E.back), { dy: 30, s: .9 });
-      f.querySelector('.oba-brillo').style.transform = `translateX(${lerp(-120, 520, ((t - a - 2.9) % 2.6) / 2.6)}%) skewX(-20deg)`;
-      f.querySelector('.obh-medalla').style.transform = reducido ? '' : `rotateY(${Math.max(0, 1 - en(t, a + 2.5, 1.2)) * 360}deg)`;
-    }
-    // 3 · Publica una vez, gana UpCoins: contador de anuncios vistos → +75 UC, regalos y retiros
-    if (t > CAPS[3] - .5 && t < CAPS[4] + .5) {
-      const a = CAPS[3];
-      entra(caps[3].querySelector('.oba-kicker'), en(t, a + .1, .5));
-      palT3.forEach((w, i) => entra(w, en(t, a + .3 + i * .1, .5), { dy: 14 }));
-      entra(caps[3].querySelector('.oba-panel'), en(t, a + 1.2, .6), { dy: 24 });
-      const c = en(t, a + 1.6, 1.9, E.io);
-      caps[3].querySelector('.oba-num').textContent = fmt(c * 1000);
-      caps[3].querySelector('.oba-barra i').style.width = c * 100 + '%';
-      const pr = caps[3].querySelector('.oba-premio');
-      entra(pr, en(t, a + 3.5, .55, E.back), { dy: 0, s: .5, blur: 8 });
-      q(3, '.oba-fila').forEach((el, i) => entra(el, en(t, a + 4.3 + i * .8, .55), { dy: 18 }));
-      q(3, '.oba-metodos i').forEach((el, i) => entra(el, en(t, a + 5.4 + i * .12, .45, E.back), { dy: 10, s: .7 }));
-    }
-    // 4 · Blogs, NEXUS IA, juegos y Studio, Premium y misiones
-    if (t > CAPS[4] - .5 && t < CAPS[5] + .5) {
-      const a = CAPS[4];
-      entra(caps[4].querySelector('.oba-kicker'), en(t, a + .1, .5));
-      q(4, '.oba-feat').forEach((el, i) => entra(el, en(t, a + .4 + i * .8, .6), { dy: 26 }));
-      entra(caps[4].querySelector('.oba-nota'), en(t, a + 4.6, .7));
-    }
-    // 5 · Reglas claras
-    if (t > CAPS[5] - .5) {
-      const a = CAPS[5];
-      entra(caps[5].querySelector('.oba-kicker'), en(t, a + .1, .5));
-      palT5.forEach((w, i) => entra(w, en(t, a + .3 + i * .12, .5), { dy: 14 }));
-      q(5, '.oba-reglas > div').forEach((el, i) => entra(el, en(t, a + 1.2 + i * .5, .6, E.back), { dy: 24, s: .8 }));
-    }
-  };
-
-  let t = 0, ultimo = 0, raf = 0, pausado = false, activo = false, fin = false;
-  const bucle = now => {
-    if (!activo) return;
-    if (ultimo && !pausado) t += Math.min(.1, (now - ultimo) / 1000);
-    ultimo = now;
-    if (t >= DUR) { t = DUR; render(t); terminar(); return; }
-    render(t);
-    raf = requestAnimationFrame(bucle);
-  };
-  const terminar = () => { if (fin) return; fin = true; activo = false; cancelAnimationFrame(raf); alTerminar && alTerminar(); };
-  const capActual = () => { let i = 0; while (i < CAPS.length - 2 && t >= CAPS[i + 1]) i++; return i; };
-  // pausa mientras se mantiene presionado (como las historias)
-  const pausar = v => { pausado = v; escena.classList.toggle('pausada', v); };
-  escena.addEventListener('pointerdown', () => pausar(true));
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => escena.addEventListener(ev, () => pausar(false)));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) ultimo = 0; });
-
-  preparar();
-  return {
-    DUR, CAPS, render,
-    iniciar() { activo = true; fin = false; ultimo = 0; raf = requestAnimationFrame(bucle); },
-    detener() { activo = false; cancelAnimationFrame(raf); },
-    // siguiente capítulo (o terminar si es el último); anterior vuelve al inicio del capítulo
-    siguiente() { const i = capActual(); if (i >= CAPS.length - 2) { t = DUR; render(t); terminar(); } else t = CAPS[i + 1]; },
-    anterior() { const i = capActual(); t = (t - CAPS[i] < 1 && i > 0) ? CAPS[i - 1] : CAPS[i]; },
-    get t() { return t; }, set t(v) { t = v; },
-  };
-}
-
-// ── BIENVENIDA — animación + términos ───────────────────
-(function initOnboarding() {
-  const TERMINOS_VERSION = '8.5';   // súbela al cambiar los Términos o la Privacidad
-  // La landing explica el producto. En la biblioteca solo se solicita aceptación si corresponde.
-  const BIENV_MARCA = 'terminos:' + TERMINOS_VERSION;
-  const esBot = /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || '');
-  window.ugAbrirBienvenida = () => { location.href = '/'; };
-  if (esBot || window.UG_INVITADO || LS.get('upgames_terms_v') === TERMINOS_VERSION) return;
-  abrir(false);
-  function abrir(invitado) {
-  if (abrir.listo) { document.getElementById('onboarding-modal').classList.add('show'); document.body.style.overflow = 'hidden'; return; }
-  abrir.listo = true;
-  const modal   = document.getElementById('onboarding-modal');
-  const track   = document.getElementById('ob-track');
-  const footer  = document.getElementById('ob-footer');
-  const btnNext = document.getElementById('ob-btn-next');
-  const btnAccept = document.getElementById('btn-accept-terms');
-  const slides  = document.querySelectorAll('.ob-slide');
-  const TOTAL   = slides.length;   // 2: animación + reglas
-  // Invitado: en la última pantalla, crear cuenta (los términos se aceptan al registrarse) o seguir mirando
-  if (invitado) {
-    modal.classList.add('modo-inv');
-    btnAccept.innerHTML = '✨ Crear mi cuenta gratis';
-    const salir = modal.querySelector('.ob-btn-reject');
-    if (salir) { salir.textContent = 'Seguir explorando sin cuenta'; salir.onclick = () => { ugAB('saltar', 'inv'); modal.classList.remove('show'); document.body.style.overflow = ''; }; }
   }
 
-  // Fecha real del cierre de la etapa Fundador (y si tu cuenta ya tiene la insignia)
-  (async () => {
-    if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));   // upgames-extras.js carga después
-    const txt = document.getElementById('obh-fundador-txt'); if (!txt || !window.UGX) return;
-    const m = invitado ? null : await UGX.cargarMio().catch(() => null);
-    const c = m?.catalogo || await UGX.cargarCfg().catch(() => null);
-    const f = c?.fundadorHasta ? new Date(c.fundadorHasta).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }) : '';
-    if (m?.fundador) txt.textContent = 'Tu cuenta ya la tiene: llegaste en la etapa fundadora. No se vende y no vuelve a salir.';
-    else if (f) txt.textContent = `Solo para las cuentas creadas hasta el ${f}. No se vende y no vuelve a salir.`;
-  })();
-
-  // Versión B de la prueba A/B (la A es el HTML tal cual)
-  if (UG_AB === 'B') {
-    const t = modal.querySelector('.obh-titulo'), sub = modal.querySelector('.obh-sub');
-    if (t) t.innerHTML = 'Aquí lo que creas, juegas y transmites<br><span>te genera dinero real.</span>';
-    if (sub) sub.innerHTML = 'Descargas, videos, lives, red social e IA en <b>un solo ecosistema</b>. Gratis, sin límites… <b>y cada descarga te paga.</b>';
-  }
-  const modoAB = (invitado || window.UG_INVITADO) ? 'inv' : 'usr';
-  ugAB('visto', modoAB);
-
-  let current = 0;
-
-  // Mostrar modal
-  modal.classList.add('show');
-  document.body.style.overflow = 'hidden';
-
-  // La animación (pantalla 0) termina sola, o con Saltar, en las reglas y aceptar (pantalla 1)
-  const anim = ugBienvAnim(document.getElementById('oba-escena'), document.getElementById('oba-prog'), { alTerminar: () => _goTo(1) });
-  slides[0].classList.add('active');
-  _syncFooter(0);
-  _goTo(TOTAL - 1); // ir directamente a términos; no reproducir la animación comercial
-
-  function _goTo(idx) {
-    if (idx < 0 || idx >= TOTAL || idx === current) return;
-    slides[current].classList.remove('active');
-    slides[current].classList.add('exit-left');
-    const previa = current; setTimeout(() => slides[previa].classList.remove('exit-left'), 400);
-    current = idx;
-    slides[current].classList.add('active');
-    if (idx === TOTAL - 1) anim.detener();
-    _syncFooter(current);
-  }
-
-  function _syncFooter(idx) {
-    // En las reglas el pie se oculta (se usan los botones de la pantalla) y Saltar desaparece
-    const isLast = idx === TOTAL - 1;
-    footer.classList.toggle('is-last', isLast);
-    const saltar = document.getElementById('ob-saltar'); if (saltar) saltar.hidden = isLast;
-    btnNext.innerHTML = 'Siguiente <ion-icon name="arrow-forward-outline"></ion-icon>';
-  }
-
-  // Siguiente: avanza un capítulo (en el último, pasa a las reglas). Saltar: directo a las reglas
-  btnNext.addEventListener('click', () => { if (current === 0) anim.siguiente(); });
-  document.getElementById('ob-saltar')?.addEventListener('click', () => { ugAB('saltar_anim', modoAB); _goTo(TOTAL - 1); });
-
-  // Deslizar: a la izquierda el siguiente capítulo, a la derecha el anterior
-  let _tx = 0;
-  modal.addEventListener('touchstart', e => { _tx = e.touches[0].clientX; }, { passive: true });
-  modal.addEventListener('touchend', e => {
-    const diff = _tx - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50 && current === 0) { if (diff > 0) anim.siguiente(); else anim.anterior(); }
-  }, { passive: true });
-
-  // Teclado
-  document.addEventListener('keydown', function _kb(e) {
-    if (!modal.classList.contains('show')) { document.removeEventListener('keydown', _kb); return; }
-    if (current !== 0) return;
-    if (e.key === 'ArrowRight') anim.siguiente();
-    if (e.key === 'ArrowLeft') anim.anterior();
-    if (e.key === 'Escape') _goTo(TOTAL - 1);
-  });
-
-  // Botón Aceptar (última pantalla)
-  btnAccept.addEventListener('click', () => {
-    ugAB('cta', modoAB);
-    if (invitado) { location.href = ugUrlLogin(true); return; }
-    LS.setJSON('upgames_terms_seen_ts', Date.now());
-    LS.set('upgames_terms_v', TERMINOS_VERSION);
-    LS.set('ug_bienv_marca', BIENV_MARCA);
-    modal.classList.remove('show');
-    document.body.style.overflow = '';
-    // La ayuda permanece disponible bajo demanda.   // presenta la Guía de inicio (no bloquea)
-  });
-  }   // fin abrir()
+  // Después de la pantalla de carga (se cierra sola en ~0,5 s), para no aparecer encima de ella
+  const iniciar = () => {
+    const t0 = Date.now();
+    (function esperar() {
+      const pl = document.getElementById('preloader');
+      if (!pl || pl.classList.contains('hide') || Date.now() - t0 > 4000) setTimeout(() => decidir().catch(() => {}), 250);
+      else setTimeout(esperar, 100);
+    })();
+  };
+  if (window.UG_INTRO_ACTIVA) addEventListener('ug:intro-fin', iniciar, { once: true }); else iniciar();
 })();
-
 // ── NEXUS IA (nativa) ────────────────────────────────────
 // Nexus vive en el backend de Lurveta (/nexus/*): misma base de datos y
 // servidor. Aquí solo está el chat: mensajes, tarjetas tocables y botones.

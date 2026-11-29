@@ -59,7 +59,7 @@ body::before {
 ::selection { background: rgba(var(--g-rgb), .3); color: #fff; }
 
 /* Tipografía — se retira la fuente "gamer" condensada */
-.hdr-logo, .pl-logo, .ob-eco-logo, .ob-title,
+.hdr-logo, .pl-logo,
 .stat-val, .profile-stat-val, .pf-saldo-val, .pf-eco-stat-val, .pf-item-stat-val,
 .eco-hero-saldo, .eco-kpi-val, .eco-gauge-val, .eco-ring-pct, .eco-lb-dl, .eco-table-dl,
 .eco-topbar-brand, .autoplay-countdown {
@@ -69,9 +69,9 @@ body::before {
 }
 
 /* Logo: wordmark limpio */
-.hdr-logo, .pl-logo, .ob-eco-logo { text-shadow: none !important; }
+.hdr-logo, .pl-logo { text-shadow: none !important; }
 .hdr-logo { font-size: 1.12rem; gap: 0; }
-.hdr-logo .up, .pl-logo .up, .ob-eco-logo .ob-eco-up { color: var(--g); text-shadow: none !important; }
+.hdr-logo .up, .pl-logo .up { color: var(--g); text-shadow: none !important; }
 .hdr-logo .gm, .pl-logo .gm { color: var(--txt); font-weight: 700; }
 .pl-logo { font-size: 2.2rem; gap: 0; }
 .pl-glow { opacity: .6; }
@@ -205,7 +205,6 @@ body.ug-scrolled #app-header {
 .tile-fav-quick:active { transform: scale(.85); }
 .tile-fav-quick.active { color: #FF5C7A; }
 .tile-extra-badge { border-radius: 8px; }
-
 
 /* Aparición escalonada de tarjetas (la activa upgames-motion.js) */
 .ug-reveal { opacity: 0; transform: translateY(14px) scale(.985); }
@@ -356,7 +355,7 @@ body.ug-scrolled #app-header {
   100% { box-shadow: 0 0 0 10px rgba(var(--g-rgb), 0); }
 }
 
-.pf-btn-submit, .pf-btn-save, #btn-accept-terms {
+.pf-btn-submit, .pf-btn-save {
   background: var(--g) !important;
   color: #04120A !important;
   border: 0 !important;
@@ -368,7 +367,7 @@ body.ug-scrolled #app-header {
   transition: transform var(--dur-2) var(--ease-spring), filter var(--dur-2) !important;
 }
 .pf-btn-submit::before { display: none !important; }
-.pf-btn-submit:active, .pf-btn-save:active, #btn-accept-terms:active { transform: scale(.97); filter: brightness(.95); }
+.pf-btn-submit:active, .pf-btn-save:active { transform: scale(.97); filter: brightness(.95); }
 
 .pf-cat-btn {
   background: var(--glass-tint) !important;
@@ -400,40 +399,6 @@ body.ug-scrolled #app-header {
   box-shadow: var(--glass-hi), var(--glass-shadow);
   font-weight: 650;
 }
-
-/* ═══════════ ONBOARDING ═══════════ */
-#onboarding-modal { background: rgba(var(--bg-rgb), .96); }
-.ob-slide { transition: opacity .5s var(--ease-out), transform .6s var(--ease-out) !important; }
-.ob-kicker { text-transform: none !important; letter-spacing: .02em !important; }
-.ob-footer { background: linear-gradient(to top, rgba(var(--bg-rgb), 1) 65%, transparent); }
-.ob-dot { transition: width var(--dur-3) var(--ease-spring), background var(--dur-3) var(--ease-out); }
-.ob-dot.active { background: var(--txt); border-color: var(--txt); }
-.ob-btn-next {
-  background: var(--glass-tint);
-  border: 1px solid var(--glass-bd);
-  color: var(--txt);
-  box-shadow: var(--glass-hi);
-  transition: transform var(--dur-2) var(--ease-spring), background var(--dur-2);
-}
-.ob-btn-next:active { transform: scale(.95); }
-.ob-nfeat, .ob-rule, .ob-cpm-card {
-  background: var(--glass-tint) !important;
-  border: 1px solid var(--glass-bd) !important;
-  border-radius: var(--r-md) !important;
-}
-.ob-cats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 340px; }
-.ob-cats span {
-  padding: 6px 12px; border-radius: 999px; font-size: .74rem; font-weight: 650;
-  background: var(--glass-tint); border: 1px solid var(--glass-bd); color: var(--txt2);
-}
-.ob-cert {
-  display: flex; align-items: center; gap: 10px; text-align: left;
-  padding: 12px 14px; border-radius: var(--r-md);
-  background: rgba(var(--g-rgb), .07); border: 1px solid rgba(var(--g-rgb), .25);
-  font-size: .74rem; color: var(--txt2); line-height: 1.45;
-}
-.ob-cert ion-icon { font-size: 1.5rem; color: var(--g); flex-shrink: 0; }
-.ob-cert a { color: var(--g); font-weight: 700; }
 
 /* ═══════════ AUTO-INFO (reconocimiento de título) ═══════════ */
 .ug-autoinfo {

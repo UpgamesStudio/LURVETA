@@ -58,7 +58,7 @@
 
 <!-- css:inicio -->
 <!-- Paquete de: biblioteca.css, upgames-glass.css, upgames-estilo.css, upgames-cyber.css, upgames-videos.css, upgames-ux.css, upgames-neo.css, upgames-hero.css, upgames-v6.css, lurveta-ui.css (scripts/unir-css.js) -->
-<link rel="stylesheet" href="upgames-app.css?v=e32537caca">
+<link rel="stylesheet" href="upgames-app.css?v=1a8e50c620">
 <!-- css:fin -->
 <script src="upgames-tema.js?v=20261128c"></script>
 <script src="upgames-musica.js?v=20261108a" defer></script>
@@ -82,7 +82,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lurveta">
-<script src="./upgames-pwa.js?v=20261126a" defer></script>
+<script src="./upgames-pwa.js?v=20261129a" defer></script>
 <script src="./upgames-errores.js?v=20261029i"></script>
 <link rel="stylesheet" href="/public/lurveta-liquid.css?v=2">
 <link rel="stylesheet" href="/public/lurveta-cards.css?v=7">
@@ -91,6 +91,7 @@
 <link rel="stylesheet" href="/public/lurveta-consistency.css?v=5">
 <script defer src="/public/lurveta-consistency.js?v=4"></script>
 <link rel="stylesheet" href="/public/lurveta-nav.css?v=3">
+<link rel="stylesheet" href="/public/lurveta-legal.css?v=4">
 </head>
 <body data-lv-page="library">
 
@@ -1708,131 +1709,50 @@
   </div>
 </div>
 
-<!-- ══════════════════════════════════
-  TERMS MODAL
-══════════════════════════════════ -->
 <!-- ══════════════════════════════════════════════════════
-  BIENVENIDA — animación (6 capítulos, 9 apps en una) + reglas, UNA vez por versión de los términos
-  (script.js → TERMINOS_VERSION). Si los términos cambian, solo se
-  muestra un aviso pequeño, no esta bienvenida otra vez.
+  ACEPTACIÓN LEGAL — banner «Antes de continuar» (public/js/11-bienvenida.js · lurveta-legal.css).
+  Es un <template>: no se pinta ni se indexa hasta que hace falta pedir la aceptación.
 ══════════════════════════════════════════════════════ -->
-<div id="onboarding-modal" aria-modal="true" role="dialog" aria-label="Bienvenida a Lurveta">
-  <button type="button" class="ob-saltar" id="ob-saltar" aria-label="Saltar la bienvenida">Saltar</button>
-
-  <!-- ── TRACK DE SLIDES ── -->
-  <div class="ob-track" id="ob-track">
-
-    <!-- PANTALLA 0 — Bienvenida animada (js/11-bienvenida.js → ugBienvAnim): la misma información de
-         siempre contada en 6 capítulos. Al terminar, o con «Saltar», pasa a las reglas y a aceptar. -->
-    <div class="ob-slide oba" data-slide="0">
-      <div class="obh-fondo" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="oba-rejilla" aria-hidden="true"></div>
-      <div class="oba-escena" id="oba-escena">
-
-        <section class="oba-cap" data-cap="0" aria-label="Bienvenida">
-          <div class="obh-pill oba-e"><span class="obh-dot"></span> ACCESO FUNDADOR · ERES DE LOS PRIMEROS</div>
-          <div class="obh-logo oba-logo"><span>LUR</span>VETA</div>
-          <h2 class="obh-titulo">No es otra app.<br><span>Es un ecosistema que no existe en ningún otro lugar.</span></h2>
-          <p class="obh-sub oba-e">Lo que hoy haces en <b>nueve apps distintas</b>, aquí está unido, conectado… <b>y te paga.</b></p>
-        </section>
-
-        <section class="oba-cap" data-cap="1" aria-label="Nueve apps en una">
-          <div class="oba-kicker oba-e">Todo en un solo lugar</div>
-          <div class="oba-fusion" role="list">
-            <div class="oba-app" role="listitem"><span>📚</span><b>Descargas</b><small>Juegos, mods y apps</small></div>
-            <div class="oba-app" role="listitem"><span>▶️</span><b>Videos</b><small>De creadores reales</small></div>
-            <div class="oba-app" role="listitem"><span>🔴</span><b>Lives</b><small>Con chat, regalos y Super Chat</small></div>
-            <div class="oba-app" role="listitem"><span>👥</span><b>Red social</b><small>Perfiles, seguidores y chat</small></div>
-            <div class="oba-app" role="listitem"><span>✦</span><b>NEXUS IA</b><small>Te conoce y te guía</small></div>
-            <div class="oba-app" role="listitem"><span>🪙</span><b>UpCoins</b><small>Una moneda para todo</small></div>
-            <div class="oba-app" role="listitem"><span>🌐</span><b>Blogs y webs</b><small>Tu sitio, tienda o landing con IA</small></div>
-            <div class="oba-app" role="listitem"><span>🏎️</span><b>Juegos</b><small>Lurveta RACING y UPSTAR</small></div>
-            <div class="oba-app" role="listitem"><span>🧊</span><b>Studio 3D</b><small>Modela en 3D desde el celular</small></div>
-          </div>
-          <div class="oba-igual"><span class="oba-seis">9 apps</span><i class="oba-e">→</i><b class="oba-uno">1 Lurveta</b></div>
-        </section>
-
-        <section class="oba-cap" data-cap="2" aria-label="Gratis, te paga y es tuyo">
-          <div class="oba-kicker oba-e">Así de simple</div>
-          <div class="oba-props">
-            <div class="oba-e"><b>Gratis</b><small>mira y descarga, incluso sin cuenta</small></div>
-            <div class="oba-e"><b>Te paga</b><small>ganas con cada anuncio que ven en tus publicaciones y tu blog</small></div>
-            <div class="oba-e"><b>Tuyo</b><small>tu perfil, tu estilo, tu comunidad</small></div>
-          </div>
-          <div class="obh-fundador oba-fundador oba-e"><span class="obh-medalla">🏛️</span><div><b>Insignia Fundador</b><small id="obh-fundador-txt">Solo para las cuentas creadas en esta etapa. No se vende y no vuelve a salir.</small></div><i class="oba-brillo" aria-hidden="true"></i></div>
-        </section>
-
-        <section class="oba-cap" data-cap="3" aria-label="Gana UpCoins">
-          <div class="oba-kicker oba-kicker-cy oba-e">Crea, gana y disfruta</div>
-          <h2 class="oba-titulo">Publica una vez.<br><span>Gana UpCoins para siempre.</span></h2>
-          <div class="oba-panel oba-e">
-            <div class="oba-panel-h"><span>Anuncios vistos</span><b class="oba-num">0</b></div>
-            <div class="oba-barra"><i></i></div>
-            <div class="oba-premio">🪙 <b>+75 UpCoins</b> <small>US$1,50 por cada 1.000</small></div>
-          </div>
-          <div class="oba-fila oba-e"><span class="oba-ic">🎁</span><span>Regalos, Super Chats y apoyos de tus fans</span><b>50 % para ti</b></div>
-          <div class="oba-fila oba-e"><span class="oba-ic">💸</span><span>Retira lo ganado</span><b>desde 500 UC</b></div>
-          <div class="oba-metodos"><i class="oba-e">PayPal</i><i class="oba-e">Mercado Pago</i></div>
-        </section>
-
-        <section class="oba-cap" data-cap="4" aria-label="Y además">
-          <div class="oba-kicker oba-e">Y además</div>
-          <div class="oba-feat oba-e"><ion-icon name="globe-outline"></ion-icon><div><b>Lurveta Blogs</b><small>tu web gratis con dominio propio: landings que crea NEXUS, formularios, catálogo con pedidos por WhatsApp y estadísticas</small></div></div>
-          <div class="oba-feat oba-e"><ion-icon name="hardware-chip-outline"></ion-icon><div><b>NEXUS IA</b><small>te recomienda, resuelve dudas, escribe contigo y te guía · 10 mensajes gratis al día</small></div></div>
-          <div class="oba-feat oba-e"><ion-icon name="game-controller-outline"></ion-icon><div><b>Juegos y Studio</b><small>Lurveta RACING, UPSTAR y Studio para modelar en 3D, en el navegador</small></div></div>
-          <div class="oba-feat oba-e"><ion-icon name="star-outline"></ion-icon><div><b>Premium</b><small>sin esperas ni anuncios, NEXUS ilimitado (también en tu blog) y más visibilidad</small></div></div>
-          <div class="oba-feat oba-e"><ion-icon name="sparkles-outline"></ion-icon><div><b>Misiones semanales</b><small>personaliza tu perfil y gana UpCoins</small></div></div>
-          <p class="oba-nota oba-e">1 UpCoin = US$0,02. Lo que ganas como creador se retira como dinero; lo que compras se usa dentro de Lurveta.</p>
-        </section>
-
-        <section class="oba-cap" data-cap="5" aria-label="Reglas claras">
-          <div class="oba-kicker oba-e">Reglas claras</div>
-          <h2 class="oba-titulo">Lo esencial,<br><span>en 30 segundos.</span></h2>
-          <div class="oba-reglas">
-            <div class="oba-e"><span>📚</span><small>La biblioteca son referencias</small></div>
-            <div class="oba-e"><span>▶</span><small>Cada creador responde por lo que publica</small></div>
-            <div class="oba-e"><span>🛡</span><small>Tus datos y pagos, protegidos</small></div>
-          </div>
-        </section>
+<template id="ug-legal-tpl">
+<div class="ugl-raiz" id="ug-legal">
+  <div class="ugl-velo" aria-hidden="true"></div>
+  <section class="ugl" role="dialog" aria-modal="true" aria-labelledby="ugl-t" aria-describedby="ugl-s" tabindex="-1">
+    <header class="ugl-cab">
+      <span class="ugl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <div><h2 id="ugl-t">Antes de continuar</h2><p id="ugl-s">Conoce las reglas que hacen de Lurveta una comunidad segura</p></div>
+    </header>
+    <div class="ugl-prog" role="progressbar" aria-label="Lectura del resumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <div class="ugl-cuerpo" tabindex="0" role="region" aria-label="Resumen de los Términos y la Política de privacidad">
+      <ol class="ugl-secs">
+        <li><h3><span>01</span>Qué es Lurveta</h3>
+          <p>Un catálogo comunitario: indexa los <b>metadatos</b> que publican los usuarios (título, descripción, portada y enlace). Los archivos están en servidores de terceros; Lurveta no los aloja, no los descarga ni revisa previamente los enlaces. También ofrece videos, red social, lives, blogs y herramientas propias. Puedes mirar, buscar y descargar sin cuenta; para publicar, comentar, comprar o usar NEXUS necesitas una. Debes ser <b>mayor de 18 años</b>.</p></li>
+        <li><h3><span>02</span>Tu responsabilidad y la de los creadores</h3>
+          <p><b>Cada creador es el único responsable de lo que publica</b>: declara que tiene los derechos y que el enlace lleva a lo que describe, con título, descripción y portada fieles. Quien crea un blog es su editor único. Lurveta actúa como intermediario y no garantiza la legalidad, seguridad ni funcionamiento de los enlaces externos: abrirlos o descargar corre por tu cuenta.</p></li>
+        <li><h3><span>03</span>Derechos de autor, contenido prohibido y moderación</h3>
+          <p>No se permiten juegos comerciales completos sin autorización, copias de juegos de consola (ISOs, BIOS), cracks ni malware, ni acoso, odio, spam o suplantación. <b>Tolerancia cero</b> con el contenido sexual de menores, con animales, el abuso o el gore real: se bloquea, se denuncia y se entregan los datos de la cuenta a las autoridades. NEXUS y la comunidad moderan; aplica el sistema de 3 strikes. Los titulares pueden pedir el retiro de su obra.</p></li>
+        <li><h3><span>04</span>Monetización, pagos y retiros</h3>
+          <p>Se paga <b>solo por visualizaciones de publicidad</b> verificadas en la página puente (75 UpCoins = US$1,50 por cada 1.000), nunca por descargas ni vistas. Retiras desde 500 UpCoins ganados (US$10) por PayPal o Mercado Pago, con cuenta verificada nivel Bronce y email verificado. Los UpCoins comprados o de regalo no se retiran. Premium es prepago y sin renovación automática, y puedes retractarte de una compra en 5 días hábiles si no la has empezado a usar. El fraude anula las ganancias y los impuestos de lo que ganas son tuyos.</p></li>
+        <li><h3><span>05</span>Privacidad, datos y seguridad</h3>
+          <p>Usamos tu usuario, email y contraseña (cifrada) para tu cuenta; tu método de cobro se guarda cifrado y tu IP se registra de forma temporal contra el fraude. Las tarjetas las procesan Mercado Pago o PayPal, no Lurveta. <b>Nunca vendemos tus datos.</b> Puedes pedir acceso, corrección o borrado (Ley 1581 de 2012) en upgames.games.up@gmail.com. Lurveta entrega datos a las autoridades cuando la ley lo exige.</p></li>
+        <li><h3><span>06</span>Inteligencia artificial NEXUS</h3>
+          <p>NEXUS usa modelos de terceros (Groq y Anthropic Claude) y sus respuestas <b>pueden ser inexactas</b>: no es asesoría profesional. Con cuenta tienes 10 mensajes gratis al día (Premium: sin límite, con uso justo). El texto de tus consultas se envía a esos proveedores y NEXUS guarda un registro mínimo de preguntas por 30 días, que puedes pedir borrar. Respondes por lo que generes y publiques con IA. NEXUS también ordena el feed y ayuda a moderar.</p></li>
+      </ol>
+      <p class="ugl-nota">Esto es un resumen. Si algo no coincide, mandan los documentos completos:</p>
+      <div class="ugl-docs">
+        <a href="/public/terminos_condiciones.html" target="_blank" rel="noopener"><span>Términos y Condiciones <small data-ugl="vt"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
+        <a href="/public/politica-privacidad.html" target="_blank" rel="noopener"><span>Política de Privacidad <small data-ugl="vp"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
       </div>
+      <p class="ugl-nota">Al tocar «Aceptar y continuar» declaras que leíste y aceptas los Términos y Condiciones y la Política de Privacidad, y que eres mayor de 18 años.</p>
+      <span class="ugl-fin" aria-hidden="true"></span>
     </div>
-
-    <!-- PANTALLA 1 — Reglas claras + aceptar (también a donde lleva «Saltar») -->
-    <div class="ob-slide" data-slide="1">
-      <div class="ob-slide-inner">
-        <div class="ob-kicker">Reglas claras</div>
-        <h2 class="ob-title-sm">Lo esencial,<br><span class="ob-accent-g">en 30 segundos.</span></h2>
-        <div class="ob-rules">
-          <div class="ob-rule"><span class="ob-rule-num" style="background:rgba(90,200,250,.1);border-color:rgba(90,200,250,.3);color:var(--cy)">📚</span>
-            <div><strong>La biblioteca son referencias.</strong> Juegos, mods y apps los indexa la comunidad: Lurveta no almacena esos archivos. Nada de piratería de juegos de pago ni malware.</div></div>
-          <div class="ob-rule"><span class="ob-rule-num" style="background:rgba(255,200,0,.1);border-color:rgba(255,200,0,.3);color:#ffc800">▶</span>
-            <div><strong>Cada creador responde por lo que publica</strong> (enlaces, videos y lives). Puedes reportar lo que incumpla.</div></div>
-          <div class="ob-rule"><span class="ob-rule-num" style="background:rgba(50,213,131,.1);border-color:rgba(50,213,131,.3);color:var(--g)">🛡</span>
-            <div><strong>Tus datos y pagos, protegidos.</strong> Mercado Pago y PayPal procesan las tarjetas (no vemos sus datos). Retiro de contenido ante notificación del titular (Decisión Andina 351 · Ley 23 de 1982).</div></div>
-        </div>
-        <div class="ob-cert"><ion-icon name="ribbon-outline"></ion-icon>
-          <div>LURVETA: nombre, marca y software <strong>protegidos por derecho de autor</strong> (Decisión Andina 351 · Ley 23 de 1982).</div></div>
-        <div class="ob-legal-link" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <a href="./terminos_condiciones.html" target="_blank" style="color:inherit">Términos</a> ·
-          <a href="./politica-privacidad.html" target="_blank" style="color:inherit">Privacidad</a> ·
-          <a href="./terminos_condiciones.html#pagos" target="_blank" style="color:inherit">Pagos</a> ·
-          <a href="./terminos_condiciones.html#derechos-autor" target="_blank" style="color:inherit">Derechos de autor</a>
-        </div>
-        <button id="btn-accept-terms" class="ob-btn-accept">✓ Acepto — Entrar a Lurveta</button>
-        <button onclick="window.location.href='https://google.com'" class="ob-btn-reject">No acepto, salir</button>
-      </div>
+    <p class="ugl-estado" aria-live="polite"></p>
+    <div class="ugl-acc">
+      <button type="button" class="ugl-no">No acepto</button>
+      <button type="button" class="ugl-si" aria-disabled="true">Aceptar y continuar</button>
     </div>
-  </div><!-- /.ob-track -->
-
-  <!-- ── FOOTER FIJO: dots + botón siguiente ── -->
-  <div class="ob-footer" id="ob-footer">
-    <div class="oba-prog" id="oba-prog" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
-    <button class="ob-btn-next" id="ob-btn-next" aria-label="Siguiente">
-      Siguiente <ion-icon name="arrow-forward-outline"></ion-icon>
-    </button>
-  </div>
-
-</div><!-- /#onboarding-modal -->
+  </section>
+</div>
+</template>
 
 <!-- ══════════════════════════════════
   BOTTOM NAVIGATION
@@ -1978,11 +1898,11 @@
 <script src="upgames-ranking.js?v=20261108c"></script>
 <script src="upgames-ux.js?v=20261114a"></script>
 <script src="./upgames-blog-imagen.js"></script>
-<script src="script.js?v=a110ffcc77"></script>
+<script src="script.js?v=7c4ba8eef3"></script>
 <script src="upgames-publicar.js?v=20261108a"></script>
-<script src="upgames-extras.js?v=20261115a"></script>
+<script src="upgames-extras.js?v=20261129a"></script>
 <script src="upgames-social.js?v=20261120a"></script>
-<script src="upgames-guia.js?v=20261128c"></script>
+<script src="upgames-guia.js?v=20261129a"></script>
 <script src="upgames-nexus-plus.js?v=20261120a"></script>
 <script src="upgames-compat.js?v=20261108a"></script>
 <script src="upgames-videos.js?v=20261128b"></script>
