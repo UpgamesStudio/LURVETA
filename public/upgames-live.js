@@ -74,6 +74,9 @@ async function refrescarMonedas() {
   try { const d = await api('/monedas/saldo'); monedas = d.monedas; $('coins-n').textContent = fmt(monedas); return d; } catch (_) {}
 }
 
+// Refresh the authoritative balance when returning from another Lurveta service.
+let lvSaldoRefresh=0;const lvRefrescarSaldo=()=>{if(!TOKEN||document.hidden||Date.now()-lvSaldoRefresh<5000)return;lvSaldoRefresh=Date.now();refrescarMonedas()};
+document.addEventListener('visibilitychange',lvRefrescarSaldo);window.addEventListener('pageshow',e=>{if(e.persisted)lvRefrescarSaldo()});window.addEventListener('ug:upcoins',lvRefrescarSaldo);
 /* Cabecera: su altura real alimenta el video fijo del móvil (--top-h) */
 const medirTop = () => document.documentElement.style.setProperty('--top-h', document.querySelector('.top').offsetHeight + 'px');
 medirTop(); window.addEventListener('resize', medirTop);
