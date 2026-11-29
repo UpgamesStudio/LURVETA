@@ -1,7 +1,8 @@
-const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
-const pages=["public/blog.html","public/live.html","public/chats.html","public/perfil-publico.html","public/biblioteca.html","public/puente.html","index.html","login.html","admin/index.html"];
-for(const p of pages){const s=fs.readFileSync(p,'utf8');assert.equal((s.match(/lurveta-consistency\.js\?v=1/g)||[]).length,1,p);assert.equal((s.match(/lurveta-consistency\.css\?v=1/g)||[]).length,1,p)}
-const js=fs.readFileSync('public/lurveta-consistency.js','utf8');new vm.Script(js);
-assert.ok(!/localStorage|fetch\(|innerHTML/.test(js));
-for(const p of ['public/biblioteca.html','public/blog.html','public/live.html','public/chats.html'])assert.ok(fs.existsSync(p));
-console.log('Consistencia: 9 páginas, recursos únicos, sintaxis y rutas verificadas');
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm'),cp=require('node:child_process');
+const pages=["index.html","login.html","public/biblioteca.html","public/blog.html","public/live.html","public/chats.html","public/perfil-publico.html","public/puente.html","admin/index.html"];
+const strip=s=>s.replace(/<link rel="stylesheet" href="\/public\/lurveta-consistency\.css\?v=\d+">\n<script defer src="\/public\/lurveta-consistency\.js\?v=\d+"><\/script>\n/g,'').replace(/(lurveta-one\.(?:css|js)|upgames-blog\.js|upgames-live\.js|lurveta-nav\.js)(?:\?v=[^"']+)?/g,'$1');
+for(const p of pages){const s=fs.readFileSync(p,'utf8');assert.equal((s.match(/lurveta-consistency\.js\?v=2/g)||[]).length,1,p);assert.equal((s.match(/lurveta-consistency\.css\?v=2/g)||[]).length,1,p);if(process.env.LV_BASE){const prev=cp.execFileSync('git',['show',process.env.LV_BASE+':'+p],{encoding:'utf8',maxBuffer:8*1024*1024});assert.equal(strip(s),strip(prev),'functional HTML changed '+p)}}
+for(const p of ['public/lurveta-consistency.js','public/upgames-blog.js','public/upgames-live.js','public/lurveta-nav.js','service-worker.js'])new vm.Script(fs.readFileSync(p,'utf8'),{filename:p});
+const js=fs.readFileSync('public/lurveta-consistency.js','utf8');assert.ok(!/localStorage|fetch\(|innerHTML/.test(js));assert.match(js,/tab=perfil/);assert.match(js,/MutationObserver\(mount\)/);
+if(process.env.LV_BASE){const allowed=new Set([...pages,'public/lurveta-consistency.css','public/lurveta-consistency.js','public/upgames-blog.js','public/upgames-live.js','public/lurveta-nav.js','service-worker.js','test/lurveta-consistency.test.js','test/real/consistency.js','.github/workflows/lurveta-consistency.yml','docs/lurveta-consistency.md']);for(const p of cp.execFileSync('git',['diff','--name-only',process.env.LV_BASE,'HEAD'],{encoding:'utf8'}).trim().split('\n'))assert.ok(allowed.has(p),'out of scope '+p)}
+console.log('9 páginas: HTML funcional intacto, recursos únicos, sintaxis y alcance verificados');

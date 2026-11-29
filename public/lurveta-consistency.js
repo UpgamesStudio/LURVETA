@@ -4,11 +4,11 @@ const page=document.body.dataset.lvPage;
 const hosts={live:'.top',chats:'.side-hdr',profile:'.top-bar',blogs:'.panel > .barra'};
 if(page==='library'){
  const q=new URLSearchParams(location.search), dest=q.get('lv');
- const routes={buscar:()=>window.LurvetaNavigation?.openSearch(),nexus:()=>window.nxToggle?.(),favs:()=>window.switchTab?.('favs'),economia:()=>{if(window.ugPedirSesion?.('acceder a tu economía'))window.switchTab?.('economia')}};
- const profile=q.get('tab')==='perfil';
+ const routes={buscar:()=>window.LurvetaNavigation?.openSearch(),nexus:()=>window.nxToggle?.(),favs:()=>window.switchTab?.('favs'),economia:()=>{if(window.ugPedirSesion?.('acceder a tu economía'))window.switchTab?.('economia')},premium:()=>{if(window.ugPedirSesion?.('consultar Premium')){window.switchTab?.('economia');setTimeout(()=>{window.ecoSec?.('cobros');document.querySelector('#eco-plan')?.scrollIntoView({block:'center'})},400)}},upcoins:()=>{if(window.ugPedirSesion?.('comprar UpCoins')){window.switchTab?.('economia');setTimeout(()=>window.ecoAbrirTienda?.(),400)}}};
+ const profile=q.get('tab')==='perfil' && !window.ugSesion?.();
  if(Object.hasOwn(routes,dest)||profile){
   const go=()=>{if(!window.LurvetaNavigation)return;if(dest&&Object.hasOwn(routes,dest))routes[dest]();else if(profile)window.switchTab?.('profile');if(dest){const u=new URL(location.href);u.searchParams.delete('lv');history.replaceState(history.state,'',u)}};
-  window.addEventListener('load',()=>setTimeout(go,150),{once:true});
+  document.addEventListener('DOMContentLoaded',()=>setTimeout(go,150),{once:true});
  }
  return;
 }
@@ -20,7 +20,8 @@ const dialog=make('dialog','lv-service-dialog');dialog.setAttribute('aria-labell
 const head=make('div','lv-service-head'),title=make('h2','','Servicios de Lurveta');title.id='lv-service-title';const close=make('button','lv-service-close','Cerrar');close.type='button';head.append(title,close);
 const grid=make('nav','lv-service-grid');grid.setAttribute('aria-label','Servicios');
 const services=[['library','Biblioteca','/public/biblioteca.html','M3 4h18v16H3zM8 4v16'],['feed','Comunidad Blogs','/public/biblioteca.html?tab=new','M4 4h16v16H4zM8 8h8M8 12h8M8 16h5'],['blogs','Mis blogs','/public/blog.html','M4 4h16v16H4zM8 8h8M8 12h8'],['live','Live','/public/live.html','M3 6h14v12H3zM17 10l4-3v10l-4-3'],['chats','Chats','/public/chats.html','M3 4h18v13H9l-6 4z'],['profile','Mi perfil','/public/biblioteca.html?tab=perfil','M4 21v-3a8 8 0 0 1 16 0v3M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10']];
-services.push(['videos','Videos','/public/biblioteca.html?tab=videos','M4 4h16v16H4zM10 8l6 4-6 4z'],['nexus','Nexus IA','/public/biblioteca.html?lv=nexus','M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z'],['publish','Publicar','/public/biblioteca.html?tab=publicar','M12 4v16M4 12h16'],['favs','Favoritos','/public/biblioteca.html?lv=favs','M12 20S3 15 3 8a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 7-9 12-9 12z'],['economy','Economía','/public/biblioteca.html?lv=economia','M3 6h18v12H3zM16 12h2'],['premium','Premium','/public/biblioteca.html?plan=1','M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'],['search','Buscar','/public/biblioteca.html?lv=buscar','M15 15l6 6M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0']);
+services.push(['videos','Videos','/public/biblioteca.html?tab=videos','M4 4h16v16H4zM10 8l6 4-6 4z'],['nexus','Nexus IA','/public/biblioteca.html?lv=nexus','M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z'],['publish','Publicar','/public/biblioteca.html?tab=publicar','M12 4v16M4 12h16'],['favs','Favoritos','/public/biblioteca.html?lv=favs','M12 20S3 15 3 8a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 7-9 12-9 12z'],['economy','Economía','/public/biblioteca.html?lv=economia','M3 6h18v12H3zM16 12h2'],['premium','Premium','/public/biblioteca.html?lv=premium','M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'],['search','Buscar','/public/biblioteca.html?lv=buscar','M15 15l6 6M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0']);
+services.push(['upcoins','Comprar UpCoins','/public/biblioteca.html?lv=upcoins','M3 6h18v12H3zM16 12h2']);
 for(const [id,label,url,path] of services){const a=make('a');a.href=url;a.append(icon(path),make('span','',label));if(id===page&&id!=='profile')a.setAttribute('aria-current','page');grid.append(a)}
 dialog.append(head,grid);document.body.append(dialog);
 function mount(){const host=document.querySelector(hosts[page]);if(host){if(launch.parentElement!==host)host.append(launch)}else if(page==='blogs'){launch.remove()}else if(!launch.isConnected){launch.classList.add('lv-service-dock');document.body.append(launch)}}

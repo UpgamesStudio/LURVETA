@@ -1,11 +1,31 @@
 name: Lurveta consistency
-on: [push, pull_request]
+on:
+  push:
+    branches: [main, feat/consistency-phase-3]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
 jobs:
   consistency:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node test/lurveta-consistency.test.js
+        env:
+          LV_BASE: 6e64dc18e490a9f768d4cd0ca0aebd26a40bfe80
+      - working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - run: node test/real/consistency.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consistency-evidence
+          path: consistency-output/
