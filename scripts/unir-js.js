@@ -23,6 +23,8 @@ const HTML = path.join(PUB, 'biblioteca.html');
 const partes = fs.readdirSync(DIR).filter(f => /^\d{2}-[\w-]+\.js$/.test(f)).sort();
 if (!partes.length) { console.error('No hay partes en public/js/'); process.exit(1); }
 const codigo = partes.map(f => fs.readFileSync(path.join(DIR, f), 'utf8').replace(/\n$/, '')).join('\n');   // cada parte termina en un salto de línea propio
+// Validar sintaxis antes de generar o aceptar un bundle, no solo comparar los bytes.
+new (require('node:vm').Script)(codigo, { filename: 'public/script.js' });
 const hash = crypto.createHash('sha1').update(codigo).digest('hex').slice(0, 10);
 const html = fs.readFileSync(HTML, 'utf8');
 const htmlNuevo = html.replace(/<script src="script\.js\?v=[^"]*"><\/script>/, `<script src="script.js?v=${hash}"></script>`);

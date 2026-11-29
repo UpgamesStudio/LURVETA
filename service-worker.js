@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.6.1';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
+const CACHE_VERSION = 'upgames-v8.6.2';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -132,7 +132,7 @@ self.addEventListener('fetch', (event) => {
     if (url.protocol === 'chrome-extension:') return;
     // Panel de administración (datos privados) y juegos con su propio service worker: siempre directo a la red
     if (url.origin === self.location.origin && /^\/(admin|games|studio)\//.test(url.pathname)) return;
-    if (request.headers.has('x-admin-token')) return;
+    if (request.headers.has('x-admin-token') || request.headers.has('Authorization') || request.headers.has('x-lurveta-session') || request.credentials === 'include') return;
     // Tiempo real y video en vivo: nunca pasar por caché (Socket.IO, HLS)
     if (url.pathname.startsWith('/socket.io/') || /\.(m3u8|m4s|ts)(\?|$)/i.test(url.pathname)) return;
     // Video y audio: el navegador los pide por rangos (Range/206) para avanzar y adelantar; no se guardan en caché
@@ -166,7 +166,8 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Estrategia 5: recursos de terceros (fuentes, CDNs versionados) → stale-while-revalidate
+    // Solo recursos estáticos de terceros; las llamadas fetch no reconocidas van a red, nunca a una caché compartida.
+    if (!['script','style','font'].includes(request.destination)) return;
     event.respondWith(cacheFirstStale(request));
 });
 
@@ -175,6 +176,7 @@ self.addEventListener('fetch', (event) => {
 // ======================================================================
 
 function isApiRequest(url) {
+    if (url.hostname === 'api.lurveta.com') return true;
     const apiDomains = [
         'up-games-backend',     // Old Render
         'upgames-backend',      // Railway
@@ -317,7 +319,7 @@ async function cacheFirstStale(request) {
     const cached = await caches.match(request);
     if (cached) {
         fetch(request).then(async (r) => {
-            if (r.ok) {
+            if (guardable(r)) {
                 const cache = await caches.open(CACHE_STATIC);
                 cache.put(request, r).catch(() => {});
             }
@@ -327,7 +329,7 @@ async function cacheFirstStale(request) {
 
     try {
         const response = await fetch(request);
-        if (response.ok) {
+        if (guardable(response)) {
             const cache = await caches.open(CACHE_STATIC);
             cache.put(request, response.clone()).catch(() => {});
         }
