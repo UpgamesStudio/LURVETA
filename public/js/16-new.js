@@ -265,7 +265,6 @@
     if (tema) u.searchParams.set('tema', tema); else u.searchParams.delete('tema');
     if (consulta) u.searchParams.set('qEditorial', consulta); else u.searchParams.delete('qEditorial');
     history.replaceState(history.state, '', u);
-    else misSitios(true).catch(e => mensajeCompositor(e.message));
     if (estado().cargado) pintar(); else cargar();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -573,7 +572,7 @@
       api('/blogs/temas').then(d => { tematicas = d.TEMATICAS || []; pintar(); }).catch(() => {});
       api('/blogs/descubrir').then(d => { recomendaciones = d.secciones; pintar(); }).catch(() => {});
       abrirDesdeUrl(true);
-    }
+    } else misSitios(true).catch(e => mensajeCompositor(e.message));
     if (estado().cargado) pintar(); else cargar();
   } };
 })();
