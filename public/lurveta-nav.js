@@ -72,3 +72,5 @@ document.addEventListener('touchstart',e=>{if(scrollY===0&&body.dataset.tab==='m
 document.addEventListener('touchend',e=>{if(!start)return;const p=e.changedTouches[0],d=p.clientY-start.y,x=p.clientX-start.x;start=null;if(scrollY===0&&d>130&&Math.abs(x)<45&&!document.querySelector('dialog[open],#detail-sheet.open')){body.classList.remove('lv-chrome-hidden');toast('Actualizando catálogo…');loadContent()}},{passive:true});
 window.LurvetaNavigation={openSearch,openHub};
 })();
+
+window.addEventListener('pageshow',e=>{if(e.persisted&&typeof ugContadorUC==='function')ugContadorUC()});
