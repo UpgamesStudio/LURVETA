@@ -35,3 +35,19 @@ html[data-lv-ui] body[data-lv-page="blogs"] .hoja .caja,html[data-lv-ui] body[da
 html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl p{color:var(--lv-muted)!important}
 html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl .p{background:var(--lv-accent)!important;color:var(--lv-ink)!important}
 html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl .s{color:var(--lv-text)!important;border-color:var(--lv-border)!important}
+
+/* Shared desktop navigation, without reducing the working area of chats, Post Studio or live playback. */
+html[data-lv-ui] .lv-shell-rail{display:none}
+@media(min-width:1100px){
+html[data-lv-ui] body.lv-shell-desktop .lv-shell-rail{position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:25;width:104px;padding:8px;display:grid;gap:4px;border:1px solid var(--lv-border);border-radius:25px;background:var(--lv-glass);box-shadow:var(--lv-shadow);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-sizing:border-box}
+html[data-lv-ui] .lv-shell-rail a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;border-radius:18px;color:var(--lv-muted);font:600 12px var(--lv-font);text-decoration:none}
+html[data-lv-ui] .lv-shell-rail a:hover{background:var(--lv-raised);color:var(--lv-accent)}
+html[data-lv-ui] .lv-shell-rail svg{width:22px;height:22px}
+html[data-lv-ui] body[data-lv-page="live"].lv-shell-desktop main{margin-left:max(136px,calc((100% - 1200px)/2));margin-right:16px;max-width:1200px;width:auto}
+}
+html[data-lv-ui] body[data-lv-page="landing"] .lp-brillo{white-space:normal}
+html[data-lv-ui] body[data-lv-page="landing"] .lp-h1{overflow-wrap:normal}
+html[data-lv-ui] body[data-lv-page="live"] .modal-bg .modal{background:var(--lv-surface);color:var(--lv-text);border-color:var(--lv-border);border-radius:var(--lv-radius)}
+html[data-lv-ui] body[data-lv-page="live"] .btn-live{border-radius:var(--lv-radius-sm)}
+html[data-lv-ui] body[data-lv-page="blogs"] .nav button.on{background:rgba(var(--lv-accent-rgb),.12);color:var(--lv-accent)}
+@media print{.lv-shell-rail{display:none!important}}
