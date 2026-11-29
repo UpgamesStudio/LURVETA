@@ -18,8 +18,8 @@ app.get('/seo/sitemap.xml', async (req, res) => {
             const dia = f => (f ? new Date(f) : new Date()).toISOString().slice(0, 10);
             const url = (loc, lastmod, freq, prio) => `<url><loc>${xmlEsc(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}<changefreq>${freq}</changefreq><priority>${prio}</priority></url>`;
             return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + [
-                // Portada = la biblioteca. /public/biblioteca.html es solo un puente hacia aquí: no va en el sitemap
-                url('https://lurveta.com/', dia(items[0]?.createdAt), 'hourly', '1.0'),
+                // Landing canónica; la biblioteca consolida sus señales en la raíz y no se incluye.
+                url('https://lurveta.com/', null, 'hourly', '1.0'),
                 url(`${SITIO}/live.html`, null, 'hourly', '0.8'),
                 // Páginas por juego y por tema (public/j/…): mismas reglas que scripts/generar-paginas.js
                 ...Seo.grupos(await datosPaginasSeo()).map(g => url(Seo.urlGrupo(g), dia(g.items.reduce((m, it) => (it.fecha > m ? it.fecha : m), '')), 'daily', '0.8')),
@@ -29,6 +29,7 @@ app.get('/seo/sitemap.xml', async (req, res) => {
                 // Perfiles: su página estática (public/u/…), generada en la misma acción diaria
                 ...[...autores].map(([u, f]) => url(Seo.usuarioValido(u) ? Seo.urlPerfil(u) : `${SITIO}/perfil-publico.html?usuario=${encodeURIComponent(u)}`, dia(f), 'weekly', '0.5')),
                 url(`${SITIO}/terminos_condiciones.html`, null, 'monthly', '0.2'),
+                url(`${SITIO}/blog.html`, null, 'weekly', '0.7'),
                 url(`${SITIO}/blogs-guia.html`, null, 'monthly', '0.4'),
                 url(`${SITIO}/politica-privacidad.html`, null, 'monthly', '0.2'),
             ].join('\n') + '\n</urlset>\n';
