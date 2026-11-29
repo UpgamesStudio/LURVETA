@@ -96,7 +96,15 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     await p.locator('#new-view [data-ugn="siguiendo"]').click(); await espera(400);
     C.prueba('«Siguiendo» sin entradas (o sin sesión) muestra un aviso claro', await p.evaluate(() => !!document.querySelector('#new-view .editorial-empty')));
 
-    // Perfil
+    // Regresión del tema y separación entre sitio y categoría.
+  const temasNota = await p.locator('#editorial-composer select[name="tematica"] option').count();
+  C.prueba('Blogs: temáticas independientes del sitio de autor', temasNota >= 10);
+  await p.evaluate(() => window.LurvetaAppearance.set('claro'));
+  const editorialClaro = await p.evaluate(() => ({modo:document.documentElement.dataset.modo, bg:getComputedStyle(document.querySelector('#editorial-composer')).backgroundColor, esquema:getComputedStyle(document.querySelector('#editorial-composer select')).colorScheme}));
+  C.prueba('Blogs aplica el tema claro también al formulario', editorialClaro.modo==='claro' && editorialClaro.bg==='rgb(255, 255, 255)' && editorialClaro.esquema==='light', JSON.stringify(editorialClaro));
+  await p.evaluate(() => window.LurvetaAppearance.set('oscuro'));
+  
+  // Perfil
     await p.locator('#bottom-nav .nav-tab[data-tab="profile"]').click(); await espera(900);
     const pf = await p.evaluate(() => ({ accesos: [...document.querySelectorAll('#profile-view .pf-acceso b')].map(x => x.textContent), tabs: [...document.querySelectorAll('#pf-tabs .perfil-tab')].map(x => x.textContent.trim()), logros: !!document.querySelector('[data-pftab="logros"], #pf-tab-logros') }));
     C.prueba('perfil: accesos Favoritos · Ganancias · Economía', JSON.stringify(pf.accesos) === JSON.stringify(['Favoritos', 'Ganancias', 'Economía']), JSON.stringify(pf));

@@ -190,19 +190,23 @@
     return true;
   }
 
-  async function misSitios() {
-    if (!ugSesion()) return [];
-    if (!sitios) {
+  const tituloSitio = b => /^upgames\s+news$/i.test(String(b.titulo || '').trim()) ? 'Mi sitio editorial' : b.titulo;
+  async function misSitios(actualizar = false) {
+    if (!ugSesion()) { sitios = null; return []; }
+    if (!sitios || actualizar) {
       const d = await api('/blogs/mios');
       sitios = d.blogs.filter(b => b.estado === 'activo' && b.visibilidad === 'publico');
     }
     const eleccion = compositor.elements.blog.value;
-    compositor.elements.blog.innerHTML = sitios.length ? sitios.map(b => `<option value="${b.id}">${esc(b.titulo)}</option>`).join('')
+    compositor.elements.blog.innerHTML = sitios.length ? sitios.map(b => `<option value="${b.id}">${esc(tituloSitio(b))}</option>`).join('')
       : '<option value="">Crea un sitio público</option>';
     if (sitios.some(b => b.id === eleccion)) compositor.elements.blog.value = eleccion;
+    const gestionar = $('#editorial-manage-site');
+    if (gestionar) { gestionar.href = compositor.elements.blog.value ? './blog.html?vista=ajustes&sitio=' + encodeURIComponent(compositor.elements.blog.value) : './blog.html?crear=1'; gestionar.textContent = compositor.elements.blog.value ? 'Gestionar sitio' : 'Crear sitio'; }
     return sitios;
   }
 
+  compositor.elements.blog.addEventListener('change', () => { const a = $('#editorial-manage-site'); if (a) a.href = './blog.html?vista=ajustes&sitio=' + encodeURIComponent(compositor.elements.blog.value); });
   function mensajeCompositor(t, crear) {
     const el = $('#editorial-compose-status');
     el.textContent = t; el.hidden = !t;
@@ -233,11 +237,11 @@
     if (publicar.disabled) return;
     publicar.disabled = true; mensajeCompositor('');
     try {
-      if (!(await misSitios()).length) return mensajeCompositor('Necesitas un sitio público como identidad editorial.', true);
+      if (!(await misSitios(true)).length) return mensajeCompositor('Necesitas un sitio público como identidad editorial.', true);
       const f = Object.fromEntries(new FormData(compositor));
       const imagenes = f.imagenes.split('\n').map(x => x.trim()).filter(Boolean);
       const enlace = f.url ? { url: f.url, titulo: f.titulo, descripcion: f.descripcion, imagen: f.imagen } : null;
-      await api('/blogs/comunidad/notas', 'POST', { blog: f.blog, texto: f.texto, imagenes, video: f.video.trim(), enlace, etiquetas: f.etiquetas, alcance: f.alcance });
+      await api('/blogs/comunidad/notas', 'POST', { blog: f.blog, texto: f.texto, imagenes, video: f.video.trim(), enlace, etiquetas: [f.tematica, f.etiquetas].filter(Boolean).join(', ').slice(0, 220), alcance: f.alcance });
       compositor.reset();
       estados.clear();
       elegir('recientes', '');
@@ -261,6 +265,7 @@
     if (tema) u.searchParams.set('tema', tema); else u.searchParams.delete('tema');
     if (consulta) u.searchParams.set('qEditorial', consulta); else u.searchParams.delete('qEditorial');
     history.replaceState(history.state, '', u);
+    else misSitios(true).catch(e => mensajeCompositor(e.message));
     if (estado().cargado) pintar(); else cargar();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -480,9 +485,9 @@
       return;
     }
     if (a === 'republicar') {
-      const mios = await misSitios();
+      const mios = await misSitios(true);
       if (!mios.length) { mensajeCompositor('Crea un sitio público para republicar.', true); return aviso('Elige una identidad editorial en Mis blogs.'); }
-      return miniFormulario('Republicar', `<label>Publicar como <select name="blog">${mios.map(b => `<option value="${b.id}">${esc(b.titulo)}</option>`).join('')}</select></label>
+      return miniFormulario('Republicar', `<label>Publicar como <select name="blog">${mios.map(b => `<option value="${b.id}">${esc(tituloSitio(b))}</option>`).join('')}</select></label>
         <label>Comentario opcional <textarea name="texto" maxlength="500" rows="3"></textarea></label>`, 'Republicar', async f => {
         await api(`/blogs/comunidad/publicaciones/${e.original?.id || id}/republicar`, 'POST', f);
         estados.clear(); elegir('recientes'); aviso('Publicación compartida.');
@@ -564,7 +569,7 @@
       abierto = true;
       $('#editorial-muted').hidden = !ugSesion();
       $('#editorial-demo').hidden = !['localhost', '127.0.0.1'].includes(location.hostname);
-      misSitios().then(l => { if (ugSesion() && !l.length) mensajeCompositor('Crea un sitio para publicar como autor.', true); }).catch(e => mensajeCompositor(e.message));
+      misSitios(true).then(l => { if (ugSesion() && !l.length) mensajeCompositor('Crea un sitio para publicar como autor.', true); }).catch(e => mensajeCompositor(e.message));
       api('/blogs/temas').then(d => { tematicas = d.TEMATICAS || []; pintar(); }).catch(() => {});
       api('/blogs/descubrir').then(d => { recomendaciones = d.secciones; pintar(); }).catch(() => {});
       abrirDesdeUrl(true);

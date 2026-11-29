@@ -65,13 +65,18 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     }
   }
 
-  // La portada rotativa (#hero-carousel) se retiró del inicio con el diseño Mosaico (commit b9b9438: «sin la portada
-  // rotativa») y no aparece en otra vista: sus gestos y su aspecto ya no se pueden probar en pantalla. Se comprueba
-  // que siga oculta; si vuelve a mostrarse, hay que recuperar aquí las pruebas de deslizar, tocar y diseño.
-  C.seccion('Inicio: portada rotativa retirada y filas retiradas');
-  await p.evaluate(() => { for (let i = 0; i < 3; i++) render(todosLosItems); });   // repintados, como al filtrar
-  await espera(800); await p.evaluate(() => scrollTo(0, 0)); await espera(300);
-  C.prueba('la portada rotativa no se muestra en el inicio (diseño Mosaico)', await p.evaluate(() => { const c = document.getElementById('hero-carousel'); return !c || getComputedStyle(c).display === 'none'; }));
+  // El usuario solicitó restaurar el carrusel, no ocultarlo. Verificar la interacción real.
+  C.seccion('Inicio: portada rotativa restaurada');
+  await p.evaluate(() => { for (let i = 0; i < 3; i++) render(todosLosItems); });
+  await espera(800);
+  const hero = await p.evaluate(() => { const c = document.getElementById('hero-carousel'); return {visible: !!c && getComputedStyle(c).display !== 'none', slides: c?.querySelectorAll('.hero-slide').length || 0}; });
+  C.prueba('la portada rotativa se muestra con varias publicaciones', hero.visible && hero.slides >= 2, JSON.stringify(hero));
+  if(hero.visible && hero.slides >= 2) {
+    await p.evaluate(() => { heroGoTo(1); });
+    await espera(700);
+    const h = await p.evaluate(() => ({indice:heroIdx, id:heroItems[heroIdx]?._id, visible:document.querySelectorAll('#hero-carousel .hero-slide').length}));
+    C.prueba('el carrusel navega a otra publicación válida', h.indice === 1 && !!h.id && h.visible >= 2, JSON.stringify(h));
+  }
   const filasTit = await p.evaluate(() => [...document.querySelectorAll('.ugx-fila h2, .section-title')].map(e => e.textContent.trim()).join(' | '));
   C.prueba('ya no hay fila «Continúa donde lo dejaste»', !/contin[uú]a donde/i.test(filasTit), filasTit);
   C.prueba('ya no hay fila «Para Android»', !/para android/i.test(filasTit), filasTit);

@@ -141,3 +141,37 @@ html[data-lv-ui] body[data-lv-page="library"] #hero-carousel .hero-title{color:#
 html[data-lv-ui] body[data-lv-page="library"] #hero-carousel .hero-cta{background:#71edba!important;color:#08231a!important}
 }
 @media print{html[data-lv-ui] .lv-global-mode{display:none!important}}
+
+/* Theme regression hotfix: local component tokens, never invert images or remove controls. */
+@media screen {
+html[data-lv-ui][data-tema] #profile-view .pf2-cover {mask-image:none!important;-webkit-mask-image:none!important;mask-composite:add!important;-webkit-mask-composite:source-over!important;border-radius:0!important}
+html[data-lv-ui][data-tema] #profile-view .pf-amb {display:none!important}
+html[data-lv-ui][data-tema] #profile-view :is(#pf-tabs,.hist-subnav,.pf-menu) {background:var(--lv-glass)!important;border-color:var(--lv-border)!important;box-shadow:var(--lv-shadow)!important}
+html[data-lv-ui][data-tema] #profile-view :is(#pf-tabs .perfil-tab,.hist-subnav-tab) {color:var(--lv-muted)!important}
+html[data-lv-ui][data-tema] #profile-view :is(#pf-tabs .perfil-tab.active,.hist-subnav-tab.active) {background:var(--lv-accent)!important;color:var(--lv-ink)!important}
+html[data-lv-ui][data-tema] #profile-view :is(.pf2-stat,.pf2-stats) {border-color:var(--lv-border)!important}
+html[data-lv-ui][data-tema] #profile-view .pf2-avatar {border-color:var(--lv-surface)!important}
+html[data-lv-ui][data-tema] #profile-view .pf-menu button {color:var(--lv-text)!important}
+html[data-lv-ui][data-tema] #profile-view .pf-menu .peligro {color:var(--lv-danger)!important}
+html[data-lv-ui][data-modo="claro"][data-tema] #profile-view {--v6-glass:var(--lv-surface);--v6-glass-2:var(--lv-raised);--v6-bd:var(--lv-border);--v6-g:var(--lv-accent);--v6-ink:var(--lv-ink);--v6-hi:inset 0 1px 0 #fff}
+html[data-lv-ui][data-modo="claro"][data-tema] #profile-view .pf-pill.oro {color:#80520a!important;background:#fff4d4!important;border-color:#d9bb70!important}
+html[data-lv-ui][data-modo="claro"][data-tema] #profile-view .ugs-ins span {color:var(--lv-text)!important;background:var(--lv-raised)!important;border-color:var(--lv-border)!important;text-shadow:none!important}
+html[data-lv-ui][data-modo="claro"][data-tema] #profile-view #pf-btn-publicar {background:var(--lv-accent)!important;color:var(--lv-ink)!important}
+html[data-lv-ui][data-modo="claro"][data-tema] #profile-view .pf-acceso ion-icon {color:var(--lv-accent)!important}
+html[data-lv-ui][data-tema] body[data-tab="new"] #app-header .hdr-logo {background:url(icons/logo-lurveta.svg) left center/contain no-repeat!important;width:clamp(92px,25vw,136px)!important;min-width:92px!important}
+html[data-lv-ui][data-modo="claro"][data-tema] body[data-tab="new"] #app-header .hdr-logo {filter:brightness(.28) saturate(.6)}
+html[data-lv-ui][data-modo="claro"][data-tema] #app-header #hdr-uc {color:#80520a!important;background:#fff4d4!important;border-color:#d9bb70!important}
+html[data-lv-ui][data-modo="claro"][data-tema] #app-header #hdr-uc :is(b,small) {color:#80520a!important}
+html[data-lv-ui] #new-view {--ed-text:var(--lv-text);--ed-muted:var(--lv-muted);--ed-accent:var(--lv-accent);--ed-bg:var(--lv-bg);--ed-card:var(--lv-surface);--ed-line:var(--lv-border);--ed-serif:Georgia,'Times New Roman',serif}
+html[data-lv-ui] #new-view .editorial-masthead {background:var(--lv-aurora);border-color:var(--lv-border)}
+html[data-lv-ui] #new-view .editorial-nav [aria-current] {background:rgba(var(--lv-accent-rgb),.12);border-color:var(--lv-border);color:var(--lv-accent)}
+html[data-lv-ui] #new-view .editorial-primary {background:var(--lv-accent);color:var(--lv-ink);border-color:var(--lv-accent)}
+html[data-lv-ui] #new-view .editorial-avatar:not(img) {background:var(--lv-raised);color:var(--lv-accent)}
+html[data-lv-ui] #new-view :is(input,select,textarea) {color-scheme:inherit;background:var(--lv-surface);color:var(--lv-text);border-color:var(--lv-border)}
+html[data-lv-ui][data-modo="claro"] #new-view :is(input,select,textarea) {color-scheme:light}
+html[data-lv-ui] #new-view .editorial-compose-actions .editorial-select {min-width:0;flex:1 1 135px;align-items:flex-start;flex-direction:column}
+html[data-lv-ui] #new-view .editorial-select select {width:100%;max-width:none;min-height:40px}
+html[data-lv-ui] #new-view .editorial-empty {color:var(--lv-muted)}
+html[data-lv-ui] #new-view .editorial-dialog {background:var(--lv-surface);color:var(--lv-text)}
+html[data-lv-ui] #new-view #editorial-toast {color:var(--lv-text)}
+}
