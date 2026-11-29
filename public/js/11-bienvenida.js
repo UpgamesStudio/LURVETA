@@ -9,10 +9,17 @@
 //     (y cierra la sesión si la hay).
 (function ugAceptacionLegal() {
   // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
-  const TERMINOS_VERSION = 'T8.4-P4.3';
+  const TERMINOS_VERSION = 'T8.4-P4.4';
   const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
   const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
   const LANDING = '/';
+  const destino = (() => {
+    const v = new URLSearchParams(location.search).get('legal_destino') || '';
+    if (!/^\.\/((public\/[\w.-]+\.html)?(\?[\w=&%.~+-]*)?)$/.test(v) || /[?&](volver|login|registro|reset_token|verif|legal_destino)(=|&|$)/.test(v)) return null;
+    const url = new URL(v, location.origin + '/');
+    return url.origin === location.origin && url.pathname !== '/public/biblioteca.html' ? url.href : null;
+  })();
+  const continuar = () => { if (destino && sesion()) location.replace(destino); };
   window.ugAbrirBienvenida = () => { location.href = LANDING; };   // «Descubre Lurveta» (guía) abre la landing
   window.UG_LEGAL_ABIERTO = false;
   if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || '')) return;
@@ -33,17 +40,25 @@
   const sesion = () => { const token = LS.get('token'), usuario = LS.get('user_admin'); return token && usuario ? { token, usuario } : null; };
   const marcaInvitado = () => LS.getJSON(K_INV)?.v === TERMINOS_VERSION;
   const marcaSesion = (s, h) => { const m = LS.getJSON(K_SES); return !!m && m.v === TERMINOS_VERSION && m.u === s.usuario && m.s === h; };
-  const api = (s, opts = {}) => fetch(`${API_URL}/legal/aceptacion`, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.token}`, ...(opts.headers || {}) } });
+  // Incluye la lectura de la respuesta en el plazo; no dejar la interfaz ocupada indefinidamente.
+  const api = async (s, opts = {}) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const r = await fetch(`${API_URL}/legal/aceptacion`, { ...opts, cache: 'no-store', signal: controller.signal, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.token}`, ...(opts.headers || {}) } });
+      return { r, d: await r.json().catch(() => ({})) };
+    } finally { clearTimeout(timer); }
+  };
 
   async function decidir() {
     const s = sesion();
     if (!s) { if (!marcaInvitado()) mostrar(null, ''); return; }
     const h = await huella(s.token);
-    if (marcaSesion(s, h)) return;
+    if (marcaSesion(s, h)) { continuar(); return; }
     // Sin marca en este navegador (datos borrados, otra pestaña…): el servidor sabe si esta sesión ya aceptó
     try {
-      const r = await api(s), d = await r.json().catch(() => ({}));
-      if (r.ok && d.aceptada && d.version === TERMINOS_VERSION) { LS.setJSON(K_SES, { v: TERMINOS_VERSION, u: s.usuario, s: h, f: d.fecha }); return; }
+      const { r, d } = await api(s);
+      if (r.ok && d.aceptada && d.version === TERMINOS_VERSION && sesion()?.token === s.token) { LS.setJSON(K_SES, { v: TERMINOS_VERSION, u: s.usuario, s: h, f: d.fecha }); continuar(); return; }
     } catch (_) {}
     if (sesion()?.token === s.token) mostrar(s, h);
   }
@@ -108,21 +123,21 @@
         if (sesion()?.token !== s.token) { location.reload(); return; }   // la sesión cambió en otra pestaña
         ocupado = true; si.setAttribute('aria-busy', 'true'); avisar('Registrando tu aceptación…');
         try {
-          const r = await api(s, { method: 'POST', body: JSON.stringify({ version: TERMINOS_VERSION, acepto: true }) });
-          const d = await r.json().catch(() => ({}));
+          const { r, d } = await api(s, { method: 'POST', body: JSON.stringify({ version: TERMINOS_VERSION, acepto: true }) });
           if (!r.ok || !d.success) {
             ocupado = false; si.removeAttribute('aria-busy');
             if (d.code === 'VERSION_DESACTUALIZADA') { avisar('Los documentos se actualizaron. Recargando…', 'error'); setTimeout(() => location.reload(), 1200); return; }
             avisar(d.error || 'No pudimos registrar tu aceptación. Reintenta.', 'error'); return;
           }
+          if (sesion()?.token !== s.token) { location.reload(); return; }
           LS.setJSON(K_SES, { v: TERMINOS_VERSION, u: s.usuario, s: h, f: d.fecha || fecha });
         } catch (_) {
           ocupado = false; si.removeAttribute('aria-busy');
-          avisar('Sin conexión. Conéctate y vuelve a tocar «Aceptar y continuar».', 'error'); return;
+          avisar('No se pudo conectar a tiempo. Vuelve a tocar «Aceptar y continuar».', 'error'); return;
         }
       }
       LS.set('upgames_terms_v', TERMINOS_VERSION);   // compatibilidad: la guía de inicio lo usa como «ya pasó la bienvenida»
-      cerrar(() => window.dispatchEvent(new CustomEvent('ug:legal-aceptado', { detail: { version: TERMINOS_VERSION, cuenta: !!s } })));
+      cerrar(() => { window.dispatchEvent(new CustomEvent('ug:legal-aceptado', { detail: { version: TERMINOS_VERSION, cuenta: !!s } })); if (s) continuar(); });
     }
     function rechazar() {
       if (ocupado) return;
@@ -149,7 +164,8 @@
     // Aceptó en otra pestaña con la misma sesión: este banner sobra
     function otraPestana(e) {
       if (e.key !== K_SES && e.key !== K_INV) return;
-      if (s ? marcaSesion(s, h) : marcaInvitado()) cerrar();
+      if (s && sesion()?.token !== s.token) { location.reload(); return; }
+      if (s ? marcaSesion(s, h) : marcaInvitado()) cerrar(() => { window.dispatchEvent(new CustomEvent('ug:legal-aceptado', { detail: { version: TERMINOS_VERSION, cuenta: !!s } })); if (s) continuar(); });
     }
     addEventListener('storage', otraPestana);
 
