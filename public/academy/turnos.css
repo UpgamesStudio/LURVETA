@@ -66,7 +66,8 @@
 .ac-tt-nav { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .ac-tt-nav .ac-btn.pri { min-width: 150px; }
 .ac-tt-nav .ac-btn.pri.fin { min-width: 190px; }
-.ac-tt-pie { margin-top: 18px; font-size: 12.5px; color: var(--lv-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ac-tt-pie { margin-top: 18px; font-size: 12.5px; line-height: 1.6; color: var(--lv-muted); }
+.ac-tt-pie .ac-btn { display: inline-flex; vertical-align: middle; min-height: 32px; }
 @media (max-width: 899px) {
   .ac-tt-nav { position: sticky; z-index: 30; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 8px; border-radius: 20px; border: 1px solid var(--ac-line);
     background: var(--lv-glass); box-shadow: var(--lv-shadow); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); }

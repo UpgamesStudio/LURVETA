@@ -96,7 +96,7 @@
         return `<div class="tz-marco${i === p.pila.length - 1 ? ' top' : ''}"><small>${fr.f === '<module>' ? 'Programa principal' : `${esc(fr.f)}()`}</small>${vars.length ? vars.map(([n, [t, v]]) => {
           const estado = !antes || !antes[n] ? (antes ? 'nueva' : '') : antes[n][1] !== v ? 'cambia' : '';
           return `<div class="tz-var ${estado}"><span class="n">${esc(n)}</span><span class="t">${esc(t)}</span><span class="v">${esc(v)}</span></div>`;
-        }).join('') : '<span class="tz-vacio">sin variables todavía</span>'}${p.ev === 'return' && i === p.pila.length - 1 ? `<div class="tz-ret">devuelve ${esc(p.ret)}</div>` : ''}</div>`;
+        }).join('') : '<span class="tz-vacio">sin variables todavía</span>'}${p.ev === 'return' && i === p.pila.length - 1 && fr.f !== '<module>' ? `<div class="tz-ret">devuelve ${esc(p.ret)}</div>` : ''}</div>`;
       }).join('');
       out.textContent = datos.salida.slice(0, p.out) || '';
       txt.textContent = describir(p, prev, lineas, datos);
