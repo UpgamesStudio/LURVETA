@@ -1,0 +1,3370 @@
+{
+  "formato": "lurveta-academy@1",
+  "curso": {
+    "slug": "python-professional",
+    "prueba": true,
+    "lenguaje": "python",
+    "titulo": "Python Professional: de cero a desarrollador avanzado",
+    "subtitulo": "Aprende Python mediante proyectos, ejercicios y explicaciones guiadas.",
+    "descripcion": "Curso en desarrollo. Módulo 1 disponible para revisión: fundamentos de Python. Los módulos posteriores aún no están incluidos.",
+    "tecnologias": [
+      "Python",
+      "Backend",
+      "Automatización"
+    ],
+    "dificultad": "inicial",
+    "duracionHoras": 60,
+    "aprenderas": [
+      "Escribir programas básicos",
+      "Usar variables, operaciones y entrada de datos",
+      "Depurar errores comunes"
+    ],
+    "objetivos": [
+      "Programar con autonomía en Python",
+      "Construir proyectos progresivos"
+    ],
+    "requisitos": [],
+    "niveles": [
+      {
+        "id": "fundamentos",
+        "nombre": "Fundamentos"
+      },
+      {
+        "id": "intermedio",
+        "nombre": "Intermedio"
+      },
+      {
+        "id": "avanzado",
+        "nombre": "Avanzado"
+      },
+      {
+        "id": "profesional",
+        "nombre": "Profesional"
+      }
+    ],
+    "leccionesGratis": 3,
+    "certificacion": {
+      "notaMinima": 80,
+      "proyectoFinal": true,
+      "proyectosModulo": "entregados",
+      "leccionesMin": 100
+    },
+    "proyectoFinal": {
+      "titulo": "Aplicación profesional en Python",
+      "enunciado": "Pendiente de diseño de los módulos posteriores. No publicar todavía.",
+      "criterios": [
+        "Arquitectura clara",
+        "Pruebas automáticas",
+        "Documentación"
+      ]
+    },
+    "identidad": {
+      "glifo": "py"
+    }
+  },
+  "modulos": [
+    {
+      "clave": "m01",
+      "nivel": "fundamentos",
+      "titulo": "Fundamentos de Python",
+      "descripcion": "Diez sesiones de iniciación, 150 minutos estimados, desde algoritmos hasta depuración y entrada de datos.",
+      "proyecto": {
+        "titulo": "Calculadora de pedido",
+        "enunciado": "Construye un programa que lea, en este orden, nombre del cliente, precio unitario entero no negativo y cantidad entera no negativa. Calcula subtotal, descuento fijo de 10 por ciento y total. Muestra cuatro líneas: Cliente: seguido del nombre; Subtotal: seguido del subtotal; Descuento: seguido del descuento; Total: seguido del total. Usa operaciones aritméticas, variables descriptivas y print. Supón entradas válidas. Entrega código y evidencia de tres casos: pedido normal, cantidad cero y precio cero. No necesitas condicionales.",
+        "criterios": [
+          "Lee los tres datos en orden y convierte los números (20%)",
+          "Calcula subtotal, descuento y total correctamente (35%)",
+          "Salida clara con cuatro líneas (20%)",
+          "Nombres descriptivos y comentario útil (10%)",
+          "Evidencia de tres casos incluyendo ceros (15%)"
+        ]
+      },
+      "evaluacion": {
+        "titulo": "Evaluación de fundamentos",
+        "notaAprobar": 70,
+        "intentosMax": 3,
+        "minutos": 25,
+        "esperaMin": 30,
+        "preguntas": [
+          {
+            "id": "m01q01",
+            "enunciado": "Un algoritmo para calcular un total necesita primero conocer…",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "Los datos de entrada"
+              },
+              {
+                "id": "b",
+                "texto": "El resultado sin datos"
+              },
+              {
+                "id": "c",
+                "texto": "El color de la consola"
+              }
+            ],
+            "respuesta": "a",
+            "explicacion": "Respuesta correcta: Los datos de entrada.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q02",
+            "enunciado": "¿Cuál es una salida observable?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "Una variable nunca mostrada"
+              },
+              {
+                "id": "b",
+                "texto": "El texto mostrado por print"
+              },
+              {
+                "id": "c",
+                "texto": "Un comentario"
+              }
+            ],
+            "respuesta": "b",
+            "explicacion": "Respuesta correcta: El texto mostrado por print.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q03",
+            "enunciado": "¿Qué acción permite comprobar una edición?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "Ejecutar el código actualizado"
+              },
+              {
+                "id": "b",
+                "texto": "Renombrar el curso"
+              },
+              {
+                "id": "c",
+                "texto": "Cambiar el tema"
+              }
+            ],
+            "respuesta": "a",
+            "explicacion": "Respuesta correcta: Ejecutar el código actualizado.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q04",
+            "enunciado": "¿Qué distingue Python en los identificadores?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "Solo números"
+              },
+              {
+                "id": "b",
+                "texto": "Nada"
+              },
+              {
+                "id": "c",
+                "texto": "Mayúsculas y minúsculas"
+              }
+            ],
+            "respuesta": "c",
+            "explicacion": "Respuesta correcta: Mayúsculas y minúsculas.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q05",
+            "enunciado": "Tras saldo = 6 y saldo = saldo + 4, ¿cuál es el valor?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "4"
+              },
+              {
+                "id": "b",
+                "texto": "6"
+              },
+              {
+                "id": "c",
+                "texto": "10"
+              }
+            ],
+            "respuesta": "c",
+            "explicacion": "Respuesta correcta: 10.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q06",
+            "enunciado": "¿Qué expresión calcula tres artículos de precio p?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "3 * p"
+              },
+              {
+                "id": "b",
+                "texto": "p / 3"
+              },
+              {
+                "id": "c",
+                "texto": "3 + p"
+              }
+            ],
+            "respuesta": "a",
+            "explicacion": "Respuesta correcta: 3 * p.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q07",
+            "enunciado": "¿Qué mejora la legibilidad de un cálculo?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "Nombres aleatorios"
+              },
+              {
+                "id": "b",
+                "texto": "Eliminar espacios entre palabras de texto"
+              },
+              {
+                "id": "c",
+                "texto": "Nombres descriptivos"
+              }
+            ],
+            "respuesta": "c",
+            "explicacion": "Respuesta correcta: Nombres descriptivos.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q08",
+            "enunciado": "¿Qué muestra print(1, 2, sep=\":\")?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "1:2"
+              },
+              {
+                "id": "b",
+                "texto": "1 2"
+              },
+              {
+                "id": "c",
+                "texto": "12"
+              }
+            ],
+            "respuesta": "a",
+            "explicacion": "Respuesta correcta: 1:2.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q09",
+            "enunciado": "¿Qué muestra print(\"A\", end=\"!\")?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "A seguido de salto de línea"
+              },
+              {
+                "id": "b",
+                "texto": "!A"
+              },
+              {
+                "id": "c",
+                "texto": "A!"
+              }
+            ],
+            "respuesta": "c",
+            "explicacion": "Respuesta correcta: A!.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q10",
+            "enunciado": "¿Qué tipo tiene 4.5?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "float"
+              },
+              {
+                "id": "b",
+                "texto": "str"
+              },
+              {
+                "id": "c",
+                "texto": "int"
+              }
+            ],
+            "respuesta": "a",
+            "explicacion": "Respuesta correcta: float.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q11",
+            "enunciado": "¿Qué produce int(\"09\")?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "Un error"
+              },
+              {
+                "id": "b",
+                "texto": "09 como texto"
+              },
+              {
+                "id": "c",
+                "texto": "9"
+              }
+            ],
+            "respuesta": "c",
+            "explicacion": "Respuesta correcta: 9.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q12",
+            "enunciado": "¿Qué produce str(8) + \"2\"?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "10"
+              },
+              {
+                "id": "b",
+                "texto": "16"
+              },
+              {
+                "id": "c",
+                "texto": "82 como texto"
+              }
+            ],
+            "respuesta": "c",
+            "explicacion": "Respuesta correcta: 82 como texto.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q13",
+            "enunciado": "¿Cuánto vale (3 + 2) * 6?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "30"
+              },
+              {
+                "id": "b",
+                "texto": "15"
+              },
+              {
+                "id": "c",
+                "texto": "21"
+              }
+            ],
+            "respuesta": "a",
+            "explicacion": "Respuesta correcta: 30.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q14",
+            "enunciado": "¿Cuánto vale 23 % 7?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "2"
+              },
+              {
+                "id": "b",
+                "texto": "3"
+              },
+              {
+                "id": "c",
+                "texto": "7"
+              }
+            ],
+            "respuesta": "a",
+            "explicacion": "Respuesta correcta: 2.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q15",
+            "enunciado": "¿Cuál es un identificador válido?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "precio_unitario"
+              },
+              {
+                "id": "b",
+                "texto": "precio-unitario"
+              },
+              {
+                "id": "c",
+                "texto": "1precio"
+              }
+            ],
+            "respuesta": "a",
+            "explicacion": "Respuesta correcta: precio_unitario.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q16",
+            "enunciado": "¿Qué hace # dentro de \"a#b\"?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "Termina el programa"
+              },
+              {
+                "id": "b",
+                "texto": "Forma parte del texto"
+              },
+              {
+                "id": "c",
+                "texto": "Inicia un comentario"
+              }
+            ],
+            "respuesta": "b",
+            "explicacion": "Respuesta correcta: Forma parte del texto.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q17",
+            "enunciado": "¿Cómo sumar 1 a un entero leído?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "str(input()) + 1"
+              },
+              {
+                "id": "b",
+                "texto": "input() + 1"
+              },
+              {
+                "id": "c",
+                "texto": "int(input()) + 1"
+              }
+            ],
+            "respuesta": "c",
+            "explicacion": "Respuesta correcta: int(input()) + 1.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q18",
+            "enunciado": "Si input recibe 5 y luego 7 en dos llamadas, ¿qué valores devuelve?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "Un entero 57"
+              },
+              {
+                "id": "b",
+                "texto": "Una lista automática"
+              },
+              {
+                "id": "c",
+                "texto": "Dos textos: 5 y 7"
+              }
+            ],
+            "respuesta": "c",
+            "explicacion": "Respuesta correcta: Dos textos: 5 y 7.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q19",
+            "enunciado": "¿Qué error provoca 8 / 0?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "NameError"
+              },
+              {
+                "id": "b",
+                "texto": "ValueError"
+              },
+              {
+                "id": "c",
+                "texto": "ZeroDivisionError"
+              }
+            ],
+            "respuesta": "c",
+            "explicacion": "Respuesta correcta: ZeroDivisionError.",
+            "tipo": "opcion"
+          },
+          {
+            "id": "m01q20",
+            "enunciado": "¿Qué caso ayuda a detectar errores en una multiplicación de cantidades?",
+            "opciones": [
+              {
+                "id": "a",
+                "texto": "Solo repetir el mismo caso"
+              },
+              {
+                "id": "b",
+                "texto": "Cantidad cero"
+              },
+              {
+                "id": "c",
+                "texto": "No ejecutar"
+              }
+            ],
+            "respuesta": "b",
+            "explicacion": "Respuesta correcta: Cantidad cero.",
+            "tipo": "opcion"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "clave": "m01s01",
+          "orden": 1,
+          "titulo": "Pensar como programador",
+          "duracionMin": 15,
+          "resumen": "Un programa expresa instrucciones precisas para resolver un problema. Un algoritmo es el plan, no necesariamente código. Divide una tarea en entrada, proceso y salida. Python ejecuta las instrucciones en orden; la consola muestra resultados. Antes de escribir, predice qué ocurrirá.",
+          "objetivos": [
+            "Explicar pensar como programador",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 3.324,
+                "texto": "Bienvenido. Pensar como programador."
+              },
+              {
+                "ini": 3.324,
+                "fin": 9.018,
+                "texto": "Un programa expresa instrucciones precisas para resolver un problema. Un"
+              },
+              {
+                "ini": 9.018,
+                "fin": 14.08,
+                "texto": "algoritmo es el plan, no necesariamente código. Divide una tarea"
+              },
+              {
+                "ini": 14.08,
+                "fin": 19.221,
+                "texto": "en entrada, proceso y salida. Python ejecuta las instrucciones en"
+              },
+              {
+                "ini": 19.221,
+                "fin": 24.599,
+                "texto": "orden; la consola muestra resultados. Antes de escribir, predice qué"
+              },
+              {
+                "ini": 24.599,
+                "fin": 25.311,
+                "texto": "ocurrirá."
+              },
+              {
+                "ini": 25.311,
+                "fin": 30.279,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 30.279,
+                "fin": 32.093,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 32.093,
+                "fin": 36.388,
+                "texto": "La salida esperada es: Inicio, Proceso, Fin."
+              },
+              {
+                "ini": 36.388,
+                "fin": 41.639,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 41.639,
+                "fin": 46.412,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 46.412,
+                "fin": 47.287,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Pensar como programador.\nUn programa expresa instrucciones precisas para resolver un problema. Un algoritmo es el plan, no necesariamente código. Divide una tarea en entrada, proceso y salida. Python ejecuta las instrucciones en orden; la consola muestra resultados. Antes de escribir, predice qué ocurrirá.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: Inicio, Proceso, Fin.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 47.287,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Pensar como programador"
+                },
+                {
+                  "t": 3.324,
+                  "accion": "texto",
+                  "texto": "Un programa expresa instrucciones precisas para resolver un problema. Un algoritmo es el plan, no necesariamente código. Divide una tarea en entrada, proceso y salida. Python ejecuta las instrucciones en orden; la consola muestra resultados. Antes de escribir, predice qué ocurrirá."
+                },
+                {
+                  "t": 25.311,
+                  "accion": "codigo",
+                  "codigo": "print(\"Inicio\")\nprint(\"Proceso\")\nprint(\"Fin\")",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 32.093,
+                  "accion": "salida",
+                  "texto": "Inicio\nProceso\nFin"
+                },
+                {
+                  "t": 36.388,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\nUn programa expresa instrucciones precisas para resolver un problema. Un algoritmo es el plan, no necesariamente código. Divide una tarea en entrada, proceso y salida. Python ejecuta las instrucciones en orden; la consola muestra resultados. Antes de escribir, predice qué ocurrirá.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Pensar como programador.\n\nUn programa expresa instrucciones precisas para resolver un problema. Un algoritmo es el plan, no necesariamente código. Divide una tarea en entrada, proceso y salida. Python ejecuta las instrucciones en orden; la consola muestra resultados. Antes de escribir, predice qué ocurrirá.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: Inicio, Proceso, Fin.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "print(\"Inicio\")\nprint(\"Proceso\")\nprint(\"Fin\")",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\nInicio\nProceso\nFin\n```"
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s01e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Muestra Preparar, Ejecutar y Revisar en tres líneas. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Preparar\nEjecutar\nRevisar"
+                }
+              ],
+              "pistas": [
+                "Identifica el resultado y el orden de las líneas.",
+                "Usa print con los valores solicitados."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s01e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Muestra Entrada y Salida en ese orden. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Entrada\nSalida"
+                }
+              ],
+              "pistas": [
+                "Identifica el resultado y el orden de las líneas.",
+                "Usa print con los valores solicitados."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s01e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Muestra tres pasos para preparar té: Agua, Calentar, Servir. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Agua\nCalentar\nServir"
+                }
+              ],
+              "pistas": [
+                "Identifica el resultado y el orden de las líneas.",
+                "Usa print con los valores solicitados."
+              ]
+            },
+            {
+              "id": "m01s01p1",
+              "enunciado": "¿Qué es un algoritmo?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Un tipo de pantalla"
+                },
+                {
+                  "id": "b",
+                  "texto": "Una secuencia de pasos para resolver un problema"
+                },
+                {
+                  "id": "c",
+                  "texto": "Un archivo de audio"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: Una secuencia de pasos para resolver un problema.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s01p2",
+              "enunciado": "¿Qué representa la salida?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "El teclado"
+                },
+                {
+                  "id": "b",
+                  "texto": "La instrucción inicial"
+                },
+                {
+                  "id": "c",
+                  "texto": "El resultado del proceso"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: El resultado del proceso.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s01p3",
+              "enunciado": "¿Qué conviene hacer antes de programar?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Elegir colores"
+                },
+                {
+                  "id": "b",
+                  "texto": "Borrar la consola"
+                },
+                {
+                  "id": "c",
+                  "texto": "Entender el problema"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: Entender el problema.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s01p4",
+              "enunciado": "¿En qué orden se ejecutan estas instrucciones simples?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Al azar"
+                },
+                {
+                  "id": "b",
+                  "texto": "De abajo hacia arriba"
+                },
+                {
+                  "id": "c",
+                  "texto": "De arriba hacia abajo"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: De arriba hacia abajo.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        },
+        {
+          "clave": "m01s02",
+          "orden": 2,
+          "titulo": "Python y su entorno",
+          "duracionMin": 15,
+          "resumen": "Python es un lenguaje de propósito general. El editor contiene el código fuente; el intérprete lo ejecuta y la consola muestra la salida o errores. Academy ejecuta Python en el navegador. Editar no equivale a ejecutar: vuelve a ejecutar después de cada cambio. Las comillas delimitan texto y los paréntesis delimitan argumentos de print.",
+          "objetivos": [
+            "Explicar python y su entorno",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 2.943,
+                "texto": "Bienvenido. Python y su entorno."
+              },
+              {
+                "ini": 2.943,
+                "fin": 7.665,
+                "texto": "Python es un lenguaje de propósito general. El editor contiene"
+              },
+              {
+                "ini": 7.665,
+                "fin": 11.853,
+                "texto": "el código fuente; el intérprete lo ejecuta y la consola"
+              },
+              {
+                "ini": 11.853,
+                "fin": 16.194,
+                "texto": "muestra la salida o errores. Academy ejecuta Python en el"
+              },
+              {
+                "ini": 16.194,
+                "fin": 21.296,
+                "texto": "navegador. Editar no equivale a ejecutar: vuelve a ejecutar después"
+              },
+              {
+                "ini": 21.296,
+                "fin": 25.941,
+                "texto": "de cada cambio. Las comillas delimitan texto y los paréntesis"
+              },
+              {
+                "ini": 25.941,
+                "fin": 28.226,
+                "texto": "delimitan argumentos de print."
+              },
+              {
+                "ini": 28.226,
+                "fin": 33.194,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 33.194,
+                "fin": 35.008,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 35.008,
+                "fin": 39.702,
+                "texto": "La salida esperada es: Hola, Python, 2026."
+              },
+              {
+                "ini": 39.702,
+                "fin": 44.953,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 44.953,
+                "fin": 49.726,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 49.726,
+                "fin": 50.601,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Python y su entorno.\nPython es un lenguaje de propósito general. El editor contiene el código fuente; el intérprete lo ejecuta y la consola muestra la salida o errores. Academy ejecuta Python en el navegador. Editar no equivale a ejecutar: vuelve a ejecutar después de cada cambio. Las comillas delimitan texto y los paréntesis delimitan argumentos de print.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: Hola, Python, 2026.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 50.601,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Python y su entorno"
+                },
+                {
+                  "t": 2.943,
+                  "accion": "texto",
+                  "texto": "Python es un lenguaje de propósito general. El editor contiene el código fuente; el intérprete lo ejecuta y la consola muestra la salida o errores. Academy ejecuta Python en el navegador. Editar no equivale a ejecutar: vuelve a ejecutar después de cada cambio. Las comillas delimitan texto y los paréntesis delimitan argumentos de print."
+                },
+                {
+                  "t": 28.226,
+                  "accion": "codigo",
+                  "codigo": "print(\"Hola, Python\")\nprint(2026)",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 35.008,
+                  "accion": "salida",
+                  "texto": "Hola, Python\n2026"
+                },
+                {
+                  "t": 39.702,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\nPython es un lenguaje de propósito general. El editor contiene el código fuente; el intérprete lo ejecuta y la consola muestra la salida o errores. Academy ejecuta Python en el navegador. Editar no equivale a ejecutar: vuelve a ejecutar después de cada cambio. Las comillas delimitan texto y los paréntesis delimitan argumentos de print.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Python y su entorno.\n\nPython es un lenguaje de propósito general. El editor contiene el código fuente; el intérprete lo ejecuta y la consola muestra la salida o errores. Academy ejecuta Python en el navegador. Editar no equivale a ejecutar: vuelve a ejecutar después de cada cambio. Las comillas delimitan texto y los paréntesis delimitan argumentos de print.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: Hola, Python, 2026.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "print(\"Hola, Python\")\nprint(2026)",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\nHola, Python\n2026\n```"
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s02e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Muestra Hola, Academy. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Hola, Academy"
+                }
+              ],
+              "pistas": [
+                "Identifica el resultado y el orden de las líneas.",
+                "Usa print con los valores solicitados."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s02e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Muestra el número 42 sin comillas. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "42"
+                }
+              ],
+              "pistas": [
+                "Identifica el resultado y el orden de las líneas.",
+                "Usa print con los valores solicitados."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s02e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Muestra Python y luego 3. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Python\n3"
+                }
+              ],
+              "pistas": [
+                "Identifica el resultado y el orden de las líneas.",
+                "Usa print con los valores solicitados."
+              ]
+            },
+            {
+              "id": "m01s02p1",
+              "enunciado": "¿Qué ejecuta el código?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "El color del editor"
+                },
+                {
+                  "id": "b",
+                  "texto": "El intérprete"
+                },
+                {
+                  "id": "c",
+                  "texto": "El nombre del archivo"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: El intérprete.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s02p2",
+              "enunciado": "¿Dónde aparece print?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "En la consola"
+                },
+                {
+                  "id": "b",
+                  "texto": "En el teclado"
+                },
+                {
+                  "id": "c",
+                  "texto": "En la URL"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: En la consola.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s02p3",
+              "enunciado": "Después de editar, ¿qué haces para ver el resultado?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Cerrar la cuenta"
+                },
+                {
+                  "id": "b",
+                  "texto": "Cambiar de idioma"
+                },
+                {
+                  "id": "c",
+                  "texto": "Ejecutar otra vez"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: Ejecutar otra vez.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s02p4",
+              "enunciado": "¿Qué delimitan las comillas?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Toda la sesión"
+                },
+                {
+                  "id": "b",
+                  "texto": "El número de línea"
+                },
+                {
+                  "id": "c",
+                  "texto": "Texto literal"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: Texto literal.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        },
+        {
+          "clave": "m01s03",
+          "orden": 3,
+          "titulo": "Secuencia y variables",
+          "duracionMin": 15,
+          "resumen": "Una variable es un nombre asociado a un valor. La asignación con = evalúa primero la derecha y después vincula el nombre. Una nueva asignación cambia el valor asociado. Python distingue mayúsculas y minúsculas. Usa nombres descriptivos y predice el estado después de cada línea.",
+          "objetivos": [
+            "Explicar secuencia y variables",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 3.223,
+                "texto": "Bienvenido. Secuencia y variables."
+              },
+              {
+                "ini": 3.223,
+                "fin": 6.933,
+                "texto": "Una variable es un nombre asociado a un valor. La"
+              },
+              {
+                "ini": 6.933,
+                "fin": 11.476,
+                "texto": "asignación con = evalúa primero la derecha y después vincula"
+              },
+              {
+                "ini": 11.476,
+                "fin": 16.322,
+                "texto": "el nombre. Una nueva asignación cambia el valor asociado. Python"
+              },
+              {
+                "ini": 16.322,
+                "fin": 21.773,
+                "texto": "distingue mayúsculas y minúsculas. Usa nombres descriptivos y predice el"
+              },
+              {
+                "ini": 21.773,
+                "fin": 23.969,
+                "texto": "estado después de cada línea."
+              },
+              {
+                "ini": 23.969,
+                "fin": 28.937,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 28.937,
+                "fin": 30.751,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 30.751,
+                "fin": 33.516,
+                "texto": "La salida esperada es: 7."
+              },
+              {
+                "ini": 33.516,
+                "fin": 38.766,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 38.766,
+                "fin": 43.539,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 43.539,
+                "fin": 44.414,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Secuencia y variables.\nUna variable es un nombre asociado a un valor. La asignación con = evalúa primero la derecha y después vincula el nombre. Una nueva asignación cambia el valor asociado. Python distingue mayúsculas y minúsculas. Usa nombres descriptivos y predice el estado después de cada línea.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: 7.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 44.414,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Secuencia y variables"
+                },
+                {
+                  "t": 3.223,
+                  "accion": "texto",
+                  "texto": "Una variable es un nombre asociado a un valor. La asignación con = evalúa primero la derecha y después vincula el nombre. Una nueva asignación cambia el valor asociado. Python distingue mayúsculas y minúsculas. Usa nombres descriptivos y predice el estado después de cada línea."
+                },
+                {
+                  "t": 23.969,
+                  "accion": "codigo",
+                  "codigo": "puntos = 4\npuntos = puntos + 3\nprint(puntos)",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 30.751,
+                  "accion": "salida",
+                  "texto": "7"
+                },
+                {
+                  "t": 33.516,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\nUna variable es un nombre asociado a un valor. La asignación con = evalúa primero la derecha y después vincula el nombre. Una nueva asignación cambia el valor asociado. Python distingue mayúsculas y minúsculas. Usa nombres descriptivos y predice el estado después de cada línea.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Secuencia y variables.\n\nUna variable es un nombre asociado a un valor. La asignación con = evalúa primero la derecha y después vincula el nombre. Una nueva asignación cambia el valor asociado. Python distingue mayúsculas y minúsculas. Usa nombres descriptivos y predice el estado después de cada línea.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: 7.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "puntos = 4\npuntos = puntos + 3\nprint(puntos)",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\n7\n```"
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s03e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Asigna 10 a saldo y muestra su valor. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "10"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s03e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Comienza con 8 puntos, suma 2 y muestra el resultado. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "10"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s03e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Asigna 5 a a y 9 a b; muestra a y luego b. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "5\n9"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "id": "m01s03p1",
+              "enunciado": "¿Qué hace = en una asignación?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Compara dos valores"
+                },
+                {
+                  "id": "b",
+                  "texto": "Imprime el resultado"
+                },
+                {
+                  "id": "c",
+                  "texto": "Vincula un nombre a un valor"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: Vincula un nombre a un valor.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s03p2",
+              "enunciado": "Tras x = 2 y x = 9, ¿cuánto vale x?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "2"
+                },
+                {
+                  "id": "b",
+                  "texto": "9"
+                },
+                {
+                  "id": "c",
+                  "texto": "11"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: 9.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s03p3",
+              "enunciado": "¿Son iguales saldo y Saldo?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "No"
+                },
+                {
+                  "id": "b",
+                  "texto": "Sí"
+                },
+                {
+                  "id": "c",
+                  "texto": "Solo en la consola"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: No.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s03p4",
+              "enunciado": "¿Qué nombre es más descriptivo?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "aaa"
+                },
+                {
+                  "id": "b",
+                  "texto": "x1x"
+                },
+                {
+                  "id": "c",
+                  "texto": "precio_total"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: precio_total.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        },
+        {
+          "clave": "m01s04",
+          "orden": 4,
+          "titulo": "Tu primer programa útil",
+          "duracionMin": 15,
+          "resumen": "Combina variables y expresiones para resolver un problema pequeño. La expresión a * b multiplica valores. Separa datos, cálculo y salida para facilitar la lectura. Cambia los datos y comprueba que el resultado se recalcula; no escribas directamente el resultado esperado.",
+          "objetivos": [
+            "Explicar tu primer programa útil",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 3.198,
+                "texto": "Bienvenido. Tu primer programa útil."
+              },
+              {
+                "ini": 3.198,
+                "fin": 8.693,
+                "texto": "Combina variables y expresiones para resolver un problema pequeño. La"
+              },
+              {
+                "ini": 8.693,
+                "fin": 13.391,
+                "texto": "expresión a * b multiplica valores. Separa datos, cálculo y"
+              },
+              {
+                "ini": 13.391,
+                "fin": 18.328,
+                "texto": "salida para facilitar la lectura. Cambia los datos y comprueba"
+              },
+              {
+                "ini": 18.328,
+                "fin": 23.743,
+                "texto": "que el resultado se recalcula; no escribas directamente el resultado"
+              },
+              {
+                "ini": 23.743,
+                "fin": 24.46,
+                "texto": "esperado."
+              },
+              {
+                "ini": 24.46,
+                "fin": 29.428,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 29.428,
+                "fin": 31.242,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 31.242,
+                "fin": 34.46,
+                "texto": "La salida esperada es: 36."
+              },
+              {
+                "ini": 34.46,
+                "fin": 39.71,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 39.71,
+                "fin": 44.483,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 44.483,
+                "fin": 45.358,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Tu primer programa útil.\nCombina variables y expresiones para resolver un problema pequeño. La expresión a * b multiplica valores. Separa datos, cálculo y salida para facilitar la lectura. Cambia los datos y comprueba que el resultado se recalcula; no escribas directamente el resultado esperado.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: 36.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 45.358,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Tu primer programa útil"
+                },
+                {
+                  "t": 3.198,
+                  "accion": "texto",
+                  "texto": "Combina variables y expresiones para resolver un problema pequeño. La expresión a * b multiplica valores. Separa datos, cálculo y salida para facilitar la lectura. Cambia los datos y comprueba que el resultado se recalcula; no escribas directamente el resultado esperado."
+                },
+                {
+                  "t": 24.46,
+                  "accion": "codigo",
+                  "codigo": "precio = 12\ncantidad = 3\ntotal = precio * cantidad\nprint(total)",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 31.242,
+                  "accion": "salida",
+                  "texto": "36"
+                },
+                {
+                  "t": 34.46,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\nCombina variables y expresiones para resolver un problema pequeño. La expresión a * b multiplica valores. Separa datos, cálculo y salida para facilitar la lectura. Cambia los datos y comprueba que el resultado se recalcula; no escribas directamente el resultado esperado.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Tu primer programa útil.\n\nCombina variables y expresiones para resolver un problema pequeño. La expresión a * b multiplica valores. Separa datos, cálculo y salida para facilitar la lectura. Cambia los datos y comprueba que el resultado se recalcula; no escribas directamente el resultado esperado.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: 36.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "precio = 12\ncantidad = 3\ntotal = precio * cantidad\nprint(total)",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\n36\n```"
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s04e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Calcula el costo de 4 artículos de 7 unidades monetarias. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "28"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s04e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Calcula el perímetro de un cuadrado de lado 6. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "24"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s04e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Calcula los minutos de 2 horas y 15 minutos. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "135"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "id": "m01s04p1",
+              "enunciado": "¿Qué operador multiplica?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "*"
+                },
+                {
+                  "id": "b",
+                  "texto": "x"
+                },
+                {
+                  "id": "c",
+                  "texto": "+"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: *.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s04p2",
+              "enunciado": "¿Qué es una expresión?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Una cuenta de usuario"
+                },
+                {
+                  "id": "b",
+                  "texto": "Una línea siempre vacía"
+                },
+                {
+                  "id": "c",
+                  "texto": "Código que produce un valor"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: Código que produce un valor.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s04p3",
+              "enunciado": "¿Por qué usar variables para los datos?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Permiten modificar entradas sin reescribir el cálculo"
+                },
+                {
+                  "id": "b",
+                  "texto": "Evitan ejecutar Python"
+                },
+                {
+                  "id": "c",
+                  "texto": "Impiden calcular"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: Permiten modificar entradas sin reescribir el cálculo.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s04p4",
+              "enunciado": "¿Qué representa total en el ejemplo?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "El resultado del cálculo"
+                },
+                {
+                  "id": "b",
+                  "texto": "Un comentario"
+                },
+                {
+                  "id": "c",
+                  "texto": "El intérprete"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: El resultado del cálculo.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        },
+        {
+          "clave": "m01s05",
+          "orden": 5,
+          "titulo": "Salida con print",
+          "duracionMin": 15,
+          "resumen": "print recibe uno o más argumentos. Por defecto los separa con un espacio y termina con un salto de línea. sep cambia el separador y end cambia el final. El texto entre comillas se imprime literalmente; una variable sin comillas se evalúa.",
+          "objetivos": [
+            "Explicar salida con print",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 2.812,
+                "texto": "Bienvenido. Salida con print."
+              },
+              {
+                "ini": 2.812,
+                "fin": 7.016,
+                "texto": "print recibe uno o más argumentos. Por defecto los separa"
+              },
+              {
+                "ini": 7.016,
+                "fin": 10.483,
+                "texto": "con un espacio y termina con un salto de línea."
+              },
+              {
+                "ini": 10.483,
+                "fin": 14.097,
+                "texto": "sep cambia el separador y end cambia el final. El"
+              },
+              {
+                "ini": 14.097,
+                "fin": 19.334,
+                "texto": "texto entre comillas se imprime literalmente; una variable sin comillas"
+              },
+              {
+                "ini": 19.334,
+                "fin": 20.072,
+                "texto": "se evalúa."
+              },
+              {
+                "ini": 20.072,
+                "fin": 25.041,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 25.041,
+                "fin": 26.855,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 26.855,
+                "fin": 30.257,
+                "texto": "La salida esperada es: Hola Ada, A-B."
+              },
+              {
+                "ini": 30.257,
+                "fin": 35.508,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 35.508,
+                "fin": 40.281,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 40.281,
+                "fin": 41.156,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Salida con print.\nprint recibe uno o más argumentos. Por defecto los separa con un espacio y termina con un salto de línea. sep cambia el separador y end cambia el final. El texto entre comillas se imprime literalmente; una variable sin comillas se evalúa.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: Hola Ada, A-B.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 41.156,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Salida con print"
+                },
+                {
+                  "t": 2.812,
+                  "accion": "texto",
+                  "texto": "print recibe uno o más argumentos. Por defecto los separa con un espacio y termina con un salto de línea. sep cambia el separador y end cambia el final. El texto entre comillas se imprime literalmente; una variable sin comillas se evalúa."
+                },
+                {
+                  "t": 20.072,
+                  "accion": "codigo",
+                  "codigo": "nombre = \"Ada\"\nprint(\"Hola\", nombre)\nprint(\"A\", \"B\", sep=\"-\")",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 26.855,
+                  "accion": "salida",
+                  "texto": "Hola Ada\nA-B"
+                },
+                {
+                  "t": 30.257,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\nprint recibe uno o más argumentos. Por defecto los separa con un espacio y termina con un salto de línea. sep cambia el separador y end cambia el final. El texto entre comillas se imprime literalmente; una variable sin comillas se evalúa.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Salida con print.\n\nprint recibe uno o más argumentos. Por defecto los separa con un espacio y termina con un salto de línea. sep cambia el separador y end cambia el final. El texto entre comillas se imprime literalmente; una variable sin comillas se evalúa.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: Hola Ada, A-B.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "nombre = \"Ada\"\nprint(\"Hola\", nombre)\nprint(\"A\", \"B\", sep=\"-\")",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\nHola Ada\nA-B\n```"
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s05e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Muestra Nombre: Ada usando dos argumentos. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Nombre: Ada"
+                }
+              ],
+              "pistas": [
+                "Identifica el resultado y el orden de las líneas.",
+                "Usa print con los valores solicitados."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s05e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Muestra 2026/11/30 usando sep. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "2026/11/30"
+                }
+              ],
+              "pistas": [
+                "Identifica el resultado y el orden de las líneas.",
+                "Usa print con los valores solicitados."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s05e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Usa dos print para mostrar AB en una línea. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "AB"
+                }
+              ],
+              "pistas": [
+                "Identifica el resultado y el orden de las líneas.",
+                "Usa print con los valores solicitados."
+              ]
+            },
+            {
+              "id": "m01s05p1",
+              "enunciado": "¿Cuál es el separador predeterminado?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Una coma"
+                },
+                {
+                  "id": "b",
+                  "texto": "Una barra"
+                },
+                {
+                  "id": "c",
+                  "texto": "Un espacio"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: Un espacio.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s05p2",
+              "enunciado": "¿Qué cambia sep?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "El intérprete"
+                },
+                {
+                  "id": "b",
+                  "texto": "La separación entre argumentos"
+                },
+                {
+                  "id": "c",
+                  "texto": "El tipo de variable"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: La separación entre argumentos.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s05p3",
+              "enunciado": "¿Qué cambia end?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "La multiplicación"
+                },
+                {
+                  "id": "b",
+                  "texto": "El primer argumento"
+                },
+                {
+                  "id": "c",
+                  "texto": "Lo que se añade al final"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: Lo que se añade al final.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s05p4",
+              "enunciado": "¿Qué muestra print(\"nombre\")?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Nada"
+                },
+                {
+                  "id": "b",
+                  "texto": "El valor de la variable nombre"
+                },
+                {
+                  "id": "c",
+                  "texto": "nombre"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: nombre.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        },
+        {
+          "clave": "m01s06",
+          "orden": 6,
+          "titulo": "Textos, números y tipos",
+          "duracionMin": 15,
+          "resumen": "str representa texto, int enteros y float números de punto flotante. El operador + suma números o concatena dos textos. No mezcla texto y número automáticamente. type permite inspeccionar un tipo. Usa str para convertir un número en texto e int para convertir texto entero válido.",
+          "objetivos": [
+            "Explicar textos, números y tipos",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 3.6,
+                "texto": "Bienvenido. Textos, números y tipos."
+              },
+              {
+                "ini": 3.6,
+                "fin": 8.091,
+                "texto": "str representa texto, int enteros y float números de punto"
+              },
+              {
+                "ini": 8.091,
+                "fin": 12.736,
+                "texto": "flotante. El operador + suma números o concatena dos textos."
+              },
+              {
+                "ini": 12.736,
+                "fin": 18.156,
+                "texto": "No mezcla texto y número automáticamente. type permite inspeccionar un"
+              },
+              {
+                "ini": 18.156,
+                "fin": 21.949,
+                "texto": "tipo. Usa str para convertir un número en texto e"
+              },
+              {
+                "ini": 21.949,
+                "fin": 24.969,
+                "texto": "int para convertir texto entero válido."
+              },
+              {
+                "ini": 24.969,
+                "fin": 29.937,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 29.937,
+                "fin": 31.751,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 31.751,
+                "fin": 36.983,
+                "texto": "La salida esperada es: Edad: 18, 3.5."
+              },
+              {
+                "ini": 36.983,
+                "fin": 42.234,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 42.234,
+                "fin": 47.007,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 47.007,
+                "fin": 47.882,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Textos, números y tipos.\nstr representa texto, int enteros y float números de punto flotante. El operador + suma números o concatena dos textos. No mezcla texto y número automáticamente. type permite inspeccionar un tipo. Usa str para convertir un número en texto e int para convertir texto entero válido.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: Edad: 18, 3.5.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 47.882,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Textos, números y tipos"
+                },
+                {
+                  "t": 3.6,
+                  "accion": "texto",
+                  "texto": "str representa texto, int enteros y float números de punto flotante. El operador + suma números o concatena dos textos. No mezcla texto y número automáticamente. type permite inspeccionar un tipo. Usa str para convertir un número en texto e int para convertir texto entero válido."
+                },
+                {
+                  "t": 24.969,
+                  "accion": "codigo",
+                  "codigo": "edad = 18\nprint(\"Edad: \" + str(edad))\nprint(2.5 + 1)",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 31.751,
+                  "accion": "salida",
+                  "texto": "Edad: 18\n3.5"
+                },
+                {
+                  "t": 36.983,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\nstr representa texto, int enteros y float números de punto flotante. El operador + suma números o concatena dos textos. No mezcla texto y número automáticamente. type permite inspeccionar un tipo. Usa str para convertir un número en texto e int para convertir texto entero válido.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Textos, números y tipos.\n\nstr representa texto, int enteros y float números de punto flotante. El operador + suma números o concatena dos textos. No mezcla texto y número automáticamente. type permite inspeccionar un tipo. Usa str para convertir un número en texto e int para convertir texto entero válido.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: Edad: 18, 3.5.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "edad = 18\nprint(\"Edad: \" + str(edad))\nprint(2.5 + 1)",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\nEdad: 18\n3.5\n```"
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s06e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Concatena Py y thon. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Python"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s06e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Convierte 12 a texto y concatena Nivel . Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Nivel 12"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s06e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Suma los enteros representados por los textos 7 y 8. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "15"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "id": "m01s06p1",
+              "enunciado": "¿Qué tipo tiene \"12\"?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "str"
+                },
+                {
+                  "id": "b",
+                  "texto": "float"
+                },
+                {
+                  "id": "c",
+                  "texto": "int"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: str.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s06p2",
+              "enunciado": "¿Qué tipo tiene 12?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "float"
+                },
+                {
+                  "id": "b",
+                  "texto": "str"
+                },
+                {
+                  "id": "c",
+                  "texto": "int"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: int.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s06p3",
+              "enunciado": "¿Qué produce \"2\" + \"3\"?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "5 como entero"
+                },
+                {
+                  "id": "b",
+                  "texto": "23 como texto"
+                },
+                {
+                  "id": "c",
+                  "texto": "6 como entero"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: 23 como texto.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s06p4",
+              "enunciado": "¿Qué convierte texto entero válido a número entero?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "str()"
+                },
+                {
+                  "id": "b",
+                  "texto": "int()"
+                },
+                {
+                  "id": "c",
+                  "texto": "print()"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: int().",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        },
+        {
+          "clave": "m01s07",
+          "orden": 7,
+          "titulo": "Operadores y precedencia",
+          "duracionMin": 15,
+          "resumen": "Python calcula multiplicaciones y divisiones antes que sumas y restas. Los paréntesis cambian el orden. / produce división real, // división entera hacia abajo y % el resto. Evita dividir por cero. Para valores decimales, recuerda que float es una aproximación binaria.",
+          "objetivos": [
+            "Explicar operadores y precedencia",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 3.455,
+                "texto": "Bienvenido. Operadores y precedencia."
+              },
+              {
+                "ini": 3.455,
+                "fin": 9.381,
+                "texto": "Python calcula multiplicaciones y divisiones antes que sumas y restas."
+              },
+              {
+                "ini": 9.381,
+                "fin": 14.46,
+                "texto": "Los paréntesis cambian el orden. / produce división real, //"
+              },
+              {
+                "ini": 14.46,
+                "fin": 19.116,
+                "texto": "división entera hacia abajo y % el resto. Evita dividir"
+              },
+              {
+                "ini": 19.116,
+                "fin": 24.111,
+                "texto": "por cero. Para valores decimales, recuerda que float es una"
+              },
+              {
+                "ini": 24.111,
+                "fin": 25.889,
+                "texto": "aproximación binaria."
+              },
+              {
+                "ini": 25.889,
+                "fin": 30.857,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 30.857,
+                "fin": 32.671,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 32.671,
+                "fin": 37.264,
+                "texto": "La salida esperada es: 14, 20, 3 2."
+              },
+              {
+                "ini": 37.264,
+                "fin": 42.515,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 42.515,
+                "fin": 47.288,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 47.288,
+                "fin": 48.163,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Operadores y precedencia.\nPython calcula multiplicaciones y divisiones antes que sumas y restas. Los paréntesis cambian el orden. / produce división real, // división entera hacia abajo y % el resto. Evita dividir por cero. Para valores decimales, recuerda que float es una aproximación binaria.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: 14, 20, 3 2.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 48.163,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Operadores y precedencia"
+                },
+                {
+                  "t": 3.455,
+                  "accion": "texto",
+                  "texto": "Python calcula multiplicaciones y divisiones antes que sumas y restas. Los paréntesis cambian el orden. / produce división real, // división entera hacia abajo y % el resto. Evita dividir por cero. Para valores decimales, recuerda que float es una aproximación binaria."
+                },
+                {
+                  "t": 25.889,
+                  "accion": "codigo",
+                  "codigo": "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(17 // 5, 17 % 5)",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 32.671,
+                  "accion": "salida",
+                  "texto": "14\n20\n3 2"
+                },
+                {
+                  "t": 37.264,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\nPython calcula multiplicaciones y divisiones antes que sumas y restas. Los paréntesis cambian el orden. / produce división real, // división entera hacia abajo y % el resto. Evita dividir por cero. Para valores decimales, recuerda que float es una aproximación binaria.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Operadores y precedencia.\n\nPython calcula multiplicaciones y divisiones antes que sumas y restas. Los paréntesis cambian el orden. / produce división real, // división entera hacia abajo y % el resto. Evita dividir por cero. Para valores decimales, recuerda que float es una aproximación binaria.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: 14, 20, 3 2.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(17 // 5, 17 % 5)",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\n14\n20\n3 2\n```"
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s07e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Calcula el promedio de 6, 8 y 10. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "8.0"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s07e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Muestra cuántos grupos de 4 caben en 19 y el resto. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "4 3"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s07e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Calcula 2 elevado a 5 con **. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "32"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "id": "m01s07p1",
+              "enunciado": "¿Cuánto vale 2 + 3 * 4?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "14"
+                },
+                {
+                  "id": "b",
+                  "texto": "20"
+                },
+                {
+                  "id": "c",
+                  "texto": "24"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: 14.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s07p2",
+              "enunciado": "¿Qué operador calcula el resto?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "%"
+                },
+                {
+                  "id": "b",
+                  "texto": "/"
+                },
+                {
+                  "id": "c",
+                  "texto": "**"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: %.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s07p3",
+              "enunciado": "¿Qué devuelve 7 // 2?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "3.5"
+                },
+                {
+                  "id": "b",
+                  "texto": "3"
+                },
+                {
+                  "id": "c",
+                  "texto": "1"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: 3.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s07p4",
+              "enunciado": "¿Qué devuelve 8 / 2?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "4 como int"
+                },
+                {
+                  "id": "b",
+                  "texto": "4.0"
+                },
+                {
+                  "id": "c",
+                  "texto": "0"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: 4.0.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        },
+        {
+          "clave": "m01s08",
+          "orden": 8,
+          "titulo": "Sintaxis, comentarios y sangría",
+          "duracionMin": 15,
+          "resumen": "La sintaxis define cómo escribir instrucciones válidas. Un comentario comienza con # fuera de una cadena. La sangría agrupa instrucciones dentro de bloques; en el nivel superior no añadas espacios iniciales. Usa cuatro espacios por nivel cuando aprendas bloques. Los nombres no empiezan con dígitos y no admiten espacios.",
+          "objetivos": [
+            "Explicar sintaxis, comentarios y sangría",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 4.241,
+                "texto": "Bienvenido. Sintaxis, comentarios y sangría."
+              },
+              {
+                "ini": 4.241,
+                "fin": 10.275,
+                "texto": "La sintaxis define cómo escribir instrucciones válidas. Un comentario comienza"
+              },
+              {
+                "ini": 10.275,
+                "fin": 14.762,
+                "texto": "con # fuera de una cadena. La sangría agrupa instrucciones"
+              },
+              {
+                "ini": 14.762,
+                "fin": 19.249,
+                "texto": "dentro de bloques; en el nivel superior no añadas espacios"
+              },
+              {
+                "ini": 19.249,
+                "fin": 24.587,
+                "texto": "iniciales. Usa cuatro espacios por nivel cuando aprendas bloques. Los"
+              },
+              {
+                "ini": 24.587,
+                "fin": 28.765,
+                "texto": "nombres no empiezan con dígitos y no admiten espacios."
+              },
+              {
+                "ini": 28.765,
+                "fin": 33.733,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 33.733,
+                "fin": 35.547,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 35.547,
+                "fin": 38.42,
+                "texto": "La salida esperada es: 15."
+              },
+              {
+                "ini": 38.42,
+                "fin": 43.671,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 43.671,
+                "fin": 48.444,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 48.444,
+                "fin": 49.319,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Sintaxis, comentarios y sangría.\nLa sintaxis define cómo escribir instrucciones válidas. Un comentario comienza con # fuera de una cadena. La sangría agrupa instrucciones dentro de bloques; en el nivel superior no añadas espacios iniciales. Usa cuatro espacios por nivel cuando aprendas bloques. Los nombres no empiezan con dígitos y no admiten espacios.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: 15.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 49.319,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Sintaxis, comentarios y sangría"
+                },
+                {
+                  "t": 4.241,
+                  "accion": "texto",
+                  "texto": "La sintaxis define cómo escribir instrucciones válidas. Un comentario comienza con # fuera de una cadena. La sangría agrupa instrucciones dentro de bloques; en el nivel superior no añadas espacios iniciales. Usa cuatro espacios por nivel cuando aprendas bloques. Los nombres no empiezan con dígitos y no admiten espacios."
+                },
+                {
+                  "t": 28.765,
+                  "accion": "codigo",
+                  "codigo": "# Precio de una entrada\nprecio_entrada = 15\nprint(precio_entrada)",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 35.547,
+                  "accion": "salida",
+                  "texto": "15"
+                },
+                {
+                  "t": 38.42,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\nLa sintaxis define cómo escribir instrucciones válidas. Un comentario comienza con # fuera de una cadena. La sangría agrupa instrucciones dentro de bloques; en el nivel superior no añadas espacios iniciales. Usa cuatro espacios por nivel cuando aprendas bloques. Los nombres no empiezan con dígitos y no admiten espacios.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Sintaxis, comentarios y sangría.\n\nLa sintaxis define cómo escribir instrucciones válidas. Un comentario comienza con # fuera de una cadena. La sangría agrupa instrucciones dentro de bloques; en el nivel superior no añadas espacios iniciales. Usa cuatro espacios por nivel cuando aprendas bloques. Los nombres no empiezan con dígitos y no admiten espacios.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: 15.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "# Precio de una entrada\nprecio_entrada = 15\nprint(precio_entrada)",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\n15\n```"
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s08e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Escribe un comentario y muestra Listo. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Listo"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s08e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Usa una variable llamada total_ventas con valor 30. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "30"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s08e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Corrige el programa para mostrar Hola sin sangría inicial. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "    print(\"Hola\")",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "Hola"
+                }
+              ],
+              "pistas": [
+                "Identifica los datos y el cálculo.",
+                "Prueba el resultado en la consola."
+              ]
+            },
+            {
+              "id": "m01s08p1",
+              "enunciado": "¿Qué inicia un comentario fuera de una cadena?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "//"
+                },
+                {
+                  "id": "b",
+                  "texto": "@"
+                },
+                {
+                  "id": "c",
+                  "texto": "#"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: #.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s08p2",
+              "enunciado": "¿Qué nombre es válido?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "total ventas"
+                },
+                {
+                  "id": "b",
+                  "texto": "total_ventas"
+                },
+                {
+                  "id": "c",
+                  "texto": "2ventas"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: total_ventas.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s08p3",
+              "enunciado": "¿Qué organiza la sangría?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Los archivos de audio"
+                },
+                {
+                  "id": "b",
+                  "texto": "Los colores"
+                },
+                {
+                  "id": "c",
+                  "texto": "Los bloques de código"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: Los bloques de código.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s08p4",
+              "enunciado": "¿Qué ocurre con un comentario?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "No se ejecuta como instrucción"
+                },
+                {
+                  "id": "b",
+                  "texto": "Se convierte en número"
+                },
+                {
+                  "id": "c",
+                  "texto": "Siempre se imprime"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: No se ejecuta como instrucción.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        },
+        {
+          "clave": "m01s09",
+          "orden": 9,
+          "titulo": "Entrada con input",
+          "duracionMin": 15,
+          "resumen": "input lee una línea de texto. Aunque el usuario escriba dígitos, devuelve str. Convierte con int o float antes de calcular. Para estas prácticas no uses mensajes dentro de input: así la salida se compara exactamente. Cada llamada consume una línea de entrada.",
+          "objetivos": [
+            "Explicar entrada con input",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 2.816,
+                "texto": "Bienvenido. Entrada con input."
+              },
+              {
+                "ini": 2.816,
+                "fin": 7.249,
+                "texto": "input lee una línea de texto. Aunque el usuario escriba"
+              },
+              {
+                "ini": 7.249,
+                "fin": 11.844,
+                "texto": "dígitos, devuelve str. Convierte con int o float antes de"
+              },
+              {
+                "ini": 11.844,
+                "fin": 17.003,
+                "texto": "calcular. Para estas prácticas no uses mensajes dentro de input:"
+              },
+              {
+                "ini": 17.003,
+                "fin": 22.001,
+                "texto": "así la salida se compara exactamente. Cada llamada consume una"
+              },
+              {
+                "ini": 22.001,
+                "fin": 23.371,
+                "texto": "línea de entrada."
+              },
+              {
+                "ini": 23.371,
+                "fin": 28.339,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 28.339,
+                "fin": 30.153,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 30.153,
+                "fin": 34.058,
+                "texto": "La salida esperada es: Hola Ada, 19."
+              },
+              {
+                "ini": 34.058,
+                "fin": 39.309,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 39.309,
+                "fin": 44.082,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 44.082,
+                "fin": 44.957,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Entrada con input.\ninput lee una línea de texto. Aunque el usuario escriba dígitos, devuelve str. Convierte con int o float antes de calcular. Para estas prácticas no uses mensajes dentro de input: así la salida se compara exactamente. Cada llamada consume una línea de entrada.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: Hola Ada, 19.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 44.957,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Entrada con input"
+                },
+                {
+                  "t": 2.816,
+                  "accion": "texto",
+                  "texto": "input lee una línea de texto. Aunque el usuario escriba dígitos, devuelve str. Convierte con int o float antes de calcular. Para estas prácticas no uses mensajes dentro de input: así la salida se compara exactamente. Cada llamada consume una línea de entrada."
+                },
+                {
+                  "t": 23.371,
+                  "accion": "codigo",
+                  "codigo": "nombre = input()\nedad = int(input())\nprint(\"Hola\", nombre)\nprint(edad + 1)",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 30.153,
+                  "accion": "salida",
+                  "texto": "Hola Ada\n19"
+                },
+                {
+                  "t": 34.058,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\ninput lee una línea de texto. Aunque el usuario escriba dígitos, devuelve str. Convierte con int o float antes de calcular. Para estas prácticas no uses mensajes dentro de input: así la salida se compara exactamente. Cada llamada consume una línea de entrada.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Entrada con input.\n\ninput lee una línea de texto. Aunque el usuario escriba dígitos, devuelve str. Convierte con int o float antes de calcular. Para estas prácticas no uses mensajes dentro de input: así la salida se compara exactamente. Cada llamada consume una línea de entrada.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: Hola Ada, 19.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "nombre = input()\nedad = int(input())\nprint(\"Hola\", nombre)\nprint(edad + 1)",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\nHola Ada\n19\n```\n\nEntrada de ejemplo: Ada y 18, en líneas separadas."
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s09e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Lee un nombre y muestra Hola seguido del nombre. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "Ada\n",
+                  "salida": "Hola Ada"
+                },
+                {
+                  "nombre": "Caso 2",
+                  "entrada": "Luis\n",
+                  "salida": "Hola Luis"
+                }
+              ],
+              "pistas": [
+                "Usa input sin mensaje si necesitas leer datos.",
+                "Convierte con int antes de operar."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s09e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Lee un entero y muestra su doble. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "7\n",
+                  "salida": "14"
+                },
+                {
+                  "nombre": "Caso 2",
+                  "entrada": "-3\n",
+                  "salida": "-6"
+                },
+                {
+                  "nombre": "Caso 3",
+                  "entrada": "0\n",
+                  "salida": "0"
+                }
+              ],
+              "pistas": [
+                "Usa input sin mensaje si necesitas leer datos.",
+                "Convierte con int antes de operar."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s09e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Lee dos enteros en líneas separadas y muestra su suma. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "4\n5\n",
+                  "salida": "9"
+                },
+                {
+                  "nombre": "Caso 2",
+                  "entrada": "10\n-2\n",
+                  "salida": "8"
+                },
+                {
+                  "nombre": "Caso 3",
+                  "entrada": "0\n0\n",
+                  "salida": "0"
+                }
+              ],
+              "pistas": [
+                "Usa input sin mensaje si necesitas leer datos.",
+                "Convierte con int antes de operar."
+              ]
+            },
+            {
+              "id": "m01s09p1",
+              "enunciado": "¿Qué devuelve input()?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "str"
+                },
+                {
+                  "id": "b",
+                  "texto": "float siempre"
+                },
+                {
+                  "id": "c",
+                  "texto": "int siempre"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: str.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s09p2",
+              "enunciado": "¿Cómo lees un entero?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "str(print())"
+                },
+                {
+                  "id": "b",
+                  "texto": "print(input())"
+                },
+                {
+                  "id": "c",
+                  "texto": "int(input())"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: int(input()).",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s09p3",
+              "enunciado": "¿Qué consume cada input()?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Ninguna entrada"
+                },
+                {
+                  "id": "b",
+                  "texto": "Una línea"
+                },
+                {
+                  "id": "c",
+                  "texto": "Todo el archivo siempre"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: Una línea.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s09p4",
+              "enunciado": "¿Qué pasa si int recibe \"hola\"?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "ValueError"
+                },
+                {
+                  "id": "b",
+                  "texto": "Devuelve cero"
+                },
+                {
+                  "id": "c",
+                  "texto": "Devuelve hola"
+                }
+              ],
+              "respuesta": "a",
+              "explicacion": "Respuesta correcta: ValueError.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        },
+        {
+          "clave": "m01s10",
+          "orden": 10,
+          "titulo": "Errores, depuración y proyecto",
+          "duracionMin": 15,
+          "resumen": "Distingue errores de sintaxis, errores durante la ejecución y errores lógicos. Lee la última línea del traceback y localiza la línea indicada. NameError suele indicar un nombre no definido; TypeError una operación incompatible; ValueError un valor inválido para una conversión. Corrige una causa a la vez y vuelve a probar con casos normales y límites.",
+          "objetivos": [
+            "Explicar errores, depuración y proyecto",
+            "Predecir y verificar la salida de un programa",
+            "Resolver tres prácticas y justificar las respuestas"
+          ],
+          "narracion": {
+            "audio": "",
+            "subtitulos": "",
+            "cues": [
+              {
+                "ini": 0,
+                "fin": 3.961,
+                "texto": "Bienvenido. Errores, depuración y proyecto."
+              },
+              {
+                "ini": 3.961,
+                "fin": 9.099,
+                "texto": "Distingue errores de sintaxis, errores durante la ejecución y errores"
+              },
+              {
+                "ini": 9.099,
+                "fin": 13.269,
+                "texto": "lógicos. Lee la última línea del traceback y localiza la"
+              },
+              {
+                "ini": 13.269,
+                "fin": 18.63,
+                "texto": "línea indicada. NameError suele indicar un nombre no definido; TypeError"
+              },
+              {
+                "ini": 18.63,
+                "fin": 24.363,
+                "texto": "una operación incompatible; ValueError un valor inválido para una conversión."
+              },
+              {
+                "ini": 24.363,
+                "fin": 27.64,
+                "texto": "Corrige una causa a la vez y vuelve a probar"
+              },
+              {
+                "ini": 27.64,
+                "fin": 29.799,
+                "texto": "con casos normales y límites."
+              },
+              {
+                "ini": 29.799,
+                "fin": 34.767,
+                "texto": "Observa el ejemplo. Lee las instrucciones de arriba hacia abajo"
+              },
+              {
+                "ini": 34.767,
+                "fin": 36.581,
+                "texto": "y predice el resultado."
+              },
+              {
+                "ini": 36.581,
+                "fin": 39.455,
+                "texto": "La salida esperada es: 15."
+              },
+              {
+                "ini": 39.455,
+                "fin": 44.706,
+                "texto": "Ahora practica. Resuelve los tres ejercicios y responde las cuatro"
+              },
+              {
+                "ini": 44.706,
+                "fin": 49.479,
+                "texto": "preguntas. Si te equivocas, revisa la explicación y vuelve a"
+              },
+              {
+                "ini": 49.479,
+                "fin": 50.354,
+                "texto": "intentarlo."
+              }
+            ],
+            "transcripcion": "Bienvenido. Errores, depuración y proyecto.\nDistingue errores de sintaxis, errores durante la ejecución y errores lógicos. Lee la última línea del traceback y localiza la línea indicada. NameError suele indicar un nombre no definido; TypeError una operación incompatible; ValueError un valor inválido para una conversión. Corrige una causa a la vez y vuelve a probar con casos normales y límites.\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\nLa salida esperada es: 15.\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo.",
+            "voz": ""
+          },
+          "animacion": {
+            "tipo": "escena",
+            "escena": {
+              "duracion": 50.354,
+              "pasos": [
+                {
+                  "t": 0,
+                  "accion": "titulo",
+                  "texto": "Errores, depuración y proyecto"
+                },
+                {
+                  "t": 3.961,
+                  "accion": "texto",
+                  "texto": "Distingue errores de sintaxis, errores durante la ejecución y errores lógicos. Lee la última línea del traceback y localiza la línea indicada. NameError suele indicar un nombre no definido; TypeError una operación incompatible; ValueError un valor inválido para una conversión. Corrige una causa a la vez y vuelve a probar con casos normales y límites."
+                },
+                {
+                  "t": 29.799,
+                  "accion": "codigo",
+                  "codigo": "cantidad = 3\nprecio = 5\nprint(cantidad * precio)",
+                  "lenguaje": "python"
+                },
+                {
+                  "t": 36.581,
+                  "accion": "salida",
+                  "texto": "15"
+                },
+                {
+                  "t": 39.455,
+                  "accion": "texto",
+                  "texto": "Practica · Comprueba · Corrige"
+                }
+              ]
+            }
+          },
+          "bloques": [
+            {
+              "tipo": "texto",
+              "md": "## Concepto\n\nDistingue errores de sintaxis, errores durante la ejecución y errores lógicos. Lee la última línea del traceback y localiza la línea indicada. NameError suele indicar un nombre no definido; TypeError una operación incompatible; ValueError un valor inválido para una conversión. Corrige una causa a la vez y vuelve a probar con casos normales y límites.\n\n## Ejemplo guiado\n\nPredice la salida antes de ejecutar. Después compara con el resultado y cambia un valor para comprobar tu comprensión."
+            },
+            {
+              "tipo": "texto",
+              "md": "## Explicación guiada escrita\n\nBienvenido. Errores, depuración y proyecto.\n\nDistingue errores de sintaxis, errores durante la ejecución y errores lógicos. Lee la última línea del traceback y localiza la línea indicada. NameError suele indicar un nombre no definido; TypeError una operación incompatible; ValueError un valor inválido para una conversión. Corrige una causa a la vez y vuelve a probar con casos normales y límites.\n\nObserva el ejemplo. Lee las instrucciones de arriba hacia abajo y predice el resultado.\n\nLa salida esperada es: 15.\n\nAhora practica. Resuelve los tres ejercicios y responde las cuatro preguntas. Si te equivocas, revisa la explicación y vuelve a intentarlo."
+            },
+            {
+              "tipo": "codigo",
+              "lenguaje": "python",
+              "titulo": "Ejemplo guiado",
+              "codigo": "cantidad = 3\nprecio = 5\nprint(cantidad * precio)",
+              "ejecutable": true
+            },
+            {
+              "tipo": "texto",
+              "md": "## Resultado esperado\n\n```text\n15\n```"
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s10e1",
+              "titulo": "Práctica 1",
+              "enunciado": "Corrige el nombre de variable para mostrar 8. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "",
+                  "salida": "8"
+                }
+              ],
+              "pistas": [
+                "Usa input sin mensaje si necesitas leer datos.",
+                "Convierte con int antes de operar."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s10e2",
+              "titulo": "Práctica 2",
+              "enunciado": "Lee un entero válido y muestra el triple, evitando concatenar texto. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "4\n",
+                  "salida": "12"
+                },
+                {
+                  "nombre": "Caso 2",
+                  "entrada": "0\n",
+                  "salida": "0"
+                },
+                {
+                  "nombre": "Caso 3",
+                  "entrada": "-2\n",
+                  "salida": "-6"
+                }
+              ],
+              "pistas": [
+                "Usa input sin mensaje si necesitas leer datos.",
+                "Convierte con int antes de operar."
+              ]
+            },
+            {
+              "tipo": "ejercicio",
+              "id": "m01s10e3",
+              "titulo": "Práctica 3",
+              "enunciado": "Lee precio y cantidad enteros no negativos y muestra el total. Respeta exactamente la salida solicitada, sin mensajes adicionales.",
+              "lenguaje": "python",
+              "inicial": "# Escribe tu solución aquí\n",
+              "pruebas": [
+                {
+                  "nombre": "Caso 1",
+                  "entrada": "8\n3\n",
+                  "salida": "24"
+                },
+                {
+                  "nombre": "Caso 2",
+                  "entrada": "0\n5\n",
+                  "salida": "0"
+                },
+                {
+                  "nombre": "Caso 3",
+                  "entrada": "11\n2\n",
+                  "salida": "22"
+                }
+              ],
+              "pistas": [
+                "Usa input sin mensaje si necesitas leer datos.",
+                "Convierte con int antes de operar."
+              ]
+            },
+            {
+              "id": "m01s10p1",
+              "enunciado": "¿Qué error indica un nombre no definido?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "ValueError"
+                },
+                {
+                  "id": "b",
+                  "texto": "NameError"
+                },
+                {
+                  "id": "c",
+                  "texto": "ZeroDivisionError"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: NameError.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s10p2",
+              "enunciado": "¿Qué error puede producir int(\"abc\")?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "NameError"
+                },
+                {
+                  "id": "b",
+                  "texto": "ValueError"
+                },
+                {
+                  "id": "c",
+                  "texto": "IndentationError"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: ValueError.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s10p3",
+              "enunciado": "Si el programa corre pero calcula mal, ¿qué clase de error es?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "De sintaxis necesariamente"
+                },
+                {
+                  "id": "b",
+                  "texto": "Lógico"
+                },
+                {
+                  "id": "c",
+                  "texto": "De conexión necesariamente"
+                }
+              ],
+              "respuesta": "b",
+              "explicacion": "Respuesta correcta: Lógico.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            },
+            {
+              "id": "m01s10p4",
+              "enunciado": "¿Qué conviene hacer tras corregir un error?",
+              "opciones": [
+                {
+                  "id": "a",
+                  "texto": "Eliminar todas las variables"
+                },
+                {
+                  "id": "b",
+                  "texto": "Ignorar la salida"
+                },
+                {
+                  "id": "c",
+                  "texto": "Ejecutar y probar varios casos"
+                }
+              ],
+              "respuesta": "c",
+              "explicacion": "Respuesta correcta: Ejecutar y probar varios casos.",
+              "tipo": "pregunta",
+              "formato": "opcion"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
