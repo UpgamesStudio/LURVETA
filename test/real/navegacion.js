@@ -4,6 +4,7 @@
  *  - barra inferior: exactamente Inicio · Videos · Nexus · Blogs · Perfil
  *  - Favoritos, Ganancias y Economía se abren desde el Perfil (y Perfil queda marcado)
  *  - sin pestaña Logros; las demás pestañas del perfil siguen
+ *  - la cabecera del perfil sigue el diseño compartido (portada centrada, tarjeta de vidrio encima)
  *  - Videos abre el feed vertical de siempre
  *  - Blogs pinta una tarjeta por publicación que abre la lectura y lleva al blog del autor
  *  - página puente: el botón de descarga queda debajo de la primera pantalla
@@ -122,8 +123,12 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     const pf = await p.evaluate(() => ({ accesos: [...document.querySelectorAll('#profile-view .pf-acceso b')].map(x => x.textContent), tabs: [...document.querySelectorAll('#pf-tabs .perfil-tab')].map(x => x.textContent.trim()), logros: !!document.querySelector('[data-pftab="logros"], #pf-tab-logros') }));
     C.prueba('perfil: accesos Favoritos · Ganancias · Economía', JSON.stringify(pf.accesos) === JSON.stringify(['Favoritos', 'Ganancias', 'Economía']), JSON.stringify(pf));
     C.prueba('perfil: sin Logros; siguen Publicaciones, Videos, Colecciones, Pagos y Reportes', !pf.logros && JSON.stringify(pf.tabs) === JSON.stringify(['Publicaciones', 'Videos', 'Colecciones', 'Pagos', 'Reportes']), JSON.stringify(pf.tabs));
-    const cover = await p.evaluate(() => { const e=document.querySelector('#pf-cover'), r=e.getBoundingClientRect(), parent=document.querySelector('#pf-logged').getBoundingClientRect(), mask=getComputedStyle(e).maskImage; return {left:r.left,right:r.right,parentLeft:parent.left,parentRight:parent.right,mask}; });
-    C.prueba('perfil: portada ajustada y degradado inferior sin máscara lateral', Math.abs(cover.left-cover.parentLeft)<=2 && Math.abs(cover.right-cover.parentRight)<=2 && /^linear-gradient\((?:(?:180deg|to bottom),\s*)?rgb\(/.test(cover.mask) && !/\)\s*,\s*linear-gradient\(/.test(cover.mask) && /45%/.test(cover.mask) && /100%/.test(cover.mask), JSON.stringify(cover));
+    // Diseño compartido de perfiles (fase 2): portada centrada en su cabecera, sin máscara lateral,
+    // y la tarjeta de vidrio dentro del ancho de la portada, montada sobre su borde inferior
+    const cover = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), c = r('#pf-cover'), h = r('#pf-lvp'), k = r('#pf-lvp .lvp-card');
+      return { izq: Math.round(c.left - h.left), der: Math.round(h.right - c.right), ancho: +(c.width / h.width).toFixed(2), mask: getComputedStyle(document.getElementById('pf-cover')).maskImage,
+        dentro: k.left >= c.left - 1 && k.right <= c.right + 1, sobre: k.top < c.bottom }; });
+    C.prueba('perfil: portada centrada, sin máscara lateral y con la tarjeta montada encima', Math.abs(cover.izq - cover.der) <= 2 && cover.ancho >= .85 && !/linear-gradient\(\s*(90deg|to (left|right))/.test(cover.mask) && cover.dentro && cover.sobre, JSON.stringify(cover));
     if (CAPT) await p.screenshot({ path: path.join(CAPT, `perfil-${nombre}.png`) });
 
     await p.locator('.pf-acceso', { hasText: 'Favoritos' }).click(); await espera(500);

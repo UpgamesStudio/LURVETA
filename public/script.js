@@ -2197,20 +2197,18 @@ async function pfLoadUserData() {
     const ud  = pd && pd.usuario;
     if(!ud) return;
     pfApplyBanner(ud.banner || '');
-    // Píldoras bajo el nombre (v6): Premium y fecha de alta
+    const LVP = window.LVPerfil, raiz = document.getElementById('pf-lvp');
+    // Misma presentación que el perfil público: composición elegida, redes, insignia y píldoras
+    pfComposicion = LVP ? LVP.valida(ud.perfilComposicion) : 'creador';
+    LVP?.aplicarComposicion(raiz, pfComposicion);
+    LVP?.pintarRedes(document.getElementById('pf-social-links-row'), ud.socialLinks, { comp: pfComposicion });
     const pills = document.getElementById('pf-pills');
     if (pills) {
-      const f = new Date(ud.createdAt || ud.fecha || 0), mes = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'];
-      pills.innerHTML = [ud.premium ? '<span class="pf-pill oro">★ Premium</span>' : '', f.getTime() > 0 ? `<span class="pf-pill">Desde ${mes[f.getMonth()]} ${f.getFullYear()}</span>` : ''].join('');
+      const desde = LVP ? LVP.desde(ud.createdAt || ud.fecha) : '';
+      pills.innerHTML = [ud.premium ? '<span class="lvp-pill oro"><ion-icon name="star" aria-hidden="true"></ion-icon>Premium</span>' : '', desde ? `<span class="lvp-pill">Desde ${desde}</span>` : ''].join('');
     }
-
-    const nivel = ud.verificadoNivel || 0;
-    if(nivel > 0) {
-      const cls = ['','lv1','lv2','lv3'][nivel]||'lv3';
-      const ico = nivel === 3 ? 'checkmark-done-circle-sharp' : 'checkmark-circle';
-      document.getElementById('pf-badge').innerHTML =
-        `<ion-icon name="${ico}" class="verificado-badge ${cls}" title="Verificado nivel ${nivel}"></ion-icon>`;
-    }
+    const badgeEl = document.getElementById('pf-badge');
+    if (badgeEl) badgeEl.innerHTML = LVP ? LVP.insignia(ud.verificadoNivel || 0) : '';
 
     if(ud.avatar && ud.avatar.trim()) {
       const img = document.getElementById('pf-avatar-img');
@@ -2226,6 +2224,9 @@ async function pfLoadUserData() {
       const inp = document.getElementById('pf-input-bio');
       if(inp) { inp.value = ud.bio; document.getElementById('pf-bio-count').textContent = ud.bio.length; }
     }
+    pfBioVacia();
+    LVP?.certificados(pfUser, document.getElementById('pf-tab-historial'));
+    LVP?.entrar(raiz);
   } catch(e) { console.error('pfLoadUserData', e); }
 
   // Stats
@@ -2234,8 +2235,9 @@ async function pfLoadUserData() {
     if(sr.ok) {
       const sd = await sr.json();
       if(sd.stats) {
-        document.getElementById('pf-stat-followers').textContent = sd.stats.seguidores || 0;
-        document.getElementById('pf-stat-following').textContent = sd.stats.siguiendo || 0;
+        const F = window.LVPerfil?.fmt || (n => n);
+        document.getElementById('pf-stat-followers').textContent = F(sd.stats.seguidores || 0);
+        document.getElementById('pf-stat-following').textContent = F(sd.stats.siguiendo || 0);
       }
     } else {
       // fallback
@@ -2269,6 +2271,21 @@ async function pfLoadUserData() {
     }
   } catch(_) {}
 }
+
+// Biografía vacía: invitación a escribirla (en el perfil público simplemente no aparece)
+function pfBioVacia() {
+  const bio = document.getElementById('pf-bio'), vacia = document.getElementById('pf-bio-vacia');
+  if (vacia && bio) vacia.hidden = !!bio.textContent.trim();
+}
+// Diseño del perfil (composición): misma hoja que en el perfil público
+let pfComposicion = 'creador';
+function pfDiseno() {
+  window.LVPerfil?.elegirComposicion({ actual: pfComposicion, root: document.getElementById('pf-lvp'), alCambiar: c => {
+    pfComposicion = c;
+    window.LVPerfil.pintarRedes(document.getElementById('pf-social-links-row'), pfRedesActuales(), { comp: c });
+  } });
+}
+const pfRedesActuales = () => [...document.querySelectorAll('#pf-social-links-row a.lvp-red')].map(a => a.href);
 
 // ── Inner tab switching ──
 function pfSwitchTab(tabName, el) {
@@ -4756,6 +4773,7 @@ async function pfSaveBio() {
     if(res.ok) {
       toast('✅ Bio actualizada');
       document.getElementById('pf-bio').textContent = bio;
+      if (typeof pfBioVacia === 'function') pfBioVacia();
       pfCloseSettings();
     } else toast('❌ Error al actualizar bio');
   } catch(e) { toast('❌ Error de conexión'); }
