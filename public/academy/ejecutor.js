@@ -24,13 +24,20 @@
       .catch(e => postMessage({ tipo: 'fallo', error: 'No se pudo cargar Python: ' + e.message }));
     const limpiar = t => String(t).split('\\n').filter(l => !/\\/lib\\/python\\d|_pyodide|pyodide\\.asm|^\\s*\\^+\\s*$/.test(l) || /File "<exec>"/.test(l)).join('\\n').replace(/File "<exec>"/g, 'Línea del programa').trim();
     onmessage = async e => {
-      const { id, codigo, entrada } = e.data || {};
+      const { id, codigo, entrada, trazador } = e.data || {};
       await listo; if (!py) return postMessage({ id, tipo: 'fin', error: 'Python no está disponible' });
       const lineas = String(entrada || '').split('\\n'); let k = 0;
       py.setStdin({ stdin: () => k < lineas.length ? lineas[k++] : null, isatty: false });
       py.setStdout({ batched: s => postMessage({ id, tipo: 'salida', texto: s + '\\n' }) });
       py.setStderr({ batched: s => postMessage({ id, tipo: 'salida', texto: s + '\\n', err: true }) });
       const ns = py.globals.get('dict')();
+      if (trazador) {
+        // Ejecución paso a paso: el trazador (sys.settrace) corre el programa y devuelve los pasos en JSON
+        try { await py.loadPackagesFromImports(codigo); ns.set('__lva_src', String(codigo)); const r = await py.runPythonAsync(String(trazador), { globals: ns }); postMessage({ id, tipo: 'traza', datos: String(r) }); postMessage({ id, tipo: 'fin' }); }
+        catch (err) { postMessage({ id, tipo: 'fin', error: limpiar(err.message || err) }); }
+        finally { try { ns.destroy(); } catch (_) {} }
+        return;
+      }
       try { await py.loadPackagesFromImports(codigo); await py.runPythonAsync(codigo, { globals: ns }); postMessage({ id, tipo: 'fin' }); }
       catch (err) { postMessage({ id, tipo: 'fin', error: limpiar(err.message || err) }); }
       finally { try { ns.destroy(); } catch (_) {} }
@@ -111,21 +118,102 @@
     delete motores[lenguaje];
   }
 
+  // ── Trazador de Python (ejecución paso a paso para el motor de animaciones educativas) ──
+  // Corre DENTRO del worker aislado, igual que el código normal. Registra, para cada línea que Python va
+  // a ejecutar, la pila de llamadas con sus variables (repr recortado), y cuánta salida había. Tope de pasos.
+  const TRAZADOR_PY = String.raw`
+import sys, io, json
+_lva_buf = io.StringIO()
+_lva_pasos = []
+_lva_max = 400
+_lva_trunc = False
+class _LvaTope(Exception):
+    pass
+def _lva_rep(v):
+    try:
+        r = repr(v)
+    except Exception:
+        r = '<?>'
+    return r if len(r) <= 60 else r[:57] + '…'
+def _lva_vars(d):
+    o = {}
+    for k, v in list(d.items())[:40]:
+        if k.startswith('__'):
+            continue
+        t = type(v).__name__
+        if t in ('module', 'builtin_function_or_method'):
+            continue
+        if t == 'function':
+            o[k] = ['función', k + '()']
+        elif t == 'type':
+            o[k] = ['clase', k]
+        else:
+            o[k] = [t, _lva_rep(v)]
+    return o
+def _lva_pila(fr):
+    p = []
+    while fr is not None:
+        if fr.f_code.co_filename == '<alumno>':
+            p.append({'f': fr.f_code.co_name, 'l': fr.f_lineno, 'v': _lva_vars(fr.f_locals)})
+        fr = fr.f_back
+    return p[::-1]
+def _lva_traza(fr, ev, arg):
+    global _lva_trunc
+    if fr.f_code.co_filename != '<alumno>':
+        return None
+    if ev in ('line', 'return', 'exception'):
+        if len(_lva_pasos) >= _lva_max:
+            _lva_trunc = True
+            raise _LvaTope()
+        paso = {'ev': ev, 'l': fr.f_lineno, 'pila': _lva_pila(fr), 'out': len(_lva_buf.getvalue())}
+        if ev == 'return':
+            paso['ret'] = _lva_rep(arg)
+        if ev == 'exception':
+            paso['exc'] = getattr(arg[0], '__name__', 'Error')
+        _lva_pasos.append(paso)
+    return _lva_traza
+_lva_g = {'__name__': '__main__'}
+_lva_err = None
+_lva_out0, _lva_err0 = sys.stdout, sys.stderr
+sys.stdout = _lva_buf
+try:
+    _lva_cod = compile(__lva_src, '<alumno>', 'exec')
+    sys.settrace(_lva_traza)
+    exec(_lva_cod, _lva_g)
+except _LvaTope:
+    pass
+except SyntaxError as e:
+    _lva_err = 'SyntaxError: ' + str(e.msg) + ' (línea ' + str(e.lineno) + ')'
+except BaseException as e:
+    tb = e.__traceback__
+    ln = None
+    while tb is not None:
+        if tb.tb_frame.f_code.co_filename == '<alumno>':
+            ln = tb.tb_lineno
+        tb = tb.tb_next
+    _lva_err = type(e).__name__ + ': ' + str(e) + (' (línea ' + str(ln) + ')' if ln else '')
+finally:
+    sys.settrace(None)
+    sys.stdout, sys.stderr = _lva_out0, _lva_err0
+_lva_pasos.append({'ev': 'fin', 'l': None, 'pila': [{'f': '<module>', 'l': None, 'v': _lva_vars(_lva_g)}], 'out': len(_lva_buf.getvalue())})
+json.dumps({'pasos': _lva_pasos, 'salida': _lva_buf.getvalue()[:20000], 'error': _lva_err, 'truncado': _lva_trunc})
+`;
+
   let enCurso = null;
   /** Ejecuta. → Promise<{ salida, error, ms, agotado, cancelado }> · onSalida(texto, esError) en vivo · onEstado('cargando'|'ejecutando') */
-  function ejecutar({ lenguaje, codigo, entrada = '', limiteMs, onSalida, onEstado }) {
+  function ejecutar({ lenguaje, codigo, entrada = '', limiteMs, onSalida, onEstado, _traza }) {
     if (!['python', 'javascript'].includes(lenguaje)) return Promise.resolve({ salida: '', error: 'Este lenguaje aún no se ejecuta en el navegador' });
     cancelar();
     const m = motor(lenguaje);
     const id = Math.random().toString(36).slice(2);
-    let salida = '', total = 0;
+    let salida = '', total = 0, traza = null;
     return new Promise(resuelve => {
       let reloj = null, t0 = 0, terminado = false;
       const fin = (r) => {
         if (terminado) return; terminado = true;
         clearTimeout(reloj); m.oyentes.delete(oir); enCurso = null;
         if (r.agotado || r.cancelado || r.excedido) destruir(lenguaje);
-        resuelve({ salida, ms: t0 ? Math.round(performance.now() - t0) : 0, ...r });
+        resuelve({ salida, ms: t0 ? Math.round(performance.now() - t0) : 0, ...(traza ? { traza } : {}), ...r });
       };
       const oir = d => {
         if (d.id && d.id !== id) return;
@@ -133,7 +221,8 @@
           total += d.texto.length;
           if (total > SALIDA_MAX) return fin({ excedido: true, error: 'El programa escribió demasiado (más de 200 KB). ¿Hay un bucle sin fin?' });
           salida += d.texto; onSalida?.(d.texto, !!d.err);
-        } else if (d.tipo === 'fin') fin({ error: d.error || null });
+        } else if (d.tipo === 'traza') { try { traza = JSON.parse(d.datos); } catch (_) { traza = null; } }
+        else if (d.tipo === 'fin') fin({ error: d.error || null });
       };
       m.oyentes.add(oir);
       enCurso = { fin, lenguaje };
@@ -143,13 +232,17 @@
         onEstado?.('ejecutando');
         t0 = performance.now();
         reloj = setTimeout(() => fin({ agotado: true, error: `Se detuvo tras ${Math.round((limiteMs || LIMITE[lenguaje]) / 1000)} s. Revisa si hay un bucle que nunca termina.` }), limiteMs || LIMITE[lenguaje]);
-        m.f.contentWindow.postMessage({ id, codigo: String(codigo), entrada: String(entrada) }, '*');
+        m.f.contentWindow.postMessage({ id, codigo: String(codigo), entrada: String(entrada), ...(_traza ? { trazador: TRAZADOR_PY } : {}) }, '*');
       }, e => fin({ error: e.message }));
       // Python: el primer arranque descarga Pyodide (unos MB). Tope de 90 s para cargar.
       if (m.estado === 'cargando') setTimeout(() => { if (!terminado && m.estado === 'cargando') fin({ agotado: true, error: 'Python tarda demasiado en cargar. Revisa tu conexión e inténtalo otra vez.' }); }, 90000);
     });
   }
   function cancelar() { if (enCurso) enCurso.fin({ cancelado: true, error: 'Ejecución detenida' }); }
+  /** Ejecución paso a paso (solo Python). → Promise<{ traza: { pasos, salida, error, truncado }, error, agotado }> */
+  function trazar({ codigo, entrada = '', onEstado }) {
+    return ejecutar({ lenguaje: 'python', codigo, entrada, onEstado, _traza: true });
+  }
   /** Precarga Python en segundo plano (al abrir una sesión de Python). */
   function precargar(lenguaje) { if (lenguaje === 'python') motor('python'); }
   const estado = lenguaje => motores[lenguaje]?.estado || 'apagado';
@@ -175,5 +268,5 @@
     iframe.srcdoc = documentoWeb(datos);
   }
 
-  window.AcademyEjecutor = { ejecutar, cancelar, precargar, estado, vistaPrevia, documentoWeb, LIMITE };
+  window.AcademyEjecutor = { ejecutar, trazar, cancelar, precargar, estado, vistaPrevia, documentoWeb, LIMITE };
 })();
