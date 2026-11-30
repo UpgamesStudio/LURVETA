@@ -67,6 +67,15 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
         assert.deepStrictEqual(A.filtroVisible({ NODE_ENV: 'production' }).prueba, { $ne: true });
     });
 
+    await test('producción: precios y Premium ACTUALES hasta activar ACADEMY_PRECIOS=1', () => {
+        const { execFileSync } = require('child_process');
+        const leer = env => JSON.parse(execFileSync('node', ['-e', "const t=require('./rutas/tienda');console.log(JSON.stringify(t.PLANES))"], { cwd: require('path').join(__dirname, '..'), env: { ...process.env, ...env } }).toString());
+        const prod = leer({ NODE_ENV: 'production', ACADEMY_PRECIOS: '' });
+        assert.deepStrictEqual(prod.map(p => [p.id, p.usd, p.monedas, p.academy]), [['pase30', 4.99, 250, false], ['pase365', 39.99, 2000, false]]);
+        const on = leer({ NODE_ENV: 'production', ACADEMY_PRECIOS: '1' });
+        assert.deepStrictEqual(on.map(p => [p.id, p.usd, p.academy]), [['pase7', 1.99, false], ['pase30', 9.99, true], ['pase365', 59.99, true]]);
+    });
+
     // ── Economía con MongoDB en memoria ──
     const { MongoMemoryServer } = require('mongodb-memory-server');
     const m = await MongoMemoryServer.create();

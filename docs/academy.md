@@ -41,7 +41,9 @@ Sin dinero real: todo se paga con UpCoins de prueba en una base local. Con `MONG
 | `admin/academy-admin.js` | Sección «Academy» del panel |
 | `academy/index.html` | `lurveta.com/academy/` → la aplicación (reservado para las futuras páginas SEO) |
 
-Cambios fuera de Academy (mínimos): `upcoins.cobrar/devolver` aceptan `ref` (opcional); `tienda.js` (precios, `academyHasta`, gancho de contracargo); `live.js` (tipo `curso` en transacciones); `adminEconomia.js` (clasifica `curso` y quita Academy al retirar Premium); `adminPanel.js` (permiso `academy`); `nexus.js` devuelve su cuota; `index.js` (registro, `academyHasta`, cuerpo propio de 3 rutas del panel, montaje local); `admin/index.html` (entrada y sección); `lurveta-nav.js` (Academy en «Servicios»); `perfil-publico.html` (certificados visibles).
+Cambios fuera de Academy (mínimos): `upcoins.cobrar/devolver` aceptan `ref` (opcional); `tienda.js` (precios, `academyHasta`, gancho de contracargo); `live.js` (tipo `curso` en transacciones); `adminEconomia.js` (clasifica `curso` y quita Academy al retirar Premium); `adminPanel.js` (permiso `academy`); `nexus.js` devuelve su cuota; `index.js` (registro, `academyHasta`, cuerpo propio de 3 rutas del panel, montaje local); `admin/index.html` (entrada y sección); `perfil-publico.html` (certificados visibles).
+
+**Lanzamiento** (pendiente): añadir Academy al centro de Servicios (`public/lurveta-nav.js`: `addService('Academy','school-outline',()=>{location.href='./academy.html'})`), activar `ACADEMY_PRECIOS=1` tras confirmar precios y actualizar Términos, y publicar cursos sin la marca de prueba.
 
 ## Economía
 
@@ -92,6 +94,7 @@ Ejemplo completo: [`academy/importacion/ejemplo-python.json`](../academy/importa
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
+| `ACADEMY_PRECIOS` | apagado en producción | `1` activa los nuevos precios de Premium (semanal US$1,99, mensual US$9,99 y anual US$59,99 con Academy). Sin ella, producción mantiene los precios actuales y Premium no incluye Academy |
 | `ACADEMY_MODO_PRUEBA` | `1` fuera de producción | `1`/`0` fuerza mostrar u ocultar los cursos de prueba |
 | `ACADEMY_MEDIA_ALMACEN` | `gridfs` | `cloudinary` = archivos `authenticated` en Cloudinary |
 | `ACADEMY_MEDIA_MIN` | `20` | Minutos de validez de las URLs firmadas |

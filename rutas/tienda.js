@@ -28,10 +28,18 @@ const Ranking = require('../public/upgames-ranking');   // niveles, días y prec
 // Precios de Academy (rama de desarrollo, sin publicar): mensual US$9,99 y anual US$59,99. El precio en UpCoins
 // sigue la misma equivalencia que el resto (1 UC = US$0,02 → 500 y 3.000 UC) para que pagar con UpCoins no salga
 // a mitad de precio frente a comprar los cursos sueltos (650 UC cada uno). Las UpCoins de regalo NO cambian.
-const PLANES = [
+//
+// Interruptor: en producción siguen los precios ACTUALES (sin Academy en Premium) hasta que se active
+// ACADEMY_PRECIOS=1 en Railway, después de confirmar precios y actualizar los Términos. Fuera de
+// producción se usan los nuevos para poder probarlos.
+const PRECIOS_ACADEMY = process.env.ACADEMY_PRECIOS === '1' || (process.env.ACADEMY_PRECIOS !== '0' && (process.env.NODE_ENV || 'development') !== 'production');
+const PLANES = PRECIOS_ACADEMY ? [
     { id: 'pase7',   nombre: 'Premium 7 días',  dias: 7,   usd: 1.99,  monedas: 100,  monedasRegalo: 25,   resumen: 'Ideal para probar', academy: false },
     { id: 'pase30',  nombre: 'Premium 30 días', dias: 30,  usd: 9.99,  monedas: 500,  monedasRegalo: 100,  resumen: 'Incluye Lurveta Academy', destacado: true, academy: true },
     { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, usd: 59.99, monedas: 3000, monedasRegalo: 1250, resumen: 'Academy todo el año · ahorra 50%', academy: true },
+] : [
+    { id: 'pase30',  nombre: 'Premium 30 días', dias: 30,  usd: 4.99,  monedas: 250,  monedasRegalo: 100,  resumen: 'El más elegido', destacado: true, academy: false },
+    { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, usd: 39.99, monedas: 2000, monedasRegalo: 1250, resumen: 'Ahorra 33%', academy: false },
 ];
 // Beneficios de Premium mientras está vigente (se muestran en la tienda y en "Mi plan")
 const BENEFICIOS_PASE = [
@@ -470,4 +478,4 @@ function montoMPValido(pago, { montoRef, usdRef, moneda, actual }) {
     return { ok, esperado, usd: conRef && Number.isFinite(usdFijado) && usdFijado > 0 ? usdFijado : (hoy || actual()).usd };
 }
 
-module.exports = { registrar, montoMPValido, PLANES, BENEFICIOS_PASE, BONO_PAQUETE, PAQUETES_IA, IMPULSO, parsear, precioUsd, precioUC };
+module.exports = { registrar, montoMPValido, PLANES, PRECIOS_ACADEMY, BENEFICIOS_PASE, BONO_PAQUETE, PAQUETES_IA, IMPULSO, parsear, precioUsd, precioUC };

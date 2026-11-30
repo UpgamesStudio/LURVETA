@@ -111,8 +111,8 @@
       <div class="ac-opciones">
         <div class="ac-opcion"><span>Pago único · para siempre</span><b>${App().fmtUC(o.precioUC || 650)} UC</b><span>Incluye todas las actualizaciones del curso.</span>
           ${o.sesion ? `<button class="ac-btn pri" type="button" data-comprar>Desbloquear el curso</button>` : `<a class="ac-btn pri" href="${App().loginURL()}">Entrar para desbloquear</a>`}</div>
-        <div class="ac-opcion"><span>Con Premium mensual o anual</span><b>${mensual ? `US$${String(mensual.usd).replace('.', ',')}` : 'Premium'}<small style="font:500 12px var(--lv-font);color:var(--lv-muted)"> /30 días</small></b><span>Todos los cursos de Academy mientras dure${anual ? ` · anual US$${String(anual.usd).replace('.', ',')}` : ''}.</span>
-          <a class="ac-btn" href="./biblioteca.html?plan=1">Ver Premium</a></div>
+        ${mensual || anual ? `<div class="ac-opcion"><span>Con Premium mensual o anual</span><b>${mensual ? `US$${String(mensual.usd).replace('.', ',')}` : 'Premium'}<small style="font:500 12px var(--lv-font);color:var(--lv-muted)"> /30 días</small></b><span>Todos los cursos de Academy mientras dure${anual ? ` · anual US$${String(anual.usd).replace('.', ',')}` : ''}.</span>
+          <a class="ac-btn" href="./biblioteca.html?plan=1">Ver Premium</a></div>` : ''}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${d?.anterior ? `<a class="ac-btn sm" href="?c=${encodeURIComponent(slug)}&s=${encodeURIComponent(d.anterior.clave)}" data-nav>${I('volver')} Sesión anterior</a>` : ''}<a class="ac-btn sm" href="?c=${encodeURIComponent(slug)}" data-nav>Ver el temario</a></div>
     </div></div>`;

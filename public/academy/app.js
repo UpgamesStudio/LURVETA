@@ -192,6 +192,10 @@
     const [cat, ini] = await Promise.all([api('/academy/catalogo').catch(e => ({ error: e })), token() ? api('/academy/inicio').catch(() => null) : null]);
     if (cat.error) { $('#ac-cursos').innerHTML = `<div class="ac-vacio">${esc(cat.error.message)}</div>`; return; }
     S.catalogo = cat; S.inicio = ini;
+    if (!cat.cursos.length) {   // antes del lanzamiento: sin cursos publicados
+      $('#catalogo').innerHTML = `<div class="ac-bloqueo"><div class="candado">${ico('libro')}</div><h2>Lurveta Academy llega pronto</h2><p>Estamos preparando los primeros cursos: Python, JavaScript y HTML y CSS. Te avisaremos cuando abran.</p></div>`;
+      $('#ac-hero-cta').innerHTML = ''; $('#ac-premium').remove(); return;
+    }
     if (ini?.upcoins) refrescarSaldo(ini.upcoins.total);
     const total = cat.cursos.reduce((a, c) => ({ s: a.s + c.sesiones, g: a.g + c.gratis }), { s: 0, g: 0 });
     $('#ac-hero-datos').innerHTML = `<div><b>${cat.cursos.length}</b><span>cursos</span></div><div><b>${total.s}</b><span>sesiones</span></div><div><b>${total.g}</b><span>sesiones gratis</span></div>`;
@@ -235,6 +239,7 @@
     const plan = id => cat.planes.find(x => x.id === id);
     const m = plan('pase30'), a = plan('pase365');
     const yaTiene = p?.academy;
+    if (!m && !a) { el.remove(); return; }   // Premium aún no incluye Academy (ACADEMY_PRECIOS)
     el.innerHTML = `<div class="ac-sec-h"><div><h2>Academy con Premium</h2><p>${yaTiene ? `Tu Premium incluye Academy hasta el ${fecha(p.academyHasta)}.` : 'Compra un curso para siempre o accede a todos mientras tengas Premium mensual o anual.'}</p></div></div>
       <div class="ac-planes">
         <article class="ac-plan"><h3>Curso individual</h3><div class="precio">${fmtUC(cat.precioUC)} UC<small>pago único</small></div>
@@ -294,8 +299,8 @@
         ${ac.estadoAdquisicion === 'suspendida' ? `<div class="ac-fb mal">Tu acceso a este curso está en revisión. Escríbenos desde «Reportar un problema».</div>` : ''}
         ${gratisPrimera ? `<a class="ac-btn${ac.sesion ? '' : ' pri'}" href="?c=${encodeURIComponent(c.slug)}&s=${encodeURIComponent((pr && sig && !sig.bloqueada ? sig : gratisPrimera).clave)}" data-nav>${ico('play')} ${pr?.completadas ? 'Seguir con lo gratis' : `Probar gratis (${c.gratis} sesiones)`}</a>` : ''}
         ${ac.sesion ? `<button class="ac-btn pri" type="button" data-comprar>Desbloquear el curso</button>` : `<a class="ac-btn pri" href="${loginURL()}">Entrar para desbloquear</a>`}
-        <hr><div class="nota"><b>O con Premium mensual o anual</b>: todos los cursos de Academy mientras dure.</div>
-        <a class="ac-btn sm" href="./biblioteca.html?plan=1">Ver Premium</a>`;
+        ${ac.planes?.length ? `<hr><div class="nota"><b>O con Premium mensual o anual</b>: todos los cursos de Academy mientras dure.</div>
+        <a class="ac-btn sm" href="./biblioteca.html?plan=1">Ver Premium</a>` : ''}`;
     }
     const lista = (t, arr) => arr?.length ? `<section class="ac-bloque"><h2>${t}</h2><ul class="ac-lista-ok">${arr.map(x => `<li>${ico('ok')}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : '';
     const cert = d.certificacion, est = cert.estado;
