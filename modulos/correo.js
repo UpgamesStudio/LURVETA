@@ -54,28 +54,28 @@ function crear({ env = process.env, nodemailer, logger, transporte } = {}) {
     let estado = { ok: null, proveedor, detalle: '' };
 
     async function enviar({ to, subject, html }) {
-        if (!proveedor) { logger?.warn?.(`[Email] Sin proveedor configurado — no se envió a ${to}`); return false; }
-        if (!remitente()) { logger?.error?.('[Email] Falta EMAIL_FROM (o GMAIL_USER): el remitente de los correos'); return false; }
+        if (!proveedor) { estado = { ok: false, proveedor, detalle: 'Sin proveedor de correo configurado' }; logger?.warn?.('[Email] Sin proveedor configurado'); return false; }
+        if (!remitente()) { estado = { ok: false, proveedor, detalle: 'Falta EMAIL_FROM (o GMAIL_USER)' }; logger?.error?.('[Email] Falta EMAIL_FROM (o GMAIL_USER)'); return false; }
         try {
             if (proveedor === 'brevo') {
                 const r = await post('api.brevo.com', '/v3/smtp/email', { 'api-key': limpio(env.BREVO_API_KEY) },
                     { sender: { name: nombre(), email: remitente() }, to: [{ email: to }], subject, htmlContent: html });
-                if (r.status >= 300) throw new Error(`Brevo HTTP ${r.status}: ${r.data?.message || r.data?.code || ''}`);
+                if (!(r.status >= 200 && r.status < 300) || !r.data?.messageId) throw new Error(`Brevo HTTP ${r.status}: envío no confirmado`);
             } else if (proveedor === 'resend') {
                 const r = await post('api.resend.com', '/emails', { Authorization: `Bearer ${limpio(env.RESEND_API_KEY)}` },
                     { from: `${nombre()} <${remitente()}>`, to: [to], subject, html });
-                if (r.status >= 300) throw new Error(`Resend HTTP ${r.status}: ${r.data?.message || r.data?.name || ''}`);
+                if (!(r.status >= 200 && r.status < 300) || !r.data?.id) throw new Error(`Resend HTTP ${r.status}: envío no confirmado`);
             } else {
                 await smtp.sendMail({ from: `"${nombre()}" <${remitente()}>`, to, subject, html });
             }
-            logger?.info?.(`[Email] Enviado (${proveedor}) a ${to} — ${subject}`);
+            logger?.info?.(`[Email] Aceptado por ${proveedor}`); // nunca registrar asunto, destinatario, código ni cuerpo
             estado = { ...estado, ok: true, detalle: '' };
             return true;
         } catch (e) {
             const msg = String(e.message || e);
             const bloqueado = proveedor === 'smtp' && /timeout|ETIMEDOUT|ENETUNREACH|unreachable|ECONNREFUSED/i.test(msg);
             estado = { ...estado, ok: false, detalle: bloqueado ? 'SMTP bloqueado por el hosting: configura RESEND_API_KEY' : msg.slice(0, 200) };
-            logger?.error?.(`[Email] Error enviando a ${to} (${proveedor}): ${msg}${bloqueado ? ' — Railway bloquea SMTP en el plan Hobby: usa RESEND_API_KEY' : ''}`);
+            logger?.error?.(`[Email] Envío no confirmado (${proveedor})${bloqueado ? ' — SMTP bloqueado; usa RESEND_API_KEY' : /^((Resend|Brevo) HTTP \d{3}: envío no confirmado)$/.test(msg) ? ': ' + msg : ''}`);
             return false;
         }
     }
@@ -83,6 +83,7 @@ function crear({ env = process.env, nodemailer, logger, transporte } = {}) {
     /** Comprueba la configuración al arrancar (sin enviar ningún correo). */
     async function verificar() {
         if (!proveedor) return (estado = { ok: false, proveedor: null, detalle: 'Sin proveedor: define RESEND_API_KEY y EMAIL_FROM' });
+        if (!remitente()) return (estado = { ok: false, proveedor, detalle: 'Falta EMAIL_FROM (o GMAIL_USER)' });
         try {
             if (proveedor === 'brevo') {
                 const r = await getJSON('api.brevo.com', '/v3/account', { 'api-key': limpio(env.BREVO_API_KEY) });

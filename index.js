@@ -1002,28 +1002,27 @@ app.post('/auth/email-reenviar', verificarToken, async (req, res) => {
 //  RECUPERACIÓN DE CONTRASEÑA
 // ══════════════════════════════════════════════════════════════
 
+// El hash está ligado al usuario y al secreto del servidor; no se guarda el código.
+const hashCodigo = (id, codigo) => crypto.createHash('sha256').update(`${id}:${codigo}:${JWT_SECRET}`).digest('hex');
+const recuperacionCorreo = require('./modulos/recuperacionCorreo').crear({
+    Usuario, Limites, crypto, gmailLegacyEmail, hashCodigo, enviar: sendEmail,
+    plantilla: emailResetTemplate, appUrl: APP_URL, logger
+});
 app.post('/auth/forgot-password', [body('email').isEmail().normalizeEmail(EMAIL_NORMALIZE_OPTS)], async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!validationResult(req).isEmpty()) return res.status(400).json({ success: false, error: 'Escribe un correo electrónico válido.' });
+    // Solo un fallo global de configuración puede comunicarse sin revelar cuentas.
+    if (!correo.proveedor || !correo.estado().remitente)
+        return res.status(503).json({ success: false, error: 'El servicio de correo no está disponible. Intenta más tarde.' });
     try {
-        const { email } = req.body;
-        const usuario = await Usuario.findOne({ email: email.toLowerCase() });
-        if (!usuario || !(await correoPermitido('reset', email)))
-            return res.json({ success: true, mensaje: 'Si el email está registrado, recibirás un link para restablecer tu contraseña.' });
-        const resetToken = crypto.randomBytes(32).toString('hex');
-        const codigo = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-        await Usuario.updateOne({ _id: usuario._id }, { $set: { resetPasswordToken: resetToken, resetPasswordExpires: new Date(Date.now() + 60 * 60 * 1000),
-            resetCodigoHash: hashCodigo(usuario._id, codigo), resetCodigoExpires: new Date(Date.now() + 15 * 60 * 1000), resetCodigoIntentos: 0 } });
-        const resetLink = `${APP_URL}?reset_token=${resetToken}`;
-        await sendEmail({ to: email, subject: `🔑 ${codigo} es tu código para restablecer la contraseña de Lurveta`, html: emailResetTemplate(usuario.usuario, resetLink, codigo) });
-        logger.info(`Reset de contraseña solicitado: @${usuario.usuario}`);
-        res.json({ success: true, mensaje: 'Si el email está registrado, recibirás un link para restablecer tu contraseña.' });
-    } catch (err) {
-        logger.error(`Error en forgot-password: ${err.message}`);
-        res.status(500).json({ success: false, error: 'Error interno' });
+        await recuperacionCorreo.solicitar(req.body.email.toLowerCase());
+    } catch (_) {
+        logger.error('Recuperación: no se pudo procesar la solicitud. Revisar base de datos y servicio de correo.');
     }
+    return res.status(202).json({ success: true, mensaje: 'Si el correo está registrado y el envío se completa, recibirás un código y un enlace. Revisa también spam.' });
 });
 
-// Código de 6 dígitos: se compara su hash (nunca se guarda el código); 5 intentos por código y 20 por IP/hora
-const hashCodigo = (id, codigo) => crypto.createHash('sha256').update(`${id}:${codigo}:${JWT_SECRET}`).digest('hex');
+// Código de 6 dígitos: 5 intentos por código y 20 por IP/hora
 app.post('/auth/reset-codigo', [body('email').isEmail().normalizeEmail(EMAIL_NORMALIZE_OPTS), body('codigo').isString()], async (req, res) => {
     try {
         const errors = validationResult(req);
@@ -1031,17 +1030,18 @@ app.post('/auth/reset-codigo', [body('email').isEmail().normalizeEmail(EMAIL_NOR
         if (!errors.isEmpty() || codigo.length !== 6) return res.status(400).json({ success: false, error: 'Escribe el código de 6 dígitos que te enviamos' });
         if (!(await Limites.permitir(`reset-codigo:${req.ip || ''}`, [[Limites.HORA, 20]]))) return res.status(429).json({ success: false, error: 'Demasiados intentos. Espera un rato y pide un código nuevo.' });
         const malo = { success: false, error: 'El código no es correcto o ya venció. Revisa tu correo o pide uno nuevo.' };
-        const u = await Usuario.findOne({ email: req.body.email.toLowerCase() }).select('_id usuario resetCodigoHash resetCodigoExpires resetCodigoIntentos resetPasswordToken resetPasswordExpires').lean();
+        const u = await recuperacionCorreo.buscarCuenta(req.body.email.toLowerCase(), '_id usuario resetCodigoHash resetCodigoExpires resetCodigoIntentos resetPasswordToken resetPasswordExpires');
         if (!u || !u.resetCodigoHash || !u.resetCodigoExpires || u.resetCodigoExpires < new Date() || !u.resetPasswordToken || u.resetPasswordExpires < new Date()) return res.status(400).json(malo);
         if ((u.resetCodigoIntentos || 0) >= 5) return res.status(400).json({ success: false, error: 'Superaste los intentos para este código. Pide uno nuevo.' });
         const a = Buffer.from(hashCodigo(u._id, codigo)), b = Buffer.from(u.resetCodigoHash);
         if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-            await Usuario.updateOne({ _id: u._id }, { $inc: { resetCodigoIntentos: 1 } });
+            await Usuario.updateOne({ _id: u._id, resetCodigoHash: u.resetCodigoHash, resetPasswordToken: u.resetPasswordToken, resetCodigoIntentos: { $lt: 5 } }, { $inc: { resetCodigoIntentos: 1 } });
             const quedan = Math.max(0, 4 - (u.resetCodigoIntentos || 0));
             return res.status(400).json({ ...malo, quedan, error: quedan ? `El código no es correcto. Te quedan ${quedan} intento${quedan === 1 ? '' : 's'}.` : 'Superaste los intentos para este código. Pide uno nuevo.' });
         }
         // Un solo uso: el código se borra y se entrega el permiso para elegir la contraseña nueva
-        await Usuario.updateOne({ _id: u._id }, { $set: { resetCodigoHash: null, resetCodigoExpires: null, resetCodigoIntentos: 0 } });
+        const consumido = await Usuario.updateOne({ _id: u._id, resetCodigoHash: u.resetCodigoHash, resetPasswordToken: u.resetPasswordToken, resetCodigoExpires: { $gt: new Date() }, resetPasswordExpires: { $gt: new Date() }, resetCodigoIntentos: { $lt: 5 } }, { $set: { resetCodigoHash: null, resetCodigoExpires: null, resetCodigoIntentos: 0 } });
+        if (!consumido.modifiedCount) return res.status(400).json(malo);
         res.json({ success: true, token: u.resetPasswordToken, usuario: u.usuario });
     } catch (err) {
         logger.error(`Error en reset-codigo: ${err.message}`);

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://upgames-production.up.railway.app; frame-src 'none'; worker-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.lurveta.com; frame-src 'none'; worker-src 'self'">
     <!-- No cachear — el estado de sesión puede haber cambiado -->
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -52,7 +52,7 @@
     <meta name="twitter:image"       content="https://lurveta.com/public/og-upgames.jpg">
     <!-- WhatsApp / Telegram usan og: tags ↑ automáticamente -->
     <link rel="preconnect" href="https://unpkg.com">
-    <link rel="preconnect" href="https://upgames-production.up.railway.app">
+    <link rel="preconnect" href="https://api.lurveta.com">
 
     <!-- ╔══════════════════════════════════════════════╗
          ║  Lurveta · Configuración Centralizada        ║
@@ -60,7 +60,7 @@
          ╚══════════════════════════════════════════════╝ -->
     <script>
       window.UG_CONFIG = {
-        API_URL    : ["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : "https://upgames-production.up.railway.app"
+        API_URL    : ["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : "https://api.lurveta.com"
       };
     </script>
     <meta name="theme-color" content="#0C0D10">
@@ -207,7 +207,7 @@ de gente como tú.</h1>
 
 
     <script>
-        const API_URL = window.UG_CONFIG?.API_URL ?? "https://upgames-production.up.railway.app";
+        const API_URL = window.UG_CONFIG?.API_URL ?? "https://api.lurveta.com";
         const REDIRECT_URL = window.UG_VOLVER || "./";
         let isLoginMode = true;
         const TITULO_LOGIN = "Juegos, mods y apps\nde gente como tú.", SUB_LOGIN = "Entra o crea tu cuenta en un minuto.";
@@ -325,19 +325,21 @@ de gente como tú.</h1>
                 forgotBtn.disabled = true; forgotBtn.innerText = 'Enviando…';
                 showMsg('⏳ Procesando...', '#a0a0b8');
                 try {
-                    await fetch(`${API_URL}/auth/forgot-password`, {
+                    const r = await fetch(`${API_URL}/auth/forgot-password`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ email })
                     });
-                    showMsg('📧 Si el email está registrado, te llegó un código de 6 dígitos (y un enlace). Escríbelo aquí.', '#5BF0A8');
+                    const d = await r.json().catch(() => ({}));
+                    if (!r.ok || !d.success) { showMsg('⚠️ ' + (d.error || 'No pudimos procesar la solicitud. Intenta nuevamente.'), '#FF6B6B'); return; }
+                    showMsg('📧 Si el correo está registrado y el envío se completa, recibirás un código de 6 dígitos y un enlace. Revisa también spam.', '#5BF0A8');
                     codeStep.style.display = 'block'; forgotBtn.style.display = 'none'; setTimeout(() => codeIn.focus(), 100);
                     // Solo se puede pedir otro código cada 2 minutos (el servidor ignora los anteriores)
                     const rs = document.getElementById('forgot-resend'); let seg = 120; clearInterval(rs._t);
                     const tick = () => { if (seg <= 0) { clearInterval(rs._t); rs.textContent = 'Enviar otro'; rs.style.pointerEvents = ''; rs.style.opacity = ''; return; } rs.textContent = `Enviar otro en ${seg--} s`; rs.style.pointerEvents = 'none'; rs.style.opacity = '.6'; };
                     tick(); rs._t = setInterval(tick, 1000);
                 } catch (_) { showMsg('⚠️ Error de conexión. Intenta nuevamente.', '#FF6B6B'); }
-                forgotBtn.disabled = false; forgotBtn.innerText = 'Enviarme un código';
+                finally { forgotBtn.disabled = false; forgotBtn.innerText = 'Enviarme un código'; }
             };
             document.getElementById('forgot-resend').onclick = e => { e.preventDefault(); codeStep.style.display = 'none'; forgotBtn.style.display = ''; forgotBtn.click(); };
             codeIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); codeBtn.click(); } });
