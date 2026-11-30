@@ -1,0 +1,26 @@
+# Verificación puntual de Academy en producción (solo lectura). Rama temporal: no se integra en main.
+name: Academy en producción (solo lectura)
+on:
+  push:
+    branches: [verificacion/academy-produccion]
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - run: node test/real/academy-produccion.js
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-produccion
+          path: test/real/capturas-produccion/
