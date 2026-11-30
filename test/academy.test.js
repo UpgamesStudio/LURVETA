@@ -319,6 +319,56 @@ function groqFalso() {
             const re = await pedir(`/academy/cursos/${PY}/comprar`, { method: 'POST', token: T.estudiante, body: { clave: 'k-recompra-1' } });
             assert.strictEqual(re.d.estado, 'adquirido'); assert.strictEqual(await saldo('estudiante'), antes);
         });
+
+        console.log('\n· Experiencia por turnos, gamificación y analítica');
+        await test('turnos: el progreso guarda el turno exacto, su máximo, tiempo activo y el día; la sesión lo devuelve', async () => {
+            const r0 = await ses(PY, 'm01s02', T.estudiante); assert.strictEqual(r0.status, 200);
+            const url = `/academy/cursos/${PY}/sesiones/m01s02/progreso`;
+            await pedir(url, { method: 'POST', token: T.estudiante, body: { pos: 0, turno: 5, seg: 40 } });
+            await pedir(url, { method: 'POST', token: T.estudiante, body: { pos: 0, turno: 3, seg: 9999 } });   // retroceder conserva el máximo; seg acotado
+            const r = await ses(PY, 'm01s02', T.estudiante);
+            assert.strictEqual(r.d.progreso.turno, 3); assert.strictEqual(r.d.progreso.turnoMax, 5);
+            const p = await db.collection('academy_progreso').findOne({ usuario: 'estudiante' });
+            assert.strictEqual(p.lecciones.m01s02.seg, 40 + 90);
+            assert.strictEqual(p.ultima.turno, 3);
+            assert.ok(p.dias.includes(new Date().toISOString().slice(0, 10)));
+            const malo = await pedir(url, { method: 'POST', token: T.estudiante, body: { pos: 0, turno: -1 } });
+            assert.strictEqual(malo.status, 200);
+            assert.strictEqual((await db.collection('academy_progreso').findOne({ usuario: 'estudiante' })).lecciones.m01s02.turno, 3, 'un turno inválido se ignora');
+        });
+        await test('turnos: el modelo compartido divide la sesión real de Python en turnos sin reimportarla', async () => {
+            const r = await ses(PY, 'm01s01', T.estudiante);
+            const t = require('../public/academy/turnos-modelo').construir(r.d.sesion);
+            assert.strictEqual(t[0].tipo, 'intro'); assert.strictEqual(t[t.length - 1].tipo, 'resumen');
+            assert.strictEqual(t.filter(x => x.tipo === 'practica').length, r.d.sesion.bloques.filter(b => b.tipo === 'ejercicio').length);
+            assert.strictEqual(t.filter(x => x.tipo === 'pregunta').length, r.d.sesion.bloques.filter(b => b.tipo === 'pregunta').length);
+        });
+        await test('logros: XP, nivel y racha derivados del progreso real; no tocan las UpCoins', async () => {
+            const antes = await saldo('estudiante');
+            const r = await pedir('/academy/logros', { token: T.estudiante });
+            assert.strictEqual(r.status, 200, JSON.stringify(r.d));
+            assert.ok(Number.isInteger(r.d.xp) && r.d.xp >= 0 && r.d.nivel >= 1);
+            assert.ok(r.d.racha.dias >= 1, 'hubo actividad hoy');
+            assert.ok(Array.isArray(r.d.logros) && r.d.logros.length >= 5);
+            assert.strictEqual(await saldo('estudiante'), antes);
+            assert.strictEqual((await pedir('/academy/logros')).status, 401);
+        });
+        await test('analytics (panel): métricas reales, filtros validados, sin estadísticas inventadas', async () => {
+            const r = await pedir(`/admin/academy/analitica?curso=${PY}`, { admin });
+            assert.strictEqual(r.status, 200, JSON.stringify(r.d).slice(0, 300));
+            const txs = await db.collection('live_transacciones').find({ tipo: 'curso', planId: `curso:${PY}`, estado: { $ne: 'revertida' } }).toArray();
+            assert.strictEqual(r.d.comercial.ingresosUC, txs.reduce((s, t) => s + t.monedas, 0));
+            assert.strictEqual(r.d.educativo.registrados, await db.collection('academy_progreso').countDocuments({ cursoId: (await db.collection('academy_cursos').findOne({ slug: PY }))._id }));
+            assert.ok(r.d.embudo.length === 120 && r.d.modulos.length === 20);
+            const est = r.d.estancamiento.find(x => x.clave === 'm01s02');
+            assert.ok(est && est.turno === 3 && est.n >= 1, 'estancamiento con el turno guardado');
+            assert.ok(Array.isArray(r.d.recomendaciones) && Array.isArray(r.d.faltan));
+            assert.ok(r.d.recomendaciones.every(x => x.n >= r.d.muestraMinima), 'ninguna recomendación sin muestra mínima');
+            const f = await pedir(`/admin/academy/analitica?curso=${PY}&modulo=m01&desde=2000-01-01&hasta=2000-01-02`, { admin });
+            assert.strictEqual(f.d.educativo.registrados, 0); assert.strictEqual(f.d.embudo.length, 6);
+            assert.strictEqual((await pedir('/admin/academy/analitica?curso=../x', { admin })).status, 400);
+            assert.strictEqual((await pedir(`/admin/academy/analitica?curso=${PY}`)).status, 401);
+        });
         await test('estadísticas y auditoría de compras disponibles en el panel', async () => {
             const r = await pedir('/admin/academy/resumen', { admin });
             assert.ok(r.d.cursos.length >= 3); assert.ok(r.d.ingresos.length >= 1); assert.ok(r.d.premiumAcademy >= 1);

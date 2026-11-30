@@ -58,7 +58,7 @@ function requerir(nombre) {
 async function navegador({ sinRed = false } = {}) {
   const { chromium } = requerir('playwright');
   const px = process.env.HTTPS_PROXY || process.env.https_proxy;
-  const opciones = sinRed ? { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] } : px ? { proxy: { server: px, bypass: 'localhost,127.0.0.1' } } : {};
+  const opciones = sinRed ? { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] } : px ? { args: [`--proxy-server=${px}`, '--proxy-bypass-list=<-loopback>;localhost;127.0.0.1'] } : {};   // <-loopback>: Chromium reciente envía localhost al proxy si no se excluye así
   if (process.env.CHROMIUM_PATH) opciones.executablePath = process.env.CHROMIUM_PATH;   // navegador ya instalado (otra versión de Playwright)
   return chromium.launch(opciones);
 }

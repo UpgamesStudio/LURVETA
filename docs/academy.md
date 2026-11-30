@@ -45,6 +45,26 @@ Cambios fuera de Academy (mínimos): `upcoins.cobrar/devolver` aceptan `ref` (op
 
 **Lanzamiento** (pendiente): añadir Academy al centro de Servicios (`public/lurveta-nav.js`: `addService('Academy','school-outline',()=>{location.href='./academy.html'})`), activar `ACADEMY_PRECIOS=1` tras confirmar precios y actualizar Términos, y publicar cursos sin la marca de prueba.
 
+## Experiencia por turnos (fase 1 de la evolución)
+
+La sesión ya no es una página larga: se muestra **un turno a la vez** (intro → animación → explicación/ejemplo → práctica → comprueba → resumen). Los turnos salen de los bloques que ya existen, con `public/academy/turnos-modelo.js` (mismo código en navegador y servidor): **no hay que reimportar cursos** y el número de turnos depende del contenido real.
+
+| Pieza | Qué hace |
+|---|---|
+| `public/academy/turnos-modelo.js` | Bloques → turnos (determinista; la analítica lo usa para saber qué es el turno N) |
+| `public/academy/aprender.js` | Reproductor por turnos: barra de progreso, ← →, deslizar en móvil, transiciones, guardado y recuperación del turno exacto, celebraciones, XP |
+| `public/academy/traza.js` + `ejecutor.js` (`trazar`) | Ejecución **paso a paso** del código real en el worker aislado (`sys.settrace`, tope 400 pasos): línea actual, pila de llamadas, variables que cambian, salida y explicación en texto. Predicción opcional del estudiante. Solo Python |
+| `public/academy/turnos.css` | Estilos de turnos, traza, gamificación y nuevas acciones de escena; sin movimiento con `prefers-reduced-motion` |
+| `modulos/academy/logros.js` | XP, nivel, racha, objetivo diario y logros **derivados del progreso real**. Los XP no son UpCoins ni tienen valor económico |
+| `modulos/academy/analitica.js` | Academy Analytics + Nexus Analytics (solo lectura; muestra mínima n ≥ 10 para recomendar) |
+
+- **Nuevas acciones de escena** (opcionales, compatibles): `memoria` (valores), `pila` (nodos), `estructura` (nodos + `lineas` resaltadas), `flujo` (nodos + `lineas` = activo), `esperar` (pausa hasta que el estudiante continúa). El reproductor también avanza por pasos (`,` y `.`).
+- **Progreso** (campos nuevos, sin migración: `lecciones` es `Mixed`): `lecciones.<clave>.turno`, `.turnoMax`, `.seg` (segundos activos, ≤ 90 por guardado), `ultima.turno`, `dias` (AAAA-MM-DD, máx. 120) y `nexus.<clave>` (número de consultas al tutor; nunca el texto).
+- **API nueva**: `GET /academy/logros` (estudiante) y `GET /admin/academy/analitica?curso=&modulo=&leccion=&desde=&hasta=` (permiso `academy`). `POST …/progreso` acepta además `turno` y `seg`.
+- **NEXUS** recibe el turno actual como contexto y tiene el modo `alternativa` («explícamelo de otra forma»). Cuota, límites y bloqueo durante evaluaciones sin cambios.
+- **Analítica**: el periodo filtra compras/transacciones por fecha y la cohorte educativa por inicio del curso. Estados: activo (≤ 7 días), inactividad temporal (7–30), abandono confirmado (> 30 sin terminar), completado. Turnos de estancamiento, tiempo medio y consultas a NEXUS solo existen desde que se usa esta versión: hasta entonces el panel lo indica.
+- Pruebas: `node test/academyTurnos.test.js` (puras) y 4 escenarios nuevos en `test/academy.test.js`; `test/real/academy.js` recorre los turnos en Chromium.
+
 ## Economía
 
 - **Curso: 650 UC exactos**, acceso permanente, actualizaciones incluidas, independiente de Premium.
