@@ -59,10 +59,20 @@ La sesión ya no es una página larga: se muestra **un turno a la vez** (intro �
 | `modulos/academy/analitica.js` | Academy Analytics + Nexus Analytics (solo lectura; muestra mínima n ≥ 10 para recomendar) |
 
 - **Nuevas acciones de escena** (opcionales, compatibles): `memoria` (valores), `pila` (nodos), `estructura` (nodos + `lineas` resaltadas), `flujo` (nodos + `lineas` = activo), `esperar` (pausa hasta que el estudiante continúa). El reproductor también avanza por pasos (`,` y `.`).
-- **Progreso** (campos nuevos, sin migración: `lecciones` es `Mixed`): `lecciones.<clave>.turno`, `.turnoMax`, `.seg` (segundos activos, ≤ 90 por guardado), `ultima.turno`, `dias` (AAAA-MM-DD, máx. 120) y `nexus.<clave>` (número de consultas al tutor; nunca el texto).
-- **API nueva**: `GET /academy/logros` (estudiante) y `GET /admin/academy/analitica?curso=&modulo=&leccion=&desde=&hasta=` (permiso `academy`). `POST …/progreso` acepta además `turno` y `seg`.
+- **Progreso** (campos nuevos, sin migración: `lecciones` es `Mixed`): `lecciones.<clave>.turno`, `.turnoMax`, `.turnoV` (versión del curso con la que se guardó el turno), `.seg` y `.segEn` (segundos activos: nunca más que el tiempo real desde el guardado anterior, máx. 90 por guardado), `ultima.turno`, `tz` (zona horaria del estudiante, fijada la primera vez), `dias` (AAAA-MM-DD en su zona, calculados en el servidor; se recortan a 400 al pasar de 450) y `nexus.<clave>` (número de consultas al tutor; nunca el texto).
+- **API nueva**: `GET /academy/logros` (estudiante) y `GET /admin/academy/analitica?curso=&modulo=&leccion=&desde=&hasta=&tz=` (permiso `academy`; las fechas son días en la zona del administrador, por defecto Colombia; `desde > hasta` → 400). `POST …/progreso` acepta además `turno` (validado contra los turnos reales de la sesión), `seg` y `tz`.
 - **NEXUS** recibe el turno actual como contexto y tiene el modo `alternativa` («explícamelo de otra forma»). Cuota, límites y bloqueo durante evaluaciones sin cambios.
-- **Analítica**: el periodo filtra compras/transacciones por fecha y la cohorte educativa por inicio del curso. Estados: activo (≤ 7 días), inactividad temporal (7–30), abandono confirmado (> 30 sin terminar), completado. Turnos de estancamiento, tiempo medio y consultas a NEXUS solo existen desde que se usa esta versión: hasta entonces el panel lo indica.
+- **Analítica: definiciones**
+  - *Estudiante*: abrió al menos una sesión (un progreso creado solo por un marcador no cuenta). La cohorte del periodo = quienes empezaron el curso en él.
+  - *Estados*: activo (≤ 7 días), inactividad temporal (7–30), abandono confirmado (> 30 sin terminar), **terminó lo gratuito** (completó las sesiones gratis y no tiene acceso de pago: no es abandono) y completado (solo cuentan las sesiones publicadas hoy).
+  - *Acceso actual*: compra · cortesía · suspendida (sin acceso mientras se revisa) · Premium con Academy · reembolsada · solo gratis.
+  - *Comercial*: cobros y compradores desde `live_transacciones` (fuente de verdad); reembolsos desde el historial de la adquisición (un pago fallido no es un reembolso).
+  - *Conversión*: base = quienes empezaron sin compra previa ni Premium con Academy en ese momento (según los pases registrados). Convertido = compró después y la compra sigue vigente; reembolsados y paso a Premium se muestran aparte.
+  - *Retención y pérdida*: solo aperturas de hace más de 3 días. *Estancamiento*: turno más avanzado (`turnoMax`) de quien no completó la sesión; turnos de otra versión se cuentan aparte.
+  - *Dificultad*: ejercicios con la cohorte madura; preguntas con acierto **a la primera** y acierto final. *NEXUS*: personas distintas que consultaron (las consultas totales, aparte). *Tiempo*: mediana.
+  - Nexus Analytics solo recomienda con n ≥ 10 estudiantes y lo indica.
+- **Gamificación**: XP y logros derivados del progreso; los XP no son UpCoins. Las rachas usan la zona horaria guardada del estudiante; el navegador no puede elegir el día.
+- **Trazador**: `reprlib` (nunca convierte objetos enormes a texto), variables solo en los 6 marcos superiores, 400 pasos como máximo, resultado ≤ 1,5 MB; el tope es `BaseException`, así que un `except Exception` del estudiante no lo desactiva.
 - Pruebas: `node test/academyTurnos.test.js` (puras) y 4 escenarios nuevos en `test/academy.test.js`; `test/real/academy.js` recorre los turnos en Chromium.
 
 ## Economía

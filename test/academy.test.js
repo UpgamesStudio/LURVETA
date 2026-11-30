@@ -324,14 +324,18 @@ function groqFalso() {
         await test('turnos: el progreso guarda el turno exacto, su máximo, tiempo activo y el día; la sesión lo devuelve', async () => {
             const r0 = await ses(PY, 'm01s02', T.estudiante); assert.strictEqual(r0.status, 200);
             const url = `/academy/cursos/${PY}/sesiones/m01s02/progreso`;
-            await pedir(url, { method: 'POST', token: T.estudiante, body: { pos: 0, turno: 5, seg: 40 } });
-            await pedir(url, { method: 'POST', token: T.estudiante, body: { pos: 0, turno: 3, seg: 9999 } });   // retroceder conserva el máximo; seg acotado
+            await pedir(url, { method: 'POST', token: T.estudiante, body: { pos: 0, turno: 5, seg: 40, tz: 300 } });
+            await pedir(url, { method: 'POST', token: T.estudiante, body: { pos: 0, turno: 3, seg: 9999, tz: -600 } });   // retroceder conserva el máximo; seg ≤ tiempo real; la zona no se cambia
             const r = await ses(PY, 'm01s02', T.estudiante);
             assert.strictEqual(r.d.progreso.turno, 3); assert.strictEqual(r.d.progreso.turnoMax, 5);
             const p = await db.collection('academy_progreso').findOne({ usuario: 'estudiante' });
-            assert.strictEqual(p.lecciones.m01s02.seg, 40 + 90);
-            assert.strictEqual(p.ultima.turno, 3);
-            assert.ok(p.dias.includes(new Date().toISOString().slice(0, 10)));
+            assert.ok(p.lecciones.m01s02.seg >= 40 && p.lecciones.m01s02.seg <= 40 + 10, `segundos inflados: ${p.lecciones.m01s02.seg}`);
+            assert.strictEqual(p.ultima.turno, 3); assert.strictEqual(p.lecciones.m01s02.turnoV, (await db.collection('academy_cursos').findOne({ slug: PY })).version);
+            assert.strictEqual(p.tz, 300, 'la zona horaria se fija la primera vez');
+            assert.ok(p.dias.includes(new Date(Date.now() - 300 * 60000).toISOString().slice(0, 10)));
+            const fuera = await pedir(url, { method: 'POST', token: T.estudiante, body: { pos: 0, turno: 150 } });   // más turnos de los que tiene la sesión
+            assert.strictEqual(fuera.status, 200);
+            assert.strictEqual((await db.collection('academy_progreso').findOne({ usuario: 'estudiante' })).lecciones.m01s02.turno, 3);
             const malo = await pedir(url, { method: 'POST', token: T.estudiante, body: { pos: 0, turno: -1 } });
             assert.strictEqual(malo.status, 200);
             assert.strictEqual((await db.collection('academy_progreso').findOne({ usuario: 'estudiante' })).lecciones.m01s02.turno, 3, 'un turno inválido se ignora');
@@ -354,14 +358,36 @@ function groqFalso() {
             assert.strictEqual((await pedir('/academy/logros')).status, 401);
         });
         await test('analytics (panel): métricas reales, filtros validados, sin estadísticas inventadas', async () => {
+            assert.strictEqual((await ses(PY, 'm01s01', T.anual)).status, 200);   // Premium anual vigente (el mensual se venció en una prueba anterior)
+            assert.strictEqual((await ses(PY, 'm01s01', T.mensual)).status, 200);   // Premium vencido: debe contar como «gratis»
             const r = await pedir(`/admin/academy/analitica?curso=${PY}`, { admin });
             assert.strictEqual(r.status, 200, JSON.stringify(r.d).slice(0, 300));
-            const txs = await db.collection('live_transacciones').find({ tipo: 'curso', planId: `curso:${PY}`, estado: { $ne: 'revertida' } }).toArray();
+            const todas = await db.collection('live_transacciones').find({ tipo: 'curso', planId: `curso:${PY}` }).toArray();
+            const txs = todas.filter(t => t.estado !== 'revertida');
             assert.strictEqual(r.d.comercial.ingresosUC, txs.reduce((s, t) => s + t.monedas, 0));
-            assert.strictEqual(r.d.educativo.registrados, await db.collection('academy_progreso').countDocuments({ cursoId: (await db.collection('academy_cursos').findOne({ slug: PY }))._id }));
+            assert.strictEqual(r.d.comercial.comprasEfectivas, txs.length);
+            assert.strictEqual(r.d.comercial.comprasCobradas, todas.length);
+            assert.strictEqual(r.d.comercial.compradoresUnicos, new Set(todas.map(t => t.usuario)).size);
+            const adqs = await db.collection('academy_adquisiciones').find({ cursoSlug: PY }).toArray();
+            assert.strictEqual(r.d.comercial.reembolsos, adqs.flatMap(a => a.cambios || []).filter(c => c.estado === 'reembolsada').length);
+            assert.ok(r.d.comercial.reembolsos >= 1, 'el reembolso de la prueba anterior aparece');
+            const acc = r.d.comercial.accesos;
+            assert.strictEqual(Object.values(acc).reduce((a, b) => a + b, 0), r.d.educativo.registrados, 'cada estudiante tiene un único tipo de acceso');
+            assert.ok(acc.premium >= 1, 'el Premium anual vigente cuenta como Premium, no como gratis');
+            assert.ok(r.d.comercial.conversion.convertidos <= r.d.comercial.conversion.base);
+            assert.strictEqual(Object.values(r.d.educativo.estados).reduce((a, b) => a + b, 0), r.d.educativo.registrados);
+            const docs = await db.collection('academy_progreso').find({ cursoId: (await db.collection('academy_cursos').findOne({ slug: PY }))._id }).toArray();
+            const conApertura = docs.filter(d => Object.values(d.lecciones || {}).some(l => l?.abiertaEn)).length;
+            assert.strictEqual(r.d.educativo.registrados, conApertura, 'estudiante = abrió al menos una sesión');
+            assert.strictEqual(r.d.educativo.registrados + r.d.educativo.sinActividad, docs.length);
             assert.ok(r.d.embudo.length === 120 && r.d.modulos.length === 20);
-            const est = r.d.estancamiento.find(x => x.clave === 'm01s02');
-            assert.ok(est && est.turno === 3 && est.n >= 1, 'estancamiento con el turno guardado');
+            // Una apertura reciente no es estancamiento; tras 3 días sin completarla, sí, con el turno MÁS AVANZADO (5, no el actual 3)
+            assert.ok(!r.d.estancamiento.find(x => x.clave === 'm01s02'), 'apertura reciente: no es estancamiento');
+            await db.collection('academy_progreso').updateOne({ usuario: 'estudiante' }, { $set: { 'lecciones.m01s02.abiertaEn': new Date(Date.now() - 4 * 864e5) } });
+            const r2 = await pedir(`/admin/academy/analitica?curso=${PY}`, { admin });
+            const est = r2.d.estancamiento.find(x => x.clave === 'm01s02');
+            assert.ok(est && est.turno === 5 && est.n >= 1 && est.total >= 1, JSON.stringify(est));
+            assert.strictEqual((await pedir(`/admin/academy/analitica?curso=${PY}&desde=2026-12-31&hasta=2026-01-01`, { admin })).status, 400, 'desde > hasta');
             assert.ok(Array.isArray(r.d.recomendaciones) && Array.isArray(r.d.faltan));
             assert.ok(r.d.recomendaciones.every(x => x.n >= r.d.muestraMinima), 'ninguna recomendación sin muestra mínima');
             const f = await pedir(`/admin/academy/analitica?curso=${PY}&modulo=m01&desde=2000-01-01&hasta=2000-01-02`, { admin });
