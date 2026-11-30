@@ -31,8 +31,8 @@ const balde = (clave, ventanaMs, ahora = Date.now()) => {
 };
 
 /** Suma 1 al contador y devuelve el total de la ventana actual. */
-async function sumar(clave, ventanaMs, n = 1) {
-    const { id, expira } = balde(clave, ventanaMs);
+async function sumar(clave, ventanaMs, n = 1, ahora = Date.now()) {
+    const { id, expira } = balde(clave, ventanaMs, ahora);
     try {
         asegurarIndice();
         const r = await col().findOneAndUpdate({ _id: id }, { $inc: { n }, $setOnInsert: { expira } }, { upsert: true, returnDocument: 'after' });
@@ -50,12 +50,12 @@ async function leer(clave, ventanaMs) {
  * ¿Se permite una acción más? reglas = [[ventanaMs, máximo], …]. Si todas tienen
  * cupo, la cuenta en todas y devuelve true; si alguna está llena, no cuenta nada.
  */
-async function permitir(clave, reglas) {
+async function permitir(clave, reglas, ahora = Date.now()) {
     // Primero se suma (cada $inc es atómico y devuelve su propio puesto) y, si alguna regla quedó por
     // encima del máximo, se deshace todo. Leer y luego sumar dejaba pasar a muchas peticiones simultáneas.
-    const totales = await Promise.all(reglas.map(([v]) => sumar(clave, v)));
+    const totales = await Promise.all(reglas.map(([v]) => sumar(clave, v, 1, ahora)));
     if (totales.every((n, i) => n <= reglas[i][1])) return true;
-    await Promise.all(reglas.map(([v]) => sumar(clave, v, -1)));
+    await Promise.all(reglas.map(([v]) => sumar(clave, v, -1, ahora)));
     return false;
 }
 

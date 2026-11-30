@@ -51,5 +51,34 @@ async function test(name, fn) {
         assert.match(c.estado().detalle, /RESEND_API_KEY/);
         assert.match((await c.verificar()).detalle, /bloquea SMTP/);
     });
+    await test('Resend no confirma un 2xx sin id, y los logs no revelan el código', async () => {
+        const mensajes = [];
+        const logger = { info: s => mensajes.push(s), error: s => mensajes.push(s), warn: s => mensajes.push(s) };
+        const c = C.crear({ env: { RESEND_API_KEY: 're_1', EMAIL_FROM: 'hola@midominio.com' }, logger,
+            transporte: async () => ({ status: 200, data: {} }) });
+        assert.strictEqual(await c.enviar({ to: 'a@b.com', subject: 'Código 123456', html: '123456' }), false);
+        assert.ok(!mensajes.join(' ').includes('123456'));
+        const ok = C.crear({ env: { RESEND_API_KEY: 're_1', EMAIL_FROM: 'hola@midominio.com' }, logger,
+            transporte: async () => ({ status: 200, data: { id: 'test' } }) });
+        assert.strictEqual(await ok.enviar({ to: 'a@b.com', subject: 'Código 123456', html: '123456' }), true);
+        assert.ok(!mensajes.join(' ').includes('123456'));
+    });
+    await test('recuperación: cuenta Gmail antigua, correo almacenado y devolución de cupo ante fallo', async () => {
+        const R = require('../modulos/recuperacionCorreo');
+        const calls = [], saved = { _id: 'u1', usuario: 'prueba', email: 'ejemplo@gmail.com' };
+        const Usuario = { findOne: ({ email }) => ({ select: () => ({ lean: async () => email === saved.email ? saved : null }) }),
+            updateOne: async (q, d) => { calls.push(['update', q, d]); return { matchedCount: 1 }; } };
+        const Limites = { MIN: 60000, DIA: 86400000, permitir: async (...a) => { calls.push(['limite', ...a]); return true; },
+            sumar: async (...a) => { calls.push(['devolver', ...a]); } };
+        const r = R.crear({ Usuario, Limites, crypto: require('crypto'), gmailLegacyEmail: email => email === 'ejem.plo@gmail.com' ? saved.email : null,
+            hashCodigo: () => 'hash', enviar: async m => { calls.push(['correo', m]); return false; }, plantilla: (u, l, c) => c,
+            appUrl: 'https://lurveta.com', logger: log, ahora: () => 123456789 });
+        await r.solicitar('no-existe@example.com');
+        assert.equal(calls.length, 0);
+        await r.solicitar('ejem.plo@gmail.com');
+        assert.equal(calls.find(c => c[0] === 'correo')[1].to, saved.email);
+        assert.equal(calls.find(c => c[0] === 'correo')[1].subject, 'Lurveta · Restablece tu contraseña');
+        assert.deepStrictEqual(calls.find(c => c[0] === 'devolver'), ['devolver', 'correo:reset:ejemplo@gmail.com', Limites.DIA, -1, 123456789]);
+    });
     console.log(`\n${passed} pruebas OK`);
 })();
