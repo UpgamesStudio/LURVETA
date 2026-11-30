@@ -88,6 +88,7 @@
   function elegirComposicion({ actual, root, alCambiar, opener }) {
     if (document.querySelector('.lvp-hoja')) return;
     const previo = valida(actual);
+    let guardando = false;
     const h = document.createElement('div');
     h.className = 'lvp-hoja'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-modal', 'true'); h.setAttribute('aria-labelledby', 'lvp-hoja-t');
     h.innerHTML = `<div><h2 id="lvp-hoja-t">Diseño del perfil</h2><p>Cambia cómo se presenta tu perfil a los demás. Tus datos no cambian. Mientras eliges, ves la vista previa detrás.</p>
@@ -95,8 +96,16 @@
         <span class="lvp-mini" data-m="${c.id}" aria-hidden="true"><i class="c"></i><i class="a"></i><i class="n"></i><i class="t"></i><i class="s"></i></span><b>${c.t}</b><small>${c.d}</small></label>`).join('')}</div>
       <div class="lvp-hoja-pie"><button type="button" class="lvp-btn" data-h="no">Cancelar</button><button type="button" class="lvp-btn pri" data-h="si">Guardar diseño</button></div></div>`;
     const fuera = [...document.body.children].filter(e => e !== h && !e.inert);   // la página de detrás no recibe foco mientras está abierto
-    const cerrar = restaurar => { if (restaurar) aplicarComposicion(root, previo); fuera.forEach(e => { e.inert = false; }); h.remove(); document.removeEventListener('keydown', tecla); (quien && quien.offsetParent ? quien : opener)?.focus?.(); };
-    const tecla = e => { if (e.key === 'Escape') cerrar(true); };
+    const cerrar = restaurar => { if (guardando) return; if (restaurar) aplicarComposicion(root, previo); fuera.forEach(e => { e.inert = false; }); h.remove(); document.removeEventListener('keydown', tecla); (quien && quien.offsetParent ? quien : opener)?.focus?.(); };
+    const tecla = e => {
+      if (e.key === 'Escape') { e.preventDefault(); cerrar(true); }
+      if (e.key !== 'Tab') return;
+      const activos = [...h.querySelectorAll('input:checked:not(:disabled), button:not(:disabled)')];
+      if (!activos.length) { e.preventDefault(); return; }
+      const primero = activos[0], ultimo = activos[activos.length - 1];
+      if (e.shiftKey && (document.activeElement === primero || !h.contains(document.activeElement))) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && (document.activeElement === ultimo || !h.contains(document.activeElement))) { e.preventDefault(); primero.focus(); }
+    };
     const quien = document.activeElement;
     h.addEventListener('change', e => { if (e.target.name === 'lvp-comp') aplicarComposicion(root, e.target.value); });   // vista previa en vivo
     h.addEventListener('click', async e => {
@@ -105,14 +114,20 @@
       if (b.dataset.h === 'no') return cerrar(true);
       const elegido = h.querySelector('input:checked')?.value || previo;
       if (elegido === previo) return cerrar(false);
-      b.disabled = true; b.textContent = 'Guardando…';
+      guardando = true;
+      const controles = [...h.querySelectorAll('input, button')];
+      controles.forEach(c => { c.disabled = true; });
+      h.setAttribute('aria-busy', 'true');
+      h.tabIndex = -1; h.focus(); b.textContent = 'Guardando…';
       try {
         const tk = localStorage.getItem('token') || '';
-        const r = await fetch(`${API()}/usuarios/update-perfil-composicion`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` }, body: JSON.stringify({ composicion: elegido }) });
+        const headers = { 'Content-Type': 'application/json' };
+        if (tk) headers.Authorization = `Bearer ${tk}`;
+        const r = await fetch(`${API()}/usuarios/update-perfil-composicion`, { method: 'PUT', credentials: 'include', headers, body: JSON.stringify({ composicion: elegido }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !d.success) throw new Error(d.error || 'No se pudo guardar');
-        cerrar(false); aplicarComposicion(root, elegido); alCambiar?.(elegido); toast('Diseño del perfil guardado');
-      } catch (err) { b.disabled = false; b.textContent = 'Guardar diseño'; toast(err.message || 'No se pudo guardar'); }
+        guardando = false; cerrar(false); aplicarComposicion(root, elegido); alCambiar?.(elegido); toast('Diseño del perfil guardado');
+      } catch (err) { guardando = false; controles.forEach(c => { c.disabled = false; }); h.removeAttribute('aria-busy'); b.textContent = 'Guardar diseño'; b.focus(); toast(err.message || 'No se pudo guardar'); }
     });
     document.addEventListener('keydown', tecla);
     document.body.appendChild(h);
@@ -156,12 +171,15 @@
 
   // ── Certificados de Lurveta Academy (antes solo en el perfil público) ──
   async function certificados(usuario, destino) {
-    if (!destino || !/^[a-z0-9_.-]{3,20}$/i.test(usuario || '')) return;
+    if (!destino) return;
+    const solicitud = Symbol('certificados');
+    destino._lvpCertSolicitud = solicitud;
+    destino.querySelector('.lvp-certs')?.remove();
+    if (!/^[a-z0-9_.-]{3,20}$/i.test(usuario || '')) return;
     try {
       const r = await fetch(`${API()}/academy/perfil/${encodeURIComponent(String(usuario).toLowerCase())}/certificados`);
       const d = r.ok ? await r.json() : null; const certs = d?.certificados || [];
-      destino.querySelector('.lvp-certs')?.remove();
-      if (!certs.length) return;
+      if (destino._lvpCertSolicitud !== solicitud || !Array.isArray(certs) || !certs.length) return;
       const s = document.createElement('section'); s.className = 'lvp-certs'; s.setAttribute('aria-label', 'Certificados de Lurveta Academy');
       s.innerHTML = `<h3><ion-icon name="ribbon-outline" aria-hidden="true"></ion-icon>Certificados de Lurveta Academy</h3><ul>${certs.map(c => `<li><a href="/public/academy.html?cert=${encodeURIComponent(c.codigo)}"><ion-icon name="school-outline" aria-hidden="true"></ion-icon><b>${esc(c.cursoTitulo)}</b><small>${esc(c.nota)} % · ${new Date(c.emitido).toLocaleDateString('es-CO')} · verificable</small></a></li>`).join('')}</ul>`;
       destino.prepend(s);
