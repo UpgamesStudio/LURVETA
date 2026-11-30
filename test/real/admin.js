@@ -176,11 +176,21 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       const btn = await p.evaluate(() => ({ visible: !document.getElementById('tnBtn').hidden, n: document.getElementById('tnBtnN').textContent }));
       C.prueba('turno: botón «Modo turno» en el menú con sus tareas (2 revisión + 1 reporte + 1 retiro)', btn.visible && btn.n === '4', JSON.stringify(btn));
       await p.evaluate(() => tnAbrir()); await espera(1200);
+      // Desde 4053a26 las tareas de revisión y reportes muestran la revisión de reputación (Nexus, comentarios,
+      // reportes) y las decisiones se toman en el panel principal; solo los retiros conservan los pasos guiados.
       const t0 = await p.evaluate(() => ({ abierto: !document.getElementById('turno').hidden, h1: document.querySelector('#turno h1')?.innerText, eti: document.querySelector('#turno .tn-eti')?.innerText,
-        ok: document.getElementById('tnOk')?.disabled, sobra: document.getElementById('turno').scrollWidth - innerWidth, colas: [...document.querySelectorAll('#turno .tn-cola b')].map(b => b.innerText) }));
-      C.prueba('turno: abre con la prioritaria primero y «Aprobar» bloqueado hasta responder los pasos', t0.abierto && /4 tareas/.test(t0.h1) && /Prioritaria/i.test(t0.eti) && t0.ok === true, JSON.stringify(t0));
+        rep: document.querySelector('#turno .tn-h3 h3')?.innerText, panel: [...document.querySelectorAll('#turno .tn-dec button')].map(b => b.innerText), pasos: document.querySelectorAll('#turno .tn-paso').length,
+        sobra: document.getElementById('turno').scrollWidth - innerWidth, colas: [...document.querySelectorAll('#turno .tn-cola b')].map(b => b.innerText) }));
+      C.prueba('turno: abre con la prioritaria primero; revisión de reputación sin pasos de enlace y decisión en el panel principal', t0.abierto && /4 tareas/.test(t0.h1) && /Prioritaria/i.test(t0.eti) && /reputación/i.test(t0.rep) && t0.pasos === 0 && t0.panel.some(x => /panel principal/i.test(x)), JSON.stringify(t0));
       C.prueba('turno: colas de revisión, reportes, verificación y retiros, sin desborde', t0.colas.length === 4 && t0.sobra <= 1, JSON.stringify(t0));
       C.prueba('diseño L: etiqueta de tarea y dos bloques reales', await p.evaluate(() => /^TAREA 1 · REVISIÓN/.test(document.querySelector('#turno .tn-eti').textContent) && document.querySelectorAll('#turno .tn-zona > section').length === 2));
+      const antes = await p.evaluate(() => document.querySelector('#turno .tn-eti')?.innerText);
+      // Ir hasta la tarea de retiro, que mantiene los pasos guiados
+      for (let i = 0; i < 4 && !/RETIRO/i.test(await p.evaluate(() => document.querySelector('#turno .tn-eti')?.innerText || '')); i++) { await p.click('#turno .tn-salta'); await espera(400); }
+      const despues = await p.evaluate(() => document.querySelector('#turno .tn-eti')?.innerText);
+      C.prueba('turno: «Saltar por ahora» pasa a otra tarea', antes && despues && antes !== despues, JSON.stringify({ antes, despues }));
+      const pag = await p.evaluate(() => ({ eti: document.querySelector('#turno .tn-eti')?.innerText, pasos: document.querySelectorAll('#turno .tn-paso').length, ok: document.getElementById('tnOk')?.disabled }));
+      C.prueba('turno: el retiro conserva los pasos y «Aprobar» queda bloqueado hasta responderlos', /RETIRO/i.test(pag.eti) && pag.pasos > 0 && pag.ok === true, JSON.stringify(pag));
       await p.click('#turno .tn-h3 .tn-explica');
       C.prueba('diseño L: explicación contextual abre sin abandonar la tarea', await p.evaluate(() => !document.getElementById('tnAyuda').hidden && document.querySelector('#turno .tn-h3 .tn-explica').getAttribute('aria-expanded') === 'true'));
       await p.evaluate(() => tnPintar(true));
@@ -190,24 +200,6 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       await p.evaluate(() => om('mTxt'));
       await p.keyboard.press('Escape');
       C.prueba('Escape cierra únicamente el modal y mantiene aislado el turno', await p.evaluate(() => !document.getElementById('mTxt').classList.contains('on') && !document.getElementById('turno').hidden && document.getElementById('app').inert && !document.getElementById('turno').inert));
-      if (nombre === 'escritorio') {
-        for (let i = 0; i < 4; i++) { await p.click('#turno .tn-si'); await espera(150); }
-        const listo = await p.evaluate(() => ({ off: document.getElementById('tnOk').disabled, txt: document.getElementById('tnOk').innerText }));
-        C.prueba('turno: con los 4 «Sí» se habilita «Aprobar y pasar a la siguiente»', !listo.off && /Aprobar/.test(listo.txt), JSON.stringify(listo));
-        await p.click('#tnOk'); await espera(1500);
-        const prio = await juegos.findOne({ _id: J.prio });
-        const t1 = await p.evaluate(() => ({ prog: document.querySelector('#turno .tn-prog span')?.innerText, eti: document.querySelector('#turno .tn-eti')?.innerText }));
-        C.prueba('turno: aprobó en la base y pasó a la siguiente (el reporte)', prio.status === 'aprobado' && prio.linkStatus === 'online' && t1.prog === '1 de 4' && /REPORTES/.test(t1.eti), JSON.stringify({ st: prio.status, ...t1 }));
-        await p.click('#turno .tn-si'); await espera(150); await p.click('#turno .tn-no'); await espera(150);
-        const caida = await p.evaluate(() => document.getElementById('tnOk').innerText);
-        C.prueba('turno: «No» en un paso cambia la decisión (marcar caído)', /caído/.test(caida), caida);
-        await p.click('#tnOk'); await espera(1500);
-        C.prueba('turno: el enlace reportado quedó caído en la base', (await juegos.findOne({ _id: J.rep })).linkStatus === 'caido');
-        const antes = await p.evaluate(() => document.querySelector('#turno .tn-tit')?.innerText);
-        await p.click('#turno .tn-salta'); await espera(400);
-        const despues = await p.evaluate(() => document.querySelector('#turno .tn-tit')?.innerText);
-        C.prueba('turno: «Saltar por ahora» pasa a otra tarea', antes && despues && antes !== despues, JSON.stringify({ antes, despues }));
-      }
       await p.click('#turno .tn-pausa'); await espera(400);
       C.prueba('turno: «Pausar turno» vuelve al panel', await p.evaluate(() => document.getElementById('turno').hidden && document.getElementById('app').classList.contains('on')));
       await ctx.close();
@@ -282,6 +274,10 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     const idsSim = Object.values(simultaneos.insertedIds);
     const rsSim = await Promise.all(idsSim.map(id => adm('POST', `/admin/finanzas/procesar-pago/${id}`, { modo: 'manual', referencia: 'CONCURRENTE-7788' })));
     C.prueba('una referencia concurrente entre retiros: solo uno la registra', rsSim.filter(x => x.s === 200).length === 1 && rsSim.filter(x => x.s === 409 && x.d.code === 'REFERENCIA_DUPLICADA').length === 1, JSON.stringify(rsSim));
+    // La decisión sobre el reporte se toma ahora en el panel principal: misma petición que envía su botón «Marcar caído»
+    const repAntes = await juegos.findOne({ _id: J.rep });
+    const caido = await adm('PUT', `/admin/items/${J.rep}`, { linkStatus: 'caido', resolverReportes: true, esperado: { status: repAntes.status, linkStatus: repAntes.linkStatus, reportes: repAntes.reportes } });
+    C.prueba('el panel marca caída la publicación reportada', caido.s === 200, JSON.stringify(caido));
     const rep = await juegos.findOne({ _id: J.rep });
     C.prueba('marcar caído cerró la tarea de reportes sin borrar los reportes', rep.revisionReportes?.estado === 'resuelta' && rep.revisionReportes.reportes === rep.reportes && rep.reportes === 2, JSON.stringify(rep.revisionReportes));
     await juegos.updateOne({ _id: J.rep }, { $inc: { reportes: 1, 'reportesDesglose.malware': 1 } });
