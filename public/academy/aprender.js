@@ -136,7 +136,7 @@
     const local = parseInt(leerLS(claveTurno()), 10);
     const guardado = Number.isInteger(d.progreso?.turno) ? d.progreso.turno : Number.isInteger(local) ? local : 0;
     E.turno = Math.max(0, Math.min(turnos.length - 1, guardado));
-    E.res = {}; E.tz = {}; E.segAcum = 0; E.ultimaInteraccion = Date.now(); E.ultimoTurno = E.turno;
+    E.res = {}; E.tz = {}; E.segAcum = 0; E.ultimaInteraccion = Date.now(); E.ultimoTurno = null;   // null: el primer turno visto siempre se guarda
     const plegarTemario = conBanco && innerWidth < 1680 && leerLS('ac_temario') !== '1';
     m.innerHTML = `<div class="ac-apr${conBanco ? '' : ' sin-banco'}${plegarTemario ? ' sin-nav' : ''}">
       <nav class="ac-apr-nav" aria-label="Temario">${temarioHTML()}</nav>
@@ -237,7 +237,7 @@
     esc_.addEventListener('change', e => { const x = e.target.closest('[data-tz-editor]'); if (x) E.tz[x.dataset.tzEditor]?.actualizarCodigo(); });
     // Teclado: ← → entre turnos (nunca mientras se escribe ni dentro del editor, el reproductor o la traza)
     const tecla = e => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.target.closest?.('input, textarea, select, [contenteditable="true"], .ac-banco, .ac-rep, .ac-traza, .ac-apr-nav, .ac-dlg, dialog')) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); irA(E.turno + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); irA(E.turno - 1); }
@@ -271,10 +271,10 @@
     if (E.turnos[prev]?.tipo === 'animacion' && k !== prev) E.rep?.pausar?.();
     Object.values(E.tz).forEach(z => z.pausar());
     if (sal && sal !== ent) {
-      if (mover) { sal.classList.add(dir > 0 ? 'sale-izq' : 'sale-der'); setTimeout(() => { sal.hidden = true; sal.classList.remove('sale-izq', 'sale-der'); }, 200); }
+      if (mover) { sal.classList.add(dir > 0 ? 'sale-izq' : 'sale-der'); setTimeout(() => { if (Number(sal.dataset.t) !== E?.turno) sal.hidden = true; sal.classList.remove('sale-izq', 'sale-der'); }, 200); }
       else sal.hidden = true;
     }
-    ent.hidden = false;
+    ent.hidden = false; ent.classList.remove('sale-izq', 'sale-der');
     if (mover) { ent.classList.remove('entra-der', 'entra-izq'); void ent.offsetWidth; ent.classList.add(dir > 0 ? 'entra-der' : 'entra-izq'); }
     E.turno = k; E._pintado = true;
     activarTurno(k);
@@ -313,6 +313,8 @@
       b.classList.toggle('act', i === k); b.classList.toggle('visto', i < k || i <= (E.d.progreso?.turnoMax ?? -1));
       b.classList.toggle('ok', (E.turnos[i].tipo === 'pregunta' || E.turnos[i].tipo === 'practica') && resuelto(i));
       if (i === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      const ti = E.turnos[i], est = (ti.tipo === 'pregunta' || ti.tipo === 'practica') ? (resuelto(i) ? ', resuelto' : ', pendiente') : b.classList.contains('visto') ? ', visto' : '';
+      b.setAttribute('aria-label', `Turno ${i + 1}: ${ti.etiqueta}${est}`);
     });
     const ant = $('[data-tt=ant]'), sig = $('[data-tt=sig]'), saltar = $('[data-tt=saltar]');
     ant.disabled = k === 0;
@@ -356,6 +358,12 @@
   function sumarXP(n) {
     if (!E.g) return;
     E.g.xp += n; pintarXP();
+    anunciar(`Has ganado ${n} XP. Total: ${E.g.xp} XP.`);
+  }
+  // Región viva única para lectores de pantalla (logros y XP)
+  function anunciar(txt) {
+    let r = $('#ac-anuncio'); if (!r) { r = document.createElement('div'); r.id = 'ac-anuncio'; r.className = 'ac-sr'; r.setAttribute('aria-live', 'polite'); document.body.appendChild(r); }
+    r.textContent = ''; setTimeout(() => { r.textContent = txt; }, 50);
   }
   function pintarXP() {
     const el = $('#ac-xp'); if (!el || !E.g) return;
@@ -365,7 +373,7 @@
   async function cargarLogros() {
     if (!E.d.sesionIniciada) return;
     const yo = E;
-    try { const g = await App().api('/academy/logros'); if (E !== yo) return; E.g = g; pintarXP(); if (E.turnos[E.turno]?.tipo === 'resumen') pintarResumen(); } catch (_) {}
+    try { const g = await App().api(`/academy/logros?tz=${new Date().getTimezoneOffset()}`); if (E !== yo) return; E.g = g; pintarXP(); if (E.turnos[E.turno]?.tipo === 'resumen') pintarResumen(); } catch (_) {}
   }
   function pintarResumen() {
     const s = E.d.sesion, ul = $('#ac-t-check'); if (!ul) return;
@@ -398,7 +406,7 @@
     if (E.d.progreso && Number.isInteger(turno)) E.d.progreso.turnoMax = Math.max(E.d.progreso.turnoMax ?? -1, turno);
     const url = `${App().API}/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/progreso`;
     let tk = ''; try { tk = localStorage.getItem('token') || ''; } catch (_) {}
-    fetch(url, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` }, body: JSON.stringify({ pos, ...(Number.isInteger(turno) ? { turno } : {}), ...(seg ? { seg } : {}) }) }).catch(() => {});
+    fetch(url, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` }, body: JSON.stringify({ pos, ...(Number.isInteger(turno) ? { turno } : {}), ...(seg ? { seg } : {}), tz: new Date().getTimezoneOffset() }) }).catch(() => {});
   }
   function pintarFin() {
     const d = E.d, f = $('#ac-fin'); if (!f) return;
@@ -493,6 +501,7 @@
   }
   function claveCodigo(ejId) { return `ac_cod:${E.slug}:${E.clave}:${ejId || 'libre'}`; }
   function activarEjercicio(b, silencioso) {
+    E.editor?.poner(E.editor.valor(), E.editor.ejercicio());   // vacía el guardado pendiente antes de cambiar de ejercicio
     E.ejActivo = b;
     const previo = leerLS(claveCodigo(b.id));
     E.editor?.poner(previo ?? b.inicial ?? '', b.id);
@@ -698,7 +707,7 @@
       ta.style.height = pre.parentElement.offsetHeight + 'px'; ta.style.width = Math.max(capa.clientWidth, pre.parentElement.scrollWidth) + 'px';
     };
     let guardT;
-    ta.addEventListener('input', () => { pintar(); clearTimeout(guardT); guardT = setTimeout(() => { guardarLS(claveCodigo(ejId), ta.value); alCambiar?.(); }, 400); });
+    ta.addEventListener('input', () => { pintar(); clearTimeout(guardT); guardT = setTimeout(() => { guardT = 0; guardarLS(claveCodigo(ejId), ta.value); alCambiar?.(); }, 400); });
     ta.addEventListener('keydown', e => {
       if (e.key === 'Escape') { trampaTab = false; return; }
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); host.dispatchEvent(new CustomEvent('ejecutar')); return; }
@@ -722,7 +731,11 @@
     pintar();
     return {
       valor: () => ta.value,
-      poner: (codigo, id) => { ejId = id; ta.value = codigo || ''; pintar(); host.closest('.ac-editor-zona')?.querySelector('.ac-editor')?.scrollTo(0, 0); },
+      poner: (codigo, id) => {
+        // Guarda YA lo pendiente del ejercicio anterior: si no, el guardado diferido lo escribiría con el id nuevo
+        if (guardT) { clearTimeout(guardT); guardT = 0; guardarLS(claveCodigo(ejId), ta.value); }
+        ejId = id; ta.value = codigo || ''; pintar(); host.closest('.ac-editor-zona')?.querySelector('.ac-editor')?.scrollTo(0, 0);
+      },
       foco: () => ta.focus({ preventScroll: true }),
       titulo: () => {},
       ejercicio: () => ejId,

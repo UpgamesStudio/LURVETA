@@ -143,7 +143,9 @@
 .ac-gami .nota { grid-column: 1 / -1; font-size: 11.5px; color: var(--lv-muted); }
 .ac-t .ac-fin { margin-top: 20px; }
 
-/* ── Ejecución paso a paso (siempre sobre escenario oscuro, legible en ambos temas) ── */
+/* ── Ejecución paso a paso (siempre sobre escenario oscuro, legible en ambos temas) ──
+   En tema claro el acento de Lurveta es un verde oscuro: sobre el escenario oscuro se usa su versión clara. */
+.ac-traza, .ac-editor-zona, .ac-rep { --ac-acc-osc: #6fe3b6; }
 .ac-traza { container-type: inline-size; margin-top: 16px; border-radius: 18px; background: var(--ac-stage); color: var(--ac-stage-fg); border: 1px solid #ffffff14; overflow: hidden; outline: none; }
 .ac-traza:focus-visible { box-shadow: 0 0 0 2px var(--lv-accent); }
 .tz-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px 10px 14px; border-bottom: 1px solid #ffffff12; }
@@ -158,22 +160,22 @@
 .tz-cod .ln { display: block; padding: 0 14px 0 0; border-left: 3px solid transparent; transition: background .2s, border-color .2s; }
 .tz-cod .ln i { display: inline-block; width: 40px; padding-right: 12px; text-align: right; color: #56706c; font-style: normal; user-select: none; }
 .tz-cod .ln.prev { background: #ffffff07; }
-.tz-cod .ln.act { background: color-mix(in srgb, var(--lv-accent) 18%, transparent); border-left-color: var(--lv-accent); }
-.tz-cod .ln.act i { color: var(--lv-accent); }
+.tz-cod .ln.act { background: color-mix(in srgb, var(--ac-acc-osc) 16%, transparent); border-left-color: var(--ac-acc-osc); }
+.tz-cod .ln.act i { color: var(--ac-acc-osc); }
 .tz-cod .ln.act i::before { content: '→ '; }
 .tz-cod .ln.err { background: #ff5a6a26; border-left-color: #ff7a87; }
 .tz-lado { border-left: 1px solid #ffffff12; display: flex; flex-direction: column; min-width: 0; }
 .tz-mem { flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow: auto; max-height: 260px; }
 .tz-vacio { font-size: 12.5px; color: #7e9894; line-height: 1.5; }
 .tz-marco { border-radius: 12px; border: 1px solid #ffffff1a; background: #ffffff06; padding: 8px 10px; }
-.tz-marco.top { border-color: color-mix(in srgb, var(--lv-accent) 45%, transparent); }
+.tz-marco.top { border-color: color-mix(in srgb, var(--ac-acc-osc) 45%, transparent); }
 .tz-marco > small { display: block; font: 600 10px var(--lv-mono); letter-spacing: .12em; text-transform: uppercase; color: #8aa19d; margin-bottom: 6px; }
 .tz-var { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 7px; font: 400 12.8px/1.4 var(--lv-mono); }
 .tz-var .n { color: #fff; font-weight: 600; }
 .tz-var .t { font-size: 10px; color: #7e9894; border: 1px solid #ffffff1c; border-radius: 5px; padding: 0 4px; }
 .tz-var .v { color: #c3e88d; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tz-var.cambia { animation: tz-flash .7s ease-out; background: color-mix(in srgb, #f2c94c 14%, transparent); }
-.tz-var.nueva { animation: tz-nueva .35s cubic-bezier(.2, .8, .2, 1); background: color-mix(in srgb, var(--lv-accent) 12%, transparent); }
+.tz-var.nueva { animation: tz-nueva .35s cubic-bezier(.2, .8, .2, 1); background: color-mix(in srgb, var(--ac-acc-osc) 12%, transparent); }
 @keyframes tz-flash { from { background: color-mix(in srgb, #f2c94c 45%, transparent); } }
 @keyframes tz-nueva { from { opacity: 0; transform: translateY(-4px); } }
 .tz-ret { margin-top: 6px; font: 600 12px var(--lv-mono); color: #82aaff; }
@@ -181,15 +183,20 @@
 .tz-out small { font: 600 10px var(--lv-mono); letter-spacing: .12em; text-transform: uppercase; color: #8aa19d; }
 .tz-out pre { margin: 4px 0 0; min-height: 22px; max-height: 120px; overflow: auto; font: 400 12.8px/1.5 var(--lv-mono); color: #b4f5d8; white-space: pre-wrap; }
 .tz-txt { margin: 0; padding: 10px 14px; border-top: 1px solid #ffffff12; font-size: 14px; line-height: 1.5; color: #dbe9e5; min-height: 44px; }
-.ac-traza.acierto .tz-txt { background: color-mix(in srgb, var(--lv-accent) 14%, transparent); }
+.ac-traza.acierto .tz-txt { background: color-mix(in srgb, var(--ac-acc-osc) 14%, transparent); }
 .tz-ctr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 10px; border-top: 1px solid #ffffff12; background: #ffffff05; }
 .tz-ctr button, .tz-ctr select { height: 40px; min-width: 40px; border: 0; border-radius: 10px; background: transparent; color: #e9f3f0; cursor: pointer; display: inline-grid; place-items: center; font: 600 12.5px var(--lv-font); }
 .tz-ctr button:hover:not([disabled]), .tz-ctr select:hover { background: #ffffff14; }
 .tz-ctr button[disabled] { opacity: .35; cursor: default; }
-.tz-ctr button.tz-go { display: inline-flex; gap: 8px; padding: 0 14px; background: var(--lv-accent); color: #08231a; }
-.tz-ctr button.tz-go:hover { background: color-mix(in srgb, var(--lv-accent) 85%, #fff); }
+.tz-ctr button.tz-go { display: inline-flex; gap: 8px; padding: 0 14px; background: var(--ac-acc-osc); color: #08231a; }
+.tz-ctr button.tz-go:hover { background: color-mix(in srgb, var(--ac-acc-osc) 85%, #fff); }
 .tz-ctr svg { width: 17px; height: 17px; }
-.tz-ctr input[type=range] { flex: 1 1 100px; min-width: 70px; accent-color: var(--lv-accent); height: 40px; }
+.tz-ctr input[type=range] { flex: 1 1 100px; min-width: 70px; accent-color: var(--ac-acc-osc); height: 40px; }
+/* Mismo ajuste para el botón Ejecutar del editor y los controles del reproductor (siempre oscuros) */
+.ac-editor-zona .ac-editor-h button.run { background: var(--ac-acc-osc); }
+.ac-rep .ac-ctr input[type=range] { accent-color: var(--ac-acc-osc); }
+.ac-rep .ac-ctr button[aria-pressed="true"] { color: var(--ac-acc-osc); }
+.ac-rep .e-inicio span { background: var(--ac-acc-osc); }
 .tz-ctr select { appearance: none; padding: 0 8px; font-family: var(--lv-mono); }
 .tz-ctr select option { background: #111; }
 

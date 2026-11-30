@@ -122,22 +122,26 @@
   // Corre DENTRO del worker aislado, igual que el código normal. Registra, para cada línea que Python va
   // a ejecutar, la pila de llamadas con sus variables (repr recortado), y cuánta salida había. Tope de pasos.
   const TRAZADOR_PY = String.raw`
-import sys, io, json
+import sys, io, json, reprlib
 _lva_buf = io.StringIO()
 _lva_pasos = []
 _lva_max = 400
 _lva_trunc = False
-class _LvaTope(Exception):
+# BaseException: un «except Exception» del estudiante no puede tragarse el tope de pasos
+class _LvaTope(BaseException):
     pass
+# reprlib: nunca convierte a texto un objeto enorme entero (listas de un millón de elementos, cadenas largas…)
+_lva_r = reprlib.Repr()
+_lva_r.maxstring = 50; _lva_r.maxother = 50; _lva_r.maxlist = 8; _lva_r.maxtuple = 8; _lva_r.maxset = 8; _lva_r.maxdict = 6; _lva_r.maxlevel = 2
 def _lva_rep(v):
     try:
-        r = repr(v)
-    except Exception:
+        r = _lva_r.repr(v)
+    except BaseException:
         r = '<?>'
     return r if len(r) <= 60 else r[:57] + '…'
 def _lva_vars(d):
     o = {}
-    for k, v in list(d.items())[:40]:
+    for k, v in list(d.items())[:20]:
         if k.startswith('__'):
             continue
         t = type(v).__name__
@@ -154,9 +158,10 @@ def _lva_pila(fr):
     p = []
     while fr is not None:
         if fr.f_code.co_filename == '<alumno>':
-            p.append({'f': fr.f_code.co_name, 'l': fr.f_lineno, 'v': _lva_vars(fr.f_locals)})
+            # solo los 6 marcos superiores llevan variables (recursión profunda: el resto, solo el nombre)
+            p.append({'f': fr.f_code.co_name, 'l': fr.f_lineno, 'v': _lva_vars(fr.f_locals) if len(p) < 6 else {}})
         fr = fr.f_back
-    return p[::-1]
+    return p[::-1][-30:]
 def _lva_traza(fr, ev, arg):
     global _lva_trunc
     if fr.f_code.co_filename != '<alumno>':
@@ -196,7 +201,13 @@ finally:
     sys.settrace(None)
     sys.stdout, sys.stderr = _lva_out0, _lva_err0
 _lva_pasos.append({'ev': 'fin', 'l': None, 'pila': [{'f': '<module>', 'l': None, 'v': _lva_vars(_lva_g)}], 'out': len(_lva_buf.getvalue())})
-json.dumps({'pasos': _lva_pasos, 'salida': _lva_buf.getvalue()[:20000], 'error': _lva_err, 'truncado': _lva_trunc})
+_lva_json = json.dumps({'pasos': _lva_pasos, 'salida': _lva_buf.getvalue()[:20000], 'error': _lva_err, 'truncado': _lva_trunc})
+# Tope de tamaño del resultado (~1,5 MB): si se pasa, se recortan pasos y se avisa
+while len(_lva_json) > 1500000 and len(_lva_pasos) > 20:
+    _lva_pasos = _lva_pasos[:len(_lva_pasos) // 2] + [_lva_pasos[-1]]
+    _lva_trunc = True
+    _lva_json = json.dumps({'pasos': _lva_pasos, 'salida': _lva_buf.getvalue()[:20000], 'error': _lva_err, 'truncado': _lva_trunc})
+_lva_json
 `;
 
   let enCurso = null;

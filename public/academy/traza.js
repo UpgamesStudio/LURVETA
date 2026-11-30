@@ -116,10 +116,11 @@
       if (!datos) return;
       if (k >= datos.pasos.length - 1) k = 0;
       btn('play').innerHTML = ic('pausa'); btn('play').setAttribute('aria-label', 'Pausar');
+      txt.setAttribute('aria-live', 'off');   // durante la reproducción no se inunda al lector de pantalla
       clearInterval(timer); timer = setInterval(() => { if (k >= datos.pasos.length - 1) return pausar(); ir(k + 1); }, Number(vel.value));
       ir(k);
     }
-    function pausar() { clearInterval(timer); timer = 0; btn('play').innerHTML = ic('play'); btn('play').setAttribute('aria-label', 'Reproducir'); }
+    function pausar() { clearInterval(timer); timer = 0; btn('play').innerHTML = ic('play'); btn('play').setAttribute('aria-label', 'Reproducir'); txt.setAttribute('aria-live', 'polite'); }
     async function trazar() {
       if (!soporta || !window.AcademyEjecutor?.trazar) return;
       pausar();
@@ -129,7 +130,7 @@
       btn('trazar').disabled = true; txt.textContent = window.AcademyEjecutor.estado('python') === 'listo' ? 'Ejecutando…' : 'Preparando Python (la primera vez tarda unos segundos)…';
       const r = await window.AcademyEjecutor.trazar({ codigo, entrada: entrada() });
       btn('trazar').disabled = false;
-      if (!r.traza) { datos = null; txt.textContent = r.error || 'No se pudo ejecutar el ejemplo.'; return; }
+      if (!r.traza || !Array.isArray(r.traza.pasos) || !r.traza.pasos.length) { datos = null; txt.textContent = r.error || 'No se pudo ejecutar el ejemplo.'; return; }
       datos = r.traza; k = 0;
       ['play', 'adelante'].forEach(n => { btn(n).disabled = false; });
       rango.disabled = false; rango.max = String(datos.pasos.length - 1);
@@ -144,10 +145,10 @@
     rango.addEventListener('input', () => { pausar(); ir(Number(rango.value)); });
     vel.addEventListener('change', () => { if (timer) reproducir(); });
     R.addEventListener('keydown', e => {
-      if (e.target.closest('input, select')) return;
-      if (e.key === '.' || e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); pausar(); ir(k + 1); }
-      if (e.key === ',' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); pausar(); ir(k - 1); }
-      if (e.key === ' ' || e.key === 'k') { e.preventDefault(); e.stopPropagation(); timer ? pausar() : reproducir(); }
+      if (e.target.closest('input, select, button') || !datos) return;   // Espacio/Enter en un botón lo pulsan, como siempre
+      if (e.key === '.') { e.preventDefault(); pausar(); ir(k + 1); }
+      if (e.key === ',') { e.preventDefault(); pausar(); ir(k - 1); }
+      if (e.key === ' ' || e.key === 'k') { e.preventDefault(); timer ? pausar() : reproducir(); }
     });
     pintarCodigo(obtenerCodigo());
     return { trazar, pausar, actualizarCodigo: () => { if (!datos || obtenerCodigo() !== codigoTrazado) { datos = null; pintarCodigo(obtenerCodigo()); } }, destruir: () => pausar() };
