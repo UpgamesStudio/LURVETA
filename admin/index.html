@@ -3825,8 +3825,7 @@ async function tnDatosCobro(id) {
   } catch (_) {}
 }
 function tnTarjeta(t, numero) {
-  const j = t.it, enlace = esc(safeUrl(j.link) || '#');
-  const verEnlace = `<a href="${enlace}" target="_blank" rel="noopener noreferrer">${tnSvg(TN_IC.link, 15)}Abrir enlace</a>`;
+  const j = t.it;
   if (t.tipo === 'pag') {
     const du = j.datosUsuario || {}, c = TN.cobro[j._id], L = { email: 'Email', celular: 'Celular', cuenta: 'Cuenta', titular: 'Titular' };
     return `<div class="tn-eti"><span>TAREA ${numero} · RETIRO</span><span class="tn-pill ${j.automatico ? 'ok' : 'mut'}">${j.automatico ? 'PayPal automático' : 'Pago manual'}</span><span class="tn-pill mut">${esc(fdate(j.fecha || j.createdAt))}</span></div>
@@ -3856,10 +3855,12 @@ function tnTarjeta(t, numero) {
   return `<div class="tn-eti"><span>TAREA ${numero} · ${esc(TN_COLAS[t.tipo][0].toUpperCase())}</span>${cab}</div>
     <img class="tn-img" src="${esc(thumb(j))}" alt="Portada de ${esc(j.title)}" onerror="this.src='${PH}'">
     <div class="tn-meta"><h2 class="tn-tit">${esc(j.title || 'Sin título')}</h2><div class="tn-sub">${esc(j.category || 'General')} · @${esc(j.usuario)}${j.descargasEfectivas ? ' · ' + num(j.descargasEfectivas) + ' descargas' : ''}</div></div>
-    <div class="tn-acc">${verEnlace}<a href="../?id=${encodeURIComponent(j._id)}" target="_blank" rel="noopener noreferrer">${tnSvg(TN_IC.ojo, 15)}Ver como usuario</a></div>
-    ${extra}`;
+    <div class="tn-acc"><a href="../?id=${encodeURIComponent(j._id)}" target="_blank" rel="noopener noreferrer">${tnSvg(TN_IC.ojo, 15)}Ver como usuario</a></div>
+    ${extra}
+    <div class="tn-nx">${tnSvg(TN_IC.nx, 18)}<div><b>Reputación y observaciones de Nexus</b><br>${(() => { const {a,motivo}=nxVigente(j); return a && !motivo ? esc(a.resumen || 'Sin resumen disponible') : 'Sin análisis vigente'; })()}<br>Reportes registrados: ${num(j.reportes || 0)}.<br>Consulta las valoraciones, comentarios y quejas en la ficha de la publicación; no se presume que sean favorables si no hay datos.<br><button type="button" onclick="openIA('${esc(j._id)}')">Consultar Nexus</button></div></div>`;
 }
 function tnPasos(t) {
+  if (t.tipo !== 'pag') return `<div class="tn-h3"><h3>Revisión de reputación</h3></div><p class="tn-pie">Consulta Nexus, comentarios, puntuación y reportes. Las decisiones que requieren comprobaciones de seguridad se realizan en el panel principal, sin confirmar enlaces que no se hayan verificado.</p><div class="tn-dec"><button type="button" class="tn-ok" onclick="tnCerrar()">Ir al panel principal</button><button type="button" class="tn-salta" onclick="tnSaltar()">Saltar por ahora</button></div>`;
   const pasos = tnPasosDe(t), r = tnPrefill(t), actual = r.findIndex(v => v === undefined);
   const items = pasos.map((p, i) => {
     const v = r[i], cls = tnSi(v) ? 'si' : v === false ? 'no' : i === actual ? 'actual' : 'espera';
