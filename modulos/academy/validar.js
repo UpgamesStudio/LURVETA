@@ -30,7 +30,11 @@ const EJECUTORES = ['python', 'javascript', 'web'];
 const DIFICULTADES = ['inicial', 'intermedio', 'avanzado', 'experto'];
 const TIPOS_PREGUNTA = ['opcion', 'multiple', 'numero', 'texto', 'salida', 'codigo'];
 const TIPOS_BLOQUE = ['texto', 'nota', 'codigo', 'ejercicio', 'pregunta', 'imagen', 'recursos'];
-const ESCENA_ACCIONES = ['titulo', 'texto', 'codigo', 'resaltar', 'escribir', 'variables', 'salida', 'diagrama', 'limpiar'];
+// Las cuatro últimas son de la experiencia por turnos (solo se añaden: lo importado antes sigue siendo válido):
+// memoria (valores → celdas), pila (nodos → marcos de llamada), estructura (nodos → lista; lineas = índices
+// resaltados, desde 1), flujo (nodos → diagrama; lineas = nodo activo) y esperar (pausa hasta que el estudiante
+// pulse «Continuar»; texto = lo que se le pide predecir).
+const ESCENA_ACCIONES = ['titulo', 'texto', 'codigo', 'resaltar', 'escribir', 'variables', 'salida', 'diagrama', 'limpiar', 'memoria', 'pila', 'estructura', 'flujo', 'esperar'];
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,58}[a-z0-9])?$/;
 const CLAVE = /^[a-z0-9](?:[a-z0-9_-]{0,38}[a-z0-9])?$/i;

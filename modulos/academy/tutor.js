@@ -14,6 +14,7 @@
 
 const MODOS = {
     explicar: 'Explica el concepto que pregunta el estudiante con un ejemplo breve y distinto al del ejercicio.',
+    alternativa: 'El estudiante no entendió la explicación del turno actual: explícalo de OTRA forma (analogía cotidiana + ejemplo mínimo distinto). Sin resolver ejercicios.',
     error: 'Analiza el error de ejecución: qué significa, en qué línea probablemente está y cómo razonar para arreglarlo. No reescribas el programa completo.',
     pista: 'Da UNA pista progresiva del nivel indicado (1 = orientación general, 2 = qué parte revisar, 3 = el paso concreto que falta). Nunca la solución completa.',
     codigo: 'Explica qué hace el fragmento de código, línea a línea si es corto. No lo amplíes para resolver el ejercicio.',
@@ -51,7 +52,7 @@ function crear({ llm, cuota, M, logger = console }) {
     };
 
     /** → { texto, fuente, cuota } o lanza { status, message, code } */
-    async function preguntar({ usuario, curso, modulo, leccion, ejercicioId, modo, pregunta, codigo, error, nivelPista, progreso, temario }) {
+    async function preguntar({ usuario, curso, modulo, leccion, ejercicioId, modo, pregunta, codigo, error, nivelPista, progreso, temario, contexto }) {
         const falla = (status, message, code) => Object.assign(new Error(message), { status, code });
         if (!MODOS[modo]) throw falla(400, 'Modo no válido');
         const lim = limitar(usuario); if (lim) throw falla(429, lim);
@@ -66,6 +67,7 @@ function crear({ llm, cuota, M, logger = console }) {
         const nivel = `${hechas} sesiones completadas; ${Object.values(progreso?.evaluaciones || {}).filter(e => e?.aprobado).length} evaluaciones aprobadas`;
         const partes = [
             `Modo: ${modo}. ${MODOS[modo]}${modo === 'pista' ? ` Nivel de pista: ${Math.min(3, Math.max(1, nivelPista || 1))}.` : ''}`,
+            contexto ? `Dónde está el estudiante: ${String(contexto).replace(/[\r\n]+/g, ' ').slice(0, 200)}` : '',
             pregunta ? `Pregunta del estudiante: ${String(pregunta).slice(0, 1200)}` : '',
             codigo ? `Código del estudiante:\n\`\`\`\n${String(codigo).slice(0, 4000)}\n\`\`\`` : '',
             error ? `Error o salida:\n${String(error).slice(0, 1500)}` : '',
