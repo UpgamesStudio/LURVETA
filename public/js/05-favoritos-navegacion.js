@@ -296,6 +296,21 @@ function switchTab(t) {
   if (desde !== t) { cancelAnimationFrame(lvTabFrame); lvTabFrame = requestAnimationFrame(() => { if (currentTab === t) scrollTo({ top: lvTabPositions.get(t) ?? (t === 'main' ? ugScrollInicio : 0), behavior: 'instant' }); }); }
 }
 
+// Volver desde Chats o un perfil con «atrás» (sin caché de página): se recupera la pestaña y su scroll.
+// El inicio ya recuerda su posición (ugRestaurarPosicion); aquí se cubren Perfil, Favoritos, Economía y NEW.
+(function lvRestaurarPestana() {
+  addEventListener('pagehide', () => { try { sessionStorage.setItem('lv_bib_estado', JSON.stringify({ tab: typeof currentTab !== 'undefined' ? currentTab : 'main', y: Math.round(scrollY), t: Date.now() })); } catch (_) {} });
+  let tipo = 'navigate'; try { tipo = performance.getEntriesByType('navigation')[0]?.type || 'navigate'; } catch (_) {}
+  if (tipo !== 'back_forward' || new URLSearchParams(location.search).has('tab')) return;
+  let e = null; try { e = JSON.parse(sessionStorage.getItem('lv_bib_estado') || 'null'); } catch (_) {}
+  if (!e || !e.tab || e.tab === 'main' || Date.now() - e.t > 30 * 60e3) return;
+  document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+    if (typeof switchTab !== 'function' || currentTab !== 'main') return;
+    switchTab(e.tab);
+    setTimeout(() => scrollTo({ top: e.y, behavior: 'instant' }), 450);
+  }, 320), { once: true });
+})();
+
 // ── FAVORITES VIEW ────────────────────────────────────────
 async function renderFavs() {
   const user = LS.get('user_admin');

@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.7.8';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
+const CACHE_VERSION = 'upgames-v8.7.9';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -73,7 +73,7 @@ const PRECACHE_URLS = [
 ];
 // Páginas de entrada: al instalar se leen y se precachean los CSS/JS/imágenes que enlazan con su ?v= EXACTO,
 // así la copia sin conexión de cada página siempre va con sus propios recursos (nada de HTML nuevo con JS viejo).
-const PAGINAS = ['/', '/public/biblioteca.html', '/login.html'];
+const PAGINAS = ['/', '/public/biblioteca.html', '/login.html', '/public/chats.html'];   // Chats: sus estilos viven en lurveta-chats.css
 const RECURSO = /(?:src|href)="([^"]+?\.(?:css|js|json|webp|png|jpe?g|svg)(?:\?[^"]*)?)"/gi;
 async function precachear(cache) {
     const enlazados = new Set();
