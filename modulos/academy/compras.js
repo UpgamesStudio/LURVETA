@@ -1,0 +1,163 @@
+/**
+ * Lurveta Academy · compra de cursos con UpCoins (650 UC, acceso permanente).
+ *
+ * Garantías (sin transacciones de Mongo, igual que el resto de la economía de Lurveta):
+ *   1. Reserva: la adquisición nace «pendiente» con índice único (usuario, curso). Dos compras
+ *      simultáneas o un doble clic chocan aquí: solo una sigue.
+ *   2. Cobro atómico con ref (modulos/upcoins.cobrar): valida el saldo en la misma operación que
+ *      descuenta y deja la ref anotada en el usuario. Nunca se cobra dos veces la misma ref.
+ *   3. Registro en live_transacciones (tipo «curso», ref única) → historial y auditoría.
+ *   4. Activación. Si el proceso cae entre 2 y 4, la siguiente petición (o la tarea de
+ *      recuperación) mira si la ref quedó cobrada: si sí, termina la entrega; si no, libera la reserva.
+ * Un fallo después de cobrar y antes de entregar devuelve exactamente lo cobrado.
+ */
+'use strict';
+
+const mongoose = require('mongoose');
+const UC = require('../upcoins');
+const L = require('../live');
+const { PRECIO_UC } = require('./acceso');
+
+const r2 = n => Math.round(n * 100) / 100;
+const PENDIENTE_MS = 2 * 60e3;   // una reserva más vieja que esto se considera interrumpida
+
+function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
+    const { Adquisicion } = M;
+
+    async function cobrada(usuario, ref) {
+        if (!ref) return false;
+        return !!(await Usuario.exists({ usuario, comprasAplicadas: ref }));
+    }
+
+    /** Termina una entrega a medias (ya cobrada). Idempotente. */
+    async function completar(adq, cobro) {
+        const set = { estado: 'activa', activadaEn: new Date() };
+        if (cobro) set.cobro = cobro;
+        else if (!adq.cobro?.deCompradas && !adq.cobro?.deGanadas) set.cobro = { deCompradas: adq.uc, deGanadas: 0 };   // sin desglose: se devolvería como UC no retirables
+        try {
+            await LiveTx.create({ tipo: 'curso', usuario: adq.usuario, monedas: adq.uc, usd: r2(adq.uc * L.MONEDA_USD), plataformaUsd: r2(adq.uc * L.MONEDA_USD), planId: `curso:${adq.cursoSlug}`, juegoId: String(adq.cursoId), metodo: 'upcoins', ref: adq.ref, estado: 'completada', acreditada: true });
+        } catch (e) { if (e.code !== 11000) throw e; }
+        const r = await Adquisicion.findOneAndUpdate({ _id: adq._id, estado: 'pendiente', ref: adq.ref }, { $set: set, $push: { cambios: { estado: 'activa', por: adq.usuario, nota: 'compra', fecha: new Date() } } }, { new: true }).lean();
+        return r || Adquisicion.findById(adq._id).lean();
+    }
+
+    /** Resuelve una reserva interrumpida: entrega si se cobró, libera si no. → adquisición resultante o null (liberada). */
+    async function resolverPendiente(adq) {
+        if (await cobrada(adq.usuario, adq.ref)) return completar(adq);
+        const previo = adq.cambios?.length ? 'reembolsada' : null;
+        if (previo) await Adquisicion.updateOne({ _id: adq._id, estado: 'pendiente', ref: adq.ref }, { $set: { estado: previo, ref: '', clave: '' } });
+        else await Adquisicion.deleteOne({ _id: adq._id, estado: 'pendiente', ref: adq.ref });
+        return null;
+    }
+
+    /** Tarea periódica: reservas viejas. */
+    async function recuperar() {
+        const viejas = await Adquisicion.find({ estado: 'pendiente', fecha: { $lt: new Date(Date.now() - PENDIENTE_MS) } }).limit(100).lean();
+        let n = 0;
+        for (const a of viejas) { await resolverPendiente(a).catch(e => logger.warn?.(`[academy] recuperar ${a._id}: ${e.message}`)); n++; }
+        return n;
+    }
+
+    /**
+     * Compra. → { estado: 'adquirido'|'ya_adquirido', adquisicion, upcoins } o lanza { status, message }.
+     * `curso` = documento publicado del curso.
+     */
+    async function comprar({ usuario, curso, clave }) {
+        const falla = (status, message, code) => Object.assign(new Error(message), { status, code });
+        if (!curso?.p || curso.estado !== 'publicado') throw falla(404, 'Este curso no está disponible');
+        const u = await Usuario.findOne({ usuario }).select('listaNegraAdmin suspendido emailVerificado').lean();
+        if (!u || u.suspendido) throw falla(403, 'Tu cuenta no puede hacer compras');
+        if (u.listaNegraAdmin) throw falla(403, 'Tu cuenta no puede hacer pagos');
+
+        const ref = `curso:${new mongoose.Types.ObjectId()}`;
+        let adq, reutilizada = false;
+        try {
+            adq = (await Adquisicion.create({ usuario, cursoId: curso._id, cursoSlug: curso.slug, estado: 'pendiente', uc: PRECIO_UC, ref, clave })).toObject();
+        } catch (e) {
+            if (e.code !== 11000) throw e;
+            let ex = await Adquisicion.findOne({ usuario, cursoId: curso._id }).lean();
+            if (ex?.estado === 'pendiente' && (ex.clave === clave || Date.now() - new Date(ex.fecha) > PENDIENTE_MS)) ex = (await resolverPendiente(ex)) || await Adquisicion.findOne({ usuario, cursoId: curso._id }).lean();
+            if (ex?.estado === 'activa') return { estado: 'ya_adquirido', adquisicion: ex };
+            if (ex?.estado === 'suspendida') throw falla(409, 'Tu acceso a este curso está suspendido. Escríbenos desde «Reportar un problema».', 'SUSPENDIDA');
+            if (ex?.estado === 'pendiente') throw falla(409, 'Ya hay una compra de este curso en curso. Espera unos segundos.', 'EN_CURSO');
+            // Reembolsada antes (o liberada ahora): se reutiliza el mismo documento
+            adq = await Adquisicion.findOneAndUpdate({ usuario, cursoId: curso._id, estado: { $in: ['reembolsada'] } },
+                { $set: { estado: 'pendiente', uc: PRECIO_UC, ref, clave, fecha: new Date(), cobro: { deCompradas: 0, deGanadas: 0 } } }, { new: true }).lean();
+            if (!adq) {
+                try { adq = (await Adquisicion.create({ usuario, cursoId: curso._id, cursoSlug: curso.slug, estado: 'pendiente', uc: PRECIO_UC, ref, clave })).toObject(); }
+                catch (e2) { if (e2.code === 11000) throw falla(409, 'Ya hay una compra de este curso en curso. Espera unos segundos.', 'EN_CURSO'); throw e2; }
+            } else reutilizada = true;
+        }
+
+        const liberar = () => reutilizada
+            ? Adquisicion.updateOne({ _id: adq._id, estado: 'pendiente', ref }, { $set: { estado: 'reembolsada', ref: '', clave: '' } })
+            : Adquisicion.deleteOne({ _id: adq._id, estado: 'pendiente', ref });
+
+        const cobro = await UC.cobrar(Usuario, usuario, PRECIO_UC, { ref });
+        if (!cobro) {
+            await liberar();
+            const motivo = await UC.motivoSinSaldo(Usuario, usuario, PRECIO_UC);
+            throw falla(/cuenta no puede/.test(motivo) ? 403 : /retiro pendiente/.test(motivo) ? 409 : 402, motivo, 'SALDO');
+        }
+        try {
+            await Adquisicion.updateOne({ _id: adq._id, ref }, { $set: { cobro } });
+            const fin = await completar({ ...adq, cobro }, cobro);
+            if (fin?.estado !== 'activa') throw new Error('no se pudo activar');
+            const yo = await Usuario.findOne({ usuario }).select('monedas saldo solicitudPagoPendiente').lean();
+            logger.info?.(`[academy] @${usuario} compró «${curso.p.titulo}» por ${PRECIO_UC} UC`);
+            avisar(usuario, 'Academy', `🎓 Ya tienes «${curso.p.titulo}» para siempre, con todas sus actualizaciones. ¡A aprender!`);
+            return { estado: 'adquirido', adquisicion: fin, upcoins: UC.saldoUC(yo || {}) };
+        } catch (e) {
+            logger.error?.(`[academy] compra @${usuario} ${curso.slug}: ${e.message}`);
+            // ¿Se llegó a activar? Entonces no se devuelve nada.
+            const ahora = await Adquisicion.findById(adq._id).lean();
+            if (ahora?.estado === 'activa') return { estado: 'adquirido', adquisicion: ahora };
+            await LiveTx.updateOne({ ref }, { $set: { estado: 'revertida' } }).catch(() => {});
+            await UC.devolver(Usuario, usuario, cobro, { ref });
+            await liberar();
+            throw falla(500, 'No se pudo completar la compra. No se te cobró nada.');
+        }
+    }
+
+    /** Reembolso (admin): devuelve lo cobrado tal como se pagó y quita el acceso. El progreso se conserva. */
+    async function reembolsar({ id, por, nota }) {
+        const adq = await Adquisicion.findOneAndUpdate({ _id: id, estado: { $in: ['activa', 'suspendida'] }, origen: 'compra' },
+            { $set: { estado: 'reembolsada', nota: String(nota || '').slice(0, 300), por }, $push: { cambios: { estado: 'reembolsada', por, nota: String(nota || '').slice(0, 300), fecha: new Date() } } }, { new: false }).lean();
+        if (!adq) return null;
+        await UC.devolver(Usuario, adq.usuario, adq.cobro);
+        await LiveTx.updateOne({ ref: adq.ref }, { $set: { estado: 'revertida' } }).catch(() => {});
+        avisar(adq.usuario, 'Academy', `↩️ Te devolvimos ${adq.uc} UpCoins del curso «${adq.cursoSlug}». Tu progreso se conserva.`);
+        logger.warn?.(`[academy] reembolso de ${adq.cursoSlug} a @${adq.usuario} por @${por}`);
+        return { ...adq, estado: 'reembolsada' };
+    }
+
+    /** Suspender / reactivar (contracargos, fraude, error). No mueve dinero. */
+    async function cambiarEstado({ id, estado, por, nota }) {
+        const desde = estado === 'suspendida' ? 'activa' : 'suspendida';
+        return Adquisicion.findOneAndUpdate({ _id: id, estado: desde }, { $set: { estado, nota: String(nota || '').slice(0, 300), por }, $push: { cambios: { estado, por, nota: String(nota || '').slice(0, 300), fecha: new Date() } } }, { new: true }).lean();
+    }
+
+    /** Acceso de cortesía (admin): sin cobro, no reembolsable. */
+    async function cortesia({ usuario, curso, por, nota }) {
+        const ex = await Adquisicion.findOne({ usuario, cursoId: curso._id }).lean();
+        if (ex?.estado === 'activa') return ex;
+        const datos = { estado: 'activa', origen: 'cortesia', uc: 0, cobro: { deCompradas: 0, deGanadas: 0 }, ref: '', nota: String(nota || '').slice(0, 300), por, activadaEn: new Date() };
+        return Adquisicion.findOneAndUpdate({ usuario, cursoId: curso._id }, { $set: { ...datos, cursoSlug: curso.slug }, $push: { cambios: { estado: 'activa', por, nota: 'cortesía', fecha: new Date() } } }, { upsert: true, new: true }).lean();
+    }
+
+    /**
+     * Contracargo o reembolso de un paquete de UpCoins (rutas/tienda.js → revertir): los cursos pagados
+     * con UpCoins comprados quedan suspendidos hasta que el equipo lo revise. Nada se borra.
+     */
+    async function alRevertirCompra(tx) {
+        if (!tx?.usuario || tx.tipo !== 'compra') return 0;
+        const r = await Adquisicion.updateMany({ usuario: tx.usuario, estado: 'activa', origen: 'compra', 'cobro.deCompradas': { $gt: 0 } },
+            { $set: { estado: 'suspendida', nota: 'Contracargo de UpCoins: pendiente de revisión', por: 'sistema' }, $push: { cambios: { estado: 'suspendida', por: 'sistema', nota: `contracargo ${tx.captureId || ''}`, fecha: new Date() } } });
+        if (r.modifiedCount) logger.warn?.(`[academy] ${r.modifiedCount} curso(s) de @${tx.usuario} suspendidos por contracargo`);
+        return r.modifiedCount;
+    }
+
+    return { comprar, reembolsar, cambiarEstado, cortesia, recuperar, resolverPendiente, alRevertirCompra };
+}
+
+module.exports = { crear, PENDIENTE_MS };

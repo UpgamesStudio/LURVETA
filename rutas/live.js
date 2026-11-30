@@ -45,7 +45,7 @@ LiveSchema.index({ estado: 1, inicio: -1 });
 LiveSchema.index({ creador: 1, inicio: -1 });
 
 const TxSchema = new mongoose.Schema({
-    tipo:         { type: String, enum: ['compra', 'regalo', 'acceso', 'plan', 'mision'], required: true },   // acceso = saltar la página puente · plan = Premium
+    tipo:         { type: String, enum: ['compra', 'regalo', 'acceso', 'plan', 'mision', 'curso'], required: true },   // acceso = saltar la página puente · plan = Premium · curso = Lurveta Academy
     usuario:      { type: String, required: true, index: true },   // quien paga
     destinatario: { type: String, default: '', index: true },      // creador (regalos)
     monedas:      { type: Number, required: true },

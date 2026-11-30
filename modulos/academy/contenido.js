@@ -1,0 +1,85 @@
+/**
+ * Lurveta Academy · lectura del contenido publicado, publicación de versiones y
+ * preparación de una sesión para el estudiante (sin respuestas, con URLs firmadas).
+ */
+'use strict';
+
+const V = require('./validar');
+const { referencias } = require('./importar');
+
+function crear({ M, media, logger = console }) {
+    // Caché del árbol publicado por curso y versión (se invalida sola al publicar: cambia la versión)
+    const cache = new Map();
+
+    async function publicado(curso) {
+        const k = `${curso._id}:${curso.version}`;
+        const c = cache.get(k);
+        if (c) return c;
+        const [mods, lecs] = await Promise.all([
+            M.Modulo.find({ cursoId: curso._id, p: { $ne: null } }).select('clave p').lean(),
+            M.Leccion.find({ cursoId: curso._id, p: { $ne: null } }).select('clave moduloClave p').lean(),
+        ]);
+        const modulos = mods.sort((a, b) => (a.p.orden - b.p.orden) || a.clave.localeCompare(b.clave));
+        const ordenMod = new Map(modulos.map((m, i) => [m.clave, i]));
+        const lecciones = lecs.filter(l => ordenMod.has(l.moduloClave))
+            .sort((a, b) => (ordenMod.get(a.moduloClave) - ordenMod.get(b.moduloClave)) || (a.p.orden - b.p.orden) || a.clave.localeCompare(b.clave));
+        const arbol = { modulos, lecciones, porClave: new Map(lecciones.map((l, i) => [l.clave, { l, i }])), modPorClave: new Map(modulos.map(m => [m.clave, m])) };
+        for (const key of cache.keys()) if (key.startsWith(`${curso._id}:`)) cache.delete(key);
+        cache.set(k, arbol);
+        if (cache.size > 200) cache.delete(cache.keys().next().value);
+        return arbol;
+    }
+
+    /** Publica el borrador completo como nueva versión. → { version, modulos, sesiones } o lanza con errores[]. */
+    async function publicar(cursoId, por) {
+        const curso = await M.Curso.findById(cursoId);
+        if (!curso) throw Object.assign(new Error('Curso no encontrado'), { status: 404 });
+        const [mods, lecs, med] = await Promise.all([
+            M.Modulo.find({ cursoId }).lean(), M.Leccion.find({ cursoId }).lean(), M.Media.find({ cursoSlug: curso.slug }).select('_id').lean(),
+        ]);
+        const ids = new Set(med.map(m => String(m._id)));
+        const errores = [];
+        const vc = V.curso(curso.b || {}); if (!vc.ok) errores.push(...vc.errores.map(e => `curso: ${e}`));
+        const vivos = mods.filter(m => !m.eliminado), clavesVivas = new Set(vivos.map(m => m.clave));
+        if (!vivos.length) errores.push('El curso necesita al menos un módulo');
+        for (const m of vivos) { const r = V.modulo(m.b || {}); if (!r.ok) errores.push(...r.errores.map(e => `${m.clave}: ${e}`)); }
+        const lecVivas = lecs.filter(l => !l.eliminado && clavesVivas.has(l.moduloClave));
+        if (!lecVivas.length) errores.push('El curso necesita al menos una sesión');
+        for (const l of lecVivas) {
+            const r = V.leccion(l.b || {}); if (!r.ok) errores.push(...r.errores.map(e => `${l.clave}: ${e}`));
+            for (const [o, k] of referencias(l.b || {})) {
+                const m = /^media:([a-f\d]{24})$/i.exec(o[k]);
+                if (!m || !ids.has(m[1].toLowerCase())) errores.push(`${l.clave}: archivo «${o[k]}» no está subido`);
+            }
+        }
+        if (errores.length) throw Object.assign(new Error('El borrador tiene errores'), { status: 422, errores: errores.slice(0, 200) });
+        const ahora = new Date();
+        await M.Modulo.bulkWrite(mods.map(m => ({ updateOne: { filter: { _id: m._id }, update: { $set: { p: m.eliminado ? null : V.modulo(m.b).datos } } } })));
+        await M.Leccion.bulkWrite(lecs.map(l => ({ updateOne: { filter: { _id: l._id }, update: { $set: { p: (l.eliminado || !clavesVivas.has(l.moduloClave)) ? null : V.leccion(l.b).datos } } } })));
+        const r = await M.Curso.findOneAndUpdate({ _id: cursoId }, { $set: { p: vc.datos, estado: 'publicado', publicadoEn: ahora, actualizado: ahora }, $inc: { version: 1 } }, { new: true }).lean();
+        logger.info?.(`[academy] @${por} publicó «${r.slug}» v${r.version}: ${vivos.length} módulos, ${lecVivas.length} sesiones`);
+        return { version: r.version, modulos: vivos.length, sesiones: lecVivas.length };
+    }
+
+    /** Sesión lista para el navegador: sin respuestas y con archivos como URLs firmadas que caducan. */
+    function paraEstudiante(l, { usuario, api }) {
+        const p = JSON.parse(JSON.stringify(l.p));
+        const firmar = ref => {
+            const m = /^media:([a-f\d]{24})$/i.exec(ref || '');
+            return m ? `${api}/academy/media/${m[1]}?t=${encodeURIComponent(media.token(m[1], usuario))}` : '';
+        };
+        if (p.narracion) { p.narracion.audio = firmar(p.narracion.audio); p.narracion.subtitulos = firmar(p.narracion.subtitulos); }
+        if (p.animacion?.tipo === 'video') p.animacion.video = firmar(p.animacion.video);
+        p.bloques = (p.bloques || []).map(b => {
+            if (b.tipo === 'pregunta') { const { respuesta, explicacion, tolerancia, ...resto } = b; return resto; }
+            if (b.tipo === 'imagen') return { ...b, media: firmar(b.media) };
+            if (b.tipo === 'recursos') return { ...b, items: b.items.map(it => ({ titulo: it.titulo, url: it.media ? firmar(it.media) : it.url })) };
+            return b;
+        });
+        return { clave: l.clave, moduloClave: l.moduloClave, ...p };
+    }
+
+    return { publicado, publicar, paraEstudiante, limpiarCache: () => cache.clear() };
+}
+
+module.exports = { crear };

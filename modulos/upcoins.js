@@ -28,25 +28,28 @@ function saldoUC(u = {}) {
  * Cobra `uc` UpCoins de forma atómica. Devuelve { deCompradas, deGanadas } o null si
  * no alcanza (o la cuenta está restringida). `devolver` deshace el cobro exacto.
  */
-async function cobrar(Usuario, usuario, uc) {
+async function cobrar(Usuario, usuario, uc, { ref } = {}) {
     uc = Math.ceil(uc);
     if (!(uc > 0)) return { deCompradas: 0, deGanadas: 0 };
     const disponibles = { $add: [{ $ifNull: ['$monedas', 0] }, { $cond: [{ $eq: ['$solicitudPagoPendiente', true] }, 0, { $divide: [{ $ifNull: ['$saldo', 0] }, UC_USD] }] }] };
+    // Con `ref`, el cobro queda anotado en el usuario (comprasAplicadas) en la MISMA operación:
+    // nunca se cobra dos veces la misma ref y, si el proceso cae después, se sabe que sí se cobró.
     const antes = await Usuario.findOneAndUpdate(
-        { usuario, listaNegraAdmin: { $ne: true }, $expr: { $gte: [disponibles, uc - 1e-9] } },
+        { usuario, listaNegraAdmin: { $ne: true }, $expr: { $gte: [disponibles, uc - 1e-9] }, ...(ref ? filtroCompra(ref) : {}) },
         [{ $set: {
             // Las dos expresiones leen el documento ORIGINAL (misma etapa $set)
             saldo: { $max: [0, { $subtract: [{ $ifNull: ['$saldo', 0] }, { $multiply: [{ $max: [0, { $subtract: [uc, { $ifNull: ['$monedas', 0] }] }] }, UC_USD] }] }] },
             monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, uc] }] },
+            ...(ref ? { comprasAplicadas: marcaCompra(ref) } : {}),
         } }],
         { new: false }).select('monedas saldo').lean();
     if (!antes) return null;
     const deCompradas = Math.min(uc, Math.max(0, antes.monedas || 0));
     return { deCompradas, deGanadas: uc - deCompradas };
 }
-async function devolver(Usuario, usuario, cobro) {
+async function devolver(Usuario, usuario, cobro, { ref } = {}) {
     if (!cobro) return;
-    await Usuario.updateOne({ usuario }, { $inc: { monedas: cobro.deCompradas || 0, saldo: r4((cobro.deGanadas || 0) * UC_USD) } });
+    await Usuario.updateOne({ usuario }, { $inc: { monedas: cobro.deCompradas || 0, saldo: r4((cobro.deGanadas || 0) * UC_USD) }, ...(ref ? { $pull: { comprasAplicadas: ref } } : {}) });
 }
 /** Mensaje claro cuando no alcanza. */
 async function motivoSinSaldo(Usuario, usuario, uc) {

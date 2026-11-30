@@ -43,6 +43,7 @@ const PERMISOS = {
     finanzas:     { nombre: 'Finanzas',      desc: 'Pagos, UpCoins, Premium, ventas y tarjetas' },
     estadisticas: { nombre: 'Estadísticas',  desc: 'Inicio con métricas, gráficos y rankings' },
     sistema:      { nombre: 'Sistema',       desc: 'API Test, diagnóstico y caché' },
+    academy:      { nombre: 'Academy',       desc: 'Cursos, sesiones, importación, proyectos y certificados de Lurveta Academy' },
 };
 const CLAVES = Object.keys(PERMISOS);
 
@@ -76,6 +77,10 @@ const esOwnerEmail = email => ownerEmails().includes(String(email || '').toLower
 function permisoRequerido(method, path) {
     if (/^\/admin\/(equipo|auditoria|empresa)/.test(path)) return 'owner';   // Empresa: finanzas reales, caja y respaldo completo
     if (/^\/admin\/auth/.test(path)) return null;
+    // Lurveta Academy: el contenido es de «academy»; el dinero (reembolsos, estados de compra, cortesías) de «finanzas»
+    if (/^\/admin\/academy\/(compras\/|cortesia)/.test(path) && method !== 'GET') return ['finanzas'];
+    if (/^\/admin\/academy\/compras/.test(path)) return ['academy', 'finanzas'];
+    if (/^\/admin\/academy/.test(path)) return ['academy'];
     if (/^\/admin\/nexus\/(briefing|chat)/.test(path)) return null;   // cada admin ve solo sus áreas
     if (/^\/admin\/nexus\/(buscar|buscador)/.test(path)) return ['revision', 'contenido', 'estadisticas'];   // descubrir contenido para la comunidad
     if (/^\/admin\/sistema\/anuncio/.test(path)) return ['anuncios'];

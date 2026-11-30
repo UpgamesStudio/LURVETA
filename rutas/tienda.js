@@ -24,9 +24,14 @@ const Extras = require('../modulos/extras');
 const Ranking = require('../public/upgames-ranking');   // niveles, días y precios de la promoción
 
 // Premium. `monedas` = precio en UpCoins; `monedasRegalo` = UpCoins de regalo, SOLO si se paga con dinero
+// `academy` = incluye Lurveta Academy completo mientras está vigente (rutas/academy.js). El semanal no lo incluye.
+// Precios de Academy (rama de desarrollo, sin publicar): mensual US$9,99 y anual US$59,99. El precio en UpCoins
+// sigue la misma equivalencia que el resto (1 UC = US$0,02 → 500 y 3.000 UC) para que pagar con UpCoins no salga
+// a mitad de precio frente a comprar los cursos sueltos (650 UC cada uno). Las UpCoins de regalo NO cambian.
 const PLANES = [
-    { id: 'pase30',  nombre: 'Premium 30 días', dias: 30,  usd: 4.99,  monedas: 250,  monedasRegalo: 100,  resumen: 'El más elegido', destacado: true },
-    { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, usd: 39.99, monedas: 2000, monedasRegalo: 1250, resumen: 'Ahorra 33%' },
+    { id: 'pase7',   nombre: 'Premium 7 días',  dias: 7,   usd: 1.99,  monedas: 100,  monedasRegalo: 25,   resumen: 'Ideal para probar', academy: false },
+    { id: 'pase30',  nombre: 'Premium 30 días', dias: 30,  usd: 9.99,  monedas: 500,  monedasRegalo: 100,  resumen: 'Incluye Lurveta Academy', destacado: true, academy: true },
+    { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, usd: 59.99, monedas: 3000, monedasRegalo: 1250, resumen: 'Academy todo el año · ahorra 50%', academy: true },
 ];
 // Beneficios de Premium mientras está vigente (se muestran en la tienda y en "Mi plan")
 const BENEFICIOS_PASE = [
@@ -93,6 +98,7 @@ const descripcion = p => p.tipo === 'monedas' ? `${p.paquete.monedas} UpCoins` :
 function registrar(app, deps) {
     const { verificarToken, Usuario, LiveTx, Notificacion, paypal, acceso, logger, apiUrlSelf, Juego } = deps;
     const limpiarCache = deps.limpiarCache;
+    let alRevertirCompra = deps.alRevertirCompra || null;   // lo conecta rutas/academy.js (se registra después)
     const avisar = (destinatario, itemTitle, mensaje) => Notificacion?.create?.({ destinatario, tipo: 'sistema', emisor: 'Lurveta', itemTitle, mensaje, leida: false, fecha: new Date() }).catch(() => {});
     const olvidarPerfil = deps.olvidarPerfil || (() => {});
     const mp = deps.mp || MP.crear();
@@ -176,6 +182,9 @@ function registrar(app, deps) {
                 planId: p.plan.id,
                 planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, p.plan.dias * 864e5] },
                 planAvisadoHasta: null,
+                // Academy: cubre hasta el nuevo vencimiento solo si este plan lo incluye (mensual o anual).
+                // Un semanal añadido después alarga Premium, pero no Academy.
+                ...(p.plan.academy ? { academyHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, p.plan.dias * 864e5] } } : {}),
                 monedas: { $add: [{ $ifNull: ['$monedas', 0] }, doc.bonoMonedas || 0] },
                 paseFondoUsd: { $add: [{ $ifNull: ['$paseFondoUsd', 0] }, doc.creadorUsd || 0] },
                 comprasAplicadas: UC.marcaCompra(ref),
@@ -204,8 +213,9 @@ function registrar(app, deps) {
             if (tx.estado === 'retenida') await Usuario.updateOne({ usuario: tx.destinatario }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, tx.creadorUsd] }] } } }]);
             await mongoose.connection.collection('accesos_directos').deleteOne({ usuario: tx.usuario, juegoId: tx.juegoId }).catch(() => {});
         }
+        if (tx.tipo === 'compra') await alRevertirCompra?.(tx).catch(e => logger.error(`[tienda] academy al revertir: ${e.message}`));   // Lurveta Academy: cursos pagados con esas UpCoins
         if (tx.tipo === 'plan') {
-            await Usuario.updateOne({ usuario: tx.destinatario || tx.usuario }, [{ $set: { planHasta: '$$NOW',
+            await Usuario.updateOne({ usuario: tx.destinatario || tx.usuario }, [{ $set: { planHasta: '$$NOW', academyHasta: { $min: ['$$NOW', { $ifNull: ['$academyHasta', '$$NOW'] }] },
                 monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.bonoMonedas || 0] }] },
                 paseFondoUsd: { $max: [0, { $subtract: [{ $ifNull: ['$paseFondoUsd', 0] }, tx.creadorUsd || 0] }] } } }]);
             olvidarPerfil(tx.destinatario || tx.usuario);
@@ -251,7 +261,7 @@ function registrar(app, deps) {
     // ── Mi plan ─────────────────────────────────────────────────────────────
     app.get('/tienda/mi-plan', verificarToken, async (req, res) => {
         try {
-            const u = await Usuario.findOne({ usuario: req.usuario }).select('planId planHasta planRecordatorio saldo saldoRetenido monedas solicitudPagoPendiente iaCreditos').lean();
+            const u = await Usuario.findOne({ usuario: req.usuario }).select('planId planHasta academyHasta planRecordatorio saldo saldoRetenido monedas solicitudPagoPendiente iaCreditos').lean();
             if (!u) return err(res, 404, 'Usuario no encontrado');
             const activo = !!(u.planHasta && new Date(u.planHasta) > new Date());
             const [historial, accesos, conPase] = await Promise.all([
@@ -263,6 +273,7 @@ function registrar(app, deps) {
             ok(res, {
                 plan: activo ? { id: u.planId, ...plan(u.planId), nombre: nombrePlan(u.planId), hasta: u.planHasta, diasRestantes: Math.ceil((new Date(u.planHasta) - Date.now()) / 864e5) } : null,
                 vencido: !activo && u.planHasta ? { id: u.planId, nombre: nombrePlan(u.planId), hasta: u.planHasta } : null,
+                academy: { activo: !!(u.academyHasta && new Date(u.academyHasta) > new Date()), hasta: u.academyHasta || null },
                 recordatorio: u.planRecordatorio !== false,
                 saldo: u.saldo || 0, saldoBloqueado: !!u.solicitudPagoPendiente, monedas: u.monedas || 0, upcoins: UC.saldoUC(u), iaCreditos: u.iaCreditos || 0,
                 accesosComprados: accesos, descargasConPase30d: conPase,
@@ -441,7 +452,7 @@ function registrar(app, deps) {
     setTimeout(recordar, 120000).unref();
     setInterval(recordar, 60 * 60000).unref();
 
-    return { PLANES, parsear, precioUsd, entregar, revertir, mp, metodos };
+    return { PLANES, parsear, precioUsd, entregar, revertir, mp, metodos, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
 }
 
 /**

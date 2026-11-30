@@ -38,6 +38,7 @@ Si un módulo necesita algo que se crea más abajo en `index.js` (por ejemplo `l
 | `rutas/live.js`, `grupos.js`, `social.js`, `nexus.js`, `apexgp.js`, `studio.js`, `upstar.js` | Lives, grupos, reseñas, Nexus IA y juegos propios |
 | `rutas/blogs.js` + `modulos/blogs/` | Lurveta Blogs: el creador arma su sitio (temas, entradas y páginas por bloques) en `public/blog.html`; se sirve en `/b/<direccion>` o en su dominio propio (por `Host`). `validar.js` limpia lo que entra, `render.js` genera el HTML, `temas.js` los diseños |
 | `rutas/adminPanel.js`, `adminEconomia.js`, `adminNexus.js` | Sesión y vistas del panel admin |
+| `rutas/academy.js`, `rutas/adminAcademy.js` + `modulos/academy/` | Lurveta Academy: cursos (650 UC o Premium mensual/anual), sesiones, evaluaciones, certificados, tutor NEXUS e importación. Web en `public/academy.html` + `public/academy/`. Ver [`docs/academy.md`](academy.md) |
 | `modulos/tareas.js` | Tareas automáticas (limpiezas, enlaces caídos, revisión diaria de enlaces, verificación de títulos comerciales, scores) |
 
 Lógica reutilizable en `modulos/`: `sospecha.js` (juegos comerciales), `search.js`, `gameDetector.js`, `seo.js`, `statsItems.js`, `revisionIA.js`, `series.js`, etc. La fórmula del feed vive en `public/upgames-ranking.js` y la usan el servidor y la web.

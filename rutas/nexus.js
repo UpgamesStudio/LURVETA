@@ -196,6 +196,9 @@ function registrar(app, deps) {
             res.status(500).json({ ok: false, error: 'Nexus no pudo comprobarlo ahora' });
         }
     });
+
+    // La misma cuota la usa el tutor de Lurveta Academy (rutas/academy.js): un solo consumo de IA
+    return { cuota, consumir, reembolsar };
 }
 
 module.exports = { registrar, limitador };

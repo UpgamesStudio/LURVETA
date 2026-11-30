@@ -33,6 +33,7 @@ function clasificar(tx) {
     else if (/^prioridad:/.test(tx.planId || '')) producto = 'prioridad';
     else if (tx.planId === 'nombre') producto = 'nombre';
     else if (/^promolive:/.test(tx.planId || '')) producto = 'promolive';
+    else if (tx.tipo === 'curso') producto = 'curso';   // Lurveta Academy
     else producto = 'paquete';
     return { producto, conDinero: !['regalo', 'mision'].includes(tx.tipo) && !conUC };
 }
@@ -51,6 +52,7 @@ const EXPR_PRODUCTO = { $switch: { branches: [
     { case: { $regexMatch: { input: { $ifNull: ['$planId', ''] }, regex: /^prioridad:/ } }, then: 'prioridad' },
     { case: { $eq: ['$planId', 'nombre'] }, then: 'nombre' },
     { case: { $regexMatch: { input: { $ifNull: ['$planId', ''] }, regex: /^promolive:/ } }, then: 'promolive' },
+    { case: { $eq: ['$tipo', 'curso'] }, then: 'curso' },
 ], default: 'paquete' } };
 const EXPR_DINERO = { $and: [
     { $not: [{ $in: ['$tipo', ['regalo', 'mision']] }] },
@@ -176,7 +178,7 @@ function registrar(app, deps) {
         if (!motivo) return err(res, 400, 'Escribe el motivo');
         try {
             const set = dias === 0
-                ? { planHasta: null, planId: '' }
+                ? { planHasta: null, planId: '', academyHasta: null }
                 : { planId: { $cond: [{ $gt: [{ $ifNull: ['$planHasta', new Date(0)] }, '$$NOW'] }, '$planId', 'cortesia'] },
                     planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, dias * 864e5] }, planAvisadoHasta: null };
             const u = await Usuario.findByIdAndUpdate(req.params.id, [{ $set: set }], { new: true }).select('usuario planId planHasta').lean();

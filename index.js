@@ -174,9 +174,10 @@ const paypalPayouts = require('./modulos/paypal').crear(config, getPayPalAccessT
 const app = express();
 if (config.NODE_ENV === 'development' && process.env.LURVETA_PREVIA_LOCAL === '1') {
     const path = require('node:path');
-    const publicar = { setHeaders(res) {
+    const publicar = { setHeaders(res, ruta = '') {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-        res.setHeader('Content-Security-Policy', "connect-src 'self' https://unpkg.com");
+        // Academy: el entorno aislado de Python descarga Pyodide del CDN (public/academy/ejecutor.js)
+        res.setHeader('Content-Security-Policy', `connect-src 'self' https://unpkg.com${/academy/.test(ruta) ? ' https://cdn.jsdelivr.net' : ''}`);
     } };
     app.get('/', (req, res) => res.redirect(302, '/public/biblioteca.html?tab=new'));
     app.get('/login.html', (req, res) => {
@@ -184,6 +185,8 @@ if (config.NODE_ENV === 'development' && process.env.LURVETA_PREVIA_LOCAL === '1
         res.sendFile(path.join(__dirname, 'login.html'));
     });
     app.use('/public', express.static(path.join(__dirname, 'public'), publicar));
+    app.use('/academy', express.static(path.join(__dirname, 'academy'), publicar));   // lurveta.com/academy/ → public/academy.html
+    app.use('/admin', express.static(path.join(__dirname, 'admin'), publicar));       // panel: /admin/?api=http://localhost:PUERTO
     if (process.env.LURVETA_PREVIA_DIR) {
         app.use('/__demo', express.static(path.resolve(process.env.LURVETA_PREVIA_DIR), publicar));
     }
@@ -346,7 +349,11 @@ const cargasJSON = [
     ['POST', /^\/stories\/crear\/?$/i, express.json({ limit: '25mb' })],
     ['POST', /^\/studio\/ia3d\/?$/i, express.json({ limit: '25mb' })],
 ];
+// Lurveta Academy (panel): importación JSON grande, sesiones y archivos en bruto. Su ruta lee el cuerpo
+// DESPUÉS de comprobar la sesión del panel (rutas/adminAcademy.js), con su propio límite.
+const ACADEMY_CUERPO_PROPIO = /^\/admin\/academy\/(importar|cursos\/[^/]+\/(media|sesiones\/[^/]+))\/?$/i;
 app.use((req, res, next) => {
+    if (ACADEMY_CUERPO_PROPIO.test(req.path) && (req.method === 'POST' || req.method === 'PUT')) return next();
     if (req.method === 'POST' && /^\/pagos\/mercadopago\/webhook\/?$/i.test(req.path))
         return limiteWebhookMP(req, res, () => jsonWebhook(req, res, next));
     const carga = cargasJSON.find(([metodo, ruta]) => req.method === metodo && ruta.test(req.path));
@@ -650,6 +657,7 @@ const UsuarioSchema = new mongoose.Schema({
     // Premium (prepago, sin cobros automáticos). planId: pase7 | pase30 | pase365 | cortesia
     planId:           { type: String, default: '' },
     planHasta:        { type: Date, default: null },
+    academyHasta:     { type: Date, default: null },   // Lurveta Academy incluido hasta (solo Premium mensual y anual; rutas/academy.js)
     planRecordatorio: { type: Boolean, default: true },   // avisar 2 días antes de que venza
     paseFondoUsd:     { type: Number, default: 0 },   // fondo para creadores de sus Premium (≤ 25 % de lo pagado)
     // NEXUS IA: mensajes gratis usados hoy y créditos comprados con UpCoins
@@ -1304,7 +1312,7 @@ const nexusPublish = require('./modulos/nexusPublish');
 nexusPublish.registrar(app, { Juego, logger, soloHosting: true });   // la Nexus externa ya no publica: solo se sirven los proyectos existentes
 
 // ========== NEXUS: la IA nativa de Lurveta (Groq, misma BD y servidor) ==========
-require('./rutas/nexus').registrar(app, {
+const nexusRutas = require('./rutas/nexus').registrar(app, {
     verificarToken, usuarioOpcional, logger, config, LINKS_PERMITIDOS,
     Juego, Usuario, Favorito, series, search: searchModule, recommendations,
 });
@@ -1341,6 +1349,14 @@ const tienda = require('./rutas/tienda').registrar(app, {
 live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', sancionar));
 // Usos extra de los UpCoins: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
 require('./rutas/extrasUC').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, LiveTx: live.LiveTx, Notificacion, logger, olvidarPerfil: live.olvidarPerfil });
+// Lurveta Academy: cursos (650 UC o Premium mensual/anual), aprendizaje, evaluaciones, certificados y tutor NEXUS
+// En producción las URLs firmadas de los archivos apuntan al dominio de la API; en local, al propio servidor.
+const academy = require('./rutas/academy').registrar(app, {
+    verificarToken, usuarioOpcional, Usuario, LiveTx: live.LiveTx, Notificacion, logger,
+    llm: nexusLLM, nexusCuota: nexusRutas, apiUrl: config.NODE_ENV === 'production' ? API_URL_SELF : '', cloudinary,
+});
+tienda.vincular({ alRevertirCompra: academy.alRevertirCompra });   // contracargo de UpCoins → cursos pagados con ellas en revisión
+require('./rutas/adminAcademy').registrar(app, { verificarAdmin, Usuario, LiveTx: live.LiveTx, Notificacion, logger, academy });
 // Reseñas con estrellas y colecciones de publicaciones
 // Métricas de producto (eventos anónimos + panel admin)
 require('./rutas/metricas').registrar(app, { verificarAdmin, Usuario, Juego, Limites, logger });

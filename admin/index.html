@@ -1304,6 +1304,9 @@ body::before{opacity:.45}body::after{display:none}
       <div style="text-align:center;margin-top:14px"><button class="btn" id="auMore" onclick="loadAudit(true)">Cargar más</button></div>
     </section>
 
+    <!-- LURVETA ACADEMY (admin/academy-admin.js) -->
+    <section class="view" id="v-acad"></section>
+
   </main>
 
   <button class="nx-fab" id="nxFab" onclick="nxAbrir()" title="Nexus · asistente de administración"><span class="nx-star">✦</span><span class="nx-lbl">Nexus</span><span class="nx-dot" id="nxDot"></span></button>
@@ -1427,7 +1430,7 @@ let ROLES_CAT = {
   moderador: { nombre: 'Moderador', icono: '🧹', permisos: ['comentarios'] }, soporte: { nombre: 'Soporte de usuarios', icono: '🎧', permisos: ['usuarios'] },
   seguridad: { nombre: 'Seguridad', icono: '🛡️', permisos: ['usuarios', 'sanciones'] }, tesorero: { nombre: 'Tesorero', icono: '💰', permisos: ['finanzas'] },
   comunicador: { nombre: 'Comunicación', icono: '📢', permisos: ['anuncios'] }, analista: { nombre: 'Analista', icono: '📊', permisos: ['estadisticas'] },
-  tecnico: { nombre: 'Técnico', icono: '🛠️', permisos: ['sistema'] }, admin: { nombre: 'Administrador general', icono: '⭐', permisos: ['revision', 'contenido', 'comentarios', 'usuarios', 'sanciones', 'anuncios', 'finanzas', 'estadisticas', 'sistema'] },
+  tecnico: { nombre: 'Técnico', icono: '🛠️', permisos: ['sistema'] }, admin: { nombre: 'Administrador general', icono: '⭐', permisos: ['revision', 'contenido', 'comentarios', 'usuarios', 'sanciones', 'anuncios', 'finanzas', 'estadisticas', 'sistema', 'academy'] },
   personalizado: { nombre: 'Personalizado', icono: '🧩', permisos: null },
 };
 const rolNombre = r => rolesCat()[r]?.nombre || r;
@@ -1665,6 +1668,7 @@ const NAV = [
   { id: 'blogs', ic: 'globe-outline', t: 'Blogs y NEW', perm: ['revision', 'contenido', 'sanciones'], b: () => BL?.pendientes || 0, hot: true },
   { g: 'Plataforma', gi: 'sparkles-outline' },
   { id: 'nxbus', ic: 'telescope-outline', t: 'Buscador Nexus', perm: ['revision', 'contenido', 'estadisticas'] },
+  { id: 'acad', ic: 'school-outline', t: 'Academy', perm: 'academy' },
   { g: 'Sistema y seguridad', gi: 'server-outline' },
   { id: 'api', ic: 'pulse-outline', t: 'Diagnóstico', perm: 'sistema' },
   { id: 'equipo', ic: 'shield-checkmark-outline', t: 'Equipo y roles', perm: 'owner' },
@@ -1739,6 +1743,7 @@ function go(v) {
   if (v === 'moder') loadModer();
   if (v === 'blogs') loadBlogs();
   if (v === 'nxbus') nbIniciar();
+  if (v === 'acad') window.AcademyAdmin?.abrir();   // Lurveta Academy (admin/academy-admin.js)
   if (v === 'anun') emailEstado();
   else if (v === 'audit') loadAudit();
   else if (v === 'api' && !$('diag').innerHTML) { runDiag(); runEndpoints(); loadErrores(); }
@@ -2534,7 +2539,7 @@ async function loadEcon(forzar) {
   try { const { ok, d } = await api('/admin/finanzas/economia'); if (ok && d.success) { econ = d; UCV = d.ucUsd || UCV; if (view === 'econ' || view === 'dash') render(); } } catch (_) {}
 }
 const PROD = { paquete: '🪙 Paquetes de UpCoins', premium: '⭐ Premium', acceso: '⚡ Acceso directo', nexus: '🧠 NEXUS IA', destacar: '🚀 Destacar', regalo: '🎁 Regalo en live', apertura_premium: '⭐ Apertura con Premium',
-  superchat: '💬 Super Chat', apoyo: '💛 Apoyo a publicación', estilo: '✨ Estilo del perfil', prioridad: '⚡ Revisión prioritaria', nombre: '✏️ Cambio de nombre', mision: '🎯 Recompensa de misión', promolive: '🚀 Promover live' };
+  superchat: '💬 Super Chat', apoyo: '💛 Apoyo a publicación', estilo: '✨ Estilo del perfil', prioridad: '⚡ Revisión prioritaria', nombre: '✏️ Cambio de nombre', mision: '🎯 Recompensa de misión', promolive: '🚀 Promover live', curso: '🎓 Curso de Academy' };
 const prodNombre = k => PROD[String(k).replace(/^uc_/, '')] || k;
 function rEcon() {
   const e = econ;
@@ -3926,5 +3931,6 @@ function tnPintar(forzar) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token) sync(); });
 </script>
+<script src="./academy-admin.js?v=1"></script>
 </body>
 </html>
