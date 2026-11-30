@@ -62,6 +62,20 @@ function registrar(app, deps) {
         } catch (e) { fallo(res, e, 'estadisticas'); }
     });
 
+    // ── Academy Analytics + Nexus Analytics (datos reales; solo lectura) ─
+    const analitica = require('../modulos/academy/analitica').crear({ M, Usuario, LiveTx, contenido });
+    app.get('/admin/academy/analitica', verificarAdmin, async (req, res) => {
+        try {
+            const q = req.query || {};
+            if (!V.slugValido(q.curso)) return err(res, 400, 'Elige un curso');
+            const fecha = (v, fin) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) return null; const d = new Date(`${v}T${fin ? '23:59:59.999' : '00:00:00'}Z`); return Number.isNaN(d.getTime()) ? null : d; };
+            const clave = v => (V.claveValida(v) ? String(v) : null);
+            const r = await analitica.calcular({ slug: q.curso, modulo: clave(q.modulo), leccion: clave(q.leccion), desde: fecha(q.desde), hasta: fecha(q.hasta, true) });
+            if (!r) return err(res, 404, 'Curso no encontrado o sin versión publicada');
+            ok(res, r);
+        } catch (e) { fallo(res, e, 'analitica'); }
+    });
+
     // ── Cursos ──────────────────────────────────────────────────────────
     app.post('/admin/academy/cursos', verificarAdmin, async (req, res) => {
         try {

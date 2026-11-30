@@ -14,18 +14,27 @@
   .aca-okk{margin:8px 0;padding:10px 12px;border-radius:10px;background:rgba(50,213,131,.1);border:1px solid rgba(50,213,131,.3);font-size:.84rem}
   .aca-mod{border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.aca-mod>div{display:flex;gap:8px;align-items:center;padding:9px 10px;flex-wrap:wrap}.aca-mod ul{list-style:none;margin:0;padding:0 10px 8px}.aca-mod li{display:flex;gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:.82rem;flex-wrap:wrap}
   .aca-mod .del{opacity:.5;text-decoration:line-through}.aca-lbl{font-size:.72rem;color:var(--tx2);display:block;margin:10px 0 4px}
+  .aca-f{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}.aca-f label{display:flex;flex-direction:column;gap:4px;font-size:.72rem;color:var(--tx2)}.aca-f .in{min-width:130px}
+  .aca-sec{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--tx2);margin:18px 0 8px;font-family:var(--ff-mono,monospace)}
+  .aca-k small{display:block;font-size:.7rem;color:var(--tx2);margin-top:2px}
+  .aca-est{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px;background:var(--line)}.aca-est i{display:block;height:100%}
+  .aca-ley{display:flex;gap:12px;flex-wrap:wrap;font-size:.74rem;color:var(--tx2)}.aca-ley span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--c)}
+  .aca-emb{display:grid;gap:5px;max-height:560px;overflow:auto;padding-right:4px}.aca-emb>div{display:grid;grid-template-columns:minmax(120px,1.4fr) 3fr 64px;gap:10px;align-items:center;font-size:.8rem}.aca-emb .b{position:relative;height:18px;border-radius:6px;background:var(--line);overflow:hidden}.aca-emb .b i{position:absolute;inset:0 auto 0 0;border-radius:6px}.aca-emb .b i.a{background:rgba(130,170,255,.35)}.aca-emb .b i.c{background:rgba(50,213,131,.8)}.aca-emb small{color:var(--tx2);font-family:var(--ff-mono,monospace)}
+  .aca-calor{display:inline-block;min-width:52px;text-align:center;padding:2px 7px;border-radius:7px;font-family:var(--ff-mono,monospace);font-size:.78rem}
+  .aca-rec{display:grid;gap:8px}.aca-rec>div{padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:.86rem;display:flex;gap:10px;align-items:flex-start}.aca-rec .tag{flex:0 0 auto}
+  .aca-falta{margin:6px 0;padding:9px 12px;border-radius:10px;border:1px dashed var(--line2);font-size:.8rem;color:var(--tx2)}
   .aca-dlg{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.aca-dlg>div{width:min(920px,100%);max-height:92vh;overflow:auto;background:var(--bg1,#111);border:1px solid var(--line2);border-radius:18px;padding:18px}`;
   document.head.appendChild(st);
 
   const $a = s => document.querySelector(s);
-  const A = { tab: 'cursos', curso: null, datos: null };
+  const A = { tab: 'analitica', curso: null, datos: null };
   const pedir = async (ruta, o = {}) => { const r = await api(ruta, o); if (!r.ok) throw Object.assign(new Error(r.d?.error || `Error ${r.status}`), { d: r.d }); return r.d; };
   const errores = e => e?.d?.errores?.length ? `<ul class="aca-err">${e.d.errores.slice(0, 80).map(x => `<li>${esc(typeof x === 'string' ? x : `${x.ruta}: ${x.mensaje}`)}</li>`).join('')}</ul>` : `<div class="aca-err">${esc(e.message)}</div>`;
   const f = d => d ? new Date(d).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
   const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB';
   function dlg(html) { const d = document.createElement('div'); d.className = 'aca-dlg'; d.innerHTML = `<div>${html}</div>`; d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.remove(); }); document.body.appendChild(d); return d; }
 
-  const TABS = [['cursos', 'Cursos'], ['importar', 'Importar'], ['entregas', 'Proyectos'], ['intentos', 'Revisión de código'], ['compras', 'Compras y accesos'], ['certificados', 'Certificados'], ['incidencias', 'Incidencias'], ['rutas', 'Rutas']];
+  const TABS = [['analitica', 'Analytics'], ['cursos', 'Cursos'], ['importar', 'Importar'], ['entregas', 'Proyectos'], ['intentos', 'Revisión de código'], ['compras', 'Compras y accesos'], ['certificados', 'Certificados'], ['incidencias', 'Incidencias'], ['rutas', 'Rutas']];
   async function abrir() {
     const v = $a('#v-acad'); if (!v) return;
     v.innerHTML = `<div class="vh"><div><h2>Lurveta Academy</h2><p>Cursos, sesiones, importación, proyectos, compras y certificados. Lo que editas es borrador hasta publicar una versión.</p></div>
@@ -43,7 +52,58 @@
     } catch (e) { $a('#acaK').innerHTML = errores(e); }
     vista();
   }
-  function vista() { ({ cursos, importar, entregas, intentos, compras, certificados, incidencias, rutas })[A.tab]?.($a('#acaV')); }
+  function vista() { ({ analitica, cursos, importar, entregas, intentos, compras, certificados, incidencias, rutas })[A.tab]?.($a('#acaV')); }
+
+
+  // ── Academy Analytics + Nexus Analytics ───────────────────────────────
+  // Datos reales del servidor (GET /admin/academy/analitica). Nada se estima en el navegador.
+  const calor = (v, inv) => { if (v == null) return '<span class="aca-calor" style="background:var(--line)">—</span>'; const x = Math.max(0, Math.min(100, inv ? 100 - v : v)); const h = Math.round(140 - x * 1.4); return `<span class="aca-calor" style="background:hsla(${h},70%,45%,.22);color:hsl(${h},70%,${x > 50 ? 70 : 62}%)">${v} %</span>`; };
+  const mmss = s => s == null ? '—' : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
+  async function analitica(el) {
+    const cursosP = (A.resumen?.cursos || []).filter(c => c.p);
+    if (!cursosP.length) { el.innerHTML = '<div class="card"><p class="muted">Aún no hay cursos publicados: la analítica aparece cuando un curso tiene una versión publicada.</p></div>'; return; }
+    const F = A.filtroA = A.filtroA || { curso: (cursosP.find(c => c.slug === 'python-professional') || cursosP[0]).slug, modulo: '', leccion: '', desde: '', hasta: '' };
+    el.innerHTML = '<div class="skel" style="height:320px"></div>';
+    let r;
+    try { r = await pedir(`/admin/academy/analitica?${new URLSearchParams(Object.entries(F).filter(([, v]) => v))}`); }
+    catch (e) { el.innerHTML = errores(e); return; }
+    const c = r.comercial, e = r.educativo, est = e.estados, totEst = Object.values(est).reduce((a, b) => a + b, 0);
+    const k = (b, t, sub = '') => `<div class="aca-k"><b>${esc(b)}</b><span>${esc(t)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+    const COL = { activo: '#32d583', inactivo: '#f2c94c', abandono: '#ff6b6b', completado: '#82aaff' };
+    el.innerHTML = `<div class="card">
+      <div class="aca-f">
+        <label>Curso<select class="in" id="fC">${cursosP.map(x => `<option value="${esc(x.slug)}"${x.slug === F.curso ? ' selected' : ''}>${esc(x.p?.titulo || x.slug)}</option>`).join('')}</select></label>
+        <label>Módulo<select class="in" id="fM"><option value="">Todos</option>${r.opciones.modulos.map(m => `<option value="${esc(m.clave)}"${m.clave === F.modulo ? ' selected' : ''}>${esc(m.clave)} · ${esc(m.titulo)}</option>`).join('')}</select></label>
+        <label>Sesión<select class="in" id="fL"><option value="">Todas</option>${r.opciones.lecciones.filter(l => !F.modulo || l.modulo === F.modulo).map(l => `<option value="${esc(l.clave)}"${l.clave === F.leccion ? ' selected' : ''}>${esc(l.clave)} · ${esc(l.titulo)}</option>`).join('')}</select></label>
+        <label>Desde<input class="in" type="date" id="fD" value="${esc(F.desde)}"></label><label>Hasta<input class="in" type="date" id="fH" value="${esc(F.hasta)}"></label>
+        <button class="btn sm pri" id="fOk">Aplicar</button><span class="aca-sp"></span><small class="muted">Generado ${f(r.generado)} · v${r.curso.version}</small>
+      </div>
+      ${r.faltan.map(x => `<div class="aca-falta">${esc(x)}</div>`).join('')}
+      <p class="aca-sec">Comercial · compras y transacciones del periodo</p>
+      <div class="aca-grid">${k(c.compradoresUnicos, 'compradores únicos')}${k(c.comprasEfectivas, 'compras efectivas', 'acceso activo')}${k(c.reembolsos, 'reembolsos', c.suspendidas ? `${c.suspendidas} suspendidas` : '')}${k(`${c.ingresosUC.toLocaleString('es-CO')} UC`, 'ingresos reales', `${c.transacciones} transacciones${c.revertidas ? ` · ${c.revertidas} revertidas (excluidas)` : ''}`)}${k(c.premiumAcademyVigentes, 'Premium con Academy', 'vigentes hoy · todos los cursos')}${k(c.cortesias, 'accesos de cortesía')}${k(c.estudiantesGratis, 'estudiantes solo gratis')}${k(c.conversion.pct == null ? '—' : `${c.conversion.pct} %`, 'conversión gratis → compra', `${c.conversion.convertidos} de ${c.conversion.base}`)}</div>
+      <p class="aca-sec">Educativo · ${esc(r.definiciones.cohorte)}</p>
+      <div class="aca-grid">${k(e.registrados, 'estudiantes registrados')}${k(e.iniciados, 'iniciaron alguna sesión')}${k(e.regresan, 'regresan', 'actividad en 2 o más días')}${k(e.sesionesCompletadas, 'sesiones completadas')}${k(e.modulosCompletados, 'módulos completados')}${k(e.cursosCompletados, 'cursos completados')}${k(mmss(e.tiempoMedioSesionSeg), 'tiempo medio por sesión', `muestra: ${e.muestraTiempo}`)}${k(e.progresoMedioPct == null ? '—' : `${e.progresoMedioPct} %`, 'progreso medio')}${k(e.evaluaciones.notaMedia == null ? '—' : `${e.evaluaciones.notaMedia} %`, 'nota media en evaluaciones', `${e.evaluaciones.aprobados}/${e.evaluaciones.intentos} intentos aprobados`)}${k(e.consultasNexus, 'consultas a NEXUS')}</div>
+      ${totEst ? `<div class="aca-est">${Object.entries(est).map(([n, v]) => v ? `<i style="width:${v / totEst * 100}%;background:${COL[n]}" title="${n}: ${v}"></i>` : '').join('')}</div><div class="aca-ley">${Object.entries(est).map(([n, v]) => `<span style="--c:${COL[n]}">${n === 'abandono' ? 'abandono confirmado' : n === 'inactivo' ? 'inactividad temporal' : n === 'activo' ? 'progreso activo' : 'completado'}: <b>${v}</b></span>`).join('')}</div>` : ''}
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><p class="ct">Embudo de retención por sesión</p><p class="cs">Barra azul: cuántos llegan a abrirla respecto a la primera sesión. Verde: de quienes la abren, cuántos la completan.</p>
+        <div class="aca-emb">${r.embudo.map(s => `<div><span title="${esc(s.titulo)}"><b>${esc(s.clave)}</b> ${esc(s.titulo.slice(0, 26))}</span><div class="b"><i class="a" style="width:${s.alcance ?? 0}%"></i><i class="c" style="width:${s.abiertas ? (s.alcance ?? 0) * (s.retencion ?? 0) / 100 : 0}%"></i></div><small>${s.completadas}/${s.abiertas}</small></div>`).join('') || '<p class="muted">Sin datos</p>'}</div></div>
+      <div class="card"><p class="ct">Pérdida por módulo</p><table class="aca-t"><thead><tr><th>Módulo</th><th>Iniciaron</th><th>Completaron</th><th>Pérdida</th></tr></thead><tbody>${r.modulos.map(m => `<tr><td>${esc(m.clave)} · ${esc(m.titulo)}</td><td>${m.iniciaron}</td><td>${m.completaron}</td><td>${calor(m.perdida)}</td></tr>`).join('')}</tbody></table>
+        <p class="ct" style="margin-top:14px">Turnos de estancamiento</p><p class="cs">Último turno de quienes abrieron la sesión sin completarla.</p><table class="aca-t"><tbody>${r.estancamiento.map(x => `<tr><td><b>${esc(x.clave)}</b> ${esc(x.titulo)}</td><td>turno ${x.turno + 1} · ${esc(x.etiqueta)}</td><td>${x.n}</td></tr>`).join('') || '<tr><td class="muted">Sin datos de turnos todavía</td></tr>'}</tbody></table></div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><p class="ct">Mapa de dificultad · ejercicios</p><table class="aca-t"><thead><tr><th>Ejercicio</th><th>Lo intentaron</th><th>Intentos medios</th><th>No lo superan</th></tr></thead><tbody>${r.ejercicios.map(x => `<tr><td><b>${esc(x.titulo)}</b><br><small class="muted">${esc(x.sesion)} · ${esc(x.id)}</small></td><td>${x.intentaron}</td><td>${x.intentosMedios}</td><td>${calor(x.tasaFallo)}</td></tr>`).join('') || '<tr><td class="muted">Sin intentos registrados</td></tr>'}</tbody></table></div>
+      <div class="card"><p class="ct">Mapa de dificultad · preguntas</p><table class="aca-t"><thead><tr><th>Pregunta</th><th>Estudiantes</th><th>Intentos</th><th>Acierto</th></tr></thead><tbody>${r.preguntas.map(x => `<tr><td>${esc(x.id)}<br><small class="muted">${esc(x.sesion)}</small></td><td>${x.estudiantes}</td><td>${x.intentos}</td><td>${calor(x.acierto, true)}</td></tr>`).join('') || '<tr><td class="muted">Sin respuestas registradas</td></tr>'}</tbody></table>
+        <p class="ct" style="margin-top:14px">Consultas a NEXUS por sesión</p><table class="aca-t"><tbody>${r.nexus.map(x => `<tr><td><b>${esc(x.clave)}</b> ${esc(x.titulo)}</td><td>${x.consultas} consultas</td><td><small class="muted">${x.abiertas} estudiantes</small></td></tr>`).join('') || '<tr><td class="muted">Sin consultas registradas</td></tr>'}</tbody></table></div>
+    </div>
+    <div class="card" style="margin-top:12px"><p class="ct">Nexus Analytics · recomendaciones</p><p class="cs">Reglas sobre métricas agregadas. Solo se recomienda con al menos ${r.muestraMinima} estudiantes por elemento; cada recomendación indica su muestra (n).</p>
+      <div class="aca-rec">${r.recomendaciones.map(x => `<div><span class="tag t-info">${esc(x.tipo)}</span><span>${esc(x.texto)} <small class="muted">· n = ${x.n}</small></span></div>`).join('') || '<p class="muted">Sin recomendaciones con evidencia suficiente.</p>'}</div>
+      <p class="cs" style="margin-top:10px">Definiciones: activo = ${esc(r.definiciones.activo)} · inactivo = ${esc(r.definiciones.inactivo)} · abandono = ${esc(r.definiciones.abandono)}.</p></div>`;
+    const leer = () => ({ curso: el.querySelector('#fC').value, modulo: el.querySelector('#fM').value, leccion: el.querySelector('#fL').value, desde: el.querySelector('#fD').value, hasta: el.querySelector('#fH').value });
+    el.querySelector('#fOk').onclick = () => { A.filtroA = leer(); analitica(el); };
+    el.querySelector('#fC').onchange = () => { A.filtroA = { ...leer(), modulo: '', leccion: '' }; analitica(el); };
+    el.querySelector('#fM').onchange = () => { A.filtroA = { ...leer(), leccion: '' }; analitica(el); };
+  }
 
   // ── Cursos ─────────────────────────────────────────────────────────────
   async function cursos(el) {
