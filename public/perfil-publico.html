@@ -430,11 +430,11 @@ a { text-decoration: none; color: inherit; }
                 }
 
                 // Avatar
-                window.LVPerfil.avatar(document.getElementById('avatar-img'), document.getElementById('avatar-icon'), user.usuario, user.avatar && user.avatar.trim() ? cldOpt(user.avatar, 'c_fill,g_face,w_400,h_400,q_auto,f_auto') : '');
+                window.LVPerfil?.avatar(document.getElementById('avatar-img'), document.getElementById('avatar-icon'), user.usuario, user.avatar && user.avatar.trim() ? cldOpt(user.avatar, 'c_fill,g_face,w_400,h_400,q_auto,f_auto') : '');
 
                 // Portada (imagen detrás del avatar)
                 const cover = document.getElementById('hero-cover');
-                window.LVPerfil.portada(cover, document.getElementById('pp-amb'), user.banner, cldOpt);
+                window.LVPerfil?.portada(cover, document.getElementById('pp-amb'), user.banner, cldOpt);
                 const esMiPerfil = usuarioActual && usuarioActual.toLowerCase() === String(user.usuario).toLowerCase();
                 document.getElementById('hero-cover-edit').classList.toggle('show', !!esMiPerfil);
 
@@ -614,7 +614,7 @@ a { text-decoration: none; color: inherit; }
                 if (!document.getElementById('pp-diseno')) {
                     const d = document.createElement('button'); d.type = 'button'; d.id = 'pp-diseno'; d.className = 'lvp-btn ico'; d.setAttribute('aria-label', 'Diseño del perfil'); d.title = 'Diseño del perfil';
                     d.innerHTML = '<ion-icon name="color-palette-outline" aria-hidden="true"></ion-icon>';
-                    d.onclick = () => window.LVPerfil?.elegirComposicion({ actual: document.getElementById('lvp-root').dataset.lvpComp, root: document.getElementById('lvp-root') });
+                    d.onclick = () => window.LVPerfil?.elegirComposicion({ actual: document.getElementById('lvp-root').dataset.lvpComp, root: document.getElementById('lvp-root'), opener: d, alCambiar: () => ppPintarRedes(user.socialLinks) });   // «desarrollador» reordena las redes al momento
                     btnSeguir.after(d);
                 }
                 return;

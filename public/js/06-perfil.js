@@ -18,6 +18,7 @@ function pfInit(user) {
     return;
   }
   pfInitialized = true;
+  window.LVPerfil?.pestanas(document.getElementById('pf-tabs'));   // indicador deslizante, flechas y roles, como en el perfil público
   pfChatBadge();
   pfLoadUserData();
   pfLoadHistorial();
@@ -68,7 +69,7 @@ async function pfLoadUserData() {
       if(inp) { inp.value = ud.bio; document.getElementById('pf-bio-count').textContent = ud.bio.length; }
     }
     pfBioVacia();
-    LVP?.certificados(pfUser, document.getElementById('pf-tab-historial'));
+    LVP?.certificados(pfUser, document.getElementById('hist-panel-publicaciones'));   // no encima de Videos
     LVP?.entrar(raiz);
   } catch(e) { console.error('pfLoadUserData', e); }
 
@@ -123,7 +124,7 @@ function pfBioVacia() {
 // Diseño del perfil (composición): misma hoja que en el perfil público
 let pfComposicion = 'creador';
 function pfDiseno() {
-  window.LVPerfil?.elegirComposicion({ actual: pfComposicion, root: document.getElementById('pf-lvp'), alCambiar: c => {
+  window.LVPerfil?.elegirComposicion({ actual: pfComposicion, root: document.getElementById('pf-lvp'), opener: document.getElementById('pf-btn-ajustes'), alCambiar: c => {
     pfComposicion = c;
     window.LVPerfil.pintarRedes(document.getElementById('pf-social-links-row'), pfRedesActuales(), { comp: c });
   } });

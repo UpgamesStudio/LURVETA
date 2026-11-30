@@ -156,6 +156,20 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     await ctx.close();
   }
 
+  // Sin sesión el perfil es solo la invitación: nada de la vista de dueño queda fuera de #pf-logged
+  for (const [nombre, vp] of VISTAS) {
+    C.seccion(`Perfil sin sesión · ${nombre}`);
+    const ctx = await contexto(b, web, vp);
+    const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`invitado ${nombre}: ${e.message}`); });
+    await p.goto(`${web.url}/public/biblioteca.html`, { waitUntil: 'domcontentloaded' }); await espera(1200);
+    await p.evaluate(() => switchTab('profile')); await espera(1300);
+    const vis = await p.evaluate(() => ['#pf-tabs', '.pf-accesos', '#pf-tab-historial', '#pf-publish-wrap', '#pf-lvp'].filter(s => { const e = document.querySelector(s); return e && e.offsetParent; }));
+    const dentro = await p.evaluate(() => ['#pf-tabs', '.pf-accesos', '#pf-tab-historial', '#pf-publish-wrap'].every(s => document.querySelector(`#pf-logged ${s}`)));
+    C.prueba('sin sesión no se ven pestañas, accesos ni paneles del dueño', !vis.length, vis.join(', '));
+    C.prueba('accesos, pestañas y paneles viven dentro de #pf-logged', dentro);
+    await ctx.close();
+  }
+
   for (const [nombre, vp] of [...VISTAS, ['móvil pequeño', { width: 360, height: 640 }], ['escritorio alto', { width: 1920, height: 1200 }]]) {
     C.seccion(`Página puente · ${nombre}`);
     const ctx = await contexto(b, web, vp);

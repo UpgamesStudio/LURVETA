@@ -383,14 +383,14 @@ html[data-lv-ui][data-tema] #profile-view .lvp-accesos small { display: none !im
   html[data-lv-ui][data-tema] #profile-view .lvp-accesos :is(.pf-acceso, .lv-nav-action) { justify-content: center !important; gap: 6px !important; padding: 0 8px !important; min-height: 44px !important; font-size: 12.5px !important; }
   html[data-lv-ui][data-tema] #profile-view .lvp-accesos b { font-size: 12.5px !important; }
 }
-html[data-lv-ui][data-tema] #profile-view .lvp-tabs { --lvp-tabs-top: calc(var(--lv-header-h, 64px) + 8px); width: calc(100% - 40px); margin: 18px auto 0 !important; }
+html[data-lv-ui][data-tema] #profile-view #pf-tabs.lvp-tabs { --lvp-tabs-top: calc(var(--lv-header-h, 64px) + 8px); width: 100%; margin: 18px auto 0 !important; }
 @media (max-width: 760px) {
   html[data-lv-ui] .lvp-accesos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px !important; }
   html[data-lv-ui] .lvp-accesos > * { grid-template-columns: 1fr; justify-items: center; text-align: center; min-height: 68px; padding: 10px 6px !important; row-gap: 4px; }
   html[data-lv-ui] .lvp-accesos ion-icon { grid-row: auto; }
   html[data-lv-ui] .lvp-accesos small { display: none; }
   html[data-lv-ui] .lvp-accesos b { font-size: 12.5px !important; }
-  html[data-lv-ui][data-tema] #profile-view .lvp-tabs { width: calc(100% - 24px); margin-top: 14px !important; }
+  html[data-lv-ui][data-tema] #profile-view #pf-tabs.lvp-tabs { margin-top: 14px !important; }
 }
 /* Perfil propio dentro de #profile-view: reglas heredadas con id (upgames-app.css) */
 html[data-lv-ui] #profile-view .lvp .lvp-av { display: block !important; width: var(--lvp-av) !important; height: var(--lvp-av); }

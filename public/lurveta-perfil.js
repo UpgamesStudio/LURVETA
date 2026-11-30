@@ -85,7 +85,7 @@
   function aplicarComposicion(root, comp) { if (root) root.dataset.lvpComp = valida(comp); }
 
   /** Hoja para elegir composición. Guarda en el servidor y solo confirma si el servidor lo acepta. */
-  function elegirComposicion({ actual, root, alCambiar }) {
+  function elegirComposicion({ actual, root, alCambiar, opener }) {
     if (document.querySelector('.lvp-hoja')) return;
     const previo = valida(actual);
     const h = document.createElement('div');
@@ -94,7 +94,8 @@
       <div class="lvp-comps" role="radiogroup" aria-label="Composición">${COMPOSICIONES.map(c => `<label class="lvp-comp"><input type="radio" name="lvp-comp" value="${c.id}"${c.id === previo ? ' checked' : ''}>
         <span class="lvp-mini" data-m="${c.id}" aria-hidden="true"><i class="c"></i><i class="a"></i><i class="n"></i><i class="t"></i><i class="s"></i></span><b>${c.t}</b><small>${c.d}</small></label>`).join('')}</div>
       <div class="lvp-hoja-pie"><button type="button" class="lvp-btn" data-h="no">Cancelar</button><button type="button" class="lvp-btn pri" data-h="si">Guardar diseño</button></div></div>`;
-    const cerrar = restaurar => { if (restaurar) aplicarComposicion(root, previo); h.remove(); document.removeEventListener('keydown', tecla); quien?.focus?.(); };
+    const fuera = [...document.body.children].filter(e => e !== h && !e.inert);   // la página de detrás no recibe foco mientras está abierto
+    const cerrar = restaurar => { if (restaurar) aplicarComposicion(root, previo); fuera.forEach(e => { e.inert = false; }); h.remove(); document.removeEventListener('keydown', tecla); (quien && quien.offsetParent ? quien : opener)?.focus?.(); };
     const tecla = e => { if (e.key === 'Escape') cerrar(true); };
     const quien = document.activeElement;
     h.addEventListener('change', e => { if (e.target.name === 'lvp-comp') aplicarComposicion(root, e.target.value); });   // vista previa en vivo
@@ -115,6 +116,7 @@
     });
     document.addEventListener('keydown', tecla);
     document.body.appendChild(h);
+    fuera.forEach(e => { e.inert = true; });
     h.querySelector('input:checked')?.focus();
   }
 
@@ -122,7 +124,10 @@
   function pestanas(nav) {
     if (!nav || nav._lvp) return; nav._lvp = true;
     const ind = document.createElement('i'); ind.className = 'lvp-tab-ind'; ind.setAttribute('aria-hidden', 'true'); nav.prepend(ind);
+    nav.setAttribute('role', 'tablist');
+    const marcar = () => nav.querySelectorAll('.lvp-tab').forEach(t => { const on = t.classList.contains('active'); t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
     const mover = () => {
+      marcar();
       const a = nav.querySelector('.lvp-tab.active'); if (!a || !a.offsetParent) return;
       ind.style.width = `${a.offsetWidth}px`; ind.style.transform = `translateX(${a.offsetLeft}px)`;
       if (!nav.classList.contains('lvp-tabs-listo')) nav.classList.add('lvp-tabs-listo');
@@ -135,7 +140,8 @@
     // flechas entre pestañas (patrón de tablist)
     nav.addEventListener('keydown', e => {
       if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
-      const ts = [...nav.querySelectorAll('.lvp-tab')].filter(t => t.offsetParent); const i = ts.indexOf(document.activeElement); if (i < 0) return;
+      // orden visual (una composición puede reordenar con CSS `order`), no el del DOM
+      const ts = [...nav.querySelectorAll('.lvp-tab')].filter(t => t.offsetParent).sort((a, b) => a.offsetLeft - b.offsetLeft); const i = ts.indexOf(document.activeElement); if (i < 0) return;
       e.preventDefault(); const sig = ts[(i + (e.key === 'ArrowRight' ? 1 : -1) + ts.length) % ts.length]; sig.focus(); sig.click();
     });
     mover(); setTimeout(mover, 300);
