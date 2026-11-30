@@ -222,3 +222,5 @@ textarea.ac-resp { font-family: var(--lv-mono); min-height: 96px; resize: vertic
 .ac-preg.mal { border-color: color-mix(in srgb, var(--lv-danger) 60%, transparent); }
 .ac-res-eval { text-align: center; padding: 26px; border-radius: 22px; border: 1px solid var(--ac-line); background: var(--ac-card); display: flex; flex-direction: column; gap: 10px; align-items: center; margin-bottom: 16px; }
 .ac-res-eval .nota { font: 700 54px/1 var(--lv-display); }
+/* El código dentro de bloques no lleva el fondo del código en línea */
+.ac-prosa pre code, .ac-cod pre code, .ac-code code { background: none; padding: 0; border-radius: 0; font: inherit; }

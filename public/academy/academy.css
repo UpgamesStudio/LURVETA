@@ -286,3 +286,4 @@ html[data-lv-ui] body .ac-buscar input:focus-visible { outline: none !important;
 @media (prefers-reduced-motion: reduce) {
   body[data-lv-page="academy"] *, body[data-lv-page="academy"] *::before { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+.ac-diploma .verif svg { width: 18px; height: 18px; flex: 0 0 18px; }
