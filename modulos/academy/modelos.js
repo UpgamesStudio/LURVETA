@@ -98,14 +98,15 @@ AdquisicionSchema.index({ usuario: 1, cursoId: 1 }, { unique: true });
 const ProgresoSchema = new Schema({
     usuario:     { type: String, required: true },
     cursoId:     { type: Schema.Types.ObjectId, required: true },
-    lecciones:   { type: Mixed, default: {} },   // clave → { abiertaEn, completadaEn, pos, vistas, turno, turnoMax, seg }
+    lecciones:   { type: Mixed, default: {} },   // clave → { abiertaEn, completadaEn, pos, vistas, turno, turnoMax, turnoV, seg, segEn }
     ejercicios:  { type: Mixed, default: {} },   // id → { aprobadoEn, intentos }   (práctica en el navegador: NO certifica)
     preguntas:   { type: Mixed, default: {} },   // id → { correcta, intentos }     (comprobación en el servidor)
     evaluaciones:{ type: Mixed, default: {} },   // clave del módulo → { mejor, aprobado, intentos, ultimo }
     marcadores:  { type: [String], default: [] },
     ultima:      { leccion: { type: String, default: '' }, pos: { type: Number, default: 0 }, turno: { type: Number, default: 0 }, fecha: { type: Date, default: null } },
     // Fase de turnos (campos nuevos, opcionales: los documentos anteriores siguen siendo válidos sin migrar)
-    dias:        { type: [String], default: [] },    // 'AAAA-MM-DD' (UTC) con actividad: rachas y objetivo diario
+    dias:        { type: [String], default: [] },    // 'AAAA-MM-DD' en la zona del estudiante, con actividad: rachas y objetivo diario
+    tz:          { type: Number, default: null },    // minutos de Date#getTimezoneOffset, fijados la primera vez
     nexus:       { type: Mixed, default: {} },       // clave de la sesión → consultas al tutor (solo el número, nunca el texto)
     iniciado:    { type: Date, default: Date.now },
     actualizado: { type: Date, default: Date.now, index: true },

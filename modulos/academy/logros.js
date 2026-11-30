@@ -13,27 +13,29 @@
 const XP = Object.freeze({ sesion: 50, ejercicio: 20, pregunta: 10, evaluacion: 150 });
 const OBJETIVO_DIARIO = 1;   // sesiones completadas al día
 
-const hoy = (d = new Date()) => new Date(d).toISOString().slice(0, 10);
-const diaDe = v => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : hoy(d); };
+// Días en la zona horaria del estudiante: tz = minutos de Date#getTimezoneOffset() (Colombia: 300).
+const tzValida = tz => (Number.isInteger(tz) && tz >= -840 && tz <= 840 ? tz : 300);   // sin dato: Colombia
+const hoy = (d = new Date(), tz = 0) => new Date(new Date(d).getTime() - tzValida(tz) * 60000).toISOString().slice(0, 10);
+const diaDe = (v, tz = 0) => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : hoy(d, tz); };
 
 /** Umbral de XP para alcanzar el nivel n (n ≥ 1): 0, 100, 300, 600, 1000… */
 const xpParaNivel = n => 50 * n * (n - 1);
 const nivelDe = xp => Math.max(1, Math.floor((1 + Math.sqrt(1 + Math.max(0, xp) / 12.5)) / 2));
 
 /** Días (AAAA-MM-DD) con actividad: los anotados más los que se deducen de fechas del progreso. */
-function diasActivos(progresos) {
+function diasActivos(progresos, tz = 0) {
     const s = new Set();
     for (const p of progresos || []) {
         (p.dias || []).forEach(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && s.add(d));
-        for (const l of Object.values(p.lecciones || {})) { const a = diaDe(l?.abiertaEn), c = diaDe(l?.completadaEn); if (a) s.add(a); if (c) s.add(c); }
-        for (const e of Object.values(p.ejercicios || {})) { const a = diaDe(e?.aprobadoEn); if (a) s.add(a); }
+        for (const l of Object.values(p.lecciones || {})) { const a = diaDe(l?.abiertaEn, tz), c = diaDe(l?.completadaEn, tz); if (a) s.add(a); if (c) s.add(c); }
+        for (const e of Object.values(p.ejercicios || {})) { const a = diaDe(e?.aprobadoEn, tz); if (a) s.add(a); }
     }
     return s;
 }
 
 /** Racha de días consecutivos. Si hoy aún no hay actividad, la racha de ayer sigue viva («en riesgo»). */
-function racha(dias, ahora = new Date()) {
-    const dia = 864e5, t0 = Date.parse(hoy(ahora));
+function racha(dias, ahora = new Date(), tz = 0) {
+    const dia = 864e5, t0 = Date.parse(hoy(ahora, tz));
     const activo = k => dias.has(hoy(t0 - k * dia));
     const hoyActivo = activo(0);
     let n = 0;
@@ -45,11 +47,11 @@ function racha(dias, ahora = new Date()) {
     return { dias: n, hoyActivo, enRiesgo: !hoyActivo && n > 0, mejor };
 }
 
-function totales(progresos) {
+function totales(progresos, { ahora = new Date(), tz = 0 } = {}) {
     const t = { sesiones: 0, ejercicios: 0, preguntas: 0, evaluaciones: 0, hoySesiones: 0 };
-    const h = hoy();
+    const h = hoy(ahora, tz);
     for (const p of progresos || []) {
-        for (const l of Object.values(p.lecciones || {})) if (l?.completadaEn) { t.sesiones++; if (diaDe(l.completadaEn) === h) t.hoySesiones++; }
+        for (const l of Object.values(p.lecciones || {})) if (l?.completadaEn) { t.sesiones++; if (diaDe(l.completadaEn, tz) === h) t.hoySesiones++; }
         t.ejercicios += Object.values(p.ejercicios || {}).filter(e => e?.aprobadoEn).length;
         t.preguntas += Object.values(p.preguntas || {}).filter(q => q?.correcta === true).length;
         t.evaluaciones += Object.values(p.evaluaciones || {}).filter(e => e?.aprobado).length;
@@ -69,11 +71,12 @@ const LOGROS = [
 ];
 
 /** → { xp, nivel, progresoNivel, racha, hoy, logros, totales, xpPor } */
-function calcular(progresos, { ahora = new Date() } = {}) {
-    const t = totales(progresos);
+function calcular(progresos, { ahora = new Date(), tz = 0 } = {}) {
+    tz = tzValida(tz);
+    const t = totales(progresos, { ahora, tz });
     const xp = t.sesiones * XP.sesion + t.ejercicios * XP.ejercicio + t.preguntas * XP.pregunta + t.evaluaciones * XP.evaluacion;
     const nivel = nivelDe(xp), base = xpParaNivel(nivel), sig = xpParaNivel(nivel + 1);
-    const r = racha(diasActivos(progresos), ahora);
+    const r = racha(diasActivos(progresos, tz), ahora, tz);
     return {
         xp, nivel,
         progresoNivel: { desde: base, hasta: sig, pct: Math.round((xp - base) / (sig - base) * 100) },
@@ -84,4 +87,4 @@ function calcular(progresos, { ahora = new Date() } = {}) {
     };
 }
 
-module.exports = { XP, OBJETIVO_DIARIO, hoy, xpParaNivel, nivelDe, diasActivos, racha, totales, calcular, LOGROS };
+module.exports = { XP, OBJETIVO_DIARIO, hoy, tzValida, xpParaNivel, nivelDe, diasActivos, racha, totales, calcular, LOGROS };

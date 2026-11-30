@@ -12,6 +12,7 @@ const A = require('../modulos/academy/acceso');
 const E = require('../modulos/academy/evaluacion');
 const C = require('../modulos/academy/certificados');
 const L = require('../modulos/academy/logros');
+const Turnos = require('../public/academy/turnos-modelo');
 const UC = require('../modulos/upcoins');
 const { PLANES } = require('./tienda');
 
@@ -242,15 +243,29 @@ function registrar(app, deps) {
             const pos = Math.max(0, Math.min(86400, Number(req.body?.pos) || 0));
             const k = `lecciones.${l.clave}`;
             const set = { [`${k}.pos`]: pos, 'ultima.leccion': l.clave, 'ultima.pos': pos, 'ultima.fecha': new Date(), actualizado: new Date() };
-            // Turno exacto (experiencia por turnos) y tiempo activo: opcionales, acotados, sin duplicar eventos
+            // Turno exacto (experiencia por turnos), tiempo activo y día de actividad: opcionales y acotados
+            const previo = await M.Progreso.findOne({ usuario: req.usuario, cursoId: x.curso._id }).select(`${k}.segEn tz`).lean();
             const extra = {};
-            if (Number.isInteger(req.body?.turno) && req.body.turno >= 0 && req.body.turno < 200) {
+            const nTurnos = Turnos.construir(l.p).length;
+            if (Number.isInteger(req.body?.turno) && req.body.turno >= 0 && req.body.turno < nTurnos) {
                 set[`${k}.turno`] = req.body.turno; set['ultima.turno'] = req.body.turno;
+                set[`${k}.turnoV`] = x.curso.version;   // los índices de turno solo valen para la versión publicada en que se guardaron
                 extra.$max = { [`${k}.turnoMax`]: req.body.turno };
             }
+            // Segundos activos: nunca más que el tiempo real transcurrido desde el último guardado de esta sesión (+ margen)
             const seg = Math.floor(Number(req.body?.seg) || 0);
-            if (seg > 0) extra.$inc = { [`${k}.seg`]: Math.min(seg, 90) };   // delta desde el último guardado; tope por petición
-            extra.$addToSet = { dias: L.hoy() };
+            if (seg > 0) {
+                const ultimo = previo?.lecciones?.[l.clave]?.segEn ? new Date(previo.lecciones[l.clave].segEn).getTime() : 0;
+                const real = ultimo ? Math.max(0, (Date.now() - ultimo) / 1000) + 5 : 90;
+                const sumar = Math.floor(Math.min(seg, 90, real));
+                if (sumar > 0) { extra.$inc = { [`${k}.seg`]: sumar }; set[`${k}.segEn`] = new Date(); }
+            }
+            // Día en la zona horaria del estudiante, calculado en el servidor. La zona se fija la primera vez
+            // (cambiarla no permite «fabricar» días seguidos en una misma sesión).
+            const tzCliente = L.tzValida(parseInt(req.body?.tz, 10));
+            const tz = Number.isInteger(previo?.tz) ? previo.tz : tzCliente;
+            if (!Number.isInteger(previo?.tz) && Number.isInteger(parseInt(req.body?.tz, 10))) set.tz = tzCliente;
+            extra.$addToSet = { dias: L.hoy(new Date(), tz) };
             if (req.body?.completar === true) {
                 const p = await M.Progreso.findOne({ usuario: req.usuario, cursoId: x.curso._id }).select(k).lean();
                 const abierta = p?.lecciones?.[l.clave]?.abiertaEn;
@@ -262,7 +277,7 @@ function registrar(app, deps) {
             }
             await M.Progreso.updateOne({ usuario: req.usuario, cursoId: x.curso._id }, { $set: set, ...extra });
             const p = await M.Progreso.findOne({ usuario: req.usuario, cursoId: x.curso._id }).lean();
-            if ((p.dias || []).length > 150) await M.Progreso.updateOne({ _id: p._id }, { $set: { dias: [...p.dias].sort().slice(-120) } });
+            if ((p.dias || []).length > 450) await M.Progreso.updateOne({ _id: p._id }, { $set: { dias: [...p.dias].sort().slice(-400) } });   // ~13 meses: conserva rachas largas
             ok(res, { completada: !!p.lecciones?.[l.clave]?.completadaEn, ...pctDe(p, x.arbol) });
         } catch (e) { fallo(res, e, 'progreso'); }
     });
@@ -483,7 +498,7 @@ function registrar(app, deps) {
             const r = await tutor.preguntar({ usuario: req.usuario, curso: x.curso, modulo, leccion, ejercicioId: b.ejercicio ? String(b.ejercicio).slice(0, 40) : null, modo: String(b.modo || 'explicar'), pregunta: b.pregunta, codigo: b.codigo, error: b.error, nivelPista: Number(b.nivelPista) || 1, progreso: x.progreso, temario, contexto: b.contexto });
             // Analítica: solo cuántas consultas hubo por sesión (nunca el texto). Solo respuestas servidas.
             const claveNx = b.sesion && x.arbol.porClave.has(String(b.sesion)) ? String(b.sesion) : '_curso';
-            M.Progreso.updateOne({ usuario: req.usuario, cursoId: x.curso._id }, { $inc: { [`nexus.${claveNx}`]: 1 }, $addToSet: { dias: L.hoy() } }, { upsert: true }).catch(() => {});
+            M.Progreso.updateOne({ usuario: req.usuario, cursoId: x.curso._id }, { $inc: { [`nexus.${claveNx}`]: 1 }, $addToSet: { dias: L.hoy(new Date(), Number.isInteger(x.progreso?.tz) ? x.progreso.tz : 0) } }, { upsert: true }).catch(() => {});
             ok(res, { texto: r.texto, fuente: r.fuente, cuota: await nexusCuota.cuota(req.usuario).catch(() => null) });
         } catch (e) { fallo(res, e, 'tutor'); }
     });
@@ -492,12 +507,15 @@ function registrar(app, deps) {
     // Derivada del progreso real; los XP no son dinero ni se convierten en UpCoins.
     app.get('/academy/logros', verificarToken, async (req, res) => {
         try {
-            const progs = await M.Progreso.find({ usuario: req.usuario }).select('cursoId lecciones ejercicios preguntas evaluaciones dias').lean();
-            const g = L.calcular(progs);
+            const progs = await M.Progreso.find({ usuario: req.usuario }).select('cursoId lecciones ejercicios preguntas evaluaciones dias tz actualizado').sort({ actualizado: -1 }).lean();
+            // Zona horaria: la guardada con su progreso (la elige el servidor, no cada petición)
+            const tzGuardada = progs.find(p => Number.isInteger(p.tz))?.tz;
+            const g = L.calcular(progs, { tz: Number.isInteger(tzGuardada) ? tzGuardada : L.tzValida(parseInt(req.query?.tz, 10)) });
             // Repaso: preguntas falladas y ejercicios con varios intentos sin superar, de cursos que puede ver
             const repaso = [];
             const cursos = await M.Curso.find({ _id: { $in: progs.map(p => p.cursoId) }, ...A.filtroVisible(env) }).lean();
             for (const c of cursos) {
+                if (repaso.length >= 6) break;
                 const p = progs.find(x => String(x.cursoId) === String(c._id)); if (!p) continue;
                 const arbol = await contenido.publicado(c);
                 for (const l of arbol.lecciones) {
@@ -506,7 +524,7 @@ function registrar(app, deps) {
                     if (repaso.length >= 6) break;
                 }
             }
-            ok(res, { ...g, repaso });
+            ok(res, { ...g, repaso: repaso.slice(0, 6) });
         } catch (e) { fallo(res, e, 'logros'); }
     });
 
