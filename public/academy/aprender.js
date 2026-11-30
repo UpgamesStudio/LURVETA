@@ -295,7 +295,7 @@
       const i = h.dataset.tz; if (E.tz[i]) return;
       E.tz[i] = window.AcademyTraza.montar(h, { lenguaje: 'python', obtenerCodigo: () => sec.querySelector(`[data-tz-editor="${i}"]`)?.checked && E.editor ? E.editor.valor() : s.bloques[i].codigo, entrada: () => $('#ac-stdin')?.value || '' });
     });
-    if (t.tipo === 'practica' && E.ejActivo?.id !== s.bloques[t.bloque].id) activarEjercicio(s.bloques[t.bloque], true);
+    if (t.tipo === 'practica' && E.editor?.ejercicio() !== s.bloques[t.bloque].id) activarEjercicio(s.bloques[t.bloque], true);
     if (t.tipo === 'resumen') pintarResumen();
   }
   const resuelto = k => {
@@ -468,14 +468,14 @@
       const t = e.target.closest('button'); if (!t) return;
       const s = E.d.sesion;
       if (t.dataset.copiar != null) { navigator.clipboard?.writeText(s.bloques[t.dataset.copiar].codigo).then(() => App().toast('Código copiado')); return; }
-      if (t.dataset.probar != null) { E.editor?.poner(s.bloques[t.dataset.probar].codigo, null); mostrarBanco('codigo'); App().toast('Código en el editor: pulsa Ejecutar'); return; }
+      if (t.dataset.probar != null) { E.ejActivo = null; E.editor?.poner(s.bloques[t.dataset.probar].codigo, null); mostrarBanco('codigo'); App().toast('Código en el editor: pulsa Ejecutar'); return; }
       const ejEl = t.closest('[data-ejercicio]');
       if (ejEl) {
         const b = bloquePor(ejEl.dataset.ejercicio, 'ejercicio');
         if (t.hasAttribute('data-abrir-ej')) { activarEjercicio(b); return; }
-        if (t.hasAttribute('data-comprobar-ej')) { if (E.ejActivo?.id !== b.id) activarEjercicio(b, true); await comprobarEjercicio(b, ejEl); return; }
+        if (t.hasAttribute('data-comprobar-ej')) { if (E.comprobando || E.ejecutando) return App().toast('Espera a que termine la ejecución'); if (E.editor?.ejercicio() !== b.id) activarEjercicio(b, true); await comprobarEjercicio(b, ejEl); return; }
         if (t.hasAttribute('data-pista')) { const n = E.pistas[b.id] = Math.min((E.pistas[b.id] || 0) + 1, b.pistas.length); ejEl.querySelector('.fb').innerHTML = b.pistas.slice(0, n).map((p, k) => `<div class="ac-nota consejo"><b>Pista ${k + 1}</b>${T.markdown(p)}</div>`).join(''); return; }
-        if (t.hasAttribute('data-pista-nexus')) { if (E.ejActivo?.id !== b.id) activarEjercicio(b, true); mostrarBanco('nexus'); E.nexus?.pedir('pista'); return; }
+        if (t.hasAttribute('data-pista-nexus')) { if (E.editor?.ejercicio() !== b.id) activarEjercicio(b, true); mostrarBanco('nexus'); E.nexus?.pedir('pista'); return; }
       }
       const pq = t.closest('[data-pregunta]');
       if (pq && t.hasAttribute('data-razonar')) { const b = bloquePor(pq.dataset.pregunta, 'pregunta'); mostrarBanco('nexus'); E.nexus?.pedir('pista', `Ayúdame a razonar esta pregunta sin darme la respuesta: ${String(b.enunciado).slice(0, 600)}`); return; }
@@ -501,6 +501,7 @@
   }
   function claveCodigo(ejId) { return `ac_cod:${E.slug}:${E.clave}:${ejId || 'libre'}`; }
   function activarEjercicio(b, silencioso) {
+    if (E.editor?.ejercicio() === b.id) { E.ejActivo = b; if (!silencioso) { mostrarBanco('codigo'); E.editor.foco(); } return; }
     E.editor?.poner(E.editor.valor(), E.editor.ejercicio());   // vacía el guardado pendiente antes de cambiar de ejercicio
     E.ejActivo = b;
     const previo = leerLS(claveCodigo(b.id));
@@ -509,10 +510,16 @@
     if (!silencioso) { mostrarBanco('codigo'); E.editor?.foco(); }
   }
   async function comprobarEjercicio(b, el) {
-    const codigo = E.editor.valor(), lista = el.querySelector('[data-lista]'), fb = el.querySelector('.fb');
+    const yo = E;
+    if (!yo.editor || yo.comprobando || yo.ejecutando || yo.editor.ejercicio() !== b.id) return;
+    const codigo = yo.editor.valor(), lista = el.querySelector('[data-lista]'), fb = el.querySelector('.fb');
     const lenguaje = b.lenguaje || E.d.curso.ejecutor;
     if (!b.pruebas?.length) { fb.innerHTML = '<div class="ac-fb">Este ejercicio no tiene pruebas automáticas: ejecútalo y revisa el resultado.</div>'; return; }
+    yo.comprobando = true; yo.ultimoError = ''; yo.ultimoCodigo = codigo;
+    const btn = el.querySelector('[data-comprobar-ej]'); if (btn) btn.disabled = true;
+    const run = $('[data-run]'); if (run) run.disabled = true;
     fb.innerHTML = '<div class="ac-fb">Comprobando…</div>';
+    try {
     let bien = 0;
     for (const [k, p] of b.pruebas.entries()) {
       const li = lista?.querySelector(`[data-k="${k}"]`);
@@ -523,14 +530,15 @@
         detalle = pasa ? '' : `Falta: <code>${esc(p.contiene)}</code>`;
       } else {
         const r = await window.AcademyEjecutor.ejecutar({ lenguaje, codigo, entrada: p.entrada });
+        if (E !== yo) return;
+        if (r.cancelado) { fb.textContent = 'Comprobación interrumpida. Inténtalo de nuevo.'; return; }
         if (r.error) { detalle = `<code>${esc(r.error.split('\n').slice(-2).join('\n'))}</code>`; E.ultimoError = r.error; }
-        else if (p.salida) { pasa = norm(r.salida) === norm(p.salida); if (!pasa) detalle = `Se esperaba <code>${esc(p.salida)}</code> y salió <code>${esc(norm(r.salida) || '(nada)')}</code>`; }
+        else if (typeof p.salida === 'string') { pasa = norm(r.salida) === norm(p.salida); if (!pasa) detalle = `Se esperaba <code>${esc(p.salida)}</code> y salió <code>${esc(norm(r.salida) || '(nada)')}</code>`; }
         else if (p.contiene) { pasa = r.salida.includes(p.contiene); if (!pasa) detalle = `La salida debe incluir <code>${esc(p.contiene)}</code>`; }
         else pasa = true;
       }
       if (pasa) bien++;
-      if (li) { li.className = pasa ? 'bien' : 'mal'; li.querySelector('svg').outerHTML = pasa ? I('okc') : I('alerta'); if (detalle) li.querySelector('span').insertAdjacentHTML('beforeend', `<br>${detalle}`); }
-      if (li && li.querySelectorAll('br').length > 1) { const sp = li.querySelector('span'); sp.innerHTML = sp.innerHTML.split('<br>').slice(0, 2).join('<br>'); }
+      if (li) { li.className = pasa ? 'bien' : 'mal'; li.querySelector('svg').outerHTML = pasa ? I('okc') : I('alerta'); const sp = li.querySelector('span'); if (sp) { sp.querySelector('[data-resultado-prueba]')?.remove(); if (detalle) sp.insertAdjacentHTML('beforeend', `<span data-resultado-prueba style="display:block">${detalle}</span>`); } }
     }
     const todo = bien === b.pruebas.length;
     fb.innerHTML = `<div class="ac-fb ${todo ? 'bien' : 'mal'}">${todo ? '¡Superado! Todas las pruebas pasan.' : `${bien} de ${b.pruebas.length} pruebas superadas. Revisa el detalle de cada prueba${E.ultimoError ? ' o pide a NEXUS que analice el error' : ''}.`}</div>`;
@@ -542,6 +550,8 @@
     } else if ($('#ac-banco.hoja')) App().toast(`${bien} de ${b.pruebas.length} pruebas superadas`, true);
     if (E.d.sesionIniciada) App().api(`/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/ejercicios/${encodeURIComponent(b.id)}`, { method: 'POST', body: { aprobado: todo } }).catch(() => {});
     if (todo && !el.querySelector('.ac-ej-h .ac-chip')) el.querySelector('.ac-ej-h').insertAdjacentHTML('beforeend', `<span class="ac-chip ok">${I('ok')} Superado</span>`);
+    } catch (err) { if (E === yo) fb.textContent = 'No se pudo comprobar: ' + err.message; }
+    finally { yo.comprobando = false; if (btn) btn.disabled = false; if (run) run.disabled = false; }
   }
 
   // ── Reproductor (animación por código + narración + subtítulos + transcripción) ──
@@ -768,11 +778,13 @@
     async function ejecutar() {
       if (web) { window.AcademyEjecutor.vistaPrevia(host.querySelector('#ac-previa'), { html: ed.valor(), scripts: !!host.querySelector('#ac-js')?.checked }, () => {}); return; }
       if (ejecutando) { window.AcademyEjecutor.cancelar(); return; }
-      ejecutando = true; out.textContent = ''; host.querySelector('[data-ayuda-error]').hidden = true;
+      if (E.comprobando) return;
+      const yo = E;
+      ejecutando = true; yo.ejecutando = true; out.textContent = ''; host.querySelector('[data-ayuda-error]').hidden = true;
       bRun.className = 'stop'; bRun.innerHTML = `${ic('stop')} Detener`;
       E.ultimoCodigo = ed.valor();
       const r = await window.AcademyEjecutor.ejecutar({ lenguaje: ejecutor, codigo: ed.valor(), entrada: host.querySelector('#ac-stdin').value, onSalida: (t, err) => escribir(t, err ? 'err' : ''), onEstado: s => { motor.textContent = s === 'cargando' ? 'Cargando Python…' : 'Ejecutando…'; } });
-      ejecutando = false; bRun.className = 'run'; bRun.innerHTML = `${ic('run')} Ejecutar`;
+      ejecutando = false; yo.ejecutando = false; if (E !== yo) return; bRun.className = 'run'; bRun.innerHTML = `${ic('run')} Ejecutar`;
       motor.textContent = r.ms ? `${r.ms} ms` : '';
       if (r.error) { escribir((out.textContent ? '\n' : '') + r.error + '\n', 'err'); E.ultimoError = r.error; host.querySelector('[data-ayuda-error]').hidden = !!r.cancelado; }
       else { E.ultimoError = ''; if (!out.textContent) escribir('(el programa no imprimió nada)\n', 'info'); escribir(`\n✓ Terminó en ${r.ms} ms\n`, 'okk'); }
