@@ -2,7 +2,7 @@
   "formato": "lurveta-academy@1",
   "curso": {
     "slug": "python-professional",
-    "prueba": true,
+    "prueba": false,
     "lenguaje": "python",
     "titulo": "Python Professional: de cero a desarrollador avanzado",
     "subtitulo": "Aprende Python mediante proyectos, ejercicios y explicaciones guiadas.",
