@@ -1,0 +1,409 @@
+/* ════════════════════════════════════════════════════════════════════
+   Lurveta · Perfil (sistema compartido por el perfil público y el propio)
+   Una sola identidad visual: la diferencia entre ambos está en las acciones.
+   Estructura: portada con «luz» de la propia imagen → tarjeta de identidad de
+   cristal que monta sobre la portada → cifras → pestañas segmentadas fijas.
+   Cinco composiciones (data-lvp-comp) con los mismos componentes.
+   Tokens: lurveta-one.css (--lv-*), así sirve en tema claro y oscuro.
+   ════════════════════════════════════════════════════════════════════ */
+
+html[data-lv-ui] .lvp, html[data-lv-ui] .lvp-tabs, html[data-lv-ui] .lvp-cont {
+  --lvp-w: 1080px;
+}
+/* Los temas heredados (cyber, neo) ponen mayúsculas, monoespaciada y recortes a botones y pestañas:
+   dentro del perfil manda la identidad Lurveta */
+html[data-lv-ui][data-tema] :is(.lvp, .lvp-tabs, .lvp-hoja) :is(button, a, label, input, span, b, small) { text-transform: none !important; letter-spacing: normal; clip-path: none !important; }
+html[data-lv-ui][data-tema] :is(.lvp, .lvp-tabs, .lvp-hoja) :is(.lvp-btn, .lvp-chipbtn, .lvp-tab, .lvp-red, .lvp-stat) { font-family: var(--lv-font) !important; }
+html[data-lv-ui][data-tema] .lvp .lvp-btn { background: var(--lv-surface) !important; color: var(--lv-text) !important; border: 1px solid var(--lv-border-strong) !important; box-shadow: none !important; border-radius: 15px !important; text-shadow: none !important; }
+html[data-lv-ui][data-tema] .lvp .lvp-btn:hover { border-color: rgba(var(--lv-accent-rgb), .5) !important; }
+html[data-lv-ui][data-tema] .lvp .lvp-btn.pri:not(.btn-siguiendo) { background: var(--lv-accent) !important; color: var(--lv-ink) !important; border-color: transparent !important; box-shadow: 0 12px 28px -14px rgba(var(--lv-accent-rgb), .9) !important; }
+html[data-lv-ui][data-tema] .lvp .lvp-btn.oro { color: var(--lv-warning) !important; }
+html[data-lv-ui][data-tema] .lvp .lvp-acciones { margin: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+html[data-lv-ui] .lvp {
+  --lvp-r: 26px;
+  --lvp-av: 132px;
+  --lvp-cover-h: clamp(150px, 21vw, 260px);
+  --lvp-card: var(--lv-glass-solid);
+  position: relative; isolation: isolate; max-width: var(--lvp-w); margin: 0 auto; padding: 14px 20px 0;
+  color: var(--lv-text); font-family: var(--lv-font);
+}
+html[data-lv-ui] .lvp *, html[data-lv-ui] .lvp *::before, html[data-lv-ui] .lvp *::after { box-sizing: border-box; }
+
+/* ── Portada ─────────────────────────────────────────────────────── */
+html[data-lv-ui] .lvp-luz {   /* la portada tiñe el fondo detrás de la tarjeta (sin coste en móvil: se desactiva abajo) */
+  position: absolute; inset: -40px -10vw auto; height: 520px; z-index: -1; pointer-events: none;
+  background-size: cover; background-position: center; filter: blur(60px) saturate(1.6); opacity: .42;
+  -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 95%); mask-image: linear-gradient(180deg, #000 20%, transparent 95%);
+}
+html[data-lv-ui] .lvp-cover {
+  position: relative; height: var(--lvp-cover-h); border-radius: var(--lvp-r); overflow: hidden;
+  background-color: var(--lv-raised); background-size: cover; background-position: center;
+  border: 1px solid var(--lv-border); box-shadow: inset 0 1px 0 #ffffff1f;
+}
+/* Sin portada: un campo de luz con el acento de la marca, no un vacío gris */
+html[data-lv-ui] .lvp-cover:not(.has-banner) {
+  background-image:
+    radial-gradient(120% 140% at 85% 0%, rgba(var(--lv-accent-rgb), .30), transparent 55%),
+    radial-gradient(90% 120% at 8% 100%, rgba(130, 170, 255, .20), transparent 60%),
+    linear-gradient(135deg, rgba(var(--lv-accent-rgb), .08), transparent 60%);
+}
+html[data-lv-ui] .lvp-cover:not(.has-banner)::after {   /* trama fina: textura de cristal */
+  content: ''; position: absolute; inset: 0; opacity: .5;
+  background: repeating-linear-gradient(115deg, rgba(255,255,255,.045) 0 1px, transparent 1px 22px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent);
+}
+html[data-lv-ui] .lvp-cover.has-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.28)); }
+html[data-lv-ui] .lvp-cover-acc { position: absolute; z-index: 2; top: 12px; right: 12px; left: 12px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+html[data-lv-ui] .lvp-cover-acc > * { pointer-events: auto; }
+html[data-lv-ui] .lvp-chipbtn {
+  display: inline-flex; align-items: center; gap: 7px; height: 38px; min-width: 38px; padding: 0 13px; border-radius: 13px;
+  border: 1px solid rgba(255,255,255,.22); background: rgba(10,14,16,.45); color: #fff; font: 600 13px var(--lv-font);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); cursor: pointer; text-decoration: none;
+  transition: background .2s, transform .2s var(--lv-ease);
+}
+html[data-lv-ui] .lvp-chipbtn:hover { background: rgba(10,14,16,.62); }
+html[data-lv-ui] .lvp-chipbtn:active { transform: scale(.96); }
+html[data-lv-ui] .lvp-chipbtn ion-icon { font-size: 17px; }
+html[data-lv-ui] .lvp-chipbtn[hidden], html[data-lv-ui] .lvp-chipbtn:not(.show).solo-propio { display: none; }
+html[data-lv-ui] .lvp-chipbtn.solo-icono { width: 38px; padding: 0; justify-content: center; }
+
+/* ── Tarjeta de identidad ────────────────────────────────────────── */
+html[data-lv-ui] .lvp-card {
+  position: relative; z-index: 1; margin: -64px 16px 0; padding: 0 26px 18px; border-radius: var(--lvp-r);
+  background: var(--lv-glass); border: 1px solid var(--lv-border); box-shadow: var(--lv-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+}
+html[data-lv-ui] .lvp-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 6px 20px; }
+html[data-lv-ui] .lvp-av {   /* el contenedor recibe el marco comprado (UGX.aplicarEstilo) */
+  position: relative; width: var(--lvp-av); height: var(--lvp-av); margin-top: calc(var(--lvp-av) / -2.4); flex: none; border-radius: 50%;
+}
+html[data-lv-ui] .lvp-av-in {
+  position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(140deg, rgba(var(--lv-accent-rgb), .9), #5bd6e8); color: var(--lv-ink);
+  font: 700 calc(var(--lvp-av) * .4)/1 var(--lv-display); border: 4px solid var(--lv-glass-solid);
+  box-shadow: 0 14px 34px -14px rgba(0,0,0,.6), 0 0 0 1px var(--lv-border);
+}
+html[data-lv-ui] .lvp-av-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html[data-lv-ui] .lvp-av-in ion-icon { font-size: calc(var(--lvp-av) * .42); }
+html[data-lv-ui] button.lvp-av { padding: 0; border: 0; background: none; cursor: pointer; }
+html[data-lv-ui] .lvp-av-edit {
+  position: absolute; right: 4px; bottom: 6px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--lv-accent); color: var(--lv-ink); border: 3px solid var(--lv-glass-solid); font-size: 16px;
+  transition: transform .2s var(--lv-ease);
+}
+html[data-lv-ui] button.lvp-av:hover .lvp-av-edit { transform: scale(1.08); }
+html[data-lv-ui] .lvp-ident { min-width: 0; padding-top: 16px; }
+html[data-lv-ui] .lvp-nombre {
+  margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-width: 0;
+  font: 700 clamp(26px, 3.2vw, 36px)/1.08 var(--lv-display); letter-spacing: -.03em; color: var(--lv-text); text-transform: none;
+}
+html[data-lv-ui] .lvp-nombre > span:first-child { overflow-wrap: anywhere; }
+html[data-lv-ui] .lvp-nombre .hero-at { display: none; }
+html[data-lv-ui] .lvp-nombre .verificado-badge, html[data-lv-ui] .lvp-nombre ion-icon.verificado-badge { font-size: .62em; display: inline-flex; }
+html[data-lv-ui] .lvp-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 7px; color: var(--lv-muted); font-size: 14px; font-weight: 500; }
+html[data-lv-ui] .lvp-sub .lvp-handle { font-family: var(--lv-mono); font-size: 13px; letter-spacing: .01em; }
+html[data-lv-ui] .lvp-sub .lvp-handle:empty { display: none; }
+html[data-lv-ui] .lvp-meta, html[data-lv-ui] .lvp-meta > *, html[data-lv-ui] #pp-insignias { display: contents; }
+html[data-lv-ui] .lvp-pill, html[data-lv-ui] .lvp-meta > span, html[data-lv-ui] .lvp-meta .pf-pill {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--lv-border); background: rgba(var(--lv-accent-rgb), .06); color: var(--lv-text); font: 600 12px var(--lv-font); white-space: nowrap;
+}
+html[data-lv-ui] .lvp-meta .oro, html[data-lv-ui] .lvp-meta span[style*="ffcc4d"] { color: var(--lv-warning) !important; border-color: color-mix(in srgb, var(--lv-warning) 40%, transparent); background: color-mix(in srgb, var(--lv-warning) 10%, transparent); }
+html[data-lv-ui] .lvp-xp { font-family: var(--lv-mono); font-size: 12px; }
+html[data-lv-ui] .lvp-xp:empty { display: none; }
+
+/* Acciones (contextuales: Seguir/Mensaje en el ajeno; Publicar/Chats/Ajustes en el propio) */
+html[data-lv-ui] .lvp-acciones { display: flex; align-items: center; gap: 8px; padding-bottom: 4px; }
+html[data-lv-ui] .lvp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 15px;
+  border: 1px solid var(--lv-border-strong); background: var(--lv-surface); color: var(--lv-text);
+  font: 650 15px var(--lv-font); white-space: nowrap; cursor: pointer; text-decoration: none; position: relative;
+  transition: transform .18s var(--lv-ease), background .2s, box-shadow .2s, border-color .2s;
+}
+html[data-lv-ui] .lvp-btn ion-icon { font-size: 19px; }
+html[data-lv-ui] .lvp-btn:hover { border-color: rgba(var(--lv-accent-rgb), .5); }
+html[data-lv-ui] .lvp-btn:active { transform: scale(.97); }
+html[data-lv-ui] .lvp-btn:focus-visible, html[data-lv-ui] .lvp-chipbtn:focus-visible, html[data-lv-ui] .lvp-stat:focus-visible, html[data-lv-ui] .lvp-tab:focus-visible { outline: 2px solid var(--lv-accent); outline-offset: 2px; }
+html[data-lv-ui] .lvp-btn.pri { background: var(--lv-accent); color: var(--lv-ink); border-color: transparent; box-shadow: 0 12px 28px -14px rgba(var(--lv-accent-rgb), .9); }
+html[data-lv-ui] .lvp-btn.pri:hover { filter: brightness(1.05); }
+html[data-lv-ui] .lvp-btn.pri.btn-siguiendo { background: var(--lv-surface); color: var(--lv-text); border-color: var(--lv-border-strong); box-shadow: none; }
+html[data-lv-ui] .lvp-btn.ico { width: 46px; padding: 0; }
+html[data-lv-ui] .lvp-btn.oro { color: var(--lv-warning); }
+html[data-lv-ui] .lvp-btn .pf2-chat-n { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--lv-danger); color: #fff; font: 700 11px/19px var(--lv-font); }
+html[data-lv-ui] .lvp-btn[hidden], html[data-lv-ui] .lvp-btn[style*="display: none"], html[data-lv-ui] .lvp-btn[style*="display:none"] { display: none !important; }
+
+html[data-lv-ui] .lvp-bio { margin: 14px 0 0; max-width: 68ch; font-size: 15.5px; line-height: 1.55; color: var(--lv-text); white-space: pre-line; overflow-wrap: anywhere; }
+html[data-lv-ui] .lvp-bio:empty, html[data-lv-ui] .lvp-bio[hidden] { display: none; }
+html[data-lv-ui] .lvp-bio.vacia { color: var(--lv-muted); font-style: normal; }
+html[data-lv-ui] .lvp-bio.vacia button { border: 0; background: none; padding: 0; color: var(--lv-accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Redes: icono + nombre de la red (no solo un icono suelto) */
+html[data-lv-ui] .lvp-redes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+html[data-lv-ui] .lvp-redes:empty { display: none; }
+html[data-lv-ui] .lvp-red {
+  display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 10px; border-radius: 11px;
+  border: 1px solid var(--lv-border); background: var(--lv-surface); color: var(--lv-text); text-decoration: none; font: 600 13px var(--lv-font);
+  transition: border-color .2s, transform .18s var(--lv-ease);
+}
+html[data-lv-ui] .lvp-red ion-icon { font-size: 17px; color: var(--lvp-red-c, var(--lv-muted)); }
+html[data-lv-ui][data-modo="claro"] .lvp-red ion-icon { filter: saturate(1.2) brightness(.8); }
+html[data-lv-ui] .lvp-red:hover { border-color: var(--lvp-red-c, var(--lv-border-strong)); }
+html[data-lv-ui] .lvp-red:active { transform: scale(.97); }
+
+/* Cifras: franja segmentada; las que llevan a algo son botones */
+html[data-lv-ui] .lvp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; border-top: 1px solid var(--lv-border); }
+html[data-lv-ui] .lvp-stat {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 4px 4px 0; border: 0; background: none; color: inherit; text-align: left; font: inherit;
+}
+html[data-lv-ui] .lvp-stat + .lvp-stat { padding-left: 18px; border-left: 1px solid var(--lv-border); }
+html[data-lv-ui] button.lvp-stat { cursor: pointer; border-radius: 0; }
+html[data-lv-ui] button.lvp-stat:hover b { color: var(--lv-accent); }
+html[data-lv-ui] .lvp-stat b { font: 700 24px/1.1 var(--lv-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--lv-text); transition: color .2s; }
+html[data-lv-ui] .lvp-stat span { font-size: 12.5px; color: var(--lv-muted); font-weight: 500; }
+
+/* Aviso «EN VIVO», vitrina e insignias compradas dentro de la tarjeta */
+html[data-lv-ui] .lvp .pp-live-banner {
+  display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 14px; border-radius: 14px; text-decoration: none; color: var(--lv-text);
+  border: 1px solid color-mix(in srgb, var(--lv-danger) 45%, transparent); background: color-mix(in srgb, var(--lv-danger) 10%, transparent); font-size: 14px;
+}
+html[data-lv-ui] .lvp .pp-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 0 0 #ff4d5e88; animation: lvp-vivo 1.6s infinite; }
+@keyframes lvp-vivo { 70% { box-shadow: 0 0 0 9px #ff4d5e00; } 100% { box-shadow: 0 0 0 0 #ff4d5e00; } }
+html[data-lv-ui] .lvp .pp-live-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lv-muted); }
+html[data-lv-ui] .lvp .pp-vitrina { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+html[data-lv-ui] .lvp .pp-vitrina-h, html[data-lv-ui] .lvp .pp-vitrina-l { display: contents; }
+html[data-lv-ui] .lvp .pp-vitrina-h b { font-size: 12px; font-weight: 700; color: var(--lv-muted); text-transform: uppercase; letter-spacing: .08em; }
+html[data-lv-ui] .lvp .pp-vitrina-h small { order: 9; margin-left: auto; font-size: 12px; color: var(--lv-muted); }
+html[data-lv-ui] .lvp .pp-ins { order: 1; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--lv-border); background: var(--lv-surface); font-size: 12.5px; }
+html[data-lv-ui] .lvp .pp-ins.eq { border-color: rgba(var(--lv-accent-rgb), .55); }
+html[data-lv-ui] .lvp .pp-ins small { display: none; }
+
+/* ── Pestañas: control segmentado fijo con indicador que se desliza ── */
+html[data-lv-ui] .lvp-tabs {
+  max-width: calc(var(--lvp-w) - 40px) !important;
+  position: sticky; top: var(--lvp-tabs-top, 10px); z-index: 30; display: flex; gap: 4px; margin: 22px auto 0; padding: 5px;
+  border-radius: 18px; border: 1px solid var(--lv-border); background: var(--lv-glass); box-shadow: var(--lv-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); overflow-x: auto; scrollbar-width: none;
+}
+html[data-lv-ui] .lvp-tabs::-webkit-scrollbar { display: none; }
+html[data-lv-ui] .lvp-tab {
+  position: relative; z-index: 1; flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 16px;
+  border: 0; border-radius: 13px; background: none !important; color: var(--lv-muted) !important; font: 600 14px var(--lv-font) !important; cursor: pointer; white-space: nowrap;
+  box-shadow: none !important; transition: color .2s;
+}
+html[data-lv-ui] .lvp-tab ion-icon { font-size: 17px; }
+html[data-lv-ui] .lvp-tab:hover { color: var(--lv-text) !important; }
+html[data-lv-ui] .lvp-tab.active { color: var(--lv-ink) !important; }
+html[data-lv-ui] .lvp-tab .pub-subnav-count, html[data-lv-ui] .lvp-tab .lvp-n { font: 600 11.5px var(--lv-mono); opacity: .7; background: none !important; padding: 0 !important; color: inherit !important; }
+html[data-lv-ui] .lvp-tab-ind {
+  position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 13px; background: var(--lv-accent);
+  box-shadow: 0 8px 20px -10px rgba(var(--lv-accent-rgb), .9); transition: transform .38s cubic-bezier(.3, 1.2, .4, 1), width .38s cubic-bezier(.3, 1.2, .4, 1); pointer-events: none;
+}
+html[data-lv-ui] .lvp-tabs:not(.lvp-tabs-listo) .lvp-tab.active { background: var(--lv-accent) !important; }   /* sin JS: el activo igual se ve */
+
+/* ── Contenido bajo las pestañas ─────────────────────────────────── */
+html[data-lv-ui] .lvp-cont { max-width: var(--lvp-w); margin: 0 auto; padding: 0 20px 120px; }
+html[data-lv-ui] .lvp-cont .pp-sec { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 0 12px; }
+html[data-lv-ui] .lvp-cont .pp-sec[hidden] { display: none; }
+html[data-lv-ui] .lvp-cont .pp-sec h3 { margin: 0; font: 700 20px var(--lv-display); letter-spacing: -.02em; color: var(--lv-text); }
+html[data-lv-ui] .lvp-cont .pp-sec small { font-size: 13px; color: var(--lv-muted); font-weight: 600; }
+html[data-lv-ui] .lvp-cont .pp-row { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 14px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+html[data-lv-ui] .lvp-cont .pp-row::-webkit-scrollbar { display: none; }
+html[data-lv-ui] .lvp-cont .pp-row .pp-card { scroll-snap-align: start; }
+html[data-lv-ui] .lvp-cont .items-grid#user-items, html[data-lv-ui] .lvp-cont .items-grid#user-videos { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 18px 14px !important; margin-top: 16px; }
+html[data-lv-ui] .lvp-cont .pp-card { min-width: 0; }
+html[data-lv-ui] .lvp-cont .pp-card .pp-tile { aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; transition: transform .25s var(--lv-ease), box-shadow .25s; }
+html[data-lv-ui] .lvp-cont .pp-card:hover .pp-tile { transform: translateY(-3px); box-shadow: 0 18px 34px -22px rgba(0,0,0,.8); }
+html[data-lv-ui] .lvp-cont .pp-card .pp-tile-meta { display: none; }
+html[data-lv-ui] .lvp-cont .pp-rk { position: absolute; left: 8px; bottom: 8px; z-index: 2; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(10,14,16,.6); color: #fff; font: 700 13px var(--lv-display); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html[data-lv-ui] .lvp-cont .pp-card-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: 14.5px; font-weight: 650; line-height: 1.3; color: var(--lv-text); text-decoration: none; }
+html[data-lv-ui] .lvp-cont .pp-card-d { font-size: 12.5px; color: var(--lv-muted); margin-top: 2px; }
+html[data-lv-ui] .lvp-cont .pub-panel { display: none; }
+html[data-lv-ui] .lvp-cont .pub-panel.active { display: block; animation: lvp-panel .32s var(--lv-ease); }
+@keyframes lvp-panel { from { opacity: 0; transform: translateY(6px); } }
+
+/* Certificados de Lurveta Academy (mismo bloque en ambos perfiles) */
+html[data-lv-ui] .lvp-certs { margin: 22px 0 4px; }
+html[data-lv-ui] .lvp-certs h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font: 700 17px var(--lv-display); }
+html[data-lv-ui] .lvp-certs h3 ion-icon { color: var(--lv-accent); }
+html[data-lv-ui] .lvp-certs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+html[data-lv-ui] .lvp-certs a { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 12px 14px; border-radius: 15px; border: 1px solid var(--lv-border); background: var(--lv-surface); color: inherit; text-decoration: none; transition: border-color .2s; }
+html[data-lv-ui] .lvp-certs a:hover { border-color: rgba(var(--lv-accent-rgb), .5); }
+html[data-lv-ui] .lvp-certs a > ion-icon { grid-row: span 2; font-size: 26px; color: var(--lv-accent); }
+html[data-lv-ui] .lvp-certs b { font-size: 14px; }
+html[data-lv-ui] .lvp-certs small { color: var(--lv-muted); font-size: 12px; }
+
+/* ── Entrada (una sola vez, transform/opacity) ─────────────────────── */
+html[data-lv-ui] .lvp.lvp-entra .lvp-cover { animation: lvp-cover .7s var(--lv-ease) both; }
+html[data-lv-ui] .lvp.lvp-entra .lvp-card { animation: lvp-sube .6s .08s var(--lv-ease) both; }
+html[data-lv-ui] .lvp.lvp-entra .lvp-av { animation: lvp-av .55s .18s cubic-bezier(.3, 1.4, .5, 1) both; }
+html[data-lv-ui] .lvp.lvp-entra .lvp-stat { animation: lvp-sube .5s var(--lv-ease) both; animation-delay: calc(.22s + var(--i, 0) * .05s); }
+@keyframes lvp-cover { from { opacity: 0; transform: scale(1.03); } }
+@keyframes lvp-sube { from { opacity: 0; transform: translateY(12px); } }
+@keyframes lvp-av { from { opacity: 0; transform: scale(.82); } }
+
+/* ── Móvil ───────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  html[data-lv-ui] .lvp { --lvp-av: 92px; --lvp-cover-h: 132px; --lvp-r: 22px; padding: 10px 12px 0; }
+  html[data-lv-ui] .lvp-luz { display: none; }
+  html[data-lv-ui] .lvp-card { margin: -40px 8px 0; padding: 0 16px 14px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--lv-glass-solid); }
+  html[data-lv-ui] .lvp-top { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 14px; }
+  html[data-lv-ui] .lvp-ident { padding-top: 0; padding-bottom: 4px; }
+  html[data-lv-ui] .lvp-nombre { font-size: 24px; }
+  html[data-lv-ui] .lvp-acciones { grid-column: 1 / -1; padding-top: 10px; }
+  html[data-lv-ui] .lvp-acciones > .lvp-btn:not(.ico), html[data-lv-ui] .lvp-acciones > .pf-dd:first-child { flex: 1; }
+  html[data-lv-ui] .lvp-acciones > .pf-dd:first-child > .lvp-btn { width: 100%; }
+  html[data-lv-ui] .lvp-btn { height: 44px; }
+  html[data-lv-ui] .lvp-btn.ico { width: 44px; }
+  html[data-lv-ui] .lvp-stat { align-items: center; text-align: center; padding: 12px 2px 2px; }
+  html[data-lv-ui] .lvp-stat + .lvp-stat { padding-left: 2px; }
+  html[data-lv-ui] .lvp-stat b { font-size: 19px; }
+  html[data-lv-ui] .lvp-stat span { font-size: 10.5px; letter-spacing: -.01em; }
+  html[data-lv-ui] .lvp-stat + .lvp-stat { border-left: 0; }
+  html[data-lv-ui] .lvp-tabs { margin: 16px 12px 0; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--lv-glass-solid); }
+  html[data-lv-ui] .lvp-tab { padding: 0 13px; font-size: 13.5px !important; }
+  html[data-lv-ui] .lvp-tab ion-icon { display: none; }
+  html[data-lv-ui] .lvp-cont { padding: 0 12px 140px; }
+  html[data-lv-ui] .lvp-cont .items-grid#user-items, html[data-lv-ui] .lvp-cont .items-grid#user-videos { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 10px !important; }
+  html[data-lv-ui] .lvp-cont .pp-row { grid-auto-columns: 138px; }
+}
+
+/* ══ Composiciones: mismos componentes, distinta jerarquía ══════════ */
+/* Minimalista: sin portada, todo centrado y en voz baja */
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] { --lvp-av: 104px; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-cover { height: 64px; background-image: none !important; background-color: transparent; border-color: transparent; box-shadow: none; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-cover::after, html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-luz { display: none; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-chipbtn { background: var(--lv-surface); color: var(--lv-text); border-color: var(--lv-border); }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-card { margin-top: -8px; background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; text-align: center; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-top { grid-template-columns: 1fr; justify-items: center; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-av { margin-top: 0; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-nombre, html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-sub, html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-redes, html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-acciones { justify-content: center; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-bio { margin-inline: auto; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-stats { max-width: 560px; margin-inline: auto; border-top: 0; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-stat { align-items: center; text-align: center; border-left: 0 !important; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-stat b { font-size: 19px; }
+html[data-lv-ui] .lvp[data-lvp-comp="minimalista"] .lvp-acciones { grid-column: 1 / -1; }
+/* Desarrollador: tipografía de código, redes técnicas primero, certificados delante */
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-card::before { content: ''; position: absolute; top: 0; left: 26px; right: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--lv-accent), #82aaff, transparent); }
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-av-in { border-radius: 30%; }
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-av { border-radius: 30%; }
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-nombre { font-family: var(--lv-mono); font-weight: 600; letter-spacing: -.02em; }
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-bio { font-family: var(--lv-mono); font-size: 14px; }
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-bio::before { content: '> '; color: var(--lv-accent); }
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-stat b { font-family: var(--lv-mono); font-weight: 600; }
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-red { font-family: var(--lv-mono); font-size: 12.5px; }
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-cover:not(.has-banner) { background-image: radial-gradient(circle at 1px 1px, rgba(var(--lv-accent-rgb), .35) 1px, transparent 0), linear-gradient(135deg, rgba(var(--lv-accent-rgb), .12), rgba(130,170,255,.10)); background-size: 18px 18px, auto; }
+html[data-lv-ui] .lvp[data-lvp-comp="desarrollador"] .lvp-cover:not(.has-banner)::after { display: none; }
+/* Portafolio: la portada manda, tarjetas grandes */
+html[data-lv-ui] .lvp[data-lvp-comp="portafolio"] { --lvp-cover-h: clamp(190px, 30vw, 380px); }
+html[data-lv-ui] .lvp[data-lvp-comp="portafolio"] .lvp-bio { font-size: 17px; }
+html[data-lv-ui] body:has(.lvp[data-lvp-comp="portafolio"]) .lvp-cont .items-grid#user-items,
+html[data-lv-ui] body:has(.lvp[data-lvp-comp="portafolio"]) .lvp-cont .items-grid#user-videos { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; gap: 22px 18px !important; }
+html[data-lv-ui] body:has(.lvp[data-lvp-comp="portafolio"]) .lvp-cont .pp-card .pp-tile { aspect-ratio: 16 / 10; }
+/* Comunidad: seguidores y siguiendo primero y destacados; colecciones primero */
+html[data-lv-ui] .lvp[data-lvp-comp="comunidad"] .lvp-stat[data-stat="seguidores"] { order: -2; }
+html[data-lv-ui] .lvp[data-lvp-comp="comunidad"] .lvp-stat[data-stat="siguiendo"] { order: -1; }
+html[data-lv-ui] .lvp[data-lvp-comp="comunidad"] .lvp-stat[data-stat="seguidores"] b, html[data-lv-ui] .lvp[data-lvp-comp="comunidad"] .lvp-stat[data-stat="siguiendo"] b { color: var(--lv-accent); }
+html[data-lv-ui] .lvp[data-lvp-comp="comunidad"] .lvp-stat { padding-left: 18px; border-left: 1px solid var(--lv-border); }
+html[data-lv-ui] .lvp[data-lvp-comp="comunidad"] .lvp-stat[data-stat="seguidores"] { padding-left: 0; border-left: 0; }
+html[data-lv-ui] body:has(.lvp[data-lvp-comp="comunidad"]) .lvp-tab[data-lvp-tab="colecciones"] { order: -1; }
+@media (max-width: 760px) { html[data-lv-ui] .lvp[data-lvp-comp="comunidad"] .lvp-stat { padding-left: 2px; } }
+
+/* ── Selector de composición (hoja) ──────────────────────────────── */
+html[data-lv-ui] .lvp-hoja { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: end center; background: rgba(4, 8, 10, .55); animation: lvp-fade .2s ease; }
+@media (min-width: 761px) { html[data-lv-ui] .lvp-hoja { place-items: center; } }
+@keyframes lvp-fade { from { opacity: 0; } }
+html[data-lv-ui] .lvp-hoja > div {
+  width: min(720px, 100%); max-height: min(88vh, 760px); overflow: auto; padding: 22px; border-radius: 26px 26px 0 0;
+  background: var(--lv-glass-solid); border: 1px solid var(--lv-border); box-shadow: 0 30px 80px -20px #000a; color: var(--lv-text);
+  animation: lvp-hoja .34s var(--lv-ease); padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 761px) { html[data-lv-ui] .lvp-hoja > div { border-radius: 26px; } }
+@keyframes lvp-hoja { from { transform: translateY(24px); opacity: 0; } }
+html[data-lv-ui] .lvp-hoja h2 { margin: 0; font: 700 22px var(--lv-display); letter-spacing: -.02em; }
+html[data-lv-ui] .lvp-hoja > div > p { margin: 6px 0 16px; color: var(--lv-muted); font-size: 14px; }
+html[data-lv-ui] .lvp-comps { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+html[data-lv-ui] .lvp-comp { position: relative; display: grid; gap: 8px; padding: 12px; border-radius: 18px; border: 1.5px solid var(--lv-border); background: var(--lv-surface); cursor: pointer; transition: border-color .2s, transform .18s var(--lv-ease); }
+html[data-lv-ui] .lvp-comp:hover { border-color: var(--lv-border-strong); }
+html[data-lv-ui] .lvp-comp:has(input:checked) { border-color: var(--lv-accent); box-shadow: 0 0 0 3px rgba(var(--lv-accent-rgb), .18); }
+html[data-lv-ui] .lvp-comp:has(input:focus-visible) { outline: 2px solid var(--lv-accent); outline-offset: 2px; }
+html[data-lv-ui] .lvp-comp input { position: absolute; opacity: 0; pointer-events: none; }
+html[data-lv-ui] .lvp-comp b { font-size: 14.5px; }
+html[data-lv-ui] .lvp-comp small { font-size: 12.5px; color: var(--lv-muted); line-height: 1.4; }
+/* miniatura esquemática de cada composición */
+html[data-lv-ui] .lvp-mini { position: relative; height: 86px; border-radius: 12px; overflow: hidden; background: var(--lv-raised); border: 1px solid var(--lv-border); }
+html[data-lv-ui] .lvp-mini i { position: absolute; display: block; border-radius: 4px; background: color-mix(in srgb, var(--lv-text) 22%, transparent); }
+html[data-lv-ui] .lvp-mini .c { left: 0; right: 0; top: 0; height: 34px; border-radius: 0; background: linear-gradient(120deg, rgba(var(--lv-accent-rgb), .55), rgba(130,170,255,.4)); }
+html[data-lv-ui] .lvp-mini .a { left: 12px; top: 24px; width: 24px; height: 24px; border-radius: 50%; background: var(--lv-accent); border: 2px solid var(--lv-raised); }
+html[data-lv-ui] .lvp-mini .n { left: 42px; top: 42px; width: 56px; height: 7px; }
+html[data-lv-ui] .lvp-mini .t { left: 12px; top: 58px; width: 70%; height: 5px; opacity: .6; }
+html[data-lv-ui] .lvp-mini .s { left: 12px; top: 70px; width: 80%; height: 6px; opacity: .45; }
+html[data-lv-ui] .lvp-mini[data-m="minimalista"] .c { display: none; }
+html[data-lv-ui] .lvp-mini[data-m="minimalista"] .a { left: calc(50% - 12px); top: 10px; }
+html[data-lv-ui] .lvp-mini[data-m="minimalista"] .n { left: calc(50% - 28px); top: 42px; }
+html[data-lv-ui] .lvp-mini[data-m="minimalista"] .t { left: 20%; width: 60%; }
+html[data-lv-ui] .lvp-mini[data-m="minimalista"] .s { left: 25%; width: 50%; }
+html[data-lv-ui] .lvp-mini[data-m="desarrollador"] .c { background: radial-gradient(circle at 1px 1px, rgba(var(--lv-accent-rgb), .7) 1px, transparent 0) 0 0 / 7px 7px, rgba(var(--lv-accent-rgb), .12); }
+html[data-lv-ui] .lvp-mini[data-m="desarrollador"] .a { border-radius: 30%; }
+html[data-lv-ui] .lvp-mini[data-m="desarrollador"] .t::before { content: '>'; position: absolute; left: -9px; top: -4px; font: 700 9px var(--lv-mono); color: var(--lv-accent); }
+html[data-lv-ui] .lvp-mini[data-m="portafolio"] .c { height: 52px; }
+html[data-lv-ui] .lvp-mini[data-m="portafolio"] .a { top: 42px; }
+html[data-lv-ui] .lvp-mini[data-m="portafolio"] .n { top: 58px; }
+html[data-lv-ui] .lvp-mini[data-m="portafolio"] .t { top: 72px; width: 36%; height: 10px; border-radius: 3px; }
+html[data-lv-ui] .lvp-mini[data-m="portafolio"] .s { left: auto; right: 12px; top: 72px; width: 36%; height: 10px; border-radius: 3px; }
+html[data-lv-ui] .lvp-mini[data-m="comunidad"] .s { background: none; opacity: 1; display: flex; }
+html[data-lv-ui] .lvp-mini[data-m="comunidad"] .s::before, html[data-lv-ui] .lvp-mini[data-m="comunidad"] .s::after { content: ''; flex: 1; height: 6px; margin-right: 6px; border-radius: 3px; background: var(--lv-accent); }
+html[data-lv-ui] .lvp-hoja-pie { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-lv-ui] .lvp *, html[data-lv-ui] .lvp-tabs *, html[data-lv-ui] .lvp-hoja, html[data-lv-ui] .lvp-hoja > div, html[data-lv-ui] .lvp-cont .pub-panel.active { animation: none !important; transition: none !important; }
+}
+
+/* Perfil público: «Compartir» ya está en las acciones; la barra superior no lo repite */
+html[data-lv-ui] body[data-lv-page="profile"] .top-bar > button.tb-btn[onclick*="compartirPerfil"] { display: none; }
+
+/* ── Perfil propio: accesos rápidos (lurveta-nav.js los compacta y añade Premium, Servicios y Buscar) ── */
+html[data-lv-ui][data-tema] #profile-view .lvp-accesos {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px !important;
+  max-width: calc(var(--lvp-w, 1080px) - 40px); margin: 14px auto 0 !important; padding: 0 !important;
+}
+html[data-lv-ui][data-tema] #profile-view .lvp-accesos :is(.pf-acceso, .lv-nav-action) {
+  display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important;
+  min-height: 48px !important; padding: 0 14px !important; border-radius: 14px !important; border: 1px solid var(--lv-border) !important;
+  background: var(--lv-surface) !important; color: var(--lv-text) !important; box-shadow: none !important; clip-path: none !important;
+  font: 600 13.5px var(--lv-font) !important; text-transform: none !important; letter-spacing: normal !important; white-space: nowrap; cursor: pointer;
+  transition: border-color .2s, transform .18s var(--lv-ease) !important;
+}
+html[data-lv-ui][data-tema] #profile-view .lvp-accesos :is(.pf-acceso, .lv-nav-action):hover { border-color: rgba(var(--lv-accent-rgb), .5) !important; }
+html[data-lv-ui][data-tema] #profile-view .lvp-accesos :is(.pf-acceso, .lv-nav-action):active { transform: scale(.97); }
+html[data-lv-ui][data-tema] #profile-view .lvp-accesos ion-icon { font-size: 19px !important; color: var(--lv-accent) !important; margin: 0 !important; flex: none; }
+html[data-lv-ui][data-tema] #profile-view .lvp-accesos b { font-size: 13.5px !important; font-weight: 600 !important; }
+html[data-lv-ui][data-tema] #profile-view .lvp-accesos small { display: none !important; }
+@media (max-width: 760px) {
+  html[data-lv-ui][data-tema] #profile-view .lvp-accesos { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 12px 0 !important; }
+  html[data-lv-ui][data-tema] #profile-view .lvp-accesos :is(.pf-acceso, .lv-nav-action) { justify-content: center !important; gap: 6px !important; padding: 0 8px !important; min-height: 44px !important; font-size: 12.5px !important; }
+  html[data-lv-ui][data-tema] #profile-view .lvp-accesos b { font-size: 12.5px !important; }
+}
+html[data-lv-ui][data-tema] #profile-view #pf-tabs.lvp-tabs { --lvp-tabs-top: calc(var(--lv-header-h, 64px) + 8px); width: 100%; margin: 18px auto 0 !important; }
+@media (max-width: 760px) {
+  html[data-lv-ui] .lvp-accesos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px !important; }
+  html[data-lv-ui] .lvp-accesos > * { grid-template-columns: 1fr; justify-items: center; text-align: center; min-height: 68px; padding: 10px 6px !important; row-gap: 4px; }
+  html[data-lv-ui] .lvp-accesos ion-icon { grid-row: auto; }
+  html[data-lv-ui] .lvp-accesos small { display: none; }
+  html[data-lv-ui] .lvp-accesos b { font-size: 12.5px !important; }
+  html[data-lv-ui][data-tema] #profile-view #pf-tabs.lvp-tabs { margin-top: 14px !important; }
+}
+/* Perfil propio dentro de #profile-view: reglas heredadas con id (upgames-app.css) */
+html[data-lv-ui] #profile-view .lvp .lvp-av { display: block !important; width: var(--lvp-av) !important; height: var(--lvp-av); }
+
+/* ── Cosméticos comprados dentro del perfil (insignias equipadas y vitrina) ──
+   Los estilos de upgames-estilo.css asumen fondo oscuro; aquí siguen el tema. */
+html[data-lv-ui] .lvp :is(#pp-insignias, #ugx-mis-insignias) { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px !important; }
+html[data-lv-ui] .lvp #ugx-mis-insignias { margin-top: 0 !important; display: inline-flex; vertical-align: middle; }
+html[data-lv-ui] .lvp .ugs-ins { display: flex; flex-wrap: wrap; gap: 6px; }
+html[data-lv-ui][data-tema] .lvp .ugs-ins span { font-family: var(--lv-font) !important; text-transform: none !important; letter-spacing: 0 !important; line-height: 1.3; white-space: nowrap;
+  color: var(--lv-text) !important; background: var(--lv-raised) !important; border: 1px solid var(--lv-border) !important; text-shadow: none !important; }
+html[data-lv-ui][data-tema] .lvp .pp-vitrina { padding: 0; border-radius: 0; background: none !important; border: 0 !important; backdrop-filter: none; }
+html[data-lv-ui][data-tema] .lvp .pp-vitrina-h :is(b, small) { font-family: var(--lv-font) !important; color: var(--lv-muted) !important; }
+html[data-lv-ui][data-tema] .lvp .pp-ins { min-width: 0; flex-direction: row; text-align: left; }
+html[data-lv-ui][data-tema] .lvp .pp-ins span { font-size: 15px; line-height: 1; }
+html[data-lv-ui][data-tema] .lvp .pp-ins b { font-family: var(--lv-font) !important; font-size: 12.5px !important; font-weight: 600; color: var(--lv-text) !important; text-transform: none !important; letter-spacing: 0 !important; }

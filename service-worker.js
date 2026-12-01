@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.7.9';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
+const CACHE_VERSION = 'upgames-v8.8.0';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;

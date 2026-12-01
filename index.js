@@ -725,6 +725,8 @@ const UsuarioSchema = new mongoose.Schema({
     motivoSuspension: { type: String, default: '', maxlength: 300 },
     fechaSuspension:  { type: Date, default: null },
     socialLinks: { type: [String], default: [], validate: { validator: v => v.length <= 4, message: 'Máximo 4 links sociales' } },
+    // Composición visual del perfil (mismos datos, distinta presentación). Opcional: sin valor = «creador».
+    perfilComposicion: { type: String, enum: ['creador', 'minimalista', 'desarrollador', 'portafolio', 'comunidad'], default: undefined },
     lastUsernameChange: { type: Date, default: null },
     lastEmailChange:    { type: Date, default: null },
     tarjetas: [{
