@@ -92,6 +92,7 @@
 <script defer src="/public/lurveta-consistency.js?v=4"></script>
 <link rel="stylesheet" href="/public/lurveta-nav.css?v=3">
 <link rel="stylesheet" href="/public/lurveta-perfil.css?v=1">
+<link rel="stylesheet" href="/public/lurveta-editor-perfil.css?v=1">
 <link rel="stylesheet" href="/public/lurveta-legal.css?v=4">
 <script src="/public/lurveta-retorno.js?v=1"></script>
 </head>
@@ -1054,22 +1055,31 @@
 </div><!-- /#economia-view -->
 
 <!-- ══ Modal: Editar perfil · Perfil (foto, portada, bio, redes) · Estilo (personalización) · Cuenta ══ -->
-<div class="pf-modal-overlay pfx" id="pf-settingsModal">
+<div class="pf-modal-overlay pfx" id="pf-settingsModal" role="dialog" aria-modal="true" aria-labelledby="lve-title">
   <div class="pf-modal-sheet">
     <div class="pf-modal-handle"></div>
     <div class="pf-modal-hdr">
-      <div class="pf-modal-hdr-title"><ion-icon name="sparkles"></ion-icon> Editar perfil</div>
-      <button class="pf-modal-close" onclick="pfCloseSettings()"><ion-icon name="close-outline"></ion-icon></button>
+      <div class="pf-modal-hdr-title" id="lve-title"><ion-icon name="sparkles" aria-hidden="true"></ion-icon> Editar perfil</div>
+      <button class="pf-modal-close" type="button" aria-label="Cerrar editor" onclick="pfCloseSettings()"><ion-icon name="close-outline"></ion-icon></button>
     </div>
     <div class="pf-modal-body">
       <!-- Así te ven los demás (se actualiza al instante) -->
-      <div class="pfx-vista" id="pfx-vista" aria-label="Vista previa de tu perfil">
+      <div class="pfx-vista lve-original" id="pfx-vista" aria-label="Vista previa de tu perfil">
         <div class="pfx-vista-fondo" id="pfx-vista-fondo"></div>
         <div class="pfx-vista-av" id="pfx-vista-av"></div>
         <div class="pfx-vista-txt"><b id="pfx-vista-nombre">@usuario</b><div id="pfx-vista-ins"></div><small id="pfx-vista-bio"></small></div>
         <span class="pfx-vista-tag">Así te ven</span>
       </div>
-      <div class="pfx-tabs" role="tablist">
+      <p class="lve-intro">Personaliza tu identidad en Lurveta. Cada sección se guarda por separado; la vista previa no publica cambios.</p>
+      <section class="lve-draft" id="lve-draft" aria-label="Vista previa local">
+        <div class="lve-cover" id="lve-cover"></div>
+        <div class="lve-body"><div class="lve-avatar" id="lve-avatar" aria-hidden="true"></div>
+          <div class="lve-name" id="lve-name">@usuario</div>
+          <div class="lve-bio" id="lve-bio"></div><div class="lve-links" id="lve-links"></div>
+          <div class="lve-status"><span id="lve-status" role="status">Vista previa del perfil</span><span>Solo tú la ves</span></div>
+        </div>
+      </section>
+      <div class="pfx-tabs" role="tablist" aria-label="Secciones del editor">
         <button type="button" role="tab" class="on" data-g="perfil"><ion-icon name="person-circle-outline"></ion-icon>Perfil</button>
         <button type="button" role="tab" data-g="estilo"><ion-icon name="color-palette-outline"></ion-icon>Estilo ✨</button>
         <button type="button" role="tab" data-g="cuenta"><ion-icon name="shield-checkmark-outline"></ion-icon>Cuenta</button>
@@ -1093,7 +1103,7 @@
 
         <div id="pf-av-mode-url" style="display:none">
           <div class="pf-form-group">
-            <label class="pf-label">URL de Avatar</label>
+            <label class="pf-label" for="pf-input-avatar-url">URL de Avatar</label>
             <input type="url" id="pf-input-avatar-url" class="pf-input"
                    placeholder="https://i.imgur.com/..."
                    oninput="pfUpdateAvatarPreview()">
@@ -1123,7 +1133,7 @@
         </button>
 
         <div class="pf-form-group" style="margin-top:14px">
-          <label class="pf-label">…o pega una URL de imagen</label>
+          <label class="pf-label" for="pf-input-banner-url">…o pega una URL de imagen</label>
           <input type="url" id="pf-input-banner-url" class="pf-input" placeholder="https://i.imgur.com/..." oninput="pfPreviewBanner(this.value)">
         </div>
         <button class="pf-btn-save" onclick="pfSaveBanner(document.getElementById('pf-input-banner-url').value)">
@@ -1141,7 +1151,7 @@
       <!-- ── Bio ── -->
       <div id="pf-settings-bio" class="pf-scontent pfx-card"><div class="pfx-card-t">📝 Biografía</div>
         <div class="pf-form-group">
-          <label class="pf-label">Biografía (máx. 200 caracteres)</label>
+          <label class="pf-label" for="pf-input-bio">Biografía (máx. 200 caracteres)</label>
           <textarea id="pf-input-bio" class="pf-textarea" maxlength="200"
                     placeholder="Cuéntanos sobre ti..."
                     style="min-height:120px"
@@ -1164,7 +1174,7 @@
             <div class="pf-link-icon-wrap" id="pf-link-icon-0">
               <ion-icon name="link-outline"></ion-icon>
             </div>
-            <input type="url" class="pf-input pf-link-input" id="pf-link-0"
+            <input type="url" class="pf-input pf-link-input" id="pf-link-0" aria-label="Enlace social 1"
                    placeholder="https://youtube.com/@tucanal"
                    oninput="pfDetectLinkIcon(0)">
           </div>
@@ -1172,7 +1182,7 @@
             <div class="pf-link-icon-wrap" id="pf-link-icon-1">
               <ion-icon name="link-outline"></ion-icon>
             </div>
-            <input type="url" class="pf-input pf-link-input" id="pf-link-1"
+            <input type="url" class="pf-input pf-link-input" id="pf-link-1" aria-label="Enlace social 2"
                    placeholder="https://instagram.com/tuperfil"
                    oninput="pfDetectLinkIcon(1)">
           </div>
@@ -1180,7 +1190,7 @@
             <div class="pf-link-icon-wrap" id="pf-link-icon-2">
               <ion-icon name="link-outline"></ion-icon>
             </div>
-            <input type="url" class="pf-input pf-link-input" id="pf-link-2"
+            <input type="url" class="pf-input pf-link-input" id="pf-link-2" aria-label="Enlace social 3"
                    placeholder="https://x.com/tuusuario"
                    oninput="pfDetectLinkIcon(2)">
           </div>
@@ -1188,7 +1198,7 @@
             <div class="pf-link-icon-wrap" id="pf-link-icon-3">
               <ion-icon name="link-outline"></ion-icon>
             </div>
-            <input type="url" class="pf-input pf-link-input" id="pf-link-3"
+            <input type="url" class="pf-input pf-link-input" id="pf-link-3" aria-label="Enlace social 4"
                    placeholder="https://tiktok.com/@tuperfil"
                    oninput="pfDetectLinkIcon(3)">
           </div>
@@ -1217,7 +1227,7 @@
           Solo puedes cambiar tu nombre de usuario <strong>1 vez cada 30 días</strong>. Este nombre también se usa para iniciar sesión.
         </p>
         <div class="pf-form-group">
-          <label class="pf-label">Nuevo nombre de usuario</label>
+          <label class="pf-label" for="pf-input-username">Nuevo nombre de usuario</label>
           <input type="text" id="pf-input-username" class="pf-input"
                  placeholder="minimo3, maximo20 chars"
                  minlength="3" maxlength="20"
@@ -1226,7 +1236,7 @@
           <small id="pf-username-disp" aria-live="polite" style="color:var(--txt3);font-size:.72rem">Solo letras minúsculas, números y guión bajo (_)</small>
         </div>
         <div class="pf-form-group">
-          <label class="pf-label">Confirma tu contraseña</label>
+          <label class="pf-label" for="pf-input-username-pass">Confirma tu contraseña</label>
           <input type="password" id="pf-input-username-pass" class="pf-input"
                  placeholder="Tu contraseña actual" autocomplete="current-password">
         </div>
@@ -1246,13 +1256,13 @@
           Solo puedes cambiar tu email <strong>1 vez cada 30 días</strong>. El nuevo email también sirve para iniciar sesión.
         </p>
         <div class="pf-form-group">
-          <label class="pf-label">Nuevo email</label>
+          <label class="pf-label" for="pf-input-newemail">Nuevo email</label>
           <input type="email" id="pf-input-newemail" class="pf-input"
                  placeholder="nuevo@email.com" autocomplete="off" oninput="pfCheckDisp('email',this)">
           <small id="pf-email-disp" aria-live="polite" style="color:var(--txt3);font-size:.72rem"></small>
         </div>
         <div class="pf-form-group">
-          <label class="pf-label">Confirma tu contraseña</label>
+          <label class="pf-label" for="pf-input-newemail-pass">Confirma tu contraseña</label>
           <input type="password" id="pf-input-newemail-pass" class="pf-input"
                  placeholder="Tu contraseña actual" autocomplete="current-password">
         </div>
@@ -1268,17 +1278,17 @@
           Usa una contraseña segura de al menos 8 caracteres.
         </p>
         <div class="pf-form-group">
-          <label class="pf-label">Contraseña actual</label>
+          <label class="pf-label" for="pf-input-oldpass">Contraseña actual</label>
           <input type="password" id="pf-input-oldpass" class="pf-input"
                  placeholder="Tu contraseña actual" autocomplete="current-password">
         </div>
         <div class="pf-form-group">
-          <label class="pf-label">Nueva contraseña</label>
+          <label class="pf-label" for="pf-input-newpass">Nueva contraseña</label>
           <input type="password" id="pf-input-newpass" class="pf-input"
                  placeholder="Mínimo 8 caracteres" autocomplete="new-password">
         </div>
         <div class="pf-form-group">
-          <label class="pf-label">Repetir nueva contraseña</label>
+          <label class="pf-label" for="pf-input-newpass2">Repetir nueva contraseña</label>
           <input type="password" id="pf-input-newpass2" class="pf-input"
                  placeholder="Repite la nueva contraseña" autocomplete="new-password">
         </div>
@@ -1306,7 +1316,7 @@
         <div class="pf-repair-divider">— o ingresa el nombre manualmente —</div>
 
         <div class="pf-form-group">
-          <label class="pf-label">Nombre de usuario anterior</label>
+          <label class="pf-label" for="pf-repair-oldname">Nombre de usuario anterior</label>
           <input type="text" id="pf-repair-oldname" class="pf-input"
                  placeholder="Ej: monsterx99"
                  autocomplete="off"
@@ -1314,7 +1324,7 @@
           <small style="color:var(--txt3);font-size:.72rem">Exactamente como era tu nombre antes del cambio</small>
         </div>
         <div class="pf-form-group">
-          <label class="pf-label">Confirma tu contraseña</label>
+          <label class="pf-label" for="pf-repair-pass">Confirma tu contraseña</label>
           <input type="password" id="pf-repair-pass" class="pf-input"
                  placeholder="Tu contraseña actual" autocomplete="current-password">
         </div>
@@ -2271,5 +2281,6 @@ if (_pfLoadProfileOrig) {
 </div>
 <script src="/public/lurveta-liquid.js?v=3" defer></script>
 <script src="/public/lurveta-nav.js?v=5" defer></script>
+<script src="/public/lurveta-editor-perfil.js?v=1" defer></script>
 </body>
 </html>
