@@ -1,0 +1,32 @@
+/* Lurveta · editor de perfil, aislado del resto de los modales. */
+html[data-lv-ui] #pf-settingsModal { background: rgba(8,15,20,.56); }
+html[data-lv-ui] #pf-settingsModal .pf-modal-sheet { width:min(100%,900px); max-width:900px; max-height:92dvh; color:var(--lv-text); background:var(--lv-glass-solid); border:1px solid var(--lv-border); border-radius:28px 28px 0 0; }
+html[data-lv-ui] #pf-settingsModal .pf-modal-hdr { background:var(--lv-glass-solid); color:var(--lv-text); border-color:var(--lv-border); padding:16px 22px; }
+html[data-lv-ui] #pf-settingsModal .pf-modal-hdr-title { font:700 20px var(--lv-display); color:var(--lv-text); }
+html[data-lv-ui] #pf-settingsModal .pf-modal-close { min-width:44px; min-height:44px; border-radius:14px; color:var(--lv-text); background:var(--lv-surface); }
+html[data-lv-ui] #pf-settingsModal .pf-modal-body { padding:18px clamp(14px,3vw,26px) calc(24px + env(safe-area-inset-bottom,0px)); }
+html[data-lv-ui] #pf-settingsModal .pfx-tabs { background:var(--lv-glass-solid); border-color:var(--lv-border); border-radius:18px; }
+html[data-lv-ui] #pf-settingsModal .pfx-tabs button { color:var(--lv-muted); min-height:46px; border-radius:13px; font:600 14px var(--lv-font); }
+html[data-lv-ui] #pf-settingsModal .pfx-tabs button.on { background:var(--lv-accent); color:var(--lv-ink); }
+html[data-lv-ui] #pf-settingsModal .pfx-card { background:var(--lv-surface); border:1px solid var(--lv-border); border-radius:22px; padding:18px; box-shadow:none; }
+html[data-lv-ui] #pf-settingsModal .pfx-card-t, html[data-lv-ui] #pf-settingsModal .pfx-card-h b { font:700 16px var(--lv-display); color:var(--lv-text); }
+html[data-lv-ui] #pf-settingsModal :is(.pf-label,.pfx-card-h small,.pf-settings-hint,.pfx-ayuda) { color:var(--lv-muted); }
+html[data-lv-ui] #pf-settingsModal :is(.pf-input,.pf-textarea) { width:100%; min-height:46px; color:var(--lv-text); background:var(--lv-glass-solid); border:1px solid var(--lv-border); border-radius:12px; font:500 15px var(--lv-font); box-sizing:border-box; }
+html[data-lv-ui] #pf-settingsModal :is(.pf-input,.pf-textarea,button):focus-visible { outline:2px solid var(--lv-accent); outline-offset:3px; }
+html[data-lv-ui] #pf-settingsModal .pf-btn-save:not(.pf-btn-danger):not(#pf-btn-repair) { background:var(--lv-accent); color:var(--lv-ink); border:0; border-radius:13px; min-height:46px; font:700 13px var(--lv-font); letter-spacing:normal; }
+html[data-lv-ui] #pf-settingsModal button:disabled { opacity:.55; cursor:not-allowed; }
+html[data-lv-ui] #pf-settingsModal .lve-intro { margin:0 0 14px; color:var(--lv-muted); font:500 13px/1.6 var(--lv-font); }
+html[data-lv-ui] #pf-settingsModal .lve-draft { border:1px solid var(--lv-border); border-radius:22px; overflow:hidden; margin:0 0 16px; background:var(--lv-surface); }
+html[data-lv-ui] #pf-settingsModal .lve-cover { height:clamp(88px,18vw,160px); background:linear-gradient(125deg,rgba(var(--lv-accent-rgb),.24),var(--lv-surface)); background-size:cover; background-position:center; }
+html[data-lv-ui] #pf-settingsModal .lve-body { padding:0 18px 18px; }
+html[data-lv-ui] #pf-settingsModal .lve-avatar { display:grid; place-items:center; width:68px; height:68px; margin-top:-34px; position:relative; border:4px solid var(--lv-surface); border-radius:50%; background:var(--lv-accent); color:var(--lv-ink); overflow:hidden; font:700 24px var(--lv-display); }
+html[data-lv-ui] #pf-settingsModal .lve-avatar img { width:100%; height:100%; object-fit:cover; }
+html[data-lv-ui] #pf-settingsModal .lve-name { color:var(--lv-text); font:700 20px var(--lv-display); overflow-wrap:anywhere; margin:8px 0 4px; }
+html[data-lv-ui] #pf-settingsModal .lve-bio { color:var(--lv-muted); font:500 14px/1.5 var(--lv-font); overflow-wrap:anywhere; white-space:pre-wrap; }
+html[data-lv-ui] #pf-settingsModal .lve-status { display:flex; justify-content:space-between; gap:8px; color:var(--lv-muted); font:600 12px var(--lv-font); margin:12px 0 0; }
+html[data-lv-ui] #pf-settingsModal .lve-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+html[data-lv-ui] #pf-settingsModal .lve-links span { border:1px solid var(--lv-border); border-radius:20px; padding:4px 8px; font:600 11px var(--lv-font); color:var(--lv-text); overflow-wrap:anywhere; max-width:100%; }
+html[data-lv-ui] #pf-settingsModal .lve-original[hidden] { display:none!important; }
+@media(min-width:761px) { html[data-lv-ui] #pf-settingsModal .pf-modal-sheet { border-radius:28px; } html[data-lv-ui] #pf-settingsModal .pfx-grupo.on[data-g="perfil"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; } html[data-lv-ui] #pf-settingsModal .pfx-grupo.on[data-g="perfil"] .pfx-card { margin:0; min-width:0; } }
+@media(max-width:480px) { html[data-lv-ui] #pf-settingsModal .pf-modal-sheet { max-height:96dvh; } html[data-lv-ui] #pf-settingsModal .pfx-tabs button { font-size:12px; } html[data-lv-ui] #pf-settingsModal .pfx-card { padding:14px; } }
+@media(prefers-reduced-motion:reduce) { html[data-lv-ui] #pf-settingsModal, html[data-lv-ui] #pf-settingsModal .pf-modal-sheet { animation:none!important; transition:none!important; } }
