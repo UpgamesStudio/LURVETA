@@ -674,6 +674,7 @@ const UsuarioSchema = new mongoose.Schema({
     solicitudPagoPendiente:{ type: Boolean, default: false },
     solicitudPagoCreacion: { type: mongoose.Schema.Types.Mixed, select: false, default: undefined }, // snapshot durable hasta crear el retiro
     retirosAplicados: { type: [String], default: undefined, select: false },   // ids de retiros ya descontados (idempotencia, modulos/retiros.js)
+    planesRevertidos: { type: [String], default: undefined, select: false }, // conciliación idempotente de vigencias
     academyReembolsos: { type: [String], default: undefined, select: false }, // referencias de reembolso aplicadas atómicamente
     comprasAplicadas: { type: [String], default: undefined, select: false },   // refs de compras ya entregadas (entrega única, modulos/upcoins.js)
     retirosDevueltos: { type: [String], default: undefined, select: false },   // retiros devueltos al saldo tras una incidencia (una sola vez, modulos/retiros.js)

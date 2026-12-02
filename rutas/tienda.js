@@ -60,6 +60,7 @@ const PAQUETES_IA = [
 // Destacar una publicación (aparece arriba en el inicio, marcada como "Promocionado")
 const IMPULSO = { horas: 24, monedas: 50 };   // compatibilidad: "impulso:<id>" = 1 día Estándar
 const plan = id => PLANES.find(p => p.id === id) || null;
+const Vigencias = require('../modulos/vigenciasPremium');
 // Premium dado desde el panel admin (cortesía, soporte): mismos beneficios, sin precio
 const nombrePlan = id => plan(id)?.nombre || (id === 'cortesia' ? 'Premium (cortesía)' : 'Premium');
 const paqueteIA = id => PAQUETES_IA.find(p => p.id === id) || null;
@@ -185,7 +186,7 @@ function registrar(app, deps) {
         const monedasPagadas = conUC ? p.plan.monedas : 0;
         const fondo = REPARTO.fondoPase({ usd, monedas: monedasPagadas, metodo, monedasRegalo: regalo });   // para los creadores que abra con el pase
         const quien = para || usuario;   // Premium regalado: lo recibe `para`, lo paga `usuario`
-        const e = await UC.entregarUnaVez(LiveTx, { tipo: 'plan', usuario, destinatario: para, monedas: monedasPagadas, bonoMonedas: regalo, creadorUsd: fondo, plataformaUsd: Math.max(0, usd - fondo), usd, planId: p.plan.id, ref, captureId, metodo, estado: 'completada' },
+        const e = await UC.entregarUnaVez(LiveTx, { tipo: 'plan', usuario, destinatario: para, monedas: monedasPagadas, bonoMonedas: regalo, creadorUsd: fondo, plataformaUsd: Math.max(0, usd - fondo), usd, planId: p.plan.id, planDias: p.plan.dias, planAcademy: !!p.plan.academy, ref, captureId, metodo, estado: 'completada' },
             doc => Usuario.updateOne({ usuario: doc.destinatario || doc.usuario, ...UC.filtroCompra(ref) }, [{ $set: {
                 planId: p.plan.id,
                 planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, p.plan.dias * 864e5] },
@@ -212,9 +213,46 @@ function registrar(app, deps) {
         return { plan: u?.planId, hasta: u?.planHasta, monedas: u?.monedas || 0, monedasRegalo: regalo };
     }
 
+    async function revertirPlan(tx, motivo, sancionar) {
+        const usuario = tx.destinatario || tx.usuario, marca = 'plan:' + tx.ref;
+        // El reembolso queda pendiente hasta completar la actualización del titular.
+        await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { reversionPendiente: true } });
+        if (!Vigencias.datos(tx)) throw new Error('Plan histórico desconocido: requiere conciliación');
+        let aplicado = false;
+        for (let intento = 0; intento < 8; intento++) {
+            const u = await Usuario.findOne({ usuario }).select('planId planHasta academyHasta +planesRevertidos').lean();
+            if (!u) throw new Error('Titular del plan no encontrado');
+            if ((u.planesRevertidos || []).includes(marca)) { aplicado = true; break; }
+            const filas = await LiveTx.find({ tipo: 'plan', estado: { $ne: 'revertida' }, acreditada: { $ne: false }, $or: [{ destinatario: usuario }, { usuario, destinatario: { $in: ['', null] } }] }).lean();
+            const validas = filas.filter(f => !(u.planesRevertidos || []).includes('plan:' + f.ref));
+            // No restar un beneficio que nunca se acreditó.
+            if (!validas.some(f => f.ref === tx.ref)) {
+                if (tx.acreditada === false) throw new Error('Plan pendiente de acreditar: requiere conciliación');
+                throw new Error('Plan original no encontrado en el historial');
+            }
+            const v = Vigencias.recalcular(validas, tx.ref, u);
+            const r = await Usuario.updateOne({ _id: u._id, planHasta: u.planHasta || null, academyHasta: u.academyHasta || null, planId: u.planId || '', planesRevertidos: { $ne: marca } }, [{ $set: {
+                planHasta: v.planHasta, academyHasta: v.academyHasta, planId: v.planId || '',
+                monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.bonoMonedas || 0] }] },
+                paseFondoUsd: { $max: [0, { $subtract: [{ $ifNull: ['$paseFondoUsd', 0] }, tx.creadorUsd || 0] }] },
+                planesRevertidos: { $concatArrays: [{ $ifNull: ['$planesRevertidos', []] }, [marca]] }
+            } }]);
+            if (r.matchedCount) { aplicado = true; break; }
+        }
+        if (!aplicado) throw new Error('Vigencias cambiaron durante la conciliación; reintenta');
+        const u = await Usuario.findOne({ usuario }).select('planHasta').lean();
+        if (Juego) await Juego.updateMany({ usuario }, { $set: { impulsoHasta: u?.planHasta || null } });
+        olvidarPerfil(usuario); limpiarCache?.();
+        if (sancionar) await Usuario.updateOne({ usuario: tx.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo (${motivo}) de plan`, fechaListaNegra: new Date() } });
+        await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
+        return true;
+    }
+
     /** Anula una compra reembolsada o con contracargo (Mercado Pago o PayPal). */
     async function revertir(captureId, motivo, sancionar = true) {
-        const tx = await LiveTx.findOneAndUpdate({ captureId, tipo: { $in: ['compra', 'acceso', 'plan'] }, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida' } }).lean();
+        const planTx = await LiveTx.findOne({ captureId, tipo: 'plan', estado: { $ne: 'revertida' } }).lean();
+        if (planTx) return revertirPlan(planTx, motivo, sancionar);
+        const tx = await LiveTx.findOneAndUpdate({ captureId, tipo: { $in: ['compra', 'acceso'] }, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida' } }).lean();
         if (!tx) return false;
         if (tx.tipo === 'compra') await Usuario.updateOne({ usuario: tx.usuario }, [{ $set: { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.monedas] }] } } }]);
         if (tx.tipo === 'acceso') {
@@ -222,13 +260,6 @@ function registrar(app, deps) {
             await mongoose.connection.collection('accesos_directos').deleteOne({ usuario: tx.usuario, juegoId: tx.juegoId }).catch(() => {});
         }
         if (tx.tipo === 'compra') await alRevertirCompra?.(tx).catch(e => logger.error(`[tienda] academy al revertir: ${e.message}`));   // Lurveta Academy: cursos pagados con esas UpCoins
-        if (tx.tipo === 'plan') {
-            await Usuario.updateOne({ usuario: tx.destinatario || tx.usuario }, [{ $set: { planHasta: '$$NOW', academyHasta: { $min: ['$$NOW', { $ifNull: ['$academyHasta', '$$NOW'] }] },
-                monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.bonoMonedas || 0] }] },
-                paseFondoUsd: { $max: [0, { $subtract: [{ $ifNull: ['$paseFondoUsd', 0] }, tx.creadorUsd || 0] }] } } }]);
-            olvidarPerfil(tx.destinatario || tx.usuario);
-            if (Juego) await Juego.updateMany({ usuario: tx.destinatario || tx.usuario }, { $set: { impulsoHasta: null } }).catch(() => {});
-        }
         if (sancionar) await Usuario.updateOne({ usuario: tx.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo (${motivo}) de ${tx.tipo}`, fechaListaNegra: new Date() } });
         logger.warn(`[tienda] ${motivo}: ${tx.tipo} de @${tx.usuario} revertido (${captureId})`);
         return true;
