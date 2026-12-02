@@ -44,7 +44,7 @@ app.get('/auth/disponibilidad', async (req, res) => {
 
 const registroRecibido = res => res.status(202).json({
     success: true, ok: true,
-    mensaje: 'Revisa tu correo para verificar la cuenta. Si ya tienes una, inicia sesión o recupera tu contraseña.',
+    mensaje: 'Revisa tu correo para verificar la cuenta. Si no llega, solicita otro enlace de verificación. Si ya tienes una cuenta, inicia sesión o recupera tu contraseña.',
 });
 
 app.post('/auth/register', [

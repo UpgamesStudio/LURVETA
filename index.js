@@ -663,6 +663,7 @@ const UsuarioSchema = new mongoose.Schema({
     // NEXUS IA: mensajes gratis usados hoy y créditos comprados con UpCoins
     iaUso:            { dia: { type: String, default: '' }, usados: { type: Number, default: 0 }, premium: { type: Number, default: 0 } },   // premium: solo estadística
     iaCreditos:       { type: Number, default: 0, min: 0 },
+    iaReservas:       { type: [{ _id: false, id: String, via: String, dia: String, fecha: Date }], default: undefined, select: false },
     // Estilo comprado con UpCoins o ganado en misiones (modulos/extras.js)
     cosmeticos:       { type: [String], default: [] },
     estilo:           { marco: { type: String, default: '' }, color: { type: String, default: '' }, fondo: { type: String, default: '' }, tarjeta: { type: String, default: '' }, insignias: { type: [String], default: [] } },

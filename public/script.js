@@ -2256,8 +2256,8 @@ async function pfLoadUserData() {
       if (!vigente()) return;
       const uu = Array.isArray(us) ? us.find(u => u.usuario === usuario) : null;
       if(uu) {
-        const seg = uu.listaSeguidores ? uu.listaSeguidores.length : (uu.seguidores ? uu.seguidores.length : 0);
-        const sig = uu.siguiendo ? uu.siguiendo.length : 0;
+        const seg = Number.isFinite(uu.seguidoresCount) ? uu.seguidoresCount : (uu.listaSeguidores || uu.seguidores || []).length;
+        const sig = Number.isFinite(uu.siguiendoCount) ? uu.siguiendoCount : (uu.siguiendo || []).length;
         document.getElementById('pf-stat-followers').textContent = seg;
         document.getElementById('pf-stat-following').textContent = sig;
       }
