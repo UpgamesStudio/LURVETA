@@ -3827,7 +3827,7 @@ async function pfLoadEconomia() {
       if (newSaldo >= 100) setTimeout(() => { saldoEl.textContent = '🪙 ' + Math.floor(newSaldo).toLocaleString('es-CO'); }, 850);   // igual que la cabecera (sin redondear hacia arriba)
       const fx = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
       fx('eco-retirables', (uc.ganadas || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }));
-      fx('eco-retirables-usd', `(≈ US${(d.saldo || 0).toFixed(2)})`);
+      fx('eco-retirables-usd', `(≈ US$${(d.saldo || 0).toFixed(2)})`);
       fx('eco-monedas', (uc.compradas || 0).toLocaleString('es-CO'));
       fx('eco-retenido', (uc.retenidas || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }));
       ecoPintarRetencion(uc.retenidas || 0, d.retencion);
