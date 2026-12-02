@@ -27,6 +27,7 @@ const CursoSchema = new Schema({
     prueba:      { type: Boolean, default: false },   // contenido de prueba: solo en desarrollo o para el equipo
     orden:       { type: Number, default: 0 },
     version:     { type: Number, default: 0 },        // versiones publicadas
+    publicacionId: { type: String, default: '' },     // apunta a una generación inmutable completa
     publicadoEn: { type: Date, default: null },
     b:           { type: Mixed, default: {} },
     p:           { type: Mixed, default: null },
@@ -55,6 +56,18 @@ const LeccionSchema = new Schema({
 }, { collection: 'academy_lecciones', minimize: false });
 LeccionSchema.index({ cursoId: 1, clave: 1 }, { unique: true });
 LeccionSchema.index({ cursoId: 1, moduloClave: 1 });
+
+// Generaciones inmutables: una fila por módulo/sesión evita el límite de 16 MB por curso.
+const PublicacionSchema = new Schema({
+    cursoId: { type: Schema.Types.ObjectId, required: true },
+    publicacionId: { type: String, required: true },
+    tipo: { type: String, enum: ['modulo', 'leccion'], required: true },
+    clave: { type: String, required: true },
+    moduloClave: { type: String, default: '' },
+    p: { type: Mixed, required: true },
+    fecha: { type: Date, default: Date.now }
+}, { collection: 'academy_publicaciones', minimize: false });
+PublicacionSchema.index({ cursoId: 1, publicacionId: 1, tipo: 1, clave: 1 }, { unique: true });
 
 // Archivos multimedia (audio, video, subtítulos, imágenes). Los bytes viven en GridFS
 // (bucket academy_media) o en Cloudinary privado; nunca hay un enlace público permanente.
@@ -185,6 +198,7 @@ const IncidenciaSchema = new Schema({
 
 module.exports = {
     Curso: modelo('AcademyCurso', CursoSchema),
+    Publicacion: modelo('AcademyPublicacion', PublicacionSchema),
     Modulo: modelo('AcademyModulo', ModuloSchema),
     Leccion: modelo('AcademyLeccion', LeccionSchema),
     Media: modelo('AcademyMedia', MediaSchema),
