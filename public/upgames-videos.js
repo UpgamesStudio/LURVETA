@@ -40,7 +40,8 @@
   };
 
   let raiz, lista, slides = [], base = [], orden = 'parati', activo = -1, abierto = false, sonido = true, ultimoVideo = '';
-  let musicaSonaba = false, io = null, siguiendo = new Map();
+  let musicaSonaba = false, io = null, siguiendo = new Map(), rondaPendiente = [], versionApertura = 0;
+  const MAX_SLIDES = 48, LOTE = 12;
   // Abierto al cargar la página (?v=, ?id= de un video o ?tab=videos): al cerrar se vuelve a la página de origen
   const qIni = new URLSearchParams(location.search);
   let desdeUrl = qIni.has('v') || qIni.has('id') || qIni.get('tab') === 'videos', volverAfuera = false;
@@ -90,7 +91,7 @@
     $('.ugv-com-x', raiz).onclick = () => comentarios(false);
     $('.ugv-com-in', raiz).onsubmit = e => { e.preventDefault(); comentar(); };
     io = new IntersectionObserver(ents => {
-      ents.forEach(en => { if (en.isIntersecting && en.intersectionRatio >= .6) activar(+en.target.dataset.i); });
+      ents.forEach(en => { const i = +en.target.dataset.i; if (abierto && slides[i]?.el === en.target && en.isIntersecting && en.intersectionRatio >= .6) activar(i); });
     }, { root: lista, threshold: [.6] });
     lista.addEventListener('scroll', () => { if (activo >= slides.length - 3) agregarRonda(); }, { passive: true });
     document.addEventListener('keydown', e => {
@@ -111,7 +112,7 @@
     let todos = (typeof todosLosItems !== 'undefined' && Array.isArray(todosLosItems) ? todosLosItems : []).filter(i => i && i.category === 'Video');
     try {
       const r = await fetch(`${API}/items?categoria=Video`);
-      if (r.ok) { const d = await r.json(); const m = new Map(todos.map(i => [i._id, i])); (Array.isArray(d) ? d : []).forEach(i => { if (i.category === 'Video' && !m.has(i._id)) m.set(i._id, i); }); todos = [...m.values()]; }
+      if (r.ok) { const d = await r.json(); if (Array.isArray(d)) todos = d.filter(i => i && i.category === 'Video'); }
     } catch (_) {}
     return todos.filter(i => i.link && (esYT(i) || esArchivo(i)));
   }
@@ -129,11 +130,24 @@
   }
   function agregarRonda() {
     if (!base.length) return;
-    let ronda = mezclar(base);
-    const ult = slides[slides.length - 1]?.item;
-    if (ult && ronda.length > 1 && ronda[0]._id === ult._id) ronda.push(ronda.shift());   // nunca el mismo video dos veces seguidas
-    if (orden === 'populares' && slides.length) ronda = mezclar(base).sort(() => Math.random() - .5);   // tras la primera ronda, mezcla
-    ronda.forEach(it => crearSlide(it));
+    // Conserva una ventana acotada, compensando la posición al quitar slides viejos.
+    if (slides.length >= MAX_SLIDES && activo > 24) {
+      const n = activo - 24, actual = slides[activo], offset = actual.el.offsetTop, top = lista.scrollTop;
+      for (const s of slides.splice(0, n)) { io.unobserve(s.el); descargar(s); s.el.remove(); }
+      activo -= n; slides.forEach((s, k) => s.el.dataset.i = k);
+      lista.scrollTop = Math.max(0, top - (offset - actual.el.offsetTop));
+    }
+    const cupo = Math.min(LOTE, MAX_SLIDES - slides.length);
+    if (cupo <= 0 || slides.length - activo > LOTE) return;
+    for (let n = 0; n < cupo; n++) {
+      if (!rondaPendiente.length) {
+        rondaPendiente = mezclar(base);
+        if (orden === 'populares' && slides.length) rondaPendiente = rondaPendiente.sort(() => Math.random() - .5);
+        const ult = slides.at(-1)?.item;
+        if (ult && rondaPendiente.length > 1 && rondaPendiente[0]._id === ult._id) rondaPendiente.push(rondaPendiente.shift());
+      }
+      crearSlide(rondaPendiente.shift());
+    }
   }
 
   /* ── Slides ── */
@@ -249,7 +263,7 @@
   }
 
   function activar(i) {
-    if (i === activo || !slides[i]) return;
+    if (!abierto || i === activo || !slides[i]) return;
     const prev = slides[activo];
     if (prev) { pausar(prev); prev.el.classList.remove('activo'); if (prev.video) prev.video.currentTime = 0; }
     activo = i;
@@ -433,17 +447,20 @@
     if (desdeUrl) { desdeUrl = false; volverAfuera = !!window.LurvetaRetorno?.tieneOrigen(); }
     if (!abierto) { try { history.pushState({ ugv: 1 }, ''); } catch (_) {} }
     abierto = true;
+    const version = ++versionApertura;
     try { sonido = localStorage.getItem('ugv_son') !== '0'; } catch (_) {}
     $('.ugv-son ion-icon', raiz).setAttribute('name', sonido ? 'volume-high' : 'volume-mute');
     musicaSonaba = !!window.UGMusica?.sonando; if (musicaSonaba) window.UGMusica.pausar(.5);
     document.documentElement.classList.add('ugv-abierto');
     raiz.classList.add('on');
-    if (!base.length) { lista.innerHTML = '<div class="ugv-carga"><span></span>Cargando videos…</div>'; base = await cargarVideos(); }
-    if (abierto) reiniciar(inicioId || ultimoVideo);
+    if (!base.length) lista.innerHTML = '<div class="ugv-carga"><span></span>Cargando videos…</div>';
+    const nueva = await cargarVideos();
+    if (!abierto || version !== versionApertura) return;
+    base = nueva; reiniciar(inicioId || ultimoVideo);
   }
   function reiniciar(inicioId) {
     slides.forEach(s => { io.unobserve(s.el); descargar(s); });
-    slides = []; activo = -1; lista.innerHTML = '';
+    slides = []; rondaPendiente = []; activo = -1; lista.innerHTML = '';
     if (!base.length) { lista.innerHTML = '<div class="ugv-carga">Todavía no hay videos. ¡Sube el primero desde tu perfil!</div>'; return; }
     const ini = inicioId && base.find(i => i._id === inicioId);
     if (ini) crearSlide(ini);
@@ -455,7 +472,7 @@
   function cerrar(desdeAtras) {
     if (!abierto) return;
     ultimoVideo = slides[activo]?.item?._id || ultimoVideo;
-    abierto = false;
+    abierto = false; ++versionApertura;
     slides.forEach(pausar);
     raiz.classList.remove('on', 'com-on', 'menu-on');
     document.documentElement.classList.remove('ugv-abierto');

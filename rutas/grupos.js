@@ -42,6 +42,7 @@
 
 const mongoose = require('mongoose');
 const crypto = require('crypto');
+const SyncChat = require('../modulos/syncChat');
 
 const REACCIONES = ['❤️', '😂', '😮', '😢', '👍', '🔥'];
 const PAGINA = 40, MAX_MIEMBROS = 5000, MAX_GRUPOS_POR_USUARIO = 80;
@@ -356,11 +357,12 @@ function registrar(app, deps) {
     app.get('/grupos/:id/mensajes', verificarToken, async (req, res) => {
         try {
             const g = await cargar(req, res, { campos: 'miembros fijado tipo adultos soloAdmins suspendido nombre' }); if (!g) return;
-            const cursor = Date.now(), desde = Number(req.query.desde) || 0, antes = Number(req.query.antes) || 0;
+            let cursor = Date.now(), pagina = null;
+            const desde = Number(req.query.desde) || 0, antes = Number(req.query.antes) || 0;
             let mensajes, hayMas = false;
             if (desde) {
-                const d = new Date(desde - 1500);
-                mensajes = await GMensaje.find({ grupo: g._id, $or: [{ fecha: { $gt: d } }, { actualizado: { $gt: d } }] }).sort({ fecha: 1 }).limit(300).lean();
+                const lote = await SyncChat.cambios(GMensaje, { grupo: g._id }, req.query, cursor);
+                mensajes = lote.mensajes; cursor = lote.cursor; pagina = lote.pagina;
             } else {
                 const f = antes ? { grupo: g._id, fecha: { $lt: new Date(antes) } } : { grupo: g._id };
                 const filas = await GMensaje.find(f).sort({ fecha: -1 }).limit(PAGINA + 1).lean();
@@ -373,7 +375,7 @@ function registrar(app, deps) {
             const us = autores.length ? await Usuario.find({ usuario: { $in: autores } }).select('usuario avatar verificadoNivel').lean() : [];
             const esc = escribiendo.get(String(g._id));
             const tecleando = esc ? [...esc].filter(([u, t]) => u !== req.usuario && cursor - t < 6000).map(([u]) => u).slice(0, 3) : [];
-            ok(res, { mensajes: mensajes.map(serial), hayMas, cursor, escribiendo: tecleando, fijado: g.fijado?.id ? g.fijado : null,
+            ok(res, { mensajes: mensajes.map(serial), hayMas, cursor, pagina, escribiendo: tecleando, fijado: g.fijado?.id ? g.fijado : null,
                 autores: Object.fromEntries(us.map(u => [u.usuario, { avatar: u.avatar || '', v: u.verificadoNivel || 0 }])) });
         } catch (e) { logger.error(`grupos mensajes: ${e.message}`); err(res, 500, 'Error interno'); }
     });

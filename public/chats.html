@@ -193,7 +193,7 @@ const S = {
   convs: [], filter: 'todos', q: '',
   contact: null, info: null,        // contacto abierto y su relación
   msgs: new Map(), order: [],        // mensajes por id + orden
-  cursor: 0, hayMas: false, loadingOlder: false,
+  cursor: 0, pagina: null, pollToken: null, hayMas: false, loadingOlder: false,
   reply: null, edit: null, pendingImg: null,
   unseenBelow: 0, poll: null, listPoll: null, typingSent: 0,
   hits: [], hitIdx: -1, contactos: null,
@@ -674,11 +674,14 @@ $('msgs').addEventListener('scroll', () => {
 /* ── Polling (solo con la pestaña visible) ───────────── */
 async function pollMsgs() {
   const user = S.contact;
-  if (!user || document.hidden) return;
+  if (!user || document.hidden || S.pollToken) return;
+  const token = S.pollToken = Symbol(), kind = S.kind;
   try {
-    const d = await api(EP.msgs(`?desde=${S.cursor}`));
-    if (S.contact !== user) return;
-    S.cursor = d.cursor;
+    const qs = new URLSearchParams({ desde: String(S.cursor), ...(S.pagina || {}) });
+    const d = await api(EP.msgs(`?${qs}`));
+    if (S.pollToken !== token || S.contact !== user || S.kind !== kind) return;
+    S.pagina = d.pagina || null;
+    if (!S.pagina) S.cursor = d.cursor;
     if (d.autores) Object.assign(S.autores, d.autores);
     if (isG() && JSON.stringify(d.fijado || null) !== JSON.stringify(S.fijado || null)) paintPin(d.fijado);
     const abajo = nearBottom();
@@ -698,7 +701,7 @@ async function pollMsgs() {
     $('typing').innerHTML = '<i></i><i></i><i></i>' + (isG() && hay ? `<small>@${esc(esc2[0])}</small>` : '');
     paintStatus(esc2);
     if (hay && abajo) $('msgs').scrollTop = $('msgs').scrollHeight;
-  } catch (_) {}
+  } catch (_) {} finally { if (S.pollToken === token) S.pollToken = null; }
 }
 async function refreshInfo() {
   if (!S.contact || document.hidden) return;
@@ -707,7 +710,7 @@ async function refreshInfo() {
 }
 let infoTick = 0;
 function startPoll() { stopPoll(); S.poll = setInterval(() => { pollMsgs(); if (++infoTick % 10 === 0) refreshInfo(); }, 2500); }
-function stopPoll() { if (S.poll) clearInterval(S.poll); S.poll = null; }
+function stopPoll() { if (S.poll) clearInterval(S.poll); S.poll = null; S.pollToken = null; S.pagina = null; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollMsgs(); loadConvs(); loadGroups(); } });
 
 /* ── Enviar / editar ─────────────────────────────────── */
