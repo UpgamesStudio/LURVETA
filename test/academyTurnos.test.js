@@ -79,15 +79,15 @@ test('XP derivados del progreso real (sin saldo aparte) y logros', () => {
 // ── calcular() con modelos en memoria: escenarios de conversión que señaló la auditoría ──
 async function conModelos() {
     const DIA = 864e5, ahora = Date.now(), hace = d => new Date(ahora - d * DIA);
-    const q = arr => ({ select() { return this; }, sort() { return this; }, lean: async () => arr, catch() { return this; } });
+    const q = arr => { let resultado = arr; return { select() { return this; }, sort() { return this; }, limit(n) { resultado = resultado.slice(0, n); return this; }, lean: async () => resultado, catch() { return this; } }; };
     const filtra = (arr, f) => arr.filter(x => Object.entries(f).every(([k, v]) => {
+        if (k === '$or') return v.some(o => filtra([x], o).length);
         if (v && typeof v === 'object' && !(v instanceof Date)) {
-            if ('$in' in v) return v.$in.includes(x[k]);
+            if ('$in' in v) return v.$in.includes(x[k]) || (x[k] === undefined && v.$in.includes(null));
             if ('$ne' in v) return x[k] !== v.$ne;
             if ('$gte' in v) return new Date(x[k]) >= v.$gte && new Date(x[k]) <= v.$lte;
             return true;
         }
-        if (k === '$or') return v.some(o => filtra([x], o).length);
         return String(x[k]) === String(v);
     }));
     const lecs = ['a', 'b', 'c', 'd'].map((c, i) => ({ clave: c, moduloClave: 'm1', p: { titulo: c.toUpperCase(), bloques: [] } }));
@@ -96,7 +96,7 @@ async function conModelos() {
     const progs = [prog('reembolsado', 20), prog('premiumInicio', 20), prog('premiumDespues', 20), prog('compro', 20), prog('directo', 10), prog('gratis', 20)];
     const compra = (usuario, d, estado, extra = []) => ({ usuario, cursoId: 'C', estado, origen: 'compra', fecha: hace(d), cambios: [{ estado: 'activa', nota: 'compra', fecha: hace(d) }, ...extra] });
     const adqs = [compra('reembolsado', 15, 'reembolsada', [{ estado: 'reembolsada', fecha: hace(14) }]), compra('compro', 15, 'activa'), compra('directo', 12, 'activa')];
-    const plan = (usuario, d) => ({ tipo: 'plan', usuario, planId: 'pase30', estado: 'completada', fecha: hace(d) });
+    const plan = (usuario, d) => ({ tipo: 'plan', usuario, planId: 'pase30', planDias: 30, planAcademy: true, acreditada: true, destinatario: '', estado: 'completada', fecha: hace(d) });
     const tx = [{ tipo: 'curso', planId: 'curso:py', usuario: 'compro', monedas: 650, estado: 'completada', fecha: hace(15) }, { tipo: 'curso', planId: 'curso:py', usuario: 'reembolsado', monedas: 650, estado: 'revertida', fecha: hace(15) }, { tipo: 'curso', planId: 'curso:py', usuario: 'directo', monedas: 650, estado: 'completada', fecha: hace(12) }, plan('premiumInicio', 25), plan('premiumDespues', 10)];
     const usuarios = [{ usuario: 'premiumInicio', academyHasta: new Date(ahora + 5 * DIA) }, { usuario: 'premiumDespues', academyHasta: new Date(ahora + 20 * DIA) }];
     const M = { Curso: { findOne: () => q(curso) }, Adquisicion: { find: f => q(filtra(adqs, f)) }, Progreso: { find: f => q(filtra(progs, f)) }, Intento: { find: () => q([]) } };
