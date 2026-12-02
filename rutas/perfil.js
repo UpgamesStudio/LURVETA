@@ -200,23 +200,30 @@ app.put('/usuarios/update-bio', [verificarToken, body('bio').isLength({ max: 200
  * misiones. Antes faltaban pagos y transacciones: el dinero retenido de regalos se
  * liberaba al nombre viejo y se perdía.
  */
-async function cascadaNombre(oldName, newName) {
-    const tareas = [];
+async function cascadaNombre(oldName, newName, session) {
+    const certificados = require('../modulos/academy/certificados');
     for (const [nombre, M] of Object.entries(mongoose.models)) {
         if (nombre === 'Usuario') continue;
-        for (const campo of ['usuario', 'destinatario', 'creador', 'emisor', 'de', 'para']) {
-            const t = M.schema.path(campo);
-            if (t && t.instance === 'String') tareas.push(M.updateMany({ [campo]: oldName }, { $set: { [campo]: newName } }));
+        if (nombre === 'AcademyCertificado') {
+            const cs = await M.find({ usuario: oldName }).session(session).lean();
+            for (const c of cs) {
+                const firma = certificados.renombrar(c, newName);
+                await M.updateOne({ _id: c._id }, { $set: { usuario: newName, ...(firma ? { firma } : {}) } }, { session });
+            }
+            continue;
         }
+        for (const campo of ['usuario', 'destinatario', 'creador', 'emisor', 'de', 'para', 'dueno']) {
+            const t = M.schema.path(campo);
+            if (t && t.instance === 'String') await M.updateMany({ [campo]: oldName }, { $set: { [campo]: newName } }, { session });
+        }
+        if (M.schema.path('miembros.u')) await M.updateMany({ 'miembros.u': oldName }, { $set: { 'miembros.$[m].u': newName } }, { session, arrayFilters: [{ 'm.u': oldName }] });
     }
-    tareas.push(mongoose.connection.collection('misiones_progreso').updateMany({ usuario: oldName }, { $set: { usuario: newName } }));
-    tareas.push(mongoose.connection.collection('stats_items').updateMany({ autor: oldName }, { $set: { autor: newName } }));
-    tareas.push(Usuario.updateMany({ referidoPor: oldName }, { $set: { referidoPor: newName } }));
-    tareas.push(Usuario.updateMany({ listaSeguidores: oldName }, { $set: { 'listaSeguidores.$': newName } }));
-    tareas.push(Usuario.updateMany({ siguiendo: oldName }, { $set: { 'siguiendo.$': newName } }));
-    const r = await Promise.allSettled(tareas);
-    const fallos = r.filter(x => x.status === 'rejected');
-    if (fallos.length) logger.error(`[update-username] ${fallos.length} actualización(es) de la cascada fallaron: ${fallos[0].reason?.message}`);
+    await mongoose.connection.collection('misiones_progreso').updateMany({ usuario: oldName }, { $set: { usuario: newName } }, { session });
+    await mongoose.connection.collection('stats_items').updateMany({ autor: oldName }, { $set: { autor: newName } }, { session });
+    await Usuario.updateMany({ referidoPor: oldName }, { $set: { referidoPor: newName } }, { session });
+    for (const campo of ['listaSeguidores', 'siguiendo', 'bloqueados']) {
+        if (Usuario.schema.path(campo)) await Usuario.updateMany({ [campo]: oldName }, { $set: { [campo + '.$[v]']: newName } }, { session, arrayFilters: [{ v: oldName }] });
+    }
 }
 
 app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim().isLength({ min: 3, max: 20 }).matches(/^[a-z0-9_]+$/), body('password').notEmpty()], async (req, res) => {
@@ -234,7 +241,7 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
         const passOk = await bcrypt.compare(password, usuario.password);
         if (!passOk) return res.status(401).json({ success: false, error: 'Contraseña incorrecta' });
         // Antes de 30 días solo se puede pagando UpCoins (cambio inmediato)
-        let cobroNombre = null, precioNombre = 0;
+        let precioNombre = 0;
         if (usuario.lastUsernameChange) {
             const diffDays = (Date.now() - new Date(usuario.lastUsernameChange).getTime()) / (1000 * 60 * 60 * 24);
             if (diffDays < 30) {
@@ -247,25 +254,31 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
         }
         const existe = await Usuario.findOne({ usuario: newName }).select('_id').lean();
         if (existe) return res.status(409).json({ success: false, error: `El nombre @${newName} ya está en uso. Elige otro` });
-        if (precioNombre) {
-            cobroNombre = await UCmod.cobrar(Usuario, oldName, precioNombre);
-            if (!cobroNombre) return res.status(402).json({ success: false, error: await UCmod.motivoSinSaldo(Usuario, oldName, precioNombre) });
-        }
-        // Primero el usuario (el índice único frena una carrera); luego la cascada
-        try { await Usuario.updateOne({ usuario: oldName }, { $set: { usuario: newName, lastUsernameChange: new Date() } }); }
-        catch (e) { if (cobroNombre) await UCmod.devolver(Usuario, oldName, cobroNombre); throw e; }
-        await cascadaNombre(oldName, newName);
-        if (cobroNombre) {
-            mongoose.models.LiveTx?.create({ tipo: 'compra', usuario: newName, monedas: precioNombre, usd: Math.round(precioNombre * UCmod.UC_USD * 100) / 100, planId: 'nombre', metodo: 'upcoins', ref: `nombre:${oldName}:${newName}:${Date.now()}`, estado: 'completada' }).catch(() => {});
-        }
-        const nuevoToken = firmarToken({ ...usuario.toObject?.() ?? usuario, usuario: newName }, req);
+        const ref = 'nombre:' + crypto.randomBytes(16).toString('hex');
+        let actualizado;
+        // Cobro, identidad, historial y referencias se confirman juntos.
+        await mongoose.connection.transaction(async session => {
+            const actual = await Usuario.findOne({ _id: usuario._id, usuario: oldName, password: usuario.password }).session(session).lean();
+            if (!actual || (actual.sesionVer || 0) !== (usuario.sesionVer || 0)) throw Object.assign(new Error('Tu cuenta cambió. Inicia sesión de nuevo.'), { status: 409 });
+            if (await Usuario.exists({ usuario: newName }).session(session)) throw Object.assign(new Error('Ese nombre ya está en uso'), { status: 409 });
+            if (precioNombre && !(await UCmod.cobrar(Usuario, oldName, precioNombre, { session })))
+                throw Object.assign(new Error('Saldo insuficiente o cuenta restringida'), { status: 402 });
+            actualizado = await Usuario.findOneAndUpdate({ _id: actual._id, usuario: oldName },
+                { $set: { usuario: newName, lastUsernameChange: new Date() }, $inc: { sesionVer: 1 } }, { session, new: true }).lean();
+            if (!actualizado) throw Object.assign(new Error('La cuenta cambió durante la operación'), { status: 409 });
+            await cascadaNombre(oldName, newName, session);
+            if (precioNombre) await mongoose.models.LiveTx.create([{ tipo: 'compra', usuario: newName, monedas: precioNombre, usd: Math.round(precioNombre * UCmod.UC_USD * 100) / 100, planId: 'nombre', metodo: 'upcoins', ref, estado: 'completada', acreditada: true }], { session });
+        });
+        const nuevoToken = firmarToken(actualizado, req);
         logger.info(`[update-username] ${oldName} → ${newName} | Cascada completada`);
         res.json({ success: true, ...entregarSesion(req, res, nuevoToken, 'nuevoToken'), nuevoUsuario: newName });
     } catch (err) {
         const dup = mensajeDuplicado(err);
         if (dup) return res.status(409).json({ success: false, error: dup });
         logger.error(`Error en update-username: ${err.message}`);
-        res.status(500).json({ success: false, error: 'Error al actualizar nombre' });
+        if (err.status) return res.status(err.status).json({ success: false, error: err.message });
+        if (err.code === 20 || /Transaction numbers are only allowed|replica set/i.test(err.message)) return res.status(503).json({ success: false, error: 'El cambio de nombre no está disponible temporalmente. No se realizó el cobro.' });
+        res.status(500).json({ success: false, error: 'No se pudo confirmar el cambio de nombre' });
     }
 });
 

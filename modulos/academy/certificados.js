@@ -35,4 +35,10 @@ function verificar(c, env) {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-module.exports = { codigo, valido, firmar, verificar, AVISO };
+// Conserva la versión de firma en cambios de nombre autorizados.
+function renombrar(c, usuario, env) {
+    if (!verificar(c, env)) return null;
+    const actualizado = { ...c, usuario };
+    return String(c.firma).startsWith('v2.') ? firmar(actualizado, env) : firmarV1(actualizado, env);
+}
+module.exports = { codigo, valido, firmar, verificar, renombrar, AVISO };
