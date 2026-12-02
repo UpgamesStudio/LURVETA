@@ -35,7 +35,7 @@ function groqFalso() {
 (async () => {
     const groq = await groqFalso();
     console.log('\nLurveta Academy · integración');
-    const X = await levantar({ puerto: 10091, silencioso: true, env: { ACADEMY_MIN_SEG: '0', ACADEMY_FACTOR_SEG: '0', GROQ_API_KEY: 'gsk_prueba', GROQ_API_URL: groq.url, IA_GRATIS_DIA: '3', ACADEMY_COMPRAS_MIN: '60' } });
+    const X = await levantar({ puerto: 10091, silencioso: true, replica: true, env: { ACADEMY_MIN_SEG: '0', ACADEMY_FACTOR_SEG: '0', GROQ_API_KEY: 'gsk_prueba', GROQ_API_URL: groq.url, IA_GRATIS_DIA: '3', ACADEMY_COMPRAS_MIN: '60' } });
     const { pedir, tokens: T, admin } = X;
     const mongoose = require('mongoose');
     await mongoose.connect(X.uri);
@@ -400,6 +400,31 @@ function groqFalso() {
             assert.ok(r.d.cursos.length >= 3); assert.ok(r.d.ingresos.length >= 1); assert.ok(r.d.premiumAcademy >= 1);
             const e = await pedir(`/admin/academy/cursos/${PY}/estadisticas`, { admin });
             assert.ok(e.d.estudiantes >= 1 && e.d.porModulo.length === 20);
+        });
+        await test('directorio público: contadores sin exponer listas de relaciones', async () => {
+            const r = await pedir('/auth/users/public');
+            assert.strictEqual(r.status, 200);
+            assert.ok(Array.isArray(r.d) && r.d.length);
+            assert.ok(r.d.every(u => Number.isInteger(u.seguidoresCount) && Number.isInteger(u.siguiendoCount) && !('listaSeguidores' in u) && !('siguiendo' in u)));
+        });
+        await test('publicación por generación: todas las sesiones visibles pertenecen a la versión confirmada', async () => {
+            const c = await db.collection('academy_cursos').findOne({ slug: PY });
+            assert.ok(c.publicacionId);
+            const filas = db.collection('academy_publicaciones');
+            assert.strictEqual(await filas.countDocuments({ cursoId: c._id, publicacionId: c.publicacionId, tipo: 'modulo' }), 20);
+            assert.strictEqual(await filas.countDocuments({ cursoId: c._id, publicacionId: c.publicacionId, tipo: 'leccion' }), 120);
+        });
+        await test('cambio de nombre atómico: conserva saldo, compras y progreso de Academy', async () => {
+            const antes = await saldo('estudiante');
+            const n = await db.collection('academy_progreso').countDocuments({ usuario: 'estudiante' });
+            const a = await db.collection('academy_adquisiciones').countDocuments({ usuario: 'estudiante' });
+            assert.ok(n > 0 && a > 0);
+            const r = await pedir('/usuarios/update-username', { method: 'PUT', token: T.estudiante, body: { nuevoUsuario: 'estudiante_nuevo', password: 'Academy2026!' } });
+            assert.strictEqual(r.status, 200, JSON.stringify(r.d));
+            assert.strictEqual(await saldo('estudiante_nuevo'), antes);
+            assert.strictEqual(await db.collection('usuarios').countDocuments({ usuario: 'estudiante' }), 0);
+            assert.strictEqual(await db.collection('academy_progreso').countDocuments({ usuario: 'estudiante_nuevo' }), n);
+            assert.strictEqual(await db.collection('academy_adquisiciones').countDocuments({ usuario: 'estudiante_nuevo' }), a);
         });
     } finally {
         console.log(`\n${ok} bien · ${mal} mal`);
