@@ -757,12 +757,12 @@ window.pfxVista = pfxVista;
 function pfUpdateAvatarPreview() {
   const url = document.getElementById('pf-input-avatar-url').value;
   const prev = document.getElementById('pf-preview-avatar');
-  if(url) { prev.innerHTML=''; const pi=document.createElement('img'); pi.src=url; pi.alt='Avatar'; prev.appendChild(pi); }
+  if(PF_BANNER_RE.test(url.trim())) { prev.innerHTML=''; const pi=document.createElement('img'); pi.alt='Avatar'; pi.onerror=()=>{ if(prev.firstChild===pi) prev.innerHTML='<ion-icon name="person"></ion-icon>'; }; pi.src=url.trim(); prev.appendChild(pi); }
   else prev.innerHTML='<ion-icon name="person"></ion-icon>';
 }
 async function pfSaveAvatar() {
   const url = document.getElementById('pf-input-avatar-url').value.trim();
-  if(!url) { toast('⚠️ Ingresa una URL de avatar'); return; }
+  if(!PF_BANNER_RE.test(url)) { toast('⚠️ Ingresa una URL HTTPS de avatar válida'); return; }
   try {
     const _avatarToken = LS.get('token');
     const res = await fetch(`${PF_API}/usuarios/update-avatar`,{
@@ -770,13 +770,13 @@ async function pfSaveAvatar() {
       headers:{'Content-Type':'application/json','Authorization':`Bearer ${_avatarToken}`},
       body: JSON.stringify({ nuevaFoto:url })
     });
-    if(res.ok) {
+    const d = await res.json().catch(() => ({}));
+    if(res.ok && d.success) {
       toast('✅ Avatar actualizado');
-      const img = document.getElementById('pf-avatar-img');
-      img.src=url; img.style.display='block';
-      document.getElementById('pf-avatar-icon').style.display='none';
+      pfInvalidarPerfil();
+      pfMostrarAvatar(d.avatar || url);
       pfCloseSettings();
-    } else { const d = await res.json().catch(() => ({})); toast('❌ ' + (d.error || 'Error al actualizar avatar')); }
+    } else { toast('❌ ' + (d.error || 'Error al actualizar avatar')); }
   } catch(e) { toast('❌ Error de conexión'); }
 }
 

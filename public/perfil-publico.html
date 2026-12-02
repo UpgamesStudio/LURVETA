@@ -232,7 +232,7 @@ a { text-decoration: none; color: inherit; }
 
     <!-- ── TOP BAR ── -->
     <header class="top-bar" id="top-bar">
-        <a href="/" class="tb-btn" id="btn-volver" aria-label="Volver"><ion-icon name="arrow-back"></ion-icon></a>
+        <a href="/public/biblioteca.html" class="tb-btn" id="btn-volver" aria-label="Volver"><ion-icon name="arrow-back"></ion-icon></a>
         <div class="top-bar-logo"><span class="up">LUR</span>VETA</div>
         <div class="tb-title"><b id="tb-nombre"></b><small id="tb-sub"></small></div>
         <button type="button" class="tb-btn" onclick="compartirPerfil()" aria-label="Compartir perfil"><ion-icon name="share-social-outline"></ion-icon></button>
@@ -242,7 +242,7 @@ a { text-decoration: none; color: inherit; }
     <section class="profile-hero">
         <div class="pp-amb" id="pp-amb" aria-hidden="true"></div>
         <div class="hero-cover" id="hero-cover">
-            <a class="hero-cover-edit" id="hero-cover-edit" href="/?ajustes=portada">
+            <a class="hero-cover-edit" id="hero-cover-edit" href="/public/biblioteca.html?ajustes=portada">
                 <ion-icon name="camera-outline"></ion-icon> Editar portada
             </a>
         </div>
@@ -488,6 +488,7 @@ a { text-decoration: none; color: inherit; }
                 const avatarIcon = document.getElementById('avatar-icon');
                 
                 if (user.avatar && user.avatar.trim() !== '') {
+                    avatarImg.onerror = () => { avatarImg.style.display = 'none'; avatarIcon.textContent = String(user.usuario || '?').charAt(0).toUpperCase(); avatarIcon.style.display = 'block'; };
                     avatarImg.src = cldOpt(user.avatar, 'c_fill,g_face,w_400,h_400,q_auto,f_auto');
                     avatarImg.style.display = 'block';
                     avatarIcon.style.display = 'none';
