@@ -1899,7 +1899,7 @@
 <script src="upgames-ranking.js?v=20261108c"></script>
 <script src="upgames-ux.js?v=20261114a"></script>
 <script src="./upgames-blog-imagen.js"></script>
-<script src="script.js?v=f2d5aaec03"></script>
+<script src="script.js?v=7e5f412b53"></script>
 <script src="upgames-publicar.js?v=20261108a"></script>
 <script src="upgames-extras.js?v=20261129a"></script>
 <script src="upgames-social.js?v=20261120a"></script>
@@ -2142,7 +2142,8 @@ async function pfSaveSocialLinks() {
       body: JSON.stringify({ socialLinks: links })
     });
     const data = await res.json();
-    if (!data.success) { showToast(data.error || 'Error al guardar links', 'error'); return; }
+    if (!res.ok || !data.success) { showToast(data.error || 'Error al guardar links', 'error'); return; }
+    pfInvalidarPerfil();
     pfSetMeta({ socialLinks: links });
     pfRenderSocialLinks(links);
     showToast('¡Links guardados!', 'success');
@@ -2232,13 +2233,14 @@ async function pfRunRepair() {
 function pfRenderSocialLinks(links) {
   const row = document.getElementById('pf-social-links-row');
   if (!row) return;
-  if (!links || links.length === 0) { row.innerHTML = ''; return; }
+  if (!Array.isArray(links) || links.length === 0) { row.innerHTML = ''; return; }
   const MAX_DISPLAY = 4;
   const shown = links.slice(0, MAX_DISPLAY);
   row.innerHTML = shown.map(url => {
-    const plat = pfDetectPlatform(url);
-    if (!plat) return '';
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer"
+    let u; try { u = new URL(url); } catch (_) { return ''; }
+    if (!/^https?:$/.test(u.protocol) || u.username || u.password) return '';
+    const plat = pfDetectPlatform(u.hostname) || { color: 'var(--txt2)', label: 'Enlace', icon: 'link-outline' };
+    return `<a href="${u.href.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}" target="_blank" rel="noopener noreferrer"
                class="pf-social-icon-btn"
                style="color:${plat.color}"
                title="${plat.label}">

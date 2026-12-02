@@ -14,7 +14,7 @@ function pfApplyBanner(url) {
   const amb = document.getElementById('pf-amb'); if (amb) amb.style.backgroundImage = ok ? pfCssUrl(cldOpt(url, 'c_limit,w_480,q_auto,f_auto')) : '';
   if (prev)  { prev.style.backgroundImage  = ok ? pfCssUrl(shown) : ''; prev.classList.toggle('has-banner', !!ok); }
   if (rm) rm.style.display = ok ? '' : 'none';
-  if (inp && ok) inp.value = url;
+  if (inp) inp.value = ok ? url : '';
 }
 function pfPreviewBanner(url) {
   const prev = document.getElementById('pf-preview-banner');
@@ -35,6 +35,7 @@ async function pfSaveBanner(url) {
     });
     const d = await res.json().catch(() => ({}));
     if (!res.ok || !d.success) { toast('❌ ' + (d.error || 'No se pudo guardar la portada')); return; }
+    pfInvalidarPerfil();
     pfApplyBanner(d.banner || '');
     if (!d.banner) { const inp = document.getElementById('pf-input-banner-url'); if (inp) inp.value = ''; }
     toast(d.banner ? '✅ Portada actualizada' : '🗑️ Portada eliminada');
@@ -88,9 +89,6 @@ async function pfUploadAvatar() {
     const url = await pfImageUpload({ aspect: 1, transform: CLD_AVATAR, folder: 'avatars' });
     if(!url) return;                        // el usuario cerró el widget
     const data = { success: true, url };
-    // preview
-    const prev = document.getElementById('pf-preview-avatar');
-    if(prev) prev.innerHTML = `<img src="${ugEsc(data.url)}" alt="Avatar">`;
     if(btn) { btn.innerHTML = '<ion-icon name="sync-outline" style="animation:spin .8s linear infinite"></ion-icon> Guardando...'; btn.disabled = true; }
     // guardar en backend
     const token = LS.get('token');
@@ -99,12 +97,11 @@ async function pfUploadAvatar() {
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify({ nuevaFoto: data.url })
     });
-    if(res.ok) {
+    const guardado = await res.json().catch(() => ({}));
+    if(res.ok && guardado.success) {
       toast('✅ Foto de perfil actualizada');
-      const img = document.getElementById('pf-avatar-img');
-      if(img){ img.src = data.url; img.style.display = 'block'; }
-      const icon = document.getElementById('pf-avatar-icon');
-      if(icon) icon.style.display = 'none';
+      pfInvalidarPerfil();
+      pfMostrarAvatar(guardado.avatar || data.url);
       pfCloseSettings();
     } else toast('❌ Error al guardar avatar');
   } catch(e) {
@@ -193,7 +190,7 @@ async function pfOpenEditVideoThumbWidget() {
 }
 async function pfSaveBio() {
   const bio = document.getElementById('pf-input-bio').value.trim();
-  if(!bio) { toast('⚠️ La bio no puede estar vacía'); return; }
+  if(bio.length > 200) { toast('⚠️ Máximo 200 caracteres'); return; }
   try {
     const _bioToken = LS.get('token');
     const res = await fetch(`${PF_API}/usuarios/update-bio`,{
@@ -203,7 +200,8 @@ async function pfSaveBio() {
     });
     if(res.ok) {
       toast('✅ Bio actualizada');
-      document.getElementById('pf-bio').textContent = bio;
+      pfInvalidarPerfil();
+      pfMostrarBio(bio);
       pfCloseSettings();
     } else toast('❌ Error al actualizar bio');
   } catch(e) { toast('❌ Error de conexión'); }

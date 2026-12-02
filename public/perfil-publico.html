@@ -362,7 +362,7 @@ a { text-decoration: none; color: inherit; }
             const box = document.getElementById('pp-social'); if (!box) return;
             box.innerHTML = (Array.isArray(links) ? links : []).slice(0, 4).map(raw => {
                 let url; try { url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch (_) { return ''; }
-                if (!/^https?:$/.test(url.protocol)) return '';
+                if (!/^https?:$/.test(url.protocol) || url.username || url.password || !/^https?:\/\//i.test(raw)) return '';
                 const host = url.hostname.toLowerCase().replace(/^www\./, '');
                 const r = PP_REDES.find(x => x.m.some(m => host === m || host.endsWith('.' + m))) || { i: 'link-outline', c: 'var(--txt2)', l: host };
                 return `<a href="${ppEsc(url.href)}" target="_blank" rel="noopener nofollow ugc" style="color:${r.c}" title="${ppEsc(r.l)}" aria-label="${ppEsc(r.l)}"><ion-icon name="${r.i}"></ion-icon></a>`;
@@ -481,7 +481,7 @@ a { text-decoration: none; color: inherit; }
                 // Badge de verificación
                 if (user.verificadoNivel > 0) {
                     document.getElementById('verificado-badge').innerHTML = getVerificadoBadge(user.verificadoNivel);
-                }
+                } else document.getElementById('verificado-badge').innerHTML = '';
 
                 // Avatar
                 const avatarImg = document.getElementById('avatar-img');
@@ -494,6 +494,7 @@ a { text-decoration: none; color: inherit; }
                 } else {
                     avatarIcon.textContent = String(user.usuario || '?').charAt(0).toUpperCase();
                     avatarIcon.style.display = 'block';
+                    avatarImg.removeAttribute('src');
                     avatarImg.style.display = 'none';
                 }
 
@@ -676,7 +677,7 @@ a { text-decoration: none; color: inherit; }
             if (usuarioActual && usuarioActual.toLowerCase() === usuarioViendo.toLowerCase()) {
                 btnSeguir.innerHTML = `<ion-icon name="create-outline"></ion-icon> Editar perfil`;
                 btnSeguir.className = 'btn-seguir btn-siguiendo';
-                btnSeguir.onclick = () => { location.href = '/?ajustes=avatar'; };
+                btnSeguir.onclick = () => { location.href = '/public/biblioteca.html?ajustes=avatar'; };
                 return;
             }
 
@@ -835,7 +836,7 @@ a { text-decoration: none; color: inherit; }
                         <ion-icon name="alert-circle-outline" style="color:var(--danger);opacity:1;"></ion-icon>
                         <h3>${titulo}</h3>
                         <p>${mensaje}</p>
-                        <button class="btn-volver-inicio" onclick="location.href='/'">
+                        <button class="btn-volver-inicio" onclick="location.href='/public/biblioteca.html'">
                             <ion-icon name="arrow-back-outline"></ion-icon>
                             Volver al inicio
                         </button>

@@ -2162,6 +2162,23 @@ const PF_API = window.UG_CONFIG?.API_URL || "https://upgames-production.up.railw
 let pfUser = null;
 let pfInitialized = false;
 let pfCurrentEditId = null;
+let pfPerfilSolicitud = 0;
+function pfInvalidarPerfil() { ++pfPerfilSolicitud; }
+function pfMostrarAvatar(url) {
+  const valor = typeof url === 'string' ? url.trim() : '';
+  const img = document.getElementById('pf-avatar-img'), ico = document.getElementById('pf-avatar-icon');
+  if (img) { img.onerror = () => { img.style.display = 'none'; if (ico) ico.style.display = ''; }; if (valor) img.src = cldOpt(valor, CLD_AVATAR); else img.removeAttribute('src'); img.style.display = valor ? 'block' : 'none'; }
+  if (ico) ico.style.display = valor ? 'none' : '';
+  const inp = document.getElementById('pf-input-avatar-url'); if (inp) inp.value = valor;
+  const prev = document.getElementById('pf-preview-avatar');
+  if (prev) { prev.innerHTML = '<ion-icon name="person"></ion-icon>'; if (valor) { const pi = document.createElement('img'); pi.alt = 'Avatar'; pi.onerror = () => { if (prev.firstChild === pi) prev.innerHTML = '<ion-icon name="person"></ion-icon>'; }; pi.src = valor; prev.replaceChildren(pi); } }
+}
+function pfMostrarBio(bio) {
+  const valor = typeof bio === 'string' ? bio : '';
+  const el = document.getElementById('pf-bio'); if (el) el.textContent = valor.trim() ? valor : 'Sin biografía';
+  const inp = document.getElementById('pf-input-bio'); if (inp) inp.value = valor;
+  const count = document.getElementById('pf-bio-count'); if (count) count.textContent = String(valor.length);
+}
 
 function pfInit(user) {
   pfUser = user;
@@ -2187,7 +2204,9 @@ function pfInit(user) {
 // ── Load user data (badge, bio, avatar, stats) ──
 async function pfLoadUserData() {
   if(!pfUser) return;
-  document.getElementById('pf-username').textContent = pfUser;
+  const usuario = pfUser, solicitud = ++pfPerfilSolicitud;
+  const vigente = () => solicitud === pfPerfilSolicitud && pfUser === usuario;
+  document.getElementById('pf-username').textContent = usuario;
   const hd = document.getElementById('pf-handle'); if (hd) hd.textContent = '@' + pfUser;
 
   try {
@@ -2195,8 +2214,11 @@ async function pfLoadUserData() {
     const res = await fetch(`${PF_API}/usuarios/perfil-publico/${encodeURIComponent(pfUser)}`);
     const pd  = await res.json();
     const ud  = pd && pd.usuario;
-    if(!ud) return;
+    if (!vigente()) return;
+    if (!res.ok || !ud) return;
     pfApplyBanner(ud.banner || '');
+    if (typeof pfSetMeta === 'function') pfSetMeta({ socialLinks: Array.isArray(ud.socialLinks) ? ud.socialLinks : [] });
+    if (typeof pfRenderSocialLinks === 'function') pfRenderSocialLinks(ud.socialLinks);
     // Píldoras bajo el nombre (v6): Premium y fecha de alta
     const pills = document.getElementById('pf-pills');
     if (pills) {
@@ -2204,7 +2226,8 @@ async function pfLoadUserData() {
       pills.innerHTML = [ud.premium ? '<span class="pf-pill oro">★ Premium</span>' : '', f.getTime() > 0 ? `<span class="pf-pill">Desde ${mes[f.getMonth()]} ${f.getFullYear()}</span>` : ''].join('');
     }
 
-    const nivel = ud.verificadoNivel || 0;
+    const nivel = Number(ud.verificadoNivel) || 0;
+    document.getElementById('pf-badge').innerHTML = '';
     if(nivel > 0) {
       const cls = ['','lv1','lv2','lv3'][nivel]||'lv3';
       const ico = nivel === 3 ? 'checkmark-done-circle-sharp' : 'checkmark-circle';
@@ -2212,27 +2235,16 @@ async function pfLoadUserData() {
         `<ion-icon name="${ico}" class="verificado-badge ${cls}" title="Verificado nivel ${nivel}"></ion-icon>`;
     }
 
-    if(ud.avatar && ud.avatar.trim()) {
-      const img = document.getElementById('pf-avatar-img');
-      const ico = document.getElementById('pf-avatar-icon');
-      img.src = cldOpt(ud.avatar, CLD_AVATAR); img.style.display='block'; ico.style.display='none';
-      const prev = document.getElementById('pf-preview-avatar');
-      if(prev) { prev.innerHTML=''; const pi=document.createElement('img'); pi.src=ud.avatar; pi.alt='Avatar'; prev.appendChild(pi); }
-      const inp = document.getElementById('pf-input-avatar-url');
-      if(inp) inp.value = ud.avatar;
-    }
-    if(ud.bio && ud.bio.trim()) {
-      document.getElementById('pf-bio').textContent = ud.bio;
-      const inp = document.getElementById('pf-input-bio');
-      if(inp) { inp.value = ud.bio; document.getElementById('pf-bio-count').textContent = ud.bio.length; }
-    }
+    pfMostrarAvatar(ud.avatar);
+    pfMostrarBio(ud.bio);
   } catch(e) { console.error('pfLoadUserData', e); }
 
   // Stats
   try {
-    const sr = await fetch(`${PF_API}/usuarios/stats-seguimiento/${pfUser}`);
+    const sr = await fetch(`${PF_API}/usuarios/stats-seguimiento/${encodeURIComponent(usuario)}`);
     if(sr.ok) {
       const sd = await sr.json();
+      if (!vigente()) return;
       if(sd.stats) {
         document.getElementById('pf-stat-followers').textContent = sd.stats.seguidores || 0;
         document.getElementById('pf-stat-following').textContent = sd.stats.siguiendo || 0;
@@ -2241,7 +2253,8 @@ async function pfLoadUserData() {
       // fallback
       const ur = await fetch(`${PF_API}/auth/users/public`);
       const us = await ur.json();
-      const uu = us.find(u => u.usuario === pfUser);
+      if (!vigente()) return;
+      const uu = Array.isArray(us) ? us.find(u => u.usuario === usuario) : null;
       if(uu) {
         const seg = uu.listaSeguidores ? uu.listaSeguidores.length : (uu.seguidores ? uu.seguidores.length : 0);
         const sig = uu.siguiendo ? uu.siguiendo.length : 0;
@@ -2260,6 +2273,7 @@ async function pfLoadUserData() {
       const gr = await fetch(`${PF_API}/gamification/profile/${encodeURIComponent(pfUser)}`, { headers: { Authorization: `Bearer ${token}` } });
       if(gr.ok) {
         const gd = await gr.json();
+        if (!vigente()) return;
         const g = gd.gamification || gd;
         if(g && g.nivel) {
           const xpEl = document.getElementById('pf-stat-xp');
@@ -2345,12 +2359,14 @@ function pfTogglePublish() { pfOpenPublish(); }
 async function pfChatBadge() {
   const el = document.getElementById('pf-chat-n');
   const token = LS.get('token');
-  if (!el || !token) return;
+  if (!el) return;
+  if (!token) { el.hidden = true; el.textContent = ''; return; }
   try {
     // Chats privados + grupos (si el servidor aún no tiene grupos, cuenta 0)
     const h = { headers: { Authorization: `Bearer ${token}` } };
     const [d, g] = await Promise.all([fetch(`${PF_API}/chat/no-leidos`, h), fetch(`${PF_API}/grupos/no-leidos`, h)].map(p => p.then(r => r.ok ? r.json() : null).catch(() => null)));
-    const n = (d && d.noLeidos || 0) + (g && g.noLeidos || 0);
+    if (LS.get('token') !== token) return;
+    const n = (Number(d?.noLeidos) || 0) + (Number(g?.noLeidos) || 0);
     el.textContent = n > 99 ? '99+' : n; el.hidden = !n;
   } catch (_) {}
 }
@@ -4566,7 +4582,7 @@ function pfApplyBanner(url) {
   const amb = document.getElementById('pf-amb'); if (amb) amb.style.backgroundImage = ok ? pfCssUrl(cldOpt(url, 'c_limit,w_480,q_auto,f_auto')) : '';
   if (prev)  { prev.style.backgroundImage  = ok ? pfCssUrl(shown) : ''; prev.classList.toggle('has-banner', !!ok); }
   if (rm) rm.style.display = ok ? '' : 'none';
-  if (inp && ok) inp.value = url;
+  if (inp) inp.value = ok ? url : '';
 }
 function pfPreviewBanner(url) {
   const prev = document.getElementById('pf-preview-banner');
@@ -4587,6 +4603,7 @@ async function pfSaveBanner(url) {
     });
     const d = await res.json().catch(() => ({}));
     if (!res.ok || !d.success) { toast('❌ ' + (d.error || 'No se pudo guardar la portada')); return; }
+    pfInvalidarPerfil();
     pfApplyBanner(d.banner || '');
     if (!d.banner) { const inp = document.getElementById('pf-input-banner-url'); if (inp) inp.value = ''; }
     toast(d.banner ? '✅ Portada actualizada' : '🗑️ Portada eliminada');
@@ -4640,9 +4657,6 @@ async function pfUploadAvatar() {
     const url = await pfImageUpload({ aspect: 1, transform: CLD_AVATAR, folder: 'avatars' });
     if(!url) return;                        // el usuario cerró el widget
     const data = { success: true, url };
-    // preview
-    const prev = document.getElementById('pf-preview-avatar');
-    if(prev) prev.innerHTML = `<img src="${ugEsc(data.url)}" alt="Avatar">`;
     if(btn) { btn.innerHTML = '<ion-icon name="sync-outline" style="animation:spin .8s linear infinite"></ion-icon> Guardando...'; btn.disabled = true; }
     // guardar en backend
     const token = LS.get('token');
@@ -4651,12 +4665,11 @@ async function pfUploadAvatar() {
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify({ nuevaFoto: data.url })
     });
-    if(res.ok) {
+    const guardado = await res.json().catch(() => ({}));
+    if(res.ok && guardado.success) {
       toast('✅ Foto de perfil actualizada');
-      const img = document.getElementById('pf-avatar-img');
-      if(img){ img.src = data.url; img.style.display = 'block'; }
-      const icon = document.getElementById('pf-avatar-icon');
-      if(icon) icon.style.display = 'none';
+      pfInvalidarPerfil();
+      pfMostrarAvatar(guardado.avatar || data.url);
       pfCloseSettings();
     } else toast('❌ Error al guardar avatar');
   } catch(e) {
@@ -4745,7 +4758,7 @@ async function pfOpenEditVideoThumbWidget() {
 }
 async function pfSaveBio() {
   const bio = document.getElementById('pf-input-bio').value.trim();
-  if(!bio) { toast('⚠️ La bio no puede estar vacía'); return; }
+  if(bio.length > 200) { toast('⚠️ Máximo 200 caracteres'); return; }
   try {
     const _bioToken = LS.get('token');
     const res = await fetch(`${PF_API}/usuarios/update-bio`,{
@@ -4755,7 +4768,8 @@ async function pfSaveBio() {
     });
     if(res.ok) {
       toast('✅ Bio actualizada');
-      document.getElementById('pf-bio').textContent = bio;
+      pfInvalidarPerfil();
+      pfMostrarBio(bio);
       pfCloseSettings();
     } else toast('❌ Error al actualizar bio');
   } catch(e) { toast('❌ Error de conexión'); }

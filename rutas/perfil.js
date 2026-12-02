@@ -184,7 +184,8 @@ app.get('/upload/sign', verificarToken, (req, res) => {
 
 app.put('/usuarios/update-bio', [verificarToken, body('bio').isLength({ max: 200 })], async (req, res) => {
     try {
-        await Usuario.updateOne({ usuario: req.usuario.toLowerCase() }, { $set: { bio: req.body.bio || '' } });
+        if (!validationResult(req).isEmpty() || typeof req.body.bio !== 'string') return res.status(400).json({ success: false, error: 'Biografía inválida (máximo 200 caracteres)' });
+        await Usuario.updateOne({ usuario: req.usuario.toLowerCase() }, { $set: { bio: req.body.bio.trim() } });
         res.json({ success: true });
     } catch (err) {
         logger.error(`Error en update-bio: ${err.message}`);
@@ -331,8 +332,7 @@ app.put('/usuarios/update-social-links', [verificarToken, body('socialLinks').is
     if (!errors.isEmpty()) return res.status(400).json({ success: false, error: 'Máximo 4 links permitidos' });
     try {
         const cleaned = (req.body.socialLinks || []).filter(l => typeof l === 'string' && l.trim().length > 0).map(l => l.trim()).slice(0, 4);
-        const urlRegex = /^https?:\/\/.+/i;
-        const invalid = cleaned.find(l => !urlRegex.test(l));
+        const invalid = cleaned.find(l => { try { const u = new URL(l); return !/^https?:\/\//i.test(l) || !/^https?:$/.test(u.protocol) || !!u.username || !!u.password || /[\s"'<>`\\]/.test(l) || l.length > 600; } catch (_) { return true; } });
         if (invalid) return res.status(400).json({ success: false, error: `URL inválida: ${invalid}` });
         await Usuario.updateOne({ usuario: req.usuario.toLowerCase() }, { $set: { socialLinks: cleaned } });
         res.json({ success: true });
