@@ -61,7 +61,7 @@ const silencio = { info() {}, warn() {}, error() {} };
             solicitudPagoCreacion: { type: mongoose.Schema.Types.Mixed, select: false }, suspendido: Boolean,
             // mismos campos (y select: false) que el esquema real de index.js
             retirosAplicados: { type: [String], default: undefined, select: false }, comprasAplicadas: { type: [String], default: undefined, select: false }, retirosDevueltos: { type: [String], default: undefined, select: false },
-            planHasta: Date, planId: String, planAvisadoHasta: Date, paseFondoUsd: Number, iaCreditos: Number,
+            planHasta: Date, academyHasta: Date, planesRevertidos: { type: [String], select: false }, planId: String, planAvisadoHasta: Date, paseFondoUsd: Number, iaCreditos: Number,
             isVerificado: Boolean, verificadoNivel: Number, emailVerificado: Boolean, paypalEmail: String, cobro: mongoose.Schema.Types.Mixed,
         }));
         const Juego = mongoose.model('Juego', new mongoose.Schema({

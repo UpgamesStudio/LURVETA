@@ -128,6 +128,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
         const compradas = Number(adq.cobro?.deCompradas || 0), ganadas = Number(adq.cobro?.deGanadas || 0);
         if (!Number.isFinite(compradas) || !Number.isFinite(ganadas) || compradas < 0 || ganadas < 0 || Math.abs(compradas + ganadas - adq.uc) > 0.0001)
             throw new Error('Desglose de cobro incoherente: requiere conciliación manual');
+        if (!(await LiveTx.exists({ ref: adq.ref, usuario: adq.usuario, tipo: 'curso' }))) throw new Error('Transacción original no encontrada: requiere conciliación');
         const marca = 'reembolso:' + adq.ref;
         const r = await Usuario.updateOne({ usuario: adq.usuario, academyReembolsos: { $ne: marca } }, {
             $inc: { monedas: compradas, saldo: Math.round(ganadas * UC.UC_USD * 10000) / 10000 },

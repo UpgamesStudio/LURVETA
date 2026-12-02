@@ -978,11 +978,24 @@ app.post('/auth/resend-verification', [body('email').isEmail().normalizeEmail(EM
         const pendiente = usuario ? null : await RegistroPendiente.findOne({ email: normalizado, vence: { $gt: new Date() } }).sort({ _id: -1 }).lean();
         const cuenta = usuario || pendiente;
         if (cuenta) {
-            if (usuario) await Usuario.updateOne({ _id: usuario._id, emailVerificado: { $ne: true } }, { $set: { emailVerifToken: verifToken, emailVerifExpires: vence } });
-            else await RegistroPendiente.updateOne({ _id: pendiente._id, tokenHash: pendiente.tokenHash }, { $set: { tokenHash: crypto.createHash('sha256').update(verifToken).digest('hex'), vence } });
-            const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
-            const enviado = await sendEmail({ to: normalizado, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(cuenta.usuario, verifLink) });
-            if (!enviado) logger.warn('[verificacion] reenvío pendiente');
+            const hash = crypto.createHash('sha256').update(verifToken).digest('hex');
+            const Modelo = usuario ? Usuario : RegistroPendiente;
+            const filtro = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: usuario.emailVerifToken ?? null } : { _id: pendiente._id, tokenHash: pendiente.tokenHash };
+            const cambio = usuario ? { emailVerifToken: verifToken, emailVerifExpires: vence } : { tokenHash: hash, vence };
+            const escrito = await Modelo.updateOne(filtro, { $set: cambio });
+            if (escrito.matchedCount) {
+                const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
+                let enviado = false;
+                try { enviado = await sendEmail({ to: normalizado, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(cuenta.usuario, verifLink) }); }
+                catch (e) { logger.warn('[verificacion] proveedor no disponible'); }
+                if (!enviado) {
+                    // Recupera el enlace anterior solo si nadie cambió el token entretanto.
+                    const previo = usuario ? { emailVerifToken: usuario.emailVerifToken ?? null, emailVerifExpires: usuario.emailVerifExpires ?? null } : { tokenHash: pendiente.tokenHash, vence: pendiente.vence };
+                    const actual = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: verifToken } : { _id: pendiente._id, tokenHash: hash };
+                    await Modelo.updateOne(actual, { $set: previo });
+                    logger.warn('[verificacion] reenvío pendiente');
+                }
+            }
         }
         res.json({ success: true, mensaje: 'Si el email existe y no está verificado, recibirás el link.' });
     } catch (err) {

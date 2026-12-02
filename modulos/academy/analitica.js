@@ -126,7 +126,6 @@ function crear({ M, Usuario, LiveTx, contenido, planesAcademy = [] }) {
             nombres.length ? acotar(LiveTx.find({ tipo: 'plan', estado: { $ne: 'revertida' }, acreditada: { $ne: false }, $or: [{ usuario: { $in: nombres }, destinatario: { $in: ['', null] } }, { destinatario: { $in: nombres } }] }).select('usuario destinatario planId planDias planAcademy metodo monedas usd fecha'), LIMITE_MOVIMIENTOS, 'Reduce la cohorte: demasiados pases históricos') : [],
         ]);
         const uPor = new Map(usuarios.map(u => [u.usuario, u])), adqPor = new Map(adqsTodas.map(a => [a.usuario, a]));
-        const diasPlan = new Map(planesAcademy.map(x => [x.id, x.dias]));
         // ¿Tenía Premium con Academy en el instante t? (cada pase cubre al menos sus días desde que se pagó)
         // (aproximación por defecto: un pase comprado antes de que venciera otro alarga el periodo; aquí se cuenta solo su propia duración)
         const planesPorUsuario = new Map();
@@ -204,7 +203,7 @@ function crear({ M, Usuario, LiveTx, contenido, planesAcademy = [] }) {
         }
         if (!segs.length) faltan.push('Tiempo por sesión: aún no hay sesiones completadas con tiempo registrado (se mide desde la experiencia por turnos).');
         const cohorte = new Set(nombres);
-        const intentos = (await M.Intento.find({ cursoId: curso._id, estado: { $ne: 'abierto' }, usuario: { $in: nombres }, ...(f.modulo ? { moduloClave: f.modulo } : {}) }).select('usuario nota aprobado').lean()).filter(i => cohorte.has(i.usuario));
+        const intentos = (await acotar(M.Intento.find({ cursoId: curso._id, estado: { $ne: 'abierto' }, usuario: { $in: nombres }, ...(f.modulo ? { moduloClave: f.modulo } : {}) }).select('usuario nota aprobado'), LIMITE_MOVIMIENTOS, 'Reduce la cohorte: demasiados intentos de evaluación')).filter(i => cohorte.has(i.usuario));
         const educativo = {
             registrados: progs.length, iniciados: progs.length, sinActividad: todos.length - progs.length, estados,
             regresan: progs.filter(p => new Set(p.dias || []).size >= 2).length,

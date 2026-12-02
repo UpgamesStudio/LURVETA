@@ -75,13 +75,14 @@ function crear({ llm, cuota, M, logger = console }) {
         try {
             const r = await llm.completar({
                 mensajes: [{ role: 'system', content: sistema({ curso: curso.p, modulo: modulo?.p, leccion: leccion, ejercicio, nivel, temario: modo === 'repaso' ? temario : '' }) }, { role: 'user', content: partes }],
-                maxTokens: 650, temperatura: 0.3, rapido: via !== 'premium', timeout: 25000,
+                maxTokens: 650, temperatura: 0.3, rapido: via.via !== 'premium', timeout: 25000,
             });
             const texto = r?.mensaje?.content;
             if (!texto) throw new Error('sin respuesta');
-            return { texto: modo === 'pista' || modo === 'error' ? recortarSoluciones(texto) : texto, fuente: `NEXUS · ${r.modelo}`, via };
+            await cuota.confirmar(usuario, via);
+            return { texto: modo === 'pista' || modo === 'error' ? recortarSoluciones(texto) : texto, fuente: `NEXUS · ${r.modelo}`, via: via.via };
         } catch (e) {
-            cuota.reembolsar(usuario, via);
+            try { await cuota.reembolsar(usuario, via); } catch (error) { logger.error?.(`[academy/tutor/reembolso] ${error.message}`); }
             logger.warn?.(`[academy/tutor] ${e.message}`);
             throw falla(502, 'NEXUS tuvo un problema. Inténtalo de nuevo.');
         }

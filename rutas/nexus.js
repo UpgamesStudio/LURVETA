@@ -71,7 +71,7 @@ function registrar(app, deps) {
         await Usuario.updateOne(filtro, [{ $set: cambio }]);
     }
     async function recuperar(usuario) {
-        const u = await Usuario.findOne({ usuario }).select('+iaReservas').lean();
+        const u = await Usuario.findOne({ usuario }).select('_id +iaReservas').lean();
         const limite = Date.now() - 15 * 60e3;
         for (const r of u?.iaReservas || []) if (+new Date(r.fecha) < limite) await reembolsar(usuario, r);
     }
@@ -219,7 +219,7 @@ function registrar(app, deps) {
     });
 
     // La misma cuota la usa el tutor de Lurveta Academy (rutas/academy.js): un solo consumo de IA
-    return { cuota, consumir, reembolsar };
+    return { cuota, consumir, confirmar, reembolsar };
 }
 
 module.exports = { registrar, limitador };
