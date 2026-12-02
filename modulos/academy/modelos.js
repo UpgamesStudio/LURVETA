@@ -79,7 +79,7 @@ const AdquisicionSchema = new Schema({
     usuario:   { type: String, required: true },
     cursoId:   { type: Schema.Types.ObjectId, required: true },
     cursoSlug: { type: String, required: true },
-    estado:    { type: String, enum: ['pendiente', 'activa', 'reembolsada', 'suspendida'], default: 'pendiente', index: true },
+    estado:    { type: String, enum: ['pendiente', 'activa', 'reembolsoPendiente', 'reembolsada', 'suspendida'], default: 'pendiente', index: true },
     origen:    { type: String, enum: ['compra', 'cortesia'], default: 'compra' },
     uc:        { type: Number, default: 0 },
     cobro:     { deCompradas: { type: Number, default: 0 }, deGanadas: { type: Number, default: 0 } },

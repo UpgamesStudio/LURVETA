@@ -309,7 +309,7 @@ function registrar(app, deps) {
             const f = {};
             if (req.query.usuario) f.usuario = String(req.query.usuario).toLowerCase().replace(/^@/, '').slice(0, 20);
             if (req.query.curso && V.slugValido(req.query.curso)) f.cursoSlug = req.query.curso;
-            if (['pendiente', 'activa', 'reembolsada', 'suspendida'].includes(req.query.estado)) f.estado = req.query.estado;
+            if (['pendiente', 'activa', 'reembolsoPendiente', 'reembolsada', 'suspendida'].includes(req.query.estado)) f.estado = req.query.estado;
             const [adquisiciones, movimientos] = await Promise.all([
                 M.Adquisicion.find(f).sort({ fecha: -1 }).limit(300).lean(),
                 LiveTx.find({ tipo: 'curso', ...(f.usuario ? { usuario: f.usuario } : {}) }).sort({ fecha: -1 }).limit(300).select('-_id usuario monedas usd planId ref estado metodo fecha').lean(),

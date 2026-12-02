@@ -51,6 +51,7 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
         const c = { codigo: C.codigo(), usuario: 'ana', cursoId: 'x', cursoTitulo: 'Py', version: 1, nota: 88, emitido: new Date() };
         assert.ok(C.valido(c.codigo)); c.firma = C.firmar(c);
         assert.ok(C.verificar(c)); assert.ok(!C.verificar({ ...c, nota: 99 })); assert.ok(!C.verificar({ ...c, usuario: 'eva' }));
+        assert.ok(!C.verificar({ ...c, nombre: 'otro' })); assert.ok(!C.verificar({ ...c, horas: 99 })); assert.ok(!C.verificar({ ...c, cursoSlug: 'otro' }));
     });
     await test('validación: el contenido no admite tipos desconocidos, URLs javascript: ni rutas con ..', () => {
         const r = V.leccion({ titulo: 'x', bloques: [{ tipo: 'html', md: '<script>' }, { tipo: 'recursos', items: [{ titulo: 'a', url: 'javascript:alert(1)' }] }, { tipo: 'imagen', media: '../../etc/passwd', alt: 'x' }] });
