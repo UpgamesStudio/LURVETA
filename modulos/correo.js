@@ -83,6 +83,7 @@ function crear({ env = process.env, nodemailer, logger, transporte } = {}) {
     /** Comprueba la configuración al arrancar (sin enviar ningún correo). */
     async function verificar() {
         if (!proveedor) return (estado = { ok: false, proveedor: null, detalle: 'Sin proveedor: define RESEND_API_KEY y EMAIL_FROM' });
+        if (!remitente()) return (estado = { ok: false, proveedor, detalle: 'Falta EMAIL_FROM' });
         try {
             if (proveedor === 'brevo') {
                 const r = await getJSON('api.brevo.com', '/v3/account', { 'api-key': limpio(env.BREVO_API_KEY) });
@@ -96,11 +97,12 @@ function crear({ env = process.env, nodemailer, logger, transporte } = {}) {
                 const d = r.status === 200 && Array.isArray(r.data?.data) ? r.data.data.find(x => x.name === dominio) : null;
                 estado = !valida ? { ok: false, proveedor, detalle: `Resend rechazó RESEND_API_KEY (HTTP ${r.status})` }
                     : d && d.status !== 'verified' ? { ok: false, proveedor, detalle: `El dominio ${dominio} aún no está verificado en Resend (${d.status})` }
+                    : !d ? { ok: null, proveedor, detalle: 'Clave válida; dominio remitente no comprobado' }
                     : { ok: true, proveedor, detalle: '' };
             } else if (proveedor === 'smtp' && smtp) {
                 await smtp.verify();
                 estado = { ok: true, proveedor, detalle: '' };
-            } else estado = { ok: true, proveedor, detalle: '' };
+            } else estado = { ok: false, proveedor, detalle: 'Transporte SMTP no disponible' };
         } catch (e) {
             const bloqueado = /timeout|ETIMEDOUT|ENETUNREACH|unreachable|ECONNREFUSED/i.test(e.message);
             estado = { ok: false, proveedor, detalle: bloqueado ? 'El hosting bloquea SMTP (Railway Hobby). Configura RESEND_API_KEY.' : e.message.slice(0, 200) };

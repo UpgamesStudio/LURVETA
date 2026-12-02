@@ -78,7 +78,8 @@ app.post('/auth/register', [
             vence: new Date(Date.now() + 24 * 60 * 60 * 1000),
         });
         const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
-        sendEmail({ to: email, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(usuario, verifLink) }).catch(() => {});
+        const enviado = await sendEmail({ to: email, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(usuario, verifLink) });
+        if (!enviado) logger.warn('[registro] envío pendiente; el usuario puede solicitar otro enlace');
         return registroRecibido(res);
     } catch (error) {
         // Dos registros simultáneos con el mismo nombre/email: el índice único lo frena

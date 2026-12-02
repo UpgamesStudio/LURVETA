@@ -111,7 +111,7 @@ function crear({ M, Usuario, LiveTx, contenido, planesAcademy = [] }) {
         // SIN entrada en el historial: no es un reembolso y no se cuenta).
         const [adqsTodas, tx, premiumAcademy, todos] = await Promise.all([
             M.Adquisicion.find({ cursoId: curso._id }).select('usuario estado origen fecha activadaEn cambios').lean(),
-            LiveTx.find({ tipo: 'curso', planId: `curso:${curso.slug}`, fecha: enPeriodo }).select('usuario monedas estado fecha').lean().catch(() => []),
+            LiveTx.find({ tipo: 'curso', planId: `curso:${curso.slug}`, fecha: enPeriodo }).select('usuario monedas estado fecha').lean(),
             Usuario.countDocuments({ academyHasta: { $gt: new Date() } }),
             M.Progreso.find({ cursoId: curso._id, iniciado: enPeriodo }).select('usuario lecciones ejercicios preguntas evaluaciones dias nexus ultima iniciado actualizado').lean(),
         ]);
@@ -120,14 +120,27 @@ function crear({ M, Usuario, LiveTx, contenido, planesAcademy = [] }) {
         const nombres = progs.map(p => p.usuario);
         const [usuarios, planes] = await Promise.all([
             Usuario.find({ usuario: { $in: nombres } }).select('usuario academyHasta').lean(),
-            planesAcademy.length ? LiveTx.find({ tipo: 'plan', planId: { $in: planesAcademy.map(x => x.id) }, estado: { $ne: 'revertida' }, $or: [{ usuario: { $in: nombres } }, { destinatario: { $in: nombres } }] }).select('usuario destinatario planId fecha').lean().catch(() => []) : [],
+            planesAcademy.length ? LiveTx.find({ tipo: 'plan', planId: { $in: planesAcademy.map(x => x.id) }, estado: { $ne: 'revertida' }, $or: [{ usuario: { $in: nombres } }, { destinatario: { $in: nombres } }] }).select('usuario destinatario planId fecha').lean() : [],
         ]);
         const uPor = new Map(usuarios.map(u => [u.usuario, u])), adqPor = new Map(adqsTodas.map(a => [a.usuario, a]));
         const diasPlan = new Map(planesAcademy.map(x => [x.id, x.dias]));
         // ¿Tenía Premium con Academy en el instante t? (cada pase cubre al menos sus días desde que se pagó)
         // (aproximación por defecto: un pase comprado antes de que venciera otro alarga el periodo; aquí se cuenta solo su propia duración)
-        const premiumEn = (usuario, t) => planes.some(x => (x.destinatario || x.usuario) === usuario && new Date(x.fecha).getTime() <= t && t <= new Date(x.fecha).getTime() + (diasPlan.get(x.planId) || 0) * DIA);
-        const primerPremium = usuario => { const ts = planes.filter(x => (x.destinatario || x.usuario) === usuario).map(x => new Date(x.fecha).getTime()).sort((a, b) => a - b); return ts[0] ?? null; };
+        const planesPorUsuario = new Map();
+        for (const x of planes) {
+            const u = x.destinatario || x.usuario, t = new Date(x.fecha).getTime();
+            if (!Number.isFinite(t)) continue;
+            const arr = planesPorUsuario.get(u) || [];
+            arr.push({ inicio: t, dias: diasPlan.get(x.planId) || 0 });
+            planesPorUsuario.set(u, arr);
+        }
+        for (const arr of planesPorUsuario.values()) {
+            arr.sort((a, b) => a.inicio - b.inicio);
+            let hasta = 0;
+            for (const x of arr) { hasta = Math.max(hasta, x.inicio) + x.dias * DIA; x.hasta = hasta; }
+        }
+        const premiumEn = (usuario, t) => (planesPorUsuario.get(usuario) || []).some(x => x.inicio <= t && t <= x.hasta);
+        const primerPremium = usuario => planesPorUsuario.get(usuario)?.[0]?.inicio ?? null;
         const dentro = d => { const t = new Date(d).getTime(); return t >= desde.getTime() && t <= hasta.getTime(); };
         const txValidas = tx.filter(t => t.estado !== 'revertida');
         const eventos = adqsTodas.flatMap(a => (a.cambios || []).map(c => ({ ...c, usuario: a.usuario }))).filter(c => dentro(c.fecha));

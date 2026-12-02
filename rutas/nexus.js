@@ -68,9 +68,9 @@ function registrar(app, deps) {
         if (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 } }).select('_id').lean()) return 'credito';
         return null;
     }
-    function reembolsar(usuario, via) {   // Nexus falló: no cobrar el mensaje
-        if (via === 'gratis') return Usuario.updateOne({ usuario, 'iaUso.usados': { $gt: 0 } }, { $inc: { 'iaUso.usados': -1 } }).catch(() => {});
-        if (via === 'credito') return Usuario.updateOne({ usuario }, { $inc: { iaCreditos: 1 } }).catch(() => {});
+    async function reembolsar(usuario, via, dia) {   // Nexus falló: no cobrar el mensaje
+        if (via === 'gratis') await Usuario.updateOne({ usuario, 'iaUso.dia': dia, 'iaUso.usados': { $gt: 0 } }, { $inc: { 'iaUso.usados': -1 } });
+        if (via === 'credito') await Usuario.updateOne({ usuario }, { $inc: { iaCreditos: 1 } });
     }
 
     app.get('/nexus/cuota', verificarToken, async (req, res) => {
@@ -91,7 +91,9 @@ function registrar(app, deps) {
         if (!usuario) return res.status(401).json({ ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con NEXUS.' });
         const lim = limUsuario(usuario);
         if (lim) return res.status(429).json({ ok: false, error: lim });
-        const via = await consumir(usuario);
+        const diaConsumo = hoy();
+        let via;
+        try { via = await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
         if (!via) return res.status(402).json({ ok: false, code: 'IA_LIMITE', error: `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium para usar NEXUS sin límite.`, cuota: await cuota(usuario) });
 
         // Contexto de la pantalla (validado; el título del item se lee de la BD)
@@ -115,7 +117,7 @@ function registrar(app, deps) {
             memoria.guardarTurno(usuario, mensaje, r).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
             res.json({ ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, cuota: await cuota(usuario).catch(() => null) });
         } catch (e) {
-            reembolsar(usuario, via);
+            try { await reembolsar(usuario, via, diaConsumo); } catch (error) { logger.error(`[nexus/reembolso] @${usuario} ${via}: ${error.message}`); }
             logger.error(`[nexus/chat] ${e.message}`);
             res.status(500).json({ ok: false, error: 'Nexus tuvo un problema. Inténtalo de nuevo.' });
         }
