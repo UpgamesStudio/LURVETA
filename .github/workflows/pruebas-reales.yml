@@ -35,6 +35,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Pruebas rápidas (npm test)
         run: npm test
+      - name: Regresión del perfil restaurado
+        run: node test/perfil-regresiones.test.js
       - name: Dependencias de las pruebas reales
         working-directory: test/real
         run: |
