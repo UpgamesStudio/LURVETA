@@ -204,7 +204,6 @@ async function pfSaveBio() {
     if(res.ok) {
       toast('✅ Bio actualizada');
       document.getElementById('pf-bio').textContent = bio;
-      if (typeof pfBioVacia === 'function') pfBioVacia();
       pfCloseSettings();
     } else toast('❌ Error al actualizar bio');
   } catch(e) { toast('❌ Error de conexión'); }

@@ -91,7 +91,6 @@
 <link rel="stylesheet" href="/public/lurveta-consistency.css?v=5">
 <script defer src="/public/lurveta-consistency.js?v=4"></script>
 <link rel="stylesheet" href="/public/lurveta-nav.css?v=3">
-<link rel="stylesheet" href="/public/lurveta-perfil.css?v=1">
 <link rel="stylesheet" href="/public/lurveta-legal.css?v=4">
 <script src="/public/lurveta-retorno.js?v=1"></script>
 </head>
@@ -266,63 +265,64 @@
   <div id="pf-logged" style="display:none">
 
     <!-- ══ CABECERA TIPO RED SOCIAL: portada 3:1 + avatar + stats + acciones ══ -->
-    <!-- ══ CABECERA: sistema compartido con el perfil público (public/lurveta-perfil.css) ══ -->
-    <section class="lvp" id="pf-lvp" data-lvp-comp="creador" aria-labelledby="pf-username">
-      <div class="lvp-luz" id="pf-amb" aria-hidden="true"></div>
-      <div class="lvp-cover" id="pf-cover">
-        <div class="lvp-cover-acc">
-          <button type="button" class="lvp-chipbtn solo-icono" onclick="pfShareProfile()" aria-label="Compartir perfil" title="Compartir perfil"><ion-icon name="share-social-outline" aria-hidden="true"></ion-icon></button>
-          <button type="button" class="lvp-chipbtn" onclick="pfOpenSettings('portada')"><ion-icon name="camera-outline" aria-hidden="true"></ion-icon><span>Editar portada</span></button>
+    <div class="pf2-hero">
+      <div class="pf-amb" id="pf-amb" aria-hidden="true"></div>
+      <div class="pf2-cover" id="pf-cover">
+        <button type="button" class="pf2-cover-share" onclick="pfShareProfile()" aria-label="Compartir perfil" title="Compartir perfil"><ion-icon name="share-social-outline"></ion-icon></button>
+        <button type="button" class="pf2-cover-btn" onclick="pfOpenSettings('portada')" aria-label="Editar portada">
+          <ion-icon name="camera-outline"></ion-icon><span>Editar portada</span>
+        </button>
+      </div>
+
+      <div class="pf2-head">
+        <button type="button" class="pf2-avatar-wrap" onclick="pfOpenSettings('avatar')" aria-label="Cambiar foto de perfil">
+          <div class="pf2-avatar" id="pf-avatar-display">
+            <ion-icon name="person" id="pf-avatar-icon"></ion-icon>
+            <img src="" alt="Foto de perfil" id="pf-avatar-img" style="display:none">
+          </div>
+          <span class="pf2-avatar-edit"><ion-icon name="camera"></ion-icon></span>
+        </button>
+      </div>
+
+      <div class="pf2-info">
+        <div class="pf2-name">
+          <span id="pf-username">@usuario</span>
+          <span id="pf-badge"></span>
+        </div>
+        <div class="pf-handle" id="pf-handle"></div>
+        <div class="pf-pills" id="pf-pills"></div>
+        <div class="pf2-xp" id="pf-stat-xp"></div>
+        <div class="pf2-bio" id="pf-bio">Sin biografía</div>
+        <div class="profile-social-links" id="pf-social-links-row"></div>
+      </div>
+
+      <div class="pf2-actions">
+        <!-- Publicar: crear publicación, ir en vivo y mi blog -->
+        <div class="pf-dd">
+          <button type="button" class="pf2-btn pf-btn-publicar" id="pf-btn-publicar" onclick="pfMenu('pf-menu-pub', this)" aria-haspopup="menu" aria-expanded="false"><ion-icon name="add"></ion-icon>Publicar</button>
+          <div class="pf-menu" id="pf-menu-pub" role="menu" hidden>
+            <button type="button" role="menuitem" onclick="pfMenuCerrar();pfOpenPublish(true)"><ion-icon name="cloud-upload-outline"></ion-icon><span><b>Crear publicación</b><small>Juego, mod, app, software o video</small></span></button>
+            <button type="button" role="menuitem" onclick="window.location.href='./live.html?estudio=1'"><ion-icon name="radio"></ion-icon><span><b>Ir en vivo</b><small>Transmite a tu comunidad</small></span></button>
+            <button type="button" role="menuitem" onclick="window.location.href='./blog.html'"><ion-icon name="globe-outline"></ion-icon><span><b>Mi blog</b><small>Crea tu sitio web</small></span></button>
+          </div>
+        </div>
+        <button type="button" class="pf2-btn pf2-btn-icon" id="pf-chat-btn" onclick="window.location.href='./chats.html'" aria-label="Chats"><ion-icon name="chatbubbles-outline"></ion-icon><span class="pf2-chat-n" id="pf-chat-n" hidden></span></button>
+        <!-- Ajustes: editar perfil y cerrar sesión -->
+        <div class="pf-dd">
+          <button type="button" class="pf2-btn pf2-btn-icon" id="pf-btn-ajustes" onclick="pfMenu('pf-menu-aj', this)" aria-haspopup="menu" aria-expanded="false" aria-label="Ajustes"><ion-icon name="settings-outline"></ion-icon></button>
+          <div class="pf-menu pf-menu-der" id="pf-menu-aj" role="menu" hidden>
+            <button type="button" role="menuitem" onclick="pfMenuCerrar();pfOpenSettings()"><ion-icon name="create-outline"></ion-icon><span><b>Editar perfil</b><small>Foto, portada, bio y redes</small></span></button>
+            <button type="button" role="menuitem" class="peligro" onclick="pfMenuCerrar();pfLogout()"><ion-icon name="log-out-outline"></ion-icon><span><b>Cerrar sesión</b></span></button>
+          </div>
         </div>
       </div>
 
-      <div class="lvp-card">
-        <div class="lvp-top">
-          <button type="button" class="lvp-av pf2-avatar-wrap" onclick="pfOpenSettings('avatar')" aria-label="Cambiar foto de perfil">
-            <span class="lvp-av-in" id="pf-avatar-display">
-              <ion-icon name="person" id="pf-avatar-icon" aria-hidden="true"></ion-icon>
-              <img src="" alt="Tu foto de perfil" id="pf-avatar-img" style="display:none">
-            </span>
-            <span class="lvp-av-edit" aria-hidden="true"><ion-icon name="camera"></ion-icon></span>
-          </button>
-          <div class="lvp-ident">
-            <h1 class="lvp-nombre"><span id="pf-username">@usuario</span><span id="pf-badge"></span></h1>
-            <div class="lvp-sub"><span class="lvp-handle" id="pf-handle"></span><span class="lvp-meta" id="pf-pills"></span><span class="lvp-pill lvp-xp" id="pf-stat-xp"></span></div>
-          </div>
-          <div class="lvp-acciones">
-            <!-- Publicar: crear publicación, ir en vivo y mi blog -->
-            <div class="pf-dd">
-              <button type="button" class="lvp-btn pri" id="pf-btn-publicar" onclick="pfMenu('pf-menu-pub', this)" aria-haspopup="menu" aria-expanded="false"><ion-icon name="add" aria-hidden="true"></ion-icon>Publicar</button>
-              <div class="pf-menu" id="pf-menu-pub" role="menu" hidden>
-                <button type="button" role="menuitem" onclick="pfMenuCerrar();pfOpenPublish(true)"><ion-icon name="cloud-upload-outline"></ion-icon><span><b>Crear publicación</b><small>Juego, mod, app, software o video</small></span></button>
-                <button type="button" role="menuitem" onclick="window.location.href='./live.html?estudio=1'"><ion-icon name="radio"></ion-icon><span><b>Ir en vivo</b><small>Transmite a tu comunidad</small></span></button>
-                <button type="button" role="menuitem" onclick="window.location.href='./blog.html'"><ion-icon name="globe-outline"></ion-icon><span><b>Mi blog</b><small>Crea tu sitio web</small></span></button>
-              </div>
-            </div>
-            <button type="button" class="lvp-btn ico" id="pf-chat-btn" onclick="window.location.href='./chats.html'" aria-label="Chats"><ion-icon name="chatbubbles-outline" aria-hidden="true"></ion-icon><span class="pf2-chat-n" id="pf-chat-n" hidden></span></button>
-            <!-- Ajustes: editar perfil, diseño del perfil, ver como lo ven los demás y cerrar sesión -->
-            <div class="pf-dd">
-              <button type="button" class="lvp-btn ico" id="pf-btn-ajustes" onclick="pfMenu('pf-menu-aj', this)" aria-haspopup="menu" aria-expanded="false" aria-label="Ajustes del perfil"><ion-icon name="settings-outline" aria-hidden="true"></ion-icon></button>
-              <div class="pf-menu pf-menu-der" id="pf-menu-aj" role="menu" hidden>
-                <button type="button" role="menuitem" onclick="pfMenuCerrar();pfOpenSettings()"><ion-icon name="create-outline"></ion-icon><span><b>Editar perfil</b><small>Foto, portada, bio y redes</small></span></button>
-                <button type="button" role="menuitem" onclick="pfMenuCerrar();pfDiseno()"><ion-icon name="color-palette-outline"></ion-icon><span><b>Diseño del perfil</b><small>Creador, minimalista, desarrollador…</small></span></button>
-                <button type="button" role="menuitem" onclick="pfMenuCerrar();location.href='./perfil-publico.html?usuario='+encodeURIComponent(pfUser||'')"><ion-icon name="eye-outline"></ion-icon><span><b>Ver como visitante</b><small>Tu perfil tal como lo ven los demás</small></span></button>
-                <button type="button" role="menuitem" class="peligro" onclick="pfMenuCerrar();pfLogout()"><ion-icon name="log-out-outline"></ion-icon><span><b>Cerrar sesión</b></span></button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="lvp-bio" id="pf-bio"></p>
-        <p class="lvp-bio vacia" id="pf-bio-vacia" hidden>Aún no tienes biografía. <button type="button" onclick="pfOpenSettings('bio')">Añade una</button> para que sepan qué haces.</p>
-        <div class="lvp-redes" id="pf-social-links-row"></div>
-        <div class="lvp-stats">
-          <button type="button" class="lvp-stat" data-stat="publicaciones" onclick="pfShowPosts('publicaciones')"><b id="pf-stat-uploads">0</b><span>publicaciones</span></button>
-          <div class="lvp-stat" data-stat="seguidores"><b id="pf-stat-followers">0</b><span>seguidores</span></div>
-          <div class="lvp-stat" data-stat="siguiendo"><b id="pf-stat-following">0</b><span>siguiendo</span></div>
-          <div class="lvp-stat" data-stat="descargas"><b id="pf-stat-downloads">0</b><span>descargas</span></div>
-        </div>
+      <div class="pf2-stats">
+        <button type="button" class="pf2-stat" onclick="pfShowPosts('publicaciones')"><b id="pf-stat-uploads">0</b><span>publicaciones</span></button>
+        <div class="pf2-stat"><b id="pf-stat-followers">0</b><span>seguidores</span></div>
+        <div class="pf2-stat"><b id="pf-stat-following">0</b><span>siguiendo</span></div>
+        <div class="pf2-stat"><b id="pf-stat-downloads">0</b><span>descargas</span></div>
       </div>
-    </section>
 
       <!-- Publicar: botón desplegable con todo el formulario -->
       <button type="button" class="pf2-create" id="pf-create-btn" onclick="pfTogglePublish()" aria-expanded="false" aria-controls="pf-publish-wrap">
@@ -330,6 +330,7 @@
         <span class="pf2-create-txt"><b>Crear publicación</b><small>Juego, mod, app, software o video</small></span>
         <ion-icon name="chevron-down" class="pf2-chev"></ion-icon>
       </button>
+    </div>
 
     <div class="pf2-publish" id="pf-publish-wrap" hidden>
     <div id="pf-tab-publicar" class="pf2-publish-body pfw" data-paso="1">
@@ -634,7 +635,7 @@
     </div><!-- /pf-publish-wrap -->
 
     <!-- ── Accesos que antes estaban en la barra inferior ── -->
-    <div class="pf-accesos lvp-accesos" role="group" aria-label="Accesos del perfil">
+    <div class="pf-accesos" role="group" aria-label="Accesos del perfil">
       <button type="button" class="pf-acceso" onclick="switchTab('favs')">
         <ion-icon name="heart-outline"></ion-icon><b>Favoritos</b><small>Lo que guardaste</small>
       </button>
@@ -647,23 +648,23 @@
     </div>
 
     <!-- ── Pestañas: Publicaciones (por defecto) · Videos · gestión ── -->
-    <nav class="lvp-tabs perfil-tabs pf2-tabs" id="pf-tabs" aria-label="Contenido del perfil">
-      <button type="button" class="lvp-tab perfil-tab active" data-lvp-tab="publicaciones" data-pftab="historial" data-sub="publicaciones" onclick="pfShowPosts('publicaciones',this)">
+    <div class="perfil-tabs pf2-tabs" id="pf-tabs">
+      <button class="perfil-tab active" data-pftab="historial" data-sub="publicaciones" onclick="pfShowPosts('publicaciones',this)">
         <ion-icon name="grid-outline"></ion-icon> Publicaciones
       </button>
-      <button type="button" class="lvp-tab perfil-tab" data-lvp-tab="videos" data-pftab="historial" data-sub="videos" onclick="pfShowPosts('videos',this)">
+      <button class="perfil-tab" data-pftab="historial" data-sub="videos" onclick="pfShowPosts('videos',this)">
         <ion-icon name="play-circle-outline"></ion-icon> Videos
       </button>
-      <button type="button" class="lvp-tab perfil-tab" data-lvp-tab="colecciones" data-pftab="colecciones" onclick="pfSwitchTab('colecciones',this)">
+      <button class="perfil-tab" data-pftab="colecciones" onclick="pfSwitchTab('colecciones',this)">
         <ion-icon name="albums-outline"></ion-icon> Colecciones
       </button>
-      <button type="button" class="lvp-tab perfil-tab" data-lvp-tab="pagos" data-pftab="pagos" onclick="pfSwitchTab('pagos',this)">
+      <button class="perfil-tab" data-pftab="pagos" onclick="pfSwitchTab('pagos',this)">
         <ion-icon name="cash-outline"></ion-icon> Pagos
       </button>
-      <button type="button" class="lvp-tab perfil-tab" data-lvp-tab="reportes" data-pftab="reportes" onclick="pfSwitchTab('reportes',this)">
+      <button class="perfil-tab" data-pftab="reportes" onclick="pfSwitchTab('reportes',this)">
         <ion-icon name="flag-outline"></ion-icon> Reportes
       </button>
-    </nav>
+    </div>
 
     <!-- ══ TAB: PUBLICACIONES / VIDEOS (por defecto) ══ -->
     <div id="pf-tab-historial" class="perfil-tab-content active">
@@ -1898,8 +1899,7 @@
 <script src="upgames-ranking.js?v=20261108c"></script>
 <script src="upgames-ux.js?v=20261114a"></script>
 <script src="./upgames-blog-imagen.js"></script>
-<script src="/public/lurveta-perfil.js?v=2"></script>   <!-- perfil compartido con el público: redes, insignias, certificados, composición -->
-<script src="script.js?v=59d1921c9f"></script>
+<script src="script.js?v=f2d5aaec03"></script>
 <script src="upgames-publicar.js?v=20261108a"></script>
 <script src="upgames-extras.js?v=20261129a"></script>
 <script src="upgames-social.js?v=20261120a"></script>
@@ -2230,12 +2230,21 @@ async function pfRunRepair() {
 }
 
 function pfRenderSocialLinks(links) {
-  // Renderizador compartido con el perfil público: escapa la URL y solo admite http/https
-  // (antes la URL se insertaba sin escapar en el href)
   const row = document.getElementById('pf-social-links-row');
   if (!row) return;
-  if (window.LVPerfil) { window.LVPerfil.pintarRedes(row, links || [], { comp: document.getElementById('pf-lvp')?.dataset.lvpComp }); return; }
-  row.innerHTML = '';
+  if (!links || links.length === 0) { row.innerHTML = ''; return; }
+  const MAX_DISPLAY = 4;
+  const shown = links.slice(0, MAX_DISPLAY);
+  row.innerHTML = shown.map(url => {
+    const plat = pfDetectPlatform(url);
+    if (!plat) return '';
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer"
+               class="pf-social-icon-btn"
+               style="color:${plat.color}"
+               title="${plat.label}">
+               <ion-icon name="${plat.icon}"></ion-icon>
+            </a>`;
+  }).join('');
 }
 
 /* ─── Patch: cargar social links al renderizar perfil ─── */

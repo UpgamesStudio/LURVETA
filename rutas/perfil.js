@@ -56,7 +56,7 @@ app.get('/usuarios/perfil-publico/:usuario', async (req, res) => {
             // paypalEmail) — incluía resetPasswordToken, email, IP, saldo y tarjetas.
             // (los seguidores y seguidos se cuentan en Mongo: no se traen las listas enteras)
             Usuario.aggregate([{ $match: { usuario: username } }, { $limit: 1 }, { $project: {
-                usuario: 1, avatar: 1, banner: 1, bio: 1, verificadoNivel: 1, isVerificado: 1, socialLinks: 1, createdAt: 1, fecha: 1, estilo: 1, planHasta: 1, cosmeticos: 1, perfilComposicion: 1,
+                usuario: 1, avatar: 1, banner: 1, bio: 1, verificadoNivel: 1, isVerificado: 1, socialLinks: 1, createdAt: 1, fecha: 1, estilo: 1, planHasta: 1, cosmeticos: 1,
                 nSeguidores: { $size: { $ifNull: ['$listaSeguidores', []] } }, nSiguiendo: { $size: { $ifNull: ['$siguiendo', []] } } } }]).then(r => r[0] || null),
             Juego.countDocuments({ usuario: username, status: 'aprobado' })
         ]);
@@ -323,21 +323,6 @@ app.put('/usuarios/update-password', [verificarToken, body('passwordActual').not
     } catch (err) {
         logger.error(`Error en update-password: ${err.message}`);
         res.status(500).json({ success: false, error: 'Error al actualizar contraseña' });
-    }
-});
-
-// Composición del perfil (presentación pública): una de las cinco que dibuja public/lurveta-perfil.css
-const COMPOSICIONES = ['creador', 'minimalista', 'desarrollador', 'portafolio', 'comunidad'];
-app.put('/usuarios/update-perfil-composicion', [verificarToken, body('composicion').isIn(COMPOSICIONES)], async (req, res) => {
-    const errors = validationResult(req);
-    // express-validator revisa cada elemento de un arreglo: ["creador"] pasaría isIn, así que se exige texto
-    if (!errors.isEmpty() || typeof req.body.composicion !== 'string') return res.status(400).json({ success: false, error: 'Composición no válida' });
-    try {
-        await Usuario.updateOne({ usuario: req.usuario.toLowerCase() }, { $set: { perfilComposicion: req.body.composicion } });
-        res.json({ success: true, composicion: req.body.composicion });
-    } catch (err) {
-        logger.error(`Error en update-perfil-composicion: ${err.message}`);
-        res.status(500).json({ success: false, error: 'No se pudo guardar el diseño del perfil' });
     }
 });
 

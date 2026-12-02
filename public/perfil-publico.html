@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="./upgames-estilo.css?v=20261106d">
 <link rel="stylesheet" href="upgames-cyber.css?v=20261112a">
 <link rel="stylesheet" href="upgames-neo.css?v=20261112a">
-<link rel="stylesheet" href="/public/lurveta-perfil.css?v=1">
+<link rel="stylesheet" href="perfil-v6.css?v=20261114c">
 <script src="upgames-tema.js?v=20261128c"></script>
 <script src="upgames-musica.js?v=20261108a" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -120,6 +120,13 @@ a { text-decoration: none; color: inherit; }
 .hero-bio { margin-top: 8px; font-size: .88rem; line-height: 1.45; color: var(--txt2); white-space: pre-line; word-break: break-word; }
 
 /* Redes sociales (las mismas que el creador pone en su perfil) */
+.pp-social { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pp-social:empty { display: none; }
+.pp-social a {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem;
+  background: var(--bg2); border: 1px solid var(--bd); transition: transform .2s var(--spring), background .2s, border-color .2s;
+}
+.pp-social a:hover { transform: translateY(-2px) scale(1.08); background: var(--bg3); border-color: currentColor; }
 
 /* Acciones */
 .hero-action-row { display: flex; gap: 8px; padding: 14px 16px 4px; }
@@ -202,7 +209,7 @@ a { text-decoration: none; color: inherit; }
          ╚══════════════════════════════════════════════╝ -->
     <script>
       window.UG_CONFIG = {
-        API_URL    : ['localhost', '127.0.0.1'].includes(location.hostname) ? location.origin : "https://upgames-production.up.railway.app"   // local: misma regla que biblioteca/academy/chats
+        API_URL    : "https://upgames-production.up.railway.app"
       };
     </script>
 <link rel="manifest" href="./manifest.json?v=3">
@@ -231,59 +238,86 @@ a { text-decoration: none; color: inherit; }
         <button type="button" class="tb-btn" onclick="compartirPerfil()" aria-label="Compartir perfil"><ion-icon name="share-social-outline"></ion-icon></button>
     </header>
 
-    <!-- ── CABECERA (sistema compartido: public/lurveta-perfil.css · mismo diseño que el perfil propio) ── -->
-    <section class="lvp profile-hero" id="lvp-root" data-lvp-comp="creador" aria-labelledby="user-name-display">
-        <div class="lvp-luz pp-amb" id="pp-amb" aria-hidden="true"></div>
-        <div class="lvp-cover hero-cover" id="hero-cover">
-            <div class="lvp-cover-acc">
-                <span></span>
-                <a class="lvp-chipbtn solo-propio hero-cover-edit" id="hero-cover-edit" href="/?ajustes=portada"><ion-icon name="camera-outline" aria-hidden="true"></ion-icon>Editar portada</a>
+    <!-- ── CABECERA ── -->
+    <section class="profile-hero">
+        <div class="pp-amb" id="pp-amb" aria-hidden="true"></div>
+        <div class="hero-cover" id="hero-cover">
+            <a class="hero-cover-edit" id="hero-cover-edit" href="/?ajustes=portada">
+                <ion-icon name="camera-outline"></ion-icon> Editar portada
+            </a>
+        </div>
+        <div class="pp-head">
+            <div class="hero-avatar-wrap">
+                <div class="avatar" id="avatar-wrap">
+                    <span id="avatar-icon"></span>
+                    <img id="avatar-img" style="display:none;" alt="Foto de perfil">
+                </div>
             </div>
         </div>
-        <div class="lvp-card" id="hero-info">
-            <div class="lvp-top">
-                <div class="lvp-av hero-avatar-wrap">
-                    <div class="lvp-av-in" id="avatar-wrap">
-                        <span id="avatar-icon"></span>
-                        <img id="avatar-img" style="display:none;" alt="">
-                    </div>
-                </div>
-                <div class="lvp-ident">
-                    <h1 class="lvp-nombre hero-username"><span class="hero-at">@</span><span id="user-name-display" class="pp-sk">cargando</span><span id="verificado-badge"></span></h1>
-                    <div class="lvp-sub"><span class="lvp-handle" id="pp-handle"></span><span class="lvp-meta" id="hero-meta"></span></div>
-                </div>
-                <div class="lvp-acciones hero-action-row">
-                    <button id="btn-seguir" class="lvp-btn pri btn-seguir" type="button"><ion-icon name="person-add-outline" aria-hidden="true"></ion-icon> Seguir</button>
-                    <button id="btn-mensaje" class="lvp-btn btn-mensaje" type="button" style="display:none" onclick="abrirChat()"><ion-icon name="chatbubble-ellipses-outline" aria-hidden="true"></ion-icon> Mensaje</button>
-                    <button type="button" class="lvp-btn ico btn-compartir" onclick="compartirPerfil()" aria-label="Compartir perfil"><ion-icon name="share-social-outline" aria-hidden="true"></ion-icon></button>
-                </div>
+
+        <div class="hero-info" id="hero-info">
+            <div class="hero-username">
+                <span class="hero-at">@</span><span id="user-name-display" class="pp-sk">cargando</span>
+                <span id="verificado-badge"></span>
             </div>
-            <p class="lvp-bio hero-bio" id="user-bio" hidden></p>
-            <div class="lvp-redes" id="pp-social"></div>
-            <div class="lvp-stats pp-stats">
-                <button type="button" class="lvp-stat" data-stat="publicaciones" onclick="pubSwitchTab('publicaciones', document.getElementById('tab-btn-pub'))"><b id="stat-uploads">—</b><span>publicaciones</span></button>
-                <div class="lvp-stat" data-stat="seguidores"><b id="stat-followers">—</b><span>seguidores</span></div>
-                <div class="lvp-stat" data-stat="siguiendo"><b id="stat-following">—</b><span>siguiendo</span></div>
-                <div class="lvp-stat" data-stat="descargas"><b id="stat-downloads">—</b><span>descargas</span></div>
-            </div>
+            <div class="pp-handle" id="pp-handle"></div>
+            <div class="hero-meta" id="hero-meta"></div>
+            <p class="hero-bio" id="user-bio"></p>
+            <div class="pp-social" id="pp-social"></div>
+        </div>
+
+        <div class="hero-action-row">
+            <button id="btn-seguir" class="btn-seguir">
+                <ion-icon name="person-add-outline"></ion-icon> Seguir
+            </button>
+            <button id="btn-mensaje" class="btn-mensaje" style="display:none" onclick="abrirChat()">
+                <ion-icon name="chatbubble-ellipses-outline"></ion-icon> Mensaje
+            </button>
+            <button type="button" class="btn-compartir" onclick="compartirPerfil()" aria-label="Compartir perfil">
+                <ion-icon name="share-social-outline"></ion-icon>
+            </button>
+        </div>
+        <div class="stats pp-stats">
+            <div class="stat-item"><span class="stat-number" id="stat-uploads">—</span><span class="stat-label">publicaciones</span></div>
+            <div class="stat-item"><span class="stat-number" id="stat-followers">—</span><span class="stat-label">seguidores</span></div>
+            <div class="stat-item"><span class="stat-number" id="stat-following">—</span><span class="stat-label">siguiendo</span></div>
+            <div class="stat-item"><span class="stat-number" id="stat-downloads">—</span><span class="stat-label">descargas</span></div>
         </div>
     </section>
 
     <!-- ── PUBLICACIONES ── -->
-    <nav class="lvp-tabs pub-subnav" id="pub-subnav" aria-label="Contenido del perfil">
-        <button class="lvp-tab pub-subnav-tab active" data-lvp-tab="publicaciones" id="tab-btn-pub" type="button" onclick="pubSwitchTab('publicaciones', this)"><ion-icon name="grid-outline" aria-hidden="true"></ion-icon>Publicaciones <span class="pub-subnav-count" id="pub-subnav-count-pub">0</span></button>
-        <button class="lvp-tab pub-subnav-tab tab-video" data-lvp-tab="videos" id="tab-btn-vid" type="button" onclick="pubSwitchTab('videos', this)"><ion-icon name="play-circle-outline" aria-hidden="true"></ion-icon>Videos <span class="pub-subnav-count" id="pub-subnav-count-vid">0</span></button>
-        <button class="lvp-tab pub-subnav-tab" data-lvp-tab="colecciones" id="tab-btn-col" type="button" onclick="pubSwitchTab('colecciones', this)"><ion-icon name="albums-outline" aria-hidden="true"></ion-icon>Colecciones</button>
-    </nav>
-    <div class="lvp-cont container">
+    <div class="container">
+        <!-- Sub-nav Publicaciones / Videos -->
+        <nav class="pub-subnav" id="pub-subnav">
+            <button class="pub-subnav-tab active" id="tab-btn-pub" onclick="pubSwitchTab('publicaciones', this)">
+                <ion-icon name="grid-outline"></ion-icon>
+                Publicaciones
+                <span class="pub-subnav-count" id="pub-subnav-count-pub">0</span>
+            </button>
+            <button class="pub-subnav-tab tab-video" id="tab-btn-vid" onclick="pubSwitchTab('videos', this)">
+                <ion-icon name="play-circle-outline"></ion-icon>
+                Videos
+                <span class="pub-subnav-count" id="pub-subnav-count-vid">0</span>
+            </button>
+            <button class="pub-subnav-tab" id="tab-btn-col" onclick="pubSwitchTab('colecciones', this)">
+                <ion-icon name="albums-outline"></ion-icon>
+                Colecciones
+            </button>
+        </nav>
+
+        <!-- Panel: Publicaciones (no video) -->
         <div class="pub-panel active" id="pub-panel-publicaciones">
             <div id="pp-top" class="pp-top"></div>
             <div class="pp-sec" id="pp-sec-todo" hidden><h3>Todas las publicaciones</h3><small id="pp-sec-n"></small></div>
             <div id="user-items" class="items-grid"></div>
         </div>
+
+        <!-- Panel: Videos -->
         <div class="pub-panel" id="pub-panel-videos">
             <div id="user-videos" class="items-grid"></div>
         </div>
+
+        <!-- Panel: Colecciones (rutas/social.js) -->
         <div class="pub-panel" id="pub-panel-colecciones">
             <div id="user-colecciones" class="ugrs-wrap"></div>
         </div>
@@ -291,7 +325,7 @@ a { text-decoration: none; color: inherit; }
 
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
     <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-    <script src="/public/lurveta-perfil.js?v=2"></script>   <!-- perfil compartido: redes, insignias, certificados de Academy, composición -->
+    <script src="./academy/perfil-certificados.js?v=1" defer></script>   <!-- Lurveta Academy: certificados que el usuario decidió mostrar -->
 
     <script>
         const API_URL = window.UG_CONFIG?.API_URL ?? "https://upgames-production.up.railway.app";
@@ -309,8 +343,31 @@ a { text-decoration: none; color: inherit; }
             t.textContent = msg; t.classList.add('show');
             clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
         }
-        // Redes sociales: lista única en public/lurveta-perfil.js (la misma del perfil propio)
-        function ppPintarRedes(links) { window.LVPerfil?.pintarRedes(document.getElementById('pp-social'), links, { comp: document.getElementById('lvp-root')?.dataset.lvpComp }); }
+        // Redes sociales: mismas plataformas que reconoce el perfil personal (biblioteca.html)
+        const PP_REDES = [
+            { m: ['youtube.com', 'youtu.be'], i: 'logo-youtube', c: '#FF0000', l: 'YouTube' },
+            { m: ['tiktok.com'], i: 'logo-tiktok', c: '#00f2ea', l: 'TikTok' },
+            { m: ['instagram.com'], i: 'logo-instagram', c: '#E1306C', l: 'Instagram' },
+            { m: ['facebook.com', 'fb.com', 'fb.watch'], i: 'logo-facebook', c: '#1877F2', l: 'Facebook' },
+            { m: ['twitter.com', 'x.com'], i: 'logo-twitter', c: '#f0f0f8', l: 'X' },
+            { m: ['twitch.tv'], i: 'logo-twitch', c: '#9146FF', l: 'Twitch' },
+            { m: ['discord.gg', 'discord.com'], i: 'logo-discord', c: '#5865F2', l: 'Discord' },
+            { m: ['linkedin.com'], i: 'logo-linkedin', c: '#0A66C2', l: 'LinkedIn' },
+            { m: ['github.com'], i: 'logo-github', c: '#f0f0f8', l: 'GitHub' },
+            { m: ['kick.com'], i: 'videocam', c: '#53FC18', l: 'Kick' },
+            { m: ['wa.me', 'whatsapp.com'], i: 'logo-whatsapp', c: '#25D366', l: 'WhatsApp' },
+            { m: ['t.me', 'telegram.me'], i: 'paper-plane', c: '#29A9EB', l: 'Telegram' },
+        ];
+        function ppPintarRedes(links) {
+            const box = document.getElementById('pp-social'); if (!box) return;
+            box.innerHTML = (Array.isArray(links) ? links : []).slice(0, 4).map(raw => {
+                let url; try { url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch (_) { return ''; }
+                if (!/^https?:$/.test(url.protocol)) return '';
+                const host = url.hostname.toLowerCase().replace(/^www\./, '');
+                const r = PP_REDES.find(x => x.m.some(m => host === m || host.endsWith('.' + m))) || { i: 'link-outline', c: 'var(--txt2)', l: host };
+                return `<a href="${ppEsc(url.href)}" target="_blank" rel="noopener nofollow ugc" style="color:${r.c}" title="${ppEsc(r.l)}" aria-label="${ppEsc(r.l)}"><ion-icon name="${r.i}"></ion-icon></a>`;
+            }).join('');
+        }
         function ppDesde(f) {
             const d = new Date(f); if (!f || isNaN(d)) return '';
             return d.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
@@ -355,7 +412,6 @@ a { text-decoration: none; color: inherit; }
         }
         async function compartirPerfil() {
             const url = location.href.split('#')[0];
-            if (window.LVPerfil) return window.LVPerfil.compartir(usuarioViendo);
             try { if (navigator.share) { await navigator.share({ title: `@${usuarioViendo} en Lurveta`, url }); return; } }
             catch (e) { if (e && e.name === 'AbortError') return; }
             try { await navigator.clipboard.writeText(url); alert('🔗 Enlace del perfil copiado'); }
@@ -378,7 +434,6 @@ a { text-decoration: none; color: inherit; }
 
         // Helper: Badge de verificación
         function getVerificadoBadge(nivel) {
-            if (window.LVPerfil) return window.LVPerfil.insignia(nivel);
             if (!nivel || nivel === 0) return '';
             
             let levelClass = '';
@@ -416,12 +471,11 @@ a { text-decoration: none; color: inherit; }
                 document.getElementById('pp-handle').textContent = '@' + user.usuario;
                 document.getElementById('tb-nombre').textContent = '@' + user.usuario;
                 document.getElementById('tb-sub').textContent = `${ppFmt(user.publicaciones || 0)} publicaciones`;
-                window.LVPerfil?.aplicarComposicion(document.getElementById('lvp-root'), user.perfilComposicion);
                 ppPintarRedes(user.socialLinks);
-                const desde = window.LVPerfil ? window.LVPerfil.desde(user.createdAt || user.fecha) : ppDesde(user.createdAt || user.fecha);
+                const desde = ppDesde(user.createdAt || user.fecha);
                 document.getElementById('hero-meta').innerHTML = [
-                    user.premium ? '<span class="lvp-pill oro"><ion-icon name="star" aria-hidden="true"></ion-icon>Premium</span>' : '',
-                    desde ? `<span class="lvp-pill">Desde ${ppEsc(desde)}</span>` : '',
+                    user.premium ? '<span style="color:#ffcc4d"><ion-icon name="star"></ion-icon>Premium</span>' : '',
+                    desde ? `<span>Desde ${ppEsc(desde)}</span>` : '',
                 ].join('');
                 
                 // Badge de verificación
@@ -430,11 +484,26 @@ a { text-decoration: none; color: inherit; }
                 }
 
                 // Avatar
-                window.LVPerfil?.avatar(document.getElementById('avatar-img'), document.getElementById('avatar-icon'), user.usuario, user.avatar && user.avatar.trim() ? cldOpt(user.avatar, 'c_fill,g_face,w_400,h_400,q_auto,f_auto') : '');
+                const avatarImg = document.getElementById('avatar-img');
+                const avatarIcon = document.getElementById('avatar-icon');
+                
+                if (user.avatar && user.avatar.trim() !== '') {
+                    avatarImg.src = cldOpt(user.avatar, 'c_fill,g_face,w_400,h_400,q_auto,f_auto');
+                    avatarImg.style.display = 'block';
+                    avatarIcon.style.display = 'none';
+                } else {
+                    avatarIcon.textContent = String(user.usuario || '?').charAt(0).toUpperCase();
+                    avatarIcon.style.display = 'block';
+                    avatarImg.style.display = 'none';
+                }
 
                 // Portada (imagen detrás del avatar)
                 const cover = document.getElementById('hero-cover');
-                window.LVPerfil?.portada(cover, document.getElementById('pp-amb'), user.banner, cldOpt);
+                if (user.banner && /^https:\/\/[^\s"'<>`\\]+$/i.test(user.banner)) {
+                    cover.style.backgroundImage = `url("${cldOpt(user.banner, 'c_fill,g_auto,w_1500,h_500,q_auto,f_auto')}")`;
+                    cover.classList.add('has-banner');
+                    document.getElementById('pp-amb').style.backgroundImage = `url("${cldOpt(user.banner, 'c_limit,w_480,q_auto,f_auto')}")`;
+                }
                 const esMiPerfil = usuarioActual && usuarioActual.toLowerCase() === String(user.usuario).toLowerCase();
                 document.getElementById('hero-cover-edit').classList.toggle('show', !!esMiPerfil);
 
@@ -457,8 +526,8 @@ a { text-decoration: none; color: inherit; }
                     const cat = window.UGX.cfg?.cosmeticos || [];
                     let vit = document.getElementById('pp-vitrina');
                     if (todas.length || col.total) {
-                        if (!vit) { vit = document.createElement('section'); vit.id = 'pp-vitrina'; vit.className = 'pp-vitrina'; document.getElementById('pp-social')?.after(vit); }
-                        vit.innerHTML = `<div class="pp-vitrina-h"><b>Vitrina</b><small>${col.total || todas.length} artículo${(col.total || todas.length) === 1 ? '' : 's'} de colección</small></div>
+                        if (!vit) { vit = document.createElement('section'); vit.id = 'pp-vitrina'; vit.className = 'pp-vitrina'; document.getElementById('hero-info')?.after(vit); }
+                        vit.innerHTML = `<div class="pp-vitrina-h"><b>🏅 Vitrina</b><small>${col.total || todas.length} artículo${(col.total || todas.length) === 1 ? '' : 's'} de colección</small></div>
                           <div class="pp-vitrina-l">${todas.map(id => { const c = cat.find(x => x.id === id); if (!c) return ''; const eq = (est.insignias || []).includes(id);
                             return `<div class="pp-ins${eq ? ' eq' : ''}${c.soloMision ? ' unica' : ''}" title="${c.soloMision ? 'Exclusiva: no se vende' : 'Insignia de colección'}"><span>${c.emoji}</span><b>${String(c.nombre).replace(/[<>&"]/g, '')}</b>${c.soloMision ? '<small>Exclusiva</small>' : ''}</div>`; }).join('')}</div>`;
                     }
@@ -468,8 +537,9 @@ a { text-decoration: none; color: inherit; }
                 if (!esMiPerfil && usuarioActual && !document.getElementById('pp-regalar')) {
                     window.UGX?.cargarCfg().then(c => {
                         if (!c?.activo?.regalarPremium) return;
-                        const b = document.createElement('button'); b.id = 'pp-regalar'; b.type = 'button'; b.className = 'lvp-btn oro';
-                        b.innerHTML = '<ion-icon name="gift-outline" aria-hidden="true"></ion-icon> Regalar'; b.title = 'Regalar Premium con UpCoins'; b.onclick = () => window.UGX.regalar(user.usuario);
+                        const b = document.createElement('button'); b.id = 'pp-regalar'; b.type = 'button'; b.className = 'btn-seguir';
+                        b.style.cssText = 'background:linear-gradient(135deg,#ffcc4d,#ff9a3c);color:#2b1a00;border:0';
+                        b.innerHTML = '🎁 Regalar'; b.title = 'Regalar Premium con UpCoins'; b.onclick = () => window.UGX.regalar(user.usuario);
                         document.getElementById('btn-seguir')?.after(b);
                     });
                 }
@@ -500,12 +570,9 @@ a { text-decoration: none; color: inherit; }
 
                 // Estadísticas
                 ppSeguidores = user.seguidores || 0;
-                const F = window.LVPerfil?.fmt || ppFmt;
-                document.getElementById('stat-uploads').textContent = F(user.publicaciones || 0);
-                document.getElementById('stat-followers').textContent = F(ppSeguidores);
-                document.getElementById('stat-following').textContent = F(user.siguiendo || 0);
-                window.LVPerfil?.entrar(document.getElementById('lvp-root'));
-                window.LVPerfil?.certificados(user.usuario, document.getElementById('pub-panel-publicaciones'));
+                document.getElementById('stat-uploads').textContent = ppFmt(user.publicaciones || 0);
+                document.getElementById('stat-followers').textContent = ppFmt(ppSeguidores);
+                document.getElementById('stat-following').textContent = ppFmt(user.siguiendo || 0);
 
                 // Cargar publicaciones
                 await cargarPublicaciones();
@@ -607,16 +674,9 @@ a { text-decoration: none; color: inherit; }
             
             // Si es el mismo usuario
             if (usuarioActual && usuarioActual.toLowerCase() === usuarioViendo.toLowerCase()) {
-                btnSeguir.innerHTML = `<ion-icon name="create-outline" aria-hidden="true"></ion-icon> Editar perfil`;
-                btnSeguir.className = 'lvp-btn pri btn-seguir btn-siguiendo';
+                btnSeguir.innerHTML = `<ion-icon name="create-outline"></ion-icon> Editar perfil`;
+                btnSeguir.className = 'btn-seguir btn-siguiendo';
                 btnSeguir.onclick = () => { location.href = '/?ajustes=avatar'; };
-                const msj = document.getElementById('btn-mensaje'); if (msj) msj.style.display = 'none';   // no te escribes a ti mismo
-                if (!document.getElementById('pp-diseno')) {
-                    const d = document.createElement('button'); d.type = 'button'; d.id = 'pp-diseno'; d.className = 'lvp-btn ico'; d.setAttribute('aria-label', 'Diseño del perfil'); d.title = 'Diseño del perfil';
-                    d.innerHTML = '<ion-icon name="color-palette-outline" aria-hidden="true"></ion-icon>';
-                    d.onclick = () => window.LVPerfil?.elegirComposicion({ actual: document.getElementById('lvp-root').dataset.lvpComp, root: document.getElementById('lvp-root'), opener: d, alCambiar: () => ppPintarRedes(user.socialLinks) });   // «desarrollador» reordena las redes al momento
-                    btnSeguir.after(d);
-                }
                 return;
             }
 
@@ -649,7 +709,7 @@ a { text-decoration: none; color: inherit; }
                 btnSeguir.innerHTML = `<ion-icon name="person-add-outline"></ion-icon> Seguir`;
                 btnSeguir.onclick = () => window.location.href = `../login.html?volver=${encodeURIComponent('./public/perfil-publico.html' + location.search.replace(/[^\w=&%.~+?-]/g, ''))}` + '&registro=1';
                 btnSeguir.disabled = false;
-                btnSeguir.className = 'lvp-btn pri btn-seguir';
+                btnSeguir.className = 'btn-seguir';
                 if (btnMensaje) btnMensaje.style.display = 'none';
                 return;
             }
@@ -658,13 +718,13 @@ a { text-decoration: none; color: inherit; }
             
             if (estaSiguiendo) {
                 btnSeguir.innerHTML = `<ion-icon name="checkmark-circle-outline"></ion-icon> Siguiendo`;
-                btnSeguir.className = 'lvp-btn pri btn-seguir btn-siguiendo';
+                btnSeguir.className = 'btn-seguir btn-siguiendo';
                 btnSeguir.onclick = dejarDeSeguir;
                 // Mostrar botón de mensaje
                 if (btnMensaje) btnMensaje.style.display = 'inline-flex';
             } else {
                 btnSeguir.innerHTML = `<ion-icon name="person-add-outline"></ion-icon> Seguir`;
-                btnSeguir.className = 'lvp-btn pri btn-seguir';
+                btnSeguir.className = 'btn-seguir';
                 btnSeguir.onclick = seguirUsuario;
                 // Ocultar botón de mensaje
                 if (btnMensaje) btnMensaje.style.display = 'none';
@@ -786,7 +846,6 @@ a { text-decoration: none; color: inherit; }
 
         // ✅ INICIALIZAR
         document.addEventListener('DOMContentLoaded', () => {
-            window.LVPerfil?.pestanas(document.getElementById('pub-subnav'));
             // Volver: a la página anterior si vino de Lurveta; si llegó por un enlace externo, a la biblioteca
             document.getElementById('btn-volver')?.addEventListener('click', e => {
                 try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (_) {}
