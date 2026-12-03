@@ -1,7 +1,7 @@
 /* Reporta los errores de JavaScript de los visitantes al servidor (modulos/alertas.js):
    un error nuevo avisa por correo al equipo. Máximo 5 por página y sin repetir el mismo. */
 (function () {
-  const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://upgames-production.up.railway.app';
+  const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://api.lurveta.com';
   const vistos = new Set(); let n = 0;
   function enviar(mensaje, stack) {
     try {

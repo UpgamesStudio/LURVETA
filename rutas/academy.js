@@ -50,9 +50,13 @@ function registrar(app, deps) {
         return M.Curso.findOne({ slug, ...A.filtroVisible(env) }).lean();
     }
     async function contexto(req, slug) {
-        const curso = await cursoVisible(slug);
-        if (!curso) return null;
         const usuario = usuarioOpcional(req);
+        let curso = await cursoVisible(slug);
+        if (!curso && usuario && /^[a-z0-9-]{1,60}$/.test(String(slug || ''))) {
+            const retirado = await M.Curso.findOne({ slug, estado: { $in: ['archivado', 'borrador'] }, p: { $ne: null }, version: { $gt: 0 }, ...(A.modoPrueba(env) ? {} : { prueba: { $ne: true } }) }).lean();
+            if (retirado && await M.Adquisicion.exists({ usuario, cursoId: retirado._id, estado: 'activa' })) curso = retirado;
+        }
+        if (!curso) return null;
         const [arbol, u, adq, progreso] = await Promise.all([
             contenido.publicado(curso),
             usuario ? Usuario.findOne({ usuario }).select('usuario planId planHasta academyHasta monedas saldo solicitudPagoPendiente listaNegraAdmin').lean() : null,
@@ -119,12 +123,16 @@ function registrar(app, deps) {
             const [u, progs, adqs, certs] = await Promise.all([
                 Usuario.findOne({ usuario }).select('planId planHasta academyHasta monedas saldo solicitudPagoPendiente').lean(),
                 M.Progreso.find({ usuario }).sort({ actualizado: -1 }).limit(20).lean(),
-                M.Adquisicion.find({ usuario, estado: 'activa' }).select('cursoSlug fecha origen').lean(),
+                M.Adquisicion.find({ usuario, estado: 'activa' }).select('cursoId cursoSlug fecha origen').lean(),
                 M.Certificado.find({ usuario, revocado: false }).select('-_id codigo cursoSlug cursoTitulo nota emitido visible').sort({ emitido: -1 }).lean(),
             ]);
-            const cursos = await M.Curso.find(A.filtroVisible(env)).lean();
+            const cursos = await M.Curso.find({ $or: [A.filtroVisible(env), { _id: { $in: adqs.map(a => a.cursoId) }, estado: { $in: ['archivado','borrador'] }, p: { $ne: null }, version: { $gt: 0 }, ...(A.modoPrueba(env) ? {} : { prueba: { $ne: true } }) }] }).lean();
             const porId = new Map(cursos.map(c => [String(c._id), c]));
-            const continuar = [];
+            const continuar = [], retirados = [];
+            for (const c of cursos.filter(c => c.estado !== 'publicado')) {
+                const arbol = await contenido.publicado(c), gratis = A.gratuitas(c.p, arbol.modulos, arbol.lecciones), pr = progs.find(p => String(p.cursoId) === String(c._id));
+                retirados.push({ ...resumenCurso(c, arbol, gratis), acceso: 'adquirido', retirado: true, progreso: pr ? { ...pctDe(pr, arbol), ultima: pr.ultima?.leccion || null } : null });
+            }
             for (const p of progs) {
                 const c = porId.get(String(p.cursoId)); if (!c) continue;
                 const arbol = await contenido.publicado(c);
@@ -137,13 +145,13 @@ function registrar(app, deps) {
             // Recomendaciones: lo que no ha empezado, primero de su mismo nivel; con el motivo a la vista
             const empezados = new Set(progs.map(p => String(p.cursoId)));
             const nivelMax = Math.max(0, ...progs.map(p => ['inicial', 'intermedio', 'avanzado', 'experto'].indexOf(porId.get(String(p.cursoId))?.p?.dificultad || 'inicial')));
-            const recomendaciones = cursos.filter(c => !empezados.has(String(c._id))).map(c => {
+            const recomendaciones = cursos.filter(c => c.estado === 'publicado' && !empezados.has(String(c._id))).map(c => {
                 const d = ['inicial', 'intermedio', 'avanzado', 'experto'].indexOf(c.p.dificultad);
                 const relacionado = progs.some(p => { const pc = porId.get(String(p.cursoId))?.p; return pc && (pc.tecnologias || []).some(t => (c.p.tecnologias || []).includes(t)); });
                 return { slug: c.slug, titulo: c.p.titulo, lenguajeNombre: c.p.lenguajeNombre, identidad: c.p.identidad, dificultad: c.p.dificultad,
                     motivo: !progs.length ? 'Ideal para empezar' : relacionado ? 'Complementa lo que estás aprendiendo' : d <= nivelMax ? 'Encaja con tu nivel' : 'Tu siguiente reto', peso: (relacionado ? 2 : 0) + (d <= nivelMax + 1 ? 1 : 0) - d * 0.1 };
             }).sort((a, b) => b.peso - a.peso).slice(0, 3).map(({ peso, ...r }) => r);
-            ok(res, { premium: premiumDe(u), upcoins: UC.saldoUC(u || {}), continuar, adquiridos: adqs.map(a => ({ slug: a.cursoSlug, origen: a.origen, fecha: a.fecha })), certificados: certs, recomendaciones });
+            ok(res, { premium: premiumDe(u), upcoins: UC.saldoUC(u || {}), continuar, adquiridos: adqs.map(a => ({ slug: a.cursoSlug, origen: a.origen, fecha: a.fecha })), certificados: certs, recomendaciones, retirados });
         } catch (e) { fallo(res, e, 'inicio'); }
     });
 
@@ -168,7 +176,7 @@ function registrar(app, deps) {
             if (progreso?.ultima?.leccion && arbol.porClave.has(progreso.ultima.leccion) && !progreso.lecciones?.[progreso.ultima.leccion]?.completadaEn) siguiente = arbol.porClave.get(progreso.ultima.leccion).l;
             const { certificacion, seo, ...meta } = curso.p;
             ok(res, {
-                curso: { ...meta, slug: curso.slug, version: curso.version, prueba: !!curso.prueba, publicadoEn: curso.publicadoEn, modulos: arbol.modulos.length, sesiones: arbol.lecciones.length, gratis: gratis.size, precioUC: A.PRECIO_UC },
+                curso: { ...meta, retirado: curso.estado !== 'publicado', slug: curso.slug, version: curso.version, prueba: !!curso.prueba, publicadoEn: curso.publicadoEn, modulos: arbol.modulos.length, sesiones: arbol.lecciones.length, gratis: gratis.size, precioUC: A.PRECIO_UC },
                 temario,
                 acceso: { tipo: acceso.tipo, permanente: !!acceso.permanente, hasta: acceso.hasta || null, estadoAdquisicion: adq?.estado || null, sesion: !!usuario, precioUC: A.PRECIO_UC, upcoins: u ? UC.saldoUC(u) : null, premium: u ? premiumDe(u) : null, planes: planesAcademy() },
                 progreso: progreso ? { ...pctDe(progreso, arbol), marcadores: progreso.marcadores || [], ultima: progreso.ultima } : null,
@@ -221,7 +229,7 @@ function registrar(app, deps) {
                     preguntas: Object.fromEntries(l.p.bloques.filter(b => b.tipo === 'pregunta').map(b => [b.id, p.preguntas?.[b.id]?.correcta ?? null])) };
             }
             ok(res, { ...base, curso: { slug: x.curso.slug, titulo: x.curso.p.titulo, lenguaje: x.curso.p.lenguaje, lenguajeNombre: x.curso.p.lenguajeNombre, ejecutor: x.curso.p.ejecutor, identidad: x.curso.p.identidad },
-                sesion: contenido.paraEstudiante(l, { usuario: x.usuario, api: api(req) }), gratis: x.gratis.has(l.clave), acceso: x.acceso.tipo, progreso: prog, sesionIniciada: !!x.usuario });
+                sesion: contenido.paraEstudiante(l, { usuario: x.usuario, api: api(req), vinculo: x.gratis.has(l.clave) ? '' : media.vincular(req, res, x.usuario) }), gratis: x.gratis.has(l.clave), acceso: x.acceso.tipo, progreso: prog, sesionIniciada: !!x.usuario });
         } catch (e) { fallo(res, e, 'sesion'); }
     });
 
@@ -313,7 +321,7 @@ function registrar(app, deps) {
             const ej = s.l.p.bloques.find(b => b.tipo === 'ejercicio' && b.id === req.params.eid);
             if (!ej) return err(res, 404, 'Ejercicio no encontrado');
             const k = `ejercicios.${ej.id}`;
-            const set = req.body?.aprobado === true ? { $set: { [`${k}.aprobadoEn`]: new Date() } } : {};
+            const set = { $set: { [`${k}.verificacion`]: 'cliente', ...(req.body?.aprobado === true ? { [`${k}.aprobadoEn`]: new Date() } : {}) } };
             await M.Progreso.updateOne({ usuario: req.usuario, cursoId: s.x.curso._id }, { $inc: { [`${k}.intentos`]: 1 }, ...set }, { upsert: true });
             ok(res, { registrado: true, certificable: false });
         } catch (e) { fallo(res, e, 'ejercicio'); }
@@ -323,10 +331,13 @@ function registrar(app, deps) {
     async function evaluacionDe(req, res) {
         const x = await contexto(req, req.params.slug);
         if (!x) { err(res, 404, 'Curso no encontrado'); return null; }
-        const m = x.arbol.modPorClave.get(String(req.params.mod));
+        const vigente = x.arbol.modPorClave.get(String(req.params.mod));
+        let m = vigente;
+        const intento = await M.Intento.findOne({ usuario: req.usuario, cursoId: x.curso._id, moduloClave: String(req.params.mod), estado: 'abierto' }).lean();
+        if (intento?.evaluacionSnapshot) m = { clave: intento.moduloClave, p: { ...(m?.p || {}), evaluacion: intento.evaluacionSnapshot } };
         if (!m?.p.evaluacion?.preguntas?.length) { err(res, 404, 'Este módulo no tiene evaluación'); return null; }
         if (!x.acceso.tipo) { err(res, 402, 'Las evaluaciones son parte del curso completo', { code: 'BLOQUEADA' }); return null; }
-        return { x, m, ev: m.p.evaluacion };
+        return { x, m, vigente, ev: m.p.evaluacion };
     }
     async function estadoEvaluacion(usuario, cursoId, m, ev) {
         const intentos = await M.Intento.find({ usuario, cursoId, moduloClave: m.clave }).sort({ inicio: -1 }).select('estado inicio expira nota aprobado fueraDeTiempo enviadoEn').lean();
@@ -349,28 +360,36 @@ function registrar(app, deps) {
     app.post('/academy/cursos/:slug/modulos/:mod/evaluacion/iniciar', verificarToken, async (req, res) => {
         try {
             const s = await evaluacionDe(req, res); if (!s) return;
-            const { x, m, ev } = s;
+            const { x, m } = s; let ev = s.ev;
             const base = { usuario: req.usuario, cursoId: x.curso._id, moduloClave: m.clave };
             // Intentos abiertos caducados: se cierran como enviados (sin respuestas = lo que haya)
             const caducados = await M.Intento.find({ ...base, estado: 'abierto', expira: { $lte: new Date(Date.now() - 60e3) } }).lean();
             for (const i of caducados) await cerrarIntento(i, i.respuestas || {}, x.curso, m, true);
             let abierto = await M.Intento.findOne({ ...base, estado: 'abierto' }).lean();
             if (!abierto) {
+                ev = s.vigente?.p.evaluacion;
+                if (!ev?.preguntas?.length) return err(res, 404, 'Este módulo ya no ofrece una evaluación');
                 const st = await estadoEvaluacion(req.usuario, x.curso._id, m, ev);
                 if (st.aprobado && req.body?.mejorar !== true) return err(res, 409, 'Ya aprobaste esta evaluación', { code: 'APROBADA' });
                 if (st.restantes <= 0) return err(res, 409, 'No te quedan intentos para esta evaluación', { code: 'SIN_INTENTOS' });
                 if (st.esperaHasta) return err(res, 409, `Repasa y vuelve a intentarlo a partir de las ${st.esperaHasta.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota' })}`, { code: 'ESPERA', esperaHasta: st.esperaHasta });
                 try {
-                    abierto = (await M.Intento.create({ ...base, version: x.curso.version, orden: E.barajar(ev.preguntas.map(q => q.id)), expira: new Date(Date.now() + ev.minutos * 60e3) })).toObject();
+                    abierto = (await M.Intento.create({ ...base, version: x.curso.version, evaluacionSnapshot: ev, orden: E.barajar(ev.preguntas.map(q => q.id)), expira: new Date(Date.now() + ev.minutos * 60e3) })).toObject();
                 } catch (e) { if (e.code !== 11000) throw e; abierto = await M.Intento.findOne({ ...base, estado: 'abierto' }).lean(); }
             }
-            ok(res, { intento: { id: String(abierto._id), expira: abierto.expira, respuestas: abierto.respuestas || {} }, preguntas: E.publicas(ev.preguntas, abierto.orden), evaluacion: { titulo: ev.titulo, notaAprobar: ev.notaAprobar } });
+            const fija = evaluacionIntento(abierto, x.curso, ev);
+            ok(res, { intento: { id: String(abierto._id), expira: abierto.expira, respuestas: abierto.respuestas || {} }, preguntas: E.publicas(fija.preguntas, abierto.orden), evaluacion: { titulo: fija.titulo, notaAprobar: fija.notaAprobar } });
         } catch (e) { fallo(res, e, 'iniciar evaluacion'); }
     });
 
+    function evaluacionIntento(intento, curso, actual) {
+        if (intento.evaluacionSnapshot) return intento.evaluacionSnapshot;
+        if (intento.version === curso.version && actual) return actual;
+        throw Object.assign(new Error('La evaluación histórica requiere revisión del equipo; no se calificará con preguntas de otra versión.'), { status: 409, code: 'VERSION_EVALUACION' });
+    }
     async function cerrarIntento(intento, respuestas, curso, m, caducado = false) {
-        const ev = m.p.evaluacion;
-        // Se corrige con las preguntas de la versión publicada actual que sigan existiendo en el intento
+        const ev = evaluacionIntento(intento, curso, m.p.evaluacion);
+        // Corrección contra la versión fijada al iniciar.
         const preguntas = ev.preguntas.filter(q => intento.orden.includes(q.id));
         const limpias = Object.fromEntries(Object.entries(respuestas || {}).filter(([k]) => intento.orden.includes(k)).map(([k, v]) => [k, Array.isArray(v) ? v.slice(0, 10).map(x => String(x).slice(0, 200)) : String(v ?? '').slice(0, 5000)]));
         const fuera = caducado || Date.now() > new Date(intento.expira).getTime() + 30e3;
@@ -399,7 +418,7 @@ function registrar(app, deps) {
             if (!fin) { const i = await M.Intento.findById(id).lean(); return ok(res, { resultado: { nota: i.nota, aprobado: i.aprobado, estado: i.estado }, repetido: true }); }
             // Solo se dice qué preguntas fallaron, no la respuesta correcta (las preguntas se reutilizan en otros intentos)
             const correccion = Object.fromEntries(Object.entries(fin.detalle || {}).map(([k, v]) => [k, v.revision ? 'revision' : v.correcta ? 'bien' : 'mal']));
-            ok(res, { resultado: { nota: fin.nota, aprobado: fin.aprobado, estado: fin.estado, fueraDeTiempo: fin.fueraDeTiempo, notaAprobar: s.ev.notaAprobar, correccion }, estado: await estadoEvaluacion(req.usuario, s.x.curso._id, s.m, s.ev) });
+            ok(res, { resultado: { nota: fin.nota, aprobado: fin.aprobado, estado: fin.estado, fueraDeTiempo: fin.fueraDeTiempo, notaAprobar: evaluacionIntento(intento, s.x.curso, s.ev).notaAprobar, correccion }, estado: await estadoEvaluacion(req.usuario, s.x.curso._id, s.m, s.ev) });
         } catch (e) { fallo(res, e, 'enviar evaluacion'); }
     });
 
@@ -562,6 +581,7 @@ function registrar(app, deps) {
     // Reservas de compra interrumpidas: se resuelven solas (entregar si se cobró, liberar si no)
     const t = setInterval(() => compras.recuperar().catch(e => logger.warn(`[academy] recuperar: ${e.message}`)), 60e3);
     t.unref?.();
+    const limpieza = setInterval(() => contenido.limpiarAbandonadas().catch(e => logger.warn('[academy] limpiar generaciones: ' + e.message)), 6 * 3600e3); limpieza.unref?.();
 
     return { compras, contenido, media, alRevertirCompra: tx => compras.alRevertirCompra(tx) };
 }

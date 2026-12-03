@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 (() => {
-const API   = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://upgames-production.up.railway.app';
+const API   = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://api.lurveta.com';
 const ME    = (localStorage.getItem('user_admin') || '').toLowerCase();
 const TOKEN = localStorage.getItem('token') || '';
 const Q     = new URLSearchParams(location.search);

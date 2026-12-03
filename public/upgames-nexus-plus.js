@@ -11,7 +11,7 @@
 ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  const API = (typeof API_URL !== 'undefined' && API_URL) || 'https://upgames-production.up.railway.app';
+  const API = (typeof API_URL !== 'undefined' && API_URL) || 'https://api.lurveta.com';
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tok = () => { try { return localStorage.getItem('token'); } catch (_) { return null; } };

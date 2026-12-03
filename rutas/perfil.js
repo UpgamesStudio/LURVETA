@@ -216,6 +216,13 @@ async function cascadaNombre(oldName, newName, session) {
             const t = M.schema.path(campo);
             if (t && t.instance === 'String') await M.updateMany({ [campo]: oldName }, { $set: { [campo]: newName } }, { session });
         }
+        for (const campo of ['replyTo.de', 'fijado.de', 'fijado.por', 'ultimo.de', 'borradoPor']) {
+            if (M.schema.path(campo)?.instance === 'String') await M.updateMany({ [campo]: oldName }, { $set: { [campo]: newName } }, { session });
+        }
+        for (const campo of ['baneados', 'ocultoPara', 'menciones']) {
+            if (M.schema.path(campo)?.instance === 'Array') await M.updateMany({ [campo]: oldName }, { $set: { [campo + '.$[v]']: newName } }, { session, arrayFilters: [{ v: oldName }] });
+        }
+        if (M.schema.path('reacciones.u')) await M.updateMany({ 'reacciones.u': oldName }, { $set: { 'reacciones.$[r].u': newName } }, { session, arrayFilters: [{ 'r.u': oldName }] });
         if (M.schema.path('miembros.u')) await M.updateMany({ 'miembros.u': oldName }, { $set: { 'miembros.$[m].u': newName } }, { session, arrayFilters: [{ 'm.u': oldName }] });
     }
     await mongoose.connection.collection('misiones_progreso').updateMany({ usuario: oldName }, { $set: { usuario: newName } }, { session });

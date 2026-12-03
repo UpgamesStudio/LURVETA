@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
-const { cambios } = require('../modulos/syncChat');
+const { cambios, historial } = require('../modulos/syncChat');
 (async () => {
     const server = await MongoMemoryServer.create();
     try {
@@ -25,6 +25,14 @@ const { cambios } = require('../modulos/syncChat');
         } while (q);
         assert.equal(ids.size, 607);
         assert.ok(ids.has(String(viejo._id)) && ids.has(String(legacy._id)));
-        console.log('Chat: 607 mensajes, tres páginas, sin pérdidas ni duplicados.');
+        const antiguos = new Set(); let antes = 0, id = '';
+        for (;;) {
+            const lote = await M.find(historial({grupo:'a'}, antes, id)).sort({fecha:-1,_id:-1}).limit(40).lean();
+            if (!lote.length) break;
+            for (const m of lote) { assert.ok(!antiguos.has(String(m._id))); antiguos.add(String(m._id)); }
+            const fin = lote.at(-1); antes = +fin.fecha; id = String(fin._id);
+        }
+        assert.equal(antiguos.size,607);
+        console.log('Chat: 607 mensajes en sincronización e historial, sin pérdidas ni duplicados.');
     } finally { await mongoose.disconnect(); await server.stop(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

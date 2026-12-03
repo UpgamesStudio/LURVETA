@@ -111,7 +111,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
   const web = await servirRepo(), b = await navegador();
   try {
     for (const [n, vp] of [['móvil estrecho', { width: 320, height: 700 }], ['móvil', { width: 390, height: 844 }], ['escritorio', { width: 1440, height: 900 }]]) {
-      const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app/, r => r.abort());
+      const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
       const p = await ctx.newPage(); const err = []; p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) err.push(e.message); });
       await p.goto(web.url + '/', { waitUntil: 'load' }); await espera(700);
       const r = await p.evaluate(() => {
@@ -132,14 +132,14 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
       if (CAPT) await p.screenshot({ path: path.join(CAPT, `portada-${n}.png`), fullPage: n === 'móvil' });
       await ctx.close();
     }
-    const nav = async (ruta, prep) => { const ctx = await b.newContext({ serviceWorkers: 'block' }); await ctx.route(/fonts\.|unpkg\.com|railway\.app/, r => r.abort());
+    const nav = async (ruta, prep) => { const ctx = await b.newContext({ serviceWorkers: 'block' }); await ctx.route(/fonts\.|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
       if (prep) await ctx.addInitScript(prep); const p = await ctx.newPage(); await p.goto(web.url + ruta).catch(() => {}); await espera(1200);
       const out = { url: new URL(p.url()).pathname + new URL(p.url()).search + new URL(p.url()).hash, ref: await p.evaluate(() => localStorage.getItem('ug_ref')).catch(() => null) }; await ctx.close(); return out; };
     let r = await nav('/', () => { if (location.pathname === '/') localStorage.setItem('ug_entro', '1'); });
     C.prueba('quien ya usó Lurveta también se queda en / (sin salto a otra URL)', r.url === '/', r.url);
     r = await nav('/?ref=amigo_123');
     C.prueba('enlace de invitación ?ref= se guarda (y la portada se muestra)', r.url === '/?ref=amigo_123' && /amigo_123/.test(r.ref || ''), JSON.stringify(r));
-    { const ctx = await b.newContext({ serviceWorkers: 'block' }); await ctx.route(/fonts\.|unpkg\.com|railway\.app/, r => r.abort());
+    { const ctx = await b.newContext({ serviceWorkers: 'block' }); await ctx.route(/fonts\.|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
       const p = await ctx.newPage(), pedidas = []; p.on('request', q => { if (q.isNavigationRequest()) pedidas.push(new URL(q.url()).pathname + new URL(q.url()).search); });
       await p.goto(web.url + '/?reset_token=abc').catch(() => {}); await espera(1200); await ctx.close();
       // login.html lee el token y luego lo borra de la barra de direcciones: se comprueba la petición

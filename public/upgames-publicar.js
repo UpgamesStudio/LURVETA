@@ -80,7 +80,7 @@
 
   // Aviso en vivo mientras escribe el nombre: el servidor (modulos/sospecha.js) tiene la lista
   // completa de juegos comerciales y las mismas reglas que se aplican al publicar
-  const API = (typeof API_URL !== 'undefined' && API_URL) || 'https://upgames-production.up.railway.app';
+  const API = (typeof API_URL !== 'undefined' && API_URL) || 'https://api.lurveta.com';
   let tmr = null, seq = 0;
   function avisoComercial() {
     clearTimeout(tmr);

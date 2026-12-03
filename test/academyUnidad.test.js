@@ -82,7 +82,7 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
     const m = await MongoMemoryServer.create();
     await mongoose.connect(m.getUri('u'));
     const M = require('../modulos/academy/modelos');
-    const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, monedas: Number, saldo: Number, solicitudPagoPendiente: Boolean, listaNegraAdmin: Boolean, suspendido: Boolean, comprasAplicadas: { type: [String], select: false }, academyReembolsos: { type: [String], select: false } }, { collection: 'usuarios' }));
+    const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, monedas: Number, saldo: Number, solicitudPagoPendiente: Boolean, listaNegraAdmin: Boolean, suspendido: Boolean, comprasAplicadas: { type: [String], select: false }, academyReembolsos: { type: [String], select: false }, academyCobros: { type: [{ _id: false, ref: String, cancelado: Boolean, deCompradas: Number, deGanadas: Number }], select: false } }, { collection: 'usuarios' }));
     const LiveTx = mongoose.model('LiveTx', new mongoose.Schema({ tipo: String, usuario: String, monedas: Number, usd: Number, plataformaUsd: Number, planId: String, juegoId: String, metodo: String, ref: { type: String, unique: true }, estado: String, acreditada: Boolean, captureId: String }, { collection: 'live_transacciones' }));
     await Promise.all([LiveTx.init(), M.Adquisicion.init()]);
     const compras = require('../modulos/academy/compras').crear({ M, Usuario, LiveTx, logger: { info() {}, warn() {}, error() {} } });
@@ -93,6 +93,31 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
             const a = await UC.cobrar(Usuario, 'u1', 650, { ref: 'curso:x' }), b = await UC.cobrar(Usuario, 'u1', 650, { ref: 'curso:x' });
             assert.ok(a); assert.strictEqual(b, null);
             assert.strictEqual((await Usuario.findOne({ usuario: 'u1' }).lean()).monedas, 350);
+        });
+        await test('mismo curso y misma clave concurrente: solo un débito', async () => {
+            await Usuario.create({ usuario: 'race-curso', monedas: 1500, saldo: 0 });
+            const rs = await Promise.allSettled(Array.from({length: 8}, () => compras.comprar({usuario: 'race-curso', curso, clave: 'misma-clave'})));
+            assert.strictEqual(rs.filter(x => x.status === 'fulfilled' && x.value.estado === 'adquirido').length, 1);
+            assert.strictEqual((await Usuario.findOne({usuario:'race-curso'})).monedas, 850);
+            assert.strictEqual(await LiveTx.countDocuments({usuario:'race-curso'}), 1);
+        });
+        await test('cancelar reserva antes del débito impide cobro tardío', async () => {
+            await Usuario.create({usuario:'cancelada',monedas:1000,saldo:0});
+            const a = await M.Adquisicion.create({usuario:'cancelada',cursoId:curso._id,cursoSlug:'py',estado:'pendiente',uc:650,ref:'curso:cancelada',fecha:new Date(Date.now()-300000)});
+            await compras.resolverPendiente(a.toObject());
+            assert.strictEqual(await UC.cobrar(Usuario,'cancelada',650,{ref:'curso:cancelada'}),null);
+            assert.strictEqual((await Usuario.findOne({usuario:'cancelada'})).monedas,1000);
+        });
+        await test('recibo mixto sobrevive caída antes de guardar adquisición y permite reembolso exacto', async () => {
+            await Usuario.create({usuario:'recibo-mixto',monedas:150,saldo:12});
+            const a = await M.Adquisicion.create({usuario:'recibo-mixto',cursoId:curso._id,cursoSlug:'py',estado:'pendiente',uc:650,ref:'curso:recibo-mixto',fecha:new Date(Date.now()-300000)});
+            await UC.cobrar(Usuario,'recibo-mixto',650,{ref:a.ref});
+            await compras.resolverPendiente(a.toObject());
+            const fin = await M.Adquisicion.findById(a._id).lean();
+            assert.strictEqual(fin.estado,'activa'); assert.deepStrictEqual(fin.cobro,{deCompradas:150,deGanadas:500});
+            await compras.reembolsar({id:a._id,por:'admin'});
+            const u = await Usuario.findOne({usuario:'recibo-mixto'}).lean();
+            assert.strictEqual(u.monedas,150); assert.strictEqual(Math.round(u.saldo*100)/100,12);
         });
         await test('saldo mixto: primero UpCoins comprados y luego ganados; el reembolso devuelve cada parte a su sitio', async () => {
             await Usuario.create({ usuario: 'u2', monedas: 150, saldo: 12 });   // 150 UC + US$12 (600 UC ganados)

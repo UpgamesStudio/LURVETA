@@ -24,16 +24,22 @@ const PENDIENTE_MS = 2 * 60e3;   // una reserva más vieja que esto se considera
 function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
     const { Adquisicion } = M;
 
-    async function cobrada(usuario, ref) {
-        if (!ref) return false;
-        return !!(await Usuario.exists({ usuario, comprasAplicadas: ref }));
+    async function recibo(usuario, ref) {
+        const u = await Usuario.findOne({ usuario }).select('+academyCobros +comprasAplicadas').lean();
+        return { existe: !!u, recibo: u?.academyCobros?.find(x => x.ref === ref), legado: (u?.comprasAplicadas || []).includes(ref) };
+    }
+    async function cancelarReserva(adq) {
+        // La cancelación y el débito compiten por la MISMA referencia en el mismo documento.
+        await Usuario.updateOne({ usuario: adq.usuario, 'academyCobros.ref': { $ne: adq.ref }, comprasAplicadas: { $ne: adq.ref } },
+            { $push: { academyCobros: { ref: adq.ref, cancelado: true } } });
+        return recibo(adq.usuario, adq.ref);
     }
 
     /** Termina una entrega a medias (ya cobrada). Idempotente. */
     async function completar(adq, cobro) {
         const set = { estado: 'activa', activadaEn: new Date() };
         if (cobro) set.cobro = cobro;
-        else if (!adq.cobro?.deCompradas && !adq.cobro?.deGanadas) set.cobro = { deCompradas: adq.uc, deGanadas: 0 };   // sin desglose: se devolvería como UC no retirables
+        else if (!adq.cobro?.deCompradas && !adq.cobro?.deGanadas) set.cobroDesconocido = true; // registro histórico: no inventar el origen del saldo
         try {
             await LiveTx.create({ tipo: 'curso', usuario: adq.usuario, monedas: adq.uc, usd: r2(adq.uc * L.MONEDA_USD), plataformaUsd: r2(adq.uc * L.MONEDA_USD), planId: `curso:${adq.cursoSlug}`, juegoId: String(adq.cursoId), metodo: 'upcoins', ref: adq.ref, estado: 'completada', acreditada: true });
         } catch (e) { if (e.code !== 11000) throw e; }
@@ -43,7 +49,10 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
 
     /** Resuelve una reserva interrumpida: entrega si se cobró, libera si no. → adquisición resultante o null (liberada). */
     async function resolverPendiente(adq) {
-        if (await cobrada(adq.usuario, adq.ref)) return completar(adq);
+        const estado = await cancelarReserva(adq);
+        if (estado.recibo && !estado.recibo.cancelado) return completar(adq, { deCompradas: estado.recibo.deCompradas, deGanadas: estado.recibo.deGanadas });
+        if (estado.legado) return completar(adq);
+        if (!estado.recibo?.cancelado && estado.existe) throw new Error('No se pudo conciliar la reserva');
         const previo = adq.cambios?.length ? 'reembolsada' : null;
         if (previo) await Adquisicion.updateOne({ _id: adq._id, estado: 'pendiente', ref: adq.ref }, { $set: { estado: previo, ref: '', clave: '' } });
         else await Adquisicion.deleteOne({ _id: adq._id, estado: 'pendiente', ref: adq.ref });
@@ -72,40 +81,39 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
         if (u.listaNegraAdmin) throw falla(403, 'Tu cuenta no puede hacer pagos');
 
         const ref = `curso:${new mongoose.Types.ObjectId()}`;
-        let adq, reutilizada = false;
+        let adq;
         try {
             adq = (await Adquisicion.create({ usuario, cursoId: curso._id, cursoSlug: curso.slug, estado: 'pendiente', uc: PRECIO_UC, ref, clave })).toObject();
         } catch (e) {
             if (e.code !== 11000) throw e;
             let ex = await Adquisicion.findOne({ usuario, cursoId: curso._id }).lean();
-            if (ex?.estado === 'pendiente' && (ex.clave === clave || Date.now() - new Date(ex.fecha) > PENDIENTE_MS)) ex = (await resolverPendiente(ex)) || await Adquisicion.findOne({ usuario, cursoId: curso._id }).lean();
+            if (ex?.estado === 'pendiente' && Date.now() - new Date(ex.fecha) > PENDIENTE_MS) ex = (await resolverPendiente(ex)) || await Adquisicion.findOne({ usuario, cursoId: curso._id }).lean();
             if (ex?.estado === 'activa') return { estado: 'ya_adquirido', adquisicion: ex };
             if (ex?.estado === 'reembolsoPendiente') throw falla(409, 'Tu reembolso está en proceso. Inténtalo más tarde.', 'REEMBOLSO_PENDIENTE');
             if (ex?.estado === 'suspendida') throw falla(409, 'Tu acceso a este curso está suspendido. Escríbenos desde «Reportar un problema».', 'SUSPENDIDA');
             if (ex?.estado === 'pendiente') throw falla(409, 'Ya hay una compra de este curso en curso. Espera unos segundos.', 'EN_CURSO');
             // Reembolsada antes (o liberada ahora): se reutiliza el mismo documento
             adq = await Adquisicion.findOneAndUpdate({ usuario, cursoId: curso._id, estado: { $in: ['reembolsada'] } },
-                { $set: { estado: 'pendiente', uc: PRECIO_UC, ref, clave, fecha: new Date(), cobro: { deCompradas: 0, deGanadas: 0 } } }, { new: true }).lean();
+                { $set: { estado: 'pendiente', origen: 'compra', cobroDesconocido: false, uc: PRECIO_UC, ref, clave, fecha: new Date(), cobro: { deCompradas: 0, deGanadas: 0 } } }, { new: true }).lean();
             if (!adq) {
                 try { adq = (await Adquisicion.create({ usuario, cursoId: curso._id, cursoSlug: curso.slug, estado: 'pendiente', uc: PRECIO_UC, ref, clave })).toObject(); }
                 catch (e2) { if (e2.code === 11000) throw falla(409, 'Ya hay una compra de este curso en curso. Espera unos segundos.', 'EN_CURSO'); throw e2; }
-            } else reutilizada = true;
+            }
         }
 
-        const liberar = () => reutilizada
-            ? Adquisicion.updateOne({ _id: adq._id, estado: 'pendiente', ref }, { $set: { estado: 'reembolsada', ref: '', clave: '' } })
-            : Adquisicion.deleteOne({ _id: adq._id, estado: 'pendiente', ref });
+        const liberar = () => resolverPendiente(adq);
 
         const cobro = await UC.cobrar(Usuario, usuario, PRECIO_UC, { ref });
         if (!cobro) {
-            await liberar();
+            const fin = await liberar();
+            if (fin?.estado === 'activa' && fin.ref === ref) return { estado: 'adquirido', adquisicion: fin };
             const motivo = await UC.motivoSinSaldo(Usuario, usuario, PRECIO_UC);
             throw falla(/cuenta no puede/.test(motivo) ? 403 : /retiro pendiente/.test(motivo) ? 409 : 402, motivo, 'SALDO');
         }
         try {
             await Adquisicion.updateOne({ _id: adq._id, ref }, { $set: { cobro } });
             const fin = await completar({ ...adq, cobro }, cobro);
-            if (fin?.estado !== 'activa') throw new Error('no se pudo activar');
+            if (fin?.estado !== 'activa' || fin.ref !== ref) throw new Error('no se pudo activar');
             const yo = await Usuario.findOne({ usuario }).select('monedas saldo solicitudPagoPendiente').lean();
             logger.info?.(`[academy] @${usuario} compró «${curso.p.titulo}» por ${PRECIO_UC} UC`);
             avisar(usuario, 'Academy', `🎓 Ya tienes «${curso.p.titulo}» para siempre, con todas sus actualizaciones. ¡A aprender!`);
@@ -114,17 +122,16 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
             logger.error?.(`[academy] compra @${usuario} ${curso.slug}: ${e.message}`);
             // ¿Se llegó a activar? Entonces no se devuelve nada.
             const ahora = await Adquisicion.findById(adq._id).lean();
-            if (ahora?.estado === 'activa') return { estado: 'adquirido', adquisicion: ahora };
-            await LiveTx.updateOne({ ref }, { $set: { estado: 'revertida' } }).catch(() => {});
-            await UC.devolver(Usuario, usuario, cobro, { ref });
-            await liberar();
-            throw falla(500, 'No se pudo completar la compra. No se te cobró nada.');
+            if (ahora?.estado === 'activa' && ahora.ref === ref) return { estado: 'adquirido', adquisicion: ahora };
+            // El recibo persistente permite completar el acceso tras un fallo ambiguo.
+            // Nunca devolver mientras otra petición pueda estar activando la misma referencia.
+            throw falla(503, 'La compra está pendiente de conciliación. No vuelvas a pagar; se recuperará el acceso.', 'EN_CURSO');
         }
     }
 
     /** Completar un reembolso recuperable. La marca y el crédito se escriben juntos. */
     async function finalizarReembolso(adq) {
-        if (!adq.ref) throw new Error('Reembolso sin referencia: requiere conciliación manual');
+        if (!adq.ref || adq.cobroDesconocido) throw new Error('Reembolso sin desglose verificable: requiere conciliación manual');
         const compradas = Number(adq.cobro?.deCompradas || 0), ganadas = Number(adq.cobro?.deGanadas || 0);
         if (!Number.isFinite(compradas) || !Number.isFinite(ganadas) || compradas < 0 || ganadas < 0 || Math.abs(compradas + ganadas - adq.uc) > 0.0001)
             throw new Error('Desglose de cobro incoherente: requiere conciliación manual');
@@ -148,7 +155,8 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
     }
 
     async function reembolsar({ id, por, nota }) {
-        const adq = await Adquisicion.findOneAndUpdate({ _id: id, estado: { $in: ['activa', 'suspendida'] }, origen: 'compra' },
+        if (await Adquisicion.exists({ _id:id, cobroDesconocido:true, estado:{$in:['activa','suspendida']} })) throw Object.assign(new Error('El cobro histórico requiere conciliación manual del desglose'),{status:409});
+        const adq = await Adquisicion.findOneAndUpdate({ _id: id, estado: { $in: ['activa', 'suspendida'] }, origen: 'compra', cobroDesconocido: { $ne: true } },
             { $set: { estado: 'reembolsoPendiente', nota: String(nota || '').slice(0, 300), por } }, { new: true }).lean()
             || await Adquisicion.findOne({ _id: id, estado: 'reembolsoPendiente', origen: 'compra' }).lean();
         return adq ? finalizarReembolso(adq) : null;

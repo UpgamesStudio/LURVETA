@@ -6,7 +6,7 @@
  */
 'use strict';
 const { servirRaiz, navegador, contador, esErrorSandboxPlaywright } = require('./util');
-const API = (process.env.API || 'https://upgames-production.up.railway.app').replace(/\/+$/, '');
+const API = (process.env.API || 'https://api.lurveta.com').replace(/\/+$/, '');
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {

@@ -25,7 +25,7 @@
   duplicar();
 
   async function actualizar() {
-    const respuesta = await fetch('https://upgames-production.up.railway.app/items', { signal: AbortSignal.timeout(5000) });
+    const respuesta = await fetch('https://api.lurveta.com/items', { signal: AbortSignal.timeout(5000) });
     if (!respuesta.ok) return;
     const items = await respuesta.json();
     if (!Array.isArray(items)) return;

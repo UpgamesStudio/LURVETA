@@ -16,6 +16,7 @@
 'use strict';
 
 const V = require('./validar');
+const { conBorrador } = require('./borrador');
 
 const FORMATO = 'lurveta-academy@1';
 
@@ -42,6 +43,12 @@ function resolverMedia(l, porNombre) {
     return faltan;
 }
 
+async function mediaPorNombre(M, slug) {
+    const filas = await M.Media.find({ cursoSlug: slug }).select('_id nombre nombreOriginal fecha').sort({ fecha: 1, _id: 1 }).lean();
+    const mapa = new Map(filas.map(m => [m.nombre, m]));
+    for (const m of filas) if (m.nombreOriginal) mapa.set(m.nombreOriginal, m);
+    return mapa;
+}
 function crear({ M, logger = console }) {
     async function importar(paquete, { simular = false, modo = 'fusionar', por = '' } = {}) {
         const errores = [], avisos = [];
@@ -55,8 +62,7 @@ function crear({ M, logger = console }) {
 
         const mods = Array.isArray(paquete.modulos) ? paquete.modulos : [];
         if (mods.length > 200) err('modulos', 'Máximo 200 módulos por curso');
-        const media = slug ? await M.Media.find({ cursoSlug: slug }).select('_id nombre').lean() : [];
-        const porNombre = new Map(media.map(m => [m.nombre, m]));
+        const porNombre = slug ? await mediaPorNombre(M, slug) : new Map();
         const clavesMod = new Set(), clavesSes = new Set();
         const planM = [], planL = [];
         mods.forEach((m, i) => {
@@ -89,24 +95,29 @@ function crear({ M, logger = console }) {
         const ahora = new Date();
         let curso = await M.Curso.findOne({ slug });
         if (!curso) curso = await M.Curso.create({ slug, prueba: paquete.curso.prueba === true, b: vc.datos, creadoPor: por, actualizado: ahora });
-        else { curso.b = vc.datos; if (typeof paquete.curso.prueba === 'boolean') curso.prueba = paquete.curso.prueba; curso.actualizado = ahora; curso.markModified('b'); await curso.save(); }
+        return conBorrador(M, slug, async lock => {
+        curso = await M.Curso.findOne({ slug });
+        { curso.b = vc.datos; if (typeof paquete.curso.prueba === 'boolean') curso.prueba = paquete.curso.prueba; curso.actualizado = ahora; curso.markModified('b'); await curso.save(); }
         let mc = 0, lc = 0;
-        for (const m of planM) {
+        const disponibles = new Set((await M.Media.find({ cursoSlug: slug }).select('_id').lean()).map(m => 'media:' + m._id));
+        for (const l of planL) for (const [o,k] of referencias(l.datos)) if (!disponibles.has(o[k])) throw Object.assign(new Error('Un archivo del borrador dejó de existir'), { status: 409 });
+        for (const m of planM) { await lock.comprobar();
             const r = await M.Modulo.updateOne({ cursoId: curso._id, clave: m.clave }, { $set: { b: m.datos, eliminado: false, actualizado: ahora } }, { upsert: true });
             mc += r.upsertedCount ? 1 : 0;
         }
-        for (const l of planL) {
+        for (const l of planL) { await lock.comprobar();
             const r = await M.Leccion.updateOne({ cursoId: curso._id, clave: l.clave }, { $set: { moduloClave: l.moduloClave, b: l.datos, eliminado: false, actualizado: ahora } }, { upsert: true });
             lc += r.upsertedCount ? 1 : 0;
         }
-        if (modo === 'reemplazar') {
+        if (modo === 'reemplazar') { await lock.comprobar();
             await M.Modulo.updateMany({ cursoId: curso._id, clave: { $nin: [...clavesMod] } }, { $set: { eliminado: true, actualizado: ahora } });
             await M.Leccion.updateMany({ cursoId: curso._id, clave: { $nin: [...clavesSes] } }, { $set: { eliminado: true, actualizado: ahora } });
         }
         logger.info?.(`[academy] importación de ${slug} por @${por}: ${planM.length} módulos (${mc} nuevos), ${planL.length} sesiones (${lc} nuevas)`);
         return { ok: true, simulado: false, resumen: { ...resumen, modulosNuevos: mc, sesionesNuevas: lc }, errores: [], avisos };
+        });
     }
     return { importar };
 }
 
-module.exports = { crear, FORMATO, resolverMedia, referencias };
+module.exports = { crear, FORMATO, resolverMedia, referencias, mediaPorNombre };

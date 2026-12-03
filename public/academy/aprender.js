@@ -541,14 +541,18 @@
       if (li) { li.className = pasa ? 'bien' : 'mal'; li.querySelector('svg').outerHTML = pasa ? I('okc') : I('alerta'); const sp = li.querySelector('span'); if (sp) { sp.querySelector('[data-resultado-prueba]')?.remove(); if (detalle) sp.insertAdjacentHTML('beforeend', `<span data-resultado-prueba style="display:block">${detalle}</span>`); } }
     }
     const todo = bien === b.pruebas.length;
-    fb.innerHTML = `<div class="ac-fb ${todo ? 'bien' : 'mal'}">${todo ? '¡Superado! Todas las pruebas pasan.' : `${bien} de ${b.pruebas.length} pruebas superadas. Revisa el detalle de cada prueba${E.ultimoError ? ' o pide a NEXUS que analice el error' : ''}.`}</div>`;
+    fb.innerHTML = `<div class="ac-fb ${todo ? 'bien' : 'mal'}">${todo ? '¡Superado! Todas las pruebas locales pasan (práctica no certificable).' : `${bien} de ${b.pruebas.length} pruebas superadas. Revisa el detalle de cada prueba${E.ultimoError ? ' o pide a NEXUS que analice el error' : ''}.`}</div>`;
+    if (E.d.sesionIniciada) {
+      try { await App().api(`/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/ejercicios/${encodeURIComponent(b.id)}`, { method: 'POST', body: { aprobado: todo } }); }
+      catch (_) { if (E === yo) fb.textContent = 'La comprobación terminó, pero no se pudo guardar. Reintenta para registrar tu progreso.'; return; }
+      if (E !== yo) return;
+    }
     if (todo) {
       const primera = !E.d.progreso?.ejercicios?.[b.id];
       if (E.d.progreso) E.d.progreso.ejercicios = { ...(E.d.progreso.ejercicios || {}), [b.id]: true };
       marcarResuelto(el, 'ejercicio', primera);
       if ($('#ac-banco.hoja')) App().toast(`¡${b.titulo || 'Ejercicio'} superado!${primera && E.d.sesionIniciada ? ` +${XP.ejercicio} XP` : ''}`);
     } else if ($('#ac-banco.hoja')) App().toast(`${bien} de ${b.pruebas.length} pruebas superadas`, true);
-    if (E.d.sesionIniciada) App().api(`/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/ejercicios/${encodeURIComponent(b.id)}`, { method: 'POST', body: { aprobado: todo } }).catch(() => {});
     if (todo && !el.querySelector('.ac-ej-h .ac-chip')) el.querySelector('.ac-ej-h').insertAdjacentHTML('beforeend', `<span class="ac-chip ok">${I('ok')} Superado</span>`);
     } catch (err) { if (E === yo) fb.textContent = 'No se pudo comprobar: ' + err.message; }
     finally { yo.comprobando = false; if (btn) btn.disabled = false; if (run) run.disabled = false; }
@@ -591,7 +595,7 @@
   function reproductor(host, s, posInicial) {
     const nar = s.narracion || {}, anim = s.animacion || null;
     const media = nar.audio ? new Audio() : null;
-    if (media) { media.preload = 'metadata'; media.src = nar.audio; media.crossOrigin = 'anonymous'; }
+    if (media) { media.preload = 'metadata'; media.src = nar.audio; }
     let cues = nar.cues || [], subs = leerLS('ac_cc') !== '0', vel = Number(leerLS('ac_vel')) || 1, vol = Number(leerLS('ac_vol') ?? 1);
     if (!(vol >= 0 && vol <= 1)) vol = 1;
     const pasos = anim?.tipo === 'escena' ? anim.escena?.pasos || [] : [];
@@ -618,7 +622,7 @@
     if (maestro) { maestro.playbackRate = vel; maestro.volume = vol; }
     const dur = () => (maestro && Number.isFinite(maestro.duration) ? maestro.duration : 0) || durEsc || 1;
     const tiempo = () => maestro ? maestro.currentTime : reloj;
-    if (nar.subtitulos && !cues.length) fetch(nar.subtitulos).then(r => r.ok ? r.text() : '').then(t => { cues = parseVTT(t); pintarTrans(); }).catch(() => {});
+    if (nar.subtitulos && !cues.length) fetch(nar.subtitulos, { credentials: 'include' }).then(r => r.ok ? r.text() : '').then(t => { cues = parseVTT(t); pintarTrans(); }).catch(() => {});
     function pintarTrans() {
       trans.innerHTML = cues.length ? cues.map((c, i) => `<button type="button" data-i="${i}"><time>${fmtT(c.ini)}</time>${esc(c.texto)}</button>`).join('') : `<p>${esc(nar.transcripcion || 'Sin transcripción')}</p>`;
     }

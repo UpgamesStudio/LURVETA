@@ -59,6 +59,8 @@ const TxSchema = new mongoose.Schema({
     planDias:     { type: Number },
     planAcademy:  { type: Boolean },
     reversionPendiente: { type: Boolean, default: false },
+    motivoReversion: { type: String, default: '' },
+    sancionarReversion: { type: Boolean, default: false },
     planId:       { type: String, default: '' },                   // Premium (pase7…), ia:… o impulso:…
     bonoMonedas:  { type: Number, default: 0 },                    // monedas de regalo incluidas (pases y bono del pase)
     metodo:       { type: String, default: '' },                   // tarjeta_mp | paypal | monedas | saldo | pase

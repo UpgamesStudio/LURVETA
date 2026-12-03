@@ -13,6 +13,7 @@ const M = require('../modulos/academy/modelos');
 const V = require('../modulos/academy/validar');
 const A = require('../modulos/academy/acceso');
 const { FORMATO } = require('../modulos/academy/importar');
+const { conBorrador } = require('../modulos/academy/borrador');
 
 const esId = s => mongoose.isValidObjectId(String(s || ''));
 
@@ -120,7 +121,7 @@ function registrar(app, deps) {
             if (typeof req.body?.prueba === 'boolean') curso.prueba = req.body.prueba;
             if (Number.isFinite(Number(req.body?.orden))) curso.orden = Number(req.body.orden);
             curso.actualizado = new Date();
-            await curso.save();
+            await conBorrador(M, curso.slug, () => curso.save());
             ok(res, { guardado: true });
         } catch (e) { fallo(res, e, 'editar curso'); }
     });
@@ -140,7 +141,7 @@ function registrar(app, deps) {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             if (estado === 'publicado' && !curso.p) return err(res, 409, 'Publica una versión primero');
             // Retirar del catálogo no quita el acceso a quien lo compró: solo deja de listarse y de venderse
-            curso.estado = estado; curso.actualizado = new Date(); await curso.save();
+            curso.estado = estado; curso.actualizado = new Date(); await conBorrador(M, curso.slug, () => curso.save());
             ok(res, { estado });
         } catch (e) { fallo(res, e, 'estado'); }
     });
@@ -149,7 +150,11 @@ function registrar(app, deps) {
         try {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             if (curso.version > 0 || await M.Adquisicion.exists({ cursoId: curso._id })) return err(res, 409, 'Un curso publicado o con estudiantes no se borra: archívalo');
-            await Promise.all([M.Modulo.deleteMany({ cursoId: curso._id }), M.Leccion.deleteMany({ cursoId: curso._id }), M.Publicacion.deleteMany({ cursoId: curso._id }), M.Curso.deleteOne({ _id: curso._id })]);
+            await conBorrador(M, curso.slug, async () => {
+                const actual = await M.Curso.findById(curso._id).lean();
+                if (actual.version > 0 || await M.Adquisicion.exists({ cursoId: curso._id })) throw Object.assign(new Error('Un curso publicado o con estudiantes no se borra'), { status: 409 });
+                await Promise.all([M.Modulo.deleteMany({ cursoId: curso._id }), M.Leccion.deleteMany({ cursoId: curso._id }), M.Publicacion.deleteMany({ cursoId: curso._id }), M.Curso.deleteOne({ _id: curso._id })]);
+            });
             ok(res, { borrado: true });
         } catch (e) { fallo(res, e, 'borrar curso'); }
     });
@@ -161,7 +166,7 @@ function registrar(app, deps) {
             if (!V.claveValida(req.params.clave)) return err(res, 400, 'Clave no válida');
             const v = V.modulo(req.body?.datos || {});
             if (!v.ok) return err(res, 400, 'Hay campos por corregir', { errores: v.errores });
-            await M.Modulo.updateOne({ cursoId: curso._id, clave: req.params.clave }, { $set: { b: v.datos, eliminado: false, actualizado: new Date() } }, { upsert: true });
+            await conBorrador(M, curso.slug, () => M.Modulo.updateOne({ cursoId: curso._id, clave: req.params.clave }, { $set: { b: v.datos, eliminado: false, actualizado: new Date() } }, { upsert: true }));
             ok(res, { guardado: true });
         } catch (e) { fallo(res, e, 'modulo'); }
     });
@@ -177,8 +182,10 @@ function registrar(app, deps) {
     app.delete('/admin/academy/cursos/:slug/modulos/:clave', verificarAdmin, async (req, res) => {
         try {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
-            await M.Modulo.updateOne({ cursoId: curso._id, clave: req.params.clave }, { $set: { eliminado: true, actualizado: new Date() } });
-            await M.Leccion.updateMany({ cursoId: curso._id, moduloClave: req.params.clave }, { $set: { eliminado: true, actualizado: new Date() } });
+            await conBorrador(M, curso.slug, async () => {
+                await M.Modulo.updateOne({ cursoId: curso._id, clave: req.params.clave }, { $set: { eliminado: true, actualizado: new Date() } });
+                await M.Leccion.updateMany({ cursoId: curso._id, moduloClave: req.params.clave }, { $set: { eliminado: true, actualizado: new Date() } });
+            });
             ok(res, { eliminado: true, nota: 'Desaparece para los estudiantes al publicar la próxima versión' });
         } catch (e) { fallo(res, e, 'borrar modulo'); }
     });
@@ -200,17 +207,22 @@ function registrar(app, deps) {
             const moduloClave = String(req.body?.modulo || '');
             if (!(await M.Modulo.exists({ cursoId: curso._id, clave: moduloClave, eliminado: false }))) return err(res, 400, 'El módulo no existe');
             const v = V.leccion(req.body?.datos || {});
-            const porNombre = new Map((await M.Media.find({ cursoSlug: curso.slug }).select('_id nombre').lean()).map(m => [m.nombre, m]));
+            const porNombre = await require('../modulos/academy/importar').mediaPorNombre(M, curso.slug);
             const faltan = require('../modulos/academy/importar').resolverMedia(v.datos, porNombre);
             if (!v.ok || faltan.length) return err(res, 400, 'Hay campos por corregir', { errores: [...v.errores, ...faltan.map(f => `Falta subir el archivo «${f}»`)] });
-            await M.Leccion.updateOne({ cursoId: curso._id, clave: req.params.clave }, { $set: { moduloClave, b: v.datos, eliminado: false, actualizado: new Date() } }, { upsert: true });
+            await conBorrador(M, curso.slug, async () => {
+                if (!(await M.Modulo.exists({ cursoId: curso._id, clave: moduloClave, eliminado: false }))) throw Object.assign(new Error('El módulo dejó de existir'), { status: 409 });
+                const ids = new Set((await M.Media.find({ cursoSlug: curso.slug }).select('_id').lean()).map(m => 'media:' + m._id));
+                for (const [o,k] of require('../modulos/academy/importar').referencias(v.datos)) if (!ids.has(o[k])) throw Object.assign(new Error('Un archivo dejó de existir'), { status: 409 });
+                await M.Leccion.updateOne({ cursoId: curso._id, clave: req.params.clave }, { $set: { moduloClave, b: v.datos, eliminado: false, actualizado: new Date() } }, { upsert: true });
+            });
             ok(res, { guardado: true });
         } catch (e) { fallo(res, e, 'sesion'); }
     });
     app.delete('/admin/academy/cursos/:slug/sesiones/:clave', verificarAdmin, async (req, res) => {
         try {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
-            await M.Leccion.updateOne({ cursoId: curso._id, clave: req.params.clave }, { $set: { eliminado: true, actualizado: new Date() } });
+            await conBorrador(M, curso.slug, () => M.Leccion.updateOne({ cursoId: curso._id, clave: req.params.clave }, { $set: { eliminado: true, actualizado: new Date() } }));
             ok(res, { eliminado: true });
         } catch (e) { fallo(res, e, 'borrar sesion'); }
     });
@@ -225,7 +237,7 @@ function registrar(app, deps) {
                 if (!V.claveValida(mod) || !Array.isArray(lista)) continue;
                 lista.slice(0, 500).forEach((c, i) => V.claveValida(c) && ops.push(M.Leccion.updateOne({ cursoId: curso._id, clave: c }, { $set: { moduloClave: mod, 'b.orden': i + 1, actualizado: ahora } })));
             }
-            await Promise.all(ops);
+            await conBorrador(M, curso.slug, () => Promise.all(ops));
             ok(res, { cambios: ops.length });
         } catch (e) { fallo(res, e, 'orden'); }
     });
@@ -242,7 +254,7 @@ function registrar(app, deps) {
     app.post('/admin/academy/cursos/:slug/media', verificarAdmin, express.raw({ type: () => true, limit: '300mb' }), async (req, res) => {
         try {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
-            const m = await media.guardar({ cursoSlug: curso.slug, nombre: req.query.nombre, mime: String(req.headers['content-type'] || '').split(';')[0], datos: req.body, por: quien(req) });
+            const m = await conBorrador(M, curso.slug, () => media.guardar({ cursoSlug: curso.slug, nombre: req.query.nombre, mime: String(req.headers['content-type'] || '').split(';')[0], datos: req.body, por: quien(req) }));
             ok(res, { media: { id: String(m._id), nombre: m.nombre, tipo: m.tipo, tamano: m.tamano } });
         } catch (e) { fallo(res, e, 'subir media'); }
     });
@@ -255,7 +267,7 @@ function registrar(app, deps) {
         catch (e) { fallo(res, e, 'ver media'); }
     });
     app.delete('/admin/academy/media/:id', verificarAdmin, async (req, res) => {
-        try { const m = await media.borrar(req.params.id); m ? ok(res, { borrado: true }) : err(res, 404, 'No encontrado'); }
+        try { const anterior = await M.Media.findById(req.params.id).lean(); if (!anterior) return err(res, 404, 'No encontrado'); const m = await conBorrador(M, anterior.cursoSlug, () => media.borrar(req.params.id)); m ? ok(res, { borrado: true }) : err(res, 404, 'No encontrado'); }
         catch (e) { fallo(res, e, 'borrar media'); }
     });
 
@@ -292,7 +304,7 @@ function registrar(app, deps) {
             if (!i) return err(res, 404, 'Intento no encontrado o ya revisado');
             const curso = await M.Curso.findById(i.cursoId).lean();
             const mod = curso && (await contenido.publicado(curso)).modPorClave.get(i.moduloClave);
-            const ev = mod?.p?.evaluacion; if (!ev) return err(res, 409, 'La evaluación ya no existe');
+            const ev = i.evaluacionSnapshot || (i.version === curso?.version ? mod?.p?.evaluacion : null); if (!ev) return err(res, 409, 'La versión histórica de la evaluación requiere revisión');
             let tot = 0, max = 0; const detalle = { ...i.detalle };
             for (const q of ev.preguntas.filter(q => i.orden.includes(q.id))) {
                 const d = detalle[q.id] || { puntos: 0, max: q.puntos || 1 };
@@ -301,7 +313,8 @@ function registrar(app, deps) {
             }
             const nota = max ? Math.round(tot / max * 1000) / 10 : 0;
             const aprobado = !i.fueraDeTiempo && nota >= ev.notaAprobar;
-            await M.Intento.updateOne({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado } });
+            const guardado = await M.Intento.updateOne({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado } });
+            if (!guardado.matchedCount) return err(res, 409, 'La evaluación ya fue revisada');
             const k = `evaluaciones.${i.moduloClave}`;
             await M.Progreso.updateOne({ usuario: i.usuario, cursoId: curso._id }, { $max: { [`${k}.mejor`]: nota }, $inc: { [`${k}.intentos`]: 1 }, $set: { [`${k}.ultimo`]: new Date() } }, { upsert: true });
             if (aprobado) await M.Progreso.updateOne({ usuario: i.usuario, cursoId: curso._id }, { $set: { [`${k}.aprobado`]: true } });

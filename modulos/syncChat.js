@@ -23,4 +23,12 @@ async function cambios(Modelo, filtro, query, ahora) {
     const mensajes = filas.slice(0, LIMITE), ultima = mensajes[mensajes.length - 1];
     return { mensajes, cursor: v.hasta, pagina: filas.length > LIMITE ? { hasta: v.hasta, paginaFecha: +ultima._cursorFecha, paginaId: String(ultima._id) } : null };
 }
-module.exports = { ventana, cambios, LIMITE };
+function historial(base, antes, id) {
+    if (!Number.isFinite(antes) || antes <= 0) return base;
+    const fecha = new Date(antes);
+    const frontera = /^[a-f0-9]{24}$/i.test(String(id || ''))
+        ? { $or: [{ fecha: { $lt: fecha } }, { fecha, _id: { $lt: new Types.ObjectId(id) } }] }
+        : { fecha: { $lt: fecha } };
+    return { $and: [base, frontera] };
+}
+module.exports = { ventana, cambios, historial, LIMITE };

@@ -4,7 +4,7 @@
   'use strict';
   const tira = document.getElementById('lp-tira');
   if (!tira || !window.fetch) return;
-  const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://upgames-production.up.railway.app';   // misma fuente que el resto de páginas
+  const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://api.lurveta.com';   // misma fuente que el resto de páginas
   // Portada de Cloudinary recortada al tamaño de la tarjeta (otras URLs se usan tal cual)
   const portada = u => /res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u) ? u.replace('/image/upload/', '/image/upload/c_fill,w_500,h_300,g_auto,q_auto,f_auto/') : u;
   const etiqueta = { Ajustes: 'Herramientas', Optimizacion: 'Optimización', Apps: 'App' };

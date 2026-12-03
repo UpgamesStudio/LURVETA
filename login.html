@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://upgames-production.up.railway.app; frame-src 'none'; worker-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.lurveta.com; frame-src 'none'; worker-src 'self'">
     <!-- No cachear — el estado de sesión puede haber cambiado -->
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -52,7 +52,7 @@
     <meta name="twitter:image"       content="https://lurveta.com/public/og-upgames.jpg">
     <!-- WhatsApp / Telegram usan og: tags ↑ automáticamente -->
     <link rel="preconnect" href="https://unpkg.com">
-    <link rel="preconnect" href="https://upgames-production.up.railway.app">
+    <link rel="preconnect" href="https://api.lurveta.com">
 
     <!-- ╔══════════════════════════════════════════════╗
          ║  Lurveta · Configuración Centralizada        ║
@@ -60,7 +60,7 @@
          ╚══════════════════════════════════════════════╝ -->
     <script>
       window.UG_CONFIG = {
-        API_URL    : ["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : "https://upgames-production.up.railway.app"
+        API_URL    : ["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : "https://api.lurveta.com"
       };
     </script>
     <meta name="theme-color" content="#0C0D10">
@@ -71,8 +71,8 @@
 <script src="./public/upgames-pwa.js?v=20261120a" defer></script>
 <link rel="apple-touch-icon" href="./public/icons/apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./public/icons/icon-192.png?v=3">
-<script src="./public/upgames-errores.js?v=20261029i"></script>
-<script src="./public/upgames-metricas.js?v=20261108a"></script>
+<script src="./public/upgames-errores.js?v=20261202c"></script>
+<script src="./public/upgames-metricas.js?v=20261202c"></script>
 <link rel="stylesheet" href="/public/lurveta-one.css?v=3">
 <script src="/public/lurveta-one.js?v=1"></script>
 <link rel="stylesheet" href="/public/lurveta-consistency.css?v=5">
@@ -207,7 +207,7 @@ de gente como tú.</h1>
 
 
     <script>
-        const API_URL = window.UG_CONFIG?.API_URL ?? "https://upgames-production.up.railway.app";
+        const API_URL = window.UG_CONFIG?.API_URL ?? "https://api.lurveta.com";
         const REDIRECT_URL = window.UG_VOLVER || "./";
         let isLoginMode = true;
         const TITULO_LOGIN = "Juegos, mods y apps\nde gente como tú.", SUB_LOGIN = "Entra o crea tu cuenta en un minuto.";

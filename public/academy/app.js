@@ -36,7 +36,7 @@
     if (body !== undefined) h['Content-Type'] = 'application/json';
     if (token()) h.Authorization = `Bearer ${token()}`;
     let r;
-    try { r = await fetch(API + ruta, { method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined }); }
+    try { r = await fetch(API + ruta, { method, credentials: 'include', headers: h, body: body !== undefined ? JSON.stringify(body) : undefined }); }
     catch (_) { throw Object.assign(new Error('Sin conexión con Lurveta. Revisa tu internet.'), { status: 0 }); }
     const d = await r.json().catch(() => ({}));
     if (r.status === 401 && token()) { try { localStorage.removeItem('token'); } catch (_) {} }
@@ -398,7 +398,7 @@
     const [ini, cat] = await Promise.all([api('/academy/inicio'), S.catalogo ? S.catalogo : api('/academy/catalogo')]).catch(e => { m.innerHTML = `<div class="ac-vacio">${esc(e.message)}</div>`; return []; });
     if (!ini) return;
     S.catalogo = cat; refrescarSaldo(ini.upcoins?.total);
-    const mios = cat.cursos.filter(c => c.acceso || c.progreso);
+    const mios = [...new Map([...cat.cursos, ...(ini.retirados || [])].map(c => [c.slug,c])).values()].filter(c => c.acceso || c.progreso);
     const tot = mios.reduce((a, c) => a + (c.progreso?.completadas || 0), 0);
     m.innerHTML = `<div class="ac-sec-h" style="margin-top:6px"><div><span class="ac-ojo">Mi aprendizaje</span><h2 style="font-size:clamp(28px,4vw,40px);margin-top:8px">Tu progreso</h2></div></div>
       <div class="ac-stats"><div class="ac-stat"><b>${tot}</b><span>sesiones completadas</span></div><div class="ac-stat"><b>${ini.adquiridos.length}</b><span>cursos adquiridos</span></div><div class="ac-stat"><b>${ini.certificados.length}</b><span>certificados</span></div><div class="ac-stat"><b>${ini.premium?.academy ? 'Sí' : 'No'}</b><span>${ini.premium?.academy ? `Academy en Premium hasta ${fecha(ini.premium.academyHasta)}` : 'Academy en Premium'}</span></div></div>
