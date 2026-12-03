@@ -6,7 +6,7 @@ window.UG_PH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http
 // Mobile-first · App Store style
 // ═══════════════════════════════════════════════════════════
 
-const API_URL = window.UG_CONFIG?.API_URL || "https://upgames-production.up.railway.app";
+const API_URL = window.UG_CONFIG?.API_URL || "https://api.lurveta.com";
 
 // ── Sesión caducada o revocada: salir limpio en vez de quedar "conectado" con todo fallando ──
 // (pasa al cambiar la contraseña en otro dispositivo, o cuando el token vence a los 30 días)
@@ -2158,7 +2158,7 @@ function renderProfile() {
 // ═══════════════════════════════════════════════════════════
 // PERFIL INTEGRADO — FULL LOGIC
 // ═══════════════════════════════════════════════════════════
-const PF_API = window.UG_CONFIG?.API_URL || "https://upgames-production.up.railway.app";
+const PF_API = window.UG_CONFIG?.API_URL || "https://api.lurveta.com";
 let pfUser = null;
 let pfInitialized = false;
 let pfCurrentEditId = null;
@@ -2237,6 +2237,8 @@ async function pfLoadUserData() {
 
     pfMostrarAvatar(ud.avatar);
     pfMostrarBio(ud.bio);
+    document.getElementById('pf-stat-followers').textContent = ud.seguidores || 0;
+    document.getElementById('pf-stat-following').textContent = ud.siguiendo || 0;
   } catch(e) { console.error('pfLoadUserData', e); }
 
   // Stats
@@ -2248,18 +2250,6 @@ async function pfLoadUserData() {
       if(sd.stats) {
         document.getElementById('pf-stat-followers').textContent = sd.stats.seguidores || 0;
         document.getElementById('pf-stat-following').textContent = sd.stats.siguiendo || 0;
-      }
-    } else {
-      // fallback
-      const ur = await fetch(`${PF_API}/auth/users/public`);
-      const us = await ur.json();
-      if (!vigente()) return;
-      const uu = Array.isArray(us) ? us.find(u => u.usuario === usuario) : null;
-      if(uu) {
-        const seg = Number.isFinite(uu.seguidoresCount) ? uu.seguidoresCount : (uu.listaSeguidores || uu.seguidores || []).length;
-        const sig = Number.isFinite(uu.siguiendoCount) ? uu.siguiendoCount : (uu.siguiendo || []).length;
-        document.getElementById('pf-stat-followers').textContent = seg;
-        document.getElementById('pf-stat-following').textContent = sig;
       }
     }
   } catch(e) {}

@@ -209,7 +209,7 @@ a { text-decoration: none; color: inherit; }
          ╚══════════════════════════════════════════════╝ -->
     <script>
       window.UG_CONFIG = {
-        API_URL    : "https://upgames-production.up.railway.app"
+        API_URL    : "https://api.lurveta.com"
       };
     </script>
 <link rel="manifest" href="./manifest.json?v=3">
@@ -325,10 +325,10 @@ a { text-decoration: none; color: inherit; }
 
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
     <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-    <script src="./academy/perfil-certificados.js?v=1" defer></script>   <!-- Lurveta Academy: certificados que el usuario decidió mostrar -->
+    <script src="./academy/perfil-certificados.js?v=2" defer></script>   <!-- Lurveta Academy: certificados que el usuario decidió mostrar -->
 
     <script>
-        const API_URL = window.UG_CONFIG?.API_URL ?? "https://upgames-production.up.railway.app";
+        const API_URL = window.UG_CONFIG?.API_URL ?? "https://api.lurveta.com";
         const usuarioActual = localStorage.getItem("user_admin");
         const params = new URLSearchParams(window.location.search);
         const usuarioViendo = params.get("usuario") || params.get("u");   // ?u= lo usan push, notificaciones, admin y lives

@@ -1403,7 +1403,7 @@ body::before{opacity:.45}body::after{display:none}
 
 <script>
 'use strict';
-const API = (() => { try { const o = new URLSearchParams(location.search).get('api'); if (o && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) return o; } catch (_) {} return 'https://upgames-production.up.railway.app'; })();
+const API = (() => { try { const o = new URLSearchParams(location.search).get('api'); if (o && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) return o; } catch (_) {} return 'https://api.lurveta.com'; })();
 
 // ─────────── Estado ───────────
 const S = { token: null, admin: null, exp: 0, gen: 0 };   // gen: sube al cerrar sesión; una respuesta de una sesión anterior se descarta

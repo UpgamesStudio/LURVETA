@@ -4,7 +4,7 @@
   const p = new URLSearchParams(location.search), u = (p.get('usuario') || p.get('u') || '').toLowerCase();
   if (!/^[a-z0-9_.-]{3,20}$/.test(u)) return;
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || (local ? location.origin : 'https://upgames-production.up.railway.app');
+  const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || (local ? location.origin : 'https://api.lurveta.com');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   fetch(`${API}/academy/perfil/${encodeURIComponent(u)}/certificados`).then(r => r.ok ? r.json() : null).then(d => {
     const certs = d?.certificados || [];
