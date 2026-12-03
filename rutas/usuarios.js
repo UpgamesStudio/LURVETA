@@ -9,11 +9,12 @@ app.get('/auth/users/public', async (req, res) => {
     try {
         const page = Math.max(1, parseInt(req.query.page, 10) || 1);
         const limit = Math.min(500, Math.max(1, parseInt(req.query.limit, 10) || 200));
-        const users = await cacheado(`usuarios:publicos:${page}:${limit}`, 60, () => Usuario.find()
-            .select('usuario verificadoNivel avatar bio listaSeguidores siguiendo')
-            .skip((page - 1) * limit)
-            .limit(limit)
-            .lean());
+        const users = await cacheado(`usuarios:publicos:resumen:${page}:${limit}`, 60, () => Usuario.aggregate([
+            { $sort: { _id: 1 } }, { $skip: (page - 1) * limit }, { $limit: limit },
+            { $project: { usuario: 1, verificadoNivel: 1, avatar: 1, bio: 1,
+                seguidoresCount: { $size: { $ifNull: ['$listaSeguidores', []] } },
+                siguiendoCount: { $size: { $ifNull: ['$siguiendo', []] } } } }
+        ]));
         res.json(users);
     } catch (error) {
         res.status(500).json([]);

@@ -55,6 +55,8 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
         const viejas = await Adquisicion.find({ estado: 'pendiente', fecha: { $lt: new Date(Date.now() - PENDIENTE_MS) } }).limit(100).lean();
         let n = 0;
         for (const a of viejas) { await resolverPendiente(a).catch(e => logger.warn?.(`[academy] recuperar ${a._id}: ${e.message}`)); n++; }
+        const reembolsos = await Adquisicion.find({ estado: 'reembolsoPendiente' }).limit(100).lean();
+        for (const a of reembolsos) { try { await finalizarReembolso(a); n++; } catch (e) { logger.warn?.(`[academy] recuperar reembolso ${a._id}: ${e.message}`); } }
         return n;
     }
 
@@ -78,6 +80,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
             let ex = await Adquisicion.findOne({ usuario, cursoId: curso._id }).lean();
             if (ex?.estado === 'pendiente' && (ex.clave === clave || Date.now() - new Date(ex.fecha) > PENDIENTE_MS)) ex = (await resolverPendiente(ex)) || await Adquisicion.findOne({ usuario, cursoId: curso._id }).lean();
             if (ex?.estado === 'activa') return { estado: 'ya_adquirido', adquisicion: ex };
+            if (ex?.estado === 'reembolsoPendiente') throw falla(409, 'Tu reembolso está en proceso. Inténtalo más tarde.', 'REEMBOLSO_PENDIENTE');
             if (ex?.estado === 'suspendida') throw falla(409, 'Tu acceso a este curso está suspendido. Escríbenos desde «Reportar un problema».', 'SUSPENDIDA');
             if (ex?.estado === 'pendiente') throw falla(409, 'Ya hay una compra de este curso en curso. Espera unos segundos.', 'EN_CURSO');
             // Reembolsada antes (o liberada ahora): se reutiliza el mismo documento
@@ -119,16 +122,36 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
         }
     }
 
-    /** Reembolso (admin): devuelve lo cobrado tal como se pagó y quita el acceso. El progreso se conserva. */
+    /** Completar un reembolso recuperable. La marca y el crédito se escriben juntos. */
+    async function finalizarReembolso(adq) {
+        if (!adq.ref) throw new Error('Reembolso sin referencia: requiere conciliación manual');
+        const compradas = Number(adq.cobro?.deCompradas || 0), ganadas = Number(adq.cobro?.deGanadas || 0);
+        if (!Number.isFinite(compradas) || !Number.isFinite(ganadas) || compradas < 0 || ganadas < 0 || Math.abs(compradas + ganadas - adq.uc) > 0.0001)
+            throw new Error('Desglose de cobro incoherente: requiere conciliación manual');
+        if (!(await LiveTx.exists({ ref: adq.ref, usuario: adq.usuario, tipo: 'curso' }))) throw new Error('Transacción original no encontrada: requiere conciliación');
+        const marca = 'reembolso:' + adq.ref;
+        const r = await Usuario.updateOne({ usuario: adq.usuario, academyReembolsos: { $ne: marca } }, {
+            $inc: { monedas: compradas, saldo: Math.round(ganadas * UC.UC_USD * 10000) / 10000 },
+            $addToSet: { academyReembolsos: marca }
+        });
+        if (!r.matchedCount && !(await Usuario.exists({ usuario: adq.usuario, academyReembolsos: marca })))
+            throw new Error('No se pudo acreditar el reembolso');
+        const tx = await LiveTx.updateOne({ ref: adq.ref }, { $set: { estado: 'revertida' } });
+        if (!tx.matchedCount) throw new Error('No se encontró la transacción original; requiere conciliación');
+        const fin = await Adquisicion.findOneAndUpdate({ _id: adq._id, ref: adq.ref, estado: 'reembolsoPendiente' },
+            { $set: { estado: 'reembolsada' }, $push: { cambios: { estado: 'reembolsada', por: adq.por, nota: adq.nota, fecha: new Date() } } }, { new: true }).lean();
+        if (fin) {
+            avisar(adq.usuario, 'Academy', `↩️ Te devolvimos ${adq.uc} UpCoins del curso «${adq.cursoSlug}». Tu progreso se conserva.`);
+            logger.info?.(`[academy] reembolso ${adq.ref} completado`);
+        }
+        return fin || Adquisicion.findById(adq._id).lean();
+    }
+
     async function reembolsar({ id, por, nota }) {
         const adq = await Adquisicion.findOneAndUpdate({ _id: id, estado: { $in: ['activa', 'suspendida'] }, origen: 'compra' },
-            { $set: { estado: 'reembolsada', nota: String(nota || '').slice(0, 300), por }, $push: { cambios: { estado: 'reembolsada', por, nota: String(nota || '').slice(0, 300), fecha: new Date() } } }, { new: false }).lean();
-        if (!adq) return null;
-        await UC.devolver(Usuario, adq.usuario, adq.cobro);
-        await LiveTx.updateOne({ ref: adq.ref }, { $set: { estado: 'revertida' } }).catch(() => {});
-        avisar(adq.usuario, 'Academy', `↩️ Te devolvimos ${adq.uc} UpCoins del curso «${adq.cursoSlug}». Tu progreso se conserva.`);
-        logger.warn?.(`[academy] reembolso de ${adq.cursoSlug} a @${adq.usuario} por @${por}`);
-        return { ...adq, estado: 'reembolsada' };
+            { $set: { estado: 'reembolsoPendiente', nota: String(nota || '').slice(0, 300), por } }, { new: true }).lean()
+            || await Adquisicion.findOne({ _id: id, estado: 'reembolsoPendiente', origen: 'compra' }).lean();
+        return adq ? finalizarReembolso(adq) : null;
     }
 
     /** Suspender / reactivar (contracargos, fraude, error). No mueve dinero. */
@@ -141,8 +164,9 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
     async function cortesia({ usuario, curso, por, nota }) {
         const ex = await Adquisicion.findOne({ usuario, cursoId: curso._id }).lean();
         if (ex?.estado === 'activa') return ex;
+        if (ex && ex.estado !== 'reembolsada') throw Object.assign(new Error('Hay una compra o reembolso en curso; resuélvelo antes de conceder cortesía'), { status: 409 });
         const datos = { estado: 'activa', origen: 'cortesia', uc: 0, cobro: { deCompradas: 0, deGanadas: 0 }, ref: '', nota: String(nota || '').slice(0, 300), por, activadaEn: new Date() };
-        return Adquisicion.findOneAndUpdate({ usuario, cursoId: curso._id }, { $set: { ...datos, cursoSlug: curso.slug }, $push: { cambios: { estado: 'activa', por, nota: 'cortesía', fecha: new Date() } } }, { upsert: true, new: true }).lean();
+        return Adquisicion.findOneAndUpdate({ usuario, cursoId: curso._id, estado: 'reembolsada' }, { $set: { ...datos, cursoSlug: curso.slug }, $push: { cambios: { estado: 'activa', por, nota: 'cortesía', fecha: new Date() } } }, { upsert: true, new: true }).lean();
     }
 
     /**

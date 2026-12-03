@@ -28,7 +28,7 @@ function saldoUC(u = {}) {
  * Cobra `uc` UpCoins de forma atómica. Devuelve { deCompradas, deGanadas } o null si
  * no alcanza (o la cuenta está restringida). `devolver` deshace el cobro exacto.
  */
-async function cobrar(Usuario, usuario, uc, { ref } = {}) {
+async function cobrar(Usuario, usuario, uc, { ref, session } = {}) {
     uc = Math.ceil(uc);
     if (!(uc > 0)) return { deCompradas: 0, deGanadas: 0 };
     const disponibles = { $add: [{ $ifNull: ['$monedas', 0] }, { $cond: [{ $eq: ['$solicitudPagoPendiente', true] }, 0, { $divide: [{ $ifNull: ['$saldo', 0] }, UC_USD] }] }] };
@@ -42,7 +42,7 @@ async function cobrar(Usuario, usuario, uc, { ref } = {}) {
             monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, uc] }] },
             ...(ref ? { comprasAplicadas: marcaCompra(ref) } : {}),
         } }],
-        { new: false }).select('monedas saldo').lean();
+        { new: false, ...(session ? { session } : {}) }).select('monedas saldo').lean();
     if (!antes) return null;
     const deCompradas = Math.min(uc, Math.max(0, antes.monedas || 0));
     return { deCompradas, deGanadas: uc - deCompradas };

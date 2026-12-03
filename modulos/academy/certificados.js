@@ -26,11 +26,19 @@ function secreto(env = process.env) {
     return crypto.createHmac('sha256', base).update('lurveta-academy-certificados-v1').digest();
 }
 const carga = c => [c.codigo, c.usuario, String(c.cursoId), c.cursoTitulo, c.version, Number(c.nota).toFixed(1), new Date(c.emitido).toISOString()].join('|');
-const firmar = (c, env) => crypto.createHmac('sha256', secreto(env)).update(carga(c)).digest('base64url');
+const firmarV1 = (c, env) => crypto.createHmac('sha256', secreto(env)).update(carga(c)).digest('base64url');
+const firmar = (c, env) => 'v2.' + crypto.createHmac('sha256', secreto(env)).update(JSON.stringify([carga(c), String(c.nombre || ''), String(c.cursoSlug || ''), Number(c.horas || 0)])).digest('base64url');
 function verificar(c, env) {
     if (!c?.firma) return false;
-    const a = Buffer.from(firmar(c, env)), b = Buffer.from(String(c.firma));
+    const firma = String(c.firma);
+    const a = Buffer.from(firma.startsWith('v2.') ? firmar(c, env) : firmarV1(c, env)), b = Buffer.from(firma);
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-module.exports = { codigo, valido, firmar, verificar, AVISO };
+// Conserva la versión de firma en cambios de nombre autorizados.
+function renombrar(c, usuario, env) {
+    if (!verificar(c, env)) return null;
+    const actualizado = { ...c, usuario };
+    return String(c.firma).startsWith('v2.') ? firmar(actualizado, env) : firmarV1(actualizado, env);
+}
+module.exports = { codigo, valido, firmar, verificar, renombrar, AVISO };

@@ -663,6 +663,7 @@ const UsuarioSchema = new mongoose.Schema({
     // NEXUS IA: mensajes gratis usados hoy y créditos comprados con UpCoins
     iaUso:            { dia: { type: String, default: '' }, usados: { type: Number, default: 0 }, premium: { type: Number, default: 0 } },   // premium: solo estadística
     iaCreditos:       { type: Number, default: 0, min: 0 },
+    iaReservas:       { type: [{ _id: false, id: String, via: String, dia: String, fecha: Date }], default: undefined, select: false },
     // Estilo comprado con UpCoins o ganado en misiones (modulos/extras.js)
     cosmeticos:       { type: [String], default: [] },
     estilo:           { marco: { type: String, default: '' }, color: { type: String, default: '' }, fondo: { type: String, default: '' }, tarjeta: { type: String, default: '' }, insignias: { type: [String], default: [] } },
@@ -674,6 +675,8 @@ const UsuarioSchema = new mongoose.Schema({
     solicitudPagoPendiente:{ type: Boolean, default: false },
     solicitudPagoCreacion: { type: mongoose.Schema.Types.Mixed, select: false, default: undefined }, // snapshot durable hasta crear el retiro
     retirosAplicados: { type: [String], default: undefined, select: false },   // ids de retiros ya descontados (idempotencia, modulos/retiros.js)
+    planesRevertidos: { type: [String], default: undefined, select: false }, // conciliación idempotente de vigencias
+    academyReembolsos: { type: [String], default: undefined, select: false }, // referencias de reembolso aplicadas atómicamente
     comprasAplicadas: { type: [String], default: undefined, select: false },   // refs de compras ya entregadas (entrega única, modulos/upcoins.js)
     retirosDevueltos: { type: [String], default: undefined, select: false },   // retiros devueltos al saldo tras una incidencia (una sola vez, modulos/retiros.js)
     reputacion: { type: Number, default: 0 },
@@ -964,14 +967,36 @@ const correoPermitido = (tipo, email) => Limites.permitir(`correo:${tipo}:${Stri
 
 app.post('/auth/resend-verification', [body('email').isEmail().normalizeEmail(EMAIL_NORMALIZE_OPTS)], async (req, res) => {
     try {
+        if (!validationResult(req).isEmpty()) return res.status(400).json({ success: false, error: 'Email inválido' });
         const { email } = req.body;
-        const usuario = await Usuario.findOne({ email: email.toLowerCase() });
-        if (!usuario || usuario.emailVerificado || !(await correoPermitido('verif', email)))
+        const normalizado = email.toLowerCase();
+        const usuario = await Usuario.findOne({ email: normalizado });
+        if (!(await correoPermitido('verif', normalizado)) || usuario?.emailVerificado)
             return res.json({ success: true, mensaje: 'Si el email existe y no está verificado, recibirás el link.' });
         const verifToken = crypto.randomBytes(32).toString('hex');
-        await Usuario.updateOne({ _id: usuario._id }, { $set: { emailVerifToken: verifToken, emailVerifExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
-        const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
-        await sendEmail({ to: email, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(usuario.usuario, verifLink) });
+        const vence = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        const pendiente = usuario ? null : await RegistroPendiente.findOne({ email: normalizado, vence: { $gt: new Date() } }).sort({ _id: -1 }).lean();
+        const cuenta = usuario || pendiente;
+        if (cuenta) {
+            const hash = crypto.createHash('sha256').update(verifToken).digest('hex');
+            const Modelo = usuario ? Usuario : RegistroPendiente;
+            const filtro = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: usuario.emailVerifToken ?? null } : { _id: pendiente._id, tokenHash: pendiente.tokenHash };
+            const cambio = usuario ? { emailVerifToken: verifToken, emailVerifExpires: vence } : { tokenHash: hash, vence };
+            const escrito = await Modelo.updateOne(filtro, { $set: cambio });
+            if (escrito.matchedCount) {
+                const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
+                let enviado = false;
+                try { enviado = await sendEmail({ to: normalizado, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(cuenta.usuario, verifLink) }); }
+                catch (e) { logger.warn('[verificacion] proveedor no disponible'); }
+                if (!enviado) {
+                    // Recupera el enlace anterior solo si nadie cambió el token entretanto.
+                    const previo = usuario ? { emailVerifToken: usuario.emailVerifToken ?? null, emailVerifExpires: usuario.emailVerifExpires ?? null } : { tokenHash: pendiente.tokenHash, vence: pendiente.vence };
+                    const actual = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: verifToken } : { _id: pendiente._id, tokenHash: hash };
+                    await Modelo.updateOne(actual, { $set: previo });
+                    logger.warn('[verificacion] reenvío pendiente');
+                }
+            }
+        }
         res.json({ success: true, mensaje: 'Si el email existe y no está verificado, recibirás el link.' });
     } catch (err) {
         logger.error(`Error reenviando verificación: ${err.message}`);

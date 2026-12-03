@@ -33,12 +33,12 @@ const CUENTAS = [
     { usuario: 'anual', email: 'anual@academy.local', monedas: 3150, nota: 'Premium anual (incluye Academy)', plan: 'pase365' },
 ];
 
-async function levantar({ puerto = Number(process.env.PUERTO) || 10090, uri = process.env.MONGODB_URI, silencioso = false, env: envExtra = {} } = {}) {
+async function levantar({ puerto = Number(process.env.PUERTO) || 10090, uri = process.env.MONGODB_URI, silencioso = false, replica = false, env: envExtra = {} } = {}) {
     const log = (...a) => { if (!silencioso) console.log(...a); };
     let memoria = null;
     if (!uri) {
-        const { MongoMemoryServer } = require('mongodb-memory-server');
-        memoria = await MongoMemoryServer.create();
+        const { MongoMemoryServer, MongoMemoryReplSet } = require('mongodb-memory-server');
+        memoria = replica ? await MongoMemoryReplSet.create({ replSet: { count: 1 } }) : await MongoMemoryServer.create();
         uri = memoria.getUri('lurveta-academy');
         log('· MongoDB en memoria (los datos se borran al cerrar)');
     }

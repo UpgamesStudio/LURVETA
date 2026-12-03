@@ -12,6 +12,9 @@
 
 const Turnos = require('../../public/academy/turnos-modelo');
 const A = require('./acceso');
+const Vigencias = require('../vigenciasPremium');
+const LIMITE_COHORTE = 2000, LIMITE_MOVIMIENTOS = 20000;
+async function acotar(query, limite, mensaje) { const filas = await query.limit(limite + 1).lean(); if (filas.length > limite) throw Object.assign(new Error(mensaje), { status: 413 }); return filas; }
 
 const DIA = 864e5;
 const MUESTRA_MIN = 10;                 // por debajo, no se recomienda nada
@@ -40,7 +43,7 @@ function estadoEstudiante(p, totalLecciones, ahora = Date.now(), { gratis = null
 /** Tipo de acceso de un estudiante a ESTE curso: compra · cortesia · suspendida · premium · reembolsada · gratis. Pura. */
 function accesoDe(adq, u, ahora = Date.now()) {
     if (adq?.estado === 'activa') return adq.origen === 'cortesia' ? 'cortesia' : 'compra';
-    if (adq?.estado === 'suspendida') return 'suspendida';   // acceso.js lo retira mientras se revisa
+    if (adq?.estado === 'suspendida' || adq?.estado === 'reembolsoPendiente') return 'suspendida';   // acceso.js lo retira mientras se revisa
     if (u?.academyHasta && new Date(u.academyHasta).getTime() > ahora) return 'premium';
     if (adq?.estado === 'reembolsada' && (adq.cambios || []).some(c => c.estado === 'reembolsada')) return 'reembolsada';
     return 'gratis';
@@ -110,24 +113,37 @@ function crear({ M, Usuario, LiveTx, contenido, planesAcademy = [] }) {
         // Reembolsos: el historial de la adquisición (un pago fallido antes de cobrar queda «reembolsada»
         // SIN entrada en el historial: no es un reembolso y no se cuenta).
         const [adqsTodas, tx, premiumAcademy, todos] = await Promise.all([
-            M.Adquisicion.find({ cursoId: curso._id }).select('usuario estado origen fecha activadaEn cambios').lean(),
-            LiveTx.find({ tipo: 'curso', planId: `curso:${curso.slug}`, fecha: enPeriodo }).select('usuario monedas estado fecha').lean().catch(() => []),
+            acotar(M.Adquisicion.find({ cursoId: curso._id }).select('usuario estado origen fecha activadaEn cambios'), LIMITE_MOVIMIENTOS, 'Demasiadas adquisiciones para calcular en memoria; requiere analítica agregada'),
+            acotar(LiveTx.find({ tipo: 'curso', planId: `curso:${curso.slug}`, fecha: enPeriodo }).select('usuario monedas estado fecha'), LIMITE_MOVIMIENTOS, 'Reduce el intervalo de transacciones'),
             Usuario.countDocuments({ academyHasta: { $gt: new Date() } }),
-            M.Progreso.find({ cursoId: curso._id, iniciado: enPeriodo }).select('usuario lecciones ejercicios preguntas evaluaciones dias nexus ultima iniciado actualizado').lean(),
+            acotar(M.Progreso.find({ cursoId: curso._id, iniciado: enPeriodo }).select('usuario lecciones ejercicios preguntas evaluaciones dias nexus ultima iniciado actualizado'), LIMITE_COHORTE, 'Reduce el intervalo de la cohorte para obtener estadísticas completas'),
         ]);
         // Un documento de progreso sin ninguna sesión abierta (p. ej. creado por un marcador) no es un estudiante del curso
         const progs = todos.filter(p => Number.isFinite(primeraApertura(p)));
         const nombres = progs.map(p => p.usuario);
         const [usuarios, planes] = await Promise.all([
             Usuario.find({ usuario: { $in: nombres } }).select('usuario academyHasta').lean(),
-            planesAcademy.length ? LiveTx.find({ tipo: 'plan', planId: { $in: planesAcademy.map(x => x.id) }, estado: { $ne: 'revertida' }, $or: [{ usuario: { $in: nombres } }, { destinatario: { $in: nombres } }] }).select('usuario destinatario planId fecha').lean().catch(() => []) : [],
+            nombres.length ? acotar(LiveTx.find({ tipo: 'plan', estado: { $ne: 'revertida' }, acreditada: { $ne: false }, $or: [{ usuario: { $in: nombres }, destinatario: { $in: ['', null] } }, { destinatario: { $in: nombres } }] }).select('usuario destinatario planId planDias planAcademy metodo monedas usd fecha'), LIMITE_MOVIMIENTOS, 'Reduce la cohorte: demasiados pases históricos') : [],
         ]);
         const uPor = new Map(usuarios.map(u => [u.usuario, u])), adqPor = new Map(adqsTodas.map(a => [a.usuario, a]));
-        const diasPlan = new Map(planesAcademy.map(x => [x.id, x.dias]));
         // ¿Tenía Premium con Academy en el instante t? (cada pase cubre al menos sus días desde que se pagó)
         // (aproximación por defecto: un pase comprado antes de que venciera otro alarga el periodo; aquí se cuenta solo su propia duración)
-        const premiumEn = (usuario, t) => planes.some(x => (x.destinatario || x.usuario) === usuario && new Date(x.fecha).getTime() <= t && t <= new Date(x.fecha).getTime() + (diasPlan.get(x.planId) || 0) * DIA);
-        const primerPremium = usuario => { const ts = planes.filter(x => (x.destinatario || x.usuario) === usuario).map(x => new Date(x.fecha).getTime()).sort((a, b) => a - b); return ts[0] ?? null; };
+        const planesPorUsuario = new Map();
+        for (const x of planes) {
+            const u = x.destinatario || x.usuario, t = new Date(x.fecha).getTime();
+            if (!Number.isFinite(t)) continue;
+            const arr = planesPorUsuario.get(u) || [];
+            const d = Vigencias.datos(x); if (!d) continue;
+            arr.push({ inicio: t, dias: d.dias, academy: d.academy });
+            planesPorUsuario.set(u, arr);
+        }
+        for (const arr of planesPorUsuario.values()) {
+            arr.sort((a, b) => a.inicio - b.inicio);
+            let hasta = 0;
+            for (const x of arr) { hasta = Math.max(hasta, x.inicio) + x.dias * DIA; x.hasta = hasta; }
+        }
+        const premiumEn = (usuario, t) => (planesPorUsuario.get(usuario) || []).some(x => x.academy && x.inicio <= t && t <= x.hasta);
+        const primerPremium = usuario => planesPorUsuario.get(usuario)?.find(x => x.academy)?.inicio ?? null;
         const dentro = d => { const t = new Date(d).getTime(); return t >= desde.getTime() && t <= hasta.getTime(); };
         const txValidas = tx.filter(t => t.estado !== 'revertida');
         const eventos = adqsTodas.flatMap(a => (a.cambios || []).map(c => ({ ...c, usuario: a.usuario }))).filter(c => dentro(c.fecha));
@@ -187,7 +203,7 @@ function crear({ M, Usuario, LiveTx, contenido, planesAcademy = [] }) {
         }
         if (!segs.length) faltan.push('Tiempo por sesión: aún no hay sesiones completadas con tiempo registrado (se mide desde la experiencia por turnos).');
         const cohorte = new Set(nombres);
-        const intentos = (await M.Intento.find({ cursoId: curso._id, estado: { $ne: 'abierto' }, usuario: { $in: nombres }, ...(f.modulo ? { moduloClave: f.modulo } : {}) }).select('usuario nota aprobado').lean()).filter(i => cohorte.has(i.usuario));
+        const intentos = (await acotar(M.Intento.find({ cursoId: curso._id, estado: { $ne: 'abierto' }, usuario: { $in: nombres }, ...(f.modulo ? { moduloClave: f.modulo } : {}) }).select('usuario nota aprobado'), LIMITE_MOVIMIENTOS, 'Reduce la cohorte: demasiados intentos de evaluación')).filter(i => cohorte.has(i.usuario));
         const educativo = {
             registrados: progs.length, iniciados: progs.length, sinActividad: todos.length - progs.length, estados,
             regresan: progs.filter(p => new Set(p.dias || []).size >= 2).length,

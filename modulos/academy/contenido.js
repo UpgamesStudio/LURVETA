@@ -5,6 +5,7 @@
 'use strict';
 
 const V = require('./validar');
+const crypto = require('node:crypto');
 const { referencias } = require('./importar');
 
 function crear({ M, media, logger = console }) {
@@ -15,10 +16,18 @@ function crear({ M, media, logger = console }) {
         const k = `${curso._id}:${curso.version}`;
         const c = cache.get(k);
         if (c) return c;
-        const [mods, lecs] = await Promise.all([
-            M.Modulo.find({ cursoId: curso._id, p: { $ne: null } }).select('clave p').lean(),
-            M.Leccion.find({ cursoId: curso._id, p: { $ne: null } }).select('clave moduloClave p').lean(),
-        ]);
+        let mods, lecs;
+        if (curso.publicacionId) {
+            const filas = await M.Publicacion.find({ cursoId: curso._id, publicacionId: curso.publicacionId }).select('tipo clave moduloClave p').lean();
+            mods = filas.filter(x => x.tipo === 'modulo');
+            lecs = filas.filter(x => x.tipo === 'leccion');
+            if (!mods.length || !lecs.length) throw new Error('Generación publicada incompleta');
+        } else {
+            [mods, lecs] = await Promise.all([
+                M.Modulo.find({ cursoId: curso._id, p: { $ne: null } }).select('clave p').lean(),
+                M.Leccion.find({ cursoId: curso._id, p: { $ne: null } }).select('clave moduloClave p').lean(),
+            ]);
+        }
         const modulos = mods.sort((a, b) => (a.p.orden - b.p.orden) || a.clave.localeCompare(b.clave));
         const ordenMod = new Map(modulos.map((m, i) => [m.clave, i]));
         const lecciones = lecs.filter(l => ordenMod.has(l.moduloClave))
@@ -32,6 +41,7 @@ function crear({ M, media, logger = console }) {
 
     /** Publica el borrador completo como nueva versión. → { version, modulos, sesiones } o lanza con errores[]. */
     async function publicar(cursoId, por) {
+        const inicio = new Date();
         const curso = await M.Curso.findById(cursoId);
         if (!curso) throw Object.assign(new Error('Curso no encontrado'), { status: 404 });
         const [mods, lecs, med] = await Promise.all([
@@ -53,10 +63,23 @@ function crear({ M, media, logger = console }) {
             }
         }
         if (errores.length) throw Object.assign(new Error('El borrador tiene errores'), { status: 422, errores: errores.slice(0, 200) });
-        const ahora = new Date();
-        await M.Modulo.bulkWrite(mods.map(m => ({ updateOne: { filter: { _id: m._id }, update: { $set: { p: m.eliminado ? null : V.modulo(m.b).datos } } } })));
-        await M.Leccion.bulkWrite(lecs.map(l => ({ updateOne: { filter: { _id: l._id }, update: { $set: { p: (l.eliminado || !clavesVivas.has(l.moduloClave)) ? null : V.leccion(l.b).datos } } } })));
-        const r = await M.Curso.findOneAndUpdate({ _id: cursoId }, { $set: { p: vc.datos, estado: 'publicado', publicadoEn: ahora, actualizado: ahora }, $inc: { version: 1 } }, { new: true }).lean();
+        // Se escribe primero una generación nueva, sin modificar la versión visible.
+        // La única operación que la publica es el CAS del documento del curso.
+        const publicacionId = crypto.randomUUID();
+        const filas = [
+            ...vivos.map(m => ({ cursoId, publicacionId, tipo: 'modulo', clave: m.clave, p: V.modulo(m.b).datos })),
+            ...lecVivas.map(l => ({ cursoId, publicacionId, tipo: 'leccion', clave: l.clave, moduloClave: l.moduloClave, p: V.leccion(l.b).datos }))
+        ];
+        await M.Publicacion.insertMany(filas, { ordered: true });
+        const r = await M.Curso.findOneAndUpdate(
+            { _id: cursoId, version: curso.version, actualizado: curso.actualizado },
+            { $set: { p: vc.datos, publicacionId, estado: 'publicado', publicadoEn: inicio }, $max: { actualizado: inicio }, $inc: { version: 1 } },
+            { new: true }).lean();
+        if (!r) {
+            // CAS rechazado: esta generación nunca pudo ser visible.
+            await M.Publicacion.deleteMany({ cursoId, publicacionId }).catch(e => logger.warn?.('[academy] generación no publicada: ' + e.message));
+            throw Object.assign(new Error('El curso cambió durante la publicación. Revisa el borrador y vuelve a publicar.'), { status: 409 });
+        }
         logger.info?.(`[academy] @${por} publicó «${r.slug}» v${r.version}: ${vivos.length} módulos, ${lecVivas.length} sesiones`);
         return { version: r.version, modulos: vivos.length, sesiones: lecVivas.length };
     }

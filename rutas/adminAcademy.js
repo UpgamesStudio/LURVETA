@@ -51,8 +51,7 @@ function registrar(app, deps) {
         try {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             const progs = await M.Progreso.find({ cursoId: curso._id }).select('lecciones evaluaciones').lean();
-            const lecs = await M.Leccion.find({ cursoId: curso._id, p: { $ne: null } }).select('clave moduloClave p.titulo p.orden').lean();
-            const mods = await M.Modulo.find({ cursoId: curso._id, p: { $ne: null } }).select('clave p.titulo p.orden').lean();
+            const { lecciones: lecs, modulos: mods } = await contenido.publicado(curso);
             const porSesion = lecs.map(l => ({ clave: l.clave, titulo: l.p.titulo, abiertas: progs.filter(p => p.lecciones?.[l.clave]?.abiertaEn).length, completadas: progs.filter(p => p.lecciones?.[l.clave]?.completadaEn).length }));
             const porModulo = mods.sort((a, b) => a.p.orden - b.p.orden).map(m => {
                 const ev = progs.map(p => p.evaluaciones?.[m.clave]).filter(Boolean);
@@ -102,6 +101,11 @@ function registrar(app, deps) {
                 M.Modulo.find({ cursoId: curso._id }).lean(), M.Leccion.find({ cursoId: curso._id }).select('clave moduloClave eliminado b.titulo b.orden b.duracionMin b.gratis b.narracion b.animacion.tipo p.titulo actualizado').lean(),
                 M.Media.find({ cursoSlug: curso.slug }).select('nombre tipo mime tamano fecha').sort({ nombre: 1 }).lean(),
             ]);
+            if (curso.publicacionId) {
+                const arbol = await contenido.publicado(curso);
+                for (const m of mods) m.p = arbol.modPorClave.get(m.clave)?.p || null;
+                for (const l of lecs) { const anterior = arbol.porClave.get(l.clave)?.l?.p; l.p = anterior ? { titulo: anterior.titulo } : null; }
+            }
             const pendientes = mods.some(m => m.actualizado > (curso.publicadoEn || 0)) || lecs.some(l => l.actualizado > (curso.publicadoEn || 0)) || (curso.actualizado > (curso.publicadoEn || 0));
             ok(res, { curso, modulos: mods.sort((a, b) => (a.b.orden || 0) - (b.b.orden || 0)), sesiones: lecs.sort((a, b) => (a.b.orden || 0) - (b.b.orden || 0)), media: med, cambiosSinPublicar: pendientes, lenguajes: V.LENGUAJES });
         } catch (e) { fallo(res, e, 'curso'); }
@@ -145,7 +149,7 @@ function registrar(app, deps) {
         try {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             if (curso.version > 0 || await M.Adquisicion.exists({ cursoId: curso._id })) return err(res, 409, 'Un curso publicado o con estudiantes no se borra: archívalo');
-            await Promise.all([M.Modulo.deleteMany({ cursoId: curso._id }), M.Leccion.deleteMany({ cursoId: curso._id }), M.Curso.deleteOne({ _id: curso._id })]);
+            await Promise.all([M.Modulo.deleteMany({ cursoId: curso._id }), M.Leccion.deleteMany({ cursoId: curso._id }), M.Publicacion.deleteMany({ cursoId: curso._id }), M.Curso.deleteOne({ _id: curso._id })]);
             ok(res, { borrado: true });
         } catch (e) { fallo(res, e, 'borrar curso'); }
     });
@@ -166,6 +170,7 @@ function registrar(app, deps) {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             const m = await M.Modulo.findOne({ cursoId: curso._id, clave: req.params.clave }).lean();
             if (!m) return err(res, 404, 'Módulo no encontrado');
+            if (curso.publicacionId) m.p = (await contenido.publicado(curso)).modPorClave.get(m.clave)?.p || null;
             ok(res, { modulo: m });
         } catch (e) { fallo(res, e, 'ver modulo'); }
     });
@@ -184,6 +189,7 @@ function registrar(app, deps) {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             const l = await M.Leccion.findOne({ cursoId: curso._id, clave: req.params.clave }).lean();
             if (!l) return err(res, 404, 'Sesión no encontrada');
+            if (curso.publicacionId) l.p = (await contenido.publicado(curso)).porClave.get(l.clave)?.l?.p || null;
             ok(res, { sesion: l });
         } catch (e) { fallo(res, e, 'ver sesion'); }
     });
@@ -285,7 +291,7 @@ function registrar(app, deps) {
             const i = await M.Intento.findOne({ _id: req.params.id, estado: 'revision' }).lean();
             if (!i) return err(res, 404, 'Intento no encontrado o ya revisado');
             const curso = await M.Curso.findById(i.cursoId).lean();
-            const mod = await M.Modulo.findOne({ cursoId: i.cursoId, clave: i.moduloClave }).lean();
+            const mod = curso && (await contenido.publicado(curso)).modPorClave.get(i.moduloClave);
             const ev = mod?.p?.evaluacion; if (!ev) return err(res, 409, 'La evaluación ya no existe');
             let tot = 0, max = 0; const detalle = { ...i.detalle };
             for (const q of ev.preguntas.filter(q => i.orden.includes(q.id))) {
@@ -309,7 +315,7 @@ function registrar(app, deps) {
             const f = {};
             if (req.query.usuario) f.usuario = String(req.query.usuario).toLowerCase().replace(/^@/, '').slice(0, 20);
             if (req.query.curso && V.slugValido(req.query.curso)) f.cursoSlug = req.query.curso;
-            if (['pendiente', 'activa', 'reembolsada', 'suspendida'].includes(req.query.estado)) f.estado = req.query.estado;
+            if (['pendiente', 'activa', 'reembolsoPendiente', 'reembolsada', 'suspendida'].includes(req.query.estado)) f.estado = req.query.estado;
             const [adquisiciones, movimientos] = await Promise.all([
                 M.Adquisicion.find(f).sort({ fecha: -1 }).limit(300).lean(),
                 LiveTx.find({ tipo: 'curso', ...(f.usuario ? { usuario: f.usuario } : {}) }).sort({ fecha: -1 }).limit(300).select('-_id usuario monedas usd planId ref estado metodo fecha').lean(),

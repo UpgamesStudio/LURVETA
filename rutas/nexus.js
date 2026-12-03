@@ -17,6 +17,7 @@
  */
 'use strict';
 
+const { randomUUID } = require('node:crypto');
 const llm = require('../modulos/nexus/llm');
 const cerebro = require('../modulos/nexus/cerebro');
 const memoria = require('../modulos/nexus/memoria');
@@ -58,23 +59,41 @@ function registrar(app, deps) {
         const usados = u?.iaUso?.dia === hoy() ? (u.iaUso.usados || 0) : 0;
         return { premium, gratisDia: IA_GRATIS, usadosHoy: usados, restantesHoy: premium ? null : Math.max(0, IA_GRATIS - usados), creditos: u?.iaCreditos || 0, paquetes: PAQUETES_IA };
     }
-    /** Descuenta un mensaje: gratis del día → crédito. Devuelve la vía usada o null si no queda. */
+    // Reserva y cobro en una sola escritura. Una caída deja la reserva recuperable.
+    async function reembolsar(usuario, reserva) {
+        if (!reserva || reserva.via === 'premium') return;
+        const filtro = { usuario, 'iaReservas.id': reserva.id };
+        const cambio = {
+            iaReservas: { $filter: { input: { $ifNull: ['$iaReservas', []] }, as: 'r', cond: { $ne: ['$$r.id', reserva.id] } } },
+        };
+        if (reserva.via === 'credito') cambio.iaCreditos = { $add: [{ $ifNull: ['$iaCreditos', 0] }, 1] };
+        if (reserva.via === 'gratis') cambio['iaUso.usados'] = { $cond: [{ $eq: ['$iaUso.dia', reserva.dia] }, { $max: [0, { $subtract: [{ $ifNull: ['$iaUso.usados', 0] }, 1] }] }, { $ifNull: ['$iaUso.usados', 0] }] };
+        await Usuario.updateOne(filtro, [{ $set: cambio }]);
+    }
+    async function recuperar(usuario) {
+        const u = await Usuario.findOne({ usuario }).select('_id +iaReservas').lean();
+        const limite = Date.now() - 15 * 60e3;
+        for (const r of u?.iaReservas || []) if (+new Date(r.fecha) < limite) await reembolsar(usuario, r);
+    }
     async function consumir(usuario) {
-        const c = await cuota(usuario);
-        const d = hoy();
-        await Usuario.updateOne({ usuario, 'iaUso.dia': { $ne: d } }, { $set: { iaUso: { dia: d, usados: 0 } } });
-        if (c.premium) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return 'premium'; }   // sin límite: solo se cuenta (aparte de los gratis)
-        if (await Usuario.findOneAndUpdate({ usuario, 'iaUso.dia': d, 'iaUso.usados': { $lt: IA_GRATIS } }, { $inc: { 'iaUso.usados': 1 } }).select('_id').lean()) return 'gratis';
-        if (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 } }).select('_id').lean()) return 'credito';
+        await recuperar(usuario);
+        const c = await cuota(usuario), dia = hoy(), id = randomUUID(), fecha = new Date();
+        await Usuario.updateOne({ usuario, 'iaUso.dia': { $ne: dia } }, { $set: { iaUso: { dia, usados: 0 } } });
+        if (c.premium) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return { via: 'premium' }; }
+        const gratis = { id, dia, fecha, via: 'gratis' };
+        if (await Usuario.findOneAndUpdate({ usuario, 'iaUso.dia': dia, 'iaUso.usados': { $lt: IA_GRATIS } }, { $inc: { 'iaUso.usados': 1 }, $push: { iaReservas: gratis } }).select('_id').lean()) return gratis;
+        const credito = { id, dia, fecha, via: 'credito' };
+        if (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 }, $push: { iaReservas: credito } }).select('_id').lean()) return credito;
         return null;
     }
-    function reembolsar(usuario, via) {   // Nexus falló: no cobrar el mensaje
-        if (via === 'gratis') return Usuario.updateOne({ usuario, 'iaUso.usados': { $gt: 0 } }, { $inc: { 'iaUso.usados': -1 } }).catch(() => {});
-        if (via === 'credito') return Usuario.updateOne({ usuario }, { $inc: { iaCreditos: 1 } }).catch(() => {});
+    async function confirmar(usuario, reserva) {
+        if (reserva.via === 'premium') return;
+        const r = await Usuario.updateOne({ usuario, 'iaReservas.id': reserva.id }, { $pull: { iaReservas: { id: reserva.id } } });
+        if (!r.matchedCount) throw new Error('Reserva de NEXUS no vigente');
     }
 
     app.get('/nexus/cuota', verificarToken, async (req, res) => {
-        try { res.json({ ok: true, ...(await cuota(req.usuario)) }); }
+        try { await recuperar(req.usuario); res.json({ ok: true, ...(await cuota(req.usuario)) }); }
         catch (e) { res.status(500).json({ ok: false, error: 'No se pudo leer tu cuota' }); }
     });
 
@@ -91,8 +110,9 @@ function registrar(app, deps) {
         if (!usuario) return res.status(401).json({ ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con NEXUS.' });
         const lim = limUsuario(usuario);
         if (lim) return res.status(429).json({ ok: false, error: lim });
-        const via = await consumir(usuario);
-        if (!via) return res.status(402).json({ ok: false, code: 'IA_LIMITE', error: `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium para usar NEXUS sin límite.`, cuota: await cuota(usuario) });
+        let reserva;
+        try { reserva = await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
+        if (!reserva) return res.status(402).json({ ok: false, code: 'IA_LIMITE', error: `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium para usar NEXUS sin límite.`, cuota: await cuota(usuario) });
 
         // Contexto de la pantalla (validado; el título del item se lee de la BD)
         const c = req.body?.contexto || {};
@@ -111,11 +131,12 @@ function registrar(app, deps) {
             const historial = await memoria.historial(usuario).catch(() => []);
             const gustos = await memoria.gustos(usuario).catch(() => null);
 
-            const r = await cerebro.responder({ mensaje, historial, usuario, contexto, gustos, premium: via === 'premium' }, deps);
+            const r = await cerebro.responder({ mensaje, historial, usuario, contexto, gustos, premium: reserva.via === 'premium' }, deps);
+            await confirmar(usuario, reserva);
             memoria.guardarTurno(usuario, mensaje, r).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
             res.json({ ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, cuota: await cuota(usuario).catch(() => null) });
         } catch (e) {
-            reembolsar(usuario, via);
+            try { await reembolsar(usuario, reserva); } catch (error) { logger.error(`[nexus/reembolso] @${usuario} ${reserva.via}: ${error.message}`); }
             logger.error(`[nexus/chat] ${e.message}`);
             res.status(500).json({ ok: false, error: 'Nexus tuvo un problema. Inténtalo de nuevo.' });
         }
@@ -198,7 +219,7 @@ function registrar(app, deps) {
     });
 
     // La misma cuota la usa el tutor de Lurveta Academy (rutas/academy.js): un solo consumo de IA
-    return { cuota, consumir, reembolsar };
+    return { cuota, consumir, confirmar, reembolsar };
 }
 
 module.exports = { registrar, limitador };

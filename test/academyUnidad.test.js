@@ -51,6 +51,7 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
         const c = { codigo: C.codigo(), usuario: 'ana', cursoId: 'x', cursoTitulo: 'Py', version: 1, nota: 88, emitido: new Date() };
         assert.ok(C.valido(c.codigo)); c.firma = C.firmar(c);
         assert.ok(C.verificar(c)); assert.ok(!C.verificar({ ...c, nota: 99 })); assert.ok(!C.verificar({ ...c, usuario: 'eva' }));
+        assert.ok(!C.verificar({ ...c, nombre: 'otro' })); assert.ok(!C.verificar({ ...c, horas: 99 })); assert.ok(!C.verificar({ ...c, cursoSlug: 'otro' }));
     });
     await test('validación: el contenido no admite tipos desconocidos, URLs javascript: ni rutas con ..', () => {
         const r = V.leccion({ titulo: 'x', bloques: [{ tipo: 'html', md: '<script>' }, { tipo: 'recursos', items: [{ titulo: 'a', url: 'javascript:alert(1)' }] }, { tipo: 'imagen', media: '../../etc/passwd', alt: 'x' }] });
@@ -81,7 +82,7 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
     const m = await MongoMemoryServer.create();
     await mongoose.connect(m.getUri('u'));
     const M = require('../modulos/academy/modelos');
-    const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, monedas: Number, saldo: Number, solicitudPagoPendiente: Boolean, listaNegraAdmin: Boolean, suspendido: Boolean, comprasAplicadas: { type: [String], select: false } }, { collection: 'usuarios' }));
+    const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, monedas: Number, saldo: Number, solicitudPagoPendiente: Boolean, listaNegraAdmin: Boolean, suspendido: Boolean, comprasAplicadas: { type: [String], select: false }, academyReembolsos: { type: [String], select: false } }, { collection: 'usuarios' }));
     const LiveTx = mongoose.model('LiveTx', new mongoose.Schema({ tipo: String, usuario: String, monedas: Number, usd: Number, plataformaUsd: Number, planId: String, juegoId: String, metodo: String, ref: { type: String, unique: true }, estado: String, acreditada: Boolean, captureId: String }, { collection: 'live_transacciones' }));
     await Promise.all([LiveTx.init(), M.Adquisicion.init()]);
     const compras = require('../modulos/academy/compras').crear({ M, Usuario, LiveTx, logger: { info() {}, warn() {}, error() {} } });
@@ -101,6 +102,18 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
             const u = await Usuario.findOne({ usuario: 'u2' }).lean(); assert.strictEqual(u.monedas, 0); assert.strictEqual(Math.round(u.saldo * 100) / 100, 2);
             await compras.reembolsar({ id: r.adquisicion._id, por: 'admin', nota: 'test' });
             const u2 = await Usuario.findOne({ usuario: 'u2' }).lean(); assert.strictEqual(u2.monedas, 150); assert.strictEqual(Math.round(u2.saldo * 100) / 100, 12);
+        });
+        await test('reembolso interrumpido después de acreditar: recuperación sin duplicar saldo', async () => {
+            await Usuario.create({ usuario: 'reembolso1', monedas: 1000, saldo: 0 });
+            const r = await compras.comprar({ usuario: 'reembolso1', curso, clave: 'k-reembolso1' });
+            const a = r.adquisicion;
+            await M.Adquisicion.updateOne({ _id: a._id }, { $set: { estado: 'reembolsoPendiente', por: 'admin', nota: 'test' } });
+            await Usuario.updateOne({ usuario: 'reembolso1' }, { $inc: { monedas: 650 }, $addToSet: { academyReembolsos: 'reembolso:' + a.ref } });
+            await compras.recuperar();
+            assert.strictEqual((await Usuario.findOne({ usuario: 'reembolso1' }).lean()).monedas, 1000);
+            assert.strictEqual((await M.Adquisicion.findById(a._id).lean()).estado, 'reembolsada');
+            assert.strictEqual((await LiveTx.findOne({ ref: a.ref }).lean()).estado, 'revertida');
+            assert.strictEqual(await compras.reembolsar({ id: a._id, por: 'admin' }), null);
         });
         await test('caída del proceso DESPUÉS de cobrar y antes de activar → la recuperación entrega el curso (no se pierde el dinero)', async () => {
             await Usuario.create({ usuario: 'u3', monedas: 700 });

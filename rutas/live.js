@@ -56,6 +56,9 @@ const TxSchema = new mongoose.Schema({
     cantidad:     { type: Number, default: 1 },
     liveId:       { type: String, default: '', index: true },
     juegoId:      { type: String, default: '' },                   // acceso directo
+    planDias:     { type: Number },
+    planAcademy:  { type: Boolean },
+    reversionPendiente: { type: Boolean, default: false },
     planId:       { type: String, default: '' },                   // Premium (pase7…), ia:… o impulso:…
     bonoMonedas:  { type: Number, default: 0 },                    // monedas de regalo incluidas (pases y bono del pase)
     metodo:       { type: String, default: '' },                   // tarjeta_mp | paypal | monedas | saldo | pase
@@ -653,7 +656,7 @@ function registrar(app, server, deps) {
                 return res.sendStatus(200);
             }
             const compra = captureId && await LiveTx.findOneAndUpdate({ tipo: 'compra', captureId, estado: 'completada' }, { $set: { estado: 'revertida' } }, { new: true }).lean();
-            if (!compra) { if (captureId && reversorExtra) await reversorExtra(captureId, sancionar).catch(() => {}); return res.sendStatus(200); }
+            if (!compra) { if (captureId && reversorExtra) await reversorExtra(captureId, sancionar); return res.sendStatus(200); }
             await Usuario.updateOne({ usuario: compra.usuario }, [{ $set: { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, compra.monedas] }] } } }]);
             // Todo lo que pagó con monedas y sigue retenido (regalos y accesos directos)
             const regalos = await LiveTx.find({ tipo: { $in: ['regalo', 'acceso'] }, usuario: compra.usuario, estado: 'retenida', captureId: '' }).lean();

@@ -5,6 +5,7 @@
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
 module.exports = function chat({ CeroTolerancia, Limites, Mensaje, Moderacion, Notificacion, Usuario, app, imagenes, logger, push, urlImagenSegura, verificarToken }) {
+const SyncChat = require('../modulos/syncChat');
 const CHAT_REACCIONES = ['❤️', '😂', '😮', '😢', '👍', '🔥'];
 const CHAT_PAGINA = 40;
 const chatEscribiendo = new Map();          // "de->para" → timestamp
@@ -97,14 +98,13 @@ app.get('/chat/mensajes/:otroUsuario', verificarToken, async (req, res) => {
         const yo = req.usuario;
         const otro = String(req.params.otroUsuario || '').toLowerCase();
         const base = chatConv(yo, otro);
-        const cursor = Date.now();
+        let cursor = Date.now(), pagina = null;
         const desde = Number(req.query.desde) || 0;
         const antes = Number(req.query.antes) || 0;
         let mensajes, hayMas = false;
         if (desde) {
-            const d = new Date(desde - 1500);   // margen por escrituras concurrentes (el cliente deduplica por id)
-            mensajes = await Mensaje.find({ ...base, $and: [{ $or: [{ fecha: { $gt: d } }, { actualizado: { $gt: d } }] }] })
-                .sort({ fecha: 1 }).limit(300).lean();
+            const lote = await SyncChat.cambios(Mensaje, base, req.query, cursor);
+            mensajes = lote.mensajes; cursor = lote.cursor; pagina = lote.pagina;
         } else {
             const f = antes ? { ...base, fecha: { $lt: new Date(antes) } } : base;
             const filas = await Mensaje.find(f).sort({ fecha: -1 }).limit(CHAT_PAGINA + 1).lean();
@@ -119,7 +119,7 @@ app.get('/chat/mensajes/:otroUsuario', verificarToken, async (req, res) => {
             if (r.modifiedCount) Notificacion.updateMany({ destinatario: yo, emisor: otro, tipo: 'sistema', leida: false, itemTitle: `Mensaje de @${otro}` }, { $set: { leida: true } }).catch(() => {});
         }
         const t = chatEscribiendo.get(`${otro}->${yo}`);
-        res.json({ success: true, mensajes: mensajes.map(chatSerializar), hayMas, cursor, escribiendo: !!t && cursor - t < 6000 });
+        res.json({ success: true, mensajes: mensajes.map(chatSerializar), hayMas, cursor, pagina, escribiendo: !!t && cursor - t < 6000 });
     } catch (err) {
         logger.error(`Error cargando mensajes: ${err.message}`);
         res.status(500).json({ success: false, error: 'Error interno' });
