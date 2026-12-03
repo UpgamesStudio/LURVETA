@@ -122,7 +122,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
             logger.error?.(`[academy] compra @${usuario} ${curso.slug}: ${e.message}`);
             // ¿Se llegó a activar? Entonces no se devuelve nada.
             const ahora = await Adquisicion.findById(adq._id).lean();
-            if (ahora?.estado === 'activa') return { estado: 'adquirido', adquisicion: ahora };
+            if (ahora?.estado === 'activa' && ahora.ref === ref) return { estado: 'adquirido', adquisicion: ahora };
             // El recibo persistente permite completar el acceso tras un fallo ambiguo.
             // Nunca devolver mientras otra petición pueda estar activando la misma referencia.
             throw falla(503, 'La compra está pendiente de conciliación. No vuelvas a pagar; se recuperará el acceso.', 'EN_CURSO');
@@ -155,6 +155,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
     }
 
     async function reembolsar({ id, por, nota }) {
+        if (await Adquisicion.exists({ _id:id, cobroDesconocido:true, estado:{$in:['activa','suspendida']} })) throw Object.assign(new Error('El cobro histórico requiere conciliación manual del desglose'),{status:409});
         const adq = await Adquisicion.findOneAndUpdate({ _id: id, estado: { $in: ['activa', 'suspendida'] }, origen: 'compra', cobroDesconocido: { $ne: true } },
             { $set: { estado: 'reembolsoPendiente', nota: String(nota || '').slice(0, 300), por } }, { new: true }).lean()
             || await Adquisicion.findOne({ _id: id, estado: 'reembolsoPendiente', origen: 'compra' }).lean();

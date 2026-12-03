@@ -285,11 +285,9 @@ function registrar(app, deps) {
             const g = await cargar(req, res); if (!g) return;
             const quedan = g.miembros.filter(m => m.u !== req.usuario);
             if (!quedan.length) { await Promise.all([Grupo.deleteOne({ _id: g._id }), GMensaje.deleteMany({ grupo: g._id })]); return ok(res, { eliminado: true }); }
-            const set = {};
             if (g.dueno === req.usuario) {
                 // El grupo pasa al admin más antiguo; si no hay, al miembro más antiguo
                 const nuevo = quedan.filter(m => m.rol === 'admin').sort((a, b) => a.desde - b.desde)[0] || quedan.sort((a, b) => a.desde - b.desde)[0];
-                set.dueno = nuevo.u;
                 const r = await Grupo.updateOne({ _id: g._id, dueno: req.usuario, 'miembros.u': nuevo.u }, [{ $set: { dueno: nuevo.u, miembros: { $map: { input: { $filter: { input: '$miembros', as: 'm', cond: { $ne: ['$$m.u', req.usuario] } } }, as: 'm', in: { $cond: [{ $eq: ['$$m.u', nuevo.u] }, { $mergeObjects: ['$$m', { rol: 'dueno' }] }, '$$m'] } } }, nMiembros: { $subtract: ['$nMiembros', 1] } } }]);
                 if (!r.matchedCount) return err(res, 409, 'La propiedad del grupo cambió');
                 await sistema(g, `@${req.usuario} salió. Ahora @${nuevo.u} es el dueño`);

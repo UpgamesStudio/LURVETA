@@ -414,6 +414,28 @@ function groqFalso() {
             assert.strictEqual(await filas.countDocuments({ cursoId: c._id, publicacionId: c.publicacionId, tipo: 'modulo' }), 20);
             assert.strictEqual(await filas.countDocuments({ cursoId: c._id, publicacionId: c.publicacionId, tipo: 'leccion' }), 120);
         });
+        await test('curso archivado: acceso adquirido se conserva; no se ofrece a nuevos alumnos', async () => {
+            const estado = await pedir(`/admin/academy/cursos/${PY}/estado`, {method:'POST',admin,body:{estado:'archivado'}});
+            assert.equal(estado.status,200);
+            try {
+                assert.equal((await ses(PY,'m20s06',T.estudiante)).status,200);
+                assert.equal((await ses(PY,'m01s01')).status,404);
+                assert.equal((await pedir(`/academy/cursos/${PY}/comprar`,{method:'POST',token:T.sinsaldo,body:{clave:'curso-archivado'}})).status,404);
+                const ini = await pedir('/academy/inicio',{token:T.estudiante}); assert.ok(ini.d.retirados.some(c=>c.slug===PY));
+            } finally { assert.equal((await pedir(`/admin/academy/cursos/${PY}/estado`,{method:'POST',admin,body:{estado:'publicado'}})).status,200); }
+        });
+        await test('archivo publicado: no se borra y el reemplazo tiene un ID nuevo', async () => {
+            const r = await ses(PY,'m01s01',T.estudiante);
+            const url = new URL(r.d.sesion.narracion.audio);
+            const id = url.pathname.split('/').at(-1);
+            const m = await db.collection('academy_media').findOne({_id:new mongoose.Types.ObjectId(id)});
+            assert.ok(m);
+            assert.equal((await pedir('/admin/academy/media/'+id,{method:'DELETE',admin})).status,409);
+            const u = await pedir(`/admin/academy/cursos/${PY}/media?nombre=${encodeURIComponent(m.nombre)}`,{method:'POST',admin,raw:true,tipo:m.mime,body:Buffer.from('version alternativa')});
+            assert.equal(u.status,200); assert.notEqual(u.d.media.id,id);
+            assert.ok(await db.collection('academy_media').findOne({_id:m._id}));
+            assert.equal(new URL((await ses(PY,'m01s01',T.estudiante)).d.sesion.narracion.audio).pathname,url.pathname);
+        });
         await test('cambio de nombre atómico: conserva saldo, compras y progreso de Academy', async () => {
             const antes = await saldo('estudiante');
             const n = await db.collection('academy_progreso').countDocuments({ usuario: 'estudiante' });

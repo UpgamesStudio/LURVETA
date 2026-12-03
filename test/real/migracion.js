@@ -14,7 +14,7 @@
 const path = require('path'), fs = require('fs'), os = require('os'), { execSync } = require('child_process');
 const { servirRaiz, navegador, contador, esErrorSandboxPlaywright } = require('./util');
 const REPO = path.join(__dirname, '..', '..');
-const API = 'https://upgames-production.up.railway.app';
+const API = 'https://api.lurveta.com', LEGACY_API = 'https://upgames-production.up.railway.app';
 const dirP = path.join(REPO, 'public/p');
 const fichas = fs.readdirSync(dirP).sort();
 const slug = fichas.find(nombre => {
@@ -41,7 +41,7 @@ async function contexto(b, web, { sesion = false, vp = { width: 390, height: 844
     if (u.startsWith('https://lurveta.com/')) { const resp = await r.fetch({ url: web.url + u.slice('https://lurveta.com'.length) }); return r.fulfill({ response: resp }); }
     // En localhost la app usa el propio origen como API (UG_CONFIG): rutas sin extensión fuera de /public/ son la API
     const ruta = new URL(u).pathname, local = u.startsWith(web.url) && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
-    const api = u.startsWith(API) ? u.slice(API.length) : local ? u.slice(web.url.length) : null;
+    const api = u.startsWith(API) ? u.slice(API.length) : u.startsWith(LEGACY_API) ? u.slice(LEGACY_API.length) : local ? u.slice(web.url.length) : null;
     if (api === null && (u.startsWith(web.url) || /unpkg\.com\/ionicons/.test(u))) return r.continue();
     if (api !== null && m === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
     if (api !== null && api.startsWith(`/items/${ID}`) && m === 'GET') return json(r, FICHA);

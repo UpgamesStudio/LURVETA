@@ -126,7 +126,13 @@ function crear({ M, media, logger = console }) {
         try {
             const corte = new Date(Date.now() - 48 * 3600e3);
             const filas = await M.Publicacion.aggregate([{ $match: { gestionada: true, fecha: { $lt: corte } } },
-                { $group: { _id: { cursoId: '$cursoId', publicacionId: '$publicacionId' } } }, { $limit: 100 }]);
+                { $group: { _id: { cursoId: '$cursoId', publicacionId: '$publicacionId' } } },
+                { $lookup: { from: M.Curso.collection.name, localField: '_id.cursoId', foreignField: '_id', as: 'curso' } },
+                { $unwind: '$curso' },
+                { $match: { $expr: { $and: [
+                    { $ne: ['$_id.publicacionId', '$curso.publicacionId'] },
+                    { $not: [{ $in: ['$_id.publicacionId', { $ifNull: ['$curso.generacionesConfirmadas', []] }] }] }
+                ] } } }, { $limit: 100 }]);
             for (const f of filas) {
                 const c = await M.Curso.findById(f._id.cursoId).lean();
                 if (!c || c.publicacionId === f._id.publicacionId || (c.generacionesConfirmadas || []).includes(f._id.publicacionId)) continue;

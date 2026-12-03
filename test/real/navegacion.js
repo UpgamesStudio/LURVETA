@@ -12,12 +12,12 @@
 'use strict';
 const path = require('path');
 const { servirRaiz, navegador, contador, esErrorSandboxPlaywright } = require('./util');
-const API = 'https://upgames-production.up.railway.app';
+const API = 'https://api.lurveta.com';
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const CAPT = process.env.CAPTURAS;
 
 const tarjeta = (i, o = {}) => ({ id: `e${i}`, blogId: `b${i % 3}`, titulo: `Guía ${i}: cómo sacar más FPS`, resumen: 'Un repaso práctico de los ajustes que de verdad cambian el rendimiento en equipos modestos.',
-  portada: i % 2 ? '' : `https://res.cloudinary.com/demo/image/upload/sample.jpg`, url: `https://upgames-production.up.railway.app/b/blog-${i % 3}/e/guia-${i}`, blog: `Blog ${i % 3}`, usuario: `creador${i % 3}`,
+  portada: i % 2 ? '' : `https://res.cloudinary.com/demo/image/upload/sample.jpg`, url: `https://api.lurveta.com/b/blog-${i % 3}/e/guia-${i}`, blog: `Blog ${i % 3}`, usuario: `creador${i % 3}`,
   avatar: '', fecha: new Date(Date.now() - i * 36e5).toISOString(), vistas: 100 - i, comentarios: i % 4, etiquetas: [], premium: i === 7, ...o });
 const DESCUBRIR = { success: true, conSesion: false, secciones: {
   nexus: [0, 1, 2, 3].map(i => tarjeta(i)), destacadas: [tarjeta(7)], siguiendo: [], populares: [4, 5, 6].map(i => tarjeta(i)), recientes: [0, 1, 2, 3, 4, 5, 6, 7].map(i => tarjeta(i)) } };
