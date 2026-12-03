@@ -22,9 +22,10 @@ function cambiar(contacto) { ctx.invalidarChat(); ctx.S.contact=contacto; ctx.S.
  const anterior=ctx.loadOlder();cambiar('beto');resolver({mensajes:[{id:'viejo'}],hayMas:true});await anterior;
  assert.equal(fusion,1,'historial anterior no invade chat nuevo');assert.equal(ctx.S.loadingOlder,false);
  cambiar('ana');ctx.S.pendingImg='adjunto';ctx.S.reply=null;ctx.S.edit=null;
- ctx.showCtx=()=>{}; $('inp').value='foto';let rechazar;
- ctx.api=path=>path==='/chat/imagen'?Promise.resolve({url:'https://x.test/foto'}):new Promise((_,r)=>rechazar=r);
- const fallido=ctx.send();await Promise.resolve();rechazar(Error('red caída'));await fallido;
+ ctx.showCtx=()=>{}; $('inp').value='foto';const rutasFallo=[];
+ ctx.api=async path=>{ rutasFallo.push(path); if(path==='/chat/imagen')return {url:'https://x.test/foto'}; throw Error('red caída'); };
+ await ctx.send();
+ assert.deepEqual(rutasFallo,['/chat/imagen','/chat/enviar'],'el error debe ocurrir después de subir la imagen');
  assert.equal(ctx.S.pendingImg,'adjunto','conservar imagen para reintentar');
  assert.equal($('inp').value,'foto');
  ctx.S.pendingImg=null;ctx.S.edit={id:'a'};$('inp').value='editado';
