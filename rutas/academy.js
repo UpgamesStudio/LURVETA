@@ -10,6 +10,7 @@
 const M = require('../modulos/academy/modelos');
 const A = require('../modulos/academy/acceso');
 const E = require('../modulos/academy/evaluacion');
+const PE = require('../modulos/academy/progresoEvaluacion');
 const C = require('../modulos/academy/certificados');
 const L = require('../modulos/academy/logros');
 const Turnos = require('../public/academy/turnos-modelo');
@@ -396,13 +397,9 @@ function registrar(app, deps) {
         const r = E.corregirIntento(preguntas, limpias);
         const aprobado = !fuera && !r.pendienteRevision && r.nota >= ev.notaAprobar;
         const fin = await M.Intento.findOneAndUpdate({ _id: intento._id, estado: 'abierto' },
-            { $set: { estado: r.pendienteRevision ? 'revision' : 'enviado', enviadoEn: new Date(), respuestas: limpias, detalle: r.detalle, nota: fuera ? 0 : r.nota, aprobado, fueraDeTiempo: fuera } }, { new: true }).lean();
+            { $set: { estado: r.pendienteRevision ? 'revision' : 'enviado', enviadoEn: new Date(), respuestas: limpias, detalle: r.detalle, nota: fuera ? 0 : r.nota, aprobado, fueraDeTiempo: fuera, progresoPendiente: !r.pendienteRevision } }, { new: true }).lean();
         if (!fin) return null;   // ya se había enviado (doble envío)
-        if (!r.pendienteRevision) {
-            const k = `evaluaciones.${m.clave}`;
-            await M.Progreso.updateOne({ usuario: intento.usuario, cursoId: curso._id }, { $max: { [`${k}.mejor`]: fin.nota }, $inc: { [`${k}.intentos`]: 1 }, $set: { [`${k}.ultimo`]: new Date(), actualizado: new Date() } }, { upsert: true });
-            if (aprobado) await M.Progreso.updateOne({ usuario: intento.usuario, cursoId: curso._id }, { $set: { [`${k}.aprobado`]: true } });
-        }
+        if (!r.pendienteRevision) await PE.aplicar(M, fin);
         return fin;
     }
 
@@ -413,7 +410,7 @@ function registrar(app, deps) {
             if (!/^[a-f\d]{24}$/i.test(id)) return err(res, 400, 'Falta el intento');
             const intento = await M.Intento.findOne({ _id: id, usuario: req.usuario, cursoId: s.x.curso._id, moduloClave: s.m.clave }).lean();
             if (!intento) return err(res, 404, 'Intento no encontrado');
-            if (intento.estado !== 'abierto') return ok(res, { resultado: { nota: intento.nota, aprobado: intento.aprobado, estado: intento.estado }, repetido: true });
+            if (intento.estado !== 'abierto') { await PE.aplicar(M, intento); return ok(res, { resultado: { nota: intento.nota, aprobado: intento.aprobado, estado: intento.estado }, repetido: true }); }
             const fin = await cerrarIntento(intento, req.body?.respuestas || {}, s.x.curso, s.m);
             if (!fin) { const i = await M.Intento.findById(id).lean(); return ok(res, { resultado: { nota: i.nota, aprobado: i.aprobado, estado: i.estado }, repetido: true }); }
             // Solo se dice qué preguntas fallaron, no la respuesta correcta (las preguntas se reutilizan en otros intentos)
@@ -448,7 +445,10 @@ function registrar(app, deps) {
             const texto = String(req.body?.texto || '').slice(0, 6000), codigo = String(req.body?.codigo || '').slice(0, 60000);
             if (!url && !codigo.trim()) return err(res, 400, 'Incluye el enlace a tu proyecto o tu código');
             if (await M.Entrega.exists({ usuario: req.usuario, cursoId: x.curso._id, moduloClave: mod, estado: { $in: ['pendiente', 'aprobada'] } })) return err(res, 409, 'Ya tienes una entrega pendiente o aprobada de este proyecto');
-            const e = await M.Entrega.create({ usuario: req.usuario, cursoId: x.curso._id, cursoSlug: x.curso.slug, moduloClave: mod, url, texto, codigo });
+            await M.Entrega.init(); // esperar el índice antes de admitir escrituras nuevas
+            let e;
+            try { e = await M.Entrega.create({ usuario: req.usuario, cursoId: x.curso._id, cursoSlug: x.curso.slug, moduloClave: mod, url, texto, codigo, activaUnica: true }); }
+            catch (e) { if (e.code === 11000) return err(res, 409, 'Ya tienes una entrega pendiente o aprobada de este proyecto'); throw e; }
             ok(res, { entrega: { id: String(e._id), estado: e.estado, fecha: e.fecha } });
         } catch (e) { fallo(res, e, 'entrega'); }
     });
@@ -561,7 +561,29 @@ function registrar(app, deps) {
     });
 
     // ── Archivos privados ───────────────────────────────────────────────
-    app.get('/academy/media/:id', (req, res) => media.servir(req, res).catch(e => fallo(res, e, 'media')));
+    // Renovar URLs sin contar vistas ni modificar el progreso.
+    app.get('/academy/cursos/:slug/sesiones/:clave/media', async (req, res) => {
+        try {
+            if (lim.general(usuarioOpcional(req) || req.ip)) return err(res, 429, 'Demasiadas peticiones');
+            const x = await contexto(req, req.params.slug);
+            const l = x?.arbol.porClave.get(String(req.params.clave))?.l;
+            if (!l) return err(res, 404, 'Sesión no encontrada');
+            if (!x.puedeVer(l.clave)) return err(res, 402, 'Acceso a la sesión no disponible');
+            res.setHeader('Cache-Control', 'private, no-store');
+            ok(res, { sesion: contenido.paraEstudiante(l, { usuario: x.usuario, api: api(req), vinculo: x.gratis.has(l.clave) ? '' : media.vincular(req, res, x.usuario) }) });
+        } catch (e) { fallo(res, e, 'renovar media'); }
+    });
+    async function permitirMedia(d, m) {
+        const curso = await M.Curso.findOne({ slug: m.cursoSlug, p: { $ne: null }, version: { $gt: 0 }, ...(A.modoPrueba(env) ? {} : { prueba: { $ne: true } }) }).select('_id estado').lean();
+        if (!curso) return false;
+        const [u, adq] = await Promise.all([
+            Usuario.findOne({ usuario: d.u }).select('usuario academyHasta suspendido').lean(),
+            M.Adquisicion.findOne({ usuario: d.u, cursoId: curso._id }).lean()
+        ]);
+        if (!u || u.suspendido) return false;
+        return curso.estado === 'publicado' ? !!A.accesoCurso({ u, adquisicion: adq }).tipo : adq?.estado === 'activa';
+    }
+    app.get('/academy/media/:id', (req, res) => media.servir(req, res, permitirMedia).catch(e => fallo(res, e, 'media')));
 
     // ── Páginas públicas (SEO, preparado): solo metadatos, nunca contenido de pago ni de prueba ──
     app.get('/academy/publico/cursos', async (req, res) => {
@@ -581,6 +603,12 @@ function registrar(app, deps) {
     // Reservas de compra interrumpidas: se resuelven solas (entregar si se cobró, liberar si no)
     const t = setInterval(() => compras.recuperar().catch(e => logger.warn(`[academy] recuperar: ${e.message}`)), 60e3);
     t.unref?.();
+    let conciliandoProgreso = false;
+    const progresoTimer = setInterval(async () => {
+        if (conciliandoProgreso) return;
+        conciliandoProgreso = true;
+        try { await PE.recuperar(M, logger); } catch (e) { logger.warn('[academy] recuperar progreso: '+e.message); } finally { conciliandoProgreso = false; }
+    }, 60e3); progresoTimer.unref?.();
     const limpieza = setInterval(() => contenido.limpiarAbandonadas().catch(e => logger.warn('[academy] limpiar generaciones: ' + e.message)), 6 * 3600e3); limpieza.unref?.();
 
     return { compras, contenido, media, alRevertirCompra: tx => compras.alRevertirCompra(tx) };

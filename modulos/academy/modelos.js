@@ -122,6 +122,7 @@ const ProgresoSchema = new Schema({
     ejercicios:  { type: Mixed, default: {} },   // id → { aprobadoEn, intentos }   (práctica en el navegador: NO certifica)
     preguntas:   { type: Mixed, default: {} },   // id → { correcta, intentos }     (comprobación en el servidor)
     evaluaciones:{ type: Mixed, default: {} },   // clave del módulo → { mejor, aprobado, intentos, ultimo }
+    intentosAplicados: { type: [String], default: undefined, select: false },
     marcadores:  { type: [String], default: [] },
     ultima:      { leccion: { type: String, default: '' }, pos: { type: Number, default: 0 }, turno: { type: Number, default: 0 }, fecha: { type: Date, default: null } },
     // Fase de turnos (campos nuevos, opcionales: los documentos anteriores siguen siendo válidos sin migrar)
@@ -150,8 +151,11 @@ const IntentoSchema = new Schema({
     nota:        { type: Number, default: null },    // 0–100
     aprobado:    { type: Boolean, default: false },
     fueraDeTiempo: { type: Boolean, default: false },
+    progresoPendiente: { type: Boolean, default: false },
+    progresoReintento: { type: Date, default: null },
 }, { collection: 'academy_intentos' });
 IntentoSchema.index({ usuario: 1, cursoId: 1, moduloClave: 1, inicio: -1 });
+IntentoSchema.index({ progresoPendiente: 1, progresoReintento: 1 });
 // Un único intento abierto por evaluación (dos pestañas no abren dos)
 IntentoSchema.index({ usuario: 1, cursoId: 1, moduloClave: 1 }, { unique: true, partialFilterExpression: { estado: 'abierto' }, name: 'un_intento_abierto' });
 
@@ -171,8 +175,10 @@ const EntregaSchema = new Schema({
     revisor:     { type: String, default: '' },
     fecha:       { type: Date, default: Date.now },
     revisadaEn:  { type: Date, default: null },
+    activaUnica: { type: Boolean }, // nuevas entregas; no reescribir históricos
 }, { collection: 'academy_entregas' });
 EntregaSchema.index({ usuario: 1, cursoId: 1, moduloClave: 1, fecha: -1 });
+EntregaSchema.index({ usuario: 1, cursoId: 1, moduloClave: 1 }, { unique: true, partialFilterExpression: { activaUnica: true }, name: 'entrega_activa_unica' });
 
 const CertificadoSchema = new Schema({
     codigo:      { type: String, required: true, unique: true },

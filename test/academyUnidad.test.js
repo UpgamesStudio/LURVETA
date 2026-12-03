@@ -88,6 +88,41 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
     const compras = require('../modulos/academy/compras').crear({ M, Usuario, LiveTx, logger: { info() {}, warn() {}, error() {} } });
     const curso = await M.Curso.create({ slug: 'py', estado: 'publicado', b: {}, p: { titulo: 'Py' }, version: 1 });
     try {
+        await test('evaluación: caída tras registrar progreso, reintentos concurrentes sin duplicar', async () => {
+            const PE = require('../modulos/academy/progresoEvaluacion');
+            await Promise.all([M.Progreso.init(), M.Intento.init()]);
+            const i = (await M.Intento.create({ usuario:'nota-caida', cursoId:curso._id, moduloClave:'m01', version:1, estado:'enviado', expira:new Date(), enviadoEn:new Date(), nota:95, aprobado:true, progresoPendiente:true })).toObject();
+            await assert.rejects(PE.aplicar({ ...M, Intento: { updateOne: async () => { throw Error('caída simulada'); } } }, i), /caída simulada/);
+            assert.strictEqual((await M.Intento.findById(i._id).lean()).progresoPendiente, true);
+            await Promise.all([PE.aplicar(M,i), PE.aplicar(M,i)]);
+            const p = await M.Progreso.findOne({ usuario:i.usuario, cursoId:curso._id }).lean();
+            assert.strictEqual(p.evaluaciones.m01.intentos, 1);
+            assert.strictEqual(p.evaluaciones.m01.mejor, 95);
+            assert.strictEqual(p.evaluaciones.m01.aprobado, true);
+            assert.strictEqual((await M.Intento.findById(i._id).lean()).progresoPendiente, false);
+        });
+        await test('evaluación: reconciliar un resultado sin progreso tras caída inicial', async () => {
+            const PE = require('../modulos/academy/progresoEvaluacion');
+            const i = await M.Intento.create({ usuario:'nota-sin-progreso', cursoId:curso._id, moduloClave:'m01', version:1, estado:'enviado', expira:new Date(), enviadoEn:new Date(), nota:65, aprobado:false, progresoPendiente:true });
+            await PE.recuperar(M);
+            const p = await M.Progreso.findOne({ usuario:i.usuario, cursoId:curso._id }).lean();
+            assert.strictEqual(p.evaluaciones.m01.intentos,1);
+            assert.strictEqual(p.evaluaciones.m01.mejor,65);
+            assert.strictEqual((await M.Intento.findById(i._id).lean()).progresoPendiente,false);
+        });
+        await test('entregas: índice impide dos nuevas activas, permite reentrega y conserva históricos', async () => {
+            await M.Entrega.init();
+            const datos = { usuario:'proyecto-concurrente', cursoId:curso._id, cursoSlug:'py', moduloClave:'m01', url:'https://x.test' };
+            const res = await Promise.allSettled([1,2].map(() => M.Entrega.create({...datos, activaUnica:true})));
+            assert.strictEqual(res.filter(x=>x.status==='fulfilled').length,1);
+            assert.strictEqual(res.find(x=>x.status==='rejected').reason.code,11000);
+            const e = res.find(x=>x.status==='fulfilled').value;
+            await M.Entrega.updateOne({_id:e._id},{$set:{estado:'rechazada',activaUnica:false}});
+            await M.Entrega.create({...datos, activaUnica:true});
+            await M.Entrega.create({...datos,usuario:'historico'});
+            await M.Entrega.create({...datos,usuario:'historico'});
+            assert.strictEqual(await M.Entrega.countDocuments({usuario:'historico'}),2);
+        });
         await test('cobro con ref: la misma ref nunca se cobra dos veces (aunque se reintente)', async () => {
             await Usuario.create({ usuario: 'u1', monedas: 1000, saldo: 0 });
             const a = await UC.cobrar(Usuario, 'u1', 650, { ref: 'curso:x' }), b = await UC.cobrar(Usuario, 'u1', 650, { ref: 'curso:x' });

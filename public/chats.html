@@ -749,7 +749,9 @@ async function send() {
     if (edit) {
       const d = await api(EP.msg(edit.id), { method: 'PATCH', body: JSON.stringify({ texto }) });
       if (!chatVigente(contexto)) return;
-      mergeMsgs([d.mensaje]); renderAll(false); clearCtx(); el.value = ''; onInput(); return;
+      mergeMsgs([d.mensaje]); renderAll(false);
+      if (S.edit === edit) { const nuevo = el.value.trim() === texto ? '' : el.value; clearCtx(); el.value = nuevo; onInput(); }
+      return;
     }
     let imagen = '';
     if (pendiente) {
@@ -762,8 +764,12 @@ async function send() {
     btn.classList.remove('fire'); void btn.offsetWidth; btn.classList.add('fire');
     S.nuevos = new Set([tmpId]);
     mergeMsgs([{ id: tmpId, de: ME, para: destino, texto, imagen, leido: false, fecha: new Date().toISOString(), replyTo: reply ? { id: reply.id, de: reply.de, texto: reply.texto, imagen: !!reply.imagen } : null, reacciones: [] }]);
-    renderAll(true); el.value = ''; clearCtx(); onInput();
-    try { sessionStorage.removeItem('ugc_draft_' + destino); } catch (_) {}
+    renderAll(true);
+    // No borrar el siguiente borrador escrito mientras se subía una imagen.
+    const nuevo = el.value.trim() === texto ? '' : el.value;
+    if (S.pendingImg === pendiente && S.reply === reply && S.edit === edit) clearCtx();
+    el.value = nuevo; onInput();
+    if (!nuevo) { try { sessionStorage.removeItem('ugc_draft_' + destino); } catch (_) {} }
     const d = grupo ? await api(`/grupos/${encodeURIComponent(destino)}/mensajes`, { method: 'POST', body: JSON.stringify({ texto, imagen, replyTo: reply?.id }) })
       : await api('/chat/enviar', { method: 'POST', body: JSON.stringify({ para: destino, texto, imagen, replyTo: reply?.id }) });
     if (!chatVigente(contexto)) return;
@@ -775,6 +781,11 @@ async function send() {
     if (!chatVigente(contexto)) return;
     if (tmpId) { S.msgs.delete(tmpId); S.order = S.order.filter(x => x !== tmpId); renderAll(false); }
     if (!el.value) el.value = texto;
+    if (tmpId && !S.pendingImg && pendiente && !S.edit && !S.reply) {
+      S.pendingImg = pendiente;
+      showCtx(false, 'Imagen lista para enviar', 'Añade un mensaje si quieres', pendiente);
+      $('ctx-img').src = pendiente;
+    }
     onInput(); toast('❌ ' + e.message);
     if (['NO_MUTUO', 'BLOQUEADO', 'YO_BLOQUEO', 'SOLO_ADMINS', 'NO_MIEMBRO', 'RESTRINGIDO'].includes(e.code)) refreshInfo();
   } finally { if (chatVigente(contexto)) { S.enviando = false; btn.disabled = !el.value.trim() && !S.pendingImg; } }
@@ -949,7 +960,9 @@ async function pickImage(file) {
   if (!S.contact || $('locked').classList.contains('show')) return;   // chat bloqueado / sin permiso
   if (file.size > 25 * 1024 * 1024) { toast('❌ Imagen demasiado grande (máx 25 MB)'); return; }
   try {
-    S.pendingImg = await comprimir(file, 1600, .85);
+    const contexto = capturaChat(), comprimida = await comprimir(file, 1600, .85);
+    if (!chatVigente(contexto)) return;
+    S.pendingImg = comprimida;
     S.reply = null; S.edit = null;
     showCtx(false, 'Imagen lista para enviar', 'Añade un mensaje si quieres', S.pendingImg);
     $('ctx-img').src = S.pendingImg;

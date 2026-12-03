@@ -45,6 +45,7 @@ const CUES_S1 = [
 function media() {
     return [
         { curso: 'python-professional', nombre: 'audio/m01s01.wav', mime: 'audio/wav', datos: wav(30, CUES_S1.map(c => c.ini)) },
+        { curso: 'python-professional', nombre: 'audio/m01s04-prueba.wav', mime: 'audio/wav', datos: wav(5, [0, 2]) },
         { curso: 'python-professional', nombre: 'subtitulos/m01s01.vtt', mime: 'text/vtt', datos: Buffer.from(vtt(CUES_S1)) },
         { curso: 'python-professional', nombre: 'recursos/chuleta-print.txt', mime: 'text/plain', datos: Buffer.from('print("texto")  → muestra texto\nprint(1 + 2)    → muestra 3\n') },
     ];
@@ -131,7 +132,11 @@ function python() {
             clave: `m${n}s${String(j + 1).padStart(2, '0')}`, titulo: `${P}Sesión ${i + 1}.${j + 1}`, duracionMin: 12,
             resumen: 'Contenido pendiente de producción.', bloques: [{ tipo: 'texto', md: `Sesión de **prueba** ${i + 1}.${j + 1} del módulo «${titulo}». El contenido académico se desarrollará más adelante.` }],
         }));
-        if (i === 0) sesiones.splice(0, 3, ...sesionesDemoPython());
+        if (i === 0) {
+            sesiones.splice(0, 3, ...sesionesDemoPython());
+            // Recurso exclusivo de la sesión de pago para probar autorización y revocación.
+            sesiones[3].narracion = { audio: 'audio/m01s04-prueba.wav', transcripcion: 'Audio sintético de prueba.' };
+        }
         return {
             clave: `m${n}`, nivel: NIVELES[Math.floor(i / 5)].id, titulo, descripcion: `${P}Descripción provisional del módulo ${i + 1}.`,
             proyecto: { titulo: `Proyecto ${i + 1}: ${titulo.toLowerCase()}`, enunciado: `${P}Enunciado provisional del proyecto del módulo ${i + 1}.`, criterios: ['Funciona', 'Código legible'] },

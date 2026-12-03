@@ -59,14 +59,21 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
         return null;
     }
 
-    /** Tarea periódica: reservas viejas. */
+    // Paginación rotativa: un lote de históricos no debe bloquear los demás.
+    let cursorCompras = null, cursorReembolsos = null, recuperando = false;
     async function recuperar() {
-        const viejas = await Adquisicion.find({ estado: 'pendiente', fecha: { $lt: new Date(Date.now() - PENDIENTE_MS) } }).limit(100).lean();
+        if (recuperando) return 0;
+        recuperando = true;
         let n = 0;
-        for (const a of viejas) { await resolverPendiente(a).catch(e => logger.warn?.(`[academy] recuperar ${a._id}: ${e.message}`)); n++; }
-        const reembolsos = await Adquisicion.find({ estado: 'reembolsoPendiente' }).limit(100).lean();
-        for (const a of reembolsos) { try { await finalizarReembolso(a); n++; } catch (e) { logger.warn?.(`[academy] recuperar reembolso ${a._id}: ${e.message}`); } }
-        return n;
+        try {
+            const viejas = await Adquisicion.find({ estado: 'pendiente', fecha: { $lt: new Date(Date.now() - PENDIENTE_MS) }, ...(cursorCompras ? { _id: { $gt: cursorCompras } } : {}) }).sort({ _id: 1 }).limit(100).lean();
+            cursorCompras = viejas.length === 100 ? viejas[viejas.length-1]._id : null;
+            for (const a of viejas) { await resolverPendiente(a).catch(e => logger.warn?.(`[academy] recuperar ${a._id}: ${e.message}`)); n++; }
+            const reembolsos = await Adquisicion.find({ estado: 'reembolsoPendiente', ...(cursorReembolsos ? { _id: { $gt: cursorReembolsos } } : {}) }).sort({ _id: 1 }).limit(100).lean();
+            cursorReembolsos = reembolsos.length === 100 ? reembolsos[reembolsos.length-1]._id : null;
+            for (const a of reembolsos) { try { await finalizarReembolso(a); n++; } catch (e) { logger.warn?.(`[academy] recuperar reembolso ${a._id}: ${e.message}`); } }
+            return n;
+        } finally { recuperando = false; }
     }
 
     /**

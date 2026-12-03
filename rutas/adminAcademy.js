@@ -14,6 +14,7 @@ const V = require('../modulos/academy/validar');
 const A = require('../modulos/academy/acceso');
 const { FORMATO } = require('../modulos/academy/importar');
 const { conBorrador } = require('../modulos/academy/borrador');
+const PE = require('../modulos/academy/progresoEvaluacion');
 
 const esId = s => mongoose.isValidObjectId(String(s || ''));
 
@@ -121,7 +122,14 @@ function registrar(app, deps) {
             if (typeof req.body?.prueba === 'boolean') curso.prueba = req.body.prueba;
             if (Number.isFinite(Number(req.body?.orden))) curso.orden = Number(req.body.orden);
             curso.actualizado = new Date();
-            await conBorrador(M, curso.slug, () => curso.save());
+            await conBorrador(M, curso.slug, async lock => {
+                await lock.comprobar();
+                const cambios = { b: v.datos, actualizado: new Date() };
+                if (typeof req.body?.prueba === 'boolean') cambios.prueba = req.body.prueba;
+                if (Number.isFinite(Number(req.body?.orden))) cambios.orden = Number(req.body.orden);
+                const result = await M.Curso.updateOne({ _id: curso._id, borradorLock: lock.id, borradorLockHasta: { $gt: new Date() } }, { $set: cambios });
+                if (!result.matchedCount) throw Object.assign(new Error('Se perdió el bloqueo del borrador'), { status: 409 });
+            });
             ok(res, { guardado: true });
         } catch (e) { fallo(res, e, 'editar curso'); }
     });
@@ -141,7 +149,13 @@ function registrar(app, deps) {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             if (estado === 'publicado' && !curso.p) return err(res, 409, 'Publica una versión primero');
             // Retirar del catálogo no quita el acceso a quien lo compró: solo deja de listarse y de venderse
-            curso.estado = estado; curso.actualizado = new Date(); await conBorrador(M, curso.slug, () => curso.save());
+            await conBorrador(M, curso.slug, async lock => {
+                const actual = await M.Curso.findById(curso._id).lean();
+                if (estado === 'publicado' && !actual?.p) throw Object.assign(new Error('Publica una versión primero'), { status: 409 });
+                await lock.comprobar();
+                const result = await M.Curso.updateOne({ _id: curso._id, borradorLock: lock.id, borradorLockHasta: { $gt: new Date() } }, { $set: { estado, actualizado: new Date() } });
+                if (!result.matchedCount) throw Object.assign(new Error('Se perdió el bloqueo del borrador'), { status: 409 });
+            });
             ok(res, { estado });
         } catch (e) { fallo(res, e, 'estado'); }
     });
@@ -232,12 +246,12 @@ function registrar(app, deps) {
         try {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             const ops = [], ahora = new Date();
-            (Array.isArray(req.body?.modulos) ? req.body.modulos : []).slice(0, 500).forEach((c, i) => V.claveValida(c) && ops.push(M.Modulo.updateOne({ cursoId: curso._id, clave: c }, { $set: { 'b.orden': i + 1, actualizado: ahora } })));
+            (Array.isArray(req.body?.modulos) ? req.body.modulos : []).slice(0, 500).forEach((c, i) => V.claveValida(c) && ops.push(() => M.Modulo.updateOne({ cursoId: curso._id, clave: c }, { $set: { 'b.orden': i + 1, actualizado: ahora } })));
             for (const [mod, lista] of Object.entries(req.body?.sesiones || {}).slice(0, 500)) {
                 if (!V.claveValida(mod) || !Array.isArray(lista)) continue;
-                lista.slice(0, 500).forEach((c, i) => V.claveValida(c) && ops.push(M.Leccion.updateOne({ cursoId: curso._id, clave: c }, { $set: { moduloClave: mod, 'b.orden': i + 1, actualizado: ahora } })));
+                lista.slice(0, 500).forEach((c, i) => V.claveValida(c) && ops.push(() => M.Leccion.updateOne({ cursoId: curso._id, clave: c }, { $set: { moduloClave: mod, 'b.orden': i + 1, actualizado: ahora } })));
             }
-            await conBorrador(M, curso.slug, () => Promise.all(ops));
+            await conBorrador(M, curso.slug, async lock => { for (const op of ops) { await lock.comprobar(); await op(); } });
             ok(res, { cambios: ops.length });
         } catch (e) { fallo(res, e, 'orden'); }
     });
@@ -285,7 +299,7 @@ function registrar(app, deps) {
             const nota = req.body?.nota == null ? null : Math.max(0, Math.min(100, Number(req.body.nota)));
             const comentario = String(req.body?.comentario || '').slice(0, 2000);
             if (estado === 'rechazada' && comentario.length < 10) return err(res, 400, 'Explica al estudiante qué mejorar (mínimo 10 caracteres)');
-            const e = await M.Entrega.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' }, { $set: { estado, nota, comentario, revisor: quien(req), revisadaEn: new Date() } }, { new: true }).lean();
+            const e = await M.Entrega.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' }, { $set: { estado, nota, comentario, revisor: quien(req), revisadaEn: new Date(), ...(estado === 'rechazada' ? { activaUnica: false } : {}) } }, { new: true }).lean();
             if (!e) return err(res, 409, 'La entrega ya fue revisada o no existe');
             deps.Notificacion?.create?.({ destinatario: e.usuario, tipo: 'sistema', emisor: 'Lurveta Academy', itemTitle: 'Proyecto', mensaje: estado === 'aprobada' ? `✅ Tu proyecto (${e.moduloClave === 'final' ? 'final' : e.moduloClave}) fue aprobado.` : `✍️ Tu proyecto (${e.moduloClave}) necesita cambios: ${comentario.slice(0, 200)}`, leida: false, fecha: new Date() }).catch(() => {});
             ok(res, { entrega: e });
@@ -313,11 +327,9 @@ function registrar(app, deps) {
             }
             const nota = max ? Math.round(tot / max * 1000) / 10 : 0;
             const aprobado = !i.fueraDeTiempo && nota >= ev.notaAprobar;
-            const guardado = await M.Intento.updateOne({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado } });
-            if (!guardado.matchedCount) return err(res, 409, 'La evaluación ya fue revisada');
-            const k = `evaluaciones.${i.moduloClave}`;
-            await M.Progreso.updateOne({ usuario: i.usuario, cursoId: curso._id }, { $max: { [`${k}.mejor`]: nota }, $inc: { [`${k}.intentos`]: 1 }, $set: { [`${k}.ultimo`]: new Date() } }, { upsert: true });
-            if (aprobado) await M.Progreso.updateOne({ usuario: i.usuario, cursoId: curso._id }, { $set: { [`${k}.aprobado`]: true } });
+            const guardado = await M.Intento.findOneAndUpdate({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado, progresoPendiente: true } }, { new: true }).lean();
+            if (!guardado) return err(res, 409, 'La evaluación ya fue revisada');
+            await PE.aplicar(M, guardado);
             ok(res, { nota, aprobado });
         } catch (e) { fallo(res, e, 'revisar intento'); }
     });
