@@ -28,18 +28,31 @@
       await listo; if (!py) return postMessage({ id, tipo: 'fin', error: 'Python no está disponible' });
       const lineas = String(entrada || '').split('\\n'); let k = 0;
       py.setStdin({ stdin: () => k < lineas.length ? lineas[k++] : null, isatty: false });
-      py.setStdout({ batched: s => postMessage({ id, tipo: 'salida', texto: s + '\\n' }) });
-      py.setStderr({ batched: s => postMessage({ id, tipo: 'salida', texto: s + '\\n', err: true }) });
+      // Conservar bytes y saltos reales: batched también se dispara con flush,
+      // por lo que añadir un salto por callback falseaba algunas salidas.
+      const canal = err => {
+        const decoder = new TextDecoder();
+        const emitir = texto => { if (texto) postMessage({ id, tipo: 'salida', texto, ...(err ? { err: true } : {}) }); };
+        return { write: bytes => { emitir(decoder.decode(bytes, { stream: true })); return bytes.length; }, terminar: () => emitir(decoder.decode()) };
+      };
+      const stdout = canal(false), stderr = canal(true);
+      py.setStdout({ write: stdout.write, isatty: false });
+      py.setStderr({ write: stderr.write, isatty: false });
+      const terminar = error => {
+        try { py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()'); } catch (_) {}
+        stdout.terminar(); stderr.terminar();
+        postMessage({ id, tipo: 'fin', ...(error ? { error } : {}) });
+      };
       const ns = py.globals.get('dict')();
       if (trazador) {
         // Ejecución paso a paso: el trazador (sys.settrace) corre el programa y devuelve los pasos en JSON
-        try { await py.loadPackagesFromImports(codigo); ns.set('__lva_src', String(codigo)); const r = await py.runPythonAsync(String(trazador), { globals: ns }); postMessage({ id, tipo: 'traza', datos: String(r) }); postMessage({ id, tipo: 'fin' }); }
-        catch (err) { postMessage({ id, tipo: 'fin', error: limpiar(err.message || err) }); }
+        try { await py.loadPackagesFromImports(codigo); ns.set('__lva_src', String(codigo)); const r = await py.runPythonAsync(String(trazador), { globals: ns }); postMessage({ id, tipo: 'traza', datos: String(r) }); terminar(); }
+        catch (err) { terminar(limpiar(err.message || err)); }
         finally { try { ns.destroy(); } catch (_) {} }
         return;
       }
-      try { await py.loadPackagesFromImports(codigo); await py.runPythonAsync(codigo, { globals: ns }); postMessage({ id, tipo: 'fin' }); }
-      catch (err) { postMessage({ id, tipo: 'fin', error: limpiar(err.message || err) }); }
+      try { await py.loadPackagesFromImports(codigo); await py.runPythonAsync(codigo, { globals: ns }); terminar(); }
+      catch (err) { terminar(limpiar(err.message || err)); }
       finally { try { ns.destroy(); } catch (_) {} }
     };`;
   const WORKER_JS = `
@@ -88,6 +101,7 @@
 
   const motores = {};
   function motor(lenguaje) {
+    if (motores[lenguaje]?.estado === 'fallo') destruir(lenguaje);
     if (motores[lenguaje]) return motores[lenguaje];
     const f = document.createElement('iframe');
     f.setAttribute('sandbox', 'allow-scripts');
@@ -98,12 +112,13 @@
     const m = { f, listo: false, cola: [], oyentes: new Set(), estado: lenguaje === 'python' ? 'cargando' : 'listo' };
     m.alMarco = new Promise(ok => { m._marco = ok; });
     m.alListo = lenguaje === 'python' ? new Promise((ok, mal) => { m._ok = ok; m._mal = mal; }) : m.alMarco;
+    m.alListo.catch(() => {}); // la precarga puede fallar antes de que se solicite una ejecución
     m.onmsg = e => {
       if (e.source !== f.contentWindow || e.data?.canal !== 'lva') return;
       const d = e.data;
       if (d.tipo === 'marco') { m._marco(); return; }
       if (d.tipo === 'listo') { m.estado = 'listo'; m._ok?.(); }
-      else if (d.tipo === 'fallo') { m.estado = 'fallo'; m._mal?.(new Error(d.error)); m.oyentes.forEach(o => o({ tipo: 'fin', error: d.error })); }
+      else if (d.tipo === 'fallo') { m.estado = 'fallo'; m._mal?.(new Error(d.error)); m.oyentes.forEach(o => o({ tipo: 'fin', error: d.error, entorno: true })); }
       else m.oyentes.forEach(o => o(d));
     };
     addEventListener('message', m.onmsg);
@@ -217,23 +232,23 @@ _lva_json
     cancelar();
     const m = motor(lenguaje);
     const id = Math.random().toString(36).slice(2);
-    let salida = '', total = 0, traza = null;
+    let salida = '', stderr = '', total = 0, traza = null;
     return new Promise(resuelve => {
       let reloj = null, t0 = 0, terminado = false;
       const fin = (r) => {
         if (terminado) return; terminado = true;
         clearTimeout(reloj); m.oyentes.delete(oir); enCurso = null;
-        if (r.agotado || r.cancelado || r.excedido) destruir(lenguaje);
-        resuelve({ salida, ms: t0 ? Math.round(performance.now() - t0) : 0, ...(traza ? { traza } : {}), ...r });
+        if (r.agotado || r.cancelado || r.excedido || r.entorno) destruir(lenguaje);
+        resuelve({ salida, stderr, ms: t0 ? Math.round(performance.now() - t0) : 0, ...(traza ? { traza } : {}), ...r });
       };
       const oir = d => {
         if (d.id && d.id !== id) return;
         if (d.tipo === 'salida') {
           total += d.texto.length;
           if (total > SALIDA_MAX) return fin({ excedido: true, error: 'El programa escribió demasiado (más de 200 KB). ¿Hay un bucle sin fin?' });
-          salida += d.texto; onSalida?.(d.texto, !!d.err);
+          if (d.err) stderr += d.texto; else salida += d.texto; onSalida?.(d.texto, !!d.err);
         } else if (d.tipo === 'traza') { try { traza = JSON.parse(d.datos); } catch (_) { traza = null; } }
-        else if (d.tipo === 'fin') fin({ error: d.error || null });
+        else if (d.tipo === 'fin') fin({ error: d.error || null, ...(d.entorno ? { entorno: true } : {}) });
       };
       m.oyentes.add(oir);
       enCurso = { fin, lenguaje };
@@ -244,9 +259,9 @@ _lva_json
         t0 = performance.now();
         reloj = setTimeout(() => fin({ agotado: true, error: `Se detuvo tras ${Math.round((limiteMs || LIMITE[lenguaje]) / 1000)} s. Revisa si hay un bucle que nunca termina.` }), limiteMs || LIMITE[lenguaje]);
         m.f.contentWindow.postMessage({ id, codigo: String(codigo), entrada: String(entrada), ...(_traza ? { trazador: TRAZADOR_PY } : {}) }, '*');
-      }, e => fin({ error: e.message }));
+      }, e => fin({ error: e.message, entorno: true }));
       // Python: el primer arranque descarga Pyodide (unos MB). Tope de 90 s para cargar.
-      if (m.estado === 'cargando') setTimeout(() => { if (!terminado && m.estado === 'cargando') fin({ agotado: true, error: 'Python tarda demasiado en cargar. Revisa tu conexión e inténtalo otra vez.' }); }, 90000);
+      if (m.estado === 'cargando') setTimeout(() => { if (!terminado && m.estado === 'cargando') fin({ agotado: true, entorno: true, error: 'Python tarda demasiado en cargar. Revisa tu conexión e inténtalo otra vez.' }); }, 90000);
     });
   }
   function cancelar() { if (enCurso) enCurso.fin({ cancelado: true, error: 'Ejecución detenida' }); }
