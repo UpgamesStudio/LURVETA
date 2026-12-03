@@ -10,6 +10,7 @@
 const M = require('../modulos/academy/modelos');
 const A = require('../modulos/academy/acceso');
 const E = require('../modulos/academy/evaluacion');
+const PE = require('../modulos/academy/progresoEvaluacion');
 const C = require('../modulos/academy/certificados');
 const L = require('../modulos/academy/logros');
 const Turnos = require('../public/academy/turnos-modelo');
@@ -396,13 +397,9 @@ function registrar(app, deps) {
         const r = E.corregirIntento(preguntas, limpias);
         const aprobado = !fuera && !r.pendienteRevision && r.nota >= ev.notaAprobar;
         const fin = await M.Intento.findOneAndUpdate({ _id: intento._id, estado: 'abierto' },
-            { $set: { estado: r.pendienteRevision ? 'revision' : 'enviado', enviadoEn: new Date(), respuestas: limpias, detalle: r.detalle, nota: fuera ? 0 : r.nota, aprobado, fueraDeTiempo: fuera } }, { new: true }).lean();
+            { $set: { estado: r.pendienteRevision ? 'revision' : 'enviado', enviadoEn: new Date(), respuestas: limpias, detalle: r.detalle, nota: fuera ? 0 : r.nota, aprobado, fueraDeTiempo: fuera, progresoPendiente: !r.pendienteRevision } }, { new: true }).lean();
         if (!fin) return null;   // ya se había enviado (doble envío)
-        if (!r.pendienteRevision) {
-            const k = `evaluaciones.${m.clave}`;
-            await M.Progreso.updateOne({ usuario: intento.usuario, cursoId: curso._id }, { $max: { [`${k}.mejor`]: fin.nota }, $inc: { [`${k}.intentos`]: 1 }, $set: { [`${k}.ultimo`]: new Date(), actualizado: new Date() } }, { upsert: true });
-            if (aprobado) await M.Progreso.updateOne({ usuario: intento.usuario, cursoId: curso._id }, { $set: { [`${k}.aprobado`]: true } });
-        }
+        if (!r.pendienteRevision) await PE.aplicar(M, fin);
         return fin;
     }
 
@@ -413,7 +410,7 @@ function registrar(app, deps) {
             if (!/^[a-f\d]{24}$/i.test(id)) return err(res, 400, 'Falta el intento');
             const intento = await M.Intento.findOne({ _id: id, usuario: req.usuario, cursoId: s.x.curso._id, moduloClave: s.m.clave }).lean();
             if (!intento) return err(res, 404, 'Intento no encontrado');
-            if (intento.estado !== 'abierto') return ok(res, { resultado: { nota: intento.nota, aprobado: intento.aprobado, estado: intento.estado }, repetido: true });
+            if (intento.estado !== 'abierto') { await PE.aplicar(M, intento); return ok(res, { resultado: { nota: intento.nota, aprobado: intento.aprobado, estado: intento.estado }, repetido: true }); }
             const fin = await cerrarIntento(intento, req.body?.respuestas || {}, s.x.curso, s.m);
             if (!fin) { const i = await M.Intento.findById(id).lean(); return ok(res, { resultado: { nota: i.nota, aprobado: i.aprobado, estado: i.estado }, repetido: true }); }
             // Solo se dice qué preguntas fallaron, no la respuesta correcta (las preguntas se reutilizan en otros intentos)
@@ -581,6 +578,12 @@ function registrar(app, deps) {
     // Reservas de compra interrumpidas: se resuelven solas (entregar si se cobró, liberar si no)
     const t = setInterval(() => compras.recuperar().catch(e => logger.warn(`[academy] recuperar: ${e.message}`)), 60e3);
     t.unref?.();
+    let conciliandoProgreso = false;
+    const progresoTimer = setInterval(async () => {
+        if (conciliandoProgreso) return;
+        conciliandoProgreso = true;
+        try { await PE.recuperar(M, logger); } catch (e) { logger.warn('[academy] recuperar progreso: '+e.message); } finally { conciliandoProgreso = false; }
+    }, 60e3); progresoTimer.unref?.();
     const limpieza = setInterval(() => contenido.limpiarAbandonadas().catch(e => logger.warn('[academy] limpiar generaciones: ' + e.message)), 6 * 3600e3); limpieza.unref?.();
 
     return { compras, contenido, media, alRevertirCompra: tx => compras.alRevertirCompra(tx) };
