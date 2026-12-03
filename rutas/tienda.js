@@ -490,12 +490,13 @@ function registrar(app, deps) {
     }
     setTimeout(recordar, 120000).unref();
     setInterval(recordar, 60 * 60000).unref();
-    let conciliandoPlanes = false;
+    let conciliandoPlanes = false, cursorPlanes = null;
     async function recuperarPlanes() {
         if (conciliandoPlanes) return;
         conciliandoPlanes = true;
         try {
-            const filas = await LiveTx.find({ tipo: 'plan', reversionPendiente: true, estado: { $ne: 'revertida' } }).sort({ fecha: 1 }).limit(100).lean();
+            const filas = await LiveTx.find({ tipo: 'plan', reversionPendiente: true, estado: { $ne: 'revertida' }, ...(cursorPlanes ? { _id: { $gt: cursorPlanes } } : {}) }).sort({ _id: 1 }).limit(100).lean();
+            cursorPlanes = filas.length === 100 ? filas[filas.length-1]._id : null;
             for (const tx of filas) try { await revertirPlan(tx, tx.motivoReversion || 'Reembolso pendiente', tx.sancionarReversion === true); }
             catch (e) { logger.error('[tienda/conciliacion] ' + tx.ref + ': ' + e.message); }
         } catch (e) { logger.error('[tienda/conciliacion] ' + e.message); }
