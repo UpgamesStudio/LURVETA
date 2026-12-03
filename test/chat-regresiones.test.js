@@ -21,5 +21,14 @@ function cambiar(contacto) { ctx.invalidarChat(); ctx.S.contact=contacto; ctx.S.
  ctx.S.order=['a'];ctx.S.msgs.set('a',{id:'a',fecha:new Date().toISOString()});
  const anterior=ctx.loadOlder();cambiar('beto');resolver({mensajes:[{id:'viejo'}],hayMas:true});await anterior;
  assert.equal(fusion,1,'historial anterior no invade chat nuevo');assert.equal(ctx.S.loadingOlder,false);
- console.log('Chats: subida interrumpida, reapertura e historial aislados.');
+ cambiar('ana');ctx.S.pendingImg='adjunto';ctx.S.reply=null;ctx.S.edit=null;
+ ctx.showCtx=()=>{}; $('inp').value='foto';let rechazar;
+ ctx.api=path=>path==='/chat/imagen'?Promise.resolve({url:'https://x.test/foto'}):new Promise((_,r)=>rechazar=r);
+ const fallido=ctx.send();await Promise.resolve();rechazar(Error('red caída'));await fallido;
+ assert.equal(ctx.S.pendingImg,'adjunto','conservar imagen para reintentar');
+ assert.equal($('inp').value,'foto');
+ ctx.S.pendingImg=null;ctx.S.edit={id:'a'};$('inp').value='editado';
+ ctx.api=()=>new Promise(r=>resolver=r);const edicion=ctx.send();$('inp').value='nuevo borrador';resolver({mensaje:{id:'a'}});await edicion;
+ assert.equal($('inp').value,'nuevo borrador','respuesta tardía no borra texto nuevo');
+ console.log('Chats: subida interrumpida, reapertura, historial, adjuntos y borradores aislados.');
 })().catch(e=>{console.error(e);process.exitCode=1});
