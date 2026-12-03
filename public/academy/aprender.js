@@ -455,9 +455,11 @@
         return `<section class="ac-ej" data-ejercicio="${esc(b.id)}"><div class="ac-ej-h"><span class="tipo">Ejercicio</span><h3>${esc(b.titulo || 'Practica')}</h3>${hecho ? `<span class="ac-chip ok">${I('ok')} Superado</span>` : ''}</div>
           <div class="ac-ej-b"><div>${T.markdown(b.enunciado)}</div>
           ${c.ejecutor ? `<div class="ac-respuesta-directa"><label for="ac-sol-${esc(b.id)}">Tu solución · ${esc(b.lenguaje || c.ejecutor)}</label><p>Escribe el programa aquí. Los datos de las pruebas se introducen automáticamente al comprobar.</p><textarea id="ac-sol-${esc(b.id)}" data-solucion spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Escribe tu código para ${esc(b.titulo || 'este ejercicio')}">${esc(leerLS(claveCodigo(b.id)) ?? b.inicial ?? '')}</textarea></div>` : ''}
-          ${b.pruebas?.length ? `<details class="ac-casos" open><summary>Casos de prueba (${b.pruebas.length})</summary><ul class="ac-pruebas" data-lista>${b.pruebas.map((p, k) => `<li data-k="${k}">${I('circulo')}<span>${esc(p.nombre || `Prueba ${k + 1}`)}${p.entrada ? `<span class="ac-caso-label">Datos de entrada automáticos</span><pre>${esc(p.entrada)}</pre>` : '<span class="ac-caso-label">Sin datos de entrada</span>'}</span></li>`).join('')}</ul></details>` : ''}
+
           <div class="acciones"><button class="ac-btn sm pri" type="button" data-comprobar-ej>${I('okc')} Comprobar mi solución</button><button class="ac-btn sm" type="button" data-abrir-ej>${ic('codigo')} Editor avanzado</button>${b.pistas?.length ? `<button class="ac-btn sm" type="button" data-pista>${ic('pista')} Pista</button>` : ''}<button class="ac-btn sm txt" type="button" data-pista-nexus>${ic('nexus')} Pista de NEXUS</button></div>
-          <div class="fb" aria-live="polite"></div><p class="ac-muted" style="font-size:12px">Práctica: se comprueba en tu navegador y cuenta para tu progreso. Las evaluaciones del módulo se corrigen en el servidor.</p></div></section>`;
+          <div class="fb" aria-live="polite"></div>
+          ${b.pruebas?.length ? `<details class="ac-casos"><summary>Casos de prueba (${b.pruebas.length})</summary><ul class="ac-pruebas" data-lista>${b.pruebas.map((p, k) => `<li data-k="${k}">${I('circulo')}<div class="ac-caso-contenido">${esc(p.nombre || `Prueba ${k + 1}`)}${p.entrada ? `<span class="ac-caso-label">Datos de entrada automáticos</span><pre>${esc(p.entrada)}</pre>` : '<span class="ac-caso-label">Sin datos de entrada</span>'}</div></li>`).join('')}</ul></details>` : ''}
+          <p class="ac-muted" style="font-size:12px">Práctica: se comprueba en tu navegador y cuenta para tu progreso. Las evaluaciones del módulo se corrigen en el servidor.</p></div></section>`;
       }
     }
     return '';
@@ -549,9 +551,12 @@
     if (!codigo.trim() || codigo === b.inicial && !codigo.split('\n').some(l => l.trim() && !l.trim().startsWith('#'))) { fb.textContent = 'Escribe tu solución en el campo Tu solución antes de comprobar.'; campo?.focus(); return; }
     yo.comprobando = true; yo.ultimoError = ''; yo.ultimoCodigo = codigo;
     if (campo) campo.readOnly = true;
+    const avanzado = $('#ac-ed textarea'); if (avanzado) avanzado.readOnly = true;
     const btn = el.querySelector('[data-comprobar-ej]'); if (btn) btn.disabled = true;
     const run = $('[data-run]'); if (run) run.disabled = true;
     fb.innerHTML = '<div class="ac-fb">Comprobando…</div>';
+    const casos = el.querySelector('.ac-casos'); if (casos) casos.open = true;
+    lista?.querySelectorAll('li').forEach(li => { li.className = ''; li.querySelector('[data-resultado-prueba]')?.remove(); const svg = li.querySelector('svg'); if (svg) svg.outerHTML = I('circulo'); });
     try {
     let bien = 0;
     for (const [k, p] of b.pruebas.entries()) {
@@ -574,7 +579,7 @@
         }
       }
       if (pasa) bien++;
-      if (li) { li.className = pasa ? 'bien' : 'mal'; li.querySelector('svg').outerHTML = pasa ? I('okc') : I('alerta'); const sp = li.querySelector('span'); if (sp) { sp.querySelector('[data-resultado-prueba]')?.remove(); if (detalle) sp.insertAdjacentHTML('beforeend', `<span data-resultado-prueba style="display:block">${detalle}</span>`); } }
+      if (li) { li.className = pasa ? 'bien' : 'mal'; li.querySelector('svg').outerHTML = pasa ? I('okc') : I('alerta'); const sp = li.querySelector('.ac-caso-contenido'); if (sp) { sp.querySelector('[data-resultado-prueba]')?.remove(); if (detalle) sp.insertAdjacentHTML('beforeend', `<div data-resultado-prueba>${detalle}</div>`); } }
     }
     const todo = bien === b.pruebas.length;
     fb.innerHTML = `<div class="ac-fb ${todo ? 'bien' : 'mal'}">${todo ? '¡Superado! Todas las pruebas locales pasan (práctica no certificable).' : `${bien} de ${b.pruebas.length} pruebas superadas. Revisa el detalle de cada prueba${E.ultimoError ? ' o pide a NEXUS que analice el error' : ''}.`}</div>`;
@@ -591,7 +596,7 @@
     } else if ($('#ac-banco.hoja')) App().toast(`${bien} de ${b.pruebas.length} pruebas superadas`, true);
     if (todo && !el.querySelector('.ac-ej-h .ac-chip')) el.querySelector('.ac-ej-h').insertAdjacentHTML('beforeend', `<span class="ac-chip ok">${I('ok')} Superado</span>`);
     } catch (err) { if (E === yo) fb.textContent = 'No se pudo comprobar: ' + err.message; }
-    finally { yo.comprobando = false; if (campo) campo.readOnly = false; if (btn) btn.disabled = false; if (run) run.disabled = false; }
+    finally { yo.comprobando = false; if (campo) campo.readOnly = false; if (avanzado) avanzado.readOnly = false; if (btn) btn.disabled = false; if (run) run.disabled = false; }
   }
 
   // ── Reproductor (animación por código + narración + subtítulos + transcripción) ──
@@ -804,6 +809,7 @@
     ta.addEventListener('input', () => { pintar(); alCambiar?.(ta.value, ejId); clearTimeout(guardT); guardT = setTimeout(() => { guardT = 0; guardarLS(claveCodigo(ejId), ta.value); }, 400); });
     ta.addEventListener('keydown', e => {
       if (e.key === 'Escape') { trampaTab = false; return; }
+      if (ta.readOnly) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); host.dispatchEvent(new CustomEvent('ejecutar')); return; }
       const { selectionStart: a, selectionEnd: z, value: v } = ta;
       if (e.key === 'Tab' && trampaTab) {
@@ -879,7 +885,7 @@
     host.querySelector('#ac-ed').addEventListener('ejecutar', ejecutar);
     host.querySelector('[data-limpiar]')?.addEventListener('click', () => { out.textContent = ''; });
     host.querySelector('[data-ayuda-error]')?.addEventListener('click', () => { mostrarBanco('nexus'); E.nexus?.pedir('error'); });
-    host.querySelector('[data-reiniciar]').onclick = () => { const ej = E.ejActivo; ed.poner(ej ? ej.inicial || '' : primerCodigo?.codigo || '', ej?.id || null); guardarLS(claveCodigo(ej?.id), ed.valor()); };
+    host.querySelector('[data-reiniciar]').onclick = () => { if (E.comprobando || E.ejecutando) return; const ej = E.ejActivo; ed.poner(ej ? ej.inicial || '' : primerCodigo?.codigo || '', ej?.id || null); guardarLS(claveCodigo(ej?.id), ed.valor()); };
     host.querySelector('#ac-js')?.addEventListener('change', ejecutar);
     if (web) setTimeout(ejecutar, 50);
     host.querySelector('.ac-banco-tabs').addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) mostrarBanco(t.dataset.t, true); });
