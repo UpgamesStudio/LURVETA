@@ -94,6 +94,7 @@ const AdquisicionSchema = new Schema({
     cursoSlug: { type: String, required: true },
     estado:    { type: String, enum: ['pendiente', 'activa', 'reembolsoPendiente', 'reembolsada', 'suspendida'], default: 'pendiente', index: true },
     origen:    { type: String, enum: ['compra', 'cortesia'], default: 'compra' },
+    cobroDesconocido: { type: Boolean, default: false },
     uc:        { type: Number, default: 0 },
     cobro:     { deCompradas: { type: Number, default: 0 }, deGanadas: { type: Number, default: 0 } },
     ref:       { type: String, default: '' },          // live_transacciones.ref de la compra

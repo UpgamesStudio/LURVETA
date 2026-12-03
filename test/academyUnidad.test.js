@@ -82,7 +82,7 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
     const m = await MongoMemoryServer.create();
     await mongoose.connect(m.getUri('u'));
     const M = require('../modulos/academy/modelos');
-    const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, monedas: Number, saldo: Number, solicitudPagoPendiente: Boolean, listaNegraAdmin: Boolean, suspendido: Boolean, comprasAplicadas: { type: [String], select: false }, academyReembolsos: { type: [String], select: false } }, { collection: 'usuarios' }));
+    const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, monedas: Number, saldo: Number, solicitudPagoPendiente: Boolean, listaNegraAdmin: Boolean, suspendido: Boolean, comprasAplicadas: { type: [String], select: false }, academyReembolsos: { type: [String], select: false }, academyCobros: { type: [{ _id: false, ref: String, cancelado: Boolean, deCompradas: Number, deGanadas: Number }], select: false } }, { collection: 'usuarios' }));
     const LiveTx = mongoose.model('LiveTx', new mongoose.Schema({ tipo: String, usuario: String, monedas: Number, usd: Number, plataformaUsd: Number, planId: String, juegoId: String, metodo: String, ref: { type: String, unique: true }, estado: String, acreditada: Boolean, captureId: String }, { collection: 'live_transacciones' }));
     await Promise.all([LiveTx.init(), M.Adquisicion.init()]);
     const compras = require('../modulos/academy/compras').crear({ M, Usuario, LiveTx, logger: { info() {}, warn() {}, error() {} } });

@@ -34,13 +34,16 @@ async function cobrar(Usuario, usuario, uc, { ref, session } = {}) {
     const disponibles = { $add: [{ $ifNull: ['$monedas', 0] }, { $cond: [{ $eq: ['$solicitudPagoPendiente', true] }, 0, { $divide: [{ $ifNull: ['$saldo', 0] }, UC_USD] }] }] };
     // Con `ref`, el cobro queda anotado en el usuario (comprasAplicadas) en la MISMA operación:
     // nunca se cobra dos veces la misma ref y, si el proceso cae después, se sabe que sí se cobró.
+    const curso = typeof ref === 'string' && ref.startsWith('curso:');
+    const compradas = { $min: [uc, { $max: [0, { $ifNull: ['$monedas', 0] }] }] };
     const antes = await Usuario.findOneAndUpdate(
-        { usuario, listaNegraAdmin: { $ne: true }, $expr: { $gte: [disponibles, uc - 1e-9] }, ...(ref ? filtroCompra(ref) : {}) },
+        { usuario, listaNegraAdmin: { $ne: true }, $expr: { $gte: [disponibles, uc - 1e-9] }, ...(ref ? filtroCompra(ref) : {}), ...(curso ? { 'academyCobros.ref': { $ne: ref }, suspendido: { $ne: true } } : {}) },
         [{ $set: {
             // Las dos expresiones leen el documento ORIGINAL (misma etapa $set)
             saldo: { $max: [0, { $subtract: [{ $ifNull: ['$saldo', 0] }, { $multiply: [{ $max: [0, { $subtract: [uc, { $ifNull: ['$monedas', 0] }] }] }, UC_USD] }] }] },
             monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, uc] }] },
             ...(ref ? { comprasAplicadas: marcaCompra(ref) } : {}),
+            ...(curso ? { academyCobros: { $concatArrays: [{ $ifNull: ['$academyCobros', []] }, [{ ref, cancelado: false, deCompradas: compradas, deGanadas: { $subtract: [uc, compradas] } }]] } } : {}),
         } }],
         { new: false, ...(session ? { session } : {}) }).select('monedas saldo').lean();
     if (!antes) return null;

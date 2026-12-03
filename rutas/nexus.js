@@ -78,7 +78,7 @@ function registrar(app, deps) {
     async function consumir(usuario) {
         await recuperar(usuario);
         const c = await cuota(usuario), dia = hoy(), id = randomUUID(), fecha = new Date();
-        await Usuario.updateOne({ usuario, 'iaUso.dia': { $ne: dia } }, { $set: { iaUso: { dia, usados: 0 } } });
+        await Usuario.updateOne({ usuario, 'iaUso.dia': { $ne: dia } }, { $set: { 'iaUso.dia': dia, 'iaUso.usados': 0 } });
         if (c.premium) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return { via: 'premium' }; }
         const gratis = { id, dia, fecha, via: 'gratis' };
         if (await Usuario.findOneAndUpdate({ usuario, 'iaUso.dia': dia, 'iaUso.usados': { $lt: IA_GRATIS } }, { $inc: { 'iaUso.usados': 1 }, $push: { iaReservas: gratis } }).select('_id').lean()) return gratis;
@@ -219,6 +219,17 @@ function registrar(app, deps) {
     });
 
     // La misma cuota la usa el tutor de Lurveta Academy (rutas/academy.js): un solo consumo de IA
+    let recuperando = false;
+    async function recuperarReservas() {
+        if (recuperando) return;
+        recuperando = true;
+        try {
+            const cuentas = await Usuario.find({ 'iaReservas.fecha': { $lt: new Date(Date.now() - 15 * 60e3) } }).select('usuario').limit(100).lean();
+            for (const u of cuentas) try { await recuperar(u.usuario); } catch (e) { logger.error('[nexus/conciliacion] ' + e.message); }
+        } catch (e) { logger.error('[nexus/conciliacion] ' + e.message); }
+        finally { recuperando = false; }
+    }
+    setInterval(recuperarReservas, 5 * 60e3).unref();
     return { cuota, consumir, confirmar, reembolsar };
 }
 

@@ -216,7 +216,7 @@ function registrar(app, deps) {
     async function revertirPlan(tx, motivo, sancionar) {
         const usuario = tx.destinatario || tx.usuario, marca = 'plan:' + tx.ref;
         // El reembolso queda pendiente hasta completar la actualización del titular.
-        await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { reversionPendiente: true } });
+        await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { reversionPendiente: true, motivoReversion: motivo, sancionarReversion: !!sancionar } });
         if (!Vigencias.datos(tx)) throw new Error('Plan histórico desconocido: requiere conciliación');
         let aplicado = false;
         for (let intento = 0; intento < 8; intento++) {
@@ -490,6 +490,18 @@ function registrar(app, deps) {
     }
     setTimeout(recordar, 120000).unref();
     setInterval(recordar, 60 * 60000).unref();
+    let conciliandoPlanes = false;
+    async function recuperarPlanes() {
+        if (conciliandoPlanes) return;
+        conciliandoPlanes = true;
+        try {
+            const filas = await LiveTx.find({ tipo: 'plan', reversionPendiente: true, estado: { $ne: 'revertida' } }).sort({ fecha: 1 }).limit(100).lean();
+            for (const tx of filas) try { await revertirPlan(tx, tx.motivoReversion || 'Reembolso pendiente', tx.sancionarReversion === true); }
+            catch (e) { logger.error('[tienda/conciliacion] ' + tx.ref + ': ' + e.message); }
+        } catch (e) { logger.error('[tienda/conciliacion] ' + e.message); }
+        finally { conciliandoPlanes = false; }
+    }
+    setInterval(recuperarPlanes, 5 * 60000).unref();
 
     return { PLANES, parsear, precioUsd, entregar, revertir, mp, metodos, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
 }
