@@ -122,7 +122,14 @@ function registrar(app, deps) {
             if (typeof req.body?.prueba === 'boolean') curso.prueba = req.body.prueba;
             if (Number.isFinite(Number(req.body?.orden))) curso.orden = Number(req.body.orden);
             curso.actualizado = new Date();
-            await conBorrador(M, curso.slug, () => curso.save());
+            await conBorrador(M, curso.slug, async lock => {
+                await lock.comprobar();
+                const cambios = { b: v.datos, actualizado: new Date() };
+                if (typeof req.body?.prueba === 'boolean') cambios.prueba = req.body.prueba;
+                if (Number.isFinite(Number(req.body?.orden))) cambios.orden = Number(req.body.orden);
+                const result = await M.Curso.updateOne({ _id: curso._id, borradorLock: lock.id, borradorLockHasta: { $gt: new Date() } }, { $set: cambios });
+                if (!result.matchedCount) throw Object.assign(new Error('Se perdió el bloqueo del borrador'), { status: 409 });
+            });
             ok(res, { guardado: true });
         } catch (e) { fallo(res, e, 'editar curso'); }
     });
@@ -142,7 +149,13 @@ function registrar(app, deps) {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             if (estado === 'publicado' && !curso.p) return err(res, 409, 'Publica una versión primero');
             // Retirar del catálogo no quita el acceso a quien lo compró: solo deja de listarse y de venderse
-            curso.estado = estado; curso.actualizado = new Date(); await conBorrador(M, curso.slug, () => curso.save());
+            await conBorrador(M, curso.slug, async lock => {
+                const actual = await M.Curso.findById(curso._id).lean();
+                if (estado === 'publicado' && !actual?.p) throw Object.assign(new Error('Publica una versión primero'), { status: 409 });
+                await lock.comprobar();
+                const result = await M.Curso.updateOne({ _id: curso._id, borradorLock: lock.id, borradorLockHasta: { $gt: new Date() } }, { $set: { estado, actualizado: new Date() } });
+                if (!result.matchedCount) throw Object.assign(new Error('Se perdió el bloqueo del borrador'), { status: 409 });
+            });
             ok(res, { estado });
         } catch (e) { fallo(res, e, 'estado'); }
     });
@@ -233,12 +246,12 @@ function registrar(app, deps) {
         try {
             const curso = await cursoPorSlug(req.params.slug); if (!curso) return err(res, 404, 'Curso no encontrado');
             const ops = [], ahora = new Date();
-            (Array.isArray(req.body?.modulos) ? req.body.modulos : []).slice(0, 500).forEach((c, i) => V.claveValida(c) && ops.push(M.Modulo.updateOne({ cursoId: curso._id, clave: c }, { $set: { 'b.orden': i + 1, actualizado: ahora } })));
+            (Array.isArray(req.body?.modulos) ? req.body.modulos : []).slice(0, 500).forEach((c, i) => V.claveValida(c) && ops.push(() => M.Modulo.updateOne({ cursoId: curso._id, clave: c }, { $set: { 'b.orden': i + 1, actualizado: ahora } })));
             for (const [mod, lista] of Object.entries(req.body?.sesiones || {}).slice(0, 500)) {
                 if (!V.claveValida(mod) || !Array.isArray(lista)) continue;
-                lista.slice(0, 500).forEach((c, i) => V.claveValida(c) && ops.push(M.Leccion.updateOne({ cursoId: curso._id, clave: c }, { $set: { moduloClave: mod, 'b.orden': i + 1, actualizado: ahora } })));
+                lista.slice(0, 500).forEach((c, i) => V.claveValida(c) && ops.push(() => M.Leccion.updateOne({ cursoId: curso._id, clave: c }, { $set: { moduloClave: mod, 'b.orden': i + 1, actualizado: ahora } })));
             }
-            await conBorrador(M, curso.slug, () => Promise.all(ops));
+            await conBorrador(M, curso.slug, async lock => { for (const op of ops) { await lock.comprobar(); await op(); } });
             ok(res, { cambios: ops.length });
         } catch (e) { fallo(res, e, 'orden'); }
     });
