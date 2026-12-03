@@ -781,7 +781,11 @@ async function send() {
     if (!chatVigente(contexto)) return;
     if (tmpId) { S.msgs.delete(tmpId); S.order = S.order.filter(x => x !== tmpId); renderAll(false); }
     if (!el.value) el.value = texto;
-    if (tmpId && !S.pendingImg && pendiente && !S.edit && !S.reply) { S.pendingImg = pendiente; }
+    if (tmpId && !S.pendingImg && pendiente && !S.edit && !S.reply) {
+      S.pendingImg = pendiente;
+      showCtx(false, 'Imagen lista para enviar', 'Añade un mensaje si quieres', pendiente);
+      $('ctx-img').src = pendiente;
+    }
     onInput(); toast('❌ ' + e.message);
     if (['NO_MUTUO', 'BLOQUEADO', 'YO_BLOQUEO', 'SOLO_ADMINS', 'NO_MIEMBRO', 'RESTRINGIDO'].includes(e.code)) refreshInfo();
   } finally { if (chatVigente(contexto)) { S.enviando = false; btn.disabled = !el.value.trim() && !S.pendingImg; } }
@@ -956,7 +960,9 @@ async function pickImage(file) {
   if (!S.contact || $('locked').classList.contains('show')) return;   // chat bloqueado / sin permiso
   if (file.size > 25 * 1024 * 1024) { toast('❌ Imagen demasiado grande (máx 25 MB)'); return; }
   try {
-    S.pendingImg = await comprimir(file, 1600, .85);
+    const contexto = capturaChat(), comprimida = await comprimir(file, 1600, .85);
+    if (!chatVigente(contexto)) return;
+    S.pendingImg = comprimida;
     S.reply = null; S.edit = null;
     showCtx(false, 'Imagen lista para enviar', 'Añade un mensaje si quieres', S.pendingImg);
     $('ctx-img').src = S.pendingImg;
