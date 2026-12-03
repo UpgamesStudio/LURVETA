@@ -10,7 +10,7 @@
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://upgames-production.up.railway.app';
+  const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://api.lurveta.com';
   const tok = () => { try { return localStorage.getItem('token'); } catch (_) { return null; } };
   const yo = () => { try { return (localStorage.getItem('user_admin') || '').toLowerCase(); } catch (_) { return ''; } };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
