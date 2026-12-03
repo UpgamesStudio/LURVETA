@@ -102,7 +102,21 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
         } else {
             archivoId = await new Promise((ok, mal) => { const up = gfs().openUploadStream(nombre, { contentType: mime, metadata: { cursoSlug } }); up.on('error', mal); up.on('finish', () => ok(up.id)); up.end(datos); });
         }
-        const doc = await M.Media.findOneAndUpdate({ cursoSlug, nombre }, { $set: { nombreOriginal, tipo, mime, tamano: datos.length, almacen, archivoId, publicId, sha256, subidoPor: por || '', fecha: new Date() } }, { upsert: true, new: true }).lean();
+        let doc;
+        try { doc = await M.Media.findOneAndUpdate({ cursoSlug, nombre }, { $set: { nombreOriginal, tipo, mime, tamano: datos.length, almacen, archivoId, publicId, sha256, subidoPor: por || '', fecha: new Date() } }, { upsert: true, new: true }).lean(); }
+        catch (e) {
+            // No borrar un archivo cuyo resultado de escritura sea ambiguo.
+            if (e.code === 11000 || e.name === 'ValidationError') {
+                const filtro = archivoId ? { archivoId } : { publicId, almacen: 'cloudinary' };
+                const existente = await M.Media.findOne(filtro).lean().catch(() => undefined);
+                if (existente) return existente;
+                if (existente === null) {
+                    if (archivoId) await gfs().delete(archivoId).catch(err => logger.warn?.('[academy] limpiar subida: '+err.message));
+                    if (publicId && cloudinary) await cloudinary.uploader.destroy(publicId, { type: 'authenticated', resource_type: tipo === 'imagen' ? 'image' : (tipo === 'audio' || tipo === 'video') ? 'video' : 'raw' }).catch(err => logger.warn?.('[academy] limpiar subida: '+err.message));
+                }
+            }
+            throw e;
+        }
         if (previo?.archivoId && String(previo.archivoId) !== String(archivoId)) gfs().delete(previo.archivoId).catch(() => {});   // reemplazo: el archivo anterior sobra
         return doc;
     }
@@ -118,12 +132,13 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
     }
 
     /** Responde con el archivo (Range incluido) o redirige a la URL privada temporal de Cloudinary. */
-    async function servir(req, res) {
+    async function servir(req, res, permitir = null) {
         const d = leerToken(req.query.t);
         if (!d || d.m !== req.params.id) return res.status(403).json({ success: false, error: 'Enlace caducado o no válido. Vuelve a abrir la sesión.' });
         if (d.b) { const navegador = leerToken(cookie(req)); if (navegador?.m !== 'browser' || navegador.u !== d.u || navegador.b !== d.b) return res.status(403).json({ success: false, error: 'Abre la sesión desde este navegador para obtener acceso al archivo.' }); }
         const m = await M.Media.findById(d.m).lean().catch(() => null);
         if (!m) return res.status(404).json({ success: false, error: 'Archivo no encontrado' });
+        if (d.b && permitir && !(await permitir(d, m))) return res.status(403).json({ success: false, error: 'El acceso a este recurso ya no está vigente.' });
         res.setHeader('Cache-Control', d.b ? 'private, no-store' : 'private, max-age=300');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
