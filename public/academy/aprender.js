@@ -594,6 +594,8 @@
   }
   function reproductor(host, s, posInicial) {
     const nar = s.narracion || {}, anim = s.animacion || null;
+    const yo = E;
+    let destruido = false, renovando = null, ultimaRenovacion = 0;
     const media = nar.audio ? new Audio() : null;
     if (media) { media.preload = 'metadata'; media.src = nar.audio; }
     let cues = nar.cues || [], subs = leerLS('ac_cc') !== '0', vel = Number(leerLS('ac_vel')) || 1, vol = Number(leerLS('ac_vol') ?? 1);
@@ -622,7 +624,16 @@
     if (maestro) { maestro.playbackRate = vel; maestro.volume = vol; }
     const dur = () => (maestro && Number.isFinite(maestro.duration) ? maestro.duration : 0) || durEsc || 1;
     const tiempo = () => maestro ? maestro.currentTime : reloj;
-    if (nar.subtitulos && !cues.length) fetch(nar.subtitulos, { credentials: 'include' }).then(r => r.ok ? r.text() : '').then(t => { cues = parseVTT(t); pintarTrans(); }).catch(() => {});
+    async function cargarSubtitulos(url) {
+      if (!url || destruido || E !== yo) return;
+      const r = await fetch(url, { credentials: 'include' });
+      if (!r.ok) throw Error('No se pudieron cargar los subtítulos');
+      const t = await r.text();
+      if (!destruido && E === yo) { cues = parseVTT(t); pintarTrans(); }
+    }
+    if (nar.subtitulos && !cues.length) cargarSubtitulos(nar.subtitulos).catch(() => {
+      if (!destruido && E === yo) App().toast('Subtítulos no disponibles. Reabre la sesión para reintentar.', true);
+    });
     function pintarTrans() {
       trans.innerHTML = cues.length ? cues.map((c, i) => `<button type="button" data-i="${i}"><time>${fmtT(c.ini)}</time>${esc(c.texto)}</button>`).join('') : `<p>${esc(nar.transcripcion || 'Sin transcripción')}</p>`;
     }
@@ -664,11 +675,42 @@
     }
     const tiemposPaso = [...new Set(pasos.map(p => p.t))].sort((a, b) => a - b);
     const pasoRel = d => { const t = tiempo(); const lista = d > 0 ? tiemposPaso.filter(x => x > t + 0.05) : tiemposPaso.filter(x => x < t - 0.05); const dest = d > 0 ? lista[0] : lista[lista.length - 1]; if (dest != null) { pausar(); ir(dest + 0.001); tAnterior = tiempo(); } else if (d < 0) { pausar(); ir(0); } };
+    async function recuperarMedia() {
+      if (destruido || E !== yo || renovando) return;
+      if (Date.now() - ultimaRenovacion < 30000) { pausar(); App().toast('No se pudo reproducir. Reabre la sesión para reintentar.', true); return; }
+      ultimaRenovacion = Date.now();
+      const pos = tiempo(), seguir = corriendo;
+      pausar();
+      renovando = (async () => {
+        try {
+          const d = await App().api('/academy/cursos/'+encodeURIComponent(yo.slug)+'/sesiones/'+encodeURIComponent(yo.clave)+'/media');
+          if (destruido || E !== yo) return;
+          const n = d.sesion?.narracion || {}, a = d.sesion?.animacion || {};
+          const misma = (vieja, nueva) => !!nueva && new URL(vieja, location.href).pathname === new URL(nueva, location.href).pathname;
+          if ((media && !misma(nar.audio, n.audio)) || (video && !misma(anim.video, a.video))) throw Error('El contenido cambió; reabre la sesión.');
+          const cargar = (el, url) => new Promise((resolve, reject) => {
+            const fin = () => { clearTimeout(timer); el.removeEventListener('loadedmetadata', listo); el.removeEventListener('error', fallo); };
+            const listo = () => { fin(); resolve(); }, fallo = () => { fin(); reject(Error('El recurso no está disponible')); };
+            const timer = setTimeout(fallo, 15000);
+            el.addEventListener('loadedmetadata', listo); el.addEventListener('error', fallo); el.src = url; el.load();
+          });
+          await Promise.all([media && cargar(media, n.audio), video && cargar(video, a.video)]);
+          if (destruido || E !== yo) return;
+          if (media) nar.audio = n.audio;
+          if (video) anim.video = a.video;
+          ir(pos); tAnterior = tiempo();
+          if (n.subtitulos) cargarSubtitulos(n.subtitulos).catch(() => {});
+          if (seguir) play();
+        } catch (_) { if (!destruido && E === yo) App().toast('No se pudo recuperar el recurso. Comprueba tu acceso y conexión y reabre la sesión.', true); }
+      })();
+      try { await renovando; } finally { renovando = null; }
+    }
     function play() {
+      if (destruido || E !== yo) return;
       corriendo = true; ultimoTick = 0; esc_.querySelector('.e-inicio')?.remove();
       bPlay.innerHTML = I('pausa'); bPlay.setAttribute('aria-label', 'Pausar');
-      if (maestro) maestro.play().catch(() => pausar());
-      if (video && media) { video.muted = true; video.play().catch(() => {}); }
+      if (maestro) maestro.play().catch(() => { if (maestro.error) recuperarMedia(); else if (!destruido && E === yo) { pausar(); App().toast('No se pudo iniciar la reproducción. Inténtalo nuevamente.', true); } });
+      if (video && media) { video.muted = true; video.play().catch(() => { if (video.error) recuperarMedia(); }); }
       cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     }
     function pausar() {
@@ -704,8 +746,9 @@
       if (e.key === ',') { e.preventDefault(); pasoRel(-1); }
     });
     if (maestro) { maestro.addEventListener('loadedmetadata', () => { if (posInicial && posInicial < maestro.duration - 2) maestro.currentTime = posInicial; render(); }); maestro.addEventListener('ended', pausar); maestro.addEventListener('timeupdate', () => { if (!corriendo) render(); }); }
+    media?.addEventListener('error', recuperarMedia); video?.addEventListener('error', recuperarMedia);
     render();
-    return { tiempo, pausar: () => { if (corriendo) pausar(); }, destruir: () => { cancelAnimationFrame(raf); maestro?.pause(); if (media) media.src = ''; } };
+    return { tiempo, pausar: () => { if (corriendo) pausar(); }, destruir: () => { destruido = true; cancelAnimationFrame(raf); maestro?.pause(); video?.pause(); if (media) { media.removeEventListener('error', recuperarMedia); media.removeAttribute('src'); media.load(); } if (video) { video.removeEventListener('error', recuperarMedia); video.removeAttribute('src'); video.load(); } } };
   }
 
   // ── Editor de código (textarea + capa resaltada; sin dependencias) ───
