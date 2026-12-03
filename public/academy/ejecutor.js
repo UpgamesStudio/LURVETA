@@ -93,7 +93,7 @@
       try { w = new Worker(URL.createObjectURL(new Blob([${JSON.stringify(worker)}], { type: 'text/javascript' }))); }
       catch (e) { parent.postMessage({ canal: 'lva', tipo: 'fallo', error: 'Tu navegador no permite el entorno aislado: ' + e.message }, '*'); return; }
       w.onmessage = function (e) { var d = e.data || {}; d.canal = 'lva'; parent.postMessage(d, '*'); };
-      w.onerror = function (e) { parent.postMessage({ canal: 'lva', tipo: 'fin', error: e.message || 'Error del entorno' }, '*'); };
+      w.onerror = function (e) { parent.postMessage({ canal: 'lva', tipo: 'fallo', error: e.message || 'Error del entorno' }, '*'); };
       addEventListener('message', function (e) { if (e.source === parent) w.postMessage(e.data); });
       parent.postMessage({ canal: 'lva', tipo: 'marco' }, '*');
     })();
