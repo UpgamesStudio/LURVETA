@@ -299,7 +299,7 @@ function registrar(app, deps) {
             const nota = req.body?.nota == null ? null : Math.max(0, Math.min(100, Number(req.body.nota)));
             const comentario = String(req.body?.comentario || '').slice(0, 2000);
             if (estado === 'rechazada' && comentario.length < 10) return err(res, 400, 'Explica al estudiante qué mejorar (mínimo 10 caracteres)');
-            const e = await M.Entrega.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' }, { $set: { estado, nota, comentario, revisor: quien(req), revisadaEn: new Date() } }, { new: true }).lean();
+            const e = await M.Entrega.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' }, { $set: { estado, nota, comentario, revisor: quien(req), revisadaEn: new Date(), ...(estado === 'rechazada' ? { activaUnica: false } : {}) } }, { new: true }).lean();
             if (!e) return err(res, 409, 'La entrega ya fue revisada o no existe');
             deps.Notificacion?.create?.({ destinatario: e.usuario, tipo: 'sistema', emisor: 'Lurveta Academy', itemTitle: 'Proyecto', mensaje: estado === 'aprobada' ? `✅ Tu proyecto (${e.moduloClave === 'final' ? 'final' : e.moduloClave}) fue aprobado.` : `✍️ Tu proyecto (${e.moduloClave}) necesita cambios: ${comentario.slice(0, 200)}`, leida: false, fecha: new Date() }).catch(() => {});
             ok(res, { entrega: e });
