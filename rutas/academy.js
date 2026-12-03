@@ -445,7 +445,10 @@ function registrar(app, deps) {
             const texto = String(req.body?.texto || '').slice(0, 6000), codigo = String(req.body?.codigo || '').slice(0, 60000);
             if (!url && !codigo.trim()) return err(res, 400, 'Incluye el enlace a tu proyecto o tu código');
             if (await M.Entrega.exists({ usuario: req.usuario, cursoId: x.curso._id, moduloClave: mod, estado: { $in: ['pendiente', 'aprobada'] } })) return err(res, 409, 'Ya tienes una entrega pendiente o aprobada de este proyecto');
-            const e = await M.Entrega.create({ usuario: req.usuario, cursoId: x.curso._id, cursoSlug: x.curso.slug, moduloClave: mod, url, texto, codigo });
+            await M.Entrega.init(); // esperar el índice antes de admitir escrituras nuevas
+            let e;
+            try { e = await M.Entrega.create({ usuario: req.usuario, cursoId: x.curso._id, cursoSlug: x.curso.slug, moduloClave: mod, url, texto, codigo, activaUnica: true }); }
+            catch (e) { if (e.code === 11000) return err(res, 409, 'Ya tienes una entrega pendiente o aprobada de este proyecto'); throw e; }
             ok(res, { entrega: { id: String(e._id), estado: e.estado, fecha: e.fecha } });
         } catch (e) { fallo(res, e, 'entrega'); }
     });
