@@ -27,6 +27,8 @@ const CursoSchema = new Schema({
     prueba:      { type: Boolean, default: false },   // contenido de prueba: solo en desarrollo o para el equipo
     orden:       { type: Number, default: 0 },
     version:     { type: Number, default: 0 },        // versiones publicadas
+    borradorLock: { type: String },
+    borradorLockHasta: { type: Date },
     publicacionId: { type: String, default: '' },     // apunta a una generación inmutable completa
     publicadoEn: { type: Date, default: null },
     b:           { type: Mixed, default: {} },

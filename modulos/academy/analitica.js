@@ -254,12 +254,13 @@ function crear({ M, Usuario, LiveTx, contenido, planesAcademy = [] }) {
 
         // ── Dificultad: ejercicios (cohorte madura) y preguntas (acierto a la primera) ──
         const ejercicios = [], preguntas = [];
+        faltan.push('Prácticas: resultado informado por el navegador, no verificado de forma independiente ni certificable.');
         for (const l of lecciones) for (const b of l.p.bloques) {
             if (b.tipo === 'ejercicio') {
                 const datos = progs.filter(p => madura(p.lecciones?.[l.clave])).map(p => p.ejercicios?.[b.id]).filter(e => e?.intentos);
                 if (!datos.length) continue;
                 const aprob = datos.filter(e => e.aprobadoEn).length;
-                ejercicios.push({ id: b.id, sesion: l.clave, titulo: b.titulo || b.id, intentaron: datos.length, aprobados: aprob, intentosMedios: Math.round(datos.reduce((s, e) => s + e.intentos, 0) / datos.length * 10) / 10, tasaFallo: Math.round((1 - aprob / datos.length) * 1000) / 10 });
+                ejercicios.push({ verificacion: 'cliente', id: b.id, sesion: l.clave, titulo: b.titulo || b.id, intentaron: datos.length, aprobados: aprob, intentosMedios: Math.round(datos.reduce((s, e) => s + e.intentos, 0) / datos.length * 10) / 10, tasaFallo: Math.round((1 - aprob / datos.length) * 1000) / 10 });
             } else if (b.tipo === 'pregunta') {
                 const datos = progs.map(p => p.preguntas?.[b.id]).filter(q => q?.intentos);
                 if (!datos.length) continue;

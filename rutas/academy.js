@@ -128,7 +128,11 @@ function registrar(app, deps) {
             ]);
             const cursos = await M.Curso.find({ $or: [A.filtroVisible(env), { _id: { $in: adqs.map(a => a.cursoId) }, estado: { $in: ['archivado','borrador'] }, p: { $ne: null }, version: { $gt: 0 }, ...(A.modoPrueba(env) ? {} : { prueba: { $ne: true } }) }] }).lean();
             const porId = new Map(cursos.map(c => [String(c._id), c]));
-            const continuar = [];
+            const continuar = [], retirados = [];
+            for (const c of cursos.filter(c => c.estado !== 'publicado')) {
+                const arbol = await contenido.publicado(c), gratis = A.gratuitas(c.p, arbol.modulos, arbol.lecciones), pr = progs.find(p => String(p.cursoId) === String(c._id));
+                retirados.push({ ...resumenCurso(c, arbol, gratis), acceso: 'adquirido', retirado: true, progreso: pr ? { ...pctDe(pr, arbol), ultima: pr.ultima?.leccion || null } : null });
+            }
             for (const p of progs) {
                 const c = porId.get(String(p.cursoId)); if (!c) continue;
                 const arbol = await contenido.publicado(c);
@@ -147,7 +151,7 @@ function registrar(app, deps) {
                 return { slug: c.slug, titulo: c.p.titulo, lenguajeNombre: c.p.lenguajeNombre, identidad: c.p.identidad, dificultad: c.p.dificultad,
                     motivo: !progs.length ? 'Ideal para empezar' : relacionado ? 'Complementa lo que estás aprendiendo' : d <= nivelMax ? 'Encaja con tu nivel' : 'Tu siguiente reto', peso: (relacionado ? 2 : 0) + (d <= nivelMax + 1 ? 1 : 0) - d * 0.1 };
             }).sort((a, b) => b.peso - a.peso).slice(0, 3).map(({ peso, ...r }) => r);
-            ok(res, { premium: premiumDe(u), upcoins: UC.saldoUC(u || {}), continuar, adquiridos: adqs.map(a => ({ slug: a.cursoSlug, origen: a.origen, fecha: a.fecha })), certificados: certs, recomendaciones });
+            ok(res, { premium: premiumDe(u), upcoins: UC.saldoUC(u || {}), continuar, adquiridos: adqs.map(a => ({ slug: a.cursoSlug, origen: a.origen, fecha: a.fecha })), certificados: certs, recomendaciones, retirados });
         } catch (e) { fallo(res, e, 'inicio'); }
     });
 
@@ -317,7 +321,7 @@ function registrar(app, deps) {
             const ej = s.l.p.bloques.find(b => b.tipo === 'ejercicio' && b.id === req.params.eid);
             if (!ej) return err(res, 404, 'Ejercicio no encontrado');
             const k = `ejercicios.${ej.id}`;
-            const set = req.body?.aprobado === true ? { $set: { [`${k}.aprobadoEn`]: new Date() } } : {};
+            const set = { $set: { [`${k}.verificacion`]: 'cliente', ...(req.body?.aprobado === true ? { [`${k}.aprobadoEn`]: new Date() } : {}) } };
             await M.Progreso.updateOne({ usuario: req.usuario, cursoId: s.x.curso._id }, { $inc: { [`${k}.intentos`]: 1 }, ...set }, { upsert: true });
             ok(res, { registrado: true, certificable: false });
         } catch (e) { fallo(res, e, 'ejercicio'); }

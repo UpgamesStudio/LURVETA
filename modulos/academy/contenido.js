@@ -7,6 +7,7 @@
 const V = require('./validar');
 const crypto = require('node:crypto');
 const { referencias } = require('./importar');
+const { conBorrador } = require('./borrador');
 
 function crear({ M, media, logger = console }) {
     // Caché del árbol publicado por curso y versión (se invalida sola al publicar: cambia la versión)
@@ -41,6 +42,11 @@ function crear({ M, media, logger = console }) {
 
     /** Publica el borrador completo como nueva versión. → { version, modulos, sesiones } o lanza con errores[]. */
     async function publicar(cursoId, por) {
+        const c = await M.Curso.findById(cursoId).select('slug').lean();
+        if (!c) throw Object.assign(new Error('Curso no encontrado'), { status: 404 });
+        return conBorrador(M, c.slug, lock => publicarBloqueado(cursoId, por, lock));
+    }
+    async function publicarBloqueado(cursoId, por, lock) {
         const inicio = new Date();
         const curso = await M.Curso.findById(cursoId);
         if (!curso) throw Object.assign(new Error('Curso no encontrado'), { status: 404 });
@@ -70,9 +76,11 @@ function crear({ M, media, logger = console }) {
             ...vivos.map(m => ({ cursoId, publicacionId, tipo: 'modulo', clave: m.clave, p: V.modulo(m.b).datos })),
             ...lecVivas.map(l => ({ cursoId, publicacionId, tipo: 'leccion', clave: l.clave, moduloClave: l.moduloClave, p: V.leccion(l.b).datos }))
         ];
-        await M.Publicacion.insertMany(filas, { ordered: true });
+        try { await M.Publicacion.insertMany(filas, { ordered: true }); }
+        catch (e) { await M.Publicacion.deleteMany({ cursoId, publicacionId }).catch(() => {}); throw e; }
+        await lock.comprobar();
         const r = await M.Curso.findOneAndUpdate(
-            { _id: cursoId, version: curso.version, actualizado: curso.actualizado },
+            { _id: cursoId, version: curso.version, actualizado: curso.actualizado, borradorLock: lock.id, borradorLockHasta: { $gt: new Date() } },
             { $set: { p: vc.datos, publicacionId, estado: 'publicado', publicadoEn: inicio }, $max: { actualizado: inicio }, $inc: { version: 1 } },
             { new: true }).lean();
         if (!r) {
