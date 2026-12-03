@@ -175,8 +175,10 @@ const EntregaSchema = new Schema({
     revisor:     { type: String, default: '' },
     fecha:       { type: Date, default: Date.now },
     revisadaEn:  { type: Date, default: null },
+    activaUnica: { type: Boolean }, // nuevas entregas; no reescribir históricos
 }, { collection: 'academy_entregas' });
 EntregaSchema.index({ usuario: 1, cursoId: 1, moduloClave: 1, fecha: -1 });
+EntregaSchema.index({ usuario: 1, cursoId: 1, moduloClave: 1 }, { unique: true, partialFilterExpression: { activaUnica: true }, name: 'entrega_activa_unica' });
 
 const CertificadoSchema = new Schema({
     codigo:      { type: String, required: true, unique: true },
