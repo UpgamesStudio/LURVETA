@@ -558,7 +558,29 @@ function registrar(app, deps) {
     });
 
     // ── Archivos privados ───────────────────────────────────────────────
-    app.get('/academy/media/:id', (req, res) => media.servir(req, res).catch(e => fallo(res, e, 'media')));
+    // Renovar URLs sin contar vistas ni modificar el progreso.
+    app.get('/academy/cursos/:slug/sesiones/:clave/media', async (req, res) => {
+        try {
+            if (lim.general(usuarioOpcional(req) || req.ip)) return err(res, 429, 'Demasiadas peticiones');
+            const x = await contexto(req, req.params.slug);
+            const l = x?.arbol.porClave.get(String(req.params.clave))?.l;
+            if (!l) return err(res, 404, 'Sesión no encontrada');
+            if (!x.puedeVer(l.clave)) return err(res, 402, 'Acceso a la sesión no disponible');
+            res.setHeader('Cache-Control', 'private, no-store');
+            ok(res, { sesion: contenido.paraEstudiante(l, { usuario: x.usuario, api: api(req), vinculo: x.gratis.has(l.clave) ? '' : media.vincular(req, res, x.usuario) }) });
+        } catch (e) { fallo(res, e, 'renovar media'); }
+    });
+    async function permitirMedia(d, m) {
+        const curso = await M.Curso.findOne({ slug: m.cursoSlug, p: { $ne: null }, version: { $gt: 0 }, ...(A.modoPrueba(env) ? {} : { prueba: { $ne: true } }) }).select('_id estado').lean();
+        if (!curso) return false;
+        const [u, adq] = await Promise.all([
+            Usuario.findOne({ usuario: d.u }).select('usuario academyHasta suspendido').lean(),
+            M.Adquisicion.findOne({ usuario: d.u, cursoId: curso._id }).lean()
+        ]);
+        if (!u || u.suspendido) return false;
+        return curso.estado === 'publicado' ? !!A.accesoCurso({ u, adquisicion: adq }).tipo : adq?.estado === 'activa';
+    }
+    app.get('/academy/media/:id', (req, res) => media.servir(req, res, permitirMedia).catch(e => fallo(res, e, 'media')));
 
     // ── Páginas públicas (SEO, preparado): solo metadatos, nunca contenido de pago ni de prueba ──
     app.get('/academy/publico/cursos', async (req, res) => {
