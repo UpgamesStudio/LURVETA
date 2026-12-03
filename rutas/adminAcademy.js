@@ -14,6 +14,7 @@ const V = require('../modulos/academy/validar');
 const A = require('../modulos/academy/acceso');
 const { FORMATO } = require('../modulos/academy/importar');
 const { conBorrador } = require('../modulos/academy/borrador');
+const PE = require('../modulos/academy/progresoEvaluacion');
 
 const esId = s => mongoose.isValidObjectId(String(s || ''));
 
@@ -313,11 +314,9 @@ function registrar(app, deps) {
             }
             const nota = max ? Math.round(tot / max * 1000) / 10 : 0;
             const aprobado = !i.fueraDeTiempo && nota >= ev.notaAprobar;
-            const guardado = await M.Intento.updateOne({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado } });
-            if (!guardado.matchedCount) return err(res, 409, 'La evaluación ya fue revisada');
-            const k = `evaluaciones.${i.moduloClave}`;
-            await M.Progreso.updateOne({ usuario: i.usuario, cursoId: curso._id }, { $max: { [`${k}.mejor`]: nota }, $inc: { [`${k}.intentos`]: 1 }, $set: { [`${k}.ultimo`]: new Date() } }, { upsert: true });
-            if (aprobado) await M.Progreso.updateOne({ usuario: i.usuario, cursoId: curso._id }, { $set: { [`${k}.aprobado`]: true } });
+            const guardado = await M.Intento.findOneAndUpdate({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado, progresoPendiente: true } }, { new: true }).lean();
+            if (!guardado) return err(res, 409, 'La evaluación ya fue revisada');
+            await PE.aplicar(M, guardado);
             ok(res, { nota, aprobado });
         } catch (e) { fallo(res, e, 'revisar intento'); }
     });
