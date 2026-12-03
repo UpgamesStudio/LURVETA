@@ -112,6 +112,29 @@ function groqFalso() {
             assert.strictEqual(await saldo('estudiante'), antes - 650);
             assert.strictEqual(await db.collection('live_transacciones').countDocuments({ tipo: 'curso', usuario: 'estudiante' }), 1);
         });
+        await test('multimedia de pago: renovación sin sumar vistas y revocación del acceso', async () => {
+            const curso = await db.collection('academy_cursos').findOne({ slug: PY });
+            const filtro = { usuario:'estudiante', cursoId:curso._id };
+            const progreso = await db.collection('academy_progreso').findOne(filtro);
+            const vistas = progreso?.lecciones?.m01s04?.vistas || 0;
+            const headers = { Authorization: 'Bearer '+T.estudiante };
+            const r = await fetch(X.url+'/academy/cursos/'+PY+'/sesiones/m01s04/media', { headers });
+            assert.equal(r.status,200);
+            const d = await r.json(), cookie = (r.headers.get('set-cookie') || '').match(/(?:__Host-)?lurveta_media=[^;,]+/)?.[0];
+            assert.ok(cookie);
+            const audio = d.sesion.narracion.audio;
+            assert.ok(audio);
+            assert.equal((await fetch(audio, {headers:{Range:'bytes=0-9'}})).status,403);
+            const a = await fetch(audio, {headers:{Cookie:cookie,Range:'bytes=0-9'}});
+            assert.equal(a.status,206); assert.equal((await a.arrayBuffer()).byteLength,10);
+            const nuevo = await db.collection('academy_progreso').findOne(filtro);
+            assert.equal(nuevo?.lecciones?.m01s04?.vistas || 0,vistas);
+            try {
+                await db.collection('academy_adquisiciones').updateOne(filtro,{$set:{estado:'suspendida'}});
+                assert.equal((await fetch(audio,{headers:{Cookie:cookie,Range:'bytes=0-9'}})).status,403);
+                assert.equal((await fetch(X.url+'/academy/cursos/'+PY+'/sesiones/m01s04/media',{headers})).status,402);
+            } finally { await db.collection('academy_adquisiciones').updateOne(filtro,{$set:{estado:'activa'}}); }
+        });
         await test('compra duplicada (mismo curso otra vez, misma o distinta clave) → «ya_adquirido» sin cobrar', async () => {
             const antes = await saldo('estudiante');
             for (const k of ['k-simultanea-0', 'k-otra-vez-1']) {
