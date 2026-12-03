@@ -43,6 +43,12 @@ function resolverMedia(l, porNombre) {
     return faltan;
 }
 
+async function mediaPorNombre(M, slug) {
+    const filas = await M.Media.find({ cursoSlug: slug }).select('_id nombre nombreOriginal fecha').sort({ fecha: 1, _id: 1 }).lean();
+    const mapa = new Map(filas.map(m => [m.nombre, m]));
+    for (const m of filas) if (m.nombreOriginal) mapa.set(m.nombreOriginal, m);
+    return mapa;
+}
 function crear({ M, logger = console }) {
     async function importar(paquete, { simular = false, modo = 'fusionar', por = '' } = {}) {
         const errores = [], avisos = [];
@@ -56,8 +62,7 @@ function crear({ M, logger = console }) {
 
         const mods = Array.isArray(paquete.modulos) ? paquete.modulos : [];
         if (mods.length > 200) err('modulos', 'Máximo 200 módulos por curso');
-        const media = slug ? await M.Media.find({ cursoSlug: slug }).select('_id nombre').lean() : [];
-        const porNombre = new Map(media.map(m => [m.nombre, m]));
+        const porNombre = slug ? await mediaPorNombre(M, slug) : new Map();
         const clavesMod = new Set(), clavesSes = new Set();
         const planM = [], planL = [];
         mods.forEach((m, i) => {
@@ -115,4 +120,4 @@ function crear({ M, logger = console }) {
     return { importar };
 }
 
-module.exports = { crear, FORMATO, resolverMedia, referencias };
+module.exports = { crear, FORMATO, resolverMedia, referencias, mediaPorNombre };

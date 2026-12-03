@@ -78,7 +78,7 @@ function calcular(progresos, { ahora = new Date(), tz = 0 } = {}) {
     const nivel = nivelDe(xp), base = xpParaNivel(nivel), sig = xpParaNivel(nivel + 1);
     const r = racha(diasActivos(progresos, tz), ahora, tz);
     return {
-        xp, nivel,
+        xp, nivel, xpPractica: t.ejercicios * XP.ejercicio, xpSinPractica: xp - t.ejercicios * XP.ejercicio, verificacionPractica: 'cliente',
         progresoNivel: { desde: base, hasta: sig, pct: Math.round((xp - base) / (sig - base) * 100) },
         racha: r,
         hoy: { sesiones: t.hoySesiones, objetivo: OBJETIVO_DIARIO, cumplido: t.hoySesiones >= OBJETIVO_DIARIO },

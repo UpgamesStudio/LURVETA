@@ -68,7 +68,7 @@ function recomendar({ embudo, ejercicios, preguntas, estancamiento, nexus, turno
     for (const e of ejercicios) {
         if (e.intentaron < MUESTRA_MIN) continue;
         if (e.tasaFallo >= 60) r.push({ tipo: 'ejercicio', prioridad: e.tasaFallo, sesion: e.sesion, n: e.intentaron,
-            texto: `El ejercicio «${e.titulo}» (${e.sesion}) no lo supera el ${e.tasaFallo} % de quienes lo intentan (media de ${e.intentosMedios} intentos). Añade una pista intermedia o un ejemplo previo más cercano.` });
+            texto: `Según las prácticas autodeclaradas (no certificables), el ejercicio «${e.titulo}» (${e.sesion}) no lo supera el ${e.tasaFallo} % de quienes lo intentan (media de ${e.intentosMedios} intentos). Añade una pista intermedia o un ejemplo previo más cercano.` });
     }
     for (const q of preguntas) {
         if (q.estudiantes < MUESTRA_MIN) continue;

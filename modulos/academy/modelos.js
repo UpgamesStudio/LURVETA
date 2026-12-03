@@ -27,8 +27,9 @@ const CursoSchema = new Schema({
     prueba:      { type: Boolean, default: false },   // contenido de prueba: solo en desarrollo o para el equipo
     orden:       { type: Number, default: 0 },
     version:     { type: Number, default: 0 },        // versiones publicadas
-    borradorLock: { type: String },
-    borradorLockHasta: { type: Date },
+    generacionesConfirmadas: { type: [String], default: undefined },
+    borradorLock: { type: String, select: false },
+    borradorLockHasta: { type: Date, select: false },
     publicacionId: { type: String, default: '' },     // apunta a una generación inmutable completa
     publicadoEn: { type: Date, default: null },
     b:           { type: Mixed, default: {} },
@@ -63,6 +64,8 @@ LeccionSchema.index({ cursoId: 1, moduloClave: 1 });
 const PublicacionSchema = new Schema({
     cursoId: { type: Schema.Types.ObjectId, required: true },
     publicacionId: { type: String, required: true },
+    gestionada: { type: Boolean },
+    version: { type: Number },
     tipo: { type: String, enum: ['modulo', 'leccion'], required: true },
     clave: { type: String, required: true },
     moduloClave: { type: String, default: '' },
@@ -75,6 +78,7 @@ PublicacionSchema.index({ cursoId: 1, publicacionId: 1, tipo: 1, clave: 1 }, { u
 // (bucket academy_media) o en Cloudinary privado; nunca hay un enlace público permanente.
 const MediaSchema = new Schema({
     cursoSlug: { type: String, default: '', index: true },
+    nombreOriginal: { type: String, default: '' }, // alias para importaciones nuevas
     nombre:    { type: String, required: true },   // ruta relativa usada por la importación: audio/m01s01.mp3
     tipo:      { type: String, enum: ['audio', 'video', 'subtitulos', 'imagen', 'archivo'], required: true },
     mime:      { type: String, required: true },

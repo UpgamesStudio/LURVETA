@@ -90,7 +90,8 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
         if (datos.length > TAMANO_MAX[tipo]) throw Object.assign(new Error(`Archivo demasiado grande para ${tipo} (máx. ${Math.round(TAMANO_MAX[tipo] / 1e6)} MB)`), { status: 413 });
         if (tipo === 'imagen' && mime === 'image/svg+xml' && /<script|on\w+\s*=|javascript:/i.test(datos.toString('utf8'))) throw Object.assign(new Error('SVG con scripts no permitido'), { status: 415 });
         const sha256 = crypto.createHash('sha256').update(datos).digest('hex');
-        let previo = await M.Media.findOne({ cursoSlug, nombre }).lean();
+        const nombreOriginal = nombre;
+        let previo = await M.Media.findOne({ cursoSlug, $or: [{ nombre }, { nombreOriginal: nombre }] }).sort({ fecha: -1, _id: -1 }).lean();
         if (previo?.sha256 === sha256) return previo;
         // Nunca sobrescribir bytes bajo un ID existente. La nueva versión recibe su propio nombre e ID.
         if (previo) { const punto = nombre.lastIndexOf('.'), sufijo = '-v' + crypto.randomBytes(6).toString('hex'); nombre = punto > nombre.lastIndexOf('/') ? nombre.slice(0,punto).slice(0,130) + sufijo + nombre.slice(punto) : nombre.slice(0,130) + sufijo; previo = null; }
@@ -101,7 +102,7 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
         } else {
             archivoId = await new Promise((ok, mal) => { const up = gfs().openUploadStream(nombre, { contentType: mime, metadata: { cursoSlug } }); up.on('error', mal); up.on('finish', () => ok(up.id)); up.end(datos); });
         }
-        const doc = await M.Media.findOneAndUpdate({ cursoSlug, nombre }, { $set: { tipo, mime, tamano: datos.length, almacen, archivoId, publicId, sha256, subidoPor: por || '', fecha: new Date() } }, { upsert: true, new: true }).lean();
+        const doc = await M.Media.findOneAndUpdate({ cursoSlug, nombre }, { $set: { nombreOriginal, tipo, mime, tamano: datos.length, almacen, archivoId, publicId, sha256, subidoPor: por || '', fecha: new Date() } }, { upsert: true, new: true }).lean();
         if (previo?.archivoId && String(previo.archivoId) !== String(archivoId)) gfs().delete(previo.archivoId).catch(() => {});   // reemplazo: el archivo anterior sobra
         return doc;
     }
@@ -123,14 +124,22 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
         if (d.b) { const navegador = leerToken(cookie(req)); if (navegador?.m !== 'browser' || navegador.u !== d.u || navegador.b !== d.b) return res.status(403).json({ success: false, error: 'Abre la sesión desde este navegador para obtener acceso al archivo.' }); }
         const m = await M.Media.findById(d.m).lean().catch(() => null);
         if (!m) return res.status(404).json({ success: false, error: 'Archivo no encontrado' });
-        res.setHeader('Cache-Control', 'private, max-age=300');
+        res.setHeader('Cache-Control', d.b ? 'private, no-store' : 'private, max-age=300');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
         res.setHeader('Content-Disposition', m.tipo === 'archivo' ? `attachment; filename="${encodeURIComponent(m.nombre.split('/').pop())}"` : 'inline');
         if (m.mime === 'image/svg+xml') res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
         if (m.almacen === 'cloudinary') {
             const ext = m.nombre.split('.').pop();
-            return res.redirect(302, cloudinary.utils.private_download_url(m.publicId, ext, { resource_type: m.tipo === 'imagen' ? 'image' : (m.tipo === 'audio' || m.tipo === 'video') ? 'video' : 'raw', type: 'authenticated', expires_at: Math.floor(Date.now() / 1000) + 300 }));
+            const url = cloudinary.utils.private_download_url(m.publicId, ext, { resource_type: m.tipo === 'imagen' ? 'image' : (m.tipo === 'audio' || m.tipo === 'video') ? 'video' : 'raw', type: 'authenticated', expires_at: Math.floor(Date.now() / 1000) + 300 });
+            if (m.tipo === 'subtitulos') {
+                const upstream = await fetch(url, { signal: AbortSignal.timeout(15000) });
+                if (!upstream.ok) return res.status(502).end();
+                const datos = Buffer.from(await upstream.arrayBuffer());
+                if (datos.length > TAMANO_MAX.subtitulos) return res.status(502).end();
+                return res.type(m.mime).send(datos);
+            }
+            return res.redirect(302, url);
         }
         const total = m.tamano;
         const rango = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');

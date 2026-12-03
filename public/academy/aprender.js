@@ -595,7 +595,7 @@
   function reproductor(host, s, posInicial) {
     const nar = s.narracion || {}, anim = s.animacion || null;
     const media = nar.audio ? new Audio() : null;
-    if (media) { media.preload = 'metadata'; media.src = nar.audio; media.crossOrigin = 'anonymous'; }
+    if (media) { media.preload = 'metadata'; media.src = nar.audio; }
     let cues = nar.cues || [], subs = leerLS('ac_cc') !== '0', vel = Number(leerLS('ac_vel')) || 1, vol = Number(leerLS('ac_vol') ?? 1);
     if (!(vol >= 0 && vol <= 1)) vol = 1;
     const pasos = anim?.tipo === 'escena' ? anim.escena?.pasos || [] : [];
@@ -622,7 +622,7 @@
     if (maestro) { maestro.playbackRate = vel; maestro.volume = vol; }
     const dur = () => (maestro && Number.isFinite(maestro.duration) ? maestro.duration : 0) || durEsc || 1;
     const tiempo = () => maestro ? maestro.currentTime : reloj;
-    if (nar.subtitulos && !cues.length) fetch(nar.subtitulos).then(r => r.ok ? r.text() : '').then(t => { cues = parseVTT(t); pintarTrans(); }).catch(() => {});
+    if (nar.subtitulos && !cues.length) fetch(nar.subtitulos, { credentials: 'include' }).then(r => r.ok ? r.text() : '').then(t => { cues = parseVTT(t); pintarTrans(); }).catch(() => {});
     function pintarTrans() {
       trans.innerHTML = cues.length ? cues.map((c, i) => `<button type="button" data-i="${i}"><time>${fmtT(c.ini)}</time>${esc(c.texto)}</button>`).join('') : `<p>${esc(nar.transcripcion || 'Sin transcripción')}</p>`;
     }

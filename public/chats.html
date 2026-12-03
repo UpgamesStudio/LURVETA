@@ -521,11 +521,13 @@ function setLocked(i) {
   $('locked-txt').innerHTML = txt; btn.classList.toggle('hidden', !label); btn.textContent = label; btn.onclick = fn;
 }
 async function follow() {
+  const contexto = capturaChat();
   try {
     await api(`/usuarios/toggle-seguir/${encodeURIComponent(ME)}/${encodeURIComponent(S.contact)}`, { method: 'PUT' });
-    toast(`Ahora sigues a @${S.contact}`);
+    if (!chatVigente(contexto)) return;
+    toast(`Ahora sigues a @${contexto.contacto}`);
     S.contactos = null;
-    const info = await api(`/chat/contacto/${encodeURIComponent(S.contact)}`); S.info = info.contacto; setLocked(S.info);
+    const info = await api(`/chat/contacto/${encodeURIComponent(contexto.contacto)}`); if (!chatVigente(contexto)) return; S.info = info.contacto; setLocked(S.info);
   } catch (e) { toast('❌ ' + e.message); }
 }
 function goProfile() { if (isG()) return openGroupInfo(); if (S.contact) location.href = `./perfil-publico.html?usuario=${encodeURIComponent(S.contact)}`; }
@@ -539,7 +541,7 @@ function mergeMsgs(list) {
     if (!prev) { S.msgs.set(id, m); nuevos++; }
     else if (JSON.stringify(prev) !== JSON.stringify(m)) { S.msgs.set(id, m); cambios++; }
   }
-  if (nuevos) S.order = [...S.msgs.values()].sort((a, b) => new Date(a.fecha) - new Date(b.fecha)).map(m => String(m.id));
+  if (nuevos) S.order = [...S.msgs.values()].sort((a, b) => new Date(a.fecha) - new Date(b.fecha) || String(a.id).localeCompare(String(b.id))).map(m => String(m.id));
   return { nuevos, cambios };
 }
 function nearBottom() { const el = $('msgs'); return el.scrollHeight - el.scrollTop - el.clientHeight < 140; }
@@ -710,8 +712,9 @@ async function pollMsgs() {
 }
 async function refreshInfo() {
   if (!S.contact || document.hidden) return;
-  if (isG()) { try { const id = S.contact, d = await api(`/grupos/${id}`); if (S.contact === id) { S.group = d.grupo; paintGroupHeader(d.grupo); setLockedG(d.grupo); } } catch (_) {} return; }
-  try { const i = await api(`/chat/contacto/${encodeURIComponent(S.contact)}`); if (S.info && i.contacto.usuario === S.contact) { S.info = i.contacto; paintStatus($('typing').classList.contains('show')); setLocked(S.info); } } catch (_) {}
+  const contexto = capturaChat();
+  if (isG()) { try { const id = S.contact, d = await api(`/grupos/${id}`); if (chatVigente(contexto)) { S.group = d.grupo; paintGroupHeader(d.grupo); setLockedG(d.grupo); } } catch (_) {} return; }
+  try { const i = await api(`/chat/contacto/${encodeURIComponent(S.contact)}`); if (chatVigente(contexto) && S.info && i.contacto.usuario === S.contact) { S.info = i.contacto; paintStatus($('typing').classList.contains('show')); setLocked(S.info); } } catch (_) {}
 }
 let infoTick = 0;
 function startPoll() { stopPoll(); S.poll = setInterval(() => { pollMsgs(); if (++infoTick % 10 === 0) refreshInfo(); }, 2500); }
@@ -885,9 +888,9 @@ function openChatMenu() {
 function togglePin() { const u = S.contact; pinned.has(u) ? pinned.delete(u) : pinned.add(u); LS.set('ugc_pinned', [...pinned]); renderConvs(); toast(pinned.has(u) ? '📌 Chat fijado' : 'Chat desfijado'); }
 function toggleMute() { const u = S.contact; muted.has(u) ? muted.delete(u) : muted.add(u); LS.set('ugc_muted', [...muted]); renderConvs(); toast(muted.has(u) ? '🔕 Chat silenciado' : '🔔 Notificaciones activadas'); }
 function vaciar() {
-  const u = S.contact;
+  const u = S.contact, contexto = capturaChat();
   confirmar('🧹', 'Vaciar chat', `Se borrarán los mensajes con <b>@${esc(u)}</b> solo para ti. @${esc(u)} los seguirá viendo.`, 'Vaciar', async () => {
-    try { await api(`/chat/conversacion/${encodeURIComponent(u)}`, { method: 'DELETE' }); S.msgs.clear(); S.order = []; S.hayMas = false; renderAll(true); S.convs = S.convs.filter(c => c.contacto !== u); renderConvs(); toast('Chat vaciado'); }
+    try { await api(`/chat/conversacion/${encodeURIComponent(u)}`, { method: 'DELETE' }); if (!chatVigente(contexto)) return; S.msgs.clear(); S.order = []; S.hayMas = false; renderAll(true); S.convs = S.convs.filter(c => c.contacto !== u); renderConvs(); toast('Chat vaciado'); }
     catch (e) { toast('❌ ' + e.message); }
   }, true);
 }
@@ -1213,6 +1216,7 @@ async function saveGroup() {
 /* Información del grupo */
 async function openGroupInfo() {
   const g = S.group; if (!g) return;
+  const contexto = capturaChat();
   const admin = soyAdminG(), dueno = g.miRol === 'dueno', key = 'g:' + g.id;
   $('ginfo').innerHTML = `
     <div class="gi-top">${gAvatar(g)}<h3>${esc(g.nombre)}</h3>
@@ -1233,11 +1237,12 @@ async function openGroupInfo() {
   if (!g.soyMiembro) { $('gi-mem').innerHTML = '<div class="empty-list" style="padding:14px">Únete para ver a los miembros.</div>'; return; }
   try {
     const d = await api(`/grupos/${g.id}/miembros`);
+    if (!chatVigente(contexto) || !$('gi-mem')) return;
     $('gi-mem').innerHTML = d.miembros.map(m => `<button class="mem" onclick="${m.usuario === ME ? '' : `memMenu('${esc(m.usuario)}','${m.rol}')`}">
         ${avatarHTML(m.usuario, m.avatar, m.online)}<span class="mem-b">@${esc(m.usuario)}${m.usuario === ME ? ' <small style="color:var(--txt3)">(tú)</small>' : ''}</span>
         ${m.rol !== 'miembro' ? `<span class="rol ${m.rol}">${m.rol === 'dueno' ? 'DUEÑO' : 'ADMIN'}</span>` : ''}</button>`).join('')
       + (d.baneados?.length ? `<div class="sec" style="padding:12px 18px 4px">Baneados</div>${d.baneados.map(u => `<button class="mem" onclick="accionMiembro('${esc(u)}','desbanear')">${avatarHTML(u, '', false)}<span class="mem-b">@${esc(u)}</span><span class="rol">Quitar ban</span></button>`).join('')}` : '');
-  } catch (_) { $('gi-mem').innerHTML = '<div class="empty-list" style="padding:14px">No se pudieron cargar los miembros.</div>'; }
+  } catch (_) { if (chatVigente(contexto) && $('gi-mem')) $('gi-mem').innerHTML = '<div class="empty-list" style="padding:14px">No se pudieron cargar los miembros.</div>'; }
 }
 function memMenu(u, rol) {
   const g = S.group, dueno = g.miRol === 'dueno', admin = soyAdminG();
@@ -1253,11 +1258,12 @@ function memMenu(u, rol) {
   openOv('ov-menu');
 }
 function accionMiembro(u, accion) {
+  const contexto = capturaChat();
   const txt = { admin: ['🛡️', `¿Hacer administrador a @${u}?`, 'Podrá sacar gente, fijar y borrar mensajes y editar el grupo.'], miembro: ['🛡️', `¿Quitar admin a @${u}?`, 'Volverá a ser un miembro normal.'],
     dueno: ['🔑', `¿Pasarle el grupo a @${u}?`, 'Será el nuevo dueño y tú quedarás como administrador.'], expulsar: ['👋', `¿Sacar a @${u}?`, 'Podrá volver a entrar con el enlace o desde Explorar.'],
     banear: ['🚫', `¿Banear a @${u}?`, 'Sale del grupo y no podrá volver a entrar.'], desbanear: ['✅', `¿Quitar el ban a @${u}?`, 'Podrá volver a entrar.'] }[accion];
   confirmar(txt[0], txt[1], txt[2], 'Confirmar', async () => {
-    try { await api(`/grupos/${S.group.id}/miembros/${encodeURIComponent(u)}`, { method: 'POST', body: JSON.stringify({ accion }) }); toast('✅ Listo'); await refreshInfo(); openGroupInfo(); pollMsgs(); }
+    try { if (!chatVigente(contexto)) return; await api(`/grupos/${contexto.contacto}/miembros/${encodeURIComponent(u)}`, { method: 'POST', body: JSON.stringify({ accion }) }); if (!chatVigente(contexto)) return; toast('✅ Listo'); await refreshInfo(); if (chatVigente(contexto)) { openGroupInfo(); pollMsgs(); } }
     catch (e) { toast('❌ ' + e.message); }
   }, ['expulsar', 'banear'].includes(accion));
 }
@@ -1268,23 +1274,24 @@ async function compartirInv() {
   copiarInv();
 }
 function nuevoCodigo() {
+  const contexto = capturaChat();
   confirmar('🔁', '¿Generar un enlace nuevo?', 'El enlace anterior dejará de funcionar.', 'Generar', async () => {
-    try { const d = await api(`/grupos/${S.group.id}/codigo`, { method: 'POST', body: '{}' }); S.group.codigo = d.codigo; openGroupInfo(); toast('🔗 Enlace nuevo listo'); } catch (e) { toast('❌ ' + e.message); }
+    try { if (!chatVigente(contexto)) return; const d = await api(`/grupos/${contexto.contacto}/codigo`, { method: 'POST', body: '{}' }); if (!chatVigente(contexto)) return; S.group.codigo = d.codigo; openGroupInfo(); toast('🔗 Enlace nuevo listo'); } catch (e) { toast('❌ ' + e.message); }
   });
 }
 function togglePinG() { const k = 'g:' + S.group.id; pinned.has(k) ? pinned.delete(k) : pinned.add(k); LS.set('ugc_pinned', [...pinned]); renderGroups(); openGroupInfo(); }
 function toggleMuteG() { const k = 'g:' + S.group.id; muted.has(k) ? muted.delete(k) : muted.add(k); LS.set('ugc_muted', [...muted]); paintTotals(); renderGroups(); openGroupInfo(); toast(muted.has(k) ? '🔕 Grupo silenciado' : '🔔 Sonido activado'); }
 function salirGrupo() {
-  const g = S.group;
+  const g = S.group, contexto = capturaChat();
   confirmar('👋', `¿Salir de «${esc(g.nombre)}»?`, g.miRol === 'dueno' ? 'El grupo pasará al administrador más antiguo (o al miembro más antiguo).' : 'Podrás volver si tienes el enlace o si es una comunidad.', 'Salir', async () => {
-    try { await api(`/grupos/${g.id}/salir`, { method: 'POST', body: '{}' }); closeOv('ov-ginfo'); S.grupos = S.grupos.filter(x => x.id !== g.id); closeChat(); toast('Saliste del grupo'); }
+    try { await api(`/grupos/${g.id}/salir`, { method: 'POST', body: '{}' }); S.grupos = S.grupos.filter(x => x.id !== g.id); if (chatVigente(contexto)) { closeOv('ov-ginfo'); closeChat(); } toast('Saliste del grupo'); }
     catch (e) { toast('❌ ' + e.message); }
   }, true);
 }
 function eliminarGrupo() {
-  const g = S.group;
+  const g = S.group, contexto = capturaChat();
   confirmar('🗑️', `¿Eliminar «${esc(g.nombre)}»?`, 'Se borran el grupo y todos sus mensajes para todos. No se puede deshacer.', 'Eliminar', async () => {
-    try { await api(`/grupos/${g.id}`, { method: 'DELETE' }); closeOv('ov-ginfo'); S.grupos = S.grupos.filter(x => x.id !== g.id); closeChat(); toast('Grupo eliminado'); }
+    try { await api(`/grupos/${g.id}`, { method: 'DELETE' }); S.grupos = S.grupos.filter(x => x.id !== g.id); if (chatVigente(contexto)) { closeOv('ov-ginfo'); closeChat(); } toast('Grupo eliminado'); }
     catch (e) { toast('❌ ' + e.message); }
   }, true);
 }
@@ -1433,7 +1440,7 @@ async function init() {
   });
   // Restaurar borrador al abrir un chat
   const _open = openChat;
-  window.openChat = async (user) => { await _open(user); try { const d = sessionStorage.getItem('ugc_draft_' + S.contact); if (d && !$('inp').value) { $('inp').value = d; onInput(); } } catch (_) {} };
+  window.openChat = async (user) => { await _open(user); if (S.kind !== 'dm' || S.contact !== user) return; try { const d = sessionStorage.getItem('ugc_draft_' + user); if (d && !$('inp').value) { $('inp').value = d; onInput(); } } catch (_) {} };
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>

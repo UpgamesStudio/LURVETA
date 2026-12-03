@@ -207,7 +207,7 @@ function registrar(app, deps) {
             const moduloClave = String(req.body?.modulo || '');
             if (!(await M.Modulo.exists({ cursoId: curso._id, clave: moduloClave, eliminado: false }))) return err(res, 400, 'El módulo no existe');
             const v = V.leccion(req.body?.datos || {});
-            const porNombre = new Map((await M.Media.find({ cursoSlug: curso.slug }).select('_id nombre').lean()).map(m => [m.nombre, m]));
+            const porNombre = await require('../modulos/academy/importar').mediaPorNombre(M, curso.slug);
             const faltan = require('../modulos/academy/importar').resolverMedia(v.datos, porNombre);
             if (!v.ok || faltan.length) return err(res, 400, 'Hay campos por corregir', { errores: [...v.errores, ...faltan.map(f => `Falta subir el archivo «${f}»`)] });
             await conBorrador(M, curso.slug, async () => {

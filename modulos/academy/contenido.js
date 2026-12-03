@@ -71,17 +71,24 @@ function crear({ M, media, logger = console }) {
         if (errores.length) throw Object.assign(new Error('El borrador tiene errores'), { status: 422, errores: errores.slice(0, 200) });
         // Se escribe primero una generación nueva, sin modificar la versión visible.
         // La única operación que la publica es el CAS del documento del curso.
+        // Fijar intentos previos que aún se pueden recuperar con la versión activa.
+        if (curso.version > 0 && curso.p) {
+            const anterior = await publicado(curso);
+            for (const m of anterior.modulos) if (m.p.evaluacion?.preguntas?.length) {
+                await M.Intento.updateMany({ cursoId, moduloClave: m.clave, version: curso.version, estado: { $in: ['abierto','revision'] }, evaluacionSnapshot: null }, { $set: { evaluacionSnapshot: m.p.evaluacion } });
+            }
+        }
         const publicacionId = crypto.randomUUID();
         const filas = [
-            ...vivos.map(m => ({ cursoId, publicacionId, tipo: 'modulo', clave: m.clave, p: V.modulo(m.b).datos })),
-            ...lecVivas.map(l => ({ cursoId, publicacionId, tipo: 'leccion', clave: l.clave, moduloClave: l.moduloClave, p: V.leccion(l.b).datos }))
+            ...vivos.map(m => ({ cursoId, publicacionId, gestionada: true, version: curso.version + 1, tipo: 'modulo', clave: m.clave, p: V.modulo(m.b).datos })),
+            ...lecVivas.map(l => ({ cursoId, publicacionId, gestionada: true, version: curso.version + 1, tipo: 'leccion', clave: l.clave, moduloClave: l.moduloClave, p: V.leccion(l.b).datos }))
         ];
         try { await M.Publicacion.insertMany(filas, { ordered: true }); }
         catch (e) { await M.Publicacion.deleteMany({ cursoId, publicacionId }).catch(() => {}); throw e; }
         await lock.comprobar();
         const r = await M.Curso.findOneAndUpdate(
             { _id: cursoId, version: curso.version, actualizado: curso.actualizado, borradorLock: lock.id, borradorLockHasta: { $gt: new Date() } },
-            { $set: { p: vc.datos, publicacionId, estado: 'publicado', publicadoEn: inicio }, $max: { actualizado: inicio }, $inc: { version: 1 } },
+            { $set: { p: vc.datos, publicacionId, estado: 'publicado', publicadoEn: inicio }, $max: { actualizado: inicio }, $inc: { version: 1 }, $addToSet: { generacionesConfirmadas: { $each: [curso.publicacionId, publicacionId].filter(Boolean) } } },
             { new: true }).lean();
         if (!r) {
             // CAS rechazado: esta generación nunca pudo ser visible.
@@ -110,7 +117,31 @@ function crear({ M, media, logger = console }) {
         return { clave: l.clave, moduloClave: l.moduloClave, ...p };
     }
 
-    return { publicado, publicar, paraEstudiante, limpiarCache: () => cache.clear() };
+    // Retención conservadora: versiones publicadas y generaciones históricas sin
+    // manifiesto nunca se borran automáticamente. Solo staging abandonado >48 h.
+    let limpiando = false;
+    async function limpiarAbandonadas() {
+        if (limpiando) return 0;
+        limpiando = true; let n = 0;
+        try {
+            const corte = new Date(Date.now() - 48 * 3600e3);
+            const filas = await M.Publicacion.aggregate([{ $match: { gestionada: true, fecha: { $lt: corte } } },
+                { $group: { _id: { cursoId: '$cursoId', publicacionId: '$publicacionId' } } }, { $limit: 100 }]);
+            for (const f of filas) {
+                const c = await M.Curso.findById(f._id.cursoId).lean();
+                if (!c || c.publicacionId === f._id.publicacionId || (c.generacionesConfirmadas || []).includes(f._id.publicacionId)) continue;
+                try { await conBorrador(M, c.slug, async lock => {
+                    const actual = await M.Curso.findById(c._id).lean();
+                    if (!actual || actual.publicacionId === f._id.publicacionId || (actual.generacionesConfirmadas || []).includes(f._id.publicacionId)) return;
+                    await lock.comprobar();
+                    const r = await M.Publicacion.deleteMany({ cursoId: c._id, publicacionId: f._id.publicacionId, gestionada: true, fecha: { $lt: corte } });
+                    n += r.deletedCount || 0;
+                }); } catch (e) { logger.warn?.('[academy] limpieza omitida: ' + e.message); }
+            }
+            return n;
+        } finally { limpiando = false; }
+    }
+    return { publicado, publicar, paraEstudiante, limpiarAbandonadas, limpiarCache: () => cache.clear() };
 }
 
 module.exports = { crear };

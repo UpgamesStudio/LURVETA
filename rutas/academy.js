@@ -331,12 +331,13 @@ function registrar(app, deps) {
     async function evaluacionDe(req, res) {
         const x = await contexto(req, req.params.slug);
         if (!x) { err(res, 404, 'Curso no encontrado'); return null; }
-        let m = x.arbol.modPorClave.get(String(req.params.mod));
+        const vigente = x.arbol.modPorClave.get(String(req.params.mod));
+        let m = vigente;
         const intento = await M.Intento.findOne({ usuario: req.usuario, cursoId: x.curso._id, moduloClave: String(req.params.mod), estado: 'abierto' }).lean();
         if (intento?.evaluacionSnapshot) m = { clave: intento.moduloClave, p: { ...(m?.p || {}), evaluacion: intento.evaluacionSnapshot } };
         if (!m?.p.evaluacion?.preguntas?.length) { err(res, 404, 'Este módulo no tiene evaluación'); return null; }
         if (!x.acceso.tipo) { err(res, 402, 'Las evaluaciones son parte del curso completo', { code: 'BLOQUEADA' }); return null; }
-        return { x, m, ev: m.p.evaluacion };
+        return { x, m, vigente, ev: m.p.evaluacion };
     }
     async function estadoEvaluacion(usuario, cursoId, m, ev) {
         const intentos = await M.Intento.find({ usuario, cursoId, moduloClave: m.clave }).sort({ inicio: -1 }).select('estado inicio expira nota aprobado fueraDeTiempo enviadoEn').lean();
@@ -359,13 +360,15 @@ function registrar(app, deps) {
     app.post('/academy/cursos/:slug/modulos/:mod/evaluacion/iniciar', verificarToken, async (req, res) => {
         try {
             const s = await evaluacionDe(req, res); if (!s) return;
-            const { x, m, ev } = s;
+            const { x, m } = s; let ev = s.ev;
             const base = { usuario: req.usuario, cursoId: x.curso._id, moduloClave: m.clave };
             // Intentos abiertos caducados: se cierran como enviados (sin respuestas = lo que haya)
             const caducados = await M.Intento.find({ ...base, estado: 'abierto', expira: { $lte: new Date(Date.now() - 60e3) } }).lean();
             for (const i of caducados) await cerrarIntento(i, i.respuestas || {}, x.curso, m, true);
             let abierto = await M.Intento.findOne({ ...base, estado: 'abierto' }).lean();
             if (!abierto) {
+                ev = s.vigente?.p.evaluacion;
+                if (!ev?.preguntas?.length) return err(res, 404, 'Este módulo ya no ofrece una evaluación');
                 const st = await estadoEvaluacion(req.usuario, x.curso._id, m, ev);
                 if (st.aprobado && req.body?.mejorar !== true) return err(res, 409, 'Ya aprobaste esta evaluación', { code: 'APROBADA' });
                 if (st.restantes <= 0) return err(res, 409, 'No te quedan intentos para esta evaluación', { code: 'SIN_INTENTOS' });
@@ -578,6 +581,7 @@ function registrar(app, deps) {
     // Reservas de compra interrumpidas: se resuelven solas (entregar si se cobró, liberar si no)
     const t = setInterval(() => compras.recuperar().catch(e => logger.warn(`[academy] recuperar: ${e.message}`)), 60e3);
     t.unref?.();
+    const limpieza = setInterval(() => contenido.limpiarAbandonadas().catch(e => logger.warn('[academy] limpiar generaciones: ' + e.message)), 6 * 3600e3); limpieza.unref?.();
 
     return { compras, contenido, media, alRevertirCompra: tx => compras.alRevertirCompra(tx) };
 }
