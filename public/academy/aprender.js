@@ -477,8 +477,12 @@
     cont.addEventListener('keydown', e => {
       if (!e.target.matches('[data-solucion]')) return;
       const ta = e.target;
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); ta.closest('[data-ejercicio]').querySelector('[data-comprobar-ej]')?.click(); }
-      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && E.d.curso.ejecutor === 'python') { /* Tab conserva navegación accesible; sangría por teclado o botón del editor avanzado. */ }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); ta.closest('[data-ejercicio]').querySelector('[data-comprobar-ej]')?.click(); return; }
+      if (e.key === 'Enter' && !e.shiftKey && E.d.curso.ejecutor === 'python' && !e.ctrlKey && !e.metaKey) {
+        const a = ta.selectionStart, z = ta.selectionEnd, linea = ta.value.slice(ta.value.lastIndexOf('\n', a - 1) + 1, a);
+        const sangria = linea.match(/^[ \t]*/)[0] + (/:\s*$/.test(linea) ? '    ' : '');
+        if (sangria) { e.preventDefault(); ta.setRangeText('\n' + sangria, a, z, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+      }
     });
     cont.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
