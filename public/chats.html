@@ -193,7 +193,7 @@ const S = {
   convs: [], filter: 'todos', q: '',
   contact: null, info: null,        // contacto abierto y su relación
   msgs: new Map(), order: [],        // mensajes por id + orden
-  cursor: 0, pagina: null, pollToken: null, hayMas: false, loadingOlder: false,
+  cursor: 0, pagina: null, pollToken: null, hayMas: false, loadingOlder: false, generacion: 0, enviando: false,
   reply: null, edit: null, pendingImg: null,
   unseenBelow: 0, poll: null, listPoll: null, typingSent: 0,
   hits: [], hitIdx: -1, contactos: null,
@@ -203,6 +203,9 @@ const S = {
   ex: { q: '', etiqueta: '', adultos: false, lista: null, etiquetas: [] },
 };
 const isG = () => S.kind === 'g';
+const capturaChat = () => ({ generacion: S.generacion, contacto: S.contact, tipo: S.kind });
+const chatVigente = c => c.generacion === S.generacion && c.contacto === S.contact && c.tipo === S.kind;
+function invalidarChat() { S.generacion++; S.loadingOlder = false; S.enviando = false; }
 // Rutas de la API según el tipo de conversación abierta
 const EP = {
   msgs: (q = '') => isG() ? `/grupos/${S.contact}/mensajes${q}` : `/chat/mensajes/${encodeURIComponent(S.contact)}${q}`,
@@ -439,9 +442,9 @@ async function openChat(user) {
   user = String(user || '').toLowerCase();
   if (!user || user === ME) return;
   if (S.kind === 'dm' && S.contact === user && !$('chat').classList.contains('hidden')) return;
-  stopPoll(); clearCtx(); closeEmoji(); toggleInSearch(false);
+  stopPoll(); invalidarChat(); clearCtx(); $('inp').value = ''; closeEmoji(); toggleInSearch(false);
   S.kind = 'dm'; S.group = null; S.autores = {}; paintPin(null);
-  S.contact = user; S.info = null; S.msgs.clear(); S.order = []; S.cursor = 0; S.hayMas = false; S.unseenBelow = 0;
+  S.contact = user; const contexto = capturaChat(); S.info = null; S.msgs.clear(); S.order = []; S.cursor = 0; S.hayMas = false; S.unseenBelow = 0;
   $('welcome').classList.add('hidden'); $('chat').classList.remove('hidden'); entrarChat();
   const c = S.convs.find(x => x.contacto === user) || {};
   paintHeader({ usuario: user, avatar: c.avatar, verificadoNivel: c.verificadoNivel, online: c.online });
@@ -455,7 +458,7 @@ async function openChat(user) {
   }
   try {
     const [info, d] = await Promise.all([api(`/chat/contacto/${encodeURIComponent(user)}`), api(`/chat/mensajes/${encodeURIComponent(user)}`)]);
-    if (S.contact !== user) return;
+    if (!chatVigente(contexto)) return;
     S.info = info.contacto; paintHeader(S.info); setLocked(S.info);
     S.cursor = d.cursor; S.hayMas = d.hayMas;
     mergeMsgs(d.mensajes, true);
@@ -464,14 +467,14 @@ async function openChat(user) {
     startPoll();
     if (!isMobile()) $('inp').focus();
   } catch (e) {
-    if (S.contact !== user) return;
+    if (!chatVigente(contexto)) return;
     $('msgs').innerHTML = `<div class="chat-empty"><div class="big">${e.status === 404 ? '🫥' : '📡'}</div>${e.status === 404 ? `@${esc(user)} no existe.` : 'No se pudo abrir el chat.'}<br><br><button class="btn" onclick="S.contact=null;openChat('${esc(user)}')">Reintentar</button></div>`;
     setLocked({ existe: false });
   }
 }
 function closeChat() {
   S.desdeFuera = false;
-  stopPoll(); S.contact = null; S.info = null; S.kind = null; S.group = null; paintPin(null);
+  stopPoll(); invalidarChat(); clearCtx(); $('inp').value = ''; S.contact = null; S.info = null; S.kind = null; S.group = null; paintPin(null);
   $('app').classList.remove('chat-open'); closeOv('ov-ginfo');
   $('chat').classList.add('hidden'); $('welcome').classList.remove('hidden');
   if (location.search) history.replaceState(null, '', location.pathname);
@@ -657,13 +660,15 @@ function jumpTo(id) {
 async function loadOlder() {
   if (S.loadingOlder || !S.order.length) return;
   S.loadingOlder = true;
-  const first = S.msgs.get(S.order[0]);
+  const contexto = capturaChat(), first = S.msgs.get(S.order[0]);
   try {
-    const d = await api(EP.msgs(`?antes=${new Date(first.fecha).getTime()}`));
+    const q = new URLSearchParams({ antes: String(new Date(first.fecha).getTime()), antesId: String(first.id) });
+    const d = await api(EP.msgs(`?${q}`));
+    if (!chatVigente(contexto)) return;
     S.hayMas = d.hayMas; mergeMsgs(d.mensajes); if (d.autores) Object.assign(S.autores, d.autores);
-  } catch (_) { toast('No se pudieron cargar más mensajes'); }
-  S.loadingOlder = false;
-  renderAll(false, 'top');
+    renderAll(false, 'top');
+  } catch (_) { if (chatVigente(contexto)) toast('No se pudieron cargar más mensajes'); }
+  finally { if (chatVigente(contexto)) S.loadingOlder = false; }
 }
 $('msgs').addEventListener('scroll', () => {
   if ($('msgs').scrollTop < 60 && S.hayMas && !S.loadingOlder) loadOlder();
@@ -731,44 +736,45 @@ function onKey(e) {
   if (e.key === 'ArrowUp' && !$('inp').value) { const lm = [...S.order].reverse().map(id => S.msgs.get(id)).find(m => m.de === ME && !m.borrado && m.texto); if (lm) startEdit(lm.id); }
 }
 async function send() {
-  const el = $('inp');
-  const texto = el.value.trim();
-  if (!S.contact || (!texto && !S.pendingImg)) return;
-  const btn = $('send'); btn.disabled = true;
-  // Editar
-  if (S.edit) {
-    const id = S.edit.id;
-    try { const d = await api(EP.msg(id), { method: 'PATCH', body: JSON.stringify({ texto }) }); mergeMsgs([d.mensaje]); renderAll(false); clearCtx(); el.value = ''; onInput(); }
-    catch (e) { toast('❌ ' + e.message); btn.disabled = false; }
-    return;
-  }
-  let imagen = '';
-  if (S.pendingImg) {
-    try { toast('Subiendo imagen…', 1500); imagen = (await api('/chat/imagen', { method: 'POST', body: JSON.stringify({ imagen: S.pendingImg }) })).url; }
-    catch (e) { toast('❌ ' + e.message); btn.disabled = false; return; }
-  }
-  const replyTo = S.reply ? S.reply.id : undefined;
-  const tmpId = 'tmp' + Date.now();
-  btn.classList.remove('fire'); void btn.offsetWidth; btn.classList.add('fire');
-  S.nuevos = new Set([tmpId]);
-  mergeMsgs([{ id: tmpId, de: ME, para: S.contact, texto, imagen, leido: false, fecha: new Date().toISOString(), replyTo: S.reply ? { id: S.reply.id, de: S.reply.de, texto: S.reply.texto, imagen: !!S.reply.imagen } : null, reacciones: [] }]);
-  renderAll(true);
-  el.value = ''; clearCtx(); onInput();
-  try { sessionStorage.removeItem('ugc_draft_' + S.contact); } catch (_) {}
+  const el = $('inp'), texto = el.value.trim(), contexto = capturaChat();
+  if (!contexto.contacto || S.enviando || (!texto && !S.pendingImg)) return;
+  const btn = $('send'), pendiente = S.pendingImg, reply = S.reply, edit = S.edit;
+  const destino = contexto.contacto, grupo = contexto.tipo === 'g';
+  S.enviando = true; btn.disabled = true;
+  let tmpId = null;
   try {
-    const d = isG() ? await api(`/grupos/${S.contact}/mensajes`, { method: 'POST', body: JSON.stringify({ texto, imagen, replyTo }) })
-      : await api('/chat/enviar', { method: 'POST', body: JSON.stringify({ para: S.contact, texto, imagen, replyTo }) });
+    if (edit) {
+      const d = await api(EP.msg(edit.id), { method: 'PATCH', body: JSON.stringify({ texto }) });
+      if (!chatVigente(contexto)) return;
+      mergeMsgs([d.mensaje]); renderAll(false); clearCtx(); el.value = ''; onInput(); return;
+    }
+    let imagen = '';
+    if (pendiente) {
+      toast('Subiendo imagen…', 1500);
+      imagen = (await api('/chat/imagen', { method: 'POST', body: JSON.stringify({ imagen: pendiente }) })).url;
+      if (!chatVigente(contexto)) return; // Nunca enviar a una conversación distinta tras una subida.
+    }
+    if (!chatVigente(contexto)) return;
+    tmpId = 'tmp' + Date.now();
+    btn.classList.remove('fire'); void btn.offsetWidth; btn.classList.add('fire');
+    S.nuevos = new Set([tmpId]);
+    mergeMsgs([{ id: tmpId, de: ME, para: destino, texto, imagen, leido: false, fecha: new Date().toISOString(), replyTo: reply ? { id: reply.id, de: reply.de, texto: reply.texto, imagen: !!reply.imagen } : null, reacciones: [] }]);
+    renderAll(true); el.value = ''; clearCtx(); onInput();
+    try { sessionStorage.removeItem('ugc_draft_' + destino); } catch (_) {}
+    const d = grupo ? await api(`/grupos/${encodeURIComponent(destino)}/mensajes`, { method: 'POST', body: JSON.stringify({ texto, imagen, replyTo: reply?.id }) })
+      : await api('/chat/enviar', { method: 'POST', body: JSON.stringify({ para: destino, texto, imagen, replyTo: reply?.id }) });
+    if (!chatVigente(contexto)) return;
     S.msgs.delete(tmpId); S.order = S.order.filter(x => x !== tmpId);
     mergeMsgs([d.mensaje]); renderAll(true);
-    if (isG()) { const g = S.grupos.find(x => x.id === S.contact); if (g) { g.ultimo = { de: ME, texto, imagen: !!imagen, fecha: d.mensaje.fecha }; g.actividad = d.mensaje.fecha; } }
+    if (grupo) { const g = S.grupos.find(x => x.id === destino); if (g) { g.ultimo = { de: ME, texto, imagen: !!imagen, fecha: d.mensaje.fecha }; g.actividad = d.mensaje.fecha; } }
     else upsertConvPreview(d.mensaje);
   } catch (e) {
-    S.msgs.delete(tmpId); S.order = S.order.filter(x => x !== tmpId); renderAll(false);
-    el.value = texto; onInput();
-    toast('❌ ' + e.message);
+    if (!chatVigente(contexto)) return;
+    if (tmpId) { S.msgs.delete(tmpId); S.order = S.order.filter(x => x !== tmpId); renderAll(false); }
+    if (!el.value) el.value = texto;
+    onInput(); toast('❌ ' + e.message);
     if (['NO_MUTUO', 'BLOQUEADO', 'YO_BLOQUEO', 'SOLO_ADMINS', 'NO_MIEMBRO', 'RESTRINGIDO'].includes(e.code)) refreshInfo();
-  }
-  btn.disabled = !el.value.trim();
+  } finally { if (chatVigente(contexto)) { S.enviando = false; btn.disabled = !el.value.trim() && !S.pendingImg; } }
 }
 function upsertConvPreview(m) {
   let c = S.convs.find(x => x.contacto === S.contact);
@@ -827,7 +833,8 @@ function openMsgMenu(id) {
 }
 async function react(id, e) {
   const m = S.msgs.get(String(id)); if (!m || m.borrado || String(id).startsWith('tmp')) return;
-  try { const d = await api(EP.react(id), { method: 'POST', body: JSON.stringify({ emoji: e }) }); mergeMsgs([d.mensaje]); renderAll(false); }
+  const contexto = capturaChat();
+  try { const d = await api(EP.react(id), { method: 'POST', body: JSON.stringify({ emoji: e }) }); if (!chatVigente(contexto)) return; mergeMsgs([d.mensaje]); renderAll(false); }
   catch (err) { toast('❌ ' + err.message); }
 }
 async function copiar(id) {
@@ -835,11 +842,14 @@ async function copiar(id) {
   try { await navigator.clipboard.writeText(m.texto); toast('Texto copiado'); } catch (_) { toast('No se pudo copiar'); }
 }
 function borrar(id, modo) {
+  const contexto = capturaChat();
   confirmar('🗑️', isG() ? '¿Eliminar el mensaje?' : modo === 'todos' ? '¿Eliminar para todos?' : '¿Eliminar para ti?',
     isG() ? 'Desaparecerá para todos los miembros del grupo.' : modo === 'todos' ? 'El mensaje desaparecerá también para la otra persona.' : 'Solo se borrará en tu chat; la otra persona lo seguirá viendo.',
     'Eliminar', async () => {
       try {
+        if (!chatVigente(contexto)) return;
         const d = await api(isG() ? EP.msg(id) : `/chat/mensaje/${id}?modo=${modo}`, { method: 'DELETE' });
+        if (!chatVigente(contexto)) return;
         if (modo === 'todos' && d.mensaje) mergeMsgs([d.mensaje]);
         else { S.msgs.delete(String(id)); S.order = S.order.filter(x => x !== String(id)); }
         renderAll(false);
@@ -1089,9 +1099,9 @@ function filtroEx(t) { S.ex.etiqueta = t; loadExplore(); }
 async function openGroup(id) {
   if (!id) return;
   if (isG() && S.contact === id && !$('chat').classList.contains('hidden')) return;
-  stopPoll(); clearCtx(); closeEmoji(); toggleInSearch(false);
+  stopPoll(); invalidarChat(); clearCtx(); $('inp').value = ''; closeEmoji(); toggleInSearch(false);
   ['ov-join', 'ov-ginfo'].forEach(closeOv);
-  S.kind = 'g'; S.contact = id; S.info = null; S.group = S.grupos.find(g => g.id === id) || null; S.autores = {};
+  S.kind = 'g'; S.contact = id; const contexto = capturaChat(); S.info = null; S.group = S.grupos.find(g => g.id === id) || null; S.autores = {};
   S.msgs.clear(); S.order = []; S.cursor = 0; S.hayMas = false; S.unseenBelow = 0;
   $('welcome').classList.add('hidden'); $('chat').classList.remove('hidden'); entrarChat();
   if (S.group) paintGroupHeader(S.group);
@@ -1106,18 +1116,18 @@ async function openGroup(id) {
   }
   try {
     const info = await api(`/grupos/${id}`);
-    if (S.contact !== id) return;
+    if (!chatVigente(contexto)) return;
     S.group = info.grupo; paintGroupHeader(S.group); setLockedG(S.group);
     if (!S.group.soyMiembro) { $('msgs').innerHTML = `<div class="chat-empty"><div class="big">🛰️</div>Aún no eres miembro de <b>${esc(S.group.nombre)}</b>.</div>`; return; }
     const d = await api(EP.msgs());
-    if (S.contact !== id) return;
+    if (!chatVigente(contexto)) return;
     S.cursor = d.cursor; S.hayMas = d.hayMas; Object.assign(S.autores, d.autores || {}); paintPin(d.fijado);
     mergeMsgs(d.mensajes); renderAll(true);
     const g = S.grupos.find(x => x.id === id); if (g) { g.noLeidos = 0; paintTotals(); renderGroups(); }
     startPoll();
     if (!isMobile()) $('inp').focus();
   } catch (e) {
-    if (S.contact !== id) return;
+    if (!chatVigente(contexto)) return;
     $('msgs').innerHTML = `<div class="chat-empty"><div class="big">${e.status === 404 ? '🫥' : e.code === 'PRIVADO' ? '🔒' : '📡'}</div>${esc(e.message)}<br><br><button class="btn" onclick="S.contact=null;openGroup('${id}')">Reintentar</button></div>`;
     setLockedG({ soyMiembro: false, error: true });
   }
@@ -1145,11 +1155,13 @@ function paintPin(f) {
   $('pin-x').classList.toggle('hidden', !soyAdminG());
 }
 async function fijar(id) {
-  try { const d = await api(`/grupos/${S.contact}/mensajes/${id}/fijar`, { method: 'POST', body: '{}' }); paintPin(d.fijado); toast('📌 Mensaje fijado'); pollMsgs(); } catch (e) { toast('❌ ' + e.message); }
+  const contexto = capturaChat();
+  try { const d = await api(`/grupos/${S.contact}/mensajes/${id}/fijar`, { method: 'POST', body: '{}' }); if (!chatVigente(contexto)) return; paintPin(d.fijado); toast('📌 Mensaje fijado'); pollMsgs(); } catch (e) { toast('❌ ' + e.message); }
 }
 async function desfijar() {
   if (!S.fijado) return;
-  try { await api(`/grupos/${S.contact}/mensajes/${S.fijado.id}/fijar`, { method: 'POST', body: JSON.stringify({ quitar: true }) }); paintPin(null); } catch (e) { toast('❌ ' + e.message); }
+  const contexto = capturaChat();
+  try { await api(`/grupos/${S.contact}/mensajes/${S.fijado.id}/fijar`, { method: 'POST', body: JSON.stringify({ quitar: true }) }); if (!chatVigente(contexto)) return; paintPin(null); } catch (e) { toast('❌ ' + e.message); }
 }
 
 /* Crear / editar */

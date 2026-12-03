@@ -106,8 +106,8 @@ app.get('/chat/mensajes/:otroUsuario', verificarToken, async (req, res) => {
             const lote = await SyncChat.cambios(Mensaje, base, req.query, cursor);
             mensajes = lote.mensajes; cursor = lote.cursor; pagina = lote.pagina;
         } else {
-            const f = antes ? { ...base, fecha: { $lt: new Date(antes) } } : base;
-            const filas = await Mensaje.find(f).sort({ fecha: -1 }).limit(CHAT_PAGINA + 1).lean();
+            const f = SyncChat.historial(base, antes, req.query.antesId);
+            const filas = await Mensaje.find(f).sort({ fecha: -1, _id: -1 }).limit(CHAT_PAGINA + 1).lean();
             hayMas = filas.length > CHAT_PAGINA;
             mensajes = filas.slice(0, CHAT_PAGINA).reverse();
         }

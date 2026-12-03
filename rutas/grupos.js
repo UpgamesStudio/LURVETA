@@ -290,8 +290,8 @@ function registrar(app, deps) {
                 // El grupo pasa al admin más antiguo; si no hay, al miembro más antiguo
                 const nuevo = quedan.filter(m => m.rol === 'admin').sort((a, b) => a.desde - b.desde)[0] || quedan.sort((a, b) => a.desde - b.desde)[0];
                 set.dueno = nuevo.u;
-                await Grupo.updateOne({ _id: g._id }, { $pull: { miembros: { u: req.usuario } }, $inc: { nMiembros: -1 }, $set: set });
-                await Grupo.updateOne({ _id: g._id, 'miembros.u': nuevo.u }, { $set: { 'miembros.$.rol': 'dueno' } });
+                const r = await Grupo.updateOne({ _id: g._id, dueno: req.usuario, 'miembros.u': nuevo.u }, [{ $set: { dueno: nuevo.u, miembros: { $map: { input: { $filter: { input: '$miembros', as: 'm', cond: { $ne: ['$$m.u', req.usuario] } } }, as: 'm', in: { $cond: [{ $eq: ['$$m.u', nuevo.u] }, { $mergeObjects: ['$$m', { rol: 'dueno' }] }, '$$m'] } } }, nMiembros: { $subtract: ['$nMiembros', 1] } } }]);
+                if (!r.matchedCount) return err(res, 409, 'La propiedad del grupo cambió');
                 await sistema(g, `@${req.usuario} salió. Ahora @${nuevo.u} es el dueño`);
             } else {
                 await Grupo.updateOne({ _id: g._id }, { $pull: { miembros: { u: req.usuario } }, $inc: { nMiembros: -1 } });
@@ -334,8 +334,8 @@ function registrar(app, deps) {
                 if (yoRol !== 'dueno') return err(res, 403, 'Solo el dueño nombra administradores');
                 if (!suRol) return err(res, 404, 'Esa persona no está en el grupo');
                 if (acc === 'dueno') {
-                    await Grupo.updateOne({ _id: g._id, 'miembros.u': obj }, { $set: { 'miembros.$.rol': 'dueno', dueno: obj } });
-                    await Grupo.updateOne({ _id: g._id, 'miembros.u': req.usuario }, { $set: { 'miembros.$.rol': 'admin' } });
+                    const r = await Grupo.updateOne({ _id: g._id, dueno: req.usuario, 'miembros.u': obj }, { $set: { 'miembros.$[nuevo].rol': 'dueno', 'miembros.$[anterior].rol': 'admin', dueno: obj } }, { arrayFilters: [{ 'nuevo.u': obj }, { 'anterior.u': req.usuario }] });
+                    if (!r.matchedCount) return err(res, 409, 'La propiedad del grupo cambió. Actualiza e inténtalo de nuevo');
                     await sistema(g, `@${req.usuario} le pasó el grupo a @${obj}`);
                 } else {
                     await Grupo.updateOne({ _id: g._id, 'miembros.u': obj }, { $set: { 'miembros.$.rol': acc } });
@@ -364,8 +364,8 @@ function registrar(app, deps) {
                 const lote = await SyncChat.cambios(GMensaje, { grupo: g._id }, req.query, cursor);
                 mensajes = lote.mensajes; cursor = lote.cursor; pagina = lote.pagina;
             } else {
-                const f = antes ? { grupo: g._id, fecha: { $lt: new Date(antes) } } : { grupo: g._id };
-                const filas = await GMensaje.find(f).sort({ fecha: -1 }).limit(PAGINA + 1).lean();
+                const f = SyncChat.historial({ grupo: g._id }, antes, req.query.antesId);
+                const filas = await GMensaje.find(f).sort({ fecha: -1, _id: -1 }).limit(PAGINA + 1).lean();
                 hayMas = filas.length > PAGINA;
                 mensajes = filas.slice(0, PAGINA).reverse();
             }
