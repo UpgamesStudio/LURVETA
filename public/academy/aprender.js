@@ -30,6 +30,7 @@
   function salir() {
     if (!E) return;
     guardarPos(true);
+    E.editor?.guardar();
     E.rep?.destruir();
     window.AcademyEjecutor?.cancelar();
     E.limpiezas.forEach(f => f());
@@ -444,17 +445,18 @@
         const f = b.formato;
         const campo = f === 'opcion' || f === 'multiple'
           ? `<div class="ac-opc">${b.opciones.map(o => `<label><input type="${f === 'multiple' ? 'checkbox' : 'radio'}" name="p-${esc(b.id)}" value="${esc(o.id)}"><span>${T.enLinea(o.texto)}</span></label>`).join('')}</div>`
-          : f === 'salida' || f === 'codigo' ? `<textarea class="ac-resp" name="p-${esc(b.id)}" spellcheck="false" placeholder="${f === 'salida' ? 'Lo que imprime el programa' : 'Tu respuesta'}"></textarea>` : `<input class="ac-resp" name="p-${esc(b.id)}" autocomplete="off"${f === 'numero' ? ' inputmode="decimal"' : ''}>`;
+          : f === 'salida' || f === 'codigo' ? `<textarea class="ac-resp" id="ac-r-${esc(b.id)}" name="p-${esc(b.id)}" spellcheck="false" placeholder="${f === 'salida' ? 'Lo que imprime el programa' : 'Tu respuesta'}"></textarea>` : `<input class="ac-resp" id="ac-r-${esc(b.id)}" name="p-${esc(b.id)}" autocomplete="off"${f === 'numero' ? ' inputmode="decimal"' : ''}>`;
         return `<section class="ac-ej" data-pregunta="${esc(b.id)}" data-formato="${esc(f)}"><div class="ac-ej-h"><span class="tipo">Comprueba</span><h3>${r === true ? 'Respondida ✓' : 'Pregunta'}</h3></div>
-          <div class="ac-ej-b"><div>${T.markdown(b.enunciado)}</div>${b.codigo ? `<pre class="ac-code"><code>${T.resaltar(b.codigo, b.lenguaje || c.lenguaje)}</code></pre>` : ''}${campo}
+          <div class="ac-ej-b"><div>${T.markdown(b.enunciado)}</div>${b.codigo ? `<pre class="ac-code"><code>${T.resaltar(b.codigo, b.lenguaje || c.lenguaje)}</code></pre>` : ''}${f === 'opcion' || f === 'multiple' ? `<p class="ac-respuesta-guia">${f === 'multiple' ? 'Selecciona todas las opciones correctas.' : 'Selecciona una respuesta.'}</p>` : `<label class="ac-respuesta-guia" for="ac-r-${esc(b.id)}">${f === 'salida' ? 'Escribe la salida del programa, una línea por cada línea impresa. No escribas el código.' : f === 'codigo' ? 'Escribe tu código aquí.' : 'Escribe tu respuesta aquí.'}</label>`}${campo}
           <div class="acciones">${E.d.sesionIniciada ? `<button class="ac-btn sm pri" type="button" data-comprobar>Comprobar</button>` : `<a class="ac-btn sm" href="${App().loginURL()}">Entra para comprobar</a>`}</div><div class="fb" aria-live="polite"></div></div></section>`;
       }
       case 'ejercicio': {
         const hecho = E.d.progreso?.ejercicios?.[b.id];
         return `<section class="ac-ej" data-ejercicio="${esc(b.id)}"><div class="ac-ej-h"><span class="tipo">Ejercicio</span><h3>${esc(b.titulo || 'Practica')}</h3>${hecho ? `<span class="ac-chip ok">${I('ok')} Superado</span>` : ''}</div>
           <div class="ac-ej-b"><div>${T.markdown(b.enunciado)}</div>
-          ${b.pruebas?.length ? `<ul class="ac-pruebas" data-lista>${b.pruebas.map((p, k) => `<li data-k="${k}">${I('circulo')}<span>${esc(p.nombre || `Prueba ${k + 1}`)}${p.entrada ? ` · entrada: <code>${esc(p.entrada.replace(/\n/g, '⏎'))}</code>` : ''}</span></li>`).join('')}</ul>` : ''}
-          <div class="acciones"><button class="ac-btn sm pri" type="button" data-abrir-ej>${ic('codigo')} Abrir en el editor</button><button class="ac-btn sm" type="button" data-comprobar-ej>Comprobar</button>${b.pistas?.length ? `<button class="ac-btn sm" type="button" data-pista>${ic('pista')} Pista</button>` : ''}<button class="ac-btn sm txt" type="button" data-pista-nexus>${ic('nexus')} Pista de NEXUS</button></div>
+          ${c.ejecutor ? `<div class="ac-respuesta-directa"><label for="ac-sol-${esc(b.id)}">Tu solución · ${esc(b.lenguaje || c.ejecutor)}</label><p>Escribe el programa aquí. Los datos de las pruebas se introducen automáticamente al comprobar.</p><textarea id="ac-sol-${esc(b.id)}" data-solucion spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Escribe tu código para ${esc(b.titulo || 'este ejercicio')}">${esc(leerLS(claveCodigo(b.id)) ?? b.inicial ?? '')}</textarea></div>` : ''}
+          ${b.pruebas?.length ? `<details class="ac-casos" open><summary>Casos de prueba (${b.pruebas.length})</summary><ul class="ac-pruebas" data-lista>${b.pruebas.map((p, k) => `<li data-k="${k}">${I('circulo')}<span>${esc(p.nombre || `Prueba ${k + 1}`)}${p.entrada ? `<span class="ac-caso-label">Datos de entrada automáticos</span><pre>${esc(p.entrada)}</pre>` : '<span class="ac-caso-label">Sin datos de entrada</span>'}</span></li>`).join('')}</ul></details>` : ''}
+          <div class="acciones"><button class="ac-btn sm pri" type="button" data-comprobar-ej>${I('okc')} Comprobar mi solución</button><button class="ac-btn sm" type="button" data-abrir-ej>${ic('codigo')} Editor avanzado</button>${b.pistas?.length ? `<button class="ac-btn sm" type="button" data-pista>${ic('pista')} Pista</button>` : ''}<button class="ac-btn sm txt" type="button" data-pista-nexus>${ic('nexus')} Pista de NEXUS</button></div>
           <div class="fb" aria-live="polite"></div><p class="ac-muted" style="font-size:12px">Práctica: se comprueba en tu navegador y cuenta para tu progreso. Las evaluaciones del módulo se corrigen en el servidor.</p></div></section>`;
       }
     }
@@ -464,6 +466,20 @@
 
   function enlazarBloques() {
     const cont = $('#ac-bloques');
+    cont.addEventListener('input', e => {
+      const campo = e.target.closest('[data-solucion]'); if (!campo || !E.editor) return;
+      const b = bloquePor(campo.closest('[data-ejercicio]').dataset.ejercicio, 'ejercicio');
+      if (!b) return;
+      if (E.editor.ejercicio() !== b.id) activarEjercicio(b, true, campo.value);
+      else E.editor.actualizar(campo.value);
+      guardarLS(claveCodigo(b.id), campo.value);
+    });
+    cont.addEventListener('keydown', e => {
+      if (!e.target.matches('[data-solucion]')) return;
+      const ta = e.target;
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); ta.closest('[data-ejercicio]').querySelector('[data-comprobar-ej]')?.click(); }
+      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && E.d.curso.ejecutor === 'python') { /* Tab conserva navegación accesible; sangría por teclado o botón del editor avanzado. */ }
+    });
     cont.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
       const s = E.d.sesion;
@@ -483,10 +499,12 @@
         const b = bloquePor(pq.dataset.pregunta, 'pregunta'), els = $$(`[name="p-${CSS.escape(b.id)}"]`, pq);
         const valor = b.formato === 'multiple' ? els.filter(x => x.checked).map(x => x.value) : els[0]?.type === 'radio' ? (els.find(x => x.checked)?.value || '') : els[0]?.value || '';
         if (!String(valor).trim()) { App().toast(b.formato === 'opcion' || b.formato === 'multiple' ? 'Elige una respuesta' : 'Escribe tu respuesta', true); return; }
-        pq._intentos = (pq._intentos || 0) + 1;
+        const yo = E, intento = (pq._intentos || 0) + 1;
         t.disabled = true;
         try {
-          const r = await App().api(`/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/preguntas/${encodeURIComponent(b.id)}`, { method: 'POST', body: { valor, rendirse: pq._intentos >= 3 } });
+          const r = await App().api(`/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/preguntas/${encodeURIComponent(b.id)}`, { method: 'POST', body: { valor, rendirse: intento >= 3 } });
+          if (E !== yo) return;
+          pq._intentos = intento;
           pq.querySelector('.fb').innerHTML = r.revision ? '<div class="ac-fb">La revisa el equipo.</div>' : `<div class="ac-fb ${r.correcta ? 'bien' : 'mal'}">${r.correcta ? '¡Correcto!' : pq._intentos >= 3 ? 'Esta era difícil. Mira la explicación:' : `Todavía no (intento ${pq._intentos} de 3). Relee el enunciado con calma.`}${r.explicacion ? `<div style="margin-top:6px">${T.markdown(r.explicacion)}</div>` : ''}${!r.correcta ? `<button class="ac-btn sm txt" type="button" data-razonar style="margin-top:6px">${ic('nexus')} Ayúdame a razonarla</button>` : ''}</div>`;
           if (r.correcta) {
             pq.querySelector('h3').textContent = 'Respondida ✓';
@@ -494,28 +512,39 @@
             if (E.d.progreso) E.d.progreso.preguntas = { ...(E.d.progreso.preguntas || {}), [b.id]: true };
             marcarResuelto(pq, 'pregunta', primera);
           } else if (!reduce) { pq.classList.remove('ac-sacude'); void pq.offsetWidth; pq.classList.add('ac-sacude'); }
-        } catch (err) { App().toast(err.message, true); }
-        t.disabled = false;
+        } catch (err) { if (E === yo) App().toast(err.message, true); }
+        finally { t.disabled = false; }
       }
     });
   }
   function claveCodigo(ejId) { return `ac_cod:${E.slug}:${E.clave}:${ejId || 'libre'}`; }
-  function activarEjercicio(b, silencioso) {
+  function campoSolucion(id) { return $(`[data-ejercicio="${CSS.escape(id)}"] [data-solucion]`); }
+  function activarEjercicio(b, silencioso, valor) {
     if (E.editor?.ejercicio() === b.id) { E.ejActivo = b; if (!silencioso) { mostrarBanco('codigo'); E.editor.foco(); } return; }
-    E.editor?.poner(E.editor.valor(), E.editor.ejercicio());   // vacía el guardado pendiente antes de cambiar de ejercicio
+    E.editor?.guardar();
     E.ejActivo = b;
     const previo = leerLS(claveCodigo(b.id));
-    E.editor?.poner(previo ?? b.inicial ?? '', b.id);
+    E.editor?.poner(valor ?? campoSolucion(b.id)?.value ?? previo ?? b.inicial ?? '', b.id);
     E.editor?.titulo(b.titulo || 'Ejercicio');
     if (!silencioso) { mostrarBanco('codigo'); E.editor?.foco(); }
+  }
+  // La normalización conserva mayúsculas, contenido y espacios internos.
+  function compararPractica(p, salida) {
+    const real = norm(salida);
+    const contiene = !!p.contiene && !p.salida;
+    const esperada = norm(contiene ? p.contiene : p.salida);
+    return { real, esperada, contiene, pasa: contiene ? real.includes(esperada) : typeof p.salida === 'string' ? real === esperada : true };
   }
   async function comprobarEjercicio(b, el) {
     const yo = E;
     if (!yo.editor || yo.comprobando || yo.ejecutando || yo.editor.ejercicio() !== b.id) return;
-    const codigo = yo.editor.valor(), lista = el.querySelector('[data-lista]'), fb = el.querySelector('.fb');
+    const campo = el.querySelector('[data-solucion]');
+    const codigo = campo?.value ?? yo.editor.valor(), lista = el.querySelector('[data-lista]'), fb = el.querySelector('.fb');
     const lenguaje = b.lenguaje || E.d.curso.ejecutor;
     if (!b.pruebas?.length) { fb.innerHTML = '<div class="ac-fb">Este ejercicio no tiene pruebas automáticas: ejecútalo y revisa el resultado.</div>'; return; }
+    if (!codigo.trim() || codigo === b.inicial && !codigo.split('\n').some(l => l.trim() && !l.trim().startsWith('#'))) { fb.textContent = 'Escribe tu solución en el campo Tu solución antes de comprobar.'; campo?.focus(); return; }
     yo.comprobando = true; yo.ultimoError = ''; yo.ultimoCodigo = codigo;
+    if (campo) campo.readOnly = true;
     const btn = el.querySelector('[data-comprobar-ej]'); if (btn) btn.disabled = true;
     const run = $('[data-run]'); if (run) run.disabled = true;
     fb.innerHTML = '<div class="ac-fb">Comprobando…</div>';
@@ -532,10 +561,13 @@
         const r = await window.AcademyEjecutor.ejecutar({ lenguaje, codigo, entrada: p.entrada });
         if (E !== yo) return;
         if (r.cancelado) { fb.textContent = 'Comprobación interrumpida. Inténtalo de nuevo.'; return; }
-        if (r.error) { detalle = `<code>${esc(r.error.split('\n').slice(-2).join('\n'))}</code>`; E.ultimoError = r.error; }
-        else if (typeof p.salida === 'string') { pasa = norm(r.salida) === norm(p.salida); if (!pasa) detalle = `Se esperaba <code>${esc(p.salida)}</code> y salió <code>${esc(norm(r.salida) || '(nada)')}</code>`; }
-        else if (p.contiene) { pasa = r.salida.includes(p.contiene); if (!pasa) detalle = `La salida debe incluir <code>${esc(p.contiene)}</code>`; }
-        else pasa = true;
+        if (r.entorno) { fb.textContent = 'El entorno de ejecución no está disponible. Tu respuesta no se ha calificado. Reintenta cuando se cargue Python o revisa tu conexión.'; return; }
+        if (r.error) { detalle = `<span class="ac-caso-label">Error al ejecutar</span><pre>${esc(r.error.split('\n').slice(-2).join('\n'))}</pre>`; E.ultimoError = r.error; }
+        else {
+          const resultado = compararPractica(p, r.salida);
+          pasa = resultado.pasa;
+          detalle = `<div class="ac-comparacion"><div><span class="ac-caso-label">${resultado.contiene ? 'Debe contener' : 'Salida esperada'}</span><pre>${esc(resultado.esperada || '(sin salida)')}</pre></div><div><span class="ac-caso-label">Tu salida</span><pre>${esc(resultado.real || '(sin salida)')}</pre></div></div>`;
+        }
       }
       if (pasa) bien++;
       if (li) { li.className = pasa ? 'bien' : 'mal'; li.querySelector('svg').outerHTML = pasa ? I('okc') : I('alerta'); const sp = li.querySelector('span'); if (sp) { sp.querySelector('[data-resultado-prueba]')?.remove(); if (detalle) sp.insertAdjacentHTML('beforeend', `<span data-resultado-prueba style="display:block">${detalle}</span>`); } }
@@ -555,7 +587,7 @@
     } else if ($('#ac-banco.hoja')) App().toast(`${bien} de ${b.pruebas.length} pruebas superadas`, true);
     if (todo && !el.querySelector('.ac-ej-h .ac-chip')) el.querySelector('.ac-ej-h').insertAdjacentHTML('beforeend', `<span class="ac-chip ok">${I('ok')} Superado</span>`);
     } catch (err) { if (E === yo) fb.textContent = 'No se pudo comprobar: ' + err.message; }
-    finally { yo.comprobando = false; if (btn) btn.disabled = false; if (run) run.disabled = false; }
+    finally { yo.comprobando = false; if (campo) campo.readOnly = false; if (btn) btn.disabled = false; if (run) run.disabled = false; }
   }
 
   // ── Reproductor (animación por código + narración + subtítulos + transcripción) ──
@@ -764,7 +796,8 @@
       ta.style.height = pre.parentElement.offsetHeight + 'px'; ta.style.width = Math.max(capa.clientWidth, pre.parentElement.scrollWidth) + 'px';
     };
     let guardT;
-    ta.addEventListener('input', () => { pintar(); clearTimeout(guardT); guardT = setTimeout(() => { guardT = 0; guardarLS(claveCodigo(ejId), ta.value); alCambiar?.(); }, 400); });
+    const guardar = () => { if (guardT) { clearTimeout(guardT); guardT = 0; guardarLS(claveCodigo(ejId), ta.value); } };
+    ta.addEventListener('input', () => { pintar(); alCambiar?.(ta.value, ejId); clearTimeout(guardT); guardT = setTimeout(() => { guardT = 0; guardarLS(claveCodigo(ejId), ta.value); }, 400); });
     ta.addEventListener('keydown', e => {
       if (e.key === 'Escape') { trampaTab = false; return; }
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); host.dispatchEvent(new CustomEvent('ejecutar')); return; }
@@ -790,11 +823,13 @@
       valor: () => ta.value,
       poner: (codigo, id) => {
         // Guarda YA lo pendiente del ejercicio anterior: si no, el guardado diferido lo escribiría con el id nuevo
-        if (guardT) { clearTimeout(guardT); guardT = 0; guardarLS(claveCodigo(ejId), ta.value); }
-        ejId = id; ta.value = codigo || ''; pintar(); host.closest('.ac-editor-zona')?.querySelector('.ac-editor')?.scrollTo(0, 0);
+        guardar();
+        ejId = id; ta.value = codigo || ''; pintar(); alCambiar?.(ta.value, ejId); host.closest('.ac-editor-zona')?.querySelector('.ac-editor')?.scrollTo(0, 0);
       },
+      actualizar: codigo => { guardar(); ta.value = codigo; pintar(); },
+      guardar,
       foco: () => ta.focus({ preventScroll: true }),
-      titulo: () => {},
+      titulo: titulo => { const t = host.closest('.ac-editor-zona')?.querySelector('#ac-ed-tit'); if (t) t.textContent = titulo; },
       ejercicio: () => ejId,
     };
   }
@@ -811,10 +846,10 @@
           <div id="ac-ed" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
         ${web ? `<iframe class="ac-previa" id="ac-previa" title="Vista previa (aislada)"></iframe>`
           : `<div class="ac-consola"><div class="ac-consola-h">Consola<span class="esp"></span><button type="button" data-limpiar>Limpiar</button><button type="button" data-ayuda-error hidden>${ic('nexus')} Explicar error</button></div><pre id="ac-out" aria-live="polite"><span class="info">Pulsa Ejecutar (Ctrl+Enter). Tu código corre aislado en tu navegador.</span></pre>
-          <div class="ac-entrada"><label for="ac-stdin">Entrada</label><textarea id="ac-stdin" rows="1" placeholder="Una línea por cada input()" spellcheck="false"></textarea></div></div>`}
+          <div class="ac-entrada"><label for="ac-stdin">Datos para ejecución manual (no es tu respuesta)</label><textarea id="ac-stdin" rows="1" placeholder="Una línea por cada input()" spellcheck="false"></textarea></div></div>`}
       </div>
       <div class="vista" data-v="nexus" hidden></div>`;
-    const ed = E.editor = editor(host.querySelector('#ac-ed'), ejecutor);
+    const ed = E.editor = editor(host.querySelector('#ac-ed'), ejecutor, (codigo, id) => { if (id) { const campo = campoSolucion(id); if (campo && campo.value !== codigo) campo.value = codigo; } });
     const out = host.querySelector('#ac-out'), motor = host.querySelector('#ac-motor'), bRun = host.querySelector('[data-run]');
     const primerCodigo = E.d.sesion.bloques.find(b => b.tipo === 'codigo' && (b.ejecutable || true));
     const guardado = leerLS(claveCodigo(null));
