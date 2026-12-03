@@ -85,11 +85,11 @@ function crear({ M, media, logger = console }) {
     }
 
     /** Sesión lista para el navegador: sin respuestas y con archivos como URLs firmadas que caducan. */
-    function paraEstudiante(l, { usuario, api }) {
+    function paraEstudiante(l, { usuario, api, vinculo = '' }) {
         const p = JSON.parse(JSON.stringify(l.p));
         const firmar = ref => {
             const m = /^media:([a-f\d]{24})$/i.exec(ref || '');
-            return m ? `${api}/academy/media/${m[1]}?t=${encodeURIComponent(media.token(m[1], usuario))}` : '';
+            return m ? `${api}/academy/media/${m[1]}?t=${encodeURIComponent(media.token(m[1], usuario, vinculo))}` : '';
         };
         if (p.narracion) { p.narracion.audio = firmar(p.narracion.audio); p.narracion.subtitulos = firmar(p.narracion.subtitulos); }
         if (p.animacion?.tipo === 'video') p.animacion.video = firmar(p.animacion.video);

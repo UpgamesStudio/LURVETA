@@ -41,8 +41,8 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
     const firmarTexto = s => crypto.createHmac('sha256', clave).update(s).digest('base64url');
 
     /** Token de acceso a un archivo para un usuario (o 'anon' en sesiones gratuitas sin cuenta). */
-    function token(mediaId, usuario) {
-        const carga = b64(JSON.stringify({ m: String(mediaId), u: usuario || 'anon', e: Date.now() + minutos * 60e3 }));
+    function token(mediaId, usuario, vinculo = '') {
+        const carga = b64(JSON.stringify({ m: String(mediaId), u: usuario || 'anon', b: vinculo, e: Date.now() + minutos * 60e3 }));
         return `${carga}.${firmarTexto(carga)}`;
     }
     function leerToken(t) {
@@ -51,6 +51,32 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
         const a = Buffer.from(firmarTexto(carga)), b = Buffer.from(firma);
         if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
         try { const d = JSON.parse(Buffer.from(carga, 'base64url').toString()); return d.e > Date.now() ? d : null; } catch (_) { return null; }
+    }
+
+    // Los recursos de pago se ligan a una cookie HttpOnly del navegador que obtuvo
+    // la sesión. Las sesiones gratuitas conservan URLs transferibles por diseño.
+    const cookieNombre = req => req.secure ? '__Host-lurveta_media' : 'lurveta_media';
+    const cookie = req => String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith(cookieNombre(req) + '='))?.split('=')[1] || '';
+    function vincular(req, res, usuario) {
+        const anterior = cookie(req);
+        const d = leerToken(anterior);
+        const nonce = d?.u === usuario && d?.m === 'browser' ? d.b : crypto.randomBytes(24).toString('hex');
+        res.append('Set-Cookie', cookieNombre(req) + '=' + token('browser', usuario, nonce) + '; Path=/; HttpOnly; Max-Age=' + minutos * 60 + (req.secure ? '; Secure; SameSite=None; Partitioned' : '; SameSite=Lax'));
+        res.setHeader('Cache-Control', 'private, no-store');
+        return nonce;
+    }
+    async function referenciado(m) {
+        const curso = await M.Curso.findOne({ slug: m.cursoSlug }).select('_id').lean();
+        if (!curso) return false;
+        const ref = 'media:' + String(m._id);
+        const { referencias } = require('./importar');
+        const contiene = p => p && referencias(p).some(([o,k]) => o[k] === ref);
+        // No borrar un recurso de ningún borrador o generación histórica.
+        for await (const l of M.Leccion.find({ cursoId: curso._id }).select('b p').lean().cursor())
+            if (contiene(l.b) || contiene(l.p)) return true;
+        for await (const l of M.Publicacion.find({ cursoId: curso._id, tipo: 'leccion' }).select('p').lean().cursor())
+            if (contiene(l.p)) return true;
+        return false;
     }
 
     /** Guarda un archivo. → documento de AcademyMedia. */
@@ -64,7 +90,10 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
         if (datos.length > TAMANO_MAX[tipo]) throw Object.assign(new Error(`Archivo demasiado grande para ${tipo} (máx. ${Math.round(TAMANO_MAX[tipo] / 1e6)} MB)`), { status: 413 });
         if (tipo === 'imagen' && mime === 'image/svg+xml' && /<script|on\w+\s*=|javascript:/i.test(datos.toString('utf8'))) throw Object.assign(new Error('SVG con scripts no permitido'), { status: 415 });
         const sha256 = crypto.createHash('sha256').update(datos).digest('hex');
-        const previo = await M.Media.findOne({ cursoSlug, nombre }).lean();
+        let previo = await M.Media.findOne({ cursoSlug, nombre }).lean();
+        if (previo?.sha256 === sha256) return previo;
+        // Nunca sobrescribir bytes bajo un ID existente. La nueva versión recibe su propio nombre e ID.
+        if (previo) { const punto = nombre.lastIndexOf('.'), sufijo = '-v' + crypto.randomBytes(6).toString('hex'); nombre = punto > nombre.lastIndexOf('/') ? nombre.slice(0,punto).slice(0,130) + sufijo + nombre.slice(punto) : nombre.slice(0,130) + sufijo; previo = null; }
         let archivoId = null, publicId = '';
         if (almacen === 'cloudinary') {
             const r = await new Promise((ok, mal) => cloudinary.uploader.upload_stream({ resource_type: tipo === 'imagen' ? 'image' : (tipo === 'audio' || tipo === 'video') ? 'video' : 'raw', type: 'authenticated', folder: `academy/${cursoSlug || 'general'}` }, (e, x) => e ? mal(e) : ok(x)).end(datos));
@@ -78,6 +107,9 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
     }
 
     async function borrar(id) {
+        const anterior = await M.Media.findById(id).lean();
+        if (!anterior) return null;
+        if (await referenciado(anterior)) throw Object.assign(new Error('Este archivo pertenece a una sesión o borrador. Conserva la versión original.'), { status: 409 });
         const m = await M.Media.findByIdAndDelete(id).lean();
         if (m?.archivoId) await gfs().delete(m.archivoId).catch(() => {});
         if (m?.publicId && cloudinary) await cloudinary.uploader.destroy(m.publicId, { type: 'authenticated', resource_type: m.tipo === 'imagen' ? 'image' : (m.tipo === 'audio' || m.tipo === 'video') ? 'video' : 'raw' }).catch(() => {});
@@ -88,6 +120,7 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
     async function servir(req, res) {
         const d = leerToken(req.query.t);
         if (!d || d.m !== req.params.id) return res.status(403).json({ success: false, error: 'Enlace caducado o no válido. Vuelve a abrir la sesión.' });
+        if (d.b) { const navegador = leerToken(cookie(req)); if (navegador?.m !== 'browser' || navegador.u !== d.u || navegador.b !== d.b) return res.status(403).json({ success: false, error: 'Abre la sesión desde este navegador para obtener acceso al archivo.' }); }
         const m = await M.Media.findById(d.m).lean().catch(() => null);
         if (!m) return res.status(404).json({ success: false, error: 'Archivo no encontrado' });
         res.setHeader('Cache-Control', 'private, max-age=300');
@@ -116,7 +149,7 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
         s.pipe(res);
     }
 
-    return { token, leerToken, guardar, borrar, servir, almacen, minutos, tipoDe, mimeDe };
+    return { token, leerToken, vincular, guardar, borrar, servir, almacen, minutos, tipoDe, mimeDe };
 }
 
 module.exports = { crear, MIME, TAMANO_MAX };

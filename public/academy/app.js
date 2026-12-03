@@ -36,7 +36,7 @@
     if (body !== undefined) h['Content-Type'] = 'application/json';
     if (token()) h.Authorization = `Bearer ${token()}`;
     let r;
-    try { r = await fetch(API + ruta, { method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined }); }
+    try { r = await fetch(API + ruta, { method, credentials: 'include', headers: h, body: body !== undefined ? JSON.stringify(body) : undefined }); }
     catch (_) { throw Object.assign(new Error('Sin conexión con Lurveta. Revisa tu internet.'), { status: 0 }); }
     const d = await r.json().catch(() => ({}));
     if (r.status === 401 && token()) { try { localStorage.removeItem('token'); } catch (_) {} }

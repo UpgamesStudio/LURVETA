@@ -542,13 +542,17 @@
     }
     const todo = bien === b.pruebas.length;
     fb.innerHTML = `<div class="ac-fb ${todo ? 'bien' : 'mal'}">${todo ? '¡Superado! Todas las pruebas pasan.' : `${bien} de ${b.pruebas.length} pruebas superadas. Revisa el detalle de cada prueba${E.ultimoError ? ' o pide a NEXUS que analice el error' : ''}.`}</div>`;
+    if (E.d.sesionIniciada) {
+      try { await App().api(`/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/ejercicios/${encodeURIComponent(b.id)}`, { method: 'POST', body: { aprobado: todo } }); }
+      catch (_) { if (E === yo) fb.textContent = 'La comprobación terminó, pero no se pudo guardar. Reintenta para registrar tu progreso.'; return; }
+      if (E !== yo) return;
+    }
     if (todo) {
       const primera = !E.d.progreso?.ejercicios?.[b.id];
       if (E.d.progreso) E.d.progreso.ejercicios = { ...(E.d.progreso.ejercicios || {}), [b.id]: true };
       marcarResuelto(el, 'ejercicio', primera);
       if ($('#ac-banco.hoja')) App().toast(`¡${b.titulo || 'Ejercicio'} superado!${primera && E.d.sesionIniciada ? ` +${XP.ejercicio} XP` : ''}`);
     } else if ($('#ac-banco.hoja')) App().toast(`${bien} de ${b.pruebas.length} pruebas superadas`, true);
-    if (E.d.sesionIniciada) App().api(`/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/ejercicios/${encodeURIComponent(b.id)}`, { method: 'POST', body: { aprobado: todo } }).catch(() => {});
     if (todo && !el.querySelector('.ac-ej-h .ac-chip')) el.querySelector('.ac-ej-h').insertAdjacentHTML('beforeend', `<span class="ac-chip ok">${I('ok')} Superado</span>`);
     } catch (err) { if (E === yo) fb.textContent = 'No se pudo comprobar: ' + err.message; }
     finally { yo.comprobando = false; if (btn) btn.disabled = false; if (run) run.disabled = false; }

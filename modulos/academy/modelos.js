@@ -133,6 +133,7 @@ const IntentoSchema = new Schema({
     cursoId:     { type: Schema.Types.ObjectId, required: true },
     moduloClave: { type: String, required: true },
     version:     { type: Number, required: true },
+    evaluacionSnapshot: { type: Mixed, default: null }, // preguntas originales, solo servidor
     orden:       { type: [String], default: [] },    // ids de preguntas en el orden mostrado
     estado:      { type: String, enum: ['abierto', 'enviado', 'revision'], default: 'abierto' },
     inicio:      { type: Date, default: Date.now },

@@ -292,7 +292,7 @@ function registrar(app, deps) {
             if (!i) return err(res, 404, 'Intento no encontrado o ya revisado');
             const curso = await M.Curso.findById(i.cursoId).lean();
             const mod = curso && (await contenido.publicado(curso)).modPorClave.get(i.moduloClave);
-            const ev = mod?.p?.evaluacion; if (!ev) return err(res, 409, 'La evaluación ya no existe');
+            const ev = i.evaluacionSnapshot || (i.version === curso?.version ? mod?.p?.evaluacion : null); if (!ev) return err(res, 409, 'La versión histórica de la evaluación requiere revisión');
             let tot = 0, max = 0; const detalle = { ...i.detalle };
             for (const q of ev.preguntas.filter(q => i.orden.includes(q.id))) {
                 const d = detalle[q.id] || { puntos: 0, max: q.puntos || 1 };
@@ -301,7 +301,8 @@ function registrar(app, deps) {
             }
             const nota = max ? Math.round(tot / max * 1000) / 10 : 0;
             const aprobado = !i.fueraDeTiempo && nota >= ev.notaAprobar;
-            await M.Intento.updateOne({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado } });
+            const guardado = await M.Intento.updateOne({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado } });
+            if (!guardado.matchedCount) return err(res, 409, 'La evaluación ya fue revisada');
             const k = `evaluaciones.${i.moduloClave}`;
             await M.Progreso.updateOne({ usuario: i.usuario, cursoId: curso._id }, { $max: { [`${k}.mejor`]: nota }, $inc: { [`${k}.intentos`]: 1 }, $set: { [`${k}.ultimo`]: new Date() } }, { upsert: true });
             if (aprobado) await M.Progreso.updateOne({ usuario: i.usuario, cursoId: curso._id }, { $set: { [`${k}.aprobado`]: true } });
