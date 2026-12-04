@@ -3911,7 +3911,7 @@ function ecoUpdateDashboard(d) {
 
   // ── RPM (revenue per download) ──
   const rpmEl = document.getElementById('eco-kpi-rpm');
-  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toFixed(3) + ' UC' : '0 UC';   // UpCoins por anuncio visto
+  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 3 }) + ' UC' : '0 UC';   // UpCoins por anuncio visto
 
   // ── Content subtitle ──
   const ctEl = document.getElementById('eco-kpi-content-total');
@@ -3947,182 +3947,136 @@ function ecoUpdateDashboard(d) {
   ecoRenderFunnel(totalDl, juegosEleg, saldo);
   ecoRenderGoals(saldo, totalDl, totalContent, juegosEleg);
   ecoRenderContentTable(allMyContent);
+  window.LVE?.periodo?.();
 }
 
-/* ── Bar Chart ── */
+/* ── Colores del tema (Lurveta One) para dibujar en canvas ── */
+function ecoTema() {
+  const v = getComputedStyle(document.getElementById('economia-view') || document.documentElement);
+  const g = (n, d) => (v.getPropertyValue(n) || '').trim() || d;
+  const claro = document.documentElement.dataset.modo === 'claro';
+  return { ok: claro ? '#08734e' : '#71edba', ok2: claro ? '#2fa476' : '#2fd37f', info: claro ? '#205994' : '#9bc8ff', txt: g('--lv-text', claro ? '#12151a' : '#eef5f3'), mut: g('--lv-muted', claro ? '#4a515d' : '#9eadaf'), bd: claro ? 'rgba(18,21,26,.08)' : 'rgba(219,249,240,.08)', fondo: claro ? '#ffffff' : '#172229', claro };
+}
+const ECO_CAT_COL = { Juego: '#71edba', Mod: '#f5b86b', Apps: '#9bc8ff', Video: '#ff8fb1', Software: '#c4a7ff', Ajustes: '#f4c451', Optimizacion: '#ff9b8a' };
+const ECO_CAT_IC = { Juego: 'game-controller-outline', Mod: 'construct-outline', Apps: 'apps-outline', Video: 'play-circle-outline', Software: 'code-slash-outline', Ajustes: 'options-outline', Optimizacion: 'speedometer-outline' };
+let _ecoChartSel = -1;
+
+/* ── Gráfica: área suavizada + tendencia, con lectura por día al tocar ── */
 function ecoDrawChart(totalDl, periodDays) {
   const canvas = document.getElementById('eco-bar-chart');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.parentElement.offsetWidth || 320;
-  const H = 130;
-  canvas.width  = W;
-  canvas.height = H;
-
-  // Datos REALES por día (/economia/mis-estadisticas). Antes se repartía el total con números
-  // aleatorios: la gráfica cambiaba sola cada 8 s y no reflejaba nada.
+  const T = ecoTema(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = canvas.parentElement.offsetWidth || 320, H = W < 560 ? 190 : 240;
+  canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Datos REALES por día (/economia/mis-estadisticas)
   const serie = _ecoStats?.serie || [];
   const n = serie.length || 30;
   const counts = serie.length ? serie.map(x => x.d || 0) : Array(n).fill(0);
-
-  const maxVal = Math.max(...counts, 1);
-  const padL   = 34;
-  const padR   = 6;
-  const padT   = 8;
-  const padB   = 20;
-  const chartW = W - padL - padR;
-  const chartH = H - padT - padB;
-  const barW   = Math.max(2, chartW / n - 2);
-
+  const maxVal = Math.max(...counts, 4) * 1.15;
+  const padL = 36, padR = 10, padT = 14, padB = 26, cw = W - padL - padR, ch = H - padT - padB;
+  const X = i => padL + (n === 1 ? cw / 2 : i * cw / (n - 1)), Y = v => padT + ch - (v / maxVal) * ch;
   ctx.clearRect(0, 0, W, H);
-
-  // Grid lines + Y-axis labels
-  for (let i = 0; i <= 4; i++) {
-    const y = padT + (chartH / 4) * i;
-    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-    const val = Math.round(maxVal * (1 - i / 4));
-    ctx.fillStyle = 'rgba(144,144,170,0.55)';
-    ctx.font = `9px 'DM Mono', monospace`;
-    ctx.textAlign = 'right';
-    ctx.fillText(val >= 1000 ? (val / 1000).toFixed(1) + 'K' : val, padL - 4, y + 3);
+  ctx.font = `500 10.5px Inter, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = T.mut;
+  for (let i = 0; i <= 3; i++) {
+    const v = maxVal * (1 - i / 3), y = padT + ch * i / 3;
+    ctx.strokeStyle = T.bd; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(v >= 1000 ? (v / 1000).toFixed(1) + 'K' : Math.round(v), padL - 8, y + 3.5);
   }
-
-  // Bars
-  const barGrad = ctx.createLinearGradient(0, padT, 0, padT + chartH);
-  barGrad.addColorStop(0, 'rgba(50,213,131,.9)');
-  barGrad.addColorStop(1, 'rgba(50,213,131,.18)');
-
-  counts.forEach((val, i) => {
-    const bH = Math.max(2, (val / maxVal) * chartH);
-    const x  = padL + i * (chartW / n);
-    const y  = padT + chartH - bH;
-    ctx.fillStyle = barGrad;
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x, y, barW, bH, 2);
-    else ctx.rect(x, y, barW, bH);
-    ctx.fill();
-  });
-
-  // Trend line (moving average)
-  const ma = counts.map((_, i) => {
-    const slice = counts.slice(Math.max(0, i - 2), i + 3);
-    return slice.reduce((a, b) => a + b, 0) / slice.length;
-  });
-  ctx.strokeStyle = 'rgba(90,200,250,0.55)';
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([5, 4]);
-  ctx.beginPath();
-  ma.forEach((val, i) => {
-    const x = padL + i * (chartW / n) + barW / 2;
-    const y = padT + chartH - Math.max(2, (val / maxVal) * chartH);
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // X-axis date labels
-  const now = new Date();
-  ctx.fillStyle = 'rgba(144,144,170,0.45)';
-  ctx.font = `8px 'DM Mono', monospace`;
-  ctx.textAlign = 'center';
-  [0, Math.floor(n / 2), n - 1].forEach(i => {
-    const d = new Date(now);
-    d.setDate(d.getDate() - (n - 1 - i));
-    const x = padL + i * (chartW / n) + barW / 2;
-    ctx.fillText(`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`, x, H - 4);
-  });
+  const curva = pts => { ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2; ctx.bezierCurveTo(mx, y0, mx, y1, x1, y1); } };
+  const pts = counts.map((v, i) => [X(i), Y(v)]);
+  const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+  grad.addColorStop(0, T.claro ? 'rgba(8,115,78,.28)' : 'rgba(113,237,186,.36)'); grad.addColorStop(1, 'rgba(113,237,186,0)');
+  ctx.beginPath(); curva(pts); ctx.lineTo(X(n - 1), padT + ch); ctx.lineTo(X(0), padT + ch); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+  ctx.beginPath(); curva(pts); ctx.strokeStyle = T.ok; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke();
+  const ma = counts.map((_, i) => { const s = counts.slice(Math.max(0, i - 2), i + 3); return s.reduce((a, b) => a + b, 0) / s.length; });
+  ctx.beginPath(); curva(ma.map((v, i) => [X(i), Y(v)])); ctx.strokeStyle = T.info; ctx.globalAlpha = .75; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  // Fechas
+  ctx.fillStyle = T.mut; ctx.textAlign = 'center';
+  const fecha = i => { const d = serie[i]?.dia ? new Date(serie[i].dia + 'T12:00:00') : new Date(Date.now() - (n - 1 - i) * 864e5); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', ''); };
+  (n > 2 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1]).forEach(i => ctx.fillText(fecha(i), Math.min(W - padR - 18, Math.max(padL + 18, X(i))), H - 7));
+  // Lectura del día elegido
+  const sel = _ecoChartSel >= 0 && _ecoChartSel < n ? _ecoChartSel : -1;
+  if (sel >= 0) {
+    const x = X(sel), y = Y(counts[sel]), s = serie[sel] || {};
+    ctx.strokeStyle = T.ok; ctx.globalAlpha = .35; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ch); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fillStyle = T.fondo; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = T.ok; ctx.stroke();
+    const l1 = fecha(sel), l2 = `${pfFmt(s.d || 0)} anuncios vistos`, l3 = `${pfFmt(s.v || 0)} vistas · ${((s.g || 0) / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 1 })} UC`;
+    ctx.font = '600 11.5px Inter, system-ui, sans-serif';
+    const bw = Math.max(...[l1, l2, l3].map(t => ctx.measureText(t).width)) + 22, bh = 60, bx = Math.min(W - padR - bw, Math.max(padL, x - bw / 2)), by = Math.max(2, y - bh - 14);
+    ctx.fillStyle = T.claro ? 'rgba(18,21,26,.92)' : 'rgba(238,245,243,.96)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 10) : ctx.rect(bx, by, bw, bh); ctx.fill();
+    ctx.fillStyle = T.claro ? '#fff' : '#08231a'; ctx.textAlign = 'left';
+    ctx.font = '700 12px Inter, system-ui, sans-serif'; ctx.fillText(l1, bx + 11, by + 18);
+    ctx.font = '500 11.5px Inter, system-ui, sans-serif'; ctx.fillText(l2, bx + 11, by + 35); ctx.fillText(l3, bx + 11, by + 51);
+  }
+  if (!canvas._lvc) {
+    canvas._lvc = true;
+    const elegir = e => { const r = canvas.getBoundingClientRect(), nn = (_ecoStats?.serie || []).length || 30; const i = Math.round((e.clientX - r.left - padL) / ((r.width - padL - padR) / Math.max(1, nn - 1))); _ecoChartSel = Math.max(0, Math.min(nn - 1, i)); ecoDrawChart(0, _ecoPeriodDays); };
+    canvas.addEventListener('pointermove', elegir); canvas.addEventListener('pointerdown', elegir);
+    canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { _ecoChartSel = -1; ecoDrawChart(0, _ecoPeriodDays); } });
+  }
+  // Indicador grande del periodo
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  const tot = counts.reduce((a, b) => a + b, 0);
+  set('lvc-k-dl', _ecoStats ? pfFmt(tot) : '—');
+  const sp = document.getElementById('lvc-spark-d');
+  if (sp && serie.length) {
+    const m = Math.max(...counts, 1), p = counts.map((v, i) => `${(i / Math.max(1, n - 1) * 100).toFixed(2)},${(30 - v / m * 26).toFixed(2)}`).join(' ');
+    sp.innerHTML = `<polyline points="0,32 ${p} 100,32" fill="currentColor" fill-opacity=".14" stroke="none"/><polyline points="${p}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+  }
+  const sub = document.getElementById('lvc-chart-sub'); if (sub && _ecoStats) sub.textContent = `Últimos ${_ecoStats.dias} días${periodDays > 90 || periodDays === 0 ? ' (se guardan hasta 90 días por día)' : ''} · toca la gráfica para ver cada día`;
 }
 
-/* ── Leaderboard ── */
+/* ── Lo que más rinde ── */
 function ecoRenderLeaderboard(items) {
   const el = document.getElementById('eco-leaderboard');
   if (!el) return;
-  if (!items.length) {
-    el.innerHTML = `<div class="eco-empty-mini"><ion-icon name="albums-outline"></ion-icon><p>Sin publicaciones aún</p></div>`;
-    return;
-  }
+  if (!items.length) { el.innerHTML = `<div class="lvc-empty"><ion-icon name="albums-outline" aria-hidden="true"></ion-icon><p>Cuando publiques, aquí verás tus publicaciones con más anuncios vistos.</p></div>`; return; }
   const sorted = [...items].sort((a, b) => (b.descargasEfectivas || 0) - (a.descargasEfectivas || 0)).slice(0, 5);
-  const maxDl  = sorted[0]?.descargasEfectivas || 1;
-  const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
-  const catColor = c => ({ Juego:'var(--g)', Mod:'#ff9800', Apps:'var(--cy)', Video:'#ff4c8b', Software:'#a78bfa', Ajustes:'#ffd700', Optimizacion:'#ff6b6b' }[c] || '#888');
-
-  el.innerHTML = sorted.map((item, i) => {
-    const dl  = item.descargasEfectivas || 0;
-    const pct = dl / maxDl * 100;
-    const col = catColor(item.category || item.categoria);
-    return `<div class="eco-lb-row" onclick="ecoAbrir('${ugEsc(String(item._id || ''))}')" style="cursor:pointer">
-      <div class="eco-lb-medal">${medals[i]}</div>
-      <div class="eco-lb-info">
-        <div class="eco-lb-title">${ugEsc(item.title || item.titulo || 'Sin título')}</div>
-        <div class="eco-lb-cat" style="color:${col}">${ugEsc(catLabel(item.category || item.categoria || ''))}</div>
-        <div class="eco-lb-bar-wrap"><div class="eco-lb-bar" style="width:${pct}%;background:${col}"></div></div>
-      </div>
-      <div class="eco-lb-stats">
-        <div class="eco-lb-dl">${pfFmt(dl)}</div>
-        <div class="eco-lb-dl-lbl">anuncios vistos</div>
-      </div>
-    </div>`;
-  }).join('');
+  const maxDl = sorted[0]?.descargasEfectivas || 1;
+  el.innerHTML = `<ol class="lvc-rank">${sorted.map((item, i) => {
+    const dl = item.descargasEfectivas || 0, cat = item.category || item.categoria || '';
+    const img = /^https:\/\//.test(item.image || '') ? `<img src="${ugEsc(item.image)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+    return `<li><button type="button" onclick="ecoAbrir('${ugEsc(String(item._id || ''))}')">
+      <span class="lvc-rank-n">${i + 1}</span>
+      <span class="lvc-thumb" style="--c:${ECO_CAT_COL[cat] || '#9eadaf'}"><ion-icon name="${ECO_CAT_IC[cat] || 'cube-outline'}" aria-hidden="true"></ion-icon>${img}</span>
+      <span class="lvc-rank-b"><b>${ugEsc(item.title || item.titulo || 'Sin título')}</b><small>${ugEsc(catLabel(cat))}</small><span class="lvc-bar"><i style="width:${Math.max(3, dl / maxDl * 100)}%;background:${ECO_CAT_COL[cat] || '#9eadaf'}"></i></span></span>
+      <span class="lvc-rank-v"><b>${pfFmt(dl)}</b><small>anuncios</small></span></button></li>`;
+  }).join('')}</ol>`;
 }
 
-/* ── Health Score ── */
+/* ── Salud ── */
 function ecoRenderHealth(items) {
   const totalReports = items.reduce((s, i) => s + (i.reportes || 0), 0);
-  const totalDl      = items.reduce((s, i) => s + (i.descargasEfectivas || 0), 0);
-  const activeCount  = items.filter(i => (i.descargasEfectivas || 0) > 0).length;
-  const caidosCount  = items.filter(i => (i.reportes || 0) > 0).length;
-
+  const totalDl = items.reduce((s, i) => s + (i.descargasEfectivas || 0), 0);
+  const activeCount = items.filter(i => (i.descargasEfectivas || 0) > 0).length;
+  const caidosCount = items.filter(i => (i.reportes || 0) > 0).length;
   let score = items.length === 0 ? 0 : 100;
   if (totalDl > 0) score -= Math.min(50, (totalReports / totalDl) * 600);
   score = Math.max(0, Math.round(score));
-
   const grade = score >= 95 ? 'A+' : score >= 85 ? 'A' : score >= 75 ? 'B+' : score >= 65 ? 'B' : score >= 50 ? 'C' : 'D';
-  const gradeColor = score >= 85 ? 'var(--g)' : score >= 60 ? '#ffd700' : '#ff4343';
-
-  // Semicircle gauge (path total arc length ≈ 163.4)
-  const arcLen = 163.4;
-  const gaugeEl = document.getElementById('eco-gauge-arc');
-  if (gaugeEl) {
-    gaugeEl.style.strokeDasharray  = arcLen;
-    gaugeEl.style.strokeDashoffset = arcLen - (score / 100) * arcLen;
-    gaugeEl.style.stroke = gradeColor;
-  }
-  const vEl = document.getElementById('eco-health-val');
-  const gEl = document.getElementById('eco-health-grade');
-  if (vEl) vEl.textContent = score;
-  if (gEl) { gEl.textContent = grade; gEl.style.color = gradeColor; }
-
-  const rEl = document.getElementById('eco-h-reports');
-  const aEl = document.getElementById('eco-h-active');
-  const cEl = document.getElementById('eco-h-caidos');
+  const T = ecoTema(), gradeColor = score >= 85 ? T.ok : score >= 60 ? '#e8b23a' : '#ff7b8a';
+  const arcLen = 163.4, gaugeEl = document.getElementById('eco-gauge-arc');
+  if (gaugeEl) { gaugeEl.style.strokeDasharray = arcLen; gaugeEl.style.strokeDashoffset = arcLen - (score / 100) * arcLen; gaugeEl.style.stroke = gradeColor; }
+  const vEl = document.getElementById('eco-health-val'), gEl = document.getElementById('eco-health-grade');
+  if (vEl) vEl.textContent = items.length ? score : '—';
+  if (gEl) { gEl.textContent = items.length ? `Nota ${grade}` : 'Sin publicaciones'; gEl.style.color = gradeColor; }
+  const rEl = document.getElementById('eco-h-reports'), aEl = document.getElementById('eco-h-active'), cEl = document.getElementById('eco-h-caidos');
   if (rEl) { rEl.textContent = totalReports; rEl.className = `eco-hv eco-hv--${totalReports === 0 ? 'good' : totalReports < 3 ? 'warn' : 'bad'}`; }
   if (aEl) { aEl.textContent = `${activeCount}/${items.length}`; aEl.className = 'eco-hv eco-hv--good'; }
   if (cEl) { cEl.textContent = caidosCount; cEl.className = `eco-hv eco-hv--${caidosCount === 0 ? 'good' : 'bad'}`; }
 }
 
-/* ── Category Breakdown ── */
+/* ── Catálogo por categoría: barra apilada + leyenda ── */
 function ecoRenderCategories(items) {
   const el = document.getElementById('eco-cat-list');
   if (!el) return;
-  if (!items.length) { el.innerHTML = `<div class="eco-empty-mini" style="padding:16px"><ion-icon name="albums-outline"></ion-icon></div>`; return; }
-
+  if (!items.length) { el.innerHTML = `<div class="lvc-empty sm"><p>Aún no tienes publicaciones.</p></div>`; return; }
   const cats = {};
   items.forEach(i => { const c = i.category || i.categoria || 'Otro'; cats[c] = (cats[c] || 0) + 1; });
-  const total  = items.length;
-  const sorted = Object.entries(cats).sort((a, b) => b[1] - a[1]);
-  const colors = { Juego:'var(--g)', Mod:'#ff9800', Apps:'var(--cy)', Video:'#ff4c8b', Software:'#a78bfa', Ajustes:'#ffd700', Optimizacion:'#ff6b6b' };
-
-  el.innerHTML = sorted.map(([cat, count]) => {
-    const pct = Math.round(count / total * 100);
-    const col = colors[cat] || '#888';
-    return `<div class="eco-cat-item">
-      <div class="eco-cat-label" style="color:${col}">${catLabel(cat)}</div>
-      <div class="eco-cat-bar-wrap"><div class="eco-cat-bar" style="width:${pct}%;background:${col}"></div></div>
-      <div class="eco-cat-count">${count} (${pct}%)</div>
-    </div>`;
-  }).join('');
+  const total = items.length, sorted = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+  el.innerHTML = `<div class="lvc-stackbar" role="img" aria-label="Publicaciones por categoría">${sorted.map(([c, n]) => `<i style="flex:${n};background:${ECO_CAT_COL[c] || '#9eadaf'}"></i>`).join('')}</div>
+    <ul class="lvc-catlist">${sorted.map(([c, n]) => `<li><span class="lvc-dot" style="background:${ECO_CAT_COL[c] || '#9eadaf'}"></span><span>${ugEsc(catLabel(c))}</span><b>${n}</b><small>${Math.round(n / total * 100)}%</small></li>`).join('')}</ul>`;
 }
 
 /* ── Conversion Funnel ── */
@@ -4152,37 +4106,30 @@ function ecoRenderFunnel(totalDl, elegibles, saldo) {
   if (nota) nota.textContent = _ecoStats ? `Datos reales de los últimos ${_ecoStats.dias} días` : 'Cargando datos…';
 }
 
-/* ── Goals & Milestones ── */
+/* ── Hitos ── */
 function ecoRenderGoals(saldo, totalDl, totalContent, elegibles) {
   const el = document.getElementById('eco-goals');
   if (!el) return;
-
+  const uc = v => Math.floor(v / 0.02).toLocaleString('es-CO');
   const goals = [
-    { icon: '💰', label: 'Primer UpCoin ganado',    target: 0.02,  curr: saldo,        fmt: v => '🪙 ' + (v / 0.02).toFixed(1) },
-    { icon: '📥', label: '50 anuncios vistos',            target: 50,    curr: totalDl,      fmt: v => pfFmt(v) },
-    { icon: '📦', label: '5 publicaciones',          target: 5,     curr: totalContent, fmt: v => v },
-    { icon: '🚀', label: '100 anuncios vistos',           target: 100,   curr: totalDl,      fmt: v => pfFmt(v) },
-    { icon: '💸', label: 'Retiro disponible (500 UC)', target: 10,  curr: saldo,        fmt: v => '🪙 ' + Math.floor(v / 0.02) },
-    { icon: '🏆', label: '10 publicaciones',         target: 10,    curr: totalContent, fmt: v => v },
-    { icon: '⭐', label: '500 anuncios vistos',           target: 500,   curr: totalDl,      fmt: v => pfFmt(v) },
-    { icon: '🔥', label: '1 000 anuncios vistos',         target: 1000,  curr: totalDl,      fmt: v => pfFmt(v) },
-    { icon: '👑', label: '10 contenidos monetizados',target: 10,    curr: elegibles,    fmt: v => v },
-    { icon: '💎', label: '5 000 anuncios vistos',         target: 5000,  curr: totalDl,      fmt: v => pfFmt(v) },
-  ];
-
-  el.innerHTML = goals.map(g => {
-    const pct  = Math.min(100, (g.curr / g.target) * 100);
-    const done = pct >= 100;
-    return `<div class="eco-goal-row ${done ? 'eco-goal-done' : ''}">
-      <div class="eco-goal-icon">${g.icon}</div>
-      <div class="eco-goal-body">
-        <div class="eco-goal-label">${g.label}</div>
-        <div class="eco-goal-bar-wrap"><div class="eco-goal-bar" style="width:${pct}%"></div></div>
-        <div class="eco-goal-progress">${g.fmt(g.curr)} / ${g.fmt(g.target)}</div>
-      </div>
-      <div class="eco-goal-check">${done ? '<ion-icon name="checkmark-circle" style="color:var(--g)"></ion-icon>' : ''}</div>
-    </div>`;
-  }).join('');
+    { ic: 'sparkles-outline', label: 'Primer UpCoin ganado', target: 0.02, curr: saldo, fmt: v => uc(v) + ' UC' },
+    { ic: 'eye-outline', label: '50 anuncios vistos', target: 50, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'albums-outline', label: '5 publicaciones', target: 5, curr: totalContent, fmt: v => v },
+    { ic: 'trending-up-outline', label: '100 anuncios vistos', target: 100, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'cash-outline', label: 'Retiro disponible (500 UC)', target: 10, curr: saldo, fmt: v => uc(v) + ' UC' },
+    { ic: 'layers-outline', label: '10 publicaciones', target: 10, curr: totalContent, fmt: v => v },
+    { ic: 'star-outline', label: '500 anuncios vistos', target: 500, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'flame-outline', label: '1.000 anuncios vistos', target: 1000, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'ribbon-outline', label: '10 contenidos monetizados', target: 10, curr: elegibles, fmt: v => v },
+    { ic: 'diamond-outline', label: '5.000 anuncios vistos', target: 5000, curr: totalDl, fmt: v => pfFmt(v) },
+  ].map(g => ({ ...g, pct: Math.min(100, g.curr / g.target * 100) }));
+  const hechos = goals.filter(g => g.pct >= 100), pend = goals.filter(g => g.pct < 100);
+  const n = document.getElementById('lvc-goals-n'); if (n) n.textContent = `${hechos.length} de ${goals.length} logrados`;
+  const fila = (g, prox) => `<li class="${g.pct >= 100 ? 'done' : prox ? 'next' : ''}">
+    <span class="lvc-goal-ic" style="--p:${g.pct}"><ion-icon name="${g.pct >= 100 ? 'checkmark' : g.ic}" aria-hidden="true"></ion-icon></span>
+    <span class="lvc-goal-b"><b>${g.label}</b><small>${g.pct >= 100 ? 'Logrado' : `${g.fmt(g.curr)} de ${g.fmt(g.target)}`}</small></span>
+    ${g.pct < 100 ? `<span class="lvc-goal-p">${Math.floor(g.pct)}%</span>` : ''}</li>`;
+  el.innerHTML = `<ul class="lvc-goal-list">${pend.slice(0, 3).map((g, i) => fila(g, i === 0)).join('')}${hechos.slice(-2).reverse().map(g => fila(g)).join('')}</ul>`;
 }
 
 /* ── All Content Table ── */
@@ -4241,10 +4188,10 @@ function pfFmt(n) {
 let _ecoCobroCfg = null;
 function ecoCobroPintar(m, espera) {
   const box = document.getElementById('eco-cobro'); if (!box || box.dataset.editando) return;
-  const ic = { paypal: '🅿️', mercadopago: '🤝' };
+  const marca = { paypal: ['PayPal', 'P', 'pp'], mercadopago: ['Mercado Pago', 'MP', 'mp'] }[m?.tipo] || ['Cuenta', '', 'ot'];
   box.innerHTML = m
-    ? `<div class="eco-cobro-act"><span class="eco-cobro-ic">${ic[m.tipo] || '💳'}</span><div><b>${escH(m.resumen)}</b>${espera ? `<small>🔒 Por seguridad podrás retirar desde el ${new Date(espera).toLocaleString('es-CO')}</small>` : '<small>Aquí te enviamos tus retiros</small>'}</div><button type="button" class="eco-cobro-btn" onclick="ecoCobroEditar()">Cambiar</button></div>`
-    : `<div class="eco-cobro-vacio"><p>Aún no has dicho dónde quieres recibir tu dinero.</p><button type="button" class="eco-cobro-btn p" onclick="ecoCobroEditar()">Configurar método de cobro</button></div>`;
+    ? `<div class="eco-cobro-act"><span class="eco-cobro-ic ${marca[2]}" aria-hidden="true">${marca[1]}</span><div><b>${escH(marca[0])}</b><small>${escH(String(m.resumen || '').replace(/^(PayPal|Mercado Pago)\s*·\s*/i, ''))}</small>${espera ? `<small class="espera"><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>Por seguridad podrás retirar desde el ${new Date(espera).toLocaleString('es-CO')}</small>` : '<small class="ok"><ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>Aquí te enviamos tus retiros</small>'}</div><button type="button" class="eco-cobro-btn" onclick="ecoCobroEditar()">Cambiar</button></div>`
+    : `<div class="eco-cobro-vacio"><span class="eco-cobro-ic ot" aria-hidden="true"><ion-icon name="wallet-outline"></ion-icon></span><p>Aún no has dicho dónde quieres recibir tu dinero.</p><button type="button" class="eco-cobro-btn p" onclick="ecoCobroEditar()">Configurar método de cobro</button></div>`;
 }
 async function ecoCobroEditar() {
   const box = document.getElementById('eco-cobro'); if (!box) return;
@@ -4260,7 +4207,7 @@ async function ecoCobroEditar() {
     <div class="eco-cobro-tipos">${c.tipos.map((t, i) => `<button type="button" data-t="${t.id}" class="${i === 0 ? 'on' : ''}">${escH(t.nombre)}</button>`).join('')}</div>
     <div class="eco-cobro-campos"></div>
     <input name="password" type="password" placeholder="Tu contraseña de Lurveta (para confirmar)" autocomplete="current-password">
-    <p class="eco-cobro-nota">🔒 Tus datos se guardan cifrados y solo se usan para enviarte tus retiros. Si cambias un método ya configurado, por seguridad los retiros quedan en espera ${c.esperaHoras} h y te avisamos por email.
+    <p class="eco-cobro-nota">Tus datos se guardan cifrados y solo se usan para enviarte tus retiros. Si cambias un método ya configurado, por seguridad los retiros quedan en espera ${c.esperaHoras} h y te avisamos por email.
       <b>No se puede pagar a un número de tarjeta</b>: si tienes tarjeta débito, usa PayPal o Mercado Pago.</p>
     <div class="eco-cobro-acc"><button type="button" class="eco-cobro-btn" data-a="cancelar">Cancelar</button><button type="button" class="eco-cobro-btn p" data-a="guardar">Guardar</button></div></div>`;
   let tipo = c.tipos[0].id;
@@ -6368,43 +6315,42 @@ function ecoPintarRetencion(uc, r) {
   const nombres = { regalo: 'regalos en lives', superchat: 'Super Chat', apoyo: 'apoyos', acceso: 'accesos directos y Premium' };
   const de = Object.entries(r?.origen || {}).filter(([, v]) => v > 0).map(([k, v]) => `${nombres[k] || k} ${v.toLocaleString('es-CO', { maximumFractionDigits: 2 })}`).join(' · ');
   const cuando = r?.proxima ? new Date(r.proxima).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-  info.innerHTML = `<details><summary>🔒 Pasan solos a retirables en ${r?.dias || 7} días${cuando ? ` · próxima: <b>${ugEsc(cuando)}</b>` : ''} <span style="opacity:.6">ⓘ</span></summary>
+  info.innerHTML = `<details><summary><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon> Pasan solos a retirables en ${r?.dias || 7} días${cuando ? ` · próxima: <b>${ugEsc(cuando)}</b>` : ''}</summary>
     <div style="margin-top:4px">Lo que ganas con ${de ? ugEsc(de) : 'regalos, Super Chat, apoyos y accesos'} (UC) espera ${r?.dias || 7} días por seguridad, por si un pago se devuelve. No tienes que hacer nada.${cuando ? ` El próximo ingreso (${(r.proximaUC || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC) se libera el ${ugEsc(cuando)}.` : ''}</div></details>`;
 }
 
 function ecoRenderPubStats() {
   const el = document.getElementById('eco-pubstats'); if (!el) return;
   const badge = document.getElementById('eco-pub-rango');
-  if (!_ecoStats) { if (!LS.get('token')) el.innerHTML = '<div class="eco-ps-vacio">Inicia sesión para ver tus estadísticas</div>'; return; }
+  if (!_ecoStats) { el.innerHTML = LS.get('token') ? '<div class="lve-sk" style="height:140px"></div>' : '<div class="lvc-empty sm"><p>Inicia sesión para ver tus estadísticas</p></div>'; return; }
   if (badge) badge.textContent = `${_ecoStats.dias} días`;
   const reps = Object.fromEntries(_ecoMias().map(i => [i._id, i.reportes || 0]));
   const ps = _ecoStats.publicaciones.map(p => ({ ...p, reportes: reps[p.id] || 0 }));
-  if (!ps.length) { el.innerHTML = '<div class="eco-ps-vacio">Publica tu primer contenido y aquí verás sus vistas, descargas, apoyos y ganancias día a día.</div>'; return; }
+  if (!ps.length) { el.innerHTML = '<div class="lvc-empty"><ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon><p>Publica tu primer contenido y aquí verás sus vistas, descargas, apoyos y ganancias día a día.</p></div>'; return; }
   const clave = { descargas: 'descargas', vistas: 'vistas', ganancias: 'gananciaUsd', apoyos: 'apoyos' }[_ecoPsOrden];
   const orden = [...ps].sort((a, b) => (b[clave] - a[clave]) || (b.totalDescargas - a.totalDescargas));
   const t = _ecoStats.totales, f = n => pfFmt(Math.round(n || 0)), uc = usd => (usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: usd < 0.2 ? 2 : 0 });
-  const estado = { pendiente: ' · ⏳ en revisión', rechazado: ' · rechazada' };
+  const estado = { pendiente: '<span class="lvc-tag warn">En revisión</span>', rechazado: '<span class="lvc-tag bad">Rechazada</span>' };
+  const linea = serie => { const s = serie.slice(-30), m = Math.max(...s, 1), n = s.length; if (!s.some(Boolean)) return ''; const p = s.map((v, i) => `${(i / Math.max(1, n - 1) * 100).toFixed(1)},${(28 - v / m * 24).toFixed(1)}`).join(' ');
+    return `<svg class="lvc-ps-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,30 ${p} 100,30" fill="currentColor" fill-opacity=".14" stroke="none"/><polyline points="${p}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`; };
   el.innerHTML = `
-    <div class="eco-ps-m" style="padding:0 14px 10px">
-      <div><b>${f(t.vistas)}</b><small>Vistas</small></div><div><b>${f(t.descargas)}</b><small>Descargas</small></div>
-      <div><b>${f(t.apoyos)}</b><small>Apoyos</small></div><div class="gan"><b>${uc(t.gananciaUsd)}</b><small>UC ganados</small></div>
+    <div class="lvc-ps-tot">
+      <div><span>Vistas</span><b>${f(t.vistas)}</b></div><div><span>Descargas</span><b>${f(t.descargas)}</b></div>
+      <div><span>Apoyos</span><b>${f(t.apoyos)}</b></div><div class="gan"><span>UC ganados</span><b>${uc(t.gananciaUsd)}</b></div>
     </div>
-    <div class="eco-ps-ord">${[['descargas', 'Más descargadas'], ['vistas', 'Más vistas'], ['ganancias', 'Más ganancias'], ['apoyos', 'Más apoyadas']].map(([k, l]) => `<button type="button" data-o="${k}" class="${k === _ecoPsOrden ? 'active' : ''}">${l}</button>`).join('')}</div>
-    <div class="eco-ps-list">${orden.slice(0, 50).map(p => {
-      const mx = Math.max(...p.serie, 1), conv = p.vistas ? Math.round(p.descargas / p.vistas * 100) : null;
-      return `<div class="eco-ps" data-id="${ugEsc(p.id)}">
-        ${p.image ? `<img src="${ugEsc(p.image)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;eco-ps-ph&quot;>📦</span>'">` : '<span class="eco-ps-ph">📦</span>'}
-        <div style="min-width:0"><div class="eco-ps-t">${ugEsc(p.title || 'Sin título')}</div>
-          <div class="eco-ps-c">${ugEsc(catLabel(p.category))} · ${f(p.totalDescargas)} descargas en total${conv !== null ? ` · ${conv}% de las vistas descargan` : ''}${estado[p.status] || ''}${p.reportes ? ` · <span style="color:#ff6b6b">⚠ ${p.reportes} reporte(s)</span>` : ''}</div></div>
-        <div class="eco-ps-m" style="grid-column:1/-1">
-          <div><b>${f(p.vistas)}</b><small>Vistas</small></div><div><b>${f(p.descargas)}</b><small>Descargas</small></div>
-          <div><b>${f(p.apoyos)}</b><small>Apoyos</small></div><div class="gan"><b>${uc(p.gananciaUsd)}</b><small>UC</small></div>
-        </div>
-        <div class="eco-ps-spark" title="Descargas por día"${p.serie.some(Boolean) ? '' : ' hidden'}>${p.serie.slice(-30).map(n => `<i style="height:${Math.max(6, n / mx * 100)}%;${n ? '' : 'opacity:.18'}"></i>`).join('')}</div>
-      </div>`; }).join('')}</div>
-    <p class="eco-ps-vacio" style="padding-top:0">Las vistas y descargas se cuentan una vez por persona al día. Las ganancias incluyen lo que aún está en retención.</p>`;
+    <div class="lvc-ps-ord" role="group" aria-label="Ordenar">${[['descargas', 'Más descargadas'], ['vistas', 'Más vistas'], ['ganancias', 'Más ganancias'], ['apoyos', 'Más apoyadas']].map(([k, l]) => `<button type="button" data-o="${k}" aria-pressed="${k === _ecoPsOrden}">${l}</button>`).join('')}</div>
+    <ul class="lvc-ps-list">${orden.slice(0, 50).map(p => {
+      const conv = p.vistas ? Math.round(p.descargas / p.vistas * 100) : null;
+      const img = /^https:\/\//.test(p.image || '') ? `<img src="${ugEsc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+      return `<li><button type="button" class="lvc-ps" data-id="${ugEsc(p.id)}">
+        <span class="lvc-thumb" style="--c:${ECO_CAT_COL[p.category] || '#9eadaf'}"><ion-icon name="${ECO_CAT_IC[p.category] || 'cube-outline'}" aria-hidden="true"></ion-icon>${img}</span>
+        <span class="lvc-ps-t"><b>${ugEsc(p.title || 'Sin título')}</b><small>${ugEsc(catLabel(p.category))} · ${f(p.totalDescargas)} en total${conv !== null ? ` · ${conv}% de las vistas descargan` : ''}</small>${estado[p.status] || ''}${p.reportes ? `<span class="lvc-tag bad">${p.reportes} reporte${p.reportes === 1 ? '' : 's'}</span>` : ''}</span>
+        <span class="lvc-ps-m"><span><b>${f(p.vistas)}</b><small>vistas</small></span><span><b>${f(p.descargas)}</b><small>descargas</small></span><span><b>${f(p.apoyos)}</b><small>apoyos</small></span><span class="gan"><b>${uc(p.gananciaUsd)}</b><small>UC</small></span></span>
+        ${linea(p.serie)}
+      </button></li>`; }).join('')}</ul>
+    <p class="lve-note">Las ganancias incluyen lo que aún está en retención.</p>`;
   el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { _ecoPsOrden = b.dataset.o; ecoRenderPubStats(); });
-  el.querySelectorAll('.eco-ps').forEach(x => x.onclick = () => ecoAbrir(x.dataset.id));
+  el.querySelectorAll('.lvc-ps').forEach(x => x.onclick = () => ecoAbrir(x.dataset.id));
 }
 
 

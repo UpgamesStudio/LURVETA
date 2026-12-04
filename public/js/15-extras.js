@@ -264,43 +264,42 @@ function ecoPintarRetencion(uc, r) {
   const nombres = { regalo: 'regalos en lives', superchat: 'Super Chat', apoyo: 'apoyos', acceso: 'accesos directos y Premium' };
   const de = Object.entries(r?.origen || {}).filter(([, v]) => v > 0).map(([k, v]) => `${nombres[k] || k} ${v.toLocaleString('es-CO', { maximumFractionDigits: 2 })}`).join(' · ');
   const cuando = r?.proxima ? new Date(r.proxima).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-  info.innerHTML = `<details><summary>🔒 Pasan solos a retirables en ${r?.dias || 7} días${cuando ? ` · próxima: <b>${ugEsc(cuando)}</b>` : ''} <span style="opacity:.6">ⓘ</span></summary>
+  info.innerHTML = `<details><summary><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon> Pasan solos a retirables en ${r?.dias || 7} días${cuando ? ` · próxima: <b>${ugEsc(cuando)}</b>` : ''}</summary>
     <div style="margin-top:4px">Lo que ganas con ${de ? ugEsc(de) : 'regalos, Super Chat, apoyos y accesos'} (UC) espera ${r?.dias || 7} días por seguridad, por si un pago se devuelve. No tienes que hacer nada.${cuando ? ` El próximo ingreso (${(r.proximaUC || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC) se libera el ${ugEsc(cuando)}.` : ''}</div></details>`;
 }
 
 function ecoRenderPubStats() {
   const el = document.getElementById('eco-pubstats'); if (!el) return;
   const badge = document.getElementById('eco-pub-rango');
-  if (!_ecoStats) { if (!LS.get('token')) el.innerHTML = '<div class="eco-ps-vacio">Inicia sesión para ver tus estadísticas</div>'; return; }
+  if (!_ecoStats) { el.innerHTML = LS.get('token') ? '<div class="lve-sk" style="height:140px"></div>' : '<div class="lvc-empty sm"><p>Inicia sesión para ver tus estadísticas</p></div>'; return; }
   if (badge) badge.textContent = `${_ecoStats.dias} días`;
   const reps = Object.fromEntries(_ecoMias().map(i => [i._id, i.reportes || 0]));
   const ps = _ecoStats.publicaciones.map(p => ({ ...p, reportes: reps[p.id] || 0 }));
-  if (!ps.length) { el.innerHTML = '<div class="eco-ps-vacio">Publica tu primer contenido y aquí verás sus vistas, descargas, apoyos y ganancias día a día.</div>'; return; }
+  if (!ps.length) { el.innerHTML = '<div class="lvc-empty"><ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon><p>Publica tu primer contenido y aquí verás sus vistas, descargas, apoyos y ganancias día a día.</p></div>'; return; }
   const clave = { descargas: 'descargas', vistas: 'vistas', ganancias: 'gananciaUsd', apoyos: 'apoyos' }[_ecoPsOrden];
   const orden = [...ps].sort((a, b) => (b[clave] - a[clave]) || (b.totalDescargas - a.totalDescargas));
   const t = _ecoStats.totales, f = n => pfFmt(Math.round(n || 0)), uc = usd => (usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: usd < 0.2 ? 2 : 0 });
-  const estado = { pendiente: ' · ⏳ en revisión', rechazado: ' · rechazada' };
+  const estado = { pendiente: '<span class="lvc-tag warn">En revisión</span>', rechazado: '<span class="lvc-tag bad">Rechazada</span>' };
+  const linea = serie => { const s = serie.slice(-30), m = Math.max(...s, 1), n = s.length; if (!s.some(Boolean)) return ''; const p = s.map((v, i) => `${(i / Math.max(1, n - 1) * 100).toFixed(1)},${(28 - v / m * 24).toFixed(1)}`).join(' ');
+    return `<svg class="lvc-ps-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,30 ${p} 100,30" fill="currentColor" fill-opacity=".14" stroke="none"/><polyline points="${p}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`; };
   el.innerHTML = `
-    <div class="eco-ps-m" style="padding:0 14px 10px">
-      <div><b>${f(t.vistas)}</b><small>Vistas</small></div><div><b>${f(t.descargas)}</b><small>Descargas</small></div>
-      <div><b>${f(t.apoyos)}</b><small>Apoyos</small></div><div class="gan"><b>${uc(t.gananciaUsd)}</b><small>UC ganados</small></div>
+    <div class="lvc-ps-tot">
+      <div><span>Vistas</span><b>${f(t.vistas)}</b></div><div><span>Descargas</span><b>${f(t.descargas)}</b></div>
+      <div><span>Apoyos</span><b>${f(t.apoyos)}</b></div><div class="gan"><span>UC ganados</span><b>${uc(t.gananciaUsd)}</b></div>
     </div>
-    <div class="eco-ps-ord">${[['descargas', 'Más descargadas'], ['vistas', 'Más vistas'], ['ganancias', 'Más ganancias'], ['apoyos', 'Más apoyadas']].map(([k, l]) => `<button type="button" data-o="${k}" class="${k === _ecoPsOrden ? 'active' : ''}">${l}</button>`).join('')}</div>
-    <div class="eco-ps-list">${orden.slice(0, 50).map(p => {
-      const mx = Math.max(...p.serie, 1), conv = p.vistas ? Math.round(p.descargas / p.vistas * 100) : null;
-      return `<div class="eco-ps" data-id="${ugEsc(p.id)}">
-        ${p.image ? `<img src="${ugEsc(p.image)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;eco-ps-ph&quot;>📦</span>'">` : '<span class="eco-ps-ph">📦</span>'}
-        <div style="min-width:0"><div class="eco-ps-t">${ugEsc(p.title || 'Sin título')}</div>
-          <div class="eco-ps-c">${ugEsc(catLabel(p.category))} · ${f(p.totalDescargas)} descargas en total${conv !== null ? ` · ${conv}% de las vistas descargan` : ''}${estado[p.status] || ''}${p.reportes ? ` · <span style="color:#ff6b6b">⚠ ${p.reportes} reporte(s)</span>` : ''}</div></div>
-        <div class="eco-ps-m" style="grid-column:1/-1">
-          <div><b>${f(p.vistas)}</b><small>Vistas</small></div><div><b>${f(p.descargas)}</b><small>Descargas</small></div>
-          <div><b>${f(p.apoyos)}</b><small>Apoyos</small></div><div class="gan"><b>${uc(p.gananciaUsd)}</b><small>UC</small></div>
-        </div>
-        <div class="eco-ps-spark" title="Descargas por día"${p.serie.some(Boolean) ? '' : ' hidden'}>${p.serie.slice(-30).map(n => `<i style="height:${Math.max(6, n / mx * 100)}%;${n ? '' : 'opacity:.18'}"></i>`).join('')}</div>
-      </div>`; }).join('')}</div>
-    <p class="eco-ps-vacio" style="padding-top:0">Las vistas y descargas se cuentan una vez por persona al día. Las ganancias incluyen lo que aún está en retención.</p>`;
+    <div class="lvc-ps-ord" role="group" aria-label="Ordenar">${[['descargas', 'Más descargadas'], ['vistas', 'Más vistas'], ['ganancias', 'Más ganancias'], ['apoyos', 'Más apoyadas']].map(([k, l]) => `<button type="button" data-o="${k}" aria-pressed="${k === _ecoPsOrden}">${l}</button>`).join('')}</div>
+    <ul class="lvc-ps-list">${orden.slice(0, 50).map(p => {
+      const conv = p.vistas ? Math.round(p.descargas / p.vistas * 100) : null;
+      const img = /^https:\/\//.test(p.image || '') ? `<img src="${ugEsc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+      return `<li><button type="button" class="lvc-ps" data-id="${ugEsc(p.id)}">
+        <span class="lvc-thumb" style="--c:${ECO_CAT_COL[p.category] || '#9eadaf'}"><ion-icon name="${ECO_CAT_IC[p.category] || 'cube-outline'}" aria-hidden="true"></ion-icon>${img}</span>
+        <span class="lvc-ps-t"><b>${ugEsc(p.title || 'Sin título')}</b><small>${ugEsc(catLabel(p.category))} · ${f(p.totalDescargas)} en total${conv !== null ? ` · ${conv}% de las vistas descargan` : ''}</small>${estado[p.status] || ''}${p.reportes ? `<span class="lvc-tag bad">${p.reportes} reporte${p.reportes === 1 ? '' : 's'}</span>` : ''}</span>
+        <span class="lvc-ps-m"><span><b>${f(p.vistas)}</b><small>vistas</small></span><span><b>${f(p.descargas)}</b><small>descargas</small></span><span><b>${f(p.apoyos)}</b><small>apoyos</small></span><span class="gan"><b>${uc(p.gananciaUsd)}</b><small>UC</small></span></span>
+        ${linea(p.serie)}
+      </button></li>`; }).join('')}</ul>
+    <p class="lve-note">Las ganancias incluyen lo que aún está en retención.</p>`;
   el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { _ecoPsOrden = b.dataset.o; ecoRenderPubStats(); });
-  el.querySelectorAll('.eco-ps').forEach(x => x.onclick = () => ecoAbrir(x.dataset.id));
+  el.querySelectorAll('.lvc-ps').forEach(x => x.onclick = () => ecoAbrir(x.dataset.id));
 }
 
 

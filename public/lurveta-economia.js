@@ -18,7 +18,8 @@
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const aviso = m => { try { window.toast?.(m); } catch (_) {} };
   const ic = n => `<ion-icon name="${n}" aria-hidden="true"></ion-icon>`;
-  const moneda = (n, cls = '') => `<span class="lve-coin ${cls}" aria-hidden="true"></span>`;
+  const UC_ART = ['upcoin', 'upcoin-pila', 'upcoin-grupo', 'upcoin-boveda'];
+  const moneda = (cls = 'lve-uc-ic', art = 'upcoin') => `<img class="${cls}" src="/public/icons/${art}.svg" alt="" aria-hidden="true" decoding="async">`;
   const localDe = (c, producto) => {
     const m = c?.local?.[producto], mon = c?.metodos?.mercadopago?.moneda;
     if (m == null || !mon) return '';
@@ -81,7 +82,9 @@
     const lecciones = temas.length ? `<div class="lve-plate lve-p-les"><p>${esc((E.ac?.titulo || 'Lurveta Academy').split(':')[0])} · aprenderás</p><ul>${temas.slice(0, 3).map((t, i) => `<li><span>${i + 1}</span><i>${esc(t)}</i></li>`).join('')}</ul></div>` : '';
     const enlace = `<div class="lve-plate lve-p-link"><span class="lve-p-bolt">${ic('flash')}</span><span><b>Enlace directo</b><small>Sin los 30 s de espera</small></span></div>`;
     const nexus = `<div class="lve-plate lve-p-nx"><span class="lve-p-bolt alt">${ic('sparkles')}</span><span><b>NEXUS IA</b><small>Sin límite diario</small></span></div>`;
-    return `<div class="lve-scene${grande ? ' grande' : ''}${conAcademy() ? ' academy' : ''}" aria-hidden="true"><div class="lve-orb"></div>${conAcademy() ? codigo + lecciones : nexus}${enlace}</div>`;
+    const curso = conAcademy() && E.ac ? `<div class="lve-plate lve-p-course"><span class="lve-p-cic">${ic('logo-python')}</span><span><b>${esc((E.ac.titulo || '').split(':')[0])}</b><small>${nf(E.ac.modulos)} módulos · ${nf(E.ac.sesiones)} sesiones${E.ac.gratis ? ` · ${nf(E.ac.gratis)} gratis` : ''}</small></span></div>` : '';
+    const monedas = `<img class="lve-p-coin c1" src="/public/icons/upcoin.svg" alt=""><img class="lve-p-coin c2" src="/public/icons/upcoin.svg" alt="">`;
+    return `<div class="lve-scene${grande ? ' grande' : ''}${conAcademy() ? ' academy' : ''}" aria-hidden="true"><div class="lve-orb"></div><div class="lve-grid-fx"></div>${conAcademy() ? codigo + (grande && curso ? curso : lecciones) : nexus}${enlace}${grande ? monedas : ''}</div>`;
   }
 
   /* ───────────────────────── Resumen: módulo Premium ───────────────────────── */
@@ -96,6 +99,7 @@
     if (p) {
       const pct = Math.max(3, Math.min(100, p.diasRestantes / (p.dias || p.diasRestantes || 1) * 100));
       box.innerHTML = `<div class="lve-stage lve-stage-plan">
+        <img class="lve-crest" src="/public/icons/premium-crest.svg" alt="" aria-hidden="true">
         <div class="lve-stage-in">
           <div class="lve-row-b"><p class="lve-kicker">Tu plan</p><span class="lve-pill on">${ic('checkmark-circle')}Activo</span></div>
           <h2 class="lve-stage-h">${esc(p.nombre)}</h2>
@@ -160,7 +164,7 @@
     const planesAc = planes.filter(x => x.academy);
     const curso = E.ac;
 
-    const gestion = p ? `<section class="lve-mine" aria-labelledby="lve-mine-t">
+    const gestion = p ? `<section class="lve-mine" aria-labelledby="lve-mine-t"><img class="lve-crest sm" src="/public/icons/premium-crest.svg" alt="" aria-hidden="true">
       <div class="lve-mine-main">
         <div class="lve-row-b"><p class="lve-kicker">Mi Premium</p><span class="lve-pill on">${ic('checkmark-circle')}Activo</span></div>
         <h2 class="lve-h1" id="lve-mine-t">${esc(p.nombre)}</h2>
@@ -203,9 +207,13 @@
           ${g.id === 'nav' ? `<div class="lve-race" aria-label="Sin Premium: publicidad y 30 segundos de espera. Con Premium: el enlace se abre al instante.">
             <div><span>Gratis</span><b class="lento"><i></i>Publicidad · 30 s</b></div>
             <div><span>Premium</span><b class="rapido"><i></i>Al instante</b></div></div>` : ''}
-          ${g.id === 'ia' ? '<p class="lve-note">Sin Premium tienes 10 mensajes gratis al día.</p>' : ''}
+          ${g.id === 'ia' ? `<div class="lve-meter" aria-label="Sin Premium: 10 mensajes al día. Con Premium: sin límite diario.">
+            <div><span>Gratis</span><span class="lve-pips">${'<i></i>'.repeat(10)}</span><b>10 al día</b></div>
+            <div><span>Premium</span><span class="lve-inf">${ic('infinite')}</span><b>Sin límite</b></div></div>` : ''}
+          ${g.id === 'uc' ? `<img class="lve-ben-art" src="/public/icons/upcoin-pila.svg" alt="" aria-hidden="true">` : ''}
+          ${g.id === 'cr' ? `<div class="lve-chatmock" aria-hidden="true"><span class="av">${esc((yo() || 'tú')[0].toUpperCase())}</span><span><b>@${esc(yo() || 'tu_usuario')}</b><em><img src="/public/icons/premium-crest.svg" alt="">Premium</em><small>¡Qué buen directo!</small></span></div>` : ''}
         </article>`).join('')}
-        ${ac ? `<article class="lve-ben lve-ben-ac"><span class="lve-ben-ic">${ic('school-outline')}</span><h3>Aprende con Lurveta Academy</h3><ul><li>${esc(curso?.titulo || 'Cursos de Lurveta Academy')} incluido mientras tu plan ${esc(oLista(planesAc.map(corto)))} esté vigente</li><li>No incluido en el plan ${esc(oLista(planes.filter(x => !x.academy).map(corto)) || 'restante')}</li></ul></article>` : ''}
+        ${ac ? `<article class="lve-ben lve-ben-ac"><span class="lve-ben-py" aria-hidden="true">${ic('logo-python')}</span><span class="lve-ben-ic">${ic('school-outline')}</span><h3>Aprende con Lurveta Academy</h3><ul><li>${esc(curso?.titulo || 'Cursos de Lurveta Academy')} incluido mientras tu plan ${esc(oLista(planesAc.map(corto)))} esté vigente</li><li>No incluido en el plan ${esc(oLista(planes.filter(x => !x.academy).map(corto)) || 'restante')}</li></ul></article>` : ''}
       </div>
       <p class="lve-note lve-heart">${ic('heart')}Los creadores siguen ganando con tus aperturas, aunque no veas anuncios.</p>
     </section>`;
@@ -244,7 +252,7 @@
         <span class="lve-plan-p"><b>${usd(x.usd)}</b><small>${best ? `equivale a ${usd(mv.mes)} al mes` : 'pago único'}</small></span>
         <span class="lve-plan-f">
           <span class="${x.academy ? 'si' : 'no'}">${ic(x.academy ? 'school' : 'remove-circle-outline')}${x.academy ? 'Incluye Lurveta Academy' : 'Sin Lurveta Academy'}</span>
-          <span class="si">${moneda()}+${nf(x.monedasRegalo)} UC de regalo pagando con dinero</span>
+          <span class="si">${moneda('lve-uc-xs')}+${nf(x.monedasRegalo)} UC de regalo pagando con dinero</span>
           <span class="si">${ic('swap-horizontal')}O págalo con ${nf(x.monedas)} UC</span>
         </span>
         ${x.resumen && !/academy/i.test(x.resumen) ? `<span class="lve-plan-r">${esc(x.resumen)}</span>` : ''}
@@ -308,10 +316,10 @@
     const sel = paqs.find(x => x.id === E.pack) || null;
     const bono = x => premium ? (x.bonoPase ?? Math.floor(x.monedas * (c.bonoPaquete || 0.1))) : 0;
     const cards = paqs.map((x, i) => {
-      const on = sel?.id === x.id, n = Math.min(5, i + 1), rate = x.monedas / x.usd;
+      const on = sel?.id === x.id, rate = x.monedas / x.usd;
       return `<button type="button" class="lve-pack${on ? ' on' : ''}" data-lve-pack="${esc(x.id)}" aria-pressed="${on}" aria-label="${nf(x.monedas)} UpCoins por ${usd(x.usd)}" style="--i:${i}">
         <span class="lve-radio" aria-hidden="true">${ic('checkmark')}</span>
-        <span class="lve-stack" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<span class="lve-coin" style="--k:${k}"></span>`).join('')}</span>
+        <span class="lve-pack-art" aria-hidden="true">${moneda('lve-pack-img', UC_ART[Math.min(i, 3)])}</span>
         <span class="lve-pack-uc"><b>${nf(x.monedas)}</b><small>UpCoins</small></span>
         ${premium ? `<span class="lve-pack-bono">+${nf(bono(x))} por Premium</span>` : ''}
         <span class="lve-pack-f"><b class="lve-pack-usd">${usd(x.usd)}</b>${x.extra ? `<span class="lve-tag gold">${esc(x.extra)}</span>` : ''}</span>
@@ -329,7 +337,7 @@
       : `<p class="lve-kicker">Resumen</p><p class="lve-note">Elige un paquete para ver cuánto recibes, el total y tu saldo después de la compra.</p>`;
     const pago = E.pasoPack === 'pagar' && sel ? `<section class="lve-checkout" aria-labelledby="lve-cop-t">
       <header class="lve-co-h"><button type="button" class="lve-back sm" data-lve-accion="volver-pack">${ic('chevron-back')}Cambiar de paquete</button><ol class="lve-steps"><li class="ok">Elegir</li><li class="on">Pagar</li><li>Listo</li></ol></header>
-      <h3 class="lve-h2" id="lve-cop-t">Paga ${nf(sel.monedas)} UpCoins · ${usd(sel.usd)}</h3>
+      <div class="lve-co-prod">${moneda('lve-co-art', UC_ART[Math.min(paqs.indexOf(sel), 3)])}<div><h3 class="lve-h2" id="lve-cop-t">${nf(sel.monedas)} UpCoins · ${usd(sel.usd)}</h3><p class="lve-note">${premium ? `Recibes ${nf(sel.monedas + bono(sel))} UC con tu bono Premium` : 'Se suman a tus UpCoins comprados'}</p></div></div>
       <p class="lve-note">Con tarjeta (Mercado Pago) o PayPal. Los UpCoins se acreditan cuando el servidor confirma el pago, una sola vez.</p>
       <div id="lve-pack-pago" class="lve-pay"></div>
     </section>` : '';
@@ -343,7 +351,7 @@
           </ul>
         </div>
         <div class="lve-store-bal">
-          <span class="lve-coin lve-coin-xl" aria-hidden="true"></span>
+          ${moneda('lve-store-coin', 'upcoin-grupo')}
           <div><small>Tienes</small><b>${nf(Math.floor(total))}</b><small>UpCoins · 1 UC = US$0,02</small></div>
         </div>
       </section>
@@ -449,7 +457,7 @@
       : `<div class="lve-empty sm">${ic('receipt-outline')}<p class="lve-note">Tu primera recarga o tu primer plan aparecerán aquí.</p></div>`;
   }
 
-  function pintar() { pintarFeature(); pintarPremium(); pintarTienda(); pintarActividad(); pintarRecientes(); estado(); }
+  function pintar() { pintarFeature(); pintarPremium(); pintarTienda(); pintarActividad(); pintarRecientes(); pintarRetiros(); periodo(); estado(); }
   function estado() {
     const el = $('#lve-estado'); if (!el) return;
     el.innerHTML = E.d?.plan ? `<span class="lve-pill on">${ic('diamond')}Premium</span>` : E.err ? `<span class="lve-pill off">${ic('cloud-offline-outline')}Sin conexión</span>` : '';
@@ -475,8 +483,36 @@
       : g >= min ? 'Alcanzaste el mínimo. Completa los requisitos para poder retirar.'
       : `Te faltan ${nf(min - g, 2)} UC ganados para tu primer retiro (mínimo ${nf(min)} UC = US$10).`);
     set('lve-mc-txt', g >= min ? 'Llegaste al mínimo de retiro.' : `Llevas ${nf(g, 2)} de ${nf(min)} UC ganados para retirar.`);
+    set('lvc-hold', `${nf(r, 2)} UC`);
+    set('lvc-hold-txt', r > 0 && d.retencion?.proxima ? `Próxima liberación: ${new Date(d.retencion.proxima).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : `Pasa sola a retirables en ${d.retencion?.dias || 7} días`);
+    periodo();
+    const req = $('#lvc-req');
+    if (req) {
+      const it = [[g >= min, `Mínimo ${nf(min)} UC ganados`, g >= min ? 'Listo' : `Te faltan ${nf(min - g, 2)} UC`],
+        [!!(d.isVerificado && d.verificadoNivel >= 1), 'Verificación nivel 1 o más', d.isVerificado && d.verificadoNivel >= 1 ? `Nivel ${d.verificadoNivel}` : 'Pendiente'],
+        [(d.juegosElegibles || 0) > 0, 'Anuncios vistos en tus aportes o ingresos de lives liberados', (d.juegosElegibles || 0) > 0 ? `${d.juegosElegibles} publicación${d.juegosElegibles === 1 ? '' : 'es'} monetizada${d.juegosElegibles === 1 ? '' : 's'}` : 'Aún no (también cuentan ingresos de lives liberados)'],
+        [!!d.metodoCobro, 'Método de cobro configurado', d.metodoCobro ? esc(d.metodoCobro.resumen) : 'Configúralo abajo'],
+        [!!d.emailVerificado, 'Email verificado', d.emailVerificado ? 'Listo' : 'Pendiente']];
+      req.innerHTML = it.map(([ok, t, sub]) => `<li class="${ok ? 'ok' : ''}"><span class="lvc-chk" aria-hidden="true">${ic(ok ? 'checkmark' : 'ellipse-outline')}</span><span><b>${t}</b><small>${sub}</small></span><span class="lve-sr">${ok ? 'cumplido' : 'pendiente'}</span></li>`).join('');
+    }
     if (!E.d) estado();
     if ($('#economia-view')?.dataset.lveSec === 'actividad' && E.d && r !== (E._r || 0)) { E._r = r; pintarActividad(); }
+  }
+
+  function periodo() {
+    const st = typeof _ecoStats !== 'undefined' ? _ecoStats : null, el = $('#lvc-per'); if (!el) return;
+    if (!st) { el.textContent = '—'; return; }
+    el.textContent = `${nf((st.totales?.gananciaUsd || 0) / 0.02, 1)} UC`;
+    const t = $('#lvc-per-txt'); if (t) t.textContent = `Últimos ${st.dias} días · incluye retención`;
+  }
+  function pintarRetiros() {
+    const box = $('#lvc-retiros'); if (!box) return;
+    if (!E.retiros) { if (E.d) box.innerHTML = '<p class="lve-note">No se pudo cargar el historial de retiros.</p>'; return; }
+    if (!E.retiros.length) { box.innerHTML = `<div class="lvc-empty sm">${ic('cash-outline')}<p>Aún no has solicitado retiros. Cuando llegues a 500 UC ganados podrás pedir el primero.</p></div>`; return; }
+    const col = { completado: 'ok', procesado: 'ok', pendiente: 'wait', rechazado: 'no' };
+    box.innerHTML = `<ol class="lvc-tl">${E.retiros.slice(0, 8).map(r => { const e = String(r.estado || '').toLowerCase(); return `<li class="${col[e] || ''}"><span class="lvc-tl-dot" aria-hidden="true"></span>
+      <span class="lvc-tl-b"><b>${usd(r.monto)}</b><small>${fecha(r.fecha)} · ${esc(r.resumen || r.paypalEmail || '—')}</small>${r.referencia ? `<small class="lve-mono">Comprobante ${esc(r.referencia)}</small>` : ''}${r.notas ? `<small>${esc(r.notas)}</small>` : ''}</span>
+      <span class="lve-st ${col[e] || 'wait'}">${esc(e ? e[0].toUpperCase() + e.slice(1) : '—')}</span></li>`; }).join('')}</ol>`;
   }
 
   /* ───────────────────────── Navegación ───────────────────────── */
@@ -497,7 +533,8 @@
   }
   function alAbrir(sec) {
     tinta();
-    if (['inicio', 'premium', 'upcoins', 'actividad'].includes(sec)) cargar();
+    if (['inicio', 'premium', 'upcoins', 'actividad', 'creador'].includes(sec)) cargar();
+    if (sec === 'creador') setTimeout(periodo, 900);
     view.classList.remove('lve-entra'); void view.offsetWidth; if (!quieto()) view.classList.add('lve-entra');
   }
 
@@ -551,7 +588,7 @@
     const planesAc = planes.filter(p => p.academy).map(corto);
     return `<div class="lve-camp-in">
       <button type="button" class="lve-camp-x" data-lve-camp="cerrar" aria-label="Cerrar">${ic('close')}</button>
-      <div class="lve-camp-art">${escena({ grande: true })}</div>
+      <div class="lve-camp-art"><img class="lve-camp-crest" src="/public/icons/premium-crest.svg" alt="" aria-hidden="true">${escena({ grande: true })}</div>
       <div class="lve-camp-b">
         <p class="lve-kicker">${ac ? 'Nuevo · Lurveta Premium × Academy' : 'Lurveta Premium'}</p>
         <h2 class="lve-display" id="lve-camp-t">${ac ? 'Más posibilidades.<br><span>Nuevas habilidades.</span>' : 'Todo Lurveta,<br><span>sin esperas.</span>'}</h2>
@@ -597,6 +634,14 @@
   }
   if (document.readyState === 'complete') setTimeout(campana, 9000); else addEventListener('load', () => setTimeout(campana, 9000));
 
-  window.LVE = { cargar, saldo, alAbrir, ir, campana: mostrarCampana };
+  // Iconos de los componentes existentes de upgames-extras.js (misiones, regalos, nombre, referidos, promoción) sin emojis
+  const ICX = { misiones: 'trophy-outline', regalar: 'gift-outline', nombre: 'create-outline', estilo: 'color-palette-outline' };
+  const iconos = () => {
+    $$('#ugx-hub .ugx-tile[data-ugx]').forEach(b => { const sp = b.querySelector(':scope > span:first-child'); if (sp && !sp.querySelector('ion-icon')) sp.innerHTML = ic(ICX[b.dataset.ugx] || 'sparkles-outline'); });
+    $$('#ugx-referidos .ugx-ref-ic, #ugx-promo-live .ugx-ref-ic').forEach(x => { if (!x.querySelector('ion-icon')) x.innerHTML = ic(x.closest('#ugx-promo-live') ? 'rocket-outline' : 'people-outline'); });
+  };
+  ['#ugx-hub', '#ugx-referidos', '#ugx-promo-live'].forEach(s => { const el = $(s); if (el) new MutationObserver(iconos).observe(el, { childList: true, subtree: true }); });
+
+  window.LVE = { cargar, saldo, alAbrir, ir, periodo, campana: mostrarCampana };
   requestAnimationFrame(tinta);
 })();

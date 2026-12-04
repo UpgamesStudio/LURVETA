@@ -753,7 +753,7 @@
   <nav class="eco-subnav lve-nav" id="eco-subnav" role="tablist" aria-label="Secciones de Economía">
     <button type="button" role="tab" data-sec="inicio" class="active" aria-selected="true"><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon><span>Resumen</span></button>
     <button type="button" role="tab" data-sec="premium" aria-selected="false"><ion-icon name="diamond-outline" aria-hidden="true"></ion-icon><span>Premium</span></button>
-    <button type="button" role="tab" data-sec="upcoins" aria-selected="false"><span class="lve-coin lve-coin-xs" aria-hidden="true"></span><span>UpCoins</span></button>
+    <button type="button" role="tab" data-sec="upcoins" aria-selected="false"><img class="lve-uc-ic" src="/public/icons/upcoin.svg" alt="" width="18" height="18"><span>UpCoins</span></button>
     <button type="button" role="tab" data-sec="actividad" aria-selected="false"><ion-icon name="receipt-outline" aria-hidden="true"></ion-icon><span>Actividad</span></button>
     <button type="button" role="tab" data-sec="creador" aria-selected="false"><ion-icon name="analytics-outline" aria-hidden="true"></ion-icon><span>Creador</span></button>
     <i class="lve-nav-ink" aria-hidden="true"></i>
@@ -769,7 +769,7 @@
           <span class="lve-rate">1 UC = US$0,02</span>
         </div>
         <div class="lve-saldo">
-          <span class="lve-coin lve-coin-xl" aria-hidden="true"></span>
+          <img class="lve-uc-big" src="/public/icons/upcoin.svg" alt="" width="54" height="54">
           <span class="eco-hero-saldo" id="pf-saldo-display" data-val="0">0</span>
           <small>UpCoins</small>
         </div>
@@ -796,7 +796,7 @@
       </article>
 
       <nav class="lve-tools" aria-label="Herramientas económicas">
-        <button type="button" data-lve-ir="upcoins"><span class="lve-tool-ic g"><span class="lve-coin lve-coin-sm" aria-hidden="true"></span></span><b>Comprar UpCoins</b><small>4 paquetes</small></button>
+        <button type="button" data-lve-ir="upcoins"><span class="lve-tool-ic g"><img src="/public/icons/upcoin.svg" alt="" width="22" height="22"></span><b>Comprar UpCoins</b><small>4 paquetes</small></button>
         <button type="button" data-lve-ir="premium"><span class="lve-tool-ic"><ion-icon name="diamond-outline" aria-hidden="true"></ion-icon></span><b>Premium</b><small id="lve-tool-premium">Planes y beneficios</small></button>
         <button type="button" data-lve-ir="upcoins" data-lve-ancla="#ugx-hub"><span class="lve-tool-ic"><ion-icon name="gift-outline" aria-hidden="true"></ion-icon></span><b>Misiones y extras</b><small>Estilo, regalos, nombre</small></button>
         <button type="button" data-lve-ir="creador" data-lve-ancla="#lve-retiro"><span class="lve-tool-ic"><ion-icon name="cash-outline" aria-hidden="true"></ion-icon></span><b>Retirar ganancias</b><small>Desde 500 UC</small></button>
@@ -851,45 +851,46 @@
 
   <!-- ═══════════ CREADOR ═══════════ -->
   <section class="eco-sec lve-sec" data-sec="creador" role="tabpanel" aria-label="Creador">
-    <div class="lve-creator-top">
-      <article class="lve-card lve-withdraw" id="lve-retiro" aria-labelledby="lve-wd-t">
-        <p class="lve-kicker" id="lve-wd-t">Ganancias retirables</p>
-        <p class="lve-big"><span id="lve-ret-uc">0</span><small>UC</small><em id="lve-ret-usd">US$0,00</em></p>
-        <div class="lve-goal" role="img" id="lve-goal" aria-label="Progreso hacia el mínimo de retiro"><i id="lve-goal-fill"></i><span class="lve-goal-mark" aria-hidden="true"></span></div>
+  <div class="lvc">
+
+    <!-- Cabina de ganancias -->
+    <article class="lvc-hero" id="lve-retiro" aria-labelledby="lvc-hero-t">
+      <div class="lvc-hero-main">
+        <div class="lve-row-b"><p class="lve-kicker" id="lvc-hero-t">Ganancias retirables</p><span class="lvc-live"><i></i>En vivo</span></div>
+        <p class="lvc-amount"><img src="/public/icons/upcoin.svg" alt="" width="40" height="40"><span id="lve-ret-uc">0</span><small>UC</small></p>
+        <p class="lvc-usd">≈ <b id="lve-ret-usd">US$0,00</b> · 1 UC = US$0,02</p>
+        <div class="lvc-track" aria-hidden="true">
+          <div class="lve-goal" role="img" id="lve-goal" aria-label="Progreso hacia el mínimo de retiro"><i id="lve-goal-fill"></i></div>
+          <div class="lvc-track-l"><span>0</span><span>Mínimo 500 UC</span></div>
+        </div>
         <p class="lve-note" id="lve-goal-txt">Mínimo para retirar: 500 UC ganados (US$10).</p>
         <div class="pf-eco-warn lve-warn" id="pf-estado-verificacion" style="display:none"><ion-icon name="alert-circle" aria-hidden="true"></ion-icon><span>Necesitas verificación nivel 1+ para monetizar</span></div>
-        <button type="button" class="pf-solicitar-btn lve-btn lve-btn-p lve-btn-w" id="pf-btn-solicitar-pago" disabled>Solicitar retiro</button>
         <div class="pf-eco-pending lve-ok" id="pf-solicitud-pendiente" style="display:none"><ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon><span>Tienes un retiro pendiente de revisión</span></div>
-        <details class="lve-details">
-          <summary>Requisitos para retirar<ion-icon name="chevron-down" aria-hidden="true"></ion-icon></summary>
-          <ul class="lve-req">
+        <div class="lvc-hero-acts">
+          <button type="button" class="pf-solicitar-btn lve-btn lve-btn-p" id="pf-btn-solicitar-pago" disabled>Solicitar retiro</button>
+          <button type="button" class="lve-btn lve-btn-g" data-lve-ir="creador" data-lve-ancla="#lvc-pagos"><ion-icon name="card-outline" aria-hidden="true"></ion-icon>Método de cobro</button>
+        </div>
+      </div>
+      <div class="lvc-hero-side">
+        <div class="lvc-mini"><span>En retención</span><b id="lvc-hold">0 UC</b><small id="lvc-hold-txt">Pasa sola a retirables en 7 días</small></div>
+        <div class="lvc-mini"><span>Ganado en el periodo</span><b id="lvc-per">—</b><small id="lvc-per-txt">Publicidad y apoyos</small></div>
+        <div class="lvc-req-box">
+          <p class="lve-kicker">Para retirar</p>
+          <ul class="lvc-req" id="lvc-req" aria-label="Requisitos para retirar">
             <li>Mínimo 500 UpCoins ganados (US$10). Los UpCoins comprados no se retiran</li>
             <li>Verificación nivel 1+</li>
             <li>Al menos 1 visualización de publicidad en tus aportes, o ingresos de lives ya liberados</li>
             <li>Método de cobro configurado: PayPal o Mercado Pago</li>
             <li>Email de tu cuenta verificado</li>
           </ul>
-        </details>
-      </article>
+        </div>
+      </div>
+    </article>
 
-      <article class="lve-card lve-cobro" aria-labelledby="lve-cb-t">
-        <header class="lve-card-h"><h2 class="lve-h3" id="lve-cb-t">Método de cobro</h2><span class="lve-note">Donde recibes tus retiros</span></header>
-        <div class="eco-cobro" id="eco-cobro"><div class="lve-sk" style="height:64px"></div></div>
-        <details class="lve-details">
-          <summary>Cómo ganas UpCoins<ion-icon name="chevron-down" aria-hidden="true"></ion-icon></summary>
-          <ul class="lve-req">
-            <li>75 UC (US$1,50) por cada 1.000 visualizaciones de publicidad en la página puente. Las descargas y las vistas no se pagan</li>
-            <li>50% de cada regalo en tus <a href="./live.html?estudio=1">lives</a></li>
-            <li>0,5 UC la primera vez que cada usuario Premium abre el enlace de tu publicación (Premium no ve publicidad)</li>
-            <li>Regalos y Premium quedan 7 días en retención antes de ser retirables</li>
-          </ul>
-        </details>
-      </article>
-    </div>
-
-    <div class="lve-stats" id="lve-stats">
-      <header class="lve-sec-h lve-sec-h-row">
-        <div><p class="lve-kicker">Rendimiento</p><h2 class="lve-h2">Estadísticas de creador</h2></div>
+    <!-- Rendimiento -->
+    <section class="lvc-perf" id="lve-stats" aria-labelledby="lvc-perf-t">
+      <header class="lvc-perf-h">
+        <div><p class="lve-kicker">Rendimiento</p><h2 class="lve-h2" id="lvc-perf-t">Tu publicidad, día a día</h2></div>
         <div class="eco-period-strip lve-seg" role="group" aria-label="Periodo">
           <button type="button" class="eco-period-btn active" data-period="7" onclick="ecoSetPeriod(7,this)">7D</button>
           <button type="button" class="eco-period-btn" data-period="30" onclick="ecoSetPeriod(30,this)">30D</button>
@@ -899,79 +900,80 @@
         </div>
       </header>
 
-      <details class="eco-tarifa lve-tarifa">
-        <summary class="eco-tarifa-k">Tu tarifa de creador: US$1,50 por cada 1.000 visualizaciones de publicidad<ion-icon name="chevron-down" aria-hidden="true"></ion-icon></summary>
-        <p class="eco-tarifa-d">Lurveta <strong>no paga por descargas</strong>: ganas cada vez que alguien ve la publicidad de la página puente antes de abrir tu enlace. La misma tarifa para todo el catálogo (75 UpCoins por cada 1.000).</p>
-        <ol class="eco-tarifa-pasos">
-          <li><b>01</b>Alguien abre tu publicación y toca “Obtener link”</li>
-          <li><b>02</b>Ve la publicidad de la página puente (≈30 s)</li>
-          <li><b>03</b>Se suma a tus anuncios vistos y a tus UpCoins</li>
-        </ol>
-      </details>
-
-      <div class="eco-kpi-strip lve-kpis">
-        <div class="eco-kpi-card"><div class="eco-kpi-lbl">Anuncios vistos</div><div class="eco-kpi-val" id="pf-descargas-totales" data-val="0">0</div><div class="eco-kpi-delta" id="eco-kpi-dl-delta">— este período</div></div>
-        <div class="eco-kpi-card"><div class="eco-kpi-lbl">Monetizados</div><div class="eco-kpi-val" id="pf-juegos-elegibles" data-val="0">0</div><div class="eco-kpi-delta" id="eco-kpi-content-total">de — pubs.</div></div>
-        <div class="eco-kpi-card"><div class="eco-kpi-lbl">UC por anuncio</div><div class="eco-kpi-val" id="eco-kpi-rpm">0 UC</div><div class="eco-kpi-delta">Tasa real</div></div>
-        <div class="eco-kpi-card"><div class="eco-kpi-lbl">Seguidores</div><div class="eco-kpi-val" id="eco-kpi-followers">0</div><div class="eco-kpi-delta">Alcance</div></div>
+      <div class="lvc-kpis">
+        <div class="lvc-kpi lead"><span class="lvc-kpi-l">Anuncios vistos en el periodo</span><b class="lvc-kpi-v" id="lvc-k-dl">—</b><span class="lvc-kpi-d" id="eco-kpi-dl-delta">— este período</span><svg class="lvc-spark" id="lvc-spark-d" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+        <div class="lvc-kpi"><span class="lvc-kpi-l">Anuncios vistos en total</span><b class="lvc-kpi-v eco-kpi-val" id="pf-descargas-totales" data-val="0">0</b><span class="lvc-kpi-d">desde que publicas</span></div>
+        <div class="lvc-kpi"><span class="lvc-kpi-l">Publicaciones monetizadas</span><b class="lvc-kpi-v eco-kpi-val" id="pf-juegos-elegibles" data-val="0">0</b><span class="lvc-kpi-d" id="eco-kpi-content-total">de — pubs.</span></div>
+        <div class="lvc-kpi"><span class="lvc-kpi-l">UC por anuncio</span><b class="lvc-kpi-v" id="eco-kpi-rpm">0 UC</b><span class="lvc-kpi-d">tarifa real</span></div>
+        <div class="lvc-kpi"><span class="lvc-kpi-l">Seguidores</span><b class="lvc-kpi-v" id="eco-kpi-followers">0</b><span class="lvc-kpi-d">alcance</span></div>
       </div>
 
-      <div class="lve-stats-grid">
-        <div class="eco-panel lve-chart">
-          <div class="eco-panel-hdr"><div class="eco-panel-title">Anuncios vistos por día</div><div class="eco-panel-badge" id="eco-chart-badge">— total</div></div>
-          <div class="eco-chart-wrap"><canvas id="eco-bar-chart" height="130"></canvas></div>
-          <div class="eco-chart-legend"><span class="eco-legend-dot" style="background:#71edba"></span>Anuncios vistos<span class="eco-legend-dot" style="background:#9bc8ff;margin-left:14px"></span>Tendencia</div>
-        </div>
+      <div class="lvc-chart">
+        <div class="lvc-chart-h"><div><b>Anuncios vistos por día</b><span class="lve-note" id="lvc-chart-sub">Toca la gráfica para ver cada día</span></div><span class="lvc-pill" id="eco-chart-badge">— total</span></div>
+        <div class="eco-chart-wrap lvc-canvas"><canvas id="eco-bar-chart" height="220" role="img" aria-label="Anuncios vistos por día"></canvas></div>
+        <div class="lvc-legend"><span><i class="a"></i>Anuncios vistos</span><span><i class="b"></i>Tendencia (media de 5 días)</span></div>
+      </div>
 
-        <div class="eco-insight-panel">
-          <div class="eco-panel-hdr"><div class="eco-panel-title">Salud</div></div>
-          <div class="eco-gauge-wrap">
+      <div class="lvc-grid">
+        <article class="lvc-panel lvc-top"><header><h3>Lo que más rinde</h3><span class="lve-note">por anuncios vistos</span></header><div id="eco-leaderboard"></div></article>
+        <article class="lvc-panel lvc-health">
+          <header><h3>Salud del catálogo</h3></header>
+          <div class="lvc-gauge">
             <svg viewBox="0 0 140 85" class="eco-gauge-svg" aria-hidden="true">
               <path d="M18 72 A52 52 0 0 1 122 72" class="eco-gauge-track" fill="none"/>
               <path d="M18 72 A52 52 0 0 1 122 72" class="eco-gauge-arc" fill="none" id="eco-gauge-arc" stroke-dasharray="163.4" stroke-dashoffset="0"/>
             </svg>
-            <div class="eco-gauge-overlay"><div class="eco-gauge-val" id="eco-health-val">—</div><div class="eco-gauge-grade" id="eco-health-grade">—</div></div>
+            <div class="lvc-gauge-o"><b id="eco-health-val">—</b><span id="eco-health-grade">—</span></div>
           </div>
-          <div class="eco-health-rows" id="eco-health-rows">
-            <div class="eco-health-row"><span>Reportes</span><span id="eco-h-reports" class="eco-hv eco-hv--good">0</span></div>
-            <div class="eco-health-row"><span>Activos</span><span id="eco-h-active" class="eco-hv eco-hv--good">—</span></div>
-            <div class="eco-health-row"><span>Links caídos</span><span id="eco-h-caidos" class="eco-hv eco-hv--good">0</span></div>
+          <div class="lvc-hrows" id="eco-health-rows">
+            <div><span>Reportes</span><b id="eco-h-reports" class="eco-hv">0</b></div>
+            <div><span>Con anuncios vistos</span><b id="eco-h-active" class="eco-hv">—</b></div>
+            <div><span>Con reportes</span><b id="eco-h-caidos" class="eco-hv">0</b></div>
           </div>
-        </div>
-
-        <div class="eco-insight-panel">
-          <div class="eco-panel-hdr"><div class="eco-panel-title">Categorías</div></div>
-          <div class="eco-cat-list" id="eco-cat-list"><div class="lve-sk" style="height:80px"></div></div>
-        </div>
-
-        <div class="eco-insight-panel">
-          <div class="eco-panel-hdr"><div class="eco-panel-title">Conversión</div></div>
-          <div class="eco-funnel-list">
-            <div class="eco-funnel-item"><div class="eco-fi-label">Vistas</div><div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--a" id="eco-rb-views" style="width:100%"></div></div><div class="eco-fi-val" id="eco-rv-views">—</div></div>
-            <div class="eco-funnel-item"><div class="eco-fi-label">Anuncios vistos</div><div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--b" id="eco-rb-interact" style="width:75%"></div></div><div class="eco-fi-val" id="eco-rv-interact">—</div></div>
-            <div class="eco-funnel-item"><div class="eco-fi-label">Apoyos</div><div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--c" id="eco-rb-dl" style="width:50%"></div></div><div class="eco-fi-val" id="eco-rv-dl">—</div></div>
-            <div class="eco-funnel-item"><div class="eco-fi-label">Monetizados</div><div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--d" id="eco-rb-earn" style="width:25%"></div></div><div class="eco-fi-val" id="eco-rv-earn">—</div></div>
-            <div class="eco-cvr-row"><span>De vista a anuncio</span><strong id="eco-cvr">—%</strong></div>
-            <div class="eco-funnel-note" id="eco-funnel-nota">Cargando datos…</div>
+          <p class="lve-note lvc-health-n">La nota baja si tus publicaciones reciben reportes en proporción a sus anuncios vistos. Revisa las reportadas para proteger tus ingresos.</p>
+        </article>
+        <article class="lvc-panel lvc-cats"><header><h3>Tu catálogo</h3><span class="lve-note">por categoría</span></header><div id="eco-cat-list"></div></article>
+        <article class="lvc-panel lvc-funnel">
+          <header><h3>Del vistazo al anuncio</h3><b class="lvc-cvr" id="eco-cvr">—%</b></header>
+          <div class="lvc-steps">
+            <div class="lvc-step"><span>Vistas</span><div class="lvc-step-bar"><i id="eco-rb-views" style="width:100%"></i></div><b id="eco-rv-views">—</b></div>
+            <div class="lvc-step"><span>Anuncios vistos</span><div class="lvc-step-bar"><i id="eco-rb-interact" style="width:0"></i></div><b id="eco-rv-interact">—</b></div>
+            <div class="lvc-step"><span>Apoyos</span><div class="lvc-step-bar"><i id="eco-rb-dl" style="width:0"></i></div><b id="eco-rv-dl">—</b></div>
+            <div class="lvc-step"><span>Monetizadas</span><div class="lvc-step-bar"><i id="eco-rb-earn" style="width:0"></i></div><b id="eco-rv-earn">—</b></div>
           </div>
-        </div>
-
-        <div class="eco-panel lve-top">
-          <div class="eco-panel-hdr"><div class="eco-panel-title">Top contenido</div><div class="eco-panel-badge">Por anuncios vistos</div></div>
-          <div id="eco-leaderboard"><div class="lve-sk" style="height:120px"></div></div>
-        </div>
-
-        <div class="eco-panel lve-goals">
-          <div class="eco-panel-hdr"><div class="eco-panel-title">Hitos y metas</div></div>
-          <div class="eco-goals-grid" id="eco-goals"><div class="lve-sk" style="height:120px"></div></div>
-        </div>
+          <p class="lve-note" id="eco-funnel-nota">Cargando datos…</p>
+        </article>
+        <article class="lvc-panel lvc-goals"><header><h3>Hitos</h3><span class="lve-note" id="lvc-goals-n"></span></header><div id="eco-goals"></div></article>
       </div>
 
-      <div class="eco-panel lve-pubs">
-        <div class="eco-panel-hdr"><div class="eco-panel-title">Rendimiento por publicación</div><div class="eco-panel-badge" id="eco-pub-rango">30 días</div></div>
-        <div id="eco-pubstats"><div class="lve-sk" style="height:160px"></div></div>
+      <article class="lvc-panel lvc-pubs">
+        <header><div><h3>Rendimiento por publicación</h3><span class="lve-note">Vistas y descargas cuentan una vez por persona al día</span></div><span class="lvc-pill" id="eco-pub-rango">30 días</span></header>
+        <div id="eco-pubstats"></div>
+      </article>
+    </section>
+
+    <!-- Cobros -->
+    <section class="lvc-pay" id="lvc-pagos" aria-labelledby="lvc-pay-t">
+      <header class="lve-sec-h"><p class="lve-kicker">Cobros</p><h2 class="lve-h2" id="lvc-pay-t">Dónde y cómo cobras</h2></header>
+      <div class="lvc-pay-grid">
+        <article class="lvc-panel lvc-cobro"><header><h3>Método de cobro</h3><span class="lve-note">Donde recibes tus retiros</span></header><div class="eco-cobro" id="eco-cobro"><div class="lve-sk" style="height:64px"></div></div></article>
+        <article class="lvc-panel lvc-hist"><header><h3>Historial de retiros</h3></header><div id="lvc-retiros"><div class="lve-sk" style="height:64px"></div></div></article>
+        <details class="lvc-panel lvc-rate eco-tarifa">
+          <summary class="eco-tarifa-k"><span><b>Tu tarifa:</b> US$1,50 por cada 1.000 visualizaciones de publicidad</span><ion-icon name="chevron-down" aria-hidden="true"></ion-icon></summary>
+          <ol class="lvc-flow">
+            <li><b>1</b><span>Alguien abre tu publicación y toca «Obtener link»</span></li>
+            <li><b>2</b><span>Ve la publicidad de la página puente (≈30 s)</span></li>
+            <li><b>3</b><span>Ganas 75 UC por cada 1.000 de esas visualizaciones</span></li>
+          </ol>
+          <ul class="lve-req">
+            <li>Lurveta no paga por descargas ni por vistas: solo por visualizaciones de publicidad. La misma tarifa para todo el catálogo</li>
+            <li>50% de cada regalo en tus <a href="./live.html?estudio=1">lives</a></li>
+            <li>0,5 UC la primera vez que cada usuario Premium abre el enlace de tu publicación (Premium no ve publicidad)</li>
+            <li>Regalos y Premium quedan 7 días en retención antes de ser retirables</li>
+          </ul>
+        </details>
       </div>
-    </div>
+    </section>
 
     <section class="lve-grow" aria-labelledby="lve-grow-t">
       <header class="lve-sec-h"><p class="lve-kicker">Crece</p><h2 class="lve-h2" id="lve-grow-t">Referidos y promoción</h2></header>
@@ -980,6 +982,7 @@
         <div id="ugx-promo-live"></div>
       </div>
     </section>
+  </div>
   </section>
 
 </div>
@@ -1830,7 +1833,7 @@
 <script src="upgames-ranking.js?v=20261108c"></script>
 <script src="upgames-ux.js?v=20261202c"></script>
 <script src="./upgames-blog-imagen.js"></script>
-<script src="script.js?v=e9486fe89a"></script>
+<script src="script.js?v=9af57e27ef"></script>
 <script src="upgames-publicar.js?v=20261202c"></script>
 <script src="upgames-extras.js?v=20261202c"></script>
 <script src="upgames-social.js?v=20261202c"></script>
