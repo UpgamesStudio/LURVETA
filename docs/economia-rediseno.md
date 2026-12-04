@@ -1,4 +1,4 @@
-# Centro económico — rediseño (rama `rediseno/economia-centro`)
+# Centro económico — rediseño (rama `claude/rediseno-economia-centro`)
 
 Base: `main` en `d6aa45f` (Merge PR #65, 3 dic 2026). Sin cambios de backend, contratos, precios, saldos, webhooks, retiros, reembolsos ni lógica de derechos. No se tocó Railway ni secretos.
 
