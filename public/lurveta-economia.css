@@ -887,7 +887,7 @@ html[data-tema] #app-header .hdr-uc-coin { background: url(/public/icons/upcoin.
   .lve-camp-art .lve-scene { height: 440px; }
   .lve-camp .lve-p-course { right: 0; top: 6%; }
   .lve-camp .lve-p-code { top: 34%; width: 80%; }
-  .lve-camp .lve-p-code pre { font-size: 13.5px; }
+  .lve-camp .lve-p-code pre { font-size: 12px; }
   .lve-camp-crest { width: 130px; height: 130px; left: 4%; top: 8%; }
 }
 .lvc-gauge { flex: none; width: 200px !important; max-width: 100%; }
