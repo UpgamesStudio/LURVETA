@@ -37,14 +37,15 @@ async function pfLoadEconomia() {
       // Siempre el mismo valor truncado (como la cabecera): con 866,73 toFixed(0) mostraba 867 y luego 866 en cada sondeo
       const alvo = newSaldo < 100 ? Math.floor(newSaldo * 100) / 100 : Math.floor(newSaldo);
       saldoEl.dataset.val = alvo;
-      _animateValue(saldoEl, prevSaldo, alvo, newSaldo < 100 ? 2 : 0, '🪙 ', 800);
-      if (newSaldo >= 100) setTimeout(() => { saldoEl.textContent = '🪙 ' + Math.floor(newSaldo).toLocaleString('es-CO'); }, 850);   // igual que la cabecera (sin redondear hacia arriba)
+      _animateValue(saldoEl, prevSaldo, alvo, newSaldo < 100 ? 2 : 0, '', 800);   // la moneda la dibuja el diseño (lurveta-economia.css)
+      setTimeout(() => { saldoEl.textContent = alvo.toLocaleString('es-CO', { maximumFractionDigits: 2 }); }, 850);   // separadores del español (1.234 · 12,5)   // igual que la cabecera (sin redondear hacia arriba)
       const fx = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
       fx('eco-retirables', (uc.ganadas || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }));
-      fx('eco-retirables-usd', `(≈ US$${(d.saldo || 0).toFixed(2)})`);
+      fx('eco-retirables-usd', `≈ US$${(d.saldo || 0).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
       fx('eco-monedas', (uc.compradas || 0).toLocaleString('es-CO'));
       fx('eco-retenido', (uc.retenidas || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }));
       ecoPintarRetencion(uc.retenidas || 0, d.retencion);
+      window.LVE?.saldo?.(d, uc);   // barra de distribución, meta de retiro y estado (lurveta-economia.js)
       window.ugContadorUC?.(uc.total);
 
       // Descargas totales con animacion

@@ -137,14 +137,9 @@ const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   document.head.appendChild(s);
 }));
 function ecoAbrirTienda() {
-  window.ecoSec?.('cobros');   // la tienda vive en la sección Cobros
-  const box = document.getElementById('eco-tienda');
-  if (!box) return;
   if (!LS.get('token')) { ugPedirSesion('conseguir UpCoins'); return; }
-  box.innerHTML = '<div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div>';
-  ugPagosListo().then(() => window.UGPagos.tienda(box, {
-    alComprar: () => { pfLoadEconomia(); ugContadorUC(); },
-  })).catch(() => { box.innerHTML = '<button type="button" class="eco-pay-open" onclick="ecoAbrirTienda()">Reintentar</button>'; });
+  if (currentTab !== 'economia') switchTab('economia');
+  window.ecoSec?.('upcoins');   // la tienda vive en su propia sección (lurveta-economia.js)
 }
 
 
@@ -185,48 +180,9 @@ function ecoAbrirTienda() {
 // ── Mi Premium (ver, renovar, cambiar, recordatorio, historial) ──
 const ECO_METODO = { tarjeta_mp: 'Tarjeta', paypal: 'PayPal', saldo: 'UpCoins', monedas: 'UpCoins', upcoins: 'UpCoins', '': '—' };
 async function ecoCargarPlan(desplazar) {
-  const box = document.getElementById('eco-plan');
-  if (!box || !LS.get('token')) return;
-  try {
-    await ugPagosListo();
-    const d = await window.UGPagos.api('/tienda/mi-plan');
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const fecha = f => new Date(f).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
-    const p = d.plan;
-    try { p ? localStorage.setItem('ug_pase_hasta', localStorage.getItem('user_admin') + '|' + (+new Date(p.hasta))) : localStorage.removeItem('ug_pase_hasta'); } catch (_) {}   // la página puente no carga anuncios con pase
-    const concepto = h => h.tipo === 'plan' ? (d.planes.find(x => x.id === h.planId)?.nombre || 'Premium') : h.tipo === 'acceso' ? 'Acceso directo a un enlace'
-      : /^ia:/.test(h.planId || '') ? 'Mensajes de NEXUS IA' : /^impulso:/.test(h.planId || '') ? 'Publicación destacada' : `${h.monedas} UpCoins`;
-    const monto = h => ['monedas', 'saldo', 'upcoins'].includes(h.metodo) ? `🪙 ${h.monedas || Math.round((h.usd || 0) / 0.02)} UC` : `US$${(h.usd || 0).toFixed(2)}`;
-    box.innerHTML = `
-      <div class="eco-plan-h">
-        <div class="eco-plan-ic">⭐</div>
-        <div><b>${p ? esc(p.nombre) : 'No eres Premium'}</b><small>${p ? `Vence el ${fecha(p.hasta)} · ${p.diasRestantes} día${p.diasRestantes === 1 ? '' : 's'}` : (d.vencido ? `Tu ${esc(d.vencido.nombre || 'Premium')} venció el ${fecha(d.vencido.hasta)}` : 'Sin anuncios, NEXUS ilimitado y más visibilidad para tus publicaciones')}</small></div>
-        <span class="eco-plan-estado ${p ? 'on' : 'off'}">${p ? 'ACTIVO' : 'INACTIVO'}</span>
-      </div>
-      ${p ? `<div class="eco-plan-bar"><i style="width:${Math.max(4, Math.min(100, p.diasRestantes / p.dias * 100))}%"></i></div>` : ''}
-      ${`<ul class="eco-plan-ventajas">${(d.beneficios || []).map(x => `<li>✓ ${esc(x)}</li>`).join('')}<li>💚 Los creadores siguen ganando con tus aperturas, aunque no veas anuncios</li></ul>`}
-      <div class="eco-plan-acc">
-        ${p ? `<button class="p" data-a="renovar">Renovar (+${p.dias} días)</button><button class="s" data-a="cambiar">Cambiar de plan</button>` : `<button class="p" data-a="cambiar">${d.vencido ? 'Renovar Premium' : 'Hazte Premium'}</button>`}
-      </div>
-      <div id="eco-plan-pago"></div>
-      ${p ? `<div class="eco-plan-stats"><div><b>${d.descargasConPase30d}</b><small>Enlaces abiertos con Premium (30 días)</small></div><div><b>${d.accesosComprados}</b><small>Accesos directos comprados</small></div></div>` : ''}
-      <label class="eco-plan-row"><span>Avisarme 2 días antes de que venza</span><input type="checkbox" id="eco-plan-rec" ${d.recordatorio ? 'checked' : ''}></label>
-      <p class="eco-plan-nota">🔁 <b>Sin cobros automáticos:</b> nunca te cobramos sin que lo pidas. Renovar o cambiar de plan suma los días al vencimiento actual; si no renuevas, Premium simplemente vence y vuelves al modo gratuito.</p>
-      ${d.historial.length ? `<details class="eco-plan-hist"><summary>Historial de compras (${d.historial.length})</summary><ul>${d.historial.map(h => `<li class="${h.estado === 'revertida' ? 'rev' : ''}"><span>${fecha(h.fecha)} · ${esc(concepto(h))} · ${esc(ECO_METODO[h.metodo] || h.metodo || '—')}</span><span>${monto(h)}</span></li>`).join('')}</ul></details>` : ''}`;
-    const pago = document.getElementById('eco-plan-pago');
-    const alComprar = () => { ecoCargarPlan(); pfLoadEconomia(); ugContadorUC(); };
-    box.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
-      box.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('s', x !== b));
-      if (b.dataset.a === 'renovar') window.UGPagos.pagar(pago, { producto: `plan:${p.id}`, estado: d, alExito: alComprar });
-      else window.UGPagos.planes(pago, { estado: d, alComprar });
-      pago.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
-    document.getElementById('eco-plan-rec').onchange = e => window.UGPagos.api('/tienda/mi-plan/recordatorio', { method: 'PUT', body: { activo: e.target.checked } })
-      .then(() => toast(e.target.checked ? 'Te avisaremos antes de que venza' : 'Recordatorio desactivado')).catch(() => toast('No se pudo guardar'));
-    if (desplazar) { window.ecoSec?.('cobros'); setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }   // Mi Premium vive en Cobros
-  } catch (e) {
-    box.innerHTML = '<p style="font-size:.82rem;color:#A3A8B6;text-align:center">No se pudo cargar tu plan. <a href="#" onclick="ecoCargarPlan();return false" style="color:#5AC8FA">Reintentar</a></p>';
-  }
+  if (!LS.get('token')) return;
+  if (desplazar) window.ecoSec?.('premium');   // Mi Premium vive en la sección Premium
+  try { await window.LVE?.cargar?.(true); } catch (_) {}
 }
 // Enlace directo a Mi plan: biblioteca.html?plan=1 (desde el puente o el aviso de vencimiento)
 if (new URLSearchParams(location.search).get('plan') === '1') {
@@ -271,14 +227,19 @@ async function ecoCargarStats(forzar) {
   } catch (_) {} finally { _ecoStatsCargando = false; }
 }
 
+// Secciones: inicio (Resumen) · premium · upcoins · actividad · creador. Los nombres antiguos siguen funcionando:
+// 'resumen' y 'publicaciones' (analítica) → creador; 'cobros' (retiro y método de cobro) → creador; 'ganar' (#ugx-hub) → upcoins.
+const ECO_ALIAS = { resumen: 'creador', publicaciones: 'creador', cobros: 'creador', ganar: 'upcoins', tienda: 'upcoins', plan: 'premium', ganancias: 'creador' };
 function ecoSec(nombre) {
   const nav = document.getElementById('eco-subnav'); if (!nav) return;
-  if (!nav.querySelector(`[data-sec="${nombre}"]`)) nombre = 'resumen';
-  nav.querySelectorAll('button').forEach(b => { const on = b.dataset.sec === nombre; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+  nombre = ECO_ALIAS[nombre] || nombre;
+  if (!nav.querySelector(`[data-sec="${nombre}"]`)) nombre = 'inicio';
+  nav.querySelectorAll('button[data-sec]').forEach(b => { const on = b.dataset.sec === nombre; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   document.querySelectorAll('#economia-view .eco-sec').forEach(x => x.classList.toggle('active', x.dataset.sec === nombre));
+  document.getElementById('economia-view')?.setAttribute('data-lve-sec', nombre);
   try { localStorage.setItem('ug_eco_sec', nombre); } catch (_) {}
-  if (nombre === 'resumen' && _ecoLastData) setTimeout(() => ecoDrawChart(0, _ecoPeriodDays), 30);   // el canvas oculto mide 0 de ancho
-  if (nombre === 'publicaciones') ecoRenderPubStats();
+  if (nombre === 'creador') { if (_ecoLastData) setTimeout(() => ecoDrawChart(0, _ecoPeriodDays), 30); ecoRenderPubStats(); }   // el canvas oculto mide 0 de ancho
+  window.LVE?.alAbrir?.(nombre);
 }
 window.ecoSec = ecoSec;
 document.getElementById('eco-subnav')?.addEventListener('click', e => {
@@ -287,9 +248,8 @@ document.getElementById('eco-subnav')?.addEventListener('click', e => {
   const nav = document.getElementById('eco-subnav'), top = nav.getBoundingClientRect().top;
   if (top < 0 || top > innerHeight * .6) nav.scrollIntoView({ block: 'start', behavior: 'smooth' });
 });
-try { const q = new URLSearchParams(location.search).get('eco'), g = q || localStorage.getItem('ug_eco_sec'); if (g) ecoSec(g); } catch (_) {}   // ?eco=cobros abre directo esa sección
-// El anillo "Meta retiro" lleva a Cobros (donde se pide el retiro)
-document.querySelector('#economia-view .eco-hero-right')?.addEventListener('click', () => { ecoSec('cobros'); document.getElementById('pf-btn-solicitar-pago')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+try { const q = new URLSearchParams(location.search).get('eco'), g = localStorage.getItem('ug_eco_sec'); if (q) ecoSec(q); else if (['inicio', 'premium', 'upcoins', 'actividad', 'creador'].includes(g)) ecoSec(g); } catch (_) {}   // ?eco=premium abre directo esa sección
+
 
 function ecoAbrir(id) {
   const it = (typeof todosLosItems !== 'undefined' ? todosLosItems : []).find(x => x._id === id);

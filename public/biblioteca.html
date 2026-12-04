@@ -91,6 +91,7 @@
 <link rel="stylesheet" href="/public/lurveta-consistency.css?v=5">
 <script defer src="/public/lurveta-consistency.js?v=4"></script>
 <link rel="stylesheet" href="/public/lurveta-nav.css?v=3">
+<link rel="stylesheet" href="/public/lurveta-economia.css?v=1">
 <link rel="stylesheet" href="/public/lurveta-legal.css?v=4">
 <script src="/public/lurveta-retorno.js?v=1"></script>
 </head>
@@ -642,8 +643,8 @@
       <button type="button" class="pf-acceso" onclick="switchTab('economia'); window.ecoSec && ecoSec('resumen')">
         <ion-icon name="cash-outline"></ion-icon><b>Ganancias</b><small>Tus ingresos y retiros</small>
       </button>
-      <button type="button" class="pf-acceso" onclick="switchTab('economia'); window.ecoSec && ecoSec('ganar')">
-        <ion-icon name="wallet-outline"></ion-icon><b>Economía</b><small>UpCoins, misiones y Premium</small>
+      <button type="button" class="pf-acceso" onclick="switchTab('economia'); window.ecoSec && ecoSec('inicio')">
+        <ion-icon name="wallet-outline"></ion-icon><b>Economía</b><small>Saldo, UpCoins y Premium</small>
       </button>
     </div>
 
@@ -733,325 +734,255 @@
 </div><!-- /#profile-view -->
 
 <!-- ══════════════════════════════════
-  ECONOMIA VIEW — CREATOR STUDIO DASHBOARD
+  ECONOMÍA — centro económico (lurveta-economia.css / lurveta-economia.js)
+  Cinco secciones por intención: Resumen · Premium · UpCoins · Actividad · Creador.
+  Los ids que usan 09-economia.js, 15-extras.js y upgames-extras.js se conservan.
 ══════════════════════════════════ -->
-<div id="economia-view">
-  <button type="button" class="ug-volver-perfil" onclick="switchTab('profile')"><ion-icon name="chevron-back"></ion-icon> Perfil</button>
+<div id="economia-view" class="lve">
+<div class="lve-shell">
 
-  <!-- Studio Topbar -->
-  <div class="eco-topbar">
-    <div class="eco-topbar-brand">
-      <ion-icon name="analytics-outline"></ion-icon>
-      <span>Creator <strong>Studio</strong></span>
+  <header class="lve-head">
+    <button type="button" class="lve-back" onclick="switchTab('profile')" aria-label="Volver a Perfil"><ion-icon name="chevron-back" aria-hidden="true"></ion-icon><span>Perfil</span></button>
+    <div class="lve-head-t">
+      <p class="lve-kicker">Tu dinero en Lurveta</p>
+      <h1 class="lve-h1">Economía</h1>
     </div>
-    <div class="eco-live-badge">
-      <span class="eco-live-dot"></span>LIVE
-    </div>
-  </div>
+    <span class="lve-estado" id="lve-estado" role="status" aria-live="polite"></span>
+  </header>
 
-  <!-- ══ HERO: Saldo + Progress Ring ══ -->
-  <div class="eco-hero-card">
-    <div class="eco-hero-glow"></div>
-    <div class="eco-hero-left">
-      <div class="eco-hero-eyebrow"><ion-icon name="wallet-outline"></ion-icon> MIS UPCOINS</div>
-      <div class="eco-hero-saldo" id="pf-saldo-display" data-val="0">🪙 0</div>
-      <div class="eco-hero-currency">1 UpCoin = US$0,02 &nbsp;·&nbsp; úsalos en lives, NEXUS, Premium o retíralos</div>
-      <div class="eco-hero-extra" id="eco-hero-extra">
-        <span title="UpCoins ganados como creador: se pueden retirar como dinero real"><ion-icon name="cash-outline"></ion-icon> <b id="eco-retirables">0</b> retirables <small id="eco-retirables-usd"></small></span>
-        <span title="UpCoins comprados o de regalo: se usan dentro de Lurveta"><ion-icon name="ellipse"></ion-icon> <b id="eco-monedas">0</b> comprados</span>
-        <span title="Ganancias de regalos, Super Chat, apoyos, accesos y Premium: esperan 7 días y luego pasan solas a retirables"><ion-icon name="lock-closed-outline"></ion-icon> <b id="eco-retenido">0</b> en retención</span>
-      </div>
-      <div id="eco-trend-badge" class="eco-trend-chip eco-trend-up">
-        <ion-icon name="trending-up"></ion-icon>
-        <span id="eco-trend-txt">Actualizando…</span>
-      </div>
-    </div>
-    <div class="eco-hero-right">
-      <svg viewBox="0 0 120 120" class="eco-ring-svg">
-        <defs>
-          <linearGradient id="eco-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#32D583"/>
-            <stop offset="100%" stop-color="#5AC8FA"/>
-          </linearGradient>
-        </defs>
-        <circle cx="60" cy="60" r="50" class="eco-ring-bg"/>
-        <circle cx="60" cy="60" r="50" class="eco-ring-fill" id="eco-ring-fill"
-                stroke="url(#eco-ring-grad)"
-                stroke-dasharray="314.16" stroke-dashoffset="314.16"
-                transform="rotate(-90 60 60)"/>
-        <text x="60" y="58" class="eco-ring-pct" id="eco-ring-pct">0%</text>
-        <text x="60" y="72" class="eco-ring-lbl">de $10</text>
-      </svg>
-      <div class="eco-ring-caption">Meta retiro</div>
-    </div>
-  </div>
-
-  <!-- Submenú: cada parte en su sección (antes todo iba en un solo panel larguísimo) -->
-  <nav class="eco-subnav" id="eco-subnav" role="tablist" aria-label="Secciones de Economía">
-    <button type="button" role="tab" data-sec="resumen" class="active"><ion-icon name="stats-chart-outline"></ion-icon><span>Resumen</span></button>
-    <button type="button" role="tab" data-sec="publicaciones"><ion-icon name="albums-outline"></ion-icon><span>Publicaciones</span></button>
-    <button type="button" role="tab" data-sec="ganar"><ion-icon name="sparkles-outline"></ion-icon><span>Ganar más</span></button>
-    <button type="button" role="tab" data-sec="cobros"><ion-icon name="card-outline"></ion-icon><span>Cobros</span></button>
+  <nav class="eco-subnav lve-nav" id="eco-subnav" role="tablist" aria-label="Secciones de Economía">
+    <button type="button" role="tab" data-sec="inicio" class="active" aria-selected="true"><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon><span>Resumen</span></button>
+    <button type="button" role="tab" data-sec="premium" aria-selected="false"><ion-icon name="diamond-outline" aria-hidden="true"></ion-icon><span>Premium</span></button>
+    <button type="button" role="tab" data-sec="upcoins" aria-selected="false"><span class="lve-coin lve-coin-xs" aria-hidden="true"></span><span>UpCoins</span></button>
+    <button type="button" role="tab" data-sec="actividad" aria-selected="false"><ion-icon name="receipt-outline" aria-hidden="true"></ion-icon><span>Actividad</span></button>
+    <button type="button" role="tab" data-sec="creador" aria-selected="false"><ion-icon name="analytics-outline" aria-hidden="true"></ion-icon><span>Creador</span></button>
+    <i class="lve-nav-ink" aria-hidden="true"></i>
   </nav>
 
-  <section class="eco-sec active" data-sec="resumen">
+  <!-- ═══════════ RESUMEN ═══════════ -->
+  <section class="eco-sec lve-sec active" data-sec="inicio" role="tabpanel" aria-label="Resumen">
+    <div class="lve-grid">
 
-  <!-- ══ TARIFA: se paga por visualizaciones de publicidad ══ -->
-  <details class="eco-tarifa" aria-label="Cómo ganas en Lurveta">
-    <summary class="eco-tarifa-k" style="cursor:pointer;margin:0">ⓘ Tu tarifa de creador · cómo ganas</summary>
-    <p class="eco-tarifa-v"><b>US$1,50</b><span>por cada 1.000 visualizaciones de publicidad · 75 UpCoins</span></p>
-    <p class="eco-tarifa-d">Lurveta <strong>no paga por descargas</strong>: ganas cada vez que alguien ve la publicidad de la página puente antes de abrir tu enlace. La misma tarifa para todo el catálogo.</p>
-    <ol class="eco-tarifa-pasos">
-      <li><b>01</b>Alguien abre tu publicación y toca “Obtener link”</li>
-      <li><b>02</b>Ve la publicidad de la página puente (≈30 s)</li>
-      <li><b>03</b>Se suma a tus anuncios vistos y a tus UpCoins</li>
-    </ol>
-  </details>
-  <!-- Period Selector -->
-  <div class="eco-period-strip">
-    <button class="eco-period-btn active" data-period="7"  onclick="ecoSetPeriod(7,this)">7D</button>
-    <button class="eco-period-btn"        data-period="30" onclick="ecoSetPeriod(30,this)">30D</button>
-    <button class="eco-period-btn"        data-period="90" onclick="ecoSetPeriod(90,this)">90D</button>
-    <button class="eco-period-btn"        data-period="365" onclick="ecoSetPeriod(365,this)">1A</button>
-    <button class="eco-period-btn"        data-period="0"  onclick="ecoSetPeriod(0,this)">TODO</button>
-  </div>
-
-  <!-- ══ KPI STRIP ══ -->
-  <div class="eco-kpi-strip">
-    <div class="eco-kpi-card eco-kpi--green">
-      <div class="eco-kpi-icon"><ion-icon name="cloud-download-outline"></ion-icon></div>
-      <div class="eco-kpi-val" id="pf-descargas-totales" data-val="0">0</div>
-      <div class="eco-kpi-lbl">Anuncios vistos</div>
-      <div class="eco-kpi-delta" id="eco-kpi-dl-delta">— este período</div>
-    </div>
-    <div class="eco-kpi-card eco-kpi--cyan">
-      <div class="eco-kpi-icon"><ion-icon name="albums-outline"></ion-icon></div>
-      <div class="eco-kpi-val" id="pf-juegos-elegibles" data-val="0">0</div>
-      <div class="eco-kpi-lbl">Monetizados</div>
-      <div class="eco-kpi-delta" id="eco-kpi-content-total">de — pubs.</div>
-    </div>
-    <div class="eco-kpi-card eco-kpi--yellow">
-      <div class="eco-kpi-icon"><ion-icon name="cash-outline"></ion-icon></div>
-      <div class="eco-kpi-val" id="eco-kpi-rpm">$0.000</div>
-      <div class="eco-kpi-lbl">UC / anuncio</div>
-      <div class="eco-kpi-delta">Tasa real</div>
-    </div>
-    <div class="eco-kpi-card eco-kpi--pink">
-      <div class="eco-kpi-icon"><ion-icon name="people-outline"></ion-icon></div>
-      <div class="eco-kpi-val" id="eco-kpi-followers">0</div>
-      <div class="eco-kpi-lbl">Seguidores</div>
-      <div class="eco-kpi-delta">Alcance</div>
-    </div>
-  </div>
-
-  <!-- ══ CHART ══ -->
-  <div class="eco-panel">
-    <div class="eco-panel-hdr">
-      <div class="eco-panel-title"><ion-icon name="bar-chart-outline"></ion-icon> ANUNCIOS VISTOS POR DÍA</div>
-      <div class="eco-panel-badge" id="eco-chart-badge">— total</div>
-    </div>
-    <div class="eco-chart-wrap">
-      <canvas id="eco-bar-chart" height="130"></canvas>
-    </div>
-    <div class="eco-chart-legend">
-      <span class="eco-legend-dot" style="background:var(--g)"></span>Anuncios vistos
-      <span class="eco-legend-dot" style="background:var(--cy);margin-left:14px"></span>Tendencia
-    </div>
-  </div>
-
-  <!-- ══ 3-COL INSIGHTS ══ -->
-  <div class="eco-insights-row">
-
-    <!-- Health Score -->
-    <div class="eco-insight-panel">
-      <div class="eco-panel-hdr">
-        <div class="eco-panel-title"><ion-icon name="shield-checkmark-outline"></ion-icon> SALUD</div>
-      </div>
-      <div class="eco-gauge-wrap">
-        <svg viewBox="0 0 140 85" class="eco-gauge-svg">
-          <path d="M18 72 A52 52 0 0 1 122 72" class="eco-gauge-track" fill="none"/>
-          <path d="M18 72 A52 52 0 0 1 122 72" class="eco-gauge-arc"   fill="none"
-                id="eco-gauge-arc" stroke-dasharray="163.4" stroke-dashoffset="0"/>
-        </svg>
-        <div class="eco-gauge-overlay">
-          <div class="eco-gauge-val" id="eco-health-val">—</div>
-          <div class="eco-gauge-grade" id="eco-health-grade">—</div>
+      <article class="lve-wallet" aria-labelledby="lve-wallet-t">
+        <div class="lve-wallet-top">
+          <p class="lve-kicker" id="lve-wallet-t">Saldo disponible</p>
+          <span class="lve-rate">1 UC = US$0,02</span>
         </div>
-      </div>
-      <div class="eco-health-rows" id="eco-health-rows">
-        <div class="eco-health-row"><span>Reportes</span><span id="eco-h-reports" class="eco-hv eco-hv--good">0</span></div>
-        <div class="eco-health-row"><span>Activos</span><span id="eco-h-active"  class="eco-hv eco-hv--good">—</span></div>
-        <div class="eco-health-row"><span>Links caídos</span><span id="eco-h-caidos" class="eco-hv eco-hv--good">0</span></div>
-      </div>
-    </div>
-
-    <!-- Category Breakdown -->
-    <div class="eco-insight-panel">
-      <div class="eco-panel-hdr">
-        <div class="eco-panel-title"><ion-icon name="pie-chart-outline"></ion-icon> CATEGORÍAS</div>
-      </div>
-      <div class="eco-cat-list" id="eco-cat-list">
-        <div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div>
-      </div>
-    </div>
-
-    <!-- Conversion Funnel -->
-    <div class="eco-insight-panel">
-      <div class="eco-panel-hdr">
-        <div class="eco-panel-title"><ion-icon name="funnel-outline"></ion-icon> CONVERSIÓN</div>
-      </div>
-      <div class="eco-funnel-list">
-        <div class="eco-funnel-item">
-          <div class="eco-fi-label">Vistas</div>
-          <div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--a" id="eco-rb-views" style="width:100%"></div></div>
-          <div class="eco-fi-val" id="eco-rv-views">—</div>
+        <div class="lve-saldo">
+          <span class="lve-coin lve-coin-xl" aria-hidden="true"></span>
+          <span class="eco-hero-saldo" id="pf-saldo-display" data-val="0">0</span>
+          <small>UpCoins</small>
         </div>
-        <div class="eco-funnel-item">
-          <div class="eco-fi-label">Anuncios vistos</div>
-          <div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--b" id="eco-rb-interact" style="width:75%"></div></div>
-          <div class="eco-fi-val" id="eco-rv-interact">—</div>
+        <div class="lve-bar" id="lve-bar" role="img" aria-label="Distribución de tu saldo"><i class="c"></i><i class="g"></i><i class="r"></i></div>
+        <div class="eco-hero-extra lve-legend" id="eco-hero-extra">
+          <div class="c" title="UpCoins comprados o de regalo: se usan dentro de Lurveta"><span>Comprados</span><b id="eco-monedas">0</b><small>Para usar en Lurveta</small></div>
+          <div class="g" title="UpCoins ganados como creador: se pueden retirar como dinero real"><span>Ganados</span><b id="eco-retirables">0</b><small id="eco-retirables-usd"></small></div>
+          <div class="r" title="Ganancias de regalos, Super Chat, apoyos, accesos y Premium: esperan 7 días y luego pasan solas a retirables"><span>En retención</span><b id="eco-retenido">0</b><small>Pasan solos a ganados</small></div>
         </div>
-        <div class="eco-funnel-item">
-          <div class="eco-fi-label">Apoyos</div>
-          <div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--c" id="eco-rb-dl" style="width:50%"></div></div>
-          <div class="eco-fi-val" id="eco-rv-dl">—</div>
+        <ul class="lve-wallet-uses" aria-label="En qué se usan">
+          <li><ion-icon name="gift-outline" aria-hidden="true"></ion-icon>Regalos en lives</li>
+          <li><ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>NEXUS IA</li>
+          <li><ion-icon name="diamond-outline" aria-hidden="true"></ion-icon>Premium</li>
+          <li><ion-icon name="rocket-outline" aria-hidden="true"></ion-icon>Destacar publicaciones</li>
+        </ul>
+        <div class="lve-wallet-acts">
+          <button type="button" class="lve-btn lve-btn-p" data-lve-ir="upcoins"><ion-icon name="add" aria-hidden="true"></ion-icon>Recargar UpCoins</button>
+          <button type="button" class="lve-btn lve-btn-g" data-lve-ir="actividad"><ion-icon name="time-outline" aria-hidden="true"></ion-icon>Movimientos</button>
         </div>
-        <div class="eco-funnel-item">
-          <div class="eco-fi-label">Monetizados</div>
-          <div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--d" id="eco-rb-earn" style="width:25%"></div></div>
-          <div class="eco-fi-val" id="eco-rv-earn">—</div>
+      </article>
+
+      <article class="lve-feature" id="lve-feature" aria-live="polite">
+        <div class="lve-sk" style="height:100%;min-height:320px"></div>
+      </article>
+
+      <nav class="lve-tools" aria-label="Herramientas económicas">
+        <button type="button" data-lve-ir="upcoins"><span class="lve-tool-ic g"><span class="lve-coin lve-coin-sm" aria-hidden="true"></span></span><b>Comprar UpCoins</b><small>4 paquetes</small></button>
+        <button type="button" data-lve-ir="premium"><span class="lve-tool-ic"><ion-icon name="diamond-outline" aria-hidden="true"></ion-icon></span><b>Premium</b><small id="lve-tool-premium">Planes y beneficios</small></button>
+        <button type="button" data-lve-ir="upcoins" data-lve-ancla="#ugx-hub"><span class="lve-tool-ic"><ion-icon name="gift-outline" aria-hidden="true"></ion-icon></span><b>Misiones y extras</b><small>Estilo, regalos, nombre</small></button>
+        <button type="button" data-lve-ir="creador" data-lve-ancla="#lve-retiro"><span class="lve-tool-ic"><ion-icon name="cash-outline" aria-hidden="true"></ion-icon></span><b>Retirar ganancias</b><small>Desde 500 UC</small></button>
+        <button type="button" data-lve-ir="creador" data-lve-ancla="#eco-cobro"><span class="lve-tool-ic"><ion-icon name="card-outline" aria-hidden="true"></ion-icon></span><b>Método de cobro</b><small>PayPal o Mercado Pago</small></button>
+        <button type="button" data-lve-ir="creador" data-lve-ancla="#lve-stats"><span class="lve-tool-ic"><ion-icon name="stats-chart-outline" aria-hidden="true"></ion-icon></span><b>Estadísticas</b><small>Anuncios y publicaciones</small></button>
+      </nav>
+
+      <article class="lve-card lve-recent" aria-labelledby="lve-recent-t">
+        <header class="lve-card-h"><h2 class="lve-h3" id="lve-recent-t">Últimos movimientos</h2><button type="button" class="lve-link" data-lve-ir="actividad">Ver todo<ion-icon name="chevron-forward" aria-hidden="true"></ion-icon></button></header>
+        <div id="lve-recent"><div class="lve-sk" style="height:56px"></div><div class="lve-sk" style="height:56px;margin-top:8px"></div></div>
+      </article>
+
+      <article class="lve-card lve-mini-creator" aria-labelledby="lve-mc-t">
+        <button type="button" class="lve-ring" data-lve-ir="creador" data-lve-ancla="#lve-retiro" aria-label="Meta de retiro: abrir Creador">
+          <svg viewBox="0 0 120 120" class="eco-ring-svg" aria-hidden="true">
+            <defs><linearGradient id="eco-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#71edba"/><stop offset="100%" stop-color="#9bc8ff"/></linearGradient></defs>
+            <circle cx="60" cy="60" r="50" class="eco-ring-bg"/>
+            <circle cx="60" cy="60" r="50" class="eco-ring-fill" id="eco-ring-fill" stroke="url(#eco-ring-grad)" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+            <text x="60" y="62" class="eco-ring-pct" id="eco-ring-pct">0%</text>
+            <text x="60" y="78" class="eco-ring-lbl">de 500 UC</text>
+          </svg>
+        </button>
+        <div class="lve-mc-b">
+          <p class="lve-kicker">Creador</p>
+          <h2 class="lve-h3" id="lve-mc-t">Meta de retiro</h2>
+          <p class="lve-note" id="lve-mc-txt">Lo que ganas con la publicidad de tus publicaciones, tus lives y Premium.</p>
+          <p class="lve-chip-s" id="eco-trend-badge"><ion-icon name="trending-up" aria-hidden="true"></ion-icon><span id="eco-trend-txt">Actualizando…</span></p>
+          <button type="button" class="lve-link" data-lve-ir="creador">Abrir Creador<ion-icon name="chevron-forward" aria-hidden="true"></ion-icon></button>
         </div>
-        <div class="eco-cvr-row">
-          <span>De vista a anuncio</span>
-          <strong id="eco-cvr">—%</strong>
-        </div>
-        <div class="eco-funnel-note" id="eco-funnel-nota">Cargando datos…</div>
-      </div>
+      </article>
     </div>
-
-  </div><!-- /.eco-insights-row -->
-
-  <!-- ══ TOP LEADERBOARD ══ -->
-  <div class="eco-panel">
-    <div class="eco-panel-hdr">
-      <div class="eco-panel-title"><ion-icon name="podium-outline"></ion-icon> TOP CONTENIDO</div>
-      <div class="eco-panel-badge">Por anuncios vistos</div>
-    </div>
-    <div id="eco-leaderboard">
-      <div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div>
-    </div>
-  </div>
-
-  <!-- ══ GOALS ══ -->
-  <div class="eco-panel">
-    <div class="eco-panel-hdr">
-      <div class="eco-panel-title"><ion-icon name="flag-outline"></ion-icon> HITOS Y METAS</div>
-    </div>
-    <div class="eco-goals-grid" id="eco-goals">
-      <div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div>
-    </div>
-  </div>
-
   </section>
 
-  <section class="eco-sec" data-sec="publicaciones">
-  <!-- ══ ESTADÍSTICAS REALES POR PUBLICACIÓN (vistas, descargas, apoyos, ganancias) ══ -->
-  <div class="eco-panel">
-    <div class="eco-panel-hdr">
-      <div class="eco-panel-title"><ion-icon name="analytics-outline"></ion-icon> RENDIMIENTO POR PUBLICACIÓN</div>
-      <div class="eco-panel-badge" id="eco-pub-rango">30 días</div>
-    </div>
-    <div id="eco-pubstats"><div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div></div>
-  </div>
-
+  <!-- ═══════════ PREMIUM ═══════════ -->
+  <section class="eco-sec lve-sec" data-sec="premium" role="tabpanel" aria-label="Premium">
+    <div class="eco-plan lve-premium" id="eco-plan"><div class="lve-sk" style="height:420px;border-radius:28px"></div></div>
   </section>
 
-  <section class="eco-sec" data-sec="ganar">
-  <!-- Usos de los UpCoins: misiones, estilo, regalar Premium, nombre (upgames-extras.js) -->
-  <div id="ugx-hub"></div>
-
-  <!-- Referidos: invita y ganan los dos (upgames-extras.js → UGX.referidos) -->
-  <div id="ugx-referidos"></div>
-  <!-- Promover mis lives con UpCoins (upgames-extras.js → UGX.promoLive) -->
-  <div id="ugx-promo-live"></div>
+  <!-- ═══════════ UPCOINS ═══════════ -->
+  <section class="eco-sec lve-sec" data-sec="upcoins" role="tabpanel" aria-label="UpCoins">
+    <div id="eco-tienda" class="lve-store"><div class="lve-sk" style="height:420px;border-radius:28px"></div></div>
+    <section class="lve-use" aria-labelledby="lve-use-t">
+      <header class="lve-sec-h"><p class="lve-kicker">Úsalos</p><h2 class="lve-h2" id="lve-use-t">Misiones, estilo y extras</h2><p class="lve-note">Reclama misiones, personaliza tu perfil, regala Premium o cambia tu nombre con UpCoins.</p></header>
+      <div id="ugx-hub"></div>
+    </section>
   </section>
 
-  <section class="eco-sec" data-sec="cobros">
-  <!-- ══ PAYOUT PANEL ══ -->
-  <div class="eco-payout-panel">
+  <!-- ═══════════ ACTIVIDAD ═══════════ -->
+  <section class="eco-sec lve-sec" data-sec="actividad" role="tabpanel" aria-label="Actividad">
+    <div id="lve-actividad"><div class="lve-sk" style="height:360px;border-radius:24px"></div></div>
+  </section>
 
-    <!-- Verification warning -->
-    <div class="pf-eco-warn" id="pf-estado-verificacion" style="display:none">
-      <ion-icon name="alert-circle"></ion-icon>
-      <span>Necesitas verificación nivel 1+ para monetizar</span>
+  <!-- ═══════════ CREADOR ═══════════ -->
+  <section class="eco-sec lve-sec" data-sec="creador" role="tabpanel" aria-label="Creador">
+    <div class="lve-creator-top">
+      <article class="lve-card lve-withdraw" id="lve-retiro" aria-labelledby="lve-wd-t">
+        <p class="lve-kicker" id="lve-wd-t">Ganancias retirables</p>
+        <p class="lve-big"><span id="lve-ret-uc">0</span><small>UC</small><em id="lve-ret-usd">US$0,00</em></p>
+        <div class="lve-goal" role="img" id="lve-goal" aria-label="Progreso hacia el mínimo de retiro"><i id="lve-goal-fill"></i><span class="lve-goal-mark" aria-hidden="true"></span></div>
+        <p class="lve-note" id="lve-goal-txt">Mínimo para retirar: 500 UC ganados (US$10).</p>
+        <div class="pf-eco-warn lve-warn" id="pf-estado-verificacion" style="display:none"><ion-icon name="alert-circle" aria-hidden="true"></ion-icon><span>Necesitas verificación nivel 1+ para monetizar</span></div>
+        <button type="button" class="pf-solicitar-btn lve-btn lve-btn-p lve-btn-w" id="pf-btn-solicitar-pago" disabled>Solicitar retiro</button>
+        <div class="pf-eco-pending lve-ok" id="pf-solicitud-pendiente" style="display:none"><ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon><span>Tienes un retiro pendiente de revisión</span></div>
+        <details class="lve-details">
+          <summary>Requisitos para retirar<ion-icon name="chevron-down" aria-hidden="true"></ion-icon></summary>
+          <ul class="lve-req">
+            <li>Mínimo 500 UpCoins ganados (US$10). Los UpCoins comprados no se retiran</li>
+            <li>Verificación nivel 1+</li>
+            <li>Al menos 1 visualización de publicidad en tus aportes, o ingresos de lives ya liberados</li>
+            <li>Método de cobro configurado: PayPal o Mercado Pago</li>
+            <li>Email de tu cuenta verificado</li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="lve-card lve-cobro" aria-labelledby="lve-cb-t">
+        <header class="lve-card-h"><h2 class="lve-h3" id="lve-cb-t">Método de cobro</h2><span class="lve-note">Donde recibes tus retiros</span></header>
+        <div class="eco-cobro" id="eco-cobro"><div class="lve-sk" style="height:64px"></div></div>
+        <details class="lve-details">
+          <summary>Cómo ganas UpCoins<ion-icon name="chevron-down" aria-hidden="true"></ion-icon></summary>
+          <ul class="lve-req">
+            <li>75 UC (US$1,50) por cada 1.000 visualizaciones de publicidad en la página puente. Las descargas y las vistas no se pagan</li>
+            <li>50% de cada regalo en tus <a href="./live.html?estudio=1">lives</a></li>
+            <li>0,5 UC la primera vez que cada usuario Premium abre el enlace de tu publicación (Premium no ve publicidad)</li>
+            <li>Regalos y Premium quedan 7 días en retención antes de ser retirables</li>
+          </ul>
+        </details>
+      </article>
     </div>
 
-    <!-- Método de cobro: dónde recibe el creador sus retiros (rutas/cobros.js) -->
-    <label class="pf-label" style="margin-bottom:8px">
-      <ion-icon name="wallet-outline" style="color:var(--cy)"></ion-icon> MÉTODO DE COBRO <span style="font-weight:500;opacity:.7;text-transform:none;letter-spacing:0">· donde recibes tus retiros</span>
-    </label>
-    <div class="eco-cobro" id="eco-cobro"><div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div></div>
+    <div class="lve-stats" id="lve-stats">
+      <header class="lve-sec-h lve-sec-h-row">
+        <div><p class="lve-kicker">Rendimiento</p><h2 class="lve-h2">Estadísticas de creador</h2></div>
+        <div class="eco-period-strip lve-seg" role="group" aria-label="Periodo">
+          <button type="button" class="eco-period-btn active" data-period="7" onclick="ecoSetPeriod(7,this)">7D</button>
+          <button type="button" class="eco-period-btn" data-period="30" onclick="ecoSetPeriod(30,this)">30D</button>
+          <button type="button" class="eco-period-btn" data-period="90" onclick="ecoSetPeriod(90,this)">90D</button>
+          <button type="button" class="eco-period-btn" data-period="365" onclick="ecoSetPeriod(365,this)">1A</button>
+          <button type="button" class="eco-period-btn" data-period="0" onclick="ecoSetPeriod(0,this)">Todo</button>
+        </div>
+      </header>
 
-    <!-- Mi plan: pase sin anuncios (estado, renovar, cambiar, recordatorio, historial) -->
-    <div class="pf-eco-divider">
-      <ion-icon name="star"></ion-icon>
-      <span>MI PREMIUM</span>
-    </div>
-    <div class="eco-plan" id="eco-plan"><div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div></div>
+      <details class="eco-tarifa lve-tarifa">
+        <summary class="eco-tarifa-k">Tu tarifa de creador: US$1,50 por cada 1.000 visualizaciones de publicidad<ion-icon name="chevron-down" aria-hidden="true"></ion-icon></summary>
+        <p class="eco-tarifa-d">Lurveta <strong>no paga por descargas</strong>: ganas cada vez que alguien ve la publicidad de la página puente antes de abrir tu enlace. La misma tarifa para todo el catálogo (75 UpCoins por cada 1.000).</p>
+        <ol class="eco-tarifa-pasos">
+          <li><b>01</b>Alguien abre tu publicación y toca “Obtener link”</li>
+          <li><b>02</b>Ve la publicidad de la página puente (≈30 s)</li>
+          <li><b>03</b>Se suma a tus anuncios vistos y a tus UpCoins</li>
+        </ol>
+      </details>
 
-    <!-- Conseguir UpCoins con tarjeta o PayPal (regalos, NEXUS, Premium, accesos, destacar).
-         El formulario de la tarjeta lo dibuja PayPal: Lurveta nunca recibe esos datos. -->
-    <div class="pf-eco-divider">
-      <ion-icon name="card"></ion-icon>
-      <span>CONSEGUIR UPCOINS</span>
-    </div>
-    <div class="eco-pay-hero">
-      <span class="eco-pay-badge">NUEVO</span>
-      <div class="eco-pay-head">
-        <div class="eco-pay-ic">💳</div>
-        <div>
-          <b>Recarga UpCoins con tarjeta o PayPal</b>
-          <small>Visa, Mastercard, Amex o débito · Mercado Pago o PayPal</small>
+      <div class="eco-kpi-strip lve-kpis">
+        <div class="eco-kpi-card"><div class="eco-kpi-lbl">Anuncios vistos</div><div class="eco-kpi-val" id="pf-descargas-totales" data-val="0">0</div><div class="eco-kpi-delta" id="eco-kpi-dl-delta">— este período</div></div>
+        <div class="eco-kpi-card"><div class="eco-kpi-lbl">Monetizados</div><div class="eco-kpi-val" id="pf-juegos-elegibles" data-val="0">0</div><div class="eco-kpi-delta" id="eco-kpi-content-total">de — pubs.</div></div>
+        <div class="eco-kpi-card"><div class="eco-kpi-lbl">UC por anuncio</div><div class="eco-kpi-val" id="eco-kpi-rpm">0 UC</div><div class="eco-kpi-delta">Tasa real</div></div>
+        <div class="eco-kpi-card"><div class="eco-kpi-lbl">Seguidores</div><div class="eco-kpi-val" id="eco-kpi-followers">0</div><div class="eco-kpi-delta">Alcance</div></div>
+      </div>
+
+      <div class="lve-stats-grid">
+        <div class="eco-panel lve-chart">
+          <div class="eco-panel-hdr"><div class="eco-panel-title">Anuncios vistos por día</div><div class="eco-panel-badge" id="eco-chart-badge">— total</div></div>
+          <div class="eco-chart-wrap"><canvas id="eco-bar-chart" height="130"></canvas></div>
+          <div class="eco-chart-legend"><span class="eco-legend-dot" style="background:#71edba"></span>Anuncios vistos<span class="eco-legend-dot" style="background:#9bc8ff;margin-left:14px"></span>Tendencia</div>
+        </div>
+
+        <div class="eco-insight-panel">
+          <div class="eco-panel-hdr"><div class="eco-panel-title">Salud</div></div>
+          <div class="eco-gauge-wrap">
+            <svg viewBox="0 0 140 85" class="eco-gauge-svg" aria-hidden="true">
+              <path d="M18 72 A52 52 0 0 1 122 72" class="eco-gauge-track" fill="none"/>
+              <path d="M18 72 A52 52 0 0 1 122 72" class="eco-gauge-arc" fill="none" id="eco-gauge-arc" stroke-dasharray="163.4" stroke-dashoffset="0"/>
+            </svg>
+            <div class="eco-gauge-overlay"><div class="eco-gauge-val" id="eco-health-val">—</div><div class="eco-gauge-grade" id="eco-health-grade">—</div></div>
+          </div>
+          <div class="eco-health-rows" id="eco-health-rows">
+            <div class="eco-health-row"><span>Reportes</span><span id="eco-h-reports" class="eco-hv eco-hv--good">0</span></div>
+            <div class="eco-health-row"><span>Activos</span><span id="eco-h-active" class="eco-hv eco-hv--good">—</span></div>
+            <div class="eco-health-row"><span>Links caídos</span><span id="eco-h-caidos" class="eco-hv eco-hv--good">0</span></div>
+          </div>
+        </div>
+
+        <div class="eco-insight-panel">
+          <div class="eco-panel-hdr"><div class="eco-panel-title">Categorías</div></div>
+          <div class="eco-cat-list" id="eco-cat-list"><div class="lve-sk" style="height:80px"></div></div>
+        </div>
+
+        <div class="eco-insight-panel">
+          <div class="eco-panel-hdr"><div class="eco-panel-title">Conversión</div></div>
+          <div class="eco-funnel-list">
+            <div class="eco-funnel-item"><div class="eco-fi-label">Vistas</div><div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--a" id="eco-rb-views" style="width:100%"></div></div><div class="eco-fi-val" id="eco-rv-views">—</div></div>
+            <div class="eco-funnel-item"><div class="eco-fi-label">Anuncios vistos</div><div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--b" id="eco-rb-interact" style="width:75%"></div></div><div class="eco-fi-val" id="eco-rv-interact">—</div></div>
+            <div class="eco-funnel-item"><div class="eco-fi-label">Apoyos</div><div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--c" id="eco-rb-dl" style="width:50%"></div></div><div class="eco-fi-val" id="eco-rv-dl">—</div></div>
+            <div class="eco-funnel-item"><div class="eco-fi-label">Monetizados</div><div class="eco-fi-bar-wrap"><div class="eco-fi-bar eco-fi--d" id="eco-rb-earn" style="width:25%"></div></div><div class="eco-fi-val" id="eco-rv-earn">—</div></div>
+            <div class="eco-cvr-row"><span>De vista a anuncio</span><strong id="eco-cvr">—%</strong></div>
+            <div class="eco-funnel-note" id="eco-funnel-nota">Cargando datos…</div>
+          </div>
+        </div>
+
+        <div class="eco-panel lve-top">
+          <div class="eco-panel-hdr"><div class="eco-panel-title">Top contenido</div><div class="eco-panel-badge">Por anuncios vistos</div></div>
+          <div id="eco-leaderboard"><div class="lve-sk" style="height:120px"></div></div>
+        </div>
+
+        <div class="eco-panel lve-goals">
+          <div class="eco-panel-hdr"><div class="eco-panel-title">Hitos y metas</div></div>
+          <div class="eco-goals-grid" id="eco-goals"><div class="lve-sk" style="height:120px"></div></div>
         </div>
       </div>
-      <ul class="eco-pay-uses">
-        <li>🎁 <b>Regalos</b> en los <a href="./live.html">lives</a></li>
-        <li>🧠 <b>Más mensajes de NEXUS IA</b> cuando se acaben los gratis</li>
-        <li>⭐ <b>Premium</b> y ⚡ <b>accesos directos</b> sin anuncios</li>
-        <li>🚀 <b>Destacar tus publicaciones</b> en el inicio</li>
-      </ul>
-      <div id="eco-tienda">
-        <button type="button" class="eco-pay-open" onclick="ecoAbrirTienda()"><ion-icon name="card-outline"></ion-icon> Conseguir UpCoins</button>
+
+      <div class="eco-panel lve-pubs">
+        <div class="eco-panel-hdr"><div class="eco-panel-title">Rendimiento por publicación</div><div class="eco-panel-badge" id="eco-pub-rango">30 días</div></div>
+        <div id="eco-pubstats"><div class="lve-sk" style="height:160px"></div></div>
       </div>
-      <p class="eco-pay-safe">🔒 Pago cifrado procesado por Mercado Pago o PayPal. Nunca vemos ni guardamos los datos de tu tarjeta.</p>
     </div>
 
-    <!-- Request payment -->
-    <button class="pf-solicitar-btn" id="pf-btn-solicitar-pago" disabled>
-      RETIRAR MIS UPCOINS (mín. 500 UC = US$10)
-    </button>
-    <div class="pf-eco-pending" id="pf-solicitud-pendiente" style="display:none">
-      <ion-icon name="checkmark-circle"></ion-icon>
-      <span>Tienes un retiro pendiente de revisión</span>
-    </div>
-    <div class="pf-eco-info">
-      <strong style="color:var(--g)">💡 Requisitos para retirar:</strong><br>
-      • Mínimo 500 UpCoins ganados (US$10). Los UpCoins comprados no se retiran<br>
-      • Verificación nivel 1+<br>
-      • Al menos 1 visualización de publicidad en tus aportes, o ingresos de lives ya liberados<br>
-      • Método de cobro configurado: PayPal o Mercado Pago<br>
-      • Email de tu cuenta verificado<br>
-      <strong style="color:var(--g)">💰 Cómo ganas UpCoins:</strong><br>
-      • 75 UC (US$1,50) por cada 1.000 visualizaciones de publicidad en la página puente (las descargas y las vistas no se pagan)<br>
-      • 50% de cada regalo en tus <a href="./live.html?estudio=1" style="color:var(--cy)">lives</a><br>
-      • 0,5 UC la primera vez que cada usuario Premium abre el enlace de tu publicación (Premium no ve publicidad)<br>
-      • Regalos y Premium quedan 7 días en retención antes de ser retirables<br>
-      <strong style="color:var(--g)">🪙 En qué gastarlos:</strong> regalos en lives, NEXUS IA, Premium, estilo del perfil y destacar tus publicaciones.
-    </div>
-  </div><!-- /.eco-payout-panel -->
-
+    <section class="lve-grow" aria-labelledby="lve-grow-t">
+      <header class="lve-sec-h"><p class="lve-kicker">Crece</p><h2 class="lve-h2" id="lve-grow-t">Referidos y promoción</h2></header>
+      <div class="lve-grow-grid">
+        <div id="ugx-referidos"></div>
+        <div id="ugx-promo-live"></div>
+      </div>
+    </section>
   </section>
 
+</div>
 </div><!-- /#economia-view -->
 
 <!-- ══ Modal: Editar perfil · Perfil (foto, portada, bio, redes) · Estilo (personalización) · Cuenta ══ -->
@@ -1899,7 +1830,7 @@
 <script src="upgames-ranking.js?v=20261108c"></script>
 <script src="upgames-ux.js?v=20261202c"></script>
 <script src="./upgames-blog-imagen.js"></script>
-<script src="script.js?v=149e5a10f4"></script>
+<script src="script.js?v=e9486fe89a"></script>
 <script src="upgames-publicar.js?v=20261202c"></script>
 <script src="upgames-extras.js?v=20261202c"></script>
 <script src="upgames-social.js?v=20261202c"></script>
@@ -2281,6 +2212,7 @@ if (_pfLoadProfileOrig) {
 </script>
 </div>
 <script src="/public/lurveta-liquid.js?v=3" defer></script>
-<script src="/public/lurveta-nav.js?v=5" defer></script>
+<script src="/public/lurveta-nav.js?v=6" defer></script>
+<script src="/public/lurveta-economia.js?v=1" defer></script>
 </body>
 </html>
