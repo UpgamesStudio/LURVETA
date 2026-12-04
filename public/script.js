@@ -3839,16 +3839,12 @@ async function pfLoadEconomia() {
       _animateValue(jgEl, prevJg, newJg, 0, '', 600);
 
       ecoCobroPintar(d.metodoCobro, d.esperaCobroHasta);
-      if(!d.isVerificado||d.verificadoNivel<1) {
-        document.getElementById('pf-estado-verificacion').style.display='flex';
-      }
+      document.getElementById('pf-estado-verificacion').style.display = d.isVerificado && d.verificadoNivel >= 1 ? 'none' : 'flex';
+      document.getElementById('pf-solicitud-pendiente').style.display = d.solicitudPagoPendiente ? 'flex' : 'none';
       const btnP = document.getElementById('pf-btn-solicitar-pago');
-      if(d.solicitudPagoPendiente) {
-        document.getElementById('pf-solicitud-pendiente').style.display='flex';
-        btnP.disabled=true; btnP.classList.remove('enabled');
-      } else if(d.puedeRetirar) {
-        btnP.disabled=false; btnP.classList.add('enabled');
-      }
+      const habilitado = !!d.puedeRetirar && !d.solicitudPagoPendiente;
+      btnP.disabled = !habilitado;
+      btnP.classList.toggle('enabled', habilitado);
 
       // ── Dashboard update ──
       ecoUpdateDashboard(d);
@@ -4739,6 +4735,15 @@ function ugCerrarSesionLocal() {
    'upgames_items_cache','upgames_users_cache'].forEach(k => LS.remove(k));
   // Limpiar los datos de la cuenta en este navegador (se conservan las preferencias del dispositivo)
   try { const keep = ['ug_vid', 'ug_tema', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'upgames_terms_v', 'ug_legal_inv'], g = {};
+    // Solo se conserva la fecha de campaña vigente, con clave seudonimizada; nunca sesión ni datos financieros.
+    const ahora = Date.now();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (/^lve_campana_v2_[a-f0-9]{64}$/.test(k || '')) {
+        const t = Number(localStorage.getItem(k));
+        if (t > 0 && t <= ahora && ahora - t < 7 * 864e5) keep.push(k);
+      }
+    }
     keep.forEach(k => { const v = localStorage.getItem(k); if (v !== null) g[k] = v; }); localStorage.clear(); Object.entries(g).forEach(([k, v]) => localStorage.setItem(k, v)); } catch(_) {}
   // Lo de la cuenta que vive en esta pestaña y en la caché del service worker tampoco pasa a la siguiente sesión
   try { ['ug_gustos_srv', 'ug_mg_ok'].forEach(k => sessionStorage.removeItem(k)); navigator.serviceWorker?.controller?.postMessage({ type: 'LIMPIAR_API' }); } catch(_) {}

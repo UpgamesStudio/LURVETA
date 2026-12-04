@@ -26,7 +26,7 @@
     try { return new Intl.NumberFormat('es-CO', { style: 'currency', currency: mon, maximumFractionDigits: ['COP', 'CLP'].includes(mon) ? 0 : 2 }).format(m); } catch (_) { return `${mon} ${m}`; }
   };
 
-  const E = { d: null, c: null, ac: null, acPedido: false, retiros: null, t: 0, carga: null, err: null,
+  const E = { d: null, c: null, ac: null, acPedido: false, retiros: null, retirosError: false, t: 0, carga: null, err: null,
     plan: null, pack: null, pasoPlan: 'elegir', pasoPack: 'elegir', fil: 'todo', abierto: null, saldo: null };
 
   async function pagos() {
@@ -38,19 +38,20 @@
   /* ───────────────────────── Datos ───────────────────────── */
   async function cargar(forzar) {
     if (!tok()) return;
-    if (!forzar && E.d && Date.now() - E.t < 30000) { pintar(); return; }
+    if (!forzar && E.d && !E.err && !E.retirosError && Date.now() - E.t < 30000) { pintar(); return; }
     if (E.carga) return E.carga;
     E.carga = (async () => {
       try {
         const P = await pagos();
         const [c, d, ret] = await Promise.all([P.catalogo(), P.api('/tienda/mi-plan'), P.api('/economia/historial-pagos').catch(() => null)]);
         E.c = c; E.d = d; E.t = Date.now(); E.err = null;
-        if (ret?.historial) E.retiros = ret.historial;
+        E.retirosError = !Array.isArray(ret?.historial);
+        if (!E.retirosError) E.retiros = ret.historial;
         // La página puente no carga anuncios con Premium vigente (mismo dato que guardaba ecoCargarPlan)
         try { d.plan ? localStorage.setItem('ug_pase_hasta', yo() + '|' + (+new Date(d.plan.hasta))) : localStorage.removeItem('ug_pase_hasta'); } catch (_) {}
         pintar();
         if (c.planes?.some(p => p.academy) && !E.acPedido) academy(P);
-      } catch (e) { E.err = e; pintar(); }
+      } catch (e) { E.err = e; E.retirosError = true; pintar(); }
       finally { E.carga = null; }
     })();
     return E.carga;
@@ -426,6 +427,7 @@
       <p class="lve-note">${esc(m.expl)}</p>
     </div>` : ''}
   </li>`;
+  const avisoHistorial = () => (E.err || E.retirosError) ? `<p class="lve-note" role="status">${E.err ? 'No se pudo actualizar la actividad.' : 'No se pudo actualizar el historial de retiros.'} ${E.retiros !== null || E.err ? 'Los datos disponibles pueden estar desactualizados.' : 'El número de retiros aún no está disponible.'} <button type="button" class="lve-btn lve-btn-g" data-lve-accion="reintentar">Reintentar</button></p>` : '';
   function pintarActividad() {
     const box = $('#lve-actividad'); if (!box) return;
     if (!E.d) { if (E.err) box.innerHTML = `<div class="lve-card lve-err" role="alert">${ic('cloud-offline-outline')}<div><b>No se pudo cargar tu actividad</b><p class="lve-note">${esc(E.err.message)}</p></div><button type="button" class="lve-btn lve-btn-g" data-lve-accion="reintentar">Reintentar</button></div>`; return; }
@@ -440,12 +442,13 @@
         <div class="lve-chips" role="group" aria-label="Filtrar movimientos">${F.map(([k, l]) => `<button type="button" data-lve-fil="${k}" aria-pressed="${E.fil === k}">${l}</button>`).join('')}</div></header>
       <div class="lve-act-grid">
         <div class="lve-card lve-act-list">
+          ${avisoHistorial()}
           ${grupos.length ? grupos.map(g => `<p class="lve-grp">${esc(g.k)}</p><ul class="lve-mvs">${g.items.map(m => fila(m, E.abierto === m.id)).join('')}</ul>`).join('')
-            : `<div class="lve-empty">${ic('receipt-outline')}<b>${E.fil === 'todo' ? 'Aún no tienes movimientos' : 'Nada en este filtro'}</b><p class="lve-note">Tus compras, planes, usos de UpCoins y retiros aparecerán aquí con su estado.</p><button type="button" class="lve-btn lve-btn-g" data-lve-ir="upcoins">Recargar UpCoins</button></div>`}
+            : `<div class="lve-empty">${ic('receipt-outline')}<b>${E.err || (E.retirosError && ['todo', 'retiro'].includes(E.fil)) ? 'Historial incompleto' : E.fil === 'todo' ? 'Aún no tienes movimientos' : 'Nada en este filtro'}</b><p class="lve-note">Tus compras, planes, usos de UpCoins y retiros aparecerán aquí con su estado.</p><button type="button" class="lve-btn lve-btn-g" data-lve-ir="upcoins">Recargar UpCoins</button></div>`}
         </div>
         <aside class="lve-act-side">
           ${r > 0 ? `<div class="lve-card lve-hold">${ic('lock-closed-outline')}<div><b>${nf(r, 2)} UC en retención</b><p class="lve-note">Pasan solos a retirables en ${ret?.dias || 7} días${ret?.proxima ? `. Próximo: ${new Date(ret.proxima).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}.</p></div></div>` : ''}
-          <div class="lve-card lve-act-sum"><div><b>${comprado}</b><small>compras confirmadas</small></div><div><b>${gastos}</b><small>usos y planes</small></div><div><b>${(E.retiros || []).length}</b><small>retiros</small></div></div>
+          <div class="lve-card lve-act-sum"><div><b>${comprado}</b><small>compras confirmadas</small></div><div><b>${gastos}</b><small>usos y planes</small></div><div><b>${E.retiros === null ? '—' : E.retiros.length}</b><small>retiros</small></div></div>
           <p class="lve-note">Se muestran tus últimas 25 compras y tus retiros. Los regalos que envías en lives están en el historial del live.</p>
         </aside>
       </div>`;
@@ -453,8 +456,8 @@
   function pintarRecientes() {
     const box = $('#lve-recent'); if (!box || !E.d) return;
     const m = movimientos().slice(0, 4);
-    box.innerHTML = m.length ? `<ul class="lve-mvs">${m.map(x => fila(x, false).replace('data-lve-mov', 'data-lve-mov-ir')).join('')}</ul>`
-      : `<div class="lve-empty sm">${ic('receipt-outline')}<p class="lve-note">Tu primera recarga o tu primer plan aparecerán aquí.</p></div>`;
+    box.innerHTML = avisoHistorial() + (m.length ? `<ul class="lve-mvs">${m.map(x => fila(x, false).replace('data-lve-mov', 'data-lve-mov-ir')).join('')}</ul>`
+      : `<div class="lve-empty sm">${ic('receipt-outline')}<p class="lve-note">${E.err || E.retirosError ? 'No se pudo comprobar toda tu actividad.' : 'Tu primera recarga o tu primer plan aparecerán aquí.'}</p></div>`);
   }
 
   function pintar() { pintarFeature(); pintarPremium(); pintarTienda(); pintarActividad(); pintarRecientes(); pintarRetiros(); periodo(); estado(); }
@@ -488,10 +491,13 @@
     periodo();
     const req = $('#lvc-req');
     if (req) {
+      const actividad = (d.juegosElegibles || 0) > 0 || d.ingresosLive === true || d.puedeRetirar === true;
+      const actividadConocida = typeof d.ingresosLive === 'boolean';
       const it = [[g >= min, `Mínimo ${nf(min)} UC ganados`, g >= min ? 'Listo' : `Te faltan ${nf(min - g, 2)} UC`],
         [!!(d.isVerificado && d.verificadoNivel >= 1), 'Verificación nivel 1 o más', d.isVerificado && d.verificadoNivel >= 1 ? `Nivel ${d.verificadoNivel}` : 'Pendiente'],
-        [(d.juegosElegibles || 0) > 0, 'Anuncios vistos en tus aportes o ingresos de lives liberados', (d.juegosElegibles || 0) > 0 ? `${d.juegosElegibles} publicación${d.juegosElegibles === 1 ? '' : 'es'} monetizada${d.juegosElegibles === 1 ? '' : 's'}` : 'Aún no (también cuentan ingresos de lives liberados)'],
+        [actividad, 'Anuncios vistos en tus aportes o ingresos de lives liberados', actividad ? 'Cumplido' : actividadConocida ? 'Pendiente' : 'Por confirmar con el servidor'],
         [!!d.metodoCobro, 'Método de cobro configurado', d.metodoCobro ? esc(d.metodoCobro.resumen) : 'Configúralo abajo'],
+        [!!d.metodoCobro && !d.esperaCobroHasta, 'Método de cobro habilitado', d.esperaCobroHasta ? `Disponible desde ${esc(new Date(d.esperaCobroHasta).toLocaleString('es-CO'))}` : d.metodoCobro ? 'Listo' : 'Configúralo abajo'],
         [!!d.emailVerificado, 'Email verificado', d.emailVerificado ? 'Listo' : 'Pendiente']];
       req.innerHTML = it.map(([ok, t, sub]) => `<li class="${ok ? 'ok' : ''}"><span class="lvc-chk" aria-hidden="true">${ic(ok ? 'checkmark' : 'ellipse-outline')}</span><span><b>${t}</b><small>${sub}</small></span><span class="lve-sr">${ok ? 'cumplido' : 'pendiente'}</span></li>`).join('');
     }
@@ -507,10 +513,10 @@
   }
   function pintarRetiros() {
     const box = $('#lvc-retiros'); if (!box) return;
-    if (!E.retiros) { if (E.d) box.innerHTML = '<p class="lve-note">No se pudo cargar el historial de retiros.</p>'; return; }
-    if (!E.retiros.length) { box.innerHTML = `<div class="lvc-empty sm">${ic('cash-outline')}<p>Aún no has solicitado retiros. Cuando llegues a 500 UC ganados podrás pedir el primero.</p></div>`; return; }
+    if (!E.retiros) { if (E.d || E.err) box.innerHTML = avisoHistorial(); return; }
+    if (!E.retiros.length) { box.innerHTML = avisoHistorial() + (E.retirosError ? '' : `<div class="lvc-empty sm">${ic('cash-outline')}<p>Aún no has solicitado retiros. Cuando llegues a 500 UC ganados podrás pedir el primero.</p></div>`); return; }
     const col = { completado: 'ok', procesado: 'ok', pendiente: 'wait', rechazado: 'no' };
-    box.innerHTML = `<ol class="lvc-tl">${E.retiros.slice(0, 8).map(r => { const e = String(r.estado || '').toLowerCase(); return `<li class="${col[e] || ''}"><span class="lvc-tl-dot" aria-hidden="true"></span>
+    box.innerHTML = avisoHistorial() + `<ol class="lvc-tl">${E.retiros.slice(0, 8).map(r => { const e = String(r.estado || '').toLowerCase(); return `<li class="${col[e] || ''}"><span class="lvc-tl-dot" aria-hidden="true"></span>
       <span class="lvc-tl-b"><b>${usd(r.monto)}</b><small>${fecha(r.fecha)} · ${esc(r.resumen || r.paypalEmail || '—')}</small>${r.referencia ? `<small class="lve-mono">Comprobante ${esc(r.referencia)}</small>` : ''}${r.notas ? `<small>${esc(r.notas)}</small>` : ''}</span>
       <span class="lve-st ${col[e] || 'wait'}">${esc(e ? e[0].toUpperCase() + e.slice(1) : '—')}</span></li>`; }).join('')}</ol>`;
   }
@@ -574,7 +580,13 @@
   /* ───────────────────────── Campaña Premium (periódica) ─────────────────────────
      Para cuentas sin Premium vigente: como mucho una vez cada 7 días por cuenta (desde que se muestra),
      nunca sobre otro diálogo, un pago, la ficha de una publicación, NEXUS o el banner legal. */
-  const CADA = 7 * 864e5, clave = () => `lve_campana_${yo()}`;
+  const CADA = 7 * 864e5;
+  async function claveCampana(cuenta) {
+    try {
+      const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cuenta));
+      return 'lve_campana_v2_' + [...new Uint8Array(bytes)].map(n => n.toString(16).padStart(2, '0')).join('');
+    } catch (_) { return ''; }
+  }
   const conPase = () => { const v = ls('ug_pase_hasta').split('|'); return v[0] === yo() && +v[1] > Date.now(); };
   function bloqueada() {
     const tab = document.body.dataset.tab || 'main';
@@ -603,8 +615,17 @@
       </div>
     </div>`;
   }
-  function mostrarCampana() {
-    if (bloqueada() || conPase() || E.d?.plan) return false;
+  async function mostrarCampana() {
+    const cuenta = yo();
+    if (!tok() || !cuenta || !E.d || E.err || bloqueada() || conPase() || E.d.plan) return false;
+    const clave = await claveCampana(cuenta);
+    if (cuenta !== yo() || !tok() || E.err || bloqueada() || conPase() || E.d?.plan) return false;
+    const legacy = `lve_campana_${cuenta}`;
+    const anterior = Math.max(Number(ls(clave)) || 0, Number(ls(legacy)) || 0);
+    if (Date.now() - anterior < CADA) {
+      if (clave) try { localStorage.setItem(clave, String(anterior)); localStorage.removeItem(legacy); } catch (_) {}
+      return true;
+    }
     let dlg = $('#lve-campana');
     if (!dlg) {
       dlg = document.createElement('dialog');
@@ -621,16 +642,21 @@
       dlg.addEventListener('cancel', e => { e.preventDefault(); cerrar(); });
     }
     dlg.innerHTML = campanaHTML();
-    try { localStorage.setItem(clave(), String(Date.now())); } catch (_) {}   // la impresión real cuenta para los 7 días
     dlg.showModal();
+    try { localStorage.setItem(clave || legacy, String(Date.now())); if (clave) localStorage.removeItem(legacy); } catch (_) {}
     $('[data-lve-camp="ver"]', dlg)?.focus();
     return true;
   }
-  function campana(intento = 0) {
-    if (!tok() || !yo() || conPase()) return;
-    if (Date.now() - (+ls(clave()) || 0) < CADA) return;
+  async function campana(intento = 0) {
+    const cuenta = yo();
+    if (!tok() || !cuenta || conPase()) return;
+    const clave = await claveCampana(cuenta);
+    if (!tok() || cuenta !== yo()) return;
+    if (Date.now() - (Number(ls(clave)) || 0) < CADA) return;
     if (bloqueada()) { if (intento < 8) setTimeout(() => campana(intento + 1), 7000); return; }
-    cargar().then(() => E.acProm).then(() => { if (!E.d || E.d.plan) return; if (!mostrarCampana() && intento < 8) setTimeout(() => campana(intento + 1), 7000); });
+    await cargar(); await E.acProm;
+    if (cuenta !== yo() || !tok() || !E.d || E.err || E.d.plan) return;
+    if (!await mostrarCampana() && intento < 8) setTimeout(() => campana(intento + 1), 7000);
   }
   if (document.readyState === 'complete') setTimeout(campana, 9000); else addEventListener('load', () => setTimeout(campana, 9000));
 

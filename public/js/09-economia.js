@@ -63,16 +63,12 @@ async function pfLoadEconomia() {
       _animateValue(jgEl, prevJg, newJg, 0, '', 600);
 
       ecoCobroPintar(d.metodoCobro, d.esperaCobroHasta);
-      if(!d.isVerificado||d.verificadoNivel<1) {
-        document.getElementById('pf-estado-verificacion').style.display='flex';
-      }
+      document.getElementById('pf-estado-verificacion').style.display = d.isVerificado && d.verificadoNivel >= 1 ? 'none' : 'flex';
+      document.getElementById('pf-solicitud-pendiente').style.display = d.solicitudPagoPendiente ? 'flex' : 'none';
       const btnP = document.getElementById('pf-btn-solicitar-pago');
-      if(d.solicitudPagoPendiente) {
-        document.getElementById('pf-solicitud-pendiente').style.display='flex';
-        btnP.disabled=true; btnP.classList.remove('enabled');
-      } else if(d.puedeRetirar) {
-        btnP.disabled=false; btnP.classList.add('enabled');
-      }
+      const habilitado = !!d.puedeRetirar && !d.solicitudPagoPendiente;
+      btnP.disabled = !habilitado;
+      btnP.classList.toggle('enabled', habilitado);
 
       // ── Dashboard update ──
       ecoUpdateDashboard(d);

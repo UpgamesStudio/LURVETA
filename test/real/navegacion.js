@@ -33,7 +33,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
   await ctx.addInitScript(([s, sa]) => {
     try {
       localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1');
-      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); }
+      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); localStorage.setItem('lve_campana_tester', String(Date.now())); }
       if (sa) localStorage.setItem('ug_pase_hasta', `tester|${Date.now() + 864e5}`);
     } catch (_) {}
   }, [sesion, sinAnuncios]);
@@ -133,11 +133,28 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     C.prueba('«‹ Perfil» vuelve al perfil', await p.evaluate(() => document.getElementById('profile-view').classList.contains('active')));
     await p.locator('.pf-acceso', { hasText: 'Ganancias' }).click(); await espera(700);
     st = await p.evaluate(() => ({ eco: document.getElementById('economia-view').classList.contains('active'), sec: document.querySelector('#economia-view .eco-sec.active')?.dataset.sec, activa: document.querySelector('#bottom-nav .nav-tab.active span')?.textContent }));
-    C.prueba('Ganancias abre el Creator Studio en Resumen', st.eco && st.sec === 'resumen' && st.activa === 'Perfil', JSON.stringify(st));
-    await p.locator('#economia-view .ug-volver-perfil').click(); await espera(500);
+    C.prueba('Ganancias abre el panel Creador y conserva Perfil', st.eco && st.sec === 'creador' && st.activa === 'Perfil', JSON.stringify(st));
+    await p.locator('#economia-view > .lve-head .lve-back, #economia-view .lve-back[aria-label="Volver a Perfil"]').click(); await espera(500);
+    C.prueba('Economía permite regresar a Perfil', await p.evaluate(() => document.getElementById('profile-view').classList.contains('active')));
     await p.locator('.pf-acceso', { hasText: 'Economía' }).click(); await espera(700);
     st = await p.evaluate(() => ({ eco: document.getElementById('economia-view').classList.contains('active'), sec: document.querySelector('#economia-view .eco-sec.active')?.dataset.sec }));
-    C.prueba('Economía abre UpCoins, misiones y Premium («Ganar más»)', st.eco && st.sec === 'ganar', JSON.stringify(st));
+    C.prueba('Economía abre el nuevo Resumen', st.eco && st.sec === 'inicio', JSON.stringify(st));
+    for (const sec of ['premium', 'upcoins', 'actividad', 'creador', 'inicio']) {
+      await p.locator('#eco-subnav button[data-sec="' + sec + '"]').click();
+      C.prueba('Economía: abre ' + sec, await p.evaluate(sec => document.querySelector('#economia-view .eco-sec.active')?.dataset.sec === sec && document.querySelector('#eco-subnav [aria-selected="true"]')?.dataset.sec === sec, sec));
+    }
+    C.prueba('Economía conserva los alias antiguos', await p.evaluate(() => {
+      const aliases = { resumen: 'creador', publicaciones: 'creador', cobros: 'creador', ganar: 'upcoins' };
+      const ok = Object.entries(aliases).every(([old, current]) => { ecoSec(old); return document.querySelector('#economia-view .eco-sec.active')?.dataset.sec === current; });
+      ecoSec('inicio'); return ok;
+    }));
+    C.prueba('Requisitos de retiro: live liberado y espera del método', await p.evaluate(() => {
+      if (!window.LVE) return false;
+      const d = { ingresosLive: true, juegosElegibles: 0, saldo: 12, isVerificado: true, verificadoNivel: 1, emailVerificado: true, metodoCobro: { resumen: 'PayPal' }, esperaCobroHasta: new Date(Date.now()+864e5).toISOString() };
+      window.LVE.saldo(d, { compradas: 0, ganadas: 600, retenidas: 0 });
+      const filas = [...document.querySelectorAll('#lvc-req li')];
+      return filas.some(x => x.textContent.includes('ingresos de lives') && x.classList.contains('ok')) && filas.some(x => x.textContent.includes('Método de cobro habilitado') && !x.classList.contains('ok'));
+    }));
     await p.evaluate(() => switchTab('favs')); await espera(1300);   // el tema cyber anima el cambio (~1 s)
     const okFavs = await p.evaluate(() => document.getElementById('favs-view').classList.contains('active'));
     await p.evaluate(() => switchTab('economia')); await espera(1300);
