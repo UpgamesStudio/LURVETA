@@ -38,7 +38,8 @@ async function pfLoadEconomia() {
       const alvo = newSaldo < 100 ? Math.floor(newSaldo * 100) / 100 : Math.floor(newSaldo);
       saldoEl.dataset.val = alvo;
       _animateValue(saldoEl, prevSaldo, alvo, newSaldo < 100 ? 2 : 0, '🪙 ', 800);
-      if (newSaldo >= 100) setTimeout(() => { saldoEl.textContent = '🪙 ' + Math.floor(newSaldo).toLocaleString('es-CO'); }, 850);   // igual que la cabecera (sin redondear hacia arriba)
+      // Valor final con formato local (con 20 UC mostraba «20.00», que en es-CO se lee como veinte mil)
+      setTimeout(() => { saldoEl.textContent = '🪙 ' + (newSaldo >= 100 ? Math.floor(newSaldo) : alvo).toLocaleString('es-CO', { maximumFractionDigits: 2 }); }, 850);   // igual que la cabecera (sin redondear hacia arriba)
       const fx = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
       fx('eco-retirables', (uc.ganadas || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }));
       fx('eco-retirables-usd', `(≈ US$${(d.saldo || 0).toFixed(2)})`);
