@@ -1,0 +1,47 @@
+id,asvs_capitulo,categoria,control,severidad,estado,evidencia,accion
+I01,V6,identidad,Contraseñas con hash adaptativo (bcrypt) sin cifrado reversible,alta,PASS,index.js bcrypt.hash(...10) en registro y reset,Evaluar Argon2id con rehash al entrar (Fase 1b)
+I02,V6,identidad,Longitud mínima >=8 y bloqueo de contraseñas comprometidas,media,FAIL,index.js /auth/reset-password isLength({min:6}),Decidir política con el propietario (H22)
+I03,V6,identidad,MFA TOTP disponible con anti-replay y un solo uso atómico,alta,PASS,test/twoFactor.test.js; test/shield.test.js,-
+I04,V6,identidad,MFA obligatorio para todas las cuentas privilegiadas,alta,FAIL,rutas/adminPanel.js: SHIELD_ADMIN_MFA existe pero está apagado por defecto,Activar tras enrolar al equipo (runbook paso 8)
+I05,V6,identidad,La vía de emergencia (PIN) no elude el segundo factor,alta,FAIL,SHIELD_ADMIN_PIN=legado por defecto,Activar SHIELD_ADMIN_PIN=2fa
+I06,V6,identidad,Códigos de recuperación guardados como hash/HMAC,alta,FAIL,Implementado (twoFactor.js) pero inactivo sin SHIELD_HMAC_KEYS y registros sin migrar,Configurar claves y migrar
+I07,V6,identidad,Tokens de restablecimiento aleatorios con hash en BD caducidad y un uso,alta,PASS,index.js hashReset; test/shieldReset.test.js,-
+I08,V6,identidad,Limitación de intentos de login y 2FA,media,PASS,index.js authLimiter 5/15 min en Mongo; twoFactor.js bloqueo 15 min tras 5 fallos,-
+I09,V6,identidad,Recuperación sin enumeración de cuentas,media,PASS,index.js /auth/forgot-password y resend-verification responden igual,-
+I10,V7,identidad,Credencial de sesión web inaccesible a JavaScript (cookie HttpOnly),alta,FAIL,login.html:565 guarda el JWT en localStorage (H01),Fase 1b
+I11,V7,identidad,Revocación de sesiones al cambiar o restablecer la contraseña,alta,PASS,modulos/sesiones.js sesionVer; test/sesiones.test.js; test/shieldReset.test.js,-
+I12,V7,identidad,Logout invalida la sesión en el servidor,media,FAIL,Tokens Bearer web sin jti no son revocables individualmente; solo los de cookie,Fase 1b (sesiones con jti para todos)
+I13,V9,identidad,Algoritmo fijado y claves separadas por audiencia (usuario/admin/refresh),media,FAIL,Usuario y admin con HS256 fijo; clave admin derivada de JWT_SECRET hasta configurar ADMIN_JWT_SECRET,Configurar ADMIN_JWT_SECRET
+I14,V7,identidad,Panel admin con caducidad por inactividad y reautenticación reciente para acciones sensibles,alta,FAIL,rutas/adminPanel.js sesión fija de 8 h sin reauth,Fase 1b
+B01,V8,backend,Autorización del panel en servidor por permiso y rol,alta,PASS,rutas/adminPanel.js permisoRequerido; test/adminPanel.test.js,-
+B02,V8,backend,Rutas admin desconocidas negadas por defecto salvo permiso explícito,media,PASS,permisoRequerido devuelve ['sistema'] por defecto,-
+B03,V8,backend,Control de propiedad (BOLA/IDOR) en todas las familias de recursos,alta,UNKNOWN,No auditado ruta por ruta (474 rutas HTTP y ~30 eventos Socket.IO),Fase 5
+B04,V2,backend,Validación allowlist y límites de tamaño de payloads,media,UNKNOWN,No auditado,Fase 5
+B05,V1,backend,Inyección NoSQL (operadores en entradas),alta,UNKNOWN,No auditado,Fase 5
+B06,V15,backend,SSRF en URLs remotas y dominios personalizados,alta,UNKNOWN,No auditado (modulos/imagenes.js copiarPortada; Blogs),Fase 5
+B07,V16,backend,Logs sin credenciales tokens ni contenido privado,media,UNKNOWN,adminPanel limpiarBody filtra; resto no auditado,Fase 7
+B08,V4,backend,Limitación general de peticiones,media,PASS,modulos/config.js RATE_LIMIT; modulos/limites.js,-
+C01,V11,cripto,Cifrado de campos con AEAD nonce único AAD y fallo cerrado,alta,PASS,modulos/shield/cripto.js; test/shield.test.js,-
+C02,V11,cripto,Ninguna clave derivada de otra ni valor por defecto en código,alta,FAIL,rutas/cobros.js:26; modulos/academy/media.js:36 ('dev'); rutas/adminPanel.js (derivada si falta ADMIN_JWT_SECRET),Fases 4 y 6
+C03,V11,cripto,Inventario de claves con kid rotación y custodia fuera de la BD,alta,FAIL,Llavero con kid solo en Shield; sin KMS; cobros sin kid,Fase 2b
+C04,V14,cripto,Semillas TOTP cifradas en reposo,alta,FAIL,Implementado pero inactivo sin claves y sin migrar,Runbook pasos 3-5
+C05,V14,cripto,Datos de cobro cifrados en reposo,alta,PASS,rutas/cobros.js AES-256-GCM (ver C02 para la clave),-
+C06,V14,cripto,Mensajes privados protegidos en reposo,media,FAIL,index.js MensajeSchema en claro (H11),Fase 6
+C07,V14,cripto,Respaldos cifrados y autenticados,alta,FAIL,rutas/empresa.js respaldo EJSON en claro (H09),Fase 7
+C08,V14,cripto,El navegador no guarda datos privados en cachés o storage,media,UNKNOWN,service-worker.js no auditado,Fase 5
+C09,V12,cripto,TLS comprobado en API Mongo proveedores y WSS,alta,UNKNOWN,Sin acceso a producción (H17),Fase 7
+E01,V2,economia,Operaciones económicas idempotentes sin doble pago bajo concurrencia,alta,PASS,test/concurrenciaEconomia.test.js,-
+E02,V2,economia,Webhook de Mercado Pago con firma obligatoria,media,FAIL,rutas/tienda.js acepta sin firma si falta MERCADOPAGO_WEBHOOK_SECRET (H10),Fase 4
+E03,V2,economia,Monto moneda y referencia verificados contra el proveedor,alta,UNKNOWN,Se consulta el pago a la API; validación de monto no auditada,Fase 4
+E04,V2,economia,Cambio de método de cobro con contraseña aviso y retención,alta,PASS,rutas/cobros.js (contraseña + email + 48 h),-
+E05,V14,economia,Datos de cobro enmascarados y acceso completo auditado,media,PASS,rutas/cobros.js resumen; rutas/adminPanel.js SENSIBLES datos-cobro,-
+P01,V13,produccion,Sin secretos en el árbol versionado,alta,PASS,Búsqueda por patrones en HEAD: 0 coincidencias,-
+P02,V13,produccion,Sin secretos en el historial de git,alta,UNKNOWN,Historial no escaneado,Fase 7 (escáner en CI)
+P03,V15,produccion,SAST escaneo de secretos y de dependencias en CI,media,FAIL,.github/workflows sin CodeQL/escáner,Fase 7
+P04,V13,produccion,GITHUB_TOKEN con permisos mínimos y acciones fijadas por SHA,media,UNKNOWN,Los workflows declaran permissions; no revisado,Fase 7
+P05,V13,produccion,MongoDB con cifrado en disco acceso de red mínimo y usuarios separados,alta,UNKNOWN,Sin acceso (H17),Fase 7
+P06,V14,produccion,Restauración de respaldo probada,alta,UNKNOWN,Sin evidencia,Fase 7
+F01,V3,frontend,CSP sin unsafe-inline para scripts,media,FAIL,index.html meta CSP script-src 'unsafe-inline'; API sin CSP (H12),Fase 5
+F02,V3,frontend,Sinks XSS auditados y HTML enriquecido sanitizado con biblioteca,alta,UNKNOWN,No auditado,Fase 5
+F03,V3,frontend,CORS con lista exacta sin orígenes de desarrollo en producción,media,FAIL,modulos/config.js incluye localhost en producción (H13; Racing usa capacitor/https://localhost),Fase 5 con adaptación aislada para Racing
+F04,V3,frontend,SRI en recursos externos versionados,baja,UNKNOWN,No auditado,Fase 5
