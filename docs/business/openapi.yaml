@@ -1,11 +1,13 @@
 openapi: 3.1.0
 info:
-  title: Lurveta Business · experiencia (Fase 1)
-  version: 0.1.0
+  title: Lurveta Business (API interna de la web)
+  version: 0.2.0
   description: >
-    Preferencia de experiencia Personal/Business y espacio Business inicial. Disponible solo con
-    BUSINESS_EXPERIENCE_ENABLED=1 (en cualquier entorno); apagado responde 404.
-    La experiencia no concede permisos ni cambia plan, saldo o rol.
+    Rutas de rutas/business.js. Las de /business/me/* solo existen con BUSINESS_EXPERIENCE_ENABLED=1;
+    apagada, responden 404 NO_DISPONIBLE. Sesión común de Lurveta (Bearer, o cookie HttpOnly con la
+    cabecera x-lurveta-session: cookie). La experiencia no concede permisos ni cambia plan, saldo o rol.
+    Editar exige `rev` (control optimista): 409 CONFLICTO devuelve `actual`.
+    No es una API pública ni un SDK: Shield Cloud aún no existe.
 servers:
   - url: https://api.lurveta.com
 security:
@@ -13,14 +15,11 @@ security:
 paths:
   /business/me:
     get:
-      summary: Experiencia elegida y espacio Business propio
-      responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Estado' } } } }
-        '401': { $ref: '#/components/responses/Error' }
-        '404': { $ref: '#/components/responses/Error' }
+      summary: Experiencia elegida y espacio propio
+      responses: { '200': { $ref: '#/components/responses/Estado' }, '401': { $ref: '#/components/responses/Error' }, '404': { $ref: '#/components/responses/Error' } }
   /business/me/experience:
     patch:
-      summary: Elegir experiencia; con business crea el espacio una sola vez (idempotente)
+      summary: Elegir experiencia; Business crea o reactiva el espacio (idempotente)
       requestBody:
         required: true
         content:
@@ -28,42 +27,112 @@ paths:
             schema:
               type: object
               required: [modo]
-              additionalProperties: true   # cualquier otro campo (planId, duenoId, saldo...) se ignora
               properties:
                 modo: { type: string, enum: [personal, business] }
-                nombre: { type: string, maxLength: 60, description: Solo al crear el espacio; se limpia de controles y < > }
-                actividad: { type: string, enum: ['', creador, desarrollador, startup, empresa] }
+                nombre: { type: string, maxLength: 60, description: Solo al crear el espacio }
+                actividad: { $ref: '#/components/schemas/Actividad' }
+      responses: { '200': { $ref: '#/components/responses/Estado' }, '400': { $ref: '#/components/responses/Error' }, '403': { description: SUSPENDIDO }, '409': { description: ELIMINANDO } }
+  /business/me/workspace:
+    patch:
+      summary: Editar nombre, actividad y perfil profesional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rev]
+              properties:
+                rev: { type: integer }
+                nombre: { type: string, maxLength: 60 }
+                actividad: { $ref: '#/components/schemas/Actividad' }
+                perfil: { type: object, properties: { descripcion: { type: string, maxLength: 280 }, sitioWeb: { type: string, description: 'Solo https://, máx. 200' } } }
+      responses: { '200': { $ref: '#/components/responses/Estado' }, '400': { description: 'REV | NOMBRE | ACTIVIDAD | SITIO' }, '404': { description: SIN_ESPACIO }, '409': { description: 'CONFLICTO (incluye actual)' } }
+    delete:
+      summary: Eliminar espacio y proyectos (no toca publicaciones ni economía)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [confirmar], properties: { confirmar: { type: string, description: Nombre exacto del espacio } } } } } }
+      responses: { '200': { $ref: '#/components/responses/Estado' }, '400': { description: CONFIRMAR } }
+  /business/me/workspace/desactivar:
+    post:
+      summary: Volver a Personal y pausar el espacio (se reactiva al elegir Business)
+      responses: { '200': { $ref: '#/components/responses/Estado' } }
+  /business/me/resumen:
+    get:
+      summary: Cifras reales del dueño; servicios no listos se informan como no_disponible
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Estado' } } } }
-        '400': { $ref: '#/components/responses/Error' }
-        '401': { $ref: '#/components/responses/Error' }
-        '404': { $ref: '#/components/responses/Error' }
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  proyectos: { type: object, properties: { activos: { type: integer }, archivados: { type: integer } } }
+                  publicaciones: { type: object, properties: { total: { type: integer }, aprobadas: { type: integer }, pendientes: { type: integer }, rechazadas: { type: integer }, privadas: { type: integer }, descargas: { type: integer }, likes: { type: integer } } }
+                  alertas: { type: array, items: { type: object, properties: { tipo: { type: string, enum: [enlace_caido, enlace_revision, reportes] }, publicacion: { type: object }, reportes: { type: integer } } } }
+                  servicios: { type: object, additionalProperties: { type: object, properties: { estado: { type: string }, motivo: { type: string } } } }
+  /business/me/proyectos:
+    get:
+      summary: Proyectos del espacio
+      parameters: [{ name: estado, in: query, schema: { type: string, enum: [activo, archivado] } }]
+      responses: { '200': { description: '{ proyectos: Proyecto[] }' } }
+    post:
+      summary: Crear proyecto (recursos = ids de publicaciones propias; lo ajeno se descarta)
+      requestBody: { content: { application/json: { schema: { type: object, required: [nombre], properties: { nombre: { type: string, maxLength: 80 }, descripcion: { type: string, maxLength: 500 }, recursos: { type: array, maxItems: 100, items: { type: string } } } } } } }
+      responses: { '201': { description: '{ proyecto: Proyecto }' }, '409': { description: 'ESPACIO_INACTIVO | LIMITE (100)' } }
+  /business/me/proyectos/{proyecto}:
+    patch:
+      summary: Editar o archivar/restaurar (estado)
+      parameters: [{ name: proyecto, in: path, required: true, schema: { type: string, pattern: '^prj_[0-9a-f]{24}$' } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [rev], properties: { rev: { type: integer }, nombre: { type: string }, descripcion: { type: string }, recursos: { type: array, items: { type: string } }, estado: { type: string, enum: [activo, archivado] } } } } } }
+      responses: { '200': { description: '{ proyecto: Proyecto }' }, '404': { description: NO_ENCONTRADO (también si es de otra cuenta) }, '409': { description: 'CONFLICTO (incluye actual)' } }
+  /admin/business/estado:
+    get: { summary: 'Panel admin: bandera y conteos (permiso usuarios, sanciones o estadísticas)', security: [{ admin: [] }], responses: { '200': { description: '{ bandera, espacios: {activo,...}, proyectos }' } } }
+  /admin/business/espacios:
+    get:
+      summary: 'Panel admin: listado sin datos de contacto'
+      security: [{ admin: [] }]
+      parameters: [{ name: q, in: query, schema: { type: string } }, { name: estado, in: query, schema: { type: string } }, { name: antes, in: query, schema: { type: string } }]
+      responses: { '200': { description: '{ espacios: [{ id, nombre, actividad, estado, dueno, proyectos, suspension, creado }] }' } }
+  /admin/business/espacios/{ws}/suspender:
+    post: { summary: 'Suspender con motivo (permiso sanciones; auditado y notificado al dueño)', security: [{ admin: [] }], requestBody: { content: { application/json: { schema: { type: object, required: [motivo], properties: { motivo: { type: string, maxLength: 300 } } } } } }, responses: { '200': { description: OK }, '400': { description: MOTIVO }, '409': { description: ESTADO } } }
+  /admin/business/espacios/{ws}/reactivar:
+    post: { summary: 'Reactivar (permiso sanciones; auditado)', security: [{ admin: [] }], responses: { '200': { description: OK }, '409': { description: ESTADO } } }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer }
+    admin: { type: apiKey, in: header, name: x-admin-token }
   schemas:
-    Estado:
-      type: object
+    Actividad: { type: string, enum: ['', creador, desarrollador, startup, empresa] }
+    Workspace:
+      type: [object, 'null']
       properties:
-        success: { const: true }
-        modo: { type: [string, 'null'], enum: [personal, business, null], description: null = nunca eligió (se trata como Personal) }
-        workspace:
-          type: [object, 'null']
-          properties:
-            id: { type: string, pattern: '^ws_[0-9a-f]{24}$' }
-            nombre: { type: string }
-            actividad: { type: string }
-            estado: { type: string, enum: [activo, suspendido] }
-            creado: { type: string, format: date-time }
+        id: { type: string, pattern: '^ws_[0-9a-f]{24}$' }
+        nombre: { type: string }
+        actividad: { $ref: '#/components/schemas/Actividad' }
+        estado: { type: string, enum: [activo, desactivado, suspendido] }
+        perfil: { type: object, properties: { descripcion: { type: string }, sitioWeb: { type: string } } }
+        rev: { type: integer }
+        creado: { type: string, format: date-time }
   responses:
-    Error:
-      description: Error
+    Estado:
+      description: OK
       headers: { Cache-Control: { schema: { const: 'private, no-store' } } }
       content:
         application/json:
           schema:
             type: object
             properties:
+              success: { const: true }
+              modo: { type: [string, 'null'], enum: [personal, business, null], description: null = nunca eligió (se trata como Personal) }
+              workspace: { $ref: '#/components/schemas/Workspace' }
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
               success: { const: false }
-              code: { type: string, enum: [NO_DISPONIBLE, MODO_INVALIDO, NO_ENCONTRADO, ERROR], description: El 401 lo emite el middleware de sesión común, con su propio formato }
+              code: { type: string }
               error: { type: string }
