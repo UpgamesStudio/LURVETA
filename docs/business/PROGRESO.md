@@ -62,22 +62,23 @@ Necesitan rebase por parte de su autor; esta rama no los modifica.
 ### Fase C — Servicios empresariales (rama `claude/new-session-kz37nq`, PR #70)
 **Correcciones obligatorias**
 - Límite de proyectos atómico: contadores `uso.{proyectos,miembros,equipos}` en el espacio; reserva con `$inc`
-  condicional (`uso.x <= límite − 1` y espacio activo) y liberación si falla el alta. `recalcularUso` solo corrige a
-  la baja y solo si el contador lleva 5 min sin cambiar (no pisa altas en curso). Espacios antiguos: inicialización
-  perezosa con el conteo real.
+  condicional (`uso.x <= límite − 1` y espacio activo) y liberación si falla el alta. `recalcularUso` corrige en
+  ambos sentidos: sube siempre y baja solo si el contador lleva 5 min sin cambiar (no pisa altas en curso).
+  Espacios antiguos: inicialización perezosa con el conteo real.
 - Reconciliación paginada por `_id` (espacios, membresías e invitaciones); proyectos huérfanos por agregación
   (`$lookup` al espacio) en lugar de recorrer todos.
 - Espacio pausado = solo lectura para todos (409 `ESPACIO_INACTIVO` al escribir); suspendido = 403 `SUSPENDIDO`.
 - Activar, pausar, eliminar y suspender simultáneos: transiciones condicionales (`marcarEliminacion` solo desde
   activo/desactivado); gana una y la otra recibe 409/403/404. Eliminar borra en cascada miembros, equipos,
-  suscripción, movimientos, actividad y proyectos.
-- Cambio Personal/Business versionado (`experiencia.rev`): con `rev` distinto, 409 `CONFLICTO_MODO` con el estado
-  vigente; sin `rev` (clientes en caché) sigue funcionando; pedir el modo actual es idempotente.
+  suscripción, actividad y proyectos; los movimientos con importe se conservan anonimizados (hallazgo 09).
+- Cambio Personal/Business versionado (`experiencia.rev`, incremento atómico que nunca baja): con `rev` distinto,
+  409 `CONFLICTO_MODO` con el estado vigente; sin `rev` (clientes en caché) sigue funcionando y se cuenta;
+  `BUSINESS_EXPERIENCIA_REV_OBLIGATORIA=1` lo exige (428). Pedir el modo actual es idempotente.
 - Interfaz admin de Business completada (ver arriba).
 
 **Equipos y roles** (`modulos/businessEquipos.js`)
 - Una sola identidad: se invita a cuentas existentes de Lurveta por nombre de usuario; respeta los bloqueos del
-  invitado; vence en 7 días; máx. 30 invitaciones/día por espacio (429 `DEMASIADAS`).
+  invitado; vence en 7 días; máx. 30 invitaciones/día UTC por espacio, cupo atómico (429 `DEMASIADAS`).
 - Aceptar, rechazar, cancelar; quitar miembro y salir (efecto en la siguiente petición; sale de sus equipos).
 - Roles: Propietario, Administrador, Desarrollador, Colaborador, Analista, Solo lectura. Matriz `PERMISOS` en el
   servidor, separada de los permisos internos del panel admin. Jerarquía: solo se gestiona por debajo del rol
@@ -105,6 +106,11 @@ Necesitan rebase por parte de su autor; esta rama no los modifica.
 no tiene ruta y devuelve `SERVICIO_NO_DISPONIBLE` mientras `SHIELD_CLOUD_OPERATIVO` sea `false`. No accede a
 secretos ni duplica Shield Core.
 
+**Auditoría de la Fase C: 12 hallazgos** — tabla persistente con causa, solución, pruebas, estado y riesgo en
+[`hallazgos-fase-c.md`](hallazgos-fase-c.md). 11 corregidos y validados (regresión `test/businessHallazgos.test.js`,
+comprobada por mutación); el 12 (rendimiento) mitigado con un banco reproducible (`scripts/bench-business.js`),
+que además encontró y permitió corregir un recorrido completo de colección en la paginación de proyectos.
+
 **Interfaz** (`public/business.html`): selector de espacio, pestañas según permisos (Resumen, Proyectos, Analítica,
 Equipo, Plan, Actividad, Espacio, Seguridad), bandeja de invitaciones y transferencias, consumo real, matriz de
 roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business en la campana de la biblioteca.
@@ -120,6 +126,8 @@ roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business e
   equipos, revocación, límites atómicos con altas simultáneas, planes y cobros bloqueados, economía intacta,
   transferencia, actividad, pausa/eliminación/suspensión simultáneas, admin, Shield Cloud cerrado, reconciliación.
 - `test/adminPanel.test.js`: permisos de las nuevas rutas admin.
+- `test/businessHallazgos.test.js`: los 11 hallazgos de integridad con cortes inyectados, carreras y HTTP real,
+  incluido el plan de consulta de la paginación (IXSCAN, 20 documentos por página).
 
 ## Pendiente (con el requisito exacto que lo bloquea)
 | Tema | Bloqueo |
@@ -131,7 +139,8 @@ roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business e
 | Shield Core: H01 (sesión web en `localStorage`) | Fusionar/rehacer #51 |
 | Shield Core: KMS | Elegir y contratar proveedor (presupuesto del propietario) |
 | Shield Cloud, SDK, Update Center, Intelligence | Puertas de `cloud-amenazas.md` (Core + infraestructura aislada + revisión independiente + legal) |
-| Medición de rendimiento p50/p95 | Entorno con carga representativa (no hay staging accesible) |
+| Rendimiento en infraestructura real (Atlas, Railway, red, volumen) | Staging representativo. Hoy: banco local reproducible, ver `hallazgos-fase-c.md` |
+| Plazo de retención de facturación (`BUSINESS_RETENCION_FACTURACION_DIAS`) | Revisión legal; sin él los cobros no se pueden encender |
 
 ## Activación y reversión
 - Activar: `BUSINESS_EXPERIENCE_ENABLED=1` (primero staging). Apagar: quitarla; no se borra nada.
