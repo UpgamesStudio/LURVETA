@@ -50,31 +50,93 @@ Necesitan rebase por parte de su autor; esta rama no los modifica.
 - Analítica: 7/30/90 días, descargas por día y tabla por publicación (datos reales).
 - Espacio: nombre, actividad, descripción, sitio web (solo https), pausar, eliminar con confirmación por nombre.
 - Seguridad: estado real de Shield Cloud (no disponible) y sus requisitos; sin puntuaciones.
-### Panel admin (API)
-- `GET /admin/business/estado`, `GET /admin/business/espacios`, `POST …/:ws/suspender|reactivar`.
-  Permisos en `permisoRequerido` (ver: usuarios/sanciones/estadísticas; cambiar: sanciones), auditoría automática
-  de `verificarAdmin` y aviso al dueño. Interfaz del panel admin: **pendiente** (choca con #48/#55 en `admin/index.html`).
+### Panel admin
+- API: `GET /admin/business/estado`, `GET /admin/business/espacios`, `GET …/espacios/:ws`, `POST …/:ws/suspender|reactivar`,
+  `POST|DELETE …/:ws/plan`, `GET|POST /admin/business/planes`, `PATCH …/planes/:plan`.
+  Permisos en `permisoRequerido`: ver = usuarios/sanciones/estadísticas/finanzas; suspender = sanciones;
+  planes y asignaciones = finanzas. Auditoría automática de `verificarAdmin` y aviso al dueño.
+- Interfaz (Fase C): sección «Business» en `admin/index.html` (`admin/business-admin.js`): cifras, búsqueda y filtro de
+  espacios, ficha con miembros/uso/plan, suspender/reactivar, asignar/revocar plan, catálogo de planes con `rev`.
+  Las herramientas existentes del panel no cambian (solo se añade una entrada al menú y una vista).
+
+### Fase C — Servicios empresariales (rama `claude/new-session-kz37nq`, PR #70)
+**Correcciones obligatorias**
+- Límite de proyectos atómico: contadores `uso.{proyectos,miembros,equipos}` en el espacio; reserva con `$inc`
+  condicional (`uso.x <= límite − 1` y espacio activo) y liberación si falla el alta. `recalcularUso` solo corrige a
+  la baja y solo si el contador lleva 5 min sin cambiar (no pisa altas en curso). Espacios antiguos: inicialización
+  perezosa con el conteo real.
+- Reconciliación paginada por `_id` (espacios, membresías e invitaciones); proyectos huérfanos por agregación
+  (`$lookup` al espacio) en lugar de recorrer todos.
+- Espacio pausado = solo lectura para todos (409 `ESPACIO_INACTIVO` al escribir); suspendido = 403 `SUSPENDIDO`.
+- Activar, pausar, eliminar y suspender simultáneos: transiciones condicionales (`marcarEliminacion` solo desde
+  activo/desactivado); gana una y la otra recibe 409/403/404. Eliminar borra en cascada miembros, equipos,
+  suscripción, movimientos, actividad y proyectos.
+- Cambio Personal/Business versionado (`experiencia.rev`): con `rev` distinto, 409 `CONFLICTO_MODO` con el estado
+  vigente; sin `rev` (clientes en caché) sigue funcionando; pedir el modo actual es idempotente.
+- Interfaz admin de Business completada (ver arriba).
+
+**Equipos y roles** (`modulos/businessEquipos.js`)
+- Una sola identidad: se invita a cuentas existentes de Lurveta por nombre de usuario; respeta los bloqueos del
+  invitado; vence en 7 días; máx. 30 invitaciones/día por espacio (429 `DEMASIADAS`).
+- Aceptar, rechazar, cancelar; quitar miembro y salir (efecto en la siguiente petición; sale de sus equipos).
+- Roles: Propietario, Administrador, Desarrollador, Colaborador, Analista, Solo lectura. Matriz `PERMISOS` en el
+  servidor, separada de los permisos internos del panel admin. Jerarquía: solo se gestiona por debajo del rol
+  propio; nadie cambia su propio rol.
+- Aislamiento: quien no es miembro recibe 404 en todo el espacio. Desarrollador y colaborador ven los proyectos de
+  sus equipos y los que crearon; el resto de roles, todos.
+- Equipos: crear, editar (con `rev`), eliminar; miembros (ids `mbr_`) y proyectos del mismo espacio, lo ajeno da 400.
+- Transferencia de propiedad en dos pasos (confirmación por nombre → el destinatario acepta en 7 días); el anterior
+  propietario queda como administrador; el índice único impide ser dueño de dos espacios.
+- Historial de actividad (TTL 365 días) y avisos con el modelo `Notificacion` existente (push categoría «cuenta»).
+
+**Entitlements y planes** (`modulos/businessPlanes.js`)
+- `capacidades(w)` es la única fuente de límites y funciones; la experiencia Personal/Business no autoriza nada.
+- Catálogo configurable (`business_planes`): plan `base` sembrado sin precio (proyectos 100, miembros 10, equipos 10,
+  analítica 90 días; topes técnicos anti-abuso, no comerciales). Funciones: analítica avanzada, herramientas pro,
+  Shield Cloud (siempre «no disponible»).
+- Suscripción por espacio: suscribir (solo planes sin precio), cancelar renovación, reanudar, vencimientos
+  (`procesarVencimientos`), asignación/revocación por Lurveta, historial de movimientos.
+- **Cobros desactivados**: `BUSINESS_BILLING_ENABLED` apagada; un plan con precio no puede activarse (409
+  `COBROS_DESACTIVADOS`) y, aun encendida, suscribir a uno con precio da 501 `PROVEEDOR_PENDIENTE`. No se conectó
+  PayPal ni otro proveedor: falta la decisión comercial. Precios, saldos, UpCoins, Premium y Academy sin cambios
+  (comprobado en `test/businessEquipos.test.js`).
+
+**Shield Cloud (preparación)**: `autorizarShieldCloud()` resuelve espacio, rol (`shield.gestionar`) y capacidad;
+no tiene ruta y devuelve `SERVICIO_NO_DISPONIBLE` mientras `SHIELD_CLOUD_OPERATIVO` sea `false`. No accede a
+secretos ni duplica Shield Core.
+
+**Interfaz** (`public/business.html`): selector de espacio, pestañas según permisos (Resumen, Proyectos, Analítica,
+Equipo, Plan, Actividad, Espacio, Seguridad), bandeja de invitaciones y transferencias, consumo real, matriz de
+roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business en la campana de la biblioteca.
 
 ## Pruebas (evidencia)
 - `test/business.test.js` (servidor real, Mongo réplica en memoria): sesión, validación, concurrencia, economía
   intacta, rename, edición con `rev`, proyectos y aislamiento, resumen, pausar/reactivar, eliminar, admin
   (listado, suspensión con auditoría, borrado de cuenta), reconciliación de huérfanos y cortes a mitad.
 - `test/real/business.js` (Chromium): onboarding, Ajustes, panel completo, dos pestañas sincronizadas, conflicto
-  entre dispositivos, móvil sin desbordamiento y objetivos de 44 px, bandera apagada.
+  entre dispositivos, móvil sin desbordamiento y objetivos de 44 px, bandera apagada; Fase C: equipo, invitación
+  aceptada desde móvil oscuro, plan y consumo, actividad (50 comprobaciones).
+- `test/businessEquipos.test.js` (Fase C, servidor real): roles, invitaciones, jerarquía, aislamiento, alcance por
+  equipos, revocación, límites atómicos con altas simultáneas, planes y cobros bloqueados, economía intacta,
+  transferencia, actividad, pausa/eliminación/suspensión simultáneas, admin, Shield Cloud cerrado, reconciliación.
+- `test/adminPanel.test.js`: permisos de las nuevas rutas admin.
 
 ## Pendiente (con el requisito exacto que lo bloquea)
 | Tema | Bloqueo |
 |---|---|
 | Selector en el registro (`login.html`) | Rebase de #51/#59/#60 (los tres tocan el login) |
-| Equipos y permisos de espacio (Fase C) | Ninguno técnico; siguiente incremento. Modelo `WorkspaceMembership` con roles dueño/admin/colaborador |
-| Planes, límites y facturación Business | Decisión del propietario: precios, moneda (dinero/UpCoins), por espacio o por persona |
+| Precios y cobro de planes Business | Decisión del propietario: precios, moneda (dinero/UpCoins), por espacio o por persona; después, conectar proveedor y encender `BUSINESS_BILLING_ENABLED` |
+| Límites del plan base (10 miembros, 10 equipos, 100 proyectos) | Confirmación del propietario (hoy son topes técnicos; editables desde el panel admin) |
+| Invitar por correo a personas sin cuenta | No se hizo a propósito: una sola identidad Lurveta; requiere decisión de producto |
 | Shield Core: H01 (sesión web en `localStorage`) | Fusionar/rehacer #51 |
 | Shield Core: KMS | Elegir y contratar proveedor (presupuesto del propietario) |
 | Shield Cloud, SDK, Update Center, Intelligence | Puertas de `cloud-amenazas.md` (Core + infraestructura aislada + revisión independiente + legal) |
-| Interfaz admin de Business | Coordinar con #48/#55 |
 | Medición de rendimiento p50/p95 | Entorno con carga representativa (no hay staging accesible) |
 
 ## Activación y reversión
 - Activar: `BUSINESS_EXPERIENCE_ENABLED=1` (primero staging). Apagar: quitarla; no se borra nada.
-- Esquema aditivo: `usuarios.experiencia`, colecciones `business_workspaces` y `business_proyectos`.
+- Esquema aditivo: `usuarios.experiencia` (+ `rev`), colecciones `business_workspaces`, `business_proyectos`,
+  `business_miembros`, `business_equipos`, `business_actividad`, `business_planes`, `business_suscripciones`,
+  `business_facturacion`. Campos nuevos con valores por defecto; sin migraciones destructivas.
+- Cobros: `BUSINESS_BILLING_ENABLED` permanece apagada hasta aprobar condiciones comerciales.
   Volver a una versión anterior es seguro; las colecciones quedan sin uso.

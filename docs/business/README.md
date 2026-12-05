@@ -57,7 +57,7 @@ seguidores ni sesión; un solo espacio con 4 peticiones simultáneas; Personal c
 ve solo el suyo; sobrevive al cambio de nombre de usuario; con la bandera apagada no aparece nada.
 Navegador: móvil 390 px y escritorio 1280 px, oscuro y claro, foco dentro del diálogo, Escape, centrado.
 
-Lo implementado después (ciclo de vida, panel Business, proyectos, analítica, admin) y lo pendiente están en
+Lo implementado después (ciclo de vida, panel Business, proyectos, analítica, admin; Fase C: equipos, roles, planes sin cobros, interfaz admin) y lo pendiente están en
 [PROGRESO.md](PROGRESO.md).
 
 ## Activación y rollback
