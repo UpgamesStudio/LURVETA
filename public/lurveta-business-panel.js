@@ -176,7 +176,8 @@
     seccion = sec;
     tabs.querySelectorAll('button').forEach(b => b.dataset.sec === sec ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
     try { history.replaceState(null, '', '#' + sec); } catch (_) {}
-    ({ resumen, proyectos, analitica, equipo, plan, actividad, espacio, seguridad })[sec]();
+    const vistas = { resumen, proyectos, analitica, equipo, plan, actividad, espacio, seguridad };
+    (Object.hasOwn(vistas, sec) ? vistas[sec] : vistas.resumen)();
   }
   tabs.addEventListener('click', ev => { const b = ev.target.closest('button[data-sec]'); if (b) ir(b.dataset.sec); });
   const cabecera = () => [bandejaRecibidas(), ctx.soloLectura ? aviso(ctx.workspace.estado === 'desactivado' ? 'Este espacio está en pausa: puedes consultarlo, pero no hacer cambios.' : 'Este espacio no está activo.', 'info') : null, transferenciaPendiente()];

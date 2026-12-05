@@ -305,7 +305,7 @@ async function editarPlan(id, datos, por) {
         if (set.precio && set.precio.importe) throw new ErrorNegocio(409, 'BASE', 'El plan base no tiene precio');
     }
     comprobarEstado({ estado: set.estado ?? p.estado, precio: set.precio ?? p.precio });
-    const r = await Plan.findOneAndUpdate({ _id: p._id, rev: datos.rev }, { $set: { ...set, actualizadoPor: por }, $inc: { rev: 1 } }, { new: true }).lean();
+    const r = await Plan.findOneAndUpdate({ _id: p._id, rev: Number(datos.rev) }, { $set: { ...set, actualizadoPor: por }, $inc: { rev: 1 } }, { new: true }).lean();
     if (!r) throw Object.assign(new ErrorNegocio(409, 'CONFLICTO', 'Otro administrador cambió este plan. Revisa los datos actuales.'), { actual: vistaPlan(await Plan.findById(p._id).lean(), { admin: true }) });
     return r;
 }

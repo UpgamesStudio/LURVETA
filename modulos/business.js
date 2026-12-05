@@ -263,7 +263,8 @@ async function estadoGlobal() {
 async function listarAdmin(Usuario, { q = '', estado = '', antes = '' } = {}) {
     const f = {};
     if (ESTADOS_WS.includes(estado)) f.estado = estado;
-    if (/^ws_[0-9a-f]{24}$/.test(antes)) f._id = { $lt: antes };
+    // Solo textos: `?antes[]=ws_…` llega como array y String(array) pasaría la expresión regular
+    if (typeof antes === 'string' && /^ws_[0-9a-f]{24}$/.test(antes)) f._id = { $lt: antes };
     const busca = texto(q, 60);
     if (busca) {
         const re = new RegExp(busca.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
