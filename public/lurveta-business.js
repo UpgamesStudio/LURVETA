@@ -1,38 +1,76 @@
 /* ═══════════════════════════════════════════════════════════════
-   Lurveta Business · Fase 1: elegir experiencia Personal o Business
-   - Ajustes del perfil → «Tipo de cuenta».
+   Lurveta Business · cliente compartido (biblioteca y panel Business)
+   - Ajustes del perfil → «Tipo de cuenta» y, en Business, «Panel Business».
    - A quien nunca eligió se le pregunta una vez «¿Cómo quieres usar Lurveta?»; «Ahora no» = Personal.
-   El servidor decide si la función existe (GET /business/me → 404 si la bandera está apagada) y
-   guarda la elección. Aquí no hay permisos: la experiencia no concede capacidades ni cambia el plan.
+   - Misma sesión que el resto de Lurveta: Bearer si la página lo tiene; si no, cookie HttpOnly opt-in.
+   - El servidor es la fuente de verdad: cada pestaña pinta solo respuestas del servidor y avisa a las
+     demás (BroadcastChannel); al volver a una pestaña se relee el estado.
+   - Si Business no responde, el resto de la página sigue igual (sin selector).
+   Aquí no hay permisos: la experiencia no concede capacidades ni cambia el plan.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://api.lurveta.com';
   const tok = () => { try { return localStorage.getItem('token'); } catch (_) { return null; } };
   const NOMBRES = { personal: 'Personal', business: 'Business' };
-  let estado = null, dlg = null;
+  const PANEL = '/public/business.html';
+  const canal = 'BroadcastChannel' in window ? new BroadcastChannel('lurveta-business') : null;
+  let estado = null, dlg = null, leidoEn = 0;
+  const oyentes = new Set();
 
+  /** Petición a la API con la sesión común, tiempo límite y reintentos solo donde es seguro (GET). */
   async function api(path, opts = {}) {
-    const r = await fetch(API + path, { method: opts.method || 'GET', cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok() }, body: opts.body ? JSON.stringify(opts.body) : undefined });
-    const d = await r.json().catch(() => ({}));
-    return { ok: r.ok && d.success !== false, status: r.status, d };
+    const metodo = opts.method || 'GET', t = tok();
+    const intentos = metodo === 'GET' ? 3 : 1;   // escribir dos veces no es seguro: un solo intento
+    for (let i = 0; ; i++) {
+      const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), 12000);
+      try {
+        const r = await fetch(API + path, {
+          method: metodo, cache: 'no-store', signal: ctl.signal,
+          credentials: t ? 'same-origin' : 'include',
+          headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : { 'x-lurveta-session': 'cookie' }) },
+          body: opts.body ? JSON.stringify(opts.body) : undefined,
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.status >= 500 && i + 1 < intentos) throw new Error('reintentar');
+        return { ok: r.ok && d.success === true, status: r.status, d };
+      } catch (e) {
+        if (i + 1 >= intentos) return { ok: false, status: 0, d: { error: 'Sin conexión con Lurveta. Revisa tu red e inténtalo de nuevo.' } };
+        await new Promise(r => setTimeout(r, 700 * (i + 1) + Math.random() * 300));
+      } finally { clearTimeout(reloj); }
+    }
   }
+  const mensaje = r => r.status === 401 ? 'Tu sesión expiró: vuelve a iniciar sesión.' : (r.d && r.d.error) || 'No se pudo completar. Inténtalo de nuevo.';
 
   let css = null;
   function cargarCss() {   // el diálogo se abre con su estilo ya cargado (sin parpadeo sin estilo)
     if (css) return css;
+    if (document.getElementById('lvb-css')) return (css = Promise.resolve());
     const l = document.createElement('link');
-    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=1';
+    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=2';
     css = new Promise(ok => { l.onload = l.onerror = ok; setTimeout(ok, 3000); });
     document.head.appendChild(l);
     return css;
   }
 
-  function aplicar(e) {
-    estado = e;
-    document.documentElement.dataset.experiencia = e.modo || 'personal';   // gancho para la Fase 2 (layout); no es un permiso
+  /** Única puerta para cambiar el estado: viene del servidor (aquí o en otra pestaña). */
+  function aplicar(e, { difundir = false } = {}) {
+    if (!e || !('modo' in e)) return;
+    estado = { modo: e.modo, workspace: e.workspace || null };
+    leidoEn = Date.now();
+    document.documentElement.dataset.experiencia = estado.modo || 'personal';   // gancho de estilo; no es un permiso
     const sub = document.getElementById('lvb-menu-modo');
-    if (sub) sub.textContent = NOMBRES[e.modo] || 'Personal';
+    if (sub) sub.textContent = NOMBRES[estado.modo] || 'Personal';
+    const panel = document.getElementById('lvb-menu-panel');
+    if (panel) panel.style.display = estado.modo === 'business' && estado.workspace ? '' : 'none';   // .pf-menu button fija display: [hidden] no basta
+    if (difundir && canal) try { canal.postMessage(estado); } catch (_) {}
+    oyentes.forEach(f => { try { f(estado); } catch (_) {} });
+  }
+
+  async function releer() {
+    const r = await api('/business/me');
+    if (r.ok && 'modo' in r.d) aplicar(r.d);
+    return r;
   }
 
   function itemMenu() {
@@ -42,7 +80,12 @@
     b.type = 'button'; b.id = 'lvb-menu'; b.setAttribute('role', 'menuitem');
     b.innerHTML = '<ion-icon name="swap-horizontal-outline"></ion-icon><span><b>Tipo de cuenta</b><small id="lvb-menu-modo"></small></span>';
     b.addEventListener('click', () => { try { window.pfMenuCerrar && window.pfMenuCerrar(); } catch (_) {} abrir(false); });
-    menu.insertBefore(b, menu.querySelector('.peligro') || null);
+    const a = document.createElement('button');
+    a.type = 'button'; a.id = 'lvb-menu-panel'; a.setAttribute('role', 'menuitem'); a.style.display = 'none';
+    a.addEventListener('click', () => { location.href = PANEL; });
+    a.innerHTML = '<ion-icon name="briefcase-outline"></ion-icon><span><b>Panel Business</b><small>Proyectos, analítica y espacio</small></span>';
+    const antes = menu.querySelector('.peligro') || null;
+    menu.insertBefore(b, antes); menu.insertBefore(a, antes);
     aplicar(estado);
   }
 
@@ -93,16 +136,21 @@
 
   async function guardar(modo) {
     const f = dlg.querySelector('form'), err = dlg.querySelector('.lvb-error'), btn = dlg.querySelector('.lvb-pri');
-    err.hidden = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    if (btn.getAttribute('aria-busy') === 'true') return;   // doble clic: una sola petición
+    err.hidden = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Guardando…';
     try {
       const r = await api('/business/me/experience', { method: 'PATCH', body: { modo, nombre: f.nombre.value, actividad: f.actividad.value } });
-      if (!r.ok) throw new Error(r.status === 401 ? 'Tu sesión expiró: vuelve a iniciar sesión.' : (r.d.error || 'No se pudo guardar. Inténtalo de nuevo.'));
-      aplicar(r.d);   // la interfaz cambia solo con la respuesta del servidor
+      if (!r.ok) {
+        // Sin respuesta no sabemos si se guardó: se relee del servidor antes de mostrar el error
+        if (r.status === 0) { const v = await releer(); if (v.ok && v.d.modo === modo) { aplicar(v.d, { difundir: true }); dlg.close(); return; } }
+        throw new Error(mensaje(r));
+      }
+      aplicar(r.d, { difundir: true });   // la interfaz cambia solo con la respuesta del servidor
       dlg.close();
       try { window.toast && window.toast(modo === 'business' ? '💼 Experiencia Business activada' : '🙂 Experiencia Personal activada'); } catch (_) {}
     } catch (e) {
-      err.textContent = e.message || 'Sin conexión. Inténtalo de nuevo.'; err.hidden = false;
-    } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+      err.textContent = e.message; err.hidden = false;
+    } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = 'Guardar'; }
   }
 
   async function abrir(onboarding) {
@@ -119,13 +167,19 @@
     dlg.showModal();
   }
 
+  // Otras pestañas: aplican lo que el servidor respondió allí. Al volver a esta, se relee (máx. cada 30 s).
+  if (canal) canal.onmessage = ev => aplicar(ev.data);
+  document.addEventListener('visibilitychange', () => { if (estado && document.visibilityState === 'visible' && Date.now() - leidoEn > 30000) releer(); });
+  window.addEventListener('storage', ev => { if (ev.key === 'token' && estado) { if (ev.newValue) releer(); else aplicar({ modo: null, workspace: null }); } });   // entrar/salir en otra pestaña
+
   async function iniciar() {
+    if (document.body && document.body.dataset.lvbSinSelector === '1') return;   // el panel gestiona su propia carga
+    // Sin token en la página no hay sesión Bearer; la cookie HttpOnly solo existe tras migrar el login (PR de sesiones)
     if (!tok()) return;
-    let r;
-    try { r = await api('/business/me'); } catch (_) { return; }   // sin red: la app sigue igual, sin selector
+    const r = await api('/business/me');
     // 404 = función apagada en el servidor; 401 = sesión caída (otra parte de la app lo atiende).
     // Solo una respuesta con la forma de /business/me activa el selector (no un 200 genérico de un proxy o caché).
-    if (!r.ok || r.d.success !== true || !('modo' in r.d)) return;
+    if (!r.ok || !('modo' in r.d)) return;
     aplicar(r.d);
     itemMenu();   // #pf-menu-aj está en el HTML de biblioteca.html desde el inicio
     // Preguntar una vez por pestaña a quien nunca eligió, cuando la página ya está tranquila
@@ -133,6 +187,10 @@
     if (!r.d.modo && !preguntado) setTimeout(() => { if (!document.querySelector('dialog[open]')) abrir(true); }, 1500);
   }
 
-  window.LurvetaBusiness = { abrir: () => abrir(false), estado: () => estado };
+  window.LurvetaBusiness = {
+    abrir: () => abrir(false), estado: () => estado, api, mensaje, releer, PANEL,
+    aplicar: e => aplicar(e, { difundir: true }),
+    alCambiar: f => { oyentes.add(f); return () => oyentes.delete(f); },
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
