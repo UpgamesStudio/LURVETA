@@ -66,7 +66,7 @@ const PIN = 'llave-de-prueba-business-1';
         const despues = await U.findOne({ usuario: 'ana' });
         for (const k of ['saldo', 'upcoins', 'planHasta', 'adminRol', 'verificadoNivel', 'listaSeguidores', 'email', 'password', 'sesionVer'])
             assert.deepEqual(despues[k], antes[k], `${k} intacto`);
-        assert.deepEqual(Object.keys(despues.experiencia).sort(), ['actualizado', 'modo', 'version']);
+        assert.deepEqual(Object.keys(despues.experiencia).sort(), ['actualizado', 'modo', 'rev', 'version']);
         console.log('  ✓ saldo, UpCoins, plan, rol, verificación, seguidores y sesión intactos');
 
         // Volver a Personal conserva el espacio; volver a Business lo reutiliza (sin renombrarlo)
@@ -133,7 +133,9 @@ const PIN = 'llave-de-prueba-business-1';
         assert.deepEqual(r.d.proyectos, { activos: 0, archivados: 1 });
         assert.deepEqual(r.d.alertas.map(a => a.tipo), ['enlace_caido']);
         assert.equal(r.d.servicios.shieldCloud.estado, 'no_disponible');
-        console.log('  ✓ resumen con datos reales del dueño; Shield Cloud, equipos y facturación declarados no disponibles');
+        assert.equal(r.d.servicios.equipos.estado, 'disponible');
+        assert.equal(r.d.servicios.facturacion.estado, 'sin_cobros', 'sin cobros: nada se factura');
+        console.log('  ✓ resumen con datos reales del dueño; Shield Cloud no disponible y facturación sin cobros declarados');
 
         // ── Desactivar vuelve a Personal; elegir Business lo reactiva con todo ──
         r = await llamar(tA, 'POST', '/business/me/workspace/desactivar');

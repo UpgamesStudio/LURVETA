@@ -8,6 +8,8 @@
  *  - Nada aquí toca saldo, UpCoins, plan, rol admin, verificación ni publicaciones.
  *  - Eliminar es idempotente y recuperable: primero se marca `eliminando`; `reconciliar()` termina
  *    lo que un corte dejó a medias y borra espacios cuyo dueño ya no existe.
+ *  - Espacio desactivado (en pausa) = solo lectura: se consultan proyectos y datos, no se crean ni editan.
+ *  - Organización (miembros, equipos, roles): modulos/businessEquipos.js. Planes y límites: modulos/businessPlanes.js.
  */
 'use strict';
 
@@ -33,6 +35,10 @@ const Workspace = mongoose.models.BusinessWorkspace || mongoose.model('BusinessW
     },
     rev:       { type: Number, default: 0 },
     suspension: { motivo: { type: String, maxlength: 300 }, por: String, fecha: Date },   // solo moderación (panel admin)
+    // Contadores atómicos de consumo (businessPlanes.reservar/liberar). Sin default: los espacios anteriores se inicializan con el conteo real.
+    uso:       { proyectos: Number, miembros: Number, equipos: Number },
+    usoAt:     Date,   // último cambio de contadores (la reconciliación no los toca si hay altas recientes)
+    transferencia: { a: mongoose.Schema.Types.ObjectId, fecha: Date, expira: Date },   // propuesta de cambio de propietario pendiente
 }, { collection: 'business_workspaces', timestamps: true }));
 
 const Proyecto = mongoose.models.BusinessProyecto || mongoose.model('BusinessProyecto', new mongoose.Schema({
@@ -42,6 +48,7 @@ const Proyecto = mongoose.models.BusinessProyecto || mongoose.model('BusinessPro
     descripcion: { type: String, maxlength: 500, default: '' },
     estado:      { type: String, enum: ['activo', 'archivado'], default: 'activo' },
     recursos:    { type: [mongoose.Schema.Types.ObjectId], default: [] },   // publicaciones (Juego) del dueño
+    creadoPor:   { type: mongoose.Schema.Types.ObjectId },                  // Usuario._id (alcance de desarrolladores)
     rev:         { type: Number, default: 0 },
 }, { collection: 'business_proyectos', timestamps: true }));
 
@@ -63,7 +70,7 @@ class ErrorNegocio extends Error {
 
 /** Crea el espacio si no existe (un desactivado se reactiva; uno suspendido por moderación no). */
 async function asegurarWorkspace(u, nombre, actividad) {
-    const nuevo = { nombre: nombre || `Espacio de @${u.usuario}`.slice(0, 60), actividad };
+    const nuevo = { nombre: nombre || `Espacio de @${u.usuario}`.slice(0, 60), actividad, uso: { proyectos: 0, miembros: 0, equipos: 0 } };
     let w;
     try {
         w = await Workspace.findOneAndUpdate({ duenoId: u._id }, { $setOnInsert: nuevo }, { upsert: true, new: true }).lean();
@@ -79,11 +86,10 @@ async function asegurarWorkspace(u, nombre, actividad) {
 
 const deDueno = duenoId => Workspace.findOne({ duenoId, estado: { $ne: 'eliminando' } }).lean();
 
-/** Cambios del espacio con rev: si otra pestaña guardó antes, 409 con el estado actual. */
-async function editarWorkspace(duenoId, cambios) {
-    const w = await deDueno(duenoId);
-    if (!w) throw new ErrorNegocio(404, 'SIN_ESPACIO', 'Aún no tienes un espacio Business');
+/** Cambios del espacio con rev: si otra pestaña guardó antes, 409 con el estado actual. Solo con el espacio activo. */
+async function editarWorkspace(w, cambios) {
     if (w.estado === 'suspendido') throw new ErrorNegocio(403, 'SUSPENDIDO', 'Tu espacio Business está suspendido');
+    if (w.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'El espacio está en pausa: solo lectura');
     if (!Number.isInteger(cambios.rev)) throw new ErrorNegocio(400, 'REV', 'Falta la versión del espacio');
     const set = {};
     if ('nombre' in cambios) { const n = limpiarNombre(cambios.nombre); if (!n) throw new ErrorNegocio(400, 'NOMBRE', 'El nombre no puede quedar vacío'); set.nombre = n; }
@@ -93,15 +99,26 @@ async function editarWorkspace(duenoId, cambios) {
         if ('sitioWeb' in cambios.perfil) { const u = limpiarUrl(cambios.perfil.sitioWeb); if (u === null) throw new ErrorNegocio(400, 'SITIO', 'El sitio web debe ser una dirección https://'); set['perfil.sitioWeb'] = u; }
     }
     if (!Object.keys(set).length) return w;
-    const r = await Workspace.findOneAndUpdate({ _id: w._id, rev: cambios.rev, estado: { $in: ['activo', 'desactivado'] } }, { $set: set, $inc: { rev: 1 } }, { new: true }).lean();
+    const r = await Workspace.findOneAndUpdate({ _id: w._id, rev: cambios.rev, estado: 'activo' }, { $set: set, $inc: { rev: 1 } }, { new: true }).lean();
     if (!r) throw Object.assign(new ErrorNegocio(409, 'CONFLICTO', 'Tu espacio cambió en otra pestaña o dispositivo. Revisa los datos actuales.'), { actual: vistaWs(await Workspace.findById(w._id).lean()) });
     return r;
 }
 
-/** Elimina el espacio y sus proyectos. Marca primero: un corte a mitad lo termina reconciliar(). */
-async function eliminarWorkspace(w) {
-    await Workspace.updateOne({ _id: w._id }, { $set: { estado: 'eliminando' } });
+// Colecciones que cuelgan del espacio (se registran al cargar sus módulos)
+const HIJOS = ['BusinessMiembro', 'BusinessEquipo', 'BusinessSuscripcion', 'BusinessMovimiento', 'BusinessActividad'];
+
+/** Marca el espacio para eliminar. Desde el propietario solo si está activo o en pausa (no suspendido ni ya eliminándose). */
+async function marcarEliminacion(w, { propietario = false } = {}) {
+    const filtro = { _id: w._id, ...(propietario ? { estado: { $in: ['activo', 'desactivado'] } } : {}) };
+    const r = await Workspace.updateOne(filtro, { $set: { estado: 'eliminando' }, $unset: { transferencia: 1 }, $inc: { rev: 1 } });
+    if (propietario && !r.matchedCount) throw new ErrorNegocio(409, 'ESTADO', 'El espacio cambió de estado mientras tanto. Recarga e inténtalo de nuevo.');
+}
+
+/** Elimina el espacio y todo lo que cuelga de él. Marca primero: un corte a mitad lo termina reconciliar(). */
+async function eliminarWorkspace(w, { marcado = false } = {}) {
+    if (!marcado) await marcarEliminacion(w);
     await Proyecto.deleteMany({ workspaceId: w._id });
+    for (const m of HIJOS) if (mongoose.models[m]) await mongoose.models[m].deleteMany({ workspaceId: w._id });
     await Workspace.deleteOne({ _id: w._id, estado: 'eliminando' });
 }
 
@@ -109,20 +126,42 @@ async function eliminarWorkspace(w) {
 async function alEliminarCuentas(duenoIds) {
     const ws = await Workspace.find({ duenoId: { $in: duenoIds } }).select('_id').lean();
     for (const w of ws) await eliminarWorkspace(w);
+    await require('./businessEquipos').alEliminarCuentas(duenoIds);   // también sus membresías en espacios ajenos
     return ws.length;
 }
 
-/** Termina eliminaciones interrumpidas y borra espacios huérfanos (dueño inexistente). Idempotente. */
+/**
+ * Termina eliminaciones interrumpidas, borra espacios huérfanos (dueño inexistente) y proyectos sin espacio, y
+ * corrige contadores que un corte dejó altos. Recorre TODO por páginas de `lote` (memoria acotada). Idempotente.
+ */
 async function reconciliar(Usuario, { lote = 500 } = {}) {
+    const P = require('./businessPlanes');
     let n = 0;
-    for (const w of await Workspace.find({ estado: 'eliminando' }).select('_id').limit(lote).lean()) { await eliminarWorkspace(w); n++; }
-    const ws = await Workspace.find({}).select('_id duenoId').sort({ _id: 1 }).limit(lote * 10).lean();
-    const vivos = new Set((await Usuario.find({ _id: { $in: ws.map(w => w.duenoId) } }).select('_id').lean()).map(u => String(u._id)));
-    for (const w of ws) if (!vivos.has(String(w.duenoId))) { await eliminarWorkspace(w); n++; }
-    // Proyectos sin espacio (corte entre el borrado del espacio y el de sus proyectos no ocurre por el orden, pero se cubre igual)
-    const wsIds = await Workspace.distinct('_id');
-    const sueltos = await Proyecto.deleteMany({ workspaceId: { $nin: wsIds } });
-    return n + (sueltos.deletedCount || 0);
+    for (;;) {
+        const ws = await Workspace.find({ estado: 'eliminando' }).select('_id').limit(lote).lean();
+        for (const w of ws) { await eliminarWorkspace(w, { marcado: true }); n++; }
+        if (ws.length < lote) break;
+    }
+    let ultimo = '';
+    for (;;) {
+        const ws = await Workspace.find(ultimo ? { _id: { $gt: ultimo } } : {}).select('_id duenoId uso estado').sort({ _id: 1 }).limit(lote).lean();
+        if (!ws.length) break;
+        ultimo = ws[ws.length - 1]._id;
+        const vivos = new Set((await Usuario.find({ _id: { $in: ws.map(w => w.duenoId) } }).select('_id').lean()).map(u => String(u._id)));
+        for (const w of ws) {
+            if (!vivos.has(String(w.duenoId))) { await eliminarWorkspace(w); n++; }
+            else if (await P.recalcularUso(w)) n++;
+        }
+        if (ws.length < lote) break;
+    }
+    // Proyectos sin espacio: el servidor de base de datos cruza ambas colecciones; solo viajan los ids huérfanos.
+    const sueltos = await Proyecto.aggregate([
+        { $group: { _id: '$workspaceId' } },
+        { $lookup: { from: Workspace.collection.name, localField: '_id', foreignField: '_id', as: 'w' } },
+        { $match: { w: { $size: 0 } } }, { $limit: lote },
+    ]);
+    if (sueltos.length) n += (await Proyecto.deleteMany({ workspaceId: { $in: sueltos.map(x => x._id) } })).deletedCount || 0;
+    return n;
 }
 
 // ── Proyectos ──
@@ -140,16 +179,20 @@ async function recursosPropios(Juego, usuario, ids) {
     return (await Juego.find({ _id: { $in: validos }, usuario }).select('_id').lean()).map(j => j._id);
 }
 
-async function crearProyecto(w, Juego, usuario, datos) {
+async function crearProyecto(w, Juego, usuario, datos, creadoPor) {
     if (w.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'Activa tu espacio Business para crear proyectos');
     const nombre = texto(datos.nombre, 80);
     if (!nombre) throw new ErrorNegocio(400, 'NOMBRE', 'Ponle un nombre al proyecto');
-    // shortcut: conteo y alta no son atómicos; con muchas altas simultáneas se puede pasar del tope por pocas. Basta como freno anti-abuso.
-    if (await Proyecto.countDocuments({ workspaceId: w._id }) >= MAX_PROYECTOS) throw new ErrorNegocio(409, 'LIMITE', `Máximo ${MAX_PROYECTOS} proyectos por espacio`);
-    return (await Proyecto.create({ workspaceId: w._id, nombre, descripcion: texto(datos.descripcion, 500), recursos: await recursosPropios(Juego, usuario, datos.recursos) })).toObject();
+    const recursos = await recursosPropios(Juego, usuario, datos.recursos);
+    const P = require('./businessPlanes');
+    await P.reservar(w, 'proyectos');   // atómico: dos altas simultáneas no superan el límite del plan
+    try {
+        return (await Proyecto.create({ workspaceId: w._id, nombre, descripcion: texto(datos.descripcion, 500), recursos, creadoPor })).toObject();
+    } catch (e) { await P.liberar(w._id, 'proyectos'); throw e; }
 }
 
 async function editarProyecto(w, Juego, usuario, proyectoId, datos) {
+    if (w.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'El espacio está en pausa: sus proyectos son de solo lectura');
     if (!Number.isInteger(datos.rev)) throw new ErrorNegocio(400, 'REV', 'Falta la versión del proyecto');
     const set = {};
     if ('nombre' in datos) { const n = texto(datos.nombre, 80); if (!n) throw new ErrorNegocio(400, 'NOMBRE', 'Ponle un nombre al proyecto'); set.nombre = n; }
@@ -185,8 +228,8 @@ async function resumen(w, Juego, usuario) {
         alertas: alertas.map(j => ({ tipo: j.linkStatus === 'caido' ? 'enlace_caido' : j.linkStatus === 'revision' ? 'enlace_revision' : 'reportes', publicacion: { id: String(j._id), titulo: j.title }, reportes: j.reportes || 0 })),
         servicios: {
             shieldCloud: { estado: 'no_disponible', motivo: 'Faltan requisitos de seguridad previos; aún no protege proyectos' },
-            equipos: { estado: 'no_disponible', motivo: 'En desarrollo: invitaciones, roles y permisos por espacio' },
-            facturacion: { estado: 'no_disponible', motivo: 'Aún no hay planes Business; nada se cobra' },
+            equipos: { estado: 'disponible', motivo: 'Invita a personas con su cuenta de Lurveta y asígnales un rol' },
+            facturacion: { estado: 'sin_cobros', motivo: 'Los planes de pago no están activos; nada se cobra' },
         },
     };
 }
@@ -219,6 +262,31 @@ async function listarAdmin(Usuario, { q = '', estado = '', antes = '' } = {}) {
     return ws.map(w => ({ id: w._id, nombre: w.nombre, actividad: w.actividad, estado: w.estado, dueno: nombre.get(String(w.duenoId)) || null, proyectos: n.get(w._id) || 0, suspension: w.suspension?.fecha ? w.suspension : null, creado: w.createdAt }));
 }
 
+/** Ficha para moderación: datos del espacio, organización, plan y actividad reciente (sin datos de contacto). */
+async function detalleAdmin(Usuario, wsId) {
+    if (!/^ws_[0-9a-f]{24}$/.test(String(wsId))) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
+    const w = await Workspace.findById(wsId).lean();
+    if (!w) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
+    const E = require('./businessEquipos'), P = require('./businessPlanes');
+    const [dueno, roles, equipos, proyectos, cap, act, mov] = await Promise.all([
+        Usuario.findById(w.duenoId).select('usuario').lean(),
+        E.Miembro.aggregate([{ $match: { workspaceId: w._id } }, { $group: { _id: { rol: '$rol', estado: '$estado' }, n: { $sum: 1 } } }]),
+        E.Equipo.countDocuments({ workspaceId: w._id }),
+        Proyecto.aggregate([{ $match: { workspaceId: w._id } }, { $group: { _id: '$estado', n: { $sum: 1 } } }]),
+        P.capacidades(w),
+        E.Actividad.find({ workspaceId: w._id }).sort({ fecha: -1 }).limit(20).lean(),
+        P.historial(w._id),
+    ]);
+    const actores = new Map((await Usuario.find({ _id: { $in: act.map(a => a.actorId).filter(Boolean) } }).select('usuario').lean()).map(u => [String(u._id), u.usuario]));
+    return {
+        ...vistaWs(w), dueno: dueno?.usuario || null, suspension: w.suspension?.fecha ? w.suspension : null,
+        miembros: roles.map(r => ({ rol: r._id.rol, estado: r._id.estado, n: r.n })), equipos,
+        proyectos: Object.fromEntries(proyectos.map(p => [p._id, p.n])),
+        capacidades: cap, facturacion: mov,
+        actividad: act.map(a => ({ accion: a.accion, actor: actores.get(String(a.actorId)) || null, objetivo: a.objetivo?.nombre || '', detalle: a.detalle || '', fecha: a.fecha })),
+    };
+}
+
 async function moderar(wsId, accion, { motivo, por }) {
     if (!/^ws_[0-9a-f]{24}$/.test(String(wsId))) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
     const desde = accion === 'suspender' ? ['activo', 'desactivado'] : ['suspendido'];
@@ -233,8 +301,11 @@ async function moderar(wsId, accion, { motivo, por }) {
 }
 
 module.exports = {
-    estadoGlobal, listarAdmin, moderar,
+    estadoGlobal, listarAdmin, detalleAdmin, moderar,
     Workspace, Proyecto, ErrorNegocio, ACTIVIDADES, MAX_PROYECTOS, MAX_RECURSOS,
     limpiarNombre, limpiarUrl, vistaWs, vistaProyecto, asegurarWorkspace, deDueno, editarWorkspace,
-    eliminarWorkspace, alEliminarCuentas, reconciliar, proyectosDe, crearProyecto, editarProyecto, resumen,
+    marcarEliminacion, eliminarWorkspace, alEliminarCuentas, reconciliar, proyectosDe, crearProyecto, editarProyecto, resumen,
 };
+// Después de exportar (dependencia circular resuelta): registra los modelos hijos para cascada y reconciliación.
+require('./businessPlanes');
+require('./businessEquipos');

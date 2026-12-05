@@ -1,26 +1,35 @@
 /**
- * Lurveta Business — rutas HTTP. El dominio está en modulos/business.js.
+ * Lurveta Business — rutas HTTP. El dominio está en modulos/business*.js. Contrato: docs/business/openapi.yaml.
  *
- *   GET    /business/me                         { modo, workspace }
- *   PATCH  /business/me/experience              { modo, nombre?, actividad? }
- *   PATCH  /business/me/workspace               { rev, nombre?, actividad?, perfil?{descripcion,sitioWeb} }
- *   POST   /business/me/workspace/desactivar    vuelve a Personal y desactiva (se reactiva al elegir Business)
- *   DELETE /business/me/workspace               { confirmar: <nombre del espacio> } borra espacio y proyectos
- *   GET    /business/me/resumen                 cifras reales del dueño (publicaciones, proyectos, alertas)
- *   GET    /business/me/proyectos?estado=       lista
- *   POST   /business/me/proyectos               { nombre, descripcion?, recursos?[] }
- *   PATCH  /business/me/proyectos/:proyecto           { rev, nombre?, descripcion?, recursos?, estado? }
+ * Cuenta:
+ *   GET    /business/me                                { modo, rev, workspace, espacios[], invitaciones }
+ *   PATCH  /business/me/experience                     { modo, rev?, nombre?, actividad? }
+ *   GET    /business/invitaciones                      invitaciones y transferencias recibidas
+ *   POST   /business/invitaciones/:mbr/(aceptar|rechazar)
+ *   POST   /business/transferencias/:ws/(aceptar|rechazar)
+ * Espacio propio (atajos del propietario, compatibles con la Fase B):
+ *   PATCH /business/me/workspace · POST /business/me/workspace/desactivar · DELETE /business/me/workspace
+ *   GET /business/me/resumen · GET|POST /business/me/proyectos · PATCH /business/me/proyectos/:proyecto
+ * Cualquier espacio con acceso (permisos por rol, modulos/businessEquipos.js):
+ *   GET|PATCH /business/ws/:ws · GET resumen · GET analitica · GET publicaciones
+ *   GET|POST proyectos · PATCH proyectos/:proyecto
+ *   GET|POST miembros · PATCH|DELETE miembros/:mbr · POST salir
+ *   GET|POST equipos · PATCH|DELETE equipos/:eq
+ *   POST|DELETE transferencia · GET actividad
+ *   GET plan · POST plan/(suscribir|cancelar|reanudar) · GET facturacion
  *
- * Experiencia ≠ capacidades ≠ suscripción ≠ rol admin. Nada aquí toca saldo, compras, Premium,
- * publicaciones, verificación ni permisos; no cobra nada. Misma sesión que el resto (verificarToken:
- * Bearer o cookie HttpOnly opt-in); Business no tiene autenticación propia.
+ * Experiencia ≠ capacidades ≠ suscripción ≠ rol admin. La experiencia no autoriza nada; los permisos y límites
+ * se resuelven aquí en cada petición. Nada toca saldo, UpCoins, Premium, Academy ni publicaciones; no se cobra.
+ * Misma sesión que el resto (verificarToken: Bearer o cookie HttpOnly opt-in); Business no tiene cuentas propias.
  *
- * Bandera BUSINESS_EXPERIENCE_ENABLED: apagada salvo '1' en todos los entornos.
- * Apagada → 404 en el servidor (no es un control de la interfaz). Apagarla no borra nada.
+ * Bandera BUSINESS_EXPERIENCE_ENABLED: apagada salvo '1'. Apagada → 404 en el servidor. Apagarla no borra nada.
  */
 'use strict';
 
 const B = require('../modulos/business');
+const E = require('../modulos/businessEquipos');
+const P = require('../modulos/businessPlanes');
+const StatsItems = require('../modulos/statsItems');
 
 const MODOS = ['personal', 'business'];
 const VERSION_ONBOARDING = 1;
@@ -31,13 +40,31 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     const ok = (res, datos) => res.set('Cache-Control', 'private, no-store').json({ success: true, ...datos });
     const puerta = (req, res, next) => habilitado() ? next() : err(res, 404, 'NO_DISPONIBLE', 'No disponible');
     const yo = usuario => Usuario.findOne({ usuario }).select('_id usuario experiencia').lean();
+    const extras = e => { const x = {}; if (e.actual) x.actual = e.actual; if (e.limite !== undefined) x.limite = e.limite; return Object.keys(x).length ? x : undefined; };
 
     async function estado(u) {
-        const w = await B.deDueno(u._id);
+        const [w, org] = await Promise.all([B.deDueno(u._id), E.espaciosDe(u)]);
         // modo null = nunca eligió: la interfaz lo trata como Personal y puede ofrecer el onboarding
-        return { modo: MODOS.includes(u.experiencia?.modo) ? u.experiencia.modo : null, workspace: B.vistaWs(w) };
+        return { modo: MODOS.includes(u.experiencia?.modo) ? u.experiencia.modo : null, rev: u.experiencia?.rev || 0, workspace: B.vistaWs(w), espacios: org.espacios, invitaciones: org.invitaciones };
     }
-    const fijarModo = (u, modo) => Usuario.updateOne({ _id: u._id }, { $set: { experiencia: { modo, version: VERSION_ONBOARDING, actualizado: new Date() } } });
+    const releer = async u => estado(await Usuario.findById(u._id).select('_id usuario experiencia').lean());
+
+    /**
+     * Cambio de experiencia con versión. Con `rev` (clientes actuales) solo se aplica si nadie cambió el modo
+     * desde que la pestaña lo leyó; sin `rev` (clientes en caché) gana la última escritura, como antes.
+     * Si el modo ya es el pedido, es idempotente.
+     */
+    async function fijarModo(u, modo, rev) {
+        const actual = u.experiencia?.rev || 0;
+        const base = Number.isInteger(rev) ? rev : actual;
+        const filtro = { _id: u._id };
+        if (Number.isInteger(rev)) filtro['experiencia.rev'] = rev === 0 ? { $in: [0, null] } : rev;
+        const r = await Usuario.updateOne(filtro, { $set: { experiencia: { modo, version: VERSION_ONBOARDING, actualizado: new Date(), rev: base + 1 } } });
+        if (r.matchedCount) return;
+        const fresco = await Usuario.findById(u._id).select('_id usuario experiencia').lean();
+        if (fresco?.experiencia?.modo === modo) return;
+        throw Object.assign(new B.ErrorNegocio(409, 'CONFLICTO_MODO', 'Cambiaste de experiencia en otra pestaña o dispositivo'), { actual: await estado(fresco) });
+    }
 
     /** Envuelve una ruta: cuenta del token, errores de negocio → su código, el resto → 500 sin detalles. */
     const ruta = (nombre, fn) => async (req, res) => {
@@ -46,19 +73,21 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
             if (!u) return err(res, 404, 'NO_ENCONTRADO', 'Cuenta no encontrada');
             await fn(req, res, u);
         } catch (e) {
-            if (e instanceof B.ErrorNegocio) return err(res, e.status, e.code, e.message, e.actual ? { actual: e.actual } : undefined);
+            if (e instanceof B.ErrorNegocio) return err(res, e.status, e.code, e.message, extras(e));
             logger.error(`[business] ${nombre}: ${e.message}`);
             err(res, 500, 'ERROR', 'No se pudo completar la operación. Inténtalo de nuevo.');
         }
     };
-    const espacio = async u => {
+    const propio = async u => {
         const w = await B.deDueno(u._id);
         if (!w) throw new B.ErrorNegocio(404, 'SIN_ESPACIO', 'Aún no tienes un espacio Business');
-        if (w.estado === 'suspendido') throw new B.ErrorNegocio(403, 'SUSPENDIDO', 'Tu espacio Business está suspendido');
-        return w;
+        return E.contexto(w._id, u);
     };
     const base = [puerta, verificarToken];
+    // Rutas de espacio: el contexto (rol y permisos) se resuelve en cada petición
+    const enWs = (nombre, fn) => ruta(nombre, async (req, res, u) => fn(req, res, req.params.ws ? await E.contexto(req.params.ws, u) : await propio(u)));
 
+    // ── Cuenta ──
     app.get('/business/me', ...base, ruta('me', async (req, res, u) => ok(res, await estado(u))));
 
     app.patch('/business/me/experience', ...base, ruta('experience', async (req, res, u) => {
@@ -68,47 +97,149 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         // Orden recuperable: primero el espacio (idempotente), después el modo. Un corte entre ambos deja
         // un espacio sin usar, nunca un modo Business sin espacio.
         if (modo === 'business') await B.asegurarWorkspace(u, B.limpiarNombre(req.body.nombre), actividad);
-        await fijarModo(u, modo);   // solo el subdocumento de experiencia
-        ok(res, await estado({ ...u, experiencia: { modo } }));
+        await fijarModo(u, modo, req.body.rev);   // solo el subdocumento de experiencia
+        ok(res, await releer(u));
     }));
 
-    app.patch('/business/me/workspace', ...base, ruta('workspace', async (req, res, u) => {
-        const b = req.body || {};
+    app.get('/business/invitaciones', ...base, ruta('invitaciones', async (req, res, u) => {
+        const [invitaciones, transferencias] = await Promise.all([E.misInvitaciones(u), E.misTransferencias(u)]);
+        ok(res, { invitaciones, transferencias });
+    }));
+    for (const accion of ['aceptar', 'rechazar']) {
+        app.post(`/business/invitaciones/:mbr/${accion}`, ...base, ruta(`invitacion-${accion}`, async (req, res, u) => {
+            const ws = await E.responderInvitacion(u, req.params.mbr, accion === 'aceptar');
+            ok(res, { espacio: ws, ...(await estado(u)) });
+        }));
+        app.post(`/business/transferencias/:ws/${accion}`, ...base, ruta(`transferencia-${accion}`, async (req, res, u) => {
+            const ws = await E.responderTransferencia(u, req.params.ws, accion === 'aceptar');
+            ok(res, { espacio: ws, ...(await estado(u)) });
+        }));
+    }
+
+    // ── Espacio propio: pausar y eliminar (solo el propietario) ──
+    app.patch('/business/me/workspace', ...base, enWs('workspace', async (req, res, ctx) => {
+        await editarEspacio(ctx, req.body || {});
+        ok(res, await estado(ctx.u));
+    }));
+    async function editarEspacio(ctx, b) {
+        E.exigir(ctx, 'espacio.editar');
         const cambios = { rev: b.rev };
         for (const k of ['nombre', 'actividad', 'perfil']) if (k in b) cambios[k] = b[k];
-        await B.editarWorkspace(u._id, cambios);
-        ok(res, await estado(u));
+        const w = await B.editarWorkspace(ctx.w, cambios);
+        E.anotar(ctx, 'espacio.editar', { tipo: 'espacio', id: w._id, nombre: w.nombre }, Object.keys(cambios).filter(k => k !== 'rev').join(', '));
+        return w;
+    }
+
+    app.post('/business/me/workspace/desactivar', ...base, enWs('desactivar', async (req, res, ctx) => {
+        E.exigir(ctx, 'espacio.eliminar', { escritura: false });
+        await fijarModo(ctx.u, 'personal', req.body?.rev);   // primero el modo: un corte deja Personal con espacio activo (inofensivo)
+        if ((await B.Workspace.updateOne({ _id: ctx.w._id, estado: 'activo' }, { $set: { estado: 'desactivado' }, $inc: { rev: 1 } })).modifiedCount)
+            E.anotar(ctx, 'espacio.pausar', { tipo: 'espacio', id: ctx.w._id, nombre: ctx.w.nombre });
+        ok(res, await releer(ctx.u));
     }));
 
-    app.post('/business/me/workspace/desactivar', ...base, ruta('desactivar', async (req, res, u) => {
-        const w = await espacio(u);
-        await fijarModo(u, 'personal');   // primero el modo: un corte deja Personal con espacio activo (inofensivo)
-        await B.Workspace.updateOne({ _id: w._id, estado: 'activo' }, { $set: { estado: 'desactivado' }, $inc: { rev: 1 } });
-        ok(res, await estado({ ...u, experiencia: { modo: 'personal' } }));
+    app.delete('/business/me/workspace', ...base, enWs('eliminar', async (req, res, ctx) => {
+        E.exigir(ctx, 'espacio.eliminar', { escritura: false });
+        if (String(req.body?.confirmar ?? '').trim() !== ctx.w.nombre) return err(res, 400, 'CONFIRMAR', 'Escribe el nombre exacto del espacio para confirmar');
+        await B.marcarEliminacion(ctx.w, { propietario: true });   // atómico: una suspensión o eliminación simultánea gana y esto da 409
+        await fijarModo(ctx.u, 'personal');
+        await B.eliminarWorkspace(ctx.w, { marcado: true });
+        logger.info(`[business] espacio ${ctx.w._id} eliminado por su dueño`);
+        ok(res, await releer(ctx.u));
     }));
 
-    app.delete('/business/me/workspace', ...base, ruta('eliminar', async (req, res, u) => {
-        const w = await espacio(u);
-        if (String(req.body?.confirmar ?? '').trim() !== w.nombre) return err(res, 400, 'CONFIRMAR', 'Escribe el nombre exacto del espacio para confirmar');
-        await fijarModo(u, 'personal');
-        await B.eliminarWorkspace(w);
-        logger.info(`[business] espacio ${w._id} eliminado por su dueño`);
-        ok(res, await estado({ ...u, experiencia: { modo: 'personal' } }));
+    // ── Espacio (propio o compartido) ──
+    const ws = '/business/ws/:ws';
+    app.get(ws, ...base, enWs('espacio', async (req, res, ctx) => {
+        const [capacidades, transferencia] = await Promise.all([P.capacidades(ctx.w), E.transferenciaPendiente(ctx)]);
+        ok(res, {
+            workspace: B.vistaWs(ctx.w), usuario: ctx.u.usuario, rol: ctx.rol, permisos: E.permisosDe(ctx.rol), soloLectura: ctx.w.estado !== 'activo',
+            capacidades: ctx.puede('plan.ver') ? capacidades : { plan: capacidades.plan, funciones: capacidades.funciones },
+            transferencia, cobros: P.cobrosHabilitados(),
+            roles: Object.entries(E.ROLES).map(([id, r]) => ({ id, nombre: r.nombre, descripcion: r.descripcion })),
+            matriz: Object.entries(E.PERMISOS).map(([id, p]) => ({ id, nombre: p.nombre, roles: p.roles })),
+        });
+    }));
+    app.patch(ws, ...base, enWs('editar-espacio', async (req, res, ctx) => ok(res, { workspace: B.vistaWs(await editarEspacio(ctx, req.body || {})) })));
+
+    for (const pre of ['/business/me', ws]) {
+        app.get(`${pre}/resumen`, ...base, enWs('resumen', async (req, res, ctx) => ok(res, await B.resumen(ctx.w, Juego, await E.duenoUsuario(ctx.w)))));
+        app.get(`${pre}/proyectos`, ...base, enWs('proyectos', async (req, res, ctx) => ok(res, { proyectos: (await E.listarProyectos(ctx, req.query.estado)).map(B.vistaProyecto) })));
+        app.post(`${pre}/proyectos`, ...base, enWs('crear-proyecto', async (req, res, ctx) => {
+            const p = await E.crearProyecto(ctx, Juego, req.body || {});
+            res.status(201); ok(res, { proyecto: B.vistaProyecto(p) });
+        }));
+        app.patch(`${pre}/proyectos/:proyecto`, ...base, enWs('editar-proyecto', async (req, res, ctx) => ok(res, { proyecto: B.vistaProyecto(await E.editarProyecto(ctx, Juego, req.params.proyecto, req.body || {})) })));
+    }
+
+    // Analítica del espacio: publicaciones del propietario. Los ingresos solo con permiso; el periodo, según el plan.
+    app.get(`${ws}/analitica`, ...base, enWs('analitica', async (req, res, ctx) => {
+        E.exigir(ctx, 'analitica.ver', { escritura: false });
+        const { limites } = await P.capacidades(ctx.w);
+        const dias = [7, 30, 90].includes(parseInt(req.query.dias, 10)) ? parseInt(req.query.dias, 10) : 30;
+        if (dias > limites.analiticaDias) return err(res, 403, 'PLAN', `Tu plan incluye analítica de hasta ${limites.analiticaDias} días`);
+        const autor = await E.duenoUsuario(ctx.w), ingresos = ctx.puede('ingresos.ver');
+        const [st, items] = await Promise.all([
+            StatsItems.delAutor(autor, dias),
+            Juego.find({ usuario: autor }).select('title status descargasEfectivas likesCount').sort({ descargasEfectivas: -1 }).limit(300).lean(),
+        ]);
+        const vacio = { v: 0, d: 0, a: 0, g: 0 };
+        const publicaciones = items.map(j => {
+            const x = st.items[String(j._id)] || vacio;
+            return { id: String(j._id), title: j.title || '', status: j.status, totalDescargas: j.descargasEfectivas || 0, likes: j.likesCount || 0, vistas: x.v, descargas: x.d, apoyos: x.a, ...(ingresos ? { gananciaUsd: Math.round(x.g * 10000) / 10000 } : {}) };
+        });
+        const totales = publicaciones.reduce((t, x) => ({ vistas: t.vistas + x.vistas, descargas: t.descargas + x.descargas, apoyos: t.apoyos + x.apoyos, gananciaUsd: t.gananciaUsd + (x.gananciaUsd || 0) }), { vistas: 0, descargas: 0, apoyos: 0, gananciaUsd: 0 });
+        totales.gananciaUsd = ingresos ? Math.round(totales.gananciaUsd * 10000) / 10000 : undefined;
+        ok(res, { dias, desde: st.desde, totales, serie: st.serie.map(s => ingresos ? s : { dia: s.dia, v: s.v, d: s.d }), publicaciones, ingresos });
     }));
 
-    app.get('/business/me/resumen', ...base, ruta('resumen', async (req, res, u) => ok(res, await B.resumen(await espacio(u), Juego, u.usuario))));
-
-    app.get('/business/me/proyectos', ...base, ruta('proyectos', async (req, res, u) => {
-        ok(res, { proyectos: (await B.proyectosDe(await espacio(u), req.query.estado)).map(B.vistaProyecto) });
+    app.get(`${ws}/publicaciones`, ...base, enWs('publicaciones', async (req, res, ctx) => {
+        if (!ctx.puede('proyectos.crear') && !ctx.puede('proyectos.editar')) return err(res, 403, 'SIN_PERMISO', 'Tu rol en este espacio no permite esta acción');
+        const autor = await E.duenoUsuario(ctx.w);
+        ok(res, { publicaciones: (await Juego.find({ usuario: autor }).select('title status').sort({ createdAt: -1 }).limit(300).lean()).map(j => ({ id: String(j._id), title: j.title || '', status: j.status })) });
     }));
 
-    app.post('/business/me/proyectos', ...base, ruta('crear-proyecto', async (req, res, u) => {
-        res.status(201);
-        ok(res, { proyecto: B.vistaProyecto(await B.crearProyecto(await espacio(u), Juego, u.usuario, req.body || {})) });
+    // Miembros e invitaciones
+    app.get(`${ws}/miembros`, ...base, enWs('miembros', async (req, res, ctx) => { E.exigir(ctx, 'miembros.ver', { escritura: false }); ok(res, { miembros: await E.listarMiembros(ctx) }); }));
+    app.post(`${ws}/miembros`, ...base, enWs('invitar', async (req, res, ctx) => {
+        const m = await E.invitar(ctx, req.body || {});
+        res.status(201); ok(res, { miembro: { id: m._id, rol: m.rol, estado: m.estado, expira: m.expira } });
     }));
+    app.patch(`${ws}/miembros/:mbr`, ...base, enWs('rol', async (req, res, ctx) => {
+        const m = await E.cambiarRol(ctx, req.params.mbr, req.body || {});
+        ok(res, { miembro: { id: m._id, rol: m.rol, estado: m.estado, rev: m.rev } });
+    }));
+    app.delete(`${ws}/miembros/:mbr`, ...base, enWs('quitar', async (req, res, ctx) => { await E.quitar(ctx, req.params.mbr); ok(res, {}); }));
+    app.post(`${ws}/salir`, ...base, enWs('salir', async (req, res, ctx) => { await E.salir(ctx); ok(res, await estado(ctx.u)); }));
 
-    app.patch('/business/me/proyectos/:proyecto', ...base, ruta('editar-proyecto', async (req, res, u) => {
-        ok(res, { proyecto: B.vistaProyecto(await B.editarProyecto(await espacio(u), Juego, u.usuario, req.params.proyecto, req.body || {})) });
+    // Equipos
+    app.get(`${ws}/equipos`, ...base, enWs('equipos', async (req, res, ctx) => ok(res, { equipos: await E.listarEquipos(ctx) })));
+    app.post(`${ws}/equipos`, ...base, enWs('crear-equipo', async (req, res, ctx) => { const e = await E.crearEquipo(ctx, req.body || {}); res.status(201); ok(res, { equipo: e }); }));
+    app.patch(`${ws}/equipos/:eq`, ...base, enWs('editar-equipo', async (req, res, ctx) => ok(res, { equipo: await E.editarEquipo(ctx, req.params.eq, req.body || {}) })));
+    app.delete(`${ws}/equipos/:eq`, ...base, enWs('eliminar-equipo', async (req, res, ctx) => { await E.eliminarEquipo(ctx, req.params.eq); ok(res, {}); }));
+
+    // Transferencia de propiedad y actividad
+    app.post(`${ws}/transferencia`, ...base, enWs('transferir', async (req, res, ctx) => { await E.proponerTransferencia(ctx, req.body || {}); ok(res, {}); }));
+    app.delete(`${ws}/transferencia`, ...base, enWs('cancelar-transferencia', async (req, res, ctx) => { await E.cancelarTransferencia(ctx); ok(res, {}); }));
+    app.get(`${ws}/actividad`, ...base, enWs('actividad', async (req, res, ctx) => ok(res, { actividad: await E.actividad(ctx, req.query.antes) })));
+
+    // Plan, consumo y facturación (sin cobros mientras no se aprueben condiciones comerciales)
+    app.get(`${ws}/plan`, ...base, enWs('plan', async (req, res, ctx) => {
+        E.exigir(ctx, 'plan.ver', { escritura: false });
+        const [capacidades, planes] = await Promise.all([P.capacidades(ctx.w), P.listarPlanes()]);
+        ok(res, { capacidades, planes, cobros: P.cobrosHabilitados(), funciones: P.FUNCIONES });
+    }));
+    const plan = { suscribir: (ctx, b) => P.suscribir(ctx.w, b.planId, '@' + ctx.u.usuario), cancelar: ctx => P.cancelar(ctx.w, '@' + ctx.u.usuario), reanudar: ctx => P.reanudar(ctx.w, '@' + ctx.u.usuario) };
+    for (const [accion, fn] of Object.entries(plan))
+        app.post(`${ws}/plan/${accion}`, ...base, enWs(`plan-${accion}`, async (req, res, ctx) => {
+            E.exigir(ctx, 'plan.gestionar');
+            await fn(ctx, req.body || {});
+            E.anotar(ctx, `plan.${accion}`, { tipo: 'plan', nombre: accion === 'suscribir' ? String(req.body?.planId || '').slice(0, 30) : '' });
+            ok(res, { capacidades: await P.capacidades(ctx.w) });
+        }));
+    app.get(`${ws}/facturacion`, ...base, enWs('facturacion', async (req, res, ctx) => {
+        E.exigir(ctx, 'plan.ver', { escritura: false });
+        ok(res, { movimientos: await P.historial(ctx.w._id, req.query.antes), cobros: P.cobrosHabilitados() });
     }));
 
     // ── Panel admin: permisos (rutas/adminPanel.js → /admin/business) y auditoría automática en verificarAdmin.
@@ -117,24 +248,43 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         const adm = (nombre, fn) => async (req, res) => {
             try { await fn(req, res); }
             catch (e) {
-                if (e instanceof B.ErrorNegocio) return err(res, e.status, e.code, e.message);
+                if (e instanceof B.ErrorNegocio) return err(res, e.status, e.code, e.message, extras(e));
                 logger.error(`[business] admin ${nombre}: ${e.message}`); err(res, 500, 'ERROR', 'No se pudo completar la operación');
             }
         };
-        app.get('/admin/business/estado', verificarAdmin, adm('estado', async (req, res) => ok(res, { bandera: habilitado(), ...(await B.estadoGlobal()) })));
+        const quien = req => req.admin?.usuario || 'admin';
+        app.get('/admin/business/estado', verificarAdmin, adm('estado', async (req, res) => ok(res, { bandera: habilitado(), cobros: P.cobrosHabilitados(), ...(await B.estadoGlobal()) })));
         app.get('/admin/business/espacios', verificarAdmin, adm('espacios', async (req, res) => ok(res, { espacios: await B.listarAdmin(Usuario, { q: req.query.q, estado: req.query.estado, antes: req.query.antes }) })));
+        app.get('/admin/business/espacios/:ws', verificarAdmin, adm('detalle', async (req, res) => ok(res, { espacio: await B.detalleAdmin(Usuario, req.params.ws) })));
         for (const accion of ['suspender', 'reactivar'])
             app.post(`/admin/business/espacios/:ws/${accion}`, verificarAdmin, adm(accion, async (req, res) => {
-                const w = await B.moderar(req.params.ws, accion, { motivo: req.body?.motivo, por: req.admin?.usuario || 'admin' });
-                logger.info(`[business] espacio ${w._id} → ${w.estado} por @${req.admin?.usuario}`);
+                const w = await B.moderar(req.params.ws, accion, { motivo: req.body?.motivo, por: quien(req) });
+                logger.info(`[business] espacio ${w._id} → ${w.estado} por @${quien(req)}`);
                 ok(res, { espacio: { id: w._id, estado: w.estado } });
             }));
+        app.post('/admin/business/espacios/:ws/plan', verificarAdmin, adm('asignar-plan', async (req, res) => {
+            await P.asignar(req.params.ws, req.body?.planId, { hasta: req.body?.hasta, motivo: req.body?.motivo, por: 'Lurveta' });
+            ok(res, { espacio: await B.detalleAdmin(Usuario, req.params.ws) });
+        }));
+        app.delete('/admin/business/espacios/:ws/plan', verificarAdmin, adm('revocar-plan', async (req, res) => {
+            await P.revocar(req.params.ws, { motivo: req.body?.motivo, por: 'Lurveta' });
+            ok(res, { espacio: await B.detalleAdmin(Usuario, req.params.ws) });
+        }));
+        app.get('/admin/business/planes', verificarAdmin, adm('planes', async (req, res) => ok(res, { planes: await P.listarPlanes({ admin: true }), cobros: P.cobrosHabilitados(), funciones: P.FUNCIONES })));
+        app.post('/admin/business/planes', verificarAdmin, adm('crear-plan', async (req, res) => { res.status(201); ok(res, { plan: P.vistaPlan(await P.crearPlan(req.body || {}, quien(req)), { admin: true }) }); }));
+        app.patch('/admin/business/planes/:plan', verificarAdmin, adm('editar-plan', async (req, res) => ok(res, { plan: P.vistaPlan(await P.editarPlan(req.params.plan, req.body || {}, quien(req)), { admin: true }) })));
     }
 
-    B.Workspace.init().catch(e => logger.warn(`[business] índices: ${e.message}`));
-    B.Proyecto.init().catch(e => logger.warn(`[business] índices: ${e.message}`));
-    // Ciclo de vida: termina eliminaciones interrumpidas y borra espacios de cuentas eliminadas
-    const rec = () => B.reconciliar(Usuario).then(n => n && logger.info(`[business] reconciliación: ${n} espacio(s)/proyecto(s) sin dueño eliminados`)).catch(e => logger.warn(`[business] reconciliación: ${e.message}`));
+    for (const M of [B.Workspace, B.Proyecto, E.Miembro, E.Equipo, E.Actividad, P.Plan, P.Suscripcion, P.Movimiento])
+        M.init().catch(e => logger.warn(`[business] índices ${M.modelName}: ${e.message}`));
+    P.asegurarBase().catch(e => logger.warn(`[business] plan base: ${e.message}`));
+    // Ciclo de vida: eliminaciones interrumpidas, huérfanos, contadores, invitaciones vencidas y vencimientos de plan
+    const rec = async () => {
+        try {
+            const n = await B.reconciliar(Usuario) + await E.reconciliar(Usuario) + await P.procesarVencimientos();
+            if (n) logger.info(`[business] reconciliación: ${n} cambio(s)`);
+        } catch (e) { logger.warn(`[business] reconciliación: ${e.message}`); }
+    };
     setTimeout(rec, 90e3).unref();
     setInterval(rec, 6 * 3600e3).unref();
     return { habilitado };

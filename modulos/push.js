@@ -75,6 +75,7 @@ function categoria(n) {
     if (t === 'Verifica tu email' || t === 'Tu pase vence' || t === 'Tu Premium vence') return 'cuenta';
     if (t.startsWith('Mensaje')) return 'mensajes';
     if (t === 'Revisión' || t === 'Equipo') return 'cuenta';      // siempre (importa a tu cuenta)
+    if (t === 'Business') return 'cuenta';                         // invitaciones y accesos a espacios Business
     return 'anuncios';
 }
 
@@ -101,6 +102,7 @@ function contenido(n) {
     if (t === 'Anuncio') return { title: '📢 Lurveta', body: recorta(msg.replace(/^📢\s*/, ''), 200), url: INICIO, tag: `anuncio-${Date.now()}` };
     if (t === 'Revisión') return { title: 'Revisión de tu publicación', body: recorta(msg, 200), url: `${INICIO}?tab=perfil`, tag: `rev-${n.itemId}` };
     if (t === 'Equipo') return { title: '🛡️ Equipo Lurveta', body: recorta(msg, 200), url: INICIO, tag: `equipo-${Date.now()}` };
+    if (t === 'Business') return { title: `💼 ${e} · Lurveta Business`, body: recorta(msg, 200), url: `${BASE}business.html`, tag: `business-${n._id || Date.now()}` };
     return { title: 'Lurveta', body: recorta(msg || titulo || 'Tienes una notificación nueva', 160), url: item, tag: `n-${n._id || Date.now()}` };
 }
 

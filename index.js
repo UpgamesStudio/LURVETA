@@ -719,7 +719,7 @@ const UsuarioSchema = new mongoose.Schema({
     adminSesionVer:{ type: Number, default: 0 },    // +1 = cierra todas sus sesiones del panel
     // Lurveta Business: experiencia de interfaz elegida (rutas/business.js). Ausente = nunca eligió → Personal.
     // No concede capacidades, planes ni permisos.
-    experiencia: { modo: { type: String, enum: ['personal', 'business'] }, version: Number, actualizado: Date },
+    experiencia: { modo: { type: String, enum: ['personal', 'business'] }, version: Number, actualizado: Date, rev: Number },
     // Qué avisos push quiere recibir en el móvil (Revisión/Equipo se envían siempre)
     notifPrefs: {
         publicaciones: { type: Boolean, default: true },   // creadores que sigo publican algo
