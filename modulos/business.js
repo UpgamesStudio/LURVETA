@@ -39,6 +39,7 @@ const Workspace = mongoose.models.BusinessWorkspace || mongoose.model('BusinessW
     uso:       { proyectos: Number, miembros: Number, equipos: Number },
     usoAt:     Date,   // último cambio de contadores (la reconciliación no los toca si hay altas recientes)
     transferencia: { a: mongoose.Schema.Types.ObjectId, fecha: Date, expira: Date },   // propuesta de cambio de propietario pendiente
+    transferenciaLimpieza: { a: mongoose.Schema.Types.ObjectId, fecha: Date }, // recuperación tras cambio de propietario
     invitacionesDia: { dia: String, n: Number },   // límite diario atómico de invitaciones (día UTC AAAA-MM-DD)
 }, { collection: 'business_workspaces', timestamps: true }));
 
