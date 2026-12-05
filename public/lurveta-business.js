@@ -18,11 +18,14 @@
     return { ok: r.ok && d.success !== false, status: r.status, d };
   }
 
-  function cargarCss() {
-    if (document.getElementById('lvb-css')) return;
+  let css = null;
+  function cargarCss() {   // el diálogo se abre con su estilo ya cargado (sin parpadeo sin estilo)
+    if (css) return css;
     const l = document.createElement('link');
     l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=1';
+    css = new Promise(ok => { l.onload = l.onerror = ok; setTimeout(ok, 3000); });
     document.head.appendChild(l);
+    return css;
   }
 
   function aplicar(e) {
@@ -44,7 +47,6 @@
   }
 
   function construir() {
-    cargarCss();
     dlg = document.createElement('dialog');
     dlg.className = 'lvb-dlg'; dlg.setAttribute('aria-labelledby', 'lvb-titulo');
     dlg.innerHTML = `
@@ -103,8 +105,10 @@
     } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); }
   }
 
-  function abrir(onboarding) {
+  async function abrir(onboarding) {
+    await cargarCss();
     if (!dlg) construir();
+    if (dlg.open) return;
     const f = dlg.querySelector('form');
     dlg.dataset.onboarding = onboarding ? '1' : '';
     f.reset();

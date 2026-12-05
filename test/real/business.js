@@ -53,6 +53,8 @@ async function servidor(uri, extra = {}) {
     let { p, ctx } = await abrirComo('ana');
     await p.waitForSelector('dialog.lvb-dlg[open]', { timeout: 15000 });
     C.prueba('quien nunca eligió ve la pregunta', await p.isVisible('#lvb-titulo'));
+    const quieto = () => p.$eval('dialog.lvb-dlg', d => Promise.all(d.getAnimations().map(a => a.finished)));   // fin de la animación de entrada
+    await quieto();
     const centrado = async () => p.$eval('dialog.lvb-dlg', d => { const r = d.getBoundingClientRect(); return Math.abs(r.left - (innerWidth - r.right)) < 4 && Math.abs(r.top - (innerHeight - r.bottom)) < 4; });
     C.prueba('el diálogo está centrado en la pantalla', await centrado());
     C.prueba('sin elegir Business no se piden datos del espacio', !(await p.isVisible('.lvb-ws')));
@@ -81,6 +83,7 @@ async function servidor(uri, extra = {}) {
     C.seccion('Escritorio y modo claro; teclado');
     ({ p, ctx } = await abrirComo('beto', { ancho: 1280, alto: 800, modo: 'claro' }));
     await p.waitForSelector('dialog.lvb-dlg[open]', { timeout: 15000 });
+    await quieto();
     await foto(p, 'onboarding-escritorio-claro');
     C.prueba('centrado en escritorio', await p.$eval('dialog.lvb-dlg', d => { const r = d.getBoundingClientRect(); return Math.abs(r.left - (innerWidth - r.right)) < 4; }));
     C.prueba('el foco queda dentro del diálogo', await p.evaluate(() => !!document.activeElement.closest('dialog.lvb-dlg')));
