@@ -923,7 +923,7 @@ app.get('/auth/verify-email/:token', async (req, res) => {
     try {
         const { token } = req.params;
         const usuario = await Usuario.findOneAndUpdate({
-            emailVerifToken: token,
+            emailVerifToken: { $in: tokenResetGuardado(token) },   // H20: guardado como hash; enlaces anteriores en claro hasta caducar
             emailVerifExpires: { $gt: new Date() }
         }, { $set: { emailVerificado: true, emailVerifToken: null, emailVerifExpires: null } }, { new: true });
         if (!usuario) {
@@ -984,7 +984,7 @@ app.post('/auth/resend-verification', [body('email').isEmail().normalizeEmail(EM
             const hash = crypto.createHash('sha256').update(verifToken).digest('hex');
             const Modelo = usuario ? Usuario : RegistroPendiente;
             const filtro = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: usuario.emailVerifToken ?? null } : { _id: pendiente._id, tokenHash: pendiente.tokenHash };
-            const cambio = usuario ? { emailVerifToken: verifToken, emailVerifExpires: vence } : { tokenHash: hash, vence };
+            const cambio = usuario ? { emailVerifToken: hashReset(verifToken), emailVerifExpires: vence } : { tokenHash: hash, vence };
             const escrito = await Modelo.updateOne(filtro, { $set: cambio });
             if (escrito.matchedCount) {
                 const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
@@ -994,7 +994,7 @@ app.post('/auth/resend-verification', [body('email').isEmail().normalizeEmail(EM
                 if (!enviado) {
                     // Recupera el enlace anterior solo si nadie cambió el token entretanto.
                     const previo = usuario ? { emailVerifToken: usuario.emailVerifToken ?? null, emailVerifExpires: usuario.emailVerifExpires ?? null } : { tokenHash: pendiente.tokenHash, vence: pendiente.vence };
-                    const actual = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: verifToken } : { _id: pendiente._id, tokenHash: hash };
+                    const actual = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: hashReset(verifToken) } : { _id: pendiente._id, tokenHash: hash };
                     await Modelo.updateOne(actual, { $set: previo });
                     logger.warn('[verificacion] reenvío pendiente');
                 }
@@ -1023,7 +1023,7 @@ app.post('/auth/email-reenviar', verificarToken, async (req, res) => {
         if (!usuario) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
         if (usuario.emailVerificado) return res.json({ success: true, yaVerificado: true });
         const verifToken = crypto.randomBytes(32).toString('hex');
-        await Usuario.updateOne({ _id: usuario._id }, { $set: { emailVerifToken: verifToken, emailVerifExpires: new Date(ahora + 24 * 60 * 60 * 1000) } });
+        await Usuario.updateOne({ _id: usuario._id }, { $set: { emailVerifToken: hashReset(verifToken), emailVerifExpires: new Date(ahora + 24 * 60 * 60 * 1000) } });
         const enviado = await sendEmail({ to: usuario.email, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(usuario.usuario, `${API_URL_SELF}/auth/verify-email/${verifToken}`) });
         if (!enviado) return res.status(503).json({ success: false, error: 'No pudimos enviar el correo ahora mismo. Inténtalo en unos minutos.' });
         await Promise.all([Limites.sumar(kR, 2 * Limites.MIN), Limites.sumar(kR, Limites.DIA)]);
@@ -1062,8 +1062,7 @@ app.post('/auth/forgot-password', [body('email').isEmail().normalizeEmail(EMAIL_
 // no necesita sal ni coste). Quien lea la BD no puede restablecer contraseñas. Los enlaces en claro
 // emitidos antes de este cambio siguen valiendo hasta su caducidad (1 h): un hash guardado no se
 // acepta como token porque empieza por "h1:" y el token debe ser hexadecimal puro.
-const hashReset = t => 'h1:' + crypto.createHash('sha256').update(t).digest('hex');
-const tokenResetGuardado = t => /^[a-f0-9]{64}$/.test(t) ? [hashReset(t), t] : [];
+const { guardar: hashReset, buscar: tokenResetGuardado } = require('./modulos/shield/tokens');   // también para verificar email (H20)
 
 // Código de 6 dígitos: se compara su hash (nunca se guarda el código); 5 intentos por código y 20 por IP/hora
 const hashCodigo = (id, codigo) => crypto.createHash('sha256').update(`${id}:${codigo}:${JWT_SECRET}`).digest('hex');
