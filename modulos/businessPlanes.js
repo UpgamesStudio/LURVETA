@@ -18,7 +18,12 @@ const mongoose = require('mongoose');
 const B = require('./business');
 const { ErrorNegocio, Workspace } = B;
 
-const cobrosHabilitados = (env = process.env) => env.BUSINESS_BILLING_ENABLED === '1';
+/**
+ * Retención de movimientos con importe al eliminar un espacio (hallazgo 09). El plazo es una decisión jurídica del
+ * propietario: no hay valor por defecto. Sin él, los cobros NO se pueden activar aunque la bandera esté encendida.
+ */
+const diasRetencion = (env = process.env) => { const n = parseInt(env.BUSINESS_RETENCION_FACTURACION_DIAS, 10); return Number.isInteger(n) && n > 0 && n <= 3650 ? n : null; };
+const cobrosHabilitados = (env = process.env) => env.BUSINESS_BILLING_ENABLED === '1' && diasRetencion(env) !== null;
 // Shield Cloud no es un servicio operativo: ningún plan lo activa hasta cumplir docs/shield/cloud-amenazas.md.
 const SHIELD_CLOUD_OPERATIVO = false;
 
@@ -59,9 +64,17 @@ const Suscripcion = mongoose.models.BusinessSuscripcion || mongoose.model('Busin
     fin:            { type: Date, default: null },        // null = sin vencimiento
     renovacionAuto: { type: Boolean, default: false },
     motivo:         { type: String, maxlength: 300, default: '' },
+    prueba:         { type: Boolean, default: false },    // asignación privada de un plan en borrador (solo panel admin, explícita)
+    // Bandeja de salida: cada cambio guarda su movimiento en la MISMA escritura atómica; volcar() lo copia a
+    // business_facturacion de forma idempotente (id de evento único) y lo retira. Un corte entre ambos pasos
+    // no pierde ni duplica el movimiento: la reconciliación termina el volcado.
+    pendientes:     { type: [new mongoose.Schema({
+        _id: String, tipo: String, planId: String, importe: Number, moneda: String, por: String, admin: String, detalle: String, fecha: Date,
+    }, { _id: false })], default: [] },
     rev:            { type: Number, default: 0 },
 }, { collection: 'business_suscripciones', timestamps: true }));
 Suscripcion.schema.index({ estado: 1, fin: 1 });
+Suscripcion.schema.index({ 'pendientes._id': 1 }, { sparse: true });
 
 // Historial de facturación: solo eventos reales. Sin cobros activos, `importe` es null o 0.
 const Movimiento = mongoose.models.BusinessMovimiento || mongoose.model('BusinessMovimiento', new mongoose.Schema({
@@ -70,11 +83,19 @@ const Movimiento = mongoose.models.BusinessMovimiento || mongoose.model('Busines
     planId:      { type: String, required: true },
     importe:     { type: Number, default: null },
     moneda:      { type: String, default: '' },
-    por:         { type: String, default: '' },
+    por:         { type: String, default: '' },          // visible para el espacio: '@usuario', 'Lurveta' o 'sistema'
+    admin:       { type: String, default: '' },          // autoría administrativa interna: solo el panel admin la ve
     detalle:     { type: String, maxlength: 300, default: '' },
     fecha:       { type: Date, default: Date.now },
+    evento:      { type: String },                       // id del evento de la bandeja de salida (idempotencia)
+    // Retención (hallazgo 09): un movimiento con importe es evidencia financiera; al eliminar el espacio se
+    // anonimiza y se conserva hasta `purgarEn` (null = plazo pendiente de decisión jurídica, ver PROGRESO.md).
+    retenido:    { type: Boolean, default: false },
+    purgarEn:    { type: Date, default: null },
 }, { collection: 'business_facturacion' }));
 Movimiento.schema.index({ workspaceId: 1, fecha: -1 });
+Movimiento.schema.index({ evento: 1 }, { unique: true, partialFilterExpression: { evento: { $type: 'string' } } });
+Movimiento.schema.index({ purgarEn: 1 }, { expireAfterSeconds: 0, partialFilterExpression: { purgarEn: { $type: 'date' } } });
 
 const texto = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const conPrecio = p => !!(p?.precio && Number(p.precio.importe) > 0);
@@ -96,15 +117,43 @@ function vistaPlan(p, { admin = false } = {}) {
     return v;
 }
 
-/** Plan vigente del espacio: su suscripción si está en vigor y el plan existe; si no, el base. */
-async function vigente(wsId) {
-    const sub = await Suscripcion.findOne({ workspaceId: wsId }).lean();
-    const enVigor = sub && ['activa', 'cancelada'].includes(sub.estado) && (!sub.fin || sub.fin > new Date());
-    const plan = enVigor ? await Plan.findOne({ _id: sub.planId, estado: { $ne: 'borrador' } }).lean() : null;   // un plan retirado mantiene a sus suscriptores hasta `fin`
-    return { plan: plan || await planBase(), sub: plan ? sub : null, ultima: sub || null };
+/**
+ * ¿Da beneficios esta suscripción ahora? Una sola regla para el panel, el admin y la autorización (hallazgos 01/04):
+ *  - activa o cancelada con `fin` futuro o sin `fin`;
+ *  - ya pasada de `fin`, solo un plan SIN precio, del propietario, con renovación automática y plan activo: su
+ *    renovación es segura y la tarea periódica solo la registra (un retraso no quita beneficios). Lo de pago, lo
+ *    cancelado, lo asignado por Lurveta y lo retirado vence exactamente en `fin`.
+ *  - el plan: del propietario, cualquiera menos borrador (retirado conserva a sus suscriptores hasta `fin`);
+ *    asignado por Lurveta, también un borrador si la asignación se marcó explícitamente como prueba.
+ */
+function renuevaSola(sub, plan) {
+    return sub.estado === 'activa' && sub.renovacionAuto && sub.origen === 'propietario' && plan?.estado === 'activo' && !conPrecio(plan);
+}
+function estadosPermitidos(sub) {
+    return sub.origen === 'admin' ? (sub.prueba ? ['activo', 'retirado', 'borrador'] : ['activo', 'retirado']) : ['activo', 'retirado'];
+}
+function finEfectivo(sub, plan, ahora = new Date()) {
+    if (!sub.fin || sub.fin > ahora || !renuevaSola(sub, plan)) return sub.fin;
+    let f = new Date(sub.fin);
+    for (let i = 0; i < 1200 && f <= ahora; i++) f = sumarPeriodo(f, plan.precio?.periodo || 'mes');
+    return f;
 }
 
-const vistaSub = s => s && { plan: s.planId, estado: s.estado, origen: s.origen, inicio: s.inicio, fin: s.fin, renovacionAuto: !!s.renovacionAuto };
+/** Plan vigente del espacio: su suscripción si está en vigor y el plan lo permite; si no, el base. */
+async function vigente(wsId, ahora = new Date()) {
+    const sub = await Suscripcion.findOne({ workspaceId: wsId }).lean();
+    let plan = null;
+    if (sub && ['activa', 'cancelada'].includes(sub.estado)) {
+        const p = await Plan.findOne({ _id: sub.planId, estado: { $in: estadosPermitidos(sub) } }).lean();
+        if (p && (!sub.fin || sub.fin > ahora || renuevaSola(sub, p))) plan = p;
+    }
+    return { plan: plan || await planBase(), sub: plan ? { ...sub, fin: finEfectivo(sub, plan, ahora) } : null, ultima: sub || null };
+}
+
+const vistaSub = s => s && { plan: s.planId, estado: s.estado, origen: s.origen, inicio: s.inicio, fin: s.fin, renovacionAuto: !!s.renovacionAuto, prueba: !!s.prueba };
+/** Registro tal cual (panel admin): incluye `rev` para asignar/revocar con control de concurrencia. */
+const vistaRegistro = s => s ? { ...vistaSub(s), rev: s.rev || 0, motivo: s.motivo || '' } : null;
+async function registro(wsId) { return vistaRegistro(await Suscripcion.findOne({ workspaceId: String(wsId) }).lean()); }
 
 /** Capacidades del espacio (lo que el backend permite). `uso` sale del contador atómico. */
 async function capacidades(w) {
@@ -147,21 +196,39 @@ async function reservar(w, recurso, n = 1) {
     throw Object.assign(new ErrorNegocio(409, 'LIMITE', `${MENSAJE_LIMITE[recurso]} (${lim}).`), { limite: lim });
 }
 
+/** Suma sin comprobar el límite: solo para intercambios que el mismo flujo devuelve (transferencia de propiedad). */
+async function sumar(wsId, recurso, n = 1) {
+    await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $exists: true } }, { $inc: { [`uso.${recurso}`]: n }, $set: { usoAt: new Date() } }, { timestamps: false });
+}
+
 async function liberar(wsId, recurso, n = 1) {
     if (n > 0) await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $gte: n } }, { $inc: { [`uso.${recurso}`]: -n }, $set: { usoAt: new Date() } }, { timestamps: false });
 }
 
 /**
- * Corrige contadores que quedaron altos por un corte (reserva sin alta). Solo baja, y solo si los contadores llevan
- * 5 min sin cambios y siguen igual que al leerlos: no compite con altas en curso.
+ * Reconciliación bidireccional de contadores (hallazgo 06). Lee el contador ANTES de contar y escribe con una
+ * comparación exacta (CAS): si algo cambió entre medias, no toca nada y lo retoma la próxima pasada.
+ *  - Contador BAJO el real: ninguna operación en curso lo produce (todas reservan antes de crear y liberan después
+ *    de borrar), así que se sube de inmediato. Subir nunca permite superar un límite.
+ *  - Contador ALTO: puede ser una reserva en curso (alta aún no escrita) o un corte. Solo se baja si el contador lleva
+ *    5 min sin cambios (`usoAt`), para no confundir una reserva activa con un error.
+ * Idempotente: una segunda pasada no encuentra diferencias.
  */
-async function recalcularUso(w) {
-    if (!w.uso) return false;
+async function recalcularUso(w, { quieto = 5 * 60e3 } = {}) {
+    const fresco = await Workspace.findById(w._id).select('uso usoAt').lean();
+    if (!fresco?.uso) return false;
     const real = await contarReal(w._id);
-    const set = {}, filtro = { _id: w._id, $or: [{ usoAt: { $exists: false } }, { usoAt: { $lte: new Date(Date.now() - 5 * 60e3) } }] };
-    for (const r of RECURSOS) if (Number.isInteger(w.uso[r]) && w.uso[r] > real[r]) { set[`uso.${r}`] = real[r]; filtro[`uso.${r}`] = w.uso[r]; }
-    if (!Object.keys(set).length) return false;
-    return (await Workspace.updateOne(filtro, { $set: set }, { timestamps: false })).modifiedCount > 0;
+    const sube = {}, baja = {}, fSube = { _id: w._id }, fBaja = { _id: w._id, $or: [{ usoAt: { $exists: false } }, { usoAt: { $lte: new Date(Date.now() - quieto) } }] };
+    for (const r of RECURSOS) {
+        const v = fresco.uso[r];
+        if (!Number.isInteger(v) || v === real[r]) continue;
+        if (v < real[r]) { sube[`uso.${r}`] = real[r]; fSube[`uso.${r}`] = v; }
+        else { baja[`uso.${r}`] = real[r]; fBaja[`uso.${r}`] = v; }
+    }
+    let cambio = false;
+    if (Object.keys(sube).length) cambio = (await Workspace.updateOne(fSube, { $set: { ...sube, usoAt: new Date() } }, { timestamps: false })).modifiedCount > 0 || cambio;
+    if (Object.keys(baja).length) cambio = (await Workspace.updateOne(fBaja, { $set: baja }, { timestamps: false })).modifiedCount > 0 || cambio;
+    return cambio;
 }
 
 // ── Catálogo (panel admin) ──
@@ -244,8 +311,48 @@ async function editarPlan(id, datos, por) {
 }
 
 // ── Suscripciones ──
-const sumarPeriodo = (d, periodo) => { const x = new Date(d); if (periodo === 'año') x.setFullYear(x.getFullYear() + 1); else x.setMonth(x.getMonth() + 1); return x; };
-const registrar = (wsId, tipo, planId, por, extra = {}) => Movimiento.create({ workspaceId: wsId, tipo, planId, por, ...extra });
+function sumarPeriodo(d, periodo) { const x = new Date(d); if (periodo === 'año') x.setFullYear(x.getFullYear() + 1); else x.setMonth(x.getMonth() + 1); return x; }
+const conflicto = async (wsId, msg) => Object.assign(new ErrorNegocio(409, 'CONFLICTO', msg), { actual: await registro(wsId) });
+
+/** Movimiento como evento de la bandeja de salida (se guarda con el cambio, en la misma escritura). */
+function evento(tipo, planId, por, extra = {}) {
+    return { _id: 'mov_' + crypto.randomBytes(12).toString('hex'), tipo, planId, por: por || '', admin: extra.admin || '', detalle: texto(extra.detalle, 300),
+        importe: extra.importe ?? null, moneda: extra.moneda || '', fecha: new Date() };
+}
+
+/** Copia los movimientos pendientes de una suscripción a la colección de facturación. Idempotente y reintentable. */
+async function volcar(sub) {
+    let n = 0;
+    for (const ev of sub?.pendientes || []) {
+        try {
+            await Movimiento.updateOne({ evento: ev._id }, { $setOnInsert: { workspaceId: sub.workspaceId, tipo: ev.tipo, planId: ev.planId, importe: ev.importe ?? null,
+                moneda: ev.moneda || '', por: ev.por || '', admin: ev.admin || '', detalle: ev.detalle || '', fecha: ev.fecha, evento: ev._id } }, { upsert: true });
+        } catch (e) { if (e.code !== 11000) throw e; }   // otro volcado simultáneo ya lo insertó
+        await Suscripcion.updateOne({ _id: sub._id }, { $pull: { pendientes: { _id: ev._id } } }, { timestamps: false });
+        n++;
+    }
+    return n;
+}
+/** Tras confirmar el cambio: volcar ya; si falla, la reconciliación lo termina (el cambio no se deshace). */
+async function volcarDe(wsId) {
+    try { await volcar(await Suscripcion.findOne({ workspaceId: String(wsId), 'pendientes.0': { $exists: true } }).lean()); }
+    catch (_) { /* queda en la bandeja: volcarPendientes() */ }
+}
+async function volcarPendientes({ lote = 200 } = {}) {
+    let n = 0, ultimo = '';
+    for (;;) {
+        const subs = await Suscripcion.find({ 'pendientes.0': { $exists: true }, ...(ultimo ? { _id: { $gt: ultimo } } : {}) }).sort({ _id: 1 }).limit(lote).lean();
+        for (const s of subs) n += await volcar(s);
+        if (subs.length < lote) return n;
+        ultimo = subs[subs.length - 1]._id;
+    }
+}
+
+/** Actualización condicional (rev) que lleva su movimiento; false si otro cambio llegó antes. */
+async function cambiar(filtro, set, ev) {
+    const r = await Suscripcion.updateOne(filtro, { $set: set, $inc: { rev: 1 }, ...(ev ? { $push: { pendientes: ev } } : {}) });
+    return r.modifiedCount > 0;
+}
 
 /** Alta por el propietario. Planes con precio: rechazados mientras no haya cobro aprobado y conectado. */
 async function suscribir(w, planId, por) {
@@ -260,17 +367,17 @@ async function suscribir(w, planId, por) {
     }
     const actual = await Suscripcion.findOne({ workspaceId: w._id }).lean();
     const fin = p.precio?.periodo ? sumarPeriodo(Date.now(), p.precio.periodo) : null;
-    const datos = { planId: p._id, estado: 'activa', origen: 'propietario', inicio: new Date(), fin, renovacionAuto: true, motivo: '' };
+    const datos = { planId: p._id, estado: 'activa', origen: 'propietario', inicio: new Date(), fin, renovacionAuto: true, motivo: '', prueba: false };
+    const ev = evento(actual ? 'cambio' : 'alta', p._id, por, { importe: 0, moneda: p.precio?.moneda || '' });
     if (actual) {
         if (actual.origen === 'admin' && ['activa', 'cancelada'].includes(actual.estado) && (!actual.fin || actual.fin > new Date()))
             throw new ErrorNegocio(409, 'ASIGNADO', 'Tu plan actual lo asignó Lurveta; escríbenos a soporte para cambiarlo');
-        const r = await Suscripcion.updateOne({ _id: actual._id, rev: actual.rev }, { $set: datos, $inc: { rev: 1 } });
-        if (!r.modifiedCount) throw new ErrorNegocio(409, 'CONFLICTO', 'Tu plan cambió mientras tanto. Vuelve a intentarlo.');
+        if (!(await cambiar({ _id: actual._id, rev: actual.rev }, datos, ev))) throw new ErrorNegocio(409, 'CONFLICTO', 'Tu plan cambió mientras tanto. Vuelve a intentarlo.');
     } else {
-        try { await Suscripcion.create({ workspaceId: w._id, ...datos }); }
+        try { await Suscripcion.create({ workspaceId: w._id, ...datos, pendientes: [ev] }); }
         catch (e) { if (e.code === 11000) throw new ErrorNegocio(409, 'CONFLICTO', 'Tu plan cambió mientras tanto. Vuelve a intentarlo.'); throw e; }
     }
-    await registrar(w._id, actual ? 'cambio' : 'alta', p._id, por, { importe: 0, moneda: p.precio?.moneda || '' });
+    await volcarDe(w._id);
 }
 
 /** Cancelar: deja de renovarse y sigue hasta `fin`; sin `fin`, termina ya (vuelve al plan base). */
@@ -278,69 +385,131 @@ async function cancelar(w, por) {
     const s = await Suscripcion.findOne({ workspaceId: w._id, estado: 'activa' }).lean();
     if (!s) throw new ErrorNegocio(409, 'SIN_SUSCRIPCION', 'Ya estás en el plan base');
     if (s.origen === 'admin') throw new ErrorNegocio(409, 'ASIGNADO', 'Tu plan lo asignó Lurveta; escríbenos a soporte para cambiarlo');
-    const set = s.fin && s.fin > new Date() ? { estado: 'cancelada', renovacionAuto: false } : { estado: 'vencida', renovacionAuto: false, fin: new Date() };
-    const r = await Suscripcion.updateOne({ _id: s._id, rev: s.rev }, { $set: set, $inc: { rev: 1 } });
-    if (!r.modifiedCount) throw new ErrorNegocio(409, 'CONFLICTO', 'Tu plan cambió mientras tanto. Vuelve a intentarlo.');
-    await registrar(w._id, 'cancelacion', s.planId, por);
+    const p = await Plan.findById(s.planId).lean();
+    const fin = finEfectivo(s, p);   // un gratuito pasado de fecha pero renovado de hecho conserva su periodo en curso
+    const set = fin && fin > new Date() ? { estado: 'cancelada', renovacionAuto: false, fin } : { estado: 'vencida', renovacionAuto: false, fin: new Date() };
+    if (!(await cambiar({ _id: s._id, rev: s.rev }, set, evento('cancelacion', s.planId, por)))) throw new ErrorNegocio(409, 'CONFLICTO', 'Tu plan cambió mientras tanto. Vuelve a intentarlo.');
+    await volcarDe(w._id);
 }
 
 async function reanudar(w, por) {
     const s = await Suscripcion.findOne({ workspaceId: w._id, estado: 'cancelada', fin: { $gt: new Date() } }).lean();
     if (!s) throw new ErrorNegocio(409, 'SIN_SUSCRIPCION', 'No hay una suscripción cancelada que reanudar');
-    const r = await Suscripcion.updateOne({ _id: s._id, rev: s.rev }, { $set: { estado: 'activa', renovacionAuto: true }, $inc: { rev: 1 } });
-    if (!r.modifiedCount) throw new ErrorNegocio(409, 'CONFLICTO', 'Tu plan cambió mientras tanto. Vuelve a intentarlo.');
-    await registrar(w._id, 'reanudacion', s.planId, por);
+    if (!(await cambiar({ _id: s._id, rev: s.rev }, { estado: 'activa', renovacionAuto: true }, evento('reanudacion', s.planId, por)))) throw new ErrorNegocio(409, 'CONFLICTO', 'Tu plan cambió mientras tanto. Vuelve a intentarlo.');
+    await volcarDe(w._id);
 }
 
-/** Panel admin: asignar un plan (alianzas, pruebas, soporte) con vigencia opcional. No cobra. */
-async function asignar(wsId, planId, { hasta, motivo, por }) {
+/** `rev` del registro de suscripción que vio el admin: entero, o null si esperaba que no hubiera ninguno. */
+function revAdmin(rev) {
+    if (rev === null || Number.isInteger(rev)) return rev;
+    throw new ErrorNegocio(400, 'REV', 'Falta la versión de la suscripción (null si el espacio no tiene)');
+}
+
+/**
+ * Panel admin: asignar un plan (alianzas, pruebas, soporte) con vigencia opcional. No cobra.
+ * Un borrador solo se asigna con `prueba: true` explícito (asignación privada; se ve como tal en el panel y en el
+ * historial). Control de concurrencia con `rev`: si otro cambio llegó antes, 409 con el registro vigente.
+ */
+async function asignar(wsId, planId, { hasta, motivo, por, admin, prueba = false, rev }) {
+    const esperado = revAdmin(rev);
     const w = await Workspace.findOne({ _id: String(wsId), estado: { $in: ['activo', 'desactivado', 'suspendido'] } }).lean();
     if (!w) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
-    const p = await Plan.findOne({ _id: String(planId || ''), estado: { $in: ['activo', 'borrador'] } }).lean();
-    if (!p || p._id === 'base') throw new ErrorNegocio(404, 'PLAN', 'Plan no encontrado (para volver al base, revoca el plan)');
+    const p = await Plan.findOne({ _id: String(planId || ''), estado: { $in: prueba === true ? ['activo', 'borrador'] : ['activo'] } }).lean();
+    if (!p || p._id === 'base') {
+        const borrador = !prueba && await Plan.exists({ _id: String(planId || ''), estado: 'borrador' });
+        throw new ErrorNegocio(borrador ? 409 : 404, borrador ? 'BORRADOR' : 'PLAN', borrador ? 'Ese plan está en borrador: solo se asigna como prueba privada (marca «prueba»)' : 'Plan no encontrado (para volver al base, revoca el plan)');
+    }
     const fin = hasta ? new Date(hasta) : null;
     if (fin && (isNaN(fin) || fin <= new Date())) throw new ErrorNegocio(400, 'HASTA', 'La fecha de fin debe ser futura');
     const m = texto(motivo, 300);
     if (!m) throw new ErrorNegocio(400, 'MOTIVO', 'Indica el motivo de la asignación');
-    await Suscripcion.findOneAndUpdate({ workspaceId: w._id }, { $set: { planId: p._id, estado: 'activa', origen: 'admin', inicio: new Date(), fin, renovacionAuto: false, motivo: m }, $inc: { rev: 1 } }, { upsert: true, setDefaultsOnInsert: true });
-    await registrar(w._id, 'asignacion', p._id, por, { detalle: m });
+    const esPrueba = p.estado === 'borrador';
+    const set = { planId: p._id, estado: 'activa', origen: 'admin', inicio: new Date(), fin, renovacionAuto: false, motivo: m, prueba: esPrueba };
+    const ev = evento('asignacion', p._id, por, { admin, detalle: (esPrueba ? '[prueba] ' : '') + m });
+    if (esperado === null) {
+        try { await Suscripcion.create({ workspaceId: w._id, ...set, pendientes: [ev] }); }
+        catch (e) { if (e.code === 11000) throw await conflicto(w._id, 'El plan de este espacio cambió mientras tanto. Revisa el estado actual.'); throw e; }
+    } else if (!(await cambiar({ workspaceId: w._id, rev: esperado }, set, ev))) {
+        throw await conflicto(w._id, 'El plan de este espacio cambió mientras tanto. Revisa el estado actual.');
+    }
+    await volcarDe(w._id);
     return w;
 }
 
-async function revocar(wsId, { motivo, por }) {
-    const s = await Suscripcion.findOne({ workspaceId: String(wsId), estado: { $in: ['activa', 'cancelada'] } }).lean();
-    if (!s) throw new ErrorNegocio(409, 'SIN_SUSCRIPCION', 'El espacio ya está en el plan base');
+async function revocar(wsId, { motivo, por, admin, rev }) {
+    const esperado = revAdmin(rev);
     const m = texto(motivo, 300);
     if (!m) throw new ErrorNegocio(400, 'MOTIVO', 'Indica el motivo');
-    await Suscripcion.updateOne({ _id: s._id }, { $set: { estado: 'vencida', fin: new Date(), renovacionAuto: false }, $inc: { rev: 1 } });
-    await registrar(s.workspaceId, 'revocacion', s.planId, por, { detalle: m });
-}
-
-/** Vencimientos y renovaciones (tarea periódica). Solo renueva planes sin precio; con precio no hay cobro → vence. */
-async function procesarVencimientos({ lote = 200 } = {}) {
-    let n = 0;
-    const vencidas = await Suscripcion.find({ estado: { $in: ['activa', 'cancelada'] }, fin: { $ne: null, $lte: new Date() } }).limit(lote).lean();
-    for (const s of vencidas) {
-        const p = s.estado === 'activa' && s.renovacionAuto ? await Plan.findOne({ _id: s.planId, estado: 'activo' }).lean() : null;
-        if (p && !conPrecio(p)) {
-            const fin = sumarPeriodo(s.fin, p.precio?.periodo || 'mes');
-            if ((await Suscripcion.updateOne({ _id: s._id, rev: s.rev }, { $set: { fin }, $inc: { rev: 1 } })).modifiedCount) { await registrar(s.workspaceId, 'renovacion', s.planId, 'sistema', { importe: 0 }); n++; }
-        } else if ((await Suscripcion.updateOne({ _id: s._id, rev: s.rev }, { $set: { estado: 'vencida', renovacionAuto: false }, $inc: { rev: 1 } })).modifiedCount) {
-            await registrar(s.workspaceId, 'vencimiento', s.planId, 'sistema'); n++;
-        }
+    const s = await Suscripcion.findOne({ workspaceId: String(wsId) }).lean();
+    if (!s || !['activa', 'cancelada'].includes(s.estado)) {
+        if (esperado !== (s ? s.rev : null)) throw await conflicto(wsId, 'El plan de este espacio cambió mientras tanto. Revisa el estado actual.');
+        throw new ErrorNegocio(409, 'SIN_SUSCRIPCION', 'El espacio ya está en el plan base');
     }
-    return n;
+    const ok = esperado !== null && await cambiar({ _id: s._id, rev: esperado, estado: { $in: ['activa', 'cancelada'] } },
+        { estado: 'vencida', fin: new Date(), renovacionAuto: false }, evento('revocacion', s.planId, por, { admin, detalle: m }));
+    if (!ok) throw await conflicto(wsId, 'El plan de este espacio cambió mientras tanto. Revisa el estado actual.');
+    await volcarDe(s.workspaceId);
 }
 
-async function historial(wsId, antes) {
+/**
+ * Vencimientos y renovaciones (tarea periódica). Solo renueva planes sin precio del propietario (sin cobro no hay
+ * renovación de pago). Recorre por lotes hasta terminar; cada cambio es condicional (rev) y lleva su movimiento.
+ */
+async function procesarVencimientos({ lote = 200, ahora = new Date() } = {}) {
+    let n = 0;
+    for (;;) {
+        const vencidas = await Suscripcion.find({ estado: { $in: ['activa', 'cancelada'] }, fin: { $ne: null, $lte: ahora } }).limit(lote).lean();
+        let hechos = 0;
+        for (const s of vencidas) {
+            const p = await Plan.findById(s.planId).lean();
+            const ok = renuevaSola(s, p)
+                ? await cambiar({ _id: s._id, rev: s.rev }, { fin: finEfectivo(s, p, ahora) }, evento('renovacion', s.planId, 'sistema', { importe: 0 }))
+                : await cambiar({ _id: s._id, rev: s.rev }, { estado: 'vencida', renovacionAuto: false }, evento('vencimiento', s.planId, 'sistema'));
+            if (ok) { hechos++; await volcarDe(s.workspaceId); }
+        }
+        n += hechos;
+        if (vencidas.length < lote || !hechos) return n;   // sin progreso (conflictos): lo retoma la próxima pasada
+    }
+}
+
+/**
+ * Antes de borrar un espacio: vuelca su bandeja de salida y separa el historial.
+ *  - Movimientos con importe (> 0): evidencia financiera. Se anonimizan (sin autoría del usuario ni detalle libre)
+ *    y se conservan con `retenido` hasta `purgarEn` (TTL); sin plazo configurado, `purgarEn` queda null y el
+ *    caso figura como decisión pendiente. Solo el panel admin con permiso «finanzas» los consulta.
+ *  - Movimientos sin importe (todos hoy, sin cobros): datos operativos; se eliminan con el espacio. La autoría
+ *    administrativa de asignaciones y revocaciones sigue en la auditoría del panel admin.
+ * Idempotente: una eliminación interrumpida y reintentada no duplica ni pierde nada.
+ */
+async function alEliminarEspacio(wsId) {
+    await volcar(await Suscripcion.findOne({ workspaceId: wsId, 'pendientes.0': { $exists: true } }).lean());
+    const dias = diasRetencion();
+    await Movimiento.updateMany({ workspaceId: wsId, importe: { $gt: 0 }, retenido: { $ne: true } },
+        { $set: { retenido: true, por: '', detalle: '', purgarEn: dias ? new Date(Date.now() + dias * 864e5) : null } });
+    await Movimiento.deleteMany({ workspaceId: wsId, retenido: { $ne: true } });
+    await Suscripcion.deleteMany({ workspaceId: wsId });
+}
+
+/** Panel admin (finanzas): movimientos retenidos de espacios eliminados. Paginado; sin datos de usuario. */
+async function retenidos(antes) {
+    const f = { retenido: true };
+    if (antes && !isNaN(new Date(antes))) f.fecha = { $lt: new Date(antes) };
+    return (await Movimiento.find(f).sort({ fecha: -1, _id: -1 }).limit(50).lean())
+        .map(m => ({ espacio: m.workspaceId, tipo: m.tipo, plan: m.planId, importe: m.importe, moneda: m.moneda, fecha: m.fecha, admin: m.admin || '', purgarEn: m.purgarEn }));
+}
+
+async function historial(wsId, antes, { admin = false } = {}) {
+    await volcarDe(wsId);   // el historial refleja ya los cambios confirmados aunque un volcado anterior fallara
     const f = { workspaceId: wsId };
     if (antes && !isNaN(new Date(antes))) f.fecha = { $lt: new Date(antes) };
-    return (await Movimiento.find(f).sort({ fecha: -1 }).limit(50).lean())
-        .map(m => ({ tipo: m.tipo, plan: m.planId, importe: m.importe, moneda: m.moneda || '', detalle: m.detalle || '', fecha: m.fecha, por: m.por }));   // '@usuario', 'Lurveta' o 'sistema'
+    return (await Movimiento.find(f).sort({ fecha: -1, _id: -1 }).limit(50).lean())
+        .map(m => ({ tipo: m.tipo, plan: m.planId, importe: m.importe, moneda: m.moneda || '', detalle: m.detalle || '', fecha: m.fecha, por: m.por,   // '@usuario', 'Lurveta' o 'sistema'
+            ...(admin ? { admin: m.admin || '' } : {}) }));
 }
 
 module.exports = {
     cobrosHabilitados, SHIELD_CLOUD_OPERATIVO, FUNCIONES, RECURSOS, BASE, Plan, Suscripcion, Movimiento,
-    asegurarBase, vistaPlan, vigente, capacidades, asegurarUso, reservar, liberar, recalcularUso, contarReal,
+    asegurarBase, vistaPlan, vigente, capacidades, asegurarUso, reservar, sumar, liberar, recalcularUso, contarReal,
     listarPlanes, crearPlan, editarPlan, suscribir, cancelar, reanudar, asignar, revocar, procesarVencimientos, historial,
+    registro, volcar, volcarPendientes, alEliminarEspacio, retenidos, diasRetencion,
 };

@@ -26,7 +26,7 @@
   const f = d => d ? new Date(d).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
   const ESTADOS = { activo: 'Activo', desactivado: 'En pausa', suspendido: 'Suspendido', eliminando: 'Eliminándose' };
   const ROLES = { admin: 'Administrador', desarrollador: 'Desarrollador', colaborador: 'Colaborador', analista: 'Analista', lector: 'Solo lectura' };
-  async function pedir(ruta, o) { const r = await api(ruta, o); if (!r.ok) throw new Error(r.d?.error || `Error ${r.status}`); return r.d; }
+  async function pedir(ruta, o) { const r = await api(ruta, o); if (!r.ok) throw Object.assign(new Error(r.d?.error || `Error ${r.status}`), { code: r.d?.code, status: r.status }); return r.d; }
   const error = e => `<div class="bz-err">${esc(e.message)}</div>`;
   function dlg(html) { const d = document.createElement('div'); d.className = 'bz-dlg'; d.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`; d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.remove(); }); document.body.appendChild(d); return d; }
 
@@ -83,11 +83,11 @@
       <div class="bz-grid"><div class="bz-k"><b>${esc((w.proyectos.activo || 0))}</b><span>proyectos activos</span></div><div class="bz-k"><b>${esc((w.proyectos.archivado || 0))}</b><span>archivados</span></div><div class="bz-k"><b>${esc(w.equipos)}</b><span>equipos</span></div><div class="bz-k"><b>${esc(c.uso.miembros)}</b><span>miembros e invitaciones</span></div></div>
       <p style="font-size:.84rem">${miembros}</p>
       <div class="bz-sec">Plan</div>
-      <p style="font-size:.86rem"><b>${esc(c.plan.nombre)}</b> ${s ? `· ${esc(s.origen === 'admin' ? 'asignado por Lurveta' : 'suscripción')} · ${esc(s.estado)}${s.fin ? ' · hasta ' + esc(f(s.fin)) : ' · sin vencimiento'}` : '· base'}<br>
+      <p style="font-size:.86rem"><b>${esc(c.plan.nombre)}</b> ${s ? `· ${esc(s.origen === 'admin' ? (s.prueba ? 'prueba privada asignada por Lurveta' : 'asignado por Lurveta') : 'suscripción')} · ${esc(s.estado)}${s.fin ? ' · hasta ' + esc(f(s.fin)) : ' · sin vencimiento'}` : '· base'}<br>
       <small style="color:var(--tx2)">Uso: ${esc(c.uso.proyectos)}/${esc(c.limites.proyectos)} proyectos · ${esc(c.uso.miembros)}/${esc(c.limites.miembros)} miembros · ${esc(c.uso.equipos)}/${esc(c.limites.equipos)} equipos</small></p>
       <div id="bzAcc"></div>
       <div class="bz-sec">Facturación (sin cobros)</div>
-      <ul class="bz-lst">${w.facturacion.length ? w.facturacion.map(m => `<li>${esc(f(m.fecha))} · ${esc(m.tipo)} · ${esc(m.plan)}${m.detalle ? ' · ' + esc(m.detalle) : ''} <small>${esc(m.por || '')}</small></li>`).join('') : '<li><small>Sin movimientos.</small></li>'}</ul>
+      <ul class="bz-lst">${w.facturacion.length ? w.facturacion.map(m => `<li>${esc(f(m.fecha))} · ${esc(m.tipo)} · ${esc(m.plan)}${m.detalle ? ' · ' + esc(m.detalle) : ''} <small>${esc(m.por || '')}${m.admin ? ' (@' + esc(m.admin) + ')' : ''}</small></li>`).join('') : '<li><small>Sin movimientos.</small></li>'}</ul>
       <div class="bz-sec">Actividad reciente</div>
       <ul class="bz-lst">${w.actividad.length ? w.actividad.map(a => `<li>${esc(f(a.fecha))} · ${a.actor ? '@' + esc(a.actor) : '—'} · ${esc(a.accion)}${a.objetivo ? ' «' + esc(a.objetivo) + '»' : ''}${a.detalle ? ' <small>' + esc(a.detalle) + '</small>' : ''}</li>`).join('') : '<li><small>Sin actividad.</small></li>'}</ul>`;
 
@@ -98,7 +98,7 @@
         : `<div class="bz-f"><label style="flex:1">Motivo de la suspensión<input class="in" id="bzMot" maxlength="300" placeholder="Se notifica en la auditoría"></label><button class="btn sm bad" data-a="suspender">Suspender</button></div>`);
     if (can('finanzas') && B.planes) {
       const opciones = B.planes.filter(p => p.id !== 'base' && p.estado !== 'retirado').map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}${p.estado === 'borrador' ? ' (borrador)' : ''}</option>`).join('');
-      partes.push(`<div class="bz-f"><label>Asignar plan<select class="in" id="bzPlan">${opciones}</select></label><label>Hasta (opcional)<input class="in" id="bzHasta" type="date"></label><label style="flex:1">Motivo<input class="in" id="bzPMot" maxlength="300" placeholder="Alianza, prueba, soporte…"></label><button class="btn sm" data-a="asignar"${opciones ? '' : ' disabled'}>Asignar</button></div>`
+      partes.push(`<div class="bz-f"><label>Asignar plan<select class="in" id="bzPlan">${opciones}</select></label><label>Hasta (opcional)<input class="in" id="bzHasta" type="date"></label><label style="flex:1">Motivo<input class="in" id="bzPMot" maxlength="300" placeholder="Alianza, prueba, soporte…"></label><label><input type="checkbox" id="bzPrueba"> Prueba privada (permite borradores)</label><button class="btn sm" data-a="asignar"${opciones ? '' : ' disabled'}>Asignar</button></div>`
         + (s ? `<div class="bz-f"><label style="flex:1">Motivo para volver al plan base<input class="in" id="bzRMot" maxlength="300"></label><button class="btn sm" data-a="revocar">Volver al plan base</button></div>` : ''));
     }
     acc.innerHTML = partes.join('') + '<div id="bzAccErr"></div>';
@@ -109,10 +109,14 @@
       try {
         if (b.dataset.a === 'suspender') await pedir(base + '/suspender', { method: 'POST', body: { motivo: acc.querySelector('#bzMot').value } });
         if (b.dataset.a === 'reactivar') await pedir(base + '/reactivar', { method: 'POST' });
-        if (b.dataset.a === 'asignar') { const hasta = acc.querySelector('#bzHasta').value; await pedir(base + '/plan', { method: 'POST', body: { planId: acc.querySelector('#bzPlan').value, motivo: acc.querySelector('#bzPMot').value, ...(hasta ? { hasta: new Date(hasta + 'T23:59:59').toISOString() } : {}) } }); }
-        if (b.dataset.a === 'revocar') await pedir(base + '/plan', { method: 'DELETE', body: { motivo: acc.querySelector('#bzRMot').value } });
+        const rev = w.suscripcion ? w.suscripcion.rev : null;   // versión vista: si otro admin cambió el plan, 409
+        if (b.dataset.a === 'asignar') { const hasta = acc.querySelector('#bzHasta').value; await pedir(base + '/plan', { method: 'POST', body: { planId: acc.querySelector('#bzPlan').value, motivo: acc.querySelector('#bzPMot').value, prueba: acc.querySelector('#bzPrueba').checked, rev, ...(hasta ? { hasta: new Date(hasta + 'T23:59:59').toISOString() } : {}) } }); }
+        if (b.dataset.a === 'revocar') await pedir(base + '/plan', { method: 'DELETE', body: { motivo: acc.querySelector('#bzRMot').value, rev } });
         toast('Cambio guardado y auditado', 'ok'); d.remove(); detalle(ws); if (B.tab === 'espacios') espacios($b('#bzV'));
-      } catch (err) { acc.querySelector('#bzAccErr').innerHTML = error(err); b.disabled = false; }
+      } catch (err) {
+        if (err.code === 'CONFLICTO') { toast(err.message, 'err'); d.remove(); detalle(ws); return; }   // muestra el estado vigente
+        acc.querySelector('#bzAccErr').innerHTML = error(err); b.disabled = false;
+      }
     };
   }
 

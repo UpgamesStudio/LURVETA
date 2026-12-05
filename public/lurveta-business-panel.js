@@ -217,23 +217,42 @@
   }
 
   // ── Proyectos ──
+  // Listado paginado en el servidor: filtro, búsqueda, orden y página viven aquí; nunca se cargan todos.
+  const listaP = { estado: 'activo', q: '', orden: 'reciente', pagina: 1 };
   async function proyectos() {
     pintar(cargando('Cargando proyectos…'));
     const conPubs = puede('proyectos.crear') || puede('proyectos.editar');
-    const [r, st, pb] = await Promise.all([LB().api(W('/proyectos')), cargarStats(statsDias), conPubs ? LB().api(W('/publicaciones')) : null]);
+    const qs = new URLSearchParams({ estado: listaP.estado, orden: listaP.orden, pagina: String(listaP.pagina), limite: '20', ...(listaP.q ? { q: listaP.q } : {}) });
+    const [r, st, pb] = await Promise.all([LB().api(W('/proyectos?' + qs)), cargarStats(statsDias), conPubs ? LB().api(W('/publicaciones')) : null]);
     if (seccion !== 'proyectos') return;
     if (!r.ok) return pintar(tarjeta('Proyectos', aviso(LB().mensaje(r), 'error'), reintentar(proyectos)));
     const pubs = (pb && pb.ok && pb.d.publicaciones) || [];
     const porId = new Map(((st && st.publicaciones) || pubs).map(x => [x.id, x]));
-    const lista = r.d.proyectos;
-    const nuevo = escribe('proyectos.crear') && formProyecto(null, pubs, async datos => { await pedir(W('/proyectos'), { method: 'POST', body: datos }); proyectos(); });
-    const bloque = (titulo, items) => items.length ? tarjeta(titulo, h('div', { class: 'lvp-proyectos' }, items.map(p => fichaProyecto(p, porId, pubs, st)))) : null;
+    const { proyectos: lista, total, pagina, paginas } = r.d;
+    listaP.pagina = pagina || 1;
+    const nuevo = escribe('proyectos.crear') && formProyecto(null, pubs, async datos => { await pedir(W('/proyectos'), { method: 'POST', body: datos }); listaP.estado = 'activo'; listaP.pagina = 1; proyectos(); });
     const alcance = ['desarrollador', 'colaborador'].includes(ctx.rol) ? aviso('Ves los proyectos asignados a tus equipos y los que creaste.') : null;
+    const ir = cambios => { Object.assign(listaP, cambios); proyectos(); };
+    const busca = h('input', { type: 'search', name: 'q', value: listaP.q, maxlength: '80', placeholder: 'Buscar por nombre', 'aria-label': 'Buscar proyectos' });
+    const filtros = h('form', { class: 'lvp-filtros', role: 'search', onsubmit: e => { e.preventDefault(); ir({ q: busca.value.trim(), pagina: 1 }); } },
+      h('label', null, h('span', { class: 'lvp-sr' }, 'Estado'),
+        h('select', { 'aria-label': 'Estado', onchange: e => ir({ estado: e.target.value, pagina: 1 }) },
+          [['activo', 'Activos'], ['archivado', 'Archivados']].map(([v, t]) => h('option', { value: v, selected: listaP.estado === v }, t)))),
+      h('label', null, h('span', { class: 'lvp-sr' }, 'Orden'),
+        h('select', { 'aria-label': 'Ordenar', onchange: e => ir({ orden: e.target.value, pagina: 1 }) },
+          [['reciente', 'Recientes'], ['nombre', 'Nombre'], ['creado', 'Fecha de creación']].map(([v, t]) => h('option', { value: v, selected: listaP.orden === v }, t)))),
+      busca, h('button', { type: 'submit', class: 'lvp-btn' }, 'Buscar'));
+    const paginador = paginas > 1 && h('nav', { class: 'lvp-paginas', 'aria-label': 'Páginas de proyectos' },
+      h('button', { type: 'button', class: 'lvp-btn', disabled: pagina <= 1, onclick: () => ir({ pagina: pagina - 1 }) }, 'Anterior'),
+      h('span', { 'aria-live': 'polite' }, `Página ${pagina} de ${paginas}`),
+      h('button', { type: 'button', class: 'lvp-btn', disabled: pagina >= paginas, onclick: () => ir({ pagina: pagina + 1 }) }, 'Siguiente'));
+    const titulo = `${listaP.estado === 'activo' ? 'Activos' : 'Archivados'} · ${nf.format(total)}${listaP.q ? ` que ${total === 1 ? 'coincide' : 'coinciden'} con «${listaP.q}»` : ''}`;
     pintar(...cabecera(), alcance,
       nuevo && tarjeta('Nuevo proyecto', nuevo),
-      lista.length ? null : aviso(nuevo ? 'Aún no hay proyectos. Crea uno para agrupar juegos, apps o videos y ver cómo rinden juntos.' : 'Aún no tienes proyectos visibles en este espacio.'),
-      bloque('Activos', lista.filter(p => p.estado === 'activo')),
-      bloque('Archivados', lista.filter(p => p.estado === 'archivado')));
+      tarjeta(titulo, filtros,
+        lista.length ? h('div', { class: 'lvp-proyectos', id: 'lvp-lista-proyectos' }, lista.map(p => fichaProyecto(p, porId, pubs, st)))
+          : h('p', { class: 'lvp-tenue' }, listaP.q ? 'Ningún proyecto coincide con la búsqueda.' : listaP.estado === 'archivado' ? 'No hay proyectos archivados.' : nuevo ? 'Aún no hay proyectos. Crea uno para agrupar juegos, apps o videos y ver cómo rinden juntos.' : 'Aún no tienes proyectos visibles en este espacio.'),
+        paginador));
   }
 
   function fichaProyecto(p, porId, pubs, st) {
@@ -317,7 +336,7 @@
   // ── Equipo: miembros, invitaciones, equipos y roles ──
   async function equipo() {
     pintar(cargando('Cargando el equipo…'));
-    const [rm, re, rp] = await Promise.all([LB().api(W('/miembros')), LB().api(W('/equipos')), puede('equipos.gestionar') ? LB().api(W('/proyectos')) : null]);
+    const [rm, re, rp] = await Promise.all([LB().api(W('/miembros')), LB().api(W('/equipos')), puede('equipos.gestionar') ? LB().api(W('/proyectos?estado=activo&orden=nombre&limite=100')) : null]);
     if (seccion !== 'equipo') return;
     if (!rm.ok || !re.ok) return pintar(tarjeta('Equipo', aviso(LB().mensaje(rm.ok ? re : rm), 'error'), reintentar(equipo)));
     const miembros = rm.d.miembros, activos = miembros.filter(m => m.estado === 'activo' && m.id !== 'propietario');
@@ -390,6 +409,9 @@
   function formEquipo(e, activos, proyectosWs) {
     const err = aviso('', 'error'); err.hidden = true;
     const enM = new Set(e ? e.miembros.map(m => m.id) : []), enP = new Set(e ? e.proyectos.map(p => p.id) : []);
+    // Los ya asignados se muestran siempre, aunque no estén entre los 100 listados: guardar no debe quitarlos
+    const vistos = new Set(proyectosWs.map(p => p.id));
+    proyectosWs = [...(e ? e.proyectos.filter(p => !vistos.has(p.id)) : []), ...proyectosWs];
     const f = h('form', { class: 'lvp-form' },
       !e && h('h3', null, 'Nuevo equipo'),
       h('label', null, 'Nombre', h('input', { name: 'nombre', required: true, maxlength: 60, value: e ? e.nombre : '' })),

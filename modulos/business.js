@@ -39,6 +39,7 @@ const Workspace = mongoose.models.BusinessWorkspace || mongoose.model('BusinessW
     uso:       { proyectos: Number, miembros: Number, equipos: Number },
     usoAt:     Date,   // último cambio de contadores (la reconciliación no los toca si hay altas recientes)
     transferencia: { a: mongoose.Schema.Types.ObjectId, fecha: Date, expira: Date },   // propuesta de cambio de propietario pendiente
+    invitacionesDia: { dia: String, n: Number },   // límite diario atómico de invitaciones (día UTC AAAA-MM-DD)
 }, { collection: 'business_workspaces', timestamps: true }));
 
 const Proyecto = mongoose.models.BusinessProyecto || mongoose.model('BusinessProyecto', new mongoose.Schema({
@@ -51,6 +52,11 @@ const Proyecto = mongoose.models.BusinessProyecto || mongoose.model('BusinessPro
     creadoPor:   { type: mongoose.Schema.Types.ObjectId },                  // Usuario._id (alcance de desarrolladores)
     rev:         { type: Number, default: 0 },
 }, { collection: 'business_proyectos', timestamps: true }));
+// Listado paginado por espacio, estado y orden. Con la misma intercalación que la consulta (es, nivel 1):
+// con otra, MongoDB no puede usar el índice para las igualdades de texto y recorre la colección entera.
+const ES = { locale: 'es', strength: 1 };
+for (const orden of [{ updatedAt: -1, _id: -1 }, { createdAt: -1, _id: -1 }, { nombre: 1, _id: 1 }])
+    Proyecto.schema.index({ workspaceId: 1, estado: 1, ...orden }, { collation: ES });
 
 // ── Saneado de entrada (lo visible se pinta como texto; tampoco se guarda marcado) ──
 const texto = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -68,20 +74,35 @@ class ErrorNegocio extends Error {
     constructor(status, code, mensaje) { super(mensaje); this.status = status; this.code = code; }
 }
 
-/** Crea el espacio si no existe (un desactivado se reactiva; uno suspendido por moderación no). */
-async function asegurarWorkspace(u, nombre, actividad) {
+/**
+ * Crea el espacio si no existe (un desactivado se reactiva; uno suspendido por moderación no). `info` indica qué
+ * cambió (creado/reactivado) para poder deshacerlo si la operación que lo pidió termina rechazada (hallazgo 11).
+ */
+async function asegurarWorkspace(u, nombre, actividad, info = {}) {
     const nuevo = { nombre: nombre || `Espacio de @${u.usuario}`.slice(0, 60), actividad, uso: { proyectos: 0, miembros: 0, equipos: 0 } };
     let w;
     try {
-        w = await Workspace.findOneAndUpdate({ duenoId: u._id }, { $setOnInsert: nuevo }, { upsert: true, new: true }).lean();
+        const r = await Workspace.findOneAndUpdate({ duenoId: u._id }, { $setOnInsert: nuevo }, { upsert: true, new: true, includeResultMetadata: true });
+        w = r.value?.toObject ? r.value.toObject() : r.value;
+        if (!r.lastErrorObject?.updatedExisting) info.creado = w._id;
     } catch (e) {
         if (e.code !== 11000) throw e;   // dos peticiones a la vez: el índice único deja una
         w = await Workspace.findOne({ duenoId: u._id }).lean();
     }
     if (w.estado === 'suspendido') throw new ErrorNegocio(403, 'SUSPENDIDO', 'Tu espacio Business está suspendido. Escríbenos a soporte.');
     if (w.estado === 'eliminando') throw new ErrorNegocio(409, 'ELIMINANDO', 'Tu espacio se está eliminando. Inténtalo en unos minutos.');
-    if (w.estado === 'desactivado') w = await Workspace.findOneAndUpdate({ _id: w._id, estado: 'desactivado' }, { $set: { estado: 'activo' }, $inc: { rev: 1 } }, { new: true }).lean() || await Workspace.findById(w._id).lean();
+    if (w.estado === 'desactivado') {
+        const r = await Workspace.findOneAndUpdate({ _id: w._id, estado: 'desactivado' }, { $set: { estado: 'activo' }, $inc: { rev: 1 } }, { new: true }).lean();
+        if (r) info.reactivado = { id: r._id, rev: r.rev };
+        w = r || await Workspace.findById(w._id).lean();
+    }
     return w;
+}
+
+/** Deshace asegurarWorkspace() solo si nadie tocó el espacio desde entonces (condición por rev y uso). */
+async function deshacerAsegurar(info) {
+    if (info.creado) await Workspace.deleteOne({ _id: info.creado, rev: 0, 'uso.proyectos': 0, 'uso.miembros': 0, 'uso.equipos': 0 });
+    if (info.reactivado) await Workspace.updateOne({ _id: info.reactivado.id, rev: info.reactivado.rev, estado: 'activo' }, { $set: { estado: 'desactivado' }, $inc: { rev: 1 } });
 }
 
 const deDueno = duenoId => Workspace.findOne({ duenoId, estado: { $ne: 'eliminando' } }).lean();
@@ -105,7 +126,8 @@ async function editarWorkspace(w, cambios) {
 }
 
 // Colecciones que cuelgan del espacio (se registran al cargar sus módulos)
-const HIJOS = ['BusinessMiembro', 'BusinessEquipo', 'BusinessSuscripcion', 'BusinessMovimiento', 'BusinessActividad'];
+// Suscripción y facturación las trata businessPlanes.alEliminarEspacio (retención de evidencia financiera)
+const HIJOS = ['BusinessMiembro', 'BusinessEquipo', 'BusinessActividad'];
 
 /** Marca el espacio para eliminar. Desde el propietario solo si está activo o en pausa (no suspendido ni ya eliminándose). */
 async function marcarEliminacion(w, { propietario = false } = {}) {
@@ -118,6 +140,7 @@ async function marcarEliminacion(w, { propietario = false } = {}) {
 async function eliminarWorkspace(w, { marcado = false } = {}) {
     if (!marcado) await marcarEliminacion(w);
     await Proyecto.deleteMany({ workspaceId: w._id });
+    await require('./businessPlanes').alEliminarEspacio(w._id);
     for (const m of HIJOS) if (mongoose.models[m]) await mongoose.models[m].deleteMany({ workspaceId: w._id });
     await Workspace.deleteOne({ _id: w._id, estado: 'eliminando' });
 }
@@ -165,12 +188,6 @@ async function reconciliar(Usuario, { lote = 500 } = {}) {
 }
 
 // ── Proyectos ──
-async function proyectosDe(w, estado) {
-    const q = { workspaceId: w._id };
-    if (estado === 'activo' || estado === 'archivado') q.estado = estado;
-    return Proyecto.find(q).sort({ updatedAt: -1 }).limit(MAX_PROYECTOS).lean();
-}
-
 /** Solo publicaciones del propio usuario (por nombre: Juego guarda `usuario`). Lo ajeno se descarta. */
 async function recursosPropios(Juego, usuario, ids) {
     if (!Array.isArray(ids)) return [];
@@ -268,21 +285,22 @@ async function detalleAdmin(Usuario, wsId) {
     const w = await Workspace.findById(wsId).lean();
     if (!w) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
     const E = require('./businessEquipos'), P = require('./businessPlanes');
-    const [dueno, roles, equipos, proyectos, cap, act, mov] = await Promise.all([
+    const [dueno, roles, equipos, proyectos, cap, act, mov, suscripcion] = await Promise.all([
         Usuario.findById(w.duenoId).select('usuario').lean(),
         E.Miembro.aggregate([{ $match: { workspaceId: w._id } }, { $group: { _id: { rol: '$rol', estado: '$estado' }, n: { $sum: 1 } } }]),
         E.Equipo.countDocuments({ workspaceId: w._id }),
         Proyecto.aggregate([{ $match: { workspaceId: w._id } }, { $group: { _id: '$estado', n: { $sum: 1 } } }]),
         P.capacidades(w),
         E.Actividad.find({ workspaceId: w._id }).sort({ fecha: -1 }).limit(20).lean(),
-        P.historial(w._id),
+        P.historial(w._id, null, { admin: true }),
+        P.registro(w._id),
     ]);
     const actores = new Map((await Usuario.find({ _id: { $in: act.map(a => a.actorId).filter(Boolean) } }).select('usuario').lean()).map(u => [String(u._id), u.usuario]));
     return {
         ...vistaWs(w), dueno: dueno?.usuario || null, suspension: w.suspension?.fecha ? w.suspension : null,
         miembros: roles.map(r => ({ rol: r._id.rol, estado: r._id.estado, n: r.n })), equipos,
         proyectos: Object.fromEntries(proyectos.map(p => [p._id, p.n])),
-        capacidades: cap, facturacion: mov,
+        capacidades: cap, facturacion: mov, suscripcion,   // `suscripcion` lleva rev para asignar/revocar con control de concurrencia
         actividad: act.map(a => ({ accion: a.accion, actor: actores.get(String(a.actorId)) || null, objetivo: a.objetivo?.nombre || '', detalle: a.detalle || '', fecha: a.fecha })),
     };
 }
@@ -303,8 +321,8 @@ async function moderar(wsId, accion, { motivo, por }) {
 module.exports = {
     estadoGlobal, listarAdmin, detalleAdmin, moderar,
     Workspace, Proyecto, ErrorNegocio, ACTIVIDADES, MAX_PROYECTOS, MAX_RECURSOS,
-    limpiarNombre, limpiarUrl, vistaWs, vistaProyecto, asegurarWorkspace, deDueno, editarWorkspace,
-    marcarEliminacion, eliminarWorkspace, alEliminarCuentas, reconciliar, proyectosDe, crearProyecto, editarProyecto, resumen,
+    limpiarNombre, limpiarUrl, vistaWs, vistaProyecto, asegurarWorkspace, deshacerAsegurar, deDueno, editarWorkspace,
+    marcarEliminacion, eliminarWorkspace, alEliminarCuentas, reconciliar, crearProyecto, editarProyecto, resumen,
 };
 // Después de exportar (dependencia circular resuelta): registra los modelos hijos para cascada y reconciliación.
 require('./businessPlanes');

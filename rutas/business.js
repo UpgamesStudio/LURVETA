@@ -50,20 +50,32 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     const releer = async u => estado(await Usuario.findById(u._id).select('_id usuario experiencia').lean());
 
     /**
-     * Cambio de experiencia con versión. Con `rev` (clientes actuales) solo se aplica si nadie cambió el modo
-     * desde que la pestaña lo leyó; sin `rev` (clientes en caché) gana la última escritura, como antes.
-     * Si el modo ya es el pedido, es idempotente.
+     * Cambio de experiencia con versión (hallazgo 11). La versión sube SIEMPRE en el servidor ($add atómico): nunca
+     * baja ni se repite aunque lleguen peticiones simultáneas o viejas. Con `rev` (cliente actual) solo se aplica si
+     * nadie cambió el modo desde que la pestaña lo leyó; si el modo ya es el pedido, es idempotente.
+     * Sin `rev` (bundles anteriores en caché o Service Worker viejo): se acepta durante la transición y se cuenta
+     * (`/admin/business/estado` → experienciaSinRev). Retirada segura: cuando ese contador quede en 0 tras renovar
+     * la caché, BUSINESS_EXPERIENCIA_REV_OBLIGATORIA=1 responde 428 REV_REQUERIDA con el estado vigente, sin cerrar
+     * sesiones: el cliente relee y reintenta. Ver docs/business/PROGRESO.md.
      */
+    const revObligatoria = () => process.env.BUSINESS_EXPERIENCIA_REV_OBLIGATORIA === '1';
+    const metricas = { experienciaSinRev: 0 };
+    const conflictoModo = async u => Object.assign(new B.ErrorNegocio(409, 'CONFLICTO_MODO', 'Cambiaste de experiencia en otra pestaña o dispositivo'), { actual: await estado(u) });
     async function fijarModo(u, modo, rev) {
-        const actual = u.experiencia?.rev || 0;
-        const base = Number.isInteger(rev) ? rev : actual;
+        const conRev = Number.isInteger(rev);
         const filtro = { _id: u._id };
-        if (Number.isInteger(rev)) filtro['experiencia.rev'] = rev === 0 ? { $in: [0, null] } : rev;
-        const r = await Usuario.updateOne(filtro, { $set: { experiencia: { modo, version: VERSION_ONBOARDING, actualizado: new Date(), rev: base + 1 } } });
+        if (conRev) filtro['experiencia.rev'] = rev === 0 ? { $in: [0, null] } : rev;
+        const r = await Usuario.updateOne(filtro, [{ $set: { experiencia: { modo, version: VERSION_ONBOARDING, actualizado: '$$NOW', rev: { $add: [{ $ifNull: ['$experiencia.rev', 0] }, 1] } } } }]);
         if (r.matchedCount) return;
         const fresco = await Usuario.findById(u._id).select('_id usuario experiencia').lean();
         if (fresco?.experiencia?.modo === modo) return;
-        throw Object.assign(new B.ErrorNegocio(409, 'CONFLICTO_MODO', 'Cambiaste de experiencia en otra pestaña o dispositivo'), { actual: await estado(fresco) });
+        throw await conflictoModo(fresco);
+    }
+    /** Sin `rev`: 428 con el estado vigente si ya es obligatoria; si no, se acepta y se cuenta. */
+    async function revisarRev(u, rev) {
+        if (Number.isInteger(rev)) return;
+        if (revObligatoria()) throw Object.assign(new B.ErrorNegocio(428, 'REV_REQUERIDA', 'Actualiza la página para cambiar de experiencia'), { actual: await estado(u) });
+        metricas.experienciaSinRev++;
     }
 
     /** Envuelve una ruta: cuenta del token, errores de negocio → su código, el resto → 500 sin detalles. */
@@ -94,10 +106,16 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         const { modo } = req.body || {};
         if (!MODOS.includes(modo)) return err(res, 400, 'MODO_INVALIDO', 'Elige Personal o Business');
         const actividad = typeof req.body.actividad === 'string' && B.ACTIVIDADES.includes(req.body.actividad) ? req.body.actividad : '';
-        // Orden recuperable: primero el espacio (idempotente), después el modo. Un corte entre ambos deja
-        // un espacio sin usar, nunca un modo Business sin espacio.
-        if (modo === 'business') await B.asegurarWorkspace(u, B.limpiarNombre(req.body.nombre), actividad);
-        await fijarModo(u, modo, req.body.rev);   // solo el subdocumento de experiencia
+        const rev = req.body.rev;
+        await revisarRev(u, rev);
+        // Una versión vieja se rechaza ANTES de crear o reactivar el espacio
+        if (Number.isInteger(rev) && (u.experiencia?.rev || 0) !== rev && u.experiencia?.modo !== modo) throw await conflictoModo(u);
+        // Orden recuperable: primero el espacio (idempotente), después el modo. Si el modo se rechaza por una
+        // carrera, se deshace lo que esta petición creó o reactivó (solo si nadie lo tocó desde entonces).
+        const info = {};
+        if (modo === 'business') await B.asegurarWorkspace(u, B.limpiarNombre(req.body.nombre), actividad, info);
+        try { await fijarModo(u, modo, rev); }   // solo el subdocumento de experiencia
+        catch (e) { await B.deshacerAsegurar(info).catch(() => {}); throw e; }
         ok(res, await releer(u));
     }));
 
@@ -132,6 +150,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
 
     app.post('/business/me/workspace/desactivar', ...base, enWs('desactivar', async (req, res, ctx) => {
         E.exigir(ctx, 'espacio.eliminar', { escritura: false });
+        await revisarRev(ctx.u, req.body?.rev);
         await fijarModo(ctx.u, 'personal', req.body?.rev);   // primero el modo: un corte deja Personal con espacio activo (inofensivo)
         if ((await B.Workspace.updateOne({ _id: ctx.w._id, estado: 'activo' }, { $set: { estado: 'desactivado' }, $inc: { rev: 1 } })).modifiedCount)
             E.anotar(ctx, 'espacio.pausar', { tipo: 'espacio', id: ctx.w._id, nombre: ctx.w.nombre });
@@ -164,7 +183,11 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
 
     for (const pre of ['/business/me', ws]) {
         app.get(`${pre}/resumen`, ...base, enWs('resumen', async (req, res, ctx) => ok(res, await B.resumen(ctx.w, Juego, await E.duenoUsuario(ctx.w)))));
-        app.get(`${pre}/proyectos`, ...base, enWs('proyectos', async (req, res, ctx) => ok(res, { proyectos: (await E.listarProyectos(ctx, req.query.estado)).map(B.vistaProyecto) })));
+        app.get(`${pre}/proyectos`, ...base, enWs('proyectos', async (req, res, ctx) => {
+            const { estado, q, orden, pagina, limite } = req.query;
+            const r = await E.listarProyectos(ctx, { estado, q, orden, pagina, limite });
+            ok(res, { ...r, proyectos: r.proyectos.map(B.vistaProyecto) });
+        }));
         app.post(`${pre}/proyectos`, ...base, enWs('crear-proyecto', async (req, res, ctx) => {
             const p = await E.crearProyecto(ctx, Juego, req.body || {});
             res.status(201); ok(res, { proyecto: B.vistaProyecto(p) });
@@ -253,7 +276,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
             }
         };
         const quien = req => req.admin?.usuario || 'admin';
-        app.get('/admin/business/estado', verificarAdmin, adm('estado', async (req, res) => ok(res, { bandera: habilitado(), cobros: P.cobrosHabilitados(), ...(await B.estadoGlobal()) })));
+        app.get('/admin/business/estado', verificarAdmin, adm('estado', async (req, res) => ok(res, { bandera: habilitado(), cobros: P.cobrosHabilitados(), experienciaSinRev: metricas.experienciaSinRev, revObligatoria: revObligatoria(), ...(await B.estadoGlobal()) })));
         app.get('/admin/business/espacios', verificarAdmin, adm('espacios', async (req, res) => ok(res, { espacios: await B.listarAdmin(Usuario, { q: req.query.q, estado: req.query.estado, antes: req.query.antes }) })));
         app.get('/admin/business/espacios/:ws', verificarAdmin, adm('detalle', async (req, res) => ok(res, { espacio: await B.detalleAdmin(Usuario, req.params.ws) })));
         for (const accion of ['suspender', 'reactivar'])
@@ -263,13 +286,16 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
                 ok(res, { espacio: { id: w._id, estado: w.estado } });
             }));
         app.post('/admin/business/espacios/:ws/plan', verificarAdmin, adm('asignar-plan', async (req, res) => {
-            await P.asignar(req.params.ws, req.body?.planId, { hasta: req.body?.hasta, motivo: req.body?.motivo, por: 'Lurveta' });
+            const b = req.body || {};
+            await P.asignar(req.params.ws, b.planId, { hasta: b.hasta, motivo: b.motivo, prueba: b.prueba === true, rev: b.rev, por: 'Lurveta', admin: quien(req) });
             ok(res, { espacio: await B.detalleAdmin(Usuario, req.params.ws) });
         }));
         app.delete('/admin/business/espacios/:ws/plan', verificarAdmin, adm('revocar-plan', async (req, res) => {
-            await P.revocar(req.params.ws, { motivo: req.body?.motivo, por: 'Lurveta' });
+            await P.revocar(req.params.ws, { motivo: req.body?.motivo, rev: req.body?.rev, por: 'Lurveta', admin: quien(req) });
             ok(res, { espacio: await B.detalleAdmin(Usuario, req.params.ws) });
         }));
+        // POST (como /admin/finanzas/datos-cobro): la consulta de evidencia financiera queda en la auditoría del panel
+        app.post('/admin/business/facturacion-retenida', verificarAdmin, adm('retenidos', async (req, res) => ok(res, { movimientos: await P.retenidos(req.body?.antes), plazoDias: P.diasRetencion() })));
         app.get('/admin/business/planes', verificarAdmin, adm('planes', async (req, res) => ok(res, { planes: await P.listarPlanes({ admin: true }), cobros: P.cobrosHabilitados(), funciones: P.FUNCIONES })));
         app.post('/admin/business/planes', verificarAdmin, adm('crear-plan', async (req, res) => { res.status(201); ok(res, { plan: P.vistaPlan(await P.crearPlan(req.body || {}, quien(req)), { admin: true }) }); }));
         app.patch('/admin/business/planes/:plan', verificarAdmin, adm('editar-plan', async (req, res) => ok(res, { plan: P.vistaPlan(await P.editarPlan(req.params.plan, req.body || {}, quien(req)), { admin: true }) })));
@@ -281,7 +307,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     // Ciclo de vida: eliminaciones interrumpidas, huérfanos, contadores, invitaciones vencidas y vencimientos de plan
     const rec = async () => {
         try {
-            const n = await B.reconciliar(Usuario) + await E.reconciliar(Usuario) + await P.procesarVencimientos();
+            const n = await B.reconciliar(Usuario) + await E.reconciliar(Usuario) + await P.procesarVencimientos() + await P.volcarPendientes();
             if (n) logger.info(`[business] reconciliación: ${n} cambio(s)`);
         } catch (e) { logger.warn(`[business] reconciliación: ${e.message}`); }
     };

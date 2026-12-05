@@ -116,3 +116,11 @@ body[data-lv-page="business"] :focus-visible { outline: 2px solid var(--lv-accen
   body:has(.lvp-ws-sel:not([hidden])) .lvp-tabs { top: calc(max(10px, env(safe-area-inset-top)) + 126px); }
 }
 @media (prefers-reduced-motion: reduce) { .lvp-spin { animation-duration: 2.4s; } .lvp-tabs button, .lvp-uso-barra span { transition: none; } }
+
+/* Listado paginado de proyectos */
+.lvp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lvp-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.lvp-filtros select, .lvp-filtros input { min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--lv-border-strong); background: rgba(var(--lv-bg-rgb), .45); color: inherit; font: inherit; box-sizing: border-box; }
+.lvp-filtros input[type=search] { flex: 1 1 180px; min-width: 0; }
+.lvp-paginas { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.lvp-paginas span { color: var(--lv-muted); font-variant-numeric: tabular-nums; }

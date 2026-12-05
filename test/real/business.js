@@ -132,8 +132,19 @@ async function servidor(uri, extra = {}) {
     C.prueba('crear proyecto: guardado con su publicación', prj?.nombre === 'Lanzamiento Nave' && prj.recursos.map(String).join() === j1, JSON.stringify(prj));
     C.prueba('la ficha suma las cifras reales de sus publicaciones', /Vistas \(30 d\)\s*40/.test(await p.textContent('.lvp-proyecto')));
     await p.click('.lvp-proyecto >> text=Archivar');
-    await p.waitForSelector('text=Archivados');
-    C.prueba('archivar proyecto', (await db.collection('business_proyectos').findOne({})).estado === 'archivado');
+    await p.waitForSelector('text=Activos · 0');
+    C.prueba('archivar proyecto: sale del listado de activos', (await db.collection('business_proyectos').findOne({})).estado === 'archivado' && !(await p.$('.lvp-proyecto h3')));
+    const [pedidoArch] = await Promise.all([p.waitForRequest(r => /\/proyectos\?estado=archivado&orden=reciente&pagina=1&limite=20$/.test(r.url())), p.selectOption('select[aria-label="Estado"]', 'archivado')]);
+    await p.waitForSelector('.lvp-proyecto >> text=Restaurar');
+    C.prueba('filtro de archivados: lo pide paginado al servidor y lo muestra con «Restaurar»', !!pedidoArch && /Lanzamiento Nave/.test(await p.textContent('#lvp-lista-proyectos')));
+    await p.fill('input[aria-label="Buscar proyectos"]', 'zzz');
+    await p.click('.lvp-filtros button[type="submit"]');
+    await p.waitForSelector('text=Ningún proyecto coincide con la búsqueda.');
+    await p.fill('input[aria-label="Buscar proyectos"]', 'nave');
+    await p.click('.lvp-filtros button[type="submit"]');
+    await p.waitForSelector('#lvp-lista-proyectos >> text=Lanzamiento Nave');
+    C.prueba('búsqueda de proyectos en el servidor', true);
+    await foto(p, 'panel-proyectos-escritorio-oscuro');
 
     await p.click('.lvp-tabs button[data-sec="analitica"]');
     await p.waitForSelector('.lvp-tabla');

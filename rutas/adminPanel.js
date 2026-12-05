@@ -110,6 +110,7 @@ function permisoRequerido(method, path) {
     if (/^\/admin\/blogs/.test(path)) return method === 'GET' ? ['revision', 'contenido', 'sanciones'] : ['contenido', 'sanciones'];   // Lurveta Blogs: reportados y suspensiones
     if (/^\/admin\/seguridad/.test(path)) return ['sanciones'];   // incidentes de cero tolerancia (datos personales para autoridades)
     if (/^\/admin\/business\/(planes|espacios\/[^/]+\/plan)/.test(path) && method !== 'GET') return ['finanzas'];   // catálogo de planes y asignaciones: condiciones comerciales
+    if (/^\/admin\/business\/facturacion-retenida/.test(path)) return ['finanzas'];   // evidencia financiera retenida de espacios eliminados
     if (/^\/admin\/business/.test(path)) return method === 'GET' ? ['usuarios', 'sanciones', 'estadisticas', 'finanzas'] : ['sanciones'];   // espacios Business: ver / suspender
     if (method === 'DELETE' && /^\/items\//.test(path)) return ['contenido'];
     if (/^\/(admin\/items|items\/|admin\/links)/.test(path)) return ['revision', 'contenido'];
@@ -130,7 +131,7 @@ function limiteRevision(req) {
 // Acciones de un sub-admin que se notifican al dueño
 const SENSIBLES = [
     [/\/admin\/business\/espacios\/[^/]+\/(suspender|reactivar)/, 'cambió el estado de un espacio Business'],
-    [/\/admin\/business\/espacios\/[^/]+\/plan/, 'cambió el plan de un espacio Business'], [/\/admin\/business\/planes/, 'cambió el catálogo de planes Business'],
+    [/\/admin\/business\/espacios\/[^/]+\/plan/, 'cambió el plan de un espacio Business'], [/facturacion-retenida/, 'consultó la facturación retenida de espacios Business eliminados'], [/\/admin\/business\/planes/, 'cambió el catálogo de planes Business'],
     [/DELETE \/auth\/users/, 'eliminó una cuenta'], [/DELETE \/admin\/users\/[^/]+\/items/, 'borró todas las publicaciones de un usuario'],
     [/suspender/, 'cambió la suspensión de una cuenta'], [/ajustar-saldo|reset-saldo/, 'ajustó un saldo'], [/usuarios\/[^/]+\/upcoins/, 'ajustó los UpCoins de una cuenta'], [/usuarios\/[^/]+\/premium/, 'cambió el Premium de una cuenta'],
     [/PUT \/admin\/finanzas\/extras/, 'cambió precios o funciones de los extras UC'],
