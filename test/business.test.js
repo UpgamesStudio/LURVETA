@@ -26,7 +26,7 @@ console.log('  ✓ bandera: apagada salvo BUSINESS_EXPERIENCE_ENABLED=1; nombre 
 const espera = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
     const m = await MongoMemoryReplSet.create({ replSet: { count: 1 } }); const uri = m.getUri('upgames');   // replica set: el cambio de nombre usa transacciones
-    const PORT = 6500 + Math.floor(Math.random() * 300), A = `http://127.0.0.1:${PORT}`;
+    const PORT = 7000 + Math.floor(Math.random() * 400), A = `http://127.0.0.1:${PORT}`;   // fuera de los puertos que fetch bloquea (6566, 6665-6669, 6697…)
     const srv = spawn('node', ['index.js'], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: crypto.randomBytes(24).toString('hex'),
         PORT: String(PORT), NODE_ENV: 'development', BUSINESS_EXPERIENCE_ENABLED: '1', GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', RAILWAY_PUBLIC_DOMAIN: '' } });
     let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
