@@ -25,6 +25,7 @@
 const crypto = require('crypto');
 const mongoose = require('mongoose');
 const logger = require('./logger');
+const shield = require('./shield/cripto');
 
 // ======================================================================
 // SCHEMA - Almacenar secrets y backup codes
@@ -32,9 +33,10 @@ const logger = require('./logger');
 
 const TwoFactorSchema = new mongoose.Schema({
     usuario:     { type: String, required: true, unique: true, index: true, lowercase: true },
-    secret:      { type: String, required: true }, // Base32 encoded
+    secret:      { type: String, required: true }, // sobre Shield "sh1.…" (o Base32 en claro en registros anteriores)
     activado:    { type: Boolean, default: false, index: true },
-    backupCodes: { type: [{ code: String, usado: Boolean }], default: [] },
+    // h = HMAC "kid:hex" (Shield); code = valor en claro solo en registros anteriores a Shield
+    backupCodes: { type: [{ code: String, h: String, usado: Boolean }], default: [] },
     ultimoUso:   { type: Date, default: null },
     ultimoPaso:  { type: Number, default: 0 },   // paso TOTP ya usado: el mismo código no vale dos veces
     activadoEn:  { type: Date, default: null },
@@ -43,6 +45,33 @@ const TwoFactorSchema = new mongoose.Schema({
 }, { collection: 'two_factor', timestamps: true });
 
 const TwoFactor = mongoose.model('TwoFactor', TwoFactorSchema);
+
+// ======================================================================
+// PROTECCIÓN EN REPOSO (Lurveta Shield)
+// ======================================================================
+// La semilla se guarda cifrada (AES-256-GCM, AAD ligado al _id del registro, que no
+// cambia al renombrar al usuario) y los códigos de respaldo como HMAC con clave aparte.
+// Sin Shield configurado se conserva el formato anterior; los registros antiguos se leen
+// igual y scripts/shield/migrar-2fa.js los convierte sin cambiar la semilla.
+
+const ctxSemilla = id => ({ proposito: 'totp', coleccion: 'two_factor', doc: String(id), campo: 'secret' });
+const PROPOSITO_RESPALDO = '2fa-respaldo';
+
+function guardarSemilla(id, base32) {
+    const s = shield();
+    return s.activo ? s.encryptField(base32, ctxSemilla(id)) : base32;
+}
+/** Semilla Base32 del registro. Lanza si está cifrada y no se puede abrir: nunca se acepta un código sin comprobarlo. */
+function semilla(record) {
+    const s = shield();
+    return s.esSobre(record.secret) ? s.decryptField(record.secret, ctxSemilla(record._id)) : record.secret;
+}
+function codigoGuardado(id, code) {
+    const s = shield();
+    return s.activo ? { h: s.hashRecoveryCode(PROPOSITO_RESPALDO, `${id}:${code}`), usado: false } : { code, usado: false };
+}
+const candidatosRespaldo = (id, code) => shield().lookupCandidatos(PROPOSITO_RESPALDO, `${id}:${code}`);
+const nuevoCodigo = () => crypto.randomBytes(4).toString('hex').toUpperCase();
 
 // ======================================================================
 // BASE32 (RFC 4648) - Para compatibilidad con apps autenticadoras
@@ -160,19 +189,18 @@ async function iniciarSetup(usuario, emailOrLabel, appName = 'Lurveta') {
     const qrUrl  = `otpauth://totp/${label}?secret=${secretBase32}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
 
     // Backup codes (10 códigos de 8 chars)
-    const backupCodes = [];
-    for (let i = 0; i < 10; i++) {
-        const code = crypto.randomBytes(4).toString('hex').toUpperCase();
-        backupCodes.push({ code, usado: false });
-    }
+    const backupCodes = Array.from({ length: 10 }, nuevoCodigo);
 
-    // Guardar (pero sin activar)
+    // Guardar (pero sin activar). El _id se fija antes de cifrar porque forma parte del AAD;
+    // si otra petición creó el registro entretanto, el índice único de usuario lo rechaza.
+    const previo = await TwoFactor.findOne({ usuario }).select('_id').lean();
+    const _id = previo?._id || new mongoose.Types.ObjectId();
     await TwoFactor.findOneAndUpdate(
-        { usuario },
+        { _id, usuario },
         {
-            secret: secretBase32,
+            secret: guardarSemilla(_id, secretBase32),
             activado: false,
-            backupCodes,
+            backupCodes: backupCodes.map(c => codigoGuardado(_id, c)),
             intentosFallidos: 0,
             bloqueadoHasta: null
         },
@@ -184,7 +212,7 @@ async function iniciarSetup(usuario, emailOrLabel, appName = 'Lurveta') {
     return {
         secret: secretBase32,
         qrUrl,
-        backupCodes: backupCodes.map(b => b.code), // Solo los códigos, no el estado
+        backupCodes, // se muestran una sola vez: en la BD solo queda su HMAC
         instrucciones: [
             '1. Escanea el código QR con Google Authenticator o similar.',
             '2. Introduce el código de 6 dígitos que te muestre la app.',
@@ -201,7 +229,7 @@ async function confirmarActivacion(usuario, token) {
     const record = await TwoFactor.findOne({ usuario });
     if (!record) return { ok: false, error: 'Debes iniciar el setup primero' };
 
-    const paso = pasoTOTP(record.secret, token);
+    const paso = pasoTOTP(semilla(record), token);
     if (!paso) {
         return { ok: false, error: 'Código incorrecto. Verifica que la hora de tu dispositivo sea correcta.' };
     }
@@ -235,7 +263,7 @@ async function verificar(usuario, token) {
     // ¿Es un backup code?
     if (clean.length === 8 && /^[0-9A-F]+$/.test(clean)) {
         // Atómico: un código de respaldo sirve una sola vez aunque lleguen dos peticiones a la vez
-        const r = await TwoFactor.updateOne({ _id: record._id, backupCodes: { $elemMatch: { code: clean, usado: false } } },
+        const r = await TwoFactor.updateOne({ _id: record._id, backupCodes: { $elemMatch: { usado: false, $or: [{ code: clean }, { h: { $in: candidatosRespaldo(record._id, clean) } }] } } },
             { $set: { 'backupCodes.$.usado': true, ultimoUso: new Date(), intentosFallidos: 0 } });
         if (r.modifiedCount) {
             logger.info(`🔓 2FA: @${usuario} usó un backup code`);
@@ -244,7 +272,7 @@ async function verificar(usuario, token) {
     }
 
     // Es un TOTP normal (un código ya usado no vale otra vez: alguien que lo vio no puede repetirlo)
-    const paso = pasoTOTP(record.secret, clean);
+    const paso = pasoTOTP(semilla(record), clean);
     if (paso && paso <= (record.ultimoPaso || 0)) return { ok: false, usado: true, error: 'Ese código ya se usó. Espera a que tu app muestre el siguiente.' };
     if (paso) {
         // Atómico: dos peticiones simultáneas con el mismo código no pasan las dos
@@ -310,14 +338,11 @@ async function regenerarBackupCodes(usuario, token) {
     const verify = await verificar(usuario, token);
     if (!verify.ok) return verify;
 
-    const nuevosCodes = [];
-    for (let i = 0; i < 10; i++) {
-        const code = crypto.randomBytes(4).toString('hex').toUpperCase();
-        nuevosCodes.push({ code, usado: false });
-    }
-
-    await TwoFactor.updateOne({ usuario }, { $set: { backupCodes: nuevosCodes } });
-    return { ok: true, backupCodes: nuevosCodes.map(b => b.code) };
+    const record = await TwoFactor.findOne({ usuario }).select('_id').lean();
+    if (!record) return { ok: false, error: 'El 2FA no está activo' };
+    const nuevosCodes = Array.from({ length: 10 }, nuevoCodigo);
+    await TwoFactor.updateOne({ _id: record._id }, { $set: { backupCodes: nuevosCodes.map(c => codigoGuardado(record._id, c)) } });
+    return { ok: true, backupCodes: nuevosCodes };
 }
 
 module.exports = {
@@ -334,5 +359,6 @@ module.exports = {
     pasoTOTP,
     base32Encode,
     base32Decode,
+    semilla, guardarSemilla, codigoGuardado,   // migración (scripts/shield/migrar-2fa.js)
     TwoFactor
 };
