@@ -36,7 +36,7 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
   const C = contador('Panel de administración · navegación, rediseño y conciliación de PayPal');
   const m = await MongoMemoryServer.create(); const uri = m.getUri('upgames');
   const web = await servirRepo();
-  const PORT = 5600 + Math.floor(Math.random() * 300), A = `http://127.0.0.1:${PORT}`;
+  const PORT = await require('../puerto').puertoLibre(), A = `http://127.0.0.1:${PORT}`;
   const srv = spawn('node', ['index.js'], { cwd: REPO, env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: 's'.repeat(40), PORT: String(PORT), NODE_ENV: 'development', ADMIN_PIN: PIN, CORS_ORIGINS: web.url } });
   let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
   for (let i = 0; i < 80; i++) { try { await fetch(A + '/salud'); break; } catch (_) { await espera(500); } }

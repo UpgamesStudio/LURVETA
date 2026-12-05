@@ -151,7 +151,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
   C.seccion('Sitemap del servidor real (/seo/sitemap.xml)');
   const { MongoMemoryServer } = requerir('mongodb-memory-server');
   const m = await MongoMemoryServer.create();
-  const PORT = 5900 + Math.floor(Math.random() * 90);
+  const PORT = await require('../puerto').puertoLibre();
   const srv = spawn('node', ['index.js'], { cwd: REPO, env: { ...process.env, MONGODB_URI: m.getUri('upg'), JWT_SECRET: 's'.repeat(40), PORT: String(PORT), NODE_ENV: 'development' } });
   try {
     let xml = '';

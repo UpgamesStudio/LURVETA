@@ -19,7 +19,7 @@ const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
 (async () => {
     const m = await MongoMemoryServer.create(); const uri = m.getUri('upgames');
-    const PORT = 6100 + Math.floor(Math.random() * 300), A = `http://127.0.0.1:${PORT}`;
+    const PORT = await require('./puerto').puertoLibre(), A = `http://127.0.0.1:${PORT}`;
     const srv = spawn('node', ['index.js'], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: JWT, PORT: String(PORT),
         NODE_ENV: 'development', GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', RAILWAY_PUBLIC_DOMAIN: '' } });
     let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
