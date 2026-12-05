@@ -9,7 +9,8 @@
  * Pasar a Business crea (una sola vez, idempotente) el espacio del usuario; volver a Personal lo
  * conserva. El espacio se liga al _id del usuario (estable aunque cambie el nombre de usuario).
  *
- * Bandera BUSINESS_EXPERIENCE_ENABLED: en producción solo con '1'; fuera de producción activa salvo '0'.
+ * Bandera BUSINESS_EXPERIENCE_ENABLED: apagada salvo '1' en todos los entornos (la pregunta inicial es modal
+ * y no debe aparecer en otras pruebas ni en staging sin querer).
  * Apagada → 404 en el servidor (no es un control de la interfaz). Apagarla no borra nada.
  */
 'use strict';
@@ -21,8 +22,7 @@ const MODOS = ['personal', 'business'];
 const ACTIVIDADES = ['', 'creador', 'desarrollador', 'startup', 'empresa'];
 const VERSION_ONBOARDING = 1;
 
-const habilitado = (env = process.env) => env.BUSINESS_EXPERIENCE_ENABLED === '1'
-    || (env.BUSINESS_EXPERIENCE_ENABLED !== '0' && (env.NODE_ENV || 'development') !== 'production');
+const habilitado = (env = process.env) => env.BUSINESS_EXPERIENCE_ENABLED === '1';
 
 const Workspace = mongoose.models.BusinessWorkspace || mongoose.model('BusinessWorkspace', new mongoose.Schema({
     _id:       { type: String, default: () => 'ws_' + crypto.randomBytes(12).toString('hex') },   // opaco: no revela orden ni cantidad

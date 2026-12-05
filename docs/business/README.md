@@ -48,7 +48,7 @@ pendiente de un entorno con carga representativa (no hay staging accesible desde
 | `GET /business/me`, `PATCH /business/me/experience` | `rutas/business.js` |
 | `BusinessWorkspace` (`business_workspaces`): id opaco `ws_…`, uno por usuario, ligado a `_id`, idempotente con índice único | `rutas/business.js` |
 | Selector en Ajustes («Tipo de cuenta») y pregunta única a quien nunca eligió («Ahora no» = Personal) | `public/lurveta-business.js`, `.css`; 1 línea en `public/biblioteca.html` |
-| Bandera `BUSINESS_EXPERIENCE_ENABLED` en el servidor: producción solo con `1`; apagada → 404 y no se muestra nada | `rutas/business.js` |
+| Bandera `BUSINESS_EXPERIENCE_ENABLED` en el servidor: apagada en todos los entornos salvo `1`; apagada → 404 y no se muestra nada | `rutas/business.js` |
 
 Garantías probadas (`test/business.test.js`, `test/real/business.js`): exige sesión; solo `personal|business`;
 ignora `planId`, `adminRol`, `saldo`, `duenoId` del cuerpo; no cambia saldo, UpCoins, plan, rol, verificación,

@@ -119,7 +119,9 @@
     if (!tok()) return;
     let r;
     try { r = await api('/business/me'); } catch (_) { return; }   // sin red: la app sigue igual, sin selector
-    if (!r.ok) return;   // 404 = función apagada en el servidor; 401 = sesión caída (otra parte de la app lo atiende)
+    // 404 = función apagada en el servidor; 401 = sesión caída (otra parte de la app lo atiende).
+    // Solo una respuesta con la forma de /business/me activa el selector (no un 200 genérico de un proxy o caché).
+    if (!r.ok || r.d.success !== true || !('modo' in r.d)) return;
     aplicar(r.d);
     itemMenu();   // #pf-menu-aj está en el HTML de biblioteca.html desde el inicio
     // Preguntar una vez por pestaña a quien nunca eligió, cuando la página ya está tranquila

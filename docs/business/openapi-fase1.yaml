@@ -4,7 +4,7 @@ info:
   version: 0.1.0
   description: >
     Preferencia de experiencia Personal/Business y espacio Business inicial. Disponible solo con
-    BUSINESS_EXPERIENCE_ENABLED=1 en producción (fuera de producción, salvo =0); apagado responde 404.
+    BUSINESS_EXPERIENCE_ENABLED=1 (en cualquier entorno); apagado responde 404.
     La experiencia no concede permisos ni cambia plan, saldo o rol.
 servers:
   - url: https://api.lurveta.com

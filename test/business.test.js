@@ -17,18 +17,18 @@ const { habilitado, limpiarNombre } = require('../rutas/business');
 // La bandera la decide el servidor: producción solo con '1'
 assert.equal(habilitado({ NODE_ENV: 'production' }), false);
 assert.equal(habilitado({ NODE_ENV: 'production', BUSINESS_EXPERIENCE_ENABLED: '1' }), true);
-assert.equal(habilitado({ NODE_ENV: 'development' }), true);
-assert.equal(habilitado({ NODE_ENV: 'development', BUSINESS_EXPERIENCE_ENABLED: '0' }), false);
+assert.equal(habilitado({ NODE_ENV: 'development' }), false);
+assert.equal(habilitado({ NODE_ENV: 'development', BUSINESS_EXPERIENCE_ENABLED: '1' }), true);
 assert.equal(limpiarNombre('  Mi <b>estudio</b>\n\u0007 ' + 'x'.repeat(80)).length, 60);
 assert.ok(!/[<>\u0007\n]/.test(limpiarNombre('a<b>\n\u0007c')));
-console.log('  ✓ bandera: apagada en producción salvo BUSINESS_EXPERIENCE_ENABLED=1; nombre saneado');
+console.log('  ✓ bandera: apagada salvo BUSINESS_EXPERIENCE_ENABLED=1; nombre saneado');
 
 const espera = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
     const m = await MongoMemoryReplSet.create({ replSet: { count: 1 } }); const uri = m.getUri('upgames');   // replica set: el cambio de nombre usa transacciones
     const PORT = 6500 + Math.floor(Math.random() * 300), A = `http://127.0.0.1:${PORT}`;
     const srv = spawn('node', ['index.js'], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: crypto.randomBytes(24).toString('hex'),
-        PORT: String(PORT), NODE_ENV: 'development', BUSINESS_EXPERIENCE_ENABLED: '', GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', RAILWAY_PUBLIC_DOMAIN: '' } });
+        PORT: String(PORT), NODE_ENV: 'development', BUSINESS_EXPERIENCE_ENABLED: '1', GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', RAILWAY_PUBLIC_DOMAIN: '' } });
     let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
     const cli = await MongoClient.connect(m.getUri());
     try {

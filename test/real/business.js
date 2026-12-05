@@ -22,7 +22,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 async function servidor(uri, extra = {}) {
   const PORT = 6800 + Math.floor(Math.random() * 400), url = `http://localhost:${PORT}`;
   const srv = spawn('node', ['index.js'], { cwd: REPO, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MONGODB_URI: uri, PORT: String(PORT), NODE_ENV: 'development', LURVETA_PREVIA_LOCAL: '1',
-    JWT_SECRET: 'b'.repeat(48), APP_URL: url, CORS_ORIGINS: url, GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', https_proxy: '', http_proxy: '', RAILWAY_PUBLIC_DOMAIN: '', ...extra } });
+    JWT_SECRET: 'b'.repeat(48), APP_URL: url, CORS_ORIGINS: url, GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', https_proxy: '', http_proxy: '', RAILWAY_PUBLIC_DOMAIN: '', BUSINESS_EXPERIENCE_ENABLED: '1', ...extra } });
   let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
   for (let i = 0; i < 120; i++) { try { if ((await fetch(url + '/salud')).ok) break; } catch (_) {} await espera(250); }
   return { url, cerrar: () => srv.kill(), log: () => log };
@@ -96,7 +96,7 @@ async function servidor(uri, extra = {}) {
 
     C.seccion('Bandera apagada');
     S.cerrar();
-    const Off = await servidor(uri, { BUSINESS_EXPERIENCE_ENABLED: '0' });
+    const Off = await servidor(uri, { BUSINESS_EXPERIENCE_ENABLED: '' });
     ({ p, ctx } = await abrirComo('dani', { url: Off.url }));
     await espera(3500);
     C.prueba('sin diálogo ni opción en Ajustes', !(await p.$('dialog.lvb-dlg')) && !(await p.$('#lvb-menu')));
