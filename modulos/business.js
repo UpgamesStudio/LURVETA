@@ -262,7 +262,7 @@ async function estadoGlobal() {
 /** Lista para moderación: sin datos de contacto ni perfil privado; dueño por nombre de usuario. */
 async function listarAdmin(Usuario, { q = '', estado = '', antes = '' } = {}) {
     const f = {};
-    if (ESTADOS_WS.includes(estado)) f.estado = estado;
+    if (typeof estado === 'string' && ESTADOS_WS.includes(estado)) f.estado = estado;
     // Solo textos: `?antes[]=ws_…` llega como array y String(array) pasaría la expresión regular
     if (typeof antes === 'string' && /^ws_[0-9a-f]{24}$/.test(antes)) f._id = { $lt: antes };
     const busca = texto(q, 60);
