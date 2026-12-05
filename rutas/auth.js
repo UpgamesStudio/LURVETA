@@ -134,7 +134,7 @@ app.post('/auth/login', [body('usuario').isString().notEmpty(), body('password')
 
         const cookie = require('../modulos/cookiesSesion');
         if (cookie.solicita(req)) cookie.escribir(req, res, 'web', token, 24 * 3600);
-        res.json({ success: true, ok: true, ...(cookie.solicita(req) ? { sesionCookie: true } : { token }), usuario: usuario.usuario, email: usuario.email, datosUsuario: { usuario: usuario.usuario, email: usuario.email, verificadoNivel: usuario.verificadoNivel, isVerificado: usuario.isVerificado, saldo: usuario.saldo, socialLinks: usuario.socialLinks || [], lastUsernameChange: usuario.lastUsernameChange || null, lastEmailChange: usuario.lastEmailChange || null } });
+        res.json({ success: true, ok: true, ...(cookie.solicita(req) ? { sesionCookie: true, sesionId: require('jsonwebtoken').decode(token).jti } : { token }), usuario: usuario.usuario, email: usuario.email, datosUsuario: { usuario: usuario.usuario, email: usuario.email, verificadoNivel: usuario.verificadoNivel, isVerificado: usuario.isVerificado, saldo: usuario.saldo, socialLinks: usuario.socialLinks || [], lastUsernameChange: usuario.lastUsernameChange || null, lastEmailChange: usuario.lastEmailChange || null } });
     } catch (error) {
         logger.error(`Error en login: ${error.message}`);
         res.status(500).json({ success: false, error: "Error al iniciar sesión" });

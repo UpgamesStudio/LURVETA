@@ -7,7 +7,7 @@
  * usuario o a otro campo no se descifra. Todo error falla cerrado (lanza), nunca devuelve
  * texto en claro "por si acaso".
  *
- * Claves (proveedor "env", solo un paso hacia KMS; ver docs/shield/adr-001-cripto.md):
+ * Claves (proveedor "env", o envueltas por un KMS con modulos/shield/kms.js; ver docs/shield/adr-001 y adr-002):
  *   SHIELD_KEYS        kid:base64(32 bytes)[,kid:base64…]   cifrado de campos
  *   SHIELD_KEY_ACTIVA  kid con el que se escribe (por defecto, el primero)
  *   SHIELD_HMAC_KEYS   igual formato, claves SEPARADAS para HMAC (códigos de recuperación, índices)
@@ -41,17 +41,32 @@ function leerLlavero(texto, nombre) {
     return llaves;
 }
 
-/** Lee la configuración; lanza si está mal escrita (mejor no arrancar que cifrar con algo raro). */
-function crear(env = process.env) {
-    const cifrado = leerLlavero(env.SHIELD_KEYS, 'SHIELD_KEYS');
-    const hmac = leerLlavero(env.SHIELD_HMAC_KEYS, 'SHIELD_HMAC_KEYS');
+function unir(nombre, deEntorno, envueltas) {
+    for (const [kid, k] of envueltas || []) {
+        if (deEntorno.has(kid)) throw new Error(`shield: ${nombre} y su versión envuelta repiten el kid ${kid}`);
+        deEntorno.set(kid, k);
+    }
+    return deEntorno;
+}
+
+/**
+ * Lee la configuración; lanza si está mal escrita (mejor no arrancar que cifrar con algo raro).
+ * `llaves` = { cifrado, hmac }: Map(kid → clave) ya desenvueltas por un KMS (modulos/shield/kms.js).
+ * Conviven con las de entorno durante una migración (se leen ambas; se escribe con la activa).
+ */
+function crear(env = process.env, { llaves = {} } = {}) {
+    const usaEntorno = !!(String(env.SHIELD_KEYS || '').trim() || String(env.SHIELD_HMAC_KEYS || '').trim());
+    const deKms = !!(llaves.cifrado?.size || llaves.hmac?.size);
+    const cifrado = unir('SHIELD_KEYS', leerLlavero(env.SHIELD_KEYS, 'SHIELD_KEYS'), llaves.cifrado);
+    const hmac = unir('SHIELD_HMAC_KEYS', leerLlavero(env.SHIELD_HMAC_KEYS, 'SHIELD_HMAC_KEYS'), llaves.hmac);
     const activa = env.SHIELD_KEY_ACTIVA || [...cifrado.keys()][0];
     const hmacActiva = env.SHIELD_HMAC_KEY_ACTIVA || [...hmac.keys()][0];
     if (cifrado.size && !cifrado.has(activa)) throw new Error('shield: SHIELD_KEY_ACTIVA no está en SHIELD_KEYS');
     if (hmac.size && !hmac.has(hmacActiva)) throw new Error('shield: SHIELD_HMAC_KEY_ACTIVA no está en SHIELD_HMAC_KEYS');
     for (const [kid, k] of hmac) for (const c of cifrado.values()) if (c.equals(k)) throw new Error(`shield: la clave HMAC ${kid} repite una clave de cifrado`);
     const entorno = String(env.SHIELD_ENTORNO || env.NODE_ENV || 'development');
-    const produccionSinPermiso = env.NODE_ENV === 'production' && env.SHIELD_ENV_EN_PRODUCCION !== '1';
+    // Claves en claro en variables: en producción solo con la decisión explícita del propietario.
+    const produccionSinPermiso = env.NODE_ENV === 'production' && usaEntorno && env.SHIELD_ENV_EN_PRODUCCION !== '1';
     const activo = cifrado.size > 0 && hmac.size > 0 && !produccionSinPermiso;
 
     // AAD canónico: JSON de un array (sin concatenaciones ambiguas). Ids siempre como texto.
@@ -110,7 +125,7 @@ function crear(env = process.env) {
     const lookupCandidatos = (proposito, valor) => activo ? [...hmac.keys()].map(kid => hmacCon(kid, proposito, valor)) : [];
 
     return {
-        activo, entorno, kidActiva: activo ? activa : null, proveedor: activo ? 'env' : 'ninguno',
+        activo, entorno, kidActiva: activo ? activa : null, proveedor: !activo ? 'ninguno' : deKms ? (usaEntorno ? 'mixto' : 'kms') : 'env',
         esSobre: v => !!validateEnvelope(v), validateEnvelope, encryptField, decryptField,
         lookupIndex, lookupCandidatos, hashRecoveryCode: (proposito, codigo) => lookupIndex(proposito, codigo),
         /** ¿El sobre se escribió con una clave que ya no es la activa? (para recifrar en una rotación) */
@@ -119,8 +134,22 @@ function crear(env = process.env) {
 }
 
 let unico = null;
-/** Instancia del proceso (lee process.env una vez). */
-const shield = () => unico || (unico = crear());
+/** Instancia del proceso (lee process.env una vez). Con un KMS configurado exige `iniciar()` antes. */
+const shield = () => {
+    if (unico) return unico;
+    if (require('./kms').proveedorDeEntorno(process.env)) throw new Error('shield: falta shield.iniciar() (claves envueltas sin desenvolver)');
+    return (unico = crear());
+};
+/**
+ * Arranque con KMS: desenvuelve SHIELD_KEYS_ENVUELTAS y SHIELD_HMAC_KEYS_ENVUELTAS una vez y deja la
+ * instancia lista. Sin KMS (SHIELD_KMS ausente o `ninguno`) equivale a shield(). Lanza ante cualquier fallo.
+ */
+shield.iniciar = async (env = process.env, proveedor = require('./kms').proveedorDeEntorno(env)) => {
+    if (!proveedor) return (unico = crear(env));
+    const kms = require('./kms');
+    const llaves = { cifrado: await kms.desenvolver(env.SHIELD_KEYS_ENVUELTAS, proveedor, env), hmac: await kms.desenvolver(env.SHIELD_HMAC_KEYS_ENVUELTAS, proveedor, env) };
+    return (unico = crear(env, { llaves }));
+};
 shield.crear = crear;
 shield.reiniciar = () => { unico = null; };   // solo pruebas
 module.exports = shield;

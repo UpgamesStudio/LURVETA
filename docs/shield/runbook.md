@@ -16,6 +16,9 @@ Nunca pegues claves en chats, issues, commits ni capturas.
 | `ADMIN_JWT_SECRET` | clave propia de las sesiones del panel (≥32 caracteres) | derivada de `JWT_SECRET` (como antes) |
 | `SHIELD_ADMIN_MFA` | `obligatorio` = no hay panel sin 2FA | se permite, con aviso en el log |
 | `SHIELD_ADMIN_PIN` | `legado` \| `2fa` \| `off` (llave maestra) | `legado` (o `2fa` si MFA es obligatorio) |
+| `SHIELD_SESION_WEB` | `cookie` = la web guarda la sesión en una cookie HttpOnly (H01) | Bearer en `localStorage`, como antes |
+| `SHIELD_KMS` | proveedor de KMS. Hoy solo `ninguno`: cualquier otro valor impide arrancar (no hay KMS contratado) | sin KMS |
+| `SHIELD_KEYS_ENVUELTAS` / `SHIELD_HMAC_KEYS_ENVUELTAS` | DEK envueltas por el KMS (`kid:blob`), ADR-002 | — |
 
 Generar una clave (en tu equipo, no en el servidor ni en un chat):
 `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
@@ -51,3 +54,24 @@ Una para `SHIELD_KEYS`, **otra distinta** para `SHIELD_HMAC_KEYS`. Guarda copia 
 ## 4. Incidente: sospecha de fuga de claves
 Rotar `ADMIN_JWT_SECRET` (cierra sesiones del panel), añadir claves Shield nuevas y recifrar, rotar
 `JWT_SECRET` según su propio plan (cierra todas las sesiones de usuario), revisar `adminlogs`.
+
+## 5. Sesión web en cookie HttpOnly (H01) — activación y reversión
+Requisitos antes de encender `SHIELD_SESION_WEB=cookie`:
+1. **Racing web**: `games/monoplaza/js/red.js` lee `localStorage.token`. Con la cookie encontrará un marcador y
+   quedará sin sesión. Racing está fuera del alcance de Shield: el propietario decide adaptarlo (cargar
+   `public/ug-session.js` y usar `UG_SESION.socket()` en `/apexgp`) o aceptar ese efecto.
+2. **Staging con el dominio real**: la web usa `https://api.lurveta.com` (mismo sitio que lurveta.com). Comprobar en
+   Chrome, Firefox y Safari (iOS incluido) que `/auth/cookie-probe` devuelve `disponible: true, versionWeb: 2`;
+   donde el navegador rechace la cookie, la web sigue con Bearer sola (la sonda lo detecta).
+3. `node test/real/sesion-web.js` verde en el CI.
+
+Encender: `SHIELD_SESION_WEB=cookie`. Las sesiones Bearer abiertas siguen hasta caducar (24 h en la web); cada
+inicio de sesión nuevo pasa a cookie. Cerrar sesión revoca la cookie en el servidor (`/auth/cookie-logout`).
+
+Reversión: quitar la variable. Los inicios de sesión nuevos vuelven a Bearer; las sesiones de cookie abiertas siguen
+funcionando hasta caducar (el servidor las acepta siempre que el cliente las pida). No se borra nada.
+Clientes nativos (apps, Racing Android) no cambian: no piden cookie.
+
+## 6. KMS
+No hay KMS contratado: ver `adr-002-kms.md` (requisitos, pruebas de recuperación y activación). No configurar
+`SHIELD_KMS` hasta tener el proveedor implementado y probado en staging.

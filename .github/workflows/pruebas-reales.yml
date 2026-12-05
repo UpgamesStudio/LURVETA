@@ -52,6 +52,8 @@ jobs:
         run: node test/real/admin.js
       - name: Lurveta Business · experiencia Personal/Business (servidor real, móvil y escritorio, claro y oscuro)
         run: node test/real/business.js
+      - name: Shield H01 · sesión web en cookie HttpOnly (bandera encendida y apagada, CSRF, revocación)
+        run: node test/real/sesion-web.js
       - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)
         run: node test/real/seo.js
       - name: Migración de la portada (puente, parámetros, fichas, service worker y actualización desde la versión anterior)

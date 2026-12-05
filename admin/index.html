@@ -1307,6 +1307,9 @@ body::before{opacity:.45}body::after{display:none}
     <!-- LURVETA ACADEMY (admin/academy-admin.js) -->
     <section class="view" id="v-acad"></section>
 
+    <!-- LURVETA BUSINESS (admin/business-admin.js) -->
+    <section class="view" id="v-business"></section>
+
   </main>
 
   <button class="nx-fab" id="nxFab" onclick="nxAbrir()" title="Nexus · asistente de administración"><span class="nx-star">✦</span><span class="nx-lbl">Nexus</span><span class="nx-dot" id="nxDot"></span></button>
@@ -1669,6 +1672,7 @@ const NAV = [
   { g: 'Plataforma', gi: 'sparkles-outline' },
   { id: 'nxbus', ic: 'telescope-outline', t: 'Buscador Nexus', perm: ['revision', 'contenido', 'estadisticas'] },
   { id: 'acad', ic: 'school-outline', t: 'Academy', perm: 'academy' },
+  { id: 'business', ic: 'briefcase-outline', t: 'Business', perm: ['usuarios', 'sanciones', 'estadisticas', 'finanzas'] },
   { g: 'Sistema y seguridad', gi: 'server-outline' },
   { id: 'api', ic: 'pulse-outline', t: 'Diagnóstico', perm: 'sistema' },
   { id: 'equipo', ic: 'shield-checkmark-outline', t: 'Equipo y roles', perm: 'owner' },
@@ -1744,6 +1748,7 @@ function go(v) {
   if (v === 'blogs') loadBlogs();
   if (v === 'nxbus') nbIniciar();
   if (v === 'acad') window.AcademyAdmin?.abrir();   // Lurveta Academy (admin/academy-admin.js)
+  if (v === 'business') window.BusinessAdmin?.abrir();   // Lurveta Business (admin/business-admin.js)
   if (v === 'anun') emailEstado();
   else if (v === 'audit') loadAudit();
   else if (v === 'api' && !$('diag').innerHTML) { runDiag(); runEndpoints(); loadErrores(); }
@@ -3933,5 +3938,6 @@ function tnPintar(forzar) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token) sync(); });
 </script>
 <script src="./academy-admin.js?v=3"></script>
+<script src="./business-admin.js?v=2"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
   const C = contador('Panel de administración · navegación, rediseño y conciliación de PayPal');
   const m = await MongoMemoryServer.create(); const uri = m.getUri('upgames');
   const web = await servirRepo();
-  const PORT = 5600 + Math.floor(Math.random() * 300), A = `http://127.0.0.1:${PORT}`;
+  const PORT = await require('../puerto').puertoLibre(), A = `http://127.0.0.1:${PORT}`;
   const srv = spawn('node', ['index.js'], { cwd: REPO, env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: 's'.repeat(40), PORT: String(PORT), NODE_ENV: 'development', ADMIN_PIN: PIN, CORS_ORIGINS: web.url } });
   let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
   for (let i = 0; i < 80; i++) { try { await fetch(A + '/salud'); break; } catch (_) { await espera(500); } }
@@ -96,7 +96,7 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
 
       const nav = await p.evaluate(() => ({ grupos: [...document.querySelectorAll('#nav .nav-g span:not(.nbadge)')].map(x => x.textContent), secciones: [...document.querySelectorAll('#nav .nav-i')].map(x => x.dataset.v) }));
       C.prueba('6 áreas en orden', JSON.stringify(nav.grupos) === JSON.stringify(['Resumen', 'Finanzas', 'Comunidad y moderación', 'Contenido', 'Plataforma', 'Sistema y seguridad']), JSON.stringify(nav.grupos));
-      C.prueba('las 24 secciones siguen (ninguna se perdió; +Academy)', nav.secciones.length === 24 && new Set(nav.secciones).size === 24 && nav.secciones.includes('acad'), nav.secciones.join(','));
+      C.prueba('las 25 secciones siguen (ninguna se perdió; +Academy, +Business)', nav.secciones.length === 25 && new Set(nav.secciones).size === 25 && nav.secciones.includes('acad') && nav.secciones.includes('business'), nav.secciones.join(','));
 
       // Cada sección abre, con migas y sin desbordar el ancho
       const malas = [];

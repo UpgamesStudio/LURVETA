@@ -1,0 +1,267 @@
+openapi: 3.1.0
+info:
+  title: Lurveta Business (API interna de la web)
+  version: 0.4.0
+  description: >
+    Rutas de rutas/business.js. Las de /business/* solo existen con BUSINESS_EXPERIENCE_ENABLED=1;
+    apagada, responden 404 NO_DISPONIBLE. Sesión común de Lurveta (Bearer, o cookie HttpOnly con la
+    cabecera x-lurveta-session: cookie). La experiencia no concede permisos ni cambia plan, saldo o rol.
+    Editar exige `rev` (control optimista): 409 CONFLICTO devuelve `actual`.
+    En /business/ws/{ws} el rol y los permisos se resuelven en el servidor en cada petición (matriz
+    PERMISOS de modulos/businessEquipos.js), separados de los permisos internos del panel admin.
+    Quien no es miembro recibe 404 (no se revela que el espacio existe); sin permiso, 403 SIN_PERMISO;
+    espacio pausado, solo lectura (409 ESPACIO_INACTIVO al escribir); suspendido, 403 SUSPENDIDO.
+    Los cobros Business están desactivados (BUSINESS_BILLING_ENABLED): ninguna ruta cobra.
+    No es una API pública ni un SDK: Shield Cloud aún no existe.
+servers:
+  - url: https://api.lurveta.com
+security:
+  - bearer: []
+paths:
+  /business/me:
+    get:
+      summary: Experiencia elegida (con rev), espacio propio, espacios donde es miembro (con rol) e invitaciones pendientes
+      responses: { '200': { $ref: '#/components/responses/Estado' }, '401': { $ref: '#/components/responses/Error' }, '404': { $ref: '#/components/responses/Error' } }
+  /business/me/experience:
+    patch:
+      summary: Elegir experiencia; Business crea o reactiva el espacio (idempotente)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [modo]
+              properties:
+                modo: { type: string, enum: [personal, business] }
+                rev: { type: integer, description: 'Versión de la experiencia (atómica, nunca baja); si no coincide, 409 CONFLICTO_MODO con actual. Opcional para clientes antiguos salvo con BUSINESS_EXPERIENCIA_REV_OBLIGATORIA=1 (428 REV_REQUERIDA con actual). Una petición rechazada no crea ni reactiva el espacio' }
+                nombre: { type: string, maxLength: 60, description: Solo al crear el espacio }
+                actividad: { $ref: '#/components/schemas/Actividad' }
+      responses: { '200': { $ref: '#/components/responses/Estado' }, '400': { $ref: '#/components/responses/Error' }, '403': { description: SUSPENDIDO }, '409': { description: 'ELIMINANDO | CONFLICTO_MODO (incluye actual)' }, '428': { description: 'REV_REQUERIDA (incluye actual)' } }
+  /business/me/workspace:
+    patch:
+      summary: Editar nombre, actividad y perfil profesional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rev]
+              properties:
+                rev: { type: integer }
+                nombre: { type: string, maxLength: 60 }
+                actividad: { $ref: '#/components/schemas/Actividad' }
+                perfil: { type: object, properties: { descripcion: { type: string, maxLength: 280 }, sitioWeb: { type: string, description: 'Solo https://, máx. 200' } } }
+      responses: { '200': { $ref: '#/components/responses/Estado' }, '400': { description: 'REV | NOMBRE | ACTIVIDAD | SITIO' }, '404': { description: SIN_ESPACIO }, '409': { description: 'CONFLICTO (incluye actual)' } }
+    delete:
+      summary: Eliminar espacio y proyectos (no toca publicaciones ni economía)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [confirmar], properties: { confirmar: { type: string, description: Nombre exacto del espacio } } } } } }
+      responses: { '200': { $ref: '#/components/responses/Estado' }, '400': { description: CONFIRMAR } }
+  /business/me/workspace/desactivar:
+    post:
+      summary: Volver a Personal y pausar el espacio (se reactiva al elegir Business)
+      responses: { '200': { $ref: '#/components/responses/Estado' } }
+  /business/me/resumen:
+    get:
+      summary: Cifras reales del dueño; servicios no listos se informan como no_disponible
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  proyectos: { type: object, properties: { activos: { type: integer }, archivados: { type: integer } } }
+                  publicaciones: { type: object, properties: { total: { type: integer }, aprobadas: { type: integer }, pendientes: { type: integer }, rechazadas: { type: integer }, privadas: { type: integer }, descargas: { type: integer }, likes: { type: integer } } }
+                  alertas: { type: array, items: { type: object, properties: { tipo: { type: string, enum: [enlace_caido, enlace_revision, reportes] }, publicacion: { type: object }, reportes: { type: integer } } } }
+                  servicios: { type: object, additionalProperties: { type: object, properties: { estado: { type: string }, motivo: { type: string } } } }
+  /business/me/proyectos:
+    get:
+      summary: 'Proyectos del espacio propio, paginados en el servidor (mismos parámetros que /business/ws/{ws}/proyectos). Sin parámetros: primera página de 100'
+      parameters: [{ $ref: '#/components/parameters/EstadoProyecto' }, { $ref: '#/components/parameters/BuscarProyecto' }, { $ref: '#/components/parameters/OrdenProyecto' }, { $ref: '#/components/parameters/Pagina' }, { $ref: '#/components/parameters/Limite' }]
+      responses: { '200': { $ref: '#/components/responses/Proyectos' } }
+    post:
+      summary: Crear proyecto (recursos = ids de publicaciones propias; lo ajeno se descarta)
+      requestBody: { content: { application/json: { schema: { type: object, required: [nombre], properties: { nombre: { type: string, maxLength: 80 }, descripcion: { type: string, maxLength: 500 }, recursos: { type: array, maxItems: 100, items: { type: string } } } } } } }
+      responses: { '201': { description: '{ proyecto: Proyecto }' }, '409': { description: 'ESPACIO_INACTIVO | LIMITE (100)' } }
+  /business/me/proyectos/{proyecto}:
+    patch:
+      summary: Editar o archivar/restaurar (estado)
+      parameters: [{ name: proyecto, in: path, required: true, schema: { type: string, pattern: '^prj_[0-9a-f]{24}$' } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [rev], properties: { rev: { type: integer }, nombre: { type: string }, descripcion: { type: string }, recursos: { type: array, items: { type: string } }, estado: { type: string, enum: [activo, archivado] } } } } } }
+      responses: { '200': { description: '{ proyecto: Proyecto }' }, '404': { description: NO_ENCONTRADO (también si es de otra cuenta) }, '409': { description: 'CONFLICTO (incluye actual)' } }
+  /business/invitaciones:
+    get: { summary: 'Invitaciones y transferencias de propiedad recibidas', responses: { '200': { description: '{ invitaciones[], transferencias[] }' } } }
+  /business/invitaciones/{mbr}/aceptar:
+    post: { summary: 'Aceptar una invitación propia y vigente', responses: { '200': { description: '{ espacio, ...Estado }' }, '404': { description: 'NO_ENCONTRADO (también si venció)' }, '409': { description: ESPACIO_INACTIVO } } }
+  /business/invitaciones/{mbr}/rechazar:
+    post: { summary: 'Rechazar una invitación (libera la plaza)', responses: { '200': { description: OK } } }
+  /business/transferencias/{ws}/aceptar:
+    post: { summary: 'Aceptar la propiedad (el anterior propietario queda como administrador)', responses: { '200': { description: OK }, '404': { description: 'NO_ENCONTRADO (también si venció)' }, '409': { description: YA_TIENE_ESPACIO } } }
+  /business/transferencias/{ws}/rechazar:
+    post: { summary: 'Rechazar la propiedad propuesta', responses: { '200': { description: OK } } }
+  /business/ws/{ws}:
+    get:
+      summary: 'Espacio con el rol del usuario, sus permisos, capacidades del plan, transferencia pendiente y matriz de roles'
+      parameters: [{ $ref: '#/components/parameters/Ws' }]
+      responses: { '200': { description: '{ workspace, usuario, rol, permisos[], soloLectura, capacidades, transferencia, cobros, roles[], matriz[] }' }, '404': { description: 'NO_ENCONTRADO (también si no es miembro)' } }
+    patch: { summary: 'Editar el espacio (permiso espacio.editar; mismo cuerpo que /business/me/workspace)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ workspace }' }, '409': { description: CONFLICTO } } }
+  /business/ws/{ws}/resumen:
+    get: { summary: 'Igual que /business/me/resumen para un espacio del que es miembro', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: OK } } }
+  /business/ws/{ws}/proyectos:
+    get: { summary: 'Proyectos visibles para el rol (desarrollador y colaborador: los de sus equipos y los que creó), paginados en el servidor', parameters: [{ $ref: '#/components/parameters/Ws' }, { $ref: '#/components/parameters/EstadoProyecto' }, { $ref: '#/components/parameters/BuscarProyecto' }, { $ref: '#/components/parameters/OrdenProyecto' }, { $ref: '#/components/parameters/Pagina' }, { $ref: '#/components/parameters/Limite' }], responses: { '200': { $ref: '#/components/responses/Proyectos' } } }
+    post: { summary: 'Crear proyecto (permiso proyectos.crear; el límite del plan se reserva de forma atómica)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '201': { description: '{ proyecto }' }, '409': { description: 'LIMITE | ESPACIO_INACTIVO' } } }
+  /business/ws/{ws}/proyectos/{proyecto}:
+    patch: { summary: 'Editar, archivar o restaurar (proyectos.editar / proyectos.archivar)', parameters: [{ $ref: '#/components/parameters/Ws' }, { name: proyecto, in: path, required: true, schema: { type: string } }], responses: { '200': { description: '{ proyecto }' }, '409': { description: CONFLICTO } } }
+  /business/ws/{ws}/analitica:
+    get:
+      summary: 'Analítica del propietario (analitica.ver); ingresos solo con ingresos.ver; el periodo lo limita el plan'
+      parameters: [{ $ref: '#/components/parameters/Ws' }, { name: dias, in: query, schema: { type: integer, enum: [7, 30, 90] } }]
+      responses: { '200': { description: '{ dias, desde, totales, serie[], publicaciones[], ingresos }' }, '403': { description: 'SIN_PERMISO | PLAN' } }
+  /business/ws/{ws}/publicaciones:
+    get: { summary: 'Publicaciones del propietario para agrupar en proyectos (solo id, título y estado)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ publicaciones[] }' } } }
+  /business/ws/{ws}/miembros:
+    get: { summary: 'Miembros e invitaciones (miembros.ver)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ miembros[] }' } } }
+    post:
+      summary: 'Invitar a una cuenta existente de Lurveta (miembros.gestionar; vence en 7 días; solo roles por debajo del propio)'
+      parameters: [{ $ref: '#/components/parameters/Ws' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [usuario, rol], properties: { usuario: { type: string }, rol: { $ref: '#/components/schemas/Rol' } } } } } }
+      responses: { '201': { description: '{ miembro: { id, rol, estado, expira } }' }, '403': { description: 'SIN_PERMISO | NO_INVITABLE' }, '404': { description: USUARIO }, '409': { description: 'YA_MIEMBRO | LIMITE' }, '429': { description: 'DEMASIADAS (más de 30 invitaciones en el día UTC; cupo atómico, se devuelve si la invitación falla)' } }
+  /business/ws/{ws}/miembros/{mbr}:
+    patch:
+      summary: 'Cambiar rol (no el propio; solo por debajo del propio)'
+      parameters: [{ $ref: '#/components/parameters/Ws' }, { name: mbr, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [rol, rev], properties: { rol: { $ref: '#/components/schemas/Rol' }, rev: { type: integer } } } } } }
+      responses: { '200': { description: '{ miembro }' }, '403': { description: SIN_PERMISO }, '409': { description: CONFLICTO } }
+    delete: { summary: 'Quitar a un miembro o cancelar su invitación (revoca el acceso en la siguiente petición)', parameters: [{ $ref: '#/components/parameters/Ws' }, { name: mbr, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK } } }
+  /business/ws/{ws}/salir:
+    post: { summary: 'Salir de un espacio ajeno (el propietario no puede: debe transferir o eliminar)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { $ref: '#/components/responses/Estado' } } }
+  /business/ws/{ws}/equipos:
+    get: { summary: 'Equipos (miembros como ids de membresía mbr_)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ equipos[] }' } } }
+    post:
+      summary: 'Crear equipo (equipos.gestionar); miembros activos y proyectos del mismo espacio, lo ajeno da 400'
+      parameters: [{ $ref: '#/components/parameters/Ws' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [nombre], properties: { nombre: { type: string, maxLength: 60 }, descripcion: { type: string, maxLength: 280 }, miembros: { type: array, items: { type: string } }, proyectos: { type: array, items: { type: string } } } } } } }
+      responses: { '201': { description: '{ equipo }' }, '400': { description: 'NOMBRE | MIEMBROS | PROYECTOS' }, '409': { description: LIMITE } }
+  /business/ws/{ws}/equipos/{eq}:
+    patch: { summary: 'Editar equipo (exige rev)', parameters: [{ $ref: '#/components/parameters/Ws' }, { name: eq, in: path, required: true, schema: { type: string } }], responses: { '200': { description: '{ equipo }' }, '409': { description: CONFLICTO } } }
+    delete: { summary: 'Eliminar equipo', parameters: [{ $ref: '#/components/parameters/Ws' }, { name: eq, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK } } }
+  /business/ws/{ws}/transferencia:
+    post:
+      summary: 'Proponer la propiedad a un miembro activo (solo el propietario; confirma con el nombre del espacio)'
+      parameters: [{ $ref: '#/components/parameters/Ws' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [a, confirmar], properties: { a: { type: string, description: 'id de membresía mbr_' }, confirmar: { type: string } } } } } }
+      responses: { '200': { description: OK }, '400': { description: CONFIRMAR }, '404': { description: 'NO_ENCONTRADO (no es miembro activo)' }, '409': { description: 'YA_TIENE_ESPACIO | CONFLICTO' } }
+    delete: { summary: 'Cancelar la transferencia pendiente', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: OK }, '409': { description: SIN_TRANSFERENCIA } } }
+  /business/ws/{ws}/actividad:
+    get: { summary: 'Historial de actividad (actividad.ver; se conserva 365 días)', parameters: [{ $ref: '#/components/parameters/Ws' }, { name: antes, in: query, schema: { type: string } }], responses: { '200': { description: '{ actividad[] }' } } }
+  /business/ws/{ws}/plan:
+    get: { summary: 'Plan vigente, límites, consumo, capacidades y catálogo activo (plan.ver)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ capacidades, planes[], cobros, funciones }' } } }
+  /business/ws/{ws}/plan/suscribir:
+    post:
+      summary: 'Suscribir a un plan sin precio (plan.gestionar). Con precio: 409 COBROS_DESACTIVADOS, o 501 PROVEEDOR_PENDIENTE con cobros activados'
+      parameters: [{ $ref: '#/components/parameters/Ws' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [planId], properties: { planId: { type: string } } } } } }
+      responses: { '200': { description: '{ capacidades }' }, '409': { description: 'COBROS_DESACTIVADOS | ASIGNADO' }, '501': { description: PROVEEDOR_PENDIENTE } }
+  /business/ws/{ws}/plan/cancelar:
+    post: { summary: 'Cancelar la renovación (sigue vigente hasta fin)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ capacidades }' } } }
+  /business/ws/{ws}/plan/reanudar:
+    post: { summary: 'Reanudar la renovación de una suscripción cancelada aún vigente', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ capacidades }' } } }
+  /business/ws/{ws}/facturacion:
+    get: { summary: 'Historial de movimientos del plan (sin datos de cobro; hoy sin cobros)', parameters: [{ $ref: '#/components/parameters/Ws' }, { name: antes, in: query, schema: { type: string } }], responses: { '200': { description: '{ movimientos[], cobros }' } } }
+  /admin/business/estado:
+    get: { summary: 'Panel admin: bandera, cobros y conteos (permiso usuarios, sanciones, estadísticas o finanzas)', security: [{ admin: [] }], responses: { '200': { description: '{ bandera, cobros, experienciaSinRev (peticiones sin rev desde el arranque, por instancia), revObligatoria, espacios: {activo,...}, proyectos }' } } }
+  /admin/business/espacios:
+    get:
+      summary: 'Panel admin: listado sin datos de contacto'
+      security: [{ admin: [] }]
+      parameters: [{ name: q, in: query, schema: { type: string } }, { name: estado, in: query, schema: { type: string } }, { name: antes, in: query, schema: { type: string } }]
+      responses: { '200': { description: '{ espacios: [{ id, nombre, actividad, estado, dueno, proyectos, suspension, creado }] }' } }
+  /admin/business/espacios/{ws}/suspender:
+    post: { summary: 'Suspender con motivo (permiso sanciones; auditado y notificado al dueño)', security: [{ admin: [] }], requestBody: { content: { application/json: { schema: { type: object, required: [motivo], properties: { motivo: { type: string, maxLength: 300 } } } } } }, responses: { '200': { description: OK }, '400': { description: MOTIVO }, '409': { description: ESTADO } } }
+  /admin/business/espacios/{ws}/reactivar:
+    post: { summary: 'Reactivar (permiso sanciones; auditado)', security: [{ admin: [] }], responses: { '200': { description: OK }, '409': { description: ESTADO } } }
+  /admin/business/espacios/{ws}:
+    get: { summary: 'Panel admin: detalle (dueño, miembros, uso, plan, suscripción con rev y prueba, facturación con autor)', security: [{ admin: [] }], responses: { '200': { description: '{ espacio }' }, '404': { description: NO_ENCONTRADO } } }
+  /admin/business/espacios/{ws}/plan:
+    post:
+      summary: 'Asignar plan (permiso finanzas; auditado). No cobra. Un borrador solo como prueba privada explícita'
+      security: [{ admin: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [planId, rev, motivo], properties: { planId: { type: string }, hasta: { type: string, format: date-time }, motivo: { type: string }, prueba: { type: boolean, description: 'Obligatorio para asignar un plan en borrador' }, rev: { type: [integer, 'null'], description: 'Versión de la suscripción vista; null = se espera que no haya' } } } } } }
+      responses: { '200': { description: '{ espacio }' }, '400': { description: 'REV | MOTIVO' }, '409': { description: 'CONFLICTO (incluye actual) | BORRADOR' } }
+    delete:
+      summary: 'Revocar el plan asignado (vuelve al base; permiso finanzas)'
+      security: [{ admin: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [rev, motivo], properties: { motivo: { type: string }, rev: { type: integer } } } } } }
+      responses: { '200': { description: '{ espacio }' }, '400': { description: 'REV | MOTIVO' }, '409': { description: 'CONFLICTO (incluye actual)' } }
+  /admin/business/facturacion-retenida:
+    post:
+      summary: 'Movimientos con importe conservados y anonimizados de espacios eliminados (permiso finanzas). POST para que quede en la auditoría del panel'
+      security: [{ admin: [] }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { antes: { type: string } } } } } }
+      responses: { '200': { description: '{ movimientos[], plazoDias (null si no hay plazo configurado) }' } }
+  /admin/business/planes:
+    get: { summary: 'Catálogo completo, incluidos borradores', security: [{ admin: [] }], responses: { '200': { description: '{ planes[], cobros, funciones }' } } }
+    post: { summary: 'Crear plan (finanzas). Con precio solo queda en borrador mientras los cobros estén desactivados', security: [{ admin: [] }], responses: { '201': { description: '{ plan }' }, '409': { description: 'EXISTE | COBROS_DESACTIVADOS' } } }
+  /admin/business/planes/{plan}:
+    patch: { summary: 'Editar plan (finanzas; exige rev). El plan base no se retira ni tiene precio', security: [{ admin: [] }], responses: { '200': { description: '{ plan }' }, '409': { description: 'CONFLICTO | BASE | COBROS_DESACTIVADOS' } } }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+    admin: { type: apiKey, in: header, name: x-admin-token }
+  parameters:
+    Ws: { name: ws, in: path, required: true, schema: { type: string, pattern: '^ws_[0-9a-f]{24}$' } }
+    EstadoProyecto: { name: estado, in: query, schema: { type: string, enum: [activo, archivado] }, description: Sin él, ambos }
+    BuscarProyecto: { name: q, in: query, schema: { type: string, maxLength: 80 }, description: Texto literal en el nombre (sin distinguir mayúsculas) }
+    OrdenProyecto: { name: orden, in: query, schema: { type: string, enum: [reciente, creado, nombre], default: reciente }, description: 'Estable: desempata por id' }
+    Pagina: { name: pagina, in: query, schema: { type: integer, minimum: 1, default: 1 }, description: Fuera de rango → la última }
+    Limite: { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 100 } }
+  schemas:
+    Rol: { type: string, enum: [admin, desarrollador, colaborador, analista, lector], description: 'propietario no es asignable: se obtiene por transferencia' }
+    Actividad: { type: string, enum: ['', creador, desarrollador, startup, empresa] }
+    Workspace:
+      type: [object, 'null']
+      properties:
+        id: { type: string, pattern: '^ws_[0-9a-f]{24}$' }
+        nombre: { type: string }
+        actividad: { $ref: '#/components/schemas/Actividad' }
+        estado: { type: string, enum: [activo, desactivado, suspendido] }
+        perfil: { type: object, properties: { descripcion: { type: string }, sitioWeb: { type: string } } }
+        rev: { type: integer }
+        creado: { type: string, format: date-time }
+  responses:
+    Proyectos:
+      description: Página de proyectos
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              proyectos: { type: array, items: { type: object } }
+              total: { type: integer }
+              pagina: { type: integer }
+              limite: { type: integer }
+              paginas: { type: integer }
+    Estado:
+      description: OK
+      headers: { Cache-Control: { schema: { const: 'private, no-store' } } }
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { const: true }
+              modo: { type: [string, 'null'], enum: [personal, business, null], description: null = nunca eligió (se trata como Personal) }
+              workspace: { $ref: '#/components/schemas/Workspace' }
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { const: false }
+              code: { type: string }
+              error: { type: string }
