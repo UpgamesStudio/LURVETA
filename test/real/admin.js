@@ -96,7 +96,7 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
 
       const nav = await p.evaluate(() => ({ grupos: [...document.querySelectorAll('#nav .nav-g span:not(.nbadge)')].map(x => x.textContent), secciones: [...document.querySelectorAll('#nav .nav-i')].map(x => x.dataset.v) }));
       C.prueba('6 áreas en orden', JSON.stringify(nav.grupos) === JSON.stringify(['Resumen', 'Finanzas', 'Comunidad y moderación', 'Contenido', 'Plataforma', 'Sistema y seguridad']), JSON.stringify(nav.grupos));
-      C.prueba('las 24 secciones siguen (ninguna se perdió; +Academy)', nav.secciones.length === 24 && new Set(nav.secciones).size === 24 && nav.secciones.includes('acad'), nav.secciones.join(','));
+      C.prueba('las 25 secciones siguen (ninguna se perdió; +Academy, +Business)', nav.secciones.length === 25 && new Set(nav.secciones).size === 25 && nav.secciones.includes('acad') && nav.secciones.includes('business'), nav.secciones.join(','));
 
       // Cada sección abre, con migas y sin desbordar el ancho
       const malas = [];
