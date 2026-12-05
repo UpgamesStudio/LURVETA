@@ -1,0 +1,69 @@
+openapi: 3.1.0
+info:
+  title: Lurveta Business · experiencia (Fase 1)
+  version: 0.1.0
+  description: >
+    Preferencia de experiencia Personal/Business y espacio Business inicial. Disponible solo con
+    BUSINESS_EXPERIENCE_ENABLED=1 en producción (fuera de producción, salvo =0); apagado responde 404.
+    La experiencia no concede permisos ni cambia plan, saldo o rol.
+servers:
+  - url: https://api.lurveta.com
+security:
+  - bearer: []
+paths:
+  /business/me:
+    get:
+      summary: Experiencia elegida y espacio Business propio
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Estado' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /business/me/experience:
+    patch:
+      summary: Elegir experiencia; con business crea el espacio una sola vez (idempotente)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [modo]
+              additionalProperties: true   # cualquier otro campo (planId, duenoId, saldo...) se ignora
+              properties:
+                modo: { type: string, enum: [personal, business] }
+                nombre: { type: string, maxLength: 60, description: Solo al crear el espacio; se limpia de controles y < > }
+                actividad: { type: string, enum: ['', creador, desarrollador, startup, empresa] }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Estado' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    Estado:
+      type: object
+      properties:
+        success: { const: true }
+        modo: { type: [string, 'null'], enum: [personal, business, null], description: null = nunca eligió (se trata como Personal) }
+        workspace:
+          type: [object, 'null']
+          properties:
+            id: { type: string, pattern: '^ws_[0-9a-f]{24}$' }
+            nombre: { type: string }
+            actividad: { type: string }
+            estado: { type: string, enum: [activo, suspendido] }
+            creado: { type: string, format: date-time }
+  responses:
+    Error:
+      description: Error
+      headers: { Cache-Control: { schema: { const: 'private, no-store' } } }
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { const: false }
+              code: { type: string, enum: [NO_DISPONIBLE, MODO_INVALIDO, NO_ENCONTRADO, ERROR], description: El 401 lo emite el middleware de sesión común, con su propio formato }
+              error: { type: string }
