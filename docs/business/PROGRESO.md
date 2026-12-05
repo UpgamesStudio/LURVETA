@@ -136,8 +136,8 @@ roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business e
 | Precios y cobro de planes Business | Decisión del propietario: precios, moneda (dinero/UpCoins), por espacio o por persona; después, conectar proveedor y encender `BUSINESS_BILLING_ENABLED` |
 | Límites del plan base (10 miembros, 10 equipos, 100 proyectos) | Confirmación del propietario (hoy son topes técnicos; editables desde el panel admin) |
 | Invitar por correo a personas sin cuenta | No se hizo a propósito: una sola identidad Lurveta; requiere decisión de producto |
-| Shield Core: H01 (sesión web en `localStorage`) | Fusionar/rehacer #51 |
-| Shield Core: KMS | Elegir y contratar proveedor (presupuesto del propietario) |
+| Shield Core: H01 (sesión web en `localStorage`) | Implementado tras `SHIELD_SESION_WEB` (apagada). Encender: decisión sobre Racing web + prueba en staging (`docs/shield/runbook.md` §5) |
+| Shield Core: KMS | Abstracción hecha (ADR-002); falta elegir y contratar proveedor (presupuesto del propietario) |
 | Shield Cloud, SDK, Update Center, Intelligence | Puertas de `cloud-amenazas.md` (Core + infraestructura aislada + revisión independiente + legal) |
 | Rendimiento en infraestructura real (Atlas, Railway, red, volumen) | Staging representativo. Hoy: banco local reproducible, ver `hallazgos-fase-c.md` |
 | Plazo de retención de facturación (`BUSINESS_RETENCION_FACTURACION_DIAS`) | Revisión legal; sin él los cobros no se pueden encender |
