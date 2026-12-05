@@ -17,7 +17,7 @@ SOLO_AUDIO=1 node render.js      # rehace solo el sonido sobre el video ya graba
 ```
 
 Necesita Node, Playwright (Chromium) y ffmpeg con libx264 y libwebp. El render sirve el repositorio por HTTP
-(el film carga Three.js desde `games/studio/lib`, el logotipo desde `public/icons/logo-lurveta.svg` y las capturas).
+(el film carga Three.js desde `marketing/lanzamiento/lib`, el logotipo desde `public/icons/logo-lurveta.svg` y las capturas).
 Vista previa en el navegador: `video.html?t=12.5` o `video.html?play`, servido desde la raíz del repo.
 
 ## Archivos

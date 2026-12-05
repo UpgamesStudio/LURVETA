@@ -189,22 +189,9 @@ const TOMAS = {
     await foto(p, 'd-home');
     await c.close();
   },
-  async studio(b) {
-    const c = await contexto(b, { movil: false, w: 1920, h: 1080, dpr: 1 }), p = await abrir(c, WEB + '/studio/', 9000);
-    await p.keyboard.press('Escape'); await espera(400);
-    await p.evaluate(() => { const d = [...document.querySelectorAll('div,section,dialog')].find(e => /Cómo se usa Lurveta Studio/.test(e.textContent) && e.querySelector('button')); d?.querySelector('button')?.click(); });
-    await espera(1200);
-    await foto(p, 'd-studio');
-    await c.close();
-  },
   async racing(b) {
     const c = await contexto(b, { movil: false, w: 1920, h: 1080, dpr: 1 }), p = await abrir(c, WEB + '/games/monoplaza/', 12000);
     await foto(p, 'd-racing');
-    await c.close();
-  },
-  async upstar(b) {
-    const c = await contexto(b, { movil: false, w: 1920, h: 1080, dpr: 1 }), p = await abrir(c, WEB + '/games/upstar/', 12000);
-    await foto(p, 'd-upstar');
     await c.close();
   },
 };
