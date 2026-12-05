@@ -222,7 +222,7 @@ function iniciarJobsAutomaticos() {
             const usuariosInactivos = await Usuario.find({
                 verificadoNivel: { $lt: 3 }, saldo: { $lte: 0 }, solicitudPagoPendiente: { $ne: true }, listaNegraAdmin: { $ne: true },
                 $or: [{ ultimoLogin: { $lte: hace2Anos } }, { ultimoLogin: { $exists: false }, fecha: { $lte: hace2Anos } }, { ultimoLogin: null, fecha: { $lte: hace2Anos } }]
-            }).select('usuario').lean();
+            }).select('_id usuario').lean();
             if (usuariosInactivos.length === 0) { logger.info('JOB 8 Inactividad: sin usuarios que purgar'); return; }
             const nombres = usuariosInactivos.map(u => u.usuario);
             const [juegosEliminados, usuariosEliminados] = await Promise.all([
@@ -230,6 +230,8 @@ function iniciarJobsAutomaticos() {
                 Usuario.deleteMany({ usuario: { $in: nombres } })
             ]);
             logger.info(`JOB 8 Inactividad: ${usuariosEliminados.deletedCount} cuentas y ${juegosEliminados.deletedCount} juegos eliminados`);
+            // Sus espacios Business (si falla, la reconciliación periódica de Business lo termina)
+            await require('./business').alEliminarCuentas(usuariosInactivos.map(u => u._id)).catch(e => logger.warn(`JOB 8 Business: ${e.message}`));
         } catch (err) { logger.error(`JOB 8 Error: ${err.message}`); }
     }
     setInterval(purgarUsuariosInactivos, 7 * 24 * 60 * 60 * 1000);

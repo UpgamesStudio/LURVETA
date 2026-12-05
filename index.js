@@ -1383,7 +1383,7 @@ const tienda = require('./rutas/tienda').registrar(app, {
 });
 live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', sancionar));
 // Usos extra de los UpCoins: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
-require('./rutas/business').registrar(app, { verificarToken, Usuario, logger });   // Lurveta Business: experiencia Personal/Business (bandera BUSINESS_EXPERIENCE_ENABLED)
+require('./rutas/business').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger });   // Lurveta Business: experiencia Personal/Business (bandera BUSINESS_EXPERIENCE_ENABLED)
 require('./rutas/extrasUC').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, LiveTx: live.LiveTx, Notificacion, logger, olvidarPerfil: live.olvidarPerfil });
 // Lurveta Academy: cursos (650 UC o Premium mensual/anual), aprendizaje, evaluaciones, certificados y tutor NEXUS
 // En producción las URLs firmadas de los archivos apuntan al dominio de la API; en local, al propio servidor.

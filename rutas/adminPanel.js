@@ -109,6 +109,7 @@ function permisoRequerido(method, path) {
     if (/^\/admin\/moderacion/.test(path)) return ['comentarios', 'contenido', 'sanciones'];
     if (/^\/admin\/blogs/.test(path)) return method === 'GET' ? ['revision', 'contenido', 'sanciones'] : ['contenido', 'sanciones'];   // Lurveta Blogs: reportados y suspensiones
     if (/^\/admin\/seguridad/.test(path)) return ['sanciones'];   // incidentes de cero tolerancia (datos personales para autoridades)
+    if (/^\/admin\/business/.test(path)) return method === 'GET' ? ['usuarios', 'sanciones', 'estadisticas'] : ['sanciones'];   // espacios Business: ver / suspender
     if (method === 'DELETE' && /^\/items\//.test(path)) return ['contenido'];
     if (/^\/(admin\/items|items\/|admin\/links)/.test(path)) return ['revision', 'contenido'];
     return ['sistema'];
@@ -127,6 +128,7 @@ function limiteRevision(req) {
 
 // Acciones de un sub-admin que se notifican al dueño
 const SENSIBLES = [
+    [/\/admin\/business\/espacios\/[^/]+\/(suspender|reactivar)/, 'cambió el estado de un espacio Business'],
     [/DELETE \/auth\/users/, 'eliminó una cuenta'], [/DELETE \/admin\/users\/[^/]+\/items/, 'borró todas las publicaciones de un usuario'],
     [/suspender/, 'cambió la suspensión de una cuenta'], [/ajustar-saldo|reset-saldo/, 'ajustó un saldo'], [/usuarios\/[^/]+\/upcoins/, 'ajustó los UpCoins de una cuenta'], [/usuarios\/[^/]+\/premium/, 'cambió el Premium de una cuenta'],
     [/PUT \/admin\/finanzas\/extras/, 'cambió precios o funciones de los extras UC'],
