@@ -1043,7 +1043,7 @@ app.post('/auth/forgot-password', [body('email').isEmail().normalizeEmail(EMAIL_
             return res.json({ success: true, mensaje: 'Si el email está registrado, recibirás un link para restablecer tu contraseña.' });
         const resetToken = crypto.randomBytes(32).toString('hex');
         const codigo = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-        await Usuario.updateOne({ _id: usuario._id }, { $set: { resetPasswordToken: resetToken, resetPasswordExpires: new Date(Date.now() + 60 * 60 * 1000),
+        await Usuario.updateOne({ _id: usuario._id }, { $set: { resetPasswordToken: hashReset(resetToken), resetPasswordExpires: new Date(Date.now() + 60 * 60 * 1000),
             resetCodigoHash: hashCodigo(usuario._id, codigo), resetCodigoExpires: new Date(Date.now() + 15 * 60 * 1000), resetCodigoIntentos: 0 } });
         const resetLink = `${APP_URL}?reset_token=${resetToken}`;
         await sendEmail({ to: email, subject: `🔑 ${codigo} es tu código para restablecer la contraseña de Lurveta`, html: emailResetTemplate(usuario.usuario, resetLink, codigo) });
@@ -1054,6 +1054,13 @@ app.post('/auth/forgot-password', [body('email').isEmail().normalizeEmail(EMAIL_
         res.status(500).json({ success: false, error: 'Error interno' });
     }
 });
+
+// Lurveta Shield: el token del enlace solo se guarda como hash ("h1:" + SHA-256; tiene 256 bits de azar,
+// no necesita sal ni coste). Quien lea la BD no puede restablecer contraseñas. Los enlaces en claro
+// emitidos antes de este cambio siguen valiendo hasta su caducidad (1 h): un hash guardado no se
+// acepta como token porque empieza por "h1:" y el token debe ser hexadecimal puro.
+const hashReset = t => 'h1:' + crypto.createHash('sha256').update(t).digest('hex');
+const tokenResetGuardado = t => /^[a-f0-9]{64}$/.test(t) ? [hashReset(t), t] : [];
 
 // Código de 6 dígitos: se compara su hash (nunca se guarda el código); 5 intentos por código y 20 por IP/hora
 const hashCodigo = (id, codigo) => crypto.createHash('sha256').update(`${id}:${codigo}:${JWT_SECRET}`).digest('hex');
@@ -1073,9 +1080,12 @@ app.post('/auth/reset-codigo', [body('email').isEmail().normalizeEmail(EMAIL_NOR
             const quedan = Math.max(0, 4 - (u.resetCodigoIntentos || 0));
             return res.status(400).json({ ...malo, quedan, error: quedan ? `El código no es correcto. Te quedan ${quedan} intento${quedan === 1 ? '' : 's'}.` : 'Superaste los intentos para este código. Pide uno nuevo.' });
         }
-        // Un solo uso: el código se borra y se entrega el permiso para elegir la contraseña nueva
-        await Usuario.updateOne({ _id: u._id }, { $set: { resetCodigoHash: null, resetCodigoExpires: null, resetCodigoIntentos: 0 } });
-        res.json({ success: true, token: u.resetPasswordToken, usuario: u.usuario });
+        // Un solo uso: el código se borra y se entrega un permiso NUEVO para elegir la contraseña
+        // (en la BD solo está el hash del anterior; el enlace del correo deja de valer)
+        const permiso = crypto.randomBytes(32).toString('hex');
+        const w = await Usuario.updateOne({ _id: u._id, resetCodigoHash: u.resetCodigoHash }, { $set: { resetPasswordToken: hashReset(permiso), resetCodigoHash: null, resetCodigoExpires: null, resetCodigoIntentos: 0 } });
+        if (!w.modifiedCount) return res.status(400).json(malo);
+        res.json({ success: true, token: permiso, usuario: u.usuario });
     } catch (err) {
         logger.error(`Error en reset-codigo: ${err.message}`);
         res.status(500).json({ success: false, error: 'Error interno' });
@@ -1087,12 +1097,13 @@ app.post('/auth/reset-password', [body('token').notEmpty(), body('password').isL
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: 'Token o contraseña inválidos' });
         const { token, password } = req.body;
-        const usuario = await Usuario.findOne({ resetPasswordToken: token, resetPasswordExpires: { $gt: new Date() } });
+        const candidatos = tokenResetGuardado(String(token));
+        const usuario = candidatos.length ? await Usuario.findOne({ resetPasswordToken: { $in: candidatos }, resetPasswordExpires: { $gt: new Date() } }) : null;
         if (!usuario) return res.status(400).json({ success: false, error: 'El link es inválido o ya expiró. Solicita uno nuevo.' });
         // updateOne (no save): una cuenta antigua que no cumpla alguna validación actual no debe quedar sin poder recuperar su contraseña
         const hashed = await bcrypt.hash(password, 10);
         const resultado = await Usuario.updateOne(
-            { _id: usuario._id, resetPasswordToken: token, resetPasswordExpires: { $gt: new Date() } },
+            { _id: usuario._id, resetPasswordToken: usuario.resetPasswordToken, resetPasswordExpires: { $gt: new Date() } },
             { $set: { password: hashed, resetPasswordToken: null, resetPasswordExpires: null, resetCodigoHash: null, resetCodigoExpires: null, resetCodigoIntentos: 0 }, $inc: { sesionVer: 1 } }
         );
         if (!resultado.modifiedCount) return res.status(400).json({ success: false, error: 'El link es inválido o ya expiró. Solicita uno nuevo.' });

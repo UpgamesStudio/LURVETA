@@ -20,6 +20,15 @@
  *  Login: email/usuario + contraseña de la cuenta (+ 2FA si está activo).
  *  ADMIN_PIN (variable de entorno) es la llave maestra de emergencia.
  *
+ *  Lurveta Shield (banderas; sin ellas todo funciona como antes):
+ *    ADMIN_JWT_SECRET            clave propia de las sesiones del panel (≥ 32 caracteres). Al
+ *                                configurarla, las sesiones abiertas caducan y hay que volver a entrar.
+ *    SHIELD_ADMIN_MFA=obligatorio  ninguna cuenta entra al panel sin 2FA activo.
+ *    SHIELD_ADMIN_PIN=legado|2fa|off  'legado': el PIN solo basta (actual); '2fa': PIN + email
+ *                                de una cuenta dueña + su código 2FA (sustituye la contraseña, no el
+ *                                segundo factor); 'off': sin llave maestra. Con MFA obligatorio,
+ *                                'legado' se trata como '2fa'.
+ *
  *  La sesión es un JWT de 8 h; el rol se relee de la BD en cada petición
  *  (caché 15 s). Todo cambio queda en adminlogs (180 días).
  * ══════════════════════════════════════════════════════════════════
@@ -145,7 +154,15 @@ function normalizarPermisos(u) {
 }
 
 function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SECRET, logger, twoFactor, authLimiter }) {
-    const ADMIN_SECRET = JWT_SECRET + '_ADMIN';
+    const ADMIN_SECRET = process.env.ADMIN_JWT_SECRET || JWT_SECRET + '_ADMIN';
+    if (process.env.ADMIN_JWT_SECRET && process.env.ADMIN_JWT_SECRET.length < 32) throw new Error('ADMIN_JWT_SECRET debe tener al menos 32 caracteres');
+    if (!process.env.ADMIN_JWT_SECRET && process.env.NODE_ENV === 'production') logger.warn('[shield] ADMIN_JWT_SECRET no configurado: las sesiones del panel se firman con una clave derivada de JWT_SECRET');
+    const mfaObligatorio = () => process.env.SHIELD_ADMIN_MFA === 'obligatorio';
+    const modoPin = () => {
+        const m = ['legado', '2fa', 'off'].includes(process.env.SHIELD_ADMIN_PIN) ? process.env.SHIELD_ADMIN_PIN : 'legado';
+        return m === 'legado' && mfaObligatorio() ? '2fa' : m;
+    };
+    const verificarJWT = token => jwt.verify(token, ADMIN_SECRET, { algorithms: ['HS256'] });
     const cookies = require('../modulos/cookiesSesion');
     const tokenAdmin = req => {
         if (req.headers['x-admin-token']) return req.headers['x-admin-token'];
@@ -214,9 +231,10 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
     async function sesionDesdeToken(token) {
         if (!token) return { status: 401, error: 'Panel admin: inicia sesión' };
         let p;
-        try { p = jwt.verify(token, ADMIN_SECRET); }
+        try { p = verificarJWT(token); }
         catch (e) { return { status: 401, error: e.name === 'TokenExpiredError' ? 'Sesión admin expirada' : 'Sesión admin inválida' }; }
         if (!p.adm || (p.jti && await Revocada.exists({ _id: p.jti }))) return { status: 401, error: 'Sesión admin cerrada' };
+        if (p.adm === '__pin__' && modoPin() !== 'legado') return { status: 401, error: 'Sesión admin cerrada' };   // sesión de PIN solo vale en modo legado
         if (p.adm === '__pin__') return { admin: { usuario: 'llave-maestra', rol: 'owner', permisos: CLAVES.slice(), jti: p.jti, exp: p.exp } };
         const r = await rolDe(p.adm);
         if (!r) return { status: 401, error: 'Tu cuenta ya no tiene acceso al panel' };
@@ -309,6 +327,8 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             const { email, password, pin, token2fa } = req.body || {};
 
             if (pin) {
+                const modo = modoPin();
+                if (modo === 'off') return res.status(403).json({ success: false, error: 'La llave maestra está desactivada' });
                 const PIN = (process.env.ADMIN_PIN || '').trim();
                 const ok = PIN.length >= 8 && crypto.timingSafeEqual(
                     crypto.createHash('sha256').update(String(pin)).digest(),
@@ -317,8 +337,23 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
                     logger.warn(`Intento de PIN admin fallido - IP: ${ip}`);
                     return res.status(401).json({ success: false, error: PIN ? 'PIN incorrecto' : 'La llave maestra no está configurada (ADMIN_PIN)' });
                 }
-                registrarLog({ admin: 'llave-maestra', rol: 'owner', accion: 'LOGIN pin', estado: 200, ip });
-                return res.json({ success: true, ...entregarAdmin(req, res, firmarSesion({ usuario: '__pin__', rol: 'owner' })), admin: infoAdmin({ usuario: 'llave-maestra', rol: 'owner', permisos: CLAVES }) });
+                if (modo === 'legado') {
+                    registrarLog({ admin: 'llave-maestra', rol: 'owner', accion: 'LOGIN pin', estado: 200, ip });
+                    return res.json({ success: true, ...entregarAdmin(req, res, firmarSesion({ usuario: '__pin__', rol: 'owner' })), admin: infoAdmin({ usuario: 'llave-maestra', rol: 'owner', permisos: CLAVES }) });
+                }
+                // '2fa': el PIN sustituye la contraseña de una cuenta dueña, nunca su segundo factor.
+                // Un único mensaje para todo fallo: no revela qué cuentas existen ni cuáles tienen 2FA.
+                const malo = () => { logger.warn(`[shield] llave maestra rechazada en el segundo paso - IP: ${ip}`); return res.status(401).json({ success: false, error: 'Llave maestra: escribe el email de una cuenta dueña y su código 2FA', require2FA: true }); };
+                const correo = String(email || '').toLowerCase().trim();
+                if (!esOwnerEmail(correo) || typeof token2fa !== 'string' || !token2fa.trim()) return malo();
+                const dueno = await Usuario.findOne({ email: correo }).select('usuario').lean();
+                if (!dueno || !(await twoFactor.tieneActivo(dueno.usuario)) || !(await twoFactor.verificar(dueno.usuario, token2fa.slice(0, 16))).ok) return malo();
+                olvidarRol(dueno.usuario);
+                const adm = await rolDe(dueno.usuario);
+                if (!adm || adm.rol !== 'owner') return malo();
+                registrarLog({ admin: adm.usuario, rol: 'owner', accion: 'LOGIN pin+2fa', estado: 200, ip });
+                logger.warn(`[shield] ALERTA: acceso al panel con la llave maestra (+2FA) como @${adm.usuario} - IP: ${ip}`);
+                return res.json({ success: true, ...entregarAdmin(req, res, firmarSesion(adm)), admin: infoAdmin(adm) });
             }
 
             const id = String(email || '').toLowerCase().trim();
@@ -335,7 +370,13 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
                 registrarLog({ admin: u.usuario, rol: '', accion: 'LOGIN denegado', detalle: adm?.bloqueo || 'sin rol', estado: 403, ip });
                 return res.status(403).json({ success: false, error: adm?.bloqueo || 'Tu cuenta no tiene acceso al panel de administración' });
             }
-            if (await twoFactor.tieneActivo(u.usuario)) {
+            const con2fa = await twoFactor.tieneActivo(u.usuario);
+            if (!con2fa && mfaObligatorio()) {
+                registrarLog({ admin: adm.usuario, rol: adm.rol, accion: 'LOGIN denegado', detalle: 'sin 2FA', estado: 403, ip });
+                return res.status(403).json({ success: false, code: 'ADMIN_MFA_REQUERIDO', error: 'El panel exige verificación en dos pasos: actívala en los ajustes de tu cuenta y vuelve a entrar' });
+            }
+            if (!con2fa) logger.warn(`[shield] @${adm.usuario} (${adm.rol}) entró al panel sin 2FA`);
+            if (con2fa) {
                 if (!token2fa) return res.status(401).json({ success: false, error: 'Escribe tu código 2FA', require2FA: true });
                 const chk = await twoFactor.verificar(u.usuario, token2fa);
                 if (!chk.ok) return res.status(401).json({ success: false, error: chk.error || 'Código 2FA incorrecto', require2FA: true });
@@ -364,7 +405,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
     app.post('/admin/auth/logout', async (req, res) => {
         let p;
         if (cookies.solicita(req) && cookies.leer(req, 'admin') && !tokenAdmin(req)) return res.status(409).json({ success: false, error: 'La sesión de esta pestaña cambió; vuelve a entrar' });
-        try { p = jwt.verify(tokenAdmin(req) || '', ADMIN_SECRET); } catch (_) { if (cookies.solicita(req)) cookies.borrar(req, res, 'admin'); return res.json({ success: true, message: 'Sesión cerrada' }); }
+        try { p = verificarJWT(tokenAdmin(req) || ''); } catch (_) { if (cookies.solicita(req)) cookies.borrar(req, res, 'admin'); return res.json({ success: true, message: 'Sesión cerrada' }); }
         try {
             if (p.jti) await Revocada.updateOne({ _id: p.jti }, { $setOnInsert: { expira: new Date(p.exp * 1000) } }, { upsert: true });
             registrarLog({ admin: p.adm === '__pin__' ? 'llave-maestra' : p.adm, rol: p.rol, accion: 'LOGOUT', estado: 200, ip: req.ip });
