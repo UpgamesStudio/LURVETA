@@ -67,7 +67,9 @@ jobs:
 
   revision-dependencias:
     name: Revisión de dependencias del PR
-    if: github.event_name == 'pull_request'
+    # Requiere «Dependency graph» activado en Settings → Security (decisión del propietario; hoy apagado).
+    # Al activarlo, crear la variable de repositorio DEPENDENCY_GRAPH=1. Mientras tanto npm audit cubre lo conocido.
+    if: github.event_name == 'pull_request' && vars.DEPENDENCY_GRAPH == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
