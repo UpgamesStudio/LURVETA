@@ -717,6 +717,9 @@ const UsuarioSchema = new mongoose.Schema({
     adminPausado:  { type: Boolean, default: false },
     adminHasta:    { type: Date, default: null },   // acceso temporal
     adminSesionVer:{ type: Number, default: 0 },    // +1 = cierra todas sus sesiones del panel
+    // Lurveta Business: experiencia de interfaz elegida (rutas/business.js). Ausente = nunca eligió → Personal.
+    // No concede capacidades, planes ni permisos.
+    experiencia: { modo: { type: String, enum: ['personal', 'business'] }, version: Number, actualizado: Date },
     // Qué avisos push quiere recibir en el móvil (Revisión/Equipo se envían siempre)
     notifPrefs: {
         publicaciones: { type: Boolean, default: true },   // creadores que sigo publican algo
@@ -1380,6 +1383,7 @@ const tienda = require('./rutas/tienda').registrar(app, {
 });
 live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', sancionar));
 // Usos extra de los UpCoins: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
+require('./rutas/business').registrar(app, { verificarToken, Usuario, logger });   // Lurveta Business: experiencia Personal/Business (bandera BUSINESS_EXPERIENCE_ENABLED)
 require('./rutas/extrasUC').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, LiveTx: live.LiveTx, Notificacion, logger, olvidarPerfil: live.olvidarPerfil });
 // Lurveta Academy: cursos (650 UC o Premium mensual/anual), aprendizaje, evaluaciones, certificados y tutor NEXUS
 // En producción las URLs firmadas de los archivos apuntan al dominio de la API; en local, al propio servidor.
