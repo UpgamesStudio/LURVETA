@@ -63,7 +63,7 @@ async function servidor(uri, extra = {}) {
     await p.selectOption('select[name="actividad"]', 'desarrollador');
     await foto(p, 'business-movil-oscuro');
     await p.click('.lvb-pri');
-    await p.waitForFunction(() => document.documentElement.dataset.experiencia === 'business');
+    await p.waitForSelector('html[data-experiencia="business"]', { state: 'attached' });   // sin waitForFunction: el CSP del sitio prohíbe eval
     C.prueba('guardar cierra el diálogo y refleja Business', !(await p.isVisible('dialog.lvb-dlg[open]')));
     const yo = await U.findOne({ usuario: 'ana' });
     const ws = await cli.db('upgames').collection('business_workspaces').findOne({ duenoId: yo._id });
@@ -74,7 +74,7 @@ async function servidor(uri, extra = {}) {
     await p.check('input[value="personal"]');
     C.prueba('volver a Personal avisa que el espacio se conserva', /se conserva/.test(await p.textContent('#lvb-nota')));
     await p.click('.lvb-pri');
-    await p.waitForFunction(() => document.documentElement.dataset.experiencia === 'personal');
+    await p.waitForSelector('html[data-experiencia="personal"]', { state: 'attached' });   // sin waitForFunction: el CSP del sitio prohíbe eval
     C.prueba('Personal guardado y el espacio sigue', (await U.findOne({ usuario: 'ana' })).experiencia.modo === 'personal' && await cli.db('upgames').collection('business_workspaces').countDocuments() === 1);
     await ctx.close();
 
