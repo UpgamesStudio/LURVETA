@@ -1,0 +1,43 @@
+# Catálogo y costes — Lurveta Business
+
+> **Borrador. Nada de este documento está aprobado ni activo.** No hay cobros, planes ni límites Business en
+> el código. Los precios vigentes no cambian.
+
+## Catálogo vigente (fuente: `rutas/tienda.js`, sin cambios)
+| Producto | Producción hoy | Con `ACADEMY_PRECIOS=1` (no activo en producción) |
+|---|---|---|
+| Premium 30 días | US$4,99 · 250 UC · regalo 100 UC | US$9,99 · 500 UC · incluye Academy |
+| Premium 1 año | US$39,99 · 2000 UC · regalo 1250 UC | US$59,99 · 3000 UC · incluye Academy |
+| Premium 7 días | — | US$1,99 · 100 UC |
+| Paquetes UpCoins, Impulso, IA, acceso a juegos | Sin cambios | Sin cambios |
+
+Reglas que Business **no** toca: valor de la UpCoin (`L.MONEDA_USD`), reparto (`REPARTO`), UpCoins compradas y
+de suscripción no retirables, retirables solo las ganadas por publicidad, beneficios ya comprados.
+
+## Propuesta Business (pendiente de decisión del propietario)
+| Plan | Precio propuesto | Qué incluiría | Estado |
+|---|---|---|---|
+| Free | US$0 | Espacio Business, perfil profesional, herramientas actuales de creador | Implementable sin cobro |
+| Developer | US$4,99/mes | Proyectos Shield Cloud de prueba, límites bajos | Bloqueado: requiere Cloud |
+| Professional | US$14,99/mes | Más proyectos/peticiones, analítica avanzada | Bloqueado: requiere Cloud y Fase 3 |
+| Business | US$39,99/mes | Equipos, auditoría, soporte | Bloqueado: requiere equipos, Cloud y legal |
+
+Decisiones abiertas para el propietario: ¿Business Free sustituye o convive con Premium para creadores?
+¿Los planes Business se pagan en dinero, en UpCoins o en ambos? (si se paga en UC, aplica la regla de no
+retirables). ¿Se cobra por workspace o por persona? Mientras no se decida, la Fase 3 usará catálogo en
+configuración **desactivada**.
+
+## Modelo de costes (hipótesis, sin datos de facturación reales)
+No tengo acceso a las facturas de Railway, MongoDB Atlas ni Cloudinary, así que no doy cifras. Variables que
+el propietario debe rellenar antes de fijar precios:
+
+| Variable | Fuente para medirla |
+|---|---|
+| Coste fijo mensual del servicio Cloud aislado (proceso + BD + KMS) | Presupuesto de Railway/Atlas/KMS elegido |
+| Coste por 1 M de operaciones cifrar/descifrar (CPU + KMS) | Banco de pruebas con `scripts/shield/` en staging |
+| Almacenamiento por proyecto | Tamaño medio de sobre `sh1` × registros |
+| Comisión del medio de pago | Contratos PayPal / Mercado Pago vigentes |
+| Soporte y auditoría externa | Cotizaciones |
+
+Regla de decisión propuesta: un plan solo se activa si `precio − comisión ≥ 1,5 × coste variable al límite del
+plan` y el coste fijo queda cubierto con un número de clientes que el propietario considere alcanzable.
