@@ -4757,6 +4757,8 @@ async function pfLogout() {
     okDanger: true
   });
   if(!ok) return;
+  // Sesión de cookie (Shield H01): primero se revoca en el servidor; si no se puede, no se finge el cierre
+  if (window.UG_SESION && !(await window.UG_SESION.cerrar(API_URL, LS.get('token')))) { toast('No se pudo cerrar la sesión en el servidor. Reintenta.'); return; }
   ugCerrarSesionLocal();
   toast('👋 Sesión cerrada');
   // replace() elimina biblioteca.html del historial — el botón "atrás" no puede regresar

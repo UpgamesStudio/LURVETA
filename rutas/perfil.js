@@ -2,7 +2,9 @@ const cookieSesion = require('../modulos/cookiesSesion');
 function entregarSesion(req, res, token, campo) {
     if (!cookieSesion.solicita(req)) return { [campo]: token };
     cookieSesion.escribir(req, res, 'web', token, 24 * 3600);
-    return { sesionCookie: true };
+    // Marcador no autenticante (Shield H01): el cliente lo guarda en lugar del token y el interceptor usa la cookie
+    const id = require('jsonwebtoken').decode(token).jti;
+    return { sesionCookie: true, sesionId: id, [campo]: 'cookie:' + id };
 }
 /**
  * Perfil: datos, seguidores, ajustes y subida directa a Cloudinary

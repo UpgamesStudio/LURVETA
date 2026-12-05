@@ -108,8 +108,18 @@ function registrar(app, server, deps) {
         maxHttpBufferSize: 64 * 1024,     // SDP/ICE caben de sobra; nada de archivos
     });
 
+    // Token del handshake: Bearer en auth.token (apps y web sin cookie) o, en la web con sesión HttpOnly
+    // (Shield H01), la cookie del handshake si coincide con la sesión que dice tener el cliente (auth.sesion).
+    const tokenSocket = socket => {
+        const a = socket.handshake.auth || {};
+        if (typeof a.token === 'string' && a.token) return a.token;
+        if (typeof a.sesion !== 'string' || !/^[a-f0-9]{32}$/.test(a.sesion)) return undefined;
+        const t = require('../modulos/cookiesSesion').leerSocket(socket.request, config.ALLOWED_ORIGINS);
+        return t && require('jsonwebtoken').decode(t)?.jti === a.sesion ? t : undefined;
+    };
     io.use(async (socket, next) => {
-        const { datos } = await validarSesion(socket.handshake.auth?.token);
+        socket.data.token = tokenSocket(socket);
+        const { datos } = await validarSesion(socket.data.token);
         socket.data.usuario = datos?.usuario || null;
         next();
     });
@@ -228,7 +238,7 @@ function registrar(app, server, deps) {
         const yo = () => socket.data.usuario;
         socket.data.lives = new Set();
         if (yo()) {
-            const token = socket.handshake.auth.token;
+            const token = socket.data.token;
             let comprobacion;
             const comprobar = () => {
                 comprobacion ??= validarSesion(token).finally(() => { comprobacion = undefined; });

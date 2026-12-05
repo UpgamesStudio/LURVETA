@@ -854,7 +854,13 @@ const validarSesion = require('./modulos/sesiones').crear({
     estaSuspendido: usuario => adminPanel.estaSuspendido(usuario),
 });
 function tokenDePeticion(req) {
-    return /^Bearer (\S+)$/i.exec(req.headers.authorization || '')?.[1] || (cookiesSesion.solicita(req) ? cookiesSesion.leer(req, 'web') : undefined);
+    const bearer = /^Bearer (\S+)$/i.exec(req.headers.authorization || '')?.[1];
+    if (bearer) return bearer;
+    if (!cookiesSesion.solicita(req)) return undefined;
+    // Shield H01: el cliente web dice qué sesión cree tener; si la cookie es de otra, no hay sesión
+    const token = cookiesSesion.leer(req, 'web'), esperado = req.get('x-lurveta-session-id');
+    if (token && esperado && jwt.decode(token)?.jti !== esperado) return undefined;
+    return token;
 }
 
 // ========== MIDDLEWARE JWT ==========
