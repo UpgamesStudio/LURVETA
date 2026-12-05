@@ -347,7 +347,6 @@ const cargasJSON = [
     ['POST', /^\/chat\/imagen\/?$/i, express.json({ limit: '6mb' })],
     ['POST', /^\/grupos\/[^/]+\/mensajes\/?$/i, express.json({ limit: '5mb' })],
     ['POST', /^\/stories\/crear\/?$/i, express.json({ limit: '25mb' })],
-    ['POST', /^\/studio\/ia3d\/?$/i, express.json({ limit: '25mb' })],
 ];
 // Lurveta Academy (panel): importación JSON grande, sesiones y archivos en bruto. Su ruta lee el cuerpo
 // DESPUÉS de comprobar la sesión del panel (rutas/adminAcademy.js), con su propio límite.
@@ -1359,11 +1358,7 @@ const live = require('./rutas/live').registrar(app, server, {
 });
 // Lurveta RACING (games/monoplaza): mejoras y cosméticos con UpCoins y salas multijugador (Socket.IO /apexgp)
 require('./rutas/apexgp').registrar(app, { verificarToken, Usuario, LiveTx: live.LiveTx, io: live.io, logger, JWT_SECRET, estaSuspendido: u => adminPanel.estaSuspendido(u) });
-// Lurveta Studio: IA en la nube (fotos → modelo 3D completo con TRELLIS; necesita HF_TOKEN)
-require('./rutas/studio').registrar(app, { verificarToken, logger });
 
-// UPSTAR (games/upstar): descubrimientos, bases, partida en la nube y jugadores en el sector (Socket.IO /upstar)
-require('./rutas/upstar').registrar(app, { verificarToken, io: live.io, logger, JWT_SECRET, estaSuspendido: u => adminPanel.estaSuspendido(u) });
 // Acceso directo: saltarse la página puente solo con Premium (ya no se vende por publicación)
 const mercadoPago = require('./modulos/mercadopago').crear();
 const accesoDirecto = require('./rutas/accesoDirecto').registrar(app, { verificarToken, Juego, Usuario, LiveTx: live.LiveTx, logger });
