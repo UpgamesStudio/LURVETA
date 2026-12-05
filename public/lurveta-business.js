@@ -56,20 +56,24 @@
   /** Única puerta para cambiar el estado: viene del servidor (aquí o en otra pestaña). */
   function aplicar(e, { difundir = false } = {}) {
     if (!e || !('modo' in e)) return;
-    estado = { modo: e.modo, workspace: e.workspace || null };
+    estado = { modo: e.modo, rev: e.rev || 0, workspace: e.workspace || null, espacios: e.espacios || [], invitaciones: e.invitaciones || 0 };
     leidoEn = Date.now();
     document.documentElement.dataset.experiencia = estado.modo || 'personal';   // gancho de estilo; no es un permiso
     const sub = document.getElementById('lvb-menu-modo');
     if (sub) sub.textContent = NOMBRES[estado.modo] || 'Personal';
     const panel = document.getElementById('lvb-menu-panel');
-    if (panel) panel.style.display = estado.modo === 'business' && estado.workspace ? '' : 'none';   // .pf-menu button fija display: [hidden] no basta
+    // Panel: en Business con espacio propio, o si eres miembro de algún espacio o tienes invitaciones
+    const conPanel = (estado.modo === 'business' && estado.workspace) || estado.espacios.some(x => x.rol !== 'propietario') || estado.invitaciones > 0;
+    if (panel) panel.style.display = conPanel ? '' : 'none';   // .pf-menu button fija display: [hidden] no basta
+    const nota = document.getElementById('lvb-menu-panel-nota');
+    if (nota) nota.textContent = estado.invitaciones > 0 ? `${estado.invitaciones} invitación(es) pendiente(s)` : 'Proyectos, equipo y analítica';
     if (difundir && canal) try { canal.postMessage(estado); } catch (_) {}
     oyentes.forEach(f => { try { f(estado); } catch (_) {} });
   }
 
-  async function releer() {
+  async function releer({ difundir = false } = {}) {
     const r = await api('/business/me');
-    if (r.ok && 'modo' in r.d) aplicar(r.d);
+    if (r.ok && 'modo' in r.d) aplicar(r.d, { difundir });
     return r;
   }
 
@@ -83,7 +87,7 @@
     const a = document.createElement('button');
     a.type = 'button'; a.id = 'lvb-menu-panel'; a.setAttribute('role', 'menuitem'); a.style.display = 'none';
     a.addEventListener('click', () => { location.href = PANEL; });
-    a.innerHTML = '<ion-icon name="briefcase-outline"></ion-icon><span><b>Panel Business</b><small>Proyectos, analítica y espacio</small></span>';
+    a.innerHTML = '<ion-icon name="briefcase-outline"></ion-icon><span><b>Panel Business</b><small id="lvb-menu-panel-nota">Proyectos, equipo y analítica</small></span>';
     const antes = menu.querySelector('.peligro') || null;
     menu.insertBefore(b, antes); menu.insertBefore(a, antes);
     aplicar(estado);
@@ -139,7 +143,8 @@
     if (btn.getAttribute('aria-busy') === 'true') return;   // doble clic: una sola petición
     err.hidden = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Guardando…';
     try {
-      const r = await api('/business/me/experience', { method: 'PATCH', body: { modo, nombre: f.nombre.value, actividad: f.actividad.value } });
+      const r = await api('/business/me/experience', { method: 'PATCH', body: { modo, rev: estado ? estado.rev : undefined, nombre: f.nombre.value, actividad: f.actividad.value } });
+      if (r.status === 409 && r.d.code === 'CONFLICTO_MODO' && r.d.actual) { aplicar(r.d.actual, { difundir: true }); pintarNota(); throw new Error(r.d.error + '. Revisa la opción y vuelve a guardar.'); }
       if (!r.ok) {
         // Sin respuesta no sabemos si se guardó: se relee del servidor antes de mostrar el error
         if (r.status === 0) { const v = await releer(); if (v.ok && v.d.modo === modo) { aplicar(v.d, { difundir: true }); dlg.close(); return; } }
@@ -170,7 +175,7 @@
   // Otras pestañas: aplican lo que el servidor respondió allí. Al volver a esta, se relee (máx. cada 30 s).
   if (canal) canal.onmessage = ev => aplicar(ev.data);
   document.addEventListener('visibilitychange', () => { if (estado && document.visibilityState === 'visible' && Date.now() - leidoEn > 30000) releer(); });
-  window.addEventListener('storage', ev => { if (ev.key === 'token' && estado) { if (ev.newValue) releer(); else aplicar({ modo: null, workspace: null }); } });   // entrar/salir en otra pestaña
+  window.addEventListener('storage', ev => { if (ev.key === 'token' && estado) { if (ev.newValue) releer(); else aplicar({ modo: null, workspace: null, espacios: [], invitaciones: 0 }); } });   // entrar/salir en otra pestaña
 
   async function iniciar() {
     if (document.body && document.body.dataset.lvbSinSelector === '1') return;   // el panel gestiona su propia carga

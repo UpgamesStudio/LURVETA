@@ -18,9 +18,9 @@
   <link rel="stylesheet" href="/public/lurveta-one.css?v=3">
   <script src="/public/lurveta-one.js?v=2"></script>
   <link rel="stylesheet" id="lvb-css" href="/public/lurveta-business.css?v=2">
-  <link rel="stylesheet" href="/public/lurveta-business-panel.css?v=1">
-  <script src="/public/lurveta-business.js?v=2" defer></script>
-  <script src="/public/lurveta-business-panel.js?v=1" defer></script>
+  <link rel="stylesheet" href="/public/lurveta-business-panel.css?v=3">
+  <script src="/public/lurveta-business.js?v=3" defer></script>
+  <script src="/public/lurveta-business-panel.js?v=2" defer></script>
 </head>
 <body data-lv-page="business" data-lvb-sin-selector="1">
   <a class="lvp-saltar" href="#lvp-main">Saltar al contenido</a>
@@ -33,16 +33,12 @@
       <b>Business</b>
       <span id="lvp-ws-nombre" class="lvp-ws-nombre"></span>
     </div>
+    <select id="lvp-ws-sel" class="lvp-ws-sel" aria-label="Espacio" hidden></select>
     <button type="button" class="lvp-cambiar" id="lvp-cambiar">Cambiar a Personal</button>
   </header>
 
-  <nav class="lvp-tabs" id="lvp-tabs" aria-label="Secciones del panel" hidden>
-    <button type="button" data-sec="resumen" aria-current="page">Resumen</button>
-    <button type="button" data-sec="proyectos">Proyectos</button>
-    <button type="button" data-sec="analitica">Analítica</button>
-    <button type="button" data-sec="espacio">Espacio</button>
-    <button type="button" data-sec="seguridad">Seguridad</button>
-  </nav>
+  <!-- Las secciones dependen de los permisos de tu rol en el espacio (las pinta lurveta-business-panel.js) -->
+  <nav class="lvp-tabs" id="lvp-tabs" aria-label="Secciones del panel" hidden></nav>
 
   <main id="lvp-main" class="lvp-main" tabindex="-1" aria-live="polite">
     <div class="lvp-cargando" id="lvp-cargando"><span class="lvp-spin" aria-hidden="true"></span> Cargando tu panel…</div>
