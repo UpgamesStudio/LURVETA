@@ -1470,7 +1470,9 @@ process.on('SIGINT', () => apagar('SIGINT'));
 
 // ========== INICIAR SERVIDOR ==========
 const PORT = config.PORT;
-server.listen(PORT, () => {
+// Shield con KMS (SHIELD_KMS): no se atiende ninguna petición hasta desenvolver las claves; si falla, no arranca.
+// Sin KMS (lo normal hoy) arranca igual que antes.
+((process.env.SHIELD_KMS || 'ninguno') !== 'ninguno' ? require('./modulos/shield/cripto').iniciar() : Promise.resolve()).then(() => server.listen(PORT, () => {
     logger.info(`SERVIDOR CORRIENDO EN PUERTO ${PORT}`);
     logger.info(`Endpoint: http://localhost:${PORT}`);
     logger.info(`Sistema de Economía: ACTIVO | el creador gana US$${(CPM_VALUE * AUTHOR_PERCENTAGE).toFixed(2)} (${Math.round(CPM_VALUE * AUTHOR_PERCENTAGE / 0.02)} UC) por 1.000 visualizaciones de publicidad`);
@@ -1489,7 +1491,7 @@ server.listen(PORT, () => {
     // nunca se dispararía: índices y jobs (verificación, links caídos…) no correrían.
     if (mongoose.connection.readyState === 1) alConectar();
     else mongoose.connection.once('open', alConectar);
-});
+}), e => { logger.error(`[shield] arranque con KMS: ${e.message}`); process.exit(1); });
 
 /**
  * Garantiza nombres y emails únicos a nivel de base de datos. Si ya existen
