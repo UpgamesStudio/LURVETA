@@ -74,14 +74,13 @@ const cifrarTodo = (texto, trozos = 7) => { const c = R.cifrador(FRASE); const o
         assert.equal((await pedir({ frase: FRASE })).status, 429, 'el límite de frecuencia sigue');
 
         // Restauración con la herramienta (frase por entorno) y comparación exacta tras importar
-        fs.writeFileSync(path.join(tmp, 'r.lrvb'), archivo);
-        const herr = (args, frase) => spawnSync('node', [path.join(__dirname, '../scripts/shield/respaldo-descifrar.js'), ...args], { env: { ...process.env, RESPALDO_FRASE: frase }, encoding: 'utf8' });
-        const malo = herr([path.join(tmp, 'r.lrvb'), path.join(tmp, 'malo.json')], 'otra frase equivocada');
+        // El archivo descargado va por la entrada estándar («-»): la prueba no escribe a disco datos de red
+        const herr = (salida, frase, entrada = archivo) => spawnSync('node', [path.join(__dirname, '../scripts/shield/respaldo-descifrar.js'), '-', path.join(tmp, salida)], { input: entrada, env: { ...process.env, RESPALDO_FRASE: frase }, encoding: 'utf8' });
+        const malo = herr('malo.json', 'otra frase equivocada');
         assert.notEqual(malo.status, 0); assert.ok(!fs.existsSync(path.join(tmp, 'malo.json')), 'frase errónea: no escribe salida');
-        fs.writeFileSync(path.join(tmp, 'corto.lrvb'), archivo.subarray(0, archivo.length - 30));
-        assert.notEqual(herr([path.join(tmp, 'corto.lrvb'), path.join(tmp, 'corto.json')], FRASE).status, 0);
+        assert.notEqual(herr('corto.json', FRASE, archivo.subarray(0, archivo.length - 30)).status, 0);
         assert.ok(!fs.existsSync(path.join(tmp, 'corto.json')), 'cortado: no escribe salida');
-        const bien = herr([path.join(tmp, 'r.lrvb'), path.join(tmp, 'r.json')], FRASE);
+        const bien = herr('r.json', FRASE);
         assert.equal(bien.status, 0, bien.stderr);
         assert.ok(!bien.stderr.includes(FRASE));
         const o = EJSON.parse(fs.readFileSync(path.join(tmp, 'r.json'), 'utf8'), { relaxed: false });
