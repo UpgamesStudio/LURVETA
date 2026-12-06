@@ -189,7 +189,7 @@ const MENSAJE_LIMITE = { proyectos: 'Llegaste al máximo de proyectos de tu plan
 async function reservar(w, recurso, n = 1) {
     const { limites } = await capacidades(w);
     const lim = limites[recurso];
-    const r = await Workspace.updateOne({ _id: w._id, estado: 'activo', [`uso.${recurso}`]: { $lte: lim - n } }, { $inc: { [`uso.${recurso}`]: n }, $set: { usoAt: new Date() } }, { timestamps: false });
+    const r = await Workspace.updateOne({ _id: w._id, estado: 'activo', [`uso.${recurso}`]: { $lte: lim - n } }, { $inc: { [`uso.${recurso}`]: n, usoRev: 1 }, $set: { usoAt: new Date() } }, { timestamps: false });
     if (r.modifiedCount) return;
     const actual = await Workspace.findById(w._id).select('estado').lean();
     if (!actual || actual.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'El espacio no está activo; no se pueden hacer cambios');
@@ -198,11 +198,11 @@ async function reservar(w, recurso, n = 1) {
 
 /** Suma sin comprobar el límite: solo para intercambios que el mismo flujo devuelve (transferencia de propiedad). */
 async function sumar(wsId, recurso, n = 1) {
-    await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $exists: true } }, { $inc: { [`uso.${recurso}`]: n }, $set: { usoAt: new Date() } }, { timestamps: false });
+    await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $exists: true } }, { $inc: { [`uso.${recurso}`]: n, usoRev: 1 }, $set: { usoAt: new Date() } }, { timestamps: false });
 }
 
 async function liberar(wsId, recurso, n = 1) {
-    if (n > 0) await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $gte: n } }, { $inc: { [`uso.${recurso}`]: -n }, $set: { usoAt: new Date() } }, { timestamps: false });
+    if (n > 0) await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $gte: n } }, { $inc: { [`uso.${recurso}`]: -n, usoRev: 1 }, $set: { usoAt: new Date() } }, { timestamps: false });
 }
 
 /**
@@ -215,10 +215,11 @@ async function liberar(wsId, recurso, n = 1) {
  * Idempotente: una segunda pasada no encuentra diferencias.
  */
 async function recalcularUso(w, { quieto = 5 * 60e3 } = {}) {
-    const fresco = await Workspace.findById(w._id).select('uso usoAt').lean();
-    if (!fresco?.uso) return false;
+    const fresco = await Workspace.findById(w._id).select('uso usoAt usoRev transferenciaLimpieza').lean();
+    if (!fresco?.uso || fresco.transferenciaLimpieza?.a) return false;
     const real = await contarReal(w._id);
-    const sube = {}, baja = {}, fSube = { _id: w._id }, fBaja = { _id: w._id, $or: [{ usoAt: { $exists: false } }, { usoAt: { $lte: new Date(Date.now() - quieto) } }] };
+    const guarda = { _id: w._id, usoRev: fresco.usoRev ?? null, 'transferenciaLimpieza.a': { $exists: false } };
+    const sube = {}, baja = {}, fSube = { ...guarda }, fBaja = { ...guarda, $or: [{ usoAt: { $exists: false } }, { usoAt: { $lte: new Date(Date.now() - quieto) } }] };
     for (const r of RECURSOS) {
         const v = fresco.uso[r];
         if (!Number.isInteger(v) || v === real[r]) continue;
@@ -226,8 +227,8 @@ async function recalcularUso(w, { quieto = 5 * 60e3 } = {}) {
         else { baja[`uso.${r}`] = real[r]; fBaja[`uso.${r}`] = v; }
     }
     let cambio = false;
-    if (Object.keys(sube).length) cambio = (await Workspace.updateOne(fSube, { $set: { ...sube, usoAt: new Date() } }, { timestamps: false })).modifiedCount > 0 || cambio;
-    if (Object.keys(baja).length) cambio = (await Workspace.updateOne(fBaja, { $set: baja }, { timestamps: false })).modifiedCount > 0 || cambio;
+    if (Object.keys(sube).length) cambio = (await Workspace.updateOne(fSube, { $set: { ...sube, usoAt: new Date() }, $inc: { usoRev: 1 } }, { timestamps: false })).modifiedCount > 0 || cambio;
+    if (Object.keys(baja).length) cambio = (await Workspace.updateOne(fBaja, { $set: baja, $inc: { usoRev: 1 } }, { timestamps: false })).modifiedCount > 0 || cambio;
     return cambio;
 }
 
