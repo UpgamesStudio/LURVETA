@@ -113,7 +113,6 @@ async function contexto(wsId, u) {
     if (!esId('ws', wsId)) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
     let w = await Workspace.findOne({ _id: wsId, estado: { $ne: 'eliminando' } }).lean();
     if (!w) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
-    if (w.transferenciaLimpieza?.a) w = await recuperarAlLeer(w);
     let rol = null, miembro = null;
     if (String(w.duenoId) === String(u._id)) rol = 'propietario';
     else {
@@ -122,6 +121,15 @@ async function contexto(wsId, u) {
     }
     if (!rol) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
     if (w.estado === 'suspendido') throw new ErrorNegocio(403, 'SUSPENDIDO', 'Este espacio Business está suspendido');
+    // Solo una cuenta autorizada puede disparar recuperación. Revalidar identidad después de cualquier escritura.
+    if (w.transferenciaLimpieza?.a) {
+        w = await recuperarAlLeer(w);
+        if (!w) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
+        if (String(w.duenoId) === String(u._id)) { rol = 'propietario'; miembro = null; }
+        else { miembro = await Miembro.findOne({ workspaceId: w._id, usuarioId: u._id, estado: 'activo' }).lean(); rol = miembro?.rol || null; }
+        if (!rol) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
+        if (w.estado === 'suspendido') throw new ErrorNegocio(403, 'SUSPENDIDO', 'Este espacio Business está suspendido');
+    }
     // Transferencia aceptada cuya limpieza no terminó: se puede consultar; las escrituras esperan (exigir/quitar)
     return { w, u, rol, miembro, finalizando: !!w.transferenciaLimpieza?.a, puede: p => tiene(rol, p) };
 }
@@ -135,8 +143,8 @@ async function recuperarAlLeer(w) {
     if (ultimoIntento.size > 1000) ultimoIntento.clear();
     ultimoIntento.set(w._id, Date.now());
     try { await finalizarLimpiezaTransferencia(w._id); ultimoIntento.delete(w._id); }
-    catch (e) { console.warn(`[business] transferencia ${w._id}: limpieza pendiente (${e.code || e.name})`); return w; }
-    return (await Workspace.findOne({ _id: w._id, estado: { $ne: 'eliminando' } }).lean()) || w;
+    catch (e) { console.warn(`[business] transferencia ${w._id}: limpieza pendiente (${e.code || e.name})`); }
+    return await Workspace.findOne({ _id: w._id, estado: { $ne: 'eliminando' } }).lean();
 }
 
 /** Exige un permiso; las escrituras además exigen el espacio activo (desactivado = solo lectura). */
@@ -257,14 +265,15 @@ async function invitar(ctx, { usuario, rol }) {
     const dia = await tomarCupoInvitacion(ctx.w._id);
     let m;
     try {
-        // Invitación vencida de antes: se libera su plaza y se reemplaza
-        const vieja = await Miembro.findOneAndDelete({ workspaceId: ctx.w._id, usuarioId: t._id, estado: 'invitado', expira: { $lte: new Date() } }).lean();
-        if (vieja) await P.liberar(ctx.w._id, 'miembros');
-        await P.reservar(ctx.w, 'miembros');
+        const { limites } = await P.capacidades(ctx.w);
         try {
-            m = await Miembro.create({ workspaceId: ctx.w._id, usuarioId: t._id, rol, estado: 'invitado', invitadoPor: ctx.u._id, expira: new Date(Date.now() + DIAS_INVITACION * 864e5) });
+            m = await B.transaccion(async session => {
+                const vieja = await Miembro.findOneAndDelete({ workspaceId: ctx.w._id, usuarioId: t._id, estado: 'invitado', expira: { $lte: new Date() } }).session(session).lean();
+                if (vieja) await P.liberar(ctx.w._id, 'miembros', 1, { session });
+                await P.reservar(ctx.w, 'miembros', 1, { session, limite: limites.miembros });
+                return (await Miembro.create([{ workspaceId: ctx.w._id, usuarioId: t._id, rol, estado: 'invitado', invitadoPor: ctx.u._id, expira: new Date(Date.now() + DIAS_INVITACION * 864e5) }], { session }))[0];
+            });
         } catch (e) {
-            await P.liberar(ctx.w._id, 'miembros');
             if (e.code === 11000) throw new ErrorNegocio(409, 'YA_MIEMBRO', 'Esa persona ya es miembro o tiene una invitación pendiente');
             throw e;
         }
@@ -287,6 +296,7 @@ async function responderInvitacion(u, mbrId, aceptar) {
     if (!m || m.expira <= new Date()) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'La invitación ya no está disponible');
     const w = await Workspace.findById(m.workspaceId).lean();
     const ctx = { w, u };
+    if (w?.transferenciaLimpieza?.a) throw EN_CURSO();
     if (aceptar) {
         if (!w || w.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'Ese espacio no está activo ahora');
         const r = await Miembro.updateOne({ _id: m._id, estado: 'invitado', expira: { $gt: new Date() } }, { $set: { estado: 'activo' }, $unset: { expira: 1 }, $inc: { rev: 1 } });
@@ -387,10 +397,7 @@ async function validarEquipo(ctx, datos) {
 async function crearEquipo(ctx, datos) {
     exigir(ctx, 'equipos.gestionar');
     const set = await validarEquipo(ctx, { nombre: '', ...datos });
-    await P.reservar(ctx.w, 'equipos');
-    let e;
-    try { e = await Equipo.create({ workspaceId: ctx.w._id, ...set }); }
-    catch (err) { await P.liberar(ctx.w._id, 'equipos'); throw err; }
+    const e = await P.altaAtomica(ctx.w, 'equipos', async session => (await Equipo.create([{ workspaceId: ctx.w._id, ...set }], { session }))[0]);
     anotar(ctx, 'equipo.crear', { tipo: 'equipo', id: e._id, nombre: e.nombre });
     return (await vistaEquipos(ctx, [e.toObject()]))[0];
 }
@@ -441,7 +448,8 @@ async function cancelarTransferencia(ctx) {
 }
 
 /**
- * Aceptar: orden recuperable (sin transacciones: la topología de producción no está verificada).
+ * Aceptar: orden recuperable con transacciones para la preparación y la limpieza. La topología de producción
+ * debe verificarse antes de activar Business; no se degrada a escrituras inseguras.
  *  1) el propietario actual obtiene una membresía de admin (+1 al contador si se crea; sube su rev). Inofensiva
  *     mientras siga siendo dueño y NUNCA se borra aquí: otra aceptación simultánea puede estar usándola.
  *  2) cambio de dueño condicional (mismo dueño, mismo destinatario, vigente en este instante, mismo rev, espacio
@@ -470,9 +478,17 @@ async function responderTransferencia(u, wsId, aceptar) {
     if (w.transferenciaLimpieza?.a) throw EN_CURSO();
     if (!(await Miembro.exists({ workspaceId: w._id, usuarioId: u._id, estado: 'activo' }))) throw new ErrorNegocio(409, 'NO_MIEMBRO', 'Ya no eres miembro de este espacio');
     if (await Workspace.exists({ duenoId: u._id })) throw new ErrorNegocio(409, 'YA_TIENE_ESPACIO', 'Ya tienes tu propio espacio Business; elimínalo antes de aceptar');
-    // 1)
-    const creada = await Miembro.findOneAndUpdate({ workspaceId: w._id, usuarioId: w.duenoId }, { $set: { rol: 'admin', estado: 'activo' }, $unset: { expira: 1 }, $inc: { rev: 1 }, $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), invitadoPor: u._id } }, { upsert: true, new: true, includeResultMetadata: true });
-    if (!creada.lastErrorObject?.updatedExisting) await P.sumar(w._id, 'miembros');
+    // La membresía provisional y el cerco del espacio se confirman juntos. Una aceptación atrasada
+    // no puede modificar roles después de otra transferencia ni dejar un contador a medias.
+    await B.transaccion(async session => {
+        const f = { _id: w._id, duenoId: w.duenoId, rev: w.rev, estado: 'activo', 'transferencia.a': u._id, 'transferencia.fecha': w.transferencia.fecha, 'transferencia.expira': { $gt: new Date() }, 'transferenciaLimpieza.a': { $exists: false } };
+        const guardia = await Workspace.updateOne(f, { $inc: { rev: 1 } }, { session, timestamps: false });
+        if (!guardia.modifiedCount) throw new ErrorNegocio(409, 'CONFLICTO', 'El espacio cambió mientras tanto. Vuelve a intentarlo.');
+        if (!(await Miembro.exists({ workspaceId: w._id, usuarioId: u._id, estado: 'activo' }).session(session))) throw new ErrorNegocio(409, 'NO_MIEMBRO', 'Ya no eres miembro de este espacio');
+        const creada = await Miembro.findOneAndUpdate({ workspaceId: w._id, usuarioId: w.duenoId }, { $set: { rol: 'admin', estado: 'activo' }, $unset: { expira: 1 }, $inc: { rev: 1 }, $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), invitadoPor: u._id } }, { upsert: true, new: true, includeResultMetadata: true, session });
+        if (!creada.lastErrorObject?.updatedExisting) await P.sumar(w._id, 'miembros', 1, { session });
+    });
+    w.rev += 1;
     // 2)
     let r;
     try {
@@ -495,37 +511,46 @@ async function responderTransferencia(u, wsId, aceptar) {
  * Devuelve los proyectos desvinculados (0 si no había nada pendiente).
  */
 async function finalizarLimpiezaTransferencia(wsId) {
-    const w = await Workspace.findOne({ _id: wsId, 'transferenciaLimpieza.a': { $exists: true }, estado: { $ne: 'eliminando' } }).lean();
-    if (!w) return 0;
-    const t = w.transferenciaLimpieza;
-    const quitarMarca = () => Workspace.updateOne({ _id: wsId, 'transferenciaLimpieza.fecha': t.fecha }, { $unset: { transferenciaLimpieza: 1 } }, { timestamps: false });
-    if (String(t.a) !== String(w.duenoId)) { await quitarMarca(); return 0; }   // marca de otro dueño: nada que hacer con ella
-    const usuario = await duenoUsuario(w);
-    if (!usuario) return 0;   // cuenta del nuevo dueño eliminada: el ciclo de vida de cuentas resuelve el espacio
-    // a) el anterior dueño conserva el acceso como admin (si su cuenta existe). Sube rev: protege de una reconciliación con datos viejos
-    if (t.de && String(t.de) !== String(w.duenoId) && await Usuario().exists({ _id: t.de })) {
-        try {
-            const r = await Miembro.updateOne({ workspaceId: wsId, usuarioId: t.de }, { $inc: { rev: 1 }, $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), rol: 'admin', estado: 'activo', invitadoPor: t.a } }, { upsert: true });
-            if (r.upsertedCount) await P.sumar(wsId, 'miembros');
-        } catch (e) { if (e.code !== 11000) throw e; }   // otra instancia la creó a la vez
-    }
-    // b) el nuevo dueño no conserva una membresía
-    if ((await Miembro.deleteOne({ workspaceId: wsId, usuarioId: t.a })).deletedCount) await P.liberar(wsId, 'miembros');
-    // c) las publicaciones personales siguen con su autor y salen de los proyectos
-    const n = await desvincularPublicacionesAjenas(wsId, usuario);
-    await quitarMarca();
-    return n;
+    const filtro = { _id: wsId, 'transferenciaLimpieza.a': { $exists: true }, estado: { $ne: 'eliminando' } };
+    if (!(await Workspace.exists(filtro))) return 0;
+    return B.transaccion(async session => {
+        const w = await Workspace.findOne(filtro).session(session).lean();
+        if (!w) return 0;
+        const t = w.transferenciaLimpieza;
+        const marca = { ...filtro, duenoId: w.duenoId, 'transferenciaLimpieza.a': t.a, 'transferenciaLimpieza.fecha': t.fecha };
+        // Primera escritura: todas las limpiezas de este espacio compiten por el mismo documento.
+        // Un conflicto aborta toda la transacción; al reintentar se lee la marca actual.
+        if (!(await Workspace.updateOne(marca, { $inc: { rev: 1 } }, { session, timestamps: false })).modifiedCount) return 0;
+        const quitarMarca = () => Workspace.updateOne(marca, { $unset: { transferenciaLimpieza: 1 } }, { session, timestamps: false });
+        if (String(t.a) !== String(w.duenoId)) { await quitarMarca(); return 0; }
+        const usuario = (await Usuario().findById(w.duenoId).select('usuario').session(session).lean())?.usuario;
+        if (!usuario) return 0;
+        if (t.de && String(t.de) !== String(w.duenoId) && await Usuario().exists({ _id: t.de }).session(session)) {
+            const r = await Miembro.updateOne({ workspaceId: wsId, usuarioId: t.de }, { $inc: { rev: 1 }, $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), rol: 'admin', estado: 'activo', invitadoPor: t.a } }, { upsert: true, session });
+            if (r.upsertedCount) await P.sumar(wsId, 'miembros', 1, { session });
+        }
+        const mNuevo = await Miembro.findOne({ workspaceId: wsId, usuarioId: t.a }).select('_id rev').session(session).lean();
+        if (mNuevo && (await Miembro.deleteOne({ _id: mNuevo._id, workspaceId: wsId, usuarioId: t.a, rev: mNuevo.rev ?? null }, { session })).deletedCount) await P.liberar(wsId, 'miembros', 1, { session });
+        const n = await desvincularPublicacionesAjenas(wsId, usuario, async () => true, session);
+        await quitarMarca();
+        return n;
+    });
 }
 
 /** Quita de los proyectos del espacio las publicaciones que no son del dueño actual. Idempotente. */
-async function desvincularPublicacionesAjenas(wsId, usuarioDueno) {
+async function desvincularPublicacionesAjenas(wsId, usuarioDueno, vigente = async () => true, session = null) {
     const J = mongoose.models.Juego;
     if (!J) return 0;
     let n = 0;
-    for (const p of await Proyecto.find({ workspaceId: wsId, 'recursos.0': { $exists: true } }).select('_id recursos').lean()) {
-        const propias = new Set((await J.find({ _id: { $in: p.recursos }, usuario: usuarioDueno }).select('_id').lean()).map(j => String(j._id)));
+    for (const p of await Proyecto.find({ workspaceId: wsId, 'recursos.0': { $exists: true } }).select('_id recursos rev').session(session).lean()) {
+        if (!(await vigente())) break;
+        const propias = new Set((await J.find({ _id: { $in: p.recursos }, usuario: usuarioDueno }).select('_id').session(session).lean()).map(j => String(j._id)));
         const ajenas = p.recursos.filter(x => !propias.has(String(x)));
-        if (ajenas.length && (await Proyecto.updateOne({ _id: p._id }, { $pull: { recursos: { $in: ajenas } }, $inc: { rev: 1 } })).modifiedCount) n++;
+        if (ajenas.length && await vigente()) {
+            const res = await Proyecto.updateOne({ _id: p._id, workspaceId: wsId, rev: p.rev ?? null }, { $pull: { recursos: { $in: ajenas } }, $inc: { rev: 1 } }, { ...(session ? { session } : {}) });
+            if (res.modifiedCount) n++;
+            else if (await Proyecto.exists({ _id: p._id, workspaceId: wsId, recursos: { $in: ajenas } }).session(session) && await vigente()) throw EN_CURSO();
+        }
     }
     return n;
 }

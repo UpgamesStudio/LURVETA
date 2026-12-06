@@ -36,7 +36,7 @@ Necesitan rebase por parte de su autor; esta rama no los modifica.
   se relee del servidor antes de dar error. Si Business no responde, la biblioteca sigue igual.
 - Consistencia: orden recuperable (espacio → modo al activar; modo → estado al pausar/eliminar); índice único
   por dueño; actualizaciones condicionales atómicas. MongoDB de producción: topología no verificada desde aquí,
-  así que no se depende de transacciones.
+  así que la activación de las operaciones sensibles queda condicionada a verificar soporte de transacciones.
 - Pruebas estables: `test/puerto.js` pide un puerto libre al sistema y descarta los que `fetch` bloquea (sustituye
   a los rangos aleatorios en 5 pruebas). Fallo intermitente de la página puente: ionicons 7.1 pide cada SVG a
   unpkg con `fetch` sin `.catch`; `test/real/navegacion.js` ahora sirve esos SVG en local.
@@ -155,7 +155,7 @@ roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business e
 | Shield Core: H08, H09, H10 | Implementados y probados, sin activar: Shield en producción + migración de cobros; `RESPALDO_SOLO_CIFRADO`; secreto del webhook MP en modo observar (`docs/shield/runbook.md` §7-8, `docs/mercadopago-webhook.md`) |
 | Shield Cloud, SDK, Update Center, Intelligence | Puertas de `cloud-amenazas.md` (Core + infraestructura aislada + revisión independiente + legal) |
 | Rendimiento en infraestructura real (Atlas, Railway, red, volumen) | Staging representativo. Hoy: banco local reproducible, 3 repeticiones contra `main` en `hallazgos-fase-c.md` |
-| Topología de MongoDB de producción (réplica/transacciones) | Verificación en la infraestructura del propietario. El código no usa transacciones: cada paso es recuperable |
+| Topología de MongoDB de producción (réplica/transacciones) | Verificación en la infraestructura del propietario. Las altas de proyectos/miembros/equipos y la preparación/limpieza de transferencias usan transacciones; si Mongo no las soporta, esas escrituras Business responden 503 |
 | Navegadores Firefox y Safari | No disponibles en este entorno; probado solo Chromium |
 | Plazo de retención de facturación (`BUSINESS_RETENCION_FACTURACION_DIAS`) | Revisión legal; sin él los cobros no se pueden encender |
 
@@ -166,3 +166,7 @@ roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business e
   `business_facturacion`. Campos nuevos con valores por defecto; sin migraciones destructivas.
 - Cobros: `BUSINESS_BILLING_ENABLED` permanece apagada hasta aprobar condiciones comerciales.
   Volver a una versión anterior es seguro; las colecciones quedan sin uso.
+
+## Validación adicional PR #72
+
+Se protegen las transferencias con un cerco de versión y transacciones de MongoDB, y las altas de recursos reservan y consumen cupo en una misma transacción. Las pruebas de navegador Business usan una réplica de MongoDB en memoria. La topología de producción no ha sido verificada; no activar Business hasta verificarla. Pruebas de regresión añadidas; consultar CI del commit integrado antes de aprobar el cierre.

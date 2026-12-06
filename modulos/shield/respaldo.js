@@ -30,10 +30,19 @@ function validarFrase(frase) {
 /** Cifrador por flujo: escribir(texto) devuelve los bytes listos; terminar() devuelve el último bloque (final). */
 function cifrador(frase, meta = {}) {
     validarFrase(frase);
-    const sal = crypto.randomBytes(16), pref = crypto.randomBytes(8);
+    const sal = crypto.randomBytes(16);
+    return construirCifrador(derivar(frase, sal), sal, meta);
+}
+async function cifradorAsync(frase, meta = {}) {
+    validarFrase(frase);
+    const sal = crypto.randomBytes(16);
+    const clave = await new Promise((resolve, reject) => crypto.scrypt(String(frase).normalize('NFC'), sal, 32, { ...KDF, maxmem: 128 * KDF.N * KDF.r * 2 }, (err, key) => err ? reject(err) : resolve(key)));
+    return construirCifrador(clave, sal, meta);
+}
+function construirCifrador(clave, sal, meta) {
+    const pref = crypto.randomBytes(8);
     const cab = Buffer.from(JSON.stringify({ v: 1, alg: 'AES-256-GCM', kdf: 'scrypt', ...KDF, sal: sal.toString('base64'), prefijo: pref.toString('base64'), ...meta }), 'utf8');
     const h = crypto.createHash('sha256').update(cab).digest();
-    const clave = derivar(frase, sal);
     let i = 0, pendiente = [], tam = 0, cerrado = false;
     const sellar = (buf, final) => {
         if (i >= 0xffffffff) throw new Error('respaldo demasiado grande');
@@ -89,4 +98,4 @@ function descifrar(buf, frase) {
     return { meta: m, datos: Buffer.concat(partes) };
 }
 
-module.exports = { cifrador, descifrar, validarFrase, FRASE_MIN, MAGIA };
+module.exports = { cifrador, cifradorAsync, descifrar, validarFrase, FRASE_MIN, MAGIA };

@@ -25,6 +25,9 @@ const cifrarTodo = (texto, trozos = 7) => { const c = R.cifrador(FRASE); const o
     // ── Unidad: ida y vuelta, frase errónea, alteraciones, corte y reordenación ──
     const grande = JSON.stringify({ x: crypto.randomBytes(300 * 1024).toString('base64'), ñ: 'áé 🚀' });   // ~6 bloques
     const sobre = cifrarTodo(grande);
+    const asincrono = await R.cifradorAsync(FRASE);
+    assert.equal(R.descifrar(Buffer.concat([asincrono.cabecera, asincrono.escribir(grande), asincrono.terminar()]), FRASE).datos.toString('utf8'), grande);
+    await assert.rejects(R.cifradorAsync('corta'), e => e.status === 400);
     assert.ok(!sobre.includes(Buffer.from(grande.slice(10, 40))), 'no queda texto en claro');
     assert.equal(R.descifrar(sobre, FRASE).datos.toString('utf8'), grande);
     assert.equal(R.descifrar(cifrarTodo(''), FRASE).datos.length, 0, 'vacío');

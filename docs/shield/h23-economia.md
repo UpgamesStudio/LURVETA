@@ -31,8 +31,7 @@ Puntos de abono revisados (HEAD `218275b`+):
 - Lo retirable sigue la retención de 7 días; lo no retirable se puede usar al momento dentro de Lurveta.
 - Trazabilidad en cada registro (`LiveTx`): `pagoUc {compradas, ganadas}` (siempre, también con la bandera apagada),
   `retirableUsd` y `creadorUc` (solo cuando difieren). Registros anteriores: se tratan como antes (`creadorUsd`).
-- Liberación y reversiones (contracargo PayPal, reembolso o contracargo de Mercado Pago) usan `retirableDe` y
-  `restarNoRetirable`: descuentan exactamente lo abonado de cada clase, sin bajar de 0.
+- `modulos/creadorLedger.js` conserva una operación durable por creador y un acuse en la transacción. La liberación y la reversión recuperan interrupciones sin repetir abonos. En una reversión de retención se descuenta hasta lo disponible y se registra un déficit. Para un ingreso ya liberado se abre `creadorIncidencia` con los importes exactos; no se debitan saldos consolidados ni retiros ya procesados sin revisión financiera. La resolución de esa incidencia requiere una política aprobada.
 - Idempotencia: la misma `ref` única de siempre; reintentos y peticiones simultáneas → un cobro y un abono (probado).
 - El servidor decide. La interfaz (`public/js/09-economia.js`) y NEXUS (`modulos/nexus/herramientas.js`) solo
   adaptan sus textos cuando el servidor informa `soloPublicidad: true`.
@@ -71,3 +70,7 @@ total). Suites existentes de economía en verde: `concurrenciaEconomia`, `live`,
 
 No probado: regalos dentro de una sala de live real con Socket.IO (mismo código que los apoyos), webhooks reales de
 PayPal o Mercado Pago (las expresiones de reversión se prueban directamente sobre MongoDB) y pagos reales.
+
+## Regresiones adicionales PR #72
+
+`test/creadorLedger.test.js` comprueba un corte entre el abono y su acuse, reintentos simultáneos, liberación, reversiones, incidencias y registros antiguos. Se conserva la bandera H23 apagada y no se reclasifican saldos históricos. Sigue pendiente decidir cómo recuperar déficits/ingresos ya liberados y cómo vincular un contracargo de compra de UpCoins a sus consumos concretos; no ampliar la reversión automática a regalos históricos no identificados. También queda fuera del alcance del nuevo ledger el corte anterior a crear la transacción del pagador. No se declara validación hasta consultar CI y staging.

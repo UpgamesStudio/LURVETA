@@ -37,6 +37,7 @@ const Workspace = mongoose.models.BusinessWorkspace || mongoose.model('BusinessW
     suspension: { motivo: { type: String, maxlength: 300 }, por: String, fecha: Date },   // solo moderación (panel admin)
     // Contadores atómicos de consumo (businessPlanes.reservar/liberar). Sin default: los espacios anteriores se inicializan con el conteo real.
     uso:       { proyectos: Number, miembros: Number, equipos: Number },
+    usoRev:    Number, // generación monotónica del contador; protege de cambios ABA
     usoAt:     Date,   // último cambio de contadores (la reconciliación no los toca si hay altas recientes)
     transferencia: { a: mongoose.Schema.Types.ObjectId, fecha: Date, expira: Date },   // propuesta de cambio de propietario pendiente
     // Recuperación de una transferencia aceptada: se escribe en el MISMO update que el cambio de dueño (a = nuevo, de = anterior)
@@ -74,6 +75,19 @@ const vistaProyecto = p => ({ id: p._id, nombre: p.nombre, descripcion: p.descri
 
 class ErrorNegocio extends Error {
     constructor(status, code, mensaje) { super(mensaje); this.status = status; this.code = code; }
+}
+
+// No degradar a escrituras no atómicas: las operaciones sensibles necesitan un replica set o mongos.
+// Solo afecta a Business; Personal y las rutas no relacionadas conservan su comportamiento.
+async function comprobarTransacciones() {
+    const hello = await mongoose.connection.db.admin().command({ hello: 1 });
+    if (!hello.setName && hello.msg !== 'isdbgrid') throw new ErrorNegocio(503, 'BUSINESS_BD_NO_ATOMICA', 'Esta operación Business requiere una base de datos con transacciones');
+}
+async function transaccion(fn) {
+    await comprobarTransacciones();
+    const session = await mongoose.startSession();
+    try { return await session.withTransaction(() => fn(session), { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } }); }
+    finally { await session.endSession(); }
 }
 
 /**
@@ -133,7 +147,7 @@ const HIJOS = ['BusinessMiembro', 'BusinessEquipo', 'BusinessActividad'];
 
 /** Marca el espacio para eliminar. Desde el propietario solo si está activo o en pausa (no suspendido ni ya eliminándose). */
 async function marcarEliminacion(w, { propietario = false } = {}) {
-    const filtro = { _id: w._id, ...(propietario ? { estado: { $in: ['activo', 'desactivado'] } } : {}) };
+    const filtro = { _id: w._id, ...(propietario ? { duenoId: w.duenoId, rev: w.rev, 'transferenciaLimpieza.a': { $exists: false }, estado: { $in: ['activo', 'desactivado'] } } : {}) };
     const r = await Workspace.updateOne(filtro, { $set: { estado: 'eliminando' }, $unset: { transferencia: 1 }, $inc: { rev: 1 } });
     if (propietario && !r.matchedCount) throw new ErrorNegocio(409, 'ESTADO', 'El espacio cambió de estado mientras tanto. Recarga e inténtalo de nuevo.');
 }
@@ -204,10 +218,8 @@ async function crearProyecto(w, Juego, usuario, datos, creadoPor) {
     if (!nombre) throw new ErrorNegocio(400, 'NOMBRE', 'Ponle un nombre al proyecto');
     const recursos = await recursosPropios(Juego, usuario, datos.recursos);
     const P = require('./businessPlanes');
-    await P.reservar(w, 'proyectos');   // atómico: dos altas simultáneas no superan el límite del plan
-    try {
-        return (await Proyecto.create({ workspaceId: w._id, nombre, descripcion: texto(datos.descripcion, 500), recursos, creadoPor })).toObject();
-    } catch (e) { await P.liberar(w._id, 'proyectos'); throw e; }
+    // La reserva y el alta se confirman juntas, o ninguna. No queda una reserva temporal abandonada.
+    return P.altaAtomica(w, 'proyectos', async session => (await Proyecto.create([{ workspaceId: w._id, nombre, descripcion: texto(datos.descripcion, 500), recursos, creadoPor }], { session }))[0].toObject());
 }
 
 async function editarProyecto(w, Juego, usuario, proyectoId, datos) {
@@ -323,7 +335,7 @@ async function moderar(wsId, accion, { motivo, por }) {
 
 module.exports = {
     estadoGlobal, listarAdmin, detalleAdmin, moderar,
-    Workspace, Proyecto, ErrorNegocio, ACTIVIDADES, MAX_PROYECTOS, MAX_RECURSOS,
+    Workspace, Proyecto, ErrorNegocio, comprobarTransacciones, transaccion, ACTIVIDADES, MAX_PROYECTOS, MAX_RECURSOS,
     limpiarNombre, limpiarUrl, vistaWs, vistaProyecto, asegurarWorkspace, deshacerAsegurar, deDueno, editarWorkspace,
     marcarEliminacion, eliminarWorkspace, alEliminarCuentas, reconciliar, crearProyecto, editarProyecto, resumen,
 };

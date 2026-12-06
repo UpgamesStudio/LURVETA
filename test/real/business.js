@@ -12,7 +12,7 @@
 const path = require('path'), fs = require('fs');
 const { spawn } = require('child_process');
 const { navegador, contador, requerir } = require('./util');
-const { MongoMemoryServer } = requerir('mongodb-memory-server');
+const { MongoMemoryReplSet } = requerir('mongodb-memory-server');
 const { MongoClient } = requerir('mongodb');
 const bcrypt = requerir('bcryptjs');
 const REPO = path.join(__dirname, '..', '..');
@@ -30,7 +30,7 @@ async function servidor(uri, extra = {}) {
 
 (async () => {
   const C = contador('Lurveta Business · experiencia Personal/Business (Fase 1)');
-  const m = await MongoMemoryServer.create(); const uri = m.getUri('upgames');
+  const m = await MongoMemoryReplSet.create({ replSet: { count: 1 } }); const uri = m.getUri('upgames');
   const cli = await MongoClient.connect(m.getUri()); const U = cli.db('upgames').collection('usuarios');
   const pass = await bcrypt.hash('clave-de-prueba', 4);
   for (const u of ['ana', 'beto', 'caro', 'dani']) await U.insertOne({ usuario: u, email: `${u}@ejemplo.test`, password: pass, sesionVer: 0, emailVerificado: true, aceptoTerminos: true, saldo: 3, fecha: new Date(), createdAt: new Date() });

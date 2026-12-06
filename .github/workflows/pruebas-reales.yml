@@ -21,7 +21,7 @@ concurrency:
 jobs:
   pruebas:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -60,6 +60,8 @@ jobs:
         run: node test/real/migracion.js
       - name: Economía adversarial (saltarse la espera, reciclar IPs y tickets, falsear vistas y descargas de blog)
         run: node test/real/economia.js
+      - name: Lurveta Academy (curso, sesiones, progreso y ejercicios)
+        run: node test/real/academy.js
 
   catalogo-produccion:
     if: ${{ !inputs.omitir-catalogo }}

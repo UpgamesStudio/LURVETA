@@ -49,8 +49,7 @@ function registrar(app, { verificarToken, Juego, Usuario, LiveTx, logger }) {
     // Abona al creador su parte (retenida) y le suma la descarga. H23: con tarjeta o con el fondo del pase no hay
     // UpCoins ganados de por medio → con la política activa llega como UpCoins no retirables
     async function abonarCreador(juego, tx) {
-        const retener = L.RETENCION_DIAS > 0;
-        await UC.abonarCreador(Usuario, juego.usuario, { retirableUsd: UC.retirableDe(tx), noRetirableUc: tx.creadorUc || 0 }, retener);
+        await UC.ledger.conciliar(Usuario, LiveTx, tx);
         Juego.updateOne({ _id: juego._id }, { $inc: { descargasEfectivas: 1 } }).catch(() => {});
         StatsItems.sumar(String(juego._id), juego.usuario, { d: 1, g: tx.creadorUsd });
     }
@@ -102,7 +101,10 @@ function registrar(app, { verificarToken, Juego, Usuario, LiveTx, logger }) {
             await abonarCreador(juego, tx);
             logger.info(`[acceso] @${usuario} desbloqueó ${juego._id} (${metodo})`);
         } catch (e) {
-            if (e.code !== 11000) throw e;   // ya entregado antes: devolver el enlace igual
+            if (e.code !== 11000) throw e;
+            const previa = await LiveTx.findOne({ ref, usuario, juegoId: String(juego._id) }).lean();
+            if (!previa || previa.estado === 'revertida') { const error = new Error('Acceso no disponible'); error.status = 409; throw error; }
+            await UC.ledger.conciliar(Usuario, LiveTx, previa);
             await desbloquear(usuario, String(juego._id), via);
         }
         return { link: juego.link };
@@ -128,9 +130,9 @@ function registrar(app, { verificarToken, Juego, Usuario, LiveTx, logger }) {
             if (conFondo) {
                 const retener = L.RETENCION_DIAS > 0;
                 const clasePase = UC.claseCreador(PASE_CREADOR_USD, null);   // H23: fondo de una suscripción, no publicidad
-                let creada = false;
+                let creada = false, txPase;
                 try {
-                    await LiveTx.create({
+                    txPase = await LiveTx.create({
                         tipo: 'acceso', usuario: req.usuario, destinatario: juego.usuario, monedas: 0, usd: 0, metodo: 'pase', planId: u.planId,
                         creadorUsd: PASE_CREADOR_USD, plataformaUsd: 0, juegoId: String(juego._id), ref: `pase:${req.usuario}:${juego._id}`, ...UC.trazaCreador(null, clasePase),
                         estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null,
@@ -141,7 +143,7 @@ function registrar(app, { verificarToken, Juego, Usuario, LiveTx, logger }) {
                     if (e.code !== 11000) throw e;   // ya contó antes (doble clic)
                 }
                 if (creada) {
-                    await UC.abonarCreador(Usuario, juego.usuario, clasePase, retener);
+                    await UC.ledger.conciliar(Usuario, LiveTx, txPase);
                     Juego.updateOne({ _id: juego._id }, { $inc: { descargasEfectivas: 1 } }).catch(() => {});
                     StatsItems.sumar(String(juego._id), juego.usuario, { d: 1, g: PASE_CREADOR_USD });
                 }

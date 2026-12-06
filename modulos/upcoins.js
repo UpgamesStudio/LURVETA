@@ -12,12 +12,13 @@
 'use strict';
 
 const L = require('./live');
+const ledger = require('./creadorLedger');
 const UC_USD = L.MONEDA_USD;
 const r4 = n => Math.round(n * 10000) / 10000;
 
 /** Total de UpCoins y su desglose a partir del documento del usuario. */
 function saldoUC(u = {}) {
-    const compradas = Math.max(0, Math.floor(u.monedas || 0));
+    const compradas = r4(Math.max(0, u.monedas || 0));
     const ganadas = r4(Math.max(0, (u.saldo || 0) / UC_USD));
     const retenidas = r4(Math.max(0, (u.saldoRetenido || 0) / UC_USD));
     const bloqueadas = !!u.solicitudPagoPendiente;
@@ -124,6 +125,7 @@ function claseCreador(creadorUsd, cobro, env = process.env) {
 const trazaCreador = (cobro, clase) => ({
     ...(cobro ? { pagoUc: { compradas: cobro.deCompradas || 0, ganadas: cobro.deGanadas || 0 } } : {}),
     ...(clase.noRetirableUc ? { retirableUsd: clase.retirableUsd, creadorUc: clase.noRetirableUc } : {}),
+    ...((clase.retirableUsd || clase.noRetirableUc) ? { creadorEstado: 'pendiente', creadorPendiente: true } : {}),
 });
 /** Abona al creador su parte según la clase: lo retirable, retenido o no; lo no retirable, a monedas al momento. */
 async function abonarCreador(Usuario, usuario, clase, retener) {
@@ -138,4 +140,4 @@ const retirableDe = tx => tx.retirableUsd ?? tx.creadorUsd ?? 0;
 const restarNoRetirable = tx => tx.creadorUc ? { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.creadorUc] }] } } : {};
 
 module.exports = { UC_USD, saldoUC, cobrar, devolver, motivoSinSaldo, migrar, entregarUnaVez, filtroCompra, pushCompra, marcaCompra,
-    soloPublicidad, claseCreador, trazaCreador, abonarCreador, retirableDe, restarNoRetirable };
+    soloPublicidad, claseCreador, trazaCreador, abonarCreador, retirableDe, restarNoRetirable, ledger };

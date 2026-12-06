@@ -195,7 +195,7 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
 
             // Corte tras el cambio de dueño (paso 3): contador coherente y la reconciliación lo termina
             ({ d, x, y, w } = await prepara());
-            const restaurar = cortar(E.Miembro, 'deleteOne', f => f && !f._id && String(f.usuarioId) === String(x._id));
+            const restaurar = cortar(E.Miembro, 'deleteOne', f => f && String(f.usuarioId) === String(x._id));
             await E.responderTransferencia(x, w._id, true);   // la propiedad cambió: no se presenta como fallo
             restaurar();
             assert.ok((await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a, 'queda la marca de recuperación');
@@ -293,9 +293,15 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             try {
                 await E.responderTransferencia(x, w._id, true);
                 E._reintentosLectura.clear();
+                const externo = await cuenta('externo');
+                await conflicto(E.contexto(w._id, externo), 'NO_ENCONTRADO');
+                assert.equal(E._reintentosLectura.has(w._id), false, 'una cuenta ajena no dispara recuperación');
                 const cx = await ctxDe(w, x);
                 assert.deepEqual([cx.rol, cx.finalizando], ['propietario', true], '(c) lectura permitida mientras termina');
                 assert.ok((await E.listarMiembros(cx)).length >= 2);
+                await conflicto(B.marcarEliminacion(cx.w, { propietario: true }), 'ESTADO');
+                await conflicto(B.marcarEliminacion(w, { propietario: true }), 'ESTADO'); // contexto del dueño anterior
+                assert.equal((await B.Workspace.findById(w._id).lean()).estado, 'activo');
                 await conflicto(E.crearEquipo(cx, { nombre: 'Nuevo' }), 'TRANSFERENCIA_EN_CURSO');
                 const cd = await ctxDe(w, d);
                 await conflicto(E.salir(cd), 'TRANSFERENCIA_EN_CURSO');
@@ -339,7 +345,7 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             ({ d, x, y, w } = await prepara());
             const pubF = await Juego.create({ usuario: d.usuario, title: 'Personal F' });
             await B.Proyecto.create({ workspaceId: w._id, nombre: 'F', recursos: [pubF._id] });
-            rst = cortar(E.Miembro, 'deleteOne', f => f && !f._id && String(f.usuarioId) === String(x._id));
+            rst = cortar(E.Miembro, 'deleteOne', f => f && String(f.usuarioId) === String(x._id));
             try { await E.responderTransferencia(x, w._id, true); } finally { rst(); }
             E._reintentosLectura.clear();
             await Promise.all([E.reconciliar(Usuario), E.reconciliar(Usuario), ctxDe(w, x), E.finalizarLimpiezaTransferencia(w._id)]);
@@ -359,7 +365,7 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
 
             // (h) Cuenta del anterior dueño eliminada antes de terminar: no se recrea su membresía
             ({ d, x, y, w } = await prepara());
-            rst = cortar(E.Miembro, 'deleteOne', f => f && !f._id && String(f.usuarioId) === String(x._id));
+            rst = cortar(E.Miembro, 'deleteOne', f => f && String(f.usuarioId) === String(x._id));
             try { await E.responderTransferencia(x, w._id, true); } finally { rst(); }
             await Usuario.deleteOne({ _id: d._id }); await E.alEliminarCuentas([d._id]);
             await E.reconciliar(Usuario);
@@ -431,6 +437,35 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             await P.recalcularUso(w);
             const [u2, r2] = await usoReal(w._id);
             assert.equal(u2.proyectos, r2.proyectos, 'tras la pasada siguiente, igual al real');
+            // Corte tras reservar pero antes de insertar: el contador se revierte junto a la transacción.
+            const antesCorte = await B.Workspace.findById(w._id).lean();
+            const crearOriginal = B.Proyecto.create;
+            B.Proyecto.create = async function () { throw new Error('corte antes de alta'); };
+            try { await assert.rejects(E.crearProyecto(await ctxDe(antesCorte, u), Juego, { nombre: 'abortado' }), /corte antes de alta/); }
+            finally { delete B.Proyecto.create; }
+            assert.equal((await B.Workspace.findById(w._id).lean()).uso.proyectos, antesCorte.uso.proyectos);
+            assert.equal(await B.Proyecto.countDocuments({ workspaceId: w._id, nombre: 'abortado' }), 0);
+            // Un ciclo reserva/liberación deja el mismo valor numérico, pero cambia la generación.
+            await B.Workspace.updateOne({ _id: w._id }, { $set: { 'uso.proyectos': r2.proyectos + 1, usoAt: new Date(Date.now() - 6 * 60e3) } });
+            const previo = B.Proyecto.countDocuments;
+            let intercalado = false;
+            B.Proyecto.countDocuments = function (f, ...args) {
+                const q = previo.call(this, f, ...args);
+                if (f?.workspaceId === w._id && !intercalado) {
+                    intercalado = true;
+                    const exec = q.exec.bind(q);
+                    q.exec = async (...z) => {
+                        const n = await exec(...z);
+                        await P.sumar(w._id, 'proyectos'); await P.liberar(w._id, 'proyectos');
+                        return n;
+                    };
+                }
+                return q;
+            };
+            try { assert.equal(await P.recalcularUso(w), false, 'la generación invalida el conteo anterior'); }
+            finally { delete B.Proyecto.countDocuments; }
+            assert.ok(intercalado);
+            assert.equal((await B.Workspace.findById(w._id).lean()).uso.proyectos, r2.proyectos + 1);
             ok('06 · reconciliación sube y baja con comparación exacta; respeta reservas en curso; idempotente');
         }
 
