@@ -77,6 +77,19 @@ class ErrorNegocio extends Error {
     constructor(status, code, mensaje) { super(mensaje); this.status = status; this.code = code; }
 }
 
+// No degradar a escrituras no atómicas: las operaciones sensibles necesitan un replica set o mongos.
+// Solo afecta a Business; Personal y las rutas no relacionadas conservan su comportamiento.
+async function comprobarTransacciones() {
+    const hello = await mongoose.connection.db.admin().command({ hello: 1 });
+    if (!hello.setName && hello.msg !== 'isdbgrid') throw new ErrorNegocio(503, 'BUSINESS_BD_NO_ATOMICA', 'Esta operación Business requiere una base de datos con transacciones');
+}
+async function transaccion(fn) {
+    await comprobarTransacciones();
+    const session = await mongoose.startSession();
+    try { return await session.withTransaction(() => fn(session), { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } }); }
+    finally { await session.endSession(); }
+}
+
 /**
  * Crea el espacio si no existe (un desactivado se reactiva; uno suspendido por moderación no). `info` indica qué
  * cambió (creado/reactivado) para poder deshacerlo si la operación que lo pidió termina rechazada (hallazgo 11).
@@ -205,10 +218,8 @@ async function crearProyecto(w, Juego, usuario, datos, creadoPor) {
     if (!nombre) throw new ErrorNegocio(400, 'NOMBRE', 'Ponle un nombre al proyecto');
     const recursos = await recursosPropios(Juego, usuario, datos.recursos);
     const P = require('./businessPlanes');
-    await P.reservar(w, 'proyectos');   // atómico: dos altas simultáneas no superan el límite del plan
-    try {
-        return (await Proyecto.create({ workspaceId: w._id, nombre, descripcion: texto(datos.descripcion, 500), recursos, creadoPor })).toObject();
-    } catch (e) { await P.liberar(w._id, 'proyectos'); throw e; }
+    // La reserva y el alta se confirman juntas, o ninguna. No queda una reserva temporal abandonada.
+    return P.altaAtomica(w, 'proyectos', async session => (await Proyecto.create([{ workspaceId: w._id, nombre, descripcion: texto(datos.descripcion, 500), recursos, creadoPor }], { session }))[0].toObject());
 }
 
 async function editarProyecto(w, Juego, usuario, proyectoId, datos) {
@@ -324,7 +335,7 @@ async function moderar(wsId, accion, { motivo, por }) {
 
 module.exports = {
     estadoGlobal, listarAdmin, detalleAdmin, moderar,
-    Workspace, Proyecto, ErrorNegocio, ACTIVIDADES, MAX_PROYECTOS, MAX_RECURSOS,
+    Workspace, Proyecto, ErrorNegocio, comprobarTransacciones, transaccion, ACTIVIDADES, MAX_PROYECTOS, MAX_RECURSOS,
     limpiarNombre, limpiarUrl, vistaWs, vistaProyecto, asegurarWorkspace, deshacerAsegurar, deDueno, editarWorkspace,
     marcarEliminacion, eliminarWorkspace, alEliminarCuentas, reconciliar, crearProyecto, editarProyecto, resumen,
 };
