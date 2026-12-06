@@ -2783,6 +2783,8 @@ function empOpe() {
     ['💸 Pagos a creadores pendientes', `<a href="#" onclick="go('pays');return false" style="color:var(--g1)">${num(O.pagos.n)}</a> · ${usd(O.pagos.usd)}`, O.pagos.n ? `El más antiguo espera hace ${num(O.pagos.masAntiguoDias)} día(s)` : ''],
   ]);
   const resp = `${R ? empDl([['Último respaldo', `${fdate(R.fecha)} <span class="muted small">hace ${ago(R.fecha)}</span>`], ['Tamaño', `${String(R.mb).replace('.', ',')} MB · ${num(R.colecciones)} colecciones · ${num(R.documentos)} documentos`], ['Por', '@' + esc(R.por)]]) : '<p class="small" style="color:var(--warn);margin:0">Nunca se ha descargado un respaldo.</p>'}
+    <label style="display:block;margin-top:12px">Frase para cifrar el respaldo (mín. 12 caracteres; guárdala fuera del panel, no se puede recuperar)
+      <input type="password" id="empRespFrase" autocomplete="new-password" minlength="12" style="display:block;width:100%;max-width:360px;margin-top:4px"></label>
     <button class="btn pri" id="empRespBtn" style="margin-top:12px" onclick="empRespaldo()"><ion-icon name="cloud-download-outline"></ion-icon> Descargar respaldo completo</button>
     <p class="emp-hint" style="margin-top:8px">Copia de todas las colecciones (cuentas, publicaciones, ventas, pagos, blogs…) en EJSON: conserva los ID, fechas y números exactos. Incluye datos personales y contraseñas cifradas: guárdalo cifrado y fuera de este equipo. Cómo restaurarlo: docs/panel-admin.md → Respaldo.</p>`;
   const ret = `<table class="tbl">${O.retencionDatos.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="num muted">${esc(b)}</td></tr>`).join('')}</table><p class="emp-hint" style="margin-top:8px">Lo que se borra solo se conserva en el informe mensual: descárgalo cada mes en Informes.</p>`;
@@ -2897,14 +2899,20 @@ async function empCSV() {
 }
 async function empRespaldo() {
   if (!confirm('Se descargará una copia COMPLETA de la base de datos, con datos personales y contraseñas cifradas.\n\nGuárdala en un lugar seguro y no la compartas. ¿Continuar?')) return;
+  // Shield H09: cifrado con una frase que solo conoce el dueño (el servidor no la guarda). Vacío = en claro, con aviso.
+  const fr = $('empRespFrase'), frase = fr ? fr.value : '';
+  if (frase && frase.length < 12) { toast('La frase debe tener al menos 12 caracteres', 'err'); return; }
+  if (!frase && !confirm('Sin frase el respaldo se descarga SIN CIFRAR. ¿Seguro?')) return;
   const b = $('empRespBtn'); if (b) { b.disabled = true; b.innerHTML = '<ion-icon name="hourglass-outline"></ion-icon> Generando… no cierres el panel'; }
   try {
-    const r = await fetchAdmin(`${API}/admin/empresa/respaldo`, { method: 'POST', headers: { 'x-admin-token': S.token } });
+    const r = await fetchAdmin(`${API}/admin/empresa/respaldo`, { method: 'POST', headers: { 'x-admin-token': S.token, 'Content-Type': 'application/json' }, body: JSON.stringify(frase ? { frase } : {}) });
     if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'HTTP ' + r.status); }
     const blob = await r.blob();
     // un respaldo cortado a medias no termina en }} : no se guarda como si fuera válido
-    if (blob.size < 20 || (await blob.slice(-2).text()) !== '}}') throw new Error('La descarga se cortó: vuelve a intentarlo');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Lurveta-respaldo-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    // (el cifrado se verifica entero al abrirlo con scripts/shield/respaldo-descifrar.js, que detecta cortes)
+    if (blob.size < 20 || (!frase && (await blob.slice(-2).text()) !== '}}')) throw new Error('La descarga se cortó: vuelve a intentarlo');
+    if (fr) fr.value = '';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Lurveta-respaldo-${new Date().toISOString().slice(0, 10)}.${frase ? 'lrvb' : 'json'}`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     toast(`✓ Respaldo descargado (${(blob.size / 1048576).toFixed(1).replace('.', ',')} MB)`, 'ok'); loadEmp(true);
   } catch (e) { toast(e.message || 'No se pudo generar el respaldo', 'err'); }

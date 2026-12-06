@@ -86,3 +86,11 @@ o KMS). 3. `node scripts/shield/migrar-cobros.js` (dry-run, solo conteos) → re
 `COBROS_SIN_JWT=1`. Rotación de clave Shield: añadir la nueva como activa con la anterior en el llavero, `--apply`,
 y retirar la anterior. Reversión: `COBROS_CLAVE` definida y `--revertir` (nunca vuelve a la clave de JWT).
 No se ha ejecutado contra producción.
+
+## 8. Respaldos cifrados (H09)
+Custodia: la frase la elige y guarda el propietario (gestor de contraseñas y copia física, separada de los respaldos);
+el servidor no la guarda ni la registra. Perderla = perder ese respaldo. Prueba de restauración recomendada cada mes
+en staging: descargar con frase → `scripts/shield/respaldo-descifrar.js` → `mongoimport` en una base aparte →
+comparar conteos. Cuando el propietario lo decida, `RESPALDO_SOLO_CIFRADO=1` prohíbe la descarga en claro
+(reversión: quitar la variable). Alternativa futura sin frase en tránsito: clave pública del propietario (el
+servidor solo cifra); no implementada.

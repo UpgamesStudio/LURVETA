@@ -537,22 +537,31 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
 
     // ── Respaldo completo: todas las colecciones en EJSON canónico (conserva ObjectId, fechas y números) ──
     // Se restaura colección por colección con mongoimport --jsonArray (ver docs/panel-admin.md).
+    // Shield H09: con { frase } sale cifrado y autenticado (LRVB1, modulos/shield/respaldo.js); la frase no se guarda.
+    // Sin frase sale en claro como antes, salvo con RESPALDO_SOLO_CIFRADO=1.
     let respaldoEnCurso = false, ultimoRespaldo = 0;
     app.post('/admin/empresa/respaldo', verificarAdmin, async (req, res) => {
+        const frase = req.body?.frase;
+        if (frase == null && process.env.RESPALDO_SOLO_CIFRADO === '1') return err(res, 400, 'El respaldo exige una frase de cifrado');
+        const R = require('../modulos/shield/respaldo');
+        if (frase != null) { try { R.validarFrase(frase); } catch (e) { return err(res, 400, e.message); } }
         if (respaldoEnCurso) return err(res, 409, 'Ya hay un respaldo en curso');
         if (Date.now() - ultimoRespaldo < 5 * 60e3) return err(res, 429, 'Espera unos minutos antes de pedir otro respaldo');
         if (db().readyState !== 1) return err(res, 503, 'La base de datos no está disponible');
         respaldoEnCurso = true; ultimoRespaldo = Date.now();
+        const cif = frase != null ? R.cifrador(frase) : null;   // scrypt: ~0,1 s, una vez por respaldo
         const { EJSON } = mongoose.mongo.BSON;
         let bytes = 0, documentos = 0, completo = false;
         // (si el navegador corta, 'close' también despierta la espera y el bucle se detiene)
-        const escribir = async s => { bytes += Buffer.byteLength(s); if (!res.write(s)) await new Promise(r => { res.once('drain', r); res.once('close', r); }); };
+        const enviar = async s => { bytes += Buffer.byteLength(s); if (!res.write(s)) await new Promise(r => { res.once('drain', r); res.once('close', r); }); };
+        const escribir = async s => { if (!cif) return enviar(s); const b = cif.escribir(s); if (b) await enviar(b); };
         try {
             const nombres = (await db().db.listCollections({}, { nameOnly: true }).toArray()).map(c => c.name).filter(n => !n.startsWith('system.')).sort();
             const fecha = new Date().toISOString().slice(0, 10);
-            res.setHeader('Content-Type', 'application/json; charset=utf-8');
-            res.setHeader('Content-Disposition', `attachment; filename="Lurveta-respaldo-${fecha}.json"`);
+            res.setHeader('Content-Type', cif ? 'application/octet-stream' : 'application/json; charset=utf-8');
+            res.setHeader('Content-Disposition', `attachment; filename="Lurveta-respaldo-${fecha}.${cif ? 'lrvb' : 'json'}"`);
             res.setHeader('Cache-Control', 'no-store');
+            if (cif) await enviar(cif.cabecera);
             await escribir(`{"generado":${JSON.stringify(new Date().toISOString())},"formato":"EJSON canónico · una lista por colección","colecciones":{`);
             for (let i = 0; i < nombres.length; i++) {
                 await escribir(`${i ? ',' : ''}${JSON.stringify(nombres[i])}:[`);
@@ -565,9 +574,10 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
                 await escribir(']');
             }
             await escribir('}}');
+            if (cif) await enviar(cif.terminar());   // bloque final: sin él el archivo se reconoce como cortado
             res.end(); completo = true;
-            await colCfg().updateOne({ _id: 'respaldo' }, { $set: { fecha: new Date(), por: req.admin?.usuario || '', mb: Math.round(bytes / 1048576 * 10) / 10, colecciones: nombres.length, documentos } }, { upsert: true });
-            logger.warn(`[empresa] respaldo completo descargado por @${req.admin?.usuario || '?'} (${nombres.length} colecciones, ${documentos} documentos, ${Math.round(bytes / 1048576)} MB)`);
+            await colCfg().updateOne({ _id: 'respaldo' }, { $set: { fecha: new Date(), por: req.admin?.usuario || '', mb: Math.round(bytes / 1048576 * 10) / 10, colecciones: nombres.length, documentos, cifrado: !!cif } }, { upsert: true });
+            logger.warn(`[empresa] respaldo completo ${cif ? 'CIFRADO' : 'EN CLARO'} descargado por @${req.admin?.usuario || '?'} (${nombres.length} colecciones, ${documentos} documentos, ${Math.round(bytes / 1048576)} MB)`);
         } catch (e) {
             logger.error(`[empresa] respaldo: ${e.message}`);
             ultimoRespaldo = 0;   // si falló, se puede reintentar enseguida
