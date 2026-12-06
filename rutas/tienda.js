@@ -114,7 +114,7 @@ function registrar(app, deps) {
     // Producción sin firma del webhook: no se corta (los pagos pendientes dejarían de entregarse), pero tampoco pasa en silencio
     const produccion = (deps.env || process.env).NODE_ENV === 'production';
     if (mp.configurado() && !mp.webhookConfigurado()) logger[produccion ? 'error' : 'warn'](`[pagos] ${produccion ? 'PRODUCCIÓN SIN FIRMA DE WEBHOOK: ' : ''}configura MERCADOPAGO_WEBHOOK_SECRET para exigir la firma del webhook (docs/mercadopago-webhook.md).`);
-    let avisoSinFirma = 0;
+    let avisoSinFirma = 0, avisoObservar = 0;
     const ok = (res, d) => res.json({ success: true, ...d });
     const err = (res, code, error, extra) => res.status(code).json({ success: false, error, ...extra });
 
@@ -450,11 +450,15 @@ function registrar(app, deps) {
         try {
             if (!mp.configurado()) return res.sendStatus(204);
             if (!mp.activo()) return res.sendStatus(503);
-            const exigirFirma = mp.webhookConfigurado();
-            if (!exigirFirma && produccion && Date.now() - avisoSinFirma > 3600e3) { avisoSinFirma = Date.now(); logger.error('[pagos] Webhook de Mercado Pago aceptado SIN firma en producción: configura MERCADOPAGO_WEBHOOK_SECRET.'); }
+            const modo = mp.modoFirma(), exigirFirma = modo === 'exigir';
+            if (modo === 'sin' && produccion && Date.now() - avisoSinFirma > 3600e3) { avisoSinFirma = Date.now(); logger.error('[pagos] Webhook de Mercado Pago aceptado SIN firma en producción: configura MERCADOPAGO_WEBHOOK_SECRET.'); }
             const idURL = req.query['data.id'];
-            if (exigirFirma && !mp.firmaWebhookValida(idURL, req.get('x-request-id'), req.get('x-signature')))
-                return res.sendStatus(401);
+            if (modo !== 'sin') {
+                const v = mp.verificarFirmaWebhook(idURL, req.get('x-request-id'), req.get('x-signature'));
+                if (!v.ok && exigirFirma) return res.sendStatus(401);
+                // Modo observar: solo el motivo y el desfase, nunca cabeceras ni secretos
+                if (!v.ok && Date.now() - avisoObservar > 60e3) avisoObservar = Date.now(), logger.warn(`[pagos] webhook MP con firma no válida (modo observar): ${v.motivo}${v.desfaseS != null ? ` · desfase ${v.desfaseS} s` : ''}`);
+            }
             const tipo = req.query.type || req.body?.type || req.body?.topic || req.query.topic;
             const id = exigirFirma ? idURL : (idURL || req.body?.data?.id || req.query.id);
             if (tipo !== 'payment' || !/^\d{5,20}$/.test(String(id || ''))) return res.sendStatus(200);
