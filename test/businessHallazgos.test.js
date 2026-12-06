@@ -195,7 +195,7 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
 
             // Corte tras el cambio de dueño (paso 3): contador coherente y la reconciliación lo termina
             ({ d, x, y, w } = await prepara());
-            const restaurar = cortar(E.Miembro, 'deleteOne', f => f && !f._id && String(f.usuarioId) === String(x._id));
+            const restaurar = cortar(E.Miembro, 'deleteOne', f => f && String(f.usuarioId) === String(x._id));
             await E.responderTransferencia(x, w._id, true);   // la propiedad cambió: no se presenta como fallo
             restaurar();
             assert.ok((await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a, 'queda la marca de recuperación');
@@ -293,6 +293,9 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             try {
                 await E.responderTransferencia(x, w._id, true);
                 E._reintentosLectura.clear();
+                const externo = await cuenta('externo');
+                await conflicto(E.contexto(w._id, externo), 'NO_ENCONTRADO');
+                assert.equal(E._reintentosLectura.has(w._id), false, 'una cuenta ajena no dispara recuperación');
                 const cx = await ctxDe(w, x);
                 assert.deepEqual([cx.rol, cx.finalizando], ['propietario', true], '(c) lectura permitida mientras termina');
                 assert.ok((await E.listarMiembros(cx)).length >= 2);
@@ -339,7 +342,7 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             ({ d, x, y, w } = await prepara());
             const pubF = await Juego.create({ usuario: d.usuario, title: 'Personal F' });
             await B.Proyecto.create({ workspaceId: w._id, nombre: 'F', recursos: [pubF._id] });
-            rst = cortar(E.Miembro, 'deleteOne', f => f && !f._id && String(f.usuarioId) === String(x._id));
+            rst = cortar(E.Miembro, 'deleteOne', f => f && String(f.usuarioId) === String(x._id));
             try { await E.responderTransferencia(x, w._id, true); } finally { rst(); }
             E._reintentosLectura.clear();
             await Promise.all([E.reconciliar(Usuario), E.reconciliar(Usuario), ctxDe(w, x), E.finalizarLimpiezaTransferencia(w._id)]);
@@ -359,7 +362,7 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
 
             // (h) Cuenta del anterior dueño eliminada antes de terminar: no se recrea su membresía
             ({ d, x, y, w } = await prepara());
-            rst = cortar(E.Miembro, 'deleteOne', f => f && !f._id && String(f.usuarioId) === String(x._id));
+            rst = cortar(E.Miembro, 'deleteOne', f => f && String(f.usuarioId) === String(x._id));
             try { await E.responderTransferencia(x, w._id, true); } finally { rst(); }
             await Usuario.deleteOne({ _id: d._id }); await E.alEliminarCuentas([d._id]);
             await E.reconciliar(Usuario);
