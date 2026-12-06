@@ -1,0 +1,8 @@
+# Revisados el 2026-12-05 (docs/shield/hallazgos.md, H18): identificadores públicos por diseño, no secretos.
+# Claves de zona de anuncios (atOptions.key), token de editor de Cuty que viaja en los enlaces públicos
+# (public/upgames-cuty.js) y contraseña sintética de una prueba. Formato: commit:fichero:regla:línea.
+b7ea54f2217e0aae5a75fc81c24f21739ff231b0:test/real/admin.js:generic-api-key:254
+69d3323abbbeac4984541ad025545caf78f3e216:index.html:generic-api-key:2394
+2c3b35bb311d0e476cfaa37b19f73462e0eb6db1:public/upgames-cuty.js:generic-api-key:17
+9e901541620713d6d13b89d7634daefc343c561b:public/biblioteca.html:generic-api-key:2305
+3a57dfd71fdb755cac368074539715bc1e2c2355:public/puente.html:generic-api-key:78

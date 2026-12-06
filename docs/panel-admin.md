@@ -68,7 +68,18 @@ Todo es **devengado**: lo generado en el mes, aunque se cobre o pague después.
 
 **Operación → Descargar respaldo completo** baja todas las colecciones en un JSON (EJSON canónico, que conserva ObjectId, fechas y números). Se puede pedir uno cada 5 minutos y la fecha del último queda en `empresa_config`.
 
-Contiene datos personales, contraseñas cifradas y secretos de 2FA: guárdalo cifrado y fuera del equipo.
+Contiene datos personales, contraseñas cifradas y secretos de 2FA. **Escribe una frase** (mínimo 12 caracteres) en el
+campo del panel: el respaldo sale cifrado y autenticado (`.lrvb`, AES-256-GCM por bloques con clave scrypt; Shield H09).
+El servidor no guarda la frase: custódiala tú (gestor de contraseñas o sobre físico, separada del archivo). Sin ella el
+respaldo no se puede abrir. Sin frase se descarga en claro como antes (el panel pide confirmación);
+`RESPALDO_SOLO_CIFRADO=1` lo prohíbe.
+
+Abrir un respaldo cifrado (verifica todo el archivo antes de escribir; si la frase no es la correcta, o el archivo
+se alteró o está cortado, no produce nada):
+
+```
+node scripts/shield/respaldo-descifrar.js Lurveta-respaldo.lrvb Lurveta-respaldo.json   # pide la frase
+```
 
 Para restaurar una colección, extrae su lista y cárgala con `mongoimport`:
 

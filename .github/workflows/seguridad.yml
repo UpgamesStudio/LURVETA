@@ -1,0 +1,107 @@
+# Controles de seguridad de la cadena de suministro y del código (Shield, Fase D).
+# Ninguno sustituye una revisión: un resultado verde no significa «seguro», solo que estas comprobaciones
+# concretas no encontraron nada. No usa secretos ni contacta servicios de terceros para «verificar» claves.
+name: Seguridad
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * 1'   # semanal: avisos nuevos sobre dependencias que no cambiaron
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguridad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secretos:
+    name: Secretos en todo el historial (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Instalar gitleaks (versión fijada y suma verificada)
+        env:
+          VERSION: 8.28.0
+          SHA256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
+        run: |
+          curl -sSfL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  gitleaks.tgz" | sha256sum -c -
+          tar -xzf gitleaks.tgz gitleaks && rm gitleaks.tgz
+      # --redact=100: el informe nunca muestra el valor encontrado. Los falsos positivos revisados están en
+      # .gitleaksignore (huellas, sin valores); un hallazgo nuevo hace fallar el trabajo.
+      - run: ./gitleaks git --redact=100 --no-banner --gitleaks-ignore-path .gitleaksignore --exit-code 1 .
+
+  dependencias:
+    name: Dependencias, firmas y SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Bloquea vulnerabilidades altas o críticas conocidas en dependencias de producción.
+      - run: npm audit --omit=dev --audit-level=high
+      # Informativo: incluye las de desarrollo (no se despliegan).
+      - run: npm audit || true
+      # Firmas del registro y procedencia de los paquetes instalados.
+      - run: npm audit signatures
+      - name: SBOM CycloneDX (dependencias de producción)
+        run: npm sbom --sbom-format cyclonedx --omit dev > sbom-cyclonedx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom-cyclonedx.json
+          retention-days: 90
+
+  revision-dependencias:
+    name: Revisión de dependencias del PR
+    # Requiere «Dependency graph» activado en Settings → Security (decisión del propietario; hoy apagado).
+    # Al activarlo, crear la variable de repositorio DEPENDENCY_GRAPH=1. Mientras tanto npm audit cubre lo conocido.
+    if: github.event_name == 'pull_request' && vars.DEPENDENCY_GRAPH == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  codeql:
+    name: Análisis estático (CodeQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+          # Fuera: bibliotecas de terceros copiadas, Racing/Studio (fuera del alcance de Shield) y herramientas.
+          config: |
+            paths-ignore:
+              - node_modules
+              - games
+              - apps
+              - plugins
+              - marketing
+              - '**/lib/**'
+              - '**/*.min.js'
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: javascript

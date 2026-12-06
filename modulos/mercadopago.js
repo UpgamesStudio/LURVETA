@@ -32,23 +32,35 @@ function crear({ transporte, env = process.env } = {}) {
 
     const secretoWebhook = () => limpio(env.MERCADOPAGO_WEBHOOK_SECRET);
     const webhookConfigurado = () => Boolean(secretoWebhook());
-    function firmaWebhookValida(id, requestId, firma) {
+    // Shield H10. Modo: 'sin' (sin secreto: el pago se consulta igual con nuestro token), 'exigir' (con secreto) u
+    // 'observar' (con secreto y MERCADOPAGO_WEBHOOK_MODO=observar: comprueba y registra, no rechaza; para activar
+    // de forma gradual). Ventana anti-repetición: MERCADOPAGO_WEBHOOK_TOLERANCIA_S (0 = no se comprueba).
+    const modoFirma = () => !webhookConfigurado() ? 'sin' : limpio(env.MERCADOPAGO_WEBHOOK_MODO) === 'observar' ? 'observar' : 'exigir';
+    const toleranciaS = () => Math.max(0, parseInt(limpio(env.MERCADOPAGO_WEBHOOK_TOLERANCIA_S), 10) || 0);
+    /** Manifiesto oficial: id:[data.id de la URL];request-id:[x-request-id];ts:[ts]; HMAC-SHA256 con el secreto. */
+    function verificarFirmaWebhook(id, requestId, firma, { ahora = Date.now() } = {}) {
         const secreto = secretoWebhook();
-        if (!secreto || typeof id !== 'string' || !/^\d{5,20}$/.test(id)
+        if (!secreto) return { ok: false, motivo: 'sin_secreto' };
+        if (typeof id !== 'string' || !/^\d{5,20}$/.test(id)
             || typeof requestId !== 'string' || !/^[\w.-]{1,128}$/.test(requestId)
-            || typeof firma !== 'string' || firma.length > 256) return false;
+            || typeof firma !== 'string' || firma.length > 256) return { ok: false, motivo: 'formato' };
 
         const campos = new Map();
         for (const par of firma.split(',')) {
             const [clave, valor, extra] = par.trim().split('=');
-            if (!valor || extra !== undefined || campos.has(clave)) return false;
+            if (!valor || extra !== undefined || campos.has(clave)) return { ok: false, motivo: 'formato' };
             campos.set(clave, valor);
         }
         const ts = campos.get('ts'), v1 = campos.get('v1');
-        if (!/^\d{10}(?:\d{3})?$/.test(ts || '') || !/^[a-f0-9]{64}$/i.test(v1 || '')) return false;
+        if (!/^\d{10}(?:\d{3})?$/.test(ts || '') || !/^[a-f0-9]{64}$/i.test(v1 || '')) return { ok: false, motivo: 'formato' };
         const esperado = createHmac('sha256', secreto).update(`id:${id};request-id:${requestId};ts:${ts};`).digest();
-        return timingSafeEqual(esperado, Buffer.from(v1, 'hex'));
+        if (!timingSafeEqual(esperado, Buffer.from(v1, 'hex'))) return { ok: false, motivo: 'firma' };
+        const desfaseS = Math.round((ahora - (ts.length === 13 ? +ts : +ts * 1000)) / 1000);
+        const tol = toleranciaS();
+        if (tol && Math.abs(desfaseS) > tol) return { ok: false, motivo: 'caducada', desfaseS };
+        return { ok: true, desfaseS };
     }
+    const firmaWebhookValida = (id, requestId, firma) => verificarFirmaWebhook(id, requestId, firma).ok;
 
     function req(method, path, body, extra = {}) {
         if (transporte) return transporte(method, path, body, extra);
@@ -135,7 +147,7 @@ function crear({ transporte, env = process.env } = {}) {
         return { id: String(r.data.id), status: r.data.status, detalle: r.data.status_detail, monto: r.data.transaction_amount, moneda: r.data.currency_id, referencia: r.data.external_reference };
     }
 
-    return { activo, configurado, verificar, webhookConfigurado, firmaWebhookValida, estado: () => ({ ...estado }), publicKey, tasa, tasaConfigurada, montoLocal, pagar, obtener, req };
+    return { activo, configurado, verificar, webhookConfigurado, firmaWebhookValida, verificarFirmaWebhook, modoFirma, estado: () => ({ ...estado }), publicKey, tasa, tasaConfigurada, montoLocal, pagar, obtener, req };
 }
 
 /** Motivo de rechazo en lenguaje claro (status_detail de Mercado Pago). */

@@ -5,6 +5,7 @@
     <!-- No cachear — el estado de sesión puede haber cambiado -->
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
+    <script src="/public/ug-session.js?v=1"></script>
     <script>
       (function() {
         var p = new URLSearchParams(window.location.search);
@@ -525,9 +526,12 @@ de gente como tú.</h1>
             setLoading(true, btn);
 
             try {
+                // Shield H01: si el servidor lo ofrece y el navegador guarda la cookie, la sesión vive en una cookie HttpOnly
+                const cookie = window.UG_SESION ? await window.UG_SESION.probar(API_URL) : false;
                 const res = await fetch(`${API_URL}/auth/login`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    ...(cookie ? window.UG_SESION.login() : {}),
+                    headers: { "Content-Type": "application/json", ...(cookie ? { "x-lurveta-session": "cookie" } : {}) },
                     body: JSON.stringify({
                         usuario: identificador, // Puede ser email o nombre
                         password,
@@ -554,7 +558,9 @@ de gente como tú.</h1>
                 if (data.success) {
                     tfa.pendiente = null;
                     // Validar que el token es una cadena real antes de guardar
-                    if (!data.token || typeof data.token !== 'string' || data.token.length < 20) {
+                    // Con cookie se guarda solo un marcador no autenticante («cookie:<id>»); el token no llega a JS
+                    const credencial = data.sesionCookie && /^[a-f0-9]{32}$/.test(data.sesionId || '') ? 'cookie:' + data.sesionId : data.token;
+                    if (!credencial || typeof credencial !== 'string' || credencial.length < 20) {
                         showMsg("❌ Error de autenticación — intenta de nuevo", "#FF6B6B");
                         setLoading(false, btn);
                         return;
@@ -562,7 +568,7 @@ de gente como tú.</h1>
                     // Limpiar sesión anterior antes de guardar la nueva (se conserva lo del dispositivo
                     // y lo hecho sin cuenta: favoritos y me gusta se suben solos a la cuenta)
                     ugLimpiarSesion();
-                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("token", credencial);
                     localStorage.setItem("user_admin", data.usuario);
                     localStorage.setItem("email", data.email);
                     

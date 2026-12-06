@@ -9,7 +9,8 @@ Lurveta Racing / ApexGP (no modificado).
 | [adr-001-arquitectura.md](adr-001-arquitectura.md) | Modelo de cuenta, planos de control/datos, alternativas, rollback |
 | [catalogo-y-costes.md](catalogo-y-costes.md) | Catálogo vigente, propuesta Business (borrador, sin precios aprobados) y modelo de costes |
 | [cloud-amenazas.md](cloud-amenazas.md) | Modelo de amenazas de Shield Cloud y requisitos previos a cualquier endpoint externo |
-| [openapi-fase1.yaml](openapi-fase1.yaml) | Contrato de los dos endpoints implementados |
+| [openapi.yaml](openapi.yaml) | Contrato de todos los endpoints implementados |
+| [PROGRESO.md](PROGRESO.md) | **Estado vivo**: hecho, pendiente con su bloqueo, evidencia y reversión |
 
 ## Fase 0 · Estado real (2026-12-05)
 
@@ -46,7 +47,7 @@ pendiente de un entorno con carga representativa (no hay staging accesible desde
 |---|---|
 | Preferencia `experiencia { modo, version, actualizado }` (ausente = Personal) | `index.js` (esquema `Usuario`) |
 | `GET /business/me`, `PATCH /business/me/experience` | `rutas/business.js` |
-| `BusinessWorkspace` (`business_workspaces`): id opaco `ws_…`, uno por usuario, ligado a `_id`, idempotente con índice único | `rutas/business.js` |
+| `BusinessWorkspace` (`business_workspaces`): id opaco `ws_…`, uno por usuario, ligado a `_id`, idempotente con índice único | `modulos/business.js` |
 | Selector en Ajustes («Tipo de cuenta») y pregunta única a quien nunca eligió («Ahora no» = Personal) | `public/lurveta-business.js`, `.css`; 1 línea en `public/biblioteca.html` |
 | Bandera `BUSINESS_EXPERIENCE_ENABLED` en el servidor: apagada en todos los entornos salvo `1`; apagada → 404 y no se muestra nada | `rutas/business.js` |
 
@@ -56,10 +57,8 @@ seguidores ni sesión; un solo espacio con 4 peticiones simultáneas; Personal c
 ve solo el suyo; sobrevive al cambio de nombre de usuario; con la bandera apagada no aparece nada.
 Navegador: móvil 390 px y escritorio 1280 px, oscuro y claro, foco dentro del diálogo, Escape, centrado.
 
-**No incluido aún** (sin inventar funciones): selector en el formulario de registro (`login.html`, esperando
-#51/#59/#60; hoy se pregunta tras el primer acceso), layout Personal/Business y dashboard (Fase 2), catálogo y
-entitlements (Fase 3), Shield Cloud (Fases 4–5), borrado del espacio al eliminar la cuenta (pendiente: hoy queda
-huérfano, sin datos personales salvo el nombre elegido).
+Lo implementado después (ciclo de vida, panel Business, proyectos, analítica, admin; Fase C: equipos, roles, planes sin cobros, interfaz admin) y lo pendiente están en
+[PROGRESO.md](PROGRESO.md).
 
 ## Activación y rollback
 1. Staging: `BUSINESS_EXPERIENCE_ENABLED=1`; probar con cuentas de prueba.
@@ -67,7 +66,5 @@ huérfano, sin datos personales salvo el nombre elegido).
    elecciones quedan guardados y la interfaz vuelve a la actual.
 3. El esquema es aditivo (un subdocumento y una colección nueva): volver a una versión anterior es seguro.
 
-## Siguiente: Fase 2 (propuesta)
-Layout por experiencia sobre `html[data-experiencia]` ya publicado por el selector: Business con «Mis
-creaciones», analítica y monetización reutilizando rutas existentes; Personal con navegación simplificada y
-acceso visible a herramientas de creador. Requiere coordinar con #55 (navegación) y medir baseline antes.
+## Siguiente
+Ver la tabla «Pendiente» de [PROGRESO.md](PROGRESO.md).

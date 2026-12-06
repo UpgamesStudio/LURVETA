@@ -21,25 +21,56 @@ const TIPOS = {
     mercadopago: { nombre: 'Mercado Pago',      auto: false },
 };
 
-// ── Cifrado ─────────────────────────────────────────────────────────────
-function clave() {
-    const base = process.env.COBROS_CLAVE || `${process.env.JWT_SECRET || ''}:cobros`;
-    return crypto.createHash('sha256').update(base).digest();
-}
-function cifrar(obj) {
+// ── Cifrado (Shield H08) ────────────────────────────────────────────────
+// Orden de escritura: 1) sobre sh1 de Shield si está activo; 2) formato anterior con COBROS_CLAVE;
+// 3) formato anterior con la clave derivada de JWT_SECRET (compatibilidad; con COBROS_SIN_JWT=1 se rechaza
+// y la función falla cerrada con 503, sin afectar al resto de la plataforma). La lectura acepta los tres.
+// El sobre no se liga al usuario: el mismo texto se copia al retiro (Pago.datosCobro) y el usuario puede renombrarse.
+const shield = require('../modulos/shield/cripto');
+const CTX = { proposito: 'cobros', coleccion: 'usuarios', doc: 'cobro', campo: 'cifrado' };
+const sha = s => crypto.createHash('sha256').update(s).digest();
+const sinJwt = (env = process.env) => env.COBROS_SIN_JWT === '1';
+const claveCobros = (env = process.env) => env.COBROS_CLAVE ? sha(env.COBROS_CLAVE) : null;
+const claveJwt = (env = process.env) => sinJwt(env) ? null : sha(`${env.JWT_SECRET || ''}:cobros`);
+const sh = () => { try { return shield(); } catch (_) { return null; } };   // KMS sin iniciar → como inactivo
+let avisado = 0;
+
+function cifrarLegado(obj, k) {
     const iv = crypto.randomBytes(12);
-    const c = crypto.createCipheriv('aes-256-gcm', clave(), iv);
+    const c = crypto.createCipheriv('aes-256-gcm', k, iv);
     const datos = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final()]);
     return [iv, c.getAuthTag(), datos].map(b => b.toString('base64')).join('.');
 }
-function descifrar(txt) {
+function descifrarLegado(txt, k) {
     try {
         const [iv, tag, datos] = String(txt || '').split('.').map(x => Buffer.from(x, 'base64'));
-        const d = crypto.createDecipheriv('aes-256-gcm', clave(), iv);
+        const d = crypto.createDecipheriv('aes-256-gcm', k, iv);
         d.setAuthTag(tag);
         return JSON.parse(Buffer.concat([d.update(datos), d.final()]).toString('utf8'));
     } catch (_) { return null; }
 }
+function cifrar(obj, env = process.env) {
+    const s = sh();
+    if (s?.activo) return s.encryptField(JSON.stringify(obj), CTX);
+    const k = claveCobros(env) || claveJwt(env);
+    if (!k) { const e = new Error('Los métodos de cobro están en mantenimiento. Inténtalo más tarde.'); e.status = 503; throw e; }
+    if (!env.COBROS_CLAVE && env.NODE_ENV === 'production' && Date.now() - avisado > 3600e3) {
+        avisado = Date.now();
+        require('../modulos/logger').warn?.('[cobros] datos de cobro cifrados con la clave derivada de JWT_SECRET: configura Shield o COBROS_CLAVE (H08)');
+    }
+    return cifrarLegado(obj, k);
+}
+/** Datos del sobre, o null si no se puede abrir (corrupto, clave equivocada o ausente). Nunca lanza. */
+function descifrar(txt, env = process.env) {
+    const s = sh();
+    if (s?.esSobre(txt)) { try { return JSON.parse(s.decryptField(txt, CTX)); } catch (_) { return null; } }
+    for (const k of [claveCobros(env), claveJwt(env)]) {
+        const d = k && descifrarLegado(txt, k);
+        if (d) return d;
+    }
+    return null;
+}
+const esSobreShield = txt => !!sh()?.esSobre(txt);
 
 // ── Validación ──────────────────────────────────────────────────────────
 const txt = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
@@ -70,7 +101,9 @@ function validar(tipo, d = {}) {
 /** Método vigente del usuario (incluye el PayPal antiguo, guardado solo como email). */
 function metodoDe(u) {
     if (u?.cobro?.tipo) return { tipo: u.cobro.tipo, resumen: u.cobro.resumen, cifrado: u.cobro.cifrado, actualizado: u.cobro.actualizado };
-    if (u?.paypalEmail) return { tipo: 'paypal', resumen: `PayPal · ${enmEmail(u.paypalEmail)}`, cifrado: cifrar({ email: u.paypalEmail }), actualizado: null };
+    // PayPal antiguo: si no se puede cifrar (COBROS_SIN_JWT sin clave), el retiro conserva paypalEmail y el admin lo usa
+    if (u?.paypalEmail) { let c = ''; try { c = cifrar({ email: u.paypalEmail }); } catch (_) {}
+        return { tipo: 'paypal', resumen: `PayPal · ${enmEmail(u.paypalEmail)}`, cifrado: c, actualizado: null }; }
     return null;
 }
 
@@ -133,7 +166,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, logger, sendE
             const p = await mongoose.model('Pago').findById(req.params.pagoId).select('usuario metodo datosCobro paypalEmail monto').lean();
             if (!p) return err(res, 404, 'Pago no encontrado');
             const datos = p.datosCobro ? descifrar(p.datosCobro) : (p.paypalEmail ? { email: p.paypalEmail } : null);
-            if (!datos) return err(res, 409, 'No se pudieron leer los datos de cobro (¿cambió COBROS_CLAVE o JWT_SECRET?)');
+            if (!datos) return err(res, 409, 'No se pudieron leer los datos de cobro (¿cambió la clave de Shield, COBROS_CLAVE o JWT_SECRET?)');
             logger.warn(`[cobros] Admin @${req.admin?.usuario || '?'} consultó los datos de cobro del pago ${p._id} (@${p.usuario})`);
             // Queda en el historial del retiro: registrar un pago manual exige haber visto antes estos datos
             const auditado = await mongoose.model('Pago').updateOne({ _id: p._id }, { $push: { historial: { $each: [{ fecha: new Date(), accion: 'datos_consultados', por: String(req.admin?.usuario || 'admin').slice(0, 40), detalle: '' }], $slice: -100 } } });
@@ -146,4 +179,4 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, logger, sendE
     return { metodoDe, esperaHasta, TIPOS, validar, cifrar, descifrar };
 }
 
-module.exports = { registrar, validar, cifrar, descifrar, metodoDe, TIPOS };
+module.exports = { registrar, validar, cifrar, descifrar, metodoDe, TIPOS, esSobreShield, _legado: { cifrarLegado, descifrarLegado, claveCobros, claveJwt } };

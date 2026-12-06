@@ -468,7 +468,7 @@ app.delete("/items/:id", async (req, res) => {
                 logger.info(`ADMIN @${req.admin.usuario} eliminó publicación: ${item.title}`);
                 res.json({ success: true, ok: true });
             });
-        } else if (bearerToken) {
+        } else if (bearerToken || req.sesion?.datos) {   // Shield H01: también sesión web en cookie (sin Authorization)
             return verificarToken(req, res, async () => {
                 try {
                     if (item.usuario !== req.usuario) return res.status(403).json({ success: false, error: "No tienes permiso para eliminar esta publicación" });
