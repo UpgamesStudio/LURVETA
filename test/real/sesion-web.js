@@ -74,6 +74,14 @@ async function servidor(uri, extra = {}) {
     C.prueba('desde un origen permitido funciona', (await conCookie(S.url)).status === 200);
     C.prueba('desde otro origen: 403 COOKIE_ORIGEN (CSRF)', (await conCookie('https://atacante.example')).status === 403);
     C.prueba('con otro id de sesión no hay sesión', (await conCookie(S.url, '0'.repeat(32))).status === 401);
+    // Borrar una publicación propia con la cookie (antes solo aceptaba Bearer: 401 con la bandera encendida)
+    const J = cli.db('upgames').collection('juegos');
+    const { insertedIds: ids } = await J.insertMany([{ title: 'Propia H01', usuario: 'ines', fecha: new Date() }, { title: 'Ajena H01', usuario: 'otto', fecha: new Date() }]);
+    const [propia, ajena] = [ids[0], ids[1]];
+    const borrar = idItem => fetch(S.url + '/items/' + idItem, { method: 'DELETE', headers: { cookie: cabCookie, 'x-lurveta-session': 'cookie', 'x-lurveta-session-id': id, origin: S.url } });
+    C.prueba('con cookie: no borra una publicación ajena (403)', (await borrar(ajena)).status === 403);
+    C.prueba('con cookie: borra su propia publicación', (await borrar(propia)).status === 200 && !(await J.findOne({ _id: propia })));
+    C.prueba('sin sesión: 401', (await fetch(S.url + '/items/' + ajena, { method: 'DELETE' })).status === 401 && !!(await J.findOne({ _id: ajena })));
 
     const cerrado = await p.evaluate(async () => window.UG_SESION.cerrar(location.origin, localStorage.getItem('token')));
     C.prueba('cerrar sesión revoca en el servidor', cerrado === true);

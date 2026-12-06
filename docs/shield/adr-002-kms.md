@@ -42,3 +42,27 @@ simula un KMS ni se activa cifrado en producción.
    (el servidor no debe arrancar) y documentar la recuperación (copia de las DEK envueltas + acceso de
    emergencia a la KEK).
 7. Solo entonces, plan de activación en producción con respaldo y procedimiento de reversión aprobados.
+
+## Comparación de proveedores (Fase D, sin contratar)
+Criterio: encaje con el contrato `wrapKey/unwrapKey(dek, {app, kid, entorno})`. Los precios no se copian aquí:
+cambian y dependen de región y volumen; el propietario debe consultarlos vigentes. Nada se contrató ni se probó
+contra un servicio real.
+
+| Proveedor | Contexto ligado (AAD) | Auditoría | Rotación de la KEK | Credencial del servicio en Railway | Operación |
+|---|---|---|---|---|---|
+| AWS KMS | `EncryptionContext` en Encrypt/Decrypt | CloudTrail | Automática (anual) o manual | Clave de acceso IAM limitada a la KEK, salvo identidad federada | Gestionado |
+| Google Cloud KMS | `additionalAuthenticatedData` | Cloud Audit Logs | Programable | Cuenta de servicio (clave JSON) limitada a la KEK | Gestionado |
+| Azure Key Vault | `wrapKey` sin AAD: el contexto habría que ligarlo en el sobre propio | Registros de diagnóstico | Política de rotación | Entidad de servicio | Gestionado |
+| HashiCorp Vault Transit | Contexto / datos asociados (verificar en la versión elegida) | Registro de auditoría de Vault | `rotate` de la clave | Token o AppRole | Autogestionado o HCP (coste y operación propios) |
+
+Lectura: AWS KMS y Google Cloud KMS encajan sin adaptar el contrato (AAD nativo). Si el hosting no ofrece identidad
+federada, la credencial del KMS queda en una variable de entorno: la custodia mejora (la KEK nunca sale del KMS,
+cada uso se audita y el acceso se revoca sin recifrar), pero no desaparece; por eso los permisos deben limitarse a
+Encrypt/Decrypt sobre una sola KEK por entorno.
+
+## Decisiones del propietario (sin secretos)
+1. Proveedor y región (preferencia técnica: AWS KMS o Google Cloud KMS) y presupuesto mensual.
+2. Quién administra la KEK (cuenta del propietario, no la de la aplicación) y acceso de emergencia documentado.
+3. Una KEK por entorno (staging y producción) y si se activa la rotación automática.
+4. Aceptar que la credencial del servicio viva en Railway con permisos mínimos, o pedir identidad federada.
+5. Ventana para implementar el proveedor (dependencia nueva revisada), probar en staging y migrar las DEK.

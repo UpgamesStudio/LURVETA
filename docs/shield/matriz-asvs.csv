@@ -22,17 +22,17 @@ B06,V15,backend,SSRF en URLs remotas y dominios personalizados,alta,UNKNOWN,No a
 B07,V16,backend,Logs sin credenciales tokens ni contenido privado,media,UNKNOWN,adminPanel limpiarBody filtra; resto no auditado,Fase 7
 B08,V4,backend,Limitación general de peticiones,media,PASS,modulos/config.js RATE_LIMIT; modulos/limites.js,-
 C01,V11,cripto,Cifrado de campos con AEAD nonce único AAD y fallo cerrado,alta,PASS,modulos/shield/cripto.js; test/shield.test.js,-
-C02,V11,cripto,Ninguna clave derivada de otra ni valor por defecto en código,alta,FAIL,rutas/cobros.js:26; modulos/academy/media.js:36 ('dev'); rutas/adminPanel.js (derivada si falta ADMIN_JWT_SECRET),Fases 4 y 6
-C03,V11,cripto,Inventario de claves con kid rotación y custodia fuera de la BD,alta,FAIL,Llavero con kid y abstracción de KMS con DEK envueltas (modulos/shield/kms.js; ADR-002; test/shieldKms.test.js) sin proveedor contratado; cobros sin kid,Contratar KMS (ADR-002)
+C02,V11,cripto,Ninguna clave derivada de otra ni valor por defecto en código,alta,FAIL,rutas/cobros.js: con Shield activo escribe sh1 sin JWT y COBROS_SIN_JWT=1 retira la derivada (H08; test/shieldCobros.test.js) pero por defecto sigue la derivada de JWT; modulos/academy/media.js:36 ('dev'); rutas/adminPanel.js (derivada si falta ADMIN_JWT_SECRET),Activar Shield + migrar-cobros + COBROS_SIN_JWT; Fase 6
+C03,V11,cripto,Inventario de claves con kid rotación y custodia fuera de la BD,alta,FAIL,Llavero con kid y abstracción de KMS con DEK envueltas (modulos/shield/kms.js; ADR-002; test/shieldKms.test.js) sin proveedor contratado; cobros con kid solo con Shield activo (H08),Contratar KMS (ADR-002)
 C04,V14,cripto,Semillas TOTP cifradas en reposo,alta,FAIL,Implementado pero inactivo sin claves y sin migrar,Runbook pasos 3-5
 C05,V14,cripto,Datos de cobro cifrados en reposo,alta,PASS,rutas/cobros.js AES-256-GCM (ver C02 para la clave),-
 C06,V14,cripto,Mensajes privados protegidos en reposo,media,FAIL,index.js MensajeSchema en claro (H11),Fase 6
-C07,V14,cripto,Respaldos cifrados y autenticados,alta,FAIL,rutas/empresa.js respaldo EJSON en claro (H09),Fase 7
+C07,V14,cripto,Respaldos cifrados y autenticados,alta,FAIL,Implementado (H09: modulos/shield/respaldo.js LRVB1; test/shieldRespaldo.test.js) y el panel lo pide por defecto; la descarga en claro sigue permitida hasta RESPALDO_SOLO_CIFRADO=1,Decisión del propietario: RESPALDO_SOLO_CIFRADO=1
 C08,V14,cripto,El navegador no guarda datos privados en cachés o storage,media,UNKNOWN,service-worker.js no auditado,Fase 5
 C09,V12,cripto,TLS comprobado en API Mongo proveedores y WSS,alta,UNKNOWN,Sin acceso a producción (H17),Fase 7
 E01,V2,economia,Operaciones económicas idempotentes sin doble pago bajo concurrencia,alta,PASS,test/concurrenciaEconomia.test.js,-
-E02,V2,economia,Webhook de Mercado Pago con firma obligatoria,media,FAIL,rutas/tienda.js acepta sin firma si falta MERCADOPAGO_WEBHOOK_SECRET (H10),Fase 4
-E03,V2,economia,Monto moneda y referencia verificados contra el proveedor,alta,UNKNOWN,Se consulta el pago a la API; validación de monto no auditada,Fase 4
+E02,V2,economia,Webhook de Mercado Pago con firma obligatoria,media,FAIL,Implementado con modos sin/observar/exigir y ventana anti-repetición (H10; test/concurrenciaEconomia.test.js) pero sin MERCADOPAGO_WEBHOOK_SECRET en producción no se exige,Propietario: secreto + observar + exigir (docs/mercadopago-webhook.md)
+E03,V2,economia,Monto moneda y referencia verificados contra el proveedor,alta,UNKNOWN,Mercado Pago: monto fijado en la referencia y montoMPValido probados (test/concurrenciaEconomia.test.js); la moneda ausente se acepta; captura de PayPal no auditada en esta fase,Auditar PayPal y exigir moneda
 E04,V2,economia,Cambio de método de cobro con contraseña aviso y retención,alta,PASS,rutas/cobros.js (contraseña + email + 48 h),-
 E05,V14,economia,Datos de cobro enmascarados y acceso completo auditado,media,PASS,rutas/cobros.js resumen; rutas/adminPanel.js SENSIBLES datos-cobro,-
 P01,V13,produccion,Sin secretos en el árbol versionado,alta,PASS,Búsqueda por patrones en HEAD: 0 coincidencias,-
@@ -40,7 +40,7 @@ P02,V13,produccion,Sin secretos en el historial de git,alta,PASS,gitleaks 8.28.0
 P03,V15,produccion,SAST escaneo de secretos y de dependencias en CI,media,PASS,.github/workflows/seguridad.yml: CodeQL security-extended + gitleaks + npm audit (producción alto/crítico) + firmas + SBOM; verdes en el PR #70,Activar Dependency graph para la revisión de dependencias del PR
 P04,V13,produccion,GITHUB_TOKEN con permisos mínimos y acciones fijadas por SHA,media,FAIL,Los workflows declaran permissions mínimos pero fijan acciones por etiqueta (@v5/@v4/@v3) y no por SHA,Fijar por SHA con actualización automatizada
 P05,V13,produccion,MongoDB con cifrado en disco acceso de red mínimo y usuarios separados,alta,UNKNOWN,Sin acceso (H17),Fase 7
-P06,V14,produccion,Restauración de respaldo probada,alta,UNKNOWN,Sin evidencia,Fase 7
+P06,V14,produccion,Restauración de respaldo probada,alta,UNKNOWN,Restauración idéntica probada solo con datos sintéticos (test/shieldRespaldo.test.js); sin evidencia con un respaldo real en staging,Ensayo mensual en staging (runbook §8)
 F01,V3,frontend,CSP sin unsafe-inline para scripts,media,FAIL,index.html meta CSP script-src 'unsafe-inline'; API sin CSP (H12),Fase 5
 F02,V3,frontend,Sinks XSS auditados y HTML enriquecido sanitizado con biblioteca,alta,UNKNOWN,No auditado,Fase 5
 F03,V3,frontend,CORS con lista exacta sin orígenes de desarrollo en producción,media,FAIL,modulos/config.js incluye localhost en producción (H13; Racing usa capacitor/https://localhost),Fase 5 con adaptación aislada para Racing

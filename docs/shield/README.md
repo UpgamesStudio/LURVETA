@@ -16,7 +16,8 @@ Fuera de alcance: Lurveta Racing / ApexGP (`games/monoplaza/`, `apps/apex-gp-and
 **Cumplimiento ponderado: 37 %** (antes 32 %; identidad 42,9 · backend 37,5 · cripto 22,2 · economía 60 ·
 producción 50 · frontend 0), calculado con `node scripts/shield/puntuacion.js` sobre `matriz-asvs.csv`: 47 controles
 congelados, pesos fijos, UNKNOWN = no aprobado. Es una medida interna de avance con evidencia por control, **no una
-certificación ni una puntuación de seguridad**. Siguen abiertos hallazgos altos (H08, H09, H23) y H01 está listo pero
+certificación ni una puntuación de seguridad**. Tras el cierre de la Fase D sigue en 37 %: H08, H09, H10 y H23 quedaron
+implementados y probados pero **no activados** (la matriz solo da PASS a lo activo por defecto). H01 está listo pero
 apagado. Nada se ha verificado en staging ni en producción; CI verde no equivale a producción verificada.
 
 | Fase | Estado |
@@ -38,6 +39,10 @@ Separación de estados de lo entregado:
 | Reset y verificación de email hasheados (H19, H20) | ✓ (activo) | ✓ | ✓ | — | — |
 | Sesión web en cookie HttpOnly (H01) | ✓ (bandera apagada) | ✓ (Chromium) | ✓ | — | — |
 | Controles de CI (CodeQL, gitleaks, audit, SBOM) | ✓ | ✓ | ✓ | n/a | n/a |
+| H23: solo lo ganado por publicidad es retirable (`UC_RETIRO_SOLO_PUBLICIDAD`) | ✓ (bandera apagada; choca con los términos) | ✓ | ✓ | — | — |
+| H08: cobros en sobre sh1, sin JWT; migración reversible | ✓ (activo solo con Shield; migración no ejecutada) | ✓ | ✓ | — | — |
+| H09: respaldo cifrado y autenticado (LRVB1) | ✓ (con frase; en claro aún permitido) | ✓ | ✓ | — | — |
+| H10: webhook MP sin/observar/exigir + ventana | ✓ (sin secreto: como antes) | ✓ | ✓ | — | — |
 
 ## Fase D — qué se hizo y qué no
 - **H01**: cliente común `public/ug-session.js` (de #51, sin cambiar el dominio de la API ni tocar Racing/Studio),
@@ -52,9 +57,14 @@ Separación de estados de lo entregado:
 - **Business**: autorización por rol y aislamiento en el servidor ya cubiertos y probados en la Fase C
   (`test/businessEquipos.test.js`, `test/businessHallazgos.test.js`); el plan o el tipo de cuenta enviados por el
   navegador nunca autorizan. Sin cambios de Shield ahí.
-- **No hecho** (con motivo): CSP sin `unsafe-inline` (H12, inventario grande), IDOR ruta por ruta (B03, 474 rutas),
-  cifrado de chats (H11), respaldos cifrados (H09), webhook MP con firma obligatoria (H10) y clave de cobros (H08):
-  requieren decisiones o ventanas de migración propias; ninguno se activó a medias.
+- **Cierre de la Fase D**: H23 ([h23-economia.md](h23-economia.md)), H08 (`rutas/cobros.js`,
+  `scripts/shield/migrar-cobros.js`), H09 (`modulos/shield/respaldo.js`, `scripts/shield/respaldo-descifrar.js`),
+  H10 (`modulos/mercadopago.js`, [mercadopago-webhook.md](../mercadopago-webhook.md)), H01 (borrado de publicaciones
+  con cookie), H22 (propuesta), KMS (comparación y decisiones en ADR-002) e inventario de autorización
+  ([inventario-autorizacion.md](inventario-autorizacion.md)). Procedimientos en el [runbook](runbook.md) §7 y §8.
+- **No hecho** (con motivo): CSP sin `unsafe-inline` (H12, inventario grande), revisión IDOR de las 102 rutas
+  candidatas (B03), cifrado de chats (H11), H14/H15 (claves de Academy y Cloudinary) y fijar acciones por SHA (H25).
+  Ninguna bandera se activó; ninguna migración se ejecutó contra datos reales.
 
 ## Shield Cloud — preparación (servicio cerrado)
 Clasificación de controles: **Core** (dentro de la app: sesiones, 2FA, cripto de campos, autorización, economía),
@@ -71,10 +81,12 @@ siguen cerradas. No existe ni se inventó ningún «Shared Float».
 |---|---|
 | H01 | Adaptar Racing web o aceptar su cierre de sesión; probar en staging con api.lurveta.com y encender `SHIELD_SESION_WEB` |
 | KMS | Proveedor, región, coste; luego implementar según ADR-002 |
-| H23 | Si las participaciones de creador pagadas con UpCoins comprados deben ser retirables |
+| H23 | Aprobar la regla y los nuevos términos (asesoría legal), fecha de vigencia y aviso; luego `UC_RETIRO_SOLO_PUBLICIDAD=1` |
 | Dependency graph | Activarlo en GitHub y crear la variable `DEPENDENCY_GRAPH=1` |
 | H22 | Política de contraseñas (longitud mínima) |
-| H08–H10 | Ventana de migración de la clave de cobros, respaldos cifrados y firma obligatoria del webhook |
+| H08 | Activar Shield en producción (claves o KMS), ventana para `migrar-cobros.js --apply` y luego `COBROS_SIN_JWT=1` |
+| H09 | Custodia de la frase y `RESPALDO_SOLO_CIFRADO=1` |
+| H10 | Configurar `MERCADOPAGO_WEBHOOK_SECRET` con `observar`, luego exigir y, si procede, la ventana |
 
 ## Siguiente: Fase 1b (identidad) — plan
 1. **Sesión web en cookie HttpOnly (H01/H02; matriz I10)**: `login.html` y `public/biblioteca.html`
@@ -104,6 +116,11 @@ Entorno: contenedor Linux, Node v22.23.5, npm 10.9.9, `npm ci` desde el lockfile
 | `node test/shield.test.js` | 10 bloques OK: manipulación de sobres, AAD, rotación, configuración, 2FA nuevo/legado, renombre, migración dry-run/apply, CAS, fallo cerrado |
 | `node test/shieldAdmin.test.js` | 5 bloques OK: sin banderas igual que antes, HS256, MFA obligatorio, PIN+2FA, PIN off |
 | `node test/shieldReset.test.js` | 3 bloques OK con el servidor real (`index.js`) |
+| `node test/h23Economia.test.js` | 6 bloques OK (servidor real; bandera encendida y apagada, concurrencia, reversión) |
+| `node test/shieldCobros.test.js` | 10 bloques OK: compatibilidad, corrupción, clave errónea, fallo cerrado, dry-run, interrupción, conflicto, apply, rotación, rollback |
+| `node test/shieldRespaldo.test.js` | 2 bloques OK: alteración, reorden, corte, frase errónea; servidor real con restauración idéntica |
+| `node test/concurrenciaEconomia.test.js` | 44 pruebas OK (3 nuevas de H10: caducada, observar, desordenado) |
+| `node test/real/sesion-web.js` | 19/0 (3 nuevas: borrar publicación con cookie) |
 
 No ejecutado: `npm run prueba:real` (navegador), pruebas de rendimiento, staging, producción.
 Coste criptográfico añadido: un AES-GCM y unos HMAC por verificación 2FA (microsegundos); no medido con
