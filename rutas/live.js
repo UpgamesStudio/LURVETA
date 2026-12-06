@@ -836,7 +836,7 @@ function registrar(app, server, deps) {
         } catch (e) { logger.warn(`[live] liberar: ${e.message}`); }
     }
     // Recuperación durable de abonos y transiciones interrumpidas; cursor evita atascar el lote por un caso aislado.
-    let conciliandoCreadores = false, cursorCreadores = null;
+    let conciliandoCreadores = false, cursorCreadores = null, cursorSlots = null;
     async function recuperarCreadores() {
         if (conciliandoCreadores) return;
         conciliandoCreadores = true;
@@ -844,6 +844,11 @@ function registrar(app, server, deps) {
             const filas = await LiveTx.find({ creadorPendiente: true, ...(cursorCreadores ? { _id: { $gt: cursorCreadores } } : {}) }).sort({ _id: 1 }).limit(100).lean();
             cursorCreadores = filas.length === 100 ? filas.at(-1)._id : null;
             for (const tx of filas) try { await UC.ledger.conciliar(Usuario, LiveTx, tx); } catch (e) { logger.warn('[live] abono de creador pendiente: ' + tx._id + ' (' + e.name + ')'); }
+            // Si el acuse se confirmó y la respuesta se perdió antes de liberar el slot, ya no aparece
+            // en creadorPendiente. Recuperar también los slots persistidos, sin volver a abonar.
+            const slots = await Usuario.collection.find({ 'creadorOperacion.token': { $exists: true }, ...(cursorSlots ? { _id: { $gt: cursorSlots } } : {}) }, { projection: { creadorOperacion: 1 } }).sort({ _id: 1 }).limit(100).toArray();
+            cursorSlots = slots.length === 100 ? slots.at(-1)._id : null;
+            for (const u of slots) try { await UC.ledger.terminar(Usuario, LiveTx, u._id, u.creadorOperacion.token); } catch (e) { logger.warn('[live] slot de abono pendiente: ' + u._id + ' (' + e.name + ')'); }
         } catch (e) { logger.warn('[live] conciliación de creadores: ' + e.name); }
         finally { conciliandoCreadores = false; }
     }
