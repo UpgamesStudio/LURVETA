@@ -17,7 +17,7 @@ const r4 = n => Math.round(n * 10000) / 10000;
 
 /** Total de UpCoins y su desglose a partir del documento del usuario. */
 function saldoUC(u = {}) {
-    const compradas = Math.max(0, Math.floor(u.monedas || 0));
+    const compradas = r4(Math.max(0, u.monedas || 0));
     const ganadas = r4(Math.max(0, (u.saldo || 0) / UC_USD));
     const retenidas = r4(Math.max(0, (u.saldoRetenido || 0) / UC_USD));
     const bloqueadas = !!u.solicitudPagoPendiente;
