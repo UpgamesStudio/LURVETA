@@ -37,6 +37,7 @@ const Workspace = mongoose.models.BusinessWorkspace || mongoose.model('BusinessW
     suspension: { motivo: { type: String, maxlength: 300 }, por: String, fecha: Date },   // solo moderación (panel admin)
     // Contadores atómicos de consumo (businessPlanes.reservar/liberar). Sin default: los espacios anteriores se inicializan con el conteo real.
     uso:       { proyectos: Number, miembros: Number, equipos: Number },
+    usoRev:    Number, // generación monotónica del contador; protege de cambios ABA
     usoAt:     Date,   // último cambio de contadores (la reconciliación no los toca si hay altas recientes)
     transferencia: { a: mongoose.Schema.Types.ObjectId, fecha: Date, expira: Date },   // propuesta de cambio de propietario pendiente
     // Recuperación de una transferencia aceptada: se escribe en el MISMO update que el cambio de dueño (a = nuevo, de = anterior)
@@ -133,7 +134,7 @@ const HIJOS = ['BusinessMiembro', 'BusinessEquipo', 'BusinessActividad'];
 
 /** Marca el espacio para eliminar. Desde el propietario solo si está activo o en pausa (no suspendido ni ya eliminándose). */
 async function marcarEliminacion(w, { propietario = false } = {}) {
-    const filtro = { _id: w._id, ...(propietario ? { estado: { $in: ['activo', 'desactivado'] } } : {}) };
+    const filtro = { _id: w._id, ...(propietario ? { duenoId: w.duenoId, rev: w.rev, 'transferenciaLimpieza.a': { $exists: false }, estado: { $in: ['activo', 'desactivado'] } } : {}) };
     const r = await Workspace.updateOne(filtro, { $set: { estado: 'eliminando' }, $unset: { transferencia: 1 }, $inc: { rev: 1 } });
     if (propietario && !r.matchedCount) throw new ErrorNegocio(409, 'ESTADO', 'El espacio cambió de estado mientras tanto. Recarga e inténtalo de nuevo.');
 }
