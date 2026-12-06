@@ -52,6 +52,9 @@ const TxSchema = new mongoose.Schema({
     usd:          { type: Number, default: 0 },                    // valor bruto
     creadorUsd:   { type: Number, default: 0 },                    // parte total del creador (contabilidad)
     retirableUsd: { type: Number },                                 // H23: parte retirable si difiere de creadorUsd (sin campo = creadorUsd)
+    creadorEstado: { type: String, enum: ['pendiente', 'retenida', 'liberada', 'revertida'] },
+    creadorPendiente: { type: Boolean },
+    creadorIncidencia: { type: mongoose.Schema.Types.Mixed },
     creadorUc:    { type: Number },                                 // H23: parte abonada como UpCoins NO retirables
     pagoUc:       { compradas: Number, ganadas: Number },           // procedencia del pago con UpCoins (trazabilidad)
     plataformaUsd:{ type: Number, default: 0 },
@@ -75,6 +78,7 @@ const TxSchema = new mongoose.Schema({
     fecha:        { type: Date, default: Date.now, index: true },
 }, { collection: 'live_transacciones', timestamps: false });
 TxSchema.index({ estado: 1, liberarEn: 1 });
+TxSchema.index({ creadorPendiente: 1, _id: 1 }, { partialFilterExpression: { creadorPendiente: true } });
 
 const Live = mongoose.models.Live || mongoose.model('Live', LiveSchema);
 const LiveTx = mongoose.models.LiveTx || mongoose.model('LiveTx', TxSchema);
@@ -662,9 +666,8 @@ function registrar(app, server, deps) {
                 ? r.disputed_transactions?.[0]?.seller_transaction_id
                 : (r.links || []).find(l => l.rel === 'up')?.href?.split('/').pop() || r.id;
             // Acceso directo pagado con PayPal: anular la parte del creador y el desbloqueo
-            const acceso = captureId && await LiveTx.findOneAndUpdate({ tipo: 'acceso', captureId, estado: { $in: ['retenida', 'liberada'] } }, { $set: { estado: 'revertida' } }).lean();
+            const acceso = captureId && await UC.ledger.cambiarEstado(Usuario, LiveTx, { tipo: 'acceso', captureId, $or: [{ estado: { $in: ['retenida', 'liberada'] } }, { estado: 'revertida', creadorEstado: { $exists: true } }] }, 'revertida');
             if (acceso) {
-                if (acceso.estado === 'retenida') await Usuario.updateOne({ usuario: acceso.destinatario }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, UC.retirableDe(acceso)] }] }, ...UC.restarNoRetirable(acceso) } }]);
                 await mongoose.connection.collection('accesos_directos').deleteOne({ usuario: acceso.usuario, juegoId: acceso.juegoId }).catch(() => {});
                 if (sancionar) await Usuario.updateOne({ usuario: acceso.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo PayPal (${ev.event_type}) de un acceso directo`, fechaListaNegra: new Date() } });
                 logger.warn(`[live] ${ev.event_type}: acceso directo de @${acceso.usuario} revertido`);
@@ -677,9 +680,7 @@ function registrar(app, server, deps) {
             const regalos = await LiveTx.find({ tipo: { $in: ['regalo', 'acceso'] }, usuario: compra.usuario, estado: 'retenida', captureId: '' }).lean();
             let revertidos = 0;
             for (const g of regalos) {
-                const m = await LiveTx.updateOne({ _id: g._id, estado: 'retenida' }, { $set: { estado: 'revertida' } });
-                if (!m.modifiedCount) continue;
-                await Usuario.updateOne({ usuario: g.destinatario }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, UC.retirableDe(g)] }] }, ...UC.restarNoRetirable(g) } }]);
+                if (!(await UC.ledger.cambiarEstado(Usuario, LiveTx, { _id: g._id, estado: 'retenida' }, 'revertida'))) continue;
                 revertidos++;
             }
             if (sancionar) await Usuario.updateOne({ usuario: compra.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo PayPal (${ev.event_type}) de ${compra.monedas} monedas`, fechaListaNegra: new Date() } });
@@ -703,8 +704,8 @@ function registrar(app, server, deps) {
             if (creador === req.usuario) return err(res, 400, 'No puedes enviarte regalos a ti mismo');
 
             const ref = `regalo:${req.usuario}:${claveIdem}`;
-            const repetido = await LiveTx.findOne({ ref }).select('_id').lean();
-            if (repetido) return ok(res, { repetido: true });
+            const repetido = await LiveTx.findOne({ ref }).lean();
+            if (repetido) { await UC.ledger.conciliar(Usuario, LiveTx, repetido); return ok(res, { repetido: true }); }
 
             const costo = g.monedas * cantidad;
             const cobro = await UC.cobrar(Usuario, req.usuario, costo);   // UpCoins comprados primero, luego ganados
@@ -718,8 +719,9 @@ function registrar(app, server, deps) {
             const rep = L.reparto(costo);
             const retener = L.RETENCION_DIAS > 0;
             const clase = UC.claseCreador(rep.creador, cobro);   // H23: la parte pagada con UpCoins no retirables no se vuelve retirable
+            let tx;
             try {
-                await LiveTx.create({
+                tx = await LiveTx.create({
                     tipo: 'regalo', usuario: req.usuario, destinatario: creador, monedas: costo, usd: rep.bruto,
                     creadorUsd: rep.creador, plataformaUsd: rep.plataforma, regaloId: g.id, cantidad, liveId: id, ref, ...UC.trazaCreador(cobro, clase),
                     estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null,
@@ -729,7 +731,7 @@ function registrar(app, server, deps) {
                 if (e.code === 11000) return ok(res, { repetido: true, monedas: await totalUC() });
                 throw e;
             }
-            await UC.abonarCreador(Usuario, creador, clase, retener);
+            await UC.ledger.conciliar(Usuario, LiveTx, tx);
             Live.updateOne({ _id: id }, { $inc: { regalos: cantidad, monedas: costo } }).catch(() => {});
             s.live.regalos = (s.live.regalos || 0) + cantidad;
 
@@ -759,22 +761,24 @@ function registrar(app, server, deps) {
             if (s.silenciados.has(req.usuario)) return err(res, 403, 'El creador te silenció en este live');
             const ref = `superchat:${req.usuario}:${claveIdem}`;
             const totalUC = async () => Math.floor(UC.saldoUC(await Usuario.findOne({ usuario: req.usuario }).select('monedas saldo solicitudPagoPendiente').lean() || {}).total);
-            if (await LiveTx.exists({ ref })) return ok(res, { repetido: true, monedas: await totalUC() });
+            const previa = await LiveTx.findOne({ ref }).lean();
+            if (previa) { await UC.ledger.conciliar(Usuario, LiveTx, previa); return ok(res, { repetido: true, monedas: await totalUC() }); }
             const cobro = await UC.cobrar(Usuario, req.usuario, monto);
             if (!cobro) {
                 const motivo = await UC.motivoSinSaldo(Usuario, req.usuario, monto), tengo = await totalUC();
                 return err(res, /cuenta no puede/.test(motivo) ? 403 : 402, motivo, { monedas: tengo, faltan: Math.max(0, monto - tengo) });
             }
             const rep = L.reparto(monto), retener = L.RETENCION_DIAS > 0, clase = UC.claseCreador(rep.creador, cobro);
+            let tx;
             try {
-                await LiveTx.create({ tipo: 'regalo', usuario: req.usuario, destinatario: s.live.creador, monedas: monto, usd: rep.bruto, creadorUsd: rep.creador, plataformaUsd: rep.plataforma,
+                tx = await LiveTx.create({ tipo: 'regalo', usuario: req.usuario, destinatario: s.live.creador, monedas: monto, usd: rep.bruto, creadorUsd: rep.creador, plataformaUsd: rep.plataforma,
                     regaloId: 'superchat', cantidad: 1, liveId: id, ref, metodo: 'upcoins', ...UC.trazaCreador(cobro, clase), estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null });
             } catch (e) {
                 await UC.devolver(Usuario, req.usuario, cobro);
                 if (e.code === 11000) return ok(res, { repetido: true, monedas: await totalUC() });
                 throw e;
             }
-            await UC.abonarCreador(Usuario, s.live.creador, clase, retener);
+            await UC.ledger.conciliar(Usuario, LiveTx, tx);
             Live.updateOne({ _id: id }, { $inc: { monedas: monto } }).catch(() => {});
             const pf = await perfil(req.usuario);
             const m = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, u: req.usuario, t: texto, ts: Date.now(), av: pf.avatar, v: pf.verificado,
@@ -826,16 +830,25 @@ function registrar(app, server, deps) {
         try {
             const pendientes = await LiveTx.find({ tipo: { $in: ['regalo', 'acceso'] }, estado: 'retenida', liberarEn: { $lte: new Date() } }).limit(500).lean();
             for (const g of pendientes) {
-                const m = await LiveTx.updateOne({ _id: g._id, estado: 'retenida' }, { $set: { estado: 'liberada' } });
-                if (!m.modifiedCount) continue;
-                await Usuario.updateOne({ usuario: g.destinatario }, [{ $set: {
-                    saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, UC.retirableDe(g)] }] },
-                    saldo: { $add: [{ $ifNull: ['$saldo', 0] }, UC.retirableDe(g)] },
-                } }]);
+                await UC.ledger.cambiarEstado(Usuario, LiveTx, { _id: g._id, estado: 'retenida' }, 'liberada');
             }
             if (pendientes.length) logger.info(`[live] ${pendientes.length} ingreso(s) de regalos/accesos liberado(s) al saldo retirable`);
         } catch (e) { logger.warn(`[live] liberar: ${e.message}`); }
     }
+    // Recuperación durable de abonos y transiciones interrumpidas; cursor evita atascar el lote por un caso aislado.
+    let conciliandoCreadores = false, cursorCreadores = null;
+    async function recuperarCreadores() {
+        if (conciliandoCreadores) return;
+        conciliandoCreadores = true;
+        try {
+            const filas = await LiveTx.find({ creadorPendiente: true, ...(cursorCreadores ? { _id: { $gt: cursorCreadores } } : {}) }).sort({ _id: 1 }).limit(100).lean();
+            cursorCreadores = filas.length === 100 ? filas.at(-1)._id : null;
+            for (const tx of filas) try { await UC.ledger.conciliar(Usuario, LiveTx, tx); } catch (e) { logger.warn('[live] abono de creador pendiente: ' + tx._id + ' (' + e.name + ')'); }
+        } catch (e) { logger.warn('[live] conciliación de creadores: ' + e.name); }
+        finally { conciliandoCreadores = false; }
+    }
+    setInterval(recuperarCreadores, 15000).unref();
+    setTimeout(recuperarCreadores, 1000).unref();
     setInterval(liberar, 10 * 60000).unref();
     setTimeout(liberar, 30000).unref();
 
