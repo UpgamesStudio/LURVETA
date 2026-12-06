@@ -751,6 +751,7 @@ UsuarioSchema.pre('save', function(next) {
     if (this.verificadoNivel >= 1 && !this.isVerificado) this.isVerificado = true;
     next();
 });
+UsuarioSchema.index({ 'creadorOperacion.token': 1 }, { sparse: true });
 const Usuario = mongoose.model('Usuario', UsuarioSchema);
 
 const Pago = require('./modulos/retiros').modelo(mongoose);   // retiros de creadores (estados y reconciliación en modulos/retiros.js)
