@@ -677,6 +677,7 @@ const UsuarioSchema = new mongoose.Schema({
     planesRevertidos: { type: [String], default: undefined, select: false }, // conciliación idempotente de vigencias
     academyCobros: { type: [{ _id: false, ref: String, cancelado: Boolean, deCompradas: Number, deGanadas: Number }], default: undefined, select: false },
     academyReembolsos: { type: [String], default: undefined, select: false }, // referencias de reembolso aplicadas atómicamente
+    creadorOperacion: { type: mongoose.Schema.Types.Mixed, default: undefined, select: false }, // slot durable de un abono de creador
     comprasAplicadas: { type: [String], default: undefined, select: false },   // refs de compras ya entregadas (entrega única, modulos/upcoins.js)
     retirosDevueltos: { type: [String], default: undefined, select: false },   // retiros devueltos al saldo tras una incidencia (una sola vez, modulos/retiros.js)
     reputacion: { type: Number, default: 0 },
