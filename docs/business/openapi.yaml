@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lurveta Business (API interna de la web)
-  version: 0.4.0
+  version: 0.4.1
   description: >
     Rutas de rutas/business.js. Las de /business/* solo existen con BUSINESS_EXPERIENCE_ENABLED=1;
     apagada, responden 404 NO_DISPONIBLE. Sesión común de Lurveta (Bearer, o cookie HttpOnly con la
@@ -10,7 +10,9 @@ info:
     En /business/ws/{ws} el rol y los permisos se resuelven en el servidor en cada petición (matriz
     PERMISOS de modulos/businessEquipos.js), separados de los permisos internos del panel admin.
     Quien no es miembro recibe 404 (no se revela que el espacio existe); sin permiso, 403 SIN_PERMISO;
-    espacio pausado, solo lectura (409 ESPACIO_INACTIVO al escribir); suspendido, 403 SUSPENDIDO.
+    espacio pausado, solo lectura (409 ESPACIO_INACTIVO al escribir); suspendido, 403 SUSPENDIDO. Transferencia de
+    propiedad aceptada cuya limpieza no terminó: se puede consultar (finalizando: true) y las escrituras, salir y quitar
+    responden 409 TRANSFERENCIA_EN_CURSO hasta que la recuperación termina (reintento automático en la siguiente consulta).
     Los cobros Business están desactivados (BUSINESS_BILLING_ENABLED): ninguna ruta cobra.
     No es una API pública ni un SDK: Shield Cloud aún no existe.
 servers:
@@ -99,14 +101,14 @@ paths:
   /business/invitaciones/{mbr}/rechazar:
     post: { summary: 'Rechazar una invitación (libera la plaza)', responses: { '200': { description: OK } } }
   /business/transferencias/{ws}/aceptar:
-    post: { summary: 'Aceptar la propiedad (el anterior propietario queda como administrador)', responses: { '200': { description: OK }, '404': { description: 'NO_ENCONTRADO (también si venció)' }, '409': { description: YA_TIENE_ESPACIO } } }
+    post: { summary: 'Aceptar la propiedad (el anterior propietario queda como administrador). 200 en cuanto cambia el dueño aunque la limpieza siga en recuperación', responses: { '200': { description: OK }, '404': { description: 'NO_ENCONTRADO (también si venció o ya se aceptó)' }, '409': { description: 'YA_TIENE_ESPACIO | CONFLICTO | NO_MIEMBRO | ESPACIO_INACTIVO | TRANSFERENCIA_EN_CURSO' } } }
   /business/transferencias/{ws}/rechazar:
-    post: { summary: 'Rechazar la propiedad propuesta', responses: { '200': { description: OK } } }
+    post: { summary: 'Rechazar la propiedad propuesta (solo la propuesta vigente que se leyó; no anula una posterior)', responses: { '200': { description: OK }, '404': { description: NO_ENCONTRADO } } }
   /business/ws/{ws}:
     get:
       summary: 'Espacio con el rol del usuario, sus permisos, capacidades del plan, transferencia pendiente y matriz de roles'
       parameters: [{ $ref: '#/components/parameters/Ws' }]
-      responses: { '200': { description: '{ workspace, usuario, rol, permisos[], soloLectura, capacidades, transferencia, cobros, roles[], matriz[] }' }, '404': { description: 'NO_ENCONTRADO (también si no es miembro)' } }
+      responses: { '200': { description: '{ workspace, usuario, rol, permisos[], soloLectura, finalizando, capacidades, transferencia, cobros, roles[], matriz[] }. finalizando: transferencia aceptada en recuperación (soloLectura también es true)' }, '404': { description: 'NO_ENCONTRADO (también si no es miembro)' } }
     patch: { summary: 'Editar el espacio (permiso espacio.editar; mismo cuerpo que /business/me/workspace)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ workspace }' }, '409': { description: CONFLICTO } } }
   /business/ws/{ws}/resumen:
     get: { summary: 'Igual que /business/me/resumen para un espacio del que es miembro', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: OK } } }

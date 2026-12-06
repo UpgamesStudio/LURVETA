@@ -196,11 +196,13 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             // Corte tras el cambio de dueño (paso 3): contador coherente y la reconciliación lo termina
             ({ d, x, y, w } = await prepara());
             const restaurar = cortar(E.Miembro, 'deleteOne', f => f && !f._id && String(f.usuarioId) === String(x._id));
-            await assert.rejects(E.responderTransferencia(x, w._id, true), /corte simulado/);
+            await E.responderTransferencia(x, w._id, true);   // la propiedad cambió: no se presenta como fallo
             restaurar();
+            assert.ok((await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a, 'queda la marca de recuperación');
             [uso, real] = await usoReal(w._id);
             assert.equal(uso.miembros, real.miembros, 'tras el corte el contador sigue igual al real');
             await E.reconciliar(Usuario);
+            assert.ok(!(await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a, 'la reconciliación la termina');
             [uso, real] = await usoReal(w._id);
             assert.deepEqual([uso.miembros, real.miembros, String((await B.Workspace.findById(w._id).lean()).duenoId)], [2, 2, String(x._id)]);
 
@@ -227,14 +229,150 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             const personal = await Juego.create({ usuario: d.usuario, title: 'Publicación privada del autor' });
             const proyecto = await B.Proyecto.create({ workspaceId: w._id, nombre: 'Pendiente', recursos: [personal._id] });
             const restaurarLimpieza = cortar(B.Proyecto, 'find', f => f?.workspaceId === w._id && f['recursos.0']);
-            try { await assert.rejects(E.responderTransferencia(x, w._id, true), /corte simulado/); }
+            try { await E.responderTransferencia(x, w._id, true); }
             finally { restaurarLimpieza(); }
             assert.ok((await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a);
-            await conflicto(E.contexto(w._id, x), 'TRANSFERENCIA_EN_CURSO');
             await E.reconciliar(Usuario);
             assert.deepEqual((await B.Proyecto.findById(proyecto._id).lean()).recursos, []);
             assert.ok(!(await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a);
             assert.equal((await ctxDe(w, d)).rol, 'admin');
+
+            // ── Revisión del PR #71: intercalaciones y fallos que su parche no cubría ──
+            const unaVez = (Modelo, metodo, cuando, antes) => {   // ejecuta `antes` justo antes de la llamada indicada
+                const orig = Modelo[metodo];
+                Modelo[metodo] = async function (...a) { if (cuando(...a)) { delete Modelo[metodo]; await antes(); } return orig.apply(this, a); };
+                return () => { delete Modelo[metodo]; };
+            };
+            const esCAS = (f, op) => !!op?.$set?.duenoId;
+            const coherente = async (w, msg) => { const [u2, r2] = await usoReal(w._id); assert.equal(u2.miembros, r2.miembros, msg); };
+            const membresiasDe = async (w, u) => E.Miembro.find({ workspaceId: w._id, usuarioId: u._id }).lean();
+
+            // (a) Reconciliación con datos viejos que borra la membresía provisional entre el paso 1 y el cambio de dueño:
+            //     el anterior dueño no puede quedar fuera (con el PR #71 quedaba sin acceso)
+            ({ d, x, y, w } = await prepara());
+            let rst = unaVez(B.Workspace, 'updateOne', esCAS, async () => {
+                if ((await E.Miembro.deleteOne({ workspaceId: w._id, usuarioId: d._id })).deletedCount) await P.liberar(w._id, 'miembros');
+            });
+            try { await E.responderTransferencia(x, w._id, true); } finally { rst(); }
+            assert.equal((await ctxDe(w, d)).rol, 'admin', '(a) el anterior dueño conserva el acceso como admin');
+            await coherente(w, '(a) contador');
+
+            // (b) Reconciliación vieja contra una membresía que una aceptación acaba de tocar: el rev la protege
+            ({ d, x, y, w } = await prepara());
+            await E.Miembro.create({ workspaceId: w._id, usuarioId: d._id, rol: 'admin', estado: 'activo' }); await P.sumar(w._id, 'miembros');   // sobrante de una aceptación perdida
+            await B.Workspace.updateOne({ _id: w._id }, { $unset: { transferencia: 1 }, $inc: { rev: 1 } });   // cancelada: la sobrante ya no hace falta
+            const leerWs = B.Workspace.find;
+            let tocada = false;
+            B.Workspace.find = function (...a) {   // la reconciliación ya leyó membresías y espacios (sin propuesta); entonces se propone y se acepta
+                const q = leerWs.apply(this, a);
+                if (!tocada && a[0]?._id?.$in) {
+                    tocada = true; delete B.Workspace.find;
+                    const ex = q.exec.bind(q);
+                    q.exec = async (...z) => {
+                        const r = await ex(...z);
+                        const fr = await B.Workspace.findById(w._id).lean();
+                        await E.proponerTransferencia(await ctxDe(fr, d), { a: (await E.Miembro.findOne({ workspaceId: w._id, usuarioId: x._id }).lean())._id, confirmar: 'T' });
+                        await E.Miembro.updateOne({ workspaceId: w._id, usuarioId: d._id }, { $inc: { rev: 1 } });   // paso 1 de la aceptación
+                        return r;
+                    };
+                }
+                return q;
+            };
+            try { await E.reconciliar(Usuario); } finally { delete B.Workspace.find; }
+            assert.ok(tocada, '(b) la intercalación ocurrió');
+            assert.equal((await membresiasDe(w, d)).length, 1, '(b) la membresía tocada después de la lectura no se borra');
+            await E.responderTransferencia(x, w._id, true);
+            assert.equal((await ctxDe(w, d)).rol, 'admin'); await coherente(w, '(b) contador');
+
+            // (c) Limpieza que falla de forma persistente: se puede consultar; escrituras, salir, quitar y otra transferencia → 409; al volver la BD se recupera sola
+            ({ d, x, y, w } = await prepara());
+            const pubC = await Juego.create({ usuario: d.usuario, title: 'Personal C' });
+            const prC = await B.Proyecto.create({ workspaceId: w._id, nombre: 'C', recursos: [pubC._id] });
+            const findP = B.Proyecto.find; let caida = true;
+            B.Proyecto.find = function (f, ...a) { if (caida && f?.workspaceId === w._id && f['recursos.0']) throw Object.assign(new Error('BD no disponible'), { name: 'MongoNetworkError' }); return findP.call(this, f, ...a); };
+            try {
+                await E.responderTransferencia(x, w._id, true);
+                E._reintentosLectura.clear();
+                const cx = await ctxDe(w, x);
+                assert.deepEqual([cx.rol, cx.finalizando], ['propietario', true], '(c) lectura permitida mientras termina');
+                assert.ok((await E.listarMiembros(cx)).length >= 2);
+                await conflicto(E.crearEquipo(cx, { nombre: 'Nuevo' }), 'TRANSFERENCIA_EN_CURSO');
+                const cd = await ctxDe(w, d);
+                await conflicto(E.salir(cd), 'TRANSFERENCIA_EN_CURSO');
+                await conflicto(E.quitar(cx, cd.miembro._id), 'TRANSFERENCIA_EN_CURSO');
+                await conflicto(E.proponerTransferencia(cx, { a: cd.miembro._id, confirmar: 'T' }), 'TRANSFERENCIA_EN_CURSO');
+                assert.ok(await E.reconciliar(Usuario) >= 0, '(c) un espacio que falla no rompe la reconciliación');
+                assert.ok((await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a);
+                assert.equal((await ctxDe(w, x)).finalizando, true, '(c) reintento limitado: no se repite antes de 15 s');
+            } finally { B.Proyecto.find = findP; delete B.Proyecto.find; caida = false; }
+            E._reintentosLectura.clear();
+            assert.equal((await ctxDe(w, x)).finalizando, false, '(c) la siguiente consulta termina la limpieza');
+            assert.deepEqual((await B.Proyecto.findById(prC._id).lean()).recursos, []);
+            assert.equal((await Juego.findById(pubC._id).lean()).usuario, d.usuario, '(c) la publicación sigue siendo de su autor');
+            assert.equal((await ctxDe(w, d)).rol, 'admin'); await coherente(w, '(c) contador');
+
+            // (d) Respuesta perdida: el cambio se aplica y la petición falla; el reintento no duplica nada y la consulta lo termina
+            ({ d, x, y, w } = await prepara());
+            const updW = B.Workspace.updateOne;
+            B.Workspace.updateOne = async function (f, op, ...a) { const r = await updW.call(this, f, op, ...a); if (esCAS(f, op)) { delete B.Workspace.updateOne; throw Object.assign(new Error('conexión cerrada'), { name: 'MongoNetworkError' }); } return r; };
+            try { await assert.rejects(E.responderTransferencia(x, w._id, true), /conexión cerrada/); } finally { delete B.Workspace.updateOne; }
+            await conflicto(E.responderTransferencia(x, w._id, true), 'NO_ENCONTRADO');
+            E._reintentosLectura.clear();
+            const cxd = await ctxDe(w, x);
+            assert.deepEqual([cxd.rol, cxd.finalizando], ['propietario', false]);
+            assert.deepEqual([(await membresiasDe(w, d)).length, (await membresiasDe(w, x)).length], [1, 0], '(d) una membresía de admin del anterior, ninguna del nuevo');
+            await coherente(w, '(d) contador');
+
+            // (e) BD caída en el cambio de dueño: nada cambia; la provisional se limpia cuando ya no hay propuesta
+            ({ d, x, y, w } = await prepara());
+            rst = cortar(B.Workspace, 'updateOne', esCAS);
+            try { await assert.rejects(E.responderTransferencia(x, w._id, true), /corte simulado/); } finally { rst(); }
+            assert.equal(String((await B.Workspace.findById(w._id).lean()).duenoId), String(d._id));
+            await E.reconciliar(Usuario);
+            assert.equal((await membresiasDe(w, d)).length, 1, '(e) con la propuesta vigente la provisional se conserva');
+            await E.cancelarTransferencia(await ctxDe(await B.Workspace.findById(w._id).lean(), d));
+            await E.reconciliar(Usuario);
+            assert.equal((await membresiasDe(w, d)).length, 0, '(e) cancelada: se borra');
+            assert.equal((await ctxDe(w, d)).rol, 'propietario'); await coherente(w, '(e) contador');
+
+            // (f) Dos reconciliaciones y una consulta a la vez sobre una limpieza pendiente
+            ({ d, x, y, w } = await prepara());
+            const pubF = await Juego.create({ usuario: d.usuario, title: 'Personal F' });
+            await B.Proyecto.create({ workspaceId: w._id, nombre: 'F', recursos: [pubF._id] });
+            rst = cortar(E.Miembro, 'deleteOne', f => f && !f._id && String(f.usuarioId) === String(x._id));
+            try { await E.responderTransferencia(x, w._id, true); } finally { rst(); }
+            E._reintentosLectura.clear();
+            await Promise.all([E.reconciliar(Usuario), E.reconciliar(Usuario), ctxDe(w, x), E.finalizarLimpiezaTransferencia(w._id)]);
+            assert.ok(!(await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a);
+            assert.deepEqual([(await membresiasDe(w, d)).length, (await membresiasDe(w, x)).length], [1, 0], '(f) sin duplicados ni pérdidas');
+            await coherente(w, '(f) contador');
+
+            // (g) Rechazo antiguo: no anula una propuesta nueva
+            ({ d, x, y, w } = await prepara());
+            rst = unaVez(B.Workspace, 'updateOne', (f, op) => !!op?.$unset?.transferencia && f['transferencia.a'], async () => {
+                const fr = await B.Workspace.findById(w._id).lean();
+                await E.cancelarTransferencia(await ctxDe(fr, d));
+                await E.proponerTransferencia(await ctxDe(await B.Workspace.findById(w._id).lean(), d), { a: (await E.Miembro.findOne({ workspaceId: w._id, usuarioId: x._id }).lean())._id, confirmar: 'T' });
+            });
+            try { await conflicto(E.responderTransferencia(x, w._id, false), 'NO_ENCONTRADO'); } finally { rst(); }
+            assert.ok((await B.Workspace.findById(w._id).lean()).transferencia?.a, '(g) la propuesta posterior sigue pendiente');
+
+            // (h) Cuenta del anterior dueño eliminada antes de terminar: no se recrea su membresía
+            ({ d, x, y, w } = await prepara());
+            rst = cortar(E.Miembro, 'deleteOne', f => f && !f._id && String(f.usuarioId) === String(x._id));
+            try { await E.responderTransferencia(x, w._id, true); } finally { rst(); }
+            await Usuario.deleteOne({ _id: d._id }); await E.alEliminarCuentas([d._id]);
+            await E.reconciliar(Usuario);
+            assert.equal((await membresiasDe(w, d)).length, 0, '(h) sin membresía para una cuenta eliminada');
+            await coherente(w, '(h) contador');
+
+            // (i) Vista: el dueño aparece una sola vez aunque quede una membresía sobrante (miembros y selector)
+            ({ d, x, y, w } = await prepara());
+            await E.Miembro.updateOne({ workspaceId: w._id, usuarioId: d._id }, { $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), rol: 'admin', estado: 'activo' } }, { upsert: true });
+            const lista = await E.listarMiembros(await ctxDe(w, d));
+            assert.equal(lista.filter(z => z.usuario === d.usuario).length, 1, '(i) el propietario una sola vez');
+            assert.equal((await E.espaciosDe(d)).espacios.filter(z => z.id === w._id).length, 1, '(i) el selector no duplica el espacio propio');
+            ok('07 (rev. PR #71) · doble aceptación, reconciliación vieja, BD caída, respuesta perdida, rechazo antiguo y dos reconciliadores: un dueño, el anterior admin, contadores reales');
 
             // Aceptar y quitar al destinatario a la vez: nunca queda un dueño fuera del espacio ni dos dueños
             for (let i = 0; i < 4; i++) {

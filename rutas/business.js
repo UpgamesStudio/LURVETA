@@ -172,7 +172,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     app.get(ws, ...base, enWs('espacio', async (req, res, ctx) => {
         const [capacidades, transferencia] = await Promise.all([P.capacidades(ctx.w), E.transferenciaPendiente(ctx)]);
         ok(res, {
-            workspace: B.vistaWs(ctx.w), usuario: ctx.u.usuario, rol: ctx.rol, permisos: E.permisosDe(ctx.rol), soloLectura: ctx.w.estado !== 'activo',
+            workspace: B.vistaWs(ctx.w), usuario: ctx.u.usuario, rol: ctx.rol, permisos: E.permisosDe(ctx.rol), soloLectura: ctx.w.estado !== 'activo' || ctx.finalizando, finalizando: ctx.finalizando,
             capacidades: ctx.puede('plan.ver') ? capacidades : { plan: capacidades.plan, funciones: capacidades.funciones },
             transferencia, cobros: P.cobrosHabilitados(),
             roles: Object.entries(E.ROLES).map(([id, r]) => ({ id, nombre: r.nombre, descripcion: r.descripcion })),

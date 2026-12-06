@@ -39,7 +39,8 @@ const Workspace = mongoose.models.BusinessWorkspace || mongoose.model('BusinessW
     uso:       { proyectos: Number, miembros: Number, equipos: Number },
     usoAt:     Date,   // último cambio de contadores (la reconciliación no los toca si hay altas recientes)
     transferencia: { a: mongoose.Schema.Types.ObjectId, fecha: Date, expira: Date },   // propuesta de cambio de propietario pendiente
-    transferenciaLimpieza: { a: mongoose.Schema.Types.ObjectId, fecha: Date }, // recuperación tras cambio de propietario
+    // Recuperación de una transferencia aceptada: se escribe en el MISMO update que el cambio de dueño (a = nuevo, de = anterior)
+    transferenciaLimpieza: { a: mongoose.Schema.Types.ObjectId, de: mongoose.Schema.Types.ObjectId, fecha: Date },
     invitacionesDia: { dia: String, n: Number },   // límite diario atómico de invitaciones (día UTC AAAA-MM-DD)
 }, { collection: 'business_workspaces', timestamps: true }));
 
@@ -299,7 +300,7 @@ async function detalleAdmin(Usuario, wsId) {
     ]);
     const actores = new Map((await Usuario.find({ _id: { $in: act.map(a => a.actorId).filter(Boolean) } }).select('usuario').lean()).map(u => [String(u._id), u.usuario]));
     return {
-        ...vistaWs(w), dueno: dueno?.usuario || null, suspension: w.suspension?.fecha ? w.suspension : null,
+        ...vistaWs(w), dueno: dueno?.usuario || null, suspension: w.suspension?.fecha ? w.suspension : null, finalizandoTransferencia: !!w.transferenciaLimpieza?.a,
         miembros: roles.map(r => ({ rol: r._id.rol, estado: r._id.estado, n: r.n })), equipos,
         proyectos: Object.fromEntries(proyectos.map(p => [p._id, p.n])),
         capacidades: cap, facturacion: mov, suscripcion,   // `suscripcion` lleva rev para asignar/revocar con control de concurrencia

@@ -201,6 +201,16 @@ async function servidor(uri, extra = {}) {
     C.prueba('móvil: sin desbordamiento horizontal', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     C.prueba('móvil: pestañas y botones de 44 px', await p.$$eval('.lvp-tabs button, .lvp-cambiar', bs => bs.every(x => x.getBoundingClientRect().height >= 44)));
     await foto(p, 'panel-resumen-movil-claro');
+    // Transferencia en recuperación (respuesta del servidor con finalizando: true, simulada en el navegador): aviso con
+    // «Reintentar», solo lectura y nada de carga infinita; al reintentar con la respuesta real el aviso desaparece
+    await p.route(/\/business\/ws\/ws_[0-9a-f]{24}$/, async r => { const res = await r.fetch(); const d = await res.json(); await r.fulfill({ response: res, json: { ...d, finalizando: true, soloLectura: true } }); });
+    await p.reload({ waitUntil: 'domcontentloaded' });
+    await p.waitForSelector('.lvp-aviso[role=status]', { timeout: 15000 });
+    C.prueba('transferencia en recuperación: aviso claro con «Reintentar» y sin spinner', /terminando la transferencia/.test(await p.textContent('.lvp-aviso[role=status]')) && !!(await p.$('.lvp-aviso[role=status] button')) && !(await p.$('.lvp-cargando')));
+    await p.unroute(/\/business\/ws\/ws_[0-9a-f]{24}$/);
+    await p.click('.lvp-aviso[role=status] button');
+    await p.waitForSelector('.lvp-kpis', { timeout: 15000 });
+    C.prueba('al reintentar con el espacio listo, el aviso desaparece', !(await p.$('.lvp-aviso[role=status]')));
     await p.click('#lvp-cambiar');
     await p.waitForURL(/biblioteca\.html/);
     C.prueba('«Cambiar a Personal» guarda Personal y vuelve a la biblioteca', (await U.findOne({ usuario: 'ana' })).experiencia.modo === 'personal');

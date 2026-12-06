@@ -180,7 +180,10 @@
     (Object.hasOwn(vistas, sec) ? vistas[sec] : vistas.resumen)();
   }
   tabs.addEventListener('click', ev => { const b = ev.target.closest('button[data-sec]'); if (b) ir(b.dataset.sec); });
-  const cabecera = () => [bandejaRecibidas(), ctx.soloLectura ? aviso(ctx.workspace.estado === 'desactivado' ? 'Este espacio está en pausa: puedes consultarlo, pero no hacer cambios.' : 'Este espacio no está activo.', 'info') : null, transferenciaPendiente()];
+  const cabecera = () => [bandejaRecibidas(),
+    ctx.finalizando ? h('div', { class: 'lvp-aviso lvp-info', role: 'status' }, 'Estamos terminando la transferencia de propiedad. Puedes consultar el espacio; los cambios se habilitan en unos segundos. ', reintentar(cargarCtx))
+      : ctx.soloLectura ? aviso(ctx.workspace.estado === 'desactivado' ? 'Este espacio está en pausa: puedes consultarlo, pero no hacer cambios.' : 'Este espacio no está activo.', 'info') : null,
+    transferenciaPendiente()];
 
   async function cargarStats(dias) {
     if (!puede('analitica.ver')) return null;
