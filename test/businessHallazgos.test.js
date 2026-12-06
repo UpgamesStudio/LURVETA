@@ -299,6 +299,9 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
                 const cx = await ctxDe(w, x);
                 assert.deepEqual([cx.rol, cx.finalizando], ['propietario', true], '(c) lectura permitida mientras termina');
                 assert.ok((await E.listarMiembros(cx)).length >= 2);
+                await conflicto(B.marcarEliminacion(cx.w, { propietario: true }), 'ESTADO');
+                await conflicto(B.marcarEliminacion(w, { propietario: true }), 'ESTADO'); // contexto del dueño anterior
+                assert.equal((await B.Workspace.findById(w._id).lean()).estado, 'activo');
                 await conflicto(E.crearEquipo(cx, { nombre: 'Nuevo' }), 'TRANSFERENCIA_EN_CURSO');
                 const cd = await ctxDe(w, d);
                 await conflicto(E.salir(cd), 'TRANSFERENCIA_EN_CURSO');
@@ -434,6 +437,27 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             await P.recalcularUso(w);
             const [u2, r2] = await usoReal(w._id);
             assert.equal(u2.proyectos, r2.proyectos, 'tras la pasada siguiente, igual al real');
+            // Un ciclo reserva/liberación deja el mismo valor numérico, pero cambia la generación.
+            await B.Workspace.updateOne({ _id: w._id }, { $set: { 'uso.proyectos': r2.proyectos + 1, usoAt: new Date(Date.now() - 6 * 60e3) } });
+            const previo = B.Proyecto.countDocuments;
+            let intercalado = false;
+            B.Proyecto.countDocuments = function (f, ...args) {
+                const q = previo.call(this, f, ...args);
+                if (f?.workspaceId === w._id && !intercalado) {
+                    intercalado = true;
+                    const exec = q.exec.bind(q);
+                    q.exec = async (...z) => {
+                        const n = await exec(...z);
+                        await P.sumar(w._id, 'proyectos'); await P.liberar(w._id, 'proyectos');
+                        return n;
+                    };
+                }
+                return q;
+            };
+            try { assert.equal(await P.recalcularUso(w), false, 'la generación invalida el conteo anterior'); }
+            finally { delete B.Proyecto.countDocuments; }
+            assert.ok(intercalado);
+            assert.equal((await B.Workspace.findById(w._id).lean()).uso.proyectos, r2.proyectos + 1);
             ok('06 · reconciliación sube y baja con comparación exacta; respeta reservas en curso; idempotente');
         }
 
