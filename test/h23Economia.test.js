@@ -41,6 +41,8 @@ async function servidor(uri, extra = {}) {
     assert.deepEqual(UC.claseCreador(1, { deCompradas: 60, deGanadas: 40 }, on), { retirableUsd: 0.4, noRetirableUc: 30 });
     assert.deepEqual(UC.claseCreador(1, { deCompradas: 0, deGanadas: 100 }, on), { retirableUsd: 1, noRetirableUc: 0 });
     assert.deepEqual(UC.claseCreador(0.01, null, on), { retirableUsd: 0, noRetirableUc: 0.5 }, 'tarjeta o pase: nada retirable');
+    assert.equal(UC.saldoUC({ monedas: 80.5 }).compradas, 80.5, 'el saldo conserva los UpCoins fraccionarios');
+    assert.equal(UC.saldoUC({ monedas: 80.5 }).total, 80.5);
     for (let i = 0; i < 500; i++) {   // conservación del valor con importes y mezclas variadas
         const total = 1 + Math.floor(Math.random() * 300), dc = Math.floor(Math.random() * (total + 1)), creador = Math.round(total * 0.02 * 0.5 * 10000) / 10000;
         const c = UC.claseCreador(creador, { deCompradas: dc, deGanadas: total - dc }, on);
