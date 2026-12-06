@@ -1,6 +1,7 @@
 # Hallazgos de la auditoría de la Fase C — registro persistente
 
-Auditoría sobre `3a957008` (rama `claude/new-session-kz37nq`, PR #70) frente a `main` `1180e47`.
+Auditoría sobre `3a957008` (rama `claude/new-session-kz37nq`, PR #70) frente a `main` `1180e47`. Revisión
+independiente: PR #71 (`020553e`), integrado y completado en `218275b` sobre `main` `07b44b1` (ver «Revisión del PR #71»).
 Regresión: `test/businessHallazgos.test.js` (parte 1: módulos sobre Mongo réplica en memoria con cortes
 inyectados; parte 2: servidor real por HTTP, dos arranques: normal y con la bandera de versión obligatoria).
 Cada corrección se comprobó también **por mutación**: al deshacer la línea clave, la prueba falla
@@ -17,14 +18,33 @@ Estados: **corregido y validado** · mitigado · pendiente · no reproducible ·
 | 04 | Vigencia y renovación | Entre `fin` y el paso de la tarea de vencimientos (hasta 6 h) un plan gratuito con renovación perdía beneficios | `vigente` con `fin` pasado y renovación pendiente | `vigente` miraba solo `fin`; la renovación dependía de la tarea | `finEfectivo` avanza por periodos si renueva sola (activa, renovación automática, del dueño, plan activo y sin precio); el resto vence exactamente en `fin` | `modulos/businessPlanes.js` | 04 | Corregido y validado | — | Planes de pago: dependen del proveedor (bloqueado) |
 | 05 | Contador de miembros al transferir | El antiguo dueño pasaba a administrador sin sumar plaza; el nuevo dueño dejaba de ocupar plaza sin restarla | Conteo real ≠ `uso.miembros` tras transferir | La transferencia no usaba la reserva atómica | Paso 1 suma con `P.sumar` (sin tope: no se puede negar la plaza al antiguo dueño); paso 3 libera con `liberar` | `modulos/businessEquipos.js`, `modulos/businessPlanes.js` | 05 | Corregido y validado | Tras transferir se puede superar el tope en 1 hasta que alguien salga (decisión: no bloquear la transferencia) | — |
 | 06 | Reconciliación de contadores | `recalcularUso` solo corregía a la baja | Contador inferior al real no se corregía | Regla unidireccional | Bidireccional: lee contador, cuenta y compara exacto (CAS). Sube siempre; baja solo si `usoAt` tiene más de 5 min (no pisa reservas en curso) | `modulos/businessPlanes.js` | 06 | Corregido y validado | — | — |
-| 07 | Transferencia de propiedad | Cortes o carreras (quitar, suspender, vencer, eliminar) podían dejar dos dueños efectivos o privilegios del destinatario | Cortes inyectados en cada paso | Pasos no recuperables ni condicionados | 4 pasos recuperables: (1) antiguo dueño como admin, (2) cambio condicional de `duenoId` con transferencia vigente, (3) borrar la membresía del nuevo dueño, (4) desvincular publicaciones del antiguo dueño de los proyectos (no se transfieren publicaciones). Quitar al destinatario o borrar su cuenta cancela la transferencia | `modulos/businessEquipos.js` | 07 | Corregido y validado | — | — |
+| 07 | Transferencia de propiedad | Cortes o carreras (quitar, suspender, vencer, eliminar) podían dejar dos dueños efectivos o privilegios del destinatario. **PR #71**: dos aceptaciones simultáneas borraban la membresía de admin del anterior dueño | Cortes inyectados en cada paso; doble aceptación, reconciliación con datos viejos, BD caída, respuesta perdida, rechazo antiguo y dos reconciliadores (escenarios a–i) | Pasos no recuperables ni condicionados; el perdedor de la carrera borraba una membresía que el ganador necesitaba | (1) antiguo dueño como admin (sube su `rev`; nunca se borra al perder), (2) cambio condicional de `duenoId` (vigente en ese instante, mismo `rev`, sin otra limpieza) con la marca `transferenciaLimpieza {a, de, fecha}` **en el mismo update**, (3) `finalizarLimpiezaTransferencia`: asegura la membresía del anterior, borra la del nuevo, desvincula sus publicaciones y retira la marca (idempotente). La recupera la siguiente consulta del espacio (máx. 1 intento cada 15 s por espacio y proceso) o `reconciliar()`; mientras tanto se puede consultar y las escrituras, salir, quitar y otra transferencia dan 409 `TRANSFERENCIA_EN_CURSO`. `reconciliar()` borra con `rev` (no pisa una aceptación posterior a su lectura) y un espacio que falla no detiene a los demás. Rechazo ligado a la fecha de la propuesta. El dueño aparece una vez en miembros y en el selector. No se transfieren publicaciones | `modulos/businessEquipos.js`, `modulos/business.js`, `rutas/business.js`, `public/lurveta-business-panel.js` | 05/07 y «07 (rev. PR #71)»; `test/real/business.js` (aviso de recuperación) | Corregido y validado | Sin transacciones: entre pasos el contador puede diferir en 1 hasta la reconciliación bidireccional (06). Producción sin réplica verificada | — |
 | 08 | Paginación de proyectos | Se devolvían todos los proyectos del espacio | Respuesta sin límite | Sin paginación | Servidor: `estado`, `q` (texto literal), `orden` (reciente/creado/nombre, estable con `_id`), `pagina`, `limite` ≤ 100, `total`, `paginas`. Sin parámetros: primera página de 100 (compatible). **Banco (hallazgo 12) detectó COLLSCAN**: la consulta usa intercalación `es` y los índices la simple; ahora los índices llevan la misma intercalación → IXSCAN, 20 documentos leídos por página | `modulos/businessEquipos.js`, `modulos/business.js`, `rutas/business.js`, `public/lurveta-business-panel.{js,css}`, `docs/business/openapi.yaml` | 08 y HTTP 08/03/09; `test/real/business.js` | Corregido y validado | `skip` recorre claves: página 100 de 20 lee 2000 claves (no documentos). Aceptable con el tope de 100 por página | — |
-| 09 | Eliminación en cascada | Eliminar el espacio borraba el historial de facturación | Movimientos borrados | Cascada sin política de retención | Se conservan los movimientos con importe, anonimizados (`por` y `detalle` vacíos), con `purgarEn` = `BUSINESS_RETENCION_FACTURACION_DIAS` (índice TTL) o sin fecha si no está definida. Los cobros exigen ese plazo (`cobrosHabilitados`). Solo el admin con permiso `finanzas` los consulta, por POST auditado | `modulos/businessPlanes.js`, `modulos/business.js`, `rutas/business.js`, `rutas/adminPanel.js` | 09 y HTTP | Corregido y validado | **Plazo legal no definido**: no se inventa; revisión legal obligatoria antes de encender cobros | Propietario + asesoría legal |
+| 09 | Eliminación en cascada | Eliminar el espacio borraba el historial de facturación | Movimientos borrados | Cascada sin política de retención | Se conservan los movimientos con importe, **seudonimizados** (`por` y `detalle` vacíos; conservan `workspaceId`, plan, importe y fecha, que pueden enlazarse con otros registros: no es anonimización), con `purgarEn` = `BUSINESS_RETENCION_FACTURACION_DIAS` (índice TTL) o sin fecha si no está definida. Los cobros exigen ese plazo (`cobrosHabilitados`). Solo el admin con permiso `finanzas` los consulta, por POST auditado | `modulos/businessPlanes.js`, `modulos/business.js`, `rutas/business.js`, `rutas/adminPanel.js` | 09 y HTTP | Corregido y validado | **Plazo legal no definido**: no se inventa; revisión legal obligatoria antes de encender cobros | Propietario + asesoría legal |
 | 10 | Límite diario de invitaciones | Contar y luego insertar: 45 invitaciones simultáneas superaban el tope de 30 | Carrera reproducida | Comprobación no atómica | Cupo en el espacio (`invitacionesDia {dia, n}`) con actualización condicional en tubería (`n < 30`, cambio de día UTC); se devuelve si la invitación falla | `modulos/businessEquipos.js`, `modulos/business.js` | 10 | Corregido y validado | Día en UTC, no en la zona del usuario | — |
 | 11 | Versión Personal/Business | La versión podía bajar; una petición rechazada dejaba el espacio creado o reactivado | Peticiones con `rev` viejo | Escritura no atómica y efectos antes de validar | Versión con `$add` atómico (nunca baja); 409 temprano si `rev` viejo; `deshacerAsegurar` revierte lo creado/reactivado si nadie lo tocó después. Clientes sin `rev` siguen funcionando y se cuentan (`experienciaSinRev`); `BUSINESS_EXPERIENCIA_REV_OBLIGATORIA=1` → 428 `REV_REQUERIDA` | `rutas/business.js`, `modulos/business.js` | 11 (módulo, HTTP, bandera) | Corregido y validado | Clientes sin `rev` aún aceptados (por compatibilidad), ver retirada abajo | — |
 | 12 | Rendimiento | Sin medición | — | — | Banco reproducible `scripts/bench-business.js` (ver abajo). Encontró y se corrigió el COLLSCAN del 08 | `scripts/bench-business.js` | 08 (plan de consulta) | Mitigado | Sin medición en infraestructura representativa (Atlas, Railway, red real, volumen real) | Entorno de staging |
 
 ## Hallazgo 12 — banco de rendimiento
+
+**Repetición sobre el HEAD combinado** (`218275b` frente a `main` `07b44b1`, mismo entorno: 4 núcleos Xeon 2.3 GHz,
+MongoDB 7.0.24 en memoria, n=400, concurrencia 16, 3 repeticiones):
+
+| Ruta | main p50 ms (3 rep.) | rama p50 ms (3 rep.) | ops Mongo/pet main → rama |
+|---|---|---|---|
+| GET /items | 33.9 · 40.3 · 38.7 | 37.6 · 34.1 · 46.0 | 1 → 1 |
+| GET /items/:id | 22.2 · 29.1 · 27.2 | 27.6 · 28.9 · 27.4 | 1.95 → 1.95 |
+| GET /usuarios/perfil-publico/:u | 26.2 · 30.4 · 21.0 | 22.8 · 31.0 · 30.0 | 2.4 → 2.4 |
+| GET /notificaciones/count/:u | 30.8 · 29.8 · 23.0 | 34.0 · 30.6 · 31.8 | 2.71 → 2.71 |
+| GET /business/me | 36.8 · 30.9 · 33.4 | 40.0 · 38.8 · 28.7 | 4 → 6 |
+| PATCH /business/me/experience | 36.8 · 44.7 · 53.9 | 64.8 · 63.3 · 50.0 | 6 → 9.07 |
+
+Lectura: en las rutas Personal las consultas por petición no cambian y las latencias se cruzan entre repeticiones
+(ruido de ±30 % en este entorno compartido): **sin regresión demostrable**, tampoco demostrada su ausencia en producción.
+Business cuesta más operaciones por diseño (versión atómica del 11 y membresías): +2 y +3 operaciones. Paginación
+con IXSCAN y 20 documentos leídos; reconciliación 0.57–0.73 s para 300 espacios y 2000 proyectos (≈ 1246 operaciones).
+RSS final 236–239 MB (main) y 283–307 MB (rama), no comparable 1:1 (la rama ejecuta 8 rutas que en main dan 404).
+En las repeticiones 2 y 3 el árbol de trabajo ya tenía cambios de H23 en rutas de economía que el banco no mide.
 
 Reproducir:
 
@@ -86,5 +106,19 @@ rendimiento en el navegador (LCP/INP) y uso de CPU de MongoDB.
 - `BUSINESS_RETENCION_FACTURACION_DIAS` (1–3650) fija cuánto se conservan los movimientos con importe de espacios
   eliminados. No hay valor por defecto: el plazo legal depende del país y de la forma de cobro, y no se inventa.
 - Sin ese valor, `BUSINESS_BILLING_ENABLED` no tiene efecto (los cobros siguen cerrados) y lo conservado no caduca.
-- Antes de encender cobros: revisión legal del plazo, de la anonimización (`por` y `detalle` vacíos; se conservan
+- Antes de encender cobros: revisión legal del plazo, de la seudonimización (`por` y `detalle` vacíos; se conservan
   importe, moneda, plan, fecha y espacio) y de la base legal para conservar.
+
+## Revisión del PR #71 (revisión independiente de la Fase C)
+
+| Punto | Estado del PR #71 | Evidencia | Resultado tras `218275b` |
+|---|---|---|---|
+| Doble aceptación: el perdedor borraba la membresía del anterior dueño | Corregido por el PR #71 | Su prueba falla sobre `a3196ed` (`TypeError … 'rol'`) y pasa con el parche | Conservado |
+| Marca `transferenciaLimpieza` en el mismo update que el cambio de dueño | Corregido por el PR #71 | — | Conservado; ahora guarda también `de` (anterior) |
+| Reconciliación con datos viejos borra la membresía provisional entre el paso 1 y el cambio de dueño | **Defecto pendiente** | Escenario (a): el anterior dueño quedaba sin acceso | Corregido: la finalización asegura su membresía; `reconciliar()` borra condicionado a `rev` (escenario b, mutación) |
+| La marca bloqueaba también las lecturas hasta la reconciliación (cada 6 h) | **Defecto pendiente** | `rutas/business.js` (temporizador de 6 h) y `contexto()` con 409 | Corregido: lecturas permitidas, escrituras 409, reintento en la siguiente consulta (escenario c, mutación) |
+| Un fallo de la limpieza se devolvía como error aunque la propiedad ya había cambiado | Pendiente | Reintentar daba 404 | Corregido: 200 y recuperación posterior (escenarios c, d) |
+| Un rechazo antiguo podía anular una propuesta posterior | Pendiente | Escenario (g) | Corregido: ligado a `transferencia.fecha` (mutación) |
+| Un espacio con fallo detenía la reconciliación del resto | Pendiente | — | Corregido: `try/catch` por espacio (escenario c) |
+| Miembros: el dueño podía aparecer dos veces | Pendiente (el PR #71 solo corrigió el selector) | Escenario (i) | Corregido en el servidor (`listarMiembros`) |
+| CI del PR #71 | **No se ejecutó**: los workflows filtran `branches: [main]` y el PR apunta a la rama de desarrollo (0 comprobaciones en `020553e`) | `gh api …/commits/020553e…/check-runs` → 0 | Integrado por *merge* normal en el PR #70 (conserva sus commits), donde corre todo el CI sin cambiar workflows |

@@ -89,7 +89,7 @@ const Movimiento = mongoose.models.BusinessMovimiento || mongoose.model('Busines
     fecha:       { type: Date, default: Date.now },
     evento:      { type: String },                       // id del evento de la bandeja de salida (idempotencia)
     // Retención (hallazgo 09): un movimiento con importe es evidencia financiera; al eliminar el espacio se
-    // anonimiza y se conserva hasta `purgarEn` (null = plazo pendiente de decisión jurídica, ver PROGRESO.md).
+    // seudonimiza (sin autoría ni detalle libre; conserva workspaceId) y se conserva hasta `purgarEn` (null = plazo pendiente de decisión jurídica, ver PROGRESO.md).
     retenido:    { type: Boolean, default: false },
     purgarEn:    { type: Date, default: null },
 }, { collection: 'business_facturacion' }));
@@ -474,7 +474,7 @@ async function procesarVencimientos({ lote = 200, ahora = new Date() } = {}) {
 
 /**
  * Antes de borrar un espacio: vuelca su bandeja de salida y separa el historial.
- *  - Movimientos con importe (> 0): evidencia financiera. Se anonimizan (sin autoría del usuario ni detalle libre)
+ *  - Movimientos con importe (> 0): evidencia financiera. Se seudonimizan (sin autoría del usuario ni detalle libre; el workspaceId sigue enlazable)
  *    y se conservan con `retenido` hasta `purgarEn` (TTL); sin plazo configurado, `purgarEn` queda null y el
  *    caso figura como decisión pendiente. Solo el panel admin con permiso «finanzas» los consulta.
  *  - Movimientos sin importe (todos hoy, sin cobros): datos operativos; se eliminan con el espacio. La autoría

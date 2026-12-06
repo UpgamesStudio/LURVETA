@@ -488,7 +488,7 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             assert.ok(!(await B.Workspace.exists({ _id: w._id })));
             const quedan = await P.Movimiento.find({ workspaceId: w._id }).lean();
             assert.equal(quedan.length, 1, 'solo se conserva el movimiento con importe');
-            assert.deepEqual([quedan[0].retenido, quedan[0].importe, quedan[0].por, quedan[0].detalle, quedan[0].purgarEn], [true, 12.5, '', '', null], 'anonimizado; plazo pendiente de decisión');
+            assert.deepEqual([quedan[0].retenido, quedan[0].importe, quedan[0].por, quedan[0].detalle, quedan[0].purgarEn], [true, 12.5, '', '', null], 'seudonimizado; plazo pendiente de decisión');
             assert.equal(await E.Actividad.countDocuments({ workspaceId: w._id }), 0, 'la actividad operativa se elimina');
             const nuevo = await espacio(u);
             assert.equal((await P.historial(nuevo._id)).length, 0, 'el dueño no ve el historial retenido');
@@ -505,7 +505,7 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             assert.equal(P.cobrosHabilitados({ BUSINESS_BILLING_ENABLED: '1', BUSINESS_RETENCION_FACTURACION_DIAS: '30' }), true);
             assert.equal(P.cobrosHabilitados({ BUSINESS_RETENCION_FACTURACION_DIAS: '30' }), false);
             delete process.env.BUSINESS_RETENCION_FACTURACION_DIAS;
-            ok('09 · eliminar conserva y anonimiza la evidencia con importe; reintento idempotente; sin acceso del usuario; cobros exigen plazo');
+            ok('09 · eliminar conserva y seudonimiza la evidencia con importe; reintento idempotente; sin acceso del usuario; cobros exigen plazo');
         }
 
         // ═════ 10 · Límite diario de invitaciones atómico ═════

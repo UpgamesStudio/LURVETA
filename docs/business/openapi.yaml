@@ -200,7 +200,7 @@ paths:
       responses: { '200': { description: '{ espacio }' }, '400': { description: 'REV | MOTIVO' }, '409': { description: 'CONFLICTO (incluye actual)' } }
   /admin/business/facturacion-retenida:
     post:
-      summary: 'Movimientos con importe conservados y anonimizados de espacios eliminados (permiso finanzas). POST para que quede en la auditoría del panel'
+      summary: 'Movimientos con importe conservados y seudonimizados (sin autoría ni detalle; conservan workspaceId) de espacios eliminados (permiso finanzas). POST para que quede en la auditoría del panel'
       security: [{ admin: [] }]
       requestBody: { content: { application/json: { schema: { type: object, properties: { antes: { type: string } } } } } }
       responses: { '200': { description: '{ movimientos[], plazoDias (null si no hay plazo configurado) }' } }

@@ -70,7 +70,7 @@ Necesitan rebase por parte de su autor; esta rama no los modifica.
 - Espacio pausado = solo lectura para todos (409 `ESPACIO_INACTIVO` al escribir); suspendido = 403 `SUSPENDIDO`.
 - Activar, pausar, eliminar y suspender simultáneos: transiciones condicionales (`marcarEliminacion` solo desde
   activo/desactivado); gana una y la otra recibe 409/403/404. Eliminar borra en cascada miembros, equipos,
-  suscripción, actividad y proyectos; los movimientos con importe se conservan anonimizados (hallazgo 09).
+  suscripción, actividad y proyectos; los movimientos con importe se conservan seudonimizados (hallazgo 09).
 - Cambio Personal/Business versionado (`experiencia.rev`, incremento atómico que nunca baja): con `rev` distinto,
   409 `CONFLICTO_MODO` con el estado vigente; sin `rev` (clientes en caché) sigue funcionando y se cuenta;
   `BUSINESS_EXPERIENCIA_REV_OBLIGATORIA=1` lo exige (428). Pedir el modo actual es idempotente.
@@ -111,6 +111,18 @@ secretos ni duplica Shield Core.
 comprobada por mutación); el 12 (rendimiento) mitigado con un banco reproducible (`scripts/bench-business.js`),
 que además encontró y permitió corregir un recorrido completo de colección en la paginación de proyectos.
 
+**Revisión independiente (PR #71)** integrada por *merge* y completada (`218275b`): conservaba la membresía del
+anterior dueño ante una doble aceptación, pero dejaba tres defectos reproducibles (reconciliación con datos viejos
+que dejaba al anterior dueño sin acceso, lecturas bloqueadas hasta 6 h tras un error transitorio, rechazos antiguos
+que anulaban propuestas nuevas). Corregidos, con nueve escenarios de intercalación y fallo comprobados por mutación.
+
+**Estado de la Fase C: funcionalmente cerrada en desarrollo.** Los 12 hallazgos tienen evidencia trazable (11
+corregidos y validados; el 12 mitigado). Pruebas del HEAD combinado: `npm test` verde, `test/real/business.js` 54/0.
+**No** equivale a aprobación comercial ni a despliegue: cobros y lanzamiento siguen bloqueados por las decisiones de
+precio, proveedor y plazo legal de retención; el rendimiento real y la topología de MongoDB de producción no están
+verificados (no hay staging representativo). Navegadores probados: Chromium (móvil y escritorio, claro y oscuro);
+Firefox y Safari no probados.
+
 **Interfaz** (`public/business.html`): selector de espacio, pestañas según permisos (Resumen, Proyectos, Analítica,
 Equipo, Plan, Actividad, Espacio, Seguridad), bandeja de invitaciones y transferencias, consumo real, matriz de
 roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business en la campana de la biblioteca.
@@ -121,13 +133,14 @@ roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business e
   (listado, suspensión con auditoría, borrado de cuenta), reconciliación de huérfanos y cortes a mitad.
 - `test/real/business.js` (Chromium): onboarding, Ajustes, panel completo, dos pestañas sincronizadas, conflicto
   entre dispositivos, móvil sin desbordamiento y objetivos de 44 px, bandera apagada; Fase C: equipo, invitación
-  aceptada desde móvil oscuro, plan y consumo, actividad (50 comprobaciones).
+  aceptada desde móvil oscuro, plan y consumo, actividad, aviso de transferencia en recuperación (54 comprobaciones).
 - `test/businessEquipos.test.js` (Fase C, servidor real): roles, invitaciones, jerarquía, aislamiento, alcance por
   equipos, revocación, límites atómicos con altas simultáneas, planes y cobros bloqueados, economía intacta,
   transferencia, actividad, pausa/eliminación/suspensión simultáneas, admin, Shield Cloud cerrado, reconciliación.
 - `test/adminPanel.test.js`: permisos de las nuevas rutas admin.
 - `test/businessHallazgos.test.js`: los 11 hallazgos de integridad con cortes inyectados, carreras y HTTP real,
-  incluido el plan de consulta de la paginación (IXSCAN, 20 documentos por página).
+  incluido el plan de consulta de la paginación (IXSCAN, 20 documentos por página), y la revisión del PR #71
+  (doble aceptación, reconciliación vieja, BD caída, respuesta perdida, rechazo antiguo, dos reconciliadores).
 
 ## Pendiente (con el requisito exacto que lo bloquea)
 | Tema | Bloqueo |
@@ -139,7 +152,9 @@ roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business e
 | Shield Core: H01 (sesión web en `localStorage`) | Implementado tras `SHIELD_SESION_WEB` (apagada). Encender: decisión sobre Racing web + prueba en staging (`docs/shield/runbook.md` §5) |
 | Shield Core: KMS | Abstracción hecha (ADR-002); falta elegir y contratar proveedor (presupuesto del propietario) |
 | Shield Cloud, SDK, Update Center, Intelligence | Puertas de `cloud-amenazas.md` (Core + infraestructura aislada + revisión independiente + legal) |
-| Rendimiento en infraestructura real (Atlas, Railway, red, volumen) | Staging representativo. Hoy: banco local reproducible, ver `hallazgos-fase-c.md` |
+| Rendimiento en infraestructura real (Atlas, Railway, red, volumen) | Staging representativo. Hoy: banco local reproducible, 3 repeticiones contra `main` en `hallazgos-fase-c.md` |
+| Topología de MongoDB de producción (réplica/transacciones) | Verificación en la infraestructura del propietario. El código no usa transacciones: cada paso es recuperable |
+| Navegadores Firefox y Safari | No disponibles en este entorno; probado solo Chromium |
 | Plazo de retención de facturación (`BUSINESS_RETENCION_FACTURACION_DIAS`) | Revisión legal; sin él los cobros no se pueden encender |
 
 ## Activación y reversión
