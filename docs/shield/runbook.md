@@ -75,3 +75,14 @@ Clientes nativos (apps, Racing Android) no cambian: no piden cookie.
 ## 6. KMS
 No hay KMS contratado: ver `adr-002-kms.md` (requisitos, pruebas de recuperación y activación). No configurar
 `SHIELD_KMS` hasta tener el proveedor implementado y probado en staging.
+
+## 7. Datos de cobro (H08) — migración y reversión
+Variables: `COBROS_CLAVE` (opcional, clave propia del formato anterior) y `COBROS_SIN_JWT=1` (opcional: deja de usar
+la clave derivada de `JWT_SECRET`; sin Shield ni `COBROS_CLAVE`, guardar un método de cobro responde 503 y el resto
+de la plataforma sigue). Con Shield activo, los datos nuevos se escriben ya en `sh1`.
+1. Copia de seguridad verificada. 2. Shield activo en el entorno (claves de entorno con `SHIELD_ENV_EN_PRODUCCION=1`
+o KMS). 3. `node scripts/shield/migrar-cobros.js` (dry-run, solo conteos) → revisar `ilegibles` y `errores`.
+4. `--apply` (reanudable; repetir hasta `aConvertir: 0`). 5. Rotar `JWT_SECRET` ya no afecta a los cobros; entonces
+`COBROS_SIN_JWT=1`. Rotación de clave Shield: añadir la nueva como activa con la anterior en el llavero, `--apply`,
+y retirar la anterior. Reversión: `COBROS_CLAVE` definida y `--revertir` (nunca vuelve a la clave de JWT).
+No se ha ejecutado contra producción.
