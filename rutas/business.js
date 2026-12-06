@@ -150,15 +150,18 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
 
     app.post('/business/me/workspace/desactivar', ...base, enWs('desactivar', async (req, res, ctx) => {
         E.exigir(ctx, 'espacio.eliminar', { escritura: false });
+        if (ctx.finalizando) throw new B.ErrorNegocio(409, 'TRANSFERENCIA_EN_CURSO', 'Finaliza la transferencia antes de pausar el espacio');
         await revisarRev(ctx.u, req.body?.rev);
         await fijarModo(ctx.u, 'personal', req.body?.rev);   // primero el modo: un corte deja Personal con espacio activo (inofensivo)
-        if ((await B.Workspace.updateOne({ _id: ctx.w._id, estado: 'activo' }, { $set: { estado: 'desactivado' }, $inc: { rev: 1 } })).modifiedCount)
-            E.anotar(ctx, 'espacio.pausar', { tipo: 'espacio', id: ctx.w._id, nombre: ctx.w.nombre });
+        const pausa = await B.Workspace.updateOne({ _id: ctx.w._id, duenoId: ctx.u._id, rev: ctx.w.rev, 'transferenciaLimpieza.a': { $exists: false }, estado: { $in: ['activo', 'desactivado'] } }, { $set: { estado: 'desactivado' }, $inc: { rev: 1 } });
+        if (!pausa.matchedCount) throw new B.ErrorNegocio(409, 'CONFLICTO', 'El espacio cambió mientras tanto. Recarga e inténtalo de nuevo.');
+        if (ctx.w.estado === 'activo') E.anotar(ctx, 'espacio.pausar', { tipo: 'espacio', id: ctx.w._id, nombre: ctx.w.nombre });
         ok(res, await releer(ctx.u));
     }));
 
     app.delete('/business/me/workspace', ...base, enWs('eliminar', async (req, res, ctx) => {
         E.exigir(ctx, 'espacio.eliminar', { escritura: false });
+        if (ctx.finalizando) throw new B.ErrorNegocio(409, 'TRANSFERENCIA_EN_CURSO', 'Finaliza la transferencia antes de eliminar el espacio');
         if (String(req.body?.confirmar ?? '').trim() !== ctx.w.nombre) return err(res, 400, 'CONFIRMAR', 'Escribe el nombre exacto del espacio para confirmar');
         await B.marcarEliminacion(ctx.w, { propietario: true });   // atómico: una suspensión o eliminación simultánea gana y esto da 409
         await fijarModo(ctx.u, 'personal');
