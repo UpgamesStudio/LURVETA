@@ -448,7 +448,8 @@ async function cancelarTransferencia(ctx) {
 }
 
 /**
- * Aceptar: orden recuperable (sin transacciones: la topología de producción no está verificada).
+ * Aceptar: orden recuperable con transacciones para la preparación y la limpieza. La topología de producción
+ * debe verificarse antes de activar Business; no se degrada a escrituras inseguras.
  *  1) el propietario actual obtiene una membresía de admin (+1 al contador si se crea; sube su rev). Inofensiva
  *     mientras siga siendo dueño y NUNCA se borra aquí: otra aceptación simultánea puede estar usándola.
  *  2) cambio de dueño condicional (mismo dueño, mismo destinatario, vigente en este instante, mismo rev, espacio
@@ -477,11 +478,17 @@ async function responderTransferencia(u, wsId, aceptar) {
     if (w.transferenciaLimpieza?.a) throw EN_CURSO();
     if (!(await Miembro.exists({ workspaceId: w._id, usuarioId: u._id, estado: 'activo' }))) throw new ErrorNegocio(409, 'NO_MIEMBRO', 'Ya no eres miembro de este espacio');
     if (await Workspace.exists({ duenoId: u._id })) throw new ErrorNegocio(409, 'YA_TIENE_ESPACIO', 'Ya tienes tu propio espacio Business; elimínalo antes de aceptar');
-    // No aceptar si la infraestructura no permite la limpieza atómica posterior.
-    await B.comprobarTransacciones();
-    // 1)
-    const creada = await Miembro.findOneAndUpdate({ workspaceId: w._id, usuarioId: w.duenoId }, { $set: { rol: 'admin', estado: 'activo' }, $unset: { expira: 1 }, $inc: { rev: 1 }, $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), invitadoPor: u._id } }, { upsert: true, new: true, includeResultMetadata: true });
-    if (!creada.lastErrorObject?.updatedExisting) await P.sumar(w._id, 'miembros');
+    // La membresía provisional y el cerco del espacio se confirman juntos. Una aceptación atrasada
+    // no puede modificar roles después de otra transferencia ni dejar un contador a medias.
+    await B.transaccion(async session => {
+        const f = { _id: w._id, duenoId: w.duenoId, rev: w.rev, estado: 'activo', 'transferencia.a': u._id, 'transferencia.fecha': w.transferencia.fecha, 'transferencia.expira': { $gt: new Date() }, 'transferenciaLimpieza.a': { $exists: false } };
+        const guardia = await Workspace.updateOne(f, { $inc: { rev: 1 } }, { session, timestamps: false });
+        if (!guardia.modifiedCount) throw new ErrorNegocio(409, 'CONFLICTO', 'El espacio cambió mientras tanto. Vuelve a intentarlo.');
+        if (!(await Miembro.exists({ workspaceId: w._id, usuarioId: u._id, estado: 'activo' }).session(session))) throw new ErrorNegocio(409, 'NO_MIEMBRO', 'Ya no eres miembro de este espacio');
+        const creada = await Miembro.findOneAndUpdate({ workspaceId: w._id, usuarioId: w.duenoId }, { $set: { rol: 'admin', estado: 'activo' }, $unset: { expira: 1 }, $inc: { rev: 1 }, $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), invitadoPor: u._id } }, { upsert: true, new: true, includeResultMetadata: true, session });
+        if (!creada.lastErrorObject?.updatedExisting) await P.sumar(w._id, 'miembros', 1, { session });
+    });
+    w.rev += 1;
     // 2)
     let r;
     try {
