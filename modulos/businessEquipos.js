@@ -113,7 +113,6 @@ async function contexto(wsId, u) {
     if (!esId('ws', wsId)) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
     let w = await Workspace.findOne({ _id: wsId, estado: { $ne: 'eliminando' } }).lean();
     if (!w) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
-    if (w.transferenciaLimpieza?.a) w = await recuperarAlLeer(w);
     let rol = null, miembro = null;
     if (String(w.duenoId) === String(u._id)) rol = 'propietario';
     else {
@@ -122,6 +121,15 @@ async function contexto(wsId, u) {
     }
     if (!rol) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
     if (w.estado === 'suspendido') throw new ErrorNegocio(403, 'SUSPENDIDO', 'Este espacio Business está suspendido');
+    // Solo una cuenta autorizada puede disparar recuperación. Revalidar identidad después de cualquier escritura.
+    if (w.transferenciaLimpieza?.a) {
+        w = await recuperarAlLeer(w);
+        if (!w) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
+        if (String(w.duenoId) === String(u._id)) { rol = 'propietario'; miembro = null; }
+        else { miembro = await Miembro.findOne({ workspaceId: w._id, usuarioId: u._id, estado: 'activo' }).lean(); rol = miembro?.rol || null; }
+        if (!rol) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
+        if (w.estado === 'suspendido') throw new ErrorNegocio(403, 'SUSPENDIDO', 'Este espacio Business está suspendido');
+    }
     // Transferencia aceptada cuya limpieza no terminó: se puede consultar; las escrituras esperan (exigir/quitar)
     return { w, u, rol, miembro, finalizando: !!w.transferenciaLimpieza?.a, puede: p => tiene(rol, p) };
 }
@@ -135,8 +143,8 @@ async function recuperarAlLeer(w) {
     if (ultimoIntento.size > 1000) ultimoIntento.clear();
     ultimoIntento.set(w._id, Date.now());
     try { await finalizarLimpiezaTransferencia(w._id); ultimoIntento.delete(w._id); }
-    catch (e) { console.warn(`[business] transferencia ${w._id}: limpieza pendiente (${e.code || e.name})`); return w; }
-    return (await Workspace.findOne({ _id: w._id, estado: { $ne: 'eliminando' } }).lean()) || w;
+    catch (e) { console.warn(`[business] transferencia ${w._id}: limpieza pendiente (${e.code || e.name})`); }
+    return await Workspace.findOne({ _id: w._id, estado: { $ne: 'eliminando' } }).lean();
 }
 
 /** Exige un permiso; las escrituras además exigen el espacio activo (desactivado = solo lectura). */
@@ -287,6 +295,7 @@ async function responderInvitacion(u, mbrId, aceptar) {
     if (!m || m.expira <= new Date()) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'La invitación ya no está disponible');
     const w = await Workspace.findById(m.workspaceId).lean();
     const ctx = { w, u };
+    if (w?.transferenciaLimpieza?.a) throw EN_CURSO();
     if (aceptar) {
         if (!w || w.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'Ese espacio no está activo ahora');
         const r = await Miembro.updateOne({ _id: m._id, estado: 'invitado', expira: { $gt: new Date() } }, { $set: { estado: 'activo' }, $unset: { expira: 1 }, $inc: { rev: 1 } });
@@ -498,34 +507,43 @@ async function finalizarLimpiezaTransferencia(wsId) {
     const w = await Workspace.findOne({ _id: wsId, 'transferenciaLimpieza.a': { $exists: true }, estado: { $ne: 'eliminando' } }).lean();
     if (!w) return 0;
     const t = w.transferenciaLimpieza;
-    const quitarMarca = () => Workspace.updateOne({ _id: wsId, 'transferenciaLimpieza.fecha': t.fecha }, { $unset: { transferenciaLimpieza: 1 } }, { timestamps: false });
+    const marca = { _id: wsId, duenoId: w.duenoId, 'transferenciaLimpieza.a': t.a, 'transferenciaLimpieza.fecha': t.fecha, estado: { $ne: 'eliminando' } };
+    const vigente = () => Workspace.exists(marca);
+    const quitarMarca = () => Workspace.updateOne(marca, { $unset: { transferenciaLimpieza: 1 } }, { timestamps: false });
     if (String(t.a) !== String(w.duenoId)) { await quitarMarca(); return 0; }   // marca de otro dueño: nada que hacer con ella
     const usuario = await duenoUsuario(w);
     if (!usuario) return 0;   // cuenta del nuevo dueño eliminada: el ciclo de vida de cuentas resuelve el espacio
     // a) el anterior dueño conserva el acceso como admin (si su cuenta existe). Sube rev: protege de una reconciliación con datos viejos
-    if (t.de && String(t.de) !== String(w.duenoId) && await Usuario().exists({ _id: t.de })) {
+    if (t.de && String(t.de) !== String(w.duenoId) && await Usuario().exists({ _id: t.de }) && await vigente()) {
         try {
             const r = await Miembro.updateOne({ workspaceId: wsId, usuarioId: t.de }, { $inc: { rev: 1 }, $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), rol: 'admin', estado: 'activo', invitadoPor: t.a } }, { upsert: true });
             if (r.upsertedCount) await P.sumar(wsId, 'miembros');
         } catch (e) { if (e.code !== 11000) throw e; }   // otra instancia la creó a la vez
     }
     // b) el nuevo dueño no conserva una membresía
-    if ((await Miembro.deleteOne({ workspaceId: wsId, usuarioId: t.a })).deletedCount) await P.liberar(wsId, 'miembros');
+    const mNuevo = await Miembro.findOne({ workspaceId: wsId, usuarioId: t.a }).select('_id rev').lean();
+    if (mNuevo && await vigente() && (await Miembro.deleteOne({ _id: mNuevo._id, workspaceId: wsId, usuarioId: t.a, rev: mNuevo.rev ?? null })).deletedCount) await P.liberar(wsId, 'miembros');
     // c) las publicaciones personales siguen con su autor y salen de los proyectos
-    const n = await desvincularPublicacionesAjenas(wsId, usuario);
-    await quitarMarca();
+    if (!(await vigente())) return 0;
+    const n = await desvincularPublicacionesAjenas(wsId, usuario, vigente);
+    if (await vigente()) await quitarMarca();
     return n;
 }
 
 /** Quita de los proyectos del espacio las publicaciones que no son del dueño actual. Idempotente. */
-async function desvincularPublicacionesAjenas(wsId, usuarioDueno) {
+async function desvincularPublicacionesAjenas(wsId, usuarioDueno, vigente = async () => true) {
     const J = mongoose.models.Juego;
     if (!J) return 0;
     let n = 0;
-    for (const p of await Proyecto.find({ workspaceId: wsId, 'recursos.0': { $exists: true } }).select('_id recursos').lean()) {
+    for (const p of await Proyecto.find({ workspaceId: wsId, 'recursos.0': { $exists: true } }).select('_id recursos rev').lean()) {
+        if (!(await vigente())) break;
         const propias = new Set((await J.find({ _id: { $in: p.recursos }, usuario: usuarioDueno }).select('_id').lean()).map(j => String(j._id)));
         const ajenas = p.recursos.filter(x => !propias.has(String(x)));
-        if (ajenas.length && (await Proyecto.updateOne({ _id: p._id }, { $pull: { recursos: { $in: ajenas } }, $inc: { rev: 1 } })).modifiedCount) n++;
+        if (ajenas.length && await vigente()) {
+            const res = await Proyecto.updateOne({ _id: p._id, workspaceId: wsId, rev: p.rev ?? null }, { $pull: { recursos: { $in: ajenas } }, $inc: { rev: 1 } });
+            if (res.modifiedCount) n++;
+            else if (await Proyecto.exists({ _id: p._id, workspaceId: wsId, recursos: { $in: ajenas } }) && await vigente()) throw EN_CURSO();
+        }
     }
     return n;
 }
