@@ -256,7 +256,7 @@ function registrar(app, deps) {
         if (!tx) return false;
         if (tx.tipo === 'compra') await Usuario.updateOne({ usuario: tx.usuario }, [{ $set: { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.monedas] }] } } }]);
         if (tx.tipo === 'acceso') {
-            if (tx.estado === 'retenida') await Usuario.updateOne({ usuario: tx.destinatario }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, tx.creadorUsd] }] } } }]);
+            if (tx.estado === 'retenida') await Usuario.updateOne({ usuario: tx.destinatario }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, UC.retirableDe(tx)] }] }, ...UC.restarNoRetirable(tx) } }]);
             await mongoose.connection.collection('accesos_directos').deleteOne({ usuario: tx.usuario, juegoId: tx.juegoId }).catch(() => {});
         }
         if (tx.tipo === 'compra') await alRevertirCompra?.(tx).catch(e => logger.error(`[tienda] academy al revertir: ${e.message}`));   // Lurveta Academy: cursos pagados con esas UpCoins

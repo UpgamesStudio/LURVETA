@@ -297,9 +297,10 @@ app.get('/economia/mi-saldo', verificarToken, async (req, res) => {
 
         // Retención: de dónde viene y cuándo se libera lo próximo (antes solo salía "en retención" sin explicar)
         const ret = (usuario.saldoRetenido || 0) > 0 ? await mongoose.connection.collection('live_transacciones').find({ destinatario: req.usuario, estado: 'retenida' })
-            .project({ liberarEn: 1, creadorUsd: 1, regaloId: 1, tipo: 1 }).sort({ liberarEn: 1 }).limit(300).toArray().catch(() => []) : [];
-        const origen = {}; for (const t of ret) { const k = t.tipo === 'acceso' ? 'acceso' : t.regaloId === 'apoyo' ? 'apoyo' : t.regaloId === 'superchat' ? 'superchat' : 'regalo'; origen[k] = Math.round(((origen[k] || 0) + (t.creadorUsd || 0) / 0.02) * 100) / 100; }
-        const retencion = { dias: require('../modulos/live').RETENCION_DIAS, proxima: ret[0]?.liberarEn || null, proximaUC: ret[0] ? Math.round(ret[0].creadorUsd / 0.02 * 100) / 100 : 0, origen };
+            .project({ liberarEn: 1, creadorUsd: 1, retirableUsd: 1, regaloId: 1, tipo: 1 }).sort({ liberarEn: 1 }).limit(300).toArray().catch(() => []) : [];
+        const UCm = require('../modulos/upcoins');   // lo retenido es solo la parte retirable (H23)
+        const origen = {}; for (const t of ret) { const k = t.tipo === 'acceso' ? 'acceso' : t.regaloId === 'apoyo' ? 'apoyo' : t.regaloId === 'superchat' ? 'superchat' : 'regalo'; origen[k] = Math.round(((origen[k] || 0) + UCm.retirableDe(t) / 0.02) * 100) / 100; }
+        const retencion = { dias: require('../modulos/live').RETENCION_DIAS, proxima: ret[0]?.liberarEn || null, proximaUC: ret[0] ? Math.round(UCm.retirableDe(ret[0]) / 0.02 * 100) / 100 : 0, origen, soloPublicidad: UCm.soloPublicidad() };
         res.json({ success: true, retencion, saldo: usuario.saldo, saldoRetenido: usuario.saldoRetenido || 0, monedas: usuario.monedas || 0, emailVerificado: !!usuario.emailVerificado, descargasTotales: usuario.descargasTotales, paypalEmail: usuario.paypalEmail || '', metodoCobro: (m => m ? { tipo: m.tipo, resumen: m.resumen } : null)(cobros.metodoDe(usuario)), upcoins: require('../modulos/upcoins').saldoUC(usuario), minRetiroUC: Math.round(MIN_WITHDRAWAL / require('../modulos/live').MONEDA_USD), esperaCobroHasta: cobros.esperaHasta(usuario), isVerificado: usuario.isVerificado, verificadoNivel: usuario.verificadoNivel, solicitudPagoPendiente: usuario.solicitudPagoPendiente, juegosElegibles, ingresosLive: !!ingresosLive, puedeRetirar, minRetiro: MIN_WITHDRAWAL, requisitos: { saldoMinimo: MIN_WITHDRAWAL, verificacionNecesaria: 1 } });
     } catch (error) {
         logger.error(`Error en mi-saldo: ${error.message}`);

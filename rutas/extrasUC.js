@@ -43,9 +43,11 @@ function registrar(app, deps) {
             const motivo = await UC.motivoSinSaldo(Usuario, usuario, costo), tengo = await totalUC(usuario);
             return [/cuenta no puede/.test(motivo) ? 403 : /retiro pendiente/.test(motivo) ? 409 : 402, { error: motivo, monedas: tengo, faltan: Math.max(0, costo - tengo) }];
         }
-        try { await LiveTx.create({ ...tx, usuario, monedas: costo, usd: r2(costo * L.MONEDA_USD), ref, metodo: 'upcoins' }); }
+        // H23: si hay un creador que cobra, su parte conserva la clase del pago (retirable o no)
+        const clase = tx.destinatario && tx.creadorUsd ? UC.claseCreador(tx.creadorUsd, cobro) : { retirableUsd: 0, noRetirableUc: 0 };
+        try { await LiveTx.create({ ...tx, usuario, monedas: costo, usd: r2(costo * L.MONEDA_USD), ref, metodo: 'upcoins', ...UC.trazaCreador(cobro, clase) }); }
         catch (e) { await UC.devolver(Usuario, usuario, cobro); if (e.code === 11000) return [200, { repetido: true, upcoins: await totalUC(usuario) }]; throw e; }
-        return [200, { cobro }];
+        return [200, { cobro, clase }];
     }
 
     // ── Catálogo ────────────────────────────────────────────────────────────
@@ -185,7 +187,7 @@ function registrar(app, deps) {
                 estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null });
             if (code !== 200) return err(res, code, body.error, { monedas: body.monedas, faltan: body.faltan });
             if (!body.repetido) {
-                await Usuario.updateOne({ usuario: j.usuario }, { $inc: retener ? { saldoRetenido: rep.creador } : { saldo: rep.creador } });
+                await UC.abonarCreador(Usuario, j.usuario, body.clase, retener);
                 require('../modulos/statsItems').sumar(String(j._id), j.usuario, { a: 1, auc: monto, g: rep.creador });
                 avisar(j.usuario, j.title, `🪙 @${req.usuario} apoyó "${String(j.title).slice(0, 60)}" con ${monto} UpCoins. ¡Gracias por crear!`, String(j._id));
                 X.evento(req.usuario, 'apoyar', String(j._id));
@@ -211,7 +213,7 @@ function registrar(app, deps) {
                 estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null });
             if (code !== 200) return err(res, code, body.error, { monedas: body.monedas, faltan: body.faltan });
             if (!body.repetido) {
-                await Usuario.updateOne({ usuario: b.usuario }, { $inc: retener ? { saldoRetenido: rep.creador } : { saldo: rep.creador } });
+                await UC.abonarCreador(Usuario, b.usuario, body.clase, retener);
                 avisar(b.usuario, b.titulo, `🪙 @${req.usuario} apoyó tu blog «${String(b.titulo).slice(0, 60)}» con ${monto} UpCoins. ¡Gracias por crear!`, `blog:${b._id}`);
                 X.evento(req.usuario, 'apoyar', `blog:${b._id}`);
             }

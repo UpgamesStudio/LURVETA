@@ -50,7 +50,10 @@ const TxSchema = new mongoose.Schema({
     destinatario: { type: String, default: '', index: true },      // creador (regalos)
     monedas:      { type: Number, required: true },
     usd:          { type: Number, default: 0 },                    // valor bruto
-    creadorUsd:   { type: Number, default: 0 },
+    creadorUsd:   { type: Number, default: 0 },                    // parte total del creador (contabilidad)
+    retirableUsd: { type: Number },                                 // H23: parte retirable si difiere de creadorUsd (sin campo = creadorUsd)
+    creadorUc:    { type: Number },                                 // H23: parte abonada como UpCoins NO retirables
+    pagoUc:       { compradas: Number, ganadas: Number },           // procedencia del pago con UpCoins (trazabilidad)
     plataformaUsd:{ type: Number, default: 0 },
     regaloId:     { type: String, default: '' },
     cantidad:     { type: Number, default: 1 },
@@ -661,7 +664,7 @@ function registrar(app, server, deps) {
             // Acceso directo pagado con PayPal: anular la parte del creador y el desbloqueo
             const acceso = captureId && await LiveTx.findOneAndUpdate({ tipo: 'acceso', captureId, estado: { $in: ['retenida', 'liberada'] } }, { $set: { estado: 'revertida' } }).lean();
             if (acceso) {
-                if (acceso.estado === 'retenida') await Usuario.updateOne({ usuario: acceso.destinatario }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, acceso.creadorUsd] }] } } }]);
+                if (acceso.estado === 'retenida') await Usuario.updateOne({ usuario: acceso.destinatario }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, UC.retirableDe(acceso)] }] }, ...UC.restarNoRetirable(acceso) } }]);
                 await mongoose.connection.collection('accesos_directos').deleteOne({ usuario: acceso.usuario, juegoId: acceso.juegoId }).catch(() => {});
                 if (sancionar) await Usuario.updateOne({ usuario: acceso.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo PayPal (${ev.event_type}) de un acceso directo`, fechaListaNegra: new Date() } });
                 logger.warn(`[live] ${ev.event_type}: acceso directo de @${acceso.usuario} revertido`);
@@ -676,7 +679,7 @@ function registrar(app, server, deps) {
             for (const g of regalos) {
                 const m = await LiveTx.updateOne({ _id: g._id, estado: 'retenida' }, { $set: { estado: 'revertida' } });
                 if (!m.modifiedCount) continue;
-                await Usuario.updateOne({ usuario: g.destinatario }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, g.creadorUsd] }] } } }]);
+                await Usuario.updateOne({ usuario: g.destinatario }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, UC.retirableDe(g)] }] }, ...UC.restarNoRetirable(g) } }]);
                 revertidos++;
             }
             if (sancionar) await Usuario.updateOne({ usuario: compra.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo PayPal (${ev.event_type}) de ${compra.monedas} monedas`, fechaListaNegra: new Date() } });
@@ -714,10 +717,11 @@ function registrar(app, server, deps) {
             }
             const rep = L.reparto(costo);
             const retener = L.RETENCION_DIAS > 0;
+            const clase = UC.claseCreador(rep.creador, cobro);   // H23: la parte pagada con UpCoins no retirables no se vuelve retirable
             try {
                 await LiveTx.create({
                     tipo: 'regalo', usuario: req.usuario, destinatario: creador, monedas: costo, usd: rep.bruto,
-                    creadorUsd: rep.creador, plataformaUsd: rep.plataforma, regaloId: g.id, cantidad, liveId: id, ref,
+                    creadorUsd: rep.creador, plataformaUsd: rep.plataforma, regaloId: g.id, cantidad, liveId: id, ref, ...UC.trazaCreador(cobro, clase),
                     estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null,
                 });
             } catch (e) {
@@ -725,7 +729,7 @@ function registrar(app, server, deps) {
                 if (e.code === 11000) return ok(res, { repetido: true, monedas: await totalUC() });
                 throw e;
             }
-            await Usuario.updateOne({ usuario: creador }, { $inc: retener ? { saldoRetenido: rep.creador } : { saldo: rep.creador } });
+            await UC.abonarCreador(Usuario, creador, clase, retener);
             Live.updateOne({ _id: id }, { $inc: { regalos: cantidad, monedas: costo } }).catch(() => {});
             s.live.regalos = (s.live.regalos || 0) + cantidad;
 
@@ -761,16 +765,16 @@ function registrar(app, server, deps) {
                 const motivo = await UC.motivoSinSaldo(Usuario, req.usuario, monto), tengo = await totalUC();
                 return err(res, /cuenta no puede/.test(motivo) ? 403 : 402, motivo, { monedas: tengo, faltan: Math.max(0, monto - tengo) });
             }
-            const rep = L.reparto(monto), retener = L.RETENCION_DIAS > 0;
+            const rep = L.reparto(monto), retener = L.RETENCION_DIAS > 0, clase = UC.claseCreador(rep.creador, cobro);
             try {
                 await LiveTx.create({ tipo: 'regalo', usuario: req.usuario, destinatario: s.live.creador, monedas: monto, usd: rep.bruto, creadorUsd: rep.creador, plataformaUsd: rep.plataforma,
-                    regaloId: 'superchat', cantidad: 1, liveId: id, ref, metodo: 'upcoins', estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null });
+                    regaloId: 'superchat', cantidad: 1, liveId: id, ref, metodo: 'upcoins', ...UC.trazaCreador(cobro, clase), estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null });
             } catch (e) {
                 await UC.devolver(Usuario, req.usuario, cobro);
                 if (e.code === 11000) return ok(res, { repetido: true, monedas: await totalUC() });
                 throw e;
             }
-            await Usuario.updateOne({ usuario: s.live.creador }, { $inc: retener ? { saldoRetenido: rep.creador } : { saldo: rep.creador } });
+            await UC.abonarCreador(Usuario, s.live.creador, clase, retener);
             Live.updateOne({ _id: id }, { $inc: { monedas: monto } }).catch(() => {});
             const pf = await perfil(req.usuario);
             const m = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, u: req.usuario, t: texto, ts: Date.now(), av: pf.avatar, v: pf.verificado,
@@ -825,8 +829,8 @@ function registrar(app, server, deps) {
                 const m = await LiveTx.updateOne({ _id: g._id, estado: 'retenida' }, { $set: { estado: 'liberada' } });
                 if (!m.modifiedCount) continue;
                 await Usuario.updateOne({ usuario: g.destinatario }, [{ $set: {
-                    saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, g.creadorUsd] }] },
-                    saldo: { $add: [{ $ifNull: ['$saldo', 0] }, g.creadorUsd] },
+                    saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, UC.retirableDe(g)] }] },
+                    saldo: { $add: [{ $ifNull: ['$saldo', 0] }, UC.retirableDe(g)] },
                 } }]);
             }
             if (pendientes.length) logger.info(`[live] ${pendientes.length} ingreso(s) de regalos/accesos liberado(s) al saldo retirable`);

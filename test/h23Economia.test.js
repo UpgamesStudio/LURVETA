@@ -1,0 +1,148 @@
+/**
+ * Shield H23 · solo lo ganado por publicidad es retirable (UC_RETIRO_SOLO_PUBLICIDAD), con el servidor REAL
+ * (index.js) y MongoDB en memoria. Cuentas y publicaciones sintéticas; sin pagos reales.
+ *  - Bandera encendida: un apoyo pagado con UpCoins comprados llega al creador como UpCoins NO retirables; la parte
+ *    pagada con UpCoins ganados sigue siendo retirable (retenida 7 días). El valor total se conserva exacto.
+ *  - Reintento con la misma clave y peticiones simultáneas: un solo cobro y un solo abono.
+ *  - Pase Premium (fondo de una suscripción): no retirable.
+ *  - Liberación tras la retención: pasa a retirable solo la parte retirable.
+ *  - Reversión (contracargo/reembolso): descuenta exactamente lo abonado de cada clase.
+ *  - Bandera apagada: comportamiento anterior (todo retirable tras la retención) y la procedencia queda registrada.
+ * Autónomo: `node test/h23Economia.test.js`.
+ */
+'use strict';
+const assert = require('assert');
+const path = require('path');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const { spawn } = require('child_process');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoClient, ObjectId } = require('mongodb');
+const UC = require('../modulos/upcoins');
+
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const cerca = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} ≠ ${b}`);
+
+async function servidor(uri, extra = {}) {
+    const PORT = await require('./puerto').puertoLibre(), A = `http://127.0.0.1:${PORT}`;
+    const srv = spawn('node', ['index.js'], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: crypto.randomBytes(24).toString('hex'),
+        PORT: String(PORT), NODE_ENV: 'development', GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', RAILWAY_PUBLIC_DOMAIN: '', LIVE_RETENCION_DIAS: '7', ...extra } });
+    let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
+    for (let i = 0; i < 120; i++) { try { if ((await fetch(A + '/salud')).ok) break; } catch (_) {} await espera(250); }
+    const login = async usuario => (await (await fetch(A + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario, password: 'clave-de-prueba' }) })).json()).token;
+    const post = async (tok, ruta, body) => { const r = await fetch(A + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body || {}) }); return { s: r.status, d: await r.json().catch(() => ({})) }; };
+    return { A, login, post, log: () => log, cerrar: () => srv.kill() };
+}
+
+(async () => {
+    // ── Unidad: reparto por clase, conservación y redondeo ──
+    const on = { UC_RETIRO_SOLO_PUBLICIDAD: '1' }, off = {};
+    assert.deepEqual(UC.claseCreador(1, { deCompradas: 60, deGanadas: 40 }, off), { retirableUsd: 1, noRetirableUc: 0 }, 'apagada: igual que antes');
+    assert.deepEqual(UC.claseCreador(1, { deCompradas: 60, deGanadas: 40 }, on), { retirableUsd: 0.4, noRetirableUc: 30 });
+    assert.deepEqual(UC.claseCreador(1, { deCompradas: 0, deGanadas: 100 }, on), { retirableUsd: 1, noRetirableUc: 0 });
+    assert.deepEqual(UC.claseCreador(0.01, null, on), { retirableUsd: 0, noRetirableUc: 0.5 }, 'tarjeta o pase: nada retirable');
+    for (let i = 0; i < 500; i++) {   // conservación del valor con importes y mezclas variadas
+        const total = 1 + Math.floor(Math.random() * 300), dc = Math.floor(Math.random() * (total + 1)), creador = Math.round(total * 0.02 * 0.5 * 10000) / 10000;
+        const c = UC.claseCreador(creador, { deCompradas: dc, deGanadas: total - dc }, on);
+        assert.ok(c.retirableUsd >= 0 && c.noRetirableUc >= 0);
+        assert.ok(Math.abs(c.retirableUsd + c.noRetirableUc * UC.UC_USD - creador) < 1e-4, 'el creador recibe el mismo valor total');
+        assert.ok(c.retirableUsd <= creador * (total - dc) / total + 1e-4, 'nunca más retirable que lo pagado con ganados');
+    }
+    console.log('  ✓ unidad: reparto por clase sin crear ni destruir valor; apagada = comportamiento anterior');
+
+    const m = await MongoMemoryServer.create(); const uri = m.getUri('upgames');
+    const cli = await MongoClient.connect(m.getUri()); const db = cli.db('upgames');
+    const U = db.collection('usuarios'), J = db.collection('juegos'), T = db.collection('live_transacciones');
+    const pass = await bcrypt.hash('clave-de-prueba', 4);
+    const cuenta = (usuario, extra = {}) => U.insertOne({ usuario, email: `${usuario}@ejemplo.test`, password: pass, sesionVer: 0, emailVerificado: true, aceptoTerminos: true, monedas: 0, saldo: 0, ucv: 2, fecha: new Date(), createdAt: new Date(), ...extra });
+    const u = n => U.findOne({ usuario: n });
+    await cuenta('creadora'); await cuenta('compradora', { monedas: 60, saldo: 0.8 }); await cuenta('ganadora', { saldo: 2 });
+    await cuenta('masiva', { monedas: 1000 }); await cuenta('premium', { planHasta: new Date(Date.now() + 864e5), planId: 'pase7', paseFondoUsd: 1 });
+    const { insertedId: juego } = await J.insertOne({ usuario: 'creadora', title: 'Juego sintético', status: 'aprobado', link: 'https://ejemplo.test/archivo', category: 'Juegos', createdAt: new Date() });
+    const apoyo = (S, tok, clave, monto = 100) => S.post(tok, `/items/${juego}/apoyar`, { monto, clave });
+
+    let S;
+    try {
+        // ═════ Bandera encendida ═════
+        S = await servidor(uri, on);
+        const [tc, tg, tm, tp] = await Promise.all(['compradora', 'ganadora', 'masiva', 'premium'].map(S.login));
+        // Pago mixto: 60 comprados + 40 ganados → creador US$1 = US$0,40 retirable (retenido) + 30 UC no retirables
+        let r = await apoyo(S, tc, 'apoyo-mixto-01');
+        assert.equal(r.s, 200, JSON.stringify(r.d));
+        let c = await u('creadora'), pagador = await u('compradora');
+        assert.deepEqual([pagador.monedas, pagador.saldo], [0, 0], 'el pagador pagó con comprados primero y después ganados');
+        cerca(c.saldoRetenido, 0.4, 'retenido = parte pagada con ganados'); cerca(c.monedas, 30, 'no retirable = parte pagada con comprados'); cerca(c.saldo || 0, 0, 'nada retirable de inmediato');
+        let tx = await T.findOne({ ref: 'apoyo:compradora:apoyo-mixto-01' });
+        assert.deepEqual([tx.pagoUc.compradas, tx.pagoUc.ganadas, tx.retirableUsd, tx.creadorUc, tx.creadorUsd], [60, 40, 0.4, 30, 1], 'procedencia y clase registradas');
+        // Reintento con la misma clave: sin segundo cobro ni abono
+        r = await apoyo(S, tc, 'apoyo-mixto-01');
+        assert.equal(r.s, 200);
+        c = await u('creadora'); cerca(c.monedas, 30, 'reintento idempotente'); cerca(c.saldoRetenido, 0.4, 'reintento idempotente');
+        // Solo ganados → todo retirable
+        r = await apoyo(S, tg, 'apoyo-ganados-1');
+        assert.equal(r.s, 200);
+        c = await u('creadora'); cerca(c.saldoRetenido, 1.4, 'pagado con ganados: retirable'); cerca(c.monedas, 30, 'sin UpCoins no retirables');
+        // Simultáneas con la misma clave (doble clic): un solo cobro y un solo abono
+        const res = await Promise.all(Array.from({ length: 6 }, () => apoyo(S, tm, 'apoyo-doble-001')));
+        assert.ok(res.every(x => x.s === 200));
+        assert.equal((await u('masiva')).monedas, 900, 'un solo cobro');
+        c = await u('creadora'); cerca(c.monedas, 80, 'un solo abono no retirable'); cerca(c.saldoRetenido, 1.4, 'nada retirable de comprados');
+        assert.equal(await T.countDocuments({ ref: 'apoyo:masiva:apoyo-doble-001' }), 1);
+        // Pase Premium: fondo de una suscripción → no retirable
+        r = await S.post(tp, `/acceso-directo/${juego}/pase`);
+        assert.equal(r.s, 200, JSON.stringify(r.d));
+        c = await u('creadora'); cerca(c.monedas, 80.5, 'pase: US$0,01 → 0,5 UC no retirables'); cerca(c.saldoRetenido, 1.4, 'pase: nada retirable');
+        tx = await T.findOne({ ref: `pase:premium:${juego}` });
+        assert.deepEqual([tx.retirableUsd, tx.creadorUc, tx.creadorUsd], [0, 0.5, 0.01]);
+        console.log('  ✓ encendida: comprados/suscripción → no retirables, ganados → retirables; idempotente y sin dobles abonos');
+
+        // Conservación: lo que salió de los pagadores = parte del creador + parte de Lurveta
+        const txs = await T.find({ destinatario: 'creadora' }).toArray();
+        for (const t of txs) cerca(UC.retirableDe(t) + (t.creadorUc || 0) * UC.UC_USD, t.creadorUsd, `conservación en ${t.ref}`);
+
+        // Liberación: solo pasa a retirable la parte retirable
+        await T.updateMany({ destinatario: 'creadora', estado: 'retenida' }, { $set: { liberarEn: new Date(Date.now() - 1000) } });
+        for (let i = 0; i < 90 && await T.countDocuments({ destinatario: 'creadora', estado: 'retenida' }); i++) await espera(500);
+        c = await u('creadora');
+        assert.equal(await T.countDocuments({ destinatario: 'creadora', estado: 'retenida' }), 0, 'liberadas');
+        cerca(c.saldo, 1.4, 'liberado = solo lo retirable'); cerca(c.saldoRetenido, 0, 'retención vacía'); cerca(c.monedas, 80.5, 'los no retirables no cambian');
+        console.log('  ✓ liberación tras la retención: solo la parte retirable pasa a saldo');
+
+        // Reversión (mismas expresiones que los webhooks de contracargo): descuenta exactamente cada clase
+        await U.updateOne({ usuario: 'creadora' }, { $set: { saldoRetenido: 0.4, monedas: 30 } });
+        const rev = { retirableUsd: 0.4, creadorUc: 30, creadorUsd: 1 };
+        await U.updateOne({ usuario: 'creadora' }, [{ $set: { saldoRetenido: { $max: [0, { $subtract: [{ $ifNull: ['$saldoRetenido', 0] }, UC.retirableDe(rev)] }] }, ...UC.restarNoRetirable(rev) } }]);
+        c = await u('creadora'); cerca(c.saldoRetenido, 0, 'reversión: retenido'); cerca(c.monedas, 0, 'reversión: no retirables');
+        await U.updateOne({ usuario: 'creadora' }, { $set: { monedas: 10 } });   // ya gastó parte: nunca baja de 0
+        await U.updateOne({ usuario: 'creadora' }, [{ $set: UC.restarNoRetirable(rev) }]);
+        assert.equal((await u('creadora')).monedas, 0);
+        const viejo = { creadorUsd: 0.7 };   // registro anterior a H23: se comporta como antes
+        assert.deepEqual([UC.retirableDe(viejo), UC.restarNoRetirable(viejo)], [0.7, {}]);
+        console.log('  ✓ reversión: descuenta lo abonado de cada clase sin bajar de 0; registros anteriores sin cambios');
+        S.cerrar(); S = null;
+
+        // ═════ Bandera apagada: igual que antes ═════
+        await U.updateOne({ usuario: 'creadora' }, { $set: { saldo: 0, saldoRetenido: 0, monedas: 0 } });
+        await U.updateOne({ usuario: 'compradora' }, { $set: { monedas: 60, saldo: 0.8 } });
+        S = await servidor(uri);
+        r = await apoyo(S, await S.login('compradora'), 'apoyo-sinbandera');
+        assert.equal(r.s, 200);
+        c = await u('creadora'); cerca(c.saldoRetenido, 1, 'apagada: todo retirable tras la retención'); cerca(c.monedas || 0, 0, 'apagada: sin UpCoins no retirables');
+        tx = await T.findOne({ ref: 'apoyo:compradora:apoyo-sinbandera' });
+        assert.deepEqual([tx.pagoUc.compradas, tx.pagoUc.ganadas, tx.retirableUsd, tx.creadorUc], [60, 40, undefined, undefined], 'procedencia registrada; sin campos de clase');
+        console.log('  ✓ apagada: comportamiento anterior; la procedencia del pago queda registrada');
+
+        // Diagnóstico histórico (solo lectura): cifras agregadas, sin usuarios; no escribe nada
+        const antes = JSON.stringify(await U.find({}, { projection: { _id: 0, saldo: 1, monedas: 1, saldoRetenido: 1 } }).toArray());
+        await T.insertOne({ tipo: 'regalo', usuario: 'compradora', destinatario: 'creadora', monedas: 50, creadorUsd: 0.5, estado: 'liberada', ref: 'legado-sin-procedencia', fecha: new Date() });
+        const dg = await require('../scripts/diagnostico-h23').diagnostico(db);
+        assert.equal(dg.soloLectura, true); assert.equal(dg.reclasificacion.ejecutada, false);
+        assert.equal(dg.procedencia.sinProcedencia, 1, 'un registro anterior sin procedencia');
+        assert.equal(dg.procedencia.conProcedencia, dg.procedencia.registros - 1);
+        assert.ok(!JSON.stringify(dg).includes('creadora') && !JSON.stringify(dg).includes('compradora'), 'sin nombres de usuario');
+        assert.equal(JSON.stringify(await U.find({}, { projection: { _id: 0, saldo: 1, monedas: 1, saldoRetenido: 1 } }).toArray()), antes, 'el diagnóstico no cambia saldos');
+        console.log('  ✓ diagnóstico histórico: solo lectura, agregado y separa registros sin procedencia');
+        console.log('h23Economia: pruebas OK');
+    } catch (e) { if (S) console.error(S.log().slice(-3000)); throw e; }
+    finally { if (S) S.cerrar(); await cli.close(); await m.stop(); }
+})().catch(e => { console.error(e); process.exit(1); });

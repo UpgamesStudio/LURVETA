@@ -3821,6 +3821,11 @@ async function pfLoadEconomia() {
       fx('eco-monedas', (uc.compradas || 0).toLocaleString('es-CO'));
       fx('eco-retenido', (uc.retenidas || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }));
       ecoPintarRetencion(uc.retenidas || 0, d.retencion);
+      // Shield H23: el servidor dice qué política aplica; los textos de ayuda la siguen (no es un control de seguridad)
+      if (d.retencion && d.retencion.soloPublicidad) {
+        document.querySelectorAll('[data-h23-texto]').forEach(e => { e.textContent = e.dataset.h23Texto; });
+        document.querySelectorAll('[data-h23-title]').forEach(e => { e.title = e.dataset.h23Title; });
+      }
       window.LVE?.saldo?.(d, uc);   // barra de distribución, meta de retiro y estado (lurveta-economia.js)
       window.ugContadorUC?.(uc.total);
 
