@@ -204,6 +204,38 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             [uso, real] = await usoReal(w._id);
             assert.deepEqual([uso.miembros, real.miembros, String((await B.Workspace.findById(w._id).lean()).duenoId)], [2, 2, String(x._id)]);
 
+            // Dos aceptaciones: la primera crea la membresía y la segunda gana el CAS de propietario.
+            ({ d, x, y, w } = await prepara());
+            const actualizar = B.Workspace.updateOne;
+            let segunda;
+            B.Workspace.updateOne = async function (f, op, ...rest) {
+                if (op?.$set?.duenoId && !segunda) {
+                    delete B.Workspace.updateOne;
+                    segunda = E.responderTransferencia(x, w._id, true);
+                    await segunda;
+                }
+                return actualizar.call(this, f, op, ...rest);
+            };
+            try { await conflicto(E.responderTransferencia(x, w._id, true)); }
+            finally { delete B.Workspace.updateOne; }
+            assert.equal(String((await B.Workspace.findById(w._id).lean()).duenoId), String(x._id));
+            assert.equal((await E.Miembro.findOne({ workspaceId: w._id, usuarioId: d._id }).lean()).rol, 'admin');
+            [uso, real] = await usoReal(w._id); assert.equal(uso.miembros, real.miembros);
+
+            // Corte antes de limpiar publicaciones: la marca debe permitir que reconciliar complete el cambio.
+            ({ d, x, y, w } = await prepara());
+            const personal = await Juego.create({ usuario: d.usuario, title: 'Publicación privada del autor' });
+            const proyecto = await B.Proyecto.create({ workspaceId: w._id, nombre: 'Pendiente', recursos: [personal._id] });
+            const restaurarLimpieza = cortar(B.Proyecto, 'find', f => f?.workspaceId === w._id && f['recursos.0']);
+            try { await assert.rejects(E.responderTransferencia(x, w._id, true), /corte simulado/); }
+            finally { restaurarLimpieza(); }
+            assert.ok((await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a);
+            await conflicto(E.contexto(w._id, x), 'TRANSFERENCIA_EN_CURSO');
+            await E.reconciliar(Usuario);
+            assert.deepEqual((await B.Proyecto.findById(proyecto._id).lean()).recursos, []);
+            assert.ok(!(await B.Workspace.findById(w._id).lean()).transferenciaLimpieza?.a);
+            assert.equal((await ctxDe(w, d)).rol, 'admin');
+
             // Aceptar y quitar al destinatario a la vez: nunca queda un dueño fuera del espacio ni dos dueños
             for (let i = 0; i < 4; i++) {
                 ({ d, x, y, w } = await prepara());
