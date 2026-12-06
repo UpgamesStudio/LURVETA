@@ -549,13 +549,14 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
         if (Date.now() - ultimoRespaldo < 5 * 60e3) return err(res, 429, 'Espera unos minutos antes de pedir otro respaldo');
         if (db().readyState !== 1) return err(res, 503, 'La base de datos no está disponible');
         respaldoEnCurso = true; ultimoRespaldo = Date.now();
-        const cif = frase != null ? R.cifrador(frase) : null;   // scrypt: ~0,1 s, una vez por respaldo
+        let cif = null; // inicialización dentro de try/finally; scrypt en el pool asíncrono
         const { EJSON } = mongoose.mongo.BSON;
         let bytes = 0, documentos = 0, completo = false;
         // (si el navegador corta, 'close' también despierta la espera y el bucle se detiene)
         const enviar = async s => { bytes += Buffer.byteLength(s); if (!res.write(s)) await new Promise(r => { res.once('drain', r); res.once('close', r); }); };
         const escribir = async s => { if (!cif) return enviar(s); const b = cif.escribir(s); if (b) await enviar(b); };
         try {
+            cif = frase != null ? await R.cifradorAsync(frase) : null;
             const nombres = (await db().db.listCollections({}, { nameOnly: true }).toArray()).map(c => c.name).filter(n => !n.startsWith('system.')).sort();
             const fecha = new Date().toISOString().slice(0, 10);
             res.setHeader('Content-Type', cif ? 'application/octet-stream' : 'application/json; charset=utf-8');
