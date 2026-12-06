@@ -437,6 +437,14 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             await P.recalcularUso(w);
             const [u2, r2] = await usoReal(w._id);
             assert.equal(u2.proyectos, r2.proyectos, 'tras la pasada siguiente, igual al real');
+            // Corte tras reservar pero antes de insertar: el contador se revierte junto a la transacción.
+            const antesCorte = await B.Workspace.findById(w._id).lean();
+            const crearOriginal = B.Proyecto.create;
+            B.Proyecto.create = async function () { throw new Error('corte antes de alta'); };
+            try { await assert.rejects(E.crearProyecto(await ctxDe(antesCorte, u), Juego, { nombre: 'abortado' }), /corte antes de alta/); }
+            finally { delete B.Proyecto.create; }
+            assert.equal((await B.Workspace.findById(w._id).lean()).uso.proyectos, antesCorte.uso.proyectos);
+            assert.equal(await B.Proyecto.countDocuments({ workspaceId: w._id, nombre: 'abortado' }), 0);
             // Un ciclo reserva/liberación deja el mismo valor numérico, pero cambia la generación.
             await B.Workspace.updateOne({ _id: w._id }, { $set: { 'uso.proyectos': r2.proyectos + 1, usoAt: new Date(Date.now() - 6 * 60e3) } });
             const previo = B.Proyecto.countDocuments;
