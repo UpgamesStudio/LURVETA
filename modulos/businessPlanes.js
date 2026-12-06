@@ -186,23 +186,32 @@ async function asegurarUso(w) {
 const MENSAJE_LIMITE = { proyectos: 'Llegaste al máximo de proyectos de tu plan', miembros: 'Llegaste al máximo de miembros e invitaciones de tu plan', equipos: 'Llegaste al máximo de equipos de tu plan' };
 
 /** Reserva n unidades de un recurso con un único update condicional (atómico frente a altas simultáneas). */
-async function reservar(w, recurso, n = 1) {
-    const { limites } = await capacidades(w);
-    const lim = limites[recurso];
-    const r = await Workspace.updateOne({ _id: w._id, estado: 'activo', [`uso.${recurso}`]: { $lte: lim - n } }, { $inc: { [`uso.${recurso}`]: n, usoRev: 1 }, $set: { usoAt: new Date() } }, { timestamps: false });
+async function reservar(w, recurso, n = 1, { session, limite } = {}) {
+    const lim = limite ?? (await capacidades(w)).limites[recurso];
+    const r = await Workspace.updateOne({ _id: w._id, duenoId: w.duenoId, estado: 'activo', 'transferenciaLimpieza.a': { $exists: false }, [`uso.${recurso}`]: { $lte: lim - n } }, { $inc: { [`uso.${recurso}`]: n, usoRev: 1 }, $set: { usoAt: new Date() } }, { timestamps: false, ...(session ? { session } : {}) });
     if (r.modifiedCount) return;
-    const actual = await Workspace.findById(w._id).select('estado').lean();
+    const actual = await Workspace.findById(w._id).select('estado duenoId transferenciaLimpieza').session(session || null).lean();
     if (!actual || actual.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'El espacio no está activo; no se pueden hacer cambios');
+    if (actual.transferenciaLimpieza?.a || String(actual.duenoId) !== String(w.duenoId)) throw new ErrorNegocio(409, 'TRANSFERENCIA_EN_CURSO', 'El espacio cambió de propietario; actualiza el contexto');
     throw Object.assign(new ErrorNegocio(409, 'LIMITE', `${MENSAJE_LIMITE[recurso]} (${lim}).`), { limite: lim });
 }
 
-/** Suma sin comprobar el límite: solo para intercambios que el mismo flujo devuelve (transferencia de propiedad). */
-async function sumar(wsId, recurso, n = 1) {
-    await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $exists: true } }, { $inc: { [`uso.${recurso}`]: n, usoRev: 1 }, $set: { usoAt: new Date() } }, { timestamps: false });
+/** Reserva y documento hijo en la misma transacción; abortar no deja cupo fantasma. */
+async function altaAtomica(w, recurso, crear) {
+    const { limites } = await capacidades(w);
+    return B.transaccion(async session => {
+        await reservar(w, recurso, 1, { session, limite: limites[recurso] });
+        return crear(session);
+    });
 }
 
-async function liberar(wsId, recurso, n = 1) {
-    if (n > 0) await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $gte: n } }, { $inc: { [`uso.${recurso}`]: -n, usoRev: 1 }, $set: { usoAt: new Date() } }, { timestamps: false });
+/** Suma sin comprobar el límite: solo para intercambios que el mismo flujo devuelve (transferencia de propiedad). */
+async function sumar(wsId, recurso, n = 1, { session } = {}) {
+    await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $exists: true } }, { $inc: { [`uso.${recurso}`]: n, usoRev: 1 }, $set: { usoAt: new Date() } }, { timestamps: false, ...(session ? { session } : {}) });
+}
+
+async function liberar(wsId, recurso, n = 1, { session } = {}) {
+    if (n > 0) await Workspace.updateOne({ _id: wsId, [`uso.${recurso}`]: { $gte: n } }, { $inc: { [`uso.${recurso}`]: -n, usoRev: 1 }, $set: { usoAt: new Date() } }, { timestamps: false, ...(session ? { session } : {}) });
 }
 
 /**
@@ -510,7 +519,7 @@ async function historial(wsId, antes, { admin = false } = {}) {
 
 module.exports = {
     cobrosHabilitados, SHIELD_CLOUD_OPERATIVO, FUNCIONES, RECURSOS, BASE, Plan, Suscripcion, Movimiento,
-    asegurarBase, vistaPlan, vigente, capacidades, asegurarUso, reservar, sumar, liberar, recalcularUso, contarReal,
+    asegurarBase, vistaPlan, vigente, capacidades, asegurarUso, reservar, altaAtomica, sumar, liberar, recalcularUso, contarReal,
     listarPlanes, crearPlan, editarPlan, suscribir, cancelar, reanudar, asignar, revocar, procesarVencimientos, historial,
     registro, volcar, volcarPendientes, alEliminarEspacio, retenidos, diasRetencion,
 };
