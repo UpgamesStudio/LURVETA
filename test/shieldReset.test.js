@@ -19,7 +19,7 @@ const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
 (async () => {
     const m = await MongoMemoryServer.create(); const uri = m.getUri('upgames');
-    const PORT = 6100 + Math.floor(Math.random() * 300), A = `http://127.0.0.1:${PORT}`;
+    const PORT = await require('./puerto').puertoLibre(), A = `http://127.0.0.1:${PORT}`;
     const srv = spawn('node', ['index.js'], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: JWT, PORT: String(PORT),
         NODE_ENV: 'development', GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', RAILWAY_PUBLIC_DOMAIN: '' } });
     let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
@@ -64,6 +64,26 @@ const sha = s => crypto.createHash('sha256').update(s).digest('hex');
         assert.equal((await reset(viejo, 'clave-legado-4')).s, 400, 'caducado');
         for (const raro of [{ $ne: null }, ['a'], 'x'.repeat(64)]) assert.equal((await reset(raro)).s, 400, 'tokens con forma inválida');
         console.log('  ✓ compatibilidad: enlaces anteriores hasta caducar; entradas no hexadecimales rechazadas');
+
+        // 4. H20 · verificación de email: se guarda el hash; el hash guardado no verifica; enlaces anteriores en claro valen
+        const { insertedId: idV } = await U.insertOne({ usuario: 'vera', email: 'vera@ejemplo.test', password: await bcrypt.hash('clave-vera-1', 4), sesionVer: 0, emailVerificado: false });
+        const tokV = (await (await fetch(A + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario: 'vera', password: 'clave-vera-1' }) })).json()).token;
+        await fetch(A + '/auth/email-reenviar', { method: 'POST', headers: { Authorization: 'Bearer ' + tokV } });   // sin proveedor de correo: 503, pero ya guardó
+        const guardado = (await U.findOne({ _id: idV })).emailVerifToken;
+        assert.match(guardado, /^h1:[a-f0-9]{64}$/, 'solo el hash queda en la BD');
+        const verificar = t => fetch(A + '/auth/verify-email/' + encodeURIComponent(t), { redirect: 'manual' });
+        await verificar(guardado); await verificar(guardado.slice(3));
+        assert.equal((await U.findOne({ _id: idV })).emailVerificado, false, 'lo guardado (con o sin prefijo) no verifica');
+        const tV = crypto.randomBytes(32).toString('hex');
+        await U.updateOne({ _id: idV }, { $set: { emailVerifToken: 'h1:' + sha(tV), emailVerifExpires: new Date(Date.now() + 6e5) } });
+        await verificar(tV);
+        let v = await U.findOne({ _id: idV });
+        assert.deepEqual([v.emailVerificado, v.emailVerifToken], [true, null], 'el enlace verifica y se consume');
+        const vLegado = crypto.randomBytes(32).toString('hex');
+        await U.updateOne({ _id: idV }, { $set: { emailVerificado: false, emailVerifToken: vLegado, emailVerifExpires: new Date(Date.now() + 6e5) } });
+        await verificar(vLegado);
+        assert.equal((await U.findOne({ _id: idV })).emailVerificado, true, 'enlace anterior en claro vigente');
+        console.log('  ✓ H20: verificación de email con hash guardado; lo guardado no verifica; enlaces anteriores hasta caducar');
         console.log('shieldReset: pruebas OK');
     } catch (e) { console.error(log.slice(-3000)); throw e; }
     finally { srv.kill(); await cli.close(); await m.stop(); }

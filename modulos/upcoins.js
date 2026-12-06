@@ -12,12 +12,13 @@
 'use strict';
 
 const L = require('./live');
+const ledger = require('./creadorLedger');
 const UC_USD = L.MONEDA_USD;
 const r4 = n => Math.round(n * 10000) / 10000;
 
 /** Total de UpCoins y su desglose a partir del documento del usuario. */
 function saldoUC(u = {}) {
-    const compradas = Math.max(0, Math.floor(u.monedas || 0));
+    const compradas = r4(Math.max(0, u.monedas || 0));
     const ganadas = r4(Math.max(0, (u.saldo || 0) / UC_USD));
     const retenidas = r4(Math.max(0, (u.saldoRetenido || 0) / UC_USD));
     const bloqueadas = !!u.solicitudPagoPendiente;
@@ -104,4 +105,39 @@ const pushCompra = ref => ({ comprasAplicadas: { $each: [ref], $slice: -MARCAS_C
 /** Para updates con pipeline ($set): el mismo apunte de la ref. */
 const marcaCompra = ref => ({ $slice: [{ $concatArrays: [{ $ifNull: ['$comprasAplicadas', []] }, [ref]] }, -MARCAS_COMPRA] });
 
-module.exports = { UC_USD, saldoUC, cobrar, devolver, motivoSinSaldo, migrar, entregarUnaVez, filtroCompra, pushCompra, marcaCompra };
+/**
+ * Shield H23 · solo lo ganado por publicidad es retirable. Con UC_RETIRO_SOLO_PUBLICIDAD=1, lo que un creador recibe
+ * de otro usuario (regalos, Super Chat, apoyos, accesos, pase Premium) conserva la clase con la que se pagó: la parte
+ * que el pagador cubrió con UpCoins ganados (ya retirables) sigue siendo retirable; la cubierta con UpCoins comprados,
+ * de regalo, de suscripción o con tarjeta llega como UpCoins NO retirables (monedas). El valor total no cambia.
+ * Apagada (por defecto): comportamiento anterior, todo retirable tras la retención. Es prospectiva: no reclasifica
+ * saldos existentes (eso exige aprobación expresa y revisión legal; ver docs/shield/h23-economia.md).
+ */
+const soloPublicidad = (env = process.env) => env.UC_RETIRO_SOLO_PUBLICIDAD === '1';
+/** Parte del creador por clase. `cobro` = resultado de cobrar() (null si se pagó con tarjeta o con el fondo del pase). */
+function claseCreador(creadorUsd, cobro, env = process.env) {
+    if (!soloPublicidad(env)) return { retirableUsd: creadorUsd, noRetirableUc: 0 };
+    const total = (cobro?.deCompradas || 0) + (cobro?.deGanadas || 0);
+    const retirableUsd = total > 0 ? r4(creadorUsd * (cobro.deGanadas || 0) / total) : 0;
+    return { retirableUsd, noRetirableUc: r4((creadorUsd - retirableUsd) / UC_USD) };
+}
+/** Campos de trazabilidad para el registro (LiveTx): procedencia del pago y clase de lo abonado. */
+const trazaCreador = (cobro, clase) => ({
+    ...(cobro ? { pagoUc: { compradas: cobro.deCompradas || 0, ganadas: cobro.deGanadas || 0 } } : {}),
+    ...(clase.noRetirableUc ? { retirableUsd: clase.retirableUsd, creadorUc: clase.noRetirableUc } : {}),
+    ...((clase.retirableUsd || clase.noRetirableUc) ? { creadorEstado: 'pendiente', creadorPendiente: true } : {}),
+});
+/** Abona al creador su parte según la clase: lo retirable, retenido o no; lo no retirable, a monedas al momento. */
+async function abonarCreador(Usuario, usuario, clase, retener) {
+    const inc = {};
+    if (clase.retirableUsd) inc[retener ? 'saldoRetenido' : 'saldo'] = clase.retirableUsd;
+    if (clase.noRetirableUc) inc.monedas = clase.noRetirableUc;
+    if (Object.keys(inc).length) await Usuario.updateOne({ usuario }, { $inc: inc });
+}
+/** Lo que pasa de retenido a retirable al liberar o se descuenta al revertir (registros anteriores: creadorUsd). */
+const retirableDe = tx => tx.retirableUsd ?? tx.creadorUsd ?? 0;
+/** Etapa $set que descuenta (sin bajar de 0) los UpCoins no retirables abonados por un registro que se revierte. */
+const restarNoRetirable = tx => tx.creadorUc ? { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.creadorUc] }] } } : {};
+
+module.exports = { UC_USD, saldoUC, cobrar, devolver, motivoSinSaldo, migrar, entregarUnaVez, filtroCompra, pushCompra, marcaCompra,
+    soloPublicidad, claseCreador, trazaCreador, abonarCreador, retirableDe, restarNoRetirable, ledger };

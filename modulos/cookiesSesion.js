@@ -36,12 +36,24 @@ function proteger(origenes) {
         next();
     };
 }
+// Shield H01: la web solo migra a la cookie si el servidor lo anuncia (versionWeb 2). Apagar la bandera
+// hace que los inicios de sesión nuevos vuelvan a Bearer; las sesiones de cookie abiertas siguen hasta caducar.
+const webActiva = () => process.env.SHIELD_SESION_WEB === 'cookie';
 function registrarPrueba(app) {
     app.post('/auth/cookie-probe', (req, res) => {
         if (!solicita(req)) return res.status(400).json({ success: false });
-        if (leer(req, 'probe') === '1') { borrar(req, res, 'probe'); return res.json({ success: true, disponible: true }); }
+        const version = webActiva() ? { versionWeb: 2 } : {};
+        if (leer(req, 'probe') === '1') { borrar(req, res, 'probe'); return res.json({ success: true, disponible: true, ...version }); }
         escribir(req, res, 'probe', '1', 30);
-        res.json({ success: true, disponible: false });
+        res.json({ success: true, disponible: false, ...version });
     });
 }
-module.exports = { HEADER, solicita, leer, escribir, borrar, proteger, registrarPrueba };
+/** Cookie de sesión web en el handshake de Socket.IO: solo desde un origen permitido (no hay CORS en WebSocket). */
+function leerSocket(req, origenes = []) {
+    const origin = req.headers.origin;
+    if (!origin || !origenes.includes(origin)) return undefined;
+    const validos = process.env.NODE_ENV === 'production' ? ['__Host-' + nombres.web] : [nombres.web, '__Host-' + nombres.web];
+    const partes = String(req.headers.cookie || '').split(';').map(x => x.trim()).filter(x => validos.some(n => x.startsWith(n + '=')));
+    return partes.length === 1 ? partes[0].slice(partes[0].indexOf('=') + 1) : undefined;
+}
+module.exports = { HEADER, solicita, leer, escribir, borrar, proteger, registrarPrueba, leerSocket, webActiva };

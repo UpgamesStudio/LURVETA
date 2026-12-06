@@ -677,6 +677,7 @@ const UsuarioSchema = new mongoose.Schema({
     planesRevertidos: { type: [String], default: undefined, select: false }, // conciliación idempotente de vigencias
     academyCobros: { type: [{ _id: false, ref: String, cancelado: Boolean, deCompradas: Number, deGanadas: Number }], default: undefined, select: false },
     academyReembolsos: { type: [String], default: undefined, select: false }, // referencias de reembolso aplicadas atómicamente
+    creadorOperacion: { type: mongoose.Schema.Types.Mixed, default: undefined, select: false }, // slot durable de un abono de creador
     comprasAplicadas: { type: [String], default: undefined, select: false },   // refs de compras ya entregadas (entrega única, modulos/upcoins.js)
     retirosDevueltos: { type: [String], default: undefined, select: false },   // retiros devueltos al saldo tras una incidencia (una sola vez, modulos/retiros.js)
     reputacion: { type: Number, default: 0 },
@@ -719,7 +720,7 @@ const UsuarioSchema = new mongoose.Schema({
     adminSesionVer:{ type: Number, default: 0 },    // +1 = cierra todas sus sesiones del panel
     // Lurveta Business: experiencia de interfaz elegida (rutas/business.js). Ausente = nunca eligió → Personal.
     // No concede capacidades, planes ni permisos.
-    experiencia: { modo: { type: String, enum: ['personal', 'business'] }, version: Number, actualizado: Date },
+    experiencia: { modo: { type: String, enum: ['personal', 'business'] }, version: Number, actualizado: Date, rev: Number },
     // Qué avisos push quiere recibir en el móvil (Revisión/Equipo se envían siempre)
     notifPrefs: {
         publicaciones: { type: Boolean, default: true },   // creadores que sigo publican algo
@@ -750,6 +751,7 @@ UsuarioSchema.pre('save', function(next) {
     if (this.verificadoNivel >= 1 && !this.isVerificado) this.isVerificado = true;
     next();
 });
+UsuarioSchema.index({ 'creadorOperacion.token': 1 }, { sparse: true });
 const Usuario = mongoose.model('Usuario', UsuarioSchema);
 
 const Pago = require('./modulos/retiros').modelo(mongoose);   // retiros de creadores (estados y reconciliación en modulos/retiros.js)
@@ -854,7 +856,13 @@ const validarSesion = require('./modulos/sesiones').crear({
     estaSuspendido: usuario => adminPanel.estaSuspendido(usuario),
 });
 function tokenDePeticion(req) {
-    return /^Bearer (\S+)$/i.exec(req.headers.authorization || '')?.[1] || (cookiesSesion.solicita(req) ? cookiesSesion.leer(req, 'web') : undefined);
+    const bearer = /^Bearer (\S+)$/i.exec(req.headers.authorization || '')?.[1];
+    if (bearer) return bearer;
+    if (!cookiesSesion.solicita(req)) return undefined;
+    // Shield H01: el cliente web dice qué sesión cree tener; si la cookie es de otra, no hay sesión
+    const token = cookiesSesion.leer(req, 'web'), esperado = req.get('x-lurveta-session-id');
+    if (token && esperado && jwt.decode(token)?.jti !== esperado) return undefined;
+    return token;
 }
 
 // ========== MIDDLEWARE JWT ==========
@@ -923,7 +931,7 @@ app.get('/auth/verify-email/:token', async (req, res) => {
     try {
         const { token } = req.params;
         const usuario = await Usuario.findOneAndUpdate({
-            emailVerifToken: token,
+            emailVerifToken: { $in: tokenResetGuardado(token) },   // H20: guardado como hash; enlaces anteriores en claro hasta caducar
             emailVerifExpires: { $gt: new Date() }
         }, { $set: { emailVerificado: true, emailVerifToken: null, emailVerifExpires: null } }, { new: true });
         if (!usuario) {
@@ -984,7 +992,7 @@ app.post('/auth/resend-verification', [body('email').isEmail().normalizeEmail(EM
             const hash = crypto.createHash('sha256').update(verifToken).digest('hex');
             const Modelo = usuario ? Usuario : RegistroPendiente;
             const filtro = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: usuario.emailVerifToken ?? null } : { _id: pendiente._id, tokenHash: pendiente.tokenHash };
-            const cambio = usuario ? { emailVerifToken: verifToken, emailVerifExpires: vence } : { tokenHash: hash, vence };
+            const cambio = usuario ? { emailVerifToken: hashReset(verifToken), emailVerifExpires: vence } : { tokenHash: hash, vence };
             const escrito = await Modelo.updateOne(filtro, { $set: cambio });
             if (escrito.matchedCount) {
                 const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
@@ -994,7 +1002,7 @@ app.post('/auth/resend-verification', [body('email').isEmail().normalizeEmail(EM
                 if (!enviado) {
                     // Recupera el enlace anterior solo si nadie cambió el token entretanto.
                     const previo = usuario ? { emailVerifToken: usuario.emailVerifToken ?? null, emailVerifExpires: usuario.emailVerifExpires ?? null } : { tokenHash: pendiente.tokenHash, vence: pendiente.vence };
-                    const actual = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: verifToken } : { _id: pendiente._id, tokenHash: hash };
+                    const actual = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: hashReset(verifToken) } : { _id: pendiente._id, tokenHash: hash };
                     await Modelo.updateOne(actual, { $set: previo });
                     logger.warn('[verificacion] reenvío pendiente');
                 }
@@ -1023,7 +1031,7 @@ app.post('/auth/email-reenviar', verificarToken, async (req, res) => {
         if (!usuario) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
         if (usuario.emailVerificado) return res.json({ success: true, yaVerificado: true });
         const verifToken = crypto.randomBytes(32).toString('hex');
-        await Usuario.updateOne({ _id: usuario._id }, { $set: { emailVerifToken: verifToken, emailVerifExpires: new Date(ahora + 24 * 60 * 60 * 1000) } });
+        await Usuario.updateOne({ _id: usuario._id }, { $set: { emailVerifToken: hashReset(verifToken), emailVerifExpires: new Date(ahora + 24 * 60 * 60 * 1000) } });
         const enviado = await sendEmail({ to: usuario.email, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(usuario.usuario, `${API_URL_SELF}/auth/verify-email/${verifToken}`) });
         if (!enviado) return res.status(503).json({ success: false, error: 'No pudimos enviar el correo ahora mismo. Inténtalo en unos minutos.' });
         await Promise.all([Limites.sumar(kR, 2 * Limites.MIN), Limites.sumar(kR, Limites.DIA)]);
@@ -1062,8 +1070,7 @@ app.post('/auth/forgot-password', [body('email').isEmail().normalizeEmail(EMAIL_
 // no necesita sal ni coste). Quien lea la BD no puede restablecer contraseñas. Los enlaces en claro
 // emitidos antes de este cambio siguen valiendo hasta su caducidad (1 h): un hash guardado no se
 // acepta como token porque empieza por "h1:" y el token debe ser hexadecimal puro.
-const hashReset = t => 'h1:' + crypto.createHash('sha256').update(t).digest('hex');
-const tokenResetGuardado = t => /^[a-f0-9]{64}$/.test(t) ? [hashReset(t), t] : [];
+const { guardar: hashReset, buscar: tokenResetGuardado } = require('./modulos/shield/tokens');   // también para verificar email (H20)
 
 // Código de 6 dígitos: se compara su hash (nunca se guarda el código); 5 intentos por código y 20 por IP/hora
 const hashCodigo = (id, codigo) => crypto.createHash('sha256').update(`${id}:${codigo}:${JWT_SECRET}`).digest('hex');
@@ -1383,7 +1390,7 @@ const tienda = require('./rutas/tienda').registrar(app, {
 });
 live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', sancionar));
 // Usos extra de los UpCoins: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
-require('./rutas/business').registrar(app, { verificarToken, Usuario, logger });   // Lurveta Business: experiencia Personal/Business (bandera BUSINESS_EXPERIENCE_ENABLED)
+require('./rutas/business').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger });   // Lurveta Business: experiencia Personal/Business (bandera BUSINESS_EXPERIENCE_ENABLED)
 require('./rutas/extrasUC').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, LiveTx: live.LiveTx, Notificacion, logger, olvidarPerfil: live.olvidarPerfil });
 // Lurveta Academy: cursos (650 UC o Premium mensual/anual), aprendizaje, evaluaciones, certificados y tutor NEXUS
 // En producción las URLs firmadas de los archivos apuntan al dominio de la API; en local, al propio servidor.
@@ -1470,7 +1477,9 @@ process.on('SIGINT', () => apagar('SIGINT'));
 
 // ========== INICIAR SERVIDOR ==========
 const PORT = config.PORT;
-server.listen(PORT, () => {
+// Shield con KMS (SHIELD_KMS): no se atiende ninguna petición hasta desenvolver las claves; si falla, no arranca.
+// Sin KMS (lo normal hoy) arranca igual que antes.
+((process.env.SHIELD_KMS || 'ninguno') !== 'ninguno' ? require('./modulos/shield/cripto').iniciar() : Promise.resolve()).then(() => server.listen(PORT, () => {
     logger.info(`SERVIDOR CORRIENDO EN PUERTO ${PORT}`);
     logger.info(`Endpoint: http://localhost:${PORT}`);
     logger.info(`Sistema de Economía: ACTIVO | el creador gana US$${(CPM_VALUE * AUTHOR_PERCENTAGE).toFixed(2)} (${Math.round(CPM_VALUE * AUTHOR_PERCENTAGE / 0.02)} UC) por 1.000 visualizaciones de publicidad`);
@@ -1489,7 +1498,7 @@ server.listen(PORT, () => {
     // nunca se dispararía: índices y jobs (verificación, links caídos…) no correrían.
     if (mongoose.connection.readyState === 1) alConectar();
     else mongoose.connection.once('open', alConectar);
-});
+}), e => { logger.error(`[shield] arranque con KMS: ${e.message}`); process.exit(1); });
 
 /**
  * Garantiza nombres y emails únicos a nivel de base de datos. Si ya existen

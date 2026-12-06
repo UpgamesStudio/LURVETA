@@ -3821,6 +3821,11 @@ async function pfLoadEconomia() {
       fx('eco-monedas', (uc.compradas || 0).toLocaleString('es-CO'));
       fx('eco-retenido', (uc.retenidas || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }));
       ecoPintarRetencion(uc.retenidas || 0, d.retencion);
+      // Shield H23: el servidor dice qué política aplica; los textos de ayuda la siguen (no es un control de seguridad)
+      if (d.retencion && d.retencion.soloPublicidad) {
+        document.querySelectorAll('[data-h23-texto]').forEach(e => { e.textContent = e.dataset.h23Texto; });
+        document.querySelectorAll('[data-h23-title]').forEach(e => { e.title = e.dataset.h23Title; });
+      }
       window.LVE?.saldo?.(d, uc);   // barra de distribución, meta de retiro y estado (lurveta-economia.js)
       window.ugContadorUC?.(uc.total);
 
@@ -4757,6 +4762,8 @@ async function pfLogout() {
     okDanger: true
   });
   if(!ok) return;
+  // Sesión de cookie (Shield H01): primero se revoca en el servidor; si no se puede, no se finge el cierre
+  if (window.UG_SESION && !(await window.UG_SESION.cerrar(API_URL, LS.get('token')))) { toast('No se pudo cerrar la sesión en el servidor. Reintenta.'); return; }
   ugCerrarSesionLocal();
   toast('👋 Sesión cerrada');
   // replace() elimina biblioteca.html del historial — el botón "atrás" no puede regresar
@@ -5679,6 +5686,7 @@ function ugnMeta(n) {
     if (t === 'Anuncio') return { ic: 'megaphone', c: '#32D583', cat: 'anuncios' };
     if (t === 'Revisión') return { ic: 'shield-checkmark', c: '#ff8a8d', cat: 'anuncios' };
     if (t === 'Equipo') return { ic: 'shield-half', c: '#a78bfa', cat: 'anuncios' };
+    if (t === 'Business') return { ic: 'briefcase', c: '#5AC8FA', cat: 'anuncios' };   // Lurveta Business: invitaciones, roles, accesos
     return { ic: 'notifications', c: '#8f98a8', cat: 'anuncios' };
   }
   return UGN_TIPOS[n.tipo] || { ic: 'notifications', c: '#8f98a8', cat: 'anuncios' };
@@ -5705,6 +5713,7 @@ function ugnTexto(n) {
   if (t === 'Anuncio') return { quien: 'Lurveta', accion: '', sub: msg.replace(/^📢\s*/, ''), anuncio: true };
   if (t === 'Revisión') return { quien: 'Revisión', accion: '', sub: msg, anuncio: true };
   if (t === 'Equipo') return { quien: 'Equipo Lurveta', accion: '', sub: msg, anuncio: true };
+  if (t === 'Business') return { quien: e, accion: msg, sub: 'Lurveta Business' };
   return { quien: e, accion: msg || 'Notificación', sub: t };
 }
 function ugnAvatar(n, meta) {
@@ -5836,6 +5845,7 @@ async function ugnAbrir(n) {
   if (n.tipo === 'sistema' && t === 'Verifica tu email') { ugnCerrar(); window.ugVerifMostrar?.(); return; }
   if (n.tipo === 'sistema' && (t === 'Tu pase vence' || t === 'Tu Premium vence')) { ugnCerrar(); switchTab('economia'); setTimeout(() => ecoCargarPlan(true), 500); return; }
   if (n.tipo === 'sistema' && t === 'En vivo') { location.href = `./live.html?u=${encodeURIComponent(n.emisor || '')}`; return; }
+  if (n.tipo === 'sistema' && t === 'Business') { location.href = './business.html'; return; }
   if (n.tipo === 'seguidor') { location.href = `./perfil-publico.html?u=${encodeURIComponent(n.emisor || '')}`; return; }
   if (t === 'Revisión') { ugnCerrar(); switchTab('profile'); return; }
   if (ugnTexto(n).anuncio) return;   // el anuncio ya se lee completo en la tarjeta

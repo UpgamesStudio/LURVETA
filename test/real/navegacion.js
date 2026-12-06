@@ -42,6 +42,9 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     // En localhost la app usa el propio origen como API (UG_CONFIG): las rutas sin extensión fuera de /public/ son la API
     const ruta = new URL(u).pathname, local = u.startsWith(web.url) && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
     const api = u.startsWith(API) ? u.slice(API.length) : local ? u.slice(web.url.length) : null;
+    // Iconos: ionicons 7.1 pide cada SVG a unpkg con fetch SIN .catch; un corte de red en CI acababa en «Failed to fetch»
+    // (rechazo no manejado) en una página cualquiera. Se sirven locales: la prueba no depende de un servicio externo.
+    if (/unpkg\.com\/ionicons@[^/]+\/dist\/ionicons\/svg\/[\w-]+\.svg/.test(u)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });
     if (api === null && (u.startsWith(web.url) || /unpkg\.com\/ionicons/.test(u))) return r.continue();
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
     if (api !== null && r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });   // preflight (la petición lleva Authorization)

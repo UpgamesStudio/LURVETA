@@ -431,8 +431,7 @@ const silencio = { info() {}, warn() {}, error() {} };
         });
 
         // Webhook de Mercado Pago contra las rutas reales de la tienda
-        const webhook = (id, { enviarFirma = true, idCuerpo = id, idFirmado = id } = {}) => {
-            const ts = String(Math.floor(Date.now() / 1000));
+        const webhook = (id, { enviarFirma = true, idCuerpo = id, idFirmado = id, ts = String(Math.floor(Date.now() / 1000)) } = {}) => {
             const requestId = 'aviso-de-prueba';
             const v1 = require('node:crypto').createHmac('sha256', mpEnv.MERCADOPAGO_WEBHOOK_SECRET)
                 .update(`id:${idFirmado};request-id:${requestId};ts:${ts};`).digest('hex');
@@ -447,6 +446,48 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.strictEqual(await webhook('55500011', { enviarFirma: false }), 401);
             assert.strictEqual(await webhook('55500011', { idFirmado: '55500012' }), 401);
             assert.strictEqual(consultasPago, antes);
+        });
+        await test('Shield H10: firma correcta pero fuera de la ventana anti-repetición → 401 sin consultar; ts en ms admitido', async () => {
+            mpPagos.set('55500019', { id: 55500019, status: 'pending', external_reference: 'nadie|monedas:p500' });   // pendiente: nada que entregar
+            const antes = consultasPago;
+            mpEnv.MERCADOPAGO_WEBHOOK_TOLERANCIA_S = '300';
+            try {
+                assert.strictEqual(await webhook('55500019', { ts: String(Math.floor(Date.now() / 1000) - 3600) }), 401, 'caducada');
+                assert.strictEqual(await webhook('55500019', { ts: String(Math.floor(Date.now() / 1000) + 3600) }), 401, 'del futuro');
+                assert.strictEqual(consultasPago, antes);
+                assert.strictEqual(await webhook('55500019', { ts: String(Date.now()) }), 200, 'dentro de la ventana (ms)');
+            } finally { delete mpEnv.MERCADOPAGO_WEBHOOK_TOLERANCIA_S; }
+            assert.strictEqual(await webhook('55500019', { ts: String(Math.floor(Date.now() / 1000) - 3600) }), 200, 'sin ventana configurada: como antes');
+        });
+        await test('Shield H10: modo observar acepta y registra la firma no válida; los datos vienen igual de Mercado Pago', async () => {
+            mpPagos.set('55500018', { id: 55500018, status: 'pending', external_reference: 'nadie|monedas:p500' });
+            mpEnv.MERCADOPAGO_WEBHOOK_MODO = 'observar';
+            try {
+                const antes = consultasPago;
+                assert.strictEqual(await webhook('55500018', { enviarFirma: false }), 200);
+                assert.strictEqual(consultasPago, antes + 1, 'consulta el pago con nuestro token');
+            } finally { delete mpEnv.MERCADOPAGO_WEBHOOK_MODO; }
+            assert.strictEqual(await webhook('55500018', { enviarFirma: false }), 401, 'de vuelta a exigir');
+        });
+        await test('Shield H10: avisos desordenados (reembolso antes que la aprobación, aprobación repetida tras reembolso) → estado final de Mercado Pago, sin doble entrega', async () => {
+            await Usuario.create({ usuario: 'ulla', monedas: 0 });
+            const p = Tienda.parsear('monedas:p500'), usd = Tienda.precioUsd(p, 'tarjeta_mp'), cobrado = Math.ceil(usd * 4000 / 100) * 100;
+            const ref = `ulla|${p.id}|${cobrado}|${usd}`;
+            // 1) llega primero el aviso del reembolso de un pago que nunca se entregó: no inventa saldo negativo
+            mpPagos.set('55500017', { id: 55500017, status: 'refunded', transaction_amount: cobrado, currency_id: 'COP', external_reference: ref });
+            assert.strictEqual(await webhook('55500017'), 200);
+            assert.strictEqual(await webhook('55500017'), 200, 'el aviso de aprobación tardío consulta el estado actual (reembolsado)');
+            assert.strictEqual((await Usuario.findOne({ usuario: 'ulla' }).lean()).monedas, 0);
+            // 2) otro pago: aprobado y entregado; luego reembolso; un aviso de aprobación repetido no lo vuelve a entregar
+            await Usuario.updateOne({ usuario: 'ulla' }, { $set: { monedas: 0 } });
+            mpPagos.set('55500016', { id: 55500016, status: 'approved', transaction_amount: cobrado, currency_id: 'COP', external_reference: ref });
+            assert.strictEqual(await webhook('55500016'), 200);
+            assert.strictEqual((await Usuario.findOne({ usuario: 'ulla' }).lean()).monedas, p.paquete.monedas);
+            mpPagos.set('55500016', { ...mpPagos.get('55500016'), status: 'refunded' });
+            assert.deepStrictEqual(await Promise.all([webhook('55500016'), webhook('55500016')]), [200, 200]);
+            assert.strictEqual((await Usuario.findOne({ usuario: 'ulla' }).lean()).monedas, 0, 'revertido una vez');
+            assert.strictEqual(await webhook('55500016'), 200);
+            assert.strictEqual((await Usuario.findOne({ usuario: 'ulla' }).lean()).monedas, 0, 'sin reentrega');
         });
         await test('Mercado Pago aprobado TARDE con otra tasa: se entrega lo cobrado, una sola vez aunque el aviso se repita', async () => {
             await Usuario.create({ usuario: 'rosa', monedas: 0 });

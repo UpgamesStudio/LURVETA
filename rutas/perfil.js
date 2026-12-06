@@ -2,7 +2,9 @@ const cookieSesion = require('../modulos/cookiesSesion');
 function entregarSesion(req, res, token, campo) {
     if (!cookieSesion.solicita(req)) return { [campo]: token };
     cookieSesion.escribir(req, res, 'web', token, 24 * 3600);
-    return { sesionCookie: true };
+    // Marcador no autenticante (Shield H01): el cliente lo guarda en lugar del token y el interceptor usa la cookie
+    const id = require('jsonwebtoken').decode(token).jti;
+    return { sesionCookie: true, sesionId: id, [campo]: 'cookie:' + id };
 }
 /**
  * Perfil: datos, seguidores, ajustes y subida directa a Cloudinary
@@ -308,7 +310,7 @@ app.put('/usuarios/update-email', [verificarToken, body('nuevoEmail').isEmail().
         const existe = await Usuario.findOne({ email: nuevoEmail.toLowerCase() }).select('_id').lean();
         if (existe) return res.status(409).json({ success: false, error: 'Ese email ya está registrado en otra cuenta' });
         const verifToken = crypto.randomBytes(32).toString('hex');
-        await Usuario.updateOne({ usuario: req.usuario.toLowerCase() }, { $set: { email: nuevoEmail.toLowerCase(), lastEmailChange: new Date(), emailVerificado: false, emailVerifToken: verifToken, emailVerifExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
+        await Usuario.updateOne({ usuario: req.usuario.toLowerCase() }, { $set: { email: nuevoEmail.toLowerCase(), lastEmailChange: new Date(), emailVerificado: false, emailVerifToken: require('../modulos/shield/tokens').guardar(verifToken), emailVerifExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
         const nuevoToken = firmarToken({ usuario: req.usuario.toLowerCase(), email: nuevoEmail.toLowerCase(), sesionVer: req.userTokenData.sv || 0 }, req);
         logger.info(`Usuario ${req.usuario} cambió su email a ${nuevoEmail}`);
         const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
