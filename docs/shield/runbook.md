@@ -94,3 +94,10 @@ en staging: descargar con frase → `scripts/shield/respaldo-descifrar.js` → `
 comparar conteos. Cuando el propietario lo decida, `RESPALDO_SOLO_CIFRADO=1` prohíbe la descarga en claro
 (reversión: quitar la variable). Alternativa futura sin frase en tránsito: clave pública del propietario (el
 servidor solo cifra); no implementada.
+
+## 9. Economía: solo lo ganado por publicidad es retirable (H23)
+Variable `UC_RETIRO_SOLO_PUBLICIDAD=1` (apagada). **No encender** sin la aprobación del propietario y de la asesoría
+legal y sin publicar antes los términos nuevos con aviso a los creadores: hoy los términos prometen lo contrario.
+Antes y después: `node scripts/diagnostico-h23.js` contra una copia o staging (solo lectura, cifras agregadas).
+Solo afecta a pagos posteriores. Reversión: quitar la variable (lo ya abonado como no retirable no se convierte
+solo; deshacerlo es una decisión financiera aparte). Detalle: [h23-economia.md](h23-economia.md).
