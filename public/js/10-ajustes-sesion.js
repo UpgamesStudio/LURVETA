@@ -232,7 +232,7 @@ function ugCerrarSesionLocal() {
   ['user_admin','token','RefreshToken','user_avatar','user_verified','user_rol',
    'upgames_items_cache','upgames_users_cache'].forEach(k => LS.remove(k));
   // Limpiar los datos de la cuenta en este navegador (se conservan las preferencias del dispositivo)
-  try { const keep = ['ug_vid', 'ug_tema', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'upgames_terms_v', 'ug_legal_inv'], g = {};
+  try { const keep = ['ug_vid', 'ug_modo', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'upgames_terms_v', 'ug_legal_inv'], g = {};
     // Solo se conserva la fecha de campaña vigente, con clave seudonimizada; nunca sesión ni datos financieros.
     const ahora = Date.now();
     for (let i = 0; i < localStorage.length; i++) {

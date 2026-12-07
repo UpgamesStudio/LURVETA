@@ -24,12 +24,11 @@
     <meta name="theme-color" content="#0A0B0F">
     <title>Perfil de Usuario — Lurveta</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="./upgames-estilo.css?v=20261106d">
-<link rel="stylesheet" href="upgames-cyber.css?v=20261112a">
-<link rel="stylesheet" href="upgames-neo.css?v=20261112a">
+    <link rel="stylesheet" href="./upgames-estilo.css?v=20261206h2">
+<link rel="stylesheet" href="lurveta-glass-base.css?v=20261206h2">
 <link rel="stylesheet" href="perfil-v6.css?v=20261114c">
 <script src="/public/ug-session.js?v=1"></script>
-<script src="upgames-tema.js?v=20261128c"></script>
+<script src="upgames-tema.js?v=20261206h2"></script>
 <script src="upgames-musica.js?v=20261108a" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://unpkg.com">
@@ -220,13 +219,13 @@ a { text-decoration: none; color: inherit; }
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lurveta">
 <script src="./upgames-pwa.js?v=20261120a" defer></script>
-<script src="./upgames-extras.js?v=20261202c"></script>
+<script src="./upgames-extras.js?v=20261206h2"></script>
 <script src="./upgames-social.js?v=20261202c"></script>
 <script src="./upgames-errores.js?v=20261202c"></script>
 <link rel="stylesheet" href="/public/lurveta-one.css?v=3">
 <script src="/public/lurveta-one.js?v=1"></script>
-<link rel="stylesheet" href="/public/lurveta-consistency.css?v=5">
-<script defer src="/public/lurveta-consistency.js?v=4"></script>
+<link rel="stylesheet" href="/public/lurveta-consistency.css?v=6">
+<script defer src="/public/lurveta-consistency.js?v=5"></script>
 <script src="/public/lurveta-retorno.js?v=1"></script>
 </head>
 <body data-lv-page="profile">
@@ -384,11 +383,6 @@ a { text-decoration: none; color: inherit; }
             if (/\/image\/upload\/(?!v\d+\/)[a-z]{1,3}_[^/]*\//.test(u)) return u.replace(/\.(heic|heif)(\?|$)/i, '.jpg$2');
             return u.replace('/image/upload/', `/image/upload/${t}/`).replace(/\.(heic|heif)(\?|$)/i, '.jpg$2');
         }
-        // Diseño de tarjeta que compró el creador: se aplica a todas sus publicaciones
-        function ppAplicarTarjetas() {
-            const tj = window._ppTarjeta; if (!tj) return;
-            document.querySelectorAll('#user-items .pp-tile, #user-videos .pp-tile').forEach(c => window.UGX?.vestirTarjeta?.(c, tj));
-        }
         // Tarjeta v6: la portada de siempre (.pp-tile, con sus distintivos) y debajo título y descargas
         function ppCard(item, puesto) {
             const isVideo = item.category === 'Video', n = isVideo ? (item.vistas || 0) + (item.descargasEfectivas || 0) : (item.descargasEfectivas || 0);
@@ -521,7 +515,6 @@ a { text-decoration: none; color: inherit; }
                     // Fondo a pantalla completa: el fondo comprado tiñe toda la página (con un degradado para que se lea el contenido)
                     let fp = document.getElementById('pp-fondo');
                     if (est.fondo) { if (!fp) { fp = document.createElement('div'); fp.id = 'pp-fondo'; fp.setAttribute('aria-hidden', 'true'); document.body.prepend(fp); } fp.className = 'pp-fondo ugs-f-' + est.fondo; document.body.classList.add('pp-con-fondo'); }
-                    window._ppTarjeta = /^tj_[a-z]+$/.test(est.tarjeta || '') ? est.tarjeta : ''; ppAplicarTarjetas();
                     document.querySelector('.hero-avatar-wrap')?.classList.toggle('pp-marco-xl', !!est.marco);
                     document.querySelector('.hero-username')?.classList.toggle('pp-nombre-xl', !!est.color);
                     // Vitrina de insignias: todas las que tiene (equipadas primero)
@@ -658,7 +651,6 @@ a { text-decoration: none; color: inherit; }
                 } else {
                     contVideos.innerHTML = videos.map(i => ppCard(i)).join('');
                 }
-                ppAplicarTarjetas();
 
             } catch (error) {
                 console.error("❌ Error cargando publicaciones:", error);

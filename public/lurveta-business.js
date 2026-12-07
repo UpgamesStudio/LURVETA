@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    Lurveta Business · cliente compartido (biblioteca y panel Business)
    - Ajustes del perfil → «Tipo de cuenta» y, en Business, «Panel Business».
-   - A quien nunca eligió se le pregunta una vez «¿Cómo quieres usar Lurveta?»; «Ahora no» = Personal.
+   - A quien nunca eligió se le pregunta una vez «Cambiar cuenta»; «Ahora no» = Personal.
    - Misma sesión que el resto de Lurveta: Bearer si la página lo tiene; si no, cookie HttpOnly opt-in.
    - El servidor es la fuente de verdad: cada pestaña pinta solo respuestas del servidor y avisa a las
      demás (BroadcastChannel); al volver a una pestaña se relee el estado.
@@ -12,10 +12,11 @@
   'use strict';
   const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://api.lurveta.com';
   const tok = () => { try { return localStorage.getItem('token'); } catch (_) { return null; } };
-  const NOMBRES = { personal: 'Personal', business: 'Business' };
+  const NOMBRES = { personal: 'Cuenta personal', business: 'Cuenta profesional' };
   const PANEL = '/public/business.html';
   const canal = 'BroadcastChannel' in window ? new BroadcastChannel('lurveta-business') : null;
   let estado = null, dlg = null, leidoEn = 0;
+  document.documentElement.dataset.experiencia = 'personal';
   const oyentes = new Set();
 
   /** Petición a la API con la sesión común, tiempo límite y reintentos solo donde es seguro (GET). */
@@ -47,7 +48,7 @@
     if (css) return css;
     if (document.getElementById('lvb-css')) return (css = Promise.resolve());
     const l = document.createElement('link');
-    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=2';
+    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=4';
     css = new Promise(ok => { l.onload = l.onerror = ok; setTimeout(ok, 3000); });
     document.head.appendChild(l);
     return css;
@@ -60,14 +61,19 @@
     leidoEn = Date.now();
     document.documentElement.dataset.experiencia = estado.modo || 'personal';   // gancho de estilo; no es un permiso
     const sub = document.getElementById('lvb-menu-modo');
-    if (sub) sub.textContent = NOMBRES[estado.modo] || 'Personal';
+    if (sub) sub.textContent = (NOMBRES[estado.modo] || NOMBRES.personal) + ' · Cambiar a ' + (estado.modo === 'business' ? 'cuenta personal' : 'cuenta profesional');
     const panel = document.getElementById('lvb-menu-panel');
     // Panel: en Business con espacio propio, o si eres miembro de algún espacio o tienes invitaciones
-    const conPanel = (estado.modo === 'business' && estado.workspace) || estado.espacios.some(x => x.rol !== 'propietario') || estado.invitaciones > 0;
+    const conPanel = estado.modo === 'business' && (estado.workspace || estado.espacios.length || estado.invitaciones > 0);
     if (panel) panel.style.display = conPanel ? '' : 'none';   // .pf-menu button fija display: [hidden] no basta
     const nota = document.getElementById('lvb-menu-panel-nota');
     if (nota) nota.textContent = estado.invitaciones > 0 ? `${estado.invitaciones} invitación(es) pendiente(s)` : 'Proyectos, equipo y analítica';
-    if (difundir && canal) try { canal.postMessage(estado); } catch (_) {}
+    if (estado.modo !== 'business' && document.getElementById('profile-view')?.classList.contains('active')) {
+      window.pfOpenPublish?.(false);
+      if (document.querySelector('#pf-tabs [data-lv-prof].active')) window.pfSwitchTab?.('colecciones');
+    }
+    if (estado.modo !== 'business' && document.querySelector('#economia-view .eco-sec.active[data-sec="creador"]')) window.ecoSec?.('inicio');
+    if (difundir && canal) try { canal.postMessage({ usuario: localStorage.getItem('user_admin'), estado }); } catch (_) {}
     oyentes.forEach(f => { try { f(estado); } catch (_) {} });
   }
 
@@ -82,12 +88,12 @@
     if (!menu || document.getElementById('lvb-menu')) return;
     const b = document.createElement('button');
     b.type = 'button'; b.id = 'lvb-menu'; b.setAttribute('role', 'menuitem');
-    b.innerHTML = '<ion-icon name="swap-horizontal-outline"></ion-icon><span><b>Tipo de cuenta</b><small id="lvb-menu-modo"></small></span>';
+    b.innerHTML = '<ion-icon name="swap-horizontal-outline"></ion-icon><span><b>Cambiar cuenta</b><small id="lvb-menu-modo">Cuenta personal · Cambiar a cuenta profesional</small></span>';
     b.addEventListener('click', () => { try { window.pfMenuCerrar && window.pfMenuCerrar(); } catch (_) {} abrir(false); });
     const a = document.createElement('button');
     a.type = 'button'; a.id = 'lvb-menu-panel'; a.setAttribute('role', 'menuitem'); a.style.display = 'none';
     a.addEventListener('click', () => { location.href = PANEL; });
-    a.innerHTML = '<ion-icon name="briefcase-outline"></ion-icon><span><b>Panel Business</b><small id="lvb-menu-panel-nota">Proyectos, equipo y analítica</small></span>';
+    a.innerHTML = '<ion-icon name="briefcase-outline"></ion-icon><span><b>Panel profesional</b><small id="lvb-menu-panel-nota">Proyectos, equipo y analítica</small></span>';
     const antes = menu.querySelector('.peligro') || null;
     menu.insertBefore(b, antes); menu.insertBefore(a, antes);
     aplicar(estado);
@@ -102,9 +108,9 @@
         <fieldset class="lvb-ops">
           <legend class="lvb-oculto">Experiencia</legend>
           <label class="lvb-op"><input type="radio" name="modo" value="personal">
-            <span><b>Personal</b><small>Descubre, aprende en Academy y comparte con la comunidad.</small></span></label>
+            <span><b>Cuenta personal</b><small>Explora, disfruta de la comunidad, aprende y gestiona tus UpCoins.</small></span></label>
           <label class="lvb-op"><input type="radio" name="modo" value="business">
-            <span><b>Business</b><small>Para creadores, desarrolladores y empresas: tus proyectos en un espacio propio.</small></span></label>
+            <span><b>Cuenta profesional</b><small>Publicaciones, Blogs, directos, ingresos, proyectos, equipos y panel Business.</small></span></label>
         </fieldset>
         <div class="lvb-ws" hidden>
           <label>Nombre del espacio <span class="lvb-opc">(opcional)</span><input name="nombre" maxlength="60" autocomplete="organization"></label>
@@ -132,10 +138,10 @@
     const f = dlg.querySelector('form'), m = f.modo.value, ws = estado && estado.workspace;
     dlg.querySelector('.lvb-ws').hidden = !(m === 'business' && !ws);
     const nota = dlg.querySelector('#lvb-nota');
-    nota.textContent = 'Cambiar de experiencia no tiene costo y no cambia tu saldo, tu plan, tus compras ni tus publicaciones.'
+    nota.textContent = 'Cambiar de cuenta no tiene costo y no cambia tu saldo, tu plan, tus compras ni tus publicaciones.'
       + (m === 'personal' && ws ? ` Tu espacio Business «${ws.nombre}» se conserva y puedes volver cuando quieras.` : '')
       + (m === 'business' && ws ? ` Volverás a tu espacio «${ws.nombre}».` : '');
-    dlg.querySelector('.lvb-pri').disabled = !m;
+    dlg.querySelector('.lvb-pri').disabled = !m || !estado;
   }
 
   async function guardar(modo) {
@@ -152,7 +158,7 @@
       }
       aplicar(r.d, { difundir: true });   // la interfaz cambia solo con la respuesta del servidor
       dlg.close();
-      try { window.toast && window.toast(modo === 'business' ? '💼 Experiencia Business activada' : '🙂 Experiencia Personal activada'); } catch (_) {}
+      try { window.toast && window.toast(modo === 'business' ? '💼 Cuenta profesional activada' : '🙂 Cuenta personal activada'); } catch (_) {}
     } catch (e) {
       err.textContent = e.message; err.hidden = false;
     } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = 'Guardar'; }
@@ -165,33 +171,40 @@
     const f = dlg.querySelector('form');
     dlg.dataset.onboarding = onboarding ? '1' : '';
     f.reset();
-    if (estado && estado.modo) f.modo.value = estado.modo;
+    f.modo.value = estado?.modo || 'personal';
     dlg.querySelector('.lvb-sec').textContent = onboarding ? 'Ahora no' : 'Cancelar';
     dlg.querySelector('.lvb-error').hidden = true;
     pintarNota();
     dlg.showModal();
+    if (!estado) {
+      const r = await releer();
+      if (!r.ok) { const err = dlg.querySelector('.lvb-error'); err.textContent = r.status === 404 ? 'La cuenta profesional no está disponible en este momento.' : mensaje(r); err.hidden = false; dlg.querySelector('.lvb-pri').disabled = true; }
+      else { f.modo.value = estado?.modo || 'personal'; pintarNota(); }
+    }
   }
 
   // Otras pestañas: aplican lo que el servidor respondió allí. Al volver a esta, se relee (máx. cada 30 s).
-  if (canal) canal.onmessage = ev => aplicar(ev.data);
+  if (canal) canal.onmessage = ev => { if (tok() && ev.data?.usuario === localStorage.getItem('user_admin')) aplicar(ev.data.estado); };
   document.addEventListener('visibilitychange', () => { if (estado && document.visibilityState === 'visible' && Date.now() - leidoEn > 30000) releer(); });
   window.addEventListener('storage', ev => { if (ev.key === 'token' && estado) { if (ev.newValue) releer(); else aplicar({ modo: null, workspace: null, espacios: [], invitaciones: 0 }); } });   // entrar/salir en otra pestaña
 
+  let inicioEnCurso = false, intentoEn = 0;
   async function iniciar() {
     if (document.body && document.body.dataset.lvbSinSelector === '1') return;   // el panel gestiona su propia carga
     // Sin token en la página no hay sesión Bearer; la cookie HttpOnly solo existe tras migrar el login (PR de sesiones)
-    if (!tok()) return;
-    const r = await api('/business/me');
-    // 404 = función apagada en el servidor; 401 = sesión caída (otra parte de la app lo atiende).
-    // Solo una respuesta con la forma de /business/me activa el selector (no un 200 genérico de un proxy o caché).
+    if (!tok() || inicioEnCurso || Date.now() - intentoEn < 3000) return;
+    itemMenu();
+    inicioEnCurso = true; intentoEn = Date.now();
+    let r;
+    try { r = await api('/business/me'); } finally { inicioEnCurso = false; }
+    itemMenu(); // La opción no desaparece si el servidor está temporalmente indisponible.
     if (!r.ok || !('modo' in r.d)) return;
     aplicar(r.d);
-    itemMenu();   // #pf-menu-aj está en el HTML de biblioteca.html desde el inicio
-    // Preguntar una vez por pestaña a quien nunca eligió, cuando la página ya está tranquila
-    let preguntado = false; try { preguntado = sessionStorage.getItem('lvb_preguntado') === '1'; sessionStorage.setItem('lvb_preguntado', '1'); } catch (_) {}
-    if (!r.d.modo && !preguntado) setTimeout(() => { if (!document.querySelector('dialog[open]')) abrir(true); }, 1500);
   }
 
+  window.addEventListener('ug:tab', e => { if (e.detail === 'profile' && !estado) iniciar(); });
+  window.addEventListener('online', () => { if (!estado) iniciar(); });
+  document.addEventListener('visibilitychange', () => { if (!estado && document.visibilityState === 'visible') iniciar(); });
   window.LurvetaBusiness = {
     abrir: () => abrir(false), estado: () => estado, api, mensaje, releer, PANEL,
     aplicar: e => aplicar(e, { difundir: true }),

@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.9.0';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
+const CACHE_VERSION = 'upgames-v8.9.4';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -34,8 +34,7 @@ const PRECACHE_URLS = [
     '/public/upgames-anuncios-aislados.js',
     '/public/upgames-app.css',
     '/public/upgames-estilo.css',
-    '/public/upgames-cyber.css',
-    '/public/upgames-neo.css',
+    '/public/lurveta-glass-base.css',
     '/public/upgames-neo-paginas.css',
     '/public/perfil-publico.html',
     '/public/chats.html',

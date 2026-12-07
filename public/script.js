@@ -793,7 +793,6 @@ function render(list, reset=true) {
   });
   out.appendChild(frag);
   initLazyVideos();
-  window.UGX?.estilizarTiles?.(out);
 }
 
 
@@ -2071,7 +2070,6 @@ async function renderFavs() {
     const items = ids.map(id => todosLosItems.find(i => i._id === id)).filter(Boolean).reverse();
     cont.innerHTML = `<div class="ugx-fav-cta"><b>❤️ ${ids.length} favorito${ids.length > 1 ? 's' : ''} guardado${ids.length > 1 ? 's' : ''} en este teléfono</b><span>Crea tu cuenta gratis y tenlos en todos tus dispositivos.</span><a href="${ugUrlLogin(true)}" class="btn-login-action">Crear cuenta gratis</a></div>`;
     items.forEach(it => cont.appendChild(createTile(it, false)));
-    window.UGX?.estilizarTiles?.(cont);
     return;
   }
   if(!user) {
@@ -2199,6 +2197,7 @@ function pfInit(user) {
   pfLoadEconomia();
   pfLoadTarjetas();
   pfInitForm();
+  if (document.documentElement.dataset.experiencia !== 'business') pfSwitchTab('colecciones');
 }
 
 // ── Load user data (badge, bio, avatar, stats) ──
@@ -2276,6 +2275,7 @@ async function pfLoadUserData() {
 
 // ── Inner tab switching ──
 function pfSwitchTab(tabName, el) {
+  if (document.documentElement.dataset.experiencia !== 'business' && ['historial','pagos','reportes','publicar'].includes(tabName)) { tabName = 'colecciones'; el = null; }
   if (tabName === 'publicar') { pfOpenPublish(true); return; }
   document.querySelectorAll('.perfil-tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.perfil-tab-content').forEach(c => c.classList.remove('active'));
@@ -2334,6 +2334,7 @@ function pfOpenPublish(open) {
   const btn  = document.getElementById('pf-create-btn');
   if (!wrap) return;
   const abrir = open === undefined ? wrap.hidden : !!open;
+  if (abrir && document.documentElement.dataset.experiencia !== 'business') { window.LurvetaBusiness?.abrir(); return; }
   wrap.hidden = !abrir;
   btn?.setAttribute('aria-expanded', String(abrir));
   btn?.classList.toggle('open', abrir);
@@ -3852,7 +3853,7 @@ async function pfLoadEconomia() {
       btnP.classList.toggle('enabled', habilitado);
 
       // ── Dashboard update ──
-      ecoUpdateDashboard(d);
+      if (document.documentElement.dataset.experiencia === 'business') ecoUpdateDashboard(d);
     }
   } catch(e) { console.error('pfLoadEconomia', e); }
 }
@@ -4739,7 +4740,7 @@ function ugCerrarSesionLocal() {
   ['user_admin','token','RefreshToken','user_avatar','user_verified','user_rol',
    'upgames_items_cache','upgames_users_cache'].forEach(k => LS.remove(k));
   // Limpiar los datos de la cuenta en este navegador (se conservan las preferencias del dispositivo)
-  try { const keep = ['ug_vid', 'ug_tema', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'upgames_terms_v', 'ug_legal_inv'], g = {};
+  try { const keep = ['ug_vid', 'ug_modo', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'upgames_terms_v', 'ug_legal_inv'], g = {};
     // Solo se conserva la fecha de campaña vigente, con clave seudonimizada; nunca sesión ni datos financieros.
     const ahora = Date.now();
     for (let i = 0; i < localStorage.length; i++) {
@@ -6199,7 +6200,7 @@ let _ugPagosJs = null;
 const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   if (window.UGPagos) return ok();
   const s = document.createElement('script');
-  s.src = './upgames-pagos.js?v=20261108b'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
+  s.src = './upgames-pagos.js?v=20261206h2'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
   document.head.appendChild(s);
 }));
 function ecoAbrirTienda() {
@@ -6299,6 +6300,7 @@ const ECO_ALIAS = { resumen: 'creador', publicaciones: 'creador', cobros: 'cread
 function ecoSec(nombre) {
   const nav = document.getElementById('eco-subnav'); if (!nav) return;
   nombre = ECO_ALIAS[nombre] || nombre;
+  if (nombre === 'creador' && document.documentElement.dataset.experiencia !== 'business') nombre = 'inicio';
   if (!nav.querySelector(`[data-sec="${nombre}"]`)) nombre = 'inicio';
   nav.querySelectorAll('button[data-sec]').forEach(b => { const on = b.dataset.sec === nombre; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   document.querySelectorAll('#economia-view .eco-sec').forEach(x => x.classList.toggle('active', x.dataset.sec === nombre));

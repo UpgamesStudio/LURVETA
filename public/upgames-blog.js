@@ -1441,6 +1441,10 @@ async function editor(tipo, id, modo) {
   const rep = (q.get('reportar') || '').toLowerCase();
   if (/^[a-z0-9-]{3,30}$/.test(rep)) return reporte(rep);
   if (!TOKEN || !YO) return bienvenida();
+  // Reportar un blog sigue siendo público. El estudio de autor se abre solo desde la cuenta profesional.
+  let profesional = false;
+  try { const e = await api('/business/me'); profesional = e.success === true && e.modo === 'business'; } catch (_) {}
+  if (!profesional) { app.innerHTML = `<div class="portal">${LOGO}<div class="vacio" style="margin-top:40px"><h2>Cuenta profesional</h2><p>Activa tu cuenta profesional en Perfil → Ajustes → Cambiar cuenta para gestionar tus blogs. Tus publicaciones siguen guardadas.</p><a class="btn pri" href="/public/biblioteca.html?tab=perfil">Ir a mi perfil</a></div></div>`; return; }
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (_) {}
   try {
     const [t, m] = await Promise.all([api('/blogs/temas', { publico: true }), api('/blogs/mios')]);

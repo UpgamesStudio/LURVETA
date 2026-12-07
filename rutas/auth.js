@@ -123,6 +123,11 @@ app.post('/auth/login', [body('usuario').isString().notEmpty(), body('password')
             }
         }
 
+        // Un inicio de sesión nuevo abre la experiencia personal; no modifica el espacio, el plan ni el saldo.
+        // La elección se comparte entre dispositivos: conservar la revisión evita sobrescribir cambios concurrentes.
+        if (usuario.experiencia?.modo === 'business') {
+            await Usuario.updateOne({ _id: usuario._id, 'experiencia.modo': 'business' }, [{ $set: { 'experiencia.modo': 'personal', 'experiencia.actualizado': '$NOW', 'experiencia.rev': { $add: [{ $ifNull: ['$experiencia.rev', 0] }, 1] } } }]);
+        }
         const token = firmarToken(usuario, req);
         logger.info(`Login exitoso: @${usuario.usuario}`);
 

@@ -11,13 +11,11 @@
   #app-header .hdr-actions { order: 2; }
   #app-header .search-bar { order: 3; flex: 1 0 100%; min-width: 0; }
   #buscador { height: 42px; font-size: .95rem; }
-  html[data-tema="cyber"] #buscador::placeholder { font-size: .84rem; }
 }
 
 /* ── Descargas en la tarjeta ── */
 .tile-dl-count { font-size: .62rem; color: var(--txt3); display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .tile-dl-count ion-icon { font-size: .78rem; color: var(--g); }
-html[data-tema="cyber"] .tile-dl-count { font-family: var(--ff-mono) !important; color: var(--txt2) !important; }
 
 /* ── Filas de la portada ── */
 .ugx-fila { grid-column: 1 / -1; min-width: 0; margin: 6px 0 4px; }
@@ -33,8 +31,6 @@ html[data-tema="cyber"] .tile-dl-count { font-family: var(--ff-mono) !important;
 .ugx-fila-track > .game-tile { scroll-snap-align: start; min-width: 0; }
 @media (min-width: 700px) { .ugx-fila-track { grid-auto-columns: calc((100% - 30px) / 3.3); } }
 @media (min-width: 1100px) { .ugx-fila-track { grid-auto-columns: calc((100% - 40px) / 4.4); } }
-html[data-tema="cyber"] .ugx-fila-h h2 { font-family: var(--ff-disp) !important; text-transform: uppercase; letter-spacing: .06em; font-size: .92rem; text-shadow: 0 0 12px rgba(57,255,136,.35); }
-html[data-tema="cyber"] .ugx-fila-h small { font-family: var(--ff-mono); }
 
 /* ── Favoritos de invitados ── */
 .ugx-fav-cta { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; padding: 14px; margin-bottom: 6px; border-radius: 16px;
@@ -69,15 +65,12 @@ html[data-tema="cyber"] .ugx-fila-h small { font-family: var(--ff-mono); }
 .ugx-guia-mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ugx-guia-mini ion-icon { position: relative; font-size: 1.8rem; color: #fff; filter: drop-shadow(0 2px 6px rgba(0,0,0,.7)); }
 .ugx-guia-txt { padding: 0 14px 14px; font-size: .85rem; line-height: 1.6; color: var(--txt2); overflow-wrap: anywhere; }
-html[data-tema="cyber"] .ugx-guia, html[data-tema="cyber"] .ugx-guia-vid, html[data-tema="cyber"] .ugx-fav-cta { border-radius: 0 !important; }
-html[data-tema="cyber"] .ugx-guia summary b { font-family: var(--ff-disp); text-transform: uppercase; letter-spacing: .05em; }
 
 /* Filas: cada tarjeta con su altura natural y título en una línea */
 .ugx-fila-track { align-items: start; grid-template-rows: auto; }
 .ugx-fila-track > .game-tile { height: auto !important; min-height: 0 !important; aspect-ratio: auto !important; content-visibility: visible !important; contain-intrinsic-size: none !important; }
 .ugx-fila-h { flex-wrap: nowrap; min-width: 0; }
 .ugx-fila-h h2 { white-space: nowrap; flex-shrink: 0; }
-html[data-tema="cyber"] .ugx-fila-h h2 { font-size: .82rem !important; line-height: 1.2; }
 @media (max-width: 420px) { .ugx-fila-h small { display: none; } }
 
 /* ── Historial: "Continúa donde lo dejaste" ── */
@@ -132,7 +125,6 @@ html[data-tema="cyber"] .ugx-fila-h h2 { font-size: .82rem !important; line-heig
 .ugx-promo-chips button.on, .ugx-promo-niv button.on { border-color: #ffcc4d; background: rgba(255,204,77,.12); box-shadow: 0 0 0 1px #ffcc4d inset; }
 .ugx-promo-nota { margin: 10px 0; font-size: .72rem; line-height: 1.45; color: var(--txt3); }
 .ugx-promo-ir { width: 100%; justify-content: center; }
-html[data-tema="cyber"] .ugx-promo, html[data-tema="cyber"] .ugx-promo button { border-radius: 0 !important; }
 .ugx-promo-libre { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--bd, rgba(255,255,255,.1)); border-radius: 10px; background: var(--bg2, rgba(255,255,255,.04)); }
 .ugx-promo-libre.on { border-color: #ffcc4d; box-shadow: 0 0 0 1px #ffcc4d inset; }
 .ugx-promo-libre span { font-size: .76rem; color: var(--txt2); white-space: nowrap; }
@@ -143,7 +135,6 @@ html[data-tema="cyber"] .ugx-promo, html[data-tema="cyber"] .ugx-promo button { 
 .ugx-promo-res { margin: 8px 0 0; font-size: .8rem; color: var(--txt2); }
 .ugx-promo-res b { color: #ffcc4d; }
 .ugx-promo-ir[disabled] { opacity: .45; cursor: not-allowed; }
-html[data-tema="cyber"] .ugx-promo-libre, html[data-tema="cyber"] .ugx-promo-medidor { border-radius: 0 !important; }
 
 /* ══════════ Publicar por pasos (upgames-publicar.js) ══════════ */
 .pfw { position: relative; }
@@ -211,12 +202,6 @@ html[data-tema="cyber"] .ugx-promo-libre, html[data-tema="cyber"] .ugx-promo-med
 .pfw[data-paso="1"] .pfw-nav { display: none; }
 
 /* Tema cyber: esquinas rectas, mismo lenguaje */
-html[data-tema="cyber"] .pfw .pfw-paso, html[data-tema="cyber"] #pf-tab-publicar.pfw .pf-cat-selector, html[data-tema="cyber"] #pf-tab-publicar.pfw .pfw-cats .pf-cat-btn,
-html[data-tema="cyber"] .pfw-aviso-com, html[data-tema="cyber"] .pfw-declara, html[data-tema="cyber"] .pfw-nav button { border-radius: 0 !important; }
-html[data-tema="cyber"] .pfw-q { font-family: var(--ff-disp); text-transform: uppercase; letter-spacing: .04em; font-size: 1.05rem; }
-html[data-tema="cyber"] .pfw-sig { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
-html[data-tema="cyber"] #pf-tab-publicar.pfw .pfw-cats .pf-cat-btn { clip-path: none !important; }
-html[data-tema="cyber"] #pf-tab-publicar.pfw .pfw-cats .pf-cat-btn.active { color: var(--txt) !important; }
 
 /* ══ Compatibilidad real por dispositivo (upgames-compat.js) ══ */
 #ds-compat { margin: 4px 0 14px; }
@@ -248,7 +233,6 @@ html[data-tema="cyber"] #pf-tab-publicar.pfw .pfw-cats .pf-cat-btn.active { colo
 .ucx-ops button.on { border-color: var(--g, #32D583); background: rgba(50,213,131,.12); box-shadow: 0 0 0 1px var(--g, #32D583) inset; }
 .ucx-enviar { width: 100%; margin-top: 14px; min-height: 46px; border: 0; border-radius: 12px; background: var(--g, #32D583); color: #04140b; font: inherit; font-weight: 800; cursor: pointer; }
 .ucx-enviar[disabled] { opacity: .45; cursor: not-allowed; }
-html[data-tema="cyber"] .ucx, html[data-tema="cyber"] .ucx-tuyo, html[data-tema="cyber"] .ucx-btn, html[data-tema="cyber"] .ucx-ops button, html[data-tema="cyber"] .ucx-enviar { border-radius: 0 !important; }
 
 /* Fila «Del blog de los creadores» (Lurveta Blogs) */
 .ugx-fila--blogs .ugx-fila-h a.ugx-fila-borrar { text-decoration: none; margin-left: auto; white-space: nowrap; }

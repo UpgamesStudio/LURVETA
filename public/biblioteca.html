@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://upload-widget.cloudinary.com https://widget.cloudinary.com https://sdk.mercadopago.com https://www.paypal.com https://www.paypalobjects.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https: blob:; media-src 'self' https: blob: data:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://upload-widget.cloudinary.com https://widget.cloudinary.com https://sdk.mercadopago.com https://www.mercadopago.com/v2/security.js https://www.mercadopago.com.co/v2/security.js https://http2.mlstatic.com/frontend-assets/ https://http2.mlstatic.com/storage/event-metrics-sdk/ https://http2.mlstatic.com/storage/melidata-js-sdk/ https://www.paypal.com https://www.paypalobjects.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://http2.mlstatic.com/frontend-assets/; font-src 'self' data: https://fonts.gstatic.com https://http2.mlstatic.com/frontend-assets/; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https: blob:; media-src 'self' https: blob: data:; worker-src 'self' blob:">
+<link id="lvb-css" rel="stylesheet" href="/public/lurveta-business.css?v=4">
 <script src="/public/ug-session.js?v=1"></script>
 <script>
   if (['localhost', '127.0.0.1'].includes(location.hostname)) window.UG_CONFIG = { API_URL: location.origin };
@@ -58,10 +59,10 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
 
 <!-- css:inicio -->
-<!-- Paquete de: biblioteca.css, upgames-glass.css, upgames-estilo.css, upgames-cyber.css, upgames-videos.css, upgames-ux.css, upgames-neo.css, upgames-hero.css, upgames-v6.css, lurveta-ui.css (scripts/unir-css.js) -->
-<link rel="stylesheet" href="upgames-app.css?v=9e3f3cb707">
+<!-- Paquete de: biblioteca.css, upgames-glass.css, upgames-estilo.css, upgames-videos.css, upgames-ux.css, lurveta-glass-base.css, upgames-hero.css, upgames-v6.css, lurveta-ui.css (scripts/unir-css.js) -->
+<link rel="stylesheet" href="upgames-app.css?v=820921a82e">
 <!-- css:fin -->
-<script src="upgames-tema.js?v=20261128c"></script>
+<script src="upgames-tema.js?v=20261206h2"></script>
 <script src="upgames-musica.js?v=20261108a" defer></script>
 <!-- Widget de subida (pesado): solo se usa al publicar → se descarga cuando la página ya cargó
      y el navegador está libre (window.ugCargarCloudinary lo fuerza antes si hace falta) -->
@@ -88,9 +89,9 @@
 <link rel="stylesheet" href="/public/lurveta-liquid.css?v=2">
 <link rel="stylesheet" href="/public/lurveta-cards.css?v=7">
 <link rel="stylesheet" href="/public/lurveta-one.css?v=3">
-<script src="/public/lurveta-one.js?v=1"></script>
-<link rel="stylesheet" href="/public/lurveta-consistency.css?v=5">
-<script defer src="/public/lurveta-consistency.js?v=4"></script>
+<script src="/public/lurveta-one.js?v=2"></script>
+<link rel="stylesheet" href="/public/lurveta-consistency.css?v=6">
+<script defer src="/public/lurveta-consistency.js?v=5"></script>
 <link rel="stylesheet" href="/public/lurveta-nav.css?v=3">
 <link rel="stylesheet" href="/public/lurveta-economia.css?v=1">
 <link rel="stylesheet" href="/public/lurveta-legal.css?v=4">
@@ -179,7 +180,7 @@
   <header class="editorial-masthead">
     <div class="editorial-heading">
       <div><small id="editorial-demo" hidden>Demostración local</small><h1 id="blog-community-title">Blogs</h1><p>Ideas, historias y conversaciones de la comunidad.</p></div>
-      <a class="editorial-primary" href="./blog.html?escribir=1"><ion-icon name="create-outline"></ion-icon> Escribir</a>
+      <a data-lv-prof class="editorial-primary" href="./blog.html?escribir=1"><ion-icon name="create-outline"></ion-icon> Escribir</a>
     </div>
   </header>
   <div class="editorial-layout">
@@ -190,12 +191,12 @@
       <button type="button" data-ugn="populares"><ion-icon name="trending-up-outline"></ion-icon> Tendencias</button>
       <button type="button" data-ugn="recientes"><ion-icon name="time-outline"></ion-icon> Recientes</button>
       <button type="button" data-ugn="guardados"><ion-icon name="bookmark-outline"></ion-icon> Guardados</button>
-      <a href="./blog.html"><ion-icon name="layers-outline"></ion-icon> Mis blogs</a>
-      <a class="editorial-nav-write" href="./blog.html?escribir=1"><ion-icon name="create-outline"></ion-icon> Escribir</a>
+      <a data-lv-prof href="./blog.html"><ion-icon name="layers-outline"></ion-icon> Mis blogs</a>
+      <a data-lv-prof class="editorial-nav-write" href="./blog.html?escribir=1"><ion-icon name="create-outline"></ion-icon> Escribir</a>
       <button type="button" data-editorial="silenciados" id="editorial-muted" hidden><ion-icon name="volume-mute-outline"></ion-icon> Silenciados</button>
     </nav>
     <div class="editorial-center">
-      <form id="editorial-composer" class="editorial-composer">
+      <form data-lv-prof id="editorial-composer" class="editorial-composer">
         <div class="editorial-composer-head"><h2>Escribe una nota</h2><a href="./blog.html?escribir=1">Abrir Post Studio <ion-icon name="open-outline"></ion-icon></a></div>
         <textarea name="texto" maxlength="2000" rows="2" aria-label="Tu nota" placeholder="¿Qué quieres compartir?"></textarea>
         <div id="editorial-attachments" class="editorial-fields" hidden>
@@ -300,7 +301,7 @@
 
       <div class="pf2-actions">
         <!-- Publicar: crear publicación, ir en vivo y mi blog -->
-        <div class="pf-dd">
+        <div class="pf-dd" data-lv-prof>
           <button type="button" class="pf2-btn pf-btn-publicar" id="pf-btn-publicar" onclick="pfMenu('pf-menu-pub', this)" aria-haspopup="menu" aria-expanded="false"><ion-icon name="add"></ion-icon>Publicar</button>
           <div class="pf-menu" id="pf-menu-pub" role="menu" hidden>
             <button type="button" role="menuitem" onclick="pfMenuCerrar();pfOpenPublish(true)"><ion-icon name="cloud-upload-outline"></ion-icon><span><b>Crear publicación</b><small>Juego, mod, app, software o video</small></span></button>
@@ -327,14 +328,14 @@
       </div>
 
       <!-- Publicar: botón desplegable con todo el formulario -->
-      <button type="button" class="pf2-create" id="pf-create-btn" onclick="pfTogglePublish()" aria-expanded="false" aria-controls="pf-publish-wrap">
+      <button data-lv-prof type="button" class="pf2-create" id="pf-create-btn" onclick="pfTogglePublish()" aria-expanded="false" aria-controls="pf-publish-wrap">
         <span class="pf2-create-ico"><ion-icon name="add"></ion-icon></span>
         <span class="pf2-create-txt"><b>Crear publicación</b><small>Juego, mod, app, software o video</small></span>
         <ion-icon name="chevron-down" class="pf2-chev"></ion-icon>
       </button>
     </div>
 
-    <div class="pf2-publish" id="pf-publish-wrap" hidden>
+    <div data-lv-prof class="pf2-publish" id="pf-publish-wrap" hidden>
     <div id="pf-tab-publicar" class="pf2-publish-body pfw" data-paso="1">
 
       <!-- ══ Asistente de publicación por pasos (upgames-publicar.js) ══ -->
@@ -641,7 +642,7 @@
       <button type="button" class="pf-acceso" onclick="switchTab('favs')">
         <ion-icon name="heart-outline"></ion-icon><b>Favoritos</b><small>Lo que guardaste</small>
       </button>
-      <button type="button" class="pf-acceso" onclick="switchTab('economia'); window.ecoSec && ecoSec('resumen')">
+      <button data-lv-prof type="button" class="pf-acceso" onclick="switchTab('economia'); window.ecoSec && ecoSec('resumen')">
         <ion-icon name="cash-outline"></ion-icon><b>Ganancias</b><small>Tus ingresos y retiros</small>
       </button>
       <button type="button" class="pf-acceso" onclick="switchTab('economia'); window.ecoSec && ecoSec('inicio')">
@@ -651,25 +652,25 @@
 
     <!-- ── Pestañas: Publicaciones (por defecto) · Videos · gestión ── -->
     <div class="perfil-tabs pf2-tabs" id="pf-tabs">
-      <button class="perfil-tab active" data-pftab="historial" data-sub="publicaciones" onclick="pfShowPosts('publicaciones',this)">
+      <button data-lv-prof class="perfil-tab" data-pftab="historial" data-sub="publicaciones" onclick="pfShowPosts('publicaciones',this)">
         <ion-icon name="grid-outline"></ion-icon> Publicaciones
       </button>
-      <button class="perfil-tab" data-pftab="historial" data-sub="videos" onclick="pfShowPosts('videos',this)">
+      <button data-lv-prof class="perfil-tab" data-pftab="historial" data-sub="videos" onclick="pfShowPosts('videos',this)">
         <ion-icon name="play-circle-outline"></ion-icon> Videos
       </button>
-      <button class="perfil-tab" data-pftab="colecciones" onclick="pfSwitchTab('colecciones',this)">
+      <button class="perfil-tab active" data-pftab="colecciones" onclick="pfSwitchTab('colecciones',this)">
         <ion-icon name="albums-outline"></ion-icon> Colecciones
       </button>
-      <button class="perfil-tab" data-pftab="pagos" onclick="pfSwitchTab('pagos',this)">
+      <button data-lv-prof class="perfil-tab" data-pftab="pagos" onclick="pfSwitchTab('pagos',this)">
         <ion-icon name="cash-outline"></ion-icon> Pagos
       </button>
-      <button class="perfil-tab" data-pftab="reportes" onclick="pfSwitchTab('reportes',this)">
+      <button data-lv-prof class="perfil-tab" data-pftab="reportes" onclick="pfSwitchTab('reportes',this)">
         <ion-icon name="flag-outline"></ion-icon> Reportes
       </button>
     </div>
 
     <!-- ══ TAB: PUBLICACIONES / VIDEOS (por defecto) ══ -->
-    <div id="pf-tab-historial" class="perfil-tab-content active">
+    <div data-lv-prof id="pf-tab-historial" class="perfil-tab-content">
 
       <!-- ── Sub-nav sticky ── -->
       <div class="hist-subnav" id="hist-subnav">
@@ -699,8 +700,8 @@
     </div>
 
     <!-- ══ TAB: HISTORIAL DE PAGOS ══ -->
-    <div id="pf-tab-colecciones" class="perfil-tab-content"><div id="pf-colecciones" class="ugrs-wrap"></div></div>
-    <div id="pf-tab-pagos" class="perfil-tab-content">
+    <div id="pf-tab-colecciones" class="perfil-tab-content active"><div id="pf-colecciones" class="ugrs-wrap"></div></div>
+    <div data-lv-prof id="pf-tab-pagos" class="perfil-tab-content">
       <div class="pf-section-title"><ion-icon name="cash"></ion-icon> HISTORIAL DE RETIROS</div>
       <div id="pf-pagos-content">
         <div class="pf-empty"><ion-icon name="sync-outline"></ion-icon><p>Cargando historial...</p></div>
@@ -716,7 +717,7 @@
     </div>
 
     <!-- ══ TAB: REPORTES ══ -->
-    <div id="pf-tab-reportes" class="perfil-tab-content">
+    <div data-lv-prof id="pf-tab-reportes" class="perfil-tab-content">
       <div class="pf-section-title"><ion-icon name="flag"></ion-icon> MIS PUBLICACIONES REPORTADAS</div>
       <div class="pf-info-box">
         <ion-icon name="information-circle"></ion-icon>
@@ -756,7 +757,7 @@
     <button type="button" role="tab" data-sec="premium" aria-selected="false"><ion-icon name="diamond-outline" aria-hidden="true"></ion-icon><span>Premium</span></button>
     <button type="button" role="tab" data-sec="upcoins" aria-selected="false"><img class="lve-uc-ic" src="/public/icons/upcoin.svg" alt="" width="18" height="18"><span>UpCoins</span></button>
     <button type="button" role="tab" data-sec="actividad" aria-selected="false"><ion-icon name="receipt-outline" aria-hidden="true"></ion-icon><span>Actividad</span></button>
-    <button type="button" role="tab" data-sec="creador" aria-selected="false"><ion-icon name="analytics-outline" aria-hidden="true"></ion-icon><span>Creador</span></button>
+    <button data-lv-prof type="button" role="tab" data-sec="creador" aria-selected="false"><ion-icon name="analytics-outline" aria-hidden="true"></ion-icon><span>Creador</span></button>
     <i class="lve-nav-ink" aria-hidden="true"></i>
   </nav>
 
@@ -800,9 +801,9 @@
         <button type="button" data-lve-ir="upcoins"><span class="lve-tool-ic g"><img src="/public/icons/upcoin.svg" alt="" width="22" height="22"></span><b>Comprar UpCoins</b><small>4 paquetes</small></button>
         <button type="button" data-lve-ir="premium"><span class="lve-tool-ic"><ion-icon name="diamond-outline" aria-hidden="true"></ion-icon></span><b>Premium</b><small id="lve-tool-premium">Planes y beneficios</small></button>
         <button type="button" data-lve-ir="upcoins" data-lve-ancla="#ugx-hub"><span class="lve-tool-ic"><ion-icon name="gift-outline" aria-hidden="true"></ion-icon></span><b>Misiones y extras</b><small>Estilo, regalos, nombre</small></button>
-        <button type="button" data-lve-ir="creador" data-lve-ancla="#lve-retiro"><span class="lve-tool-ic"><ion-icon name="cash-outline" aria-hidden="true"></ion-icon></span><b>Retirar ganancias</b><small>Desde 500 UC</small></button>
-        <button type="button" data-lve-ir="creador" data-lve-ancla="#eco-cobro"><span class="lve-tool-ic"><ion-icon name="card-outline" aria-hidden="true"></ion-icon></span><b>Método de cobro</b><small>PayPal o Mercado Pago</small></button>
-        <button type="button" data-lve-ir="creador" data-lve-ancla="#lve-stats"><span class="lve-tool-ic"><ion-icon name="stats-chart-outline" aria-hidden="true"></ion-icon></span><b>Estadísticas</b><small>Anuncios y publicaciones</small></button>
+        <button data-lv-prof type="button" data-lve-ir="creador" data-lve-ancla="#lve-retiro"><span class="lve-tool-ic"><ion-icon name="cash-outline" aria-hidden="true"></ion-icon></span><b>Retirar ganancias</b><small>Desde 500 UC</small></button>
+        <button data-lv-prof type="button" data-lve-ir="creador" data-lve-ancla="#eco-cobro"><span class="lve-tool-ic"><ion-icon name="card-outline" aria-hidden="true"></ion-icon></span><b>Método de cobro</b><small>PayPal o Mercado Pago</small></button>
+        <button data-lv-prof type="button" data-lve-ir="creador" data-lve-ancla="#lve-stats"><span class="lve-tool-ic"><ion-icon name="stats-chart-outline" aria-hidden="true"></ion-icon></span><b>Estadísticas</b><small>Anuncios y publicaciones</small></button>
       </nav>
 
       <article class="lve-card lve-recent" aria-labelledby="lve-recent-t">
@@ -810,7 +811,7 @@
         <div id="lve-recent"><div class="lve-sk" style="height:56px"></div><div class="lve-sk" style="height:56px;margin-top:8px"></div></div>
       </article>
 
-      <article class="lve-card lve-mini-creator" aria-labelledby="lve-mc-t">
+      <article data-lv-prof class="lve-card lve-mini-creator" aria-labelledby="lve-mc-t">
         <button type="button" class="lve-ring" data-lve-ir="creador" data-lve-ancla="#lve-retiro" aria-label="Meta de retiro: abrir Creador">
           <svg viewBox="0 0 120 120" class="eco-ring-svg" aria-hidden="true">
             <defs><linearGradient id="eco-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#71edba"/><stop offset="100%" stop-color="#9bc8ff"/></linearGradient></defs>
@@ -851,7 +852,7 @@
   </section>
 
   <!-- ═══════════ CREADOR ═══════════ -->
-  <section class="eco-sec lve-sec" data-sec="creador" role="tabpanel" aria-label="Creador">
+  <section data-lv-prof class="eco-sec lve-sec" data-sec="creador" role="tabpanel" aria-label="Creador">
   <div class="lvc">
 
     <!-- Cabina de ganancias -->
@@ -1834,10 +1835,10 @@
 <script src="upgames-ranking.js?v=20261108c"></script>
 <script src="upgames-ux.js?v=20261202c"></script>
 <script src="./upgames-blog-imagen.js"></script>
-<script src="script.js?v=f573b8224f"></script>
+<script src="script.js?v=bf7ea862d6"></script>
 <script src="upgames-publicar.js?v=20261202c"></script>
-<script src="upgames-extras.js?v=20261202c"></script>
-<script src="/public/lurveta-business.js?v=3" defer></script>
+<script src="upgames-extras.js?v=20261206h2"></script>
+<script src="/public/lurveta-business.js?v=5" defer></script>
 <script src="upgames-social.js?v=20261202c"></script>
 <script src="upgames-guia.js?v=20261202c"></script>
 <script src="upgames-nexus-plus.js?v=20261202c"></script>
@@ -2217,7 +2218,7 @@ if (_pfLoadProfileOrig) {
 </script>
 </div>
 <script src="/public/lurveta-liquid.js?v=3" defer></script>
-<script src="/public/lurveta-nav.js?v=6" defer></script>
-<script src="/public/lurveta-economia.js?v=2" defer></script>
+<script src="/public/lurveta-nav.js?v=7" defer></script>
+<script src="/public/lurveta-economia.js?v=3" defer></script>
 </body>
 </html>

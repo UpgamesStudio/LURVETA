@@ -38,8 +38,10 @@ async function servidor(uri, extra = {}) {
   const b = await navegador();
   if (CAPT) fs.mkdirSync(CAPT, { recursive: true });
   const errores = [];
-  const abrirComo = async (usuario, { ancho = 390, alto = 844, modo = 'oscuro', url = S.url, pagina = '/public/biblioteca.html' } = {}) => {
-    const token = (await (await fetch(url + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario, password: 'clave-de-prueba' }) })).json()).token;
+  const sesiones = new Map();
+  const abrirComo = async (usuario, { ancho = 390, alto = 844, modo = 'oscuro', url = S.url, pagina = '/public/biblioteca.html', mismaSesion = false } = {}) => {
+    const token = (mismaSesion && sesiones.get(usuario)) || (await (await fetch(url + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario, password: 'clave-de-prueba' }) })).json()).token;
+    sesiones.set(usuario, token);
     const ctx = await b.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: CAPT ? 2 : 1, serviceWorkers: 'block' });
     await ctx.addInitScript(([t, u, md]) => { localStorage.setItem('token', t); localStorage.setItem('user_admin', u); localStorage.setItem('ug_modo', md); }, [token, usuario, modo]);
     const p = await ctx.newPage();
@@ -47,12 +49,22 @@ async function servidor(uri, extra = {}) {
     await p.goto(url + pagina, { waitUntil: 'domcontentloaded' });
     return { p, ctx };
   };
+  const abrirSelector = async p => {
+    await p.locator('#bottom-nav .nav-tab[data-tab="profile"]').click();
+    await p.locator('#pf-btn-ajustes').click();
+    await p.locator('#lvb-menu').click();
+    await p.waitForSelector('dialog.lvb-dlg[open]');
+  };
   const foto = async (p, n) => { if (CAPT) await p.screenshot({ path: path.join(CAPT, n + '.png') }); };
   try {
     C.seccion('Onboarding (móvil, oscuro)');
     let { p, ctx } = await abrirComo('ana');
-    await p.waitForSelector('dialog.lvb-dlg[open]', { timeout: 15000 });
-    C.prueba('quien nunca eligió ve la pregunta', await p.isVisible('#lvb-titulo'));
+    await p.waitForSelector('#lvb-menu', { state: 'attached', timeout: 15000 });
+    await p.locator('#bottom-nav .nav-tab[data-tab="profile"]').click();
+    C.prueba('sesión personal sin publicación ni ganancias', !(await p.isVisible('#pf-btn-publicar')) && !(await p.isVisible('.pf-acceso:has-text("Ganancias")')) && !(await p.isVisible('dialog.lvb-dlg[open]')));
+    await p.locator('#pf-btn-ajustes').click(); await p.locator('#lvb-menu').click();
+    await p.waitForSelector('dialog.lvb-dlg[open]');
+    C.prueba('el menú permite cambiar cuenta', await p.isVisible('#lvb-titulo'));
     const quieto = () => p.$eval('dialog.lvb-dlg', d => Promise.all(d.getAnimations().map(a => a.finished)));   // fin de la animación de entrada
     await quieto();
     const centrado = async () => p.$eval('dialog.lvb-dlg', d => { const r = d.getBoundingClientRect(); return Math.abs(r.left - (innerWidth - r.right)) < 4 && Math.abs(r.top - (innerHeight - r.bottom)) < 4; });
@@ -71,9 +83,14 @@ async function servidor(uri, extra = {}) {
     const ws = await cli.db('upgames').collection('business_workspaces').findOne({ duenoId: yo._id });
     C.prueba('el servidor guardó la elección y creó el espacio', yo.experiencia?.modo === 'business' && ws?.nombre === 'Estudio Ana', JSON.stringify(ws));
     C.prueba('saldo intacto', yo.saldo === 3);
-    C.prueba('Ajustes del perfil tiene «Tipo de cuenta»', await p.$eval('#lvb-menu-modo', e => e.textContent) === 'Business');
+    C.prueba('Ajustes del perfil tiene «Tipo de cuenta»', /Cuenta profesional/.test(await p.textContent('#lvb-menu-modo')));
     C.prueba('en Business aparece «Panel Business» en Ajustes', await p.$eval('#lvb-menu-panel', e => e.style.display !== 'none'));
-    await p.evaluate(() => window.LurvetaBusiness.abrir());
+    C.prueba('profesional: publicación y ganancias visibles', await p.isVisible('#pf-btn-publicar') && await p.isVisible('.pf-acceso:has-text("Ganancias")'));
+    const nueva = await fetch(S.url + '/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({usuario:'ana',password:'clave-de-prueba'})});
+    C.prueba('nuevo inicio de sesión restablece Personal y conserva espacio', nueva.ok && (await U.findOne({usuario:'ana'})).experiencia.modo === 'personal' && (await cli.db('upgames').collection('business_workspaces').findOne({duenoId:yo._id})).nombre === 'Estudio Ana');
+    await p.evaluate(() => window.LurvetaBusiness.releer());
+    C.prueba('al releer Personal se ocultan todas las herramientas profesionales', !(await p.isVisible('#pf-btn-publicar')) && !(await p.isVisible('.pf-acceso:has-text("Ganancias")')));
+    await p.locator('#pf-btn-ajustes').click(); await p.locator('#lvb-menu').click();
     await p.check('input[value="personal"]');
     C.prueba('volver a Personal avisa que el espacio se conserva', /se conserva/.test(await p.textContent('#lvb-nota')));
     await p.click('.lvb-pri');
@@ -83,7 +100,7 @@ async function servidor(uri, extra = {}) {
 
     C.seccion('Escritorio y modo claro; teclado');
     ({ p, ctx } = await abrirComo('beto', { ancho: 1280, alto: 800, modo: 'claro' }));
-    await p.waitForSelector('dialog.lvb-dlg[open]', { timeout: 15000 });
+    await abrirSelector(p);
     await quieto();
     await foto(p, 'onboarding-escritorio-claro');
     C.prueba('centrado en escritorio', await p.$eval('dialog.lvb-dlg', d => { const r = d.getBoundingClientRect(); return Math.abs(r.left - (innerWidth - r.right)) < 4; }));
@@ -92,8 +109,8 @@ async function servidor(uri, extra = {}) {
     C.prueba('Escape cierra sin guardar', !(await p.isVisible('dialog.lvb-dlg[open]')) && !(await U.findOne({ usuario: 'beto' })).experiencia);
     await ctx.close();
     ({ p, ctx } = await abrirComo('caro', { ancho: 1280, alto: 800 }));
-    await p.waitForSelector('dialog.lvb-dlg[open]', { timeout: 15000 });
-    await p.click('.lvb-sec');
+    await abrirSelector(p);
+    await p.check('input[value="personal"]'); await p.click('.lvb-pri');
     await espera(600);
     C.prueba('«Ahora no» guarda Personal (no se vuelve a preguntar en otros dispositivos)', (await U.findOne({ usuario: 'caro' })).experiencia?.modo === 'personal');
     await ctx.close();
@@ -196,7 +213,7 @@ async function servidor(uri, extra = {}) {
     C.prueba('seguridad: Shield Cloud declarado no disponible, sin puntuaciones', /No disponible/.test(seg) && /Todavía no protege/.test(seg) && !/\d+\s*%|\d+\s*\/\s*100/.test(seg));
     await ctx.close();
 
-    ({ p, ctx } = await abrirComo('ana', { modo: 'claro', pagina: '/public/business.html' }));
+    ({ p, ctx } = await abrirComo('ana', { modo: 'claro', pagina: '/public/business.html', mismaSesion: true }));
     await p.waitForSelector('.lvp-kpis', { timeout: 15000 });
     C.prueba('móvil: sin desbordamiento horizontal', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     C.prueba('móvil: pestañas y botones de 44 px', await p.$$eval('.lvp-tabs button, .lvp-cambiar', bs => bs.every(x => x.getBoundingClientRect().height >= 44)));
@@ -221,9 +238,10 @@ async function servidor(uri, extra = {}) {
     C.seccion('Miembro invitado (móvil, oscuro)');
     ({ p, ctx } = await abrirComo('beto'));
     await p.waitForSelector('#lvb-menu-panel', { state: 'attached', timeout: 15000 });
-    C.prueba('con una invitación, Ajustes muestra «Panel Business» aunque sea Personal', await p.$eval('#lvb-menu-panel', e => e.style.display !== 'none') && /1 invitación/.test(await p.textContent('#lvb-menu-panel-nota')));
+    C.prueba('una invitación no muestra el panel en Personal', await p.$eval('#lvb-menu-panel', e => e.style.display === 'none'));
+    await abrirSelector(p); await p.check('input[value="business"]'); await p.click('.lvb-pri'); await p.waitForSelector('html[data-experiencia="business"]', {state:'attached'});
     await ctx.close();
-    ({ p, ctx } = await abrirComo('beto', { pagina: '/public/business.html' }));
+    ({ p, ctx } = await abrirComo('beto', { pagina: '/public/business.html', mismaSesion: true }));
     await p.waitForSelector('li[data-invitacion]', { timeout: 15000 });
     C.prueba('el panel muestra la invitación con el espacio y el rol', /Ana Games Studio|Desde el móvil/.test(await p.textContent('li[data-invitacion]')) && /Analista/.test(await p.textContent('li[data-invitacion]')));
     await foto(p, 'panel-invitacion-movil-oscuro');
@@ -241,7 +259,7 @@ async function servidor(uri, extra = {}) {
     C.prueba('móvil: sin desbordamiento horizontal en Equipo', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await foto(p, 'panel-equipo-movil-oscuro');
     const betoU = await U.findOne({ usuario: 'beto' });
-    C.prueba('ser miembro no cambia la experiencia ni el saldo de beto', !betoU.experiencia && betoU.saldo === 3);
+    C.prueba('ser miembro no cambia la experiencia ni el saldo de beto', betoU.experiencia?.modo === 'business' && betoU.saldo === 3);
     await ctx.close();
 
     C.seccion('Bandera apagada');
@@ -249,7 +267,7 @@ async function servidor(uri, extra = {}) {
     const Off = await servidor(uri, { BUSINESS_EXPERIENCE_ENABLED: '' });
     ({ p, ctx } = await abrirComo('dani', { url: Off.url }));
     await espera(3500);
-    C.prueba('sin diálogo ni opción en Ajustes', !(await p.$('dialog.lvb-dlg')) && !(await p.$('#lvb-menu')));
+    C.prueba('con bandera apagada sigue visible la opción, sin herramientas profesionales', !!(await p.$('#lvb-menu')) && !(await p.isVisible('#pf-btn-publicar')));
     C.prueba('la API responde 404', (await fetch(Off.url + '/business/me')).status === 404);
     await ctx.close();
     ({ p, ctx } = await abrirComo('dani', { url: Off.url, pagina: '/public/business.html' }));

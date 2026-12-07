@@ -2,7 +2,7 @@
    Lurveta v6 · rediseño (noviembre 2026): orden nuevo + Liquid Glass
    Capa final del paquete (scripts/unir-css.js). Las piezas de estructura
    nuevas las crea el JS (ficha: #v6-stats, #v6-nota, #v6-amb, #v6-perfil).
-   Todo va con html[data-tema] delante para ganar a los dos temas (cyber y clásico).
+   Todo va con html[data-tema] delante para ganar a los dos temas (claro y oscuro).
    ═══════════════════════════════════════════════════════════════════ */
 html[data-tema] { --ff: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; --ff-disp: 'Manrope', system-ui, -apple-system, sans-serif; }
 :root {

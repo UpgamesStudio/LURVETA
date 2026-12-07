@@ -76,7 +76,7 @@ async function pfLoadEconomia() {
       btnP.classList.toggle('enabled', habilitado);
 
       // ── Dashboard update ──
-      ecoUpdateDashboard(d);
+      if (document.documentElement.dataset.experiencia === 'business') ecoUpdateDashboard(d);
     }
   } catch(e) { console.error('pfLoadEconomia', e); }
 }

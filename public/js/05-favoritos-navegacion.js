@@ -321,7 +321,6 @@ async function renderFavs() {
     const items = ids.map(id => todosLosItems.find(i => i._id === id)).filter(Boolean).reverse();
     cont.innerHTML = `<div class="ugx-fav-cta"><b>❤️ ${ids.length} favorito${ids.length > 1 ? 's' : ''} guardado${ids.length > 1 ? 's' : ''} en este teléfono</b><span>Crea tu cuenta gratis y tenlos en todos tus dispositivos.</span><a href="${ugUrlLogin(true)}" class="btn-login-action">Crear cuenta gratis</a></div>`;
     items.forEach(it => cont.appendChild(createTile(it, false)));
-    window.UGX?.estilizarTiles?.(cont);
     return;
   }
   if(!user) {
