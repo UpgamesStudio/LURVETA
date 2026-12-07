@@ -89,4 +89,4 @@ html[data-lv-ui] body[data-lv-page="live"] .top #btn-back{width:34px}
 html[data-lv-ui] body[data-lv-page="live"] .top :is(.lv-service-launch,.lv-global-mode){width:32px;height:32px;min-width:32px;min-height:32px;flex-basis:32px}
 }
 
-html:not([data-experiencia="business"]) [data-lv-prof]{display:none!important}
+html:not([data-experiencia="business"]) :is([data-lv-prof],#lvb-x#lvb-x){display:none!important}   /* dos ID: gana a reglas de diseño con ID y !important (lurveta-business.css) */

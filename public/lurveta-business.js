@@ -16,6 +16,9 @@
   const PANEL = '/public/business.html';
   const canal = 'BroadcastChannel' in window ? new BroadcastChannel('lurveta-business') : null;
   let estado = null, dlg = null, leidoEn = 0;
+  // Diálogo: un solo render() decide textos y botones a partir de `fase` y `fallo`.
+  // fase: 'cargando' (aún no se conoce la cuenta) | 'listo' | 'guardando' | 'error' (sin estado utilizable)
+  let fase = 'cargando', fallo = null, tocado = false;
   document.documentElement.dataset.experiencia = 'personal';
   const oyentes = new Set();
 
@@ -42,13 +45,23 @@
     }
   }
   const mensaje = r => r.status === 401 ? 'Tu sesión expiró: vuelve a iniciar sesión.' : (r.d && r.d.error) || 'No se pudo completar. Inténtalo de nuevo.';
+  /** Error → texto accionable. Cada 404 se distingue por su `code`: no todos son «función apagada». */
+  function describir(r) {
+    const c = r.d && r.d.code;
+    if (r.status === 401) return { texto: 'Tu sesión expiró: vuelve a iniciar sesión para cambiar de cuenta.' };
+    if (r.status === 404 && c === 'NO_DISPONIBLE') return { texto: 'La cuenta profesional está desactivada temporalmente en el servidor. Tu cuenta personal sigue igual; inténtalo más tarde.', reintentar: true };
+    if (r.status === 404 && c === 'NO_ENCONTRADO') return { texto: 'No encontramos tu cuenta. Cierra sesión y vuelve a entrar.' };
+    if (r.status === 404) return { texto: 'El servicio de cuentas no respondió como esperábamos (404). Inténtalo más tarde.', reintentar: true };
+    if (r.status === 429) return { texto: 'Demasiados intentos seguidos. Espera un momento y vuelve a intentarlo.', reintentar: true };
+    return { texto: mensaje(r), reintentar: r.status === 0 || r.status >= 500 };
+  }
 
   let css = null;
   function cargarCss() {   // el diálogo se abre con su estilo ya cargado (sin parpadeo sin estilo)
     if (css) return css;
     if (document.getElementById('lvb-css')) return (css = Promise.resolve());
     const l = document.createElement('link');
-    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=4';
+    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=5';
     css = new Promise(ok => { l.onload = l.onerror = ok; setTimeout(ok, 3000); });
     document.head.appendChild(l);
     return css;
@@ -74,7 +87,21 @@
     }
     if (estado.modo !== 'business' && document.querySelector('#economia-view .eco-sec.active[data-sec="creador"]')) window.ecoSec?.('inicio');
     if (difundir && canal) try { canal.postMessage({ usuario: localStorage.getItem('user_admin'), estado }); } catch (_) {}
+    if (dlg && dlg.open) {
+      // Un estado que llega tarde no pisa la elección que la persona ya hizo en el diálogo
+      if (fase === 'cargando' || fase === 'error') { fase = 'listo'; fallo = null; if (!tocado) dlg.querySelector('form').modo.value = estado.modo || 'personal'; }
+      render();
+    }
     oyentes.forEach(f => { try { f(estado); } catch (_) {} });
+  }
+  /** Sin sesión o con otra identidad: nada de la cuenta anterior queda en la página. */
+  function reiniciar() {
+    estado = null; leidoEn = 0;
+    document.documentElement.dataset.experiencia = 'personal';
+    const panel = document.getElementById('lvb-menu-panel'); if (panel) panel.style.display = 'none';
+    const sub = document.getElementById('lvb-menu-modo'); if (sub) sub.textContent = NOMBRES.personal + ' · Cambiar a cuenta profesional';
+    if (dlg && dlg.open) dlg.close();
+    oyentes.forEach(f => { try { f(null); } catch (_) {} });
   }
 
   async function releer({ difundir = false } = {}) {
@@ -94,8 +121,9 @@
     a.type = 'button'; a.id = 'lvb-menu-panel'; a.setAttribute('role', 'menuitem'); a.style.display = 'none';
     a.addEventListener('click', () => { location.href = PANEL; });
     a.innerHTML = '<ion-icon name="briefcase-outline"></ion-icon><span><b>Panel profesional</b><small id="lvb-menu-panel-nota">Proyectos, equipo y analítica</small></span>';
-    const antes = menu.querySelector('.peligro') || null;
-    menu.insertBefore(b, antes); menu.insertBefore(a, antes);
+    // Orden: Editar perfil · Cambiar cuenta · Panel profesional · claro/oscuro · Cerrar sesión
+    const editar = menu.firstElementChild;
+    if (editar && !editar.classList.contains('peligro')) editar.after(b, a); else menu.prepend(b, a);
     aplicar(estado);
   }
 
@@ -120,48 +148,77 @@
         <p class="lvb-nota" id="lvb-nota"></p>
         <p class="lvb-error" role="alert" hidden></p>
         <div class="lvb-acc">
-          <button type="button" class="lvb-sec" value="cerrar"></button>
+          <button type="button" class="lvb-sec lvb-reintentar" hidden>Reintentar</button>
+          <button type="button" class="lvb-sec lvb-cerrar" value="cerrar"></button>
           <button type="submit" class="lvb-pri" value="guardar">Guardar</button>
         </div>
       </form>`;
     document.body.appendChild(dlg);
     const f = dlg.querySelector('form');
-    f.addEventListener('change', pintarNota);
-    dlg.querySelector('.lvb-sec').addEventListener('click', () => {
+    f.addEventListener('change', () => { tocado = true; render(); });
+    dlg.querySelector('.lvb-reintentar').addEventListener('click', cargarEstado);   // relee la cuenta; los campos se conservan
+    dlg.querySelector('.lvb-cerrar').addEventListener('click', () => {
       if (dlg.dataset.onboarding === '1') guardar('personal');   // «Ahora no» = Personal (se recuerda en todos tus dispositivos)
       else dlg.close();
     });
     f.addEventListener('submit', ev => { ev.preventDefault(); const m = f.modo.value; if (m) guardar(m); });
   }
 
-  function pintarNota() {
+  function render() {
     const f = dlg.querySelector('form'), m = f.modo.value, ws = estado && estado.workspace;
     dlg.querySelector('.lvb-ws').hidden = !(m === 'business' && !ws);
-    const nota = dlg.querySelector('#lvb-nota');
-    nota.textContent = 'Cambiar de cuenta no tiene costo y no cambia tu saldo, tu plan, tus compras ni tus publicaciones.'
+    dlg.querySelector('#lvb-nota').textContent = 'Cambiar de cuenta no tiene costo y no cambia tu saldo, tu plan, tus compras ni tus publicaciones.'
       + (m === 'personal' && ws ? ` Tu espacio Business «${ws.nombre}» se conserva y puedes volver cuando quieras.` : '')
       + (m === 'business' && ws ? ` Volverás a tu espacio «${ws.nombre}».` : '');
-    dlg.querySelector('.lvb-pri').disabled = !m || !estado;
+    const err = dlg.querySelector('.lvb-error');
+    err.hidden = !fallo; err.textContent = fallo ? fallo.texto : '';
+    dlg.querySelector('.lvb-reintentar').hidden = !(fallo && fallo.reintentar) || fase === 'guardando';
+    dlg.querySelector('.lvb-ops').disabled = fase === 'guardando';
+    const btn = dlg.querySelector('.lvb-pri');
+    btn.disabled = fase !== 'listo' || !m;   // sin estado conocido o con una petición en curso no se guarda
+    btn.textContent = fase === 'guardando' ? 'Guardando…' : fase === 'cargando' ? 'Cargando…' : 'Guardar';
+    if (fase === 'guardando' || fase === 'cargando') btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
+  }
+
+  async function cargarEstado() {
+    fase = 'cargando'; fallo = null; render();
+    const r = await releer();   // si responde bien, aplicar() pasa el diálogo a «listo»
+    if (fase === 'cargando') { fase = estado ? 'listo' : 'error'; fallo = describir(r.ok ? { status: 0, d: {} } : r); }
+    if (dlg.open) render();
   }
 
   async function guardar(modo) {
-    const f = dlg.querySelector('form'), err = dlg.querySelector('.lvb-error'), btn = dlg.querySelector('.lvb-pri');
-    if (btn.getAttribute('aria-busy') === 'true') return;   // doble clic: una sola petición
-    err.hidden = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Guardando…';
+    if (fase !== 'listo') return;   // doble clic o estado desconocido: una sola petición, nunca a ciegas
+    const f = dlg.querySelector('form');
+    fase = 'guardando'; fallo = null; render();
     try {
-      const r = await api('/business/me/experience', { method: 'PATCH', body: { modo, rev: estado ? estado.rev : undefined, nombre: f.nombre.value, actividad: f.actividad.value } });
-      if (r.status === 409 && r.d.code === 'CONFLICTO_MODO' && r.d.actual) { aplicar(r.d.actual, { difundir: true }); pintarNota(); throw new Error(r.d.error + '. Revisa la opción y vuelve a guardar.'); }
-      if (!r.ok) {
-        // Sin respuesta no sabemos si se guardó: se relee del servidor antes de mostrar el error
-        if (r.status === 0) { const v = await releer(); if (v.ok && v.d.modo === modo) { aplicar(v.d, { difundir: true }); dlg.close(); return; } }
-        throw new Error(mensaje(r));
+      const r = await api('/business/me/experience', { method: 'PATCH', body: { modo, rev: estado.rev, nombre: f.nombre.value, actividad: f.actividad.value } });
+      if (r.ok) {
+        aplicar(r.d, { difundir: true });   // la interfaz cambia solo con la respuesta del servidor
+        fase = 'listo'; dlg.close();
+        try { window.toast && window.toast(modo === 'business' ? '💼 Cuenta profesional activada' : '🙂 Cuenta personal activada'); } catch (_) {}
+        return;
       }
-      aplicar(r.d, { difundir: true });   // la interfaz cambia solo con la respuesta del servidor
-      dlg.close();
-      try { window.toast && window.toast(modo === 'business' ? '💼 Cuenta profesional activada' : '🙂 Cuenta personal activada'); } catch (_) {}
-    } catch (e) {
-      err.textContent = e.message; err.hidden = false;
-    } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = 'Guardar'; }
+      if ((r.status === 409 || r.status === 428) && r.d.actual) {   // otra pestaña o dispositivo cambió la cuenta: se muestra lo vigente
+        fase = 'listo'; aplicar(r.d.actual, { difundir: true });
+        fallo = { texto: (r.d.error || 'Tu cuenta cambió en otro dispositivo') + '. Revisa la opción y vuelve a guardar.' };
+        return;
+      }
+      if (r.status === 0 || r.status >= 500) {
+        // Resultado incierto: se consulta al servidor y NO se reenvía el cambio
+        fase = 'cargando';
+        const v = await releer();
+        if (v.ok && estado && estado.modo === modo) { if (canal) aplicar(estado, { difundir: true }); fase = 'listo'; dlg.close(); return; }
+        fase = v.ok ? 'listo' : 'error';
+        fallo = v.ok ? { texto: 'No se pudo guardar: tu cuenta sigue como estaba. Vuelve a intentarlo.' } : { texto: 'No pudimos confirmar si se guardó. Revisa tu conexión y pulsa Reintentar.', reintentar: true };
+        return;
+      }
+      fallo = describir(r);
+      fase = r.status === 401 ? 'error' : 'listo';
+    } finally {
+      if (fase === 'guardando') fase = estado ? 'listo' : 'error';
+      if (dlg.open) render();
+    }
   }
 
   async function abrir(onboarding) {
@@ -170,34 +227,40 @@
     if (dlg.open) return;
     const f = dlg.querySelector('form');
     dlg.dataset.onboarding = onboarding ? '1' : '';
-    f.reset();
+    f.reset(); tocado = false; fallo = null;
     f.modo.value = estado?.modo || 'personal';
-    dlg.querySelector('.lvb-sec').textContent = onboarding ? 'Ahora no' : 'Cancelar';
-    dlg.querySelector('.lvb-error').hidden = true;
-    pintarNota();
+    dlg.querySelector('.lvb-cerrar').textContent = onboarding ? 'Ahora no' : 'Cancelar';
+    fase = estado ? 'listo' : 'cargando';
+    render();
     dlg.showModal();
-    if (!estado) {
-      const r = await releer();
-      if (!r.ok) { const err = dlg.querySelector('.lvb-error'); err.textContent = r.status === 404 ? 'La cuenta profesional no está disponible en este momento.' : mensaje(r); err.hidden = false; dlg.querySelector('.lvb-pri').disabled = true; }
-      else { f.modo.value = estado?.modo || 'personal'; pintarNota(); }
-    }
+    if (!estado) cargarEstado();
   }
 
   // Otras pestañas: aplican lo que el servidor respondió allí. Al volver a esta, se relee (máx. cada 30 s).
-  if (canal) canal.onmessage = ev => { if (tok() && ev.data?.usuario === localStorage.getItem('user_admin')) aplicar(ev.data.estado); };
+  // El mensaje solo es una pista: debe ser de la misma cuenta y no más viejo que lo que ya se tiene.
+  if (canal) canal.onmessage = ev => {
+    const e = ev.data && ev.data.estado;
+    if (!tok() || !e || ev.data.usuario !== localStorage.getItem('user_admin')) return;
+    if (estado && (Number(e.rev) || 0) < estado.rev) return;
+    aplicar(e);
+  };
   document.addEventListener('visibilitychange', () => { if (estado && document.visibilityState === 'visible' && Date.now() - leidoEn > 30000) releer(); });
-  window.addEventListener('storage', ev => { if (ev.key === 'token' && estado) { if (ev.newValue) releer(); else aplicar({ modo: null, workspace: null, espacios: [], invitaciones: 0 }); } });   // entrar/salir en otra pestaña
+  // Entrar, salir o cambiar de cuenta en otra pestaña: nada de la identidad anterior se reutiliza
+  window.addEventListener('storage', ev => { if (ev.key !== 'token' && ev.key !== 'user_admin') return; reiniciar(); if (tok()) iniciar(true); });
 
   let inicioEnCurso = false, intentoEn = 0;
-  async function iniciar() {
+  async function iniciar(forzar) {
     if (document.body && document.body.dataset.lvbSinSelector === '1') return;   // el panel gestiona su propia carga
-    // Sin token en la página no hay sesión Bearer; la cookie HttpOnly solo existe tras migrar el login (PR de sesiones)
-    if (!tok() || inicioEnCurso || Date.now() - intentoEn < 3000) return;
+    // localStorage.token es el JWT (Bearer) o, con sesión en cookie HttpOnly, el marcador «cookie:<id>» que
+    // ug-session.js cambia por la cookie: sin él no hay sesión de ningún tipo.
+    if (!tok() || inicioEnCurso || (!forzar && Date.now() - intentoEn < 3000)) return;
     itemMenu();
     inicioEnCurso = true; intentoEn = Date.now();
+    const usuario = localStorage.getItem('user_admin');
     let r;
     try { r = await api('/business/me'); } finally { inicioEnCurso = false; }
     itemMenu(); // La opción no desaparece si el servidor está temporalmente indisponible.
+    if (usuario !== localStorage.getItem('user_admin')) return iniciar(true);   // respuesta de la sesión anterior: se descarta y se pide la actual
     if (!r.ok || !('modo' in r.d)) return;
     aplicar(r.d);
   }

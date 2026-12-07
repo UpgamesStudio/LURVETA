@@ -105,7 +105,8 @@ body[data-lv-page="business"] { --lvp-max: 1080px; }
 body[data-lv-page="business"] :focus-visible { outline: 2px solid var(--lv-accent); outline-offset: 2px; }
 @media (max-width: 560px) {
   .lvp-volver span { display: none; }
-  .lvp-cambiar { padding: 0 10px; font-size: .8rem; }
+  .lvp-cambiar { padding: 4px 12px; font-size: .8rem; line-height: 1.2; white-space: normal; max-width: 11em; }
+  .lvp-marca { min-width: 5.5em; }   /* «Business» no queda debajo del botón «Cambiar a cuenta personal» */
   .lvp-card { padding: 14px; }
   .lvp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lvp-fila { grid-template-columns: 1fr; }

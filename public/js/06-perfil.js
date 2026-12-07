@@ -163,15 +163,53 @@ function pfMenu(id, btn) {
   pfMenuCerrar();
   if (!abrir) return;
   m.hidden = false; btn.setAttribute('aria-expanded', 'true');
+  pfMenuEncajar(m);
+  pfMenuAbierto = m;
+  window.visualViewport?.addEventListener('resize', pfMenuReencajar);
+  window.addEventListener('resize', pfMenuReencajar);
+  window.addEventListener('scroll', pfMenuReencajar, { passive: true });   // arriba o abajo según dónde quede el botón
   setTimeout(() => document.addEventListener('click', pfMenuFuera), 0);
+}
+// El menú se ancla al botón, pero nunca sale de la pantalla visible: sin «Publicar» (cuenta personal) el botón de
+// Ajustes queda a la izquierda y el menú alineado a su derecha se salía por el borde izquierdo.
+let pfMenuAbierto = null;
+let pfMenuMarco = 0;
+function pfMenuReencajar() { cancelAnimationFrame(pfMenuMarco); pfMenuMarco = requestAnimationFrame(() => { if (pfMenuAbierto && !pfMenuAbierto.hidden) pfMenuEncajar(pfMenuAbierto); }); }
+function pfMenuEncajar(m) {
+  const M = 12, vv = window.visualViewport;
+  const vx = vv ? vv.offsetLeft : 0, vy = vv ? vv.offsetTop : 0, vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight;
+  Object.assign(m.style, { left: '', right: '', top: '', bottom: '', maxWidth: `${vw - 2 * M}px`, maxHeight: '', overflowY: '' });
+  const ancla = m.offsetParent?.getBoundingClientRect(); if (!ancla) return;
+  // Caja de maquetación (offset*), no getBoundingClientRect: la animación de entrada la escala al 96 %
+  const caja = () => { const left = ancla.left + m.offsetLeft, top = ancla.top + m.offsetTop; return { left, top, right: left + m.offsetWidth, bottom: top + m.offsetHeight, height: m.offsetHeight }; };
+  let r = caja();
+  const dx = r.left < vx + M ? vx + M - r.left : r.right > vx + vw - M ? vx + vw - M - r.right : 0;
+  if (dx) Object.assign(m.style, { left: `${r.left + dx - ancla.left}px`, right: 'auto' });
+  // Vertical: debajo si cabe; si no, encima si hay más sitio; si tampoco, con su propio scroll
+  const nav = document.getElementById('bottom-nav')?.getBoundingClientRect();   // solo cuenta si es una barra inferior (en escritorio no lo es)
+  const suelo = (nav && nav.height && nav.bottom >= vy + vh - 2 && nav.top > vy + vh / 2 ? nav.top : vy + vh) - M;
+  r = caja();
+  if (r.bottom > suelo) {
+    const abajo = suelo - r.top, arriba = ancla.top - 8 - (vy + M);
+    if (arriba > abajo) { Object.assign(m.style, { top: 'auto', bottom: 'calc(100% + 8px)' }); if (r.height > arriba) Object.assign(m.style, { maxHeight: `${arriba}px`, overflowY: 'auto' }); }
+    else Object.assign(m.style, { maxHeight: `${Math.max(abajo, 120)}px`, overflowY: 'auto' });
+  }
 }
 function pfMenuCerrar() {
   document.querySelectorAll('#profile-view .pf-menu').forEach(m => { m.hidden = true; });
   document.querySelectorAll('#profile-view [aria-haspopup="menu"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
   document.removeEventListener('click', pfMenuFuera);
+  window.visualViewport?.removeEventListener('resize', pfMenuReencajar);
+  window.removeEventListener('resize', pfMenuReencajar);
+  window.removeEventListener('scroll', pfMenuReencajar);
+  pfMenuAbierto = null;
 }
 function pfMenuFuera(e) { if (!e.target.closest('.pf-dd')) pfMenuCerrar(); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') pfMenuCerrar(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !pfMenuAbierto) return;
+  const btn = document.querySelector('#profile-view [aria-haspopup="menu"][aria-expanded="true"]');
+  pfMenuCerrar(); btn?.focus();   // el foco vuelve al botón que abrió el menú
+});
 
 // ── "Crear publicación": botón que despliega todo el formulario ──
 function pfOpenPublish(open) {

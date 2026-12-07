@@ -103,7 +103,9 @@
     const responder = (ruta, okTexto) => async () => {
       const d = await pedir(ruta, { method: 'POST' });
       recibidas = null;
-      if (d.espacio && okTexto) { try { sessionStorage.setItem('lvp_ws', d.espacio); } catch (_) {} }
+      // Aceptar abre el espacio aceptado: wsId tiene prioridad en elegirEspacio, así que dejarlo en el espacio
+      // propio mostraba las pestañas de propietario en lugar de las del rol recibido.
+      if (d.espacio && okTexto) { wsId = d.espacio; try { sessionStorage.setItem('lvp_ws', d.espacio); } catch (_) {} }
       LB().aplicar(d);
     };
     return tarjeta('Invitaciones para ti',
@@ -631,7 +633,8 @@
     if (r.status === 404 && r.d.code === 'NO_DISPONIBLE') return noDisponible();
     if (r.status === 401) return sinSesion();
     if (!r.ok || !('modo' in r.d)) return pintar(tarjeta('No pudimos cargar tu panel', aviso(LB().mensaje(r), 'error'), reintentar(iniciar)));
-    LB().alCambiar(alEstado);   // cambios de esta pestaña, de otras pestañas y al volver a ella
+    // null: se cerró la sesión o cambió la cuenta en otra pestaña → nada del espacio anterior queda en pantalla
+    LB().alCambiar(e => { if (e) return alEstado(e); ctx = null; wsId = null; firma = ''; let t = null; try { t = localStorage.getItem('token'); } catch (_) {} if (t) location.reload(); else sinSesion(); });
     LB().aplicar(r.d);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
