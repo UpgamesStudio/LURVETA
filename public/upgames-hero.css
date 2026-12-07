@@ -7,9 +7,9 @@
      y se pulsan para saltar. Duración = HERO_MS en public/js/02-portada-render.js.
    • Arriba: puesto + categoría + plataforma. Abajo: título grande, creador, cifras y «Ver ahora».
    Va la ÚLTIMA del paquete y con `html #hero-carousel` (selector con id) para ganarle a los
-   temas (cyber/neo), que redefinían el título, la insignia y los marcos con !important.
+   temas (capas antiguas), que redefinían el título, la insignia y los marcos con !important.
 ═══════════════════════════════════════════════════════════════ */
-/* Los temas (cyber/neo) ponen borde y sombra con html[data-tema] #hero-carousel !important: se repite ese mismo selector para ganarles por orden */
+/* Los temas (capas antiguas) ponen borde y sombra con html[data-tema] #hero-carousel !important: se repite ese mismo selector para ganarles por orden */
 html #hero-carousel,
 html[data-tema] #hero-carousel {
   --hero-ms: 5000ms;

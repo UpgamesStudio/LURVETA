@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PUB = path.join(__dirname, '..', 'public');
-const FUENTES = ['biblioteca.css', 'upgames-glass.css', 'upgames-estilo.css', 'upgames-cyber.css', 'upgames-videos.css', 'upgames-ux.css', 'upgames-neo.css', 'upgames-hero.css', 'upgames-v6.css', 'lurveta-ui.css'];
+const FUENTES = ['biblioteca.css', 'upgames-glass.css', 'upgames-estilo.css', 'upgames-videos.css', 'upgames-ux.css', 'lurveta-glass-base.css', 'upgames-hero.css', 'upgames-v6.css', 'lurveta-ui.css'];
 const SALIDA = path.join(PUB, 'upgames-app.css');
 const paginas = [[path.join(PUB, 'biblioteca.html'), '']];
 /** Minificador conservador: respeta cadenas y url(); solo quita comentarios y espacios sobrantes. */

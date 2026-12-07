@@ -2,9 +2,9 @@
    Lurveta · rediseño de la portada y de Nexus AI (noviembre 2026)
    ───────────────────────────────────────────────────────────────
    Va la ÚLTIMA del paquete (scripts/unir-css.js): repite los selectores de las capas
-   anteriores (v6, hero, cyber…) y les gana por orden. Solo cambia la presentación;
+   anteriores (v6 y portada) y les gana por orden. Solo cambia la presentación;
    los ids, clases y comportamientos que usa el JS siguen iguales.
-   Las dos variantes de tema (cyber y clásico) comparten este diseño.
+   Identidad única en claro y oscuro.
 ═══════════════════════════════════════════════════════════════ */
 html[data-tema] {
   --bg: #080C0B; --bg-rgb: 8, 12, 11;
