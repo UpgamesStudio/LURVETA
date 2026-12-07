@@ -15,13 +15,15 @@ const { MongoClient } = require('mongodb');
 const { habilitado, limpiarNombre } = require('../rutas/business');
 
 // La bandera la decide el servidor: producción solo con '1'
-assert.equal(habilitado({ NODE_ENV: 'production' }), false);
+assert.equal(habilitado({ NODE_ENV: 'production' }), true);
+assert.equal(habilitado({ NODE_ENV: 'production', BUSINESS_EXPERIENCE_ENABLED: '0' }), false);
 assert.equal(habilitado({ NODE_ENV: 'production', BUSINESS_EXPERIENCE_ENABLED: '1' }), true);
-assert.equal(habilitado({ NODE_ENV: 'development' }), false);
+assert.equal(habilitado({ NODE_ENV: 'development' }), true);
+assert.equal(habilitado({ NODE_ENV: 'development', BUSINESS_EXPERIENCE_ENABLED: '' }), false);
 assert.equal(habilitado({ NODE_ENV: 'development', BUSINESS_EXPERIENCE_ENABLED: '1' }), true);
 assert.equal(limpiarNombre('  Mi <b>estudio</b>\n\u0007 ' + 'x'.repeat(80)).length, 60);
 assert.ok(!/[<>\u0007\n]/.test(limpiarNombre('a<b>\n\u0007c')));
-console.log('  ✓ bandera: apagada salvo BUSINESS_EXPERIENCE_ENABLED=1; nombre saneado');
+console.log('  ✓ bandera: encendida por defecto, apagado explícito disponible; nombre saneado');
 
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const PIN = 'llave-de-prueba-business-1';

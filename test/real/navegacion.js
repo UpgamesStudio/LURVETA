@@ -54,6 +54,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
       const body = vista ? { success: true, conSesion: sesion, siguiente: null, entradas: vista === 'siguiendo' ? [] : FEED } : { ...DESCUBRIR, conSesion: sesion };
       return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body), headers: cors });
     }
+    if (api !== null && api.startsWith('/business/me')) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, modo: 'business', rev: 1, workspace: {id:'ws_test'}, espacios: [], invitaciones: 0 }), headers: cors });
     if (api !== null && api.startsWith('/economia/ticket')) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, ticket: 'a.b', esperaMs: 25000 }), headers: cors });
     if (api !== null) return r.fulfill({ status: 200, contentType: 'application/json', body: '[]', headers: cors });
     return r.abort();   // anuncios y terceros: fuera de la prueba

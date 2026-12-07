@@ -22,7 +22,7 @@
  * se resuelven aquí en cada petición. Nada toca saldo, UpCoins, Premium, Academy ni publicaciones; no se cobra.
  * Misma sesión que el resto (verificarToken: Bearer o cookie HttpOnly opt-in); Business no tiene cuentas propias.
  *
- * Bandera BUSINESS_EXPERIENCE_ENABLED: apagada salvo '1'. Apagada → 404 en el servidor. Apagarla no borra nada.
+ * Bandera BUSINESS_EXPERIENCE_ENABLED: habilitada por defecto; un valor explícito distinto de '1' la apaga. Apagada → 404 en el servidor. Apagarla no borra nada.
  */
 'use strict';
 
@@ -33,7 +33,7 @@ const StatsItems = require('../modulos/statsItems');
 
 const MODOS = ['personal', 'business'];
 const VERSION_ONBOARDING = 1;
-const habilitado = (env = process.env) => env.BUSINESS_EXPERIENCE_ENABLED === '1';
+const habilitado = (env = process.env) => env.BUSINESS_EXPERIENCE_ENABLED == null || env.BUSINESS_EXPERIENCE_ENABLED === '1';
 
 function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger }) {
     const err = (res, status, code, error, extra) => res.status(status).json({ success: false, code, error, ...extra });

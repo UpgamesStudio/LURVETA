@@ -90,8 +90,8 @@
   function activar(e) {
     tabs.hidden = true;
     const ws = e.workspace;
-    if (ws && ws.estado === 'suspendido') return pintar(bandejaRecibidas(), tarjeta('Tu espacio Business está suspendido', h('p', null, 'Escríbenos a soporte para revisarlo. Tu cuenta personal no se ve afectada.')));
-    pintar(bandejaRecibidas(), tarjeta(ws ? `Tu espacio «${ws.nombre}» está en pausa` : 'Activa Lurveta Business',
+    if (ws && ws.estado === 'suspendido') return pintar( tarjeta('Tu espacio Business está suspendido', h('p', null, 'Escríbenos a soporte para revisarlo. Tu cuenta personal no se ve afectada.')));
+    pintar(tarjeta(ws ? `Tu espacio «${ws.nombre}» está en pausa` : 'Activa Lurveta Business',
       h('p', null, ws ? 'Vuelve a Business para retomar tus proyectos y tu equipo. Nada se perdió.' : 'Organiza tus publicaciones en proyectos, trabaja en equipo y mira su rendimiento. Sin costo y sin cambiar tu saldo ni tu plan.'),
       h('button', { type: 'button', class: 'lvp-btn lvp-pri', onclick: () => LB().abrir() }, ws ? 'Volver a Business' : 'Activar Business'),
       ' ', h('a', { class: 'lvp-btn', href: '/public/biblioteca.html' }, 'Ahora no')));
@@ -142,6 +142,7 @@
     }
     firma = nueva;
     document.getElementById('lvp-cambiar').hidden = e.modo !== 'business';
+    if (e.modo !== 'business') { ctx = null; wsId = null; recibidas = null; document.getElementById('lvp-ws-nombre').textContent = ''; pintarSelector(); return activar(estado); }
     await cargarRecibidas();
     wsId = elegirEspacio(estado);
     pintarSelector();

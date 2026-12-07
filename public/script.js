@@ -2197,6 +2197,7 @@ function pfInit(user) {
   pfLoadEconomia();
   pfLoadTarjetas();
   pfInitForm();
+  if (document.documentElement.dataset.experiencia !== 'business') pfSwitchTab('colecciones');
 }
 
 // ── Load user data (badge, bio, avatar, stats) ──
@@ -2274,6 +2275,7 @@ async function pfLoadUserData() {
 
 // ── Inner tab switching ──
 function pfSwitchTab(tabName, el) {
+  if (document.documentElement.dataset.experiencia !== 'business' && ['historial','pagos','reportes','publicar'].includes(tabName)) { tabName = 'colecciones'; el = null; }
   if (tabName === 'publicar') { pfOpenPublish(true); return; }
   document.querySelectorAll('.perfil-tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.perfil-tab-content').forEach(c => c.classList.remove('active'));
@@ -2332,6 +2334,7 @@ function pfOpenPublish(open) {
   const btn  = document.getElementById('pf-create-btn');
   if (!wrap) return;
   const abrir = open === undefined ? wrap.hidden : !!open;
+  if (abrir && document.documentElement.dataset.experiencia !== 'business') { window.LurvetaBusiness?.abrir(); return; }
   wrap.hidden = !abrir;
   btn?.setAttribute('aria-expanded', String(abrir));
   btn?.classList.toggle('open', abrir);
@@ -3850,7 +3853,7 @@ async function pfLoadEconomia() {
       btnP.classList.toggle('enabled', habilitado);
 
       // ── Dashboard update ──
-      ecoUpdateDashboard(d);
+      if (document.documentElement.dataset.experiencia === 'business') ecoUpdateDashboard(d);
     }
   } catch(e) { console.error('pfLoadEconomia', e); }
 }
@@ -6297,6 +6300,7 @@ const ECO_ALIAS = { resumen: 'creador', publicaciones: 'creador', cobros: 'cread
 function ecoSec(nombre) {
   const nav = document.getElementById('eco-subnav'); if (!nav) return;
   nombre = ECO_ALIAS[nombre] || nombre;
+  if (nombre === 'creador' && document.documentElement.dataset.experiencia !== 'business') nombre = 'inicio';
   if (!nav.querySelector(`[data-sec="${nombre}"]`)) nombre = 'inicio';
   nav.querySelectorAll('button[data-sec]').forEach(b => { const on = b.dataset.sec === nombre; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   document.querySelectorAll('#economia-view .eco-sec').forEach(x => x.classList.toggle('active', x.dataset.sec === nombre));

@@ -233,6 +233,7 @@ const ECO_ALIAS = { resumen: 'creador', publicaciones: 'creador', cobros: 'cread
 function ecoSec(nombre) {
   const nav = document.getElementById('eco-subnav'); if (!nav) return;
   nombre = ECO_ALIAS[nombre] || nombre;
+  if (nombre === 'creador' && document.documentElement.dataset.experiencia !== 'business') nombre = 'inicio';
   if (!nav.querySelector(`[data-sec="${nombre}"]`)) nombre = 'inicio';
   nav.querySelectorAll('button[data-sec]').forEach(b => { const on = b.dataset.sec === nombre; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   document.querySelectorAll('#economia-view .eco-sec').forEach(x => x.classList.toggle('active', x.dataset.sec === nombre));
