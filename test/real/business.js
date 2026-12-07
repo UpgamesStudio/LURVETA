@@ -73,7 +73,10 @@ async function servidor(uri, extra = {}) {
     C.prueba('saldo intacto', yo.saldo === 3);
     C.prueba('Ajustes del perfil tiene «Tipo de cuenta»', await p.$eval('#lvb-menu-modo', e => e.textContent) === 'Business');
     C.prueba('en Business aparece «Panel Business» en Ajustes', await p.$eval('#lvb-menu-panel', e => e.style.display !== 'none'));
-    await p.evaluate(() => window.LurvetaBusiness.abrir());
+    await p.locator('#bottom-nav .nav-tab[data-tab="profile"]').click();
+    await p.waitForSelector('#lvb-perfil', { state: 'visible', timeout: 10000 });
+    C.prueba('el selector visible muestra el modo actual', /Business.*Cambiar perfil/.test(await p.textContent('#lvb-perfil')));
+    await p.click('#lvb-perfil');
     await p.check('input[value="personal"]');
     C.prueba('volver a Personal avisa que el espacio se conserva', /se conserva/.test(await p.textContent('#lvb-nota')));
     await p.click('.lvb-pri');
@@ -249,7 +252,7 @@ async function servidor(uri, extra = {}) {
     const Off = await servidor(uri, { BUSINESS_EXPERIENCE_ENABLED: '' });
     ({ p, ctx } = await abrirComo('dani', { url: Off.url }));
     await espera(3500);
-    C.prueba('sin diálogo ni opción en Ajustes', !(await p.$('dialog.lvb-dlg')) && !(await p.$('#lvb-menu')));
+    C.prueba('sin diálogo ni opción en Ajustes', !(await p.$('dialog.lvb-dlg')) && !(await p.$('#lvb-menu')) && !(await p.$('#lvb-perfil')));
     C.prueba('la API responde 404', (await fetch(Off.url + '/business/me')).status === 404);
     await ctx.close();
     ({ p, ctx } = await abrirComo('dani', { url: Off.url, pagina: '/public/business.html' }));

@@ -158,7 +158,8 @@
 
   function pintarPremium() {
     const box = $('#eco-plan'); if (!box) return;
-    if (E.pasoPlan === 'pagar' && box.querySelector('#lve-plan-pago .ugp')) return;   // no romper un pago en curso
+    if (E.pasoPlan === 'pagar' && box.querySelector('#lve-plan-pago')?.dataset.producto === E.plan) return;
+    window.UGPagos?.desmontar?.(box.querySelector('#lve-plan-pago'));   // no romper un pago en curso
     const d = E.d, c = E.c;
     if (!d || !c) { if (E.err) box.innerHTML = `<div class="lve-card lve-err" role="alert">${ic('cloud-offline-outline')}<div><b>No se pudo cargar tu plan</b><p class="lve-note">${esc(E.err.message)}</p></div><button type="button" class="lve-btn lve-btn-g" data-lve-accion="reintentar">Reintentar</button></div>`; return; }
     const p = d.plan, planes = c.planes || [], ac = conAcademy(), mv = mejorValor(planes);
@@ -309,7 +310,8 @@
   /* ───────────────────────── UpCoins ───────────────────────── */
   function pintarTienda() {
     const box = $('#eco-tienda'); if (!box) return;
-    if (E.pasoPack === 'pagar' && box.querySelector('#lve-pack-pago .ugp')) return;
+    if (E.pasoPack === 'pagar' && box.querySelector('#lve-pack-pago')?.dataset.producto === E.pack) return;
+    window.UGPagos?.desmontar?.(box.querySelector('#lve-pack-pago'));
     const d = E.d, c = E.c;
     if (!d || !c) { if (E.err) box.innerHTML = `<div class="lve-card lve-err" role="alert">${ic('cloud-offline-outline')}<div><b>No se pudo cargar la tienda</b><p class="lve-note">${esc(E.err.message)}</p></div><button type="button" class="lve-btn lve-btn-g" data-lve-accion="reintentar">Reintentar</button></div>`; return; }
     const total = d.upcoins?.total ?? d.monedas ?? 0, premium = !!d.plan;
@@ -374,8 +376,10 @@
 
   async function montarPago(tipo, id) {
     const el = $(tipo === 'plan' ? '#lve-plan-pago' : '#lve-pack-pago'); if (!el) return;
+    el.dataset.producto = id;
     try {
       const P = await pagos();
+      if (!el.isConnected) return;
       const fin = () => {
         if (tipo === 'plan') { E.pasoPlan = 'elegir'; E.plan = null; } else { E.pasoPack = 'elegir'; E.pack = null; }
         cargar(true); try { window.pfLoadEconomia?.(); window.ugContadorUC?.(); } catch (_) {}

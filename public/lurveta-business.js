@@ -47,7 +47,7 @@
     if (css) return css;
     if (document.getElementById('lvb-css')) return (css = Promise.resolve());
     const l = document.createElement('link');
-    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=2';
+    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=3';
     css = new Promise(ok => { l.onload = l.onerror = ok; setTimeout(ok, 3000); });
     document.head.appendChild(l);
     return css;
@@ -61,6 +61,8 @@
     document.documentElement.dataset.experiencia = estado.modo || 'personal';   // gancho de estilo; no es un permiso
     const sub = document.getElementById('lvb-menu-modo');
     if (sub) sub.textContent = NOMBRES[estado.modo] || 'Personal';
+    const directo = document.getElementById('lvb-perfil');
+    if (directo) directo.querySelector('span').textContent = (NOMBRES[estado.modo] || 'Personal') + ' · Cambiar perfil';
     const panel = document.getElementById('lvb-menu-panel');
     // Panel: en Business con espacio propio, o si eres miembro de algún espacio o tienes invitaciones
     const conPanel = (estado.modo === 'business' && estado.workspace) || estado.espacios.some(x => x.rol !== 'propietario') || estado.invitaciones > 0;
@@ -82,7 +84,7 @@
     if (!menu || document.getElementById('lvb-menu')) return;
     const b = document.createElement('button');
     b.type = 'button'; b.id = 'lvb-menu'; b.setAttribute('role', 'menuitem');
-    b.innerHTML = '<ion-icon name="swap-horizontal-outline"></ion-icon><span><b>Tipo de cuenta</b><small id="lvb-menu-modo"></small></span>';
+    b.innerHTML = '<ion-icon name="swap-horizontal-outline"></ion-icon><span><b>Cambiar perfil</b><small id="lvb-menu-modo"></small></span>';
     b.addEventListener('click', () => { try { window.pfMenuCerrar && window.pfMenuCerrar(); } catch (_) {} abrir(false); });
     const a = document.createElement('button');
     a.type = 'button'; a.id = 'lvb-menu-panel'; a.setAttribute('role', 'menuitem'); a.style.display = 'none';
@@ -90,6 +92,15 @@
     a.innerHTML = '<ion-icon name="briefcase-outline"></ion-icon><span><b>Panel Business</b><small id="lvb-menu-panel-nota">Proyectos, equipo y analítica</small></span>';
     const antes = menu.querySelector('.peligro') || null;
     menu.insertBefore(b, antes); menu.insertBefore(a, antes);
+    const referencia = document.getElementById('pf-handle');
+    if (referencia && !document.getElementById('lvb-perfil')) {
+      const directo = document.createElement('button');
+      directo.id = 'lvb-perfil'; directo.type = 'button'; directo.className = 'lvb-perfil';
+      directo.innerHTML = '<ion-icon name="swap-horizontal-outline" aria-hidden="true"></ion-icon><span>Cambiar perfil</span>';
+      directo.addEventListener('click', () => abrir(false));
+      referencia.after(directo);
+      cargarCss();
+    }
     aplicar(estado);
   }
 
@@ -177,11 +188,14 @@
   document.addEventListener('visibilitychange', () => { if (estado && document.visibilityState === 'visible' && Date.now() - leidoEn > 30000) releer(); });
   window.addEventListener('storage', ev => { if (ev.key === 'token' && estado) { if (ev.newValue) releer(); else aplicar({ modo: null, workspace: null, espacios: [], invitaciones: 0 }); } });   // entrar/salir en otra pestaña
 
+  let inicioEnCurso = false, intentoEn = 0;
   async function iniciar() {
     if (document.body && document.body.dataset.lvbSinSelector === '1') return;   // el panel gestiona su propia carga
     // Sin token en la página no hay sesión Bearer; la cookie HttpOnly solo existe tras migrar el login (PR de sesiones)
-    if (!tok()) return;
-    const r = await api('/business/me');
+    if (!tok() || inicioEnCurso || Date.now() - intentoEn < 3000) return;
+    inicioEnCurso = true; intentoEn = Date.now();
+    let r;
+    try { r = await api('/business/me'); } finally { inicioEnCurso = false; }
     // 404 = función apagada en el servidor; 401 = sesión caída (otra parte de la app lo atiende).
     // Solo una respuesta con la forma de /business/me activa el selector (no un 200 genérico de un proxy o caché).
     if (!r.ok || !('modo' in r.d)) return;
@@ -192,6 +206,9 @@
     if (!r.d.modo && !preguntado) setTimeout(() => { if (!document.querySelector('dialog[open]')) abrir(true); }, 1500);
   }
 
+  window.addEventListener('ug:tab', e => { if (e.detail === 'profile' && !estado) iniciar(); });
+  window.addEventListener('online', () => { if (!estado) iniciar(); });
+  document.addEventListener('visibilitychange', () => { if (!estado && document.visibilityState === 'visible') iniciar(); });
   window.LurvetaBusiness = {
     abrir: () => abrir(false), estado: () => estado, api, mensaje, releer, PANEL,
     aplicar: e => aplicar(e, { difundir: true }),

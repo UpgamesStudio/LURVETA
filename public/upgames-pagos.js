@@ -92,14 +92,22 @@
   // Compatibilidad: el live usaba /live/config
   const config = catalogo;
 
+  const sdks = new Map();
   function cargarScript(src, global) {
     if (window[global]) return Promise.resolve(window[global]);
-    return new Promise((ok, ko) => {
+    if (sdks.has(src)) return sdks.get(src);
+    const promesa = new Promise((ok, ko) => {
       const s = document.createElement('script'); s.src = src; s.async = true;
-      s.onload = () => ok(window[global]);
-      s.onerror = () => { s.remove(); diag('sdk_no_carga', src.split('?')[0], navigator.onLine ? 'online' : 'offline'); ko(new Error(navigator.onLine ? 'No se pudo cargar el procesador de pagos. Si usas un bloqueador de anuncios, desactívalo en esta página e inténtalo de nuevo.' : 'Sin conexión a internet. Conéctate e inténtalo de nuevo.')); };
-      document.head.appendChild(s);
+      const fallo = () => { clearTimeout(reloj); s.onload = s.onerror = null; s.remove();
+        diag('sdk_no_carga', src.split('?')[0], navigator.onLine ? 'online' : 'offline');
+        ko(new Error('No se pudo cargar el procesador de pagos.')); };
+      const reloj = setTimeout(fallo, 15000);
+      s.onload = () => { if (!window[global]) return fallo(); clearTimeout(reloj); ok(window[global]); };
+      s.onerror = fallo; document.head.appendChild(s);
     });
+    sdks.set(src, promesa);
+    promesa.catch(() => { if (sdks.get(src) === promesa) sdks.delete(src); });
+    return promesa;
   }
   const cargarPayPal = id => cargarScript(`https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(id)}&currency=USD&intent=capture&components=buttons,funding-eligibility&enable-funding=card&disable-funding=paylater,venmo`, 'paypal');
   const cargarMP = () => cargarScript('https://sdk.mercadopago.com/js/v2', 'MercadoPago');
@@ -149,15 +157,25 @@
    * Monta todas las formas de pago para un producto.
    * opts: { producto, alExito(resultado), alError?(msg), saldo?: bool, monedas?: bool, estado?: {saldo, monedas, saldoBloqueado} }
    */
+  const montajes = new WeakMap();
+  function desmontar(el) {
+    const anterior = montajes.get(el);
+    if (anterior) { montajes.delete(el); anterior.cancelar?.(); }
+  }
   async function pagar(el, opts) {
+    desmontar(el);
+    const montaje = {};
+    montajes.set(el, montaje);
+    const vigente = () => montajes.get(el) === montaje && el.isConnected;
     estilos();
     el.innerHTML = '<div class="ugp"><div class="ugp-load"></div></div>';
     let c, est = opts.estado;
     try { [c, est] = await Promise.all([catalogo(), est ? Promise.resolve(est) : (token() ? api('/tienda/mi-plan').catch(() => null) : null)]); }
-    catch (e) { el.innerHTML = `<p class="ugp-msg warn">${esc(e.message)}</p>`; return; }
+    catch (e) { if (vigente()) el.innerHTML = '<p class="ugp-msg warn">' + esc(e.message) + '</p>'; return; }
+    if (!vigente()) return;
     const m = c.metodos, producto = opts.producto;
-    const aviso = msg => { el.querySelector('[data-ugp="aviso"]').innerHTML = msg ? `<p class="ugp-msg warn">${esc(msg)}</p>` : ''; (opts.alError || (() => {}))(msg); };
-    const exito = d => { if (d?.hasta) try { localStorage.setItem('ug_pase_hasta', localStorage.getItem('user_admin') + '|' + (+new Date(d.hasta))); } catch (_) {}
+    const aviso = msg => { if (!vigente()) return; el.querySelector('[data-ugp="aviso"]').innerHTML = msg ? `<p class="ugp-msg warn">${esc(msg)}</p>` : ''; (opts.alError || (() => {}))(msg); };
+    const exito = d => { if (!vigente()) { celebrar(d, producto); return; } if (d?.hasta) try { localStorage.setItem('ug_pase_hasta', localStorage.getItem('user_admin') + '|' + (+new Date(d.hasta))); } catch (_) {}
       el.querySelector('[data-ugp="aviso"]').innerHTML = '<p class="ugp-msg ok">✅ ¡Pago confirmado!</p>';
       celebrar(d, producto); opts.alExito?.(d); };
     const plan = producto.startsWith('plan:') ? c.planes.find(x => `plan:${x.id}` === producto) : null;
@@ -213,23 +231,63 @@
     // Tarjeta con Mercado Pago (Card Payment Brick)
     const caja = el.querySelector('[data-ugp="tarjeta"]');
     if (caja && m.tarjeta === 'mercadopago') {
-      try {
-        const MP = await cargarMP();
-        const mp = new MP(m.mercadopago.publicKey, { locale: 'es-CO' });
-        caja.id = caja.id || 'ugp-mp-' + uid().slice(0, 8);
-        caja.innerHTML = '';
-        await mp.bricks().create('cardPayment', caja.id, {
-          initialization: { amount: localDe(c, producto) },
-          customization: { paymentMethods: { maxInstallments: 1 }, visual: { style: { theme: 'dark' } } },
-          callbacks: {
-            onReady: () => {},
-            onError: e => { diag('brick_error', e?.message || e?.type || 'error'); },
-            onSubmit: formData => api('/pagos/mp/pagar', { method: 'POST', body: { producto, formData, clave: uid() } })
-              .then(d => { if (d.estado === 'pendiente') aviso(d.mensaje); else exito(d); })
-              .catch(e => { aviso(e.message); throw e; }),
-          },
-        });
-      } catch (e) { caja.innerHTML = `<p class="ugp-msg warn">${esc(e.message || 'No se pudo cargar el pago con tarjeta')}</p>`; }
+      let secuencia = 0, controlador = null, reloj = null;
+      const liberar = () => {
+        clearTimeout(reloj);
+        if (controlador) { try { controlador.unmount(); } catch (_) {} controlador = null; }
+      };
+      montaje.cancelar = () => { secuencia++; liberar(); };
+      async function iniciarTarjeta() {
+        const n = ++secuencia; liberar();
+        if (!vigente()) return;
+        caja.replaceChildren();
+        const estado = document.createElement('div');
+        estado.className = 'ugp-msg'; estado.setAttribute('role', 'status');
+        estado.textContent = 'Cargando formulario seguro de Mercado Pago…';
+        const host = document.createElement('div');
+        host.id = 'ugp-mp-' + uid();
+        caja.append(estado, host);
+        const activo = () => vigente() && n === secuencia && host.isConnected;
+        let listo = false, fallo = false;
+        const error = codigo => {
+          if (!activo() || fallo) return;
+          diag('brick_error', codigo, producto);
+          if (listo) { aviso('Mercado Pago informó un error. Revisa los datos o utiliza otro medio de pago.'); return; }
+          fallo = true; liberar(); host.hidden = true;
+          estado.className = 'ugp-msg warn'; estado.setAttribute('role', 'alert');
+          estado.textContent = 'No se pudo cargar el formulario de tarjeta. No se ha realizado ningún cobro.';
+          const boton = document.createElement('button');
+          boton.type = 'button'; boton.className = 'ugp-alt'; boton.textContent = 'Reintentar formulario';
+          boton.addEventListener('click', iniciarTarjeta, { once: true });
+          estado.append(document.createElement('br'), boton);
+        };
+        reloj = setTimeout(() => error('ready_timeout'), 20000);
+        try {
+          const monto = Number(localDe(c, producto));
+          if (!Number.isFinite(monto) || monto <= 0 || !m.mercadopago?.publicKey) { error('configuracion_invalida'); return; }
+          const MP = await cargarMP();
+          if (!activo() || fallo) return;
+          const mp = new MP(m.mercadopago.publicKey, { locale: 'es-CO' });
+          const instancia = await mp.bricks().create('cardPayment', host.id, {
+            initialization: { amount: monto },
+            customization: { paymentMethods: { maxInstallments: 1 }, visual: { style: { theme: 'dark' } } },
+            callbacks: {
+              onReady: () => { if (!activo() || fallo) return; listo = true; clearTimeout(reloj); estado.remove(); },
+              onError: e => error(String(e?.type || e?.cause || 'error')),
+              onSubmit: formData => {
+                if (!activo() || fallo || !listo) return Promise.reject(new Error('Formulario no disponible'));
+                return api('/pagos/mp/pagar', { method: 'POST', body: { producto, formData, clave: uid() } })
+                  .then(d => { if (d.estado === 'pendiente') aviso(d.mensaje); else exito(d); })
+                  .catch(e => { aviso(e.message); throw e; });
+              },
+            },
+          });
+          if (!activo() || fallo) { try { instancia.unmount(); } catch (_) {} return; }
+          controlador = instancia;
+        } catch (_) { error('error_inicializacion'); }
+      }
+      // PayPal no depende de la disponibilidad de Mercado Pago.
+      void iniciarTarjeta();
     }
 
     // PayPal (como botón de tarjeta si no hay Mercado Pago, o como segunda opción)
@@ -237,8 +295,10 @@
     if (ppCaja && m.paypal) {
       try {
         const cfgLive = await api('/live/config');
+        if (!vigente()) return;
         if (!cfgLive.paypal) throw new Error(MOTIVOS[cfgLive.pagos] || MOTIVOS.sin_configurar);
         const pp = await cargarPayPal(cfgLive.paypal.clientId);
+        if (!vigente()) return;
         ppCaja.innerHTML = '';
         const comunes = {
           createOrder: async () => (await api('/tienda/paypal/orden', { method: 'POST', body: { producto } })).orderID,
@@ -315,5 +375,5 @@
     });
   }
 
-  window.UGPagos = { api, config, catalogo, pagar, botones, tienda, planes, creditosIA, fmt, uid };
+  window.UGPagos = { api, config, catalogo, pagar, desmontar, botones, tienda, planes, creditosIA, fmt, uid };
 })();

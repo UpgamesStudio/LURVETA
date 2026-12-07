@@ -38,3 +38,7 @@ html[data-modo="claro"] .lvb-sec { border-color: rgba(0,0,0,.18) !important; }
 html[data-modo="claro"] .lvb-error { color: #c0262d; }
 html[data-modo="claro"] .lvb-dlg :focus-visible { outline-color: #12a866; }
 @media (prefers-reduced-motion: reduce) { .lvb-dlg[open] { animation: none; } .lvb-op { transition: none; } }
+
+.lvb-perfil { display:inline-flex; align-items:center; gap:7px; margin:8px 0; padding:7px 12px; border:1px solid rgba(50,213,131,.4); border-radius:999px; background:rgba(50,213,131,.10); color:inherit; font:inherit; font-size:.85rem; font-weight:600; cursor:pointer; min-height:38px; }
+.lvb-perfil ion-icon { font-size:1.1rem; }
+.lvb-perfil:focus-visible { outline:2px solid #32d583; outline-offset:2px; }

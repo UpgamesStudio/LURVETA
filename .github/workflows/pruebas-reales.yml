@@ -42,6 +42,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
+      - name: Checkout de tarjeta — CSP y recuperación (SDK simulado)
+        run: node test/real/checkout-mp.js
       - name: Lurveta Blogs de extremo a extremo
         run: node test/real/blogs.js
       - name: Lurveta Blogs editorial (blogs independientes, notas, republicaciones, comunidad, formularios, dominios y ranking)
