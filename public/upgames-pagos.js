@@ -238,7 +238,7 @@
       };
       montaje.cancelar = () => { secuencia++; liberar(); };
       async function iniciarTarjeta() {
-        const n = ++secuencia; liberar();
+        const n = ++secuencia; liberar(); delete caja.dataset.mpError;
         if (!vigente()) return;
         caja.replaceChildren();
         const estado = document.createElement('div');
@@ -252,6 +252,7 @@
         const error = codigo => {
           if (!activo() || fallo) return;
           diag('brick_error', codigo, producto);
+          caja.dataset.mpError = String(codigo).slice(0, 100);
           if (listo) { aviso('Mercado Pago informó un error. Revisa los datos o utiliza otro medio de pago.'); return; }
           fallo = true; liberar(); host.hidden = true;
           estado.className = 'ugp-msg warn'; estado.setAttribute('role', 'alert');
@@ -272,7 +273,7 @@
             initialization: { amount: monto },
             customization: { paymentMethods: { maxInstallments: 1 }, visual: { style: { theme: 'dark' } } },
             callbacks: {
-              onReady: () => { if (!activo() || fallo) return; listo = true; clearTimeout(reloj); estado.remove(); },
+              onReady: () => { if (!activo() || fallo) return; listo = true; host.dataset.mpReady = '1'; clearTimeout(reloj); estado.remove(); },
               onError: e => error(String(e?.type || e?.cause || 'error')),
               onSubmit: formData => {
                 if (!activo() || fallo || !listo) return Promise.reject(new Error('Formulario no disponible'));

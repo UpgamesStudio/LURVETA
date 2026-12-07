@@ -3,10 +3,13 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const { servirRaiz, navegador } = require('./util');
 (async () => {
-  const web = await servirRaiz(), b = await navegador({ sinRed: true });
+  const web = await servirRaiz(), b = await navegador();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   try {
     const p = await ctx.newPage();
+    p.on('pageerror', e => console.error('Página:', e.message));
+    p.on('console', m => { if (m.type() === 'error') console.error('Consola:', m.text().slice(0,300)); });
+    p.on('requestfailed', r => console.error('Red:', new URL(r.url()).origin, r.failure()?.errorText));
     const meta = fs.readFileSync(path.join(__dirname, '../../public/biblioteca.html'), 'utf8').match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)[0];
     const cat = { success: true, paquetes: [{ id: 'p1', monedas: 1400, usd: 26.99 }], planes: [], monedaUsd: 0.02,
       metodos: { tarjeta: 'mercadopago', mercadopago: { publicKey: 'TEST-no-real-key', moneda: 'COP' }, paypal: true }, local: { 'monedas:p1': 108000 } };
@@ -28,7 +31,7 @@ const { servirRaiz, navegador } = require('./util');
     await p.goto(web.url + '/__checkout-test');
     const abrir = () => p.evaluate(() => window.UGPagos.pagar(document.getElementById('checkout'), { producto: 'monedas:p1', monedas: false, estado: { monedas: 0 } }));
     await abrir();
-    await p.getByLabel('Número de tarjeta de prueba').waitFor({ state: 'visible' });
+    try { await p.getByLabel('Número de tarjeta de prueba').waitFor({ state: 'visible' }); } catch (e) { console.error('Checkout:', await p.locator('#checkout').innerText(), 'MP:', await p.locator('.ugp-mp').getAttribute('data-mp-error')); throw e; }
     assert.equal(await p.getByText('PayPal simulado').isVisible(), true);
     await p.evaluate(() => { window.__mpFail = true; });
     await abrir();

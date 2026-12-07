@@ -35,6 +35,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Pruebas rápidas (npm test)
         run: npm test
+      - name: Retirada de temas y diseños obsoletos
+        run: node test/estilo-retirado.test.js
       - name: Regresión del perfil restaurado
         run: node test/perfil-regresiones.test.js
       - name: Dependencias de las pruebas reales
@@ -44,6 +46,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Checkout de tarjeta — CSP y recuperación (SDK simulado)
         run: node test/real/checkout-mp.js
+      - name: Mercado Pago — SDK real, catálogo público, sin cobros
+        run: node test/real/checkout-mp-sdk.js
       - name: Lurveta Blogs de extremo a extremo
         run: node test/real/blogs.js
       - name: Lurveta Blogs editorial (blogs independientes, notas, republicaciones, comunidad, formularios, dominios y ranking)
