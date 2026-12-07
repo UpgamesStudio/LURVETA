@@ -86,6 +86,10 @@ async function servidor(uri, extra = {}) {
     C.prueba('Ajustes del perfil tiene «Tipo de cuenta»', /Cuenta profesional/.test(await p.textContent('#lvb-menu-modo')));
     C.prueba('en Business aparece «Panel Business» en Ajustes', await p.$eval('#lvb-menu-panel', e => e.style.display !== 'none'));
     C.prueba('profesional: publicación y ganancias visibles', await p.isVisible('#pf-btn-publicar') && await p.isVisible('.pf-acceso:has-text("Ganancias")'));
+    const nueva = await fetch(S.url + '/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({usuario:'ana',password:'clave-de-prueba'})});
+    C.prueba('nuevo inicio de sesión restablece Personal y conserva espacio', nueva.ok && (await U.findOne({usuario:'ana'})).experiencia.modo === 'personal' && (await cli.db('upgames').collection('business_workspaces').findOne({duenoId:yo._id})).nombre === 'Estudio Ana');
+    await p.evaluate(() => window.LurvetaBusiness.releer());
+    C.prueba('al releer Personal se ocultan todas las herramientas profesionales', !(await p.isVisible('#pf-btn-publicar')) && !(await p.isVisible('.pf-acceso:has-text("Ganancias")')));
     await p.locator('#pf-btn-ajustes').click(); await p.locator('#lvb-menu').click();
     await p.check('input[value="personal"]');
     C.prueba('volver a Personal avisa que el espacio se conserva', /se conserva/.test(await p.textContent('#lvb-nota')));

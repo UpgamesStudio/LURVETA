@@ -53,7 +53,7 @@ const diag = (tipo, nombre, mensaje, contexto = '') => {
 };
 
 /* ══════════════ Estado global ══════════════ */
-let CFG = null;
+let CFG = null, profesional = false;
 let socket = null;
 let monedas = 0;
 const cleanup = [];
@@ -79,12 +79,12 @@ const medirTop = () => document.documentElement.style.setProperty('--top-h', doc
 medirTop(); window.addEventListener('resize', medirTop);
 /* Cabecera */
 $('btn-back').onclick = () => { if (Q.has('u') || Q.has('estudio')) location.href = './live.html'; else location.href = '/'; };
-$('btn-golive').onclick = () => { TOKEN ? (location.href = './live.html?estudio=1') : irLogin(); };
+$('btn-golive').onclick = () => { if (profesional) location.href = './live.html?estudio=1'; };
 if (TOKEN) { $('btn-coins').hidden = false; $('btn-coins').onclick = () => abrirMonedas(); refrescarMonedas(); }
 
 /* ══════════════ 1) Directorio ══════════════ */
 async function vistaDirectorio() {
-  $('btn-golive').hidden = false;
+  $('btn-golive').hidden = !profesional;
   document.title = 'En vivo · Lurveta';
   app.innerHTML = `
     <section class="dir-hero">
@@ -96,7 +96,7 @@ async function vistaDirectorio() {
       const { lives } = await api('/live/activos');
       const g = $('dir-grid'); if (!g) return;
       if (!lives.length) {
-        g.outerHTML = `<div class="empty glass" id="dir-grid"><div class="big">📡</div><h2>Nadie está transmitiendo ahora</h2><p>Sé el primero: comparte tu pantalla y juega en directo con tu comunidad.</p><button class="btn btn-live" onclick="document.getElementById('btn-golive').click()"><ion-icon name="radio"></ion-icon> Ir en vivo</button></div>`;
+        g.outerHTML = `<div class="empty glass" id="dir-grid"><div class="big">📡</div><h2>Nadie está transmitiendo ahora</h2><p>Sé el primero: comparte tu pantalla y juega en directo con tu comunidad.</p><button data-lv-prof class="btn btn-live" onclick="document.getElementById('btn-golive').click()"><ion-icon name="radio"></ion-icon> Ir en vivo</button></div>`;
         return;
       }
       if (g.className !== 'grid') g.outerHTML = '<div class="grid" id="dir-grid"></div>';
@@ -345,7 +345,7 @@ async function reproductorHLS(video, url, estado) {
 
 /* ══════════════ 2) Espectador ══════════════ */
 async function vistaEspectador(usuario) {
-  $('btn-golive').hidden = !TOKEN || usuario === ME;
+  $('btn-golive').hidden = !profesional || usuario === ME;
   app.innerHTML = `<div class="empty glass" style="margin-top:20px"><div class="spin" style="margin:0 auto 14px;width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:var(--live);animation:rot .9s linear infinite"></div><p>Cargando canal…</p></div>`;
   let canal;
   try { await cargarConfig(); canal = await api(`/live/canal/${encodeURIComponent(usuario)}`); }
@@ -1208,6 +1208,9 @@ async function abrirMonedas() {
 /* ══════════════ Arranque ══════════════ */
 (async () => {
   try {
+    if (TOKEN) { try { const e = await api('/business/me'); profesional = e.success === true && e.modo === 'business'; } catch (_) {} }
+    document.documentElement.dataset.experiencia = profesional ? 'business' : 'personal';
+    if (Q.has('estudio') && !profesional) { app.innerHTML = '<div class="empty glass" style="margin-top:20px"><h2>Cuenta profesional</h2><p>Activa la cuenta profesional desde Ajustes del perfil para iniciar una transmisión.</p><a class="btn btn-ghost" href="/public/biblioteca.html?tab=perfil">Ir a mi perfil</a></div>'; return; }
     if (Q.has('estudio')) await vistaEstudio();
     else if (Q.get('u')) await vistaEspectador(String(Q.get('u')).toLowerCase().slice(0, 20));
     else await vistaDirectorio();

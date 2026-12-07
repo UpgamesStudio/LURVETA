@@ -44,10 +44,6 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Checkout de tarjeta — CSP y recuperación (SDK simulado)
-        run: node test/real/checkout-mp.js
-      - name: Mercado Pago — SDK real, catálogo público, sin cobros
-        run: node test/real/checkout-mp-sdk.js
       - name: Lurveta Blogs de extremo a extremo
         run: node test/real/blogs.js
       - name: Lurveta Blogs editorial (blogs independientes, notas, republicaciones, comunidad, formularios, dominios y ranking)
@@ -68,6 +64,28 @@ jobs:
         run: node test/real/economia.js
       - name: Lurveta Academy (curso, sesiones, progreso y ejercicios)
         run: node test/real/academy.js
+
+  checkout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: test/real/package-lock.json
+      - name: Dependencias y navegador
+        id: browser
+        working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Checkout de tarjeta — CSP y recuperación (SDK simulado)
+        run: node test/real/checkout-mp.js
+      - name: Mercado Pago — SDK real, catálogo público, sin cobros
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node test/real/checkout-mp-sdk.js
 
   catalogo-produccion:
     if: ${{ !inputs.omitir-catalogo }}

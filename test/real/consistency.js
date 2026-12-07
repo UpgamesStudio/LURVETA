@@ -12,6 +12,7 @@ const cases=[
  {name:'legal',route:'/public/terminos_condiciones.html'}
 ];
 function fixtures(path,balance){
+ if(path==='/business/me')return {success:true,modo:'business',rev:1,workspace:{id:'ws_demo'},espacios:[],invitaciones:0};
  if(path==='/monedas/saldo')return {success:true,monedas:balance,upcoins:{total:balance}};
  if(path==='/live/activos')return {success:true,lives:[{creador:'demo',titulo:'Explorando nuevos mundos',avatar:media,categoria:'Gaming',espectadores:7,inicio:date}]};
  if(path.startsWith('/live/canal/'))return {success:true};
