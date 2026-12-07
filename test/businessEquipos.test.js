@@ -260,9 +260,10 @@ const PIN = 'llave-de-prueba-business-2';
         assert.equal(await M.countDocuments({ workspaceId: ws, usuarioId: new ObjectId(await uid('adri')) }), 0, 'el nuevo dueño no queda como miembro');
         assert.equal((await llamar('olga', 'GET', '/business/me')).d.workspace, null, 'olga ya no es dueña');
         assert.equal((await llamar('olga', 'POST', `${W_}/plan/cancelar`)).d.code, 'SIN_PERMISO');
-        // quien ya tiene espacio no puede recibir otro
+        // quien ya tiene un espacio CON contenido no puede recibir otro (uno vacío ya no bloquea: hallazgo 21 de la Fase C)
         const mDev2 = (await llamar('adri', 'GET', `${W_}/miembros`)).d.miembros.find(x => x.usuario === 'dev');
         await llamar('dev', 'PATCH', '/business/me/experience', { modo: 'business' });
+        assert.equal((await llamar('dev', 'POST', '/business/me/proyectos', { nombre: 'Propio de dev' })).s, 201);
         assert.equal((await llamar('adri', 'POST', `${W_}/transferencia`, { a: mDev2.id, confirmar: 'Olga Labs' })).d.code, 'YA_TIENE_ESPACIO');
         console.log('  ✓ transferencia de propiedad: confirmación, solo el destinatario acepta, el anterior queda como admin');
 

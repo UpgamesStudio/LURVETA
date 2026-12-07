@@ -3273,8 +3273,11 @@ async function pfLoadHistorial() {
   const vidCont   = document.getElementById('pf-showVideos');
   const vidCount  = document.getElementById('pf-hist-vid-count');
   if(!cont || !pfUser) return;
+  // Hallazgo 32: en Personal la galería es profesional (oculta): solo se cuentan publicaciones y descargas del encabezado,
+  // sin pintar mosaicos ni descargar sus imágenes. Al pasar a Profesional, lurveta-business.js la carga.
+  const profesional = () => document.documentElement.dataset.experiencia === 'business';
   const skel = '<div class="pf2-grid">' + '<span class="pf2-tile pf2-skel"></span>'.repeat(6) + '</div>';
-  cont.innerHTML = skel; if (vidCont) vidCont.innerHTML = skel;
+  if (profesional()) { cont.innerHTML = skel; if (vidCont) vidCont.innerHTML = skel; }
   try {
     const token = LS.get('token');
     const res = await fetch(`${PF_API}/items/user/${encodeURIComponent(pfUser)}`, {
@@ -3288,6 +3291,8 @@ async function pfLoadHistorial() {
     if (up) up.textContent = _pfMisItems.filter(i => i.status === 'aprobado').length;
     const dlEl = document.getElementById('pf-stat-downloads');
     if (dlEl) dlEl.textContent = (typeof pfFmt === 'function' ? pfFmt : String)(_pfMisItems.filter(i => i.category !== 'Video').reduce((a, i) => a + (i.descargasEfectivas || 0), 0));
+    window.pfHistorialPendiente = !profesional();
+    if (window.pfHistorialPendiente) { cont.innerHTML = ''; if (vidCont) vidCont.innerHTML = ''; return; }
 
     const idx = it => _pfMisItems.indexOf(it);
     const juegos = _pfMisItems.filter(i => i.category !== 'Video');

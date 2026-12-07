@@ -30,12 +30,29 @@ services.push(['gains','Ganancias','/public/biblioteca.html?lv=ganancias','M3 20
 for(const [id,label,url,path] of services){const a=make('a');if(['blogs','publish','gains','payments'].includes(id))a.dataset.lvProf='';a.href=url;a.append(icon(path),make('span','',label));if(id===page&&id!=='profile')a.setAttribute('aria-current','page');grid.append(a)}
 dialog.append(head,grid);document.body.append(dialog);
 // El centro de servicios de otras páginas consulta la experiencia vigente; no concede permisos.
+// Hallazgos 15/16: solo cuenta la última respuesta, un fallo de red no rebaja la experiencia y cada cambio se avisa
+// con «lv:experiencia» ({modo}) para que Blogs y Live lo reflejen. Se relee al volver a la pestaña, al cambiar la
+// experiencia en otra pestaña (canal lurveta-business) y al cambiar de cuenta.
+let consulta=0;
+const fijar=modo=>{const antes=document.documentElement.dataset.experiencia;document.documentElement.dataset.experiencia=modo;if(antes!==modo)window.dispatchEvent(new CustomEvent('lv:experiencia',{detail:{modo}}))};
 async function modoProfesional(){
- let token='';try{token=localStorage.getItem('token')||''}catch(_){}
- document.documentElement.dataset.experiencia='personal';if(!token)return;
- try{const api=['localhost','127.0.0.1'].includes(location.hostname)?location.origin:(window.UG_CONFIG?.API_URL||'https://api.lurveta.com');const r=await fetch(api+'/business/me',{cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},signal:AbortSignal.timeout(8000)});const d=await r.json();if(r.ok&&d.success===true&&d.modo==='business')document.documentElement.dataset.experiencia='business'}catch(_){}
+ if(window.LurvetaBusiness)return;   // esa página ya lleva su propio estado
+ const n=++consulta;let token='';try{token=localStorage.getItem('token')||''}catch(_){}
+ if(!token)return fijar('personal');
+ try{const api=['localhost','127.0.0.1'].includes(location.hostname)?location.origin:(window.UG_CONFIG?.API_URL||'https://api.lurveta.com');const r=await fetch(api+'/business/me',{cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},signal:AbortSignal.timeout(8000)});const d=await r.json().catch(()=>({}));if(n!==consulta)return;if(r.ok&&d.success===true)fijar(d.modo==='business'?'business':'personal');else if(r.status===401)fijar('personal')}catch(_){}
 }
+document.documentElement.dataset.experiencia ||= 'personal';
 void modoProfesional();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void modoProfesional()});
+try{if('BroadcastChannel' in window)new BroadcastChannel('lurveta-business').onmessage=()=>void modoProfesional()}catch(_){}
+window.addEventListener('storage',e=>{if(e.key==='token'||e.key==='user_admin')void modoProfesional()});
+// Aviso que no borra nada: la página queda detrás (inerte) hasta volver a la cuenta profesional o recargar.
+let avisoExp=null;
+window.lvAvisoExperiencia=(mostrar,texto)=>{
+ if(!mostrar){if(avisoExp?.open)avisoExp.close();return}
+ if(!avisoExp){avisoExp=make('dialog','lv-service-dialog lv-exp-aviso');avisoExp.setAttribute('aria-labelledby','lv-exp-titulo');const h=make('h2','','Tu cuenta está en modo Personal');h.id='lv-exp-titulo';const p=make('p','lv-exp-texto');const ir=make('a','lv-service-close','Ir a mi perfil');ir.href='/public/biblioteca.html?tab=perfil';const re=make('button','lv-service-close','Recargar');re.type='button';re.onclick=()=>location.reload();const acc=make('div','lv-service-head');acc.append(ir,re);avisoExp.append(h,p,acc);avisoExp.addEventListener('cancel',e=>e.preventDefault());document.body.append(avisoExp)}
+ avisoExp.querySelector('.lv-exp-texto').textContent=texto||'Cambiaste a la cuenta Personal en otra pestaña. Lo que tenías abierto sigue aquí: vuelve a la cuenta profesional para continuar.';
+ if(!avisoExp.open)typeof avisoExp.showModal==='function'?avisoExp.showModal():avisoExp.setAttribute('open','');
+};
 let modeButton=null;
 function mount(){const host=document.querySelector(hosts[page]);if(page==='blogs'){modeButton ||= document.querySelector('[data-lv-mode]');document.body.classList.toggle('lv-blog-panel',!!host)}if(host){if(launch.parentElement!==host)host.append(launch);if(page==='blogs'&&modeButton&&modeButton.parentElement!==host){modeButton.classList.remove('lv-mode-fallback');host.append(modeButton)}}else if(page==='blogs'){launch.remove();if(modeButton&&modeButton.parentElement!==document.body){modeButton.classList.add('lv-mode-fallback');document.body.append(modeButton)}}else if(!launch.isConnected){launch.classList.add('lv-service-dock');document.body.append(launch)}}
 document.addEventListener('DOMContentLoaded',mount,{once:true});

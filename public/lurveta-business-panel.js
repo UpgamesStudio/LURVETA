@@ -30,7 +30,22 @@
     'propiedad.rechazar': 'rechazó la propiedad del espacio', 'plan.suscribir': 'cambió el plan a', 'plan.cancelar': 'canceló la renovación del plan', 'plan.reanudar': 'reanudó el plan',
   };
   const MOVIMIENTOS = { alta: 'Alta', cambio: 'Cambio de plan', renovacion: 'Renovación', cancelacion: 'Cancelación', reanudacion: 'Reanudación', vencimiento: 'Vencimiento', asignacion: 'Asignado por Lurveta', revocacion: 'Retirado por Lurveta' };
-  let estado = null, seccion = 'resumen', wsId = null, ctx = null, stats = null, statsDias = 30, recibidas = null;
+  // stats: { clave: 'espacio|días', d } (hallazgo 07). statsDias: periodo elegido en Analítica; null = el del plan.
+  let estado = null, seccion = 'resumen', wsId = null, ctx = null, stats = null, statsDias = null, recibidas = null;
+
+  // Hallazgos 01/02: cambiar de espacio, de cuenta o cerrar sesión invalida lo pendiente (se aborta y su respuesta
+  // nunca resuelve), así nada del espacio anterior se pinta. Hallazgos 08/09: cada carga de vista toma un turno y
+  // solo pinta el último.
+  let gen = 0, corte = new AbortController(), vista = 0;
+  const NUNCA = new Promise(() => {});
+  function invalidar() { gen++; vista++; corte.abort(); corte = new AbortController(); }
+  async function api(ruta, opts = {}) {
+    const g = gen;
+    const r = await LB().api(ruta, (opts.method || 'GET') === 'GET' ? { ...opts, signal: corte.signal } : opts);
+    return g !== gen || r.obsoleta ? NUNCA : r;
+  }
+  const turno = () => { const v = ++vista; return () => v === vista; };
+  const vetados = new Set();   // hallazgo 14: espacios que respondieron 403/404; no se vuelven a elegir solos
 
   /** h('div', { class: 'x', onclick: f }, 'texto', otroNodo) — texto siempre como textContent */
   function h(tag, attrs, ...hijos) {
@@ -73,14 +88,16 @@
   }
   /** Petición que lanza el mensaje del servidor si falla. */
   async function pedir(ruta, opts) {
-    const r = await LB().api(ruta, opts);
+    const r = await api(ruta, opts);
     if (!r.ok) throw Object.assign(new Error(LB().mensaje(r)), { r });
     return r.d;
   }
 
   // ── Estados de entrada ──
   function sinSesion() {
-    tabs.hidden = true; sel.hidden = true;
+    // Sin sesión no queda nada de la cuenta anterior: ni el nombre del espacio ni el botón de su cuenta
+    tabs.hidden = true; sel.hidden = true; sel.replaceChildren();
+    document.getElementById('lvp-ws-nombre').textContent = ''; document.getElementById('lvp-cambiar').hidden = true;
     pintar(tarjeta('Inicia sesión para usar Lurveta Business', h('p', null, 'Business usa tu misma cuenta de Lurveta.'), h('a', { class: 'lvp-btn lvp-pri', href: '/login.html' }, 'Iniciar sesión')));
   }
   function noDisponible() {
@@ -105,20 +122,33 @@
       recibidas = null;
       // Aceptar abre el espacio aceptado: wsId tiene prioridad en elegirEspacio, así que dejarlo en el espacio
       // propio mostraba las pestañas de propietario en lugar de las del rol recibido.
-      if (d.espacio && okTexto) { wsId = d.espacio; try { sessionStorage.setItem('lvp_ws', d.espacio); } catch (_) {} }
+      if (d.espacio && okTexto) { wsId = d.espacio; vetados.delete(d.espacio); try { sessionStorage.setItem('lvp_ws', d.espacio); } catch (_) {} }
       LB().aplicar(d);
     };
-    return tarjeta('Invitaciones para ti',
+    // Hallazgos 25/26: la bandeja llega por páginas de 50; «Ver más» pide la siguiente de cada lista que tenga más
+    const sig = recibidas.siguiente || {};
+    const mas = (sig.invitaciones || sig.transferencias) && accion('Ver más', async () => {
+      const d = await pedir('/business/invitaciones?' + new URLSearchParams({ antes: sig.invitaciones || '', antesTra: sig.transferencias || '' }));
+      recibidas = {
+        invitaciones: [...recibidas.invitaciones, ...(sig.invitaciones ? d.invitaciones : [])],
+        transferencias: [...recibidas.transferencias, ...(sig.transferencias ? d.transferencias : [])],
+        siguiente: { invitaciones: sig.invitaciones ? d.siguiente.invitaciones : null, transferencias: sig.transferencias ? d.siguiente.transferencias : null },
+      };
+      caja.replaceWith(bandejaRecibidas() || '');
+    });
+    const caja = tarjeta('Invitaciones para ti',
       h('ul', { class: 'lvp-lista' },
         recibidas.invitaciones.map(i => h('li', { 'data-invitacion': i.id }, h('b', null, i.espacio.nombre), ` · ${rolNombre(i.rol)}`,
           h('small', null, `${i.invitadoPor ? '@' + i.invitadoPor + ' te invitó' : 'Invitación'} · vence el ${fecha(i.expira)}`),
           h('div', { class: 'lvp-acc' }, accion('Rechazar', responder(`/business/invitaciones/${i.id}/rechazar`)), accion('Aceptar', responder(`/business/invitaciones/${i.id}/aceptar`, true), { clase: 'lvp-btn lvp-pri' })))),
-        recibidas.transferencias.map(t => h('li', null, h('b', null, t.espacio.nombre), ' · Te ofrecen la propiedad',
+        recibidas.transferencias.map(t => h('li', { 'data-transferencia': t.espacio.id }, h('b', null, t.espacio.nombre), ' · Te ofrecen la propiedad',
           h('small', null, `${t.de ? '@' + t.de : 'El propietario'} quiere transferirte el espacio. Serás responsable de su plan y de eliminarlo si hace falta. Vence el ${fecha(t.expira)}.`),
-          h('div', { class: 'lvp-acc' }, accion('Rechazar', responder(`/business/transferencias/${t.espacio.id}/rechazar`)), accion('Aceptar la propiedad', responder(`/business/transferencias/${t.espacio.id}/aceptar`, true), { clase: 'lvp-btn lvp-pri' }))))));
+          h('div', { class: 'lvp-acc' }, accion('Rechazar', responder(`/business/transferencias/${t.espacio.id}/rechazar`)), accion('Aceptar la propiedad', responder(`/business/transferencias/${t.espacio.id}/aceptar`, true), { clase: 'lvp-btn lvp-pri' }))))),
+      mas);
+    return caja;
   }
   async function cargarRecibidas() {
-    const r = await LB().api('/business/invitaciones');
+    const r = await api('/business/invitaciones');
     recibidas = r.ok ? r.d : { invitaciones: [], transferencias: [] };
   }
 
@@ -126,7 +156,7 @@
   let firma = '';
   function elegirEspacio(e) {
     let guardado = null; try { guardado = sessionStorage.getItem('lvp_ws'); } catch (_) {}
-    const visibles = e.espacios.filter(x => x.estado !== 'suspendido' || x.rol === 'propietario');
+    const visibles = e.espacios.filter(x => (x.estado !== 'suspendido' || x.rol === 'propietario') && !vetados.has(x.id));
     const propio = e.workspace && e.modo === 'business' && e.workspace.estado === 'activo' ? e.workspace.id : null;
     return (visibles.find(x => x.id === wsId) || visibles.find(x => x.id === guardado) || visibles.find(x => x.id === propio) || visibles.find(x => x.rol !== 'propietario') || {}).id || null;
   }
@@ -143,6 +173,7 @@
       return;
     }
     firma = nueva;
+    invalidar();   // lo que cargaba con la estructura anterior ya no se pinta
     document.getElementById('lvp-cambiar').hidden = e.modo !== 'business';
     if (e.modo !== 'business') { ctx = null; wsId = null; recibidas = null; document.getElementById('lvp-ws-nombre').textContent = ''; pintarSelector(); return activar(estado); }
     await cargarRecibidas();
@@ -156,16 +187,29 @@
     sel.hidden = opciones.length < 2;
     sel.replaceChildren(...opciones.map(x => h('option', { value: x.id, selected: x.id === wsId }, `${x.nombre} · ${x.rol === 'propietario' ? 'Propietario' : rolNombre(x.rol)}`)));
   }
-  sel.addEventListener('change', () => { wsId = sel.value; try { sessionStorage.setItem('lvp_ws', wsId); } catch (_) {} stats = null; cargarCtx(); });
+  sel.addEventListener('change', () => { wsId = sel.value; vetados.delete(wsId); statsDias = null; try { sessionStorage.setItem('lvp_ws', wsId); } catch (_) {} cargarCtx(); });
 
   async function cargarCtx() {
+    invalidar();   // hallazgo 01: lo pendiente del espacio anterior no llega a pintarse
     pintar(cargando('Cargando el espacio…'));
-    const r = await LB().api(W());
+    const r = await api(W());
     if (!r.ok) {
-      if (r.status === 404 || r.status === 403) { firma = ''; recibidas = null; return LB().releer(); }   // perdiste el acceso: se relee la cuenta
+      // Hallazgo 14: un 403/404 ya no relee la cuenta en bucle. Suspendido se muestra tal cual; sin acceso, el
+      // espacio se descarta en esta página (y de la sesión) y se relee la cuenta una vez para elegir otro.
+      if (r.status === 403 && r.d.code === 'SUSPENDIDO') {
+        tabs.hidden = true;
+        return pintar(tarjeta('Este espacio está suspendido', h('p', null, LB().mensaje(r)), h('p', { class: 'lvp-tenue' }, 'Tu cuenta personal no se ve afectada.'),
+          estado.espacios.length > 1 ? h('p', null, 'Elige otro espacio en el selector.') : h('a', { class: 'lvp-btn', href: '/public/biblioteca.html' }, 'Volver a Lurveta')));
+      }
+      if (r.status === 404 || r.status === 403) {
+        vetados.add(wsId);
+        try { if (sessionStorage.getItem('lvp_ws') === wsId) sessionStorage.removeItem('lvp_ws'); } catch (_) {}
+        wsId = null; ctx = null; firma = ''; recibidas = null;
+        return LB().releer();
+      }
       return pintar(tarjeta('No pudimos cargar el espacio', aviso(LB().mensaje(r), 'error'), reintentar(cargarCtx)));
     }
-    ctx = r.d; stats = null;
+    ctx = r.d;
     document.getElementById('lvp-ws-nombre').textContent = `${ctx.workspace.nombre} · ${rolNombre(ctx.rol)}`;
     const propio = ctx.rol === 'propietario';
     if (propio && ctx.workspace.estado !== 'activo' && estado.modo !== 'business') return activar({ ...estado, workspace: ctx.workspace });
@@ -188,22 +232,24 @@
       : ctx.soloLectura ? aviso(ctx.workspace.estado === 'desactivado' ? 'Este espacio está en pausa: puedes consultarlo, pero no hacer cambios.' : 'Este espacio no está activo.', 'info') : null,
     transferenciaPendiente()];
 
+  /** Analítica del espacio para un periodo (null = el predeterminado del plan). Caché por espacio y periodo (hallazgo 07). */
   async function cargarStats(dias) {
-    if (!puede('analitica.ver')) return null;
-    if (stats && statsDias === dias) return stats;
-    const r = await LB().api(W('/analitica?dias=' + dias));
-    if (!r.ok) return null;
-    statsDias = dias; stats = r.d;
-    return stats;
+    if (!puede('analitica.ver')) return { ok: false, status: 403, d: {} };
+    const clave = `${wsId}|${dias || ''}`;
+    if (stats && stats.clave === clave) return { ok: true, d: stats.d };
+    const r = await api(W('/analitica' + (dias ? '?dias=' + dias : '')));
+    if (r.ok) stats = { clave, d: r.d };
+    return r;
   }
 
   // ── Resumen ──
   async function resumen() {
+    const vigente = turno();
     pintar(cargando('Cargando el resumen…'));
-    const [r, st] = await Promise.all([LB().api(W('/resumen')), cargarStats(30)]);
-    if (seccion !== 'resumen') return;
+    const [r, rs] = await Promise.all([api(W('/resumen')), cargarStats(null)]);
+    if (!vigente()) return;
     if (!r.ok) return pintar(tarjeta('Resumen', aviso(LB().mensaje(r), 'error'), reintentar(resumen)));
-    const d = r.d, p = d.publicaciones, t = st && st.totales;
+    const st = rs.ok ? rs.d : null, d = r.d, p = d.publicaciones, t = st && st.totales;
     const alertas = d.alertas.length
       ? h('ul', { class: 'lvp-lista' }, d.alertas.map(a => h('li', null, h('b', null, a.publicacion.titulo || 'Publicación'), ' — ',
           a.tipo === 'enlace_caido' ? 'el enlace está caído' : a.tipo === 'enlace_revision' ? 'el enlace está en revisión' : `${a.reportes} reporte(s) de la comunidad`)))
@@ -217,8 +263,8 @@
         kpi('Publicaciones', nf.format(p.total), `${p.aprobadas} aprobadas · ${p.pendientes} pendientes`),
         kpi('Descargas verificadas', nf.format(p.descargas), 'desde siempre'),
         kpi('Me gusta', nf.format(p.likes)),
-        puede('analitica.ver') && kpi('Vistas (30 días)', t ? nf.format(t.vistas) : ND),
-        st && st.ingresos && kpi('Ingresos (30 días)', usd.format(t.gananciaUsd), 'publicidad verificada')),
+        puede('analitica.ver') && kpi(st ? `Vistas (${st.dias} días)` : 'Vistas', t ? nf.format(t.vistas) : ND),
+        st && st.ingresos && kpi(`Ingresos (${st.dias} días)`, usd.format(t.gananciaUsd), 'publicidad verificada')),
       tarjeta('Alertas', alertas),
       tarjeta('Servicios', servicios));
   }
@@ -227,11 +273,13 @@
   // Listado paginado en el servidor: filtro, búsqueda, orden y página viven aquí; nunca se cargan todos.
   const listaP = { estado: 'activo', q: '', orden: 'reciente', pagina: 1 };
   async function proyectos() {
+    const vigente = turno();
     pintar(cargando('Cargando proyectos…'));
     const conPubs = puede('proyectos.crear') || puede('proyectos.editar');
     const qs = new URLSearchParams({ estado: listaP.estado, orden: listaP.orden, pagina: String(listaP.pagina), limite: '20', ...(listaP.q ? { q: listaP.q } : {}) });
-    const [r, st, pb] = await Promise.all([LB().api(W('/proyectos?' + qs)), cargarStats(statsDias), conPubs ? LB().api(W('/publicaciones')) : null]);
-    if (seccion !== 'proyectos') return;
+    const [r, rs, pb] = await Promise.all([api(W('/proyectos?' + qs)), cargarStats(statsDias), conPubs ? api(W('/publicaciones')) : null]);
+    if (!vigente()) return;
+    const st = rs.ok ? rs.d : null;
     if (!r.ok) return pintar(tarjeta('Proyectos', aviso(LB().mensaje(r), 'error'), reintentar(proyectos)));
     const pubs = (pb && pb.ok && pb.d.publicaciones) || [];
     const porId = new Map(((st && st.publicaciones) || pubs).map(x => [x.id, x]));
@@ -270,26 +318,30 @@
       p.descripcion && h('p', null, p.descripcion),
       h('div', { class: 'lvp-mini' },
         kpi('Publicaciones', nf.format(p.recursos.length)),
-        st && kpi(`Vistas (${statsDias} d)`, nf.format(suma('vistas'))),
-        st && kpi(`Descargas (${statsDias} d)`, nf.format(suma('descargas'))),
-        st && st.ingresos && kpi(`Ingresos (${statsDias} d)`, usd.format(suma('gananciaUsd')))),
+        st && kpi(`Vistas (${st.dias} d)`, nf.format(suma('vistas'))),
+        st && kpi(`Descargas (${st.dias} d)`, nf.format(suma('descargas'))),
+        st && st.ingresos && kpi(`Ingresos (${st.dias} d)`, usd.format(suma('gananciaUsd')))),
       recursos.length ? h('ul', { class: 'lvp-lista lvp-compacta' }, recursos.map(x => h('li', null, x.title || 'Sin título', x.totalDescargas != null && h('small', null, ` · ${nf.format(x.totalDescargas)} descargas`)))) : null,
       h('div', { class: 'lvp-acc' },
-        escribe('proyectos.editar') && h('button', { type: 'button', class: 'lvp-btn', onclick: () => cuerpo.replaceWith(h('div', { class: 'lvp-proyecto' }, formProyecto(p, pubs, async datos => editar(p, datos), () => proyectos()))) }, 'Editar'),
+        escribe('proyectos.editar') && h('button', { type: 'button', class: 'lvp-btn', onclick: () => cuerpo.replaceWith(h('div', { class: 'lvp-proyecto' }, formProyecto(p, pubs, async datos => editar(p, datos), () => proyectos(), porId))) }, 'Editar'),
         escribe('proyectos.archivar') && accion(p.estado === 'activo' ? 'Archivar' : 'Restaurar', () => editar(p, { estado: p.estado === 'activo' ? 'archivado' : 'activo' }))));
     return cuerpo;
   }
 
   async function editar(p, datos) {
-    const r = await LB().api(W('/proyectos/' + encodeURIComponent(p.id)), { method: 'PATCH', body: { rev: p.rev, ...datos } });
+    const r = await api(W('/proyectos/' + encodeURIComponent(p.id)), { method: 'PATCH', body: { rev: p.rev, ...datos } });
     if (r.status === 409 && r.d.code === 'CONFLICTO') { await proyectos(); throw new Error('El proyecto cambió en otra pestaña o dispositivo. Te mostramos la versión actual.'); }
     if (!r.ok) throw new Error(LB().mensaje(r));
     proyectos();
   }
 
-  function formProyecto(p, pubs, enviar, cancelar) {
+  function formProyecto(p, pubs, enviar, cancelar, porId) {
     const err = aviso('', 'error'); err.hidden = true;
     const elegidas = new Set(p ? p.recursos : []);
+    // Hallazgo 05: la lista trae las 300 publicaciones más recientes; las vinculadas que no están en ella se muestran
+    // igual (marcadas) para que guardar no las quite del proyecto.
+    const listadas = new Set(pubs.map(x => x.id));
+    pubs = [...(p ? p.recursos.filter(id => !listadas.has(id)).map(id => ({ id, title: (porId && porId.get(id) || {}).title || 'Publicación vinculada (no está entre las 300 más recientes)' })) : []), ...pubs];
     const f = h('form', { class: 'lvp-form' },
       h('label', null, 'Nombre', h('input', { name: 'nombre', required: true, maxlength: 80, value: p ? p.nombre : '' })),
       h('label', null, 'Descripción ', h('span', { class: 'lvp-tenue' }, '(opcional)'), h('textarea', { name: 'descripcion', maxlength: 500, rows: 2 })),
@@ -315,13 +367,17 @@
 
   // ── Analítica (datos del espacio; ingresos solo si tu rol los puede ver) ──
   async function analitica() {
+    const vigente = turno();
     pintar(cargando('Cargando analítica…'));
-    const r = await LB().api(W('/analitica?dias=' + statsDias));
-    if (seccion !== 'analitica') return;
-    const periodo = h('div', { class: 'lvp-seg', role: 'group', 'aria-label': 'Periodo' }, [7, 30, 90].map(d =>
-      h('button', { type: 'button', 'aria-pressed': String(d === statsDias), onclick: () => { stats = null; statsDias = d; analitica(); } }, `${d} días`)));
-    if (!r.ok) return pintar(h('div', { class: 'lvp-cab' }, h('h2', null, 'Analítica'), periodo), tarjeta(null, aviso(LB().mensaje(r), 'error'), reintentar(analitica)));
-    const st = stats = r.d, t = st.totales;
+    const r = await cargarStats(statsDias);
+    if (!vigente()) return;
+    // Un periodo elegido en otro espacio puede superar el plan de este: se vuelve al predeterminado
+    if (!r.ok && r.d.code === 'PLAN' && statsDias) { statsDias = null; return analitica(); }
+    if (!r.ok) return pintar(h('div', { class: 'lvp-cab' }, h('h2', null, 'Analítica')), tarjeta(null, aviso(LB().mensaje(r), 'error'), reintentar(analitica)));
+    const st = r.d, t = st.totales;
+    // Hallazgo 29: los periodos son los que ofrece el plan (hasta 365 días), no una lista fija
+    const periodo = h('div', { class: 'lvp-seg', role: 'group', 'aria-label': 'Periodo' }, (st.opciones || [st.dias]).map(d =>
+      h('button', { type: 'button', 'aria-pressed': String(d === st.dias), onclick: () => { statsDias = d; analitica(); } }, `${d} días`)));
     const max = Math.max(1, ...st.serie.map(x => x.d));
     const barras = h('div', { class: 'lvp-barras', role: 'img', 'aria-label': `Descargas por día en los últimos ${st.dias} días: ${nf.format(t.descargas)} en total` },
       st.serie.map(x => h('span', { style: `--h:${Math.round(x.d / max * 100)}%`, title: `${x.dia}: ${x.d} descargas · ${x.v} vistas` })));
@@ -341,10 +397,21 @@
   }
 
   // ── Equipo: miembros, invitaciones, equipos y roles ──
+  /** Hallazgo 19: todos los proyectos activos, de 100 en 100 (el máximo por petición). */
+  async function todosLosProyectos() {
+    const vistos = new Map();
+    for (let pagina = 1; ; pagina++) {
+      const r = await api(W(`/proyectos?estado=activo&orden=nombre&limite=100&pagina=${pagina}`));
+      if (!r.ok) return r;
+      for (const p of r.d.proyectos) vistos.set(p.id, p);
+      if (pagina >= (r.d.paginas || 1)) return { ok: true, d: { proyectos: [...vistos.values()] } };
+    }
+  }
   async function equipo() {
+    const vigente = turno();
     pintar(cargando('Cargando el equipo…'));
-    const [rm, re, rp] = await Promise.all([LB().api(W('/miembros')), LB().api(W('/equipos')), puede('equipos.gestionar') ? LB().api(W('/proyectos?estado=activo&orden=nombre&limite=100')) : null]);
-    if (seccion !== 'equipo') return;
+    const [rm, re, rp] = await Promise.all([api(W('/miembros')), api(W('/equipos')), puede('equipos.gestionar') ? todosLosProyectos() : null]);
+    if (!vigente()) return;
     if (!rm.ok || !re.ok) return pintar(tarjeta('Equipo', aviso(LB().mensaje(rm.ok ? re : rm), 'error'), reintentar(equipo)));
     const miembros = rm.d.miembros, activos = miembros.filter(m => m.estado === 'activo' && m.id !== 'propietario');
     const gestiona = escribe('miembros.gestionar');
@@ -357,7 +424,7 @@
       const rolSel = editable && m.estado === 'activo'
         ? h('select', { 'aria-label': `Rol de @${m.usuario}`, class: 'lvp-rol', onchange: async ev => {
             const s = ev.target; s.disabled = true;
-            const r = await LB().api(W('/miembros/' + m.id), { method: 'PATCH', body: { rol: s.value, rev: m.rev } });
+            const r = await api(W('/miembros/' + m.id), { method: 'PATCH', body: { rol: s.value, rev: m.rev } });
             s.disabled = false;
             if (!r.ok) { s.after(aviso(LB().mensaje(r), 'error')); s.value = m.rol; return; }
             equipo();
@@ -385,7 +452,7 @@
         ev.preventDefault();
         const b = invitar.querySelector('button[type=submit]'); if (b.disabled) return;
         b.disabled = true; err.hidden = true; ok.hidden = true;
-        const r = await LB().api(W('/miembros'), { method: 'POST', body: { usuario: invitar.usuario.value, rol: invitar.rol.value } });
+        const r = await api(W('/miembros'), { method: 'POST', body: { usuario: invitar.usuario.value, rol: invitar.rol.value } });
         b.disabled = false;
         if (!r.ok) { err.textContent = LB().mensaje(r); err.hidden = false; return; }
         equipo();
@@ -416,7 +483,7 @@
   function formEquipo(e, activos, proyectosWs) {
     const err = aviso('', 'error'); err.hidden = true;
     const enM = new Set(e ? e.miembros.map(m => m.id) : []), enP = new Set(e ? e.proyectos.map(p => p.id) : []);
-    // Los ya asignados se muestran siempre, aunque no estén entre los 100 listados: guardar no debe quitarlos
+    // Los ya asignados se muestran siempre (p. ej. archivados, que no se listan): guardar no debe quitarlos
     const vistos = new Set(proyectosWs.map(p => p.id));
     proyectosWs = [...(e ? e.proyectos.filter(p => !vistos.has(p.id)) : []), ...proyectosWs];
     const f = h('form', { class: 'lvp-form' },
@@ -436,7 +503,7 @@
       b.disabled = true; err.hidden = true;
       const marcados = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value);
       const body = { nombre: f.nombre.value, descripcion: f.descripcion.value, miembros: marcados('miembros'), proyectos: marcados('proyectos'), ...(e ? { rev: e.rev } : {}) };
-      const r = await LB().api(e ? W('/equipos/' + e.id) : W('/equipos'), { method: e ? 'PATCH' : 'POST', body });
+      const r = await api(e ? W('/equipos/' + e.id) : W('/equipos'), { method: e ? 'PATCH' : 'POST', body });
       b.disabled = false;
       if (!r.ok) { err.textContent = r.status === 409 && r.d.code === 'CONFLICTO' ? 'El equipo cambió en otra pestaña. Vuelve a abrirlo.' : LB().mensaje(r); err.hidden = false; return; }
       equipo();
@@ -455,9 +522,10 @@
 
   // ── Plan, consumo y facturación ──
   async function plan() {
+    const vigente = turno();
     pintar(cargando('Cargando el plan…'));
-    const [rp, rf] = await Promise.all([LB().api(W('/plan')), LB().api(W('/facturacion'))]);
-    if (seccion !== 'plan') return;
+    const [rp, rf] = await Promise.all([api(W('/plan')), api(W('/facturacion'))]);
+    if (!vigente()) return;
     if (!rp.ok) return pintar(tarjeta('Plan', aviso(LB().mensaje(rp), 'error'), reintentar(plan)));
     const { capacidades: c, planes, funciones } = rp.d, s = c.suscripcion;
     const gestiona = escribe('plan.gestionar');
@@ -485,20 +553,38 @@
       tarjeta('Facturación', rf.ok && rf.d.movimientos.length
         ? h('div', { class: 'lvp-tabla-envoltura' }, h('table', { class: 'lvp-tabla' },
             h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Fecha'), h('th', { scope: 'col' }, 'Movimiento'), h('th', { scope: 'col' }, 'Plan'), h('th', { scope: 'col' }, 'Importe'))),
-            h('tbody', null, rf.d.movimientos.map(m => h('tr', null, h('th', { scope: 'row' }, fecha(m.fecha)), h('td', null, MOVIMIENTOS[m.tipo] || m.tipo), h('td', null, m.plan), h('td', null, m.importe ? usd.format(m.importe) : 'Sin cobro'))))))
+            h('tbody', { id: 'lvp-movimientos' }, filasMov(rf.d.movimientos))), masMov(rf.d.movimientos))
         : h('p', { class: 'lvp-tenue' }, rf.ok ? 'Sin movimientos. No se ha cobrado nada.' : LB().mensaje(rf)),
         h('p', { class: 'lvp-tenue' }, 'Los cobros Business están desactivados hasta que se aprueben las condiciones comerciales. Tu saldo, tus UpCoins, tu Premium y Academy no cambian.')));
   }
 
+  const filasMov = ms => ms.map(m => h('tr', null, h('th', { scope: 'row' }, fecha(m.fecha)), h('td', null, MOVIMIENTOS[m.tipo] || m.tipo), h('td', null, m.plan), h('td', null, m.importe ? usd.format(m.importe) : 'Sin cobro')));
+  /** Hallazgo 27: la facturación llega por páginas de 50 con cursor «fecha|id». */
+  function masMov(ms) {
+    if (ms.length < 50) return null;
+    const v = vista;
+    const b = accion('Ver más movimientos', async () => {
+      const ult = ms[ms.length - 1];
+      const d = await pedir(W('/facturacion?antes=' + encodeURIComponent(`${ult.fecha}|${ult.id}`)));
+      const tb = main.querySelector('#lvp-movimientos'); if (!tb || v !== vista) return;
+      tb.append(...filasMov(d.movimientos));
+      b.replaceWith(masMov(d.movimientos) || '');
+    });
+    return b;
+  }
+
   // ── Actividad ──
   async function actividad(antes) {
+    const v = vista, vigente = antes ? () => v === vista : turno();   // «Ver más» vale mientras siga esta vista
     if (!antes) pintar(cargando('Cargando la actividad…'));
-    const r = await LB().api(W('/actividad' + (antes ? '?antes=' + encodeURIComponent(antes) : '')));
-    if (seccion !== 'actividad') return;
+    const r = await api(W('/actividad' + (antes ? '?antes=' + encodeURIComponent(antes) : '')));
+    if (!vigente()) return;
     if (!r.ok) return pintar(tarjeta('Actividad', aviso(LB().mensaje(r), 'error'), reintentar(() => actividad())));
     const items = r.d.actividad.map(a => h('li', null, h('b', null, a.actor ? '@' + a.actor : 'Alguien'), ' ', ACCIONES[a.accion] || a.accion, a.objetivo && a.objetivo.nombre ? ` «${a.objetivo.nombre}»` : '',
       h('small', null, fechaHora(a.fecha) + (a.detalle ? ' · ' + a.detalle : ''))));
-    const mas = r.d.actividad.length === 50 && accion('Ver más', async () => { mas.remove(); await actividad(r.d.actividad[49].fecha); });
+    // Hallazgo 28: cursor «fecha|id»; con la fecha sola se perdían entradas del mismo instante
+    const ult = r.d.actividad[49];
+    const mas = r.d.actividad.length === 50 && accion('Ver más', async () => { mas.remove(); await actividad(`${ult.fecha}|${ult.id}`); });
     if (antes) { const ul = main.querySelector('#lvp-actividad'); if (ul) { ul.append(...items); if (mas) ul.after(mas); } return; }
     pintar(...cabecera(), tarjeta('Actividad del espacio', items.length ? h('ul', { class: 'lvp-lista', id: 'lvp-actividad' }, items) : h('p', { class: 'lvp-tenue' }, 'Aún no hay actividad registrada.'), mas));
   }
@@ -512,6 +598,7 @@
   }
 
   async function espacio() {
+    const vigente = turno();
     const ws = ctx.workspace, propietario = ctx.rol === 'propietario';
     const bloques = [];
     if (escribe('espacio.editar')) {
@@ -529,7 +616,7 @@
         ev.preventDefault();
         const btn = f.querySelector('button[type=submit]'); if (btn.disabled) return;
         btn.disabled = true; err.hidden = true; okMsg.hidden = true;
-        const r = await LB().api(W(), { method: 'PATCH', body: { rev: ctx.workspace.rev, nombre: f.nombre.value, actividad: f.actividad.value, perfil: { descripcion: f.descripcion.value, sitioWeb: f.sitioWeb.value } } });
+        const r = await api(W(), { method: 'PATCH', body: { rev: ctx.workspace.rev, nombre: f.nombre.value, actividad: f.actividad.value, perfil: { descripcion: f.descripcion.value, sitioWeb: f.sitioWeb.value } } });
         btn.disabled = false;
         if (r.status === 409 && r.d.actual) {   // otra pestaña guardó antes: se muestra lo vigente
           ctx.workspace = r.d.actual; await espacio();
@@ -550,8 +637,8 @@
     }
 
     if (escribe('propiedad.transferir') && !ctx.transferencia) {
-      const rm = await LB().api(W('/miembros'));
-      if (seccion !== 'espacio') return;
+      const rm = await api(W('/miembros'));
+      if (!vigente()) return;
       const candidatos = rm.ok ? rm.d.miembros.filter(m => m.estado === 'activo' && m.id !== 'propietario') : [];
       if (candidatos.length) {
         const err = aviso('', 'error'); err.hidden = true;
@@ -563,7 +650,7 @@
         ft.addEventListener('submit', async ev => {
           ev.preventDefault();
           const b = ft.querySelector('button[type=submit]'); if (b.disabled) return; b.disabled = true; err.hidden = true;
-          const r = await LB().api(W('/transferencia'), { method: 'POST', body: { a: ft.a.value, confirmar: ft.confirmar.value } });
+          const r = await api(W('/transferencia'), { method: 'POST', body: { a: ft.a.value, confirmar: ft.confirmar.value } });
           b.disabled = false;
           if (!r.ok) { err.textContent = LB().mensaje(r); err.hidden = false; return; }
           await cargarCtx();
@@ -582,7 +669,7 @@
       borrar.addEventListener('submit', async ev => {
         ev.preventDefault();
         const btn = borrar.querySelector('button'); if (btn.disabled) return; btn.disabled = true;
-        const r = await LB().api('/business/me/workspace', { method: 'DELETE', body: { confirmar: confirmar.value } });
+        const r = await api('/business/me/workspace', { method: 'DELETE', body: { confirmar: confirmar.value } });
         btn.disabled = false;
         if (!r.ok) { errB.textContent = LB().mensaje(r); errB.hidden = false; return; }
         try { sessionStorage.removeItem('lvp_ws'); } catch (_) {}
@@ -599,11 +686,12 @@
           wsId = null; LB().aplicar(d);
         }, { clase: 'lvp-btn lvp-peligro', confirmar: `¿Salir de «${ws.nombre}»?` })));
     }
-    if (seccion === 'espacio') pintar(...cabecera(), ...bloques);
+    if (vigente()) pintar(...cabecera(), ...bloques);
   }
 
   // ── Seguridad: estado real de Shield Cloud (sin puntuaciones inventadas) ──
   function seguridad() {
+    turno();
     pintar(...cabecera(), tarjeta('Shield Cloud',
       h('p', null, h('span', { class: 'lvp-chip' }, 'No disponible'), ' Shield Cloud será el servicio de seguridad de Lurveta para tus proyectos. Todavía no protege ningún proyecto.'),
       h('p', null, 'Antes de abrirlo deben cumplirse estos requisitos:'),
@@ -616,12 +704,20 @@
   }
 
   // ── Arranque ──
+  // Hallazgo 31: cualquier error al volver a Personal se muestra (antes solo se atendía el 409)
   document.getElementById('lvp-cambiar').addEventListener('click', async ev => {
-    ev.target.disabled = true;
+    const b = ev.currentTarget;
+    if (b.disabled) return;
+    b.disabled = true;
+    const previo = document.getElementById('lvp-cambiar-error'); if (previo) previo.remove();
     const r = await LB().api('/business/me/experience', { method: 'PATCH', body: { modo: 'personal', rev: estado && estado.rev } });
-    ev.target.disabled = false;
-    if (r.ok) { LB().aplicar(r.d); location.href = '/public/biblioteca.html'; }
-    else if (r.status === 409 && r.d.actual) LB().aplicar(r.d.actual);
+    b.disabled = false;
+    if (r.obsoleta) return;
+    if (r.ok) { LB().aplicar(r.d); location.href = '/public/biblioteca.html'; return; }
+    if (r.status === 409 && r.d.actual) LB().aplicar(r.d.actual);
+    const e = aviso(r.status === 409 && r.d.actual ? 'Tu cuenta cambió en otra pestaña o dispositivo. Revisa el estado actual y vuelve a intentarlo.' : LB().mensaje(r), 'error');
+    e.id = 'lvp-cambiar-error';
+    main.prepend(e);
   });
 
   async function iniciar() {
@@ -629,12 +725,12 @@
     if (SECCIONES.some(([id]) => id === s)) seccion = s;
     let token = null; try { token = localStorage.getItem('token'); } catch (_) {}
     if (!token) return sinSesion();
-    const r = await LB().api('/business/me');
+    const r = await api('/business/me');
     if (r.status === 404 && r.d.code === 'NO_DISPONIBLE') return noDisponible();
     if (r.status === 401) return sinSesion();
     if (!r.ok || !('modo' in r.d)) return pintar(tarjeta('No pudimos cargar tu panel', aviso(LB().mensaje(r), 'error'), reintentar(iniciar)));
     // null: se cerró la sesión o cambió la cuenta en otra pestaña → nada del espacio anterior queda en pantalla
-    LB().alCambiar(e => { if (e) return alEstado(e); ctx = null; wsId = null; firma = ''; let t = null; try { t = localStorage.getItem('token'); } catch (_) {} if (t) location.reload(); else sinSesion(); });
+    LB().alCambiar(e => { if (e) return alEstado(e); invalidar(); ctx = null; wsId = null; firma = ''; let t = null; try { t = localStorage.getItem('token'); } catch (_) {} if (t) location.reload(); else sinSesion(); });
     LB().aplicar(r.d);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();

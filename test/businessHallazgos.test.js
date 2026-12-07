@@ -95,7 +95,7 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             assert.equal(await P.Movimiento.countDocuments({ workspaceId: w._id, tipo: 'cancelacion' }), 1, 'sin duplicados tras reintento');
             // Una operación rechazada no deja movimiento
             const antes = await P.Movimiento.countDocuments({ workspaceId: w._id });
-            await conflicto(P.reanudar({ ...w, _id: 'ws_' + '0'.repeat(24) }, 'x'), 'SIN_SUSCRIPCION');
+            await conflicto(P.reanudar({ ...w, _id: 'ws_' + '0'.repeat(24) }, 'x'), 'NO_ENCONTRADO');   // con cerco: el espacio no existe (Fase C, hallazgo 04)
             assert.equal(await P.Movimiento.countDocuments({ workspaceId: w._id }), antes);
             // Autoría administrativa: el espacio ve «Lurveta», el panel admin ve quién
             await P.asignar(w._id, 'gratis', { ...admin, motivo: 'Soporte', rev: (await P.registro(w._id)).rev });
@@ -322,6 +322,9 @@ const conflicto = async (p, code = 'CONFLICTO') => { try { await p; } catch (e) 
             const updW = B.Workspace.updateOne;
             B.Workspace.updateOne = async function (f, op, ...a) { const r = await updW.call(this, f, op, ...a); if (esCAS(f, op)) { delete B.Workspace.updateOne; throw Object.assign(new Error('conexión cerrada'), { name: 'MongoNetworkError' }); } return r; };
             try { await assert.rejects(E.responderTransferencia(x, w._id, true), /conexión cerrada/); } finally { delete B.Workspace.updateOne; }
+            // Fase C: el cambio de dueño va en una transacción (hallazgo 21), así que el corte la deshizo; el reintento la completa
+            assert.equal(String((await B.Workspace.findById(w._id).lean()).duenoId), String(d._id), '(d) el corte dentro de la transacción no deja nada a medias');
+            await E.responderTransferencia(x, w._id, true);
             await conflicto(E.responderTransferencia(x, w._id, true), 'NO_ENCONTRADO');
             E._reintentosLectura.clear();
             const cxd = await ctxDe(w, x);

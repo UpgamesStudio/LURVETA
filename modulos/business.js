@@ -43,6 +43,7 @@ const Workspace = mongoose.models.BusinessWorkspace || mongoose.model('BusinessW
     // Recuperación de una transferencia aceptada: se escribe en el MISMO update que el cambio de dueño (a = nuevo, de = anterior)
     transferenciaLimpieza: { a: mongoose.Schema.Types.ObjectId, de: mongoose.Schema.Types.ObjectId, fecha: Date },
     invitacionesDia: { dia: String, n: Number },   // límite diario atómico de invitaciones (día UTC AAAA-MM-DD)
+    cerco:     Number, // lo sube cada escritura transaccional del espacio (cerco()): serializa operaciones simultáneas
 }, { collection: 'business_workspaces', timestamps: true }));
 
 const Proyecto = mongoose.models.BusinessProyecto || mongoose.model('BusinessProyecto', new mongoose.Schema({
@@ -83,6 +84,33 @@ async function comprobarTransacciones() {
     const hello = await mongoose.connection.db.admin().command({ hello: 1 });
     if (!hello.setName && hello.msg !== 'isdbgrid') throw new ErrorNegocio(503, 'BUSINESS_BD_NO_ATOMICA', 'Esta operación Business requiere una base de datos con transacciones');
 }
+/**
+ * Cerco de una escritura (auditoría Fase C, hallazgos 03/04/06/10–13): dentro de la transacción, la operación toca el
+ * documento del espacio con una condición sobre su estado. Dos operaciones simultáneas sobre el mismo espacio (cambio
+ * de rol, revocación, pausa, eliminación, plan, alta) chocan en este documento: MongoDB aborta una y withTransaction
+ * la repite leyendo lo ya confirmado. No cambia `rev` (las ediciones del espacio con rev no se invalidan).
+ */
+const cerco = (wsId, filtro, session) => Workspace.findOneAndUpdate({ _id: wsId, ...filtro }, { $inc: { cerco: 1 } }, { session, new: true, timestamps: false }).lean();
+/** Por qué no pasó el cerco, con el mismo código que daría una petición nueva. */
+async function motivoCerco(wsId, session) {
+    const w = await Workspace.findById(wsId).select('estado transferenciaLimpieza').session(session || null).lean();
+    if (!w || w.estado === 'eliminando') return new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
+    if (w.estado === 'suspendido') return new ErrorNegocio(403, 'SUSPENDIDO', 'Este espacio Business está suspendido');
+    if (w.transferenciaLimpieza?.a) return new ErrorNegocio(409, 'TRANSFERENCIA_EN_CURSO', 'Estamos terminando la transferencia de propiedad de este espacio. Vuelve a intentarlo en unos segundos.');
+    return new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'El espacio está en pausa: solo lectura');
+}
+
+/**
+ * Cursor compuesto «fecha ISO|id» (hallazgos 25–28): dos registros con la misma fecha no se pierden ni se repiten
+ * entre páginas. Una fecha sola (clientes anteriores) sigue funcionando. `esId` valida el id antes de consultarlo.
+ */
+function filtroCursor(antes, campo, esId = x => /^[\w-]{1,40}$/.test(x)) {
+    if (typeof antes !== 'string' || antes.length > 80) return null;
+    const [f, id] = antes.split('|'), d = new Date(f);
+    if (isNaN(d)) return null;
+    return id && esId(id) ? { $or: [{ [campo]: { $lt: d } }, { [campo]: d, _id: { $lt: id } }] } : { [campo]: { $lt: d } };
+}
+
 async function transaccion(fn) {
     await comprobarTransacciones();
     const session = await mongoose.startSession();
@@ -124,7 +152,7 @@ async function deshacerAsegurar(info) {
 const deDueno = duenoId => Workspace.findOne({ duenoId, estado: { $ne: 'eliminando' } }).lean();
 
 /** Cambios del espacio con rev: si otra pestaña guardó antes, 409 con el estado actual. Solo con el espacio activo. */
-async function editarWorkspace(w, cambios) {
+async function editarWorkspace(w, cambios, session = null) {
     if (w.estado === 'suspendido') throw new ErrorNegocio(403, 'SUSPENDIDO', 'Tu espacio Business está suspendido');
     if (w.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'El espacio está en pausa: solo lectura');
     if (!Number.isInteger(cambios.rev)) throw new ErrorNegocio(400, 'REV', 'Falta la versión del espacio');
@@ -136,8 +164,8 @@ async function editarWorkspace(w, cambios) {
         if ('sitioWeb' in cambios.perfil) { const u = limpiarUrl(cambios.perfil.sitioWeb); if (u === null) throw new ErrorNegocio(400, 'SITIO', 'El sitio web debe ser una dirección https://'); set['perfil.sitioWeb'] = u; }
     }
     if (!Object.keys(set).length) return w;
-    const r = await Workspace.findOneAndUpdate({ _id: w._id, rev: cambios.rev, estado: 'activo' }, { $set: set, $inc: { rev: 1 } }, { new: true }).lean();
-    if (!r) throw Object.assign(new ErrorNegocio(409, 'CONFLICTO', 'Tu espacio cambió en otra pestaña o dispositivo. Revisa los datos actuales.'), { actual: vistaWs(await Workspace.findById(w._id).lean()) });
+    const r = await Workspace.findOneAndUpdate({ _id: w._id, rev: cambios.rev, estado: 'activo' }, { $set: set, $inc: { rev: 1 } }, { new: true, session }).lean();
+    if (!r) throw Object.assign(new ErrorNegocio(409, 'CONFLICTO', 'Tu espacio cambió en otra pestaña o dispositivo. Revisa los datos actuales.'), { actual: vistaWs(await Workspace.findById(w._id).session(session).lean()) });
     return r;
 }
 
@@ -200,40 +228,54 @@ async function reconciliar(Usuario, { lote = 500 } = {}) {
         { $match: { w: { $size: 0 } } }, { $limit: lote },
     ]);
     if (sueltos.length) n += (await Proyecto.deleteMany({ workspaceId: { $in: sueltos.map(x => x._id) } })).deletedCount || 0;
+    // Suscripciones sin espacio (hallazgo 04: un cambio de plan anterior al cerco pudo llegar tras la eliminación):
+    // se tratan como al eliminar el espacio, conservando la evidencia financiera.
+    const subsSueltas = await P.Suscripcion.aggregate([
+        { $lookup: { from: Workspace.collection.name, localField: 'workspaceId', foreignField: '_id', as: 'w' } },
+        { $match: { w: { $size: 0 } } }, { $project: { workspaceId: 1 } }, { $limit: lote },
+    ]);
+    for (const s of subsSueltas) { await P.alEliminarEspacio(s.workspaceId); n++; }
     return n;
 }
 
 // ── Proyectos ──
 /** Solo publicaciones del propio usuario (por nombre: Juego guarda `usuario`). Lo ajeno se descarta. */
-async function recursosPropios(Juego, usuario, ids) {
+async function recursosPropios(Juego, usuario, ids, session = null) {
     if (!Array.isArray(ids)) return [];
-    const validos = [...new Set(ids.map(String))].filter(x => mongoose.isValidObjectId(x)).slice(0, MAX_RECURSOS);
+    const validos = [...new Set(ids.map(String))].filter(x => mongoose.isValidObjectId(x));
+    // Hallazgo 05: antes se recortaba en silencio a 100 y un proyecto perdía publicaciones al guardar
+    if (validos.length > MAX_RECURSOS) throw new ErrorNegocio(400, 'RECURSOS', `Un proyecto admite hasta ${MAX_RECURSOS} publicaciones`);
     if (!validos.length) return [];
-    return (await Juego.find({ _id: { $in: validos }, usuario }).select('_id').lean()).map(j => j._id);
+    return (await Juego.find({ _id: { $in: validos }, usuario }).select('_id').session(session).lean()).map(j => j._id);
 }
 
-async function crearProyecto(w, Juego, usuario, datos, creadoPor) {
+/** Con `session` (operación con cerco de businessEquipos.operar) se reserva y crea en ella; sin ella, en su propia transacción. */
+async function crearProyecto(w, Juego, usuario, datos, creadoPor, session = null) {
     if (w.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'Activa tu espacio Business para crear proyectos');
     const nombre = texto(datos.nombre, 80);
     if (!nombre) throw new ErrorNegocio(400, 'NOMBRE', 'Ponle un nombre al proyecto');
-    const recursos = await recursosPropios(Juego, usuario, datos.recursos);
     const P = require('./businessPlanes');
     // La reserva y el alta se confirman juntas, o ninguna. No queda una reserva temporal abandonada.
-    return P.altaAtomica(w, 'proyectos', async session => (await Proyecto.create([{ workspaceId: w._id, nombre, descripcion: texto(datos.descripcion, 500), recursos, creadoPor }], { session }))[0].toObject());
+    const alta = async s => {
+        const recursos = await recursosPropios(Juego, usuario, datos.recursos, s);
+        await P.reservar(w, 'proyectos', 1, { session: s });
+        return (await Proyecto.create([{ workspaceId: w._id, nombre, descripcion: texto(datos.descripcion, 500), recursos, creadoPor }], { session: s }))[0].toObject();
+    };
+    return session ? alta(session) : transaccion(alta);
 }
 
-async function editarProyecto(w, Juego, usuario, proyectoId, datos) {
+async function editarProyecto(w, Juego, usuario, proyectoId, datos, session = null) {
     if (w.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'El espacio está en pausa: sus proyectos son de solo lectura');
     if (!Number.isInteger(datos.rev)) throw new ErrorNegocio(400, 'REV', 'Falta la versión del proyecto');
     const set = {};
     if ('nombre' in datos) { const n = texto(datos.nombre, 80); if (!n) throw new ErrorNegocio(400, 'NOMBRE', 'Ponle un nombre al proyecto'); set.nombre = n; }
     if ('descripcion' in datos) set.descripcion = texto(datos.descripcion, 500);
-    if ('recursos' in datos) set.recursos = await recursosPropios(Juego, usuario, datos.recursos);
+    if ('recursos' in datos) set.recursos = await recursosPropios(Juego, usuario, datos.recursos, session);
     if ('estado' in datos) { if (!['activo', 'archivado'].includes(datos.estado)) throw new ErrorNegocio(400, 'ESTADO', 'Estado no válido'); set.estado = datos.estado; }
     const filtro = { _id: String(proyectoId), workspaceId: w._id };   // el espacio del dueño: un proyecto ajeno no existe para él
-    const r = await Proyecto.findOneAndUpdate({ ...filtro, rev: datos.rev }, { $set: set, $inc: { rev: 1 } }, { new: true }).lean();
+    const r = await Proyecto.findOneAndUpdate({ ...filtro, rev: datos.rev }, { $set: set, $inc: { rev: 1 } }, { new: true, session }).lean();
     if (r) return r;
-    const actual = await Proyecto.findOne(filtro).lean();
+    const actual = await Proyecto.findOne(filtro).session(session).lean();
     if (!actual) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Proyecto no encontrado');
     throw Object.assign(new ErrorNegocio(409, 'CONFLICTO', 'El proyecto cambió en otra pestaña o dispositivo'), { actual: vistaProyecto(actual) });
 }
@@ -335,7 +377,7 @@ async function moderar(wsId, accion, { motivo, por }) {
 
 module.exports = {
     estadoGlobal, listarAdmin, detalleAdmin, moderar,
-    Workspace, Proyecto, ErrorNegocio, comprobarTransacciones, transaccion, ACTIVIDADES, MAX_PROYECTOS, MAX_RECURSOS,
+    Workspace, Proyecto, ErrorNegocio, comprobarTransacciones, transaccion, cerco, motivoCerco, filtroCursor, ACTIVIDADES, MAX_PROYECTOS, MAX_RECURSOS,
     limpiarNombre, limpiarUrl, vistaWs, vistaProyecto, asegurarWorkspace, deshacerAsegurar, deDueno, editarWorkspace,
     marcarEliminacion, eliminarWorkspace, alEliminarCuentas, reconciliar, crearProyecto, editarProyecto, resumen,
 };

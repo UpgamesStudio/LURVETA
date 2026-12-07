@@ -119,9 +119,10 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         ok(res, await releer(u));
     }));
 
+    // Por páginas: ?antes=<cursor de invitaciones> · ?antesTra=<cursor de transferencias> (null = no hay más)
     app.get('/business/invitaciones', ...base, ruta('invitaciones', async (req, res, u) => {
-        const [invitaciones, transferencias] = await Promise.all([E.misInvitaciones(u), E.misTransferencias(u)]);
-        ok(res, { invitaciones, transferencias });
+        const [inv, tra] = await Promise.all([E.misInvitaciones(u, req.query.antes), E.misTransferencias(u, req.query.antesTra)]);
+        ok(res, { invitaciones: inv.lista, transferencias: tra.lista, siguiente: { invitaciones: inv.siguiente, transferencias: tra.siguiente } });
     }));
     for (const accion of ['aceptar', 'rechazar']) {
         app.post(`/business/invitaciones/:mbr/${accion}`, ...base, ruta(`invitacion-${accion}`, async (req, res, u) => {
@@ -140,12 +141,13 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         ok(res, await estado(ctx.u));
     }));
     async function editarEspacio(ctx, b) {
-        E.exigir(ctx, 'espacio.editar');
         const cambios = { rev: b.rev };
         for (const k of ['nombre', 'actividad', 'perfil']) if (k in b) cambios[k] = b[k];
-        const w = await B.editarWorkspace(ctx.w, cambios);
-        E.anotar(ctx, 'espacio.editar', { tipo: 'espacio', id: w._id, nombre: w.nombre }, Object.keys(cambios).filter(k => k !== 'rev').join(', '));
-        return w;
+        return E.operar(ctx, 'espacio.editar', async (c, session) => {
+            const w = await B.editarWorkspace(c.w, cambios, session);
+            await E.anotar(c, 'espacio.editar', { tipo: 'espacio', id: w._id, nombre: w.nombre }, Object.keys(cambios).filter(k => k !== 'rev').join(', '), session);
+            return w;
+        });
     }
 
     app.post('/business/me/workspace/desactivar', ...base, enWs('desactivar', async (req, res, ctx) => {
@@ -155,7 +157,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         await fijarModo(ctx.u, 'personal', req.body?.rev);   // primero el modo: un corte deja Personal con espacio activo (inofensivo)
         const pausa = await B.Workspace.updateOne({ _id: ctx.w._id, duenoId: ctx.u._id, rev: ctx.w.rev, 'transferenciaLimpieza.a': { $exists: false }, estado: { $in: ['activo', 'desactivado'] } }, { $set: { estado: 'desactivado' }, $inc: { rev: 1 } });
         if (!pausa.matchedCount) throw new B.ErrorNegocio(409, 'CONFLICTO', 'El espacio cambió mientras tanto. Recarga e inténtalo de nuevo.');
-        if (ctx.w.estado === 'activo') E.anotar(ctx, 'espacio.pausar', { tipo: 'espacio', id: ctx.w._id, nombre: ctx.w.nombre });
+        if (ctx.w.estado === 'activo') await E.anotar(ctx, 'espacio.pausar', { tipo: 'espacio', id: ctx.w._id, nombre: ctx.w.nombre });
         ok(res, await releer(ctx.u));
     }));
 
@@ -199,24 +201,30 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     }
 
     // Analítica del espacio: publicaciones del propietario. Los ingresos solo con permiso; el periodo, según el plan.
+    // Hallazgo 29: los periodos ofrecidos salen del límite del plan (7 a 365 días; stats_items conserva 400 días).
+    const PERIODOS = [7, 30, 90, 180, 365];
+    const periodosDe = lim => [...new Set([...PERIODOS.filter(d => d <= lim), lim])].sort((a, b) => a - b);
     app.get(`${ws}/analitica`, ...base, enWs('analitica', async (req, res, ctx) => {
         E.exigir(ctx, 'analitica.ver', { escritura: false });
         const { limites } = await P.capacidades(ctx.w);
-        const dias = [7, 30, 90].includes(parseInt(req.query.dias, 10)) ? parseInt(req.query.dias, 10) : 30;
-        if (dias > limites.analiticaDias) return err(res, 403, 'PLAN', `Tu plan incluye analítica de hasta ${limites.analiticaDias} días`);
+        const opciones = periodosDe(limites.analiticaDias), pedido = parseInt(req.query.dias, 10);
+        if (Number.isInteger(pedido) && pedido > limites.analiticaDias) return err(res, 403, 'PLAN', `Tu plan incluye analítica de hasta ${limites.analiticaDias} días`);
+        const dias = opciones.includes(pedido) ? pedido : opciones.includes(30) ? 30 : opciones[opciones.length - 1];
         const autor = await E.duenoUsuario(ctx.w), ingresos = ctx.puede('ingresos.ver');
-        const [st, items] = await Promise.all([
-            StatsItems.delAutor(autor, dias),
-            Juego.find({ usuario: autor }).select('title status descargasEfectivas likesCount').sort({ descargasEfectivas: -1 }).limit(300).lean(),
-        ]);
+        const st = await StatsItems.delAutor(autor, dias);
+        // Hallazgo 22: los totales salen de TODAS las publicaciones con actividad en el periodo, no de las 300 listadas;
+        // la lista incluye siempre las que tuvieron actividad, además de las más descargadas.
+        const conActividad = Object.keys(st.items).filter(id => /^[0-9a-f]{24}$/.test(id));
+        const items = await Juego.find({ usuario: autor, $or: [{ _id: { $in: conActividad } }, { _id: { $in: (await Juego.find({ usuario: autor }).select('_id').sort({ descargasEfectivas: -1 }).limit(300).lean()).map(j => j._id) } }] })
+            .select('title status descargasEfectivas likesCount').sort({ descargasEfectivas: -1 }).lean();
         const vacio = { v: 0, d: 0, a: 0, g: 0 };
         const publicaciones = items.map(j => {
             const x = st.items[String(j._id)] || vacio;
             return { id: String(j._id), title: j.title || '', status: j.status, totalDescargas: j.descargasEfectivas || 0, likes: j.likesCount || 0, vistas: x.v, descargas: x.d, apoyos: x.a, ...(ingresos ? { gananciaUsd: Math.round(x.g * 10000) / 10000 } : {}) };
         });
-        const totales = publicaciones.reduce((t, x) => ({ vistas: t.vistas + x.vistas, descargas: t.descargas + x.descargas, apoyos: t.apoyos + x.apoyos, gananciaUsd: t.gananciaUsd + (x.gananciaUsd || 0) }), { vistas: 0, descargas: 0, apoyos: 0, gananciaUsd: 0 });
+        const totales = Object.values(st.items).reduce((t, x) => ({ vistas: t.vistas + (x.v || 0), descargas: t.descargas + (x.d || 0), apoyos: t.apoyos + (x.a || 0), gananciaUsd: t.gananciaUsd + (x.g || 0) }), { vistas: 0, descargas: 0, apoyos: 0, gananciaUsd: 0 });
         totales.gananciaUsd = ingresos ? Math.round(totales.gananciaUsd * 10000) / 10000 : undefined;
-        ok(res, { dias, desde: st.desde, totales, serie: st.serie.map(s => ingresos ? s : { dia: s.dia, v: s.v, d: s.d }), publicaciones, ingresos });
+        ok(res, { dias, opciones, desde: st.desde, totales, serie: st.serie.map(s => ingresos ? s : { dia: s.dia, v: s.v, d: s.d }), publicaciones, ingresos });
     }));
 
     app.get(`${ws}/publicaciones`, ...base, enWs('publicaciones', async (req, res, ctx) => {
@@ -255,12 +263,15 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         const [capacidades, planes] = await Promise.all([P.capacidades(ctx.w), P.listarPlanes()]);
         ok(res, { capacidades, planes, cobros: P.cobrosHabilitados(), funciones: P.FUNCIONES });
     }));
-    const plan = { suscribir: (ctx, b) => P.suscribir(ctx.w, b.planId, '@' + ctx.u.usuario), cancelar: ctx => P.cancelar(ctx.w, '@' + ctx.u.usuario), reanudar: ctx => P.reanudar(ctx.w, '@' + ctx.u.usuario) };
+    // Cambio de plan, cerco del espacio e historial en una transacción (hallazgos 04 y 20); el movimiento se vuelca después
+    const plan = { suscribir: (c, b, session) => P.suscribir(c.w, b.planId, '@' + c.u.usuario, { session }), cancelar: (c, b, session) => P.cancelar(c.w, '@' + c.u.usuario, { session }), reanudar: (c, b, session) => P.reanudar(c.w, '@' + c.u.usuario, { session }) };
     for (const [accion, fn] of Object.entries(plan))
         app.post(`${ws}/plan/${accion}`, ...base, enWs(`plan-${accion}`, async (req, res, ctx) => {
-            E.exigir(ctx, 'plan.gestionar');
-            await fn(ctx, req.body || {});
-            E.anotar(ctx, `plan.${accion}`, { tipo: 'plan', nombre: accion === 'suscribir' ? String(req.body?.planId || '').slice(0, 30) : '' });
+            await E.operar(ctx, 'plan.gestionar', async (c, session) => {
+                await fn(c, req.body || {}, session);
+                await E.anotar(c, `plan.${accion}`, { tipo: 'plan', nombre: accion === 'suscribir' ? String(req.body?.planId || '').slice(0, 30) : '' }, '', session);
+            }, { escritura: accion !== 'cancelar' });
+            await P.volcarDe(ctx.w._id);
             ok(res, { capacidades: await P.capacidades(ctx.w) });
         }));
     app.get(`${ws}/facturacion`, ...base, enWs('facturacion', async (req, res, ctx) => {

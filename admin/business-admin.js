@@ -22,7 +22,7 @@
   document.head.appendChild(st);
 
   const $b = s => document.querySelector(s);
-  const B = { tab: 'espacios', q: '', estado: '', planes: null };
+  const B = { tab: 'espacios', q: '', estado: '', planes: null, turno: 0 };   // turno: solo pinta la última carga de la vista (hallazgo 23)
   const f = d => d ? new Date(d).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
   const ESTADOS = { activo: 'Activo', desactivado: 'En pausa', suspendido: 'Suspendido', eliminando: 'Eliminándose' };
   const ROLES = { admin: 'Administrador', desarrollador: 'Desarrollador', colaborador: 'Colaborador', analista: 'Analista', lector: 'Solo lectura' };
@@ -51,6 +51,7 @@
 
   // ── Espacios ──
   async function espacios(el, antes) {
+    const n = ++B.turno;
     if (!antes) el.innerHTML = `<div class="bz-f"><label>Buscar<input class="in" id="bzQ" placeholder="Nombre del espacio o @dueño" value="${esc(B.q)}"></label>
       <label>Estado<select class="in" id="bzE"><option value="">Todos</option>${Object.entries(ESTADOS).map(([k, t]) => `<option value="${k}"${B.estado === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <button class="btn sm" id="bzBuscar">Buscar</button></div><div class="card" style="padding:4px 6px;overflow-x:auto"><table class="bz-t"><thead><tr><th>Espacio</th><th>Dueño</th><th>Estado</th><th>Proyectos</th><th>Creado</th></tr></thead><tbody id="bzL"></tbody></table></div>
@@ -60,12 +61,13 @@
     try {
       const qs = new URLSearchParams({ q: B.q, estado: B.estado, ...(antes ? { antes } : {}) });
       const { espacios: xs } = await pedir('/admin/business/espacios?' + qs);
+      if (n !== B.turno) return;   // otra búsqueda, filtro o pestaña llegó después
       const filas = xs.map(w => `<tr data-ws="${esc(w.id)}"><td><b>${esc(w.nombre)}</b><br><small style="color:var(--tx2)">${esc(w.id)}</small></td><td>${w.dueno ? '@' + esc(w.dueno) : '—'}</td><td><span class="chip">${esc(ESTADOS[w.estado] || w.estado)}</span></td><td>${esc(w.proyectos)}</td><td>${esc(f(w.creado))}</td></tr>`).join('');
       const tb = $b('#bzL');
       if (antes) tb.insertAdjacentHTML('beforeend', filas); else tb.innerHTML = filas || '<tr><td colspan="5" style="color:var(--tx2)">Sin espacios con esos filtros.</td></tr>';
       tb.onclick = e => { const tr = e.target.closest('tr[data-ws]'); if (tr) detalle(tr.dataset.ws); };
       const mas = $b('#bzMas'); mas.hidden = xs.length < 50; mas.onclick = () => espacios(el, xs[xs.length - 1].id);
-    } catch (e) { $b('#bzL').innerHTML = `<tr><td colspan="5">${error(e)}</td></tr>`; }
+    } catch (e) { if (n === B.turno) $b('#bzL').innerHTML = `<tr><td colspan="5">${error(e)}</td></tr>`; }
   }
 
   async function detalle(ws) {
@@ -74,7 +76,9 @@
     let w;
     try { w = (await pedir('/admin/business/espacios/' + encodeURIComponent(ws))).espacio; }
     catch (e) { caja.innerHTML = error(e) + '<button class="btn" data-x>Cerrar</button>'; return; }
-    if (!B.planes && can('finanzas')) try { B.planes = (await pedir('/admin/business/planes')).planes; } catch (_) { B.planes = []; }
+    // Hallazgo 30: el catálogo se relee en cada detalle (otro admin pudo crear, retirar o editar planes)
+    if (can('finanzas')) try { B.planes = (await pedir('/admin/business/planes')).planes; } catch (_) { B.planes = B.planes || []; }
+    if (!d.isConnected) return;   // se cerró mientras cargaba
     const c = w.capacidades, s = c.suscripcion;
     const miembros = w.miembros.length ? w.miembros.map(m => `${esc(ROLES[m.rol] || m.rol)}${m.estado === 'invitado' ? ' (invitación)' : ''}: ${esc(m.n)}`).join(' · ') : 'Solo el propietario';
     caja.innerHTML = `<div class="bz-row"><h3 style="margin:0">${esc(w.nombre)}</h3><span class="chip">${esc(ESTADOS[w.estado] || w.estado)}</span><span class="bz-sp"></span><button class="btn sm" data-x>Cerrar</button></div>
@@ -122,9 +126,11 @@
 
   // ── Planes ──
   async function planes(el) {
+    const n = ++B.turno;
     el.innerHTML = '<div class="skel"></div>';
     let r;
-    try { r = await pedir('/admin/business/planes'); } catch (e) { el.innerHTML = error(e); return; }
+    try { r = await pedir('/admin/business/planes'); } catch (e) { if (n === B.turno) el.innerHTML = error(e); return; }
+    if (n !== B.turno) return;
     B.planes = r.planes;
     const edita = can('finanzas');
     const campos = (p, n) => `
@@ -155,7 +161,10 @@
       try {
         await pedir(p ? '/admin/business/planes/' + encodeURIComponent(id) : '/admin/business/planes', { method: p ? 'PATCH' : 'POST', body });
         toast(p ? 'Plan actualizado y auditado' : 'Plan creado y auditado', 'ok'); planes(el);
-      } catch (err) { fm.querySelector('[data-err]').innerHTML = error(err); b.disabled = false; }
+      } catch (err) {
+        if (err.code === 'CONFLICTO') { toast(err.message, 'err'); planes(el); return; }   // otro admin lo cambió: se muestra lo vigente
+        fm.querySelector('[data-err]').innerHTML = error(err); b.disabled = false;
+      }
     };
   }
 

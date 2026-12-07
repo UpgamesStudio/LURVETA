@@ -1444,6 +1444,15 @@ async function editor(tipo, id, modo) {
   // Reportar un blog sigue siendo público. El estudio de autor se abre solo desde la cuenta profesional.
   let profesional = false;
   try { const e = await api('/business/me'); profesional = e.success === true && e.modo === 'business'; } catch (_) {}
+  // Hallazgo 15: si la cuenta cambia en otra pestaña, el estudio lo refleja sin borrar lo que escribes (aviso encima);
+  // si se mostraba la puerta «Cuenta profesional» y ahora es profesional, se recarga para entrar.
+  const puerta = !profesional;
+  window.addEventListener('lv:experiencia', ev => {
+    const prof = ev.detail && ev.detail.modo === 'business';
+    // Se recarga solo si esta página también lo lee así: si su propia consulta falla, recargar no abriría nada (bucle)
+    if (puerta) { if (prof) api('/business/me').then(e => { if (e && e.modo === 'business') location.reload(); }).catch(() => {}); return; }
+    window.lvAvisoExperiencia?.(!prof);
+  });
   if (!profesional) { app.innerHTML = `<div class="portal">${LOGO}<div class="vacio" style="margin-top:40px"><h2>Cuenta profesional</h2><p>Activa tu cuenta profesional en Perfil → Ajustes → Cambiar cuenta para gestionar tus blogs. Tus publicaciones siguen guardadas.</p><a class="btn pri" href="/public/biblioteca.html?tab=perfil">Ir a mi perfil</a></div></div>`; return; }
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (_) {}
   try {

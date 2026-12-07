@@ -53,7 +53,7 @@ const diag = (tipo, nombre, mensaje, contexto = '') => {
 };
 
 /* ══════════════ Estado global ══════════════ */
-let CFG = null, profesional = false;
+let CFG = null, profesional = false, enAire = () => false;   // enAire: lo fija el estudio mientras transmite
 let socket = null;
 let monedas = 0;
 const cleanup = [];
@@ -675,6 +675,7 @@ async function vistaEstudio() {
   let camara = 'user';   // cámara frontal o trasera
   const espejo = () => { video.style.transform = fuente === 'camara' && camara === 'user' ? 'scaleX(-1)' : ''; };
   let stream = null, mezcla = null, liveId = null, enVivo = false, inicio = 0, ganado = 0, pico = 0, whip = null;
+  enAire = () => enVivo;
   const peers = new Map();   // espectador → { pc, cadena }
   const timers = [];
   let liberarPantalla = null;
@@ -1210,6 +1211,19 @@ async function abrirMonedas() {
   try {
     if (TOKEN) { try { const e = await api('/business/me'); profesional = e.success === true && e.modo === 'business'; } catch (_) {} }
     document.documentElement.dataset.experiencia = profesional ? 'business' : 'personal';
+    // Hallazgo 16: la experiencia se sigue al cambiarla en otra pestaña (lurveta-consistency.js avisa). Un live en
+    // curso nunca se corta: solo se avisa; el servidor decide si se puede iniciar otro.
+    const puerta = Q.has('estudio') && !profesional;
+    window.addEventListener('lv:experiencia', ev => {
+      const prof = ev.detail && ev.detail.modo === 'business';
+      if (prof === profesional) return;
+      profesional = prof;
+      if (!Q.has('estudio')) { $('btn-golive').hidden = !prof || String(Q.get('u') || '').toLowerCase().slice(0, 20) === ME; return; }
+      // Se recarga solo si esta página también lo lee así: si su propia consulta falla, recargar no abriría nada (bucle)
+      if (puerta) { if (prof) api('/business/me').then(e => { if (e.modo === 'business') location.reload(); }).catch(() => {}); return; }
+      if (enAire()) { if (!prof) toast('Tu cuenta pasó a Personal. Esta transmisión sigue; para iniciar otra vuelve a la cuenta profesional.', 6000); return; }
+      window.lvAvisoExperiencia?.(!prof);
+    });
     if (Q.has('estudio') && !profesional) { app.innerHTML = '<div class="empty glass" style="margin-top:20px"><h2>Cuenta profesional</h2><p>Activa la cuenta profesional desde Ajustes del perfil para iniciar una transmisión.</p><a class="btn btn-ghost" href="/public/biblioteca.html?tab=perfil">Ir a mi perfil</a></div>'; return; }
     if (Q.has('estudio')) await vistaEstudio();
     else if (Q.get('u')) await vistaEspectador(String(Q.get('u')).toLowerCase().slice(0, 20));

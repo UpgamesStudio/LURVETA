@@ -54,6 +54,8 @@ jobs:
         run: node test/real/admin.js
       - name: Lurveta Business · experiencia Personal/Business (servidor real, móvil y escritorio, claro y oscuro)
         run: node test/real/business.js
+      - name: Lurveta Business · Fase C en el navegador (respuestas cruzadas, sesión, paginación, Blogs/Live y service worker)
+        run: node test/real/businessFaseC.js
       - name: Shield H01 · sesión web en cookie HttpOnly (bandera encendida y apagada, CSRF, revocación)
         run: node test/real/sesion-web.js
       - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)

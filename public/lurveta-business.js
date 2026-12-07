@@ -22,12 +22,21 @@
   document.documentElement.dataset.experiencia = 'personal';
   const oyentes = new Set();
 
-  /** Petición a la API con la sesión común, tiempo límite y reintentos solo donde es seguro (GET). */
+  // Hallazgo 02: cada sesión tiene su generación. Cerrar sesión o cambiar de cuenta aborta lo pendiente y descarta
+  // cualquier respuesta que llegue después (`obsoleta`): nada de la cuenta anterior vuelve a pintarse.
+  let sesion = 0;
+  const enCurso = new Set();
+  const OBSOLETA = { ok: false, status: 0, obsoleta: true, d: {} };
+  /** Petición a la API con la sesión común, tiempo límite y reintentos solo donde es seguro (GET). `opts.signal` la cancela. */
   async function api(path, opts = {}) {
-    const metodo = opts.method || 'GET', t = tok();
+    const metodo = opts.method || 'GET', t = tok(), gen = sesion;
     const intentos = metodo === 'GET' ? 3 : 1;   // escribir dos veces no es seguro: un solo intento
     for (let i = 0; ; i++) {
+      if (gen !== sesion || (opts.signal && opts.signal.aborted)) return OBSOLETA;
       const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), 12000);
+      const cortar = () => ctl.abort();
+      enCurso.add(ctl);
+      if (opts.signal) opts.signal.addEventListener('abort', cortar, { once: true });
       try {
         const r = await fetch(API + path, {
           method: metodo, cache: 'no-store', signal: ctl.signal,
@@ -36,12 +45,14 @@
           body: opts.body ? JSON.stringify(opts.body) : undefined,
         });
         const d = await r.json().catch(() => ({}));
+        if (gen !== sesion) return OBSOLETA;
         if (r.status >= 500 && i + 1 < intentos) throw new Error('reintentar');
         return { ok: r.ok && d.success === true, status: r.status, d };
       } catch (e) {
+        if (gen !== sesion || (opts.signal && opts.signal.aborted)) return OBSOLETA;
         if (i + 1 >= intentos) return { ok: false, status: 0, d: { error: 'Sin conexión con Lurveta. Revisa tu red e inténtalo de nuevo.' } };
         await new Promise(r => setTimeout(r, 700 * (i + 1) + Math.random() * 300));
-      } finally { clearTimeout(reloj); }
+      } finally { clearTimeout(reloj); enCurso.delete(ctl); if (opts.signal) opts.signal.removeEventListener('abort', cortar); }
     }
   }
   const mensaje = r => r.status === 401 ? 'Tu sesión expiró: vuelve a iniciar sesión.' : (r.d && r.d.error) || 'No se pudo completar. Inténtalo de nuevo.';
@@ -70,6 +81,10 @@
   /** Única puerta para cambiar el estado: viene del servidor (aquí o en otra pestaña). */
   function aplicar(e, { difundir = false } = {}) {
     if (!e || !('modo' in e)) return;
+    // Hallazgo 17: la versión de la cuenta solo sube. Una respuesta con una versión anterior (un GET lento que salió
+    // antes de un cambio) no deshace lo que ya se sabe; la misma versión sí se aplica (trae espacios e invitaciones).
+    if (estado && (Number(e.rev) || 0) < estado.rev) return;
+    const eraBusiness = estado && estado.modo === 'business';
     estado = { modo: e.modo, rev: e.rev || 0, workspace: e.workspace || null, espacios: e.espacios || [], invitaciones: e.invitaciones || 0 };
     leidoEn = Date.now();
     document.documentElement.dataset.experiencia = estado.modo || 'personal';   // gancho de estilo; no es un permiso
@@ -86,6 +101,8 @@
       if (document.querySelector('#pf-tabs [data-lv-prof].active')) window.pfSwitchTab?.('colecciones');
     }
     if (estado.modo !== 'business' && document.querySelector('#economia-view .eco-sec.active[data-sec="creador"]')) window.ecoSec?.('inicio');
+    // Hallazgo 32: el perfil Personal no carga la galería profesional; se carga al pasar a la cuenta profesional
+    if (estado.modo === 'business' && !eraBusiness && window.pfHistorialPendiente) window.pfLoadHistorial?.();
     if (difundir && canal) try { canal.postMessage({ usuario: localStorage.getItem('user_admin'), estado }); } catch (_) {}
     if (dlg && dlg.open) {
       // Un estado que llega tarde no pisa la elección que la persona ya hizo en el diálogo
@@ -96,6 +113,7 @@
   }
   /** Sin sesión o con otra identidad: nada de la cuenta anterior queda en la página. */
   function reiniciar() {
+    sesion++; enCurso.forEach(c => c.abort()); enCurso.clear();
     estado = null; leidoEn = 0;
     document.documentElement.dataset.experiencia = 'personal';
     const panel = document.getElementById('lvb-menu-panel'); if (panel) panel.style.display = 'none';
@@ -193,6 +211,7 @@
     fase = 'guardando'; fallo = null; render();
     try {
       const r = await api('/business/me/experience', { method: 'PATCH', body: { modo, rev: estado.rev, nombre: f.nombre.value, actividad: f.actividad.value } });
+      if (r.obsoleta) return;   // la sesión cambió mientras tanto: reiniciar() ya cerró el diálogo
       if (r.ok) {
         aplicar(r.d, { difundir: true });   // la interfaz cambia solo con la respuesta del servidor
         fase = 'listo'; dlg.close();
@@ -208,6 +227,7 @@
         // Resultado incierto: se consulta al servidor y NO se reenvía el cambio
         fase = 'cargando';
         const v = await releer();
+        if (v.obsoleta) return;
         if (v.ok && estado && estado.modo === modo) { if (canal) aplicar(estado, { difundir: true }); fase = 'listo'; dlg.close(); return; }
         fase = v.ok ? 'listo' : 'error';
         fallo = v.ok ? { texto: 'No se pudo guardar: tu cuenta sigue como estaba. Vuelve a intentarlo.' } : { texto: 'No pudimos confirmar si se guardó. Revisa tu conexión y pulsa Reintentar.', reintentar: true };
@@ -260,7 +280,7 @@
     let r;
     try { r = await api('/business/me'); } finally { inicioEnCurso = false; }
     itemMenu(); // La opción no desaparece si el servidor está temporalmente indisponible.
-    if (usuario !== localStorage.getItem('user_admin')) return iniciar(true);   // respuesta de la sesión anterior: se descarta y se pide la actual
+    if (r.obsoleta || usuario !== localStorage.getItem('user_admin')) return iniciar(true);   // respuesta de la sesión anterior: se descarta y se pide la actual
     if (!r.ok || !('modo' in r.d)) return;
     aplicar(r.d);
   }

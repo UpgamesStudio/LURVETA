@@ -94,7 +94,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     C.prueba('9 · reactivar Profesional recupera el mismo espacio', e.d.modo === 'business' && e.d.workspace && e.d.workspace.id === wsId, JSON.stringify(e.d.workspace));
     await elegir(p, 'personal');   // la cuenta de prueba queda en Personal
     // Service Worker: nada de Business ni de sesión en las cachés
-    const cacheado = await p.evaluate(async () => { const urls = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) urls.push(r.url); return { sw: !!navigator.serviceWorker.controller, privadas: urls.filter(u => /\/business\/|\/auth\/|\/economia\//.test(u)) }; });
+    const cacheado = await p.evaluate(async () => { const urls = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) urls.push(r.url); return { sw: !!navigator.serviceWorker.controller, privadas: urls.filter(u => /\/business\/|\/auth\/|\/economia\//.test(u) && !/^\/auth\/users\/public$/.test(new URL(u).pathname)) }; });   // /auth/users/public es pública (API_PUBLICA del SW)
     C.prueba('Service Worker activo y sin respuestas de Business, sesión ni economía en caché', cacheado.sw && !cacheado.privadas.length, JSON.stringify(cacheado));
   } catch (err) { C.prueba('ejecución', false, err.stack); if (p) await foto(p, 'prod-error'); }
   // 10. Sin errores HTTP ni JavaScript relacionados
