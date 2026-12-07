@@ -33,7 +33,7 @@ async function servidor(uri, extra = {}) {
   const m = await MongoMemoryReplSet.create({ replSet: { count: 1 } }); const uri = m.getUri('upgames');
   const cli = await MongoClient.connect(m.getUri()); const U = cli.db('upgames').collection('usuarios');
   const pass = await bcrypt.hash('clave-de-prueba', 4);
-  for (const u of ['ana', 'beto', 'caro', 'dani', 'eva']) await U.insertOne({ usuario: u, email: `${u}@ejemplo.test`, password: pass, sesionVer: 0, emailVerificado: true, aceptoTerminos: true, saldo: 3, fecha: new Date(), createdAt: new Date() });
+  for (const u of ['ana', 'beto', 'caro', 'dani', 'eva', 'fran']) await U.insertOne({ usuario: u, email: `${u}@ejemplo.test`, password: pass, sesionVer: 0, emailVerificado: true, aceptoTerminos: true, saldo: 3, fecha: new Date(), createdAt: new Date() });
   const S = await servidor(uri);
   const b = await navegador();
   if (CAPT) fs.mkdirSync(CAPT, { recursive: true });
@@ -362,6 +362,38 @@ async function servidor(uri, extra = {}) {
       const betoU = await U.findOne({ usuario: 'beto' });
       C.prueba('ser miembro no cambia la experiencia ni el saldo de beto', betoU.experiencia?.modo === 'business' && betoU.saldo === 3);
       await ctx.close();
+    });
+    await tramo('Sesión en cookie HttpOnly (SHIELD_SESION_WEB=cookie) y dos pestañas', async () => {
+      const Ck = await servidor(uri, { SHIELD_SESION_WEB: 'cookie' });
+      try {
+        ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+        p = await ctx.newPage();
+        p.on('pageerror', e => errores.push(`fran: ${e.message}`));
+        await p.goto(Ck.url + '/login.html', { waitUntil: 'domcontentloaded' });
+        await p.fill('#user', 'fran'); await p.fill('#pass', 'clave-de-prueba');
+        await Promise.all([p.waitForURL(/biblioteca\.html/, { timeout: 20000 }), p.click('#btnAction')]);
+        const almacen = () => p.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie);
+        C.prueba('cookie: el login real deja solo el marcador, sin JWT en el navegador', /^cookie:[a-f0-9]{32}$/.test(await p.evaluate(() => localStorage.getItem('token')) || '') && !/eyJ[\w-]+\.[\w-]+\./.test(await almacen()));
+        await p.waitForSelector('#lvb-menu', { state: 'attached', timeout: 15000 });
+        await p.locator('#bottom-nav .nav-tab[data-tab="profile"]').click();
+        await p.locator('#pf-btn-ajustes').click(); await p.locator('#lvb-menu').click();
+        await p.waitForSelector('dialog.lvb-dlg[open]');
+        await p.check('input[value="business"]'); await p.click('.lvb-pri');
+        await p.waitForSelector('html[data-experiencia="business"]', { state: 'attached', timeout: 15000 });
+        const fran = await U.findOne({ usuario: 'fran' });
+        C.prueba('cookie: Profesional se guarda en el servidor y muestra las herramientas', fran.experiencia?.modo === 'business' && await p.isVisible('#pf-btn-publicar') && await p.isVisible('.pf-acceso:has-text("Ganancias")'));
+        const p2 = await ctx.newPage();
+        await p2.goto(Ck.url + '/public/business.html', { waitUntil: 'domcontentloaded' });
+        await p2.waitForSelector('.lvp-kpis', { timeout: 15000 });
+        C.prueba('cookie: el panel Business carga en otra pestaña con la misma sesión', /· Propietario$/.test(await p2.textContent('#lvp-ws-nombre')));
+        await p2.click('#lvp-cambiar');
+        await p2.waitForURL(/biblioteca\.html/);
+        await p.waitForSelector('html[data-experiencia="personal"]', { state: 'attached', timeout: 5000 }).catch(() => {});
+        const prof = await profVisibles(p);
+        C.prueba('cookie: volver a Personal desde el panel actualiza la otra pestaña sin recargar y conserva el espacio', (await U.findOne({ usuario: 'fran' })).experiencia.modo === 'personal' && !prof.length && !!(await cli.db('upgames').collection('business_workspaces').findOne({ duenoId: fran._id })), prof.join(' | '));
+        C.prueba('cookie: el saldo no cambió', (await U.findOne({ usuario: 'fran' })).saldo === 3);
+        await ctx.close();
+      } finally { Ck.cerrar(); }
     });
     await tramo('Bandera apagada', async () => {
       S.cerrar();

@@ -1,0 +1,39 @@
+# Verificación de la cuenta profesional en producción con una cuenta de prueba autorizada (sin 2FA).
+# Solo a mano: cambia la experiencia de esa cuenta y la deja en Personal. No compra ni publica.
+# Secretos del repositorio: LURVETA_PRUEBA_USUARIO y LURVETA_PRUEBA_CLAVE.
+name: Producción · cuenta profesional
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: test/real/package-lock.json
+      - name: Dependencias y navegador
+        working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Flujo real en producción (login, Profesional, panel, Personal, reactivar)
+        env:
+          LURVETA_PRUEBA_USUARIO: ${{ secrets.LURVETA_PRUEBA_USUARIO }}
+          LURVETA_PRUEBA_CLAVE: ${{ secrets.LURVETA_PRUEBA_CLAVE }}
+          CAPTURAS: capturas-produccion
+        run: node test/real/produccion-business.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-produccion
+          path: capturas-produccion/
+          if-no-files-found: ignore
