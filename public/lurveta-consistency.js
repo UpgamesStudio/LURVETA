@@ -39,7 +39,7 @@ async function modoProfesional(){
  if(window.LurvetaBusiness)return;   // esa página ya lleva su propio estado
  const n=++consulta;let token='';try{token=localStorage.getItem('token')||''}catch(_){}
  if(!token)return fijar('personal');
- try{const api=['localhost','127.0.0.1'].includes(location.hostname)?location.origin:(window.UG_CONFIG?.API_URL||'https://api.lurveta.com');const r=await fetch(api+'/business/me',{cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},signal:AbortSignal.timeout(8000)});const d=await r.json().catch(()=>({}));if(n!==consulta)return;if(r.ok&&d.success===true)fijar(d.modo==='business'?'business':'personal');else if(r.status===401)fijar('personal')}catch(_){}
+ try{const api=['localhost','127.0.0.1'].includes(location.hostname)?location.origin:(window.UG_CONFIG?.API_URL||'https://api.lurveta.com');const r=await fetch(api+'/business/me',{cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},signal:AbortSignal.timeout(8000)});const d=await r.json().catch(()=>({}));if(n!==consulta)return;if(r.ok&&d.success===true&&d.modo==='business')fijar('business');else if((r.ok&&d.success===true)||r.status===401)fijar('personal')}catch(_){}
 }
 document.documentElement.dataset.experiencia ||= 'personal';
 void modoProfesional();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void modoProfesional()});
