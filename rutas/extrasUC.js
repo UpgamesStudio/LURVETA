@@ -4,7 +4,7 @@
  *   GET  /extras/catalogo                 precios y catálogo vigentes (público)
  *   GET  /extras/mio                      lo que tengo: cosméticos, estilo equipado, misiones
  *   POST /extras/cosmetico                comprar un cosmético { id, clave }
- *   PUT  /extras/estilo                   equipar { marco, color, fondo, tarjeta, insignias[] }
+ *   PUT  /extras/estilo                   equipar { marco, color, fondo, insignias[] }
  *   POST /items/:id/apoyar                propina a una publicación { monto, clave }
  *   POST /items/:id/prioridad             revisión prioritaria { clave }
  *   GET  /misiones                        misiones de la semana
@@ -151,7 +151,8 @@ function registrar(app, deps) {
             const yo = await Usuario.findOne({ usuario: req.usuario }).select('cosmeticos').lean();
             const mios = new Set(yo?.cosmeticos || []);
             const estilo = {};
-            for (const tipo of ['marco', 'color', 'fondo', 'tarjeta']) {
+            if (req.body?.tarjeta) return err(res, 410, 'Los diseños de publicación fueron retirados');
+            for (const tipo of ['marco', 'color', 'fondo']) {
                 const v = req.body?.[tipo];
                 if (v === '' || v === null) { estilo[tipo] = ''; continue; }
                 if (v === undefined) continue;

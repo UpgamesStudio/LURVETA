@@ -249,7 +249,6 @@ function render(list, reset=true) {
   });
   out.appendChild(frag);
   initLazyVideos();
-  window.UGX?.estilizarTiles?.(out);
 }
 
 

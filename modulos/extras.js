@@ -1,7 +1,7 @@
 /**
  * Usos extra de los UpCoins: configuración editable desde el panel admin.
  *
- *   Estilo del perfil ... marcos de avatar, color del nombre, fondo, insignias y diseño de tarjeta (cosméticos)
+ *   Estilo del perfil ... marcos de avatar, color del nombre, fondo, e insignias (cosméticos)
  *   Super Chat .......... mensaje destacado y fijado en un live (el creador recibe 50 %)
  *   Apoyar .............. propina a una publicación (el creador recibe 50 %)
  *   Revisión prioritaria  la publicación pasa al frente de la cola; si no se revisa en 24 h se devuelve
@@ -64,28 +64,6 @@ const COSMETICOS = [
     { id: 'ins_mecenas', tipo: 'insignia', nombre: 'Mecenas', emoji: '🎁', precio: 0, soloMision: true },
     { id: 'ins_activo', tipo: 'insignia', nombre: 'Siempre activo', emoji: '⚡', precio: 0, soloMision: true },
     { id: 'ins_embajador', tipo: 'insignia', nombre: 'Embajador', emoji: '🤝', precio: 0, soloMision: true },   // 5 invitados verificados
-    // Diseño de tarjeta: así ven los demás las publicaciones de quien lo usa (explorar, favoritos, perfil).
-    // Los más caros piden verificación (verificadoNivel) y/o seguidores para comprarse; lo comprado se conserva.
-    { id: 'tj_carbono', tipo: 'tarjeta', nombre: 'Fibra de carbono', emoji: '🖤', precio: 150 },
-    { id: 'tj_neon', tipo: 'tarjeta', nombre: 'Neón', emoji: '💚', precio: 180 },
-    { id: 'tj_sakura', tipo: 'tarjeta', nombre: 'Sakura', emoji: '🌸', precio: 200 },
-    { id: 'tj_glaciar', tipo: 'tarjeta', nombre: 'Glaciar', emoji: '❄️', precio: 220 },
-    { id: 'tj_toxica', tipo: 'tarjeta', nombre: 'Tóxica', emoji: '☢️', precio: 250 },
-    { id: 'tj_abisal', tipo: 'tarjeta', nombre: 'Abisal', emoji: '🌊', precio: 300, req: { seguidores: 10 } },
-    { id: 'tj_infierno', tipo: 'tarjeta', nombre: 'Infierno', emoji: '🔥', precio: 350, req: { seguidores: 10 } },
-    { id: 'tj_matrix', tipo: 'tarjeta', nombre: 'Matrix', emoji: '💾', precio: 380, req: { seguidores: 25 } },
-    { id: 'tj_ciber', tipo: 'tarjeta', nombre: 'Ciberpunk', emoji: '👾', precio: 400, req: { seguidores: 25 } },
-    { id: 'tj_synth', tipo: 'tarjeta', nombre: 'Synthwave', emoji: '🌅', precio: 450, req: { verificado: 1 } },
-    { id: 'tj_arcade', tipo: 'tarjeta', nombre: 'Arcade retro', emoji: '🕹️', precio: 500, req: { verificado: 1 } },
-    { id: 'tj_tormenta', tipo: 'tarjeta', nombre: 'Tormenta', emoji: '⚡', precio: 550, req: { seguidores: 50 } },
-    { id: 'tj_holo', tipo: 'tarjeta', nombre: 'Holográfica', emoji: '🪩', precio: 650, req: { verificado: 1, seguidores: 50 } },
-    { id: 'tj_aurora', tipo: 'tarjeta', nombre: 'Aurora boreal', emoji: '🌠', precio: 750, req: { seguidores: 100 } },
-    { id: 'tj_oro', tipo: 'tarjeta', nombre: 'Oro puro', emoji: '👑', precio: 900, req: { verificado: 2 } },
-    { id: 'tj_galaxia', tipo: 'tarjeta', nombre: 'Galaxia', emoji: '🌌', precio: 1100, req: { verificado: 1, seguidores: 250 } },
-    { id: 'tj_dragon', tipo: 'tarjeta', nombre: 'Dragón', emoji: '🐉', precio: 1400, req: { verificado: 2, seguidores: 500 } },
-    { id: 'tj_diamante', tipo: 'tarjeta', nombre: 'Diamante', emoji: '💎', precio: 1700, req: { verificado: 3 } },
-    { id: 'tj_fenix', tipo: 'tarjeta', nombre: 'Fénix', emoji: '🐦‍🔥', precio: 2000, req: { verificado: 3, seguidores: 250 } },
-    { id: 'tj_leyenda', tipo: 'tarjeta', nombre: 'Leyenda', emoji: '🏆', precio: 2500, req: { verificado: 3, seguidores: 1000 } },
     // Exclusiva: cuentas creadas antes de FUNDADOR_HASTA. No se vende ni se gana después.
     { id: 'ins_fundador', tipo: 'insignia', nombre: 'Fundador', emoji: '🏛️', precio: 0, soloMision: true },
 ];

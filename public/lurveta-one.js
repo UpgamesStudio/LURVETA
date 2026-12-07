@@ -8,7 +8,6 @@
  const set=m=>{if(!valid(m))return;try{localStorage.setItem(key,m)}catch(_){}if(window.UGTema?.setModo)window.UGTema.setModo(m);else window.dispatchEvent(new CustomEvent('ug:modo',{detail:m}));paint(m)};
  paint(read());
  window.addEventListener('ug:modo',e=>{if(valid(e.detail))paint(e.detail)});
- window.addEventListener('ug:tema',()=>paint(get()));
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){const m=read();paint(m);window.dispatchEvent(new CustomEvent('ug:modo',{detail:m}))}});
  window.addEventListener('pageshow',()=>paint(read()));
  const mount=()=>{const body=document.body;if(!body)return;const p=body.dataset.lvPage;if(document.querySelector('[data-lv-mode]'))return;if(p==='library'){const menu=document.getElementById('pf-menu-aj');if(!menu)return;const item=document.createElement('button');item.type='button';item.className='lv-profile-mode';item.setAttribute('role','menuitem');item.dataset.lvMode='';item.setAttribute('data-lv-profile','');item.addEventListener('click',()=>set(get()==='claro'?'oscuro':'claro'));menu.insertBefore(item,menu.querySelector('.peligro'));paint(get());return;}

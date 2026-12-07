@@ -12,7 +12,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Math.floor(Number(n) || 0).toLocaleString('es-CO');
   const clave = () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  const TIPO_TXT = { tarjeta: '🃏 Tarjetas', marco: 'Marcos', color: 'Color del nombre', fondo: 'Fondos', insignia: 'Insignias' };
+  const TIPO_TXT = { marco: 'Marcos', color: 'Color del nombre', fondo: 'Fondos', insignia: 'Insignias' };
   // Lo que pide un diseño para comprarse (verificación / seguidores) y lo que te falta
   const reqTxt = r => [r?.verificado ? `✔ Verificado nv.${r.verificado}` : '', r?.seguidores ? `👥 ${fmt(r.seguidores)} seguidores` : ''].filter(Boolean).join(' · ');
   const faltaReq = (c, n = {}) => !!c.req && ((c.req.verificado || 0) > (n.verificado || 0) || (c.req.seguidores || 0) > (n.seguidores || 0));
@@ -220,6 +220,7 @@
       window.switchTab?.('profile'); setTimeout(() => window.pfOpenSettings('estilo'), 250); return;
     }
     await cargarMio(); if (!mio) return aviso('No se pudo cargar tu estilo', 'error');
+    if (tab !== 'pack' && !Object.prototype.hasOwnProperty.call(TIPO_TXT, tab)) tab = 'marco';
     if (tab === 'pack' && !(cfg.packs || []).length) tab = 'marco';
     const mios = new Set(mio.cosmeticos), est = mio.estilo || {};
     const av = document.getElementById('pf-avatar-img')?.getAttribute('src') || '';
@@ -228,7 +229,7 @@
     const prev = c => c.tipo === 'marco' ? `<div class="ugx-prev ugs-marco ugs-m-${esc(c.id)}">${esc(c.emoji)}</div>`
       : c.tipo === 'color' ? `<div class="ugx-prev-color ugs-c-${esc(c.id)}">@${esc(yo())}</div>`
       : c.tipo === 'fondo' ? `<div class="ugx-prev-fondo ugs-f-${esc(c.id)}"></div>`
-      : c.tipo === 'tarjeta' ? `<div class="ugx-prev-tj ugs-t ugs-t-${esc(c.id)}"><i class="ugs-tj-fx" aria-hidden="true"></i><span class="ugx-tj-img"></span><span class="ugx-tj-tit">Tu mod épico</span><span class="ugx-tj-u">@${esc(yo())}</span></div>` : `<div class="ugx-prev">${esc(c.emoji)}</div>`;
+      : `<div class="ugx-prev">${esc(c.emoji)}</div>`;
     const accion = c => !mios.has(c.id) && faltaReq(c, mio.nivel)
       ? `<button type="button" class="ugx-btn sec" disabled title="${esc(reqTxt(c.req))}">🔒 ${fmt(c.precio)}</button>`
       : mios.has(c.id)
@@ -239,7 +240,6 @@
       ${destino ? `<div class="pfx-saldo">Tu saldo: <b>🪙 ${fmt(mio.upcoins?.total)}</b> UpCoins <button type="button" class="ugx-btn sec" data-recargar>Recargar</button></div>` : ''}
       <div class="ugx-tabs">${(cfg.packs || []).length ? `<button type="button" class="ugx-tab ${tab === 'pack' ? 'on' : ''}" data-tab="pack">🎁 Packs</button>` : ''}${Object.entries(TIPO_TXT).map(([k, t]) => `<button type="button" class="ugx-tab ${k === tab ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
       ${tab === 'insignia' ? '<p class="ugx-sub">Muestra hasta 3 insignias junto a tu nombre. Algunas solo se ganan con misiones.</p>' : ''}
-      ${tab === 'tarjeta' ? `<p class="ugx-sub">Tus publicaciones se ven con este diseño para todos: en Explorar, en tu perfil público y al abrirlas. Los diseños top piden verificación o seguidores: hoy tienes ${mio.nivel?.verificado ? 'verificación nivel ' + mio.nivel.verificado : 'cuenta sin verificar'} y ${fmt(mio.nivel?.seguidores || 0)} seguidores.</p>` : ''}
       ${tab === 'pack' ? packsHTML(mios, est) : `<div class="ugx-grid">${lista.map(c => `<div class="ugx-card ${equipado(c) ? 'eq' : ''}">${prev(c)}<b>${esc(c.nombre)}</b><small>${mios.has(c.id) ? (equipado(c) ? 'En uso' : 'Tuyo') : c.soloMision ? 'De misión' : `${fmt(c.precio)} UpCoins`}</small>${c.req && !mios.has(c.id) ? `<small class="ugx-req ${faltaReq(c, mio.nivel) ? 'no' : 'si'}">${esc(reqTxt(c.req))}</small>` : ''}${accion(c)}</div>`).join('') || '<p class="ugx-sub">Nada por aquí todavía.</p>'}</div>`}`;
     const enlazar = b => {
       b.querySelectorAll('[data-pack]').forEach(x => x.onclick = async () => {
@@ -337,11 +337,9 @@
     card.dataset.u = u;
     card.className = card.className.replace(/\bugs-f-\S+\b|\bugs-autor-pro\b/g, '').trim();
     card.querySelector('.ugs-ins-autor')?.remove();
-    temaDetalle('');
     await cargarCfg();
     const t = (await tarjetas([u]))[u];
     if (card.dataset.u !== u) return;   // se abrió otra publicación mientras cargaba
-    temaDetalle(t?.estilo?.tarjeta);
     pintarAvatar(document.getElementById('ds-av-letter'), t);
     const nombre = document.getElementById('ds-author-name');
     if (nombre) { let n = nombre.querySelector('.an-n'); if (!n) { nombre.innerHTML = nombre.innerHTML.replace(/^@([^<\s]+)/, '<span class="an-n">@$1</span>'); n = nombre.querySelector('.an-n'); } aplicarEstilo(t?.estilo || {}, { nombre: n }); }
@@ -355,31 +353,6 @@
       ins.innerHTML = insigniasHTML(est.insignias) + (t.premium ? '<span class="ugs-ins"><span>⭐ Premium</span></span>' : '');
       card.querySelector('.author-info')?.appendChild(ins);
     }
-  }
-  // Tarjetas del feed: cada publicación toma el diseño que compró su autor (diseño fijo, sin animaciones)
-  const DISENO_OK = /^tj_[a-z]+$/;
-  function vestirTarjeta(el, tj) {
-    if (!el || !DISENO_OK.test(tj || '')) return;
-    el.className = el.className.replace(/\bugs-t-\S+/g, '').trim();
-    el.classList.add('ugs-t', 'ugs-t-' + tj); el.dataset.tj = tj;
-    if (!el.querySelector(':scope > .ugs-tj-fx')) el.insertAdjacentHTML('afterbegin', '<i class="ugs-tj-fx" aria-hidden="true"></i>');
-  }
-  async function estilizarTiles(raiz = document) {
-    const tiles = [...raiz.querySelectorAll('.game-tile[data-u]:not([data-tj])')]; if (!tiles.length) return;
-    tiles.forEach(t => t.dataset.tj = '');
-    for (let i = 0; i < tiles.length; i += 40) {
-      const parte = tiles.slice(i, i + 40), ts = await tarjetas(parte.map(t => t.dataset.u));
-      for (const t of parte) vestirTarjeta(t, ts[t.dataset.u]?.estilo?.tarjeta);
-    }
-  }
-  // El detalle de una publicación toma el diseño de su creador
-  function temaDetalle(tj) {
-    const sh = document.getElementById('detail-sheet'); if (!sh) return;
-    sh.className = sh.className.replace(/\bugs-(t-\S+|tema|vivo)\b/g, '').trim();
-    sh.querySelector('.sheet-media > .ugs-tj-fx')?.remove();
-    if (!DISENO_OK.test(tj || '')) return;
-    sh.classList.add('ugs-tema', 'ugs-t-' + tj);
-    sh.querySelector('.sheet-media')?.insertAdjacentHTML('beforeend', '<i class="ugs-tj-fx" aria-hidden="true"></i>');
   }
   async function estilizarComentarios(lista) {
     const filas = [...(lista?.querySelectorAll('.comment-item[data-u]') || [])]; if (!filas.length) return;
@@ -494,6 +467,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 
-  window.UGX = { hoja, cerrarHoja, api, aviso, estilizarTiles, vestirTarjeta, precio, activo, cargarCfg, cargarMio, hub, referidos, promoLive, tarjetas, estilizarComentarios, pintarAvatar, misiones, tienda, regalar, apoyar, apoyarBlog, alAbrirDetalle, prioridad, faltan, aplicarEstilo, insigniasHTML, clasesMarco,
+  window.UGX = { hoja, cerrarHoja, api, aviso, precio, activo, cargarCfg, cargarMio, hub, referidos, promoLive, tarjetas, estilizarComentarios, pintarAvatar, misiones, tienda, regalar, apoyar, apoyarBlog, alAbrirDetalle, prioridad, faltan, aplicarEstilo, insigniasHTML, clasesMarco,
     hoja, cerrarHoja, pagar, fiesta, get cfg() { return cfg; } };
 })();

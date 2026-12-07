@@ -793,7 +793,6 @@ function render(list, reset=true) {
   });
   out.appendChild(frag);
   initLazyVideos();
-  window.UGX?.estilizarTiles?.(out);
 }
 
 
@@ -2071,7 +2070,6 @@ async function renderFavs() {
     const items = ids.map(id => todosLosItems.find(i => i._id === id)).filter(Boolean).reverse();
     cont.innerHTML = `<div class="ugx-fav-cta"><b>❤️ ${ids.length} favorito${ids.length > 1 ? 's' : ''} guardado${ids.length > 1 ? 's' : ''} en este teléfono</b><span>Crea tu cuenta gratis y tenlos en todos tus dispositivos.</span><a href="${ugUrlLogin(true)}" class="btn-login-action">Crear cuenta gratis</a></div>`;
     items.forEach(it => cont.appendChild(createTile(it, false)));
-    window.UGX?.estilizarTiles?.(cont);
     return;
   }
   if(!user) {
@@ -4739,7 +4737,7 @@ function ugCerrarSesionLocal() {
   ['user_admin','token','RefreshToken','user_avatar','user_verified','user_rol',
    'upgames_items_cache','upgames_users_cache'].forEach(k => LS.remove(k));
   // Limpiar los datos de la cuenta en este navegador (se conservan las preferencias del dispositivo)
-  try { const keep = ['ug_vid', 'ug_tema', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'upgames_terms_v', 'ug_legal_inv'], g = {};
+  try { const keep = ['ug_vid', 'ug_modo', 'ug_mus_off', 'ug_mus_vol', 'ug_mus_ult', 'upgames_terms_v', 'ug_legal_inv'], g = {};
     // Solo se conserva la fecha de campaña vigente, con clave seudonimizada; nunca sesión ni datos financieros.
     const ahora = Date.now();
     for (let i = 0; i < localStorage.length; i++) {
