@@ -67,7 +67,7 @@ html[data-tema][data-lv-ui] body.lv-navigation-ready:is(.lv-home,[data-tab="new"
 }
 
 /* One visible search entry; the legacy input remains available to catalogue controllers. */
-html[data-tema][data-lv-ui] body.lv-navigation-ready #app-header .search-bar:not(.editorial-search){display:none!important}
+html[data-tema][data-lv-ui] body.lv-navigation-ready #app-header .search-bar:not(.editorial-search),html[data-tema][data-lv-ui] body.lv-navigation-ready #app-header #lv-library-search{display:none!important}
 html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header{box-sizing:border-box!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;min-height:60px!important;height:auto!important;padding:8px 10px!important}
 html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header .hdr-logo{min-width:0!important;max-width:130px!important;width:clamp(65px,22vw,130px)!important;flex:1 1 65px!important;margin-right:auto!important;background:url(icons/logo-lurveta.svg) left center/contain no-repeat!important;height:27px!important}
 html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header .hdr-logo>span{opacity:0!important;font-size:0!important}
