@@ -65,3 +65,17 @@ html[data-tema][data-lv-ui] body.lv-navigation-ready:is(.lv-home,[data-tab="new"
 html[data-tema][data-lv-ui] body.lv-navigation-ready:is(.lv-home,[data-tab="new"]) #app-header{padding-inline:6px!important;gap:4px!important}
 html[data-tema][data-lv-ui] body.lv-navigation-ready:is(.lv-home,[data-tab="new"]) #app-header :is(#lv-search-toggle,#lv-services-toggle){width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex-basis:34px!important}
 }
+
+/* One visible search entry; the legacy input remains available to catalogue controllers. */
+html[data-tema][data-lv-ui] body.lv-navigation-ready #app-header .search-bar:not(.editorial-search){display:none!important}
+html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header{box-sizing:border-box!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;min-height:60px!important;height:auto!important;padding:8px 10px!important}
+html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header .hdr-logo{min-width:0!important;max-width:130px!important;width:clamp(65px,22vw,130px)!important;flex:1 1 65px!important;margin-right:auto!important;background:url(icons/logo-lurveta.svg) left center/contain no-repeat!important;height:27px!important}
+html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header .hdr-logo>span{opacity:0!important;font-size:0!important}
+html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header #lv-search-toggle{display:none!important}
+html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header :is(#lv-global-search,#lv-services-toggle){display:grid!important;place-items:center;width:36px!important;min-width:36px!important;height:36px!important;flex:0 0 36px!important}
+html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header .hdr-actions{flex:0 0 auto!important;min-width:0!important;gap:4px!important}
+@media(max-width:440px){html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header .hdr-uc-txt small{display:none!important}html[data-tema][data-lv-ui] body.lv-navigation-ready[data-tab="economia"] #app-header #hdr-uc{min-width:0!important;padding:4px!important;gap:3px!important}}
+html[data-tema] #profile-view .lv-compact-access{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+html[data-tema] #profile-view .lv-compact-access :is(.pf-acceso,.lv-nav-action){min-width:0!important;min-height:48px!important;white-space:normal!important;text-align:center}
+@media(max-width:360px){html[data-tema] #profile-view .lv-compact-access :is(.pf-acceso,.lv-nav-action){flex-direction:column!important;gap:4px!important}}
+.lv-services-grid .lv-nav-action:first-child{border-color:var(--lv-border)}
