@@ -95,12 +95,18 @@ Necesitan rebase por parte de su autor; esta rama no los modifica.
 - Catálogo configurable (`business_planes`): plan `base` sembrado sin precio (proyectos 100, miembros 10, equipos 10,
   analítica 90 días; topes técnicos anti-abuso, no comerciales). Funciones: analítica avanzada, herramientas pro,
   Shield Cloud (siempre «no disponible»).
-- Suscripción por espacio: suscribir (solo planes sin precio), cancelar renovación, reanudar, vencimientos
+- Suscripción por espacio: suscribir (planes sin precio; los de pago, con Mercado Pago), cancelar renovación, reanudar, vencimientos
   (`procesarVencimientos`), asignación/revocación por Lurveta, historial de movimientos.
-- **Cobros desactivados**: `BUSINESS_BILLING_ENABLED` apagada; un plan con precio no puede activarse (409
-  `COBROS_DESACTIVADOS`) y, aun encendida, suscribir a uno con precio da 501 `PROVEEDOR_PENDIENTE`. No se conectó
-  PayPal ni otro proveedor: falta la decisión comercial. Precios, saldos, UpCoins, Premium y Academy sin cambios
-  (comprobado en `test/businessEquipos.test.js`).
+- **Cobros con Mercado Pago** (mismo motor que Premium y UpCoins, `rutas/tienda.js`): producto
+  `business:<espacio>:<plan>`. Solo el propietario (`plan.gestionar`) paga; el precio sale del plan activo en USD
+  configurado en el panel admin (`P.cotizar`, `GET /tienda/cotizar`) y viaja fijado en la referencia del pago. La
+  aprobación (respuesta directa o webhook firmado) aplica el pago una sola vez (`LiveTx` tipo `business` + `pagos.ref`
+  en la suscripción, en transacción con el cerco): alta, renovación (suma un periodo) o cambio de plan (el tiempo que
+  quedaba se convierte según lo pagado). Prepago sin renovación automática: vence en `fin`. Reembolso o contracargo:
+  retira el tiempo de ese pago (`P.revertirPago`, movimiento `reembolso` con importe negativo) y, si falla a medias,
+  `recuperarPlanes` lo termina. Requiere `BUSINESS_BILLING_ENABLED=1` y `BUSINESS_RETENCION_FACTURACION_DIAS`
+  (decisión jurídica, hallazgo 09); sin ellos, 409 `COBROS_DESACTIVADOS`. `plan/suscribir` con un plan de pago da
+  402 `PAGO_REQUERIDO` (se activa solo pagando). Pruebas: `test/businessPagos.test.js`.
 
 **Shield Cloud (preparación)**: `autorizarShieldCloud()` resuelve espacio, rol (`shield.gestionar`) y capacidad;
 no tiene ruta y devuelve `SERVICIO_NO_DISPONIBLE` mientras `SHIELD_CLOUD_OPERATIVO` sea `false`. No accede a

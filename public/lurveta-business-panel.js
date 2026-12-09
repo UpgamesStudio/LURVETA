@@ -29,7 +29,7 @@
     'propiedad.proponer': 'propuso transferir la propiedad a', 'propiedad.cancelar': 'canceló la transferencia de propiedad', 'propiedad.aceptar': 'aceptó la propiedad del espacio',
     'propiedad.rechazar': 'rechazó la propiedad del espacio', 'plan.suscribir': 'cambió el plan a', 'plan.cancelar': 'canceló la renovación del plan', 'plan.reanudar': 'reanudó el plan',
   };
-  const MOVIMIENTOS = { alta: 'Alta', cambio: 'Cambio de plan', renovacion: 'Renovación', cancelacion: 'Cancelación', reanudacion: 'Reanudación', vencimiento: 'Vencimiento', asignacion: 'Asignado por Lurveta', revocacion: 'Retirado por Lurveta' };
+  const MOVIMIENTOS = { alta: 'Alta', cambio: 'Cambio de plan', renovacion: 'Renovación', cancelacion: 'Cancelación', reanudacion: 'Reanudación', vencimiento: 'Vencimiento', asignacion: 'Asignado por Lurveta', revocacion: 'Retirado por Lurveta', reembolso: 'Reembolso' };
   // stats: { clave: 'espacio|días', d } (hallazgo 07). statsDias: periodo elegido en Analítica; null = el del plan.
   let estado = null, seccion = 'resumen', wsId = null, ctx = null, stats = null, statsDias = null, recibidas = null;
 
@@ -521,6 +521,20 @@
   }
 
   // ── Plan, consumo y facturación ──
+  // Los planes de pago se cobran con el checkout común de Lurveta (upgames-pagos.js → Mercado Pago), cargado al usarse
+  let pagosJs = null;
+  const cargarPagos = () => window.UGPagos ? Promise.resolve() : (pagosJs = pagosJs || new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = '/public/upgames-pagos.js?v=20261209b'; s.onload = ok; s.onerror = () => { pagosJs = null; ko(new Error('No se pudo cargar el pago. Revisa tu conexión.')); };
+    document.head.appendChild(s);
+  }));
+  /** Abre el checkout del plan `p` en `caja`; al aprobarse, el plan ya está activo en el servidor y se repinta. */
+  async function pagarPlan(p, caja) {
+    await cargarPagos();
+    caja.hidden = false;
+    caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    window.UGPagos.pagar(caja, { producto: `business:${wsId}:${p.id}`, alExito: () => setTimeout(plan, 1200) });
+  }
   async function plan() {
     const vigente = turno();
     pintar(cargando('Cargando el plan…'));
@@ -531,13 +545,18 @@
     const gestiona = escribe('plan.gestionar');
     const barra = (n, uso, lim) => h('div', { class: 'lvp-uso' }, h('div', { class: 'lvp-uso-cab' }, h('span', null, n), h('b', null, `${nf.format(uso)} de ${nf.format(lim)}`)),
       h('div', { class: 'lvp-uso-barra', role: 'progressbar', 'aria-label': n, 'aria-valuemin': '0', 'aria-valuemax': String(lim), 'aria-valuenow': String(uso) }, h('span', { style: `--p:${lim ? Math.min(100, Math.round(uso / lim * 100)) : 100}%` })));
-    const vigencia = s ? (s.estado === 'cancelada' ? `No se renovará. Vigente hasta el ${fecha(s.fin)}.` : s.fin ? `${s.renovacionAuto ? 'Se renueva' : 'Vence'} el ${fecha(s.fin)}.` : 'Sin vencimiento.') : 'Incluido con tu cuenta.';
+    const pagado = s && s.origen === 'proveedor';
+    const vigencia = pagado ? `Pagado hasta el ${fecha(s.fin)} · sin renovación automática.` : s ? (s.estado === 'cancelada' ? `No se renovará. Vigente hasta el ${fecha(s.fin)}.` : s.fin ? `${s.renovacionAuto ? 'Se renueva' : 'Vence'} el ${fecha(s.fin)}.` : 'Sin vencimiento.') : 'Incluido con tu cuenta.';
     const precio = p => p.precio ? `${p.precio.moneda === 'UC' ? nf.format(p.precio.importe) + ' UC' : usd.format(p.precio.importe)} / ${p.precio.periodo}` : 'Sin costo';
     const otros = planes.filter(p => p.id !== c.plan.id);
+    const actual = planes.find(p => p.id === c.plan.id);
+    const pagable = p => p.precio && p.precio.moneda === 'USD' && rp.d.cobros && gestiona && !(s && s.origen === 'admin');
+    const caja = h('section', { class: 'lvp-card lvp-pago', hidden: true, 'aria-label': 'Pago del plan' });
     pintar(...cabecera(),
-      tarjeta('Tu plan', h('p', null, h('b', null, c.plan.nombre), ' ', h('span', { class: 'lvp-chip' }, s && s.origen === 'admin' ? 'Asignado por Lurveta' : s ? 'Suscripción' : 'Base')),
+      tarjeta('Tu plan', h('p', null, h('b', null, c.plan.nombre), ' ', h('span', { class: 'lvp-chip' }, s && s.origen === 'admin' ? 'Asignado por Lurveta' : pagado ? 'Plan de pago' : s ? 'Suscripción' : 'Base')),
         h('p', { class: 'lvp-tenue' }, vigencia),
-        gestiona && s && s.origen !== 'admin' && h('div', { class: 'lvp-acc' },
+        pagado && actual && pagable(actual) && h('div', { class: 'lvp-acc' }, accion('Sumar un periodo', () => pagarPlan(actual, caja), { clase: 'lvp-btn lvp-pri' })),
+        gestiona && s && s.origen !== 'admin' && !pagado && h('div', { class: 'lvp-acc' },
           s.estado === 'activa' && accion('Cancelar renovación', async () => { await pedir(W('/plan/cancelar'), { method: 'POST' }); plan(); }, { confirmar: s.fin ? 'El plan seguirá hasta el fin del periodo y luego volverás al plan base.' : 'Volverás al plan base ahora.' }),
           s.estado === 'cancelada' && accion('Reanudar', async () => { await pedir(W('/plan/reanudar'), { method: 'POST' }); plan(); }, { clase: 'lvp-btn lvp-pri' }))),
       tarjeta('Consumo', barra('Proyectos', c.uso.proyectos, c.limites.proyectos), barra('Miembros e invitaciones', c.uso.miembros, c.limites.miembros), barra('Equipos', c.uso.equipos, c.limites.equipos),
@@ -548,14 +567,18 @@
         h('h3', null, p.nombre), p.descripcion && h('p', null, p.descripcion), h('p', null, h('b', null, precio(p))),
         h('p', { class: 'lvp-tenue' }, `${p.limites.proyectos} proyectos · ${p.limites.miembros} miembros · ${p.limites.equipos} equipos`),
         p.precio && !rp.d.cobros ? h('p', { class: 'lvp-tenue' }, 'Los planes de pago aún no están disponibles. No se cobra nada.')
+          : p.precio ? pagable(p) && h('div', { class: 'lvp-acc' }, accion('Pagar con tarjeta', () => pagarPlan(p, caja), { clase: 'lvp-btn lvp-pri' }))
+          : pagado ? h('p', { class: 'lvp-tenue' }, 'Disponible cuando termine tu periodo pagado.')
           : gestiona && !(s && s.origen === 'admin') && h('div', { class: 'lvp-acc' }, accion(p.id === 'base' ? 'Volver al plan base' : 'Cambiar a este plan', async () => { await pedir(W('/plan/suscribir'), { method: 'POST', body: { planId: p.id } }); plan(); }, { clase: 'lvp-btn lvp-pri' }))))))
         : null,
+      caja,
       tarjeta('Facturación', rf.ok && rf.d.movimientos.length
         ? h('div', { class: 'lvp-tabla-envoltura' }, h('table', { class: 'lvp-tabla' },
             h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Fecha'), h('th', { scope: 'col' }, 'Movimiento'), h('th', { scope: 'col' }, 'Plan'), h('th', { scope: 'col' }, 'Importe'))),
             h('tbody', { id: 'lvp-movimientos' }, filasMov(rf.d.movimientos))), masMov(rf.d.movimientos))
         : h('p', { class: 'lvp-tenue' }, rf.ok ? 'Sin movimientos. No se ha cobrado nada.' : LB().mensaje(rf)),
-        h('p', { class: 'lvp-tenue' }, 'Los cobros Business están desactivados hasta que se aprueben las condiciones comerciales. Tu saldo, tus UpCoins, tu Premium y Academy no cambian.')));
+        h('p', { class: 'lvp-tenue' }, rp.d.cobros ? 'Los planes de pago se cobran con tarjeta (Mercado Pago) por periodos, sin renovación automática. Tu saldo, tus UpCoins y tu Premium no cambian.'
+          : 'Los cobros Business están desactivados hasta que se aprueben las condiciones comerciales. Tu saldo, tus UpCoins, tu Premium y Academy no cambian.')));
   }
 
   const filasMov = ms => ms.map(m => h('tr', null, h('th', { scope: 'row' }, fecha(m.fecha)), h('td', null, MOVIMIENTOS[m.tipo] || m.tipo), h('td', null, m.plan), h('td', null, m.importe ? usd.format(m.importe) : 'Sin cobro')));

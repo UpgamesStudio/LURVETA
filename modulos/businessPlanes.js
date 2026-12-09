@@ -5,7 +5,9 @@
  *  - Las capacidades se resuelven SIEMPRE en el servidor a partir del espacio (su suscripción vigente o el plan
  *    base). La experiencia Personal/Business no autoriza nada; el navegador no envía plan ni límites.
  *  - Ningún precio es comercial hasta que el propietario lo apruebe: un plan con importe solo puede quedar en
- *    borrador mientras BUSINESS_BILLING_ENABLED no sea '1', y aun así no hay cobro conectado (409/501 explícitos).
+ *    borrador mientras los cobros no estén habilitados (cobrosHabilitados). Con ellos, un plan activo en USD se paga
+ *    con Mercado Pago, el mismo motor de Premium y UpCoins (rutas/tienda.js, producto business:<espacio>:<plan>):
+ *    prepago por periodos, sin renovación automática; cotizar/aplicarPago/revertirPago son su lado Business.
  *  - Nada aquí toca saldo, UpCoins, Premium ni pases. La función `academy` de un plan la consulta Academy
  *    (businessEquipos.academyDe); solo cuenta en una suscripción de pago o asignada por Lurveta, nunca en el base.
  *  - Límites atómicos: el contador `uso.<recurso>` del espacio se incrementa con un filtro condicional, así que dos
@@ -73,6 +75,10 @@ const Suscripcion = mongoose.models.BusinessSuscripcion || mongoose.model('Busin
     pendientes:     { type: [new mongoose.Schema({
         _id: String, tipo: String, planId: String, importe: Number, moneda: String, por: String, admin: String, detalle: String, fecha: Date,
     }, { _id: false })], default: [] },
+    // Pagos del proveedor (Mercado Pago, rutas/tienda.js) aplicados a esta suscripción: la ref única hace la
+    // entrega idempotente y guarda el tramo comprado, para revertir lo justo ante un reembolso o contracargo.
+    pagos:          { type: [new mongoose.Schema({ ref: String, planId: String, usd: Number, periodo: String, desde: Date, hasta: Date }, { _id: false })], default: undefined },
+    pagosRevertidos:{ type: [String], default: undefined },
     rev:            { type: Number, default: 0 },
 }, { collection: 'business_suscripciones', timestamps: true }));
 Suscripcion.schema.index({ estado: 1, fin: 1 });
@@ -81,7 +87,7 @@ Suscripcion.schema.index({ 'pendientes._id': 1 }, { sparse: true });
 // Historial de facturación: solo eventos reales. Sin cobros activos, `importe` es null o 0.
 const Movimiento = mongoose.models.BusinessMovimiento || mongoose.model('BusinessMovimiento', new mongoose.Schema({
     workspaceId: { type: String, required: true },
-    tipo:        { type: String, enum: ['alta', 'cambio', 'renovacion', 'cancelacion', 'reanudacion', 'vencimiento', 'asignacion', 'revocacion'], required: true },
+    tipo:        { type: String, enum: ['alta', 'cambio', 'renovacion', 'cancelacion', 'reanudacion', 'vencimiento', 'asignacion', 'revocacion', 'reembolso'], required: true },
     planId:      { type: String, required: true },
     importe:     { type: Number, default: null },
     moneda:      { type: String, default: '' },
@@ -405,10 +411,11 @@ async function suscribirEn(w, planId, por, session) {
     if (p._id === 'base') return cancelarEn(w, por, session);
     if (conPrecio(p)) {
         if (!cobrosHabilitados()) throw new ErrorNegocio(409, 'COBROS_DESACTIVADOS', 'Los planes de pago aún no están disponibles. No se ha cobrado nada.');
-        // shortcut: el cobro con Mercado Pago/PayPal no está conectado a Business; se conecta cuando haya precios aprobados.
-        throw new ErrorNegocio(501, 'PROVEEDOR_PENDIENTE', 'El cobro de planes Business todavía no está conectado. No se ha cobrado nada.');
+        // Un plan de pago se activa solo con el pago aprobado (rutas/tienda.js → aplicarPago), nunca desde aquí
+        throw new ErrorNegocio(402, 'PAGO_REQUERIDO', 'Este plan se activa al pagarlo con tarjeta. No se ha cobrado nada.');
     }
     const actual = await Suscripcion.findOne({ workspaceId: w._id }).session(session).lean();
+    if (actual?.origen === 'proveedor' && enVigor(actual)) throw prepago(actual);
     const fin = p.precio?.periodo ? sumarPeriodo(Date.now(), p.precio.periodo) : null;
     const datos = { planId: p._id, estado: 'activa', origen: 'propietario', inicio: new Date(), fin, renovacionAuto: true, motivo: '', prueba: false };
     const ev = evento(actual ? 'cambio' : 'alta', p._id, por, { importe: 0, moneda: p.precio?.moneda || '' });
@@ -430,6 +437,7 @@ async function cancelarEn(w, por, session) {
     const s = await Suscripcion.findOne({ workspaceId: w._id, estado: 'activa' }).session(session).lean();
     if (!s) throw new ErrorNegocio(409, 'SIN_SUSCRIPCION', 'Ya estás en el plan base');
     if (s.origen === 'admin') throw new ErrorNegocio(409, 'ASIGNADO', 'Tu plan lo asignó Lurveta; escríbenos a soporte para cambiarlo');
+    if (s.origen === 'proveedor' && enVigor(s)) throw prepago(s);
     const p = await Plan.findById(s.planId).session(session).lean();
     const fin = finEfectivo(s, p);   // un gratuito pasado de fecha pero renovado de hecho conserva su periodo en curso
     const set = fin && fin > new Date() ? { estado: 'cancelada', renovacionAuto: false, fin } : { estado: 'vencida', renovacionAuto: false, fin: new Date() };
@@ -442,6 +450,121 @@ async function reanudar(w, por, { session } = {}) {
         if (!s) throw new ErrorNegocio(409, 'SIN_SUSCRIPCION', 'No hay una suscripción cancelada que reanudar');
         if (!(await cambiar({ _id: s._id, rev: s.rev }, { estado: 'activa', renovacionAuto: true }, evento('reanudacion', s.planId, por), ses))) throw new ErrorNegocio(409, 'CONFLICTO', 'Tu plan cambió mientras tanto. Vuelve a intentarlo.');
     });
+}
+
+// ── Pagos del proveedor: Mercado Pago, el mismo motor de Premium y UpCoins (rutas/tienda.js) ──
+const MONEDA_PAGO = 'USD';
+const MAX_PAGOS = 100;
+const enVigor = (s, ahora = new Date()) => !!s && ['activa', 'cancelada'].includes(s.estado) && (!s.fin || s.fin > ahora);
+const prepago = s => new ErrorNegocio(409, 'PREPAGO', `Tu plan está pagado hasta el ${new Date(s.fin).toISOString().slice(0, 10)} y no se renueva solo. Al terminar vuelves al plan base.`);
+// Tiempo pagado: no lo pisa una asignación ni lo borra una revocación; se retira reembolsando el pago en Mercado Pago
+const prepagoAdmin = s => new ErrorNegocio(409, 'PREPAGO', `El espacio tiene tiempo pagado hasta el ${new Date(s.fin).toISOString().slice(0, 10)}. Reembolsa el pago en Mercado Pago (el plan se retira solo) o espera a que termine.`);
+const idEvento = (pre, ref) => `${pre}_${crypto.createHash('sha256').update(String(ref)).digest('hex').slice(0, 24)}`;
+/** USD por milisegundo del tramo pagado (para convertir tiempo entre planes de distinto precio). */
+const tasa = t => t && t.usd > 0 && t.hasta > t.desde ? t.usd / (new Date(t.hasta) - new Date(t.desde)) : 0;
+
+/**
+ * Precio de un periodo de `planId` para el espacio `w`: lo fija el servidor con el plan configurado en el panel admin.
+ * Solo planes activos con precio en USD, con los cobros habilitados y el espacio activo. Un plan que asignó Lurveta
+ * y sigue en vigor se cambia con soporte (no se vende encima).
+ */
+async function cotizar(w, planId) {
+    if (!cobrosHabilitados()) throw new ErrorNegocio(409, 'COBROS_DESACTIVADOS', 'Los planes de pago aún no están disponibles. No se ha cobrado nada.');
+    if (w.estado !== 'activo') throw new ErrorNegocio(409, 'ESPACIO_INACTIVO', 'El espacio no está activo');
+    const p = await Plan.findOne({ _id: String(planId || ''), estado: 'activo' }).lean();
+    if (!p || p._id === 'base') throw new ErrorNegocio(404, 'PLAN', 'Ese plan no está disponible');
+    if (!conPrecio(p)) throw new ErrorNegocio(409, 'SIN_PRECIO', 'Este plan no tiene costo: actívalo directamente');
+    if (p.precio.moneda !== MONEDA_PAGO) throw new ErrorNegocio(409, 'MONEDA', 'Este plan no se puede pagar con tarjeta');
+    const s = await Suscripcion.findOne({ workspaceId: w._id }).lean();
+    if (s?.origen === 'admin' && enVigor(s)) throw new ErrorNegocio(409, 'ASIGNADO', 'Tu plan actual lo asignó Lurveta; escríbenos a soporte para cambiarlo');
+    return { plan: p, usd: p.precio.importe, periodo: p.precio.periodo };
+}
+
+/**
+ * Aplica un pago aprobado (una sola vez por `ref`): un periodo del plan pagado, con su movimiento en el historial.
+ *  - Mismo plan pagado y en vigor: el periodo se suma al final (renovación anticipada).
+ *  - Otro plan pagado en vigor: lo que quedaba se convierte en tiempo del nuevo según lo pagado (no se pierde).
+ *  - Sin plan pagado (base, gratuito, vencido): empieza ahora.
+ * Con cerco del espacio (también pausado o suspendido: lo pagado se conserva) y control de versión; repetible.
+ */
+async function aplicarPago(wsId, { planId, ref, usd, por }) {
+    for (let intento = 0; intento < 8; intento++) {
+        const r = await enCerco(String(wsId), ['activo', 'desactivado', 'suspendido'], null, async session => {
+            const ahora = new Date();
+            const s = await Suscripcion.findOne({ workspaceId: String(wsId) }).session(session).lean();
+            const previo = s?.pagos?.find(x => x.ref === ref);
+            if (previo || s?.pagosRevertidos?.includes(ref)) return { repetida: true, ...previo };
+            const p = await Plan.findById(String(planId || '')).session(session).lean();
+            if (!p || p._id === 'base' || !conPrecio(p) || p.precio.moneda !== MONEDA_PAGO || !['activo', 'retirado'].includes(p.estado)) throw new ErrorNegocio(409, 'PLAN', 'El plan pagado ya no admite pagos');
+            const periodo = p.precio.periodo;
+            const pagado = s && s.origen === 'proveedor' && s.fin && enVigor(s, ahora) ? s : null;
+            let desde = ahora, tipo = s ? 'cambio' : 'alta';
+            if (pagado && pagado.planId === p._id) { desde = new Date(pagado.fin); tipo = 'renovacion'; }
+            else if (pagado) {
+                const nueva = usd / (sumarPeriodo(ahora, periodo) - ahora);
+                const anterior = tasa(pagado.pagos?.[pagado.pagos.length - 1]);
+                if (nueva > 0 && anterior > 0) desde = new Date(+ahora + Math.round((pagado.fin - ahora) * anterior / nueva));
+            }
+            const tramo = { ref, planId: p._id, usd, periodo, desde, hasta: sumarPeriodo(desde, periodo) };
+            const set = { planId: p._id, estado: 'activa', origen: 'proveedor', inicio: tipo === 'renovacion' ? pagado.inicio : ahora, fin: tramo.hasta, renovacionAuto: false, motivo: '', prueba: false };
+            const ev = { ...evento(tipo, p._id, por, { importe: usd, moneda: MONEDA_PAGO, detalle: `Pago con tarjeta (Mercado Pago) · 1 ${periodo}` }), _id: idEvento('pago', ref) };
+            if (s) {
+                const u = await Suscripcion.updateOne({ _id: s._id, rev: s.rev, 'pagos.ref': { $ne: ref } },
+                    { $set: set, $inc: { rev: 1 }, $push: { pendientes: ev, pagos: { $each: [tramo], $slice: -MAX_PAGOS } } }, { session });
+                if (!u.modifiedCount) return null;   // otro cambio llegó antes: se repite sobre lo confirmado
+            } else await Suscripcion.create([{ workspaceId: String(wsId), ...set, pagos: [tramo], pendientes: [ev] }], { session });
+            return { repetida: false, tipo, ...tramo };
+        }).catch(e => { if (e.code === 11000) return null; throw e; });
+        if (r) return r;
+    }
+    throw new Error('La suscripción cambió durante el pago; se reintentará');
+}
+
+/**
+ * Reembolso o contracargo de un pago: Mercado Pago devuelve el importe entero, así que se retira el periodo entero
+ * que ese pago compró (si el espacio cambió de plan después, su valor en tiempo del plan actual), venga del periodo
+ * en curso o de uno ya sumado. Si no queda tiempo, vence ya. El movimiento queda con importe negativo. Idempotente;
+ * un pago que nunca se aplicó no retira nada y ya no se podrá aplicar.
+ */
+/** Reembolso de un pago cuyo espacio ya se eliminó: no queda tiempo que retirar, pero el historial retenido lo registra. */
+async function reembolsoSinEspacio(wsId, ref, { usd, planId, motivo = '' }) {
+    const dias = diasRetencion();
+    await Movimiento.updateOne({ evento: idEvento('reembolso', ref) }, { $setOnInsert: { workspaceId: String(wsId), tipo: 'reembolso', planId: String(planId || ''), importe: -Math.abs(usd || 0), moneda: MONEDA_PAGO,
+        por: '', detalle: texto(motivo, 300), fecha: new Date(), evento: idEvento('reembolso', ref), retenido: true, purgarEn: dias ? new Date(Date.now() + dias * 864e5) : null } }, { upsert: true })
+        .catch(e => { if (e.code !== 11000) throw e; });
+}
+async function revertirPago(wsId, ref, { motivo = '' } = {}) {
+    for (let intento = 0; intento < 8; intento++) {
+        const r = await enCerco(String(wsId), ['activo', 'desactivado', 'suspendido'], null, async session => {
+            const ahora = new Date();
+            const s = await Suscripcion.findOne({ workspaceId: String(wsId) }).session(session).lean();
+            if (s?.pagosRevertidos?.includes(ref)) return { repetida: true };
+            const tramo = s?.pagos?.find(x => x.ref === ref);
+            if (!tramo) {
+                // Reembolsado antes de aplicarse: la marca queda en la suscripción (o en un registro vencido sin plan) en
+                // la misma transacción, así una activación que llegue tarde o vaya en paralelo choca y no lo aplica.
+                if (s) {
+                    const u = await Suscripcion.updateOne({ _id: s._id, rev: s.rev }, { $inc: { rev: 1 }, $push: { pagosRevertidos: { $each: [ref], $slice: -MAX_PAGOS } } }, { session });
+                    return u.modifiedCount ? { sinEfecto: true } : null;
+                }
+                await Suscripcion.create([{ workspaceId: String(wsId), planId: 'base', estado: 'vencida', origen: 'proveedor', fin: ahora, pagosRevertidos: [ref] }], { session });
+                return { sinEfecto: true };
+            }
+            const set = {};
+            if (s.origen === 'proveedor' && enVigor(s, ahora) && s.fin) {
+                const dur = new Date(tramo.hasta) - new Date(tramo.desde), actual = tasa(s.pagos[s.pagos.length - 1]);
+                const quitar = s.planId === tramo.planId || !actual ? dur : Math.round(tramo.usd / actual);
+                const fin = new Date(+s.fin - quitar);
+                Object.assign(set, fin > ahora ? { fin } : { estado: 'vencida', fin: ahora, renovacionAuto: false });
+            }
+            const ev = { ...evento('reembolso', tramo.planId, 'sistema', { importe: -tramo.usd, moneda: MONEDA_PAGO, detalle: motivo || 'Reembolso del pago' }), _id: idEvento('reembolso', ref) };
+            const u = await Suscripcion.updateOne({ _id: s._id, rev: s.rev, pagosRevertidos: { $ne: ref } },
+                { ...(Object.keys(set).length ? { $set: set } : {}), $inc: { rev: 1 }, $push: { pendientes: ev, pagosRevertidos: { $each: [ref], $slice: -MAX_PAGOS } } }, { session });
+            return u.modifiedCount ? { repetida: false, fin: set.fin || s.fin, estado: set.estado || s.estado } : null;
+        }).catch(e => { if (e.code === 11000) return null; throw e; });
+        if (r) return r;
+    }
+    throw new Error('La suscripción cambió durante el reembolso; se reintentará');
 }
 
 /** `rev` del registro de suscripción que vio el admin: entero, o null si esperaba que no hubiera ninguno. */
@@ -468,6 +591,8 @@ async function asignar(wsId, planId, { hasta, motivo, por, admin, prueba = false
     if (fin && (isNaN(fin) || fin <= new Date())) throw new ErrorNegocio(400, 'HASTA', 'La fecha de fin debe ser futura');
     const m = texto(motivo, 300);
     if (!m) throw new ErrorNegocio(400, 'MOTIVO', 'Indica el motivo de la asignación');
+    const actual = await Suscripcion.findOne({ workspaceId: w._id }).lean();
+    if (actual?.origen === 'proveedor' && enVigor(actual)) throw prepagoAdmin(actual);
     const esPrueba = p.estado === 'borrador';
     const set = { planId: p._id, estado: 'activa', origen: 'admin', inicio: new Date(), fin, renovacionAuto: false, motivo: m, prueba: esPrueba };
     const ev = evento('asignacion', p._id, por, { admin, detalle: (esPrueba ? '[prueba] ' : '') + m });
@@ -485,6 +610,7 @@ async function revocar(wsId, { motivo, por, admin, rev }) {
     const m = texto(motivo, 300);
     if (!m) throw new ErrorNegocio(400, 'MOTIVO', 'Indica el motivo');
     const s = await Suscripcion.findOne({ workspaceId: String(wsId) }).lean();
+    if (s?.origen === 'proveedor' && enVigor(s)) throw prepagoAdmin(s);
     if (!s || !['activa', 'cancelada'].includes(s.estado)) {
         if (esperado !== (s ? s.rev : null)) throw await conflicto(wsId, 'El plan de este espacio cambió mientras tanto. Revisa el estado actual.');
         throw new ErrorNegocio(409, 'SIN_SUSCRIPCION', 'El espacio ya está en el plan base');
@@ -517,7 +643,7 @@ async function procesarVencimientos({ lote = 200, ahora = new Date() } = {}) {
 
 /**
  * Antes de borrar un espacio: vuelca su bandeja de salida y separa el historial.
- *  - Movimientos con importe (> 0): evidencia financiera. Se seudonimizan (sin autoría del usuario ni detalle libre; el workspaceId sigue enlazable)
+ *  - Movimientos con importe (cobros y reembolsos): evidencia financiera. Se seudonimizan (sin autoría del usuario ni detalle libre; el workspaceId sigue enlazable)
  *    y se conservan con `retenido` hasta `purgarEn` (TTL); sin plazo configurado, `purgarEn` queda null y el
  *    caso figura como decisión pendiente. Solo el panel admin con permiso «finanzas» los consulta.
  *  - Movimientos sin importe (todos hoy, sin cobros): datos operativos; se eliminan con el espacio. La autoría
@@ -527,7 +653,7 @@ async function procesarVencimientos({ lote = 200, ahora = new Date() } = {}) {
 async function alEliminarEspacio(wsId) {
     await volcar(await Suscripcion.findOne({ workspaceId: wsId, 'pendientes.0': { $exists: true } }).lean());
     const dias = diasRetencion();
-    await Movimiento.updateMany({ workspaceId: wsId, importe: { $gt: 0 }, retenido: { $ne: true } },
+    await Movimiento.updateMany({ workspaceId: wsId, importe: { $nin: [null, 0] }, retenido: { $ne: true } },   // cobros y reembolsos
         { $set: { retenido: true, por: '', detalle: '', purgarEn: dias ? new Date(Date.now() + dias * 864e5) : null } });
     await Movimiento.deleteMany({ workspaceId: wsId, retenido: { $ne: true } });
     await Suscripcion.deleteMany({ workspaceId: wsId });
@@ -554,5 +680,6 @@ module.exports = {
     cobrosHabilitados, SHIELD_CLOUD_OPERATIVO, FUNCIONES, RECURSOS, BASE, Plan, Suscripcion, Movimiento,
     asegurarBase, vistaPlan, vigente, capacidades, academyVigente, asegurarUso, reservar, altaAtomica, sumar, liberar, recalcularUso, contarReal,
     listarPlanes, crearPlan, editarPlan, suscribir, cancelar, reanudar, asignar, revocar, procesarVencimientos, historial, volcarDe, POR_PAGINA_MOV,
+    cotizar, aplicarPago, revertirPago, reembolsoSinEspacio,
     registro, volcar, volcarPendientes, alEliminarEspacio, retenidos, diasRetencion,
 };

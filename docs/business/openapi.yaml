@@ -163,10 +163,10 @@ paths:
     get: { summary: 'Plan vigente, límites, consumo, capacidades y catálogo activo (plan.ver)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ capacidades, planes[], cobros, funciones }' } } }
   /business/ws/{ws}/plan/suscribir:
     post:
-      summary: 'Suscribir a un plan sin precio (plan.gestionar). Con precio: 409 COBROS_DESACTIVADOS, o 501 PROVEEDOR_PENDIENTE con cobros activados'
+      summary: 'Suscribir a un plan sin precio (plan.gestionar). Con precio: 409 COBROS_DESACTIVADOS, o 402 PAGO_REQUERIDO con cobros activados (se paga con Mercado Pago: producto business:<ws>:<plan> en /pagos/mp/pagar)'
       parameters: [{ $ref: '#/components/parameters/Ws' }]
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [planId], properties: { planId: { type: string } } } } } }
-      responses: { '200': { description: '{ capacidades }' }, '409': { description: 'COBROS_DESACTIVADOS | ASIGNADO' }, '501': { description: PROVEEDOR_PENDIENTE } }
+      responses: { '200': { description: '{ capacidades }' }, '402': { description: PAGO_REQUERIDO }, '409': { description: 'COBROS_DESACTIVADOS | ASIGNADO | PREPAGO' } }
   /business/ws/{ws}/plan/cancelar:
     post: { summary: 'Cancelar la renovación (sigue vigente hasta fin)', parameters: [{ $ref: '#/components/parameters/Ws' }], responses: { '200': { description: '{ capacidades }' } } }
   /business/ws/{ws}/plan/reanudar:
