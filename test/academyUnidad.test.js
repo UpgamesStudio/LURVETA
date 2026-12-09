@@ -68,13 +68,12 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
         assert.deepStrictEqual(A.filtroVisible({ NODE_ENV: 'production' }).prueba, { $ne: true });
     });
 
-    await test('producción: precios y Premium ACTUALES hasta activar ACADEMY_PRECIOS=1', () => {
+    await test('producción: un solo catálogo Premium (semanal sin Academy; mensual y anual con Academy), sin interruptor', () => {
         const { execFileSync } = require('child_process');
         const leer = env => JSON.parse(execFileSync('node', ['-e', "const t=require('./rutas/tienda');console.log(JSON.stringify(t.PLANES))"], { cwd: require('path').join(__dirname, '..'), env: { ...process.env, ...env } }).toString());
-        const prod = leer({ NODE_ENV: 'production', ACADEMY_PRECIOS: '' });
-        assert.deepStrictEqual(prod.map(p => [p.id, p.usd, p.monedas, p.academy]), [['pase30', 4.99, 250, false], ['pase365', 39.99, 2000, false]]);
-        const on = leer({ NODE_ENV: 'production', ACADEMY_PRECIOS: '1' });
-        assert.deepStrictEqual(on.map(p => [p.id, p.usd, p.academy]), [['pase7', 1.99, false], ['pase30', 9.99, true], ['pase365', 59.99, true]]);
+        const esperado = [['pase7', 1.99, 100, false], ['pase30', 9.99, 500, true], ['pase365', 59.99, 3000, true]];
+        for (const env of [{ NODE_ENV: 'production', ACADEMY_PRECIOS: '' }, { NODE_ENV: 'production', ACADEMY_PRECIOS: '0' }, { NODE_ENV: 'development' }])
+            assert.deepStrictEqual(leer(env).map(p => [p.id, p.usd, p.monedas, p.academy]), esperado, JSON.stringify(env));
     });
 
     // ── Economía con MongoDB en memoria ──

@@ -6,7 +6,8 @@
  *    base). La experiencia Personal/Business no autoriza nada; el navegador no envía plan ni límites.
  *  - Ningún precio es comercial hasta que el propietario lo apruebe: un plan con importe solo puede quedar en
  *    borrador mientras BUSINESS_BILLING_ENABLED no sea '1', y aun así no hay cobro conectado (409/501 explícitos).
- *  - Nada aquí toca saldo, UpCoins, Premium, pases ni Academy.
+ *  - Nada aquí toca saldo, UpCoins, Premium ni pases. La función `academy` de un plan la consulta Academy
+ *    (businessEquipos.academyDe); solo cuenta en una suscripción de pago o asignada por Lurveta, nunca en el base.
  *  - Límites atómicos: el contador `uso.<recurso>` del espacio se incrementa con un filtro condicional, así que dos
  *    altas simultáneas no superan el límite. Un corte entre la reserva y el alta deja el contador alto (nunca bajo);
  *    `recalcularUso()` lo corrige en la reconciliación.
@@ -32,6 +33,7 @@ const FUNCIONES = {
     analiticaAvanzada: 'Analítica avanzada',
     herramientasPro: 'Herramientas profesionales',
     shieldCloud: 'Shield Cloud (cuando exista el servicio)',
+    academy: 'Lurveta Academy para los miembros',
 };
 const RANGOS = { proyectos: [1, 1000], miembros: [0, 500], equipos: [0, 200], analiticaDias: [7, 365] };
 // Plan base: sin precio, siempre disponible. Sus límites son topes técnicos anti-abuso, configurables desde el
@@ -39,7 +41,7 @@ const RANGOS = { proyectos: [1, 1000], miembros: [0, 500], equipos: [0, 200], an
 const BASE = Object.freeze({
     _id: 'base', nombre: 'Business base', descripcion: 'Incluido con tu cuenta, sin costo.', estado: 'activo', precio: null,
     limites: { proyectos: B.MAX_PROYECTOS, miembros: 10, equipos: 10, analiticaDias: 90 },
-    funciones: { analiticaAvanzada: false, herramientasPro: false, shieldCloud: false },
+    funciones: { analiticaAvanzada: false, herramientasPro: false, shieldCloud: false, academy: false },
 });
 
 const Plan = mongoose.models.BusinessPlan || mongoose.model('BusinessPlan', new mongoose.Schema({
@@ -49,7 +51,7 @@ const Plan = mongoose.models.BusinessPlan || mongoose.model('BusinessPlan', new 
     estado:      { type: String, enum: ['borrador', 'activo', 'retirado'], default: 'borrador' },
     precio:      { importe: { type: Number, default: null }, moneda: { type: String, enum: ['USD', 'UC'], default: 'USD' }, periodo: { type: String, enum: ['mes', 'año'], default: 'mes' } },
     limites:     { proyectos: Number, miembros: Number, equipos: Number, analiticaDias: Number },
-    funciones:   { analiticaAvanzada: Boolean, herramientasPro: Boolean, shieldCloud: Boolean },
+    funciones:   { analiticaAvanzada: Boolean, herramientasPro: Boolean, shieldCloud: Boolean, academy: Boolean },
     rev:         { type: Number, default: 0 },
     actualizadoPor: String,
 }, { collection: 'business_planes', timestamps: true }));
@@ -155,13 +157,26 @@ const vistaSub = s => s && { plan: s.planId, estado: s.estado, origen: s.origen,
 const vistaRegistro = s => s ? { ...vistaSub(s), rev: s.rev || 0, motivo: s.motivo || '' } : null;
 async function registro(wsId) { return vistaRegistro(await Suscripcion.findOne({ workspaceId: String(wsId) }).lean()); }
 
+/**
+ * Academy da cursos de pago: solo cuenta en una suscripción vigente (nunca en el plan base, que es gratis para todos)
+ * que Lurveta asignó o que tiene precio (un plan gratuito al que se suscribe el propietario no regala cursos).
+ */
+const academyEfectiva = (sub, plan) => !!sub && plan?._id !== 'base' && (sub.origen === 'admin' || conPrecio(plan));
+
 /** Capacidades del espacio (lo que el backend permite). `uso` sale del contador atómico. */
 async function capacidades(w, { session = null } = {}) {
     const { plan, sub } = await vigente(w._id, new Date(), session);
     const v = vistaPlan(plan);
     v.funciones.shieldCloud = v.funciones.shieldCloud && SHIELD_CLOUD_OPERATIVO;
+    v.funciones.academy = v.funciones.academy && academyEfectiva(sub, plan);
     const uso = await asegurarUso(w, session);
     return { plan: { id: v.id, nombre: v.nombre }, suscripcion: vistaSub(sub), limites: v.limites, funciones: v.funciones, uso, vigencia: { desde: sub?.inicio || null, hasta: sub?.fin || null } };
+}
+
+/** ¿El plan vigente del espacio incluye Academy ahora? → { hasta } (null = sin vencimiento) o null. Sin escrituras. */
+async function academyVigente(wsId, ahora = new Date()) {
+    const { plan, sub } = await vigente(wsId, ahora);
+    return plan?.funciones?.academy && academyEfectiva(sub, plan) ? { hasta: sub.fin || null } : null;
 }
 
 async function contarReal(wsId, session = null) {
@@ -536,7 +551,7 @@ async function historial(wsId, antes, { admin = false } = {}) {
 
 module.exports = {
     cobrosHabilitados, SHIELD_CLOUD_OPERATIVO, FUNCIONES, RECURSOS, BASE, Plan, Suscripcion, Movimiento,
-    asegurarBase, vistaPlan, vigente, capacidades, asegurarUso, reservar, altaAtomica, sumar, liberar, recalcularUso, contarReal,
+    asegurarBase, vistaPlan, vigente, capacidades, academyVigente, asegurarUso, reservar, altaAtomica, sumar, liberar, recalcularUso, contarReal,
     listarPlanes, crearPlan, editarPlan, suscribir, cancelar, reanudar, asignar, revocar, procesarVencimientos, historial, volcarDe, POR_PAGINA_MOV,
     registro, volcar, volcarPendientes, alEliminarEspacio, retenidos, diasRetencion,
 };

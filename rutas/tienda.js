@@ -23,23 +23,16 @@ const UC = require('../modulos/upcoins');
 const Extras = require('../modulos/extras');
 const Ranking = require('../public/upgames-ranking');   // niveles, días y precios de la promoción
 
-// Premium. `monedas` = precio en UpCoins; `monedasRegalo` = UpCoins de regalo, SOLO si se paga con dinero
+// Premium. `monedas` = precio en UpCoins; `monedasRegalo` = UpCoins de regalo, SOLO si se paga con dinero.
 // `academy` = incluye Lurveta Academy completo mientras está vigente (rutas/academy.js). El semanal no lo incluye.
-// Precios de Academy (rama de desarrollo, sin publicar): mensual US$9,99 y anual US$59,99. El precio en UpCoins
-// sigue la misma equivalencia que el resto (1 UC = US$0,02 → 500 y 3.000 UC) para que pagar con UpCoins no salga
-// a mitad de precio frente a comprar los cursos sueltos (650 UC cada uno). Las UpCoins de regalo NO cambian.
-//
-// Interruptor: en producción siguen los precios ACTUALES (sin Academy en Premium) hasta que se active
-// ACADEMY_PRECIOS=1 en Railway, después de confirmar precios y actualizar los Términos. Fuera de
-// producción se usan los nuevos para poder probarlos.
-const PRECIOS_ACADEMY = process.env.ACADEMY_PRECIOS === '1' || (process.env.ACADEMY_PRECIOS !== '0' && (process.env.NODE_ENV || 'development') !== 'production');
-const PLANES = PRECIOS_ACADEMY ? [
+// En UpCoins sigue la equivalencia general (1 UC = US$0,02 → 100, 500 y 3.000 UC) para que pagar con UpCoins no
+// salga a mitad de precio frente a comprar los cursos sueltos (650 UC cada uno).
+// Las compras anteriores conservan lo que pagaron y recibieron: LiveTx guarda usd, planDias y planAcademy
+// (modulos/vigenciasPremium.js reconstruye las que no lo guardaban).
+const PLANES = [
     { id: 'pase7',   nombre: 'Premium 7 días',  dias: 7,   usd: 1.99,  monedas: 100,  monedasRegalo: 25,   resumen: 'Ideal para probar', academy: false },
     { id: 'pase30',  nombre: 'Premium 30 días', dias: 30,  usd: 9.99,  monedas: 500,  monedasRegalo: 100,  resumen: 'Incluye Lurveta Academy', destacado: true, academy: true },
-    { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, usd: 59.99, monedas: 3000, monedasRegalo: 1250, resumen: 'Academy todo el año · ahorra 50%', academy: true },
-] : [
-    { id: 'pase30',  nombre: 'Premium 30 días', dias: 30,  usd: 4.99,  monedas: 250,  monedasRegalo: 100,  resumen: 'El más elegido', destacado: true, academy: false },
-    { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, usd: 39.99, monedas: 2000, monedasRegalo: 1250, resumen: 'Ahorra 33%', academy: false },
+    { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, usd: 59.99, monedas: 3000, monedasRegalo: 1250, resumen: 'Academy todo el año', academy: true },
 ];
 // Beneficios de Premium mientras está vigente (se muestran en la tienda y en "Mi plan")
 const BENEFICIOS_PASE = [
@@ -186,14 +179,17 @@ function registrar(app, deps) {
         const monedasPagadas = conUC ? p.plan.monedas : 0;
         const fondo = REPARTO.fondoPase({ usd, monedas: monedasPagadas, metodo, monedasRegalo: regalo });   // para los creadores que abra con el pase
         const quien = para || usuario;   // Premium regalado: lo recibe `para`, lo paga `usuario`
-        const e = await UC.entregarUnaVez(LiveTx, { tipo: 'plan', usuario, destinatario: para, monedas: monedasPagadas, bonoMonedas: regalo, creadorUsd: fondo, plataformaUsd: Math.max(0, usd - fondo), usd, planId: p.plan.id, planDias: p.plan.dias, planAcademy: !!p.plan.academy, ref, captureId, metodo, estado: 'completada' },
+        // Academy solo si lo pagado cubre el precio vigente: un pago de Mercado Pago iniciado con el catálogo
+        // anterior (US$4,99 / US$39,99) y aprobado después recibe lo que compró, sin Academy.
+        const conAcademy = !!p.plan.academy && usd + 0.005 >= p.plan.usd;
+        const e = await UC.entregarUnaVez(LiveTx, { tipo: 'plan', usuario, destinatario: para, monedas: monedasPagadas, bonoMonedas: regalo, creadorUsd: fondo, plataformaUsd: Math.max(0, usd - fondo), usd, planId: p.plan.id, planDias: p.plan.dias, planAcademy: conAcademy, ref, captureId, metodo, estado: 'completada' },
             doc => Usuario.updateOne({ usuario: doc.destinatario || doc.usuario, ...UC.filtroCompra(ref) }, [{ $set: {
                 planId: p.plan.id,
                 planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, p.plan.dias * 864e5] },
                 planAvisadoHasta: null,
                 // Academy: cubre hasta el nuevo vencimiento solo si este plan lo incluye (mensual o anual).
                 // Un semanal añadido después alarga Premium, pero no Academy.
-                ...(p.plan.academy ? { academyHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, p.plan.dias * 864e5] } } : {}),
+                ...(conAcademy ? { academyHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, p.plan.dias * 864e5] } } : {}),
                 monedas: { $add: [{ $ifNull: ['$monedas', 0] }, doc.bonoMonedas || 0] },
                 paseFondoUsd: { $add: [{ $ifNull: ['$paseFondoUsd', 0] }, doc.creadorUsd || 0] },
                 comprasAplicadas: UC.marcaCompra(ref),
@@ -526,4 +522,4 @@ function montoMPValido(pago, { montoRef, usdRef, moneda, actual }) {
     return { ok, esperado, usd: conRef && Number.isFinite(usdFijado) && usdFijado > 0 ? usdFijado : (hoy || actual()).usd };
 }
 
-module.exports = { registrar, montoMPValido, PLANES, PRECIOS_ACADEMY, BENEFICIOS_PASE, BONO_PAQUETE, PAQUETES_IA, IMPULSO, parsear, precioUsd, precioUC };
+module.exports = { registrar, montoMPValido, PLANES, BENEFICIOS_PASE, BONO_PAQUETE, PAQUETES_IA, IMPULSO, parsear, precioUsd, precioUC };

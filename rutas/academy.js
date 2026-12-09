@@ -46,6 +46,13 @@ function registrar(app, deps) {
     const planesAcademy = () => PLANES.filter(p => p.academy).map(({ id, nombre, dias, usd, monedas }) => ({ id, nombre, dias, usd, monedas }));
 
     // ── Ayudantes ───────────────────────────────────────────────────────
+    // Academy incluida en un plan Business vigente. Solo se consulta si no hay otro acceso; un fallo deniega (fallo cerrado).
+    const Negocio = require('../modulos/businessEquipos');
+    async function conNegocio(u, adq) {
+        if (!u?._id || adq?.estado === 'activa' || A.premiumAcademy(u)) return u;
+        const academyNegocio = await Negocio.academyDe(u._id).catch(e => { logger.warn(`[academy] Business: ${e.message}`); return null; });
+        return academyNegocio ? { ...u, academyNegocio } : u;
+    }
     async function cursoVisible(slug) {
         if (!/^[a-z0-9-]{1,60}$/.test(String(slug || ''))) return null;
         return M.Curso.findOne({ slug, ...A.filtroVisible(env) }).lean();
@@ -58,12 +65,13 @@ function registrar(app, deps) {
             if (retirado && await M.Adquisicion.exists({ usuario, cursoId: retirado._id, estado: 'activa' })) curso = retirado;
         }
         if (!curso) return null;
-        const [arbol, u, adq, progreso] = await Promise.all([
+        const [arbol, u0, adq, progreso] = await Promise.all([
             contenido.publicado(curso),
             usuario ? Usuario.findOne({ usuario }).select('usuario planId planHasta academyHasta monedas saldo solicitudPagoPendiente listaNegraAdmin').lean() : null,
             usuario ? M.Adquisicion.findOne({ usuario, cursoId: curso._id }).lean() : null,
             usuario ? M.Progreso.findOne({ usuario, cursoId: curso._id }).lean() : null,
         ]);
+        const u = await conNegocio(u0, adq);
         const gratis = A.gratuitas(curso.p, arbol.modulos, arbol.lecciones);
         const acceso = A.accesoCurso({ u, adquisicion: adq });
         return { curso, usuario, u, adq, progreso, arbol, gratis, acceso, puedeVer: clave => !!acceso.tipo || gratis.has(clave) };
@@ -81,7 +89,8 @@ function registrar(app, deps) {
         const hechas = arbol.lecciones.filter(l => progreso?.lecciones?.[l.clave]?.completadaEn).length;
         return { completadas: hechas, total: arbol.lecciones.length, pct: arbol.lecciones.length ? Math.round(hechas / arbol.lecciones.length * 100) : 0 };
     };
-    const premiumDe = u => ({ planId: A.premiumVigente(u) ? u.planId : null, hasta: A.premiumVigente(u) ? u.planHasta : null, academy: A.premiumAcademy(u), academyHasta: A.premiumAcademy(u) ? u.academyHasta : null });
+    const premiumDe = u => ({ planId: A.premiumVigente(u) ? u.planId : null, hasta: A.premiumVigente(u) ? u.planHasta : null, academy: A.premiumAcademy(u), academyHasta: A.premiumAcademy(u) ? u.academyHasta : null,
+        business: A.negocioAcademy(u) ? { hasta: u.academyNegocio.hasta } : null });
 
     // Rutas de aprendizaje: se editan en el panel (academy_config); sin configurar, estas por defecto
     const RUTAS_DEFECTO = [
@@ -98,11 +107,12 @@ function registrar(app, deps) {
         try {
             const usuario = usuarioOpcional(req);
             const cursos = await M.Curso.find(A.filtroVisible(env)).sort({ orden: 1, publicadoEn: 1 }).lean();
-            const [u, adqs, progs] = usuario ? await Promise.all([
+            const [u0, adqs, progs] = usuario ? await Promise.all([
                 Usuario.findOne({ usuario }).select('planId planHasta academyHasta').lean(),
                 M.Adquisicion.find({ usuario, estado: 'activa' }).select('cursoId').lean(),
                 M.Progreso.find({ usuario }).select('cursoId lecciones ultima actualizado').lean(),
             ]) : [null, [], []];
+            const u = await conNegocio(u0);
             const propio = new Set(adqs.map(a => String(a.cursoId)));
             const progPor = new Map(progs.map(p => [String(p.cursoId), p]));
             const lista = [];
@@ -111,7 +121,7 @@ function registrar(app, deps) {
                 const gratis = A.gratuitas(c.p, arbol.modulos, arbol.lecciones);
                 const pr = progPor.get(String(c._id));
                 lista.push({ ...resumenCurso(c, arbol, gratis),
-                    acceso: propio.has(String(c._id)) ? 'adquirido' : A.premiumAcademy(u) ? 'premium' : null,
+                    acceso: propio.has(String(c._id)) ? 'adquirido' : A.accesoCurso({ u }).tipo,
                     progreso: pr ? { ...pctDe(pr, arbol), ultima: pr.ultima?.leccion || null, actualizado: pr.actualizado } : null });
             }
             ok(res, { cursos: lista, rutas: await rutasAprendizaje(), modoPrueba: A.modoPrueba(env), precioUC: A.PRECIO_UC, planes: planesAcademy(), sesion: !!usuario, premium: u ? premiumDe(u) : null });
@@ -121,12 +131,13 @@ function registrar(app, deps) {
     app.get('/academy/inicio', verificarToken, async (req, res) => {
         try {
             const usuario = req.usuario;
-            const [u, progs, adqs, certs] = await Promise.all([
+            const [u0, progs, adqs, certs] = await Promise.all([
                 Usuario.findOne({ usuario }).select('planId planHasta academyHasta monedas saldo solicitudPagoPendiente').lean(),
                 M.Progreso.find({ usuario }).sort({ actualizado: -1 }).limit(20).lean(),
                 M.Adquisicion.find({ usuario, estado: 'activa' }).select('cursoId cursoSlug fecha origen').lean(),
                 M.Certificado.find({ usuario, revocado: false }).select('-_id codigo cursoSlug cursoTitulo nota emitido visible').sort({ emitido: -1 }).lean(),
             ]);
+            const u = await conNegocio(u0);
             const cursos = await M.Curso.find({ $or: [A.filtroVisible(env), { _id: { $in: adqs.map(a => a.cursoId) }, estado: { $in: ['archivado','borrador'] }, p: { $ne: null }, version: { $gt: 0 }, ...(A.modoPrueba(env) ? {} : { prueba: { $ne: true } }) }] }).lean();
             const porId = new Map(cursos.map(c => [String(c._id), c]));
             const continuar = [], retirados = [];
@@ -576,11 +587,12 @@ function registrar(app, deps) {
     async function permitirMedia(d, m) {
         const curso = await M.Curso.findOne({ slug: m.cursoSlug, p: { $ne: null }, version: { $gt: 0 }, ...(A.modoPrueba(env) ? {} : { prueba: { $ne: true } }) }).select('_id estado').lean();
         if (!curso) return false;
-        const [u, adq] = await Promise.all([
+        const [u0, adq] = await Promise.all([
             Usuario.findOne({ usuario: d.u }).select('usuario academyHasta suspendido').lean(),
             M.Adquisicion.findOne({ usuario: d.u, cursoId: curso._id }).lean()
         ]);
-        if (!u || u.suspendido) return false;
+        if (!u0 || u0.suspendido) return false;
+        const u = await conNegocio(u0, adq);
         return curso.estado === 'publicado' ? !!A.accesoCurso({ u, adquisicion: adq }).tipo : adq?.estado === 'activa';
     }
     app.get('/academy/media/:id', (req, res) => media.servir(req, res, permitirMedia).catch(e => fallo(res, e, 'media')));

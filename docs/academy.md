@@ -43,7 +43,7 @@ Sin dinero real: todo se paga con UpCoins de prueba en una base local. Con `MONG
 
 Cambios fuera de Academy (mínimos): `upcoins.cobrar/devolver` aceptan `ref` (opcional); `tienda.js` (precios, `academyHasta`, gancho de contracargo); `live.js` (tipo `curso` en transacciones); `adminEconomia.js` (clasifica `curso` y quita Academy al retirar Premium); `adminPanel.js` (permiso `academy`); `nexus.js` devuelve su cuota; `index.js` (registro, `academyHasta`, cuerpo propio de 3 rutas del panel, montaje local); `admin/index.html` (entrada y sección); `perfil-publico.html` (certificados visibles).
 
-**Lanzamiento** (pendiente): añadir Academy al centro de Servicios (`public/lurveta-nav.js`: `addService('Academy','school-outline',()=>{location.href='./academy.html'})`), activar `ACADEMY_PRECIOS=1` tras confirmar precios y actualizar Términos, y publicar cursos sin la marca de prueba.
+**Lanzamiento** (pendiente): añadir Academy al centro de Servicios (`public/lurveta-nav.js`: `addService('Academy','school-outline',()=>{location.href='./academy.html'})`), publicar cursos sin la marca de prueba. Los precios con Academy (Términos v8.5) son el único catálogo: `ACADEMY_PRECIOS` ya no existe.
 
 ## Experiencia por turnos (fase 1 de la evolución)
 
@@ -83,7 +83,8 @@ La sesión ya no es una página larga: se muestra **un turno a la vez** (intro �
 - **Recuperación**: si el proceso cae entre cobrar y activar, la tarea de cada minuto mira si la `ref` quedó cobrada: entrega o libera.
 - **Reembolso** (panel, permiso finanzas): devuelve cada parte a su sitio (comprados → `monedas`, ganados → `saldo`), quita el acceso, conserva el progreso. La recompra cobra una sola vez.
 - **Contracargo de un paquete de UpCoins**: los cursos pagados con UpCoins comprados pasan a «suspendida» (revisión en el panel). No se borra nada.
-- **Premium** (`rutas/tienda.js`): semanal US$1,99 / 100 UC (sin Academy) · mensual US$9,99 / 500 UC · anual US$59,99 / 3.000 UC. Mensual y anual fijan `academyHasta` = nuevo vencimiento; un semanal posterior alarga Premium pero no Academy. Recompensas sin cambios (25 / 100 / 1.250 UC de regalo).
+- **Premium** (`rutas/tienda.js`): semanal US$1,99 / 100 UC (sin Academy) · mensual US$9,99 / 500 UC · anual US$59,99 / 3.000 UC. Mensual y anual fijan `academyHasta` = nuevo vencimiento; un semanal posterior alarga Premium pero no Academy. Recompensas sin cambios (25 / 100 / 1.250 UC de regalo). Un pago iniciado con el catálogo anterior (US$4,99 / US$39,99) y aprobado después entrega los días pagados **sin** Academy (`planAcademy: false`).
+- **Business** (`modulos/businessEquipos.js` → `academyDe`): un espacio activo cuyo plan vigente tiene la función `academy` abre los cursos al propietario y a los miembros activos (permiso `academy.usar`). Solo cuenta una suscripción asignada por Lurveta o con precio; nunca el plan base ni un plan gratuito al que se suscribe el propietario. `rutas/academy.js` lo comprueba en cada petición y, si falla, deniega.
 
 ## Seguridad
 
@@ -124,7 +125,6 @@ Ejemplo completo: [`academy/importacion/ejemplo-python.json`](../academy/importa
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
-| `ACADEMY_PRECIOS` | apagado en producción | `1` activa los nuevos precios de Premium (semanal US$1,99, mensual US$9,99 y anual US$59,99 con Academy). Sin ella, producción mantiene los precios actuales y Premium no incluye Academy |
 | `ACADEMY_MODO_PRUEBA` | `1` fuera de producción | `1`/`0` fuerza mostrar u ocultar los cursos de prueba |
 | `ACADEMY_MEDIA_ALMACEN` | `gridfs` | `cloudinary` = archivos `authenticated` en Cloudinary |
 | `ACADEMY_MEDIA_MIN` | `20` | Minutos de validez de las URLs firmadas |

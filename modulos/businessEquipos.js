@@ -47,6 +47,7 @@ const PERMISOS = {
     'plan.ver':             { nombre: 'Ver plan, consumo y facturación', roles: ['propietario', 'admin'] },
     'plan.gestionar':       { nombre: 'Cambiar o cancelar el plan', roles: ['propietario'] },
     'shield.gestionar':     { nombre: 'Configurar Shield Cloud (cuando exista)', roles: ['propietario', 'admin', 'desarrollador'] },
+    'academy.usar':         { nombre: 'Usar Lurveta Academy si el plan lo incluye', roles: TODOS },
 };
 // Ven todos los proyectos; desarrollador y colaborador solo los de sus equipos y los que crearon.
 const ALCANCE_TOTAL = ['propietario', 'admin', 'analista', 'lector'];
@@ -771,7 +772,31 @@ async function reconciliar(Usuario, { lote = 500 } = {}) {
     return n;
 }
 
+/**
+ * Academy por Business: el espacio activo donde la cuenta es propietaria o miembro activo con `academy.usar`, cuyo plan
+ * vigente incluye `academy` (P.academyVigente exige suscripción asignada o de pago). → { espacio, hasta } o null.
+ * `hasta` = fin de la suscripción (null = sin vencimiento). Lo decide el servidor en cada petición de Academy.
+ */
+async function academyDe(usuarioId) {
+    if (!mongoose.isValidObjectId(usuarioId)) return null;
+    const [propios, miembros] = await Promise.all([
+        Workspace.find({ duenoId: usuarioId, estado: 'activo' }).select('_id').lean(),
+        Miembro.find({ usuarioId, estado: 'activo' }).select('workspaceId rol').lean(),
+    ]);
+    const ids = miembros.filter(m => tiene(m.rol, 'academy.usar')).map(m => m.workspaceId);
+    const espacios = [...propios, ...(ids.length ? await Workspace.find({ _id: { $in: ids }, estado: 'activo' }).select('_id').lean() : [])];
+    let mejor = null;
+    for (const w of espacios) {
+        const a = await P.academyVigente(w._id);
+        if (!a) continue;
+        const hasta = a.hasta ? new Date(a.hasta) : null;
+        if (!mejor || (mejor.hasta && (!hasta || hasta > mejor.hasta))) mejor = { espacio: String(w._id), hasta };
+    }
+    return mejor;
+}
+
 module.exports = {
+    academyDe,
     ROLES, ASIGNABLES, PERMISOS, ALCANCE_TOTAL, tiene, permisosDe, Miembro, Equipo, Actividad,
     contexto, exigir, operar, espaciosDe, anotar, notificar, duenoUsuario, espacioPropioDescartable,
     listarProyectos, crearProyecto, editarProyecto,

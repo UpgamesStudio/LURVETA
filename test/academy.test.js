@@ -181,6 +181,35 @@ function groqFalso() {
             assert.ok(c.d.temario[0].sesiones[0].completada);
         });
 
+        console.log('\n· Business');
+        await test('Business: un plan con Academy asignado por Lurveta abre los cursos al propietario y a los miembros activos; base, plan gratuito propio, invitado, espacio suspendido y vencido no', async () => {
+            const mensual = await db.collection('usuarios').findOne({ usuario: 'mensual' }), semanal = await db.collection('usuarios').findOne({ usuario: 'semanal' });
+            const ws = 'ws_' + 'b'.repeat(24), sesion = () => ses(JS, 'm03s03', T.mensual), miembro = () => ses(JS, 'm03s03', T.semanal);
+            assert.strictEqual((await sesion()).status, 402, 'sin plan: Premium vencido no abre');
+            await db.collection('business_workspaces').insertOne({ _id: ws, duenoId: mensual._id, nombre: 'Equipo', estado: 'activo' });
+            await db.collection('business_planes').updateOne({ _id: 'base' }, { $set: { nombre: 'Business base', estado: 'activo', 'funciones.academy': true } }, { upsert: true });
+            await db.collection('business_planes').insertOne({ _id: 'equipo-ac', nombre: 'Equipo con Academy', estado: 'activo', precio: { importe: null }, funciones: { academy: true } });
+            assert.strictEqual((await sesion()).status, 402, 'el plan base nunca da Academy, aunque se marque');
+            await db.collection('business_suscripciones').insertOne({ _id: 'sub_' + 'c'.repeat(24), workspaceId: ws, planId: 'equipo-ac', estado: 'activa', origen: 'propietario', inicio: new Date(), fin: null, pendientes: [] });
+            assert.strictEqual((await sesion()).status, 402, 'un plan gratuito al que se suscribe el propietario no regala cursos');
+            await db.collection('business_suscripciones').updateOne({ workspaceId: ws }, { $set: { origen: 'admin', fin: new Date(Date.now() + 5 * 864e5) } });
+            assert.strictEqual((await sesion()).status, 200, 'asignado por Lurveta: Academy');
+            const c = await pedir(`/academy/cursos/${JS}`, { token: T.mensual });
+            assert.strictEqual(c.d.acceso.tipo, 'business'); assert.ok(new Date(c.d.acceso.hasta) > new Date());
+            assert.strictEqual((await pedir('/academy/catalogo', { token: T.mensual })).d.cursos.find(x => x.slug === JS).acceso, 'business');
+            await db.collection('business_miembros').insertOne({ _id: 'mbr_' + 'd'.repeat(24), workspaceId: ws, usuarioId: semanal._id, rol: 'lector', estado: 'invitado' });
+            assert.strictEqual((await miembro()).status, 402, 'invitación sin aceptar: no');
+            await db.collection('business_miembros').updateOne({ workspaceId: ws }, { $set: { estado: 'activo' } });
+            assert.strictEqual((await miembro()).status, 200, 'miembro activo: sí');
+            await db.collection('business_workspaces').updateOne({ _id: ws }, { $set: { estado: 'suspendido' } });
+            assert.deepStrictEqual([(await sesion()).status, (await miembro()).status], [402, 402], 'espacio suspendido: no');
+            await db.collection('business_workspaces').updateOne({ _id: ws }, { $set: { estado: 'activo' } });
+            await db.collection('business_suscripciones').updateOne({ workspaceId: ws }, { $set: { fin: new Date(Date.now() - 1000) } });
+            assert.strictEqual((await sesion()).status, 402, 'suscripción vencida: no');
+            await Promise.all(['business_workspaces', 'business_suscripciones', 'business_miembros'].map(n => db.collection(n).deleteMany({})));
+            await db.collection('business_planes').deleteOne({ _id: 'equipo-ac' }); await db.collection('business_planes').updateOne({ _id: 'base' }, { $set: { 'funciones.academy': false } });
+        });
+
         console.log('\n· Progreso y manipulación');
         await test('no se puede completar una sesión sin abrirla, ni con tiempo mínimo sin cumplir', async () => {
             const r = await pedir(`/academy/cursos/${PY}/sesiones/m05s01/progreso`, { method: 'POST', token: T.estudiante, body: { completar: true } });

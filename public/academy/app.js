@@ -119,6 +119,7 @@
   function chipAcceso(c) {
     if (c.acceso === 'adquirido') return `<span class="ac-chip ok">${ico('ok')} Adquirido</span>`;
     if (c.acceso === 'premium') return `<span class="ac-chip prem">${ico('estrella')} En tu Premium</span>`;
+    if (c.acceso === 'business') return `<span class="ac-chip prem">${ico('estrella')} En tu plan Business</span>`;
     return '';
   }
   function tarjetaCurso(c) {
@@ -239,7 +240,7 @@
     const plan = id => cat.planes.find(x => x.id === id);
     const m = plan('pase30'), a = plan('pase365');
     const yaTiene = p?.academy;
-    if (!m && !a) { el.remove(); return; }   // Premium aún no incluye Academy (ACADEMY_PRECIOS)
+    if (!m && !a) { el.remove(); return; }   // sin planes con Academy en el catálogo del servidor
     el.innerHTML = `<div class="ac-sec-h"><div><h2>Academy con Premium</h2><p>${yaTiene ? `Tu Premium incluye Academy hasta el ${fecha(p.academyHasta)}.` : 'Compra un curso para siempre o accede a todos mientras tengas Premium mensual o anual.'}</p></div></div>
       <div class="ac-planes">
         <article class="ac-plan"><h3>Curso individual</h3><div class="precio">${fmtUC(cat.precioUC)} UC<small>pago único</small></div>
@@ -290,10 +291,10 @@
     const gratisPrimera = d.temario[0]?.sesiones.find(s => s.gratis);
     let panel;
     if (ac.tipo) {
-      panel = `<div class="estado">${ico(ac.tipo === 'adquirido' ? 'okc' : 'estrella')}<div><b>${ac.tipo === 'adquirido' ? 'Curso adquirido' : 'Incluido en tu Premium'}</b><div class="nota">${ac.tipo === 'adquirido' ? 'Acceso permanente con todas las actualizaciones' : `Hasta el ${fecha(ac.hasta)}. Tu progreso se conserva aunque venza.`}</div></div></div>
+      panel = `<div class="estado">${ico(ac.tipo === 'adquirido' ? 'okc' : 'estrella')}<div><b>${ac.tipo === 'adquirido' ? 'Curso adquirido' : ac.tipo === 'business' ? 'Incluido en tu plan Business' : 'Incluido en tu Premium'}</b><div class="nota">${ac.tipo === 'adquirido' ? 'Acceso permanente con todas las actualizaciones' : ac.hasta ? `Hasta el ${fecha(ac.hasta)}. Tu progreso se conserva aunque venza.` : 'Mientras tu espacio mantenga el plan. Tu progreso se conserva.'}</div></div></div>
         ${pr ? `<div><div class="ac-barra" style="--c:${esc(c.identidad.color)}"><i style="--p:${pr.pct}%"></i></div><div class="nota" style="margin-top:6px">${pr.completadas} de ${pr.total} sesiones · ${pr.pct} %</div></div>` : ''}
         ${sig ? `<a class="ac-btn pri" href="${urlSig}" data-nav>${ico('play')} ${pr?.completadas ? 'Continuar' : 'Empezar'}: ${esc(sig.titulo.slice(0, 34))}</a>` : '<span class="ac-chip ok">¡Completaste todas las sesiones!</span>'}
-        ${ac.tipo === 'premium' ? `<hr><div class="nota">¿Lo quieres para siempre? Cómpralo por <b>${fmtUC(ac.precioUC)} UC</b> y no dependerá de Premium.</div><button class="ac-btn sm" type="button" data-comprar>Comprar para siempre</button>` : ''}`;
+        ${ac.tipo === 'premium' || ac.tipo === 'business' ? `<hr><div class="nota">¿Lo quieres para siempre? Cómpralo por <b>${fmtUC(ac.precioUC)} UC</b> y no dependerá de ningún plan.</div><button class="ac-btn sm" type="button" data-comprar>Comprar para siempre</button>` : ''}`;
     } else {
       panel = `<div class="precio">${fmtUC(ac.precioUC)} UC<small>acceso permanente</small></div>
         ${ac.estadoAdquisicion === 'suspendida' ? `<div class="ac-fb mal">Tu acceso a este curso está en revisión. Escríbenos desde «Reportar un problema».</div>` : ''}

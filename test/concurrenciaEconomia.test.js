@@ -500,6 +500,18 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.strictEqual((await Usuario.findOne({ usuario: 'rosa' }).lean()).monedas, p.paquete.monedas);
             mpEnv.MERCADOPAGO_TASA_USD = '4000';
         });
+        await test('Mercado Pago: un Premium iniciado con el catálogo anterior (US$4,99) y aprobado después da Premium sin Academy; a US$9,99 incluye Academy', async () => {
+            await Usuario.create([{ usuario: 'vieja', monedas: 0 }, { usuario: 'nueva', monedas: 0 }]);
+            const cobro = usd => Math.ceil(usd * 4000 / 100) * 100;
+            mpPagos.set('55500031', { id: 55500031, status: 'approved', transaction_amount: cobro(4.99), currency_id: 'COP', external_reference: `vieja|plan:pase30|${cobro(4.99)}|4.99` });
+            mpPagos.set('55500032', { id: 55500032, status: 'approved', transaction_amount: cobro(9.99), currency_id: 'COP', external_reference: `nueva|plan:pase30|${cobro(9.99)}|9.99` });
+            assert.deepStrictEqual(await Promise.all([webhook('55500031'), webhook('55500032')]), [200, 200]);
+            const [v, n] = await Promise.all(['vieja', 'nueva'].map(u => Usuario.findOne({ usuario: u }).lean()));
+            assert.ok(new Date(v.planHasta) > new Date(Date.now() + 29 * 864e5) && !v.academyHasta, 'precio anterior: 30 días de Premium, sin Academy');
+            assert.ok(new Date(n.academyHasta) > new Date(Date.now() + 29 * 864e5), 'precio vigente: Academy incluida');
+            const txs = await LiveTx.find({ ref: { $in: ['mp:55500031', 'mp:55500032'] } }).sort({ ref: 1 }).lean();
+            assert.deepStrictEqual(txs.map(t => [t.usd, t.planAcademy]), [[4.99, false], [9.99, true]], 'la transacción conserva el precio cobrado');
+        });
         await test('Mercado Pago: monto que no coincide con lo cobrado → no se entrega', async () => {
             await Usuario.create({ usuario: 'saul', monedas: 0 });
             const p = Tienda.parsear('monedas:p500'), usd = Tienda.precioUsd(p, 'tarjeta_mp');
