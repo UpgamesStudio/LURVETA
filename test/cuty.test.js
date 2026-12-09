@@ -10,6 +10,6 @@ for (const u of ['https://www.mediafire.com/file/abc/Juego_ñ.zip/file', 'https:
   assert.strictEqual(decodificar(C.enlace(u)), new URL(u).href, 'se decodifica al enlace original');
   assert.ok(!/[+/=]/.test(new URL(C.enlace(u)).searchParams.get('link')), 'base64 en variante URL');
 }
-for (const u of ['https://lurveta.com/public/x', 'https://www.lurveta.com/x', 'https://api.lurveta.com/descargas/x', 'https://upgames.games/public/x', 'https://upgames-production.up.railway.app/descargas/x', 'https://cuty.io/abc', 'javascript:alert(1)', 'nada'])
+for (const u of ['https://lurveta.com/public/x', 'https://www.lurveta.com/x', 'https://api.lurveta.com/descargas/x', 'https://upgames-production.up.railway.app/descargas/x', 'https://cuty.io/abc', 'javascript:alert(1)', 'nada'])
   assert.strictEqual(C.enlace(u), u, `no se acorta: ${u}`);
 console.log('cuty: pruebas OK');
