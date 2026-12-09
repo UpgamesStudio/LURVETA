@@ -27,4 +27,14 @@ test('pasada media hora → vencido; sin ticket → falta', () => {
     assert.strictEqual(T.verificar(S, ticket, ID, IP, t0 + 31 * 60e3).motivo, 'vencido');
     assert.strictEqual(T.verificar(S, undefined, ID, IP, t0).motivo, 'falta');
 });
+test('la IP cambia dentro de la misma red (datos móviles, NAT) → sigue válido; otra red → inválido', () => {
+    const luego = t0 + 60e3;
+    const a = T.emitir(S, ID, '160.79.106.148', t0).ticket;
+    assert.ok(T.verificar(S, a, ID, '160.79.106.159', luego).ok);
+    assert.ok(T.verificar(S, a, ID, '::ffff:160.79.106.2', luego).ok);
+    assert.strictEqual(T.verificar(S, a, ID, '160.79.107.148', luego).motivo, 'invalido');
+    const b = T.emitir(S, ID, '2800:e2:1a00:52::1', t0).ticket;
+    assert.ok(T.verificar(S, b, ID, '2800:e2:1a00:ffff:1234::9', luego).ok);
+    assert.strictEqual(T.verificar(S, b, ID, '2800:e2:1a01::1', luego).motivo, 'invalido');
+});
 console.log(`\nticketPuente: ${passed} pruebas OK`);

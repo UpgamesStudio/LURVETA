@@ -2,7 +2,7 @@
  * Ticket de la página puente: la espera y los anuncios ya no dependen solo del navegador.
  *
  * Al abrirse, puente.html pide POST /economia/ticket → el servidor firma (HMAC) el id de la
- * publicación, la hora y la IP. Al pedir el enlace (POST /economia/validar-descarga) hay que
+ * publicación, la hora y la red de la IP (/24 o /48). Al pedir el enlace (POST /economia/validar-descarga) hay que
  * devolver ese ticket y haber esperado al menos ESPERA_MS. Un script que llame directo a
  * validar-descarga ya no se lleva el enlace ni cuenta descargas.
  *
@@ -16,7 +16,18 @@ const ESPERA_MS = 25e3;          // la página muestra 30 s; 5 s de margen por l
 const VIGENCIA_MS = 30 * 60e3;   // un ticket sirve 30 min
 const OBLIGATORIO_DESDE = Date.parse('2026-11-14T00:00:00Z');
 
-const huellaIp = ip => crypto.createHash('sha256').update(String(ip || '')).digest('base64url').slice(0, 10);
+const net = require('net');
+// La red (IPv4 /24, IPv6 /48), no la IP exacta: en datos móviles y redes con NAT compartido la IP cambia
+// entre una conexión y otra, y el puente se quedaba renovando el ticket sin fin.
+function redIp(ip) {
+    const v = String(ip || '').replace(/^::ffff:(?=\d+\.)/i, '');
+    if (net.isIPv4(v)) return v.split('.').slice(0, 3).join('.');
+    if (!net.isIPv6(v)) return v;
+    const [a, b = ''] = v.split('::'), izq = a ? a.split(':') : [], der = b ? b.split(':') : [];
+    const todo = v.includes('::') ? [...izq, ...Array(8 - izq.length - der.length).fill('0'), ...der] : izq;
+    return todo.slice(0, 3).map(h => parseInt(h, 16).toString(16)).join(':');
+}
+const huellaIp = ip => crypto.createHash('sha256').update(redIp(ip)).digest('base64url').slice(0, 10);
 // `via` (id de la entrada de blog desde la que llegó la persona) va dentro de la firma: no se puede cambiar
 // ni añadir después de emitido el ticket. Sin `via` la firma es idéntica a la de siempre (tickets ya emitidos siguen valiendo).
 const firma = (secreto, id, t, ip, via = '') => crypto.createHmac('sha256', secreto).update(`${id}|${t}|${huellaIp(ip)}${via ? `|via:${via}` : ''}`).digest('base64url').slice(0, 32);
