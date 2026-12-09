@@ -265,8 +265,11 @@ html[data-tema] #profile-view #pf-tabs { overflow-x: auto; scrollbar-width: none
 html[data-tema] #profile-view #pf-tabs::-webkit-scrollbar { display: none; }
 html[data-tema] #profile-view #pf-tabs .perfil-tab { flex: 1 0 auto; white-space: nowrap; }
 
-/* ── Perfil propio: sin la cabecera de la app (logo, buscador, monedas, menú) solo en esta pestaña ── */
-html[data-tema] body[data-tab="profile"] #app-header { display: none !important; }
+/* ── Perfil propio y Economía: sin la cabecera del catálogo (logo, buscador, Nexus, servicios, monedas, avisos).
+   Tienen su propia cabecera con «‹ Perfil» y navegación interna. biblioteca.html fija data-tab antes de pintar. ── */
+html[data-tema] body:is([data-tab="profile"], [data-tab="economia"]) #app-header { display: none !important; }
+/* En Economía (pagos, formularios y condiciones) la guía y el reproductor flotantes no tapan nada: vuelven al salir */
+html[data-tema] body[data-tab="economia"] :is(#tut-fab, .ugm) { display: none !important; }
 html[data-tema] body[data-tab="profile"] #profile-view { padding-top: env(safe-area-inset-top, 0px) !important; margin-top: 0 !important; }
 /* «Crear publicación» pasa al botón Publicar */
 html[data-tema] #profile-view .pf2-create { display: none !important; }

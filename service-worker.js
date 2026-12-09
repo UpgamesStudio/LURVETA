@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.9.6';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
+const CACHE_VERSION = 'upgames-v8.9.7';   // Precaché leída de las páginas (versiones exactas) y API: solo rutas públicas.
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -29,7 +29,7 @@ const IMG_REVALIDAR = 7 * 24 * 3600 * 1000;      // las que no son de Cloudinary
 const PRECACHE_URLS = [
     '/',
     '/public/lurveta-portada.css?v=2',
-    '/public/lurveta-portada.js?v=2',
+    '/public/lurveta-portada.js?v=20261202c',
     '/public/portada/inicio-oscuro.webp',
     '/public/upgames-anuncios-aislados.js',
     '/public/upgames-app.css',
@@ -64,10 +64,10 @@ const PRECACHE_URLS = [
     '/public/biblioteca.html',   // entrada a la biblioteca sin conexión
     '/public/lurveta-cards.css',
     '/public/lurveta-liquid.css?v=2',
-    '/public/lurveta-liquid.js?v=2',
+    '/public/lurveta-liquid.js?v=3',
     '/public/lurveta-login.css',
     '/public/lurveta-consistency.css?v=7',
-    '/public/lurveta-consistency.js?v=6',
+    '/public/lurveta-consistency.js?v=7',
     '/public/og-upgames.jpg'
 ];
 // Páginas de entrada: al instalar se leen y se precachean los CSS/JS/imágenes que enlazan con su ?v= EXACTO,

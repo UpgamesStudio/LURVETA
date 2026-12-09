@@ -16,3 +16,18 @@ console.log('Sintaxis, bundle, cinco accesos y transformaciones de imágenes: OK
 // The browser normalizes a downward CSS gradient to the implicit default direction.
 const favSource=fs.readFileSync('public/js/05-favoritos-navegacion.js','utf8');assert.ok(favSource.includes("escH(String(item.title||'Sin título').substring(0,40))"));
 const navSource=fs.readFileSync('public/lurveta-nav.js','utf8');assert.ok(navSource.includes('setTimeout(cancel,8000)'));assert.ok(navSource.includes("signal.removeEventListener('abort',cancel)"));
+
+// Economía: sin la cabecera del catálogo (misma regla que Perfil), sin flotantes y sin parpadeo al cargar.
+const v6=fs.readFileSync('public/upgames-v6.css','utf8'),bundle=fs.readFileSync('public/upgames-app.css','utf8');
+assert.match(v6,/body:is\(\[data-tab="profile"\], \[data-tab="economia"\]\) #app-header \{ display: none !important; \}/);
+assert.match(v6,/body\[data-tab="economia"\] :is\(#tut-fab, \.ugm\) \{ display: none !important; \}/);
+assert.ok(bundle.includes('[data-tab="economia"]'),'paquete CSS al día');
+const temprano=h.indexOf('document.body.dataset.tab = tab'),cabecera=h.indexOf('id="app-header"');
+assert.ok(temprano>0&&temprano<cabecera,'la pestaña inicial se fija antes de pintar la cabecera');
+const acc=h.match(/<div class="pf-accesos[\s\S]*?<\/div>/)[0];
+assert.deepEqual([...acc.matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]),['Favoritos','Economía'],'perfil: Favoritos y Economía (+ Servicios desde lurveta-nav.js)');
+assert.ok(navSource.includes("quick.append(button('Servicios','grid-outline',openHub))")&&!/quick\.append\([^)]*Premium/.test(navSource));
+// Service worker: lo precacheado con ?v= coincide con lo que enlazan las páginas
+const sw=fs.readFileSync('service-worker.js','utf8'),paginas=['index.html','login.html','public/biblioteca.html','public/chats.html'].map(p=>fs.readFileSync(p,'utf8')).join('');
+for(const [,f,v] of sw.matchAll(/'\/public\/([\w.-]+\.(?:css|js))\?v=([\w.]+)'/g))assert.ok(paginas.includes(`${f}?v=${v}`),`service-worker precachea ${f}?v=${v} y las páginas enlazan otra versión`);
+console.log('Economía sin cabecera del catálogo, accesos del perfil y precaché sincronizada: OK');
