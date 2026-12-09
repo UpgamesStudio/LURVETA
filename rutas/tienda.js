@@ -61,7 +61,7 @@ const nombrePlan = id => plan(id)?.nombre || (id === 'cortesia' ? 'Premium (cort
 const paqueteIA = id => PAQUETES_IA.find(p => p.id === id) || null;
 const r2 = n => Math.round(n * 100) / 100;
 /** Texto externo (usuario de una referencia, ids) en una línea de log: sin saltos de línea que falseen entradas. */
-const enLog = v => String(v ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').slice(0, 120);
+const enLog = v => String(v ?? '').replace(/[\r\n\u2028\u2029]/g, '').slice(0, 120);
 const SOLO_UC = ['ia', 'impulso'];   // productos que solo se pagan con UpCoins
 
 /** Producto → descripción interna (null si no existe). */
