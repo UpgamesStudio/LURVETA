@@ -27,7 +27,9 @@ de suscripción no retirables, retirables solo las ganadas por publicidad, benef
 
 ### Academy en Business (implementado, sin cobro)
 - Función de plan `academy` («Lurveta Academy para los miembros»), editable en el panel admin como las demás.
-- Efectiva solo en una suscripción **asignada por Lurveta** o **con precio**; el plan base y los planes gratuitos nunca dan cursos.
+- Efectiva solo en una suscripción **asignada por Lurveta** (`origen: admin`) o **cobrada por el proveedor de pagos** sobre un plan con precio
+  (`origen: proveedor`); el plan base, los planes gratuitos y las suscripciones del propietario (`origen: propietario`, nunca pagadas aunque el
+  plan reciba precio después) no dan cursos.
 - La autoriza el servidor en cada petición de Academy: espacio `activo`, suscripción vigente (`fin`), propietario o miembro
   activo con el permiso `academy.usar` (todos los roles). Al revocar, vencer o suspender el espacio se pierde el acceso; el progreso se conserva.
 - Hoy solo se puede dar por asignación de Lurveta (pilotos o acuerdos), porque los cobros Business siguen desconectados.

@@ -159,9 +159,10 @@ async function registro(wsId) { return vistaRegistro(await Suscripcion.findOne({
 
 /**
  * Academy da cursos de pago: solo cuenta en una suscripción vigente (nunca en el plan base, que es gratis para todos)
- * que Lurveta asignó o que tiene precio (un plan gratuito al que se suscribe el propietario no regala cursos).
+ * que Lurveta asignó o que llegó de un cobro del proveedor de pagos sobre un plan con precio. Una suscripción del
+ * propietario nunca cuenta: se tomó sin pagar aunque luego el plan reciba precio.
  */
-const academyEfectiva = (sub, plan) => !!sub && plan?._id !== 'base' && (sub.origen === 'admin' || conPrecio(plan));
+const academyEfectiva = (sub, plan) => !!sub && plan?._id !== 'base' && (sub.origen === 'admin' || (sub.origen === 'proveedor' && conPrecio(plan)));
 
 /** Capacidades del espacio (lo que el backend permite). `uso` sale del contador atómico. */
 async function capacidades(w, { session = null } = {}) {

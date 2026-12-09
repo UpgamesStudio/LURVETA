@@ -187,9 +187,9 @@ function registrar(app, deps) {
                 planId: p.plan.id,
                 planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, p.plan.dias * 864e5] },
                 planAvisadoHasta: null,
-                // Academy: cubre hasta el nuevo vencimiento solo si este plan lo incluye (mensual o anual).
-                // Un semanal añadido después alarga Premium, pero no Academy.
-                ...(conAcademy ? { academyHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, p.plan.dias * 864e5] } } : {}),
+                // Academy: suma los días de este plan (mensual o anual) a su propio vencimiento, no al de Premium:
+                // los días de un semanal, antes o después, alargan Premium pero no Academy.
+                ...(conAcademy ? { academyHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$academyHasta', '$$NOW'] }] }, p.plan.dias * 864e5] } } : {}),
                 monedas: { $add: [{ $ifNull: ['$monedas', 0] }, doc.bonoMonedas || 0] },
                 paseFondoUsd: { $add: [{ $ifNull: ['$paseFondoUsd', 0] }, doc.creadorUsd || 0] },
                 comprasAplicadas: UC.marcaCompra(ref),
