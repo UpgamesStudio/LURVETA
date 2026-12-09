@@ -59,6 +59,8 @@ const ok = m => console.log('  ✓ ' + m);
     const roto = sobre.slice(0, -3) + (sobre.endsWith('AAA') ? 'BBB' : 'AAA');
     for (const t of [roto, legadoJwt(datos).replace(/^./, c => c === 'A' ? 'B' : 'A'), 'basura', '', null, 'a.b.c', 'sh1.k9.x.y.z'])
         assert.equal(cobros.descifrar(t), null);
+    { const [iv, tag, ct] = legadoJwt(datos).split('.'); const corta = Buffer.from(tag, 'base64').subarray(0, 4).toString('base64');
+      assert.equal(cobros._legado.descifrarLegado([iv, corta, ct].join('.'), crypto.createHash('sha256').update(`${JWT}:cobros`).digest()), null, 'etiqueta GCM truncada a 4 bytes: rechazada'); }
     const otraClave = shield.crear({ NODE_ENV: 'test', SHIELD_KEYS: `k1:${K2}`, SHIELD_HMAC_KEYS: `h1:${H1}` }).encryptField(JSON.stringify(datos), { proposito: 'cobros', coleccion: 'usuarios', doc: 'cobro', campo: 'cifrado' });
     assert.equal(cobros.descifrar(otraClave), null, 'mismo kid, otra clave');
     const otroEntorno = shield.crear({ ...SH1, NODE_ENV: 'test', SHIELD_ENTORNO: 'staging' }).encryptField(JSON.stringify(datos), { proposito: 'cobros', coleccion: 'usuarios', doc: 'cobro', campo: 'cifrado' });

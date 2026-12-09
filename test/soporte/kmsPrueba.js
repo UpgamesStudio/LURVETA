@@ -15,7 +15,7 @@ function crear(nombre = 'prueba') {
         nombre, soloPruebas: true, llamadas: { wrap: 0, unwrap: 0 },
         async wrapKey(dek, c) {
             this.llamadas.wrap++;
-            const n = crypto.randomBytes(12), x = crypto.createCipheriv('aes-256-gcm', kek, n);
+            const n = crypto.randomBytes(12), x = crypto.createCipheriv('aes-256-gcm', kek, n, { authTagLength: 16 });
             x.setAAD(aad(c));
             const ct = Buffer.concat([x.update(dek), x.final()]);
             return [n, ct, x.getAuthTag()].map(b => b.toString('base64url')).join('.');
@@ -23,7 +23,7 @@ function crear(nombre = 'prueba') {
         async unwrapKey(blob, c) {
             this.llamadas.unwrap++;
             const [n, ct, tag] = blob.split('.').map(s => Buffer.from(s, 'base64url'));
-            const d = crypto.createDecipheriv('aes-256-gcm', kek, n);
+            const d = crypto.createDecipheriv('aes-256-gcm', kek, n, { authTagLength: 16 });
             d.setAAD(aad(c)); d.setAuthTag(tag);
             return Buffer.concat([d.update(ct), d.final()]);
         },

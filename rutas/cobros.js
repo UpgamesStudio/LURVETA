@@ -44,7 +44,8 @@ function cifrarLegado(obj, k) {
 function descifrarLegado(txt, k) {
     try {
         const [iv, tag, datos] = String(txt || '').split('.').map(x => Buffer.from(x, 'base64'));
-        const d = crypto.createDecipheriv('aes-256-gcm', k, iv);
+        // authTagLength fijo: sin él, GCM acepta una etiqueta truncada a 4 bytes (falsificación más barata).
+        const d = crypto.createDecipheriv('aes-256-gcm', k, iv, { authTagLength: 16 });
         d.setAuthTag(tag);
         return JSON.parse(Buffer.concat([d.update(datos), d.final()]).toString('utf8'));
     } catch (_) { return null; }
