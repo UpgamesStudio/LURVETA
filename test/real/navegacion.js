@@ -56,6 +56,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     }
     if (api !== null && api.startsWith('/business/me')) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, modo: 'business', rev: 1, workspace: {id:'ws_test'}, espacios: [], invitaciones: 0 }), headers: cors });
     if (api !== null && api.startsWith('/economia/ticket')) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, ticket: 'a.b', esperaMs: 25000 }), headers: cors });
+    if (api !== null && api.startsWith('/economia/validar-descarga')) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, link: 'https://www.mediafire.com/file/abc/juego.zip', acortador: true, descargasEfectivas: 1 }), headers: cors });
     if (api !== null) return r.fulfill({ status: 200, contentType: 'application/json', body: '[]', headers: cors });
     return r.abort();   // anuncios y terceros: fuera de la prueba
   });
@@ -194,15 +195,33 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     const m = await p.evaluate(() => ({ zona: document.querySelector('.ug-zona-boton').getBoundingClientRect().top + scrollY, alto: innerHeight, timer: document.getElementById('timer').textContent,
       orden: [...document.querySelectorAll('.container script')].map(s => s.textContent.match(/ugAnuncio\('([^']+)'/)?.[1]).filter(Boolean) }));
     C.prueba('el botón empieza debajo de la primera pantalla (hay que bajar)', m.zona >= m.alto, `zona ${Math.round(m.zona)} · pantalla ${m.alto}`);
-    C.prueba('los anuncios quedan antes del botón, en el mismo orden', m.orden.length === 3 && await p.evaluate(() => { const z = document.querySelector('.ug-zona-boton'); return [...document.querySelectorAll('.container script')].filter(s => /ugAnuncio\(/.test(s.textContent)).every(s => s.compareDocumentPosition(z) & Node.DOCUMENT_POSITION_FOLLOWING); }), JSON.stringify(m.orden));
+    C.prueba('los anuncios quedan antes del botón, en el mismo orden', m.orden.length === 2 && await p.evaluate(() => { const z = document.querySelector('.ug-zona-boton'); return [...document.querySelectorAll('.container script')].filter(s => /ugAnuncio\(/.test(s.textContent)).every(s => s.compareDocumentPosition(z) & Node.DOCUMENT_POSITION_FOLLOWING); }), JSON.stringify(m.orden));
     const marcos = await p.locator('.ug-antes-boton iframe[src*="anuncio-aislado"]').evaluateAll(ifs => ifs.map(f => [...f.sandbox]));
     const csp = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
     C.prueba('la publicidad usa marcos con origen aislado y la página restringe scripts externos',
-      marcos.length === 3 && marcos.every(permisos => permisos.includes('allow-scripts') && !permisos.includes('allow-same-origin'))
+      marcos.length === 2 && marcos.every(permisos => permisos.includes('allow-scripts') && !permisos.includes('allow-same-origin'))
         && csp.includes('script-src') && !/highperformanceformat|bellnewyork|accountut/.test(csp));
     await espera(2200);
     C.prueba('la cuenta atrás sigue corriendo', (await p.evaluate(() => document.getElementById('timer').textContent)) !== m.timer, m.timer);
     if (CAPT && nombre === 'móvil') await p.screenshot({ path: path.join(CAPT, 'puente-movil.png'), fullPage: true });
+    await ctx.close();
+  }
+  {
+    C.seccion('Página puente · anuncios y enlace con Cuty');
+    const ctx = await contexto(b, web, { width: 390, height: 844 });
+    const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`puente enlace: ${e.message}`); });
+    await p.clock.install();
+    await p.addInitScript(() => { window.open = () => null; });   // el navegador bloquea la pestaña nueva
+    await p.goto(`${web.url}/public/puente.html?id=${'a'.repeat(24)}`, { waitUntil: 'domcontentloaded' }); await espera(800);
+    const marcos = await p.locator('iframe[src*="anuncio-aislado"]').evaluateAll(ifs => ifs.map(f => [f.style.colorScheme, f.referrerPolicy]));
+    C.prueba('los marcos de anuncios no se pintan de blanco y dicen a la red en qué sitio están (solo el origen)',
+      marcos.length >= 3 && marcos.every(([cs, rp]) => cs === 'light' && rp === 'origin'), JSON.stringify(marcos));
+    await p.clock.runFor(32000);
+    await p.waitForFunction(() => getComputedStyle(document.getElementById('success-msg')).display !== 'none', null, { timeout: 15000 });
+    const [salida] = await Promise.all([p.waitForRequest(/cuty\.io\/fps\?token=/, { timeout: 8000 }).catch(() => null), p.click('#btn')]);
+    const destino = salida && Buffer.from(new URL(salida.url()).searchParams.get('link').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
+    C.prueba('si el navegador bloquea la pestaña nueva, el enlace se abre en la misma pestaña a través de Cuty',
+      destino === 'https://www.mediafire.com/file/abc/juego.zip', salida ? destino : 'no salió hacia cuty.io');
     await ctx.close();
   }
   C.seccion('Página puente · Premium (sin anuncios)');

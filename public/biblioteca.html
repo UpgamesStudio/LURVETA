@@ -8,7 +8,7 @@
 <script>
   if (['localhost', '127.0.0.1'].includes(location.hostname)) window.UG_CONFIG = { API_URL: location.origin };
 </script>
-<script src="/public/upgames-anuncios-aislados.js"></script>
+<script src="/public/upgames-anuncios-aislados.js?v=2"></script>
 <script>
   (function () {
     var q = location.search, p = new URLSearchParams(q);
@@ -2217,7 +2217,6 @@ if (_pfLoadProfileOrig) {
     var sin = false; try { var v = String(localStorage.getItem('ug_pase_hasta') || '').split('|'); sin = !!localStorage.getItem('token') && v[0] === localStorage.getItem('user_admin') && +v[1] > Date.now(); } catch (_) {}
     if (sin) return;
     document.getElementById('ug-banners-fondo').append(
-        ugMarcoAnuncio('rectangulo', 300, 250),
         ugMarcoAnuncio('social', 300, 250),
         ugMarcoAnuncio('vertical', 160, 600)
     );
