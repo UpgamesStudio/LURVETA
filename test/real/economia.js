@@ -125,8 +125,8 @@ const hoy = () => new Date().toISOString().slice(0, 10);
     await esperarTickets();   // en staging: pasan los 27 s de los tickets pedidos al empezar
     ip = ipA;
     const tA = await ticketListo(J1, ip);
-    r = await validar(J1, tA, ipNueva());
-    prueba('ticket usado desde OTRA IP → rechazado (va atado a la IP)', r.s === 428 && !r.d.link, `${r.s}`);
+    r = await validar(J1, tA, '198.51.100.7');   // TEST-NET-2: otra red
+    prueba('ticket usado desde OTRA RED → rechazado (va atado a la red de la IP)', r.s === 428 && !r.d.link, `${r.s}`);
     if (J2) { r = await validar(J2, tA, ip); prueba('ticket de un juego usado en OTRO juego → rechazado', r.s === 428 && !r.d.link, `${r.s}`); }
     r = await validar(J1, tA, ip, { via: 'c'.repeat(24) });
     prueba('añadir un `via` de blog a un ticket que no lo tenía → rechazado', r.s === 428 && !r.d.link, `${r.s}`);

@@ -165,9 +165,9 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.strictEqual((await DescargaIP.findOne({ juegoId: j._id, ip: '10.0.0.2' }).lean()).contadorHoy, 2);
         });
 
-        await test('ticket inválido o de otra IP: no cuenta ni paga', async () => {
+        await test('ticket inválido o de otra red: no cuenta ni paga', async () => {
             const j = await nuevoAutor('cris');
-            const r1 = await descargar(j._id, '10.0.0.3', ticketPara(j._id, '10.0.0.99'));
+            const r1 = await descargar(j._id, '10.0.0.3', ticketPara(j._id, '10.0.1.99'));
             const r2 = await descargar(j._id, '10.0.0.3', 'zzz.falso');
             assert.ok(!r1.descargaContada && !r2.descargaContada);
             assert.strictEqual(await saldo('cris'), 0);
