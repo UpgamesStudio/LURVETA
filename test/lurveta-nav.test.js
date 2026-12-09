@@ -20,7 +20,7 @@ const navSource=fs.readFileSync('public/lurveta-nav.js','utf8');assert.ok(navSou
 // Economía: sin la cabecera del catálogo (misma regla que Perfil), sin flotantes y sin parpadeo al cargar.
 const v6=fs.readFileSync('public/upgames-v6.css','utf8'),bundle=fs.readFileSync('public/upgames-app.css','utf8');
 assert.match(v6,/body:is\(\[data-tab="profile"\], \[data-tab="economia"\]\) #app-header \{ display: none !important; \}/);
-assert.match(v6,/body\[data-tab="economia"\] :is\(#tut-fab, \.ugm\) \{ display: none !important; \}/);
+assert.match(v6,/body\[data-tab="economia"\] :is\(#tut-fab, \.ugm:not\(\.on\)\) \{ display: none !important; \}/);
 assert.ok(bundle.includes('[data-tab="economia"]'),'paquete CSS al día');
 const temprano=h.indexOf('document.body.dataset.tab = tab'),cabecera=h.indexOf('id="app-header"');
 assert.ok(temprano>0&&temprano<cabecera,'la pestaña inicial se fija antes de pintar la cabecera');

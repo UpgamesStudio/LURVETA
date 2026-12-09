@@ -48,6 +48,8 @@ html[data-modo="claro"] .ac-marca img { filter: invert(1) hue-rotate(180deg) bri
 .ac-dock a svg { width: 22px; height: 22px; }
 .ac-dock a[aria-current="page"] { color: var(--lv-accent); background: color-mix(in srgb, var(--lv-accent) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lv-accent) 22%, transparent); }
 @media (min-width: 860px) { .ac-tabs { display: flex; } .ac-dock { display: none; } }
+/* En móviles estrechos la etiqueta no cabe junto al saldo y el modo: el saldo salía cortado */
+@media (max-width: 400px) { .ac-marca b { display: none; } }
 @supports not (backdrop-filter: blur(1px)) { .ac-top, .ac-dock { background: var(--lv-glass-solid); } }
 
 /* ── Estructura ─────────────────────────────────────────────────────── */

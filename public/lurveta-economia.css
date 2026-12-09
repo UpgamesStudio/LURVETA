@@ -131,8 +131,9 @@ html[data-modo="claro"] #economia-view.lve { --e-gold: #A8730A; --e-gold-txt: #6
 .lve-legend small { font-size: 11px; color: var(--e-mut); line-height: 1.3; }
 #economia-view .eco-ret-info { margin-top: 12px; font-size: 12.5px; color: var(--e-mut); background: rgba(var(--e-ok-rgb), .06); border: 1px solid var(--e-bd); border-radius: 14px; padding: 8px 12px; }
 #economia-view .eco-ret-info summary { cursor: pointer; list-style: none; }
-.lve-wallet-acts { display: flex; gap: 8px; margin-top: 16px; }
-.lve-wallet-acts .lve-btn { flex: 1 1 0; min-width: 0; padding: 0 12px; }
+.lve-wallet-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+/* Base al ancho del contenido: si los dos no caben, pasan a dos filas en vez de recortar el texto */
+.lve-wallet-acts .lve-btn { flex: 1 1 auto; padding: 0 12px; }
 .lve-wallet-acts .lve-btn-p { flex-grow: 1.5; }
 
 /* Escenario de producto */
@@ -565,8 +566,7 @@ html[data-modo="claro"] .lve-ben-ia .lve-ben-ic { color: #205994; } html[data-mo
 @media (min-width: 1280px) { .lve-packs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 370px) {
   .lve-shell { padding: 8px 10px 0; }
-  .lve-nav button { padding: 0 10px; font-size: 12.5px; }
-  .lve-nav button ion-icon { display: none; }
+  .lve-nav button { font-size: 11px; }
   #economia-view .lve-saldo .eco-hero-saldo { font-size: 44px !important; }
   .lve-legend > div { padding: 0 6px; }
   #economia-view .lve-legend b { font-size: 15px !important; }

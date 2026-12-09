@@ -136,7 +136,7 @@ body[data-lv-page="business"] :focus-visible { outline: 2px solid var(--lv-accen
 .lvp-check:has(input:checked){background:rgba(var(--lv-accent-rgb),.12)}
 @media(max-width:560px){
  .lvp-top{position:relative;top:auto;gap:6px;flex-wrap:wrap}
- .lvp-marca{flex:1 1 100px;min-width:0}
+ .lvp-marca{flex:1 1 0;min-width:0}
  .lvp-volver{padding-inline:4px;flex:none}
  .lvp-cambiar{padding-inline:8px;max-width:10em;flex:none}
  .lvp-tabs,body:has(.lvp-ws-sel:not([hidden])) .lvp-tabs{top:max(10px,env(safe-area-inset-top));scroll-padding-inline:4px}
@@ -146,3 +146,5 @@ body[data-lv-page="business"] :focus-visible { outline: 2px solid var(--lv-accen
  .lvp-filtros>label select{width:100%}
  .lvp-form .lvp-acc>.lvp-pri{flex:1 1 auto}
 }
+/* ≤360 px: «Business», el botón de dos líneas y el tema no caben en una fila; el botón baja a la suya, entero */
+@media(max-width:360px){.lvp-cambiar{order:5;flex:1 0 100%;max-width:none;white-space:nowrap}}
