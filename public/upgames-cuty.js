@@ -17,7 +17,7 @@
   'use strict';
   const TOKEN = '8e33fae42bd0348823959f775';
   // Nunca se acortan enlaces de Lurveta (descargas oficiales, la propia web) ni los que ya son de Cuty
-  const PROPIOS = /(^|\.)(lurveta\.com|upgames\.games|up\.railway\.app|cuty\.io|cuttty\.com)$/i;
+  const PROPIOS = /(^|\.)(lurveta\.com|up\.railway\.app|cuty\.io|cuttty\.com)$/i;
 
   // Como fps.js: base64 del href normalizado (solo ASCII) en variante URL: + → -, / → _, sin =
   const base64url = s => (typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'utf8').toString('base64'))
