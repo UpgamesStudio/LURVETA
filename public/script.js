@@ -2259,7 +2259,7 @@ async function pfLoadUserData() {
   try {
     const token = LS.get('token');
     if(token) {
-      const gr = await fetch(`${PF_API}/gamification/profile/${encodeURIComponent(pfUser)}`, { headers: { Authorization: `Bearer ${token}` } });
+      const gr = await fetch(`${PF_API}/gamification/me`, { headers: { Authorization: `Bearer ${token}` } });
       if(gr.ok) {
         const gd = await gr.json();
         if (!vigente()) return;
