@@ -60,6 +60,8 @@ const Biz = () => ({ B: require('../modulos/business'), E: require('../modulos/b
 const nombrePlan = id => plan(id)?.nombre || (id === 'cortesia' ? 'Premium (cortesía)' : 'Premium');
 const paqueteIA = id => PAQUETES_IA.find(p => p.id === id) || null;
 const r2 = n => Math.round(n * 100) / 100;
+/** Texto externo (usuario de una referencia, ids) en una línea de log: sin saltos de línea que falseen entradas. */
+const enLog = v => String(v ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').slice(0, 120);
 const SOLO_UC = ['ia', 'impulso'];   // productos que solo se pagan con UpCoins
 
 /** Producto → descripción interna (null si no existe). */
@@ -267,7 +269,7 @@ function registrar(app, deps) {
             // Queda en el registro (sin acreditar, con la incidencia) para conciliar; se avisa una sola vez
             const r = await LiveTx.updateOne({ ref, incidencia: { $exists: false } }, { $set: { incidencia: `${x.code}: ${x.message}`.slice(0, 200) } });
             if (r.modifiedCount) {
-                logger.error(`[tienda] Business ${ref} (@${usuario}, ${p.id}): pago aprobado sin activar (${x.code}); requiere reembolso`);
+                logger.error(`[tienda] Business ${enLog(ref)} (@${enLog(usuario)}, ${enLog(p.id)}): pago aprobado sin activar (${x.code}); requiere reembolso`);
                 avisar(usuario, 'Business', `⚠️ ${incidencia}`);
             }
             return { business: null, incidencia };
@@ -275,7 +277,7 @@ function registrar(app, deps) {
         const base = { espacio: p.wsId, plan: p.planId };
         if (e.repetida || e.r?.repetida) return { business: base, repetida: true };   // la otra vía (respuesta o webhook) ya lo entregó
         const r = e.r;
-        logger.info(`[tienda] @${usuario}: Business ${p.planId} para ${p.wsId} (${metodo}, US$${usd}) → vence ${new Date(r.hasta).toISOString().slice(0, 10)}`);
+        logger.info(`[tienda] @${enLog(usuario)}: Business ${enLog(p.planId)} para ${enLog(p.wsId)} (${enLog(metodo)}, US$${Number(usd)}) → vence ${new Date(r.hasta).toISOString().slice(0, 10)}`);
         avisar(usuario, 'Business', `💼 ¡Plan Business activado! Tu espacio tiene el plan «${p.nombre || p.planId}» hasta el ${new Date(r.hasta).toLocaleDateString('es-CO')}. Sin renovación automática.`);
         return { business: { ...base, hasta: r.hasta, renovacion: r.tipo === 'renovacion' } };
     }
@@ -293,7 +295,7 @@ function registrar(app, deps) {
         }
         await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
         if (sancionar) await Usuario.updateOne({ usuario: tx.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo (${motivo}) de plan Business`, fechaListaNegra: new Date() } });
-        logger.warn(`[tienda] ${motivo}: plan Business de @${tx.usuario} revertido (${tx.captureId})`);
+        logger.warn(`[tienda] ${enLog(motivo)}: plan Business de @${enLog(tx.usuario)} revertido (${enLog(tx.captureId)})`);
         return true;
     }
 
@@ -546,7 +548,7 @@ function registrar(app, deps) {
             if (!usuario || !p) return res.sendStatus(200);
             if (pago.status === 'approved') {
                 // Business: el precio solo existe en la referencia que fijó el servidor (no hay precio "de hoy" con qué comparar)
-                if (p.tipo === 'business' && !(parseFloat(montoRef) > 0 && parseFloat(usdRef) > 0)) { logger.warn(`[tienda] MP ${id}: plan Business sin monto en la referencia`); return res.sendStatus(200); }
+                if (p.tipo === 'business' && !(parseFloat(montoRef) > 0 && parseFloat(usdRef) > 0)) { logger.warn(`[tienda] MP ${enLog(id)}: plan Business sin monto en la referencia`); return res.sendStatus(200); }
                 const v = montoMPValido(pago, { montoRef, usdRef, moneda: mp.estado().moneda, actual: () => ({ monto: mp.montoLocal(precioUsd(p, 'tarjeta_mp')), usd: precioUsd(p, 'tarjeta_mp') }) });
                 if (!v.ok) { logger.warn(`[tienda] MP ${id}: monto ${pago.monto} ${pago.moneda || ''} no coincide con ${p.id} (esperado ${v.esperado})`); return res.sendStatus(200); }
                 await entregar(usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd: v.usd });
