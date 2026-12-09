@@ -80,7 +80,7 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
         // Economía UpCoins (ventas con dinero, Premium, circulación y contracargos)
         if (algun(adm, ['finanzas', 'estadisticas']) && mongoose.models.LiveTx) tareas.push((async () => {
             const LiveTx = mongoose.models.LiveTx, ahoraD = new Date(ahora);
-            const conDinero = { estado: { $ne: 'revertida' }, tipo: { $in: ['compra', 'plan', 'acceso'] }, metodo: { $nin: ['upcoins', 'monedas', 'saldo', 'pase'] }, $or: [{ tipo: { $ne: 'acceso' } }, { monedas: 0 }] };
+            const conDinero = { estado: { $ne: 'revertida' }, tipo: { $in: ['compra', 'plan', 'acceso', 'business'] }, metodo: { $nin: ['upcoins', 'monedas', 'saldo', 'pase'] }, $or: [{ tipo: { $ne: 'acceso' } }, { monedas: 0 }] };
             const [v30, circ, premium, vencen, revertidas7, prioritarias] = await Promise.all([
                 LiveTx.aggregate([{ $match: { ...conDinero, fecha: { $gte: new Date(ahora - 30 * D) } } }, { $group: { _id: '$tipo', n: { $sum: 1 }, usd: { $sum: '$usd' } } }]),
                 Usuario.aggregate([{ $group: { _id: null, compradas: { $sum: '$monedas' }, ganadasUsd: { $sum: '$saldo' } } }]),
@@ -91,7 +91,7 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
                 Juego.find({ status: { $in: ['pendiente', 'pending'] }, prioridadDesde: { $ne: null }, prioridadReembolso: { $ne: true } }).select('prioridadDesde').lean(),
             ]);
             const c = circ[0] || {};
-            datos.economia = { valorUC_USD: UC_USD, ventasConDinero30d: Object.fromEntries(v30.map(x => [x._id === 'compra' ? 'paquetesUC' : x._id === 'plan' ? 'premium' : 'accesoDirecto', { ventas: x.n, usd: +x.usd.toFixed(2) }])),
+            datos.economia = { valorUC_USD: UC_USD, ventasConDinero30d: Object.fromEntries(v30.map(x => [x._id === 'compra' ? 'paquetesUC' : x._id === 'plan' ? 'premium' : x._id === 'business' ? 'business' : 'accesoDirecto', { ventas: x.n, usd: +x.usd.toFixed(2) }])),
                 ingresos30dUSD: +v30.reduce((a, x) => a + x.usd, 0).toFixed(2), ucCompradosEnCuentas: Math.floor(c.compradas || 0),
                 ucGanadosPorCreadores: Math.floor((c.ganadasUsd || 0) / UC_USD + 1e-6), deudaRetirableUSD: +(c.ganadasUsd || 0).toFixed(2),
                 premiumActivos: premium, premiumVencenEn3Dias: vencen, contracargosOReembolsos7d: revertidas7,

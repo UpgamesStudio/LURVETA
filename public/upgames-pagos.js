@@ -11,6 +11,7 @@
      UGPagos.pagar(el, { producto: 'plan:pase30', alExito })
      UGPagos.tienda(el, { alComprar })        // paquetes de UpCoins
      UGPagos.planes(el, { alComprar })        // Premium
+     UGPagos.pagar(el, { producto: 'business:<espacio>:<plan>', alExito })   // plan Business: solo tarjeta (Mercado Pago), precio cotizado por el servidor
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 (() => {
@@ -138,7 +139,8 @@
   /** Celebración al terminar una compra (la notificación queda además en la campana). */
   function celebrar(d, producto) {
     const t = producto.split(':')[0];
-    const [ic, titulo, sub] = t === 'plan' ? ['⭐', '¡Has desbloqueado Premium!', `Activo hasta el ${new Date(d.hasta).toLocaleDateString('es-CO')}: sin anuncios, NEXUS ilimitado y más visibilidad.${d.monedasRegalo ? ` + 🪙 ${fmt(d.monedasRegalo)} UpCoins de regalo.` : ''}`]
+    const [ic, titulo, sub] = t === 'business' ? ['💼', '¡Plan Business activado!', d.business?.hasta ? `Tu espacio tiene el plan hasta el ${new Date(d.business.hasta).toLocaleDateString('es-CO')}. Sin renovación automática.` : 'Tu espacio ya tiene el plan.']
+      : t === 'plan' ? ['⭐', '¡Has desbloqueado Premium!', `Activo hasta el ${new Date(d.hasta).toLocaleDateString('es-CO')}: sin anuncios, NEXUS ilimitado y más visibilidad.${d.monedasRegalo ? ` + 🪙 ${fmt(d.monedasRegalo)} UpCoins de regalo.` : ''}`]
       : t === 'monedas' ? ['🪙', `¡Has adquirido ${fmt(d.acreditadas || 0)} UpCoins!`, `${d.bono ? `Incluye ${fmt(d.bono)} extra por ser Premium. ` : ''}Úsalos en lives, NEXUS IA, Premium o para destacar tus publicaciones.`]
       : t === 'ia' ? ['🧠', `+${d.mensajes} mensajes de NEXUS`, 'Ya puedes seguir conversando.']
       : t === 'impulso' ? ['🚀', '¡Publicación promocionada!', `Nexus la mostrará con más fuerza en el feed hasta el ${new Date(d.destacadoHasta).toLocaleString('es-CO')}.`]
@@ -173,9 +175,16 @@
     try { [c, est] = await Promise.all([catalogo(), est ? Promise.resolve(est) : (token() ? api('/tienda/mi-plan').catch(() => null) : null)]); }
     catch (e) { if (vigente()) el.innerHTML = '<p class="ugp-msg warn">' + esc(e.message) + '</p>'; return; }
     if (!vigente()) return;
-    const m = c.metodos, producto = opts.producto;
+    const m = c.metodos, producto = opts.producto, biz = producto.startsWith('business:');
+    // Plan Business: el precio lo fija el servidor con el plan del panel admin; se paga solo con Mercado Pago
+    let cot = null;
+    if (biz) {
+      try { cot = await api('/tienda/cotizar?producto=' + encodeURIComponent(producto)); }
+      catch (e) { if (vigente()) el.innerHTML = '<p class="ugp-msg warn">' + esc(e.message) + '</p>'; return; }
+      if (!vigente()) return;
+    }
     const aviso = msg => { if (!vigente()) return; el.querySelector('[data-ugp="aviso"]').innerHTML = msg ? `<p class="ugp-msg warn">${esc(msg)}</p>` : ''; (opts.alError || (() => {}))(msg); };
-    const exito = d => { if (!vigente()) { celebrar(d, producto); return; } if (d?.hasta) try { localStorage.setItem('ug_pase_hasta', localStorage.getItem('user_admin') + '|' + (+new Date(d.hasta))); } catch (_) {}
+    const exito = d => { if (!vigente()) { celebrar(d, producto); return; } if (d?.hasta && producto.startsWith('plan:')) try { localStorage.setItem('ug_pase_hasta', localStorage.getItem('user_admin') + '|' + (+new Date(d.hasta))); } catch (_) {}
       el.querySelector('[data-ugp="aviso"]').innerHTML = '<p class="ugp-msg ok">✅ ¡Pago confirmado!</p>';
       celebrar(d, producto); opts.alExito?.(d); };
     const plan = producto.startsWith('plan:') ? c.planes.find(x => `plan:${x.id}` === producto) : null;
@@ -187,7 +196,8 @@
     // Lo que recibe, dicho antes de pagar (Ley 1480: información clara y previa)
     const paq = producto.startsWith('monedas:') ? c.paquetes.find(x => `monedas:${x.id}` === producto) : null;
     const pIA = producto.startsWith('ia:') ? c.ia?.find(x => `ia:${x.id}` === producto) : null;
-    const recibes = plan ? `<b>${esc(plan.nombre)}</b> durante ${plan.dias} días: sin anuncios y enlaces directos, NEXUS IA ilimitado, más visibilidad para tus publicaciones, +10% de UpCoins en cada paquete e insignia ⭐ en los lives. <b>Pagando con dinero</b> recibes además 🪙 ${fmt(plan.monedasRegalo || 0)} UpCoins de regalo. Los días se suman si ya eres Premium.`
+    const recibes = biz ? `<b>Lurveta Business · ${esc(cot.nombre)}</b> durante 1 ${esc(cot.periodo)} para este espacio: sus límites y funciones (Academy para el equipo si el plan la incluye) se activan al aprobarse el pago. Si ya tienes este plan, el periodo se suma al actual; si cambias desde otro plan pagado, el tiempo que te queda se convierte según lo que pagaste.`
+      : plan ? `<b>${esc(plan.nombre)}</b> durante ${plan.dias} días: sin anuncios y enlaces directos, NEXUS IA ilimitado, más visibilidad para tus publicaciones, +10% de UpCoins en cada paquete e insignia ⭐ en los lives. <b>Pagando con dinero</b> recibes además 🪙 ${fmt(plan.monedasRegalo || 0)} UpCoins de regalo. Los días se suman si ya eres Premium.`
       : paq ? `<b>🪙 ${fmt(paq.monedas)} UpCoins</b>${est?.plan ? ` + ${fmt(paq.bonoPase ?? Math.floor(paq.monedas * (c.bonoPaquete || 0.1)))} extra por ser Premium` : ''}, para regalos en lives, NEXUS IA, Premium, accesos directos o destacar tus publicaciones. No vencen.`
       : pIA ? `<b>${pIA.mensajes} mensajes de NEXUS IA</b> para usar cuando se acaben tus mensajes gratis del día. No vencen.`
       : producto.startsWith('impulso:') ? (() => {
@@ -198,22 +208,24 @@
         })()
       : `<b>Acceso directo</b> a esta publicación: se abre al instante, sin espera ni anuncios, y queda desbloqueada en tu cuenta.`;
     const resumen = `<div class="ugp-resumen"><div>${recibes}</div><small>Pago único · <b>sin renovación automática</b> · retracto en 5 días hábiles si no lo has usado · <a href="./terminos_condiciones.html#pagos" target="_blank" rel="noopener">Términos</a></small></div>`;
-    const usd = conDinero ? usdDe(c, producto) : 0;
+    const usd = biz ? cot.usd : conDinero ? usdDe(c, producto) : 0;
+    const tarjeta = biz ? (m.tarjeta === 'mercadopago' ? 'mercadopago' : null) : m.tarjeta;
+    const localP = biz ? cot.local : localDe(c, producto);
 
     el.innerHTML = `<div class="ugp">
       ${resumen}
       <div data-ugp="aviso"></div>
       ${puedeUC ? `<button type="button" class="ugp-alt ugp-uc" data-ugp="upcoins" ${ucs.total < precioUC ? 'disabled' : ''}>
         <span class="e">🪙</span><span>Pagar con UpCoins<small>${ucs.total < precioUC ? `Tienes ${fmt(Math.floor(ucs.total))} · te faltan ${fmt(Math.ceil(precioUC - ucs.total))}` : `Tienes ${fmt(Math.floor(ucs.total))}`}${ucs.bloqueadas ? ' · los ganados están reservados por un retiro pendiente' : ''}</small></span><span class="p">${fmt(precioUC)} UC</span></button>` : ''}
-      ${conDinero ? (m.tarjeta ? `<div class="ugp-card">
+      ${conDinero ? (tarjeta ? `<div class="ugp-card">
         <span class="ugp-tag">RECOMENDADO</span>
-        <div class="ugp-card-h"><div class="ugp-ic">💳</div><div><b>Tarjeta de crédito o débito</b><small>${m.tarjeta === 'mercadopago' ? 'Visa, Mastercard, Amex, débito · Mercado Pago' : 'Sin cuenta de PayPal · en segundos'}</small></div>
-          <div class="ugp-precio">US$${usd.toFixed(2)}${m.mercadopago && localDe(c, producto) ? `<small>${esc(local(localDe(c, producto), m.mercadopago.moneda))}</small>` : ''}</div></div>
+        <div class="ugp-card-h"><div class="ugp-ic">💳</div><div><b>Tarjeta de crédito o débito</b><small>${tarjeta === 'mercadopago' ? 'Visa, Mastercard, Amex, débito · Mercado Pago' : 'Sin cuenta de PayPal · en segundos'}</small></div>
+          <div class="ugp-precio">US$${usd.toFixed(2)}${m.mercadopago && localP ? `<small>${esc(local(localP, m.mercadopago.moneda))}</small>` : ''}</div></div>
         <div class="ugp-brands"><span>VISA</span><span>MASTERCARD</span><span>AMEX</span><span>DÉBITO</span></div>
         <div data-ugp="tarjeta" class="ugp-mp"><div class="ugp-load"></div></div>
       </div>` : `<p class="ugp-msg warn">${esc(MOTIVOS[c.pagos] || MOTIVOS.sin_configurar)}</p>`) : ''}
-      ${conDinero && m.paypal && m.tarjeta === 'mercadopago' ? '<div class="ugp-or">o</div><div data-ugp="paypal"></div>' : ''}
-      ${conDinero && m.tarjeta ? `<p class="ugp-safe">🔒 Pago cifrado. ${m.tarjeta === 'mercadopago' ? 'Mercado Pago' : 'PayPal'} procesa tu tarjeta: Lurveta nunca ve ni guarda sus datos.</p>` : ''}
+      ${conDinero && !biz && m.paypal && m.tarjeta === 'mercadopago' ? '<div class="ugp-or">o</div><div data-ugp="paypal"></div>' : ''}
+      ${conDinero && tarjeta ? `<p class="ugp-safe">🔒 Pago cifrado. ${tarjeta === 'mercadopago' ? 'Mercado Pago' : 'PayPal'} procesa tu tarjeta: Lurveta nunca ve ni guarda sus datos.</p>` : ''}
       ${!conDinero && ucs.total < precioUC ? `<button type="button" class="ugp-alt" data-ugp="recargar"><span class="e">➕</span><span>Conseguir UpCoins<small>Desde US$1,29 con tarjeta o PayPal</small></span></button>` : ''}
     </div>`;
 
@@ -230,7 +242,7 @@
 
     // Tarjeta con Mercado Pago (Card Payment Brick)
     const caja = el.querySelector('[data-ugp="tarjeta"]');
-    if (caja && m.tarjeta === 'mercadopago') {
+    if (caja && tarjeta === 'mercadopago') {
       let secuencia = 0, controlador = null, reloj = null;
       const liberar = () => {
         clearTimeout(reloj);
@@ -264,7 +276,7 @@
         };
         reloj = setTimeout(() => error('ready_timeout'), 20000);
         try {
-          const monto = Number(localDe(c, producto));
+          const monto = Number(localP);
           if (!Number.isFinite(monto) || monto <= 0 || !m.mercadopago?.publicKey) { error('configuracion_invalida'); return; }
           const MP = await cargarMP();
           if (!activo() || fallo) return;
@@ -292,7 +304,7 @@
     }
 
     // PayPal (como botón de tarjeta si no hay Mercado Pago, o como segunda opción)
-    const ppCaja = m.tarjeta === 'paypal' ? caja : el.querySelector('[data-ugp="paypal"]');
+    const ppCaja = biz ? null : m.tarjeta === 'paypal' ? caja : el.querySelector('[data-ugp="paypal"]');
     if (ppCaja && m.paypal) {
       try {
         const cfgLive = await api('/live/config');

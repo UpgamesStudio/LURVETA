@@ -19,7 +19,8 @@
  *   GET plan · POST plan/(suscribir|cancelar|reanudar) · GET facturacion
  *
  * Experiencia ≠ capacidades ≠ suscripción ≠ rol admin. La experiencia no autoriza nada; los permisos y límites
- * se resuelven aquí en cada petición. Nada toca saldo, UpCoins, Premium, Academy ni publicaciones; no se cobra.
+ * se resuelven aquí en cada petición. Nada toca saldo, UpCoins, Premium, Academy ni publicaciones. Los planes de pago
+ * se cobran con Mercado Pago desde rutas/tienda.js (producto business:<ws>:<plan>), no desde estas rutas.
  * Misma sesión que el resto (verificarToken: Bearer o cookie HttpOnly opt-in); Business no tiene cuentas propias.
  *
  * Bandera BUSINESS_EXPERIENCE_ENABLED: habilitada por defecto; un valor explícito distinto de '1' la apaga. Apagada → 404 en el servidor. Apagarla no borra nada.
@@ -257,7 +258,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     app.delete(`${ws}/transferencia`, ...base, enWs('cancelar-transferencia', async (req, res, ctx) => { await E.cancelarTransferencia(ctx); ok(res, {}); }));
     app.get(`${ws}/actividad`, ...base, enWs('actividad', async (req, res, ctx) => ok(res, { actividad: await E.actividad(ctx, req.query.antes) })));
 
-    // Plan, consumo y facturación (sin cobros mientras no se aprueben condiciones comerciales)
+    // Plan, consumo y facturación (los planes de pago se cobran en rutas/tienda.js con Mercado Pago)
     app.get(`${ws}/plan`, ...base, enWs('plan', async (req, res, ctx) => {
         E.exigir(ctx, 'plan.ver', { escritura: false });
         const [capacidades, planes] = await Promise.all([P.capacidades(ctx.w), P.listarPlanes()]);

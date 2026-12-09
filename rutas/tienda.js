@@ -54,6 +54,8 @@ const PAQUETES_IA = [
 const IMPULSO = { horas: 24, monedas: 50 };   // compatibilidad: "impulso:<id>" = 1 día Estándar
 const plan = id => PLANES.find(p => p.id === id) || null;
 const Vigencias = require('../modulos/vigenciasPremium');
+// Lurveta Business (planes de pago de un espacio): carga diferida, solo lo usa el producto business:
+const Biz = () => ({ B: require('../modulos/business'), E: require('../modulos/businessEquipos'), P: require('../modulos/businessPlanes') });
 // Premium dado desde el panel admin (cortesía, soporte): mismos beneficios, sin precio
 const nombrePlan = id => plan(id)?.nombre || (id === 'cortesia' ? 'Premium (cortesía)' : 'Premium');
 const paqueteIA = id => PAQUETES_IA.find(p => p.id === id) || null;
@@ -68,6 +70,8 @@ function parsear(producto) {
     if ((m = /^acceso:([a-f\d]{24})$/i.exec(s))) return { tipo: 'acceso', juegoId: m[1].toLowerCase(), id: s };
     if ((m = /^plan:(\w+)$/.exec(s)) && plan(m[1])) return { tipo: 'plan', plan: plan(m[1]), id: s };
     if ((m = /^ia:(\w+)$/.exec(s)) && paqueteIA(m[1])) return { tipo: 'ia', paquete: paqueteIA(m[1]), id: s };
+    // Plan Business de un espacio: business:<espacio>:<plan>. El precio lo fija el servidor al cotizar (validarCompra).
+    if ((m = /^business:(ws_[a-f\d]{24}):([a-z0-9][a-z0-9-]{2,29})$/.exec(s))) return { tipo: 'business', wsId: m[1], planId: m[2], id: s };
     // Promoción: impulso:<id> (1 día Estándar), impulso:<id>:<días>:<nivel>
     // o impulso:<id>:<días>:uc<monto> (inversión libre: más UpCoins por día, más peso)
     if ((m = /^impulso:([a-f\d]{24})(?::(\d{1,2}):(estandar|plus|max|uc\d{1,9}))?$/i.exec(s))) {
@@ -92,10 +96,11 @@ function precioUsd(p) {
     if (p.tipo === 'monedas') return p.paquete.usd;
     if (p.tipo === 'acceso') return 1;
     if (p.tipo === 'plan') return p.plan.usd;
+    if (p.tipo === 'business') return p.usd;   // fijado por la cotización del servidor
     return r2((precioUC(p) || 0) * L.MONEDA_USD);
 }
 const descripcion = p => p.tipo === 'monedas' ? `${p.paquete.monedas} UpCoins` : p.tipo === 'acceso' ? 'Acceso directo Lurveta (sin anuncios)'
-    : p.tipo === 'plan' ? `${p.plan.nombre} Lurveta` : p.tipo === 'ia' ? `${p.paquete.mensajes} mensajes de NEXUS IA` : `Promocionar publicación ${p.dias} día${p.dias > 1 ? 's' : ''} (${p.monedas} UpCoins)`;
+    : p.tipo === 'plan' ? `${p.plan.nombre} Lurveta` : p.tipo === 'business' ? `Lurveta Business · ${p.nombre || p.planId}` : p.tipo === 'ia' ? `${p.paquete.mensajes} mensajes de NEXUS IA` : `Promocionar publicación ${p.dias} día${p.dias > 1 ? 's' : ''} (${p.monedas} UpCoins)`;
 
 function registrar(app, deps) {
     const { verificarToken, Usuario, LiveTx, Notificacion, paypal, acceso, logger, apiUrlSelf, Juego } = deps;
@@ -128,6 +133,7 @@ function registrar(app, deps) {
 
     // ── Entrega (idempotente por ref) ───────────────────────────────────────
     async function entregar(usuario, p, { ref, captureId = '', metodo, usd, para = '' }) {
+        if (p.tipo === 'business') return entregarBusiness(usuario, p, { ref, captureId, metodo, usd });
         if (p.tipo === 'monedas') {
             // Con un pase vigente cada paquete trae un 10% extra
             const yo = await Usuario.findOne({ usuario }).select('planHasta').lean();
@@ -244,8 +250,57 @@ function registrar(app, deps) {
         return true;
     }
 
+    /**
+     * Plan Business pagado: la suscripción del espacio se activa o extiende una sola vez por pago (ref en LiveTx y
+     * en la propia suscripción, dentro de una transacción con el cerco del espacio). Un rechazo de negocio (espacio
+     * eliminado, plan sin precio) es definitivo: queda registrado sin acreditar para conciliar y no se reintenta.
+     */
+    async function entregarBusiness(usuario, p, { ref, captureId, metodo, usd }) {
+        const { B, P } = Biz();
+        let e;
+        try {
+            e = await UC.entregarUnaVez(LiveTx, { tipo: 'business', usuario, monedas: 0, usd, planId: p.id, ref, captureId, metodo, estado: 'completada' },
+                () => P.aplicarPago(p.wsId, { planId: p.planId, ref, usd, por: '@' + usuario }));
+        } catch (x) {
+            if (!(x instanceof B.ErrorNegocio)) throw x;
+            const incidencia = 'El pago se aprobó, pero el plan ya no se puede activar en ese espacio. Escríbenos a soporte para el reembolso.';
+            // Queda en el registro (sin acreditar, con la incidencia) para conciliar; se avisa una sola vez
+            const r = await LiveTx.updateOne({ ref, incidencia: { $exists: false } }, { $set: { incidencia: `${x.code}: ${x.message}`.slice(0, 200) } });
+            if (r.modifiedCount) {
+                logger.error(`[tienda] Business ${ref} (@${usuario}, ${p.id}): pago aprobado sin activar (${x.code}); requiere reembolso`);
+                avisar(usuario, 'Business', `⚠️ ${incidencia}`);
+            }
+            return { business: null, incidencia };
+        }
+        const base = { espacio: p.wsId, plan: p.planId };
+        if (e.repetida || e.r?.repetida) return { business: base, repetida: true };   // la otra vía (respuesta o webhook) ya lo entregó
+        const r = e.r;
+        logger.info(`[tienda] @${usuario}: Business ${p.planId} para ${p.wsId} (${metodo}, US$${usd}) → vence ${new Date(r.hasta).toISOString().slice(0, 10)}`);
+        avisar(usuario, 'Business', `💼 ¡Plan Business activado! Tu espacio tiene el plan «${p.nombre || p.planId}» hasta el ${new Date(r.hasta).toLocaleDateString('es-CO')}. Sin renovación automática.`);
+        return { business: { ...base, hasta: r.hasta, renovacion: r.tipo === 'renovacion' } };
+    }
+
+    /** Reembolso o contracargo de un plan Business: retira el tiempo que compró ese pago (recuperarPlanes lo reintenta). */
+    async function revertirBusiness(tx, motivo, sancionar) {
+        await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { reversionPendiente: true, motivoReversion: motivo, sancionarReversion: !!sancionar } });
+        const p = parsear(tx.planId);
+        if (p?.tipo !== 'business') throw new Error('Pago Business desconocido: requiere conciliación');
+        const { B, P } = Biz();
+        try { await P.revertirPago(p.wsId, tx.ref, { motivo }); }
+        catch (e) {   // espacio eliminado: no queda tiempo que retirar, pero el historial retenido registra el reembolso
+            if (!(e instanceof B.ErrorNegocio && e.code === 'NO_ENCONTRADO')) throw e;
+            if (tx.acreditada !== false) await P.reembolsoSinEspacio(p.wsId, tx.ref, { usd: tx.usd, planId: p.planId, motivo });
+        }
+        await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
+        if (sancionar) await Usuario.updateOne({ usuario: tx.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo (${motivo}) de plan Business`, fechaListaNegra: new Date() } });
+        logger.warn(`[tienda] ${motivo}: plan Business de @${tx.usuario} revertido (${tx.captureId})`);
+        return true;
+    }
+
     /** Anula una compra reembolsada o con contracargo (Mercado Pago o PayPal). */
     async function revertir(captureId, motivo, sancionar = true) {
+        const bizTx = await LiveTx.findOne({ captureId, tipo: 'business', estado: { $ne: 'revertida' } }).lean();
+        if (bizTx) return revertirBusiness(bizTx, motivo, sancionar);
         const planTx = await LiveTx.findOne({ captureId, tipo: 'plan', estado: { $ne: 'revertida' } }).lean();
         if (planTx) return revertirPlan(planTx, motivo, sancionar);
         const acceso = await UC.ledger.cambiarEstado(Usuario, LiveTx, { captureId, tipo: 'acceso', $or: [{ estado: { $in: ['retenida', 'liberada'] } }, { estado: 'revertida', creadorEstado: { $exists: true } }] }, 'revertida');
@@ -261,6 +316,16 @@ function registrar(app, deps) {
         return true;
     }
 
+    /** Solo el propietario (plan.gestionar) compra para su espacio; el precio sale del plan del panel admin. */
+    async function cotizarBusiness(usuario, p) {
+        const { B, E, P } = Biz();
+        const u = await Usuario.findOne({ usuario }).select('_id usuario').lean();
+        if (!u) throw new B.ErrorNegocio(404, 'NO_ENCONTRADO', 'Cuenta no encontrada');
+        const ctx = await E.contexto(p.wsId, u);
+        E.exigir(ctx, 'plan.gestionar');
+        const c = await P.cotizar(ctx.w, p.planId);
+        return Object.assign(p, { usd: c.usd, nombre: c.plan.nombre, periodo: c.periodo });
+    }
     async function validarCompra(usuario, p, metodo) {
         if (!p) return 'Producto no válido';
         if (SOLO_UC.includes(p.tipo) && metodo !== 'upcoins') return 'Esto se paga con UpCoins';
@@ -271,6 +336,10 @@ function registrar(app, deps) {
             if (j.status !== 'aprobado') return 'La publicación debe estar aprobada para destacarla';
             // Si ya tiene una promoción vigente, la nueva se suma: las UpCoins por día quedan en el
             // promedio ponderado de las dos (nunca se pierde lo pagado)
+        }
+        if (p.tipo === 'business') {
+            if (metodo !== 'tarjeta_mp') return 'Los planes Business se pagan con tarjeta (Mercado Pago)';
+            try { await cotizarBusiness(usuario, p); } catch (e) { if (e instanceof Biz().B.ErrorNegocio) return e.message; throw e; }
         }
         // Ya no se vende acceso directo por publicación: saltar la espera es de Premium
         if (p.tipo === 'acceso') return 'El acceso directo por publicación ya no se vende. Con Premium te saltas la espera en todas las publicaciones.';
@@ -291,6 +360,17 @@ function registrar(app, deps) {
                 ['acceso', mp.montoLocal(1)],
             ]) : null,
         });
+    });
+
+    // ── Cotización de un plan Business (el checkout muestra el precio que el servidor cobrará) ──
+    app.get('/tienda/cotizar', verificarToken, async (req, res) => {
+        try {
+            const p = parsear(req.query.producto);
+            if (p?.tipo !== 'business') return err(res, 400, 'Producto no válido');
+            const problema = await validarCompra(req.usuario, p, 'tarjeta_mp');
+            if (problema) return err(res, 409, problema);
+            ok(res, { producto: p.id, nombre: p.nombre, periodo: p.periodo, usd: p.usd, local: mp.activo() ? mp.montoLocal(p.usd) : null });
+        } catch (e) { logger.error(`[tienda] cotizar: ${e.message}`); err(res, 500, 'No se pudo obtener el precio'); }
     });
 
     // ── Mi plan ─────────────────────────────────────────────────────────────
@@ -390,7 +470,7 @@ function registrar(app, deps) {
             const previa = await LiveTx.findOne({ ref }).lean();
             if (previa && previa.usuario !== req.usuario) return err(res, 403, 'Esta orden no es tuya');
             if (previa && previa.acreditada !== false) return ok(res, { repetida: true });   // a medias: se termina abajo
-            const { captura, referencia } = await paypal.capturar(orderID, { usuario: req.usuario, validarRef: r => !!parsear(r), usd: r => precioUsd(parsear(r), 'paypal') });
+            const { captura, referencia } = await paypal.capturar(orderID, { usuario: req.usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
             const p = parsear(referencia);
             ok(res, await entregar(req.usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal') }));
         } catch (e) {
@@ -425,6 +505,7 @@ function registrar(app, deps) {
             });
             if (pago.status === 'approved') {
                 const entrega = await entregar(req.usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd });
+                if (entrega.incidencia) return err(res, 409, entrega.incidencia);
                 return ok(res, { estado: 'aprobado', ...entrega });
             }
             if (pago.status === 'in_process' || pago.status === 'pending' || pago.status === 'authorized') {
@@ -464,6 +545,8 @@ function registrar(app, deps) {
             const p = parsear(producto);
             if (!usuario || !p) return res.sendStatus(200);
             if (pago.status === 'approved') {
+                // Business: el precio solo existe en la referencia que fijó el servidor (no hay precio "de hoy" con qué comparar)
+                if (p.tipo === 'business' && !(parseFloat(montoRef) > 0 && parseFloat(usdRef) > 0)) { logger.warn(`[tienda] MP ${id}: plan Business sin monto en la referencia`); return res.sendStatus(200); }
                 const v = montoMPValido(pago, { montoRef, usdRef, moneda: mp.estado().moneda, actual: () => ({ monto: mp.montoLocal(precioUsd(p, 'tarjeta_mp')), usd: precioUsd(p, 'tarjeta_mp') }) });
                 if (!v.ok) { logger.warn(`[tienda] MP ${id}: monto ${pago.monto} ${pago.moneda || ''} no coincide con ${p.id} (esperado ${v.esperado})`); return res.sendStatus(200); }
                 await entregar(usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd: v.usd });
@@ -495,16 +578,16 @@ function registrar(app, deps) {
         if (conciliandoPlanes) return;
         conciliandoPlanes = true;
         try {
-            const filas = await LiveTx.find({ tipo: 'plan', reversionPendiente: true, estado: { $ne: 'revertida' }, ...(cursorPlanes ? { _id: { $gt: cursorPlanes } } : {}) }).sort({ _id: 1 }).limit(100).lean();
+            const filas = await LiveTx.find({ tipo: { $in: ['plan', 'business'] }, reversionPendiente: true, estado: { $ne: 'revertida' }, ...(cursorPlanes ? { _id: { $gt: cursorPlanes } } : {}) }).sort({ _id: 1 }).limit(100).lean();
             cursorPlanes = filas.length === 100 ? filas[filas.length-1]._id : null;
-            for (const tx of filas) try { await revertirPlan(tx, tx.motivoReversion || 'Reembolso pendiente', tx.sancionarReversion === true); }
+            for (const tx of filas) try { await (tx.tipo === 'business' ? revertirBusiness : revertirPlan)(tx, tx.motivoReversion || 'Reembolso pendiente', tx.sancionarReversion === true); }
             catch (e) { logger.error('[tienda/conciliacion] ' + tx.ref + ': ' + e.message); }
         } catch (e) { logger.error('[tienda/conciliacion] ' + e.message); }
         finally { conciliandoPlanes = false; }
     }
     setInterval(recuperarPlanes, 5 * 60000).unref();
 
-    return { PLANES, parsear, precioUsd, entregar, revertir, mp, metodos, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
+    return { PLANES, parsear, precioUsd, entregar, revertir, recuperarPlanes, mp, metodos, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
 }
 
 /**

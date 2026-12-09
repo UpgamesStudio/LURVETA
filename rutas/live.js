@@ -45,7 +45,7 @@ LiveSchema.index({ estado: 1, inicio: -1 });
 LiveSchema.index({ creador: 1, inicio: -1 });
 
 const TxSchema = new mongoose.Schema({
-    tipo:         { type: String, enum: ['compra', 'regalo', 'acceso', 'plan', 'mision', 'curso'], required: true },   // acceso = saltar la página puente · plan = Premium · curso = Lurveta Academy
+    tipo:         { type: String, enum: ['compra', 'regalo', 'acceso', 'plan', 'mision', 'curso', 'business'], required: true },   // acceso = saltar la página puente · plan = Premium · curso = Lurveta Academy · business = plan Business (planId = producto)
     usuario:      { type: String, required: true, index: true },   // quien paga
     destinatario: { type: String, default: '', index: true },      // creador (regalos)
     monedas:      { type: Number, required: true },
@@ -65,6 +65,7 @@ const TxSchema = new mongoose.Schema({
     planDias:     { type: Number },
     planAcademy:  { type: Boolean },
     reversionPendiente: { type: Boolean, default: false },
+    incidencia:   { type: String },                                 // pago aprobado que no se pudo entregar (requiere reembolso): LiveTx.find({ incidencia: { $exists: true } })
     motivoReversion: { type: String, default: '' },
     sancionarReversion: { type: Boolean, default: false },
     planId:       { type: String, default: '' },                   // Premium (pase7…), ia:… o impulso:…
