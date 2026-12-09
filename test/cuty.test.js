@@ -1,13 +1,15 @@
-// Acortador de anuncios (Cuty): mismo enlace que su script de página completa, y nunca para enlaces de Lurveta
+// Acortador de anuncios (Cuty): mismo enlace que su script de página completa actual, y nunca para enlaces de Lurveta
 'use strict';
 const assert = require('assert');
 const C = require('../public/upgames-cuty');
-// Fórmula de cdn.cuty.io/fps.js: base64(utf8(rot13(url)))
-const fps = u => `https://cuty.io/fps?token=${C.TOKEN}&data=${btoa(String.fromCharCode(...new TextEncoder().encode(C.rot13(u))))}`;
-for (const u of ['https://www.mediafire.com/file/abc/Juego_ñ.zip/file', 'https://mega.nz/file/X#k', 'http://drive.google.com/x?id=1&a=b']) {
+// Fórmula de cdn.cuty.io/fps.js (versión actual): https://cuty.io/fps?token=…&link=base64url(new URL(href).href)
+const fps = u => { const t = new URL('https://cuty.io/fps'); t.searchParams.append('token', C.TOKEN); t.searchParams.append('link', btoa(new URL(u).href).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c])); return t.href; };
+const decodificar = e => Buffer.from(new URL(e).searchParams.get('link').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+for (const u of ['https://www.mediafire.com/file/abc/Juego_ñ.zip/file', 'https://mega.nz/file/X#k', 'http://drive.google.com/x?id=1&a=b', 'https://ejemplo.com/a b?x=ü~']) {
   assert.strictEqual(C.enlace(u), fps(u), u);
-  assert.strictEqual(C.rot13(Buffer.from(C.enlace(u).split('data=')[1], 'base64').toString('utf8')), u, 'se decodifica al enlace original');
+  assert.strictEqual(decodificar(C.enlace(u)), new URL(u).href, 'se decodifica al enlace original');
+  assert.ok(!/[+/=]/.test(new URL(C.enlace(u)).searchParams.get('link')), 'base64 en variante URL');
 }
-for (const u of ['https://upgames.games/public/x', 'https://upgames-production.up.railway.app/descargas/x', 'https://cuty.io/abc', 'javascript:alert(1)', 'nada'])
+for (const u of ['https://lurveta.com/public/x', 'https://www.lurveta.com/x', 'https://api.lurveta.com/descargas/x', 'https://upgames.games/public/x', 'https://upgames-production.up.railway.app/descargas/x', 'https://cuty.io/abc', 'javascript:alert(1)', 'nada'])
   assert.strictEqual(C.enlace(u), u, `no se acorta: ${u}`);
 console.log('cuty: pruebas OK');
