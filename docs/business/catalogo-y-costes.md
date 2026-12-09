@@ -1,7 +1,7 @@
 # Catálogo y costes — Lurveta Business
 
 > **Borrador. Nada de este documento está aprobado ni activo.** No hay cobros, planes ni límites Business en
-> el código. Los precios vigentes no cambian.
+> el código. Los precios de Premium y Academy están en el catálogo vigente (abajo); esta propuesta no los cambia.
 
 ## Catálogo vigente (fuente: `rutas/tienda.js`, Términos v8.5)
 | Producto | Precio | Academy |
