@@ -145,7 +145,8 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     C.prueba('«‹ Perfil» vuelve al perfil', await p.evaluate(() => document.getElementById('profile-view').classList.contains('active')));
     await p.locator('.pf-acceso', { hasText: 'Economía' }).click(); await espera(700);
     const eco = await p.evaluate(() => { const h = document.querySelector('#app-header'), v = document.querySelector('#economia-view'), cab = v.querySelector('.lve-head');
-      const fab = ['#tut-fab', '.ugm'].map(s => document.querySelector(s)).filter(Boolean).some(e => e.getClientRects().length > 0);
+      // La guía nunca; el control de música solo mientras suena (es la única forma de pararla)
+      const fab = ['#tut-fab', '.ugm:not(.on)'].map(s => document.querySelector(s)).filter(Boolean).some(e => e.getClientRects().length > 0);
       return { cabecera: h.getClientRects().length > 0, top: Math.round(v.getBoundingClientRect().top + scrollY), cabEco: Math.round(cab.getBoundingClientRect().top + scrollY), fab }; });
     C.prueba('Economía: sin la cabecera del catálogo, sin espacio residual y sin flotantes encima', !eco.cabecera && eco.top <= 1 && eco.cabEco < 60 && !eco.fab, JSON.stringify(eco));
     await p.locator('#eco-subnav button[data-sec="creador"]').click(); await espera(300);
