@@ -16,7 +16,8 @@ const E = require('../modulos/businessEquipos');
 
 // Matriz de permisos: separada del rol admin interno, propietario con todo, lector sin escrituras
 for (const p of Object.keys(E.PERMISOS)) assert.ok(E.tiene('propietario', p), `propietario: ${p}`);
-assert.deepEqual(E.permisosDe('lector').sort(), ['espacio.ver', 'miembros.ver', 'proyectos.ver']);
+assert.deepEqual(E.permisosDe('lector').sort(), ['academy.usar', 'espacio.ver', 'miembros.ver', 'proyectos.ver']);   // academy.usar: consumir cursos del plan, no escribe en el espacio
+assert.ok(E.ASIGNABLES.every(r => E.tiene(r, 'academy.usar')), 'todo miembro activo usa la Academy del plan');
 assert.ok(!E.tiene('analista', 'proyectos.editar') && E.tiene('analista', 'analitica.ver') && !E.tiene('analista', 'ingresos.ver'));
 assert.ok(!E.tiene('admin', 'propiedad.transferir') && !E.tiene('admin', 'plan.gestionar') && !E.tiene('admin', 'espacio.eliminar'));
 assert.ok(!E.tiene('owner', 'espacio.ver') && !E.tiene('sistema', 'espacio.ver'), 'los roles admin internos no existen aquí');

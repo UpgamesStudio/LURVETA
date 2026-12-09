@@ -169,6 +169,19 @@ function groqFalso() {
             assert.strictEqual(new Date(desp.academyHasta).getTime(), new Date(antes.academyHasta).getTime());
             assert.ok(new Date(desp.planHasta) - new Date(antes.planHasta) > 6.9 * 864e5);
         });
+        await test('mensual comprado con un semanal activo: Premium suma ambos, Academy solo los 30 días pagados', async () => {
+            const antes = await db.collection('usuarios').findOne({ usuario: 'semanal' });
+            await db.collection('usuarios').updateOne({ usuario: 'semanal' }, { $inc: { monedas: 500 } });
+            try {
+                const r = await pedir('/tienda/pagar', { method: 'POST', token: T.semanal, body: { producto: 'plan:pase30', metodo: 'upcoins', clave: 'semanal-mensual-1' } });
+                assert.ok(r.d.success, JSON.stringify(r.d));
+                const desp = await db.collection('usuarios').findOne({ usuario: 'semanal' });
+                assert.ok(Math.abs(new Date(desp.planHasta) - new Date(antes.planHasta) - 30 * 864e5) < 6e4, 'Premium: días del semanal + 30');
+                assert.ok(Math.abs(new Date(desp.academyHasta) - Date.now() - 30 * 864e5) < 6e4, 'Academy: 30 días desde hoy, no desde el fin del semanal');
+            } finally {   // la prueba de Business usa a «semanal» como miembro sin Academy propia
+                await db.collection('usuarios').updateOne({ usuario: 'semanal' }, { $set: { planHasta: antes.planHasta, planId: antes.planId, academyHasta: null, monedas: antes.monedas } });
+            }
+        });
         await test('expiración de Premium: se pierde el acceso pero se conserva el progreso', async () => {
             await ses(JS, 'm01s01', T.mensual);
             const p = await pedir(`/academy/cursos/${JS}/sesiones/m01s01/progreso`, { method: 'POST', token: T.mensual, body: { completar: true, pos: 12 } });
@@ -179,6 +192,41 @@ function groqFalso() {
             const c = await pedir(`/academy/cursos/${JS}`, { token: T.mensual });
             assert.strictEqual(c.d.acceso.tipo, null); assert.strictEqual(c.d.progreso.completadas, 1);
             assert.ok(c.d.temario[0].sesiones[0].completada);
+        });
+
+        console.log('\n· Business');
+        await test('Business: un plan con Academy asignado por Lurveta abre los cursos al propietario y a los miembros activos; base, plan gratuito propio, invitado, espacio suspendido y vencido no', async () => {
+            const mensual = await db.collection('usuarios').findOne({ usuario: 'mensual' }), semanal = await db.collection('usuarios').findOne({ usuario: 'semanal' });
+            const ws = 'ws_' + 'b'.repeat(24), sesion = () => ses(JS, 'm03s03', T.mensual), miembro = () => ses(JS, 'm03s03', T.semanal);
+            assert.strictEqual((await sesion()).status, 402, 'sin plan: Premium vencido no abre');
+            await db.collection('business_workspaces').insertOne({ _id: ws, duenoId: mensual._id, nombre: 'Equipo', estado: 'activo' });
+            await db.collection('business_planes').updateOne({ _id: 'base' }, { $set: { nombre: 'Business base', estado: 'activo', 'funciones.academy': true } }, { upsert: true });
+            await db.collection('business_planes').insertOne({ _id: 'equipo-ac', nombre: 'Equipo con Academy', estado: 'activo', precio: { importe: null }, funciones: { academy: true } });
+            assert.strictEqual((await sesion()).status, 402, 'el plan base nunca da Academy, aunque se marque');
+            await db.collection('business_suscripciones').insertOne({ _id: 'sub_' + 'c'.repeat(24), workspaceId: ws, planId: 'equipo-ac', estado: 'activa', origen: 'propietario', inicio: new Date(), fin: null, pendientes: [] });
+            assert.strictEqual((await sesion()).status, 402, 'un plan gratuito al que se suscribe el propietario no regala cursos');
+            await db.collection('business_planes').updateOne({ _id: 'equipo-ac' }, { $set: { 'precio.importe': 49 } });
+            assert.strictEqual((await sesion()).status, 402, 'el plan recibe precio después: la suscripción del propietario sigue sin haberse pagado');
+            await db.collection('business_suscripciones').updateOne({ workspaceId: ws }, { $set: { origen: 'proveedor' } });
+            assert.strictEqual((await sesion()).status, 200, 'cobrada por el proveedor sobre un plan con precio: Academy');
+            await db.collection('business_planes').updateOne({ _id: 'equipo-ac' }, { $set: { 'precio.importe': null } });
+            assert.strictEqual((await sesion()).status, 402, 'proveedor sobre un plan sin precio: no');
+            await db.collection('business_suscripciones').updateOne({ workspaceId: ws }, { $set: { origen: 'admin', fin: new Date(Date.now() + 5 * 864e5) } });
+            assert.strictEqual((await sesion()).status, 200, 'asignado por Lurveta: Academy');
+            const c = await pedir(`/academy/cursos/${JS}`, { token: T.mensual });
+            assert.strictEqual(c.d.acceso.tipo, 'business'); assert.ok(new Date(c.d.acceso.hasta) > new Date());
+            assert.strictEqual((await pedir('/academy/catalogo', { token: T.mensual })).d.cursos.find(x => x.slug === JS).acceso, 'business');
+            await db.collection('business_miembros').insertOne({ _id: 'mbr_' + 'd'.repeat(24), workspaceId: ws, usuarioId: semanal._id, rol: 'lector', estado: 'invitado' });
+            assert.strictEqual((await miembro()).status, 402, 'invitación sin aceptar: no');
+            await db.collection('business_miembros').updateOne({ workspaceId: ws }, { $set: { estado: 'activo' } });
+            assert.strictEqual((await miembro()).status, 200, 'miembro activo: sí');
+            await db.collection('business_workspaces').updateOne({ _id: ws }, { $set: { estado: 'suspendido' } });
+            assert.deepStrictEqual([(await sesion()).status, (await miembro()).status], [402, 402], 'espacio suspendido: no');
+            await db.collection('business_workspaces').updateOne({ _id: ws }, { $set: { estado: 'activo' } });
+            await db.collection('business_suscripciones').updateOne({ workspaceId: ws }, { $set: { fin: new Date(Date.now() - 1000) } });
+            assert.strictEqual((await sesion()).status, 402, 'suscripción vencida: no');
+            await Promise.all(['business_workspaces', 'business_suscripciones', 'business_miembros'].map(n => db.collection(n).deleteMany({})));
+            await db.collection('business_planes').deleteOne({ _id: 'equipo-ac' }); await db.collection('business_planes').updateOne({ _id: 'base' }, { $set: { 'funciones.academy': false } });
         });
 
         console.log('\n· Progreso y manipulación');

@@ -56,7 +56,7 @@ async function snapshot(browser,web,c,width,mode,version){
  if(c.name==='profile')assert.ok(v.mask&&!/90deg|\)\s*,\s*linear-gradient\(/.test(v.mask),'side mask remains '+v.mask);
  if(['live','profile','blogs','chats'].includes(c.name)){
  const launch=p.locator('button.lv-service-launch');assert.equal(await launch.count(),1);assert.ok(await launch.isVisible(),c.name+' launcher hidden');
- await launch.click({timeout:3500});const d=p.locator('.lv-service-dialog');assert.ok(await d.evaluate(e=>e.open));assert.equal(await d.locator('a').count(),17);
+ await launch.click({timeout:3500});const d=p.locator('.lv-service-dialog');assert.ok(await d.evaluate(e=>e.open));assert.equal(await d.locator('a').count(),13);assert.equal(await d.locator('a',{hasText:/^Economía$/}).count(),1);assert.equal(await d.locator('a',{hasText:/^(Premium|Comprar UpCoins|Ganancias|Cobros)$/}).count(),0);
  assert.equal(await d.locator('a',{hasText:'Mi perfil'}).getAttribute('href'),'/public/biblioteca.html?tab=perfil');
  await p.screenshot({path:'consistency-output/after/'+c.name+'-services-'+width+'-'+mode+'.png',animations:'disabled',timeout:7000});
  await p.keyboard.press('Escape');assert.ok(!(await d.evaluate(e=>e.open)));await p.waitForFunction(()=>document.querySelector('button.lv-service-launch')?.getAttribute('aria-expanded')==='false');

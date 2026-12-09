@@ -41,8 +41,20 @@ const rechaza = async (p, re, m) => assert.rejects(p, re, m);
     await rechaza(kms.desenvolver('otro:' + blob, P, env), /./, 'otro kid no abre el blob');
     await rechaza(kms.desenvolver(d1, P, { ...env, SHIELD_ENTORNO: 'staging' }), /./, 'otro entorno no abre el blob');
     await rechaza(kms.desenvolver(d1, kmsPrueba.crear(), env), /./, 'otra KEK no abre el blob');
-    const malo = blob.slice(0, -2) + (blob.endsWith('A') ? 'BA' : 'AA');
-    await rechaza(kms.desenvolver('d1:' + malo, P, env), /./, 'blob alterado');
+    // Se alteran los BYTES (no el texto): cambiar los últimos caracteres base64url puede no cambiar nada,
+    // porque el último carácter lleva bits de relleno que el decodificador ignora (fallaba ~1 de cada 160).
+    const partes = blob.split('.');
+    for (const [i, nombre] of [[0, 'nonce'], [1, 'DEK cifrada'], [2, 'etiqueta']]) {
+        for (const pos of [0, -1]) {
+            const b = Buffer.from(partes[i], 'base64url'); const j = pos < 0 ? b.length + pos : pos;
+            b[j] ^= 0x01;
+            const alterada = partes.map((x, k) => k === i ? b.toString('base64url') : x).join('.');
+            assert.notEqual(Buffer.from(alterada.split('.')[i], 'base64url').toString('hex'), Buffer.from(partes[i], 'base64url').toString('hex'), 'la alteración cambia bytes reales');
+            await rechaza(kms.desenvolver('d1:' + alterada, P, env), /./, `blob alterado (${nombre}, byte ${pos})`);
+        }
+    }
+    const etiquetaCorta = partes.slice(0, 2).concat(Buffer.from(partes[2], 'base64url').subarray(0, 4).toString('base64url')).join('.');
+    await rechaza(kms.desenvolver('d1:' + etiquetaCorta, P, env), /./, 'etiqueta GCM truncada');
     await rechaza(kms.desenvolver(`${d1},${d1}`, P, env), /repetido/);
     await rechaza(kms.desenvolver('d1:corto', P, env), /mal formada/);
     ok('fallo cerrado: otro kid, entorno o KEK, blob alterado, repetido o mal formado');

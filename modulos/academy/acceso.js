@@ -5,17 +5,19 @@
  *   - es gratuita: está entre las primeras `leccionesGratis` del primer módulo (o marcada gratis);
  *   - el usuario adquirió el curso (adquisición «activa»: compra o cortesía). Permanente;
  *   - el usuario tiene Premium con Academy vigente (`academyHasta` > ahora). Solo lo dan los
- *     planes mensual y anual comprados con esta versión; el semanal no lo incluye.
+ *     planes mensual y anual comprados con esta versión; el semanal no lo incluye;
+ *   - pertenece a un espacio Business cuyo plan vigente incluye Academy (`u.academyNegocio`, que
+ *     calcula el servidor con businessEquipos.academyDe en cada petición; nunca viene del navegador).
  * Lo publicado manda: una sesión sin versión publicada no existe para el estudiante.
  */
 'use strict';
 
 const PRECIO_UC = 650;                        // precio fijo de cada curso completo (no se configura por curso)
-const PLANES_ACADEMY = ['pase30', 'pase365']; // Premium mensual y anual
 
 const ahora = () => new Date();
 const premiumAcademy = u => !!(u?.academyHasta && new Date(u.academyHasta) > ahora());
 const premiumVigente = u => !!(u?.planHasta && new Date(u.planHasta) > ahora());
+const negocioAcademy = u => !!u?.academyNegocio && (!u.academyNegocio.hasta || new Date(u.academyNegocio.hasta) > ahora());
 
 /** Modo prueba: los cursos marcados `prueba` solo existen fuera de producción (o si se fuerza con la variable). */
 function modoPrueba(env = process.env) {
@@ -43,13 +45,14 @@ function gratuitas(cursoP, modulos, lecciones) {
 }
 
 /**
- * Acceso completo al curso. → { tipo: 'adquirido'|'premium'|null, adquisicion, premium, academyHasta }
+ * Acceso completo al curso. → { tipo: 'adquirido'|'premium'|'business'|null, permanente, hasta }
  * `u` = documento del usuario con planId planHasta academyHasta.
  */
 function accesoCurso({ u, adquisicion }) {
     if (adquisicion?.estado === 'activa') return { tipo: 'adquirido', permanente: true };
     if (premiumAcademy(u)) return { tipo: 'premium', permanente: false, hasta: u.academyHasta };
+    if (negocioAcademy(u)) return { tipo: 'business', permanente: false, hasta: u.academyNegocio.hasta };
     return { tipo: null };
 }
 
-module.exports = { PRECIO_UC, PLANES_ACADEMY, premiumAcademy, premiumVigente, modoPrueba, filtroVisible, gratuitas, accesoCurso };
+module.exports = { PRECIO_UC, premiumAcademy, negocioAcademy, premiumVigente, modoPrueba, filtroVisible, gratuitas, accesoCurso };

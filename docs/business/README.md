@@ -37,7 +37,7 @@ solo una línea (`biblioteca.html`) y tres (`index.js`) y no toca `login.html`.
 - Herramientas de creador hoy, sin restricción por tipo de cuenta: publicar, Live, Blog, estadísticas,
   retiros (menú «+» del perfil en `public/biblioteca.html`). Nadie las pierde.
 - API: 474 rutas HTTP en `index.js` y `rutas/`, ~30 eventos Socket.IO (ver `docs/shield/README.md`).
-- Planes vigentes: `rutas/tienda.js` (`PLANES`), conmutados por `ACADEMY_PRECIOS` → ver catálogo.
+- Planes vigentes: `rutas/tienda.js` (`PLANES`, catálogo único con Academy) → ver catálogo. Academy por Business: `academyDe`.
 
 **Baseline**: `npm test` verde en `53324ac` (≈26 s). No medí p50/p95 de login, biblioteca ni perfil:
 pendiente de un entorno con carga representativa (no hay staging accesible desde esta sesión).

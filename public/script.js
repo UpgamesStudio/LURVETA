@@ -2259,7 +2259,7 @@ async function pfLoadUserData() {
   try {
     const token = LS.get('token');
     if(token) {
-      const gr = await fetch(`${PF_API}/gamification/profile/${encodeURIComponent(pfUser)}`, { headers: { Authorization: `Bearer ${token}` } });
+      const gr = await fetch(`${PF_API}/gamification/me`, { headers: { Authorization: `Bearer ${token}` } });
       if(gr.ok) {
         const gd = await gr.json();
         if (!vigente()) return;
@@ -4842,7 +4842,7 @@ document.addEventListener('keydown', e => {
 //     (y cierra la sesión si la hay).
 (function ugAceptacionLegal() {
   // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
-  const TERMINOS_VERSION = 'T8.4-P4.3';
+  const TERMINOS_VERSION = 'T8.5-P4.3';
   const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
   const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
   const LANDING = '/';

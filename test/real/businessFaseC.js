@@ -277,7 +277,10 @@ async function servidor(uri, extra = {}) {
       await modo(tokA, 'personal');
       let p; ({ p, ctx } = await abrir(tokA, 'ana', '/public/business.html'));
       const live = await ctx.newPage();
-      await live.route('https://api.lurveta.com/**', r => r.abort());   // la API de Live falla; la de la consistencia responde
+      // La API de Live falla; la de la consistencia (origen local) responde. En localhost Live usaría el origen local:
+      // se fija su API a la de producción, bloqueada, antes de que la página la asigne.
+      await live.addInitScript(() => Object.defineProperty(window, 'UG_CONFIG', { value: Object.freeze({ API_URL: 'https://api.lurveta.com' }), writable: false }));
+      await live.route('https://api.lurveta.com/**', r => r.abort());
       let navs = 0; live.on('framenavigated', f => { if (f === live.mainFrame()) navs++; });
       await live.goto(S.url + '/public/live.html?estudio=1', { waitUntil: 'domcontentloaded' });
       await live.waitForSelector('text=Activa la cuenta profesional', { timeout: 10000 });

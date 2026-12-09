@@ -19,7 +19,7 @@ function calendario(filas) {
         const d = datos(tx), inicio = +new Date(tx.fecha);
         if (!d || !Number.isFinite(inicio)) continue;
         premium = Math.max(premium, inicio) + d.dias * DIA;
-        if (d.academy) academy = premium;
+        if (d.academy) academy = Math.max(academy, inicio) + d.dias * DIA;   // igual que la entrega: los días de un semanal no cuentan
         ultimo = tx.planId;
     }
     return { premium, academy, ultimo };

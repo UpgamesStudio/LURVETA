@@ -65,3 +65,10 @@ html[data-tema][data-lv-ui] body.lv-navigation-ready:is(.lv-home,[data-tab="new"
 html[data-tema][data-lv-ui] body.lv-navigation-ready:is(.lv-home,[data-tab="new"]) #app-header{padding-inline:6px!important;gap:4px!important}
 html[data-tema][data-lv-ui] body.lv-navigation-ready:is(.lv-home,[data-tab="new"]) #app-header :is(#lv-search-toggle,#lv-services-toggle){width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex-basis:34px!important}
 }
+
+/* One visible search entry: the universal search (#lv-search-toggle). The legacy input stays in the DOM for the catalogue controllers. */
+html[data-tema][data-lv-ui] body.lv-navigation-ready #app-header .search-bar:not(.editorial-search),html[data-tema][data-lv-ui] body.lv-navigation-ready #app-header #lv-library-search{display:none!important}
+/* Profile shortcuts: Favoritos · Economía · Servicios */
+html[data-tema] #profile-view .lv-compact-access{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+html[data-tema] #profile-view .lv-compact-access :is(.pf-acceso,.lv-nav-action){min-width:0!important;min-height:48px!important;white-space:normal!important;text-align:center}
+@media(max-width:360px){html[data-tema] #profile-view .lv-compact-access :is(.pf-acceso,.lv-nav-action){flex-direction:column!important;gap:4px!important}}

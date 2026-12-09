@@ -1,15 +1,18 @@
 # Catálogo y costes — Lurveta Business
 
 > **Borrador. Nada de este documento está aprobado ni activo.** No hay cobros, planes ni límites Business en
-> el código. Los precios vigentes no cambian.
+> el código. Los precios de Premium y Academy están en el catálogo vigente (abajo); esta propuesta no los cambia.
 
-## Catálogo vigente (fuente: `rutas/tienda.js`, sin cambios)
-| Producto | Producción hoy | Con `ACADEMY_PRECIOS=1` (no activo en producción) |
+## Catálogo vigente (fuente: `rutas/tienda.js`, Términos v8.5)
+| Producto | Precio | Academy |
 |---|---|---|
-| Premium 30 días | US$4,99 · 250 UC · regalo 100 UC | US$9,99 · 500 UC · incluye Academy |
-| Premium 1 año | US$39,99 · 2000 UC · regalo 1250 UC | US$59,99 · 3000 UC · incluye Academy |
-| Premium 7 días | — | US$1,99 · 100 UC |
-| Paquetes UpCoins, Impulso, IA, acceso a juegos | Sin cambios | Sin cambios |
+| Premium 7 días | US$1,99 · 100 UC · regalo 25 UC | No incluida |
+| Premium 30 días | US$9,99 · 500 UC · regalo 100 UC | Incluida mientras está vigente |
+| Premium 1 año | US$59,99 · 3.000 UC · regalo 1.250 UC | Incluida mientras está vigente |
+| Curso de Academy | 650 UC | Acceso permanente a ese curso |
+| Paquetes UpCoins, Impulso, IA | Sin cambios | — |
+
+Compras anteriores: conservan su precio (`LiveTx.usd`) y sus beneficios (`planAcademy`); el catálogo anterior (US$4,99 / US$39,99) no daba Academy y no se añade retroactivamente.
 
 Reglas que Business **no** toca: valor de la UpCoin (`L.MONEDA_USD`), reparto (`REPARTO`), UpCoins compradas y
 de suscripción no retirables, retirables solo las ganadas por publicidad, beneficios ya comprados.
@@ -22,7 +25,17 @@ de suscripción no retirables, retirables solo las ganadas por publicidad, benef
 | Professional | US$14,99/mes | Más proyectos/peticiones, analítica avanzada | Bloqueado: requiere Cloud y Fase 3 |
 | Business | US$39,99/mes | Equipos, auditoría, soporte | Bloqueado: requiere equipos, Cloud y legal |
 
-Decisiones abiertas para el propietario: ¿Business Free sustituye o convive con Premium para creadores?
+### Academy en Business (implementado, sin cobro)
+- Función de plan `academy` («Lurveta Academy para los miembros»), editable en el panel admin como las demás.
+- Efectiva solo en una suscripción **asignada por Lurveta** (`origen: admin`) o **cobrada por el proveedor de pagos** sobre un plan con precio
+  (`origen: proveedor`); el plan base, los planes gratuitos y las suscripciones del propietario (`origen: propietario`, nunca pagadas aunque el
+  plan reciba precio después) no dan cursos.
+- La autoriza el servidor en cada petición de Academy: espacio `activo`, suscripción vigente (`fin`), propietario o miembro
+  activo con el permiso `academy.usar` (todos los roles). Al revocar, vencer o suspender el espacio se pierde el acceso; el progreso se conserva.
+- Hoy solo se puede dar por asignación de Lurveta (pilotos o acuerdos), porque los cobros Business siguen desconectados.
+
+Decisiones abiertas para el propietario: ¿qué planes Business de pago incluyen Academy y si es para todos los miembros o por
+asientos (hoy: todos los miembros activos, limitados por `limites.miembros`)? ¿Business Free sustituye o convive con Premium para creadores?
 ¿Los planes Business se pagan en dinero, en UpCoins o en ambos? (si se paga en UC, aplica la regla de no
 retirables). ¿Se cobra por workspace o por persona? Mientras no se decida, la Fase 3 usará catálogo en
 configuración **desactivada**.

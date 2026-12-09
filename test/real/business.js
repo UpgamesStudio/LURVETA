@@ -101,7 +101,7 @@ async function servidor(uri, extra = {}) {
       ({ p, ctx } = await abrirComo('ana'));
       await p.waitForSelector('#lvb-menu', { state: 'attached', timeout: 15000 });
       await p.locator('#bottom-nav .nav-tab[data-tab="profile"]').click();
-      C.prueba('sesión personal sin publicación ni ganancias', !(await p.isVisible('#pf-btn-publicar')) && !(await p.isVisible('.pf-acceso:has-text("Ganancias")')) && !(await p.isVisible('dialog.lvb-dlg[open]')));
+      C.prueba('sesión personal sin publicación ni ganancias (Economía › Creador)', !(await p.isVisible('#pf-btn-publicar')) && !(await p.$eval('#eco-subnav [data-sec="creador"]', e => getComputedStyle(e).display !== 'none')) && !(await p.isVisible('dialog.lvb-dlg[open]')));
       let prof = await profVisibles(p);
       C.prueba('Personal: ninguna herramienta profesional ocupa espacio en pantalla', !prof.length, prof.join(' | '));
       await p.locator('#pf-btn-ajustes').click(); await p.locator('#lvb-menu').click();
@@ -126,11 +126,11 @@ async function servidor(uri, extra = {}) {
       C.prueba('saldo intacto', yo.saldo === 3);
       C.prueba('Ajustes del perfil tiene «Cambiar cuenta» con la cuenta actual y el destino', /Cuenta profesional/.test(await p.textContent('#lvb-menu-modo')));
       C.prueba('en Business aparece «Panel Business» en Ajustes', await p.$eval('#lvb-menu-panel', e => e.style.display !== 'none'));
-      C.prueba('profesional: publicación y ganancias visibles', await p.isVisible('#pf-btn-publicar') && await p.isVisible('.pf-acceso:has-text("Ganancias")'));
+      C.prueba('profesional: publicación visible y ganancias en Economía › Creador, no en el perfil', await p.isVisible('#pf-btn-publicar') && await p.$eval('#eco-subnav [data-sec="creador"]', e => getComputedStyle(e).display !== 'none') && !(await p.isVisible('.pf-acceso:has-text("Ganancias")')));
       const nueva = await fetch(S.url + '/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({usuario:'ana',password:'clave-de-prueba'})});
       C.prueba('nuevo inicio de sesión restablece Personal y conserva espacio', nueva.ok && (await U.findOne({usuario:'ana'})).experiencia.modo === 'personal' && (await cli.db('upgames').collection('business_workspaces').findOne({duenoId:yo._id})).nombre === 'Estudio Ana');
       await p.evaluate(() => window.LurvetaBusiness.releer());
-      C.prueba('al releer Personal se ocultan todas las herramientas profesionales', !(await p.isVisible('#pf-btn-publicar')) && !(await p.isVisible('.pf-acceso:has-text("Ganancias")')));
+      C.prueba('al releer Personal se ocultan todas las herramientas profesionales', !(await p.isVisible('#pf-btn-publicar')) && !(await p.$eval('#eco-subnav [data-sec="creador"]', e => getComputedStyle(e).display !== 'none')));
       prof = await profVisibles(p);
       C.prueba('al releer Personal ninguna herramienta profesional queda en pantalla', !prof.length, prof.join(' | '));
       await p.locator('#pf-btn-ajustes').click(); await p.locator('#lvb-menu').click();
@@ -381,7 +381,7 @@ async function servidor(uri, extra = {}) {
         await p.check('input[value="business"]'); await p.click('.lvb-pri');
         await p.waitForSelector('html[data-experiencia="business"]', { state: 'attached', timeout: 15000 });
         const fran = await U.findOne({ usuario: 'fran' });
-        C.prueba('cookie: Profesional se guarda en el servidor y muestra las herramientas', fran.experiencia?.modo === 'business' && await p.isVisible('#pf-btn-publicar') && await p.isVisible('.pf-acceso:has-text("Ganancias")'));
+        C.prueba('cookie: Profesional se guarda en el servidor y muestra las herramientas', fran.experiencia?.modo === 'business' && await p.isVisible('#pf-btn-publicar') && await p.$eval('#eco-subnav [data-sec="creador"]', e => getComputedStyle(e).display !== 'none'));
         const p2 = await ctx.newPage();
         await p2.goto(Ck.url + '/public/business.html', { waitUntil: 'domcontentloaded' });
         await p2.waitForSelector('.lvp-kpis', { timeout: 15000 });
