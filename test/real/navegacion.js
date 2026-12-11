@@ -196,26 +196,33 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
       orden: [...document.querySelectorAll('.container script')].map(s => s.textContent.match(/ugAnuncio\('([^']+)'/)?.[1]).filter(Boolean) }));
     C.prueba('el botón empieza debajo de la primera pantalla (hay que bajar)', m.zona >= m.alto, `zona ${Math.round(m.zona)} · pantalla ${m.alto}`);
     C.prueba('los anuncios quedan antes del botón, en el mismo orden', m.orden.length === 2 && await p.evaluate(() => { const z = document.querySelector('.ug-zona-boton'); return [...document.querySelectorAll('.container script')].filter(s => /ugAnuncio\(/.test(s.textContent)).every(s => s.compareDocumentPosition(z) & Node.DOCUMENT_POSITION_FOLLOWING); }), JSON.stringify(m.orden));
-    const marcos = await p.locator('.ug-antes-boton iframe[src*="anuncio-aislado"]').evaluateAll(ifs => ifs.map(f => [...f.sandbox]));
-    const csp = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-    C.prueba('la publicidad usa marcos con origen aislado y la página restringe scripts externos',
-      marcos.length === 2 && marcos.every(permisos => permisos.includes('allow-scripts') && !permisos.includes('allow-same-origin'))
-        && csp.includes('script-src') && !/highperformanceformat|bellnewyork|accountut/.test(csp));
+    const directo = await p.evaluate(() => ({ scripts: [...document.querySelectorAll('script[src]')].map(s => s.src), marcos: document.querySelectorAll('iframe[src*="anuncio-aislado"]').length,
+      nativo: !!document.getElementById('container-1b0c5611d1dc45f25d288db5d96d347b'), atOptions: window.atOptions && window.atOptions.key }));
+    const cspAnon = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+    C.prueba('sin sesión los anuncios van directo en la página (banner 160×600, nativo, popunder y social bar) y la política deja cargar sus scripts',
+      directo.marcos === 0 && directo.scripts.some(u => u.includes('bellnewyork.org/22/3a2de494')) && directo.scripts.some(u => u.includes('bellnewyork.org/21/1b0c5611'))
+        && directo.scripts.some(u => u.includes('accountut.com/1/32204a1a')) && directo.scripts.some(u => u.includes('bellnewyork.org/14/40859ae8'))
+        && directo.nativo && directo.atOptions === '3a2de494b19c1fb87df753f008b4708a' && /script-src[^;]* https:/.test(cspAnon), JSON.stringify(directo));
     await espera(2200);
     C.prueba('la cuenta atrás sigue corriendo', (await p.evaluate(() => document.getElementById('timer').textContent)) !== m.timer, m.timer);
     if (CAPT && nombre === 'móvil') await p.screenshot({ path: path.join(CAPT, 'puente-movil.png'), fullPage: true });
     await ctx.close();
   }
   {
-    C.seccion('Página puente · anuncios y enlace con Cuty');
-    const ctx = await contexto(b, web, { width: 390, height: 844 });
+    C.seccion('Página puente · con sesión: anuncios aislados y enlace con Cuty');
+    const ctx = await contexto(b, web, { width: 390, height: 844 }, { sesion: true });
     const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`puente enlace: ${e.message}`); });
     await p.clock.install();
     await p.addInitScript(() => { window.open = () => null; });   // el navegador bloquea la pestaña nueva
     await p.goto(`${web.url}/public/puente.html?id=${'a'.repeat(24)}`, { waitUntil: 'domcontentloaded' }); await espera(800);
     const marcos = await p.locator('iframe[src*="anuncio-aislado"]').evaluateAll(ifs => ifs.map(f => [f.style.colorScheme, f.referrerPolicy]));
+    const permisos = await p.locator('iframe[src*="anuncio-aislado"]').evaluateAll(ifs => ifs.map(f => [...f.sandbox]));
+    const csp = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+    C.prueba('con sesión la publicidad va en marcos con origen aislado y la página no deja cargar scripts externos',
+      permisos.length === 4 && permisos.every(x => x.includes('allow-scripts') && !x.includes('allow-same-origin'))
+        && !/script-src[^;]* https:(\s|;|$)/.test(csp) && !/bellnewyork|accountut/.test(csp), JSON.stringify(permisos));
     C.prueba('los marcos de anuncios no se pintan de blanco y dicen a la red en qué sitio están (solo el origen)',
-      marcos.length >= 3 && marcos.every(([cs, rp]) => cs === 'light' && rp === 'origin'), JSON.stringify(marcos));
+      marcos.length === 4 && marcos.every(([cs, rp]) => cs === 'light' && rp === 'origin'), JSON.stringify(marcos));
     await p.clock.runFor(32000);
     await p.waitForFunction(() => getComputedStyle(document.getElementById('success-msg')).display !== 'none', null, { timeout: 15000 });
     const [salida] = await Promise.all([p.waitForRequest(/cuty\.io\/fps\?token=/, { timeout: 8000 }).catch(() => null), p.click('#btn')]);

@@ -6,20 +6,13 @@
 <title>Publicidad</title>
 </head>
 <body style="margin:0">
-<div id="container-1b0c5611d1dc45f25d288db5d96d347b"></div>
+<script src="/public/upgames-anuncios-aislados.js?v=3"></script>
 <script>
 (function () {
-    const slots = new Map([
-        ['vertical', ['https://bellnewyork.org/22/3a2de494b19c1fb87df753f008b4708a', '3a2de494b19c1fb87df753f008b4708a', 160, 600]],
-        ['social', ['https://bellnewyork.org/21/1b0c5611d1dc45f25d288db5d96d347b']],
-        ['puente-1', ['https://accountut.com/1/32204a1a154b1a348fdd42106443ddaa']],
-        ['puente-2', ['https://bellnewyork.org/14/40859ae82c08051736703f780ad18103']],
-    ]);
-    const anuncio = slots.get(new URLSearchParams(location.search).get('slot'));
-    if (self === top || self.origin !== 'null' || !anuncio) return;
-    const [url, key, width, height] = anuncio;
-    if (key) window.atOptions = { key, format: 'iframe', height, width, params: {} };
-    document.write('<script data-cfasync="false" src="' + url + '"><\/script>');
+    const slot = new URLSearchParams(location.search).get('slot');
+    // Solo dentro del marco aislado (origen opaco): nunca con acceso a la sesión de Lurveta.
+    if (self === top || self.origin !== 'null' || !window.UG_ANUNCIOS || !UG_ANUNCIOS[slot]) return;
+    document.write(ugCodigoAnuncio(slot));
 })();
 </script>
 </body>
