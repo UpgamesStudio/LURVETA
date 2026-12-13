@@ -137,7 +137,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, logger, sendE
             const kI = `cobro-pass:${req.usuario}`;   // contador en Mongo: no se reinicia con un despliegue
             // El intento se reserva ANTES de comparar: con «¿lleno? → probar → sumar» muchas peticiones a la vez probaban de más
             if (!(await Limites.reservar(kI, 15 * Limites.MIN, 5))) return err(res, 429, 'Demasiados intentos. Espera 15 minutos.');
-            if (!req.body?.password || !(await bcrypt.compare(String(req.body.password), u.password || ''))) return err(res, 401, 'La contraseña no es correcta');
+            if (!req.body?.password || !(await bcrypt.compare(String(req.body.password), u.password || ''))) { require('../modulos/shield/auditoria').evento('método de cobro: contraseña incorrecta', req.usuario, req.ip, '', 401); return err(res, 401, 'La contraseña no es correcta'); }
             await Limites.reiniciar(kI, 15 * Limites.MIN);   // acertó: se olvidan los fallos
             if (u.solicitudPagoPendiente) return err(res, 409, 'Tienes un retiro pendiente: espera a que se procese para cambiar el método de cobro');
             const { datos, resumen, paypalEmail } = validar(String(req.body.tipo || ''), req.body.datos || {});
@@ -147,6 +147,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, logger, sendE
             const guardado = await Usuario.updateOne({ usuario: req.usuario, solicitudPagoPendiente: { $ne: true }, 'cobro.actualizado': u.cobro?.actualizado || null, paypalEmail: u.paypalEmail || { $in: ['', null] } }, { $set: { cobro, ...(paypalEmail ? { paypalEmail } : {}) } });
             if (!guardado.matchedCount) return err(res, 409, 'El método o el retiro cambió mientras lo configurabas. Actualiza e inténtalo de nuevo.');
             logger.info(`[cobros] @${req.usuario} configuró su método de cobro: ${TIPOS[cobro.tipo].nombre}`);
+            require('../modulos/shield/auditoria').evento('método de cobro cambiado', req.usuario, req.ip, TIPOS[cobro.tipo].nombre + (cobro.esperaHasta ? ' · retiros en espera' : ''));
             if (tenia && u.email) sendEmail?.({ to: u.email, subject: '🔐 Cambiaste tu método de cobro en Lurveta',
                 html: plantillaAviso ? plantillaAviso(u.usuario, `Tu método de cobro ahora es: <b>${resumen}</b>. Por seguridad, los retiros quedan en espera ${ESPERA_H} horas. Si no fuiste tú, cambia tu contraseña y escríbenos de inmediato.`)
                     : `Tu método de cobro ahora es: ${resumen}. Si no fuiste tú, cambia tu contraseña y escríbenos.` }).catch?.(() => {});

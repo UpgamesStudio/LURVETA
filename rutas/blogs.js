@@ -1003,13 +1003,14 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
         if (!blog.monetizar || blog.visibilidad !== 'publico' || blog.estado !== 'activo') return;
         if (!Anuncios.verificar(JWT_SECRET, ticket, blog._id, ip).ok || !(await usarTicket(ticket))) return;
         // Por persona: 3 anuncios pagados al día en un mismo blog y 25 entre todos los blogs
-        if (!(await Limites.permitir(`blog-ad:${blog._id}:${ip}`, [[Limites.DIA, 3]])) || !(await Limites.permitir(`blog-ad-ip:${ip}`, [[Limites.DIA, 25]]))) return;
+        const ipK = require('../modulos/ticketPuente').claveIp(ip);   // IPv6: por red /48 (Shield D-08)
+        if (!(await Limites.permitir(`blog-ad:${blog._id}:${ipK}`, [[Limites.DIA, 3]])) || !(await Limites.permitir(`blog-ad-ip:${ipK}`, [[Limites.DIA, 25]]))) return;
         const dia = new Date().toISOString().slice(0, 10);
         const autor = await Usuario.findOne({ usuario: blog.usuario }).select('usuario listaNegraAdmin').lean();
         let ganancia = autor && !autor.listaNegraAdmin ? Anuncios.CPM / 1000 : 0;
         if (ganancia) {
             await Usuario.updateOne({ usuario: autor.usuario }, { $inc: { saldo: ganancia } });
-            const fr = fraudDetector ? await fraudDetector.analyzeDownloadBehavior(autor.usuario, String(blog._id), ip, ganancia).catch(() => null) : null;
+            const fr = fraudDetector ? await fraudDetector.analyzeDownloadBehavior(autor.usuario, String(blog._id), ipK, ganancia).catch(() => null) : null;
             if (fr?.suspicious && fr.autoFlag && await fraudDetector.autoFlagUser(Usuario, autor.usuario, `Blog «${blog.direccion}»: ${fr.reasons.join(', ')}`)) {
                 await Usuario.updateOne({ usuario: autor.usuario, saldo: { $gte: ganancia } }, { $inc: { saldo: -ganancia } });
                 logger.warn(`[blogs] anuncios de «${blog.direccion}»: @${autor.usuario} marcado por fraude, ganancia revertida`);

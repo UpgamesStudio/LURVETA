@@ -86,6 +86,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
             if (!u) return err(res, 404, 'NO_ENCONTRADO', 'Cuenta no encontrada');
             await fn(req, res, u);
         } catch (e) {
+            if (e instanceof B.ErrorNegocio && e.status === 403) require('../modulos/shield/auditoria').evento('business: acceso denegado', req.usuario, req.ip, `${nombre} · ${e.code}`, 403);
             if (e instanceof B.ErrorNegocio) return err(res, e.status, e.code, e.message, extras(e));
             logger.error(`[business] ${nombre}: ${e.message}`);
             err(res, 500, 'ERROR', 'No se pudo completar la operación. Inténtalo de nuevo.');

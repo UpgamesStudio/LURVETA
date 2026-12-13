@@ -3586,7 +3586,7 @@ async function exportAudit() { try { const qs = new URLSearchParams({ limite: 10
 
 // ─────────── Auditoría ───────────
 function descAccion(a) {
-  const M = [[/^LOGIN$/, '🔑 Inició sesión'], [/^LOGIN pin/, '🗝️ Entró con la llave maestra'], [/^LOGIN denegado/, '🚷 Intento de acceso sin permiso'], [/^LOGOUT/, '👋 Cerró sesión'], [/^BLOQUEADO/, '⛔ Acción bloqueada'],
+  const M = [[/^LOGIN$/, '🔑 Inició sesión'], [/^LOGIN pin/, '🗝️ Entró con la llave maestra'], [/^LOGIN denegado/, '🚷 Intento de acceso sin permiso'], [/^LOGOUT/, '👋 Cerró sesión'], [/^BLOQUEADO/, '⛔ Acción bloqueada'], [/^SEGURIDAD /, '🛡️ Evento de seguridad'],
     [/equipo-emergencia/, '🚨 Pausa de emergencia del equipo'], [/\/pausa$/, '⏸ Pausó o reanudó a un miembro'], [/cerrar-sesiones/, '🔒 Cerró sesiones de un miembro'],
     [/PUT \/admin\/equipo/, '🛡️ Asignó un rol'], [/DELETE \/admin\/equipo/, '🛡️ Quitó a un miembro'], [/suspender/, '⛔ Suspensión de cuenta'], [/anuncio/, '📢 Envió un anuncio'],
     [/ajustar-saldo|reset-saldo/, '💰 Ajustó UC ganados'], [/\/upcoins$/, '🪙 Ajustó UpCoins comprados'], [/\/premium$/, '⭐ Cambió un Premium'], [/finanzas\/extras/, '✨ Cambió los extras UC'], [/economia/, '📊 Vio la economía'], [/procesar-pago/, '✅ Marcó un pago'], [/\/resolver$/, '💸 Resolvió una incidencia de pago'], [/finanzas\/pagos\/[^/]+\/incidencia$/, '⚠️ Abrió una incidencia de pago'], [/paypal-cancelar/, '✖ Canceló un payout no reclamado'], [/paypal-estado/, '🔎 Consultó un payout en PayPal'], [/reconciliar-pago/, '🔁 Concilió un retiro'], [/rechazar-pago/, '✗ Rechazó un pago'], [/tarjetas/, '💳 Cambió una tarjeta'],

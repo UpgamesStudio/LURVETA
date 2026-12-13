@@ -241,6 +241,7 @@ async function confirmarActivacion(usuario, token) {
     await record.save();
 
     logger.info(`✅ 2FA ACTIVADO para @${usuario}`);
+    require('./shield/auditoria').evento('2FA activado', usuario, '');
     return { ok: true, mensaje: '2FA activado correctamente' };
 }
 
@@ -257,6 +258,12 @@ async function verificar(usuario, token) {
         const minutos = Math.ceil((record.bloqueadoHasta - new Date()) / 60000);
         return { ok: false, bloqueado: true, error: `Demasiados intentos. Espera ${minutos} minuto(s).` };
     }
+
+    // Shield D-03: el intento se reserva antes de comprobar (atómico). Con «leer → sumar → guardar», N códigos
+    // enviados en paralelo contaban como un solo fallo y el bloqueo no llegaba.
+    const turno = await TwoFactor.findOneAndUpdate({ _id: record._id }, { $inc: { intentosFallidos: 1 } }, { new: true }).select('intentosFallidos').lean();
+    const bloquear = () => TwoFactor.updateOne({ _id: record._id }, { $set: { bloqueadoHasta: new Date(Date.now() + 15 * 60 * 1000), intentosFallidos: 0 } });
+    if ((turno?.intentosFallidos || 0) > 5) { await bloquear(); return { ok: false, bloqueado: true, error: 'Demasiados intentos. Espera 15 minuto(s).' }; }
 
     const clean = String(token || '').replace(/\s/g, '').toUpperCase();
 
@@ -283,13 +290,11 @@ async function verificar(usuario, token) {
     }
 
     // Falló
-    record.intentosFallidos++;
-    if (record.intentosFallidos >= 5) {
-        record.bloqueadoHasta = new Date(Date.now() + 15 * 60 * 1000); // 15 min bloqueado
-        record.intentosFallidos = 0;
+    if ((turno?.intentosFallidos || 0) >= 5) {
+        await bloquear();   // 15 min
         logger.warn(`⚠️ 2FA BLOQUEO: @${usuario} 5 intentos fallidos, bloqueado 15 min`);
+        require('./shield/auditoria').evento('2FA bloqueado', usuario, '', '5 intentos fallidos', 429);
     }
-    await record.save();
 
     return { ok: false, error: 'Código incorrecto o vencido. Los códigos cambian cada 30 segundos.' };
 }
@@ -303,6 +308,7 @@ async function desactivar(usuario, tokenConfirmacion) {
 
     await TwoFactor.deleteOne({ usuario });
     logger.info(`🔓 2FA DESACTIVADO para @${usuario}`);
+    require('./shield/auditoria').evento('2FA desactivado', usuario, '');
     return { ok: true, mensaje: '2FA desactivado' };
 }
 

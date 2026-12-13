@@ -5,6 +5,7 @@
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
 module.exports = function auth({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Limites, RegistroPendiente, Usuario, app, bcrypt, body, crypto, correoPermitido, emailVerifTemplate, firmarToken, gamification, gmailLegacyEmail, logger, sendEmail, twoFactor, validationResult }) {
+const Auditoria = require('../modulos/shield/auditoria');
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const NOMBRES_RESERVADOS = new Set(['admin', 'administrador', 'upgames', 'nexus', 'soporte', 'support',
     'moderador', 'mod', 'staff', 'sistema', 'system', 'root', 'oficial', 'official', 'coral', 'rouce', 'roucedev']);
@@ -105,8 +106,13 @@ app.post('/auth/login', [body('usuario').isString().notEmpty(), body('password')
         const usuario = await Usuario.findOne({ $or: orConds });
         if (!usuario) return res.status(401).json({ success: false, error: "Usuario o contraseña incorrectos" });
 
+        // Shield D-04: además del límite por IP, tope de fallos por cuenta (un ataque repartido entre muchas IP no tenía freno).
+        // El intento se reserva antes de comparar; acertar olvida los fallos.
+        const kLogin = `login:${usuario._id}`;
+        if (!(await Limites.reservar(kLogin, 15 * Limites.MIN, 20))) return Auditoria.evento('login bloqueado', usuario.usuario, req.ip, 'tope de intentos por cuenta', 429), res.status(429).json({ success: false, error: "Demasiados intentos en esta cuenta. Espera 15 minutos o restablece tu contraseña.", code: 'CUENTA_LIMITE' });
         const esValida = await bcrypt.compare(password, usuario.password);
-        if (!esValida) return res.status(401).json({ success: false, error: "Usuario o contraseña incorrectos" });
+        if (!esValida) return Auditoria.evento('login fallido', usuario.usuario, req.ip, 'contraseña incorrecta', 401), res.status(401).json({ success: false, error: "Usuario o contraseña incorrectos" });
+        await Limites.reiniciar(kLogin, 15 * Limites.MIN);
         if (usuario.suspendido) return res.status(403).json({ success: false, error: 'Tu cuenta está suspendida' + (usuario.motivoSuspension ? `: ${usuario.motivoSuspension}` : '') + '. Contacta a soporte.', code: 'SUSPENDIDO' });
 
         // ── Verificación 2FA (si el usuario lo tiene activo) ──
@@ -118,6 +124,7 @@ app.post('/auth/login', [body('usuario').isString().notEmpty(), body('password')
             }
             const check = await twoFactor.verificar(usuario.usuario, req.body.token2fa.slice(0, 16));
             if (!check.ok) {
+                Auditoria.evento('login fallido', usuario.usuario, req.ip, check.bloqueado ? '2FA bloqueado' : 'código 2FA incorrecto', 401);
                 return res.status(check.bloqueado ? 429 : 401).json({ success: false, error: check.error || 'Código 2FA incorrecto', require2FA: true,
                     code: check.bloqueado ? '2FA_BLOQUEADO' : check.usado ? '2FA_USADO' : '2FA_INVALIDO' });
             }

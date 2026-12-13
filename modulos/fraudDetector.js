@@ -179,12 +179,16 @@ async function analyzeDownloadBehavior(usuario, juegoId, ip, ganancia = 0) {
                 valor: uniqueIPsData.count,
                 ips: uniqueIPsData.ips
             });
-            maxSeverity = upgradeSeverity(maxSeverity, 'high');
-            autoFlag = true;
+            // Shield D-09: se registra para revisión, pero no marca solo. `usuario` es el creador: tener más de 5 visitantes
+            // distintos en una hora es tráfico normal, no «VPN hopping», y lo dejaba sin ingresos ni retiros.
+            maxSeverity = upgradeSeverity(maxSeverity, 'medium');
         }
 
         // 3.3 Abuso desde una sola IP
+        // Shield D-09: se cuentan las visualizaciones de ESTA IP sobre ESTE creador. Antes contaba las de la IP sobre todos
+        // y marcaba al autor de la última: una sola IP con 50 descargas ajenas dejaba en lista negra a cualquier creador.
         const downloadsFromThisIP = await DownloadTracking.countDocuments({
+            usuario,
             ip,
             timestamp: { $gte: oneDayAgo }
         });
@@ -295,6 +299,7 @@ async function autoFlagUser(Usuario, usuario, razon) {
         }
 
         if (!user.listaNegraAdmin) {
+            require('./shield/auditoria').evento('lista negra automática', usuario, '', razon, 403);
             user.listaNegraAdmin = true;
             user.fechaListaNegra = new Date();
             user.notasAdmin = (user.notasAdmin || '') + 

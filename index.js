@@ -216,6 +216,7 @@ app.use(helmet({
 
 const allowedOrigins = config.ALLOWED_ORIGINS;
 const cookiesSesion = require('./modulos/cookiesSesion');
+const Auditoria = require('./modulos/shield/auditoria');
 
 const opcionesCors = {
     origin: (origin, callback) => {
@@ -1083,11 +1084,13 @@ app.post('/auth/reset-codigo', [body('email').isEmail().normalizeEmail(EMAIL_NOR
         const malo = { success: false, error: 'El código no es correcto o ya venció. Revisa tu correo o pide uno nuevo.' };
         const u = await Usuario.findOne({ email: req.body.email.toLowerCase() }).select('_id usuario resetCodigoHash resetCodigoExpires resetCodigoIntentos resetPasswordToken resetPasswordExpires').lean();
         if (!u || !u.resetCodigoHash || !u.resetCodigoExpires || u.resetCodigoExpires < new Date() || !u.resetPasswordToken || u.resetPasswordExpires < new Date()) return res.status(400).json(malo);
-        if ((u.resetCodigoIntentos || 0) >= 5) return res.status(400).json({ success: false, error: 'Superaste los intentos para este código. Pide uno nuevo.' });
+        // Shield D-02: el intento se reserva ANTES de comparar y en una sola operación: con «leer → comparar → sumar»
+        // muchas peticiones en paralelo probaban más de 5 códigos.
+        const turno = await Usuario.findOneAndUpdate({ _id: u._id, resetCodigoHash: u.resetCodigoHash, resetCodigoIntentos: { $not: { $gte: 5 } } }, { $inc: { resetCodigoIntentos: 1 } }, { new: true }).select('resetCodigoIntentos').lean();
+        if (!turno) return Auditoria.evento('código de recuperación agotado', u.usuario, req.ip, '', 400), res.status(400).json({ success: false, error: 'Superaste los intentos para este código. Pide uno nuevo.' });
         const a = Buffer.from(hashCodigo(u._id, codigo)), b = Buffer.from(u.resetCodigoHash);
         if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-            await Usuario.updateOne({ _id: u._id }, { $inc: { resetCodigoIntentos: 1 } });
-            const quedan = Math.max(0, 4 - (u.resetCodigoIntentos || 0));
+            const quedan = Math.max(0, 5 - turno.resetCodigoIntentos);
             return res.status(400).json({ ...malo, quedan, error: quedan ? `El código no es correcto. Te quedan ${quedan} intento${quedan === 1 ? '' : 's'}.` : 'Superaste los intentos para este código. Pide uno nuevo.' });
         }
         // Un solo uso: el código se borra y se entrega un permiso NUEVO para elegir la contraseña
@@ -1114,10 +1117,11 @@ app.post('/auth/reset-password', [body('token').notEmpty(), body('password').isL
         const hashed = await bcrypt.hash(password, 10);
         const resultado = await Usuario.updateOne(
             { _id: usuario._id, resetPasswordToken: usuario.resetPasswordToken, resetPasswordExpires: { $gt: new Date() } },
-            { $set: { password: hashed, resetPasswordToken: null, resetPasswordExpires: null, resetCodigoHash: null, resetCodigoExpires: null, resetCodigoIntentos: 0 }, $inc: { sesionVer: 1 } }
+            { $set: { password: hashed, resetPasswordToken: null, resetPasswordExpires: null, resetCodigoHash: null, resetCodigoExpires: null, resetCodigoIntentos: 0 }, $inc: { sesionVer: 1, adminSesionVer: 1 } }
         );
         if (!resultado.modifiedCount) return res.status(400).json({ success: false, error: 'El link es inválido o ya expiró. Solicita uno nuevo.' });
         logger.info(`Contraseña restablecida: @${usuario.usuario}`);
+        Auditoria.evento('contraseña restablecida', usuario.usuario, req.ip, 'sesiones anteriores cerradas');
         res.json({ success: true, mensaje: 'Contraseña actualizada correctamente. Ya puedes iniciar sesión.' });
     } catch (err) {
         logger.error(`Error en reset-password: ${err.message}`);
@@ -1221,7 +1225,17 @@ require('./rutas/tarjetas')({ Juego, Pago, Usuario, app, body, config, paypalPay
 app.get('/auth/cookie-session', verificarToken, (req, res) => res.json({ success: true, usuario: req.usuario }));
 app.post('/auth/cookie-logout', verificarToken, async (req, res, next) => {
     if (!cookiesSesion.solicita(req) || !req.userTokenData.cookie || !req.userTokenData.jti) return res.status(400).json({ success: false, error: 'Se requiere sesión de cookie' });
-    try { await SesionWebRevocada.updateOne({ _id: req.userTokenData.jti }, { $setOnInsert: { expira: new Date(req.userTokenData.exp * 1000) } }, { upsert: true }); cookiesSesion.borrar(req, res, 'web'); res.json({ success: true }); } catch (e) { next(e); }
+    try { await SesionWebRevocada.updateOne({ _id: req.userTokenData.jti }, { $setOnInsert: { expira: new Date(req.userTokenData.exp * 1000) } }, { upsert: true }); cookiesSesion.borrar(req, res, 'web'); Auditoria.evento('sesión cerrada', req.usuario, req.ip, 'cookie revocada'); res.json({ success: true }); } catch (e) { next(e); }
+});
+// Shield D-14: cerrar la sesión en TODOS los dispositivos sin cambiar la contraseña (un Bearer de 30 días no se podía
+// revocar de otra forma). Sube sesionVer: todos los tokens y cookies anteriores, y las sesiones del panel, dejan de valer.
+app.post('/auth/logout-all', verificarToken, async (req, res, next) => {
+    try {
+        await Usuario.updateOne({ usuario: req.usuario }, { $inc: { sesionVer: 1, adminSesionVer: 1 } });
+        if (cookiesSesion.solicita(req)) cookiesSesion.borrar(req, res, 'web');
+        Auditoria.evento('sesiones cerradas en todos los dispositivos', req.usuario, req.ip);
+        res.json({ success: true, mensaje: 'Se cerró tu sesión en todos los dispositivos. Vuelve a entrar.' });
+    } catch (e) { next(e); }
 });
 require('./rutas/legal').registrar(app, { verificarToken, tokenDePeticion, ipDe: req => CeroTolerancia.ipDe(req), mongoose, logger });   // Constancia de aceptación de Términos y Privacidad (por cuenta y sesión)
 const { errorNombreUsuario, mensajeDuplicado } = require('./rutas/auth')({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Limites, RegistroPendiente, Usuario, app, bcrypt, body, crypto, correoPermitido, emailVerifTemplate, firmarToken, gamification, gmailLegacyEmail, logger, sendEmail, twoFactor, validationResult });   // Autenticación: registro, login y sesión
@@ -1479,7 +1493,10 @@ process.on('SIGINT', () => apagar('SIGINT'));
 const PORT = config.PORT;
 // Shield con KMS (SHIELD_KMS): no se atiende ninguna petición hasta desenvolver las claves; si falla, no arranca.
 // Sin KMS (lo normal hoy) arranca igual que antes.
-((process.env.SHIELD_KMS || 'ninguno') !== 'ninguno' ? require('./modulos/shield/cripto').iniciar() : Promise.resolve()).then(() => server.listen(PORT, () => {
+// Shield D-13: la configuración de claves se valida SIEMPRE antes de escuchar. Antes solo con KMS: una clave mal escrita
+// (longitud, kid activo inexistente) se descubría en la primera petición y los datos de cobro volvían en silencio a la
+// clave derivada de JWT_SECRET. Ahora el proceso no arranca y el motivo queda en el log (sin valores).
+require('./modulos/shield/cripto').iniciar().then(s => { logger.info(`[shield] cifrado de campos: ${s.activo ? `ACTIVO · proveedor ${s.proveedor} · clave activa ${s.kidActiva}` : 'inactivo (sin claves configuradas o sin SHIELD_ENV_EN_PRODUCCION=1)'}`); }).then(() => server.listen(PORT, () => {
     logger.info(`SERVIDOR CORRIENDO EN PUERTO ${PORT}`);
     logger.info(`Endpoint: http://localhost:${PORT}`);
     logger.info(`Sistema de Economía: ACTIVO | el creador gana US$${(CPM_VALUE * AUTHOR_PERCENTAGE).toFixed(2)} (${Math.round(CPM_VALUE * AUTHOR_PERCENTAGE / 0.02)} UC) por 1.000 visualizaciones de publicidad`);
@@ -1498,7 +1515,7 @@ const PORT = config.PORT;
     // nunca se dispararía: índices y jobs (verificación, links caídos…) no correrían.
     if (mongoose.connection.readyState === 1) alConectar();
     else mongoose.connection.once('open', alConectar);
-}), e => { logger.error(`[shield] arranque con KMS: ${e.message}`); process.exit(1); });
+}), e => { logger.error(`[shield] arranque con KMS: ${e.message}`); process.exit(1); });   // también claves de entorno mal escritas (D-13)
 
 /**
  * Garantiza nombres y emails únicos a nivel de base de datos. Si ya existen

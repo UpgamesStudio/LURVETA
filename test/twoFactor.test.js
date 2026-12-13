@@ -37,7 +37,7 @@ const tfa = require('../modulos/twoFactor');
         const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, email: String, password: String, suspendido: Boolean }));
         await Usuario.create({ usuario: 'ana', email: 'ana@x.com', password: await bcrypt.hash('secreta1', 4) });
         const app = express(); app.use(express.json());
-        require('../rutas/auth')({ API_URL_SELF: '', EMAIL_NORMALIZE_OPTS: {}, Limites: {}, RegistroPendiente: {}, Usuario, app, bcrypt, body, crypto,
+        require('../rutas/auth')({ API_URL_SELF: '', EMAIL_NORMALIZE_OPTS: {}, Limites: require('../modulos/limites'), RegistroPendiente: {}, Usuario, app, bcrypt, body, crypto,
             correoPermitido: async () => true, emailVerifTemplate: () => '', firmarToken: () => 't'.repeat(30), gamification: { onLogin: async () => {} },
             gmailLegacyEmail: () => null, logger: { info() {}, error() {}, warn() {} }, sendEmail: async () => {}, twoFactor: tfa, validationResult });
         const srv = app.listen(0); const url = `http://127.0.0.1:${srv.address().port}/auth/login`;
@@ -49,11 +49,17 @@ const tfa = require('../modulos/twoFactor');
         await new Promise(ok => setTimeout(ok, 0));
         r = await login({ token2fa: backupCodes[1].toLowerCase() });
         assert.equal(r.s, 200); assert.ok(r.d.token, 'entra con usuario o email y un código de respaldo');
-        for (let i = 0; i < 5; i++) await login({ token2fa: '99999' + i });
+        // Shield D-03: 12 códigos malos EN PARALELO no pueden probar más de 5 (antes contaban como un solo fallo)
+        const rafaga = await Promise.all(Array.from({ length: 12 }, (_, i) => login({ token2fa: '9999' + String(i).padStart(2, '0') })));
+        assert.ok(rafaga.filter(x => x.d.code === '2FA_INVALIDO').length <= 5, 'como mucho 5 intentos comprobados');
+        assert.ok(rafaga.filter(x => x.d.code === '2FA_BLOQUEADO').length >= 7, 'el resto, bloqueado');
         r = await login({ token2fa: backupCodes[2] });
         assert.equal(r.s, 429); assert.equal(r.d.code, '2FA_BLOQUEADO', 'tras 5 fallos queda bloqueado aunque el código sea bueno');
+        // Shield D-04: tope de contraseñas falladas por cuenta, venga de la IP que venga
+        const malas = await Promise.all(Array.from({ length: 25 }, () => login({ password: 'no-es-esta' })));
+        assert.equal(malas.filter(x => x.s === 401).length, 20); assert.equal(malas.filter(x => x.d.code === 'CUENTA_LIMITE').length, 5);
         srv.close();
-        console.log('  ✓ /auth/login: 2FA_REQUERIDO, 2FA_INVALIDO, respaldo válido y 2FA_BLOQUEADO');
+        console.log('  ✓ /auth/login: 2FA_REQUERIDO, 2FA_INVALIDO, respaldo válido y 2FA_BLOQUEADO, ráfaga en paralelo y tope por cuenta');
         console.log('twoFactor: pruebas OK');
     } finally {
         await mongoose.disconnect(); await mongo.stop();

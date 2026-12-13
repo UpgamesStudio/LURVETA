@@ -12,7 +12,7 @@
   'use strict';
   if (window.UG_SESION) return;
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const APIS = ['https://upgames-production.up.railway.app', 'https://api.lurveta.com'];
+  const APIS = ['https://api.lurveta.com'];   // único dominio de la API: la sesión no se envía a ningún otro
   const original = window.fetch.bind(window);
   const marcador = v => (/^cookie:([a-f0-9]{32})$/.exec(String(v || '')) || [])[1] || '';
   const destino = input => { try { return new URL(typeof input === 'string' || input instanceof URL ? input : input.url, location.href); } catch (_) { return null; } };

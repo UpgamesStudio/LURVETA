@@ -34,10 +34,11 @@ function registrar(app, { verificarToken, verificarAdmin }) {
      */
     app.get('/search', async (req, res) => {
         try {
+            // Solo textos: ?usuario[$regex]=… llegaba al $match como objeto (operadores de Mongo elegidos por el visitante)
             const {
                 q, categoria, usuario, minLikes, minDescargas,
                 desde, hasta, tags, orden, page, limit, facets
-            } = req.query;
+            } = Object.fromEntries(Object.entries(req.query).filter(([, v]) => typeof v === 'string'));
 
             const opts = {
                 q: q || '',
@@ -47,7 +48,7 @@ function registrar(app, { verificarToken, verificarAdmin }) {
                 minDescargas: parseInt(minDescargas) || 0,
                 desde:        desde || null,
                 hasta:        hasta || null,
-                tags:         tags ? (Array.isArray(tags) ? tags : tags.split(',')) : null,
+                tags:         tags ? tags.split(',') : null,
                 orden:        orden || 'relevancia',
                 page:         parseInt(page) || 1,
                 limit:        parseInt(limit) || 20,

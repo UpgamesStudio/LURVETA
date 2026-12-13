@@ -4813,6 +4813,18 @@ async function pfLogout() {
   // replace() elimina biblioteca.html del historial — el botón "atrás" no puede regresar
   setTimeout(()=>{ location.replace('../login.html'); }, 800);
 }
+// Shield: revoca en el servidor todas las sesiones de la cuenta (otros navegadores, apps y un token robado)
+async function pfLogoutTodos() {
+  const ok = await customConfirm({ icon: '🔒', title: '¿Cerrar sesión en todos los dispositivos?', msg: 'Se cerrará tu sesión aquí y en cualquier otro navegador o app. Tendrás que volver a entrar.', okText: 'Cerrar en todos', okDanger: true });
+  if(!ok) return;
+  try {
+    const r = await fetch(`${API_URL}/auth/logout-all`, { method: 'POST', headers: { 'Authorization': `Bearer ${LS.get('token')}` } });
+    if (!r.ok) throw new Error();
+  } catch(_) { toast('No se pudo cerrar la sesión en el servidor. Reintenta.'); return; }
+  ugCerrarSesionLocal();
+  toast('🔒 Sesión cerrada en todos los dispositivos');
+  setTimeout(()=>{ location.replace('../login.html'); }, 800);
+}
 
 // Close modals on overlay click
 ['pf-settingsModal','pf-editModal','pf-catModal'].forEach(id => {

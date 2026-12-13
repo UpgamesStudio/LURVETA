@@ -139,14 +139,19 @@ const SENSIBLES = [
     [/anuncio/, 'envió un anuncio'], [/bulk-action/, 'hizo una acción masiva'],
 ];
 
+// Shield D-12: la frase del respaldo cifrado quedaba en claro en adminlogs (la clave «frase» no estaba en la lista) y
+// los secretos anidados ({ datos: { password } }) también pasaban. Ahora se omite por nombre a cualquier profundidad.
+const SENSIBLE = /pass|pin|token|secret|frase|clave|codigo|key|cvv|formData/i;
+function redactar(v, prof = 0) {
+    if (typeof v === 'string') return v.length > 120 ? v.slice(0, 120) + '…' : v;
+    if (!v || typeof v !== 'object') return v;
+    if (prof > 4) return '…';
+    if (Array.isArray(v)) return v.slice(0, 20).map(x => redactar(x, prof + 1));
+    return Object.fromEntries(Object.entries(v).filter(([k]) => !SENSIBLE.test(k)).map(([k, x]) => [k, redactar(x, prof + 1)]));
+}
 function limpiarBody(body) {
     if (!body || typeof body !== 'object') return '';
-    const copia = {};
-    for (const [k, v] of Object.entries(body)) {
-        if (/pass|pin|token|secret/i.test(k)) continue;
-        copia[k] = typeof v === 'string' && v.length > 120 ? v.slice(0, 120) + '…' : v;
-    }
-    const s = JSON.stringify(copia);
+    const s = JSON.stringify(redactar(body));
     return s === '{}' ? '' : s.slice(0, 600);
 }
 
@@ -196,7 +201,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
         fecha:   { type: Date, default: Date.now, index: true, expires: 180 * 24 * 60 * 60 },
     }, { collection: 'adminlogs' }));
 
-    const registrarLog = (datos) => AdminLog.create(datos).catch(e => logger.warn(`[admin-log] ${e.message}`));
+    const registrarLog = require('../modulos/shield/auditoria').registrar;   // numerado y sellado (evidencia de manipulación)
 
     // jti de sesiones cerradas con "Salir" (las demás caducan a las 8 h o
     // al subir adminSesionVer desde "Cerrar sesiones")

@@ -23,7 +23,7 @@ async function usarAcortador(req, via) {
 }
 app.post('/economia/ticket', [body('juegoId').isMongoId()], async (req, res) => {
     if (!validationResult(req).isEmpty()) return res.status(400).json({ success: false, error: 'ID inválido' });
-    if (!(await Limites.permitir(`ticket:${req.ip}`, [[Limites.MIN, 20]]))) return res.status(429).json({ success: false, error: 'Demasiadas peticiones' });
+    if (!(await Limites.permitir(`ticket:${TicketPuente.claveIp(req.ip)}`, [[Limites.MIN, 20]]))) return res.status(429).json({ success: false, error: 'Demasiadas peticiones' });
     res.json({ success: true, ...TicketPuente.emitir(JWT_SECRET, req.body.juegoId, req.ip, Date.now(), viaDe(req.body.via)) });
 });
 
@@ -63,7 +63,7 @@ app.post('/economia/validar-descarga', [body('juegoId').isMongoId()], async (req
         }
 
         // Comprobar y sumar en una sola operación atómica (índice único): peticiones en paralelo no pasan del tope
-        if (!(await ContadorIP.contar(DescargaIP, juegoId, ip, MAX_DOWNLOADS_PER_IP_PER_DAY))) {
+        if (!(await ContadorIP.contar(DescargaIP, juegoId, TicketPuente.claveIp(ip), MAX_DOWNLOADS_PER_IP_PER_DAY))) {
             logger.warn(`Límite alcanzado - IP: ${ip}, Juego: ${juegoId}`);
             return res.json({ success: true, limiteAlcanzado: true, mensaje: "Has alcanzado el límite de descargas para hoy", link: juego.link });
         }
@@ -96,17 +96,18 @@ app.post('/economia/validar-descarga', [body('juegoId').isMongoId()], async (req
 
         // Posible juego comercial completo: los anuncios se muestran igual, pero el creador no cobra
         // mientras el equipo lo revisa (Lurveta no saca beneficio directo de ese enlace)
-        if (juego.pagoPausado) {
+        // Shield D-08: el creador viendo su propia publicación no genera ingreso publicitario (la descarga sí cuenta).
+        if (juego.pagoPausado || usuarioOpcional(req) === autor.usuario) {
             await sumarAutor(0);
             StatsItems.sumar(juegoId, juego.usuario, { d: 1, g: 0 });
-            return res.json({ success: true, descargaContada: true, link: juego.link, descargasEfectivas: juego.descargasEfectivas, mensaje: 'Descarga válida', pagoPausado: true });
+            return res.json({ success: true, descargaContada: true, link: juego.link, descargasEfectivas: juego.descargasEfectivas, mensaje: 'Descarga válida', pagoPausado: !!juego.pagoPausado });
         }
         gananciaGenerada = (CPM_VALUE * AUTHOR_PERCENTAGE) / 1000;
         shouldAnalyzeFraud = !ADMIN_USERS.includes(autor.usuario);
         logger.info(`Ganancia generada - Autor: @${autor.usuario}, +$${gananciaGenerada.toFixed(4)} USD`);
 
         if (shouldAnalyzeFraud) {
-            const fraudAnalysis = await fraudDetector.analyzeDownloadBehavior(autor.usuario, juegoId, ip, gananciaGenerada);
+            const fraudAnalysis = await fraudDetector.analyzeDownloadBehavior(autor.usuario, juegoId, TicketPuente.claveIp(ip), gananciaGenerada);
             if (fraudAnalysis.suspicious) {
                 logger.warn(`COMPORTAMIENTO SOSPECHOSO - @${autor.usuario}:`);
                 fraudAnalysis.reasons.forEach(reason => logger.warn(`  - ${reason}`));
@@ -261,7 +262,7 @@ app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
         // solicitudes, y gastar UpCoins ganados entre la lectura y la marca dejaba un monto mayor que el saldo.
         // Con la marca puesta, upcoins.cobrar ya no toca lo ganado, así que el monto queda fijo y cubierto.
         const intencion = { id: new mongoose.Types.ObjectId().toString(), creadoEn: new Date(), metodo: metodo.tipo, resumen: metodo.resumen, datosCobro: metodo.cifrado, paypalEmail: metodo.tipo === 'paypal' ? (usuario.paypalEmail || '') : '' };
-        const marcado = await Usuario.findOneAndUpdate({ _id: usuario._id, solicitudPagoPendiente: { $ne: true }, saldo: { $gte: MIN_WITHDRAWAL }, isVerificado: true, verificadoNivel: { $gte: 1 }, emailVerificado: true, suspendido: { $ne: true }, 'cobro.actualizado': usuario.cobro?.actualizado || null, paypalEmail: usuario.paypalEmail || { $in: ['', null] }, $or: [{ 'cobro.esperaHasta': null }, { 'cobro.esperaHasta': { $lte: new Date() } }] },
+        const marcado = await Usuario.findOneAndUpdate({ _id: usuario._id, solicitudPagoPendiente: { $ne: true }, saldo: { $gte: MIN_WITHDRAWAL }, isVerificado: true, verificadoNivel: { $gte: 1 }, emailVerificado: true, suspendido: { $ne: true }, listaNegraAdmin: { $ne: true }, 'cobro.actualizado': usuario.cobro?.actualizado || null, paypalEmail: usuario.paypalEmail || { $in: ['', null] }, $or: [{ 'cobro.esperaHasta': null }, { 'cobro.esperaHasta': { $lte: new Date() } }] },
             [{ $set: { solicitudPagoPendiente: true, solicitudPagoCreacion: { ...Object.fromEntries(Object.entries(intencion).map(([k, v]) => [k, { $literal: v }])), monto: '$saldo' } } }], { new: true }).select('usuario saldo cobro paypalEmail solicitudPagoCreacion').lean();
         if (!marcado) {
             const ahora = await Usuario.findById(usuario._id).select('saldo solicitudPagoPendiente').lean();
@@ -276,6 +277,7 @@ app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
             return res.status(503).json({ success: false, code: 'SOLICITUD_EN_RECUPERACION', error: 'Tu solicitud está reservada. El servidor terminará de registrarla; no necesitas volver a solicitarla.' });
         }
         logger.info(`Solicitud de pago creada - @${usuario.usuario}, Monto: $${monto.toFixed(2)}`);
+        require('../modulos/shield/auditoria').evento('retiro solicitado', usuario.usuario, req.ip, `US$${monto.toFixed(2)} · ${metodoFinal.tipo}`);
         res.json({ success: true, mensaje: `Solicitud enviada. Recibirás el dinero en ${metodoFinal.resumen} cuando el administrador la procese (24-72 h hábiles).`, solicitud: { monto, metodo: metodoFinal.tipo, resumen: metodoFinal.resumen, fecha: nuevoPago.fecha } });
     } catch (error) {
         logger.error(`Error en solicitar-pago: ${error.message}`);
@@ -308,19 +310,8 @@ app.get('/economia/mi-saldo', verificarToken, async (req, res) => {
     }
 });
 
-app.put('/economia/actualizar-paypal', [verificarToken, body('paypalEmail').isEmail().normalizeEmail(EMAIL_NORMALIZE_OPTS)], async (req, res) => {
-    try {
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "Email de PayPal inválido", details: errors.array() });
-        const { paypalEmail } = req.body;
-        await Usuario.updateOne({ usuario: req.usuario }, { $set: { paypalEmail: paypalEmail.toLowerCase() } });
-        logger.info(`PayPal actualizado - @${req.usuario} → ${paypalEmail}`);
-        res.json({ success: true, mensaje: "Email de PayPal actualizado correctamente", paypalEmail: paypalEmail.toLowerCase() });
-    } catch (error) {
-        logger.error(`Error en actualizar-paypal: ${error.message}`);
-        res.status(500).json({ success: false, error: "Error al actualizar PayPal" });
-    }
-});
+// Shield D-01: PUT /economia/actualizar-paypal se retiró. Cambiaba el destino de los retiros solo con el token de
+// sesión; el método de cobro se cambia en /economia/metodo-cobro (contraseña, espera y aviso por correo).
 
     return { vincularTarde(d) { ({ cobros, live } = d); } };
 };

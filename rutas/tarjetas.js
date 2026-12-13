@@ -177,6 +177,9 @@ app.post('/admin/finanzas/procesar-pago/:id', verificarAdmin, [param('id').isMon
         const previo = await Pago.findById(id).select('usuario metodo paypalEmail datosCobro historial estado referencia').lean();
         if (!previo) return res.status(404).json({ success: false, error: 'Pago no encontrado' });
         if (previo.estado !== 'pendiente') return res.status(409).json({ success: false, error: 'Este pago ya fue procesado (o se está procesando)' });
+        // Shield D-11: una cuenta marcada por fraude o contracargo no cobra hasta que alguien la revise
+        if (await Usuario.exists({ usuario: previo.usuario, listaNegraAdmin: true }))
+            return res.status(409).json({ success: false, code: 'LISTA_NEGRA', error: 'La cuenta está en lista negra: rechaza el retiro o quita la marca tras revisarla antes de pagar.' });
         if (await Retiros.yaDescontado(Usuario, previo)) {
             await Pago.updateOne({ _id: id, estado: 'pendiente' }, { $set: { estado: 'procesado', revision: 'incierto', recuperacionHistorica: true, procesadoEn: new Date() }, $push: { historial: { $each: [{ fecha: new Date(), accion: 'recuperacion_historica', por: req.admin.usuario, detalle: 'Descuento previo; no reenviar' }], $slice: -100 } } });
             return res.status(409).json({ success: false, incierto: true, error: 'El retiro ya tiene un descuento registrado; verifica la evidencia en En revisión' });

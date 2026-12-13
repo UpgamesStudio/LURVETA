@@ -27,6 +27,9 @@ function redIp(ip) {
     const todo = v.includes('::') ? [...izq, ...Array(8 - izq.length - der.length).fill('0'), ...der] : izq;
     return todo.slice(0, 3).map(h => parseInt(h, 16).toString(16)).join(':');
 }
+// Shield D-08: clave para topes y contadores por visitante. IPv4: la IP exacta (como siempre). IPv6: la red /48, porque
+// una sola línea doméstica reparte millones de direcciones y cada una estrenaba su propio tope de anuncios pagados.
+const claveIp = ip => net.isIPv6(String(ip || '')) && !/^::ffff:\d+\./i.test(ip) ? redIp(ip) + '::/48' : String(ip || '');
 const huellaIp = ip => crypto.createHash('sha256').update(redIp(ip)).digest('base64url').slice(0, 10);
 // `via` (id de la entrada de blog desde la que llegó la persona) va dentro de la firma: no se puede cambiar
 // ni añadir después de emitido el ticket. Sin `via` la firma es idéntica a la de siempre (tickets ya emitidos siguen valiendo).
@@ -51,4 +54,4 @@ function verificar(secreto, ticket, juegoId, ip, ahora = Date.now(), via = '') {
 
 const obligatorio = (ahora = Date.now()) => process.env.PUENTE_TICKET_OBLIGATORIO === '1' || ahora >= OBLIGATORIO_DESDE;
 
-module.exports = { emitir, verificar, obligatorio, ESPERA_MS };
+module.exports = { emitir, verificar, obligatorio, claveIp, ESPERA_MS };

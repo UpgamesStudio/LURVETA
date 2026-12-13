@@ -145,7 +145,9 @@ app.delete('/favoritos/remove', [verificarToken, body('itemId').isMongoId()], as
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: 'Datos inválidos' });
         const { itemId } = req.body;
-        await Favorito.deleteOne({ usuario: req.usuario, itemId });
+        // Solo descuenta si de verdad había un favorito: repetir la llamada dejaba en 0 los «me gusta» de cualquier publicación
+        const borrado = await Favorito.deleteOne({ usuario: req.usuario, itemId });
+        if (!borrado.deletedCount) return res.json({ success: true, ok: true });
         await Juego.findByIdAndUpdate(itemId, { $inc: { likesCount: -1 } });
         await Juego.updateOne({ _id: itemId, likesCount: { $lt: 0 } }, { $set: { likesCount: 0 } });
         calcularScoreRecomendacion(itemId).catch(() => {}); // fire & forget

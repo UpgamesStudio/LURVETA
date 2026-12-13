@@ -499,12 +499,21 @@ function registrar(app, deps) {
             if (!u || u.listaNegraAdmin) return err(res, 403, 'Tu cuenta no puede hacer pagos');
             const usd = precioUsd(p, 'tarjeta_mp');
             const monto = mp.montoLocal(usd);
+            const referencia = `${req.usuario}|${p.id}|${monto}|${usd}`;
             const pago = await mp.pagar({
                 formData: req.body?.formData, monto, descripcion: descripcion(p),
                 // El monto cobrado va en la referencia (la fija el servidor): el webhook valida contra él, no contra el precio de ese momento
-                referencia: `${req.usuario}|${p.id}|${monto}|${usd}`, idempotencia: `ug-${req.usuario}-${clave}`.slice(0, 64),
+                referencia, idempotencia: `ug-${req.usuario}-${clave}`.slice(0, 64),
                 notificacion: notificacionMP(), email: u.email,
             });
+            // Shield D-07: con una clave de idempotencia repetida Mercado Pago devuelve el pago ORIGINAL. Si no es el de este
+            // producto y este monto, no se entrega nada aquí (pagar el paquete barato y repetir la clave con uno caro);
+            // el pago original lo entrega el webhook con su propia referencia.
+            if (pago.referencia !== referencia || Number(pago.monto) !== monto) {
+                logger.warn(`[tienda] MP ${enLog(pago.id)}: la respuesta no corresponde a ${p.id} (clave de pago reutilizada)`);
+                require('../modulos/shield/auditoria').evento('pago: clave reutilizada', req.usuario, req.ip, `MP ${enLog(pago.id)} · ${p.id}`, 409);
+                return err(res, 409, 'Ese pago ya se usó para otra compra. Recarga la página e inténtalo de nuevo.');
+            }
             if (pago.status === 'approved') {
                 const entrega = await entregar(req.usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd });
                 if (entrega.incidencia) return err(res, 409, entrega.incidencia);
@@ -534,7 +543,7 @@ function registrar(app, deps) {
             const idURL = req.query['data.id'];
             if (modo !== 'sin') {
                 const v = mp.verificarFirmaWebhook(idURL, req.get('x-request-id'), req.get('x-signature'));
-                if (!v.ok && exigirFirma) return res.sendStatus(401);
+                if (!v.ok && exigirFirma) { require('../modulos/shield/auditoria').evento('webhook MP rechazado', 'mercadopago', req.ip, `firma no válida: ${v.motivo}`, 401); return res.sendStatus(401); }
                 // Modo observar: solo el motivo y el desfase, nunca cabeceras ni secretos
                 if (!v.ok && Date.now() - avisoObservar > 60e3) avisoObservar = Date.now(), logger.warn(`[pagos] webhook MP con firma no válida (modo observar): ${v.motivo}${v.desfaseS != null ? ` · desfase ${v.desfaseS} s` : ''}`);
             }
@@ -550,7 +559,7 @@ function registrar(app, deps) {
                 // Business: el precio solo existe en la referencia que fijó el servidor (no hay precio "de hoy" con qué comparar)
                 if (p.tipo === 'business' && !(parseFloat(montoRef) > 0 && parseFloat(usdRef) > 0)) { logger.warn(`[tienda] MP ${enLog(id)}: plan Business sin monto en la referencia`); return res.sendStatus(200); }
                 const v = montoMPValido(pago, { montoRef, usdRef, moneda: mp.estado().moneda, actual: () => ({ monto: mp.montoLocal(precioUsd(p, 'tarjeta_mp')), usd: precioUsd(p, 'tarjeta_mp') }) });
-                if (!v.ok) { logger.warn(`[tienda] MP ${id}: monto ${pago.monto} ${pago.moneda || ''} no coincide con ${p.id} (esperado ${v.esperado})`); return res.sendStatus(200); }
+                if (!v.ok) { require('../modulos/shield/auditoria').evento('conciliación: monto no coincide', usuario, '', `MP ${enLog(id)} · ${p.id} · recibido ${enLog(pago.monto)} ${enLog(pago.moneda)} · esperado ${v.esperado}`, 409); logger.warn(`[tienda] MP ${id}: monto ${pago.monto} ${pago.moneda || ''} no coincide con ${p.id} (esperado ${v.esperado})`); return res.sendStatus(200); }
                 await entregar(usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd: v.usd });
             } else if (['refunded', 'charged_back', 'cancelled'].includes(pago.status)) {
                 await revertir(`mp:${pago.id}`, `Mercado Pago ${pago.status}`, pago.status === 'charged_back');   // reembolso propio (retracto) no restringe la cuenta

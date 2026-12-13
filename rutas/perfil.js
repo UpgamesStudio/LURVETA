@@ -1,4 +1,8 @@
 const cookieSesion = require('../modulos/cookiesSesion');
+const Limites = require('../modulos/limites');
+const Auditoria = require('../modulos/shield/auditoria');
+// Shield D-04: 10 comprobaciones de contraseña por cuenta cada 15 min (un token robado no sirve para adivinarla)
+const intentoPass = u => Limites.reservar(`pass:${u._id}`, 15 * Limites.MIN, 10);
 function entregarSesion(req, res, token, campo) {
     if (!cookieSesion.solicita(req)) return { [campo]: token };
     cookieSesion.escribir(req, res, 'web', token, 24 * 3600);
@@ -247,6 +251,7 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
         if (errNombre) return res.status(400).json({ success: false, error: errNombre });
         const usuario = await Usuario.findOne({ usuario: oldName });
         if (!usuario) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
+        if (!(await intentoPass(usuario))) return res.status(429).json({ success: false, error: 'Demasiados intentos. Espera 15 minutos.' });
         const passOk = await bcrypt.compare(password, usuario.password);
         if (!passOk) return res.status(401).json({ success: false, error: 'Contraseña incorrecta' });
         // Antes de 30 días solo se puede pagando UpCoins (cambio inmediato)
@@ -298,6 +303,7 @@ app.put('/usuarios/update-email', [verificarToken, body('nuevoEmail').isEmail().
         const { nuevoEmail, password } = req.body;
         const usuario = await Usuario.findOne({ usuario: req.usuario.toLowerCase() });
         if (!usuario) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
+        if (!(await intentoPass(usuario))) return res.status(429).json({ success: false, error: 'Demasiados intentos. Espera 15 minutos.' });
         const passOk = await bcrypt.compare(password, usuario.password);
         if (!passOk) return res.status(401).json({ success: false, error: 'Contraseña incorrecta' });
         if (usuario.lastEmailChange) {
@@ -307,12 +313,15 @@ app.put('/usuarios/update-email', [verificarToken, body('nuevoEmail').isEmail().
         if (nuevoEmail.toLowerCase() === String(usuario.email || '').toLowerCase()) return res.status(400).json({ success: false, error: 'Ese ya es tu email actual' });
         // El email del dueño es la llave del panel: si cambiara, otra persona podría registrarse con él y quedarse con el control
         if (adminPanel.esOwnerEmail(usuario.email)) return res.status(403).json({ success: false, error: 'Esta cuenta es la del dueño: su email está ligado al panel de administración. Para cambiarlo, actualiza primero OWNER_EMAIL en el servidor.' });
+        // Shield D-06: el email del dueño da el rol owner en el panel; nadie puede adoptarlo cambiando su email (el cambio no exige probar el buzón)
+        if (adminPanel.esOwnerEmail(nuevoEmail)) return res.status(409).json({ success: false, error: 'Ese email ya está registrado en otra cuenta' });
         const existe = await Usuario.findOne({ email: nuevoEmail.toLowerCase() }).select('_id').lean();
         if (existe) return res.status(409).json({ success: false, error: 'Ese email ya está registrado en otra cuenta' });
         const verifToken = crypto.randomBytes(32).toString('hex');
         await Usuario.updateOne({ usuario: req.usuario.toLowerCase() }, { $set: { email: nuevoEmail.toLowerCase(), lastEmailChange: new Date(), emailVerificado: false, emailVerifToken: require('../modulos/shield/tokens').guardar(verifToken), emailVerifExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
         const nuevoToken = firmarToken({ usuario: req.usuario.toLowerCase(), email: nuevoEmail.toLowerCase(), sesionVer: req.userTokenData.sv || 0 }, req);
-        logger.info(`Usuario ${req.usuario} cambió su email a ${nuevoEmail}`);
+        logger.info(`Usuario ${req.usuario} cambió su email`);
+        Auditoria.evento('email cambiado', req.usuario, req.ip, 'pendiente de verificar');
         const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
         sendEmail({ to: nuevoEmail, subject: '✅ Verifica tu nuevo email en Lurveta', html: emailVerifTemplate(req.usuario.toLowerCase(), verifLink) }).catch(() => {});
         res.json({ success: true, ...entregarSesion(req, res, nuevoToken, 'nuevoToken'), mensaje: 'Email actualizado. Revisa tu bandeja para verificar el nuevo email.' });
@@ -331,17 +340,19 @@ app.put('/usuarios/update-password', [verificarToken, body('passwordActual').not
         const { passwordActual, nuevaPassword } = req.body;
         const usuario = await Usuario.findOne({ usuario: req.usuario.toLowerCase() });
         if (!usuario) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
+        if (!(await intentoPass(usuario))) return res.status(429).json({ success: false, error: 'Demasiados intentos. Espera 15 minutos.' });
         const passOk = await bcrypt.compare(passwordActual, usuario.password);
         if (!passOk) return res.status(401).json({ success: false, error: 'La contraseña actual es incorrecta' });
         if (await bcrypt.compare(nuevaPassword, usuario.password)) return res.status(400).json({ success: false, error: 'La nueva contraseña no puede ser igual a la actual' });
         const hashed = await bcrypt.hash(nuevaPassword, 10);
         const actualizado = await Usuario.findOneAndUpdate(
             { _id: usuario._id, password: usuario.password },
-            { $set: { password: hashed }, $inc: { sesionVer: 1 } },
+            { $set: { password: hashed }, $inc: { sesionVer: 1, adminSesionVer: 1 } },   // también cierra sus sesiones del panel
             { new: true }
         ).select('usuario email sesionVer').lean();
         if (!actualizado) return res.status(409).json({ success: false, error: 'La contraseña cambió. Vuelve a iniciar sesión.' });
         logger.info(`Usuario ${req.usuario} cambió su contraseña (otras sesiones cerradas)`);
+        Auditoria.evento('contraseña cambiada', req.usuario, req.ip, 'otras sesiones cerradas');
         res.json({ success: true, ...entregarSesion(req, res, firmarToken(actualizado, req), 'token'), mensaje: 'Contraseña actualizada. Se cerró tu sesión en los demás dispositivos.' });
     } catch (err) {
         logger.error(`Error en update-password: ${err.message}`);

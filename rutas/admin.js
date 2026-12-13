@@ -65,9 +65,11 @@ app.put('/admin/users/ajustar-saldo/:id', verificarAdmin, [param('id').isMongoId
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "Datos inválidos" });
         const { saldo, motivo } = req.body;
-        const user = await Usuario.findByIdAndUpdate(req.params.id, { $set: { saldo: parseFloat(saldo) } }, { new: true }).select('-password -resetPasswordToken -resetPasswordExpires -resetCodigoHash -emailVerifToken -emailVerifExpires -cobro.cifrado');
-        if (!user) return res.status(404).json({ success: false, error: "Usuario no encontrado" });
-        logger.info(`ADMIN: Saldo ajustado @${user.usuario} → $${saldo} (${motivo || 'Sin motivo'})`);
+        // Shield D-10: con un retiro pendiente el monto ya está comprometido; cambiar el saldo debajo descuadraba el pago
+        const antes = await Usuario.findOneAndUpdate({ _id: req.params.id, solicitudPagoPendiente: { $ne: true } }, { $set: { saldo: parseFloat(saldo) } }).select('usuario saldo').lean();
+        if (!antes) return res.status(await Usuario.exists({ _id: req.params.id }) ? 409 : 404).json({ success: false, error: "Usuario no encontrado o con un retiro pendiente: resuelve el retiro antes de ajustar el saldo" });
+        const user = { usuario: antes.usuario, saldo: parseFloat(saldo) };
+        logger.warn(`ADMIN @${req.admin?.usuario || '?'}: saldo de @${user.usuario} ajustado de $${antes.saldo || 0} a $${user.saldo} (${String(motivo || 'Sin motivo').replace(/[\r\n]/g, ' ').slice(0, 200)})`);
         res.json({ success: true, usuario: user.usuario, nuevoSaldo: user.saldo });
     } catch (error) {
         res.status(500).json({ success: false, error: "Error al ajustar saldo" });
@@ -151,9 +153,11 @@ app.delete('/admin/users/:id/items', verificarAdmin, [param('id').isMongoId()], 
 
 app.put('/admin/users/:id/reset-saldo', verificarAdmin, [param('id').isMongoId()], async (req, res) => {
     try {
-        const user = await Usuario.findByIdAndUpdate(req.params.id, { $set: { saldo: 0, solicitudPagoPendiente: false } }, { new: true }).select('usuario saldo');
-        if (!user) return res.status(404).json({ success: false, error: "Usuario no encontrado" });
-        logger.info(`ADMIN: Saldo reseteado a 0 para @${user.usuario}`);
+        // Shield D-10: no se toca con un retiro pendiente (antes borraba la marca y dejaba el Pago vivo: el usuario podía
+        // pedir un segundo retiro y cobrar los dos). Primero se rechaza o procesa el retiro.
+        const user = await Usuario.findOneAndUpdate({ _id: req.params.id, solicitudPagoPendiente: { $ne: true } }, { $set: { saldo: 0 } }).select('usuario saldo').lean();
+        if (!user) return res.status(await Usuario.exists({ _id: req.params.id }) ? 409 : 404).json({ success: false, error: "Usuario no encontrado o con un retiro pendiente: resuelve el retiro antes de reiniciar el saldo" });
+        logger.warn(`ADMIN @${req.admin?.usuario || '?'}: saldo de @${user.usuario} reiniciado a 0 (tenía $${user.saldo || 0})`);
         res.json({ success: true, usuario: user.usuario });
     } catch (error) {
         res.status(500).json({ success: false, error: "Error al resetear saldo" });
