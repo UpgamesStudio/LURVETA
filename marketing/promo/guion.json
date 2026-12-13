@@ -1,0 +1,14 @@
+{
+  "voz": "es_MX-claude-high",
+  "nota": "inicio = segundo del video en que empieza la frase. En el texto, | separa subtítulos y / parte la línea del subtítulo (no se lee).",
+  "frases": [
+    { "inicio": 0.9,  "texto": "Una idea puede empezar en cualquier parte." },
+    { "inicio": 7.45, "texto": "En Lurveta, jugadores descubren / proyectos independientes | hechos por la comunidad." },
+    { "inicio": 14.5, "texto": "Y quienes crean pueden presentar / sus juegos, mods o aplicaciones | y encontrar a su próxima comunidad." },
+    { "inicio": 22.6, "texto": "Con Nexus, puedes buscar / con tus propias palabras | y orientarte sobre la compatibilidad / con tu dispositivo." },
+    { "inicio": 31.9, "texto": "También puedes crear un blog o sitio propio, | publicar sobre lo que te apasiona / y conectarlo con tu dominio." },
+    { "inicio": 41.9, "texto": "Haz directos, conversa en tiempo real | y construye relaciones / alrededor de lo que haces." },
+    { "inicio": 51.8, "texto": "Descubrir, crear y conectar: | todo se encuentra en un mismo ecosistema." },
+    { "inicio": 59.8, "texto": "Lurveta. | Todo lo que creas, en un solo lugar. | Descubre. Crea. Ve más allá." }
+  ]
+}
