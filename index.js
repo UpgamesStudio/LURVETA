@@ -815,7 +815,7 @@ function crearNotif({ destinatario, tipo, emisor = '', itemId = '', itemTitle = 
 const MensajeSchema = new mongoose.Schema({
     de:     { type: String, required: true, index: true },
     para:   { type: String, required: true, index: true },
-    texto:  { type: String, default: '', maxlength: 2000 },
+    texto:  { type: String, default: '', maxlength: 12000 },   // 2000 caracteres visibles (lo valida la ruta); cifrado en reposo ocupa más (Shield H11)
     imagen: { type: String, default: '' },
     leido:  { type: Boolean, default: false, index: true },
     fecha:  { type: Date, default: Date.now, index: true, expires: 90 * 24 * 60 * 60 },
@@ -1178,10 +1178,12 @@ app.get('/admin/seguridad/incidentes/:id/expediente', verificarAdmin, async (req
         const [actual, otros, mensajes, publicaciones] = await Promise.all([
             CeroTolerancia.expediente(x.usuario),
             CeroTolerancia.col().find({ usuario: x.usuario }).project({ fecha: 1, categoria: 1, donde: 1, estado: 1 }).sort({ fecha: -1 }).limit(50).toArray(),
-            Mensaje.find({ $or: [{ de: x.usuario }, { para: x.usuario }] }).select('de para texto imagen fecha').sort({ fecha: -1 }).limit(200).lean(),
+            Mensaje.find({ $or: [{ de: x.usuario }, { para: x.usuario }] }).select('de para texto imagen fecha').sort({ fecha: -1 }).limit(200).lean().then(ms => ms.map(m => ({ ...m, texto: require('./modulos/shield/chat').abrir(m._id, 'texto', m.texto) }))),
             Juego.find({ usuario: x.usuario }).select('title link category status createdAt').sort({ createdAt: -1 }).limit(100).lean(),
         ]);
         logger.warn(`[cero-tolerancia] expediente de @${x.usuario} generado por @${req.admin?.usuario || '?'}`);
+        // Lectura sensible (datos de cobro y mensajes privados): queda en la auditoría aunque sea un GET
+        Auditoria.registrar({ admin: req.admin?.usuario, rol: req.admin?.rol, accion: 'GET /admin/seguridad/incidentes/expediente', objetivo: x.usuario, ip: req.ip });
         res.json({ success: true, generado: new Date(), plataforma: 'LURVETA · lurveta.com · upgames.games.up@gmail.com', incidente: incidenteVista(x, true),
             cuentaActual: { ...actual, datosCobroCompletos: cobro }, otrosIncidentes: otros, historial: { mensajesPrivados: mensajes, publicaciones } });
     } catch (e) { logger.error(`admin/seguridad expediente: ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo generar' }); }

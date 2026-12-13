@@ -13,7 +13,7 @@
  * anterior (CAS): si el usuario cambió su método entretanto, cuenta un conflicto. Antes de escribir comprueba en
  * memoria que el nuevo texto se descifra a los mismos datos. Lo que no se puede abrir se deja intacto y se cuenta.
  * El informe solo tiene conteos: nunca imprime datos de cobro ni usuarios.
- * Requisito previo: copia de seguridad verificada (docs/shield/runbook-migraciones.md).
+ * Requisito previo: copia de seguridad verificada (docs/shield/runbook.md).
  */
 'use strict';
 

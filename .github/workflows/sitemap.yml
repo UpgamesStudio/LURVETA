@@ -19,13 +19,13 @@ jobs:
   actualizar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Descargar sitemap
         run: |
           curl -fsS --retry 3 --max-time 60 https://api.lurveta.com/seo/sitemap.xml -o /tmp/sitemap.xml
           grep -q '<urlset' /tmp/sitemap.xml
           cp /tmp/sitemap.xml public/sitemap.xml
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
       - name: Pruebas SEO

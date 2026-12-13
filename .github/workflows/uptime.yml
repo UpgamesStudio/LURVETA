@@ -36,7 +36,7 @@ jobs:
           echo "API: $api · Web: $web"
           echo "api=$api" >> "$GITHUB_OUTPUT"; echo "web=$web" >> "$GITHUB_OUTPUT"
       - name: Abrir o cerrar el aviso
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           API: ${{ steps.chequeo.outputs.api }}
           WEB: ${{ steps.chequeo.outputs.web }}

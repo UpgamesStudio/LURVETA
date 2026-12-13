@@ -213,7 +213,7 @@
         let validacionRealizada = false;
         let tieneAdBlocker = false; // Se detecta al cargar
         // Ticket firmado por el servidor al abrir la página: sin él (o antes de la espera) no hay enlace
-        let ticketPuente = null;
+        let ticketPuente = null, renovaciones = 0;
         async function pedirTicket() {
             if (!juegoIdTicket()) return null;
             try {
@@ -415,6 +415,13 @@
                 }
                 // Ticket vencido o inválido (página abierta hace mucho): se pide otro y se espera de nuevo
                 if (response.status === 428) {
+                    // Como mucho 2 renovaciones: si el ticket no se puede obtener (límite de peticiones, red que cambia) la página
+                    // se quedaba «preparando tu enlace» para siempre: sin enlace, sin anuncio contado y sin aviso a nadie.
+                    if (++renovaciones > 2) {
+                        try { navigator.sendBeacon && navigator.sendBeacon(`${API_URL}/errores/cliente`, new Blob([JSON.stringify({ mensaje: 'Puente: no se pudo obtener un ticket válido tras 2 renovaciones', pagina: location.pathname })], { type: 'application/json' })); } catch (_) {}
+                        showError('❌ No pudimos preparar tu enlace. Recarga la página e inténtalo de nuevo.');
+                        return;
+                    }
                     ticketPuente = null; await pedirTicket();
                     validacionRealizada = false;
                     showWarning('⏳ La página llevaba mucho tiempo abierta: preparando tu enlace de nuevo…');

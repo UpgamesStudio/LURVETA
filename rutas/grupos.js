@@ -383,7 +383,7 @@ function registrar(app, deps) {
             if (g.soloAdmins && !esAdmin(g, req.usuario)) return err(res, 403, 'En este grupo solo los administradores pueden escribir', { code: 'SOLO_ADMINS' });
             const texto = typeof req.body.texto === 'string' ? limpio(req.body.texto, 2000) : '';
             const raw = typeof req.body.imagen === 'string' ? req.body.imagen.trim() : '';
-            const imagen = raw ? urlImagenSegura(raw) : '';
+            const imagen = raw && require('../modulos/imagenes').esCloudinary(raw) ? urlImagenSegura(raw) : '';   // solo imágenes subidas a Lurveta (Cloudinary)
             if (raw && !imagen) return err(res, 400, 'Imagen inválida');
             if (!texto && !imagen) return err(res, 400, 'Mensaje vacío');
             if (!(await Limites.permitir(`gmsg:${req.usuario}`, [[Limites.MIN, 30]]))) return err(res, 429, 'Vas muy rápido. Espera un momento.');

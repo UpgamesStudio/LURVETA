@@ -630,6 +630,8 @@ function registrar(app, server, deps) {
 
     // Contracargos / reembolsos: se descuentan las monedas y se revierten los
     // regalos de ese comprador que aún estén retenidos (para eso existe la retención).
+    // Sin PAYPAL_WEBHOOK_ID los reembolsos y contracargos de PayPal se pierden en silencio (el comprador conserva lo comprado)
+    if (ppActivo() && !process.env.PAYPAL_WEBHOOK_ID) logger.error('[pagos] PayPal activo SIN PAYPAL_WEBHOOK_ID: los reembolsos y contracargos no se descuentan. Configura el webhook en PayPal y la variable.');
     app.post('/monedas/paypal-webhook', async (req, res) => {
         try {
             const webhookId = process.env.PAYPAL_WEBHOOK_ID;

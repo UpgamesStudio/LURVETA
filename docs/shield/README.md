@@ -6,7 +6,7 @@ Fuera de alcance: Lurveta Racing / ApexGP (`games/monoplaza/`, `apps/apex-gp-and
 
 | Documento | Contenido |
 |---|---|
-| [hallazgos.md](hallazgos.md) | H01–H22 revalidados contra HEAD con evidencia y estado |
+| [hallazgos.md](hallazgos.md) | H01–H25 revalidados y D-01…D-16 (Fase D final) con evidencia, estado y riesgos residuales |
 | [matriz-asvs.csv](matriz-asvs.csv) | 47 controles congelados; `node scripts/shield/puntuacion.js` calcula la métrica |
 | [adr-001-cripto.md](adr-001-cripto.md) | Motor criptográfico, proveedor de claves y límites |
 | [runbook.md](runbook.md) | Variables, orden de activación, migración, rollback e incidente |
@@ -65,6 +65,25 @@ Separación de estados de lo entregado:
 - **No hecho** (con motivo): CSP sin `unsafe-inline` (H12, inventario grande), revisión IDOR de las 102 rutas
   candidatas (B03), cifrado de chats (H11), H14/H15 (claves de Academy y Cloudinary) y fijar acciones por SHA (H25).
   Ninguna bandera se activó; ninguna migración se ejecutó contra datos reales.
+
+## Fase D — implementación y finalización (2026-12-13, rama `claude/adoring-heisenberg-v3kl2c`)
+Auditoría nueva sobre `main` = `c064427` y correcciones **activas por defecto**: D-01…D-16 en
+[hallazgos.md](hallazgos.md) (destino de retiros, carreras en códigos y 2FA, fuerza bruta por cuenta, revocación de
+sesiones, rol de dueño, idempotencia de Mercado Pago, fraude publicitario, saldo con retiro pendiente, secretos en la
+bitácora, arranque con Shield mal configurado, `NODE_ENV`). Nuevo: registro de auditoría numerado y sellado, cifrado
+en reposo del chat privado (tras `SHIELD_CHAT`), rotación de claves con inventario por kid, prueba de restauración de
+respaldos en base aislada y acciones de CI fijadas por SHA. Procedimientos: [runbook](runbook.md) §10–§14.
+
+| Comprobación (contenedor Linux, Node 22, MongoDB en memoria, sin proveedores reales) | Resultado |
+|---|---|
+| `npm test` en `main` c064427 | Verde, 1 min 49 s |
+| `npm test` en esta rama (incluye `test/shieldFaseD.test.js`, 12 bloques) | Verde |
+| `npm audit --omit=dev` | 0 vulnerabilidades |
+| `node scripts/bench-business.js --repo <main> --repo .` (14 rutas, n=400, c=16) | Mismas operaciones de MongoDB por petición; p50 entre −9 % y +13 % (una sola pasada: dentro del ruido); RSS final 283 → 288 MB; `script.js` +185 bytes gzip |
+
+El cumplimiento ponderado sigue en **37 %**: la matriz solo da PASS a lo activo por defecto y verificado, y las
+banderas (H01, H23, Shield en producción, `SHIELD_CHAT`, MFA del panel) siguen siendo decisión del propietario.
+Nada se verificó en staging ni en producción. No hecho: ver «Riesgos residuales» en hallazgos.md.
 
 ## Shield Cloud — preparación (servicio cerrado)
 Clasificación de controles: **Core** (dentro de la app: sesiones, 2FA, cripto de campos, autorización, economía),

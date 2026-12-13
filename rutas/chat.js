@@ -6,18 +6,21 @@
  */
 module.exports = function chat({ CeroTolerancia, Limites, Mensaje, Moderacion, Notificacion, Usuario, app, imagenes, logger, push, urlImagenSegura, verificarToken }) {
 const SyncChat = require('../modulos/syncChat');
+const Cifra = require('../modulos/shield/chat');   // texto cifrado en reposo (Shield H11); aquí se abre para los participantes
 const CHAT_REACCIONES = ['❤️', '😂', '😮', '😢', '👍', '🔥'];
 const CHAT_PAGINA = 40;
 const chatEscribiendo = new Map();          // "de->para" → timestamp
 const chatEsId = v => typeof v === 'string' && /^[a-f\d]{24}$/i.test(v);
 const chatConv = (yo, otro) => ({ $or: [{ de: yo, para: otro }, { de: otro, para: yo }], ocultoPara: { $ne: yo } });
 const chatOnline = fecha => !!fecha && (Date.now() - new Date(fecha).getTime()) < 2 * 60 * 1000;
+// Un mensaje eliminado para todos (o retirado por moderación) no sobrevive en las respuestas que lo citaban
+const sinCitas = id => Mensaje.updateMany({ 'replyTo.id': String(id) }, { $set: { 'replyTo.texto': '', actualizado: new Date() } });
 function chatSerializar(m) {
     return {
         id: m._id, de: m.de, para: m.para,
-        texto: m.borrado ? '' : m.texto, imagen: m.borrado ? '' : (m.imagen || ''),
+        texto: m.borrado ? '' : Cifra.abrir(m._id, 'texto', m.texto), imagen: m.borrado ? '' : (m.imagen || ''),
         leido: !!m.leido, fecha: m.fecha, editado: !!m.editado, borrado: !!m.borrado,
-        replyTo: m.replyTo && m.replyTo.id ? m.replyTo : null,
+        replyTo: m.replyTo && m.replyTo.id ? { id: m.replyTo.id, de: m.replyTo.de, texto: Cifra.abrir(m._id, 'replyTo.texto', m.replyTo.texto), imagen: !!m.replyTo.imagen } : null,
         reacciones: m.borrado ? [] : (m.reacciones || []),
     };
 }
@@ -49,7 +52,8 @@ app.post('/chat/enviar', verificarToken, async (req, res) => {
         if (!texto && !imagenRaw) return res.status(400).json({ success: false, error: 'Mensaje vacío' });
         if (de === para) return res.status(400).json({ success: false, error: 'No puedes enviarte mensajes a ti mismo' });
         if (texto.length > 2000) return res.status(400).json({ success: false, error: 'Mensaje demasiado largo (máx 2000 caracteres)' });
-        const imagen = imagenRaw ? urlImagenSegura(imagenRaw) : '';
+        // Solo imágenes subidas por /chat/imagen (Cloudinary): una URL ajena rastreaba al destinatario y podía mostrarle otra cosa que a moderación
+        const imagen = imagenRaw && require('../modulos/imagenes').esCloudinary(imagenRaw) ? urlImagenSegura(imagenRaw) : '';
         if (imagenRaw && !imagen) return res.status(400).json({ success: false, error: 'Imagen inválida' });
         const cero = await CeroTolerancia.frenarTexto({ texto, usuario: de, donde: `chat privado con @${para}`, ref: para, req });
         if (cero) return res.status(cero.status).json({ success: false, error: cero.error, code: cero.code });
@@ -61,16 +65,17 @@ app.post('/chat/enviar', verificarToken, async (req, res) => {
         if (!rel.puedeChatear) return res.status(403).json({ success: false, error: 'Solo puedes chatear con usuarios que se siguen mutuamente', code: 'NO_MUTUO' });
 
         let replyTo = undefined;
+        const _id = new Mensaje.base.Types.ObjectId();   // el sobre se liga al id del mensaje: se genera antes de guardar
         if (chatEsId(req.body.replyTo)) {
             const orig = await Mensaje.findOne({ _id: req.body.replyTo, ...chatConv(de, para) }).select('de texto imagen borrado').lean();
-            if (orig && !orig.borrado) replyTo = { id: String(orig._id), de: orig.de, texto: (orig.texto || '').slice(0, 140), imagen: !!orig.imagen };
+            if (orig && !orig.borrado) replyTo = { id: String(orig._id), de: orig.de, texto: Cifra.sellar(_id, 'replyTo.texto', (Cifra.abrir(orig._id, 'texto', orig.texto) || '').slice(0, 140)), imagen: !!orig.imagen };
         }
         const ahora = new Date();
-        const msg = await new Mensaje({ de, para, texto, imagen, replyTo, actualizado: ahora, fecha: ahora }).save();
+        const msg = await new Mensaje({ _id, de, para, texto: Cifra.sellar(_id, 'texto', texto), imagen, replyTo, actualizado: ahora, fecha: ahora }).save();
         chatEscribiendo.delete(`${de}->${para}`);
         // NEXUS visión revisa la imagen en segundo plano: si es contenido prohibido se oculta y se abre un incidente
         CeroTolerancia.vigilarImagen({ imagen, usuario: de, donde: `chat privado con @${para}`, ref: String(msg._id), texto, req,
-            ocultar: () => Mensaje.updateOne({ _id: msg._id }, { $set: { borrado: true, texto: '', imagen: '', actualizado: new Date() } }) });
+            ocultar: () => Promise.all([Mensaje.updateOne({ _id: msg._id }, { $set: { borrado: true, texto: '', imagen: '', actualizado: new Date() } }), sinCitas(msg._id)]) });
 
         // Una sola notificación por conversación sin leer (antes: una por mensaje)
         Notificacion.findOneAndUpdate(
@@ -139,6 +144,7 @@ app.get('/chat/conversaciones', verificarToken, async (req, res) => {
             { $sort: { fecha: -1 } },
             { $group: {
                 _id: '$contacto',
+                ultimoId:     { $first: '$_id' },
                 ultimoTexto:  { $first: '$texto' },
                 ultimaImagen: { $first: '$imagen' },
                 ultimoDe:     { $first: '$de' },
@@ -168,7 +174,7 @@ app.get('/chat/conversaciones', verificarToken, async (req, res) => {
                 existe: !!u.usuario,
                 noLeidos: c.noLeidos,
                 ultimoMensaje: {
-                    texto: c.ultimoBorrado ? '' : c.ultimoTexto, imagen: c.ultimoBorrado ? '' : c.ultimaImagen,
+                    texto: c.ultimoBorrado ? '' : Cifra.abrir(c.ultimoId, 'texto', c.ultimoTexto), imagen: c.ultimoBorrado ? '' : c.ultimaImagen,
                     de: c.ultimoDe, fecha: c.ultimaFecha, leido: c.ultimoLeido, borrado: !!c.ultimoBorrado
                 }
             };
@@ -229,7 +235,7 @@ app.patch('/chat/mensaje/:id', verificarToken, async (req, res) => {
         if (!m || m.de !== req.usuario) return res.status(404).json({ success: false, error: 'Mensaje no encontrado' });
         if (m.borrado) return res.status(400).json({ success: false, error: 'El mensaje fue eliminado' });
         if (Date.now() - m.fecha.getTime() > 15 * 60 * 1000) return res.status(400).json({ success: false, error: 'Solo puedes editar durante 15 minutos' });
-        m.texto = texto; m.editado = true; m.actualizado = new Date();
+        m.texto = Cifra.sellar(m._id, 'texto', texto); m.editado = true; m.actualizado = new Date();
         await m.save();
         res.json({ success: true, mensaje: chatSerializar(m.toObject()) });
     } catch (err) { res.status(500).json({ success: false, error: 'Error interno' }); }
@@ -246,6 +252,7 @@ app.delete('/chat/mensaje/:id', verificarToken, async (req, res) => {
             if (m.de !== yo) return res.status(403).json({ success: false, error: 'Solo puedes eliminar para todos tus propios mensajes' });
             if (Date.now() - m.fecha.getTime() > 24 * 60 * 60 * 1000) return res.status(400).json({ success: false, error: 'Solo puedes eliminar para todos durante 24 horas' });
             m.borrado = true; m.texto = ''; m.imagen = ''; m.reacciones = []; m.replyTo = undefined; m.actualizado = new Date();
+            await sinCitas(m._id);
             await m.save();
             return res.json({ success: true, mensaje: chatSerializar(m.toObject()) });
         }
@@ -282,11 +289,12 @@ app.post('/chat/mensaje/:id/reportar', verificarToken, async (req, res) => {
         if (!(await Limites.permitir(`chat-report:${req.usuario}`, [[Limites.HORA, 20]]))) return res.status(429).json({ success: false, error: 'Ya enviaste muchos reportes. Gracias, los estamos revisando.' });
         const m = await Mensaje.findById(req.params.id).lean();
         if (!m || m.para !== req.usuario) return res.status(404).json({ success: false, error: 'Mensaje no encontrado' });
+        m.texto = Cifra.abrir(m._id, 'texto', m.texto);   // moderación recibe el texto, no el sobre
         const motivo = String(req.body.motivo || 'otro');
         if (CeroTolerancia.MOTIVO[motivo]) {
             CeroTolerancia.incidente({ usuario: m.de, categoria: motivo, motivo: `Reportado por @${req.usuario}: ${CeroTolerancia.MOTIVO[motivo]}`, fuente: 'reporte de usuario', donde: `chat privado con @${req.usuario}`, ref: String(m._id), texto: m.texto, imagen: m.imagen });
             if (m.imagen) CeroTolerancia.vigilarImagen({ imagen: m.imagen, usuario: m.de, donde: 'chat privado (reportado)', ref: String(m._id), texto: m.texto,
-                ocultar: () => Mensaje.updateOne({ _id: m._id }, { $set: { borrado: true, texto: '', imagen: '', actualizado: new Date() } }) });
+                ocultar: () => Promise.all([Mensaje.updateOne({ _id: m._id }, { $set: { borrado: true, texto: '', imagen: '', actualizado: new Date() } }), sinCitas(m._id)]) });
         } else {
             Moderacion.registrar({ tipo: 'chat', usuario: m.de, categoria: ['sexual', 'odio', 'acoso', 'spam', 'estafa'].includes(motivo) ? motivo : 'otro', motivo: `Reporte de @${req.usuario} en chat privado`, fuente: 'reporte', texto: m.texto, ref: String(m._id), accion: 'reportado' });
         }

@@ -103,6 +103,9 @@ app.put('/admin/items/bulk-action', verificarAdmin, [body('ids').isArray({ min: 
 
 app.post('/admin/finanzas/rechazar-pago-admin/:id', verificarAdmin, [param('id').isMongoId(), body('motivo').optional().trim()], async (req, res) => {
     try {
+        // Shield D-16: si el saldo de este retiro ya se descontó, rechazarlo aquí lo dejaría cobrado al creador y sin pagar
+        const previo = await Pago.findOne({ _id: req.params.id, estado: 'pendiente' }).select('usuario').lean();
+        if (previo && await require('../modulos/retiros').yaDescontado(Usuario, previo)) return res.status(409).json({ success: false, error: "El saldo de este retiro ya se descontó: resuélvelo desde Finanzas → Retiros en revisión" });
         const pago = await Pago.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' },
             { $set: { estado: 'rechazado', notas: req.body.motivo || 'Rechazado por el administrador' }, $push: { historial: { $each: [{ fecha: new Date(), accion: 'rechazado', por: req.admin?.usuario || 'admin', detalle: String(req.body.motivo || '').slice(0, 300) }], $slice: -100 } } }, { new: true });
         if (!pago) {

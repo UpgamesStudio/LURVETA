@@ -23,7 +23,8 @@ const config = {
     APP_URL,
     // ========== SERVIDOR ==========
     PORT: process.env.PORT || 10000,
-    NODE_ENV: process.env.NODE_ENV || 'development',
+    // Sin NODE_ENV el modo «development» apaga todos los límites de peticiones: en Railway se asume producción (Shield D-15)
+    NODE_ENV: process.env.NODE_ENV || (process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_ENVIRONMENT ? 'production' : 'development'),
     
     // ========== BASE DE DATOS ==========
     MONGODB_URI: process.env.MONGODB_URI,

@@ -101,3 +101,48 @@ legal y sin publicar antes los términos nuevos con aviso a los creadores: hoy l
 Antes y después: `node scripts/diagnostico-h23.js` contra una copia o staging (solo lectura, cifras agregadas).
 Solo afecta a pagos posteriores. Reversión: quitar la variable (lo ya abonado como no retirable no se convierte
 solo; deshacerlo es una decisión financiera aparte). Detalle: [h23-economia.md](h23-economia.md).
+
+## 10. Chats privados cifrados en reposo (H11)
+Variable `SHIELD_CHAT=1` (requiere Shield activo). Cifra el texto y la cita de los mensajes **nuevos** del chat privado;
+el historial en claro se sigue leyendo y caduca solo (90 días). No es cifrado de extremo a extremo.
+- Activar: primero en staging; enviar, citar, editar y leer desde dos cuentas; `node scripts/shield/claves-en-uso.js`
+  debe mostrar `mensajes.texto` bajo la clave activa.
+- Reversión: quitar `SHIELD_CHAT`. Los mensajes cifrados se siguen leyendo **mientras las claves sigan en `SHIELD_KEYS`**.
+  Quitar las claves deja esos mensajes vacíos para los usuarios (no se pierden: vuelven al reponer la clave).
+
+## 11. Registro de auditoría
+Las acciones del panel y los eventos de seguridad de las cuentas («SEGURIDAD …» en Panel → Auditoría) llevan número
+correlativo y, con Shield activo, sello HMAC. Retención: 180 días (índice TTL existente).
+- Comprobar: `MONGODB_URI=… SHIELD_KEYS=… SHIELD_HMAC_KEYS=… node scripts/shield/auditoria-verificar.js`
+  → `huecos` y `alterados` deben ser 0 (un `primero` mayor que 1 es la caducidad normal, no un hueco).
+- Frases de respaldo escritas antes de la corrección D-12: `… auditoria-verificar.js --frases` (cuenta) y
+  `--frases --apply` (las borra de la bitácora). **Cambia esas frases**: estuvieron en la base en claro.
+- Quien tenga la base **y** la clave HMAC puede rehacer el registro. Para evidencia externa, exportarlo
+  periódicamente a un almacenamiento de solo escritura (no configurado: decisión del propietario).
+
+## 12. Rotación de claves
+1. Añadir la clave nueva a `SHIELD_KEYS` (`k1:…,k2:…`) y poner `SHIELD_KEY_ACTIVA=k2`. Desplegar: lo nuevo se escribe
+   con k2 y lo anterior se sigue leyendo con k1.
+2. Respaldo verificado (§13). Luego `node scripts/shield/migrar-2fa.js` y `migrar-cobros.js` en dry-run; revisar los
+   conteos; repetir con `--apply`.
+3. `node scripts/shield/claves-en-uso.js`: k1 debe quedar en 0 en todos los campos (los mensajes con k1 caducan a los
+   90 días). Solo entonces retirar k1 de `SHIELD_KEYS`.
+4. Reversión en cualquier punto antes del paso 3: volver a `SHIELD_KEY_ACTIVA=k1` (ambas claves siguen presentes).
+Las claves HMAC (`SHIELD_HMAC_KEYS`) no se rotan igual: los códigos de respaldo de 2FA y los sellos de auditoría son
+HMAC, no se pueden «recifrar»; mantener la clave anterior en la lista hasta que caduquen o se regeneren.
+
+## 13. Prueba de restauración de un respaldo
+Un respaldo no vale hasta que se restaura. Mensualmente, y antes de cada migración:
+`RESPALDO_FRASE=… node scripts/shield/respaldo-verificar.js Lurveta-respaldo.lrvb`
+Abre el archivo (verificando su autenticidad), lo carga en un MongoDB en memoria aislado y compara cada colección con el
+archivo (conteo y SHA-256). Código 0 e `"ok": true` = restauración idéntica. Con `--uri mongodb://…/base` usa una base
+propia, que debe estar **vacía**; nunca apuntes a producción. Guarda el informe (no contiene datos).
+Retención sugerida (decisión del propietario): 7 diarios, 4 semanales, 6 mensuales, fuera de Railway y cifrados.
+Los respaldos automáticos y su almacenamiento externo **no están configurados**: hoy el respaldo es manual desde el panel.
+
+## 14. Otras variables y cambios de la Fase D
+- `NODE_ENV`: si falta y el servicio corre en Railway, se asume `production` (límites de peticiones activos).
+- `PAYPAL_WEBHOOK_ID`: si PayPal está activo y falta, el arranque deja un error en el log (los webhooks no se verifican).
+- `POST /auth/logout-all`: cierra todas las sesiones de la cuenta (botón en Ajustes).
+- Retirado: `PUT /economia/actualizar-paypal` (el método de cobro se cambia solo desde Ajustes → Cobros).
+
