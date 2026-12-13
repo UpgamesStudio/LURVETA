@@ -261,8 +261,11 @@ async function verificar(usuario, token) {
 
     // Shield D-03: el intento se reserva antes de comprobar (atómico). Con «leer → sumar → guardar», N códigos
     // enviados en paralelo contaban como un solo fallo y el bloqueo no llegaba.
+    // El contador NO se pone a cero al bloquear (las peticiones que ya iban en curso volverían a tener 5 intentos):
+    // se reinicia una sola vez cuando el bloqueo anterior ya venció, o al acertar.
+    if (record.bloqueadoHasta) await TwoFactor.updateOne({ _id: record._id, bloqueadoHasta: record.bloqueadoHasta }, { $set: { bloqueadoHasta: null, intentosFallidos: 0 } });
     const turno = await TwoFactor.findOneAndUpdate({ _id: record._id }, { $inc: { intentosFallidos: 1 } }, { new: true }).select('intentosFallidos').lean();
-    const bloquear = () => TwoFactor.updateOne({ _id: record._id }, { $set: { bloqueadoHasta: new Date(Date.now() + 15 * 60 * 1000), intentosFallidos: 0 } });
+    const bloquear = () => TwoFactor.updateOne({ _id: record._id }, { $set: { bloqueadoHasta: new Date(Date.now() + 15 * 60 * 1000) } });
     if ((turno?.intentosFallidos || 0) > 5) { await bloquear(); return { ok: false, bloqueado: true, error: 'Demasiados intentos. Espera 15 minuto(s).' }; }
 
     const clean = String(token || '').replace(/\s/g, '').toUpperCase();
