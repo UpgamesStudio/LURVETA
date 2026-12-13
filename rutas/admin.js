@@ -69,7 +69,7 @@ app.put('/admin/users/ajustar-saldo/:id', verificarAdmin, [param('id').isMongoId
         const antes = await Usuario.findOneAndUpdate({ _id: req.params.id, solicitudPagoPendiente: { $ne: true } }, { $set: { saldo: parseFloat(saldo) } }).select('usuario saldo').lean();
         if (!antes) return res.status(await Usuario.exists({ _id: req.params.id }) ? 409 : 404).json({ success: false, error: "Usuario no encontrado o con un retiro pendiente: resuelve el retiro antes de ajustar el saldo" });
         const user = { usuario: antes.usuario, saldo: parseFloat(saldo) };
-        logger.warn(`ADMIN @${req.admin?.usuario || '?'}: saldo de @${user.usuario} ajustado de $${antes.saldo || 0} a $${user.saldo} (${String(motivo || 'Sin motivo').replace(/[\r\n]/g, ' ').slice(0, 200)})`);
+        logger.warn(`ADMIN @${req.admin?.usuario || '?'}: saldo de @${user.usuario} ajustado de $${antes.saldo || 0} a $${user.saldo} (${String(motivo || 'Sin motivo').replace(/[\r\n]/g, '').slice(0, 200)})`);
         res.json({ success: true, usuario: user.usuario, nuevoSaldo: user.saldo });
     } catch (error) {
         res.status(500).json({ success: false, error: "Error al ajustar saldo" });

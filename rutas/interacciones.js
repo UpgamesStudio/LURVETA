@@ -144,7 +144,7 @@ app.delete('/favoritos/remove', [verificarToken, body('itemId').isMongoId()], as
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: 'Datos inválidos' });
-        const { itemId } = req.body;
+        const itemId = String(req.body.itemId);   // validado como ObjectId; texto explícito para que nunca llegue un operador
         // Solo descuenta si de verdad había un favorito: repetir la llamada dejaba en 0 los «me gusta» de cualquier publicación
         const borrado = await Favorito.deleteOne({ usuario: req.usuario, itemId });
         if (!borrado.deletedCount) return res.json({ success: true, ok: true });

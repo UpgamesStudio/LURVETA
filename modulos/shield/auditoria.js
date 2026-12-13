@@ -17,7 +17,7 @@ const mongoose = require('mongoose');
 // Sin el logger global: este módulo también lo usan scripts y rutas montadas sin la configuración del servidor.
 
 const col = () => mongoose.connection.collection('adminlogs');
-const texto = (v, max) => String(v ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').slice(0, max);
+const texto = (v, max) => String(v ?? '').replace(/[\r\n\u2028\u2029]/g, '').slice(0, max);
 const canon = d => JSON.stringify([d.n, new Date(d.fecha).toISOString(), d.admin, d.rol, d.accion, d.objetivo, d.detalle, d.estado, d.ip]);
 const shield = () => { try { return require('./cripto')(); } catch (_) { return null; } };
 
@@ -31,7 +31,7 @@ async function registrar({ admin = '', rol = '', accion, objetivo = '', detalle 
         const s = shield();
         if (s?.activo) d.sello = s.lookupIndex('auditoria', canon(d));
         await col().insertOne(d);
-    } catch (e) { console.error(`[auditoria] no se pudo registrar «${texto(accion, 60)}»: ${e.message}`); }
+    } catch (e) { console.error(`[auditoria] no se pudo registrar «${texto(accion, 60)}»: ${texto(e.message, 200)}`); }
 }
 
 /** Evento de seguridad de una cuenta (aparece en el panel como «SEGURIDAD …»). */
