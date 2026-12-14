@@ -55,6 +55,19 @@ const ok = t => console.log('  ✓ ' + t);
         b = await ver('beto'); assert.equal(b.monedas, 60, 'ni débito duplicado ni saldo perdido');
         ok('caída después del registro → apunte cerrado sin devolver; duplicado tardío → se deshace una sola vez');
 
+        // 3b. Entrega a medias (registro creado, `acreditada: false`): se anula el registro y se devuelve el cobro, una vez;
+        //     entregarUnaVez ya no puede entregarla después (ni con otro producto en la misma clave)
+        await nuevo('celia', 100, 0);
+        assert.ok(await UC.cobrar(Usuario, 'celia', 70, { diario: 'upcoins:celia:clave0003' }));
+        await LiveTx.create({ tipo: 'compra', usuario: 'celia', monedas: 0, usd: 1.4, ref: 'upcoins:celia:clave0003', metodo: 'upcoins', estado: 'completada', acreditada: false });
+        const res = await Promise.all([1, 2, 3].map(() => UC.resolverCobro(Usuario, LiveTx, 'celia', 'upcoins:celia:clave0003')));
+        assert.equal(res.filter(x => x === 'devuelto').length, 1, 'una sola devolución');
+        assert.equal((await ver('celia')).monedas, 100); assert.equal((await LiveTx.findOne({ ref: 'upcoins:celia:clave0003' }).lean()).estado, 'revertida');
+        let entregas = 0;
+        const e2 = await UC.entregarUnaVez(LiveTx, { tipo: 'compra', usuario: 'celia', monedas: 0, usd: 99, ref: 'upcoins:celia:clave0003', metodo: 'upcoins', estado: 'completada' }, () => { entregas++; });
+        assert.equal(e2.repetida, true); assert.equal(entregas, 0, 'un registro anulado no se entrega');
+        ok('entrega a medias → registro anulado y cobro devuelto una sola vez; la misma clave ya no entrega nada');
+
         // 4. Sin saldo no hay apunte; cuenta restringida tampoco
         await nuevo('caro', 5, 0);
         assert.equal(await UC.cobrar(Usuario, 'caro', 50, { diario: 'regalo:caro:clave0003' }), null);

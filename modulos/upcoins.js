@@ -67,8 +67,7 @@ async function devolver(Usuario, usuario, cobro, { ref } = {}) {
  * `{ ref, c, g, t }` (UpCoins comprados y ganados que salieron). Mientras el apunte está abierto la misma ref no se
  * vuelve a cobrar. Al terminar bien se cierra (`cerrarCobro`); si falla, `deshacerCobro` devuelve EXACTAMENTE lo cobrado,
  * a su clase original, una sola vez (el apunte se quita en la misma escritura que la devolución). `recuperarCobros`
- * (cada minuto y al arrancar) resuelve los apuntes que un proceso caído dejó abiertos: con registro → se cierra;
- * sin registro → se devuelve.
+ * (cada minuto y al arrancar) resuelve los apuntes que un proceso caído dejó abiertos (`resolverCobro`).
  */
 const hayCobroAbierto = (Usuario, usuario, ref) => Usuario.collection.findOne({ usuario, 'ucAbiertos.ref': ref }, { projection: { _id: 1 } }).then(Boolean);
 /** ¿La ref ya está cobrada (apunte abierto) o registrada? Para distinguir «repetido» de «no alcanza» cuando cobrar() da null. */
@@ -77,11 +76,25 @@ const cerrarCobro = (Usuario, usuario, ref) => Usuario.collection.updateOne({ us
 async function deshacerCobro(Usuario, usuario, ref) {
     const apunte = { $ifNull: [{ $first: { $filter: { input: '$ucAbiertos', cond: { $eq: ['$$this.ref', ref] } } } }, { c: 0, g: 0 }] };
     const r = await Usuario.collection.updateOne({ usuario, 'ucAbiertos.ref': ref }, [{ $set: {
-        monedas: { $add: [{ $ifNull: ['$monedas', 0] }, { $getField: { field: 'c', input: apunte } }] },
-        saldo: { $add: [{ $ifNull: ['$saldo', 0] }, { $multiply: [{ $getField: { field: 'g', input: apunte } }, UC_USD] }] },
+        monedas: { $add: [{ $ifNull: ['$monedas', 0] }, { $let: { vars: { a: apunte }, in: '$$a.c' } }] },
+        saldo: { $add: [{ $ifNull: ['$saldo', 0] }, { $multiply: [{ $let: { vars: { a: apunte }, in: '$$a.g' } }, UC_USD] }] },
         ucAbiertos: { $filter: { input: '$ucAbiertos', cond: { $ne: ['$$this.ref', ref] } } },
     } }]);
     return r.modifiedCount === 1;
+}
+/**
+ * Decide qué pasó con un cobro abierto mirando su registro: sin registro → se devuelve; registro con la entrega sin
+ * completar (`acreditada: false`) → se anula el registro (ya no se podrá entregar) y se devuelve; entregado → se cierra.
+ * → 'devuelto' | 'cerrado' | null (el apunte ya no estaba).
+ */
+async function resolverCobro(Usuario, LiveTx, usuario, ref) {
+    const tx = await LiveTx.findOne({ ref }).lean();
+    if (tx && tx.acreditada === false && tx.estado !== 'revertida')
+        await LiveTx.updateOne({ _id: tx._id, acreditada: false }, { $set: { estado: 'revertida', motivoReversion: 'entrega no completada: cobro devuelto' } });
+    const pendiente = tx && tx.acreditada === false && !(await LiveTx.exists({ _id: tx._id, acreditada: true }));
+    if (!tx || pendiente) return (await deshacerCobro(Usuario, usuario, ref)) ? 'devuelto' : null;
+    if (tx.creadorEstado) await ledger.conciliar(Usuario, LiveTx, tx);
+    return (await cerrarCobro(Usuario, usuario, ref)).modifiedCount ? 'cerrado' : null;
 }
 /** Resuelve los apuntes abiertos hace más de `minMs`. → { cerrados, devueltos } */
 async function recuperarCobros(Usuario, LiveTx, { minMs = 120000, logger, alDevolver } = {}) {
@@ -90,9 +103,9 @@ async function recuperarCobros(Usuario, LiveTx, { minMs = 120000, logger, alDevo
     for (const u of cuentas) for (const a of u.ucAbiertos || []) {
         if (!(a.t < limite)) continue;
         try {
-            const tx = await LiveTx.findOne({ ref: a.ref }).lean();
-            if (tx) { if (tx.creadorEstado) await ledger.conciliar(Usuario, LiveTx, tx); await cerrarCobro(Usuario, u.usuario, a.ref); r.cerrados++; continue; }
-            if (await deshacerCobro(Usuario, u.usuario, a.ref)) { r.devueltos++; logger?.warn?.(`[upcoins] cobro sin registro devuelto a @${u.usuario}: ${a.c + a.g} UC`); await alDevolver?.(u.usuario, a); }
+            const que = await resolverCobro(Usuario, LiveTx, u.usuario, a.ref);
+            if (que === 'cerrado') r.cerrados++;
+            if (que === 'devuelto') { r.devueltos++; logger?.warn?.(`[upcoins] cobro sin entrega devuelto a @${u.usuario}: ${a.c + a.g} UC`); await alDevolver?.(u.usuario, a); }
         } catch (e) { logger?.error?.(`[upcoins] recuperación de un cobro abierto: ${e.message}`); }
     }
     return r;
@@ -209,5 +222,5 @@ const retirableDe = tx => tx.retirableUsd ?? tx.creadorUsd ?? 0;
 /** Etapa $set que descuenta (sin bajar de 0) los UpCoins no retirables abonados por un registro que se revierte. */
 const restarNoRetirable = tx => tx.creadorUc ? { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.creadorUc] }] } } : {};
 
-module.exports = { UC_USD, saldoUC, cobrar, devolver, hayCobroAbierto, cobroRepetido, cerrarCobro, deshacerCobro, recuperarCobros, revertirCompra, motivoSinSaldo, migrar, entregarUnaVez, filtroCompra, pushCompra, marcaCompra,
+module.exports = { UC_USD, saldoUC, cobrar, devolver, hayCobroAbierto, cobroRepetido, cerrarCobro, deshacerCobro, resolverCobro, recuperarCobros, revertirCompra, motivoSinSaldo, migrar, entregarUnaVez, filtroCompra, pushCompra, marcaCompra,
     soloPublicidad, h23Desde, claseCreador, trazaCreador, abonarCreador, retirableDe, restarNoRetirable, ledger };

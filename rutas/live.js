@@ -708,7 +708,7 @@ function registrar(app, server, deps) {
             const cobro = await UC.cobrar(Usuario, req.usuario, costo, { diario: ref });   // UpCoins comprados primero, luego ganados
             const totalUC = async () => Math.floor(UC.saldoUC(await Usuario.findOne({ usuario: req.usuario }).select('monedas saldo solicitudPagoPendiente').lean() || {}).total);
             if (!cobro) {
-                if (await UC.cobroRepetido(Usuario, LiveTx, req.usuario, ref)) return ok(res, { repetido: true, monedas: await totalUC() });   // el mismo regalo ya está en curso
+                if (await UC.cobroRepetido(Usuario, LiveTx, req.usuario, ref)) return (await LiveTx.exists({ ref })) ? ok(res, { repetido: true, monedas: await totalUC() }) : err(res, 409, 'Ese regalo se está procesando. Inténtalo de nuevo en un momento.');   // cobrado y aún sin registro: no se da por hecho
                 const motivo = await UC.motivoSinSaldo(Usuario, req.usuario, costo);
                 if (/cuenta no puede/.test(motivo)) return err(res, 403, 'Tu cuenta no puede enviar regalos');
                 const tengo = await totalUC();
@@ -764,7 +764,7 @@ function registrar(app, server, deps) {
             if (previa) { await UC.ledger.conciliar(Usuario, LiveTx, previa); return ok(res, { repetido: true, monedas: await totalUC() }); }
             const cobro = await UC.cobrar(Usuario, req.usuario, monto, { diario: ref });
             if (!cobro) {
-                if (await UC.cobroRepetido(Usuario, LiveTx, req.usuario, ref)) return ok(res, { repetido: true, monedas: await totalUC() });
+                if (await UC.cobroRepetido(Usuario, LiveTx, req.usuario, ref)) return (await LiveTx.exists({ ref })) ? ok(res, { repetido: true, monedas: await totalUC() }) : err(res, 409, 'Ese Super Chat se está procesando. Inténtalo de nuevo en un momento.');
                 const motivo = await UC.motivoSinSaldo(Usuario, req.usuario, monto), tengo = await totalUC();
                 return err(res, /cuenta no puede/.test(motivo) ? 403 : 402, motivo, { monedas: tengo, faltan: Math.max(0, monto - tengo) });
             }

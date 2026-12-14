@@ -41,7 +41,7 @@ function registrar(app, deps) {
         if (previa) { await UC.ledger.conciliar(Usuario, LiveTx, previa); return [200, { repetido: true, upcoins: await totalUC(usuario) }]; }
         const cobro = await UC.cobrar(Usuario, usuario, costo, { diario: ref });
         if (!cobro) {
-            if (await UC.cobroRepetido(Usuario, LiveTx, usuario, ref)) return [200, { repetido: true, upcoins: await totalUC(usuario) }];   // el mismo pago ya está en curso
+            if (await UC.cobroRepetido(Usuario, LiveTx, usuario, ref)) return (await LiveTx.exists({ ref })) ? [200, { repetido: true, upcoins: await totalUC(usuario) }] : [409, { error: 'Ese pago se está procesando. Inténtalo de nuevo en un momento.' }];   // cobrado y aún sin registro: no se da por hecho
             const motivo = await UC.motivoSinSaldo(Usuario, usuario, costo), tengo = await totalUC(usuario);
             return [/cuenta no puede/.test(motivo) ? 403 : /retiro pendiente/.test(motivo) ? 409 : 402, { error: motivo, monedas: tengo, faltan: Math.max(0, costo - tengo) }];
         }

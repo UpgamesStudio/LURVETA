@@ -416,30 +416,26 @@ function registrar(app, deps) {
     const enCurso = new Map();
     async function pagarInterno(usuario, p, metodo, clave, para = '') {
         const ref = `${metodo}:${usuario}:${clave}`;
-        const previa = await LiveTx.findOne({ ref }).select('_id acreditada').lean();
-        if (previa && previa.acreditada !== false) return [200, { repetida: true }];
+        const previa = await LiveTx.findOne({ ref }).select('_id').lean();
+        if (previa) return [200, { repetida: true }];
+        const problema = await validarCompra(usuario, p, metodo);
+        if (problema) return [p.tipo === 'monedas' || problema === 'Esto se paga con UpCoins' ? 400 : 409, { error: problema }];
         const costo = precioUC(p);
-        // Registro ya creado pero entrega a medias (caída del proceso): ya se cobró; se termina la entrega sin cobrar otra vez
-        if (!previa) {
-            const problema = await validarCompra(usuario, p, metodo);
-            if (problema) return [p.tipo === 'monedas' || problema === 'Esto se paga con UpCoins' ? 400 : 409, { error: problema }];
-            const cobro = await UC.cobrar(Usuario, usuario, costo, { diario: ref });   // comprados primero, luego ganados
-            if (!cobro) {
-                if (await UC.cobroRepetido(Usuario, LiveTx, usuario, ref)) return [200, { repetida: true }];   // la misma compra ya está en curso
-                const motivo = await UC.motivoSinSaldo(Usuario, usuario, costo);
-                return [/cuenta no puede/.test(motivo) ? 403 : /retiro pendiente/.test(motivo) ? 409 : 402, { error: motivo }];
-            }
+        const cobro = await UC.cobrar(Usuario, usuario, costo, { diario: ref });   // comprados primero, luego ganados
+        if (!cobro) {
+            if (await UC.cobroRepetido(Usuario, LiveTx, usuario, ref)) return [200, { repetida: true }];   // la misma compra ya está en curso
+            const motivo = await UC.motivoSinSaldo(Usuario, usuario, costo);
+            return [/cuenta no puede/.test(motivo) ? 403 : /retiro pendiente/.test(motivo) ? 409 : 402, { error: motivo }];
         }
         try {
             const entrega = await entregar(usuario, p, { ref, metodo, usd: r2(costo * L.MONEDA_USD), para });
             // «repetida» con un cobro propio abierto = otra petición la entregó entre medias: se devuelve este cobro
-            if (entrega.repetida && !previa) await UC.deshacerCobro(Usuario, usuario, ref); else await UC.cerrarCobro(Usuario, usuario, ref);
+            if (entrega.repetida) await UC.deshacerCobro(Usuario, usuario, ref); else await UC.cerrarCobro(Usuario, usuario, ref);
             const u = await Usuario.findOne({ usuario }).select('monedas saldo solicitudPagoPendiente').lean();
             return [200, { ...entrega, cobradoUC: costo, upcoins: UC.saldoUC(u || {}), monedas: Math.floor(UC.saldoUC(u || {}).total) }];
         } catch (e) {
-            // Sin registro no se entregó nada: se devuelve lo cobrado. Con registro, la entrega quedó a medias: el cobro
-            // se mantiene y un reintento con la misma clave la termina (devolver aquí regalaría el producto).
-            if (!(await LiveTx.exists({ ref }))) await UC.deshacerCobro(Usuario, usuario, ref);
+            // No se entregó: el registro a medias (si lo hay) se anula para que no se entregue después, y se devuelve lo cobrado
+            await UC.resolverCobro(Usuario, LiveTx, usuario, ref).catch(x => logger.error(`[tienda] cobro ${enLog(ref)} sin resolver (lo reintenta la recuperación): ${x.message}`));
             throw e;
         }
     }

@@ -25,7 +25,8 @@ const cerca = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m}: ${a} ≠ ${b
         await Promise.all(Array.from({ length: 40 }, () => P.abonar(Usuario, 'ana', 0.002)));
         await P.abonar(Usuario, 'beto', 0.002); await P.abonar(Usuario, 'beto', 0);
         cerca(await saldo('ana'), 1, 'saldo de ana intacto'); cerca(await P.pendienteDe('ana'), 0.08, 'pendiente de ana');
-        assert.equal((await pend.findOne({ _id: `${hoy}|ana` })).n, 40);
+        assert.equal((await pend.find({ dia: hoy, usuario: 'ana' }).toArray()).reduce((n, x) => n + x.n, 0), 40);   // sin índice único puede haber más de un apunte: se suman
+        await P.abonar(Usuario, 'beto', 0.001, { vista: false }); assert.equal((await pend.find({ usuario: 'beto' }).toArray()).reduce((n, x) => n + x.n, 0), 1, 'la atribución no cuenta otra visualización');
         ok('40 visualizaciones simultáneas → US$0,08 pendientes, saldo retirable intacto');
 
         // 2. El día en curso y las cifras inválidas no se concilian
@@ -36,17 +37,18 @@ const cerca = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m}: ${a} ≠ ${b
 
         // 3. Conciliación proporcional: el proveedor informa 20 impresiones para 41 visualizaciones apuntadas
         await pend.deleteMany({});
-        await pend.insertMany([{ _id: `${ayer}|ana`, usuario: 'ana', dia: ayer, usd: 0.08, n: 40, estado: 'pendiente' }, { _id: `${ayer}|beto`, usuario: 'beto', dia: ayer, usd: 0.002, n: 1, estado: 'pendiente' }]);
+        await pend.insertMany([{ _id: 'apunte-ana', usuario: 'ana', dia: ayer, usd: 0.08, n: 40, estado: 'pendiente' }, { usuario: 'beto', dia: ayer, usd: 0.002, n: 1, estado: 'pendiente' }, { usuario: 'renombrada', dia: ayer, usd: 0.5, n: 0, estado: 'pendiente' }]);
         // Caída a medias: informe registrado y ana abonada, pero su apunte sigue pendiente y beto sin abonar
         await mongoose.connection.collection('publicidad_informes').insertOne({ _id: ayer, impresiones: 20, fecha: new Date(), visualizaciones: 41, factor: 20 / 41 });
         const pagaAna = Math.round(0.08 * 20 / 41 * 1e6) / 1e6;
-        await Usuario.updateOne({ usuario: 'ana' }, { $inc: { saldo: pagaAna }, $push: { comprasAplicadas: `pub:${ayer}` } });
+        await Usuario.updateOne({ usuario: 'ana' }, { $inc: { saldo: pagaAna }, $push: { comprasAplicadas: 'pub:apunte-ana' } });
         // Reintentos simultáneos (arranque + admin repitiendo con OTRAS cifras): un solo abono y las cifras originales
         const rs = await Promise.all([P.reanudar(Usuario), P.conciliar(Usuario, { dia: ayer, impresiones: 9999 }), P.conciliar(Usuario, { dia: ayer, impresiones: 9999 })]);
         assert.equal(rs[1].repetido, true); assert.equal(rs[1].impresiones, 20, 'un día no se re-informa con otras cifras');
         cerca(await saldo('ana'), 1 + pagaAna, 'ana cobra una sola vez');
         cerca(await saldo('beto'), Math.round(0.002 * 20 / 41 * 1e6) / 1e6, 'beto cobra su proporción');
-        const a = await pend.findOne({ _id: `${ayer}|ana` });
+        const huerfano = await pend.findOne({ usuario: 'renombrada' }); assert.equal(huerfano.liberadoUsd, 0, 'sin cuenta con ese nombre no se abona a nadie');
+        const a = await pend.findOne({ _id: 'apunte-ana' });
         assert.equal(a.estado, 'conciliado'); cerca(a.liberadoUsd + a.anuladoUsd, 0.08, 'liberado + anulado = apuntado');
         assert.equal(await P.pendienteDe('ana'), 0);
         assert.equal((await P.resumen()).informes[0].completo, true);

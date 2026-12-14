@@ -54,7 +54,7 @@ async function pagar({ Blog, BlogVista, Usuario }, { blog, entrada }, logger) {
         throw e;
     }
     await Promise.all([
-        require('../publicidad').abonar(Usuario, dueno.usuario, PAGO),   // deriva de una visualización de publicidad: pendiente hasta conciliar
+        require('../publicidad').abonar(Usuario, dueno.usuario, PAGO, { vista: false }),   // deriva de una visualización de publicidad: pendiente hasta conciliar
         Blog.updateOne({ _id: blog._id }, { $inc: { descargasGeneradas: 1, ingresosDescargas: PAGO } }),
     ]);
     if (logger) logger.info(`[blogs] descarga atribuida a «${blog.direccion}» (@${dueno.usuario}): +US$${PAGO.toFixed(4)}`);

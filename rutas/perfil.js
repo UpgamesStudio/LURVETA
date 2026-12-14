@@ -233,6 +233,7 @@ async function cascadaNombre(oldName, newName, session) {
     }
     await mongoose.connection.collection('misiones_progreso').updateMany({ usuario: oldName }, { $set: { usuario: newName } }, { session });
     await mongoose.connection.collection('stats_items').updateMany({ autor: oldName }, { $set: { autor: newName } }, { session });
+    await mongoose.connection.collection('publicidad_pendiente').updateMany({ usuario: oldName }, { $set: { usuario: newName } }, { session });   // publicidad sin conciliar
     await Usuario.updateMany({ referidoPor: oldName }, { $set: { referidoPor: newName } }, { session });
     for (const campo of ['listaSeguidores', 'siguiendo', 'bloqueados']) {
         if (Usuario.schema.path(campo)) await Usuario.updateMany({ [campo]: oldName }, { $set: { [campo + '.$[v]']: newName } }, { session, arrayFilters: [{ v: oldName }] });

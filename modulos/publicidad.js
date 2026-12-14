@@ -7,12 +7,12 @@
  * creador gana por publicidad ya no entra directo a `saldo` (retirable): se apunta aquí, por creador y día (UTC), y
  * solo pasa a `saldo` cuando un administrador concilia ese día con el informe del proveedor.
  *
- *   publicidad_pendiente  { _id: 'AAAA-MM-DD|usuario', usuario, dia, usd, n, estado: 'pendiente'|'conciliado', liberadoUsd, anuladoUsd }
+ *   publicidad_pendiente  { usuario, dia, usd, n, estado: 'pendiente'|'conciliado', liberadoUsd, anuladoUsd }
  *   publicidad_informes   { _id: 'AAAA-MM-DD', impresiones, ingresoUsd, fuente, admin, fecha, visualizaciones, factor, completo }
  *
  * Conciliar un día: factor = min(1, impresiones del proveedor / visualizaciones apuntadas). Cada creador recibe
  * usd × factor; el resto se anula (publicidad que el proveedor no registró). Un día se concilia una sola vez y cada
- * abono es de entrega única (marca `pub:<dia>` en comprasAplicadas), así que reintentar tras un corte no duplica.
+ * abono es de entrega única (marca `pub:<id del apunte>` en comprasAplicadas), así que reintentar tras un corte no duplica.
  *
  * PUBLICIDAD_PENDIENTE=0 vuelve al comportamiento anterior (abono directo a saldo); lo ya apuntado sigue pendiente.
  */
@@ -27,11 +27,13 @@ const activa = (env = process.env) => env.PUBLICIDAD_PENDIENTE !== '0';
 const hoy = () => new Date().toISOString().slice(0, 10);
 
 /** Apunta una visualización de publicidad a favor del creador (pendiente; o directo a saldo con la bandera en 0). */
-async function abonar(Usuario, usuario, usd) {
+async function abonar(Usuario, usuario, usd, { vista = true } = {}) {
     if (!(usd > 0)) return;
     if (!activa()) return Usuario.updateOne({ usuario }, { $inc: { saldo: usd } });
     const dia = hoy();
-    await pendientes().updateOne({ _id: `${dia}|${usuario}` }, { $inc: { usd, n: 1 }, $setOnInsert: { usuario, dia, estado: 'pendiente' } }, { upsert: true });
+    // Sin el nombre en el _id: al cambiar de nombre de usuario los apuntes se migran por el campo `usuario` (rutas/perfil.js).
+    // `vista: false` = abono derivado de una visualización ya contada (atribución de blog): no suma al divisor de la conciliación
+    await pendientes().updateOne({ dia, usuario, estado: 'pendiente' }, { $inc: { usd, n: vista ? 1 : 0 } }, { upsert: true });
 }
 
 /** US$ de publicidad que el creador tiene sin conciliar. */
@@ -62,11 +64,12 @@ async function liberar(Usuario, dia) {
     const inf = await informes().findOne({ _id: dia });
     let liberadoUsd = 0, anuladoUsd = 0, creadores = 0;
     for await (const p of pendientes().find({ dia, estado: 'pendiente' })) {
-        // Un creador en lista negra por fraude no cobra lo que tenía pendiente: se anula
-        const vetado = await Usuario.exists({ usuario: p.usuario, listaNegraAdmin: true });
-        const paga = vetado ? 0 : r6(p.usd * inf.factor);
+        // Cuenta borrada o en lista negra por fraude: no cobra lo pendiente, se anula
+        const cuenta = await Usuario.findOne({ usuario: p.usuario }).select('listaNegraAdmin').lean();
+        const paga = cuenta && !cuenta.listaNegraAdmin ? r6(p.usd * inf.factor) : 0;
+        const marca = `pub:${p._id}`;   // entrega única por apunte
         // shortcut: la marca vive en las últimas 50 de comprasAplicadas; un reintento meses después de un corte podría no verla. Pasar a un apunte propio si se concilia con mucho retraso.
-        if (paga > 0) await Usuario.updateOne({ usuario: p.usuario, comprasAplicadas: { $ne: `pub:${dia}` } }, { $inc: { saldo: paga }, $push: UC.pushCompra(`pub:${dia}`) });
+        if (paga > 0) await Usuario.updateOne({ usuario: p.usuario, comprasAplicadas: { $ne: marca } }, { $inc: { saldo: paga }, $push: UC.pushCompra(marca) });
         await pendientes().updateOne({ _id: p._id, estado: 'pendiente' }, { $set: { estado: 'conciliado', liberadoUsd: paga, anuladoUsd: r6(p.usd - paga) } });
         liberadoUsd += paga; anuladoUsd += p.usd - paga; creadores++;
     }
