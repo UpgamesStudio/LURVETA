@@ -88,7 +88,12 @@ async function deshacerCobro(Usuario, usuario, ref) {
  * → 'devuelto' | 'cerrado' | null (el apunte ya no estaba).
  */
 async function resolverCobro(Usuario, LiveTx, usuario, ref) {
-    const tx = await LiveTx.findOne({ ref }).lean();
+    let tx = await LiveTx.findOne({ ref }).lean();
+    // La entrega se aplicó (dejó su marca en la cuenta o en la publicación) y solo faltó anotarlo: se anota, no se devuelve
+    if (tx && tx.acreditada === false && tx.estado !== 'revertida' && (await Usuario.exists({ usuario: tx.usuario, comprasAplicadas: ref })
+        || (tx.juegoId && await Usuario.db.models.Juego?.exists({ _id: tx.juegoId, comprasAplicadas: ref })))) {
+        await LiveTx.updateOne({ _id: tx._id }, { $set: { acreditada: true } }); tx = { ...tx, acreditada: true };
+    }
     if (tx && tx.acreditada === false && tx.estado !== 'revertida')
         await LiveTx.updateOne({ _id: tx._id, acreditada: false }, { $set: { estado: 'revertida', motivoReversion: 'entrega no completada: cobro devuelto' } });
     const pendiente = tx && tx.acreditada === false && !(await LiveTx.exists({ _id: tx._id, acreditada: true }));

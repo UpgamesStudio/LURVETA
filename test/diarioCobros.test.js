@@ -68,6 +68,15 @@ const ok = t => console.log('  ✓ ' + t);
         assert.equal(e2.repetida, true); assert.equal(entregas, 0, 'un registro anulado no se entrega');
         ok('entrega a medias → registro anulado y cobro devuelto una sola vez; la misma clave ya no entrega nada');
 
+        // 3c. Entrega aplicada (marca en la cuenta) pero sin anotar: se anota y se cierra; NO se devuelve
+        await nuevo('dora', 100, 0);
+        assert.ok(await UC.cobrar(Usuario, 'dora', 70, { diario: 'upcoins:dora:clave0004' }));
+        await LiveTx.create({ tipo: 'compra', usuario: 'dora', monedas: 0, usd: 1.4, ref: 'upcoins:dora:clave0004', metodo: 'upcoins', estado: 'completada', acreditada: false });
+        await Usuario.updateOne({ usuario: 'dora' }, { $push: { comprasAplicadas: 'upcoins:dora:clave0004' } });
+        assert.equal(await UC.resolverCobro(Usuario, LiveTx, 'dora', 'upcoins:dora:clave0004'), 'cerrado');
+        assert.equal((await ver('dora')).monedas, 30, 'el cobro se mantiene'); assert.equal((await LiveTx.findOne({ ref: 'upcoins:dora:clave0004' }).lean()).acreditada, true);
+        ok('entrega aplicada pero sin anotar → se anota y se cierra, sin devolver');
+
         // 4. Sin saldo no hay apunte; cuenta restringida tampoco
         await nuevo('caro', 5, 0);
         assert.equal(await UC.cobrar(Usuario, 'caro', 50, { diario: 'regalo:caro:clave0003' }), null);
