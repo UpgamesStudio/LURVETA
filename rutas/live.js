@@ -677,7 +677,7 @@ function registrar(app, server, deps) {
                 return res.sendStatus(200);
             }
             // No se marca «revertida» hasta terminar: si el proceso cae a medias, el reintento de PayPal o la recuperación lo completan
-            const compra = captureId && await LiveTx.findOne({ tipo: 'compra', captureId, estado: { $ne: 'revertida' } }).lean();
+            const compra = captureId && await LiveTx.findOne({ tipo: 'compra', captureId: String(captureId), estado: { $ne: 'revertida' } }).lean();
             if (!compra) { if (captureId && reversorExtra) await reversorExtra(captureId, sancionar); return res.sendStatus(200); }
             // Con las monedas se anula todo lo que pagó con ellas y sigue retenido (regalos y accesos directos)
             const { regalos: revertidos } = await UC.revertirCompra(Usuario, LiveTx, compra, { motivo: `PayPal ${ev.event_type}`, sancionar, cascada: true });
