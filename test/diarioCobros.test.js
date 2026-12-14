@@ -1,0 +1,81 @@
+/**
+ * Shield Fase D · atomicidad económica sin transacciones: diario de cobros de UpCoins y reversión recuperable de
+ * compras (modulos/upcoins.js). Simula caídas del proceso entre etapas, reintentos y concurrencia sobre MongoDB real
+ * en memoria. Autónomo: `node test/diarioCobros.test.js`.
+ */
+'use strict';
+const assert = require('node:assert/strict');
+const mongoose = require('mongoose');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const UC = require('../modulos/upcoins');
+
+const ok = t => console.log('  ✓ ' + t);
+(async () => {
+    const m = await MongoMemoryServer.create();
+    await mongoose.connect(m.getUri('diario'));
+    try {
+        // Esquema mínimo y SIN ucAbiertos: el diario no depende de que el modelo lo declare
+        const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, monedas: Number, saldo: Number, listaNegraAdmin: Boolean, solicitudPagoPendiente: Boolean,
+            saldoRetenido: Number, comprasAplicadas: { type: [String], default: undefined, select: false } }));
+        require('../rutas/live'); const LiveTx = mongoose.model('LiveTx'); await LiveTx.init();
+        const ver = async u => Usuario.collection.findOne({ usuario: u });
+        const nuevo = (usuario, monedas, saldo) => Usuario.create({ usuario, monedas, saldo });
+        const silencio = { warn() {}, error() {} };
+
+        // 1. Una ref = un cobro, aunque lleguen 12 a la vez; el apunte guarda de qué clase salió cada UpCoin
+        await nuevo('ana', 30, 2);   // 30 comprados + US$2 ganados (100 UC)
+        const r = await Promise.all(Array.from({ length: 12 }, () => UC.cobrar(Usuario, 'ana', 50, { diario: 'regalo:ana:clave0001' })));
+        assert.equal(r.filter(Boolean).length, 1, 'un solo cobro');
+        let a = await ver('ana');
+        assert.equal(a.monedas, 0); assert.ok(Math.abs(a.saldo - 1.6) < 1e-9, 'saldo ' + a.saldo);
+        assert.equal(a.ucAbiertos.length, 1); assert.deepEqual([a.ucAbiertos[0].c, a.ucAbiertos[0].g], [30, 20]);
+        assert.equal(await UC.hayCobroAbierto(Usuario, 'ana', 'regalo:ana:clave0001'), true);
+        ok('12 cobros simultáneos con la misma ref → uno solo; el apunte registra 30 comprados + 20 ganados');
+
+        // 2. Caída entre el cobro y el registro: la recuperación devuelve exactamente lo cobrado, a su clase, una vez
+        assert.deepEqual(await UC.recuperarCobros(Usuario, LiveTx, { minMs: 60000, logger: silencio }), { cerrados: 0, devueltos: 0 }, 'un cobro reciente no se toca (puede estar en curso)');
+        const dev = await Promise.all([1, 2, 3, 4].map(() => UC.recuperarCobros(Usuario, LiveTx, { minMs: 0, logger: silencio })));
+        assert.equal(dev.reduce((n, x) => n + x.devueltos, 0), 1, 'una sola devolución aunque corran 4 recuperaciones');
+        a = await ver('ana');
+        assert.equal(a.monedas, 30); assert.ok(Math.abs(a.saldo - 2) < 1e-9); assert.equal(a.ucAbiertos.length, 0);
+        assert.deepEqual(await UC.recuperarCobros(Usuario, LiveTx, { minMs: 0, logger: silencio }), { cerrados: 0, devueltos: 0 });
+        ok('caída antes del registro → devolución exacta (comprados a comprados, ganados a ganados), una sola vez');
+
+        // 3. Caída entre el registro y el cierre: el cobro es válido; se cierra el apunte y NO se devuelve
+        await nuevo('beto', 100, 0);
+        assert.ok(await UC.cobrar(Usuario, 'beto', 40, { diario: 'apoyo:beto:clave0002' }));
+        await LiveTx.create({ tipo: 'regalo', usuario: 'beto', destinatario: 'crea', monedas: 40, usd: 0.8, ref: 'apoyo:beto:clave0002', estado: 'liberada' });
+        assert.deepEqual(await UC.recuperarCobros(Usuario, LiveTx, { minMs: 0, logger: silencio }), { cerrados: 1, devueltos: 0 });
+        let b = await ver('beto'); assert.equal(b.monedas, 60); assert.equal(b.ucAbiertos.length, 0);
+        // …y tras cerrar, repetir la misma ref cobra de nuevo pero el registro único lo delata: se deshace exacto
+        assert.ok(await UC.cobrar(Usuario, 'beto', 40, { diario: 'apoyo:beto:clave0002' }));
+        await assert.rejects(LiveTx.create({ tipo: 'regalo', usuario: 'beto', monedas: 40, usd: 0.8, ref: 'apoyo:beto:clave0002' }), e => e.code === 11000);
+        const des = await Promise.all([1, 2, 3].map(() => UC.deshacerCobro(Usuario, 'beto', 'apoyo:beto:clave0002')));
+        assert.equal(des.filter(Boolean).length, 1);
+        b = await ver('beto'); assert.equal(b.monedas, 60, 'ni débito duplicado ni saldo perdido');
+        ok('caída después del registro → apunte cerrado sin devolver; duplicado tardío → se deshace una sola vez');
+
+        // 4. Sin saldo no hay apunte; cuenta restringida tampoco
+        await nuevo('caro', 5, 0);
+        assert.equal(await UC.cobrar(Usuario, 'caro', 50, { diario: 'regalo:caro:clave0003' }), null);
+        assert.equal(await UC.hayCobroAbierto(Usuario, 'caro', 'regalo:caro:clave0003'), false);
+        assert.equal((await ver('caro')).monedas, 5);
+        ok('sin UpCoins suficientes: ni cobro ni apunte');
+
+        // 5. Reembolso de un paquete: caída a medias → el reintento termina sin descontar dos veces
+        await nuevo('dani', 300, 0);
+        const compra = (await LiveTx.create({ tipo: 'compra', usuario: 'dani', monedas: 250, usd: 5.49, ref: 'mp:9001', captureId: 'mp:9001', estado: 'completada' })).toObject();
+        await assert.rejects(UC.revertirCompra(Usuario, LiveTx, compra, { motivo: 'prueba', despues: async () => { throw new Error('caída simulada'); } }), /caída simulada/);
+        let tx = await LiveTx.findById(compra._id).lean();
+        assert.equal(tx.estado, 'completada'); assert.equal(tx.reversionPendiente, true, 'queda anotada para recuperarla');
+        assert.equal((await ver('dani')).monedas, 50, 'las monedas ya se descontaron');
+        await Promise.all([1, 2, 3].map(() => UC.revertirCompra(Usuario, LiveTx, compra, { motivo: 'prueba', sancionar: true })));
+        tx = await LiveTx.findById(compra._id).lean();
+        assert.equal(tx.estado, 'revertida'); assert.equal(tx.reversionPendiente, false);
+        const d = await ver('dani'); assert.equal(d.monedas, 50, 'un solo descuento tras 4 ejecuciones'); assert.equal(d.listaNegraAdmin, true);
+        ok('reembolso interrumpido → pendiente; 3 reintentos simultáneos lo cierran con un único descuento');
+
+        console.log('Diario de cobros: todo bien.');
+    } catch (e) { console.error(e); process.exitCode = 1; }
+    finally { await mongoose.disconnect(); await m.stop(); }
+})();

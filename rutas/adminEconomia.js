@@ -13,6 +13,7 @@
 'use strict';
 
 const L = require('../modulos/live');
+const Publicidad = require('../modulos/publicidad');
 const REPARTO = require('../modulos/reparto');
 const { PLANES, PAQUETES_IA, IMPULSO, BONO_PAQUETE } = require('./tienda');
 
@@ -153,6 +154,21 @@ function registrar(app, deps) {
             err(res, 500, 'No se pudo cargar la economía');
         }
     });
+
+    // Publicidad pendiente: días sin conciliar y registro del informe del proveedor (modulos/publicidad.js)
+    app.get('/admin/finanzas/publicidad', verificarAdmin, async (req, res) => {
+        try { ok(res, await Publicidad.resumen()); } catch (e) { logger.error(`[admin] publicidad: ${e.message}`); err(res, 500, 'No se pudo cargar la publicidad pendiente'); }
+    });
+    app.post('/admin/finanzas/publicidad/conciliar', verificarAdmin, async (req, res) => {
+        const b = req.body || {};
+        try {
+            const r = await Publicidad.conciliar(Usuario, { dia: String(b.dia || ''), impresiones: Number(b.impresiones), ingresoUsd: b.ingresoUsd === '' || b.ingresoUsd == null ? null : Number(b.ingresoUsd), fuente: b.fuente, admin: req.admin?.usuario });
+            logger.info(`ADMIN @${req.admin?.usuario || '?'}: publicidad del ${r.dia} conciliada · ${r.impresiones} impresiones / ${r.visualizaciones} visualizaciones · US$${r.liberadoUsd} liberados, US$${r.anuladoUsd} anulados`);
+            require('../modulos/shield/auditoria').evento('publicidad conciliada', req.admin?.usuario || '?', req.ip, `${r.dia} · factor ${r.factor} · US$${r.liberadoUsd} liberados`);
+            ok(res, r);
+        } catch (e) { err(res, 400, e.message); }
+    });
+    setTimeout(() => Publicidad.reanudar(Usuario, logger).catch(e => logger.error(`[publicidad] reanudar: ${e.message}`)), 8000).unref();   // liberaciones que un reinicio dejó a medias
 
     // UpCoins comprados/regalo (no retirables). Lo ganado se ajusta con "Ajustar saldo".
     app.put('/admin/finanzas/usuarios/:id/upcoins', verificarAdmin, async (req, res) => {

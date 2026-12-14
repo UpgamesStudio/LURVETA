@@ -13,7 +13,8 @@ const LS = {
 // La web comparte la sesión de lurveta.com (mismo origen); la app usa la suya
 export function token() {
   const t = LS.get('apexgp.token') || LS.get('token');
-  return t && t !== 'null' && t !== 'undefined' && t.length > 20 ? t : null;
+  // «cookie:<id>» es el marcador de la sesión web en cookie HttpOnly: no autentica; aquí se entra con la cuenta desde el juego
+  return t && t !== 'null' && t !== 'undefined' && t.length > 20 && !t.startsWith('cookie:') ? t : null;
 }
 
 async function api(ruta, opc = {}) {

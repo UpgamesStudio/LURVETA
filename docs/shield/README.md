@@ -37,9 +37,9 @@ Separación de estados de lo entregado:
 | 2FA: semilla cifrada, respaldo HMAC, migración | ✓ (inactivo sin claves) | ✓ | ✓ | — | — |
 | Panel: `ADMIN_JWT_SECRET`, HS256, MFA obligatorio, PIN 2fa/off | ✓ (banderas apagadas) | ✓ | ✓ | — | — |
 | Reset y verificación de email hasheados (H19, H20) | ✓ (activo) | ✓ | ✓ | — | — |
-| Sesión web en cookie HttpOnly (H01) | ✓ (bandera apagada) | ✓ (Chromium) | ✓ | — | — |
+| Sesión web en cookie HttpOnly (H01) | ✓ (por defecto; `SHIELD_SESION_WEB=bearer` vuelve atrás; sin verificar en producción) | ✓ (Chromium) | ✓ | — | — |
 | Controles de CI (CodeQL, gitleaks, audit, SBOM) | ✓ | ✓ | ✓ | n/a | n/a |
-| H23: solo lo ganado por publicidad es retirable (`UC_RETIRO_SOLO_PUBLICIDAD`) | ✓ (bandera apagada; choca con los términos) | ✓ | ✓ | — | — |
+| H23: solo lo ganado por publicidad es retirable (`UC_RETIRO_SOLO_PUBLICIDAD`) | ✓ (rige desde 2027-01-15; `0` la apaga) | ✓ | ✓ | — | — |
 | H08: cobros en sobre sh1, sin JWT; migración reversible | ✓ (activo solo con Shield; migración no ejecutada) | ✓ | ✓ | — | — |
 | H09: respaldo cifrado y autenticado (LRVB1) | ✓ (con frase; en claro aún permitido) | ✓ | ✓ | — | — |
 | H10: webhook MP sin/observar/exigir + ventana | ✓ (sin secreto: como antes) | ✓ | ✓ | — | — |
@@ -65,6 +65,11 @@ Separación de estados de lo entregado:
 - **No hecho** (con motivo): CSP sin `unsafe-inline` (H12, inventario grande), revisión IDOR de las 102 rutas
   candidatas (B03), cifrado de chats (H11), H14/H15 (claves de Academy y Cloudinary) y fijar acciones por SHA (H25).
   Ninguna bandera se activó; ninguna migración se ejecutó contra datos reales.
+
+## Fase D — segunda ronda (2026-12-14)
+H23 con fecha de vigencia, publicidad pendiente y conciliación, puente, diario de cobros, cookie HttpOnly por defecto,
+limpieza D-12 y prueba D-07: evidencias, límites, configuración externa y vuelta atrás en
+[fase-d-ronda2.md](fase-d-ronda2.md). Lo que sigue describe el estado anterior a esa ronda donde difiera.
 
 ## Fase D — implementación y finalización (2026-12-13, rama `claude/adoring-heisenberg-v3kl2c`)
 Auditoría nueva sobre `main` = `c064427` y correcciones **activas por defecto**: D-01…D-16 en
@@ -98,9 +103,9 @@ siguen cerradas. No existe ni se inventó ningún «Shared Float».
 ## Decisiones pendientes del propietario (sin secretos)
 | Tema | Decisión |
 |---|---|
-| H01 | Adaptar Racing web o aceptar su cierre de sesión; probar en staging con api.lurveta.com y encender `SHIELD_SESION_WEB` |
+| H01 | Verificar la cookie en producción con el dominio real (pasos en `fase-d-ronda2.md`); si falla, `SHIELD_SESION_WEB=bearer` |
 | KMS | Proveedor, región, coste; luego implementar según ADR-002 |
-| H23 | Aprobar la regla y los nuevos términos (asesoría legal), fecha de vigencia y aviso; luego `UC_RETIRO_SOLO_PUBLICIDAD=1` |
+| H23 | Aprobar la redacción de los términos y enviar el aviso antes del 2027-01-15 (o aplazar con `UC_RETIRO_SOLO_PUBLICIDAD`) |
 | Dependency graph | Activarlo en GitHub y crear la variable `DEPENDENCY_GRAPH=1` |
 | H22 | Política de contraseñas (longitud mínima) |
 | H08 | Activar Shield en producción (claves o KMS), ventana para `migrar-cobros.js --apply` y luego `COBROS_SIN_JWT=1` |

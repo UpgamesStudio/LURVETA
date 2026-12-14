@@ -39,8 +39,9 @@ function registrar(app, deps) {
     async function cobrarConRegistro(usuario, costo, ref, tx) {
         const previa = await LiveTx.findOne({ ref }).lean();
         if (previa) { await UC.ledger.conciliar(Usuario, LiveTx, previa); return [200, { repetido: true, upcoins: await totalUC(usuario) }]; }
-        const cobro = await UC.cobrar(Usuario, usuario, costo);
+        const cobro = await UC.cobrar(Usuario, usuario, costo, { diario: ref });
         if (!cobro) {
+            if (await UC.cobroRepetido(Usuario, LiveTx, usuario, ref)) return [200, { repetido: true, upcoins: await totalUC(usuario) }];   // el mismo pago ya está en curso
             const motivo = await UC.motivoSinSaldo(Usuario, usuario, costo), tengo = await totalUC(usuario);
             return [/cuenta no puede/.test(motivo) ? 403 : /retiro pendiente/.test(motivo) ? 409 : 402, { error: motivo, monedas: tengo, faltan: Math.max(0, costo - tengo) }];
         }
@@ -48,7 +49,8 @@ function registrar(app, deps) {
         const clase = tx.destinatario && tx.creadorUsd ? UC.claseCreador(tx.creadorUsd, cobro) : { retirableUsd: 0, noRetirableUc: 0 };
         let registro;
         try { registro = await LiveTx.create({ ...tx, usuario, monedas: costo, usd: r2(costo * L.MONEDA_USD), ref, metodo: 'upcoins', ...UC.trazaCreador(cobro, clase) }); }
-        catch (e) { await UC.devolver(Usuario, usuario, cobro); if (e.code === 11000) return [200, { repetido: true, upcoins: await totalUC(usuario) }]; throw e; }
+        catch (e) { await UC.deshacerCobro(Usuario, usuario, ref); if (e.code === 11000) return [200, { repetido: true, upcoins: await totalUC(usuario) }]; throw e; }
+        await UC.cerrarCobro(Usuario, usuario, ref);
         await UC.ledger.conciliar(Usuario, LiveTx, registro);
         return [200, { cobro, clase }];
     }

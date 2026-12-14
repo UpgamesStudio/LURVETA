@@ -676,17 +676,11 @@ function registrar(app, server, deps) {
                 logger.warn(`[live] ${ev.event_type}: acceso directo de @${acceso.usuario} revertido`);
                 return res.sendStatus(200);
             }
-            const compra = captureId && await LiveTx.findOneAndUpdate({ tipo: 'compra', captureId, estado: 'completada' }, { $set: { estado: 'revertida' } }, { new: true }).lean();
+            // No se marca «revertida» hasta terminar: si el proceso cae a medias, el reintento de PayPal o la recuperación lo completan
+            const compra = captureId && await LiveTx.findOne({ tipo: 'compra', captureId, estado: { $ne: 'revertida' } }).lean();
             if (!compra) { if (captureId && reversorExtra) await reversorExtra(captureId, sancionar); return res.sendStatus(200); }
-            await Usuario.updateOne({ usuario: compra.usuario }, [{ $set: { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, compra.monedas] }] } } }]);
-            // Todo lo que pagó con monedas y sigue retenido (regalos y accesos directos)
-            const regalos = await LiveTx.find({ tipo: { $in: ['regalo', 'acceso'] }, usuario: compra.usuario, estado: 'retenida', captureId: '' }).lean();
-            let revertidos = 0;
-            for (const g of regalos) {
-                if (!(await UC.ledger.cambiarEstado(Usuario, LiveTx, { _id: g._id, estado: 'retenida' }, 'revertida'))) continue;
-                revertidos++;
-            }
-            if (sancionar) await Usuario.updateOne({ usuario: compra.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo PayPal (${ev.event_type}) de ${compra.monedas} monedas`, fechaListaNegra: new Date() } });
+            // Con las monedas se anula todo lo que pagó con ellas y sigue retenido (regalos y accesos directos)
+            const { regalos: revertidos } = await UC.revertirCompra(Usuario, LiveTx, compra, { motivo: `PayPal ${ev.event_type}`, sancionar, cascada: true });
             logger.warn(`[live] ${ev.event_type}: compra de @${compra.usuario} revertida, ${revertidos} regalo(s) retenido(s) anulados`);
             res.sendStatus(200);
         } catch (e) { logger.error(`[live] webhook: ${e.message}`); res.sendStatus(500); }
@@ -711,9 +705,10 @@ function registrar(app, server, deps) {
             if (repetido) { await UC.ledger.conciliar(Usuario, LiveTx, repetido); return ok(res, { repetido: true }); }
 
             const costo = g.monedas * cantidad;
-            const cobro = await UC.cobrar(Usuario, req.usuario, costo);   // UpCoins comprados primero, luego ganados
+            const cobro = await UC.cobrar(Usuario, req.usuario, costo, { diario: ref });   // UpCoins comprados primero, luego ganados
             const totalUC = async () => Math.floor(UC.saldoUC(await Usuario.findOne({ usuario: req.usuario }).select('monedas saldo solicitudPagoPendiente').lean() || {}).total);
             if (!cobro) {
+                if (await UC.cobroRepetido(Usuario, LiveTx, req.usuario, ref)) return ok(res, { repetido: true, monedas: await totalUC() });   // el mismo regalo ya está en curso
                 const motivo = await UC.motivoSinSaldo(Usuario, req.usuario, costo);
                 if (/cuenta no puede/.test(motivo)) return err(res, 403, 'Tu cuenta no puede enviar regalos');
                 const tengo = await totalUC();
@@ -730,10 +725,11 @@ function registrar(app, server, deps) {
                     estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null,
                 });
             } catch (e) {
-                await UC.devolver(Usuario, req.usuario, cobro);   // devolver: no se registró
+                await UC.deshacerCobro(Usuario, req.usuario, ref);   // devolver: no se registró
                 if (e.code === 11000) return ok(res, { repetido: true, monedas: await totalUC() });
                 throw e;
             }
+            await UC.cerrarCobro(Usuario, req.usuario, ref);
             await UC.ledger.conciliar(Usuario, LiveTx, tx);
             Live.updateOne({ _id: id }, { $inc: { regalos: cantidad, monedas: costo } }).catch(() => {});
             s.live.regalos = (s.live.regalos || 0) + cantidad;
@@ -766,8 +762,9 @@ function registrar(app, server, deps) {
             const totalUC = async () => Math.floor(UC.saldoUC(await Usuario.findOne({ usuario: req.usuario }).select('monedas saldo solicitudPagoPendiente').lean() || {}).total);
             const previa = await LiveTx.findOne({ ref }).lean();
             if (previa) { await UC.ledger.conciliar(Usuario, LiveTx, previa); return ok(res, { repetido: true, monedas: await totalUC() }); }
-            const cobro = await UC.cobrar(Usuario, req.usuario, monto);
+            const cobro = await UC.cobrar(Usuario, req.usuario, monto, { diario: ref });
             if (!cobro) {
+                if (await UC.cobroRepetido(Usuario, LiveTx, req.usuario, ref)) return ok(res, { repetido: true, monedas: await totalUC() });
                 const motivo = await UC.motivoSinSaldo(Usuario, req.usuario, monto), tengo = await totalUC();
                 return err(res, /cuenta no puede/.test(motivo) ? 403 : 402, motivo, { monedas: tengo, faltan: Math.max(0, monto - tengo) });
             }
@@ -777,10 +774,11 @@ function registrar(app, server, deps) {
                 tx = await LiveTx.create({ tipo: 'regalo', usuario: req.usuario, destinatario: s.live.creador, monedas: monto, usd: rep.bruto, creadorUsd: rep.creador, plataformaUsd: rep.plataforma,
                     regaloId: 'superchat', cantidad: 1, liveId: id, ref, metodo: 'upcoins', ...UC.trazaCreador(cobro, clase), estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null });
             } catch (e) {
-                await UC.devolver(Usuario, req.usuario, cobro);
+                await UC.deshacerCobro(Usuario, req.usuario, ref);
                 if (e.code === 11000) return ok(res, { repetido: true, monedas: await totalUC() });
                 throw e;
             }
+            await UC.cerrarCobro(Usuario, req.usuario, ref);
             await UC.ledger.conciliar(Usuario, LiveTx, tx);
             Live.updateOne({ _id: id }, { $inc: { monedas: monto } }).catch(() => {});
             const pf = await perfil(req.usuario);

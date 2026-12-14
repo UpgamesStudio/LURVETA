@@ -36,7 +36,7 @@ async function servidor(uri, extra = {}) {
 
 (async () => {
     // ── Unidad: reparto por clase, conservación y redondeo ──
-    const on = { UC_RETIRO_SOLO_PUBLICIDAD: '1' }, off = {};
+    const on = { UC_RETIRO_SOLO_PUBLICIDAD: '1' }, off = { UC_RETIRO_SOLO_PUBLICIDAD: '0' };
     assert.deepEqual(UC.claseCreador(1, { deCompradas: 60, deGanadas: 40 }, off), { retirableUsd: 1, noRetirableUc: 0 }, 'apagada: igual que antes');
     assert.deepEqual(UC.claseCreador(1, { deCompradas: 60, deGanadas: 40 }, on), { retirableUsd: 0.4, noRetirableUc: 30 });
     assert.deepEqual(UC.claseCreador(1, { deCompradas: 0, deGanadas: 100 }, on), { retirableUsd: 1, noRetirableUc: 0 });

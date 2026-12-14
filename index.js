@@ -680,6 +680,7 @@ const UsuarioSchema = new mongoose.Schema({
     academyReembolsos: { type: [String], default: undefined, select: false }, // referencias de reembolso aplicadas atómicamente
     creadorOperacion: { type: mongoose.Schema.Types.Mixed, default: undefined, select: false }, // slot durable de un abono de creador
     comprasAplicadas: { type: [String], default: undefined, select: false },   // refs de compras ya entregadas (entrega única, modulos/upcoins.js)
+    ucAbiertos: { type: [mongoose.Schema.Types.Mixed], default: undefined, select: false },   // diario de cobros de UpCoins en curso (modulos/upcoins.js)
     retirosDevueltos: { type: [String], default: undefined, select: false },   // retiros devueltos al saldo tras una incidencia (una sola vez, modulos/retiros.js)
     reputacion: { type: Number, default: 0 },
     listaSeguidores: [String],

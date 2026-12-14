@@ -1134,6 +1134,8 @@ body::before{opacity:.45}body::after{display:none}
       <div class="vh"><div><h2>Economía y ventas</h2><p>UpCoins, ventas, Premium, NEXUS y publicaciones destacadas · 1 UC = US$<span id="ecUcv">0,02</span></p></div><button class="btn sm" onclick="loadEcon(true)"><ion-icon name="refresh-outline"></ion-icon> Actualizar</button></div>
       <div class="chips" id="ecF" style="margin-bottom:12px"><button class="chip" data-f="hoy">Últimas 24 h</button><button class="chip on" data-f="mes">30 días</button><button class="chip" data-f="total">Todo</button></div>
       <div class="kpis" id="ecKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+      <div class="card" style="margin-bottom:14px"><p class="ct">📺 Publicidad pendiente de conciliar</p><p class="cs">Lo ganado por visualizaciones no es retirable hasta registrar aquí las impresiones que informa la red de anuncios para ese día (UTC). Se libera en proporción; lo no registrado por la red se anula. Un día se concilia una sola vez.</p><div id="ecPub"></div>
+        <form class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px" onsubmit="conciliarPub(event)"><input class="inp" type="date" id="pubDia" required aria-label="Día"><input class="inp" type="number" id="pubImp" min="0" step="1" required placeholder="Impresiones del proveedor" aria-label="Impresiones del proveedor"><input class="inp" type="number" id="pubUsd" min="0" step="0.01" placeholder="Ingreso US$ (opcional)" aria-label="Ingreso en dólares"><input class="inp" id="pubFuente" maxlength="200" placeholder="Fuente (p. ej. informe del panel)" aria-label="Fuente del dato"><button class="btn sm" type="submit">Conciliar día</button></form></div>
       <div class="grid2" style="margin-bottom:14px">
         <div class="card"><p class="ct">💵 Ventas con dinero</p><p class="cs">Tarjeta y PayPal, por producto</p><div id="ecProd"></div></div>
         <div class="card"><p class="ct">🪙 Consumo de UpCoins</p><p class="cs">En qué gastan los usuarios sus UC</p><div id="ecUC"></div></div>
@@ -2546,7 +2548,24 @@ async function loadEcon(forzar) {
 const PROD = { paquete: '🪙 Paquetes de UpCoins', premium: '⭐ Premium', acceso: '⚡ Acceso directo', nexus: '🧠 NEXUS IA', destacar: '🚀 Destacar', regalo: '🎁 Regalo en live', apertura_premium: '⭐ Apertura con Premium',
   superchat: '💬 Super Chat', apoyo: '💛 Apoyo a publicación', estilo: '✨ Estilo del perfil', prioridad: '⚡ Revisión prioritaria', nombre: '✏️ Cambio de nombre', mision: '🎯 Recompensa de misión', promolive: '🚀 Promover live', curso: '🎓 Curso de Academy' };
 const prodNombre = k => PROD[String(k).replace(/^uc_/, '')] || k;
+let pubPend = null;
+async function loadPub() { try { const { ok, d } = await api('/admin/finanzas/publicidad'); if (ok && d.success) { pubPend = d; if (view === 'econ') rPub(); } } catch (_) {} }
+function rPub() {
+  const p = pubPend, el = $('ecPub'); if (!el) return;
+  if (!p) { el.innerHTML = '<div class="skel"></div>'; return; }
+  el.innerHTML = (p.activa ? '' : '<p class="small" style="color:var(--warn)">Desactivado (PUBLICIDAD_PENDIENTE=0): la publicidad se abona directa a saldo.</p>')
+    + (p.dias.length ? `<table class="tbl"><tr><th>Día</th><th class="num">Visualizaciones</th><th class="num">Creadores</th><th class="num">Pendiente</th></tr>${p.dias.map(x => `<tr><td>${esc(x.dia)}${x.dia >= p.hoy ? ' <span class="muted small">(en curso)</span>' : ''}</td><td class="num">${num(x.visualizaciones)}</td><td class="num muted">${num(x.creadores)}</td><td class="num">${money(x.usd)}</td></tr>`).join('')}</table>` : '<div class="empty" style="padding:14px">Nada pendiente</div>')
+    + (p.informes.length ? `<p class="small muted" style="margin:10px 0 0">Últimos conciliados: ${p.informes.slice(0, 5).map(i => `${esc(i.dia)} (${num(i.impresiones)} imp. · factor ${Math.round((i.factor || 0) * 100)} %)`).join(' · ')}</p>` : '');
+}
+async function conciliarPub(ev) {
+  ev.preventDefault();
+  const dia = $('pubDia').value, impresiones = Number($('pubImp').value);
+  if (!confirm(`¿Conciliar la publicidad del ${dia} con ${impresiones} impresiones? No se puede repetir con otras cifras.`)) return;
+  const { d } = await api('/admin/finanzas/publicidad/conciliar', { method: 'POST', body: { dia, impresiones, ingresoUsd: $('pubUsd').value, fuente: $('pubFuente').value } });
+  if (d.success) { toast(`Liberados ${money(d.liberadoUsd)} a ${d.creadores} creadores · anulados ${money(d.anuladoUsd)}`, 'ok'); ev.target.reset(); loadPub(); } else toast(d.error || 'No se pudo conciliar', 'bad');
+}
 function rEcon() {
+  rPub(); if (!pubPend && can(['finanzas'])) { pubPend = false; loadPub(); }
   const e = econ;
   if (!e) { $('ecKpis').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>'; loadEcon(true); return; }
   $('ecUcv').textContent = String(e.ucUsd).replace('.', ',');

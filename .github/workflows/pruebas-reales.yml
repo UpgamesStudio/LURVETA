@@ -60,6 +60,8 @@ jobs:
         run: node test/real/checkout-business.js
       - name: Shield H01 · sesión web en cookie HttpOnly (bandera encendida y apagada, CSRF, revocación)
         run: node test/real/sesion-web.js
+      - name: Shield Fase D · página puente (anuncios mostrados = publicidad apuntada; red de anuncios bloqueada)
+        run: node test/real/puente.js
       - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)
         run: node test/real/seo.js
       - name: Migración de la portada (puente, parámetros, fichas, service worker y actualización desde la versión anterior)

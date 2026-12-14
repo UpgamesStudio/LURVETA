@@ -299,6 +299,15 @@ function registrar(app, deps) {
         return true;
     }
 
+    /** Paquete de UpCoins reembolsado: recuperable si el proceso cae a medias (UC.revertirCompra; recuperarPlanes lo reintenta). */
+    async function revertirCompra(tx, motivo, sancionar) {
+        // Lurveta Academy: cursos pagados con esas UpCoins pasan a revisión
+        await UC.revertirCompra(Usuario, LiveTx, tx, { motivo, sancionar, cascada: !String(tx.captureId).startsWith('mp:'),
+            despues: () => alRevertirCompra?.(tx).catch(e => logger.error(`[tienda] academy al revertir: ${e.message}`)) });
+        logger.warn(`[tienda] ${enLog(motivo)}: compra de @${enLog(tx.usuario)} revertida (${enLog(tx.captureId)})`);
+        return true;
+    }
+
     /** Anula una compra reembolsada o con contracargo (Mercado Pago o PayPal). */
     async function revertir(captureId, motivo, sancionar = true) {
         const bizTx = await LiveTx.findOne({ captureId, tipo: 'business', estado: { $ne: 'revertida' } }).lean();
@@ -306,13 +315,12 @@ function registrar(app, deps) {
         const planTx = await LiveTx.findOne({ captureId, tipo: 'plan', estado: { $ne: 'revertida' } }).lean();
         if (planTx) return revertirPlan(planTx, motivo, sancionar);
         const acceso = await UC.ledger.cambiarEstado(Usuario, LiveTx, { captureId, tipo: 'acceso', $or: [{ estado: { $in: ['retenida', 'liberada'] } }, { estado: 'revertida', creadorEstado: { $exists: true } }] }, 'revertida');
-        const tx = acceso || await LiveTx.findOneAndUpdate({ captureId, tipo: 'compra', estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida' } }).lean();
+        const tx = acceso || await LiveTx.findOne({ captureId, tipo: 'compra', estado: { $ne: 'revertida' } }).lean();
         if (!tx) return false;
-        if (tx.tipo === 'compra') await Usuario.updateOne({ usuario: tx.usuario }, [{ $set: { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.monedas] }] } } }]);
+        if (tx.tipo === 'compra') return revertirCompra(tx, motivo, sancionar);
         if (tx.tipo === 'acceso') {
             await mongoose.connection.collection('accesos_directos').deleteOne({ usuario: tx.usuario, juegoId: tx.juegoId }).catch(() => {});
         }
-        if (tx.tipo === 'compra') await alRevertirCompra?.(tx).catch(e => logger.error(`[tienda] academy al revertir: ${e.message}`));   // Lurveta Academy: cursos pagados con esas UpCoins
         if (sancionar) await Usuario.updateOne({ usuario: tx.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo (${motivo}) de ${tx.tipo}`, fechaListaNegra: new Date() } });
         logger.warn(`[tienda] ${motivo}: ${tx.tipo} de @${tx.usuario} revertido (${captureId})`);
         return true;
@@ -408,23 +416,30 @@ function registrar(app, deps) {
     const enCurso = new Map();
     async function pagarInterno(usuario, p, metodo, clave, para = '') {
         const ref = `${metodo}:${usuario}:${clave}`;
-        const previa = await LiveTx.findOne({ ref }).select('_id').lean();
-        if (previa) return [200, { repetida: true }];
-        const problema = await validarCompra(usuario, p, metodo);
-        if (problema) return [p.tipo === 'monedas' || problema === 'Esto se paga con UpCoins' ? 400 : 409, { error: problema }];
+        const previa = await LiveTx.findOne({ ref }).select('_id acreditada').lean();
+        if (previa && previa.acreditada !== false) return [200, { repetida: true }];
         const costo = precioUC(p);
-        const cobro = await UC.cobrar(Usuario, usuario, costo);   // comprados primero, luego ganados
-        if (!cobro) {
-            const motivo = await UC.motivoSinSaldo(Usuario, usuario, costo);
-            return [/cuenta no puede/.test(motivo) ? 403 : /retiro pendiente/.test(motivo) ? 409 : 402, { error: motivo }];
+        // Registro ya creado pero entrega a medias (caída del proceso): ya se cobró; se termina la entrega sin cobrar otra vez
+        if (!previa) {
+            const problema = await validarCompra(usuario, p, metodo);
+            if (problema) return [p.tipo === 'monedas' || problema === 'Esto se paga con UpCoins' ? 400 : 409, { error: problema }];
+            const cobro = await UC.cobrar(Usuario, usuario, costo, { diario: ref });   // comprados primero, luego ganados
+            if (!cobro) {
+                if (await UC.cobroRepetido(Usuario, LiveTx, usuario, ref)) return [200, { repetida: true }];   // la misma compra ya está en curso
+                const motivo = await UC.motivoSinSaldo(Usuario, usuario, costo);
+                return [/cuenta no puede/.test(motivo) ? 403 : /retiro pendiente/.test(motivo) ? 409 : 402, { error: motivo }];
+            }
         }
         try {
             const entrega = await entregar(usuario, p, { ref, metodo, usd: r2(costo * L.MONEDA_USD), para });
-            if (entrega.repetida) await UC.devolver(Usuario, usuario, cobro);
+            // «repetida» con un cobro propio abierto = otra petición la entregó entre medias: se devuelve este cobro
+            if (entrega.repetida && !previa) await UC.deshacerCobro(Usuario, usuario, ref); else await UC.cerrarCobro(Usuario, usuario, ref);
             const u = await Usuario.findOne({ usuario }).select('monedas saldo solicitudPagoPendiente').lean();
             return [200, { ...entrega, cobradoUC: costo, upcoins: UC.saldoUC(u || {}), monedas: Math.floor(UC.saldoUC(u || {}).total) }];
         } catch (e) {
-            await UC.devolver(Usuario, usuario, cobro);   // no se entregó: devolver lo cobrado
+            // Sin registro no se entregó nada: se devuelve lo cobrado. Con registro, la entrega quedó a medias: el cobro
+            // se mantiene y un reintento con la misma clave la termina (devolver aquí regalaría el producto).
+            if (!(await LiveTx.exists({ ref }))) await UC.deshacerCobro(Usuario, usuario, ref);
             throw e;
         }
     }
@@ -589,16 +604,21 @@ function registrar(app, deps) {
         if (conciliandoPlanes) return;
         conciliandoPlanes = true;
         try {
-            const filas = await LiveTx.find({ tipo: { $in: ['plan', 'business'] }, reversionPendiente: true, estado: { $ne: 'revertida' }, ...(cursorPlanes ? { _id: { $gt: cursorPlanes } } : {}) }).sort({ _id: 1 }).limit(100).lean();
+            const filas = await LiveTx.find({ tipo: { $in: ['plan', 'business', 'compra'] }, reversionPendiente: true, estado: { $ne: 'revertida' }, ...(cursorPlanes ? { _id: { $gt: cursorPlanes } } : {}) }).sort({ _id: 1 }).limit(100).lean();
             cursorPlanes = filas.length === 100 ? filas[filas.length-1]._id : null;
-            for (const tx of filas) try { await (tx.tipo === 'business' ? revertirBusiness : revertirPlan)(tx, tx.motivoReversion || 'Reembolso pendiente', tx.sancionarReversion === true); }
+            for (const tx of filas) try { await (tx.tipo === 'business' ? revertirBusiness : tx.tipo === 'compra' ? revertirCompra : revertirPlan)(tx, tx.motivoReversion || 'Reembolso pendiente', tx.sancionarReversion === true); }
             catch (e) { logger.error('[tienda/conciliacion] ' + tx.ref + ': ' + e.message); }
         } catch (e) { logger.error('[tienda/conciliacion] ' + e.message); }
         finally { conciliandoPlanes = false; }
     }
     setInterval(recuperarPlanes, 5 * 60000).unref();
+    // Cobros de UpCoins que una caída dejó sin registro: se devuelven; con registro, se cierran (modulos/upcoins.js)
+    const recuperarCobros = () => UC.recuperarCobros(Usuario, LiveTx, { logger,
+        alDevolver: (u, a) => require('../modulos/shield/auditoria').evento('cobro sin registro devuelto', u, '', `${a.c + a.g} UC`) }).catch(e => logger.error('[tienda/cobros] ' + e.message));
+    setInterval(recuperarCobros, 60000).unref();
+    setTimeout(recuperarCobros, 5000).unref();
 
-    return { PLANES, parsear, precioUsd, entregar, revertir, recuperarPlanes, mp, metodos, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
+    return { PLANES, parsear, precioUsd, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
 }
 
 /**

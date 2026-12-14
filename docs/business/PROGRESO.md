@@ -155,9 +155,9 @@ roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business e
 | Precios y cobro de planes Business | Decisión del propietario: precios, moneda (dinero/UpCoins), por espacio o por persona; después, conectar proveedor y encender `BUSINESS_BILLING_ENABLED` |
 | Límites del plan base (10 miembros, 10 equipos, 100 proyectos) | Confirmación del propietario (hoy son topes técnicos; editables desde el panel admin) |
 | Invitar por correo a personas sin cuenta | No se hizo a propósito: una sola identidad Lurveta; requiere decisión de producto |
-| Shield Core: H01 (sesión web en `localStorage`) | Implementado tras `SHIELD_SESION_WEB` (apagada). Encender: decisión sobre Racing web + prueba en staging (`docs/shield/runbook.md` §5) |
+| Shield Core: H01 (sesión web en `localStorage`) | Cookie HttpOnly por defecto (`SHIELD_SESION_WEB=bearer` vuelve atrás). Falta verificarla en producción (`docs/shield/fase-d-ronda2.md`) |
 | Shield Core: KMS | Abstracción hecha (ADR-002, con comparación de proveedores y decisiones); falta elegir y contratar proveedor (presupuesto del propietario) |
-| Shield Core: H23 (solo lo ganado por publicidad es retirable) | Implementado tras `UC_RETIRO_SOLO_PUBLICIDAD` (apagada). Encender: propietario + revisión legal + términos nuevos con aviso (`docs/shield/h23-economia.md`) |
+| Shield Core: H23 (solo lo ganado por publicidad es retirable) | Programado: rige desde 2027-01-15; términos con aviso. Falta aprobar redacción y enviar el aviso (`docs/shield/fase-d-ronda2.md`) |
 | Shield Core: H08, H09, H10 | Implementados y probados, sin activar: Shield en producción + migración de cobros; `RESPALDO_SOLO_CIFRADO`; secreto del webhook MP en modo observar (`docs/shield/runbook.md` §7-8, `docs/mercadopago-webhook.md`) |
 | Shield Cloud, SDK, Update Center, Intelligence | Puertas de `cloud-amenazas.md` (Core + infraestructura aislada + revisión independiente + legal) |
 | Rendimiento en infraestructura real (Atlas, Railway, red, volumen) | Staging representativo. Hoy: banco local reproducible, 3 repeticiones contra `main` en `hallazgos-fase-c.md` |

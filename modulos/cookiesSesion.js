@@ -36,9 +36,10 @@ function proteger(origenes) {
         next();
     };
 }
-// Shield H01: la web solo migra a la cookie si el servidor lo anuncia (versionWeb 2). Apagar la bandera
-// hace que los inicios de sesión nuevos vuelvan a Bearer; las sesiones de cookie abiertas siguen hasta caducar.
-const webActiva = () => process.env.SHIELD_SESION_WEB === 'cookie';
+// Shield H01: la sesión web va en la cookie HttpOnly por defecto; el servidor lo anuncia (versionWeb 2) y el
+// cliente solo la usa si el navegador guarda la cookie. Reversión: SHIELD_SESION_WEB=bearer → los inicios de sesión
+// nuevos vuelven a Bearer; las sesiones de cookie abiertas siguen hasta caducar (24 h).
+const webActiva = () => process.env.SHIELD_SESION_WEB !== 'bearer';
 function registrarPrueba(app) {
     app.post('/auth/cookie-probe', (req, res) => {
         if (!solicita(req)) return res.status(400).json({ success: false });

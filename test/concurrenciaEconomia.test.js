@@ -104,8 +104,15 @@ const silencio = { info() {}, warn() {}, error() {} };
         const mpPagos = new Map();
         const mpEnv = { MERCADOPAGO_ACCESS_TOKEN: 'APP_USR-x', MERCADOPAGO_PUBLIC_KEY: 'APP_USR-pk', MERCADOPAGO_TASA_USD: '4000', MERCADOPAGO_WEBHOOK_SECRET: 'secreto-webhook-de-prueba' };
         let consultasPago = 0;
-        const mp = MP.crear({ env: mpEnv, transporte: async (m, ruta) => {
+        const mpIdem = new Map(); let mpSiguiente = 77700000, mpCobros = 0;
+        const mp = MP.crear({ env: mpEnv, transporte: async (m, ruta, cuerpo, extra = {}) => {
             if (ruta === '/users/me') return { status: 200, data: { site_id: 'MCO' } };
+            // Como Mercado Pago: la misma X-Idempotency-Key devuelve el pago ORIGINAL, sea cual sea el cuerpo nuevo
+            if (m === 'POST' && ruta === '/v1/payments') {
+                const k = extra['X-Idempotency-Key'];
+                if (!mpIdem.has(k)) { mpCobros++; const pg = { id: ++mpSiguiente, status: 'approved', transaction_amount: cuerpo.transaction_amount, currency_id: 'COP', external_reference: cuerpo.external_reference }; mpIdem.set(k, pg); mpPagos.set(String(pg.id), pg); }
+                return { status: 201, data: mpIdem.get(k) };
+            }
             consultasPago++;
             const pg = mpPagos.get(ruta.split('/').pop());
             return pg ? { status: 200, data: pg } : { status: 404, data: {} };
@@ -153,7 +160,8 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.strictEqual((await DescargaIP.findOne({ juegoId: j._id, ip }).lean()).contadorHoy, MAX_IP);
             assert.strictEqual(await DescargaIP.countDocuments({ juegoId: j._id, ip }), 1, 'un solo registro por IP');
             const a = await Usuario.findOne({ usuario: 'ana' }).lean();
-            cerca(a.saldo, MAX_IP * GANANCIA, 'saldo');
+            cerca(a.saldo, 0, 'la publicidad no entra directa al saldo retirable');
+            cerca(await require('../modulos/publicidad').pendienteDe('ana'), MAX_IP * GANANCIA, 'publicidad pendiente');
             assert.strictEqual(a.descargasTotales, MAX_IP);
             assert.strictEqual((await Juego.findById(j._id).lean()).descargasEfectivas, MAX_IP);
         });
@@ -183,7 +191,8 @@ const silencio = { info() {}, warn() {}, error() {} };
             ]);
             assert.strictEqual(rPago.codigo, 200);
             const d = await Usuario.findOne({ usuario: 'dani' }).lean();
-            cerca(d.saldo, N * GANANCIA, 'saldo = ganancias nuevas (los US$10 ya pagados no vuelven)');
+            cerca(d.saldo, 0, 'los US$10 ya pagados no vuelven');
+            cerca(await require('../modulos/publicidad').pendienteDe('dani'), N * GANANCIA, 'ninguna ganancia nueva se pierde: queda pendiente de conciliar');
             assert.strictEqual(d.descargasTotales, N);
             assert.strictEqual(d.solicitudPagoPendiente, false);
         });
@@ -193,7 +202,8 @@ const silencio = { info() {}, warn() {}, error() {} };
             const N = 30;
             const [cobro] = await Promise.all([UC.cobrar(Usuario, 'eli', 25), ...Array.from({ length: N }, (_, i) => descargar(j._id, `10.2.0.${i}`))]);
             assert.ok(cobro, 'el cobro de 25 UC se aplicó');
-            cerca(await saldo('eli'), 1 - 25 * UC.UC_USD + N * GANANCIA, 'saldo');
+            cerca(await saldo('eli'), 1 - 25 * UC.UC_USD, 'saldo: solo baja por el gasto');
+            cerca(await require('../modulos/publicidad').pendienteDe('eli'), N * GANANCIA, 'publicidad pendiente');
         });
 
         await test('fraude auto-detectado: no se acredita ganancia pero sí cuenta la descarga', async () => {
@@ -499,6 +509,31 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.deepStrictEqual(estados, [200, 200, 200]);
             assert.strictEqual((await Usuario.findOne({ usuario: 'rosa' }).lean()).monedas, p.paquete.monedas);
             mpEnv.MERCADOPAGO_TASA_USD = '4000';
+        });
+        await test('Shield D-07 · Mercado Pago: una clave de idempotencia reutilizada no entrega otro producto ni duplica la entrega', async () => {
+            await Usuario.create({ usuario: 'idem', email: 'idem@ejemplo.test', monedas: 0, saldo: 0 });
+            const pagar = (producto, clave) => fetch(`${base}/pagos/mp/pagar`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-usuario': 'idem' },
+                body: JSON.stringify({ producto, clave, formData: { token: 'tok-de-prueba', payment_method_id: 'visa' } }) }).then(async r => ({ s: r.status, d: await r.json() }));
+            const monedas = async () => (await Usuario.findOne({ usuario: 'idem' }).lean()).monedas;
+            const barato = Tienda.parsear('monedas:p500').paquete.monedas, antes = mpCobros;
+            // 1. pago aprobado del paquete barato
+            let r = await pagar('monedas:p500', 'clave-idem-0001');
+            assert.strictEqual(r.s, 200, JSON.stringify(r.d)); assert.strictEqual(await monedas(), barato);
+            // 2. la MISMA clave con el paquete caro: Mercado Pago devuelve el pago original (otra referencia y otro monto) → nada
+            r = await pagar('monedas:p6000', 'clave-idem-0001');
+            assert.strictEqual(r.s, 409, 'referencia y monto incompatibles'); assert.strictEqual(await monedas(), barato, 'no se entrega el paquete caro');
+            // 3. la misma clave y el mismo producto, tres veces a la vez: sin segundo cobro ni segunda entrega
+            await Promise.all([1, 2, 3].map(() => pagar('monedas:p500', 'clave-idem-0001')));
+            assert.strictEqual(await monedas(), barato, 'entrega una sola vez');
+            assert.strictEqual(mpCobros - antes, 1, 'Mercado Pago cobró una sola vez');
+            // 4. el aviso del pago original (y su repetición) tampoco vuelve a entregar
+            const id = String(mpIdem.get('ug-idem-clave-idem-0001').id);
+            assert.deepStrictEqual(await Promise.all([webhook(id), webhook(id)]), [200, 200]);
+            assert.strictEqual(await monedas(), barato);
+            assert.strictEqual(await LiveTx.countDocuments({ usuario: 'idem', tipo: 'compra' }), 1, 'un solo registro de compra');
+            // 5. una clave NUEVA sí es otra compra
+            r = await pagar('monedas:p500', 'clave-idem-0002');
+            assert.strictEqual(r.s, 200); assert.strictEqual(await monedas(), barato * 2);
         });
         await test('Mercado Pago: un Premium iniciado con el catálogo anterior (US$4,99) y aprobado después da Premium sin Academy; a US$9,99 incluye Academy', async () => {
             await Usuario.create([{ usuario: 'vieja', monedas: 0 }, { usuario: 'nueva', monedas: 0 }]);

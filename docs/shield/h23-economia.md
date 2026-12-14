@@ -1,7 +1,8 @@
 # H23 — Solo lo ganado por publicidad es retirable
 
-Estado: **implementado en el servidor y desactivado** (`UC_RETIRO_SOLO_PUBLICIDAD`, apagada por defecto).
-Activarlo requiere decisión del propietario y revisión legal, porque contradice los términos vigentes (abajo).
+Estado (segunda ronda, 2026-12-14): **programado**. Sin variable rige desde el 2027-01-15; `UC_RETIRO_SOLO_PUBLICIDAD` =
+`1` ya · `0` apagada · fecha ISO. Los términos ya anuncian el cambio (`#solo-publicidad`); el aviso a creadores está en
+borrador en `fase-d-ronda2.md`. No está activo hoy. Las secciones de abajo describen el diseño y el estado anterior.
 
 ## Problema (confirmado por código)
 Un creador recibe su parte de regalos, Super Chat, apoyos, accesos y el pase Premium en `saldo` (retirable) tras 7
@@ -42,7 +43,7 @@ consolidados; si lo gasta en regalos, esa parte llega como retirable (conserva l
 ## Conflicto con los términos vigentes
 `public/terminos_condiciones.html` (líneas 450-451) dice que los ingresos de **regalos, apoyos y Premium** pasan a ser
 retirables tras 7 días, y la biblioteca lo repite. Encender la bandera sin cambiar los términos incumpliría lo
-prometido a los creadores. **No se modificaron los términos.**
+prometido a los creadores. Segunda ronda: los términos se actualizaron con fecha de vigencia y sin retroactividad.
 
 ## Transición segura propuesta (sin efectos retroactivos)
 1. Propietario y asesoría legal aprueban la regla y la redacción de los términos (fecha de vigencia futura y aviso

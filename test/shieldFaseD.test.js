@@ -108,6 +108,21 @@ const ok = t => console.log('  ✓ ' + t);
         assert.ok(!/frase-secreta|p4ss-anidada|clave-de-prueba/.test(bit), 'sin frases ni contraseñas en la bitácora');
         ok('D-10 saldo intocable con retiro pendiente (409) · D-12 bitácora sin frase ni contraseñas anidadas');
 
+        // D-12 · limpieza de frases históricas: dry-run solo con metadatos, --apply limpia solo el detalle de registros sin sello
+        const viejo = { admin: 'duena', accion: 'POST /admin/empresa/respaldo', detalle: '{"frase":"frase-historica-en-claro"}', estado: 200, fecha: new Date('2026-01-05') };
+        await Logs.insertOne({ ...viejo });
+        const guion = (...a) => require('child_process').spawnSync('node', ['scripts/shield/auditoria-verificar.js', '--frases', ...a], { cwd: path.join(__dirname, '..'), env: { ...process.env, ...SHIELD, MONGODB_URI: uri }, encoding: 'utf8' });
+        let g = guion(); let gj = JSON.parse(g.stdout.slice(g.stdout.indexOf('{')));
+        assert.equal(gj.frasesEnClaro, 1); assert.ok(!/frase-historica/.test(g.stdout + g.stderr), 'el dry-run no imprime la frase');
+        assert.equal((await Logs.findOne({ fecha: viejo.fecha })).detalle, viejo.detalle, 'el dry-run no cambia nada');
+        const sellados = await Logs.countDocuments({ sello: { $exists: true } }), antes = JSON.stringify(await Logs.find({ sello: { $exists: true } }).sort({ n: 1 }).toArray());
+        g = guion('--apply'); gj = JSON.parse(g.stdout.slice(g.stdout.indexOf('{')));
+        assert.equal(gj.frasesLimpiadas, 1); assert.equal(gj.frasesRestantes, 0); assert.equal(gj.metadatosIntactos, true); assert.equal(gj.alterados, 0);
+        const limpio = await Logs.findOne({ fecha: viejo.fecha });
+        assert.ok(!/frase-historica/.test(JSON.stringify(limpio))); assert.equal(limpio.admin, 'duena'); assert.equal(limpio.estado, 200);
+        assert.ok(sellados > 0 && JSON.stringify(await Logs.find({ sello: { $exists: true } }).sort({ n: 1 }).toArray()) === antes, 'los registros sellados no se tocan');
+        ok('D-12 frases históricas: dry-run con metadatos (sin secreto) · --apply limpia solo el detalle, sin tocar registros sellados');
+
         // D-11 · una cuenta en lista negra no puede reclamar un retiro aunque cumpla todo lo demás
         const cr = await entrar('crea');
         await U.updateOne({ _id: crea._id }, { $set: { saldo: 500, isVerificado: true, verificadoNivel: 1, listaNegraAdmin: true, paypalEmail: 'crea@ejemplo.test' } });

@@ -2,9 +2,11 @@
 <html lang="es">
 <head>
     <script>
-        // Sin sesión iniciada no hay sesión que robar: los anuncios de Adsterra van directo en la página (aislados
-        // no se muestran) y la política deja cargar sus scripts. Con sesión: marcos aislados y la política estricta.
-        window.UG_ANUNCIOS_DIRECTOS = (function () { try { return !localStorage.getItem('token'); } catch (_) { return false; } })();
+        // Los anuncios de Adsterra van directo en la página (aislados, el popunder y la barra social no se muestran)
+        // siempre que no haya un token de sesión al alcance de sus scripts: sin sesión, o con la sesión en la cookie
+        // HttpOnly (en localStorage solo queda el marcador «cookie:<id>», que no autentica). Con un token Bearer
+        // guardado (navegador sin cookies): marcos aislados y política estricta; el servidor no cuenta esa vista como publicidad.
+        window.UG_ANUNCIOS_DIRECTOS = (function () { try { var t = localStorage.getItem('token'); return !t || /^cookie:[a-f0-9]{32}$/.test(t); } catch (_) { return false; } })();
         (function (d) {
             document.write('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\'; '
                 + 'script-src \'self\' \'unsafe-inline\' https://unpkg.com' + (d ? ' \'unsafe-eval\' https: blob:' : '') + '; '

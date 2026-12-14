@@ -91,7 +91,7 @@ async function servidor(uri, extra = {}) {
     await ctx.close(); S.cerrar(); S = null;
 
     C.seccion('Bandera apagada: igual que antes');
-    S = await servidor(uri);
+    S = await servidor(uri, { SHIELD_SESION_WEB: 'bearer' });
     const o = await entrar(S, 'otto');
     const tok = await o.p.evaluate(() => localStorage.getItem('token'));
     C.prueba('el login guarda el token Bearer de siempre', /^eyJ/.test(tok || ''));

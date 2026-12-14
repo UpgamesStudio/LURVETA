@@ -269,6 +269,16 @@ function ecoPintarRetencion(uc, r) {
     <div style="margin-top:4px">Lo que ganas con ${de ? ugEsc(de) : 'regalos, Super Chat, apoyos y accesos'} (UC) espera ${r?.dias || 7} días por seguridad, por si un pago se devuelve. No tienes que hacer nada.${cuando ? ` El próximo ingreso (${(r.proximaUC || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC) se libera el ${ugEsc(cuando)}.` : ''}</div></details>`;
 }
 
+// Publicidad sin conciliar con el proveedor: todavía no es retirable (modulos/publicidad.js en el servidor)
+function ecoPintarPubPendiente(usd) {
+  const box = document.getElementById('eco-hero-extra'); if (!box) return;
+  let info = document.getElementById('eco-pub-info');
+  if (!usd) { info?.remove(); return; }
+  if (!info) { info = document.createElement('div'); info.id = 'eco-pub-info'; info.className = 'eco-ret-info'; box.after(info); }
+  info.innerHTML = `<details><summary><ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon> Publicidad por confirmar: <b>${(usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC</b></summary>
+    <div style="margin-top:4px">Lo que ganas por visualizaciones de publicidad queda pendiente hasta que Lurveta lo confirma con el informe de la red de anuncios. Lo confirmado pasa solo a Ganados; lo que la red no registró no se acredita. Mientras está pendiente no se puede retirar.</div></details>`;
+}
+
 function ecoRenderPubStats() {
   const el = document.getElementById('eco-pubstats'); if (!el) return;
   const badge = document.getElementById('eco-pub-rango');

@@ -10,6 +10,7 @@ let cobros, live;
 const TicketPuente = require('../modulos/ticketPuente');
 const ContadorIP = require('../modulos/descargaIP');
 const AtribucionBlog = require('../modulos/blogs/atribucion');
+const Publicidad = require('../modulos/publicidad');
 const { Blog, Entrada, BlogVista } = require('../modulos/blogs/modelos')(mongoose);
 // `via` = entrada de blog de la que llegó la persona (opcional). Se normaliza: cualquier otra cosa se ignora.
 const viaDe = v => (typeof v === 'string' && /^[a-f0-9]{24}$/i.test(v) ? v.toLowerCase() : '');
@@ -77,7 +78,8 @@ app.post('/economia/validar-descarga', [body('juegoId').isMongoId()], async (req
 
         const autor = await Usuario.findOne({ usuario: juego.usuario }).select('_id usuario listaNegraAdmin').lean();
         // Saldo y contador SOLO con $inc: guardar el documento leído pisaba pagos y gastos hechos entre medias
-        const sumarAutor = ganancia => Usuario.updateOne({ _id: autor._id }, { $inc: { descargasTotales: 1, ...(ganancia > 0 ? { saldo: ganancia } : {}) } });
+        // La ganancia por publicidad no entra directa a saldo: queda pendiente hasta conciliarla con el proveedor (modulos/publicidad.js)
+        const sumarAutor = ganancia => Promise.all([Usuario.updateOne({ _id: autor._id }, { $inc: { descargasTotales: 1 } }), Publicidad.abonar(Usuario, autor.usuario, ganancia)]);
         if (!autor) {
             logger.warn(`Autor no encontrado: ${juego.usuario}`);
             return res.json({ success: true, descargaContada: true, link: juego.link, mensaje: "Descarga válida" });
@@ -97,7 +99,11 @@ app.post('/economia/validar-descarga', [body('juegoId').isMongoId()], async (req
         // Posible juego comercial completo: los anuncios se muestran igual, pero el creador no cobra
         // mientras el equipo lo revisa (Lurveta no saca beneficio directo de ese enlace)
         // Shield D-08: el creador viendo su propia publicación no genera ingreso publicitario (la descarga sí cuenta).
-        if (juego.pagoPausado || usuarioOpcional(req) === autor.usuario) {
+        // Sin publicidad mostrada no hay ingreso publicitario: Premium no carga anuncios, y con un token Bearer guardado
+        // en el navegador la página los aísla en marcos donde el popunder y la barra social no llegan a mostrarse.
+        const s = req.sesion?.datos;
+        const sinAnuncios = !!s && (!s.cookie || !!(await Usuario.exists({ usuario: s.usuario, planHasta: { $gt: new Date() } })));
+        if (juego.pagoPausado || sinAnuncios || usuarioOpcional(req) === autor.usuario) {
             await sumarAutor(0);
             StatsItems.sumar(juegoId, juego.usuario, { d: 1, g: 0 });
             return res.json({ success: true, descargaContada: true, link: juego.link, descargasEfectivas: juego.descargasEfectivas, mensaje: 'Descarga válida', pagoPausado: !!juego.pagoPausado });
@@ -303,7 +309,7 @@ app.get('/economia/mi-saldo', verificarToken, async (req, res) => {
         const UCm = require('../modulos/upcoins');   // lo retenido es solo la parte retirable (H23)
         const origen = {}; for (const t of ret) { const k = t.tipo === 'acceso' ? 'acceso' : t.regaloId === 'apoyo' ? 'apoyo' : t.regaloId === 'superchat' ? 'superchat' : 'regalo'; origen[k] = Math.round(((origen[k] || 0) + UCm.retirableDe(t) / 0.02) * 100) / 100; }
         const retencion = { dias: require('../modulos/live').RETENCION_DIAS, proxima: ret[0]?.liberarEn || null, proximaUC: ret[0] ? Math.round(UCm.retirableDe(ret[0]) / 0.02 * 100) / 100 : 0, origen, soloPublicidad: UCm.soloPublicidad() };
-        res.json({ success: true, retencion, saldo: usuario.saldo, saldoRetenido: usuario.saldoRetenido || 0, monedas: usuario.monedas || 0, emailVerificado: !!usuario.emailVerificado, descargasTotales: usuario.descargasTotales, paypalEmail: usuario.paypalEmail || '', metodoCobro: (m => m ? { tipo: m.tipo, resumen: m.resumen } : null)(cobros.metodoDe(usuario)), upcoins: require('../modulos/upcoins').saldoUC(usuario), minRetiroUC: Math.round(MIN_WITHDRAWAL / require('../modulos/live').MONEDA_USD), esperaCobroHasta: cobros.esperaHasta(usuario), isVerificado: usuario.isVerificado, verificadoNivel: usuario.verificadoNivel, solicitudPagoPendiente: usuario.solicitudPagoPendiente, juegosElegibles, ingresosLive: !!ingresosLive, puedeRetirar, minRetiro: MIN_WITHDRAWAL, requisitos: { saldoMinimo: MIN_WITHDRAWAL, verificacionNecesaria: 1 } });
+        res.json({ success: true, retencion, publicidadPendienteUsd: await Publicidad.pendienteDe(req.usuario), saldo: usuario.saldo, saldoRetenido: usuario.saldoRetenido || 0, monedas: usuario.monedas || 0, emailVerificado: !!usuario.emailVerificado, descargasTotales: usuario.descargasTotales, paypalEmail: usuario.paypalEmail || '', metodoCobro: (m => m ? { tipo: m.tipo, resumen: m.resumen } : null)(cobros.metodoDe(usuario)), upcoins: require('../modulos/upcoins').saldoUC(usuario), minRetiroUC: Math.round(MIN_WITHDRAWAL / require('../modulos/live').MONEDA_USD), esperaCobroHasta: cobros.esperaHasta(usuario), isVerificado: usuario.isVerificado, verificadoNivel: usuario.verificadoNivel, solicitudPagoPendiente: usuario.solicitudPagoPendiente, juegosElegibles, ingresosLive: !!ingresosLive, puedeRetirar, minRetiro: MIN_WITHDRAWAL, requisitos: { saldoMinimo: MIN_WITHDRAWAL, verificacionNecesaria: 1 } });
     } catch (error) {
         logger.error(`Error en mi-saldo: ${error.message}`);
         res.status(500).json({ success: false, error: "Error al obtener saldo" });

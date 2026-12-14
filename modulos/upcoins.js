@@ -29,7 +29,7 @@ function saldoUC(u = {}) {
  * Cobra `uc` UpCoins de forma atómica. Devuelve { deCompradas, deGanadas } o null si
  * no alcanza (o la cuenta está restringida). `devolver` deshace el cobro exacto.
  */
-async function cobrar(Usuario, usuario, uc, { ref, session } = {}) {
+async function cobrar(Usuario, usuario, uc, { ref, session, diario } = {}) {
     uc = Math.ceil(uc);
     if (!(uc > 0)) return { deCompradas: 0, deGanadas: 0 };
     const disponibles = { $add: [{ $ifNull: ['$monedas', 0] }, { $cond: [{ $eq: ['$solicitudPagoPendiente', true] }, 0, { $divide: [{ $ifNull: ['$saldo', 0] }, UC_USD] }] }] };
@@ -38,15 +38,17 @@ async function cobrar(Usuario, usuario, uc, { ref, session } = {}) {
     const curso = typeof ref === 'string' && ref.startsWith('curso:');
     const compradas = { $min: [uc, { $max: [0, { $ifNull: ['$monedas', 0] }] }] };
     const antes = await Usuario.findOneAndUpdate(
-        { usuario, listaNegraAdmin: { $ne: true }, $expr: { $gte: [disponibles, uc - 1e-9] }, ...(ref ? filtroCompra(ref) : {}), ...(curso ? { 'academyCobros.ref': { $ne: ref }, suspendido: { $ne: true } } : {}) },
+        { usuario, listaNegraAdmin: { $ne: true }, $expr: { $gte: [disponibles, uc - 1e-9] }, ...(ref ? filtroCompra(ref) : {}), ...(diario ? { 'ucAbiertos.ref': { $ne: diario } } : {}), ...(curso ? { 'academyCobros.ref': { $ne: ref }, suspendido: { $ne: true } } : {}) },
         [{ $set: {
             // Las dos expresiones leen el documento ORIGINAL (misma etapa $set)
             saldo: { $max: [0, { $subtract: [{ $ifNull: ['$saldo', 0] }, { $multiply: [{ $max: [0, { $subtract: [uc, { $ifNull: ['$monedas', 0] }] }] }, UC_USD] }] }] },
             monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, uc] }] },
             ...(ref ? { comprasAplicadas: marcaCompra(ref) } : {}),
+            // Diario: el cobro y su apunte (cuánto salió de cada clase) se escriben en la MISMA operación
+            ...(diario ? { ucAbiertos: { $concatArrays: [{ $ifNull: ['$ucAbiertos', []] }, [{ ref: { $literal: diario }, c: compradas, g: { $subtract: [uc, compradas] }, t: '$$NOW' }]] } } : {}),
             ...(curso ? { academyCobros: { $concatArrays: [{ $ifNull: ['$academyCobros', []] }, [{ ref, cancelado: false, deCompradas: compradas, deGanadas: { $subtract: [uc, compradas] } }]] } } : {}),
         } }],
-        { new: false, ...(session ? { session } : {}) }).select('monedas saldo').lean();
+        { new: false, ...(session ? { session } : {}), ...(diario ? { strict: false } : {}) }).select('monedas saldo').lean();   // strict:false: el apunte se escribe aunque el esquema del modelo no declare ucAbiertos
     if (!antes) return null;
     const deCompradas = Math.min(uc, Math.max(0, antes.monedas || 0));
     return { deCompradas, deGanadas: uc - deCompradas };
@@ -55,6 +57,65 @@ async function devolver(Usuario, usuario, cobro, { ref } = {}) {
     if (!cobro) return;
     await Usuario.updateOne({ usuario }, { $inc: { monedas: cobro.deCompradas || 0, saldo: r4((cobro.deGanadas || 0) * UC_USD) }, ...(ref ? { $pull: { comprasAplicadas: ref } } : {}) });
 }
+
+/**
+ * Diario de cobros (Shield Fase D · atomicidad sin transacciones multi-documento).
+ *
+ * Problema: «cobrar UpCoins → crear el registro (LiveTx)» son dos escrituras. Si el proceso caía entre ambas, el
+ * usuario quedaba cobrado y sin regalo, Super Chat, apoyo o compra, y nada lo detectaba.
+ * Ahora `cobrar(..., { diario: ref })` deja en la propia cuenta, en la misma escritura que el cobro, un apunte abierto
+ * `{ ref, c, g, t }` (UpCoins comprados y ganados que salieron). Mientras el apunte está abierto la misma ref no se
+ * vuelve a cobrar. Al terminar bien se cierra (`cerrarCobro`); si falla, `deshacerCobro` devuelve EXACTAMENTE lo cobrado,
+ * a su clase original, una sola vez (el apunte se quita en la misma escritura que la devolución). `recuperarCobros`
+ * (cada minuto y al arrancar) resuelve los apuntes que un proceso caído dejó abiertos: con registro → se cierra;
+ * sin registro → se devuelve.
+ */
+const hayCobroAbierto = (Usuario, usuario, ref) => Usuario.collection.findOne({ usuario, 'ucAbiertos.ref': ref }, { projection: { _id: 1 } }).then(Boolean);
+/** ¿La ref ya está cobrada (apunte abierto) o registrada? Para distinguir «repetido» de «no alcanza» cuando cobrar() da null. */
+const cobroRepetido = async (Usuario, LiveTx, usuario, ref) => (await hayCobroAbierto(Usuario, usuario, ref)) || !!(await LiveTx.exists({ ref }));
+const cerrarCobro = (Usuario, usuario, ref) => Usuario.collection.updateOne({ usuario, 'ucAbiertos.ref': ref }, { $pull: { ucAbiertos: { ref } } });
+async function deshacerCobro(Usuario, usuario, ref) {
+    const apunte = { $ifNull: [{ $first: { $filter: { input: '$ucAbiertos', cond: { $eq: ['$$this.ref', ref] } } } }, { c: 0, g: 0 }] };
+    const r = await Usuario.collection.updateOne({ usuario, 'ucAbiertos.ref': ref }, [{ $set: {
+        monedas: { $add: [{ $ifNull: ['$monedas', 0] }, { $getField: { field: 'c', input: apunte } }] },
+        saldo: { $add: [{ $ifNull: ['$saldo', 0] }, { $multiply: [{ $getField: { field: 'g', input: apunte } }, UC_USD] }] },
+        ucAbiertos: { $filter: { input: '$ucAbiertos', cond: { $ne: ['$$this.ref', ref] } } },
+    } }]);
+    return r.modifiedCount === 1;
+}
+/** Resuelve los apuntes abiertos hace más de `minMs`. → { cerrados, devueltos } */
+async function recuperarCobros(Usuario, LiveTx, { minMs = 120000, logger, alDevolver } = {}) {
+    const r = { cerrados: 0, devueltos: 0 }, limite = new Date(Date.now() - minMs);
+    const cuentas = await Usuario.collection.find({ 'ucAbiertos.t': { $lt: limite } }, { projection: { usuario: 1, ucAbiertos: 1 } }).limit(200).toArray();
+    for (const u of cuentas) for (const a of u.ucAbiertos || []) {
+        if (!(a.t < limite)) continue;
+        try {
+            const tx = await LiveTx.findOne({ ref: a.ref }).lean();
+            if (tx) { if (tx.creadorEstado) await ledger.conciliar(Usuario, LiveTx, tx); await cerrarCobro(Usuario, u.usuario, a.ref); r.cerrados++; continue; }
+            if (await deshacerCobro(Usuario, u.usuario, a.ref)) { r.devueltos++; logger?.warn?.(`[upcoins] cobro sin registro devuelto a @${u.usuario}: ${a.c + a.g} UC`); await alDevolver?.(u.usuario, a); }
+        } catch (e) { logger?.error?.(`[upcoins] recuperación de un cobro abierto: ${e.message}`); }
+    }
+    return r;
+}
+
+/**
+ * Reembolso o contracargo de un paquete de UpCoins, recuperable: primero se anota la reversión pendiente en el
+ * registro; el descuento lleva una marca en la cuenta (una sola vez aunque se repita); al final se cierra.
+ * Un aviso repetido del proveedor o la recuperación periódica terminan lo que una caída dejó a medias.
+ */
+async function revertirCompra(Usuario, LiveTx, tx, { motivo = '', sancionar = false, cascada = false, despues } = {}) {
+    await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { reversionPendiente: true, motivoReversion: motivo, sancionarReversion: !!sancionar } });
+    const marca = 'rev:' + tx.ref;
+    await Usuario.updateOne({ usuario: tx.usuario, ...filtroCompra(marca) }, [{ $set: { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.monedas || 0] }] }, comprasAplicadas: marcaCompra(marca) } }]);
+    let regalos = 0;
+    if (cascada) for (const g of await LiveTx.find({ tipo: { $in: ['regalo', 'acceso'] }, usuario: tx.usuario, estado: 'retenida', captureId: '' }).lean())
+        if (await ledger.cambiarEstado(Usuario, LiveTx, { _id: g._id, estado: 'retenida' }, 'revertida')) regalos++;
+    await despues?.();
+    if (sancionar) await Usuario.updateOne({ usuario: tx.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo (${motivo}) de ${tx.monedas} monedas`, fechaListaNegra: new Date() } });
+    await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
+    return { regalos };
+}
+
 /** Mensaje claro cuando no alcanza. */
 async function motivoSinSaldo(Usuario, usuario, uc) {
     const u = await Usuario.findOne({ usuario }).select('monedas saldo solicitudPagoPendiente listaNegraAdmin').lean();
@@ -110,10 +171,19 @@ const marcaCompra = ref => ({ $slice: [{ $concatArrays: [{ $ifNull: ['$comprasAp
  * de otro usuario (regalos, Super Chat, apoyos, accesos, pase Premium) conserva la clase con la que se pagó: la parte
  * que el pagador cubrió con UpCoins ganados (ya retirables) sigue siendo retirable; la cubierta con UpCoins comprados,
  * de regalo, de suscripción o con tarjeta llega como UpCoins NO retirables (monedas). El valor total no cambia.
- * Apagada (por defecto): comportamiento anterior, todo retirable tras la retención. Es prospectiva: no reclasifica
+ * Antes de la fecha de vigencia (o con '0'): comportamiento anterior, todo retirable tras la retención. Es prospectiva: no reclasifica
  * saldos existentes (eso exige aprobación expresa y revisión legal; ver docs/shield/h23-economia.md).
  */
-const soloPublicidad = (env = process.env) => env.UC_RETIRO_SOLO_PUBLICIDAD === '1';
+const H23_VIGENCIA = '2027-01-15T00:00:00Z';   // fecha anunciada en los términos (aviso previo de 30 días)
+/** UC_RETIRO_SOLO_PUBLICIDAD: sin definir → rige desde H23_VIGENCIA · '1' ya · '0' apagada (vuelta atrás) · fecha ISO → desde esa fecha. */
+function h23Desde(env = process.env) {
+    const v = env.UC_RETIRO_SOLO_PUBLICIDAD;
+    if (v === '1') return 0;
+    if (v === '0') return Infinity;
+    const t = Date.parse(v || H23_VIGENCIA);
+    return Number.isNaN(t) ? Date.parse(H23_VIGENCIA) : t;
+}
+const soloPublicidad = (env = process.env, ahora = Date.now()) => ahora >= h23Desde(env);
 /** Parte del creador por clase. `cobro` = resultado de cobrar() (null si se pagó con tarjeta o con el fondo del pase). */
 function claseCreador(creadorUsd, cobro, env = process.env) {
     if (!soloPublicidad(env)) return { retirableUsd: creadorUsd, noRetirableUc: 0 };
@@ -139,5 +209,5 @@ const retirableDe = tx => tx.retirableUsd ?? tx.creadorUsd ?? 0;
 /** Etapa $set que descuenta (sin bajar de 0) los UpCoins no retirables abonados por un registro que se revierte. */
 const restarNoRetirable = tx => tx.creadorUc ? { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.creadorUc] }] } } : {};
 
-module.exports = { UC_USD, saldoUC, cobrar, devolver, motivoSinSaldo, migrar, entregarUnaVez, filtroCompra, pushCompra, marcaCompra,
-    soloPublicidad, claseCreador, trazaCreador, abonarCreador, retirableDe, restarNoRetirable, ledger };
+module.exports = { UC_USD, saldoUC, cobrar, devolver, hayCobroAbierto, cobroRepetido, cerrarCobro, deshacerCobro, recuperarCobros, revertirCompra, motivoSinSaldo, migrar, entregarUnaVez, filtroCompra, pushCompra, marcaCompra,
+    soloPublicidad, h23Desde, claseCreador, trazaCreador, abonarCreador, retirableDe, restarNoRetirable, ledger };

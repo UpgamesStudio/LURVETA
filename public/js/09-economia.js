@@ -45,6 +45,7 @@ async function pfLoadEconomia() {
       fx('eco-monedas', (uc.compradas || 0).toLocaleString('es-CO'));
       fx('eco-retenido', (uc.retenidas || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }));
       ecoPintarRetencion(uc.retenidas || 0, d.retencion);
+      ecoPintarPubPendiente(d.publicidadPendienteUsd || 0);
       // Shield H23: el servidor dice qué política aplica; los textos de ayuda la siguen (no es un control de seguridad)
       if (d.retencion && d.retencion.soloPublicidad) {
         document.querySelectorAll('[data-h23-texto]').forEach(e => { e.textContent = e.dataset.h23Texto; });

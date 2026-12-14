@@ -91,7 +91,8 @@ const hoy = () => new Date().toISOString().slice(0, 10);
     const ticketListo = async (juegoId, ip, via) => REMOTO ? previos[`${juegoId}|${ip}`] : T.emitir(SECRET, juegoId, ip, Date.now() - 30e3, via || '').ticket;
     const validar = (juegoId, tk, ip, extra = {}) => post('/economia/validar-descarga', { juegoId, ticket: tk, tieneAdBlocker: false, ...extra }, ip);
     const esperarTickets = async () => { if (REMOTO) { nota('esperando 27 s de la página puente (staging usa el reloj real)…'); await espera(27e3); } };
-    const saldo = async u => db ? (await db.collection('usuarios').findOne({ usuario: u })).saldo || 0 : null;
+    // Lo ganado por publicidad = saldo + lo apuntado como pendiente de conciliar (modulos/publicidad.js)
+    const saldo = async u => db ? ((await db.collection('usuarios').findOne({ usuario: u })).saldo || 0) + (await db.collection('publicidad_pendiente').find({ usuario: u, estado: 'pendiente' }).toArray()).reduce((n, p) => n + p.usd, 0) : null;
     const cerca = (a, b) => Math.abs(a - b) < 1e-9;
 
     const ipA = ipNueva(), ipB = ipNueva();

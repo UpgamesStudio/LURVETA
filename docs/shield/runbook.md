@@ -16,7 +16,8 @@ Nunca pegues claves en chats, issues, commits ni capturas.
 | `ADMIN_JWT_SECRET` | clave propia de las sesiones del panel (≥32 caracteres) | derivada de `JWT_SECRET` (como antes) |
 | `SHIELD_ADMIN_MFA` | `obligatorio` = no hay panel sin 2FA | se permite, con aviso en el log |
 | `SHIELD_ADMIN_PIN` | `legado` \| `2fa` \| `off` (llave maestra) | `legado` (o `2fa` si MFA es obligatorio) |
-| `SHIELD_SESION_WEB` | `cookie` = la web guarda la sesión en una cookie HttpOnly (H01) | Bearer en `localStorage`, como antes |
+| `SHIELD_SESION_WEB` | `bearer` = vuelve al token Bearer en `localStorage` (vuelta atrás de H01) | Sesión web en cookie HttpOnly |
+| `PUBLICIDAD_PENDIENTE` | `0` = la publicidad se abona directa a saldo (vuelta atrás) | Pendiente hasta conciliar (`modulos/publicidad.js`) |
 | `SHIELD_KMS` | proveedor de KMS. Hoy solo `ninguno`: cualquier otro valor impide arrancar (no hay KMS contratado) | sin KMS |
 | `SHIELD_KEYS_ENVUELTAS` / `SHIELD_HMAC_KEYS_ENVUELTAS` | DEK envueltas por el KMS (`kid:blob`), ADR-002 | — |
 
@@ -56,7 +57,8 @@ Rotar `ADMIN_JWT_SECRET` (cierra sesiones del panel), añadir claves Shield nuev
 `JWT_SECRET` según su propio plan (cierra todas las sesiones de usuario), revisar `adminlogs`.
 
 ## 5. Sesión web en cookie HttpOnly (H01) — activación y reversión
-Requisitos antes de encender `SHIELD_SESION_WEB=cookie`:
+**Segunda ronda: la cookie es el valor por defecto** (`SHIELD_SESION_WEB=bearer` la apaga) y Racing web ya ignora el
+marcador; ver `fase-d-ronda2.md`. Lo que sigue queda como lista de verificación tras desplegar:
 1. **Racing web**: `games/monoplaza/js/red.js` lee `localStorage.token`. Con la cookie encontrará un marcador y
    quedará sin sesión. Racing está fuera del alcance de Shield: el propietario decide adaptarlo (cargar
    `public/ug-session.js` y usar `UG_SESION.socket()` en `/apexgp`) o aceptar ese efecto.
@@ -96,11 +98,19 @@ comparar conteos. Cuando el propietario lo decida, `RESPALDO_SOLO_CIFRADO=1` pro
 servidor solo cifra); no implementada.
 
 ## 9. Economía: solo lo ganado por publicidad es retirable (H23)
-Variable `UC_RETIRO_SOLO_PUBLICIDAD=1` (apagada). **No encender** sin la aprobación del propietario y de la asesoría
+**Segunda ronda:** sin variable rige desde el 2027-01-15 (términos ya actualizados con aviso); `1` = ya, `0` = apagada,
+fecha ISO = desde esa fecha. Texto anterior: variable `UC_RETIRO_SOLO_PUBLICIDAD=1`. **No adelantar** sin la aprobación del propietario y de la asesoría
 legal y sin publicar antes los términos nuevos con aviso a los creadores: hoy los términos prometen lo contrario.
 Antes y después: `node scripts/diagnostico-h23.js` contra una copia o staging (solo lectura, cifras agregadas).
 Solo afecta a pagos posteriores. Reversión: quitar la variable (lo ya abonado como no retirable no se convierte
 solo; deshacerlo es una decisión financiera aparte). Detalle: [h23-economia.md](h23-economia.md).
+
+## 9b. Publicidad pendiente y conciliación
+Panel admin → Economía → «Publicidad pendiente de conciliar»: por cada día cerrado (UTC) registrar las impresiones
+que informa el proveedor (y, opcional, el ingreso y la fuente). Se libera a `saldo` en proporción
+`min(1, impresiones / visualizaciones apuntadas)`; el resto se anula. Un día se concilia una sola vez; repetir la
+llamada solo termina una liberación interrumpida (también se reanuda al arrancar). Queda en la auditoría
+(«publicidad conciliada»). Vuelta atrás: `PUBLICIDAD_PENDIENTE=0`.
 
 ## 10. Chats privados cifrados en reposo (H11)
 Variable `SHIELD_CHAT=1` (requiere Shield activo). Cifra el texto y la cita de los mensajes **nuevos** del chat privado;
