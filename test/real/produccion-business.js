@@ -72,14 +72,16 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     const panel = await ctx.newPage(); vigilar(panel, 'panel');
     await panel.goto(WEB + '/public/business.html', { waitUntil: 'domcontentloaded' });
     await panel.waitForSelector('.lvp-tabs:not([hidden]) button', { timeout: 20000 });
-    const secciones = await panel.$$eval('.lvp-tabs button', bs => bs.map(x => x.dataset.sec));
+    const destinos = await panel.$$eval('.lvp-tabs button', bs => bs.map(x => x.dataset.sec));
+    // Todas las vistas (las de contexto también); la que tu rol no puede ver vuelve a Inicio sin error
+    const secciones = ['resumen', 'servicios', 'seguridad', 'proyectos', 'equipo', 'analitica', 'plan', 'espacio', 'actividad'];
     const malas = [];
     for (const s of secciones) {
-      await panel.click(`.lvp-tabs button[data-sec="${s}"]`);
+      await panel.evaluate(x => { location.hash = x; }, s);
       await espera(1500);
       if (await panel.$('.lvp-aviso.lvp-error:not([hidden]), .lvp-cargando')) malas.push(s);
     }
-    C.prueba(`5-6 · panel Business: ${secciones.length} secciones cargan sin error (${secciones.join(', ')})`, secciones.length >= 6 && !malas.length, malas.join(', '));
+    C.prueba(`5-6 · panel Business: ${destinos.length} destinos (${destinos.join(', ')}) y ${secciones.length} vistas cargan sin error`, destinos.length >= 4 && !malas.length, malas.join(', '));
     await foto(panel, 'prod-panel');
     await panel.close();
     // 7-8. Volver a Personal: desaparecen las herramientas

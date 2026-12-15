@@ -106,7 +106,10 @@ async function servidor(uri, extra = {}) {
   };
   const texto = (p, sel = 'main') => p.textContent(sel);
   const kpi = (p, etiqueta) => p.$$eval('.lvp-kpi', (ks, e) => (ks.find(k => k.querySelector('span').textContent === e) || { querySelector: () => ({ textContent: null }) }).querySelector('b').textContent, etiqueta);
-  const tab = async (p, sec) => { await p.click(`.lvp-tabs button[data-sec="${sec}"]`); };
+  // Navegación del panel: destinos en .lvp-tabs; Equipo/Analítica cuelgan de Proyectos, Historial de Ajustes y Shield Cloud de Servicios
+  const PADRE = { analitica: 'proyectos', equipo: 'proyectos', actividad: 'espacio', seguridad: 'servicios' };
+  const irA = async (p, sec) => { if (PADRE[sec]) { await p.click(`.lvp-tabs button[data-sec="${PADRE[sec]}"]`); await p.click(`.lvp-cuerpo [data-sec="${sec}"]`); } else await p.click(`.lvp-tabs button[data-sec="${sec}"]`); };
+  const tab = irA;
 
   let ctx;
   const tramo = async (nombre, fn) => {

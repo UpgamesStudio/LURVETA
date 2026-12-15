@@ -3,7 +3,10 @@
    Solo datos reales del servidor (rutas/business.js):
      /business/me · /business/invitaciones · /business/ws/:ws/(resumen|proyectos|analitica|miembros|equipos|
      actividad|plan|facturacion|publicaciones|transferencia)
-   Las pestañas y acciones visibles salen de los permisos que devuelve el servidor para tu rol; el servidor
+   Navegación: cinco destinos a un toque (Inicio · Servicios · Proyectos · Planes · Ajustes), barra lateral en
+   escritorio y barra inferior en móvil (el mismo <nav>). Equipo y Analítica viven junto a Proyectos, e Historial
+   junto a Ajustes, como pestañas de contexto; cada vista tiene su #hash (el botón Atrás funciona).
+   Los destinos y acciones visibles salen de los permisos que devuelve el servidor para tu rol; el servidor
    los vuelve a validar en cada petición (la interfaz no es un control de seguridad).
    Lo que aún no existe se muestra como «No disponible», nunca con cifras de relleno.
    Los textos del usuario se pintan con textContent (nunca innerHTML).
@@ -13,14 +16,49 @@
   const LB = () => window.LurvetaBusiness;
   const main = document.getElementById('lvp-main');
   const tabs = document.getElementById('lvp-tabs');
+  const sub = document.getElementById('lvp-sub'), pag = document.getElementById('lvp-pag');
   const sel = document.getElementById('lvp-ws-sel');
   const nf = new Intl.NumberFormat('es');
   const usd = new Intl.NumberFormat('es', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
   const fecha = d => d ? new Date(d).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
   const fechaHora = d => d ? new Date(d).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
   const ACTIVIDADES = { '': 'Prefiero no decirlo', creador: 'Creador', desarrollador: 'Desarrollador', startup: 'Startup', empresa: 'Empresa' };
-  const SECCIONES = [['resumen', 'Resumen'], ['proyectos', 'Proyectos'], ['analitica', 'Analítica', 'analitica.ver'], ['equipo', 'Equipo', 'miembros.ver'],
-    ['plan', 'Plan', 'plan.ver'], ['actividad', 'Actividad', 'actividad.ver'], ['espacio', 'Espacio'], ['seguridad', 'Seguridad']];
+  // Destinos principales: [vista, rótulo, icono]. SUB: pestañas de contexto de un destino. PADRE: destino de cada vista.
+  const NAV = [['resumen', 'Inicio', 'inicio'], ['servicios', 'Servicios', 'servicios'], ['proyectos', 'Proyectos', 'proyectos'], ['plan', 'Planes', 'plan'], ['espacio', 'Ajustes', 'config']];
+  const SUB = { proyectos: [['proyectos', 'Proyectos'], ['equipo', 'Equipo'], ['analitica', 'Analítica']], espacio: [['espacio', 'Espacio'], ['actividad', 'Historial']] };
+  const PADRE = { equipo: 'proyectos', analitica: 'proyectos', actividad: 'espacio', seguridad: 'servicios' };
+  const PERMISO = { plan: 'plan.ver', equipo: 'miembros.ver', analitica: 'analitica.ver', actividad: 'actividad.ver' };
+  // Título y propósito de cada vista (Inicio y las fichas de servicio pintan su propia cabecera)
+  const PAGINAS = {
+    resumen: null, seguridad: null,
+    servicios: ['Servicios', 'Todo lo que puedes usar en Lurveta Business, qué resuelve cada servicio y lo que viene.'],
+    proyectos: ['Proyectos', 'Agrupa tus publicaciones y mira cómo rinden juntas.'],
+    equipo: ['Equipo', 'Las personas con acceso a este espacio, sus roles y sus equipos.'],
+    analitica: ['Analítica', 'Vistas, descargas e ingresos de las publicaciones del espacio.'],
+    plan: ['Planes y facturación', 'Tu plan, lo que incluye, lo que pagas y tus movimientos.'],
+    espacio: ['Ajustes del espacio', 'Datos del espacio y opciones administrativas.'],
+    actividad: ['Historial', 'Quién hizo qué en este espacio.'],
+  };
+  const ICONOS = {
+    inicio: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    servicios: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    proyectos: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    plan: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/>',
+    config: '<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    equipo: '<path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M21 19v-1a4 4 0 0 0-3-3.9M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><circle cx="9.5" cy="8" r="3.5"/>',
+    analitica: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
+    historial: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    publicar: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+    academy: '<path d="m3 9 9-5 9 5-9 5zM7 11.5V16c1.5 1.4 3.2 2 5 2s3.5-.6 5-2v-4.5"/>',
+    mas: '<path d="M12 5v14M5 12h14"/>',
+  };
+  /** Icono de línea (constantes propias; nunca texto del usuario). */
+  function ico(n) {
+    const e = document.createElement('span'); e.className = 'lvp-ico'; e.setAttribute('aria-hidden', 'true');
+    e.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONOS[n] || ''}</svg>`;
+    return e;
+  }
   const ACCIONES = {
     'espacio.editar': 'editó el espacio', 'espacio.pausar': 'pausó el espacio', 'proyecto.crear': 'creó el proyecto', 'proyecto.editar': 'editó el proyecto',
     'proyecto.archivar': 'archivó el proyecto', 'proyecto.restaurar': 'restauró el proyecto', 'miembro.invitar': 'invitó a', 'miembro.unirse': 'se unió',
@@ -68,6 +106,13 @@
   const puede = p => !!ctx && ctx.permisos.includes(p);
   const escribe = p => puede(p) && !ctx.soloLectura;
   const W = ruta => `/business/ws/${encodeURIComponent(wsId)}${ruta || ''}`;
+  const accesible = sec => !PERMISO[sec] || puede(PERMISO[sec]);
+  const servicioDe = sec => sec === 'seguridad' ? SERVICIOS[0] : sec.startsWith('servicio-') ? SERVICIOS.find(x => x.id === sec.slice(9)) : null;
+  const existe = sec => Object.hasOwn(PAGINAS, sec) || !!servicioDe(sec);
+  const sinNav = () => { tabs.hidden = true; sub.hidden = true; pag.hidden = true; };
+  /** Botón que lleva a otra vista del panel (un solo oyente de [data-sec] en el documento). */
+  const enlace = (sec, texto, clase = 'lvp-btn') => h('button', { type: 'button', class: clase, 'data-sec': sec }, texto);
+  const LURVETA = '/public/biblioteca.html', PERFIL = '/public/biblioteca.html?tab=perfil';
   const reintentar = fn => h('button', { type: 'button', class: 'lvp-btn', onclick: fn }, 'Reintentar');
   const ROLES_N = { propietario: 'Propietario', admin: 'Administrador', desarrollador: 'Desarrollador', colaborador: 'Colaborador', analista: 'Analista', lector: 'Solo lectura' };
   const rolNombre = id => (ctx && ctx.roles.find(r => r.id === id) || {}).nombre || ROLES_N[id] || id;
@@ -96,20 +141,22 @@
   // ── Estados de entrada ──
   function sinSesion() {
     // Sin sesión no queda nada de la cuenta anterior: ni el nombre del espacio ni el botón de su cuenta
-    tabs.hidden = true; sel.hidden = true; sel.replaceChildren();
+    sinNav(); sel.hidden = true; sel.replaceChildren();
     document.getElementById('lvp-ws-nombre').textContent = ''; document.getElementById('lvp-cambiar').hidden = true;
     pintar(tarjeta('Inicia sesión para usar Lurveta Business', h('p', null, 'Business usa tu misma cuenta de Lurveta.'), h('a', { class: 'lvp-btn lvp-pri', href: '/login.html' }, 'Iniciar sesión')));
   }
   function noDisponible() {
-    tabs.hidden = true; sel.hidden = true;
+    sinNav(); sel.hidden = true;
     pintar(tarjeta('Lurveta Business aún no está disponible', h('p', null, 'Estamos preparando esta función. Tu cuenta y todo lo demás siguen igual.'), h('a', { class: 'lvp-btn', href: '/public/biblioteca.html' }, 'Volver a Lurveta')));
   }
   function activar(e) {
-    tabs.hidden = true;
+    sinNav();
     const ws = e.workspace;
     if (ws && ws.estado === 'suspendido') return pintar( tarjeta('Tu espacio Business está suspendido', h('p', null, 'Escríbenos a soporte para revisarlo. Tu cuenta personal no se ve afectada.')));
     pintar(tarjeta(ws ? `Tu espacio «${ws.nombre}» está en pausa` : 'Activa Lurveta Business',
       h('p', null, ws ? 'Vuelve a Business para retomar tus proyectos y tu equipo. Nada se perdió.' : 'Organiza tus publicaciones en proyectos, trabaja en equipo y mira su rendimiento. Sin costo y sin cambiar tu saldo ni tu plan.'),
+      !ws && h('ul', { class: 'lvp-vinetas' }, h('li', null, 'Proyectos: agrupa juegos, apps y videos y mide cada lanzamiento.'), h('li', null, 'Equipo: invita a otras cuentas con un rol, sin compartir contraseñas.'),
+        h('li', null, 'Analítica: vistas, descargas e ingresos reales.'), h('li', null, 'Shield Cloud (próximamente): seguridad para tus aplicaciones.')),
       h('button', { type: 'button', class: 'lvp-btn lvp-pri', onclick: () => LB().abrir() }, ws ? 'Volver a Business' : 'Activar Business'),
       ' ', h('a', { class: 'lvp-btn', href: '/public/biblioteca.html' }, 'Ahora no')));
   }
@@ -197,7 +244,7 @@
       // Hallazgo 14: un 403/404 ya no relee la cuenta en bucle. Suspendido se muestra tal cual; sin acceso, el
       // espacio se descarta en esta página (y de la sesión) y se relee la cuenta una vez para elegir otro.
       if (r.status === 403 && r.d.code === 'SUSPENDIDO') {
-        tabs.hidden = true;
+        sinNav();
         return pintar(tarjeta('Este espacio está suspendido', h('p', null, LB().mensaje(r)), h('p', { class: 'lvp-tenue' }, 'Tu cuenta personal no se ve afectada.'),
           estado.espacios.length > 1 ? h('p', null, 'Elige otro espacio en el selector.') : h('a', { class: 'lvp-btn', href: '/public/biblioteca.html' }, 'Volver a Lurveta')));
       }
@@ -213,20 +260,33 @@
     document.getElementById('lvp-ws-nombre').textContent = `${ctx.workspace.nombre} · ${rolNombre(ctx.rol)}`;
     const propio = ctx.rol === 'propietario';
     if (propio && ctx.workspace.estado !== 'activo' && estado.modo !== 'business') return activar({ ...estado, workspace: ctx.workspace });
-    tabs.replaceChildren(...SECCIONES.filter(([, , p]) => !p || puede(p)).map(([id, t]) => h('button', { type: 'button', 'data-sec': id }, t)));
+    tabs.replaceChildren(...NAV.filter(([id]) => accesible(id)).map(([id, t, i]) => h('button', { type: 'button', 'data-sec': id }, ico(i), h('span', null, t))));
     tabs.hidden = false;
-    if (!tabs.querySelector(`[data-sec="${seccion}"]`)) seccion = 'resumen';
     ir(seccion);
   }
 
   function ir(sec) {
+    if (!existe(sec) || !accesible(sec)) sec = 'resumen';
+    const cambia = sec !== seccion;
     seccion = sec;
-    tabs.querySelectorAll('button').forEach(b => b.dataset.sec === sec ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-    try { history.replaceState(null, '', '#' + sec); } catch (_) {}
-    const vistas = { resumen, proyectos, analitica, equipo, plan, actividad, espacio, seguridad };
-    (Object.hasOwn(vistas, sec) ? vistas[sec] : vistas.resumen)();
+    const padre = PADRE[sec] || (servicioDe(sec) ? 'servicios' : sec);
+    tabs.querySelectorAll('button').forEach(b => b.dataset.sec === padre ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    const grupo = (SUB[padre] || []).filter(([id]) => accesible(id));
+    sub.hidden = grupo.length < 2;
+    sub.replaceChildren(...grupo.map(([id, t]) => h('button', { type: 'button', 'data-sec': id, 'aria-current': id === sec ? 'page' : null }, t)));
+    const cab = PAGINAS[sec];
+    pag.hidden = !cab;
+    if (cab) { document.getElementById('lvp-titulo').textContent = cab[0]; document.getElementById('lvp-desc').textContent = cab[1]; }
+    document.title = `${cab ? cab[0] : servicioDe(sec) ? servicioDe(sec).nombre : 'Inicio'} · Lurveta Business`;
+    try { if (location.hash !== '#' + sec) history.replaceState(null, '', '#' + sec); } catch (_) {}
+    if (cambia) window.scrollTo(0, 0);
+    const vistas = { resumen, servicios, proyectos, analitica, equipo, plan, actividad, espacio };
+    (Object.hasOwn(vistas, sec) ? vistas[sec] : () => fichaServicio(servicioDe(sec)))();
   }
-  tabs.addEventListener('click', ev => { const b = ev.target.closest('button[data-sec]'); if (b) ir(b.dataset.sec); });
+  /** Ir a una vista dejando huella en el historial: Atrás vuelve a la vista anterior, no sale del panel. */
+  const navegar = sec => { if (location.hash === '#' + sec) ir(sec); else location.hash = sec; };
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-sec]'); if (b && ctx && !tabs.hidden) navegar(b.dataset.sec); });
+  window.addEventListener('hashchange', () => { const s = location.hash.slice(1); if (ctx && !tabs.hidden && s !== seccion) ir(s); });
   const cabecera = () => [bandejaRecibidas(),
     ctx.finalizando ? h('div', { class: 'lvp-aviso lvp-info', role: 'status' }, 'Estamos terminando la transferencia de propiedad. Puedes consultar el espacio; los cambios se habilitan en unos segundos. ', reintentar(cargarCtx))
       : ctx.soloLectura ? aviso(ctx.workspace.estado === 'desactivado' ? 'Este espacio está en pausa: puedes consultarlo, pero no hacer cambios.' : 'Este espacio no está activo.', 'info') : null,
@@ -242,31 +302,172 @@
     return r;
   }
 
-  // ── Resumen ──
+  // ── Piezas compartidas por Inicio y Planes ──
+  const barraUso = (n, uso, lim) => h('div', { class: 'lvp-uso' }, h('div', { class: 'lvp-uso-cab' }, h('span', null, n), h('b', null, `${nf.format(uso)} de ${nf.format(lim)}`)),
+    h('div', { class: 'lvp-uso-barra', role: 'progressbar', 'aria-label': n, 'aria-valuemin': '0', 'aria-valuemax': String(lim), 'aria-valuenow': String(uso) }, h('span', { style: `--p:${lim ? Math.min(100, Math.round(uso / lim * 100)) : 100}%` })));
+  const precioTxt = p => p && p.precio ? `${p.precio.moneda === 'UC' ? nf.format(p.precio.importe) + ' UC' : usd.format(p.precio.importe)} / ${p.precio.periodo}` : 'Sin costo';
+  const vigenciaTxt = s => s && s.origen === 'proveedor' ? `Pagado hasta el ${fecha(s.fin)} · sin renovación automática.`
+    : s ? (s.estado === 'cancelada' ? `No se renovará. Vigente hasta el ${fecha(s.fin)}.` : s.fin ? `${s.renovacionAuto ? 'Se renueva' : 'Vence'} el ${fecha(s.fin)}.` : 'Sin vencimiento.') : 'Incluido con tu cuenta.';
+  const itemActividad = a => h('li', null, h('b', null, a.actor ? '@' + a.actor : 'Alguien'), ' ', ACCIONES[a.accion] || a.accion, a.objetivo && a.objetivo.nombre ? ` «${a.objetivo.nombre}»` : '',
+    h('small', null, fechaHora(a.fecha) + (a.detalle ? ' · ' + a.detalle : '')));
+  /** Fila con título, explicación y una acción a la derecha (pendientes, siguientes pasos, servicios). */
+  const fila = (titulo, nota, ...acc) => h('li', null, h('div', { class: 'lvp-item-txt' }, h('b', null, titulo), nota && h('small', null, nota)), ...acc);
+  const tarjetaCab = (titulo, acc, ...cuerpo) => h('section', { class: 'lvp-card' }, h('div', { class: 'lvp-cab' }, h('h2', null, titulo), acc), ...cuerpo);
+  const ETIQUETA = { no_disponible: 'Próximamente', disponible: 'Disponible', sin_cobros: 'Sin cobros' };
+
+  // ── Inicio: qué pasa, qué requiere acción, cuánto se paga y accesos directos ──
   async function resumen() {
     const vigente = turno();
-    pintar(cargando('Cargando el resumen…'));
-    const [r, rs] = await Promise.all([api(W('/resumen')), cargarStats(null)]);
+    pintar(cargando('Cargando tu panel…'));
+    const [r, rs, rp, rpr, ra] = await Promise.all([api(W('/resumen')), cargarStats(null), puede('plan.ver') ? api(W('/plan')) : null,
+      api(W('/proyectos?estado=activo&orden=reciente&limite=4')), puede('actividad.ver') ? api(W('/actividad')) : null]);
     if (!vigente()) return;
-    if (!r.ok) return pintar(tarjeta('Resumen', aviso(LB().mensaje(r), 'error'), reintentar(resumen)));
+    if (!r.ok) return pintar(tarjeta('Inicio', aviso(LB().mensaje(r), 'error'), reintentar(resumen)));
     const st = rs.ok ? rs.d : null, d = r.d, p = d.publicaciones, t = st && st.totales;
-    const alertas = d.alertas.length
-      ? h('ul', { class: 'lvp-lista' }, d.alertas.map(a => h('li', null, h('b', null, a.publicacion.titulo || 'Publicación'), ' — ',
-          a.tipo === 'enlace_caido' ? 'el enlace está caído' : a.tipo === 'enlace_revision' ? 'el enlace está en revisión' : `${a.reportes} reporte(s) de la comunidad`)))
-      : h('p', { class: 'lvp-tenue' }, 'Sin alertas en las publicaciones del espacio.');
-    const etiqueta = { no_disponible: 'No disponible', disponible: 'Disponible', sin_cobros: 'Sin cobros' };
-    const servicios = h('ul', { class: 'lvp-lista' }, [['Shield Cloud', d.servicios.shieldCloud], ['Equipos', d.servicios.equipos], ['Facturación Business', d.servicios.facturacion]]
-      .map(([n, s]) => h('li', null, h('b', null, n), ' ', h('span', { class: 'lvp-chip' }, etiqueta[s.estado] || s.estado), h('small', null, s.motivo))));
+    const c = rp && rp.ok ? rp.d.capacidades : null, s = c && c.suscripcion;
+    const recientes = rpr.ok ? rpr.d.proyectos : [];
+    const propietario = ctx.rol === 'propietario';
+
+    // Lo que requiere una acción (solo hechos del servidor)
+    const pendientes = d.alertas.map(a => fila(`${a.publicacion.titulo || 'Publicación'} — ${a.tipo === 'enlace_caido' ? 'el enlace está caído' : a.tipo === 'enlace_revision' ? 'el enlace está en revisión' : `${a.reportes} reporte(s) de la comunidad`}`,
+      a.tipo === 'reportes' ? 'Revisa la publicación en Lurveta.' : 'Corrige el enlace desde tus publicaciones en Lurveta.', propietario && h('a', { class: 'lvp-btn lvp-chico', href: PERFIL }, 'Abrir en Lurveta')));
+    if (s && s.fin && (s.origen === 'proveedor' || s.estado === 'cancelada' || !s.renovacionAuto) && new Date(s.fin) - Date.now() < 14 * 864e5)
+      pendientes.push(fila(`Tu plan ${c.plan.nombre} vence el ${fecha(s.fin)}`, 'Después volverás al plan base. No se cobra nada automáticamente.', enlace('plan', 'Ver planes', 'lvp-btn lvp-chico')));
+    if (c) for (const [k, n] of [['proyectos', 'proyectos'], ['miembros', 'miembros e invitaciones'], ['equipos', 'equipos']])
+      if (c.limites[k] && c.uso[k] / c.limites[k] >= 0.9) pendientes.push(fila(`Has usado ${nf.format(c.uso[k])} de ${nf.format(c.limites[k])} ${n}`, 'Al llegar al límite no podrás crear más.', enlace('plan', 'Ver planes', 'lvp-btn lvp-chico')));
+
+    // Siguientes pasos: recomendaciones según lo que aún no has hecho
+    const pasos = [
+      !d.proyectos.activos && escribe('proyectos.crear') && fila('Crea tu primer proyecto', 'Agrupa juegos, apps o videos para ver cómo rinden juntos.', enlace('proyectos', 'Crear proyecto', 'lvp-btn lvp-pri lvp-chico')),
+      !p.total && propietario && fila('Publica tu primer contenido', 'Las publicaciones se crean en Lurveta, desde tu perfil profesional.', h('a', { class: 'lvp-btn lvp-chico', href: PERFIL }, 'Ir a mi perfil')),
+      c && !c.uso.miembros && escribe('miembros.gestionar') && fila('Invita a tu equipo', 'Cada persona entra con su propia cuenta y el rol que le des.', enlace('equipo', 'Invitar', 'lvp-btn lvp-chico')),
+      escribe('espacio.editar') && !ctx.workspace.perfil.descripcion && fila('Completa el perfil del espacio', 'Una descripción y tu sitio web ayudan a tu equipo a reconocerlo.', enlace('espacio', 'Completar', 'lvp-btn lvp-chico')),
+    ].filter(Boolean);
+
+    const atajo = (sec, icono, texto) => accesible(sec) && h('button', { type: 'button', class: 'lvp-atajo', 'data-sec': sec }, ico(icono), h('span', null, texto));
+    const actividadR = ra && ra.ok ? ra.d.actividad.slice(0, 5) : null;
     pintar(...cabecera(),
+      h('header', { class: 'lvp-hola' },
+        h('div', null, h('h1', null, `Hola, @${ctx.usuario}`), h('p', null, `${ctx.workspace.nombre} · ${rolNombre(ctx.rol)}`)),
+        h('div', { class: 'lvp-acc' }, escribe('miembros.gestionar') && enlace('equipo', 'Invitar a alguien'), escribe('proyectos.crear') && enlace('proyectos', 'Nuevo proyecto', 'lvp-btn lvp-pri'))),
+      pendientes.length ? h('section', { class: 'lvp-card lvp-atencion' }, h('h2', null, `Requiere tu atención · ${pendientes.length}`), h('ul', { class: 'lvp-items' }, pendientes)) : null,
+      // Con la cuenta recién creada, los primeros pasos van antes que las cifras (que aún son cero)
+      pasos.length ? tarjeta('Siguientes pasos', h('ul', { class: 'lvp-items' }, pasos)) : null,
       h('div', { class: 'lvp-kpis' },
-        kpi('Proyectos activos', nf.format(d.proyectos.activos), d.proyectos.archivados ? `${d.proyectos.archivados} archivado(s)` : null),
-        kpi('Publicaciones', nf.format(p.total), `${p.aprobadas} aprobadas · ${p.pendientes} pendientes`),
+        kpi('Publicaciones', nf.format(p.total), p.total ? `${p.aprobadas} aprobadas · ${p.pendientes} en revisión` : 'aún no has publicado'),
         kpi('Descargas verificadas', nf.format(p.descargas), 'desde siempre'),
-        kpi('Me gusta', nf.format(p.likes)),
-        puede('analitica.ver') && kpi(st ? `Vistas (${st.dias} días)` : 'Vistas', t ? nf.format(t.vistas) : ND),
+        puede('analitica.ver') && kpi(st ? `Vistas (${st.dias} días)` : 'Vistas', t ? nf.format(t.vistas) : ND, 'de tus publicaciones'),
         st && st.ingresos && kpi(`Ingresos (${st.dias} días)`, usd.format(t.gananciaUsd), 'publicidad verificada')),
-      tarjeta('Alertas', alertas),
-      tarjeta('Servicios', servicios));
+      h('nav', { class: 'lvp-atajos', 'aria-label': 'Accesos rápidos' },
+        atajo('analitica', 'analitica', 'Analítica'), atajo('equipo', 'equipo', 'Equipo'), atajo('actividad', 'historial', 'Historial'),
+        propietario && h('a', { class: 'lvp-atajo', href: PERFIL }, ico('publicar'), h('span', null, 'Publicar en Lurveta'))),
+      h('section', { class: 'lvp-card lvp-shield' }, ico('shield'),
+        h('div', null, h('h2', null, 'Lurveta Shield Cloud ', h('span', { class: 'lvp-chip lvp-pronto' }, 'Próximamente')),
+          h('p', null, 'Seguridad para las aplicaciones y proyectos que construyes: análisis de código, detección de vulnerabilidades y monitorización. Aún no está disponible ni protege proyectos.')),
+        enlace('seguridad', 'Conocer Shield Cloud')),
+      h('div', { class: 'lvp-dos' },
+        h('div', { class: 'lvp-col' },
+          tarjetaCab(`Proyectos activos · ${nf.format(d.proyectos.activos)}`, enlace('proyectos', 'Ver todos', 'lvp-btn lvp-chico'),
+            recientes.length ? h('ul', { class: 'lvp-items' }, recientes.map(x => fila(x.nombre, `${nf.format(x.recursos.length)} ${x.recursos.length === 1 ? 'publicación' : 'publicaciones'}${x.descripcion ? ' · ' + x.descripcion : ''}`)))
+              : h('p', { class: 'lvp-tenue' }, 'Aún no hay proyectos. Un proyecto agrupa varias publicaciones (un juego y sus mods, por ejemplo) y suma sus cifras.')),
+          actividadR && tarjetaCab('Actividad reciente', enlace('actividad', 'Ver historial', 'lvp-btn lvp-chico'),
+            actividadR.length ? h('ul', { class: 'lvp-lista lvp-compacta' }, actividadR.map(itemActividad))
+              : h('p', { class: 'lvp-tenue' }, 'Aún no hay actividad. Aquí verás quién crea proyectos, invita personas o cambia el plan.'))),
+        h('div', { class: 'lvp-col' },
+          c && tarjetaCab('Tu plan', enlace('plan', 'Planes y facturación', 'lvp-btn lvp-chico'),
+            h('p', { class: 'lvp-plan-linea' }, h('b', null, c.plan.nombre), ' · ', precioTxt(rp.d.planes.find(x => x.id === c.plan.id))),
+            h('p', { class: 'lvp-tenue' }, vigenciaTxt(s)),
+            barraUso('Proyectos', c.uso.proyectos, c.limites.proyectos), barraUso('Miembros e invitaciones', c.uso.miembros, c.limites.miembros)),
+          tarjetaCab('Estado de los servicios', enlace('servicios', 'Ver servicios', 'lvp-btn lvp-chico'),
+            h('ul', { class: 'lvp-lista' }, [['Equipos', d.servicios.equipos], ['Cobro de planes', d.servicios.facturacion], ['Shield Cloud', d.servicios.shieldCloud]]
+              .map(([n, x]) => h('li', null, h('b', null, n), ' ', h('span', { class: 'lvp-chip' }, ETIQUETA[x.estado] || x.estado), h('small', null, x.motivo))))))));
+  }
+
+  // ── Servicios: qué es cada uno, para quién, qué incluye, en qué plan y cómo empezar ──
+  // Solo lo que existe en el servidor. Shield Cloud va primero y marcado como próximo: aún no hay motor ni precios.
+  const SERVICIOS = [
+    { id: 'shield', sec: 'seguridad', icono: 'shield', nombre: 'Lurveta Shield Cloud', lema: 'Seguridad para las aplicaciones y proyectos que construyes.', estado: () => ['Próximamente', 'pronto'] },
+    { id: 'proyectos', icono: 'proyectos', nombre: 'Proyectos', lema: 'Agrupa tus publicaciones y mide cada lanzamiento completo.', estado: () => ['Disponible', 'ok'],
+      que: 'Un proyecto reúne varias de tus publicaciones de Lurveta (juegos, apps, mods o videos) bajo un mismo nombre.',
+      problema: 'Con muchas publicaciones es difícil saber cómo va un lanzamiento completo. El proyecto suma sus cifras en un solo lugar.',
+      para: 'Creadores, desarrolladores y estudios con más de una publicación.',
+      incluye: ['Crear, editar, archivar y restaurar proyectos', 'Vincular tus publicaciones a cada proyecto', 'Vistas, descargas e ingresos del periodo por proyecto', 'Búsqueda, filtros y orden'],
+      beneficios: ['Ves el rendimiento de un lanzamiento completo de un vistazo', 'Puedes dar acceso a cada equipo solo a sus proyectos'],
+      planes: c => c ? `Incluido en tu plan: hasta ${nf.format(c.limites.proyectos)} proyectos.` : 'Incluido. El número de proyectos depende del plan del espacio.',
+      empezar: 'Abre Proyectos y crea el primero: solo necesita un nombre.', cta: ['proyectos', 'Ir a Proyectos'] },
+    { id: 'equipo', icono: 'equipo', nombre: 'Equipo y roles', lema: 'Trabaja con más personas sin compartir contraseñas.', estado: () => ['Disponible', 'ok'],
+      que: 'Invita a otras cuentas de Lurveta a tu espacio y decide con un rol qué puede hacer cada una.',
+      problema: 'Compartir una contraseña es inseguro. Aquí cada persona entra con su propia cuenta y solo ve lo que su rol permite.',
+      para: 'Estudios, startups y creadores que trabajan con más personas.',
+      incluye: ['Invitaciones por nombre de usuario, que vencen en 7 días', 'Seis roles: Propietario, Administrador, Desarrollador, Colaborador, Analista y Solo lectura', 'Equipos con acceso a proyectos concretos', 'Transferencia de propiedad con doble confirmación', 'Historial de lo que hace cada persona'],
+      beneficios: ['Quitas un acceso al instante', 'Los permisos se comprueban en el servidor en cada acción'],
+      planes: c => c ? `Incluido en tu plan: hasta ${nf.format(c.limites.miembros)} miembros y ${nf.format(c.limites.equipos)} equipos.` : 'Incluido. El número de miembros y equipos depende del plan del espacio.',
+      empezar: 'Abre Equipo e invita a alguien con su nombre de usuario de Lurveta.', cta: ['equipo', 'Ir a Equipo'] },
+    { id: 'analitica', icono: 'analitica', nombre: 'Analítica', lema: 'Decide con datos reales, no con estimaciones.', estado: () => ['Disponible', 'ok'],
+      que: 'Las cifras de las publicaciones del espacio: vistas, descargas, conversión e ingresos por publicidad verificada.',
+      problema: 'Saber qué publicación funciona y cuál no, sin hojas de cálculo.',
+      para: 'Quien publica y quiere entender a su audiencia.',
+      incluye: ['Periodos desde 7 días; el máximo depende de tu plan', 'Descargas por día', 'Tabla por publicación', 'Ingresos visibles solo para los roles autorizados'],
+      beneficios: ['Datos medidos por Lurveta', 'Cada rol ve solo lo que le corresponde'],
+      planes: c => c ? `Tu plan incluye hasta ${c.limites.analiticaDias} días de historial.` : 'Incluida. Los días de historial dependen del plan del espacio.',
+      empezar: 'Abre Analítica y elige el periodo.', cta: ['analitica', 'Ir a Analítica'] },
+    { id: 'publicar', icono: 'publicar', nombre: 'Publicación y ganancias', lema: 'Publica en Lurveta y gana con la publicidad de tus contenidos.', estado: () => ['Disponible', 'ok'],
+      que: 'Con la cuenta profesional publicas juegos, apps, mods, videos y blogs en Lurveta, emites en directo y consultas tus ganancias.',
+      problema: 'Llegar a la comunidad de Lurveta y cobrar por la publicidad que generan tus publicaciones.',
+      para: 'Creadores y desarrolladores.',
+      incluye: ['Publicar desde tu perfil profesional', 'Blogs y directos', 'Ganancias por publicidad verificada, en Economía › Creador'],
+      beneficios: ['Usar Business no cambia tu saldo, tus UpCoins ni tu Premium', 'Tus publicaciones alimentan Proyectos y Analítica'],
+      planes: () => 'Incluido con la cuenta profesional, sin costo.',
+      empezar: 'Ve a tu perfil en Lurveta y pulsa Publicar.', href: [PERFIL, 'Abrir mi perfil en Lurveta'] },
+    { id: 'academy', icono: 'academy', nombre: 'Academy para equipos', lema: 'Cursos de Lurveta Academy para los miembros del espacio.', estado: c => !c ? ['Según el plan', ''] : c.funciones.academy ? ['Incluida en tu plan', 'ok'] : ['No incluida en tu plan', ''],
+      que: 'Acceso a los cursos de Lurveta Academy para el propietario y los miembros activos, mientras el plan del espacio lo incluya.',
+      problema: 'Formar al equipo sin comprar cursos por separado.',
+      para: 'Equipos que quieren aprender juntos.',
+      incluye: ['Acceso para el propietario y los miembros activos', 'El progreso de cada persona se conserva aunque cambie el plan'],
+      beneficios: ['Un solo plan cubre al equipo'],
+      planes: () => 'Solo en planes de pago o asignados por Lurveta que la incluyan. El plan base no la incluye.',
+      empezar: 'Revisa en Planes si algún plan disponible la incluye.', cta: ['plan', 'Ver planes'] },
+  ];
+  const chipEstado = ([texto, tipo]) => h('span', { class: 'lvp-chip' + (tipo ? ' lvp-' + tipo : '') }, texto);
+  const ctaServicio = (x, clase) => x.href ? h('a', { class: clase, href: x.href[0] }, x.href[1]) : x.cta && accesible(x.cta[0]) ? enlace(x.cta[0], x.cta[1], clase) : null;
+  /** Capacidades del plan para las fichas (null si tu rol no puede ver el plan: las fichas lo dicen en general). */
+  async function capacidadesPlan() { if (!puede('plan.ver')) return null; const r = await api(W('/plan')); return r.ok ? r.d.capacidades : null; }
+
+  async function servicios() {
+    const vigente = turno();
+    pintar(cargando('Cargando servicios…'));
+    const c = await capacidadesPlan();
+    if (!vigente()) return;
+    const [shield, ...resto] = SERVICIOS;
+    pintar(...cabecera(),
+      h('section', { class: 'lvp-card lvp-shield lvp-shield-grande' }, ico('shield'),
+        h('div', null, h('h2', null, shield.nombre, ' ', chipEstado(shield.estado())),
+          h('p', null, shield.lema + ' Análisis de seguridad de código, detección de vulnerabilidades, integración con repositorios, monitorización e informes técnicos.'),
+          h('p', { class: 'lvp-tenue' }, 'En desarrollo: todavía no protege ningún proyecto, no tiene precio y no se cobra nada.')),
+        enlace('seguridad', 'Conocer Shield Cloud', 'lvp-btn lvp-pri')),
+      h('div', { class: 'lvp-servicios' }, resto.map(x => h('article', { class: 'lvp-card lvp-servicio', 'data-servicio': x.id },
+        h('div', { class: 'lvp-servicio-cab' }, ico(x.icono), h('h3', null, x.nombre), chipEstado(x.estado(c))),
+        h('p', null, x.lema),
+        h('p', { class: 'lvp-tenue' }, h('b', null, 'Para: '), x.para),
+        h('p', { class: 'lvp-tenue' }, x.planes(c)),
+        h('div', { class: 'lvp-acc' }, enlace('servicio-' + x.id, 'Qué incluye'), ctaServicio(x, 'lvp-btn lvp-pri'))))));
+  }
+
+  async function fichaServicio(x) {
+    if (x.id === 'shield') return shieldCloud();
+    const vigente = turno();
+    pintar(cargando('Cargando…'));
+    const c = await capacidadesPlan();
+    if (!vigente()) return;
+    const lista = xs => h('ul', { class: 'lvp-vinetas' }, xs.map(t => h('li', null, t)));
+    pintar(...cabecera(), enlace('servicios', '‹ Todos los servicios', 'lvp-btn lvp-chico lvp-atras'),
+      h('section', { class: 'lvp-card lvp-ficha-cab' }, ico(x.icono),
+        h('div', null, h('h1', null, x.nombre, ' ', chipEstado(x.estado(c))), h('p', null, x.lema)), ctaServicio(x, 'lvp-btn lvp-pri')),
+      h('div', { class: 'lvp-servicios' },
+        tarjeta('Qué es', h('p', null, x.que)), tarjeta('Qué problema resuelve', h('p', null, x.problema)), tarjeta('Para quién es', h('p', null, x.para)),
+        tarjeta('Qué incluye', lista(x.incluye)), tarjeta('Beneficios', lista(x.beneficios)),
+        tarjeta('Planes', h('p', null, x.planes(c)), accesible('plan') && x.id !== 'academy' && enlace('plan', 'Ver planes', 'lvp-btn lvp-chico')),
+        tarjeta('Cómo empezar', h('p', null, x.empezar), ctaServicio(x, 'lvp-btn lvp-pri'))));
   }
 
   // ── Proyectos ──
@@ -543,41 +744,44 @@
     if (!rp.ok) return pintar(tarjeta('Plan', aviso(LB().mensaje(rp), 'error'), reintentar(plan)));
     const { capacidades: c, planes, funciones } = rp.d, s = c.suscripcion;
     const gestiona = escribe('plan.gestionar');
-    const barra = (n, uso, lim) => h('div', { class: 'lvp-uso' }, h('div', { class: 'lvp-uso-cab' }, h('span', null, n), h('b', null, `${nf.format(uso)} de ${nf.format(lim)}`)),
-      h('div', { class: 'lvp-uso-barra', role: 'progressbar', 'aria-label': n, 'aria-valuemin': '0', 'aria-valuemax': String(lim), 'aria-valuenow': String(uso) }, h('span', { style: `--p:${lim ? Math.min(100, Math.round(uso / lim * 100)) : 100}%` })));
     const pagado = s && s.origen === 'proveedor';
-    const vigencia = pagado ? `Pagado hasta el ${fecha(s.fin)} · sin renovación automática.` : s ? (s.estado === 'cancelada' ? `No se renovará. Vigente hasta el ${fecha(s.fin)}.` : s.fin ? `${s.renovacionAuto ? 'Se renueva' : 'Vence'} el ${fecha(s.fin)}.` : 'Sin vencimiento.') : 'Incluido con tu cuenta.';
-    const precio = p => p.precio ? `${p.precio.moneda === 'UC' ? nf.format(p.precio.importe) + ' UC' : usd.format(p.precio.importe)} / ${p.precio.periodo}` : 'Sin costo';
-    const otros = planes.filter(p => p.id !== c.plan.id);
     const actual = planes.find(p => p.id === c.plan.id);
     const pagable = p => p.precio && p.precio.moneda === 'USD' && rp.d.cobros && gestiona && !(s && s.origen === 'admin');
     const caja = h('section', { class: 'lvp-card lvp-pago', hidden: true, 'aria-label': 'Pago del plan' });
+    const si = (ok, texto) => h('li', { class: ok ? 'lvp-si' : 'lvp-no' }, h('span', { 'aria-hidden': 'true' }, ok ? '✓' : '—'), h('span', { class: 'lvp-sr' }, ok ? 'Incluye: ' : 'No incluye: '), texto);
+    // Cada plan con lo mismo en el mismo orden, para comparar de un vistazo (precios del catálogo del servidor)
+    const fichaPlan = p => { const mio = p.id === c.plan.id; return h('div', { class: 'lvp-plan' + (mio ? ' lvp-plan-mio' : ''), 'data-plan': p.id },
+      h('h3', null, p.nombre, mio && h('span', { class: 'lvp-chip lvp-ok' }, 'Tu plan')), h('p', { class: 'lvp-plan-precio' }, precioTxt(p)), p.descripcion && h('p', { class: 'lvp-tenue' }, p.descripcion),
+      h('ul', { class: 'lvp-incluye' }, si(true, `${nf.format(p.limites.proyectos)} proyectos`), si(true, `${nf.format(p.limites.miembros)} miembros`), si(true, `${nf.format(p.limites.equipos)} equipos`), si(true, `Analítica de hasta ${p.limites.analiticaDias} días`),
+        Object.entries(funciones).filter(([k]) => k !== 'shieldCloud').map(([k, n]) => si(p.funciones[k], n)), si(false, 'Shield Cloud (próximamente)')),
+      mio ? null
+        : p.precio && !rp.d.cobros ? h('p', { class: 'lvp-tenue' }, 'Los planes de pago aún no están disponibles. No se cobra nada.')
+        : p.precio ? pagable(p) && h('div', { class: 'lvp-acc' }, accion('Pagar con tarjeta', () => pagarPlan(p, caja), { clase: 'lvp-btn lvp-pri' }))
+        : pagado ? h('p', { class: 'lvp-tenue' }, 'Disponible cuando termine tu periodo pagado.')
+        : gestiona && !(s && s.origen === 'admin') && h('div', { class: 'lvp-acc' }, accion(p.id === 'base' ? 'Volver al plan base' : 'Cambiar a este plan', async () => { await pedir(W('/plan/suscribir'), { method: 'POST', body: { planId: p.id } }); plan(); }, { clase: 'lvp-btn lvp-pri' }))); };
     pintar(...cabecera(),
-      tarjeta('Tu plan', h('p', null, h('b', null, c.plan.nombre), ' ', h('span', { class: 'lvp-chip' }, s && s.origen === 'admin' ? 'Asignado por Lurveta' : pagado ? 'Plan de pago' : s ? 'Suscripción' : 'Base')),
-        h('p', { class: 'lvp-tenue' }, vigencia),
-        pagado && actual && pagable(actual) && h('div', { class: 'lvp-acc' }, accion('Sumar un periodo', () => pagarPlan(actual, caja), { clase: 'lvp-btn lvp-pri' })),
-        gestiona && s && s.origen !== 'admin' && !pagado && h('div', { class: 'lvp-acc' },
-          s.estado === 'activa' && accion('Cancelar renovación', async () => { await pedir(W('/plan/cancelar'), { method: 'POST' }); plan(); }, { confirmar: s.fin ? 'El plan seguirá hasta el fin del periodo y luego volverás al plan base.' : 'Volverás al plan base ahora.' }),
-          s.estado === 'cancelada' && accion('Reanudar', async () => { await pedir(W('/plan/reanudar'), { method: 'POST' }); plan(); }, { clase: 'lvp-btn lvp-pri' }))),
-      tarjeta('Consumo', barra('Proyectos', c.uso.proyectos, c.limites.proyectos), barra('Miembros e invitaciones', c.uso.miembros, c.limites.miembros), barra('Equipos', c.uso.equipos, c.limites.equipos),
-        h('p', { class: 'lvp-tenue' }, `Analítica de hasta ${c.limites.analiticaDias} días.`)),
-      tarjeta('Capacidades', h('ul', { class: 'lvp-lista' }, Object.entries(funciones).map(([k, n]) => h('li', null, h('b', null, n), ' ',
-        h('span', { class: 'lvp-chip' }, c.funciones[k] ? 'Incluida' : k === 'shieldCloud' ? 'No disponible' : 'No incluida'))))),
-      otros.length ? tarjeta('Otros planes', h('div', { class: 'lvp-proyectos' }, otros.map(p => h('div', { class: 'lvp-proyecto', 'data-plan': p.id },
-        h('h3', null, p.nombre), p.descripcion && h('p', null, p.descripcion), h('p', null, h('b', null, precio(p))),
-        h('p', { class: 'lvp-tenue' }, `${p.limites.proyectos} proyectos · ${p.limites.miembros} miembros · ${p.limites.equipos} equipos`),
-        p.precio && !rp.d.cobros ? h('p', { class: 'lvp-tenue' }, 'Los planes de pago aún no están disponibles. No se cobra nada.')
-          : p.precio ? pagable(p) && h('div', { class: 'lvp-acc' }, accion('Pagar con tarjeta', () => pagarPlan(p, caja), { clase: 'lvp-btn lvp-pri' }))
-          : pagado ? h('p', { class: 'lvp-tenue' }, 'Disponible cuando termine tu periodo pagado.')
-          : gestiona && !(s && s.origen === 'admin') && h('div', { class: 'lvp-acc' }, accion(p.id === 'base' ? 'Volver al plan base' : 'Cambiar a este plan', async () => { await pedir(W('/plan/suscribir'), { method: 'POST', body: { planId: p.id } }); plan(); }, { clase: 'lvp-btn lvp-pri' }))))))
-        : null,
+      h('div', { class: 'lvp-dos' },
+        tarjeta('Tu plan', h('p', { class: 'lvp-plan-linea' }, h('b', null, c.plan.nombre), ' ', h('span', { class: 'lvp-chip' }, s && s.origen === 'admin' ? 'Asignado por Lurveta' : pagado ? 'Plan de pago' : s ? 'Suscripción' : 'Base')),
+          h('p', { class: 'lvp-plan-precio' }, precioTxt(actual)),
+          h('p', { class: 'lvp-tenue' }, vigenciaTxt(s)),
+          pagado && actual && pagable(actual) && h('div', { class: 'lvp-acc' }, accion('Sumar un periodo', () => pagarPlan(actual, caja), { clase: 'lvp-btn lvp-pri' })),
+          gestiona && s && s.origen !== 'admin' && !pagado && h('div', { class: 'lvp-acc' },
+            s.estado === 'activa' && accion('Cancelar renovación', async () => { await pedir(W('/plan/cancelar'), { method: 'POST' }); plan(); }, { confirmar: s.fin ? 'El plan seguirá hasta el fin del periodo y luego volverás al plan base.' : 'Volverás al plan base ahora.' }),
+            s.estado === 'cancelada' && accion('Reanudar', async () => { await pedir(W('/plan/reanudar'), { method: 'POST' }); plan(); }, { clase: 'lvp-btn lvp-pri' })),
+          h('h3', null, 'Incluido ahora'),
+          h('ul', { class: 'lvp-lista lvp-compacta' }, Object.entries(funciones).map(([k, n]) => h('li', null, h('b', null, n), ' ',
+            h('span', { class: 'lvp-chip' }, c.funciones[k] ? 'Incluida' : k === 'shieldCloud' ? 'No disponible' : 'No incluida'))))),
+        tarjeta('Consumo', h('p', { class: 'lvp-tenue' }, 'Lo que usas frente a lo que permite tu plan.'), barraUso('Proyectos', c.uso.proyectos, c.limites.proyectos), barraUso('Miembros e invitaciones', c.uso.miembros, c.limites.miembros), barraUso('Equipos', c.uso.equipos, c.limites.equipos),
+          h('p', { class: 'lvp-tenue' }, `Analítica de hasta ${c.limites.analiticaDias} días.`))),
+      tarjeta('Comparar planes', h('p', { class: 'lvp-tenue' }, planes.length > 1 ? 'Los precios son los del catálogo vigente. Verás el total antes de pagar.' : 'Por ahora este es el único plan disponible.'),
+        planes.length > 1 && h('div', { class: 'lvp-planes' }, planes.map(fichaPlan))),
       caja,
-      tarjeta('Facturación', rf.ok && rf.d.movimientos.length
+      tarjeta('Historial de pagos', rf.ok && rf.d.movimientos.length
         ? h('div', { class: 'lvp-tabla-envoltura' }, h('table', { class: 'lvp-tabla' },
             h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Fecha'), h('th', { scope: 'col' }, 'Movimiento'), h('th', { scope: 'col' }, 'Plan'), h('th', { scope: 'col' }, 'Importe'))),
             h('tbody', { id: 'lvp-movimientos' }, filasMov(rf.d.movimientos))), masMov(rf.d.movimientos))
-        : h('p', { class: 'lvp-tenue' }, rf.ok ? 'Sin movimientos. No se ha cobrado nada.' : LB().mensaje(rf)),
-        h('p', { class: 'lvp-tenue' }, rp.d.cobros ? 'Los planes de pago se cobran con tarjeta (Mercado Pago) por periodos, sin renovación automática. Tu saldo, tus UpCoins y tu Premium no cambian.'
+        : h('p', { class: 'lvp-tenue' }, rf.ok ? 'Sin movimientos. No se ha cobrado nada.' : LB().mensaje(rf))),
+      tarjeta('Forma de pago y renovaciones', h('p', null, rp.d.cobros ? 'Los planes de pago se cobran con tarjeta (Mercado Pago) por periodos, sin renovación automática: tú decides cuándo sumar otro periodo. Tu saldo, tus UpCoins y tu Premium no cambian.'
           : 'Los cobros Business están desactivados hasta que se aprueben las condiciones comerciales. Tu saldo, tus UpCoins, tu Premium y Academy no cambian.')));
   }
 
@@ -603,13 +807,12 @@
     const r = await api(W('/actividad' + (antes ? '?antes=' + encodeURIComponent(antes) : '')));
     if (!vigente()) return;
     if (!r.ok) return pintar(tarjeta('Actividad', aviso(LB().mensaje(r), 'error'), reintentar(() => actividad())));
-    const items = r.d.actividad.map(a => h('li', null, h('b', null, a.actor ? '@' + a.actor : 'Alguien'), ' ', ACCIONES[a.accion] || a.accion, a.objetivo && a.objetivo.nombre ? ` «${a.objetivo.nombre}»` : '',
-      h('small', null, fechaHora(a.fecha) + (a.detalle ? ' · ' + a.detalle : ''))));
+    const items = r.d.actividad.map(itemActividad);
     // Hallazgo 28: cursor «fecha|id»; con la fecha sola se perdían entradas del mismo instante
     const ult = r.d.actividad[49];
     const mas = r.d.actividad.length === 50 && accion('Ver más', async () => { mas.remove(); await actividad(`${ult.fecha}|${ult.id}`); });
     if (antes) { const ul = main.querySelector('#lvp-actividad'); if (ul) { ul.append(...items); if (mas) ul.after(mas); } return; }
-    pintar(...cabecera(), tarjeta('Actividad del espacio', items.length ? h('ul', { class: 'lvp-lista', id: 'lvp-actividad' }, items) : h('p', { class: 'lvp-tenue' }, 'Aún no hay actividad registrada.'), mas));
+    pintar(...cabecera(), tarjeta(null, items.length ? h('ul', { class: 'lvp-lista', id: 'lvp-actividad' }, items) : h('p', { class: 'lvp-tenue' }, 'Aún no hay actividad registrada.'), mas));
   }
 
   // ── Espacio: datos, transferencia, pausa, eliminación o salida ──
@@ -712,18 +915,42 @@
     if (vigente()) pintar(...cabecera(), ...bloques);
   }
 
-  // ── Seguridad: estado real de Shield Cloud (sin puntuaciones inventadas) ──
-  function seguridad() {
+  // ── Shield Cloud: presentación del servicio futuro (sin motor, sin precios, sin puntuaciones) ──
+  // Todo lo que se anuncia va marcado «En desarrollo»: SHIELD_CLOUD_OPERATIVO es false en el servidor.
+  const SHIELD = [
+    ['Protección de aplicaciones y proyectos', 'Registra tus proyectos y aplica políticas de seguridad a cada uno.'],
+    ['Análisis de seguridad de código', 'Revisión del código de tus proyectos en busca de fallos de seguridad.'],
+    ['Detección de vulnerabilidades', 'Avisos cuando aparezca un problema conocido en tu proyecto.'],
+    ['Integración con repositorios', 'Conecta tu repositorio para analizar cada cambio.'],
+    ['Monitorización de seguridad', 'Eventos y alertas de tus proyectos protegidos.'],
+    ['Informes técnicos', 'Resultados detallados para tu equipo.'],
+    ['Gestión de proyectos protegidos', 'Credenciales y permisos por proyecto, con los roles de tu espacio.'],
+    ['Servicios mediante API', 'Acceso programático para integrarlo en tus herramientas.'],
+    ['Actualizaciones de seguridad', 'Mejoras continuas del servicio sin cambios de tu parte.'],
+  ];
+  function shieldCloud() {
     turno();
-    pintar(...cabecera(), tarjeta('Shield Cloud',
-      h('p', null, h('span', { class: 'lvp-chip' }, 'No disponible'), ' Shield Cloud será el servicio de seguridad de Lurveta para tus proyectos. Todavía no protege ningún proyecto.'),
-      h('p', null, 'Antes de abrirlo deben cumplirse estos requisitos:'),
-      h('ul', { class: 'lvp-lista' },
-        h('li', null, 'Sesiones web en cookies HttpOnly y gestión de claves (KMS) en Lurveta.'),
-        h('li', null, 'Infraestructura y base de datos aisladas de Lurveta, con credenciales por proyecto.'),
-        h('li', null, 'Pruebas de aislamiento entre clientes y revisión de seguridad independiente.'),
-        h('li', null, 'Términos, privacidad y acuerdo de tratamiento de datos aprobados.')),
-      h('p', { class: 'lvp-tenue' }, 'Cuando esté disponible verás aquí proyectos registrados, credenciales, políticas, eventos y alertas reales, con los mismos roles de tu espacio.')));
+    pintar(...cabecera(), enlace('servicios', '‹ Todos los servicios', 'lvp-btn lvp-chico lvp-atras'),
+      h('section', { class: 'lvp-card lvp-shield lvp-shield-grande' }, ico('shield'),
+        h('div', null, h('h1', null, 'Lurveta Shield Cloud ', h('span', { class: 'lvp-chip lvp-pronto' }, 'Próximamente')),
+          h('p', null, 'Seguridad para las aplicaciones y proyectos que construyes, gestionada desde tu espacio Business.'),
+          h('p', { class: 'lvp-tenue' }, 'No disponible todavía. Todavía no protege ningún proyecto, no tiene precio definido y no se cobra nada.'))),
+      tarjeta('Qué podrás hacer', h('p', { class: 'lvp-tenue' }, 'Estas funciones están en desarrollo; ninguna está activa hoy.'),
+        h('div', { class: 'lvp-funciones' }, SHIELD.map(([t, d]) => h('div', { class: 'lvp-funcion' }, h('b', null, t), h('span', { class: 'lvp-chip lvp-pronto' }, 'En desarrollo'), h('p', null, d))))),
+      h('div', { class: 'lvp-dos' },
+        tarjeta('Shield Core', h('p', null, h('span', { class: 'lvp-chip lvp-ok' }, 'En uso dentro de Lurveta')),
+          h('p', null, 'Es la seguridad interna de Lurveta: protege tu cuenta y la plataforma (sesiones, cifrado, permisos y auditoría). No se contrata ni se configura: ya trabaja por ti.')),
+        tarjeta('Shield Cloud', h('p', null, h('span', { class: 'lvp-chip lvp-pronto' }, 'Servicio futuro')),
+          h('p', null, 'Será un servicio para proteger tus propias aplicaciones. Funcionará aparte de Lurveta, con infraestructura y datos aislados por cliente.'))),
+      h('div', { class: 'lvp-dos' },
+        tarjeta('Qué falta para abrirlo', h('ul', { class: 'lvp-vinetas' },
+          h('li', null, 'Sesiones web en cookies HttpOnly y gestión de claves (KMS) en Lurveta.'),
+          h('li', null, 'Infraestructura y base de datos aisladas de Lurveta, con credenciales por proyecto.'),
+          h('li', null, 'Pruebas de aislamiento entre clientes y revisión de seguridad independiente.'),
+          h('li', null, 'Términos, privacidad y acuerdo de tratamiento de datos aprobados.'))),
+        tarjeta('Precio y cómo prepararte', h('p', null, 'Aún no hay precios ni planes de Shield Cloud. Cuando existan aparecerán en Planes y facturación antes de cualquier cobro.'),
+          h('p', null, 'Shield Cloud usará los proyectos y roles de tu espacio: tenerlos al día es la mejor preparación.'),
+          h('div', { class: 'lvp-acc' }, enlace('proyectos', 'Organizar mis proyectos', 'lvp-btn lvp-pri')))));
   }
 
   // ── Arranque ──
@@ -745,7 +972,7 @@
 
   async function iniciar() {
     const s = (location.hash || '').slice(1);
-    if (SECCIONES.some(([id]) => id === s)) seccion = s;
+    if (existe(s)) seccion = s;
     let token = null; try { token = localStorage.getItem('token'); } catch (_) {}
     if (!token) return sinSesion();
     const r = await api('/business/me');

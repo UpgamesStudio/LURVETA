@@ -40,6 +40,14 @@ button, input { font-family: inherit; }
 .lg-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 24px; background: var(--lg-surf); border: 1px solid var(--lg-line); }
 .lg-campo { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 14px; background: var(--lg-surf2); cursor: text; transition: box-shadow .2s; }
 .lg-campo:focus-within { box-shadow: 0 0 0 2px rgba(91,240,168,.55); }
+/* Un solo indicador de foco: el anillo redondeado del contenedor (arriba). La regla global de lurveta-one.css
+   (`:is(button,a,input…):focus-visible{outline…!important}`) pintaba además un rectángulo dentro del campo.
+   Solo se anula en estos inputs, cuyo contenedor ya muestra el foco; enlaces y botones conservan su contorno. */
+html[data-lv-ui] body .lg-campo input:focus-visible, .lg-campo input:focus { outline: none !important; }
+html[data-modo="claro"] .lg-campo:focus-within { box-shadow: 0 0 0 2px var(--lv-accent, #08734e); }
+/* Autocompletado y gestores de contraseñas: sin el fondo rectangular del navegador dentro del campo redondeado */
+.lg-campo input:is(:-webkit-autofill, :autofill) { -webkit-text-fill-color: var(--lv-text, var(--lg-fg)); caret-color: var(--lv-text, var(--lg-fg)); box-shadow: none; transition: background-color 99999s; }
+.lg-campo:has(input:is(:-webkit-autofill, :autofill)) { background-image: linear-gradient(rgba(91,240,168,.08), rgba(91,240,168,.08)); }
 .lg-campo:has(input.bad) { box-shadow: 0 0 0 2px rgba(255,107,107,.6); }
 .lg-etq { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; font-weight: 600; color: var(--lg-mu); }
 .lg-etq a { color: var(--lg-acc); text-decoration: none; }

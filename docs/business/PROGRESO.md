@@ -129,9 +129,54 @@ precio, proveedor y plazo legal de retención; el rendimiento real y la topolog�
 verificados (no hay staging representativo). Navegadores probados: Chromium (móvil y escritorio, claro y oscuro);
 Firefox y Safari no probados.
 
-**Interfaz** (`public/business.html`): selector de espacio, pestañas según permisos (Resumen, Proyectos, Analítica,
-Equipo, Plan, Actividad, Espacio, Seguridad), bandeja de invitaciones y transferencias, consumo real, matriz de
+**Interfaz** (`public/business.html`; navegación rediseñada en la Fase D1, abajo): selector de espacio, vistas según permisos, bandeja de invitaciones y transferencias, consumo real, matriz de
 roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business en la campana de la biblioteca.
+
+## Fase D1 — Rediseño de Business y corrección del login (2026-12-15, rama `claude/busy-cerf-0cpqar`)
+Solo interfaz: no cambia ninguna ruta, modelo ni permiso del servidor. No inicia la Fase E (Shield Cloud sigue sin motor).
+
+**Navegación** (`public/business.html`, `lurveta-business-panel.{js,css}`): cinco destinos a un toque —
+Inicio · Servicios · Proyectos · Planes · Ajustes— en un único `<nav id="lvp-tabs">`: barra lateral desde 900 px y barra
+inferior fija en móvil (se oculta con el teclado abierto). Antes: una tira de 8 pestañas con desplazamiento horizontal.
+
+| Vista (`#hash`) | Destino | Antes |
+|---|---|---|
+| `resumen` | Inicio | pestaña Resumen |
+| `servicios`, `servicio-<id>`, `seguridad` (Shield Cloud) | Servicios | no existía; «Seguridad» era una pestaña con un párrafo |
+| `proyectos`, `equipo`, `analitica` | Proyectos (pestañas de contexto) | tres pestañas sueltas |
+| `plan` | Planes | pestaña Plan |
+| `espacio`, `actividad` (Historial) | Ajustes (pestañas de contexto) | dos pestañas sueltas |
+
+Los `#hash` anteriores siguen funcionando (notificaciones y enlaces guardados). Cada cambio de vista deja huella en el
+historial: Atrás vuelve a la vista anterior. Una vista que tu rol no puede ver vuelve a Inicio.
+
+**Inicio**: acciones pendientes reales (enlaces caídos, reportes, plan por vencer, consumo ≥ 90 %), siguientes pasos para
+cuentas nuevas, cuatro cifras con su explicación, accesos rápidos, Shield Cloud destacado, proyectos activos, actividad
+reciente, plan con lo que se paga y estado de los servicios. Sale de las rutas existentes (`resumen`, `analitica`, `plan`,
+`proyectos?limite=4`, `actividad`), en paralelo.
+
+**Servicios**: catálogo `SERVICIOS` en el panel (Proyectos, Equipo y roles, Analítica, Publicación y ganancias, Academy
+para equipos) con ficha por servicio: qué es, problema, para quién, qué incluye, beneficios, planes (límites reales del
+plan) y cómo empezar. **Shield Cloud**: página comercial con las nueve funciones previstas marcadas «En desarrollo»,
+diferencia Core/Cloud, requisitos de apertura y «aún no hay precios». Nada se presenta como disponible si no lo está.
+
+**Planes**: plan actual con precio y vigencia, consumo, comparación de planes (misma lista en el mismo orden, precios del
+catálogo del servidor), checkout existente (Mercado Pago, sin cambios), historial de pagos y forma de pago.
+
+**Entrada**: botón «Panel Business» en el perfil profesional de la biblioteca (un toque; antes Ajustes › Panel profesional,
+que se conserva).
+
+**Login** (`public/lurveta-login.css`): el doble borde venía de la regla global de `lurveta-one.css`
+(`:is(button,a,input…):focus-visible{outline…!important}`), que anulaba el `outline:0` del campo y pintaba un rectángulo
+dentro del contenedor redondeado, que ya muestra su anillo con `:focus-within`. Se anula solo en `.lg-campo input`;
+enlaces y botones conservan su contorno. Además: anillo con contraste en tema claro y autocompletado sin fondo rectangular.
+
+**Limpieza**: CSS del panel reescrito (móvil primero, sin el bloque de parches duplicados), `.lvb-perfil` sin uso eliminado,
+un solo oyente de navegación (`[data-sec]`), formateadores compartidos entre Inicio, Planes e Historial.
+
+**Pendiente / no verificado**: Safari iOS y Firefox (solo Chromium, también con emulación móvil); teclado virtual real de
+Android; las funciones de plan «Analítica avanzada» y «Herramientas profesionales» siguen siendo banderas sin efecto en el
+servidor (se muestran con su nombre, sin prometer nada): requieren decisión de producto. Capturas: `docs/business/d1/`.
 
 ## Pruebas (evidencia)
 - `test/business.test.js` (servidor real, Mongo réplica en memoria): sesión, validación, concurrencia, economía

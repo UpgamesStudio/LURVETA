@@ -72,7 +72,7 @@
     if (css) return css;
     if (document.getElementById('lvb-css')) return (css = Promise.resolve());
     const l = document.createElement('link');
-    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=5';
+    l.id = 'lvb-css'; l.rel = 'stylesheet'; l.href = '/public/lurveta-business.css?v=6';
     css = new Promise(ok => { l.onload = l.onerror = ok; setTimeout(ok, 3000); });
     document.head.appendChild(l);
     return css;
