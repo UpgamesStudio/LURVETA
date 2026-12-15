@@ -207,6 +207,9 @@ async function servidor(uri, extra = {}) {
       await p.setViewportSize({ width: 390, height: 844 });
       g = await medirMenu(p, '#pf-btn-ajustes', '#pf-menu-aj');
       await foto(p, 'menu-ajustes-profesional-390-claro');
+      const filaAcc = async w => { await p.setViewportSize({ width: w, height: 800 }); return p.$eval('.pf2-actions', f => ({ cabe: f.scrollWidth <= f.clientWidth + 1, directo: document.getElementById('lvb-panel-directo').getBoundingClientRect().width > 0 })); };
+      const f320 = await filaAcc(320), f390 = await filaAcc(390);
+      C.prueba('acceso directo al panel: visible a 390 px, oculto a 320 px, y la fila de acciones nunca desborda', f390.directo && f390.cabe && !f320.directo && f320.cabe, JSON.stringify({ f320, f390 }));
       C.prueba('orden profesional: Editar perfil · Cambiar cuenta · Panel profesional · claro/oscuro · Cerrar sesión', g.orden.join('|').replace(/Cambiar al modo \w+/, 'modo') === 'Editar perfil|Cambiar cuenta|Panel profesional|modo|Cerrar sesión', g.orden.join(' · '));
       // Cerrar sesión en otra pestaña: esta deja de mostrar la cuenta profesional y el panel (no reutiliza la identidad anterior)
       const otra = await ctx.newPage(); await otra.goto(S.url + '/public/biblioteca.html', { waitUntil: 'domcontentloaded' });

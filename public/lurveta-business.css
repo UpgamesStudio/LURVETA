@@ -44,3 +44,6 @@ html[data-modo="claro"] .lvb-dlg :focus-visible { outline-color: #12a866; }
    `html[data-tema] #profile-view .lv-compact-access .pf-acceso{display:flex!important}` (lurveta-nav.css),
    ganaban a la versión anterior y dejaban «Ganancias» visible en Personal. */
 html:not([data-experiencia="business"]) :is([data-lv-prof], #lvb-x#lvb-x) { display:none!important; }
+/* Acceso directo al panel desde el perfil: en pantallas de menos de 360 px no cabe junto a Publicar, Chats y Ajustes
+   (queda «Panel profesional» en el menú de Ajustes). */
+@media (max-width: 359px) { #lvb-panel-directo { display: none !important; } }
