@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Graba un video de patrocinio cuadro a cuadro y le mezcla voz, música y efectos.
- *   node render.js 1            → upgames-patrocinio-1.mp4 (60 fps, con audio)
- *   node render.js 2            → upgames-patrocinio-2.mp4
+ *   node render.js 1            → lurveta-patrocinio-1.mp4 (60 fps, con audio)
+ *   node render.js 2            → lurveta-patrocinio-2.mp4
  *   PREVIEW="1,8.2,12" node render.js 1   → solo esos instantes como PNG
  *   FPS=30 node render.js 1     → otra cadencia
  * Necesita Playwright (Chromium) y ffmpeg. La mezcla de audio está en audio.js.
@@ -17,7 +17,7 @@ const { mezclar } = require('./audio');
 (async () => {
   const n = process.argv[2] || '1';
   const fps = +(process.env.FPS || 60);
-  const salida = process.argv[3] || path.join(__dirname, `upgames-patrocinio-${n}.mp4`);
+  const salida = process.argv[3] || path.join(__dirname, `lurveta-patrocinio-${n}.mp4`);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   p.on('pageerror', e => console.error('ERROR página:', e.message));

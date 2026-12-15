@@ -16,7 +16,8 @@ const RAIZ = path.join(__dirname, '..', '..');
 const VIDEOS = {
   // voz: tramo del archivo de locución · música: pista y segundo de inicio
   1: { vozDesde: 0, vozHasta: 43.0, musica: 'if-you-open-up.mp3', musDesde: 116.25 },
-  2: { vozDesde: 43.0, vozHasta: 85.71, musica: 'dead-network.mp3', musDesde: 152.25 },
+  // el 2 usa la locución regenerada con la marca Lurveta (voz.py); voz_video.mp3 aún dice «UpGames»
+  2: { voz: 'voz_lurveta_2.mp3', vozDesde: 0, vozHasta: 42.71, musica: 'dead-network.mp3', musDesde: 152.25 },
 };
 const VOZ = process.env.VOZ || path.join(__dirname, 'voz_video.mp3');
 
@@ -146,7 +147,7 @@ const mezclar = async (n, dur, cues, videoMudo, salida) => {
     `[2:a]aresample=${SR},aecho=0.8:0.55:45|95:0.22|0.12,highpass=f=30[fx]`,
     `[voz][musb][fx]amix=inputs=3:normalize=0:weights=1.0 1.0 0.75:duration=longest,atrim=0:${dur}[mix]`,
   ].join(';');
-  const base = ['-y', '-loglevel', 'error', '-i', VOZ, '-i', musica, '-i', sfxWav];
+  const base = ['-y', '-loglevel', 'error', '-i', v.voz ? path.join(__dirname, v.voz) : VOZ, '-i', musica, '-i', sfxWav];
   // pasada 1: medir sonoridad
   const med = spawnSync('ffmpeg', ['-hide_banner', '-y', ...base.slice(3), '-filter_complex', grafo + ';[mix]loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[o]', '-map', '[o]', '-f', 'null', '-'], { encoding: 'utf8' });
   const m = (med.stderr || '').match(/\{[^{}]*"input_i"[^{}]*\}/);
@@ -160,7 +161,7 @@ const mezclar = async (n, dur, cues, videoMudo, salida) => {
 module.exports = { mezclar, GEN, VIDEOS, SR, sintetizarPista, util: { tono, whoosh, ruidoFiltrado, sumar, retrasar, ganancia, campana2, mono, ruido, rnd, lpK, sat } };
 
 /* Solo remezclar el audio de un video ya grabado (sin volver a grabar cuadros):
- *   node audio.js 1   → rehace el audio de upgames-patrocinio-1.mp4 */
+ *   node audio.js 1   → rehace el audio de lurveta-patrocinio-1.mp4 */
 if (require.main === module) {
   (async () => {
     const n = process.argv[2] || '1';
@@ -171,7 +172,7 @@ if (require.main === module) {
     await p.evaluate(() => window.listo);
     const cues = await p.evaluate(() => window.SFX), dur = await p.evaluate(() => window.DURACION);
     await b.close();
-    const final = path.join(__dirname, `upgames-patrocinio-${n}.mp4`), viejo = final.replace(/\.mp4$/, '.previo.mp4');
+    const final = path.join(__dirname, `lurveta-patrocinio-${n}.mp4`), viejo = final.replace(/\.mp4$/, '.previo.mp4');
     fs.renameSync(final, viejo);
     await mezclar(+n, dur, cues, viejo, final);
     fs.unlinkSync(viejo);

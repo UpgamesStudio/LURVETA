@@ -396,8 +396,8 @@ M.escena(30.0, 34.9, r => {
   choque(r.anl, t, 32.44, 540, 820, 1500); explotar(r.cs, t, 32.44, 540, 820, 1.1);
   const uk = en(t, 33.1, .45, E.out5), us = en(t, 34.65, .25, E.in);
   st(r.u, { c: true, o: uk * (1 - us), s: lerp(.8, 1, uk) * (1 + us * .8), b: us * 10 });
-  const n = Math.floor(clamp((t - 33.5) / 1.0) * 13.999);
-  r.u.querySelector('.tx').innerHTML = 'lurveta.com'.slice(0, n).replace('upgames', '<span style="color:#fff">upgames</span>').replace('.games', '<span class="verde">.games</span>');
+  const n = Math.floor(clamp((t - 33.5) / 1.0) * 11.999);
+  r.u.querySelector('.tx').innerHTML = 'lurveta.com'.slice(0, n).replace('lurveta', '<span style="color:#fff">lurveta</span>').replace('.com', '<span class="verde">.com</span>');
   r.u.querySelector('.cur').style.opacity = Math.floor(t * 4) % 2;
   if (t > 33.1) st(r.t1.el, { c: true, y: -520, s: .55, o: 1 - en(t, 33.1, .3) });
 });
@@ -450,12 +450,12 @@ M.escena(40.15, DUR + 1, r => {
   const N = [['mando', 'JUEGOS'], ['app', 'APPS'], ['llave', 'MODS'], ['vivo', 'EN VIVO'], ['users', 'COMUNIDAD'], ['ia', 'NEXUS IA']];
   r.nodos = N.map(([i, s]) => { const e = h('div', 'nodo', `<div class="hx hex">${ic(i, 70, '#39FF88')}</div><small>${s}</small>`, r); const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('stroke', 'rgba(57,255,136,.5)'); l.setAttribute('stroke-width', 3); l.setAttribute('stroke-dasharray', '10 10'); r.ls.appendChild(l); e.l = l; return e; });
   r.orbita = h('div', 'abs', null, r); r.orbita.style.cssText += 'left:540px;top:830px;width:620px;height:620px;border-radius:50%;border:2px dashed rgba(57,255,136,.3)';
-  r.logo = h('img', 'abs', null, r); r.logo.src = 'logo.png'; r.logo.style.cssText += 'width:470px;left:540px;top:830px';
+  r.logo = h('img', 'abs', null, r); r.logo.src = 'logo.png'; r.logo.style.cssText += 'width:400px;left:540px;top:830px';
   r.eco = h('div', 'abs etq c', '', r); r.eco.style.top = '215px';
   r.t = titular(r, 'TE ESTÁ\nESPERANDO', 't-m', 320, { stag: .03 });
   r.b = h('div', 'abs boton bisel', `ÚNETE GRATIS ${ic('subir', 52)}`, r); r.b.style.cssText += 'left:540px;top:1330px;font-size:52px;padding:30px 70px';
   r.br = h('div', 'brillo', null, r.b);
-  r.url = h('div', 'abs mono c', '<span style="color:#fff">upgames</span><span class="verde">.games</span>', r); r.url.style.cssText += 'top:1650px;font-size:54px;letter-spacing:.08em';
+  r.url = h('div', 'abs mono c', '<span style="color:#fff">lurveta</span><span class="verde">.com</span>', r); r.url.style.cssText += 'top:1650px;font-size:54px;letter-spacing:.08em';
   r.anl = anillos(r, 3); r.cs = chispas(r, 70);
   r.neg = h('div', 'abs', null, r); r.neg.style.cssText += 'inset:0;background:#000;z-index:80';
   golpe(40.2, 1.6, 'boom'); sfx(40.2, 'impacto', .8); sfx(40.38, 'decode', .4); for (let i = 0; i < 6; i++) sfx(40.5 + i * .12, 'pop', .35);
