@@ -401,8 +401,8 @@ M.escena(33.25, 35.3, r => {
 }, (t, r) => {
   const k = en(t, 33.25, .5, E.out5), sal = en(t, 35.05, .25, E.in);
   st(r.u, { c: true, o: k * (1 - sal), s: lerp(.8, 1, k) * (1 + sal * 1.5), b: sal * 12 });
-  const n = Math.floor(clamp((t - 33.6) / 1.1) * 13.999);
-  r.u.querySelector('.tx').innerHTML = 'lurveta.com'.slice(0, n).replace('upgames', '<span style="color:#fff">upgames</span>').replace('.games', '<span class="verde">.games</span>');
+  const n = Math.floor(clamp((t - 33.6) / 1.1) * 11.999);
+  r.u.querySelector('.tx').innerHTML = 'lurveta.com'.slice(0, n).replace('lurveta', '<span style="color:#fff">lurveta</span>').replace('.com', '<span class="verde">.com</span>');
   r.u.querySelector('.cur').style.opacity = Math.floor(t * 4) % 2;
   st(r.et, { c: true, o: en(t, 33.4, .3) * (1 - sal) });
   const bk = en(t, 34.3, .4, E.back);
@@ -470,7 +470,7 @@ M.escena(41.5, DUR + 1, r => {
   r.tag = h('div', 'abs etq c', '', r); r.tag.style.top = '880px';
   r.b = h('div', 'abs boton bisel', `ÚNETE AHORA ${ic('subir', 54)}`, r); r.b.style.cssText += 'left:540px;top:1080px;font-size:60px;padding:42px 80px';
   r.br = h('div', 'brillo', null, r.b);
-  r.url = h('div', 'abs mono c', '<span style="color:#fff">upgames</span><span class="verde">.games</span>', r); r.url.style.cssText += 'top:1270px;font-size:64px;letter-spacing:.08em';
+  r.url = h('div', 'abs mono c', '<span style="color:#fff">lurveta</span><span class="verde">.com</span>', r); r.url.style.cssText += 'top:1270px;font-size:64px;letter-spacing:.08em';
   r.cs = chispas(r, 70);
   r.cur = cursor(r);
   r.neg = h('div', 'abs', null, r); r.neg.style.cssText += 'inset:0;background:#000;z-index:80';

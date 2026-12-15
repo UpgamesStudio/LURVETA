@@ -4,8 +4,8 @@ Dos animaciones publicitarias estilo **SaaS motion graphics** con la identidad c
 
 | Archivo | Guion | Música |
 |---|---|---|
-| `upgames-patrocinio-1.mp4` | «¿Eres un desarrollador indie…?» (voz 0:00–0:43) | *If You Open Up* (Infraction) desde 1:56.25 |
-| `upgames-patrocinio-2.mp4` | «Atención, creadores y desarrolladores indie…» (voz 0:43–1:25.7) | *Dead Network* (Infraction) desde 2:32.25 |
+| `lurveta-patrocinio-1.mp4` | «¿Eres un desarrollador indie…?» (voz 0:00–0:43 de `voz_video.mp3`, **aún dice «UpGames»**) | *If You Open Up* (Infraction) desde 1:56.25 |
+| `lurveta-patrocinio-2.mp4` | «Atención, creadores y desarrolladores indie…» (`voz_lurveta_2.mp3`) | *Dead Network* (Infraction) desde 2:32.25 |
 
 Las dos pistas son de `public/audio/` (sin copyright). Elegí el tramo de cada una para que **la caída de la música coincida con la frase que da el giro**: «No te preocupes más → **En Lurveta**» (8,0 s) y «Escucha esto → **En Lurveta**» (10,2 s). Antes de ese momento la música está casi en silencio y la imagen en grises; después, todo se enciende en verde.
 
@@ -28,8 +28,9 @@ Vista previa en Chrome: `video1.html?play` (tiempo real) o `video1.html?t=12.9` 
 - `video1.html`, `video2.html` — las escenas de cada guion, sincronizadas palabra por palabra con la locución (marcas de tiempo sacadas con Whisper).
 - `audio.js` — sintetiza los efectos (whoosh, golpes graves, risers, glitch, clics, campanas, contadores…) en el instante en que cada escena los pide con `M.sfx()` y mezcla: voz con compresión y ecualización, música que baja sola cuando habla la voz (sidechain), efectos con un poco de eco; normaliza a −14 LUFS para redes.
 - `ritmo1.js`, `ritmo2.js` — golpes de la música (librosa) para el pulso de la cámara.
-- `logo.png` — el logotipo real recortado de `public/og-cover.png` con fondo transparente.
-- `voz_video.mp3` — la locución con los dos guiones.
+- `logo.png` — el logotipo de Lurveta (`public/icons/logo-lurveta.svg`) rasterizado con resplandor verde y fondo transparente.
+- `voz_video.mp3` — la locución original con los dos guiones (dice «UpGames»; solo la usa el video 1).
+- `voz_lurveta_2.mp3`, `voz.py` — locución del video 2 con la marca Lurveta: `voz.py` sintetiza cada frase con Piper (voz `es_MX-ald-medium`) y la coloca en el instante y con la duración de la original, para no mover escenas ni subtítulos.
 
 ## Identidad visual que se aplicó
 
@@ -39,7 +40,7 @@ Sacada de `public/upgames-cyber.css` (tema por defecto) y del logo:
 - **Tipografía:** Orbitron 900 en mayúsculas para titulares, Rajdhani para el texto y Share Tech Mono para datos y HUD (etiquetas con `// `).
 - **Formas:** esquinas biseladas (`clip-path`), hexágonos para avatares e insignias, líneas de 1–3 px con brillo.
 - **Atmósfera:** rejilla en perspectiva que avanza hacia el horizonte, líneas de escaneo, viñeta, glitch en titulares y barridos de luz verde.
-- **Logo:** «Up» blanco con la flecha de circuito y «Games» en verde con resplandor; se usa la imagen original, nunca una imitación tipográfica.
+- **Logo:** el logotipo oficial de Lurveta en verde y blanco con resplandor; se usa el SVG original, nunca una imitación tipográfica.
 
 ## Estructura narrativa (las dos siguen el mismo arco)
 
