@@ -389,7 +389,7 @@ function registrar(app, deps) {
             if (!v || !Moderacion.debeQuitar(v)) return seguir();
             await Entrada.updateOne({ _id: e._id, updatedAt: e.updatedAt }, { $set: { estado: 'borrador' } }); olvidar();
             Moderacion.registrar({ tipo: 'blog', usuario: blog.usuario, categoria: v.categoria, motivo: v.motivo, fuente: 'ia', texto: texto.slice(0, 600), ref: `${blog.direccion}/${e.slug}`, accion: 'quitado' });
-            logger.warn(`[blogs] Nexa devolvió a borrador «${blog.direccion}/${e.slug}» (${v.categoria})`);
+            logger.warn(`[blogs] Nexa devolvió a borrador «${`${blog.direccion}/${e.slug}`.replace(/[\r\n]/g, '')}» (${String(v.categoria).replace(/[\r\n]/g, '')})`);
         }).catch(() => {});
     }
 
