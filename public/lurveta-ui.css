@@ -308,6 +308,7 @@ html[data-tema] #nxPanel .nx-ia .nx-bub { background: var(--nx-glass); border-co
 html[data-tema] #nxPanel .nx-ia .nx-bub b { color: inherit; }
 html[data-tema] #nxPanel .nx-ia .nx-bub a { color: var(--nx-ac); text-decoration: underline; }
 html[data-tema] #nxPanel .nx-err .nx-bub { border-color: var(--lv-danger, #ff949f); color: var(--lv-danger, #ff949f); }
+html[data-tema] #nxPanel .nx-nota { margin: 6px 4px 0; font-size: 11.5px; line-height: 1.35; color: var(--nx-mut); }
 html[data-tema] #nxPanel .nx-card { background: var(--nx-glass); border-color: var(--nx-bd); color: var(--nx-txt); }
 
 /* Compositor flotante: destello · separador · texto · micrófono · enviar */
@@ -353,16 +354,16 @@ html[data-tema][data-modo="claro"] #nxPanel .nx-core::before { display: none; }
 /* la música (y en móvil la guía) flotan por encima: mientras Nexa está abierta se apartan */
 html[data-tema] body.nx-open .ugm { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 @media (max-width: 899px) {
-  /* Móvil y tablet: pantalla completa bajo la cabecera real de Lurveta (--nx-top) y sobre el teclado (--nx-kb) */
+  /* Móvil y tablet: Nexa ocupa toda la pantalla con su propia cabecera; la de Lurveta, la navegación inferior y los
+     flotantes ajenos se ocultan mientras está abierta (Etapa 01.1). Sobre el teclado: --nx-kb. */
   html[data-tema] #nxPanel {
-    top: 0; bottom: var(--nx-kb, 0px); height: auto !important; border: 0; border-radius: 0; padding-top: max(env(safe-area-inset-top), var(--nx-top, 0px));
+    top: 0; bottom: var(--nx-kb, 0px); height: auto !important; border: 0; border-radius: 0; padding-top: env(safe-area-inset-top); z-index: 800;
     box-shadow: none; transform: translateY(14px); transition: transform .32s var(--lv-ease), opacity .22s, visibility .22s;
   }
   html[data-tema] #nxPanel.open { transform: none; }
   html[data-tema] #nxPanel::before { display: none !important; }
-  html[data-tema] body.nx-open #app-header { z-index: 701 !important; }
-  html[data-tema] #nxPanel.expanded { z-index: 800; padding-top: env(safe-area-inset-top); }
-  html[data-tema] body.nx-open #tut-fab { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  html[data-tema] #nxPanel #nxExpBtn { display: none; }   /* ya es pantalla completa: «expandir» sobra */
+  html[data-tema] body.nx-open :is(#app-header, #bottom-nav, #tut-fab, #nxFab, .ugm) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity .2s, visibility .2s; }
 }
 @media (max-width: 389px) {
   html[data-tema] #nxPanel .nx-hdr { gap: 5px; margin-inline: 8px; padding-inline: 9px 8px; }

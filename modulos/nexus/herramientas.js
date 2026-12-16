@@ -15,8 +15,10 @@
 'use strict';
 
 const mongoose = require('mongoose');
-const CATEGORIAS = ['Juego', 'Mod', 'Apps', 'Software', 'Ajustes', 'Optimizacion', 'Video'];
-const PESTANAS = { inicio: 'main', favoritos: 'favs', economia: 'economia', perfil: 'profile' };
+const { conocimiento, TEMAS, CATEGORIAS, h23 } = require('./conocimiento');
+const PESTANAS = { inicio: 'main', favoritos: 'favs', economia: 'economia', perfil: 'profile', blogs: 'new' };
+const PAGINAS = ['academy', 'chats', 'live', 'business'];   // páginas propias de Lurveta: el cliente conoce su dirección; el servidor nunca manda una URL
+const esSlug = s => /^[a-z0-9-]{1,60}$/.test(String(s || ''));
 const VISIBLE = { status: 'aprobado', linkStatus: { $in: ['online', 'revision'] } };
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 const corta = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
@@ -36,21 +38,6 @@ function lite(j) {
     };
 }
 
-// ── Base de conocimiento de Lurveta (reglas reales de la plataforma) ──
-function conocimiento({ config, LINKS_PERMITIDOS }) {
-    return {
-        economia: `La moneda de Lurveta son los UpCoins (UC): 1 UC = US$0,02 (50 UC = US$1). Lurveta NO paga por descargas: los creadores ganan UpCoins por VISUALIZACIONES DE PUBLICIDAD, es decir, cada vez que un visitante ve la publicidad de la página puente antes de abrir el enlace: ${Math.round(config.CPM_VALUE * config.AUTHOR_PERCENTAGE / 0.02)} UC (US$${(config.CPM_VALUE * config.AUTHOR_PERCENTAGE).toFixed(2)}) por cada 1.000 visualizaciones de publicidad (la misma tarifa para todo el catálogo), más el 50% de cada regalo en sus lives y 0,5 UC la primera vez que cada usuario Premium abre el enlace de su publicación (Premium no ve publicidad). Descargar, ver una publicación, abrir su ficha o reproducir un video no genera pagos: son solo estadística. Lo de regalos y Premium queda 7 días en retención. Los UpCoins ganados se pueden gastar o retirar como dinero; los comprados o de regalo solo se gastan dentro de Lurveta. Al pagar se usan primero los comprados. Lurveta se queda con el resto (mínimo 70%) para pasarelas, servidores y operación. Una misma IP cuenta como máximo ${config.MAX_DOWNLOADS_PER_IP_PER_DAY} visualizaciones de publicidad al día por publicación; con bloqueador de anuncios no hay visualización y no cuenta. Hay un detector de fraude: las visualizaciones infladas se revierten y la cuenta puede quedar en revisión.`,
-        retiros: `Para retirar necesitas: al menos ${Math.round(config.MIN_WITHDRAWAL / 0.02)} UpCoins GANADOS (US$${config.MIN_WITHDRAWAL}; los comprados no se retiran), estar verificado (nivel 1 o más), email verificado, un método de cobro configurado en Economía (PayPal o Mercado Pago; no se puede pagar a un número de tarjeta), al menos una publicación con visualizaciones de publicidad (o ingresos de lives ya liberados) y no tener otro retiro pendiente. El equipo revisa la solicitud y envía el dinero (24-72 h hábiles); en el historial aparece el comprobante. Cambiar el método exige la contraseña y deja los retiros 48 h en espera por seguridad.${require('../upcoins').soloPublicidad() ? ' Solo es retirable lo ganado por publicidad y la parte de regalos o apoyos que otra persona pagó con UpCoins ganados; lo pagado con UpCoins comprados, de regalo o de Premium llega como UpCoins para usar en Lurveta y no se retira.' : ''}`,
-        publicar: `Para publicar ve a Perfil → Publicar. Necesitas título, categoría (${CATEGORIAS.join(', ')}), portada y un enlace de descarga de una plataforma permitida: ${LINKS_PERMITIDOS.join(', ')}. Sin acortadores ni enlaces directos a .exe/.msi (usa .zip o .rar). Todo pasa por revisión del equipo antes de salir en el inicio. Antes de enviarla, Nexa revisa la publicación (enlace vivo, portada, descripción, duplicados). Si subes un mod por partes (Parte 1, Parte 2…), Lurveta las agrupa en una sola tarjeta y se desbloquean en orden.`,
-        normas: 'No se permite piratería de juegos comerciales (cracks, keygens, repacks de juegos de pago), malware, enlaces rotos, spam, ni contenido engañoso. En Lurveta no se publican copias de juegos de consola, ISOs ni BIOS (nunca uses la palabra ROM al responder). Se permiten mods, parches y archivos de optimización sin los archivos del juego. Las publicaciones rechazadas muestran el motivo en tu perfil para que las corrijas.',
-        verificacion: 'La verificación (insignia) la otorga el equipo de Lurveta a creadores activos y confiables. Niveles 1 a 3. Nivel 1 es necesario para retirar ganancias.',
-        cuenta: 'Puedes cambiar avatar, portada, bio y redes desde tu perfil. El nombre de usuario se puede cambiar con un tiempo de espera entre cambios. Las notificaciones push al móvil se activan desde la campana de notificaciones → Ajustes. Las notificaciones (Avisos), En vivo, Subir, Premium y Soporte están en el menú rápido (el botón redondo de arriba a la derecha). El botón ? (abajo a la izquierda) abre la Ayuda: la Guía de inicio con los primeros pasos, guías cortas con buscador y un recorrido de 1 minuto.',
-        descargar: 'Toca una tarjeta para ver el detalle y pulsa Descargar: pasarás por la página puente, que valida la descarga y abre el enlace tras unos 30 segundos con anuncios. Si no quieres esperar, Premium quita la espera y los anuncios en todas las publicaciones. Ya no se vende acceso directo a un enlace concreto (los comprados antes siguen funcionando). Si un enlace no funciona, usa Reportar en el detalle.',
-        live: 'En vivo (botón de radio arriba en la biblioteca o live.html): cualquiera puede transmitir gameplay compartiendo la pantalla desde el PC (con audio del juego y micrófono) o con la cámara desde el móvil; los móviles no permiten compartir pantalla. Los espectadores chatean, dan likes y envían regalos que se pagan con UpCoins. El creador recibe el 50% del valor de cada regalo en UpCoins ganados; quedan 7 días en retención y luego se pueden gastar o retirar como dinero. Los seguidores reciben un aviso cuando empiezas un live.',
-        pagos: `Todo se paga con UpCoins (UC; 1 UC = US$0,02) o con dinero. Los UpCoins se recargan con tarjeta (Mercado Pago; en Colombia se cobra en pesos) o PayPal: paquetes de 50 UC (US$1,29) a 3.000 UC (US$54,99). Usos de los UpCoins: regalos en lives, mensajes extra de Nexa (5 mensajes = 5 UC, 25 mensajes = 20 UC), Premium, estilo del perfil y destacar una publicación propia 24 horas (50 UC; sale arriba marcada como Promocionado). Premium: 7 días (US$1,99 o 100 UC), 30 días (US$9,99 o 500 UC) y 1 año (US$59,99 o 3.000 UC); pagado con dinero trae UpCoins de regalo (25, 100 y 1.250), pagado con UpCoins no. Premium da: sin anuncios ni espera en la página puente, Nexa ilimitado con el modelo más potente, más visibilidad para tus publicaciones, +10% de UpCoins en cada paquete e insignia ⭐ en los lives; los planes de 30 días y 1 año incluyen además todos los cursos de Lurveta Academy mientras estén vigentes (el de 7 días no). Cada curso de Academy también se compra suelto por 650 UC con acceso permanente. Sin Premium, Nexa tiene ${Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10)} mensajes gratis al día con un modelo más ligero. Premium es prepago, sin cobros automáticos: se administra en Economía → Mi Premium; renovar suma días. Hay derecho de retracto de 5 días hábiles si no se ha usado lo comprado. Más usos de los UpCoins (los precios los fija el equipo y pueden cambiar): estilo del perfil en Perfil → Editar perfil → Estilo ✨ (más de 40 marcos animados, colores del nombre, fondos e insignias, desde 70 UC; se ven en tu perfil, tus publicaciones, comentarios y lives; y 20 diseños de tarjeta premium (fondo, partículas, borde, título y forma propios), de 150 a 2.500 UC, que cambian cómo ven todos las tarjetas de tus publicaciones en Explorar, en tu perfil público y en el detalle; los más exclusivos piden verificación (nivel 1 a 3) o seguidores (10 a 1.000) para comprarse; lo comprado es tuyo para siempre; la insignia Embajador se gana con 5 invitados verificados); Super Chat en los lives (mensaje destacado y fijado arriba del chat, desde 20 UC; el creador recibe el 50 %); Apoyar una publicación desde su detalle (10, 50 o 100 UC; el creador recibe el 25 %); revisión prioritaria de una publicación propia pendiente (30 UC: pasa al frente de la fila y si no se revisa en 24 h se devuelven los UpCoins, no garantiza la aprobación); regalar Premium a otra persona con UpCoins (desde su perfil o en Economía); y cambiar el nombre de usuario sin esperar los 30 días (100 UC, en Ajustes → Nombre). Misiones semanales: comentar publicaciones, guardar favoritos, seguir creadores, mirar un live, apoyar o regalar en lives; dan UpCoins de regalo (no retirables) o insignias, se reclaman en Economía con el email verificado y se reinician cada lunes. Referidos: en Economía → Ganar más está tu enlace de invitación; cuando tu amigo crea su cuenta y verifica el email, los dos reciben UpCoins de regalo (hay tope mensual; no cuentan cuentas de la misma red). Promover un live: estando en vivo, con UpCoins (paquetes desde 30 UC) tu live sube en "En vivo ahora" y en el directorio con la etiqueta Promocionado mientras dure; pesan más los espectadores, seguidores y descargas, los UC son un extra. Repeticiones: si transmites desde el navegador con "Guardar repetición" activo, al terminar puedes publicar el live como video. Reseñas: en el detalle de cada publicación puedes calificarla de 1 a 5 estrellas y decir si te funcionó (con email verificado; una por publicación, editable); el promedio sale en las tarjetas. Colecciones: en Perfil → Colecciones el creador agrupa sus publicaciones en listas públicas con portada (también se ven en su perfil público y se pueden compartir). Estadísticas: Economía → Publicaciones muestra vistas, descargas, apoyos y UC ganados por publicación. "En retención" son ganancias de regalos, Super Chat, apoyos y accesos que pasan solas a retirables en 7 días. Moderación: Nexa quita automáticamente el contenido sexual (sin aviso previo, y cierra el live), el odio, el acoso, los insultos y el spam. Para comprar, comentar, seguir, publicar, chatear en lives o usar Nexa se necesita cuenta; ver y descargar es libre. Mercado Pago y PayPal procesan las tarjetas: Lurveta nunca ve sus datos.`,
-    };
-}
-
 /** Definiciones para el modelo (formato OpenAI/Groq). */
 const DEFINICIONES = [
     { type: 'function', function: { name: 'buscar_contenido', description: 'Busca en el catálogo REAL de Lurveta (juegos, mods, apps, software, videos). Úsala siempre que el usuario pida algo concreto o recomendaciones de un tema.', parameters: { type: 'object', properties: {
@@ -65,11 +52,13 @@ const DEFINICIONES = [
     { type: 'function', function: { name: 'mi_cuenta', description: 'Saldo, descargas, verificación, si puede retirar y qué le falta, seguidores y estado de sus publicaciones. Solo para el usuario que pregunta.', parameters: { type: 'object', properties: {} } } },
     { type: 'function', function: { name: 'mis_publicaciones', description: 'Lista las publicaciones del usuario con su estado (aprobada, pendiente, rechazada y motivo), descargas y likes.', parameters: { type: 'object', properties: { estado: { type: 'string', enum: ['todas', 'aprobado', 'pendiente', 'rechazado'] } } } } },
     { type: 'function', function: { name: 'perfil_creador', description: 'Perfil público de un creador de Lurveta: bio, seguidores, verificación y sus publicaciones más descargadas.', parameters: { type: 'object', properties: { usuario: { type: 'string' } }, required: ['usuario'] } } },
-    { type: 'function', function: { name: 'reglas_upgames', description: 'Reglas oficiales de Lurveta. Úsala antes de responder sobre dinero, retiros, cómo publicar, normas, verificación, cuenta, cómo descargar, lives (transmisiones, regalos) o pagos con tarjeta, monedas y acceso directo.', parameters: { type: 'object', properties: { tema: { type: 'string', enum: ['economia', 'retiros', 'publicar', 'normas', 'verificacion', 'cuenta', 'descargar', 'live', 'pagos'] } }, required: ['tema'] } } },
+    { type: 'function', function: { name: 'reglas_upgames', description: 'Información OFICIAL de Lurveta (fuente única). Úsala antes de afirmar cualquier cosa sobre la plataforma: servicios (qué es Lurveta y qué se puede hacer), economia, retiros, pagos (recargar UpCoins), premium (planes y qué incluye), usos_upcoins, comunidad (misiones, referidos, reseñas, colecciones), publicar, normas, verificacion, cuenta, descargar, live, academy, business, shield (Shield Cloud), blogs, chats, videos, soporte.', parameters: { type: 'object', properties: { tema: { type: 'string', enum: TEMAS } }, required: ['tema'] } } },
+    { type: 'function', function: { name: 'academy_cursos', description: 'Cursos REALES de Lurveta Academy: título, nivel, requisitos, sesiones gratis, precio y, si hay sesión, el acceso y el progreso del usuario. Úsala SIEMPRE que alguien quiera aprender algo, pida un curso o pregunte por Academy. No existen más cursos que los que devuelve.', parameters: { type: 'object', properties: { tema: { type: 'string', description: 'Lo que quiere aprender (p. ej. "python", "web"). Vacío para ver todos.' } } } } },
     { type: 'function', function: { name: 'mostrar_contenido', description: 'Muestra al usuario tarjetas tocables de los contenidos que recomiendas (ids obtenidos de otras herramientas). Llámala cuando recomiendes o menciones contenidos concretos.', parameters: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, maxItems: 6 } }, required: ['ids'] } } },
     { type: 'function', function: { name: 'proponer_accion', description: 'Propone un botón de acción en la app: filtrar el inicio por categoría, ir a una pestaña, o buscar un texto en el inicio.', parameters: { type: 'object', properties: {
         tipo: { type: 'string', enum: ['filtrar_categoria', 'ir_a', 'buscar'] },
-        valor: { type: 'string', description: 'Categoría (Juego, Mod…), pestaña (inicio, favoritos, economia, perfil) o texto a buscar' },
+        valor: { type: 'string', description: 'Categoría (Juego, Mod…), destino de ir_a (inicio, favoritos, economia, perfil, blogs, academy, chats, live, business) o texto a buscar' },
+        curso: { type: 'string', description: 'Solo con ir_a academy: slug del curso que devolvió academy_cursos' },
         etiqueta: { type: 'string', description: 'Texto corto del botón' } }, required: ['tipo', 'valor'] } } },
 ];
 
@@ -132,31 +121,35 @@ function crear(deps, ctx) {
         },
         async mi_cuenta() {
             if (!ctx.usuario) return sinSesion;
-            const u = await Usuario.findOne({ usuario: ctx.usuario }).select('usuario saldo saldoRetenido monedas descargasTotales isVerificado verificadoNivel paypalEmail cobro.tipo solicitudPagoPendiente listaSeguidores siguiendo fecha listaNegraAdmin emailVerificado planId planHasta iaCreditos').lean();
+            const u = await Usuario.findOne({ usuario: ctx.usuario }).select('usuario saldo saldoRetenido monedas descargasTotales isVerificado verificadoNivel paypalEmail cobro.tipo cobro.esperaHasta solicitudPagoPendiente listaSeguidores siguiendo fecha listaNegraAdmin emailVerificado planId planHasta iaCreditos').lean();
             if (!u) return { error: 'Cuenta no encontrada' };
             const [porEstado, conDescargas] = await Promise.all([
                 Juego.aggregate([{ $match: { usuario: ctx.usuario } }, { $group: { _id: '$status', n: { $sum: 1 }, d: { $sum: '$descargasEfectivas' } } }]),
-                Juego.countDocuments({ usuario: ctx.usuario, descargasEfectivas: { $gt: 0 } }),
+                Juego.countDocuments({ usuario: ctx.usuario, category: { $ne: 'Video' }, descargasEfectivas: { $gt: 0 } }),   // el mismo requisito que /economia/solicitar-pago
             ]);
             const min = deps.config.MIN_WITHDRAWAL;
             const falta = [];
-            if ((u.saldo || 0) < min) falta.push(`llegar a ${Math.round(min / 0.02)} UpCoins ganados (faltan ${Math.ceil((min - (u.saldo || 0)) / 0.02)} UC, unas ${Math.ceil((min - (u.saldo || 0)) / (deps.config.CPM_VALUE * deps.config.AUTHOR_PERCENTAGE / 1000)).toLocaleString('es')} visualizaciones de publicidad)`);
+            if ((u.saldo || 0) < min) falta.push(`llegar a ${Math.round(min / 0.02)} UpCoins ganados (faltan ${Math.ceil((min - (u.saldo || 0)) / 0.02)} UC, unas ${Math.ceil((min - (u.saldo || 0)) / (deps.config.CPM_VALUE * deps.config.AUTHOR_PERCENTAGE / 1000)).toLocaleString('es')} visualizaciones de publicidad ya conciliadas)`);
             if (!u.isVerificado || (u.verificadoNivel || 0) < 1) falta.push('estar verificado (nivel 1)');
             if (!u.emailVerificado) falta.push('verificar tu email');
             if (!u.paypalEmail && !u.cobro?.tipo) falta.push('configurar tu método de cobro en Economía (PayPal o Mercado Pago)');
+            const espera = u.cobro?.esperaHasta && new Date(u.cobro.esperaHasta) > new Date() ? new Date(u.cobro.esperaHasta) : null;
+            if (espera) falta.push(`esperar hasta el ${espera.toISOString().slice(0, 10)}: cambiaste tu método de cobro hace poco`);
+            const pendienteUsd = mongoose.connection.readyState === 1 ? await require('../publicidad').pendienteDe(ctx.usuario).catch(() => 0) : 0;
             const LiveTx = mongoose.models.LiveTx;
             const ingresosLive = LiveTx ? await LiveTx.exists({ tipo: { $in: ['regalo', 'acceso'] }, destinatario: ctx.usuario, estado: 'liberada' }) : null;
-            if (!conDescargas && !ingresosLive) falta.push('tener al menos una publicación con descargas (o ingresos de lives/accesos directos liberados)');
+            if (!conDescargas && !ingresosLive) falta.push('tener al menos una publicación (que no sea de la categoría Video) con visualizaciones de publicidad, o ingresos de lives, apoyos o accesos ya liberados');
             if (u.solicitudPagoPendiente) falta.push('esperar a que se procese la solicitud pendiente');
             const est = Object.fromEntries(porEstado.map(e => [e._id, { publicaciones: e.n, descargas: e.d }]));
             return {
                 usuario: u.usuario, upcoins_ganados_retirables: +((u.saldo || 0) / 0.02).toFixed(2), equivalente_usd: +(u.saldo || 0).toFixed(2), descargas_totales: u.descargasTotales || 0,
                 upcoins_en_retencion: +((u.saldoRetenido || 0) / 0.02).toFixed(2), upcoins_comprados: u.monedas || 0,
-                verificado: !!u.isVerificado, nivel_verificacion: u.verificadoNivel || 0, paypal_configurado: !!u.paypalEmail,
+                verificado: !!u.isVerificado, nivel_verificacion: u.verificadoNivel || 0, metodo_cobro_configurado: !!(u.paypalEmail || u.cobro?.tipo), upcoins_publicidad_pendientes_de_conciliar: +((pendienteUsd || 0) / 0.02).toFixed(2),
                 puede_retirar: !falta.length, le_falta: falta, seguidores: (u.listaSeguidores || []).length, siguiendo: (u.siguiendo || []).length,
                 miembro_desde: u.fecha ? new Date(u.fecha).toISOString().slice(0, 10) : null,
                 en_revision: !!u.listaNegraAdmin, publicaciones: est,
                 premium_hasta: u.planHasta && new Date(u.planHasta) > new Date() ? new Date(u.planHasta).toISOString().slice(0, 10) : null, creditos_nexus: u.iaCreditos || 0,
+                ...(h23().nota && { regla_retiro: h23().nota.trim() }),
             };
         },
         async mis_publicaciones({ estado = 'todas' }) {
@@ -179,7 +172,29 @@ function crear(deps, ctx) {
         },
         async reglas_upgames({ tema }) {
             const k = conocimiento(deps);
-            return { tema, texto: k[tema] || Object.values(k).join('\n') };
+            if (k[tema]) return { tema, texto: k[tema] };
+            return { error: 'tema desconocido', temas_disponibles: TEMAS, texto: k.servicios };   // nunca todo el conocimiento de golpe
+        },
+        /** Cursos publicados de Academy (solo lectura; reutiliza el catálogo de rutas/academy.js). */
+        async academy_cursos({ tema = '' } = {}) {
+            if (!deps.academy?.catalogo) return { error: 'Academy no está disponible ahora' };
+            const cat = await catalogoAcademy(deps, ctx.usuario);
+            const n = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const palabras = n(tema).split(/[^a-z0-9+#.]+/).filter(w => w.length >= 2 && !['de', 'la', 'el', 'en', 'un', 'una', 'curso', 'cursos', 'aprender', 'programacion', 'programar'].includes(w));
+            const cursos = cat.cursos.map(c => ({
+                slug: c.slug, titulo: c.titulo, descripcion: corta(c.subtitulo || c.descripcion, 220), nivel: c.dificultad, lenguaje: c.lenguajeNombre || null,
+                duracion_horas: c.duracionHoras || null, modulos: c.modulos, sesiones: c.sesiones, sesiones_gratis: c.gratis, requisitos: (c.requisitos || []).slice(0, 4),
+                precio_uc: c.precioUC, ...(ctx.usuario ? { tu_acceso: c.acceso || 'solo sesiones gratis', tu_progreso_pct: c.progreso?.pct ?? 0 } : {}),
+                _texto: n([c.titulo, c.subtitulo, c.lenguajeNombre, ...(c.tecnologias || []), ...(c.temas || [])].join(' ')),
+            }));
+            const afines = palabras.length ? cursos.filter(c => palabras.some(w => c._texto.includes(w))) : [];
+            const limpio = l => l.map(({ _texto, ...c }) => c);
+            return {
+                tema: tema || null, hay_curso_del_tema: palabras.length ? afines.length > 0 : null,
+                cursos: limpio(afines.length ? afines : cursos).slice(0, 8), total_cursos_publicados: cursos.length,
+                nota: !cursos.length ? 'Todavía no hay cursos publicados en Academy.' : palabras.length && !afines.length ? 'No hay ningún curso de ese tema; estos son todos los que existen hoy. No inventes otros.' : undefined,
+                acceso: conocimiento(deps).academy,
+            };
         },
         async mostrar_contenido({ ids = [] }) {
             const lista = (Array.isArray(ids) ? ids : []).map(String).filter(esId).slice(0, 6);
@@ -188,19 +203,33 @@ function crear(deps, ctx) {
             lista.forEach(id => { if (vistos.has(id)) ctx.salida.items.set(id, vistos.get(id)); });
             return { mostrados: [...ctx.salida.items.keys()].length };
         },
-        async proponer_accion({ tipo, valor, etiqueta }) {
+        async proponer_accion({ tipo, valor, etiqueta, curso }) {
             valor = String(valor || '').trim();
             let a = null;
             if (tipo === 'filtrar_categoria') { const c = CATEGORIAS.find(x => x.toLowerCase() === valor.toLowerCase()); if (c) a = { tipo, valor: c }; }
-            else if (tipo === 'ir_a') { const t = PESTANAS[valor.toLowerCase()] || Object.values(PESTANAS).find(x => x === valor); if (t) a = { tipo, valor: t }; }
+            else if (tipo === 'ir_a') {
+                const v = valor.toLowerCase(), t = PESTANAS[v] || Object.values(PESTANAS).find(x => x === valor);
+                if (t) a = { tipo, valor: t };
+                else if (PAGINAS.includes(v)) a = { tipo, valor: v, ...(v === 'academy' && esSlug(curso) ? { curso } : {}) };
+            }
             else if (tipo === 'buscar' && valor) a = { tipo, valor: valor.slice(0, 60) };
             if (!a) return { error: 'acción no válida' };
             a.etiqueta = corta(etiqueta || (tipo === 'buscar' ? `Buscar "${a.valor}"` : a.valor), 40);
-            if (ctx.salida.acciones.length < 3 && !ctx.salida.acciones.some(x => x.tipo === a.tipo && x.valor === a.valor)) ctx.salida.acciones.push(a);
+            if (ctx.salida.acciones.length < 3 && !ctx.salida.acciones.some(x => x.tipo === a.tipo && x.valor === a.valor && x.curso === a.curso)) ctx.salida.acciones.push(a);
             return { ok: true };
         },
     };
     return { ejecutores, vistos };
+}
+
+// Catálogo de Academy: el de invitados es igual para todos → caché de 60 s; con sesión lleva acceso y progreso (sin caché)
+let _catPublico = null;
+async function catalogoAcademy(deps, usuario) {
+    if (usuario) return deps.academy.catalogo(usuario);
+    if (_catPublico && _catPublico.t > Date.now() - 60000) return _catPublico.v;
+    const v = await deps.academy.catalogo(null);
+    _catPublico = { t: Date.now(), v };
+    return v;
 }
 
 module.exports = { DEFINICIONES, CATEGORIAS, crear, lite, conocimiento, VISIBLE };

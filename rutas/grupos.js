@@ -219,7 +219,7 @@ function registrar(app, deps) {
             const g = await new Grupo({ nombre, descripcion, reglas: limpio(req.body.reglas, 1500), avatar, tipo, adultos, etiquetas, dueno: req.usuario,
                 miembros: [{ u: req.usuario, rol: 'dueno', desde: ahora, leido: ahora, mayor: adultos ? ahora : null }], nMiembros: 1, codigo: nuevoCodigo(), creado: ahora, actividad: ahora }).save();
             await sistema(g, `@${req.usuario} creó ${tipo === 'comunidad' ? 'la comunidad' : 'el grupo'} «${nombre}»`);
-            CeroTolerancia.vigilarImagen({ imagen: avatar, usuario: req.usuario, donde: `foto del grupo «${nombre}»`, ref: String(g._id), req, ocultar: () => Grupo.updateOne({ _id: g._id }, { $set: { avatar: '' } }) });
+            CeroTolerancia.vigilarImagen({ imagen: avatar, usuario: req.usuario, donde: `foto del grupo «${nombre}»`, ref: String(g._id), req, clave: 'grupo-avatar', ocultar: () => Grupo.updateOne({ _id: g._id }, { $set: { avatar: '' } }) });
             ok(res, { grupo: vistaGrupo(g.toObject(), req.usuario) });
         } catch (e) { if (e.status) return err(res, e.status, e.message); logger.error(`grupos crear: ${e.message}`); err(res, 500, 'No se pudo crear el grupo'); }
     });
@@ -246,7 +246,7 @@ function registrar(app, deps) {
             if (bad) return err(res, bad.status, bad.error, { code: bad.code });
             if (req.body.avatar !== undefined) set.avatar = await subirAvatar(req.body.avatar);
             await Grupo.updateOne({ _id: g._id }, { $set: set });
-            if (set.avatar) CeroTolerancia.vigilarImagen({ imagen: set.avatar, usuario: req.usuario, donde: `foto del grupo «${set.nombre || g.nombre}»`, ref: String(g._id), req, ocultar: () => Grupo.updateOne({ _id: g._id }, { $set: { avatar: '' } }) });
+            if (set.avatar) CeroTolerancia.vigilarImagen({ imagen: set.avatar, usuario: req.usuario, donde: `foto del grupo «${set.nombre || g.nombre}»`, ref: String(g._id), req, clave: 'grupo-avatar', ocultar: () => Grupo.updateOne({ _id: g._id }, { $set: { avatar: '' } }) });
             const cambios = [set.nombre && 'el nombre', set.descripcion !== undefined && 'la descripción', set.reglas !== undefined && 'las reglas', set.avatar !== undefined && 'la foto', set.soloAdmins !== undefined && (set.soloAdmins ? 'el modo anuncios (solo admins escriben)' : 'que todos escriban'), set.adultos !== undefined && (set.adultos ? 'el modo +18' : 'quitar el +18'), set.tipo && `el tipo (${set.tipo})`].filter(Boolean);
             if (cambios.length) await sistema(g, `@${req.usuario} cambió ${cambios.join(', ')}`);
             const g2 = await Grupo.findById(g._id).lean();
@@ -402,7 +402,7 @@ function registrar(app, deps) {
             escribiendo.get(String(g._id))?.delete(req.usuario);
             await Grupo.updateOne({ _id: g._id }, { $set: { ultimo: { de: req.usuario, texto: texto.slice(0, 140), imagen: !!imagen, fecha: ahora, tipo: 'msg' }, actividad: ahora } });
             Grupo.updateOne({ _id: g._id, 'miembros.u': req.usuario }, { $set: { 'miembros.$.leido': ahora } }).catch(() => {});
-            CeroTolerancia.vigilarImagen({ imagen, usuario: req.usuario, donde: `grupo «${g.nombre}»`, ref: String(m._id), texto, req,
+            CeroTolerancia.vigilarImagen({ imagen, usuario: req.usuario, donde: `grupo «${g.nombre}»`, ref: String(m._id), texto, req, clave: 'grupo-mensaje',
                 ocultar: () => GMensaje.updateOne({ _id: m._id }, { $set: { borrado: true, borradoPor: 'NEXUS', texto: '', imagen: '', actualizado: new Date() } }) });
             // Solo las menciones y respuestas avisan al móvil (un grupo activo no debe llenar de notificaciones)
             if (menciones.length) push.alCrear(menciones.map(u => ({ destinatario: u, emisor: req.usuario, tipo: 'sistema', itemTitle: `@${req.usuario} en ${g.nombre}`, mensaje: texto || '📷 Foto' })));
@@ -477,7 +477,7 @@ function registrar(app, deps) {
             if (CeroTolerancia.MOTIVO[motivo]) {
                 // Reporte grave: incidente con la evidencia del mensaje (aunque luego lo borren) y aviso al admin de Lurveta
                 CeroTolerancia.incidente({ usuario: m.de, categoria: motivo, motivo: `Reportado por @${req.usuario}: ${CeroTolerancia.MOTIVO[motivo]}`, fuente: 'reporte de usuario', donde: `grupo «${g.nombre}»`, ref: String(m._id), texto: m.texto, imagen: m.imagen });
-                if (m.imagen) CeroTolerancia.vigilarImagen({ imagen: m.imagen, usuario: m.de, donde: `grupo «${g.nombre}» (reportado)`, ref: String(m._id), texto: m.texto,
+                if (m.imagen) CeroTolerancia.vigilarImagen({ imagen: m.imagen, usuario: m.de, donde: `grupo «${g.nombre}» (reportado)`, ref: String(m._id), texto: m.texto, clave: 'grupo-mensaje',
                     ocultar: () => GMensaje.updateOne({ _id: m._id }, { $set: { borrado: true, borradoPor: 'NEXUS', texto: '', imagen: '', actualizado: new Date() } }) });
             } else {
                 Moderacion.registrar({ tipo: 'chat', usuario: m.de, categoria: motivo, motivo: `Reporte en grupo «${g.nombre}» por @${req.usuario}`, fuente: 'reporte', texto: m.texto, ref: String(m._id), accion: 'reportado' });
@@ -497,6 +497,9 @@ function registrar(app, deps) {
         ok(res);
     });
 
+    // Re-análisis de imágenes que no se pudieron revisar en su momento (el avatar solo se quita si sigue siendo el mismo)
+    CeroTolerancia.alOcultar?.('grupo-avatar', (ref, img) => Grupo.updateOne({ _id: ref, avatar: img }, { $set: { avatar: '' } }));
+    CeroTolerancia.alOcultar?.('grupo-mensaje', ref => GMensaje.updateOne({ _id: ref }, { $set: { borrado: true, borradoPor: 'NEXUS', texto: '', imagen: '', actualizado: new Date() } }));
     return { Grupo, GMensaje };
 }
 

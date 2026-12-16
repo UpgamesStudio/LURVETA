@@ -172,14 +172,14 @@ app.get('/admin/moderacion', verificarAdmin, async (req, res) => {
     try {
         const filtro = {};
         if (['comentario', 'chat', 'publicacion', 'live'].includes(req.query.tipo)) filtro.tipo = req.query.tipo;
-        const [lista, resumen7, top] = await Promise.all([
-            Moderacion.recientes(parseInt(req.query.limit, 10) || 150, filtro), Moderacion.resumen(7),
+        const [lista, resumen7, pendientes, top] = await Promise.all([
+            Moderacion.recientes(parseInt(req.query.limit, 10) || 150, filtro), Moderacion.resumen(7), Moderacion.pendientes(50),
             Usuario.find({ strikesModeracion: { $gt: 0 } }).sort({ strikesModeracion: -1 }).limit(15).select('usuario strikesModeracion ultimoStrike listaNegraAdmin suspendido').lean(),
         ]);
-        res.json({ success: true, lista, resumen: resumen7, reincidentes: top, ia: llmEstadoModeracion() });
+        res.json({ success: true, lista, resumen: resumen7, reincidentes: top, pendientes, ia: llmEstadoModeracion() });
     } catch (e) { logger.error(`admin/moderacion: ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo cargar' }); }
 });
-const llmEstadoModeracion = () => ({ disponible: require('../modulos/nexus/llm').disponible() });
+const llmEstadoModeracion = () => { const l = require('../modulos/nexus/llm'), e = l.estado(); return { disponible: l.disponible(), modelosVision: e.modelosVision, fallosPorTipo: e.porTipo, ultimoError: e.ultimoError }; };
 
 // Invita y gana: enlace, recompensas y quiénes se unieron
 app.get('/referidos/mio', verificarToken, async (req, res) => {

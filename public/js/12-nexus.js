@@ -11,18 +11,54 @@ const NX_INICIOS = [
   ['Aprender', 'algo nuevo', 'Quiero aprender algo nuevo. ¿Qué me recomiendas?', '<path d="M12 6.5C10.3 5.2 7.5 4.6 3.5 5v13c4-.4 6.8.2 8.5 1.5 1.7-1.3 4.5-1.9 8.5-1.5V5c-4-.4-6.8.2-8.5 1.5zM12 6.5v13"/>'],
 ];
 const nxToken = () => { const t = LS.get('token'); return t && t !== 'null' && t.length > 20 ? t : ''; };
+// Aislamiento por sesión. Cada operación asíncrona (historial, borrado, envío, cuota) nace ligada a la sesión que la
+// inició: { epoca, token }. Sus peticiones llevan ESE token (nunca el que haya en ese momento), se cancelan si la
+// cuenta cambia y, al volver, no tocan el estado si la sesión ya es otra. Así nada iniciado en una cuenta puede leer,
+// mostrar ni borrar datos de otra.
+let _nxSesion = null, _nxEpoca = 0, _nxCorte = new AbortController();
+function nxAislar() {
+  const t = nxToken();
+  if (_nxSesion !== null && t !== _nxSesion) {
+    _nxEpoca++; _nxCorte.abort(); _nxCorte = new AbortController();   // cancela lo que siga en vuelo de la sesión anterior
+    _nxCarga = null; NX.msgs = []; NX.cargado = false; NX.enviando = false; NX.borrando = false;
+    // nada de la cuenta anterior queda a la vista: borrador, cuota, botones bloqueados y aviso de respuesta
+    const q = id => document.getElementById(id);
+    q('nxSend')?.removeAttribute('disabled'); q('nxNuevo')?.removeAttribute('disabled');
+    if (q('nxInput')) { q('nxInput').value = ''; q('nxInput').style.height = ''; }
+    if (q('nxCuota')) { q('nxCuota').hidden = true; q('nxCuota').innerHTML = ''; }
+    if (typeof _clearNxFabBadge === 'function') _clearNxFabBadge();
+  }
+  _nxSesion = t;
+  return _nxEpoca;
+}
+const nxSesion = () => ({ epoca: nxAislar(), token: nxToken() });
+const nxViva = s => nxAislar() === s.epoca && nxToken() === s.token;
+/** Petición de Nexa ligada a la sesión `s`. Lanza si la sesión ya cambió, antes de enviar o al recibir la respuesta. */
+async function nxFetch(s, ruta, ms, opts = {}) {
+  if (!nxViva(s)) throw new Error('nx-sesion');
+  const corte = _nxCorte, ctl = new AbortController(), tid = setTimeout(() => ctl.abort(), ms), cortar = () => ctl.abort();
+  corte.signal.addEventListener('abort', cortar);
+  const headers = { 'Content-Type':'application/json' }; if (s.token) headers.Authorization = `Bearer ${s.token}`;
+  try {
+    const r = await fetch(`${API_URL}${ruta}`, { ...opts, headers, signal: ctl.signal });
+    if (!nxViva(s)) throw new Error('nx-sesion');
+    return r;
+  } finally { clearTimeout(tid); corte.signal.removeEventListener('abort', cortar); }
+}
+
+// Para llamadas sueltas de otros módulos (eventos, perfil de gustos): el token del momento
 const nxHeaders = () => { const h = { 'Content-Type':'application/json' }; const t = nxToken(); if (t) h.Authorization = `Bearer ${t}`; return h; };
 
 const nxEsModal = () => innerWidth < 900 || nxExpanded;
 const nxMarcarModal = () => document.getElementById('nxPanel')?.setAttribute('aria-modal', nxEsModal());
-let _nxFoco = null;   // quién tenía el foco al abrir: lo recupera al cerrar
+let _nxFoco = null, _nxScroll = 0;   // foco y desplazamiento de la biblioteca al abrir: se restauran al cerrar   // quién tenía el foco al abrir: lo recupera al cerrar
 function nxToggle() {
   if (nxOpen) return nxClose();
   if (!ugPedirSesion('usar Nexa')) return;
-  nxOpen = true; _nxFoco = document.activeElement;
+  nxAislar();
+  nxOpen = true; _nxFoco = document.activeElement; _nxScroll = scrollY;
   nxCargarCuota();
-  const panel = document.getElementById('nxPanel'), cab = document.getElementById('app-header')?.getBoundingClientRect();
-  panel.style.setProperty('--nx-top', (cab && cab.height && cab.bottom > 0 ? Math.round(cab.bottom) + 8 : 0) + 'px');   // en móvil queda bajo la cabecera real de Lurveta
+  const panel = document.getElementById('nxPanel');
   panel.classList.add('open'); nxMarcarModal();
   document.body.style.overflow = innerWidth < 900 ? 'hidden' : '';   // en escritorio es una ventana flotante
   document.body.classList.add('nx-open');
@@ -32,11 +68,17 @@ function nxToggle() {
 function nxClose() {
   if (!nxOpen) return;
   nxOpen=false;
-  const panel = document.getElementById('nxPanel'), dentro = panel.contains(document.activeElement);
+  const panel = document.getElementById('nxPanel'), dentro = panel.contains(document.activeElement) || document.activeElement === document.body;   // en móvil el campo suelta el foco al enviar (teclado): body también cuenta
   panel.classList.remove('open');
   document.body.style.overflow = '';
   document.body.classList.remove('nx-open');
-  if (dentro && _nxFoco?.isConnected) _nxFoco.focus({ preventScroll:true });
+  if (Math.abs(scrollY - _nxScroll) > 1) scrollTo({ top: _nxScroll, behavior: 'instant' });   // la biblioteca queda donde estaba
+  const f = _nxFoco;
+  if (dentro && f?.isConnected) {
+    f.focus({ preventScroll:true });
+    // En móvil la barra reaparece con transición: en su primer instante aún no admite foco.
+    if (document.activeElement !== f) setTimeout(() => { const a = document.activeElement; if (!nxOpen && (!a || a === document.body || panel.contains(a))) f.focus({ preventScroll:true }); }, 60);
+  }
   _nxFoco = null;
 }
 function nxExpand() {
@@ -53,31 +95,44 @@ function nxExpand() {
 // La carga es una sola promesa: enviar y «Nuevo chat» la esperan, así una respuesta tardía no pisa mensajes nuevos.
 let _nxCarga = null;
 function nxCargar() {
+  const s = nxSesion();
   return _nxCarga ||= (async () => {
-    if (nxToken()) {
+    let ok = true;
+    if (s.token) {
       try {
-        const r = await fetchTimeout(`${API_URL}/nexus/historial`, 8000, { headers: nxHeaders() });
-        if (r.ok) NX.msgs = [...((await r.json()).historial || []).slice(-24), ...NX.msgs];   // lo anterior primero; lo recién escrito se conserva
-      } catch (_) {}
+        const r = await nxFetch(s, '/nexus/historial', 8000);
+        if (!r.ok) throw new Error('historial');
+        const hist = ((await r.json()).historial || []).slice(-24).map(m => m.rol === 'assistant' && m.texto ? { ...m, texto: m.texto.replace(/\bNEXUS\b|\bNexus\b/g, 'Nexa') } : m);   // respuestas guardadas antes del cambio de nombre
+        if (!nxViva(s)) return;   // llegó tarde: ya es otra sesión
+        NX.msgs = [...hist, ...(NX.enviando ? NX.msgs.slice(-1) : [])];   // el servidor manda; solo se conserva el mensaje que se está enviando
+      } catch (_) { ok = false; }
     } else NX.msgs = LS.getJSON('nx_hist_inv', []).slice(-20);
+    if (!nxViva(s)) return;   // ni el estado de carga ni el reintento de una sesión anterior tocan la actual
     NX.cargado = true;
+    if (!ok) _nxCarga = null;   // falló la primera petición: la próxima apertura o envío lo reintenta
     nxPintar(NX.enviando);
   })();
 }
 function nxGuardarLocal() { if (!nxToken()) LS.setJSON('nx_hist_inv', NX.msgs.slice(-20).map(m => ({ rol:m.rol, texto:m.texto, items:m.items||[], acciones:m.acciones||[] }))); }
 
 async function nxNuevaConversacion() {
+  const s = nxSesion();
   if (NX.enviando || NX.borrando) return;
-  if (nxToken()) {
+  if (s.token) {
     const btn = document.getElementById('nxNuevo');
     NX.borrando = true; if (btn) btn.disabled = true;
     try {
       await nxCargar();
-      const r = await fetchTimeout(`${API_URL}/nexus/historial`, 8000, { method:'DELETE', headers:nxHeaders() });
+      // Si la cuenta cambió mientras se esperaba el historial, nxFetch no llega a enviar el DELETE (y si lo enviara,
+      // llevaría el token de quien lo pidió, no el de la cuenta nueva).
+      const r = await nxFetch(s, '/nexus/historial', 8000, { method:'DELETE' });
       if (!r.ok) throw new Error('historial');
-    } catch (_) { toast('No se pudo empezar un chat nuevo. Inténtalo otra vez.'); return; }   // la conversación sigue como estaba
-    finally { NX.borrando = false; if (btn) btn.disabled = false; }
+    } catch (_) { if (nxViva(s)) toast('No se pudo empezar un chat nuevo. Inténtalo otra vez.'); return; }   // la conversación sigue como estaba
+    finally { if (nxViva(s)) { NX.borrando = false; if (btn) btn.disabled = false; } }   // el estado de otra sesión no se toca
+    if (!nxViva(s)) return;
+    _nxCarga = Promise.resolve();   // historial vacío confirmado por el servidor: no hace falta volver a pedirlo
   }
+  if (!nxViva(s)) return;
   NX.msgs = []; nxGuardarLocal();
   nxPintar();
 }
@@ -128,13 +183,16 @@ function nxPintar(pensando = false) {
   html += NX.msgs.map((m, i) => m.rol === 'user'
     ? `<div class="nx-msg nx-yo"><div class="nx-bub">${escH(m.texto).replace(/\n/g, '<br>')}</div></div>`
     : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">🪙 Más mensajes con UpCoins</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: Nexa ilimitado</button></div><div class="nx-upsell-pago"></div></div></div></div>`
-    : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
+    : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
   if (pensando) html += '<div class="nx-msg nx-ia"><div class="nx-bub nx-typing"><i></i><i></i><i></i></div></div>';
   box.innerHTML = html;
   // Primer mensaje: la bienvenida se contrae y se desvanece sobre la conversación (solo transform/opacity)
   // (va en .nx-body, fuera de la lista: si la respuesta llega enseguida, repintar no corta la salida)
-  if (hola) { hola.classList.add('nx-sale'); box.parentElement.append(hola); setTimeout(() => hola.remove(), 520); }
-  box.scrollTop = box.scrollHeight;
+  // un historial largo se muestra ya en su último mensaje: recorrerlo con desplazamiento suave tardaba segundos
+  const alFinal = () => box.scrollTo({ top: box.scrollHeight, behavior: box.scrollHeight - box.scrollTop > box.clientHeight * 3 ? 'instant' : 'auto' });
+  // al retirarse la bienvenida cambia el alto disponible: se vuelve a llevar al último mensaje
+  if (hola) { hola.classList.add('nx-sale'); box.parentElement.append(hola); setTimeout(() => { hola.remove(); alFinal(); }, 520); }
+  alFinal();
 }
 
 function nxContexto() {
@@ -148,32 +206,38 @@ function nxContexto() {
 
 async function nxEnviar(texto, extra) {
   texto = String(texto || '').trim().slice(0, 1500);
-  if (!texto || NX.enviando || NX.borrando) return;
+  const s = nxSesion();
+  if (!texto || NX.enviando || NX.borrando) return false;   // false: no se aceptó; quien llama conserva el texto escrito
   NX.enviando = true;
   const carga = nxCargar();   // invitado: ya quedó cargado; con sesión se espera antes de pedir la respuesta
   window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'nexus' }));
-  const historialInv = nxToken() ? undefined : NX.msgs.filter(m => !m.error).slice(-10).map(m => ({ rol:m.rol, texto:m.texto }));
+  const historialInv = s.token ? undefined : NX.msgs.filter(m => !m.error).slice(-10).map(m => ({ rol:m.rol, texto:m.texto }));
   NX.msgs.push({ rol:'user', texto });
   nxPintar(true);
   const input = document.getElementById('nxInput'), send = document.getElementById('nxSend');
   if (send) send.disabled = true;
   try {
     await carga;
-    const r = await fetchTimeout(`${API_URL}/nexus/chat`, 60000, { method:'POST', headers:nxHeaders(), body: JSON.stringify({ mensaje:texto, historial:historialInv, contexto:{ ...nxContexto(), ...(extra || {}) } }) });
+    if (!nxViva(s)) return true;
+    const r = await nxFetch(s, '/nexus/chat', 40000, { method:'POST', body: JSON.stringify({ mensaje:texto, historial:historialInv, contexto:{ ...nxContexto(), ...(extra || {}) } }) });
     const d = await r.json().catch(() => ({}));
+    if (!nxViva(s)) return true;   // respuesta de una sesión anterior: no se muestra en esta cuenta
     if (d.cuota) nxPintarCuota(d.cuota);
     if (r.status === 402 && d.code === 'IA_LIMITE') { NX.msgs.pop(); NX.msgs.push({ rol:'assistant', upsell:true, texto:d.error }); return; }
     if (!r.ok || !d.ok) throw new Error(d.error || 'Nexa no pudo responder ahora.');
-    NX.msgs.push({ rol:'assistant', texto:d.texto, items:d.items || [], acciones:d.acciones || [] });
+    NX.msgs.push({ rol:'assistant', texto:d.texto, items:d.items || [], acciones:d.acciones || [], limitada: !!d.limitada });
   } catch (e) {
-    NX.msgs.push({ rol:'assistant', error:true, texto: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : (e.message || 'Sin conexión. Inténtalo otra vez.') });
+    if (nxViva(s)) NX.msgs.push({ rol:'assistant', error:true, texto: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : (e.message || 'Sin conexión. Inténtalo otra vez.') });
   } finally {
-    NX.enviando = false;
-    if (send) send.disabled = false;
-    nxGuardarLocal();
-    nxPintar();
-    if (!nxOpen) _showNxFabBadge();
+    if (nxViva(s)) {   // el final de un envío de otra sesión no desbloquea ni repinta la actual
+      NX.enviando = false;
+      if (send) send.disabled = false;
+      nxGuardarLocal();
+      nxPintar();
+      if (!nxOpen) _showNxFabBadge();
+    }
   }
+  return true;
 }
 
 // ── Cuota de Nexa: mensajes gratis del día, créditos y Premium ──
@@ -184,8 +248,9 @@ function nxPintarCuota(c) {
     : `<span><b>${c.restantesHoy}</b> de ${c.gratisDia} mensajes gratis hoy${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}</span><button type="button" onclick="nxIrPremium()">Nexa Premium</button>`;
 }
 function nxCargarCuota() {
-  if (!nxToken()) return;
-  fetch(`${API_URL}/nexus/cuota`, { headers: nxHeaders() }).then(r => r.ok ? r.json() : null).then(d => d?.ok && nxPintarCuota(d)).catch(() => {});
+  const s = nxSesion();
+  if (!s.token) return;
+  nxFetch(s, '/nexus/cuota', 8000).then(r => r.ok ? r.json() : null).then(d => d?.ok && nxViva(s) && nxPintarCuota(d)).catch(() => {});
 }
 async function nxDesbloquear(btn) {
   const caja = btn.closest('.nx-upsell')?.querySelector('.nx-upsell-pago'); if (!caja) return;
@@ -219,7 +284,10 @@ function nxEjecutar(a) {
     render(filteredItems);
     nexusTrack('category', { categoria: a.valor });
   } else if (a.tipo === 'ir_a') {
-    if (['main', 'new', 'favs', 'economia', 'profile'].includes(a.valor)) switchTab(a.valor);
+    // Las páginas se resuelven aquí (lista fija): el servidor solo dice el destino, nunca una dirección
+    const pagina = { academy: './academy.html', chats: './chats.html', live: './live.html', business: './business.html' }[a.valor];
+    if (pagina) location.href = pagina + (a.valor === 'academy' && /^[a-z0-9-]{1,60}$/.test(a.curso || '') ? `?c=${a.curso}` : '');
+    else if (['main', 'new', 'favs', 'economia', 'profile'].includes(a.valor)) switchTab(a.valor);
   } else if (a.tipo === 'buscar') {
     if (currentTab !== 'main') switchTab('main');
     const b = document.getElementById('buscador');
@@ -231,11 +299,12 @@ function nxEjecutar(a) {
   const panel = document.getElementById('nxPanel'), box = document.getElementById('nxMsgs');
   const form = document.getElementById('nxForm'), input = document.getElementById('nxInput');
   if (!panel || !box || !form || !input) return;
-  form.addEventListener('submit', e => { e.preventDefault(); const t = input.value; input.value = ''; input.style.height = ''; nxEnviar(t); });
+  // El texto solo se borra si el envío se aceptó: con una respuesta en curso o un «Nuevo chat» a medias se conserva
+  form.addEventListener('submit', e => { e.preventDefault(); if (!input.value.trim() || NX.enviando || NX.borrando) return; const t = input.value; input.value = ''; input.style.height = ''; nxEnviar(t); });
   input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   input.addEventListener('input', () => { input.style.height = ''; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
   box.addEventListener('click', e => {
-    const sug = e.target.closest('[data-nx-sug]'); if (sug) return sug.dataset.nxSug ? nxEnviar(sug.dataset.nxSug) : (input.placeholder = 'Escribe tu duda…', input.focus());
+    const sug = e.target.closest('[data-nx-sug]'); if (sug) return sug.dataset.nxSug ? void nxEnviar(sug.dataset.nxSug) : (input.placeholder = 'Escribe tu duda…', input.focus());
     const card = e.target.closest('[data-nx-item]'); if (card) return nexusAbrirItem(card.dataset.nxItem);
     const act = e.target.closest('[data-nx-act]');
     if (act) { const m = NX.msgs[+act.closest('[data-nx-i]')?.dataset.nxI]; return nxEjecutar(m?.acciones?.[+act.dataset.nxAct]); }
@@ -255,10 +324,10 @@ function nxEjecutar(a) {
       try { rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); } catch (_) { apagar(); }
     });
   }
-  // Con Nexa abierto la barra inferior sigue visible: tocar otra pestaña lo cierra
+  // En escritorio la barra de navegación sigue visible con Nexa abierto: tocar otra pestaña lo cierra
   document.getElementById('bottom-nav')?.addEventListener('click', e => { if (nxOpen && e.target.closest('.nav-tab') && !e.target.closest('.nav-nexus')) nxClose(); }, true);
-  // En móvil la cabecera real de Lurveta queda visible sobre Nexa: usar sus controles la cierra
-  document.getElementById('app-header')?.addEventListener('click', () => { if (nxOpen && innerWidth < 900) nxClose(); }, true);
+  // Otra pestaña cambió de cuenta o cerró sesión: esta deja de mostrar la conversación anterior
+  window.addEventListener('storage', e => { if (e.key !== 'token') return; const antes = _nxEpoca; if (nxAislar() !== antes) { nxPintar(); if (nxOpen) nxToken() ? nxCargar() : nxClose(); } });
   // Teclado virtual: el panel termina donde empieza el teclado, así el compositor no queda tapado
   const vv = window.visualViewport;
   if (vv) { const kb = () => panel.style.setProperty('--nx-kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }

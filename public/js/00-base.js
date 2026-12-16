@@ -63,14 +63,15 @@ function ugUrlLogin(registro) {
   const aqui = (location.pathname === '/' ? './' : './public/' + archivo) + location.search.replace(/[^\w=&%.~+?-]/g, '');
   return `/login.html?volver=${encodeURIComponent(aqui)}${registro ? '&registro=1' : ''}`;
 }
+// La caja se llama .ugs-caja: con .ugl chocaba con el diálogo legal (lurveta-legal.css), que la dejaba en opacity:0 y solo se veía el velo.
 function ugPedirSesion(accion = 'interactuar') {
   if (ugSesion()) return true;
   let h = document.getElementById('ug-login-sheet');
   if (!h) {
     const st = document.createElement('style');
     st.textContent = `#ug-login-sheet{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
-#ug-login-sheet .ugl{width:min(440px,100%);background:#12141b;border:1px solid rgba(50,213,131,.25);border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));text-align:center;color:#e9ecf3;animation:uglUp .22s ease}
-@media(min-width:600px){#ug-login-sheet{align-items:center}#ug-login-sheet .ugl{border-radius:22px}}
+#ug-login-sheet .ugs-caja{width:min(440px,100%);background:#12141b;border:1px solid rgba(50,213,131,.25);border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));text-align:center;color:#e9ecf3;animation:uglUp .22s ease}
+@media(min-width:600px){#ug-login-sheet{align-items:center}#ug-login-sheet .ugs-caja{border-radius:22px}}
 @keyframes uglUp{from{transform:translateY(30px);opacity:0}}
 #ug-login-sheet .ic{font-size:2.2rem}#ug-login-sheet h3{margin:6px 0 4px;font-size:1.15rem}#ug-login-sheet p{margin:0 0 16px;color:#A3A8B6;font-size:.9rem;line-height:1.45}
 #ug-login-sheet a{display:block;padding:13px;border-radius:14px;font-weight:800;text-decoration:none;margin-top:8px;font-size:.95rem}
@@ -78,13 +79,24 @@ function ugPedirSesion(accion = 'interactuar') {
 #ug-login-sheet button{margin-top:10px;background:none;border:0;color:#8a90a0;font-size:.85rem;padding:6px 12px;cursor:pointer}`;
     document.head.appendChild(st);
     h = document.createElement('div'); h.id = 'ug-login-sheet'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-modal', 'true');
-    h.onclick = e => { if (e.target === h || e.target.dataset.cerrar !== undefined) h.remove(); };
+    h.setAttribute('aria-labelledby', 'ug-login-titulo');
+    // Cerrar devuelve el foco a quien lo abrió; Escape cancela y Tab no sale del diálogo
+    const cerrar = () => { h.remove(); const f = h._foco; h._foco = null; if (f?.isConnected) f.focus({ preventScroll: true }); };
+    h.onclick = e => { if (e.target === h || e.target.dataset.cerrar !== undefined) cerrar(); };
+    h.onkeydown = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); return cerrar(); }
+      if (e.key !== 'Tab') return;
+      const f = [...h.querySelectorAll('a,button')], i = f.indexOf(document.activeElement);
+      if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    };
   }
-  h.innerHTML = `<div class="ugl"><div class="ic">🎮</div><h3>Crea tu cuenta gratis para ${escH(accion)}</h3>
+  if (!h.isConnected) h._foco = document.activeElement;
+  h.innerHTML = `<div class="ugs-caja"><div class="ic">🎮</div><h3 id="ug-login-titulo">Crea tu cuenta gratis para ${escH(accion)}</h3>
     <p>Sin cuenta puedes ver y descargar todo. Con una cuenta además comentas, guardas favoritos, sigues creadores, chateas en los lives, publicas, ganas dinero y usas Nexa.</p>
     <a class="p" href="${ugUrlLogin(true)}">Crear cuenta gratis</a><a class="s" href="${ugUrlLogin(false)}">Ya tengo cuenta · Iniciar sesión</a>
     <button type="button" data-cerrar>Ahora no</button></div>`;
   document.body.appendChild(h);
+  h.querySelector('a.p').focus({ preventScroll: true });
   return false;
 }
 window.ugPedirSesion = ugPedirSesion;

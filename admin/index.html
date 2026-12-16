@@ -896,7 +896,7 @@ body::before{opacity:.45}body::after{display:none}
 <script src="../public/upgames-errores.js?v=20261202c"></script>
 <link rel="stylesheet" href="/public/lurveta-one.css?v=3">
 <script src="/public/lurveta-one.js?v=2"></script>
-<link rel="stylesheet" href="/public/lurveta-consistency.css?v=7">
+<link rel="stylesheet" href="/public/lurveta-consistency.css?v=8">
 <script defer src="/public/lurveta-consistency.js?v=8"></script>
 </head>
 <body data-lv-page="admin">
@@ -3025,12 +3025,15 @@ function rModer() {
   $('mdKpis').innerHTML = k('shield-checkmark', 'var(--g1)', num(sum()), 'Acciones · 7 días', MD.ia.disponible ? 'Nexa activo (reglas + IA + visión)' : '⚠️ Sin IA: solo reglas (falta GROQ_API_KEY)')
     + k('eye-off', 'var(--bad)', num(sum('sexual')), 'Contenido sexual', 'Se quita sin preguntar')
     + k('flame', 'var(--org)', num(sum('insulto') + sum('odio') + sum('acoso')), 'Insultos, odio y acoso', 'Comentarios y chat')
-    + k('mail-unread', 'var(--warn)', num(sum('spam')), 'Spam', 'Publicidad, estafas, enlaces');
+    + k('mail-unread', 'var(--warn)', num(sum('spam')), 'Spam', 'Publicidad, estafas, enlaces')
+    + (MD.pendientes?.total ? k('hourglass', 'var(--warn)', num(MD.pendientes.total), 'Sin analizar por la IA', MD.pendientes.manual ? `${num(MD.pendientes.manual)} necesitan revisión manual` : 'Se reintentan solas cada 5 min') : '');
+  const pe = MD.pendientes?.lista || [];
   const ac = { 'bloqueado-antes': ['t-warn', 'Bloqueado'], borrado: ['t-bad', 'Borrado'], rechazada: ['t-bad', 'Rechazada'], 'live cerrado': ['t-bad', 'Live cerrado'] };
   const ti = { comentario: '💬', chat: '🔴', publicacion: '📦', live: '📡' };
-  $('mdLista').innerHTML = MD.lista.length ? `<table class="tbl"><tr><th>Cuándo</th><th></th><th>Usuario</th><th>Categoría</th><th>Texto / motivo</th><th>Acción</th></tr>${MD.lista.map(x => `<tr>
+  const pendHtml = pe.length ? `<div class="card" style="margin-bottom:12px"><b>Pendiente de revisión (la IA no pudo analizarlo)</b><table class="tbl"><tr><th>Desde</th><th>Dónde</th><th>Usuario</th><th>Referencia</th><th>Intentos</th></tr>${pe.map(x => `<tr><td class="small muted">${fdate(x.fecha)}</td><td>${esc(x.donde || x.tipo)}</td><td><b>@${esc(x.usuario)}</b></td><td class="small">${esc(x.texto || '')} <span class="muted">${esc(x.ref)}</span>${/^https:\/\//.test(x.imagen || '') ? ` · <a href="${esc(x.imagen)}" target="_blank" rel="noopener noreferrer">ver imagen</a>` : ''}</td><td>${x.intentos}</td></tr>`).join('')}</table></div>` : '';
+  $('mdLista').innerHTML = pendHtml + (MD.lista.length ? `<table class="tbl"><tr><th>Cuándo</th><th></th><th>Usuario</th><th>Categoría</th><th>Texto / motivo</th><th>Acción</th></tr>${MD.lista.map(x => `<tr>
     <td class="small muted">${fdate(x.fecha)}</td><td>${ti[x.tipo] || ''}</td><td><b>@${esc(x.usuario)}</b></td><td>${esc(x.categoria)}<div class="small muted">${esc(x.fuente)}</div></td>
-    <td class="small" style="max-width:320px">${esc(x.texto)}<div class="muted">${esc(x.motivo)}</div></td><td><span class="tag ${(ac[x.accion] || ['', x.accion])[0]}">${esc((ac[x.accion] || ['', x.accion])[1])}</span></td></tr>`).join('')}</table>` : '<div class="empty" style="padding:24px">Nada que mostrar: la comunidad está tranquila ✨</div>';
+    <td class="small" style="max-width:320px">${esc(x.texto)}<div class="muted">${esc(x.motivo)}</div></td><td><span class="tag ${(ac[x.accion] || ['', x.accion])[0]}">${esc((ac[x.accion] || ['', x.accion])[1])}</span></td></tr>`).join('')}</table>` : '<div class="empty" style="padding:24px">Nada que mostrar: la comunidad está tranquila ✨</div>');
   $('mdTop').innerHTML = MD.reincidentes.length ? MD.reincidentes.map(u => `<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)"><span><b>@${esc(u.usuario)}</b>${u.listaNegraAdmin ? ' <span class="tag t-bad">lista negra</span>' : ''}${u.suspendido ? ' <span class="tag t-bad">suspendido</span>' : ''}<div class="small muted">último ${fdate(u.ultimoStrike)}</div></span><b style="color:var(--bad)">${num(u.strikesModeracion)} strikes</b></div>`).join('') : '<div class="empty" style="padding:20px">Sin reincidentes</div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest('#mdF .chip'); if (!b) return; document.querySelectorAll('#mdF .chip').forEach(c => c.classList.toggle('on', c === b)); mdF = b.dataset.f; loadModer(); });

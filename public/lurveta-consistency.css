@@ -31,10 +31,10 @@ html[data-lv-ui] body[data-lv-page="chats"] .side-hdr .brand{min-width:0;flex:1}
 html[data-lv-ui] body[data-lv-page="chats"] .side-hdr .brand-txt{min-width:0}
 html[data-lv-ui] body[data-lv-page="live"] .top .brand{min-width:0;flex:1}
 @media(max-width:420px){html[data-lv-ui] body[data-lv-page="live"] .top{gap:4px!important;padding-inline:6px!important}html[data-lv-ui] body[data-lv-page="live"] .top .coins-chip .lbl{display:none}html[data-lv-ui] body[data-lv-page="live"] .top .btn-live .txt{display:none}html[data-lv-ui] body[data-lv-page="chats"] .side-hdr{gap:4px!important;padding-inline:7px!important}}
-html[data-lv-ui] body[data-lv-page="blogs"] .hoja .caja,html[data-lv-ui] body[data-lv-page="chats"] .ov .modal,html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl{background:var(--lv-surface)!important;color:var(--lv-text)!important;border-color:var(--lv-border)!important;border-radius:var(--lv-radius)!important}
-html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl p{color:var(--lv-muted)!important}
-html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl .p{background:var(--lv-accent)!important;color:var(--lv-ink)!important}
-html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugl .s{color:var(--lv-text)!important;border-color:var(--lv-border)!important}
+html[data-lv-ui] body[data-lv-page="blogs"] .hoja .caja,html[data-lv-ui] body[data-lv-page="chats"] .ov .modal,html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugs-caja{background:var(--lv-surface)!important;color:var(--lv-text)!important;border-color:var(--lv-border)!important;border-radius:var(--lv-radius)!important}
+html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugs-caja p{color:var(--lv-muted)!important}
+html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugs-caja .p{background:var(--lv-accent)!important;color:var(--lv-ink)!important}
+html[data-lv-ui] body[data-lv-page="library"] #ug-login-sheet .ugs-caja .s{color:var(--lv-text)!important;border-color:var(--lv-border)!important}
 
 /* Shared desktop navigation, without reducing the working area of chats, Post Studio or live playback. */
 html[data-lv-ui] .lv-shell-rail{display:none}

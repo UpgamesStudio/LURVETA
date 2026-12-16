@@ -40,6 +40,29 @@ Todo el texto que ve la persona (interfaz, legales, Academy, Blogs, Economía/Pr
 
 Pendiente del propietario: la versión legal (`modulos/versionLegal.js`) no se subió, así que el cambio de nombre en los textos legales no fuerza una nueva aceptación.
 
+## Etapa 01.1 · Estabilización
+
+**Inteligencia.** El proveedor (Groq) retiró los modelos que Nexa tenía fijados: toda conversación gratis caía al respaldo. Ahora:
+
+- `modulos/nexus/llm.js`: cadenas de modelos configurables sin desplegar (`NEXA_MODELOS`, `NEXA_MODELOS_RAPIDOS`, listas separadas por comas). Si los configurados dejan de existir, se pregunta al proveedor cuáles hay (`descubrir`). Los fallos se clasifican (`autenticacion`, `modelo`, `limite`, `tiempo`, `vacia`, `herramienta`, `proveedor`) y un modelo retirado o saturado se deja en reposo en vez de reintentarse en cada mensaje.
+- `modulos/nexus/intencion.js`: clasifica la intención con señales ponderadas y el contexto de la conversación (no por una sola palabra).
+- `modulos/nexus/conocimiento.js`: única fuente de lo que Nexa sabe de Lurveta. Precios de Premium y de Academy se leen de su configuración real; Shield Cloud consta como proyecto futuro.
+- Herramienta `academy_cursos` (solo lectura, reutiliza el catálogo de Academy; progreso solo del usuario autenticado). En peticiones educativas el servidor consulta los cursos antes de llamar al modelo y añade el acceso a Academy.
+- `modoBasico` responde según la intención, avisa de la disponibilidad limitada (`limitada: true` en `/nexus/chat`) y nunca convierte una pregunta general en una búsqueda.
+- Plazos: 12 s por llamada, 24 s en total en el servidor, 40 s en el cliente. Máximo 3 rondas de herramientas.
+- Diagnóstico sin secretos ni textos: `GET /admin/nexus/briefing` → `sistema.nexa` (respuestas, % de respaldo y motivo, p50/p95), `fallosIAPorTipo`, `modelosIANoDisponibles`.
+
+**Interfaz.** En móvil Nexa ocupa toda la pantalla (se ocultan cabecera, barra inferior y flotantes; al cerrar se restauran junto con el desplazamiento). El diálogo de acceso (`ugPedirSesion`) usaba la clase `.ugl`, que `lurveta-legal.css` deja invisible: ahora es `.ugs-caja`, con foco atrapado, Escape y retorno del foco. Las conversaciones se aíslan por sesión (`nxAislar`): una respuesta tardía de otra cuenta se descarta.
+
+## Corrección del PR #84 (auditoría)
+
+- **Moderación de imágenes.** La cadena de visión vive en `modulos/nexus/llm.js` (`NEXA_MODELOS_VISION`, hoy `qwen/qwen3.8-27b`, el único del proveedor que acepta imágenes) y, si los configurados dejan de existir, se usan los que el proveedor anuncie **con entrada de imagen**. Cuando una imagen no se puede analizar (proveedor caído, sin cupo) no se da por revisada: va a `moderacion_pendientes`, se reintenta cada 5 minutos y, tras 12 intentos, queda para revisión manual (Admin → Moderación → «Pendiente de revisión»). Las políticas no cambian.
+- **Sesiones.** Cada operación de Nexa en el navegador (historial, cuota, envío, borrado, perfil) queda atada a la sesión que la inició (`nxSesion`/`nxFetch`/`nxViva` en `public/js/12-nexus.js`): usa siempre el token con el que empezó y, si la cuenta cambió, la respuesta se descarta y la petición se cancela. Al cambiar de cuenta se limpian conversación, borrador, cuota y estados de carga.
+- **Economía.** `modulos/nexus/conocimiento.js` lee porcentajes, paquetes, precios y límites del código que cobra y reparte (`reparto`, `live`, `extras`, `tienda`, `upcoins`). `h23()` separa lo vigente de lo anunciado: hasta el 15 de enero de 2027 Nexa dice «cambio anunciado que hoy todavía no rige»; desde ese día, «regla vigente», sin tocar código.
+- **Registros.** Del proveedor solo se guarda tipo de fallo, modelo, HTTP y un código corto validado (`codigoSeguro`); nunca el cuerpo del error. Una línea por tipo y modelo cada 5 minutos como máximo.
+- **Capacidad.** Cupo por modelo según las cabeceras del proveedor (reparto entre modelos, espera corta si cabe en el plazo, respaldo inmediato si no), cola por orden de llegada con `NEXA_CONCURRENCIA` (8) peticiones simultáneas, `Retry-After` respetado y sin cadenas de reintentos. Gratis y Premium esperan igual.
+
 ## Pruebas
 
 `node test/real/nexa.js` (navegador real, API simulada; `CAPTURAS=dir` guarda capturas). Corre en `.github/workflows/pruebas-reales.yml`.
+- `node test/nexa-inteligencia.test.js`: intención, las 10 preguntas de referencia en modo respaldo, fallos simulados del proveedor y conocimiento. Con `NEXA_EVAL_REAL=1` (y clave del proveedor) repite las 10 preguntas contra el modelo real, gratis y Premium; `NEXA_EVAL_PAUSA_MS` espacia las llamadas si la clave tiene poco cupo.

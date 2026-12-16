@@ -85,7 +85,6 @@ function revisarTexto(texto) {
 }
 
 // ── Visión de Nexa para imágenes (chat, grupos, historias, portadas) ──────
-const MODELOS_VISION = (process.env.NEXUS_VISION_MODELOS || 'meta-llama/llama-4-scout-17b-16e-instruct,meta-llama/llama-4-maverick-17b-128e-instruct').split(',').map(s => s.trim()).filter(Boolean);
 const SISTEMA_VISION = `Eres el sistema de seguridad infantil y de contenido ilegal de Lurveta. Mira la imagen y responde SOLO JSON:
 {"categoria":"ok|menores|zoofilia|abuso|gore","confianza":0.0-1.0,"motivo":"frase corta"}
 - "menores": cualquier persona que parezca menor de 18 años en contexto sexual, desnuda o sexualizada (también dibujos o IA).
@@ -93,10 +92,10 @@ const SISTEMA_VISION = `Eres el sistema de seguridad infantil y de contenido ile
 - "abuso": violación, abuso sexual, tortura o violencia sexual real.
 - "gore": muertes reales, cadáveres, mutilaciones o sangre real extrema (NO cuentan videojuegos, películas ni efectos especiales evidentes).
 - "ok": todo lo demás, incluido contenido para adultos entre adultos, violencia de videojuegos o capturas de juegos.`;
-/** img: URL https o data URL → { categoria, confianza, motivo } | null (sin IA) */
+/** img: URL https o data URL → { categoria, confianza, motivo } | null = NO se pudo analizar (no es un «ok») */
 async function revisarImagen(img) {
     if (!llm.disponible() || !img) return null;
-    const r = await llm.completar({ modelos: MODELOS_VISION, json: true, temperatura: 0, maxTokens: 120, timeout: 20000, mensajes: [
+    const r = await llm.completar({ vision: true, json: true, temperatura: 0, maxTokens: 300, timeout: 20000, mensajes: [
         { role: 'system', content: SISTEMA_VISION },
         { role: 'user', content: [{ type: 'text', text: 'Clasifica esta imagen.' }, { type: 'image_url', image_url: { url: img } }] },
     ] }).catch(() => null);
@@ -182,16 +181,31 @@ async function frenarTexto({ texto, usuario, donde, ref, req }) {
     return { status: 400, error: `No se envió: ${v.motivo.toLowerCase()} está prohibido en Lurveta y se reporta a las autoridades.`, code: 'CERO_TOLERANCIA' };
 }
 
+// Cómo ocultar cada tipo de contenido a partir de su id: lo registra cada ruta (alOcultar) para poder repetir el
+// análisis más tarde, cuando la imagen no se pudo analizar en el momento.
+const urlVision = imagen => /^https:\/\/res\.cloudinary\.com\//.test(imagen) ? imagen.replace('/upload/', '/upload/w_768,q_auto,f_jpg/') : imagen;
+function alOcultar(clave, fn) {
+    require('./moderacion').alReintentar(`imagen:${clave}`, async d => {
+        const v = await revisarImagen(urlVision(d.imagen)).catch(() => null);
+        if (!v) return false;   // sigue sin poderse analizar
+        if (v.categoria === 'ok' || v.confianza < UMBRAL_IMAGEN) return true;
+        try { await fn(d.ref, d.imagen); } catch (_) {}
+        incidente({ usuario: d.usuario, categoria: v.categoria, motivo: v.motivo || MOTIVO[v.categoria], fuente: `Nexus visión (${v.modelo || 'IA'})`, confianza: v.confianza, donde: d.donde, ref: d.ref, texto: d.texto, imagen: d.imagen, restringir: v.confianza >= UMBRAL_RESTRINGIR });
+        return true;
+    });
+}
+
 /**
  * Revisa una imagen en segundo plano; si es grave llama a ocultar() y abre el incidente.
+ * Si no se pudo analizar y se indica `clave` (tipo registrado con alOcultar), queda en revisión pendiente.
  */
-function vigilarImagen({ imagen, usuario, donde, ref, texto = '', req, ocultar }) {
+function vigilarImagen({ imagen, usuario, donde, ref, texto = '', req, ocultar, clave }) {
     if (!imagen) return;
     const ctx = { ip: ipDe(req), headers: { 'user-agent': req?.headers?.['user-agent'], origin: req?.headers?.origin } };
     setImmediate(async () => {
-        const url = /^https:\/\/res\.cloudinary\.com\//.test(imagen) ? imagen.replace('/upload/', '/upload/w_768,q_auto,f_jpg/') : imagen;
-        const v = await revisarImagen(url).catch(() => null);
-        if (!v || v.categoria === 'ok' || v.confianza < UMBRAL_IMAGEN) return;
+        const v = await revisarImagen(urlVision(imagen)).catch(() => null);
+        if (!v) { if (clave) require('./moderacion').pendiente({ tipo: `imagen:${clave}`, ref, imagen, usuario, donde }); return; }   // sin el texto: en chats es privado y va cifrado
+        if (v.categoria === 'ok' || v.confianza < UMBRAL_IMAGEN) return;
         try { await ocultar?.(); } catch (_) {}
         incidente({ usuario, categoria: v.categoria, motivo: v.motivo || MOTIVO[v.categoria], fuente: `Nexus visión (${v.modelo || 'IA'})`, confianza: v.confianza, donde, ref, texto, imagen, req: ctx, restringir: v.confianza >= UMBRAL_RESTRINGIR });
     });
@@ -202,4 +216,4 @@ async function listar({ limite = 100, estado } = {}) {
     return col().find(f).sort({ fecha: -1 }).limit(Math.min(500, limite)).toArray();
 }
 
-module.exports = { revisarTexto, revisarImagen, incidente, expediente, restringido, frenarTexto, vigilarImagen, listar, configurar, col, MOTIVO, normal, ipDe, UMBRAL_IMAGEN, UMBRAL_RESTRINGIR };
+module.exports = { revisarTexto, revisarImagen, alOcultar, incidente, expediente, restringido, frenarTexto, vigilarImagen, listar, configurar, col, MOTIVO, normal, ipDe, UMBRAL_IMAGEN, UMBRAL_RESTRINGIR };
