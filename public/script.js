@@ -54,7 +54,7 @@ const LS = {
 
 // ── INVITADOS ────────────────────────────────────────────
 // Ver, buscar y descargar es libre. Interactuar (comentar, favoritos, seguir, reportar,
-// publicar, comprar, chatear en lives y Nexus) pide una cuenta: se muestra una hoja
+// publicar, comprar, chatear en lives y Nexa) pide una cuenta: se muestra una hoja
 // que lleva al login y luego devuelve al usuario exactamente a donde estaba.
 const ugSesion = () => !!(LS.get('token') && LS.get('user_admin'));
 function ugUrlLogin(registro) {
@@ -81,7 +81,7 @@ function ugPedirSesion(accion = 'interactuar') {
     h.onclick = e => { if (e.target === h || e.target.dataset.cerrar !== undefined) h.remove(); };
   }
   h.innerHTML = `<div class="ugl"><div class="ic">🎮</div><h3>Crea tu cuenta gratis para ${escH(accion)}</h3>
-    <p>Sin cuenta puedes ver y descargar todo. Con una cuenta además comentas, guardas favoritos, sigues creadores, chateas en los lives, publicas, ganas dinero y usas NEXUS IA.</p>
+    <p>Sin cuenta puedes ver y descargar todo. Con una cuenta además comentas, guardas favoritos, sigues creadores, chateas en los lives, publicas, ganas dinero y usas Nexa.</p>
     <a class="p" href="${ugUrlLogin(true)}">Crear cuenta gratis</a><a class="s" href="${ugUrlLogin(false)}">Ya tengo cuenta · Iniciar sesión</a>
     <button type="button" data-cerrar>Ahora no</button></div>`;
   document.body.appendChild(h);
@@ -779,7 +779,7 @@ function render(list, reset=true) {
       const sh = document.createElement('div');
       sh.className = 'section-header';
       sh.innerHTML = window.UGUX?.personalizado?.()
-        ? `<span class="section-title">✦ Para ti</span><span class="section-count">Nexus lo ordena según tus gustos</span>`
+        ? `<span class="section-title">✦ Para ti</span><span class="section-count">Nexa lo ordena según tus gustos</span>`
         : `<span class="section-title">Todo el catálogo</span><span class="section-count">${list.length} publicaciones</span>`;
       frag.appendChild(sh);
     }
@@ -826,7 +826,7 @@ async function loadContent() {
     cachedUsers.forEach(u=>{ mapaUsuarios[u.usuario]=u.verificadoNivel||0; });
   }
 
-  // Nexus ordena el catálogo para este usuario (public/upgames-ranking.js vía upgames-ux.js)
+  // Nexa ordena el catálogo para este usuario (public/upgames-ranking.js vía upgames-ux.js)
   const nexusOrdena = l => (window.UGUX?.ordenar ? window.UGUX.ordenar(l) : l);
   const cachedItems = cacheGet(CACHE_KEY_ITEMS);
   if(cachedItems && cachedItems.length) {
@@ -901,7 +901,7 @@ document.getElementById('buscador').addEventListener('input', function(e) {
   clearTimeout(_searchTimer); _busqSeq++;
   _searchTimer = setTimeout(() => {
     const q = e.target.value.toLowerCase().trim();
-    // Nexus ya respondió a esta misma frase (upgames-nexus-plus.js): no pisar sus resultados
+    // Nexa ya respondió a esta misma frase (upgames-nexus-plus.js): no pisar sus resultados
     if (q && window.UG_NEXUS_Q === q) return;
     if(q) {
       const res = todosLosItems.filter(i=>
@@ -911,9 +911,9 @@ document.getElementById('buscador').addEventListener('input', function(e) {
         (i.category&&i.category.toLowerCase().includes(q)) ||
         (Array.isArray(i.tags)&&i.tags.some(t=>String(t).toLowerCase().includes(q))))
       );
-      // Frase sin coincidencias literales: Nexus la está interpretando, no mostrar "Sin resultados" mientras tanto
+      // Frase sin coincidencias literales: Nexa la está interpretando, no mostrar "Sin resultados" mientras tanto
       // Sin coincidencias en lo cargado: se espera al servidor antes de decir "Sin resultados"
-      // (con 3+ palabras Nexus la interpreta y tampoco se muestra el vacío)
+      // (con 3+ palabras Nexa la interpreta y tampoco se muestra el vacío)
       if (!res.length) { ugBuscarServidor(q, q.split(/\s+/).length < 3); return; }
       filteredItems = res;
       render(filteredItems);
@@ -943,7 +943,7 @@ async function ugBuscarServidor(q, vacioSiNada = false) {
     const actual = document.getElementById('buscador').value.toLowerCase().trim();
     if (n !== _busqSeq || actual !== q || !d?.success || window.UG_NEXUS_Q === q) return;
     const srv = Array.isArray(d.items) ? d.items : [];
-    if (!srv.length) { if (vacioSiNada) { filteredItems = []; render([]); window.UGM?.busqueda(q, 0); } return; }   // sin resultados: lo local (o Nexus)
+    if (!srv.length) { if (vacioSiNada) { filteredItems = []; render([]); window.UGM?.busqueda(q, 0); } return; }   // sin resultados: lo local (o Nexa)
     // Orden del servidor (relevancia), completando con los datos ya cargados de cada publicación
     const porId = new Map(todosLosItems.map(i => [i._id, i]));
     const vistos = new Set();
@@ -2125,7 +2125,7 @@ async function renderEconomia() {
       <div class="empty-state" style="padding:40px 20px">
         <ion-icon name="person-circle-outline"></ion-icon>
         <h3>Inicia sesión</h3>
-        <p>Con una cuenta ganas dinero con la publicidad que ven quienes abren lo que publicas (US$1,50 por cada 1.000 visualizaciones), recibes regalos en tus lives y ganas UpCoins (la moneda de Lurveta) que puedes gastar o retirar, y puedes hacerte Premium: sin anuncios y NEXUS ilimitado.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
+        <p>Con una cuenta ganas dinero con la publicidad que ven quienes abren lo que publicas (US$1,50 por cada 1.000 visualizaciones), recibes regalos en tus lives y ganas UpCoins (la moneda de Lurveta) que puedes gastar o retirar, y puedes hacerte Premium: sin anuncios y Nexa ilimitado.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
       </div>`;
     return;
   }
@@ -2515,7 +2515,7 @@ function pfpRender() {
   const ul = document.getElementById('pfp-check');
   if (ul) ul.innerHTML = items.map(([ok, txt], i) => `<li class="${ok ? 'ok' : i === 3 ? 'opc' : 'falta'}">${ok ? '✓' : i === 3 ? '○' : '•'} ${ugEsc(txt)}</li>`).join('');
 }
-// Plantillas de descripción por categoría (modulos/plantillas.js) y "Que NEXUS la escriba"
+// Plantillas de descripción por categoría (modulos/plantillas.js) y "Que Nexa la escriba"
 let _pfpPlantillas = null;
 // modo 'edit' = mismos botones dentro del modal Editar publicación
 const pfpIds = modo => modo === 'edit'
@@ -2535,22 +2535,22 @@ async function pfpNexusDescribe(modo) {
   const ta = document.getElementById(I.desc), b = document.getElementById(I.btn); if (!ta || !b) return;
   const title = (document.getElementById(I.title)?.value || '').trim();
   if (title.length < 3) return toast('✏️ Escribe primero el título');
-  const tk = LS.get('token'); if (!tk) return ugPedirSesion('usar NEXUS');
-  if (ta.value.trim() && !(await customConfirm({ icon: '✦', title: '¿Que NEXUS la escriba?', msg: 'NEXUS reemplazará lo que escribiste en la descripción.', okText: 'Continuar' }))) return;
+  const tk = LS.get('token'); if (!tk) return ugPedirSesion('usar Nexa');
+  if (ta.value.trim() && !(await customConfirm({ icon: '✦', title: '¿Que Nexa la escriba?', msg: 'Nexa reemplazará lo que escribiste en la descripción.', okText: 'Continuar' }))) return;
   const extras = pfLeerExtras(document.getElementById(I.extras));
   b.disabled = true; const txt = b.textContent; b.textContent = '✦ Escribiendo…';
   try {
     const r = await fetch(`${API_URL}/items/describir`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` },
       body: JSON.stringify({ title, category: document.getElementById(I.cat)?.value || 'Juego', extras }) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.success) return toast('⚠️ ' + (d.error || 'NEXUS no pudo escribirla ahora'));
+    if (!r.ok || !d.success) return toast('⚠️ ' + (d.error || 'Nexa no pudo escribirla ahora'));
     ta.value = d.descripcion; ta.dispatchEvent(new Event('input', { bubbles: true }));
     toast(d.fuente === 'nexus' ? '✦ Lista. Revísala y completa lo que diga "(complétalo)"' : '📋 Te dejamos la plantilla con lo que sabemos del título');
   } catch (_) { toast('⚠️ Error de conexión'); }
   finally { b.disabled = false; b.textContent = txt; }
 }
 
-// Los campos que llenan la nube o NEXUS cambian sin evento "input": se revisa cada 700 ms solo con el formulario abierto
+// Los campos que llenan la nube o Nexa cambian sin evento "input": se revisa cada 700 ms solo con el formulario abierto
 function pfpVigilar(on) { clearInterval(_pfpTimer); _pfpTimer = on ? setInterval(() => { if (!document.hidden) pfpRender(); }, 700) : null; if (on) { _pfpSnap = ''; pfpRender(); } }
 document.getElementById('pf-tab-publicar')?.addEventListener('input', () => pfpRender());
 
@@ -3060,7 +3060,7 @@ async function pfSubirVideo() {
   finally { btn.innerHTML='<ion-icon name="cloud-upload"></ion-icon> PUBLICAR VIDEO'; btn.disabled=false; }
 }
 
-// ── NEXUS: revisar la publicación antes de enviarla ──
+// ── Nexa: revisar la publicación antes de enviarla ──
 let _pfNx = null;   // { firma, res } — última revisión hecha
 function pfFormPublicacion() {
   const v = id => (document.getElementById(id)?.value || '').trim();
@@ -3069,16 +3069,16 @@ function pfFormPublicacion() {
 }
 async function pfRevisarConNexus(conIA) {
   const d = pfFormPublicacion(), out = document.getElementById('pf-nexus-res'), btn = document.getElementById('pf-nexus-btn');
-  if (!d.title || !d.link) { if (conIA) toast('✦ Escribe al menos el título y el enlace para que Nexus lo revise'); return null; }
+  if (!d.title || !d.link) { if (conIA) toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise'); return null; }
   const token = LS.get('token'); if (!token) return null;
   if (conIA && out) {
-    out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexus está revisando tu publicación…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
+    out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tu publicación…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
     if (btn) btn.disabled = true;
   }
   try {
     const r = await fetch(`${PF_API}/items/precheck`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...d, ia: !!conIA }) });
     const res = await r.json().catch(() => ({}));
-    if (!r.ok || !res.success) { if (out && conIA) out.innerHTML = `<div class="pf-nx-res warn">${ugEsc(res.error || 'Nexus no pudo revisar ahora. Puedes publicar igualmente.')}</div>`; return null; }
+    if (!r.ok || !res.success) { if (out && conIA) out.innerHTML = `<div class="pf-nx-res warn">${ugEsc(res.error || 'Nexa no pudo revisar ahora. Puedes publicar igualmente.')}</div>`; return null; }
     _pfNx = { firma: [d.title, d.link, d.image, d.description.length].join('|'), res };
     if (out) pfPintarNexus(res, out);
     return res;
@@ -3092,8 +3092,8 @@ function pfPintarNexus(r, out) {
     <div class="pf-nx-h"><span class="pf-nexus-ic">✦</span><b>${r.problemas ? `${r.problemas} problema(s) por corregir` : r.avisos ? 'Casi lista: revisa los avisos' : '¡Lista para publicar!'}</b></div>
     <p>${ugEsc(r.resumen || '')}</p>
     <ul>${hechos.map(h => `<li class="${h.tipo}"><span>${ic[h.tipo] || '•'}</span>${ugEsc(h.texto)}</li>`).join('')}</ul>
-    ${(r.sugerencias || []).length ? `<div class="pf-nx-sug"><b>Sugerencias de Nexus</b>${r.sugerencias.slice(0, 4).map(x => `<div>💡 ${ugEsc(x)}</div>`).join('')}</div>` : ''}
-    <small class="pf-nx-src">${r.fuente ? 'Analizado por ' + ugEsc(r.fuente) : 'Comprobaciones automáticas de Nexus'}</small>
+    ${(r.sugerencias || []).length ? `<div class="pf-nx-sug"><b>Sugerencias de Nexa</b>${r.sugerencias.slice(0, 4).map(x => `<div>💡 ${ugEsc(x)}</div>`).join('')}</div>` : ''}
+    <small class="pf-nx-src">${r.fuente ? 'Analizado por ' + ugEsc(r.fuente) : 'Comprobaciones automáticas de Nexa'}</small>
   </div>`;
 }
 
@@ -3157,17 +3157,17 @@ async function pfSubirJuego() {
   if(!token) { toast('⚠️ Tu sesión expiró. Vuelve a entrar.'); setTimeout(() => { location.href='../login.html'; }, 1200); return; }
 
   const btn = document.getElementById('pf-subirBtn');
-  // Nexus revisa rápido (sin IA) antes de enviar, salvo que ya lo hayas revisado con estos datos
+  // Nexa revisa rápido (sin IA) antes de enviar, salvo que ya lo hayas revisado con estos datos
   const firma = [titulo, link, imagen, desc.length].join('|');
   let rev = _pfNx && _pfNx.firma === firma ? _pfNx.res : null;
   if(!rev) {
-    btn.innerHTML = '<span class="pf-nexus-ic">✦</span> Nexus está revisando…'; btn.disabled = true;
+    btn.innerHTML = '<span class="pf-nexus-ic">✦</span> Nexa está revisando…'; btn.disabled = true;
     rev = await pfRevisarConNexus(false);
     btn.innerHTML = '<ion-icon name="cloud-upload"></ion-icon> ENVIAR A REVISIÓN'; btn.disabled = false;
   }
   if(rev && rev.problemas > 0) {
     const lista = rev.hechos.filter(h => h.tipo === 'bad').map(h => '• ' + h.texto).join('\n');
-    if(!(await customConfirm({ icon: '✦', title: `Nexus encontró ${rev.problemas} problema(s)`, msg: `Podrían hacer que rechacen tu publicación:\n\n${lista}\n\n¿Publicar igualmente?`, okText: 'Publicar igual', okDanger: true }))) return;
+    if(!(await customConfirm({ icon: '✦', title: `Nexa encontró ${rev.problemas} problema(s)`, msg: `Podrían hacer que rechacen tu publicación:\n\n${lista}\n\n¿Publicar igualmente?`, okText: 'Publicar igual', okDanger: true }))) return;
   }
   btn.textContent = 'Enviando...'; btn.disabled = true;
   try {
@@ -3323,7 +3323,7 @@ function pfOpenPostSheet(i) {
   const img = item.image && !UG_VIDEO_RE.test(item.image) ? cldOpt(item.image, 'c_fill,g_auto,w_900,h_506,q_auto,f_auto') : '';
   const m = item.nexusMentor;
   const mentorHTML = m && (m.analisis || (m.mejoras || []).length) ? `<div class="pf2-nexus">
-      <div class="pf2-nexus-h"><span class="pf2-nexus-ic">✦</span><b>Consejos de Nexus</b>${m.puntuacion != null ? `<span class="pf2-nexus-score">${ugEsc(Number(m.puntuacion).toFixed(1))}/10</span>` : ''}</div>
+      <div class="pf2-nexus-h"><span class="pf2-nexus-ic">✦</span><b>Consejos de Nexa</b>${m.puntuacion != null ? `<span class="pf2-nexus-score">${ugEsc(Number(m.puntuacion).toFixed(1))}/10</span>` : ''}</div>
       ${m.analisis ? `<p>${ugEsc(String(m.analisis).slice(0, 400))}</p>` : ''}
       ${(m.mejoras || []).length ? `<ul>${m.mejoras.slice(0, 4).map(x => `<li>${ugEsc(x)}</li>`).join('')}</ul>` : ''}
       ${(m.alertas || []).length ? `<div class="pf2-nexus-alert">⚠️ ${ugEsc(m.alertas.slice(0, 2).join(' · '))}</div>` : ''}
@@ -3349,7 +3349,7 @@ function pfOpenPostSheet(i) {
         </div>
         ${isRejected ? `<div class="pf2-rechazo"><b>Motivo del rechazo:</b> ${ugEsc(item.motivoRechazo || 'No cumple las normas de publicación.')}<br><small>Corrígelo con Editar o publícalo de nuevo.</small></div>` : ''}
         ${mentorHTML}
-        <button type="button" class="pf2-btn pf2-btn-nexus" onclick="pfClosePostSheet();nexusPreguntar(${ugEsc(JSON.stringify(`¿Cómo puedo mejorar mi publicación "${item.title}" para conseguir más descargas?`))})"><span class="pf2-nexus-ic">✦</span> Pedir consejo a Nexus</button>
+        <button type="button" class="pf2-btn pf2-btn-nexus" onclick="pfClosePostSheet();nexusPreguntar(${ugEsc(JSON.stringify(`¿Cómo puedo mejorar mi publicación "${item.title}" para conseguir más descargas?`))})"><span class="pf2-nexus-ic">✦</span> Pedir consejo a Nexa</button>
         ${isPending ? `<div class="pf2-destacar" id="pf2-prioridad">${item.prioridadDesde
           ? `<span>⚡ <b>Revisión prioritaria activa</b>: va primera en la fila${item.prioridadReembolso ? ' (te devolvimos los UpCoins por la espera)' : ''}</span>`
           : `<span>⚡ <b>Revisión prioritaria</b>: pasa al frente de la fila por 🪙 <b data-ugx-precio="prioridad">30</b> UC. Si no se revisa en 24 h, te devolvemos los UpCoins.</span><button type="button" class="pf2-btn" onclick="UGX.prioridad('${item._id}', this)">Priorizar</button>`}</div>` : ''}
@@ -3368,7 +3368,7 @@ function pfOpenPostSheet(i) {
 }
 // Destacar una publicación propia con UpCoins (sale arriba marcada como "Promocionado")
 // Promocionar con UpCoins: el creador elige los días y cuánto invertir (niveles rápidos o una
-// cantidad libre). Más UpCoins por día = más peso en el feed de Nexus (30 % → hasta 85 %), con
+// cantidad libre). Más UpCoins por día = más peso en el feed de Nexa (30 % → hasta 85 %), con
 // toda su fuerza para quienes les gusta ese tipo de contenido (public/upgames-ranking.js).
 async function pfDestacar(id) {
   const caja = document.getElementById('pf2-destacar-pago'); if (!caja) return;
@@ -3385,12 +3385,12 @@ async function pfDestacar(id) {
       <div class="ugx-promo-h"><b>🚀 Promocionar</b><small>${activo ? 'Se suma a la promoción que ya tiene.' : 'Sale marcada como "Promocionado".'}</small></div>
       <div class="ugx-promo-lbl">Duración</div>
       <div class="ugx-promo-chips">${R.PROMO_DIAS.map(d => `<button type="button" class="${d === dias ? 'on' : ''}" data-dias="${d}">${d} día${d > 1 ? 's' : ''}</button>`).join('')}</div>
-      <div class="ugx-promo-lbl">Inversión · cuánto pesa la promoción en el feed de Nexus</div>
+      <div class="ugx-promo-lbl">Inversión · cuánto pesa la promoción en el feed de Nexa</div>
       <div class="ugx-promo-niv">${R.PROMO_NIVELES.map(x => `<button type="button" class="${libre == null && x.id === nivel ? 'on' : ''}" data-nivel="${x.id}"><b>${x.nombre}</b><span>${Math.round(x.peso * 100)} %</span><small>🪙 ${fmt(R.precioPromo(dias, x.id))}</small></button>`).join('')}</div>
       <label class="ugx-promo-libre ${libre != null ? 'on' : ''}"><span>Otra cantidad</span><input type="number" inputmode="numeric" min="${min}" step="50" placeholder="Desde ${fmt(min)} UC" value="${libre != null ? libre : ''}"><b>UC</b></label>
       <div class="ugx-promo-medidor" aria-hidden="true"><i style="width:${Math.round(peso / R.PROMO_PESO_MAX * 100)}%"></i></div>
       <p class="ugx-promo-res">${valido ? `Peso de la promoción: <b>${Math.round(peso * 100)} %</b> de su posición${peso >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(min)} UC para ${dias} día${dias > 1 ? 's' : ''}.`}</p>
-      <p class="ugx-promo-nota">🎯 Nexus la muestra a todos, pero con toda su fuerza a quienes ya eligieron contenido parecido (mismo juego o género, p. ej. carreras). El resto de la posición la gana tu publicación con sus reseñas, me gusta, guardados y descargas.</p>
+      <p class="ugx-promo-nota">🎯 Nexa la muestra a todos, pero con toda su fuerza a quienes ya eligieron contenido parecido (mismo juego o género, p. ej. carreras). El resto de la posición la gana tu publicación con sus reseñas, me gusta, guardados y descargas.</p>
       <button type="button" class="pf2-btn pf2-btn-primary ugx-promo-ir" ${valido ? '' : 'disabled'}>Continuar · 🪙 ${Number(m || 0).toLocaleString('es-CO')} UC · ${dias} día${dias > 1 ? 's' : ''}</button>
     </div>`;
     caja.querySelectorAll('[data-dias]').forEach(b => b.onclick = () => { dias = +b.dataset.dias; pintar(); });
@@ -3619,14 +3619,14 @@ function pfFormEdicion() {
 }
 async function pfRevisarEdicionConNexus() {
   const d = pfFormEdicion(), out = document.getElementById('pf-edit-nexus-res'), btn = document.getElementById('pf-edit-nexus-btn');
-  if (!d.title || !d.link) return toast('✦ Escribe al menos el título y el enlace para que Nexus lo revise');
+  if (!d.title || !d.link) return toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise');
   const token = LS.get('token'); if (!token) return;
-  out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexus está revisando tus cambios…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
+  out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tus cambios…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
   if (btn) btn.disabled = true;
   try {
     const r = await fetch(`${PF_API}/items/precheck`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...d, ia: true, editId: pfCurrentEditId }) });
     const res = await r.json().catch(() => ({}));
-    if (!r.ok || !res.success) { out.innerHTML = `<div class="pf-nx-res warn">${ugEsc(res.error || 'Nexus no pudo revisar ahora. Puedes guardar igualmente.')}</div>`; return; }
+    if (!r.ok || !res.success) { out.innerHTML = `<div class="pf-nx-res warn">${ugEsc(res.error || 'Nexa no pudo revisar ahora. Puedes guardar igualmente.')}</div>`; return; }
     pfPintarNexus(res, out);
   } catch (_) { out.innerHTML = '<div class="pf-nx-res warn">Error de conexión</div>'; }
   finally { if (btn) btn.disabled = false; }
@@ -5019,7 +5019,7 @@ document.addEventListener('keydown', e => {
 })();
 // ── NEXA · IA de Lurveta (nativa) ────────────────────────
 // El nombre público es Nexa; los identificadores (nx*, /nexus/*, nx_hist_inv) se conservan.
-// Nexus vive en el backend de Lurveta (/nexus/*): misma base de datos y
+// Nexa vive en el backend de Lurveta (/nexus/*): misma base de datos y
 // servidor. Aquí solo está el chat: mensajes, tarjetas tocables y botones.
 let nxOpen=false, nxExpanded=false;
 const NX = { cargado:false, enviando:false, msgs:[] };   // msgs: [{rol, texto, items, acciones}]
@@ -5101,7 +5101,7 @@ async function nxNuevaConversacion() {
   nxPintar();
 }
 
-// Texto de Nexus → HTML seguro (negritas, listas y saltos de línea)
+// Texto de Nexa → HTML seguro (negritas, listas y saltos de línea)
 function nxFormato(t) {
   const lineas = escH(t).split('\n');
   let html = '', enLista = false;
@@ -5195,7 +5195,7 @@ async function nxEnviar(texto, extra) {
   }
 }
 
-// ── Cuota de NEXUS: mensajes gratis del día, créditos y Premium ──
+// ── Cuota de Nexa: mensajes gratis del día, créditos y Premium ──
 function nxPintarCuota(c) {
   const el = document.getElementById('nxCuota'); if (!el || !c) return;
   el.hidden = false; el.classList.toggle('prem', !!c.premium);
@@ -5274,7 +5274,7 @@ function nxEjecutar(a) {
       try { rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); } catch (_) { apagar(); }
     });
   }
-  // Con Nexus abierto la barra inferior sigue visible: tocar otra pestaña lo cierra
+  // Con Nexa abierto la barra inferior sigue visible: tocar otra pestaña lo cierra
   document.getElementById('bottom-nav')?.addEventListener('click', e => { if (nxOpen && e.target.closest('.nav-tab') && !e.target.closest('.nav-nexus')) nxClose(); }, true);
   // En móvil la cabecera real de Lurveta queda visible sobre Nexa: usar sus controles la cierra
   document.getElementById('app-header')?.addEventListener('click', () => { if (nxOpen && innerWidth < 900) nxClose(); }, true);
@@ -5295,7 +5295,7 @@ function nxEjecutar(a) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nxOpen) nxClose(); });
 })();
 
-// Abre Nexus y le hace una pregunta en nombre del usuario (botones "Pregúntale a Nexa")
+// Abre Nexa y le hace una pregunta en nombre del usuario (botones "Pregúntale a Nexa")
 async function nexusPreguntar(texto) {
   if (!ugPedirSesion('preguntarle a Nexa')) return;
   const itemId = document.getElementById('detail-sheet')?.classList.contains('open') ? _viewItemId : null;
@@ -5306,7 +5306,7 @@ async function nexusPreguntar(texto) {
 }
 window.nexusPreguntar = nexusPreguntar;
 
-// Punto verde en el botón de Nexus cuando responde con el panel cerrado
+// Punto verde en el botón de Nexa cuando responde con el panel cerrado
 let _nxFabBadgeEl = null;
 function _showNxFabBadge() {
   const fab = document.querySelector('.nav-nexus') || document.getElementById('nxFab');
@@ -5335,9 +5335,9 @@ const TUT_STEPS = [
   { sel: '#lv-search-toggle', title: '🔍 Busca lo que quieras', body: 'Escribe el nombre de un juego, mod, app o creador: los resultados aparecen mientras escribes.' },
   { sel: '#lv-search-toggle', title: '🏷️ Filtra por categoría', body: 'Abre el buscador para descubrir juegos, mods, apps, software y videos.' },
   { sel: '.game-tile', title: '📦 Abre una publicación', body: 'Toca una tarjeta para ver su detalle: portada, descripción, comentarios y el botón para <strong>descargar</strong>.' },
-  { sel: '#hdr-uc, #lv-services-toggle', title: '🪙 Tus UpCoins', body: 'La moneda de Lurveta. Tócala para recargar y úsala en lives, NEXUS, Premium y el estilo de tu perfil. Si aún no tienes cuenta, entra desde Perfil.' },
+  { sel: '#hdr-uc, #lv-services-toggle', title: '🪙 Tus UpCoins', body: 'La moneda de Lurveta. Tócala para recargar y úsala en lives, Nexa, Premium y el estilo de tu perfil. Si aún no tienes cuenta, entra desde Perfil.' },
   { sel: '#bottom-nav', title: '🧭 Navegación', body: '<strong>Inicio</strong>, <strong>Videos</strong>, <strong>Nexa</strong> (tu asistente de IA), <strong>Blogs</strong> (publicaciones de la comunidad) y tu <strong>Perfil</strong> (publicar, ajustes, Favoritos, Ganancias y Economía).' },
-  { sel: '#tut-fab', title: '❔ Ayuda y guía de inicio', body: 'Aquí tienes tu lista de primeros pasos, guías cortas con buscador y acceso a NEXUS y soporte. ¡Listo! 🚀' },
+  { sel: '#tut-fab', title: '❔ Ayuda y guía de inicio', body: 'Aquí tienes tu lista de primeros pasos, guías cortas con buscador y acceso a Nexa y soporte. ¡Listo! 🚀' },
 ];
 
 let tutIdx=0, tutActive=false, tutLastEl=null;
@@ -5505,10 +5505,10 @@ if(document.readyState==='loading'){
 } else { loadContent(); }
 
 // ══════════════════════════════════════════════════════════════════
-//  NEXUS APRENDE TUS GUSTOS
+//  Nexa APRENDE TUS GUSTOS
 //  Lo que miras y las categorías que filtras llegan a /nexus/evento (los
 //  favoritos, búsquedas y descargas los registra el servidor). Con eso
-//  Nexus personaliza sus recomendaciones y el orden del inicio.
+//  Nexa personaliza sus recomendaciones y el orden del inicio.
 // ══════════════════════════════════════════════════════════════════
 
 function nexusTrack(tipo, datos = {}) {
@@ -6306,7 +6306,7 @@ let _ugPagosJs = null;
 const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   if (window.UGPagos) return ok();
   const s = document.createElement('script');
-  s.src = './upgames-pagos.js?v=20261209b'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
+  s.src = './upgames-pagos.js?v=20261216n'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
   document.head.appendChild(s);
 }));
 function ecoAbrirTienda() {

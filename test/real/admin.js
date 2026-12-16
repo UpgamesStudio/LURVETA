@@ -176,7 +176,7 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       const btn = await p.evaluate(() => ({ visible: !document.getElementById('tnBtn').hidden, n: document.getElementById('tnBtnN').textContent }));
       C.prueba('turno: botón «Modo turno» en el menú con sus tareas (2 revisión + 1 reporte + 1 retiro)', btn.visible && btn.n === '4', JSON.stringify(btn));
       await p.evaluate(() => tnAbrir()); await espera(1200);
-      // Desde 4053a26 las tareas de revisión y reportes muestran la revisión de reputación (Nexus, comentarios,
+      // Desde 4053a26 las tareas de revisión y reportes muestran la revisión de reputación (Nexa, comentarios,
       // reportes) y las decisiones se toman en el panel principal; solo los retiros conservan los pasos guiados.
       const t0 = await p.evaluate(() => ({ abierto: !document.getElementById('turno').hidden, h1: document.querySelector('#turno h1')?.innerText, eti: document.querySelector('#turno .tn-eti')?.innerText,
         rep: document.querySelector('#turno .tn-h3 h3')?.innerText, panel: [...document.querySelectorAll('#turno .tn-dec button')].map(b => b.innerText), pasos: document.querySelectorAll('#turno .tn-paso').length,

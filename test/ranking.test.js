@@ -1,5 +1,5 @@
 /**
- * Tests de la fórmula con la que Nexus ordena el feed (public/upgames-ranking.js).
+ * Tests de la fórmula con la que Nexa ordena el feed (public/upgames-ranking.js).
  * Autónomo: `node test/ranking.test.js` (o `npm test`).
  */
 'use strict';

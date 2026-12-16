@@ -82,7 +82,7 @@
 <span class="f">print</span>(<span class="s">f"{nombre}: {horas * 60:.0f} min"</span>)</pre></div>`;
     const lecciones = temas.length ? `<div class="lve-plate lve-p-les"><p>${esc((E.ac?.titulo || 'Lurveta Academy').split(':')[0])} · aprenderás</p><ul>${temas.slice(0, 3).map((t, i) => `<li><span>${i + 1}</span><i>${esc(t)}</i></li>`).join('')}</ul></div>` : '';
     const enlace = `<div class="lve-plate lve-p-link"><span class="lve-p-bolt">${ic('flash')}</span><span><b>Enlace directo</b><small>Sin los 30 s de espera</small></span></div>`;
-    const nexus = `<div class="lve-plate lve-p-nx"><span class="lve-p-bolt alt">${ic('sparkles')}</span><span><b>NEXUS IA</b><small>Sin límite diario</small></span></div>`;
+    const nexus = `<div class="lve-plate lve-p-nx"><span class="lve-p-bolt alt">${ic('sparkles')}</span><span><b>Nexa</b><small>Sin límite diario</small></span></div>`;
     const curso = conAcademy() && E.ac ? `<div class="lve-plate lve-p-course"><span class="lve-p-cic">${ic('logo-python')}</span><span><b>${esc((E.ac.titulo || '').split(':')[0])}</b><small>${nf(E.ac.modulos)} módulos · ${nf(E.ac.sesiones)} sesiones${E.ac.gratis ? ` · ${nf(E.ac.gratis)} gratis` : ''}</small></span></div>` : '';
     const monedas = `<img class="lve-p-coin c1" src="/public/icons/upcoin.svg" alt=""><img class="lve-p-coin c2" src="/public/icons/upcoin.svg" alt="">`;
     return `<div class="lve-scene${grande ? ' grande' : ''}${conAcademy() ? ' academy' : ''}" aria-hidden="true"><div class="lve-orb"></div><div class="lve-grid-fx"></div>${conAcademy() ? codigo + (grande && curso ? curso : lecciones) : nexus}${enlace}${grande ? monedas : ''}</div>`;
@@ -108,7 +108,7 @@
           <div class="lve-prog" role="img" aria-label="Quedan ${p.diasRestantes} de ${p.dias || p.diasRestantes} días"><i style="width:${pct}%"></i></div>
           <ul class="lve-ticks">
             <li>${ic('flash')}Enlaces directos, sin publicidad</li>
-            <li>${ic('sparkles')}NEXUS IA ilimitado</li>
+            <li>${ic('sparkles')}Nexa ilimitado</li>
             ${d.academy?.activo ? `<li>${ic('school')}Lurveta Academy hasta el ${fecha(d.academy.hasta)}</li>` : ''}
           </ul>
           <div class="lve-acts"><button type="button" class="lve-btn lve-btn-p" data-lve-ir="premium">Gestionar mi Premium</button><span class="lve-note on-dark">Sin cobros automáticos</span></div>
@@ -126,7 +126,7 @@
         <h2 class="lve-stage-h">${ac ? 'Más posibilidades.<br>Nuevas habilidades.' : 'Lurveta, sin esperas.'}</h2>
         <ul class="lve-ticks">
           <li>${ic('flash')}Enlaces directos, sin espera ni publicidad</li>
-          <li>${ic('sparkles')}NEXUS IA ilimitado</li>
+          <li>${ic('sparkles')}Nexa ilimitado</li>
           ${ac ? `<li>${ic('school')}${esc(E.ac?.titulo?.split(':')[0] || 'Lurveta Academy')} incluido en ${esc(yLista(planesAc))}</li>` : `<li>${ic('trending-up')}Más visibilidad para tus publicaciones</li>`}
         </ul>
         <div class="lve-acts">
@@ -140,7 +140,7 @@
   /* ───────────────────────── Premium ───────────────────────── */
   const GRUPOS = [
     { id: 'nav', t: 'Navega sin esperas', ic: 'flash-outline', re: /enlace|espera|publicidad|anuncio/i },
-    { id: 'ia', t: 'Crea con NEXUS IA', ic: 'sparkles-outline', re: /nexus/i },
+    { id: 'ia', t: 'Crea con Nexa', ic: 'sparkles-outline', re: /nexus/i },
     { id: 'uc', t: 'Rinden más tus UpCoins', ic: 'wallet-outline', re: /upcoins|paquete/i },
     { id: 'cr', t: 'Destaca como creador', ic: 'trending-up-outline', re: /visibilidad|insignia|lives/i },
   ];
@@ -191,7 +191,7 @@
       <div class="lve-stage-in">
         <p class="lve-kicker">${ac ? 'Lurveta Premium × Academy' : 'Lurveta Premium'}</p>
         <h2 class="lve-display" id="lve-hero-t">${ac ? 'Más posibilidades.<br><span>Nuevas habilidades.</span>' : 'Lurveta, <span>sin esperas.</span>'}</h2>
-        <p class="lve-lead">Abre los enlaces al instante y sin publicidad, usa NEXUS IA sin límite diario y gana visibilidad para lo que publicas.${ac ? ` Con el plan ${esc(oLista(planesAc.map(corto)))}, además aprendes programación en Lurveta Academy.` : ''}</p>
+        <p class="lve-lead">Abre los enlaces al instante y sin publicidad, usa Nexa sin límite diario y gana visibilidad para lo que publicas.${ac ? ` Con el plan ${esc(oLista(planesAc.map(corto)))}, además aprendes programación en Lurveta Academy.` : ''}</p>
         <div class="lve-acts"><a class="lve-btn lve-btn-p lve-btn-l" href="#lve-planes">Elegir mi plan${ic('arrow-down')}</a>${ac && curso ? '<a class="lve-btn lve-btn-g lve-btn-l" href="#lve-academy">Ver el curso</a>' : ''}</div>
         <p class="lve-note on-dark">Prepago · sin renovación automática · desde ${usd(Math.min(...planes.map(x => x.usd)))}</p>
       </div>
@@ -349,7 +349,7 @@
           <p class="lve-kicker">Tienda de UpCoins</p>
           <h2 class="lve-display sm" id="lve-st-t">Recarga y úsalos<br><span>en toda Lurveta.</span></h2>
           <ul class="lve-uses">
-            <li>${ic('gift-outline')}Regalos en lives</li><li>${ic('sparkles-outline')}Mensajes de NEXUS IA</li><li>${ic('diamond-outline')}Premium</li>
+            <li>${ic('gift-outline')}Regalos en lives</li><li>${ic('sparkles-outline')}Mensajes de Nexa</li><li>${ic('diamond-outline')}Premium</li>
             ${conAcademy() || E.ac ? `<li>${ic('school-outline')}Cursos de Academy</li>` : ''}<li>${ic('rocket-outline')}Destacar publicaciones</li><li>${ic('color-palette-outline')}Estilo del perfil</li>
           </ul>
         </div>
@@ -367,7 +367,7 @@
         ${pago}
         <p class="lve-note">Los UpCoins comprados se usan dentro de Lurveta y no se cambian por dinero (los que ganas como creador sí se pueden retirar). Si no los usas, puedes retractarte en 5 días hábiles. <a href="./terminos_condiciones.html#pagos" target="_blank" rel="noopener">Términos</a></p>
       </section>
-      ${c.ia?.length ? `<details class="lve-details lve-ia"><summary><span>${ic('sparkles-outline')}Mensajes extra de NEXUS IA <small>${c.ia.map(x => `${x.mensajes} por ${nf(x.monedas)} UC`).join(' · ')}</small></span>${ic('chevron-down')}</summary><div id="lve-ia-pago"></div></details>` : ''}
+      ${c.ia?.length ? `<details class="lve-details lve-ia"><summary><span>${ic('sparkles-outline')}Mensajes extra de Nexa <small>${c.ia.map(x => `${x.mensajes} por ${nf(x.monedas)} UC`).join(' · ')}</small></span>${ic('chevron-down')}</summary><div id="lve-ia-pago"></div></details>` : ''}
       ${sel && E.pasoPack !== 'pagar' ? `<div class="lve-sum" role="region" aria-label="Paquete elegido"><div><b>${usd(sel.usd)} · ${nf(sel.monedas)} UC</b><small>Saldo después: ${nf(Math.floor(total + sel.monedas + bono(sel)))} UC</small></div><button type="button" class="lve-btn lve-btn-p" data-lve-accion="pagar-pack">Continuar</button></div>` : ''}`;
     const ia = $('.lve-ia', box);
     if (ia) ia.addEventListener('toggle', () => { if (ia.open && !$('#lve-ia-pago .ugp', ia)) pagos().then(P => P.creditosIA($('#lve-ia-pago'), { alComprar: () => { cargar(true); window.pfLoadEconomia?.(); } })).catch(e => aviso(e.message)); });
@@ -399,7 +399,7 @@
     (d.historial || []).forEach((h, i) => {
       const plan = h.tipo === 'plan', acc = h.tipo === 'acceso', ia = /^ia:/.test(h.planId || ''), imp = /^impulso:/.test(h.planId || ''), curso = /^curso:/.test(h.planId || '');
       const uso = acc || ia || imp;
-      const titulo = plan ? ((E.c?.planes || d.planes || []).find(x => x.id === h.planId)?.nombre || 'Premium') : acc ? 'Acceso directo a un enlace' : ia ? 'Mensajes de NEXUS IA' : imp ? 'Publicación destacada' : curso ? 'Curso de Lurveta Academy' : `Paquete de ${nf(h.monedas)} UpCoins`;
+      const titulo = plan ? ((E.c?.planes || d.planes || []).find(x => x.id === h.planId)?.nombre || 'Premium') : acc ? 'Acceso directo a un enlace' : ia ? 'Mensajes de Nexa' : imp ? 'Publicación destacada' : curso ? 'Curso de Lurveta Academy' : `Paquete de ${nf(h.monedas)} UpCoins`;
       const pagaUC = conUC(h), uc = h.monedas || Math.round((h.usd || 0) / 0.02);
       const rev = h.estado === 'revertida';
       out.push({ id: 'h' + i, tipo: plan ? 'premium' : uso ? 'uso' : 'compra', titulo, fecha: h.fecha, metodo: METODO[h.metodo] || h.metodo || '—',
@@ -583,7 +583,7 @@
 
   /* ───────────────────────── Campaña Premium (periódica) ─────────────────────────
      Para cuentas sin Premium vigente: como mucho una vez cada 7 días por cuenta (desde que se muestra),
-     nunca sobre otro diálogo, un pago, la ficha de una publicación, NEXUS o el banner legal. */
+     nunca sobre otro diálogo, un pago, la ficha de una publicación, Nexa o el banner legal. */
   const CADA = 7 * 864e5;
   async function claveCampana(cuenta) {
     try {
@@ -608,10 +608,10 @@
       <div class="lve-camp-b">
         <p class="lve-kicker">${ac ? 'Nuevo · Lurveta Premium × Academy' : 'Lurveta Premium'}</p>
         <h2 class="lve-display" id="lve-camp-t">${ac ? 'Más posibilidades.<br><span>Nuevas habilidades.</span>' : 'Todo Lurveta,<br><span>sin esperas.</span>'}</h2>
-        <p class="lve-lead">${ac ? `Premium quita la espera y la publicidad. Con el plan ${esc(oLista(planesAc))}, además aprendes Python en Lurveta Academy.` : 'Enlaces directos sin publicidad, NEXUS IA ilimitado y más visibilidad para lo que publicas.'}</p>
+        <p class="lve-lead">${ac ? `Premium quita la espera y la publicidad. Con el plan ${esc(oLista(planesAc))}, además aprendes Python en Lurveta Academy.` : 'Enlaces directos sin publicidad, Nexa ilimitado y más visibilidad para lo que publicas.'}</p>
         <ul class="lve-ticks">
           <li>${ic('flash')}Enlaces directos, sin los 30 s de espera</li>
-          <li>${ic('sparkles')}NEXUS IA sin límite diario</li>
+          <li>${ic('sparkles')}Nexa sin límite diario</li>
           ${ac ? `<li>${ic('school')}${esc(E.ac?.titulo?.split(':')[0] || 'Python Professional')} en Lurveta Academy${E.ac?.gratis ? ` · ${E.ac.gratis} sesiones gratis` : ''}</li>` : `<li>${ic('trending-up')}Más visibilidad en el inicio</li>`}
         </ul>
         ${ref ? `<p class="lve-camp-price"><b>${usd(ref.usd)}</b><span>Plan ${esc(corto(ref))} · ${ref.dias} días${ref.academy ? ' con Academy' : ''}<br><small>Prepago · sin renovación automática</small></span></p>` : ''}

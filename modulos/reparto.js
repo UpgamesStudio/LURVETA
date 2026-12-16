@@ -57,6 +57,6 @@ function bonoPaquete(monedas, usd, bono = 0.10) {
 module.exports = {
     TOPE_CREADOR, MONEDA_USD, REGALO_CREADOR, ACCESO_CREADOR, PASE_CREADOR, PASE_POR_APERTURA, VALOR_MONEDA_MIN,
     fondoPase, bonoPaquete,
-    /** Resumen público (lo muestran la app, los términos y NEXUS). */
+    /** Resumen público (lo muestran la app, los términos y Nexa). */
     publico: () => ({ regalos: REGALO_CREADOR, accesoDirecto: ACCESO_CREADOR, pases: PASE_CREADOR, paseApertura: PASE_POR_APERTURA, tope: TOPE_CREADOR }),
 };

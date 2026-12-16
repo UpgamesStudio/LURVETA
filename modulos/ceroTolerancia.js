@@ -1,6 +1,6 @@
 /**
  * ══════════════════════════════════════════════════════════════════
- *  Cero tolerancia (NEXUS) — contenido que se reporta a las autoridades
+ *  Cero tolerancia (Nexa) — contenido que se reporta a las autoridades
  *
  *  Categorías (en cualquier parte de Lurveta: chats privados, grupos,
  *  comunidades, comentarios, publicaciones, historias y lives):
@@ -13,13 +13,13 @@
  *  se permite en grupos y comunidades marcados +18 (en lo público lo frena
  *  modulos/moderacion.js como siempre).
  *
- *  Qué pasa cuando NEXUS detecta algo:
+ *  Qué pasa cuando Nexa detecta algo:
  *    1. El mensaje / publicación se bloquea o se oculta al instante.
  *    2. Se abre un INCIDENTE (colección incidentes_seguridad, sin caducidad) con la
  *       evidencia y los datos de la cuenta para entregarlos a las autoridades:
  *       usuario, correo, IPs, navegador, métodos de cobro registrados, pagos e historial.
  *    3. Aviso inmediato al administrador: notificación en la app, push y correo.
- *    4. Si la visión de NEXUS lo confirma con confianza alta, la cuenta queda
+ *    4. Si la visión de Nexa lo confirma con confianza alta, la cuenta queda
  *       RESTRINGIDA (no puede enviar mensajes ni publicar) hasta que un admin lo revise.
  *  Nadie tiene que revisar nada a mano para que funcione.
  * ══════════════════════════════════════════════════════════════════
@@ -84,7 +84,7 @@ function revisarTexto(texto) {
     return { grave: false };
 }
 
-// ── Visión de NEXUS para imágenes (chat, grupos, historias, portadas) ──────
+// ── Visión de Nexa para imágenes (chat, grupos, historias, portadas) ──────
 const MODELOS_VISION = (process.env.NEXUS_VISION_MODELOS || 'meta-llama/llama-4-scout-17b-16e-instruct,meta-llama/llama-4-maverick-17b-128e-instruct').split(',').map(s => s.trim()).filter(Boolean);
 const SISTEMA_VISION = `Eres el sistema de seguridad infantil y de contenido ilegal de Lurveta. Mira la imagen y responde SOLO JSON:
 {"categoria":"ok|menores|zoofilia|abuso|gore","confianza":0.0-1.0,"motivo":"frase corta"}
@@ -178,7 +178,7 @@ async function frenarTexto({ texto, usuario, donde, ref, req }) {
     if (await restringido(usuario)) return { status: 403, error: 'Tu cuenta está restringida mientras el equipo de seguridad revisa un reporte.', code: 'RESTRINGIDO' };
     const v = revisarTexto(texto);
     if (!v.grave) return null;
-    incidente({ usuario, categoria: v.categoria, motivo: v.motivo, fuente: 'NEXUS reglas', donde, ref, texto, req });
+    incidente({ usuario, categoria: v.categoria, motivo: v.motivo, fuente: 'Nexus reglas', donde, ref, texto, req });
     return { status: 400, error: `No se envió: ${v.motivo.toLowerCase()} está prohibido en Lurveta y se reporta a las autoridades.`, code: 'CERO_TOLERANCIA' };
 }
 
@@ -193,7 +193,7 @@ function vigilarImagen({ imagen, usuario, donde, ref, texto = '', req, ocultar }
         const v = await revisarImagen(url).catch(() => null);
         if (!v || v.categoria === 'ok' || v.confianza < UMBRAL_IMAGEN) return;
         try { await ocultar?.(); } catch (_) {}
-        incidente({ usuario, categoria: v.categoria, motivo: v.motivo || MOTIVO[v.categoria], fuente: `NEXUS visión (${v.modelo || 'IA'})`, confianza: v.confianza, donde, ref, texto, imagen, req: ctx, restringir: v.confianza >= UMBRAL_RESTRINGIR });
+        incidente({ usuario, categoria: v.categoria, motivo: v.motivo || MOTIVO[v.categoria], fuente: `Nexus visión (${v.modelo || 'IA'})`, confianza: v.confianza, donde, ref, texto, imagen, req: ctx, restringir: v.confianza >= UMBRAL_RESTRINGIR });
     });
 }
 

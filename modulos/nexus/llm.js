@@ -1,8 +1,8 @@
 /**
  * ══════════════════════════════════════════════════════════════════
- *  nexus/llm.js — Cerebro de Nexus: cliente Groq nativo de Lurveta
+ *  nexus/llm.js — Cerebro de Nexa: cliente Groq nativo de Lurveta
  *
- *  Nexus vive dentro de este servidor: usa GROQ_API_KEY directamente,
+ *  Nexa vive dentro de este servidor: usa GROQ_API_KEY directamente,
  *  sin ningún servicio intermedio. Si un modelo está saturado (429) o
  *  falla, prueba el siguiente de la cadena.
  *
@@ -80,7 +80,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
 async function texto(sistema, mensajes, opts = {}) {
     const r = await completar({ ...opts, mensajes: [{ role: 'system', content: sistema }, ...mensajes] });
     const t = r?.mensaje?.content;
-    return t ? { texto: t, fuente: `Nexus · ${r.modelo}` } : null;
+    return t ? { texto: t, fuente: `Nexa · ${r.modelo}` } : null;
 }
 
 /** Extrae el primer objeto JSON de un texto (los modelos a veces lo envuelven en ```). */
@@ -94,7 +94,7 @@ function parsearJSON(t) {
 async function json(sistema, usuario, opts = {}) {
     const r = await completar({ temperatura: 0.2, maxTokens: 700, ...opts, json: true, mensajes: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] });
     const o = parsearJSON(r?.mensaje?.content);
-    return o ? { ...o, _fuente: `Nexus · ${r.modelo}` } : null;
+    return o ? { ...o, _fuente: `Nexa · ${r.modelo}` } : null;
 }
 
 /** Comprueba la clave con Groq sin gastar tokens (lista de modelos). */

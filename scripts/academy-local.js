@@ -7,7 +7,7 @@
  *   npm install            (una vez)
  *   node scripts/academy-local.js            → MongoDB en memoria (se borra al cerrar)
  *   MONGODB_URI=mongodb://127.0.0.1/academy-dev node scripts/academy-local.js   → base local que persiste
- *   PUERTO=10090 GROQ_API_KEY=gsk_… node scripts/academy-local.js            → con NEXUS real
+ *   PUERTO=10090 GROQ_API_KEY=gsk_… node scripts/academy-local.js            → con Nexa real
  *
  * Qué hace: arranca el servidor real (index.js) en modo desarrollo, crea cuentas de prueba, sube los
  * archivos de prueba e importa y publica los tres cursos POR LA API DEL PANEL (el mismo camino que

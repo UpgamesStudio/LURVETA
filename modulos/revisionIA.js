@@ -1,6 +1,6 @@
 /**
  * ══════════════════════════════════════════════════════════════════
- *  revisionIA.js — Recomendación de Nexus para revisar publicaciones
+ *  revisionIA.js — Recomendación de Nexa para revisar publicaciones
  *
  *  Reúne datos verificables de una publicación en revisión y emite una
  *  recomendación (aprobar / revisar / rechazar) con sus razones:
@@ -9,7 +9,7 @@
  *       piratería, duplicados, juego comercial detectado.
  *    2. Historial del autor: antigüedad, verificación, publicaciones
  *       caídas/rechazadas, reportes, lista negra, suspensión.
- *    3. Opinión de la IA: Nexus (Groq) recibe todos esos hechos; si no
+ *    3. Opinión de la IA: Nexa (Groq) recibe todos esos hechos; si no
  *       responde, Groq directo; si no hay IA, quedan las reglas.
  *
  *  Las reglas duras (enlace muerto o no permitido, piratería explícita,
@@ -129,12 +129,12 @@ const ytId = u => (String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\
 
 async function opinionIA({ ia, item, hechos }) {
     const contexto = hechos.map(h => `- [${h.tipo.toUpperCase()}] ${h.texto}`).join('\n').slice(0, 3500);
-    const sistema = 'Eres NEXUS, el moderador de Lurveta (plataforma de mods, juegos indie, apps y videos). Recomiendas al administrador si APROBAR, REVISAR o RECHAZAR una publicación. Basa tu juicio en los HECHOS verificados que te doy (son fiables) y en el contenido. Rechaza piratería de juegos comerciales, enlaces rotos, spam o engaños. Responde SOLO JSON: {"decision":"aprobar|revisar|rechazar","confianza":0-1,"razones":["..."],"sugerencias":["..."],"riesgo_spam":0-1,"riesgo_malware":0-1,"calidad_estimada":0-10,"resumen":"una frase"}';
+    const sistema = 'Eres Nexa, el moderador de Lurveta (plataforma de mods, juegos indie, apps y videos). Recomiendas al administrador si APROBAR, REVISAR o RECHAZAR una publicación. Basa tu juicio en los HECHOS verificados que te doy (son fiables) y en el contenido. Rechaza piratería de juegos comerciales, enlaces rotos, spam o engaños. Responde SOLO JSON: {"decision":"aprobar|revisar|rechazar","confianza":0-1,"razones":["..."],"sugerencias":["..."],"riesgo_spam":0-1,"riesgo_malware":0-1,"calidad_estimada":0-10,"resumen":"una frase"}';
     const usuario = `PUBLICACIÓN\nTítulo: ${item.title}\nCategoría: ${item.category}\nEtiquetas: ${(item.tags || []).join(', ') || '(ninguna)'}\nDescripción: ${String(item.description || '').slice(0, 1500) || '(vacía)'}\nEnlace: ${item.link}\n\nHECHOS VERIFICADOS\n${contexto}`;
     const a = await ia.json(sistema, usuario, { maxTokens: 700 });
     if (!a || !['aprobar', 'revisar', 'rechazar'].includes(a.decision)) return null;
     const { _fuente, ...resto } = a;
-    return { ...resto, fuente: _fuente || 'Nexus' };
+    return { ...resto, fuente: _fuente || 'Nexa' };
 }
 
 // Versión de las comprobaciones: si cambian las reglas, los análisis anteriores dejan de valer en el panel

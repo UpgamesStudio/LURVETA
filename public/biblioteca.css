@@ -1066,7 +1066,7 @@ video:-webkit-full-screen {
 }
 .nav-tab.active .nav-dot { opacity:1; }
 
-/* ── Nexus center nav button ── */
+/* ── Nexa center nav button ── */
 .nav-nexus {
   flex: 1.2;
   position: relative;
@@ -1281,7 +1281,7 @@ video:-webkit-full-screen {
 @keyframes spinAnim{to{transform:rotate(360deg)}}
 
 /* ═══════════════════════════════════════════
-   NEXUS AI FAB & PANEL
+   Nexa FAB & PANEL
 ═══════════════════════════════════════════ */
 #nxFab {
   display: none; /* Ahora está integrado en el bottom nav */
@@ -1298,7 +1298,7 @@ body.nx-open #nxFab {
 #nxFab svg { width:26px; height:26px; }
 
 /* ═══════════════════════════════════════════
-   NEXUS PANEL (unchanged from original)
+   Nexa PANEL (unchanged from original)
 ═══════════════════════════════════════════ */
 #nxFab-r1, #nxFab-r2 { display:none; }
 #nxPanel {
@@ -4419,7 +4419,7 @@ button.pf2-stat { cursor: pointer; }
 .ds-serie-lock{margin-top:10px;font-size:.76rem;color:rgba(242,244,248,.55);display:flex;gap:6px;align-items:center}
 .ds-serie-lock.ok{color:#6ff0ae}
 
-/* ── Nexus presente en la app (✦) ── */
+/* ── Nexa presente en la app (✦) ── */
 .pf-nexus-ic,.ds-ask-ic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;flex-shrink:0;font-size:1rem;color:#fff;
   background:linear-gradient(135deg,#a78bfa,#5AC8FA);box-shadow:0 4px 14px rgba(167,139,250,.35)}
 .ds-ask-nexus{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px 14px;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#f2f4f8;
@@ -4558,7 +4558,7 @@ button.pf2-stat { cursor: pointer; }
 @media (prefers-reduced-motion:reduce){.ugn-panel,.ugn-island{transition:opacity .2s}.ugn-island.show .ugn-isla-bar{animation:none}}
 
 /* ═══════════════════════════════════════════
-   NEXUS NATIVA — chat (v7)
+   Nexa NATIVA — chat (v7)
 ═══════════════════════════════════════════ */
 #nxPanel{touch-action:auto;background:rgba(17,19,24,.86);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);border-color:rgba(255,255,255,.1)}
 #nxPanel .nx-body{touch-action:auto;overflow:hidden}
@@ -4726,7 +4726,7 @@ button.pf2-stat { cursor: pointer; }
 .eco-cobro-nota{font-size:.72rem;color:#9aa3b5;line-height:1.5;margin:4px 0 10px}
 .eco-cobro-acc{display:flex;gap:8px;justify-content:flex-end}
 
-/* ── NEXUS: cuota y desbloqueo ───────────────────── */
+/* ── Nexa: cuota y desbloqueo ───────────────────── */
 .nx-cuota{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;font-size:.74rem;color:#9aa3b5;border-top:1px solid rgba(255,255,255,.06)}
 .nx-cuota b{color:#e9ecf3}.nx-cuota.prem b{color:#ffcc4d}
 .nx-cuota button{border:1px solid rgba(255,204,77,.35);background:rgba(255,204,77,.08);color:#ffcc4d;border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:800;cursor:pointer;font-family:inherit}
@@ -4759,7 +4759,7 @@ button.pf2-stat { cursor: pointer; }
 .pfe-estado.mal { background: rgba(255, 67, 67, .1); border-color: rgba(255, 67, 67, .3); color: #ffb4b4; }
 .pfe #pf-edit-extra-fields:not(:empty) { margin-bottom: 6px; }
 
-/* ══ Nexus en la barra de búsqueda ══ */
+/* ══ Nexa en la barra de búsqueda ══ */
 .search-bar .nxb-btn {
   position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
   width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer;

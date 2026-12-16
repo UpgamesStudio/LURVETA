@@ -495,7 +495,7 @@ async function pfSubirVideo() {
   finally { btn.innerHTML='<ion-icon name="cloud-upload"></ion-icon> PUBLICAR VIDEO'; btn.disabled=false; }
 }
 
-// ── NEXUS: revisar la publicación antes de enviarla ──
+// ── Nexa: revisar la publicación antes de enviarla ──
 let _pfNx = null;   // { firma, res } — última revisión hecha
 function pfFormPublicacion() {
   const v = id => (document.getElementById(id)?.value || '').trim();
@@ -504,16 +504,16 @@ function pfFormPublicacion() {
 }
 async function pfRevisarConNexus(conIA) {
   const d = pfFormPublicacion(), out = document.getElementById('pf-nexus-res'), btn = document.getElementById('pf-nexus-btn');
-  if (!d.title || !d.link) { if (conIA) toast('✦ Escribe al menos el título y el enlace para que Nexus lo revise'); return null; }
+  if (!d.title || !d.link) { if (conIA) toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise'); return null; }
   const token = LS.get('token'); if (!token) return null;
   if (conIA && out) {
-    out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexus está revisando tu publicación…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
+    out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tu publicación…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
     if (btn) btn.disabled = true;
   }
   try {
     const r = await fetch(`${PF_API}/items/precheck`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...d, ia: !!conIA }) });
     const res = await r.json().catch(() => ({}));
-    if (!r.ok || !res.success) { if (out && conIA) out.innerHTML = `<div class="pf-nx-res warn">${ugEsc(res.error || 'Nexus no pudo revisar ahora. Puedes publicar igualmente.')}</div>`; return null; }
+    if (!r.ok || !res.success) { if (out && conIA) out.innerHTML = `<div class="pf-nx-res warn">${ugEsc(res.error || 'Nexa no pudo revisar ahora. Puedes publicar igualmente.')}</div>`; return null; }
     _pfNx = { firma: [d.title, d.link, d.image, d.description.length].join('|'), res };
     if (out) pfPintarNexus(res, out);
     return res;
@@ -527,8 +527,8 @@ function pfPintarNexus(r, out) {
     <div class="pf-nx-h"><span class="pf-nexus-ic">✦</span><b>${r.problemas ? `${r.problemas} problema(s) por corregir` : r.avisos ? 'Casi lista: revisa los avisos' : '¡Lista para publicar!'}</b></div>
     <p>${ugEsc(r.resumen || '')}</p>
     <ul>${hechos.map(h => `<li class="${h.tipo}"><span>${ic[h.tipo] || '•'}</span>${ugEsc(h.texto)}</li>`).join('')}</ul>
-    ${(r.sugerencias || []).length ? `<div class="pf-nx-sug"><b>Sugerencias de Nexus</b>${r.sugerencias.slice(0, 4).map(x => `<div>💡 ${ugEsc(x)}</div>`).join('')}</div>` : ''}
-    <small class="pf-nx-src">${r.fuente ? 'Analizado por ' + ugEsc(r.fuente) : 'Comprobaciones automáticas de Nexus'}</small>
+    ${(r.sugerencias || []).length ? `<div class="pf-nx-sug"><b>Sugerencias de Nexa</b>${r.sugerencias.slice(0, 4).map(x => `<div>💡 ${ugEsc(x)}</div>`).join('')}</div>` : ''}
+    <small class="pf-nx-src">${r.fuente ? 'Analizado por ' + ugEsc(r.fuente) : 'Comprobaciones automáticas de Nexa'}</small>
   </div>`;
 }
 
@@ -592,17 +592,17 @@ async function pfSubirJuego() {
   if(!token) { toast('⚠️ Tu sesión expiró. Vuelve a entrar.'); setTimeout(() => { location.href='../login.html'; }, 1200); return; }
 
   const btn = document.getElementById('pf-subirBtn');
-  // Nexus revisa rápido (sin IA) antes de enviar, salvo que ya lo hayas revisado con estos datos
+  // Nexa revisa rápido (sin IA) antes de enviar, salvo que ya lo hayas revisado con estos datos
   const firma = [titulo, link, imagen, desc.length].join('|');
   let rev = _pfNx && _pfNx.firma === firma ? _pfNx.res : null;
   if(!rev) {
-    btn.innerHTML = '<span class="pf-nexus-ic">✦</span> Nexus está revisando…'; btn.disabled = true;
+    btn.innerHTML = '<span class="pf-nexus-ic">✦</span> Nexa está revisando…'; btn.disabled = true;
     rev = await pfRevisarConNexus(false);
     btn.innerHTML = '<ion-icon name="cloud-upload"></ion-icon> ENVIAR A REVISIÓN'; btn.disabled = false;
   }
   if(rev && rev.problemas > 0) {
     const lista = rev.hechos.filter(h => h.tipo === 'bad').map(h => '• ' + h.texto).join('\n');
-    if(!(await customConfirm({ icon: '✦', title: `Nexus encontró ${rev.problemas} problema(s)`, msg: `Podrían hacer que rechacen tu publicación:\n\n${lista}\n\n¿Publicar igualmente?`, okText: 'Publicar igual', okDanger: true }))) return;
+    if(!(await customConfirm({ icon: '✦', title: `Nexa encontró ${rev.problemas} problema(s)`, msg: `Podrían hacer que rechacen tu publicación:\n\n${lista}\n\n¿Publicar igualmente?`, okText: 'Publicar igual', okDanger: true }))) return;
   }
   btn.textContent = 'Enviando...'; btn.disabled = true;
   try {

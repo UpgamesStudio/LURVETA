@@ -98,18 +98,18 @@ async function moderarPublicacion(id) {
                 const url = img.replace('/upload/', '/upload/w_640,q_auto,f_jpg/');
                 const c = await CeroTolerancia.revisarImagen(url).catch(() => null);   // menores, zoofilia, abuso, gore real
                 if (c && c.categoria !== 'ok' && c.confianza >= CeroTolerancia.UMBRAL_IMAGEN) {
-                    motivo = Moderacion.MENSAJE[c.categoria]; fuente = 'NEXUS visión'; categoria = c.categoria;
-                    CeroTolerancia.incidente({ usuario: j.usuario, categoria: c.categoria, motivo: c.motivo, fuente: `NEXUS visión (${c.modelo || 'IA'})`, confianza: c.confianza, donde: 'publicacion', ref: id, texto: j.title, imagen: img, restringir: c.confianza >= CeroTolerancia.UMBRAL_RESTRINGIR });
+                    motivo = Moderacion.MENSAJE[c.categoria]; fuente = 'Nexus visión'; categoria = c.categoria;
+                    CeroTolerancia.incidente({ usuario: j.usuario, categoria: c.categoria, motivo: c.motivo, fuente: `Nexus visión (${c.modelo || 'IA'})`, confianza: c.confianza, donde: 'publicacion', ref: id, texto: j.title, imagen: img, restringir: c.confianza >= CeroTolerancia.UMBRAL_RESTRINGIR });
                     break;
                 }
                 const v = await Moderacion.imagen(url);
-                if (v?.sexual && v.confianza >= 0.75) { motivo = 'su imagen tiene contenido sexual'; fuente = 'NEXUS visión'; categoria = 'sexual'; break; }
+                if (v?.sexual && v.confianza >= 0.75) { motivo = 'su imagen tiene contenido sexual'; fuente = 'Nexus visión'; categoria = 'sexual'; break; }
             }
         }
         if (!motivo) return;
         await Juego.updateOne({ _id: id }, { $set: { status: 'rechazado', motivoRechazo: `Moderación automática: ${motivo}` } });
         crearNotif({ destinatario: j.usuario, tipo: 'sistema', emisor: 'Lurveta', itemId: String(id), itemTitle: 'Revisión', itemImage: '', mensaje: `🚫 Quitamos "${String(j.title).slice(0, 60)}" porque ${motivo}. Revisa las normas de la comunidad.` });
-        Moderacion.registrar({ tipo: 'publicacion', usuario: j.usuario, categoria, motivo, fuente, texto: j.title, ref: id, accion: 'rechazada', sinIncidente: fuente === 'NEXUS visión' });
+        Moderacion.registrar({ tipo: 'publicacion', usuario: j.usuario, categoria, motivo, fuente, texto: j.title, ref: id, accion: 'rechazada', sinIncidente: fuente === 'Nexus visión' });
         recommendations.invalidateTrending?.();
         logger.warn(`[moderacion] publicación ${id} de @${j.usuario} rechazada: ${motivo}`);
     } catch (e) { logger.warn(`[moderacion] publicación ${id}: ${e.message}`); }
@@ -247,7 +247,7 @@ const esCategoriaRom = c => /^\s*roms?\s*$/i.test(String(c ?? ''));
 // puente: anuncio + contador de descargas = ingresos del creador). Antes /items,
 // /items/:id, la búsqueda y el feed lo devolvían en claro y se podía saltar el
 // puente. Excepciones: videos (el enlace ES el video) y el propio autor.
-// También oculta campos internos (análisis de Nexus, motivo de rechazo).
+// También oculta campos internos (análisis de Nexa, motivo de rechazo).
 const CAMPOS_INTERNOS = ['analisisIA', 'nexusMentor', 'motivoRechazo'];
 function limpiarPublico(v, yo, prof) {
     if (prof > 6 || !v || typeof v !== 'object' || v instanceof Date) return v;
@@ -660,7 +660,7 @@ const UsuarioSchema = new mongoose.Schema({
     academyHasta:     { type: Date, default: null },   // Lurveta Academy incluido hasta (solo Premium mensual y anual; rutas/academy.js)
     planRecordatorio: { type: Boolean, default: true },   // avisar 2 días antes de que venza
     paseFondoUsd:     { type: Number, default: 0 },   // fondo para creadores de sus Premium (≤ 25 % de lo pagado)
-    // NEXUS IA: mensajes gratis usados hoy y créditos comprados con UpCoins
+    // Nexa: mensajes gratis usados hoy y créditos comprados con UpCoins
     iaUso:            { dia: { type: String, default: '' }, usados: { type: Number, default: 0 }, premium: { type: Number, default: 0 } },   // premium: solo estadística
     iaCreditos:       { type: Number, default: 0, min: 0 },
     iaReservas:       { type: [{ _id: false, id: String, via: String, dia: String, fecha: Date }], default: undefined, select: false },
@@ -1146,7 +1146,7 @@ CeroTolerancia.configurar({
         const dueños = (process.env.OWNER_EMAIL || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
         const dest = (await Usuario.find({ $or: [{ email: { $in: dueños } }, { adminRol: { $nin: ['', null] }, adminPausado: { $ne: true } }] }).select('usuario').lean()).map(u => u.usuario);
         const cat = CeroTolerancia.MOTIVO[inc.categoria] || inc.categoria;
-        const txt = `🚨 NEXUS · Incidente de seguridad: @${inc.usuario} · ${cat} (${inc.donde}). Revísalo en el panel admin → Moderación → Incidentes.`;
+        const txt = `🚨 Nexa · Incidente de seguridad: @${inc.usuario} · ${cat} (${inc.donde}). Revísalo en el panel admin → Moderación → Incidentes.`;
         if (dest.length) {
             await Notificacion.insertMany(dest.map(d => ({ destinatario: d, tipo: 'sistema', emisor: 'NEXUS', itemTitle: 'Seguridad', mensaje: escH(txt), leida: false, fecha: new Date() })));
             push.alCrear(dest.map(d => ({ destinatario: d, emisor: 'NEXUS', tipo: 'sistema', itemTitle: '🚨 Incidente de seguridad', mensaje: `@${inc.usuario} · ${cat}` })));
@@ -1201,7 +1201,7 @@ app.post('/admin/seguridad/incidentes/:id', verificarAdmin, async (req, res) => 
         res.json({ success: true, incidente: incidenteVista(doc, false) });
     } catch (e) { res.status(500).json({ success: false, error: 'No se pudo guardar' }); }
 });
-// Nexus como asistente del panel: briefing priorizado + chat con los datos del admin
+// Nexa como asistente del panel: briefing priorizado + chat con los datos del admin
 require('./rutas/adminNexus').registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logger });
 
 // ==========================================
@@ -1264,7 +1264,7 @@ require('./rutas/usuarios')({ Juego, Usuario, adminPanel, app, body, cacheado, l
 
 // ========== PERFIL ==========
 
-// Endpoint dedicado para Nexus — devuelve solo las stats que necesita, sin bajar lista completa
+// Endpoint dedicado para Nexa — devuelve solo las stats que necesita, sin bajar lista completa
 const { urlImagenSegura } = require('./rutas/perfil')({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Extras, Juego, UCmod, Usuario, adminPanel, app, bcrypt, body, cacheado, cloudinary, crearNotif, crypto, emailVerifTemplate, errorNombreUsuario, firmarToken, logger, mensajeDuplicado, mongoose, sendEmail, validationResult, verificarToken });   // Perfil: datos, seguidores, ajustes y subida directa a Cloudinary
 
 // ========== COMENTARIOS ==========
@@ -1369,12 +1369,12 @@ require('./rutas/busqueda')({ app, logger, nexusMemoria, searchModule, usuarioOp
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-// ========== NEXUS: publicación de proyectos (zona de Proyectos → categoría software) ==========
+// ========== Nexa: publicación de proyectos (zona de Proyectos → categoría software) ==========
 // Debe registrarse ANTES del handler 404 para que sus rutas y el hosting /u sean alcanzables.
 const nexusPublish = require('./modulos/nexusPublish');
-nexusPublish.registrar(app, { Juego, logger, soloHosting: true });   // la Nexus externa ya no publica: solo se sirven los proyectos existentes
+nexusPublish.registrar(app, { Juego, logger, soloHosting: true });   // la Nexa externa ya no publica: solo se sirven los proyectos existentes
 
-// ========== NEXUS: la IA nativa de Lurveta (Groq, misma BD y servidor) ==========
+// ========== Nexa: la IA nativa de Lurveta (Groq, misma BD y servidor) ==========
 const nexusRutas = require('./rutas/nexus').registrar(app, {
     verificarToken, usuarioOpcional, logger, config, LINKS_PERMITIDOS,
     Juego, Usuario, Favorito, series, search: searchModule, recommendations,
@@ -1409,7 +1409,7 @@ live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', s
 // Usos extra de los UpCoins: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
 require('./rutas/business').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger });   // Lurveta Business: experiencia Personal/Business (bandera BUSINESS_EXPERIENCE_ENABLED)
 require('./rutas/extrasUC').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, LiveTx: live.LiveTx, Notificacion, logger, olvidarPerfil: live.olvidarPerfil });
-// Lurveta Academy: cursos (650 UC o Premium mensual/anual), aprendizaje, evaluaciones, certificados y tutor NEXUS
+// Lurveta Academy: cursos (650 UC o Premium mensual/anual), aprendizaje, evaluaciones, certificados y tutor Nexa
 // En producción las URLs firmadas de los archivos apuntan al dominio de la API; en local, al propio servidor.
 const academy = require('./rutas/academy').registrar(app, {
     verificarToken, usuarioOpcional, Usuario, LiveTx: live.LiveTx, Notificacion, logger,
@@ -1427,7 +1427,7 @@ require('./rutas/compat').registrar(app, { verificarToken, Juego, Moderacion, Li
 require('./rutas/social').registrar(app, { verificarToken, verificarAdmin, usuarioOpcional, Usuario, Juego, Moderacion, Limites, crearNotif, logger });
 // Grupos y comunidades del chat (rutas/grupos.js): cero tolerancia y +18 incluidos
 require('./rutas/grupos').registrar(app, { verificarToken, Usuario, Notificacion, push, imagenes, urlImagenSegura, Moderacion, CeroTolerancia, Limites, logger });
-// Panel admin → Economía (UpCoins, ventas, Premium, NEXUS, destacadas)
+// Panel admin → Economía (UpCoins, ventas, Premium, Nexa, destacadas)
 require('./rutas/adminEconomia').registrar(app, { verificarAdmin, Usuario, Juego, LiveTx: live.LiveTx, Pago, Notificacion, logger, olvidarPerfil: live.olvidarPerfil });
 // Panel admin → Empresa (solo el dueño): estado de resultados, costos, caja, operación, crecimiento y respaldo
 require('./rutas/empresa').registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx: live.LiveTx, logger, correo, mercadoPago, getPayPalAccessToken, cloudinary, puerto: config.PORT, sitioUrl: APP_URL });

@@ -38,7 +38,7 @@ app.post('/comentarios', [verificarToken, body('itemId').notEmpty(), body('texto
         const nuevo = new Comentario({ itemId: String(req.body.itemId), texto: textoLimpio, usuario: req.usuario });
         await nuevo.save();
         gamification.onComentario(req.usuario).catch(() => {});
-        // NEXUS lo revisa en segundo plano (cupo global para no agotar la IA): si es sexual, odio, acoso,
+        // Nexa lo revisa en segundo plano (cupo global para no agotar la IA): si es sexual, odio, acoso,
         // insulto o spam con confianza alta, se borra solo y se avisa al autor
         if (textoLimpio.length >= 8 && (modC.dudoso || await Limites.permitir('mod-ia-coment', [[Limites.MIN, 20]]))) {
             Moderacion.ia(textoLimpio, 'comentario').then(async v => {
@@ -50,7 +50,7 @@ app.post('/comentarios', [verificarToken, body('itemId').notEmpty(), body('texto
         }
         res.status(201).json({ success: true, comentario: nuevo });
 
-        // Notificar al autor del contenido + registrar evento en Nexus (fire & forget)
+        // Notificar al autor del contenido + registrar evento en Nexa (fire & forget)
         Juego.findById(req.body.itemId).select('usuario title image category tags').lean()
             .then(item => {
                 if (!item) return;

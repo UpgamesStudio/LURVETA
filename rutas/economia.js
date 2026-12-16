@@ -167,7 +167,7 @@ app.post('/economia/validar-descarga', [body('juegoId').isMongoId()], async (req
     }
 });
 
-// Moderación automática: lo que NEXUS y las reglas quitaron (panel admin)
+// Moderación automática: lo que Nexa y las reglas quitaron (panel admin)
 app.get('/admin/moderacion', verificarAdmin, async (req, res) => {
     try {
         const filtro = {};

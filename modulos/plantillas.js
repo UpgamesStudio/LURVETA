@@ -1,6 +1,6 @@
 /**
  * Plantillas de descripción por categoría (Crear publicación → "Usar plantilla").
- * El frontend las inserta tal cual; NEXUS puede llenarlas (POST /items/describir) con lo que
+ * El frontend las inserta tal cual; Nexa puede llenarlas (POST /items/describir) con lo que
  * se sabe del título, dejando "(complétalo)" donde no hay datos ciertos.
  */
 'use strict';

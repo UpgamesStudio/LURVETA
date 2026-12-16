@@ -1,4 +1,4 @@
-// Lurveta Blogs · secciones de landing (héroe, columnas, precios, testimonios, CTA), inicio como landing y Nexus asistente
+// Lurveta Blogs · secciones de landing (héroe, columnas, precios, testimonios, CTA), inicio como landing y Nexa asistente
 'use strict';
 const assert = require('assert');
 const V = require('../modulos/blogs/validar');
@@ -62,7 +62,7 @@ assert.ok(normal.includes('<header><h1>Inicio landing</h1>') && !normal.includes
 const listaBlog = R.inicio(ctx, { entradas: [], enBlog: true });
 assert.ok(listaBlog.includes('<title>Blog · Kero</title>') && listaBlog.includes('href="/b/kero/blog" class="activo"'));
 
-// ── Nexus: landing (solo tipos permitidos, empieza con héroe, añade contacto) y sección ──
+// ── Nexa: landing (solo tipos permitidos, empieza con héroe, añade contacto) y sección ──
 const wa = { items: [{ red: 'whatsapp', url: 'https://wa.me/573001234567', texto: 'Escríbenos por WhatsApp' }] };
 const o = { titulo: 'Barbería', resumen: 'Cortes', bloques: [
   { tipo: 'heroe', titulo: 'Tu mejor corte', bTexto: 'Reserva' }, { tipo: 'columnas', items: [{ icono: '✂️', titulo: 'Corte' }] },
@@ -92,7 +92,7 @@ assert.strictEqual(cf('https://kero.com/p/x', 'kero.com'), '', 'navegar dentro d
 assert.strictEqual(cf('https://lurveta.com/b/kero/e/a', 'lurveta.com', '/b/kero'), '');
 assert.strictEqual(cf('https://lurveta.com/public/biblioteca.html', 'lurveta.com', '/b/kero'), 'ru');
 
-// ── Retoque de diseño de Nexus: héroe amplio, CTA con color, fondos alternos ──
+// ── Retoque de diseño de Nexa: héroe amplio, CTA con color, fondos alternos ──
 const pul = E.pulirSecciones(V.limpiarBloques([{ tipo: 'heroe', titulo: 'a' }, { tipo: 'columnas', fondo: 'suave', items: [{ titulo: 'x' }] }, { tipo: 'precios', fondo: 'suave', items: [{ nombre: 'p' }] }, { tipo: 'texto', texto: 't' }, { tipo: 'cta', titulo: 'c' }]));
 assert.deepStrictEqual(pul.map(b => b.fondo), ['degradado', 'suave', '', undefined, 'acento']);
 assert.strictEqual(pul[0].espacio, 'amplio');

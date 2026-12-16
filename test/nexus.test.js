@@ -1,5 +1,5 @@
 /**
- * Tests de la Nexus nativa (modulos/nexus/*, rutas/nexus.js).
+ * Tests de la Nexa nativa (modulos/nexus/*, rutas/nexus.js).
  * Autónomo: `node test/nexus.test.js` (o `npm test`). Sin red ni base de datos.
  */
 'use strict';

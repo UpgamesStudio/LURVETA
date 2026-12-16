@@ -111,14 +111,14 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   const deKale = todas.find(e => e.usuario === 'kale');
   prueba('tarjeta con título, resumen, creador, fecha y enlace al artículo completo', deKale && deKale.titulo && deKale.resumen && deKale.blog === 'Blog de Kale' && deKale.fecha && /\/b\/kale-mods\/e\//.test(deKale.url), JSON.stringify(deKale));
   prueba('sin bloques ni datos internos en la respuesta', deKale && !('bloques' in deKale) && !('versiones' in deKale));
-  prueba('la entrada de un creador Premium sale como destacada (o ya en Nexus)', [...anon.d.secciones.destacadas, ...anon.d.secciones.nexus].some(e => e.usuario === 'vip' && e.premium), JSON.stringify(anon.d.secciones.destacadas));
+  prueba('la entrada de un creador Premium sale como destacada (o ya en Nexa)', [...anon.d.secciones.destacadas, ...anon.d.secciones.nexus].some(e => e.usuario === 'vip' && e.premium), JSON.stringify(anon.d.secciones.destacadas));
   prueba('sin sesión no hay «siguiendo»', anon.d.secciones.siguiendo.length === 0);
   const conLena = await api('/blogs/descubrir', { u: 'lena' });
   prueba('con sesión: «siguiendo» trae lo de los creadores que sigue', conLena.d.conSesion && conLena.d.secciones.siguiendo.some(e => e.usuario === 'kale') && conLena.d.secciones.siguiendo.every(e => e.usuario === 'kale'), JSON.stringify(conLena.d.secciones?.siguiendo));
   const abre = deKale && await fetch(deKale.url.replace(/^https?:\/\/[^/]+/, A));
   prueba('el enlace de la tarjeta abre el artículo (200)', abre && abre.status === 200, abre && abre.status);
 
-  console.log('Nexus escritor');
+  console.log('Nexa escritor');
   r = await api('/blogs/nexus/escribir', { m: 'POST', u: 'kale', body: { juegoId: juego } });
   prueba('sin clave de IA responde 503 con mensaje claro', r.s === 503 && /plantilla/.test(r.d.error), `${r.s} ${JSON.stringify(r.d)}`);
 

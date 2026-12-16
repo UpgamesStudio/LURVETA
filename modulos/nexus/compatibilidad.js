@@ -3,7 +3,7 @@
  *  nexus/compatibilidad.js — "¿Funciona en mi celular?"
  *
  *  El navegador manda lo que sabe del equipo (RAM aproximada, núcleos, GPU vía WebGL,
- *  modelo y sistema). Nexus lo cruza con la publicación (plataforma, requisitos,
+ *  modelo y sistema). Nexa lo cruza con la publicación (plataforma, requisitos,
  *  tamaño, si es un port por Winlator/Mobox, un emulador de PS2/Switch…) y da un
  *  semáforo con razones y ajustes recomendados.
  *
@@ -125,7 +125,7 @@ function evaluar(itRaw, devRaw) {
     return { veredicto, puntuacion: p, titulo, razones, ajustes: [...new Set(ajustes)].slice(0, 4), exigencia: ex, dispositivo: { ...d, gama } };
 }
 
-/** Veredicto + explicación de Nexus (si hay IA). */
+/** Veredicto + explicación de Nexa (si hay IA). */
 const cache = new Map();
 async function analizar(item, devRaw) {
     const base = evaluar(item, devRaw);
@@ -134,7 +134,7 @@ async function analizar(item, devRaw) {
     let r = { ...base, resumen: null, fuente: null };
     if (base.veredicto !== 'no_aplica' && llm.disponible()) {
         const d = base.dispositivo;
-        const ia = await llm.json(`Eres NEXUS, de Lurveta. Le dices al usuario si una publicación le funcionará en su equipo.
+        const ia = await llm.json(`Eres Nexa, de Lurveta. Le dices al usuario si una publicación le funcionará en su equipo.
 El VEREDICTO ya está calculado: no lo cambies. Escribe en español claro, cercano y concreto. Devuelve SOLO JSON:
 {"resumen":"1-2 frases para el usuario, nombrando su equipo si lo sabes","ajustes":["ajuste concreto 1","ajuste 2","ajuste 3"]}
 Ajustes: máximo 4, prácticos para ESTE juego/app y ESTE equipo (resolución, renderizador, drivers, FPS, ajustes del emulador). No inventes datos del juego que no estén abajo.`,

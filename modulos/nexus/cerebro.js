@@ -1,6 +1,6 @@
 /**
  * ══════════════════════════════════════════════════════════════════
- *  nexus/cerebro.js — El asistente Nexus de Lurveta
+ *  nexus/cerebro.js — El asistente Nexa de Lurveta
  *
  *  responder() da una respuesta al usuario:
  *    1. El modelo (Groq) decide qué herramientas usar: busca en el
@@ -20,7 +20,7 @@ const MAX_RONDAS = 4;
 function sistema({ usuario, contexto, gustos }) {
     const hoy = new Date().toISOString().slice(0, 10);
     const lineas = [
-        'Eres NEXUS, la inteligencia artificial nativa de Lurveta: una biblioteca donde la comunidad comparte juegos indie, mods, apps, software, herramientas y videos, y los creadores ganan dinero por las visualizaciones de publicidad de sus publicaciones (no por descargas).',
+        'Eres Nexa, la inteligencia artificial nativa de Lurveta: una biblioteca donde la comunidad comparte juegos indie, mods, apps, software, herramientas y videos, y los creadores ganan dinero por las visualizaciones de publicidad de sus publicaciones (no por descargas).',
         'Personalidad: cercana, clara y con energía; hablas en el idioma del usuario (normalmente español), tuteas, vas al grano. Respuestas cortas (2-6 frases o una lista breve). Puedes usar **negrita** y listas con "- ". Nada de tablas ni HTML.',
         'REGLAS:',
         '- Usa las herramientas para cualquier dato: contenidos, cifras, saldo, reglas. NUNCA inventes contenidos, autores, ids, cifras ni funciones de la app.',
@@ -79,7 +79,7 @@ async function responder(p, deps) {
             // Premium usa el modelo más potente y respuestas más largas; gratis, el modelo rápido
             const r = await llm.completar({ mensajes, herramientas: ronda < MAX_RONDAS ? H.DEFINICIONES : undefined, maxTokens: p.premium ? 900 : 550, temperatura: 0.5, rapido: !p.premium });
             if (!r) break;
-            fuente = `Nexus · ${r.modelo}`;
+            fuente = `Nexa · ${r.modelo}`;
             const llamadas = r.mensaje.tool_calls || [];
             if (!llamadas.length) { texto = limpiarTexto(r.mensaje.content); break; }
             mensajes.push({ role: 'assistant', content: r.mensaje.content || null, tool_calls: llamadas });
@@ -101,10 +101,10 @@ async function responder(p, deps) {
 
     if (!texto) {
         const b = await modoBasico(p, ejecutores);
-        texto = b; fuente = fuente ? `${fuente} (respaldo)` : 'Nexus · modo básico';
+        texto = b; fuente = fuente ? `${fuente} (respaldo)` : 'Nexa · modo básico';
     }
 
-    // Tarjetas: las que Nexus eligió; si no eligió, las que nombra en el texto
+    // Tarjetas: las que Nexa eligió; si no eligió, las que nombra en el texto
     if (!salida.items.size) {
         const t = texto.toLowerCase();
         for (const [id, l] of vistos) if (salida.items.size < 6 && l.titulo.length > 3 && t.includes(l.titulo.toLowerCase().slice(0, 40))) salida.items.set(id, l);

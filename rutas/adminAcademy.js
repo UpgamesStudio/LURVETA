@@ -63,7 +63,7 @@ function registrar(app, deps) {
         } catch (e) { fallo(res, e, 'estadisticas'); }
     });
 
-    // ── Academy Analytics + Nexus Analytics (datos reales; solo lectura) ─
+    // ── Academy Analytics + Nexa Analytics (datos reales; solo lectura) ─
     const { PLANES } = require('./tienda');
     const analitica = require('../modulos/academy/analitica').crear({ M, Usuario, LiveTx, contenido, planesAcademy: PLANES.filter(p => p.academy) });
     app.get('/admin/academy/analitica', verificarAdmin, async (req, res) => {

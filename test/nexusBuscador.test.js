@@ -1,5 +1,5 @@
 /**
- * Tests del buscador avanzado de Nexus (modulos/nexus/buscador.js).
+ * Tests del buscador avanzado de Nexa (modulos/nexus/buscador.js).
  * Autónomo: `node test/nexusBuscador.test.js`. Sin red: fetch simulado.
  */
 'use strict';

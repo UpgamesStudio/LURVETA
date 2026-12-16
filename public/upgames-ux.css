@@ -188,7 +188,7 @@
 .pfw-declara.pfw-falta { border-color: #ff5a5a; animation: pfwSacude .35s; }
 @keyframes pfwSacude { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-/* Revisión de Nexus primero, luego el botón para revisar a fondo */
+/* Revisión de Nexa primero, luego el botón para revisar a fondo */
 .pfw .pf-nexus-check { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .pfw .pf-btn-submit { margin-top: 14px; width: 100%; min-height: 52px; font-size: 1rem; }
 

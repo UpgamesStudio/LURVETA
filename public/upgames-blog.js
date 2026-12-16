@@ -65,19 +65,19 @@ async function ocupado(boton, tarea) {
   boton.disabled = true; boton.innerHTML = '<span class="giro" style="width:18px;height:18px;border-width:2px"></span>';
   try { return await tarea(); } catch (e) { avisarError(e); } finally { boton.disabled = false; boton.innerHTML = antes; }
 }
-/** Error para el usuario; si es el límite del plan gratis de Nexus, ofrece Premium en vez de un aviso suelto. */
+/** Error para el usuario; si es el límite del plan gratis de Nexa, ofrece Premium en vez de un aviso suelto. */
 function avisarError(e) {
   if (e.code !== 'LIMITE') return toast(e.message, true);
-  hoja(`<h3>✦ Llegaste al límite de hoy</h3><p>${h(e.message)}</p><p style="color:var(--txt2)">Con <b>Premium</b> tienes Nexus ilimitado, temas exclusivos y tu blog sin la marca de Lurveta.</p>
+  hoja(`<h3>✦ Llegaste al límite de hoy</h3><p>${h(e.message)}</p><p style="color:var(--txt2)">Con <b>Premium</b> tienes Nexa ilimitado, temas exclusivos y tu blog sin la marca de Lurveta.</p>
     <div class="fila"><button class="btn" data-no style="flex:1">Mañana sigo</button><a class="btn pri" style="flex:1" href="/?plan=1">${ico('star')} Ver Premium</a></div>`).querySelector('[data-no]').onclick = cerrarHoja;
 }
-// Cupo de Nexus (lo devuelve el servidor en cada respuesta de Nexus)
+// Cupo de Nexa (lo devuelve el servidor en cada respuesta de Nexa)
 let NX_CUPO = null;
 function nexusCupoVisto(c) { if (NX_CUPO && !c.premium && c.quedan != null && NX_CUPO.ultima) NX_CUPO.acciones[NX_CUPO.ultima] = { ...NX_CUPO.acciones[NX_CUPO.ultima], quedan: c.quedan }; }
 async function nexusCupo() { try { NX_CUPO = await api('/blogs/nexus/cupo'); } catch (_) {} return NX_CUPO; }
 function lineaCupo() {
   if (!NX_CUPO) return '';
-  if (NX_CUPO.premium) return `<p class="nx-cupo pro">${ico('star')} Premium: Nexus ilimitado</p>`;
+  if (NX_CUPO.premium) return `<p class="nx-cupo pro">${ico('star')} Premium: Nexa ilimitado</p>`;
   const a = NX_CUPO.acciones, n = (k, s, p) => `<b>${a[k].quedan}</b> ${a[k].quedan === 1 ? s : p}`;
   return `<p class="nx-cupo">Plan gratis · hoy te quedan ${n('landing', 'página', 'páginas')}, ${n('editorial', 'borrador', 'borradores')}, ${n('seccion', 'sección', 'secciones')}, ${n('texto', 'mejora de texto', 'mejoras de texto')} y ${n('seo', 'SEO', 'SEO')}. <a href="/?plan=1">✦ Ilimitado con Premium</a></p>`;
 }
@@ -112,7 +112,7 @@ function bienvenida() {
     <div class="ventajas">
       <div class="glass">${ico('color-palette-outline')}<b>Temas listos</b><span>Cinco diseños que puedes personalizar con tu color, tu logo y tu portada.</span></div>
       <div class="glass">${ico('create-outline')}<b>Editor fácil</b><span>Secciones de landing (portada, servicios, precios, opiniones), texto, galerías, videos, redes y WhatsApp.</span></div>
-      <div class="glass">${ico('sparkles-outline')}<b>✦ Nexus te ayuda</b><span>Crea tu landing con IA a partir de una frase, mejora tus textos y te dice qué falta antes de publicar.</span></div>
+      <div class="glass">${ico('sparkles-outline')}<b>✦ Nexa te ayuda</b><span>Crea tu landing con IA a partir de una frase, mejora tus textos y te dice qué falta antes de publicar.</span></div>
       <div class="glass">${ico('globe-outline')}<b>Tu dominio</b><span>Empieza con una dirección gratis y conecta tu dominio cuando lo tengas.</span></div>
       <div class="glass">${ico('stats-chart-outline')}<b>Estadísticas</b><span>Mira cuántas visitas tienes cada día y qué entradas gustan más.</span></div>
     </div>
@@ -138,7 +138,7 @@ function asistente(puedeVolver) {
       <label class="campo"><span>Dirección</span><div class="prefijo"><b>…/b/</b><input class="inp" name="direccion" maxlength="30" placeholder="mi-blog" required autocapitalize="off" spellcheck="false"></div><small id="dir-nota">Letras, números y guiones. Entre 3 y 30 caracteres.</small></label>
       <label class="campo"><span>De qué trata (opcional)</span><input class="inp" name="descripcion" maxlength="300" placeholder="Una frase que lo describa"></label>
       <label class="campo"><span>Propósito (opcional)</span><select class="inp" name="proposito">${opcionesProposito()}</select></label>
-      <label class="campo"><span>Cómo empezar</span><select class="inp" name="inicio"><option value="panel">Crear el sitio ahora</option><option value="plantilla">Elegir una plantilla</option><option value="blanco">Crear una página en blanco</option><option value="nexus">Pedir una propuesta a Nexus</option></select></label>
+      <label class="campo"><span>Cómo empezar</span><select class="inp" name="inicio"><option value="panel">Crear el sitio ahora</option><option value="plantilla">Elegir una plantilla</option><option value="blanco">Crear una página en blanco</option><option value="nexus">Pedir una propuesta a Nexa</option></select></label>
       <div class="campo"><span>Elige un tema</span>${tarjetasTema(tema)}</div>
       <label class="acepto"><input type="checkbox" name="acepto" required><span>Soy el único responsable de todo lo que publique en mi blog (textos, imágenes, enlaces, descargas, dominio y comentarios que mantenga). Lurveta solo presta la herramienta. Acepto los <a href="./terminos_condiciones.html#blogs" target="_blank" rel="noopener">Términos de Lurveta Blogs</a> y la <a href="./politica-privacidad.html#blogs-datos" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
       <button class="btn pri ancho" type="submit">${ico('sparkles-outline')} Crear mi sitio</button>
@@ -366,7 +366,7 @@ async function vistaEstadisticas() {
   };
   pintar();
 }
-/** ✦ Nexus lee tus números y te da un consejo concreto. */
+/** ✦ Nexa lee tus números y te da un consejo concreto. */
 function consejoStats(act, fu, tf, visitas, contactos) {
   let t;
   if (!visitas) t = 'Comparte tu enlace en WhatsApp, Instagram y TikTok: las primeras visitas casi siempre llegan desde tus propias redes.';
@@ -374,7 +374,7 @@ function consejoStats(act, fu, tf, visitas, contactos) {
   else if (contactos / visitas < 0.02) t = 'Te visitan, pero pocos te contactan. Añade una sección «Llamada a la acción» y el botón flotante de WhatsApp en tu página principal.';
   else if (tf && fu[2][1] / tf > 0.5) t = 'Tus redes te traen la mayoría de visitas. Pon el enlace de tu sitio en la biografía y en tus historias para mantener el ritmo.';
   else t = '¡Buen ritmo! Publica algo nuevo cada semana para que Google y tus seguidores vuelvan.';
-  return `<section class="seccion glass nx-consejo"><h2>✦ Consejo de Nexus</h2><p>${t}</p></section>`;
+  return `<section class="seccion glass nx-consejo"><h2>✦ Consejo de Nexa</h2><p>${t}</p></section>`;
 }
 
 async function vistaIngresos() {
@@ -434,7 +434,7 @@ function vistaTema() {
       </div>
       <div class="kit-vista" id="kit-vista"></div>
       <p class="kit-aviso" id="kit-aviso" hidden></p>
-      <div class="fila"><button class="btn pri chico" id="kit-ok">${ico('checkmark')} Guardar kit de marca</button>${a.acento || a.acento2 || a.fuente || a.fuenteTexto ? '<button class="btn chico" id="kit-no">Volver al del tema</button>' : ''}<button class="btn chico nexus" id="kit-nx"><b>✦</b> Sugerir con Nexus</button></div>
+      <div class="fila"><button class="btn pri chico" id="kit-ok">${ico('checkmark')} Guardar kit de marca</button>${a.acento || a.acento2 || a.fuente || a.fuenteTexto ? '<button class="btn chico" id="kit-no">Volver al del tema</button>' : ''}<button class="btn chico nexus" id="kit-nx"><b>✦</b> Sugerir con Nexa</button></div>
     </section>
     <section class="seccion glass"><h2>${ico('color-fill')} Personalizar</h2>
       <label class="campo"><span>Fondo</span><select class="inp" data-aj="fondo"><option value="">El del tema</option>${S.fondos.map(f => `<option value="${h(f.id)}"${a.fondo === f.id ? ' selected' : ''}>${h(f.nombre)}</option>`).join('')}</select></label>
@@ -505,7 +505,7 @@ function vistaAjustes() {
       <small id="inicio-nota" style="color:var(--txt3)"></small></section>
     <form class="seccion glass" id="f-editorial"><h2>${ico('options')} Identidad editorial y navegación</h2>
       <label class="campo"><span>Propósito</span><select class="inp" name="proposito">${opcionesProposito(b.ajustes?.proposito)}</select></label>
-      <label class="campo"><span>Estilo editorial para Nexus (opcional)</span><input class="inp" name="estiloEditorial" maxlength="200" value="${h(b.ajustes?.estiloEditorial)}" placeholder="Ej.: cercano y con ejemplos prácticos"></label>
+      <label class="campo"><span>Estilo editorial para Nexa (opcional)</span><input class="inp" name="estiloEditorial" maxlength="200" value="${h(b.ajustes?.estiloEditorial)}" placeholder="Ej.: cercano y con ejemplos prácticos"></label>
       <fieldset class="editorial-setting"><legend>Temáticas</legend><div class="tema-opciones">${S.tematicas.map(t => `<label><input type="checkbox" name="temas" value="${h(t)}"${b.ajustes?.temas?.includes(t) ? ' checked' : ''}> ${h(t)}</label>`).join('')}</div></fieldset>
       <label class="campo"><span>Texto del pie de página</span><input class="inp" name="pie" maxlength="180" value="${h(b.ajustes?.pie)}"></label>
       <label class="acepto"><input type="checkbox" name="blogEnMenu"${b.ajustes?.blogEnMenu !== false ? ' checked' : ''}> Mostrar Blog en el menú</label>
@@ -540,7 +540,7 @@ function vistaAjustes() {
       if (!v.isConnected) return;
       sel.insertAdjacentHTML('beforeend', pags.map(p => `<option value="${h(p.id)}"${b.ajustes?.inicio === p.id ? ' selected' : ''}${p.estado === 'borrador' ? ' disabled' : ''}>${h(p.titulo)}${p.estado === 'borrador' ? ' (borrador: publícala primero)' : ''}</option>`).join(''));
       pintarMenuPaginas(pags.filter(p => p.estado === 'publicada' || (p.estado === 'programada' && new Date(p.publicadaEn) <= new Date())), b);
-      if (!pags.length) nota.textContent = 'Aún no tienes páginas. Crea una en «Páginas» con la plantilla «Landing de negocio» o pídesela a ✦ Nexus.';
+      if (!pags.length) nota.textContent = 'Aún no tienes páginas. Crea una en «Páginas» con la plantilla «Landing de negocio» o pídesela a ✦ Nexa.';
     } catch (_) {}
     boton.onclick = e => ocupado(e.currentTarget, () => guardarBlog({ ajustes: { inicio: sel.value } }, sel.value ? 'Inicio cambiado: tu sitio abre con esa página' : 'Inicio: lista de entradas'));
   })();
@@ -721,7 +721,7 @@ const PROPUESTA_PAGINA = {
   Negocio: 'landing', 'Tienda o catálogo': 'producto', 'Sitio web en blanco': 'blanco',
   Educación: 'proyecto', Tecnología: 'proyecto', 'Desarrollo de software': 'proyecto', 'Proyecto personal': 'proyecto', Gaming: 'canal',
 };
-const PLANTILLA_NEXUS = ['nexus', 'sparkles', '✦ Que Nexus la cree', 'Cuéntale tu idea y arma la página por ti', null];
+const PLANTILLA_NEXUS = ['nexus', 'sparkles', '✦ Que Nexa la cree', 'Cuéntale tu idea y arma la página por ti', null];
 function elegirPlantilla(esPag) {
   return new Promise(ok => {
     const sugerida = PROPUESTA_PAGINA[S.blog?.ajustes?.proposito];
@@ -771,9 +771,9 @@ const luz = hex => { const c = rgb(hex); if (!c) return 0; const [r, g, b] = c.m
 const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 const sobreColor = hex => contraste(hex, '#ffffff') >= contraste(hex, '#000000') ? '#ffffff' : '#0b0b0e';
 
-/** ✦ Nexus propone 3 paletas para la marca; el creador elige una (y luego la guarda). */
+/** ✦ Nexa propone 3 paletas para la marca; el creador elige una (y luego la guarda). */
 function nexusColores(tema, aplicar) {
-  const c = hoja(`<h3>✦ Nexus diseña tu marca</h3><label class="campo"><span>¿De qué es tu marca o negocio y qué quieres transmitir?</span><textarea class="inp" id="nc-idea" rows="3" maxlength="400" placeholder="Ej.: pastelería artesanal, cálida y familiar · tienda de mods, gamer y moderna · abogada, seria y confiable"></textarea></label><button class="btn pri ancho" id="nc-ok">${ico('color-palette-outline')} Proponer paletas</button>`);
+  const c = hoja(`<h3>✦ Nexa diseña tu marca</h3><label class="campo"><span>¿De qué es tu marca o negocio y qué quieres transmitir?</span><textarea class="inp" id="nc-idea" rows="3" maxlength="400" placeholder="Ej.: pastelería artesanal, cálida y familiar · tienda de mods, gamer y moderna · abogada, seria y confiable"></textarea></label><button class="btn pri ancho" id="nc-ok">${ico('color-palette-outline')} Proponer paletas</button>`);
   $('#nc-ok', c).onclick = ev => ocupado(ev.currentTarget, async () => {
     if (NX_CUPO) NX_CUPO.ultima = 'colores';
     const r = await api('/blogs/nexus/ayuda', { metodo: 'POST', cuerpo: { accion: 'colores', idea: $('#nc-idea', c).value, sitio: S.blog?.titulo || '', tema: S.blog?.tema } });
@@ -783,7 +783,7 @@ function nexusColores(tema, aplicar) {
   setTimeout(() => $('#nc-idea', c)?.focus(), 50);
 }
 
-// ── Ayudas del editor (✦ Nexus y estilo de secciones) ──
+// ── Ayudas del editor (✦ Nexa y estilo de secciones) ──
 /** Estilo de una sección: fondo, imagen de fondo, espacio y alineación (opciones cerradas para que siempre se vea bien). */
 function estiloSeccion(st, hecho) {
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, n]) => `<button data-${k}="${v}" aria-pressed="${st[k] === v}">${n}</button>`).join('')}</div>`;
@@ -804,11 +804,11 @@ function estiloSeccion(st, hecho) {
   pintar();
 }
 
-/** ✦ Nexus escribe una sección a partir de una idea corta. */
+/** ✦ Nexa escribe una sección a partir de una idea corta. */
 async function nexusSeccion(tipo, spec, actual, aplicar) {
   const lleno = JSON.stringify(actual).replace(/"(icono|nombre|destacado)":("[^"]*"|true|false)/g, '').match(/"[^"]{3,}"/g)?.length > 1;
-  if (lleno && !(await confirmar('¿Reemplazar el contenido?', 'Nexus sustituirá los textos de esta sección.', 'Continuar'))) return;
-  const c = hoja(`<h3>✦ Nexus escribe: ${h(spec.nombre)}</h3><label class="campo"><span>¿De qué trata esta sección?</span><textarea class="inp" id="ns-idea" maxlength="500" rows="3" placeholder="${h(spec.idea)}"></textarea><small>Nexus no inventa precios ni opiniones: deja [corchetes] para que pongas los datos reales.</small></label><button class="btn pri ancho" id="ns-ok">${ico('sparkles-outline')} Escribir sección</button>`);
+  if (lleno && !(await confirmar('¿Reemplazar el contenido?', 'Nexa sustituirá los textos de esta sección.', 'Continuar'))) return;
+  const c = hoja(`<h3>✦ Nexa escribe: ${h(spec.nombre)}</h3><label class="campo"><span>¿De qué trata esta sección?</span><textarea class="inp" id="ns-idea" maxlength="500" rows="3" placeholder="${h(spec.idea)}"></textarea><small>Nexa no inventa precios ni opiniones: deja [corchetes] para que pongas los datos reales.</small></label><button class="btn pri ancho" id="ns-ok">${ico('sparkles-outline')} Escribir sección</button>`);
   $('#ns-ok', c).onclick = ev => {
     ocupado(ev.currentTarget, async () => {
       if (NX_CUPO) NX_CUPO.ultima = 'seccion';
@@ -819,18 +819,18 @@ async function nexusSeccion(tipo, spec, actual, aplicar) {
   setTimeout(() => $('#ns-idea', c)?.focus(), 50);
 }
 
-/** ✦ Nexus mejora un texto: muestra la propuesta y el creador decide si la usa. */
+/** ✦ Nexa mejora un texto: muestra la propuesta y el creador decide si la usa. */
 const MODOS_TEXTO = [['mejorar', 'sparkles-outline', 'Mejorar redacción'], ['corto', 'contract-outline', 'Más corto'], ['largo', 'expand-outline', 'Desarrollar más'], ['vendedor', 'trending-up-outline', 'Más persuasivo'], ['cercano', 'happy-outline', 'Más cercano'], ['ortografia', 'checkmark-done-outline', 'Corregir ortografía']];
 function nexusTexto(texto, aplicar) {
-  if (!String(texto || '').trim()) return toast('Escribe algo primero y Nexus te ayuda a mejorarlo.', true);
+  if (!String(texto || '').trim()) return toast('Escribe algo primero y Nexa te ayuda a mejorarlo.', true);
   const c = hoja(`<h3>✦ ¿Qué hago con este texto?</h3><div class="tipos">${MODOS_TEXTO.map(([m, i, n]) => `<button data-modo="${m}">${ico(i)}<span>${n}</span></button>`).join('')}</div>`);
   c.onclick = async e => {
     const x = e.target.closest('[data-modo]'); if (!x) return;
-    c.innerHTML = `<h3>✦ Nexus está escribiendo…</h3><div class="cargando" style="min-height:120px"><span class="giro"></span></div>`;
+    c.innerHTML = `<h3>✦ Nexa está escribiendo…</h3><div class="cargando" style="min-height:120px"><span class="giro"></span></div>`;
     try {
       if (NX_CUPO) NX_CUPO.ultima = 'texto';
       const r = await api('/blogs/nexus/ayuda', { metodo: 'POST', cuerpo: { accion: 'texto', modo: x.dataset.modo, texto } });
-      c.innerHTML = `<h3>✦ Propuesta de Nexus</h3><div class="propuesta">${aHtml(r.texto)}</div><div class="fila"><button class="btn" data-otra style="flex:1">Probar otra</button><button class="btn pri" data-usar style="flex:1">Usar este texto</button></div>`;
+      c.innerHTML = `<h3>✦ Propuesta de Nexa</h3><div class="propuesta">${aHtml(r.texto)}</div><div class="fila"><button class="btn" data-otra style="flex:1">Probar otra</button><button class="btn pri" data-usar style="flex:1">Usar este texto</button></div>`;
       c.onclick = ev => {
         if (ev.target.closest('[data-usar]')) { cerrarHoja(); aplicar(r.texto); toast('✦ Texto actualizado'); }
         if (ev.target.closest('[data-otra]')) nexusTexto(texto, aplicar);
@@ -854,7 +854,7 @@ async function editor(tipo, id, modo) {
   const publica = () => E.estado !== 'borrador';
 
   app.innerHTML = `<div class="editor">
-    <header class="barra"><button class="ico" id="salir" aria-label="Volver">${ico('chevron-back')}</button><b>${esPag ? 'Constructor · ' + (id ? 'Editar página' : 'Nueva página') : 'Post Studio'}</b><span class="chip estado" id="estado"></span><button class="btn chico nexus" id="nexus" style="margin-left:8px" aria-label="Nexus escribe un borrador"><b>✦</b><span>Nexus</span></button><button class="btn chico" id="previa" style="margin-left:8px" aria-label="Vista previa">${ico('eye-outline')}<span>Vista previa</span></button></header>
+    <header class="barra"><button class="ico" id="salir" aria-label="Volver">${ico('chevron-back')}</button><b>${esPag ? 'Constructor · ' + (id ? 'Editar página' : 'Nueva página') : 'Post Studio'}</b><span class="chip estado" id="estado"></span><button class="btn chico nexus" id="nexus" style="margin-left:8px" aria-label="Nexa escribe un borrador"><b>✦</b><span>Nexa</span></button><button class="btn chico" id="previa" style="margin-left:8px" aria-label="Vista previa">${ico('eye-outline')}<span>Vista previa</span></button></header>
     <div class="guardado" id="guardado" aria-live="polite"></div>
     <div class="lienzo">
       <textarea class="titulo-entrada" id="titulo" rows="1" maxlength="140" placeholder="${esPag ? 'Título de la página' : 'Título de la entrada'}">${h(E.titulo)}</textarea>
@@ -882,7 +882,7 @@ async function editor(tipo, id, modo) {
     const subida = async (boton, hecho) => { const f = await elegirImagen(); if (!f) return; await ocupado(boton, async () => { hecho(await subirImagen(f)); sucio = true; }); };
 
     if (b.tipo === 'texto') {
-      el.innerHTML = barra(`<button data-cmd="bold" aria-label="Negrita"><b>B</b></button><button data-cmd="italic" aria-label="Cursiva"><i>I</i></button><button data-cmd="link" aria-label="Enlace">${ico('link')}</button><button data-cmd="insertUnorderedList" aria-label="Lista">${ico('list')}</button><button data-op="centro" aria-label="Centrar">${ico('reorder-three')}</button><button data-op="grande" aria-label="Letra grande">${ico('text')}</button><button class="nx" data-nx aria-label="Mejorar con Nexus" title="Mejorar con Nexus">✦</button>`) + `<div class="rico" contenteditable="true" data-ph="Escribe aquí…"></div>`;
+      el.innerHTML = barra(`<button data-cmd="bold" aria-label="Negrita"><b>B</b></button><button data-cmd="italic" aria-label="Cursiva"><i>I</i></button><button data-cmd="link" aria-label="Enlace">${ico('link')}</button><button data-cmd="insertUnorderedList" aria-label="Lista">${ico('list')}</button><button data-op="centro" aria-label="Centrar">${ico('reorder-three')}</button><button data-op="grande" aria-label="Letra grande">${ico('text')}</button><button class="nx" data-nx aria-label="Mejorar con Nexa" title="Mejorar con Nexa">✦</button>`) + `<div class="rico" contenteditable="true" data-ph="Escribe aquí…"></div>`;
       const rico = $('.rico', el), op = { centro: !!b.centro, grande: !!b.grande };
       $('[data-nx]', el).onclick = () => nexusTexto(aMarcas(rico), nuevo => { rico.innerHTML = aHtml(nuevo); sucio = true; });
       const pintarOp = () => { rico.style.textAlign = op.centro ? 'center' : ''; rico.style.fontSize = op.grande ? '1.3rem' : ''; el.querySelectorAll('[data-op]').forEach(x => { x.style.color = op[x.dataset.op] ? 'var(--g)' : ''; }); };
@@ -949,7 +949,7 @@ async function editor(tipo, id, modo) {
       $('.muestra', el).addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\n/g, ' ')); });
       el.leer = () => ({ tipo: 'boton', texto: $('.muestra', el).textContent.trim(), url: $('input', el).value.trim() });
     } else if (SEC[b.tipo]) {
-      // Sección de landing: campos + elementos repetidos (columnas, planes, testimonios) + estilo + ✦ Nexus
+      // Sección de landing: campos + elementos repetidos (columnas, planes, testimonios) + estilo + ✦ Nexa
       const spec = SEC[b.tipo];
       const st = { fondo: b.fondo || '', fondoImg: b.fondoImg || '', espacio: b.espacio || 'normal', alinear: b.alinear || 'centro', variante: b.variante || spec.variantes?.[0][0] || '', imagen: b.imagen || '' };
       const datos = Object.fromEntries(spec.campos.map(([k]) => [k, b[k] ?? spec.defecto?.[k] ?? '']));
@@ -965,8 +965,8 @@ async function editor(tipo, id, modo) {
       };
       const fondoVista = () => st.fondo === 'imagen' && (st.fondoImg || st.imagen) ? ` style="background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7)),url('${h(mini(st.fondoImg || st.imagen, 700))}')"` : '';
       const pintar = () => {
-        el.innerHTML = barra(`${spec.sinNexus ? '' : '<button class="nx" data-sec-nx aria-label="Escribir esta sección con Nexus" title="Escribir con Nexus">✦</button>'}<button data-sec-estilo aria-label="Estilo de la sección" title="Fondo, espacio y alineación">${ico('color-palette-outline')}</button>`)
-          + `<div class="sec-vista f-${st.fondo || 'ninguno'}${st.alinear === 'izquierda' ? ' a-izq' : ''}"${fondoVista()}>`
+        el.innerHTML = barra(`${spec.sinNexus ? '' : '<button class="nx" data-sec-nx aria-label="Escribir esta sección con Nexa" title="Escribir con Nexa">✦</button>'}<button data-sec-estilo aria-label="Estilo de la sección" title="Fondo, espacio y alineación">${ico('color-palette-outline')}</button>`)
+          + `<div class="sec-vista f-${h(st.fondo || 'ninguno')}${st.alinear === 'izquierda' ? ' a-izq' : ''}"${fondoVista()}>`
           + (spec.variantes ? `<div class="sec-var">${spec.variantes.map(([k, n]) => `<button data-var="${k}" aria-pressed="${st.variante === k}">${n}</button>`).join('')}</div>` : '')
           + (spec.ayuda ? `<p class="red-ayuda">${h(spec.ayuda)}</p>` : '')
           + `<div class="sec-campos">${spec.campos.map(c => campo(c, datos[c[0]])).join('')}</div>`
@@ -1240,26 +1240,26 @@ async function editor(tipo, id, modo) {
     };
   }
 
-  // ✦ Nexus: el centro de ayuda del editor
+  // ✦ Nexa: el centro de ayuda del editor
   const leerTodo = () => [...cont.children].map(x => x.leer?.()).filter(Boolean);
   const hayContenido = () => leerTodo().some(b => [b.texto, b.titulo, b.url, b.id].some(v => String(v || '').trim()) || (b.urls || []).length);
   $('#nexus').onclick = () => {
     const ops = [
       ['landing', 'rocket-outline', 'Diseñar una página', 'Crea una propuesta de sitio a partir de tu idea'],
-      ['editorial', 'newspaper-outline', 'Redactar con Nexus', 'Prepara un artículo, una presentación o un calendario editorial'],
+      ['editorial', 'newspaper-outline', 'Redactar con Nexa', 'Prepara un artículo, una presentación o un calendario editorial'],
       ...(esPag ? [] : [['publicacion', 'game-controller-outline', 'Escribir sobre una publicación', 'Reseña, guía o noticia de un juego de Lurveta']]),
       ['revisar', 'checkmark-done-outline', 'Revisar mi página', 'Consejos para que se vea profesional y la encuentren'],
       ['seo', 'search-outline', 'Título, resumen y etiquetas', 'Para Google y para cuando la compartan'],
     ];
-    const c = hoja(`<h3>✦ Nexus</h3><p class="hoja-sub" style="margin:0">Tu asistente: escribe, revisa y mejora contigo. Tú decides qué usar.</p><div class="opciones">${ops.map(([id, i, n, d]) => `<button data-nx-op="${id}">${ico(i)}<span>${n}<small>${d}</small></span></button>`).join('')}</div>
+    const c = hoja(`<h3>✦ Nexa</h3><p class="hoja-sub" style="margin:0">Tu asistente: escribe, revisa y mejora contigo. Tú decides qué usar.</p><div class="opciones">${ops.map(([id, i, n, d]) => `<button data-nx-op="${id}">${ico(i)}<span>${n}<small>${d}</small></span></button>`).join('')}</div>
       <p class="hoja-sub" style="margin:0">También tienes ✦ en cada bloque de texto y en cada sección.</p><div id="nx-cupo">${lineaCupo()}</div>`);
     nexusCupo().then(() => { const x = $('#nx-cupo', c); if (x) x.innerHTML = lineaCupo(); });
     c.onclick = e => { const x = e.target.closest('[data-nx-op]'); if (!x) return; cerrarHoja(); ({ landing: nexusLanding, editorial: nexusEditorial, publicacion: nexusPublicacion, revisar: nexusRevisar, seo: nexusSeo })[x.dataset.nxOp](); };
   };
 
   async function nexusEditorial() {
-    if (hayContenido() && !(await confirmar('¿Reemplazar lo escrito?', 'El borrador de Nexus sustituirá los bloques actuales.', 'Continuar', true))) return;
-    const c = hoja(`<h3>Redactar con Nexus</h3><label class="campo"><span>¿Qué quieres preparar?</span>
+    if (hayContenido() && !(await confirmar('¿Reemplazar lo escrito?', 'El borrador de Nexa sustituirá los bloques actuales.', 'Continuar', true))) return;
+    const c = hoja(`<h3>Redactar con Nexa</h3><label class="campo"><span>¿Qué quieres preparar?</span>
       <textarea class="inp" id="ne-idea" maxlength="1500" rows="5" placeholder="Ej.: un calendario editorial para mi blog de viajes"></textarea></label>
       <button class="btn pri ancho" id="ne-ok">Generar borrador</button>`);
     $('#ne-ok', c).onclick = ev => ocupado(ev.currentTarget, async () => {
@@ -1274,15 +1274,15 @@ async function editor(tipo, id, modo) {
   }
 
   async function nexusLanding() {
-    if (hayContenido() && !(await confirmar('¿Reemplazar lo que tienes?', 'La landing de Nexus sustituirá los bloques actuales.', 'Continuar', true))) return;
-    const c = hoja(`<h3>✦ Nexus crea tu landing</h3><p style="color:var(--txt2)">Describe tu negocio o proyecto. Nexus arma la página con secciones; tú completas lo que va entre [corchetes] y la publicas.</p>
+    if (hayContenido() && !(await confirmar('¿Reemplazar lo que tienes?', 'La landing de Nexa sustituirá los bloques actuales.', 'Continuar', true))) return;
+    const c = hoja(`<h3>✦ Nexa crea tu landing</h3><p style="color:var(--txt2)">Describe tu negocio o proyecto. Nexa arma la página con secciones; tú completas lo que va entre [corchetes] y la publicas.</p>
       <label class="campo"><span>¿Qué ofreces y para quién?</span><textarea class="inp" id="nl-idea" maxlength="800" rows="3" placeholder="Ej.: Soy barbero en Medellín, hago cortes modernos y diseño de barba para jóvenes. Atiendo con cita."></textarea></label>
       <label class="campo"><span>¿Qué quieres que haga el visitante?</span><select class="inp" id="nl-obj"><option>Escribirme por WhatsApp</option><option>Comprar o pedir un producto</option><option>Reservar una cita</option><option>Seguirme en redes</option><option>Conocer mi trabajo (portafolio)</option><option>Descargar mis mods o juegos</option></select></label>
       <label class="campo"><span>WhatsApp (opcional)</span><input class="inp" id="nl-wa" inputmode="tel" placeholder="+57 300 123 4567"><small>Los botones principales llevarán a tu WhatsApp y se añade el botón flotante.</small></label>
       <button class="btn pri ancho" id="nl-ok">${ico('sparkles-outline')} Crear mi landing</button>`);
     $('#nl-ok', c).onclick = async ev => {
       const idea = $('#nl-idea', c).value.trim(), wa = $('#nl-wa', c).value.trim();
-      if (idea.length < 10) return toast('Cuéntale a Nexus un poco más: qué ofreces y para quién.', true);
+      if (idea.length < 10) return toast('Cuéntale a Nexa un poco más: qué ofreces y para quién.', true);
       if (wa && !window.UGRedes.normalizar('whatsapp', wa)) return toast('Ese número de WhatsApp no es válido. Escríbelo con el código de país.', true);
       await ocupado(ev.currentTarget, async () => {
         if (NX_CUPO) NX_CUPO.ultima = 'landing';
@@ -1315,18 +1315,18 @@ async function editor(tipo, id, modo) {
       ...(esPag ? [] : [[texto.length > 900, texto.length > 900 ? 'Tiene contenido suficiente.' : 'El texto es corto: las entradas de más de 300 palabras posicionan mejor.'], [!!meta.etiquetas.trim(), meta.etiquetas.trim() ? 'Tiene etiquetas.' : 'Añade etiquetas para que te encuentren dentro de tu blog.']]),
     ];
     const bien = c.filter(x => x[0]).length;
-    hoja(`<h3>✦ Revisión de Nexus</h3><p style="color:var(--txt2)">${bien === c.length ? '¡Todo listo! Tu página se ve profesional. 🎉' : `Vas bien: ${bien} de ${c.length}. Te sugiero:`}</p>
+    hoja(`<h3>✦ Revisión de Nexa</h3><p style="color:var(--txt2)">${bien === c.length ? '¡Todo listo! Tu página se ve profesional. 🎉' : `Vas bien: ${bien} de ${c.length}. Te sugiero:`}</p>
       <div class="revision">${c.sort((a, b) => a[0] - b[0]).map(([ok, t]) => `<div class="${ok ? 'ok' : 'falta'}">${ico(ok ? 'checkmark-circle' : 'alert-circle')}<span>${h(t)}</span></div>`).join('')}</div><button class="btn pri ancho" data-cerrar>Entendido</button>`).querySelector('[data-cerrar]').onclick = cerrarHoja;
   }
 
   async function nexusSeo() {
     const texto = leerTodo().map(b => [b.titulo, b.texto, ...(b.items || []).flatMap(i => [i.titulo, i.texto, i.p, i.r])].filter(Boolean).join('\n')).join('\n').replace(/\[([^\]\n]+)\]\([^)]*\)/g, '$1');
-    if (texto.trim().length < 40) return toast('Escribe un poco más de contenido para que Nexus sugiera el SEO.', true);
+    if (texto.trim().length < 40) return toast('Escribe un poco más de contenido para que Nexa sugiera el SEO.', true);
     const c = hoja(`<h3>✦ Título, resumen y etiquetas</h3><div class="cargando" style="min-height:120px"><span class="giro"></span></div>`);
     try {
       if (NX_CUPO) NX_CUPO.ultima = 'seo';
       const r = await api('/blogs/nexus/ayuda', { metodo: 'POST', cuerpo: { accion: 'seo', titulo: tit.value, texto } });
-      c.innerHTML = `<h3>✦ Propuesta de Nexus</h3>
+      c.innerHTML = `<h3>✦ Propuesta de Nexa</h3>
         ${r.titulo ? `<label class="campo"><span>Título para buscadores</span><input class="inp" id="s-tit" maxlength="140" value="${h(r.titulo)}"></label>` : ''}
         <label class="campo"><span>Resumen (Google y redes)</span><textarea class="inp" id="s-res" maxlength="300">${h(r.resumen)}</textarea></label>
         ${esPag ? '' : `<label class="campo"><span>Etiquetas</span><input class="inp" id="s-et" value="${h(r.etiquetas.join(', '))}"></label>`}
@@ -1340,10 +1340,10 @@ async function editor(tipo, id, modo) {
     } catch (e) { cerrarHoja(); avisarError(e); }
   }
 
-  // ✦ Nexus escritor: arma el borrador con bloques a partir de una publicación de Lurveta
+  // ✦ Nexa escritor: arma el borrador con bloques a partir de una publicación de Lurveta
   function nexusPublicacion() {
     const actual = [...cont.children].map(x => x.leer?.()).find(b => b && (b.tipo === 'juego' || b.tipo === 'descarga'))?.id || juegoDesde || '';
-    const c = hoja(`<h3>✦ Nexus escribe por ti</h3><p style="color:var(--txt2)">Elige la publicación y qué quieres escribir. Nexus arma un borrador con bloques; tú lo revisas, lo completas con tu experiencia y lo publicas.</p>
+    const c = hoja(`<h3>✦ Nexa escribe por ti</h3><p style="color:var(--txt2)">Elige la publicación y qué quieres escribir. Nexa arma un borrador con bloques; tú lo revisas, lo completas con tu experiencia y lo publicas.</p>
       <label class="campo"><span>Publicación de Lurveta</span><input class="inp" id="n-id" placeholder="Pega el enlace de la publicación" value="${h(actual)}"></label>
       <label class="campo"><span>Qué escribir</span><select class="inp" id="n-tipo"><option value="resena">Reseña</option><option value="guia">Guía de instalación</option><option value="noticia">Noticia</option></select></label>
       <label class="campo"><span>Enfoque (opcional)</span><input class="inp" id="n-nota" maxlength="200" placeholder="Ej.: rendimiento en celulares de gama baja"></label>
@@ -1352,7 +1352,7 @@ async function editor(tipo, id, modo) {
       const jid = ($('#n-id', c).value.match(/[a-f0-9]{24}/i) || [''])[0].toLowerCase();
       if (!jid) return toast('Pega el enlace de una publicación de Lurveta.', true);
       const hayTexto = [...cont.children].some(x => { const b = x.leer?.(); return b && b.tipo === 'texto' && String(b.texto || '').trim(); });
-      if (hayTexto && !(await confirmar('¿Reemplazar lo escrito?', 'El borrador de Nexus sustituirá los bloques que ya tienes.', 'Reemplazar', true))) return;
+      if (hayTexto && !(await confirmar('¿Reemplazar lo escrito?', 'El borrador de Nexa sustituirá los bloques que ya tienes.', 'Reemplazar', true))) return;
       try {
         await ocupado(ev.currentTarget, async () => {
           const r = await api('/blogs/nexus/escribir', { metodo: 'POST', cuerpo: { juegoId: jid, tipo: $('#n-tipo', c).value, nota: $('#n-nota', c).value } });
@@ -1381,7 +1381,7 @@ async function editor(tipo, id, modo) {
     if (malEnlace) return toast(`El enlace del botón «${malEnlace[0] || 'sin texto'}» no es válido. Usa https://… o wa.me/57300…`, true);
     if (estado !== 'borrador') {
       const pend = [hayCorchetes(bloques) && 'hay textos entre [corchetes] sin completar', enlacesSec.some(([t, u]) => String(t || '').trim() && !String(u || '').trim()) && 'hay botones sin enlace (no se mostrarán)'].filter(Boolean);
-      if (pend.length && !(await confirmar('¿Publicar así?', `Nexus te avisa: ${pend.join(' y ')}.`, 'Publicar igual'))) return;
+      if (pend.length && !(await confirmar('¿Publicar así?', `Nexa te avisa: ${pend.join(' y ')}.`, 'Publicar igual'))) return;
     }
     const afil = bloques.flatMap(b => b.tipo === 'afiliado' ? (b.items || []) : []).find(i => String(i.nombre || '').trim() && !/^https:\/\/\S+\.\S+/.test(String(i.url || '').trim()));
     if (afil) return toast(`El producto «${afil.nombre}» necesita su enlace de afiliado (https://…).`, true);

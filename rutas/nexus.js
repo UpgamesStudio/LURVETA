@@ -1,6 +1,6 @@
 /**
  * ══════════════════════════════════════════════════════════════════
- *  rutas/nexus.js — API de Nexus (nativa de Lurveta)
+ *  rutas/nexus.js — API de Nexa (nativa de Lurveta)
  *
  *  GET    /nexus/status        ¿la IA está lista?
  *  POST   /nexus/chat          { mensaje, historial?, contexto? } → respuesta
@@ -27,7 +27,7 @@ const compat = require('../modulos/nexus/compatibilidad');
 
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 
-// ── Cuota de NEXUS ───────────────────────────────────────────────────────
+// ── Cuota de Nexa ───────────────────────────────────────────────────────
 // Gratis: IA_GRATIS_DIA mensajes al día con el modelo rápido. Después, créditos
 // comprados con UpCoins. Premium: ilimitado (uso justo) y con el modelo más potente.
 const IA_GRATIS = Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10);
@@ -89,7 +89,7 @@ function registrar(app, deps) {
     async function confirmar(usuario, reserva) {
         if (reserva.via === 'premium') return;
         const r = await Usuario.updateOne({ usuario, 'iaReservas.id': reserva.id }, { $pull: { iaReservas: { id: reserva.id } } });
-        if (!r.matchedCount) throw new Error('Reserva de NEXUS no vigente');
+        if (!r.matchedCount) throw new Error('Reserva de Nexa no vigente');
     }
 
     app.get('/nexus/cuota', verificarToken, async (req, res) => {
@@ -107,12 +107,12 @@ function registrar(app, deps) {
         const mensaje = String(req.body?.mensaje || '').trim();
         if (!mensaje) return res.status(400).json({ ok: false, error: 'Escribe un mensaje' });
         if (mensaje.length > 1500) return res.status(400).json({ ok: false, error: 'Mensaje demasiado largo (máx. 1500 caracteres)' });
-        if (!usuario) return res.status(401).json({ ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con NEXUS.' });
+        if (!usuario) return res.status(401).json({ ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' });
         const lim = limUsuario(usuario);
         if (lim) return res.status(429).json({ ok: false, error: lim });
         let reserva;
         try { reserva = await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
-        if (!reserva) return res.status(402).json({ ok: false, code: 'IA_LIMITE', error: `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium para usar NEXUS sin límite.`, cuota: await cuota(usuario) });
+        if (!reserva) return res.status(402).json({ ok: false, code: 'IA_LIMITE', error: `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium para usar Nexa sin límite.`, cuota: await cuota(usuario) });
 
         // Contexto de la pantalla (validado; el título del item se lee de la BD)
         const c = req.body?.contexto || {};
@@ -138,7 +138,7 @@ function registrar(app, deps) {
         } catch (e) {
             try { await reembolsar(usuario, reserva); } catch (error) { logger.error(`[nexus/reembolso] @${usuario} ${reserva.via}: ${error.message}`); }
             logger.error(`[nexus/chat] ${e.message}`);
-            res.status(500).json({ ok: false, error: 'Nexus tuvo un problema. Inténtalo de nuevo.' });
+            res.status(500).json({ ok: false, error: 'Nexa tuvo un problema. Inténtalo de nuevo.' });
         }
     });
 
@@ -147,7 +147,7 @@ function registrar(app, deps) {
         res.json({ ok: true, historial: h.map(m => ({ rol: m.rol, texto: m.texto, items: m.items || [], acciones: m.acciones || [], fecha: m.fecha })) });
     });
 
-    // Gustos que Nexus aprendió del usuario (categorías): la web los mezcla con lo que ve en
+    // Gustos que Nexa aprendió del usuario (categorías): la web los mezcla con lo que ve en
     // el teléfono para ordenar su feed (public/upgames-ranking.js)
     app.get('/nexus/gustos', verificarToken, async (req, res) => {
         const g = await memoria.gustos(req.usuario).catch(() => null);
@@ -185,7 +185,7 @@ function registrar(app, deps) {
         res.json({ ok: true, mentor: item.nexusMentor || null, title: item.title });
     });
 
-    // ── Nexus en la barra de búsqueda: lenguaje natural → filtros → resultados ──
+    // ── Nexa en la barra de búsqueda: lenguaje natural → filtros → resultados ──
     const limBuscar = limitador(20, 600), limCompat = limitador(10, 200);
     app.post('/nexus/buscar', async (req, res) => {
         try {
@@ -198,7 +198,7 @@ function registrar(app, deps) {
             res.json({ ok: true, filtros: r.filtros, entendido: filtrosNexus.resumen(r.filtros), explicacion: r.explicacion || '', fuente: r.fuente, total: items.length, items });
         } catch (e) {
             logger.error(`[nexus buscar] ${e.message}`);
-            res.status(500).json({ ok: false, error: 'Nexus no pudo buscar ahora' });
+            res.status(500).json({ ok: false, error: 'Nexa no pudo buscar ahora' });
         }
     });
 
@@ -214,7 +214,7 @@ function registrar(app, deps) {
             res.json({ ok: true, ...(await compat.analizar(item, req.body?.dispositivo || {})) });
         } catch (e) {
             logger.error(`[nexus compat] ${e.message}`);
-            res.status(500).json({ ok: false, error: 'Nexus no pudo comprobarlo ahora' });
+            res.status(500).json({ ok: false, error: 'Nexa no pudo comprobarlo ahora' });
         }
     });
 

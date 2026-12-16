@@ -1,12 +1,12 @@
 /**
  * ══════════════════════════════════════════════════════════════════
- *  adminNexus.js — Nexus como asistente profesional del panel admin
+ *  adminNexus.js — Nexa como asistente profesional del panel admin
  *
  *  GET  /admin/nexus/briefing  → qué necesita atención ahora mismo:
  *       acciones priorizadas (reglas sobre datos reales) + un resumen
- *       redactado por Nexus. Cada admin solo ve las áreas de su rol.
+ *       redactado por Nexa. Cada admin solo ve las áreas de su rol.
  *  POST /admin/nexus/chat      → pregunta libre ("¿qué reviso primero?",
- *       "¿cómo va @usuario?", "¿hay fraude?"). Nexus responde con los
+ *       "¿cómo va @usuario?", "¿hay fraude?"). Nexa responde con los
  *       datos del panel que ese admin puede ver; si no hay IA, responde
  *       con el resumen por reglas.
  * ══════════════════════════════════════════════════════════════════
@@ -131,7 +131,7 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
         const a = [], add = (prioridad, icono, texto, vista) => a.push({ prioridad, icono, texto, vista });
         const r = d.revision, rp = d.reportes, p = d.pagos, u = d.usuarios, c = d.comentarios, e = d.equipo, s = d.sistema;
         if (r?.vencenEnMenosDe12h) add('alta', '⏳', `${r.vencenEnMenosDe12h} publicación(es) en revisión vencen en menos de 12 h y se marcarán como caídas`, 'revn');
-        if (r?.nexusRecomiendaRechazar) add('alta', '⛔', `Nexus recomienda rechazar ${r.nexusRecomiendaRechazar} publicación(es) en revisión`, 'revn');
+        if (r?.nexusRecomiendaRechazar) add('alta', '⛔', `Nexa recomienda rechazar ${r.nexusRecomiendaRechazar} publicación(es) en revisión`, 'revn');
         if (rp?.conReportesDeMalware) add('alta', '🛡️', `${rp.conReportesDeMalware} publicación(es) tienen reportes de malware`, 'reportes');
         if (p?.deUsuariosEnListaNegra?.length) add('alta', '🚫', `Hay pagos pendientes de usuarios en lista negra: ${p.deUsuariosEnListaNegra.map(x => '@' + x).join(', ')}`, 'pays');
         if (p?.pendientes) add(p.masAntiguoHaceDias >= 3 ? 'alta' : 'media', '💰', `${p.pendientes} pago(s) pendiente(s) por $${p.totalPendienteUSD}${p.masAntiguoHaceDias ? ` (el más antiguo hace ${p.masAntiguoHaceDias} días)` : ''}`, 'pays');
@@ -139,19 +139,19 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
         if (u?.alertasFraudeGraves) add('alta', '🚨', `${u.alertasFraudeGraves} alerta(s) de fraude grave sin revisar`, 'usrs');
         if (d.economia?.revisionesPrioritariasPendientes) add(d.economia.prioritariasCercaDe24h ? 'alta' : 'media', '⚡', `${d.economia.revisionesPrioritariasPendientes} publicación(es) con revisión prioritaria pagada${d.economia.prioritariasCercaDe24h ? ` (${d.economia.prioritariasCercaDe24h} a punto de cumplir 24 h: si no se revisan se devuelven los UpCoins)` : ''}`, 'revn');
         if (d.economia?.contracargosOReembolsos7d) add('alta', '↩️', `${d.economia.contracargosOReembolsos7d} compra(s) reembolsada(s) o con contracargo en 7 días: revisa esas cuentas (quedan en lista negra)`, 'econ');
-        if (r?.sinAnalizar) add('media', '✦', `${r.sinAnalizar} publicación(es) en revisión sin analizar con Nexus`, 'revn');
-        if (r?.nexusRecomiendaAprobar) add('media', '✅', `${r.nexusRecomiendaAprobar} publicación(es) que Nexus recomienda aprobar: puedes aprobarlas rápido`, 'revn');
+        if (r?.sinAnalizar) add('media', '✦', `${r.sinAnalizar} publicación(es) en revisión sin analizar con Nexa`, 'revn');
+        if (r?.nexusRecomiendaAprobar) add('media', '✅', `${r.nexusRecomiendaAprobar} publicación(es) que Nexa recomienda aprobar: puedes aprobarlas rápido`, 'revn');
         if (rp?.publicacionesReportadas) add('media', '🚩', `${rp.publicacionesReportadas} publicación(es) con reportes de usuarios`, 'reportes');
         if (u?.ipsConVariasCuentasNuevas?.length) add('media', '🕵️', `${u.ipsConVariasCuentasNuevas.length} IP(s) crearon 3 o más cuentas esta semana (posibles multicuentas)`, 'usrs');
         if (c?.conEnlaces24h) add('baja', '💬', `${c.conEnlaces24h} comentario(s) con enlaces en las últimas 24 h (posible spam)`, 'comt');
-        if (s && s.iaNexus !== 'en línea') add('media', '⚙️', `La IA de Nexus está ${s.iaNexus}: revisa GROQ_API_KEY en Railway`, 'api');
+        if (s && s.iaNexus !== 'en línea') add('media', '⚙️', `La IA de Nexa está ${s.iaNexus}: revisa GROQ_API_KEY en Railway`, 'api');
         const orden = { alta: 0, media: 1, baja: 2 };
         return a.sort((x, y) => orden[x.prioridad] - orden[y.prioridad]);
     }
 
     const ROL_TXT = { owner: 'dueño de Lurveta' };
-    const sistemaBase = adm => `Eres NEXUS, el asistente de administración de Lurveta (plataforma de mods, juegos indie, apps, software y videos con una sola moneda: UpCoins, 1 UC = US$0,02).
-Economía: los usuarios compran UpCoins con tarjeta (Mercado Pago) o PayPal y los gastan en regalos de lives, Premium, mensajes de NEXUS, estilo del perfil y destacar publicaciones (el acceso directo por publicación se retiró: saltar la espera es solo de Premium). Los creadores ganan UpCoins solo por visualizaciones de publicidad en la página puente, nunca por descargas ni por vistas (75 UC = US$1,50 por cada 1.000 visualizaciones de publicidad, 25 % de regalos) y SOLO lo ganado se retira como dinero; lo comprado nunca. Premium (7, 30 o 365 días) quita anuncios, da NEXUS ilimitado y más visibilidad. El creador recibe como máximo el 30 % de cada venta.
+    const sistemaBase = adm => `Eres Nexa, el asistente de administración de Lurveta (plataforma de mods, juegos indie, apps, software y videos con una sola moneda: UpCoins, 1 UC = US$0,02).
+Economía: los usuarios compran UpCoins con tarjeta (Mercado Pago) o PayPal y los gastan en regalos de lives, Premium, mensajes de Nexa, estilo del perfil y destacar publicaciones (el acceso directo por publicación se retiró: saltar la espera es solo de Premium). Los creadores ganan UpCoins solo por visualizaciones de publicidad en la página puente, nunca por descargas ni por vistas (75 UC = US$1,50 por cada 1.000 visualizaciones de publicidad, 25 % de regalos) y SOLO lo ganado se retira como dinero; lo comprado nunca. Premium (7, 30 o 365 días) quita anuncios, da Nexa ilimitado y más visibilidad. El creador recibe como máximo el 30 % de cada venta.
 Hablas con @${adm.usuario}, ${ROL_TXT[adm.rol] || `sub-administrador (${adm.rolNombre || adm.rol})`} con permisos: ${adm.rol === 'owner' ? 'todos' : (adm.permisos || []).join(', ')}.
 Responde SIEMPRE en español, como un analista profesional: directo, con cifras concretas y prioridades claras. Usa viñetas cortas cuando ayuden.
 Usa SOLO los datos que te doy (son reales y actuales). Si algo no está en los datos o no es de su área, dilo y sugiere dónde mirarlo. No inventes cifras ni nombres.
@@ -181,7 +181,7 @@ Las decisiones finales son del administrador: recomienda, no ordenes.`;
             res.json({ success: true, ...data, cache: false });
         } catch (e) {
             logger.error(`[nexus briefing] ${e.message}`);
-            res.status(500).json({ success: false, error: 'Nexus no pudo preparar el briefing' });
+            res.status(500).json({ success: false, error: 'Nexa no pudo preparar el briefing' });
         }
     });
 
@@ -222,10 +222,10 @@ Las decisiones finales son del administrador: recomienda, no ordenes.`;
             const ia = await llm.texto(sistemaBase(adm) + '\n\n' + contexto, [...historial, { role: 'user', content: mensaje }], { maxTokens: 800, temperatura: 0.35 });
             if (ia) return res.json({ success: true, respuesta: ia.texto, fuente: ia.fuente });
             const l = acciones(datos);
-            res.json({ success: true, fuente: null, respuesta: `La IA de Nexus no está disponible ahora mismo, pero esto es lo que veo en tus áreas:\n\n${l.length ? l.map(x => `${x.icono} ${x.texto}`).join('\n') : '✅ No hay nada pendiente.'}` });
+            res.json({ success: true, fuente: null, respuesta: `La IA de Nexa no está disponible ahora mismo, pero esto es lo que veo en tus áreas:\n\n${l.length ? l.map(x => `${x.icono} ${x.texto}`).join('\n') : '✅ No hay nada pendiente.'}` });
         } catch (e) {
             logger.error(`[nexus chat] ${e.message}`);
-            res.status(500).json({ success: false, error: 'Nexus no pudo responder' });
+            res.status(500).json({ success: false, error: 'Nexa no pudo responder' });
         }
     });
 
@@ -245,7 +245,7 @@ Las decisiones finales son del administrador: recomienda, no ordenes.`;
         } catch (e) {
             if (e.status === 400) return res.status(400).json({ success: false, error: e.message });
             logger.error(`[nexus buscador] ${e.message}`);
-            res.status(500).json({ success: false, error: 'Nexus no pudo completar la búsqueda' });
+            res.status(500).json({ success: false, error: 'Nexa no pudo completar la búsqueda' });
         }
     });
 

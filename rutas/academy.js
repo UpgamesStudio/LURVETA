@@ -512,7 +512,7 @@ function registrar(app, deps) {
         } catch (e) { fallo(res, e, 'perfil certificados'); }
     });
 
-    // ── NEXUS Academy ───────────────────────────────────────────────────
+    // ── Nexa Academy ───────────────────────────────────────────────────
     app.post('/academy/tutor', verificarToken, async (req, res) => {
         try {
             const b = req.body || {};
@@ -521,7 +521,7 @@ function registrar(app, deps) {
             let leccion = null, modulo = null;
             if (b.sesion) {
                 const hit = x.arbol.porClave.get(String(b.sesion));
-                if (!hit || !x.puedeVer(hit.l.clave)) return err(res, 402, 'NEXUS te ayuda con las sesiones a las que tienes acceso', { code: 'BLOQUEADA' });
+                if (!hit || !x.puedeVer(hit.l.clave)) return err(res, 402, 'Nexa te ayuda con las sesiones a las que tienes acceso', { code: 'BLOQUEADA' });
                 leccion = hit.l.p; modulo = x.arbol.modPorClave.get(hit.l.moduloClave);
             }
             const temario = x.arbol.lecciones.slice(0, 160).map(l => `${l.clave}: ${l.p.titulo}`).join('\n');

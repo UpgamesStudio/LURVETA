@@ -1,7 +1,7 @@
 /**
  * Publicaciones: catálogo, publicar, editar y reportes
  *
- * GET /items (orden de Nexus), publicar con verificación de títulos comerciales, editar, reportes, vistas, series y plantillas.
+ * GET /items (orden de Nexa), publicar con verificación de títulos comerciales, editar, reportes, vistas, series y plantillas.
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
 module.exports = function items({ CeroTolerancia, ContenidoLegal, Juego, Limites, Moderacion, Notificacion, Ranking, Reporte, Sospecha, StatsItems, Usuario, app, body, cacheado, calcularScoreRecomendacion, cloudinary, crearNotif, esCategoriaRom, gameDetector, gamification, logger, moderarPublicacion, mongoose, nexusLLM, nexusMentor, param, recommendations, revisionIA, series, usuarioOpcional, validationResult, verificarAdmin, verificarToken }) {
@@ -97,7 +97,7 @@ app.get("/items", async (req, res) => {
         const catalogo = await cacheado(`items:lista:${categoria}`, 30, async () => {
             const filtro = { status: 'aprobado', linkStatus: { $in: ['online', 'revision'] } };
             if (categoria && categoria !== 'Todo') filtro.category = categoria;
-            // Orden: fórmula de Nexus (public/upgames-ranking.js): promoción con UpCoins según el
+            // Orden: fórmula de Nexa (public/upgames-ranking.js): promoción con UpCoins según el
             // nivel pagado + reseñas, guardados, seguidores del creador, descargas de la semana y
             // novedad. La web luego lo ajusta a los gustos de cada usuario con la MISMA fórmula.
             // Candidatas: las promocionadas y las 400 más relevantes/recientes; se devuelven 100.
@@ -197,7 +197,7 @@ async function sanearGuia(datos, usuario) {
     return null;
 }
 
-// POST /items/precheck — Nexus revisa la publicación ANTES de publicarla:
+// POST /items/precheck — Nexa revisa la publicación ANTES de publicarla:
 // enlace (si el archivo existe), portada, texto, derechos, duplicados y si es
 // una parte de una serie. ia:false = solo comprobaciones rápidas (al pulsar Publicar).
 app.post('/items/precheck', verificarToken, async (req, res) => {
@@ -238,13 +238,13 @@ app.post('/items/precheck', verificarToken, async (req, res) => {
         const problemas = hechos.filter(h => h.tipo === 'bad').length;
         res.json({ comercial: com,
             success: true, listo: problemas === 0, problemas, avisos: hechos.filter(h => h.tipo === 'warn').length,
-            puntos: a.puntos, resumen: problemas ? 'Nexus encontró problemas que harían que rechacen tu publicación.' : (a.ia?.resumen || 'Tu publicación se ve bien.'),
+            puntos: a.puntos, resumen: problemas ? 'Nexa encontró problemas que harían que rechacen tu publicación.' : (a.ia?.resumen || 'Tu publicación se ve bien.'),
             hechos, sugerencias: a.ia?.sugerencias || [], razones: a.ia?.razones || [], fuente: a.ia?.fuente || null,
             enlace: a.enlace?.estado || null, serie: s ? { base: s.base, parte: s.parte } : null,
         });
     } catch (e) {
         logger.error(`[precheck] ${e.message}`);
-        res.status(500).json({ success: false, error: 'Nexus no pudo revisar la publicación ahora' });
+        res.status(500).json({ success: false, error: 'Nexa no pudo revisar la publicación ahora' });
     }
 });
 
@@ -331,9 +331,9 @@ app.post("/items/add", [verificarToken, body('title').notEmpty().trim().isLength
         res.status(201).json({ success: true, ok: true, item: nuevoJuego, id: nuevoJuego._id, sospecha: sospechaN || null });
         if (sospechaN) crearNotif({ destinatario: req.usuario, tipo: 'sistema', emisor: 'Lurveta', itemId: String(nuevoJuego._id), itemTitle: 'Revisión', itemImage: nuevoJuego.image || '', mensaje: Sospecha.mensajeCreador(nuevoJuego.title, sospechaN.juego) });
         paginasSeoPronto();   // su página para Google y WhatsApp en minutos, no al día siguiente
-        moderarPublicacion(nuevoJuego._id);   // NEXUS revisa texto y portada; si es sexual la quita sola
+        moderarPublicacion(nuevoJuego._id);   // Nexa revisa texto y portada; si es sexual la quita sola
 
-        // Fire & forget — Nexus revisa la publicación y deja consejos al autor
+        // Fire & forget — Nexa revisa la publicación y deja consejos al autor
         nexusMentor.mentor(nuevoJuego.toObject()).then(m => {
             Juego.updateOne({ _id: nuevoJuego._id }, { $set: { nexusMentor: m } }, { timestamps: false }).catch(() => {});
             logger.info(`[nexus-mentor] "${nuevoJuego.title}" puntuación=${m.puntuacion} (${m.fuente})`);
@@ -373,7 +373,7 @@ app.put("/items/:id", verificarToken, [
             const ex = { ...previo };
             if (nuevo) {
                 Object.entries(nuevo).slice(0, 20).forEach(([k, v]) => {
-                    if (!/^[\w-]{1,40}$/.test(k) || k === 'detectedGame' || /^nexus/i.test(k)) return;   // nexus*: los pone el servidor al publicar desde Nexus
+                    if (!/^[\w-]{1,40}$/.test(k) || k === 'detectedGame' || /^nexus/i.test(k)) return;   // nexus*: los pone el servidor al publicar desde Nexa
                     if (v === '' || v === null) delete ex[k];
                     else if (typeof v === 'string' || typeof v === 'number') ex[k] = String(v).trim().slice(0, 600);
                 });
@@ -521,7 +521,7 @@ app.get('/items/recomendados/:usuario', async (req, res) => {
 // El autocompletado de portadas y descripciones (GET /items/autoinfo) se retiró: el creador escribe sus metadatos.
 app.get('/items/autoinfo', (req, res) => res.status(410).json({ found: false, retirado: true }));
 
-// Plantillas de descripción y "Que NEXUS la escriba": llena la plantilla con lo que se sabe del título,
+// Plantillas de descripción y "Que Nexa la escriba": llena la plantilla con lo que se sabe del título,
 // sin inventar datos (deja "(complétalo)" donde no hay certeza). 10 por usuario y hora.
 const Plantillas = require('../modulos/plantillas');
 app.get('/items/plantillas', (req, res) => res.set('Cache-Control', 'public, max-age=3600').json({ success: true, plantillas: Plantillas.PLANTILLAS }));
@@ -532,7 +532,7 @@ app.post('/items/describir', verificarToken, async (req, res) => {
         if (!(await Limites.permitir(`describir:${req.usuario}`, [[Limites.HORA, 10]]))) return res.status(429).json({ success: false, error: 'Ya pediste varias descripciones. Intenta en un rato.' });
         const base = Plantillas.plantilla(cat);
         const extras = Object.entries(req.body?.extras || {}).filter(([k, v]) => typeof v === 'string' && v.trim()).slice(0, 8).map(([k, v]) => `${k}: ${v.slice(0, 80)}`).join('\n');
-        const r = await nexusLLM.json(`Eres NEXUS, el asistente de Lurveta. Escribe la descripción de una publicación de la categoría "${cat}" en español neutro, clara y útil.
+        const r = await nexusLLM.json(`Eres Nexa, el asistente de Lurveta. Escribe la descripción de una publicación de la categoría "${cat}" en español neutro, clara y útil.
 Usa EXACTAMENTE esta estructura (mismos títulos con emoji y viñetas) y llénala:
 ${base}
 Reglas: no inventes requisitos, versiones, tamaños ni datos técnicos que no conozcas con certeza: en esos casos escribe "(complétalo)". No prometas nada ilegal ni "gratis/full/crack". Máximo 900 caracteres.

@@ -20,7 +20,7 @@
 <base href="/public/">
     <script>
       // Navegar, buscar y descargar es libre (también para Google). Publicar, comprar,
-      // comentar, seguir, dar favorito, chatear y Nexus piden iniciar sesión.
+      // comentar, seguir, dar favorito, chatear y Nexa piden iniciar sesión.
       window.UG_INVITADO = (function () { try { return !localStorage.getItem('user_admin') || !localStorage.getItem('token'); } catch (_) { return true; } })();
       if (window.UG_INVITADO) document.documentElement.classList.add('ug-invitado');
     </script>
@@ -91,7 +91,7 @@
 <link rel="stylesheet" href="/public/lurveta-one.css?v=3">
 <script src="/public/lurveta-one.js?v=2"></script>
 <link rel="stylesheet" href="/public/lurveta-consistency.css?v=7">
-<script defer src="/public/lurveta-consistency.js?v=7"></script>
+<script defer src="/public/lurveta-consistency.js?v=8"></script>
 <link rel="stylesheet" href="/public/lurveta-nav.css?v=4">
 <link rel="stylesheet" href="/public/lurveta-economia.css?v=3">
 <link rel="stylesheet" href="/public/lurveta-legal.css?v=4">
@@ -411,7 +411,7 @@
             <label class="pf-label" for="pf-addDescription">Agrega una descripción</label>
             <div class="pfp-desc-acc">
               <button type="button" class="pfp-chip" onclick="pfpPlantilla()"><ion-icon name="document-text-outline"></ion-icon> Usar plantilla</button>
-              <button type="button" class="pfp-chip pfp-chip-nx" id="pfp-nexus-desc" onclick="pfpNexusDescribe()">✦ Que NEXUS la escriba</button>
+              <button type="button" class="pfp-chip pfp-chip-nx" id="pfp-nexus-desc" onclick="pfpNexusDescribe()">✦ Que Nexa la escriba</button>
             </div>
             <textarea id="pf-addDescription" class="pf-textarea" placeholder="Qué incluye, qué cambia, requisitos…" maxlength="1000"></textarea>
           </div>
@@ -473,7 +473,7 @@
         <!-- ④ Analizar y publicar -->
         <section class="pfw-paso pfp-final" data-paso="4">
           <h3 class="pfw-q">Revisa y publica</h3>
-          <p class="pfw-sub">Nexus revisa tu enlace, la portada y el texto antes de publicar.</p>
+          <p class="pfw-sub">Nexa revisa tu enlace, la portada y el texto antes de publicar.</p>
           <div class="pfp-prev" id="pfp-prev">
             <div class="pfp-prev-tile">
               <div class="pfp-prev-img" id="pfp-prev-img"><span>Sin portada</span></div>
@@ -489,7 +489,7 @@
           <div class="pf-nexus-check">
             <div id="pf-nexus-res"></div>
             <button type="button" class="pf-nexus-btn" id="pf-nexus-btn" onclick="pfRevisarConNexus(true)">
-              <span class="pf-nexus-ic">✦</span><span><b>Revisar a fondo con Nexus IA</b><small>Opinión detallada y sugerencias para que te descarguen más</small></span>
+              <span class="pf-nexus-ic">✦</span><span><b>Revisar a fondo con Nexa</b><small>Opinión detallada y sugerencias para que te descarguen más</small></span>
             </button>
           </div>
           <label class="pfw-declara" id="pfw-declara" hidden>
@@ -792,7 +792,7 @@
         </div>
         <ul class="lve-wallet-uses" aria-label="En qué se usan">
           <li><ion-icon name="gift-outline" aria-hidden="true"></ion-icon>Regalos en lives</li>
-          <li><ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>NEXUS IA</li>
+          <li><ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>Nexa</li>
           <li><ion-icon name="diamond-outline" aria-hidden="true"></ion-icon>Premium</li>
           <li><ion-icon name="rocket-outline" aria-hidden="true"></ion-icon>Destacar publicaciones</li>
         </ul>
@@ -1372,7 +1372,7 @@
       <div class="pf-form-group">
         <div class="pfp-desc-acc">
           <button type="button" class="pfp-chip" onclick="pfpPlantilla('edit')"><ion-icon name="document-text-outline"></ion-icon> Usar plantilla</button>
-          <button type="button" class="pfp-chip pfp-chip-nx" id="pfe-nexus-desc" onclick="pfpNexusDescribe('edit')">✦ Que NEXUS la escriba</button>
+          <button type="button" class="pfp-chip pfp-chip-nx" id="pfe-nexus-desc" onclick="pfpNexusDescribe('edit')">✦ Que Nexa la escriba</button>
         </div>
         <textarea id="pf-edit-description" class="pf-textarea" maxlength="1000" placeholder="Qué incluye, cómo se instala, requisitos…" oninput="pfEditContador()"></textarea>
         <small class="pfp-ayuda" id="pf-edit-desc-n">0 / 1000</small>
@@ -1383,7 +1383,7 @@
       <!-- ⑤ Revisión y guardar -->
       <div class="pf-nexus-check">
         <button type="button" class="pf-nexus-btn" id="pf-edit-nexus-btn" onclick="pfRevisarEdicionConNexus()">
-          <span class="pf-nexus-ic">✦</span><span><b>Revisar con Nexus</b><small>Comprueba el enlace, la portada y el texto antes de guardar</small></span>
+          <span class="pf-nexus-ic">✦</span><span><b>Revisar con Nexa</b><small>Comprueba el enlace, la portada y el texto antes de guardar</small></span>
         </button>
         <div id="pf-edit-nexus-res"></div>
       </div>
@@ -1674,17 +1674,17 @@
     <div class="ugl-cuerpo" tabindex="0" role="region" aria-label="Resumen de los Términos y la Política de privacidad">
       <ol class="ugl-secs">
         <li><h3><span>01</span>Qué es Lurveta</h3>
-          <p>Un catálogo comunitario: indexa los <b>metadatos</b> que publican los usuarios (título, descripción, portada y enlace). Los archivos están en servidores de terceros; Lurveta no los aloja, no los descarga ni revisa previamente los enlaces. También ofrece videos, red social, lives, blogs y herramientas propias. Puedes mirar, buscar y descargar sin cuenta; para publicar, comentar, comprar o usar NEXUS necesitas una. Debes ser <b>mayor de 18 años</b>.</p></li>
+          <p>Un catálogo comunitario: indexa los <b>metadatos</b> que publican los usuarios (título, descripción, portada y enlace). Los archivos están en servidores de terceros; Lurveta no los aloja, no los descarga ni revisa previamente los enlaces. También ofrece videos, red social, lives, blogs y herramientas propias. Puedes mirar, buscar y descargar sin cuenta; para publicar, comentar, comprar o usar Nexa necesitas una. Debes ser <b>mayor de 18 años</b>.</p></li>
         <li><h3><span>02</span>Tu responsabilidad y la de los creadores</h3>
           <p><b>Cada creador es el único responsable de lo que publica</b>: declara que tiene los derechos y que el enlace lleva a lo que describe, con título, descripción y portada fieles. Quien crea un blog es su editor único. Lurveta actúa como intermediario y no garantiza la legalidad, seguridad ni funcionamiento de los enlaces externos: abrirlos o descargar corre por tu cuenta.</p></li>
         <li><h3><span>03</span>Derechos de autor, contenido prohibido y moderación</h3>
-          <p>No se permiten juegos comerciales completos sin autorización, copias de juegos de consola (ISOs, BIOS), cracks ni malware, ni acoso, odio, spam o suplantación. <b>Tolerancia cero</b> con el contenido sexual de menores, con animales, el abuso o el gore real: se bloquea, se denuncia y se entregan los datos de la cuenta a las autoridades. NEXUS y la comunidad moderan; aplica el sistema de 3 strikes. Los titulares pueden pedir el retiro de su obra.</p></li>
+          <p>No se permiten juegos comerciales completos sin autorización, copias de juegos de consola (ISOs, BIOS), cracks ni malware, ni acoso, odio, spam o suplantación. <b>Tolerancia cero</b> con el contenido sexual de menores, con animales, el abuso o el gore real: se bloquea, se denuncia y se entregan los datos de la cuenta a las autoridades. Nexa y la comunidad moderan; aplica el sistema de 3 strikes. Los titulares pueden pedir el retiro de su obra.</p></li>
         <li><h3><span>04</span>Monetización, pagos y retiros</h3>
           <p>Se paga <b>solo por visualizaciones de publicidad</b> verificadas en la página puente (75 UpCoins = US$1,50 por cada 1.000), nunca por descargas ni vistas. Retiras desde 500 UpCoins ganados (US$10) por PayPal o Mercado Pago, con cuenta verificada nivel Bronce y email verificado. Los UpCoins comprados o de regalo no se retiran. Premium es prepago y sin renovación automática, y puedes retractarte de una compra en 5 días hábiles si no la has empezado a usar. El fraude anula las ganancias y los impuestos de lo que ganas son tuyos.</p></li>
         <li><h3><span>05</span>Privacidad, datos y seguridad</h3>
           <p>Usamos tu usuario, email y contraseña (cifrada) para tu cuenta; tu método de cobro se guarda cifrado y tu IP se registra de forma temporal contra el fraude. Las tarjetas las procesan Mercado Pago o PayPal, no Lurveta. <b>Nunca vendemos tus datos.</b> Puedes pedir acceso, corrección o borrado (Ley 1581 de 2012) en upgames.games.up@gmail.com. Lurveta entrega datos a las autoridades cuando la ley lo exige.</p></li>
-        <li><h3><span>06</span>Inteligencia artificial NEXUS</h3>
-          <p>NEXUS usa modelos de terceros (Groq y Anthropic Claude) y sus respuestas <b>pueden ser inexactas</b>: no es asesoría profesional. Con cuenta tienes 10 mensajes gratis al día (Premium: sin límite, con uso justo). El texto de tus consultas se envía a esos proveedores y NEXUS guarda un registro mínimo de preguntas por 30 días, que puedes pedir borrar. Respondes por lo que generes y publiques con IA. NEXUS también ordena el feed y ayuda a moderar.</p></li>
+        <li><h3><span>06</span>Inteligencia artificial Nexa</h3>
+          <p>Nexa usa modelos de terceros (Groq y Anthropic Claude) y sus respuestas <b>pueden ser inexactas</b>: no es asesoría profesional. Con cuenta tienes 10 mensajes gratis al día (Premium: sin límite, con uso justo). El texto de tus consultas se envía a esos proveedores y Nexa guarda un registro mínimo de preguntas por 30 días, que puedes pedir borrar. Respondes por lo que generes y publiques con IA. Nexa también ordena el feed y ayuda a moderar.</p></li>
       </ol>
       <p class="ugl-nota">Esto es un resumen. Si algo no coincide, mandan los documentos completos:</p>
       <div class="ugl-docs">
@@ -1719,7 +1719,7 @@
     <span>Videos</span>
   </button>
 
-  <!-- NEXUS CENTER BUTTON -->
+  <!-- Nexa CENTER BUTTON -->
   <button class="nav-tab nav-nexus" onclick="nxToggle()" aria-label="Abrir Nexa, IA de Lurveta">
     <div class="nav-nexus-ring"><ion-icon name="sparkles-outline"></ion-icon></div>
     <span>Nexa</span>
@@ -1744,7 +1744,7 @@
 <div id="toast-container"></div>
 
 <!-- ══════════════════════════════════
-  NEXUS AI FAB + PANEL
+  Nexa FAB + PANEL
 ══════════════════════════════════ -->
 <button id="nxFab" onclick="nxToggle()" aria-label="Abrir Nexa, IA de Lurveta">
   <svg viewBox="0 0 40 40" fill="none">
@@ -1844,18 +1844,18 @@
 <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 <!-- Antes de script.js: render() usa UGUX.filas al pintar el catálogo de la caché -->
 <script src="upgames-metricas.js?v=20261202c"></script>
-<script src="upgames-ranking.js?v=20261108c"></script>
-<script src="upgames-ux.js?v=20261202c"></script>
+<script src="upgames-ranking.js?v=20261216n"></script>
+<script src="upgames-ux.js?v=20261216n"></script>
 <script src="./upgames-blog-imagen.js"></script>
-<script src="script.js?v=6f6f872cc7"></script>
-<script src="upgames-publicar.js?v=20261202c"></script>
-<script src="upgames-extras.js?v=20261206h2"></script>
+<script src="script.js?v=d3186864de"></script>
+<script src="upgames-publicar.js?v=20261216n"></script>
+<script src="upgames-extras.js?v=20261216n"></script>
 <script src="/public/lurveta-business.js?v=10" defer></script>
 <script src="upgames-social.js?v=20261202c"></script>
 <script src="upgames-guia.js?v=20261216a"></script>
-<script src="upgames-nexus-plus.js?v=20261202c"></script>
+<script src="upgames-nexus-plus.js?v=20261216n"></script>
 <script src="upgames-compat.js?v=20261202c"></script>
-<script src="upgames-videos.js?v=20261202c"></script>
+<script src="upgames-videos.js?v=20261216n"></script>
 <script src="upgames-motion.js?v=20261120a"></script>
 
 <!-- ══════════════════════════════════════
@@ -2229,7 +2229,7 @@ if (_pfLoadProfileOrig) {
 </script>
 </div>
 <script src="/public/lurveta-liquid.js?v=3" defer></script>
-<script src="/public/lurveta-nav.js?v=9" defer></script>
-<script src="/public/lurveta-economia.js?v=3" defer></script>
+<script src="/public/lurveta-nav.js?v=10" defer></script>
+<script src="/public/lurveta-economia.js?v=4" defer></script>
 </body>
 </html>

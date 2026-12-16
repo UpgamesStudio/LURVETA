@@ -112,7 +112,7 @@ function pfOpenPostSheet(i) {
   const img = item.image && !UG_VIDEO_RE.test(item.image) ? cldOpt(item.image, 'c_fill,g_auto,w_900,h_506,q_auto,f_auto') : '';
   const m = item.nexusMentor;
   const mentorHTML = m && (m.analisis || (m.mejoras || []).length) ? `<div class="pf2-nexus">
-      <div class="pf2-nexus-h"><span class="pf2-nexus-ic">✦</span><b>Consejos de Nexus</b>${m.puntuacion != null ? `<span class="pf2-nexus-score">${ugEsc(Number(m.puntuacion).toFixed(1))}/10</span>` : ''}</div>
+      <div class="pf2-nexus-h"><span class="pf2-nexus-ic">✦</span><b>Consejos de Nexa</b>${m.puntuacion != null ? `<span class="pf2-nexus-score">${ugEsc(Number(m.puntuacion).toFixed(1))}/10</span>` : ''}</div>
       ${m.analisis ? `<p>${ugEsc(String(m.analisis).slice(0, 400))}</p>` : ''}
       ${(m.mejoras || []).length ? `<ul>${m.mejoras.slice(0, 4).map(x => `<li>${ugEsc(x)}</li>`).join('')}</ul>` : ''}
       ${(m.alertas || []).length ? `<div class="pf2-nexus-alert">⚠️ ${ugEsc(m.alertas.slice(0, 2).join(' · '))}</div>` : ''}
@@ -138,7 +138,7 @@ function pfOpenPostSheet(i) {
         </div>
         ${isRejected ? `<div class="pf2-rechazo"><b>Motivo del rechazo:</b> ${ugEsc(item.motivoRechazo || 'No cumple las normas de publicación.')}<br><small>Corrígelo con Editar o publícalo de nuevo.</small></div>` : ''}
         ${mentorHTML}
-        <button type="button" class="pf2-btn pf2-btn-nexus" onclick="pfClosePostSheet();nexusPreguntar(${ugEsc(JSON.stringify(`¿Cómo puedo mejorar mi publicación "${item.title}" para conseguir más descargas?`))})"><span class="pf2-nexus-ic">✦</span> Pedir consejo a Nexus</button>
+        <button type="button" class="pf2-btn pf2-btn-nexus" onclick="pfClosePostSheet();nexusPreguntar(${ugEsc(JSON.stringify(`¿Cómo puedo mejorar mi publicación "${item.title}" para conseguir más descargas?`))})"><span class="pf2-nexus-ic">✦</span> Pedir consejo a Nexa</button>
         ${isPending ? `<div class="pf2-destacar" id="pf2-prioridad">${item.prioridadDesde
           ? `<span>⚡ <b>Revisión prioritaria activa</b>: va primera en la fila${item.prioridadReembolso ? ' (te devolvimos los UpCoins por la espera)' : ''}</span>`
           : `<span>⚡ <b>Revisión prioritaria</b>: pasa al frente de la fila por 🪙 <b data-ugx-precio="prioridad">30</b> UC. Si no se revisa en 24 h, te devolvemos los UpCoins.</span><button type="button" class="pf2-btn" onclick="UGX.prioridad('${item._id}', this)">Priorizar</button>`}</div>` : ''}
@@ -157,7 +157,7 @@ function pfOpenPostSheet(i) {
 }
 // Destacar una publicación propia con UpCoins (sale arriba marcada como "Promocionado")
 // Promocionar con UpCoins: el creador elige los días y cuánto invertir (niveles rápidos o una
-// cantidad libre). Más UpCoins por día = más peso en el feed de Nexus (30 % → hasta 85 %), con
+// cantidad libre). Más UpCoins por día = más peso en el feed de Nexa (30 % → hasta 85 %), con
 // toda su fuerza para quienes les gusta ese tipo de contenido (public/upgames-ranking.js).
 async function pfDestacar(id) {
   const caja = document.getElementById('pf2-destacar-pago'); if (!caja) return;
@@ -174,12 +174,12 @@ async function pfDestacar(id) {
       <div class="ugx-promo-h"><b>🚀 Promocionar</b><small>${activo ? 'Se suma a la promoción que ya tiene.' : 'Sale marcada como "Promocionado".'}</small></div>
       <div class="ugx-promo-lbl">Duración</div>
       <div class="ugx-promo-chips">${R.PROMO_DIAS.map(d => `<button type="button" class="${d === dias ? 'on' : ''}" data-dias="${d}">${d} día${d > 1 ? 's' : ''}</button>`).join('')}</div>
-      <div class="ugx-promo-lbl">Inversión · cuánto pesa la promoción en el feed de Nexus</div>
+      <div class="ugx-promo-lbl">Inversión · cuánto pesa la promoción en el feed de Nexa</div>
       <div class="ugx-promo-niv">${R.PROMO_NIVELES.map(x => `<button type="button" class="${libre == null && x.id === nivel ? 'on' : ''}" data-nivel="${x.id}"><b>${x.nombre}</b><span>${Math.round(x.peso * 100)} %</span><small>🪙 ${fmt(R.precioPromo(dias, x.id))}</small></button>`).join('')}</div>
       <label class="ugx-promo-libre ${libre != null ? 'on' : ''}"><span>Otra cantidad</span><input type="number" inputmode="numeric" min="${min}" step="50" placeholder="Desde ${fmt(min)} UC" value="${libre != null ? libre : ''}"><b>UC</b></label>
       <div class="ugx-promo-medidor" aria-hidden="true"><i style="width:${Math.round(peso / R.PROMO_PESO_MAX * 100)}%"></i></div>
       <p class="ugx-promo-res">${valido ? `Peso de la promoción: <b>${Math.round(peso * 100)} %</b> de su posición${peso >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(min)} UC para ${dias} día${dias > 1 ? 's' : ''}.`}</p>
-      <p class="ugx-promo-nota">🎯 Nexus la muestra a todos, pero con toda su fuerza a quienes ya eligieron contenido parecido (mismo juego o género, p. ej. carreras). El resto de la posición la gana tu publicación con sus reseñas, me gusta, guardados y descargas.</p>
+      <p class="ugx-promo-nota">🎯 Nexa la muestra a todos, pero con toda su fuerza a quienes ya eligieron contenido parecido (mismo juego o género, p. ej. carreras). El resto de la posición la gana tu publicación con sus reseñas, me gusta, guardados y descargas.</p>
       <button type="button" class="pf2-btn pf2-btn-primary ugx-promo-ir" ${valido ? '' : 'disabled'}>Continuar · 🪙 ${Number(m || 0).toLocaleString('es-CO')} UC · ${dias} día${dias > 1 ? 's' : ''}</button>
     </div>`;
     caja.querySelectorAll('[data-dias]').forEach(b => b.onclick = () => { dias = +b.dataset.dias; pintar(); });
@@ -408,14 +408,14 @@ function pfFormEdicion() {
 }
 async function pfRevisarEdicionConNexus() {
   const d = pfFormEdicion(), out = document.getElementById('pf-edit-nexus-res'), btn = document.getElementById('pf-edit-nexus-btn');
-  if (!d.title || !d.link) return toast('✦ Escribe al menos el título y el enlace para que Nexus lo revise');
+  if (!d.title || !d.link) return toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise');
   const token = LS.get('token'); if (!token) return;
-  out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexus está revisando tus cambios…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
+  out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tus cambios…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
   if (btn) btn.disabled = true;
   try {
     const r = await fetch(`${PF_API}/items/precheck`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...d, ia: true, editId: pfCurrentEditId }) });
     const res = await r.json().catch(() => ({}));
-    if (!r.ok || !res.success) { out.innerHTML = `<div class="pf-nx-res warn">${ugEsc(res.error || 'Nexus no pudo revisar ahora. Puedes guardar igualmente.')}</div>`; return; }
+    if (!r.ok || !res.success) { out.innerHTML = `<div class="pf-nx-res warn">${ugEsc(res.error || 'Nexa no pudo revisar ahora. Puedes guardar igualmente.')}</div>`; return; }
     pfPintarNexus(res, out);
   } catch (_) { out.innerHTML = '<div class="pf-nx-res warn">Error de conexión</div>'; }
   finally { if (btn) btn.disabled = false; }

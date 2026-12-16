@@ -360,7 +360,7 @@ function pfpRender() {
   const ul = document.getElementById('pfp-check');
   if (ul) ul.innerHTML = items.map(([ok, txt], i) => `<li class="${ok ? 'ok' : i === 3 ? 'opc' : 'falta'}">${ok ? '✓' : i === 3 ? '○' : '•'} ${ugEsc(txt)}</li>`).join('');
 }
-// Plantillas de descripción por categoría (modulos/plantillas.js) y "Que NEXUS la escriba"
+// Plantillas de descripción por categoría (modulos/plantillas.js) y "Que Nexa la escriba"
 let _pfpPlantillas = null;
 // modo 'edit' = mismos botones dentro del modal Editar publicación
 const pfpIds = modo => modo === 'edit'
@@ -380,22 +380,22 @@ async function pfpNexusDescribe(modo) {
   const ta = document.getElementById(I.desc), b = document.getElementById(I.btn); if (!ta || !b) return;
   const title = (document.getElementById(I.title)?.value || '').trim();
   if (title.length < 3) return toast('✏️ Escribe primero el título');
-  const tk = LS.get('token'); if (!tk) return ugPedirSesion('usar NEXUS');
-  if (ta.value.trim() && !(await customConfirm({ icon: '✦', title: '¿Que NEXUS la escriba?', msg: 'NEXUS reemplazará lo que escribiste en la descripción.', okText: 'Continuar' }))) return;
+  const tk = LS.get('token'); if (!tk) return ugPedirSesion('usar Nexa');
+  if (ta.value.trim() && !(await customConfirm({ icon: '✦', title: '¿Que Nexa la escriba?', msg: 'Nexa reemplazará lo que escribiste en la descripción.', okText: 'Continuar' }))) return;
   const extras = pfLeerExtras(document.getElementById(I.extras));
   b.disabled = true; const txt = b.textContent; b.textContent = '✦ Escribiendo…';
   try {
     const r = await fetch(`${API_URL}/items/describir`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` },
       body: JSON.stringify({ title, category: document.getElementById(I.cat)?.value || 'Juego', extras }) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.success) return toast('⚠️ ' + (d.error || 'NEXUS no pudo escribirla ahora'));
+    if (!r.ok || !d.success) return toast('⚠️ ' + (d.error || 'Nexa no pudo escribirla ahora'));
     ta.value = d.descripcion; ta.dispatchEvent(new Event('input', { bubbles: true }));
     toast(d.fuente === 'nexus' ? '✦ Lista. Revísala y completa lo que diga "(complétalo)"' : '📋 Te dejamos la plantilla con lo que sabemos del título');
   } catch (_) { toast('⚠️ Error de conexión'); }
   finally { b.disabled = false; b.textContent = txt; }
 }
 
-// Los campos que llenan la nube o NEXUS cambian sin evento "input": se revisa cada 700 ms solo con el formulario abierto
+// Los campos que llenan la nube o Nexa cambian sin evento "input": se revisa cada 700 ms solo con el formulario abierto
 function pfpVigilar(on) { clearInterval(_pfpTimer); _pfpTimer = on ? setInterval(() => { if (!document.hidden) pfpRender(); }, 700) : null; if (on) { _pfpSnap = ''; pfpRender(); } }
 document.getElementById('pf-tab-publicar')?.addEventListener('input', () => pfpRender());
 

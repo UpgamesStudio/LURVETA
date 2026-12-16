@@ -1,7 +1,7 @@
 /**
- * NEXUS Academy · tutor contextual.
+ * Nexa Academy · tutor contextual.
  *
- * Reutiliza el modelo de NEXUS (modulos/nexus/llm.js) y su cuota (mensajes gratis del día,
+ * Reutiliza el modelo de Nexa (modulos/nexus/llm.js) y su cuota (mensajes gratis del día,
  * créditos o Premium con uso justo): el tutor NO abre un consumo de IA aparte ni ilimitado.
  * El contexto (curso, módulo, sesión, ejercicio) se lee de la base de datos; del navegador solo
  * se aceptan el código del estudiante y el error, recortados.
@@ -32,7 +32,7 @@ function recortarSoluciones(t, max = 8) {
 
 function sistema({ curso, modulo, leccion, ejercicio, nivel, temario }) {
     return [
-        'Eres NEXUS, el tutor de Lurveta Academy. Hablas en español claro, cercano y preciso, como un buen profesor de programación.',
+        'Eres Nexa, el tutor de Lurveta Academy. Hablas en español claro, cercano y preciso, como un buen profesor de programación.',
         `Curso: ${curso.titulo} (${curso.lenguajeNombre}). Módulo: ${modulo?.titulo || '—'}. Sesión: ${leccion?.titulo || '—'}.`,
         `Nivel del estudiante: ${nivel}.`,
         leccion ? `Contenido de la sesión (resumen):\n${textoSesion(leccion)}` : '',
@@ -43,7 +43,7 @@ function sistema({ curso, modulo, leccion, ejercicio, nivel, temario }) {
 }
 
 function crear({ llm, cuota, M, logger = console }) {
-    // Límite propio por minuto (además de la cuota de NEXUS)
+    // Límite propio por minuto (además de la cuota de Nexa)
     const uso = new Map();
     const limitar = usuario => {
         const t = Date.now(), l = (uso.get(usuario) || []).filter(x => x > t - 60e3);
@@ -57,10 +57,10 @@ function crear({ llm, cuota, M, logger = console }) {
         if (!MODOS[modo]) throw falla(400, 'Modo no válido');
         const lim = limitar(usuario); if (lim) throw falla(429, lim);
         if (await M.Intento.exists({ usuario, cursoId: curso._id, estado: 'abierto', expira: { $gt: new Date() } }))
-            throw falla(409, 'Tienes una evaluación abierta en este curso. NEXUS vuelve a ayudarte cuando la envíes.', 'EVALUACION_ABIERTA');
-        if (!llm.disponible()) throw falla(503, 'NEXUS no está disponible en este momento.');
+            throw falla(409, 'Tienes una evaluación abierta en este curso. Nexa vuelve a ayudarte cuando la envíes.', 'EVALUACION_ABIERTA');
+        if (!llm.disponible()) throw falla(503, 'Nexa no está disponible en este momento.');
         const via = await cuota.consumir(usuario);
-        if (!via) throw falla(402, 'Usaste tus mensajes gratis de NEXUS por hoy. Desbloquea más con UpCoins o con Premium.', 'IA_LIMITE');
+        if (!via) throw falla(402, 'Usaste tus mensajes gratis de Nexa por hoy. Desbloquea más con UpCoins o con Premium.', 'IA_LIMITE');
 
         const ejercicio = ejercicioId ? (leccion?.bloques || []).find(b => b.tipo === 'ejercicio' && b.id === ejercicioId) : null;
         const hechas = Object.values(progreso?.lecciones || {}).filter(x => x?.completadaEn).length;
@@ -80,11 +80,11 @@ function crear({ llm, cuota, M, logger = console }) {
             const texto = r?.mensaje?.content;
             if (!texto) throw new Error('sin respuesta');
             await cuota.confirmar(usuario, via);
-            return { texto: modo === 'pista' || modo === 'error' ? recortarSoluciones(texto) : texto, fuente: `NEXUS · ${r.modelo}`, via: via.via };
+            return { texto: modo === 'pista' || modo === 'error' ? recortarSoluciones(texto) : texto, fuente: `Nexa · ${r.modelo}`, via: via.via };
         } catch (e) {
             try { await cuota.reembolsar(usuario, via); } catch (error) { logger.error?.(`[academy/tutor/reembolso] ${error.message}`); }
             logger.warn?.(`[academy/tutor] ${e.message}`);
-            throw falla(502, 'NEXUS tuvo un problema. Inténtalo de nuevo.');
+            throw falla(502, 'Nexa tuvo un problema. Inténtalo de nuevo.');
         }
     }
     return { preguntar, MODOS };

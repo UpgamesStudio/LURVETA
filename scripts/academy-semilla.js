@@ -148,7 +148,7 @@ function python() {
         formato: 'lurveta-academy@1',
         curso: {
             slug: 'python-professional', prueba: true, lenguaje: 'python', titulo: 'Python Professional: de cero a desarrollador avanzado',
-            subtitulo: 'De tu primer print() a proyectos profesionales, con un editor de Python en el navegador y NEXUS como tutor.',
+            subtitulo: 'De tu primer print() a proyectos profesionales, con un editor de Python en el navegador y Nexa como tutor.',
             descripcion: `${P}Descripción provisional. Cuatro niveles —Fundamentos, Intermedio, Avanzado y Profesional— con 20 módulos y 120 sesiones. Cada módulo termina con ejercicios, un proyecto y una evaluación; el curso cierra con un proyecto profesional.`,
             tecnologias: ['Python', 'Backend', 'Automatización'], dificultad: 'inicial', duracionHoras: 60,
             aprenderas: ['Escribir programas en Python desde cero', 'Estructuras de datos y algoritmos esenciales', 'Programación orientada a objetos', 'Pruebas, asincronía y APIs', 'Organizar y desplegar proyectos reales'],

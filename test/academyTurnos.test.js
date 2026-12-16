@@ -113,7 +113,7 @@ test('estado del estudiante: activo, inactividad temporal, abandono confirmado, 
     assert.strictEqual(An.estadoEstudiante({ actualizado: d(45), lecciones: {} }, 10, ahora), 'abandono');
     assert.strictEqual(An.estadoEstudiante({ actualizado: d(90), lecciones: { a: { completadaEn: d(90) } } }, 1, ahora), 'completado');
 });
-test('Nexus Analytics: sin muestra suficiente no recomienda; con evidencia, indica n', () => {
+test('Nexa Analytics: sin muestra suficiente no recomienda; con evidencia, indica n', () => {
     const vacio = { embudo: [], ejercicios: [], preguntas: [], estancamiento: [], nexus: [], turnosPor: new Map() };
     assert.deepStrictEqual(An.recomendar({ ...vacio, embudo: [{ clave: 's', titulo: 'S', abiertas: 5, completadas: 0, maduras: 5, retencionMadura: 0 }] }), []);
     const r = An.recomendar({ ...vacio, embudo: [{ clave: 's', titulo: 'S', abiertas: 20, completadas: 4, maduras: 20, retencionMadura: 20 }], ejercicios: [{ id: 'e', sesion: 's', titulo: 'E', intentaron: 12, tasaFallo: 75, intentosMedios: 4 }] });
@@ -162,7 +162,7 @@ test('recomendaciones: aperturas recientes no cuentan como pérdida; n = estudia
     assert.deepStrictEqual(An.recomendar({ ...vacio, preguntas: [{ id: 'q', sesion: 's', estudiantes: 4, intentos: 40, intentosMedios: 10, aciertoPrimera: 10 }] }), []);
     const r = An.recomendar({ ...vacio, preguntas: [{ id: 'q', sesion: 's', estudiantes: 12, intentos: 30, intentosMedios: 2.5, acierto: 95, aciertoPrimera: 25 }] });
     assert.strictEqual(r[0].n, 12, 'n = estudiantes'); assert.match(r[0].texto, /a la primera/);
-    // NEXUS: un solo estudiante con muchas consultas no basta
+    // Nexa: un solo estudiante con muchas consultas no basta
     assert.deepStrictEqual(An.recomendar({ ...vacio, nexus: [{ clave: 's', titulo: 'S', estudiantes: 1, consultas: 60, abiertas: 10 }] }), []);
     const nx = An.recomendar({ ...vacio, nexus: [{ clave: 's', titulo: 'S', estudiantes: 6, consultas: 9, abiertas: 12 }] });
     assert.ok(nx.length === 1 && /6 de 12/.test(nx[0].texto));

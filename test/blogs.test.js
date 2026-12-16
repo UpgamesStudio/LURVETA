@@ -188,7 +188,7 @@ test('temas exclusivos: marcados Premium en la lista y se pintan con sus colores
     assert.ok(R.entrada(ctxB({}, 'cristal'), ent()).includes('#7C5CFF'));
 });
 
-console.log('Nexus escritor');
+console.log('Nexa escritor');
 const Escritor = require('../modulos/blogs/escritor');
 const juegoX = { _id: 'd'.repeat(24), title: 'Mod <b>X</b>', image: 'https://res.cloudinary.com/x/image/upload/a.jpg', category: 'Mods', tags: ['gta'], description: 'Mejora el rendimiento', extraData: { RAM: '4 GB', detectedGame: { gameName: 'GTA' } } };
 test('escritor: arma bloques válidos, agrega imagen y tarjeta, y descarta lo peligroso', () => {

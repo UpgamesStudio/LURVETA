@@ -1,5 +1,5 @@
 /**
- * Lurveta Academy · analítica administrativa (Academy Analytics) y recomendaciones (Nexus Analytics).
+ * Lurveta Academy · analítica administrativa (Academy Analytics) y recomendaciones (Nexa Analytics).
  *
  * Solo datos reales que ya existen en MongoDB: academy_progreso (incluidos turno/seg/dias/nexus de la
  * experiencia por turnos), academy_adquisiciones, live_transacciones (tipo «curso»), academy_intentos y
@@ -79,7 +79,7 @@ function recomendar({ embudo, ejercicios, preguntas, estancamiento, nexus, turno
         if (x.abiertas < MUESTRA_MIN) continue;
         const ratio = x.estudiantes / x.abiertas;   // personas, no mensajes: un estudiante con muchas preguntas no infla la señal
         if (ratio >= 0.3) r.push({ tipo: 'dudas', prioridad: Math.round(ratio * 60), sesion: x.clave, n: x.abiertas,
-            texto: `En «${x.titulo}», ${x.estudiantes} de ${x.abiertas} estudiantes (${Math.round(ratio * 100)} %) recurrieron a NEXUS (${x.consultas} consultas en total). Es un concepto que genera dudas: refuérzalo en el texto.` });
+            texto: `En «${x.titulo}», ${x.estudiantes} de ${x.abiertas} estudiantes (${Math.round(ratio * 100)} %) recurrieron a Nexa (${x.consultas} consultas en total). Es un concepto que genera dudas: refuérzalo en el texto.` });
     }
     for (const e of estancamiento) {
         const t = turnosPor.get(e.clave)?.[e.turno];
@@ -273,12 +273,12 @@ function crear({ M, Usuario, LiveTx, contenido, planesAcademy = [] }) {
         ejercicios.sort((a, b) => b.tasaFallo - a.tasaFallo || b.intentosMedios - a.intentosMedios);
         preguntas.sort((a, b) => (a.aciertoPrimera ?? 100) - (b.aciertoPrimera ?? 100));
 
-        // ── NEXUS por sesión: personas distintas y consultas totales ────
+        // ── Nexa por sesión: personas distintas y consultas totales ────
         const nexus = lecciones.map(l => ({ clave: l.clave, titulo: l.p.titulo, estudiantes: progs.filter(p => Number(p.nexus?.[l.clave]) > 0).length, consultas: progs.reduce((s, p) => s + (Number(p.nexus?.[l.clave]) || 0), 0), abiertas: embudo.find(e => e.clave === l.clave)?.abiertas || 0 }))
             .filter(x => x.consultas).sort((a, b) => b.estudiantes - a.estudiantes || b.consultas - a.consultas);
 
         const recomendaciones = recomendar({ embudo, ejercicios, preguntas, estancamiento, nexus, turnosPor });
-        if (!recomendaciones.length) faltan.push(`Nexus Analytics: no hay suficientes datos para recomendar (se exige una muestra de al menos ${MUESTRA_MIN} estudiantes por elemento).`);
+        if (!recomendaciones.length) faltan.push(`Nexa Analytics: no hay suficientes datos para recomendar (se exige una muestra de al menos ${MUESTRA_MIN} estudiantes por elemento).`);
 
         return {
             curso: { slug: curso.slug, titulo: curso.p.titulo, version: curso.version },

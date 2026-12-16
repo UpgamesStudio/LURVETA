@@ -54,7 +54,7 @@ const LS = {
 
 // ── INVITADOS ────────────────────────────────────────────
 // Ver, buscar y descargar es libre. Interactuar (comentar, favoritos, seguir, reportar,
-// publicar, comprar, chatear en lives y Nexus) pide una cuenta: se muestra una hoja
+// publicar, comprar, chatear en lives y Nexa) pide una cuenta: se muestra una hoja
 // que lleva al login y luego devuelve al usuario exactamente a donde estaba.
 const ugSesion = () => !!(LS.get('token') && LS.get('user_admin'));
 function ugUrlLogin(registro) {
@@ -81,7 +81,7 @@ function ugPedirSesion(accion = 'interactuar') {
     h.onclick = e => { if (e.target === h || e.target.dataset.cerrar !== undefined) h.remove(); };
   }
   h.innerHTML = `<div class="ugl"><div class="ic">🎮</div><h3>Crea tu cuenta gratis para ${escH(accion)}</h3>
-    <p>Sin cuenta puedes ver y descargar todo. Con una cuenta además comentas, guardas favoritos, sigues creadores, chateas en los lives, publicas, ganas dinero y usas NEXUS IA.</p>
+    <p>Sin cuenta puedes ver y descargar todo. Con una cuenta además comentas, guardas favoritos, sigues creadores, chateas en los lives, publicas, ganas dinero y usas Nexa.</p>
     <a class="p" href="${ugUrlLogin(true)}">Crear cuenta gratis</a><a class="s" href="${ugUrlLogin(false)}">Ya tengo cuenta · Iniciar sesión</a>
     <button type="button" data-cerrar>Ahora no</button></div>`;
   document.body.appendChild(h);
