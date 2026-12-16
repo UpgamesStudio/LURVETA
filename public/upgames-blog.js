@@ -966,7 +966,7 @@ async function editor(tipo, id, modo) {
       const fondoVista = () => st.fondo === 'imagen' && (st.fondoImg || st.imagen) ? ` style="background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7)),url('${h(mini(st.fondoImg || st.imagen, 700))}')"` : '';
       const pintar = () => {
         el.innerHTML = barra(`${spec.sinNexus ? '' : '<button class="nx" data-sec-nx aria-label="Escribir esta sección con Nexa" title="Escribir con Nexa">✦</button>'}<button data-sec-estilo aria-label="Estilo de la sección" title="Fondo, espacio y alineación">${ico('color-palette-outline')}</button>`)
-          + `<div class="sec-vista f-${st.fondo || 'ninguno'}${st.alinear === 'izquierda' ? ' a-izq' : ''}"${fondoVista()}>`
+          + `<div class="sec-vista f-${h(st.fondo || 'ninguno')}${st.alinear === 'izquierda' ? ' a-izq' : ''}"${fondoVista()}>`
           + (spec.variantes ? `<div class="sec-var">${spec.variantes.map(([k, n]) => `<button data-var="${k}" aria-pressed="${st.variante === k}">${n}</button>`).join('')}</div>` : '')
           + (spec.ayuda ? `<p class="red-ayuda">${h(spec.ayuda)}</p>` : '')
           + `<div class="sec-campos">${spec.campos.map(c => campo(c, datos[c[0]])).join('')}</div>`
