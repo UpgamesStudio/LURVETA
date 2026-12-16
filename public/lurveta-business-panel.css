@@ -177,6 +177,12 @@ body[data-lv-page="business"] :focus-visible { outline: 2px solid var(--lv-accen
 .lvp-paginas { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .lvp-paginas span { color: var(--lv-muted); font-variant-numeric: tabular-nums; }
 .lvp-cargando { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 40dvh; color: var(--lv-muted); }
+/* Carga progresiva: cada zona se rellena sola; la envoltura no ocupa caja (una zona vacía no deja hueco) */
+.lvp-zona { display: contents; }
+.lvp-espera { display: flex; align-items: center; gap: 8px; margin: 0; }
+.lvp-falla { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.lvp-falla > span { flex: 1 1 220px; min-width: 0; }
+.lvp-kpi-espera b { opacity: .35; }
 .lvp-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--lv-border-strong); border-top-color: var(--lv-accent); animation: lvp-giro .8s linear infinite; }
 @keyframes lvp-giro { to { transform: rotate(360deg); } }
 

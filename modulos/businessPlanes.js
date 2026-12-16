@@ -37,6 +37,19 @@ const FUNCIONES = {
     shieldCloud: 'Shield Cloud (cuando exista el servicio)',
     academy: 'Lurveta Academy para los miembros',
 };
+// Funciones que un plan puede marcar pero que hoy no cambian nada en el producto (ningún módulo las consulta). Se
+// conservan en el catálogo para el panel admin, pero al cliente nunca se le presentan como incluidas: van como «próximas».
+const FUNCIONES_SIN_EFECTO = ['analiticaAvanzada', 'herramientasPro'];
+const efectiva = k => !FUNCIONES_SIN_EFECTO.includes(k) && (k !== 'shieldCloud' || SHIELD_CLOUD_OPERATIVO);
+/** Lo que el panel puede anunciar: `funciones` son beneficios reales de un plan; `proximas` aún no existen. */
+const funcionesPublicas = () => ({
+    funciones: Object.fromEntries(Object.entries(FUNCIONES).filter(([k]) => efectiva(k))),
+    proximas: Object.keys(FUNCIONES).filter(k => !efectiva(k)).map(k => k === 'shieldCloud' ? 'Shield Cloud' : FUNCIONES[k]),
+});
+/** Estado real de los cobros para el panel (Inicio, Servicios y Planes leen lo mismo). */
+const estadoCobros = () => cobrosHabilitados()
+    ? { estado: 'disponible', motivo: 'Los planes de pago se cobran con tarjeta (Mercado Pago), por periodos y sin renovación automática' }
+    : { estado: 'sin_cobros', motivo: 'Los planes de pago no están activos; nada se cobra' };
 const RANGOS = { proyectos: [1, 1000], miembros: [0, 500], equipos: [0, 200], analiticaDias: [7, 365] };
 // Plan base: sin precio, siempre disponible. Sus límites son topes técnicos anti-abuso, configurables desde el
 // panel admin; no son una decisión comercial (ver docs/business/PROGRESO.md → decisiones pendientes).
@@ -119,7 +132,8 @@ function vistaPlan(p, { admin = false } = {}) {
         id: p._id, nombre: p.nombre, descripcion: p.descripcion || '', estado: p.estado,
         precio: conPrecio(p) ? { importe: p.precio.importe, moneda: p.precio.moneda, periodo: p.precio.periodo } : null,
         limites: { ...BASE.limites, ...(p.limites || {}) },
-        funciones: Object.fromEntries(Object.keys(FUNCIONES).map(k => [k, !!p.funciones?.[k]])),
+        // Fuera del panel admin, una función sin efecto nunca figura como incluida
+        funciones: Object.fromEntries(Object.keys(FUNCIONES).map(k => [k, !!p.funciones?.[k] && (admin || efectiva(k))])),
     };
     if (admin) Object.assign(v, { rev: p.rev || 0, actualizadoPor: p.actualizadoPor || '', actualizado: p.updatedAt });
     return v;
@@ -677,7 +691,7 @@ async function historial(wsId, antes, { admin = false } = {}) {
 }
 
 module.exports = {
-    cobrosHabilitados, SHIELD_CLOUD_OPERATIVO, FUNCIONES, RECURSOS, BASE, Plan, Suscripcion, Movimiento,
+    cobrosHabilitados, estadoCobros, SHIELD_CLOUD_OPERATIVO, FUNCIONES, FUNCIONES_SIN_EFECTO, funcionesPublicas, RECURSOS, BASE, Plan, Suscripcion, Movimiento,
     asegurarBase, vistaPlan, vigente, capacidades, academyVigente, asegurarUso, reservar, altaAtomica, sumar, liberar, recalcularUso, contarReal,
     listarPlanes, crearPlan, editarPlan, suscribir, cancelar, reanudar, asignar, revocar, procesarVencimientos, historial, volcarDe, POR_PAGINA_MOV,
     cotizar, aplicarPago, revertirPago, reembolsoSinEspacio,

@@ -189,7 +189,11 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     app.patch(ws, ...base, enWs('editar-espacio', async (req, res, ctx) => ok(res, { workspace: B.vistaWs(await editarEspacio(ctx, req.body || {})) })));
 
     for (const pre of ['/business/me', ws]) {
-        app.get(`${pre}/resumen`, ...base, enWs('resumen', async (req, res, ctx) => ok(res, await B.resumen(ctx.w, Juego, await E.duenoUsuario(ctx.w)))));
+        app.get(`${pre}/resumen`, ...base, enWs('resumen', async (req, res, ctx) => {
+            const d = await B.resumen(ctx.w, Juego, await E.duenoUsuario(ctx.w));
+            d.servicios.facturacion = P.estadoCobros();   // misma fuente que /plan y /facturacion: Inicio no puede contradecir a Planes
+            ok(res, d);
+        }));
         app.get(`${pre}/proyectos`, ...base, enWs('proyectos', async (req, res, ctx) => {
             const { estado, q, orden, pagina, limite } = req.query;
             const r = await E.listarProyectos(ctx, { estado, q, orden, pagina, limite });
@@ -263,7 +267,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     app.get(`${ws}/plan`, ...base, enWs('plan', async (req, res, ctx) => {
         E.exigir(ctx, 'plan.ver', { escritura: false });
         const [capacidades, planes] = await Promise.all([P.capacidades(ctx.w), P.listarPlanes()]);
-        ok(res, { capacidades, planes, cobros: P.cobrosHabilitados(), funciones: P.FUNCIONES });
+        ok(res, { capacidades, planes, cobros: P.cobrosHabilitados(), ...P.funcionesPublicas() });
     }));
     // Cambio de plan, cerco del espacio e historial en una transacción (hallazgos 04 y 20); el movimiento se vuelca después
     const plan = { suscribir: (c, b, session) => P.suscribir(c.w, b.planId, '@' + c.u.usuario, { session }), cancelar: (c, b, session) => P.cancelar(c.w, '@' + c.u.usuario, { session }), reanudar: (c, b, session) => P.reanudar(c.w, '@' + c.u.usuario, { session }) };

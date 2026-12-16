@@ -133,7 +133,7 @@ Firefox y Safari no probados.
 roles. Liquid Glass claro/oscuro, móvil y escritorio. Notificaciones Business en la campana de la biblioteca.
 
 ## Fase D1 — Rediseño de Business y corrección del login (2026-12-15, rama `claude/busy-cerf-0cpqar`)
-Solo interfaz: no cambia ninguna ruta, modelo ni permiso del servidor. No inicia la Fase E (Shield Cloud sigue sin motor).
+Interfaz; en el servidor solo cambian dos respuestas de lectura (ver «Correcciones de auditoría»): ningún modelo, permiso ni ruta nueva. No inicia la Fase E (Shield Cloud sigue sin motor).
 
 **Navegación** (`public/business.html`, `lurveta-business-panel.{js,css}`): cinco destinos a un toque —
 Inicio · Servicios · Proyectos · Planes · Ajustes— en un único `<nav id="lvp-tabs">`: barra lateral desde 900 px y barra
@@ -177,6 +177,21 @@ un solo oyente de navegación (`[data-sec]`), formateadores compartidos entre In
 **Pendiente / no verificado**: Safari iOS y Firefox (solo Chromium, también con emulación móvil); teclado virtual real de
 Android; las funciones de plan «Analítica avanzada» y «Herramientas profesionales» siguen siendo banderas sin efecto en el
 servidor (se muestran con su nombre, sin prometer nada): requieren decisión de producto. Capturas: `docs/business/d1/`.
+
+
+### Correcciones de auditoría del PR #81 (2026-12-16)
+| # | Hallazgo | Causa raíz | Corrección |
+|---|---|---|---|
+| 1 | Inicio decía «Sin cobros» aunque Planes dejara pagar | `B.resumen()` devolvía un estado fijo | La ruta `/resumen` toma `P.estadoCobros()` (misma `cobrosHabilitados()` que `/plan` y `/facturacion`) |
+| 2 | Un fallo de red se pintaba como «no hay» (proyectos, plan, publicaciones, invitaciones, miembros, historial de pagos) | `r.ok ? datos : []` | Cada fuente tiene cuatro estados (cargando · error con «Reintentar» · vacío · datos); un fallo nunca produce ceros, listas vacías ni recomendaciones |
+| 3 | «Analítica avanzada» y «Herramientas profesionales» aparecían como incluidas sin hacer nada | Ningún módulo consulta esas banderas | `FUNCIONES_SIN_EFECTO`: fuera del panel admin nunca figuran como incluidas; `/plan` las devuelve en `proximas` y el panel las muestra como «Próximamente». Academy (real) se mantiene |
+| 4 | «Saltar al contenido» llevaba a Inicio | `hashchange` trataba `#lvp-main` como vista desconocida | El enlace mueve el foco sin tocar el hash; `hashchange` solo navega a vistas existentes y restaura la URL en otro caso |
+| 5 | Inicio esperaba 5 peticiones antes de pintar | `Promise.all` | Carga progresiva por zonas; `/plan` se comparte (caché de 60 s por espacio, descartada con cualquier escritura o cambio de espacio); el historial de pagos carga aparte del plan |
+| 6 | El acceso directo al panel se ocultaba bajo 360 px | Parche del desbordamiento | «Publicar» cede ancho (`min-width:0`) y bajo 360 px la fila se compacta (iconos de 44 px); el acceso se conserva en todos los anchos |
+
+Rendimiento del Inicio (Chromium, servidor local, mediana; ms hasta ver cifras reales): normal 89 (main, 2 peticiones) → 146 (D1 inicial, 5) → 135 (ahora, 5; cabecera a los 92).
+Con `/actividad` 3 s lenta: 93 → 3112 → 131. Con `/plan` 3 s lento: 96 → 3110 → 132. Con `/actividad` caída: 114 → 2618 → 132.
+Capturas: `docs/business/d1/10…14-*.jpg`. Pruebas: `test/real/business.js` (hallazgos 1–6), `test/real/checkout-business.js` (1 y 3 con cobros activos), `test/business.test.js`, `test/businessPagos.test.js`.
 
 ## Pruebas (evidencia)
 - `test/business.test.js` (servidor real, Mongo réplica en memoria): sesión, validación, concurrencia, economía

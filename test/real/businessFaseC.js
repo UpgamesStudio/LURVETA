@@ -134,7 +134,7 @@ async function servidor(uri, extra = {}) {
       C.prueba('01 · lo que llega tarde del espacio anterior no se pinta en el nuevo', /Cohete B/.test(t) && !/Nave A/.test(t) && (await texto(p, '#lvp-ws-nombre')).startsWith('Espacio Beto'), t.slice(0, 200));
       C.prueba('07 · las vistas del resumen son las del espacio elegido (7), no las del anterior', await kpi(p, 'Vistas (30 días)') === '7', await kpi(p, 'Vistas (30 días)'));
       await tab(p, 'proyectos'); await p.waitForSelector('.lvp-filtros'); await tab(p, 'resumen');
-      await p.waitForSelector('.lvp-kpis');
+      await p.waitForSelector('#lvp-main[aria-busy="false"] .lvp-kpis');
       C.prueba('07 · al volver al resumen la caché de analítica sigue siendo la de este espacio', await kpi(p, 'Vistas (30 días)') === '7', await kpi(p, 'Vistas (30 días)'));
     });
 

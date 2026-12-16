@@ -59,6 +59,8 @@ async function servidor(uri, extra = {}) {
   // Navegación del panel: destinos en .lvp-tabs; Equipo/Analítica cuelgan de Proyectos, Historial de Ajustes y Shield Cloud de Servicios
   const PADRE = { analitica: 'proyectos', equipo: 'proyectos', actividad: 'espacio', seguridad: 'servicios' };
   const irA = async (p, sec) => { if (PADRE[sec]) { await p.click(`.lvp-tabs button[data-sec="${PADRE[sec]}"]`); await p.click(`.lvp-cuerpo [data-sec="${sec}"]`); } else await p.click(`.lvp-tabs button[data-sec="${sec}"]`); };
+  // Inicio carga por secciones: «listo» es cuando ya no queda ninguna fuente pendiente (aria-busy="false")
+  const LISTO = '#lvp-main[aria-busy="false"] .lvp-kpis';
   const foto = async (p, n) => { if (CAPT) await p.screenshot({ path: path.join(CAPT, n + '.png') }); };
   // Herramientas profesionales con caja visible (no basta el atributo: una regla con más especificidad lo anulaba)
   const profVisibles = p => p.$$eval('[data-lv-prof]', es => es.filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map(e => e.id || (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30)));
@@ -207,9 +209,22 @@ async function servidor(uri, extra = {}) {
       await p.setViewportSize({ width: 390, height: 844 });
       g = await medirMenu(p, '#pf-btn-ajustes', '#pf-menu-aj');
       await foto(p, 'menu-ajustes-profesional-390-claro');
-      const filaAcc = async w => { await p.setViewportSize({ width: w, height: 800 }); return p.$eval('.pf2-actions', f => ({ cabe: f.scrollWidth <= f.clientWidth + 1, directo: document.getElementById('lvb-panel-directo').getBoundingClientRect().width > 0 })); };
-      const f320 = await filaAcc(320), f390 = await filaAcc(390);
-      C.prueba('acceso directo al panel: visible a 390 px, oculto a 320 px, y la fila de acciones nunca desborda', f390.directo && f390.cabe && !f320.directo && f320.cabe, JSON.stringify({ f320, f390 }));
+      // PR #81 · hallazgo 6: el acceso directo al panel se conserva en todos los anchos (antes se ocultaba bajo 360 px)
+      const filaAcc = async w => { await p.setViewportSize({ width: w, height: 800 }); await espera(150); return p.$eval('.pf2-actions', (f, w) => {
+        const cajas = [...f.querySelectorAll('.pf2-btn')].map(b => b.getBoundingClientRect()).filter(r => r.width > 0), d = document.getElementById('lvb-panel-directo').getBoundingClientRect(), fr = f.getBoundingClientRect();
+        return { w, n: cajas.length, directo: Math.round(d.width) + 'x' + Math.round(d.height), tactil: cajas.every(r => r.width >= 44 && r.height >= 44), cabe: f.scrollWidth <= f.clientWidth + 1 && cajas.every(r => r.left >= fr.left - 0.5 && r.right <= fr.right + 0.5 && r.right <= innerWidth),
+          sinSolape: cajas.every((r, i) => !i || r.left >= cajas[i - 1].right - 0.5), sinScroll: document.documentElement.scrollWidth <= innerWidth, publicar: Math.round(cajas[0].width) };
+      }, w); };
+      const filas = []; for (const w of [320, 360, 390, 430, 768, 1280]) filas.push(await filaAcc(w));
+      C.prueba('acceso directo al panel visible y táctil (≥44 px) a 320, 360, 390, 430, 768 y 1280 px', filas.every(f => f.n === 4 && f.tactil && parseInt(f.directo) >= 44), JSON.stringify(filas));
+      C.prueba('la fila de acciones no desborda, no se recorta ni se solapa, y la página no tiene desplazamiento horizontal', filas.every(f => f.cabe && f.sinSolape && f.sinScroll && f.publicar >= 96), JSON.stringify(filas));
+      await p.setViewportSize({ width: 320, height: 568 }); await foto(p, 'perfil-profesional-320-claro');
+      await p.setViewportSize({ width: 320, height: 800 });
+      const [nav] = await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.click('#lvb-panel-directo')]);
+      C.prueba('a 320 px el acceso directo abre el panel Business de un toque', /\/business\.html/.test(p.url()), p.url());
+      await p.goBack({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('#pf-btn-ajustes', { state: 'visible', timeout: 15000 });
+      await p.setViewportSize({ width: 390, height: 844 });
+      g = await medirMenu(p, '#pf-btn-ajustes', '#pf-menu-aj');
       C.prueba('orden profesional: Editar perfil · Cambiar cuenta · Panel profesional · claro/oscuro · Cerrar sesión', g.orden.join('|').replace(/Cambiar al modo \w+/, 'modo') === 'Editar perfil|Cambiar cuenta|Panel profesional|modo|Cerrar sesión', g.orden.join(' · '));
       // Cerrar sesión en otra pestaña: esta deja de mostrar la cuenta profesional y el panel (no reutiliza la identidad anterior)
       const otra = await ctx.newPage(); await otra.goto(S.url + '/public/biblioteca.html', { waitUntil: 'domcontentloaded' });
@@ -255,7 +270,7 @@ async function servidor(uri, extra = {}) {
       await p.click('text=Volver a Business');
       await p.waitForSelector('dialog.lvb-dlg[open]');
       await p.check('input[value="business"]'); await p.click('.lvb-pri');
-      await p.waitForSelector('.lvp-kpis', { timeout: 15000 });
+      await p.waitForSelector(LISTO, { timeout: 15000 });
       const kpis = await p.$$eval('.lvp-kpi', ks => Object.fromEntries(ks.map(k => [k.querySelector('span').textContent, k.querySelector('b').textContent])));
       C.prueba('resumen con cifras reales: 2 publicaciones, 15 descargas, 40 vistas', kpis['Publicaciones'] === '2' && kpis['Descargas verificadas'] === '15' && kpis['Vistas (30 días)'] === '40', JSON.stringify(kpis));
       C.prueba('ingresos reales del periodo (US$ 0,50)', /0,50/.test(kpis['Ingresos (30 días)']), kpis['Ingresos (30 días)']);
@@ -268,7 +283,82 @@ async function servidor(uri, extra = {}) {
       C.prueba('navegación principal: Inicio · Servicios · Proyectos · Planes · Ajustes', (await p.$$eval('.lvp-tabs button', bs => bs.map(x => x.textContent).join('|'))) === 'Inicio|Servicios|Proyectos|Planes|Ajustes');
       C.prueba('escritorio: los destinos van en la barra lateral, a la izquierda del contenido', await p.evaluate(() => document.getElementById('lvp-tabs').getBoundingClientRect().right <= document.getElementById('lvp-main').getBoundingClientRect().left));
       C.prueba('Inicio presenta Shield Cloud como «Próximamente» y da acceso a planes y proyectos', /Shield Cloud\s*Próximamente/.test(await p.textContent('.lvp-shield')) && !!(await p.$('main [data-sec="plan"]')) && !!(await p.$('main [data-sec="proyectos"]')));
-      await p.click('.lvp-tabs button[data-sec="servicios"]');
+      // ── PR #81 · hallazgo 1: Inicio y Planes dicen lo mismo sobre los cobros (aquí, desactivados en el servidor) ──
+      const cobroInicio = await p.$$eval('#lvp-main .lvp-lista li', ls => (ls.find(l => /Cobro de planes/.test(l.textContent)) || {}).textContent || '');
+      await p.click('.lvp-tabs button[data-sec="plan"]'); await p.waitForSelector('#lvp-main[aria-busy="false"] #lvp-historial');
+      const planTxt = await p.textContent('main');
+      C.prueba('cobros desactivados: Inicio («Sin cobros») y Planes (sin botón de pago) coinciden', /Sin cobros/.test(cobroInicio) && /Los cobros Business están desactivados/.test(planTxt) && !(await p.$('main button:has-text("Pagar con tarjeta")')), cobroInicio);
+      // ── hallazgo 3: lo que no tiene efecto no figura como beneficio; va aparte como «Próximamente» ──
+      const incl = await p.$$eval('#lvp-main .lvp-card', cs => (cs.find(c => /Incluido ahora/.test(c.textContent)) || {}).textContent || '');
+      C.prueba('Planes: «Analítica avanzada» y «Herramientas profesionales» no figuran como incluidas ni como no incluidas; van como «Próximamente»',
+        !/(Analítica avanzada|Herramientas profesionales|Shield Cloud[^P]*)\s*(Incluida|No incluida)/.test(incl) && (await p.$$eval('#lvp-proximas li', ls => ls.map(l => l.textContent).join('|'))) === 'Analítica avanzada Próximamente|Herramientas profesionales Próximamente|Shield Cloud Próximamente', incl);
+      // ── hallazgo 2: el historial de pagos que falla no es «Sin movimientos»; tiene Reintentar y el plan sigue visible ──
+      const fallar = (re, veces = { n: 0 }) => p.route(re, r => { veces.n++; return r.fulfill({ status: 500, contentType: 'application/json', body: '{"success":false,"error":"Fallo simulado"}' }); }).then(() => veces);
+      await fallar(/\/facturacion(\?|$)/);
+      await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('[data-falla="facturacion"]', { timeout: 15000 });
+      C.prueba('Planes con el historial caído: error con «Reintentar», sin «Sin movimientos», y el plan sigue en pantalla', !/Sin movimientos/.test(await p.textContent('main')) && /Business base/.test(await p.textContent('main')) && !!(await p.$('[data-falla="facturacion"] button')));
+      await p.unroute(/\/facturacion(\?|$)/); await p.click('[data-falla="facturacion"] button');
+      await p.waitForSelector('#lvp-historial >> text=Sin movimientos');
+      C.prueba('Reintentar recupera el historial sin recargar la página', !(await p.$('[data-falla]')));
+
+      // ── hallazgo 4: «Saltar al contenido» mueve el foco y no cambia de vista ni de #hash ──
+      await p.click('.lvp-tabs button[data-sec="servicios"]'); await p.waitForSelector('.lvp-servicio');
+      await p.focus('.lvp-volver'); await p.keyboard.press('Shift+Tab');   // con teclado, como lo usa quien lo necesita
+      const saltarVisible = await p.$eval('.lvp-saltar', a => { const r = a.getBoundingClientRect(), o = getComputedStyle(a), arriba = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return document.activeElement === a && r.left >= 0 && r.width > 40 && o.outlineStyle !== 'none' && (arriba === a || a.contains(arriba)) || JSON.stringify([document.activeElement.className, r.left, r.width, o.outlineStyle, arriba && arriba.className]); });
+      await p.keyboard.press('Enter'); await espera(300);
+      C.prueba('enlace de salto: visible con foco, lleva el foco al contenido y la vista sigue siendo Servicios (#servicios)', saltarVisible === true && /#servicios$/.test(p.url()) && !!(await p.$('.lvp-servicio')) && await p.evaluate(() => document.activeElement === document.getElementById('lvp-main')) && (await p.title()).startsWith('Servicios'), JSON.stringify([saltarVisible, p.url(), await p.title(), await p.evaluate(() => document.activeElement.id || document.activeElement.tagName)]));
+      await p.evaluate(() => { location.hash = 'lvp-main'; }); await espera(300);
+      C.prueba('un #hash que no es una vista (p. ej. #lvp-main) no navega: sigue Servicios y la URL vuelve a #servicios', /#servicios$/.test(p.url()) && !!(await p.$('.lvp-servicio')) && !(await p.$('.lvp-hola')), p.url());
+      await p.keyboard.press('Tab');
+      C.prueba('tras saltar, Tab entra en el contenido con indicador de foco visible', await p.evaluate(() => { const a = document.activeElement, o = getComputedStyle(a); return document.getElementById('lvp-main').contains(a) && a !== document.getElementById('lvp-main') && (o.outlineStyle !== 'none' || o.boxShadow !== 'none'); }));
+      await p.evaluate(() => { location.hash = 'analitica'; }); await p.waitForSelector('.lvp-seg');
+      await p.goBack(); await p.waitForSelector('.lvp-servicio');
+      C.prueba('los enlaces directos (#analitica) y el botón Atrás siguen funcionando', /#servicios$/.test(p.url()));
+      // Servicios con el plan caído: no afirma nada de tu plan y ofrece reintentar
+      await fallar(/\/business\/ws\/[^/]+\/plan$/);
+      await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('[data-falla="plan"]', { timeout: 15000 });   // recarga: sin plan en caché
+      const servCaido = await p.textContent('main');
+      C.prueba('Servicios con el plan caído: aviso con «Reintentar» y ninguna afirmación sobre tu plan', /Según el plan/.test(servCaido) && !/No incluida en tu plan|Incluido en tu plan/.test(servCaido) && (await p.$$('.lvp-servicio')).length === 5);
+      await p.unroute(/\/business\/ws\/[^/]+\/plan$/); await p.click('[data-falla="plan"] button');
+      await p.waitForSelector('main >> text=Incluido en tu plan: hasta');
+      C.prueba('Reintentar en Servicios trae los límites reales del plan', !(await p.$('[data-falla]')));
+
+      // ── hallazgos 2 y 5: Inicio por secciones ──
+      // (a) una fuente caída no vacía ni bloquea a las demás: sin «Aún no hay proyectos» ni pasos inventados
+      await fallar(/\/proyectos\?estado=activo&orden=reciente&limite=4$/);
+      await p.click('.lvp-tabs button[data-sec="resumen"]'); await p.waitForSelector('[data-falla="pry"]', { timeout: 15000 });
+      let ini = await p.textContent('main');
+      C.prueba('Inicio con los proyectos caídos: error con «Reintentar» en su tarjeta, sin «Aún no hay proyectos», y el resto con datos reales', !/Aún no hay proyectos/.test(ini) && /Publicaciones2/.test(ini) && /Business base/.test(ini) && /Sin cobros/.test(ini) && (await p.$$('[data-falla]')).length === 1, ini.slice(0, 300));
+      await p.unroute(/\/proyectos\?estado=activo&orden=reciente&limite=4$/); await p.click('[data-falla="pry"] button');
+      await p.waitForSelector('main >> text=Aún no hay proyectos');
+      C.prueba('Reintentar solo esa sección: ahora sí «Aún no hay proyectos» (vacío confirmado por el servidor)', !(await p.$('[data-falla]')) && await p.$eval('#lvp-main', m => m.getAttribute('aria-busy')) === 'false');
+      // (b) el resumen caído no pinta ceros ni recomienda «Crea tu primer proyecto»
+      await fallar(/\/business\/ws\/[^/]+\/resumen$/);
+      await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('[data-falla="res"]', { timeout: 15000 });
+      ini = await p.textContent('main');
+      C.prueba('Inicio con el resumen caído: sin cifras en cero ni pasos inventados; vistas, plan y proyectos sí cargan', !/Publicaciones\d|Crea tu primer proyecto|Publica tu primer contenido/.test(ini) && /Vistas \(30 días\)40/.test(ini) && /Business base/.test(ini) && /Hola, @ana/.test(ini), ini.slice(0, 300));
+      await p.unroute(/\/business\/ws\/[^/]+\/resumen$/); await p.click('.lvp-kpis ~ [data-falla="res"] button, [data-falla="res"] button');
+      await p.waitForSelector(LISTO);
+      C.prueba('Reintentar el resumen: vuelven las cifras reales (2 publicaciones) y desaparecen los errores', /Publicaciones2/.test(await p.textContent('main')) && !(await p.$('[data-falla]')));
+      // (c) una respuesta lenta (actividad, 4 s) no retiene al resto; cada endpoint se pide una sola vez
+      const pedidas = []; p.on('request', r => { const m = r.url().match(/\/business\/ws\/[^/]+(\/[a-z]+)/); if (m && r.method() === 'GET') pedidas.push(m[1]); });
+      await p.route(/\/actividad$/, async r => { await espera(4000); await r.continue(); });
+      const t0 = Date.now(); pedidas.length = 0;
+      await p.reload({ waitUntil: 'domcontentloaded' });
+      await p.waitForSelector('.lvp-hola'); const tCab = Date.now() - t0;
+      await p.waitForFunction(() => /Publicaciones2/.test(document.getElementById('lvp-main').textContent) && /Business base/.test(document.getElementById('lvp-main').textContent)); const tDatos = Date.now() - t0;
+      const medio = await p.evaluate(() => ({ busy: document.getElementById('lvp-main').getAttribute('aria-busy'), act: /Cargando la actividad/.test(document.getElementById('lvp-main').textContent) }));
+      C.prueba(`actividad lenta (4 s): cabecera a los ${tCab} ms y cifras, plan y proyectos a los ${tDatos} ms, con «Cargando la actividad…» en su tarjeta`, tDatos < 3500 && medio.busy === 'true' && medio.act, JSON.stringify({ tCab, tDatos, medio }));
+      await p.waitForSelector(LISTO, { timeout: 15000 });
+      C.prueba('al llegar la actividad se rellena su tarjeta y el Inicio queda completo', !/Cargando la actividad/.test(await p.textContent('main')) && Date.now() - t0 >= 3900);
+      const cuenta = pedidas.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {});
+      C.prueba('sin consultas duplicadas: resumen, analítica, plan, proyectos y actividad se piden una vez cada una', ['/resumen', '/analitica', '/plan', '/proyectos', '/actividad'].every(k => cuenta[k] === 1), JSON.stringify(cuenta));
+      pedidas.length = 0;
+      await p.click('.lvp-tabs button[data-sec="servicios"]'); await p.waitForSelector('main >> text=Incluido en tu plan: hasta');
+      C.prueba('Servicios reutiliza el plan ya leído en Inicio (ninguna petición nueva de /plan)', !pedidas.includes('/plan'), pedidas.join());
+      await p.unroute(/\/actividad$/);
+
       await p.waitForSelector('.lvp-servicio');
       const servs = await p.$$eval('.lvp-servicio', xs => xs.map(x => x.dataset.servicio).join());
       C.prueba('Servicios: catálogo con estado y Shield Cloud destacado', servs === 'proyectos,equipo,analitica,publicar,academy' && /Shield Cloud/.test(await p.textContent('.lvp-shield-grande')), servs);
@@ -283,7 +373,7 @@ async function servidor(uri, extra = {}) {
       const sc = await p.textContent('main');
       C.prueba('Shield Cloud: nueve funciones marcadas «En desarrollo», Core y Cloud diferenciados, sin precios', (await p.$$eval('.lvp-funcion .lvp-chip', cs => cs.filter(c => c.textContent === 'En desarrollo').length)) === 9 && /Shield Core/.test(sc) && /Aún no hay precios/.test(sc) && !/US\$|\d+\s*%/.test(sc));
       await p.click('.lvp-tabs button[data-sec="resumen"]');
-      await p.waitForSelector('.lvp-kpis');
+      await p.waitForSelector(LISTO);
 
       await irA(p, 'proyectos');
       await p.waitForSelector('form.lvp-form input[name="nombre"]');
@@ -361,7 +451,7 @@ async function servidor(uri, extra = {}) {
       await ctx.close();
 
       ({ p, ctx } = await abrirComo('ana', { modo: 'claro', pagina: '/public/business.html', mismaSesion: true }));
-      await p.waitForSelector('.lvp-kpis', { timeout: 15000 });
+      await p.waitForSelector(LISTO, { timeout: 15000 });
       C.prueba('móvil: sin desbordamiento horizontal', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       C.prueba('móvil: la cabecera no superpone «Business» y «Cambiar a cuenta personal»', await p.$eval('.lvp-marca b', b => { const r = b.getBoundingClientRect(), c = document.getElementById('lvp-cambiar').getBoundingClientRect(); return r.right <= c.left + 0.5; }));
       C.prueba('móvil: los destinos son una barra fija inferior que no tapa el final del contenido', await p.evaluate(() => { const n = document.getElementById('lvp-tabs'), r = n.getBoundingClientRect();
@@ -376,7 +466,7 @@ async function servidor(uri, extra = {}) {
       C.prueba('transferencia en recuperación: aviso claro con «Reintentar» y sin spinner', /terminando la transferencia/.test(await p.textContent('.lvp-aviso[role=status]')) && !!(await p.$('.lvp-aviso[role=status] button')) && !(await p.$('.lvp-cargando')));
       await p.unroute(/\/business\/ws\/ws_[0-9a-f]{24}$/);
       await p.click('.lvp-aviso[role=status] button');
-      await p.waitForSelector('.lvp-kpis', { timeout: 15000 });
+      await p.waitForSelector(LISTO, { timeout: 15000 });
       C.prueba('al reintentar con el espacio listo, el aviso desaparece', !(await p.$('.lvp-aviso[role=status]')));
       await p.click('#lvp-cambiar');
       await p.waitForURL(/biblioteca\.html/);
@@ -437,7 +527,7 @@ async function servidor(uri, extra = {}) {
         C.prueba('cookie: Profesional se guarda en el servidor y muestra las herramientas', fran.experiencia?.modo === 'business' && await p.isVisible('#pf-btn-publicar') && await p.$eval('#eco-subnav [data-sec="creador"]', e => getComputedStyle(e).display !== 'none'));
         const p2 = await ctx.newPage();
         await p2.goto(Ck.url + '/public/business.html', { waitUntil: 'domcontentloaded' });
-        await p2.waitForSelector('.lvp-kpis', { timeout: 15000 });
+        await p2.waitForSelector(LISTO, { timeout: 15000 });
         C.prueba('cookie: el panel Business carga en otra pestaña con la misma sesión', /· Propietario$/.test(await p2.textContent('#lvp-ws-nombre')));
         await p2.click('#lvp-cambiar');
         await p2.waitForURL(/biblioteca\.html/);

@@ -46,4 +46,13 @@ html[data-modo="claro"] .lvb-dlg :focus-visible { outline-color: #12a866; }
 html:not([data-experiencia="business"]) :is([data-lv-prof], #lvb-x#lvb-x) { display:none!important; }
 /* Acceso directo al panel desde el perfil: en pantallas de menos de 360 px no cabe junto a Publicar, Chats y Ajustes
    (queda «Panel profesional» en el menú de Ajustes). */
-@media (max-width: 359px) { #lvb-panel-directo { display: none !important; } }
+/* Fila de acciones del perfil profesional (Publicar · Panel · Chats · Ajustes). El acceso directo al panel se conserva
+   en todos los anchos (PR #81 · hallazgo 6): «Publicar» cede ancho en lugar de empujar los iconos fuera de la pantalla,
+   y por debajo de 360 px se compactan la separación y los iconos (44 px, el mínimo táctil). */
+html[data-experiencia="business"] body #profile-view .pf2-actions > .pf-dd:first-child { min-width: 0; }
+html[data-experiencia="business"] body #profile-view .pf-btn-publicar { min-width: 0; width: 100%; overflow: hidden; }
+@media (max-width: 359px) {
+  html[data-experiencia="business"] body #profile-view .pf2-actions { gap: 8px !important; }
+  html[data-experiencia="business"] body #profile-view .pf2-btn-icon { width: 44px !important; min-width: 44px !important; }
+  html[data-experiencia="business"] body #profile-view .pf-btn-publicar { padding: 0 10px !important; }
+}

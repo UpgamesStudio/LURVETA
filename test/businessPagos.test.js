@@ -143,6 +143,13 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
             const c = await P.capacidades(w);
             assert.deepEqual([c.plan.id, c.suscripcion.origen, c.limites.miembros, c.funciones.academy], ['equipo', 'proveedor', 50, true]);
             cerca(c.vigencia.hasta, MES(), 10000, 'un mes');
+            // PR #81 · hallazgo 3: el plan marca «analítica avanzada» y «herramientas profesionales», pero no tienen efecto:
+            // ni las capacidades ni el catálogo del cliente las dan por incluidas; el panel admin sí ve lo configurado.
+            assert.deepEqual([c.funciones.analiticaAvanzada, c.funciones.herramientasPro, c.funciones.shieldCloud], [false, false, false]);
+            const pub = (await P.listarPlanes()).find(x => x.id === 'equipo'), adm = (await P.listarPlanes({ admin: true })).find(x => x.id === 'equipo');
+            assert.deepEqual(pub.funciones, { analiticaAvanzada: false, herramientasPro: false, shieldCloud: false, academy: true });
+            assert.equal(adm.funciones.analiticaAvanzada, true);
+            assert.deepEqual(P.funcionesPublicas(), { funciones: { academy: P.FUNCIONES.academy }, proximas: ['Analítica avanzada', 'Herramientas profesionales', 'Shield Cloud'] });
             cerca(r.d.business.hasta, c.vigencia.hasta, 0);
             const tx = await LiveTx.findOne({ ref: `mp:${pagoAlta}` }).lean();
             assert.deepEqual([tx.tipo, tx.acreditada, tx.usd, tx.planId, tx.metodo], ['business', true, 20, producto, 'tarjeta_mp']);

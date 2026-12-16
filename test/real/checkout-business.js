@@ -93,8 +93,16 @@ const CAPTURAS = process.argv[2] || '';
         if (u.origin === url) return r.continue();
         return r.abort();
       });
-      await p.goto(url + '/public/business.html#plan', { waitUntil: 'domcontentloaded' });
+      // PR #81 · hallazgo 1: con los cobros activos en el servidor, Inicio no puede decir «Sin cobros» mientras Planes deja pagar
+      await p.goto(url + '/public/business.html#resumen', { waitUntil: 'domcontentloaded' });
+      await p.locator('#lvp-main[aria-busy="false"] .lvp-kpis').waitFor({ timeout: 15000 });
+      const cobro = await p.$$eval('#lvp-main .lvp-lista li', ls => (ls.find(l => /Cobro de planes/.test(l.textContent)) || {}).textContent || '');
+      C.prueba('cobros activos: Inicio dice «Disponible» con Mercado Pago (no «Sin cobros»)', /Disponible/.test(cobro) && /Mercado Pago/.test(cobro) && !/Sin cobros/.test(await p.locator('main').innerText()), cobro);
+      await p.click('.lvp-tabs button[data-sec="plan"]');
       await p.locator('[data-plan="equipo"]').waitFor({ timeout: 15000 });
+      // hallazgo 3: el plan «equipo» marca analítica avanzada y herramientas profesionales en el catálogo, pero no tienen efecto
+      const ficha = await p.locator('[data-plan="equipo"]').innerText();
+      C.prueba('el plan de pago no anuncia como incluidas funciones sin efecto (sí Academy, que es real)', !/Analítica avanzada|Herramientas profesionales|Shield Cloud/.test(ficha) && /Lurveta Academy para los miembros/.test(ficha) && (await p.locator('#lvp-proximas li').count()) === 3, ficha);
       const btn = p.locator('[data-plan="equipo"] button', { hasText: 'Pagar con tarjeta' });
       C.prueba('el plan de pago ofrece «Pagar con tarjeta» al propietario', await btn.isVisible());
       await btn.click();
@@ -111,6 +119,7 @@ const CAPTURAS = process.argv[2] || '';
       C.prueba('el navegador envía solo producto, tarjeta y clave (no el precio)', cobros.length === 1 && cobros[0].producto === producto && !('monto' in cobros[0]) && !('usd' in cobros[0]));
       await p.click('.ugp-fiesta button');
       await p.locator('text=Pagado hasta el').waitFor({ timeout: 10000 });
+      await p.locator('#lvp-main[aria-busy="false"] #lvp-movimientos').waitFor({ timeout: 10000 });   // el historial carga aparte del plan
       const panel = await p.locator('main').innerText();
       C.prueba('la interfaz se actualiza sola: plan Equipo pagado, Academy incluida, movimiento con importe', /Equipo/.test(panel) && /sin renovación automática/.test(panel) && /Lurveta Academy para los miembros\s*Incluida/.test(panel) && /20,00\sUS\$/.test(panel), panel.slice(0, 600));
       C.prueba('renovación disponible: «Sumar un periodo»', await p.locator('button', { hasText: 'Sumar un periodo' }).isVisible());

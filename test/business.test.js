@@ -137,6 +137,18 @@ const PIN = 'llave-de-prueba-business-1';
         assert.equal(r.d.servicios.shieldCloud.estado, 'no_disponible');
         assert.equal(r.d.servicios.equipos.estado, 'disponible');
         assert.equal(r.d.servicios.facturacion.estado, 'sin_cobros', 'sin cobros: nada se factura');
+        // PR #81 · hallazgo 1: el estado sale de la configuración real (la misma función que usan /plan y /facturacion)
+        const Pl = require('../modulos/businessPlanes'), previo = { b: process.env.BUSINESS_BILLING_ENABLED, d: process.env.BUSINESS_RETENCION_FACTURACION_DIAS };
+        try {
+            delete process.env.BUSINESS_BILLING_ENABLED;
+            assert.deepEqual([Pl.cobrosHabilitados(), Pl.estadoCobros().estado], [false, 'sin_cobros']);
+            assert.deepEqual(r.d.servicios.facturacion, Pl.estadoCobros(), 'el resumen repite lo que dice la configuración');
+            process.env.BUSINESS_BILLING_ENABLED = '1'; process.env.BUSINESS_RETENCION_FACTURACION_DIAS = '1825';
+            assert.deepEqual([Pl.cobrosHabilitados(), Pl.estadoCobros().estado], [true, 'disponible']);
+            assert.match(Pl.estadoCobros().motivo, /Mercado Pago/);
+        } finally {
+            for (const [k, v] of [['BUSINESS_BILLING_ENABLED', previo.b], ['BUSINESS_RETENCION_FACTURACION_DIAS', previo.d]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+        }
         console.log('  ✓ resumen con datos reales del dueño; Shield Cloud no disponible y facturación sin cobros declarados');
 
         // ── Desactivar vuelve a Personal; elegir Business lo reactiva con todo ──

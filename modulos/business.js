@@ -280,7 +280,8 @@ async function editarProyecto(w, Juego, usuario, proyectoId, datos, session = nu
     throw Object.assign(new ErrorNegocio(409, 'CONFLICTO', 'El proyecto cambió en otra pestaña o dispositivo'), { actual: vistaProyecto(actual) });
 }
 
-/** Resumen con datos reales del dueño. Lo que no existe aún se informa como no disponible, sin cifras. */
+/** Resumen con datos reales del dueño. Lo que no existe aún se informa como no disponible, sin cifras.
+ *  El estado de los cobros lo añade la ruta desde businessPlanes.estadoCobros() (única fuente; este módulo no lo conoce). */
 async function resumen(w, Juego, usuario) {
     const [porEstado, alertas, proyectos] = await Promise.all([
         Juego.aggregate([{ $match: { usuario } }, { $group: { _id: '$status', n: { $sum: 1 }, descargas: { $sum: '$descargasEfectivas' }, likes: { $sum: '$likesCount' } } }]),
@@ -302,7 +303,6 @@ async function resumen(w, Juego, usuario) {
         servicios: {
             shieldCloud: { estado: 'no_disponible', motivo: 'Faltan requisitos de seguridad previos; aún no protege proyectos' },
             equipos: { estado: 'disponible', motivo: 'Invita a personas con su cuenta de Lurveta y asígnales un rol' },
-            facturacion: { estado: 'sin_cobros', motivo: 'Los planes de pago no están activos; nada se cobra' },
         },
     };
 }
