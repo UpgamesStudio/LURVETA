@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.9.9';   // Business: carga progresiva y estados de error (PR 81); precaché leída de las páginas y API: solo rutas públicas.
+const CACHE_VERSION = 'upgames-v8.10.0';   // Rediseño 01: Nexa (panel, estilos y arte del núcleo); precaché leída de las páginas y API: solo rutas públicas.
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;

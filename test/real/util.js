@@ -6,7 +6,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 
 const PUBLIC = path.join(__dirname, '..', '..', 'public');
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.xml': 'application/xml', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.xml': 'application/xml', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 
 /** Sirve public/ en un puerto libre. → { url, cerrar } */
 function servir() {
