@@ -50,6 +50,8 @@ jobs:
         run: node test/real/blog-editorial.js
       - name: Navegación, perfil, NEW y página puente (móvil y escritorio)
         run: node test/real/navegacion.js
+      - name: Nexa · IA de Lurveta (apertura, conversación, errores, cuotas, dictado, temas, tamaños y teclado; API simulada)
+        run: node test/real/nexa.js
       - name: Panel de administración y conciliación de PayPal (servidor real, móvil y escritorio)
         run: node test/real/admin.js
       - name: Lurveta Business · experiencia Personal/Business (servidor real, móvil y escritorio, claro y oscuro)

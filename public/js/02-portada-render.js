@@ -219,7 +219,7 @@ function render(list, reset=true) {
       <ion-icon name="cloud-offline-outline"></ion-icon>
       <h3>Sin resultados</h3>
       <p>No hay coincidencias en la nube.</p>
-      <button type="button" class="empty-action empty-action--nexus" id="empty-ask-nexus"><span>✦</span> Pregúntale a Nexus</button>
+      <button type="button" class="empty-action empty-action--nexus" id="empty-ask-nexus"><span>✦</span> Pregúntale a Nexa</button>
       <button type="button" class="empty-action" onclick="switchTab('profile');setTimeout(()=>window.pfOpenPublish&&pfOpenPublish(),300)">Subir ahora</button>
     </div>`;
     const qBusq = document.getElementById('buscador')?.value?.trim();

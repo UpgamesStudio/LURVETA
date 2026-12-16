@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('nod
 for(const p of ['public/script.js','public/lurveta-nav.js','public/upgames-videos.js','public/upgames-guia.js','service-worker.js'])new vm.Script(fs.readFileSync(p,'utf8'),{filename:p});
 cp.execFileSync(process.execPath,['scripts/unir-js.js','--check'],{stdio:'inherit'});
 const h=fs.readFileSync('public/biblioteca.html','utf8'),nav=h.match(/<nav id="bottom-nav">[\s\S]*?<\/nav>/)[0];
-for(const t of ['Inicio','Videos','Nexus','Blogs','Perfil'])assert.match(nav,new RegExp('>'+t+'<'));
+for(const t of ['Inicio','Videos','Nexa','Blogs','Perfil'])assert.match(nav,new RegExp('>'+t+'<'));
 assert.equal((nav.match(/class="nav-tab/g)||[]).length,5);
 const s=fs.readFileSync('public/js/08-mis-publicaciones.js','utf8'),fn=s.slice(s.indexOf('function cldOpt('),s.indexOf('// srcset:'));
 const sandbox={};vm.runInNewContext(fn,sandbox);

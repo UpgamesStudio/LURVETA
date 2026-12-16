@@ -763,7 +763,7 @@ function render(list, reset=true) {
       <ion-icon name="cloud-offline-outline"></ion-icon>
       <h3>Sin resultados</h3>
       <p>No hay coincidencias en la nube.</p>
-      <button type="button" class="empty-action empty-action--nexus" id="empty-ask-nexus"><span>✦</span> Pregúntale a Nexus</button>
+      <button type="button" class="empty-action empty-action--nexus" id="empty-ask-nexus"><span>✦</span> Pregúntale a Nexa</button>
       <button type="button" class="empty-action" onclick="switchTab('profile');setTimeout(()=>window.pfOpenPublish&&pfOpenPublish(),300)">Subir ahora</button>
     </div>`;
     const qBusq = document.getElementById('buscador')?.value?.trim();
@@ -5017,35 +5017,50 @@ document.addEventListener('keydown', e => {
   };
   if (window.UG_INTRO_ACTIVA) addEventListener('ug:intro-fin', iniciar, { once: true }); else iniciar();
 })();
-// ── NEXUS IA (nativa) ────────────────────────────────────
+// ── NEXA · IA de Lurveta (nativa) ────────────────────────
+// El nombre público es Nexa; los identificadores (nx*, /nexus/*, nx_hist_inv) se conservan.
 // Nexus vive en el backend de Lurveta (/nexus/*): misma base de datos y
 // servidor. Aquí solo está el chat: mensajes, tarjetas tocables y botones.
 let nxOpen=false, nxExpanded=false;
 const NX = { cargado:false, enviando:false, msgs:[] };   // msgs: [{rol, texto, items, acciones}]
-const NX_SUGERENCIAS_INV = ['¿Qué me recomiendas descargar hoy?', '¿Cómo gano dinero publicando?', 'Mods populares para Minecraft', '¿Cómo publico mi contenido?'];
-const NX_SUGERENCIAS_USR = ['Recomiéndame contenido según mis gustos', '¿Cuánto llevo ganado y qué me falta para retirar?', '¿Cómo van mis publicaciones?', '¿Qué está en tendencia ahora?'];
+// Tarjetas de bienvenida: cada una empieza una conversación real («duda» deja escribir la pregunta)
+const NX_INICIOS = [
+  ['Explorar', 'Lurveta', '¿Qué puedo hacer en Lurveta? Muéstrame por dónde empezar.', '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>'],
+  ['Resolver', 'una duda', '', '<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9.8 8.6a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1.1.8-1.1 1.6M12 14.6v.1"/>'],
+  ['Aprender', 'algo nuevo', 'Quiero aprender algo nuevo. ¿Qué me recomiendas?', '<path d="M12 6.5C10.3 5.2 7.5 4.6 3.5 5v13c4-.4 6.8.2 8.5 1.5 1.7-1.3 4.5-1.9 8.5-1.5V5c-4-.4-6.800.2-8.5 1.5zM12 6.5v13"/>'],
+];
 const nxToken = () => { const t = LS.get('token'); return t && t !== 'null' && t.length > 20 ? t : ''; };
 const nxHeaders = () => { const h = { 'Content-Type':'application/json' }; const t = nxToken(); if (t) h.Authorization = `Bearer ${t}`; return h; };
 
+let _nxFoco = null;   // quién tenía el foco al abrir: lo recupera al cerrar
 function nxToggle() {
-  if (!nxOpen && !ugPedirSesion('usar NEXUS IA')) return;
-  nxOpen=!nxOpen;
-  if (nxOpen) nxCargarCuota();
-  document.getElementById('nxPanel').classList.toggle('open',nxOpen);
-  document.body.style.overflow = nxOpen && innerWidth < 900 ? 'hidden' : '';   // en escritorio es una ventana flotante
-  document.body.classList.toggle('nx-open', nxOpen);
-  if (nxOpen) { _clearNxFabBadge(); nxCargar(); setTimeout(() => { if (!matchMedia('(pointer:coarse)').matches) document.getElementById('nxInput')?.focus(); }, 300); }
+  if (nxOpen) return nxClose();
+  if (!ugPedirSesion('usar Nexa')) return;
+  nxOpen = true; _nxFoco = document.activeElement;
+  nxCargarCuota();
+  const panel = document.getElementById('nxPanel'), cab = document.getElementById('app-header')?.getBoundingClientRect();
+  panel.style.setProperty('--nx-top', (cab && cab.height && cab.bottom > 0 ? Math.round(cab.bottom) + 8 : 0) + 'px');   // en móvil queda bajo la cabecera real de Lurveta
+  panel.classList.add('open');
+  document.body.style.overflow = innerWidth < 900 ? 'hidden' : '';   // en escritorio es una ventana flotante
+  document.body.classList.add('nx-open');
+  _clearNxFabBadge(); nxCargar();
+  setTimeout(() => { if (nxOpen) (matchMedia('(pointer:coarse)').matches ? panel.querySelector('.nx-ibtn-x') : document.getElementById('nxInput'))?.focus({ preventScroll:true }); }, 300);
 }
 function nxClose() {
+  if (!nxOpen) return;
   nxOpen=false;
-  document.getElementById('nxPanel').classList.remove('open');
+  const panel = document.getElementById('nxPanel'), dentro = panel.contains(document.activeElement);
+  panel.classList.remove('open');
   document.body.style.overflow = '';
   document.body.classList.remove('nx-open');
+  if (dentro && _nxFoco?.isConnected) _nxFoco.focus({ preventScroll:true });
+  _nxFoco = null;
 }
 function nxExpand() {
   nxExpanded=!nxExpanded;
   document.getElementById('nxPanel').classList.toggle('expanded',nxExpanded);
   const ico=document.getElementById('nxExpBtn');
+  ico.title = nxExpanded ? 'Reducir' : 'Expandir'; ico.setAttribute('aria-label', ico.title); ico.setAttribute('aria-pressed', nxExpanded);
   ico.innerHTML = nxExpanded
     ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 2v4H2M10 2v4h4M10 14v-4h4M6 14v-4H2"/></svg>'
     : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
@@ -5102,23 +5117,28 @@ function nxBotones(acciones) {
 function nxPintar(pensando = false) {
   const box = document.getElementById('nxMsgs');
   if (!box) return;
-  const usuario = LS.get('user_admin');
-  let html = '';
-  if (!NX.msgs.length) {
-    const sug = nxToken() ? NX_SUGERENCIAS_USR : NX_SUGERENCIAS_INV;
-    html = `<div class="nx-hola">
-      <div class="nx-hola-orb" aria-hidden="true"><span></span></div>
-      <h3>${usuario ? `Hola, <em>@${escH(usuario)}</em>` : 'Hola, soy <em>Nexus</em>'}</h3>
-      <p>Tu inteligencia dentro de Lurveta.</p>
-      <div class="nx-sugs">${sug.map(s => `<button type="button" class="nx-sug" data-nx-sug="${escH(s)}">${escH(s)}</button>`).join('')}</div>
+  let hola = box.querySelector('.nx-hola:not(.nx-sale)');
+  if (!NX.msgs.length && !pensando) {
+    if (hola) return;   // la bienvenida ya está pintada: no se recrea (sin parpadeo ni reinicio del núcleo)
+    box.innerHTML = `<div class="nx-hola">
+      <div class="nx-core" aria-hidden="true"><picture><source srcset="/public/nexa/nucleo.avif" type="image/avif"><source srcset="/public/nexa/nucleo.webp" type="image/webp"><img src="/public/nexa/nucleo.jpg" width="880" height="684" alt="" decoding="async"></picture></div>
+      <h3>Más allá de una<br>respuesta<em>.</em></h3>
+      <p>¿Qué quieres explorar hoy?</p>
+      <div class="nx-sugs">${NX_INICIOS.map(([a, b, q, ic]) => `<button type="button" class="nx-sug" data-nx-sug="${escH(q)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${a}<br>${b}</span></button>`).join('')}</div>
     </div>`;
+    box.scrollTop = 0;
+    return;
   }
+  let html = '';
   html += NX.msgs.map((m, i) => m.rol === 'user'
     ? `<div class="nx-msg nx-yo"><div class="nx-bub">${escH(m.texto).replace(/\n/g, '<br>')}</div></div>`
-    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">🪙 Más mensajes con UpCoins</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: NEXUS ilimitado</button></div><div class="nx-upsell-pago"></div></div></div></div>`
+    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">🪙 Más mensajes con UpCoins</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: Nexa ilimitado</button></div><div class="nx-upsell-pago"></div></div></div></div>`
     : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
   if (pensando) html += '<div class="nx-msg nx-ia"><div class="nx-bub nx-typing"><i></i><i></i><i></i></div></div>';
   box.innerHTML = html;
+  // Primer mensaje: la bienvenida se contrae y se desvanece sobre la conversación (solo transform/opacity)
+  // (va en .nx-body, fuera de la lista: si la respuesta llega enseguida, repintar no corta la salida)
+  if (hola) { hola.classList.add('nx-sale'); box.parentElement.append(hola); setTimeout(() => hola.remove(), 520); }
   box.scrollTop = box.scrollHeight;
 }
 
@@ -5146,7 +5166,7 @@ async function nxEnviar(texto, extra) {
     const d = await r.json().catch(() => ({}));
     if (d.cuota) nxPintarCuota(d.cuota);
     if (r.status === 402 && d.code === 'IA_LIMITE') { NX.msgs.pop(); NX.msgs.push({ rol:'assistant', upsell:true, texto:d.error }); return; }
-    if (!r.ok || !d.ok) throw new Error(d.error || 'Nexus no pudo responder ahora.');
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Nexa no pudo responder ahora.');
     NX.msgs.push({ rol:'assistant', texto:d.texto, items:d.items || [], acciones:d.acciones || [] });
   } catch (e) {
     NX.msgs.push({ rol:'assistant', error:true, texto: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : (e.message || 'Sin conexión. Inténtalo otra vez.') });
@@ -5163,8 +5183,8 @@ async function nxEnviar(texto, extra) {
 function nxPintarCuota(c) {
   const el = document.getElementById('nxCuota'); if (!el || !c) return;
   el.hidden = false; el.classList.toggle('prem', !!c.premium);
-  el.innerHTML = c.premium ? '<span title="Ilimitado con el modelo más potente">⭐ <b>Nexus Premium</b></span>'
-    : `<span><b>${c.restantesHoy}</b> de ${c.gratisDia} mensajes gratis hoy${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}</span><button type="button" onclick="nxIrPremium()">Nexus Premium</button>`;
+  el.innerHTML = c.premium ? '<span title="Ilimitado con el modelo más potente">⭐ <b>Nexa Premium</b></span>'
+    : `<span><b>${c.restantesHoy}</b> de ${c.gratisDia} mensajes gratis hoy${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}</span><button type="button" onclick="nxIrPremium()">Nexa Premium</button>`;
 }
 function nxCargarCuota() {
   if (!nxToken()) return;
@@ -5218,7 +5238,7 @@ function nxEjecutar(a) {
   input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   input.addEventListener('input', () => { input.style.height = ''; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
   box.addEventListener('click', e => {
-    const sug = e.target.closest('[data-nx-sug]'); if (sug) return nxEnviar(sug.dataset.nxSug);
+    const sug = e.target.closest('[data-nx-sug]'); if (sug) return sug.dataset.nxSug ? nxEnviar(sug.dataset.nxSug) : (input.placeholder = 'Escribe tu duda…', input.focus());
     const card = e.target.closest('[data-nx-item]'); if (card) return nexusAbrirItem(card.dataset.nxItem);
     const act = e.target.closest('[data-nx-act]');
     if (act) { const m = NX.msgs[+act.closest('[data-nx-i]')?.dataset.nxI]; return nxEjecutar(m?.acciones?.[+act.dataset.nxAct]); }
@@ -5240,14 +5260,19 @@ function nxEjecutar(a) {
   }
   // Con Nexus abierto la barra inferior sigue visible: tocar otra pestaña lo cierra
   document.getElementById('bottom-nav')?.addEventListener('click', e => { if (nxOpen && e.target.closest('.nav-tab') && !e.target.closest('.nav-nexus')) nxClose(); }, true);
+  // En móvil la cabecera real de Lurveta queda visible sobre Nexa: usar sus controles la cierra
+  document.getElementById('app-header')?.addEventListener('click', () => { if (nxOpen && innerWidth < 900) nxClose(); }, true);
+  // Teclado virtual: el panel termina donde empieza el teclado, así el compositor no queda tapado
+  const vv = window.visualViewport;
+  if (vv) { const kb = () => panel.style.setProperty('--nx-kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
   // Tocar fuera de la hoja (zona oscurecida) la cierra
   panel.addEventListener('click', e => { if (e.target === panel && !nxExpanded && e.clientY < panel.getBoundingClientRect().top) nxClose(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nxOpen) nxClose(); });
 })();
 
-// Abre Nexus y le hace una pregunta en nombre del usuario (botones "Pregúntale a Nexus")
+// Abre Nexus y le hace una pregunta en nombre del usuario (botones "Pregúntale a Nexa")
 async function nexusPreguntar(texto) {
-  if (!ugPedirSesion('preguntarle a NEXUS IA')) return;
+  if (!ugPedirSesion('preguntarle a Nexa')) return;
   const itemId = document.getElementById('detail-sheet')?.classList.contains('open') ? _viewItemId : null;
   if (typeof closeDetail === 'function' && document.getElementById('detail-sheet')?.classList.contains('open')) { try { closeDetail(); } catch (_) {} }
   if (!nxOpen) nxToggle();
@@ -5286,7 +5311,7 @@ const TUT_STEPS = [
   { sel: '#lv-search-toggle', title: '🏷️ Filtra por categoría', body: 'Abre el buscador para descubrir juegos, mods, apps, software y videos.' },
   { sel: '.game-tile', title: '📦 Abre una publicación', body: 'Toca una tarjeta para ver su detalle: portada, descripción, comentarios y el botón para <strong>descargar</strong>.' },
   { sel: '#hdr-uc, #lv-services-toggle', title: '🪙 Tus UpCoins', body: 'La moneda de Lurveta. Tócala para recargar y úsala en lives, NEXUS, Premium y el estilo de tu perfil. Si aún no tienes cuenta, entra desde Perfil.' },
-  { sel: '#bottom-nav', title: '🧭 Navegación', body: '<strong>Inicio</strong>, <strong>Videos</strong>, <strong>NEXUS</strong> (tu asistente de IA), <strong>Blogs</strong> (publicaciones de la comunidad) y tu <strong>Perfil</strong> (publicar, ajustes, Favoritos, Ganancias y Economía).' },
+  { sel: '#bottom-nav', title: '🧭 Navegación', body: '<strong>Inicio</strong>, <strong>Videos</strong>, <strong>Nexa</strong> (tu asistente de IA), <strong>Blogs</strong> (publicaciones de la comunidad) y tu <strong>Perfil</strong> (publicar, ajustes, Favoritos, Ganancias y Economía).' },
   { sel: '#tut-fab', title: '❔ Ayuda y guía de inicio', body: 'Aquí tienes tu lista de primeros pasos, guías cortas con buscador y acceso a NEXUS y soporte. ¡Listo! 🚀' },
 ];
 

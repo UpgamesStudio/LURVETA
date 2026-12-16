@@ -76,7 +76,7 @@ Las partes de `public/js/` comparten variables globales igual que antes (se conc
 | `09-economia.js` | Economía, gráficas, métodos de cobro, tarjetas |
 | `10-ajustes-sesion.js` | Ajustes, edición de medios, cerrar sesión |
 | `11-bienvenida.js` | Bienvenida y términos |
-| `12-nexus.js` | Nexus IA y cuota |
+| `12-nexus.js` | Nexa (antes Nexus IA): panel, conversación y cuota. Ver `docs/nexa.md` |
 | `13-tutorial-inicio.js` | Tutorial e inicio |
 | `14-notificaciones.js` | Notificaciones, isla flotante y push |
 | `15-extras.js` | Live, tienda, verificación de email, Premium, `?q=`, referidos |

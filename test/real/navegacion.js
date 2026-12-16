@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Navegación de la biblioteca en un navegador real (móvil y escritorio):
- *  - barra inferior: exactamente Inicio · Videos · Nexus · Blogs · Perfil
+ *  - barra inferior: exactamente Inicio · Videos · Nexa · Blogs · Perfil
  *  - Favoritos y Economía se abren desde el Perfil; Ganancias se abre dentro de Economía
  *  - sin pestaña Logros; las demás pestañas del perfil siguen
  *  - Videos abre el feed vertical de siempre
@@ -77,7 +77,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     await p.evaluate(() => { document.getElementById('preloader')?.remove(); document.querySelectorAll('.modal, #onboarding-modal, .btut, #tutorial-overlay').forEach(m => m.remove?.()); });
 
     const nav = await p.$$eval('#bottom-nav .nav-tab', bs => bs.map(x => x.querySelector('span')?.textContent.trim()));
-    C.prueba('barra inferior: Inicio · Videos · Nexus · Blogs · Perfil', JSON.stringify(nav) === JSON.stringify(['Inicio', 'Videos', 'Nexus', 'Blogs', 'Perfil']), JSON.stringify(nav));
+    C.prueba('barra inferior: Inicio · Videos · Nexa · Blogs · Perfil', JSON.stringify(nav) === JSON.stringify(['Inicio', 'Videos', 'Nexa', 'Blogs', 'Perfil']), JSON.stringify(nav));
     C.prueba('Favoritos y Ganancias ya no están en la barra', await p.$$eval('#bottom-nav .nav-tab', bs => !bs.some(x => /Favoritos|Ganancias|Economía/.test(x.textContent))));
     const anchos = await p.$$eval('#bottom-nav .nav-tab', bs => bs.map(x => Math.round(x.getBoundingClientRect().width)));
     C.prueba('los cinco botones ocupan el mismo ancho', Math.max(...anchos) - Math.min(...anchos) <= 2, JSON.stringify(anchos));

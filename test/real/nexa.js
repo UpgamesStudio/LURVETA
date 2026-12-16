@@ -1,0 +1,202 @@
+#!/usr/bin/env node
+/**
+ * Nexa (IA de Lurveta, Rediseño 01) en un navegador real, con la API simulada (no toca producción ni cobra):
+ *  apertura/cierre y retorno de foco, expansión, bienvenida y tarjetas, envío, error, límite (402), cuotas,
+ *  nuevo chat, conversación al reabrir, dictado (API de voz simulada), cuentas personal/profesional, sin sesión,
+ *  temas claro/oscuro, anchos 320–1440, cambio de tamaño, teclado virtual (visualViewport simulado) y movimiento reducido.
+ * Uso: node test/real/nexa.js   (CAPTURAS=dir guarda capturas)
+ */
+'use strict';
+const path = require('path');
+const { servirRaiz, navegador, contador, esErrorSandboxPlaywright } = require('./util');
+const API = 'https://api.lurveta.com', CAPT = process.env.CAPTURAS;
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+/** opciones: sesion, modo ('oscuro'|'claro'), cuenta ('personal'|'business'), premium, voz, chat: () => [status, body] */
+async function abrir(b, web, vp, o = {}) {
+  const op = { sesion: true, modo: 'oscuro', cuenta: 'personal', premium: false, voz: false, ...o };
+  const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', reducedMotion: op.reducido ? 'reduce' : 'no-preference', ...(vp.width < 600 ? { isMobile: true, hasTouch: true } : {}) });
+  await ctx.addInitScript(([s, modo, voz]) => {
+    try {
+      localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('ug_modo', modo);
+      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); }
+    } catch (_) {}
+    delete window.SpeechRecognition; delete window.webkitSpeechRecognition;
+    if (voz) window.SpeechRecognition = class { start() { window.__rec = this; } stop() { this.onend?.(); } };
+  }, [op.sesion, op.modo, op.voz]);
+  const visto = { chat: [], borrados: 0 };
+  await ctx.route('**/*', r => {
+    const q = r.request(), u = q.url(), ruta = new URL(u).pathname;
+    const local = u.startsWith(web.url) && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
+    const api = u.startsWith(API) || local ? ruta : null;
+    const j = (body, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    if (/unpkg\.com\/ionicons@[^/]+\/dist\/ionicons\/svg\//.test(u)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });
+    if (api === null) return u.startsWith(web.url) || /unpkg\.com\/ionicons/.test(u) ? r.continue() : r.abort();
+    if (q.method() === 'OPTIONS') return j({}, 204);
+    const cuota = { premium: op.premium, restantesHoy: 8 - visto.chat.length, gratisDia: 10, creditos: 0 };
+    if (api.startsWith('/nexus/cuota')) return j({ ok: true, ...cuota });
+    if (api.startsWith('/nexus/historial')) { if (q.method() === 'DELETE') visto.borrados++; return j({ ok: true, historial: [] }); }
+    if (api.startsWith('/nexus/chat')) {
+      visto.chat.push(JSON.parse(q.postData() || '{}'));
+      const [st, body] = op.chat ? op.chat(visto.chat.length) : [200, { ok: true, texto: 'Puedes **explorar** el catálogo:\n- Juegos\n- Mods', items: [], acciones: [{ tipo: 'ir_a', valor: 'main', etiqueta: 'Ir al inicio' }] }];
+      return j({ ...body, cuota: { ...cuota, restantesHoy: 8 - visto.chat.length } }, st);
+    }
+    if (api.startsWith('/business/me')) return j({ success: true, modo: op.cuenta, rev: 1, workspace: op.cuenta === 'business' ? { id: 'ws_test' } : null, espacios: [], invitaciones: 0 });
+    return j([]);
+  });
+  const p = await ctx.newPage(), errores = [];
+  p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e) && !/Failed to fetch/.test(e.message) && e.message !== 'undefined') errores.push(e.message); });
+  await p.goto(`${web.url}/public/biblioteca.html`, { waitUntil: 'domcontentloaded' }); await espera(2200);
+  await p.evaluate(() => { document.getElementById('preloader')?.remove(); document.querySelectorAll('.modal, #onboarding-modal, .btut, #tutorial-overlay').forEach(m => m.remove?.()); });
+  return { ctx, p, visto, errores };
+}
+const abierto = p => p.evaluate(() => { const e = document.getElementById('nxPanel'); return e.classList.contains('open') && getComputedStyle(e).visibility === 'visible'; });
+const enviar = async (p, t) => { await p.fill('#nxInput', t); await p.press('#nxInput', 'Enter'); await espera(900); };
+const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r * 299 + g * 587 + b * 114) / 1000; };
+
+(async () => {
+  const C = contador('Nexa · IA de Lurveta (Rediseño 01)');
+  const web = await servirRaiz(), b = await navegador();
+  const errores = [];
+
+  for (const [nombre, vp] of [['móvil', { width: 390, height: 844 }], ['escritorio', { width: 1440, height: 900 }]]) {
+    C.seccion(`Flujo completo · ${nombre}`);
+    const { ctx, p, visto, errores: err } = await abrir(b, web, vp);
+    const movil = vp.width < 900;
+    await p.locator('#bottom-nav .nav-nexus').focus();
+    await p.keyboard.press('Enter'); await espera(900);
+    C.prueba('se abre desde la barra y es un diálogo llamado Nexa', await abierto(p) && await p.evaluate(() => { const e = document.getElementById('nxPanel'); return e.getAttribute('role') === 'dialog' && /Nexa/.test(e.getAttribute('aria-label')) && e.querySelector('.nx-name').textContent === 'Nexa' && e.querySelector('.nx-sub').textContent === 'IA de Lurveta'; }));
+    const hola = await p.evaluate(() => ({ h: document.querySelector('#nxMsgs .nx-hola h3')?.innerText.replace(/\s+/g, ' '), sub: document.querySelector('#nxMsgs .nx-hola p')?.textContent,
+      tarjetas: [...document.querySelectorAll('#nxMsgs .nx-sug')].map(x => x.innerText.replace(/\s+/g, ' ').trim()), anchos: [...document.querySelectorAll('#nxMsgs .nx-sug')].map(x => Math.round(x.getBoundingClientRect().width)),
+      ph: document.getElementById('nxInput').placeholder, img: document.querySelector('#nxMsgs .nx-core img')?.naturalWidth, viejo: /nexus|nexza/i.test(document.getElementById('nxPanel').innerText) }));
+    C.prueba('bienvenida: titular, subtítulo y placeholder de la referencia', hola.h === 'Más allá de una respuesta.' && hola.sub === '¿Qué quieres explorar hoy?' && hola.ph === 'Pregúntale a Nexa…', JSON.stringify(hola));
+    C.prueba('tres tarjetas del mismo tamaño', JSON.stringify(hola.tarjetas) === JSON.stringify(['Explorar Lurveta', 'Resolver una duda', 'Aprender algo nuevo']) && Math.max(...hola.anchos) - Math.min(...hola.anchos) <= 1, JSON.stringify(hola));
+    C.prueba('el núcleo carga (AVIF/WebP/JPG) y el panel no dice «Nexus» ni «Nexza»', hola.img === 880 && !hola.viejo, JSON.stringify(hola));
+    const caja = await p.evaluate(() => { const r = i => document.getElementById(i).getBoundingClientRect(); return { cab: r('app-header').bottom, barra: document.querySelector('#nxPanel .nx-hdr').getBoundingClientRect().top, panel: r('nxPanel'), nav: r('bottom-nav').top, form: r('nxForm').bottom, tapaNav: document.elementFromPoint(innerWidth / 2, r('bottom-nav').top + 20)?.closest('#nxPanel') != null, cabArriba: document.elementFromPoint(40, r('app-header').top + 20)?.closest('#app-header') != null, alto: innerHeight, ancho: innerWidth }; });
+    if (movil) C.prueba('móvil: queda bajo la cabecera real de Lurveta (visible) y cubre la barra inferior', caja.barra >= caja.cab && caja.cabArriba && caja.tapaNav && caja.form <= caja.alto, JSON.stringify(caja));
+    else C.prueba('escritorio: ventana flotante dentro de la pantalla, sin estirar el diseño móvil', caja.panel.width <= 460 && caja.panel.right <= caja.ancho && caja.panel.bottom <= caja.alto && caja.panel.top >= 0, JSON.stringify(caja.panel));
+    C.prueba('la cuota real se muestra bajo el compositor', /8 de 10 mensajes gratis hoy/.test(await p.locator('#nxCuota').innerText()));
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, `nexa-bienvenida-${nombre}.png`) });
+
+    await p.locator('#nxExpBtn').click(); await espera(400);
+    const exp = await p.evaluate(() => { const e = document.getElementById('nxPanel'), r = e.getBoundingClientRect(), b = document.getElementById('nxExpBtn'); return { on: e.classList.contains('expanded'), ap: b.getAttribute('aria-pressed'), et: b.getAttribute('aria-label'), w: r.width, top: r.top, sinDesborde: document.documentElement.scrollWidth <= innerWidth + 1, nucleo: document.querySelector('.nx-core').getBoundingClientRect().width }; });
+    C.prueba('expandir: ocupa la pantalla, anuncia su estado y el arte no se estira', exp.on && exp.ap === 'true' && exp.et === 'Reducir' && exp.w > (movil ? 380 : 1000) && exp.sinDesborde && exp.nucleo <= 620, JSON.stringify(exp));
+    await p.locator('#nxExpBtn').click(); await espera(400);
+    C.prueba('reducir vuelve al tamaño normal', await p.evaluate(() => !document.getElementById('nxPanel').classList.contains('expanded') && document.getElementById('nxExpBtn').getAttribute('aria-pressed') === 'false'));
+
+    await p.locator('#nxMsgs .nx-sug').nth(1).click(); await espera(200);
+    C.prueba('«Resolver una duda» deja escribir la pregunta (no inventa un envío)', visto.chat.length === 0 && await p.evaluate(() => document.activeElement.id === 'nxInput'));
+    await p.fill('#nxInput', '¿Qué es Lurveta?'); await p.press('#nxInput', 'Enter'); await espera(200);
+    C.prueba('transición: la bienvenida sale animada sobre la conversación aunque la respuesta sea inmediata', await p.evaluate(() => { const h = document.querySelector('#nxPanel .nx-body > .nx-hola.nx-sale'); return !!h && getComputedStyle(h).animationName === 'nxSale' && document.querySelectorAll('#nxMsgs .nx-msg').length >= 1; }));
+    await espera(800);
+    const conv = await p.evaluate(() => ({ yo: document.querySelector('#nxMsgs .nx-yo .nx-bub')?.textContent, ia: document.querySelector('#nxMsgs .nx-ia .nx-bub')?.innerHTML, hola: !!document.querySelector('#nxPanel .nx-hola'), act: document.querySelector('#nxMsgs .nx-act')?.textContent.trim(), cuota: document.getElementById('nxCuota').innerText }));
+    C.prueba('enviar: mensaje, respuesta con formato (negrita y lista) y acción', conv.yo === '¿Qué es Lurveta?' && /<b>explorar<\/b>/.test(conv.ia) && /<li>Juegos<\/li>/.test(conv.ia) && /Ir al inicio/.test(conv.act) && visto.chat[0].mensaje === '¿Qué es Lurveta?', JSON.stringify(conv));
+    C.prueba('la bienvenida se retira al empezar la conversación y la cuota baja', !conv.hola && /7 de 10/.test(conv.cuota), JSON.stringify(conv));
+    C.prueba('cabecera y compositor siguen visibles en conversación', await p.evaluate(() => ['.nx-hdr', '#nxForm'].every(s => { const r = document.querySelector('#nxPanel ' + s).getBoundingClientRect(); return r.height > 40 && r.top >= 0 && r.bottom <= innerHeight; })));
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, `nexa-conversacion-${nombre}.png`) });
+
+    await p.keyboard.press('Escape'); await espera(500);
+    C.prueba('Escape cierra y el foco vuelve al botón que la abrió', !(await abierto(p)) && await p.evaluate(() => document.activeElement.classList.contains('nav-nexus')));
+    await p.evaluate(() => nxToggle()); await espera(700);
+    C.prueba('al reabrir conserva la conversación', await p.evaluate(() => document.querySelectorAll('#nxMsgs .nx-msg').length === 2 && !document.querySelector('#nxMsgs .nx-hola')));
+    await p.locator('#nxNuevo').click(); await espera(400);
+    C.prueba('«Nuevo chat» restaura la bienvenida y borra el historial en el servidor', visto.borrados === 1 && await p.evaluate(() => !!document.querySelector('#nxMsgs .nx-hola .nx-core') && !document.querySelector('#nxMsgs .nx-msg')));
+    await p.locator('#nxMsgs .nx-sug').first().click(); await espera(900);
+    C.prueba('«Explorar Lurveta» pregunta al asistente real', visto.chat.length === 2 && /Lurveta/.test(visto.chat[1].mensaje) && await p.evaluate(() => document.querySelectorAll('#nxMsgs .nx-ia').length === 1));
+    await p.locator('#nxPanel .nx-ibtn-x').click(); await espera(500);
+    C.prueba('el botón cerrar cierra; cerrada, el panel no es alcanzable', !(await abierto(p)) && await p.evaluate(() => getComputedStyle(document.getElementById('nxPanel')).visibility === 'hidden' && !document.body.classList.contains('nx-open')));
+    C.prueba('sin desborde horizontal', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    errores.push(...err.map(e => `${nombre}: ${e}`));
+    await ctx.close();
+  }
+
+  C.seccion('Errores, límite y cuotas');
+  {
+    const { ctx, p, errores: err } = await abrir(b, web, { width: 390, height: 844 }, { chat: n => n === 1 ? [500, { ok: false, error: 'Servicio no disponible' }] : [402, { ok: false, code: 'IA_LIMITE', error: 'Llegaste al límite de hoy.' }] });
+    await p.evaluate(() => nxToggle()); await espera(700);
+    await enviar(p, 'hola');
+    C.prueba('error del servidor: aviso en la conversación y se puede volver a enviar', await p.evaluate(() => /Servicio no disponible/.test(document.querySelector('#nxMsgs .nx-err .nx-bub')?.textContent || '') && !document.getElementById('nxSend').disabled));
+    await enviar(p, 'otra');
+    C.prueba('límite diario (402): ofrece UpCoins y Premium reales, sin simular respuesta', await p.evaluate(() => /límite/.test(document.querySelector('#nxMsgs .nx-upsell')?.parentElement.textContent || '') && document.querySelectorAll('#nxMsgs .nx-upsell-acc button').length === 2));
+    errores.push(...err); await ctx.close();
+    const pr = await abrir(b, web, { width: 390, height: 844 }, { premium: true });
+    await pr.p.evaluate(() => nxToggle()); await espera(700);
+    C.prueba('cuenta Premium: muestra «Nexa Premium» sin contador', await pr.p.evaluate(() => { const c = document.getElementById('nxCuota'); return c.classList.contains('prem') && /Nexa Premium/.test(c.innerText) && !/de 10/.test(c.innerText); }));
+    errores.push(...pr.errores); await pr.ctx.close();
+  }
+
+  C.seccion('Dictado, cuentas y sesión');
+  {
+    const { ctx, p, errores: err } = await abrir(b, web, { width: 390, height: 844 }, { voz: true });
+    await p.evaluate(() => nxToggle()); await espera(700);
+    await p.locator('#nxMic').click();
+    const on = await p.evaluate(() => document.getElementById('nxMic').getAttribute('aria-pressed'));
+    await p.evaluate(() => { window.__rec.onresult({ results: [[{ transcript: 'hola nexa' }]] }); window.__rec.stop(); });
+    C.prueba('dictado soportado: el micrófono se activa, escribe en el compositor y se apaga', on === 'true' && await p.evaluate(() => document.getElementById('nxInput').value === 'hola nexa' && document.getElementById('nxMic').getAttribute('aria-pressed') === 'false'));
+    errores.push(...err); await ctx.close();
+    const sv = await abrir(b, web, { width: 390, height: 844 });
+    await sv.p.evaluate(() => nxToggle()); await espera(600);
+    C.prueba('dictado no soportado: el micrófono no se muestra', await sv.p.evaluate(() => getComputedStyle(document.getElementById('nxMic')).display === 'none'));
+    await sv.ctx.close();
+    for (const cuenta of ['personal', 'business']) {
+      const c = await abrir(b, web, { width: 390, height: 844 }, { cuenta });
+      await c.p.evaluate(() => nxToggle()); await espera(700); await enviar(c.p, 'hola');
+      C.prueba(`cuenta ${cuenta === 'business' ? 'profesional' : 'personal'}: abre y conversa`, await abierto(c.p) && c.visto.chat.length === 1 && await c.p.evaluate(() => document.querySelectorAll('#nxMsgs .nx-ia').length === 1));
+      errores.push(...c.errores); await c.ctx.close();
+    }
+    const inv = await abrir(b, web, { width: 390, height: 844 }, { sesion: false });
+    await inv.p.evaluate(() => nxToggle()); await espera(500);
+    C.prueba('sin sesión: pide iniciar sesión y no abre el panel', !(await abierto(inv.p)) && await inv.p.evaluate(() => !!document.getElementById('ug-login-sheet')));
+    await inv.ctx.close();
+  }
+
+  C.seccion('Temas, tamaños, teclado y movimiento');
+  for (const modo of ['oscuro', 'claro']) {
+    const { ctx, p, errores: err } = await abrir(b, web, { width: 390, height: 844 }, { modo });
+    await p.evaluate(() => nxToggle()); await espera(800);
+    const t = await p.evaluate(() => { const cs = s => getComputedStyle(document.querySelector(s)); return { fondo: cs('#nxPanel').backgroundColor, texto: cs('#nxPanel .nx-hola h3').color, acento: cs('#nxPanel .nx-hola h3 em').color, filtro: cs('#nxPanel .nx-core img').filter }; });
+    const claro = modo === 'claro';
+    C.prueba(`tema ${modo}: fondo y texto del tema, con contraste`, claro ? luz(t.fondo) > 200 && luz(t.texto) < 60 && t.filtro !== 'none' : luz(t.fondo) < 40 && luz(t.texto) > 200 && t.filtro === 'none', JSON.stringify(t));
+    C.prueba(`tema ${modo}: acento institucional`, t.acento === (claro ? 'rgb(8, 115, 78)' : 'rgb(113, 237, 186)'), t.acento);
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, `nexa-bienvenida-móvil-${modo}.png`) });
+    errores.push(...err); await ctx.close();
+  }
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1440, 900]]) {
+    const { ctx, p } = await abrir(b, web, { width: w, height: h });
+    await p.evaluate(() => nxToggle()); await espera(800);
+    const m = await p.evaluate(() => { const P = document.getElementById('nxPanel'), ok = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1; };
+      const ctr = [...P.querySelectorAll('.nx-hdr > *, .nx-sug, #nxInput, #nxSend, .nx-hola h3, .nx-hola p')];
+      const caja = document.getElementById('nxMsgs'), ult = P.querySelector('.nx-sugs').getBoundingClientRect();
+      return { desborde: document.documentElement.scrollWidth - innerWidth, fuera: ctr.filter(e => !ok(e)).map(e => e.className || e.id), recortadas: [...P.querySelectorAll('.nx-sug, .nx-nuevo')].filter(e => e.scrollWidth > e.clientWidth + 1).length,
+        alcanzable: ult.bottom <= caja.getBoundingClientRect().bottom + 1 || caja.scrollHeight > caja.clientHeight, form: document.getElementById('nxForm').getBoundingClientRect().bottom <= innerHeight }; });
+    C.prueba(`${w}×${h}: sin desborde ni recortes; todo visible o alcanzable con scroll`, m.desborde <= 1 && !m.fuera.length && !m.recortadas && m.alcanzable && m.form, JSON.stringify(m));
+    if (w === 390) {
+      await p.setViewportSize({ width: 1440, height: 900 }); await espera(500);
+      const r = await p.evaluate(() => { const x = document.getElementById('nxPanel').getBoundingClientRect(); return { abierto: document.getElementById('nxPanel').classList.contains('open'), dentro: x.right <= innerWidth && x.bottom <= innerHeight && x.top >= 0, ancho: x.width, desborde: document.documentElement.scrollWidth - innerWidth }; });
+      C.prueba('cambio de tamaño móvil → escritorio con Nexa abierta: pasa a ventana sin romperse', r.abierto && r.dentro && r.ancho <= 460 && r.desborde <= 1, JSON.stringify(r));
+      await p.setViewportSize({ width: 390, height: 844 }); await espera(300);
+      // Teclado virtual: Chromium sin interfaz no lo muestra; se simula encogiendo visualViewport como hace el sistema.
+      const kb = await p.evaluate(() => { const vv = window.visualViewport; Object.defineProperty(vv, 'height', { configurable: true, get: () => innerHeight - 320 }); vv.dispatchEvent(new Event('resize'));
+        const f = document.getElementById('nxForm').getBoundingClientRect(), c = document.getElementById('nxCuota').getBoundingClientRect(); return { form: f.bottom, cuota: c.bottom, limite: innerHeight - 320, cab: document.querySelector('#nxPanel .nx-hdr').getBoundingClientRect().height }; });
+      C.prueba('teclado virtual (simulado): compositor y cabecera quedan por encima del teclado', kb.form <= kb.limite && kb.cuota <= kb.limite + 1 && kb.cab > 40, JSON.stringify(kb));
+    }
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await abrir(b, web, { width: 390, height: 844 });
+    await p.evaluate(() => nxToggle()); await espera(700);
+    const vivo = await p.evaluate(() => getComputedStyle(document.querySelector('#nxPanel .nx-core img')).animationPlayState);
+    await p.evaluate(() => nxClose()); await espera(400);
+    C.prueba('el núcleo respira abierto y se pausa con el panel cerrado', vivo === 'running' && await p.evaluate(() => getComputedStyle(document.querySelector('#nxPanel .nx-core img')).animationPlayState === 'paused'), vivo);
+    await ctx.close();
+    const rm = await abrir(b, web, { width: 390, height: 844 }, { reducido: true });
+    await rm.p.evaluate(() => nxToggle()); await espera(700);
+    C.prueba('prefers-reduced-motion: el núcleo no se anima', await rm.p.evaluate(() => getComputedStyle(document.querySelector('#nxPanel .nx-core img')).animationName === 'none'));
+    await rm.ctx.close();
+  }
+
+  C.seccion('Consola');
+  C.prueba('sin errores de JavaScript', errores.length === 0, errores.join(' | '));
+  await b.close(); web.cerrar();
+  process.exit(C.fin() ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

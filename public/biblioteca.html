@@ -60,7 +60,7 @@
 
 <!-- css:inicio -->
 <!-- Paquete de: biblioteca.css, upgames-glass.css, upgames-estilo.css, upgames-videos.css, upgames-ux.css, lurveta-glass-base.css, upgames-hero.css, upgames-v6.css, lurveta-ui.css (scripts/unir-css.js) -->
-<link rel="stylesheet" href="upgames-app.css?v=084848e81b">
+<link rel="stylesheet" href="upgames-app.css?v=a71411b1a4">
 <!-- css:fin -->
 <script src="upgames-tema.js?v=20261206h2"></script>
 <script src="upgames-musica.js?v=20261108a" defer></script>
@@ -1598,7 +1598,7 @@
       </button>
     </div>
     <button class="ds-ask-nexus" id="ds-btn-nexus" type="button">
-      <span class="ds-ask-ic">✦</span><span><b>Pregúntale a Nexus</b><small>Qué es, cómo instalarlo y alternativas</small></span><ion-icon name="chevron-forward"></ion-icon>
+      <span class="ds-ask-ic">✦</span><span><b>Pregúntale a Nexa</b><small>Qué es, cómo instalarlo y alternativas</small></span><ion-icon name="chevron-forward"></ion-icon>
     </button>
     <!-- Download -->
     <a id="ds-download" href="#" target="_blank" class="sheet-download" onclick="event.stopPropagation()">
@@ -1720,9 +1720,9 @@
   </button>
 
   <!-- NEXUS CENTER BUTTON -->
-  <button class="nav-tab nav-nexus" onclick="nxToggle()" aria-label="Abrir Nexus IA">
+  <button class="nav-tab nav-nexus" onclick="nxToggle()" aria-label="Abrir Nexa, IA de Lurveta">
     <div class="nav-nexus-ring"><ion-icon name="sparkles-outline"></ion-icon></div>
-    <span>Nexus</span>
+    <span>Nexa</span>
   </button>
 
   <button class="nav-tab" data-tab="new" aria-label="Blogs de la comunidad">
@@ -1746,7 +1746,7 @@
 <!-- ══════════════════════════════════
   NEXUS AI FAB + PANEL
 ══════════════════════════════════ -->
-<button id="nxFab" onclick="nxToggle()" aria-label="Abrir Nexus IA">
+<button id="nxFab" onclick="nxToggle()" aria-label="Abrir Nexa, IA de Lurveta">
   <svg viewBox="0 0 40 40" fill="none">
     <path d="M20 3L35.59 12V28L20 37L4.41 28V12L20 3Z" stroke="url(#fg)" stroke-width="1.1" fill="none" opacity=".45"/>
     <path d="M20 9.5L30 15.5V25.5L20 31.5L10 25.5V15.5L20 9.5Z" stroke="url(#fg)" stroke-width=".8" fill="none" opacity=".7"/>
@@ -1761,33 +1761,33 @@
   </svg>
 </button>
 
-<div id="nxPanel" role="dialog" aria-label="Nexus AI" aria-modal="true">
+<div id="nxPanel" role="dialog" aria-label="Nexa, IA de Lurveta" aria-modal="true">
   <header class="nx-hdr">
-    <div class="nx-hdr-top">
-      <h2 class="nx-name">Nexus <em>AI</em></h2>
-      <span class="nx-av" aria-hidden="true"><span>AI</span></span>
+    <svg class="nx-orb" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="11" stroke="currentColor" stroke-width="2.4"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate(-24 24 24)" stroke="currentColor" stroke-width="2.4"/><path d="M19.5 18.5l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z" fill="currentColor"/></svg>
+    <div class="nx-titles">
+      <h2 class="nx-name">Nexa</h2>
+      <p class="nx-sub">IA de Lurveta</p>
     </div>
-    <div class="nx-hdr-acc">
-      <button type="button" class="nx-nuevo" id="nxNuevo" onclick="nxNuevaConversacion()" aria-label="Empezar un chat nuevo">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Nuevo chat
-      </button>
-      <div class="nx-hdr-r">
-        <button type="button" class="nx-ibtn" id="nxExpBtn" onclick="nxExpand()" title="Expandir" aria-label="Expandir">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-            <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
-          </svg>
-        </button>
-        <button type="button" class="nx-ibtn nx-ibtn-x" onclick="nxToggle()" title="Cerrar" aria-label="Cerrar Nexus">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-        </button>
-      </div>
-    </div>
+    <span class="nx-sep" aria-hidden="true"></span>
+    <button type="button" class="nx-nuevo" id="nxNuevo" onclick="nxNuevaConversacion()" aria-label="Empezar un chat nuevo">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Nuevo chat
+    </button>
+    <button type="button" class="nx-ibtn" id="nxExpBtn" onclick="nxExpand()" title="Expandir" aria-label="Expandir" aria-pressed="false">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
+      </svg>
+    </button>
+    <button type="button" class="nx-ibtn nx-ibtn-x" onclick="nxToggle()" title="Cerrar" aria-label="Cerrar Nexa">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
   </header>
   <div class="nx-body">
     <div id="nxMsgs" class="nx-msgs" aria-live="polite"></div>
   </div>
   <form id="nxForm" class="nx-form" autocomplete="off">
-    <textarea id="nxInput" rows="1" maxlength="1500" placeholder="Pregunta lo que quieras a Nexus…" aria-label="Mensaje para Nexus"></textarea>
+    <svg class="nx-form-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path d="M18.5 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor"/></svg>
+    <span class="nx-sep" aria-hidden="true"></span>
+    <textarea id="nxInput" rows="1" maxlength="1500" placeholder="Pregúntale a Nexa…" aria-label="Mensaje para Nexa"></textarea>
     <div class="nx-form-acc">
       <button type="button" id="nxMic" class="nx-mic" hidden aria-label="Dictar por voz" aria-pressed="false" title="Dictar por voz">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
@@ -1847,12 +1847,12 @@
 <script src="upgames-ranking.js?v=20261108c"></script>
 <script src="upgames-ux.js?v=20261202c"></script>
 <script src="./upgames-blog-imagen.js"></script>
-<script src="script.js?v=9abd59da35"></script>
+<script src="script.js?v=70e1b0e65c"></script>
 <script src="upgames-publicar.js?v=20261202c"></script>
 <script src="upgames-extras.js?v=20261206h2"></script>
 <script src="/public/lurveta-business.js?v=10" defer></script>
 <script src="upgames-social.js?v=20261202c"></script>
-<script src="upgames-guia.js?v=20261202c"></script>
+<script src="upgames-guia.js?v=20261216a"></script>
 <script src="upgames-nexus-plus.js?v=20261202c"></script>
 <script src="upgames-compat.js?v=20261202c"></script>
 <script src="upgames-videos.js?v=20261202c"></script>
@@ -2229,7 +2229,7 @@ if (_pfLoadProfileOrig) {
 </script>
 </div>
 <script src="/public/lurveta-liquid.js?v=3" defer></script>
-<script src="/public/lurveta-nav.js?v=8" defer></script>
+<script src="/public/lurveta-nav.js?v=9" defer></script>
 <script src="/public/lurveta-economia.js?v=3" defer></script>
 </body>
 </html>
