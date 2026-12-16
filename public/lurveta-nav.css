@@ -72,3 +72,6 @@ html[data-tema][data-lv-ui] body.lv-navigation-ready #app-header .search-bar:not
 html[data-tema] #profile-view .lv-compact-access{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
 html[data-tema] #profile-view .lv-compact-access :is(.pf-acceso,.lv-nav-action){min-width:0!important;min-height:48px!important;white-space:normal!important;text-align:center}
 @media(max-width:360px){html[data-tema] #profile-view .lv-compact-access :is(.pf-acceso,.lv-nav-action){flex-direction:column!important;gap:4px!important}}
+html[data-tema] #pf-not-logged .pf-guest-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--lv-border)}
+html[data-tema] #pf-not-logged .pf-guest-extra .lv-nav-action{width:100%;min-height:48px;border-radius:16px;white-space:normal}
+@media(max-width:339px){html[data-tema] #pf-not-logged .pf-guest-extra{grid-template-columns:1fr}}

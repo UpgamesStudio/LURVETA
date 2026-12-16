@@ -296,7 +296,7 @@ function ugnMeta(n) {
 const ugnPlano = s => { const d = document.createElement('textarea'); d.innerHTML = String(s || '').replace(/<[^>]*>/g, ''); return d.value; };
 function ugnTexto(n) {
   if (n._push) return { quien: n._push.title || 'Lurveta', accion: '', sub: n._push.body || '', anuncio: true };
-  const e = n.emisor && n.emisor !== 'UpGames' ? '@' + n.emisor : 'Lurveta', t = n.itemTitle || '', msg = ugnPlano(n.mensaje);
+  const e = n.emisor === 'NEXUS' ? 'Nexa' /* valor guardado; el nombre público es Nexa */ : n.emisor && n.emisor !== 'UpGames' ? '@' + n.emisor : 'Lurveta', t = n.itemTitle || '', msg = ugnPlano(n.mensaje);
   switch (n.tipo) {
     case 'nueva_publicacion': return { quien: e, accion: 'publicó algo nuevo', sub: t };
     case 'nueva_entrada': return { quien: e, accion: 'publicó en su blog', sub: t };
@@ -318,7 +318,7 @@ function ugnTexto(n) {
   return { quien: e, accion: msg || 'Notificación', sub: t };
 }
 function ugnAvatar(n, meta) {
-  const sistema = !n.emisor || n.emisor === 'Lurveta' || n.emisor === 'UpGames' /* avisos guardados antes del cambio de marca */ || ugnTexto(n).anuncio;
+  const sistema = !n.emisor || n.emisor === 'Lurveta' || n.emisor === 'NEXUS' || n.emisor === 'UpGames' /* avisos guardados antes del cambio de marca */ || ugnTexto(n).anuncio;
   const letra = sistema ? '' : escH((n.emisor[0] || '?').toUpperCase());
   let h = 0; for (const ch of n.emisor || 'u') h = (h * 31 + ch.charCodeAt(0)) % 360;
   return `<div class="ugn-av" style="${sistema ? '' : `background:linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${(h + 50) % 360} 75% 45%))`}">

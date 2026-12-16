@@ -52,6 +52,7 @@ function registrar(app, deps) {
     const { verificarToken, usuarioOpcional, Juego, Usuario, logger } = deps;
     const limUsuario = limitador(12, IA_PREMIUM_DIA), limEvento = limitador(60, 3000);
     const { PAQUETES_IA } = require('./tienda');
+    llm.usarLogger(logger);   // fallos del proveedor: tipo, modelo y código (sin conversaciones ni claves)
 
     async function cuota(usuario) {
         const u = await Usuario.findOne({ usuario }).select('planHasta iaUso iaCreditos').lean();
@@ -128,13 +129,12 @@ function registrar(app, deps) {
         }
 
         try {
-            const historial = await memoria.historial(usuario).catch(() => []);
-            const gustos = await memoria.gustos(usuario).catch(() => null);
+            const [historial, gustos] = await Promise.all([memoria.historial(usuario).catch(() => []), memoria.gustos(usuario).catch(() => null)]);
 
             const r = await cerebro.responder({ mensaje, historial, usuario, contexto, gustos, premium: reserva.via === 'premium' }, deps);
             await confirmar(usuario, reserva);
             memoria.guardarTurno(usuario, mensaje, r).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
-            res.json({ ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, cuota: await cuota(usuario).catch(() => null) });
+            res.json({ ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, cuota: await cuota(usuario).catch(() => null) });
         } catch (e) {
             try { await reembolsar(usuario, reserva); } catch (error) { logger.error(`[nexus/reembolso] @${usuario} ${reserva.via}: ${error.message}`); }
             logger.error(`[nexus/chat] ${e.message}`);

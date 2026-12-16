@@ -120,7 +120,7 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
         if (puede(adm, 'sistema')) tareas.push((async () => {
             const p = await llm.ping();
             const e = llm.estado();
-            datos.sistema = { iaNexus: p.ok ? 'en línea' : `sin conexión (${p.error})`, modelosIA: p.modelosDisponibles || [], respuestasIAOk: e.ok, fallosIA: e.fallos, ultimoErrorIA: e.ultimoError, emailConfigurado: !!(process.env.BREVO_API_KEY || process.env.RESEND_API_KEY || (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)) };
+            datos.sistema = { iaNexus: p.ok ? 'en línea' : `sin conexión (${p.error})`, modelosIA: p.modelosDisponibles || [], respuestasIAOk: e.ok, fallosIA: e.fallos, ultimoErrorIA: e.ultimoError, modelosIANoDisponibles: p.modelosNoDisponibles || [], fallosIAPorTipo: e.porTipo, latenciaIA: { p50ms: e.p50ms, p95ms: e.p95ms }, nexa: require('../modulos/nexus/cerebro').estadisticas(), emailConfigurado: !!(process.env.BREVO_API_KEY || process.env.RESEND_API_KEY || (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)) };
         })());
         await Promise.all(tareas.map(t => t.catch(e => logger.warn(`[adminNexus] ${e.message}`))));
         return datos;

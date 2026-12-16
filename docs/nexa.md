@@ -40,6 +40,21 @@ Todo el texto que ve la persona (interfaz, legales, Academy, Blogs, Economía/Pr
 
 Pendiente del propietario: la versión legal (`modulos/versionLegal.js`) no se subió, así que el cambio de nombre en los textos legales no fuerza una nueva aceptación.
 
+## Etapa 01.1 · Estabilización
+
+**Inteligencia.** El proveedor (Groq) retiró los modelos que Nexa tenía fijados: toda conversación gratis caía al respaldo. Ahora:
+
+- `modulos/nexus/llm.js`: cadenas de modelos configurables sin desplegar (`NEXA_MODELOS`, `NEXA_MODELOS_RAPIDOS`, listas separadas por comas). Si los configurados dejan de existir, se pregunta al proveedor cuáles hay (`descubrir`). Los fallos se clasifican (`autenticacion`, `modelo`, `limite`, `tiempo`, `vacia`, `herramienta`, `proveedor`) y un modelo retirado o saturado se deja en reposo en vez de reintentarse en cada mensaje.
+- `modulos/nexus/intencion.js`: clasifica la intención con señales ponderadas y el contexto de la conversación (no por una sola palabra).
+- `modulos/nexus/conocimiento.js`: única fuente de lo que Nexa sabe de Lurveta. Precios de Premium y de Academy se leen de su configuración real; Shield Cloud consta como proyecto futuro.
+- Herramienta `academy_cursos` (solo lectura, reutiliza el catálogo de Academy; progreso solo del usuario autenticado). En peticiones educativas el servidor consulta los cursos antes de llamar al modelo y añade el acceso a Academy.
+- `modoBasico` responde según la intención, avisa de la disponibilidad limitada (`limitada: true` en `/nexus/chat`) y nunca convierte una pregunta general en una búsqueda.
+- Plazos: 12 s por llamada, 24 s en total en el servidor, 40 s en el cliente. Máximo 3 rondas de herramientas.
+- Diagnóstico sin secretos ni textos: `GET /admin/nexus/briefing` → `sistema.nexa` (respuestas, % de respaldo y motivo, p50/p95), `fallosIAPorTipo`, `modelosIANoDisponibles`.
+
+**Interfaz.** En móvil Nexa ocupa toda la pantalla (se ocultan cabecera, barra inferior y flotantes; al cerrar se restauran junto con el desplazamiento). El diálogo de acceso (`ugPedirSesion`) usaba la clase `.ugl`, que `lurveta-legal.css` deja invisible: ahora es `.ugs-caja`, con foco atrapado, Escape y retorno del foco. Las conversaciones se aíslan por sesión (`nxAislar`): una respuesta tardía de otra cuenta se descarta.
+
 ## Pruebas
 
 `node test/real/nexa.js` (navegador real, API simulada; `CAPTURAS=dir` guarda capturas). Corre en `.github/workflows/pruebas-reales.yml`.
+- `node test/nexa-inteligencia.test.js`: intención, las 10 preguntas de referencia en modo respaldo, fallos simulados del proveedor y conocimiento. Con `NEXA_EVAL_REAL=1` (y clave del proveedor) repite las 10 preguntas contra el modelo real, gratis y Premium; `NEXA_EVAL_PAUSA_MS` espacia las llamadas si la clave tiene poco cupo.

@@ -81,7 +81,7 @@ function categoria(n) {
 
 /** Texto e enlace de la notificación del sistema operativo. */
 function contenido(n) {
-    const e = n.emisor ? '@' + n.emisor : 'Lurveta';
+    const e = n.emisor === 'NEXUS' ? 'Nexa' : n.emisor ? '@' + n.emisor : 'Lurveta';   // 'NEXUS' es el valor guardado; en pantalla es Nexa
     const titulo = decodificar(n.itemTitle);
     const msg = decodificar(n.mensaje);
     const img = /^https:\/\//i.test(n.itemImage || '') && !/\.(mp4|webm|mov|m4v|avi|3gp|3g2|mkv|ogv|mpe?g|wmv|flv)(\?|$)|\/video\/upload\//i.test(n.itemImage) ? n.itemImage : undefined;

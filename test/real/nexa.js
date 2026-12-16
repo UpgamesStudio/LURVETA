@@ -36,13 +36,15 @@ async function abrir(b, web, vp, o = {}) {
     const cuota = { premium: op.premium, restantesHoy: 8 - visto.chat.length, gratisDia: 10, creditos: 0 };
     if (api.startsWith('/nexus/cuota')) return j({ ok: true, ...cuota });
     if (api.startsWith('/nexus/historial')) {
-      if (q.method() === 'DELETE') { visto.borrados++; return op.borrarFalla ? j({ ok: false }, 500) : j({ ok: true }); }
+      if (q.method() === 'DELETE') { visto.borrados++; return setTimeout(() => op.borrarFalla ? j({ ok: false }, 500) : j({ ok: true }), op.borrarMs || 0); }
+      visto.hist = (visto.hist || 0) + 1;
+      if (visto.hist <= (op.historialFalla || 0)) return j({ ok: false }, 500);
       return setTimeout(() => j({ ok: true, historial: op.historial || [] }), op.historialMs || 0);
     }
     if (api.startsWith('/nexus/chat')) {
       visto.chat.push(JSON.parse(q.postData() || '{}'));
       const [st, body] = op.chat ? op.chat(visto.chat.length) : [200, { ok: true, texto: 'Puedes **explorar** el catálogo:\n- Juegos\n- Mods', items: [], acciones: [{ tipo: 'ir_a', valor: 'main', etiqueta: 'Ir al inicio' }] }];
-      return j({ ...body, cuota: { ...cuota, restantesHoy: 8 - visto.chat.length } }, st);
+      return setTimeout(() => j({ ...body, cuota: { ...cuota, restantesHoy: 8 - visto.chat.length } }, st), op.chatMs || 0);
     }
     if (api.startsWith('/business/me')) return j({ success: true, modo: op.cuenta, rev: 1, workspace: op.cuenta === 'business' ? { id: 'ws_test' } : null, espacios: [], invitaciones: 0 });
     return j([]);
@@ -76,16 +78,24 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     C.prueba('tres tarjetas del mismo tamaño', JSON.stringify(hola.tarjetas) === JSON.stringify(['Explorar Lurveta', 'Resolver una duda', 'Aprender algo nuevo']) && Math.max(...hola.anchos) - Math.min(...hola.anchos) <= 1, JSON.stringify(hola));
     C.prueba('el núcleo carga (AVIF/WebP/JPG) y el panel no dice «Nexus» ni «Nexza»', hola.img === 880 && !hola.viejo, JSON.stringify(hola));
     const caja = await p.evaluate(() => { const r = i => document.getElementById(i).getBoundingClientRect(); return { cab: r('app-header').bottom, barra: document.querySelector('#nxPanel .nx-hdr').getBoundingClientRect().top, panel: r('nxPanel'), nav: r('bottom-nav').top, form: r('nxForm').bottom, tapaNav: document.elementFromPoint(innerWidth / 2, r('bottom-nav').top + 20)?.closest('#nxPanel') != null, cabArriba: document.elementFromPoint(40, r('app-header').top + 20)?.closest('#app-header') != null, alto: innerHeight, ancho: innerWidth }; });
-    if (movil) C.prueba('móvil: queda bajo la cabecera real de Lurveta (visible) y cubre la barra inferior', caja.barra >= caja.cab && caja.cabArriba && caja.tapaNav && caja.form <= caja.alto, JSON.stringify(caja));
+    if (movil) {
+      const pc = await p.evaluate(() => { const oculto = q => [...document.querySelectorAll(q)].every(e => { const c = getComputedStyle(e); return c.visibility === 'hidden' && c.pointerEvents === 'none'; }), P = document.getElementById('nxPanel').getBoundingClientRect(), H = document.querySelector('#nxPanel .nx-hdr').getBoundingClientRect();
+        const arriba = document.elementFromPoint(innerWidth / 2, 30), abajo = document.elementFromPoint(innerWidth / 2, innerHeight - 30);
+        return { cab: oculto('#app-header'), nav: oculto('#bottom-nav'), flot: oculto('#tut-fab, .ugm, #nxFab'), panel: [P.top, P.left, P.width, P.height], hdr: H.top, arriba: !!arriba?.closest('#nxPanel'), abajo: !!abajo?.closest('#nxPanel'), exp: getComputedStyle(document.getElementById('nxExpBtn')).display, cabeceras: [...document.querySelectorAll('header, .nx-hdr')].filter(e => getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().height > 0).length }; });
+      C.prueba('móvil: pantalla completa; la cabecera de Lurveta, la barra inferior y los flotantes se ocultan', pc.cab && pc.nav && pc.flot && pc.arriba && pc.abajo && pc.panel[0] === 0 && pc.panel[1] === 0 && pc.panel[2] === vp.width && pc.panel[3] === vp.height, JSON.stringify(pc));
+      C.prueba('móvil: una sola cabecera (la de Nexa) pegada arriba, sin hueco reservado, y sin botón «expandir»', pc.cabeceras === 1 && pc.hdr <= 12 && pc.exp === 'none' && caja.form <= caja.alto, JSON.stringify(pc));
+    }
     else C.prueba('escritorio: ventana flotante dentro de la pantalla, sin estirar el diseño móvil', caja.panel.width <= 460 && caja.panel.right <= caja.ancho && caja.panel.bottom <= caja.alto && caja.panel.top >= 0, JSON.stringify(caja.panel));
     C.prueba('la cuota real se muestra bajo el compositor', /8 de 10 mensajes gratis hoy/.test(await p.locator('#nxCuota').innerText()));
     if (CAPT) await p.screenshot({ path: path.join(CAPT, `nexa-bienvenida-${nombre}.png`) });
 
-    await p.locator('#nxExpBtn').click(); await espera(400);
-    const exp = await p.evaluate(() => { const e = document.getElementById('nxPanel'), r = e.getBoundingClientRect(), b = document.getElementById('nxExpBtn'); return { on: e.classList.contains('expanded'), ap: b.getAttribute('aria-pressed'), et: b.getAttribute('aria-label'), w: r.width, top: r.top, sinDesborde: document.documentElement.scrollWidth <= innerWidth + 1, nucleo: document.querySelector('.nx-core').getBoundingClientRect().width }; });
-    C.prueba('expandir: ocupa la pantalla, anuncia su estado y el arte no se estira', exp.on && exp.ap === 'true' && exp.et === 'Reducir' && exp.w > (movil ? 380 : 1000) && exp.sinDesborde && exp.nucleo <= 620, JSON.stringify(exp));
-    await p.locator('#nxExpBtn').click(); await espera(400);
-    C.prueba('reducir vuelve al tamaño normal', await p.evaluate(() => !document.getElementById('nxPanel').classList.contains('expanded') && document.getElementById('nxExpBtn').getAttribute('aria-pressed') === 'false'));
+    if (!movil) {
+      await p.locator('#nxExpBtn').click(); await espera(400);
+      const exp = await p.evaluate(() => { const e = document.getElementById('nxPanel'), r = e.getBoundingClientRect(), b = document.getElementById('nxExpBtn'); return { on: e.classList.contains('expanded'), ap: b.getAttribute('aria-pressed'), et: b.getAttribute('aria-label'), w: r.width, top: r.top, sinDesborde: document.documentElement.scrollWidth <= innerWidth + 1, nucleo: document.querySelector('.nx-core').getBoundingClientRect().width }; });
+      C.prueba('expandir: ocupa la pantalla, anuncia su estado y el arte no se estira', exp.on && exp.ap === 'true' && exp.et === 'Reducir' && exp.w > 1000 && exp.sinDesborde && exp.nucleo <= 620, JSON.stringify(exp));
+      await p.locator('#nxExpBtn').click(); await espera(400);
+      C.prueba('reducir vuelve al tamaño normal', await p.evaluate(() => !document.getElementById('nxPanel').classList.contains('expanded') && document.getElementById('nxExpBtn').getAttribute('aria-pressed') === 'false'));
+    }
 
     await p.locator('#nxMsgs .nx-sug').nth(1).click(); await espera(200);
     C.prueba('«Resolver una duda» deja escribir la pregunta (no inventa un envío)', visto.chat.length === 0 && await p.evaluate(() => document.activeElement.id === 'nxInput'));
@@ -99,7 +109,7 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     if (CAPT) await p.screenshot({ path: path.join(CAPT, `nexa-conversacion-${nombre}.png`) });
 
     await p.keyboard.press('Escape'); await espera(500);
-    C.prueba('Escape cierra y el foco vuelve al botón que la abrió', !(await abierto(p)) && await p.evaluate(() => document.activeElement.classList.contains('nav-nexus')));
+    C.prueba('Escape cierra y el foco vuelve al botón que la abrió', !(await abierto(p)) && await p.evaluate(() => document.activeElement.classList.contains('nav-nexus')), await p.evaluate(() => document.activeElement.tagName + '#' + document.activeElement.id + '.' + document.activeElement.className + ' nav=' + getComputedStyle(document.getElementById('bottom-nav')).visibility + '/' + getComputedStyle(document.getElementById('bottom-nav')).display));
     await p.evaluate(() => nxToggle()); await espera(700);
     C.prueba('al reabrir conserva la conversación', await p.evaluate(() => document.querySelectorAll('#nxMsgs .nx-msg').length === 2 && !document.querySelector('#nxMsgs .nx-hola')));
     await p.locator('#nxNuevo').click(); await espera(400);
@@ -126,6 +136,93 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     await pr.p.evaluate(() => nxToggle()); await espera(700);
     C.prueba('cuenta Premium: muestra «Nexa Premium» sin contador', await pr.p.evaluate(() => { const c = document.getElementById('nxCuota'); return c.classList.contains('prem') && /Nexa Premium/.test(c.innerText) && !/de 10/.test(c.innerText); }));
     errores.push(...pr.errores); await pr.ctx.close();
+  }
+
+  C.seccion('Regresiones de la Etapa 01.1');
+  {
+    // historial: la primera petición falla → se reintenta al volver a abrir (antes quedaba vacío hasta recargar)
+    let { ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { historialFalla: 1, historial: [{ rol: 'user', texto: 'hola' }, { rol: 'assistant', texto: 'Soy NEXUS. Con Nexus puedes buscar.' }] });
+    await p.evaluate(() => nxToggle()); await espera(700);
+    const sin = await p.evaluate(() => document.querySelectorAll('#nxMsgs .nx-msg').length);
+    await p.keyboard.press('Escape'); await espera(400); await p.evaluate(() => nxToggle()); await espera(900);
+    const con = await p.evaluate(() => [...document.querySelectorAll('#nxMsgs .nx-msg .nx-bub')].map(x => x.textContent));
+    C.prueba('historial: si la primera carga falla, se reintenta al reabrir', sin === 0 && con.length === 2 && visto.hist === 2, JSON.stringify({ sin, con, n: visto.hist }));
+    C.prueba('respuestas guardadas con el nombre antiguo se muestran como Nexa', con.length === 2 && /Soy Nexa\. Con Nexa/.test(con[1]) && !/nexus/i.test(con.join(' ')), con[1]);
+    await ctx.close();
+
+    // texto escrito mientras llega una respuesta o se borra el historial: no se pierde ni se envía dos veces
+    ({ ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { chatMs: 1400, borrarMs: 1400 }));
+    await p.evaluate(() => nxToggle()); await espera(600);
+    await p.fill('#nxInput', 'uno'); await p.press('#nxInput', 'Enter'); await espera(300);
+    await p.fill('#nxInput', 'dos'); await p.press('#nxInput', 'Enter'); await espera(200);
+    const enCurso = await p.inputValue('#nxInput');
+    await espera(1800);
+    C.prueba('escribir mientras llega la respuesta: el texto se conserva y no se envía dos veces', enCurso === 'dos' && await p.inputValue('#nxInput') === 'dos' && visto.chat.length === 1, JSON.stringify({ enCurso, envios: visto.chat.length }));
+    await p.fill('#nxInput', ''); await p.locator('#nxPanel .nx-nuevo').click(); await espera(250);
+    await p.fill('#nxInput', 'tres'); await p.press('#nxInput', 'Enter'); await espera(200);
+    const borrando = await p.inputValue('#nxInput');
+    await espera(1800);
+    C.prueba('escribir mientras se borra el historial: el texto se conserva', borrando === 'tres' && await p.inputValue('#nxInput') === 'tres' && visto.chat.length === 1 && visto.borrados === 1, JSON.stringify({ borrando, envios: visto.chat.length }));
+    await ctx.close();
+
+    // aislamiento: la respuesta tardía de la sesión anterior no aparece en la cuenta nueva
+    ({ ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { chatMs: 1500, chat: () => [200, { ok: true, texto: 'RESPUESTA PRIVADA de la cuenta A', items: [], acciones: [] }] }));
+    await p.evaluate(() => nxToggle()); await espera(600);
+    await p.fill('#nxInput', 'dato privado de A'); await p.press('#nxInput', 'Enter'); await espera(300);
+    await p.evaluate(() => { localStorage.setItem('token', 'y'.repeat(40)); localStorage.setItem('user_admin', 'otra'); nxClose(); nxToggle(); });   // cambio de cuenta en la misma pestaña
+    await espera(2200);
+    const tras = await p.evaluate(() => document.getElementById('nxMsgs').innerText);
+    C.prueba('cambio de cuenta: ni la conversación ni la respuesta tardía de la sesión anterior aparecen', !/privad/i.test(tras) && !/cuenta A/.test(tras), tras.slice(0, 120));
+    await p.fill('#nxInput', 'hola desde B'); await p.press('#nxInput', 'Enter'); await espera(2100);
+    C.prueba('la cuenta nueva conversa con normalidad tras el cambio', await p.evaluate(() => document.querySelectorAll('#nxMsgs .nx-msg').length === 2 && /hola desde B/.test(document.querySelector('#nxMsgs .nx-yo').textContent)));
+    await ctx.close();
+
+    // respuesta básica (IA no disponible): se avisa; y la acción de Academy lleva al curso
+    ({ ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { chat: () => [200, { ok: true, limitada: true, texto: 'Para aprender Python tienes este curso en Lurveta Academy.', items: [], acciones: [{ tipo: 'ir_a', valor: 'academy', curso: 'python-professional', etiqueta: 'Abrir curso' }, { tipo: 'ir_a', valor: 'academy', curso: '../x?y=1', etiqueta: 'Malo' }] }] }));
+    await p.evaluate(() => { document.body.style.minHeight = '3000px'; scrollTo({ top: 600, behavior: 'instant' }); }); await espera(700);
+    const y0 = await p.evaluate(() => scrollY);
+    const estadoLib = () => ({ hdr: getComputedStyle(document.getElementById('app-header')).visibility, nav: getComputedStyle(document.getElementById('bottom-nav')).visibility, ov: document.body.style.overflow, clase: document.body.classList.contains('nx-open') }), prev = await p.evaluate(estadoLib);   // al bajar, la biblioteca ya esconde su cabecera: se compara con lo que había
+    await p.evaluate(() => nxToggle()); await espera(600);
+    await enviar(p, 'Quiero aprender Python');
+    const nota = await p.evaluate(() => { const n = document.querySelector('#nxMsgs .nx-nota'); return n ? { t: n.textContent, v: n.getBoundingClientRect().height > 0 } : null; });
+    C.prueba('respuesta básica: avisa de la disponibilidad limitada de la IA', !!nota && nota.v && /limitada/.test(nota.t), JSON.stringify(nota));
+    await p.keyboard.press('Escape'); await espera(500);
+    const y1 = await p.evaluate(() => scrollY);
+    const rest = await p.evaluate(estadoLib);
+    C.prueba('al cerrar Nexa la biblioteca queda como estaba (desplazamiento, cabecera y barra)', y0 > 300 && Math.abs(y1 - y0) <= 2 && JSON.stringify(rest) === JSON.stringify(prev) && !rest.clase && rest.ov === '', JSON.stringify({ y0, y1, prev, rest }));
+    await p.evaluate(() => nxToggle()); await espera(600);
+    const dest = await p.evaluate(() => { const bs = [...document.querySelectorAll('#nxMsgs .nx-act')]; const idas = []; const ir = location.assign; window.__ir = []; return bs.map(x => x.textContent.trim()); });
+    await Promise.all([p.waitForURL(/academy\.html/, { timeout: 8000 }).catch(() => {}), p.locator('#nxMsgs .nx-act', { hasText: 'Abrir curso' }).click()]);
+    C.prueba('acción «Abrir curso»: lleva a Academy con el curso', /\/academy\.html\?c=python-professional$/.test(p.url()), p.url() + ' ' + JSON.stringify(dest));
+    await ctx.close();
+
+    // conversación larga: cabecera y compositor fijos, mensajes con scroll y al final
+    const largo = Array.from({ length: 60 }, (_, i) => ({ rol: i % 2 ? 'assistant' : 'user', texto: `mensaje ${i} ` + 'palabra '.repeat(30) }));
+    for (const vp of [{ width: 320, height: 568 }, { width: 1440, height: 900 }]) {
+      ({ ctx, p, visto } = await abrir(b, web, vp, { historial: largo }));
+      await p.evaluate(() => nxToggle()); await espera(900);
+      const m = await p.evaluate(() => { const c = document.getElementById('nxMsgs'), r = s => document.querySelector('#nxPanel ' + s).getBoundingClientRect(), h = r('.nx-hdr'), f = r('#nxForm');
+        return { n: c.querySelectorAll('.nx-msg').length, scroll: c.scrollHeight > c.clientHeight, alFinal: c.scrollHeight - c.scrollTop - c.clientHeight < 40, resto: c.scrollHeight - c.scrollTop - c.clientHeight, sb: getComputedStyle(c).scrollBehavior, hdr: h.top >= 0 && h.height > 40, form: f.bottom <= innerHeight && f.height > 40, desborde: document.documentElement.scrollWidth - innerWidth,
+          cabeceraApp: getComputedStyle(document.getElementById('app-header')).visibility }; });
+      C.prueba(`conversación larga ${vp.width}px: los últimos 24 mensajes con scroll, al final, cabecera y compositor a la vista`, m.n === 24 && m.scroll && m.alFinal && m.hdr && m.form && m.desborde <= 1, JSON.stringify(m));
+      if (vp.width >= 900) C.prueba('escritorio: Nexa sigue siendo ventana flotante y la cabecera de Lurveta no se oculta', m.cabeceraApp === 'visible' && await p.evaluate(() => document.getElementById('nxPanel').getBoundingClientRect().width <= 460));
+      await ctx.close();
+    }
+  }
+
+  C.seccion('Perfil sin sesión (invitado)');
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1280, 800], [1440, 900]]) for (const modo of w === 390 || w === 1440 ? ['oscuro', 'claro'] : ['oscuro']) {
+    const { ctx, p } = await abrir(b, web, { width: w, height: h }, { sesion: false, modo });
+    await p.evaluate(() => switchTab('profile')); await espera(700);
+    const m = await p.evaluate(() => { const g = document.getElementById('pf-not-logged'), R = e => e.getBoundingClientRect();
+      const bs = [...g.querySelectorAll('a, button')].filter(e => R(e).width > 0), rs = bs.map(R), ex = [...g.querySelectorAll('.pf-guest-extra .lv-nav-action')].map(R);
+      const pisa = rs.some((a, i) => rs.some((c, k) => k > i && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1));
+      const hueco = rs.slice(1).map((r, i) => r.top - rs[i].bottom).filter(d => d > -1);   // separación vertical entre filas consecutivas
+      return { visible: R(g).height > 0, n: bs.length, pisa, fuera: rs.filter(r => r.left < -1 || r.right > innerWidth + 1).length, bajos: rs.filter(r => r.height < 44).length, desborde: document.documentElement.scrollWidth - innerWidth,
+        pegados: hueco.filter(d => d < 8).length, extra: ex.length, parejos: ex.length === 2 && Math.abs(ex[0].height - ex[1].height) <= 1 && Math.abs(ex[0].width - ex[1].width) <= 1, textos: bs.map(e => e.textContent.trim().slice(0, 22)) }; });
+    C.prueba(`perfil invitado ${w}×${h} ${modo}: acciones ordenadas, sin solaparse, separadas, tocables y sin desborde`, m.visible && m.n >= 4 && !m.pisa && !m.fuera && !m.bajos && !m.pegados && m.desborde <= 1 && m.extra === 2 && m.parejos, JSON.stringify(m));
+    if (CAPT && (w === 390 || w === 1440 || w === 320)) await p.screenshot({ path: path.join(CAPT, `perfil-invitado-${w}-${modo}.png`), fullPage: false });
+    await ctx.close();
   }
 
   C.seccion('Historial lento, «Nuevo chat» fallido y foco');
@@ -178,8 +275,35 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
       errores.push(...c.errores); await c.ctx.close();
     }
     const inv = await abrir(b, web, { width: 390, height: 844 }, { sesion: false });
-    await inv.p.evaluate(() => nxToggle()); await espera(500);
-    C.prueba('sin sesión: pide iniciar sesión y no abre el panel', !(await abierto(inv.p)) && await inv.p.evaluate(() => !!document.getElementById('ug-login-sheet')));
+    // El diálogo debe VERSE y usarse: antes existía en el DOM pero su caja quedaba en opacity:0 (solo se veía el velo)
+    const y0 = await inv.p.evaluate(() => { scrollTo(0, 300); return scrollY; });
+    await inv.p.locator('#bottom-nav .nav-nexus').click(); await espera(600);
+    const hoja = await inv.p.evaluate(() => { const h = document.getElementById('ug-login-sheet'), c = h?.querySelector('.ugs-caja'); if (!c) return null; const r = c.getBoundingClientRect(), cs = getComputedStyle(c), pt = (x, y) => document.elementFromPoint(x, y);
+      const enlaces = [...c.querySelectorAll('a')].map(a => { const q = a.getBoundingClientRect(); return { t: a.textContent.trim(), href: a.getAttribute('href'), alto: Math.round(q.height), encima: pt(q.left + q.width / 2, q.top + q.height / 2) === a }; });
+      const btn = c.querySelector('button'), qb = btn.getBoundingClientRect();
+      return { n: document.querySelectorAll('#ug-login-sheet').length, op: cs.opacity, tr: cs.transform, vis: cs.visibility, dentro: r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1, alto: Math.round(r.height), enlaces, cancelar: pt(qb.left + qb.width / 2, qb.top + qb.height / 2) === btn, foco: document.activeElement.closest('#ug-login-sheet') ? document.activeElement.textContent.trim() : 'FUERA', modal: h.getAttribute('aria-modal'), titulo: document.getElementById(h.getAttribute('aria-labelledby'))?.textContent, luz: cs.backgroundColor }; });
+    C.prueba('sin sesión: el panel no se abre y aparece UN diálogo visible dentro de la pantalla', !(await abierto(inv.p)) && hoja && hoja.n === 1 && hoja.op === '1' && hoja.vis === 'visible' && (hoja.tr === 'none' || hoja.tr === 'matrix(1, 0, 0, 1, 0, 0)') && hoja.dentro && hoja.alto > 200, JSON.stringify(hoja));
+    C.prueba('sin sesión: «Crear cuenta» e «Iniciar sesión» se ven, se pueden tocar y llevan al acceso volviendo aquí', hoja && hoja.enlaces.length === 2 && hoja.enlaces.every(e => e.encima && e.alto >= 44 && /^\/login\.html\?volver=/.test(e.href)) && /registro=1/.test(hoja.enlaces[0].href) && !/registro/.test(hoja.enlaces[1].href), JSON.stringify(hoja?.enlaces));
+    C.prueba('sin sesión: diálogo modal con título, foco dentro y «Ahora no» tocable', hoja && hoja.modal === 'true' && /usar Nexa/.test(hoja.titulo) && hoja.foco === 'Crear cuenta gratis' && hoja.cancelar, JSON.stringify(hoja));
+    if (CAPT) await inv.p.screenshot({ path: path.join(CAPT, 'sesion-desde-nexa.png') });
+    await inv.p.keyboard.press('Shift+Tab'); const vuelta1 = await inv.p.evaluate(() => document.activeElement.textContent.trim());
+    await inv.p.keyboard.press('Tab'); const vuelta2 = await inv.p.evaluate(() => document.activeElement.textContent.trim());
+    C.prueba('sin sesión: Tab no se escapa del diálogo', vuelta1 === 'Ahora no' && vuelta2 === 'Crear cuenta gratis', vuelta1 + ' / ' + vuelta2);
+    await inv.p.evaluate(() => nxToggle()); await inv.p.evaluate(() => ugPedirSesion('comentar')); await espera(200);
+    C.prueba('sin sesión: pedirlo otra vez no duplica el diálogo', await inv.p.evaluate(() => document.querySelectorAll('#ug-login-sheet').length === 1 && /comentar/.test(document.getElementById('ug-login-titulo').textContent)));
+    await inv.p.locator('#ug-login-sheet button[data-cerrar]').click(); await espera(300);
+    const tras = await inv.p.evaluate(() => ({ hoja: !!document.getElementById('ug-login-sheet'), foco: document.activeElement.classList.contains('nav-nexus'), y: scrollY, overflow: document.body.style.overflow, abierto: document.body.classList.contains('nx-open'), tocable: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('#app, main, body') }));
+    C.prueba('sin sesión: «Ahora no» cierra, devuelve el foco y deja la página como estaba (desplazamiento incluido)', !tras.hoja && tras.foco && tras.y === y0 && tras.overflow === '' && !tras.abierto, JSON.stringify(tras));
+    await inv.p.locator('#bottom-nav .nav-nexus').click(); await espera(400); await inv.p.keyboard.press('Escape'); await espera(200);
+    C.prueba('sin sesión: Escape también cancela', await inv.p.evaluate(() => !document.getElementById('ug-login-sheet')));
+    await inv.p.locator('#bottom-nav .nav-nexus').click(); await espera(400); await inv.p.mouse.click(195, 60); await espera(200);
+    C.prueba('sin sesión: tocar fuera de la caja cancela', await inv.p.evaluate(() => !document.getElementById('ug-login-sheet')));
+    for (const [nombre, abre] of [['comentar', () => ugPedirSesion('comentar')], ['Economía (centro de servicios)', () => { document.getElementById('lv-services-toggle').click(); [...document.querySelectorAll('.lv-services-grid button')].find(x => /Econom/.test(x.textContent)).click(); }], ['publicar', () => switchTab('upload')]]) {
+      await inv.p.evaluate(abre); await espera(500);
+      C.prueba(`sin sesión: «${nombre}» usa el mismo diálogo y se ve`, await inv.p.evaluate(() => { const c = document.querySelector('#ug-login-sheet .ugs-caja'); if (!c) return false; const r = c.getBoundingClientRect(); return getComputedStyle(c).opacity === '1' && document.elementFromPoint(r.left + r.width / 2, r.top + 20)?.closest('#ug-login-sheet') && document.querySelectorAll('#ug-login-sheet').length === 1; }));
+      await inv.p.keyboard.press('Escape'); await espera(200);
+    }
+    errores.push(...inv.errores.map(e => 'invitado: ' + e));
     await inv.ctx.close();
   }
 
@@ -198,10 +322,11 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     const { ctx, p } = await abrir(b, web, { width: w, height: h });
     await p.evaluate(() => nxToggle()); await espera(800);
     const m = await p.evaluate(() => { const P = document.getElementById('nxPanel'), ok = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1; };
-      const ctr = [...P.querySelectorAll('.nx-hdr > *, .nx-sug, #nxInput, #nxSend, .nx-hola h3, .nx-hola p')];
+      const ctr = [...P.querySelectorAll('.nx-hdr > *, .nx-sug, #nxInput, #nxSend, .nx-hola h3, .nx-hola p')].filter(e => !(innerWidth < 900 && e.id === 'nxExpBtn'));   // en móvil no hay «expandir»: ya es pantalla completa
       const caja = document.getElementById('nxMsgs'), ult = P.querySelector('.nx-sugs').getBoundingClientRect();
       return { desborde: document.documentElement.scrollWidth - innerWidth, fuera: ctr.filter(e => !ok(e)).map(e => e.className || e.id), recortadas: [...P.querySelectorAll('.nx-sug, .nx-nuevo')].filter(e => e.scrollWidth > e.clientWidth + 1).length,
         alcanzable: ult.bottom <= caja.getBoundingClientRect().bottom + 1 || caja.scrollHeight > caja.clientHeight, form: document.getElementById('nxForm').getBoundingClientRect().bottom <= innerHeight }; });
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, `nexa-${w}x${h}.png`) });
     C.prueba(`${w}×${h}: sin desborde ni recortes; todo visible o alcanzable con scroll`, m.desborde <= 1 && !m.fuera.length && !m.recortadas && m.alcanzable && m.form, JSON.stringify(m));
     if (w === 390) {
       await p.setViewportSize({ width: 1440, height: 900 }); await espera(500);

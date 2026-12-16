@@ -80,7 +80,7 @@ function registrar(app, deps) {
         slug: curso.slug, version: curso.version, prueba: !!curso.prueba,
         titulo: curso.p.titulo, subtitulo: curso.p.subtitulo, descripcion: curso.p.descripcion.slice(0, 400),
         lenguaje: curso.p.lenguaje, lenguajeNombre: curso.p.lenguajeNombre, tecnologias: curso.p.tecnologias, identidad: curso.p.identidad,
-        dificultad: curso.p.dificultad, duracionHoras: curso.p.duracionHoras,
+        dificultad: curso.p.dificultad, duracionHoras: curso.p.duracionHoras, requisitos: curso.p.requisitos || [],
         modulos: arbol.modulos.length, sesiones: arbol.lecciones.length, gratis: gratis.size,
         niveles: curso.p.niveles, precioUC: A.PRECIO_UC,
         temas: [...(curso.p.aprenderas || []), ...arbol.modulos.map(m => m.p.titulo)].slice(0, 60),   // para el buscador contextual
@@ -103,9 +103,8 @@ function registrar(app, deps) {
     }
 
     // ── Catálogo e inicio ───────────────────────────────────────────────
-    app.get('/academy/catalogo', async (req, res) => {
-        try {
-            const usuario = usuarioOpcional(req);
+    // También lo consulta Nexa (modulos/nexus/herramientas.js → academy_cursos): una sola fuente del catálogo
+    async function catalogo(usuario) {
             const cursos = await M.Curso.find(A.filtroVisible(env)).sort({ orden: 1, publicadoEn: 1 }).lean();
             const [u0, adqs, progs] = usuario ? await Promise.all([
                 Usuario.findOne({ usuario }).select('planId planHasta academyHasta').lean(),
@@ -124,8 +123,11 @@ function registrar(app, deps) {
                     acceso: propio.has(String(c._id)) ? 'adquirido' : A.accesoCurso({ u }).tipo,
                     progreso: pr ? { ...pctDe(pr, arbol), ultima: pr.ultima?.leccion || null, actualizado: pr.actualizado } : null });
             }
-            ok(res, { cursos: lista, rutas: await rutasAprendizaje(), modoPrueba: A.modoPrueba(env), precioUC: A.PRECIO_UC, planes: planesAcademy(), sesion: !!usuario, premium: u ? premiumDe(u) : null });
-        } catch (e) { fallo(res, e, 'catalogo'); }
+            return { cursos: lista, rutas: await rutasAprendizaje(), modoPrueba: A.modoPrueba(env), precioUC: A.PRECIO_UC, planes: planesAcademy(), sesion: !!usuario, premium: u ? premiumDe(u) : null };
+    }
+    app.get('/academy/catalogo', async (req, res) => {
+        try { ok(res, await catalogo(usuarioOpcional(req))); }
+        catch (e) { fallo(res, e, 'catalogo'); }
     });
 
     app.get('/academy/inicio', verificarToken, async (req, res) => {
@@ -623,7 +625,7 @@ function registrar(app, deps) {
     }, 60e3); progresoTimer.unref?.();
     const limpieza = setInterval(() => contenido.limpiarAbandonadas().catch(e => logger.warn('[academy] limpiar generaciones: ' + e.message)), 6 * 3600e3); limpieza.unref?.();
 
-    return { compras, contenido, media, alRevertirCompra: tx => compras.alRevertirCompra(tx) };
+    return { catalogo, compras, contenido, media, alRevertirCompra: tx => compras.alRevertirCompra(tx) };
 }
 
 module.exports = { registrar };

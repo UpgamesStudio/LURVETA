@@ -1375,10 +1375,12 @@ const nexusPublish = require('./modulos/nexusPublish');
 nexusPublish.registrar(app, { Juego, logger, soloHosting: true });   // la Nexa externa ya no publica: solo se sirven los proyectos existentes
 
 // ========== Nexa: la IA nativa de Lurveta (Groq, misma BD y servidor) ==========
-const nexusRutas = require('./rutas/nexus').registrar(app, {
+const nexusDeps = {
     verificarToken, usuarioOpcional, logger, config, LINKS_PERMITIDOS,
     Juego, Usuario, Favorito, series, search: searchModule, recommendations,
-});
+    academy: null,   // se enlaza más abajo, cuando Academy ya está registrada (Nexa consulta su catálogo)
+};
+const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
 // ================================================================================================
 
 // ========== MEJORAS v2 ==========
@@ -1415,6 +1417,7 @@ const academy = require('./rutas/academy').registrar(app, {
     verificarToken, usuarioOpcional, Usuario, LiveTx: live.LiveTx, Notificacion, logger,
     llm: nexusLLM, nexusCuota: nexusRutas, apiUrl: config.NODE_ENV === 'production' ? API_URL_SELF : '', cloudinary,
 });
+nexusDeps.academy = academy;
 tienda.vincular({ alRevertirCompra: academy.alRevertirCompra });   // contracargo de UpCoins → cursos pagados con ellas en revisión
 require('./rutas/adminAcademy').registrar(app, { verificarAdmin, Usuario, LiveTx: live.LiveTx, Notificacion, logger, academy });
 // Reseñas con estrellas y colecciones de publicaciones
