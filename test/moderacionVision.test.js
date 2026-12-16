@@ -27,6 +27,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
         if (conImagen && !/vis\//.test(j.model)) return enviar(400, { error: { message: 'messages[1].content must be a string' } });
         if (modo === 'caido') return enviar(503, { error: { message: 'upstream' } });
         if (modo === 'saturado') return enviar(429, { error: { message: 'Rate limit reached', code: 'rate_limit_exceeded' } }, { 'retry-after': '30' });
+        if (modo === 'cupo') return enviar(200, { choices: [{ message: { role: 'assistant', content: JSON.stringify(veredicto) } }], usage: { total_tokens: 1500 } }, { 'x-ratelimit-limit-tokens': '30000', 'x-ratelimit-remaining-tokens': '24000', 'x-ratelimit-reset-tokens': '12s' });
         enviar(200, { choices: [{ message: { role: 'assistant', content: JSON.stringify(conImagen ? veredicto : { categoria: 'ok', confianza: 0.9, motivo: 'normal' }) } }], usage: { total_tokens: 100 } });
     }); });
     await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -70,8 +71,9 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
         await espera(400);
         const col = await pend().find({ tipo: 'imagen:historia' }).toArray();
         nota(col.length === 1 && col[0].ref === 'h1' && oculto === 0, `proveedor «${m}»: la imagen (historia, chat, grupo) queda pendiente, sin ocultarse a ciegas`, JSON.stringify(col));
-        const r1 = await M.reintentarPendientes(10), quedan = await pend().find({}).toArray();
-        nota(r1.revisados === 0 && quedan.length === 2 && quedan.filter(d => d.intentos === 1).length === 1, `proveedor «${m}»: el reintento no insiste con toda la cola si sigue sin responder`, JSON.stringify(quedan.map(d => d.intentos)));
+        const antes = peticiones.length, r1 = await M.reintentarPendientes(10), quedan = await pend().find({}).toArray();
+        // una caída del proveedor no es culpa del contenido: se para en el primero y nadie pierde intentos (antes, una hora de caída los agotaba)
+        nota(r1.revisados === 0 && quedan.length === 2 && quedan.every(d => d.intentos === 0) && peticiones.length - antes <= 4, `proveedor «${m}»: el reintento no insiste con toda la cola ni gasta los intentos si sigue sin responder`, JSON.stringify([quedan.map(d => d.intentos), peticiones.length - antes]));
     }
 
     console.log('\nRecuperación: lo pendiente se analiza de verdad al volver el proveedor');
@@ -97,6 +99,16 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
         nota(await mongoose.connection.collection('incidentes_seguridad').countDocuments().catch(() => 0) >= 0 && await pend().countDocuments() === 0, 'la cola queda vacía tras la recuperación');
         const p = await M.pendientes(10);
         nota(p.total === 0 && Array.isArray(p.lista), 'el panel recibe el recuento de pendientes');
+    }
+
+    console.log('\nFotogramas de lives (imagen en base64)');
+    {   // un fotograma de 300 KB se estimaba en ~90.000 tokens por su tamaño en caracteres: «no cabía» en el cupo y no se enviaba nunca
+        ({ M, C, llm } = fresco()); modo = 'cupo'; veredicto = { sexual: false, categoria: 'ok', confianza: 0.99 }; peticiones.length = 0;
+        await M.imagen(IMG);   // el proveedor anuncia su cupo: 30.000 tokens, quedan 24.000
+        const cuadro = 'data:image/jpeg;base64,' + 'A'.repeat(300000), v = await C.revisarImagen(cuadro), w = await M.imagen(IMG);
+        nota(v && v.categoria === 'ok' && peticiones.length >= 3, 'un fotograma grande se analiza: la imagen cuenta como un coste fijo, no por su tamaño en base64', JSON.stringify({ v, n: peticiones.length, e: llm.estado().ultimoError }));
+        nota(!!w, 'y no deja sin cupo a la imagen siguiente');
+        modo = 'ok';
     }
 
     await mongoose.disconnect(); await mem.stop(); await new Promise(r => srv.close(r));

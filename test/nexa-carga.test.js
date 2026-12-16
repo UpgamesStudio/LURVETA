@@ -33,9 +33,9 @@ const MENSAJES = ['Quiero aprender Python', '¿Qué puedo hacer en Lurveta?', '�
 
 (async () => {
     // ── Proveedor simulado ──
-    const P = { ventana: 6000, limite: 8000, cubos: new Map(), n429: 0, peticiones: 0, tokens: 0, porModelo: {}, activas: 0, maxActivas: 0 };
+    const P = { ventana: 6000, limite: 8000, cubos: new Map(), n429: 0, peticiones: 0, tokens: 0, porModelo: new Map(), activas: 0, maxActivas: 0 };
     const cubo = m => { let c = P.cubos.get(m); if (!c) P.cubos.set(m, c = { tok: P.limite, t: Date.now() }); const ah = Date.now(); c.tok = Math.min(P.limite, c.tok + (ah - c.t) * P.limite / P.ventana); c.t = ah; return c; };
-    const reiniciar = (ventana) => { Object.assign(P, { ventana, cubos: new Map(), n429: 0, peticiones: 0, tokens: 0, porModelo: {}, maxActivas: 0 }); };
+    const reiniciar = (ventana) => { Object.assign(P, { ventana, cubos: new Map(), n429: 0, peticiones: 0, tokens: 0, porModelo: new Map(), maxActivas: 0 }); };
     const srv = http.createServer((req, res) => { let b = ''; req.on('data', c => b += c); req.on('end', async () => {
         const enviar = (st, o, h = {}) => { res.writeHead(st, { 'content-type': 'application/json', ...h }); res.end(JSON.stringify(o)); };
         if (req.url.endsWith('/models')) return enviar(200, { data: [] });
@@ -43,7 +43,7 @@ const MENSAJES = ['Quiero aprender Python', '¿Qué puedo hacer en Lurveta?', '�
         P.peticiones++;
         const cab = () => ({ 'x-ratelimit-limit-tokens': String(P.limite), 'x-ratelimit-remaining-tokens': String(Math.max(0, Math.floor(c.tok))), 'x-ratelimit-reset-tokens': `${((P.limite - c.tok) * P.ventana / P.limite / 1000).toFixed(2)}s` });
         if (c.tok < coste) { P.n429++; return enviar(429, { error: { message: 'Rate limit reached for model', code: 'rate_limit_exceeded' } }, { ...cab(), 'retry-after': String(Math.max(0.1, (coste - c.tok) * P.ventana / P.limite / 1000).toFixed(2)) }); }
-        c.tok -= coste; P.tokens += coste; P.porModelo[j.model] = (P.porModelo[j.model] || 0) + 1;
+        c.tok -= coste; P.tokens += coste; P.porModelo.set(j.model, (P.porModelo.get(j.model) || 0) + 1);
         P.activas++; P.maxActivas = Math.max(P.maxActivas, P.activas);
         await espera(150 + Math.random() * 300); P.activas--;
         const usuario = [...j.messages].reverse().find(m => m.role === 'user')?.content || '', yaBusco = j.messages.some(m => m.role === 'tool');
@@ -88,7 +88,7 @@ const MENSAJES = ['Quiero aprender Python', '¿Qué puedo hacer en Lurveta?', '�
     nota(A[20].pctCorrectas >= 55, `20 usuarios a la vez: el modelo responde al menos lo que cabe en el cupo instantáneo, 55 % (medido: ${A[20].pctCorrectas} %)`);
     nota([1, 5, 10, 20].every(n => A[n].peticiones <= n * 4), 'sin cadenas de reintentos: como mucho 4 peticiones al proveedor por mensaje', JSON.stringify([1, 5, 10, 20].map(n => A[n].peticiones)));
     nota(A[5].http429 === 0 && A[10].http429 <= 3, 'el reparto usa el cupo que anuncia el proveedor: 5 y 10 usuarios casi no provocan 429', JSON.stringify([A[5].http429, A[10].http429]));
-    nota(Object.keys(P.porModelo).length >= 2, 'la carga se distribuye entre varios modelos', JSON.stringify(P.porModelo));
+    nota(P.porModelo.size >= 2, 'la carga se distribuye entre varios modelos', JSON.stringify([...P.porModelo]));
     nota([1, 5, 10, 20].every(n => A[n].simultaneasProveedor <= 8), 'nunca hay más de 8 peticiones simultáneas al proveedor (cola)', JSON.stringify([1, 5, 10, 20].map(n => A[n].simultaneasProveedor)));
     nota(A[20].respaldoGratis <= A[20].respaldoPremium + Math.ceil(A[20].respaldo * 0.9) , 'la cola es por orden de llegada: gratis y Premium esperan igual', `${A[20].respaldoGratis} gratis · ${A[20].respaldoPremium} Premium`);
 

@@ -183,10 +183,8 @@ async function frenarTexto({ texto, usuario, donde, ref, req }) {
 
 // Cómo ocultar cada tipo de contenido a partir de su id: lo registra cada ruta (alOcultar) para poder repetir el
 // análisis más tarde, cuando la imagen no se pudo analizar en el momento.
-const ocultadores = {};
 const urlVision = imagen => /^https:\/\/res\.cloudinary\.com\//.test(imagen) ? imagen.replace('/upload/', '/upload/w_768,q_auto,f_jpg/') : imagen;
 function alOcultar(clave, fn) {
-    ocultadores[clave] = fn;
     require('./moderacion').alReintentar(`imagen:${clave}`, async d => {
         const v = await revisarImagen(urlVision(d.imagen)).catch(() => null);
         if (!v) return false;   // sigue sin poderse analizar
@@ -206,7 +204,7 @@ function vigilarImagen({ imagen, usuario, donde, ref, texto = '', req, ocultar, 
     const ctx = { ip: ipDe(req), headers: { 'user-agent': req?.headers?.['user-agent'], origin: req?.headers?.origin } };
     setImmediate(async () => {
         const v = await revisarImagen(urlVision(imagen)).catch(() => null);
-        if (!v) { if (clave) require('./moderacion').pendiente({ tipo: `imagen:${clave}`, ref, imagen, usuario, donde, texto }); return; }
+        if (!v) { if (clave) require('./moderacion').pendiente({ tipo: `imagen:${clave}`, ref, imagen, usuario, donde }); return; }   // sin el texto: en chats es privado y va cifrado
         if (v.categoria === 'ok' || v.confianza < UMBRAL_IMAGEN) return;
         try { await ocultar?.(); } catch (_) {}
         incidente({ usuario, categoria: v.categoria, motivo: v.motivo || MOTIVO[v.categoria], fuente: `Nexus visión (${v.modelo || 'IA'})`, confianza: v.confianza, donde, ref, texto, imagen, req: ctx, restringir: v.confianza >= UMBRAL_RESTRINGIR });

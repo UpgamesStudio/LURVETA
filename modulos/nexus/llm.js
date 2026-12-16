@@ -71,7 +71,7 @@ function fallo(tipo, model, status, codigo) {
 // El texto del error solo se usa aquí, para clasificar; no sale de esta función.
 const tipoHttp = (status, det) => status === 401 || status === 403 ? 'autenticacion'
     : /tool_use_failed|failed_generation/i.test(det) ? 'herramienta'
-    : status === 404 || /model_not_found|decommission|does not exist/i.test(det) ? 'modelo'
+    : status === 404 || /model_not_found|decommission/i.test(det) ? 'modelo'
     : status === 429 ? 'limite' : status === 413 ? 'tamano' : status >= 500 ? 'proveedor' : 'peticion';
 
 // ── Capacidad: cupo por modelo, reparto y cola ──────────────────────────────
@@ -145,7 +145,10 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
     const cadena = vision ? MODELOS_VISION : modelos?.length ? modelos : rapido ? MODELOS_RAPIDOS : MODELOS;   // modelos: cadena propia
     const fin = limite || Date.now() + timeout + 8000;   // sin plazo de quien llama: el de la petición más una espera corta
     // Estimación de tokens de la petición (≈ 1 token por 3,5 caracteres) + la respuesta: para repartir entre modelos
-    const estimado = Math.ceil((JSON.stringify(mensajes).length + (herramientas?.length ? JSON.stringify(herramientas).length : 0)) / 3.5) + Math.ceil(maxTokens / 2);
+    // Una imagen cuesta un número fijo de tokens (~1.500), no lo que ocupa su base64: contarla por caracteres hacía
+    // que un fotograma de un live «no cupiera» nunca y se descartara sin llegar a enviarse.
+    let imagenes = 0; const sinImagenes = JSON.stringify(mensajes, (k, v) => k === 'image_url' ? (imagenes++, undefined) : v);
+    const estimado = Math.ceil((sinImagenes.length + (herramientas?.length ? JSON.stringify(herramientas).length : 0)) / 3.5) + imagenes * 1500 + Math.ceil(maxTokens / 2);
     if (!(await turno(fin - Date.now()))) { fallo('cola', cadena[0], 0, ''); return null; }
     try {
     const intentar = async cadena => { for (const model of repartir(cadena, estimado)) {

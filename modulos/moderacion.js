@@ -130,7 +130,11 @@ async function reintentarPendientes(max = 10) {
     for (const d of await pend().find({ intentos: { $lt: MAX_INTENTOS } }).sort({ fecha: 1 }).limit(max).toArray()) {
         let listo = false;
         try { listo = reanalisis[d.tipo] ? await reanalisis[d.tipo](d) : false; } catch (_) {}
-        if (!listo) { await pend().updateOne({ _id: d._id }, { $inc: { intentos: 1 }, $set: { ultimoIntento: new Date() } }); break; }
+        if (!listo) {
+            // Proveedor caído o sin cupo: no es culpa del elemento, no gasta sus intentos; se para y se vuelve luego.
+            if (['limite', 'cupo', 'cola', 'proveedor', 'red', 'tiempo', 'autenticacion'].includes(llm.estado().ultimoErrorTipo)) break;
+            await pend().updateOne({ _id: d._id }, { $inc: { intentos: 1 }, $set: { ultimoIntento: new Date() } }); continue;   // este no se deja analizar: sigue con los demás
+        }
         await pend().deleteOne({ _id: d._id }); revisados++;
     }
     return { revisados };
@@ -138,8 +142,8 @@ async function reintentarPendientes(max = 10) {
 /** Para el panel: cuántos hay sin analizar y los más antiguos (los que agotaron los reintentos necesitan a una persona). */
 async function pendientes(limite = 50) {
     if (mongoose.connection.readyState !== 1) return { total: 0, lista: [] };
-    const [total, lista] = await Promise.all([pend().countDocuments(), pend().find({}).sort({ fecha: 1 }).limit(Math.min(200, limite)).toArray()]);
-    return { total, manual: lista.filter(d => d.intentos >= MAX_INTENTOS).length, lista };
+    const [total, manual, lista] = await Promise.all([pend().countDocuments(), pend().countDocuments({ intentos: { $gte: MAX_INTENTOS } }), pend().find({}).sort({ fecha: 1 }).limit(Math.min(200, limite)).toArray()]);
+    return { total, manual, lista };
 }
 
 // ── Registro y strikes ───────────────────────────────────────────────────────
