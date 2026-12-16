@@ -26,12 +26,12 @@ async function abrir(b, web, vp, o = {}) {
   }, [op.sesion, op.modo, op.voz]);
   const visto = { chat: [], borrados: 0 };
   await ctx.route('**/*', r => {
-    const q = r.request(), u = q.url(), ruta = new URL(u).pathname;
-    const local = u.startsWith(web.url) && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
-    const api = u.startsWith(API) || local ? ruta : null;
+    const q = r.request(), u = q.url(), U = new URL(u), ruta = U.pathname, propio = U.origin === web.url, iconos = U.hostname === 'unpkg.com' && ruta.startsWith('/ionicons@');   // origen exacto, no prefijo de la URL
+    const local = propio && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
+    const api = U.origin === API || local ? ruta : null;
     const j = (body, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
-    if (/unpkg\.com\/ionicons@[^/]+\/dist\/ionicons\/svg\//.test(u)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });
-    if (api === null) return u.startsWith(web.url) || /unpkg\.com\/ionicons/.test(u) ? r.continue() : r.abort();
+    if (iconos && /\/dist\/ionicons\/svg\//.test(ruta)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });
+    if (api === null) return propio || iconos ? r.continue() : r.abort();
     if (q.method() === 'OPTIONS') return j({}, 204);
     const cuota = { premium: op.premium, restantesHoy: 8 - visto.chat.length, gratisDia: 10, creditos: 0 };
     if (api.startsWith('/nexus/cuota')) return j({ ok: true, ...cuota });
