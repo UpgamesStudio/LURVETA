@@ -35,7 +35,10 @@ async function abrir(b, web, vp, o = {}) {
     if (q.method() === 'OPTIONS') return j({}, 204);
     const cuota = { premium: op.premium, restantesHoy: 8 - visto.chat.length, gratisDia: 10, creditos: 0 };
     if (api.startsWith('/nexus/cuota')) return j({ ok: true, ...cuota });
-    if (api.startsWith('/nexus/historial')) { if (q.method() === 'DELETE') visto.borrados++; return j({ ok: true, historial: [] }); }
+    if (api.startsWith('/nexus/historial')) {
+      if (q.method() === 'DELETE') { visto.borrados++; return op.borrarFalla ? j({ ok: false }, 500) : j({ ok: true }); }
+      return setTimeout(() => j({ ok: true, historial: op.historial || [] }), op.historialMs || 0);
+    }
     if (api.startsWith('/nexus/chat')) {
       visto.chat.push(JSON.parse(q.postData() || '{}'));
       const [st, body] = op.chat ? op.chat(visto.chat.length) : [200, { ok: true, texto: 'Puedes **explorar** el catálogo:\n- Juegos\n- Mods', items: [], acciones: [{ tipo: 'ir_a', valor: 'main', etiqueta: 'Ir al inicio' }] }];
@@ -123,6 +126,36 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     await pr.p.evaluate(() => nxToggle()); await espera(700);
     C.prueba('cuenta Premium: muestra «Nexa Premium» sin contador', await pr.p.evaluate(() => { const c = document.getElementById('nxCuota'); return c.classList.contains('prem') && /Nexa Premium/.test(c.innerText) && !/de 10/.test(c.innerText); }));
     errores.push(...pr.errores); await pr.ctx.close();
+  }
+
+  C.seccion('Historial lento, «Nuevo chat» fallido y foco');
+  {
+    const previo = [{ rol: 'user', texto: 'pregunta vieja' }, { rol: 'assistant', texto: 'respuesta vieja' }];
+    const { ctx, p, visto, errores: err } = await abrir(b, web, { width: 390, height: 844 }, { historial: previo, historialMs: 1500, borrarFalla: true });
+    await p.evaluate(() => nxToggle()); await espera(300);
+    await p.fill('#nxInput', 'mensaje nuevo'); await p.press('#nxInput', 'Enter'); await espera(300);
+    C.prueba('enviar con el historial aún cargando: el mensaje se ve y la respuesta espera', visto.chat.length === 0 && await p.evaluate(() => document.querySelector('#nxMsgs .nx-yo .nx-bub')?.textContent === 'mensaje nuevo' && !!document.querySelector('#nxMsgs .nx-typing')));
+    await espera(2400);
+    const orden = await p.evaluate(() => [...document.querySelectorAll('#nxMsgs .nx-msg .nx-bub')].map(x => x.textContent.slice(0, 16)));
+    C.prueba('el historial tardío no pisa lo nuevo: queda antes, en orden', orden.length === 4 && orden[0] === 'pregunta vieja' && orden[1] === 'respuesta vieja' && orden[2] === 'mensaje nuevo' && visto.chat.length === 1, JSON.stringify(orden));
+    await p.locator('#nxNuevo').click(); await espera(600);
+    C.prueba('«Nuevo chat» con el borrado fallido: conserva la conversación y avisa', visto.borrados === 1 && await p.evaluate(() => document.querySelectorAll('#nxMsgs .nx-msg').length === 4 && /No se pudo empezar un chat nuevo/.test(document.getElementById('toast-container').textContent) && !document.getElementById('nxNuevo').disabled));
+    const vuelta = await p.evaluate(() => { const P = document.getElementById('nxPanel'); return P.getAttribute('aria-modal'); });
+    await p.locator('#nxCuota button').focus(); await p.keyboard.press('Tab');   // el último control del panel
+    const tras = await p.evaluate(() => document.activeElement.closest('#nxPanel') ? document.activeElement.id || document.activeElement.parentElement.id : 'FUERA');
+    await p.locator('#nxNuevo').focus(); await p.keyboard.press('Shift+Tab');
+    const antes = await p.evaluate(() => document.activeElement.closest('#nxPanel') ? document.activeElement.id || document.activeElement.parentElement.id : 'FUERA');
+    C.prueba('móvil (modal): Tab y Mayús+Tab dan la vuelta dentro del panel', vuelta === 'true' && tras === 'nxNuevo' && antes === 'nxCuota', JSON.stringify({ vuelta, tras, antes }));
+    errores.push(...err); await ctx.close();
+    const d = await abrir(b, web, { width: 1440, height: 900 });
+    await d.p.evaluate(() => nxToggle()); await espera(700);
+    const flot = await d.p.evaluate(() => document.getElementById('nxPanel').getAttribute('aria-modal'));
+    await d.p.locator('#nxExpBtn').click(); await espera(300);
+    const expa = await d.p.evaluate(() => document.getElementById('nxPanel').getAttribute('aria-modal'));
+    await d.p.locator('#nxCuota button').focus(); await d.p.keyboard.press('Tab');
+    C.prueba('escritorio: la ventana flotante no es modal; expandida sí y retiene el foco', flot === 'false' && expa === 'true' && await d.p.evaluate(() => document.activeElement.id === 'nxNuevo'), JSON.stringify({ flot, expa }));
+    C.prueba('iconos de las tarjetas: trazados SVG válidos', await d.p.evaluate(() => [...document.querySelectorAll('#nxPanel .nx-sug svg path')].every(x => { const c = x.getBBox(); return !/\d{3}/.test(x.getAttribute('d')) && c.x >= 0 && c.y >= 0 && c.x + c.width <= 24 && c.y + c.height <= 24 && c.width > 0; })));
+    errores.push(...d.errores); await d.ctx.close();
   }
 
   C.seccion('Dictado, cuentas y sesión');

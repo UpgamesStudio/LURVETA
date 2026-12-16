@@ -5027,11 +5027,13 @@ const NX = { cargado:false, enviando:false, msgs:[] };   // msgs: [{rol, texto, 
 const NX_INICIOS = [
   ['Explorar', 'Lurveta', '¿Qué puedo hacer en Lurveta? Muéstrame por dónde empezar.', '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>'],
   ['Resolver', 'una duda', '', '<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9.8 8.6a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1.1.8-1.1 1.6M12 14.6v.1"/>'],
-  ['Aprender', 'algo nuevo', 'Quiero aprender algo nuevo. ¿Qué me recomiendas?', '<path d="M12 6.5C10.3 5.2 7.5 4.6 3.5 5v13c4-.4 6.8.2 8.5 1.5 1.7-1.3 4.5-1.9 8.5-1.5V5c-4-.4-6.800.2-8.5 1.5zM12 6.5v13"/>'],
+  ['Aprender', 'algo nuevo', 'Quiero aprender algo nuevo. ¿Qué me recomiendas?', '<path d="M12 6.5C10.3 5.2 7.5 4.6 3.5 5v13c4-.4 6.8.2 8.5 1.5 1.7-1.3 4.5-1.9 8.5-1.5V5c-4-.4-6.8.2-8.5 1.5zM12 6.5v13"/>'],
 ];
 const nxToken = () => { const t = LS.get('token'); return t && t !== 'null' && t.length > 20 ? t : ''; };
 const nxHeaders = () => { const h = { 'Content-Type':'application/json' }; const t = nxToken(); if (t) h.Authorization = `Bearer ${t}`; return h; };
 
+const nxEsModal = () => innerWidth < 900 || nxExpanded;
+const nxMarcarModal = () => document.getElementById('nxPanel')?.setAttribute('aria-modal', nxEsModal());
 let _nxFoco = null;   // quién tenía el foco al abrir: lo recupera al cerrar
 function nxToggle() {
   if (nxOpen) return nxClose();
@@ -5040,7 +5042,7 @@ function nxToggle() {
   nxCargarCuota();
   const panel = document.getElementById('nxPanel'), cab = document.getElementById('app-header')?.getBoundingClientRect();
   panel.style.setProperty('--nx-top', (cab && cab.height && cab.bottom > 0 ? Math.round(cab.bottom) + 8 : 0) + 'px');   // en móvil queda bajo la cabecera real de Lurveta
-  panel.classList.add('open');
+  panel.classList.add('open'); nxMarcarModal();
   document.body.style.overflow = innerWidth < 900 ? 'hidden' : '';   // en escritorio es una ventana flotante
   document.body.classList.add('nx-open');
   _clearNxFabBadge(); nxCargar();
@@ -5058,7 +5060,7 @@ function nxClose() {
 }
 function nxExpand() {
   nxExpanded=!nxExpanded;
-  document.getElementById('nxPanel').classList.toggle('expanded',nxExpanded);
+  document.getElementById('nxPanel').classList.toggle('expanded',nxExpanded); nxMarcarModal();
   const ico=document.getElementById('nxExpBtn');
   ico.title = nxExpanded ? 'Reducir' : 'Expandir'; ico.setAttribute('aria-label', ico.title); ico.setAttribute('aria-pressed', nxExpanded);
   ico.innerHTML = nxExpanded
@@ -5067,23 +5069,35 @@ function nxExpand() {
 }
 
 // Historial: con sesión vive en el servidor (cualquier dispositivo); invitado, en este navegador
-async function nxCargar() {
-  if (NX.cargado) return;
-  NX.cargado = true;
-  if (nxToken()) {
-    try {
-      const r = await fetchTimeout(`${API_URL}/nexus/historial`, 8000, { headers: nxHeaders() });
-      if (r.ok) NX.msgs = ((await r.json()).historial || []).slice(-24);
-    } catch (_) {}
-  } else NX.msgs = LS.getJSON('nx_hist_inv', []).slice(-20);
-  nxPintar();
+// La carga es una sola promesa: enviar y «Nuevo chat» la esperan, así una respuesta tardía no pisa mensajes nuevos.
+let _nxCarga = null;
+function nxCargar() {
+  return _nxCarga ||= (async () => {
+    if (nxToken()) {
+      try {
+        const r = await fetchTimeout(`${API_URL}/nexus/historial`, 8000, { headers: nxHeaders() });
+        if (r.ok) NX.msgs = [...((await r.json()).historial || []).slice(-24), ...NX.msgs];   // lo anterior primero; lo recién escrito se conserva
+      } catch (_) {}
+    } else NX.msgs = LS.getJSON('nx_hist_inv', []).slice(-20);
+    NX.cargado = true;
+    nxPintar(NX.enviando);
+  })();
 }
 function nxGuardarLocal() { if (!nxToken()) LS.setJSON('nx_hist_inv', NX.msgs.slice(-20).map(m => ({ rol:m.rol, texto:m.texto, items:m.items||[], acciones:m.acciones||[] }))); }
 
 async function nxNuevaConversacion() {
-  if (NX.enviando) return;
+  if (NX.enviando || NX.borrando) return;
+  if (nxToken()) {
+    const btn = document.getElementById('nxNuevo');
+    NX.borrando = true; if (btn) btn.disabled = true;
+    try {
+      await nxCargar();
+      const r = await fetchTimeout(`${API_URL}/nexus/historial`, 8000, { method:'DELETE', headers:nxHeaders() });
+      if (!r.ok) throw new Error('historial');
+    } catch (_) { toast('No se pudo empezar un chat nuevo. Inténtalo otra vez.'); return; }   // la conversación sigue como estaba
+    finally { NX.borrando = false; if (btn) btn.disabled = false; }
+  }
   NX.msgs = []; nxGuardarLocal();
-  if (nxToken()) fetch(`${API_URL}/nexus/historial`, { method:'DELETE', headers:nxHeaders() }).catch(()=>{});
   nxPintar();
 }
 
@@ -5153,8 +5167,9 @@ function nxContexto() {
 
 async function nxEnviar(texto, extra) {
   texto = String(texto || '').trim().slice(0, 1500);
-  if (!texto || NX.enviando) return;
+  if (!texto || NX.enviando || NX.borrando) return;
   NX.enviando = true;
+  const carga = nxCargar();   // invitado: ya quedó cargado; con sesión se espera antes de pedir la respuesta
   window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'nexus' }));
   const historialInv = nxToken() ? undefined : NX.msgs.filter(m => !m.error).slice(-10).map(m => ({ rol:m.rol, texto:m.texto }));
   NX.msgs.push({ rol:'user', texto });
@@ -5162,6 +5177,7 @@ async function nxEnviar(texto, extra) {
   const input = document.getElementById('nxInput'), send = document.getElementById('nxSend');
   if (send) send.disabled = true;
   try {
+    await carga;
     const r = await fetchTimeout(`${API_URL}/nexus/chat`, 60000, { method:'POST', headers:nxHeaders(), body: JSON.stringify({ mensaje:texto, historial:historialInv, contexto:{ ...nxContexto(), ...(extra || {}) } }) });
     const d = await r.json().catch(() => ({}));
     if (d.cuota) nxPintarCuota(d.cuota);
@@ -5265,6 +5281,15 @@ function nxEjecutar(a) {
   // Teclado virtual: el panel termina donde empieza el teclado, así el compositor no queda tapado
   const vv = window.visualViewport;
   if (vv) { const kb = () => panel.style.setProperty('--nx-kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
+  // Modal (móvil o expandido): Tab y Mayús+Tab dan la vuelta dentro del panel. La ventana flotante de escritorio no es modal.
+  panel.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || !nxOpen || !nxEsModal()) return;
+    const f = [...panel.querySelectorAll('button, textarea, a[href], input, [tabindex]')].filter(x => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length);
+    if (!f.length) return;
+    const fuera = !panel.contains(document.activeElement);
+    if (e.shiftKey ? fuera || document.activeElement === f[0] : fuera || document.activeElement === f[f.length - 1]) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+  });
+  matchMedia('(min-width:900px)').addEventListener('change', nxMarcarModal);
   // Tocar fuera de la hoja (zona oscurecida) la cierra
   panel.addEventListener('click', e => { if (e.target === panel && !nxExpanded && e.clientY < panel.getBoundingClientRect().top) nxClose(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nxOpen) nxClose(); });

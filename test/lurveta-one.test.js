@@ -1,6 +1,9 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),cp0=require('node:child_process');
 const routes=["index.html","login.html","public/biblioteca.html","public/blog.html","public/blogs-guia.html","public/live.html","public/chats.html","public/perfil-publico.html","public/puente.html","public/politica-privacidad.html","public/terminos_condiciones.html","public/offline.html","404.html","admin/index.html"];
-for(const route of routes){const s=fs.readFileSync(route,'utf8');assert.match(s,/data-lv-page=/,route);assert.match(s,/lurveta-one\.css\?v=1/,route);assert.match(s,/lurveta-one\.js\?v=1/,route)}
+for(const route of routes){const s=fs.readFileSync(route,'utf8');assert.match(s,/data-lv-page=/,route);assert.match(s,/lurveta-one\.css\?v=3"/,route);assert.match(s,/lurveta-one\.js\?v=2"/,route)}
+// Una sola versión vigente en todo el sitio: una página con otra ?v= serviría la hoja antigua desde la caché.
+const todas=cp0.execFileSync('git',['ls-files','*.html'],{encoding:'utf8'}).trim().split('\n').filter(f=>!/^(plugins|games|marketing|apps)\//.test(f));
+for(const f of todas){const v=fs.readFileSync(f,'utf8').match(/lurveta-one\.(?:css|js)\?v=\d+/g)||[];for(const x of v)assert.ok(x==='lurveta-one.css?v=3'||x==='lurveta-one.js?v=2',f+': '+x)}
 const css=fs.readFileSync('public/lurveta-one.css','utf8');assert.match(css,/#71edba/);assert.match(css,/data-modo="claro"/);assert.match(css,/prefers-reduced-motion/);
 let pref='claro';const events={};const html={dataset:{}};const meta={};
 const win={addEventListener:(k,f)=>{events[k]=f},dispatchEvent:e=>events[e.type]?.(e)};

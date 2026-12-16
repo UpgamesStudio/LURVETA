@@ -27,6 +27,8 @@ No hizo falta ninguna migración.
 - Móvil: pantalla completa bajo la cabecera real de Lurveta (`--nx-top`) y por encima del teclado (`--nx-kb`, vía `visualViewport`). Escritorio: ventana flotante; expandida centra el contenido.
 - El núcleo se pausa con el panel cerrado y no se anima con `prefers-reduced-motion`.
 - Al cerrar, el foco vuelve al control que abrió el panel.
+- Es modal (`aria-modal="true"`, el foco no sale del panel) en móvil y expandido; la ventana flotante de escritorio no lo es.
+- Enviar y «Nuevo chat» esperan a que termine la carga del historial; «Nuevo chat» solo vacía la conversación si el servidor confirmó el borrado.
 
 ## Pendiente (decisión del propietario)
 
