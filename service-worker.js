@@ -63,7 +63,7 @@ const PRECACHE_URLS = [
     '/public/offline.html',
     '/public/biblioteca.html',   // entrada a la biblioteca sin conexión
     '/public/lurveta-cards.css',
-    '/public/lurveta-liquid.css?v=2',
+    '/public/lurveta-liquid.css?v=3',
     '/public/lurveta-liquid.js?v=3',
     '/public/lurveta-login.css',
     '/public/lurveta-consistency.css?v=8',

@@ -481,6 +481,8 @@ function registrar(app, server, deps) {
                 logger.warn(`[moderacion] live ${l._id} de @${req.usuario} cerrado: ${v.motivo}`);
                 return ok(res, { revisado: true, cerrado: true });
             }
+            // v === null: el fotograma NO se analizó (IA no disponible). Se dice tal cual; el siguiente fotograma lo reintenta.
+            if (!v) logger.warn(`[moderacion] live ${l._id}: fotograma sin analizar (visión no disponible)`);
             ok(res, { revisado: !!v });
         } catch (e) { logger.warn(`[live] muestra: ${e.message}`); ok(res, { revisado: false }); }
     });

@@ -54,6 +54,14 @@ Pendiente del propietario: la versión legal (`modulos/versionLegal.js`) no se s
 
 **Interfaz.** En móvil Nexa ocupa toda la pantalla (se ocultan cabecera, barra inferior y flotantes; al cerrar se restauran junto con el desplazamiento). El diálogo de acceso (`ugPedirSesion`) usaba la clase `.ugl`, que `lurveta-legal.css` deja invisible: ahora es `.ugs-caja`, con foco atrapado, Escape y retorno del foco. Las conversaciones se aíslan por sesión (`nxAislar`): una respuesta tardía de otra cuenta se descarta.
 
+## Corrección del PR #84 (auditoría)
+
+- **Moderación de imágenes.** La cadena de visión vive en `modulos/nexus/llm.js` (`NEXA_MODELOS_VISION`, hoy `qwen/qwen3.8-27b`, el único del proveedor que acepta imágenes) y, si los configurados dejan de existir, se usan los que el proveedor anuncie **con entrada de imagen**. Cuando una imagen no se puede analizar (proveedor caído, sin cupo) no se da por revisada: va a `moderacion_pendientes`, se reintenta cada 5 minutos y, tras 12 intentos, queda para revisión manual (Admin → Moderación → «Pendiente de revisión»). Las políticas no cambian.
+- **Sesiones.** Cada operación de Nexa en el navegador (historial, cuota, envío, borrado, perfil) queda atada a la sesión que la inició (`nxSesion`/`nxFetch`/`nxViva` en `public/js/12-nexus.js`): usa siempre el token con el que empezó y, si la cuenta cambió, la respuesta se descarta y la petición se cancela. Al cambiar de cuenta se limpian conversación, borrador, cuota y estados de carga.
+- **Economía.** `modulos/nexus/conocimiento.js` lee porcentajes, paquetes, precios y límites del código que cobra y reparte (`reparto`, `live`, `extras`, `tienda`, `upcoins`). `h23()` separa lo vigente de lo anunciado: hasta el 15 de enero de 2027 Nexa dice «cambio anunciado que hoy todavía no rige»; desde ese día, «regla vigente», sin tocar código.
+- **Registros.** Del proveedor solo se guarda tipo de fallo, modelo, HTTP y un código corto validado (`codigoSeguro`); nunca el cuerpo del error. Una línea por tipo y modelo cada 5 minutos como máximo.
+- **Capacidad.** Cupo por modelo según las cabeceras del proveedor (reparto entre modelos, espera corta si cabe en el plazo, respaldo inmediato si no), cola por orden de llegada con `NEXA_CONCURRENCIA` (8) peticiones simultáneas, `Retry-After` respetado y sin cadenas de reintentos. Gratis y Premium esperan igual.
+
 ## Pruebas
 
 `node test/real/nexa.js` (navegador real, API simulada; `CAPTURAS=dir` guarda capturas). Corre en `.github/workflows/pruebas-reales.yml`.

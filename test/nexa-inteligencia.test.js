@@ -174,6 +174,21 @@ async function evaluar(titulo, cerebro, { premium = false, esperaLimitada, pausa
         nota(PLANES.every(p => k.premium.includes(String(p.usd).replace('.', ','))), 'los precios de Premium salen de la tienda, no de un texto copiado');
         nota(/futuro/i.test(k.shield) && /no (est[aá] disponible|tiene precios)/i.test(k.shield), 'Shield Cloud consta como proyecto futuro, sin precios');
         nota(k.academy.includes(String(require('../modulos/academy/acceso').PRECIO_UC)), 'el precio del curso de Academy sale de su configuración');
+        // Economía: lo que Nexa afirma tiene que salir del código que cobra y reparte (hallazgo 4 de la auditoría del PR #84)
+        const R = require('../modulos/reparto'), L = require('../modulos/live'), X = require('../modulos/extras'), UC = require('../modulos/upcoins'), pc = n => Math.round(n * 100) + '%';
+        nota(!/70\s?%|25\s?%/.test(k.economia + k.usos_upcoins + k.live) && k.economia.includes(pc(R.TOPE_CREADOR)) && k.usos_upcoins.split(pc(R.REGALO_CREADOR)).length === 3, 'regalos, Super Chat y apoyos: el porcentaje del creador es el de modulos/reparto.js (antes decía 25 % en apoyos y «mínimo 70 %» para Lurveta)');
+        nota(L.PAQUETES.every(p => k.pagos.includes(p.usd.toFixed(2).replace('.', ','))) && !/1,29/.test(k.pagos), 'los paquetes de UpCoins son los que vende el backend (antes anunciaba uno de 50 UC que no existe)');
+        nota(!/\+10\s?%/.test(k.premium) && /uso justo/.test(k.premium), 'Premium: el extra por paquete es el que de verdad se entrega y «sin cupo» aclara el uso justo');
+        nota(/ya no se venden/.test(k.usos_upcoins) && k.usos_upcoins.includes(X.COSMETICOS.filter(c => c.precio > 0).length + ' artículos'), 'estilo del perfil: cuenta los artículos reales y no ofrece los diseños de tarjeta retirados');
+        nota(/100 seguidores reales/.test(k.verificacion) && !/la otorga el equipo/.test(k.verificacion), 'la verificación se explica como funciona: automática por seguidores reales');
+        nota(/pendientes de conciliar/.test(k.economia) && /categoría Video/.test(k.retiros), 'explica la conciliación de la publicidad y el requisito real de publicación para retirar');
+        // H23: hoy no rige → «anunciado»; el día de la vigencia el mismo código pasa a «vigente» sin tocar nada
+        const antes = K.h23(UC.h23Desde({}) - 1), despues = K.h23(UC.h23Desde({}));
+        nota(!antes.vigente && /TODAVÍA NO RIGE/.test(antes.nota) && /15 de enero de 2027/.test(antes.nota) && despues.vigente && /VIGENTE HOY/.test(despues.nota) && !/NO RIGE/.test(despues.nota), 'H23: distingue la regla anunciada (antes del 15 de enero de 2027) de la vigente (desde ese día)');
+        nota(['economia', 'retiros', 'live', 'comunidad'].every(t => k[t].includes(K.h23().nota.trim())), 'los cuatro temas que hablan de retirar llevan la misma nota de vigencia');
+        { const c2 = { usuario: 'tester', salida: { items: new Map(), acciones: [] } }, d = deps(); let filtro; d.Juego.countDocuments = async f => (filtro = f, 0);
+          const m = await require('../modulos/nexus/herramientas').crear(d, c2).ejecutores.mi_cuenta();
+          nota(filtro?.category?.$ne === 'Video' && m.puede_retirar === false && m.le_falta.some(x => /categoría Video/.test(x)) && m.metodo_cobro_configurado === true && 'upcoins_publicidad_pendientes_de_conciliar' in m, 'mi_cuenta aplica el mismo requisito de publicación que el retiro real y no llama «PayPal» a cualquier método'); }
         const H = require('../modulos/nexus/herramientas'), def = H.DEFINICIONES.find(d => d.function.name === 'reglas_upgames');
         nota(JSON.stringify(def.function.parameters.properties.tema.enum) === JSON.stringify(K.TEMAS), 'la herramienta ofrece exactamente los temas del conocimiento');
         const c = { usuario: null, salida: { items: new Map(), acciones: [] } }, { ejecutores: e } = H.crear(deps(), c);

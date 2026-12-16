@@ -41,12 +41,13 @@ document.querySelectorAll('.chip').forEach(chip => {
 
 // Reordena el inicio según los gustos aprendidos (los 3 primeros se quedan fijos)
 async function nexusCargarPerfil() {
-  if (!nxToken()) return;
+  const s = nxSesion();   // ligado a la sesión: los gustos de una cuenta no reordenan el inicio de otra
+  if (!s.token) return;
   try {
-    const r = await fetchTimeout(`${API_URL}/nexus/perfil`, 8000, { headers: nxHeaders() });
+    const r = await nxFetch(s, '/nexus/perfil', 8000);
     if (!r.ok) return;
     const perfil = await r.json();
-    if (perfil?.categorias?.length) nexusAplicarPerfil(perfil);
+    if (nxViva(s) && perfil?.categorias?.length) nexusAplicarPerfil(perfil);
   } catch(_) {}
 }
 

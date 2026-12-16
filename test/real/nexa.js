@@ -33,13 +33,14 @@ async function abrir(b, web, vp, o = {}) {
     if (iconos && /\/dist\/ionicons\/svg\//.test(ruta)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });
     if (api === null) return propio || iconos ? r.continue() : r.abort();
     if (q.method() === 'OPTIONS') return j({}, 204);
+    const tok = (q.headers().authorization || '').replace(/^Bearer /, ''); (visto.reqs ||= []).push({ m: q.method(), api, cuenta: tok[0] || '' });   // cuenta: primera letra del token de prueba
     const cuota = { premium: op.premium, restantesHoy: 8 - visto.chat.length, gratisDia: 10, creditos: 0 };
-    if (api.startsWith('/nexus/cuota')) return j({ ok: true, ...cuota });
+    if (api.startsWith('/nexus/cuota')) return setTimeout(() => j({ ok: true, ...cuota, ...(op.cuotaDe ? op.cuotaDe(tok[0]) : {}) }), op.cuotaMs || 0);
     if (api.startsWith('/nexus/historial')) {
-      if (q.method() === 'DELETE') { visto.borrados++; return setTimeout(() => op.borrarFalla ? j({ ok: false }, 500) : j({ ok: true }), op.borrarMs || 0); }
+      if (q.method() === 'DELETE') { visto.borrados++; (visto.borradosDe ||= []).push(tok[0]); return setTimeout(() => op.borrarFalla ? j({ ok: false }, 500) : j({ ok: true }), op.borrarMs || 0); }
       visto.hist = (visto.hist || 0) + 1;
       if (visto.hist <= (op.historialFalla || 0)) return j({ ok: false }, 500);
-      return setTimeout(() => j({ ok: true, historial: op.historial || [] }), op.historialMs || 0);
+      return setTimeout(() => j({ ok: true, historial: op.historialDe ? op.historialDe(tok[0]) : op.historial || [] }), op.historialMs || 0);
     }
     if (api.startsWith('/nexus/chat')) {
       visto.chat.push(JSON.parse(q.postData() || '{}'));
@@ -210,6 +211,91 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     }
   }
 
+  C.seccion('Concurrencia: cambio de cuenta durante GET, POST y DELETE (respuestas retrasadas)');
+  {
+    // Tokens de prueba: la cuenta A es 'xxxx…' (la que deja abrir()) y la B 'yyyy…'. El servidor simulado guarda un historial por cuenta.
+    const hist = { x: [{ rol: 'user', texto: 'secreto de A' }, { rol: 'assistant', texto: 'respuesta privada de A' }], y: [{ rol: 'user', texto: 'pregunta de B' }, { rol: 'assistant', texto: 'respuesta de B' }] };
+    const aB = p => p.evaluate(() => { localStorage.setItem('token', 'y'.repeat(40)); localStorage.setItem('user_admin', 'cuentaB'); });   // cambia la cuenta sin avisar a Nexa
+    const texto = p => p.evaluate(() => document.getElementById('nxMsgs').innerText);
+    const estado = p => p.evaluate(() => ({ enviando: NX.enviando, borrando: !!NX.borrando, nuevo: document.getElementById('nxNuevo').disabled, send: document.getElementById('nxSend').disabled, borrador: document.getElementById('nxInput').value, msgs: NX.msgs.length }));
+    const de = (visto, m, api, c) => visto.reqs.filter(r => r.m === m && r.api.startsWith(api) && r.cuenta === c).length;
+
+    // GET: el historial de A llega cuando la cuenta ya es B
+    let { ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { historialDe: c => hist[c], historialMs: 1200 });
+    await p.evaluate(() => nxToggle()); await espera(300);
+    await aB(p); await p.evaluate(() => { nxClose(); nxToggle(); });
+    await espera(2800);
+    let t = await texto(p);
+    C.prueba('GET: el historial de la cuenta anterior, al llegar tarde, no se muestra en la nueva', !/de A/.test(t) && /pregunta de B/.test(t) && /respuesta de B/.test(t), t.slice(0, 160));
+    C.prueba('GET: cada historial se pidió con las credenciales de su cuenta', de(visto, 'GET', '/nexus/historial', 'x') === 1 && de(visto, 'GET', '/nexus/historial', 'y') === 1, JSON.stringify(visto.reqs.filter(r => r.api.startsWith('/nexus/historial'))));
+    await ctx.close();
+
+    // DELETE (la carrera de la auditoría): A pulsa «Nuevo chat» mientras carga su historial; antes de que llegue, la cuenta pasa a ser B
+    ({ ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { historialDe: c => hist[c], historialMs: 1200 }));
+    await p.evaluate(() => nxToggle()); await espera(250);
+    await p.evaluate(() => { nxNuevaConversacion(); });   // queda esperando el historial de A
+    await espera(150); await aB(p);                        // cambia la cuenta; nadie avisa a Nexa
+    await espera(2200);
+    C.prueba('DELETE: la operación iniciada en A no borra nada con las credenciales de B (ni se envía ya)', !(visto.borradosDe || []).includes('y') && visto.borrados === 0, JSON.stringify(visto.borradosDe || []));
+    await p.evaluate(() => { nxClose(); nxToggle(); }); await espera(2000);
+    t = await texto(p); let e = await estado(p);
+    C.prueba('DELETE: la conversación de B sigue intacta y sus controles no quedan bloqueados por la operación de A', /pregunta de B/.test(t) && !/de A/.test(t) && !e.borrando && !e.nuevo && !e.send, JSON.stringify(e));
+    await p.locator('#nxPanel .nx-nuevo').click(); await espera(1800);
+    C.prueba('DELETE: «Nuevo chat» de B borra solo lo de B', JSON.stringify(visto.borradosDe) === '["y"]' && await p.evaluate(() => NX.msgs.length === 0), JSON.stringify(visto.borradosDe));
+    await ctx.close();
+
+    // DELETE en vuelo: la respuesta del borrado de A llega cuando B ya tiene su conversación en pantalla
+    ({ ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { historialDe: c => hist[c], borrarMs: 1500 }));
+    await p.evaluate(() => nxToggle()); await espera(700);
+    await p.locator('#nxPanel .nx-nuevo').click(); await espera(250);   // DELETE de A enviado, sin responder aún
+    await aB(p); await p.evaluate(() => { nxClose(); nxToggle(); }); await espera(600);
+    const antes = await estado(p);
+    await espera(1600);                                                  // ya respondió el DELETE de A
+    t = await texto(p); e = await estado(p);
+    C.prueba('DELETE en vuelo: su respuesta tardía no vacía ni bloquea la conversación de B', JSON.stringify(visto.borradosDe) === '["x"]' && /pregunta de B/.test(t) && e.msgs === 2 && !antes.nuevo && !e.nuevo && !e.borrando, JSON.stringify({ antes, e, b: visto.borradosDe }));
+    await ctx.close();
+
+    // POST: B escribe y envía mientras la respuesta de A sigue en camino
+    ({ ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { historialDe: c => (c === 'x' ? hist.x : []), chatMs: 1500, cuotaDe: c => ({ restantesHoy: c === 'x' ? 3 : 9 }),
+      chat: n => [200, { ok: true, texto: n === 1 ? 'RESPUESTA PRIVADA para A' : 'respuesta para B', items: [], acciones: [] }] }));
+    await p.evaluate(() => nxToggle()); await espera(700);
+    await p.fill('#nxInput', 'consulta privada de A'); await p.press('#nxInput', 'Enter'); await espera(200);
+    await p.fill('#nxInput', 'borrador de A sin enviar');
+    await aB(p); await p.evaluate(() => { nxClose(); nxToggle(); }); await espera(500);
+    e = await estado(p);
+    C.prueba('POST: al cambiar de cuenta se limpian el borrador, los mensajes y el estado de envío', e.borrador === '' && !e.enviando && !e.send && e.msgs === 0, JSON.stringify(e));
+    await p.fill('#nxInput', 'hola soy B'); await p.press('#nxInput', 'Enter'); await espera(400);
+    const durante = await estado(p);                                     // B enviando; la respuesta de A aún no llegó
+    await espera(900);                                                   // llega (o se cancela) la respuesta de A: el envío de B sigue en curso
+    const medio = await estado(p);
+    await espera(1800);
+    t = await texto(p); e = await estado(p);
+    C.prueba('POST: la respuesta tardía de A no aparece en B ni termina el envío de B antes de tiempo', !/PRIVADA|de A/.test(t) && durante.enviando && medio.enviando && medio.send && /respuesta para B/.test(t) && !e.enviando && !e.send, JSON.stringify({ durante, medio, e, t: t.slice(0, 120) }));
+    const posts = visto.reqs.filter(r => r.m === 'POST' && r.api.startsWith('/nexus/chat')).map(r => r.cuenta).join('');
+    C.prueba('POST: cada mensaje viajó con las credenciales de quien lo escribió', posts === 'xy' && visto.chat[0].mensaje === 'consulta privada de A' && visto.chat[1].mensaje === 'hola soy B', posts);
+    const cuotaB = await p.locator('#nxCuota').innerText();
+    C.prueba('cuota: se muestra la de la cuenta actual, no la de A (3 restantes)', /^6 de 10 mensajes gratis hoy/.test(cuotaB) && !/^3 de/.test(cuotaB), cuotaB);
+    await ctx.close();
+
+    // Cuota retrasada: la de A llega cuando ya es B
+    ({ ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { cuotaMs: 1200, cuotaDe: c => (c === 'x' ? { premium: true } : { premium: false }) }));
+    await p.evaluate(() => nxToggle()); await espera(200);
+    await aB(p); await p.evaluate(() => { nxClose(); nxToggle(); }); await espera(2600);
+    const cuota = await p.evaluate(() => { const e = document.getElementById('nxCuota'); return { premium: e.classList.contains('prem'), t: e.innerText }; });
+    C.prueba('cuota: la respuesta tardía de A (Premium) no se pinta en la cuenta B (gratis)', !cuota.premium && /mensajes gratis hoy/.test(cuota.t) && de(visto, 'GET', '/nexus/cuota', 'x') === 1 && de(visto, 'GET', '/nexus/cuota', 'y') === 1, JSON.stringify(cuota));
+    await ctx.close();
+
+    // Cierre de sesión con una respuesta en camino
+    ({ ctx, p, visto } = await abrir(b, web, { width: 390, height: 844 }, { chatMs: 1200, chat: () => [200, { ok: true, texto: 'RESPUESTA PRIVADA', items: [], acciones: [] }] }));
+    await p.evaluate(() => nxToggle()); await espera(600);
+    await p.fill('#nxInput', 'dato privado'); await p.press('#nxInput', 'Enter'); await espera(250);
+    await p.evaluate(() => { localStorage.removeItem('token'); localStorage.removeItem('user_admin'); nxAislar(); nxPintar(); });
+    await espera(1800);
+    t = await texto(p);
+    C.prueba('cerrar sesión con una respuesta en camino: no queda nada de la cuenta ni en pantalla ni en el historial de invitado', !/privad/i.test(t) && await p.evaluate(() => NX.msgs.length === 0 && !/privad/i.test(localStorage.getItem('nx_hist_inv') || '')), t.slice(0, 100));
+    await ctx.close();
+  }
+
   C.seccion('Perfil sin sesión (invitado)');
   for (const [w, h] of [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1280, 800], [1440, 900]]) for (const modo of w === 390 || w === 1440 ? ['oscuro', 'claro'] : ['oscuro']) {
     const { ctx, p } = await abrir(b, web, { width: w, height: h }, { sesion: false, modo });
@@ -221,7 +307,7 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
       return { visible: R(g).height > 0, n: bs.length, pisa, fuera: rs.filter(r => r.left < -1 || r.right > innerWidth + 1).length, bajos: rs.filter(r => r.height < 44).length, desborde: document.documentElement.scrollWidth - innerWidth,
         pegados: hueco.filter(d => d < 8).length, extra: ex.length, parejos: ex.length === 2 && Math.abs(ex[0].height - ex[1].height) <= 1 && Math.abs(ex[0].width - ex[1].width) <= 1, textos: bs.map(e => e.textContent.trim().slice(0, 22)) }; });
     C.prueba(`perfil invitado ${w}×${h} ${modo}: acciones ordenadas, sin solaparse, separadas, tocables y sin desborde`, m.visible && m.n >= 4 && !m.pisa && !m.fuera && !m.bajos && !m.pegados && m.desborde <= 1 && m.extra === 2 && m.parejos, JSON.stringify(m));
-    if (CAPT && (w === 390 || w === 1440 || w === 320)) await p.screenshot({ path: path.join(CAPT, `perfil-invitado-${w}-${modo}.png`), fullPage: false });
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, `perfil-invitado-${w}-${modo}.png`), fullPage: false });
     await ctx.close();
   }
 
@@ -318,8 +404,12 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     if (CAPT) await p.screenshot({ path: path.join(CAPT, `nexa-bienvenida-móvil-${modo}.png`) });
     errores.push(...err); await ctx.close();
   }
-  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1440, 900]]) {
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1280, 800], [1440, 900]]) {
     const { ctx, p } = await abrir(b, web, { width: w, height: h });
+    { // en escritorio la barra quedaba a media pantalla y en columna: dos hojas de estilo se pisaban (ya pasaba en producción)
+      const nv = await p.evaluate(() => { const e = document.getElementById('bottom-nav'), r = e.getBoundingClientRect(), ts = [...e.querySelectorAll('.nav-tab')].map(t => t.getBoundingClientRect());
+        return { fila: getComputedStyle(e).flexDirection === 'row', abajo: Math.round(innerHeight - r.bottom), dentro: ts.every(t => t.top >= r.top - 1 && t.bottom <= r.bottom + 1 && t.left >= r.left - 1 && t.right <= r.right + 1) }; });
+      C.prueba(`${w}×${h}: la barra de navegación está abajo, en fila y con sus pestañas dentro`, nv.fila && nv.abajo >= 0 && nv.abajo <= 40 && nv.dentro, JSON.stringify(nv)); }
     await p.evaluate(() => nxToggle()); await espera(800);
     const m = await p.evaluate(() => { const P = document.getElementById('nxPanel'), ok = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1; };
       const ctr = [...P.querySelectorAll('.nx-hdr > *, .nx-sug, #nxInput, #nxSend, .nx-hola h3, .nx-hola p')].filter(e => !(innerWidth < 900 && e.id === 'nxExpBtn'));   // en móvil no hay «expandir»: ya es pantalla completa
@@ -336,8 +426,10 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
       // Teclado virtual: Chromium sin interfaz no lo muestra; se simula encogiendo visualViewport como hace el sistema.
       const kb = await p.evaluate(() => { const vv = window.visualViewport; Object.defineProperty(vv, 'height', { configurable: true, get: () => innerHeight - 320 }); vv.dispatchEvent(new Event('resize'));
         const f = document.getElementById('nxForm').getBoundingClientRect(), c = document.getElementById('nxCuota').getBoundingClientRect(); return { form: f.bottom, cuota: c.bottom, limite: innerHeight - 320, cab: document.querySelector('#nxPanel .nx-hdr').getBoundingClientRect().height }; });
+      if (CAPT) await p.screenshot({ path: path.join(CAPT, 'nexa-teclado-simulado-390.png') });
       C.prueba('teclado virtual (simulado): compositor y cabecera quedan por encima del teclado', kb.form <= kb.limite && kb.cuota <= kb.limite + 1 && kb.cab > 40, JSON.stringify(kb));
     }
+    if (CAPT && w === 430) { await p.evaluate(() => nxToggle()); await espera(600); await p.screenshot({ path: path.join(CAPT, 'biblioteca-tras-cerrar-nexa-430.png') }); }
     await ctx.close();
   }
   {

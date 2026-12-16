@@ -5,6 +5,7 @@
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
 module.exports = function stories({ CeroTolerancia, Story, Usuario, app, imagenes, logger, verificarToken }) {
+    CeroTolerancia.alOcultar?.('historia', ref => Story.deleteOne({ _id: ref }));   // para re-analizar lo que quedó pendiente
 app.post('/stories/crear', verificarToken, async (req, res) => {
     try {
         const { imagen, texto } = req.body;
@@ -18,7 +19,7 @@ app.post('/stories/crear', verificarToken, async (req, res) => {
         }
         const story = new Story({ usuario: req.usuario, imagen: imgUrl, texto: texto?.trim() || '' });
         await story.save();
-        CeroTolerancia.vigilarImagen({ imagen: imgUrl, usuario: req.usuario, donde: 'historia', ref: String(story._id), texto: story.texto, req, ocultar: () => Story.deleteOne({ _id: story._id }) });
+        CeroTolerancia.vigilarImagen({ imagen: imgUrl, usuario: req.usuario, donde: 'historia', ref: String(story._id), texto: story.texto, req, clave: 'historia', ocultar: () => Story.deleteOne({ _id: story._id }) });
         res.json({ success: true, story: { id: story._id, usuario: story.usuario, imagen: story.imagen, texto: story.texto, fecha: story.fecha } });
     } catch (err) {
         logger.error(`Error creando story: ${err.message}`);

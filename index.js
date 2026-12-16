@@ -82,38 +82,11 @@ const ContenidoLegal  = require('./modulos/contenidoLegal');
 const Moderacion      = require('./modulos/moderacion');
 const CeroTolerancia  = require('./modulos/ceroTolerancia');
 
-/**
- * Moderación de una publicación en segundo plano: texto (IA) + portada (visión).
- * Contenido sexual, odio o acoso con confianza alta → se rechaza sola y se avisa al autor.
- */
-async function moderarPublicacion(id) {
-    try {
-        const j = await Juego.findById(id).select('title description image images category usuario status').lean();
-        if (!j || j.status === 'rechazado') return;
-        const textoV = await Moderacion.ia(`${j.title}\n${j.description || ''}`, 'publicacion');
-        let motivo = null, fuente = 'NEXUS', categoria = textoV?.categoria;
-        if (Moderacion.debeQuitar(textoV) && ['sexual', 'odio', 'acoso'].includes(textoV.categoria)) motivo = Moderacion.MENSAJE[textoV.categoria];
-        if (!motivo) {
-            for (const img of [j.image, ...(j.images || [])].filter(u => /^https:\/\//.test(u || '') && !/\.(mp4|webm|mov|m4v|avi|3gp|3g2|mkv|ogv|mpe?g|wmv|flv)(\?|$)|\/video\/upload\//i.test(u)).slice(0, 2)) {
-                const url = img.replace('/upload/', '/upload/w_640,q_auto,f_jpg/');
-                const c = await CeroTolerancia.revisarImagen(url).catch(() => null);   // menores, zoofilia, abuso, gore real
-                if (c && c.categoria !== 'ok' && c.confianza >= CeroTolerancia.UMBRAL_IMAGEN) {
-                    motivo = Moderacion.MENSAJE[c.categoria]; fuente = 'Nexus visión'; categoria = c.categoria;
-                    CeroTolerancia.incidente({ usuario: j.usuario, categoria: c.categoria, motivo: c.motivo, fuente: `Nexus visión (${c.modelo || 'IA'})`, confianza: c.confianza, donde: 'publicacion', ref: id, texto: j.title, imagen: img, restringir: c.confianza >= CeroTolerancia.UMBRAL_RESTRINGIR });
-                    break;
-                }
-                const v = await Moderacion.imagen(url);
-                if (v?.sexual && v.confianza >= 0.75) { motivo = 'su imagen tiene contenido sexual'; fuente = 'Nexus visión'; categoria = 'sexual'; break; }
-            }
-        }
-        if (!motivo) return;
-        await Juego.updateOne({ _id: id }, { $set: { status: 'rechazado', motivoRechazo: `Moderación automática: ${motivo}` } });
-        crearNotif({ destinatario: j.usuario, tipo: 'sistema', emisor: 'Lurveta', itemId: String(id), itemTitle: 'Revisión', itemImage: '', mensaje: `🚫 Quitamos "${String(j.title).slice(0, 60)}" porque ${motivo}. Revisa las normas de la comunidad.` });
-        Moderacion.registrar({ tipo: 'publicacion', usuario: j.usuario, categoria, motivo, fuente, texto: j.title, ref: id, accion: 'rechazada', sinIncidente: fuente === 'Nexus visión' });
-        recommendations.invalidateTrending?.();
-        logger.warn(`[moderacion] publicación ${id} de @${j.usuario} rechazada: ${motivo}`);
-    } catch (e) { logger.warn(`[moderacion] publicación ${id}: ${e.message}`); }
-}
+// Moderación de una publicación (texto + portada): la lógica vive en modulos/moderacion.js (publicacion)
+const moderarPublicacion = id => Moderacion.publicacion(id, { Juego, crearNotif, invalidar: () => recommendations.invalidateTrending?.(), logger });
+Moderacion.alReintentar('publicacion', d => moderarPublicacion(d.ref));
+// Lo que quedó sin analizar se reintenta cada 5 minutos, de poco en poco (no compite con el uso normal de la IA)
+setInterval(() => Moderacion.reintentarPendientes(8).then(r => { if (r.revisados) logger.info(`[moderacion] re-analizados ${r.revisados} pendientes`); }).catch(() => {}), 5 * 60e3).unref();
 const Extras          = require('./modulos/extras');     // usos extra de los UpCoins y misiones
 const UCmod           = require('./modulos/upcoins');
 const searchModule    = require('./modulos/search');

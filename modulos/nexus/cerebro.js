@@ -102,29 +102,46 @@ async function responder(p, deps) {
     const ctx = { usuario: p.usuario || null, gustos: p.gustos, salida };
     const { ejecutores, vistos } = H.crear(deps, ctx);
     const usadas = [];
-    const previos = (p.historial || []).filter(h => h?.texto && ['user', 'assistant'].includes(h.rol)).slice(-10);
+    const previos = (p.historial || []).filter(h => h?.texto && ['user', 'assistant'].includes(h.rol)).slice(-8);
     const intento = clasificar(p.mensaje, previos);
 
     const mensajes = [{ role: 'system', content: sistema({ ...p, intencion: intento.intencion }) }];
     // Las respuestas guardadas antes del cambio de nombre no deben enseñarle al modelo a llamarse de otra forma
-    for (const h of previos) mensajes.push({ role: h.rol, content: String(h.texto).slice(0, 1200).replace(h.rol === 'assistant' ? /\bNEXUS\b|\bNexus\b/g : /$^/, 'Nexa') });
+    for (const h of previos) mensajes.push({ role: h.rol, content: String(h.texto).slice(0, h.rol === 'assistant' ? 600 : 800).replace(h.rol === 'assistant' ? /\bNEXUS\b|\bNexus\b/g : /$^/, 'Nexa') });
     mensajes.push({ role: 'user', content: String(p.mensaje).slice(0, 1500) });
 
     let texto = '', fuente = null, motivo = llm.disponible() ? 'sin_respuesta' : 'sin_clave';
-    // Quien quiere aprender recibe SIEMPRE los cursos reales: se consultan aquí (catálogo en caché) en vez de
-    // confiar en que el modelo decida llamar a la herramienta. Ahorra una ronda y evita cursos inventados.
+    // Lo que la intención deja claro se consulta AQUÍ, antes de llamar al modelo (son lecturas baratas y con caché):
+    // el modelo recibe el dato oficial ya en la primera vuelta. Ahorra una ronda entera (tokens y segundos), evita que
+    // decida no consultar y conteste de memoria, y con menos rondas cabe más gente en el cupo del proveedor.
     let cursos = null;
-    if (intento.intencion === 'educativa' && llm.disponible()) {
-        try { cursos = await ejecutores.academy_cursos({ tema: intento.aprender || '' }); usadas.push('academy_cursos'); } catch (_) {}
-        if (cursos && !cursos.error) mensajes.push({ role: 'system', content: `Cursos reales de Lurveta Academy (ya consultados; no existen otros, no inventes ni sugieras temas que no estén aquí como si Lurveta los enseñara): ${recorte(cursos)}. El botón para abrir Academy se añade solo: no escribas enlaces ni nombres de herramientas.` });
+    const seguro = !intento.heredada && intento.confianza >= 4;
+    if (llm.disponible()) {
+        const dato = async (nombre, args, intro) => {
+            try { const r = await ejecutores[nombre](args); if (r && !r.error) { usadas.push(nombre); mensajes.push({ role: 'system', content: `${intro}: ${recorte(r.texto || r)}` }); return r; } } catch (_) {}
+            return null;
+        };
+        if (intento.intencion === 'educativa') cursos = await dato('academy_cursos', { tema: intento.aprender || '' }, 'Cursos reales de Lurveta Academy (ya consultados; no existen otros, no inventes ni sugieras temas que no estén aquí como si Lurveta los enseñara). El botón para abrir Academy se añade solo: no escribas enlaces ni nombres de herramientas. Datos');
+        else if (intento.tema && seguro) await dato('reglas_upgames', { tema: intento.tema }, `Información oficial vigente de Lurveta sobre «${intento.tema}» (ya consultada; responde con ella, sin añadir cifras ni condiciones que no estén aquí)`);
+        if (intento.intencion === 'mi_cuenta' && seguro && ctx.usuario) await dato('mi_cuenta', {}, 'Datos de la cuenta de quien pregunta (ya consultados; solo suyos)');
     }
+    // Herramientas según la intención: con la intención clara no se mandan las definiciones que no vienen al caso
+    // (son más de la mitad de los tokens de cada vuelta). Ante la duda, todas.
+    const def = n => H.DEFINICIONES.filter(d => n.includes(d.function.name));
+    const BASE = ['reglas_upgames', 'proponer_accion', 'mi_cuenta'];
+    const herramientas = !seguro ? H.DEFINICIONES
+        : intento.intencion === 'educativa' ? def([...BASE, 'academy_cursos'])
+        : intento.tema ? def(BASE)
+        : ['saludo', 'gracias', 'tecnica'].includes(intento.intencion) ? def(BASE)
+        : intento.intencion === 'mi_cuenta' ? def([...BASE, 'mis_publicaciones'])
+        : H.DEFINICIONES;
     if (llm.disponible()) {
         for (let ronda = 0; ronda <= MAX_RONDAS; ronda++) {
             // Premium usa el modelo más potente y respuestas más largas; gratis, el modelo rápido.
             // La última ronda va sin herramientas y con una instrucción expresa: obliga a redactar con lo ya consultado.
             const ultima = ronda === MAX_RONDAS;
             if (ultima) mensajes.push({ role: 'system', content: 'Responde ya al usuario con lo que has consultado. No llames a más herramientas.' });
-            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : H.DEFINICIONES, maxTokens: p.premium ? 1200 : 800, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite });
+            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1200 : 800, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite });
             if (!r) { motivo = Date.now() > limite - 1500 ? 'tiempo' : (llm.estado().ultimoErrorTipo || 'sin_respuesta'); break; }
             fuente = `Nexa · ${r.modelo}`;
             const llamadas = r.mensaje.tool_calls || [];

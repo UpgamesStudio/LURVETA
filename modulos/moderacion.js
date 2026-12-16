@@ -90,20 +90,56 @@ const QUITAR = { sexual: 0.75, odio: 0.8, acoso: 0.8, insulto: 0.85, spam: 0.85 
 const debeQuitar = v => !!v && QUITAR[v.categoria] != null && v.confianza >= QUITAR[v.categoria];
 
 // ── Visión (portadas y fotogramas) ───────────────────────────────────────────
-const MODELOS_VISION = (process.env.NEXUS_VISION_MODELOS || 'meta-llama/llama-4-scout-17b-16e-instruct,meta-llama/llama-4-maverick-17b-128e-instruct').split(',').map(s => s.trim()).filter(Boolean);
+// La cadena de modelos de visión vive en nexus/llm.js (MODELOS_VISION): los anteriores fueron retirados por el proveedor.
 const SISTEMA_VISION = `Eres el moderador de imágenes de Lurveta. Mira la imagen y responde SOLO JSON:
 {"sexual":true|false,"confianza":0.0-1.0,"motivo":"frase corta"}
 "sexual" = desnudez, genitales, actos sexuales, pornografía o poses sexuales explícitas (también dibujos/hentai). Ropa de baño normal, besos o violencia de videojuegos NO son sexuales.`;
-/** img: URL https o data:image/jpeg;base64 → { sexual, confianza, motivo } | null */
+/** img: URL https o data:image/jpeg;base64 → { sexual, confianza, motivo } | null = NO se pudo analizar (no es un «todo bien») */
 async function imagen(img) {
     if (!llm.disponible() || !img) return null;
-    const r = await llm.completar({ modelos: MODELOS_VISION, json: true, temperatura: 0, maxTokens: 100, timeout: 20000, mensajes: [
+    const r = await llm.completar({ vision: true, json: true, temperatura: 0, maxTokens: 300, timeout: 20000, mensajes: [
         { role: 'system', content: SISTEMA_VISION },
         { role: 'user', content: [{ type: 'text', text: '¿Es contenido sexual?' }, { type: 'image_url', image_url: { url: img } }] },
     ] }).catch(() => null);
     const o = llm.parsearJSON(r?.mensaje?.content);
     if (!o || typeof o.sexual !== 'boolean') return null;
     return { sexual: o.sexual, confianza: Math.max(0, Math.min(1, Number(o.confianza) || 0)), motivo: String(o.motivo || '').slice(0, 140), modelo: r.modelo };
+}
+
+// ── Revisión pendiente ───────────────────────────────────────────────────────
+// Si la IA no pudo analizar algo (proveedor caído, modelo retirado, sin cupo), NO se da por bueno: queda anotado
+// aquí, se vuelve a analizar solo cuando el proveedor responde y, mientras tanto, lo ve el equipo en el panel.
+// El contenido no se oculta por no haberse podido analizar: eso castigaría a quien publica cosas legítimas.
+const pend = () => mongoose.connection.collection('moderacion_pendientes');
+let indicePend = false;
+const reanalisis = {};   // tipo → async doc => true si ya quedó analizado (o ya no existe)
+const alReintentar = (tipo, fn) => { reanalisis[tipo] = fn; };
+const MAX_INTENTOS = 12;
+async function pendiente({ tipo, ref, imagen = '', usuario = '', donde = '', texto = '' }) {
+    if (mongoose.connection.readyState !== 1 || !tipo || !ref || /^data:/.test(imagen)) return false;
+    try {
+        if (!indicePend) { indicePend = true; pend().createIndex({ fecha: 1 }, { expireAfterSeconds: 30 * 86400 }).catch(() => {}); pend().createIndex({ tipo: 1, ref: 1, imagen: 1 }, { unique: true }).catch(() => {}); }
+        await pend().updateOne({ tipo, ref: String(ref), imagen: String(imagen).slice(0, 500) }, { $setOnInsert: { fecha: new Date(), usuario, donde: String(donde).slice(0, 120), texto: String(texto).slice(0, 200), intentos: 0 } }, { upsert: true });
+        return true;
+    } catch (_) { return false; }
+}
+/** Vuelve a analizar lo pendiente (lo más antiguo primero). Si el proveedor sigue sin responder, se detiene. */
+async function reintentarPendientes(max = 10) {
+    if (!llm.disponible() || mongoose.connection.readyState !== 1) return { revisados: 0 };
+    let revisados = 0;
+    for (const d of await pend().find({ intentos: { $lt: MAX_INTENTOS } }).sort({ fecha: 1 }).limit(max).toArray()) {
+        let listo = false;
+        try { listo = reanalisis[d.tipo] ? await reanalisis[d.tipo](d) : false; } catch (_) {}
+        if (!listo) { await pend().updateOne({ _id: d._id }, { $inc: { intentos: 1 }, $set: { ultimoIntento: new Date() } }); break; }
+        await pend().deleteOne({ _id: d._id }); revisados++;
+    }
+    return { revisados };
+}
+/** Para el panel: cuántos hay sin analizar y los más antiguos (los que agotaron los reintentos necesitan a una persona). */
+async function pendientes(limite = 50) {
+    if (mongoose.connection.readyState !== 1) return { total: 0, lista: [] };
+    const [total, lista] = await Promise.all([pend().countDocuments(), pend().find({}).sort({ fecha: 1 }).limit(Math.min(200, limite)).toArray()]);
+    return { total, manual: lista.filter(d => d.intentos >= MAX_INTENTOS).length, lista };
 }
 
 // ── Registro y strikes ───────────────────────────────────────────────────────
@@ -130,4 +166,46 @@ async function resumen(dias = 7) {
 
 const MENSAJE = { menores: 'contiene contenido sexual con menores de edad (se reporta a las autoridades)', zoofilia: 'contiene contenido sexual con animales (se reporta a las autoridades)', abuso: 'contiene abuso o violencia sexual (se reporta a las autoridades)', gore: 'contiene gore o violencia real (se reporta a las autoridades)', sexual: 'contiene contenido sexual', odio: 'contiene discurso de odio', acoso: 'contiene acoso o amenazas', insulto: 'contiene insultos', spam: 'parece spam o publicidad' };
 
-module.exports = { reglas, ia, debeQuitar, imagen, registrar, recientes, resumen, MENSAJE, normal, QUITAR };
+/**
+ * Moderación de una publicación en segundo plano: texto (IA) + portada (visión).
+ * Contenido sexual, odio o acoso con confianza alta → se rechaza sola y se avisa al autor.
+ * Si la IA no pudo analizar el texto o alguna imagen, la publicación queda en revisión pendiente (se reintenta sola
+ * y la ve el equipo): no se da por revisada ni se oculta por un fallo del proveedor.
+ * → true si quedó analizada (o ya no hay nada que analizar), false si quedó pendiente.
+ */
+async function publicacion(id, { Juego, crearNotif, invalidar, logger }) {
+    try {
+        const j = await Juego.findById(id).select('title description image images category usuario status').lean();
+        if (!j || j.status === 'rechazado') return true;
+        const textoV = await ia(`${j.title}\n${j.description || ''}`, 'publicacion');
+        let sinAnalizar = !textoV;
+        let motivo = null, fuente = 'NEXUS', categoria = textoV?.categoria;
+        if (debeQuitar(textoV) && ['sexual', 'odio', 'acoso'].includes(textoV.categoria)) motivo = MENSAJE[textoV.categoria];
+        if (!motivo) {
+            for (const img of [j.image, ...(j.images || [])].filter(u => /^https:\/\//.test(u || '') && !/\.(mp4|webm|mov|m4v|avi|3gp|3g2|mkv|ogv|mpe?g|wmv|flv)(\?|$)|\/video\/upload\//i.test(u)).slice(0, 2)) {
+                const url = img.replace('/upload/', '/upload/w_640,q_auto,f_jpg/');
+                const c = await Cero.revisarImagen(url).catch(() => null);   // menores, zoofilia, abuso, gore real
+                if (c && c.categoria !== 'ok' && c.confianza >= Cero.UMBRAL_IMAGEN) {
+                    motivo = MENSAJE[c.categoria]; fuente = 'Nexus visión'; categoria = c.categoria;
+                    Cero.incidente({ usuario: j.usuario, categoria: c.categoria, motivo: c.motivo, fuente: `Nexus visión (${c.modelo || 'IA'})`, confianza: c.confianza, donde: 'publicacion', ref: id, texto: j.title, imagen: img, restringir: c.confianza >= Cero.UMBRAL_RESTRINGIR });
+                    break;
+                }
+                const v = await imagen(url);
+                if (v?.sexual && v.confianza >= 0.75) { motivo = 'su imagen tiene contenido sexual'; fuente = 'Nexus visión'; categoria = 'sexual'; break; }
+                if (!c || !v) sinAnalizar = true;
+            }
+        }
+        if (!motivo) {
+            if (sinAnalizar) { await pendiente({ tipo: 'publicacion', ref: id, usuario: j.usuario, donde: 'publicación', texto: j.title }); return false; }
+            return true;
+        }
+        await Juego.updateOne({ _id: id }, { $set: { status: 'rechazado', motivoRechazo: `Moderación automática: ${motivo}` } });
+        crearNotif({ destinatario: j.usuario, tipo: 'sistema', emisor: 'Lurveta', itemId: String(id), itemTitle: 'Revisión', itemImage: '', mensaje: `🚫 Quitamos "${String(j.title).slice(0, 60)}" porque ${motivo}. Revisa las normas de la comunidad.` });
+        registrar({ tipo: 'publicacion', usuario: j.usuario, categoria, motivo, fuente, texto: j.title, ref: id, accion: 'rechazada', sinIncidente: fuente === 'Nexus visión' });
+        invalidar?.();
+        logger?.warn?.(`[moderacion] publicación ${id} de @${j.usuario} rechazada: ${motivo}`);
+        return true;
+    } catch (e) { logger?.warn?.(`[moderacion] publicación ${id}: ${e.message}`); return false; }
+}
+
+module.exports = { publicacion, reglas, ia, debeQuitar, imagen, pendiente, alReintentar, reintentarPendientes, pendientes, registrar, recientes, resumen, MENSAJE, normal, QUITAR };

@@ -15,6 +15,7 @@ const chatConv = (yo, otro) => ({ $or: [{ de: yo, para: otro }, { de: otro, para
 const chatOnline = fecha => !!fecha && (Date.now() - new Date(fecha).getTime()) < 2 * 60 * 1000;
 // Un mensaje eliminado para todos (o retirado por moderación) no sobrevive en las respuestas que lo citaban
 const sinCitas = id => Mensaje.updateMany({ 'replyTo.id': String(id) }, { $set: { 'replyTo.texto': '', actualizado: new Date() } });
+    CeroTolerancia.alOcultar?.('chat', ref => Promise.all([Mensaje.updateOne({ _id: ref }, { $set: { borrado: true, texto: '', imagen: '', actualizado: new Date() } }), sinCitas(ref)]));   // re-análisis de lo pendiente
 function chatSerializar(m) {
     return {
         id: m._id, de: m.de, para: m.para,
@@ -74,7 +75,7 @@ app.post('/chat/enviar', verificarToken, async (req, res) => {
         const msg = await new Mensaje({ _id, de, para, texto: Cifra.sellar(_id, 'texto', texto), imagen, replyTo, actualizado: ahora, fecha: ahora }).save();
         chatEscribiendo.delete(`${de}->${para}`);
         // Nexa visión revisa la imagen en segundo plano: si es contenido prohibido se oculta y se abre un incidente
-        CeroTolerancia.vigilarImagen({ imagen, usuario: de, donde: `chat privado con @${para}`, ref: String(msg._id), texto, req,
+        CeroTolerancia.vigilarImagen({ imagen, usuario: de, donde: `chat privado con @${para}`, ref: String(msg._id), texto, req, clave: 'chat',
             ocultar: () => Promise.all([Mensaje.updateOne({ _id: msg._id }, { $set: { borrado: true, texto: '', imagen: '', actualizado: new Date() } }), sinCitas(msg._id)]) });
 
         // Una sola notificación por conversación sin leer (antes: una por mensaje)
@@ -293,7 +294,7 @@ app.post('/chat/mensaje/:id/reportar', verificarToken, async (req, res) => {
         const motivo = String(req.body.motivo || 'otro');
         if (CeroTolerancia.MOTIVO[motivo]) {
             CeroTolerancia.incidente({ usuario: m.de, categoria: motivo, motivo: `Reportado por @${req.usuario}: ${CeroTolerancia.MOTIVO[motivo]}`, fuente: 'reporte de usuario', donde: `chat privado con @${req.usuario}`, ref: String(m._id), texto: m.texto, imagen: m.imagen });
-            if (m.imagen) CeroTolerancia.vigilarImagen({ imagen: m.imagen, usuario: m.de, donde: 'chat privado (reportado)', ref: String(m._id), texto: m.texto,
+            if (m.imagen) CeroTolerancia.vigilarImagen({ imagen: m.imagen, usuario: m.de, donde: 'chat privado (reportado)', ref: String(m._id), texto: m.texto, clave: 'chat',
                 ocultar: () => Promise.all([Mensaje.updateOne({ _id: m._id }, { $set: { borrado: true, texto: '', imagen: '', actualizado: new Date() } }), sinCitas(m._id)]) });
         } else {
             Moderacion.registrar({ tipo: 'chat', usuario: m.de, categoria: ['sexual', 'odio', 'acoso', 'spam', 'estafa'].includes(motivo) ? motivo : 'otro', motivo: `Reporte de @${req.usuario} en chat privado`, fuente: 'reporte', texto: m.texto, ref: String(m._id), accion: 'reportado' });

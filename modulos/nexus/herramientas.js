@@ -15,7 +15,7 @@
 'use strict';
 
 const mongoose = require('mongoose');
-const { conocimiento, TEMAS, CATEGORIAS } = require('./conocimiento');
+const { conocimiento, TEMAS, CATEGORIAS, h23 } = require('./conocimiento');
 const PESTANAS = { inicio: 'main', favoritos: 'favs', economia: 'economia', perfil: 'profile', blogs: 'new' };
 const PAGINAS = ['academy', 'chats', 'live', 'business'];   // páginas propias de Lurveta: el cliente conoce su dirección; el servidor nunca manda una URL
 const esSlug = s => /^[a-z0-9-]{1,60}$/.test(String(s || ''));
@@ -121,31 +121,35 @@ function crear(deps, ctx) {
         },
         async mi_cuenta() {
             if (!ctx.usuario) return sinSesion;
-            const u = await Usuario.findOne({ usuario: ctx.usuario }).select('usuario saldo saldoRetenido monedas descargasTotales isVerificado verificadoNivel paypalEmail cobro.tipo solicitudPagoPendiente listaSeguidores siguiendo fecha listaNegraAdmin emailVerificado planId planHasta iaCreditos').lean();
+            const u = await Usuario.findOne({ usuario: ctx.usuario }).select('usuario saldo saldoRetenido monedas descargasTotales isVerificado verificadoNivel paypalEmail cobro.tipo cobro.esperaHasta solicitudPagoPendiente listaSeguidores siguiendo fecha listaNegraAdmin emailVerificado planId planHasta iaCreditos').lean();
             if (!u) return { error: 'Cuenta no encontrada' };
             const [porEstado, conDescargas] = await Promise.all([
                 Juego.aggregate([{ $match: { usuario: ctx.usuario } }, { $group: { _id: '$status', n: { $sum: 1 }, d: { $sum: '$descargasEfectivas' } } }]),
-                Juego.countDocuments({ usuario: ctx.usuario, descargasEfectivas: { $gt: 0 } }),
+                Juego.countDocuments({ usuario: ctx.usuario, category: { $ne: 'Video' }, descargasEfectivas: { $gt: 0 } }),   // el mismo requisito que /economia/solicitar-pago
             ]);
             const min = deps.config.MIN_WITHDRAWAL;
             const falta = [];
-            if ((u.saldo || 0) < min) falta.push(`llegar a ${Math.round(min / 0.02)} UpCoins ganados (faltan ${Math.ceil((min - (u.saldo || 0)) / 0.02)} UC, unas ${Math.ceil((min - (u.saldo || 0)) / (deps.config.CPM_VALUE * deps.config.AUTHOR_PERCENTAGE / 1000)).toLocaleString('es')} visualizaciones de publicidad)`);
+            if ((u.saldo || 0) < min) falta.push(`llegar a ${Math.round(min / 0.02)} UpCoins ganados (faltan ${Math.ceil((min - (u.saldo || 0)) / 0.02)} UC, unas ${Math.ceil((min - (u.saldo || 0)) / (deps.config.CPM_VALUE * deps.config.AUTHOR_PERCENTAGE / 1000)).toLocaleString('es')} visualizaciones de publicidad ya conciliadas)`);
             if (!u.isVerificado || (u.verificadoNivel || 0) < 1) falta.push('estar verificado (nivel 1)');
             if (!u.emailVerificado) falta.push('verificar tu email');
             if (!u.paypalEmail && !u.cobro?.tipo) falta.push('configurar tu método de cobro en Economía (PayPal o Mercado Pago)');
+            const espera = u.cobro?.esperaHasta && new Date(u.cobro.esperaHasta) > new Date() ? new Date(u.cobro.esperaHasta) : null;
+            if (espera) falta.push(`esperar hasta el ${espera.toISOString().slice(0, 10)}: cambiaste tu método de cobro hace poco`);
+            const pendienteUsd = mongoose.connection.readyState === 1 ? await require('../publicidad').pendienteDe(ctx.usuario).catch(() => 0) : 0;
             const LiveTx = mongoose.models.LiveTx;
             const ingresosLive = LiveTx ? await LiveTx.exists({ tipo: { $in: ['regalo', 'acceso'] }, destinatario: ctx.usuario, estado: 'liberada' }) : null;
-            if (!conDescargas && !ingresosLive) falta.push('tener al menos una publicación con descargas (o ingresos de lives/accesos directos liberados)');
+            if (!conDescargas && !ingresosLive) falta.push('tener al menos una publicación (que no sea de la categoría Video) con visualizaciones de publicidad, o ingresos de lives, apoyos o accesos ya liberados');
             if (u.solicitudPagoPendiente) falta.push('esperar a que se procese la solicitud pendiente');
             const est = Object.fromEntries(porEstado.map(e => [e._id, { publicaciones: e.n, descargas: e.d }]));
             return {
                 usuario: u.usuario, upcoins_ganados_retirables: +((u.saldo || 0) / 0.02).toFixed(2), equivalente_usd: +(u.saldo || 0).toFixed(2), descargas_totales: u.descargasTotales || 0,
                 upcoins_en_retencion: +((u.saldoRetenido || 0) / 0.02).toFixed(2), upcoins_comprados: u.monedas || 0,
-                verificado: !!u.isVerificado, nivel_verificacion: u.verificadoNivel || 0, paypal_configurado: !!u.paypalEmail,
+                verificado: !!u.isVerificado, nivel_verificacion: u.verificadoNivel || 0, metodo_cobro_configurado: !!(u.paypalEmail || u.cobro?.tipo), upcoins_publicidad_pendientes_de_conciliar: +((pendienteUsd || 0) / 0.02).toFixed(2),
                 puede_retirar: !falta.length, le_falta: falta, seguidores: (u.listaSeguidores || []).length, siguiendo: (u.siguiendo || []).length,
                 miembro_desde: u.fecha ? new Date(u.fecha).toISOString().slice(0, 10) : null,
                 en_revision: !!u.listaNegraAdmin, publicaciones: est,
                 premium_hasta: u.planHasta && new Date(u.planHasta) > new Date() ? new Date(u.planHasta).toISOString().slice(0, 10) : null, creditos_nexus: u.iaCreditos || 0,
+                ...(h23().nota && { regla_retiro: h23().nota.trim() }),
             };
         },
         async mis_publicaciones({ estado = 'todas' }) {
