@@ -317,7 +317,7 @@ function registrar(app, server, deps) {
             s.chat.push(m); if (s.chat.length > 80) s.chat.splice(0, s.chat.length - 80);
             io.to(rid(id)).emit('chat', m);
             responder({ ok: true });
-            // Lo dudoso lo revisa NEXUS: si debe quitarse, desaparece del chat de todos
+            // Lo dudoso lo revisa Nexa: si debe quitarse, desaparece del chat de todos
             if (mod.dudoso && t.length >= 6) Moderacion.ia(t, 'chat').then(v => {
                 if (!Moderacion.debeQuitar(v)) return;
                 const sl = sala(id); if (sl) sl.chat = sl.chat.filter(x => x.id !== m.id);
@@ -464,7 +464,7 @@ function registrar(app, server, deps) {
         } catch (e) { logger.error(`[live] canal: ${e.message}`); err(res, 500, 'Error al cargar el canal'); }
     });
 
-    // Fotograma del live (lo manda el estudio del navegador cada ~90 s): NEXUS visión busca
+    // Fotograma del live (lo manda el estudio del navegador cada ~90 s): Nexa visión busca
     // contenido sexual; si lo hay con confianza alta, el live se cierra solo.
     app.post('/live/muestra', verificarToken, async (req, res) => {
         try {
@@ -476,7 +476,7 @@ function registrar(app, server, deps) {
             const v = await Moderacion.imagen(img);
             if (v?.sexual && v.confianza >= 0.8) {
                 await finalizar(l._id, 'El live se cerró por contenido sexual (moderación automática)');
-                Moderacion.registrar({ tipo: 'live', usuario: req.usuario, categoria: 'sexual', motivo: v.motivo, fuente: 'NEXUS visión', texto: l.titulo, ref: l._id, accion: 'live cerrado' });
+                Moderacion.registrar({ tipo: 'live', usuario: req.usuario, categoria: 'sexual', motivo: v.motivo, fuente: 'Nexus visión', texto: l.titulo, ref: l._id, accion: 'live cerrado' });
                 Notificacion.create({ destinatario: req.usuario, tipo: 'sistema', emisor: 'Lurveta', itemTitle: 'Revisión', mensaje: '🚫 Cerramos tu live porque se detectó contenido sexual. Repetirlo puede suspender tu cuenta.', leida: false, fecha: new Date() }).catch(() => {});
                 logger.warn(`[moderacion] live ${l._id} de @${req.usuario} cerrado: ${v.motivo}`);
                 return ok(res, { revisado: true, cerrado: true });

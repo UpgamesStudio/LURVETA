@@ -115,7 +115,7 @@ app.put('/usuarios/toggle-seguir/:actual/:objetivo', verificarToken, async (req,
             ]);
             res.json({ success: true, siguiendo: true });
             Extras.evento(actual, 'seguir', objetivo);   // misiones
-            // Notificar al usuario seguido + registrar evento en Nexus (fire & forget)
+            // Notificar al usuario seguido + registrar evento en Nexa (fire & forget)
             crearNotif({
                 destinatario: objetivo, tipo: 'seguidor', emisor: actual,
                 mensaje: `@${actual} empezó a seguirte`

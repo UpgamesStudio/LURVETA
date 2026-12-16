@@ -1,6 +1,6 @@
 /**
  * ══════════════════════════════════════════════════════════════════
- *  nexus/memoria.js — Lo que Nexus recuerda de cada usuario
+ *  nexus/memoria.js — Lo que Nexa recuerda de cada usuario
  *
  *  Una colección (nexus_memoria), un documento por usuario:
  *    • historial  → últimos mensajes del chat (continúa en cualquier dispositivo)

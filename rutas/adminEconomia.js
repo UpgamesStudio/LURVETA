@@ -1,5 +1,5 @@
 /**
- * Panel admin → Economía: UpCoins, ventas, Premium, NEXUS y publicaciones destacadas.
+ * Panel admin → Economía: UpCoins, ventas, Premium, Nexa y publicaciones destacadas.
  *
  *   GET  /admin/finanzas/economia                 resumen completo (finanzas o estadísticas)
  *   PUT  /admin/finanzas/usuarios/:id/upcoins     fija los UpCoins comprados/regalo de una cuenta

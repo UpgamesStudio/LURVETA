@@ -1,9 +1,9 @@
 /**
- * Moderación automática (NEXUS): comentarios, chat de los lives, publicaciones y lives.
+ * Moderación automática (Nexa): comentarios, chat de los lives, publicaciones y lives.
  *
  *   1. Reglas instantáneas (sin red): contenido sexual explícito, insultos fuertes, odio y
  *      spam evidente se frenan ANTES de publicarse.
- *   2. NEXUS (Groq) revisa después, en segundo plano, lo que las reglas dejaron pasar
+ *   2. Nexa (Groq) revisa después, en segundo plano, lo que las reglas dejaron pasar
  *      (contexto, ironía, palabras disfrazadas). Si es contenido sexual, odio, acoso, insultos
  *      o spam con confianza alta, se quita solo: sin preguntar.
  *   3. Visión: portadas de publicaciones y fotogramas de los lives (cada ~90 s desde el
@@ -115,7 +115,7 @@ async function registrar({ tipo, usuario, categoria, motivo, fuente, texto = '',
         if (!indice) { indice = true; log().createIndex({ fecha: 1 }, { expireAfterSeconds: 180 * 86400 }).catch(() => {}); }
         await log().insertOne({ fecha: new Date(), tipo, usuario: usuario || '', categoria, motivo: motivo || '', fuente, texto: String(texto).slice(0, 300), ref: String(ref), accion });
         // Cero tolerancia: además del registro, incidente con expediente y aviso inmediato al admin
-        if (usuario && Cero.MOTIVO[categoria] && !sinIncidente) Cero.incidente({ usuario, categoria, motivo, fuente: fuente === 'reglas' ? 'NEXUS reglas' : fuente, donde: tipo, ref, texto });
+        if (usuario && Cero.MOTIVO[categoria] && !sinIncidente) Cero.incidente({ usuario, categoria, motivo, fuente: fuente === 'reglas' ? 'Nexus reglas' : fuente, donde: tipo, ref, texto });
         if (usuario && accion !== 'bloqueado-antes' && accion !== 'reportado') await mongoose.models.Usuario?.updateOne({ usuario }, { $inc: { strikesModeracion: 1 }, $set: { ultimoStrike: new Date() } }).catch(() => {});
     } catch (_) {}
 }

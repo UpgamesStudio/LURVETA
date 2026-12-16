@@ -73,7 +73,7 @@ app.post('/chat/enviar', verificarToken, async (req, res) => {
         const ahora = new Date();
         const msg = await new Mensaje({ _id, de, para, texto: Cifra.sellar(_id, 'texto', texto), imagen, replyTo, actualizado: ahora, fecha: ahora }).save();
         chatEscribiendo.delete(`${de}->${para}`);
-        // NEXUS visión revisa la imagen en segundo plano: si es contenido prohibido se oculta y se abre un incidente
+        // Nexa visión revisa la imagen en segundo plano: si es contenido prohibido se oculta y se abre un incidente
         CeroTolerancia.vigilarImagen({ imagen, usuario: de, donde: `chat privado con @${para}`, ref: String(msg._id), texto, req,
             ocultar: () => Promise.all([Mensaje.updateOne({ _id: msg._id }, { $set: { borrado: true, texto: '', imagen: '', actualizado: new Date() } }), sinCitas(msg._id)]) });
 

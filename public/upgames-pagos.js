@@ -140,10 +140,10 @@
   function celebrar(d, producto) {
     const t = producto.split(':')[0];
     const [ic, titulo, sub] = t === 'business' ? ['💼', '¡Plan Business activado!', d.business?.hasta ? `Tu espacio tiene el plan hasta el ${new Date(d.business.hasta).toLocaleDateString('es-CO')}. Sin renovación automática.` : 'Tu espacio ya tiene el plan.']
-      : t === 'plan' ? ['⭐', '¡Has desbloqueado Premium!', `Activo hasta el ${new Date(d.hasta).toLocaleDateString('es-CO')}: sin anuncios, NEXUS ilimitado y más visibilidad.${d.monedasRegalo ? ` + 🪙 ${fmt(d.monedasRegalo)} UpCoins de regalo.` : ''}`]
-      : t === 'monedas' ? ['🪙', `¡Has adquirido ${fmt(d.acreditadas || 0)} UpCoins!`, `${d.bono ? `Incluye ${fmt(d.bono)} extra por ser Premium. ` : ''}Úsalos en lives, NEXUS IA, Premium o para destacar tus publicaciones.`]
-      : t === 'ia' ? ['🧠', `+${d.mensajes} mensajes de NEXUS`, 'Ya puedes seguir conversando.']
-      : t === 'impulso' ? ['🚀', '¡Publicación promocionada!', `Nexus la mostrará con más fuerza en el feed hasta el ${new Date(d.destacadoHasta).toLocaleString('es-CO')}.`]
+      : t === 'plan' ? ['⭐', '¡Has desbloqueado Premium!', `Activo hasta el ${new Date(d.hasta).toLocaleDateString('es-CO')}: sin anuncios, Nexa ilimitado y más visibilidad.${d.monedasRegalo ? ` + 🪙 ${fmt(d.monedasRegalo)} UpCoins de regalo.` : ''}`]
+      : t === 'monedas' ? ['🪙', `¡Has adquirido ${fmt(d.acreditadas || 0)} UpCoins!`, `${d.bono ? `Incluye ${fmt(d.bono)} extra por ser Premium. ` : ''}Úsalos en lives, Nexa, Premium o para destacar tus publicaciones.`]
+      : t === 'ia' ? ['🧠', `+${d.mensajes} mensajes de Nexa`, 'Ya puedes seguir conversando.']
+      : t === 'impulso' ? ['🚀', '¡Publicación promocionada!', `Nexa la mostrará con más fuerza en el feed hasta el ${new Date(d.destacadoHasta).toLocaleString('es-CO')}.`]
       : ['⚡', '¡Acceso directo desbloqueado!', 'El enlace se abre al instante, sin espera ni anuncios.'];
     const o = document.createElement('div');
     o.className = 'ugp-fiesta'; o.setAttribute('role', 'dialog');
@@ -197,14 +197,14 @@
     const paq = producto.startsWith('monedas:') ? c.paquetes.find(x => `monedas:${x.id}` === producto) : null;
     const pIA = producto.startsWith('ia:') ? c.ia?.find(x => `ia:${x.id}` === producto) : null;
     const recibes = biz ? `<b>Lurveta Business · ${esc(cot.nombre)}</b> durante 1 ${esc(cot.periodo)} para este espacio: sus límites y funciones (Academy para el equipo si el plan la incluye) se activan al aprobarse el pago. Si ya tienes este plan, el periodo se suma al actual; si cambias desde otro plan pagado, el tiempo que te queda se convierte según lo que pagaste.`
-      : plan ? `<b>${esc(plan.nombre)}</b> durante ${plan.dias} días: sin anuncios y enlaces directos, NEXUS IA ilimitado, más visibilidad para tus publicaciones, +10% de UpCoins en cada paquete e insignia ⭐ en los lives. <b>Pagando con dinero</b> recibes además 🪙 ${fmt(plan.monedasRegalo || 0)} UpCoins de regalo. Los días se suman si ya eres Premium.`
-      : paq ? `<b>🪙 ${fmt(paq.monedas)} UpCoins</b>${est?.plan ? ` + ${fmt(paq.bonoPase ?? Math.floor(paq.monedas * (c.bonoPaquete || 0.1)))} extra por ser Premium` : ''}, para regalos en lives, NEXUS IA, Premium, accesos directos o destacar tus publicaciones. No vencen.`
-      : pIA ? `<b>${pIA.mensajes} mensajes de NEXUS IA</b> para usar cuando se acaben tus mensajes gratis del día. No vencen.`
+      : plan ? `<b>${esc(plan.nombre)}</b> durante ${plan.dias} días: sin anuncios y enlaces directos, Nexa ilimitado, más visibilidad para tus publicaciones, +10% de UpCoins en cada paquete e insignia ⭐ en los lives. <b>Pagando con dinero</b> recibes además 🪙 ${fmt(plan.monedasRegalo || 0)} UpCoins de regalo. Los días se suman si ya eres Premium.`
+      : paq ? `<b>🪙 ${fmt(paq.monedas)} UpCoins</b>${est?.plan ? ` + ${fmt(paq.bonoPase ?? Math.floor(paq.monedas * (c.bonoPaquete || 0.1)))} extra por ser Premium` : ''}, para regalos en lives, Nexa, Premium, accesos directos o destacar tus publicaciones. No vencen.`
+      : pIA ? `<b>${pIA.mensajes} mensajes de Nexa</b> para usar cuando se acaben tus mensajes gratis del día. No vencen.`
       : producto.startsWith('impulso:') ? (() => {
           const [, , dias = '1', nivel = 'estandar'] = producto.split(':');
           const R = window.UGRank, uc = ucDe(c, producto) || 0;
           const peso = R ? R.pesoDeUCDia(R.ucDiaEquivalente(uc, Number(dias))) : (c.impulso?.niveles?.find(x => x.id === nivel)?.peso || 0.3);
-          return `<b>Promocionar tu publicación ${dias} día${dias === '1' ? '' : 's'} · 🪙 ${fmt(uc)} UC</b>: la promoción pesa hasta el ${Math.round(peso * 100)} % de su posición en el feed de Nexus, con toda su fuerza para quienes les gusta ese tipo de contenido, y sale marcada como "Promocionado".`;
+          return `<b>Promocionar tu publicación ${dias} día${dias === '1' ? '' : 's'} · 🪙 ${fmt(uc)} UC</b>: la promoción pesa hasta el ${Math.round(peso * 100)} % de su posición en el feed de Nexa, con toda su fuerza para quienes les gusta ese tipo de contenido, y sale marcada como "Promocionado".`;
         })()
       : `<b>Acceso directo</b> a esta publicación: se abre al instante, sin espera ni anuncios, y queda desbloqueada en tu cuenta.`;
     const resumen = `<div class="ugp-resumen"><div>${recibes}</div><small>Pago único · <b>sin renovación automática</b> · retracto en 5 días hábiles si no lo has usado · <a href="./terminos_condiciones.html#pagos" target="_blank" rel="noopener">Términos</a></small></div>`;
@@ -345,7 +345,7 @@
     try { [c, est] = await Promise.all([catalogo(), api('/tienda/mi-plan')]); }
     catch (e) { el.innerHTML = `<p class="ugp-msg warn">${esc(e.message)}</p>`; return; }
     el.innerHTML = `<div class="ugp">
-      <div class="ugp-bal"><div><small>Tus UpCoins</small><br><b data-ugp="bal">🪙 ${fmt(Math.floor(est.upcoins?.total ?? est.monedas))}</b></div><small style="text-align:right">${aviso || `1 UpCoin = US$0,02<br>úsalos en lives, NEXUS, Premium y más`}</small></div>
+      <div class="ugp-bal"><div><small>Tus UpCoins</small><br><b data-ugp="bal">🪙 ${fmt(Math.floor(est.upcoins?.total ?? est.monedas))}</b></div><small style="text-align:right">${aviso || `1 UpCoin = US$0,02<br>úsalos en lives, Nexa, Premium y más`}</small></div>
       <div class="ugp-packs">${c.paquetes.map(p => `<button type="button" class="ugp-pack" data-p="${esc(p.id)}">${p.extra ? `<span class="x">${esc(p.extra)}</span>` : ''}<div class="m">🪙 ${fmt(p.monedas)}</div><div class="u">US$${p.usd.toFixed(2)}</div></button>`).join('')}</div>
       <div data-ugp="pago"><p class="ugp-msg">Elige un paquete para pagar con tarjeta o PayPal.${est.plan ? ` <b style="color:#FFC83D">Por ser Premium recibes +${Math.round((c.bonoPaquete || 0.1) * 100)}% de UpCoins extra.</b>` : ''}</p></div>
       <p class="ugp-safe">Los UpCoins comprados se usan dentro de Lurveta y no se cambian por dinero (los que ganas como creador sí se pueden retirar). Si no los usas, puedes retractarte en 5 días hábiles. <a href="./terminos_condiciones.html#pagos" target="_blank" style="color:#32D583">Términos</a></p>
@@ -376,7 +376,7 @@
     });
   }
 
-  /** Créditos de NEXUS: elegir paquete y pagarlo con UpCoins. */
+  /** Créditos de Nexa: elegir paquete y pagarlo con UpCoins. */
   async function creditosIA(el, { alComprar } = {}) {
     estilos();
     el.innerHTML = '<div class="ugp"><div class="ugp-load"></div></div>';

@@ -1,5 +1,5 @@
 /**
- * Nexus en la barra de búsqueda (filtros.js) y "¿Funciona en mi celular?" (compatibilidad.js).
+ * Nexa en la barra de búsqueda (filtros.js) y "¿Funciona en mi celular?" (compatibilidad.js).
  * Autónomo y sin red: `node test/nexusBarra.test.js`.
  */
 'use strict';

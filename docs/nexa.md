@@ -30,10 +30,15 @@ No hizo falta ninguna migración.
 - Es modal (`aria-modal="true"`, el foco no sale del panel) en móvil y expandido; la ventana flotante de escritorio no lo es.
 - Enviar y «Nuevo chat» esperan a que termine la carga del historial; «Nuevo chat» solo vacía la conversación si el servidor confirmó el borrado.
 
-## Pendiente (decisión del propietario)
+## Renombre global
 
-- El resto de la plataforma sigue diciendo «NEXUS» donde nombra el sistema de IA en general: textos legales, moderación, editor de Blogs, Academy, Economía/Premium y el menú de servicios compartido (`lurveta-consistency.js`). Quedaron fuera del alcance de este rediseño.
-- El prompt interno del asistente (backend) no se modificó: si allí se presenta como «Nexus», puede decirlo en sus respuestas hasta que se cambie.
+Todo el texto que ve la persona (interfaz, legales, Academy, Blogs, Economía/Premium, admin, correos) y el nombre con que se presentan los prompts dicen «Nexa». No se renombró nada técnico:
+
+- Rutas `/nexus/*`, archivos y módulos (`modulos/nexus/`, `nexusPublish.js`, `upgames-nexus-plus.js`), variables de entorno (`NEXUS_*`), claves de almacenamiento (`nx_*`, `UG_NEXUS_*`) e identificadores de código.
+- Valores guardados en base de datos: `borradoPor: 'NEXUS'`, `emisor: 'NEXUS'`, `fuente: 'NEXUS'` y las fuentes de moderación `Nexus visión` / `Nexus reglas`. La interfaz los traduce a «Nexa» al mostrarlos.
+- `docs/` históricos, `marketing/` y `apps/` no se tocaron.
+
+Pendiente del propietario: la versión legal (`modulos/versionLegal.js`) no se subió, así que el cambio de nombre en los textos legales no fuerza una nueva aceptación.
 
 ## Pruebas
 

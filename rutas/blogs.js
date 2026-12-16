@@ -380,7 +380,7 @@ function registrar(app, deps) {
         logger.info(`[blogs] aviso de «${blog.direccion}/${e.slug}» a ${seguidores.length} seguidores`);
     }
 
-    /** NEXUS revisa lo publicado en segundo plano: si es claramente inaceptable, vuelve a borrador; si no, se avisa a los seguidores. */
+    /** Nexa revisa lo publicado en segundo plano: si es claramente inaceptable, vuelve a borrador; si no, se avisa a los seguidores. */
     function revisarConIA(e, blog) {
         const texto = `${e.titulo}\n${V.textoDe(e.bloques)}`.slice(0, 6000);
         const seguir = () => avisarSeguidores(e, blog).catch(err => logger.error(`[blogs] aviso: ${err.message}`));
@@ -389,7 +389,7 @@ function registrar(app, deps) {
             if (!v || !Moderacion.debeQuitar(v)) return seguir();
             await Entrada.updateOne({ _id: e._id, updatedAt: e.updatedAt }, { $set: { estado: 'borrador' } }); olvidar();
             Moderacion.registrar({ tipo: 'blog', usuario: blog.usuario, categoria: v.categoria, motivo: v.motivo, fuente: 'ia', texto: texto.slice(0, 600), ref: `${blog.direccion}/${e.slug}`, accion: 'quitado' });
-            logger.warn(`[blogs] NEXUS devolvió a borrador «${blog.direccion}/${e.slug}» (${v.categoria})`);
+            logger.warn(`[blogs] Nexa devolvió a borrador «${blog.direccion}/${e.slug}» (${v.categoria})`);
         }).catch(() => {});
     }
 
@@ -648,12 +648,12 @@ function registrar(app, deps) {
         } catch (e) { fallo(res, e, 'admin estado'); }
     });
 
-    // ── Nexus escritor: borrador de una entrada a partir de una publicación ─────────────────
+    // ── Nexa escritor: borrador de una entrada a partir de una publicación ─────────────────
     app.post('/blogs/nexus/escribir', verificarToken, async (req, res) => {
         try {
             const id = String(req.body?.juegoId || '');
             if (!idOk(id)) return res.status(400).json({ success: false, error: 'Elige una publicación de Lurveta.' });
-            if (!llm.disponible()) return res.status(503).json({ success: false, error: 'Nexus no está disponible ahora. Usa una plantilla y escribe tú.' });
+            if (!llm.disponible()) return res.status(503).json({ success: false, error: 'Nexa no está disponible ahora. Usa una plantilla y escribe tú.' });
             const cu = await cupoNexus(req.usuario, 'escribir');
             if (!cu.ok) return sinCupo(res, cu);
             const j = await Juego.findOne({ _id: id, status: 'aprobado' }).select('title description category tags image extraData').lean();
@@ -661,23 +661,23 @@ function registrar(app, deps) {
             const tipo = Escritor.TIPOS[req.body?.tipo] ? req.body.tipo : 'resena';
             const o = await llm.json(Escritor.SISTEMA, Escritor.pedido(j, tipo, req.body?.nota), { temperatura: 0.6, maxTokens: 2200, timeout: 40000 });
             const borrador = Escritor.armar(o, j, tipo);
-            if (!borrador) return res.status(502).json({ success: false, error: 'Nexus no pudo armar el borrador esta vez. Inténtalo de nuevo o usa una plantilla.' });
-            res.json({ success: true, ...borrador, fuente: o._fuente || 'Nexus', cupo: { premium: cu.premium, quedan: cu.quedan } });
+            if (!borrador) return res.status(502).json({ success: false, error: 'Nexa no pudo armar el borrador esta vez. Inténtalo de nuevo o usa una plantilla.' });
+            res.json({ success: true, ...borrador, fuente: o._fuente || 'Nexa', cupo: { premium: cu.premium, quedan: cu.quedan } });
         } catch (e) { fallo(res, e, 'nexus escribir'); }
     });
 
-    // ✦ Nexus asistente: crea una landing, escribe una sección, mejora un texto o sugiere el SEO.
+    // ✦ Nexa asistente: crea una landing, escribe una sección, mejora un texto o sugiere el SEO.
     // Lo que devuelve el modelo pasa por V.limpiarBloques igual que lo que escribe una persona.
     const Redes = require('../public/upgames-redes');
-    // Cupo de Nexus: el plan gratis tiene un máximo por día (y por hora); con Premium es ilimitado
+    // Cupo de Nexa: el plan gratis tiene un máximo por día (y por hora); con Premium es ilimitado
     // (solo queda un tope anti-bots de 120 por hora y el límite global que protege el servicio).
     const CUPO_NEXUS = { landing: { hora: 2, dia: 3 }, editorial: { hora: 3, dia: 6 }, seccion: { hora: 10, dia: 25 }, texto: { hora: 15, dia: 40 }, seo: { hora: 6, dia: 15 }, escribir: { hora: 3, dia: 6 }, colores: { hora: 5, dia: 10 } };
     const ANTIBOT_PREMIUM = 120;
     async function cupoNexus(usuario, accion) {
         const c = CUPO_NEXUS[accion], premium = await esPremium(usuario), clave = `blog-nexus-${accion}:${usuario}`;
         const reglas = premium ? [[Limites.HORA, ANTIBOT_PREMIUM]] : [[Limites.HORA, c.hora], [Limites.DIA, c.dia]];
-        if (!(await Limites.permitir(clave, reglas))) return { ok: false, premium, error: premium ? 'Vas muy rápido. Espera unos minutos y sigue.' : `Llegaste al límite de Nexus del plan gratis (${c.dia} al día, ${c.hora} por hora). Con Premium, Nexus es ilimitado.` };
-        if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) return { ok: false, premium, error: 'Nexus está atendiendo a muchos creadores. Inténtalo en un minuto.' };
+        if (!(await Limites.permitir(clave, reglas))) return { ok: false, premium, error: premium ? 'Vas muy rápido. Espera unos minutos y sigue.' : `Llegaste al límite de Nexa del plan gratis (${c.dia} al día, ${c.hora} por hora). Con Premium, Nexa es ilimitado.` };
+        if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) return { ok: false, premium, error: 'Nexa está atendiendo a muchos creadores. Inténtalo en un minuto.' };
         return { ok: true, premium, quedan: premium ? null : Math.max(0, c.dia - await Limites.leer(clave, Limites.DIA)) };
     }
     const sinCupo = (res, cu) => res.status(429).json({ success: false, code: cu.premium ? 'RAPIDO' : 'LIMITE', error: cu.error });
@@ -693,13 +693,13 @@ function registrar(app, deps) {
     app.post('/blogs/nexus/ayuda', verificarToken, async (req, res) => {
         try {
             const c = req.body || {}, accion = String(c.accion || '');
-            if (!Object.hasOwn(CUPO_NEXUS, accion) || accion === 'escribir') return res.status(400).json({ success: false, error: 'Acción de Nexus desconocida.' });
-            if (!llm.disponible()) return res.status(503).json({ success: false, error: 'Nexus no está disponible ahora. Inténtalo más tarde.' });
+            if (!Object.hasOwn(CUPO_NEXUS, accion) || accion === 'escribir') return res.status(400).json({ success: false, error: 'Acción de Nexa desconocida.' });
+            if (!llm.disponible()) return res.status(503).json({ success: false, error: 'Nexa no está disponible ahora. Inténtalo más tarde.' });
             const cu = await cupoNexus(req.usuario, accion);
             if (!cu.ok) return sinCupo(res, cu);
             res.locals.cupo = { premium: cu.premium, quedan: cu.quedan };
             const json = res.json.bind(res); res.json = o => json(o && o.success ? { ...o, cupo: res.locals.cupo } : o);
-            const fallaNexus = () => res.status(502).json({ success: false, error: 'Nexus no pudo hacerlo esta vez. Inténtalo de nuevo.' });
+            const fallaNexus = () => res.status(502).json({ success: false, error: 'Nexa no pudo hacerlo esta vez. Inténtalo de nuevo.' });
 
             let contextoEditorial = '';
             if (['landing', 'editorial'].includes(accion) && c.blog) {
@@ -720,7 +720,7 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
             }
             if (accion === 'landing') {
                 const idea = V.parrafos(c.idea, 800);
-                if (idea.length < 10) return res.status(400).json({ success: false, error: 'Cuéntale a Nexus un poco más: qué ofreces y para quién.' });
+                if (idea.length < 10) return res.status(400).json({ success: false, error: 'Cuéntale a Nexa un poco más: qué ofreces y para quién.' });
                 const u = Redes.normalizar('whatsapp', c.whatsapp);
                 const contacto = u ? { items: [{ red: 'whatsapp', url: u, texto: 'Escríbenos por WhatsApp' }] } : null;
                 const o = await llm.json(Escritor.SISTEMA_LANDING, `Negocio o proyecto: ${idea}\n${c.objetivo ? `Objetivo de la página (lo que debe hacer el visitante): ${V.linea(c.objetivo, 120)}\n` : ''}${c.sitio ? `Nombre del sitio: ${V.linea(c.sitio, 140)}\n` : ''}${contacto ? 'El contacto principal es WhatsApp: los botones deben invitar a escribir por WhatsApp.' : ''}${contextoEditorial}`, { temperatura: 0.75, maxTokens: 3200, timeout: 50000 });
@@ -738,14 +738,14 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
             }
             if (accion === 'texto') {
                 const texto = V.parrafos(c.texto, 6000), instr = Escritor.ACCIONES_TEXTO[c.modo];
-                if (!texto || !instr) return res.status(400).json({ success: false, error: 'Escribe algo primero para que Nexus lo mejore.' });
+                if (!texto || !instr) return res.status(400).json({ success: false, error: 'Escribe algo primero para que Nexa lo mejore.' });
                 const o = await llm.json(Escritor.SISTEMA_TEXTO, `Instrucción: ${instr}\n\nTexto:\n${texto}`, { temperatura: 0.4, maxTokens: 1800, timeout: 30000 });
                 const nuevo = V.parrafos(o?.texto, V.LIMITES.TEXTO_BLOQUE);
                 return nuevo ? res.json({ success: true, texto: nuevo }) : fallaNexus();
             }
             if (accion === 'colores') {
                 const idea = V.parrafos(c.idea, 400);
-                if (idea.length < 4) return res.status(400).json({ success: false, error: 'Cuéntale a Nexus de qué es tu marca o negocio.' });
+                if (idea.length < 4) return res.status(400).json({ success: false, error: 'Cuéntale a Nexa de qué es tu marca o negocio.' });
                 const ids = Object.entries(Temas.FUENTES).map(([id, f]) => `${id} (${f.nombre})`).join(', ');
                 const o = await llm.json(Escritor.SISTEMA_COLORES(ids), `Marca o negocio: ${idea}\nNombre del sitio: ${V.linea(c.sitio, 140)}\nTema actual: ${Temas.TEMAS[c.tema]?.oscuro ? 'oscuro' : 'claro'}`, { temperatura: 0.8, maxTokens: 700, timeout: 25000 });
                 const paletas = (Array.isArray(o?.paletas) ? o.paletas : []).map(p => ({ nombre: V.linea(p?.nombre, 40), porque: V.linea(p?.porque, 160), acento: Temas.esColor(p?.acento) ? p.acento.toLowerCase() : '', acento2: Temas.esColor(p?.acento2) ? p.acento2.toLowerCase() : '', fuente: Temas.FUENTES[p?.fuente] ? p.fuente : '', fuenteTexto: Temas.FUENTES[p?.fuenteTexto] ? p.fuenteTexto : '' })).filter(p => p.nombre && p.acento).slice(0, 3);
@@ -753,7 +753,7 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
             }
             // seo
             const texto = V.parrafos(c.texto, 5000);
-            if (texto.length < 40) return res.status(400).json({ success: false, error: 'Escribe un poco más de contenido para que Nexus sugiera el SEO.' });
+            if (texto.length < 40) return res.status(400).json({ success: false, error: 'Escribe un poco más de contenido para que Nexa sugiera el SEO.' });
             const o = await llm.json(Escritor.SISTEMA_SEO, `Título: ${V.linea(c.titulo, 140)}\n\nTexto:\n${texto}`, { temperatura: 0.4, maxTokens: 500, timeout: 25000 });
             const resumen = V.linea(o?.resumen, 300);
             return resumen ? res.json({ success: true, resumen, etiquetas: V.etiquetas(o?.etiquetas).slice(0, 6), titulo: V.linea(o?.titulo, 90) }) : fallaNexus();

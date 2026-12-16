@@ -1,7 +1,7 @@
 /* Lurveta Academy · entorno de aprendizaje.
    Sesión (animación + narración + subtítulos + transcripción + contenido), editor con
    resaltado, consola, ejercicios de práctica, preguntas corregidas en el servidor, marcadores,
-   reanudación, modo concentración y NEXUS como tutor. */
+   reanudación, modo concentración y Nexa como tutor. */
 (function () {
   'use strict';
   const T = window.AcademyTexto, esc = T.esc;
@@ -108,7 +108,7 @@
       <div class="candado">${I('candado')}</div>
       <span class="ac-ojo">${esc(d?.modulo?.titulo || '')}</span>
       <h2>${esc(ses.titulo || 'Sesión del curso completo')}</h2>
-      <p>${ses.resumen ? esc(ses.resumen) : 'Has terminado la parte gratuita. Sigue aprendiendo con el mismo editor, NEXUS y todo el curso.'}</p>
+      <p>${ses.resumen ? esc(ses.resumen) : 'Has terminado la parte gratuita. Sigue aprendiendo con el mismo editor, Nexa y todo el curso.'}</p>
       ${o.estadoAdquisicion === 'suspendida' ? `<div class="ac-fb mal">Tu acceso a este curso está en revisión. Escríbenos desde «Reportar un problema».</div>` : ''}
       <div class="ac-opciones">
         <div class="ac-opcion"><span>Pago único · para siempre</span><b>${App().fmtUC(o.precioUC || 650)} UC</b><span>Incluye todas las actualizaciones del curso.</span>
@@ -149,21 +149,21 @@
         <div class="ac-tt-esc" id="ac-bloques">${turnos.map((t, k) => `<section class="ac-t ac-t-${t.tipo}" data-t="${k}" tabindex="-1" aria-label="Turno ${k + 1} de ${turnos.length}: ${esc(t.etiqueta)}" hidden>${turnoHTML(t, k)}</section>`).join('')}</div>
         <div class="ac-tt-nav">
           <button class="ac-btn" type="button" data-tt="ant">${I('volver')}<span>Anterior</span></button>
-          ${conBanco ? `<button class="ac-btn" type="button" data-tt="editor" aria-label="Abrir el editor">${ic('codigo')}</button><button class="ac-btn" type="button" data-tt="nexus" aria-label="Abrir NEXUS">${ic('nexus')}</button>` : ''}
+          ${conBanco ? `<button class="ac-btn" type="button" data-tt="editor" aria-label="Abrir el editor">${ic('codigo')}</button><button class="ac-btn" type="button" data-tt="nexus" aria-label="Abrir Nexa">${ic('nexus')}</button>` : ''}
           <span class="esp"></span>
           <button class="ac-btn txt" type="button" data-tt="saltar" hidden></button>
           <button class="ac-btn pri" type="button" data-tt="sig"><span>Continuar</span>${I('flecha')}</button>
         </div>
         <p class="ac-tt-pie">${!d.sesionIniciada ? `Estás aprendiendo sin cuenta: <a href="${App().loginURL()}">entra</a> para guardar tu progreso. · ` : ''}<span class="solo-ancho">Teclado: ← → para moverte · </span><button class="ac-btn sm txt" type="button" data-incidencia>${I('alerta')} Reportar un problema</button></p>
       </div></article>
-      ${conBanco ? `<aside class="ac-banco" id="ac-banco" aria-label="Editor, consola y NEXUS"></aside>` : ''}
+      ${conBanco ? `<aside class="ac-banco" id="ac-banco" aria-label="Editor, consola y Nexa"></aside>` : ''}
     </div>`;
     m.querySelector('[data-incidencia]').onclick = () => App().incidencia(E.slug, E.clave);
     $('.ac-apr-nav [aria-current]')?.scrollIntoView({ block: 'center' });
     pintarFin();
     enlazarBloques();
     if (conBanco) { banco($('#ac-banco'), c.ejecutor); window.AcademyEjecutor.precargar(c.ejecutor); }
-    fab(true);   // en turnos, Editor y NEXUS viven en la barra de navegación (móvil)
+    fab(true);   // en turnos, Editor y Nexa viven en la barra de navegación (móvil)
     enlazarTurnos(m);
     irA(E.turno, { animar: false, foco: false });
     cargarLogros();
@@ -456,7 +456,7 @@
           <div class="ac-ej-b"><div>${T.markdown(b.enunciado)}</div>
           ${c.ejecutor ? `<div class="ac-respuesta-directa"><label for="ac-sol-${esc(b.id)}">Tu solución · ${esc(b.lenguaje || c.ejecutor)}</label><p>Escribe el programa aquí. Los datos de las pruebas se introducen automáticamente al comprobar.</p><textarea id="ac-sol-${esc(b.id)}" data-solucion spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Escribe tu código para ${esc(b.titulo || 'este ejercicio')}">${esc(leerLS(claveCodigo(b.id)) ?? b.inicial ?? '')}</textarea></div>` : ''}
 
-          <div class="acciones"><button class="ac-btn sm pri" type="button" data-comprobar-ej>${I('okc')} Comprobar mi solución</button><button class="ac-btn sm" type="button" data-abrir-ej>${ic('codigo')} Editor avanzado</button>${b.pistas?.length ? `<button class="ac-btn sm" type="button" data-pista>${ic('pista')} Pista</button>` : ''}<button class="ac-btn sm txt" type="button" data-pista-nexus>${ic('nexus')} Pista de NEXUS</button></div>
+          <div class="acciones"><button class="ac-btn sm pri" type="button" data-comprobar-ej>${I('okc')} Comprobar mi solución</button><button class="ac-btn sm" type="button" data-abrir-ej>${ic('codigo')} Editor avanzado</button>${b.pistas?.length ? `<button class="ac-btn sm" type="button" data-pista>${ic('pista')} Pista</button>` : ''}<button class="ac-btn sm txt" type="button" data-pista-nexus>${ic('nexus')} Pista de Nexa</button></div>
           <div class="fb" aria-live="polite"></div>
           ${b.pruebas?.length ? `<details class="ac-casos"><summary>Casos de prueba (${b.pruebas.length})</summary><ul class="ac-pruebas" data-lista>${b.pruebas.map((p, k) => `<li data-k="${k}">${I('circulo')}<div class="ac-caso-contenido">${esc(p.nombre || `Prueba ${k + 1}`)}${p.entrada ? `<span class="ac-caso-label">Datos de entrada automáticos</span><pre>${esc(p.entrada)}</pre>` : '<span class="ac-caso-label">Sin datos de entrada</span>'}</div></li>`).join('')}</ul></details>` : ''}
           <p class="ac-muted" style="font-size:12px">Práctica: se comprueba en tu navegador y cuenta para tu progreso. Las evaluaciones del módulo se corrigen en el servidor.</p></div></section>`;
@@ -582,7 +582,7 @@
       if (li) { li.className = pasa ? 'bien' : 'mal'; li.querySelector('svg').outerHTML = pasa ? I('okc') : I('alerta'); const sp = li.querySelector('.ac-caso-contenido'); if (sp) { sp.querySelector('[data-resultado-prueba]')?.remove(); if (detalle) sp.insertAdjacentHTML('beforeend', `<div data-resultado-prueba>${detalle}</div>`); } }
     }
     const todo = bien === b.pruebas.length;
-    fb.innerHTML = `<div class="ac-fb ${todo ? 'bien' : 'mal'}">${todo ? '¡Superado! Todas las pruebas locales pasan (práctica no certificable).' : `${bien} de ${b.pruebas.length} pruebas superadas. Revisa el detalle de cada prueba${E.ultimoError ? ' o pide a NEXUS que analice el error' : ''}.`}</div>`;
+    fb.innerHTML = `<div class="ac-fb ${todo ? 'bien' : 'mal'}">${todo ? '¡Superado! Todas las pruebas locales pasan (práctica no certificable).' : `${bien} de ${b.pruebas.length} pruebas superadas. Revisa el detalle de cada prueba${E.ultimoError ? ' o pide a Nexa que analice el error' : ''}.`}</div>`;
     if (E.d.sesionIniciada) {
       try { await App().api(`/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/ejercicios/${encodeURIComponent(b.id)}`, { method: 'POST', body: { aprobado: todo } }); }
       catch (_) { if (E === yo) fb.textContent = 'La comprobación terminó, pero no se pudo guardar. Reintenta para registrar tu progreso.'; return; }
@@ -844,11 +844,11 @@
     };
   }
 
-  // ── Banco de trabajo: Código (editor + consola o vista previa) · NEXUS ──
+  // ── Banco de trabajo: Código (editor + consola o vista previa) · Nexa ──
   function banco(host, ejecutor) {
     const web = ejecutor === 'web';
     host.innerHTML = `<div class="asa" aria-hidden="true"></div>
-      <div class="ac-banco-tabs" role="tablist"><button class="tab" type="button" role="tab" data-t="codigo" aria-selected="true">${ic('codigo')} Código</button><button class="tab" type="button" role="tab" data-t="nexus" aria-selected="false">${ic('nexus')} NEXUS</button><span class="esp"></span><span class="estado" id="ac-motor"></span><button class="ac-ico" type="button" data-cerrar-hoja aria-label="Cerrar" hidden>${I('x')}</button></div>
+      <div class="ac-banco-tabs" role="tablist"><button class="tab" type="button" role="tab" data-t="codigo" aria-selected="true">${ic('codigo')} Código</button><button class="tab" type="button" role="tab" data-t="nexus" aria-selected="false">${ic('nexus')} Nexa</button><span class="esp"></span><span class="estado" id="ac-motor"></span><button class="ac-ico" type="button" data-cerrar-hoja aria-label="Cerrar" hidden>${I('x')}</button></div>
       <div class="vista" data-v="codigo">
         <div class="ac-editor-zona"><div class="ac-editor-h"><span id="ac-ed-tit">${web ? 'index.html' : ejecutor === 'python' ? 'main.py' : 'main.js'}</span><span class="esp"></span>
           ${web ? `<label style="display:flex;gap:6px;align-items:center;font:600 11.5px var(--lv-font)"><input type="checkbox" id="ac-js"> JavaScript</label>` : ''}
@@ -909,18 +909,18 @@
     $('.ac-fab')?.remove();
     if (soloNexus) return;
     const f = document.createElement('div'); f.className = 'ac-fab';
-    f.innerHTML = `<button type="button" data-f="nexus">${ic('nexus')} NEXUS</button><button type="button" class="pri" data-f="codigo">${ic('codigo')} Editor</button>`;
+    f.innerHTML = `<button type="button" data-f="nexus">${ic('nexus')} Nexa</button><button type="button" class="pri" data-f="codigo">${ic('codigo')} Editor</button>`;
     f.onclick = e => { const b = e.target.closest('[data-f]'); if (b) mostrarBanco(b.dataset.f); };
     document.body.appendChild(f);
   }
 
-  // ── NEXUS Academy ────────────────────────────────────────────────────
+  // ── Nexa Academy ────────────────────────────────────────────────────
   function nexus(host) {
     const sesion = !!(localStorage.getItem('token'));
-    host.innerHTML = `<div class="ac-nexus"><div class="ac-nexus-msgs" aria-live="polite"><div class="m nx">Hola, soy NEXUS. Conozco esta sesión, tu ejercicio y tu código. Te doy pistas y explicaciones; las soluciones completas las construyes tú. 🙂<small>Tutor de Lurveta Academy</small></div></div>
+    host.innerHTML = `<div class="ac-nexus"><div class="ac-nexus-msgs" aria-live="polite"><div class="m nx">Hola, soy Nexa. Conozco esta sesión, tu ejercicio y tu código. Te doy pistas y explicaciones; las soluciones completas las construyes tú. 🙂<small>Tutor de Lurveta Academy</small></div></div>
       <div class="ac-nexus-acc">${[['explicar', 'Explica esta sesión'], ['pista', 'Dame una pista'], ['error', 'Analiza mi error'], ['codigo', 'Explica mi código'], ['ejercicio', 'Más ejercicios'], ['repaso', '¿Qué repaso?']].map(([m, t]) => `<button type="button" data-m="${m}">${t}</button>`).join('')}</div>
-      <form class="ac-nexus-form"><label class="ac-sr" for="ac-nx-q">Pregunta a NEXUS</label><textarea id="ac-nx-q" rows="1" placeholder="${sesion ? 'Pregunta lo que no entiendas…' : 'Entra para hablar con NEXUS'}"${sesion ? '' : ' disabled'}></textarea><button type="submit" aria-label="Enviar"${sesion ? '' : ' disabled'}>${ic('enviar')}</button></form>
-      <p class="ac-nexus-pie" id="ac-nx-cuota">Usa tu cuota de NEXUS (Premium: sin límite con uso justo).</p></div>`;
+      <form class="ac-nexus-form"><label class="ac-sr" for="ac-nx-q">Pregunta a Nexa</label><textarea id="ac-nx-q" rows="1" placeholder="${sesion ? 'Pregunta lo que no entiendas…' : 'Entra para hablar con Nexa'}"${sesion ? '' : ' disabled'}></textarea><button type="submit" aria-label="Enviar"${sesion ? '' : ' disabled'}>${ic('enviar')}</button></form>
+      <p class="ac-nexus-pie" id="ac-nx-cuota">Usa tu cuota de Nexa (Premium: sin límite con uso justo).</p></div>`;
     const msgs = host.querySelector('.ac-nexus-msgs'), q = host.querySelector('textarea');
     const poner = (html, quien, pie) => { const d = document.createElement('div'); d.className = `m ${quien}`; d.innerHTML = html + (pie ? `<small>${esc(pie)}</small>` : ''); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
     const nivel = {};
@@ -931,11 +931,11 @@
       if (modo === 'pista') nivel[ej?.id || '_'] = Math.min(3, (nivel[ej?.id || '_'] || 0) + 1);
       const etiquetas = { alternativa: 'Explícamelo de otra forma', explicar: 'Explícame esta sesión', pista: `Pista ${nivel[ej?.id || '_'] || 1}${ej ? ` para «${ej.titulo || 'el ejercicio'}»` : ''}`, error: 'Analiza mi error', codigo: 'Explica mi código', ejercicio: 'Propón más ejercicios', repaso: '¿Qué debería repasar?' };
       poner(esc(pregunta || etiquetas[modo]), 'yo');
-      const esperando = poner('<span class="ac-muted">NEXUS está pensando…</span>', 'nx');
+      const esperando = poner('<span class="ac-muted">Nexa está pensando…</span>', 'nx');
       try {
         const r = await App().api('/academy/tutor', { method: 'POST', body: { curso: E.slug, sesion: E.clave, ejercicio: ej?.id || null, modo, pregunta: pregunta || '', codigo: ['explicar', 'repaso', 'alternativa'].includes(modo) && (!pregunta || modo === 'alternativa') ? '' : cod, error: modo === 'error' ? E.ultimoError : '', nivelPista: nivel[ej?.id || '_'] || 1, contexto: contextoTurno() } });
-        esperando.innerHTML = T.markdown(r.texto) + `<small>${esc(r.fuente || 'NEXUS')}</small>`;
-        if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.premium ? 'Premium: NEXUS sin límite (uso justo).' : `Te quedan ${r.cuota.restantesHoy} mensajes gratis hoy${r.cuota.creditos ? ` y ${r.cuota.creditos} créditos` : ''}.`;
+        esperando.innerHTML = T.markdown(r.texto) + `<small>${esc(r.fuente || 'Nexa')}</small>`;
+        if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.premium ? 'Premium: Nexa sin límite (uso justo).' : `Te quedan ${r.cuota.restantesHoy} mensajes gratis hoy${r.cuota.creditos ? ` y ${r.cuota.creditos} créditos` : ''}.`;
       } catch (e) { esperando.innerHTML = `<span style="color:var(--lv-danger)">${esc(e.message)}</span>`; }
       msgs.scrollTop = msgs.scrollHeight;
     }

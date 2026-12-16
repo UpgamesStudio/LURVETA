@@ -385,7 +385,7 @@ body:not(.is-owner) .owner-only{display:none!important}
 @media (max-width:380px){ .items{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ── Revisión con Nexus ── */
+/* ── Revisión con Nexa ── */
 .it-a .c-ia{color:#c4b5fd}
 .it-rev{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
 .ia-hero{border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center;margin-bottom:12px;border:1px solid}
@@ -411,7 +411,7 @@ body:not(.is-owner) .owner-only{display:none!important}
 .bar-p{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}.bar-p i{display:block;height:100%;border-radius:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ── Nexus: asistente de administración ── */
+/* ── Nexa: asistente de administración ── */
 .nx-fab{position:fixed;right:20px;bottom:calc(22px + var(--safe-b));z-index:65;display:flex;align-items:center;gap:8px;padding:12px 16px 12px 12px;border-radius:999px;border:none;cursor:pointer;color:#fff;font-weight:800;font-size:.86rem;
   background:linear-gradient(135deg,#7c5cff,#5AC8FA);box-shadow:0 10px 30px rgba(124,92,255,.45);transition:transform .15s}
 .nx-fab:hover{transform:translateY(-2px)}.nx-fab .nx-star{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1rem}
@@ -445,7 +445,7 @@ body:not(.is-owner) .owner-only{display:none!important}
 .dash-nx{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;background:linear-gradient(135deg,rgba(124,92,255,.14),rgba(90,200,250,.06));border-color:rgba(167,139,250,.32)}
 .dash-nx p{margin:4px 0 8px;font-size:.88rem;line-height:1.5}
 @media (max-width:900px){ .nx-fab{bottom:calc(86px + var(--safe-b));right:14px;padding:10px}.nx-fab .nx-lbl{display:none} .nx-dock{width:100vw;border-left:none} .dash-nx .nx-av{display:none} }
-/* ── Buscador avanzado de Nexus ── */
+/* ── Buscador avanzado de Nexa ── */
 .nb-box{display:flex;gap:8px;align-items:stretch}
 .nb-box .in{font-size:1rem;padding:13px 15px}
 .nb-opts{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;align-items:center}
@@ -897,7 +897,7 @@ body::before{opacity:.45}body::after{display:none}
 <link rel="stylesheet" href="/public/lurveta-one.css?v=3">
 <script src="/public/lurveta-one.js?v=2"></script>
 <link rel="stylesheet" href="/public/lurveta-consistency.css?v=7">
-<script defer src="/public/lurveta-consistency.js?v=7"></script>
+<script defer src="/public/lurveta-consistency.js?v=8"></script>
 </head>
 <body data-lv-page="admin">
 
@@ -977,8 +977,8 @@ body::before{opacity:.45}body::after{display:none}
     <!-- INICIO -->
     <section class="view" id="v-dash">
       <div class="vh"><div><h2 id="hola">Hola 👋</h2><p>Lo pendiente, quién está en la página ahora y las cifras del día</p></div></div>
-      <div class="card dash-nx" id="dashNx"><div class="nx-av">✦</div><div class="grow"><div class="small" style="color:#c4b5fd;font-weight:700">Briefing de Nexus</div><p id="dashNxTxt">Nexus está revisando el panel…</p><div id="dashNxAct"></div>
-        <button class="btn sm" style="margin-top:8px;border-color:rgba(167,139,250,.45);color:#d4c8ff" onclick="nxAbrir()">✦ Hablar con Nexus</button></div></div>
+      <div class="card dash-nx" id="dashNx"><div class="nx-av">✦</div><div class="grow"><div class="small" style="color:#c4b5fd;font-weight:700">Briefing de Nexa</div><p id="dashNxTxt">Nexa está revisando el panel…</p><div id="dashNxAct"></div>
+        <button class="btn sm" style="margin-top:8px;border-color:rgba(167,139,250,.45);color:#d4c8ff" onclick="nxAbrir()">✦ Hablar con Nexa</button></div></div>
       <div class="card inf-aviso" id="dInfAviso" style="display:none"></div>
       <div class="sec-h"><h3>Requiere atención</h3><small id="dAlDia"></small></div>
       <div class="alerts" id="dAlerts"></div>
@@ -1028,8 +1028,8 @@ body::before{opacity:.45}body::after{display:none}
 
     <!-- REVISIÓN -->
     <section class="view" id="v-revn">
-      <div class="vh"><div><h2>Revisión</h2><p>Publicaciones nuevas. Si no se aprueban en 2 días, su enlace se marca como caído. Pide a Nexus una recomendación antes de decidir.</p></div>
-        <div class="row" style="gap:8px"><button class="btn sm" style="border-color:rgba(167,139,250,.45);color:#c4b5fd" onclick="analizarTodas()" id="iaAll"><ion-icon name="sparkles"></ion-icon> Analizar todas con Nexus</button>
+      <div class="vh"><div><h2>Revisión</h2><p>Publicaciones nuevas. Si no se aprueban en 2 días, su enlace se marca como caído. Pide a Nexa una recomendación antes de decidir.</p></div>
+        <div class="row" style="gap:8px"><button class="btn sm" style="border-color:rgba(167,139,250,.45);color:#c4b5fd" onclick="analizarTodas()" id="iaAll"><ion-icon name="sparkles"></ion-icon> Analizar todas con Nexa</button>
         <button class="btn sm" onclick="toggleBulk()" id="bkBtn1"><ion-icon name="checkbox-outline"></ion-icon> Seleccionar</button></div></div>
       <div class="items" id="revList"></div>
     </section>
@@ -1131,7 +1131,7 @@ body::before{opacity:.45}body::after{display:none}
 
     <!-- ECONOMÍA -->
     <section class="view" id="v-econ">
-      <div class="vh"><div><h2>Economía y ventas</h2><p>UpCoins, ventas, Premium, NEXUS y publicaciones destacadas · 1 UC = US$<span id="ecUcv">0,02</span></p></div><button class="btn sm" onclick="loadEcon(true)"><ion-icon name="refresh-outline"></ion-icon> Actualizar</button></div>
+      <div class="vh"><div><h2>Economía y ventas</h2><p>UpCoins, ventas, Premium, Nexa y publicaciones destacadas · 1 UC = US$<span id="ecUcv">0,02</span></p></div><button class="btn sm" onclick="loadEcon(true)"><ion-icon name="refresh-outline"></ion-icon> Actualizar</button></div>
       <div class="chips" id="ecF" style="margin-bottom:12px"><button class="chip" data-f="hoy">Últimas 24 h</button><button class="chip on" data-f="mes">30 días</button><button class="chip" data-f="total">Todo</button></div>
       <div class="kpis" id="ecKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
       <div class="card" style="margin-bottom:14px"><p class="ct">📺 Publicidad pendiente de conciliar</p><p class="cs">Lo ganado por visualizaciones no es retirable hasta registrar aquí las impresiones que informa la red de anuncios para ese día (UTC). Se libera en proporción; lo no registrado por la red se anula. Un día se concilia una sola vez.</p><div id="ecPub"></div>
@@ -1144,7 +1144,7 @@ body::before{opacity:.45}body::after{display:none}
         <div class="card"><p class="ct">⭐ Premium activos</p><p class="cs" id="ecPremS"></p><div id="ecPrem" style="max-height:320px;overflow:auto"></div></div>
         <div class="card"><p class="ct">🚀 Publicaciones destacadas</p><p class="cs">Promocionadas con UpCoins ahora mismo</p><div id="ecDest" style="max-height:320px;overflow:auto"></div></div>
       </div>
-      <div class="card" style="margin-bottom:14px"><p class="ct">🧾 Últimas transacciones</p><p class="cs">Compras, Premium, accesos, NEXUS y destacados (los regalos de lives están en el resumen de lives)</p><div id="ecTx" style="max-height:420px;overflow:auto"></div></div>
+      <div class="card" style="margin-bottom:14px"><p class="ct">🧾 Últimas transacciones</p><p class="cs">Compras, Premium, accesos, Nexa y destacados (los regalos de lives están en el resumen de lives)</p><div id="ecTx" style="max-height:420px;overflow:auto"></div></div>
       <div class="grid2">
         <div class="card"><p class="ct">📦 Catálogo vigente</p><p class="cs">Precios que cobra el servidor</p><div id="ecCat"></div></div>
         <div class="card"><p class="ct">⚖️ Reparto y reglas</p><p class="cs">Lo que recibe el creador (tope 30 %)</p><div id="ecRep"></div></div>
@@ -1166,11 +1166,11 @@ body::before{opacity:.45}body::after{display:none}
 
     <!-- MODERACIÓN AUTOMÁTICA -->
     <section class="view" id="v-moder">
-      <div class="vh"><div><h2>Moderación y seguridad</h2><p>Lo que las reglas y NEXUS quitaron solos: contenido sexual, odio, acoso, insultos y spam en comentarios, chat de lives, publicaciones y lives</p></div>
+      <div class="vh"><div><h2>Moderación y seguridad</h2><p>Lo que las reglas y Nexa quitaron solos: contenido sexual, odio, acoso, insultos y spam en comentarios, chat de lives, publicaciones y lives</p></div>
         <button class="btn sm" onclick="loadModer()"><ion-icon name="refresh-outline"></ion-icon> Recargar</button></div>
       <div class="card" id="segCard" style="margin-bottom:14px;border-color:rgba(255,77,109,.45);overflow:auto">
         <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div><p class="ct">🚨 Incidentes de seguridad · cero tolerancia</p>
-          <p class="cs" style="margin:0">Menores, animales, abuso o gore real detectados por NEXUS o reportados por usuarios en chats, grupos, comentarios, publicaciones, historias y lives. El contenido ya se bloqueó; aquí está la evidencia y el expediente (correo, IPs, cobros, pagos e historial) para entregarlo a las autoridades.</p></div>
+          <p class="cs" style="margin:0">Menores, animales, abuso o gore real detectados por Nexa o reportados por usuarios en chats, grupos, comentarios, publicaciones, historias y lives. El contenido ya se bloqueó; aquí está la evidencia y el expediente (correo, IPs, cobros, pagos e historial) para entregarlo a las autoridades.</p></div>
           <div class="chips" id="segF"><button class="chip on" data-f="abierto">Abiertos</button><button class="chip" data-f="reportado">Reportados</button><button class="chip" data-f="descartado">Descartados</button><button class="chip" data-f="">Todos</button></div></div>
         <div id="segLista" style="margin-top:10px"><div class="skel"></div></div>
         <p class="small muted" style="margin:10px 0 0">Dónde denunciar en Colombia: <a href="https://www.teprotejo.org" target="_blank" rel="noopener">Te Protejo</a> (abuso infantil en internet) · <a href="https://caivirtual.policia.gov.co" target="_blank" rel="noopener">CAI Virtual de la Policía</a> · <a href="https://www.fiscalia.gov.co/colombia/servicios-de-informacion-al-ciudadano/donde-y-como-denunciar/" target="_blank" rel="noopener">Fiscalía</a>. Internacional: <a href="https://report.cybertip.org" target="_blank" rel="noopener">NCMEC CyberTipline</a>. No descargues ni reenvíes el material: entrega el expediente y deja que la autoridad lo pida a Lurveta.</p>
@@ -1178,7 +1178,7 @@ body::before{opacity:.45}body::after{display:none}
       <div class="kpis" id="mdKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
       <div class="chips" id="mdF" style="margin:12px 0"><button class="chip on" data-f="">Todo</button><button class="chip" data-f="comentario">💬 Comentarios</button><button class="chip" data-f="chat">🔴 Chat de lives</button><button class="chip" data-f="publicacion">📦 Publicaciones</button><button class="chip" data-f="live">📡 Lives</button></div>
       <div class="grid2">
-        <div class="card" style="overflow:auto"><p class="ct">🛡️ Últimas acciones</p><p class="cs">"Bloqueado" = no llegó a publicarse · "Borrado/Rechazada/Live cerrado" = NEXUS lo quitó después</p><div id="mdLista"></div></div>
+        <div class="card" style="overflow:auto"><p class="ct">🛡️ Últimas acciones</p><p class="cs">"Bloqueado" = no llegó a publicarse · "Borrado/Rechazada/Live cerrado" = Nexa lo quitó después</p><div id="mdLista"></div></div>
         <div class="card"><p class="ct">⚠️ Reincidentes</p><p class="cs">Cuentas con más strikes de moderación (revisa y sanciona si hace falta)</p><div id="mdTop"></div></div>
       </div>
     </section>
@@ -1202,9 +1202,9 @@ body::before{opacity:.45}body::after{display:none}
       <div class="cards3" id="tList"></div>
     </section>
 
-    <!-- BUSCADOR NEXUS -->
+    <!-- BUSCADOR Nexa -->
     <section class="view" id="v-nxbus">
-      <div class="vh"><div><h2>✦ Buscador Nexus</h2><p>Dile a Nexus qué buscar: busca en la web, YouTube, TikTok, Facebook, Instagram y Reddit, ordena por relevancia y marca lo que ya está en Lurveta.</p></div></div>
+      <div class="vh"><div><h2>✦ Buscador Nexa</h2><p>Dile a Nexa qué buscar: busca en la web, YouTube, TikTok, Facebook, Instagram y Reddit, ordena por relevancia y marca lo que ya está en Lurveta.</p></div></div>
       <div class="card" style="margin-bottom:14px">
         <form class="nb-box" id="nbForm"><input class="in" id="nbQ" maxlength="200" placeholder='Ej: "juegos port o emuladores para Android"' autocomplete="off">
           <button class="btn pri" id="nbBtn" style="padding:0 18px"><ion-icon name="search"></ion-icon> Buscar</button></form>
@@ -1253,7 +1253,7 @@ body::before{opacity:.45}body::after{display:none}
     </section>
 
     <section class="view" id="v-api">
-      <div class="vh"><div><h2>Diagnóstico</h2><p>Estado del servidor, base de datos, Nexus y consola de pruebas</p></div>
+      <div class="vh"><div><h2>Diagnóstico</h2><p>Estado del servidor, base de datos, Nexa y consola de pruebas</p></div>
         <button class="btn pri" onclick="runDiag()"><ion-icon name="pulse-outline"></ion-icon> Ejecutar diagnóstico</button></div>
       <div class="diag" id="diag"></div>
       <div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div><p class="ct">🚨 Errores recientes</p><p class="cs" style="margin:0" id="erCs">Servidor y navegador de los usuarios · un error nuevo te avisa por correo</p></div>
@@ -1314,9 +1314,9 @@ body::before{opacity:.45}body::after{display:none}
 
   </main>
 
-  <button class="nx-fab" id="nxFab" onclick="nxAbrir()" title="Nexus · asistente de administración"><span class="nx-star">✦</span><span class="nx-lbl">Nexus</span><span class="nx-dot" id="nxDot"></span></button>
-  <aside class="nx-dock" id="nxDock" aria-label="Asistente Nexus">
-    <div class="nx-hd"><div class="nx-av">✦</div><div class="grow"><b>Nexus</b><small id="nxSub">Asistente de administración</small></div>
+  <button class="nx-fab" id="nxFab" onclick="nxAbrir()" title="Nexa · asistente de administración"><span class="nx-star">✦</span><span class="nx-lbl">Nexa</span><span class="nx-dot" id="nxDot"></span></button>
+  <aside class="nx-dock" id="nxDock" aria-label="Asistente Nexa">
+    <div class="nx-hd"><div class="nx-av">✦</div><div class="grow"><b>Nexa</b><small id="nxSub">Asistente de administración</small></div>
       <button class="btn icon ghost" onclick="nxBriefing(true)" title="Actualizar"><ion-icon name="refresh-outline"></ion-icon></button>
       <button class="btn icon ghost" onclick="nxCerrar()" title="Cerrar"><ion-icon name="close-outline"></ion-icon></button></div>
     <div class="nx-scroll" id="nxScroll">
@@ -1324,7 +1324,7 @@ body::before{opacity:.45}body::after{display:none}
       <div class="nx-quick" id="nxQuick"></div>
       <div id="nxMsgs"></div>
     </div>
-    <form class="nx-in" id="nxForm"><textarea class="in" id="nxQ" rows="1" placeholder="Pregúntale a Nexus… (puedes mencionar @usuarios o &quot;títulos&quot;)"></textarea>
+    <form class="nx-in" id="nxForm"><textarea class="in" id="nxQ" rows="1" placeholder="Pregúntale a Nexa… (puedes mencionar @usuarios o &quot;títulos&quot;)"></textarea>
       <button class="btn pri icon" style="width:44px;height:44px" title="Enviar"><ion-icon name="send"></ion-icon></button></form>
   </aside>
   <nav class="bnav glass" id="bnav"></nav>
@@ -1371,7 +1371,7 @@ body::before{opacity:.45}body::after{display:none}
 </div></div>
 
 <div class="modal" id="mIA"><div class="mc glass" style="max-width:680px">
-  <div class="mh"><h3 id="iaT">Análisis de Nexus</h3><button class="mx" onclick="cm('mIA')">✕</button></div>
+  <div class="mh"><h3 id="iaT">Análisis de Nexa</h3><button class="mx" onclick="cm('mIA')">✕</button></div>
   <div id="iaB"></div>
 </div></div>
 
@@ -1611,7 +1611,7 @@ async function logout(msg) {
   D = { items: [], users: [], comments: [], pagos: [], tarjetas: [] }; FIN = { revi: null, inci: null }; EMP = null; EST = {}; dash = null; sel.clear();
   $('turno').hidden = true; $('turno').innerHTML = ''; $('app').classList.remove('on'); $('login').classList.remove('hide');
   document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on'));
-  // Recargar borra todo lo que dejó la sesión en memoria y en pantalla (datos de cobro, Nexus, modales,
+  // Recargar borra todo lo que dejó la sesión en memoria y en pantalla (datos de cobro, Nexa, modales,
   // temporizadores, listeners y respuestas en vuelo): el siguiente rol empieza limpio.
   location.reload();
 }
@@ -1672,7 +1672,7 @@ const NAV = [
   { id: 'sosp', ic: 'eye-outline', t: 'Verificación', perm: ['revision', 'contenido'], b: () => (D.sosp || []).length, hot: true },
   { id: 'blogs', ic: 'globe-outline', t: 'Blogs y NEW', perm: ['revision', 'contenido', 'sanciones'], b: () => BL?.pendientes || 0, hot: true },
   { g: 'Plataforma', gi: 'sparkles-outline' },
-  { id: 'nxbus', ic: 'telescope-outline', t: 'Buscador Nexus', perm: ['revision', 'contenido', 'estadisticas'] },
+  { id: 'nxbus', ic: 'telescope-outline', t: 'Buscador Nexa', perm: ['revision', 'contenido', 'estadisticas'] },
   { id: 'acad', ic: 'school-outline', t: 'Academy', perm: 'academy' },
   { id: 'business', ic: 'briefcase-outline', t: 'Business', perm: ['usuarios', 'sanciones', 'estadisticas', 'finanzas'] },
   { g: 'Sistema y seguridad', gi: 'server-outline' },
@@ -1876,7 +1876,7 @@ async function loadDashEquipo() {
 
 // ── Guía de inicio: embudo anónimo (rutas/extrasUC.js → /admin/stats/guia) ──
 let guiaD = null, gModo = 'usr';
-const G_PASOS = { usr: [['email', '✉️ Verificar email'], ['abrir', '📦 Abrir una publicación'], ['favorito', '❤️ Guardar un favorito'], ['seguir', '👥 Seguir a un creador'], ['nexus', '✦ Preguntar a NEXUS'], ['live', '🔴 Mirar un live'], ['upcoins', '🪙 Conocer sus UpCoins'], ['publicar', '☁️ Publicar contenido']],
+const G_PASOS = { usr: [['email', '✉️ Verificar email'], ['abrir', '📦 Abrir una publicación'], ['favorito', '❤️ Guardar un favorito'], ['seguir', '👥 Seguir a un creador'], ['nexus', '✦ Preguntar a Nexa'], ['live', '🔴 Mirar un live'], ['upcoins', '🪙 Conocer sus UpCoins'], ['publicar', '☁️ Publicar contenido']],
   inv: [['explorar', '🔎 Explorar el catálogo'], ['abrir', '📦 Abrir una publicación'], ['cuenta', '👤 Crear su cuenta']] };
 chips('gF', f => { gModo = f; rGuia(); });
 async function loadAB() {
@@ -1990,14 +1990,14 @@ const AYUDA = {
   metr: ['Métricas', 'Cómo se comporta la gente en la web: cuántos llegan, buscan, abren publicaciones, van a descargar y vuelven.', ['Elige el rango (7, 30 o 90 días) arriba a la derecha.', '<b>Embudo</b>: en qué paso se pierde más gente.', '<b>Búsquedas sin resultado</b>: contenido que la comunidad pide y no existe; son ideas para publicar.'], 'Los visitantes son anónimos: no se guarda IP ni cuenta.'],
   emp: ['Empresa', 'La empresa completa en una pantalla (solo el dueño): cuánto entra, cuánto sale, cuánto se gana, cómo está el sistema y cómo crece.', ['<b>Resumen</b>: ingresos, costos, ganancia, caja, usuarios y las alertas que debes mirar ya.', '<b>Finanzas</b>: estado de resultados de 6 meses, costos por proveedor (los escribes tú: Railway, MongoDB, Resend, IA…), balance y proyección.', '<b>Operación</b>: servidor, errores, seguridad, fraude, trabajo pendiente y el <b>respaldo completo</b> de la base de datos.', '<b>Crecimiento</b>: ARPU, conversión a pago, churn de Premium, CAC, LTV y referidos, cada uno explicado.', '<b>Metas y parámetros</b>: el CPM que te paga la red publicitaria, las comisiones, la caja disponible y las metas del mes.'], 'Las cifras son devengadas (lo generado en el mes). Registra los costos cada mes y descarga un respaldo al menos una vez al mes.'],
   inf: ['Informes', 'El registro mensual de toda la actividad, para descargar y archivar.', ['Elige el mes y pulsa <b>Descargar Excel (CSV)</b>: se abre con doble clic en Excel o Google Sheets.', '<b>Imprimir / PDF</b> genera una versión para guardar como PDF.', 'Marca <b>Descargar solo cada mes</b> y el informe del mes cerrado se bajará la primera vez que entres al panel ese mes.', 'El día 1 el dueño recibe además un correo con el resumen.'], 'Los pagos solo aparecen si tienes permiso de finanzas; las acciones del equipo, solo para el dueño. Nunca incluye emails, IP ni datos de cobro.'],
-  revn: ['Revisión', 'Publicaciones nuevas que esperan aprobación.', ['Abre cada una, comprueba que el enlace funciona y que el contenido es legítimo.', 'El botón <b>Nexus</b> da una recomendación de la IA antes de decidir.', 'Aprueba o rechaza. Con <b>Seleccionar</b> puedes hacerlo en bloque.'], 'Si no se aprueban en 2 días, el enlace se marca como caído. Las que llevan ⚡ pagaron revisión prioritaria: van primero.'],
+  revn: ['Revisión', 'Publicaciones nuevas que esperan aprobación.', ['Abre cada una, comprueba que el enlace funciona y que el contenido es legítimo.', 'El botón <b>Nexa</b> da una recomendación de la IA antes de decidir.', 'Aprueba o rechaza. Con <b>Seleccionar</b> puedes hacerlo en bloque.'], 'Si no se aprueban en 2 días, el enlace se marca como caído. Las que llevan ⚡ pagaron revisión prioritaria: van primero.'],
   apro: ['Publicaciones', 'Todo el contenido publicado.', ['Filtra por estado (aprobadas, pendientes, caídas, reportadas…).', 'Edita título, categoría o enlace, o cambia el estado del enlace.'], 'Usa el buscador de arriba para encontrar una publicación por título o creador.'],
   vids: ['Videos', 'Tutoriales, gameplays y reseñas de la comunidad.', ['Filtra por tipo y revisa los marcados «En revisión».'], ''],
   sosp: ['Verificación', 'Publicaciones con nombre de un juego comercial que no parecen un mod.', ['Siguen visibles, pero no generan pago al creador hasta que decidas.', 'Marca <b>Es un mod / legítimo</b> o retírala.'], 'Ante la duda, pide pruebas al creador antes de aprobar.'],
   reportes: ['Reportes', 'Contenido denunciado por la comunidad, de más a menos reportes.', ['Comprueba el motivo (enlace caído, versión vieja, malware).', 'Corrige el estado del enlace o retira la publicación; luego reinicia los reportes.'], 'Un reporte de malware se atiende antes que cualquier otra cosa.'],
   comt: ['Comentarios', 'Moderación de spam, insultos y enlaces sospechosos.', ['Borra lo que incumpla las normas.'], ''],
   moder: ['Moderación y seguridad', 'Lo que la IA ha ocultado o marcado automáticamente.', ['Revisa las decisiones y revierte las que sean un error.'], ''],
-  nxbus: ['Buscador Nexus', 'Descubre contenido que falta para proponerlo a la comunidad.', ['Escribe un tema y Nexus busca qué publicar.'], ''],
+  nxbus: ['Buscador Nexa', 'Descubre contenido que falta para proponerlo a la comunidad.', ['Escribe un tema y Nexa busca qué publicar.'], ''],
   usrs: ['Usuarios', 'Las cuentas de la comunidad.', ['Busca por usuario o email, abre el detalle y revisa su actividad.', 'Según tu permiso: suspender, ajustar saldo o verificar.'], 'Toda suspensión queda en la auditoría: escribe siempre el motivo.'],
   anun: ['Anuncios y correo', 'Mensajes del equipo para toda la comunidad.', ['Escribe el anuncio, elige a quién llega y envíalo.'], 'Revisa la ortografía: no se puede editar después de enviado.'],
   econ: ['Economía y ventas', 'Ingresos, UpCoins y Premium.', ['Consulta ventas por periodo y el catálogo de precios.'], ''],
@@ -2022,7 +2022,7 @@ function cmdLista() {
   const ops = NAV.filter(n => n.id && navOk(n)).map(n => ({ t: n.t, ic: n.ic, s: 'Ir', f: () => go(n.id) }));
   if (can(['estadisticas', 'finanzas'])) ops.push({ t: 'Descargar el informe del mes pasado', ic: 'download-outline', s: 'Acción', f: () => { const m = infMeses?.[1]?.mes; m ? infDescargar('csv', m) : go('inf'); } });
   if (tnPuede()) ops.unshift({ t: 'Empezar turno (una tarea a la vez)', ic: 'play-circle-outline', s: 'Acción', f: () => tnAbrir() });
-  ops.push({ t: 'Sincronizar ahora', ic: 'sync-outline', s: 'Acción', f: () => sync(true) }, { t: 'Hablar con Nexus', ic: 'sparkles-outline', s: 'Acción', f: () => nxAbrir() }, { t: 'Cerrar sesión', ic: 'log-out-outline', s: 'Acción', f: () => logout() });
+  ops.push({ t: 'Sincronizar ahora', ic: 'sync-outline', s: 'Acción', f: () => sync(true) }, { t: 'Hablar con Nexa', ic: 'sparkles-outline', s: 'Acción', f: () => nxAbrir() }, { t: 'Cerrar sesión', ic: 'log-out-outline', s: 'Acción', f: () => logout() });
   return ops;
 }
 const sinTildes = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -2084,7 +2084,7 @@ function itemCard(j, mode) {
   const s = sel.has(j._id), rep = j.reportes || 0, dias = Math.floor((Date.now() - new Date(j.createdAt || Date.now())) / 864e5);
   const tags = `<div class="it-tags"><span>${lsTag(j.linkStatus || 'online')}</span><span style="display:flex;gap:4px">${rep ? `<span class="tag t-bad"><ion-icon name="flag"></ion-icon>${rep}</span>` : ''}${esPrio(j) ? `<span class="tag t-oro" title="Pagó revisión prioritaria · vence ${esc(new Date(new Date(j.prioridadDesde).getTime() + 864e5).toLocaleString('es'))}">⚡ Prioritaria</span>` : ''}${j.status === 'pendiente' || j.status === 'pending' ? '<span class="tag t-warn">Pendiente</span>' : j.status === 'rechazado' ? '<span class="tag t-bad">Rechazado</span>' : ''}${isVid(j) ? `<span class="tag t-info">▶ ${esc(j.videoType || 'Video')}</span>` : ''}</span></div>`;
   let acts; const ed = can('contenido');
-  if (mode === 'rev') acts = `<button class="c-ia" onclick="openIA('${j._id}')" title="Análisis de Nexus"><ion-icon name="sparkles"></ion-icon><span>Nexus</span></button><button class="c-ok" onclick="aprobar('${j._id}')" title="Aprobar"><ion-icon name="checkmark-circle-outline"></ion-icon><span>Aprobar</span></button><button class="c-bad" onclick="rechazar('${j._id}')" title="Rechazar"><ion-icon name="close-circle-outline"></ion-icon><span>Rechazar</span></button>${ed ? `<button onclick="openEdit('${j._id}')" title="Editar"><ion-icon name="create-outline"></ion-icon></button>` : ''}`;
+  if (mode === 'rev') acts = `<button class="c-ia" onclick="openIA('${j._id}')" title="Análisis de Nexa"><ion-icon name="sparkles"></ion-icon><span>Nexa</span></button><button class="c-ok" onclick="aprobar('${j._id}')" title="Aprobar"><ion-icon name="checkmark-circle-outline"></ion-icon><span>Aprobar</span></button><button class="c-bad" onclick="rechazar('${j._id}')" title="Rechazar"><ion-icon name="close-circle-outline"></ion-icon><span>Rechazar</span></button>${ed ? `<button onclick="openEdit('${j._id}')" title="Editar"><ion-icon name="create-outline"></ion-icon></button>` : ''}`;
   else if (mode === 'vid') acts = `<button class="c-info" onclick="openVideo('${j._id}')"><ion-icon name="play-circle-outline"></ion-icon><span>Ver</span></button>${ed ? `<button onclick="openEdit('${j._id}')"><ion-icon name="create-outline"></ion-icon><span>Editar</span></button><button class="c-bad" onclick="delItem('${j._id}')"><ion-icon name="trash-outline"></ion-icon><span>Borrar</span></button>` : `<button class="c-ok" onclick="aprobar('${j._id}')"><ion-icon name="checkmark-circle-outline"></ion-icon><span>Aprobar</span></button>`}`;
   else acts = `<button class="c-info" onclick="openEdit('${j._id}')"><ion-icon name="create-outline"></ion-icon><span>Editar</span></button><a style="flex:1;display:flex" href="${esc(safeUrl(j.link) || '#')}" target="_blank" rel="noopener noreferrer"><button style="width:100%"><ion-icon name="open-outline"></ion-icon><span>Abrir</span></button></a><button class="c-bad" onclick="delItem('${j._id}')"><ion-icon name="trash-outline"></ion-icon><span>Borrar</span></button>`;
   return `<div class="card it ${s ? 'sel' : ''}" id="ic-${j._id}">
@@ -2285,9 +2285,9 @@ function openVideo(id) {
 }
 
 
-// ─────────── Revisión asistida por Nexus ───────────
+// ─────────── Revisión asistida por Nexa ───────────
 const IA_TXT = { aprobar: ['Aprobar', 'var(--ok)', 't-ok', '✅'], revisar: ['Revisar a mano', 'var(--warn)', 't-warn', '⚠️'], rechazar: ['Rechazar', 'var(--bad)', 't-bad', '⛔'] };
-function iaChip(j) { const a = j.analisisIA; if (!a) return '<span class="tag t-mut">🤖 Sin analizar</span>'; const t = IA_TXT[a.decision] || IA_TXT.revisar; return `<span class="tag ${t[2]}" title="Recomendación de Nexus">🤖 ${t[0]} ${Math.round((a.confianza || 0) * 100)}%</span>`; }
+function iaChip(j) { const a = j.analisisIA; if (!a) return '<span class="tag t-mut">🤖 Sin analizar</span>'; const t = IA_TXT[a.decision] || IA_TXT.revisar; return `<span class="tag ${t[2]}" title="Recomendación de Nexa">🤖 ${t[0]} ${Math.round((a.confianza || 0) * 100)}%</span>`; }
 function plazoDe(j) { if (j.status !== 'aprobado' || j.linkStatus !== 'revision') return null; return new Date(j.updatedAt || j.createdAt).getTime() + 2 * 864e5; }
 function plazoChip(j) {
   const f = plazoDe(j); if (!f) return j.status === 'pendiente' || j.status === 'pending' ? '<span class="tag t-mut">Pendiente</span>' : '';
@@ -2297,9 +2297,9 @@ function plazoChip(j) {
 let iaItem = null, iaStepT = null;
 async function openIA(id, forzar) {
   const it = D.items.find(x => x._id === id); if (!it) return; iaItem = id;
-  $('iaT').textContent = it.title || 'Análisis de Nexus';
+  $('iaT').textContent = it.title || 'Análisis de Nexa';
   if (it.analisisIA && !forzar) { pintarIA(it, it.analisisIA, true); om('mIA'); return; }
-  const pasos = ['Abriendo el enlace de descarga…', 'Comprobando que el archivo exista…', 'Revisando portada y descripción…', 'Buscando duplicados y piratería…', 'Estudiando el historial del autor…', 'Nexus está razonando la recomendación…'];
+  const pasos = ['Abriendo el enlace de descarga…', 'Comprobando que el archivo exista…', 'Revisando portada y descripción…', 'Buscando duplicados y piratería…', 'Estudiando el historial del autor…', 'Nexa está razonando la recomendación…'];
   $('iaB').innerHTML = `<div class="ia-load"><div class="orb"></div>${pasos.map((p, i) => `<div class="ia-step" id="iaS${i}">${p}</div>`).join('')}</div>`;
   om('mIA');
   let k = 0; clearInterval(iaStepT); $('iaS0')?.classList.add('on');
@@ -2323,7 +2323,7 @@ function pintarIA(it, a, cache) {
   $('iaB').innerHTML = `
     <div class="ia-hero ${esc(a.decision)}">
       <div class="ia-ring" style="--p:${pct};--c:${t[1]}">${pct}%</div>
-      <div class="grow"><div class="small muted">Nexus recomienda</div><div class="ia-dec" style="color:${t[1]}">${t[3]} ${t[0]}</div>
+      <div class="grow"><div class="small muted">Nexa recomienda</div><div class="ia-dec" style="color:${t[1]}">${t[3]} ${t[0]}</div>
         <div class="small" style="margin-top:4px">${esc(a.resumen || '')}</div>
         <div class="small muted" style="margin-top:6px">Puntuación ${a.puntos}/100 · ${malos} problema(s) · ${avisos} aviso(s) · ${ia ? 'IA: ' + esc(ia.fuente) : 'IA no disponible: solo reglas'} · ${cache ? 'analizado ' + ago(a.fecha) : 'recién analizado'}</div></div>
     </div>
@@ -2382,7 +2382,7 @@ async function analizarTodas() {
     b.innerHTML = `<ion-icon name="sparkles"></ion-icon> Analizando ${i + 1}/${pend.length}…`;
     try { const { d } = await api(`/admin/items/${pend[i]._id}/analisis-ia`); if (d.success) { pend[i].analisisIA = d.analisis; if (view === 'revn') render(); } } catch (_) { break; }
   }
-  b.disabled = false; b.innerHTML = '<ion-icon name="sparkles"></ion-icon> Analizar todas con Nexus';
+  b.disabled = false; b.innerHTML = '<ion-icon name="sparkles"></ion-icon> Analizar todas con Nexa';
   toast(`🤖 ${pend.length} publicaciones analizadas`);
 }
 
@@ -2489,7 +2489,7 @@ function omDetail(id) {
   const u = U(id); if (!u) return; const p = protegido(u);
   const its = D.items.filter(i => i.usuario === u.usuario), tj = D.tarjetas.filter(t => t.usuario === u.usuario);
   $('mdT').textContent = '@' + u.usuario;
-  const kv = [['Email', u.email], ['Verificación', ['Sin verificar', 'Bronce', 'Oro', 'Élite'][u.verificadoNivel || 0]], ['UpCoins comprados', ucFmt(u.monedas)], ['UpCoins ganados', `${ucFmt(ucDe(u.saldo))} (${money(u.saldo)})`], ['UpCoins en retención', u.saldoRetenido ? `${ucFmt(ucDe(u.saldoRetenido))} (${money(u.saldoRetenido)}) · regalos, Super Chat, apoyos y accesos de los últimos 7 días; pasan solos a ganados` : '0'], ['Premium', esPremium(u) ? `${u.planId || '—'} · hasta ${fdate(u.planHasta)}` : (u.planHasta ? 'Venció el ' + fdate(u.planHasta) : 'No')], ['Créditos NEXUS', num(u.iaCreditos)], ['Método de cobro', u.cobro?.resumen || (u.paypalEmail ? 'PayPal · ' + u.paypalEmail : '—')], ['Descargas', num(u.descargasTotales)], ['Publicaciones', its.length],
+  const kv = [['Email', u.email], ['Verificación', ['Sin verificar', 'Bronce', 'Oro', 'Élite'][u.verificadoNivel || 0]], ['UpCoins comprados', ucFmt(u.monedas)], ['UpCoins ganados', `${ucFmt(ucDe(u.saldo))} (${money(u.saldo)})`], ['UpCoins en retención', u.saldoRetenido ? `${ucFmt(ucDe(u.saldoRetenido))} (${money(u.saldoRetenido)}) · regalos, Super Chat, apoyos y accesos de los últimos 7 días; pasan solos a ganados` : '0'], ['Premium', esPremium(u) ? `${u.planId || '—'} · hasta ${fdate(u.planHasta)}` : (u.planHasta ? 'Venció el ' + fdate(u.planHasta) : 'No')], ['Créditos Nexa', num(u.iaCreditos)], ['Método de cobro', u.cobro?.resumen || (u.paypalEmail ? 'PayPal · ' + u.paypalEmail : '—')], ['Descargas', num(u.descargasTotales)], ['Publicaciones', its.length],
     ['Seguidores', num((u.listaSeguidores || []).length)], ['Siguiendo', num((u.siguiendo || []).length)], ['Registro', fdate(u.fecha || u.createdAt)], ['Última actividad', ago(u.ultimoLogin)], ['IP registro', u.registrationIP || '—'], ['Pago pendiente', u.solicitudPagoPendiente ? 'Sí' : 'No'],
     ['Rol', isOwnerUser(u) ? 'Dueño' : (u.adminRol ? rolNombre(u.adminRol) : 'Usuario')], ['Estado', u.suspendido ? 'Suspendido' + (u.motivoSuspension ? ': ' + u.motivoSuspension : '') : 'Activo']];
   $('mdB').innerHTML = `<div class="kv">${kv.map(([a, b]) => `<div><small>${a}</small><span title="${esc(b)}">${esc(b)}</span></div>`).join('')}</div>
@@ -2545,7 +2545,7 @@ async function loadEcon(forzar) {
   if (!forzar && Date.now() - econAt < 120e3) return; econAt = Date.now();
   try { const { ok, d } = await api('/admin/finanzas/economia'); if (ok && d.success) { econ = d; UCV = d.ucUsd || UCV; if (view === 'econ' || view === 'dash') render(); } } catch (_) {}
 }
-const PROD = { paquete: '🪙 Paquetes de UpCoins', premium: '⭐ Premium', acceso: '⚡ Acceso directo', nexus: '🧠 NEXUS IA', destacar: '🚀 Destacar', regalo: '🎁 Regalo en live', apertura_premium: '⭐ Apertura con Premium',
+const PROD = { paquete: '🪙 Paquetes de UpCoins', premium: '⭐ Premium', acceso: '⚡ Acceso directo', nexus: '🧠 Nexa', destacar: '🚀 Destacar', regalo: '🎁 Regalo en live', apertura_premium: '⭐ Apertura con Premium',
   superchat: '💬 Super Chat', apoyo: '💛 Apoyo a publicación', estilo: '✨ Estilo del perfil', prioridad: '⚡ Revisión prioritaria', nombre: '✏️ Cambio de nombre', mision: '🎯 Recompensa de misión', promolive: '🚀 Promover live', curso: '🎓 Curso de Academy' };
 const prodNombre = k => PROD[String(k).replace(/^uc_/, '')] || k;
 let pubPend = null;
@@ -2578,7 +2578,7 @@ function rEcon() {
     k('trending-up', 'var(--warn)', ucFmt(c.ganadas), 'UC ganados por creadores', `Retirables · deuda <b>${money(c.deudaRetirableUsd)}</b>${c.retenidasUsd ? ` (retenido ${money(c.retenidasUsd)})` : ''}`) +
     k('lock-closed', 'var(--org)', ucFmt(ucDe(c.retenidasUsd)), 'UC en retención (creadores)', `${money(c.retenidasUsd)} de regalos, Super Chat, apoyos y accesos · pasan a ganados a los 7 días`) +
     k('star', 'var(--vio)', num(pr.activos), 'Premium activos', `Vencen en 7 días <b>${num(pr.vencen7dias)}</b>`) +
-    k('sparkles', 'var(--g2)', num(nx.mensajesHoy), 'Mensajes NEXUS hoy', `<b>${num(nx.usuariosHoy)}</b> usuarios · ${num(nx.creditosCirculando)} créditos sin usar`) +
+    k('sparkles', 'var(--g2)', num(nx.mensajesHoy), 'Mensajes Nexa hoy', `<b>${num(nx.usuariosHoy)}</b> usuarios · ${num(nx.creditosCirculando)} créditos sin usar`) +
     k('rocket', 'var(--g1)', num(e.destacadas.length), 'Destacadas ahora', 'Publicaciones con “Promocionado”') +
     k('alert-circle', 'var(--bad)', num(e.revertidas.n), 'Reembolsos / contracargos', `Monto <b>${money(e.revertidas.usd)}</b> · cuenta en lista negra`);
   const tbl = (rows, head) => rows.length ? `<table class="tbl"><tr>${head}</tr>${rows.join('')}</table>` : '<div class="empty" style="padding:20px">Sin datos en este periodo</div>';
@@ -2596,10 +2596,10 @@ function rEcon() {
   $('ecCat').innerHTML = `<table class="tbl">
     ${ct.paquetes.map(p => `<tr><td>🪙 ${num(p.monedas)} UC</td><td class="num">${money(p.usd)}</td><td class="num muted small">+${Math.round(ct.bonoPremium * 100)}% con Premium</td></tr>`).join('')}
     ${ct.premium.map(p => `<tr><td>⭐ ${esc(p.nombre)}</td><td class="num">${money(p.usd)} · ${ucFmt(p.monedas)}</td><td class="num muted small">regalo ${ucFmt(p.monedasRegalo)} (solo con dinero)</td></tr>`).join('')}
-    ${ct.nexus.map(p => `<tr><td>🧠 ${num(p.mensajes)} mensajes NEXUS</td><td class="num">${ucFmt(p.monedas)}</td><td class="num muted small">${esc(p.extra || '')}</td></tr>`).join('')}
+    ${ct.nexus.map(p => `<tr><td>🧠 ${num(p.mensajes)} mensajes Nexa</td><td class="num">${ucFmt(p.monedas)}</td><td class="num muted small">${esc(p.extra || '')}</td></tr>`).join('')}
     <tr><td>🚀 Destacar ${num(ct.destacar.horas)} h</td><td class="num">${ucFmt(ct.destacar.monedas)}</td><td></td></tr>
     <tr><td>⚡ Acceso directo</td><td class="num">${money(ct.accesoDirecto.usd)} · ${ucFmt(ct.accesoDirecto.uc)}</td><td></td></tr>
-    <tr><td>🧠 NEXUS gratis</td><td class="num">${num(nx.gratisDia)} mensajes/día</td><td class="num muted small">Premium: ilimitado</td></tr></table>`;
+    <tr><td>🧠 Nexa gratis</td><td class="num">${num(nx.gratisDia)} mensajes/día</td><td class="num muted small">Premium: ilimitado</td></tr></table>`;
   const pct = x => Math.round(x * 100) + ' %';
   $('ecRep').innerHTML = `<table class="tbl">
     <tr><td>🎁 Regalos en lives</td><td class="num">${pct(e.reparto.regalos)}</td></tr>
@@ -2704,7 +2704,7 @@ function empRes() {
 function empFin() {
   const E = EMP, H = E.historia, B = E.balance;
   const filas = [
-    ['Ventas con dinero', p => p.ingresos.ventasUsd, '', 'Premium, UpCoins, NEXUS, destacados… pagados con tarjeta o PayPal'],
+    ['Ventas con dinero', p => p.ingresos.ventasUsd, '', 'Premium, UpCoins, Nexa, destacados… pagados con tarjeta o PayPal'],
     ['Publicidad', p => p.ingresos.publicidadUsd, '', `Real si escribiste el pago de la red en el mes; si no, estimada: anuncios vistos × ${usd(E.cfg.cpmBrutoUsd)} por 1.000`],
     ['Otros ingresos', p => p.ingresos.otrosUsd || 0, '', 'Patrocinios, servicios y otros que escribiste'],
     ['Ingresos', p => p.ingresos.total, 'tot'],
@@ -2978,7 +2978,7 @@ async function segExpediente(i) {
 }
 async function segEstado(i, estado, quitarRestriccion) {
   const x = SEG[i];
-  if (estado === 'descartado' && !confirm('¿Descartar? Úsalo solo si NEXUS se equivocó (falso positivo).')) return;
+  if (estado === 'descartado' && !confirm('¿Descartar? Úsalo solo si Nexa se equivocó (falso positivo).')) return;
   const notas = estado === 'reportado' ? (prompt('Número de radicado o a quién se reportó (opcional):') || '') : undefined;
   const { ok, d } = await api(`/admin/seguridad/incidentes/${x.id}`, { method: 'POST', body: { ...(estado ? { estado } : {}), ...(notas !== undefined ? { notas } : {}), ...(quitarRestriccion || estado === 'descartado' ? { quitarRestriccion: true } : {}) } });
   if (!ok || !d.success) return toast(d.error || 'No se pudo guardar', 'err');
@@ -3022,7 +3022,7 @@ function rModer() {
   if (!MD) return;
   const k = (ic, col, v, l, det) => `<div class="card kpi"><div class="k-ic" style="background:color-mix(in srgb,${col} 15%,transparent);color:${col}"><ion-icon name="${ic}"></ion-icon></div><div class="k-l">${l}</div><div class="k-v">${v}</div><div class="k-d">${det}</div></div>`;
   const sum = c => MD.resumen.filter(x => !c || x.categoria === c).reduce((a, x) => a + x.n, 0);
-  $('mdKpis').innerHTML = k('shield-checkmark', 'var(--g1)', num(sum()), 'Acciones · 7 días', MD.ia.disponible ? 'NEXUS activo (reglas + IA + visión)' : '⚠️ Sin IA: solo reglas (falta GROQ_API_KEY)')
+  $('mdKpis').innerHTML = k('shield-checkmark', 'var(--g1)', num(sum()), 'Acciones · 7 días', MD.ia.disponible ? 'Nexa activo (reglas + IA + visión)' : '⚠️ Sin IA: solo reglas (falta GROQ_API_KEY)')
     + k('eye-off', 'var(--bad)', num(sum('sexual')), 'Contenido sexual', 'Se quita sin preguntar')
     + k('flame', 'var(--org)', num(sum('insulto') + sum('odio') + sum('acoso')), 'Insultos, odio y acoso', 'Comentarios y chat')
     + k('mail-unread', 'var(--warn)', num(sum('spam')), 'Spam', 'Publicidad, estafas, enlaces');
@@ -3332,16 +3332,16 @@ async function runDiag() {
       c(true, 'Backend Lurveta', `${rt} ms`, `Node ${esc(s.node)} · activo ${fmtUp(s.uptimeSeg)}`) +
       c(d.db.ok, 'MongoDB', d.db.ok ? `${d.db.ms} ms` : 'Error', esc(d.db.estado || d.db.error)) +
       c(s.memoriaMB < 450, 'Memoria', `${s.memoriaMB} MB`, `Heap ${s.heapMB} MB · ${s.cpus} CPU · carga ${s.carga.join(' / ')}`) +
-      c(n.ok, 'Nexus IA (nativa)', n.ok ? `${n.ms} ms` : 'Sin conexión', n.ok ? `Groq · ${esc((n.modelos || []).length)} modelos · ${esc(n.uso?.ok || 0)} respuestas · ${esc(n.uso?.fallos || 0)} fallos${n.uso?.ultimoError ? ' · último error: ' + esc(n.uso.ultimoError) : ''}` : esc(n.error)) +
+      c(n.ok, 'Nexa (nativa)', n.ok ? `${n.ms} ms` : 'Sin conexión', n.ok ? `Groq · ${esc((n.modelos || []).length)} modelos · ${esc(n.uso?.ok || 0)} respuestas · ${esc(n.uso?.fallos || 0)} fallos${n.uso?.ultimoError ? ' · último error: ' + esc(n.uso.ultimoError) : ''}` : esc(n.error)) +
       c(k.ok, 'Datos', `${num(k.usuarios)} usuarios`, `${num(k.items)} items · ${num(k.comentarios)} comentarios · ${k.pagosPend} pagos pend. · ${k.subAdmins} sub-admins · ${k.suspendidos} suspendidos`) +
       c(cf.groq ? true : null, 'Configuración', Object.values(cf).filter(Boolean).length + '/' + Object.keys(cf).length + ' variables',
-        [['Groq (Nexus)', cf.groq], ['Email', cf.email], ['Cloudinary', cf.cloudinary], ['Llave maestra', cf.adminPin]].map(([a, b]) => `${b ? '✅' : '⚪'} ${a}`).join(' · '));
+        [['Groq (Nexa)', cf.groq], ['Email', cf.email], ['Cloudinary', cf.cloudinary], ['Llave maestra', cf.adminPin]].map(([a, b]) => `${b ? '✅' : '⚪'} ${a}`).join(' · '));
   } catch (_) {}
 }
 const EPS = [
   ['GET', '/salud', 'Salud del backend y la base', false], ['GET', '/items?limit=1', 'Catálogo público', false], ['GET', '/auth/disponibilidad?usuario=prueba_api', 'Disponibilidad de nombre', false],
   ['GET', '/comentarios?limit=1', 'Comentarios', false], ['GET', '/admin/auth/me', 'Sesión admin', true], ['GET', '/admin/stats/dashboard', 'Estadísticas', true],
-  ['GET', '/analytics/admin/users-timeseries?dias=7', 'Analítica', true], ['GET', '/nexus/status', 'Nexus IA', false], ['POST', '/nexus/chat', 'Chat de Nexus · protegido (sin sesión de usuario debe dar 401)', false, { mensaje: 'hola' }, [401]],
+  ['GET', '/analytics/admin/users-timeseries?dias=7', 'Analítica', true], ['GET', '/nexus/status', 'Nexa', false], ['POST', '/nexus/chat', 'Chat de Nexa · protegido (sin sesión de usuario debe dar 401)', false, { mensaje: 'hola' }, [401]],
 ];
 async function loadErrores() {
   try {
@@ -3459,7 +3459,7 @@ async function quitarMiembro(u) { if (!confirm(`¿Quitar a @${u} del equipo? Per
   try { const { d } = await api(`/admin/equipo/${encodeURIComponent(u)}`, { method: 'DELETE' }); if (d.success) { toast(`@${u} ya no es parte del equipo`); loadEquipo(); } else toast(d.error || 'Error', 'err'); } catch (_) {} }
 
 
-// ─────────── Buscador avanzado de Nexus ───────────
+// ─────────── Buscador avanzado de Nexa ───────────
 const NB_FU = { web: ['🌐', 'Web'], youtube: ['▶️', 'YouTube'], tiktok: ['🎵', 'TikTok'], facebook: ['📘', 'Facebook'], instagram: ['📸', 'Instagram'], reddit: ['👽', 'Reddit'] };
 const NB_TIPO = { port: ['Port', 't-info'], emulador: ['Emulador', 't-vio'], mod: ['Mod', 't-ok'], juego: ['Juego', 't-ok'], app: ['App', 't-info'], tutorial: ['Tutorial', 't-warn'], noticia: ['Noticia', 't-org'], otro: ['Otro', 't-mut'] };
 const NB_EJ = ['juegos port o emuladores para Android', 'mods de GTA San Andreas para Android', 'Winlator configuración juegos PC', 'emuladores PS2 Android rendimiento', 'juegos indie gratis para Android'];
@@ -3479,7 +3479,7 @@ function nbIniciar() {
 async function nbBuscar(forzar) {
   const q = $('nbQ').value.trim(); if (q.length < 3) return toast('Escribe qué buscar');
   const btn = $('nbBtn'); btn.disabled = true;
-  const pasos = ['Nexus está entendiendo tu pedido…', 'Buscando en la web…', 'Revisando YouTube y TikTok…', 'Mirando Facebook, Instagram y Reddit…', 'Ordenando por relevancia…', 'Comprobando qué ya está en Lurveta…'];
+  const pasos = ['Nexa está entendiendo tu pedido…', 'Buscando en la web…', 'Revisando YouTube y TikTok…', 'Mirando Facebook, Instagram y Reddit…', 'Ordenando por relevancia…', 'Comprobando qué ya está en Lurveta…'];
   let i = 0; $('nbOut').innerHTML = `<div class="card nb-load"><span class="nx-typing"><span></span><span></span><span></span></span><span id="nbPaso">${pasos[0]}</span></div>`;
   const tm = setInterval(() => { const el = $('nbPaso'); if (el) el.textContent = pasos[Math.min(++i, pasos.length - 1)]; }, 1800);
   try {
@@ -3499,7 +3499,7 @@ function nbPintar() {
   const estadoFu = Object.entries(d.porFuente || {}).map(([k, v]) => `<span class="tag ${v.ok ? 't-mut' : 't-bad'}" title="${esc(v.motor || v.error || '')}">${NB_FU[k]?.[0] || ''} ${NB_FU[k]?.[1] || k}: ${v.ok ? v.n : 'sin respuesta'}</span>`).join('');
   $('nbOut').innerHTML = `
     <div class="card nb-sum" style="margin-bottom:12px">
-      <div class="row" style="justify-content:space-between;gap:8px"><div class="small" style="color:#c4b5fd;font-weight:700">✦ Lo que encontró Nexus${d.cache ? ' · guardado hace poco' : ''}</div>
+      <div class="row" style="justify-content:space-between;gap:8px"><div class="small" style="color:#c4b5fd;font-weight:700">✦ Lo que encontró Nexa${d.cache ? ' · guardado hace poco' : ''}</div>
         <div class="row" style="gap:6px"><button class="btn sm" onclick="nbCopiar()"><ion-icon name="copy-outline"></ion-icon> Copiar lista</button><button class="btn sm" onclick="nbBuscar(true)"><ion-icon name="refresh-outline"></ion-icon> Repetir</button></div></div>
       <p>${esc(d.resumen)}</p>
       ${(d.ideas || []).length ? `<ul class="nb-ideas">${d.ideas.map(x => `<li>💡 ${esc(x)}</li>`).join('')}</ul>` : ''}
@@ -3528,11 +3528,11 @@ function nbTarjeta(r) {
 function nbCopiarUno(b) { navigator.clipboard?.writeText(b.dataset.u).then(() => toast('🔗 Enlace copiado', 'ok')).catch(() => toast('No se pudo copiar')); }
 function nbCopiar() {
   const d = nbUlt; if (!d) return;
-  const t = `Nexus · "${d.consulta}"\n${d.resumen}\n\n` + (d.resultados || []).slice(0, 40).map((r, i) => `${i + 1}. [${NB_FU[r.fuente]?.[1] || r.fuente}] ${r.titulo}${r.enUpGames ? ' (ya en Lurveta)' : ''}\n   ${r.url}`).join('\n');
+  const t = `Nexa · "${d.consulta}"\n${d.resumen}\n\n` + (d.resultados || []).slice(0, 40).map((r, i) => `${i + 1}. [${NB_FU[r.fuente]?.[1] || r.fuente}] ${r.titulo}${r.enUpGames ? ' (ya en Lurveta)' : ''}\n   ${r.url}`).join('\n');
   navigator.clipboard?.writeText(t).then(() => toast('📋 Lista copiada', 'ok')).catch(() => toast('No se pudo copiar'));
 }
 
-// ─────────── Nexus: asistente de administración ───────────
+// ─────────── Nexa: asistente de administración ───────────
 let nxHist = [], nxBrief = null, nxBusy = false;
 const NX_QUICK = [
   ['¿Qué debo revisar primero hoy?', null], ['¿Qué publicaciones en revisión son más arriesgadas?', ['revision', 'contenido']],
@@ -3561,14 +3561,14 @@ function accionesHTML(lista, max) {
 function pintarBrief() {
   const b = nxBrief; if (!b) return;
   $('nxBrief').innerHTML = `<div class="nx-brief"><div class="small" style="color:#c4b5fd;font-weight:700;margin-bottom:6px">Briefing · ${ago(b.generado)}</div><p>${nxFmt(b.resumen || '')}</p>${accionesHTML(b.acciones, 8)}
-    <span class="nx-src">${b.fuente ? 'Redactado por ' + esc(b.fuente) : 'Prioridades calculadas por Nexus (IA de redacción no disponible)'}</span></div>`;
+    <span class="nx-src">${b.fuente ? 'Redactado por ' + esc(b.fuente) : 'Prioridades calculadas por Nexa (IA de redacción no disponible)'}</span></div>`;
   const altas = (b.acciones || []).filter(a => a.prioridad === 'alta').length, dot = $('nxDot');
   dot.style.display = altas ? 'flex' : 'none'; dot.textContent = altas;
   if ($('dashNx')) { $('dashNxTxt').innerHTML = nxFmt(b.resumen || ''); $('dashNxAct').innerHTML = accionesHTML(b.acciones, 4); }
 }
 async function nxBriefing(forzar) {
   if (!S.token) return;
-  if (forzar) $('nxBrief').innerHTML = '<div class="nx-brief"><span class="nx-typing"><span></span><span></span><span></span></span> Nexus está revisando el panel…</div>';
+  if (forzar) $('nxBrief').innerHTML = '<div class="nx-brief"><span class="nx-typing"><span></span><span></span><span></span></span> Nexa está revisando el panel…</div>';
   try { const { d } = await api('/admin/nexus/briefing' + (forzar ? '?forzar=1' : '')); if (d.success) { nxBrief = d; pintarBrief(); } } catch (_) {}
 }
 function nxBurbuja(rol, html) {
@@ -3654,7 +3654,7 @@ const TN_IC = {
 };
 const TN_COLAS = { rev: ['Revisión', 'publicaciones nuevas'], rep: ['Reportes', 'de la comunidad'], ver: ['Verificación', 'posible juego comercial'], pag: ['Retiros', 'listos para pagar'] };
 // Pasos de cada tipo de tarea. «mal» es el motivo (o la acción) si la respuesta es «No».
-// Nexus no responde pasos: cada paso muestra su evidencia clasificada y la persona decide.
+// Nexa no responde pasos: cada paso muestra su evidencia clasificada y la persona decide.
 const TN_PASOS = {
   rev: [
     { t: 'Abre el enlace', d: 'Debe descargar el archivo o llevar a la página del creador. Si no carga, marca «No».', mal: 'El enlace de descarga no funciona', area: 'enlace' },
@@ -3753,7 +3753,7 @@ function tnPrefill(t) {
   TN.resp[t.k] = { f, r: tnPasosDe(t).map(() => undefined) };
   return TN.resp[t.k].r;
 }
-// Análisis de Nexus vigente: del contenido actual, con las comprobaciones actuales y de menos de 7 días
+// Análisis de Nexa vigente: del contenido actual, con las comprobaciones actuales y de menos de 7 días
 const NX_VERSION = 2, NX_VIGENCIA = 7 * 864e5;
 function nxVigente(j) {
   const a = j.analisisIA; if (!a) return { a: null, motivo: 'sin' };
@@ -3763,20 +3763,20 @@ function nxVigente(j) {
   return { a, motivo: '' };
 }
 const NX_LIMITE = { enlace: 'Que responda no prueba que el archivo sea el correcto: ábrelo.', medios: 'Que cargue no prueba que sea del proyecto.', texto: 'La longitud no dice si basta.', derechos: 'La legalidad la decide una persona.' };
-// Evidencia de Nexus para un paso de revisión, clasificada: problema · advertencia · comprobación técnica · descriptivo · sin datos
+// Evidencia de Nexa para un paso de revisión, clasificada: problema · advertencia · comprobación técnica · descriptivo · sin datos
 function tnEvidencia(t, i) {
   const p = tnPasosDe(t)[i]; if (t.tipo !== 'rev' || !p.area) return '';
   const { a, motivo } = nxVigente(t.it);
   if (!a || motivo) return '';
   const hs = (a.hechos || []).filter(h => h.area === p.area);
   const bad = hs.find(h => h.tipo === 'bad'), warn = hs.find(h => h.tipo === 'warn'), ok = hs.find(h => h.tipo === 'ok'), info = hs.find(h => h.tipo === 'info');
-  if (bad) return `<em class="mal">Nexus encontró un problema: ${esc(bad.texto)}</em>`;
-  if (warn) return `<em class="aviso">Advertencia de Nexus: ${esc(warn.texto)}</em>`;
-  if (ok && p.area !== 'derechos') return `<em>Comprobación técnica de Nexus: ${esc(ok.texto)}. ${esc(NX_LIMITE[p.area])}</em>`;
-  if (info) return `<em class="mut">Dato de Nexus: ${esc(info.texto)}</em>`;
-  return '<em class="mut">Nexus no tiene datos de este paso.</em>';
+  if (bad) return `<em class="mal">Nexa encontró un problema: ${esc(bad.texto)}</em>`;
+  if (warn) return `<em class="aviso">Advertencia de Nexa: ${esc(warn.texto)}</em>`;
+  if (ok && p.area !== 'derechos') return `<em>Comprobación técnica de Nexa: ${esc(ok.texto)}. ${esc(NX_LIMITE[p.area])}</em>`;
+  if (info) return `<em class="mut">Dato de Nexa: ${esc(info.texto)}</em>`;
+  return '<em class="mut">Nexa no tiene datos de este paso.</em>';
 }
-// ¿La respuesta humana «Sí» contradice un problema que Nexus encontró en el contenido actual?
+// ¿La respuesta humana «Sí» contradice un problema que Nexa encontró en el contenido actual?
 function tnContradice(t, r) {
   if (t.tipo !== 'rev') return false;
   const { a, motivo } = nxVigente(t.it); if (!a || motivo) return false;
@@ -3796,7 +3796,7 @@ const tnSi = v => v === true;
 // Lo que el panel vio de la tarea: si otro admin la cambió, el servidor responde 409 y no se pisa su decisión
 const tnEsperado = j => ({ status: j.status, linkStatus: j.linkStatus, reportes: Number.isInteger(j.reportes) ? j.reportes : undefined });
 // Decisión según las respuestas. Reglas: un «No» nunca termina en una acción positiva; una acción positiva
-// necesita todos los pasos en «Sí»; contradecir a Nexus pide confirmación; sin permiso o con algo en curso no hay acción.
+// necesita todos los pasos en «Sí»; contradecir a Nexa pide confirmación; sin permiso o con algo en curso no hay acción.
 function tnDecision(t) {
   const r = tnPrefill(t), listo = r.every(v => v !== undefined), malos = r.map((v, i) => v === false ? i : -1).filter(i => i >= 0);
   const permiso = t.tipo === 'pag' ? can('finanzas') : can(['revision', 'contenido']);
@@ -3806,8 +3806,8 @@ function tnDecision(t) {
   if (t.tipo === 'rev') {
     if (malos.length) return { txt: 'Rechazar con este motivo', mal: true, f: () => tnRechazar(t, malos.map(i => TN_PASOS.rev[i].mal).join('. ')) };
     const contra = listo && tnContradice(t, r);
-    return { txt: contra ? 'Aprobar aunque Nexus vio un problema' : 'Aprobar y pasar a la siguiente', off: !listo, f: async () => {
-      if (contra && !confirm('Nexus encontró un problema en un paso que marcaste «Sí». ¿Lo comprobaste tú y quieres aprobarla igualmente?')) return false;
+    return { txt: contra ? 'Aprobar aunque Nexa vio un problema' : 'Aprobar y pasar a la siguiente', off: !listo, f: async () => {
+      if (contra && !confirm('Nexa encontró un problema en un paso que marcaste «Sí». ¿Lo comprobaste tú y quieres aprobarla igualmente?')) return false;
       return putItem(j._id, { status: 'aprobado', linkStatus: 'online', reportes: 0 }, '✓ Aprobada y online', { comprobaciones: r.map(tnSi), esperado: tnEsperado(j) });
     } };
   }
@@ -3874,8 +3874,8 @@ function tnTarjeta(t, numero) {
   if (t.tipo === 'rev') {
     const { a, motivo } = nxVigente(j), dec = a ? (IA_TXT[a.decision] || IA_TXT.revisar)[0] : '';
     const viejo = { version: 'Se hizo con comprobaciones anteriores', cambio: 'La publicación cambió después del análisis', caduco: 'El análisis tiene más de 7 días' }[motivo];
-    extra = `<div class="tn-nx">${tnSvg(TN_IC.nx, 18)}<div>${!a ? `<b>Nexus aún no revisó esta publicación.</b> Puede comprobar el enlace, la portada y la descripción por ti.<br><button type="button" onclick="openIA('${esc(j._id)}')">Pedir análisis a Nexus</button>`
-      : viejo ? `<b>El análisis de Nexus está desactualizado.</b> ${esc(viejo)}: no se usa como evidencia.<br><button type="button" onclick="openIA('${esc(j._id)}',true)">Pedir un análisis nuevo</button>`
+    extra = `<div class="tn-nx">${tnSvg(TN_IC.nx, 18)}<div>${!a ? `<b>Nexa aún no revisó esta publicación.</b> Puede comprobar el enlace, la portada y la descripción por ti.<br><button type="button" onclick="openIA('${esc(j._id)}')">Pedir análisis a Nexa</button>`
+      : viejo ? `<b>El análisis de Nexa está desactualizado.</b> ${esc(viejo)}: no se usa como evidencia.<br><button type="button" onclick="openIA('${esc(j._id)}',true)">Pedir un análisis nuevo</button>`
       : `<b>Recomendación de la IA: ${esc(dec)}.</b> ${esc(a.resumen || '')} Es una ayuda, no una comprobación: los pasos los confirmas tú.<br><button type="button" onclick="openIA('${esc(j._id)}')">Ver el análisis completo</button>`}</div></div>`;
   } else if (t.tipo === 'rep') {
     const d = j.reportesDesglose || {}, rr = j.revisionReportes;
@@ -3889,10 +3889,10 @@ function tnTarjeta(t, numero) {
     <div class="tn-meta"><h2 class="tn-tit">${esc(j.title || 'Sin título')}</h2><div class="tn-sub">${esc(j.category || 'General')} · @${esc(j.usuario)}${j.descargasEfectivas ? ' · ' + num(j.descargasEfectivas) + ' descargas' : ''}</div></div>
     <div class="tn-acc"><a href="../?id=${encodeURIComponent(j._id)}" target="_blank" rel="noopener noreferrer">${tnSvg(TN_IC.ojo, 15)}Ver como usuario</a></div>
     ${extra}
-    <div class="tn-nx">${tnSvg(TN_IC.nx, 18)}<div><b>Reputación y observaciones de Nexus</b><br>${(() => { const {a,motivo}=nxVigente(j); return a && !motivo ? esc(a.resumen || 'Sin resumen disponible') : 'Sin análisis vigente'; })()}<br>Reportes registrados: ${num(j.reportes || 0)}.<br>Consulta las valoraciones, comentarios y quejas en la ficha de la publicación; no se presume que sean favorables si no hay datos.<br><button type="button" onclick="openIA('${esc(j._id)}')">Consultar Nexus</button></div></div>`;
+    <div class="tn-nx">${tnSvg(TN_IC.nx, 18)}<div><b>Reputación y observaciones de Nexa</b><br>${(() => { const {a,motivo}=nxVigente(j); return a && !motivo ? esc(a.resumen || 'Sin resumen disponible') : 'Sin análisis vigente'; })()}<br>Reportes registrados: ${num(j.reportes || 0)}.<br>Consulta las valoraciones, comentarios y quejas en la ficha de la publicación; no se presume que sean favorables si no hay datos.<br><button type="button" onclick="openIA('${esc(j._id)}')">Consultar Nexa</button></div></div>`;
 }
 function tnPasos(t) {
-  if (t.tipo !== 'pag') return `<div class="tn-h3"><h3>Revisión de reputación</h3></div><p class="tn-pie">Consulta Nexus, comentarios, puntuación y reportes. Las decisiones que requieren comprobaciones de seguridad se realizan en el panel principal, sin confirmar enlaces que no se hayan verificado.</p><div class="tn-dec"><button type="button" class="tn-ok" onclick="tnCerrar()">Ir al panel principal</button><button type="button" class="tn-salta" onclick="tnSaltar()">Saltar por ahora</button></div>`;
+  if (t.tipo !== 'pag') return `<div class="tn-h3"><h3>Revisión de reputación</h3></div><p class="tn-pie">Consulta Nexa, comentarios, puntuación y reportes. Las decisiones que requieren comprobaciones de seguridad se realizan en el panel principal, sin confirmar enlaces que no se hayan verificado.</p><div class="tn-dec"><button type="button" class="tn-ok" onclick="tnCerrar()">Ir al panel principal</button><button type="button" class="tn-salta" onclick="tnSaltar()">Saltar por ahora</button></div>`;
   const pasos = tnPasosDe(t), r = tnPrefill(t), actual = r.findIndex(v => v === undefined);
   const items = pasos.map((p, i) => {
     const v = r[i], cls = tnSi(v) ? 'si' : v === false ? 'no' : i === actual ? 'actual' : 'espera';
@@ -3909,7 +3909,7 @@ function tnPasos(t) {
     ver: 'La decisión queda en la auditoría y el creador recibe un aviso.',
     pag: t.it.automatico ? 'El envío por PayPal es único: si PayPal no confirma, el retiro pasa a «En revisión» y no se vuelve a enviar.' : 'Registrar el pago lo marca como enviado a tu nombre y te pide el número de comprobante.' }[t.tipo];
   return `<div class="tn-h3"><h3>Revisa en ${pasos.length} pasos</h3><button type="button" class="tn-explica" data-f="explica" aria-controls="tnAyuda" aria-expanded="false" onclick="tnAlternarAyuda(this)">¿Por qué estos pasos?</button></div>
-    <p class="tn-ayuda" id="tnAyuda" hidden>Las comprobaciones protegen a los usuarios y creadores. Nexus aporta evidencia, pero tú confirmas cada paso; las decisiones y operaciones quedan sujetas a los permisos y validaciones del servidor. <button type="button" class="tn-explica" onclick="tnCerrar('ayuda')">Abrir guía completa</button></p>
+    <p class="tn-ayuda" id="tnAyuda" hidden>Las comprobaciones protegen a los usuarios y creadores. Nexa aporta evidencia, pero tú confirmas cada paso; las decisiones y operaciones quedan sujetas a los permisos y validaciones del servidor. <button type="button" class="tn-explica" onclick="tnCerrar('ayuda')">Abrir guía completa</button></p>
     <ol class="tn-pasos" aria-label="${r.filter(v => v !== undefined).length} de ${r.length} pasos respondidos">${items}</ol>
     <div class="tn-dec"><button type="button" id="tnOk" data-f="ok" class="tn-ok${d.mal ? ' mal' : ''}" ${d.off ? 'disabled' : ''} onclick="tnHacer()">${esc(d.txt)}</button>${rech}<button type="button" class="tn-salta" data-f="salta" onclick="tnSaltar()">Saltar por ahora</button></div>
     <p class="tn-pie">${esc(pie)}</p>`;
@@ -3926,7 +3926,7 @@ function tnPintar(forzar) {
   const t = L.find(x => x.k === TN.k);
   if (t) tnPrefill(t);
   const ficha = t && [t.it.title, t.it.image, t.it.category, t.it.usuario, t.it.descargasEfectivas, t.it.prioridadDesde, t.it.createdAt, t.it.sospecha, t.it.revisionReportes, t.it.analisisIA?.fecha];
-  // Todo lo que cambia lo que se ve: tarea, contenido, Nexus, respuestas, pagos en curso, permisos y estado de carga
+  // Todo lo que cambia lo que se ve: tarea, contenido, Nexa, respuestas, pagos en curso, permisos y estado de carga
   const firma = JSON.stringify([L.map(x => x.k + '|' + tnFirmaTarea(x)), TN.k, t?.it?.analisisIA?.fecha || '', t?.it?.revisionReportes?.en || '', t && esPrio(t.it),
     ficha, TN.resp[TN.k] || null, TN.ocupado, [...PAGANDO], t && TN.cobro[t.it._id], S.admin?.permisos || [], est, [...TN.hechas]]);
   if (!forzar && firma === TN.firma) return;

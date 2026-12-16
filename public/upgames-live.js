@@ -1000,7 +1000,7 @@ async function vistaEstudio() {
     return itemId;
   }
 
-  // Moderación: cada ~90 s un fotograma pequeño va a NEXUS visión (contenido sexual → el live se cierra)
+  // Moderación: cada ~90 s un fotograma pequeño va a Nexa visión (contenido sexual → el live se cierra)
   async function enviarMuestra() {
     try {
       if (!enVivo || fuente === 'obs' || !video.videoWidth || document.hidden) return;

@@ -1,6 +1,6 @@
 /**
  * NEW · armado de secciones (modulos/blogs/descubrir.js): tope por blog, sin repetir lo
- * de Nexus, «siguiendo» solo de los seguidos y el impulso Premium.
+ * de Nexa, «siguiendo» solo de los seguidos y el impulso Premium.
  * Autónomo: `node test/descubrir.test.js` (o `npm test`).
  */
 'use strict';
@@ -15,14 +15,14 @@ function test(name, fn) {
 const AHORA = Date.parse('2026-11-20T12:00:00Z'), DIA = 864e5;
 const e = (id, o = {}) => ({ id, blogId: o.blogId || `b${id}`, usuario: o.usuario || `u${id}`, titulo: `T${id}`, vistas: 0, comentarios: 0, premium: false, fecha: new Date(AHORA - (o.dias || 1) * DIA).toISOString(), ...o });
 
-test('tope por blog: un solo blog no llena «Recomendado por Nexus»', () => {
+test('tope por blog: un solo blog no llena «Recomendado por Nexa»', () => {
     const lista = Array.from({ length: 10 }, (_, i) => e(`a${i}`, { blogId: 'mismo', vistas: 1000 - i })).concat([e('x', { vistas: 1 }), e('y', { vistas: 1 })]);
     const s = D.armar(lista, { ahora: AHORA });
     assert.ok(s.nexus.filter(x => x.blogId === 'mismo').length <= 2);
     assert.ok(s.nexus.some(x => x.id === 'x') && s.nexus.some(x => x.id === 'y'));
 });
 
-test('lo que sale en Nexus no se repite en populares ni destacadas', () => {
+test('lo que sale en Nexa no se repite en populares ni destacadas', () => {
     const lista = Array.from({ length: 20 }, (_, i) => e(`p${i}`, { vistas: 50 + i, premium: i % 2 === 0 }));
     const s = D.armar(lista, { ahora: AHORA });
     const enNexus = new Set(s.nexus.map(x => x.id));

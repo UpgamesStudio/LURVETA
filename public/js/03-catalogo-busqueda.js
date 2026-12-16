@@ -28,7 +28,7 @@ async function loadContent() {
     cachedUsers.forEach(u=>{ mapaUsuarios[u.usuario]=u.verificadoNivel||0; });
   }
 
-  // Nexus ordena el catálogo para este usuario (public/upgames-ranking.js vía upgames-ux.js)
+  // Nexa ordena el catálogo para este usuario (public/upgames-ranking.js vía upgames-ux.js)
   const nexusOrdena = l => (window.UGUX?.ordenar ? window.UGUX.ordenar(l) : l);
   const cachedItems = cacheGet(CACHE_KEY_ITEMS);
   if(cachedItems && cachedItems.length) {
@@ -103,7 +103,7 @@ document.getElementById('buscador').addEventListener('input', function(e) {
   clearTimeout(_searchTimer); _busqSeq++;
   _searchTimer = setTimeout(() => {
     const q = e.target.value.toLowerCase().trim();
-    // Nexus ya respondió a esta misma frase (upgames-nexus-plus.js): no pisar sus resultados
+    // Nexa ya respondió a esta misma frase (upgames-nexus-plus.js): no pisar sus resultados
     if (q && window.UG_NEXUS_Q === q) return;
     if(q) {
       const res = todosLosItems.filter(i=>
@@ -113,9 +113,9 @@ document.getElementById('buscador').addEventListener('input', function(e) {
         (i.category&&i.category.toLowerCase().includes(q)) ||
         (Array.isArray(i.tags)&&i.tags.some(t=>String(t).toLowerCase().includes(q))))
       );
-      // Frase sin coincidencias literales: Nexus la está interpretando, no mostrar "Sin resultados" mientras tanto
+      // Frase sin coincidencias literales: Nexa la está interpretando, no mostrar "Sin resultados" mientras tanto
       // Sin coincidencias en lo cargado: se espera al servidor antes de decir "Sin resultados"
-      // (con 3+ palabras Nexus la interpreta y tampoco se muestra el vacío)
+      // (con 3+ palabras Nexa la interpreta y tampoco se muestra el vacío)
       if (!res.length) { ugBuscarServidor(q, q.split(/\s+/).length < 3); return; }
       filteredItems = res;
       render(filteredItems);
@@ -145,7 +145,7 @@ async function ugBuscarServidor(q, vacioSiNada = false) {
     const actual = document.getElementById('buscador').value.toLowerCase().trim();
     if (n !== _busqSeq || actual !== q || !d?.success || window.UG_NEXUS_Q === q) return;
     const srv = Array.isArray(d.items) ? d.items : [];
-    if (!srv.length) { if (vacioSiNada) { filteredItems = []; render([]); window.UGM?.busqueda(q, 0); } return; }   // sin resultados: lo local (o Nexus)
+    if (!srv.length) { if (vacioSiNada) { filteredItems = []; render([]); window.UGM?.busqueda(q, 0); } return; }   // sin resultados: lo local (o Nexa)
     // Orden del servidor (relevancia), completando con los datos ya cargados de cada publicación
     const porId = new Map(todosLosItems.map(i => [i._id, i]));
     const vistos = new Set();

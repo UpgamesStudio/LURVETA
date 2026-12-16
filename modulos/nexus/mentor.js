@@ -1,5 +1,5 @@
 /**
- * nexus/mentor.js — Consejos de Nexus para cada publicación nueva.
+ * nexus/mentor.js — Consejos de Nexa para cada publicación nueva.
  * Se guarda en Juego.nexusMentor y el autor lo ve en su perfil.
  * Con IA: análisis redactado. Sin IA: consejos por reglas (siempre hay algo útil).
  */
@@ -19,13 +19,13 @@ function porReglas(item) {
     if (!(item.tags || []).length) mejoras.push('Añade etiquetas (juego, género, versión) para aparecer en más búsquedas.'); else p += 0.5;
     if (String(item.title || '').length < 8) mejoras.push('Usa un título más descriptivo, con el nombre del juego y lo que aporta.');
     if (item.title && item.title === item.title.toUpperCase() && /[A-Z]{6}/.test(item.title)) mejoras.push('Evita el título todo en mayúsculas: se ve como spam.');
-    return { puntuacion: Math.min(10, +p.toFixed(1)), analisis: mejoras.length ? 'Tu publicación puede rendir más con unos ajustes.' : '¡Buena publicación! Está completa y clara.', mejoras: mejoras.slice(0, 4), alertas, fuente: 'Nexus · reglas' };
+    return { puntuacion: Math.min(10, +p.toFixed(1)), analisis: mejoras.length ? 'Tu publicación puede rendir más con unos ajustes.' : '¡Buena publicación! Está completa y clara.', mejoras: mejoras.slice(0, 4), alertas, fuente: 'Nexa · reglas' };
 }
 
 async function mentor(item) {
     const base = porReglas(item);
     const ia = await llm.json(
-        'Eres NEXUS, el mentor de creadores de Lurveta (comunidad de mods, juegos indie, apps y videos; los creadores ganan por las visualizaciones de publicidad de la página puente, no por descargas). Evalúa la publicación y da consejos concretos y accionables para conseguir más descargas. Responde en español SOLO JSON: {"puntuacion":0-10,"analisis":"2 frases","mejoras":["máx 4 consejos concretos"],"alertas":["problemas graves, si los hay"],"tags_sugeridos":["máx 5"]}',
+        'Eres Nexa, el mentor de creadores de Lurveta (comunidad de mods, juegos indie, apps y videos; los creadores ganan por las visualizaciones de publicidad de la página puente, no por descargas). Evalúa la publicación y da consejos concretos y accionables para conseguir más descargas. Responde en español SOLO JSON: {"puntuacion":0-10,"analisis":"2 frases","mejoras":["máx 4 consejos concretos"],"alertas":["problemas graves, si los hay"],"tags_sugeridos":["máx 5"]}',
         `Título: ${item.title}\nCategoría: ${item.category}\nDescripción: ${String(item.description || '(vacía)').slice(0, 1200)}\nEtiquetas: ${(item.tags || []).join(', ') || '(ninguna)'}\nImágenes: ${[item.image, ...(item.images || [])].filter(Boolean).length}\nHechos detectados: ${[...base.alertas, ...base.mejoras].join(' | ') || 'ninguno'}`,
         { rapido: true, maxTokens: 500 },
     ).catch(() => null);

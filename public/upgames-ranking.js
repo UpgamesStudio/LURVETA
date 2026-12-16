@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   Lurveta · Cómo ordena Nexus el feed (una sola fórmula para el
+   Lurveta · Cómo ordena Nexa el feed (una sola fórmula para el
    servidor y la web: index.js la usa con require(), el navegador
    como window.UGRank).
 
@@ -19,7 +19,7 @@
      30 %  Reseñas ............ estrellas (media bayesiana) + "¿te funcionó?"
      20 %  Gustos del usuario . categorías, juegos, géneros y creadores que mira,
                                 descarga y guarda (en su teléfono y, con
-                                cuenta, lo que Nexus aprendió de él)
+                                cuenta, lo que Nexa aprendió de él)
      15 %  Guardados .......... favoritos de la publicación
      10 %  Recurrencia ........ cuánto vuelve el usuario a ese creador/juego
      10 %  Seguidores ......... seguidores del creador
@@ -169,7 +169,7 @@
   /**
    * Perfil del usuario a partir de sus elecciones:
    *   [{ cat, u, g, gs, k: 'v'|'l'|'d'|'f', t }]   v = abrió, l = me gusta, d = descargó, f = guardó
-   *   extraCat: { categoría: peso }        lo que Nexus aprendió en el servidor (con cuenta)
+   *   extraCat: { categoría: peso }        lo que Nexa aprendió en el servidor (con cuenta)
    */
   const PESO_ELECCION = { v: 1, l: 2, f: 3, d: 4 };   // abrió, me gusta, guardó, descargó
   function perfil(elecciones, extraCat) {

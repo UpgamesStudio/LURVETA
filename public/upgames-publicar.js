@@ -4,7 +4,7 @@
    1. ¿Qué deseas publicar hoy?     → categoría
    2. ¿Cómo se llamará…?            → nombre, descripción, imágenes/videos
    3. Agrega el enlace              → enlace (+ detalles y guía, opcional)
-   4. Revisa y publica              → Nexus revisa; aviso si el nombre es de un
+   4. Revisa y publica              → Nexa revisa; aviso si el nombre es de un
                                       juego comercial (no gana UpCoins mientras se
                                       verifica); declaración solo en Juegos.
    Los campos y la lógica de publicar siguen en script.js (mismos ids).
@@ -65,7 +65,7 @@
     return true;
   }
 
-  // Paso 4: Nexus revisa (rápido, sin IA) y, si el nombre es de un juego comercial, se avisa arriba
+  // Paso 4: Nexa revisa (rápido, sin IA) y, si el nombre es de un juego comercial, se avisa arriba
   let firmaRevisada = '';
   async function alLlegarAlFinal() {
     if (typeof window.pfUpdatePreview === 'function') window.pfUpdatePreview();
@@ -73,7 +73,7 @@
     if (firma === firmaRevisada || typeof window.pfRevisarConNexus !== 'function') return;
     firmaRevisada = firma;
     const out = $('pf-nexus-res');
-    if (out) out.innerHTML = '<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexus está analizando tu publicación…</b><small>Enlace, portada, texto y nombre</small></div></div>';
+    if (out) out.innerHTML = '<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está analizando tu publicación…</b><small>Enlace, portada, texto y nombre</small></div></div>';
     const r = await window.pfRevisarConNexus(false);
     if (!r && out) out.innerHTML = '';
   }

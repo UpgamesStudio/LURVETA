@@ -36,7 +36,7 @@
     items.forEach(it => { const t = createTile(it, false); t.setAttribute('role', 'listitem'); track.appendChild(t); });
     return sec;
   }
-  // ── Nexus ordena el feed para cada usuario (fórmula en upgames-ranking.js) ──
+  // ── Nexa ordena el feed para cada usuario (fórmula en upgames-ranking.js) ──
   // Elecciones del usuario en este teléfono: abrió (v), descargó (d) o guardó (f).
   const ELEC = 'ug_elecciones';
   const leerElec = () => { try { const e = JSON.parse(localStorage.getItem(ELEC) || '[]'); return Array.isArray(e) ? e : []; } catch (_) { return []; } };
@@ -49,7 +49,7 @@
   }
   const buscarItem = id => (typeof currentItem !== 'undefined' && currentItem?._id === id) ? currentItem
     : (typeof todosLosItems !== 'undefined' ? todosLosItems.find(i => i._id === id) : null);
-  // Gustos aprendidos por Nexus en el servidor (con cuenta): se piden una vez por sesión
+  // Gustos aprendidos por Nexa en el servidor (con cuenta): se piden una vez por sesión
   let gustosSrv = null;
   try { gustosSrv = JSON.parse(sessionStorage.getItem('ug_gustos_srv') || 'null'); } catch (_) {}
   (async () => {
@@ -61,7 +61,7 @@
     } catch (_) {}
   })();
   let perfilActual = null;
-  /** Ordena el catálogo con la fórmula de Nexus y el perfil de este usuario. */
+  /** Ordena el catálogo con la fórmula de Nexa y el perfil de este usuario. */
   function ordenar(lista) {
     if (!window.UGRank || !Array.isArray(lista) || lista.length < 2) return lista;
     let desc; try { desc = new Set(JSON.parse(localStorage.getItem('ug_descargadas') || '[]')); } catch (_) { desc = new Set(); }
@@ -212,7 +212,7 @@
     sec.className = 'ugc';
     sec.setAttribute('aria-roledescription', 'carrusel'); sec.setAttribute('aria-label', 'Recomendados para ti');
     const fav = id => typeof favIds !== 'undefined' && favIds.includes(id);
-    sec.innerHTML = `<div class="ugc-h"><span class="ugc-eyebrow">Recomendados para ti</span><h2>Elegidos por Nexus</h2></div>
+    sec.innerHTML = `<div class="ugc-h"><span class="ugc-eyebrow">Recomendados para ti</span><h2>Elegidos por Nexa</h2></div>
       <div class="ugc-vp" tabindex="0" aria-live="off">${items.map((it, i) => {
         const v = valoracion(it), cat = it.category || 'General';
         return `<article class="ugc-card" data-i="${i}" style="--h:${matiz(it._id)}" aria-label="${esc(it.title)}">
@@ -297,7 +297,7 @@
     const masDesc = hayTopSemana ? top : [...base].filter(i => i.descargasEfectivas > 0).sort((a, b) => b.descargasEfectivas - a.descargasEfectivas).slice(0, 12);
     const nuevos = [...base].filter(i => i.createdAt && Date.now() - new Date(i.createdAt) < 45 * DIA)
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 12);
-    // Recomendados: lo que Nexus ya puso arriba en el orden de este usuario, sin repetir lo de las filas de arriba
+    // Recomendados: lo que Nexa ya puso arriba en el orden de este usuario, sin repetir lo de las filas de arriba
     const yaEnFilas = new Set([...masDesc, ...nuevos].map(i => i._id));
     const conPortada = base.filter(i => i.image && !/\.(mp4|webm|mov)(\?|$)/i.test(i.image));
     const recom = conPortada.filter(i => !yaEnFilas.has(i._id)).slice(0, 14);   // de más: las de portada rota se descartan

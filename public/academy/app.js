@@ -167,7 +167,7 @@
     m.innerHTML = `<section class="ac-hero">
         <div><span class="ac-ojo">Lurveta Academy</span>
           <h1>Aprende a programar <em>de verdad</em>.</h1>
-          <p class="lead">Cursos completos con animaciones, narración, un editor que ejecuta tu código aquí mismo y NEXUS como tutor. Empieza gratis; cuando quieras, desbloquea el curso para siempre o accede con Premium.</p>
+          <p class="lead">Cursos completos con animaciones, narración, un editor que ejecuta tu código aquí mismo y Nexa como tutor. Empieza gratis; cuando quieras, desbloquea el curso para siempre o accede con Premium.</p>
           <div class="ac-hero-cta" id="ac-hero-cta"><a class="ac-btn pri" href="#catalogo">${ico('play')} Explorar cursos</a></div>
           <div class="ac-hero-datos" id="ac-hero-datos"></div>
         </div>
@@ -455,8 +455,8 @@
       <div class="candado">${ico('eval')}</div><h2>${esc(ev.titulo)}</h2>
       <p>${ev.preguntas} preguntas · ${ev.minutos} minutos · apruebas con ${ev.notaAprobar} %. Tienes ${ev.intentosMax} intentos; las preguntas se corrigen en el servidor.</p>
       <div class="ac-stats" style="width:100%"><div class="ac-stat"><b>${st.mejor ? st.mejor + ' %' : '—'}</b><span>mejor nota</span></div><div class="ac-stat"><b>${st.restantes}</b><span>intentos restantes</span></div><div class="ac-stat"><b>${st.aprobado ? 'Sí' : 'No'}</b><span>aprobada</span></div></div>
-      ${st.esperaHasta ? `<div class="ac-fb mal">Podrás reintentar el ${new Date(st.esperaHasta).toLocaleString('es-CO')}. Mientras, repasa con NEXUS.</div>` : ''}
-      <p class="ac-muted" style="font-size:12.5px">Durante la evaluación NEXUS está en pausa. Tus respuestas se guardan solas.</p>
+      ${st.esperaHasta ? `<div class="ac-fb mal">Podrás reintentar el ${new Date(st.esperaHasta).toLocaleString('es-CO')}. Mientras, repasa con Nexa.</div>` : ''}
+      <p class="ac-muted" style="font-size:12.5px">Durante la evaluación Nexa está en pausa. Tus respuestas se guardan solas.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="ac-btn" href="?c=${encodeURIComponent(slug)}" data-nav>Volver al curso</a>${st.abierto ? `<button class="ac-btn pri" type="button" data-empezar>Continuar intento</button>` : puede ? `<button class="ac-btn pri" type="button" data-empezar>${st.aprobado ? 'Intentar mejorar la nota' : 'Empezar evaluación'}</button>` : ''}</div>
     </div></div>`;
     m.querySelector('[data-empezar]')?.addEventListener('click', () => hacerEvaluacion(m, slug, mod, st.aprobado));

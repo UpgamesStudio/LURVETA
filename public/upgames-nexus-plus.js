@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
-   Lurveta · Nexus en la barra de búsqueda + "¿Funciona en mi celular?"
+   Lurveta · Nexa en la barra de búsqueda + "¿Funciona en mi celular?"
    ───────────────────────────────────────────────────────────────
    1) Barra: si escribes una frase ("juegos de carreras que corran en
-      3 GB de RAM") Nexus la convierte en filtros y busca en TODO el
+      3 GB de RAM") Nexa la convierte en filtros y busca en TODO el
       catálogo (POST /nexus/buscar). Enter o el botón ✦ lo fuerzan.
    2) Ficha de cada publicación: botón "¿Funciona en mi celular?" que
       manda lo que el navegador sabe del equipo (RAM, GPU, sistema) y
@@ -22,8 +22,8 @@
   if (input && main && out) {
     input.placeholder = 'Buscar juegos, mods, apps…';
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'nxb-btn'; btn.title = 'Buscar con Nexus'; btn.setAttribute('aria-label', 'Buscar con Nexus');
-    btn.innerHTML = '<span aria-hidden="true">✦</span><b>Nexus AI</b>';
+    btn.type = 'button'; btn.className = 'nxb-btn'; btn.title = 'Buscar con Nexa'; btn.setAttribute('aria-label', 'Buscar con Nexa');
+    btn.innerHTML = '<span aria-hidden="true">✦</span><b>Nexa</b>';
     input.after(btn);
     const banner = document.createElement('div');
     banner.className = 'nxb-banner'; banner.hidden = true; banner.setAttribute('role', 'status');
@@ -39,18 +39,18 @@
       ctl = new AbortController();
       activo = q; btn.classList.add('on');
       banner.hidden = false;
-      banner.innerHTML = `<span class="nxb-orb"></span><div class="nxb-t"><b>Nexus está entendiendo tu búsqueda…</b><small>${esc(q)}</small></div>`;
+      banner.innerHTML = `<span class="nxb-orb"></span><div class="nxb-t"><b>Nexa está entendiendo tu búsqueda…</b><small>${esc(q)}</small></div>`;
       try {
         const r = await fetch(`${API}/nexus/buscar`, { method: 'POST', headers: hdr(), body: JSON.stringify({ q }), signal: ctl.signal });
         const d = await r.json().catch(() => ({}));
         if (input.value.trim() !== q) return;   // siguió escribiendo
-        if (!r.ok || !d.ok) { banner.innerHTML = `<span class="nxb-ic">✦</span><div class="nxb-t"><b>${esc(d.error || 'Nexus no pudo buscar ahora')}</b><small>Te muestro la búsqueda normal.</small></div>`; return; }
+        if (!r.ok || !d.ok) { banner.innerHTML = `<span class="nxb-ic">✦</span><div class="nxb-t"><b>${esc(d.error || 'Nexa no pudo buscar ahora')}</b><small>Te muestro la búsqueda normal.</small></div>`; return; }
         const chips = (d.entendido || []).map(x => `<span class="nxb-chip">${esc(x)}</span>`).join('')
           + (d.filtros?.terminos || []).slice(0, 5).map(x => `<span class="nxb-chip nxb-chip-t">${esc(x)}</span>`).join('');
         if (!d.items.length) {
-          banner.innerHTML = `<span class="nxb-ic">✦</span><div class="nxb-t"><b>Nexus no encontró nada con esos filtros</b><small>${chips || esc(q)}</small></div><button type="button" class="nxb-x" aria-label="Quitar filtros de Nexus">✕</button>`;
+          banner.innerHTML = `<span class="nxb-ic">✦</span><div class="nxb-t"><b>Nexa no encontró nada con esos filtros</b><small>${chips || esc(q)}</small></div><button type="button" class="nxb-x" aria-label="Quitar filtros de Nexa">✕</button>`;
         } else {
-          banner.innerHTML = `<span class="nxb-ic">✦</span><div class="nxb-t"><b>Nexus encontró ${d.total} resultado${d.total === 1 ? '' : 's'}</b><div class="nxb-chips">${chips}</div>${d.explicacion ? `<small>${esc(d.explicacion)}</small>` : ''}</div><button type="button" class="nxb-x" aria-label="Quitar filtros de Nexus">✕</button>`;
+          banner.innerHTML = `<span class="nxb-ic">✦</span><div class="nxb-t"><b>Nexa encontró ${d.total} resultado${d.total === 1 ? '' : 's'}</b><div class="nxb-chips">${chips}</div>${d.explicacion ? `<small>${esc(d.explicacion)}</small>` : ''}</div><button type="button" class="nxb-x" aria-label="Quitar filtros de Nexa">✕</button>`;
           // Las publicaciones que ya están en la portada se reutilizan (traen los mismos datos)
           const map = new Map((typeof todosLosItems !== 'undefined' ? todosLosItems : []).map(i => [i._id, i]));
           filteredItems = d.items.map(i => map.get(i._id) || i);
@@ -79,7 +79,7 @@
       if (q.length < 3) { input.focus(); input.placeholder = 'Ej: "mods de terror para Android", "emuladores de PS2 ligeros"…'; return; }
       clearTimeout(tm); buscar(q, true);
     });
-    // Al cambiar de categoría se limpia la búsqueda: también el filtro de Nexus
+    // Al cambiar de categoría se limpia la búsqueda: también el filtro de Nexa
     document.querySelectorAll('#category-row .chip').forEach(c => c.addEventListener('click', quitar));
   }
 
@@ -118,7 +118,7 @@
       ${r.resumen ? `<p class="nxc-p">${esc(r.resumen)}</p>` : ''}
       <ul class="nxc-l">${(r.razones || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${(r.ajustes || []).length ? `<div class="nxc-aj"><b>✦ Ajustes recomendados</b>${r.ajustes.map(x => `<div>⚙️ ${esc(x)}</div>`).join('')}</div>` : ''}
-      <small class="nxc-eq">Tu equipo: ${esc(equipo || 'no identificado')}${r.fuente ? ' · ' + esc(r.fuente) : ''}<br>Estimación de Nexus: puede variar según el emulador y los ajustes.</small>`;
+      <small class="nxc-eq">Tu equipo: ${esc(equipo || 'no identificado')}${r.fuente ? ' · ' + esc(r.fuente) : ''}<br>Estimación de Nexa: puede variar según el emulador y los ajustes.</small>`;
   }
 
   async function comprobar() {
@@ -126,7 +126,7 @@
     const id = itemActual._id, key = 'nxc:' + id;
     try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c) { box.hidden = false; pintar(box, c); return; } } catch (_) {}
     box.hidden = false; box.className = 'nxc-res';
-    box.innerHTML = '<div class="nxc-load"><span class="nxb-orb"></span><span>Nexus está revisando tu equipo y lo que pide esta publicación…</span></div>';
+    box.innerHTML = '<div class="nxc-load"><span class="nxb-orb"></span><span>Nexa está revisando tu equipo y lo que pide esta publicación…</span></div>';
     b.disabled = true;
     try {
       const dispositivo = await infoDispositivo();
@@ -144,7 +144,7 @@
   if (anchor) {
     const wrap = document.createElement('div');
     wrap.className = 'nxc';
-    wrap.innerHTML = `<button type="button" class="nxc-btn" id="nxc-btn"><span class="nxc-ic">📱</span><span><b>¿Funciona en mi celular?</b><small>Nexus revisa tu equipo y lo que pide esta publicación</small></span><ion-icon name="chevron-forward"></ion-icon></button>
+    wrap.innerHTML = `<button type="button" class="nxc-btn" id="nxc-btn"><span class="nxc-ic">📱</span><span><b>¿Funciona en mi celular?</b><small>Nexa revisa tu equipo y lo que pide esta publicación</small></span><ion-icon name="chevron-forward"></ion-icon></button>
       <div class="nxc-res" id="nxc-res" hidden></div>`;
     anchor.before(wrap);
     $('nxc-btn').addEventListener('click', comprobar);

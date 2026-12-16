@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/public/lurveta-one.css?v=3">
 <script src="/public/lurveta-one.js?v=2"></script>
 <link rel="stylesheet" href="/public/lurveta-consistency.css?v=7">
-<script defer src="/public/lurveta-consistency.js?v=7"></script>
+<script defer src="/public/lurveta-consistency.js?v=8"></script>
 <link rel="stylesheet" href="/public/lurveta-chats.css?v=1">
 <script src="/public/lurveta-retorno.js?v=1"></script>
 </head>
@@ -70,7 +70,7 @@
       <h2>Tus mensajes</h2>
       <p>Chatea en privado con quienes te siguen, crea grupos con tus amigos o únete a comunidades de toda la red Lurveta.</p>
       <div class="w-acts"><button class="btn pri" onclick="openNewChat()"><ion-icon name="create-outline"></ion-icon> Nuevo mensaje</button><button class="btn" onclick="openCreateGroup()"><ion-icon name="people-outline"></ion-icon> Crear grupo</button><button class="btn" onclick="setTab('explorar')"><ion-icon name="planet-outline"></ion-icon> Explorar</button></div>
-      <p class="w-legal"><ion-icon name="shield-checkmark-outline"></ion-icon> NEXUS protege la comunidad: el contenido con menores, animales, abuso o gore real se bloquea y se reporta a las autoridades.</p>
+      <p class="w-legal"><ion-icon name="shield-checkmark-outline"></ion-icon> Nexa protege la comunidad: el contenido con menores, animales, abuso o gore real se bloquea y se reporta a las autoridades.</p>
     </div>
 
     <div id="chat" class="hidden c-chat">
@@ -609,7 +609,7 @@ function rowEl(m, cont, isLastMine) {
   const sender = isG() && !mine && !cont ? `<button class="sender" style="--hue:${hue(m.de)}" onclick="verPerfil('${esc(m.de)}')">@${esc(m.de)}</button>` : '';
   let inner;
   if (m.borrado) {
-    const por = m.borradoPor === 'NEXUS' ? 'Eliminado por NEXUS (contenido prohibido)' : m.borradoPor ? `Eliminado por @${esc(m.borradoPor)} (admin)` : mine ? 'Eliminaste este mensaje' : 'Mensaje eliminado';
+    const por = m.borradoPor === 'NEXUS' ? 'Eliminado por Nexa (contenido prohibido)' : m.borradoPor ? `Eliminado por @${esc(m.borradoPor)} (admin)` : mine ? 'Eliminaste este mensaje' : 'Mensaje eliminado';
     inner = `<div class="bubble deleted"><ion-icon name="ban-outline" style="vertical-align:-2px"></ion-icon> ${por}<span class="meta">${fmtHora(m.fecha)}</span></div>`;
   } else {
     const onlyImg = m.imagen && !m.texto && !m.replyTo;
@@ -1202,7 +1202,7 @@ function paintGroupForm() {
       <button class="${f.tipo === 'comunidad' ? 'on' : ''}" onclick="GF.tipo='comunidad';paintGroupForm()"><b>🪐 Comunidad</b><small>Pública. Aparece en Explorar y cualquiera entra.</small></button></div></div>
     <div class="fld"><span>Temas (hasta 4)</span><div class="tags">${Object.keys(ETQ).map(t => `<button class="tag-c${f.etiquetas.includes(t) ? ' on' : ''}" onclick="gfTag('${t}')">${ETQ[t]} ${t}</button>`).join('')}</div></div>
     <label class="fld"><span>Reglas del grupo</span><textarea rows="3" maxlength="1500" oninput="GF.reglas=this.value" placeholder="Respeto, sin spam…">${esc(f.reglas)}</textarea>
-      <small>Las normas de Lurveta aplican siempre: NEXUS bloquea y reporta a las autoridades cualquier contenido con menores, animales, abuso o gore real.</small></label>
+      <small>Las normas de Lurveta aplican siempre: Nexa bloquea y reporta a las autoridades cualquier contenido con menores, animales, abuso o gore real.</small></label>
     <label class="sw adult"><div><b>🔞 Solo adultos (+18)</b><small>Para contenido adulto entre adultos que consienten. Se pide confirmar la edad al entrar y no sale en Explorar salvo que la persona active +18.</small></div><input type="checkbox" ${f.adultos ? 'checked' : ''} onchange="GF.adultos=this.checked;paintGroupForm()"></label>
     ${f.id ? `<label class="sw"><div><b>📢 Modo anuncios</b><small>Solo los administradores pueden escribir.</small></div><input type="checkbox" ${f.soloAdmins ? 'checked' : ''} onchange="GF.soloAdmins=this.checked"></label>` : ''}
     <div class="g-acts"><button class="btn" onclick="closeOv('ov-group')">Cancelar</button><button class="btn pri" id="gf-ok" onclick="saveGroup()">${f.id ? 'Guardar' : 'Crear'}</button></div>`;

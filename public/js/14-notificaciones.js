@@ -1,8 +1,8 @@
 // ══════════════════════════════════════════════════════════════════
-//  NEXUS APRENDE TUS GUSTOS
+//  Nexa APRENDE TUS GUSTOS
 //  Lo que miras y las categorías que filtras llegan a /nexus/evento (los
 //  favoritos, búsquedas y descargas los registra el servidor). Con eso
-//  Nexus personaliza sus recomendaciones y el orden del inicio.
+//  Nexa personaliza sus recomendaciones y el orden del inicio.
 // ══════════════════════════════════════════════════════════════════
 
 function nexusTrack(tipo, datos = {}) {

@@ -21,7 +21,7 @@ test('Premium: con dinero es ingreso; con UpCoins es consumo', () => {
     assert.deepStrictEqual(clasificar({ tipo: 'plan', metodo: 'paypal', planId: 'pase30' }), { producto: 'premium', conDinero: true });
     for (const metodo of ['upcoins', 'saldo', 'monedas']) assert.strictEqual(clasificar({ tipo: 'plan', metodo, planId: 'pase7' }).conDinero, false, metodo);
 });
-test('NEXUS y destacar siempre son consumo de UpCoins', () => {
+test('Nexa y destacar siempre son consumo de UpCoins', () => {
     assert.deepStrictEqual(clasificar({ tipo: 'compra', metodo: 'upcoins', planId: 'ia:ia25', monedas: 20 }), { producto: 'nexus', conDinero: false });
     assert.deepStrictEqual(clasificar({ tipo: 'compra', metodo: 'upcoins', planId: 'impulso:abc', monedas: 50 }), { producto: 'destacar', conDinero: false });
 });

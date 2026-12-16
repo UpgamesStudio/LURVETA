@@ -47,7 +47,7 @@ app.post('/admin/items/:id/sospecha', [verificarAdmin, param('id').isMongoId()],
 
 // ── ME GUSTA ─────────────────────────────────────────────────────────
 // Distinto de guardar: "me gusta" es una reacción rápida (doble toque en los videos);
-// guardar (favoritos) es para volver a ello. Los dos pesan en el feed de Nexus.
+// guardar (favoritos) es para volver a ello. Los dos pesan en el feed de Nexa.
 const MeGusta = mongoose.model('MeGusta', new mongoose.Schema({
     usuario: { type: String, required: true },
     itemId:  { type: String, required: true },
@@ -122,7 +122,7 @@ app.post('/favoritos/add', [verificarToken, body('itemId').isMongoId()], async (
         Extras.evento(req.usuario, 'favorito', String(itemId));   // misiones
         res.json({ success: true, ok: true });
 
-        // Notificar al autor + registrar evento en Nexus (fire & forget, server-side)
+        // Notificar al autor + registrar evento en Nexa (fire & forget, server-side)
         Juego.findById(itemId).select('usuario title image category tags').lean()
             .then(item => {
                 if (!item) return;

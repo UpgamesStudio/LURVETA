@@ -1,6 +1,6 @@
 // ── NEXA · IA de Lurveta (nativa) ────────────────────────
 // El nombre público es Nexa; los identificadores (nx*, /nexus/*, nx_hist_inv) se conservan.
-// Nexus vive en el backend de Lurveta (/nexus/*): misma base de datos y
+// Nexa vive en el backend de Lurveta (/nexus/*): misma base de datos y
 // servidor. Aquí solo está el chat: mensajes, tarjetas tocables y botones.
 let nxOpen=false, nxExpanded=false;
 const NX = { cargado:false, enviando:false, msgs:[] };   // msgs: [{rol, texto, items, acciones}]
@@ -82,7 +82,7 @@ async function nxNuevaConversacion() {
   nxPintar();
 }
 
-// Texto de Nexus → HTML seguro (negritas, listas y saltos de línea)
+// Texto de Nexa → HTML seguro (negritas, listas y saltos de línea)
 function nxFormato(t) {
   const lineas = escH(t).split('\n');
   let html = '', enLista = false;
@@ -176,7 +176,7 @@ async function nxEnviar(texto, extra) {
   }
 }
 
-// ── Cuota de NEXUS: mensajes gratis del día, créditos y Premium ──
+// ── Cuota de Nexa: mensajes gratis del día, créditos y Premium ──
 function nxPintarCuota(c) {
   const el = document.getElementById('nxCuota'); if (!el || !c) return;
   el.hidden = false; el.classList.toggle('prem', !!c.premium);
@@ -255,7 +255,7 @@ function nxEjecutar(a) {
       try { rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); } catch (_) { apagar(); }
     });
   }
-  // Con Nexus abierto la barra inferior sigue visible: tocar otra pestaña lo cierra
+  // Con Nexa abierto la barra inferior sigue visible: tocar otra pestaña lo cierra
   document.getElementById('bottom-nav')?.addEventListener('click', e => { if (nxOpen && e.target.closest('.nav-tab') && !e.target.closest('.nav-nexus')) nxClose(); }, true);
   // En móvil la cabecera real de Lurveta queda visible sobre Nexa: usar sus controles la cierra
   document.getElementById('app-header')?.addEventListener('click', () => { if (nxOpen && innerWidth < 900) nxClose(); }, true);
@@ -276,7 +276,7 @@ function nxEjecutar(a) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nxOpen) nxClose(); });
 })();
 
-// Abre Nexus y le hace una pregunta en nombre del usuario (botones "Pregúntale a Nexa")
+// Abre Nexa y le hace una pregunta en nombre del usuario (botones "Pregúntale a Nexa")
 async function nexusPreguntar(texto) {
   if (!ugPedirSesion('preguntarle a Nexa')) return;
   const itemId = document.getElementById('detail-sheet')?.classList.contains('open') ? _viewItemId : null;
@@ -287,7 +287,7 @@ async function nexusPreguntar(texto) {
 }
 window.nexusPreguntar = nexusPreguntar;
 
-// Punto verde en el botón de Nexus cuando responde con el panel cerrado
+// Punto verde en el botón de Nexa cuando responde con el panel cerrado
 let _nxFabBadgeEl = null;
 function _showNxFabBadge() {
   const fab = document.querySelector('.nav-nexus') || document.getElementById('nxFab');

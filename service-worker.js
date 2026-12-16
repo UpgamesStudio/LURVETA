@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.10.0';   // Rediseño 01: Nexa (panel, estilos y arte del núcleo); precaché leída de las páginas y API: solo rutas públicas.
+const CACHE_VERSION = 'upgames-v8.10.1';   // Renombre global a Nexa (textos de interfaz, legales y ayudas); precaché leída de las páginas y API: solo rutas públicas.
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -67,7 +67,7 @@ const PRECACHE_URLS = [
     '/public/lurveta-liquid.js?v=3',
     '/public/lurveta-login.css',
     '/public/lurveta-consistency.css?v=7',
-    '/public/lurveta-consistency.js?v=7',
+    '/public/lurveta-consistency.js?v=8',
     '/public/og-upgames.jpg'
 ];
 // Páginas de entrada: al instalar se leen y se precachean los CSS/JS/imágenes que enlazan con su ?v= EXACTO,

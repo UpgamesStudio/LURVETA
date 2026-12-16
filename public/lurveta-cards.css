@@ -7,7 +7,7 @@
      grande cada 7 y cuadros con el título sobre cristal.
    • Card abierta → página de producto (icono, título, autor, datos,
      «Obtener», capturas en tira y «Sobre esta publicación»), en ambos modos.
-   • «Elegidos por Nexus»: portada completa arriba y datos debajo.
+   • «Elegidos por Nexa»: portada completa arriba y datos debajo.
    • El carrusel conserva la visibilidad de su controlador original.
    El modo lo pone upgames-tema.js antes de pintar (localStorage 'ug_modo');
    fichaModo() (js/04-ficha.js) mete las capturas dentro de la ficha.
@@ -235,7 +235,7 @@ html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of
 /* Diseños de creador: anillo y efectos encima; el título se lee sobre cristal */
 html[data-modo="claro"] body.lv-discovery.lv-home #output .game-tile.ugs-t:not(.game-tile--video) :is(.tile-title, .tile-cat) { text-shadow: none !important; }
 
-/* ── «Elegidos por Nexus»: portada completa arriba (16:10), datos debajo ── */
+/* ── «Elegidos por Nexa»: portada completa arriba (16:10), datos debajo ── */
 html[data-modo] body.lv-discovery.lv-home #output .ugc { --h-car: calc(var(--w) * .625 + 262px); }
 html[data-modo] body.lv-discovery.lv-home #output .ugc-card { background: #11151C !important; }
 html[data-modo] body.lv-discovery.lv-home #output .ugc-card-bg {
@@ -432,7 +432,7 @@ html[data-modo="claro"][data-tema] body #detail-sheet.ds-tienda .ugx-apoyar { ba
 html[data-modo="claro"][data-tema] body #detail-sheet.ds-tienda .ugx-apoyar b { color: #92400E !important; }
 html[data-modo="claro"][data-tema] body #detail-sheet.ds-tienda .ugx-apoyar small { color: #57534E !important; }
 html[data-modo="claro"][data-tema] body #detail-sheet.ds-tienda .ugx-apoyar ion-icon { color: #92400E !important; }
-/* Nexus «¿Funciona en mi celular?» */
+/* Nexa «¿Funciona en mi celular?» */
 html[data-modo="claro"][data-tema] body #detail-sheet.ds-tienda .nxc-bar { background: rgba(18,21,26,.08) !important; }
 html[data-modo="claro"][data-tema] body #detail-sheet.ds-tienda .nxc-aj b { color: #6D28D9 !important; }
 

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   Lurveta · rediseño de la portada y de Nexus AI (noviembre 2026)
+   Lurveta · rediseño de la portada y de Nexa (noviembre 2026)
    ───────────────────────────────────────────────────────────────
    Va la ÚLTIMA del paquete (scripts/unir-css.js): repite los selectores de las capas
    anteriores (v6 y portada) y les gana por orden. Solo cambia la presentación;
@@ -71,7 +71,7 @@ html[data-tema] #app-header #hdr-entrar {
   border: 0 !important; box-shadow: 0 8px 20px -10px rgba(var(--lv-g-rgb), .8) !important; font-weight: 700 !important; font-size: 14.5px !important;
 }
 
-/* Buscador con la píldora «Nexus AI» */
+/* Buscador con la píldora «Nexa» */
 html[data-tema] #app-header .search-bar {
   height: 52px; padding: 0 7px 0 16px !important; gap: 10px; border-radius: 17px !important;
   background: rgba(255, 255, 255, .045) !important; border: 1px solid rgba(255, 255, 255, .1) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04) !important;
@@ -177,7 +177,7 @@ html[data-tema] .ugx-fila--top .game-tile .thumb-wrap::after {
   font: 700 13px/1 var(--ff) !important; background: rgba(8, 12, 11, .66) !important;
 }
 
-/* ── Barra inferior: fija a todo lo ancho, con la pestaña activa en verde y Nexus al centro ── */
+/* ── Barra inferior: fija a todo lo ancho, con la pestaña activa en verde y Nexa al centro ── */
 html[data-tema] #bottom-nav {
   left: 0 !important; right: 0 !important; bottom: 0 !important; margin: 0 !important; width: auto !important; max-width: none !important; transform: none !important;
   height: calc(var(--lv-nav) + env(safe-area-inset-bottom)) !important; padding: 0 6px env(safe-area-inset-bottom) !important;
@@ -196,11 +196,11 @@ html[data-tema] #bottom-nav .nav-tab::before {
 html[data-tema] #bottom-nav .nav-tab.active, html[data-tema] body.nx-open #bottom-nav .nav-nexus { color: var(--lv-g) !important; }
 html[data-tema] #bottom-nav .nav-tab.active ion-icon { color: var(--lv-g) !important; }
 html[data-tema] #bottom-nav .nav-tab.active::before, html[data-tema] body.nx-open #bottom-nav .nav-nexus::before { opacity: 1; transform: none; }
-/* con Nexus abierto, la pestaña de debajo deja de marcarse */
+/* con Nexa abierto, la pestaña de debajo deja de marcarse */
 html[data-tema] body.nx-open #bottom-nav .nav-tab.active:not(.nav-nexus) { color: var(--lv-txt3) !important; }
 html[data-tema] body.nx-open #bottom-nav .nav-tab.active:not(.nav-nexus) ion-icon { color: var(--lv-txt3) !important; }
 html[data-tema] body.nx-open #bottom-nav .nav-tab.active:not(.nav-nexus)::before { opacity: 0; }
-/* Nexus: botón redondo con brillo */
+/* Nexa: botón redondo con brillo */
 html[data-tema] #bottom-nav .nav-nexus { color: var(--lv-txt2) !important; }
 html[data-tema] #bottom-nav .nav-nexus span { color: inherit !important; }
 html[data-tema] #bottom-nav .nav-nexus .nav-nexus-ring {

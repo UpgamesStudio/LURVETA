@@ -186,7 +186,7 @@ function condicionesEsperadas(e) {
     return c;
 }
 
-// GET /admin/items/:id/analisis-ia — recomendación de Nexus para revisar (caché 6 h; ?forzar=1 rehace)
+// GET /admin/items/:id/analisis-ia — recomendación de Nexa para revisar (caché 6 h; ?forzar=1 rehace)
 const revisionIA = require('../modulos/revisionIA');
 app.get('/admin/items/:id/analisis-ia', verificarAdmin, [param('id').isMongoId()], async (req, res) => {
     try {

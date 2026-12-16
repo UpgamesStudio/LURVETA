@@ -256,7 +256,7 @@ select.inp option { background: var(--bg2); }
 .acepto{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;font-size:.84rem;line-height:1.45;color:var(--txt2)}.acepto input{width:20px;height:20px;flex-shrink:0;margin-top:2px;accent-color:var(--g)}.acepto a{text-decoration:underline}
 .guia-enlace{text-align:center;margin:22px 0 6px;font-size:.9rem}.guia-enlace a{display:inline-flex;gap:8px;align-items:center}
 
-/* ── ✦ Nexus en el editor ─────────────────────────────── */
+/* ── ✦ Nexa en el editor ─────────────────────────────── */
 .bloque .herr button.nx { color: #B8A6FF; font-size: 1.05rem; }
 .bloque .herr button.nx:hover { background: rgba(124,92,255,.18); color: #fff; }
 .opciones button.nx-op, .btn.nx-op { background: linear-gradient(135deg, rgba(124,92,255,.2), rgba(57,255,136,.1)); border: 1px solid rgba(186,215,247,.2); }

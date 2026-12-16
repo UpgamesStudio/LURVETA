@@ -3,7 +3,7 @@
  * Recorre lo que pide la auditoría: compras (650 UC, saldo insuficiente, simultáneas y duplicadas),
  * acceso permanente, Premium mensual/anual, exclusión del semanal, expiración, conservación del
  * progreso, protección del contenido y de los archivos, evaluaciones en el servidor, certificados,
- * reembolsos, separación borrador/publicado, importación, permisos del panel y el tutor NEXUS.
+ * reembolsos, separación borrador/publicado, importación, permisos del panel y el tutor Nexa.
  * `node test/academy.test.js`
  */
 'use strict';
@@ -19,7 +19,7 @@ async function test(nombre, fn) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// NEXUS falso (API compatible con Groq): responde con un bloque de código largo para probar el recorte de soluciones
+// Nexa falso (API compatible con Groq): responde con un bloque de código largo para probar el recorte de soluciones
 function groqFalso() {
     const llamadas = [];
     const srv = http.createServer((req, res) => {
@@ -264,7 +264,7 @@ function groqFalso() {
             assert.ok(!JSON.stringify(a.d).includes('respuesta"'));
             intento = a.d.intento.id;
         });
-        await test('NEXUS no ayuda mientras hay una evaluación abierta', async () => {
+        await test('Nexa no ayuda mientras hay una evaluación abierta', async () => {
             const r = await pedir('/academy/tutor', { method: 'POST', token: T.estudiante, body: { curso: PY, sesion: 'm01s01', modo: 'pista' } });
             assert.strictEqual(r.status, 409); assert.strictEqual(r.d.code, 'EVALUACION_ABIERTA');
         });
@@ -285,8 +285,8 @@ function groqFalso() {
             const i2 = await env(); assert.strictEqual(i2.status, 409); assert.strictEqual(i2.d.code, 'ESPERA');
         });
 
-        console.log('\n· Tutor NEXUS');
-        await test('tutor con contexto real de la sesión, cuota de NEXUS consumida y pistas sin solución completa', async () => {
+        console.log('\n· Tutor Nexa');
+        await test('tutor con contexto real de la sesión, cuota de Nexa consumida y pistas sin solución completa', async () => {
             const r = await pedir('/academy/tutor', { method: 'POST', token: T.sinsaldo, body: { curso: PY, sesion: 'm01s01', ejercicio: 'm01s01e1', modo: 'pista', codigo: 'print(hola)' } });
             assert.strictEqual(r.status, 200, JSON.stringify(r.d));
             assert.match(r.d.texto, /intenta completar el resto/);

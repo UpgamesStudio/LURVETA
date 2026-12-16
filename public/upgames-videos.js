@@ -8,7 +8,7 @@
    • Toque: pausa / reproduce · Doble toque: me gusta con corazones.
    • Me gusta (corazón) y Guardar (marcador) son distintos: el me gusta es
      una reacción; guardar lo deja en Favoritos. Los dos (y las vistas)
-     pesan en el orden de Nexus (upgames-ranking.js), igual que las
+     pesan en el orden de Nexa (upgames-ranking.js), igual que las
      promociones con UpCoins, segmentadas por los gustos de cada usuario.
    • El video es el protagonista: riel lateral de acciones (me gusta,
      comentarios, guardar, compartir y «más»), creador y datos abajo,
@@ -121,7 +121,7 @@
     const a = [...arr];
     // Top: lo que más interacciones tiene (vistas, me gusta y guardados)
     if (orden === 'populares') return a.sort((x, y) => interacciones(y) - interacciones(x));
-    // "Para ti": Nexus ordena con sus gustos, me gusta, guardados, vistas de la semana y las
+    // "Para ti": Nexa ordena con sus gustos, me gusta, guardados, vistas de la semana y las
     // promociones (más fuertes con quien le gusta ese tipo de video), con algo de sorpresa
     if (window.UGRank) {
       try { return window.UGRank.ordenar(a, { perfil: window.UGUX?.perfil?.(), azar: 0.3 }); } catch (_) {}

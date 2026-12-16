@@ -2,7 +2,7 @@
  * NEW · descubrir entradas de los blogs de la comunidad (estilo lector editorial).
  *
  * Funciones puras: reciben las entradas ya resumidas (tarjetas) y arman las secciones.
- *   nexus       Recomendado por Nexus: popularidad + conversación + novedad, y el mismo
+ *   nexus       Recomendado por Nexa: popularidad + conversación + novedad, y el mismo
  *               10 % de impulso por Premium del autor que usa el feed principal (upgames-ranking.js)
  *   destacadas  de creadores con Premium vigente (Premium incluye «más visibilidad»)
  *   siguiendo   de los creadores que sigue quien mira (solo con sesión)

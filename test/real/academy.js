@@ -173,7 +173,7 @@ fs.mkdirSync(CAP, { recursive: true });
         await ad.evaluate(() => window.go?.('acad')); await ad.waitForSelector('#acaK .aca-k', { timeout: 15000 }).catch(() => {});
         c.prueba('sección Academy en el panel con resumen', (await ad.$$('#acaK .aca-k')).length >= 6);
         await ad.waitForSelector('.aca-emb', { timeout: 15000 }).catch(() => {});
-        c.prueba('Academy Analytics: embudo, pérdida por módulo y recomendaciones con datos reales', !!(await ad.$('.aca-emb')) && /Nexus Analytics/.test(await ad.textContent('#acaV')));
+        c.prueba('Academy Analytics: embudo, pérdida por módulo y recomendaciones con datos reales', !!(await ad.$('.aca-emb')) && /Nexa Analytics/.test(await ad.textContent('#acaV')));
         await ad.screenshot({ path: path.join(CAP, '10a-analytics.png') });
         await ad.click('[data-tab=cursos]');
         await ad.waitForSelector('[data-editar="python-professional"]', { timeout: 10000 }).catch(() => {}); await ad.click('[data-editar="python-professional"]').catch(() => {}); await ad.waitForSelector('.aca-mod', { timeout: 10000 }).catch(() => {});

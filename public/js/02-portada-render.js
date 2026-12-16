@@ -235,7 +235,7 @@ function render(list, reset=true) {
       const sh = document.createElement('div');
       sh.className = 'section-header';
       sh.innerHTML = window.UGUX?.personalizado?.()
-        ? `<span class="section-title">✦ Para ti</span><span class="section-count">Nexus lo ordena según tus gustos</span>`
+        ? `<span class="section-title">✦ Para ti</span><span class="section-count">Nexa lo ordena según tus gustos</span>`
         : `<span class="section-title">Todo el catálogo</span><span class="section-count">${list.length} publicaciones</span>`;
       frag.appendChild(sh);
     }
