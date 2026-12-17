@@ -204,6 +204,7 @@ function render(list, reset=true) {
   if(skel) skel.remove();
   if(currentObserver){ currentObserver.disconnect(); currentObserver=null; }
   if(!reset) return;
+  if (window.R2?.orden) list = window.R2.ordenar(list);   // «Ver todo» de una sección: su mismo orden
   if(typeof _vidObserver!=='undefined'&&_vidObserver){ _vidObserver.disconnect(); _vidObserver=null; }
   out.innerHTML='';
   if(list.length>0 && typeof initHeroCarousel==='function') {
@@ -228,7 +229,9 @@ function render(list, reset=true) {
     return;
   }
   const frag = document.createDocumentFragment();
-  const enPortada = !activeCategory && !document.getElementById('buscador')?.value?.trim();
+  // Rediseño 02: el inicio conserva sus secciones al elegir una categoría; Explorar es el catálogo completo, sin secciones
+  const sinBusqueda = !document.getElementById('buscador')?.value?.trim();
+  const enPortada = sinBusqueda && (window.R2 ? !window.R2.explora && activeCategory !== 'Video' : !activeCategory);
   const conFilas = enPortada && window.UGUX?.filas ? window.UGUX.filas(frag, list) : 0;
   list.forEach((item, idx) => {
     if(idx === 0 && conFilas) {
@@ -236,7 +239,7 @@ function render(list, reset=true) {
       sh.className = 'section-header';
       sh.innerHTML = window.UGUX?.personalizado?.()
         ? `<span class="section-title">✦ Para ti</span><span class="section-count">Nexa lo ordena según tus gustos</span>`
-        : `<span class="section-title">Todo el catálogo</span><span class="section-count">${list.length} publicaciones</span>`;
+        : `<span class="section-title">${activeCategory && typeof catLabel === 'function' ? escH(window.R2?.nombreCat?.(activeCategory) || catLabel(activeCategory)) : 'Todo el catálogo'}</span><span class="section-count">${list.length} publicaciones</span>`;
       frag.appendChild(sh);
     }
     if(idx > 0 && idx % 12 === 0) {

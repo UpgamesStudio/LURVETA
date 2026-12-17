@@ -19,6 +19,7 @@ function ugFavInvitado(id) {
   favs = on ? [...favs, id].slice(-200) : favs.filter(f => f !== id);
   LS.setJSON('favoritos_inv', favs); LS.setJSON('favoritos', favs);
   ugPintarFav(id, on);
+  window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, on } }));
   if (!on) { toast('💔 Quitado de favoritos'); return; }
   window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));
   if (favs.length >= 3 && !LS.get('ug_fav_aviso')) {
@@ -48,30 +49,34 @@ async function fav(id) {
   if(!user || !LS.get('token')) { ugFavInvitado(id); return; }
   try {
     const cr = await fetch(`${API_URL}/favoritos/${user}`);
+    if (!cr.ok) throw new Error('favoritos');
     const favs = await cr.json();
     const isFav = Array.isArray(favs) && favs.some(f=>f._id===id);
     if(isFav) {
-      await fetch(`${API_URL}/favoritos/remove`,{
+      const rq = await fetch(`${API_URL}/favoritos/remove`,{
         method:'DELETE',
         headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
         body:JSON.stringify({itemId:id})
       });
+      if (!rq.ok) throw new Error('favoritos');   // antes un 500 se anunciaba como hecho
       toast('💔 Eliminado de favoritos');
       let local=LS.getJSON('favoritos', []);
       local=local.filter(f=>f!==id);
       LS.setJSON('favoritos', local);
     } else {
-      await fetch(`${API_URL}/favoritos/add`,{
+      const rq = await fetch(`${API_URL}/favoritos/add`,{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
         body:JSON.stringify({itemId:id})
       });
+      if (!rq.ok) throw new Error('favoritos');
       toast('🔖 Guardado en Favoritos');
       window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));
       let local=LS.getJSON('favoritos', []);
       if(!local.includes(id)){local.push(id); LS.setJSON('favoritos', local);}
       // La notificación al autor ahora la crea el backend en /favoritos/add
     }
+    window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, on: !isFav } }));
     // Update all heart buttons for this id
     document.querySelectorAll(`[data-id="${id}"] .tile-fav-quick`).forEach(b=>{
       const newFav=!isFav;
@@ -99,7 +104,7 @@ async function fav(id) {
       btnFav.className = 'action-pill' + (newFavGlobal ? ' fav-active' : '');
       btnFav.innerHTML = `<ion-icon name="${newFavGlobal?'heart':'heart-outline'}"></ion-icon> ${newFavGlobal?'Guardado':'Favorito'}`;
     }
-  } catch(e) { toast('❌ Error al guardar'); }
+  } catch(e) { toast('❌ Error al guardar'); window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, error: true } })); }
 }
 
 // ── SHARE ─────────────────────────────────────────────────
