@@ -362,7 +362,7 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     }
     const inv = await abrir(b, web, { width: 390, height: 844 }, { sesion: false });
     // El diálogo debe VERSE y usarse: antes existía en el DOM pero su caja quedaba en opacity:0 (solo se veía el velo)
-    await inv.p.evaluate(() => scrollTo({ top: 60, behavior: 'instant' })); await espera(300); const y0 = await inv.p.evaluate(() => scrollY);   // la portada ya desplaza aun sin catálogo: se lee la posición una vez asentada
+    await inv.p.evaluate(() => scrollTo({ top: 20, behavior: 'instant' })); await espera(300); const y0 = await inv.p.evaluate(() => scrollY);   // poco, para no ocultar el menú (se esconde al bajar); la posición se lee ya asentada
     await inv.p.locator('#bottom-nav .nav-nexus').click(); await espera(600);
     const hoja = await inv.p.evaluate(() => { const h = document.getElementById('ug-login-sheet'), c = h?.querySelector('.ugs-caja'); if (!c) return null; const r = c.getBoundingClientRect(), cs = getComputedStyle(c), pt = (x, y) => document.elementFromPoint(x, y);
       const enlaces = [...c.querySelectorAll('a')].map(a => { const q = a.getBoundingClientRect(); return { t: a.textContent.trim(), href: a.getAttribute('href'), alto: Math.round(q.height), encima: pt(q.left + q.width / 2, q.top + q.height / 2) === a }; });

@@ -107,7 +107,7 @@
     e = JSON.parse(sessionStorage.getItem('lv_bib_estado') || 'null');
     if (e && /^(economia|profile)$/.test(e.tab) && Date.now() - e.t < 30 * 60e3) tab = e.tab;
   }
-  if (tab) document.body.dataset.tab = tab;
+  if (tab) { document.body.dataset.tab = tab; document.body.classList.remove('lv-home'); }   // lv-home va en el HTML (portada sin saltos): fuera de la portada se retira antes de pintar
 } catch (_) {} })();</script>
 
 <!-- ══════════════════════════════════

@@ -91,12 +91,16 @@
     av.type = 'button'; av.id = 'r2-avatar'; av.setAttribute('aria-label', 'Mi perfil');
     av.addEventListener('click', () => switchTab('profile'));
     header.appendChild(av);
-    const ponerAvatar = url => {
+    // «user_avatar» se borra al cerrar sesión (10-ajustes-sesion.js): sirve para pintarlo sin esperar a abrir el perfil
+    const ponerAvatar = (url, guardar = true) => {
       av.querySelector('img')?.remove();
+      if (guardar) try { url ? localStorage.setItem('user_avatar', url) : localStorage.removeItem('user_avatar'); } catch (_) {}
       if (!url) return;
       const i = new Image(); i.alt = ''; i.onerror = () => i.remove(); i.src = cldOpt(url, 'c_fill,w_96,h_96,q_auto,f_auto'); av.appendChild(i);
     };
     if (typeof window.pfMostrarAvatar === 'function') { const o = window.pfMostrarAvatar; window.pfMostrarAvatar = function (u) { ponerAvatar(u); return o.apply(this, arguments); }; }
+
+    try { if (localStorage.getItem('token') && /^https:\/\//.test(localStorage.getItem('user_avatar') || '')) ponerAvatar(localStorage.getItem('user_avatar'), false); } catch (_) {}
 
     const banner = $('#r2-banner'), cats = $('#r2-cats');   // van en el HTML: insertarlos aquí desplazaba el contenido ya pintado (CLS)
     if (!banner || !cats) return;
