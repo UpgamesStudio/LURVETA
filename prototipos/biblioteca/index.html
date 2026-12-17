@@ -196,7 +196,7 @@ html[data-modo="claro"] .menu { background: linear-gradient(180deg, rgba(255,255
   const NOMBRE = { Juego: 'Juego', Apps: 'App', Mod: 'Mod', Software: 'Software', Ajustes: 'Herramientas', Optimizacion: 'Optimización' };
   const enCat = (i, c) => !c || (c === 'Recursos' ? i.category === 'Ajustes' || i.category === 'Optimizacion' : i.category === c);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const cld = (u, t) => /res\.cloudinary\.com\/.+\/upload\//.test(u || '') ? u.replace('/upload/', `/upload/${t}/`) : (u || '');
+  const cld = (u, t) => /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u || '') ? u.replace('/upload/', `/upload/${t}/`) : (u || '');
   const n = x => Number(x) || 0, desc = i => n(i.descargasEfectivas);
   const hace = f => { const dd = Math.floor((Date.now() - new Date(f)) / 864e5); return dd < 1 ? 'hoy' : dd === 1 ? 'ayer' : dd < 30 ? `hace ${dd} días` : dd < 60 ? 'hace un mes' : `hace ${Math.round(dd / 30)} meses`; };
   const favs = new Set(JSON.parse(localStorage.getItem('favoritos') || '[]'));
