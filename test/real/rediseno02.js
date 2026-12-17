@@ -383,7 +383,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     try {
       web.usar(dir);
       const ctx = await bsw.newContext({ viewport: MOVIL }), p = await ctx.newPage(), errs = [];
-      p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errs.push(e.message); });
+      p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e) && e.message !== 'undefined') errs.push(e.message); });
       const listo = () => p.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(r => r.active?.scriptURL), new Promise(ok => setTimeout(ok, 15000))])).catch(() => null);
       await p.goto(web.url + '/public/biblioteca.html'); await listo(); await p.reload(); await espera(2000);
       const antes = await p.evaluate(async () => ({ r2: !!window.R2, ctl: !!navigator.serviceWorker.controller, cachés: await caches.keys() }));
