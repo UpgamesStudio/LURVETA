@@ -98,7 +98,7 @@
 <link rel="stylesheet" href="/public/lurveta-r2.css?v=1">
 <script src="/public/lurveta-retorno.js?v=1"></script>
 </head>
-<body data-lv-page="library">
+<body data-lv-page="library" class="lv-discovery lv-home r2">
 <script>/* Pestaña inicial antes de pintar: Perfil y Economía no muestran la cabecera del catálogo (sin parpadeo al cargar o volver). */
 (function () { try {
   var q = new URLSearchParams(location.search), lv = q.get('lv'), t = q.get('tab'), s = localStorage.getItem('token') && localStorage.getItem('user_admin'), e;
@@ -150,6 +150,23 @@
 
 <main id="main-view">
   <h1 id="biblioteca" class="ug-biblioteca-titulo">Biblioteca</h1>
+  <!-- Rediseño 02: banner y categorías de la portada (lurveta-r2.js les da comportamiento) -->
+  <section class="r2-banner" id="r2-banner" aria-label="Lurveta, plataforma de creadores">
+    <div class="r2-banner-txt">
+      <span class="r2-chip"><ion-icon name="layers-outline" aria-hidden="true"></ion-icon> Plataforma de Creadores</span>
+      <h2>Descubre, crea y apoya el <em>talento independiente</em></h2>
+      <p>Juegos · Apps · Mods · Software · Recursos</p>
+      <button type="button" class="r2-cta" id="r2-explorar-ahora"><ion-icon name="play" aria-hidden="true"></ion-icon> Explorar ahora <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon></button>
+    </div>
+    <div class="r2-arte" aria-hidden="true"><span class="r2-vidrio v1"><ion-icon name="code-slash-outline"></ion-icon></span><span class="r2-vidrio v3"><ion-icon name="cube-outline"></ion-icon></span><span class="r2-vidrio v2"><ion-icon name="game-controller-outline"></ion-icon></span></div>
+  </section>
+  <div class="r2-cats" id="r2-cats" role="group" aria-label="Categorías">
+    <button type="button" class="r2-cat" data-cat="Juego" aria-pressed="false"><ion-icon name="game-controller-outline" aria-hidden="true"></ion-icon><span>Juegos</span></button>
+    <button type="button" class="r2-cat" data-cat="Apps" aria-pressed="false"><ion-icon name="code-slash-outline" aria-hidden="true"></ion-icon><span>Apps</span></button>
+    <button type="button" class="r2-cat" data-cat="Mod" aria-pressed="false"><ion-icon name="cube-outline" aria-hidden="true"></ion-icon><span>Mods</span></button>
+    <button type="button" class="r2-cat" data-cat="Software" aria-pressed="false"><ion-icon name="layers-outline" aria-hidden="true"></ion-icon><span>Software</span></button>
+    <button type="button" class="r2-cat" data-cat="Recursos" aria-pressed="false"><ion-icon name="grid-outline" aria-hidden="true"></ion-icon><span>Recursos</span></button>
+  </div>
   <div id="category-row">
     <button class="chip active" data-cat="">Todo</button>
     <button class="chip" data-cat="Juego">Juegos</button>

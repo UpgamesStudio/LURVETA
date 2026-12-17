@@ -97,7 +97,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
       const vis = s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= innerWidth + 1 && getComputedStyle(e).visibility !== 'hidden'; };
       const cs = getComputedStyle(document.getElementById('app-header'));
       return { marca: vis('#app-header .hdr-logo'), lupa: vis('#lv-search-toggle'), avatar: vis('#r2-avatar'), fondo: cs.backgroundImage + '|' + cs.backgroundColor + '|' + cs.boxShadow,
-        h1: document.querySelector('#r2-banner h1')?.textContent, chip: document.querySelector('#r2-banner .r2-chip')?.textContent.trim(), cta: vis('#r2-explorar-ahora'), puntos: document.querySelectorAll('#r2-banner [class*="dot"], #r2-banner [class*="punto"]').length,
+        h1: document.querySelector('#r2-banner h2')?.textContent, chip: document.querySelector('#r2-banner .r2-chip')?.textContent.trim(), cta: vis('#r2-explorar-ahora'), puntos: document.querySelectorAll('#r2-banner [class*="dot"], #r2-banner [class*="punto"]').length,
         carrusel: getComputedStyle(document.getElementById('hero-carousel') || document.body).display, bannerAlto: document.getElementById('r2-banner').getBoundingClientRect().height,
         cats: [...document.querySelectorAll('#r2-cats .r2-cat')].map(c => c.textContent.trim()), activa: document.querySelectorAll('#r2-cats .r2-cat.active').length,
         nav: [...document.querySelectorAll('#bottom-nav .nav-tab')].map(x => x.querySelector('span')?.textContent.trim()),
@@ -177,7 +177,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
           const cab = [...document.querySelectorAll('#app-header > *')].filter(e => { const r = caja(e), cs = getComputedStyle(e); return r.width > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0' && cs.position !== 'absolute'; });
           const solape = cab.some((a, i) => cab.slice(i + 1).some(b2 => { const x = caja(a), y = caja(b2); return x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1; }));
           const cta = document.getElementById('r2-explorar-ahora'), rc = caja(cta), encima = document.elementFromPoint(rc.left + rc.width / 2, rc.top + rc.height / 2);
-          const h1 = caja(document.querySelector('#r2-banner h1')), bn = caja(document.getElementById('r2-banner'));
+          const h1 = caja(document.querySelector('#r2-banner h2')), bn = caja(document.getElementById('r2-banner'));
           return { desborde: document.documentElement.scrollWidth - innerWidth, cab: cab.every(dentro), solape, cats: [...document.querySelectorAll('.r2-cat')].every(dentro), cta: cta.contains(encima), h1: h1.right <= bn.right + 1 && h1.bottom <= bn.bottom + 1,
             nav: dentro(document.getElementById('bottom-nav')), tarjeta: caja(document.querySelector('.r2-card-g')).width };
         });

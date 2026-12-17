@@ -9,7 +9,6 @@
   // Parámetros de movimiento, en un solo sitio (ms). Los tiempos de CSS salen de aquí como variables.
   const M = { tilt: 200, press: 100, release: 300, spin: 560, abrir: 480, cerrar: 380, grados: 7 };
   const DESTINOS = { portada: ['#ds-icono', '.sheet-media'], titulo: '#ds-title' };
-  const CATS = [['Juego', 'Juegos', 'game-controller-outline'], ['Apps', 'Apps', 'code-slash-outline'], ['Mod', 'Mods', 'cube-outline'], ['Software', 'Software', 'layers-outline'], ['Recursos', 'Recursos', 'grid-outline']];
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const el = (tag, cls, htmlStr) => { const e = d.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; return e; };
@@ -99,18 +98,9 @@
     };
     if (typeof window.pfMostrarAvatar === 'function') { const o = window.pfMostrarAvatar; window.pfMostrarAvatar = function (u) { ponerAvatar(u); return o.apply(this, arguments); }; }
 
-    const banner = el('section', 'r2-banner', `<div class="r2-banner-txt">
-        <span class="r2-chip"><ion-icon name="layers-outline" aria-hidden="true"></ion-icon> Plataforma de Creadores</span>
-        <h1>Descubre, crea y apoya el <em>talento independiente</em></h1>
-        <p>Juegos · Apps · Mods · Software · Recursos</p>
-        <button type="button" class="r2-cta" id="r2-explorar-ahora"><ion-icon name="play" aria-hidden="true"></ion-icon> Explorar ahora <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon></button>
-      </div>
-      <div class="r2-arte" aria-hidden="true"><span class="r2-vidrio v1"><ion-icon name="code-slash-outline"></ion-icon></span><span class="r2-vidrio v3"><ion-icon name="cube-outline"></ion-icon></span><span class="r2-vidrio v2"><ion-icon name="game-controller-outline"></ion-icon></span></div>`);
-    banner.id = 'r2-banner'; banner.setAttribute('aria-label', 'Lurveta, plataforma de creadores');
-    const cats = el('div', 'r2-cats', CATS.map(([c, n, i]) => `<button type="button" class="r2-cat" data-cat="${c}" aria-pressed="false"><ion-icon name="${i}" aria-hidden="true"></ion-icon><span>${n}</span></button>`).join(''));
-    cats.id = 'r2-cats'; cats.setAttribute('role', 'group'); cats.setAttribute('aria-label', 'Categorías');
+    const banner = $('#r2-banner'), cats = $('#r2-cats');   // van en el HTML: insertarlos aquí desplazaba el contenido ya pintado (CLS)
+    if (!banner || !cats) return;
     const viejo = $('.lv-home-intro'), modoBtn = $('#ug-modo-btn');
-    (fila || main.firstChild).before(banner, cats);
     if (modoBtn) banner.appendChild(modoBtn);   // el interruptor claro/oscuro vivía en la intro anterior
     viejo?.remove();
 

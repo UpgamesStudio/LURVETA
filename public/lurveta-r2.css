@@ -27,13 +27,15 @@ body.r2 .r2-avatar:focus-visible, body.r2 :is(.r2-cat, .r2-card, .r2-cta, .r2-ve
 @media (max-width: 399px) { body.r2 .r2-avatar { flex-basis: 38px; width: 38px; height: 38px; } }
 
 /* ── Banner ── */
+body.r2 .lv-home-intro { display: none !important; }   /* la intro anterior (la crea lurveta-liquid.js) se retira al montar */
+body.r2:not(.lv-home) :is(#r2-banner, #r2-cats) { display: none; }
 body.r2 #r2-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr); align-items: center; gap: 8px; margin: 4px var(--ld-gutter) 16px; padding: clamp(16px, 4vw, 30px); min-height: clamp(190px, 26vw, 280px); overflow: hidden; border-radius: 28px; border: 1px solid var(--r2-borde); background: radial-gradient(120% 90% at 92% 8%, color-mix(in srgb, var(--r2-acento) 26%, transparent), transparent 58%), var(--r2-vidrio); box-shadow: var(--r2-brillo), var(--r2-sombra); color: var(--ld-fg); }
 body.r2 #r2-banner::after { content: ""; position: absolute; left: 22%; right: -12%; bottom: -34%; height: 62%; border-top: 1.5px solid color-mix(in srgb, var(--r2-acento) 55%, transparent); border-radius: 50%; transform: rotate(-9deg); opacity: .5; pointer-events: none; }
 body.r2 .r2-banner-txt { position: relative; z-index: 1; min-width: 0; }
 body.r2 .r2-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--r2-borde); background: color-mix(in srgb, var(--ld-fg) 7%, transparent); font: 600 12px/1 Inter, system-ui, sans-serif; }
 body.r2 .r2-chip ion-icon { color: var(--r2-acento); font-size: 14px; }
-body.r2 #r2-banner h1 { margin: 12px 0 8px; font: 500 clamp(21px, 5.6vw, 40px)/1.14 Inter, system-ui, sans-serif; letter-spacing: -.03em; color: var(--ld-fg); text-wrap: balance; }
-body.r2 #r2-banner h1 em { font-style: normal; font-weight: 700; color: var(--r2-acento); }
+body.r2 #r2-banner h2 { margin: 12px 0 8px; font: 500 clamp(21px, 5.6vw, 40px)/1.14 Inter, system-ui, sans-serif; letter-spacing: -.03em; color: var(--ld-fg); text-wrap: balance; }
+body.r2 #r2-banner h2 em { font-style: normal; font-weight: 700; color: var(--r2-acento); }
 body.r2 #r2-banner p { margin: 0 0 14px; font-size: clamp(11px, 2.8vw, 14px); color: var(--ld-muted); }
 body.r2 .r2-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--r2-acento); color: var(--r2-sobre); font: 700 14px/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--r2-acento) 30%, transparent); transition: transform var(--r2-press) ease-out; }
 body.r2 .r2-cta:active { transform: scale(.96); }
