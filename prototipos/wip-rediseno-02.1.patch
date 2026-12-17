@@ -1,0 +1,1326 @@
+diff --git a/public/biblioteca.html b/public/biblioteca.html
+index 82665f5..367071a 100644
+--- a/public/biblioteca.html
++++ b/public/biblioteca.html
+@@ -95,7 +95,7 @@
+ <link rel="stylesheet" href="/public/lurveta-nav.css?v=5">
+ <link rel="stylesheet" href="/public/lurveta-economia.css?v=3">
+ <link rel="stylesheet" href="/public/lurveta-legal.css?v=4">
+-<link rel="stylesheet" href="/public/lurveta-r2.css?v=1">
++<link rel="stylesheet" href="/public/lurveta-r2.css?v=2">
+ <script src="/public/lurveta-retorno.js?v=1"></script>
+ </head>
+ <body data-lv-page="library" class="lv-discovery lv-home r2">
+@@ -1863,10 +1863,10 @@
+ <!-- Antes de script.js: render() usa UGUX.filas al pintar el catálogo de la caché -->
+ <script src="upgames-metricas.js?v=20261202c"></script>
+ <script src="upgames-ranking.js?v=20261216n"></script>
+-<script src="upgames-ux.js?v=20261217a"></script>
++<script src="upgames-ux.js?v=20261217b"></script>
+ <script src="./upgames-blog-imagen.js"></script>
+-<script src="/public/lurveta-r2.js?v=1"></script>
+-<script src="script.js?v=3913f5786f"></script>
++<script src="/public/lurveta-r2.js?v=2"></script>
++<script src="script.js?v=6192e948f9"></script>
+ <script src="upgames-publicar.js?v=20261216n"></script>
+ <script src="upgames-extras.js?v=20261216n"></script>
+ <script src="/public/lurveta-business.js?v=10" defer></script>
+@@ -1874,7 +1874,7 @@
+ <script src="upgames-guia.js?v=20261216b"></script>
+ <script src="upgames-nexus-plus.js?v=20261216n"></script>
+ <script src="upgames-compat.js?v=20261202c"></script>
+-<script src="upgames-videos.js?v=20261216n"></script>
++<script src="upgames-videos.js?v=20261217a"></script>
+ <script src="upgames-motion.js?v=20261120a"></script>
+ 
+ <!-- ══════════════════════════════════════
+diff --git a/public/js/01-tarjetas.js b/public/js/01-tarjetas.js
+index 4dc1de1..14365f8 100644
+--- a/public/js/01-tarjetas.js
++++ b/public/js/01-tarjetas.js
+@@ -150,8 +150,7 @@ function createTile(item, isFeatured=false) {
+ 
+   // Miniatura cuadrada de la portada: icono de la franja de cristal en las filas del inicio
+   const iconoT = isVid ? (ugVideoThumb(imgSrc) || window.UG_PH) : isYouTubeUrl(imgSrc) ? getYouTubeThumbnail(imgSrc) : (imgSrc ? cldOpt(imgSrc, 'c_fill,w_96,h_96,g_auto,q_auto,f_auto') : window.UG_PH);
+-  const favIds = LS.getJSON('favoritos', []);
+-  const isFav = favIds.includes(item._id);
++  const isFav = ugEsFav(item._id);
+   const dl = item.descargasEfectivas||0;
+   const lk = item.likesCount||0;
+   const extraBadges = (item.serieInfo ? `<span class="tile-extra-badge tile-serie-badge"><ion-icon name="folder-open"></ion-icon>${Number(item.serieInfo.partes) || ''} partes</span>` : '') + getTileExtras(item);
+diff --git a/public/js/02-portada-render.js b/public/js/02-portada-render.js
+index d5b07e0..ce4a3d2 100644
+--- a/public/js/02-portada-render.js
++++ b/public/js/02-portada-render.js
+@@ -242,7 +242,7 @@ function render(list, reset=true) {
+         : `<span class="section-title">${activeCategory && typeof catLabel === 'function' ? escH(window.R2?.nombreCat?.(activeCategory) || catLabel(activeCategory)) : 'Todo el catálogo'}</span><span class="section-count">${list.length} publicaciones</span>`;
+       frag.appendChild(sh);
+     }
+-    if(idx > 0 && idx % 12 === 0) {
++    if(idx > 0 && idx % 12 === 0 && !window.R2) {   // Rediseño 02: un solo encabezado de catálogo, sin «Más contenido» repetido
+       const sh = document.createElement('div');
+       sh.className = 'section-header';
+       sh.innerHTML = `<span class="section-title">Más Contenido</span><span class="section-count">${list.length} publicaciones</span>`;
+diff --git a/public/js/04-ficha.js b/public/js/04-ficha.js
+index 3d861f9..6e3cf8f 100644
+--- a/public/js/04-ficha.js
++++ b/public/js/04-ficha.js
+@@ -349,8 +349,7 @@ function openDetail(item) {
+   }
+ 
+   // Fav button
+-  const favIds = LS.getJSON('favoritos', []);
+-  const isFav = favIds.includes(item._id);
++  const isFav = ugEsFav(item._id);
+   const btnFav = document.getElementById('ds-btn-fav');
+   btnFav.className='action-pill'+(isFav?' fav-active':'');
+   btnFav.innerHTML=`<ion-icon name="${isFav?'heart':'heart-outline'}"></ion-icon> ${isFav?'Guardado':'Favorito'}`;
+diff --git a/public/js/05-favoritos-navegacion.js b/public/js/05-favoritos-navegacion.js
+index 50c8360..bdedd18 100644
+--- a/public/js/05-favoritos-navegacion.js
++++ b/public/js/05-favoritos-navegacion.js
+@@ -4,8 +4,8 @@
+ // invita a crear la cuenta para no perderlos; antes no se interrumpe.
+ function ugPintarFav(id, on) {
+   document.querySelectorAll(`[data-id="${id}"] .tile-fav-quick`).forEach(b => {
+-    b.className = 'tile-fav-quick' + (on ? ' active' : '');
+-    b.innerHTML = `<ion-icon name="${on ? 'heart' : 'heart-outline'}"></ion-icon>`;
++    b.classList.toggle('active', on); b.setAttribute('aria-label', on ? 'Quitar de favoritos' : 'Añadir a favoritos'); b.setAttribute('aria-pressed', on);
++    const ic = b.querySelector('ion-icon'); ic ? ic.setAttribute('name', on ? 'heart' : 'heart-outline') : (b.innerHTML = `<ion-icon name="${on ? 'heart' : 'heart-outline'}"></ion-icon>`);
+   });
+   const btnFav = document.getElementById('ds-btn-fav');
+   if (btnFav && currentItem && currentItem._id === id) {
+@@ -44,67 +44,67 @@ async function ugSubirFavsInvitado() {
+ }
+ setTimeout(ugSubirFavsInvitado, 2500);
+ 
++// Estado compartido de favoritos: una sola fuente (localStorage «favoritos») para todas las tarjetas, la ficha y los videos.
++let _ugFavTxt = null, _ugFavSet = new Set();
++function ugFavs() {
++  const t = LS.get('favoritos') || '[]';
++  if (t !== _ugFavTxt) { _ugFavTxt = t; try { _ugFavSet = new Set(JSON.parse(t)); } catch (_) { _ugFavSet = new Set(); } }
++  return _ugFavSet;
++}
++function ugEsFav(id) { return ugFavs().has(id); }
++function ugGuardarFav(id, on) { const s = new Set(ugFavs()); on ? s.add(id) : s.delete(id); LS.setJSON('favoritos', [...s]); }
++// Con sesión, la lista del servidor manda: sin esto, en un dispositivo nuevo los corazones salían apagados.
++let _ugFavSinc = null;
++function ugSincronizarFavs(forzar) {
++  const user = LS.get('user_admin');
++  if (!user || !LS.get('token')) return Promise.resolve(false);
++  if (_ugFavSinc && _ugFavSinc.user === user && !forzar) return _ugFavSinc.p;
++  const p = fetch(`${API_URL}/favoritos/${encodeURIComponent(user)}`).then(r => { if (!r.ok) throw new Error('favoritos'); return r.json(); }).then(favs => {
++    if (!Array.isArray(favs) || LS.get('user_admin') !== user) return false;
++    const antes = ugFavs(), ahora = new Set([...favs.map(f => f._id), ...LS.getJSON('favoritos_inv', [])]);
++    LS.setJSON('favoritos', [...ahora]);
++    new Set([...antes, ...ahora]).forEach(id => { if (antes.has(id) !== ahora.has(id)) ugPintarFav(id, ahora.has(id)); });
++    return true;
++  }).catch(() => { _ugFavSinc = null; return false; });   // sin red: se reintenta en la próxima pulsación
++  _ugFavSinc = { user, p };
++  return p;
++}
++setTimeout(ugSincronizarFavs, 1200);
++window.addEventListener('storage', e => { if (e.key === 'token' || e.key === 'user_admin') ugSincronizarFavs(true); });   // la sesión cambió en otra pestaña
++
++const _ugFavEnCurso = new Set();   // pulsaciones simultáneas sobre la misma publicación: solo cuenta la primera
+ async function fav(id) {
+   const user = LS.get('user_admin');
+   if(!user || !LS.get('token')) { ugFavInvitado(id); return; }
++  if (_ugFavEnCurso.has(id)) return;
++  _ugFavEnCurso.add(id);
+   try {
+-    const cr = await fetch(`${API_URL}/favoritos/${user}`);
+-    if (!cr.ok) throw new Error('favoritos');
+-    const favs = await cr.json();
+-    const isFav = Array.isArray(favs) && favs.some(f=>f._id===id);
+-    if(isFav) {
+-      const rq = await fetch(`${API_URL}/favoritos/remove`,{
+-        method:'DELETE',
+-        headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
+-        body:JSON.stringify({itemId:id})
+-      });
+-      if (!rq.ok) throw new Error('favoritos');   // antes un 500 se anunciaba como hecho
+-      toast('💔 Eliminado de favoritos');
+-      let local=LS.getJSON('favoritos', []);
+-      local=local.filter(f=>f!==id);
+-      LS.setJSON('favoritos', local);
+-    } else {
+-      const rq = await fetch(`${API_URL}/favoritos/add`,{
+-        method:'POST',
+-        headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
+-        body:JSON.stringify({itemId:id})
+-      });
+-      if (!rq.ok) throw new Error('favoritos');
+-      toast('🔖 Guardado en Favoritos');
+-      window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));
+-      let local=LS.getJSON('favoritos', []);
+-      if(!local.includes(id)){local.push(id); LS.setJSON('favoritos', local);}
+-      // La notificación al autor ahora la crea el backend en /favoritos/add
+-    }
+-    window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, on: !isFav } }));
+-    // Update all heart buttons for this id
+-    document.querySelectorAll(`[data-id="${id}"] .tile-fav-quick`).forEach(b=>{
+-      const newFav=!isFav;
+-      b.className='tile-fav-quick'+(newFav?' active':'');
+-      b.innerHTML=`<ion-icon name="${newFav?'heart':'heart-outline'}"></ion-icon>`;
++    if (!await ugSincronizarFavs()) throw new Error('favoritos');   // sin conocer el estado real no se cambia nada
++    const isFav = ugEsFav(id), newFav = !isFav;
++    const rq = await fetch(`${API_URL}/favoritos/${isFav ? 'remove' : 'add'}`,{
++      method: isFav ? 'DELETE' : 'POST',
++      headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
++      body:JSON.stringify({itemId:id})
+     });
+-    // Actualizar likesCount en el item local y reflejar en todas las tiles
+-    const newFavGlobal = !isFav;
++    if (!rq.ok) throw new Error('favoritos');   // antes un 500 se anunciaba como hecho
++    ugGuardarFav(id, newFav);
++    toast(isFav ? '💔 Eliminado de favoritos' : '🔖 Guardado en Favoritos');
++    if (newFav) window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));   // la notificación al autor la crea el backend en /favoritos/add
++    ugPintarFav(id, newFav);   // solo los corazones de esta publicación: no se repinta el catálogo
++    window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, on: newFav } }));
+     const localItem = todosLosItems.find(i => i._id === id);
+     if(localItem) {
+-      localItem.likesCount = Math.max(0, (localItem.likesCount||0) + (newFavGlobal ? 1 : -1));
+-      // Reflejar el contador en tiles normales y featured
++      localItem.likesCount = Math.max(0, (localItem.likesCount||0) + (newFav ? 1 : -1));
+       document.querySelectorAll(`[data-id="${id}"] .tile-downloads, [data-id="${id}"] .ft-dl`).forEach(el => {
+         el.innerHTML = `<ion-icon name="heart"></ion-icon>${fmt(localItem.likesCount)}`;
+         el.style.display = localItem.likesCount > 0 ? '' : 'none';
+       });
+-      // Reflejar en tile-yt-likes (video tiles)
+       document.querySelectorAll(`[data-id="${id}"] .tile-yt-likes`).forEach(el => {
+         el.innerHTML = `<ion-icon name="heart"></ion-icon>${fmt(localItem.likesCount)}`;
+       });
+     }
+-    // Actualizar tambien el boton del detail sheet si el item abierto es este
+-    const btnFav = document.getElementById('ds-btn-fav');
+-    if(btnFav && currentItem && currentItem._id === id) {
+-      btnFav.className = 'action-pill' + (newFavGlobal ? ' fav-active' : '');
+-      btnFav.innerHTML = `<ion-icon name="${newFavGlobal?'heart':'heart-outline'}"></ion-icon> ${newFavGlobal?'Guardado':'Favorito'}`;
+-    }
+   } catch(e) { toast('❌ Error al guardar'); window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, error: true } })); }
++  finally { _ugFavEnCurso.delete(id); }
+ }
+ 
+ // ── SHARE ─────────────────────────────────────────────────
+diff --git a/public/js/08-mis-publicaciones.js b/public/js/08-mis-publicaciones.js
+index d0d3a18..244af9b 100644
+--- a/public/js/08-mis-publicaciones.js
++++ b/public/js/08-mis-publicaciones.js
+@@ -561,7 +561,7 @@ async function pfRemoveFav(itemId) {
+       body: JSON.stringify({ itemId })
+     });
+     const d = await res.json();
+-    if(d.success||d.ok) { toast('💔 Eliminado de favoritos'); pfLoadBoveda(); }
++    if(d.success||d.ok) { toast('💔 Eliminado de favoritos'); ugGuardarFav(itemId, false); ugPintarFav(itemId, false); pfLoadBoveda(); }
+     else toast('❌ '+(d.error||'Error'));
+   } catch(e) { toast('❌ Error de conexión'); }
+ }
+diff --git a/public/lurveta-r2.css b/public/lurveta-r2.css
+index 745ba2e..6c17402 100644
+--- a/public/lurveta-r2.css
++++ b/public/lurveta-r2.css
+@@ -1,123 +1,202 @@
+ /* Rediseño 02 · Biblioteca principal (Liquid Glass). Reutiliza los tokens --ld-* / --lv-* del sistema
+-   (oscuro y claro); aquí solo viven los propios de esta pantalla. Los tiempos --r2-* los fija lurveta-r2.js. */
++   (oscuro y claro); aquí solo viven los propios de esta pantalla. Los tiempos --r2-* los fija lurveta-r2.js.
++   El cristal se compone con degradados y sombras precalculados (reflejo direccional, canto de luz, volumen
++   y tres niveles de profundidad): no usa backdrop-filter ni desenfoques en vivo. */
+ html body.r2 {
+-  --r2-vidrio: linear-gradient(150deg, rgba(190,240,222,.13), rgba(40,62,66,.38) 46%, rgba(12,22,27,.72));
+-  --r2-borde: rgba(196,246,230,.2); --r2-brillo: inset 0 1px 0 rgba(255,255,255,.2);
+-  --r2-sombra: 0 10px 26px rgba(0,0,0,.34); --r2-acento: var(--ld-green, #71edba); --r2-sobre: #06241a;
+-  --r2-velo: linear-gradient(180deg, transparent 30%, rgba(4,12,14,.86));
++  --r2-acento: var(--ld-green, #71edba); --r2-sobre: #06241a;
++  --r2-cuerpo: linear-gradient(180deg, rgba(34,58,62,.74), rgba(9,19,23,.9));
++  --r2-reflejo: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 30%, transparent 54%);
++  --r2-vidrio: var(--r2-reflejo), var(--r2-cuerpo);
++  --r2-canto: linear-gradient(140deg, rgba(214,255,242,.58), rgba(150,226,205,.12) 34%, rgba(255,255,255,.04) 62%, rgba(113,237,186,.34));
++  --r2-borde: rgba(196,246,230,.2);
++  --r2-brillo: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -12px 18px -14px rgba(0,0,0,.55);
++  --r2-z1: 0 4px 12px -2px rgba(0,0,0,.3); --r2-z2: 0 14px 28px -10px rgba(0,0,0,.5); --r2-z3: 0 26px 44px -16px rgba(0,0,0,.66);
++  --r2-placa: linear-gradient(180deg, rgba(26,44,48,.8), rgba(7,15,18,.94)); --r2-placa-borde: rgba(255,255,255,.16); --r2-placa-fg: #fff; --r2-placa-sub: rgba(255,255,255,.74);
+   --r2-tilt: 200ms; --r2-press: 100ms; --r2-release: 300ms; --r2-spin: 560ms;
++  --r2-pesa: cubic-bezier(.3, 0, .5, 1); --r2-suelta: cubic-bezier(.2, .7, .3, 1);
+ }
+ html[data-modo="claro"] body.r2 {
+-  --r2-vidrio: linear-gradient(150deg, rgba(255,255,255,.92), rgba(236,247,243,.8) 50%, rgba(222,238,233,.86));
+-  --r2-borde: rgba(18,70,54,.16); --r2-brillo: inset 0 1px 0 #fff; --r2-sombra: 0 8px 22px rgba(24,60,50,.13);
+   --r2-acento: var(--lv-accent, #0f9d6c); --r2-sobre: #fff;
++  --r2-cuerpo: linear-gradient(180deg, rgba(255,255,255,.96), rgba(230,244,239,.92));
++  --r2-reflejo: linear-gradient(135deg, #fff, rgba(255,255,255,.4) 30%, transparent 54%);
++  --r2-canto: linear-gradient(140deg, #fff, rgba(18,70,54,.14) 34%, rgba(18,70,54,.08) 62%, rgba(15,157,108,.36));
++  --r2-borde: rgba(18,70,54,.16);
++  --r2-brillo: inset 0 1px 0 #fff, inset 0 -12px 18px -14px rgba(20,70,56,.16);
++  --r2-z1: 0 4px 12px -2px rgba(24,60,50,.12); --r2-z2: 0 14px 26px -10px rgba(24,60,50,.2); --r2-z3: 0 24px 40px -16px rgba(24,60,50,.28);
++  --r2-placa: linear-gradient(180deg, rgba(255,255,255,.95), rgba(238,248,244,.97)); --r2-placa-borde: rgba(255,255,255,.9); --r2-placa-fg: #10231d; --r2-placa-sub: #4c645c;
+ }
++/* Equipos modestos: el mismo material con menos capas */
++html.r2-lite body.r2 { --r2-z2: var(--r2-z1); --r2-z3: var(--r2-z1); }
+ 
+-/* ── Cabecera: marca · buscar · avisos · UpCoins · servicios · avatar ── */
++/* El material, una sola vez para todas las superficies */
++body.r2 :is(#r2-banner, .r2-cat, .r2-sec-ico, .r2-vertodo, .r2-card, .r2-avatar) { border: 1px solid transparent; background: var(--r2-vidrio) padding-box, var(--r2-canto) border-box; box-shadow: var(--r2-brillo), var(--r2-z1); color: var(--ld-fg); }
++body.r2 :is(.r2-avatar, .r2-cat, .r2-card, .r2-cta, .r2-vertodo, .r2-dl, .r2-dot):focus-visible { outline: 2px solid var(--r2-acento); outline-offset: 3px; }
++
++/* ── Cabecera: marca · buscar · avisos · UpCoins · servicios · avatar (sin barra: solo flotan) ── */
+ html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo { order: 0 !important; margin-right: auto !important; }
+ html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .lv-search-toggle { order: 1 !important; }
+ html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-actions { order: 2 !important; }
+ html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header #lv-services-toggle { order: 3 !important; }
+-body.r2 #app-header { gap: 6px; }
+-html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header { background: none !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+-body.r2 .r2-avatar { order: 4; flex: 0 0 42px; width: 42px; height: 42px; padding: 0; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 50%; border: 1.5px solid var(--r2-acento); background: var(--r2-vidrio); color: var(--ld-fg); box-shadow: var(--r2-brillo); cursor: pointer; font-size: 20px; transition: transform var(--r2-press) ease-out; }
++html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header { gap: 8px !important; align-items: center !important; background: none !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
++html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header :is(#lv-search-toggle, #lv-services-toggle) { transition: transform var(--r2-press) var(--r2-pesa), color .2s; }
++html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header :is(#lv-search-toggle, #lv-services-toggle):active { transform: scale(.92); }
++body.r2 .r2-avatar { order: 4; flex: 0 0 38px; width: 38px; height: 38px; padding: 0; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 50%; cursor: pointer; font-size: 18px; transition: transform var(--r2-press) var(--r2-pesa); }
++body.r2 .r2-avatar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--r2-acento); pointer-events: none; }
+ body.r2 .r2-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+-body.r2 .r2-avatar:active { transform: scale(.94); }
+-body.r2 .r2-avatar:focus-visible, body.r2 :is(.r2-cat, .r2-card, .r2-cta, .r2-vertodo, .r2-dl):focus-visible { outline: 2px solid var(--r2-acento); outline-offset: 3px; }
+-@media (max-width: 399px) { body.r2 .r2-avatar { flex-basis: 38px; width: 38px; height: 38px; } }
++body.r2 .r2-avatar:active { transform: scale(.92); }
++@media (max-width: 380px) { body.r2 .r2-avatar { flex-basis: 34px; width: 34px; height: 34px; font-size: 16px; } }
+ 
+ /* ── Banner ── */
+ body.r2 .lv-home-intro { display: none !important; }   /* la intro anterior (la crea lurveta-liquid.js) se retira al montar */
+ body.r2:not(.lv-home) :is(#r2-banner, #r2-cats) { display: none; }
+-body.r2 #r2-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr); align-items: center; gap: 8px; margin: 4px var(--ld-gutter) 16px; padding: clamp(16px, 4vw, 30px); min-height: clamp(190px, 26vw, 280px); overflow: hidden; border-radius: 28px; border: 1px solid var(--r2-borde); background: radial-gradient(120% 90% at 92% 8%, color-mix(in srgb, var(--r2-acento) 26%, transparent), transparent 58%), var(--r2-vidrio); box-shadow: var(--r2-brillo), var(--r2-sombra); color: var(--ld-fg); }
+-body.r2 #r2-banner::after { content: ""; position: absolute; left: 22%; right: -12%; bottom: -34%; height: 62%; border-top: 1.5px solid color-mix(in srgb, var(--r2-acento) 55%, transparent); border-radius: 50%; transform: rotate(-9deg); opacity: .5; pointer-events: none; }
++body.r2 #r2-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: center; gap: 4px; margin: 4px var(--ld-gutter) 14px; padding: clamp(16px, 4vw, 30px); min-height: clamp(184px, 25vw, 270px); overflow: hidden; border-radius: 28px;
++  background: radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--r2-acento) 30%, transparent), transparent 60%) padding-box, var(--r2-vidrio) padding-box, var(--r2-canto) border-box; box-shadow: var(--r2-brillo), var(--r2-z2); }
++/* Estela de luz que cruza el cristal por detrás de las piezas */
++body.r2 #r2-banner::after { content: ""; position: absolute; left: 42%; right: -14%; bottom: -38%; height: 70%; border-radius: 50%; border-top: 2px solid color-mix(in srgb, var(--r2-acento) 70%, transparent); box-shadow: 0 -10px 22px -12px var(--r2-acento); transform: rotate(-10deg); opacity: .55; pointer-events: none; }
+ body.r2 .r2-banner-txt { position: relative; z-index: 1; min-width: 0; }
+ body.r2 .r2-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--r2-borde); background: color-mix(in srgb, var(--ld-fg) 7%, transparent); font: 600 12px/1 Inter, system-ui, sans-serif; }
+ body.r2 .r2-chip ion-icon { color: var(--r2-acento); font-size: 14px; }
+ body.r2 #r2-banner h2 { margin: 12px 0 8px; font: 500 clamp(21px, 5.6vw, 40px)/1.14 Inter, system-ui, sans-serif; letter-spacing: -.03em; color: var(--ld-fg); text-wrap: balance; }
+ body.r2 #r2-banner h2 em { font-style: normal; font-weight: 700; color: var(--r2-acento); }
+ body.r2 #r2-banner p { margin: 0 0 14px; font-size: clamp(11px, 2.8vw, 14px); color: var(--ld-muted); }
+-body.r2 .r2-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--r2-acento); color: var(--r2-sobre); font: 700 14px/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--r2-acento) 30%, transparent); transition: transform var(--r2-press) ease-out; }
++body.r2 .r2-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.22), transparent) var(--r2-acento); color: var(--r2-sobre); font: 700 14px/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 8px 18px -6px color-mix(in srgb, var(--r2-acento) 60%, transparent); transition: transform var(--r2-press) var(--r2-pesa); }
+ body.r2 .r2-cta:active { transform: scale(.96); }
+-body.r2 .r2-arte { position: relative; align-self: stretch; min-height: 130px; perspective: 700px; }
+-body.r2 .r2-vidrio { position: absolute; display: grid; place-items: center; width: 62%; aspect-ratio: 1.12; border-radius: 22%; border: 1px solid color-mix(in srgb, var(--r2-acento) 50%, transparent); background: linear-gradient(140deg, color-mix(in srgb, var(--r2-acento) 30%, transparent), color-mix(in srgb, var(--r2-acento) 6%, transparent) 60%), var(--r2-vidrio); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 26px rgba(0,0,0,.28); color: var(--r2-acento); font-size: clamp(22px, 6vw, 44px); }
+-body.r2 .r2-vidrio.v1 { left: -4%; top: 34%; transform: rotateY(24deg) rotateZ(-12deg); opacity: .8; }
+-body.r2 .r2-vidrio.v3 { right: -6%; top: 26%; transform: rotateY(-22deg) rotateZ(9deg); opacity: .8; }
+-body.r2 .r2-vidrio.v2 { left: 19%; top: 6%; transform: rotateX(10deg) rotateZ(-7deg); }
+-body.r2 #r2-banner #ug-modo-btn { position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--r2-borde); background: color-mix(in srgb, var(--ld-fg) 7%, transparent); color: var(--ld-fg); font-size: 18px; cursor: pointer; }
+-@media (max-width: 359px) { body.r2 #r2-banner { grid-template-columns: 1fr; } body.r2 .r2-arte { display: none; } }
++/* Piezas de cristal: losas con grosor (canto inferior), luz superior, reflejo especular y sombra proyectada */
++body.r2 .r2-arte { position: relative; align-self: stretch; min-height: 132px; perspective: 800px; }
++body.r2 .r2-vidrio { position: absolute; display: grid; place-items: center; width: 60%; aspect-ratio: 1.1; overflow: hidden; border-radius: 24%; border: 1px solid transparent; color: var(--r2-acento); font-size: clamp(22px, 6vw, 44px);
++  background: linear-gradient(150deg, color-mix(in srgb, var(--r2-acento) 34%, transparent), color-mix(in srgb, var(--r2-acento) 8%, transparent) 46%, rgba(6,24,22,.3)) padding-box, var(--r2-cuerpo) padding-box, linear-gradient(150deg, rgba(255,255,255,.85), color-mix(in srgb, var(--r2-acento) 40%, transparent) 40%, color-mix(in srgb, var(--r2-acento) 80%, transparent)) border-box;
++  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -9px 14px -7px color-mix(in srgb, var(--r2-acento) 55%, transparent), 0 7px 0 -1px color-mix(in srgb, var(--r2-acento) 26%, #06211c), 0 24px 26px -12px rgba(0,0,0,.55);
++  translate: calc(var(--lx, 0) * var(--p, 4px)) 0; transition: translate .4s var(--r2-suelta); }
++body.r2 .r2-vidrio::before { content: ""; position: absolute; inset: -20% 46% 42% -20%; background: linear-gradient(140deg, rgba(255,255,255,.5), transparent 68%); border-radius: 50%; transform: rotate(-18deg); pointer-events: none; }
++body.r2 .r2-vidrio ion-icon { position: relative; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--r2-acento) 70%, transparent)); }
++body.r2 .r2-vidrio.v1 { left: -8%; top: 40%; transform: rotateY(26deg) rotateZ(-13deg); --p: -3px; filter: brightness(.82); }
++body.r2 .r2-vidrio.v3 { right: -8%; top: 30%; transform: rotateY(-24deg) rotateZ(10deg); --p: -5px; filter: brightness(.82); }
++body.r2 .r2-vidrio.v2 { left: 18%; top: 4%; width: 66%; transform: rotateX(12deg) rotateZ(-8deg); --p: 7px; }
++body.r2 #r2-banner #ug-modo-btn { position: absolute; top: 12px; right: 12px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--r2-borde); background: color-mix(in srgb, var(--ld-fg) 7%, transparent); color: var(--ld-fg); font-size: 17px; cursor: pointer; }
++@media (max-width: 359px) {   /* pantallas mínimas: la ilustración se recompone (más pequeña y detrás del texto), no desaparece */
++  body.r2 #r2-banner { grid-template-columns: minmax(0, 1fr) 76px; padding: 14px; }
++  body.r2 .r2-arte { min-height: 110px; margin-right: -10px; }
++  body.r2 .r2-vidrio { width: 86%; font-size: 20px; } body.r2 .r2-vidrio.v2 { width: 92%; left: 4%; }
++  body.r2 #r2-banner h2 { font-size: 19px; }
++}
+ 
+ /* ── Categorías ── */
+-body.r2 #r2-cats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(5px, 1.6vw, 12px); margin: 0 var(--ld-gutter) 22px; }
+-body.r2 .r2-cat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 58px; padding: 8px 2px; border-radius: 18px; border: 1px solid var(--r2-borde); background: var(--r2-vidrio); box-shadow: var(--r2-brillo); color: var(--ld-fg); font: 600 clamp(10px, 2.9vw, 13px)/1.1 Inter, system-ui, sans-serif; cursor: pointer; transition: transform var(--r2-tilt) ease-out, border-color .2s, color .2s, background-color .2s; -webkit-tap-highlight-color: transparent; }
++body.r2 #r2-cats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(5px, 1.6vw, 12px); margin: 0 var(--ld-gutter) 20px; }
++body.r2 .r2-cat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 58px; padding: 8px 2px; border-radius: 18px; font: 600 clamp(10px, 2.9vw, 13px)/1.1 Inter, system-ui, sans-serif; cursor: pointer; transition: transform var(--r2-tilt) var(--r2-suelta), color .2s; -webkit-tap-highlight-color: transparent; }
+ body.r2 .r2-cat ion-icon { font-size: 22px; }
+ body.r2 .r2-cat span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+-body.r2 .r2-cat.active { border-color: var(--r2-acento); color: var(--r2-acento); background: linear-gradient(160deg, color-mix(in srgb, var(--r2-acento) 24%, transparent), transparent 70%), var(--r2-vidrio); box-shadow: var(--r2-brillo), 0 0 0 1px var(--r2-acento); }
++body.r2 .r2-cat.active { color: var(--r2-acento); background: linear-gradient(160deg, color-mix(in srgb, var(--r2-acento) 26%, transparent), transparent 70%) padding-box, var(--r2-vidrio) padding-box, var(--r2-acento) border-box; box-shadow: var(--r2-brillo), 0 8px 18px -10px var(--r2-acento); }
+ body.r2.r2-explora :is(#r2-banner, #r2-cats) { display: none; }
+ html[data-tema][data-lv-ui] body.lv-navigation-ready.r2.r2-explora.lv-home #category-row { display: flex !important; margin-bottom: 14px; }
+ 
+ /* ── Secciones ── */
+-body.r2 #output .r2-sec { grid-column: 1 / -1; min-width: 0; margin: 0 0 8px; }
+-body.r2 .r2-sec-h { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+-body.r2 .r2-sec-ico { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border-radius: 16px; border: 1px solid var(--r2-borde); background: var(--r2-vidrio); box-shadow: var(--r2-brillo); color: var(--r2-acento); font-size: 21px; }
++body.r2 #output .r2-sec { grid-column: 1 / -1; min-width: 0; margin: 0 0 14px; }
++body.r2 .r2-sec-h { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
++body.r2 .r2-sec-ico { flex: 0 0 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; color: var(--r2-acento); font-size: 19px; }
+ body.r2 .r2-sec-t { flex: 1; min-width: 0; }
+-body.r2 .r2-sec-t h2 { margin: 0; font: 700 clamp(17px, 4.4vw, 24px)/1.15 Inter, system-ui, sans-serif; letter-spacing: -.02em; color: var(--ld-fg); }
++body.r2 .r2-sec-t h2 { margin: 0; font: 700 clamp(17px, 4.4vw, 23px)/1.15 Inter, system-ui, sans-serif; letter-spacing: -.02em; color: var(--ld-fg); }
+ body.r2 .r2-sec-t small { display: block; margin-top: 2px; font-size: 12px; color: var(--ld-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+-body.r2 .r2-vertodo { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--r2-borde); background: var(--r2-vidrio); color: var(--ld-fg); font: 600 12px/1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+-body.r2 .r2-track { display: grid; grid-auto-flow: column; gap: 12px; margin: 0 calc(-1 * var(--ld-gutter)); padding: 4px var(--ld-gutter) 10px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-padding-inline: var(--ld-gutter); overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y; }
++body.r2 .r2-vertodo { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; font: 600 12px/1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
++body.r2 .r2-track { display: grid; grid-auto-flow: column; gap: 12px; margin: 0 calc(-1 * var(--ld-gutter)); padding: 6px var(--ld-gutter) 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-padding-inline: var(--ld-gutter); overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y; }
+ body.r2 .r2-track::-webkit-scrollbar { display: none; }
+-body.r2 .r2-sec-top .r2-track { grid-auto-columns: min(82%, 420px); }
+-body.r2 .r2-sec-nuevos .r2-track { grid-auto-columns: clamp(128px, 31%, 190px); }
+-
+-/* ── Tarjetas ── */
+ body.r2 .r2-item { min-width: 0; scroll-snap-align: start; }
+-body.r2 .r2-card { position: relative; display: block; min-width: 0; overflow: hidden; border-radius: 22px; border: 1px solid var(--r2-borde); background: var(--r2-vidrio); box-shadow: var(--r2-brillo), var(--r2-sombra); color: var(--ld-fg); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--r2-tilt) ease-out, box-shadow var(--r2-tilt) ease-out; }
+-body.r2 .r2-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity var(--r2-tilt); background: linear-gradient(105deg, transparent calc(var(--bx, 50%) - 22%), rgba(255,255,255,.16) var(--bx, 50%), transparent calc(var(--bx, 50%) + 22%)); }
+-body.r2 .r2-card.r2-tilt { box-shadow: var(--r2-brillo), 0 18px 36px rgba(0,0,0,.4); }
+-body.r2 .r2-card.r2-tilt::after { opacity: 1; }
+-body.r2 :is(.r2-card, .r2-cat).r2-press { transform: scale(.96); transition-duration: var(--r2-press); }
+-body.r2 :is(.r2-card, .r2-cat).r2-release { animation: r2-release var(--r2-release) cubic-bezier(.25, .8, .3, 1); }
+-@keyframes r2-release { 0% { transform: scale(.96); } 55% { transform: scale(1.025); } 100% { transform: scale(1); } }
+-body.r2 .r2-card.r2-origen { visibility: hidden; }
+-body.r2 .r2-cover { position: relative; overflow: hidden; background: color-mix(in srgb, var(--ld-fg) 6%, transparent); }
++
++/* Top: protagonista centrada, vecinas a la vista y más atrás */
++body.r2 .r2-sec-top .r2-track { grid-auto-columns: 72vw; gap: 0; padding: 10px 14vw 26px; scroll-snap-type: x mandatory; scroll-padding-inline: 0; }
++body.r2 .r2-sec-top .r2-item { scroll-snap-align: center; padding-inline: 5px; }
++body.r2 .r2-sec-top .r2-card { scale: .9; opacity: .62; transition: transform var(--r2-tilt) var(--r2-suelta), scale .32s var(--r2-suelta), opacity .32s ease-out, box-shadow .32s ease-out; }
++body.r2 .r2-sec-top .r2-foco .r2-card { scale: 1; opacity: 1; box-shadow: var(--r2-brillo), var(--r2-z3); }
++body.r2 .r2-dots { display: flex; justify-content: center; gap: 6px; margin-top: -12px; }
++body.r2 .r2-dot { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
++body.r2 .r2-dot::before { content: ""; width: 6px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--ld-fg) 30%, transparent); transition: width .25s var(--r2-suelta), background-color .25s; }
++body.r2 .r2-dot.on::before { width: 18px; background: var(--r2-acento); }
++/* Nuevos: la composición se adapta a cuántas publicaciones hay (1 → fila ancha · 2 → rejilla · más → carrusel) */
++body.r2 .r2-sec-nuevos .r2-track { grid-auto-columns: clamp(136px, 40%, 190px); }
++body.r2 .r2-sec-nuevos:is(.r2-n1, .r2-n2) .r2-track { grid-auto-flow: row; overflow: visible; }
++body.r2 .r2-sec-nuevos.r2-n2 .r2-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++/* Elegidos para ti: lista, no otro carrusel */
++body.r2 .r2-sec-parati .r2-track { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow: visible; }
++
++/* ── Tarjetas: un componente, tres variantes ── */
++body.r2 .r2-card { position: relative; display: block; min-width: 0; overflow: hidden; border-radius: 22px; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
++  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--r2-tilt) var(--r2-suelta), box-shadow var(--r2-tilt) ease-out; }
++/* Reflejo que reacciona: nace donde se toca o sigue al puntero (compartido con las tarjetas del catálogo) */
++body.r2 #output :is(.r2-card, .game-tile)::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--r2-tilt) ease-out; background: radial-gradient(70% 60% at var(--bx, 30%) var(--by, 0%), rgba(255,255,255,.26), transparent 70%); }
++body.r2 #output :is(.r2-card, .game-tile):is(.r2-tilt, .r2-press)::after { opacity: 1; }
++html.r2-lite body.r2 #output :is(.r2-card, .game-tile)::after { display: none; }
++body.r2 #output :is(.r2-card, .game-tile).r2-tilt { box-shadow: var(--r2-brillo), var(--r2-z3); }
++html body.r2 #output .game-tile.r2-tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important; transition: transform var(--r2-tilt) var(--r2-suelta), box-shadow var(--r2-tilt) ease-out !important; }
++html body.r2 :is(.r2-card, .r2-cat, #output .game-tile).r2-press { transform: scale(.96) !important; transition: transform var(--r2-press) var(--r2-pesa) !important; }
++html body.r2 :is(.r2-card, .r2-cat, #output .game-tile).r2-release { animation: r2-release var(--r2-release) linear; }
++/* Rebote con peso: sale de la compresión, se pasa un poco y se asienta */
++@keyframes r2-release { 0% { transform: scale(.96); animation-timing-function: cubic-bezier(.2, .9, .3, 1); } 45% { transform: scale(1.028); animation-timing-function: ease-in-out; } 78% { transform: scale(.994); animation-timing-function: ease-out; } 100% { transform: scale(1); } }
++/* Giro de favorito confirmado: gira la tarjeta entera, como objeto */
++html body.r2 #output :is(.r2-card, .game-tile).r2-spin { animation: r2-spin var(--r2-spin) cubic-bezier(.35, .1, .25, 1); z-index: 2; }
++@keyframes r2-spin { 0% { transform: perspective(900px) rotateY(0) scale(1); } 45% { transform: perspective(900px) rotateY(170deg) scale(.93); } 100% { transform: perspective(900px) rotateY(360deg) scale(1); } }
++body.r2 #output :is(.r2-card, .game-tile).r2-origen { visibility: hidden; }
++body.r2 .r2-cover { position: absolute; inset: 0; overflow: hidden; background: color-mix(in srgb, var(--ld-fg) 6%, transparent); }
++body.r2 .r2-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.16), transparent 26%), linear-gradient(180deg, transparent 52%, rgba(3,9,11,.5)); pointer-events: none; }
+ body.r2 .r2-cover-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+-body.r2 .r2-card-g { aspect-ratio: 16 / 7.4; }
+-body.r2 .r2-card-g .r2-cover { position: absolute; inset: 0; }
+-body.r2 .r2-card-g .r2-cover::after { content: ""; position: absolute; inset: 0; background: var(--r2-velo); }
+-body.r2 .r2-card:not(.r2-card-g) .r2-cover { aspect-ratio: 4 / 3; margin: 6px 6px 0; border-radius: 17px; }
+-body.r2 .r2-rank { position: absolute; top: 12px; left: 12px; z-index: 1; padding: 5px 11px; border-radius: 999px; background: #e9cf8f; color: #33280a; font: 800 12px/1 Inter, system-ui, sans-serif; }
+-body.r2 .r2-card :is(.tile-fav-quick, .r2-dl) { display: grid !important; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(8,20,24,.5); color: #fff; font-size: 19px; cursor: pointer; text-decoration: none; opacity: 1 !important; transform: none; }
+-body.r2 .r2-card .tile-fav-quick { position: absolute; top: 10px; right: 10px; left: auto; bottom: auto; z-index: 1; }
+-body.r2 .r2-card .tile-fav-quick.active { color: #ff5c7a; border-color: #ff5c7a88; }
+-body.r2 .r2-card .tile-fav-quick.r2-spin { animation: r2-spin var(--r2-spin) cubic-bezier(.3, .7, .2, 1); }
+-@keyframes r2-spin { 0% { transform: perspective(300px) rotateY(0) scale(1); } 50% { transform: perspective(300px) rotateY(180deg) scale(1.18); } 100% { transform: perspective(300px) rotateY(360deg) scale(1); } }
+-body.r2 .r2-card:not(.r2-card-g) .tile-fav-quick { width: 34px; height: 34px; font-size: 16px; top: 12px; right: 12px; }
+-body.r2 .r2-info { position: relative; display: flex; align-items: center; gap: 10px; padding: 9px 10px 10px; min-width: 0; }
+-body.r2 .r2-card-g .r2-info { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px; color: #fff; }
+-body.r2 .r2-ico { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255,255,255,.25); background: #0b1417; }
++body.r2 .r2-card-g { aspect-ratio: 1 / 1.04; border-radius: 28px; }
++body.r2 .r2-card-c { aspect-ratio: 3 / 4; }
++body.r2 .r2-rank { position: absolute; top: 12px; left: 12px; z-index: 1; padding: 6px 12px; border-radius: 999px; background: linear-gradient(180deg, #f6e3ae, #dcbc6c); color: #33280a; font: 800 12px/1 Inter, system-ui, sans-serif; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 4px 10px -4px rgba(0,0,0,.5); }
++/* Botones de acción: los mismos en todas las variantes (y en el catálogo) */
++html[data-tema][data-modo] body.r2.r2.r2 #output :is(.r2-card, .game-tile) .tile-fav-quick, body.r2 .r2-dl { display: grid !important; place-items: center; width: 36px !important; height: 36px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 1px solid rgba(255,255,255,.3) !important; background: linear-gradient(180deg, rgba(40,60,64,.7), rgba(8,18,22,.78)) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.25) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; filter: none !important; color: #fff; font-size: 17px !important; cursor: pointer; text-decoration: none; opacity: 1 !important; transition: transform var(--r2-press) var(--r2-pesa), color .2s, border-color .2s; }
++body.r2 #output :is(.r2-card, .game-tile) .tile-fav-quick:active, body.r2 .r2-dl:active { transform: scale(.88); }
++html[data-tema][data-modo] body.r2.r2.r2 #output :is(.r2-card, .game-tile) .tile-fav-quick { position: absolute; top: 10px !important; right: 10px !important; left: auto !important; bottom: auto !important; z-index: 2; }
++html[data-tema][data-modo] body.r2.r2.r2 #output :is(.r2-card, .game-tile) .tile-fav-quick.active { color: #ff5c7a !important; border-color: #ff5c7a99 !important; }
++/* Placa de cristal con el título (sobre la portada) */
++body.r2 .r2-info { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px 9px 9px 12px; border-radius: 16px; border: 1px solid var(--r2-placa-borde); background: var(--r2-placa); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), var(--r2-z1); color: var(--r2-placa-fg); }
+ body.r2 .r2-txt { flex: 1; min-width: 0; }
+-body.r2 .r2-t { display: block; font: 700 14px/1.2 Inter, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+-body.r2 .r2-txt small { display: block; margin-top: 3px; font-size: 12px; color: var(--ld-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+-body.r2 .r2-card-g .r2-txt small { color: rgba(255,255,255,.78); }
++body.r2 .r2-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 13px/1.22 Inter, system-ui, sans-serif; overflow-wrap: anywhere; }
++body.r2 .r2-txt small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--r2-placa-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ body.r2 .r2-nota i { font-style: normal; color: #f5c451; }
+-body.r2 .r2-card:not(.r2-card-g) .r2-dl { flex: none; width: 34px; height: 34px; font-size: 16px; background: color-mix(in srgb, var(--ld-fg) 8%, transparent); border-color: var(--r2-borde); color: var(--ld-fg); }
+-body.r2 .r2-card-g .r2-dl { flex: none; width: 44px; height: 44px; font-size: 21px; }
++body.r2 .r2-dl { flex: none; }
++body.r2 .r2-card-g .r2-info { left: 10px; right: 10px; bottom: 10px; padding: 11px 11px 11px 16px; border-radius: 22px; }
++body.r2 .r2-card-g .r2-t { font-size: 16px; }
++body.r2 .r2-card-g .r2-txt small { font-size: 12.5px; }
++body.r2 .r2-card-g .r2-dl { width: 44px !important; height: 44px !important; font-size: 20px !important; border: 0 !important; background: linear-gradient(180deg, rgba(255,255,255,.22), transparent) var(--r2-acento) !important; color: var(--r2-sobre); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 14px -6px var(--r2-acento); }
++body.r2 .r2-card-c .r2-dl { display: none !important; }   /* compacta: la placa es para el título; descargar está a un toque, en la ficha */
++/* Fila (recomendación, o un único lanzamiento): portada + texto + acciones, sin recortar el título */
++body.r2 .r2-card-f { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; }
++body.r2 .r2-card-f .r2-cover { position: relative; inset: auto; width: 66px; height: 66px; border-radius: 14px; }
++body.r2 .r2-card-f .r2-info { position: static; display: contents; }
++body.r2 .r2-card-f .r2-txt { color: var(--ld-fg); }
++body.r2 .r2-card-f .r2-t { font-size: 14px; }
++body.r2 .r2-card-f .r2-txt small { color: var(--ld-muted); }
++html[data-tema][data-modo] body.r2.r2.r2 #output .r2-card-f .tile-fav-quick { position: static !important; grid-column: 3; grid-row: 1; margin-right: 44px; }
++body.r2 .r2-card-f .r2-dl { grid-column: 3; grid-row: 1; justify-self: end; }
++html[data-tema][data-modo] body.r2.r2.r2 #output .r2-card-f :is(.tile-fav-quick, .r2-dl) { background: color-mix(in srgb, var(--ld-fg) 8%, transparent) !important; border-color: var(--r2-borde) !important; color: var(--ld-fg) !important; box-shadow: none !important; }
++html[data-tema][data-modo] body.r2.r2.r2 #output .r2-card-f .tile-fav-quick.active { color: #ff5c7a !important; }
++
++/* ── Catálogo y búsqueda: las tarjetas de createTile() adoptan el mismo material y los mismos botones ── */
++html[data-tema][data-modo] body.r2.r2.r2 #output .game-tile:not(#r2-x) { border-radius: 22px !important; border: 1px solid transparent !important; background: var(--r2-vidrio) padding-box, var(--r2-canto) border-box !important; box-shadow: var(--r2-brillo), var(--r2-z1) !important; overflow: hidden; }
+ 
+-/* ── Continuidad tarjeta ↔ ficha: clones que viajan (solo existen durante la transición) ── */
+-.r2-ghost { position: fixed; z-index: 2147483000; margin: 0; overflow: hidden; pointer-events: none; transform-origin: 0 0; }
+-.r2-ghost img { display: block; width: 100%; height: 100%; object-fit: cover; }
+-.r2-ghost b { display: block; color: var(--ld-fg, #fff); font: 700 14px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++/* ── Continuidad tarjeta ↔ ficha: capas que solo existen durante la transición ── */
++.r2-ghost, .r2-canto { position: fixed; margin: 0; pointer-events: none; }
++.r2-ghost { z-index: 2147483000; overflow: hidden; transform-origin: 0 0; }
++.r2-ghost img { display: block; width: 100%; height: 100%; }
++.r2-ghost-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
++.r2-ghost-c { overflow: visible; z-index: 2147483001; }
++body.r2 .r2-ghost-c > .r2-card { width: 100%; height: 100%; aspect-ratio: auto; background: none !important; box-shadow: none !important; transform: none !important; scale: 1 !important; opacity: 1 !important; animation: none !important; }
++.r2-canto { transform-origin: 0 0; background: linear-gradient(140deg, rgba(214,255,242,.9), rgba(113,237,186,.35) 40%, rgba(113,237,186,.75)); }
+ 
+ @media (min-width: 768px) {
+-  body.r2 .r2-sec-top .r2-track { grid-auto-columns: min(46%, 520px); }
+-  body.r2 .r2-sec-nuevos .r2-track { grid-auto-columns: clamp(170px, 19%, 230px); }
++  body.r2 .r2-sec-top .r2-track { grid-auto-columns: 300px; padding-inline: calc(50vw - 150px); }
++  body.r2 .r2-sec-nuevos .r2-track { grid-auto-flow: column !important; grid-template-columns: none !important; grid-auto-columns: clamp(170px, 19%, 220px); gap: 12px !important; }
++  body.r2 .r2-sec-nuevos.r2-n1 .r2-track { grid-auto-columns: min(100%, 460px); }
++  body.r2 .r2-sec-parati .r2-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+   body.r2 .r2-cat { flex-direction: row; gap: 9px; min-height: 60px; font-size: 14px; }
+   body.r2 .r2-arte { min-height: 200px; }
+-  body.r2 .r2-vidrio { width: 44%; }
+-  body.r2 .r2-vidrio.v2 { left: 28%; }
++  body.r2 .r2-vidrio { width: 42%; } body.r2 .r2-vidrio.v2 { width: 46%; left: 27%; }
++}
++@media (min-width: 1024px) {   /* escritorio: el top arranca alineado con el contenido; todas a la vista con el mismo peso */
++  body.r2 .r2-sec-top .r2-track { padding-inline: var(--ld-gutter); gap: 6px; scroll-snap-type: x proximity; scroll-padding-inline: var(--ld-gutter); }
++  body.r2 .r2-sec-top .r2-item { scroll-snap-align: start; }
++  body.r2 .r2-sec-top .r2-card { scale: 1; opacity: 1; }
++  body.r2 .r2-dots { display: none; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  body.r2 :is(.r2-card, .r2-cat, .r2-cta, .r2-avatar) { transition: none !important; animation: none !important; transform: none !important; }
+-  body.r2 .r2-card .tile-fav-quick.r2-spin { animation: none; }
++  html body.r2 :is(.r2-card, .r2-cat, .r2-cta, .r2-avatar, .r2-vidrio, .r2-dot::before, #output .game-tile) { transition: none !important; animation: none !important; }
++  html body.r2 :is(.r2-card, #output .game-tile) { transform: none !important; }
+ }
+diff --git a/public/lurveta-r2.js b/public/lurveta-r2.js
+index 39e3cbd..50e426d 100644
+--- a/public/lurveta-r2.js
++++ b/public/lurveta-r2.js
+@@ -7,8 +7,8 @@
+   'use strict';
+   const d = document, html = d.documentElement, $ = (s, r = d) => r.querySelector(s);
+   // Parámetros de movimiento, en un solo sitio (ms). Los tiempos de CSS salen de aquí como variables.
+-  const M = { tilt: 200, press: 100, release: 300, spin: 560, abrir: 480, cerrar: 380, grados: 7 };
+-  const DESTINOS = { portada: ['#ds-icono', '.sheet-media'], titulo: '#ds-title' };
++  const M = { tilt: 200, press: 100, release: 300, spin: 560, abrir: 460, cerrar: 360, grados: 7 };
++  const DESTINOS = { titulo: '#ds-title' };   // la portada va a .sheet-media si muestra imagen; si no, a #ds-icono (ver medir())
+   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+   const el = (tag, cls, htmlStr) => { const e = d.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; return e; };
+@@ -20,46 +20,88 @@
+     M, explora: false, orden: '',
+     ordenar: l => ORDEN[R2.orden] ? [...l].sort((a, b) => ORDEN[R2.orden](b) - ORDEN[R2.orden](a)) : l,
+     nombreCat: c => c === 'Recursos' ? 'Recursos' : '',
+-    seccion, explorar, inicio,
++    secciones, explorar, inicio,
+   };
++  // Equipos modestos: el mismo sistema con menos capas (sin reflejo que sigue al puntero ni canto de luz en la transición)
++  const lite = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 || !!navigator.connection?.saveData;
++  if (lite) html.classList.add('r2-lite');
+ 
+-  // ── Tarjetas ────────────────────────────────────────────────────────────────────────────────
++  // ── Tarjeta: un solo componente con variantes (g destacada · c compacta · f fila de recomendación) ──
++  // El catálogo y la búsqueda siguen saliendo de createTile() (estados, series, videos); comparten con estas
++  // el material, el botón de favorito, la física y la transición (selector CARD y estilos comunes).
++  const CARD = '.r2-card, .game-tile';
+   const necesitaFicha = it => it.category === 'Video' || it.linkStatus === 'caido' || !!it.serieInfo || !!it.serie?.clave;
+   function enlaceDescarga(it) {   // el mismo enlace que arma la ficha (página puente: atribución y anuncios intactos)
+     const media = [it.image, ...(it.images || [])].filter(m => m && m.trim()).find(m => /youtu/i.test(m) || /\.mp4|\.webm|\.mov/i.test(m)) || it.image || '';
+     return `puente.html?id=${it._id}&media=${encodeURIComponent(media)}&title=${encodeURIComponent(it.title || '')}`;
+   }
+-  const img = (src, t, cls) => `<img class="${cls}" src="${esc(src ? cldOpt(src, t) : window.UG_PH)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.UG_PH">`;
+-  function tarjeta(it, pos, grande) {
+-    const esFav = typeof favIds !== 'undefined' && favIds.includes(it._id);
++  function img(src, grande, cls, prio) {
++    const set = src && typeof cldSrcset === 'function' ? (grande ? cldSrcset(src, UG_SS_GRANDE, '(min-width: 768px) 380px, 76vw') : cldSrcset(src, UG_SS_TILE, UG_SIZES_TILE)) : '';
++    return `<img class="${cls}" src="${esc(src ? cldOpt(src, grande ? CLD_DESTACADA : CLD_TILE_FEED) : window.UG_PH)}"${set} alt="" ${prio ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=window.UG_PH">`;
++  }
++  function tarjeta(it, { v = 'c', pos = 0, meta = '' } = {}) {
++    const esFav = typeof ugEsFav === 'function' && ugEsFav(it._id);
+     const video = /\.(mp4|webm|mov)(\?|$)/i.test(it.image || ''), portada = video ? '' : it.image;
++    const titulo = it.serieInfo?.base || it.title || 'Sin título', cat = catLabel(it.category);
+     const r = it.resenas, nota = r && r.n ? ` · <span class="r2-nota"><i aria-hidden="true">★</i> ${Number(r.promedio).toFixed(1).replace('.', ',')} (${fmt(r.n)})</span>` : '';
+-    const a = el('article', 'r2-card' + (grande ? ' r2-card-g' : ''));
++    const sub = v === 'f' ? `${esc(cat)} · @${esc(it.usuario || 'Cloud')}` : `${esc(cat)}${meta ? ` · ${esc(meta)}` : ''}${v === 'g' ? nota : ''}`;
++    const a = el('article', `r2-card r2-card-${v}`);
+     a.dataset.id = it._id; a.tabIndex = 0;
+-    a.setAttribute('aria-label', `${it.title || 'Publicación'}, ${catLabel(it.category)}${pos ? `, puesto ${pos}` : ''}`);
+-    a.innerHTML = `<div class="r2-cover">${img(portada, grande ? CLD_DESTACADA : CLD_TILE_FEED, 'r2-cover-img')}</div>
++    a.setAttribute('aria-label', `${titulo}, ${cat}${pos ? `, puesto ${pos}` : ''}`);
++    a.innerHTML = `<div class="r2-cover">${img(portada, v === 'g', 'r2-cover-img', pos === 1)}</div>
+       ${pos ? `<span class="r2-rank">#${pos}</span>` : ''}
+-      <button type="button" class="tile-fav-quick${esFav ? ' active' : ''}" data-id="${esc(it._id)}" aria-label="${esFav ? 'Quitar de favoritos' : 'Añadir a favoritos'}"><ion-icon name="${esFav ? 'heart' : 'heart-outline'}"></ion-icon></button>
+-      <div class="r2-info">${grande ? img(it.icono || portada, CLD_TILE_FEED, 'r2-ico') : ''}
+-        <div class="r2-txt"><b class="r2-t">${esc(it.title || 'Sin título')}</b><small>${esc(catLabel(it.category))}${nota}</small></div>
+-        <a class="r2-dl" href="${esc(enlaceDescarga(it))}" target="_blank" rel="noopener" aria-label="Descargar ${esc(it.title || '')}"><ion-icon name="cloud-download-outline"></ion-icon></a>
++      <button type="button" class="tile-fav-quick${esFav ? ' active' : ''}" data-id="${esc(it._id)}" aria-pressed="${esFav}" aria-label="${esFav ? 'Quitar de favoritos' : 'Añadir a favoritos'}"><ion-icon name="${esFav ? 'heart' : 'heart-outline'}"></ion-icon></button>
++      <div class="r2-info"><div class="r2-txt"><b class="r2-t">${esc(titulo)}</b><small>${sub}</small></div>
++        <a class="r2-dl" href="${esc(enlaceDescarga(it))}" target="_blank" rel="noopener" aria-label="Descargar ${esc(titulo)}"><ion-icon name="${v === 'g' ? 'arrow-down' : 'cloud-download-outline'}"></ion-icon></a>
+       </div>`;
+     // El ajuste del carrusel (scroll-snap) va en la envoltura: así comprimir o inclinar la tarjeta no lo descoloca
+     const li = el('div', 'r2-item'); li.setAttribute('role', 'listitem'); li.appendChild(a);
+     return li;
+   }
+-  function seccion({ id, icono, titulo, sub, items: lista, grande, orden }) {
+-    if (!lista || lista.length < 3) return null;
+-    const s = el('section', 'r2-sec r2-sec-' + id);
++  function seccion({ id, icono, titulo, sub, items: lista, v, orden, min = 1, meta }) {
++    if (!lista || lista.length < min) return null;
++    const n = lista.length, s = el('section', `r2-sec r2-sec-${id} r2-n${n > 3 ? 'm' : n}`);
+     s.setAttribute('aria-label', titulo);
+     s.innerHTML = `<div class="r2-sec-h"><span class="r2-sec-ico" aria-hidden="true"><ion-icon name="${icono}"></ion-icon></span>
+       <div class="r2-sec-t"><h2>${esc(titulo)}</h2><small>${esc(sub || '')}</small></div>
+-      <button type="button" class="r2-vertodo" data-orden="${orden}" aria-label="Ver todo: ${esc(titulo)}">Ver todo <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon></button></div>
++      <button type="button" class="r2-vertodo" data-orden="${orden || ''}" aria-label="Ver todo: ${esc(titulo)}">Ver todo <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon></button></div>
+       <div class="r2-track" role="list"></div>`;
+     const track = $('.r2-track', s);
+-    lista.forEach((it, i) => track.appendChild(tarjeta(it, grande ? i + 1 : 0, grande)));
++    lista.forEach((it, i) => track.appendChild(tarjeta(it, { v, pos: id === 'top' ? i + 1 : 0, meta: meta ? meta(it) : '' })));
+     return s;
+   }
++  // Top: la tarjeta centrada es la protagonista; las vecinas asoman. El foco lo decide el propio desplazamiento
++  // (un IntersectionObserver, nada de cálculos en cada evento de scroll) y los puntos llevan a cada puesto.
++  let obsTop = null;
++  function carrusel(s) {
++    const track = $('.r2-track', s), its = [...track.children];
++    const dots = el('div', 'r2-dots'); dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', 'Puestos del top');
++    dots.innerHTML = its.map((_, i) => `<button type="button" class="r2-dot" data-i="${i}" aria-label="Ir al puesto ${i + 1}"></button>`).join('');
++    s.appendChild(dots);
++    const foco = i => { its.forEach((x, j) => x.classList.toggle('r2-foco', j === i)); [...dots.children].forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-current', j === i); }); };
++    foco(0);
++    obsTop?.disconnect();
++    if ('IntersectionObserver' in window) {
++      obsTop = new IntersectionObserver(es => { const e = es.filter(x => x.isIntersecting).pop(); if (e) foco(its.indexOf(e.target)); }, { root: track, rootMargin: '0px -49% 0px -49%' });
++      its.forEach(x => obsTop.observe(x));
++    }
++  }
++  const centrar = it => it?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: quieto() ? 'auto' : 'smooth' });
++  // Secciones del inicio, sin repetir una publicación en la siguiente si hay alternativas y repartiendo autores
++  function secciones({ top, semana, nuevos, resto, conCat }) {
++    const enTop = new Set(top.length >= 3 ? top.map(i => i._id) : []);
++    const nuevosSin = nuevos.filter(i => !enTop.has(i._id)), nv = (nuevosSin.length ? nuevosSin : nuevos).slice(0, 10);
++    const usados = new Set([...enTop, ...nv.map(i => i._id)]), libres = resto.filter(i => !usados.has(i._id));
++    const autores = new Set(), unoPorAutor = libres.filter(i => !autores.has(i.usuario) && autores.add(i.usuario));
++    const parati = [...unoPorAutor, ...libres.filter(i => !unoPorAutor.includes(i))].slice(0, 4);
++    const sTop = seccion({ id: 'top', icono: 'flame', titulo: semana ? 'Top de la semana' : 'Lo más descargado', sub: semana ? 'Popularidad por descargas de los últimos 7 días' : 'Popularidad por descargas totales', items: top.slice(0, 8), v: 'g', orden: semana ? 'semana' : 'descargas', min: 3,
++      meta: it => { const n = semana ? it.descargasSemana : it.descargasEfectivas; return n ? `${fmt(n)} ${n === 1 ? 'descarga' : 'descargas'}` : ''; } });
++    if (sTop) carrusel(sTop);
++    return [sTop,
++      seccion({ id: 'nuevos', icono: 'flash', titulo: 'Nuevos lanzamientos', sub: 'Creaciones recién publicadas', items: nv, v: nv.length === 1 ? 'f' : 'c', orden: 'nuevo' }),
++      conCat ? null : seccion({ id: 'parati', icono: 'sparkles', titulo: 'Elegidos para ti', sub: 'Nexa los ordena según lo que te interesa', items: parati, v: 'f', min: 2 }),
++    ].filter(Boolean);
++  }
+ 
+   // ── Modos Inicio / Explorar y categorías ───────────────────────────────────────────────────────
+   function pintar() {
+@@ -109,6 +151,8 @@
+     viejo?.remove();
+ 
+     $('#r2-explorar-ahora').addEventListener('click', () => explorar());
++    let rb = 0;   // las piezas de cristal del banner acompañan al puntero (solo ratón; un valor por fotograma)
++    if (!lite) banner.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || rb || quieto()) return; const x = e.clientX, w = banner.offsetWidth, l = banner.getBoundingClientRect().left; rb = requestAnimationFrame(() => { rb = 0; banner.style.setProperty('--lx', (((x - l) / w - .5) * 2).toFixed(2)); }); }, { passive: true });
+     cats.addEventListener('click', e => {
+       const b = e.target.closest('.r2-cat'); if (!b) return;
+       activeCategory = activeCategory === b.dataset.cat ? '' : b.dataset.cat; R2.orden = '';
+@@ -123,12 +167,15 @@
+ 
+     $('#output')?.addEventListener('click', alPulsar);
+     $('#output')?.addEventListener('keydown', e => {
++      const paso = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, li = paso && e.target.closest?.('.r2-track > .r2-item');
++      if (li) { const sig = paso > 0 ? li.nextElementSibling : li.previousElementSibling; if (sig) { e.preventDefault(); sig.firstElementChild.focus({ preventScroll: true }); centrar(sig); } return; }
+       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('r2-card')) { e.preventDefault(); origen = { el: e.target, t: performance.now() }; const it = item(e.target.dataset.id); if (it) window.openDetail(it); }
+     });
+     fisica(); continuidad();
+   }
+   function alPulsar(e) {
+     const ver = e.target.closest('.r2-vertodo'); if (ver) return explorar(ver.dataset.orden, activeCategory);
++    const dot = e.target.closest('.r2-dot'); if (dot) return centrar(dot.closest('.r2-sec').querySelector('.r2-track').children[+dot.dataset.i]);
+     const c = e.target.closest('.r2-card'); if (!c) return;
+     const it = item(c.dataset.id); if (!it) return;
+     if (e.target.closest('.tile-fav-quick')) { e.stopPropagation(); return fav(it._id); }
+@@ -139,12 +186,13 @@
+     window.openDetail(it);
+   }
+ 
+-  // ── Física: inclinación (solo con puntero que flota), compresión, rebote y giro de favorito ──────────
++  // ── Física (todas las variantes): inclinación solo con puntero que flota, compresión, rebote y giro de favorito ──
+   function fisica() {
+     const out = $('#output'); if (!out) return;
+     const flota = matchMedia('(hover: hover) and (pointer: fine)');
+-    const SEL = '.r2-card, .r2-cat';
+-    let pres = null, raf = 0, pista = null, en = [0, 0];
++    const SEL = CARD + ', .r2-cat';
++    let pres = null, raf = 0, pista = null, en = [0, 0], caja = null, cajaDe = null;
++    const brillo = (c, e, r) => { c.style.setProperty('--bx', ((e.clientX - r.left) / r.width * 100).toFixed(0) + '%'); c.style.setProperty('--by', ((e.clientY - r.top) / r.height * 100).toFixed(0) + '%'); };
+     const soltar = rebote => {
+       if (!pres) return; const c = pres; pres = null;
+       c.classList.remove('r2-press');
+@@ -152,39 +200,44 @@
+     };
+     d.addEventListener('pointerdown', e => {
+       const c = e.target.closest?.(SEL); if (!c || e.button > 0 || e.target.closest('button:not(.r2-cat), a')) return;
+-      soltar(false); pres = c; c.classList.remove('r2-release'); c.classList.add('r2-press');
++      soltar(false); pres = c; c.classList.remove('r2-release');
++      if (!lite && c.matches(CARD)) brillo(c, e, c.getBoundingClientRect());   // el reflejo nace donde se toca (se mide antes de escribir)
++      c.classList.add('r2-press');
+       pista = c.closest('.r2-track'); en = [scrollY, pista ? pista.scrollLeft : 0];
+     }, { passive: true });
+     d.addEventListener('pointerup', () => soltar(true), { passive: true });
+     d.addEventListener('pointercancel', () => soltar(false), { passive: true });   // el gesto pasó a ser desplazamiento
+     // Solo un desplazamiento real cancela la pulsación (el ajuste de 1–2 px del carrusel al comprimirse no cuenta)
+-    d.addEventListener('scroll', () => { if (pres && (Math.abs(scrollY - en[0]) > 6 || Math.abs((pista ? pista.scrollLeft : 0) - en[1]) > 6)) soltar(false); }, { passive: true, capture: true });
++    d.addEventListener('scroll', () => { caja = null; if (pres && (Math.abs(scrollY - en[0]) > 6 || Math.abs((pista ? pista.scrollLeft : 0) - en[1]) > 6)) soltar(false); }, { passive: true, capture: true });
+     out.addEventListener('pointermove', e => {
+       if (e.pointerType !== 'mouse' || !flota.matches || quieto()) return;
+-      const c = e.target.closest('.r2-card'); if (!c || raf) return;
++      const c = e.target.closest(CARD); if (!c || raf) return;
+       raf = requestAnimationFrame(() => {
+-        raf = 0; const r = c.getBoundingClientRect();
+-        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
++        raf = 0;
++        if (cajaDe !== c || !caja) { c.classList.remove('r2-tilt'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); cajaDe = c; caja = c.getBoundingClientRect(); }   // una sola medida por tarjeta, no una por fotograma
++        const x = (e.clientX - caja.left) / caja.width - .5, y = (e.clientY - caja.top) / caja.height - .5;
+         c.style.setProperty('--ry', (x * M.grados).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-y * M.grados).toFixed(2) + 'deg');
+-        c.style.setProperty('--bx', ((x + .5) * 100).toFixed(0) + '%');
++        if (!lite) brillo(c, e, caja);
+         c.classList.add('r2-tilt');
+       });
+     }, { passive: true });
+     out.addEventListener('pointerout', e => {
+-      const c = e.target.closest?.('.r2-card'); if (!c || c.contains(e.relatedTarget)) return;
+-      c.classList.remove('r2-tilt'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry');
++      const c = e.target.closest?.(CARD); if (!c || c.contains(e.relatedTarget)) return;
++      c.classList.remove('r2-tilt'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); caja = null;
+     }, { passive: true });
+-    // Giro 360°: solo cuando el servidor confirmó que se guardó (fav() emite ug:fav con el resultado real)
++    // Giro 360° de la tarjeta entera: solo cuando el guardado quedó confirmado (fav() emite ug:fav con el resultado real)
+     window.addEventListener('ug:fav', e => {
+       const { id, on, error } = e.detail || {}; if (!on || error || quieto()) return;
+-      requestAnimationFrame(() => d.querySelectorAll(`.r2-card[data-id="${CSS.escape(id)}"] .tile-fav-quick`).forEach(b => {   // tras repintar el corazón (ugPintarFav reescribe su clase)
+-        b.classList.remove('r2-spin'); void b.offsetWidth; b.classList.add('r2-spin');
+-        b.addEventListener('animationend', () => b.classList.remove('r2-spin'), { once: true });
+-      }));
++      d.querySelectorAll(`#output :is(${CARD})[data-id="${CSS.escape(id)}"]`).forEach(c => {
++        c.classList.remove('r2-spin', 'r2-tilt', 'r2-release'); void c.offsetWidth; c.classList.add('r2-spin');
++        c.addEventListener('animationend', ev => { if (ev.animationName === 'r2-spin') c.classList.remove('r2-spin'); });
++      });
+     });
+   }
+ 
+   // ── Continuidad cinética tarjeta ↔ ficha (FLIP + Web Animations; sin ellas, la apertura de siempre) ──
++  // Una sola línea de tiempo: la ventana de la ficha nace en el rectángulo que la tarjeta ocupa EN ESE INSTANTE
++  // (comprimida, rebotando o inclinada), rebota y se expande; la portada y el título viajan dentro de ella.
+   let origen = null;
+   function continuidad() {
+     const sheet = $('#detail-sheet'); if (!sheet || typeof window.openDetail !== 'function') return;
+@@ -194,43 +247,75 @@
+     const visible = c => { if (!c || !c.isConnected) return false; const r = c.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+     // La tarjeta de origen solo se oculta mientras dura un trayecto: cualquier interrupción la devuelve
+     const limpiar = () => { vivos.forEach(x => x.cancel ? x.cancel() : x.remove()); vivos = []; sheet.style.transition = ''; abriendo = false; d.querySelectorAll('.r2-origen').forEach(c => c.classList.remove('r2-origen')); };
+-    d.addEventListener('click', e => { const c = e.target.closest?.('#output [data-id]'); if (c) origen = { el: c.closest('.r2-card, .game-tile') || c, t: performance.now() }; }, true);
++    d.addEventListener('click', e => { const c = e.target.closest?.('#output [data-id]'); if (c) origen = { el: c.closest(CARD) || c, t: performance.now() }; }, true);
+     const partes = c => ({ portada: c.querySelector('.r2-cover, .thumb-wrap') || c, titulo: c.querySelector('.r2-t, .tile-title') });
+-    const destino = () => DESTINOS.portada.map(s => $(s, sheet)).find(n => n && n.getBoundingClientRect().width > 8);
+-    const clon = (r, radio) => { const g = el('div', 'r2-ghost'); Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: radio }); d.body.appendChild(g); vivos.push(g); return g; };
+-    const hacia = (a, b, uni) => `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${uni ? b.height / a.height : b.width / a.width},${b.height / a.height})`;   // uni: el texto no se deforma
+-    const recorte = (s, c, k = 1) => {   // la ficha recortada al rectángulo de la tarjeta (k: compresión/rebote)
+-      const w = c.width * k, h = c.height * k, l = c.left + (c.width - w) / 2, t = c.top + (c.height - h) / 2;
+-      return `inset(${Math.max(0, t - s.top)}px ${Math.max(0, s.right - l - w)}px ${Math.max(0, s.bottom - t - h)}px ${Math.max(0, l - s.left)}px round 24px)`;
+-    };
+-
+     const rect = n => n ? n.getBoundingClientRect() : null;
+-    const medir = () => ({ s: rect(sheet), dest: rect(destino()), dT: rect($(DESTINOS.titulo, sheet)) });
++    const cubre = (r, a, contener) => {   // rectángulo de una imagen de proporción a que cubre (o cabe en) r, centrada
++      const ancho = (r.width / r.height > a) !== !!contener ? r.width : r.height * a, alto = ancho / a;
++      return { left: r.left + (r.width - ancho) / 2, top: r.top + (r.height - alto) / 2, width: ancho, height: alto };
++    };
++    const inset = (dentro, fuera, radio, k = 1) => `inset(${Math.max(0, dentro.top - fuera.top) / k}px ${Math.max(0, fuera.left + fuera.width - dentro.left - dentro.width) / k}px ${Math.max(0, fuera.top + fuera.height - dentro.top - dentro.height) / k}px ${Math.max(0, dentro.left - fuera.left) / k}px round ${radio / k}px)`;
++    function medir() {
++      const im = $('#ds-media-img', sheet), media = im && im.offsetWidth > 8 ? $('.sheet-media', sheet) : null, dst = media || $('#ds-icono', sheet), t = $(DESTINOS.titulo, sheet);
++      const cs = dst ? getComputedStyle(dst) : null, ct = t ? getComputedStyle(t) : null;
++      const ch = getComputedStyle(sheet), mt = new DOMMatrix(ch.transform);
++      return { s: rect(sheet), mx: mt.e, my: mt.f, sRadio: [parseFloat(ch.borderTopLeftRadius) || 0, parseFloat(ch.borderBottomLeftRadius) || 0], dest: rect(dst), dRadio: cs ? parseFloat(cs.borderTopLeftRadius) || 0 : 0, contener: media ? getComputedStyle(im).objectFit === 'contain' : false,
++        dT: rect(t), dFont: ct ? parseFloat(ct.fontSize) : 0, dColor: ct ? ct.color : '', z: getComputedStyle(sheet).zIndex };
++    }
+     function animar(card, abrir, m = medir()) {
+-      card.classList.remove('r2-press', 'r2-release', 'r2-tilt'); card.style.transition = 'none';   // se mide en reposo: la compresión y el rebote los hace ya la trayectoria
+-      card.style.removeProperty('--rx'); card.style.removeProperty('--ry');
+-      const p = partes(card), cR = card.getBoundingClientRect(), { s, dest, dT } = m;
+-      requestAnimationFrame(() => { card.style.transition = ''; });
+-      const dur = abrir ? M.abrir : M.cerrar, ease = 'cubic-bezier(.2,.8,.2,1)';
+-      const op = { duration: dur, easing: 'linear', fill: 'both' };
+-      const lleno = 'inset(0px 0px 0px 0px round 24px)';
+-      // Una sola trayectoria: comprimida (contacto) → rebote → expansión. Al cerrar, la inversa.
+-      const forma = abrir
+-        ? [{ clipPath: recorte(s, cR, .96), opacity: .0, transform: 'none', visibility: 'visible', easing: 'cubic-bezier(.3,0,.4,1)' }, { offset: .2, clipPath: recorte(s, cR, 1.03), opacity: .5, transform: 'none', visibility: 'visible', easing: ease }, { clipPath: lleno, opacity: 1, transform: 'none', visibility: 'visible' }]
+-        : [{ clipPath: lleno, opacity: 1, transform: 'none', visibility: 'visible', pointerEvents: 'none', easing: ease }, { offset: .82, clipPath: recorte(s, cR, 1.02), opacity: .6, transform: 'none', visibility: 'visible', pointerEvents: 'none', easing: 'ease-out' }, { clipPath: recorte(s, cR, 1), opacity: 0, transform: 'none', visibility: 'visible', pointerEvents: 'none' }];
+-      const a = sheet.animate(forma, op); a.id = 'r2'; vivos.push(a); abriendo = abrir;
+-      // Elementos compartidos: la portada y el título viajan entre la tarjeta y su sitio en la ficha
+-      const viaje = (o, dst, radio, html0, uni) => {
+-        if (!o || !dst) return;
+-        const oR = o.getBoundingClientRect(), dR = dst; if (!oR.width || !dR.width) return;
+-        const g = clon(oR, radio); g.innerHTML = html0;
+-        const k = [{ transform: abrir ? 'scale(.96)' : hacia(oR, dR, uni), opacity: abrir ? 1 : 0 }, abrir ? { offset: .2, transform: 'scale(1.03)', opacity: 1, easing: ease } : { offset: .25, opacity: 1 }, abrir ? { offset: .8, opacity: 1 } : { offset: .82, transform: 'scale(1.02)', opacity: 1 }, { transform: abrir ? hacia(oR, dR, uni) : 'none', opacity: abrir ? 0 : 1 }];
+-        if (!abrir) k[0].easing = ease;
+-        vivos.push(g.animate(k, op));
+-      };
+-      const src = p.portada.querySelector('img')?.currentSrc || p.portada.querySelector('img')?.src || '';
+-      viaje(p.portada, dest, getComputedStyle(p.portada).borderRadius, src ? `<img src="${esc(src)}" alt="">` : '');
+-      if (p.titulo && dT) viaje(p.titulo, dT, '0', `<b>${esc(p.titulo.textContent)}</b>`, true);
++      // 1) Lecturas, todas juntas y sin tocar la tarjeta: su estado visual efectivo es el punto de partida
++      const p = partes(card), cR = rect(card), pR = rect(p.portada), tR = rect(p.titulo), im = p.portada.querySelector('img');
++      const cc = getComputedStyle(card), radio = parseFloat(cc.borderTopLeftRadius) || 20, ct = p.titulo ? getComputedStyle(p.titulo) : null;
++      const esc0 = card.offsetWidth ? cR.width / card.offsetWidth : 1;   // compresión o rebote en curso al soltar
++      const { s, dest, dT } = m;
++      const src = im?.currentSrc || im?.src || '', prop = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0;
++      // 2) Escrituras
++      const dur = abrir ? M.abrir : M.cerrar, ease = 'cubic-bezier(.2,.8,.2,1)', op = { duration: dur, easing: 'linear', fill: 'both' };
++      const R = abrir ? .16 : .86;   // instante del rebote dentro de la trayectoria
++      const cx = cR.left + cR.width / 2, cy = cR.top + cR.height / 2;   // la compresión y el rebote escalan en torno al centro de la tarjeta
++      const crecer = (r, k) => ({ left: cx + (r.left - cx) * k, top: cy + (r.top - cy) * k, width: r.width * k, height: r.height * k });
++      const reposo = crecer(cR, 1 / esc0), bote = crecer(reposo, 1.03);
++      const ida = (a, b, c) => abrir ? [{ ...a, easing: 'cubic-bezier(.3,0,.4,1)' }, { ...b, offset: R, easing: ease }, c] : [{ ...c, easing: ease }, { ...b, offset: R, easing: 'ease-out' }, a];
++      // La ficha entera se traslada y escala desde la tarjeta (solo transform) y un recorte le da su proporción:
++      // así nace sobre la tarjeta aunque esta quede fuera de la caja de la ficha (escritorio)
++      const sinToque = abrir ? {} : { pointerEvents: 'none' }, lx = s.left - m.mx, ly = s.top - m.my;
++      const hoja = (W, r1, r2 = r1) => { const k = Math.min(1, W.width / s.width), sobra = Math.max(0, s.height * k - W.height) / k;
++        return { transformOrigin: '0 0', transform: `translate(${W.left - lx}px,${W.top - ly}px) scale(${k})`, clipPath: `inset(0px 0px ${sobra}px 0px round ${r1 / k}px ${r1 / k}px ${r2 / k}px ${r2 / k}px)`, opacity: 1, visibility: 'visible', ...sinToque }; };
++      const a = sheet.animate(ida(hoja(abrir ? cR : reposo, radio), hoja(bote, radio), hoja(s, m.sRadio[0], m.sRadio[1])), op);
++      a.id = 'r2'; vivos.push(a); abriendo = abrir;
++      const capa = (cls, r) => { const g = el('div', cls); Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); vivos.push(g); return g; };
++      if (!lite) {   // canto de luz: el borde del material acompaña a la ventana durante todo el trayecto
++        const g = capa('r2-canto', { left: 0, top: 0, width: 100, height: 100 }); g.style.zIndex = m.z; sheet.before(g);
++        const aro = (W, rad, o) => { const sx = (W.width + 3) / 100, sy = (W.height + 3) / 100; return { transform: `translate(${W.left - 1.5}px,${W.top - 1.5}px) scale(${sx},${sy})`, borderRadius: `${(rad + 1.5) / sx}px / ${(rad + 1.5) / sy}px`, opacity: o }; };
++        vivos.push(g.animate(ida(aro(abrir ? cR : reposo, radio, 1), aro(bote, radio, 1), aro(s, m.sRadio[0], 0)), op));
++      }
++      // Portada: la misma imagen, sin deformarse; solo cambian su escala y el recorte (de la tarjeta al sitio de la ficha)
++      if (dest && dest.width > 8 && pR.width > 8 && src) {
++        const a0 = prop || pR.width / pR.height, O = cubre(crecer(pR, 1 / esc0), a0), D = cubre(dest, a0, m.contener), k = D.width / O.width;
++        const g = capa('r2-ghost', O); g.innerHTML = `<img src="${esc(src)}" alt="">`; d.body.appendChild(g);
++        const en = (r, kk, x, y, caja, rad, esc2) => ({ transform: `translate(${x}px,${y}px) scale(${kk})`, clipPath: inset(caja, r, rad, esc2), opacity: 1 });
++        const o1 = crecer(O, esc0), o2 = crecer(O, 1.03), pr = crecer(pR, 1 / esc0);
++        vivos.push(g.animate(ida(en(O, esc0, o1.left - O.left, o1.top - O.top, pr, radio, 1), en(O, 1.03, o2.left - O.left, o2.top - O.top, pr, radio, 1), en(D, k, D.left - O.left, D.top - O.top, dest, m.dRadio, k)), op));
++      }
++      // Título: viaja a su sitio con su propio texto (escala uniforme: no se deforma)
++      if (p.titulo && dT && tR && tR.width && ct) {
++        const k = m.dFont / (parseFloat(ct.fontSize) || 14), t0 = crecer(tR, 1 / esc0);
++        const g = capa('r2-ghost r2-ghost-t', t0); g.style.font = ct.font; g.style.height = 'auto'; g.textContent = p.titulo.textContent; d.body.appendChild(g);
++        const fin = abrir ? .82 : .18;
++        const k1 = { transform: `translate(${(tR.left - t0.left)}px,${(tR.top - t0.top)}px) scale(${esc0})`, color: ct.color, opacity: 1 }, k3 = { transform: `translate(${dT.left - t0.left}px,${dT.top - t0.top}px) scale(${k})`, color: m.dColor, opacity: 1 };
++        vivos.push(g.animate(abrir ? [{ ...k1, easing: ease }, { ...k3, offset: fin }, { ...k3, opacity: 0 }] : [{ ...k3, opacity: 0 }, { ...k3, offset: fin, easing: ease }, k1], op));
++      }
++      // Lo demás de la tarjeta (placa, puesto, botones) se despide dentro del mismo movimiento; el título real de la ficha releva al que viaja
++      if (card.matches('.r2-card')) {
++        const g = capa('r2-ghost r2-ghost-c', reposo), c2 = card.cloneNode(true);
++        c2.classList.remove('r2-press', 'r2-release', 'r2-tilt', 'r2-spin', 'r2-origen'); c2.removeAttribute('data-id'); c2.removeAttribute('tabindex'); c2.querySelectorAll('[data-id]').forEach(x => x.removeAttribute('data-id'));
++        c2.querySelector('.r2-cover')?.remove(); const t2 = c2.querySelector('.r2-t'); if (t2) t2.style.visibility = 'hidden';
++        g.appendChild(c2); d.body.appendChild(g);
++        const q = (k, o) => ({ transform: `translate(${(1 - k) * reposo.width / 2}px,${(1 - k) * reposo.height / 2}px) scale(${k})`, opacity: o });
++        vivos.push(g.animate(abrir ? [q(esc0, 1), { ...q(1.03, 1), offset: R }, { ...q(1.06, 0), offset: .42 }, q(1.06, 0)] : [q(1.06, 0), { ...q(1.06, 0), offset: .6 }, { ...q(1.03, 1), offset: R }, q(1, 1)], op));
++      }
++      const real = $(DESTINOS.titulo, sheet);
++      if (real && p.titulo && dT) vivos.push(real.animate(abrir ? [{ opacity: 0 }, { opacity: 0, offset: .82 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0, offset: .18 }, { opacity: 0 }], op));
+       card.classList.add('r2-origen');
+       a.finished.then(limpiar).catch(() => {}).finally(() => { if (abrir) abriendo = false; });
+     }
+@@ -247,7 +332,7 @@
+       origen = null;
+       const r = abrirOrig.apply(this, arguments);
+       if (o && puede() && visible(o) && sheet.classList.contains('open')) {
+-        sheet.style.transition = 'none';   // la posición final se mide sin la transición propia de la ficha
++        sheet.style.transition = 'none'; sheet.getAnimations().forEach(x => x.cancel());   // la posición final se mide sin la transición propia de la ficha (que pudo haber arrancado ya)
+         activa = o; animar(o, true);
+       }
+       return r;
+@@ -256,10 +341,10 @@
+       const abierta = sheet.classList.contains('open'), id = activa?.dataset.id;
+       limpiar();
+       // Si la tarjeta de origen ya no está (se repintó el catálogo), se busca la misma publicación en pantalla
+-      const card = abierta && puede() ? [activa, ...(id ? d.querySelectorAll(`#output [data-id="${CSS.escape(id)}"]`) : [])].find(c => c && c.matches?.('.r2-card, .game-tile') && visible(c)) : null;
++      const card = abierta && puede() ? [activa, ...(id ? d.querySelectorAll(`#output [data-id="${CSS.escape(id)}"]`) : [])].find(c => c && c.matches?.(CARD) && visible(c)) : null;
+       activa = null;
+       if (!card) return cerrarOrig.apply(this, arguments);
+-      const fin = animar.bind(null, card, false, medir(card));   // se mide con la ficha aún abierta
++      const fin = animar.bind(null, card, false, medir());   // se mide con la ficha aún abierta
+       enCierre = true; let r; try { r = cerrarOrig.apply(this, arguments); } finally { enCierre = false; }
+       fin();
+       return r;
+diff --git a/public/script.js b/public/script.js
+index e85436a..7ce5444 100644
+--- a/public/script.js
++++ b/public/script.js
+@@ -427,8 +427,7 @@ function createTile(item, isFeatured=false) {
+ 
+   // Miniatura cuadrada de la portada: icono de la franja de cristal en las filas del inicio
+   const iconoT = isVid ? (ugVideoThumb(imgSrc) || window.UG_PH) : isYouTubeUrl(imgSrc) ? getYouTubeThumbnail(imgSrc) : (imgSrc ? cldOpt(imgSrc, 'c_fill,w_96,h_96,g_auto,q_auto,f_auto') : window.UG_PH);
+-  const favIds = LS.getJSON('favoritos', []);
+-  const isFav = favIds.includes(item._id);
++  const isFav = ugEsFav(item._id);
+   const dl = item.descargasEfectivas||0;
+   const lk = item.likesCount||0;
+   const extraBadges = (item.serieInfo ? `<span class="tile-extra-badge tile-serie-badge"><ion-icon name="folder-open"></ion-icon>${Number(item.serieInfo.partes) || ''} partes</span>` : '') + getTileExtras(item);
+@@ -800,7 +799,7 @@ function render(list, reset=true) {
+         : `<span class="section-title">${activeCategory && typeof catLabel === 'function' ? escH(window.R2?.nombreCat?.(activeCategory) || catLabel(activeCategory)) : 'Todo el catálogo'}</span><span class="section-count">${list.length} publicaciones</span>`;
+       frag.appendChild(sh);
+     }
+-    if(idx > 0 && idx % 12 === 0) {
++    if(idx > 0 && idx % 12 === 0 && !window.R2) {   // Rediseño 02: un solo encabezado de catálogo, sin «Más contenido» repetido
+       const sh = document.createElement('div');
+       sh.className = 'section-header';
+       sh.innerHTML = `<span class="section-title">Más Contenido</span><span class="section-count">${list.length} publicaciones</span>`;
+@@ -1396,8 +1395,7 @@ function openDetail(item) {
+   }
+ 
+   // Fav button
+-  const favIds = LS.getJSON('favoritos', []);
+-  const isFav = favIds.includes(item._id);
++  const isFav = ugEsFav(item._id);
+   const btnFav = document.getElementById('ds-btn-fav');
+   btnFav.className='action-pill'+(isFav?' fav-active':'');
+   btnFav.innerHTML=`<ion-icon name="${isFav?'heart':'heart-outline'}"></ion-icon> ${isFav?'Guardado':'Favorito'}`;
+@@ -1770,8 +1768,8 @@ async function postComment(id) {
+ // invita a crear la cuenta para no perderlos; antes no se interrumpe.
+ function ugPintarFav(id, on) {
+   document.querySelectorAll(`[data-id="${id}"] .tile-fav-quick`).forEach(b => {
+-    b.className = 'tile-fav-quick' + (on ? ' active' : '');
+-    b.innerHTML = `<ion-icon name="${on ? 'heart' : 'heart-outline'}"></ion-icon>`;
++    b.classList.toggle('active', on); b.setAttribute('aria-label', on ? 'Quitar de favoritos' : 'Añadir a favoritos'); b.setAttribute('aria-pressed', on);
++    const ic = b.querySelector('ion-icon'); ic ? ic.setAttribute('name', on ? 'heart' : 'heart-outline') : (b.innerHTML = `<ion-icon name="${on ? 'heart' : 'heart-outline'}"></ion-icon>`);
+   });
+   const btnFav = document.getElementById('ds-btn-fav');
+   if (btnFav && currentItem && currentItem._id === id) {
+@@ -1810,67 +1808,67 @@ async function ugSubirFavsInvitado() {
+ }
+ setTimeout(ugSubirFavsInvitado, 2500);
+ 
++// Estado compartido de favoritos: una sola fuente (localStorage «favoritos») para todas las tarjetas, la ficha y los videos.
++let _ugFavTxt = null, _ugFavSet = new Set();
++function ugFavs() {
++  const t = LS.get('favoritos') || '[]';
++  if (t !== _ugFavTxt) { _ugFavTxt = t; try { _ugFavSet = new Set(JSON.parse(t)); } catch (_) { _ugFavSet = new Set(); } }
++  return _ugFavSet;
++}
++function ugEsFav(id) { return ugFavs().has(id); }
++function ugGuardarFav(id, on) { const s = new Set(ugFavs()); on ? s.add(id) : s.delete(id); LS.setJSON('favoritos', [...s]); }
++// Con sesión, la lista del servidor manda: sin esto, en un dispositivo nuevo los corazones salían apagados.
++let _ugFavSinc = null;
++function ugSincronizarFavs(forzar) {
++  const user = LS.get('user_admin');
++  if (!user || !LS.get('token')) return Promise.resolve(false);
++  if (_ugFavSinc && _ugFavSinc.user === user && !forzar) return _ugFavSinc.p;
++  const p = fetch(`${API_URL}/favoritos/${encodeURIComponent(user)}`).then(r => { if (!r.ok) throw new Error('favoritos'); return r.json(); }).then(favs => {
++    if (!Array.isArray(favs) || LS.get('user_admin') !== user) return false;
++    const antes = ugFavs(), ahora = new Set([...favs.map(f => f._id), ...LS.getJSON('favoritos_inv', [])]);
++    LS.setJSON('favoritos', [...ahora]);
++    new Set([...antes, ...ahora]).forEach(id => { if (antes.has(id) !== ahora.has(id)) ugPintarFav(id, ahora.has(id)); });
++    return true;
++  }).catch(() => { _ugFavSinc = null; return false; });   // sin red: se reintenta en la próxima pulsación
++  _ugFavSinc = { user, p };
++  return p;
++}
++setTimeout(ugSincronizarFavs, 1200);
++window.addEventListener('storage', e => { if (e.key === 'token' || e.key === 'user_admin') ugSincronizarFavs(true); });   // la sesión cambió en otra pestaña
++
++const _ugFavEnCurso = new Set();   // pulsaciones simultáneas sobre la misma publicación: solo cuenta la primera
+ async function fav(id) {
+   const user = LS.get('user_admin');
+   if(!user || !LS.get('token')) { ugFavInvitado(id); return; }
++  if (_ugFavEnCurso.has(id)) return;
++  _ugFavEnCurso.add(id);
+   try {
+-    const cr = await fetch(`${API_URL}/favoritos/${user}`);
+-    if (!cr.ok) throw new Error('favoritos');
+-    const favs = await cr.json();
+-    const isFav = Array.isArray(favs) && favs.some(f=>f._id===id);
+-    if(isFav) {
+-      const rq = await fetch(`${API_URL}/favoritos/remove`,{
+-        method:'DELETE',
+-        headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
+-        body:JSON.stringify({itemId:id})
+-      });
+-      if (!rq.ok) throw new Error('favoritos');   // antes un 500 se anunciaba como hecho
+-      toast('💔 Eliminado de favoritos');
+-      let local=LS.getJSON('favoritos', []);
+-      local=local.filter(f=>f!==id);
+-      LS.setJSON('favoritos', local);
+-    } else {
+-      const rq = await fetch(`${API_URL}/favoritos/add`,{
+-        method:'POST',
+-        headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
+-        body:JSON.stringify({itemId:id})
+-      });
+-      if (!rq.ok) throw new Error('favoritos');
+-      toast('🔖 Guardado en Favoritos');
+-      window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));
+-      let local=LS.getJSON('favoritos', []);
+-      if(!local.includes(id)){local.push(id); LS.setJSON('favoritos', local);}
+-      // La notificación al autor ahora la crea el backend en /favoritos/add
+-    }
+-    window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, on: !isFav } }));
+-    // Update all heart buttons for this id
+-    document.querySelectorAll(`[data-id="${id}"] .tile-fav-quick`).forEach(b=>{
+-      const newFav=!isFav;
+-      b.className='tile-fav-quick'+(newFav?' active':'');
+-      b.innerHTML=`<ion-icon name="${newFav?'heart':'heart-outline'}"></ion-icon>`;
++    if (!await ugSincronizarFavs()) throw new Error('favoritos');   // sin conocer el estado real no se cambia nada
++    const isFav = ugEsFav(id), newFav = !isFav;
++    const rq = await fetch(`${API_URL}/favoritos/${isFav ? 'remove' : 'add'}`,{
++      method: isFav ? 'DELETE' : 'POST',
++      headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
++      body:JSON.stringify({itemId:id})
+     });
+-    // Actualizar likesCount en el item local y reflejar en todas las tiles
+-    const newFavGlobal = !isFav;
++    if (!rq.ok) throw new Error('favoritos');   // antes un 500 se anunciaba como hecho
++    ugGuardarFav(id, newFav);
++    toast(isFav ? '💔 Eliminado de favoritos' : '🔖 Guardado en Favoritos');
++    if (newFav) window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));   // la notificación al autor la crea el backend en /favoritos/add
++    ugPintarFav(id, newFav);   // solo los corazones de esta publicación: no se repinta el catálogo
++    window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, on: newFav } }));
+     const localItem = todosLosItems.find(i => i._id === id);
+     if(localItem) {
+-      localItem.likesCount = Math.max(0, (localItem.likesCount||0) + (newFavGlobal ? 1 : -1));
+-      // Reflejar el contador en tiles normales y featured
++      localItem.likesCount = Math.max(0, (localItem.likesCount||0) + (newFav ? 1 : -1));
+       document.querySelectorAll(`[data-id="${id}"] .tile-downloads, [data-id="${id}"] .ft-dl`).forEach(el => {
+         el.innerHTML = `<ion-icon name="heart"></ion-icon>${fmt(localItem.likesCount)}`;
+         el.style.display = localItem.likesCount > 0 ? '' : 'none';
+       });
+-      // Reflejar en tile-yt-likes (video tiles)
+       document.querySelectorAll(`[data-id="${id}"] .tile-yt-likes`).forEach(el => {
+         el.innerHTML = `<ion-icon name="heart"></ion-icon>${fmt(localItem.likesCount)}`;
+       });
+     }
+-    // Actualizar tambien el boton del detail sheet si el item abierto es este
+-    const btnFav = document.getElementById('ds-btn-fav');
+-    if(btnFav && currentItem && currentItem._id === id) {
+-      btnFav.className = 'action-pill' + (newFavGlobal ? ' fav-active' : '');
+-      btnFav.innerHTML = `<ion-icon name="${newFavGlobal?'heart':'heart-outline'}"></ion-icon> ${newFavGlobal?'Guardado':'Favorito'}`;
+-    }
+   } catch(e) { toast('❌ Error al guardar'); window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, error: true } })); }
++  finally { _ugFavEnCurso.delete(id); }
+ }
+ 
+ // ── SHARE ─────────────────────────────────────────────────
+@@ -3794,7 +3792,7 @@ async function pfRemoveFav(itemId) {
+       body: JSON.stringify({ itemId })
+     });
+     const d = await res.json();
+-    if(d.success||d.ok) { toast('💔 Eliminado de favoritos'); pfLoadBoveda(); }
++    if(d.success||d.ok) { toast('💔 Eliminado de favoritos'); ugGuardarFav(itemId, false); ugPintarFav(itemId, false); pfLoadBoveda(); }
+     else toast('❌ '+(d.error||'Error'));
+   } catch(e) { toast('❌ Error de conexión'); }
+ }
+diff --git a/public/upgames-ux.js b/public/upgames-ux.js
+index d0395f1..04ba9c7 100644
+--- a/public/upgames-ux.js
++++ b/public/upgames-ux.js
+@@ -211,7 +211,7 @@
+     const sec = document.createElement('section');
+     sec.className = 'ugc';
+     sec.setAttribute('aria-roledescription', 'carrusel'); sec.setAttribute('aria-label', 'Recomendados para ti');
+-    const fav = id => typeof favIds !== 'undefined' && favIds.includes(id);
++    const fav = id => typeof ugEsFav === 'function' && ugEsFav(id);
+     sec.innerHTML = `<div class="ugc-h"><span class="ugc-eyebrow">Recomendados para ti</span><h2>Elegidos por Nexa</h2></div>
+       <div class="ugc-vp" tabindex="0" aria-live="off">${items.map((it, i) => {
+         const v = valoracion(it), cat = it.category || 'General';
+@@ -292,7 +292,7 @@
+   function filas(frag, lista) {
+     const base = lista.filter(i => i.category !== 'Video');
+     const R2 = window.R2, conCat = typeof activeCategory !== 'undefined' && !!activeCategory;
+-    if (base.length < (R2 && conCat ? 3 : 8)) return 0;
++    if (base.length < (R2 ? 1 : 8)) return 0;
+     const top = [...base].filter(i => (i.descargasSemana || 0) > 0).sort((a, b) => b.descargasSemana - a.descargasSemana).slice(0, 12);
+     const hayTopSemana = top.length >= 3;
+     const masDesc = hayTopSemana ? top : [...base].filter(i => i.descargasEfectivas > 0).sort((a, b) => b.descargasEfectivas - a.descargasEfectivas).slice(0, 12);
+@@ -303,13 +303,10 @@
+     const conPortada = base.filter(i => i.image && !/\.(mp4|webm|mov)(\?|$)/i.test(i.image));
+     const recom = conPortada.filter(i => !yaEnFilas.has(i._id)).slice(0, 14);   // de más: las de portada rota se descartan
+     const recomFinal = recom.length >= 4 ? recom : conPortada.slice(0, 14);
+-    const secs = [
+-      R2 ? R2.seccion({ id: 'top', icono: 'flame', titulo: hayTopSemana ? 'Top de la semana' : 'Lo más descargado', sub: hayTopSemana ? 'Lo que más descarga la comunidad estos 7 días' : 'Lo favorito de la comunidad', items: masDesc, grande: true, orden: hayTopSemana ? 'semana' : 'descargas' })
+-         : fila(hayTopSemana ? 'Top de la semana' : 'Lo más descargado', hayTopSemana ? 'Lo que más baja la comunidad estos 7 días' : 'Lo favorito de la comunidad', masDesc, 'ugx-fila--top'),
+-      R2 ? R2.seccion({ id: 'nuevos', icono: 'flash', titulo: 'Nuevos lanzamientos', sub: 'Creaciones recién publicadas', items: nuevos, orden: 'nuevo' }) : fila('Nuevos', 'Recién publicados', nuevos),
+-      R2 && conCat ? null : filaCarrusel(recomFinal),   // dos filas por debajo del carrusel principal, para que no compitan
+-      R2 && conCat ? null : filaBlogs(),
+-    ].filter(Boolean);
++    const secs = (R2
++      ? [...R2.secciones({ top: masDesc, semana: hayTopSemana, nuevos, resto: conPortada, conCat }), conCat ? null : filaBlogs()]
++      : [fila(hayTopSemana ? 'Top de la semana' : 'Lo más descargado', hayTopSemana ? 'Lo que más baja la comunidad estos 7 días' : 'Lo favorito de la comunidad', masDesc, 'ugx-fila--top'),
++         fila('Nuevos', 'Recién publicados', nuevos), filaCarrusel(recomFinal), filaBlogs()]).filter(Boolean);
+     pedirBlogs();
+     secs.forEach(s => frag.appendChild(s));
+     if (secs.length) requestAnimationFrame(() => window.UGX?.estilizarTiles?.(document.getElementById('output')));
+diff --git a/public/upgames-videos.js b/public/upgames-videos.js
+index 6504d3f..79ce741 100644
+--- a/public/upgames-videos.js
++++ b/public/upgames-videos.js
+@@ -292,7 +292,7 @@
+   function avisoSonido(on) { const a = $('.ugv-avisoson', raiz); if (a) a.hidden = !on; }
+ 
+   /* ── Acciones ── */
+-  const esFav = id => (typeof LS !== 'undefined' ? LS.getJSON('favoritos', []) : []).includes(id);
++  const esFav = id => typeof ugEsFav === 'function' ? ugEsFav(id) : false;
+   const leGusta = id => !!window.UGUX?.meGusta?.(id);
+   // ── Me gusta: reacción (corazón). Sin cuenta se guarda en el teléfono y se sube al entrar. ──
+   function pintarLike(s) { const b = $('.ugv-like', s.el), on = leGusta(s.item._id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('b', b).textContent = nf(s.item.meGustaCount); }
+diff --git a/service-worker.js b/service-worker.js
+index a7abe7a..343b966 100644
+--- a/service-worker.js
++++ b/service-worker.js
+@@ -16,7 +16,7 @@
+ // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
+ // ========================================
+ 
+-const CACHE_VERSION = 'upgames-v8.11.0';   // Rediseño 02: biblioteca principal (banner, categorías, secciones, navegación) y continuidad tarjeta ↔ ficha
++const CACHE_VERSION = 'upgames-v8.11.1';   // Rediseño 02.1: material, top centrado, tarjetas unificadas, favoritos con una sola fuente y transición continua
+ const CACHE_STATIC  = `${CACHE_VERSION}-static`;
+ const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
+ const CACHE_API     = `${CACHE_VERSION}-api`;
+@@ -65,8 +65,8 @@ const PRECACHE_URLS = [
+     '/public/lurveta-cards.css',
+     '/public/lurveta-liquid.css?v=3',
+     '/public/lurveta-liquid.js?v=3',
+-    '/public/lurveta-r2.css?v=1',
+-    '/public/lurveta-r2.js?v=1',
++    '/public/lurveta-r2.css?v=2',
++    '/public/lurveta-r2.js?v=2',
+     '/public/lurveta-login.css',
+     '/public/lurveta-consistency.css?v=8',
+     '/public/lurveta-consistency.js?v=8',
+diff --git a/test/real/rediseno02.js b/test/real/rediseno02.js
+index 5a2130a..c1c73d3 100644
+--- a/test/real/rediseno02.js
++++ b/test/real/rediseno02.js
+@@ -32,16 +32,17 @@ const TOP = [...ITEMS].filter(i => i.category !== 'Video' && i.descargasSemana >
+ const NUEVOS = [...ITEMS].filter(i => i.category !== 'Video' && Date.now() - new Date(i.createdAt) < 45 * DIA).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(i => i._id);
+ 
+ async function abrir(b, web, vp, o = {}) {
+-  const op = { sesion: false, items: ITEMS, itemsStatus: 200, favFalla: false, cuenta: 'personal', modo: 'oscuro', reducido: false, sinWAAPI: false, tactil: vp.width < 600, ...o };
++  const op = { sesion: false, items: ITEMS, itemsStatus: 200, favFalla: false, favsIni: [], lite: false, cuenta: 'personal', modo: 'oscuro', reducido: false, sinWAAPI: false, tactil: vp.width < 600, ...o };
+   const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', reducedMotion: op.reducido ? 'reduce' : 'no-preference', ...(op.tactil ? { isMobile: true, hasTouch: true } : {}), ...(op.video ? { recordVideo: { dir: op.video, size: vp } } : {}) });
++  if (op.lite) await ctx.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 1 }));
+   await ctx.addInitScript(([s, modo, sinWAAPI]) => {
+     try {
+       localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('ug_modo', modo);
+-      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); }
++      if (s && !sessionStorage.getItem('r2_ini')) { sessionStorage.setItem('r2_ini', '1'); localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); }
+     } catch (_) {}
+     if (sinWAAPI) delete Element.prototype.animate;
+   }, [op.sesion, op.modo, op.sinWAAPI]);
+-  const visto = { favAdd: 0, favs: [] };
++  const visto = { favAdd: 0, favRemove: 0, favGet: 0, favs: [...op.favsIni] };
+   await ctx.route('**/*', r => {
+     const q = r.request(), u = q.url(), U = new URL(u), ruta = U.pathname, propio = U.origin === web.url;
+     const local = propio && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
+@@ -54,7 +55,8 @@ async function abrir(b, web, vp, o = {}) {
+     if (api === '/search/query') { const t = (U.searchParams.get('q') || '').toLowerCase(), c = U.searchParams.get('categoria'); return j({ success: true, items: op.items.filter(i => i.title.toLowerCase().includes(t) && (!c || i.category === c)) }); }
+     if (api === '/items') return op.itemsStatus === 200 ? j(op.items) : j({ error: 'caído' }, op.itemsStatus);
+     if (api === '/favoritos/add') { visto.favAdd++; if (op.favFalla) return j({ error: 'x' }, 500); visto.favs.push(JSON.parse(q.postData() || '{}').itemId); return j({ success: true }); }
+-    if (api === '/favoritos/remove') { visto.favs = []; return j({ success: true }); }
++    if (api === '/favoritos/remove') { visto.favRemove++; const id = JSON.parse(q.postData() || '{}').itemId; visto.favs = visto.favs.filter(f => f !== id); return j({ success: true }); }
++    if (api.startsWith('/favoritos/')) visto.favGet++;
+     if (api.startsWith('/favoritos/')) return op.favFalla ? j({ error: 'x' }, 500) : j(visto.favs.map(_id => ({ _id })));
+     if (api.startsWith('/business/me')) return j({ success: true, modo: op.cuenta, rev: 1, workspace: op.cuenta === 'business' ? { id: 'ws' } : null, espacios: [], invitaciones: 0 });
+     if (api.startsWith('/colecciones/')) return j({ success: true, colecciones: [] });
+@@ -112,7 +114,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
+     C.prueba('menú inferior intacto: Inicio · Videos · Nexa · Blogs · Perfil', JSON.stringify(d.nav) === JSON.stringify(['Inicio', 'Videos', 'Nexa', 'Blogs', 'Perfil']), JSON.stringify(d.nav));
+     C.prueba('«Top de la semana»: orden y puesto reales por descargas de la semana', d.topTitulo === 'Top de la semana' && JSON.stringify(d.top.map(t => t[0])) === JSON.stringify(TOP) && d.top.every((t, i) => t[1] === `#${i + 1}`), JSON.stringify(d.top));
+     C.prueba('valoración solo donde hay reseñas reales (4,5 con 3 · 5,0 con 1)', d.top.filter(t => t[2]).length === 2 && /4,5 \(3\)/.test(d.top.find(t => t[0] === ID(1))[2]) && /5,0 \(1\)/.test(d.top.find(t => t[0] === ID(5))[2]), JSON.stringify(d.top));
+-    C.prueba('«Nuevos lanzamientos»: los de menos de 45 días, del más reciente al más antiguo', JSON.stringify(d.nuevos) === JSON.stringify(NUEVOS.slice(0, 12)), JSON.stringify(d.nuevos));
++    C.prueba('«Nuevos lanzamientos»: los de menos de 45 días, del más reciente al más antiguo, sin repetir los que ya están en el top', JSON.stringify(d.nuevos) === JSON.stringify(NUEVOS.filter(id => !TOP.includes(id)).slice(0, 10)), JSON.stringify(d.nuevos));
+     C.prueba('portada rota: se sustituye por el marcador, sin icono roto', d.rota === 'data:image', String(d.rota));
+     C.prueba('el interruptor claro/oscuro se conserva (ahora en el banner)', d.modo && !d.intro);
+     await foto(p, 'r2-inicio-movil-oscuro');
+@@ -142,7 +144,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
+     await p.evaluate(() => { if (document.documentElement.classList.contains('ugv-abierto')) window.UGVideos.cerrar(); }); await espera(400);
+     await foto(p, 'r2-explorar-movil');
+     await p.locator('#bottom-nav .nav-tab[data-tab="main"]').tap(); await espera(600);
+-    C.prueba('«Inicio» devuelve la portada', await p.evaluate(() => !document.body.classList.contains('r2-explora') && getComputedStyle(document.getElementById('r2-banner')).display !== 'none' && document.querySelectorAll('.r2-sec').length === 2));
++    C.prueba('«Inicio» devuelve la portada', await p.evaluate(() => !document.body.classList.contains('r2-explora') && getComputedStyle(document.getElementById('r2-banner')).display !== 'none' && document.querySelectorAll('.r2-sec').length === 3));
+     await p.locator('.r2-sec-top .r2-vertodo').tap(); await espera(700);
+     const orden = await p.$$eval('#output .game-tile', es => es.map(x => todosLosItems.find(i => i._id === x.dataset.id).descargasSemana || 0));
+     C.prueba('«Ver todo» del Top lleva al catálogo ordenado por descargas de la semana', orden.length === ITEMS.length - 1 && orden.every((n, i) => !i || orden[i - 1] >= n) && orden[0] === 9, JSON.stringify(orden));
+@@ -163,7 +165,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
+     const bus = await p.evaluate(() => ({ ids: [...document.querySelectorAll('#output .game-tile')].map(x => x.dataset.id), q: document.getElementById('buscador').value, secs: document.querySelectorAll('.r2-sec').length }));
+     C.prueba('«Ver todos en el catálogo» deja solo los resultados reales en la biblioteca', bus.ids.length === 1 && bus.ids[0] === ID(7) && bus.q === 'Pub 7' && bus.secs === 0, JSON.stringify(bus));
+     await p.evaluate(() => { const b2 = document.getElementById('buscador'); b2.value = ''; b2.dispatchEvent(new Event('input', { bubbles: true })); }); await espera(1100);
+-    C.prueba('al vaciar la búsqueda vuelve la portada', await p.evaluate(() => document.querySelectorAll('.r2-sec').length === 2));
++    C.prueba('al vaciar la búsqueda vuelve la portada', await p.evaluate(() => document.querySelectorAll('.r2-sec').length === 3));
+     errores.push(...v.errores); await v.ctx.close();
+   });
+ 
+@@ -333,6 +335,166 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
+     errores.push(...v.errores.filter(e => !/500/.test(e))); await v.ctx.close();
+   });
+ 
++  // ── Rediseño 02.1 ─────────────────────────────────────────────────────────────────────────────
++  await bloque('02.1 · Material, organización, cabecera y banner', async () => {
++    const v = await abrir(b, web, MOVIL), p = v.p;
++    const m = await p.evaluate(() => {
++      const cs = s => getComputedStyle(document.querySelector(s)), r = s => document.querySelector(s).getBoundingClientRect(), raiz = getComputedStyle(document.body);
++      const mat = s => { const c = cs(s); return { capas: (c.backgroundImage.match(/gradient\(/g) || []).length, canto: /border-box/.test(c.backgroundClip), borde: c.borderTopColor, relieve: /inset/.test(c.boxShadow), filtro: c.backdropFilter || 'none' }; };
++      const ids = s => [...document.querySelectorAll(`${s} .r2-card`)].map(x => x.dataset.id);
++      return { g: mat('.r2-card-g'), cat: mat('.r2-cat'), banner: mat('#r2-banner'), z: ['--r2-z1', '--r2-z2', '--r2-z3'].map(k => raiz.getPropertyValue(k).trim()),
++        orden: [...document.querySelectorAll('#output > *')].map(x => x.className.match(/r2-sec-(\w+)/)?.[1] || (x.classList.contains('section-header') ? 'catalogo' : '')).filter(Boolean),
++        cabeceras: [...document.querySelectorAll('#output .section-header .section-title')].map(x => x.textContent.trim()), ugc: document.querySelectorAll('.ugc').length,
++        top: ids('.r2-sec-top'), nuevos: ids('.r2-sec-nuevos'), parati: ids('.r2-sec-parati'), cat_n: document.querySelectorAll('#output .game-tile').length,
++        botones: ['#lv-search-toggle', '#lv-services-toggle', '#r2-avatar'].map(s => { const b = r(s); return [Math.round(b.width), Math.round(b.height), Math.round(b.top + b.height / 2)]; }) };
++    });
++    const vid = x => x.capas >= 2 && x.canto && x.relieve && x.filtro === 'none';
++    C.prueba('material: reflejo + cuerpo con canto de luz y relieve interior, sin backdrop-filter (tarjeta, categoría y banner)', vid(m.g) && vid(m.cat) && vid(m.banner), JSON.stringify([m.g, m.cat, m.banner]));
++    C.prueba('material: tres niveles de profundidad distintos', new Set(m.z).size === 3 && m.z.every(Boolean), JSON.stringify(m.z));
++    C.prueba('jerarquía: top → nuevos → elegidos para ti → catálogo, con un solo encabezado de catálogo y sin el carrusel anterior', JSON.stringify(m.orden) === JSON.stringify(['top', 'nuevos', 'parati', 'catalogo']) && m.cabeceras.length === 1 && m.ugc === 0, JSON.stringify([m.orden, m.cabeceras, m.ugc]));
++    const todas = [...m.top, ...m.nuevos, ...m.parati];
++    C.prueba('ninguna publicación se repite entre las secciones destacadas', new Set(todas).size === todas.length && m.parati.length >= 2, JSON.stringify([m.top, m.nuevos, m.parati]));
++    C.prueba('el catálogo sigue mostrando todas las publicaciones', m.cat_n === ITEMS.filter(i => i.category !== 'Video').length, String(m.cat_n));
++    C.prueba('cabecera: buscar, servicios y avatar con el mismo tamaño y alineados', m.botones.every(x => Math.abs(x[0] - m.botones[0][0]) <= 4 && Math.abs(x[0] - x[1]) <= 1 && Math.abs(x[2] - m.botones[0][2]) <= 2), JSON.stringify(m.botones));
++    await foto(p, 'r21-portada-movil');
++    errores.push(...v.errores); await v.ctx.close();
++
++    const v2 = await abrir(b, web, { width: 320, height: 640 }), p2 = v2.p;
++    const a = await p2.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), arte = r('.r2-arte'), piezas = [...document.querySelectorAll('.r2-vidrio')];
++      return { arte: [Math.round(arte.width), Math.round(arte.height)], piezas: piezas.filter(x => getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().width > 20).length, grosor: piezas.every(x => getComputedStyle(x).boxShadow.split('inset').length >= 3), alto: Math.round(r('#r2-banner').height), desborde: document.documentElement.scrollWidth - innerWidth,
++        cta: (() => { const c = r('#r2-explorar-ahora'); return c.right <= innerWidth && c.width > 100; })() }; });
++    C.prueba('320 px: la ilustración del banner se recompone (tres piezas visibles con volumen), compacta y sin desbordes', a.arte[0] > 40 && a.piezas === 3 && a.grosor && a.alto < 300 && a.desborde <= 0 && a.cta, JSON.stringify(a));
++    errores.push(...v2.errores); await v2.ctx.close();
++  });
++
++  await bloque('02.1 · Top de la semana y Nuevos lanzamientos', async () => {
++    const v = await abrir(b, web, MOVIL), p = v.p;
++    const top = () => p.evaluate(() => { const tr = document.querySelector('.r2-sec-top .r2-track'), its = [...tr.children], f = its.findIndex(x => x.classList.contains('r2-foco')), r = x => x.querySelector('.r2-card').getBoundingClientRect(), c = r(its[f]);
++      return { foco: f, centro: Math.round(c.left + c.width / 2 - innerWidth / 2), sig: its[f + 1] ? [Math.round(r(its[f + 1]).left), Math.round(r(its[f + 1]).right)] : null, vw: innerWidth, punto: [...document.querySelectorAll('.r2-dot')].findIndex(x => x.classList.contains('on')), n: its.length, puntos: document.querySelectorAll('.r2-dot').length,
++        escalas: its.slice(0, 2).map(x => getComputedStyle(x.querySelector('.r2-card')).scale), sl: Math.round(tr.scrollLeft), sub: document.querySelector('.r2-sec-top .r2-sec-t small').textContent, activo: document.activeElement?.dataset?.id || '' }; });
++    let t = await top();
++    C.prueba('top: la protagonista queda centrada y la siguiente asoma, más atrás', t.foco === 0 && Math.abs(t.centro) <= 6 && t.sig[0] < t.vw && t.sig[1] > t.vw && t.escalas[0] === '1' && parseFloat(t.escalas[1]) < 1, JSON.stringify(t));
++    C.prueba('top: se identifica como popularidad por descargas (no como ranking de calidad)', /Popularidad por descargas/.test(t.sub), t.sub);
++    await espera(1500); const quieto = await top();
++    C.prueba('top: sin reproducción automática (no se mueve solo)', quieto.sl === t.sl && quieto.foco === 0);
++    const c = await centro(p, '.r2-sec-top .r2-foco .r2-cover');
++    await gesto(p, c.x + 60, c.y, -230, 0); await espera(900); t = await top();
++    C.prueba('top: deslizar lleva a otra publicación, que pasa a ser la protagonista centrada, y el indicador la sigue', t.foco >= 1 && Math.abs(t.centro) <= 6 && t.punto === t.foco && t.puntos === t.n, JSON.stringify(t));
++    await p.locator('.r2-dot').nth(0).tap(); await espera(900); t = await top();
++    C.prueba('top: los indicadores funcionan (tocar el primero vuelve al puesto 1)', t.foco === 0 && t.punto === 0, JSON.stringify(t));
++    await p.locator('.r2-sec-top .r2-card').first().focus(); await p.keyboard.press('ArrowRight'); await espera(900); t = await top();
++    C.prueba('top: con teclado, la flecha derecha pasa a la siguiente', t.foco === 1 && t.activo === TOP[1], JSON.stringify(t));
++    errores.push(...v.errores); await v.ctx.close();
++
++    for (const [n, clase] of [[1, 'r2-n1'], [2, 'r2-n2']]) {
++      const recientes = [ID(4), ID(10)].slice(0, n), items = ITEMS.map(i => recientes.includes(i._id) ? i : { ...i, createdAt: hace(200) });
++      const w = await abrir(b, web, MOVIL, { items }), q = w.p;
++      const d = await q.evaluate(() => { const s = document.querySelector('.r2-sec-nuevos'); if (!s) return null; const tr = s.querySelector('.r2-track'), t = s.querySelector('.r2-t'), cs = getComputedStyle(t);
++        return { clase: s.className, ids: [...s.querySelectorAll('.r2-card')].map(x => x.dataset.id), sinScroll: tr.scrollWidth <= tr.clientWidth + 1, lineas: cs.webkitLineClamp, entero: t.scrollHeight <= t.clientHeight + 1, dentro: [...s.querySelectorAll('.r2-card')].every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.width > 120; }) }; });
++      C.prueba(`nuevos lanzamientos con ${n} publicación${n > 1 ? 'es' : ''}: la sección no desaparece y se recompone sin inventar nada`, !!d && d.clase.includes(clase) && JSON.stringify(d.ids) === JSON.stringify(recientes) && d.sinScroll && d.dentro, JSON.stringify(d));
++      if (n === 2) C.prueba('nuevos lanzamientos: el título dispone de dos líneas y se lee entero', d.lineas === '2' && d.entero, JSON.stringify(d));
++      errores.push(...w.errores); await w.ctx.close();
++    }
++  });
++
++  await bloque('02.1 · Un solo sistema de tarjetas y física en todas las variantes', async () => {
++    const v = await abrir(b, web, MOVIL, { sesion: true }), p = v.p;
++    const u = await p.evaluate(() => { const cs = s => getComputedStyle(document.querySelector(s)), fav = s => { const c = cs(s + ' .tile-fav-quick'); return [c.width, c.height, c.borderRadius, c.backgroundImage]; };
++      return { radio: ['.r2-card-c', '.r2-card-f', '#output .game-tile'].map(s => cs(s).borderRadius), canto: ['.r2-card-c', '#output .game-tile'].map(s => cs(s).backgroundClip), favs: ['.r2-card-g', '.r2-card-c', '#output .game-tile'].map(fav), variantes: ['g', 'c', 'f'].map(x => document.querySelectorAll('.r2-card-' + x).length) }; });
++    C.prueba('destacada, compacta, fila y catálogo comparten material y botón de favorito', u.variantes.every(n => n > 0) && u.canto.every(c => /border-box/.test(c)) && new Set(u.favs.map(f => JSON.stringify(f))).size === 1 && u.radio[0] === u.radio[2], JSON.stringify(u));
++    // Compresión al tocar una tarjeta del catálogo (createTile) y giro de la tarjeta entera al guardar
++    const sel = '#output .game-tile'; await p.locator(sel).first().scrollIntoViewIfNeeded(); await espera(400);
++    const c = await centro(p, sel + ' .thumb-wrap');
++    const cdp = await p.context().newCDPSession(p);
++    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c.x - 30, y: c.y, id: 1 }] }); await espera(170);
++    const pr = await p.evaluate(s => { const e = document.querySelector(s); return { clase: e.classList.contains('r2-press'), escala: new DOMMatrix(getComputedStyle(e).transform).a, tilt: e.classList.contains('r2-tilt') }; }, sel);
++    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] }); await cdp.detach(); await espera(300);
++    C.prueba('tarjeta de catálogo: se comprime al contacto (≈0,96) y no simula inclinación en táctil', pr.clase && Math.abs(pr.escala - .96) < .015 && !pr.tilt, JSON.stringify(pr));
++    await p.evaluate(() => { window.__g = []; new MutationObserver(ms => ms.forEach(m => { if (m.target.classList?.contains('r2-spin')) __g.push(m.target.className.split(' ')[0]); })).observe(document.getElementById('output'), { subtree: true, attributes: true, attributeFilter: ['class'] }); });
++    const id = await p.locator(sel).first().getAttribute('data-id');
++    await p.locator(sel + ' .tile-fav-quick').first().tap(); await espera(900);
++    const g = await p.evaluate(i => ({ giros: [...new Set(__g)], on: [...document.querySelectorAll(`#output [data-id="${i}"] .tile-fav-quick`)].map(x => x.classList.contains('active')), abierta: document.getElementById('detail-sheet').classList.contains('open') }), id);
++    C.prueba('favorito confirmado: gira la tarjeta entera (también la del catálogo), no solo el corazón', g.giros.includes('game-tile') && !g.giros.includes('tile-fav-quick') && g.on.length >= 1 && g.on.every(Boolean) && !g.abierta && v.visto.favAdd === 1, JSON.stringify(g));
++    errores.push(...v.errores); await v.ctx.close();
++  });
++
++  await bloque('02.1 · Continuidad: parte del estado real de la tarjeta y solo anima transform, opacidad y recorte', async () => {
++    const v = await abrir(b, web, PC), p = v.p, sel = `.r2-sec-top .r2-card[data-id="${TOP[0]}"]`;
++    const c = await centro(p, sel + ' .r2-cover');
++    await p.evaluate(() => { window.__t = {}; document.addEventListener('click', () => { __t.clic = performance.now(); requestAnimationFrame(() => { __t.cuadro = performance.now(); }); }, true); });
++    await p.mouse.move(c.x, c.y - 30); await p.mouse.down(); await espera(180);
++    const antes = await p.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return { w: r.width, base: e.offsetWidth, x: r.left, y: r.top }; }, sel);
++    await p.mouse.up();
++    const ini = await p.evaluate(s => { const sh = document.getElementById('detail-sheet'), a = sh.getAnimations().find(x => x.id === 'r2'), e = document.querySelector(s), sr = sh.getBoundingClientRect();
++      const aro = f => { const t = (f?.transform || '').match(/-?[\d.]+/g)?.map(Number) || []; return { x: t[0] + 1.5, y: t[1] + 1.5, w: t[2] * 100 - 3 }; }, v0 = aro(document.querySelector('.r2-canto')?.getAnimations()[0]?.effect.getKeyframes()[0]);
++      const props = new Set(); document.getAnimations().filter(x => x.effect?.target && (x.id === 'r2' || x.effect.target.matches('.r2-ghost, .r2-canto, #ds-title'))).forEach(x => x.effect.getKeyframes().forEach(f => Object.keys(f).forEach(q => props.add(q))));
++      const g = document.querySelector('.r2-ghost:not(.r2-ghost-t):not(.r2-ghost-c)')?.getBoundingClientRect(), cov = e.querySelector('.r2-cover').getBoundingClientRect();
++      return { hay: !!a, ancho: v0.w, izq: v0.x, arriba: v0.y, clases: e.className, props: [...props].sort(), capas: [...document.querySelectorAll('.r2-ghost, .r2-canto')].map(x => x.className), voluntad: [getComputedStyle(e).willChange, getComputedStyle(sh).willChange],
++        portada: g ? [Math.round(g.left - cov.left), Math.round(g.top - cov.top), Math.round(g.width - cov.width)] : null, latencia: __t.cuadro ? Math.round(__t.cuadro - __t.clic) : null }; }, sel);
++    C.prueba('la expansión arranca en el rectángulo que la tarjeta ocupa al soltar (comprimida), sin reiniciarla', ini.hay && antes.w < antes.base * .98 && Math.abs(ini.ancho - antes.w) < 2 && Math.abs(ini.izq - antes.x) < 2 && Math.abs(ini.arriba - antes.y) < 2 && /r2-release/.test(ini.clases), JSON.stringify({ antes, ini }));
++    C.prueba('la portada viaja desde donde está en ese instante, junto con el título y el resto de la tarjeta', ini.portada && ini.portada.every(x => Math.abs(x) <= 3) && ini.capas.some(x => /r2-ghost-t/.test(x)) && ini.capas.some(x => /r2-ghost-c/.test(x)) && ini.capas.includes('r2-canto'), JSON.stringify(ini.capas) + JSON.stringify(ini.portada));
++    const permitidas = ['borderRadius', 'transformOrigin', 'clipPath', 'color', 'composite', 'computedOffset', 'easing', 'offset', 'opacity', 'pointerEvents', 'transform', 'visibility'];
++    C.prueba('la transición no anima propiedades que recalculen el diseño (solo transform, opacidad, recorte, radio y color)', ini.props.length > 0 && ini.props.every(x => permitidas.includes(x)), JSON.stringify(ini.props));
++    const fin = await asentado(p);
++    const tras = await p.evaluate(s => ({ voluntad: [getComputedStyle(document.querySelector(s)).willChange, getComputedStyle(document.getElementById('detail-sheet')).willChange], capas: document.querySelectorAll('.r2-ghost, .r2-canto').length, anim: document.getAnimations().filter(x => x.effect?.target?.matches?.('#ds-title')).length }), sel);
++    C.prueba('al terminar no quedan capas, animaciones ni will-change activos', fin.abierta && fin.clones === 0 && tras.capas === 0 && tras.anim === 0 && tras.voluntad.every(x => x === 'auto'), JSON.stringify([fin, tras]));
++    C.prueba('respuesta al toque: la ficha empieza a desplegarse en el primer fotograma (referencia ≤ 200 ms)', ini.latencia !== null && ini.latencia <= 200, String(ini.latencia));
++    // Cierre inverso: termina en el rectángulo en reposo de la tarjeta
++    await p.locator('#ds-close').click(); await espera(60);
++    const cie = await p.evaluate(s => { const k = document.querySelector('.r2-canto')?.getAnimations()[0]?.effect.getKeyframes() || [], t = (k[k.length - 1]?.transform || '').match(/-?[\d.]+/g)?.map(Number) || [], e = document.querySelector(s);
++      return { ancho: t[2] * 100 - 3, base: e.offsetWidth, oculta: e.classList.contains('r2-origen') }; }, sel);
++    const f2 = await asentado(p);
++    C.prueba('cierre: el mismo trayecto a la inversa, hasta la tarjeta en reposo, que reaparece', Math.abs(cie.ancho - cie.base) < 2 && cie.oculta && !f2.abierta && f2.ocultas === 0 && f2.clones === 0, JSON.stringify([cie, f2]));
++    errores.push(...v.errores); await v.ctx.close();
++
++    const l = await abrir(b, web, MOVIL, { lite: true }), q = l.p;
++    const c2 = await centro(q, sel + ' .r2-cover'); await q.touchscreen.tap(c2.x - 40, c2.y - 20); await espera(80);
++    const li = await q.evaluate(() => ({ clase: document.documentElement.classList.contains('r2-lite'), anim: document.getElementById('detail-sheet').getAnimations().some(x => x.id === 'r2'), canto: document.querySelectorAll('.r2-canto').length, portada: document.querySelectorAll('.r2-ghost').length, reflejo: getComputedStyle(document.querySelector('.r2-card'), '::after').display }));
++    const lf = await asentado(q);
++    C.prueba('equipo modesto: menos capas (sin canto ni reflejo dinámico) pero la misma transición continua', li.clase && li.anim && li.canto === 0 && li.portada >= 1 && li.reflejo === 'none' && lf.abierta, JSON.stringify(li));
++    errores.push(...l.errores); await l.ctx.close();
++  });
++
++  await bloque('02.1 · Favoritos: una sola fuente de estado', async () => {
++    const act = (p, id) => p.evaluate(i => [...document.querySelectorAll(`#output [data-id="${i}"] .tile-fav-quick`)].map(x => x.classList.contains('active')), id);
++    let v = await abrir(b, web, MOVIL, { sesion: true, favsIni: [ID(4)] }), p = v.p; await espera(1500);
++    let a = await act(p, ID(4));
++    C.prueba('con sesión: lo guardado en la cuenta aparece marcado aunque este dispositivo no lo supiera (tarjeta nueva y de catálogo)', a.length >= 2 && a.every(Boolean), JSON.stringify(a));
++    await p.locator('.r2-cat[data-cat="Juego"]').tap(); await espera(500); const cat = await act(p, ID(4));
++    await p.evaluate(() => { const q = document.getElementById('buscador'); q.value = 'Pub 4'; q.dispatchEvent(new Event('input', { bubbles: true })); }); await espera(1200); const bus = await act(p, ID(4));
++    await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('#output .r2-card'); await espera(400); const rec = await act(p, ID(4));
++    C.prueba('sigue marcado al cambiar de categoría, al buscar y al recargar', [cat, bus, rec].every(x => x.length >= 1 && x.every(Boolean)), JSON.stringify([cat, bus, rec]));
++    await espera(1400);
++    await p.evaluate(() => { const n = document.querySelector('#output .game-tile'); n.__marca = 1; window.__nodo = n; });
++    const antes = v.visto.favAdd;
++    await p.evaluate(id => { fav(id); fav(id); fav(id); }, ID(9)); await espera(900);
++    a = await act(p, ID(9));
++    C.prueba('pulsaciones simultáneas: un solo guardado y el corazón queda marcado', v.visto.favAdd - antes === 1 && a.length >= 1 && a.every(Boolean), JSON.stringify([v.visto.favAdd - antes, a]));
++    C.prueba('guardar un favorito no repinta el catálogo (los nodos de las demás tarjetas son los mismos)', await p.evaluate(() => __nodo.isConnected && __nodo.__marca === 1));
++    await p.evaluate(id => fav(id), ID(9)); await espera(900); a = await act(p, ID(9));
++    C.prueba('quitarlo: una sola petición y el corazón se apaga en todas sus tarjetas', v.visto.favRemove === 1 && a.every(x => !x) && !v.visto.favs.includes(ID(9)), JSON.stringify([v.visto.favRemove, a]));
++    // La sesión cambia en otra pestaña: manda la lista de la nueva cuenta
++    v.visto.favs = [ID(11)];
++    await p.evaluate(() => { localStorage.setItem('user_admin', 'otra'); window.dispatchEvent(new StorageEvent('storage', { key: 'user_admin' })); }); await espera(900);
++    const ses = [await act(p, ID(4)), await act(p, ID(11))];
++    C.prueba('cambio de sesión: los corazones pasan a ser los de la nueva cuenta', ses[0].every(x => !x) && ses[1].length >= 1 && ses[1].every(Boolean), JSON.stringify(ses));
++    errores.push(...v.errores); await v.ctx.close();
++
++    v = await abrir(b, web, MOVIL); p = v.p;
++    await p.locator(`.r2-card[data-id="${TOP[0]}"] .tile-fav-quick`).first().tap(); await espera(500);
++    await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('#output .r2-card'); await espera(500);
++    a = await act(p, TOP[0]);
++    C.prueba('invitado: el favorito se guarda en el dispositivo y sigue marcado al recargar, sin peticiones al servidor', a.length >= 2 && a.every(Boolean) && v.visto.favAdd === 0 && v.visto.favGet === 0, JSON.stringify([a, v.visto]));
++    errores.push(...v.errores); await v.ctx.close();
++
++    v = await abrir(b, web, MOVIL, { sesion: true, favFalla: true }); p = v.p;
++    await p.evaluate(() => { window.__g = 0; new MutationObserver(ms => ms.forEach(m => { if (m.target.classList?.contains('r2-spin')) __g++; })).observe(document.getElementById('output'), { subtree: true, attributes: true, attributeFilter: ['class'] }); });
++    await p.locator(`.r2-card[data-id="${TOP[0]}"] .tile-fav-quick`).first().tap(); await espera(900);
++    a = await act(p, TOP[0]);
++    C.prueba('error del servidor: ni corazón marcado ni giro (no hay confirmación falsa)', a.every(x => !x) && await p.evaluate(() => __g === 0 && !JSON.parse(localStorage.getItem('favoritos') || '[]').length), JSON.stringify(a));
++    errores.push(...v.errores.filter(e => !/500/.test(e))); await v.ctx.close();
++  });
++
+   await bloque('Cuentas, Nexa y accesos existentes', async () => {
+     for (const cuenta of ['personal', 'business']) {
+       const v = await abrir(b, web, MOVIL, { sesion: true, cuenta }); const p = v.p; await espera(800);
