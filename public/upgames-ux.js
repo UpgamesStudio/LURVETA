@@ -291,7 +291,8 @@
   /** Agrega las filas a `frag` (antes del catálogo). Devuelve cuántas se agregaron. */
   function filas(frag, lista) {
     const base = lista.filter(i => i.category !== 'Video');
-    if (base.length < 8) return 0;
+    const R2 = window.R2, conCat = typeof activeCategory !== 'undefined' && !!activeCategory;
+    if (base.length < (R2 && conCat ? 3 : 8)) return 0;
     const top = [...base].filter(i => (i.descargasSemana || 0) > 0).sort((a, b) => b.descargasSemana - a.descargasSemana).slice(0, 12);
     const hayTopSemana = top.length >= 3;
     const masDesc = hayTopSemana ? top : [...base].filter(i => i.descargasEfectivas > 0).sort((a, b) => b.descargasEfectivas - a.descargasEfectivas).slice(0, 12);
@@ -303,10 +304,11 @@
     const recom = conPortada.filter(i => !yaEnFilas.has(i._id)).slice(0, 14);   // de más: las de portada rota se descartan
     const recomFinal = recom.length >= 4 ? recom : conPortada.slice(0, 14);
     const secs = [
-      fila(hayTopSemana ? 'Top de la semana' : 'Lo más descargado', hayTopSemana ? 'Lo que más baja la comunidad estos 7 días' : 'Lo favorito de la comunidad', masDesc, 'ugx-fila--top'),
-      fila('Nuevos', 'Recién publicados', nuevos),
-      filaCarrusel(recomFinal),   // dos filas por debajo del carrusel principal, para que no compitan
-      filaBlogs(),
+      R2 ? R2.seccion({ id: 'top', icono: 'flame', titulo: hayTopSemana ? 'Top de la semana' : 'Lo más descargado', sub: hayTopSemana ? 'Lo que más descarga la comunidad estos 7 días' : 'Lo favorito de la comunidad', items: masDesc, grande: true, orden: hayTopSemana ? 'semana' : 'descargas' })
+         : fila(hayTopSemana ? 'Top de la semana' : 'Lo más descargado', hayTopSemana ? 'Lo que más baja la comunidad estos 7 días' : 'Lo favorito de la comunidad', masDesc, 'ugx-fila--top'),
+      R2 ? R2.seccion({ id: 'nuevos', icono: 'flash', titulo: 'Nuevos lanzamientos', sub: 'Creaciones recién publicadas', items: nuevos, orden: 'nuevo' }) : fila('Nuevos', 'Recién publicados', nuevos),
+      R2 && conCat ? null : filaCarrusel(recomFinal),   // dos filas por debajo del carrusel principal, para que no compitan
+      R2 && conCat ? null : filaBlogs(),
     ].filter(Boolean);
     pedirBlogs();
     secs.forEach(s => frag.appendChild(s));

@@ -1,0 +1,82 @@
+{
+ "antes-390": {
+  "lcp": 1176,
+  "cls": 0,
+  "dcl": 532,
+  "load": 821,
+  "nodos": 2893,
+  "heapMB": 9.5,
+  "js": 768383,
+  "css": 577337,
+  "jsN": 28,
+  "cssN": 9,
+  "cuadros": 36,
+  "lentos": 5,
+  "peor": 67,
+  "toque": 232,
+  "abierta": true
+ },
+ "antes-1280": {
+  "lcp": 1656,
+  "cls": 0.0617,
+  "dcl": 723,
+  "load": 1709,
+  "nodos": 2893,
+  "heapMB": 9.5,
+  "js": 768383,
+  "css": 577337,
+  "jsN": 28,
+  "cssN": 9,
+  "cuadros": 18,
+  "lentos": 11,
+  "peor": 100,
+  "toque": 552,
+  "abierta": true
+ },
+ "despues-390": {
+  "lcp": 1104,
+  "cls": 0.0008,
+  "dcl": 699,
+  "load": 1220,
+  "nodos": 2701,
+  "heapMB": 9.5,
+  "js": 792620,
+  "css": 591895,
+  "jsN": 29,
+  "cssN": 10,
+  "cuadros": 38,
+  "lentos": 5,
+  "peor": 83,
+  "toque": 312,
+  "abierta": true
+ },
+ "despues-1280": {
+  "lcp": 1628,
+  "cls": 0.2438,
+  "dcl": 676,
+  "load": 1182,
+  "nodos": 2701,
+  "heapMB": 9.5,
+  "js": 792620,
+  "css": 591895,
+  "jsN": 29,
+  "cssN": 10,
+  "cuadros": 16,
+  "lentos": 11,
+  "peor": 283,
+  "toque": 464,
+  "abierta": true
+ },
+ "marcas-movil": {
+  "transicion": 5,
+  "favorito": 6476,
+  "carrusel": 8107,
+  "categorias": 10014,
+  "fin": 13430
+ },
+ "marcas-escritorio": {
+  "hover": 4,
+  "transicion": 1950,
+  "fin": 5571
+ }
+}

@@ -138,6 +138,8 @@ let mapaUsuarios = {};
 let currentItem = null;
 let currentTab = 'main';
 let activeCategory = '';
+// «Recursos» no es una categoría del catálogo: reúne Ajustes (Herramientas) y Optimizacion
+const ugEnCat = (i, c = activeCategory) => c === 'Recursos' ? (i.category === 'Ajustes' || i.category === 'Optimizacion') : i.category === c;
 let reportItemId = null;
 let currentObserver = null;
 
@@ -760,6 +762,7 @@ function render(list, reset=true) {
   if(skel) skel.remove();
   if(currentObserver){ currentObserver.disconnect(); currentObserver=null; }
   if(!reset) return;
+  if (window.R2?.orden) list = window.R2.ordenar(list);   // «Ver todo» de una sección: su mismo orden
   if(typeof _vidObserver!=='undefined'&&_vidObserver){ _vidObserver.disconnect(); _vidObserver=null; }
   out.innerHTML='';
   if(list.length>0 && typeof initHeroCarousel==='function') {
@@ -784,7 +787,9 @@ function render(list, reset=true) {
     return;
   }
   const frag = document.createDocumentFragment();
-  const enPortada = !activeCategory && !document.getElementById('buscador')?.value?.trim();
+  // Rediseño 02: el inicio conserva sus secciones al elegir una categoría; Explorar es el catálogo completo, sin secciones
+  const sinBusqueda = !document.getElementById('buscador')?.value?.trim();
+  const enPortada = sinBusqueda && (window.R2 ? !window.R2.explora && activeCategory !== 'Video' : !activeCategory);
   const conFilas = enPortada && window.UGUX?.filas ? window.UGUX.filas(frag, list) : 0;
   list.forEach((item, idx) => {
     if(idx === 0 && conFilas) {
@@ -792,7 +797,7 @@ function render(list, reset=true) {
       sh.className = 'section-header';
       sh.innerHTML = window.UGUX?.personalizado?.()
         ? `<span class="section-title">✦ Para ti</span><span class="section-count">Nexa lo ordena según tus gustos</span>`
-        : `<span class="section-title">Todo el catálogo</span><span class="section-count">${list.length} publicaciones</span>`;
+        : `<span class="section-title">${activeCategory && typeof catLabel === 'function' ? escH(window.R2?.nombreCat?.(activeCategory) || catLabel(activeCategory)) : 'Todo el catálogo'}</span><span class="section-count">${list.length} publicaciones</span>`;
       frag.appendChild(sh);
     }
     if(idx > 0 && idx % 12 === 0) {
@@ -845,7 +850,7 @@ async function loadContent() {
     todosLosItems = nexusOrdena(cachedItems);
     // ← FIX: nunca mostrar videos en "Todos" — filtrar igual que la red
     filteredItems = activeCategory
-      ? todosLosItems.filter(i=>i.category===activeCategory)
+      ? todosLosItems.filter(i=>ugEnCat(i))
       : todosLosItems.filter(i=>i.category!=='Video');
     // Mostrar caché y cerrar preloader de inmediato — no esperar la red
     render(filteredItems);
@@ -871,7 +876,7 @@ async function loadContent() {
       ordenados.some((it,i) => !todosLosItems[i] || it._id !== todosLosItems[i]._id || it.descargasEfectivas !== todosLosItems[i].descargasEfectivas || it.likesCount !== todosLosItems[i].likesCount);
     todosLosItems = ordenados;
     if (!document.getElementById('buscador')?.value.trim()) filteredItems = activeCategory
-      ? ordenados.filter(i=>i.category===activeCategory)
+      ? ordenados.filter(i=>ugEnCat(i))
       : ordenados.filter(i=>i.category!=='Video');
 
     window.closePreloader && window.closePreloader();
@@ -917,7 +922,7 @@ document.getElementById('buscador').addEventListener('input', function(e) {
     if (q && window.UG_NEXUS_Q === q) return;
     if(q) {
       const res = todosLosItems.filter(i=>
-        (!activeCategory || i.category === activeCategory) && (String(i.title || '').toLowerCase().includes(q) ||
+        (!activeCategory || ugEnCat(i)) && (String(i.title || '').toLowerCase().includes(q) ||
         (i.description&&i.description.toLowerCase().includes(q)) ||
         String(i.usuario || '').toLowerCase().includes(q) ||
         (i.category&&i.category.toLowerCase().includes(q)) ||
@@ -935,7 +940,7 @@ document.getElementById('buscador').addEventListener('input', function(e) {
     } else {
       _busqSeq++;   // cancela una búsqueda en el servidor que aún no respondió
       filteredItems = activeCategory
-        ? todosLosItems.filter(i=>i.category===activeCategory)
+        ? todosLosItems.filter(i=>ugEnCat(i))
         : todosLosItems.filter(i=>i.category!=='Video');
     }
     render(filteredItems);
@@ -949,12 +954,12 @@ async function ugBuscarServidor(q, vacioSiNada = false) {
   if (q.length < 2) return;
   const n = ++_busqSeq;
   try {
-    const cat = activeCategory ? `&categoria=${encodeURIComponent(activeCategory)}` : '';
+    const cat = activeCategory && activeCategory !== 'Recursos' ? `&categoria=${encodeURIComponent(activeCategory)}` : '';
     const r = await fetchTimeout(`${API_URL}/search/query?q=${encodeURIComponent(q)}&limit=48${cat}`, 8000);
     const d = await r.json();
     const actual = document.getElementById('buscador').value.toLowerCase().trim();
     if (n !== _busqSeq || actual !== q || !d?.success || window.UG_NEXUS_Q === q) return;
-    const srv = Array.isArray(d.items) ? d.items : [];
+    const srv = (Array.isArray(d.items) ? d.items : []).filter(i => activeCategory !== 'Recursos' || ugEnCat(i));
     if (!srv.length) { if (vacioSiNada) { filteredItems = []; render([]); window.UGM?.busqueda(q, 0); } return; }   // sin resultados: lo local (o Nexa)
     // Orden del servidor (relevancia), completando con los datos ya cargados de cada publicación
     const porId = new Map(todosLosItems.map(i => [i._id, i]));
@@ -978,7 +983,7 @@ document.querySelectorAll('.chip').forEach(c=>{
     const buscEl = document.getElementById('buscador');
     buscEl.value = '';
     filteredItems = activeCategory
-      ? todosLosItems.filter(i=>i.category===activeCategory)
+      ? todosLosItems.filter(i=>ugEnCat(i))
       : todosLosItems.filter(i=>i.category!=='Video');
     render(filteredItems);
   });
@@ -1780,6 +1785,7 @@ function ugFavInvitado(id) {
   favs = on ? [...favs, id].slice(-200) : favs.filter(f => f !== id);
   LS.setJSON('favoritos_inv', favs); LS.setJSON('favoritos', favs);
   ugPintarFav(id, on);
+  window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, on } }));
   if (!on) { toast('💔 Quitado de favoritos'); return; }
   window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));
   if (favs.length >= 3 && !LS.get('ug_fav_aviso')) {
@@ -1809,30 +1815,34 @@ async function fav(id) {
   if(!user || !LS.get('token')) { ugFavInvitado(id); return; }
   try {
     const cr = await fetch(`${API_URL}/favoritos/${user}`);
+    if (!cr.ok) throw new Error('favoritos');
     const favs = await cr.json();
     const isFav = Array.isArray(favs) && favs.some(f=>f._id===id);
     if(isFav) {
-      await fetch(`${API_URL}/favoritos/remove`,{
+      const rq = await fetch(`${API_URL}/favoritos/remove`,{
         method:'DELETE',
         headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
         body:JSON.stringify({itemId:id})
       });
+      if (!rq.ok) throw new Error('favoritos');   // antes un 500 se anunciaba como hecho
       toast('💔 Eliminado de favoritos');
       let local=LS.getJSON('favoritos', []);
       local=local.filter(f=>f!==id);
       LS.setJSON('favoritos', local);
     } else {
-      await fetch(`${API_URL}/favoritos/add`,{
+      const rq = await fetch(`${API_URL}/favoritos/add`,{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':`Bearer ${LS.get('token')}`},
         body:JSON.stringify({itemId:id})
       });
+      if (!rq.ok) throw new Error('favoritos');
       toast('🔖 Guardado en Favoritos');
       window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'favorito' }));
       let local=LS.getJSON('favoritos', []);
       if(!local.includes(id)){local.push(id); LS.setJSON('favoritos', local);}
       // La notificación al autor ahora la crea el backend en /favoritos/add
     }
+    window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, on: !isFav } }));
     // Update all heart buttons for this id
     document.querySelectorAll(`[data-id="${id}"] .tile-fav-quick`).forEach(b=>{
       const newFav=!isFav;
@@ -1860,7 +1870,7 @@ async function fav(id) {
       btnFav.className = 'action-pill' + (newFavGlobal ? ' fav-active' : '');
       btnFav.innerHTML = `<ion-icon name="${newFavGlobal?'heart':'heart-outline'}"></ion-icon> ${newFavGlobal?'Guardado':'Favorito'}`;
     }
-  } catch(e) { toast('❌ Error al guardar'); }
+  } catch(e) { toast('❌ Error al guardar'); window.dispatchEvent(new CustomEvent('ug:fav', { detail: { id, error: true } })); }
 }
 
 // ── SHARE ─────────────────────────────────────────────────
@@ -5656,7 +5666,7 @@ function nexusAplicarPerfil(perfil) {
   todosLosItems = [...fijos, ...resto];
   const query = document.getElementById('buscador')?.value?.trim() || '';
   if (currentTab === 'main' && !query) {
-    filteredItems = activeCategory ? todosLosItems.filter(i => i.category === activeCategory) : todosLosItems.filter(i => i.category !== 'Video');
+    filteredItems = activeCategory ? todosLosItems.filter(i => ugEnCat(i)) : todosLosItems.filter(i => i.category !== 'Video');
     render(filteredItems);
   }
 }

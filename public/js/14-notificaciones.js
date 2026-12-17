@@ -69,7 +69,7 @@ function nexusAplicarPerfil(perfil) {
   todosLosItems = [...fijos, ...resto];
   const query = document.getElementById('buscador')?.value?.trim() || '';
   if (currentTab === 'main' && !query) {
-    filteredItems = activeCategory ? todosLosItems.filter(i => i.category === activeCategory) : todosLosItems.filter(i => i.category !== 'Video');
+    filteredItems = activeCategory ? todosLosItems.filter(i => ugEnCat(i)) : todosLosItems.filter(i => i.category !== 'Video');
     render(filteredItems);
   }
 }

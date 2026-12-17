@@ -138,6 +138,8 @@ let mapaUsuarios = {};
 let currentItem = null;
 let currentTab = 'main';
 let activeCategory = '';
+// «Recursos» no es una categoría del catálogo: reúne Ajustes (Herramientas) y Optimizacion
+const ugEnCat = (i, c = activeCategory) => c === 'Recursos' ? (i.category === 'Ajustes' || i.category === 'Optimizacion') : i.category === c;
 let reportItemId = null;
 let currentObserver = null;
 
