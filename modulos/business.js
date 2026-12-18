@@ -90,7 +90,7 @@ async function comprobarTransacciones() {
  * de rol, revocación, pausa, eliminación, plan, alta) chocan en este documento: MongoDB aborta una y withTransaction
  * la repite leyendo lo ya confirmado. No cambia `rev` (las ediciones del espacio con rev no se invalidan).
  */
-const cerco = (wsId, filtro, session) => Workspace.findOneAndUpdate({ _id: wsId, ...filtro }, { $inc: { cerco: 1 } }, { session, new: true, timestamps: false }).lean();
+const cerco = (wsId, filtro, session) => Workspace.findOneAndUpdate({ _id: wsId, ...filtro }, { $inc: { cerco: 1 } }, { session, returnDocument: 'after', timestamps: false }).lean();
 /** Por qué no pasó el cerco, con el mismo código que daría una petición nueva. */
 async function motivoCerco(wsId, session) {
     const w = await Workspace.findById(wsId).select('estado transferenciaLimpieza').session(session || null).lean();
@@ -126,7 +126,7 @@ async function asegurarWorkspace(u, nombre, actividad, info = {}) {
     const nuevo = { nombre: nombre || `Espacio de @${u.usuario}`.slice(0, 60), actividad, uso: { proyectos: 0, miembros: 0, equipos: 0 } };
     let w;
     try {
-        const r = await Workspace.findOneAndUpdate({ duenoId: u._id }, { $setOnInsert: nuevo }, { upsert: true, new: true, includeResultMetadata: true });
+        const r = await Workspace.findOneAndUpdate({ duenoId: u._id }, { $setOnInsert: nuevo }, { upsert: true, returnDocument: 'after', includeResultMetadata: true });
         w = r.value?.toObject ? r.value.toObject() : r.value;
         if (!r.lastErrorObject?.updatedExisting) info.creado = w._id;
     } catch (e) {
@@ -136,7 +136,7 @@ async function asegurarWorkspace(u, nombre, actividad, info = {}) {
     if (w.estado === 'suspendido') throw new ErrorNegocio(403, 'SUSPENDIDO', 'Tu espacio Business está suspendido. Escríbenos a soporte.');
     if (w.estado === 'eliminando') throw new ErrorNegocio(409, 'ELIMINANDO', 'Tu espacio se está eliminando. Inténtalo en unos minutos.');
     if (w.estado === 'desactivado') {
-        const r = await Workspace.findOneAndUpdate({ _id: w._id, estado: 'desactivado' }, { $set: { estado: 'activo' }, $inc: { rev: 1 } }, { new: true }).lean();
+        const r = await Workspace.findOneAndUpdate({ _id: w._id, estado: 'desactivado' }, { $set: { estado: 'activo' }, $inc: { rev: 1 } }, { returnDocument: 'after' }).lean();
         if (r) info.reactivado = { id: r._id, rev: r.rev };
         w = r || await Workspace.findById(w._id).lean();
     }
@@ -164,7 +164,7 @@ async function editarWorkspace(w, cambios, session = null) {
         if ('sitioWeb' in cambios.perfil) { const u = limpiarUrl(cambios.perfil.sitioWeb); if (u === null) throw new ErrorNegocio(400, 'SITIO', 'El sitio web debe ser una dirección https://'); set['perfil.sitioWeb'] = u; }
     }
     if (!Object.keys(set).length) return w;
-    const r = await Workspace.findOneAndUpdate({ _id: w._id, rev: cambios.rev, estado: 'activo' }, { $set: set, $inc: { rev: 1 } }, { new: true, session }).lean();
+    const r = await Workspace.findOneAndUpdate({ _id: w._id, rev: cambios.rev, estado: 'activo' }, { $set: set, $inc: { rev: 1 } }, { returnDocument: 'after', session }).lean();
     if (!r) throw Object.assign(new ErrorNegocio(409, 'CONFLICTO', 'Tu espacio cambió en otra pestaña o dispositivo. Revisa los datos actuales.'), { actual: vistaWs(await Workspace.findById(w._id).session(session).lean()) });
     return r;
 }
@@ -273,7 +273,7 @@ async function editarProyecto(w, Juego, usuario, proyectoId, datos, session = nu
     if ('recursos' in datos) set.recursos = await recursosPropios(Juego, usuario, datos.recursos, session);
     if ('estado' in datos) { if (!['activo', 'archivado'].includes(datos.estado)) throw new ErrorNegocio(400, 'ESTADO', 'Estado no válido'); set.estado = datos.estado; }
     const filtro = { _id: String(proyectoId), workspaceId: w._id };   // el espacio del dueño: un proyecto ajeno no existe para él
-    const r = await Proyecto.findOneAndUpdate({ ...filtro, rev: datos.rev }, { $set: set, $inc: { rev: 1 } }, { new: true, session }).lean();
+    const r = await Proyecto.findOneAndUpdate({ ...filtro, rev: datos.rev }, { $set: set, $inc: { rev: 1 } }, { returnDocument: 'after', session }).lean();
     if (r) return r;
     const actual = await Proyecto.findOne(filtro).session(session).lean();
     if (!actual) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Proyecto no encontrado');
@@ -369,7 +369,7 @@ async function moderar(wsId, accion, { motivo, por }) {
         ? { $set: { estado: 'suspendido', suspension: { motivo: texto(motivo, 300), por, fecha: new Date() } }, $inc: { rev: 1 } }
         : { $set: { estado: 'activo' }, $unset: { suspension: 1 }, $inc: { rev: 1 } };
     if (accion === 'suspender' && !texto(motivo, 300)) throw new ErrorNegocio(400, 'MOTIVO', 'Indica el motivo de la suspensión');
-    const r = await Workspace.findOneAndUpdate({ _id: wsId, estado: { $in: desde } }, cambio, { new: true }).lean();
+    const r = await Workspace.findOneAndUpdate({ _id: wsId, estado: { $in: desde } }, cambio, { returnDocument: 'after' }).lean();
     if (r) return r;
     if (!(await Workspace.exists({ _id: wsId }))) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Espacio no encontrado');
     throw new ErrorNegocio(409, 'ESTADO', accion === 'suspender' ? 'El espacio ya está suspendido o eliminándose' : 'El espacio no está suspendido');

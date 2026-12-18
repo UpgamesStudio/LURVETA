@@ -279,7 +279,7 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
             if (precioNombre && !(await UCmod.cobrar(Usuario, oldName, precioNombre, { session })))
                 throw Object.assign(new Error('Saldo insuficiente o cuenta restringida'), { status: 402 });
             actualizado = await Usuario.findOneAndUpdate({ _id: actual._id, usuario: oldName },
-                { $set: { usuario: newName, lastUsernameChange: new Date() }, $inc: { sesionVer: 1 } }, { session, new: true }).lean();
+                { $set: { usuario: newName, lastUsernameChange: new Date() }, $inc: { sesionVer: 1 } }, { session, returnDocument: 'after' }).lean();
             if (!actualizado) throw Object.assign(new Error('La cuenta cambió durante la operación'), { status: 409 });
             await cascadaNombre(oldName, newName, session);
             if (precioNombre) await mongoose.models.LiveTx.create([{ tipo: 'compra', usuario: newName, monedas: precioNombre, usd: Math.round(precioNombre * UCmod.UC_USD * 100) / 100, planId: 'nombre', metodo: 'upcoins', ref, estado: 'completada', acreditada: true }], { session });
@@ -349,7 +349,7 @@ app.put('/usuarios/update-password', [verificarToken, body('passwordActual').not
         const actualizado = await Usuario.findOneAndUpdate(
             { _id: usuario._id, password: usuario.password },
             { $set: { password: hashed }, $inc: { sesionVer: 1, adminSesionVer: 1 } },   // también cierra sus sesiones del panel
-            { new: true }
+            { returnDocument: 'after' }
         ).select('usuario email sesionVer').lean();
         if (!actualizado) return res.status(409).json({ success: false, error: 'La contraseña cambió. Vuelve a iniciar sesión.' });
         logger.info(`Usuario ${req.usuario} cambió su contraseña (otras sesiones cerradas)`);

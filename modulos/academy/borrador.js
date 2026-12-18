@@ -4,7 +4,7 @@ const DURACION = 10 * 60e3;
 async function conBorrador(M, slug, trabajo) {
     const id = crypto.randomUUID(), ahora = new Date();
     const curso = await M.Curso.findOneAndUpdate({ slug, $or: [{ borradorLock: { $in: ['', null] } }, { borradorLockHasta: { $lte: ahora } }] },
-        { $set: { borradorLock: id, borradorLockHasta: new Date(+ahora + DURACION) } }, { new: true }).lean();
+        { $set: { borradorLock: id, borradorLockHasta: new Date(+ahora + DURACION) } }, { returnDocument: 'after' }).lean();
     if (!curso) throw Object.assign(new Error('El curso está ocupado o no existe. Reintenta.'), { status: 409 });
     let perdido = false;
     const renovar = async () => {

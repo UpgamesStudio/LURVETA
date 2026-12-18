@@ -47,7 +47,7 @@ async function registrar(Modelo, { usuario, token, datosToken = {}, ip = '', nav
         ip: String(ip || '').slice(0, 64), navegador: String(navegador || '').slice(0, 300), origen: String(origen || '').slice(0, 120),
     };
     try {
-        return await Modelo.findOneAndUpdate(filtro, { $setOnInsert: nueva }, { upsert: true, new: true, setDefaultsOnInsert: true }).select('fecha version').lean();
+        return await Modelo.findOneAndUpdate(filtro, { $setOnInsert: nueva }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }).select('fecha version').lean();
     } catch (e) {
         if (e && e.code === 11000) return buscar(Modelo, usuario, token);   // dos pestañas a la vez: ya quedó la primera
         throw e;

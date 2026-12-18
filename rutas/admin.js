@@ -107,7 +107,7 @@ app.post('/admin/finanzas/rechazar-pago-admin/:id', verificarAdmin, [param('id')
         const previo = await Pago.findOne({ _id: req.params.id, estado: 'pendiente' }).select('usuario').lean();
         if (previo && await require('../modulos/retiros').yaDescontado(Usuario, previo)) return res.status(409).json({ success: false, error: "El saldo de este retiro ya se descontó: resuélvelo desde Finanzas → Retiros en revisión" });
         const pago = await Pago.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' },
-            { $set: { estado: 'rechazado', notas: req.body.motivo || 'Rechazado por el administrador' }, $push: { historial: { $each: [{ fecha: new Date(), accion: 'rechazado', por: req.admin?.usuario || 'admin', detalle: String(req.body.motivo || '').slice(0, 300) }], $slice: -100 } } }, { new: true });
+            { $set: { estado: 'rechazado', notas: req.body.motivo || 'Rechazado por el administrador' }, $push: { historial: { $each: [{ fecha: new Date(), accion: 'rechazado', por: req.admin?.usuario || 'admin', detalle: String(req.body.motivo || '').slice(0, 300) }], $slice: -100 } } }, { returnDocument: 'after' });
         if (!pago) {
             const existe = await Pago.exists({ _id: req.params.id });
             return res.status(existe ? 409 : 404).json({ success: false, error: existe ? "El pago ya fue procesado" : "Pago no encontrado" });
@@ -248,7 +248,7 @@ app.put("/admin/items/:id", verificarAdmin, [
         const filtro = { _id: req.params.id, ...condicionesEsperadas(req.body.esperado) };
         if (updates.revisionReportes) (filtro.$and ||= []).push({ reportes: antes.reportes || 0 });
         if (updates.status === 'aprobado' || updates.linkStatus === 'online' || updates.reportes === 0 || updates.reportes === '0') Object.assign(filtro, sinMalwarePendiente());
-        const item = await Juego.findOneAndUpdate(filtro, { $set: updates }, { new: true, runValidators: true });
+        const item = await Juego.findOneAndUpdate(filtro, { $set: updates }, { returnDocument: 'after', runValidators: true });
         if (!item) {
             const actual = await Juego.findById(req.params.id).select('status linkStatus reportes reportesDesglose revisadoPor revisionReportes').lean();
             if (!actual) return res.status(404).json({ success: false, error: "Item no encontrado" });
@@ -299,7 +299,7 @@ app.put("/admin/items/:id/reset-reports", verificarAdmin, [param('id').isMongoId
             return res.status(422).json({ success: false, code: 'MALWARE_SIN_REVISAR', error: `Tiene ${malware} reporte(s) de malware: revisa el archivo y confírmalo antes de dejarla online.` });
         const filtro = { _id: req.params.id, ...condicionesEsperadas(req.body?.esperado), $and: [{ reportes: antes.reportes || 0 }] };
         const item = await Juego.findOneAndUpdate(filtro, { $set: { reportes: 0, linkStatus: 'online',
-            revisionReportes: { estado: 'resuelta', accion: 'online', por: req.admin?.usuario || 'admin', en: new Date(), reportes: 0, malware, previos: antes.reportes || 0 } } }, { new: true });
+            revisionReportes: { estado: 'resuelta', accion: 'online', por: req.admin?.usuario || 'admin', en: new Date(), reportes: 0, malware, previos: antes.reportes || 0 } } }, { returnDocument: 'after' });
         if (!item) return res.status(409).json({ success: false, code: 'CONFLICTO', error: 'Llegaron reportes nuevos u otro administrador ya la revisó. Se actualizó la tarea.' });
         logger.info(`ADMIN: Reportes reseteados para ${item.title}`);
         res.json({ success: true, item });
@@ -312,7 +312,7 @@ app.put("/admin/items/:id/link-status", verificarAdmin, [param('id').isMongoId()
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "Estado inválido" });
-        const item = await Juego.findOneAndUpdate({ _id: req.params.id, ...(req.body.linkStatus === 'online' ? sinMalwarePendiente() : {}) }, { $set: { linkStatus: req.body.linkStatus } }, { new: true });
+        const item = await Juego.findOneAndUpdate({ _id: req.params.id, ...(req.body.linkStatus === 'online' ? sinMalwarePendiente() : {}) }, { $set: { linkStatus: req.body.linkStatus } }, { returnDocument: 'after' });
         if (!item) return (await Juego.exists({ _id: req.params.id })) ? res.status(422).json({ success: false, code: 'MALWARE_SIN_REVISAR', error: 'Revisa los reportes de malware antes de marcar online.' }) : res.status(404).json({ success: false, error: "Item no encontrado" });
         logger.info(`ADMIN: Link status → ${req.body.linkStatus} para ${item.title}`);
         res.json({ success: true, item });

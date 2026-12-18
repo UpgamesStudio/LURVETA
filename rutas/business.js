@@ -66,7 +66,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         const conRev = Number.isInteger(rev);
         const filtro = { _id: u._id };
         if (conRev) filtro['experiencia.rev'] = rev === 0 ? { $in: [0, null] } : rev;
-        const r = await Usuario.updateOne(filtro, [{ $set: { experiencia: { modo, version: VERSION_ONBOARDING, actualizado: '$$NOW', rev: { $add: [{ $ifNull: ['$experiencia.rev', 0] }, 1] } } } }]);
+        const r = await Usuario.updateOne(filtro, [{ $set: { experiencia: { modo, version: VERSION_ONBOARDING, actualizado: '$$NOW', rev: { $add: [{ $ifNull: ['$experiencia.rev', 0] }, 1] } } } }], { updatePipeline: true });
         if (r.matchedCount) return;
         const fresco = await Usuario.findById(u._id).select('_id usuario experiencia').lean();
         if (fresco?.experiencia?.modo === modo) return;

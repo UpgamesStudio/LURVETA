@@ -43,7 +43,7 @@ async function alRegistrar(Usuario, nuevo, ref, ip) {
 /** Al verificar el email: paga una sola vez (atómico). */
 async function alVerificar(Usuario, nuevo, { crearNotif, logger } = {}) {
     try {
-        const r = await Usuario.findOneAndUpdate({ usuario: nuevo, referidoEstado: 'pendiente' }, { $set: { referidoEstado: 'procesando' } }, { new: true }).select('usuario referidoPor').lean();
+        const r = await Usuario.findOneAndUpdate({ usuario: nuevo, referidoEstado: 'pendiente' }, { $set: { referidoEstado: 'procesando' } }, { returnDocument: 'after' }).select('usuario referidoPor').lean();
         if (!r?.referidoPor) return null;
         const X = require('./extras'); const c = await X.config();
         const pInv = c.precios.refInvitador, pNuevo = c.precios.refInvitado;

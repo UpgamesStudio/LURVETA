@@ -361,7 +361,7 @@ app.post('/admin/finanzas/rechazar-pago/:id', verificarAdmin, [param('id').isMon
             return res.status(409).json({ success: false, error: 'Retiro descontado anteriormente: verifica la evidencia en En revisión.' });
         }
         const pago = await Pago.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' },
-            { $set: { estado: 'rechazado', notas: req.body.motivo || 'Rechazado por el administrador' }, $push: { historial: { $each: [{ fecha: new Date(), accion: 'rechazado', por: req.admin?.usuario || 'admin', detalle: String(req.body.motivo || '').slice(0, 300) }], $slice: -100 } } }, { new: true });
+            { $set: { estado: 'rechazado', notas: req.body.motivo || 'Rechazado por el administrador' }, $push: { historial: { $each: [{ fecha: new Date(), accion: 'rechazado', por: req.admin?.usuario || 'admin', detalle: String(req.body.motivo || '').slice(0, 300) }], $slice: -100 } } }, { returnDocument: 'after' });
         if (!pago) {
             const existe = await Pago.exists({ _id: req.params.id });
             return res.status(existe ? 409 : 404).json({ success: false, error: existe ? "El pago ya fue procesado" : "Pago no encontrado" });
@@ -465,7 +465,7 @@ app.get('/admin/links/en-revision', verificarAdmin, async (req, res) => {
 
 app.put('/admin/links/marcar-caido/:id', verificarAdmin, [param('id').isMongoId()], async (req, res) => {
     try {
-        const juego = await Juego.findByIdAndUpdate(req.params.id, { $set: { linkStatus: 'caido' } }, { new: true });
+        const juego = await Juego.findByIdAndUpdate(req.params.id, { $set: { linkStatus: 'caido' } }, { returnDocument: 'after' });
         if (!juego) return res.status(404).json({ success: false, error: "Juego no encontrado" });
         logger.warn(`Link marcado como caído: ${juego.title}`);
         res.json({ success: true, mensaje: "Link marcado como caído.", juego: { _id: juego._id, title: juego.title, linkStatus: juego.linkStatus } });

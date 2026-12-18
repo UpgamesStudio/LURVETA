@@ -299,7 +299,7 @@ function registrar(app, deps) {
             const nota = req.body?.nota == null ? null : Math.max(0, Math.min(100, Number(req.body.nota)));
             const comentario = String(req.body?.comentario || '').slice(0, 2000);
             if (estado === 'rechazada' && comentario.length < 10) return err(res, 400, 'Explica al estudiante qué mejorar (mínimo 10 caracteres)');
-            const e = await M.Entrega.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' }, { $set: { estado, nota, comentario, revisor: quien(req), revisadaEn: new Date(), ...(estado === 'rechazada' ? { activaUnica: false } : {}) } }, { new: true }).lean();
+            const e = await M.Entrega.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' }, { $set: { estado, nota, comentario, revisor: quien(req), revisadaEn: new Date(), ...(estado === 'rechazada' ? { activaUnica: false } : {}) } }, { returnDocument: 'after' }).lean();
             if (!e) return err(res, 409, 'La entrega ya fue revisada o no existe');
             deps.Notificacion?.create?.({ destinatario: e.usuario, tipo: 'sistema', emisor: 'Lurveta Academy', itemTitle: 'Proyecto', mensaje: estado === 'aprobada' ? `✅ Tu proyecto (${e.moduloClave === 'final' ? 'final' : e.moduloClave}) fue aprobado.` : `✍️ Tu proyecto (${e.moduloClave}) necesita cambios: ${comentario.slice(0, 200)}`, leida: false, fecha: new Date() }).catch(() => {});
             ok(res, { entrega: e });
@@ -327,7 +327,7 @@ function registrar(app, deps) {
             }
             const nota = max ? Math.round(tot / max * 1000) / 10 : 0;
             const aprobado = !i.fueraDeTiempo && nota >= ev.notaAprobar;
-            const guardado = await M.Intento.findOneAndUpdate({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado, progresoPendiente: true } }, { new: true }).lean();
+            const guardado = await M.Intento.findOneAndUpdate({ _id: i._id, estado: 'revision' }, { $set: { estado: 'enviado', detalle, nota, aprobado, progresoPendiente: true } }, { returnDocument: 'after' }).lean();
             if (!guardado) return err(res, 409, 'La evaluación ya fue revisada');
             await PE.aplicar(M, guardado);
             ok(res, { nota, aprobado });
@@ -384,7 +384,7 @@ function registrar(app, deps) {
         try {
             const motivo = String(req.body?.motivo || '');
             if (motivo.length < 5) return err(res, 400, 'Escribe el motivo');
-            const c = await M.Certificado.findOneAndUpdate({ codigo: String(req.params.codigo).toUpperCase(), revocado: false }, { $set: { revocado: true, motivoRevocado: motivo.slice(0, 300), visible: false } }, { new: true }).lean();
+            const c = await M.Certificado.findOneAndUpdate({ codigo: String(req.params.codigo).toUpperCase(), revocado: false }, { $set: { revocado: true, motivoRevocado: motivo.slice(0, 300), visible: false } }, { returnDocument: 'after' }).lean();
             c ? ok(res, { certificado: c }) : err(res, 404, 'No encontrado o ya revocado');
         } catch (e) { fallo(res, e, 'revocar'); }
     });
@@ -414,7 +414,7 @@ function registrar(app, deps) {
         try {
             const estado = ['resuelta', 'descartada', 'abierta'].includes(req.body?.estado) ? req.body.estado : null;
             if (!estado) return err(res, 400, 'Estado no válido');
-            const i = await M.Incidencia.findByIdAndUpdate(req.params.id, { $set: { estado, respuesta: String(req.body?.respuesta || '').slice(0, 2000), por: quien(req) } }, { new: true }).lean();
+            const i = await M.Incidencia.findByIdAndUpdate(req.params.id, { $set: { estado, respuesta: String(req.body?.respuesta || '').slice(0, 2000), por: quien(req) } }, { returnDocument: 'after' }).lean();
             if (!i) return err(res, 404, 'No encontrada');
             if (i.respuesta) deps.Notificacion?.create?.({ destinatario: i.usuario, tipo: 'sistema', emisor: 'Lurveta Academy', itemTitle: 'Soporte', mensaje: `💬 Respuesta del equipo de Academy: ${i.respuesta.slice(0, 300)}`, leida: false, fecha: new Date() }).catch(() => {});
             ok(res, { incidencia: i });

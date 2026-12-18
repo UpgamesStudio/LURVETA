@@ -27,11 +27,11 @@ async function contar(DescargaIP, juegoId, ip, max) {
     const filtro = { juegoId, ip, contadorHoy: { $lt: max } };
     const cambio = { $inc: { contadorHoy: 1 }, $setOnInsert: { fecha: new Date() } };
     try {
-        return !!(await DescargaIP.findOneAndUpdate(filtro, cambio, { upsert: true, new: true, setDefaultsOnInsert: false }).lean());
+        return !!(await DescargaIP.findOneAndUpdate(filtro, cambio, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: false }).lean());
     } catch (e) {
         if (e.code !== 11000) throw e;
         // Ya existe: o la creó otra petición en este instante, o está en el tope
-        return !!(await DescargaIP.findOneAndUpdate(filtro, { $inc: { contadorHoy: 1 } }, { new: true }).lean());
+        return !!(await DescargaIP.findOneAndUpdate(filtro, { $inc: { contadorHoy: 1 } }, { returnDocument: 'after' }).lean());
     }
 }
 
