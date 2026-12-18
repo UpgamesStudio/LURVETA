@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.12.0';   // Rediseño Liquid Glass aprobado: biblioteca (banner, categorías, Destacados, Nuevos, Recomendados, Catálogo) y ficha cinematográfica
+const CACHE_VERSION = 'upgames-v8.12.1';   // Rediseño Liquid Glass aprobado: biblioteca (banner, categorías, Destacados, Nuevos, Recomendados, Catálogo) y ficha cinematográfica
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -65,7 +65,7 @@ const PRECACHE_URLS = [
     '/public/lurveta-cards.css?v=8',
     '/public/lurveta-liquid.css?v=3',
     '/public/lurveta-liquid.js?v=3',
-    '/public/lurveta-r2.css?v=2',
+    '/public/lurveta-r2.css?v=3',
     '/public/lurveta-r2.js?v=2',
     '/public/portada/r2-arte-1.svg',
     '/public/lurveta-login.css',
