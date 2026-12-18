@@ -29,6 +29,24 @@ jobs:
           probe "Adsterra Nativo" "https://bellnewyork.org/21/1b0c5611d1dc45f25d288db5d96d347b"
           probe "Adsterra Social Bar" "https://bellnewyork.org/14/40859ae82c08051736703f780ad18103"
           probe "Adsterra Vertical" "https://bellnewyork.org/22/3a2de494b19c1fb87df753f008b4708a"
+          # GET de cada archivo JS, una sola vez, sin ejecutarlo ni pedir creativos.
+          # HEAD 405 no permite distinguir entre script disponible y fallo de entrega.
+          comprobar_js() {
+            echo "::group::GET $1"
+            local archivo
+            archivo=$(mktemp)
+            curl -sS -L --max-redirs 4 --connect-timeout 6 --max-time 15 \
+              -A 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' \
+              -H 'Referer: https://lurveta.com/' -H 'Accept: */*' \
+              -o "$archivo" -w 'HTTP %{http_code}; tipo %{content_type}; bytes %{size_download}; tiempo %{time_total}s\n' "$2"
+            python3 -c 'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); s=b[:1024].lower().lstrip(); print("Respuesta HTML:",s.startswith((b"<!doctype html",b"<html"))); print("Cuerpo vacío:",not bool(b.strip()))' "$archivo"
+            rm -f "$archivo"
+            echo "::endgroup::"
+          }
+          comprobar_js "Popunder" "https://accountut.com/1/32204a1a154b1a348fdd42106443ddaa"
+          comprobar_js "Nativo" "https://bellnewyork.org/21/1b0c5611d1dc45f25d288db5d96d347b"
+          comprobar_js "Social Bar" "https://bellnewyork.org/14/40859ae82c08051736703f780ad18103"
+          comprobar_js "Vertical" "https://bellnewyork.org/22/3a2de494b19c1fb87df753f008b4708a"
           echo "::group::Versión pública del puente"
           curl -fsSL --connect-timeout 6 --max-time 12 https://lurveta.com/public/puente.html -o /tmp/puente.html
           if test -s /tmp/puente.html; then
