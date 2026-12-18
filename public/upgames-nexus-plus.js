@@ -84,7 +84,10 @@
   }
 
   // ══════════════ 2) ¿FUNCIONA EN MI CELULAR? ══════════════
-  async function infoDispositivo() {
+  // El dispositivo no cambia durante la visita: se detecta una vez (crear un contexto WebGL en cada ficha costaba ~100 ms)
+  let infoMemo = null;
+  function infoDispositivo() { return (infoMemo ||= infoDispositivoReal().catch(e => { infoMemo = null; throw e; })).then(i => (i && typeof i === 'object' ? { ...i } : i)); }
+  async function infoDispositivoReal() {
     const ua = navigator.userAgent || '';
     const so = /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'ios'
       : /cros/i.test(ua) ? 'chromeos' : /windows/i.test(ua) ? 'windows' : /mac os/i.test(ua) ? 'mac' : /linux/i.test(ua) ? 'linux' : 'otro';

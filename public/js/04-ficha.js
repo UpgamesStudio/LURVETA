@@ -75,6 +75,17 @@ function ugSeo(item) {
   } catch (_) {}
 }
 
+// Trabajo secundario de la ficha (reseñas, comentarios, reproductores, consultas): espera a que termine la
+// transición de apertura para no competir con ella, y se descarta si entretanto se cerró la ficha o se abrió otra.
+function ugTrasApertura(item, fn) {
+  const correr = () => { if (currentItem !== item) return; try { fn(); } catch (e) { console.error(e); } };
+  if (window.R2?.trasApertura) window.R2.trasApertura(correr); else correr();
+}
+// Tamaño mostrado de la galería de la ficha (para que el navegador elija la variante justa del srcset)
+const UG_SIZES_FICHA = '(min-width: 900px) 760px, calc(100vw - 40px)';
+// Escalera de anchos de la ficha (la misma que usa la portada de la ficha): galería y portada comparten descarga
+const UG_SS_FICHA = [480, 640, 800, 1280, 1600];
+
 function openDetail(item) {
   currentItem = item;
   ugSeo(item);
@@ -192,9 +203,12 @@ function openDetail(item) {
       vid2.style.display = 'none'; vid2.src = '';
       if(overlay) overlay.style.display = '';
       // Tamaño justo para la pantalla (antes se bajaba la imagen original completa)
-      const ss = cldSrcset(mediaUrl, UG_SS_GRANDE, '(min-width: 700px) 640px, 100vw', true);
+      // Si es la misma imagen que ya muestra la portada de la ficha, se usa esa misma descarga (sin otra variante)
+      const misma = window.R2?.urlPortada?.(mediaUrl);
+      const ss = misma ? null : cldSrcset(mediaUrl, UG_SS_FICHA, UG_SIZES_FICHA, true);
+      img2.loading = 'lazy'; img2.decoding = 'async';   // la galería queda bajo la portada: se pide cuando se acerca
       if (ss) { img2.srcset = ss.srcset; img2.sizes = ss.sizes; } else { img2.removeAttribute('srcset'); img2.removeAttribute('sizes'); }
-      img2.style.display = 'block'; img2.src = cldOpt(mediaUrl, 'c_limit,w_1280,q_auto,f_auto');
+      img2.style.display = 'block'; img2.src = misma || cldOpt(mediaUrl, 'c_limit,w_800,q_auto,f_auto');
       img2.onerror = () => { img2.onerror = null; img2.removeAttribute('srcset'); img2.src = window.UG_PH; };
     }
   }
@@ -202,7 +216,12 @@ function openDetail(item) {
   ugCarruselQuitar();
   const conCarrusel = !isVideoItem && allMedias.length > 1;
   if (conCarrusel) ugCarruselFicha([primaryMedia, ...allMedias.filter(m => m !== primaryMedia)]);
-  else loadSheetMedia(primaryMedia);
+  else if (isYouTubeUrl(primaryMedia) || ugEsVideoArchivo(primaryMedia)) {
+    // Reproductores (iframe de YouTube, <video>): se montan al terminar la apertura; mientras, la portada ya está
+    document.getElementById('ds-media-img').style.display = 'none';
+    document.getElementById('ds-yt-iframe')?.remove(); document.getElementById('ds-injected-vid')?.remove();
+    ugTrasApertura(item, () => loadSheetMedia(primaryMedia));
+  } else loadSheetMedia(primaryMedia);
 
   // Galería de miniaturas
   const galleryEl = document.getElementById('ds-gallery');
@@ -223,7 +242,7 @@ function openDetail(item) {
         if (thC) { th.querySelector('img').src = thC.replace('c_limit,w_960', 'c_fill,w_288,h_208'); }
         // Otros servidores: captura de frame en segundo plano
         const tmpVid = thC ? null : document.createElement('video');
-        if (tmpVid) {
+        if (tmpVid) ugTrasApertura(item, () => {
         tmpVid.src = ugVideoSrc(m); tmpVid.crossOrigin = 'anonymous';
         tmpVid.muted = true; tmpVid.preload = 'metadata';
         tmpVid.currentTime = 1;
@@ -238,10 +257,10 @@ function openDetail(item) {
             tmpVid.src = '';
           } catch(_) { tmpVid.src = ''; }
         }, { once: true });
-        }
+        });
       } else {
-        const tSrc=isYTt?getYouTubeThumbnail(m):m;
-        th.innerHTML=`<img src="${tSrc}" alt="media ${i+1}" onerror="this.onerror=null;this.src=window.UG_PH">
+        const tSrc=isYTt?getYouTubeThumbnail(m):cldOpt(m,'c_fill,w_288,h_208,g_auto,q_auto,f_auto');   // miniatura, no el original completo
+        th.innerHTML=`<img src="${escH(tSrc)}" alt="media ${i+1}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.UG_PH">
           ${isYTt?'<div class="gallery-yt-icon"><ion-icon name="play-circle"></ion-icon></div>':''}`;
       }
       th.onclick=()=>{
@@ -259,8 +278,8 @@ function openDetail(item) {
   const updEl = document.getElementById('ds-upd');
   if (updEl) { const f = item.updatedAt || item.createdAt; updEl.textContent = f ? ugHace(f) : '—'; updEl.title = f ? new Date(f).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
   document.getElementById('ds-desc').textContent=item.description||'Sin descripción.';
-  renderSerieDetalle(item);
-  window.UGUX?.guiaDetalle(item);
+  ugTrasApertura(item, () => renderSerieDetalle(item));
+  ugTrasApertura(item, () => window.UGUX?.guiaDetalle(item));
   const askBtn = document.getElementById('ds-btn-nexus');
   if (askBtn) askBtn.onclick = () => nexusPreguntar(item.category === 'Video'
     ? `Cuéntame sobre el video "${item.title}" de @${item.usuario} y qué contenido relacionado hay en Lurveta.`
@@ -275,12 +294,12 @@ function openDetail(item) {
       const cached = todosLosItems.find(i => i._id === item.featuredItemId);
       if(cached) {
         renderFeaturedEntry(featEl, cached);
-      } else {
+      } else ugTrasApertura(item, () => {
         fetch(`${API_URL}/items/${encodeURIComponent(item.featuredItemId)}`)
           .then(r => r.ok ? r.json() : null)
           .then(d => { if(d && d._id) renderFeaturedEntry(featEl, d); else featEl.style.display = 'none'; })
           .catch(() => { featEl.style.display = 'none'; });
-      }
+      });
     } else {
       featEl.style.display = 'none';
       featEl.innerHTML = '';
@@ -362,7 +381,7 @@ function openDetail(item) {
 
   // Comments
   document.getElementById('ds-comments-list').innerHTML='<div class="no-comments">Cargando...</div>';
-  loadComments(item._id);
+  ugTrasApertura(item, () => loadComments(item._id));
   document.getElementById('ds-comment-post').onclick=()=>postComment(item._id);
   document.getElementById('ds-comment-input').onkeypress=e=>{
     if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();postComment(item._id);}
@@ -374,12 +393,12 @@ function openDetail(item) {
   document.getElementById('detail-overlay').classList.add('show');
   document.getElementById('detail-sheet').classList.add('open');
   document.body.style.overflow='hidden';
-  window.UGX?.alAbrirDetalle(item);   // botón "Apoyar" (usos extra de los UpCoins)
-  window.UGR?.resenas(item);          // reseñas con estrellas + colecciones donde aparece
-  window.dispatchEvent(new CustomEvent('ug:detalle', { detail: item._id }));   // guía de inicio
+  ugTrasApertura(item, () => window.UGX?.alAbrirDetalle(item));   // botón "Apoyar" (usos extra de los UpCoins)
+  ugTrasApertura(item, () => window.UGR?.resenas(item));          // reseñas con estrellas + colecciones donde aparece
+  ugTrasApertura(item, () => window.dispatchEvent(new CustomEvent('ug:detalle', { detail: item._id })));   // guía, compatibilidad, métricas
 
   // Registrar vista si es un video (usa ruta dedicada /items/vistas/:id con dedup IP)
-  if(isVideoItem) {
+  if(isVideoItem) ugTrasApertura(item, () => {
     registrarVista(item);
     // Punto 12: inyectar botón teatro en .sheet-media
     const sheetMediaEl = document.querySelector('.sheet-media');
@@ -393,8 +412,8 @@ function openDetail(item) {
       sheetMediaEl.appendChild(theatBtn);
     }
     // Punto 6: escuchar evento ended en el video inyectado o iframe
-    setTimeout(() => { attachAutoplayListener(item); }, 800);
-  }
+    setTimeout(() => { if (currentItem === item) attachAutoplayListener(item); }, 800);
+  });
 }
 
 // ── Ficha estilo tienda (portada a sangre teñida, título centrado, valoración real,
@@ -409,7 +428,7 @@ function fichaTienda(item, ls, isVideoItem) {
   sheet.style.setProperty('--dsh', window.UGMatiz ? window.UGMatiz(item._id) : 150);
   const portada = typeof cldOpt === 'function' ? cldOpt(item.image || '', 'c_limit,w_32,q_auto,f_auto') : item.image;
   const pedido = item._id; sheet.dataset.tono = pedido;
-  window.UGTono?.(portada, h => { if (sheet.dataset.tono === pedido) sheet.style.setProperty('--dsh', h); });
+  ugTrasApertura(item, () => window.UGTono?.(portada, h => { if (sheet.dataset.tono === pedido) sheet.style.setProperty('--dsh', h); }));
 
   // Bloque nuevo, creado una vez: valoración, panel de compra y fila de datos
   let caja = document.getElementById('ds-tienda');
@@ -521,7 +540,7 @@ function renderFeaturedEntry(container, item) {
         Entrada del autor
       </div>
       <div class="ds-featured-card">
-        <img src="${img}" alt="${title}"
+        <img src="${typeof cldOpt === 'function' ? cldOpt(img, 'c_limit,w_320,q_auto,f_auto') : img}" alt="${title}" loading="lazy" decoding="async"
              onerror="this.onerror=null;this.src=window.UG_PH">
         <div class="ds-featured-info">
           <div class="ds-featured-cat">${catLabel(cat)}</div>
@@ -591,8 +610,10 @@ function ugCarruselFicha(medias) {
   const pista = document.createElement('div'); pista.id = 'ds-car'; pista.className = 'ds-car';
   pista.innerHTML = medias.map((m, i) => {
     if (isYouTubeUrl(m)) return `<div class="ds-slide" data-yt="${escH(getYouTubeId(m))}"><img src="${escH(getYouTubeThumbnail(m))}" alt="Video ${i + 1} de ${n}"><button type="button" class="ds-car-play" aria-label="Reproducir video"><ion-icon name="play"></ion-icon></button></div>`;
-    if (ugEsVideoArchivo(m)) { const p = ugVideoThumb(m); return `<div class="ds-slide"><video src="${escH(ugVideoSrc(m))}"${p ? ` poster="${escH(p)}"` : ''} muted loop playsinline preload="metadata"></video></div>`; }
-    return `<div class="ds-slide"><img src="${escH(cldOpt(m, 'c_limit,w_1280,q_auto,f_auto'))}" alt="Imagen ${i + 1} de ${n}"${i ? ' loading="lazy"' : ''} onerror="this.onerror=null;this.src=window.UG_PH"></div>`;
+    // Videos: solo el póster hasta que su diapositiva se muestra (antes se pedían todos a la vez)
+    if (ugEsVideoArchivo(m)) { const p = ugVideoThumb(m); return `<div class="ds-slide"><video src="${escH(ugVideoSrc(m))}"${p ? ` poster="${escH(p)}"` : ''} muted loop playsinline preload="none"></video></div>`; }
+    const misma = window.R2?.urlPortada?.(m);
+    return `<div class="ds-slide"><img src="${escH(misma || cldOpt(m, 'c_limit,w_800,q_auto,f_auto'))}"${misma ? '' : cldSrcset(m, UG_SS_FICHA, UG_SIZES_FICHA)} alt="Imagen ${i + 1} de ${n}" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=window.UG_PH"></div>`;
   }).join('');
   const puntos = document.createElement('div'); puntos.id = 'ds-car-dots'; puntos.className = 'ds-car-dots';
   puntos.innerHTML = medias.map((_, i) => `<button type="button" aria-label="Ver ${i + 1} de ${n}"${i ? '' : ' class="on"'}></button>`).join('');
@@ -603,7 +624,9 @@ function ugCarruselFicha(medias) {
   let actual = -1;
   const mostrar = () => {
     const paso = slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : (pista.clientWidth || 1);
-    const k = Math.min(slides.length - 1, Math.round(pista.scrollLeft / (paso || 1)));
+    aplicar(Math.min(slides.length - 1, Math.round(pista.scrollLeft / (paso || 1))));
+  };
+  const aplicar = k => {
     if (k === actual) return; actual = k;
     botones.forEach((b, i) => b.classList.toggle('on', i === k));
     slides.forEach((s, i) => {
@@ -620,7 +643,9 @@ function ugCarruselFicha(medias) {
     s.innerHTML = `<iframe src="https://www.youtube.com/embed/${s.dataset.yt}?autoplay=1&controls=1&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
     sheet.classList.add('ds-media-video');
   });
-  mostrar();
+  // Al abrir siempre se ve la primera diapositiva: se aplica sin medir (y su video, si lo hay, tras la apertura)
+  if (window.R2?.trasApertura) { botones[0]?.classList.add('on'); const it0 = currentItem; window.R2.trasApertura(() => { if (currentItem === it0 && pista.isConnected) aplicar(0); }); }
+  else aplicar(0);
 }
 
 document.getElementById('ds-close').addEventListener('click', closeDetail);

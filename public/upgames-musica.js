@@ -110,8 +110,9 @@
       if (e.target?.closest?.('.ugm')) return;   // el propio control decide
       quitar(); if (!sonando) play();
     };
-    const quitar = () => ['pointerdown', 'keydown', 'touchend'].forEach(ev => removeEventListener(ev, go, true));
-    ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, go, true));
+    // Al soltar (pointerup/touchend también activan el audio): así el primer toque no retrasa la respuesta visual del pulsado
+    const quitar = () => ['pointerup', 'keydown', 'touchend'].forEach(ev => removeEventListener(ev, go, true));
+    ['pointerup', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, go, true));
   }
   function iniciar() {
     if (silencio) { audio.preload = 'none'; pintar(); return; }   // silenciada: no se descarga nada

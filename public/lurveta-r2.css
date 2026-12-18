@@ -268,7 +268,7 @@ body.r2 #detail-sheet.r2-ficha.r2-entrando .sheet-header { animation-delay: .09s
 body.r2 #detail-sheet.r2-ficha.r2-entrando #ds-tienda { animation-delay: .2s; }
 body.r2 #detail-sheet.r2-ficha.r2-entrando :is(.r2-ds-desc-h, #ds-desc, .r2-ds-vermas, .r2-ds-cta) { animation-delay: .26s; }
 body.r2 #detail-sheet.r2-ficha.r2-entrando :is(.sheet-media, #ugrs-resenas) { animation-delay: .32s; }
-body.r2 #detail-sheet.r2-ficha.r2-saliendo :is(.r2-ds-barra, #ds-close, .sheet-header, #ds-tienda, .r2-ds-desc-h, #ds-desc, .r2-ds-vermas, .sheet-media, #ugrs-resenas, .r2-ds-cta) { opacity: 0; transition: opacity .16s ease; }
+body.r2 #detail-sheet.r2-ficha.r2-saliendo :is(.r2-ds-barra, #ds-close, .sheet-header, #ds-tienda, .r2-ds-desc-h, #ds-desc, .r2-ds-vermas, .sheet-media, #ugrs-resenas, .r2-ds-cta) { opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s linear .16s; }   /* ya invisibles: sin pintarlos ni componerlos en cada fotograma del cierre */
 
 @media (min-width: 900px) {
   body.r2 #r2-banner { height: 540px; }
@@ -310,3 +310,9 @@ body.r2 #detail-sheet.r2-ficha.r2-saliendo :is(.r2-ds-barra, #ds-close, .sheet-h
   html[data-tema][data-modo] body.r2.lv-home #app-header:has(.r2-av-sesion) .hdr-actions { gap: 6px; }
   body.r2 #app-header:has(.r2-av-sesion) .r2-avatar { flex-basis: 42px; width: 42px; height: 42px; }
 }
+/* Bloques de la ficha que quedan bajo la vista al abrir: el navegador no los maqueta ni pinta hasta acercarse
+   (mismo aspecto; la apertura solo procesa lo visible) */
+html[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha :is(#ugrs-resenas, #ds-comments-list, #ds-serie, #ds-guia, #ds-featured-entry) { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+/* Mientras dura una transición de la ficha, los degradados animados de los nombres (que se repintan en el hilo
+   principal) esperan quietos unos milisegundos: el hilo queda libre para el recorte de la ficha */
+#detail-sheet:is(.r2-entrando, .r2-saliendo) .ugs-c-color_degradado { animation-play-state: paused; }
