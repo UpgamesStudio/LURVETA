@@ -1,42 +1,85 @@
-# Archivos en Cloudflare R2 (fase F2, en curso)
+# Archivos alojados en Cloudflare R2 (fase F2)
 
-Estado: **solo el adaptador** (`modulos/almacenamiento.js`), probado en local contra el ejemplo de firma oficial de AWS. **Nunca se ha conectado a un bucket real.** No hay rutas ni interfaz de subida todavía, y las subidas están apagadas por defecto.
+## Estado real
+
+| Nivel | Estado |
+|---|---|
+| Implementado | Adaptador R2, modelo y cuotas, API del espacio, cola de revisión del panel admin, vista «Archivos» de Lurveta Business, entrega por `/descargas/:id` |
+| Probado en local | Sí: `npm test` (adaptador sin red, 22 pruebas de dominio con MongoDB en memoria y un doble del almacenamiento, rutas con el servidor real) y `test/real/archivos.js` + `test/real/admin.js` en Chromium |
+| Contra un bucket real | **No. Nunca se ha conectado a Cloudflare.** El motor de subida del navegador solo se ha probado contra un almacenamiento simulado |
+| Staging / producción | No desplegado. Todo apagado por defecto |
+
+Sin las variables y los interruptores de abajo, el sitio se comporta igual que antes: las publicaciones siguen con su enlace externo y la vista «Archivos» explica que el alojamiento aún no está activo.
 
 ## Variables (Railway → servicio del backend)
+
+Los valores se escriben **directamente en Railway**. Nunca en el chat, en el repositorio, en capturas ni en el frontend.
 
 | Variable | Valor |
 |---|---|
 | `R2_ACCOUNT_ID` | ID de la cuenta de Cloudflare |
-| `R2_ACCESS_KEY_ID` | del token de API de R2 |
-| `R2_SECRET_ACCESS_KEY` | del token de API de R2 |
-| `R2_ENDPOINT` | `https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com` |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | del token de API de R2 |
+| `R2_ENDPOINT` | `https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com` (https, sin ruta) |
 | `R2_BUCKET_PRODUCTION` | `lurveta-files-production` |
 | `R2_BUCKET_QUARANTINE` | `lurveta-files-quarantine` |
 | `R2_BUCKET_STAGING` | `lurveta-files-staging` |
-| `STORAGE_UPLOADS_ENABLED` | vacío (apagado). Solo `1` enciende las subidas |
+| `STORAGE_UPLOAD_ENABLED` | vacío = apagado. Solo `1` permite subir |
+| `STORAGE_DOWNLOAD_ENABLED` | vacío = apagado. Solo `1` entrega archivos aprobados |
+| `STORAGE_GLOBAL_LIMIT_BYTES` | tope de todo lo alojado (reservas y cuarentena incluidas). **Sin un valor > 0 no se acepta ninguna subida** |
+| `STORAGE_MAX_FILE_BYTES` | máximo por archivo. Por defecto 2 000 000 000; tope 5 GiB |
+| `STORAGE_SIGNED_URL_TTL_SECONDS` | vida de las URL firmadas. Por defecto 300 (30–3600) |
+| `STORAGE_PART_BYTES` | tamaño de parte. Por defecto 16 MiB (mínimo 5 MiB) |
+| `STORAGE_PREMIUM_GB` | GB mínimos del espacio cuyo propietario tiene Premium. Vacío = no aplica. **Política pendiente de aprobación** |
+| `STORAGE_SCAN_PROVIDER`, `STORAGE_SCAN_ENABLED` | reservadas. Hoy no hay motor conectado; no cambian nada |
 
-Los valores se escriben **directamente en Railway**. Nunca en el chat, en el repositorio, en capturas ni en el frontend.
+Las siete `R2_*` son obligatorias en conjunto. Con `NODE_ENV=production` se usan cuarentena + producción; en cualquier otro entorno **todo** vive en el bucket de staging (prefijos `cuarentena/` y `archivos/`), así una prueba no puede tocar archivos reales.
 
 ## Lista del propietario en Cloudflare
 
-1. Crear los tres buckets con esos nombres. Acceso público **desactivado** en los tres (sin dominio `r2.dev`).
-2. Crear un token de API de R2 con permiso *Object Read & Write* limitado a esos tres buckets. Copiar las dos claves a Railway.
-3. CORS en `lurveta-files-quarantine`: origen `https://lurveta.com`, método `PUT`, cabecera `Content-Type`. Nada más.
-4. Regla de ciclo de vida en cuarentena: borrar objetos a los 7 días (subidas abandonadas o rechazadas).
-5. Alerta de facturación en Cloudflare para R2.
-6. Avisar cuando esté hecho; no enviar las claves.
+1. Crear los tres buckets con esos nombres. Acceso público **desactivado** en los tres: sin dominio `r2.dev` y sin dominio propio conectado.
+2. Token de API de R2 con permiso *Object Read & Write* limitado a esos tres buckets. Copiar las dos claves a Railway.
+3. CORS en `lurveta-files-quarantine` y en `lurveta-files-staging`: origen `https://lurveta.com`, método `PUT`. Nada más (el navegador no lee ninguna cabecera de respuesta ni envía cabeceras propias).
+4. Reglas de ciclo de vida, como red de seguridad (el servidor ya limpia por su cuenta): abortar subidas multiparte incompletas a los 2 días en cuarentena y staging; borrar objetos de cuarentena (y del prefijo `cuarentena/` de staging) a los 30 días.
+5. Alerta de facturación de R2 en Cloudflare, coherente con `STORAGE_GLOBAL_LIMIT_BYTES`.
+6. Avisar cuando esté hecho; **no enviar las claves**.
 
-## Diseño
+## Puesta en marcha (staging primero)
 
-- Subida: el servidor genera la clave del objeto y una URL prefirmada `PUT` (15 min) hacia **cuarentena**. El nombre que manda el usuario nunca forma parte de la clave.
-- Descarga: URL prefirmada `GET` (5 min) del bucket definitivo. Fuera de producción el definitivo es el de **staging**, así las pruebas no pueden tocar archivos reales.
-- Las pruebas no hacen ninguna llamada de red.
+1. Variables `R2_*` en el servicio de staging. Los interruptores siguen vacíos.
+2. `node scripts/r2-prueba.js` con esas variables cargadas: confirma que las credenciales alcanzan los buckets. No lee ni escribe objetos ni imprime secretos.
+3. Definir `STORAGE_GLOBAL_LIMIT_BYTES` y `STORAGE_UPLOAD_ENABLED=1`. Subir un archivo de más de 16 MiB desde Business → Proyectos → Archivos, cortar la red a mitad, recargar y retomar.
+4. Panel admin → Business → Archivos: descargar para revisar, aprobar uno y rechazar otro. Comprobar en Cloudflare que el rechazado desaparece y el aprobado está en `archivos/`.
+5. `STORAGE_DOWNLOAD_ENABLED=1` y descargar desde la ficha de la publicación.
+6. Repetir en producción solo con autorización expresa del propietario. Para volver atrás basta vaciar los dos interruptores: las publicaciones vuelven a su enlace externo y no se pierde nada.
 
-## Lo que falta de F2
+## Cómo funciona
 
-- Modelo `Archivo` y estados (pendiente → cuarentena → limpio / rechazado), rutas de subida/confirmación/descarga, panel de administración e interfaz.
-- Copia de cuarentena al definitivo y borrado (necesitan llamadas firmadas al API, no solo URLs).
-- **Análisis de malware:** no existe proveedor elegido. Sin él ningún archivo debe pasar a «limpio» automáticamente. Decisión del propietario (servicio y coste).
-- Cuotas por plan (2 / 10 / 50 / 200 GB) con reserva atómica: dependen del catálogo de planes de F3; `modulos/businessPlanes.js` ya tiene el mecanismo de reserva para reutilizar.
-- Subida multiparte (hoy un solo `PUT`, máx. 5 GB por archivo).
-- Prueba contra el bucket de staging cuando existan las credenciales.
+**Subida** (permiso `archivos.subir`: propietario, administrador, desarrollador):
+
+1. `POST /business/ws/:ws/archivos` `{ nombre, bytes, tipo?, juegoId?, idem }` reserva la cuota del espacio y el tope global **en la misma transacción** que crea el registro, y abre una subida multiparte en cuarentena. La clave del objeto la genera el servidor (`ws/<espacio>/<archivo>/<aleatorio>`); el nombre del usuario nunca forma parte de ella. Máximo 3 subidas abiertas por espacio.
+2. `POST …/archivos/:arc/partes` `{ partes: [n…] }` devuelve URL firmadas `PUT` de minutos (20 por llamada). El navegador sube directo a R2, 3 partes a la vez, reintenta con espera, vuelve a pedir la firma si caducó y espera a que vuelva la red.
+3. `POST …/archivos/:arc/completar`: el servidor **pregunta a R2 qué partes tiene** (no se fía del navegador), cierra la subida y comprueba el tamaño real. Si no coincide con lo declarado, la aborta y libera la cuota.
+4. `GET …/archivos/:arc` devuelve las partes ya recibidas: así se retoma tras recargar (eligiendo de nuevo el mismo archivo) hasta 24 h.
+
+**Estados:** `subiendo → cuarentena → aprobado | rechazado` · `subiendo → expirado` (24 h) · cualquiera `→ eliminando → eliminado`.
+
+**Revisión** (panel admin, permiso «Sanciones», todo auditado): no hay antimalware conectado, así que **ningún archivo se aprueba solo**. Quien revisa pide un enlace de 5 minutos para descargar el archivo, y aprueba o rechaza con motivo (el espacio lo ve). Aprobar comprueba que el objeto sigue siendo el que se verificó (tamaño y ETag), lo copia a una clave nueva del destino definitivo con la copia condicionada a ese ETag y solo entonces cambia el estado. Rechazar o retirar borra los objetos y libera la cuota.
+
+**Entrega:** `GET /descargas/:id` (la ruta de F1) entrega el archivo alojado cuando la publicación tiene uno aprobado y vigente, el espacio no está suspendido, su propietario es el autor de la publicación y `STORAGE_DOWNLOAD_ENABLED=1`. Redirige a una URL firmada `GET` de minutos, con `Content-Disposition: attachment` y tipo `application/octet-stream` (nunca se sirve como página). En cualquier otro caso la publicación sigue con su enlace externo. La descarga se cuenta igual que antes.
+
+**Cuota:** límite `almacenamientoGb` del plan del espacio (plan base: 2 GB; 1 GB = 1 000 000 000 bytes), editable en panel admin → Business → Planes. Cuenta desde que se reserva hasta que el archivo se elimina, rechaza o expira. Cada 6 h un mantenimiento expira subidas abandonadas, termina borrados pendientes y concilia los contadores.
+
+## Decisiones pendientes del propietario
+
+- **Antimalware:** elegir proveedor y aceptar su coste. Hasta entonces la revisión es humana y la interfaz lo dice así (nunca «analizado» ni «limpio»).
+- **Cuotas por plan** (2 / 10 / 50 / 200 GB): el mecanismo está; los planes de pago y sus precios son de F3 y necesitan aprobación.
+- **`STORAGE_PREMIUM_GB`:** si Premium amplía el alojamiento y cuánto.
+- **Qué pasa al bajar de plan** con más uso que la nueva cuota: hoy no se borra nada y simplemente no se puede subir más.
+- **Tope global** inicial (`STORAGE_GLOBAL_LIMIT_BYTES`) y presupuesto de R2.
+
+## Límites conocidos
+
+- Máximo 5 GiB por archivo (la copia al aprobar es una sola llamada). Más requiere copia multiparte.
+- No se calcula ni verifica SHA-256 del contenido; la integridad se apoya en el tamaño y el ETag de R2.
+- Un archivo alojado se asocia a una publicación existente, que sigue necesitando su enlace externo. Publicaciones **solo** alojadas y el distintivo «Alojado en Lurveta» en la ficha quedan para la siguiente iteración.
+- La descarga alojada es para cualquiera que abra la publicación (igual que el enlace externo); no hay archivos privados ni de pago.

@@ -39,6 +39,7 @@ const Workspace = mongoose.models.BusinessWorkspace || mongoose.model('BusinessW
     uso:       { proyectos: Number, miembros: Number, equipos: Number },
     usoRev:    Number, // generación monotónica del contador; protege de cambios ABA
     usoAt:     Date,   // último cambio de contadores (la reconciliación no los toca si hay altas recientes)
+    usoBytes:  Number, // bytes alojados o reservados en R2 (modulos/archivos.js); compartido por todo el espacio, no por miembro
     transferencia: { a: mongoose.Schema.Types.ObjectId, fecha: Date, expira: Date },   // propuesta de cambio de propietario pendiente
     // Recuperación de una transferencia aceptada: se escribe en el MISMO update que el cambio de dueño (a = nuevo, de = anterior)
     transferenciaLimpieza: { a: mongoose.Schema.Types.ObjectId, de: mongoose.Schema.Types.ObjectId, fecha: Date },
@@ -185,6 +186,7 @@ async function eliminarWorkspace(w, { marcado = false } = {}) {
     if (!marcado) await marcarEliminacion(w);
     await Proyecto.deleteMany({ workspaceId: w._id });
     await require('./businessPlanes').alEliminarEspacio(w._id);
+    await require('./archivos').alEliminarEspacio(w._id);   // dejan de entregarse ya; el mantenimiento borra los objetos de R2
     for (const m of HIJOS) if (mongoose.models[m]) await mongoose.models[m].deleteMany({ workspaceId: w._id });
     await Workspace.deleteOne({ _id: w._id, estado: 'eliminando' });
 }

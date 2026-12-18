@@ -17,6 +17,9 @@
  *   GET|POST equipos · PATCH|DELETE equipos/:eq
  *   POST|DELETE transferencia · GET actividad
  *   GET plan · POST plan/(suscribir|cancelar|reanudar) · GET facturacion
+ *   Archivos alojados en R2 (modulos/archivos.js; contrato en docs/almacenamiento-r2.md):
+ *   GET archivos · POST archivos · GET archivos/:arc · POST archivos/:arc/(partes|completar|cancelar)
+ *   PATCH archivos/:arc · DELETE archivos/:arc
  *
  * Experiencia ≠ capacidades ≠ suscripción ≠ rol admin. La experiencia no autoriza nada; los permisos y límites
  * se resuelven aquí en cada petición. Nada toca saldo, UpCoins, Premium, Academy ni publicaciones. Los planes de pago
@@ -31,6 +34,7 @@ const B = require('../modulos/business');
 const E = require('../modulos/businessEquipos');
 const P = require('../modulos/businessPlanes');
 const StatsItems = require('../modulos/statsItems');
+const Archivos = require('../modulos/archivos');
 
 const MODOS = ['personal', 'business'];
 const VERSION_ONBOARDING = 1;
@@ -182,6 +186,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
             workspace: B.vistaWs(ctx.w), usuario: ctx.u.usuario, rol: ctx.rol, permisos: E.permisosDe(ctx.rol), soloLectura: ctx.w.estado !== 'activo' || ctx.finalizando, finalizando: ctx.finalizando,
             capacidades: ctx.puede('plan.ver') ? capacidades : { plan: capacidades.plan, funciones: capacidades.funciones },
             transferencia, cobros: P.cobrosHabilitados(),
+            almacenamiento: { activo: Archivos.disponibilidad().subidas },   // la interfaz solo anuncia la cuota de archivos si el servicio funciona
             roles: Object.entries(E.ROLES).map(([id, r]) => ({ id, nombre: r.nombre, descripcion: r.descripcion })),
             matriz: Object.entries(E.PERMISOS).map(([id, p]) => ({ id, nombre: p.nombre, roles: p.roles })),
         });
@@ -285,6 +290,21 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         ok(res, { movimientos: await P.historial(ctx.w._id, req.query.antes), cobros: P.cobrosHabilitados() });
     }));
 
+    // ── Archivos alojados (R2). Sin almacenamiento activo, listar y ver la cuota funcionan; subir responde 503 con el motivo.
+    const arc = `${ws}/archivos`;
+    app.get(arc, ...base, enWs('archivos', async (req, res, ctx) => ok(res, { ...(await Archivos.listar(ctx, req.query)), almacenamiento: await Archivos.resumen(ctx) })));
+    app.post(arc, ...base, enWs('archivo-subir', async (req, res, ctx) => {
+        const b = req.body || {};
+        const a = await Archivos.iniciar(ctx, { nombre: b.nombre, bytes: b.bytes, tipo: b.tipo, juegoId: b.juegoId, idem: b.idem });
+        res.status(201); ok(res, { archivo: Archivos.vista(a) });
+    }));
+    app.get(`${arc}/:arc`, ...base, enWs('archivo', async (req, res, ctx) => ok(res, await Archivos.progreso(ctx, req.params.arc))));
+    app.post(`${arc}/:arc/partes`, ...base, enWs('archivo-partes', async (req, res, ctx) => ok(res, await Archivos.urlsPartes(ctx, req.params.arc, req.body?.partes))));
+    app.post(`${arc}/:arc/completar`, ...base, enWs('archivo-completar', async (req, res, ctx) => ok(res, { archivo: Archivos.vista(await Archivos.completar(ctx, req.params.arc)) })));
+    app.post(`${arc}/:arc/cancelar`, ...base, enWs('archivo-cancelar', async (req, res, ctx) => ok(res, { archivo: Archivos.vista(await Archivos.cancelar(ctx, req.params.arc)) })));
+    app.patch(`${arc}/:arc`, ...base, enWs('archivo-asignar', async (req, res, ctx) => ok(res, { archivo: Archivos.vista(await Archivos.asignar(ctx, req.params.arc, req.body?.juegoId ?? null)) })));
+    app.delete(`${arc}/:arc`, ...base, enWs('archivo-eliminar', async (req, res, ctx) => ok(res, await Archivos.eliminar(ctx, req.params.arc))));
+
     // ── Panel admin: permisos (rutas/adminPanel.js → /admin/business) y auditoría automática en verificarAdmin.
     // No dependen de la bandera: los espacios existentes se pueden revisar aunque la función esté apagada.
     if (verificarAdmin) {
@@ -318,16 +338,40 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         app.post('/admin/business/facturacion-retenida', verificarAdmin, adm('retenidos', async (req, res) => ok(res, { movimientos: await P.retenidos(req.body?.antes), plazoDias: P.diasRetencion() })));
         app.get('/admin/business/planes', verificarAdmin, adm('planes', async (req, res) => ok(res, { planes: await P.listarPlanes({ admin: true }), cobros: P.cobrosHabilitados(), funciones: P.FUNCIONES })));
         app.post('/admin/business/planes', verificarAdmin, adm('crear-plan', async (req, res) => { res.status(201); ok(res, { plan: P.vistaPlan(await P.crearPlan(req.body || {}, quien(req)), { admin: true }) }); }));
+        // Archivos alojados: ver = quien ve espacios; aprobar, rechazar y retirar = moderación (no finanzas)
+        app.get('/admin/business/archivos/estado', verificarAdmin, adm('archivos-estado', async (req, res) => ok(res, await Archivos.estadoAdmin())));
+        app.get('/admin/business/archivos', verificarAdmin, adm('archivos', async (req, res) => ok(res, await Archivos.listarAdmin(req.query))));
+        app.post('/admin/business/archivos/:arc/aprobar', verificarAdmin, adm('archivo-aprobar', async (req, res) => {
+            const a = await Archivos.aprobar(req.params.arc, { admin: quien(req) });
+            logger.info(`[archivos] ${a._id} aprobado por @${quien(req)}`);
+            ok(res, { archivo: Archivos.vista(a, { admin: true }) });
+        }));
+        // POST (no GET): exige el permiso «Sanciones» y queda en la auditoría quién descargó qué
+        app.post('/admin/business/archivos/:arc/muestra', verificarAdmin, adm('archivo-muestra', async (req, res) => {
+            res.set('Cache-Control', 'no-store');
+            ok(res, await Archivos.muestraAdmin(req.params.arc));
+        }));
+        app.post('/admin/business/archivos/:arc/rechazar', verificarAdmin, adm('archivo-rechazar', async (req, res) => {
+            const a = await Archivos.rechazar(req.params.arc, { admin: quien(req), motivo: req.body?.motivo });
+            logger.info(`[archivos] ${a._id} rechazado o retirado por @${quien(req)}`);
+            ok(res, { archivo: Archivos.vista(a, { admin: true }) });
+        }));
         app.patch('/admin/business/planes/:plan', verificarAdmin, adm('editar-plan', async (req, res) => ok(res, { plan: P.vistaPlan(await P.editarPlan(req.params.plan, req.body || {}, quien(req)), { admin: true }) })));
     }
 
-    for (const M of [B.Workspace, B.Proyecto, E.Miembro, E.Equipo, E.Actividad, P.Plan, P.Suscripcion, P.Movimiento])
+    for (const M of [B.Workspace, B.Proyecto, E.Miembro, E.Equipo, E.Actividad, P.Plan, P.Suscripcion, P.Movimiento, Archivos.Archivo, Archivos.Uso])
         M.init().catch(e => logger.warn(`[business] índices ${M.modelName}: ${e.message}`));
     P.asegurarBase().catch(e => logger.warn(`[business] plan base: ${e.message}`));
+    Archivos.asegurarUso().catch(e => logger.warn(`[archivos] contador global: ${e.message}`));
+    {   // Estado del almacenamiento al arrancar, sin secretos. Si falta algo, solo R2 queda apagado: el resto sigue igual.
+        const al = require('../modulos/almacenamiento').config();
+        if (al.configurado) logger.info(`[archivos] R2 configurado (${al.produccion ? 'producción' : 'staging'}) · subidas ${al.subidas && al.limiteGlobal ? 'activas' : 'apagadas'} · descargas ${al.descargas ? 'activas' : 'apagadas'}`);
+        else if (al.faltan.length < require('../modulos/almacenamiento').VARIABLES.length) logger.warn(`[archivos] R2 a medio configurar: ${al.faltan.length ? 'faltan ' + al.faltan.join(', ') : 'R2_ENDPOINT no es una URL https válida'}. El alojamiento de archivos queda apagado.`);
+    }
     // Ciclo de vida: eliminaciones interrumpidas, huérfanos, contadores, invitaciones vencidas y vencimientos de plan
     const rec = async () => {
         try {
-            const n = await B.reconciliar(Usuario) + await E.reconciliar(Usuario) + await P.procesarVencimientos() + await P.volcarPendientes();
+            const n = await B.reconciliar(Usuario) + await E.reconciliar(Usuario) + await P.procesarVencimientos() + await P.volcarPendientes() + await Archivos.mantenimiento();
             if (n) logger.info(`[business] reconciliación: ${n} cambio(s)`);
         } catch (e) { logger.warn(`[business] reconciliación: ${e.message}`); }
     };

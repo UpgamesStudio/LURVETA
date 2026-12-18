@@ -60,6 +60,8 @@ jobs:
         run: node test/real/business.js
       - name: Lurveta Business · Fase C en el navegador (respuestas cruzadas, sesión, paginación, Blogs/Live y service worker)
         run: node test/real/businessFaseC.js
+      - name: Lurveta Business · Archivos alojados (vista real con el servicio apagado; motor de subida con almacenamiento simulado)
+        run: node test/real/archivos.js
       - name: Lurveta Business · pago de plan con Mercado Pago (servidor real, checkout común, SDK simulado, sin cobros)
         run: node test/real/checkout-business.js
       - name: Shield H01 · sesión web en cookie HttpOnly (bandera encendida y apagada, CSRF, revocación)

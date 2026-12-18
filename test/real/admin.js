@@ -319,6 +319,33 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       C.prueba(rol + ': solo tesorería ve retiros', (await equipo('GET', '/admin/finanzas/solicitudes-pendientes')) === (rol === 'tesorero' ? 200 : 403));
     }
 
+    C.seccion('Business · cola de revisión de archivos alojados (servidor real, almacenamiento sin configurar)');
+    {
+      const arc = 'arc_' + 'a'.repeat(24);
+      await db.collection('archivos').insertOne({ _id: arc, workspaceId: 'ws_' + 'b'.repeat(24), creadoPor: 'ana', nombre: '<img src=x onerror=alert(1)>.zip', bytes: 1234567, tipo: 'application/zip', estado: 'cuarentena', cuenta: true, clave: 'ws/x/' + arc, rev: 0, createdAt: ahora, updatedAt: ahora });
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+      await ctx.route(u => ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(u.hostname), x => x.abort());
+      const p = await ctx.newPage(); p.on('pageerror', e => errores.push(`archivos: ${e.message}`));
+      const dialogos = []; p.on('dialog', d => { dialogos.push(d.message()); d.accept(d.type() === 'prompt' ? 'Instalador no declarado' : undefined); });
+      await p.goto(`${web.url}/admin/index.html?api=${encodeURIComponent(A)}`, { waitUntil: 'domcontentloaded' });
+      await p.evaluate(() => togglePin()); await p.fill('#lgPin', PIN); await p.click('#lgBtn');
+      await p.waitForSelector('#app.on', { timeout: 15000 }).catch(() => {}); await espera(2000);
+      await p.evaluate(() => { document.getElementById('turno').hidden = true; document.getElementById('app').inert = false; go('business'); });
+      await p.click('#v-business [data-tab="archivos"]'); await p.waitForSelector('#bzAL tr', { timeout: 8000 }).catch(() => {});
+      const v = await p.evaluate(() => ({ t: document.querySelector('#v-business').innerText, img: !!document.querySelector('#bzAL img'), botones: [...document.querySelectorAll('#bzAL [data-a]')].map(x => x.textContent), ancho: document.documentElement.scrollWidth <= innerWidth + 1 }));
+      C.prueba('dice que el almacenamiento está sin configurar y qué variables faltan (solo nombres)', /Sin configurar/.test(v.t) && /R2_ACCESS_KEY_ID/.test(v.t) && /Apagadas/.test(v.t), v.t.slice(0, 400));
+      C.prueba('avisa de que no hay antimalware conectado y de que aprobar es decisión humana', /No hay ningún motor antimalware/.test(v.t));
+      C.prueba('el archivo en revisión aparece con su tamaño y su nombre como texto (sin inyectar HTML)', /1\.2 MB/.test(v.t) && /<img src=x/.test(v.t) && !v.img);
+      C.prueba('ofrece descargar para revisar, aprobar y rechazar', JSON.stringify(v.botones) === JSON.stringify(['Descargar para revisar', 'Aprobar', 'Rechazar']), JSON.stringify(v.botones));
+      C.prueba('sin desbordamiento horizontal a 390 px', v.ancho);
+      await p.click('#bzAL [data-a="aprobar"]'); await espera(900);
+      C.prueba('sin almacenamiento no se puede aprobar: sigue en cuarentena', dialogos.some(d => /Aprobar/.test(d)) && (await db.collection('archivos').findOne({ _id: arc })).estado === 'cuarentena');
+      await p.click('#bzAL [data-a="rechazar"]'); await espera(1200);
+      const fin = await db.collection('archivos').findOne({ _id: arc });
+      C.prueba('rechazar pide motivo, lo guarda con quién y cuándo, y sale de la cola', fin.estado === 'rechazado' && fin.revision?.motivo === 'Instalador no declarado' && !!fin.revision?.por && /Nada en «En revisión»/.test(await p.evaluate(() => document.querySelector('#bzAL').innerText)), JSON.stringify(fin.revision));
+      await ctx.close();
+    }
+
     C.seccion('Turno: un error del servidor no es «Todo al día»');
     {
       const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });

@@ -2,7 +2,8 @@
    Lurveta Business · Panel (public/business.html)
    Solo datos reales del servidor (rutas/business.js):
      /business/me · /business/invitaciones · /business/ws/:ws/(resumen|proyectos|analitica|miembros|equipos|
-     actividad|plan|facturacion|publicaciones|transferencia)
+     actividad|plan|facturacion|publicaciones|transferencia|archivos)
+   La vista «Archivos» (alojamiento en Lurveta) vive en lurveta-archivos.js y se descarga solo al abrirla.
    Navegación: cinco destinos a un toque (Inicio · Servicios · Proyectos · Planes · Ajustes), barra lateral en
    escritorio y barra inferior en móvil (el mismo <nav>). Equipo y Analítica viven junto a Proyectos, e Historial
    junto a Ajustes, como pestañas de contexto; cada vista tiene su #hash (el botón Atrás funciona).
@@ -26,14 +27,15 @@
   const ACTIVIDADES = { '': 'Prefiero no decirlo', creador: 'Creador', desarrollador: 'Desarrollador', startup: 'Startup', empresa: 'Empresa' };
   // Destinos principales: [vista, rótulo, icono]. SUB: pestañas de contexto de un destino. PADRE: destino de cada vista.
   const NAV = [['resumen', 'Inicio', 'inicio'], ['servicios', 'Servicios', 'servicios'], ['proyectos', 'Proyectos', 'proyectos'], ['plan', 'Planes', 'plan'], ['espacio', 'Ajustes', 'config']];
-  const SUB = { proyectos: [['proyectos', 'Proyectos'], ['equipo', 'Equipo'], ['analitica', 'Analítica']], espacio: [['espacio', 'Espacio'], ['actividad', 'Historial']] };
-  const PADRE = { equipo: 'proyectos', analitica: 'proyectos', actividad: 'espacio', seguridad: 'servicios' };
-  const PERMISO = { plan: 'plan.ver', equipo: 'miembros.ver', analitica: 'analitica.ver', actividad: 'actividad.ver' };
+  const SUB = { proyectos: [['proyectos', 'Proyectos'], ['archivos', 'Archivos'], ['equipo', 'Equipo'], ['analitica', 'Analítica']], espacio: [['espacio', 'Espacio'], ['actividad', 'Historial']] };
+  const PADRE = { archivos: 'proyectos', equipo: 'proyectos', analitica: 'proyectos', actividad: 'espacio', seguridad: 'servicios' };
+  const PERMISO = { archivos: 'archivos.ver', plan: 'plan.ver', equipo: 'miembros.ver', analitica: 'analitica.ver', actividad: 'actividad.ver' };
   // Título y propósito de cada vista (Inicio y las fichas de servicio pintan su propia cabecera)
   const PAGINAS = {
     resumen: null, seguridad: null,
     servicios: ['Servicios', 'Todo lo que puedes usar en Lurveta Business, qué resuelve cada servicio y lo que viene.'],
     proyectos: ['Proyectos', 'Agrupa tus publicaciones y mira cómo rinden juntas.'],
+    archivos: ['Archivos', 'Los archivos de tus publicaciones alojados en Lurveta: cuota, estado de revisión y versiones.'],
     equipo: ['Equipo', 'Las personas con acceso a este espacio, sus roles y sus equipos.'],
     analitica: ['Analítica', 'Vistas, descargas e ingresos de las publicaciones del espacio.'],
     plan: ['Planes y facturación', 'Tu plan, lo que incluye, lo que pagas y tus movimientos.'],
@@ -66,6 +68,7 @@
     'miembro.rechazar': 'rechazó la invitación', 'miembro.rol': 'cambió el rol de', 'miembro.revocar': 'quitó el acceso a', 'miembro.cancelar_invitacion': 'canceló la invitación de',
     'miembro.salir': 'salió del espacio', 'equipo.crear': 'creó el equipo', 'equipo.editar': 'editó el equipo', 'equipo.eliminar': 'eliminó el equipo',
     'propiedad.proponer': 'propuso transferir la propiedad a', 'propiedad.cancelar': 'canceló la transferencia de propiedad', 'propiedad.aceptar': 'aceptó la propiedad del espacio',
+    'archivo.subir': 'empezó a subir el archivo', 'archivo.eliminar': 'eliminó el archivo',
     'propiedad.rechazar': 'rechazó la propiedad del espacio', 'plan.suscribir': 'cambió el plan a', 'plan.cancelar': 'canceló la renovación del plan', 'plan.reanudar': 'reanudó el plan',
   };
   const MOVIMIENTOS = { alta: 'Alta', cambio: 'Cambio de plan', renovacion: 'Renovación', cancelacion: 'Cancelación', reanudacion: 'Reanudación', vencimiento: 'Vencimiento', asignacion: 'Asignado por Lurveta', revocacion: 'Retirado por Lurveta', reembolso: 'Reembolso' };
@@ -279,6 +282,7 @@
     const grupo = (SUB[padre] || []).filter(([id]) => accesible(id));
     sub.hidden = grupo.length < 2;
     sub.replaceChildren(...grupo.map(([id, t]) => h('button', { type: 'button', 'data-sec': id, 'aria-current': id === sec ? 'page' : null }, t)));
+    const act = sub.querySelector('[aria-current]'); if (act) sub.scrollLeft = act.offsetLeft - sub.offsetLeft - 8;   // tira desplazable en pantallas estrechas
     const cab = PAGINAS[sec];
     pag.hidden = !cab;
     if (cab) { document.getElementById('lvp-titulo').textContent = cab[0]; document.getElementById('lvp-desc').textContent = cab[1]; }
@@ -286,7 +290,7 @@
     try { if (location.hash !== '#' + sec) history.replaceState(null, '', '#' + sec); } catch (_) {}
     if (cambia) window.scrollTo(0, 0);
     main.removeAttribute('aria-busy');
-    const vistas = { resumen, servicios, proyectos, analitica, equipo, plan, actividad, espacio };
+    const vistas = { resumen, servicios, proyectos, archivos, analitica, equipo, plan, actividad, espacio };
     (Object.hasOwn(vistas, sec) ? vistas[sec] : () => fichaServicio(servicioDe(sec)))();
   }
   /** Ir a una vista dejando huella en el historial: Atrás vuelve a la vista anterior, no sale del panel. */
@@ -306,6 +310,20 @@
     ctx.finalizando ? h('div', { class: 'lvp-aviso lvp-info', role: 'status' }, 'Estamos terminando la transferencia de propiedad. Puedes consultar el espacio; los cambios se habilitan en unos segundos. ', reintentar(cargarCtx))
       : ctx.soloLectura ? aviso(ctx.workspace.estado === 'desactivado' ? 'Este espacio está en pausa: puedes consultarlo, pero no hacer cambios.' : 'Este espacio no está activo.', 'info') : null,
     transferenciaPendiente()];
+
+  // Archivos alojados: el módulo (y su motor de subida) se descarga la primera vez que se abre la vista, no antes
+  let moduloArchivos = null;
+  function archivos() {
+    const vigente = turno();
+    pintar(cargando('Cargando archivos…'));
+    moduloArchivos = moduloArchivos || new Promise((ok, no) => {
+      const s = h('script', { src: '/public/lurveta-archivos.js?v=2' });
+      s.onload = ok; s.onerror = () => { moduloArchivos = null; s.remove(); no(); };
+      document.head.append(s);
+    });
+    moduloArchivos.then(() => vigente() && window.LurvetaArchivos.vista({ LB, h, api, pedir, W, puede, escribe, pintar, cabecera, tarjeta, aviso, cargando, reintentar, accion, turno, fechaHora }),
+      () => vigente() && pintar(tarjeta('Archivos', aviso('No se pudo cargar esta vista. Revisa tu conexión.', 'error'), reintentar(archivos))));
+  }
 
   /** Analítica del espacio para un periodo (null = el predeterminado del plan). Caché por espacio y periodo (hallazgo 07). */
   async function cargarStats(dias) {
@@ -841,6 +859,8 @@
     const fichaPlan = p => { const mio = p.id === c.plan.id; return h('div', { class: 'lvp-plan' + (mio ? ' lvp-plan-mio' : ''), 'data-plan': p.id },
       h('h3', null, p.nombre, mio && h('span', { class: 'lvp-chip lvp-ok' }, 'Tu plan')), h('p', { class: 'lvp-plan-precio' }, precioTxt(p)), p.descripcion && h('p', { class: 'lvp-tenue' }, p.descripcion),
       h('ul', { class: 'lvp-incluye' }, si(true, `${nf.format(p.limites.proyectos)} proyectos`), si(true, `${nf.format(p.limites.miembros)} miembros`), si(true, `${nf.format(p.limites.equipos)} equipos`), si(true, `Analítica de hasta ${p.limites.analiticaDias} días`),
+        // La cuota de alojamiento solo se anuncia cuando el servicio está realmente activo
+        ctx.almacenamiento && ctx.almacenamiento.activo && si(p.limites.almacenamientoGb > 0, `${nf.format(p.limites.almacenamientoGb)} GB de archivos alojados`),
         Object.entries(funciones).map(([k, n]) => si(p.funciones[k], n))),
       mio ? null
         : p.precio && !rp.d.cobros ? h('p', { class: 'lvp-tenue' }, 'Los planes de pago aún no están disponibles. No se cobra nada.')

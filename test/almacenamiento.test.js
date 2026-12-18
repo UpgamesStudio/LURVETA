@@ -1,26 +1,60 @@
-// Adaptador de R2: firma SigV4 contra el ejemplo oficial de AWS, y que nada se active sin configuración completa.
+// Adaptador de R2: configuración (nada se enciende solo), separación de entornos y URLs firmadas generadas sin red.
 'use strict';
 const assert = require('assert');
 const A = require('../modulos/almacenamiento');
 
-// Ejemplo de la documentación de AWS («Authenticating Requests: Using Query Parameters»).
-const u = A.prefirmar({ metodo: 'GET', host: 'examplebucket.s3.amazonaws.com', ruta: '/test.txt', region: 'us-east-1',
-    accessKeyId: 'AKIAIOSFODNN7EXAMPLE', secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', expira: 86400, ahora: new Date('2013-05-24T00:00:00Z') });
-assert.ok(u.endsWith('X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404'), u);
+(async () => {
+    const env = { R2_ACCOUNT_ID: 'cuenta', R2_ACCESS_KEY_ID: 'AKIDPRUEBA', R2_SECRET_ACCESS_KEY: 'secreto-de-prueba-no-real', R2_ENDPOINT: 'https://cuenta.r2.cloudflarestorage.com',
+        R2_BUCKET_PRODUCTION: 'lurveta-files-production', R2_BUCKET_QUARANTINE: 'lurveta-files-quarantine', R2_BUCKET_STAGING: 'lurveta-files-staging' };
 
-assert.deepStrictEqual(A.estado({}), { configurado: false, faltan: A.VARIABLES, subidas: false });
-assert.throws(() => A.crear({}), /faltan/);
+    // Sin configuración: todo apagado y sin lanzar al consultar el estado
+    const vacio = A.config({});
+    assert.deepStrictEqual([vacio.configurado, vacio.subidas, vacio.descargas, vacio.faltan], [false, false, false, A.VARIABLES]);
+    assert.throws(() => A.crear({}), /faltan/);
+    // Configurado no basta: cada interruptor exige '1' explícito, y sin tope global no hay cifra por defecto
+    const c = A.config(env);
+    assert.deepStrictEqual([c.configurado, c.subidas, c.descargas, c.limiteGlobal], [true, false, false, 0]);
+    assert.strictEqual(A.config({ ...env, STORAGE_UPLOAD_ENABLED: 'true' }).subidas, false, "solo '1' enciende");
+    assert.strictEqual(A.config({ ...env, STORAGE_UPLOAD_ENABLED: '1', STORAGE_DOWNLOAD_ENABLED: '1' }).subidas, true);
+    assert.strictEqual(A.config({ ...env, STORAGE_UPLOAD_ENABLED: '1', R2_BUCKET_STAGING: ' ' }).subidas, false, 'falta una variable → apagado');
+    for (const malo of ['http://cuenta.r2.cloudflarestorage.com', 'no-es-url', 'https://u:p@x.test', 'https://x.test/ruta'])
+        assert.strictEqual(A.config({ ...env, R2_ENDPOINT: malo }).configurado, false, malo);
+    // El análisis nunca figura como activo: no hay motor conectado aunque se pida por variable
+    assert.strictEqual(A.config({ ...env, STORAGE_SCAN_ENABLED: '1', STORAGE_SCAN_PROVIDER: 'clamav' }).analisis.activo, false);
+    // Valores fuera de rango no se aceptan: se usa el valor seguro por defecto
+    assert.strictEqual(A.config({ ...env, STORAGE_SIGNED_URL_TTL_SECONDS: '999999' }).ttl, 300);
+    assert.strictEqual(A.config({ ...env, STORAGE_MAX_FILE_BYTES: String(50 * A.GB) }).maxArchivo, 2 * A.GB, 'por encima de lo que se puede copiar en una llamada no se admite');
+    assert.strictEqual(A.config({ ...env, STORAGE_PART_BYTES: '1024' }).parte, 16 * A.MIB);
+    console.log('  ✓ configuración: apagado por defecto, interruptores explícitos, rangos seguros');
 
-const env = { R2_ACCOUNT_ID: 'cuenta', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'secreto-de-prueba', R2_ENDPOINT: 'https://cuenta.r2.cloudflarestorage.com',
-    R2_BUCKET_PRODUCTION: 'prod', R2_BUCKET_QUARANTINE: 'cuarentena', R2_BUCKET_STAGING: 'staging' };
-assert.strictEqual(A.estado(env).subidas, false, 'configurado no basta: las subidas se encienden aparte');
-const s = A.crear(env);
-assert.throws(() => s.urlSubida('u/1/a.zip'), /desactivadas/);
-assert.ok(s.urlDescarga('u/1/a.zip').startsWith('https://cuenta.r2.cloudflarestorage.com/staging/u/1/a.zip?'), 'fuera de producción nunca el bucket real');
-assert.ok(!s.urlDescarga('u/1/a.zip').includes('secreto-de-prueba'));
-for (const mala of ['../x', '/x', 'a/../b', 'A B', '']) assert.throws(() => s.urlDescarga(mala), /no válida/, mala);
+    // Fuera de producción nunca se nombran los buckets reales
+    const st = A.config(env).buckets;
+    assert.deepStrictEqual([st.cuarentena, st.definitivo, st.prefijos], ['lurveta-files-staging', 'lurveta-files-staging', { cuarentena: 'cuarentena/', definitivo: 'archivos/' }]);
+    const pr = A.config({ ...env, NODE_ENV: 'production' }).buckets;
+    assert.deepStrictEqual([pr.cuarentena, pr.definitivo], ['lurveta-files-quarantine', 'lurveta-files-production']);
 
-const on = A.crear({ ...env, STORAGE_UPLOADS_ENABLED: '1', NODE_ENV: 'production' });
-assert.ok(on.urlSubida('u/1/a.zip').includes('/cuarentena/u/1/a.zip?'), 'toda subida entra por cuarentena');
-assert.ok(on.urlDescarga('u/1/a.zip').includes('/prod/u/1/a.zip?'));
-console.log('almacenamiento: OK');
+    // URLs firmadas reales (el SDK firma en local, sin red): bucket y prefijo correctos, vida corta, sin el secreto
+    const s = A.crear(env), clave = 'ws/ws_aaaaaaaaaaaaaaaaaaaaaaaa/arc_bbbbbbbbbbbbbbbbbbbbbbbb/0123abcd';
+    const up = new URL(await s.urlParte(clave, 'SUBIDA1', 3, 120));
+    assert.strictEqual(up.host, 'cuenta.r2.cloudflarestorage.com');
+    assert.strictEqual(up.pathname, `/lurveta-files-staging/cuarentena/${clave}`);
+    assert.deepStrictEqual([up.searchParams.get('partNumber'), up.searchParams.get('uploadId'), up.searchParams.get('X-Amz-Expires')], ['3', 'SUBIDA1', '120']);
+    assert.ok(!/checksum/i.test(up.search), 'sin sumas de comprobación que R2 no admite en URLs firmadas');
+    const down = new URL(await s.urlDescarga(clave, { nombre: 'Mi "juego" ñ/..\\v1.zip', ttl: 60 }));
+    assert.strictEqual(down.pathname, `/lurveta-files-staging/archivos/${clave}`);
+    const cd = down.searchParams.get('response-content-disposition');
+    assert.strictEqual(cd, `attachment; filename="Mi _juego_ __.._v1.zip"; filename*=UTF-8''Mi%20_juego_%20%C3%B1_.._v1.zip`, 'sin comillas, barras ni rutas');
+    assert.strictEqual(down.searchParams.get('response-content-type'), 'application/octet-stream', 'el navegador descarga, no interpreta');
+    assert.strictEqual(down.searchParams.get('X-Amz-Expires'), '60');
+    for (const u of [up, down]) assert.ok(!u.href.includes('secreto-de-prueba'), 'el secreto nunca viaja en la URL');
+    const prod = A.crear({ ...env, NODE_ENV: 'production' });
+    assert.ok((await prod.urlParte(clave, 'S', 1)).includes('/lurveta-files-quarantine/ws/'), 'en producción toda subida entra por cuarentena');
+    assert.ok((await prod.urlDescarga(clave)).includes('/lurveta-files-production/ws/'));
+    for (const mala of ['../x', '/x', 'a//b', 'A B', '', 'a/../b', null, 'x'.repeat(300)]) await assert.rejects(async () => s.urlDescarga(mala), /no válida/, String(mala));
+    console.log('  ✓ URLs firmadas: entorno, bucket, caducidad y nombre de descarga seguros');
+
+    // El doble de pruebas cumple el mismo contrato que el adaptador real
+    const m = A.memoria();
+    assert.deepStrictEqual(Object.keys(s).filter(k => typeof s[k] === 'function').sort(), Object.keys(m).filter(k => typeof m[k] === 'function' && !['_puede', 'subir'].includes(k)).sort());
+    console.log('almacenamiento: OK');
+})().catch(e => { console.error(e); process.exit(1); });
