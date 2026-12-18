@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.12.6';   // Motor de transición tarjeta ↔ ficha: una sola capa compuesta (mismo diseño)
+const CACHE_VERSION = 'upgames-v8.12.7';   // Página puente: publicidad sin bloquear la carga y Cuty con destinos del propio sitio
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -146,7 +146,7 @@ self.addEventListener('fetch', (event) => {
     // Pagos: el SDK de PayPal es dinámico (sesión, riesgo, idioma) → siempre de la red
     if (/(^|\.)(paypal|paypalobjects|mercadopago|mercadolibre|mlstatic|mercadolivre)\.com(\.\w+)?$/i.test(url.hostname)) return;
 
-    if (url.origin === self.location.origin && url.pathname === '/public/cuty-puente.html') return;
+    if (url.origin === self.location.origin && /^\/public\/(cuty-puente|anuncio-aislado)\.html$/.test(url.pathname)) return;
     // Publicidad y acortador: nunca servir scripts/creativos dinámicos obsoletos.
     if (/(^|\.)(accountut\.com|bellnewyork\.org|ardance\.org|cuty\.io|cuttty\.com)$/i.test(url.hostname)) return;
 

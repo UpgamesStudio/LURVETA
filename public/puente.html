@@ -17,7 +17,7 @@
         })(window.UG_ANUNCIOS_DIRECTOS);
     </script>
     <script src="/public/ug-session.js?v=1"></script>
-    <script src="/public/upgames-anuncios-aislados.js?v=5"></script>
+    <script src="/public/upgames-anuncios-aislados.js?v=6"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lurveta | Redirección Segura</title>
@@ -26,12 +26,9 @@
         // cargar anuncios; el enlace directo lo autoriza siempre el servidor.
         window.UG_SIN_ANUNCIOS = (function () { try { var v = String(localStorage.getItem('ug_pase_hasta') || '').split('|'); return !!localStorage.getItem('token') && v[0] === localStorage.getItem('user_admin') && +v[1] > Date.now(); } catch (_) { return false; } })();
         if (window.UG_SIN_ANUNCIOS) document.documentElement.classList.add('ug-sin-anuncios');   // sin anuncios: el botón no se aleja
-        // Se conserva el formato original del proveedor durante el parseo.
-        // El banner síncrono y las barras se insertan después de iniciar el controlador.
-        window.ugAnuncio = function (slot, ancho, alto) {
-            if (window.UG_SIN_ANUNCIOS) return;
-            if (window.UG_ANUNCIOS_DIRECTOS) document.write(ugCodigoAnuncio(slot));
-            else document.currentScript.after(ugMarcoAnuncio(slot, ancho, alto));
+        // Los formatos se piden al llegar a su hueco, sin document.write ni bloquear la página ni el contador.
+        window.ugAnuncio = function (slot) {
+            if (!window.UG_SIN_ANUNCIOS && window.ugMontarAnuncio) ugMontarAnuncio(slot, document.currentScript.parentNode, window.UG_ANUNCIOS_DIRECTOS);
         };
     </script>
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
@@ -121,7 +118,7 @@
     </style>
 <script src="./upgames-errores.js?v=20261202c"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./upgames-neo-paginas.css?v=20261112a">
 <link rel="stylesheet" href="/public/lurveta-one.css?v=3">
 <script src="/public/lurveta-one.js?v=2"></script>
@@ -216,6 +213,9 @@
             const original = new URL(destino);
             if (!/^https?:$/.test(original.protocol) || original.username || original.password) return Promise.reject(Error('Destino inválido'));
             if (original.origin === 'https://cuty.io' || original.origin === 'https://cuttty.com') return Promise.resolve(original.href);
+            // El script oficial (fps.js) nunca reescribe enlaces al dominio donde corre: un destino del propio sitio
+            // esperaba 12 s y quedaba en «Reintentar» para siempre. Va directo, como decide el proveedor.
+            if (original.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, '')) return Promise.resolve(original.href);
             return new Promise((resolve, reject) => {
                 const marco = document.createElement('iframe');
                 marco.hidden = true;
@@ -350,11 +350,16 @@
                 const ytId = url.hostname.endsWith('youtu.be') ? url.pathname.slice(1)
                     : (url.searchParams.get('v') || (url.pathname.match(/\/embed\/([^/]+)/) || [])[1] || '');
                 if (!/^[A-Za-z0-9_-]{6,15}$/.test(ytId)) return;
-                el = document.createElement('iframe');
-                el.loading = 'lazy';
-                el.src = `https://www.youtube.com/embed/${ytId}?autoplay=0&mute=1&loop=1&playlist=${ytId}&controls=1&rel=0`;
-                el.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-                el.allowFullscreen = true;
+                // El reproductor de YouTube pesa más que toda la página: se muestra la miniatura y solo se carga al tocarla.
+                const yt = document.createElement('iframe');
+                yt.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=1&rel=0`;
+                yt.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                yt.allowFullscreen = true;
+                el = document.createElement('button');
+                el.type = 'button'; el.setAttribute('aria-label', 'Reproducir video');
+                el.style.cssText = `display:block;width:100%;height:100%;border:0;padding:0;cursor:pointer;color:#fff;font-size:3rem;text-shadow:0 2px 12px #000;background:#000 url(https://i.ytimg.com/vi/${ytId}/hqdefault.jpg) center/cover`;
+                el.textContent = '▶';
+                el.onclick = () => wrap.replaceChildren(yt);
             } else if (isMp4) {
                 el = document.createElement('video');
                 // Cloudinary convierte al vuelo a MP4 (3gp, mov… no se reproducen en todos los navegadores)
@@ -444,12 +449,17 @@
             try {
                 if (!ticketPuente) await ticketListo;
                 if (!ticketPuente) await pedirTicket();
-                const requestBody = { juegoId, tieneAdBlocker, ticket: ticketPuente, via: viaBlog() };
+                // Sin ningún script de publicidad recibido (bloqueador, DNS o red que no llega al proveedor) no hay
+                // visualización que apuntar: terminar los 30 s no es una impresión.
+                const estadoAnuncios = window.UG_ESTADO_ANUNCIOS || {};   // sin el script de anuncios (bloqueado) no hay estados
+                const sinPublicidad = tieneAdBlocker || (!window.UG_SIN_ANUNCIOS && window.UG_ANUNCIOS_DIRECTOS
+                    && !Object.values(estadoAnuncios).some(e => e === 'descargado' || e === 'renderizado'));
+                const requestBody = { juegoId, tieneAdBlocker: sinPublicidad, ticket: ticketPuente, via: viaBlog(), anuncios: estadoAnuncios };
                 log(`Body de la petición: ${JSON.stringify(requestBody)}`);
                 
                 // ⭐ AVISO VISUAL si hay ad blocker (no bloquea, solo informa)
-                if (tieneAdBlocker) {
-                    showWarning("⚠️ Bloqueador de anuncios detectado. El autor no recibirá comisión por esta descarga.");
+                if (sinPublicidad) {
+                    showWarning("⚠️ La publicidad no cargó (bloqueador de anuncios o red). El autor no recibirá comisión por esta visita.");
                 }
                 
                 const limite = limiteRed();
@@ -530,7 +540,7 @@
                     
                     // ⭐ MOSTRAR MENSAJE SEGÚN EL ESTADO
                     if (data.adBlockerDetectado) {
-                        showWarning("⚠️ Acceso permitido, pero tu bloqueador de anuncios impide que el autor reciba comisión. Considera desactivarlo.");
+                        showWarning("⚠️ Acceso permitido, pero la publicidad no cargó (bloqueador de anuncios o red) y el autor no recibe comisión.");
                         log("Ad Blocker confirmado — descarga no contada para el autor", 'info');
                     } else if (data.limiteAlcanzado) {
                         showWarning("⚠️ " + (data.mensaje || "Ya descargaste este juego 2 veces hoy. Aún puedes acceder al enlace."));
@@ -589,6 +599,11 @@
                     btnEl.innerText = '🚀 Obtener Enlace';
                     errorEl.style.display = 'none';
                     successEl.style.display = 'block';
+                    // Cuty redirige cuty.io → cuttty.com (su página de anuncios). Hay redes que no alcanzan ese dominio:
+                    // se avisa antes de salir, sin impedir el intento (el dominio intermedio lo elige Cuty y puede cambiar).
+                    if (/^https:\/\/cuty\.io\/fps\?/.test(url) && window.ugProveedorResponde) ugProveedorResponde('https://cuttty.com').then(ok => {
+                        if (!ok && intento === preparacionCuty) showWarning('⚠️ Tu conexión no logra abrir cuttty.com, el servidor de Cuty.io por el que pasa el enlace. Si no carga, vuelve atrás y reintenta con otra red o con datos móviles (o revisa tu bloqueador).');
+                    });
                 }).catch(() => {
                     if (intento !== preparacionCuty || !usarCuty) return;
                     showError('No se pudo cargar Cuty.io. Toca Reintentar enlace.');
@@ -806,7 +821,7 @@
         + '<li>Es el <b>puente de seguridad</b>: verifica el enlace y muestra la <b>publicidad que sostiene al creador</b>. Al creador se le paga por visualizaciones de publicidad, no por descargas.</li>'
         + '<li>Espera el contador (30 s) y toca <b>Obtener enlace</b>: se abre el enlace.</li>'
         + '<li>¿Prisa? Con <b>Premium</b> te saltas la espera y los anuncios en todas las publicaciones.</li>'
-        + '<li><b>Verde</b> = enlace listo y anuncio contado · <b>amarillo</b> = límite diario (igual funciona) · <b>rojo</b> = recarga e inténtalo de nuevo.</li></ol>';
+        + '<li><b>Verde</b> = enlace listo (la publicidad queda pendiente de confirmar con el proveedor) · <b>amarillo</b> = límite diario (igual funciona) · <b>rojo</b> = recarga e inténtalo de nuevo.</li></ol>';
     var btn = document.getElementById('btn');
     var ancla = btn && btn.nextElementSibling && btn.nextElementSibling.tagName === 'BR' ? btn.nextElementSibling : btn;
     if (ancla && ancla.parentNode) ancla.parentNode.insertBefore(d, ancla.nextSibling);

@@ -42,7 +42,11 @@ app.post('/economia/validar-descarga', [body('juegoId').isMongoId()], async (req
         const responder = res.json.bind(res);
         res.json = o => responder(o && o.link ? { ...o, acortador } : o);
 
-        logger.info(`Validación de descarga - Juego: ${juegoId}, IP: ${ip}, AdBlocker: ${tieneAdBlocker ? '⚠️ SÍ' : '✅ NO'}`);
+        // Estado que el navegador vio en cada formato (inaccesible, solicitado, descargado, renderizado…). Solo diagnóstico:
+        // no es una impresión confirmada ni cambia lo que se apunta; lo declarado por el cliente no se usa para pagar.
+        const anuncios = req.body.anuncios && typeof req.body.anuncios === 'object'
+            ? Object.entries(req.body.anuncios).slice(0, 6).map(([k, v]) => `${k}=${v}`.replace(/[^\w=-]/g, '').slice(0, 30)).join(',') : 'n/d';
+        logger.info(`Validación de descarga - Juego: ${juegoId}, IP: ${ip}, AdBlocker: ${tieneAdBlocker ? '⚠️ SÍ' : '✅ NO'}, Anuncios: ${anuncios}`);
 
         const juego = await Juego.findById(juegoId);
         if (!juego) return res.status(404).json({ success: false, error: "Juego no encontrado" });

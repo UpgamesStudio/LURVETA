@@ -56,10 +56,14 @@ async function servidor(uri, extra = {}) {
     await p.route('**/*', r => { const u = r.request().url();
       if (sinApi && /\/economia\//.test(u)) return r.abort();
       if (u.startsWith(S.url + '/') || /^(data|blob|about):/.test(u)) return r.continue();
-      externos.push(new URL(u).hostname); return r.abort(); });
+      externos.push(new URL(u).hostname);
+      // La sonda de disponibilidad responde (así la página monta los formatos); los scripts de anuncios se abortan
+      return /\/favicon\.ico\?sonda=1$/.test(u) ? r.fulfill({ status: 204 }) : r.abort(); });
+    // La vista previa local añade una cabecera connect-src que GitHub Pages (producción) no envía y que cortaría la sonda
+    await p.route('**/public/puente.html*', async r => { const res = await r.fetch(); const headers = { ...res.headers() }; delete headers['content-security-policy']; return r.fulfill({ response: res, headers }); });
     await p.goto(`${S.url}/public/puente.html?id=${juego[e]}`, { waitUntil: 'domcontentloaded' });
     await espera(2500);
-    const est = await p.evaluate(() => ({ directos: !!window.UG_ANUNCIOS_DIRECTOS, sin: !!window.UG_SIN_ANUNCIOS, marcos: document.querySelectorAll('iframe[src*="anuncio-aislado"]').length, vertical: document.querySelectorAll('iframe[src*="slot=vertical"]').length, enlace: /descarga-secreta/.test(document.documentElement.innerHTML) }));
+    const est = await p.evaluate(() => ({ directos: !!window.UG_ANUNCIOS_DIRECTOS, sin: !!window.UG_SIN_ANUNCIOS, marcos: document.querySelectorAll('iframe[sandbox][src*="anuncio-aislado"]').length, formatos: Object.keys(window.UG_ESTADO_ANUNCIOS || {}).sort().join(), enPagina: document.querySelectorAll('script[src*="bellnewyork"],script[src*="accountut"]').length, vertical: document.querySelectorAll('iframe[src*="slot=vertical"]').length, enlace: /descarga-secreta/.test(document.documentElement.innerHTML) }));
     const anuncios = externos.filter(h => !/unpkg|fonts\.g|cloudinary|ionic/.test(h));
     return { p, est, anuncios };
   };
@@ -124,7 +128,8 @@ async function servidor(uri, extra = {}) {
     ctx = await ctxNuevo(); ses = await entrar(S, ctx, 'lector');
     C.prueba('la sesión es un token Bearer', /^eyJ/.test(ses.tok || ''));
     v = await abrir(S, ctx, 'bearer');
-    C.prueba('los anuncios van en marcos aislados (el token no queda a su alcance)', !v.est.directos && v.est.marcos > 0, JSON.stringify(v.est));
+    // Aquí los anuncios se abortan: el marco aislado queda vacío y se retira; cuenta lo que se pidió y dónde
+    C.prueba('solo los banners, en marcos aislados: ningún script de anuncios en la página con el token', !v.est.directos && v.est.formatos === 'social,vertical' && v.est.enPagina === 0, JSON.stringify(v.est));
     r = await validar(S, 'bearer', ses.cab);
     C.prueba('no se apunta publicidad (popunder y barra social no se muestran aislados)', r.s === 200 && (await apuntado('bearer')).n === 0, JSON.stringify(r.d).slice(0, 160));
     await ctx.close();

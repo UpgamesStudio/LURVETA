@@ -69,6 +69,8 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     if (api !== null && api.startsWith('/economia/ticket')) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, ticket: 'a.b', esperaMs: 25000 }), headers: cors });
     if (api !== null && api.startsWith('/economia/validar-descarga')) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, link: 'https://www.mediafire.com/file/abc/juego.zip', acortador: true, descargasEfectivas: 1 }), headers: cors });
     if (api !== null) return r.fulfill({ status: 200, contentType: 'application/json', body: '[]', headers: cors });
+    // Sonda de disponibilidad del proveedor: responde, para que la página monte los formatos (sus scripts se abortan abajo)
+    if (/\/favicon\.ico\?sonda=1$/.test(u)) return r.fulfill({ status: 204 });
     return r.abort();   // anuncios y terceros: fuera de la prueba
   });
   return ctx;
@@ -206,13 +208,13 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     const m = await p.evaluate(() => ({ zona: document.querySelector('.ug-zona-boton').getBoundingClientRect().top + scrollY, alto: innerHeight, timer: document.getElementById('timer').textContent,
       orden: [...document.querySelectorAll('.container [data-ug-anuncio]')].map(s => ({ slot: s.dataset.ugAnuncio, y: s.getBoundingClientRect().top + scrollY })) }));
     C.prueba('el botón queda después de los anuncios en su orden visual, sin forzar huecos si no hay creativo', m.orden.length === 2 && m.orden[0].slot === 'social' && m.orden[1].slot === 'vertical' && m.orden[0].y <= m.orden[1].y && m.orden[1].y <= m.zona, JSON.stringify(m));
-    const directo = await p.evaluate(() => ({ scripts: [...document.querySelectorAll('script[src]')].map(s => s.src), marcos: document.querySelectorAll('iframe[src*="anuncio-aislado"]').length,
-      nativo: !!document.getElementById('container-1b0c5611d1dc45f25d288db5d96d347b'), atOptions: window.atOptions && window.atOptions.key }));
+    const directo = await p.evaluate(() => ({ scripts: [...document.querySelectorAll('script[src]')].map(s => s.src), aislados: document.querySelectorAll('iframe[sandbox][src*="anuncio-aislado"]').length, vertical: window.UG_ESTADO_ANUNCIOS.vertical,
+      nativo: !!document.getElementById('container-1b0c5611d1dc45f25d288db5d96d347b') }));
     const cspAnon = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-    C.prueba('sin sesión los anuncios van directo en la página (banner 160×600, nativo, popunder y social bar) y la política deja cargar sus scripts',
-      directo.marcos === 0 && directo.scripts.some(u => u.includes('bellnewyork.org/22/3a2de494')) && directo.scripts.some(u => u.includes('bellnewyork.org/21/1b0c5611'))
+    C.prueba('sin sesión nativo, popunder y social bar van directo en la página, el banner 160×600 en su marco sin aislar (retirado si queda vacío, como aquí), y la política deja cargar sus scripts',
+      directo.aislados === 0 && /^(solicitado|vacio)$/.test(directo.vertical) && directo.scripts.some(u => u.includes('bellnewyork.org/21/1b0c5611'))
         && directo.scripts.some(u => u.includes('accountut.com/1/32204a1a')) && directo.scripts.some(u => u.includes('bellnewyork.org/14/40859ae8'))
-        && directo.nativo && directo.atOptions === '3a2de494b19c1fb87df753f008b4708a' && /script-src[^;]* https:/.test(cspAnon), JSON.stringify(directo));
+        && directo.nativo && /script-src[^;]* https:/.test(cspAnon), JSON.stringify({ ...directo, scripts: directo.scripts.filter(u => !u.startsWith(web.url)) }));
     await espera(2200);
     C.prueba('la cuenta atrás sigue corriendo', (await p.evaluate(() => document.getElementById('timer').textContent)) !== m.timer, m.timer);
     if (CAPT && nombre === 'móvil') await p.screenshot({ path: path.join(CAPT, 'puente-movil.png'), fullPage: true });
@@ -229,10 +231,10 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     const permisos = await p.locator('iframe[src*="anuncio-aislado"]').evaluateAll(ifs => ifs.map(f => [...f.sandbox]));
     const csp = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
     C.prueba('con sesión la publicidad va en marcos con origen aislado y la página no deja cargar scripts externos',
-      permisos.length === 4 && permisos.every(x => x.includes('allow-scripts') && !x.includes('allow-same-origin'))
+      permisos.length === 2 && permisos.every(x => x.includes('allow-scripts') && !x.includes('allow-same-origin'))
         && !/script-src[^;]* https:(\s|;|$)/.test(csp) && !/bellnewyork|accountut/.test(csp), JSON.stringify(permisos));
     C.prueba('los marcos de anuncios no se pintan de blanco y dicen a la red en qué sitio están (solo el origen)',
-      marcos.length === 4 && marcos.every(([cs, rp]) => cs === 'light' && rp === 'origin'), JSON.stringify(marcos));
+      marcos.length === 2 && marcos.every(([cs, rp]) => cs === 'light' && rp === 'origin'), JSON.stringify(marcos));
     const fpsPedido = p.waitForRequest('https://cdn.cuty.io/fps.js', { timeout: 15000 }).catch(() => null);
     await p.clock.runFor(32000);
     await p.waitForFunction(() => getComputedStyle(document.getElementById('success-msg')).display !== 'none', null, { timeout: 15000 });
@@ -243,20 +245,8 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
       destino === 'https://www.mediafire.com/file/abc/juego.zip', salida ? destino : 'no salió hacia cuty.io');
     await ctx.close();
   }
-  {
-    C.seccion('Página puente · destino interno monetizado (Racing)');
-    const ctx = await contexto(b, web, { width: 390, height: 844 });
-    const p = await ctx.newPage();
-    await p.clock.install();
-    await p.route('**/economia/validar-descarga', r => r.fulfill({ json: { success: true, acortador: true, descargaContada: true, link: 'https://lurveta.com/games/racing/index.html' } }));
-    await p.goto(`${web.url}/public/puente.html?id=${'a'.repeat(24)}`, { waitUntil: 'domcontentloaded' });
-    await p.clock.runFor(32000);
-    await p.waitForFunction(() => getComputedStyle(document.getElementById('success-msg')).display !== 'none', null, { timeout: 15000 });
-    const [salida] = await Promise.all([p.waitForRequest(/cuty\.io\/fps\?token=/, { timeout: 8000 }).catch(() => null), p.click('#btn')]);
-    const destino = salida && Buffer.from(new URL(salida.url()).searchParams.get('link').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
-    C.prueba('el destino interno autorizado pasa por Cuty', destino === 'https://lurveta.com/games/racing/index.html', destino || 'no salió hacia cuty.io');
-    await ctx.close();
-  }
+  // El destino interno se prueba con el nombre de host de producción en puente-proveedores.js: en 127.0.0.1 el fps.js
+  // oficial sí reescribe enlaces a lurveta.com y la prueba que había aquí daba por bueno lo que en producción fallaba.
   C.seccion('Página puente · Premium (sin anuncios)');
   const ctx = await contexto(b, web, { width: 390, height: 844 }, { sesion: true, sinAnuncios: true });
   const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`puente premium: ${e.message}`); });

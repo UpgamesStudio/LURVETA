@@ -7,6 +7,8 @@ on:
       - '.github/workflows/diagnostico-monetizacion.yml'
       - 'public/cuty-puente.html'
       - 'public/puente.html'
+      - 'public/upgames-anuncios-aislados.js'
+      - 'public/anuncio-aislado.html'
 permissions:
   contents: read
 jobs:
@@ -50,7 +52,7 @@ jobs:
           echo "::group::Versión pública del puente"
           curl -fsSL --connect-timeout 6 --max-time 12 https://lurveta.com/public/puente.html -o /tmp/puente.html
           if test -s /tmp/puente.html; then
-            grep -E 'upgames-anuncios-aislados.js\?|upgames-cuty.js\?|usarCuty = data.acortador|UGCuty.enlacePuente' /tmp/puente.html || true
+            grep -oE 'upgames-anuncios-aislados.js\?v=[0-9]+|ugMontarAnuncio|usarCuty = data.acortador|cuty-puente.html\?v=[0-9]+' /tmp/puente.html | sort -u || true
           fi
           echo "::endgroup::"
           echo "::group::Script oficial Cuty (solo descarga estática, no ejecución)"
@@ -59,6 +61,18 @@ jobs:
             wc -c /tmp/cuty.js
             python3 -c 'import re; s=open("/tmp/cuty.js").read(); print("Marcadores:", {k: (k in s) for k in ["include_domains","exclude_domains","cuty_token","/fps","DOMContentLoaded","querySelectorAll","addEventListener","href"]}); print("Contexto de integración:"); [print(s[max(0,m.start()-100):m.end()+150]) for m in list(re.finditer(r"include_domains|exclude_domains|/fps|DOMContentLoaded",s))[:8]]'
           fi
+          echo "::endgroup::"
+          echo "::group::Cadena de redirección de Cuty (enlace de prueba a example.com; con cookies, sin abrir el destino)"
+          # cuty.io/fps -> cuty.io/<id> -> cuttty.com/<id>: cuttty.com es el dominio de anuncios del propio Cuty.
+          curl -sS -L --max-redirs 8 -c /tmp/jar -b /tmp/jar --connect-timeout 8 --max-time 25 -o /dev/null -D - \
+            -A 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' -H 'Referer: https://lurveta.com/' \
+            'https://cuty.io/fps?token=8e33fae42bd0348823959f775&link=aHR0cHM6Ly9leGFtcGxlLmNvbS8' | grep -Ei '^(HTTP/|location:)' | cut -c1-90
+          echo "::endgroup::"
+          echo "::group::Sonda de disponibilidad (la misma que usa la página) y DNS público de cada proveedor"
+          for h in accountut.com bellnewyork.org cuttty.com cuty.io ardance.org; do
+            curl -sS -o /dev/null --connect-timeout 6 --max-time 12 -w "$h sonda HTTP %{http_code} en %{time_total}s\n" "https://$h/favicon.ico?sonda=1"
+            curl -sS --max-time 8 "https://dns.google/resolve?name=$h&type=A" | python3 -c 'import json,sys; print("   A:", [a["data"] for a in json.load(sys.stdin).get("Answer", [])])'
+          done
           echo "::endgroup::"
           echo "Estas comprobaciones no certifican fill rate ni impresiones; no se ha abierto ningún destino monetizado."
   fps:
@@ -78,4 +92,4 @@ jobs:
       - name: Verificar navegación con FPS oficial sin visitas publicitarias
         env:
           CUTY_FPS_FIXTURE: /tmp/cuty-oficial.js
-        run: node test/real/navegacion.js
+        run: node test/real/navegacion.js && node test/real/puente-proveedores.js

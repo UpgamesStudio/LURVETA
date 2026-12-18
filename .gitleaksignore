@@ -7,3 +7,5 @@ b7ea54f2217e0aae5a75fc81c24f21739ff231b0:test/real/admin.js:generic-api-key:254
 9e901541620713d6d13b89d7634daefc343c561b:public/biblioteca.html:generic-api-key:2305
 3a57dfd71fdb755cac368074539715bc1e2c2355:public/puente.html:generic-api-key:78
 723ba609dc90288fc5bbb5e4ad7efb4e85176494:public/upgames-anuncios-aislados.js:generic-api-key:3
+# Mismo token de editor de Cuty (público: viaja en cada enlace acortado), ahora en la etiqueta oficial del proveedor
+936cb04c6dd15b5995ce8ec6942af0358bca2e5b:public/cuty-puente.html:generic-api-key:12

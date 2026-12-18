@@ -6,12 +6,17 @@
 <title>Publicidad</title>
 </head>
 <body style="margin:0">
-<script src="/public/upgames-anuncios-aislados.js?v=5"></script>
+<script src="/public/upgames-anuncios-aislados.js?v=6"></script>
 <script>
 (function () {
     const slot = new URLSearchParams(location.search).get('slot');
-    // Solo dentro del marco aislado (origen opaco): nunca con acceso a la sesión de Lurveta.
-    if (self === top || self.origin !== 'null' || !window.UG_ANUNCIOS || !UG_ANUNCIOS[slot]) return;
+    // Solo como marco, y solo sin token de sesión a su alcance: origen opaco (sandbox) o navegador sin token legible.
+    if (self === top || !window.UG_ANUNCIOS || !UG_ANUNCIOS[slot] || !(self.origin === 'null' || ugAnunciosDirectos())) return;
+    const avisar = estado => parent.postMessage({ tipo: 'ug-anuncio', slot, estado }, '*');   // sin datos: solo el estado
+    const hay = () => !!document.body.querySelector('iframe, img, a, ins, video, canvas');
+    new MutationObserver((_, o) => { if (hay()) { o.disconnect(); avisar('renderizado'); } }).observe(document.body, { childList: true, subtree: true });
+    addEventListener('load', () => setTimeout(() => avisar(hay() ? 'renderizado' : 'vacio'), 1500));
+    // Código original del proveedor, escrito durante la carga de este documento (no bloquea la página puente).
     document.write(ugCodigoAnuncio(slot));
 })();
 </script>
