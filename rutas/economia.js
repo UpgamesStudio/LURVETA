@@ -34,6 +34,7 @@ async function contarApertura(req, juego) {
 
 /** Destino de la descarga de una publicación aprobada → { url, dominio, contada } | null. Los videos no se descargan (su enlace ES el video). */
 async function abrirDescarga(req, juegoId) {
+    if (typeof juegoId !== 'string' || !/^[a-f0-9]{24}$/i.test(juegoId)) return null;   // nunca un objeto del cuerpo en la consulta
     const juego = await Juego.findById(juegoId).select('link status title image usuario category').lean();
     const d = juego && juego.status === 'aprobado' && juego.category !== 'Video' ? Descargas.destino(juego.link) : null;
     // Si la métrica falla, la descarga gratuita autorizada no se bloquea

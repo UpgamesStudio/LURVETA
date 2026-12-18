@@ -52,7 +52,7 @@ test('nadie enlaza a puente.html; el archivo es solo un redirector a la ficha po
     const con = activos.filter(f => f !== 'public/puente.html' && /puente\.html/.test(leer(f)));
     assert.deepStrictEqual(con, [], `enlaces a puente.html en: ${con.join(', ')}`);
     const p = leer('public/puente.html');
-    assert.ok(p.length < 1500 && !/src=|<iframe|setTimeout|setInterval|fetch\(|\.get\('(?!id')|https?:/i.test(p.replace(/<title>.*?<\/title>|<!--[\s\S]*?-->/g, '')), 'sin recursos externos, temporizadores ni parámetros de destino');
+    assert.ok(p.length < 1500 && !/src=|<iframe|setTimeout|setInterval|fetch\(|\.get\('(?!id')|https?:/i.test(p.replace(/<title>.*?<\/title>/, '')), 'sin recursos externos, temporizadores ni parámetros de destino');
     assert.ok(p.includes("/^[a-f0-9]{24}$/i.test(id) ? '/?id=' + id.toLowerCase() : '/'"), 'solo acepta un id de 24 hex y solo navega dentro de lurveta.com');
 });
 test('el service worker no precachea el puente ni scripts de anuncios, y el botón de la ficha va a /descargas/', () => {
