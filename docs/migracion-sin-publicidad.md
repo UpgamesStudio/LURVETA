@@ -27,7 +27,7 @@ El destino sale **solo de la base de datos**: ningún parámetro de la URL decid
 
 ### Compatibilidad (N-1)
 
-- `public/puente.html?id=<id>` sigue existiendo como redirector mínimo hacia la ficha (`/?id=<id>`). Sin anuncios, sin temporizador, `noindex`. **Retirarlo** cuando sus visitas mensuales lleguen a cero (medir en Cloudflare/analítica; no hay dato todavía).
+- `public/puente.html` **se eliminó por completo** (decisión del propietario: sin página intermedia, ni siquiera un redirector). Consecuencia: los enlaces antiguos ya compartidos (`…/public/puente.html?id=<id>` en redes, chats, buscadores o marcadores) muestran la página «No encontramos esa página» (`404.html`), con acceso al catálogo pero sin llevar a la publicación. No hay medición de cuántos enlaces así circulan.
 - `POST /economia/ticket` y `POST /economia/validar-descarga` siguen respondiendo para pestañas y service workers antiguos: devuelven el enlace sin exigir ticket y sin abonar. Se pueden quitar cuando ya no reciban tráfico.
 - `rutas/accesoDirecto.js` (legado): la interfaz nueva no lo llama. Se conserva por los accesos ya comprados y los pagos en curso.
 
@@ -60,4 +60,4 @@ Revertir el commit de F1 restaura el código anterior, pero **no** se deben reac
 - `npm test`: verde.
 - Navegador real en local (`test/real`): `navegacion`, `blogs`, `rediseno02`, `blog-editorial`, `economia`, `portada`, `migracion`, `seo`: verdes.
 - No ejecutadas tras el cambio: `business*`, `sesion-web`, `academy`, `admin`, `nexa`, checkout.
-- Sin medir: rendimiento antes/después, tráfico real de `puente.html`.
+- Sin medir: rendimiento antes/después, ni cuántos enlaces antiguos a `puente.html` siguen en circulación.

@@ -6,7 +6,6 @@
  *  - sin pestaña Logros; las demás pestañas del perfil siguen
  *  - Videos abre el feed vertical de siempre
  *  - Blogs pinta una tarjeta por publicación que abre la lectura y lleva al blog del autor
- *  - enlaces antiguos de la página puente: abren la ficha, sin anuncios ni espera
  * La API se simula (no toca producción). Uso: node test/real/navegacion.js  (CAPTURAS=dir para guardar capturas)
  */
 'use strict';
@@ -66,7 +65,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
 }
 
 (async () => {
-  const C = contador('Navegación, perfil, Blogs y enlaces antiguos del puente');
+  const C = contador('Navegación, perfil y Blogs');
   const web = await servirRaiz(), b = await navegador();
   const errores = [];
   const VISTAS = [['móvil', { width: 390, height: 844 }], ['escritorio', { width: 1440, height: 900 }]];
@@ -186,27 +185,6 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     await p.locator('#bottom-nav .nav-videos').click(); await espera(1200);
     C.prueba('Videos abre el feed vertical de siempre', await p.evaluate(() => document.documentElement.classList.contains('ugv-abierto')));
     await p.evaluate(() => window.UGVideos.cerrar()); await espera(300);
-    await ctx.close();
-  }
-
-  {
-    // La página puente se retiró: sus enlaces antiguos solo abren la ficha por id. Sin anuncios, sin espera y sin
-    // aceptar un destino por parámetro (no es una redirección abierta).
-    C.seccion('Enlaces antiguos de la página puente → ficha (sin anuncios ni espera)');
-    const ctx = await contexto(b, web, { width: 390, height: 844 });
-    const pedidos = []; ctx.on('request', r => pedidos.push(r.url()));
-    const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`enlace antiguo: ${e.message}`); });
-    const id = 'a'.repeat(24);
-    await p.goto(`${web.url}/public/puente.html?id=${id.toUpperCase()}&media=x&title=y&url=${encodeURIComponent('https://malo.test/')}`, { waitUntil: 'domcontentloaded' });
-    await p.waitForURL(u => !/puente/.test(u.pathname), { timeout: 8000 }).catch(() => {}); await espera(600);
-    const u1 = new URL(p.url());
-    C.prueba('puente.html?id=… lleva a /?id=… del propio sitio y descarta los demás parámetros', u1.origin === web.url && /^\/(public\/biblioteca\.html)?$/.test(u1.pathname) && u1.search === `?id=${id}`, p.url());
-    await p.goto(`${web.url}/public/puente.html?id=${encodeURIComponent('"><script>x</script>')}&url=https://malo.test/`, { waitUntil: 'domcontentloaded' });
-    await p.waitForURL(u => !/puente/.test(u.pathname), { timeout: 8000 }).catch(() => {}); await espera(600);
-    C.prueba('un id manipulado lleva al catálogo, nunca a otro sitio', new URL(p.url()).origin === web.url && !new URL(p.url()).search, p.url());
-    await espera(1500);
-    const fuera = pedidos.filter(x => /cuty|cuttty|adsterra|bellnewyork|accountut|ardance|highperformanceformat|malo\.test/i.test(new URL(x).hostname) || /anuncio/i.test(new URL(x).pathname));
-    C.prueba('ninguna petición a redes de anuncios, acortadores ni al destino del parámetro', fuera.length === 0, fuera.join(' · '));
     await ctx.close();
   }
 
