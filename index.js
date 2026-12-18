@@ -1180,7 +1180,7 @@ require('./rutas/adminNexus').registrar(app, { verificarAdmin, Juego, Usuario, C
 // ==========================================
 
 // Descarga directa (GET /descargas/:id), saldo, referidos y retiros
-const _economia = require('./rutas/economia')({ APP_URL, DescargaIP, EMAIL_NORMALIZE_OPTS, JWT_SECRET, Juego, Limites, MAX_DOWNLOADS_PER_IP_PER_DAY, MIN_WITHDRAWAL, Moderacion, Pago, Referidos, StatsItems, Usuario, app, body, calcularScoreRecomendacion, crearNotif, fraudDetector, gamification, logger, mongoose, recommendations, usuarioOpcional, validationResult, verificarAdmin, verificarToken });   // Economía: visualizaciones de publicidad, saldo, referidos y retiros
+const _economia = require('./rutas/economia')({ APP_URL, Archivos: require('./modulos/archivos'), DescargaIP, EMAIL_NORMALIZE_OPTS, JWT_SECRET, Juego, Limites, MAX_DOWNLOADS_PER_IP_PER_DAY, MIN_WITHDRAWAL, Moderacion, Pago, Referidos, StatsItems, Usuario, app, body, calcularScoreRecomendacion, crearNotif, fraudDetector, gamification, logger, mongoose, recommendations, usuarioOpcional, validationResult, verificarAdmin, verificarToken });   // Economía: visualizaciones de publicidad, saldo, referidos y retiros
 
 // ── TARJETAS ──────────────────────────────────────────────────────────────────
 

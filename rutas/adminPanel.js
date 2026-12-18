@@ -131,6 +131,7 @@ function limiteRevision(req) {
 // Acciones de un sub-admin que se notifican al dueño
 const SENSIBLES = [
     [/\/admin\/business\/espacios\/[^/]+\/(suspender|reactivar)/, 'cambió el estado de un espacio Business'],
+    [/\/admin\/business\/archivos\/[^/]+\/aprobar/, 'aprobó un archivo alojado'], [/\/admin\/business\/archivos\/[^/]+\/rechazar/, 'rechazó o retiró un archivo alojado'],
     [/\/admin\/business\/espacios\/[^/]+\/plan/, 'cambió el plan de un espacio Business'], [/facturacion-retenida/, 'consultó la facturación retenida de espacios Business eliminados'], [/\/admin\/business\/planes/, 'cambió el catálogo de planes Business'],
     [/DELETE \/auth\/users/, 'eliminó una cuenta'], [/DELETE \/admin\/users\/[^/]+\/items/, 'borró todas las publicaciones de un usuario'],
     [/suspender/, 'cambió la suspensión de una cuenta'], [/ajustar-saldo|reset-saldo/, 'ajustó un saldo'], [/usuarios\/[^/]+\/upcoins/, 'ajustó los UpCoins de una cuenta'], [/usuarios\/[^/]+\/premium/, 'cambió el Premium de una cuenta'],

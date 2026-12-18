@@ -50,12 +50,13 @@ const funcionesPublicas = () => ({
 const estadoCobros = () => cobrosHabilitados()
     ? { estado: 'disponible', motivo: 'Los planes de pago se cobran con tarjeta (Mercado Pago), por periodos y sin renovación automática' }
     : { estado: 'sin_cobros', motivo: 'Los planes de pago no están activos; nada se cobra' };
-const RANGOS = { proyectos: [1, 1000], miembros: [0, 500], equipos: [0, 200], analiticaDias: [7, 365] };
+// almacenamientoGb: cuota de archivos alojados del espacio (1 GB = 1.000.000.000 bytes; modulos/archivos.js). No es un contador de RECURSOS.
+const RANGOS = { proyectos: [1, 1000], miembros: [0, 500], equipos: [0, 200], analiticaDias: [7, 365], almacenamientoGb: [0, 10000] };
 // Plan base: sin precio, siempre disponible. Sus límites son topes técnicos anti-abuso, configurables desde el
 // panel admin; no son una decisión comercial (ver docs/business/PROGRESO.md → decisiones pendientes).
 const BASE = Object.freeze({
     _id: 'base', nombre: 'Business base', descripcion: 'Incluido con tu cuenta, sin costo.', estado: 'activo', precio: null,
-    limites: { proyectos: B.MAX_PROYECTOS, miembros: 10, equipos: 10, analiticaDias: 90 },
+    limites: { proyectos: B.MAX_PROYECTOS, miembros: 10, equipos: 10, analiticaDias: 90, almacenamientoGb: 2 },
     funciones: { analiticaAvanzada: false, herramientasPro: false, shieldCloud: false, academy: false },
 });
 
@@ -65,7 +66,7 @@ const Plan = mongoose.models.BusinessPlan || mongoose.model('BusinessPlan', new 
     descripcion: { type: String, maxlength: 300, default: '' },
     estado:      { type: String, enum: ['borrador', 'activo', 'retirado'], default: 'borrador' },
     precio:      { importe: { type: Number, default: null }, moneda: { type: String, enum: ['USD', 'UC'], default: 'USD' }, periodo: { type: String, enum: ['mes', 'año'], default: 'mes' } },
-    limites:     { proyectos: Number, miembros: Number, equipos: Number, analiticaDias: Number },
+    limites:     { proyectos: Number, miembros: Number, equipos: Number, analiticaDias: Number, almacenamientoGb: Number },
     funciones:   { analiticaAvanzada: Boolean, herramientasPro: Boolean, shieldCloud: Boolean, academy: Boolean },
     rev:         { type: Number, default: 0 },
     actualizadoPor: String,

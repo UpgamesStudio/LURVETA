@@ -4,7 +4,7 @@
  * Descarga directa (GET /descargas/:id; el campo descargasEfectivas cuenta aperturas, no dinero), vistas, referidos, saldo, solicitud de retiro y estadísticas del creador.
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
-module.exports = function economia({ APP_URL, DescargaIP, EMAIL_NORMALIZE_OPTS, Juego, Limites, MAX_DOWNLOADS_PER_IP_PER_DAY, MIN_WITHDRAWAL, Moderacion, Pago, Referidos, StatsItems, Usuario, app, body, calcularScoreRecomendacion, crearNotif, gamification, logger, mongoose, recommendations, usuarioOpcional, validationResult, verificarAdmin, verificarToken }) {
+module.exports = function economia({ APP_URL, Archivos, DescargaIP, EMAIL_NORMALIZE_OPTS, Juego, Limites, MAX_DOWNLOADS_PER_IP_PER_DAY, MIN_WITHDRAWAL, Moderacion, Pago, Referidos, StatsItems, Usuario, app, body, calcularScoreRecomendacion, crearNotif, gamification, logger, mongoose, recommendations, usuarioOpcional, validationResult, verificarAdmin, verificarToken }) {
 // Creadas en index.js después de registrar este módulo: llegan con vincularTarde()
 let cobros, live;
 const { claveIp } = require('../modulos/ticketPuente');
@@ -32,18 +32,22 @@ async function contarApertura(req, juego) {
     return true;
 }
 
-/** Destino de la descarga de una publicación aprobada → { url, dominio, contada } | null. Los videos no se descargan (su enlace ES el video). */
+/** Destino de la descarga de una publicación aprobada → { url, dominio, contada, alojado? } | null. Los videos no se descargan (su enlace ES el video). */
 async function abrirDescarga(req, juegoId) {
     if (typeof juegoId !== 'string' || !/^[a-f0-9]{24}$/i.test(juegoId)) return null;   // nunca un objeto del cuerpo en la consulta
     const juego = await Juego.findById(juegoId).select('link status title image usuario category').lean();
-    const d = juego && juego.status === 'aprobado' && juego.category !== 'Video' ? Descargas.destino(juego.link) : null;
+    if (!juego || juego.status !== 'aprobado' || juego.category === 'Video') return null;
+    // Archivo alojado en Lurveta (R2): URL firmada de minutos, emitida en cada petición. Si el almacenamiento falla o
+    // no hay archivo vigente, la publicación sigue con su enlace externo: R2 caído no bloquea las descargas.
+    const alojado = Archivos ? await Archivos.descargaDe(juego).catch(e => { logger.warn(`[descargas] almacenamiento: ${e.code || e.name}`); return null; }) : null;
+    const d = alojado ? { url: alojado.url, dominio: 'Lurveta', alojado: true } : Descargas.destino(juego.link);
     // Si la métrica falla, la descarga gratuita autorizada no se bloquea
     if (d) d.contada = await contarApertura(req, juego).catch(e => { logger.warn(`[descargas] métrica: ${e.message}`); return false; });
     return d;
 }
 
 // Flujo único de «Descargar»: catálogo, ficha, favoritos, perfiles, blogs y enlaces antiguos del puente llegan aquí.
-// Sin espera, sin anuncios y sin abonos. Con archivos alojados (R2) este mismo punto emitirá la URL firmada.
+// Sin espera, sin anuncios y sin abonos. Los archivos alojados (R2) salen por aquí mismo con su URL firmada.
 app.get('/descargas/:id', async (req, res) => {
     const id = String(req.params.id || '');
     res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow' });
@@ -65,6 +69,7 @@ app.post('/economia/validar-descarga', [body('juegoId').isMongoId()], async (req
         if (!validationResult(req).isEmpty()) return res.status(400).json({ success: false, error: 'ID de juego inválido' });
         const d = await abrirDescarga(req, req.body.juegoId);
         if (!d) return res.status(404).json({ success: false, error: 'Publicación no disponible' });
+        res.set('Cache-Control', 'no-store');   // puede llevar una URL firmada
         res.json({ success: true, link: d.url, acortador: false, descargaContada: d.contada, mensaje: 'Descarga válida' });
     } catch (error) {
         logger.error(`Error en validar-descarga: ${error.message}`);
