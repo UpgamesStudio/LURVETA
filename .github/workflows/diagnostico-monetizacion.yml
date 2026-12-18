@@ -1,0 +1,43 @@
+name: Diagnóstico real de monetización
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/diagnostico-monetizacion.yml'
+permissions:
+  contents: read
+jobs:
+  red:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Comprobar HTTP sin ejecutar publicidad ni generar clics
+        shell: bash
+        run: |
+          set +e
+          probe() {
+            echo "::group::$1"
+            curl -sS -I -L --max-redirs 4 --connect-timeout 6 --max-time 12 "$2" | grep -Ei '^(HTTP/|content-type:|content-security-policy:|x-frame-options:|cache-control:|location:)'
+            echo "::endgroup::"
+          }
+          probe "Puente" "https://lurveta.com/public/puente.html"
+          probe "Cuty FPS" "https://cdn.cuty.io/fps.js"
+          probe "Adsterra Popunder" "https://accountut.com/1/32204a1a154b1a348fdd42106443ddaa"
+          probe "Adsterra Nativo" "https://bellnewyork.org/21/1b0c5611d1dc45f25d288db5d96d347b"
+          probe "Adsterra Social Bar" "https://bellnewyork.org/14/40859ae82c08051736703f780ad18103"
+          probe "Adsterra Vertical" "https://bellnewyork.org/22/3a2de494b19c1fb87df753f008b4708a"
+          echo "::group::Versión pública del puente"
+          curl -fsSL --connect-timeout 6 --max-time 12 https://lurveta.com/public/puente.html -o /tmp/puente.html
+          if test -s /tmp/puente.html; then
+            grep -E 'upgames-anuncios-aislados.js\?|upgames-cuty.js\?|usarCuty = data.acortador|UGCuty.enlacePuente' /tmp/puente.html || true
+          fi
+          echo "::endgroup::"
+          echo "::group::Script oficial Cuty (solo descarga estática, no ejecución)"
+          curl -fsSL --connect-timeout 6 --max-time 12 https://cdn.cuty.io/fps.js -o /tmp/cuty.js
+          if test -s /tmp/cuty.js; then
+            wc -c /tmp/cuty.js
+            python3 -c 'import re; s=open("/tmp/cuty.js").read(); print("Marcadores:", {k: (k in s) for k in ["include_domains","exclude_domains","cuty_token","/fps","DOMContentLoaded","querySelectorAll","addEventListener","href"]}); print("Contexto de integración:"); [print(s[max(0,m.start()-100):m.end()+150]) for m in list(re.finditer(r"include_domains|exclude_domains|/fps|DOMContentLoaded",s))[:8]]'
+          fi
+          echo "::endgroup::"
+          echo "Estas comprobaciones no certifican fill rate ni impresiones; no se ha abierto ningún destino monetizado."
