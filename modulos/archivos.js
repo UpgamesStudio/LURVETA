@@ -121,7 +121,7 @@ async function reservar(w, bytes, session) {
 /** Devuelve la cuota de un archivo una sola vez (condición sobre `cuenta`) junto con su cambio de estado. */
 async function soltar(filtro, cambios) {
     return B.transaccion(async session => {
-        const a = await Archivo.findOneAndUpdate({ ...filtro, cuenta: true }, { $set: { ...cambios, cuenta: false }, $inc: { rev: 1 } }, { session, new: true }).lean();
+        const a = await Archivo.findOneAndUpdate({ ...filtro, cuenta: true }, { $set: { ...cambios, cuenta: false }, $inc: { rev: 1 } }, { session, returnDocument: 'after' }).lean();
         if (!a) return null;
         await Workspace.updateOne({ _id: a.workspaceId, usoBytes: { $gte: a.bytes } }, { $inc: { usoBytes: -a.bytes } }, { session, timestamps: false });
         await Uso.updateOne({ _id: 'global', bytes: { $gte: a.bytes } }, { $inc: { bytes: -a.bytes } }, { session });
@@ -236,7 +236,7 @@ async function abrir(a, tipo) {
     let subida;
     try { subida = await proveedor('iniciar', () => alm().iniciar(a.clave, tipo || a.tipo)); }
     catch (e) { await soltar({ _id: a._id, estado: 'subiendo', subida: null }, { estado: 'expirado', motivoFin: 'almacenamiento' }); throw e; }
-    const r = await Archivo.findOneAndUpdate({ _id: a._id, estado: 'subiendo', subida: null }, { $set: { subida }, $inc: { rev: 1 } }, { new: true }).lean();
+    const r = await Archivo.findOneAndUpdate({ _id: a._id, estado: 'subiendo', subida: null }, { $set: { subida }, $inc: { rev: 1 } }, { returnDocument: 'after' }).lean();
     if (r) return r;
     await alm().abortar(a.clave, subida).catch(() => {});   // otra petición la abrió antes: esta sobra
     const fresco = await Archivo.findById(a._id).lean();
@@ -312,7 +312,7 @@ async function completar(ctx, archivoId) {
         await descartar(a, 'tamaño');
         throw new ErrorNegocio(409, 'TAMANO', 'El archivo recibido no coincide con el tamaño declarado. La subida se canceló.');
     }
-    const r = await Archivo.findOneAndUpdate({ _id: a._id, estado: 'subiendo' }, { $set: { estado: 'cuarentena', etag: obj.etag, subida: null, expira: null }, $inc: { rev: 1 } }, { new: true }).lean();
+    const r = await Archivo.findOneAndUpdate({ _id: a._id, estado: 'subiendo' }, { $set: { estado: 'cuarentena', etag: obj.etag, subida: null, expira: null }, $inc: { rev: 1 } }, { returnDocument: 'after' }).lean();
     a = r || await Archivo.findById(a._id).lean();
     if (a?.estado !== 'cuarentena') throw new ErrorNegocio(409, 'ESTADO', 'La subida ya no está abierta');
     return a;
@@ -382,7 +382,7 @@ async function asignar(ctx, archivoId, juegoId) {
         const destino = await publicacionDe(cx.w, juegoId, session);
         if (destino && a.estado === 'aprobado') await Archivo.updateMany({ juegoId: destino, vigente: true, _id: { $ne: a._id } }, { $set: { vigente: false }, $inc: { rev: 1 } }, { session });
         const version = destino && destino !== a.juegoId ? (await Archivo.countDocuments({ juegoId: destino }).session(session)) + 1 : a.version;
-        const r = await Archivo.findOneAndUpdate({ _id: a._id, workspaceId: cx.w._id, estado: a.estado }, { $set: { juegoId: destino, version, vigente: !!destino && a.estado === 'aprobado' }, $inc: { rev: 1 } }, { session, new: true }).lean();
+        const r = await Archivo.findOneAndUpdate({ _id: a._id, workspaceId: cx.w._id, estado: a.estado }, { $set: { juegoId: destino, version, vigente: !!destino && a.estado === 'aprobado' }, $inc: { rev: 1 } }, { session, returnDocument: 'after' }).lean();
         if (!r) throw new ErrorNegocio(409, 'ESTADO', 'El archivo cambió mientras tanto. Recarga e inténtalo de nuevo.');
         return r;
     });
@@ -413,7 +413,7 @@ async function aprobar(archivoId, { admin }) {
     if (copia && copia.bytes === a.bytes) r = await B.transaccion(async session => {
         const hecho = await Archivo.findOneAndUpdate({ _id: a._id, estado: 'cuarentena', rev: a.rev }, {
             $set: { estado: 'aprobado', claveFinal, vigente: !!a.juegoId, revision: { por: admin, fecha: new Date(), metodo: 'manual' } }, $inc: { rev: 1 },
-        }, { session, new: true }).lean();
+        }, { session, returnDocument: 'after' }).lean();
         // La versión anterior sigue aprobada (y ocupando cuota) hasta que el espacio la elimine; deja de ser la que se entrega
         if (hecho?.juegoId) await Archivo.updateMany({ juegoId: hecho.juegoId, vigente: true, _id: { $ne: hecho._id } }, { $set: { vigente: false }, $inc: { rev: 1 } }, { session });
         return hecho;
@@ -437,7 +437,7 @@ async function rechazar(archivoId, { admin, motivo }) {
     if (!esId(archivoId)) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Archivo no encontrado');
     const m = motivoTexto(motivo);
     if (!m) throw new ErrorNegocio(400, 'MOTIVO', 'Indica el motivo: el espacio lo verá');
-    const a = await Archivo.findOneAndUpdate({ _id: archivoId, estado: { $in: ['cuarentena', 'aprobado'] } }, { $set: { estado: 'rechazado', vigente: false, revision: { por: admin, fecha: new Date(), motivo: m, metodo: 'manual' } }, $inc: { rev: 1 } }, { new: true }).lean();
+    const a = await Archivo.findOneAndUpdate({ _id: archivoId, estado: { $in: ['cuarentena', 'aprobado'] } }, { $set: { estado: 'rechazado', vigente: false, revision: { por: admin, fecha: new Date(), motivo: m, metodo: 'manual' } }, $inc: { rev: 1 } }, { returnDocument: 'after' }).lean();
     if (!a) {
         const fresco = await Archivo.findById(archivoId).lean();
         if (fresco?.estado === 'rechazado') return fresco;
