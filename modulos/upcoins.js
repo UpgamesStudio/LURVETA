@@ -192,14 +192,17 @@ const marcaCompra = ref => ({ $slice: [{ $concatArrays: [{ $ifNull: ['$comprasAp
  * Antes de la fecha de vigencia (o con '0'): comportamiento anterior, todo retirable tras la retención. Es prospectiva: no reclasifica
  * saldos existentes (eso exige aprobación expresa y revisión legal; ver docs/shield/h23-economia.md).
  */
-const H23_VIGENCIA = '2027-01-15T00:00:00Z';   // fecha anunciada en los términos (aviso previo de 30 días)
-/** UC_RETIRO_SOLO_PUBLICIDAD: sin definir → rige desde H23_VIGENCIA · '1' ya · '0' apagada (vuelta atrás) · fecha ISO → desde esa fecha. */
+/**
+ * UC_RETIRO_SOLO_PUBLICIDAD: sin definir, '0' o ilegible → APAGADA · '1' ya · fecha ISO → desde esa fecha.
+ * El propietario canceló la entrada en vigor del 2027-01-15 (Términos v8.6: sin publicidad no hay ingreso que la regla deje
+ * retirar). Encenderla exige anunciarla antes en los Términos.
+ */
 function h23Desde(env = process.env) {
     const v = env.UC_RETIRO_SOLO_PUBLICIDAD;
     if (v === '1') return 0;
-    if (v === '0') return Infinity;
-    const t = Date.parse(v || H23_VIGENCIA);
-    return Number.isNaN(t) ? Date.parse(H23_VIGENCIA) : t;
+    if (!v || v === '0') return Infinity;   // ojo: Date.parse('0') es una fecha válida (año 2000)
+    const t = Date.parse(v);
+    return Number.isNaN(t) ? Infinity : t;
 }
 const soloPublicidad = (env = process.env, ahora = Date.now()) => ahora >= h23Desde(env);
 /** Parte del creador por clase. `cobro` = resultado de cobrar() (null si se pagó con tarjeta o con el fondo del pase). */

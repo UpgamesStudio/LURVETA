@@ -182,9 +182,10 @@ async function evaluar(titulo, cerebro, { premium = false, esperaLimitada, pausa
         nota(/ya no se venden/.test(k.usos_upcoins) && k.usos_upcoins.includes(X.COSMETICOS.filter(c => c.precio > 0).length + ' artículos'), 'estilo del perfil: cuenta los artículos reales y no ofrece los diseños de tarjeta retirados');
         nota(/100 seguidores reales/.test(k.verificacion) && !/la otorga el equipo/.test(k.verificacion), 'la verificación se explica como funciona: automática por seguidores reales');
         nota(/pendientes de conciliar/.test(k.economia) && /categoría Video/.test(k.retiros), 'explica la conciliación de la publicidad y el requisito real de publicación para retirar');
-        // H23: hoy no rige → «anunciado»; el día de la vigencia el mismo código pasa a «vigente» sin tocar nada
-        const antes = K.h23(UC.h23Desde({}) - 1), despues = K.h23(UC.h23Desde({}));
-        nota(!antes.vigente && /TODAVÍA NO RIGE/.test(antes.nota) && /15 de enero de 2027/.test(antes.nota) && despues.vigente && /VIGENTE HOY/.test(despues.nota) && !/NO RIGE/.test(despues.nota), 'H23: distingue la regla anunciada (antes del 15 de enero de 2027) de la vigente (desde ese día)');
+        // H23: cancelada por defecto (Términos v8.6) → Nexa no la menciona; solo una fecha o '1' explícitos la activan
+        nota(UC.h23Desde({}) === Infinity && UC.h23Desde({ UC_RETIRO_SOLO_PUBLICIDAD: '0' }) === Infinity && UC.h23Desde({ UC_RETIRO_SOLO_PUBLICIDAD: 'x' }) === Infinity && UC.h23Desde({ UC_RETIRO_SOLO_PUBLICIDAD: '1' }) === 0
+          && UC.h23Desde({ UC_RETIRO_SOLO_PUBLICIDAD: '2027-06-01T00:00:00Z' }) === Date.parse('2027-06-01T00:00:00Z') && !UC.soloPublicidad({}, Date.parse('2030-01-01')) && K.h23().nota === '' && !K.h23().vigente,
+          'H23: sin variable la regla no rige nunca y Nexa no la anuncia; solo se enciende de forma explícita');
         nota(['economia', 'retiros', 'live', 'comunidad'].every(t => k[t].includes(K.h23().nota.trim())), 'los cuatro temas que hablan de retirar llevan la misma nota de vigencia');
         { const c2 = { usuario: 'tester', salida: { items: new Map(), acciones: [] } }, d = deps(); let filtro; d.Juego.countDocuments = async f => (filtro = f, 0);
           const m = await require('../modulos/nexus/herramientas').crear(d, c2).ejecutores.mi_cuenta();
