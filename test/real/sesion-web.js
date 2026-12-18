@@ -86,7 +86,10 @@ async function servidor(uri, extra = {}) {
     const cerrado = await p.evaluate(async () => window.UG_SESION.cerrar(location.origin, localStorage.getItem('token')));
     C.prueba('cerrar sesión revoca en el servidor', cerrado === true);
     C.prueba('la cookie revocada ya no sirve', (await conCookie(S.url)).status === 401);
-    const tras = await p.evaluate(async () => { await fetch(location.origin + '/notificaciones/count/ines', { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } }); return localStorage.getItem('token'); });
+    // Al quedar sin sesión la app puede navegar sola (vuelta a la portada): si lo hace a mitad, se relee tras la carga
+    let tras;
+    try { tras = await p.evaluate(async () => { await fetch(location.origin + '/notificaciones/count/ines', { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } }); return localStorage.getItem('token'); }); }
+    catch (e) { if (!/context was destroyed|navigation/i.test(e.message)) throw e; await p.waitForLoadState('load'); tras = await p.evaluate(() => localStorage.getItem('token')); }
     C.prueba('la página queda sin sesión (se borra el marcador)', tras === null);
     await ctx.close(); S.cerrar(); S = null;
 
