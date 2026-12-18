@@ -1,6 +1,8 @@
 # F3 · Control antifraude de UpCoins (sustituye a la regla H23)
 
-Estado: **propuesta**, pendiente de aprobación del dueño. No hay nada de esto implementado todavía.
+Estado: **aprobada por el dueño e implementada en F3 (#92)**, detrás de `UC_ANTIFRAUDE=1` (apagada). Encenderla exige publicar antes el cambio de Términos.
+
+Valores aprobados: 120 días de maduración, 2.500 UC/día por pagador y creador, revisión de retiros con más del 50 % de UC comprados, y revisión humana para cuentas vinculadas.
 
 ## El riesgo
 
@@ -42,12 +44,20 @@ Los contracargos con tarjeta pueden llegar hasta ~120 días después; en PayPal,
    comprados por 1–2 pagadores o por cuentas de menos de 30 días. Nexa puede *resumir* el caso para el
    equipo, pero no decide.
 
-## Lo que necesito del dueño
+## Implementación
 
-- Aprobar los números: 120 días de maduración, 2.500 UC/día, 50 % en revisión.
-- Elegir qué pasa con lo vinculado: **revisión humana** (propuesto) o convertirlo en UC no retirables, como hacía H23.
-- Aprobar el cambio de Términos que lo anuncie. Mientras no se publique, el código queda tras una
-  bandera apagada (`UC_ANTIFRAUDE`), igual que se hizo con H23.
+- `modulos/antifraude.js`: reglas y valores, ajustables con `UC_MADURACION_DIAS`, `UC_TOPE_DIA`, `UC_CUENTA_NUEVA_DIAS`, `UC_RETIRO_PARTE_COMPRADOS` y `UC_RETIRO_CUENTA_NUEVA_DIAS`.
+- Un solo punto para todos los abonos: un hook `pre('save')` de `LiveTx` en `rutas/live.js`. Cubre regalos, Super Chat, apoyos (publicación y blog) y accesos. Lo que va a revisión queda `retenida` con `liberarEn: null`, así que el proceso de liberación no lo toca.
+- Panel → Economía → «Antifraude de UpCoins» (`GET /admin/finanzas/antifraude`, `POST …/:id/aprobar`): aprobar no adelanta la fecha de maduración. *Aún no hay botón «rechazar»: un caso fraudulento se trata con la reversión de la compra o la lista negra, como hasta ahora.*
+- Retiros: `/economia/solicitar-pago` bloquea si hay una incidencia de reversión abierta y marca `Pago.antifraude`. `/admin/finanzas/procesar-pago` exige `confirmarAntifraude: true`, y el panel lo pide con un aviso.
+- Contracargos de Mercado Pago: con la bandera encendida, revierten en cascada como los de PayPal.
+- Prueba: `test/antifraude.test.js`.
+
+## Decisiones del dueño (aprobadas)
+
+- Números: 120 días de maduración, 2.500 UC/día, 50 % para revisar un retiro. ✔
+- Cuentas vinculadas: revisión humana. ✔
+- **Pendiente:** el texto de Términos que lo anuncie. Hasta publicarlo, `UC_ANTIFRAUDE` sigue apagada.
 
 ## Lo que ya quedó hecho en F3 (sin cambiar saldos)
 

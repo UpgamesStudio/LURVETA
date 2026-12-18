@@ -17,6 +17,7 @@ const L = require('../modulos/live');
 const Moderacion = require('../modulos/moderacion');
 const Limites = require('../modulos/limites');
 const UC = require('../modulos/upcoins');
+const Antifraude = require('../modulos/antifraude');
 const PayPal = require('../modulos/paypal');
 const Extras = require('../modulos/extras');
 
@@ -55,6 +56,7 @@ const TxSchema = new mongoose.Schema({
     creadorEstado: { type: String, enum: ['pendiente', 'retenida', 'liberada', 'revertida'] },
     creadorPendiente: { type: Boolean },
     creadorIncidencia: { type: mongoose.Schema.Types.Mixed },
+    antifraude:   { type: mongoose.Schema.Types.Mixed },             // F3 (modulos/antifraude.js): { maduraEn, motivos, revision, revisadoPor }
     creadorUc:    { type: Number },                                 // H23: parte abonada como UpCoins NO retirables
     pagoUc:       { compradas: Number, ganadas: Number },           // procedencia del pago con UpCoins (trazabilidad)
     plataformaUsd:{ type: Number, default: 0 },
@@ -82,6 +84,14 @@ TxSchema.index({ estado: 1, liberarEn: 1 });
 TxSchema.index({ creadorPendiente: 1, _id: 1 }, { partialFilterExpression: { creadorPendiente: true } });
 
 const Live = mongoose.models.Live || mongoose.model('Live', LiveSchema);
+// F3 antifraude: un solo punto para todos los abonos a creadores (regalos, Super Chat, apoyos, accesos).
+// Lo pagado con UpCoins comprados madura 120 días; los casos sospechosos esperan a un admin (liberarEn: null).
+TxSchema.pre('save', async function () {
+    if (!this.isNew || !['regalo', 'acceso'].includes(this.tipo)) return;
+    const r = await Antifraude.evaluarAbono(this.toObject(), { Usuario: mongoose.model('Usuario'), LiveTx: this.constructor });
+    if (!r) return;
+    this.estado = 'retenida'; this.liberarEn = r.liberarEn; this.antifraude = r.antifraude;
+});
 const LiveTx = mongoose.models.LiveTx || mongoose.model('LiveTx', TxSchema);
 
 function registrar(app, server, deps) {

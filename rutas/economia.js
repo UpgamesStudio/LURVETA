@@ -10,7 +10,8 @@ let cobros, live;
 const { claveIp } = require('../modulos/ticketPuente');
 const ContadorIP = require('../modulos/descargaIP');
 const Descargas = require('../modulos/descargas');
-const Publicidad = require('../modulos/publicidad');   // solo consulta de lo pendiente histórico: ya no se abona publicidad
+const Publicidad = require('../modulos/publicidad');
+const Antifraude = require('../modulos/antifraude');   // solo consulta de lo pendiente histórico: ya no se abona publicidad
 
 // Apertura de descarga = MÉTRICA (nunca dinero). Se cuenta como mucho MAX_DOWNLOADS_PER_IP_PER_DAY veces por
 // visitante, publicación y día: recargar o reintentar no infla el contador.
@@ -170,6 +171,9 @@ app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
         const espera = cobros.esperaHasta(usuario);
         if (espera) return res.status(403).json({ success: false, error: `Cambiaste tu método de cobro hace poco. Por seguridad podrás retirar desde el ${espera.toLocaleString('es-CO')}.` });
         if (usuario.solicitudPagoPendiente) return res.status(400).json({ success: false, error: "Ya tienes una solicitud de pago pendiente" });
+        // F3 antifraude: un abono ya liberado que se revirtió (contracargo) deja una incidencia; hasta resolverla no se retira
+        if (Antifraude.activo() && await Antifraude.tieneIncidencia(usuario.usuario, mongoose.model('LiveTx')))
+            return res.status(403).json({ success: false, code: 'INCIDENCIA_ABIERTA', error: 'Un pago que recibiste fue revertido por el banco del comprador. El equipo lo está revisando; podrás retirar cuando se resuelva.' });
 
         const juegoElegible = await Juego.findOne({ usuario: usuario.usuario, category: { $ne: 'Video' }, descargasEfectivas: { $gt: 0 } }).select('_id').lean();
         if (!juegoElegible && !(await live.tieneIngresosLive(usuario.usuario))) return res.status(403).json({ success: false, error: "Aún no tienes ingresos por visualizaciones de publicidad ni por regalos en tus lives" });
@@ -193,6 +197,11 @@ app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
             return res.status(503).json({ success: false, code: 'SOLICITUD_EN_RECUPERACION', error: 'Tu solicitud está reservada. El servidor terminará de registrarla; no necesitas volver a solicitarla.' });
         }
         logger.info(`Solicitud de pago creada - @${usuario.usuario}, Monto: $${monto.toFixed(2)}`);
+        // F3 antifraude: el retiro se crea igual; si hay señales, el admin las ve y debe confirmarlas al pagar
+        try {
+            const af = await Antifraude.evaluarRetiro(usuario.usuario, { Usuario, LiveTx: mongoose.model('LiveTx') });
+            if (af && nuevoPago?._id) await Pago.updateOne({ _id: nuevoPago._id }, { $set: { antifraude: af } });
+        } catch (e) { logger.error(`[antifraude] retiro @${usuario.usuario}: ${e.message}`); }
         require('../modulos/shield/auditoria').evento('retiro solicitado', usuario.usuario, req.ip, `US$${monto.toFixed(2)} · ${metodoFinal.tipo}`);
         res.json({ success: true, mensaje: `Solicitud enviada. Recibirás el dinero en ${metodoFinal.resumen} cuando el administrador la procese (24-72 h hábiles).`, solicitud: { monto, metodo: metodoFinal.tipo, resumen: metodoFinal.resumen, fecha: nuevoPago.fecha } });
     } catch (error) {

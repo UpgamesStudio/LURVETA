@@ -20,6 +20,7 @@ const L = require('../modulos/live');
 const MP = require('../modulos/mercadopago');
 const REPARTO = require('../modulos/reparto');
 const UC = require('../modulos/upcoins');
+const Antifraude = require('../modulos/antifraude');
 const Extras = require('../modulos/extras');
 const Ranking = require('../public/upgames-ranking');   // niveles, días y precios de la promoción
 
@@ -299,7 +300,8 @@ function registrar(app, deps) {
     /** Paquete de UpCoins reembolsado: recuperable si el proceso cae a medias (UC.revertirCompra; recuperarPlanes lo reintenta). */
     async function revertirCompra(tx, motivo, sancionar) {
         // Lurveta Academy: cursos pagados con esas UpCoins pasan a revisión
-        await UC.revertirCompra(Usuario, LiveTx, tx, { motivo, sancionar, cascada: !String(tx.captureId).startsWith('mp:'),
+        // F3 antifraude: con la bandera, también los contracargos de Mercado Pago revierten lo que esas UpCoins abonaron a creadores
+        await UC.revertirCompra(Usuario, LiveTx, tx, { motivo, sancionar, cascada: Antifraude.activo() || !String(tx.captureId).startsWith('mp:'),
             despues: () => alRevertirCompra?.(tx).catch(e => logger.error(`[tienda] academy al revertir: ${e.message}`)) });
         logger.warn(`[tienda] ${enLog(motivo)}: compra de @${enLog(tx.usuario)} revertida (${enLog(tx.captureId)})`);
         return true;

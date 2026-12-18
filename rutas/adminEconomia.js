@@ -4,6 +4,8 @@
  *   GET  /admin/finanzas/economia                 resumen completo (finanzas o estadísticas)
  *   PUT  /admin/finanzas/usuarios/:id/upcoins     fija los UpCoins comprados/regalo de una cuenta
  *   PUT  /admin/finanzas/usuarios/:id/premium     suma días de Premium (o lo quita con dias = 0)
+ *   GET  /admin/finanzas/antifraude               abonos retenidos a la espera de revisión (F3)
+ *   POST /admin/finanzas/antifraude/:id/aprobar   los deja madurar hasta su fecha
  *
  * Un sub-admin no puede usarlos sobre el dueño, otros admins ni su propia cuenta (adminPanel.objetivoProtegido).
  *
@@ -67,6 +69,28 @@ function registrar(app, deps) {
     const err = (res, code, error) => res.status(code).json({ success: false, error });
     const hoyCol = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);   // día en hora de Colombia
     const avisar = (destinatario, itemTitle, mensaje) => Notificacion?.create?.({ destinatario, tipo: 'sistema', emisor: 'Lurveta', itemTitle, mensaje, leida: false, fecha: new Date() }).catch(() => {});
+
+    // F3 antifraude: abonos retenidos a la espera de un admin (cuentas vinculadas, tope diario, pagador nuevo)
+    app.get('/admin/finanzas/antifraude', verificarAdmin, async (req, res) => {
+        try {
+            const filas = await LiveTx.find({ estado: 'retenida', 'antifraude.revision': 'pendiente' }).sort({ fecha: 1 }).limit(200)
+                .select('usuario destinatario tipo regaloId monedas creadorUsd retirableUsd pagoUc antifraude fecha').lean();
+            ok(res, { pendientes: filas });
+        } catch (e) { logger.error(`[admin] antifraude: ${e.message}`); err(res, 500, 'No se pudo cargar la revisión'); }
+    });
+    // Aprobar: el abono madura como cualquier otro (no antes de su fecha de maduración)
+    app.post('/admin/finanzas/antifraude/:id/aprobar', verificarAdmin, async (req, res) => {
+        try {
+            if (!/^[a-f0-9]{24}$/.test(String(req.params.id))) return err(res, 400, 'ID inválido');
+            const tx = await LiveTx.findOne({ _id: req.params.id, estado: 'retenida', 'antifraude.revision': 'pendiente' }).select('antifraude').lean();
+            if (!tx) return err(res, 404, 'No hay nada pendiente con ese ID');
+            const liberarEn = new Date(Math.max(Date.now(), new Date(tx.antifraude.maduraEn || 0).getTime()));
+            const r = await LiveTx.updateOne({ _id: tx._id, estado: 'retenida', 'antifraude.revision': 'pendiente' },
+                { $set: { liberarEn, 'antifraude.revision': 'aprobada', 'antifraude.revisadoPor': String(req.admin?.usuario || ''), 'antifraude.revisadoEn': new Date() } });
+            if (!r.modifiedCount) return err(res, 409, 'Otro administrador ya lo revisó');
+            ok(res, { liberarEn });
+        } catch (e) { logger.error(`[admin] antifraude aprobar: ${e.message}`); err(res, 500, 'No se pudo aprobar'); }
+    });
 
     app.get('/admin/finanzas/economia', verificarAdmin, async (req, res) => {
         try {

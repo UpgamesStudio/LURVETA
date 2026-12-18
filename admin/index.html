@@ -1148,6 +1148,7 @@ body::before{opacity:.45}body::after{display:none}
       <div class="grid2">
         <div class="card"><p class="ct">📦 Catálogo vigente</p><p class="cs">Precios que cobra el servidor</p><div id="ecCat"></div></div>
         <div class="card"><p class="ct">⚖️ Reparto y reglas</p><p class="cs">Lo que recibe el creador (tope 30 %)</p><div id="ecRep"></div></div>
+        <div class="card"><p class="ct">🛡️ Antifraude de UpCoins</p><p class="cs">Abonos pagados con UpCoins comprados que esperan revisión</p><div id="ecAf"></div></div>
       </div>
     </section>
 
@@ -2544,6 +2545,20 @@ async function loadEcon(forzar) {
   if (!can(['finanzas', 'estadisticas'])) return;
   if (!forzar && Date.now() - econAt < 120e3) return; econAt = Date.now();
   try { const { ok, d } = await api('/admin/finanzas/economia'); if (ok && d.success) { econ = d; UCV = d.ucUsd || UCV; if (view === 'econ' || view === 'dash') render(); } } catch (_) {}
+  if (can(['finanzas'])) try { const { ok, d } = await api('/admin/finanzas/antifraude'); if (ok && d.success) { econAf = d.pendientes || []; pintarAf(); } } catch (_) {}
+}
+// F3 antifraude: motivos legibles y aprobación (el abono madura hasta su fecha; no se libera antes)
+let econAf = [];
+const AF_MOTIVO = { vinculadas: 'cuentas vinculadas (IP o correo)', tope_diario: 'más de 2.500 UC comprados en un día', cuenta_nueva: 'pagador con menos de 7 días' };
+function pintarAf() {
+  const el = $('ecAf'); if (!el) return;
+  el.innerHTML = econAf.length ? `<table class="tbl">${econAf.map(t => `<tr><td>@${esc(t.usuario)} → @${esc(t.destinatario)}<br><span class="small muted">${esc((t.antifraude?.motivos || []).map(m => AF_MOTIVO[m] || m).join(' · '))} · madura ${fdate(t.antifraude?.maduraEn)}</span></td>`
+    + `<td class="num">${money(t.retirableUsd ?? t.creadorUsd)}</td><td><button class="btn sm" onclick="afAprobar('${esc(t._id)}')">Aprobar</button></td></tr>`).join('')}</table>` : '<p class="small muted">Nada pendiente.</p>';
+}
+async function afAprobar(id) {
+  if (!confirm('¿Revisaste el caso? El abono madurará hasta su fecha y después será retirable.')) return;
+  const { ok, d } = await api(`/admin/finanzas/antifraude/${id}/aprobar`, { method: 'POST', body: {} });
+  if (ok && d.success) { econAf = econAf.filter(t => t._id !== id); pintarAf(); toast('✓ Aprobado'); } else toast(d.error || 'Error', 'err');
 }
 const PROD = { paquete: '🪙 Paquetes de UpCoins', premium: '⭐ Premium', acceso: '⚡ Acceso directo', nexus: '🧠 Nexa', destacar: '🚀 Destacar', regalo: '🎁 Regalo en live', apertura_premium: '⭐ Apertura con Premium',
   superchat: '💬 Super Chat', apoyo: '💛 Apoyo a publicación', estilo: '✨ Estilo del perfil', prioridad: '⚡ Revisión prioritaria', nombre: '✏️ Cambio de nombre', mision: '🎯 Recompensa de misión', promolive: '🚀 Promover live', curso: '🎓 Curso de Academy' };
@@ -2601,6 +2616,7 @@ function rEcon() {
     <tr><td>⚡ Acceso directo</td><td class="num">${money(ct.accesoDirecto.usd)} · ${ucFmt(ct.accesoDirecto.uc)}</td><td></td></tr>
     <tr><td>🧠 Nexa gratis</td><td class="num">${num(nx.gratisDia)} mensajes/día</td><td class="num muted small">Premium: ilimitado</td></tr></table>`;
   const pct = x => Math.round(x * 100) + ' %';
+  pintarAf();
   $('ecRep').innerHTML = `<table class="tbl">
     <tr><td>🎁 Regalos en lives</td><td class="num">${pct(e.reparto.regalos)}</td></tr>
     <tr><td>⚡ Acceso directo</td><td class="num">${pct(e.reparto.accesoDirecto)}</td></tr>
@@ -3149,6 +3165,10 @@ async function enviarPago(p, extra) {
     const { ok, status, d } = await api(`/admin/finanzas/procesar-pago/${id}`, { method: 'POST', body: { ...extra, notas: `${extra.modo === 'automatico' ? 'Enviado por PayPal automático' : 'Pago manual registrado'} el ${new Date().toLocaleString('es')} por @${S.admin.usuario}${extra.referencia ? ' · ref. ' + extra.referencia : ''}` } });
     if (ok) { D.pagos = D.pagos.filter(x => x._id !== id); TN.hechas.add('pag:' + id); delete TN.cobro[id]; updBadges(); toast(extra.modo === 'automatico' ? `✓ Enviado por PayPal a @${p.usuario}` : `✓ Pago a @${p.usuario} registrado`); return true; }
     else if (status === 504 || d.incierto) { D.pagos = D.pagos.filter(x => x._id !== id); updBadges(); loadFin(); toast('⚠ PayPal no confirmó: NO lo pagues otra vez. Revísalo en «En revisión».', 'err'); }
+    else if (status === 409 && d.code === 'ANTIFRAUDE_REVISION' && !extra.confirmarAntifraude) {
+      // F3 antifraude: pagar solo a sabiendas (pagadores: d.antifraude.pagadores)
+      if (confirm(`${d.error}\n\nPagadores principales: ${(d.antifraude?.pagadores || []).map(u => '@' + u).join(', ') || '—'}\n\n¿Lo revisaste y quieres pagarlo igualmente?`)) { PAGANDO.delete(id); return enviarPago(p, { ...extra, confirmarAntifraude: true }); }
+    }
     else if (status === 409) { toast(d.error || 'Otro administrador ya procesó este retiro', 'err'); if (d.code !== 'DATOS_SIN_VER') sync(); }
     else toast(d.error || 'Error', 'err');
   } catch (_) { toast('Sin respuesta del servidor: revisa «En revisión» antes de reintentar', 'err'); sync(); }
