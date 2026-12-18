@@ -335,6 +335,11 @@ const falla = async (p, code, status) => {
         await falla(F.aprobar('arc_' + 'f'.repeat(24), { admin: 'uno' }), 'NO_ENCONTRADO', 404);
         const sub = await F.iniciar(await ctx(ana), { nombre: 'abierta.zip', bytes: 5 });
         await falla(F.aprobar(sub._id, { admin: 'uno' }), 'ESTADO', 409);
+        // Quien revisa descarga de cuarentena (antes de aprobar) o del destino definitivo (para retirar tras una denuncia)
+        assert.ok((await F.muestraAdmin(b._id)).url.startsWith('https://r2.prueba/cuarentena/' + b.clave));
+        assert.ok((await F.muestraAdmin(r[0].value._id)).url.startsWith('https://r2.prueba/archivos/' + r[0].value.claveFinal));
+        await falla(F.muestraAdmin(sub._id), 'ESTADO', 409);
+        await falla(F.muestraAdmin('arc_' + 'f'.repeat(24)), 'NO_ENCONTRADO', 404);
     });
     await prueba('rechazar exige motivo, lo ve el espacio, borra el objeto y libera; retirar un aprobado corta la entrega', async () => {
         const a = await enCuarentena(ana, { nombre: 'malo.zip', bytes: 4 * MIB });

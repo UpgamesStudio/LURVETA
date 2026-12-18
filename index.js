@@ -147,10 +147,13 @@ const paypalPayouts = require('./modulos/paypal').crear(config, getPayPalAccessT
 const app = express();
 if (config.NODE_ENV === 'development' && process.env.LURVETA_PREVIA_LOCAL === '1') {
     const path = require('node:path');
+    // El navegador sube las partes directo al almacenamiento: su origen entra en la política de la vista previa
+    let origenR2 = '';
+    try { origenR2 = ' ' + new URL(process.env.R2_ENDPOINT).origin; } catch (_) { /* sin almacenamiento */ }
     const publicar = { setHeaders(res, ruta = '') {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         // Academy: el entorno aislado de Python descarga Pyodide del CDN (public/academy/ejecutor.js)
-        res.setHeader('Content-Security-Policy', `connect-src 'self' https://unpkg.com${/academy/.test(ruta) ? ' https://cdn.jsdelivr.net' : ''}`);
+        res.setHeader('Content-Security-Policy', `connect-src 'self' https://unpkg.com${origenR2}${/academy/.test(ruta) ? ' https://cdn.jsdelivr.net' : ''}`);
     } };
     app.get('/', (req, res) => res.redirect(302, '/public/biblioteca.html?tab=new'));
     app.get('/login.html', (req, res) => {

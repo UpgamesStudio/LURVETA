@@ -186,6 +186,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
             workspace: B.vistaWs(ctx.w), usuario: ctx.u.usuario, rol: ctx.rol, permisos: E.permisosDe(ctx.rol), soloLectura: ctx.w.estado !== 'activo' || ctx.finalizando, finalizando: ctx.finalizando,
             capacidades: ctx.puede('plan.ver') ? capacidades : { plan: capacidades.plan, funciones: capacidades.funciones },
             transferencia, cobros: P.cobrosHabilitados(),
+            almacenamiento: { activo: Archivos.disponibilidad().subidas },   // la interfaz solo anuncia la cuota de archivos si el servicio funciona
             roles: Object.entries(E.ROLES).map(([id, r]) => ({ id, nombre: r.nombre, descripcion: r.descripcion })),
             matriz: Object.entries(E.PERMISOS).map(([id, p]) => ({ id, nombre: p.nombre, roles: p.roles })),
         });
@@ -344,6 +345,11 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
             const a = await Archivos.aprobar(req.params.arc, { admin: quien(req) });
             logger.info(`[archivos] ${a._id} aprobado por @${quien(req)}`);
             ok(res, { archivo: Archivos.vista(a, { admin: true }) });
+        }));
+        // POST (no GET): exige el permiso «Sanciones» y queda en la auditoría quién descargó qué
+        app.post('/admin/business/archivos/:arc/muestra', verificarAdmin, adm('archivo-muestra', async (req, res) => {
+            res.set('Cache-Control', 'no-store');
+            ok(res, await Archivos.muestraAdmin(req.params.arc));
         }));
         app.post('/admin/business/archivos/:arc/rechazar', verificarAdmin, adm('archivo-rechazar', async (req, res) => {
             const a = await Archivos.rechazar(req.params.arc, { admin: quien(req), motivo: req.body?.motivo });

@@ -113,8 +113,8 @@ function crear(env = process.env) {
         },
         /** Idempotente. */
         async borrar(zona, clave) { await cliente.send(new S3.DeleteObjectCommand(en(zona, clave))); },
-        urlDescarga: (clave, { nombre, ttl = c.ttl } = {}) => getSignedUrl(cliente, new S3.GetObjectCommand({
-            ...en('definitivo', clave), ResponseContentDisposition: disposicion(nombre), ResponseContentType: 'application/octet-stream',
+        urlDescarga: (clave, { nombre, ttl = c.ttl, zona = 'definitivo' } = {}) => getSignedUrl(cliente, new S3.GetObjectCommand({
+            ...en(zona, clave), ResponseContentDisposition: disposicion(nombre), ResponseContentType: 'application/octet-stream',
         }), { expiresIn: ttl }),
         /** Comprobación de puesta en marcha: confirma que las credenciales alcanzan los buckets. No lee ni escribe objetos. */
         async probar() {
@@ -158,7 +158,7 @@ function memoria() {
             objetos.definitivo.set(claveValida(destino), { ...o });
         },
         async borrar(zona, clave) { m._puede('borrar'); objetos[zonaValida(zona)].delete(claveValida(clave)); },
-        async urlDescarga(clave, { nombre, ttl = 300 } = {}) { m._puede('urlDescarga'); return `https://r2.prueba/archivos/${claveValida(clave)}?X-Amz-Expires=${ttl}&X-Amz-Signature=prueba&rcd=${encodeURIComponent(disposicion(nombre))}`; },
+        async urlDescarga(clave, { nombre, ttl = 300, zona = 'definitivo' } = {}) { m._puede('urlDescarga'); return `https://r2.prueba/${zonaValida(zona) === 'cuarentena' ? 'cuarentena' : 'archivos'}/${claveValida(clave)}?X-Amz-Expires=${ttl}&X-Amz-Signature=prueba&rcd=${encodeURIComponent(disposicion(nombre))}`; },
         async probar() { return { memoria: 'ok' }; },
     };
     return m;

@@ -35,7 +35,7 @@
     v.innerHTML = `<div class="vh"><div><h2>Lurveta Business</h2><p>Espacios de empresas y creadores, su plan y su actividad. Suspender requiere «Sanciones»; planes y asignaciones, «Finanzas».</p></div>
       <div class="row" style="gap:8px"><button class="btn sm" id="bzRec"><ion-icon name="refresh-outline"></ion-icon> Recargar</button></div></div>
       <div class="bz-grid" id="bzK"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
-      <div class="bz-tabs"><button class="chip${B.tab === 'espacios' ? ' on' : ''}" data-tab="espacios">Espacios</button><button class="chip${B.tab === 'planes' ? ' on' : ''}" data-tab="planes">Planes</button></div>
+      <div class="bz-tabs"><button class="chip${B.tab === 'espacios' ? ' on' : ''}" data-tab="espacios">Espacios</button><button class="chip${B.tab === 'planes' ? ' on' : ''}" data-tab="planes">Planes</button><button class="chip${B.tab === 'archivos' ? ' on' : ''}" data-tab="archivos">Archivos</button></div>
       <div id="bzV"></div>`;
     v.querySelector('#bzRec').onclick = abrir;
     v.querySelector('.bz-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; B.tab = b.dataset.tab; v.querySelectorAll('.bz-tabs .chip').forEach(c => c.classList.toggle('on', c === b)); vista(); };
@@ -47,7 +47,7 @@
     } catch (e) { $b('#bzK').innerHTML = error(e); }
     vista();
   }
-  const vista = () => (B.tab === 'planes' ? planes : espacios)($b('#bzV'));
+  const vista = () => ({ planes, archivos }[B.tab] || espacios)($b('#bzV'));
 
   // ── Espacios ──
   async function espacios(el, antes) {
@@ -137,14 +137,14 @@
       <div class="bz-f"><label>Nombre<input class="in" name="nombre" maxlength="60" value="${esc(p?.nombre || '')}"></label>
         <label style="flex:1">Descripción<input class="in" name="descripcion" maxlength="300" value="${esc(p?.descripcion || '')}"></label>
         <label>Estado<select class="in" name="estado"${p?.id === 'base' ? ' disabled' : ''}>${['borrador', 'activo', 'retirado'].map(e => `<option${(p?.estado || 'borrador') === e ? ' selected' : ''}>${e}</option>`).join('')}</select></label></div>
-      <div class="bz-f">${['proyectos', 'miembros', 'equipos', 'analiticaDias'].map(k => `<label>${k === 'analiticaDias' ? 'Días de analítica' : 'Máx. ' + k}<input class="in" name="l_${k}" type="number" min="0" step="1" value="${esc(p?.limites?.[k] ?? '')}"></label>`).join('')}</div>
+      <div class="bz-f">${['proyectos', 'miembros', 'equipos', 'analiticaDias', 'almacenamientoGb'].map(k => `<label>${{ analiticaDias: 'Días de analítica', almacenamientoGb: 'GB de archivos' }[k] || 'Máx. ' + k}<input class="in" name="l_${k}" type="number" min="0" step="1" value="${esc(p?.limites?.[k] ?? '')}"></label>`).join('')}</div>
       <div class="bz-f">${Object.entries(r.funciones).map(([k, t]) => `<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="f_${k}"${p?.funciones?.[k] ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div>
       ${p?.id === 'base' ? '' : `<div class="bz-f"><label>Precio (vacío = sin costo)<input class="in" name="importe" type="number" min="0" step="0.01" value="${esc(p?.precio?.importe ?? '')}"></label>
         <label>Moneda<select class="in" name="moneda">${['USD', 'UC'].map(m => `<option${(p?.precio?.moneda || 'USD') === m ? ' selected' : ''}>${m}</option>`).join('')}</select></label>
         <label>Periodo<select class="in" name="periodo">${['mes', 'año'].map(m => `<option${(p?.precio?.periodo || 'mes') === m ? ' selected' : ''}>${m}</option>`).join('')}</select></label></div>`}
       <div class="bz-row"><span class="bz-sp"></span><button class="btn sm pri" data-guardar="${esc(n)}">${p ? 'Guardar' : 'Crear plan'}</button></div><div data-err></div>`;
     el.innerHTML = `${r.cobros ? '' : '<div class="bz-info">Cobros Business desactivados: un plan con precio solo puede quedar en borrador hasta que el propietario apruebe las condiciones comerciales. Ningún espacio paga nada.</div>'}
-      ${r.planes.map(p => `<form class="bz-plan" data-plan="${esc(p.id)}"><div class="bz-row"><b>${esc(p.nombre)}</b><span class="chip">${esc(p.estado)}</span><small style="color:var(--tx2)">${esc(p.id)} · v${esc(p.rev)}${p.actualizadoPor ? ' · @' + esc(p.actualizadoPor) : ''}</small></div>${edita ? campos(p, p.id) : `<p style="font-size:.84rem;color:var(--tx2)">${esc(p.limites.proyectos)} proyectos · ${esc(p.limites.miembros)} miembros · ${esc(p.limites.equipos)} equipos · ${esc(p.limites.analiticaDias)} días</p>`}</form>`).join('')}
+      ${r.planes.map(p => `<form class="bz-plan" data-plan="${esc(p.id)}"><div class="bz-row"><b>${esc(p.nombre)}</b><span class="chip">${esc(p.estado)}</span><small style="color:var(--tx2)">${esc(p.id)} · v${esc(p.rev)}${p.actualizadoPor ? ' · @' + esc(p.actualizadoPor) : ''}</small></div>${edita ? campos(p, p.id) : `<p style="font-size:.84rem;color:var(--tx2)">${esc(p.limites.proyectos)} proyectos · ${esc(p.limites.miembros)} miembros · ${esc(p.limites.equipos)} equipos · ${esc(p.limites.analiticaDias)} días · ${esc(p.limites.almacenamientoGb ?? 0)} GB de archivos</p>`}</form>`).join('')}
       ${edita ? `<div class="bz-sec">Nuevo plan</div><form class="bz-plan" data-plan=""><div class="bz-f"><label>Identificador<input class="in" name="id" placeholder="equipo-anual" maxlength="30"></label></div>${campos(null, '')}</form>` : ''}`;
     el.onclick = async e => {
       const b = e.target.closest('[data-guardar]'); if (!b || b.disabled) return;
@@ -153,7 +153,7 @@
       const v = n => fm.querySelector(`[name="${n}"]`);
       const body = { nombre: v('nombre').value, descripcion: v('descripcion').value, limites: {}, funciones: {} };
       if (!v('estado').disabled) body.estado = v('estado').value;
-      for (const k of ['proyectos', 'miembros', 'equipos', 'analiticaDias']) if (v('l_' + k).value !== '') body.limites[k] = Number(v('l_' + k).value);
+      for (const k of ['proyectos', 'miembros', 'equipos', 'analiticaDias', 'almacenamientoGb']) if (v('l_' + k).value !== '') body.limites[k] = Number(v('l_' + k).value);
       for (const k of Object.keys(r.funciones)) body.funciones[k] = v('f_' + k).checked;
       if (v('importe')) body.precio = v('importe').value === '' ? null : { importe: Number(v('importe').value), moneda: v('moneda').value, periodo: v('periodo').value };
       if (p) body.rev = p.rev; else body.id = v('id').value;
@@ -165,6 +165,50 @@
         if (err.code === 'CONFLICTO') { toast(err.message, 'err'); planes(el); return; }   // otro admin lo cambió: se muestra lo vigente
         fm.querySelector('[data-err]').innerHTML = error(err); b.disabled = false;
       }
+    };
+  }
+
+  // ── Archivos alojados: cola de revisión manual ──
+  const tam = n => { n = Number(n) || 0; const u = ['B', 'kB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return `${i && n < 100 ? n.toFixed(1) : Math.round(n)} ${u[i]}`; };
+  const EST_ARC = { cuarentena: 'En revisión', aprobado: 'Aprobados', rechazado: 'Rechazados', subiendo: 'Subiendo', expirado: 'Expirados', eliminando: 'Eliminándose', eliminado: 'Eliminados' };
+  async function archivos(el, antes) {
+    const n = ++B.turno, estado = B.arcEstado || 'cuarentena', revisa = can('sanciones');
+    if (!antes) el.innerHTML = '<div class="skel"></div>';
+    let e, r;
+    try { [e, r] = await Promise.all([antes ? null : pedir('/admin/business/archivos/estado'), pedir(`/admin/business/archivos?estado=${estado}${antes ? '&antes=' + encodeURIComponent(antes) : ''}`)]); }
+    catch (x) { if (n === B.turno) el.innerHTML = error(x); return; }
+    if (n !== B.turno) return;
+    if (e) {
+      const si = v => v ? 'Encendidas' : 'Apagadas';
+      el.innerHTML = `<div class="bz-grid">${[[e.configurado ? (e.entorno === 'produccion' ? 'Producción' : 'Staging') : 'Sin configurar', 'Almacenamiento R2'], [si(e.subidas), 'Subidas'], [si(e.descargas), 'Descargas alojadas'],
+          [`${tam(e.usoGlobalBytes)}${e.limiteGlobalBytes ? ' de ' + tam(e.limiteGlobalBytes) : ''}`, 'Uso reservado global'], [tam(e.maxArchivoBytes), 'Máximo por archivo'], [e.porEstado.cuarentena?.n || 0, 'en revisión']]
+          .map(([b, t]) => `<div class="bz-k"><b style="font-size:1.1rem">${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}</div>
+        ${e.configurado ? '' : `<div class="bz-info">Falta configuración en el servidor${e.faltan.length ? ': ' + esc(e.faltan.join(', ')) : ''}${e.endpointValido || e.faltan.includes('R2_ENDPOINT') ? '' : ' · R2_ENDPOINT no es una URL https válida'}. Nadie puede subir ni descargar archivos alojados.</div>`}
+        <div class="bz-info">No hay ningún motor antimalware conectado: aprobar es una decisión humana. Descarga el archivo solo en un equipo aislado y aprueba únicamente lo que hayas comprobado; al aprobar, se copia al destino definitivo y pasa a poder descargarse.</div>
+        <div class="bz-f"><label>Estado<select class="in" id="bzAE">${Object.entries(EST_ARC).map(([k, t]) => `<option value="${k}"${k === estado ? ' selected' : ''}>${t} (${e.porEstado[k]?.n || 0})</option>`).join('')}</select></label></div>
+        <div class="card" style="padding:4px 6px;overflow-x:auto"><table class="bz-t"><thead><tr><th>Archivo</th><th>Espacio</th><th>Tamaño</th><th>Subido</th><th>Revisión</th><th></th></tr></thead><tbody id="bzAL"></tbody></table></div>
+        <div style="text-align:center;margin-top:12px"><button class="btn" id="bzAMas" hidden>Cargar más</button></div>`;
+      $b('#bzAE').onchange = x => { B.arcEstado = x.target.value; archivos(el); };
+    }
+    const tb = $b('#bzAL');
+    tb.insertAdjacentHTML('beforeend', r.archivos.map(a => `<tr data-arc="${esc(a.id)}" style="cursor:default"><td><b>${esc(a.nombre)}</b><br><small style="color:var(--tx2)">${esc(a.tipo || 'tipo no declarado')}${a.juegoId ? ' · publicación ' + esc(a.juegoId) + (a.vigente ? ' (vigente)' : '') : ' · sin publicación'}</small></td>
+      <td>${esc(a.espacio || a.workspaceId)}</td><td>${tam(a.bytes)}</td><td>${f(a.creado)}</td>
+      <td>${a.revision?.por ? '@' + esc(a.revision.por) + '<br><small style="color:var(--tx2)">' + f(a.revision.fecha) + (a.revision.motivo ? ' · ' + esc(a.revision.motivo) : '') + '</small>' : '—'}</td>
+      <td><div class="bz-row">${revisa && ['cuarentena', 'aprobado'].includes(a.estado) ? `<button class="btn sm" data-a="muestra">Descargar para revisar</button>${a.estado === 'cuarentena' ? '<button class="btn sm pri" data-a="aprobar">Aprobar</button>' : ''}<button class="btn sm" data-a="rechazar">${a.estado === 'aprobado' ? 'Retirar' : 'Rechazar'}</button>` : ''}</div></td></tr>`).join(''));
+    if (!tb.children.length) tb.innerHTML = `<tr style="cursor:default"><td colspan="6" style="color:var(--tx2)">Nada en «${esc(EST_ARC[estado])}».</td></tr>`;
+    const mas = $b('#bzAMas'); mas.hidden = !r.siguiente; mas.onclick = () => archivos(el, r.siguiente);
+    tb.onclick = async x => {
+      const b = x.target.closest('[data-a]'); if (!b || b.disabled) return;
+      const id = b.closest('tr').dataset.arc, a = b.dataset.a, nombre = b.closest('tr').querySelector('b').textContent;
+      let body;
+      if (a === 'aprobar' && !confirm(`¿Aprobar «${nombre}»? Quedará disponible para descargar. Hazlo solo si ya lo revisaste.`)) return;
+      if (a === 'rechazar') { const m = prompt(`Motivo para rechazar o retirar «${nombre}» (lo verá el espacio). El archivo se borra y no se puede recuperar:`, ''); if (!m || !m.trim()) return; body = { motivo: m }; }
+      b.disabled = true;
+      try {
+        const d = await pedir(`/admin/business/archivos/${encodeURIComponent(id)}/${a}`, { method: 'POST', body });
+        if (a === 'muestra') { const l = document.createElement('a'); l.href = d.url; l.rel = 'noopener noreferrer'; l.click(); b.disabled = false; return; }   // enlace de minutos: no se muestra ni se guarda
+        toast(a === 'aprobar' ? 'Archivo aprobado y auditado' : 'Archivo rechazado: se borró y se liberó su cuota', 'ok'); archivos(el);
+      } catch (err) { toast(err.message, 'err'); b.disabled = false; if (err.code === 'ESTADO' || err.code === 'NO_ENCONTRADO') archivos(el); }
     };
   }
 

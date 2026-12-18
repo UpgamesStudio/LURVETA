@@ -451,6 +451,21 @@ async function liberarRechazado(a) {
     await soltar({ _id: a._id, estado: 'rechazado' }, {});
 }
 
+/**
+ * Enlace de minutos para que quien revisa descargue el archivo (en cuarentena o ya aprobado) y lo examine.
+ * No depende de que la entrega pública esté encendida: la revisión va antes.
+ */
+async function muestraAdmin(archivoId) {
+    if (!esId(archivoId)) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Archivo no encontrado');
+    if (!cfg().configurado) throw new ErrorNegocio(503, 'ALMACENAMIENTO_NO_DISPONIBLE', 'El almacenamiento no está configurado');
+    const a = await Archivo.findById(archivoId).lean();
+    if (!a) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Archivo no encontrado');
+    if (!['cuarentena', 'aprobado'].includes(a.estado)) throw new ErrorNegocio(409, 'ESTADO', 'Este archivo ya no tiene contenido que revisar');
+    const [zona, clave] = a.estado === 'aprobado' ? ['definitivo', a.claveFinal] : ['cuarentena', a.clave];
+    const ttl = Math.min(cfg().ttl, 300);
+    return { url: await proveedor('urlDescarga', () => alm().urlDescarga(clave, { nombre: a.nombre, ttl, zona })), ttl };
+}
+
 async function listarAdmin({ estado = 'cuarentena', antes } = {}) {
     const f = { estado: ESTADOS.includes(estado) ? estado : 'cuarentena' };
     const cursor = B.filtroCursor(antes, 'createdAt', esId);
@@ -527,5 +542,5 @@ async function mantenimiento({ lote = 100, ahora = new Date(), quieto = 10 * 60e
 module.exports = {
     Archivo, Uso, ESTADOS, HORAS_SUBIDA, MAX_SIMULTANEAS, MAX_URLS, usar, asegurarUso, disponibilidad, limiteDe, vista,
     resumen, iniciar, urlsPartes, progreso, completar, cancelar, listar, eliminar, asignar,
-    aprobar, rechazar, listarAdmin, estadoAdmin, descargaDe, alEliminarEspacio, mantenimiento,
+    aprobar, rechazar, muestraAdmin, listarAdmin, estadoAdmin, descargaDe, alEliminarEspacio, mantenimiento,
 };
