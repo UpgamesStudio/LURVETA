@@ -133,11 +133,11 @@ function ecoUpdateDashboard(d) {
 
   // ── Trend badge ──
   const trendTxt = document.getElementById('eco-trend-txt');
-  if (trendTxt) trendTxt.textContent = totalDl > 0 ? `${pfFmt(totalDl)} anuncios vistos en total` : 'Aún sin anuncios vistos';
+  if (trendTxt) trendTxt.textContent = totalDl > 0 ? `${pfFmt(totalDl)} aperturas de descarga en total` : 'Aún sin descargas';
 
   // ── RPM (revenue per download) ──
   const rpmEl = document.getElementById('eco-kpi-rpm');
-  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 3 }) + ' UC' : '0 UC';   // UpCoins por anuncio visto
+  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 3 }) + ' UC' : '0 UC';   // UpCoins ganados por apertura (promedio histórico)
 
   // ── Content subtitle ──
   const ctEl = document.getElementById('eco-kpi-content-total');
@@ -163,7 +163,7 @@ function ecoUpdateDashboard(d) {
 
   // ── Chart badge ──
   const chartBadge = document.getElementById('eco-chart-badge');
-  if (chartBadge) chartBadge.textContent = pfFmt(totalDl) + ' anuncios vistos';
+  if (chartBadge) chartBadge.textContent = pfFmt(totalDl) + ' aperturas';
 
   // ── Render sub-sections ──
   ecoDrawChart(totalDl, _ecoPeriodDays);
@@ -227,7 +227,7 @@ function ecoDrawChart(totalDl, periodDays) {
     const x = X(sel), y = Y(counts[sel]), s = serie[sel] || {};
     ctx.strokeStyle = T.ok; ctx.globalAlpha = .35; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ch); ctx.stroke(); ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fillStyle = T.fondo; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = T.ok; ctx.stroke();
-    const l1 = fecha(sel), l2 = `${pfFmt(s.d || 0)} anuncios vistos`, l3 = `${pfFmt(s.v || 0)} vistas · ${((s.g || 0) / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 1 })} UC`;
+    const l1 = fecha(sel), l2 = `${pfFmt(s.d || 0)} aperturas`, l3 = `${pfFmt(s.v || 0)} vistas · ${((s.g || 0) / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 1 })} UC`;
     ctx.font = '600 11.5px Inter, system-ui, sans-serif';
     const bw = Math.max(...[l1, l2, l3].map(t => ctx.measureText(t).width)) + 22, bh = 60, bx = Math.min(W - padR - bw, Math.max(padL, x - bw / 2)), by = Math.max(2, y - bh - 14);
     ctx.fillStyle = T.claro ? 'rgba(18,21,26,.92)' : 'rgba(238,245,243,.96)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 10) : ctx.rect(bx, by, bw, bh); ctx.fill();
@@ -257,7 +257,7 @@ function ecoDrawChart(totalDl, periodDays) {
 function ecoRenderLeaderboard(items) {
   const el = document.getElementById('eco-leaderboard');
   if (!el) return;
-  if (!items.length) { el.innerHTML = `<div class="lvc-empty"><ion-icon name="albums-outline" aria-hidden="true"></ion-icon><p>Cuando publiques, aquí verás tus publicaciones con más anuncios vistos.</p></div>`; return; }
+  if (!items.length) { el.innerHTML = `<div class="lvc-empty"><ion-icon name="albums-outline" aria-hidden="true"></ion-icon><p>Cuando publiques, aquí verás tus publicaciones con más descargas.</p></div>`; return; }
   const sorted = [...items].sort((a, b) => (b.descargasEfectivas || 0) - (a.descargasEfectivas || 0)).slice(0, 5);
   const maxDl = sorted[0]?.descargasEfectivas || 1;
   el.innerHTML = `<ol class="lvc-rank">${sorted.map((item, i) => {
@@ -267,7 +267,7 @@ function ecoRenderLeaderboard(items) {
       <span class="lvc-rank-n">${i + 1}</span>
       <span class="lvc-thumb" style="--c:${ECO_CAT_COL[cat] || '#9eadaf'}"><ion-icon name="${ECO_CAT_IC[cat] || 'cube-outline'}" aria-hidden="true"></ion-icon>${img}</span>
       <span class="lvc-rank-b"><b>${ugEsc(item.title || item.titulo || 'Sin título')}</b><small>${ugEsc(catLabel(cat))}</small><span class="lvc-bar"><i style="width:${Math.max(3, dl / maxDl * 100)}%;background:${ECO_CAT_COL[cat] || '#9eadaf'}"></i></span></span>
-      <span class="lvc-rank-v"><b>${pfFmt(dl)}</b><small>anuncios</small></span></button></li>`;
+      <span class="lvc-rank-v"><b>${pfFmt(dl)}</b><small>aperturas</small></span></button></li>`;
   }).join('')}</ol>`;
 }
 
@@ -339,15 +339,15 @@ function ecoRenderGoals(saldo, totalDl, totalContent, elegibles) {
   const uc = v => Math.floor(v / 0.02).toLocaleString('es-CO');
   const goals = [
     { ic: 'sparkles-outline', label: 'Primer UpCoin ganado', target: 0.02, curr: saldo, fmt: v => uc(v) + ' UC' },
-    { ic: 'eye-outline', label: '50 anuncios vistos', target: 50, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'eye-outline', label: '50 aperturas de descarga', target: 50, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'albums-outline', label: '5 publicaciones', target: 5, curr: totalContent, fmt: v => v },
-    { ic: 'trending-up-outline', label: '100 anuncios vistos', target: 100, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'trending-up-outline', label: '100 aperturas de descarga', target: 100, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'cash-outline', label: 'Retiro disponible (500 UC)', target: 10, curr: saldo, fmt: v => uc(v) + ' UC' },
     { ic: 'layers-outline', label: '10 publicaciones', target: 10, curr: totalContent, fmt: v => v },
-    { ic: 'star-outline', label: '500 anuncios vistos', target: 500, curr: totalDl, fmt: v => pfFmt(v) },
-    { ic: 'flame-outline', label: '1.000 anuncios vistos', target: 1000, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'star-outline', label: '500 aperturas de descarga', target: 500, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'flame-outline', label: '1.000 aperturas de descarga', target: 1000, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'ribbon-outline', label: '10 contenidos monetizados', target: 10, curr: elegibles, fmt: v => v },
-    { ic: 'diamond-outline', label: '5.000 anuncios vistos', target: 5000, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'diamond-outline', label: '5.000 aperturas de descarga', target: 5000, curr: totalDl, fmt: v => pfFmt(v) },
   ].map(g => ({ ...g, pct: Math.min(100, g.curr / g.target * 100) }));
   const hechos = goals.filter(g => g.pct >= 100), pend = goals.filter(g => g.pct < 100);
   const n = document.getElementById('lvc-goals-n'); if (n) n.textContent = `${hechos.length} de ${goals.length} logrados`;

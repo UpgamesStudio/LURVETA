@@ -129,7 +129,7 @@ function crear(deps, ctx) {
             ]);
             const min = deps.config.MIN_WITHDRAWAL;
             const falta = [];
-            if ((u.saldo || 0) < min) falta.push(`llegar a ${Math.round(min / 0.02)} UpCoins ganados (faltan ${Math.ceil((min - (u.saldo || 0)) / 0.02)} UC, unas ${Math.ceil((min - (u.saldo || 0)) / (deps.config.CPM_VALUE * deps.config.AUTHOR_PERCENTAGE / 1000)).toLocaleString('es')} visualizaciones de publicidad ya conciliadas)`);
+            if ((u.saldo || 0) < min) falta.push(`llegar a ${Math.round(min / 0.02)} UpCoins ganados (faltan ${Math.ceil((min - (u.saldo || 0)) / 0.02)} UC)`);
             if (!u.isVerificado || (u.verificadoNivel || 0) < 1) falta.push('estar verificado (nivel 1)');
             if (!u.emailVerificado) falta.push('verificar tu email');
             if (!u.paypalEmail && !u.cobro?.tipo) falta.push('configurar tu método de cobro en Economía (PayPal o Mercado Pago)');
@@ -138,7 +138,7 @@ function crear(deps, ctx) {
             const pendienteUsd = mongoose.connection.readyState === 1 ? await require('../publicidad').pendienteDe(ctx.usuario).catch(() => 0) : 0;
             const LiveTx = mongoose.models.LiveTx;
             const ingresosLive = LiveTx ? await LiveTx.exists({ tipo: { $in: ['regalo', 'acceso'] }, destinatario: ctx.usuario, estado: 'liberada' }) : null;
-            if (!conDescargas && !ingresosLive) falta.push('tener al menos una publicación (que no sea de la categoría Video) con visualizaciones de publicidad, o ingresos de lives, apoyos o accesos ya liberados');
+            if (!conDescargas && !ingresosLive) falta.push('tener al menos una publicación (que no sea de la categoría Video) con descargas, o ingresos de lives, apoyos o accesos ya liberados');
             if (u.solicitudPagoPendiente) falta.push('esperar a que se procese la solicitud pendiente');
             const est = Object.fromEntries(porEstado.map(e => [e._id, { publicaciones: e.n, descargas: e.d }]));
             return {

@@ -1,6 +1,6 @@
 /* Read-only visual smoke test; no production API requests or account mutations. */
 const {chromium}=require('playwright'),fs=require('node:fs');
-const routes=["index.html","login.html","public/biblioteca.html","public/blog.html","public/blogs-guia.html","public/live.html","public/chats.html","public/perfil-publico.html","public/puente.html","public/politica-privacidad.html","public/terminos_condiciones.html","public/offline.html","404.html","admin/index.html"];
+const routes=["index.html","login.html","public/biblioteca.html","public/blog.html","public/blogs-guia.html","public/live.html","public/chats.html","public/perfil-publico.html","public/politica-privacidad.html","public/terminos_condiciones.html","public/offline.html","404.html","admin/index.html"];
 (async()=>{const browser=await chromium.launch();fs.mkdirSync('preview-output',{recursive:true});const report=[];
 for(const size of [{width:390,height:844},{width:1440,height:900}])for(const mode of ['oscuro','claro']){
 const ctx=await browser.newContext({viewport:size,deviceScaleFactor:1});await ctx.addInitScript(m=>localStorage.setItem('ug_modo',m),mode);

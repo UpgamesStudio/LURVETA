@@ -11,7 +11,7 @@ const referencias = lista => [...new Set(lista.filter(Boolean).map(String))];
 
 function registrar(app, {
     Blog, Entrada, BlogInteraccion, BlogReporte, Usuario, Comentario, mongoose, verificarToken, Limites, CeroTolerancia,
-    crearNotif, revisar, revisarConIA, enlaceProhibido, olvidar, fallo, urlPublica, APP_URL, juegosDe, contarVista,
+    crearNotif, revisar, revisarConIA, enlaceProhibido, olvidar, fallo, urlPublica, APP_URL, API_URL_SELF, juegosDe, contarVista,
 }) {
     const { ObjectId } = mongoose.Types;
     const idOk = x => typeof x === 'string' && /^[a-f0-9]{24}$/i.test(x);
@@ -245,7 +245,7 @@ function registrar(app, {
         const { e, b } = item;
         const externa = e.tipo === 'entrada' && new URL(urlPublica(b)).origin !== new URL(urlPublica({ direccion: b.direccion })).origin;
         const contenido = e.tipo === 'entrada' && !externa
-            ? R.bloquesHtml(e.bloques, { appUrl: APP_URL, entradaId: String(e._id), juegos: await juegosDe(e.bloques) }) : '';
+            ? R.bloquesHtml(e.bloques, { appUrl: APP_URL, apiUrl: API_URL_SELF, entradaId: String(e._id), juegos: await juegosDe(e.bloques) }) : '';
         if (!externa) contarVista(b, e._id, req.ip || '', req.get('user-agent') || '');
         res.json({ success: true, entrada, contenido, externa });
     }));

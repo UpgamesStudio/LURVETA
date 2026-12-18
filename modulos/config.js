@@ -63,15 +63,10 @@ const config = {
             .map(u => { try { return new URL(String(u).trim()).origin; } catch (_) { return null; } }).filter(Boolean),
     ])],
     
-    // ========== ECONOMÍA CPM ==========
-    // Lurveta NO paga por descargas: paga por visualizaciones de publicidad.
-    // Lo que gana el creador por cada 1.000 visualizaciones de publicidad verificadas en la
-    // página puente (el visitante ve los anuncios durante la espera, sin bloqueador).
-    // Tarifa vigente: US$1,50 (75 UpCoins). Se puede ajustar con la variable CPM_VALUE.
-    CPM_VALUE: Math.max(0, Math.min(5, parseFloat(process.env.CPM_VALUE) || 1.50)),
-    AUTHOR_PERCENTAGE: 1.00,              // el CPM de arriba ya es la parte del creador
+    // ========== ECONOMÍA ==========
+    // Sin publicidad: descargar no paga a nadie (se retiró el CPM por visualizaciones de la página puente).
     MIN_WITHDRAWAL: 10,                   // Mínimo $10 USD para retiro
-    MAX_DOWNLOADS_PER_IP_PER_DAY: 2,      // Límite anti-bots
+    MAX_DOWNLOADS_PER_IP_PER_DAY: 2,      // Aperturas que cuentan en la métrica por visitante, publicación y día
     
     // ========== RATE LIMITING ==========
     RATE_LIMIT: {

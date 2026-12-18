@@ -36,8 +36,6 @@ const PLANES = [
 ];
 // Beneficios de Premium mientras está vigente (se muestran en la tienda y en "Mi plan")
 const BENEFICIOS_PASE = [
-    'Enlaces directos: sin los 30 s de espera',
-    'Sin publicidad en la página puente',
     'Nexa ilimitado y con el modelo más potente',
     'Más visibilidad para tus publicaciones en el inicio',
     'UpCoins de regalo al pagar con dinero',
@@ -101,7 +99,7 @@ function precioUsd(p) {
     if (p.tipo === 'business') return p.usd;   // fijado por la cotización del servidor
     return r2((precioUC(p) || 0) * L.MONEDA_USD);
 }
-const descripcion = p => p.tipo === 'monedas' ? `${p.paquete.monedas} UpCoins` : p.tipo === 'acceso' ? 'Acceso directo Lurveta (sin anuncios)'
+const descripcion = p => p.tipo === 'monedas' ? `${p.paquete.monedas} UpCoins` : p.tipo === 'acceso' ? 'Acceso directo Lurveta'
     : p.tipo === 'plan' ? `${p.plan.nombre} Lurveta` : p.tipo === 'business' ? `Lurveta Business · ${p.nombre || p.planId}` : p.tipo === 'ia' ? `${p.paquete.mensajes} mensajes de Nexa` : `Promocionar publicación ${p.dias} día${p.dias > 1 ? 's' : ''} (${p.monedas} UpCoins)`;
 
 function registrar(app, deps) {
@@ -209,11 +207,11 @@ function registrar(app, deps) {
         if (Juego && u?.planHasta) { Juego.updateMany({ usuario: quien }, { $set: { impulsoHasta: u.planHasta } }).then(() => limpiarCache?.()).catch(() => {}); }
         logger.info(`[tienda] @${quien}: ${p.plan.nombre} (${metodo}${para ? `, regalo de @${usuario}` : ''}) +${regalo} UpCoins de regalo → vence ${u?.planHasta?.toISOString?.().slice(0, 10)}`);
         if (para) {
-            avisar(para, 'Premium', `🎁 ¡@${usuario} te regaló ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: sin anuncios, Nexa ilimitado y más visibilidad.`);
+            avisar(para, 'Premium', `🎁 ¡@${usuario} te regaló ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: Nexa ilimitado y más visibilidad.`);
             avisar(usuario, 'Compra', `🎁 Regalaste ${p.plan.nombre} a @${para}. Ya le avisamos.`);
             return { plan: u?.planId, hasta: u?.planHasta, para, monedasRegalo: 0 };
         }
-        avisar(usuario, 'Premium', `⭐ ¡Has desbloqueado ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: sin anuncios, Nexa ilimitado y más visibilidad.${regalo ? ` Además recibiste ${regalo.toLocaleString('es-CO')} UpCoins de regalo.` : ''}`);
+        avisar(usuario, 'Premium', `⭐ ¡Has desbloqueado ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: Nexa ilimitado y más visibilidad.${regalo ? ` Además recibiste ${regalo.toLocaleString('es-CO')} UpCoins de regalo.` : ''}`);
         return { plan: u?.planId, hasta: u?.planHasta, monedas: u?.monedas || 0, monedasRegalo: regalo };
     }
 
@@ -588,7 +586,7 @@ function registrar(app, deps) {
             const avisar = pronto.filter(u => !u.planAvisadoHasta || +new Date(u.planAvisadoHasta) !== +new Date(u.planHasta));
             if (!avisar.length) return;
             await Notificacion.insertMany(avisar.map(u => ({ destinatario: u.usuario, tipo: 'sistema', emisor: 'Lurveta', itemTitle: 'Tu Premium vence', leida: false, fecha: new Date(),
-                mensaje: `⏳ Tu ${nombrePlan(u.planId)} vence el ${new Date(u.planHasta).toLocaleDateString('es-CO')}. Renuévalo para seguir sin anuncios, con Nexa ilimitado y más visibilidad (no hay cobros automáticos).` })), { ordered: false });
+                mensaje: `⏳ Tu ${nombrePlan(u.planId)} vence el ${new Date(u.planHasta).toLocaleDateString('es-CO')}. Renuévalo para seguir con Nexa ilimitado y más visibilidad (no hay cobros automáticos).` })), { ordered: false });
             for (const u of avisar) await Usuario.updateOne({ usuario: u.usuario }, { $set: { planAvisadoHasta: u.planHasta } });
             logger.info(`[tienda] Recordatorio de vencimiento enviado a ${avisar.length} usuario(s)`);
         } catch (e) { logger.warn(`[tienda] recordar: ${e.message}`); }

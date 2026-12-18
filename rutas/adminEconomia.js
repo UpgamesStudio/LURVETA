@@ -145,7 +145,7 @@ function registrar(app, deps) {
                 catalogo: {
                     paquetes: L.PAQUETES, premium: PLANES, nexus: PAQUETES_IA, destacar: IMPULSO, bonoPremium: BONO_PAQUETE,
                     regalos: L.REGALOS, accesoDirecto: { usd: 1, uc: Math.round(1 / ucUsd) },
-                    cpmUsd: require('../modulos/config').CPM_VALUE,
+                    cpmUsd: 0,   // sin publicidad
                 },
                 reparto: REPARTO.publico(),
             });

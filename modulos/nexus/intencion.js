@@ -57,7 +57,7 @@ const SENALES = [
     ['publicar', /\b(publicar|publicacion|subir)\b.*\b(aplicacion|app|juego|mod|video|software|enlace|link)\b/, 4],
     ['normas', /\b(normas?|reglas?|prohibido|permitido|esta permitido|se puede subir|pirateria|crack|baneo|sancion)\b/, 5],
     ['verificacion', /\b(verific(ar|acion|ado|arme)|insignia)\b/, 6],
-    ['descargar', /\bcomo (descargo|descargar|bajo|bajar)\b|\bpagina puente\b|\b(enlace|link) (caido|roto|no funciona)\b/, 6],
+    ['descargar', /\bcomo (descargo|descargar|bajo|bajar)\b|\bpagina puente\b|\banuncios?\b|\b(enlace|link) (caido|roto|no funciona)\b/, 6],
     ['cuenta', /\b(cambiar|editar) (mi )?(nombre|avatar|foto|portada|bio|contrasena|correo|email)\b|\bnotificaciones\b|\bcerrar sesion\b|\beliminar (mi )?cuenta\b/, 6],
     ['soporte', /\b(soporte|contactar|reportar|denunciar|me (hackearon|robaron)|estafa|acoso|ayuda humana|hablar con (alguien|una persona))\b/, 6],
     ['soporte', /\b(seguridad|privacidad|datos personales)\b/, 3],

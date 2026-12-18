@@ -10,11 +10,10 @@
  *                             (peor caso: paquete de 3.000 UC + bono Premium = 50 % de lo pagado)
  *   Acceso directo (US$1) ... 25 % (solo accesos vendidos antes de la v7.0 de los Términos:
  *                             ya no se vende por publicación)
- *   Pases sin anuncios ...... fondo para creadores = 25 % del precio menos lo que
+ *   Premium ................. fondo para creadores = 25 % del precio menos lo que
  *                             cuestan las monedas de regalo del pase; se reparte a
  *                             US$0,01 la primera vez que el usuario abre el enlace de cada publicación
- *   Publicidad .............. CPM fijo por 1.000 visualizaciones de publicidad en la página puente
- *                             (CPM_VALUE, US$1,50); no se paga por descargas ni por vistas de la publicación
+ *   Publicidad .............. retirada: descargar no paga; lo histórico pendiente se concilia (modulos/publicidad.js)
  */
 'use strict';
 

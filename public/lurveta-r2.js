@@ -2,7 +2,7 @@
  * Cabecera flotante, banner cinematográfico, categorías, Destacados, Nuevos lanzamientos, Recomendados para ti,
  * Catálogo general, física de tarjetas y continuidad cinética tarjeta ↔ ficha. Capa autocontenida: si este archivo
  * no carga, la biblioteca sigue pintando las filas anteriores (render() y UGUX.filas comprueban window.R2).
- * La ficha conserva sus funciones (descarga por la página puente, favoritos, reseñas, comentarios, Nexa, reportes):
+ * La ficha conserva sus funciones (descarga directa, favoritos, reseñas, comentarios, Nexa, reportes):
  * aquí solo se reorganiza su presentación y se añaden la portada, la barra superior y la barra «Obtener». */
 (function () {
   'use strict';
@@ -638,10 +638,10 @@
     // El autor va junto al título (su clic sigue abriendo el perfil: el manejador está en el propio elemento)
     const autor = $('#ds-author'), area = $('.sheet-title-area', sheet); if (autor && area && autor.parentNode !== area) area.appendChild(autor);
     const cerrar = $('#ds-close'); if (cerrar) { cerrar.setAttribute('aria-label', 'Volver'); $('ion-icon', cerrar)?.setAttribute('name', 'chevron-back'); }
-    // La descarga de siempre (página puente, atribución y anuncios intactos) pasa a la barra inferior
+    // La descarga de siempre (directa) pasa a la barra inferior
     const dl = $('#ds-download'), cta = $('#r2-ds-cta');
     if (dl && cta && dl.parentNode !== cta) cta.insertBefore(dl, cta.firstChild);
-    if (dl && !video) dl.innerHTML = '<ion-icon name="download-outline" aria-hidden="true"></ion-icon><span>Obtener</span>';
+    if (dl && !video) dl.innerHTML = '<ion-icon name="download-outline" aria-hidden="true"></ion-icon><span>Descargar</span>';
     const favOrig = $('#ds-btn-fav'), on = !!favOrig?.classList.contains('fav-active'), favB = $('#r2-ds-fav');
     if (favB) { favB.classList.toggle('on', on); favB.setAttribute('aria-pressed', on); $('ion-icon', favB).setAttribute('name', on ? 'heart' : 'heart-outline'); }
     // El desplazamiento se reinicia al cerrar con animación; aquí solo si quedó desplazado (leerlo fuerza maquetación)

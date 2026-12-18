@@ -275,8 +275,8 @@ function ecoPintarPubPendiente(usd) {
   let info = document.getElementById('eco-pub-info');
   if (!usd) { info?.remove(); return; }
   if (!info) { info = document.createElement('div'); info.id = 'eco-pub-info'; info.className = 'eco-ret-info'; box.after(info); }
-  info.innerHTML = `<details><summary><ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon> Publicidad por confirmar: <b>${(usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC</b></summary>
-    <div style="margin-top:4px">Lo que ganas por visualizaciones de publicidad queda pendiente hasta que Lurveta lo confirma con el informe de la red de anuncios. Lo confirmado pasa solo a Ganados; lo que la red no registró no se acredita. Mientras está pendiente no se puede retirar.</div></details>`;
+  info.innerHTML = `<details><summary><ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon> Publicidad anterior por confirmar: <b>${(usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC</b></summary>
+    <div style="margin-top:4px">Lurveta ya no muestra publicidad. Lo que ganaste por visualizaciones antes de su retirada sigue pendiente hasta que Lurveta lo confirma con el informe de la red de anuncios. Lo confirmado pasa solo a Ganados; lo que la red no registró no se acredita. Mientras está pendiente no se puede retirar.</div></details>`;
 }
 
 function ecoRenderPubStats() {

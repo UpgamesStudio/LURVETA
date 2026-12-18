@@ -616,7 +616,7 @@ async function pfSubirJuego() {
       LS.set('ultima_publicacion', Date.now().toString());
       window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'publicar' }));
       if (dataPub.sospecha) {
-        // Nombre de un juego comercial que no parece un mod: publicada, con anuncios, sin UpCoins hasta revisar
+        // Nombre de un juego comercial que no parece un mod: publicada, sin UpCoins hasta revisar
         customConfirm({ icon: '🔎', title: 'Publicada · en verificación', okText: 'Entendido', cancelText: '',
           msg: `"${titulo}" coincide con el juego comercial ${dataPub.sospecha.juego}.\n\nYa está publicada y visible, pero no generará UpCoins mientras el equipo verifica que no sea el juego completo.\n\nSi es un mod, parche o configuración, edita el título para indicarlo.` });
       } else toast('✅ Publicado. Aparecerá como "En revisión" hasta verificar el enlace.');

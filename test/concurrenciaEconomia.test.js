@@ -3,7 +3,7 @@
  * (mongodb-memory-server): las operaciones atómicas, los índices únicos y la
  * idempotencia solo se pueden probar de verdad con el motor real.
  *
- *  - validar-descarga (ruta real de rutas/economia.js): tope por IP con un ticket reenviado
+ *  - descarga directa (rutas reales de rutas/economia.js): tope de la métrica por IP, sin dinero
  *    en paralelo, y saldo correcto mientras a la vez se paga un retiro o se gastan UpCoins.
  *  - Retiros (modulos/retiros.js): doble clic, PayPal con resultado desconocido, rechazo
  *    seguro, caída a medias y reconciliación idempotente.
@@ -21,7 +21,6 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'secreto-de-pruebas-concurrencia';
 const SECRETO = process.env.JWT_SECRET;
-const TicketPuente = require('../modulos/ticketPuente');
 const ContadorIP = require('../modulos/descargaIP');
 const Retiros = require('../modulos/retiros');
 const PayPal = require('../modulos/paypal');
@@ -84,17 +83,15 @@ const silencio = { info() {}, warn() {}, error() {} };
         });
 
         // ── App real con rutas/economia.js ──
-        let fraude = { suspicious: false };
         const app = express();
         app.set('trust proxy', true);   // la IP de cada petición sale de X-Forwarded-For
         app.use(express.json());
         const pasar = (req, res, next) => next();
         const conUsuario = (req, res, next) => { req.usuario = req.headers['x-usuario']; req.usuario ? next() : res.status(401).json({ success: false }); };
         const eco = require('../rutas/economia')({
-            AUTHOR_PERCENTAGE: PARTE, CPM_VALUE: CPM, DescargaIP, EMAIL_NORMALIZE_OPTS: {}, JWT_SECRET: SECRETO, Juego,
+            APP_URL: 'https://lurveta.test', DescargaIP, EMAIL_NORMALIZE_OPTS: {}, Juego,
             Limites: { permitir: async () => true, MIN: 60e3 }, MAX_DOWNLOADS_PER_IP_PER_DAY: MAX_IP, MIN_WITHDRAWAL: 10, Moderacion: {}, Pago, Referidos: {},
             StatsItems: { sumar() {} }, Usuario, app, body, calcularScoreRecomendacion: async () => {}, crearNotif() {},
-            fraudDetector: { analyzeDownloadBehavior: async () => fraude, autoFlagUser: async (U, u) => { await U.updateOne({ usuario: u }, { $set: { listaNegraAdmin: true } }); return true; } },
             gamification: { onDescarga: async () => {}, onItemViral: async () => {} }, logger: silencio, mongoose,
             recommendations: { invalidateItemCache() {} }, usuarioOpcional: () => null, validationResult, verificarAdmin: pasar, verificarToken: conUsuario,
         });
@@ -122,11 +119,10 @@ const silencio = { info() {}, warn() {}, error() {} };
         Tienda.registrar(app, { verificarToken: conUsuario, Usuario, LiveTx, Notificacion: null, paypal: { activo: () => false }, acceso: {}, logger: silencio, apiUrlSelf: '', Juego, mp });
         http = await new Promise(r => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
         const url = `http://127.0.0.1:${http.address().port}/economia/validar-descarga`;
-        const ticketPara = (juegoId, ip) => TicketPuente.emitir(SECRETO, String(juegoId), ip, Date.now() - TicketPuente.ESPERA_MS - 1000).ticket;
         // node:http, un socket por petición. En ráfaga: primero se conectan TODOS los sockets y luego
         // se envían todos los cuerpos en el mismo tick, para que el servidor los procese a la vez.
-        const preparar = (juegoId, ip, ticket = ticketPara(juegoId, ip)) => {
-            const datos = JSON.stringify({ juegoId: String(juegoId), ticket });
+        const preparar = (juegoId, ip) => {
+            const datos = JSON.stringify({ juegoId: String(juegoId) });
             let r;
             const respuesta = new Promise((ok, mal) => {
                 r = require('http').request(url, { method: 'POST', agent: false, headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(datos), 'X-Forwarded-For': ip } }, res => {
@@ -150,38 +146,56 @@ const silencio = { info() {}, warn() {}, error() {} };
         };
         const saldo = async u => (await Usuario.findOne({ usuario: u }).lean()).saldo;
 
-        await test('exploit: 60 peticiones simultáneas con el MISMO ticket cuentan solo el tope diario', async () => {
+        const pendiente = u => require('../modulos/publicidad').pendienteDe(u);
+        await test('60 aperturas simultáneas de la misma red: la métrica cuenta solo el tope diario y NO hay dinero', async () => {
             const j = await nuevoAutor('ana');
-            const ip = '10.0.0.1', ticket = ticketPara(j._id, ip);
-            const r = await rafaga(Array.from({ length: 60 }, () => preparar(j._id, ip, ticket)));
-            assert.ok(r.every(x => x.success && x.link), 'todas reciben el enlace (comportamiento actual)');
+            const ip = '10.0.0.1';
+            const r = await rafaga(Array.from({ length: 60 }, () => preparar(j._id, ip)));
+            assert.ok(r.every(x => x.success && x.link && x.acortador === false), 'todas reciben el enlace directo, sin acortador');
             assert.strictEqual(r.filter(x => x.descargaContada).length, MAX_IP);
-            assert.strictEqual(r.filter(x => x.limiteAlcanzado).length, 60 - MAX_IP);
             assert.strictEqual((await DescargaIP.findOne({ juegoId: j._id, ip }).lean()).contadorHoy, MAX_IP);
             assert.strictEqual(await DescargaIP.countDocuments({ juegoId: j._id, ip }), 1, 'un solo registro por IP');
             const a = await Usuario.findOne({ usuario: 'ana' }).lean();
-            cerca(a.saldo, 0, 'la publicidad no entra directa al saldo retirable');
-            cerca(await require('../modulos/publicidad').pendienteDe('ana'), MAX_IP * GANANCIA, 'publicidad pendiente');
+            cerca(a.saldo, 0, 'descargar no abona saldo'); cerca(await pendiente('ana'), 0, 'ni publicidad pendiente');
             assert.strictEqual(a.descargasTotales, MAX_IP);
             assert.strictEqual((await Juego.findById(j._id).lean()).descargasEfectivas, MAX_IP);
         });
 
-        await test('primera descarga simultánea de una IP nueva: el choque del índice no se pierde ni se duplica', async () => {
+        await test('primera apertura simultánea de una IP nueva: el choque del índice no se pierde ni se duplica', async () => {
             const j = await nuevoAutor('bea');
             const r = await rafaga(Array.from({ length: 2 }, () => preparar(j._id, '10.0.0.2')));
             assert.strictEqual(r.filter(x => x.descargaContada).length, 2, 'ambas bajo el tope cuentan');
             assert.strictEqual((await DescargaIP.findOne({ juegoId: j._id, ip: '10.0.0.2' }).lean()).contadorHoy, 2);
         });
 
-        await test('ticket inválido o de otra red: no cuenta ni paga', async () => {
+        await test('GET /descargas/:id: 302 al enlace guardado; no aprobada, video, enlace inválido o id manipulado → 404 sin contar', async () => {
+            const base = url.replace('/economia/validar-descarga', '/descargas/');
+            const pedir = (id, q = '') => fetch(base + id + q, { redirect: 'manual', headers: { 'X-Forwarded-For': '10.0.0.3' } });
             const j = await nuevoAutor('cris');
-            const r1 = await descargar(j._id, '10.0.0.3', ticketPara(j._id, '10.0.1.99'));
-            const r2 = await descargar(j._id, '10.0.0.3', 'zzz.falso');
-            assert.ok(!r1.descargaContada && !r2.descargaContada);
+            // Los parámetros de la URL no deciden el destino: no es una redirección abierta
+            const r = await pedir(j._id, '?url=https://malo.test&link=https://malo.test&media=x&title=y');
+            assert.strictEqual(r.status, 302); assert.strictEqual(r.headers.get('location'), 'https://ejemplo.test/x');
+            assert.strictEqual(r.headers.get('cache-control'), 'no-store'); assert.strictEqual(r.headers.get('referrer-policy'), 'no-referrer');
+            assert.strictEqual((await Juego.findById(j._id).lean()).descargasEfectivas, 1);
+            const malos = await Juego.create([
+                { usuario: 'cris', status: 'pendiente', link: 'https://ejemplo.test/p', title: 'P', category: 'Juego' },
+                { usuario: 'cris', status: 'aprobado', link: 'https://youtu.be/v', title: 'V', category: 'Video' },
+                { usuario: 'cris', status: 'aprobado', link: 'javascript:alert(1)', title: 'X', category: 'Juego' },
+                { usuario: 'cris', status: 'aprobado', link: 'https://u:p@ejemplo.test/x', title: 'U', category: 'Juego' },
+            ]);
+            for (const id of [...malos.map(m => m._id), 'no-es-un-id', '<script>alert(1)</script>', new mongoose.Types.ObjectId()]) {
+                const x = await pedir(encodeURIComponent(id));
+                assert.strictEqual(x.status, 404, `404 para ${id}`); assert.strictEqual(x.headers.get('location'), null);
+                const t = await x.text(); assert.ok(/no está disponible/.test(t) && !/<script/i.test(t), 'página mínima, sin reflejar la entrada');
+            }
+            assert.strictEqual(await Juego.countDocuments({ _id: { $in: malos.map(m => m._id) }, descargasEfectivas: { $gt: 0 } }), 0);
             assert.strictEqual(await saldo('cris'), 0);
+            // La página puente antigua (en caché) sigue recibiendo un ticket vacío y sin espera
+            const tk = await (await fetch(url.replace('validar-descarga', 'ticket'), { method: 'POST' })).json();
+            assert.deepStrictEqual(tk, { success: true, ticket: '', esperaMs: 0 });
         });
 
-        await test('descargas pagadas MIENTRAS se procesa el retiro: el pago no se “devuelve” y no se pierde ninguna ganancia', async () => {
+        await test('aperturas MIENTRAS se procesa el retiro: el pago no se “devuelve” y descargar no crea saldo', async () => {
             const j = await nuevoAutor('dani', { saldo: 10, solicitudPagoPendiente: true });
             const pago = await Pago.create({ usuario: 'dani', monto: 10, metodo: 'mercadopago' });
             const N = 40;
@@ -191,29 +205,17 @@ const silencio = { info() {}, warn() {}, error() {} };
             ]);
             assert.strictEqual(rPago.codigo, 200);
             const d = await Usuario.findOne({ usuario: 'dani' }).lean();
-            cerca(d.saldo, 0, 'los US$10 ya pagados no vuelven');
-            cerca(await require('../modulos/publicidad').pendienteDe('dani'), N * GANANCIA, 'ninguna ganancia nueva se pierde: queda pendiente de conciliar');
+            cerca(d.saldo, 0, 'los US$10 ya pagados no vuelven'); cerca(await pendiente('dani'), 0, 'sin abonos por descargar');
             assert.strictEqual(d.descargasTotales, N);
             assert.strictEqual(d.solicitudPagoPendiente, false);
         });
 
-        await test('descargas pagadas MIENTRAS el autor gasta UpCoins ganados: el gasto no se deshace', async () => {
+        await test('aperturas MIENTRAS el autor gasta UpCoins ganados: el gasto no se deshace', async () => {
             const j = await nuevoAutor('eli', { saldo: 1 });
             const N = 30;
             const [cobro] = await Promise.all([UC.cobrar(Usuario, 'eli', 25), ...Array.from({ length: N }, (_, i) => descargar(j._id, `10.2.0.${i}`))]);
             assert.ok(cobro, 'el cobro de 25 UC se aplicó');
-            cerca(await saldo('eli'), 1 - 25 * UC.UC_USD, 'saldo: solo baja por el gasto');
-            cerca(await require('../modulos/publicidad').pendienteDe('eli'), N * GANANCIA, 'publicidad pendiente');
-        });
-
-        await test('fraude auto-detectado: no se acredita ganancia pero sí cuenta la descarga', async () => {
-            const j = await nuevoAutor('fran');
-            fraude = { suspicious: true, autoFlag: true, reasons: ['prueba'] };
-            try { await descargar(j._id, '10.3.0.1'); } finally { fraude = { suspicious: false }; }
-            const f = await Usuario.findOne({ usuario: 'fran' }).lean();
-            assert.strictEqual(f.saldo, 0);
-            assert.strictEqual(f.descargasTotales, 1);
-            assert.strictEqual(f.listaNegraAdmin, true);
+            cerca(await saldo('eli'), 1 - 25 * UC.UC_USD, 'saldo: solo baja por el gasto'); cerca(await pendiente('eli'), 0, 'sin abonos por descargar');
         });
 
         // ── Retiros ──

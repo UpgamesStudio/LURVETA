@@ -1,6 +1,6 @@
 /**
  * Shield Fase D · publicidad pendiente y conciliación (modulos/publicidad.js) sobre MongoDB real en memoria:
- * lo ganado por publicidad no es retirable hasta conciliarlo; la liberación es proporcional, única y reanudable.
+ * (solo histórico: ya no se apunta publicidad nueva) lo ganado por publicidad no es retirable hasta conciliarlo; la liberación es proporcional, única y reanudable.
  * Autónomo: `node test/publicidad.test.js`.
  */
 'use strict';
@@ -21,13 +21,11 @@ const cerca = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m}: ${a} ≠ ${b
         await Usuario.create([{ usuario: 'ana', saldo: 1 }, { usuario: 'beto', saldo: 0 }]);
         const hoy = new Date().toISOString().slice(0, 10), ayer = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 
-        // 1. Abonar no toca el saldo retirable, ni con 40 visualizaciones a la vez
-        await Promise.all(Array.from({ length: 40 }, () => P.abonar(Usuario, 'ana', 0.002)));
-        await P.abonar(Usuario, 'beto', 0.002); await P.abonar(Usuario, 'beto', 0);
+        // 1. Corte publicitario: ya no existe forma de apuntar publicidad nueva; lo histórico pendiente se sigue consultando
+        assert.equal(P.abonar, undefined, 'no hay abonos nuevos de publicidad');
+        await pend.insertOne({ usuario: 'ana', dia: hoy, usd: 0.08, n: 40, estado: 'pendiente' });
         cerca(await saldo('ana'), 1, 'saldo de ana intacto'); cerca(await P.pendienteDe('ana'), 0.08, 'pendiente de ana');
-        assert.equal((await pend.find({ dia: hoy, usuario: 'ana' }).toArray()).reduce((n, x) => n + x.n, 0), 40);   // sin índice único puede haber más de un apunte: se suman
-        await P.abonar(Usuario, 'beto', 0.001, { vista: false }); assert.equal((await pend.find({ usuario: 'beto' }).toArray()).reduce((n, x) => n + x.n, 0), 1, 'la atribución no cuenta otra visualización');
-        ok('40 visualizaciones simultáneas → US$0,08 pendientes, saldo retirable intacto');
+        ok('corte publicitario: sin abonos nuevos; lo histórico pendiente se conserva y no es saldo retirable');
 
         // 2. El día en curso y las cifras inválidas no se concilian
         await assert.rejects(P.conciliar(Usuario, { dia: hoy, impresiones: 100 }), /cerrados/);
@@ -53,12 +51,6 @@ const cerca = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m}: ${a} ≠ ${b
         assert.equal(await P.pendienteDe('ana'), 0);
         assert.equal((await P.resumen()).informes[0].completo, true);
         ok('caída a medias + 3 reintentos simultáneos → cada creador cobra una vez su proporción (20/41); el resto se anula');
-
-        // 4. Vuelta atrás: con PUBLICIDAD_PENDIENTE=0 el abono vuelve a ser directo
-        process.env.PUBLICIDAD_PENDIENTE = '0';
-        const antes = await saldo('beto'); await P.abonar(Usuario, 'beto', 0.002);
-        cerca(await saldo('beto'), antes + 0.002, 'abono directo'); delete process.env.PUBLICIDAD_PENDIENTE;
-        ok('PUBLICIDAD_PENDIENTE=0 → abono directo a saldo (vuelta atrás)');
 
         console.log('Publicidad pendiente: todo bien.');
     } catch (e) { console.error(e); process.exitCode = 1; }

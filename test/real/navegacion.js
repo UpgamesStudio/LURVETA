@@ -6,7 +6,7 @@
  *  - sin pestaña Logros; las demás pestañas del perfil siguen
  *  - Videos abre el feed vertical de siempre
  *  - Blogs pinta una tarjeta por publicación que abre la lectura y lleva al blog del autor
- *  - página puente: el botón de descarga queda debajo de la primera pantalla
+ *  - enlaces antiguos de la página puente: abren la ficha, sin anuncios ni espera
  * La API se simula (no toca producción). Uso: node test/real/navegacion.js  (CAPTURAS=dir para guardar capturas)
  */
 'use strict';
@@ -39,17 +39,6 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
   }, [sesion, sinAnuncios]);
   await ctx.route('**/*', r => {
     const u = r.request().url();
-    // Ejecutar FPS real cuando se proporciona su descarga estática. Todas las
-    // navegaciones publicitarias siguen interceptadas, nunca se generan visitas.
-    if (u === 'https://cdn.cuty.io/fps.js') return r.fulfill({ status: 200, contentType: 'application/javascript', body: process.env.CUTY_FPS_FIXTURE ? require('fs').readFileSync(process.env.CUTY_FPS_FIXTURE, 'utf8') : `
-      for (const a of document.querySelectorAll('a[href]')) {
-        const u = new URL(a.href);
-        if (include_domains.includes(u.hostname)) {
-          const encoded = btoa(u.href).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
-          a.href = 'https://cuty.io/fps?token=' + cuty_token + '&link=' + encoded;
-        }
-      }
-    ` });
     // En localhost la app usa el propio origen como API (UG_CONFIG): las rutas sin extensión fuera de /public/ son la API
     const ruta = new URL(u).pathname, local = u.startsWith(web.url) && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
     const api = u.startsWith(API) ? u.slice(API.length) : local ? u.slice(web.url.length) : null;
@@ -77,7 +66,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
 }
 
 (async () => {
-  const C = contador('Navegación, perfil, Blogs y página puente');
+  const C = contador('Navegación, perfil, Blogs y enlaces antiguos del puente');
   const web = await servirRaiz(), b = await navegador();
   const errores = [];
   const VISTAS = [['móvil', { width: 390, height: 844 }], ['escritorio', { width: 1440, height: 900 }]];
@@ -200,59 +189,26 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     await ctx.close();
   }
 
-  for (const [nombre, vp] of [...VISTAS, ['móvil pequeño', { width: 360, height: 640 }], ['escritorio alto', { width: 1920, height: 1200 }]]) {
-    C.seccion(`Página puente · ${nombre}`);
-    const ctx = await contexto(b, web, vp);
-    const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`puente ${nombre}: ${e.message}`); });
-    await p.goto(`${web.url}/public/puente.html?id=${'a'.repeat(24)}`, { waitUntil: 'domcontentloaded' }); await espera(1500);
-    const m = await p.evaluate(() => ({ zona: document.querySelector('.ug-zona-boton').getBoundingClientRect().top + scrollY, alto: innerHeight, timer: document.getElementById('timer').textContent,
-      orden: [...document.querySelectorAll('.container [data-ug-anuncio]')].map(s => ({ slot: s.dataset.ugAnuncio, y: s.getBoundingClientRect().top + scrollY })) }));
-    C.prueba('el botón queda después de los anuncios en su orden visual, sin forzar huecos si no hay creativo', m.orden.length === 2 && m.orden[0].slot === 'social' && m.orden[1].slot === 'vertical' && m.orden[0].y <= m.orden[1].y && m.orden[1].y <= m.zona, JSON.stringify(m));
-    const directo = await p.evaluate(() => ({ scripts: [...document.querySelectorAll('script[src]')].map(s => s.src), aislados: document.querySelectorAll('iframe[sandbox][src*="anuncio-aislado"]').length, vertical: window.UG_ESTADO_ANUNCIOS.vertical,
-      nativo: !!document.getElementById('container-1b0c5611d1dc45f25d288db5d96d347b') }));
-    const cspAnon = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-    C.prueba('sin sesión nativo, popunder y social bar van directo en la página, el banner 160×600 en su marco sin aislar (retirado si queda vacío, como aquí), y la política deja cargar sus scripts',
-      directo.aislados === 0 && /^(solicitado|vacio)$/.test(directo.vertical) && directo.scripts.some(u => u.includes('bellnewyork.org/21/1b0c5611'))
-        && directo.scripts.some(u => u.includes('accountut.com/1/32204a1a')) && directo.scripts.some(u => u.includes('bellnewyork.org/14/40859ae8'))
-        && directo.nativo && /script-src[^;]* https:/.test(cspAnon), JSON.stringify({ ...directo, scripts: directo.scripts.filter(u => !u.startsWith(web.url)) }));
-    await espera(2200);
-    C.prueba('la cuenta atrás sigue corriendo', (await p.evaluate(() => document.getElementById('timer').textContent)) !== m.timer, m.timer);
-    if (CAPT && nombre === 'móvil') await p.screenshot({ path: path.join(CAPT, 'puente-movil.png'), fullPage: true });
-    await ctx.close();
-  }
   {
-    C.seccion('Página puente · con sesión: anuncios aislados y enlace con Cuty');
-    const ctx = await contexto(b, web, { width: 390, height: 844 }, { sesion: true });
-    const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`puente enlace: ${e.message}`); });
-    await p.clock.install();
-    await p.addInitScript(() => { window.open = () => null; });   // el navegador bloquea la pestaña nueva
-    await p.goto(`${web.url}/public/puente.html?id=${'a'.repeat(24)}`, { waitUntil: 'domcontentloaded' }); await espera(800);
-    const marcos = await p.locator('iframe[src*="anuncio-aislado"]').evaluateAll(ifs => ifs.map(f => [f.style.colorScheme, f.referrerPolicy]));
-    const permisos = await p.locator('iframe[src*="anuncio-aislado"]').evaluateAll(ifs => ifs.map(f => [...f.sandbox]));
-    const csp = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-    C.prueba('con sesión la publicidad va en marcos con origen aislado y la página no deja cargar scripts externos',
-      permisos.length === 2 && permisos.every(x => x.includes('allow-scripts') && !x.includes('allow-same-origin'))
-        && !/script-src[^;]* https:(\s|;|$)/.test(csp) && !/bellnewyork|accountut/.test(csp), JSON.stringify(permisos));
-    C.prueba('los marcos de anuncios no se pintan de blanco y dicen a la red en qué sitio están (solo el origen)',
-      marcos.length === 2 && marcos.every(([cs, rp]) => cs === 'light' && rp === 'origin'), JSON.stringify(marcos));
-    const fpsPedido = p.waitForRequest('https://cdn.cuty.io/fps.js', { timeout: 15000 }).catch(() => null);
-    await p.clock.runFor(32000);
-    await p.waitForFunction(() => getComputedStyle(document.getElementById('success-msg')).display !== 'none', null, { timeout: 15000 });
-    C.prueba('se solicita el script oficial FPS', !!(await fpsPedido));
-    const [salida] = await Promise.all([p.waitForRequest(/cuty\.io\/fps\?token=/, { timeout: 8000 }).catch(() => null), p.click('#btn')]);
-    const destino = salida && Buffer.from(new URL(salida.url()).searchParams.get('link').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
-    C.prueba('si el navegador bloquea la pestaña nueva, el enlace se abre en la misma pestaña a través de Cuty',
-      destino === 'https://www.mediafire.com/file/abc/juego.zip', salida ? destino : 'no salió hacia cuty.io');
+    // La página puente se retiró: sus enlaces antiguos solo abren la ficha por id. Sin anuncios, sin espera y sin
+    // aceptar un destino por parámetro (no es una redirección abierta).
+    C.seccion('Enlaces antiguos de la página puente → ficha (sin anuncios ni espera)');
+    const ctx = await contexto(b, web, { width: 390, height: 844 });
+    const pedidos = []; ctx.on('request', r => pedidos.push(r.url()));
+    const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`enlace antiguo: ${e.message}`); });
+    const id = 'a'.repeat(24);
+    await p.goto(`${web.url}/public/puente.html?id=${id.toUpperCase()}&media=x&title=y&url=${encodeURIComponent('https://malo.test/')}`, { waitUntil: 'domcontentloaded' });
+    await p.waitForURL(u => !/puente/.test(u.pathname), { timeout: 8000 }).catch(() => {}); await espera(600);
+    const u1 = new URL(p.url());
+    C.prueba('puente.html?id=… lleva a /?id=… del propio sitio y descarta los demás parámetros', u1.origin === web.url && /^\/(public\/biblioteca\.html)?$/.test(u1.pathname) && u1.search === `?id=${id}`, p.url());
+    await p.goto(`${web.url}/public/puente.html?id=${encodeURIComponent('"><script>x</script>')}&url=https://malo.test/`, { waitUntil: 'domcontentloaded' });
+    await p.waitForURL(u => !/puente/.test(u.pathname), { timeout: 8000 }).catch(() => {}); await espera(600);
+    C.prueba('un id manipulado lleva al catálogo, nunca a otro sitio', new URL(p.url()).origin === web.url && !new URL(p.url()).search, p.url());
+    await espera(1500);
+    const fuera = pedidos.filter(x => /cuty|cuttty|adsterra|bellnewyork|accountut|ardance|highperformanceformat|malo\.test/i.test(new URL(x).hostname) || /anuncio/i.test(new URL(x).pathname));
+    C.prueba('ninguna petición a redes de anuncios, acortadores ni al destino del parámetro', fuera.length === 0, fuera.join(' · '));
     await ctx.close();
   }
-  // El destino interno se prueba con el nombre de host de producción en puente-proveedores.js: en 127.0.0.1 el fps.js
-  // oficial sí reescribe enlaces a lurveta.com y la prueba que había aquí daba por bueno lo que en producción fallaba.
-  C.seccion('Página puente · Premium (sin anuncios)');
-  const ctx = await contexto(b, web, { width: 390, height: 844 }, { sesion: true, sinAnuncios: true });
-  const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`puente premium: ${e.message}`); });
-  await p.goto(`${web.url}/public/puente.html?id=${'a'.repeat(24)}`, { waitUntil: 'domcontentloaded' }); await espera(1200);
-  C.prueba('con Premium no se fuerza el desplazamiento (no hay anuncios que ver)', await p.evaluate(() => document.documentElement.classList.contains('ug-sin-anuncios') && getComputedStyle(document.querySelector('.ug-antes-boton')).minHeight === '0px'));
-  await ctx.close();
 
   C.seccion('Salud general');
   // Ya ocurre en main al cargar con sesión y la API simulada: una promesa rechazada sin motivo («undefined», sin traza).

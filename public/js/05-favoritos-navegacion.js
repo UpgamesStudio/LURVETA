@@ -360,7 +360,7 @@ async function renderFavs() {
           <div class="pf-vault-title">${escH(String(item.title||'Sin título').substring(0,40))}</div>
           <div class="pf-vault-user">@${escH(item.usuario||'Anónimo')}</div>
           <div class="pf-vault-actions">
-            <button class="pf-vault-btn access" onclick="window.open('puente.html?id=${item._id}','_blank')"><ion-icon name="cloud-download"></ion-icon> Acceder</button>
+            <button class="pf-vault-btn access" onclick="window.open('${API_URL}/descargas/${item._id}','_blank','noopener')"><ion-icon name="cloud-download"></ion-icon> Acceder</button>
             <button class="pf-vault-btn remove" onclick="pfRemoveFav('${item._id}')"><ion-icon name="trash"></ion-icon> Quitar</button>
           </div>
         </div>`;
@@ -381,7 +381,7 @@ async function renderEconomia() {
       <div class="empty-state" style="padding:40px 20px">
         <ion-icon name="person-circle-outline"></ion-icon>
         <h3>Inicia sesión</h3>
-        <p>Con una cuenta ganas dinero con la publicidad que ven quienes abren lo que publicas (US$1,50 por cada 1.000 visualizaciones), recibes regalos en tus lives y ganas UpCoins (la moneda de Lurveta) que puedes gastar o retirar, y puedes hacerte Premium: sin anuncios y Nexa ilimitado.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
+        <p>Con una cuenta publicas tus creaciones, recibes regalos en tus lives y apoyos de la comunidad en UpCoins (la moneda de Lurveta), y puedes hacerte Premium: Nexa ilimitado y más visibilidad. Descargar es gratis y sin anuncios, con o sin cuenta.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
       </div>`;
     return;
   }

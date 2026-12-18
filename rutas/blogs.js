@@ -19,7 +19,6 @@ const R = require('../modulos/blogs/render');
 const Temas = require('../modulos/blogs/temas');
 const Editorial = require('../modulos/blogs/editorial');
 const Anuncios = require('../modulos/blogs/anuncios');
-const Atribucion = require('../modulos/blogs/atribucion');
 const Escritor = require('../modulos/blogs/escritor');
 const llm = require('../modulos/nexus/llm');
 
@@ -82,7 +81,7 @@ function registrar(app, deps) {
         : BLOGS_DOMINIO ? `https://${b.direccion}.${BLOGS_DOMINIO}/` : `${API_URL_SELF}/b/${b.direccion}/`;
     const vistaBlog = b => ({ id: String(b._id), direccion: b.direccion, titulo: b.titulo, descripcion: b.descripcion, tema: b.tema, ajustes: b.ajustes || {},
         visibilidad: b.visibilidad, estado: b.estado, vistas: b.vistas || 0, url: urlPublica(b), creado: b.createdAt,
-        monetizar: !!b.monetizar, ingresos: Math.round((b.ingresos || 0) * 1e4) / 1e4, anunciosVistos: b.anunciosVistos || 0, cpm: Anuncios.CPM, motivoEstado: b.motivoEstado || '',
+        monetizar: !!b.monetizar, ingresos: Math.round((b.ingresos || 0) * 1e4) / 1e4, anunciosVistos: b.anunciosVistos || 0, cpm: 0, motivoEstado: b.motivoEstado || '',
         dominio: b.dominio?.nombre ? { nombre: b.dominio.nombre, verificado: !!b.dominio.verificado, registros: registrosDns(b.dominio) } : null });
     const vistaEntrada = (e, completa) => ({ id: String(e._id), tipo: e.tipo, titulo: e.titulo, slug: e.slug, estado: e.estado, publicadaEn: e.publicadaEn,
         etiquetas: e.etiquetas || [], alcance: e.alcance, portada: e.portada || V.primeraImagen(e.bloques), resumen: e.resumen || V.resumen(e.bloques, 140), vistas: e.vistas || 0, actualizada: e.updatedAt,
@@ -281,7 +280,6 @@ function registrar(app, deps) {
                 b.tema = c.tema;
             }
             if (c.visibilidad !== undefined && ['publico', 'oculto'].includes(c.visibilidad)) b.visibilidad = c.visibilidad;
-            if (typeof c.monetizar === 'boolean') b.monetizar = c.monetizar;   // el creador decide si su blog lleva publicidad
             if (c.ajustes !== undefined) {
                 const ajustes = limpiarAjustes({ ...(b.ajustes || {}), ...c.ajustes }, b.ajustes);
                 if (c.ajustes?.inicio && !(ajustes.inicio && await Entrada.exists({ ...visibles(b._id), _id: ajustes.inicio, tipo: 'pagina' }))) {
@@ -474,7 +472,7 @@ function registrar(app, deps) {
             const bloques = V.limpiarBloques(c.bloques);
             const ctx = await contexto(b.toObject ? b.toObject() : b, `/b/${b.direccion}`, API_URL_SELF);
             const e = { tipo: c.tipo === 'pagina' ? 'pagina' : 'entrada', titulo: V.linea(c.titulo, V.LIMITES.TITULO) || 'Sin título', slug: 'previa', bloques, etiquetas: V.etiquetas(c.etiquetas), portada: V.urlSegura(c.portada), resumen: V.linea(c.resumen, 300), publicadaEn: new Date() };
-            const html = R.entrada({ ...ctx, anuncio: false, juegos: await juegosDe(bloques) }, e, { previa: true });
+            const html = R.entrada({ ...ctx, juegos: await juegosDe(bloques) }, e, { previa: true });
             res.json({ success: true, html: html.replace('<head>', '<head><base target="_blank">') });
         } catch (err) { fallo(res, err, 'previa viva'); }
     });
@@ -534,8 +532,8 @@ function registrar(app, deps) {
             const serie90 = Array.from({ length: 90 }, (_, i) => { const dia = new Date(Date.now() - (89 - i) * 864e5).toISOString().slice(0, 10), d = porDia[dia] || {}; return { dia, ...Object.fromEntries(CAMPOS.map(c => [c, d[c] || 0])) }; });
             const serie = serie90.slice(60);
             const r4 = n => Math.round(n * 1e4) / 1e4;
-            res.json({ success: true, monetizar: !!b.monetizar, cpm: Anuncios.CPM, ingresos: r4(b.ingresos || 0), ingresosMes: r4(dias.reduce((s, d) => s + (d.g || 0), 0)), anunciosMes: dias.reduce((s, d) => s + (d.a || 0), 0),
-                descargas: b.descargasGeneradas || 0, descargasMes: dias.reduce((s, d) => s + (d.d || 0), 0), ingresosDescargas: r4(b.ingresosDescargas || 0), ingresosDescargasMes: r4(dias.reduce((s, d) => s + (d.gd || 0), 0)), cpmDescargas: Atribucion.CPM, total: b.vistas || 0, mes: serie.reduce((s, d) => s + d.n, 0), hoy: serie[29].n, publicadas, notas, seguidores, serie, serie90,
+            res.json({ success: true, monetizar: !!b.monetizar, cpm: 0, ingresos: r4(b.ingresos || 0), ingresosMes: r4(dias.reduce((s, d) => s + (d.g || 0), 0)), anunciosMes: dias.reduce((s, d) => s + (d.a || 0), 0),
+                descargas: b.descargasGeneradas || 0, descargasMes: dias.reduce((s, d) => s + (d.d || 0), 0), ingresosDescargas: r4(b.ingresosDescargas || 0), ingresosDescargasMes: r4(dias.reduce((s, d) => s + (d.gd || 0), 0)), cpmDescargas: 0, total: b.vistas || 0, mes: serie.reduce((s, d) => s + d.n, 0), hoy: serie[29].n, publicadas, notas, seguidores, serie, serie90,
                 top: top.map(e => ({ titulo: e.titulo, vistas: e.vistas, tipo: e.tipo, slug: e.slug })) });
         } catch (e) { fallo(res, e, 'estadisticas'); }
     });
@@ -979,48 +977,6 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
         BlogVista.updateOne({ blog: blog._id, dia: new Date().toISOString().slice(0, 10) }, { $inc: { [cat]: 1 } }, { upsert: true }).catch(() => {});
     }
 
-    // ── Monetización: pagar al creador por cada anuncio realmente visto ────────────────
-    // Cada ticket paga una sola vez: se marca en Mongo con _id único (atómico, compartido entre copias del
-    // servidor y a prueba de reinicios; caduca solo). El Map es solo el respaldo si la base no responde.
-    const ticketsUsados = new Map();
-    const colTickets = () => mongoose.connection.collection('blog_tickets_usados');
-    let indiceTickets = false;
-    async function usarTicket(ticket) {
-        const id = require('crypto').createHash('sha256').update(String(ticket)).digest('base64url');
-        try {
-            if (!indiceTickets) { indiceTickets = true; colTickets().createIndex({ expira: 1 }, { expireAfterSeconds: 0 }).catch(() => { indiceTickets = false; }); }
-            await colTickets().insertOne({ _id: id, expira: new Date(Date.now() + 2 * 3600e3) });
-            return true;
-        } catch (e) {
-            if (e.code === 11000) return false;
-            if (ticketsUsados.has(id)) return false;
-            if (ticketsUsados.size > 200000) ticketsUsados.clear();
-            ticketsUsados.set(id, Date.now());
-            return true;
-        }
-    }
-    async function pagarAnuncio(blog, ticket, ip) {
-        if (!blog.monetizar || blog.visibilidad !== 'publico' || blog.estado !== 'activo') return;
-        if (!Anuncios.verificar(JWT_SECRET, ticket, blog._id, ip).ok || !(await usarTicket(ticket))) return;
-        // Por persona: 3 anuncios pagados al día en un mismo blog y 25 entre todos los blogs
-        const ipK = require('../modulos/ticketPuente').claveIp(ip);   // IPv6: por red /48 (Shield D-08)
-        if (!(await Limites.permitir(`blog-ad:${blog._id}:${ipK}`, [[Limites.DIA, 3]])) || !(await Limites.permitir(`blog-ad-ip:${ipK}`, [[Limites.DIA, 25]]))) return;
-        const dia = new Date().toISOString().slice(0, 10);
-        const autor = await Usuario.findOne({ usuario: blog.usuario }).select('usuario listaNegraAdmin').lean();
-        let ganancia = autor && !autor.listaNegraAdmin ? Anuncios.CPM / 1000 : 0;
-        if (ganancia) {
-            const fr = fraudDetector ? await fraudDetector.analyzeDownloadBehavior(autor.usuario, String(blog._id), ipK, ganancia).catch(() => null) : null;
-            if (fr?.suspicious && fr.autoFlag && await fraudDetector.autoFlagUser(Usuario, autor.usuario, `Blog «${blog.direccion}»: ${fr.reasons.join(', ')}`)) {
-                logger.warn(`[blogs] anuncios de «${blog.direccion}»: @${autor.usuario} marcado por fraude, ganancia no acreditada`);
-                ganancia = 0;
-            } else await require('../modulos/publicidad').abonar(Usuario, autor.usuario, ganancia);   // pendiente hasta conciliar
-        }
-        await Promise.all([
-            Blog.updateOne({ _id: blog._id }, { $inc: { anunciosVistos: 1, ingresos: ganancia } }),
-            BlogVista.updateOne({ blog: blog._id, dia }, { $inc: { a: 1, g: ganancia } }, { upsert: true }),
-        ]);
-    }
-
     /** Lo que rodea a cualquier página del blog: menú de páginas, autor, lo más leído y etiquetas. */
     const contexto = (blog, base, origen) => conCache(`ctx:${blog._id}`, 60, async () => {
         const [paginas, autor, populares, nube, articulos] = await Promise.all([
@@ -1032,7 +988,7 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
         ]);
         const hayEntradas = !!(await Entrada.exists({ ...visibles(blog._id), tipo: 'entrada' }));
         return { paginas, articulos, autor: autor && { usuario: autor.usuario, avatar: autor.avatar, bio: autor.bio }, premium: premiumActivo(autor), populares, nube: nube.map(x => x._id), hayEntradas };
-    }).then(({ premium, ...c }) => ({ ...c, blog: !premium && Temas.TEMAS[blog.tema]?.premium ? { ...blog, tema: Temas.POR_DEFECTO } : blog, sinMarca: premium, base, origen, appUrl: APP_URL, anuncio: !!blog.monetizar && blog.visibilidad === 'publico' }));
+    }).then(({ premium, ...c }) => ({ ...c, blog: !premium && Temas.TEMAS[blog.tema]?.premium ? { ...blog, tema: Temas.POR_DEFECTO } : blog, sinMarca: premium, base, origen, appUrl: APP_URL, apiUrl: API_URL_SELF }));
 
     async function juegosDe(bloques) {
         const ids = [...new Set((bloques || []).filter(b => b.tipo === 'juego' || b.tipo === 'descarga').map(b => b.id))].slice(0, 20);
@@ -1043,7 +999,7 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
 
     const comunidad = require('./blog-comunidad').registrar(app, {
         Blog, Entrada, BlogInteraccion, BlogReporte, Usuario, Comentario, mongoose, verificarToken, Limites, CeroTolerancia,
-        crearNotif, revisar, revisarConIA, enlaceProhibido, olvidar, fallo, urlPublica, APP_URL, juegosDe, contarVista,
+        crearNotif, revisar, revisarConIA, enlaceProhibido, olvidar, fallo, urlPublica, APP_URL, API_URL_SELF, juegosDe, contarVista,
     });
 
     /** Sirve una ruta de un blog. `ruta` empieza por «/» y ya no lleva el prefijo del blog. */
@@ -1059,16 +1015,9 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
             contarVista(blog, m[1], req.ip || '', req.get('user-agent') || '');
             return res.set({ 'Content-Type': 'image/gif', 'Cache-Control': 'no-store' }).send(GIF);
         }
-        // Monetización: el marco del anuncio y el aviso de «anuncio visto» que paga al creador
-        if (ruta === '/_anuncio') {
-            if (!blog.monetizar) return res.status(404).end();
-            res.removeHeader('X-Frame-Options');
-            return res.set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }).send(Anuncios.pagina(Anuncios.emitir(JWT_SECRET, blog._id, req.ip || ''), `${origen}${base}/_av`));
-        }
-        if (ruta === '/_av') {
-            pagarAnuncio(blog, String(req.query.t || ''), req.ip || '').catch(e => logger.error(`[blogs] anuncio: ${e.message}`));
-            return res.set({ 'Content-Type': 'image/gif', 'Cache-Control': 'no-store' }).send(GIF);
-        }
+        // Publicidad retirada: las páginas en caché que aún piden el marco o el aviso reciben respuestas vacías (no se paga nada)
+        if (ruta === '/_anuncio') return res.status(410).set('Cache-Control', 'no-store').end();
+        if (ruta === '/_av') return res.set({ 'Content-Type': 'image/gif', 'Cache-Control': 'no-store' }).send(GIF);
         // Clic en un botón, red o WhatsApp: se cuenta y se redirige (solo si la firma es nuestra: no es una redirección abierta)
         if (ruta === '/_c') {
             const u = String(req.query.u || ''), t = String(req.query.t || ''), k = String(req.query.k || '');
@@ -1089,7 +1038,7 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
             const e = k.length === buena.length && crypto.timingSafeEqual(Buffer.from(k), Buffer.from(buena)) && await Entrada.findOne({ _id: m[1], blog: blog._id }).lean();
             if (!e) return html(res, 404, R.noEncontrada(ctx));
             res.set('X-Robots-Tag', 'noindex');
-            return html(res, 200, R.entrada({ ...ctx, anuncio: false, juegos: await juegosDe(e.bloques) }, { ...e, publicadaEn: e.publicadaEn || new Date() }, { previa: true }), 0);
+            return html(res, 200, R.entrada({ ...ctx, juegos: await juegosDe(e.bloques) }, { ...e, publicadaEn: e.publicadaEn || new Date() }, { previa: true }), 0);
         }
 
         // Inicio = una página de bloques (landing), si el creador la eligió; las entradas pasan a /blog
