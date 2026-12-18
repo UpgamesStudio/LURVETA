@@ -467,7 +467,7 @@ async function muestraAdmin(archivoId) {
 }
 
 async function listarAdmin({ estado = 'cuarentena', antes } = {}) {
-    const f = { estado: ESTADOS.includes(estado) ? estado : 'cuarentena' };
+    const f = { estado: ESTADOS.find(e => e === estado) || 'cuarentena' };   // el valor sale de la lista, nunca de la petición
     const cursor = B.filtroCursor(antes, 'createdAt', esId);
     const lista = await Archivo.find(cursor ? { $and: [f, cursor] } : f).sort({ createdAt: -1, _id: -1 }).limit(51).lean();
     const pagina = lista.slice(0, 50), ultimo = pagina[pagina.length - 1];

@@ -324,7 +324,7 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
       const arc = 'arc_' + 'a'.repeat(24);
       await db.collection('archivos').insertOne({ _id: arc, workspaceId: 'ws_' + 'b'.repeat(24), creadoPor: 'ana', nombre: '<img src=x onerror=alert(1)>.zip', bytes: 1234567, tipo: 'application/zip', estado: 'cuarentena', cuenta: true, clave: 'ws/x/' + arc, rev: 0, createdAt: ahora, updatedAt: ahora });
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-      await ctx.route(/unpkg\.com|fonts\.(googleapis|gstatic)\.com/, x => x.abort());
+      await ctx.route(u => ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(u.hostname), x => x.abort());
       const p = await ctx.newPage(); p.on('pageerror', e => errores.push(`archivos: ${e.message}`));
       const dialogos = []; p.on('dialog', d => { dialogos.push(d.message()); d.accept(d.type() === 'prompt' ? 'Instalador no declarado' : undefined); });
       await p.goto(`${web.url}/admin/index.html?api=${encodeURIComponent(A)}`, { waitUntil: 'domcontentloaded' });

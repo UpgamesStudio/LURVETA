@@ -155,9 +155,7 @@
     const texto = h('small', { 'aria-live': 'off' }), estado = h('small', { class: 'lvp-arc-estado', role: 'status' });
     const acc = h('div', { class: 'lvp-acc' });
     let ultimo = '', cuadro = 0;
-    t.pintar = () => {
-      if (cuadro) return;
-      cuadro = requestAnimationFrame(() => {
+    const pinta = () => {
         cuadro = 0;
         const p = t.estado === 'cerrando' || t.estado === 'hecha' ? 100 : Math.floor(enviados(t) / t.bytes * 100);
         barra.style.setProperty('--p', p + '%'); caja.setAttribute('aria-valuenow', String(p));
@@ -173,9 +171,9 @@
             t.estado !== 'cerrando' && h('button', { type: 'button', class: 'lvp-btn lvp-chico', onclick: () => { if (window.confirm(`¿Cancelar la subida de «${t.nombre}»? Lo subido se descarta.`)) cancelar(t); } }, 'Cancelar subida'),
           ].filter(Boolean));
         }
-      });
     };
-    t.pintar();
+    t.pintar = () => { if (!cuadro) cuadro = requestAnimationFrame(pinta); };
+    pinta();   // la primera vez sin esperar al siguiente cuadro: al volver a la vista el estado ya está escrito
     return h('div', { class: 'lvp-arc-prog' }, caja, texto, estado, acc);
   }
 

@@ -17,6 +17,8 @@ const { MongoClient } = requerir('mongodb');
 const bcrypt = requerir('bcryptjs');
 const REPO = path.join(__dirname, '..', '..'), CAPT = process.env.CAPTURAS;
 const espera = ms => new Promise(r => setTimeout(r, ms));
+// En vez de page.waitForFunction: con la CSP de business.html (sin 'unsafe-eval') falla en algunas versiones de Playwright
+const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;) { if (await p.evaluate(fn)) return; if (Date.now() > fin) throw new Error('tiempo agotado esperando: ' + fn); await espera(100); } };
 
 (async () => {
   const C = contador('Lurveta Business · Archivos alojados');
@@ -57,7 +59,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       C.prueba('explica que aún no está activo y que el enlace externo sigue funcionando', /aún no está activo/.test(t) && /enlace externo/.test(t));
       C.prueba('no ofrece formulario de subida', await p.locator('#lvp-main input[type=file]').count() === 0);
       C.prueba('el motor de subida solo se descarga al abrir la vista', await p.evaluate(() => !!window.LurvetaArchivos && [...document.scripts].filter(s => /lurveta-archivos/.test(s.src)).length === 1));
-      await p.locator('#lvp-tabs button[data-sec=plan]').click(); await p.waitForFunction(() => /Consumo/.test(document.querySelector('#lvp-main').innerText));
+      await p.locator('#lvp-tabs button[data-sec=plan]').click(); await hasta(p, () => /Consumo/.test(document.querySelector('#lvp-main').innerText));
       C.prueba('Planes no anuncia GB de alojamiento mientras el servicio no funciona', !/GB de archivos/.test(await texto(p)));
       if (CAPT) { await p.locator('#lvp-tabs button[data-sec=proyectos]').click(); await p.locator('#lvp-sub button', { hasText: 'Archivos' }).click(); await p.waitForSelector('#lvp-main .lvp-arc-prog, #lvp-main .lvp-aviso'); await p.screenshot({ path: path.join(CAPT, 'archivos-apagado-movil.png'), fullPage: true }); }
       await ctx.close();
@@ -127,7 +129,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       await elegir(p, 'Mi juego v1.zip', 40);
       await p.locator('#lvp-main form select[name=juegoId]').selectOption({ label: 'Mi juego' });
       await p.locator('#lvp-main form button[type=submit]').click();
-      await p.waitForFunction(() => /En revisión/.test(document.querySelector('#lvp-lista-archivos')?.innerText || ''), null, { timeout: 12000 });
+      await hasta(p, () => /En revisión/.test(document.querySelector('#lvp-lista-archivos')?.innerText || ''), 12000);
       const bien = S.puts.filter(x => S.recibidas.get(x.id)), porParte = n => S.puts.filter(x => x.n === n).length;
       C.prueba('tres partes de 16, 16 y 8 bytes, todas por PUT y sin cabecera de sesión hacia el almacenamiento', bien.every(x => x.metodo === 'PUT' && !x.auth) && [1, 2, 3].every(n => S.puts.some(x => x.n === n && x.bytes === (n < 3 ? 16 : 8))), JSON.stringify(S.puts));
       C.prueba('la parte con corte de red se reintentó sola', porParte(2) >= 2, String(porParte(2)));
@@ -143,7 +145,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       C.prueba('sin desbordamiento horizontal a 320 px', await sinDesborde(p));
       if (CAPT) await p.screenshot({ path: path.join(CAPT, 'archivos-en-revision-movil.png'), fullPage: true });
       await p.locator('#lvp-lista-archivos .lvp-peligro').click();
-      await p.waitForFunction(() => !document.querySelector('#lvp-lista-archivos'));
+      await hasta(p, () => !document.querySelector('#lvp-lista-archivos'));
       C.prueba('eliminar (con confirmación) lo quita de la lista', S.archivos.length === 0);
       await ctx.close();
     }
@@ -158,15 +160,16 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       C.prueba('progreso accesible: barra con valor y estado «Subiendo…»', await p.locator('.lvp-arc-prog [role=progressbar]').getAttribute('aria-valuenow') !== null && /Subiendo/.test(await p.locator('.lvp-arc-prog [role=status]').innerText()));
       C.prueba('avisa antes de cerrar la pestaña con una subida a medias', await p.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; }));
       await p.locator('.lvp-arc-prog button', { hasText: 'Pausar' }).click();
-      await p.waitForFunction(() => /En pausa/.test(document.querySelector('.lvp-arc-prog [role=status]')?.innerText || ''));
+      await hasta(p, () => /En pausa/.test(document.querySelector('.lvp-arc-prog [role=status]')?.innerText || ''));
       await espera(900); const enPausa = S.puts.length; await espera(900);
       C.prueba('en pausa no se envía nada más', S.puts.length === enPausa, `${enPausa} → ${S.puts.length}`);
       // Cambiar de vista y volver: la subida sigue siendo la misma
       await p.locator('#lvp-sub button', { hasText: 'Proyectos' }).click(); await p.waitForSelector('#lvp-main .lvp-filtros');
       await p.locator('#lvp-sub button', { hasText: 'Archivos' }).click(); await p.waitForSelector('.lvp-arc-prog');
-      C.prueba('al volver a la vista la subida sigue ahí, en pausa', /En pausa/.test(await p.locator('.lvp-arc-prog [role=status]').innerText()));
+      const alVolver = await p.locator('.lvp-arc-prog [role=status]').innerText();
+      C.prueba('al volver a la vista la subida sigue ahí, en pausa', /En pausa/.test(alVolver), alVolver);
       await p.locator('.lvp-arc-prog button', { hasText: 'Reanudar' }).click();
-      await p.waitForFunction(() => /En revisión/.test(document.querySelector('#lvp-lista-archivos')?.innerText || ''), null, { timeout: 30000 });
+      await hasta(p, () => /En revisión/.test(document.querySelector('#lvp-lista-archivos')?.innerText || ''), 30000);
       const repetidas = [...new Set(S.puts.map(x => x.n))].filter(n => S.puts.filter(x => x.n === n).length > 2);
       C.prueba('al reanudar pregunta al servidor qué tiene y completa las 8 partes', S.recibidas.get(S.archivos[0].id).size === 8 && !repetidas.length, repetidas.join());
       if (CAPT) await p.screenshot({ path: path.join(CAPT, 'archivos-escritorio.png'), fullPage: true });
@@ -176,7 +179,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       await p.locator('#lvp-main form button[type=submit]').click();
       await p.waitForSelector('.lvp-arc-prog [role=progressbar]');
       await p.locator('.lvp-arc-prog button', { hasText: 'Cancelar subida' }).click();
-      await p.waitForFunction(() => !document.querySelector('.lvp-arc-prog'));
+      await hasta(p, () => !document.querySelector('.lvp-arc-prog'));
       C.prueba('cancelar avisa al servidor y la quita de la lista (no queda como publicada)', S.cancelados.length === 1 && !/descartar\.zip/.test(await p.locator('#lvp-lista-archivos').innerText()));
 
       // Recargar con una subida a medias: hay que elegir el mismo archivo
@@ -188,10 +191,10 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       const medias = S.archivos.find(a => a.nombre === 'a-medias.zip'), yaTenia = S.recibidas.get(medias.id).size, antes = S.puts.length;
       C.prueba('tras recargar ofrece «Retomar subida» y dice hasta cuándo', /Quedó a medias/.test(await texto(p)) && await p.locator('button', { hasText: 'Retomar subida' }).count() === 1);
       await p.locator('.lvp-arc-prog input[type=file]').setInputFiles({ name: 'otro.zip', mimeType: 'application/zip', buffer: Buffer.alloc(99, 1) });
-      await p.waitForFunction(() => /no es el mismo/.test(document.querySelector('.lvp-arc-prog')?.innerText || ''));
+      await hasta(p, () => /no es el mismo/.test(document.querySelector('.lvp-arc-prog')?.innerText || ''));
       C.prueba('un archivo de otro tamaño no retoma la subida', S.puts.length === antes);
       await p.locator('.lvp-arc-prog input[type=file]').setInputFiles({ name: 'a-medias.zip', mimeType: 'application/zip', buffer: Buffer.alloc(120, 7) });
-      await p.waitForFunction(() => (document.querySelector('#lvp-lista-archivos')?.innerText.match(/En revisión/g) || []).length === 2, null, { timeout: 30000 });
+      await hasta(p, () => (document.querySelector('#lvp-lista-archivos')?.innerText.match(/En revisión/g) || []).length === 2, 30000);
       C.prueba('con el mismo archivo solo sube lo que faltaba', S.recibidas.get(medias.id).size === 8 && S.puts.length - antes <= 8 - yaTenia + 3, `tenía ${yaTenia}, envió ${S.puts.length - antes}`);
       await ctx.close();
     }
