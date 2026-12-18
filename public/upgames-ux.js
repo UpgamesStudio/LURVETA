@@ -291,7 +291,8 @@
   /** Agrega las filas a `frag` (antes del catálogo). Devuelve cuántas se agregaron. */
   function filas(frag, lista) {
     const base = lista.filter(i => i.category !== 'Video');
-    if (base.length < 8) return 0;
+    const R2 = window.R2, conCat = typeof activeCategory !== 'undefined' && !!activeCategory;
+    if (base.length < (R2 && conCat ? 3 : 8)) return 0;
     const top = [...base].filter(i => (i.descargasSemana || 0) > 0).sort((a, b) => b.descargasSemana - a.descargasSemana).slice(0, 12);
     const hayTopSemana = top.length >= 3;
     const masDesc = hayTopSemana ? top : [...base].filter(i => i.descargasEfectivas > 0).sort((a, b) => b.descargasEfectivas - a.descargasEfectivas).slice(0, 12);
@@ -302,6 +303,24 @@
     const conPortada = base.filter(i => i.image && !/\.(mp4|webm|mov)(\?|$)/i.test(i.image));
     const recom = conPortada.filter(i => !yaEnFilas.has(i._id)).slice(0, 14);   // de más: las de portada rota se descartan
     const recomFinal = recom.length >= 4 ? recom : conPortada.slice(0, 14);
+    // Rediseño Liquid Glass: Destacados (mejor valorados con reseñas reales; si faltan, lo más descargado),
+    // Nuevos lanzamientos y Recomendados para ti, sin repetir publicaciones entre secciones
+    if (R2) {
+      const dest = [...R2.destacados(base), ...masDesc].filter((i, k, a) => a.findIndex(x => x._id === i._id) === k).slice(0, 6);
+      const vistos = new Set(dest.map(i => i._id));
+      const frescos = nuevos.filter(i => !vistos.has(i._id)); frescos.forEach(i => vistos.add(i._id));
+      const recR2 = conPortada.filter(i => !vistos.has(i._id)).slice(0, 8);
+      R2.porque = personalizado() ? 'Elegido por Nexa para ti' : '';
+      const secsR2 = [
+        R2.seccion({ id: 'dest', icono: 'ribbon', titulo: 'Destacados', sub: 'Lo más valorado por la comunidad', items: dest, tipo: 'dest', orden: 'valoracion' }),
+        R2.seccion({ id: 'nuevos', icono: 'flash', titulo: 'Nuevos lanzamientos', sub: conCat ? 'Recién publicados en esta categoría' : 'Creaciones recién publicadas', items: frescos.length >= 3 ? frescos : nuevos, tipo: 'nuevo', orden: 'nuevo' }),
+        conCat ? null : R2.seccion({ id: 'rec', icono: 'sparkles', titulo: 'Recomendados para ti', sub: personalizado() ? 'Según tus intereses' : 'Seleccionados de la comunidad', items: recR2, tipo: 'rec', orden: '', min: 2 }),
+        conCat ? null : filaBlogs(),
+      ].filter(Boolean);
+      pedirBlogs();
+      secsR2.forEach(x => frag.appendChild(x));
+      return secsR2.length;
+    }
     const secs = [
       fila(hayTopSemana ? 'Top de la semana' : 'Lo más descargado', hayTopSemana ? 'Lo que más baja la comunidad estos 7 días' : 'Lo favorito de la comunidad', masDesc, 'ugx-fila--top'),
       fila('Nuevos', 'Recién publicados', nuevos),

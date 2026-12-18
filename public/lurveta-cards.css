@@ -198,11 +198,11 @@ html[data-modo] body.lv-discovery.lv-home #output .ugx-fila--top .game-tile:not(
 }
 
 /* ── Catálogo: destacada grande cada 7 ── */
-html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) { grid-column: 1 / -1 !important; aspect-ratio: 16 / 9 !important; border-radius: 24px !important; }
+html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) { grid-column: 1 / -1 !important; aspect-ratio: 16 / 9 !important; border-radius: 24px !important; }
 @media (min-width: 740px) {
-  html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) { grid-column: span 2 !important; aspect-ratio: auto !important; min-height: 100%; }
+  html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) { grid-column: span 2 !important; aspect-ratio: auto !important; min-height: 100%; }
 }
-html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-info {
+html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-info {
   left: 0 !important; right: 0 !important; bottom: 0 !important;
   grid-template-columns: minmax(0, 1fr) auto !important; align-items: end !important; column-gap: 12px !important;
   padding: 56px 16px 14px !important; border-radius: 0 !important;
@@ -210,17 +210,17 @@ html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of
   -webkit-backdrop-filter: none; backdrop-filter: none;
   color: #FFFFFF !important;
 }
-html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-body { row-gap: 4px; }
-html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-cat { flex: 0 0 100%; }
-html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-cat { order: 0; font-size: 10.5px !important; font-weight: 700 !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: rgba(255,255,255,.8) !important; }
-html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-title {
+html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-body { row-gap: 4px; }
+html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-cat { flex: 0 0 100%; }
+html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-cat { order: 0; font-size: 10.5px !important; font-weight: 700 !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: rgba(255,255,255,.8) !important; }
+html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-title {
   order: 1; font-size: 22px !important; font-weight: 800 !important; line-height: 1.12 !important; letter-spacing: -.02em !important;
   color: #FFFFFF !important; white-space: normal !important;
   display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important;
 }
-html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-meta { order: 2; margin-left: 0 !important; color: rgba(255,255,255,.82) !important; font-size: 12.5px !important; }
-html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-user { display: block !important; color: inherit !important; font: inherit !important; }
-html[data-modo] body.lv-discovery.lv-home #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-cta {
+html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-meta { order: 2; margin-left: 0 !important; color: rgba(255,255,255,.82) !important; font-size: 12.5px !important; }
+html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-user { display: block !important; color: inherit !important; font: inherit !important; }
+html[data-modo] body.lv-discovery.lv-home:not(.r2) #output > .game-tile:nth-child(7n+1 of .game-tile:not(.game-tile--video)) .tile-cta {
   display: flex !important; align-items: center; justify-content: center;
   height: 34px; padding: 0 15px; border-radius: 999px;
   background: #FFFFFF; color: #12151A;
