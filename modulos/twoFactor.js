@@ -204,7 +204,7 @@ async function iniciarSetup(usuario, emailOrLabel, appName = 'Lurveta') {
             intentosFallidos: 0,
             bloqueadoHasta: null
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
     );
 
     logger.info(`2FA setup iniciado para @${usuario}`);
@@ -264,7 +264,7 @@ async function verificar(usuario, token) {
     // El contador NO se pone a cero al bloquear (las peticiones que ya iban en curso volverían a tener 5 intentos):
     // se reinicia una sola vez cuando el bloqueo anterior ya venció, o al acertar.
     if (record.bloqueadoHasta) await TwoFactor.updateOne({ _id: record._id, bloqueadoHasta: record.bloqueadoHasta }, { $set: { bloqueadoHasta: null, intentosFallidos: 0 } });
-    const turno = await TwoFactor.findOneAndUpdate({ _id: record._id }, { $inc: { intentosFallidos: 1 } }, { new: true }).select('intentosFallidos').lean();
+    const turno = await TwoFactor.findOneAndUpdate({ _id: record._id }, { $inc: { intentosFallidos: 1 } }, { returnDocument: 'after' }).select('intentosFallidos').lean();
     const bloquear = () => TwoFactor.updateOne({ _id: record._id }, { $set: { bloqueadoHasta: new Date(Date.now() + 15 * 60 * 1000) } });
     if ((turno?.intentosFallidos || 0) > 5) { await bloquear(); return { ok: false, bloqueado: true, error: 'Demasiados intentos. Espera 15 minuto(s).' }; }
 

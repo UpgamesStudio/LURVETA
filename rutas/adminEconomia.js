@@ -177,7 +177,7 @@ function registrar(app, deps) {
         if (!Number.isInteger(uc) || uc < 0 || uc > 10_000_000) return err(res, 400, 'Cantidad de UpCoins no válida');
         if (!motivo) return err(res, 400, 'Escribe el motivo del ajuste');
         try {
-            const antes = await Usuario.findByIdAndUpdate(req.params.id, { $set: { monedas: uc } }, { new: false }).select('usuario monedas').lean();
+            const antes = await Usuario.findByIdAndUpdate(req.params.id, { $set: { monedas: uc } }, { returnDocument: 'before' }).select('usuario monedas').lean();
             if (!antes) return err(res, 404, 'Usuario no encontrado');
             const dif = uc - (antes.monedas || 0);
             logger.info(`ADMIN @${req.admin?.usuario || '?'}: UpCoins de @${antes.usuario} ${antes.monedas || 0} → ${uc} (${motivo})`);
@@ -197,7 +197,7 @@ function registrar(app, deps) {
                 ? { planHasta: null, planId: '', academyHasta: null }
                 : { planId: { $cond: [{ $gt: [{ $ifNull: ['$planHasta', new Date(0)] }, '$$NOW'] }, '$planId', 'cortesia'] },
                     planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, dias * 864e5] }, planAvisadoHasta: null };
-            const u = await Usuario.findByIdAndUpdate(req.params.id, [{ $set: set }], { new: true }).select('usuario planId planHasta').lean();
+            const u = await Usuario.findByIdAndUpdate(req.params.id, [{ $set: set }], { updatePipeline: true, returnDocument: 'after' }).select('usuario planId planHasta').lean();
             if (!u) return err(res, 404, 'Usuario no encontrado');
             olvidarPerfil?.(u.usuario);
             await Juego.updateMany({ usuario: u.usuario }, { $set: { impulsoHasta: u.planHasta || null } }).catch(() => {});

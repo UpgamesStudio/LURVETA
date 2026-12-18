@@ -285,7 +285,7 @@ async function tomarCupoInvitacion(wsId, ahora = new Date()) {
     const r = await Workspace.updateOne(
         { _id: wsId, $or: [{ 'invitacionesDia.dia': { $ne: dia } }, { 'invitacionesDia.n': { $lt: MAX_INVITACIONES_DIA } }] },
         [{ $set: { invitacionesDia: { dia, n: { $cond: [{ $eq: ['$invitacionesDia.dia', dia] }, { $add: ['$invitacionesDia.n', 1] }, 1] } } } }],
-        { timestamps: false });
+        { updatePipeline: true, timestamps: false });
     if (!r.modifiedCount) throw new ErrorNegocio(429, 'DEMASIADAS', `Máximo ${MAX_INVITACIONES_DIA} invitaciones al día por espacio`);
     return dia;
 }
@@ -381,7 +381,7 @@ async function cambiarRol(ctx, mbrId, { rol, rev }) {
         if (!m) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Miembro no encontrado');
         if (String(m.usuarioId) === String(c.u._id)) throw new ErrorNegocio(403, 'SIN_PERMISO', 'No puedes cambiar tu propio rol');
         if (!puedeSobre(c, m.rol) || !puedeSobre(c, rol)) throw new ErrorNegocio(403, 'SIN_PERMISO', 'Solo puedes gestionar roles por debajo del tuyo');
-        const r = await Miembro.findOneAndUpdate({ _id: m._id, workspaceId: c.w._id, rev }, { $set: { rol }, $inc: { rev: 1 } }, { new: true, session }).lean();
+        const r = await Miembro.findOneAndUpdate({ _id: m._id, workspaceId: c.w._id, rev }, { $set: { rol }, $inc: { rev: 1 } }, { returnDocument: 'after', session }).lean();
         if (!r) throw new ErrorNegocio(409, 'CONFLICTO', 'Este miembro cambió mientras tanto. Revisa los datos actuales.');
         const n = (await nombres([m.usuarioId])).get(String(m.usuarioId));
         await anotar(c, 'miembro.rol', { tipo: 'usuario', id: m._id, nombre: n }, `${ROLES[m.rol].nombre} → ${ROLES[rol].nombre}`, session);
@@ -486,7 +486,7 @@ async function editarEquipo(ctx, eqId, datos) {
     const filtro = { _id: String(eqId), workspaceId: ctx.w._id };
     const { e, set, actual } = await operar(ctx, 'equipos.gestionar', async (c, session) => {
         const set = await validarEquipo(c, datos, session);
-        const e = await Equipo.findOneAndUpdate({ ...filtro, rev: datos.rev }, { $set: set, $inc: { rev: 1 } }, { new: true, session }).lean();
+        const e = await Equipo.findOneAndUpdate({ ...filtro, rev: datos.rev }, { $set: set, $inc: { rev: 1 } }, { returnDocument: 'after', session }).lean();
         if (!e) {
             const actual = await Equipo.findOne(filtro).session(session).lean();
             if (!actual) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Equipo no encontrado');
@@ -593,7 +593,7 @@ async function responderTransferencia(u, wsId, aceptar) {
         const guardia = await Workspace.updateOne(f, { $inc: { rev: 1 } }, { session, timestamps: false });
         if (!guardia.modifiedCount) throw new ErrorNegocio(409, 'CONFLICTO', 'El espacio cambió mientras tanto. Vuelve a intentarlo.');
         if (!(await Miembro.exists({ workspaceId: w._id, usuarioId: u._id, estado: 'activo' }).session(session))) throw new ErrorNegocio(409, 'NO_MIEMBRO', 'Ya no eres miembro de este espacio');
-        const creada = await Miembro.findOneAndUpdate({ workspaceId: w._id, usuarioId: w.duenoId }, { $set: { rol: 'admin', estado: 'activo' }, $unset: { expira: 1 }, $inc: { rev: 1 }, $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), invitadoPor: u._id } }, { upsert: true, new: true, includeResultMetadata: true, session });
+        const creada = await Miembro.findOneAndUpdate({ workspaceId: w._id, usuarioId: w.duenoId }, { $set: { rol: 'admin', estado: 'activo' }, $unset: { expira: 1 }, $inc: { rev: 1 }, $setOnInsert: { _id: 'mbr_' + crypto.randomBytes(12).toString('hex'), invitadoPor: u._id } }, { upsert: true, returnDocument: 'after', includeResultMetadata: true, session });
         if (!creada.lastErrorObject?.updatedExisting) await P.sumar(w._id, 'miembros', 1, { session });
     });
     w.rev += 1;

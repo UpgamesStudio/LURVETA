@@ -236,7 +236,7 @@ function registrar(app, deps) {
                 const k = `lecciones.${l.clave}`;
                 await M.Progreso.updateOne({ usuario: x.usuario, cursoId: x.curso._id }, { $setOnInsert: { iniciado: new Date() } }, { upsert: true }).catch(e => { if (e.code !== 11000) throw e; });
                 await M.Progreso.updateOne({ usuario: x.usuario, cursoId: x.curso._id, [`${k}.abiertaEn`]: { $exists: false } }, { $set: { [`${k}.abiertaEn`]: new Date() } });
-                const p = await M.Progreso.findOneAndUpdate({ usuario: x.usuario, cursoId: x.curso._id }, { $inc: { [`${k}.vistas`]: 1 }, $set: { 'ultima.leccion': l.clave, 'ultima.fecha': new Date(), actualizado: new Date() } }, { new: true }).lean();
+                const p = await M.Progreso.findOneAndUpdate({ usuario: x.usuario, cursoId: x.curso._id }, { $inc: { [`${k}.vistas`]: 1 }, $set: { 'ultima.leccion': l.clave, 'ultima.fecha': new Date(), actualizado: new Date() } }, { returnDocument: 'after' }).lean();
                 const e = p.lecciones?.[l.clave] || {};
                 prog = { completada: !!e.completadaEn, pos: e.pos || 0, turno: e.turno ?? null, turnoMax: e.turnoMax ?? null, marcada: (p.marcadores || []).includes(l.clave),
                     ejercicios: Object.fromEntries(l.p.bloques.filter(b => b.tipo === 'ejercicio').map(b => [b.id, !!p.ejercicios?.[b.id]?.aprobadoEn])),
@@ -308,7 +308,7 @@ function registrar(app, deps) {
         try {
             const s = await sesionPermitida(req, res); if (!s) return;
             const op = req.body?.activo === false ? { $pull: { marcadores: s.l.clave } } : { $addToSet: { marcadores: s.l.clave } };
-            const p = await M.Progreso.findOneAndUpdate({ usuario: req.usuario, cursoId: s.x.curso._id }, op, { new: true, upsert: true }).lean();
+            const p = await M.Progreso.findOneAndUpdate({ usuario: req.usuario, cursoId: s.x.curso._id }, op, { returnDocument: 'after', upsert: true }).lean();
             ok(res, { marcadores: p.marcadores });
         } catch (e) { fallo(res, e, 'marcador'); }
     });
@@ -410,7 +410,7 @@ function registrar(app, deps) {
         const r = E.corregirIntento(preguntas, limpias);
         const aprobado = !fuera && !r.pendienteRevision && r.nota >= ev.notaAprobar;
         const fin = await M.Intento.findOneAndUpdate({ _id: intento._id, estado: 'abierto' },
-            { $set: { estado: r.pendienteRevision ? 'revision' : 'enviado', enviadoEn: new Date(), respuestas: limpias, detalle: r.detalle, nota: fuera ? 0 : r.nota, aprobado, fueraDeTiempo: fuera, progresoPendiente: !r.pendienteRevision } }, { new: true }).lean();
+            { $set: { estado: r.pendienteRevision ? 'revision' : 'enviado', enviadoEn: new Date(), respuestas: limpias, detalle: r.detalle, nota: fuera ? 0 : r.nota, aprobado, fueraDeTiempo: fuera, progresoPendiente: !r.pendienteRevision } }, { returnDocument: 'after' }).lean();
         if (!fin) return null;   // ya se había enviado (doble envío)
         if (!r.pendienteRevision) await PE.aplicar(M, fin);
         return fin;
@@ -499,7 +499,7 @@ function registrar(app, deps) {
 
     app.put('/academy/certificados/:codigo/visible', verificarToken, async (req, res) => {
         try {
-            const r = await M.Certificado.findOneAndUpdate({ codigo: String(req.params.codigo).toUpperCase(), usuario: req.usuario, revocado: false }, { $set: { visible: req.body?.visible === true } }, { new: true }).lean();
+            const r = await M.Certificado.findOneAndUpdate({ codigo: String(req.params.codigo).toUpperCase(), usuario: req.usuario, revocado: false }, { $set: { visible: req.body?.visible === true } }, { returnDocument: 'after' }).lean();
             if (!r) return err(res, 404, 'Certificado no encontrado');
             ok(res, { visible: r.visible });
         } catch (e) { fallo(res, e, 'visible'); }

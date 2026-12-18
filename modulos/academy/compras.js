@@ -43,7 +43,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
         try {
             await LiveTx.create({ tipo: 'curso', usuario: adq.usuario, monedas: adq.uc, usd: r2(adq.uc * L.MONEDA_USD), plataformaUsd: r2(adq.uc * L.MONEDA_USD), planId: `curso:${adq.cursoSlug}`, juegoId: String(adq.cursoId), metodo: 'upcoins', ref: adq.ref, estado: 'completada', acreditada: true });
         } catch (e) { if (e.code !== 11000) throw e; }
-        const r = await Adquisicion.findOneAndUpdate({ _id: adq._id, estado: 'pendiente', ref: adq.ref }, { $set: set, $push: { cambios: { estado: 'activa', por: adq.usuario, nota: 'compra', fecha: new Date() } } }, { new: true }).lean();
+        const r = await Adquisicion.findOneAndUpdate({ _id: adq._id, estado: 'pendiente', ref: adq.ref }, { $set: set, $push: { cambios: { estado: 'activa', por: adq.usuario, nota: 'compra', fecha: new Date() } } }, { returnDocument: 'after' }).lean();
         return r || Adquisicion.findById(adq._id).lean();
     }
 
@@ -101,7 +101,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
             if (ex?.estado === 'pendiente') throw falla(409, 'Ya hay una compra de este curso en curso. Espera unos segundos.', 'EN_CURSO');
             // Reembolsada antes (o liberada ahora): se reutiliza el mismo documento
             adq = await Adquisicion.findOneAndUpdate({ usuario, cursoId: curso._id, estado: { $in: ['reembolsada'] } },
-                { $set: { estado: 'pendiente', origen: 'compra', cobroDesconocido: false, uc: PRECIO_UC, ref, clave, fecha: new Date(), cobro: { deCompradas: 0, deGanadas: 0 } } }, { new: true }).lean();
+                { $set: { estado: 'pendiente', origen: 'compra', cobroDesconocido: false, uc: PRECIO_UC, ref, clave, fecha: new Date(), cobro: { deCompradas: 0, deGanadas: 0 } } }, { returnDocument: 'after' }).lean();
             if (!adq) {
                 try { adq = (await Adquisicion.create({ usuario, cursoId: curso._id, cursoSlug: curso.slug, estado: 'pendiente', uc: PRECIO_UC, ref, clave })).toObject(); }
                 catch (e2) { if (e2.code === 11000) throw falla(409, 'Ya hay una compra de este curso en curso. Espera unos segundos.', 'EN_CURSO'); throw e2; }
@@ -153,7 +153,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
         const tx = await LiveTx.updateOne({ ref: adq.ref }, { $set: { estado: 'revertida' } });
         if (!tx.matchedCount) throw new Error('No se encontró la transacción original; requiere conciliación');
         const fin = await Adquisicion.findOneAndUpdate({ _id: adq._id, ref: adq.ref, estado: 'reembolsoPendiente' },
-            { $set: { estado: 'reembolsada' }, $push: { cambios: { estado: 'reembolsada', por: adq.por, nota: adq.nota, fecha: new Date() } } }, { new: true }).lean();
+            { $set: { estado: 'reembolsada' }, $push: { cambios: { estado: 'reembolsada', por: adq.por, nota: adq.nota, fecha: new Date() } } }, { returnDocument: 'after' }).lean();
         if (fin) {
             avisar(adq.usuario, 'Academy', `↩️ Te devolvimos ${adq.uc} UpCoins del curso «${adq.cursoSlug}». Tu progreso se conserva.`);
             logger.info?.(`[academy] reembolso ${adq.ref} completado`);
@@ -164,7 +164,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
     async function reembolsar({ id, por, nota }) {
         if (await Adquisicion.exists({ _id:id, cobroDesconocido:true, estado:{$in:['activa','suspendida']} })) throw Object.assign(new Error('El cobro histórico requiere conciliación manual del desglose'),{status:409});
         const adq = await Adquisicion.findOneAndUpdate({ _id: id, estado: { $in: ['activa', 'suspendida'] }, origen: 'compra', cobroDesconocido: { $ne: true } },
-            { $set: { estado: 'reembolsoPendiente', nota: String(nota || '').slice(0, 300), por } }, { new: true }).lean()
+            { $set: { estado: 'reembolsoPendiente', nota: String(nota || '').slice(0, 300), por } }, { returnDocument: 'after' }).lean()
             || await Adquisicion.findOne({ _id: id, estado: 'reembolsoPendiente', origen: 'compra' }).lean();
         return adq ? finalizarReembolso(adq) : null;
     }
@@ -172,7 +172,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
     /** Suspender / reactivar (contracargos, fraude, error). No mueve dinero. */
     async function cambiarEstado({ id, estado, por, nota }) {
         const desde = estado === 'suspendida' ? 'activa' : 'suspendida';
-        return Adquisicion.findOneAndUpdate({ _id: id, estado: desde }, { $set: { estado, nota: String(nota || '').slice(0, 300), por }, $push: { cambios: { estado, por, nota: String(nota || '').slice(0, 300), fecha: new Date() } } }, { new: true }).lean();
+        return Adquisicion.findOneAndUpdate({ _id: id, estado: desde }, { $set: { estado, nota: String(nota || '').slice(0, 300), por }, $push: { cambios: { estado, por, nota: String(nota || '').slice(0, 300), fecha: new Date() } } }, { returnDocument: 'after' }).lean();
     }
 
     /** Acceso de cortesía (admin): sin cobro, no reembolsable. */
@@ -181,7 +181,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
         if (ex?.estado === 'activa') return ex;
         if (ex && ex.estado !== 'reembolsada') throw Object.assign(new Error('Hay una compra o reembolso en curso; resuélvelo antes de conceder cortesía'), { status: 409 });
         const datos = { estado: 'activa', origen: 'cortesia', uc: 0, cobro: { deCompradas: 0, deGanadas: 0 }, ref: '', nota: String(nota || '').slice(0, 300), por, activadaEn: new Date() };
-        return Adquisicion.findOneAndUpdate({ usuario, cursoId: curso._id, estado: 'reembolsada' }, { $set: { ...datos, cursoSlug: curso.slug }, $push: { cambios: { estado: 'activa', por, nota: 'cortesía', fecha: new Date() } } }, { upsert: true, new: true }).lean();
+        return Adquisicion.findOneAndUpdate({ usuario, cursoId: curso._id, estado: 'reembolsada' }, { $set: { ...datos, cursoSlug: curso.slug }, $push: { cambios: { estado: 'activa', por, nota: 'cortesía', fecha: new Date() } } }, { upsert: true, returnDocument: 'after' }).lean();
     }
 
     /**

@@ -55,7 +55,7 @@ app.put('/admin/users/lista-negra/:id', verificarAdmin, [body('listaNegraAdmin')
         const { listaNegraAdmin, notasAdmin } = req.body;
         const updates = { listaNegraAdmin: !!listaNegraAdmin, fechaListaNegra: listaNegraAdmin ? new Date() : null };
         if (notasAdmin !== undefined) updates.notasAdmin = notasAdmin;
-        const user = await Usuario.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true }).select('-password -resetPasswordToken -resetPasswordExpires -resetCodigoHash -emailVerifToken -emailVerifExpires -cobro.cifrado');
+        const user = await Usuario.findByIdAndUpdate(req.params.id, { $set: updates }, { returnDocument: 'after' }).select('-password -resetPasswordToken -resetPasswordExpires -resetCodigoHash -emailVerifToken -emailVerifExpires -cobro.cifrado');
         if (!user) return res.status(404).json({ success: false, error: "Usuario no encontrado" });
         logger.warn(`Lista negra actualizada: @${user.usuario} → ${listaNegraAdmin}`);
         res.json({ success: true, user });
@@ -66,7 +66,7 @@ app.put('/admin/users/lista-negra/:id', verificarAdmin, [body('listaNegraAdmin')
 
 app.put('/admin/users/notas/:id', verificarAdmin, [body('notasAdmin').trim().isLength({ max: 500 })], async (req, res) => {
     try {
-        const user = await Usuario.findByIdAndUpdate(req.params.id, { $set: { notasAdmin: req.body.notasAdmin } }, { new: true }).select('-password -resetPasswordToken -resetPasswordExpires -resetCodigoHash -emailVerifToken -emailVerifExpires -cobro.cifrado');
+        const user = await Usuario.findByIdAndUpdate(req.params.id, { $set: { notasAdmin: req.body.notasAdmin } }, { returnDocument: 'after' }).select('-password -resetPasswordToken -resetPasswordExpires -resetCodigoHash -emailVerifToken -emailVerifExpires -cobro.cifrado');
         if (!user) return res.status(404).json({ success: false, error: "Usuario no encontrado" });
         res.json({ success: true, mensaje: "Notas actualizadas" });
     } catch (error) {
@@ -101,7 +101,7 @@ app.put('/auth/admin/verificacion/:username', verificarAdmin, [body('nivel').isI
     try {
         const { username } = req.params;
         const { nivel } = req.body;
-        const user = await Usuario.findOneAndUpdate({ usuario: username.toLowerCase() }, { $set: { verificadoNivel: nivel } }, { new: true }).select('-password -resetPasswordToken -resetPasswordExpires -resetCodigoHash -emailVerifToken -emailVerifExpires -cobro.cifrado');
+        const user = await Usuario.findOneAndUpdate({ usuario: username.toLowerCase() }, { $set: { verificadoNivel: nivel } }, { returnDocument: 'after' }).select('-password -resetPasswordToken -resetPasswordExpires -resetCodigoHash -emailVerifToken -emailVerifExpires -cobro.cifrado');
         if (!user) return res.status(404).json({ success: false, error: "Usuario no encontrado" });
         logger.info(`Verificación actualizada: @${username} → Nivel ${nivel}`);
         // ⭐ Recalcular scores al cambiar nivel

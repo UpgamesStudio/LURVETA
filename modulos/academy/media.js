@@ -103,7 +103,7 @@ function crear({ M, env = process.env, cloudinary = null, logger = console }) {
             archivoId = await new Promise((ok, mal) => { const up = gfs().openUploadStream(nombre, { contentType: mime, metadata: { cursoSlug } }); up.on('error', mal); up.on('finish', () => ok(up.id)); up.end(datos); });
         }
         let doc;
-        try { doc = await M.Media.findOneAndUpdate({ cursoSlug, nombre }, { $set: { nombreOriginal, tipo, mime, tamano: datos.length, almacen, archivoId, publicId, sha256, subidoPor: por || '', fecha: new Date() } }, { upsert: true, new: true }).lean(); }
+        try { doc = await M.Media.findOneAndUpdate({ cursoSlug, nombre }, { $set: { nombreOriginal, tipo, mime, tamano: datos.length, almacen, archivoId, publicId, sha256, subidoPor: por || '', fecha: new Date() } }, { upsert: true, returnDocument: 'after' }).lean(); }
         catch (e) {
             // No borrar un archivo cuyo resultado de escritura sea ambiguo.
             if (e.code === 11000 || e.name === 'ValidationError') {

@@ -2,6 +2,8 @@ require('dotenv').config();
 const express = require('express');
 const cloudinary = require('cloudinary').v2;
 const mongoose = require('mongoose');
+// Mongoose 9 rechaza por defecto las actualizaciones con pipeline ([{ $set: … }]); aquí se usan a propósito (operaciones atómicas de saldo)
+mongoose.set('updatePipeline', true);
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -557,9 +559,8 @@ JuegoSchema.index({ status: 1 });
 JuegoSchema.index({ scoreRecomendacion: -1 });
 JuegoSchema.index({ usuario: 1, descargasEfectivas: -1 }); // ⭐ Para topUploaders en dashboard
 
-JuegoSchema.pre('save', function(next) {
+JuegoSchema.pre('save', function () {
     if (this.reportes >= 3) this.linkStatus = 'revision';
-    next();
 });
 // Cambios en publicaciones invalidan el catálogo cacheado (ver cacheado()). Los que
 // solo suben contadores (cada descarga, like o vista) no: vaciarían la caché a cada
@@ -725,9 +726,8 @@ const UsuarioSchema = new mongoose.Schema({
     }]
 }, { collection: 'usuarios', timestamps: true });
 
-UsuarioSchema.pre('save', function(next) {
+UsuarioSchema.pre('save', function () {
     if (this.verificadoNivel >= 1 && !this.isVerificado) this.isVerificado = true;
-    next();
 });
 UsuarioSchema.index({ 'creadorOperacion.token': 1 }, { sparse: true });
 const Usuario = mongoose.model('Usuario', UsuarioSchema);
@@ -765,7 +765,7 @@ const NotificacionSchema = new mongoose.Schema({
 }, { collection: 'notificaciones', timestamps: false });
 NotificacionSchema.index({ destinatario: 1, leida: 1, fecha: -1 });
 // Push real al móvil: cada notificación NUEVA dispara su push (modulos/push.js)
-NotificacionSchema.pre('save', function (next) { this.$locals.nueva = this.isNew; next(); });
+NotificacionSchema.pre('save', function () { this.$locals.nueva = this.isNew; });
 NotificacionSchema.post('save', function (doc) { if (doc.$locals?.nueva) push.alCrear([doc]); });
 NotificacionSchema.post('insertMany', function (docs) { push.alCrear(Array.isArray(docs) ? docs : [docs]); });
 const Notificacion = mongoose.model('Notificacion', NotificacionSchema);
@@ -909,7 +909,7 @@ app.get('/auth/verify-email/:token', async (req, res) => {
         const usuario = await Usuario.findOneAndUpdate({
             emailVerifToken: { $in: tokenResetGuardado(token) },   // H20: guardado como hash; enlaces anteriores en claro hasta caducar
             emailVerifExpires: { $gt: new Date() }
-        }, { $set: { emailVerificado: true, emailVerifToken: null, emailVerifExpires: null } }, { new: true });
+        }, { $set: { emailVerificado: true, emailVerifToken: null, emailVerifExpires: null } }, { returnDocument: 'after' });
         if (!usuario) {
             if (!(await buscarRegistro(token))) return res.redirect(`${APP_URL}?verif=error`);
             // Los escáneres de correo pueden abrir el enlace GET. Solo el formulario activa el alta.
@@ -1061,7 +1061,7 @@ app.post('/auth/reset-codigo', [body('email').isEmail().normalizeEmail(EMAIL_NOR
         if (!u || !u.resetCodigoHash || !u.resetCodigoExpires || u.resetCodigoExpires < new Date() || !u.resetPasswordToken || u.resetPasswordExpires < new Date()) return res.status(400).json(malo);
         // Shield D-02: el intento se reserva ANTES de comparar y en una sola operación: con «leer → comparar → sumar»
         // muchas peticiones en paralelo probaban más de 5 códigos.
-        const turno = await Usuario.findOneAndUpdate({ _id: u._id, resetCodigoHash: u.resetCodigoHash, resetCodigoIntentos: { $not: { $gte: 5 } } }, { $inc: { resetCodigoIntentos: 1 } }, { new: true }).select('resetCodigoIntentos').lean();
+        const turno = await Usuario.findOneAndUpdate({ _id: u._id, resetCodigoHash: u.resetCodigoHash, resetCodigoIntentos: { $not: { $gte: 5 } } }, { $inc: { resetCodigoIntentos: 1 } }, { returnDocument: 'after' }).select('resetCodigoIntentos').lean();
         if (!turno) return Auditoria.evento('código de recuperación agotado', u.usuario, req.ip, '', 400), res.status(400).json({ success: false, error: 'Superaste los intentos para este código. Pide uno nuevo.' });
         const a = Buffer.from(hashCodigo(u._id, codigo)), b = Buffer.from(u.resetCodigoHash);
         if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {

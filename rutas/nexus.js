@@ -69,7 +69,7 @@ function registrar(app, deps) {
         };
         if (reserva.via === 'credito') cambio.iaCreditos = { $add: [{ $ifNull: ['$iaCreditos', 0] }, 1] };
         if (reserva.via === 'gratis') cambio['iaUso.usados'] = { $cond: [{ $eq: ['$iaUso.dia', reserva.dia] }, { $max: [0, { $subtract: [{ $ifNull: ['$iaUso.usados', 0] }, 1] }] }, { $ifNull: ['$iaUso.usados', 0] }] };
-        await Usuario.updateOne(filtro, [{ $set: cambio }]);
+        await Usuario.updateOne(filtro, [{ $set: cambio }], { updatePipeline: true });
     }
     async function recuperar(usuario) {
         const u = await Usuario.findOne({ usuario }).select('_id +iaReservas').lean();
