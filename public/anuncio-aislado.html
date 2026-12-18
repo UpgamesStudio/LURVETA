@@ -6,13 +6,21 @@
 <title>Publicidad</title>
 </head>
 <body style="margin:0">
-<script src="/public/upgames-anuncios-aislados.js?v=3"></script>
+<script src="/public/upgames-anuncios-aislados.js?v=4"></script>
 <script>
 (function () {
     const slot = new URLSearchParams(location.search).get('slot');
     // Solo dentro del marco aislado (origen opaco): nunca con acceso a la sesión de Lurveta.
     if (self === top || self.origin !== 'null' || !window.UG_ANUNCIOS || !UG_ANUNCIOS[slot]) return;
     document.write(ugCodigoAnuncio(slot));
+    // Informar solo si el proveedor inserta contenido; no equivale a una impresión pagada.
+    const comprobar = () => {
+        if (document.querySelector('iframe, img, ins, object, embed, video, [id^="container-"] a, [id^="container-"] > div')) {
+            parent.postMessage({ tipo: 'ug-anuncio-contenido', slot }, '*');
+        }
+    };
+    new MutationObserver(comprobar).observe(document.body, { childList: true, subtree: true });
+    comprobar();
 })();
 </script>
 </body>

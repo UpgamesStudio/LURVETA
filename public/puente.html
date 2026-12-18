@@ -17,7 +17,7 @@
         })(window.UG_ANUNCIOS_DIRECTOS);
     </script>
     <script src="/public/ug-session.js?v=1"></script>
-    <script src="/public/upgames-anuncios-aislados.js?v=3"></script>
+    <script src="/public/upgames-anuncios-aislados.js?v=4"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lurveta | Redirección Segura</title>
@@ -26,10 +26,12 @@
         // cargar anuncios; el enlace directo lo autoriza siempre el servidor.
         window.UG_SIN_ANUNCIOS = (function () { try { var v = String(localStorage.getItem('ug_pase_hasta') || '').split('|'); return !!localStorage.getItem('token') && v[0] === localStorage.getItem('user_admin') && +v[1] > Date.now(); } catch (_) { return false; } })();
         if (window.UG_SIN_ANUNCIOS) document.documentElement.classList.add('ug-sin-anuncios');   // sin anuncios: el botón no se aleja
-        window.ugAnuncio = function (slot, ancho, alto) {
+        // La publicidad no bloquea el parser ni la inicialización del contador.
+        window.ugIniciarAnuncios = function () {
             if (window.UG_SIN_ANUNCIOS) return;
-            if (window.UG_ANUNCIOS_DIRECTOS) document.write(ugCodigoAnuncio(slot));
-            else document.currentScript.after(ugMarcoAnuncio(slot, ancho, alto));
+            document.querySelectorAll('[data-ug-anuncio]').forEach(function (el) {
+                ugMontarAnuncio(el, el.dataset.ugAnuncio, window.UG_ANUNCIOS_DIRECTOS);
+            });
         };
     </script>
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
@@ -58,7 +60,10 @@
         .footer-note { font-size: 0.7rem; color: #6C7686; margin-top: 30px; }
         /* El botón queda debajo de la primera pantalla en cualquier tamaño (svh: sin contar las barras del navegador).
            Con Premium (sin anuncios) no hay nada que ver: el botón no se aleja. */
-        .ug-antes-boton { min-height: calc(100vh - 28px); min-height: calc(100svh - 28px); }
+        .ug-antes-boton { min-height: 0; }
+        .ug-slot { max-width: 100%; text-align: center; }
+        .ug-slot iframe { display: block; margin: 0 auto; max-width: 100%; }
+        .ad-pass-btn { box-sizing: border-box; }
         html.ug-sin-anuncios .ug-antes-boton { min-height: 0; }
         html.ug-sin-anuncios .ug-bajar-aviso { display: none; }
         .ug-bajar-aviso { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 14px; font-size: .82rem; color: #8fdcff; }
@@ -139,7 +144,7 @@
         <div id="ad-pass" class="ad-pass" style="display:none"></div>
 
         <!-- ⭐ PUBLICIDAD 1: banner nativo -->
-        <script>ugAnuncio('social', 300, 250);</script><br />
+        <div data-ug-anuncio="social" class="ug-slot"></div>
 
         <!-- ⭐ PUBLICIDAD 2: enlace patrocinado (Direct Link) -->
         <a id="ug-patrocinado" class="ug-patro" href="https://ardance.org/4/987fa1693b7f5c4a871f653de2e45db1" target="_blank" rel="noopener nofollow sponsored" style="display:none">
@@ -147,7 +152,7 @@
         </a>
         <script>if (!window.UG_SIN_ANUNCIOS) document.getElementById('ug-patrocinado').style.display = '';</script>
 
-        <script>ugAnuncio('vertical', 160, 600);</script>
+        <div data-ug-anuncio="vertical" class="ug-slot"></div>
         </div><!-- /.ug-antes-boton -->
 
         <div class="ug-zona-boton">
@@ -216,13 +221,19 @@
         let tieneAdBlocker = false; // Se detecta al cargar
         // Ticket firmado por el servidor al abrir la página: sin él (o antes de la espera) no hay enlace
         let ticketPuente = null, renovaciones = 0;
+        function limiteRed(ms = 15000) {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), ms);
+            return { signal: c.signal, terminar: () => clearTimeout(t) };
+        }
         async function pedirTicket() {
             if (!juegoIdTicket()) return null;
+            const limite = limiteRed();
             try {
-                const r = await fetch(`${API_URL}/economia/ticket`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ juegoId: juegoIdTicket(), via: viaBlog() }) });
+                const r = await fetch(`${API_URL}/economia/ticket`, { method: 'POST', signal: limite.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ juegoId: juegoIdTicket(), via: viaBlog() }) });
                 const d = await r.json().catch(() => ({}));
                 if (d.success && d.ticket) ticketPuente = d.ticket;
-            } catch (_) {}
+            } catch (_) {} finally { limite.terminar(); }
             return ticketPuente;
         }
         function viaBlog() { try { const v = new URLSearchParams(location.search).get('via'); return /^[a-f0-9]{24}$/i.test(v || '') ? v : undefined; } catch (_) { return undefined; } }
@@ -271,8 +282,9 @@
         const urlParams = new URLSearchParams(window.location.search);
         const juegoId = urlParams.get('id');
         const destino = urlParams.get('dest'); // Fallback para formato antiguo
-        const mediaParam = urlParams.get('media') ? decodeURIComponent(urlParams.get('media')) : '';
-        const titleParam = urlParams.get('title') ? decodeURIComponent(urlParams.get('title')) : '';
+        // URLSearchParams ya decodifica; un '%' literal no debe detener todo el puente.
+        const mediaParam = urlParams.get('media') || '';
+        const titleParam = urlParams.get('title') || '';
 
         // ⭐ CARGAR MEDIA DEL JUEGO (video o imagen)
         // Los parámetros vienen del ENLACE (cualquiera puede fabricarlo): nunca se
@@ -296,16 +308,18 @@
                     : (url.searchParams.get('v') || (url.pathname.match(/\/embed\/([^/]+)/) || [])[1] || '');
                 if (!/^[A-Za-z0-9_-]{6,15}$/.test(ytId)) return;
                 el = document.createElement('iframe');
-                el.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=1&rel=0`;
+                el.loading = 'lazy';
+                el.src = `https://www.youtube.com/embed/${ytId}?autoplay=0&mute=1&loop=1&playlist=${ytId}&controls=1&rel=0`;
                 el.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
                 el.allowFullscreen = true;
             } else if (isMp4) {
                 el = document.createElement('video');
                 // Cloudinary convierte al vuelo a MP4 (3gp, mov… no se reproducen en todos los navegadores)
                 const src = /^res\.cloudinary\.com$/i.test(url.hostname) && !/\.(mp4|webm)$/i.test(url.pathname) ? url.href.replace(/(\.[a-z0-9]{2,4})?(\?.*)?$/i, '.mp4') : url.href;
-                Object.assign(el, { src, autoplay: true, muted: true, loop: true, playsInline: true, controls: true });
+                Object.assign(el, { preload: 'none', src, autoplay: false, muted: true, loop: true, playsInline: true, controls: true });
             } else {
                 el = document.createElement('img');
+                el.loading = 'lazy'; el.decoding = 'async';
                 el.src = url.href; el.alt = titleParam.slice(0, 160);
                 el.style.cssText = 'width:100%;border-radius:12px;display:block;max-height:200px;object-fit:cover;';
                 el.onerror = () => { wrap.style.display = 'none'; };
@@ -341,8 +355,9 @@
         }
 
         // ⭐ COUNTDOWN TIMER
+        const finEspera = Date.now() + 30000;
         const interval = setInterval(() => {
-            countdown--;
+            countdown = Math.max(0, Math.ceil((finEspera - Date.now()) / 1000));
             timerEl.innerText = `Preparando enlace en ${countdown}...`;
             
             if (countdown <= 0) {
@@ -394,7 +409,9 @@
                     showWarning("⚠️ Bloqueador de anuncios detectado. El autor no recibirá comisión por esta descarga.");
                 }
                 
+                const limite = limiteRed();
                 const response = await fetch(`${API_URL}/economia/validar-descarga`, {
+                    signal: limite.signal,
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -402,7 +419,7 @@
                         ...(localStorage.getItem('token') ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : {})   // con Premium, sin acortador
                     },
                     body: JSON.stringify(requestBody)
-                });
+                }).finally(limite.terminar);
 
                 log(`Respuesta recibida - Status: ${response.status}`);
 
@@ -445,7 +462,8 @@
                 if (data.success) {
                     // ⭐ CRÍTICO: Asignar el enlace primero
                     enlaceFinal = data.link;
-                    usarCuty = data.acortador === true && !window.UG_SIN_ANUNCIOS;
+                    // El servidor decide; una marca Premium local obsoleta no puede anular Cuty.
+                    usarCuty = data.acortador === true;
 
                     // Guardar metadata del item para notificar al autor al hacer clic
                     window._itemData = {
@@ -457,7 +475,7 @@
                     };
 
                     // ⭐ VALIDAR que el enlace existe Y es una URL válida
-                    if (!enlaceFinal || enlaceFinal.trim() === '') {
+                    if (typeof enlaceFinal !== 'string' || !/^https?:\/\//i.test(enlaceFinal)) {
                         log(`⚠️ Backend no devolvió enlace. Data completa: ${JSON.stringify(data)}`, 'error');
                         showError("❌ Error: El backend no devolvió un enlace de descarga válido");
                         btnEl.disabled = true;
@@ -475,7 +493,7 @@
                         showWarning("⚠️ " + (data.mensaje || "Ya descargaste este juego 2 veces hoy. Aún puedes acceder al enlace."));
                         log("Límite alcanzado pero enlace permitido", 'info');
                     } else {
-                        showSuccess('✅ Enlace listo: tu visita apoyó al creador');
+                        showSuccess(data.descargaContada === true ? '✅ Enlace listo: publicidad pendiente de confirmación' : '✅ Enlace listo');
                         log(`Descarga contada - Total: ${data.descargasEfectivas}`, 'success');
                     }
                     
@@ -529,7 +547,19 @@
                     notificarDescarga(juegoId, window._itemData || {});
 
                     // Abrir en una ventana nueva del navegador (con el acortador de anuncios si corresponde)
-                    const destinoFinal = usarCuty && window.UGCuty ? window.UGCuty.enlace(enlaceFinal) : enlaceFinal;
+                    // No saltarse silenciosamente la monetización por un JS ausente.
+                    let destinoFinal;
+                    try {
+                        if (usarCuty && !window.UGCuty) throw new Error('Cuty no disponible');
+                        destinoFinal = usarCuty ? window.UGCuty.enlace(enlaceFinal) : enlaceFinal;
+                        const url = new URL(destinoFinal);
+                        if (!/^https?:$/.test(url.protocol)) throw new Error('Enlace inválido');
+                    } catch (_) {
+                        showError('❌ No pudimos preparar tu enlace. Recarga la página e inténtalo de nuevo.');
+                        return;
+                    }
+                    // En navegador normal, navegar en la misma pestaña evita about:blank.
+                    if (!EN_APP) { location.assign(destinoFinal); return; }
                     const nuevaVentana = abrirFuera(destinoFinal);
                     if (EN_APP) mostrarCopiar(destinoFinal);
 
@@ -707,7 +737,7 @@
     d.className = 'bt-mini'; d.open = !visto;
     d.innerHTML = '<summary>ⓘ ¿Cómo funciona esta página?</summary><ol>'
         + '<li>Es el <b>puente de seguridad</b>: verifica el enlace y muestra la <b>publicidad que sostiene al creador</b>. Al creador se le paga por visualizaciones de publicidad, no por descargas.</li>'
-        + '<li>Espera el contador (30 s) y toca <b>Obtener enlace</b>: se abre en una pestaña nueva.</li>'
+        + '<li>Espera el contador (30 s) y toca <b>Obtener enlace</b>: se abre el enlace.</li>'
         + '<li>¿Prisa? Con <b>Premium</b> te saltas la espera y los anuncios en todas las publicaciones.</li>'
         + '<li><b>Verde</b> = enlace listo y anuncio contado · <b>amarillo</b> = límite diario (igual funciona) · <b>rojo</b> = recarga e inténtalo de nuevo.</li></ol>';
     var btn = document.getElementById('btn');
@@ -718,10 +748,13 @@
 </script>
 <!-- FIN TUTORIAL PUENTE -->
 <!-- Popunder -->
-<script>ugAnuncio('puente-1', 0, 0);</script>
+<div data-ug-anuncio="puente-1" class="ug-slot"></div>
 
 <!-- Social Bar -->
-<script>ugAnuncio('puente-2', 0, 0);</script>
+<div data-ug-anuncio="puente-2" class="ug-slot"></div>
+<script>
+    setTimeout(function () { window.ugIniciarAnuncios(); }, 0);
+</script>
 
 
 

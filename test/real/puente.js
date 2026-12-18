@@ -59,7 +59,7 @@ async function servidor(uri, extra = {}) {
       externos.push(new URL(u).hostname); return r.abort(); });
     await p.goto(`${S.url}/public/puente.html?id=${juego[e]}`, { waitUntil: 'domcontentloaded' });
     await espera(2500);
-    const est = await p.evaluate(() => ({ directos: !!window.UG_ANUNCIOS_DIRECTOS, sin: !!window.UG_SIN_ANUNCIOS, marcos: document.querySelectorAll('iframe[src*="anuncio-aislado"]').length, enlace: /descarga-secreta/.test(document.documentElement.innerHTML) }));
+    const est = await p.evaluate(() => ({ directos: !!window.UG_ANUNCIOS_DIRECTOS, sin: !!window.UG_SIN_ANUNCIOS, marcos: document.querySelectorAll('iframe[src*="anuncio-aislado"]').length, vertical: document.querySelectorAll('iframe[src*="slot=vertical"]').length, enlace: /descarga-secreta/.test(document.documentElement.innerHTML) }));
     const anuncios = externos.filter(h => !/unpkg|fonts\.g|cloudinary|ionic/.test(h));
     return { p, est, anuncios };
   };
@@ -86,7 +86,7 @@ async function servidor(uri, extra = {}) {
     S = await servidor(uri);
     C.seccion('Anónimo');
     let ctx = await ctxNuevo(), v = await abrir(S, ctx, 'anonimo');
-    C.prueba('anuncios directos en la página (sin marcos aislados)', v.est.directos && !v.est.sin && v.est.marcos === 0, JSON.stringify(v.est));
+    C.prueba('anuncios directos salvo banner vertical no bloqueante', v.est.directos && !v.est.sin && v.est.marcos === 1 && v.est.vertical === 1, JSON.stringify(v.est));
     C.prueba('la página pide los anuncios a la red (abortados aquí: sin impresiones reales)', v.anuncios.length > 0, v.anuncios.join(','));
     C.prueba('el enlace no está en la página antes de validar', !v.est.enlace);
     let r = await validar(S, 'anonimo');
@@ -98,7 +98,7 @@ async function servidor(uri, extra = {}) {
     ctx = await ctxNuevo(); let ses = await entrar(S, ctx, 'lector');
     C.prueba('la sesión es de cookie (marcador no autenticante)', /^cookie:[a-f0-9]{32}$/.test(ses.tok || ''));
     v = await abrir(S, ctx, 'cookie');
-    C.prueba('con sesión también ve anuncios directos', v.est.directos && !v.est.sin && v.est.marcos === 0 && v.anuncios.length > 0, JSON.stringify(v.est));
+    C.prueba('con sesión también ve anuncios directos', v.est.directos && !v.est.sin && v.est.marcos === 1 && v.est.vertical === 1 && v.anuncios.length > 0, JSON.stringify(v.est));
     r = await validar(S, 'cookie', ses.cab);
     C.prueba('la visualización se apunta al creador', r.s === 200 && (await apuntado('cookie')).n === 1, JSON.stringify(r.d).slice(0, 160));
     await ctx.close();

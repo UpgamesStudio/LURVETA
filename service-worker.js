@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.12.2';   // Optimización de rendimiento Liquid Glass (mismo diseño): transición compuesta, carga progresiva e imágenes responsivas
+const CACHE_VERSION = 'upgames-v8.12.3';   // Optimización de rendimiento Liquid Glass (mismo diseño): transición compuesta, carga progresiva e imágenes responsivas
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -145,6 +145,9 @@ self.addEventListener('fetch', (event) => {
     if (request.destination === 'video' || request.destination === 'audio' || request.headers.has('range') || (/\/video\/upload\//.test(url.pathname) && !/\.(jpe?g|png|webp|gif)$/i.test(url.pathname))) return;
     // Pagos: el SDK de PayPal es dinámico (sesión, riesgo, idioma) → siempre de la red
     if (/(^|\.)(paypal|paypalobjects|mercadopago|mercadolibre|mlstatic|mercadolivre)\.com(\.\w+)?$/i.test(url.hostname)) return;
+
+    // Publicidad y acortador: nunca servir scripts/creativos dinámicos obsoletos.
+    if (/(^|\.)(accountut\.com|bellnewyork\.org|ardance\.org|cuty\.io|cuttty\.com)$/i.test(url.hostname)) return;
 
     // Estrategia 1: API calls → Network first, fallback a cache
     if (isApiRequest(url)) {
