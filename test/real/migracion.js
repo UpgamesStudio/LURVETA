@@ -68,7 +68,9 @@ const fichaAbierta = p => p.waitForFunction(() => document.getElementById('detai
 function versionAnterior() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ug-anterior-'));
   const sh = c => execSync(c, { cwd: REPO, stdio: ['ignore', 'pipe', 'pipe'] });
-  try { sh(`git cat-file -e ${ANTERIOR}^{commit}`); } catch (_) { sh(`git fetch --depth=1 origin ${ANTERIOR}`); }
+  // La red del runner a github.com a veces se cuelga: 30 s sin avanzar cortan el intento, y hay 3.
+  const traer = (n = 3) => { try { sh(`git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --depth=1 origin ${ANTERIOR}`); } catch (e) { if (n <= 1) throw e; traer(n - 1); } };
+  try { sh(`git cat-file -e ${ANTERIOR}^{commit}`); } catch (_) { traer(); }
   sh(`git archive ${ANTERIOR} index.html login.html public | tar -x -C "${dir}"`);
   return dir;
 }
