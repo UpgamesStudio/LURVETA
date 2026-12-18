@@ -335,11 +335,19 @@
     const card = document.getElementById('ds-author'); if (!card || !item?.usuario) return;
     const u = String(item.usuario).toLowerCase();
     card.dataset.u = u;
+    // Con la configuración y la tarjeta del autor ya en caché se pinta en el acto (sin esperar promesas): así la
+    // ficha se mide y se muestra ya completa
+    if (cfg && cacheTarj.has(u)) return pintarAutorCon(card, u, cacheTarj.get(u));
     card.className = card.className.replace(/\bugs-f-\S+\b|\bugs-autor-pro\b/g, '').trim();
     card.querySelector('.ugs-ins-autor')?.remove();
     await cargarCfg();
     const t = (await tarjetas([u]))[u];
     if (card.dataset.u !== u) return;   // se abrió otra publicación mientras cargaba
+    pintarAutorCon(card, u, t);
+  }
+  function pintarAutorCon(card, u, t) {
+    card.className = card.className.replace(/\bugs-f-\S+\b|\bugs-autor-pro\b/g, '').trim();
+    card.querySelector('.ugs-ins-autor')?.remove();
     pintarAvatar(document.getElementById('ds-av-letter'), t);
     const nombre = document.getElementById('ds-author-name');
     if (nombre) { let n = nombre.querySelector('.an-n'); if (!n) { nombre.innerHTML = nombre.innerHTML.replace(/^@([^<\s]+)/, '<span class="an-n">@$1</span>'); n = nombre.querySelector('.an-n'); } aplicarEstilo(t?.estilo || {}, { nombre: n }); }
@@ -367,8 +375,8 @@
     }
   }
 
-  async function alAbrirDetalle(item) {
-    pintarAutor(item);
+  async function alAbrirDetalle(item, yaPintado) {
+    if (!yaPintado) pintarAutor(item);
     document.getElementById('ugx-apoyar')?.remove();
     await cargarCfg();
     if (!item || !activo('apoyar') || (item.status && item.status !== 'aprobado') || item.usuario === yo()) return;   // el catálogo público no trae status: solo lista aprobadas
@@ -467,6 +475,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 
-  window.UGX = { hoja, cerrarHoja, api, aviso, precio, activo, cargarCfg, cargarMio, hub, referidos, promoLive, tarjetas, estilizarComentarios, pintarAvatar, misiones, tienda, regalar, apoyar, apoyarBlog, alAbrirDetalle, prioridad, faltan, aplicarEstilo, insigniasHTML, clasesMarco,
+  window.UGX = { pintarAutor, hoja, cerrarHoja, api, aviso, precio, activo, cargarCfg, cargarMio, hub, referidos, promoLive, tarjetas, estilizarComentarios, pintarAvatar, misiones, tienda, regalar, apoyar, apoyarBlog, alAbrirDetalle, prioridad, faltan, aplicarEstilo, insigniasHTML, clasesMarco,
     hoja, cerrarHoja, pagar, fiesta, get cfg() { return cfg; } };
 })();

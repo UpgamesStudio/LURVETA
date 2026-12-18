@@ -74,10 +74,11 @@ async function abrir(b, web, vp, o = {}) {
   await espera(700);
   return { ctx, p, errores, visto };
 }
-const estado = p => p.evaluate(() => ({ abierta: document.getElementById('detail-sheet').classList.contains('open'), clones: document.querySelectorAll('.r2-ghost').length, ocultas: document.querySelectorAll('.r2-origen').length,
-  anim: document.getElementById('detail-sheet').getAnimations().filter(a => a.id === 'r2').length, y: Math.round(scrollY), titulo: document.getElementById('ds-title')?.textContent.trim(), id: new URL(location.href).searchParams.get('id'), overflow: document.body.style.overflow }));
+// Transición: una sola capa (#r2-viaje) que se transforma de tarjeta a ficha; «anim»: animaciones de esa transición en curso
+const estado = p => p.evaluate(() => ({ abierta: document.getElementById('detail-sheet').classList.contains('open'), clones: document.querySelectorAll('#r2-viaje').length, ocultas: document.querySelectorAll('.r2-origen').length,
+  anim: document.getAnimations().filter(a => a.id === 'r2' && a.playState !== 'finished').length, y: Math.round(scrollY), titulo: document.getElementById('ds-title')?.textContent.trim(), id: new URL(location.href).searchParams.get('id'), overflow: document.body.style.overflow }));
 /** Estado una vez asentada la transición (sin clones en vuelo): evita depender de un tiempo fijo en máquinas lentas. */
-const asentado = async p => { await p.waitForFunction(() => !document.querySelector('.r2-ghost'), null, { timeout: 4000 }).catch(() => {}); await espera(120); return estado(p); };
+const asentado = async p => { await p.waitForFunction(() => !document.querySelector('#r2-viaje'), null, { timeout: 4000 }).catch(() => {}); await espera(120); return estado(p); };
 const centro = (p, sel) => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }, sel);
 /** Gesto táctil real por CDP: de (x,y) a (x+dx,y+dy) en `pasos`, manteniendo `mantener` ms antes de soltar. */
 async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
@@ -208,8 +209,8 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     await p.locator('.r2-cat[data-cat="Juego"]').tap(); await espera(400);
     await p.evaluate(() => scrollTo({ top: 150, behavior: 'instant' })); await espera(250);
     const sel = '.r2-sec-dest .r2-card', id = await p.$eval(sel, c => c.dataset.id), y0 = await p.evaluate(() => Math.round(scrollY));
-    // Registro fotograma a fotograma de la portada que viaja y del recorte de la ficha
-    await p.evaluate(() => { window.__tr = []; const s = document.getElementById('detail-sheet'); (function f() { const g = document.querySelector('.r2-ghost'); const r = g?.getBoundingClientRect(); __tr.push({ t: performance.now(), g: r ? [r.left, r.top, r.width, r.height].map(Math.round) : null, clip: getComputedStyle(s).clipPath, anim: s.getAnimations().length }); if (__tr.length < 400) requestAnimationFrame(f); })(); });
+    // Registro fotograma a fotograma del contorno de la capa que viaja (tarjeta → ficha)
+    await p.evaluate(() => { window.__tr = []; (function f() { const g = [...document.querySelectorAll('#r2-viaje .r2-vj-p')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0); const r = g.length ? { left: Math.min(...g.map(x => x.left)), top: Math.min(...g.map(x => x.top)), width: Math.max(...g.map(x => x.right)) - Math.min(...g.map(x => x.left)), height: Math.max(...g.map(x => x.bottom)) - Math.min(...g.map(x => x.top)) } : null; __tr.push({ t: performance.now(), g: r ? [r.left, r.top, r.width, r.height].map(Math.round) : null }); if (__tr.length < 400) requestAnimationFrame(f); })(); });
     const c0 = await centro(p, sel + ' .r2-cover');
     await p.touchscreen.tap(c0.x - 40, c0.y - 10);
     await espera(120); const medio = await estado(p);
@@ -219,19 +220,19 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     // Sin paradas intermedias: entre el primer y el último fotograma con clon no hay tramos largos sin movimiento
     let paro = 0, maxParo = 0; for (let i = 1; i < tr.length; i++) { if (pasos[i] === pasos[i - 1]) { paro += tr[i].t - tr[i - 1].t; maxParo = Math.max(maxParo, paro); } else paro = 0; }
     const dur = tr.length ? tr[tr.length - 1].t - tr[0].t : 0;
-    C.prueba('al tocar: una sola animación en curso, con la portada viajando y la tarjeta de origen cedida a la ficha', medio.abierta && medio.clones >= 1 && medio.anim === 1 && medio.ocultas === 1, JSON.stringify(medio));
-    C.prueba('trayectoria continua: la portada se mueve fotograma a fotograma, sin detenerse entre fases', distintos >= 8 && maxParo < 90 && dur > 250 && dur < 800, JSON.stringify({ fotogramas: tr.length, distintos, maxParo: Math.round(maxParo), dur: Math.round(dur) }));
+    C.prueba('al tocar: una sola transición en curso (una capa), con la tarjeta viajando y la de origen cedida a la ficha', medio.abierta && medio.clones === 1 && medio.anim > 0 && medio.ocultas === 1, JSON.stringify(medio));
+    C.prueba('trayectoria continua: la tarjeta se transforma fotograma a fotograma, sin detenerse entre fases', distintos >= 8 && maxParo < 90 && dur > 250 && dur < 800, JSON.stringify({ fotogramas: tr.length, distintos, maxParo: Math.round(maxParo), dur: Math.round(dur) }));
     const crece = tr.filter(f => f.g).map(f => f.g[2]);
-    C.prueba('compresión y rebote antes de expandirse: el clon arranca por debajo de su tamaño y lo supera en el rebote', crece.length > 4 && crece[0] < c0.w && Math.max(...crece.slice(0, Math.ceil(crece.length / 2))) > c0.w, JSON.stringify({ w: Math.round(c0.w), primeros: crece.slice(0, 6) }));
+    C.prueba('compresión y rebote antes de expandirse: la capa arranca por debajo del tamaño de la tarjeta y lo supera en el rebote', crece.length > 4 && crece[0] < c0.w && Math.max(...crece.slice(0, Math.ceil(crece.length / 2))) > c0.w, JSON.stringify({ w: Math.round(c0.w), primeros: crece.slice(0, 6) }));
     C.prueba('entrada abierta: ficha de esa publicación, sin clones ni animaciones colgadas, y la URL lleva su id', fin.abierta && fin.clones === 0 && fin.anim === 0 && fin.titulo === ITEMS.find(i => i._id === id).title && fin.id === id, JSON.stringify(fin));
     const fd = await p.evaluate(() => ({ dl: getComputedStyle(document.getElementById('ds-download')).display, href: document.getElementById('ds-download').getAttribute('href'), fav: !!document.getElementById('ds-btn-fav'), cerrar: (() => { const c = document.getElementById('ds-close'), r = c.getBoundingClientRect(); return c.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })() }));
     C.prueba('la ficha conserva sus funciones: descarga por la página puente, favorito y cerrar tocable', fd.dl !== 'none' && /^puente\.html\?id=/.test(fd.href) && fd.fav && fd.cerrar, JSON.stringify(fd));
     await foto(p, 'r2-ficha-abierta');
-    await p.evaluate(() => { window.__tr = []; (function f() { const g = document.querySelector('.r2-ghost'); const r = g?.getBoundingClientRect(); __tr.push({ t: performance.now(), g: r ? [r.left, r.top, r.width, r.height].map(Math.round) : null }); if (__tr.length < 400) requestAnimationFrame(f); })(); });
+    await p.evaluate(() => { window.__tr = []; (function f() { const g = [...document.querySelectorAll('#r2-viaje .r2-vj-p')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0); const r = g.length ? { left: Math.min(...g.map(x => x.left)), top: Math.min(...g.map(x => x.top)), width: Math.max(...g.map(x => x.right)) - Math.min(...g.map(x => x.left)), height: Math.max(...g.map(x => x.bottom)) - Math.min(...g.map(x => x.top)) } : null; __tr.push({ t: performance.now(), g: r ? [r.left, r.top, r.width, r.height].map(Math.round) : null }); if (__tr.length < 400) requestAnimationFrame(f); })(); });
     await p.locator('#ds-close').tap(); await espera(120); const cm = await estado(p); await espera(800); const cf = await asentado(p);
     const trc = await p.evaluate(() => __tr.filter(f => f.g).map(f => f.g));
     const cFin = await centro(p, sel + ' .r2-cover'), ult = trc[trc.length - 1] || [];
-    C.prueba('cierre inverso: la portada vuelve hacia su tarjeta', !cm.abierta && cm.clones >= 1 && trc.length > 4 && Math.abs(ult[0] - (cFin.x - cFin.w / 2)) < 12 && Math.abs(ult[1] - (cFin.y - cFin.h / 2)) < 12, JSON.stringify({ cm, ult, cFin }));
+    C.prueba('cierre inverso: la ficha vuelve a ser su tarjeta', !cm.abierta && cm.clones >= 1 && trc.length > 4 && Math.abs(ult[0] - (cFin.x - cFin.w / 2)) < 12 && Math.abs(ult[1] - (cFin.y - cFin.h / 2)) < 12, JSON.stringify({ cm, ult, cFin }));
     const sig = await p.evaluate(() => ({ cat: document.querySelector('.r2-cat.active')?.dataset.cat, tarjeta: getComputedStyle(document.querySelector('.r2-sec-dest .r2-card')).visibility }));
     C.prueba('tras cerrar: misma posición de desplazamiento, mismo filtro y la tarjeta de vuelta', cf.y === y0 && sig.cat === 'Juego' && sig.tarjeta === 'visible' && cf.clones === 0 && cf.ocultas === 0 && cf.overflow === '' && !cf.id, JSON.stringify({ cf, sig, y0 }));
 
@@ -287,7 +288,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     let f = await p.$eval(sel, c => ({ tilt: c.classList.contains('r2-tilt'), rx: c.style.getPropertyValue('--rx'), ry: c.style.getPropertyValue('--ry'), tr: getComputedStyle(c).transform, dur: getComputedStyle(c).transitionDuration, wc: getComputedStyle(c).willChange }));
     C.prueba('hover: la tarjeta se inclina siguiendo el cursor (≈200 ms), sin will-change permanente', f.tilt && parseFloat(f.rx) > 0 && parseFloat(f.ry) < 0 && /matrix3d/.test(f.tr) && /0\.2s/.test(f.dur) && f.wc === 'auto', JSON.stringify(f));
     await p.mouse.down(); await espera(160);
-    f = await p.$eval(sel, c => ({ pres: c.classList.contains('r2-press'), esc: new DOMMatrix(getComputedStyle(c).transform).a, dur: getComputedStyle(c).transitionDuration }));
+    f = await p.$eval(sel, c => { const cs = getComputedStyle(c); return { pres: c.classList.contains('r2-press'), esc: new DOMMatrix(cs.transform).a * (cs.scale && cs.scale !== 'none' ? parseFloat(cs.scale) : 1), dur: cs.transitionDuration }; });
     C.prueba('clic: compresión elástica inmediata (≈100 ms, escala 0,96)', f.pres && Math.abs(f.esc - .96) < .01 && /0\.1s/.test(f.dur), JSON.stringify(f));
     await p.mouse.move(c0.x + 400, c0.y + 300); await p.mouse.up(); await espera(40);
     f = await p.$eval(sel, c => ({ pres: c.classList.contains('r2-press'), reb: c.classList.contains('r2-release'), anim: getComputedStyle(c).animationDuration }));
@@ -318,7 +319,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     const c0 = await centro(p, `.r2-sec-dest .r2-card[data-id="${TOP[0]}"] .r2-cover`);
     await p.touchscreen.tap(c0.x - 40, c0.y - 10); await espera(100);
     await p.evaluate(id => fav(id), TOP[1]); await espera(1000);
-    f = await p.evaluate(id => ({ abierta: document.getElementById('detail-sheet').classList.contains('open'), clones: document.querySelectorAll('.r2-ghost').length, on: !!document.querySelector(`.r2-card[data-id="${id}"] .tile-fav-quick.active`) }), TOP[1]);
+    f = await p.evaluate(id => ({ abierta: document.getElementById('detail-sheet').classList.contains('open'), clones: document.querySelectorAll('#r2-viaje').length, on: !!document.querySelector(`.r2-card[data-id="${id}"] .tile-fav-quick.active`) }), TOP[1]);
     C.prueba('favorito durante la animación de apertura: ambas cosas terminan bien', f.abierta && f.clones === 0 && f.on && v.visto.favAdd === 2, JSON.stringify(f));
     await p.evaluate(() => closeDetail()); await espera(700);
 

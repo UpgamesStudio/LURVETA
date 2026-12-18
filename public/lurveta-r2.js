@@ -175,6 +175,15 @@
     window.openDetail(it);
   }
 
+  // Datos del autor (marco, fondo, insignias) en caché antes de abrir: al tocar la tarjeta y, en reposo, los de las
+  // tarjetas de la portada (una sola consulta). La ficha los pinta sin esperar y sin desplazar nada después.
+  const pedidos = new Set();
+  const autores = lista => { const u = [...new Set(lista.filter(Boolean).map(x => String(x).toLowerCase()))].filter(x => !pedidos.has(x)); if (!u.length || !window.UGX?.tarjetas) return; u.forEach(x => pedidos.add(x)); window.UGX.cargarCfg?.(); window.UGX.tarjetas(u.slice(0, 40)).catch(() => {}); };
+  const precargar = c => { const it = c?.dataset?.id && item(c.dataset.id); if (it) autores([it.usuario]); };
+  R2.precargarAutores = () => autores([...d.querySelectorAll('#output .r2-card[data-id]')].map(c => item(c.dataset.id)?.usuario));
+  const enReposo = () => (window.requestIdleCallback ? requestIdleCallback(() => R2.precargarAutores(), { timeout: 4000 }) : setTimeout(() => R2.precargarAutores(), 1500));
+  if (d.readyState === 'complete') setTimeout(enReposo, 1500); else addEventListener('load', enReposo, { once: true });
+
   // ── Física: inclinación (solo con puntero que flota), compresión, rebote y giro de favorito ──────────
   const TARJETAS = '.r2-card, #output .game-tile';
   function fisica() {
@@ -188,7 +197,9 @@
       if (rebote && !quieto()) { c.classList.add('r2-release'); c.addEventListener('animationend', () => c.classList.remove('r2-release'), { once: true }); }
     };
     d.addEventListener('pointerdown', e => {
-      const c = e.target.closest?.(SEL); if (!c || e.button > 0 || e.target.closest('button:not(.r2-cat), a')) return;
+      const c = e.target.closest?.(SEL); if (!c || e.button > 0) return;
+      precargar(c);
+      if (e.target.closest('button:not(.r2-cat), a')) return;
       soltar(false); pres = c; c.classList.remove('r2-release'); c.classList.add('r2-press');
       pista = c.closest('.r2-track'); en = [scrollY, pista ? pista.scrollLeft : 0];
     }, { passive: true });
@@ -218,17 +229,26 @@
       requestAnimationFrame(() => {
         const objetivos = sheet?.classList.contains('open') && sheet.dataset.r2Id === id ? [$('#ds-icono', sheet)]
           : [...d.querySelectorAll(`#output :is(.r2-card, .game-tile)[data-id="${CSS.escape(id)}"]`)];
-        objetivos.forEach(c => c && c.animate && c.animate([{ transform: 'perspective(900px) rotateY(0deg) scale(1)' }, { transform: 'perspective(900px) rotateY(180deg) scale(.94)', offset: .5 }, { transform: 'perspective(900px) rotateY(360deg) scale(1)' }], { duration: M.spin, easing: 'cubic-bezier(.45,.05,.25,1)' }));
+        objetivos.forEach(c => { if (!c?.animate) return; const tarjeta = c.matches(TARJETAS); if (tarjeta) c.classList.add('r2-girando');
+          const a = c.animate([{ transform: 'perspective(900px) rotateY(0deg) scale(1)' }, { transform: 'perspective(900px) rotateY(180deg) scale(.94)', offset: .5 }, { transform: 'perspective(900px) rotateY(360deg) scale(1)' }], { duration: M.spin, easing: 'cubic-bezier(.45,.05,.25,1)' });
+          if (tarjeta) a.finished.catch(() => {}).finally(() => c.classList.remove('r2-girando')); });
       });
     });
   }
 
-  // ── Continuidad cinética tarjeta ↔ ficha (FLIP + Web Animations; sin ellas, la apertura de siempre) ──
-  // Fase 1, en el mismo toque: una sola tanda de lecturas de la tarjeta (sin tocar la ficha) y arrancan los clones de
-  //   portada y título; solo animan transform y opacity, así el compositor los mueve aunque el hilo principal esté ocupado.
-  // Fase 2, tras ese primer fotograma: se rellena la ficha (openDetail de siempre) y su recorte arranca sincronizado con
-  //   los clones; en el fotograma siguiente se miden los destinos reales y, si difieren de lo previsto, se corrigen.
-  // Fase 3, al terminar: reseñas, comentarios, reproductores y consultas (R2.trasApertura), cada uno en su propia tarea.
+  // ── Continuidad cinética tarjeta ↔ ficha ──────────────────────────────────────────────────────────
+  // Una sola capa ligera (#r2-viaje) representa la tarjeta completa y se convierte en la ficha siguiendo una única
+  // trayectoria sincronizada. Todo lo que se mueve anima transform u opacity (lo dibuja el compositor aunque el hilo
+  // principal esté ocupado). La capa se compone de:
+  //  · fondo: la tarjeta sin contenido (su cristal, borde y sombra);
+  //  · lámina: el rectángulo redondeado de la ficha, formado por dos bandas y cuatro esquinas circulares, de modo que el
+  //    radio pasa del de la tarjeta al de la ficha sin deformarse aunque ancho y alto crezcan en proporciones distintas;
+  //  · portada: la imagen ya decodificada de la tarjeta, recortada por esas seis piezas y por su caja (de la portada de
+  //    la tarjeta a la de la ficha), siempre en su proporción natural y con el degradado de la ficha;
+  //  · contenido: la tarjeta sin portada (velo, textos, botones), que se desvanece al empezar la expansión;
+  //  · título: una sola copia, con la tipografía y el ancho reales de la ficha, a escala uniforme.
+  // Contacto → compresión (CSS, al tocar) → rebote → expansión → ficha. Antes de empezar se rellena la ficha (invisible)
+  // y se miden todos los destinos; ningún fotograma clave cambia con la animación en marcha.
   let origen = null;
   const cola = []; let enTransicion = false, colaT = 0, seguro = 0;
   function vaciar() {
@@ -236,165 +256,306 @@
     const paso = () => { const fn = cola.shift(); if (fn) fn(); if (cola.length) colaT = setTimeout(paso, 0); };
     if (cola.length) colaT = setTimeout(paso, 0);
   }
+  // Trabajo secundario de la ficha (reseñas, comentarios, galería, consultas): espera al final de la transición
   R2.trasApertura = fn => { cola.push(fn); if (!enTransicion) vaciar(); };
   const transicion = on => {
     enTransicion = on; clearTimeout(seguro);
-    if (on) seguro = setTimeout(() => transicion(false), M.abrir + 400);   // nunca se queda esperando
+    if (on) seguro = setTimeout(() => transicion(false), M.abrir + 700);   // nunca se queda esperando
     else vaciar();
   };
-  // Lámina de la ficha según el CSS (lurveta-r2.css: pantalla completa; ≥900 px, centrada y sobre el menú inferior)
-  const previstaHoja = () => {
-    const W = VW, H = VH;
-    if (W >= 900) { const w = Math.min(1080, W - 96); return { left: (W - w) / 2, top: 24, width: w, height: H - 136, right: (W + w) / 2, bottom: H - 112, r: 32 }; }
-    return { left: 0, top: 0, width: W, height: H, right: W, bottom: H, r: 0 };
-  };
-  const previstaPortada = s => ({ left: s.left, top: s.top, width: s.width, height: VW >= 900 ? 430 : 400 });
-  const previstoTitulo = s => {
-    const ancho = VW >= 900, heroH = ancho ? 430 : 400, ico = ancho ? 124 : 104;
-    const col = ancho ? Math.min(760, s.width - 80) : s.width - 40, izq = s.left + (s.width - col) / 2;
-    return { left: izq + ico + 18, top: s.top + heroH - 130 + 10, fs: ancho ? 40 : 30 };
-  };
+
+  // Curvas: las mismas para las trayectorias calculadas y para los fotogramas con curva propia
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = X(t) - x; if (Math.abs(e) < 1e-6) return Y(t); const dd = dX(t); if (Math.abs(dd) < 1e-6) break; t -= e / dd; }
+      let lo = 0, hi = 1; t = x;
+      for (let i = 0; i < 30 && hi - lo > 1e-7; i++) { if (X(t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return Y(t);
+    };
+  }
+  const CURVA = { A: [.22, 1.16, .36, 1], C: [.4, 0, .2, 1], S: [0, 0, .58, 1], R: [.3, 0, .4, 1], E: [.2, .9, .2, 1] };
+  const cb = k => `cubic-bezier(${CURVA[k].join(',')})`, EA = bezier(...CURVA.A), EC = bezier(...CURVA.C), ES = bezier(...CURVA.S);
+  // Tiempos (fracciones de la duración). Apertura: rebote hasta .16, expansión hasta 1. Cierre: hasta .86 la ficha
+  // vuelve a la tarjeta (un 1,5 % mayor) y en el último tramo se asienta. Todo termina dentro de la duración.
+  const AB = { rebote: .16, fuera: [.16, .24], titulo: [.26, .4], lamina: [.16, .3], degradado: [.16, .3], fila: [.24, .3, .14] };
+  const CE = { encoge: .86, titulo: [.3, .44], dentro: [.62, .8], lamina: [.7, .86], degradado: [.4, .86], fila: 120 };
+  const MUESTRAS = 16;
+
+  // Geometría (cajas en píxeles de pantalla)
+  const R = (l, t, w, h) => ({ l, t, w, h });
+  const caja = r => R(r.left, r.top, r.width, r.height);
+  const mezcla = (a, b, e) => a + (b - a) * e;
+  const mezclaR = (a, b, e) => R(mezcla(a.l, b.l, e), mezcla(a.t, b.t, e), mezcla(a.w, b.w, e), mezcla(a.h, b.h, e));
+  const escalaR = (r, k, cx, cy) => R(cx + (r.l - cx) * k, cy + (r.t - cy) * k, r.w * k, r.h * k);
+  const corte = (a, b) => { const l = Math.max(a.l, b.l), t = Math.max(a.t, b.t), r = Math.min(a.l + a.w, b.l + b.w), u = Math.min(a.t + a.h, b.t + b.h); return R(l, t, Math.max(0, r - l), Math.max(0, u - t)); };
+  const dentro = (a, b) => a.l >= b.l - .5 && a.t >= b.t - .5 && a.l + a.w <= b.l + b.w + .5 && a.t + a.h <= b.t + b.h + .5;
+  // Rectángulo que dibuja object-fit: cover en la caja b (object-position en % o px)
+  const situar = (pos, libre, i) => { const v = String(pos || '50% 50%').split(' ')[i] || '50%'; return v.endsWith('%') ? libre * parseFloat(v) / 100 : parseFloat(v) || 0; };
+  const cubre = (b, nw, nh, pos) => { const k = Math.max(b.w / nw, b.h / nh), w = nw * k, h = nh * k; return R(b.l + situar(pos, b.w - w, 0), b.t + situar(pos, b.h - h, 1), w, h); };
+  // Seis piezas cuya unión es el rectángulo redondeado: banda horizontal, banda vertical y cuatro círculos de radio r
+  // Siete piezas cuya unión es el rectángulo redondeado: la banda central (todo el ancho), dos franjas de alto r arriba y
+  // abajo (solapan 1 px con la banda para no dejar costuras) y cuatro círculos de radio r. Apenas se superponen: cada
+  // píxel se dibuja una sola vez al componer.
+  const piezas = (p, r) => { const d2 = 2 * r, f = Math.min(r + 1, p.h / 2); return [R(p.l, p.t + r, p.w, Math.max(0, p.h - d2)), R(p.l + r, p.t, Math.max(0, p.w - d2), f), R(p.l + r, p.t + p.h - f, Math.max(0, p.w - d2), f), R(p.l, p.t, d2, d2), R(p.l + p.w - d2, p.t, d2, d2), R(p.l, p.t + p.h - d2, d2, d2), R(p.l + p.w - d2, p.t + p.h - d2, d2, d2)]; };
+  const NP = 7, esCirculo = j => j > 2;
+  const n = v => (Math.abs(v) < 1e-9 ? 0 : +v.toFixed(5));
+  // Caja hija c (base cw×ch) dentro de su madre m (base mw×mh): transformación local con origen 0 0
+  const rel = (c, cw, ch, m, mw, mh) => { const sx = mw / Math.max(m.w, .01), sy = mh / Math.max(m.h, .01); return `translate(${n((c.l - m.l) * sx)}px,${n((c.t - m.t) * sy)}px) scale(${n(c.w / cw * sx)},${n(c.h / ch * sy)})`; };
+  const PANTALLA = R(0, 0, 1, 1);   // madre «pantalla»: base 1×1 en (0,0)
+  const enPantalla = (c, cw, ch) => rel(c, cw, ch, PANTALLA, 1, 1);
+
   function continuidad() {
     const sheet = $('#detail-sheet'); if (!sheet || typeof window.openDetail !== 'function') return;
     const abrirOrig = window.openDetail, cerrarOrig = window.closeDetail;
-    let activa = null, medidas = null, vivos = [], abriendo = false, enCierre = false, pendiente = null;
-    addEventListener('resize', () => { medidas = null; }, { passive: true });   // otras medidas: se vuelve a medir al cerrar
-    const puede = () => typeof sheet.animate === 'function' && !quieto() && 'clipPath' in sheet.style;
+    let activa = null, vuelo = null, pendiente = null, enCierre = false;
+    const puede = () => typeof sheet.animate === 'function' && !quieto();
     const visible = c => { if (!c || !c.isConnected) return false; const r = c.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < VH && r.right > 0 && r.left < VW; };
-    // Cualquier interrupción devuelve la tarjeta de origen y retira clones y animaciones
-    const limpiar = () => { vivos.forEach(x => x.cancel ? x.cancel() : x.remove()); vivos = []; sheet.style.transition = ''; abriendo = false; sheet.classList.remove('r2-entrando', 'r2-saliendo'); d.querySelectorAll('.r2-origen').forEach(c => c.classList.remove('r2-origen')); };
     d.addEventListener('click', e => { const c = e.target.closest?.('#output [data-id]'); if (c) origen = { el: c.closest('.r2-card, .game-tile') || c, t: performance.now() }; }, true);
     const partes = c => ({ portada: c.querySelector('.r2-cover, .thumb-wrap') || c, titulo: c.querySelector('.r2-t, .tile-title') });
-    const caja = r => ({ left: r.left, top: r.top, width: r.width, height: r.height, right: r.right, bottom: r.bottom });
-    // Lectura única de la tarjeta: su caja sin la escala en curso (compresión, rebote o inclinación) y esa escala real
+    const offs = (e, anc) => { let x = 0, y = 0; while (e && e !== anc) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return e === anc ? { x, y } : null; };
+
+    // Una sola tanda de lecturas de la tarjeta: su caja sin transformar (por la maquetación, no por la caja girada o
+    // comprimida) y su transformación real en curso (compresión, rebote o inclinación)
     function leerTarjeta(c) {
-      const cs = getComputedStyle(c), b = c.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight;
-      const tr = cs.transform && cs.transform !== 'none' ? new DOMMatrixReadOnly(cs.transform) : null;
-      const kReal = tr ? Math.max(.8, Math.min(1.1, Math.hypot(tr.m11, tr.m12) || 1)) : 1;
-      // Un toque es siempre una pulsación: si la tarjeta aún no había empezado a comprimirse, el clon sale ya casi
-      // comprimido (a 1,5 px por lado del tamaño de la pulsación), como en el diseño aprobado
-      const k = Math.min(kReal, .965);
-      const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-      const sin = r => ({ left: cx + (r.left - cx) / kReal, top: cy + (r.top - cy) / kReal, width: r.width / kReal, height: r.height / kReal });
-      const p = partes(c), im = p.portada.querySelector('img');
-      const cR = { left: cx - w / 2, top: cy - h / 2, width: w, height: h }; cR.right = cR.left + w; cR.bottom = cR.top + h;
-      return { c, k, cR, cx, cy, rad: parseFloat(cs.borderTopLeftRadius) || 22,
-        pR: p.portada === c ? cR : sin(p.portada.getBoundingClientRect()), pRad: getComputedStyle(p.portada).borderRadius, src: im?.currentSrc || im?.src || '', nw: im?.complete ? im.naturalWidth : 0,
-        tR: p.titulo ? sin(p.titulo.getBoundingClientRect()) : null, tFont: p.titulo ? getComputedStyle(p.titulo).font : '', tTxt: p.titulo?.textContent || '' };
+      const cs = getComputedStyle(c), w = c.offsetWidth, h = c.offsetHeight;
+      const mt = cs.transform && cs.transform !== 'none' ? new DOMMatrixReadOnly(cs.transform) : null;
+      const k = cs.scale && cs.scale !== 'none' ? parseFloat(cs.scale) || 1 : 1;
+      let l, t;
+      const env = c.parentElement?.classList.contains('r2-item') ? c.parentElement.getBoundingClientRect() : null;
+      if (env) { l = env.left; t = env.top; }
+      else { const b = c.getBoundingClientRect(), q = mt ? mt.m44 || 1 : 1; l = b.left + b.width / 2 - (mt ? mt.m41 / q : 0) - w / 2; t = b.top + b.height / 2 - (mt ? mt.m42 / q : 0) - h / 2; }
+      const C = R(l, t, w, h), p = partes(c), im = p.portada !== c ? p.portada.querySelector('img') : null;
+      const po = p.portada !== c ? offs(p.portada, c) : null;
+      const ok = !!(im && im.complete && im.naturalWidth > 0);
+      const to = p.titulo ? offs(p.titulo, c) : null;
+      return { c, C, cx: l + w / 2, cy: t + h / 2, rad: parseFloat(cs.borderTopLeftRadius) || 0,
+        B: po ? R(l + po.x, t + po.y, p.portada.offsetWidth, p.portada.offsetHeight) : C,
+        inicio: `${k !== 1 ? `scale(${k}) ` : ''}${mt ? mt.toString() : 'none'}`.replace(/ none$/, '') || 'none',
+        src: ok ? im.currentSrc || im.src : '', nw: ok ? im.naturalWidth : 0, nh: ok ? im.naturalHeight : 0, pos: ok ? getComputedStyle(im).objectPosition : '',
+        T: to ? { l: l + to.x, t: t + to.y, w: p.titulo.offsetWidth, fs: parseFloat(getComputedStyle(p.titulo).fontSize) || 16 } : null };
     }
-    const recorte = (s, c, k = 1, rad = 22) => {   // la ficha recortada al rectángulo de la tarjeta (k: compresión/rebote)
-      const w = c.width * k, h = c.height * k, l = c.left + (c.width - w) / 2, t = c.top + (c.height - h) / 2;
-      return `inset(${Math.max(0, t - s.top)}px ${Math.max(0, s.right - l - w)}px ${Math.max(0, s.bottom - t - h)}px ${Math.max(0, l - s.left)}px round ${rad}px)`;
-    };
-    const alrededor = (r, cx, cy, k) => `translate(${((1 - k) * (cx - r.left)).toFixed(2)}px,${((1 - k) * (cy - r.top)).toFixed(2)}px) scale(${k})`;   // escala respecto al centro de la tarjeta
-    const hacia = (a, b, uni) => `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${uni ? b.height / a.height : b.width / a.width},${b.height / a.height})`;   // uni: el texto no se deforma
-    // Compresión de la pulsación (.r2-press): se parte de la escala real de la tarjeta y, si un toque muy rápido no
-    // llegó a comprimirla, la compresión se completa en la propia trayectoria antes del rebote
-    const PRESION = .955;
-    const EASE_A = 'cubic-bezier(.22,1.16,.36,1)', EASE_C = 'cubic-bezier(.4,0,.2,1)';
-    // Fotogramas clave (una sola trayectoria: contacto → rebote → expansión; al cerrar, la inversa)
-    const kfHoja = (abrir, s, m) => {
-      const base = { opacity: 1, transform: 'none', visibility: 'visible' }, lleno = `inset(0px 0px 0px 0px round ${s.r}px)`;
-      return abrir
-        ? [{ ...base, clipPath: recorte(s, m.cR, m.k, m.rad), easing: 'cubic-bezier(.3,0,.4,1)' }, ...(m.k > PRESION + .005 ? [{ ...base, offset: .05, clipPath: recorte(s, m.cR, PRESION, m.rad), easing: 'cubic-bezier(.3,0,.4,1)' }] : []), { ...base, offset: .16, clipPath: recorte(s, m.cR, 1.03, m.rad), easing: EASE_A }, { ...base, clipPath: lleno }]
-        : [{ ...base, pointerEvents: 'none', clipPath: lleno, easing: EASE_C }, { ...base, pointerEvents: 'none', offset: .86, clipPath: recorte(s, m.cR, 1.015, m.rad), easing: 'ease-out' }, { ...base, pointerEvents: 'none', opacity: 0, clipPath: recorte(s, m.cR, 1, m.rad) }];
-    };
-    const kfClon = (abrir, o, dst, m, uni) => abrir
-      ? [{ transform: alrededor(o, m.cx, m.cy, m.k), opacity: 1 }, ...(m.k > PRESION + .005 ? [{ offset: .05, transform: alrededor(o, m.cx, m.cy, PRESION), opacity: 1 }] : []), { offset: .16, transform: alrededor(o, m.cx, m.cy, 1.03), opacity: 1, easing: EASE_A }, { offset: .85, opacity: 1 }, { transform: hacia(o, dst, uni), opacity: 0 }]
-      : [{ transform: hacia(o, dst, uni), opacity: 0, easing: EASE_C }, { offset: .2, opacity: 1 }, { offset: .86, transform: alrededor(o, m.cx, m.cy, 1.015), opacity: 1 }, { transform: 'none', opacity: 1 }];
-    const opciones = abrir => ({ duration: abrir ? M.abrir : M.cerrar, easing: 'linear', fill: 'both' });
-    function clon(r, radio, contenido) {
-      const g = el('div', 'r2-ghost'); g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${radio}`;
-      g.appendChild(contenido); d.body.appendChild(g); vivos.push(g); return g;
+    // Destinos reales de la ficha ya rellena (una sola maquetación, antes de mover nada)
+    const filas = () => { const sc = $('.sheet-scroll', sheet); return [...sheet.children].filter(e => e !== sc && e.id !== 'r2-ds-menu').concat(sc ? [...sc.children].filter(e => e.id !== 'r2-ds-hero') : []); };
+    function leerFicha() {
+      const S = caja(sheet.getBoundingClientRect()), hero = $('#r2-ds-hero', sheet), hi = hero && $('img', hero);
+      const H = hero && hero.offsetHeight ? caja(hero.getBoundingClientRect()) : null;
+      const ti = $('#ds-title', sheet), tR = ti && ti.offsetWidth ? caja(ti.getBoundingClientRect()) : null, tcs = tR && getComputedStyle(ti);
+      const vis = filas().map(e => ({ e, r: corte(caja(e.getBoundingClientRect()), S) })).filter(x => x.r.w > 0 && x.r.h > 0);
+      return { S, rad: parseFloat(getComputedStyle(sheet).borderTopLeftRadius) || 0, H, filas: vis,
+        grad: H ? getComputedStyle($('i', hero)).backgroundImage : 'none', fondo: getComputedStyle(d.body).getPropertyValue('--r2-bg').trim() || getComputedStyle(sheet).backgroundColor,
+        hsrc: hi && hi.complete && hi.naturalWidth ? hi.currentSrc || hi.src : '', hnw: hi?.naturalWidth || 0, hnh: hi?.naturalHeight || 0,
+        T: tR && { ...tR, fs: parseFloat(tcs.fontSize) || 30, txt: ti.textContent, css: { fontFamily: tcs.fontFamily, fontSize: tcs.fontSize, fontWeight: tcs.fontWeight, fontStyle: tcs.fontStyle, lineHeight: tcs.lineHeight, letterSpacing: tcs.letterSpacing, color: tcs.color, textShadow: tcs.textShadow, textTransform: tcs.textTransform, width: tR.w + 'px' } },
+        z: (getComputedStyle(sheet).zIndex | 0) || 801 };
     }
-    // Clones de la tarjeta (portada y título): devuelve sus animaciones para poder corregir el destino después
-    function clones(abrir, m, dP, dT) {
-      const out = {};
-      if (m.src && dP) { const im = new Image(); im.alt = ''; im.decoding = 'sync'; im.src = m.src; out.p = clon(m.pR, m.pRad, im).animate(kfClon(abrir, m.pR, dP, m, false), opciones(abrir)); vivos.push(out.p); }
-      if (m.tR && dT) {
-        const b = d.createElement('b'); b.textContent = m.tTxt; b.style.font = m.tFont;
-        const g = clon(m.tR, '0', b); out.t = g.animate(kfClon(abrir, m.tR, dT, m, true), opciones(abrir)); vivos.push(out.t);
+
+    // Copia de la tarjeta para la capa: las de la portada se estilan solas (body.r2 .r2-card); las del catálogo
+    // (#output .game-tile) llevan su estilo calculado en línea, porque fuera de #output sus reglas no se aplican
+    let hoja = null;
+    const fijo = (x, extra) => { x.style.setProperty('transform', 'none', 'important'); x.style.setProperty('scale', 'none', 'important'); x.style.setProperty('transition', 'none', 'important'); x.style.setProperty('animation', 'none', 'important'); for (const [k, v] of Object.entries(extra || {})) x.style.setProperty(k, v, 'important'); };
+    function copia(c, profunda) {
+      const x = c.cloneNode(profunda);
+      x.removeAttribute('id'); x.removeAttribute('data-id'); x.removeAttribute('tabindex'); x.classList.remove('r2-press', 'r2-release', 'r2-origen');
+      if (!c.matches('.r2-card')) {
+        hoja = hoja || d.head.appendChild(el('style')); let reglas = '', i = 0;
+        const ori = [c, ...(profunda ? c.querySelectorAll('*') : [])], dst = [x, ...(profunda ? x.querySelectorAll('*') : [])];
+        const txt = cs => { let s = ''; for (let k = 0; k < cs.length; k++) { const p = cs[k]; if (!/^(transition|animation|will-change)/.test(p)) s += `${p}:${cs.getPropertyValue(p)};`; } return s; };
+        ori.forEach((o, k) => {
+          const y = dst[k]; if (!y) return; y.removeAttribute('class'); y.removeAttribute('id'); y.setAttribute('data-vj', ++i); y.style.cssText = txt(getComputedStyle(o));
+          for (const ps of ['::before', '::after']) { const pc = getComputedStyle(o, ps); if (pc.content && pc.content !== 'none') reglas += `#r2-viaje [data-vj="${i}"]${ps}{${txt(pc)}}`; }
+        });
+        hoja.textContent = reglas;
       }
-      return out;
+      // Iconos: su SVG ya dibujado, no otro componente que se inicialice (y pida el icono) en mitad de la transición
+      if (profunda) { const io = c.querySelectorAll('ion-icon'), ic = x.querySelectorAll('ion-icon'); ic.forEach((y, k) => { const o = io[k], cs = getComputedStyle(o), sp = el('span', 'r2-vj-ico', o.shadowRoot?.innerHTML || ''); sp.style.cssText = `width:${cs.width};height:${cs.height};color:${cs.color};font-size:${cs.fontSize};${y.getAttribute('style') || ''}`; y.replaceWith(sp); }); }
+      fijo(x, { position: 'absolute', left: '0', top: '0', margin: '0', visibility: 'visible' });
+      x.setAttribute('aria-hidden', 'true'); x.inert = true;
+      return x;
     }
-    // Destino previsto del título: misma esquina y escala por tamaño de letra (se corrige con la medida real)
-    const destinoTitulo = (m, s) => { if (!m.tR) return null; const p = previstoTitulo(s), fs = parseFloat(m.tFont.match(/([\d.]+)px/)?.[1]) || 16, k = p.fs / fs; return { left: p.left, top: p.top, width: m.tR.width * k, height: m.tR.height * k }; };
+
+    // Construye la capa y sus animaciones. a: estado inicial, b: final, con P (lámina), r (radio), B (caja de la
+    // portada), I (imagen dibujada), T (título: esquina y escala). m: tarjeta, f: ficha.
+    let capa = null;
+    const anfitrion = z => { if (!capa || !capa.isConnected) { capa = el('div'); capa.id = 'r2-viaje-capa'; capa.setAttribute('aria-hidden', 'true'); d.body.appendChild(capa); } capa.style.zIndex = z; return capa; };   // sobre el fondo oscurecido (mismo z, después en el DOM) y bajo la ficha
+    function volar(abrir, m, f, img) {
+      const dur = abrir ? M.abrir : M.cerrar, C = m.C;
+      const H = f.H, conImg = !!(img.src && img.nw && img.nh && H && m.B);
+      const T1 = f.T, k0 = m.T && T1 ? Math.min(m.T.fs / T1.fs, m.T.w / T1.w, 1) : 1;
+      const ini = { P: C, r: m.rad, B: m.B, I: conImg ? cubre(m.B, img.nw, img.nh, m.pos) : null, T: m.T && T1 ? { l: m.T.l, t: m.T.t, s: k0 } : null };
+      const fin = { P: f.S, r: f.rad, B: H, I: conImg ? cubre(H, img.nw, img.nh, '50% 50%') : null, T: T1 ? { l: T1.l, t: T1.t, s: 1 } : null };
+      const escalaE = (s, k) => ({ P: escalaR(s.P, k, m.cx, m.cy), r: s.r * k, B: s.B && escalaR(s.B, k, m.cx, m.cy), I: s.I && escalaR(s.I, k, m.cx, m.cy), T: s.T && { l: m.cx + (s.T.l - m.cx) * k, t: m.cy + (s.T.t - m.cy) * k, s: s.T.s * k } });
+      const entre = (a, b, e) => {
+        const et = Math.min(1, Math.max(0, e)), P = mezclaR(a.P, b.P, e);
+        return { P, r: Math.max(0, Math.min(mezcla(a.r, b.r, e), P.w / 2, P.h / 2)), B: a.B && b.B && mezclaR(a.B, b.B, e), I: a.I && b.I && mezclaR(a.I, b.I, e),
+          T: a.T && b.T && { l: mezcla(a.T.l, b.T.l, et), t: mezcla(a.T.t, b.T.t, et), s: mezcla(a.T.s, b.T.s, et) } };
+      };
+      // Muestras de la trayectoria (offset → estado) y escala del conjunto (el rebote, alrededor del centro de la tarjeta)
+      const casi = escalaE(ini, 1.015), ofs = [];
+      if (abrir) { ofs.push(0, AB.rebote); for (let i = 1; i <= MUESTRAS; i++) ofs.push(AB.rebote + (1 - AB.rebote) * i / MUESTRAS); }
+      else for (let i = 0; i <= MUESTRAS; i++) ofs.push(i / MUESTRAS);
+      const prog = o => (o <= AB.rebote ? 0 : EA((o - AB.rebote) / (1 - AB.rebote)));
+      const estadoEn = o => (abrir ? entre(ini, fin, prog(o)) : o <= CE.encoge ? entre(fin, casi, EC(o / CE.encoge)) : entre(casi, ini, ES((o - CE.encoge) / (1 - CE.encoge))));
+      const conjunto = o => (abrir && o > AB.rebote ? mezcla(1.03, 1, prog(o)) : abrir ? 1.03 : 1);   // solo para medir: la animación la lleva el nodo raíz
+      const est = ofs.map(estadoEn);
+
+      // Nodos
+      const raiz = el('div'); raiz.id = 'r2-viaje'; raiz.setAttribute('aria-hidden', 'true');
+      raiz.style.transformOrigin = `${m.cx}px ${m.cy}px`;
+      const PW = Math.max(ini.P.w, fin.P.w), PH = Math.max(ini.P.h, fin.P.h), D0 = 2 * Math.max(ini.r, fin.r, 1);
+      const base = j => (esCirculo(j) ? [D0, D0] : [PW, PH]);
+      const marco = (x, w, h, lc) => { x.style.width = w + 'px'; x.style.height = h + 'px'; if (lc) x.className = lc; return x; };
+      const fondo = marco(copia(m.c, false), C.w, C.h); fondo.classList.add('r2-vj-fondo');
+      const contenido = marco(copia(m.c, true), C.w, C.h);
+      for (const [k, v] of [['background', 'none'], ['box-shadow', 'none'], ['border-color', 'transparent']]) contenido.style.setProperty(k, v, 'important');
+      const cub = partes(m.c).portada; if (cub !== m.c) { const idx = [...m.c.querySelectorAll('*')].indexOf(cub), z = contenido.querySelectorAll('*')[idx]; if (z) z.style.setProperty('opacity', '0', 'important'); }
+      const envoltura = x => { const w = el('div', 'r2-vj-caja'); w.style.left = C.l + 'px'; w.style.top = C.t + 'px'; w.style.width = C.w + 'px'; w.style.height = C.h + 'px'; w.appendChild(x); return w; };
+      const cFondo = envoltura(fondo), cContenido = envoltura(contenido);
+      const lamina = el('div', 'r2-vj-grupo'), portada = el('div', 'r2-vj-grupo');
+      const pL = [], pP = [], pB = [], imgs = [], grads = [];
+      // Si la portada ocupa toda la tarjeta, la lámina va en las mismas piezas que la portada (su fondo): la mitad de capas
+      const unida = conImg && m.B.w >= C.w - 1 && m.B.h >= C.h - 1;
+      for (let j = 0; j < NP; j++) {
+        const [bw, bh] = base(j);
+        if (!unida) { const a = marco(el('i'), bw, bh, 'r2-vj-p' + (esCirculo(j) ? ' r2-vj-o' : '')); a.style.background = f.fondo; lamina.appendChild(a); pL.push(a); }
+        if (!conImg) continue;
+        const q = marco(el('div'), bw, bh, 'r2-vj-p' + (esCirculo(j) ? ' r2-vj-o' : '')); if (unida) q.style.background = f.fondo;
+        const bx = marco(el('div'), Math.max(ini.B.w, fin.B.w), Math.max(ini.B.h, fin.B.h), 'r2-vj-b');
+        const im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; im.className = 'r2-vj-i'; im.src = img.src;
+        const IW = Math.max(ini.I.w, fin.I.w); marco(im, IW, IW * img.nh / img.nw);
+        const g = el('i', 'r2-vj-g'); g.style.backgroundImage = f.grad;
+        bx.append(im, g); q.appendChild(bx); portada.appendChild(q); pP.push(q); pB.push(bx); imgs.push(im); grads.push(g);
+      }
+      let titulo = null;
+      if (ini.T) { titulo = el('b', 'r2-vj-t'); titulo.textContent = f.T.txt; Object.assign(titulo.style, f.T.css, { left: T1.l + 'px', top: T1.t + 'px' }); }
+      raiz.append(cFondo, ...(unida ? [] : [lamina]), portada, cContenido); if (titulo) raiz.appendChild(titulo);
+
+      // Fotogramas (curva lineal entre muestras: la curva ya está en las muestras)
+      const anims = [], op = { duration: dur, easing: 'linear', fill: 'both' };
+      const fot = fn => est.map((s, i) => ({ offset: ofs[i], transform: fn(s, i) }));
+      const kf = (x, fn) => { if (x) anims.push(x.animate(typeof fn === 'function' ? fot(fn) : fn, op)); };
+      const opac = (x, pares) => { if (x) anims.push(x.animate(pares.map(([o, v]) => ({ offset: o, opacity: v })), op)); };
+      const pz = est.map(s => piezas(s.P, s.r));
+      const BW = conImg && parseFloat(pB[0].style.width), BH = conImg && parseFloat(pB[0].style.height);
+      for (let j = 0; j < NP; j++) {
+        const [bw, bh] = base(j), k = fot((s, i) => enPantalla(pz[i][j], bw, bh));
+        if (pL[j]) kf(pL[j], k);
+        if (conImg) { kf(pP[j], k); kf(pB[j], (s, i) => rel(s.B, BW, BH, pz[i][j], bw, bh)); }
+      }
+      if (conImg) { const IW = parseFloat(imgs[0].style.width), IH = parseFloat(imgs[0].style.height), k = fot(s => rel(s.I, IW, IH, s.B, BW, BH)); imgs.forEach(x => kf(x, k)); }
+      // La tarjeta (fondo y contenido) acompaña a la lámina a escala uniforme, siempre dentro de ella
+      const ajuste = s => { const k = Math.min(s.P.w / C.w, s.P.h / C.h); return `translate(${n(s.P.l + (s.P.w - C.w * k) / 2 - C.l)}px,${n(s.P.t - C.t)}px) scale(${n(k)})`; };
+      kf(cFondo, ajuste); kf(cContenido, ajuste);
+      if (titulo) kf(titulo, s => `translate(${n(s.T.l - T1.l)}px,${n(s.T.t - T1.t)}px) scale(${n(s.T.s)})`);
+      if (abrir) {
+        opac(cContenido, [[0, 1], [AB.fuera[0], 1], [AB.fuera[1], 0], [1, 0]]); opac(cFondo, [[0, 1], [AB.lamina[0], 1], [AB.lamina[1], 0], [1, 0]]);
+        if (!unida) opac(lamina, [[0, 0], [AB.lamina[0], 0], [AB.lamina[1], 1], [1, 1]]); opac(titulo, [[0, 0], [AB.titulo[0], 0], [AB.titulo[1], 1], [1, 1]]);
+        grads.forEach(g => opac(g, [[0, 0], [AB.degradado[0], 0], [AB.degradado[1], 1], [1, 1]]));
+        // Rebote del conjunto: parte de la transformación real de la tarjeta y la expansión lo absorbe hasta la identidad
+        anims.push(raiz.animate([{ transform: m.inicio, easing: cb('R') }, { offset: AB.rebote, transform: 'scale(1.03)', easing: cb('A') }, { transform: 'none' }], { duration: dur, fill: 'both' }));
+      } else {
+        opac(titulo, [[0, 1], [CE.titulo[0], 1], [CE.titulo[1], 0], [1, 0]]); opac(cContenido, [[0, 0], [CE.dentro[0], 0], [CE.dentro[1], 1], [1, 1]]);
+        opac(cFondo, [[0, 0], [CE.lamina[0], 0], [CE.lamina[1], 1], [1, 1]]); if (!unida) opac(lamina, [[0, 1], [CE.lamina[0], 1], [CE.lamina[1], 0], [1, 0]]);
+        grads.forEach(g => opac(g, [[0, 1], [CE.degradado[0], 1], [CE.degradado[1], 0], [1, 0]]));
+      }
+      // Contenido real de la ficha: aparece cuando la lámina ya lo cubre y desaparece antes de que deje de cubrirlo
+      const laminaEn = o => { const s = estadoEn(o), k = conjunto(o); return escalaR(s.P, k, m.cx, m.cy); };
+      const filasA = [];
+      f.filas.forEach(({ e, r }) => {
+        let o0 = null;
+        if (abrir) {
+          for (const o of ofs) if (o >= AB.fila[0] && prog(o) >= .93 && dentro(r, laminaEn(o))) { o0 = o; break; }   // con la portada ya casi en su sitio: nada aparece sobre la imagen en vuelo
+          if (o0 == null) o0 = 1 - AB.fila[2];
+          const fin2 = Math.min(1, o0 + AB.fila[1]);
+          filasA.push(e.animate([{ offset: 0, opacity: 0, transform: 'translateY(16px)' }, { offset: o0, opacity: 0, transform: 'translateY(16px)', easing: cb('E') }, { offset: fin2, opacity: 1, transform: 'none' }, { offset: 1, opacity: 1, transform: 'none' }], { duration: dur, fill: 'both' }));
+        } else {
+          // El contenido de la ficha no forma parte de la tarjeta: se va al empezar, y antes si la lámina deja de cubrirlo
+          for (const o of ofs) if (!dentro(r, laminaEn(o))) { o0 = o; break; }
+          o0 = Math.min(o0 == null ? 1 : o0, CE.fila / dur);
+          const ini2 = Math.max(0, o0 - CE.fila / dur);
+          filasA.push(e.animate([{ offset: 0, opacity: 1 }, { offset: ini2, opacity: 1 }, { offset: o0, opacity: 0 }, { offset: 1, opacity: 0 }], { duration: dur, fill: 'both' }));
+        }
+      });
+      // En su anfitrión permanente (contenido aislado, al final del body): insertarla junto a la ficha la cambiaría de
+      // posición entre sus hermanos y recalcularía el estilo de toda la ficha
+      anfitrion(f.z - 1).appendChild(raiz);
+      [...anims, ...filasA].forEach(x => { x.id = 'r2'; });
+      return { raiz, anims, filas: filasA, abrir, card: m.c, todas: () => [...anims, ...filasA] };
+    }
+
+    // Retira la capa y deja todo en su sitio (también ante cualquier interrupción)
+    function limpiar() {
+      if (pendiente) { pendiente.cancelar(); pendiente = null; }
+      if (vuelo) { vuelo.todas().forEach(a => a.cancel()); vuelo.raiz.remove(); vuelo = null; }
+      sheet.classList.remove('r2-viajando', 'r2-cerrando'); sheet.style.removeProperty('transition');
+      d.querySelectorAll('.r2-origen').forEach(c => c.classList.remove('r2-origen'));
+    }
+    const asentar = card => { if (card?.animate) card.animate([{ scale: '1.035' }, { scale: '.985', offset: .55 }, { scale: '1' }], { duration: 340, easing: 'ease-out' }); };
+    const arriba = () => { const sc = $('.sheet-scroll', sheet); if (sc?._r2Movido) { sc.scrollTop = 0; sc._r2Movido = false; sc._r2Top = 0; } };   // la próxima ficha empieza arriba
+    function alTerminar(v) {
+      Promise.all(v.anims.map(a => a.finished)).then(() => {
+        if (vuelo !== v) return;
+        const volvio = !v.abrir || v.invertido;   // cierre, o apertura invertida por un cierre a medias
+        limpiar();
+        if (volvio) { arriba(); asentar(v.card); } else transicion(false);
+      }).catch(() => {});
+    }
 
     window.openDetail = function (it) {
-      if (pendiente) { pendiente.cancelar(); pendiente = null; }
-      limpiar(); activa = null; medidas = null;
+      limpiar(); activa = null;
       const o = origen && it && origen.el.dataset.id === it._id && performance.now() - origen.t < 600 ? origen.el : null;
       origen = null;
       if (!(o && puede() && visible(o))) { if (it) portadaDe(it); const r = abrirOrig.apply(this, arguments); vestir(it); return r; }
-      // Fase 1: respuesta inmediata con lo que ya hay en pantalla
-      const m = leerTarjeta(o), s = previstaHoja();
-      o.classList.remove('r2-press', 'r2-tilt'); o.style.removeProperty('--rx'); o.style.removeProperty('--ry');
-      const an = clones(true, m, previstaPortada(s), destinoTitulo(m, s));
-      abriendo = true; transicion(true); activa = o;
+      // La compresión y el rebote de la propia tarjeta siguen en el compositor mientras, en la tarea siguiente al
+      // primer fotograma, se prepara la ficha; el toque responde de inmediato
+      transicion(true); activa = o;
       const self = this, args = arguments; let vivo = true, t1 = 0, t2 = 0;
       pendiente = { cancelar: () => { vivo = false; cancelAnimationFrame(t1); clearTimeout(t2); } };
       t1 = requestAnimationFrame(() => { t2 = setTimeout(() => {
+        // Una sola tarea: se rellena la ficha (invisible bajo r2-viajando hasta que existan sus animaciones), se miden
+        // todos los destinos con una única maquetación y arranca la trayectoria completa. La imagen de la tarjeta ya está
+        // en pantalla y decodificada: la capa la reutiliza sin esperar a la red.
         if (!vivo) return; pendiente = null;
-        // Fase 2: la ficha se rellena y su recorte arranca en el mismo instante que los clones
-        sheet.style.transition = 'none';
+        if (!o.isConnected) { const r = abrirOrig.apply(self, args); vestir(it); transicion(false); return r; }
+        const m = leerTarjeta(o);
+        sheet.style.setProperty('transition', 'none', 'important'); sheet.classList.add('r2-viajando');   // la hoja tiene transiciones !important
         portadaDe(it, m.src, m.nw); abrirOrig.apply(self, args); vestir(it, m.src);
-        if (!sheet.classList.contains('open')) { limpiar(); transicion(false); return; }
-        o.classList.add('r2-origen'); sheet.classList.add('r2-entrando');
-        const a = sheet.animate(kfHoja(true, s, m), opciones(true)); a.id = 'r2'; vivos.push(a);
-        const ref = an.p || an.t; if (ref && ref.currentTime != null) a.currentTime = ref.currentTime;
-        a.finished.then(() => { limpiar(); transicion(false); }).catch(() => {});
-        // Destinos reales (el fotograma ya necesita esta maquetación): si difieren de lo previsto, se corrigen
-        requestAnimationFrame(() => {
-          if (!vivos.includes(a)) return;
-          const sR = caja(sheet.getBoundingClientRect()), hR = $('#r2-ds-hero', sheet)?.getBoundingClientRect(), tR = $(DESTINOS.titulo, sheet)?.getBoundingClientRect();
-          const real = { ...sR, r: parseFloat(getComputedStyle(sheet).borderTopLeftRadius) || 0 };
-          // Se guardan para el cierre: con la ficha abierta la página no se desplaza, así cerrar no necesita medir nada
-          medidas = { card: o, m, s: real, hR: hR?.width ? caja(hR) : null, tR: tR?.width ? caja(tR) : null };
-          const dif = (x, y) => x && y && (Math.abs(x.left - y.left) > 1 || Math.abs(x.top - y.top) > 1 || Math.abs(x.width - y.width) > 1);
-          if (dif(real, s) || real.r !== s.r) a.effect.setKeyframes(kfHoja(true, real, m));
-          if (an.p && hR?.width) an.p.effect.setKeyframes(kfClon(true, m.pR, caja(hR), m, false));
-          if (an.t && tR?.width && m.tR) an.t.effect.setKeyframes(kfClon(true, m.tR, caja(tR), m, true));
-        });
+        if (!sheet.classList.contains('open')) { limpiar(); transicion(false); return; }   // abrió otra vista (vídeos)
+        const f = leerFicha();
+        vuelo = volar(true, m, f, { src: m.src, nw: m.nw, nh: m.nh });   // copias antes de ocultar la tarjeta
+        o.classList.add('r2-origen'); o.classList.remove('r2-press', 'r2-release', 'r2-tilt');
+        alTerminar(vuelo);
       }, 0); });
     };
     window.closeDetail = function () {
-      if (pendiente) { pendiente.cancelar(); pendiente = null; limpiar(); transicion(false); activa = null; return; }   // aún no se había abierto
+      if (pendiente) { limpiar(); transicion(false); activa = null; return; }   // aún no se había abierto
+      // Cierre durante la apertura: la misma trayectoria, invertida desde donde está
+      if (vuelo && vuelo.abrir && !vuelo.invertido) {
+        const v = vuelo; v.invertido = true; activa = null; transicion(false);
+        sheet.classList.add('r2-cerrando');
+        enCierre = true; try { cerrarOrig.apply(this, arguments); } finally { enCierre = false; }
+        v.todas().forEach(a => a.reverse());
+        return;
+      }
+      if (vuelo) return;   // ya se está cerrando
       const abierta = sheet.classList.contains('open'), id = activa?.dataset.id;
       limpiar(); transicion(false);
       // Si la tarjeta de origen ya no está (se repintó el catálogo), se busca la misma publicación en pantalla
-      const card = !abierta || !puede() ? null : medidas && medidas.card === activa && activa?.isConnected ? activa
-        : [activa, ...(id ? d.querySelectorAll(`#output [data-id="${CSS.escape(id)}"]`) : [])].find(c => c && c.matches?.('.r2-card, .game-tile') && visible(c));
+      const card = !abierta || !puede() ? null : [activa, ...(id ? d.querySelectorAll(`#output [data-id="${CSS.escape(id)}"]`) : [])].find(c => c && c.matches?.('.r2-card, .game-tile') && visible(c));
       activa = null;
-      if (!card) return cerrarOrig.apply(this, arguments);
-      // Sin medir: se reutilizan las medidas de la apertura (con la ficha abierta la página no se mueve) y solo se
-      // descuenta lo que se desplazó dentro de la ficha. Si la tarjeta cambió, una sola tanda de lecturas.
-      const sc = $('.sheet-scroll', sheet), dy = -(sc?._r2Top || 0), mov = r => r && { ...r, top: r.top + dy, bottom: r.bottom + dy };
-      let m, s, hR, tR;
-      if (medidas && medidas.card === card) ({ m, s } = medidas), hR = mov(medidas.hR), tR = mov(medidas.tR);
-      else {
-        m = leerTarjeta(card); const sR = sheet.getBoundingClientRect(); s = { ...caja(sR), r: parseFloat(getComputedStyle(sheet).borderTopLeftRadius) || 0 };
-        const h1 = $('#r2-ds-hero', sheet)?.getBoundingClientRect(), t1 = $(DESTINOS.titulo, sheet)?.getBoundingClientRect();
-        hR = h1?.width ? caja(h1) : null; tR = t1?.width ? caja(t1) : null;
-      }
-      m = { ...m, k: 1 }; medidas = null;
-      const heroSrc = $('#r2-ds-hero img', sheet)?.currentSrc;
-      const dP = hR && hR.bottom > s.top ? hR : null;   // portada fuera de la vista (se desplazó): solo el recorte
-      if (heroSrc) m.src = heroSrc;
+      if (!card) { arriba(); return cerrarOrig.apply(this, arguments); }
+      // Lecturas (la página está quieta y maquetada): tarjeta y ficha tal como se ven, con su desplazamiento interno
+      const m = leerTarjeta(card), f = leerFicha();
+      vuelo = volar(false, m, f, { src: f.hsrc, nw: f.hnw, nh: f.hnh });   // copias antes de ocultar la tarjeta
       card.classList.remove('r2-press', 'r2-release', 'r2-tilt'); card.classList.add('r2-origen');
-      const a = sheet.animate(kfHoja(false, s, m), opciones(false)); a.id = 'r2'; vivos.push(a);
-      clones(false, m, dP, tR && tR.bottom > s.top ? tR : null);
-      sheet.classList.add('r2-saliendo');
-      // El cierre de siempre (estado, historial, reproductores, avisos) ocurre ya, como antes: la publicación deja de
-      // estar abierta al tocar. Las animaciones ya están en marcha y la ficha conserva su aspecto mediante ellas.
-      sheet.style.transition = 'none'; enCierre = true;
-      try { cerrarOrig.apply(this, arguments); } finally { enCierre = false; }
-      a.finished.then(() => {
-        limpiar(); const sc = $('.sheet-scroll', sheet); if (sc?._r2Movido) { sc.scrollTop = 0; sc._r2Movido = false; sc._r2Top = 0; }   // la próxima ficha empieza arriba (sin medir al abrir)
-        if (card.animate) card.animate([{ transform: 'scale(1.035)' }, { transform: 'scale(.985)', offset: .55 }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' });
-      }).catch(() => {});
+      sheet.classList.add('r2-viajando', 'r2-cerrando');
+      enCierre = true; try { cerrarOrig.apply(this, arguments); } finally { enCierre = false; }
+      alTerminar(vuelo);
     };
     // El botón de cerrar y el fondo llaman a la función original: se redirigen aquí para que el cierre sea el inverso
-    for (const s2 of ['#ds-close', '#detail-overlay']) $(s2)?.addEventListener('click', e => { e.stopImmediatePropagation(); if (!(abriendo && s2 === '#detail-overlay')) window.closeDetail(); }, true);
+    for (const s2 of ['#ds-close', '#detail-overlay']) $(s2)?.addEventListener('click', e => { e.stopImmediatePropagation(); if (!((pendiente || vuelo?.abrir) && s2 === '#detail-overlay')) window.closeDetail(); }, true);
     d.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open') && !d.querySelector('dialog[open], .modal.show, .modal.active') && !d.body.classList.contains('nx-open')) { e.preventDefault(); window.closeDetail(); } });
     window.addEventListener('ug:detalle-cerrado', () => { if (!enCierre) { limpiar(); activa = null; transicion(false); } });
   }

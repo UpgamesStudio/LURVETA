@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.12.4';   // Optimización de rendimiento Liquid Glass (mismo diseño): transición compuesta, carga progresiva e imágenes responsivas
+const CACHE_VERSION = 'upgames-v8.12.5';   // Motor de transición tarjeta ↔ ficha: una sola capa compuesta (mismo diseño)
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -65,8 +65,8 @@ const PRECACHE_URLS = [
     '/public/lurveta-cards.css?v=8',
     '/public/lurveta-liquid.css?v=3',
     '/public/lurveta-liquid.js?v=3',
-    '/public/lurveta-r2.css?v=4',
-    '/public/lurveta-r2.js?v=3',
+    '/public/lurveta-r2.css?v=5',
+    '/public/lurveta-r2.js?v=4',
     '/public/portada/r2-arte-1.svg',
     '/public/lurveta-login.css',
     '/public/lurveta-consistency.css?v=8',
