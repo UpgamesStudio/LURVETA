@@ -90,12 +90,12 @@ async function servidor(uri, extra = {}) {
         assert.equal((await u('masiva')).monedas, 900, 'un solo cobro');
         c = await u('creadora'); cerca(c.monedas, 80, 'un solo abono no retirable'); cerca(c.saldoRetenido, 1.4, 'nada retirable de comprados');
         assert.equal(await T.countDocuments({ ref: 'apoyo:masiva:apoyo-doble-001' }), 1);
-        // Pase Premium: fondo de una suscripción → no retirable
+        // F3: la ruta heredada del pase Premium ya no existe (sin fondo Premium desde los Términos v8.6)
         r = await S.post(tp, `/acceso-directo/${juego}/pase`);
-        assert.equal(r.s, 200, JSON.stringify(r.d));
-        c = await u('creadora'); cerca(c.monedas, 80.5, 'pase: US$0,01 → 0,5 UC no retirables'); cerca(c.saldoRetenido, 1.4, 'pase: nada retirable');
-        tx = await T.findOne({ ref: `pase:premium:${juego}` });
-        assert.deepEqual([tx.retirableUsd, tx.creadorUc, tx.creadorUsd], [0, 0.5, 0.01]);
+        assert.equal(r.s, 404, 'ruta del pase retirada');
+        c = await u('creadora'); cerca(c.monedas, 80, 'el pase no abona nada'); cerca(c.saldoRetenido, 1.4, 'el pase no abona nada');
+        assert.equal(await T.countDocuments({ ref: `pase:premium:${juego}` }), 0);
+        assert.equal((await u('premium')).paseFondoUsd, 1, 'el histórico del fondo no se toca');
         console.log('  ✓ encendida: comprados/suscripción → no retirables, ganados → retirables; idempotente y sin dobles abonos');
 
         // Conservación: lo que salió de los pagadores = parte del creador + parte de Lurveta
@@ -107,7 +107,7 @@ async function servidor(uri, extra = {}) {
         for (let i = 0; i < 90 && await T.countDocuments({ destinatario: 'creadora', estado: 'retenida' }); i++) await espera(500);
         c = await u('creadora');
         assert.equal(await T.countDocuments({ destinatario: 'creadora', estado: 'retenida' }), 0, 'liberadas');
-        cerca(c.saldo, 1.4, 'liberado = solo lo retirable'); cerca(c.saldoRetenido, 0, 'retención vacía'); cerca(c.monedas, 80.5, 'los no retirables no cambian');
+        cerca(c.saldo, 1.4, 'liberado = solo lo retirable'); cerca(c.saldoRetenido, 0, 'retención vacía'); cerca(c.monedas, 80, 'los no retirables no cambian');
         console.log('  ✓ liberación tras la retención: solo la parte retirable pasa a saldo');
 
         // Reversión (mismas expresiones que los webhooks de contracargo): descuenta exactamente cada clase

@@ -2604,10 +2604,9 @@ function rEcon() {
   $('ecRep').innerHTML = `<table class="tbl">
     <tr><td>🎁 Regalos en lives</td><td class="num">${pct(e.reparto.regalos)}</td></tr>
     <tr><td>⚡ Acceso directo</td><td class="num">${pct(e.reparto.accesoDirecto)}</td></tr>
-    <tr><td>⭐ Premium (fondo por aperturas, ${money(e.reparto.paseApertura)} c/u)</td><td class="num">${pct(e.reparto.pases)}</td></tr>
     <tr><td>📺 Visualizaciones de publicidad (CPM)</td><td class="num">${ucFmt(ucDe(ct.cpmUsd))} (${money(ct.cpmUsd)}) / 1.000</td></tr>
     <tr><td><b>Tope del creador</b></td><td class="num"><b>${pct(e.reparto.tope)}</b></td></tr></table>
-    <p class="small muted" style="margin:10px 0 0">Fondo Premium acumulado sin repartir: <b>${money(c.fondoPremiumUsd)}</b>. Los UC comprados nunca se retiran; los ganados sí (retiro mínimo y retención según términos).</p>
+    <p class="small muted" style="margin:10px 0 0">Premium ya no genera fondo para creadores (Términos v8.6). Los UC comprados nunca se retiran; los ganados sí (retiro mínimo y retención según términos).</p>
     ${Object.keys(e.retiros || {}).length ? `<p class="small muted" style="margin:6px 0 0">Retiros: ${Object.entries(e.retiros).map(([st, v]) => `${esc(st)} <b>${money(v.usd)}</b> (${num(v.n)})`).join(' · ')}</p>` : ''}`;
 }
 
@@ -2746,7 +2745,6 @@ function empFin() {
     ['✅ Retiros pagados este mes', `${usd(B.retirosPagadosMes.usd)} <span class="muted small">(${num(B.retirosPagadosMes.n)})</span>`],
     ['🧾 Caja libre', empSigno(B.cajaLibreUsd), 'Caja menos la deuda con creadores'],
     ['🪙 UpCoins comprados sin gastar', usd(B.ucCompradosUsd), 'Servicio que aún debes prestar (no se retiran en dinero)'],
-    ['⭐ Fondo Premium sin repartir', usd(B.fondoPremiumUsd)],
     ['🛟 Meses de caja', sinDato(B.runwayMeses) ? '<span class="emp-pos">sin pérdidas</span>' : String(B.runwayMeses).replace('.', ','), 'Caja ÷ pérdida media de los últimos 3 meses'],
   ]);
   const proy = empDl([

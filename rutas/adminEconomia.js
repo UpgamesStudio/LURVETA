@@ -78,7 +78,7 @@ function registrar(app, deps) {
                 { $group: { _id: { producto: EXPR_PRODUCTO, dinero: EXPR_DINERO, metodo: '$metodo' }, n: { $sum: 1 }, usd: { $sum: '$usd' }, uc: { $sum: '$monedas' }, creador: { $sum: '$creadorUsd' } } },
             ]);
             const [circ, ventasTodo, ventas30, ventas24, revertidas, premium, porPlan, vencen, iaHoy, iaCred, destacadas, ultimas, pagos] = await Promise.all([
-                Usuario.aggregate([{ $group: { _id: null, compradas: { $sum: '$monedas' }, ganadasUsd: { $sum: '$saldo' }, retenidoUsd: { $sum: '$saldoRetenido' }, fondoPase: { $sum: '$paseFondoUsd' } } }]),
+                Usuario.aggregate([{ $group: { _id: null, compradas: { $sum: '$monedas' }, ganadasUsd: { $sum: '$saldo' }, retenidoUsd: { $sum: '$saldoRetenido' } } }]),
                 ventasDesde(new Date(0)), ventasDesde(mes), ventasDesde(dia),
                 LiveTx.aggregate([{ $match: { estado: 'revertida' } }, { $group: { _id: null, n: { $sum: 1 }, usd: { $sum: '$usd' } } }]),
                 Usuario.find({ planHasta: { $gt: ahora } }).select('usuario planId planHasta').sort({ planHasta: 1 }).limit(300).lean(),
@@ -123,7 +123,7 @@ function registrar(app, deps) {
                 circulacion: {
                     compradas: Math.floor(c.compradas || 0),
                     ganadas: Math.floor((c.ganadasUsd || 0) / ucUsd),
-                    ganadasUsd: r2(c.ganadasUsd), retenidasUsd: Math.round((c.retenidoUsd || 0) * 10000) / 10000, fondoPremiumUsd: r2(c.fondoPase),
+                    ganadasUsd: r2(c.ganadasUsd), retenidasUsd: Math.round((c.retenidoUsd || 0) * 10000) / 10000,
                     // Lo comprado no se retira: solo lo ganado es deuda real en dinero con los creadores
                     deudaRetirableUsd: r2((c.ganadasUsd || 0) + (c.retenidoUsd || 0)),
                 },

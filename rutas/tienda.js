@@ -183,7 +183,7 @@ function registrar(app, deps) {
         const conUC = metodo === 'upcoins';
         const regalo = conUC ? 0 : (p.plan.monedasRegalo || 0);
         const monedasPagadas = conUC ? p.plan.monedas : 0;
-        const fondo = REPARTO.fondoPase({ usd, monedas: monedasPagadas, metodo, monedasRegalo: regalo });   // para los creadores que abra con el pase
+        const fondo = 0;   // F3: el fondo Premium dejó de existir (Términos v8.6); paseFondoUsd queda solo como histórico
         const quien = para || usuario;   // Premium regalado: lo recibe `para`, lo paga `usuario`
         // Academy solo si lo pagado cubre el precio vigente: un pago de Mercado Pago iniciado con el catálogo
         // anterior (US$4,99 / US$39,99) y aprobado después recibe lo que compró, sin Academy.
@@ -197,7 +197,6 @@ function registrar(app, deps) {
                 // los días de un semanal, antes o después, alargan Premium pero no Academy.
                 ...(conAcademy ? { academyHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$academyHasta', '$$NOW'] }] }, p.plan.dias * 864e5] } } : {}),
                 monedas: { $add: [{ $ifNull: ['$monedas', 0] }, doc.bonoMonedas || 0] },
-                paseFondoUsd: { $add: [{ $ifNull: ['$paseFondoUsd', 0] }, doc.creadorUsd || 0] },
                 comprasAplicadas: UC.marcaCompra(ref),
             } }], { updatePipeline: true }));
         const u = await Usuario.findOne({ usuario: quien }).select('planId planHasta monedas').lean();

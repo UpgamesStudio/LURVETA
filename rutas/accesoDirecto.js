@@ -16,15 +16,10 @@ const mongoose = require('mongoose');
 const L = require('../modulos/live');
 const UC = require('../modulos/upcoins');
 
-const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
 const PRECIO_USD     = 1.00;
 const PRECIO_MONEDAS = Math.round(PRECIO_USD / L.MONEDA_USD);   // 50 UpCoins
 const REPARTO        = require('../modulos/reparto');
 const PARTE_CREADOR  = REPARTO.ACCESO_CREADOR;   // 25 %
-// Con un pase activo, la primera vez que un usuario abre una publicación paga esto a su
-// creador, descontado del fondo para creadores que generó su pase (nunca más del 25 % del precio)
-const PASE_CREADOR_USD = REPARTO.PASE_POR_APERTURA;
-const PASE_TOPE_DIA    = Math.max(0, num(process.env.PASE_TOPE_DIA, 30));   // descargas con pase que pagan al creador, por usuario y día
 
 const AccesoSchema = new mongoose.Schema({
     usuario: { type: String, required: true },
@@ -110,49 +105,8 @@ function registrar(app, { verificarToken, Juego, Usuario, LiveTx, logger }) {
         return { link: juego.link };
     }
 
-    // Con un pase activo: enlace directo. El creador cobra PASE_CREADOR_USD una vez al
-    // día por usuario y publicación (retenido como los regalos) y la descarga le cuenta.
-    app.post('/acceso-directo/:id/pase', verificarToken, async (req, res) => {
-        try {
-            const juego = await cargarJuego(req.params.id);
-            if (!juego) return err(res, 404, 'Publicación no disponible');
-            const u = await Usuario.findOne({ usuario: req.usuario }).select('planHasta planId').lean();
-            if (!u?.planHasta || new Date(u.planHasta) <= new Date()) return err(res, 402, 'No tienes un pase activo', { sinPase: true });
-            // El creador cobra una vez por usuario y publicación, con tope diario por usuario:
-            // así un pase no sirve para "ordeñar" las publicaciones de un cómplice.
-            const hoy = new Date(); hoy.setUTCHours(0, 0, 0, 0);
-            // Posible juego comercial completo en revisión: el enlace se abre, pero el creador no cobra
-            const pagadasHoy = juego.usuario !== req.usuario && PASE_CREADOR_USD > 0 && !juego.pagoPausado
-                ? await LiveTx.countDocuments({ usuario: req.usuario, metodo: 'pase', fecha: { $gte: hoy } }) : Infinity;
-            // Solo si al pase le queda fondo para creadores (se descuenta de forma atómica)
-            const conFondo = pagadasHoy < PASE_TOPE_DIA && !(await LiveTx.exists({ ref: `pase:${req.usuario}:${juego._id}` }))
-                && await Usuario.findOneAndUpdate({ usuario: req.usuario, paseFondoUsd: { $gte: PASE_CREADOR_USD } }, { $inc: { paseFondoUsd: -PASE_CREADOR_USD } }).select('_id').lean();
-            if (conFondo) {
-                const retener = L.RETENCION_DIAS > 0;
-                const clasePase = UC.claseCreador(PASE_CREADOR_USD, null);   // H23: fondo de una suscripción, no publicidad
-                let creada = false, txPase;
-                try {
-                    txPase = await LiveTx.create({
-                        tipo: 'acceso', usuario: req.usuario, destinatario: juego.usuario, monedas: 0, usd: 0, metodo: 'pase', planId: u.planId,
-                        creadorUsd: PASE_CREADOR_USD, plataformaUsd: 0, juegoId: String(juego._id), ref: `pase:${req.usuario}:${juego._id}`, ...UC.trazaCreador(null, clasePase),
-                        estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null,
-                    });
-                    creada = true;
-                } catch (e) {
-                    await Usuario.updateOne({ usuario: req.usuario }, { $inc: { paseFondoUsd: PASE_CREADOR_USD } });   // no se pagó: devolver al fondo
-                    if (e.code !== 11000) throw e;   // ya contó antes (doble clic)
-                }
-                if (creada) {
-                    await UC.ledger.conciliar(Usuario, LiveTx, txPase);
-                    Juego.updateOne({ _id: juego._id }, { $inc: { descargasEfectivas: 1 } }).catch(() => {});
-                    StatsItems.sumar(String(juego._id), juego.usuario, { d: 1, g: PASE_CREADOR_USD });
-                }
-            }
-            ok(res, { link: juego.link, hasta: u.planHasta });
-        } catch (e) { logger.error(`[acceso] pase: ${e.message}`); err(res, 500, 'No se pudo abrir el enlace'); }
-    });
-
-    logger.info(`[acceso] Acceso directo (legado) · pase: US$${PASE_CREADOR_USD}/descarga al creador (máx. ${PASE_TOPE_DIA}/usuario/día)`);
+    // F3: retirada la ruta heredada /acceso-directo/:id/pase (cobraba al fondo Premium, que ya no existe: Términos v8.6).
+    // Los registros históricos con metodo 'pase' se conservan y el panel los sigue mostrando.
     return { Acceso, PRECIO_USD, PRECIO_MONEDAS, PARTE_CREADOR, entregarPagado, cargarJuego };
 }
 
