@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/diagnostico-monetizacion.yml'
+      - 'public/cuty-puente.html'
+      - 'public/puente.html'
 permissions:
   contents: read
 jobs:
@@ -41,3 +43,21 @@ jobs:
           fi
           echo "::endgroup::"
           echo "Estas comprobaciones no certifican fill rate ni impresiones; no se ha abierto ningún destino monetizado."
+  fps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '20'
+      - name: Descargar FPS oficial y preparar Chromium
+        run: |
+          curl -fsSL --connect-timeout 10 --max-time 30 https://cdn.cuty.io/fps.js -o /tmp/cuty-oficial.js
+          npm ci --prefix test/real
+          cd test/real
+          npx playwright install --with-deps chromium
+      - name: Verificar navegación con FPS oficial sin visitas publicitarias
+        env:
+          CUTY_FPS_FIXTURE: /tmp/cuty-oficial.js
+        run: node test/real/navegacion.js

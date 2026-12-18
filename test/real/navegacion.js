@@ -39,6 +39,17 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
   }, [sesion, sinAnuncios]);
   await ctx.route('**/*', r => {
     const u = r.request().url();
+    // Ejecutar FPS real cuando se proporciona su descarga estática. Todas las
+    // navegaciones publicitarias siguen interceptadas, nunca se generan visitas.
+    if (u === 'https://cdn.cuty.io/fps.js') return r.fulfill({ status: 200, contentType: 'application/javascript', body: process.env.CUTY_FPS_FIXTURE ? require('fs').readFileSync(process.env.CUTY_FPS_FIXTURE, 'utf8') : `
+      for (const a of document.querySelectorAll('a[href]')) {
+        const u = new URL(a.href);
+        if (include_domains.includes(u.hostname)) {
+          const encoded = btoa(u.href).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
+          a.href = 'https://cuty.io/fps?token=' + cuty_token + '&link=' + encoded;
+        }
+      }
+    ` });
     // En localhost la app usa el propio origen como API (UG_CONFIG): las rutas sin extensión fuera de /public/ son la API
     const ruta = new URL(u).pathname, local = u.startsWith(web.url) && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
     const api = u.startsWith(API) ? u.slice(API.length) : local ? u.slice(web.url.length) : null;
@@ -222,8 +233,10 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
         && !/script-src[^;]* https:(\s|;|$)/.test(csp) && !/bellnewyork|accountut/.test(csp), JSON.stringify(permisos));
     C.prueba('los marcos de anuncios no se pintan de blanco y dicen a la red en qué sitio están (solo el origen)',
       marcos.length === 4 && marcos.every(([cs, rp]) => cs === 'light' && rp === 'origin'), JSON.stringify(marcos));
+    const fpsPedido = p.waitForRequest('https://cdn.cuty.io/fps.js', { timeout: 15000 }).catch(() => null);
     await p.clock.runFor(32000);
     await p.waitForFunction(() => getComputedStyle(document.getElementById('success-msg')).display !== 'none', null, { timeout: 15000 });
+    C.prueba('se solicita el script oficial FPS', !!(await fpsPedido));
     const [salida] = await Promise.all([p.waitForRequest(/cuty\.io\/fps\?token=/, { timeout: 8000 }).catch(() => null), p.click('#btn')]);
     const destino = salida && Buffer.from(new URL(salida.url()).searchParams.get('link').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
     C.prueba('si el navegador bloquea la pestaña nueva, el enlace se abre en la misma pestaña a través de Cuty',

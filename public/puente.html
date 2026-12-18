@@ -120,7 +120,6 @@
         .debug-info { background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 5px; font-size: 0.7rem; color: #666; margin-top: 15px; text-align: left; max-height: 200px; overflow-y: auto; }
     </style>
 <script src="./upgames-errores.js?v=20261202c"></script>
-<script src="./upgames-cuty.js?v=20261218c"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./upgames-neo-paginas.css?v=20261112a">
@@ -209,6 +208,46 @@
         let enlaceFinal = null;
         // Acortador de anuncios (Cuty): lo decide el servidor; nunca con Premium ni con acceso directo
         let usarCuty = false;
+        let enlaceCutyOficial = null, preparacionCuty = 0;
+
+        // FPS trabaja sobre una ancla HTML; se le da únicamente el destino autorizado,
+        // dentro de un iframe sandbox sin cookies, almacenamiento ni acceso al padre.
+        function prepararCutyOficial(destino) {
+            const original = new URL(destino);
+            if (!/^https?:$/.test(original.protocol) || original.username || original.password) return Promise.reject(Error('Destino inválido'));
+            if (original.origin === 'https://cuty.io' || original.origin === 'https://cuttty.com') return Promise.resolve(original.href);
+            return new Promise((resolve, reject) => {
+                const marco = document.createElement('iframe');
+                marco.hidden = true;
+                marco.title = 'Preparar enlace Cuty';
+                marco.setAttribute('sandbox', 'allow-scripts');
+                marco.referrerPolicy = 'origin';
+                let timeout;
+                const terminar = (error, url) => {
+                    clearTimeout(timeout);
+                    window.removeEventListener('message', recibir);
+                    marco.remove();
+                    if (error) reject(error); else resolve(url);
+                };
+                function recibir(e) {
+                    if (e.source !== marco.contentWindow || e.origin !== 'null') return;
+                    if (e.data?.tipo === 'ug-cuty-error') return terminar(Error('FPS no disponible'));
+                    if (e.data?.tipo !== 'ug-cuty-listo') return;
+                    try {
+                        const u = new URL(e.data.href);
+                        if (u.origin !== 'https://cuty.io' || u.pathname !== '/fps' || !u.searchParams.get('token')) return;
+                        const cod = u.searchParams.get('link');
+                        if (!cod || atob(cod.replace(/-/g, '+').replace(/_/g, '/')) !== original.href) return;
+                        terminar(null, u.href);
+                    } catch (_) {}
+                }
+                window.addEventListener('message', recibir);
+                marco.onload = () => marco.contentWindow?.postMessage({ tipo: 'ug-cuty-destino', href: original.href }, '*');
+                timeout = setTimeout(() => terminar(Error('FPS no respondió')), 12000);
+                marco.src = '/public/cuty-puente.html?v=1';
+                document.body.appendChild(marco);
+            });
+        }
         // Dentro de la app (WebView de Android) las ventanas nuevas fallan: se abre el navegador del teléfono
         const EN_APP = /; wv\)|UpGamesApp/i.test(navigator.userAgent) || !!window.Capacitor;
         function abrirFuera(url) {
@@ -537,9 +576,30 @@
 
         // ⭐ HABILITAR BOTÓN DE DESCARGA
         function habilitarBoton() {
-            btnEl.disabled = false;
-            btnEl.innerText = "🚀 Obtener Enlace";
+            const intento = ++preparacionCuty;
+            enlaceCutyOficial = null;
             btnEl.style.display = 'block';
+            if (usarCuty) {
+                btnEl.disabled = true;
+                btnEl.innerText = '⏳ Preparando enlace Cuty…';
+                prepararCutyOficial(enlaceFinal).then(url => {
+                    if (intento !== preparacionCuty || !usarCuty) return;
+                    enlaceCutyOficial = url;
+                    btnEl.disabled = false;
+                    btnEl.innerText = '🚀 Obtener Enlace';
+                    errorEl.style.display = 'none';
+                    successEl.style.display = 'block';
+                }).catch(() => {
+                    if (intento !== preparacionCuty || !usarCuty) return;
+                    showError('No se pudo cargar Cuty.io. Toca Reintentar enlace.');
+                    btnEl.disabled = false;
+                    btnEl.innerText = 'Reintentar enlace';
+                    btnEl.onclick = habilitarBoton;
+                });
+            } else {
+                btnEl.disabled = false;
+                btnEl.innerText = '🚀 Obtener Enlace';
+            }
             
             log("Botón habilitado", 'success');
             
@@ -554,8 +614,8 @@
                     // No saltarse silenciosamente la monetización por un JS ausente.
                     let destinoFinal;
                     try {
-                        if (usarCuty && (!window.UGCuty || !window.UGCuty.enlacePuente)) throw new Error('Cuty no disponible');
-                        destinoFinal = usarCuty ? window.UGCuty.enlacePuente(enlaceFinal) : enlaceFinal;
+                        if (usarCuty && !enlaceCutyOficial) throw new Error('Cuty no disponible');
+                        destinoFinal = usarCuty ? enlaceCutyOficial : enlaceFinal;
                         const url = new URL(destinoFinal);
                         if (!/^https?:$/.test(url.protocol)) throw new Error('Enlace inválido');
                     } catch (_) {
