@@ -532,7 +532,7 @@ function registrar(app, server, deps) {
         if (!titulo) return err(res, 400, 'Escribe un título');
         const modT = Moderacion.reglas(titulo, 'live');
         if (modT.bloquear) return err(res, 400, `Ese título no se permite: ${Moderacion.MENSAJE[modT.categoria]}`);
-        const live = await Live.findOneAndUpdate({ creador: req.usuario, estado: 'en_vivo' }, { $set: { titulo } }, { new: true }).lean().catch(() => null);
+        const live = await Live.findOneAndUpdate({ creador: req.usuario, estado: 'en_vivo' }, { $set: { titulo } }, { returnDocument: 'after' }).lean().catch(() => null);
         if (!live) return err(res, 404, 'No tienes un live activo');
         const s = sala(live._id); if (s) s.live.titulo = titulo;
         io.to(rid(live._id)).emit('titulo', { titulo });

@@ -501,7 +501,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
     // Cerrar todas las sesiones abiertas de un miembro (también las tuyas)
     app.post('/admin/equipo/:usuario/cerrar-sesiones', verificarAdmin, async (req, res) => {
         try {
-            const u = await Usuario.findOneAndUpdate({ usuario: String(req.params.usuario).toLowerCase() }, { $inc: { adminSesionVer: 1 } }, { new: true });
+            const u = await Usuario.findOneAndUpdate({ usuario: String(req.params.usuario).toLowerCase() }, { $inc: { adminSesionVer: 1 } }, { returnDocument: 'after' });
             if (!u) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
             olvidarRol(u.usuario);
             res.json({ success: true });

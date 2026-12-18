@@ -48,7 +48,7 @@ async function cobrar(Usuario, usuario, uc, { ref, session, diario } = {}) {
             ...(diario ? { ucAbiertos: { $concatArrays: [{ $ifNull: ['$ucAbiertos', []] }, [{ ref: { $literal: diario }, c: compradas, g: { $subtract: [uc, compradas] }, t: '$$NOW' }]] } } : {}),
             ...(curso ? { academyCobros: { $concatArrays: [{ $ifNull: ['$academyCobros', []] }, [{ ref, cancelado: false, deCompradas: compradas, deGanadas: { $subtract: [uc, compradas] } }]] } } : {}),
         } }],
-        { new: false, ...(session ? { session } : {}), ...(diario ? { strict: false } : {}) }).select('monedas saldo').lean();   // strict:false: el apunte se escribe aunque el esquema del modelo no declare ucAbiertos
+        { updatePipeline: true, returnDocument: 'before', ...(session ? { session } : {}), ...(diario ? { strict: false } : {}) }).select('monedas saldo').lean();   // strict:false: el apunte se escribe aunque el esquema del modelo no declare ucAbiertos
     if (!antes) return null;
     const deCompradas = Math.min(uc, Math.max(0, antes.monedas || 0));
     return { deCompradas, deGanadas: uc - deCompradas };
@@ -124,7 +124,7 @@ async function recuperarCobros(Usuario, LiveTx, { minMs = 120000, logger, alDevo
 async function revertirCompra(Usuario, LiveTx, tx, { motivo = '', sancionar = false, cascada = false, despues } = {}) {
     await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { reversionPendiente: true, motivoReversion: motivo, sancionarReversion: !!sancionar } });
     const marca = 'rev:' + tx.ref;
-    await Usuario.updateOne({ usuario: tx.usuario, ...filtroCompra(marca) }, [{ $set: { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.monedas || 0] }] }, comprasAplicadas: marcaCompra(marca) } }]);
+    await Usuario.updateOne({ usuario: tx.usuario, ...filtroCompra(marca) }, [{ $set: { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.monedas || 0] }] }, comprasAplicadas: marcaCompra(marca) } }], { updatePipeline: true });
     let regalos = 0;
     if (cascada) for (const g of await LiveTx.find({ tipo: { $in: ['regalo', 'acceso'] }, usuario: tx.usuario, estado: 'retenida', captureId: '' }).lean())
         if (await ledger.cambiarEstado(Usuario, LiveTx, { _id: g._id, estado: 'retenida' }, 'revertida')) regalos++;
@@ -149,7 +149,7 @@ async function motivoSinSaldo(Usuario, usuario, uc) {
  */
 async function migrar(Usuario, logger) {
     const r = await Usuario.updateMany({ ucv: { $ne: 2 } },
-        [{ $set: { monedas: { $ceil: { $divide: [{ $ifNull: ['$monedas', 0] }, 2] } }, ucv: 2 } }]);
+        [{ $set: { monedas: { $ceil: { $divide: [{ $ifNull: ['$monedas', 0] }, 2] } }, ucv: 2 } }], { updatePipeline: true });
     if (r.modifiedCount) logger?.info?.(`[upcoins] ${r.modifiedCount} cuenta(s) convertidas a UpCoins (1 UC = US$${UC_USD})`);
     return r.modifiedCount;
 }

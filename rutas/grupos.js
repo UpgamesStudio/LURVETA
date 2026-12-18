@@ -288,7 +288,7 @@ function registrar(app, deps) {
             if (g.dueno === req.usuario) {
                 // El grupo pasa al admin más antiguo; si no hay, al miembro más antiguo
                 const nuevo = quedan.filter(m => m.rol === 'admin').sort((a, b) => a.desde - b.desde)[0] || quedan.sort((a, b) => a.desde - b.desde)[0];
-                const r = await Grupo.updateOne({ _id: g._id, dueno: req.usuario, 'miembros.u': nuevo.u }, [{ $set: { dueno: nuevo.u, miembros: { $map: { input: { $filter: { input: '$miembros', as: 'm', cond: { $ne: ['$$m.u', req.usuario] } } }, as: 'm', in: { $cond: [{ $eq: ['$$m.u', nuevo.u] }, { $mergeObjects: ['$$m', { rol: 'dueno' }] }, '$$m'] } } }, nMiembros: { $subtract: ['$nMiembros', 1] } } }]);
+                const r = await Grupo.updateOne({ _id: g._id, dueno: req.usuario, 'miembros.u': nuevo.u }, [{ $set: { dueno: nuevo.u, miembros: { $map: { input: { $filter: { input: '$miembros', as: 'm', cond: { $ne: ['$$m.u', req.usuario] } } }, as: 'm', in: { $cond: [{ $eq: ['$$m.u', nuevo.u] }, { $mergeObjects: ['$$m', { rol: 'dueno' }] }, '$$m'] } } }, nMiembros: { $subtract: ['$nMiembros', 1] } } }], { updatePipeline: true });
                 if (!r.matchedCount) return err(res, 409, 'La propiedad del grupo cambió');
                 await sistema(g, `@${req.usuario} salió. Ahora @${nuevo.u} es el dueño`);
             } else {

@@ -104,7 +104,7 @@ function registrar(app, deps) {
             const antes = await Resena.findOne({ itemId: id, usuario: req.usuario }).select('_id funciono').lean();
             const r = await Resena.findOneAndUpdate({ itemId: id, usuario: req.usuario },
                 { $set: { estrellas, funciono, texto, autorItem: item.usuario, ...(antes ? { editada: new Date() } : {}) }, $setOnInsert: { fecha: new Date() } },
-                { upsert: true, new: true }).lean();
+                { upsert: true, returnDocument: 'after' }).lean();
             const sum = await resumen(id); await guardarResumen(id, sum);
             res.status(antes ? 200 : 201).json({ success: true, resena: vista(r), resumen: sum, editada: !!antes });
             if (!antes) crearNotif({ destinatario: item.usuario, tipo: 'sistema', emisor: req.usuario, itemId: id, itemTitle: item.title, itemImage: item.image || '',
@@ -209,7 +209,7 @@ function registrar(app, deps) {
             const quitar = !!req.body?.quitar;
             const c = await Coleccion.findOneAndUpdate(
                 { _id: req.params.id, usuario: req.usuario, ...(quitar ? {} : { [`items.${MAX_ITEMS - 1}`]: { $exists: false } }) },
-                quitar ? { $pull: { items: itemId }, $set: { actualizada: new Date() } } : { $addToSet: { items: itemId }, $set: { actualizada: new Date() } }, { new: true }).lean();
+                quitar ? { $pull: { items: itemId }, $set: { actualizada: new Date() } } : { $addToSet: { items: itemId }, $set: { actualizada: new Date() } }, { returnDocument: 'after' }).lean();
             if (!c) return err(res, (await Coleccion.exists({ _id: req.params.id, usuario: req.usuario })) ? 409 : 404, quitar ? 'No es tu colección' : `La colección ya tiene ${MAX_ITEMS} publicaciones (o no es tuya)`);
             ok(res, { total: c.items.length, dentro: c.items.includes(itemId) });
         } catch (e) { err(res, 500, 'No se pudo actualizar'); }

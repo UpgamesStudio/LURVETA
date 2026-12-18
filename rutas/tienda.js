@@ -169,7 +169,7 @@ function registrar(app, deps) {
                     promoUCDia: { $divide: [{ $add: [{ $multiply: [restaDias, { $ifNull: ['$promoUCDia', 0] }] }, p.ucDia * p.dias] }, { $add: [restaDias, p.dias] }] },
                     destacadoHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$destacadoHasta', '$$NOW'] }] }, p.dias * 24 * 3600e3] },
                     comprasAplicadas: UC.marcaCompra(ref),
-                } }]));
+                } }], { updatePipeline: true }));
             if (e.repetida) return { repetida: true };
             const j = await Juego.findById(p.juegoId).select('title destacadoHasta promoUCDia').lean();
             if (j) await Juego.updateOne({ _id: p.juegoId }, { $set: { promoNivel: Ranking.nivelDeUCDia(j.promoUCDia) } });
@@ -199,7 +199,7 @@ function registrar(app, deps) {
                 monedas: { $add: [{ $ifNull: ['$monedas', 0] }, doc.bonoMonedas || 0] },
                 paseFondoUsd: { $add: [{ $ifNull: ['$paseFondoUsd', 0] }, doc.creadorUsd || 0] },
                 comprasAplicadas: UC.marcaCompra(ref),
-            } }]));
+            } }], { updatePipeline: true }));
         const u = await Usuario.findOne({ usuario: quien }).select('planId planHasta monedas').lean();
         if (e.repetida) return { plan: u?.planId, hasta: u?.planHasta, monedas: u?.monedas || 0, repetida: true };
         olvidarPerfil(quien);   // la insignia ⭐ del chat aparece al instante
@@ -238,7 +238,7 @@ function registrar(app, deps) {
                 monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.bonoMonedas || 0] }] },
                 paseFondoUsd: { $max: [0, { $subtract: [{ $ifNull: ['$paseFondoUsd', 0] }, tx.creadorUsd || 0] }] },
                 planesRevertidos: { $concatArrays: [{ $ifNull: ['$planesRevertidos', []] }, [marca]] }
-            } }]);
+            } }], { updatePipeline: true });
             if (r.matchedCount) { aplicado = true; break; }
         }
         if (!aplicado) throw new Error('Vigencias cambiaron durante la conciliación; reintenta');

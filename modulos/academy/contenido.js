@@ -89,7 +89,7 @@ function crear({ M, media, logger = console }) {
         const r = await M.Curso.findOneAndUpdate(
             { _id: cursoId, version: curso.version, actualizado: curso.actualizado, borradorLock: lock.id, borradorLockHasta: { $gt: new Date() } },
             { $set: { p: vc.datos, publicacionId, estado: 'publicado', publicadoEn: inicio }, $max: { actualizado: inicio }, $inc: { version: 1 }, $addToSet: { generacionesConfirmadas: { $each: [curso.publicacionId, publicacionId].filter(Boolean) } } },
-            { new: true }).lean();
+            { returnDocument: 'after' }).lean();
         if (!r) {
             // CAS rechazado: esta generación nunca pudo ser visible.
             await M.Publicacion.deleteMany({ cursoId, publicacionId }).catch(e => logger.warn?.('[academy] generación no publicada: ' + e.message));

@@ -71,7 +71,7 @@ async function descontar(Usuario, pago) {
         saldo: { $max: [0, { $subtract: [{ $ifNull: ['$saldo', 0] }, pago.monto] }] },
         solicitudPagoPendiente: false,
         retirosAplicados: { $slice: [{ $concatArrays: [{ $ifNull: ['$retirosAplicados', []] }, [id]] }, -MARCAS] },
-    } }]);
+    } }], { updatePipeline: true });
     return r.modifiedCount > 0;
 }
 const yaDescontado = (Usuario, pago) => Usuario.exists({ usuario: pago.usuario, retirosAplicados: String(pago._id) });
@@ -81,12 +81,12 @@ async function finalizar({ Pago, Usuario }, pago, set = {}, por = '') {
     // Primero se reclama el cierre en el documento del retiro. Una anulación concurrente
     // no puede volverlo pendiente una vez iniciada la confirmación; el mismo cierre es recuperable.
     const filtro = { _id: pago._id, estado: 'procesado', ...intentoDe(pago) };
-    const claim = await Pago.findOneAndUpdate({ ...filtro, envioHasta: pago.envioHasta || null }, { $set: { faseCierre: 'confirmando', ...set }, $unset: { envioHasta: 1 } }, { new: true });
+    const claim = await Pago.findOneAndUpdate({ ...filtro, envioHasta: pago.envioHasta || null }, { $set: { faseCierre: 'confirmando', ...set }, $unset: { envioHasta: 1 } }, { returnDocument: 'after' });
     if (!claim) return fallo(409, 'El retiro cambió mientras se confirmaba');
     const descontado = claim.recuperacionHistorica ? false : await descontar(Usuario, claim); // nunca volver a descontar un histórico, aun si se perdió su marca
     if (!descontado && !(await yaDescontado(Usuario, claim))) return fallo(409, 'No se pudo aplicar el retiro al saldo; permanece en revisión');
     const p = await Pago.findOneAndUpdate({ ...filtro, faseCierre: 'confirmando' }, { $set: { estado: 'completado', revision: '' },
-        $unset: { faseCierre: 1, envioHasta: 1 }, $push: pushHist(evento('completado', por, set.payoutBatchId ? `PayPal · lote ${set.payoutBatchId}` : (set.notas || ''))) }, { new: true });
+        $unset: { faseCierre: 1, envioHasta: 1 }, $push: pushHist(evento('completado', por, set.payoutBatchId ? `PayPal · lote ${set.payoutBatchId}` : (set.notas || ''))) }, { returnDocument: 'after' });
     if (!p) { const actual = await Pago.findOne({ _id: pago._id, estado: 'completado', ...intentoDe(pago) }); return actual ? { codigo: 200, pago: actual, descontado } : fallo(409, 'El retiro cambió mientras se completaba'); }
     return { codigo: 200, pago: p, descontado };
 }
@@ -99,7 +99,7 @@ async function procesar({ Pago, Usuario }, id, { enviar = null, notas = '', refe
     // Guardar el comprobante al reclamar, no después de descontar: sobrevive a un fallo a mitad de operación.
     const refManual = !enviar && referencia ? String(referencia).slice(0, 120) : '';
     const pago = await Pago.findOneAndUpdate({ _id: id, estado: 'pendiente' },
-        { $set: { estado: 'procesado', procesadoEn: new Date(), revision: '', modoProcesamiento: enviar ? 'automatico' : 'manual', ...(enviar ? { envioHasta: plazoEnvio() } : {}), ...(refManual ? { referencia: refManual } : {}) }, $push: pushHist(evento('procesando', por, enviar ? 'PayPal automático' : 'manual')) }, { new: true });
+        { $set: { estado: 'procesado', procesadoEn: new Date(), revision: '', modoProcesamiento: enviar ? 'automatico' : 'manual', ...(enviar ? { envioHasta: plazoEnvio() } : {}), ...(refManual ? { referencia: refManual } : {}) }, $push: pushHist(evento('procesando', por, enviar ? 'PayPal automático' : 'manual')) }, { returnDocument: 'after' });
     if (!pago) {
         const existe = await Pago.exists({ _id: id });
         return fallo(existe ? 409 : 404, existe ? 'Este pago ya fue procesado (o se está procesando)' : 'Pago no encontrado');
@@ -183,7 +183,7 @@ async function reconciliar({ Pago, Usuario }, id, accion, { enviar = null, consu
     }
     if (accion === 'reintentar') {
         if (!enviar) return fallo(409, 'Este retiro no se paga por PayPal automático');
-        const claim = await Pago.findOneAndUpdate({ _id: id, estado: 'procesado', ...intentoDe(pago), faseCierre: { $ne: 'confirmando' }, ...sinEnvio() }, { $set: { envioHasta: plazoEnvio() } }, { new: true });
+        const claim = await Pago.findOneAndUpdate({ _id: id, estado: 'procesado', ...intentoDe(pago), faseCierre: { $ne: 'confirmando' }, ...sinEnvio() }, { $set: { envioHasta: plazoEnvio() } }, { returnDocument: 'after' });
         if (!claim) return fallo(409, 'Otro administrador está conciliando este retiro');
         try {
             const r = await enviar(claim);
@@ -243,7 +243,7 @@ async function abrirIncidencia(Pago, id, { tipo, evidencia, por }) {
     const p = await Pago.findOneAndUpdate({ _id: id, estado: 'completado', 'incidencia.estado': { $exists: false } }, {
         $set: { incidencia: { tipo, estado: 'abierta', abierta: new Date(), fuente: 'admin', motivo: 'Abierta por un administrador', evidencia: String(evidencia).trim().slice(0, 600), abiertaPor: por } },
         $push: pushHist(evento('incidencia:abierta', por, `${tipo} · ${String(evidencia).trim().slice(0, 200)}`)),
-    }, { new: true }).lean();
+    }, { returnDocument: 'after' }).lean();
     if (!p) return fallo((await Pago.exists({ _id: id })) ? 409 : 404, 'Solo un retiro completado y sin incidencia puede abrir una');
     return { codigo: 200, pago: p };
 }
@@ -292,7 +292,7 @@ async function resolverIncidencia({ Pago, Usuario }, id, accion, { por = '', not
 
     // 1) Reclamo (exclusivo con las otras acciones). En reenviar, el id del retiro nuevo se fija aquí una sola vez.
     const claim = await Pago.findOneAndUpdate({ _id: id, 'incidencia.estado': 'abierta', 'incidencia.resolucion': { $in: [null, resol] } },
-        [{ $set: { 'incidencia.resolucion': resol, ...(accion === 'reenviar' ? { 'incidencia.reenvioPagoId': { $ifNull: ['$incidencia.reenvioPagoId', String(nuevoId)] } } : {}) } }], { new: true }).lean();
+        [{ $set: { 'incidencia.resolucion': resol, ...(accion === 'reenviar' ? { 'incidencia.reenvioPagoId': { $ifNull: ['$incidencia.reenvioPagoId', String(nuevoId)] } } : {}) } }], { updatePipeline: true, returnDocument: 'after' }).lean();
     if (!claim) return fallo(409, 'La incidencia cambió mientras tanto');
 
     // 2) Devolver el saldo UNA vez (marca en el usuario). Reenviar además pone la marca de retiro pendiente

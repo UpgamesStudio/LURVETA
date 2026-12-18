@@ -32,10 +32,10 @@ app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('mot
         }
         try { await new Reporte({ juegoId: req.params.id, motivo, usuarioReportante, ip }).save(); }
         catch (e) { await reservas.deleteOne({ _id: clave, hasta }).catch(() => {}); throw e; }
-        const juego = await Juego.findByIdAndUpdate(req.params.id, { $inc: { reportes: 1, [`reportesDesglose.${motivo}`]: 1 } }, { new: true });
+        const juego = await Juego.findByIdAndUpdate(req.params.id, { $inc: { reportes: 1, [`reportesDesglose.${motivo}`]: 1 } }, { returnDocument: 'after' });
         if (!juego) return res.status(404).json({ success: false, error: "Item no encontrado" });
         if (juego.reportes >= 5 && juego.linkStatus === 'online') {
-            const cambio = await Juego.findOneAndUpdate({ _id: juego._id, status: 'aprobado', linkStatus: 'online', reportes: { $gte: 5 } }, { $set: { linkStatus: 'revision' } }, { new: true });
+            const cambio = await Juego.findOneAndUpdate({ _id: juego._id, status: 'aprobado', linkStatus: 'online', reportes: { $gte: 5 } }, { $set: { linkStatus: 'revision' } }, { returnDocument: 'after' });
             if (cambio) juego.linkStatus = cambio.linkStatus;
         }
         logger.info(`Reporte #${juego.reportes} (${motivo}) para: ${juego.title}`);
@@ -82,7 +82,7 @@ app.put('/items/vistas/:id', [param('id').isMongoId()], async (req, res) => {
         // descargasEfectivas de videos antiguos guarda vistas de antes de separarlas.
         const total = j => (j.vistas || 0) + (j.descargasEfectivas || 0);
         if (!(await Limites.permitir(`vistaVideo:${juegoId}:${req.ip}`, [[Limites.DIA, 1]]))) return res.json({ success: true, duplicada: true, vistas: total(juego) });
-        const updated = await Juego.findByIdAndUpdate(juegoId, { $inc: { vistas: 1 } }, { new: true }).select('vistas descargasEfectivas').lean();
+        const updated = await Juego.findByIdAndUpdate(juegoId, { $inc: { vistas: 1 } }, { returnDocument: 'after' }).select('vistas descargasEfectivas').lean();
         logger.info(`Vista registrada — Video: ${juego.title} | Total: ${total(updated)}`);
         res.json({ success: true, duplicada: false, vistas: total(updated) });
     } catch (error) {
@@ -406,7 +406,7 @@ app.put("/items/:id", verificarToken, [
             const errLink = errorLinkPublicacion(updates.link, updates.category || item.category);
             if (errLink) return res.status(400).json({ success: false, error: errLink });
         }
-        const updated = await Juego.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true, runValidators: true });
+        const updated = await Juego.findByIdAndUpdate(req.params.id, { $set: updates }, { returnDocument: 'after', runValidators: true });
         logger.info(`Usuario @${req.usuario} editó su publicación: ${updated.title}`);
         res.json({ success: true, item: updated });
         if (updates.title !== undefined || updates.description !== undefined || updates.image !== undefined || updates.images !== undefined) moderarPublicacion(updated._id);

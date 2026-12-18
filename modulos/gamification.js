@@ -150,7 +150,7 @@ async function agregarXP(usuario, cantidad, motivo = '') {
         const before = await Gamificacion.findOneAndUpdate(
             { usuario },
             { $setOnInsert: { usuario, xp: 0, nivel: 1, badges: [] } },
-            { upsert: true, new: false }
+            { upsert: true, returnDocument: 'before' }
         ).lean();
 
         const nivelAnterior = before?.nivel || 1;
@@ -158,7 +158,7 @@ async function agregarXP(usuario, cantidad, motivo = '') {
         const after = await Gamificacion.findOneAndUpdate(
             { usuario },
             { $inc: { xp: cantidad } },
-            { new: true }
+            { returnDocument: 'after' }
         ).lean();
 
         const nivelNuevo = nivelDesdeXP(after.xp);
@@ -198,7 +198,7 @@ async function desbloquearBadge(usuario, badgeId) {
             $addToSet: { badges: badgeId },
             $setOnInsert: { usuario }
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
     );
 
     // Si badges ya contenía el id, findOneAndUpdate con el filter $ne habría devuelto null/no-match.
@@ -224,7 +224,7 @@ async function onDescarga(usuario) {
             $inc: { 'stats.totalDescargas': 1, xp: 10 },
             $setOnInsert: { usuario, nivel: 1, badges: [] }
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
     );
 
     const total = g.stats.totalDescargas;
@@ -249,7 +249,7 @@ async function onUpload(usuario) {
             $inc: { 'stats.totalUploads': 1, xp: 50 },
             $setOnInsert: { usuario, nivel: 1, badges: [] }
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
     );
 
     const total = g.stats.totalUploads;
@@ -273,7 +273,7 @@ async function onFavorito(usuario) {
             $inc: { 'stats.totalFavoritos': 1, xp: 5 },
             $setOnInsert: { usuario, nivel: 1, badges: [] }
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
     );
 
     if (g.stats.totalFavoritos === 1) {
@@ -293,7 +293,7 @@ async function onComentario(usuario) {
             $inc: { 'stats.totalComentarios': 1, xp: 20 },
             $setOnInsert: { usuario, nivel: 1, badges: [] }
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
     );
 
     const total = g.stats.totalComentarios;
@@ -388,7 +388,7 @@ async function onPagoRecibido(usuario, monto) {
             $inc: { 'stats.totalGanado': monto, xp: Math.floor(monto * 10) },
             $setOnInsert: { usuario }
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
     );
 
     const unlocked = [];

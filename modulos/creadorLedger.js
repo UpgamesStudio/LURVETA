@@ -61,7 +61,7 @@ async function terminar(Usuario, LiveTx, id, token) {
             [CAMPO + '.a']: literal(c.a),
             [CAMPO + '.faltaUsd']: c.falta.usd ?? 0,
             [CAMPO + '.faltaUc']: c.falta.uc ?? 0,
-        } }]);
+        } }], { updatePipeline: true });
         cuenta = await U.findOne({ _id: id, [CAMPO + '.token']: token }, { projection: { [CAMPO]: 1 } });
         if (!cuenta) return;
         op = cuenta[CAMPO];
@@ -71,7 +71,7 @@ async function terminar(Usuario, LiveTx, id, token) {
     if (!tx) throw new Error('Abono aplicado sin registro de origen; requiere conciliación');
     const set = { creadorEstado: literal(op.a), creadorPendiente: { $ne: ['$estado', literal(op.a)] } };
     if (op.faltaUsd > 0 || op.faltaUc > 0) set.creadorIncidencia = literal({ estado: 'abierta', desde: op.de, hasta: op.a, usd: op.faltaUsd || 0, uc: op.faltaUc || 0, fecha: new Date() });
-    await LiveTx.updateOne({ _id: tx._id, creadorEstado: op.de }, [{ $set: set }]);
+    await LiveTx.updateOne({ _id: tx._id, creadorEstado: op.de }, [{ $set: set }], { updatePipeline: true });
     const confirmado = await LiveTx.findById(op.txId).select('creadorEstado').lean();
     // Si otro proceso ya confirmó y avanzó, nunca rebajar su estado ni borrar un token nuevo.
     if (!confirmado || confirmado.creadorEstado === op.de && op.de !== op.a) throw new Error('No se confirmó el abono; se reintentará');
@@ -102,7 +102,7 @@ async function cambiarEstado(Usuario, LiveTx, filtro, estado) {
     const tx = await LiveTx.findOneAndUpdate(filtro, [{ $set: {
         creadorEstado: { $ifNull: ['$creadorEstado', '$estado'] },
         estado: literal(estado), creadorPendiente: true,
-    } }], { new: true }).lean();
+    } }], { updatePipeline: true, returnDocument: 'after' }).lean();
     if (!tx) return null;
     await conciliar(Usuario, LiveTx, tx);
     return tx;

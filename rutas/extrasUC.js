@@ -169,7 +169,7 @@ function registrar(app, deps) {
                 estilo.insignias = l;
             }
             const set = Object.fromEntries(Object.entries(estilo).map(([k, v]) => [`estilo.${k}`, v]));
-            const u = await Usuario.findOneAndUpdate({ usuario: req.usuario }, { $set: set }, { new: true }).select('estilo').lean();
+            const u = await Usuario.findOneAndUpdate({ usuario: req.usuario }, { $set: set }, { returnDocument: 'after' }).select('estilo').lean();
             deps.olvidarPerfil?.(req.usuario);
             ok(res, { estilo: u?.estilo || {} });
         } catch (e) { logger.error(`[extras] estilo: ${e.message}`); err(res, 500, 'No se pudo guardar tu estilo'); }
@@ -322,7 +322,7 @@ function registrar(app, deps) {
             if (!l) return err(res, 409, 'Inicia tu live para poder promoverlo');
             const [code, body] = await cobrarConRegistro(req.usuario, monto, `promolive:${req.usuario}:${req.body.clave}`, { tipo: 'compra', planId: `promolive:${l._id}`, liveId: String(l._id) });
             if (code !== 200) return err(res, code, body.error, { monedas: body.monedas, faltan: body.faltan });
-            const act = body.repetido ? await Live.findById(l._id).select('promoUC').lean() : await Live.findByIdAndUpdate(l._id, { $inc: { promoUC: monto } }, { new: true }).select('promoUC').lean();
+            const act = body.repetido ? await Live.findById(l._id).select('promoUC').lean() : await Live.findByIdAndUpdate(l._id, { $inc: { promoUC: monto } }, { returnDocument: 'after' }).select('promoUC').lean();
             ok(res, { promoUC: act?.promoUC || 0, puntos: Math.round(L.puntosPromo(act?.promoUC || 0)), upcoins: await totalUC(req.usuario) });
         } catch (e) { logger.error(`[extras] promover live: ${e.message}`); err(res, 500, 'No se pudo promover tu live'); }
     });
