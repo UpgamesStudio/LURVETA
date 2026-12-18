@@ -193,9 +193,8 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`puente ${nombre}: ${e.message}`); });
     await p.goto(`${web.url}/public/puente.html?id=${'a'.repeat(24)}`, { waitUntil: 'domcontentloaded' }); await espera(1500);
     const m = await p.evaluate(() => ({ zona: document.querySelector('.ug-zona-boton').getBoundingClientRect().top + scrollY, alto: innerHeight, timer: document.getElementById('timer').textContent,
-      orden: [...document.querySelectorAll('.container script')].map(s => s.textContent.match(/ugAnuncio\('([^']+)'/)?.[1]).filter(Boolean) }));
-    C.prueba('el botón empieza debajo de la primera pantalla (hay que bajar)', m.zona >= m.alto, `zona ${Math.round(m.zona)} · pantalla ${m.alto}`);
-    C.prueba('los anuncios quedan antes del botón, en el mismo orden', m.orden.length === 2 && await p.evaluate(() => { const z = document.querySelector('.ug-zona-boton'); return [...document.querySelectorAll('.container script')].filter(s => /ugAnuncio\(/.test(s.textContent)).every(s => s.compareDocumentPosition(z) & Node.DOCUMENT_POSITION_FOLLOWING); }), JSON.stringify(m.orden));
+      orden: [...document.querySelectorAll('.container [data-ug-anuncio]')].map(s => ({ slot: s.dataset.ugAnuncio, y: s.getBoundingClientRect().top + scrollY })) }));
+    C.prueba('el botón queda después de los anuncios en su orden visual, sin forzar huecos si no hay creativo', m.orden.length === 2 && m.orden[0].slot === 'social' && m.orden[1].slot === 'vertical' && m.orden[0].y <= m.orden[1].y && m.orden[1].y <= m.zona, JSON.stringify(m));
     const directo = await p.evaluate(() => ({ scripts: [...document.querySelectorAll('script[src]')].map(s => s.src), marcos: document.querySelectorAll('iframe[src*="anuncio-aislado"]').length,
       nativo: !!document.getElementById('container-1b0c5611d1dc45f25d288db5d96d347b'), atOptions: window.atOptions && window.atOptions.key }));
     const cspAnon = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
@@ -229,6 +228,20 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     const destino = salida && Buffer.from(new URL(salida.url()).searchParams.get('link').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
     C.prueba('si el navegador bloquea la pestaña nueva, el enlace se abre en la misma pestaña a través de Cuty',
       destino === 'https://www.mediafire.com/file/abc/juego.zip', salida ? destino : 'no salió hacia cuty.io');
+    await ctx.close();
+  }
+  {
+    C.seccion('Página puente · destino interno monetizado (Racing)');
+    const ctx = await contexto(b, web, { width: 390, height: 844 });
+    const p = await ctx.newPage();
+    await p.clock.install();
+    await p.route('**/economia/validar-descarga', r => r.fulfill({ json: { success: true, acortador: true, descargaContada: true, link: 'https://lurveta.com/games/racing/index.html' } }));
+    await p.goto(`${web.url}/public/puente.html?id=${'a'.repeat(24)}`, { waitUntil: 'domcontentloaded' });
+    await p.clock.runFor(32000);
+    await p.waitForFunction(() => getComputedStyle(document.getElementById('success-msg')).display !== 'none', null, { timeout: 15000 });
+    const [salida] = await Promise.all([p.waitForRequest(/cuty\.io\/fps\?token=/, { timeout: 8000 }).catch(() => null), p.click('#btn')]);
+    const destino = salida && Buffer.from(new URL(salida.url()).searchParams.get('link').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
+    C.prueba('el destino interno autorizado pasa por Cuty', destino === 'https://lurveta.com/games/racing/index.html', destino || 'no salió hacia cuty.io');
     await ctx.close();
   }
   C.seccion('Página puente · Premium (sin anuncios)');

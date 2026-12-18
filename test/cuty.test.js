@@ -12,4 +12,12 @@ for (const u of ['https://www.mediafire.com/file/abc/Juego_ñ.zip/file', 'https:
 }
 for (const u of ['https://lurveta.com/public/x', 'https://www.lurveta.com/x', 'https://api.lurveta.com/descargas/x', 'https://upgames-production.up.railway.app/descargas/x', 'https://cuty.io/abc', 'javascript:alert(1)', 'nada'])
   assert.strictEqual(C.enlace(u), u, `no se acorta: ${u}`);
+// El puente monetizado sí puede entregar destinos internos.
+for (const u of ['https://lurveta.com/games/racing/index.html', 'https://api.lurveta.com/descargas/x', 'https://www.mediafire.com/file/abc/juego.zip']) {
+  assert.strictEqual(C.enlacePuente(u), fps(u));
+  assert.strictEqual(decodificar(C.enlacePuente(u)), new URL(u).href);
+}
+assert.strictEqual(C.enlacePuente('https://cuty.io/abc'), 'https://cuty.io/abc');
+assert.throws(() => C.enlacePuente('https://lurveta.com/public/puente.html?id=x'));
+assert.throws(() => C.enlacePuente('javascript:alert(1)'));
 console.log('cuty: pruebas OK');

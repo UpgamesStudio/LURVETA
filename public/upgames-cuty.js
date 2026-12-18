@@ -31,5 +31,14 @@
   function enlace(url) {
     return aplica(url) ? `https://cuty.io/fps?token=${TOKEN}&link=${base64url(new URL(url).href)}` : url;
   }
-  return { TOKEN, aplica, enlace };
+  // Solo para destinos entregados por el servidor al puente monetizado.
+  // No volver a envolver Cuty ni aceptar un ciclo hacia el puente.
+  function enlacePuente(url) {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) throw new Error('Destino no válido');
+    if (/(^|\.)(cuty\.io|cuttty\.com)$/i.test(u.hostname)) return u.href;
+    if (/(^|\.)lurveta\.com$/i.test(u.hostname) && /^\/public\/puente(?:\.html)?\/?$/i.test(u.pathname)) throw new Error('Destino circular');
+    return `https://cuty.io/fps?token=${TOKEN}&link=${base64url(u.href)}`;
+  }
+  return { TOKEN, aplica, enlace, enlacePuente };
 });

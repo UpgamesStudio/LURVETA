@@ -17,7 +17,7 @@
         })(window.UG_ANUNCIOS_DIRECTOS);
     </script>
     <script src="/public/ug-session.js?v=1"></script>
-    <script src="/public/upgames-anuncios-aislados.js?v=4"></script>
+    <script src="/public/upgames-anuncios-aislados.js?v=5"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lurveta | Redirección Segura</title>
@@ -26,12 +26,12 @@
         // cargar anuncios; el enlace directo lo autoriza siempre el servidor.
         window.UG_SIN_ANUNCIOS = (function () { try { var v = String(localStorage.getItem('ug_pase_hasta') || '').split('|'); return !!localStorage.getItem('token') && v[0] === localStorage.getItem('user_admin') && +v[1] > Date.now(); } catch (_) { return false; } })();
         if (window.UG_SIN_ANUNCIOS) document.documentElement.classList.add('ug-sin-anuncios');   // sin anuncios: el botón no se aleja
-        // La publicidad no bloquea el parser ni la inicialización del contador.
-        window.ugIniciarAnuncios = function () {
+        // Se conserva el formato original del proveedor durante el parseo.
+        // El banner síncrono y las barras se insertan después de iniciar el controlador.
+        window.ugAnuncio = function (slot, ancho, alto) {
             if (window.UG_SIN_ANUNCIOS) return;
-            document.querySelectorAll('[data-ug-anuncio]').forEach(function (el) {
-                ugMontarAnuncio(el, el.dataset.ugAnuncio, window.UG_ANUNCIOS_DIRECTOS);
-            });
+            if (window.UG_ANUNCIOS_DIRECTOS) document.write(ugCodigoAnuncio(slot));
+            else document.currentScript.after(ugMarcoAnuncio(slot, ancho, alto));
         };
     </script>
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
@@ -63,6 +63,12 @@
         .ug-antes-boton { min-height: 0; }
         .ug-slot { max-width: 100%; text-align: center; }
         .ug-slot iframe { display: block; margin: 0 auto; max-width: 100%; }
+        .container { display: flex; flex-direction: column; }
+        .ug-antes-boton { order: 0; }
+        .ug-slot-vertical { order: 1; }
+        .ug-zona-boton { order: 2; }
+        .footer-note, #debug-info { order: 3; }
+        html.ug-sin-anuncios .ug-slot { display: none; }
         .ad-pass-btn { box-sizing: border-box; }
         html.ug-sin-anuncios .ug-antes-boton { min-height: 0; }
         html.ug-sin-anuncios .ug-bajar-aviso { display: none; }
@@ -114,7 +120,7 @@
         .debug-info { background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 5px; font-size: 0.7rem; color: #666; margin-top: 15px; text-align: left; max-height: 200px; overflow-y: auto; }
     </style>
 <script src="./upgames-errores.js?v=20261202c"></script>
-<script src="./upgames-cuty.js?v=20261209b"></script>
+<script src="./upgames-cuty.js?v=20261218c"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./upgames-neo-paginas.css?v=20261112a">
@@ -144,7 +150,7 @@
         <div id="ad-pass" class="ad-pass" style="display:none"></div>
 
         <!-- ⭐ PUBLICIDAD 1: banner nativo -->
-        <div data-ug-anuncio="social" class="ug-slot"></div>
+        <div data-ug-anuncio="social" class="ug-slot"><script>ugAnuncio('social', 300, 250);</script></div>
 
         <!-- ⭐ PUBLICIDAD 2: enlace patrocinado (Direct Link) -->
         <a id="ug-patrocinado" class="ug-patro" href="https://ardance.org/4/987fa1693b7f5c4a871f653de2e45db1" target="_blank" rel="noopener nofollow sponsored" style="display:none">
@@ -152,7 +158,6 @@
         </a>
         <script>if (!window.UG_SIN_ANUNCIOS) document.getElementById('ug-patrocinado').style.display = '';</script>
 
-        <div data-ug-anuncio="vertical" class="ug-slot"></div>
         </div><!-- /.ug-antes-boton -->
 
         <div class="ug-zona-boton">
@@ -168,7 +173,6 @@
         
         <!-- DEBUG INFO (solo visible en desarrollo) -->
         <div id="debug-info" class="debug-info" style="display:none;"></div>
-    </div>
 
     <script>
         // ⭐ CONFIGURACIÓN
@@ -550,8 +554,8 @@
                     // No saltarse silenciosamente la monetización por un JS ausente.
                     let destinoFinal;
                     try {
-                        if (usarCuty && !window.UGCuty) throw new Error('Cuty no disponible');
-                        destinoFinal = usarCuty ? window.UGCuty.enlace(enlaceFinal) : enlaceFinal;
+                        if (usarCuty && (!window.UGCuty || !window.UGCuty.enlacePuente)) throw new Error('Cuty no disponible');
+                        destinoFinal = usarCuty ? window.UGCuty.enlacePuente(enlaceFinal) : enlaceFinal;
                         const url = new URL(destinoFinal);
                         if (!/^https?:$/.test(url.protocol)) throw new Error('Enlace inválido');
                     } catch (_) {
@@ -712,6 +716,9 @@
         // ⭐ LOG FINAL DE INICIALIZACIÓN
         log("Puente.html inicializado completamente");
     </script>
+    <!-- El contador y el ticket ya arrancaron; el banner queda antes del botón visualmente. -->
+    <div data-ug-anuncio="vertical" class="ug-slot ug-slot-vertical"><script>ugAnuncio('vertical', 160, 600);</script></div>
+    </div>
 
 <!-- ══════════════════════════════════════════════
      ¿Cómo funciona esta página? — línea plegable bajo el botón
@@ -748,13 +755,10 @@
 </script>
 <!-- FIN TUTORIAL PUENTE -->
 <!-- Popunder -->
-<div data-ug-anuncio="puente-1" class="ug-slot"></div>
+<div data-ug-anuncio="puente-1"><script>ugAnuncio('puente-1', 0, 0);</script></div>
 
 <!-- Social Bar -->
-<div data-ug-anuncio="puente-2" class="ug-slot"></div>
-<script>
-    setTimeout(function () { window.ugIniciarAnuncios(); }, 0);
-</script>
+<div data-ug-anuncio="puente-2"><script>ugAnuncio('puente-2', 0, 0);</script></div>
 
 
 
