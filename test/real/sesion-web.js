@@ -39,7 +39,9 @@ async function servidor(uri, extra = {}) {
   const entrar = async (S, usuario) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     const p = await ctx.newPage();
-    p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`${usuario}: ${e.message}`); });
+    const fallidas = [];   // diagnóstico: un «Failed to fetch» sin más no dice qué petición se cortó
+    p.on('requestfailed', r => fallidas.push(`${r.method()} ${r.url().replace(S.url, '')} (${r.failure()?.errorText}) en ${p.url().replace(S.url, '')}`));
+    p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`${usuario}: ${e.message}${/Failed to fetch/.test(e.message) ? ' ← ' + (fallidas.slice(-3).join(', ') || 'sin petición fallida') + ' · ' + String(e.stack || '').split('\n').slice(1, 3).map(x => x.trim()).join(' ') : ''}`); });
     const peticiones = [];
     p.on('request', r => { if (r.url().startsWith(S.url + '/') && !/\.(js|css|html|png|svg|webp|woff2?|json)(\?|$)/.test(r.url())) peticiones.push({ url: r.url(), h: r.headers() }); });
     await p.goto(S.url + '/login.html', { waitUntil: 'domcontentloaded' });
