@@ -79,7 +79,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   await espera(1500);
   const ficha = await p.evaluate(() => ({ titulo: document.getElementById('ds-title').textContent, dl: document.getElementById('ds-download').getAttribute('href') || '', panel: !!document.querySelector('#r2-ds-cta #ds-download'), val: document.getElementById('dst-val')?.textContent || '', url: location.search }));
   C.prueba('muestra el título correcto', ficha.titulo === item.t, ficha.titulo);
-  C.prueba('«Obtener link» va a la página puente de esa publicación', ficha.dl.startsWith(`puente.html?id=${item.id}`), ficha.dl);
+  C.prueba('«Descargar» va a la descarga directa de esa publicación (sin página puente)', ficha.dl.endsWith(`/descargas/${item.id}`), ficha.dl);
   C.prueba('barra «Obtener» con el botón de descarga', ficha.panel);
   C.prueba('valoración o datos reales', ficha.val.trim().length > 3, ficha.val);
   C.prueba('sin botón «Comprar»', !(await p.$('#ds-buy-btn, .sheet-buy-btn, #buy-modal-overlay')));

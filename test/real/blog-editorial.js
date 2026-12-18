@@ -180,7 +180,7 @@ async function escenarios(db, media) {
     const menu = negocioHtml.match(/<nav class="menu"[^>]*>(.*?)<\/nav>/)?.[1];
     assert.ok(menu.indexOf('Contacto') < menu.indexOf('Equipo'));
     assert.doesNotMatch(menu, />Blog</);
-    assert.match(negocioHtml, /\/_anuncio/);
+    assert.doesNotMatch(negocioHtml, /\/_anuncio|Publicidad/);   // aunque el blog tuviera la monetización antigua activada, ya no hay publicidad
     assert.match(await ok('/b/demo-estudio-umbral/p/contacto'), /name="mensaje"/);
     console.log('✓ D · Servicios, contacto, página inicial, navegación personalizada y publicidad editorial sin catálogo');
 
@@ -191,21 +191,16 @@ async function escenarios(db, media) {
     const { insertedId: juego } = await db.collection('juegos').insertOne({ title: 'Proyecto de práctica local', usuario: d.usuario, status: 'aprobado', category: 'Game', link: archivo, createdAt: new Date() });
     const integrado = await guardar(d, dev, 'entrada', 'Probando el proyecto de práctica', [texto('Puedes consultar la documentación o probar este proyecto separado.'), { tipo: 'juego', id: String(juego) }, { tipo: 'descarga', id: String(juego) }]);
     const descarga = await ok(new URL(integrado.url).pathname);
-    assert.ok(descarga.includes(`/public/puente.html?id=${juego}&amp;via=${integrado.entrada.id}`));
-    assert.doesNotMatch(await ok(new URL(documentacion.url).pathname), /puente\.html\?id=/);
-    const ticket = await ok('/economia/ticket', 'POST', { juegoId: String(juego), via: integrado.entrada.id });
-    const intento = { juegoId: String(juego), via: integrado.entrada.id, ticket: ticket.ticket, tieneAdBlocker: false };
-    let r = await llamar('/economia/validar-descarga', 'POST', intento);
-    if (r.status === 425) {
-        await esperar(1000 * (r.data.esperaRestante + 1));
-        r = await llamar('/economia/validar-descarga', 'POST', intento);
-    }
-    assert.equal(r.status, 200, JSON.stringify(r.data));
-    assert.equal(r.data.link, archivo);
-    assert.match(await ok(new URL(r.data.link).pathname), /archivo de descarga local/);
-    assert.equal(r.data.descargaContada, true);
+    assert.ok(descarga.includes(`/descargas/${juego}"`) && !/puente\.html/.test(descarga));
+    assert.doesNotMatch(await ok(new URL(documentacion.url).pathname), /\/descargas\//);
+    // Descarga directa: 302 al enlace guardado, sin ticket ni espera, y la apertura cuenta como métrica
+    const r = await fetch(`${origen}/descargas/${juego}`, { redirect: 'manual' });
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('location'), archivo);
+    assert.match(await ok(new URL(archivo).pathname), /archivo de descarga local/);
+    assert.equal((await db.collection('juegos').findOne({ _id: juego })).descargasEfectivas, 1);
     assert.equal(await db.collection('juegos').countDocuments({ usuario: { $in: equipo } }), 0);
-    console.log('✓ E · Documentación generalista y descarga opcional con ticket oficial y contador local');
+    console.log('✓ E · Documentación generalista y descarga directa opcional y contador local');
 
     for (const titulo of ['Tres maneras de tomar apuntes', 'Cuando una libreta se vuelve archivo', 'Sobre releer al final de una semana', 'Cuatro libros de camino']) {
         await guardar(e, editorial, 'entrada', titulo, [texto('Notas sobre los pequeños cambios que surgen al releer las páginas de un cuaderno.')]);

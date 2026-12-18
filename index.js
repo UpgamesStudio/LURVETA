@@ -210,7 +210,7 @@ app.options('*', cors(opcionesCors));
 app.use(cors(opcionesCors));
 app.use(cookiesSesion.proteger(allowedOrigins.filter(o => /^https:\/\//i.test(o) || (config.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(o)))));
 
-// Los listados públicos no llevan el enlace de descarga (solo la página puente lo entrega): modulos/sinEnlace.js
+// Los listados públicos no llevan el enlace de descarga (lo entrega GET /descargas/:id): modulos/sinEnlace.js
 // La antigua categoría de copias de consola («ROM») ya no existe: no se puede publicar ni pasar una publicación a ella
 const esCategoriaRom = c => /^\s*roms?\s*$/i.test(String(c ?? ''));
 
@@ -295,7 +295,7 @@ app.use('/auth/register', rateLimit({
     skip: () => config.NODE_ENV === 'development'
 }));
 app.use('/items/add', createLimiter);
-app.use('/economia/validar-descarga', downloadValidationLimiter);
+app.use(['/economia/validar-descarga', '/descargas'], downloadValidationLimiter);
 app.use(generalLimiter);
 cookiesSesion.registrarPrueba(app);
 
@@ -532,7 +532,7 @@ const JuegoSchema = new mongoose.Schema({
     },
     category:           { type: String, default: "General", trim: true },
     tags:               [String],
-    descargasEfectivas: { type: Number, default: 0, min: 0 },   // visualizaciones de publicidad verificadas en la página puente (lo único que se paga)
+    descargasEfectivas: { type: Number, default: 0, min: 0 },   // aperturas de descarga (métrica; hasta el corte publicitario contaba visualizaciones de publicidad)
     vistas:             { type: Number, default: 0, min: 0 },   // reproducciones de videos: no generan ganancia ni cuentan como descarga
     likesCount:         { type: Number, default: 0, min: 0 },
     scoreRecomendacion: { type: Number, default: 0 },
@@ -865,8 +865,6 @@ function usuarioOpcional(req) {
 }
 
 // ========== CONSTANTES DE ECONOMÍA ==========
-const CPM_VALUE                = config.CPM_VALUE;
-const AUTHOR_PERCENTAGE        = config.AUTHOR_PERCENTAGE;
 
 const MIN_WITHDRAWAL           = config.MIN_WITHDRAWAL;
 const MAX_DOWNLOADS_PER_IP_PER_DAY = config.MAX_DOWNLOADS_PER_IP_PER_DAY;
@@ -1181,8 +1179,8 @@ require('./rutas/adminNexus').registrar(app, { verificarAdmin, Juego, Usuario, C
 // ⭐ RUTAS DE ECONOMÍA
 // ==========================================
 
-// Ticket de la página puente (modulos/ticketPuente.js): la espera se comprueba en el servidor
-const _economia = require('./rutas/economia')({ AUTHOR_PERCENTAGE, CPM_VALUE, DescargaIP, EMAIL_NORMALIZE_OPTS, JWT_SECRET, Juego, Limites, MAX_DOWNLOADS_PER_IP_PER_DAY, MIN_WITHDRAWAL, Moderacion, Pago, Referidos, StatsItems, Usuario, app, body, calcularScoreRecomendacion, crearNotif, fraudDetector, gamification, logger, mongoose, recommendations, usuarioOpcional, validationResult, verificarAdmin, verificarToken });   // Economía: visualizaciones de publicidad, saldo, referidos y retiros
+// Descarga directa (GET /descargas/:id), saldo, referidos y retiros
+const _economia = require('./rutas/economia')({ APP_URL, DescargaIP, EMAIL_NORMALIZE_OPTS, JWT_SECRET, Juego, Limites, MAX_DOWNLOADS_PER_IP_PER_DAY, MIN_WITHDRAWAL, Moderacion, Pago, Referidos, StatsItems, Usuario, app, body, calcularScoreRecomendacion, crearNotif, fraudDetector, gamification, logger, mongoose, recommendations, usuarioOpcional, validationResult, verificarAdmin, verificarToken });   // Economía: visualizaciones de publicidad, saldo, referidos y retiros
 
 // ── TARJETAS ──────────────────────────────────────────────────────────────────
 
@@ -1305,7 +1303,7 @@ app.get('/', (req, res) => {
         version: '4.0 - OPTIMIZADO',
         timestamp: new Date().toISOString(),
         features: [
-            'Sistema de economía CPM (US$1.50 por 1.000 visualizaciones de publicidad)',
+            'Descarga directa sin publicidad (GET /descargas/:id)',
             'Control de IPs anti-bots (TTL 24h)',
             'Login dual (usuario/email)',
             'Pagos PayPal automatizados',
@@ -1372,10 +1370,10 @@ const live = require('./rutas/live').registrar(app, server, {
 // Lurveta RACING (games/monoplaza): mejoras y cosméticos con UpCoins y salas multijugador (Socket.IO /apexgp)
 require('./rutas/apexgp').registrar(app, { verificarToken, Usuario, LiveTx: live.LiveTx, io: live.io, logger, JWT_SECRET, estaSuspendido: u => adminPanel.estaSuspendido(u) });
 
-// Acceso directo: saltarse la página puente solo con Premium (ya no se vende por publicación)
+// Acceso directo (legado): la descarga ya es directa para todos; se conservan los accesos comprados y sus pagos
 const mercadoPago = require('./modulos/mercadopago').crear();
 const accesoDirecto = require('./rutas/accesoDirecto').registrar(app, { verificarToken, Juego, Usuario, LiveTx: live.LiveTx, logger });
-// Tienda: pases sin anuncios, "Mi plan", tarjeta con Mercado Pago, PayPal, saldo y monedas
+// Tienda: Premium, "Mi plan", tarjeta con Mercado Pago, PayPal, saldo y monedas
 const tienda = require('./rutas/tienda').registrar(app, {
     verificarToken, Usuario, Juego, LiveTx: live.LiveTx, Notificacion, paypal: live.paypal, mp: mercadoPago,
     acceso: accesoDirecto, logger, apiUrlSelf: API_URL_SELF, olvidarPerfil: live.olvidarPerfil,
@@ -1478,8 +1476,8 @@ const PORT = config.PORT;
 require('./modulos/shield/cripto').iniciar().then(s => { logger.info(`[shield] cifrado de campos: ${s.activo ? `ACTIVO · proveedor ${s.proveedor} · clave activa ${s.kidActiva}` : 'inactivo (sin claves configuradas o sin SHIELD_ENV_EN_PRODUCCION=1)'}`); }).then(() => server.listen(PORT, () => {
     logger.info(`SERVIDOR CORRIENDO EN PUERTO ${PORT}`);
     logger.info(`Endpoint: http://localhost:${PORT}`);
-    logger.info(`Sistema de Economía: ACTIVO | el creador gana US$${(CPM_VALUE * AUTHOR_PERCENTAGE).toFixed(2)} (${Math.round(CPM_VALUE * AUTHOR_PERCENTAGE / 0.02)} UC) por 1.000 visualizaciones de publicidad`);
-    logger.info(`Anti-bots: Máx ${MAX_DOWNLOADS_PER_IP_PER_DAY} descargas/IP/día`);
+    logger.info('Sin publicidad: descarga directa; abrir un enlace es una métrica, no dinero');
+    logger.info(`Métrica de descargas: máx ${MAX_DOWNLOADS_PER_IP_PER_DAY} por visitante, publicación y día`);
     logger.info(`Detección de fraude: ACTIVA | Auto-lista negra: HABILITADA`);
 
     const alConectar = () => {

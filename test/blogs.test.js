@@ -130,38 +130,24 @@ test('vista previa: avisa, no se indexa y no cuenta visitas ni anuncios', () => 
     assert.ok(html.includes('Vista previa') && html.includes('noindex') && !html.includes('/_v/') && !html.includes('_anuncio'));
 });
 
-console.log('monetización');
-test('el anuncio solo sale si el creador lo activó, en un marco aislado', () => {
+console.log('sin publicidad');
+test('el blog nunca lleva marco de anuncios, ni con la monetización antigua activada', () => {
     const e = { _id: 'c'.repeat(24), tipo: 'entrada', titulo: 'T', slug: 't', bloques: [], publicadaEn: new Date() };
-    assert.ok(!R.entrada(ctx, e).includes('_anuncio'));
-    const html = R.entrada({ ...ctx, anuncio: true }, e);
-    assert.ok(html.includes('<iframe src="/b/kale/_anuncio"') && html.includes('sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"'));
-    assert.strictEqual((html.match(/<script/g) || []).length, 1);   // solo los datos estructurados: la página del blog sigue sin scripts
-});
-test('ticket del anuncio: firma, espera, IP y vigencia', () => {
-    const S = 'secreto', t0 = 1_800_000_000_000, tk = Anuncios.emitir(S, 'blog1', '1.2.3.4', t0);
-    assert.strictEqual(Anuncios.verificar(S, tk, 'blog1', '1.2.3.4', t0 + 2000).motivo, 'pronto');
-    assert.strictEqual(Anuncios.verificar(S, tk, 'blog1', '1.2.3.4', t0 + Anuncios.ESPERA_MS + 1).ok, true);
-    assert.strictEqual(Anuncios.verificar(S, tk, 'blog2', '1.2.3.4', t0 + 9000).motivo, 'invalido');
-    assert.strictEqual(Anuncios.verificar(S, tk, 'blog1', '9.9.9.9', t0 + 9000).motivo, 'invalido');
-    assert.strictEqual(Anuncios.verificar('otro', tk, 'blog1', '1.2.3.4', t0 + 9000).motivo, 'invalido');
-    assert.strictEqual(Anuncios.verificar(S, tk, 'blog1', '1.2.3.4', t0 + 21 * 60e3).motivo, 'vencido');
-    assert.strictEqual(Anuncios.verificar(S, '', 'blog1', '1.2.3.4').motivo, 'falta');
-    assert.strictEqual(Anuncios.verificar(S, 'x'.repeat(200), 'blog1', '1.2.3.4').motivo, 'falta');
-});
-test('marco del anuncio: lleva el ticket y avisa a la URL dada', () => {
-    const p = Anuncios.pagina('abc.def', 'https://x.test/b/kale/_av');
-    assert.ok(p.includes('var T="abc.def"') && p.includes('U="https://x.test/b/kale/_av"') && p.includes('highperformanceformat.com'));
+    for (const c of [ctx, { ...ctx, anuncio: true, blog: { ...ctx.blog, monetizar: true } }]) {
+        const html = R.entrada(c, e) + R.inicio(c, { entradas: [e] });
+        assert.ok(!/_anuncio|Publicidad|<iframe[^>]*sandbox="allow-scripts allow-popups/.test(html));
+    }
+    assert.deepStrictEqual(Object.keys(Anuncios), ['firmaPrevia'], 'del módulo de anuncios solo queda la firma de la vista previa');
 });
 
 console.log(`\n${passed} pruebas de blogs pasaron`);
 
 console.log('bloque de descarga');
-test('descarga: valida el id y pasa por la página puente', () => {
+test('descarga: valida el id y enlaza a la descarga directa', () => {
     const id = 'a'.repeat(24);
     assert.deepStrictEqual(V.limpiarBloques([{ tipo: 'descarga', id: id.toUpperCase() }, { tipo: 'descarga', id: 'x' }]), [{ tipo: 'descarga', id }]);
-    const h = R.entrada({ blog: { usuario: 'kale', tema: 'neon', ajustes: {}, titulo: 'B', direccion: 'kale' }, base: '/b/kale', origen: 'https://x.test', appUrl: 'https://app.test', paginas: [], populares: [], nube: [], juegos: { [id]: { title: 'GTA <V>', image: 'https://res.cloudinary.com/x/image/upload/a.jpg', usuario: 'leo' } } }, { titulo: 'T', slug: 't', tipo: 'entrada', bloques: [{ tipo: 'descarga', id }], publicadaEn: new Date() });
-    assert.ok(h.includes(`https://app.test/public/puente.html?id=${id}`), 'enlaza a puente.html');
+    const h = R.entrada({ blog: { usuario: 'kale', tema: 'neon', ajustes: {}, titulo: 'B', direccion: 'kale' }, base: '/b/kale', origen: 'https://x.test', appUrl: 'https://app.test', apiUrl: 'https://api.test', paginas: [], populares: [], nube: [], juegos: { [id]: { title: 'GTA <V>', image: 'https://res.cloudinary.com/x/image/upload/a.jpg', usuario: 'leo' } } }, { titulo: 'T', slug: 't', tipo: 'entrada', bloques: [{ tipo: 'descarga', id }], publicadaEn: new Date() });
+    assert.ok(h.includes(`href="https://api.test/descargas/${id}"`) && !/puente\.html|cuty/i.test(h), 'descarga directa por la API, sin página puente');
     assert.ok(!h.includes('GTA <V>') && h.includes('GTA &lt;V&gt;'), 'escapa el título');
     assert.ok(!/href="[^"]*biblioteca\.html\?id=a{24}"[^>]*>Descargar/.test(h));
 });
@@ -197,7 +183,7 @@ test('escritor: arma bloques válidos, agrega imagen y tarjeta, y descarta lo pe
     assert.strictEqual(r.bloques.find(b => b.tipo === 'aviso').estilo, 'info');
     assert.strictEqual(r.bloques.find(b => b.tipo === 'juego').id, 'd'.repeat(24));
 });
-test('escritor: la guía termina con la descarga por la página puente; respuesta inútil → null', () => {
+test('escritor: la guía termina con el bloque de descarga; respuesta inútil → null', () => {
     const b = [{ tipo: 'texto', texto: 'a' }, { tipo: 'titulo', texto: 'b' }, { tipo: 'texto', texto: 'c' }];
     assert.strictEqual(Escritor.armar({ bloques: b }, juegoX, 'guia').bloques.at(-1).tipo, 'descarga');
     assert.strictEqual(Escritor.armar({ bloques: [{ tipo: 'texto', texto: 'solo uno' }] }, juegoX, 'resena'), null);

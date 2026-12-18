@@ -1,173 +1,74 @@
 /**
- * Economía: visualizaciones de publicidad, saldo, referidos y retiros
+ * Economía: descargas directas, saldo, referidos y retiros
  *
- * Ticket y validación de la página puente (pago por visualizaciones de publicidad: el campo descargasEfectivas las cuenta), vistas, referidos, saldo, solicitud de retiro y estadísticas del creador.
+ * Descarga directa (GET /descargas/:id; el campo descargasEfectivas cuenta aperturas, no dinero), vistas, referidos, saldo, solicitud de retiro y estadísticas del creador.
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
-module.exports = function economia({ AUTHOR_PERCENTAGE, CPM_VALUE, DescargaIP, EMAIL_NORMALIZE_OPTS, JWT_SECRET, Juego, Limites, MAX_DOWNLOADS_PER_IP_PER_DAY, MIN_WITHDRAWAL, Moderacion, Pago, Referidos, StatsItems, Usuario, app, body, calcularScoreRecomendacion, crearNotif, fraudDetector, gamification, logger, mongoose, recommendations, usuarioOpcional, validationResult, verificarAdmin, verificarToken }) {
+module.exports = function economia({ APP_URL, DescargaIP, EMAIL_NORMALIZE_OPTS, Juego, Limites, MAX_DOWNLOADS_PER_IP_PER_DAY, MIN_WITHDRAWAL, Moderacion, Pago, Referidos, StatsItems, Usuario, app, body, calcularScoreRecomendacion, crearNotif, gamification, logger, mongoose, recommendations, usuarioOpcional, validationResult, verificarAdmin, verificarToken }) {
 // Creadas en index.js después de registrar este módulo: llegan con vincularTarde()
 let cobros, live;
-const TicketPuente = require('../modulos/ticketPuente');
+const { claveIp } = require('../modulos/ticketPuente');
 const ContadorIP = require('../modulos/descargaIP');
-const AtribucionBlog = require('../modulos/blogs/atribucion');
-const Publicidad = require('../modulos/publicidad');
-const { Blog, Entrada, BlogVista } = require('../modulos/blogs/modelos')(mongoose);
-// `via` = entrada de blog de la que llegó la persona (opcional). Se normaliza: cualquier otra cosa se ignora.
-const viaDe = v => (typeof v === 'string' && /^[a-f0-9]{24}$/i.test(v) ? v.toLowerCase() : '');
-async function usarAcortador(req, via) {
-    try {
-        const u = usuarioOpcional && usuarioOpcional(req);
-        if (u) { const d = await Usuario.findOne({ usuario: u }).select('planHasta').lean(); if (d?.planHasta && new Date(d.planHasta) > new Date()) return false; }
-        if (via) { const e = await Entrada.findById(via).select('blog').lean(); const b = e && await Blog.findById(e.blog).select('monetizar').lean(); return !!b?.monetizar; }
-        return true;
-    } catch (_) { return true; }
+const Descargas = require('../modulos/descargas');
+const Publicidad = require('../modulos/publicidad');   // solo consulta de lo pendiente histórico: ya no se abona publicidad
+
+// Apertura de descarga = MÉTRICA (nunca dinero). Se cuenta como mucho MAX_DOWNLOADS_PER_IP_PER_DAY veces por
+// visitante, publicación y día: recargar o reintentar no infla el contador.
+async function contarApertura(req, juego) {
+    const id = String(juego._id);
+    if (!(await ContadorIP.contar(DescargaIP, id, claveIp(req.ip), MAX_DOWNLOADS_PER_IP_PER_DAY))) return false;
+    // El total sale del propio $inc: con la suma local, dos aperturas simultáneas repetían o saltaban un hito
+    const tras = await Juego.findByIdAndUpdate(id, { $inc: { descargasEfectivas: 1 } }, { new: true }).select('descargasEfectivas').lean();
+    const total = tras?.descargasEfectivas || 0;
+    await Usuario.updateOne({ usuario: juego.usuario }, { $inc: { descargasTotales: 1 } });
+    StatsItems.sumar(id, juego.usuario, { d: 1, g: 0 });
+    calcularScoreRecomendacion(id).catch(() => {});
+    gamification.onDescarga(juego.usuario).catch(() => {});
+    recommendations.invalidateItemCache(id);
+    if ([10, 50, 100, 500, 1000, 5000].includes(total)) {
+        crearNotif({ destinatario: juego.usuario, tipo: 'logro', emisor: 'Lurveta', itemId: id, itemTitle: juego.title, itemImage: juego.image || '', mensaje: `🎉 ¡"${juego.title}" alcanzó ${total} descargas!` });
+    }
+    if (total === 100 || total === 1000) gamification.onItemViral(juego.usuario, total).catch(() => {});
+    return true;
 }
-app.post('/economia/ticket', [body('juegoId').isMongoId()], async (req, res) => {
-    if (!validationResult(req).isEmpty()) return res.status(400).json({ success: false, error: 'ID inválido' });
-    if (!(await Limites.permitir(`ticket:${TicketPuente.claveIp(req.ip)}`, [[Limites.MIN, 20]]))) return res.status(429).json({ success: false, error: 'Demasiadas peticiones' });
-    res.json({ success: true, ...TicketPuente.emitir(JWT_SECRET, req.body.juegoId, req.ip, Date.now(), viaDe(req.body.via)) });
+
+/** Destino de la descarga de una publicación aprobada → { url, dominio, contada } | null. Los videos no se descargan (su enlace ES el video). */
+async function abrirDescarga(req, juegoId) {
+    if (typeof juegoId !== 'string' || !/^[a-f0-9]{24}$/i.test(juegoId)) return null;   // nunca un objeto del cuerpo en la consulta
+    const juego = await Juego.findById(juegoId).select('link status title image usuario category').lean();
+    const d = juego && juego.status === 'aprobado' && juego.category !== 'Video' ? Descargas.destino(juego.link) : null;
+    // Si la métrica falla, la descarga gratuita autorizada no se bloquea
+    if (d) d.contada = await contarApertura(req, juego).catch(e => { logger.warn(`[descargas] métrica: ${e.message}`); return false; });
+    return d;
+}
+
+// Flujo único de «Descargar»: catálogo, ficha, favoritos, perfiles, blogs y enlaces antiguos del puente llegan aquí.
+// Sin espera, sin anuncios y sin abonos. Con archivos alojados (R2) este mismo punto emitirá la URL firmada.
+app.get('/descargas/:id', async (req, res) => {
+    const id = String(req.params.id || '');
+    res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow' });
+    try {
+        const d = mongoose.isValidObjectId(id) ? await abrirDescarga(req, id) : null;
+        if (!d) return res.status(404).type('html').send(Descargas.paginaNoDisponible(APP_URL, id));
+        res.redirect(302, d.url);
+    } catch (error) {
+        logger.error(`Error en descargas: ${error.message}`);
+        res.status(503).type('html').send(Descargas.paginaNoDisponible(APP_URL, id));
+    }
 });
 
+// Compatibilidad N-1: la página puente que quedó en la caché de algunos navegadores aún llama a estas dos rutas.
+// Ya no hay ticket, espera, acortador ni abono; se retiran cuando el uso de /economia/validar-descarga llegue a cero.
+app.post('/economia/ticket', (req, res) => res.json({ success: true, ticket: '', esperaMs: 0 }));
 app.post('/economia/validar-descarga', [body('juegoId').isMongoId()], async (req, res) => {
     try {
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "ID de juego inválido", details: errors.array() });
-
-        const { juegoId, tieneAdBlocker } = req.body;
-        const ip = req.ip;
-
-        // Acortador de anuncios (Cuty): toda respuesta que entrega el enlace dice si se usa o no.
-        // No se usa con Premium ni cuando la descarga viene de un blog cuyo creador no activó la monetización.
-        const acortador = await usarAcortador(req, viaDe(req.body.via));
-        const responder = res.json.bind(res);
-        res.json = o => responder(o && o.link ? { ...o, acortador } : o);
-
-        // Estado que el navegador vio en cada formato (inaccesible, solicitado, descargado, renderizado…). Solo diagnóstico:
-        // no es una impresión confirmada ni cambia lo que se apunta; lo declarado por el cliente no se usa para pagar.
-        const anuncios = req.body.anuncios && typeof req.body.anuncios === 'object'
-            ? Object.entries(req.body.anuncios).slice(0, 6).map(([k, v]) => `${k}=${v}`.replace(/[^\w=-]/g, '').slice(0, 30)).join(',') : 'n/d';
-        logger.info(`Validación de descarga - Juego: ${juegoId}, IP: ${ip}, AdBlocker: ${tieneAdBlocker ? '⚠️ SÍ' : '✅ NO'}, Anuncios: ${anuncios}`);
-
-        const juego = await Juego.findById(juegoId);
-        if (!juego) return res.status(404).json({ success: false, error: "Juego no encontrado" });
-        if (juego.status !== 'aprobado') return res.status(403).json({ success: false, error: "El juego no está aprobado para descargas" });
-
-        const via = viaDe(req.body.via);
-        const tk = TicketPuente.verificar(JWT_SECRET, req.body.ticket, juegoId, ip, Date.now(), via);
-        if (!tk.ok) {
-            if (tk.motivo === 'pronto') return res.status(425).json({ success: false, esperaRestante: tk.esperaRestante, error: `Espera ${tk.esperaRestante} s más` });
-            if (tk.motivo !== 'falta' || TicketPuente.obligatorio()) return res.status(428).json({ success: false, renovarTicket: true, error: 'Recarga la página para obtener el enlace' });
-            // Transición: puente viejo sin ticket → enlace sí, pero la descarga no cuenta
-            logger.warn(`[puente] validar-descarga sin ticket — Juego: ${juegoId}, IP: ${ip}`);
-            return res.json({ success: true, descargaContada: false, sinTicket: true, link: juego.link, mensaje: 'Descarga permitida (página antigua: no cuenta para el autor)' });
-        }
-
-        if (tieneAdBlocker === true) {
-            logger.info(`Ad Blocker detectado — Juego: ${juegoId}, IP: ${ip}`);
-            return res.json({ success: true, descargaContada: false, adBlockerDetectado: true, link: juego.link, mensaje: "Acceso permitido, pero con bloqueador de anuncios no hay visualización de publicidad y el autor no gana" });
-        }
-
-        // Comprobar y sumar en una sola operación atómica (índice único): peticiones en paralelo no pasan del tope
-        if (!(await ContadorIP.contar(DescargaIP, juegoId, TicketPuente.claveIp(ip), MAX_DOWNLOADS_PER_IP_PER_DAY))) {
-            logger.warn(`Límite alcanzado - IP: ${ip}, Juego: ${juegoId}`);
-            return res.json({ success: true, limiteAlcanzado: true, mensaje: "Has alcanzado el límite de descargas para hoy", link: juego.link });
-        }
-
-        // El total sale del propio $inc: con la suma local, dos descargas simultáneas repetían o saltaban un hito
-        const tras = await Juego.findByIdAndUpdate(juegoId, { $inc: { descargasEfectivas: 1 } }, { new: true }).select('descargasEfectivas').lean();
-        juego.descargasEfectivas = tras?.descargasEfectivas ?? (juego.descargasEfectivas || 0) + 1;
-
-        // ⭐ Fire & forget — el like responde inmediatamente, score se actualiza en background
-        calcularScoreRecomendacion(juegoId).catch(() => {});
-
-        const autor = await Usuario.findOne({ usuario: juego.usuario }).select('_id usuario listaNegraAdmin').lean();
-        // Saldo y contador SOLO con $inc: guardar el documento leído pisaba pagos y gastos hechos entre medias
-        // La ganancia por publicidad no entra directa a saldo: queda pendiente hasta conciliarla con el proveedor (modulos/publicidad.js)
-        const sumarAutor = ganancia => Promise.all([Usuario.updateOne({ _id: autor._id }, { $inc: { descargasTotales: 1 } }), Publicidad.abonar(Usuario, autor.usuario, ganancia)]);
-        if (!autor) {
-            logger.warn(`Autor no encontrado: ${juego.usuario}`);
-            return res.json({ success: true, descargaContada: true, link: juego.link, mensaje: "Descarga válida" });
-        }
-
-        if (autor.listaNegraAdmin) {
-            logger.warn(`Usuario en lista negra: @${autor.usuario}`);
-            await sumarAutor(0);
-            return res.json({ success: true, descargaContada: true, link: juego.link, descargasEfectivas: juego.descargasEfectivas, mensaje: "Descarga válida", warning: "Usuario bajo revisión - ganancia suspendida" });
-        }
-
-        const ADMIN_USERS = (process.env.ADMIN_USERS || '').split(',').map(u => u.trim()).filter(Boolean);
-
-        let gananciaGenerada = 0;
-        let shouldAnalyzeFraud = false;
-
-        // Posible juego comercial completo: los anuncios se muestran igual, pero el creador no cobra
-        // mientras el equipo lo revisa (Lurveta no saca beneficio directo de ese enlace)
-        // Shield D-08: el creador viendo su propia publicación no genera ingreso publicitario (la descarga sí cuenta).
-        // Sin publicidad mostrada no hay ingreso publicitario: Premium no carga anuncios, y con un token Bearer guardado
-        // en el navegador la página los aísla en marcos donde el popunder y la barra social no llegan a mostrarse.
-        const s = req.sesion?.datos;
-        const sinAnuncios = !!s && (!s.cookie || !!(await Usuario.exists({ usuario: s.usuario, planHasta: { $gt: new Date() } })));
-        if (juego.pagoPausado || sinAnuncios || usuarioOpcional(req) === autor.usuario) {
-            await sumarAutor(0);
-            StatsItems.sumar(juegoId, juego.usuario, { d: 1, g: 0 });
-            return res.json({ success: true, descargaContada: true, link: juego.link, descargasEfectivas: juego.descargasEfectivas, mensaje: 'Descarga válida', pagoPausado: !!juego.pagoPausado });
-        }
-        gananciaGenerada = (CPM_VALUE * AUTHOR_PERCENTAGE) / 1000;
-        shouldAnalyzeFraud = !ADMIN_USERS.includes(autor.usuario);
-        logger.info(`Ganancia generada - Autor: @${autor.usuario}, +$${gananciaGenerada.toFixed(4)} USD`);
-
-        if (shouldAnalyzeFraud) {
-            const fraudAnalysis = await fraudDetector.analyzeDownloadBehavior(autor.usuario, juegoId, TicketPuente.claveIp(ip), gananciaGenerada);
-            if (fraudAnalysis.suspicious) {
-                logger.warn(`COMPORTAMIENTO SOSPECHOSO - @${autor.usuario}:`);
-                fraudAnalysis.reasons.forEach(reason => logger.warn(`  - ${reason}`));
-                if (fraudAnalysis.autoFlag) {
-                    const flagged = await fraudDetector.autoFlagUser(Usuario, autor.usuario, `Detección automática: ${fraudAnalysis.reasons.join(', ')}`);
-                    if (flagged) {
-                        gananciaGenerada = 0;   // aún no se sumó: no hay nada que revertir
-                        logger.warn(`Usuario auto-marcado, ganancia no acreditada: @${autor.usuario}`);
-                    }
-                }
-            }
-        }
-
-        await sumarAutor(gananciaGenerada);
-        StatsItems.sumar(juegoId, juego.usuario, { d: 1, g: gananciaGenerada });   // panel "Rendimiento por publicación"
-
-        // Lurveta Blogs: si la descarga llegó desde una entrada de blog, su dueño también gana (solo si esta descarga ya pagó al autor)
-        if (via && gananciaGenerada > 0) {
-            try {
-                const atrib = await AtribucionBlog.resolver({ Blog, Entrada }, via, juegoId, juego.usuario);
-                if (atrib) await AtribucionBlog.pagar({ Blog, BlogVista, Usuario }, atrib, logger);
-            } catch (e) { logger.error(`[blogs] atribución de descarga: ${e.message}`); }
-        }
-
-        // ── Hooks gamificación & recomendaciones (fire & forget) ──
-        gamification.onDescarga(juego.usuario).catch(() => {});
-        recommendations.invalidateItemCache(juegoId);
-
-        // Hitos de descargas: avisa al autor (gamificación + notificación)
-        if ([10, 50, 100, 500, 1000, 5000].includes(juego.descargasEfectivas)) {
-            crearNotif({
-                destinatario: juego.usuario, tipo: 'logro', emisor: 'Lurveta',
-                itemId: juegoId, itemTitle: juego.title, itemImage: juego.image || '',
-                mensaje: `🎉 ¡"${juego.title}" alcanzó ${juego.descargasEfectivas} descargas!`
-            });
-        }
-        if (juego.descargasEfectivas === 100 || juego.descargasEfectivas === 1000) {
-            gamification.onItemViral(juego.usuario, juego.descargasEfectivas).catch(() => {});
-        }
-
-        logger.info(`Visualización de publicidad validada - Juego: ${juego.title}, Total: ${juego.descargasEfectivas}`);
-
-        res.json({
-            success: true, descargaContada: true, link: juego.link,
-            descargasEfectivas: juego.descargasEfectivas, mensaje: "Descarga válida y contada",
-            title: juego.title || '', category: juego.category || '', tags: juego.tags || [], usuario: juego.usuario || ''
-        });
+        if (!validationResult(req).isEmpty()) return res.status(400).json({ success: false, error: 'ID de juego inválido' });
+        const d = await abrirDescarga(req, req.body.juegoId);
+        if (!d) return res.status(404).json({ success: false, error: 'Publicación no disponible' });
+        res.json({ success: true, link: d.url, acortador: false, descargaContada: d.contada, mensaje: 'Descarga válida' });
     } catch (error) {
         logger.error(`Error en validar-descarga: ${error.message}`);
-        res.status(500).json({ success: false, error: "Error al validar descarga" });
+        res.status(500).json({ success: false, error: 'Error al validar descarga' });
     }
 });
 

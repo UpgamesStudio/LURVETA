@@ -382,27 +382,14 @@ async function vistaIngresos() {
   let d;
   try { d = await api(`/blogs/${b.id}/estadisticas`); } catch (e) { v.innerHTML = `<div class="vacio"><b>No se pudo cargar</b>${h(e.message)}</div>`; return; }
   const usd = n => 'US$' + Number(n || 0).toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: Number(n) > 0 && Number(n) < 0.1 ? 4 : 2 });
-  v.innerHTML = `<h1>Ingresos</h1><p class="sub">Tú decides si tu blog lleva publicidad. Si la activas, ganas dinero con cada anuncio que ven tus visitantes.</p>
-    <section class="seccion glass"><h2>${ico('cash')} Monetizar con Lurveta</h2>
-      <label class="interruptor"><span><b>Mostrar publicidad en mi blog</b><br><small style="color:var(--txt3)">Publica anuncios en el inicio y los artículos. Si usas un bloque «Descarga», la monetización también habilita el acortador Cuty.io para esas descargas, salvo para lectores Premium.</small></span><input type="checkbox" id="monetizar"${b.monetizar ? ' checked' : ''}></label>
-      <p>Ganas <b style="color:var(--g)">${usd(d.cpm)}</b> por cada 1.000 anuncios vistos. Se suma a tu saldo de Lurveta, el mismo de tus publicaciones, y lo retiras desde <a href="/">tu perfil → Economía</a>.</p>
-      ${b.visibilidad !== 'publico' ? '<p style="color:var(--amber)">Tu blog está oculto: los anuncios solo se muestran en blogs públicos.</p>' : ''}
-    </section>
-    <div class="cifras"><div class="cifra glass"><b>${usd(d.ingresosMes)}</b><span>Últimos 30 días</span></div><div class="cifra glass"><b>${usd(d.ingresos)}</b><span>Desde siempre</span></div><div class="cifra glass"><b>${num(d.anunciosMes)}</b><span>Anuncios vistos (30 días)</span></div></div>
-    <section class="seccion glass"><h2>${ico('download')} Descargas que generas</h2>
-      <p>Cuando alguien pulsa un bloque <b>Descarga</b> de tus entradas y la descarga es válida, ganas <b style="color:var(--g)">${usd(d.cpmDescargas)}</b> por cada 1.000, <b>aunque tengas la publicidad apagada</b>. Es aparte de lo que cobra el autor del juego. No aplica a tus propios juegos.</p>
-      <div class="cifras"><div class="cifra glass"><b>${usd(d.ingresosDescargasMes)}</b><span>Últimos 30 días</span></div><div class="cifra glass"><b>${usd(d.ingresosDescargas)}</b><span>Desde siempre</span></div><div class="cifra glass"><b>${num(d.descargas)}</b><span>Descargas pagadas</span></div></div>
+  v.innerHTML = `<h1>Ingresos</h1><p class="sub">Los blogs de Lurveta ya no llevan publicidad. Aquí ves lo que ganaste antes de su retirada y cómo te apoyan tus lectores.</p>
+    <section class="seccion glass"><h2>${ico('cash')} Publicidad (histórico)</h2>
+      <p>Lurveta retiró toda la publicidad: tus visitantes ya no ven anuncios y las descargas de tus bloques «Descarga» son directas. Lo que ganaste antes se conserva en tu saldo de Lurveta (lo pendiente se confirma con el informe de la red de anuncios) y lo gestionas desde <a href="/">tu perfil → Economía</a>.</p>
+      <div class="cifras"><div class="cifra glass"><b>${usd((d.ingresos || 0) + (d.ingresosDescargas || 0))}</b><span>Ganado por publicidad (histórico)</span></div><div class="cifra glass"><b>${num(d.descargas)}</b><span>Descargas atribuidas (histórico)</span></div></div>
     </section>
     <section class="seccion glass"><h2>${ico('heart')} Apoyos de tus lectores y afiliados</h2>
       <p>Añade a una página el bloque <b>«Apoyar al creador»</b>: tus lectores te apoyan con UpCoins desde Lurveta y recibes tu parte como ganancia (50 %, retirable tras 7 días), igual que los apoyos a tus publicaciones. Te avisamos cada vez que alguien te apoya.</p>
-      <p>Con el bloque <b>«Enlaces de afiliado»</b> recomiendas productos con tu enlace de Amazon u otras tiendas; la comisión te la paga la tienda, no Lurveta. El aviso «Enlaces de afiliado» se muestra siempre.</p></section>
-    <section class="seccion glass"><h2>${ico('shield-checkmark')} Cómo se cuenta</h2>
-      <p>Un anuncio cuenta cuando una persona real lo tuvo a la vista unos segundos y no usa bloqueador. Cada visitante cuenta hasta 3 veces al día en tu blog. Las visitas falsas o hechas por ti mismo no pagan y pueden suspender la monetización.</p></section>`;
-  $('#monetizar').onchange = async e => {
-    const quiere = e.target.checked;
-    if (quiere && !(await confirmar('¿Activar la publicidad?', 'Tus visitantes verán publicidad en los artículos. Si usas el bloque «Descarga», los lectores sin Premium pasarán por Cuty.io. Puedes desactivar la publicidad cuando quieras.', 'Activar'))) { e.target.checked = false; return; }
-    try { await guardarBlog({ monetizar: quiere }, quiere ? 'Publicidad activada' : 'Publicidad desactivada'); } catch (err) { e.target.checked = !quiere; toast(err.message, true); }
-  };
+      <p>Con el bloque <b>«Enlaces de afiliado»</b> recomiendas productos con tu enlace de Amazon u otras tiendas; la comisión te la paga la tienda, no Lurveta. El aviso «Enlaces de afiliado» se muestra siempre.</p></section>`;
 }
 
 async function guardarBlog(cambios, mensaje = 'Guardado') {

@@ -1,7 +1,7 @@
 /**
- * Acceso directo: saltarse la página puente (espera + anuncios) y abrir el enlace
- * al instante. Desde la v7.0 de los Términos es SOLO un beneficio de Premium:
- * ya no se vende por publicación, para que ningún pago quede atado a un enlace.
+ * Acceso directo (LEGADO): era saltarse la página puente. La descarga ya es directa y gratis para todos
+ * (GET /descargas/:id), así que la interfaz nueva no llama a estas rutas; se conservan para clientes en caché,
+ * para los accesos ya comprados y para completar pagos con tarjeta cobrados antes del cambio.
  *
  * - Los accesos comprados antes siguen desbloqueados en esa cuenta
  *   (registro en `accesos_directos`).
@@ -86,7 +86,7 @@ function registrar(app, { verificarToken, Juego, Usuario, LiveTx, logger }) {
     // un enlace concreto. Saltar la espera es solo un beneficio de Premium (global, igual
     // para todas las publicaciones). Los accesos comprados antes se siguen respetando
     // (GET de arriba) y `entregarPagado` queda para pagos con tarjeta ya cobrados.
-    const VENTA_RETIRADA = 'El acceso directo por publicación ya no se vende. Con Premium te saltas la espera y los anuncios en todas las publicaciones.';
+    const VENTA_RETIRADA = 'El acceso directo por publicación ya no se vende: la descarga es directa y gratis para todos.';
     app.post(['/acceso-directo/:id/monedas', '/acceso-directo/:id/orden', '/acceso-directo/:id/capturar'], verificarToken,
         (req, res) => err(res, 410, VENTA_RETIRADA, { soloPremium: true }));
 
@@ -152,7 +152,7 @@ function registrar(app, { verificarToken, Juego, Usuario, LiveTx, logger }) {
         } catch (e) { logger.error(`[acceso] pase: ${e.message}`); err(res, 500, 'No se pudo abrir el enlace'); }
     });
 
-    logger.info(`[acceso] Acceso directo solo con Premium · pase: US$${PASE_CREADOR_USD}/descarga al creador (máx. ${PASE_TOPE_DIA}/usuario/día)`);
+    logger.info(`[acceso] Acceso directo (legado) · pase: US$${PASE_CREADOR_USD}/descarga al creador (máx. ${PASE_TOPE_DIA}/usuario/día)`);
     return { Acceso, PRECIO_USD, PRECIO_MONEDAS, PARTE_CREADOR, entregarPagado, cargarJuego };
 }
 

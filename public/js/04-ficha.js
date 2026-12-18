@@ -345,19 +345,16 @@ function openDetail(item) {
     if(_vWrap) _vWrap.remove();
   } else {
     dlBtn.style.display = '';
-    const _puenteMedia = [item.image, ...(item.images||[])].filter(m=>m&&m.trim()).find(m=>
-      /youtu/i.test(m)||/\.mp4|\.webm|\.mov/i.test(m)
-    ) || item.image || '';
-    const _puenteTitle = encodeURIComponent(item.title||'');
-    const _puenteMediaEnc = encodeURIComponent(_puenteMedia);
-    dlBtn.href = `puente.html?id=${item._id}&media=${_puenteMediaEnc}&title=${_puenteTitle}`;
-    dlBtn.innerHTML = '<ion-icon name="cloud-download-outline"></ion-icon> OBTENER LINK';
+    // Descarga directa: el servidor resuelve el destino por id (sin página puente, espera ni anuncios)
+    const _dlUrl = `${API_URL}/descargas/${item._id}`;
+    dlBtn.href = _dlUrl;
+    dlBtn.innerHTML = '<ion-icon name="cloud-download-outline"></ion-icon> DESCARGAR';
     dlBtn.onclick = async function(e) {
       marcarDescargada(item._id);
       if(ls === 'caido') {
         e.preventDefault();
         if(await customConfirm({ icon: '⚠️', title: 'Enlace reportado como caído', msg: 'Otros usuarios dicen que este enlace ya no funciona. ¿Quieres intentarlo de todas formas?', okText: 'Intentar' })) {
-          window.open(`puente.html?id=${item._id}&media=${_puenteMediaEnc}&title=${_puenteTitle}`, '_blank');
+          window.open(_dlUrl, '_blank', 'noopener');
         }
       }
     };
@@ -451,7 +448,7 @@ function fichaTienda(item, ls, isVideoItem) {
     new MutationObserver(reflejar).observe(orig, { attributes: true, childList: true, subtree: true });
     document.getElementById('dst-fav').onclick = () => orig.click();
   }
-  // El botón de descarga de siempre (con su enlace a la página puente) pasa al panel
+  // El botón de descarga de siempre (descarga directa) pasa al panel
   const dl = document.getElementById('ds-download'), acc = document.getElementById('dst-acc');
   if (dl && dl.parentNode !== acc) acc.insertBefore(dl, acc.firstChild);
   if (dl && !isVideoItem) dl.innerHTML = '<ion-icon name="cloud-download-outline"></ion-icon> Obtener link';
@@ -500,7 +497,7 @@ function fichaModo() {
 }
 
 // ── Ficha v6: portada que se funde con un brillo de su color, fila de 4 datos,
-//    «Ver perfil» junto al autor y la nota de la página puente bajo el botón ─────
+//    «Ver perfil» junto al autor y la nota del destino externo bajo el botón ─────
 const UG_CAT_V6 = { Optimizacion: 'Optimización', Ajustes: 'Herramientas' };
 function fichaV6(item, isVideoItem, sheet, caja, r, dls, nfx) {
   let st = document.getElementById('v6-stats');
@@ -521,7 +518,7 @@ function fichaV6(item, isVideoItem, sheet, caja, r, dls, nfx) {
     isVideoItem ? ['Video', 'gratis'] : ['Gratis', 'sin tarjeta'],
   ];
   st.innerHTML = celdas.map(([b, s]) => `<div><b>${escH(String(b))}</b><span>${s}</span></div>`).join('');
-  document.getElementById('v6-nota').textContent = isVideoItem ? '' : 'Pasas por la página puente (30 s). Con Premium, sin esperas.';
+  document.getElementById('v6-nota').textContent = isVideoItem ? '' : `Enlace externo${item.linkDominio ? ' · ' + item.linkDominio : ''}: se abre en una pestaña nueva, en un sitio ajeno a Lurveta.`;
   const img = item.image || '', amb = document.getElementById('v6-amb');
   amb.style.backgroundImage = img && !/\.(mp4|webm|mov)(\?|$)/i.test(img) ? `url("${typeof cldOpt === 'function' ? cldOpt(img, 'c_limit,w_480,q_auto,f_auto') : img}")` : 'none';
 }

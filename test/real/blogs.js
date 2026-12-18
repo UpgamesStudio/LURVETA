@@ -84,7 +84,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   prueba('página de la entrada responde 200', pag.status === 200, pag.status);
   prueba('marco de comentarios en la página', html.includes('/public/blog-comentarios.html?e=' + ent.id), html.slice(0, 100));
   prueba('CSP permite el marco de Lurveta', /frame-src[^;]*https:\/\/lurveta\.com/.test(csp), csp);
-  prueba('bloque Descarga → página puente', /puente\.html\?id=/.test(html2), '');
+  prueba('bloque Descarga → descarga directa (sin página puente)', /\/descargas\/[a-f0-9]{24}"/.test(html2) && !/puente\.html/.test(html2), '');
   prueba('«Hecho con Lurveta» en blog gratis', html.includes('Hecho con'));
   const vipHtml = await (await fetch(`${A}/b/vip-blog/`)).text();
   prueba('Premium: sin «Hecho con Lurveta» y con tema Cristal', !vipHtml.includes('Hecho con') && vipHtml.includes('#7C5CFF'));

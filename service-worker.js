@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.12.7';   // Página puente: publicidad sin bloquear la carga y Cuty con destinos del propio sitio
+const CACHE_VERSION = 'upgames-v8.13.0';   // Descarga directa sin intermediarios (las cachés anteriores se borran al activar)
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -31,7 +31,6 @@ const PRECACHE_URLS = [
     '/public/lurveta-portada.css?v=2',
     '/public/lurveta-portada.js?v=20261202c',
     '/public/portada/inicio-oscuro.webp',
-    '/public/upgames-anuncios-aislados.js',
     '/public/upgames-app.css',
     '/public/upgames-estilo.css',
     '/public/lurveta-glass-base.css',
@@ -39,7 +38,6 @@ const PRECACHE_URLS = [
     '/public/perfil-publico.html',
     '/public/chats.html',
     '/public/live.html',
-    '/public/puente.html',
     '/public/politica-privacidad.html',
     '/public/terminos_condiciones.html',
     '/public/upgames-extras.js',
@@ -146,9 +144,6 @@ self.addEventListener('fetch', (event) => {
     // Pagos: el SDK de PayPal es dinámico (sesión, riesgo, idioma) → siempre de la red
     if (/(^|\.)(paypal|paypalobjects|mercadopago|mercadolibre|mlstatic|mercadolivre)\.com(\.\w+)?$/i.test(url.hostname)) return;
 
-    if (url.origin === self.location.origin && /^\/public\/(cuty-puente|anuncio-aislado)\.html$/.test(url.pathname)) return;
-    // Publicidad y acortador: nunca servir scripts/creativos dinámicos obsoletos.
-    if (/(^|\.)(accountut\.com|bellnewyork\.org|ardance\.org|cuty\.io|cuttty\.com)$/i.test(url.hostname)) return;
 
     // Estrategia 1: API calls → Network first, fallback a cache
     if (isApiRequest(url)) {

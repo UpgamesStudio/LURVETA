@@ -35,8 +35,8 @@
   if (location.pathname === '/' || /biblioteca\.html|\/public\/?$/.test(location.pathname)) {   // la biblioteca vive en la portada (/)
     evento('visita');
     addEventListener('ug:detalle', () => evento('ficha'));
-    // "Obtener link" (va a la página puente)
-    document.addEventListener('click', e => { if (e.target.closest?.('a[href*="puente.html"]')) evento('descarga'); }, true);
+    // «Descargar» (descarga directa)
+    document.addEventListener('click', e => { if (e.target.closest?.('a[href*="/descargas/"]')) evento('descarga'); }, true);
   }
   window.UGM = { evento, busqueda };
 })();

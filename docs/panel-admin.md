@@ -47,7 +47,7 @@ El número rojo del menú cuenta las alertas urgentes.
 Todo es **devengado**: lo generado en el mes, aunque se cobre o pague después.
 
 - **Ventas con dinero:** `live_transacciones` (igual que Economía; sin las revertidas).
-- **Publicidad:** anuncios vistos (`stats_items` + `blogvistas`) × el CPM que la red le paga a Lurveta. Si el CPM no está escrito, sale en 0.
+- **Publicidad (histórico):** Lurveta ya no muestra anuncios; la línea queda para los meses anteriores al cambio y sale en 0 en adelante.
 - **Creadores:** su parte de las ventas y regalos (`creadorUsd`), el CPM que se les abona (`stats_items.g`) y lo de los blogs (`blogvistas.g` + `gd`).
 - **Comisiones de pasarela:** estimadas, % + fijo por venta.
 - **Montos:** se escriben como en Colombia: `12,50`, `1.500` (mil quinientos) o `1.234,56`. También vale `1,234.56`.

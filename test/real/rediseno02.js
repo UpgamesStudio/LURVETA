@@ -226,7 +226,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     C.prueba('compresión y rebote antes de expandirse: la capa arranca por debajo del tamaño de la tarjeta y lo supera en el rebote', crece.length > 4 && crece[0] < c0.w && Math.max(...crece.slice(0, Math.ceil(crece.length / 2))) > c0.w, JSON.stringify({ w: Math.round(c0.w), primeros: crece.slice(0, 6) }));
     C.prueba('entrada abierta: ficha de esa publicación, sin clones ni animaciones colgadas, y la URL lleva su id', fin.abierta && fin.clones === 0 && fin.anim === 0 && fin.titulo === ITEMS.find(i => i._id === id).title && fin.id === id, JSON.stringify(fin));
     const fd = await p.evaluate(() => ({ dl: getComputedStyle(document.getElementById('ds-download')).display, href: document.getElementById('ds-download').getAttribute('href'), fav: !!document.getElementById('ds-btn-fav'), cerrar: (() => { const c = document.getElementById('ds-close'), r = c.getBoundingClientRect(); return c.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })() }));
-    C.prueba('la ficha conserva sus funciones: descarga por la página puente, favorito y cerrar tocable', fd.dl !== 'none' && /^puente\.html\?id=/.test(fd.href) && fd.fav && fd.cerrar, JSON.stringify(fd));
+    C.prueba('la ficha conserva sus funciones: descarga directa, favorito y cerrar tocable', fd.dl !== 'none' && /\/descargas\/[a-f0-9]{24}$/.test(fd.href) && fd.fav && fd.cerrar, JSON.stringify(fd));
     await foto(p, 'r2-ficha-abierta');
     await p.evaluate(() => { window.__tr = []; (function f() { const g = [...document.querySelectorAll('#r2-viaje .r2-vj-p')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0); const r = g.length ? { left: Math.min(...g.map(x => x.left)), top: Math.min(...g.map(x => x.top)), width: Math.max(...g.map(x => x.right)) - Math.min(...g.map(x => x.left)), height: Math.max(...g.map(x => x.bottom)) - Math.min(...g.map(x => x.top)) } : null; __tr.push({ t: performance.now(), g: r ? [r.left, r.top, r.width, r.height].map(Math.round) : null }); if (__tr.length < 400) requestAnimationFrame(f); })(); });
     await p.locator('#ds-close').tap(); await espera(120); const cm = await estado(p); await espera(800); const cf = await asentado(p);
@@ -323,20 +323,20 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     C.prueba('favorito durante la animación de apertura: ambas cosas terminan bien', f.abierta && f.clones === 0 && f.on && v.visto.favAdd === 2, JSON.stringify(f));
     await p.evaluate(() => closeDetail()); await espera(700);
 
-    // Descarga: la flecha de la tarjeta abre la ficha y «Obtener» lleva a la página puente (atribución y anuncios intactos)
+    // Descarga: la flecha de la tarjeta abre la ficha y «Descargar» abre la descarga directa (sin página puente ni anuncios)
     await p.locator(`.r2-sec-dest .r2-card[data-id="${TOP[0]}"] .r2-abrir`).tap({ force: true }); await espera(1000);
     C.prueba('la flecha de la tarjeta destacada abre su ficha', await p.evaluate(id => document.getElementById('detail-sheet').classList.contains('open') && new URL(location.href).searchParams.get('id') === id, TOP[0]));
     const [pop] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }), p.locator('#ds-download').tap()]);
     const u = new URL(pop.url()); await pop.close(); await espera(300);
     const d1 = await p.evaluate(id => ({ marcada: JSON.parse(localStorage.getItem('ug_descargadas') || '[]').includes(id), texto: document.getElementById('ds-download').textContent.trim() }), TOP[0]);
-    C.prueba('«Obtener» de la ficha abre la página puente con id, media y título, y anota la descarga', /\/public\/puente\.html$/.test(u.pathname) && u.searchParams.get('id') === TOP[0] && u.searchParams.get('title') === ITEMS.find(i => i._id === TOP[0]).title && u.searchParams.has('media') && d1.marcada && d1.texto === 'Obtener', u.href + JSON.stringify(d1));
+    C.prueba('«Descargar» de la ficha abre /descargas/<id> en una pestaña nueva, sin parámetros, y anota la descarga', u.pathname === `/descargas/${TOP[0]}` && !u.search && d1.marcada && d1.texto === 'Descargar', u.href + JSON.stringify(d1));
     await p.evaluate(() => closeDetail()); await espera(700);
     errores.push(...v.errores); await v.ctx.close();
 
     v = await abrir(b, web, MOVIL, { sesion: true, items: ITEMS.map(i => i._id === ID(5) ? { ...i, linkStatus: 'caido' } : i) }); p = v.p; let pops = 0; p.context().on('page', () => pops++);
     await p.locator(`.r2-sec-dest .r2-card[data-id="${ID(5)}"] .r2-cover`).tap(); await espera(1000);
     await p.locator('#ds-download').tap(); await espera(700);
-    C.prueba('enlace reportado como caído: «Obtener» avisa antes y no abre la página puente por su cuenta', pops === 0 && await p.evaluate(() => document.getElementById('detail-sheet').classList.contains('open')), `pops ${pops}`);
+    C.prueba('enlace reportado como caído: «Descargar» avisa antes y no abre el enlace por su cuenta', pops === 0 && await p.evaluate(() => document.getElementById('detail-sheet').classList.contains('open')), `pops ${pops}`);
     errores.push(...v.errores); await v.ctx.close();
 
     v = await abrir(b, web, MOVIL, { sesion: true, favFalla: true }); p = v.p;

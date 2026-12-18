@@ -50,7 +50,7 @@ function datosPaginasSeo() {
                 usuario: j.usuario, fecha: (j.createdAt || new Date()).toISOString(), descargas: j.descargasEfectivas || 0, vistas: j.vistas || 0, likes: j.likesCount || 0,
                 juego, plataforma: [ex.plataforma, ex.so].filter(Boolean).join(' '),
                 // Capturas y videos de YouTube que agregó el creador; el video subido solo en la categoría Video
-                // (en las demás, `link` es la descarga: no se publica aquí, va por la página puente con anuncios)
+                // (en las demás, `link` es la descarga: no se publica aquí, la entrega GET /descargas/:id)
                 images: (j.images || []).filter(u => typeof u === 'string').slice(0, 12),
                 video: j.category === 'Video' && /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//i.test(j.link || '') ? j.link : '' };
         });

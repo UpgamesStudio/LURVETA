@@ -1393,19 +1393,16 @@ function openDetail(item) {
     if(_vWrap) _vWrap.remove();
   } else {
     dlBtn.style.display = '';
-    const _puenteMedia = [item.image, ...(item.images||[])].filter(m=>m&&m.trim()).find(m=>
-      /youtu/i.test(m)||/\.mp4|\.webm|\.mov/i.test(m)
-    ) || item.image || '';
-    const _puenteTitle = encodeURIComponent(item.title||'');
-    const _puenteMediaEnc = encodeURIComponent(_puenteMedia);
-    dlBtn.href = `puente.html?id=${item._id}&media=${_puenteMediaEnc}&title=${_puenteTitle}`;
-    dlBtn.innerHTML = '<ion-icon name="cloud-download-outline"></ion-icon> OBTENER LINK';
+    // Descarga directa: el servidor resuelve el destino por id (sin página puente, espera ni anuncios)
+    const _dlUrl = `${API_URL}/descargas/${item._id}`;
+    dlBtn.href = _dlUrl;
+    dlBtn.innerHTML = '<ion-icon name="cloud-download-outline"></ion-icon> DESCARGAR';
     dlBtn.onclick = async function(e) {
       marcarDescargada(item._id);
       if(ls === 'caido') {
         e.preventDefault();
         if(await customConfirm({ icon: '⚠️', title: 'Enlace reportado como caído', msg: 'Otros usuarios dicen que este enlace ya no funciona. ¿Quieres intentarlo de todas formas?', okText: 'Intentar' })) {
-          window.open(`puente.html?id=${item._id}&media=${_puenteMediaEnc}&title=${_puenteTitle}`, '_blank');
+          window.open(_dlUrl, '_blank', 'noopener');
         }
       }
     };
@@ -1499,7 +1496,7 @@ function fichaTienda(item, ls, isVideoItem) {
     new MutationObserver(reflejar).observe(orig, { attributes: true, childList: true, subtree: true });
     document.getElementById('dst-fav').onclick = () => orig.click();
   }
-  // El botón de descarga de siempre (con su enlace a la página puente) pasa al panel
+  // El botón de descarga de siempre (descarga directa) pasa al panel
   const dl = document.getElementById('ds-download'), acc = document.getElementById('dst-acc');
   if (dl && dl.parentNode !== acc) acc.insertBefore(dl, acc.firstChild);
   if (dl && !isVideoItem) dl.innerHTML = '<ion-icon name="cloud-download-outline"></ion-icon> Obtener link';
@@ -1548,7 +1545,7 @@ function fichaModo() {
 }
 
 // ── Ficha v6: portada que se funde con un brillo de su color, fila de 4 datos,
-//    «Ver perfil» junto al autor y la nota de la página puente bajo el botón ─────
+//    «Ver perfil» junto al autor y la nota del destino externo bajo el botón ─────
 const UG_CAT_V6 = { Optimizacion: 'Optimización', Ajustes: 'Herramientas' };
 function fichaV6(item, isVideoItem, sheet, caja, r, dls, nfx) {
   let st = document.getElementById('v6-stats');
@@ -1569,7 +1566,7 @@ function fichaV6(item, isVideoItem, sheet, caja, r, dls, nfx) {
     isVideoItem ? ['Video', 'gratis'] : ['Gratis', 'sin tarjeta'],
   ];
   st.innerHTML = celdas.map(([b, s]) => `<div><b>${escH(String(b))}</b><span>${s}</span></div>`).join('');
-  document.getElementById('v6-nota').textContent = isVideoItem ? '' : 'Pasas por la página puente (30 s). Con Premium, sin esperas.';
+  document.getElementById('v6-nota').textContent = isVideoItem ? '' : `Enlace externo${item.linkDominio ? ' · ' + item.linkDominio : ''}: se abre en una pestaña nueva, en un sitio ajeno a Lurveta.`;
   const img = item.image || '', amb = document.getElementById('v6-amb');
   amb.style.backgroundImage = img && !/\.(mp4|webm|mov)(\?|$)/i.test(img) ? `url("${typeof cldOpt === 'function' ? cldOpt(img, 'c_limit,w_480,q_auto,f_auto') : img}")` : 'none';
 }
@@ -2155,7 +2152,7 @@ async function renderFavs() {
           <div class="pf-vault-title">${escH(String(item.title||'Sin título').substring(0,40))}</div>
           <div class="pf-vault-user">@${escH(item.usuario||'Anónimo')}</div>
           <div class="pf-vault-actions">
-            <button class="pf-vault-btn access" onclick="window.open('puente.html?id=${item._id}','_blank')"><ion-icon name="cloud-download"></ion-icon> Acceder</button>
+            <button class="pf-vault-btn access" onclick="window.open('${API_URL}/descargas/${item._id}','_blank','noopener')"><ion-icon name="cloud-download"></ion-icon> Acceder</button>
             <button class="pf-vault-btn remove" onclick="pfRemoveFav('${item._id}')"><ion-icon name="trash"></ion-icon> Quitar</button>
           </div>
         </div>`;
@@ -2176,7 +2173,7 @@ async function renderEconomia() {
       <div class="empty-state" style="padding:40px 20px">
         <ion-icon name="person-circle-outline"></ion-icon>
         <h3>Inicia sesión</h3>
-        <p>Con una cuenta ganas dinero con la publicidad que ven quienes abren lo que publicas (US$1,50 por cada 1.000 visualizaciones), recibes regalos en tus lives y ganas UpCoins (la moneda de Lurveta) que puedes gastar o retirar, y puedes hacerte Premium: sin anuncios y Nexa ilimitado.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
+        <p>Con una cuenta publicas tus creaciones, recibes regalos en tus lives y apoyos de la comunidad en UpCoins (la moneda de Lurveta), y puedes hacerte Premium: Nexa ilimitado y más visibilidad. Descargar es gratis y sin anuncios, con o sin cuenta.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
       </div>`;
     return;
   }
@@ -3232,7 +3229,7 @@ async function pfSubirJuego() {
       LS.set('ultima_publicacion', Date.now().toString());
       window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'publicar' }));
       if (dataPub.sospecha) {
-        // Nombre de un juego comercial que no parece un mod: publicada, con anuncios, sin UpCoins hasta revisar
+        // Nombre de un juego comercial que no parece un mod: publicada, sin UpCoins hasta revisar
         customConfirm({ icon: '🔎', title: 'Publicada · en verificación', okText: 'Entendido', cancelText: '',
           msg: `"${titulo}" coincide con el juego comercial ${dataPub.sospecha.juego}.\n\nYa está publicada y visible, pero no generará UpCoins mientras el equipo verifica que no sea el juego completo.\n\nSi es un mod, parche o configuración, edita el título para indicarlo.` });
       } else toast('✅ Publicado. Aparecerá como "En revisión" hasta verificar el enlace.');
@@ -3393,7 +3390,7 @@ function pfOpenPostSheet(i) {
         <div class="pf2-sheet-cat">${ugEsc(catLabel(item.category))} · <span class="${isRejected ? 'bad' : isPending ? 'warn' : 'ok'}">${isRejected ? 'Rechazado' : isPending ? 'Pendiente de revisión' : 'Aprobado'}</span></div>
         <h3>${ugEsc(item.title || 'Sin título')}</h3>
         <div class="pf2-sheet-stats">
-          <div><b>${isVideo ? vistasVideo(item) : item.descargasEfectivas || 0}</b><span>${isVideo ? 'Vistas' : 'Anuncios vistos'}</span></div>
+          <div><b>${isVideo ? vistasVideo(item) : item.descargasEfectivas || 0}</b><span>${isVideo ? 'Vistas' : 'Aperturas'}</span></div>
           <div><b>${item.likesCount || 0}</b><span>Likes</span></div>
           <div><b style="color:${(item.reportes || 0) >= 3 ? '#ff4343' : 'inherit'}">${item.reportes || 0}</b><span>Reportes</span></div>
           <div><b style="font-size:.78rem">${lsTxt}</b><span>Enlace</span></div>
@@ -3798,7 +3795,7 @@ async function pfLoadBoveda() {
           <div class="pf-vault-title">${(item.title||'Sin título').substring(0,40)}</div>
           <div class="pf-vault-user">@${escH(item.usuario||'Anónimo')}</div>
           <div class="pf-vault-actions">
-            <button class="pf-vault-btn access" onclick="window.open('puente.html?id=${item._id}','_blank')"><ion-icon name="cloud-download"></ion-icon> Acceder</button>
+            <button class="pf-vault-btn access" onclick="window.open('${API_URL}/descargas/${item._id}','_blank','noopener')"><ion-icon name="cloud-download"></ion-icon> Acceder</button>
             <button class="pf-vault-btn remove" onclick="pfRemoveFav('${item._id}')"><ion-icon name="trash"></ion-icon> Quitar</button>
           </div>
         </div>`;
@@ -4004,11 +4001,11 @@ function ecoUpdateDashboard(d) {
 
   // ── Trend badge ──
   const trendTxt = document.getElementById('eco-trend-txt');
-  if (trendTxt) trendTxt.textContent = totalDl > 0 ? `${pfFmt(totalDl)} anuncios vistos en total` : 'Aún sin anuncios vistos';
+  if (trendTxt) trendTxt.textContent = totalDl > 0 ? `${pfFmt(totalDl)} aperturas de descarga en total` : 'Aún sin descargas';
 
   // ── RPM (revenue per download) ──
   const rpmEl = document.getElementById('eco-kpi-rpm');
-  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 3 }) + ' UC' : '0 UC';   // UpCoins por anuncio visto
+  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 3 }) + ' UC' : '0 UC';   // UpCoins ganados por apertura (promedio histórico)
 
   // ── Content subtitle ──
   const ctEl = document.getElementById('eco-kpi-content-total');
@@ -4034,7 +4031,7 @@ function ecoUpdateDashboard(d) {
 
   // ── Chart badge ──
   const chartBadge = document.getElementById('eco-chart-badge');
-  if (chartBadge) chartBadge.textContent = pfFmt(totalDl) + ' anuncios vistos';
+  if (chartBadge) chartBadge.textContent = pfFmt(totalDl) + ' aperturas';
 
   // ── Render sub-sections ──
   ecoDrawChart(totalDl, _ecoPeriodDays);
@@ -4098,7 +4095,7 @@ function ecoDrawChart(totalDl, periodDays) {
     const x = X(sel), y = Y(counts[sel]), s = serie[sel] || {};
     ctx.strokeStyle = T.ok; ctx.globalAlpha = .35; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ch); ctx.stroke(); ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fillStyle = T.fondo; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = T.ok; ctx.stroke();
-    const l1 = fecha(sel), l2 = `${pfFmt(s.d || 0)} anuncios vistos`, l3 = `${pfFmt(s.v || 0)} vistas · ${((s.g || 0) / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 1 })} UC`;
+    const l1 = fecha(sel), l2 = `${pfFmt(s.d || 0)} aperturas`, l3 = `${pfFmt(s.v || 0)} vistas · ${((s.g || 0) / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 1 })} UC`;
     ctx.font = '600 11.5px Inter, system-ui, sans-serif';
     const bw = Math.max(...[l1, l2, l3].map(t => ctx.measureText(t).width)) + 22, bh = 60, bx = Math.min(W - padR - bw, Math.max(padL, x - bw / 2)), by = Math.max(2, y - bh - 14);
     ctx.fillStyle = T.claro ? 'rgba(18,21,26,.92)' : 'rgba(238,245,243,.96)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 10) : ctx.rect(bx, by, bw, bh); ctx.fill();
@@ -4128,7 +4125,7 @@ function ecoDrawChart(totalDl, periodDays) {
 function ecoRenderLeaderboard(items) {
   const el = document.getElementById('eco-leaderboard');
   if (!el) return;
-  if (!items.length) { el.innerHTML = `<div class="lvc-empty"><ion-icon name="albums-outline" aria-hidden="true"></ion-icon><p>Cuando publiques, aquí verás tus publicaciones con más anuncios vistos.</p></div>`; return; }
+  if (!items.length) { el.innerHTML = `<div class="lvc-empty"><ion-icon name="albums-outline" aria-hidden="true"></ion-icon><p>Cuando publiques, aquí verás tus publicaciones con más descargas.</p></div>`; return; }
   const sorted = [...items].sort((a, b) => (b.descargasEfectivas || 0) - (a.descargasEfectivas || 0)).slice(0, 5);
   const maxDl = sorted[0]?.descargasEfectivas || 1;
   el.innerHTML = `<ol class="lvc-rank">${sorted.map((item, i) => {
@@ -4138,7 +4135,7 @@ function ecoRenderLeaderboard(items) {
       <span class="lvc-rank-n">${i + 1}</span>
       <span class="lvc-thumb" style="--c:${ECO_CAT_COL[cat] || '#9eadaf'}"><ion-icon name="${ECO_CAT_IC[cat] || 'cube-outline'}" aria-hidden="true"></ion-icon>${img}</span>
       <span class="lvc-rank-b"><b>${ugEsc(item.title || item.titulo || 'Sin título')}</b><small>${ugEsc(catLabel(cat))}</small><span class="lvc-bar"><i style="width:${Math.max(3, dl / maxDl * 100)}%;background:${ECO_CAT_COL[cat] || '#9eadaf'}"></i></span></span>
-      <span class="lvc-rank-v"><b>${pfFmt(dl)}</b><small>anuncios</small></span></button></li>`;
+      <span class="lvc-rank-v"><b>${pfFmt(dl)}</b><small>aperturas</small></span></button></li>`;
   }).join('')}</ol>`;
 }
 
@@ -4210,15 +4207,15 @@ function ecoRenderGoals(saldo, totalDl, totalContent, elegibles) {
   const uc = v => Math.floor(v / 0.02).toLocaleString('es-CO');
   const goals = [
     { ic: 'sparkles-outline', label: 'Primer UpCoin ganado', target: 0.02, curr: saldo, fmt: v => uc(v) + ' UC' },
-    { ic: 'eye-outline', label: '50 anuncios vistos', target: 50, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'eye-outline', label: '50 aperturas de descarga', target: 50, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'albums-outline', label: '5 publicaciones', target: 5, curr: totalContent, fmt: v => v },
-    { ic: 'trending-up-outline', label: '100 anuncios vistos', target: 100, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'trending-up-outline', label: '100 aperturas de descarga', target: 100, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'cash-outline', label: 'Retiro disponible (500 UC)', target: 10, curr: saldo, fmt: v => uc(v) + ' UC' },
     { ic: 'layers-outline', label: '10 publicaciones', target: 10, curr: totalContent, fmt: v => v },
-    { ic: 'star-outline', label: '500 anuncios vistos', target: 500, curr: totalDl, fmt: v => pfFmt(v) },
-    { ic: 'flame-outline', label: '1.000 anuncios vistos', target: 1000, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'star-outline', label: '500 aperturas de descarga', target: 500, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'flame-outline', label: '1.000 aperturas de descarga', target: 1000, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'ribbon-outline', label: '10 contenidos monetizados', target: 10, curr: elegibles, fmt: v => v },
-    { ic: 'diamond-outline', label: '5.000 anuncios vistos', target: 5000, curr: totalDl, fmt: v => pfFmt(v) },
+    { ic: 'diamond-outline', label: '5.000 aperturas de descarga', target: 5000, curr: totalDl, fmt: v => pfFmt(v) },
   ].map(g => ({ ...g, pct: Math.min(100, g.curr / g.target * 100) }));
   const hechos = goals.filter(g => g.pct >= 100), pend = goals.filter(g => g.pct < 100);
   const n = document.getElementById('lvc-goals-n'); if (n) n.textContent = `${hechos.length} de ${goals.length} logrados`;
@@ -6569,8 +6566,8 @@ function ecoPintarPubPendiente(usd) {
   let info = document.getElementById('eco-pub-info');
   if (!usd) { info?.remove(); return; }
   if (!info) { info = document.createElement('div'); info.id = 'eco-pub-info'; info.className = 'eco-ret-info'; box.after(info); }
-  info.innerHTML = `<details><summary><ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon> Publicidad por confirmar: <b>${(usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC</b></summary>
-    <div style="margin-top:4px">Lo que ganas por visualizaciones de publicidad queda pendiente hasta que Lurveta lo confirma con el informe de la red de anuncios. Lo confirmado pasa solo a Ganados; lo que la red no registró no se acredita. Mientras está pendiente no se puede retirar.</div></details>`;
+  info.innerHTML = `<details><summary><ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon> Publicidad anterior por confirmar: <b>${(usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC</b></summary>
+    <div style="margin-top:4px">Lurveta ya no muestra publicidad. Lo que ganaste por visualizaciones antes de su retirada sigue pendiente hasta que Lurveta lo confirma con el informe de la red de anuncios. Lo confirmado pasa solo a Ganados; lo que la red no registró no se acredita. Mientras está pendiente no se puede retirar.</div></details>`;
 }
 
 function ecoRenderPubStats() {

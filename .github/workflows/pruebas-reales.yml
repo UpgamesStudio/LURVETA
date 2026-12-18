@@ -48,7 +48,7 @@ jobs:
         run: node test/real/blogs.js
       - name: Lurveta Blogs editorial (blogs independientes, notas, republicaciones, comunidad, formularios, dominios y ranking)
         run: node test/real/blog-editorial.js
-      - name: Navegación, perfil, NEW y página puente (móvil y escritorio)
+      - name: Navegación, perfil y NEW (móvil y escritorio)
         run: node test/real/navegacion.js
       - name: Nexa · IA de Lurveta (apertura, conversación, errores, cuotas, dictado, temas, tamaños y teclado; API simulada)
         run: node test/real/nexa.js
@@ -64,15 +64,11 @@ jobs:
         run: node test/real/checkout-business.js
       - name: Shield H01 · sesión web en cookie HttpOnly (bandera encendida y apagada, CSRF, revocación)
         run: node test/real/sesion-web.js
-      - name: Shield Fase D · página puente (anuncios mostrados = publicidad apuntada; red de anuncios bloqueada)
-        run: node test/real/puente.js
-      - name: Página puente con el host de producción (fps.js oficial; proveedores simulados que responden, caducan o fallan por DNS)
-        run: node test/real/puente-proveedores.js
       - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)
         run: node test/real/seo.js
       - name: Migración de la portada (puente, parámetros, fichas, service worker y actualización desde la versión anterior)
         run: node test/real/migracion.js
-      - name: Economía adversarial (saltarse la espera, reciclar IPs y tickets, falsear vistas y descargas de blog)
+      - name: Economía adversarial sin publicidad (descargar no crea dinero, sin redirección abierta, métrica sin inflar, vistas)
         run: node test/real/economia.js
       - name: Lurveta Academy (curso, sesiones, progreso y ejercicios)
         run: node test/real/academy.js

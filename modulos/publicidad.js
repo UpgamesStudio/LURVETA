@@ -1,7 +1,7 @@
 /**
- * Ingresos por publicidad PENDIENTES de conciliar (Shield Fase D).
+ * Ingresos por publicidad PENDIENTES de conciliar (Shield Fase D) — solo histórico.
  *
- * El proveedor de anuncios actual (Adsterra, códigos de editor en public/upgames-anuncios-aislados.js) no envía a
+ * La red de anuncios que se usó no enviaba a
  * Lurveta ninguna confirmación de servidor por impresión: lo único que sabe el servidor es que el navegador pasó la
  * espera de la página puente (o del blog) con un ticket válido. Eso NO es un ingreso confirmado. Por eso lo que un
  * creador gana por publicidad ya no entra directo a `saldo` (retirable): se apunta aquí, por creador y día (UTC), y
@@ -14,7 +14,8 @@
  * usd × factor; el resto se anula (publicidad que el proveedor no registró). Un día se concilia una sola vez y cada
  * abono es de entrega única (marca `pub:<id del apunte>` en comprasAplicadas), así que reintentar tras un corte no duplica.
  *
- * PUBLICIDAD_PENDIENTE=0 vuelve al comportamiento anterior (abono directo a saldo); lo ya apuntado sigue pendiente.
+ * CORTE PUBLICITARIO: Lurveta ya no muestra publicidad, así que no se apunta nada nuevo (se retiró `abonar`).
+ * Este módulo queda solo para consultar y conciliar las obligaciones HISTÓRICAS ya apuntadas; no se borran.
  */
 'use strict';
 const mongoose = require('mongoose');
@@ -25,16 +26,6 @@ const pendientes = () => mongoose.connection.collection('publicidad_pendiente');
 const informes = () => mongoose.connection.collection('publicidad_informes');
 const activa = (env = process.env) => env.PUBLICIDAD_PENDIENTE !== '0';
 const hoy = () => new Date().toISOString().slice(0, 10);
-
-/** Apunta una visualización de publicidad a favor del creador (pendiente; o directo a saldo con la bandera en 0). */
-async function abonar(Usuario, usuario, usd, { vista = true } = {}) {
-    if (!(usd > 0)) return;
-    if (!activa()) return Usuario.updateOne({ usuario }, { $inc: { saldo: usd } });
-    const dia = hoy();
-    // Sin el nombre en el _id: al cambiar de nombre de usuario los apuntes se migran por el campo `usuario` (rutas/perfil.js).
-    // `vista: false` = abono derivado de una visualización ya contada (atribución de blog): no suma al divisor de la conciliación
-    await pendientes().updateOne({ dia, usuario, estado: 'pendiente' }, { $inc: { usd, n: vista ? 1 : 0 } }, { upsert: true });
-}
 
 /** US$ de publicidad que el creador tiene sin conciliar. */
 async function pendienteDe(usuario) {
@@ -101,4 +92,4 @@ async function reanudar(Usuario, logger) {
     }
 }
 
-module.exports = { activa, abonar, pendienteDe, resumen, conciliar, liberar, reanudar };
+module.exports = { activa, pendienteDe, resumen, conciliar, liberar, reanudar };

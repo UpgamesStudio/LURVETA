@@ -35,25 +35,21 @@ Cada creador puede armar su sitio desde `public/blog.html`: elige un tema, escri
 
 - **Dirección gratis:** `https://<servidor>/b/<direccion>/`.
 - **Dominio propio:** en Ajustes → Dominio propio, el creador crea un `CNAME` hacia Lurveta y un `TXT` de verificación (`_upgames.<su dominio>`). Verificado el TXT, el servidor sirve el blog cuando la petición llega con ese `Host`.
-- **Monetización opcional:** en Ingresos el creador decide si su blog lleva publicidad. El anuncio va en un marco aislado (`/_anuncio`); se paga cuando estuvo 10 s a la vista, sin bloqueador y con ticket firmado (`modulos/blogs/anuncios.js`), hasta 3 veces al día por visitante y blog.
+- **Sin publicidad:** los blogs no llevan anuncios ni pagan por visitas. `/_anuncio` responde 410 y `/_av` ya no abona nada (ver `docs/migracion-sin-publicidad.md`).
 - **Panel admin → Blogs:** blogs reportados o en revisión; se reactivan o se suspenden (`GET /admin/blogs`, `PUT /admin/blogs/:id/estado`).
-- **Descargas que genera una entrada:** el botón del bloque «Descarga» abre la página puente con `via=<id de la entrada>`. El `via` va firmado dentro del ticket de la página puente, así que no se puede añadir ni cambiar después. Si esa descarga cuenta para el autor del juego (ticket, espera, sin bloqueador, tope por IP, sin pago pausado), el dueño del blog también gana `BLOGS_DESCARGA_CPM` por cada 1.000, **aunque tenga la publicidad apagada**. Sale del margen de la plataforma: el autor cobra igual. No cobra por sus propios juegos, ni con el blog suspendido/oculto de revisión, ni en lista negra, y hay un tope diario por blog (`BLOGS_DESCARGAS_MAX_DIA`). Lógica: `modulos/blogs/atribucion.js`.
+- **Descargas que genera una entrada:** el botón del bloque «Descarga» va directo a `GET /descargas/<id>` de la API, que redirige al enlace guardado. Cuenta como métrica de la publicación; no paga a nadie.
 - El contenido se guarda como bloques (JSON) y el servidor genera el HTML escapando todo: un blog no puede llevar scripts.
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `BLOGS_CNAME` | dominio público de Railway | A dónde debe apuntar el `CNAME` de los dominios propios (p. ej. el host de Cloudflare for SaaS) |
-| `BLOGS_CPM` | `0.30` | US$ que gana el creador por cada 1.000 anuncios vistos en su blog (solo si activó «Monetizar») |
-| `BLOGS_AD_KEY` | la del puente | Clave del banner 300×250 de la red de anuncios que se muestra en los blogs |
-| `BLOGS_DESCARGA_CPM` | `0.50` | US$ que gana el dueño del blog por cada 1.000 descargas válidas que salen de sus entradas (ver arriba) |
-| `BLOGS_DESCARGAS_MAX_DIA` | `300` | Descargas pagadas por blog y día; pasado el tope la descarga sigue contando para el autor, pero el blog no cobra |
 | `BLOGS_DOMINIO` | — | Dominio de blogs con comodín (p. ej. `upgames.site`): cada blog queda en `<direccion>.upgames.site` |
 
 Para que un dominio propio abra con HTTPS, además del DNS del creador, el dominio debe estar dado de alta donde termina el TLS: en Railway (Settings → Networking → Custom Domain) o, mejor, en Cloudflare for SaaS delante del servidor.
 
 ## Prueba adversarial de la economía
 
-`test/real/economia.js` hace de tramposo: se salta la espera de la página puente, falsifica y recicla tickets, rota IPs y `X-Forwarded-For`, miente con el bloqueador, infla vistas e intenta cobrar descargas de blog que no le corresponden. Todo debe fallar y los saldos deben cuadrar al centavo.
+`test/real/economia.js` hace de tramposo: intenta sacar dinero de las aperturas de descarga (ya no pagan), usar la descarga como redirección abierta, falsificar los tickets antiguos, rotar IPs y `X-Forwarded-For` para inflar métricas y cobrar por visitas de blog. Todo debe fallar y los saldos deben cuadrar al centavo.
 
 - **Local** (corre en CI en cada PR): `node test/real/economia.js` levanta el servidor real con MongoDB en memoria.
 - **Staging**: `API=https://staging… JUEGO_ID=<id aprobado> CONFIRMO_STAGING=si node test/real/economia.js` (o el workflow «Economía en staging», con las variables `STAGING_API` y `STAGING_JUEGO_ID`). Escribe datos y se niega a correr contra producción.

@@ -55,7 +55,7 @@ function armar(o, j, tipo) {
     if (imagen) extra.push({ tipo: 'imagen', url: imagen, alt: V.linea(j.title, 120), pie: '' });
     extra.push({ tipo: 'juego', id: String(j._id) });
     bloques = [bloques[0], ...extra, ...bloques.slice(1)];
-    if (tipo === 'guia') bloques.push({ tipo: 'descarga', id: String(j._id) });   // la descarga pasa por la página puente
+    if (tipo === 'guia') bloques.push({ tipo: 'descarga', id: String(j._id) });   // descarga directa (GET /descargas/:id)
     return {
         titulo: V.linea(o.titulo, 90) || V.linea(j.title, 90),
         resumen: V.linea(o.resumen, 300),

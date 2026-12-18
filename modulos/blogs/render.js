@@ -133,11 +133,11 @@ function bloqueHtml(b, ctx, i) {
         case 'separador': return '<hr>';
         case 'codigo': return `<pre><code>${esc(b.texto)}</code></pre>`;
         case 'descarga': {
-            // La descarga pasa SIEMPRE por la página puente (espera + anuncios + ticket): así cuenta igual que una descarga normal
+            // Descarga directa: el servidor resuelve el enlace por id (GET /descargas/:id), sin página puente ni anuncios
             const j = ctx.juegos?.[b.id];
             if (!j) return '';
-            const puente = `${ctx.appUrl}/public/puente.html?id=${encodeURIComponent(b.id)}${ctx.entradaId ? `&via=${encodeURIComponent(ctx.entradaId)}` : ''}&media=${encodeURIComponent(j.image || '')}&title=${encodeURIComponent(j.title || '')}`;
-            return `<div class="descarga">${j.image ? `<img src="${esc(img(j.image, 320))}" alt="" loading="lazy">` : ''}<div class="d-info"><b>${esc(j.title)}</b><small>por @${esc(j.usuario)} · descarga gratis</small></div><a class="d-boton" href="${esc(puente)}" target="_blank" rel="nofollow noopener">Descargar</a></div>`;
+            const puente = `${ctx.apiUrl}/descargas/${encodeURIComponent(b.id)}`;
+            return `<div class="descarga">${j.image ? `<img src="${esc(img(j.image, 320))}" alt="" loading="lazy">` : ''}<div class="d-info"><b>${esc(j.title)}</b><small>por @${esc(j.usuario)} · descarga gratis</small></div><a class="d-boton" href="${esc(puente)}" target="_blank" rel="nofollow noopener noreferrer">Descargar</a></div>`;
         }
         case 'juego': {
             const j = ctx.juegos?.[b.id];
@@ -270,8 +270,6 @@ footer.pie a{color:var(--txt2)}footer.pie .hecho b{color:var(--acento)}
 .ficha dl>div{display:flex;gap:14px;padding:10px 16px;font-size:.96rem}.ficha dl>div+div{border-top:1px solid var(--borde)}
 .ficha dt{color:var(--txt2);width:38%;flex-shrink:0}.ficha dd{font-weight:600;min-width:0;overflow-wrap:anywhere}
 .audio iframe{width:100%;border:0;border-radius:14px;display:block}
-.anuncio{margin:30px auto 0;text-align:center;max-width:320px}.anuncio small{display:block;color:var(--txt2);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;opacity:.7}
-.anuncio iframe{width:300px;height:250px;border:0;border-radius:10px;background:var(--tarjeta);max-width:100%}
 .previa{background:#F5A524;color:#1A1203;text-align:center;font-weight:800;font-size:.86rem;padding:8px 12px}
 /* Secciones de landing: de lado a lado de la pantalla, con estilo propio */
 body{overflow-x:clip}
@@ -421,8 +419,6 @@ function lateral(ctx) {
     return cajas.length ? `<aside class="lateral">${cajas.join('')}</aside>` : '';
 }
 
-/** Espacio de publicidad (solo si el creador activó la monetización). El anuncio va en un marco aislado. */
-const anuncio = ctx => ctx.anuncio ? `<aside class="anuncio"><small>Publicidad</small><iframe src="${esc(ctx.base)}/_anuncio" title="Publicidad" loading="lazy" scrolling="no" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></aside>` : '';
 
 function tarjeta(e, ctx) {
     const port = e.portada || V.primeraImagen(e.bloques);
@@ -447,7 +443,7 @@ function inicio(ctx, { entradas, pagina = 1, hayMas = false, etiqueta = '', enBl
     return documento(ctx, {
         titulo: etiqueta ? `#${etiqueta}` : enBlog ? 'Blog' : '', ruta, imagen: a.portada || '', activo: etiqueta ? '' : enBlog ? 'blog' : 'inicio', noindex: pagina > 1,
         jsonld: etiqueta ? null : { '@context': 'https://schema.org', '@type': 'Blog', name: blog.titulo, description: blog.descripcion || undefined, url: ctx.origen + base + '/' },
-        cuerpo: `${pagina === 1 ? heroe : ''}<main><div class="ancho cuerpo${lat ? ' con-lateral' : ''}"><div>${lista}${nav}${anuncio(ctx)}</div>${lat}</div></main>`,
+        cuerpo: `${pagina === 1 ? heroe : ''}<main><div class="ancho cuerpo${lat ? ' con-lateral' : ''}"><div>${lista}${nav}</div>${lat}</div></main>`,
     });
 }
 
@@ -472,14 +468,13 @@ function entrada(ctx, e, { previa = false, inicio = false } = {}) {
     const desc = e.resumen || V.resumen(e.bloques, 160);
     const url = origen + base + ruta;
     const compartir = `<div class="compartir"><span>Compartir:</span><a class="chip" href="https://wa.me/?text=${encodeURIComponent(`${e.titulo} ${url}`)}" target="_blank" rel="noopener">WhatsApp</a><a class="chip" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(e.titulo)}" target="_blank" rel="noopener">Telegram</a><a class="chip" href="https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(e.titulo)}" target="_blank" rel="noopener">X</a><a class="chip" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Facebook</a></div>`;
-    const cuerpo = `<main${landing ? ` class="landing${terminaEnSeccion && !ctx.anuncio ? ' sin-final' : ''}"` : ''}><div class="ancho"><article class="entrada">
+    const cuerpo = `<main${landing ? ` class="landing${terminaEnSeccion ? ' sin-final' : ''}"` : ''}><div class="ancho"><article class="entrada">
 ${landing ? `<h1 class="oculto">${esc(e.titulo)}</h1>` : `<header><h1>${esc(e.titulo)}</h1>`}${landing ? '' : `${esPagina ? '' : `<div class="meta"><span>${esc(fecha(e.publicadaEn))}</span><span>·</span><span>@${esc(blog.usuario)}</span></div>`}</header>`}
 ${port ? `<div class="portada-entrada"><img src="${esc(img(port, 1400))}" alt=""></div>` : ''}
 <div class="contenido">${bloquesHtml(e.bloques, previa || !e._id ? ctx : { ...ctx, entradaId: String(e._id) })}</div>
 ${!esPagina && e.etiquetas?.length ? `<div class="etiquetas">${e.etiquetas.map(t => `<a class="chip" href="${esc(base)}/etiqueta/${esc(V.slug(t))}">#${esc(t)}</a>`).join('')}</div>` : ''}
 ${esPagina || previa ? '' : compartir}
 ${esPagina || previa || !e._id ? '' : comentarios(ctx, e)}
-${previa ? '' : anuncio(ctx)}
 </article></div></main>
 ${e._id && !previa ? `<img class="pixel" src="${esc(base)}/_v/${esc(e._id)}.gif" alt="" width="1" height="1">` : ''}`;
     return documento(ctx, {

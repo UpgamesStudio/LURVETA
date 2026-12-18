@@ -47,7 +47,7 @@
         E.c = c; E.d = d; E.t = Date.now(); E.err = null;
         E.retirosError = !Array.isArray(ret?.historial);
         if (!E.retirosError) E.retiros = ret.historial;
-        // La página puente no carga anuncios con Premium vigente (mismo dato que guardaba ecoCargarPlan)
+        // Vigencia de Premium para el resto de la interfaz (mismo dato que guardaba ecoCargarPlan)
         try { d.plan ? localStorage.setItem('ug_pase_hasta', yo() + '|' + (+new Date(d.plan.hasta))) : localStorage.removeItem('ug_pase_hasta'); } catch (_) {}
         pintar();
         if (c.planes?.some(p => p.academy) && !E.acPedido) academy(P);
@@ -139,7 +139,6 @@
 
   /* ───────────────────────── Premium ───────────────────────── */
   const GRUPOS = [
-    { id: 'nav', t: 'Navega sin esperas', ic: 'flash-outline', re: /enlace|espera|publicidad|anuncio/i },
     { id: 'ia', t: 'Crea con Nexa', ic: 'sparkles-outline', re: /nexus/i },
     { id: 'uc', t: 'Rinden más tus UpCoins', ic: 'wallet-outline', re: /upcoins|paquete/i },
     { id: 'cr', t: 'Destaca como creador', ic: 'trending-up-outline', re: /visibilidad|insignia|lives/i },
@@ -217,7 +216,6 @@
         </article>`).join('')}
         ${ac ? `<article class="lve-ben lve-ben-ac"><span class="lve-ben-py" aria-hidden="true">${ic('logo-python')}</span><span class="lve-ben-ic">${ic('school-outline')}</span><h3>Aprende con Lurveta Academy</h3><ul><li>${esc(curso?.titulo || 'Cursos de Lurveta Academy')} incluido mientras tu plan ${esc(oLista(planesAc.map(corto)))} esté vigente</li><li>No incluido en el plan ${esc(oLista(planes.filter(x => !x.academy).map(corto)) || 'restante')}</li></ul></article>` : ''}
       </div>
-      <p class="lve-note lve-heart">${ic('heart')}Los creadores siguen ganando con tus aperturas, aunque no veas anuncios.</p>
     </section>`;
 
     const academia = ac && curso ? `<section class="lve-academy" id="lve-academy" aria-labelledby="lve-ac-t">
@@ -499,7 +497,7 @@
       const actividadConocida = typeof d.ingresosLive === 'boolean';
       const it = [[g >= min, `Mínimo ${nf(min)} UC ganados`, g >= min ? 'Listo' : `Te faltan ${nf(min - g, 2)} UC`],
         [!!(d.isVerificado && d.verificadoNivel >= 1), 'Verificación nivel 1 o más', d.isVerificado && d.verificadoNivel >= 1 ? `Nivel ${d.verificadoNivel}` : 'Pendiente'],
-        [actividad, 'Anuncios vistos en tus aportes o ingresos de lives liberados', actividad ? 'Cumplido' : actividadConocida ? 'Pendiente' : 'Por confirmar con el servidor'],
+        [actividad, 'Descargas en tus aportes o ingresos de lives liberados', actividad ? 'Cumplido' : actividadConocida ? 'Pendiente' : 'Por confirmar con el servidor'],
         [!!d.metodoCobro, 'Método de cobro configurado', d.metodoCobro ? esc(d.metodoCobro.resumen) : 'Configúralo abajo'],
         [!!d.metodoCobro && !d.esperaCobroHasta, 'Método de cobro habilitado', d.esperaCobroHasta ? `Disponible desde ${esc(new Date(d.esperaCobroHasta).toLocaleString('es-CO'))}` : d.metodoCobro ? 'Listo' : 'Configúralo abajo'],
         [!!d.emailVerificado, 'Email verificado', d.emailVerificado ? 'Listo' : 'Pendiente']];

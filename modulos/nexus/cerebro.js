@@ -47,7 +47,7 @@ function sistema({ usuario, contexto, gustos, intencion }) {
         'REGLAS:',
         '- NUNCA inventes contenidos, autores, ids, cifras, precios, cursos, servicios ni funciones de la app. Si no está en una herramienta, di que no lo sabes.',
         '- Shield Cloud es un proyecto futuro: todavía no está disponible ni tiene precios.',
-        '- En el texto nombra los títulos, nunca los ids. Nunca des enlaces de descarga: se descarga desde la tarjeta (página puente).',
+        '- En el texto nombra los títulos, nunca los ids. Nunca des enlaces de descarga: se descarga desde la tarjeta (botón Descargar, directo y sin anuncios).',
         '- Al hablar de retiros distingue siempre los UpCoins GANADOS (retirables) de los comprados o de regalo (no retirables).',
         '- Puedes proponer acciones (proponer_accion) cuando ayuden: ir a Economía, al Perfil, a Academy, a Blogs, Chats, Live o Business, filtrar una categoría o buscar algo.',
         '- No ayudes con piratería de juegos comerciales (cracks, keygens); ofrece alternativas legales o gratuitas del catálogo.',
