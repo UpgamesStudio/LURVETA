@@ -35,7 +35,7 @@ async function loadContent() {
     todosLosItems = nexusOrdena(cachedItems);
     // ← FIX: nunca mostrar videos en "Todos" — filtrar igual que la red
     filteredItems = activeCategory
-      ? todosLosItems.filter(i=>i.category===activeCategory)
+      ? todosLosItems.filter(i=>ugEnCat(i))
       : todosLosItems.filter(i=>i.category!=='Video');
     // Mostrar caché y cerrar preloader de inmediato — no esperar la red
     render(filteredItems);
@@ -61,7 +61,7 @@ async function loadContent() {
       ordenados.some((it,i) => !todosLosItems[i] || it._id !== todosLosItems[i]._id || it.descargasEfectivas !== todosLosItems[i].descargasEfectivas || it.likesCount !== todosLosItems[i].likesCount);
     todosLosItems = ordenados;
     if (!document.getElementById('buscador')?.value.trim()) filteredItems = activeCategory
-      ? ordenados.filter(i=>i.category===activeCategory)
+      ? ordenados.filter(i=>ugEnCat(i))
       : ordenados.filter(i=>i.category!=='Video');
 
     window.closePreloader && window.closePreloader();
@@ -107,7 +107,7 @@ document.getElementById('buscador').addEventListener('input', function(e) {
     if (q && window.UG_NEXUS_Q === q) return;
     if(q) {
       const res = todosLosItems.filter(i=>
-        (!activeCategory || i.category === activeCategory) && (String(i.title || '').toLowerCase().includes(q) ||
+        (!activeCategory || ugEnCat(i)) && (String(i.title || '').toLowerCase().includes(q) ||
         (i.description&&i.description.toLowerCase().includes(q)) ||
         String(i.usuario || '').toLowerCase().includes(q) ||
         (i.category&&i.category.toLowerCase().includes(q)) ||
@@ -125,7 +125,7 @@ document.getElementById('buscador').addEventListener('input', function(e) {
     } else {
       _busqSeq++;   // cancela una búsqueda en el servidor que aún no respondió
       filteredItems = activeCategory
-        ? todosLosItems.filter(i=>i.category===activeCategory)
+        ? todosLosItems.filter(i=>ugEnCat(i))
         : todosLosItems.filter(i=>i.category!=='Video');
     }
     render(filteredItems);
@@ -139,12 +139,12 @@ async function ugBuscarServidor(q, vacioSiNada = false) {
   if (q.length < 2) return;
   const n = ++_busqSeq;
   try {
-    const cat = activeCategory ? `&categoria=${encodeURIComponent(activeCategory)}` : '';
+    const cat = activeCategory && activeCategory !== 'Recursos' ? `&categoria=${encodeURIComponent(activeCategory)}` : '';
     const r = await fetchTimeout(`${API_URL}/search/query?q=${encodeURIComponent(q)}&limit=48${cat}`, 8000);
     const d = await r.json();
     const actual = document.getElementById('buscador').value.toLowerCase().trim();
     if (n !== _busqSeq || actual !== q || !d?.success || window.UG_NEXUS_Q === q) return;
-    const srv = Array.isArray(d.items) ? d.items : [];
+    const srv = (Array.isArray(d.items) ? d.items : []).filter(i => activeCategory !== 'Recursos' || ugEnCat(i));
     if (!srv.length) { if (vacioSiNada) { filteredItems = []; render([]); window.UGM?.busqueda(q, 0); } return; }   // sin resultados: lo local (o Nexa)
     // Orden del servidor (relevancia), completando con los datos ya cargados de cada publicación
     const porId = new Map(todosLosItems.map(i => [i._id, i]));
@@ -168,7 +168,7 @@ document.querySelectorAll('.chip').forEach(c=>{
     const buscEl = document.getElementById('buscador');
     buscEl.value = '';
     filteredItems = activeCategory
-      ? todosLosItems.filter(i=>i.category===activeCategory)
+      ? todosLosItems.filter(i=>ugEnCat(i))
       : todosLosItems.filter(i=>i.category!=='Video');
     render(filteredItems);
   });

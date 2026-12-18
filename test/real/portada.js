@@ -44,24 +44,23 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   if (!C.prueba('el catálogo real cargó', n > 3, `publicaciones: ${n} · espera: ${espera1 || 'ok'} · url: ${p.url()} · errores: ${errores.slice(0, 3).join(' | ') || 'ninguno'} · /items: ${apiPedidas.join(' ; ') || 'sin pedir'}`)) { await b.close(); web.cerrar(); process.exit(1); }
   await espera(1500);
 
-  C.seccion('Carrusel «Recomendados para ti»');
-  const hayCar = await p.$('.ugc');
-  if (C.prueba('aparece', !!hayCar)) {
-    await p.locator('.ugc').scrollIntoViewIfNeeded(); await espera(2500);
-    // Recorre todas las tarjetas para que carguen sus portadas
-    const total = await p.evaluate(() => document.querySelectorAll('.ugc-card').length);
-    for (let i = 0; i < total; i++) { await p.evaluate(i => document.querySelector(`.ugc-dots [data-dot="${i}"]`).click(), i); await espera(350); }
+  // Rediseño Liquid Glass: «Recomendados para ti» son tarjetas editoriales horizontales (sustituyen al carrusel anterior)
+  C.seccion('«Recomendados para ti»');
+  const hayRec = await p.$('.r2-sec-rec .r2-card');
+  if (C.prueba('aparece', !!hayRec)) {
+    const pista = '.r2-sec-rec .r2-track';
+    await p.locator('.r2-sec-rec').scrollIntoViewIfNeeded(); await espera(1500);
+    const total = await p.evaluate(s => document.querySelector(s).children.length, pista);
+    for (let i = 0; i < total; i++) { await p.evaluate(([s, i]) => document.querySelector(s).children[i].scrollIntoView({ inline: 'start', block: 'nearest' }), [pista, i]); await espera(300); }
     await espera(1200);
-    const img = await p.evaluate(() => [...document.querySelectorAll('.ugc-card-bg')].map(i => ({ ok: i.complete && i.naturalWidth > 0 && /res\.cloudinary|^https:/.test(i.currentSrc) && !/UG_PH|placeholder|data:/.test(i.currentSrc), src: i.currentSrc })));
+    const img = await p.evaluate(() => [...document.querySelectorAll('.r2-sec-rec .r2-cover-img')].map(i => ({ ok: i.complete && i.naturalWidth > 0 && /res\.cloudinary|^https:/.test(i.currentSrc) && !/UG_PH|placeholder|data:/.test(i.currentSrc), src: i.currentSrc })));
     C.prueba(`todas las portadas cargan (${img.filter(x => x.ok).length}/${img.length})`, img.every(x => x.ok), img.filter(x => !x.ok).map(x => x.src).join(' · '));
-    for (let k = 0; k < 3; k++) {
-      await espera(600);
-      const t = await p.evaluate(() => document.querySelector('.ugc-card[data-pos="centro"] .ugc-card-t').textContent);
-      await p.locator('.ugc-card[data-pos="centro"] [data-ver]').click(); await espera(1000);
+    for (let k = 0; k < Math.min(3, total); k++) {
+      const t = await p.evaluate(([s, k]) => { const c = document.querySelector(s).children[k]; c.scrollIntoView({ inline: 'start', block: 'center' }); return c.querySelector('.r2-t').textContent; }, [pista, k]); await espera(500);
+      await p.evaluate(([s, k]) => document.querySelector(s).children[k].querySelector('.r2-card').click(), [pista, k]); await espera(1200);
       const f = await p.evaluate(() => document.getElementById('ds-title').textContent);
-      C.prueba(`«Ver más» abre la misma publicación (${t.slice(0, 30)})`, t.trim() === f.trim() || f.includes(t.trim()), `tarjeta «${t}» → ficha «${f}»`);
-      await p.goBack(); await espera(600);
-      await p.evaluate(() => document.querySelector('.ugc-dots [data-dot].on').nextElementSibling?.click());
+      C.prueba(`la tarjeta abre la misma publicación (${t.slice(0, 30)})`, t.trim() === f.trim() || f.includes(t.trim()), `tarjeta «${t}» → ficha «${f}»`);
+      await p.goBack(); await espera(900);
     }
   }
 
@@ -78,10 +77,10 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   C.seccion('Ficha de la publicación');
   const item = await p.evaluate(() => { const it = todosLosItems.find(i => i.category !== 'Video' && i.image); openDetail(it); return { id: it._id, t: it.title }; });
   await espera(1500);
-  const ficha = await p.evaluate(() => ({ titulo: document.getElementById('ds-title').textContent, dl: document.getElementById('ds-download').getAttribute('href') || '', panel: !!document.querySelector('#ds-tienda .dst-panel #ds-download'), val: document.getElementById('dst-val')?.textContent || '', url: location.search }));
+  const ficha = await p.evaluate(() => ({ titulo: document.getElementById('ds-title').textContent, dl: document.getElementById('ds-download').getAttribute('href') || '', panel: !!document.querySelector('#r2-ds-cta #ds-download'), val: document.getElementById('dst-val')?.textContent || '', url: location.search }));
   C.prueba('muestra el título correcto', ficha.titulo === item.t, ficha.titulo);
   C.prueba('«Obtener link» va a la página puente de esa publicación', ficha.dl.startsWith(`puente.html?id=${item.id}`), ficha.dl);
-  C.prueba('panel de cristal con el botón de descarga', ficha.panel);
+  C.prueba('barra «Obtener» con el botón de descarga', ficha.panel);
   C.prueba('valoración o datos reales', ficha.val.trim().length > 3, ficha.val);
   C.prueba('sin botón «Comprar»', !(await p.$('#ds-buy-btn, .sheet-buy-btn, #buy-modal-overlay')));
   C.prueba('la URL lleva ?id= (se puede compartir)', ficha.url.includes(`id=${item.id}`), ficha.url);
