@@ -44,7 +44,7 @@ El destino sale **solo de la base de datos**: ningún parámetro de la URL decid
 
 ## Decisiones pendientes del propietario (bloquean fases siguientes)
 
-1. **Regla H23** (`UC_RETIRO_SOLO_PUBLICIDAD`, vigente desde 2027-01-15 en `modulos/upcoins.js`): «solo se retira lo ganado por publicidad». Sin publicidad, desde esa fecha **nadie podría retirar ingresos nuevos**. Hace falta una regla sustituta aprobada (qué saldos son retirables) antes del 15 de enero. No se tocó.
+1. **Regla H23** — **resuelta (18-dic-2026): el propietario la canceló.** Sale de los Términos (v8.6) y en `modulos/upcoins.js` queda apagada por defecto; solo `UC_RETIRO_SOLO_PUBLICIDAD=1` o una fecha ISO la encienden, y habría que anunciarla antes. Consecuencia: lo que un creador recibe por regalos y apoyos sigue siendo retirable tras 7 días aunque se pagara con UpCoins comprados; el control antifraude que añadía H23 no se aplica.
 2. **Términos y Privacidad** (`public/terminos_condiciones.html`, `public/politica-privacidad.html`): siguen describiendo anuncios, Cuty/Adsterra y la página puente. Son la versión legal vigente; cambiarla requiere versión nueva aprobada y aviso a usuarios. No se tocaron.
 3. **Cuentas de Cuty.io y Adsterra**: el token de publicador de Cuty y las claves de zona de Adsterra estuvieron en el repositorio (historial público). Recomendado: cobrar el saldo pendiente, revocar/rotar el token y cerrar o pausar las cuentas. No se reescribió el historial de Git.
 4. **Fondo Premium / pagos por «pase»**: el reparto al creador cuando un Premium saltaba el puente ya no se dispara. Decidir si el fondo se reparte con otra métrica (p. ej. aperturas de descarga de usuarios Premium) o se retira.
