@@ -67,7 +67,7 @@ const INICIO = RAIZ + '/';   // la biblioteca es la portada (antes /public/bibli
 
 /** Categoría de preferencias a la que pertenece una notificación (null = no se envía push). */
 function categoria(n) {
-    if (n.tipo === 'nueva_publicacion' || n.tipo === 'nueva_entrada') return 'publicaciones';
+    if (n.tipo === 'nueva_publicacion' || n.tipo === 'nueva_entrada' || n.tipo === 'actualizacion') return 'publicaciones';
     if (n.tipo === 'descarga') return null;                       // demasiadas: solo dentro de la app
     if (['seguidor', 'favorito', 'comentario', 'logro'].includes(n.tipo)) return 'social';
     const t = n.itemTitle || '';
@@ -88,6 +88,7 @@ function contenido(n) {
     const item = n.itemId && /^[a-f\d]{24}$/i.test(n.itemId) ? `${INICIO}?id=${n.itemId}` : INICIO;
     switch (n.tipo) {
         case 'nueva_publicacion': return { title: `${e} publicó algo nuevo`, body: recorta(titulo || 'Toca para verlo', 120), url: item, image: img, tag: `pub-${n.itemId}` };
+        case 'actualizacion':     return { title: `${e} actualizó una publicación que guardaste`, body: recorta(titulo || 'Toca para ver la versión nueva', 120), url: item, image: img, tag: `act-${n.itemId}` };
         case 'nueva_entrada':     return { title: `${e} publicó en su blog`, body: recorta(titulo || 'Toca para leerlo', 120), url: /^https:\/\//.test(n.itemId || '') ? n.itemId : INICIO, image: img, tag: `blog-${String(n.itemId).slice(-40)}` };
         case 'seguidor':          return { title: `${e} empezó a seguirte`, body: 'Toca para ver su perfil', url: `${BASE}perfil-publico.html?u=${encodeURIComponent(n.emisor)}`, tag: `seg-${n.emisor}` };
         case 'favorito':          return { title: `A ${e} le gustó tu publicación`, body: recorta(titulo, 120), url: item, image: img, tag: `fav-${n.itemId}` };

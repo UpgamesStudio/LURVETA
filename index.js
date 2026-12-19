@@ -576,6 +576,9 @@ JuegoSchema.add({ imageOrigen: { type: String, default: '' }, portadaMigrada: { 
 // Visibilidad: impulsoHasta = el autor tiene Premium (sube en el inicio); destacadoHasta = lo
 // destacó pagando UpCoins (aparece arriba marcado como "Promocionado")
 JuegoSchema.add({ impulsoHasta: { type: Date, default: null }, destacadoHasta: { type: Date, default: null } });
+// Alertas de actualización a quien la guardó en favoritos (modulos/avisosVersion.js)
+JuegoSchema.add({ actualizacionPendiente: { type: Boolean, default: false }, avisoActualizacionEn: { type: Date, default: null } });
+JuegoSchema.index({ actualizacionPendiente: 1 }, { partialFilterExpression: { actualizacionPendiente: true } });
 JuegoSchema.add({ comprasAplicadas: { type: [String], default: undefined, select: false } });   // refs de promociones ya aplicadas (entrega única, modulos/upcoins.js)
 // Nivel de la promoción pagada (estandar | plus | max): más UpCoins, más peso en el feed (upgames-ranking.js)
 JuegoSchema.add({ promoNivel: { type: String, default: null } });
@@ -754,7 +757,7 @@ const Favorito = mongoose.model('Favoritos', FavoritosSchema);
 
 const NotificacionSchema = new mongoose.Schema({
     destinatario: { type: String, required: true, index: true },
-    tipo:     { type: String, enum: ['nueva_publicacion', 'nueva_entrada', 'favorito', 'descarga', 'sistema', 'comentario', 'seguidor', 'logro', 'republicacion'], required: true },
+    tipo:     { type: String, enum: ['nueva_publicacion', 'nueva_entrada', 'actualizacion', 'favorito', 'descarga', 'sistema', 'comentario', 'seguidor', 'logro', 'republicacion'], required: true },
     emisor:   { type: String, required: true },
     itemId:   { type: String, default: '' },
     itemTitle:{ type: String, default: '' },

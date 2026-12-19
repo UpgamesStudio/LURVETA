@@ -386,6 +386,7 @@ app.put("/items/:id", verificarToken, [
         // Cambiar el enlace de una publicación ya verificada la devuelve a revisión:
         // evita publicar un enlace bueno y luego cambiarlo por otro distinto sin control.
         if (updates.link !== undefined && String(updates.link).trim() !== String(item.link || '').trim()) { updates.linkStatus = 'revision'; updates.enlaceMuertoDesde = null; }
+        require('../modulos/avisosVersion').marcar(updates, item);   // avisa a sus favoritos cuando el enlace nuevo pase la revisión
         // Si cambia el título o la categoría se vuelve a evaluar (lo aprobado por el equipo se respeta
         // mientras el título siga igual; lo pausado a mano por el equipo no lo despausa el creador)
         if (updates.title !== undefined || updates.category !== undefined) {

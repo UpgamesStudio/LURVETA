@@ -24,6 +24,11 @@ function iniciarJobsAutomaticos() {
     setTimeout(migrar, 60000).unref();
     setInterval(migrar, 20 * 60000).unref();
 
+    // Alertas de actualización: el enlace nuevo ya revisado → aviso a quien la guardó en favoritos
+    const avisarVersiones = () => require('./avisosVersion').procesar({ Juego, Favorito: require('mongoose').model('Favoritos'), Notificacion })
+        .then(n => { if (n) logger.info(`[actualizaciones] avisadas ${n} publicación(es)`); }).catch(e => logger.warn(`[actualizaciones] ${e.message}`));
+    setInterval(avisarVersiones, 10 * 60000).unref();
+
 
     // JOB 2: Limpiar comentarios vacíos y duplicados (cada 24h)
     async function limpiarComentarios() {

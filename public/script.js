@@ -5894,6 +5894,7 @@ const UGN = { lista: [], filtro: 'todas', vistos: new Set(), inicio: Date.now(),
 const UGN_TIPOS = {
   nueva_publicacion: { ic: 'cloud-upload', c: '#32D583', cat: 'publicaciones' },
   nueva_entrada: { ic: 'newspaper', c: '#5AC8FA', cat: 'publicaciones' },
+  actualizacion: { ic: 'refresh-circle', c: '#32D583', cat: 'publicaciones' },
   favorito:   { ic: 'heart', c: '#ff5c7a', cat: 'social' },
   republicacion: { ic: 'repeat', c: '#5AC8FA', cat: 'social' },
   comentario: { ic: 'chatbubble', c: '#5AC8FA', cat: 'social' },
@@ -5924,6 +5925,7 @@ function ugnTexto(n) {
   switch (n.tipo) {
     case 'nueva_publicacion': return { quien: e, accion: 'publicó algo nuevo', sub: t };
     case 'nueva_entrada': return { quien: e, accion: 'publicó en su blog', sub: t };
+    case 'actualizacion': return { quien: e, accion: 'actualizó una publicación que guardaste', sub: t };
     case 'favorito':   return { quien: e, accion: 'guardó tu publicación', sub: t };
     case 'republicacion': return { quien: e, accion: 'republicó tu publicación', sub: msg || t };
     case 'comentario': return { quien: e, accion: 'comentó tu publicación', sub: msg || t };
@@ -6245,7 +6247,7 @@ async function ugnAjustes(mostrar) {
       <div><b>${activo ? 'Avisos activados en este dispositivo' : 'Avisos desactivados en este dispositivo'}</b><small>${dispositivos} dispositivo(s) recibiendo avisos</small></div></div>
     <div class="ugn-set-row">${activo ? '<button onclick="ugnProbar()">Enviar aviso de prueba</button><button class="ghost" onclick="ugnDesuscribir()">Desactivar aquí</button>' : '<button onclick="ugnSuscribir(false).then(()=>ugnAjustes(true))">Activar avisos aquí</button>'}</div>
     <div class="ugn-group">Qué quieres recibir en el móvil</div>
-    ${fila('publicaciones', 'cloud-upload-outline', 'Nuevas publicaciones', 'Cuando un creador que sigues sube algo')}
+    ${fila('publicaciones', 'cloud-upload-outline', 'Publicaciones', 'Cuando un creador que sigues sube algo o actualiza algo que guardaste')}
     ${fila('mensajes', 'chatbubbles-outline', 'Mensajes', 'Mensajes privados del chat')}
     ${fila('social', 'heart-outline', 'Actividad social', 'Seguidores, me gusta, comentarios y logros')}
     ${fila('anuncios', 'megaphone-outline', 'Anuncios de Lurveta', 'Novedades y actualizaciones')}
