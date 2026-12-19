@@ -49,8 +49,8 @@
 
   <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v8.8:</strong> <strong>Lurveta Business puede alojar archivos</strong>
     (juegos, apps, mods y otros archivos de tus publicaciones) en el almacenamiento de Lurveta, dentro de la cuota de tu plan. <strong>Cada archivo lo analiza
-    automáticamente el antivirus ClamAV</strong> antes de poder descargarse: si no detecta nada se publica; si detecta algo o no se puede analizar,
-    se rechaza y se borra. El contenido de un comprimido con contraseña no se analiza por dentro. No hay revisión humana previa y <strong>ningún antivirus garantiza que un archivo sea seguro</strong> (<a href="#archivos-alojados">Módulo C, sección 01</a>).
+    automáticamente el antivirus ClamAV</strong> antes de poder descargarse: si no detecta nada se publica; si detecta algo, está cifrado o con contraseña o no se puede analizar,
+    se rechaza y se borra. No hay revisión humana previa y <strong>ningún antivirus garantiza que un archivo sea seguro</strong> (<a href="#archivos-alojados">Módulo C, sección 01</a>).
     Las publicaciones con enlace externo siguen igual. No cambia ningún precio ni regla de UpCoins.</div></div>
   <details class="lg-hist"><summary>Ver el historial de cambios <small>(v8.7 y anteriores)</small></summary>
   <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v8.7:</strong> <strong>los creadores reciben el 90 %</strong>
@@ -200,10 +200,8 @@
       <li><strong>Dónde se guardan:</strong> en almacenamiento privado contratado por Lurveta (Cloudflare R2). Nadie puede descargar un archivo hasta que termina su análisis; después,
         la descarga se entrega con enlaces temporales de pocos minutos.</li>
       <li><strong>Análisis antivirus automático:</strong> cada archivo lo analiza automáticamente el antivirus <strong>ClamAV</strong>, que Lurveta opera en su propia infraestructura.
-        No hay revisión humana previa. Si ClamAV no detecta nada, el archivo se publica; si detecta algo o no se puede analizar, <strong>se rechaza y se borra</strong>, y el espacio
-        ve el motivo. Si el antivirus no está disponible, el archivo espera y no se publica.</li>
-      <li><strong>Lo que el análisis no cubre:</strong> el contenido de un comprimido protegido con contraseña y, dentro de un comprimido, lo que supera los límites de análisis
-        no se analizan; esos archivos pueden publicarse igualmente.</li>
+        No hay revisión humana previa. Si ClamAV no detecta nada, el archivo se publica; si detecta algo, el archivo está cifrado o protegido con contraseña, supera los límites de análisis
+        o no se puede analizar, <strong>se rechaza y se borra</strong>, y el espacio ve el motivo. Si el antivirus no está disponible, el archivo espera y no se publica.</li>
       <li><strong>Sin garantía:</strong> «sin detecciones» significa solo que ClamAV no encontró amenazas conocidas en ese momento. <strong>Ningún antivirus garantiza que un archivo esté libre
         de malware</strong>, ni que funcione, sea legal o corresponda a lo descrito. Descargarlo y ejecutarlo sigue siendo decisión y riesgo de quien lo descarga (<a href="#safe-harbor">sección 16</a>).</li>
       <li><strong>Responsabilidad del espacio:</strong> quien sube un archivo declara que tiene derecho a distribuirlo, que no contiene malware ni contenido prohibido
