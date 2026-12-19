@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.13.2';   // F3: textos de beneficios de Premium; antes: Términos v8.6 y Privacidad v4.4 (las cachés anteriores se borran al activar)
+const CACHE_VERSION = 'upgames-v8.13.3';   // Términos v8.8 y Privacidad v4.5 (archivos alojados y antivirus); antes: F3, textos de Premium
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
