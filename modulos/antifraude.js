@@ -14,13 +14,14 @@
  *      1–2 pagadores o por cuentas de menos de 30 días. Mientras haya una incidencia de reversión abierta
  *      (abono ya liberado que se revirtió), no se puede retirar.
  *
- * Todo depende de UC_ANTIFRAUDE=1. Apagada, nada cambia. Encenderla exige anunciarla antes en los Términos.
+ * Anunciado en los Términos v8.7: encendido en producción salvo UC_ANTIFRAUDE=0; fuera de producción solo con UC_ANTIFRAUDE=1
+ * (así las pruebas que no son de antifraude no cambian). Apagado, nada cambia.
  */
 'use strict';
 
 const DIA = 864e5;
 const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : d; };
-const activo = (env = process.env) => env.UC_ANTIFRAUDE === '1';
+const activo = (env = process.env) => env.UC_ANTIFRAUDE === '1' || (env.UC_ANTIFRAUDE !== '0' && env.NODE_ENV === 'production');
 const conf = (env = process.env) => ({
     maduracionDias: num(env.UC_MADURACION_DIAS, 120),
     topeDiaUc: num(env.UC_TOPE_DIA, 2500),

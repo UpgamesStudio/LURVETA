@@ -46,6 +46,7 @@
   .ugp-brands span{padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:.62rem;font-weight:800;letter-spacing:.04em;color:#dfe3ea}
   .ugp-precio{margin-left:auto;text-align:right;font-weight:800;color:#fff;font-size:1rem;white-space:nowrap}
   .ugp-precio small{display:block;color:#A3A8B6;font-size:.68rem;font-weight:600}
+  .ugp-com{display:block;color:#9AA0AE;font-size:.72rem;margin:2px 0 6px}
   .ugp-or{display:flex;align-items:center;gap:10px;color:#6C7180;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
   .ugp-or::before,.ugp-or::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1)}
   .ugp-resumen{padding:11px 13px;border-radius:12px;background:rgba(90,200,250,.07);border:1px solid rgba(90,200,250,.22);font-size:.82rem;line-height:1.5;color:#dfe6f2}
@@ -115,9 +116,9 @@
   const cargarMP = () => cargarScript('https://sdk.mercadopago.com/js/v2', 'MercadoPago');
 
   /** Precio en USD del producto según el catálogo (el servidor vuelve a calcularlo al cobrar). */
-  function usdDe(c, producto) {
+  function usdDe(c, producto, metodo) {
     const [t, id] = producto.split(':');
-    if (t === 'monedas') return c.paquetes.find(x => x.id === id).usd;
+    if (t === 'monedas') { const p = c.paquetes.find(x => x.id === id); return p.total?.[metodo] ?? p.usd; }   // + comisión de la pasarela
     if (t === 'plan') return c.planes.find(x => x.id === id).usd;
     if (t === 'acceso') return c.acceso.usd;
     return (ucDe(c, producto) || 0) * c.monedaUsd;
@@ -198,8 +199,8 @@
     const paq = producto.startsWith('monedas:') ? c.paquetes.find(x => `monedas:${x.id}` === producto) : null;
     const pIA = producto.startsWith('ia:') ? c.ia?.find(x => `ia:${x.id}` === producto) : null;
     const recibes = biz ? `<b>Lurveta Business · ${esc(cot.nombre)}</b> durante 1 ${esc(cot.periodo)} para este espacio: sus límites y funciones (Academy para el equipo si el plan la incluye) se activan al aprobarse el pago. Si ya tienes este plan, el periodo se suma al actual; si cambias desde otro plan pagado, el tiempo que te queda se convierte según lo que pagaste.`
-      : plan ? `<b>${esc(plan.nombre)}</b> durante ${plan.dias} días: ${UGPAGOS_NEXA()} mensajes de Nexa al día, más visibilidad para tus publicaciones, +10% de UpCoins en cada paquete e insignia ⭐ en los lives. <b>Pagando con dinero</b> recibes además 🪙 ${fmt(plan.monedasRegalo || 0)} UpCoins de regalo. Los días se suman si ya eres Premium.`
-      : paq ? `<b>🪙 ${fmt(paq.monedas)} UpCoins</b>${est?.plan ? ` + ${fmt(paq.bonoPase ?? Math.floor(paq.monedas * (c.bonoPaquete || 0.1)))} extra por ser Premium` : ''}, para regalos en lives, Nexa, Premium, accesos directos o destacar tus publicaciones. No vencen.`
+      : plan ? `<b>${esc(plan.nombre)}</b> durante ${plan.dias} días: ${UGPAGOS_NEXA()} mensajes de Nexa al día, más visibilidad para tus publicaciones e insignia ⭐ en los lives. <b>Pagando con dinero</b> recibes además 🪙 ${fmt(plan.monedasRegalo || 0)} UpCoins de regalo. Los días se suman si ya eres Premium.`
+      : paq ? `<b>🪙 ${fmt(paq.monedas)} UpCoins</b>${est?.plan && (paq.bonoPase ?? 0) > 0 ? ` + ${fmt(paq.bonoPase)} extra por ser Premium` : ''}, para regalos en lives, Nexa, Premium, accesos directos o destacar tus publicaciones. No vencen.`
       : pIA ? `<b>${pIA.mensajes} mensajes de Nexa</b> para usar cuando se acaben tus mensajes gratis del día. No vencen.`
       : producto.startsWith('impulso:') ? (() => {
           const [, , dias = '1', nivel = 'estandar'] = producto.split(':');
@@ -209,8 +210,13 @@
         })()
       : `<b>Acceso directo</b> a esta publicación: queda desbloqueada en tu cuenta.`;
     const resumen = `<div class="ugp-resumen"><div>${recibes}</div><small>Pago único · <b>sin renovación automática</b> · retracto en 5 días hábiles si no lo has usado · <a href="./terminos_condiciones.html#pagos" target="_blank" rel="noopener">Términos</a></small></div>`;
-    const usd = biz ? cot.usd : conDinero ? usdDe(c, producto) : 0;
     const tarjeta = biz ? (m.tarjeta === 'mercadopago' ? 'mercadopago' : null) : m.tarjeta;
+    const metodoT = tarjeta === 'mercadopago' ? 'tarjeta_mp' : 'paypal';
+    const usd = biz ? cot.usd : conDinero ? usdDe(c, producto, metodoT) : 0;
+    // La comisión de la pasarela la paga quien compra (Términos v8.7): se muestra aparte, antes de pagar
+    const neto = biz ? (cot.neto ?? cot.usd) : paq ? paq.usd : usd;
+    const comision = (u, metodo) => u > neto + 0.004 ? `<small class="ugp-com">Incluye US$${(u - neto).toFixed(2)} de comisión de ${metodo}: la paga quien compra, no el creador</small>` : '';
+    const usdPP = paq ? usdDe(c, producto, 'paypal') : usd;
     const localP = biz ? cot.local : localDe(c, producto);
 
     el.innerHTML = `<div class="ugp">
@@ -222,12 +228,13 @@
         <span class="ugp-tag">RECOMENDADO</span>
         <div class="ugp-card-h"><div class="ugp-ic">💳</div><div><b>Tarjeta de crédito o débito</b><small>${tarjeta === 'mercadopago' ? 'Visa, Mastercard, Amex, débito · Mercado Pago' : 'Sin cuenta de PayPal · en segundos'}</small></div>
           <div class="ugp-precio">US$${usd.toFixed(2)}${m.mercadopago && localP ? `<small>${esc(local(localP, m.mercadopago.moneda))}</small>` : ''}</div></div>
+        ${comision(usd, tarjeta === 'mercadopago' ? 'Mercado Pago' : 'PayPal')}
         <div class="ugp-brands"><span>VISA</span><span>MASTERCARD</span><span>AMEX</span><span>DÉBITO</span></div>
         <div data-ugp="tarjeta" class="ugp-mp"><div class="ugp-load"></div></div>
       </div>` : `<p class="ugp-msg warn">${esc(MOTIVOS[c.pagos] || MOTIVOS.sin_configurar)}</p>`) : ''}
-      ${conDinero && !biz && m.paypal && m.tarjeta === 'mercadopago' ? '<div class="ugp-or">o</div><div data-ugp="paypal"></div>' : ''}
+      ${conDinero && !biz && m.paypal && m.tarjeta === 'mercadopago' ? `<div class="ugp-or">o</div>${usdPP > neto + 0.004 ? `<p class="ugp-msg">Con PayPal: <b>US$${usdPP.toFixed(2)}</b>${comision(usdPP, 'PayPal')}</p>` : ''}<div data-ugp="paypal"></div>` : ''}
       ${conDinero && tarjeta ? `<p class="ugp-safe">🔒 Pago cifrado. ${tarjeta === 'mercadopago' ? 'Mercado Pago' : 'PayPal'} procesa tu tarjeta: Lurveta nunca ve ni guarda sus datos.</p>` : ''}
-      ${!conDinero && ucs.total < precioUC ? `<button type="button" class="ugp-alt" data-ugp="recargar"><span class="e">➕</span><span>Conseguir UpCoins<small>Desde US$1,29 con tarjeta o PayPal</small></span></button>` : ''}
+      ${!conDinero && ucs.total < precioUC ? `<button type="button" class="ugp-alt" data-ugp="recargar"><span class="e">➕</span><span>Conseguir UpCoins<small>Desde US$5 con tarjeta o PayPal</small></span></button>` : ''}
     </div>`;
 
     // UpCoins (instantáneo): primero los comprados, luego los ganados
@@ -348,7 +355,7 @@
     el.innerHTML = `<div class="ugp">
       <div class="ugp-bal"><div><small>Tus UpCoins</small><br><b data-ugp="bal">🪙 ${fmt(Math.floor(est.upcoins?.total ?? est.monedas))}</b></div><small style="text-align:right">${aviso || `1 UpCoin = US$0,02<br>úsalos en lives, Nexa, Premium y más`}</small></div>
       <div class="ugp-packs">${c.paquetes.map(p => `<button type="button" class="ugp-pack" data-p="${esc(p.id)}">${p.extra ? `<span class="x">${esc(p.extra)}</span>` : ''}<div class="m">🪙 ${fmt(p.monedas)}</div><div class="u">US$${p.usd.toFixed(2)}</div></button>`).join('')}</div>
-      <div data-ugp="pago"><p class="ugp-msg">Elige un paquete para pagar con tarjeta o PayPal.${est.plan ? ` <b style="color:#FFC83D">Por ser Premium recibes +${Math.round((c.bonoPaquete || 0.1) * 100)}% de UpCoins extra.</b>` : ''}</p></div>
+      <div data-ugp="pago"><p class="ugp-msg">Elige un paquete para pagar con tarjeta o PayPal.${est.plan && c.bonoPaquete > 0 ? ` <b style="color:#FFC83D">Por ser Premium recibes +${Math.round(c.bonoPaquete * 100)}% de UpCoins extra.</b>` : ''}</p></div>
       <p class="ugp-safe">Los UpCoins comprados se usan dentro de Lurveta y no se cambian por dinero (los que ganas como creador sí se pueden retirar). Si no los usas, puedes retractarte en 5 días hábiles. <a href="./terminos_condiciones.html#pagos" target="_blank" style="color:#32D583">Términos</a></p>
     </div>`;
     el.querySelectorAll('.ugp-pack').forEach(b => b.onclick = () => {

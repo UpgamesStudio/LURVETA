@@ -4903,7 +4903,7 @@ document.addEventListener('keydown', e => {
 //     (y cierra la sesión si la hay).
 (function ugAceptacionLegal() {
   // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
-  const TERMINOS_VERSION = 'T8.6-P4.4';
+  const TERMINOS_VERSION = 'T8.7-P4.4';
   const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
   const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
   const LANDING = '/';
@@ -6426,7 +6426,7 @@ let _ugPagosJs = null;
 const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   if (window.UGPagos) return ok();
   const s = document.createElement('script');
-  s.src = './upgames-pagos.js?v=20261216n'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
+  s.src = './upgames-pagos.js?v=20261219c'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
   document.head.appendChild(s);
 }));
 function ecoAbrirTienda() {

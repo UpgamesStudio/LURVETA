@@ -14,8 +14,27 @@
 
 Compras anteriores: conservan su precio (`LiveTx.usd`) y sus beneficios (`planAcademy`); el catálogo anterior (US$4,99 / US$39,99) no daba Academy y no se añade retroactivamente.
 
-Reglas que Business **no** toca: valor de la UpCoin (`L.MONEDA_USD`), reparto (`REPARTO`), UpCoins compradas y
-de suscripción no retirables, retirables solo las ganadas por publicidad, beneficios ya comprados.
+Reglas que Business **no** toca: valor de la UpCoin (`L.MONEDA_USD`), reparto (`REPARTO`: 90 % creador / 10 % Lurveta
+desde los Términos v8.7), UpCoins compradas y de regalo no retirables, beneficios ya comprados.
+
+## F3 · Comisión de la pasarela y planes de almacenamiento (propuesta, pendiente del propietario)
+Desde la v8.7, al precio en dinero de los paquetes de UpCoins y de los planes Business se suma la comisión de la pasarela
+(`modulos/recargo.js`): la paga el cliente, no el creador. Tarifas por defecto, **públicas y sin confirmar con la cuenta del dueño**:
+PayPal Colombia 5,40 % + US$0,30; Mercado Pago Colombia 3,29 % + COP 800 (≈ US$0,20) + 19 % de IVA sobre la comisión.
+Se ajustan con `RECARGO_PAYPAL_PCT`, `RECARGO_PAYPAL_FIJO_USD`, `RECARGO_MP_PCT`, `RECARGO_MP_FIJO_USD`, `RECARGO_MP_IVA_PCT`;
+`RECARGO_PASARELA=0` lo apaga. No incluye retenciones locales (retefuente, ICA).
+
+Almacenamiento: base 2 GB por espacio, 10 GB con Premium del propietario (`STORAGE_PREMIUM_GB`). Propuesta para planes de pago
+(se crean como **borrador** en el panel admin; el cobro sigue detrás de `BUSINESS_BILLING_ENABLED`):
+
+| Plan | Espacio | Precio neto propuesto | Total con Mercado Pago | Coste R2 al límite* |
+|---|---|---|---|---|
+| Professional | 50 GB | US$14,99/mes | US$15,85 | ≈ US$0,75/mes |
+| Business | 200 GB | US$39,99/mes | US$41,87 | ≈ US$3,00/mes |
+
+\*Precio público de Cloudflare R2 (US$0,015 por GB-mes, sin salida); faltan operaciones y el escaneo antimalware. Business se paga solo con
+Mercado Pago. Lurveta conserva el neto completo: la pasarela ya la pagó el cliente.
+Productos digitales de creadores (cuando existan): misma regla, 10 % Lurveta / 90 % creador y comisión de la pasarela sumada al comprador.
 
 ## Propuesta Business (pendiente de decisión del propietario)
 | Plan | Precio propuesto | Qué incluiría | Estado |

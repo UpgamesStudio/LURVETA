@@ -46,10 +46,9 @@ const BENEFICIOS_PASE = [
     `${Derechos.NEXA_PREMIUM_DIA} mensajes de Nexa al día con el modelo más potente`,
     'Más visibilidad para tus publicaciones en el inicio',
     'UpCoins de regalo al pagar con dinero',
-    '+10% de UpCoins extra en cada paquete que compres',
     'Insignia ⭐ junto a tu nombre en el chat de los lives',
 ];
-const BONO_PAQUETE = 0.10;
+const BONO_PAQUETE = 0;   // F3: sin UpCoins extra por Premium en paquetes (con el 90 % para creadores no cabe)
 // Créditos de Nexa (mensajes extra cuando se acaban los gratis del día)
 const PAQUETES_IA = [
     { id: 'ia5',  mensajes: 5,  monedas: 5 },
@@ -59,6 +58,7 @@ const PAQUETES_IA = [
 const IMPULSO = { horas: 24, monedas: 50 };   // compatibilidad: "impulso:<id>" = 1 día Estándar
 const plan = id => PLANES.find(p => p.id === id) || null;
 const Vigencias = require('../modulos/vigenciasPremium');
+const Recargo = require('../modulos/recargo');
 // Lurveta Business (planes de pago de un espacio): carga diferida, solo lo usa el producto business:
 const Biz = () => ({ B: require('../modulos/business'), E: require('../modulos/businessEquipos'), P: require('../modulos/businessPlanes') });
 // Premium dado desde el panel admin (cortesía, soporte): mismos beneficios, sin precio
@@ -98,13 +98,12 @@ function precioUC(p) {
     if (p.tipo === 'impulso') return p.monedas;
     return null;   // los paquetes de UpCoins se compran con dinero
 }
-/** Precio en USD al pagar con dinero (tarjeta o PayPal). */
-function precioUsd(p) {
-    if (p.tipo === 'monedas') return p.paquete.usd;
-    if (p.tipo === 'acceso') return 1;
-    if (p.tipo === 'plan') return p.plan.usd;
-    if (p.tipo === 'business') return p.usd;   // fijado por la cotización del servidor
-    return r2((precioUC(p) || 0) * L.MONEDA_USD);
+/** Precio en USD al pagar con dinero: paquetes y Business suman la comisión de la pasarela (la paga el cliente). */
+function precioUsd(p, metodo) {
+    const neto = p.tipo === 'monedas' ? p.paquete.usd : p.tipo === 'acceso' ? 1 : p.tipo === 'plan' ? p.plan.usd
+        : p.tipo === 'business' ? p.usd   // fijado por la cotización del servidor
+        : r2((precioUC(p) || 0) * L.MONEDA_USD);
+    return Recargo.aplica(p.tipo) ? Recargo.total(neto, metodo) : neto;
 }
 const descripcion = p => p.tipo === 'monedas' ? `${p.paquete.monedas} UpCoins` : p.tipo === 'acceso' ? 'Acceso directo Lurveta'
     : p.tipo === 'plan' ? `${p.plan.nombre} Lurveta` : p.tipo === 'business' ? `Lurveta Business · ${p.nombre || p.planId}` : p.tipo === 'ia' ? `${p.paquete.mensajes} mensajes de Nexa` : `Promocionar publicación ${p.dias} día${p.dias > 1 ? 's' : ''} (${p.monedas} UpCoins)`;
@@ -139,8 +138,8 @@ function registrar(app, deps) {
     });
 
     // ── Entrega (idempotente por ref) ───────────────────────────────────────
-    async function entregar(usuario, p, { ref, captureId = '', metodo, usd, para = '' }) {
-        if (p.tipo === 'business') return entregarBusiness(usuario, p, { ref, captureId, metodo, usd });
+    async function entregar(usuario, p, { ref, captureId = '', metodo, usd, neto, para = '' }) {
+        if (p.tipo === 'business') return entregarBusiness(usuario, p, { ref, captureId, metodo, usd, neto });
         if (p.tipo === 'monedas') {
             // Con un pase vigente cada paquete trae un 10% extra
             const yo = await Usuario.findOne({ usuario }).select('planHasta').lean();
@@ -261,12 +260,13 @@ function registrar(app, deps) {
      * en la propia suscripción, dentro de una transacción con el cerco del espacio). Un rechazo de negocio (espacio
      * eliminado, plan sin precio) es definitivo: queda registrado sin acreditar para conciliar y no se reintenta.
      */
-    async function entregarBusiness(usuario, p, { ref, captureId, metodo, usd }) {
+    async function entregarBusiness(usuario, p, { ref, captureId, metodo, usd, neto }) {
         const { B, P } = Biz();
         let e;
         try {
             e = await UC.entregarUnaVez(LiveTx, { tipo: 'business', usuario, monedas: 0, usd, planId: p.id, ref, captureId, metodo, estado: 'completada' },
-                () => P.aplicarPago(p.wsId, { planId: p.planId, ref, usd, por: '@' + usuario }));
+                // La suscripción cuenta el precio del plan (neto): la comisión de la pasarela no se convierte en tiempo al cambiar de plan
+                () => P.aplicarPago(p.wsId, { planId: p.planId, ref, usd: neto > 0 ? neto : usd, por: '@' + usuario }));
         } catch (x) {
             if (!(x instanceof B.ErrorNegocio)) throw x;
             const incidencia = 'El pago se aprobó, pero el plan ya no se puede activar en ese espacio. Escríbenos a soporte para el reembolso.';
@@ -365,12 +365,12 @@ function registrar(app, deps) {
     app.get('/tienda/catalogo', (req, res) => {
         const m = metodos();
         ok(res, {
-            planes: PLANES, beneficios: beneficios(), nexaPremiumDia: Derechos.NEXA_PREMIUM_DIA, bonoPaquete: BONO_PAQUETE, reparto: REPARTO.publico(), paquetes: L.PAQUETES.map(p => ({ ...p, bonoPase: REPARTO.bonoPaquete(p.monedas, p.usd, BONO_PAQUETE) })), acceso: { usd: 1, monedas: Math.round(1 / L.MONEDA_USD) }, ia: PAQUETES_IA, impulso: { ...IMPULSO, dias: Ranking.PROMO_DIAS, niveles: Ranking.PROMO_NIVELES.map(({ id, nombre, peso }) => ({ id, nombre, peso })), precios: Ranking.tablaPrecios(), pesoMax: Ranking.PROMO_PESO_MAX }, monedaUsd: L.MONEDA_USD,
+            planes: PLANES, beneficios: beneficios(), nexaPremiumDia: Derechos.NEXA_PREMIUM_DIA, bonoPaquete: BONO_PAQUETE, reparto: REPARTO.publico(), paquetes: L.PAQUETES.map(p => ({ ...p, bonoPase: REPARTO.bonoPaquete(p.monedas, p.usd, BONO_PAQUETE), total: { paypal: Recargo.total(p.usd, 'paypal'), tarjeta_mp: Recargo.total(p.usd, 'tarjeta_mp') } })), recargo: Recargo.publico(), acceso: { usd: 1, monedas: Math.round(1 / L.MONEDA_USD) }, ia: PAQUETES_IA, impulso: { ...IMPULSO, dias: Ranking.PROMO_DIAS, niveles: Ranking.PROMO_NIVELES.map(({ id, nombre, peso }) => ({ id, nombre, peso })), precios: Ranking.tablaPrecios(), pesoMax: Ranking.PROMO_PESO_MAX }, monedaUsd: L.MONEDA_USD,
             metodos: m,
             pagos: m.tarjeta ? 'ok' : (paypal.estado().motivo === 'credenciales_invalidas' || mp.estado().motivo === 'credenciales_invalidas' ? 'credenciales_invalidas' : 'sin_configurar'),
             // Precios en moneda local para la tarjeta (Mercado Pago)
             local: m.mercadopago ? Object.fromEntries([
-                ...L.PAQUETES.map(p => [`monedas:${p.id}`, mp.montoLocal(p.usd)]),
+                ...L.PAQUETES.map(p => [`monedas:${p.id}`, mp.montoLocal(Recargo.total(p.usd, 'tarjeta_mp'))]),
                 ...PLANES.map(p => [`plan:${p.id}`, mp.montoLocal(p.usd)]),
                 ['acceso', mp.montoLocal(1)],
             ]) : null,
@@ -384,7 +384,8 @@ function registrar(app, deps) {
             if (p?.tipo !== 'business') return err(res, 400, 'Producto no válido');
             const problema = await validarCompra(req.usuario, p, 'tarjeta_mp');
             if (problema) return err(res, 409, problema);
-            ok(res, { producto: p.id, nombre: p.nombre, periodo: p.periodo, usd: p.usd, local: mp.activo() ? mp.montoLocal(p.usd) : null });
+            const usd = precioUsd(p, 'tarjeta_mp');
+            ok(res, { producto: p.id, nombre: p.nombre, periodo: p.periodo, usd, neto: p.usd, recargo: r2(usd - p.usd), local: mp.activo() ? mp.montoLocal(usd) : null });
         } catch (e) { logger.error(`[tienda] cotizar: ${e.message}`); err(res, 500, 'No se pudo obtener el precio'); }
     });
 
@@ -515,7 +516,8 @@ function registrar(app, deps) {
             if (!u || u.listaNegraAdmin) return err(res, 403, 'Tu cuenta no puede hacer pagos');
             const usd = precioUsd(p, 'tarjeta_mp');
             const monto = mp.montoLocal(usd);
-            const referencia = `${req.usuario}|${p.id}|${monto}|${usd}`;
+            // Business con comisión: el neto del plan va al final (las referencias sin él siguen valiendo: neto = usd)
+            const referencia = `${req.usuario}|${p.id}|${monto}|${usd}${p.tipo === 'business' && usd !== p.usd ? `|${p.usd}` : ''}`;
             const pago = await mp.pagar({
                 formData: req.body?.formData, monto, descripcion: descripcion(p),
                 // El monto cobrado va en la referencia (la fija el servidor): el webhook valida contra él, no contra el precio de ese momento
@@ -531,7 +533,7 @@ function registrar(app, deps) {
                 return err(res, 409, 'Ese pago ya se usó para otra compra. Recarga la página e inténtalo de nuevo.');
             }
             if (pago.status === 'approved') {
-                const entrega = await entregar(req.usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd });
+                const entrega = await entregar(req.usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd, neto: p.usd });
                 if (entrega.incidencia) return err(res, 409, entrega.incidencia);
                 return ok(res, { estado: 'aprobado', ...entrega });
             }
@@ -568,7 +570,7 @@ function registrar(app, deps) {
             if (tipo !== 'payment' || !/^\d{5,20}$/.test(String(id || ''))) return res.sendStatus(200);
             const pago = await mp.obtener(id);
             if (!pago) return res.sendStatus(500);   // no se pudo consultar: que Mercado Pago reintente
-            const [usuario, producto, montoRef, usdRef] = String(pago.referencia || '').split('|');
+            const [usuario, producto, montoRef, usdRef, netoRef] = String(pago.referencia || '').split('|');
             const p = parsear(producto);
             if (!usuario || !p) return res.sendStatus(200);
             if (pago.status === 'approved') {
@@ -576,7 +578,7 @@ function registrar(app, deps) {
                 if (p.tipo === 'business' && !(parseFloat(montoRef) > 0 && parseFloat(usdRef) > 0)) { logger.warn(`[tienda] MP ${enLog(id)}: plan Business sin monto en la referencia`); return res.sendStatus(200); }
                 const v = montoMPValido(pago, { montoRef, usdRef, moneda: mp.estado().moneda, actual: () => ({ monto: mp.montoLocal(precioUsd(p, 'tarjeta_mp')), usd: precioUsd(p, 'tarjeta_mp') }) });
                 if (!v.ok) { require('../modulos/shield/auditoria').evento('conciliación: monto no coincide', usuario, '', `MP ${enLog(id)} · ${p.id} · recibido ${enLog(pago.monto)} ${enLog(pago.moneda)} · esperado ${v.esperado}`, 409); logger.warn(`[tienda] MP ${enLog(id)}: monto ${enLog(pago.monto)} ${enLog(pago.moneda)} no coincide con ${enLog(p.id)} (esperado ${enLog(v.esperado)})`); return res.sendStatus(200); }
-                await entregar(usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd: v.usd });
+                await entregar(usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd: v.usd, neto: parseFloat(netoRef) || undefined });
             } else if (['refunded', 'charged_back', 'cancelled'].includes(pago.status)) {
                 await revertir(`mp:${pago.id}`, `Mercado Pago ${pago.status}`, pago.status === 'charged_back');   // reembolso propio (retracto) no restringe la cuenta
             }

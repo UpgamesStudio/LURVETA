@@ -44,7 +44,7 @@ async function servidor(uri, extra = {}) {
     assert.equal(UC.saldoUC({ monedas: 80.5 }).compradas, 80.5, 'el saldo conserva los UpCoins fraccionarios');
     assert.equal(UC.saldoUC({ monedas: 80.5 }).total, 80.5);
     for (let i = 0; i < 500; i++) {   // conservación del valor con importes y mezclas variadas
-        const total = 1 + Math.floor(Math.random() * 300), dc = Math.floor(Math.random() * (total + 1)), creador = Math.round(total * 0.02 * 0.5 * 10000) / 10000;
+        const total = 1 + Math.floor(Math.random() * 300), dc = Math.floor(Math.random() * (total + 1)), creador = Math.round(total * 0.02 * 0.9 * 10000) / 10000;
         const c = UC.claseCreador(creador, { deCompradas: dc, deGanadas: total - dc }, on);
         assert.ok(c.retirableUsd >= 0 && c.noRetirableUc >= 0);
         assert.ok(Math.abs(c.retirableUsd + c.noRetirableUc * UC.UC_USD - creador) < 1e-4, 'el creador recibe el mismo valor total');
@@ -68,32 +68,32 @@ async function servidor(uri, extra = {}) {
         // ═════ Bandera encendida ═════
         S = await servidor(uri, on);
         const [tc, tg, tm, tp] = await Promise.all(['compradora', 'ganadora', 'masiva', 'premium'].map(S.login));
-        // Pago mixto: 60 comprados + 40 ganados → creador US$1 = US$0,40 retirable (retenido) + 30 UC no retirables
+        // Pago mixto: 60 comprados + 40 ganados → creador (90 %) US$1,80 = US$0,72 retirable (retenido) + 54 UC no retirables
         let r = await apoyo(S, tc, 'apoyo-mixto-01');
         assert.equal(r.s, 200, JSON.stringify(r.d));
         let c = await u('creadora'), pagador = await u('compradora');
         assert.deepEqual([pagador.monedas, pagador.saldo], [0, 0], 'el pagador pagó con comprados primero y después ganados');
-        cerca(c.saldoRetenido, 0.4, 'retenido = parte pagada con ganados'); cerca(c.monedas, 30, 'no retirable = parte pagada con comprados'); cerca(c.saldo || 0, 0, 'nada retirable de inmediato');
+        cerca(c.saldoRetenido, 0.72, 'retenido = parte pagada con ganados'); cerca(c.monedas, 54, 'no retirable = parte pagada con comprados'); cerca(c.saldo || 0, 0, 'nada retirable de inmediato');
         let tx = await T.findOne({ ref: 'apoyo:compradora:apoyo-mixto-01' });
-        assert.deepEqual([tx.pagoUc.compradas, tx.pagoUc.ganadas, tx.retirableUsd, tx.creadorUc, tx.creadorUsd], [60, 40, 0.4, 30, 1], 'procedencia y clase registradas');
+        assert.deepEqual([tx.pagoUc.compradas, tx.pagoUc.ganadas, tx.retirableUsd, tx.creadorUc, tx.creadorUsd], [60, 40, 0.72, 54, 1.8], 'procedencia y clase registradas');
         // Reintento con la misma clave: sin segundo cobro ni abono
         r = await apoyo(S, tc, 'apoyo-mixto-01');
         assert.equal(r.s, 200);
-        c = await u('creadora'); cerca(c.monedas, 30, 'reintento idempotente'); cerca(c.saldoRetenido, 0.4, 'reintento idempotente');
+        c = await u('creadora'); cerca(c.monedas, 54, 'reintento idempotente'); cerca(c.saldoRetenido, 0.72, 'reintento idempotente');
         // Solo ganados → todo retirable
         r = await apoyo(S, tg, 'apoyo-ganados-1');
         assert.equal(r.s, 200);
-        c = await u('creadora'); cerca(c.saldoRetenido, 1.4, 'pagado con ganados: retirable'); cerca(c.monedas, 30, 'sin UpCoins no retirables');
+        c = await u('creadora'); cerca(c.saldoRetenido, 2.52, 'pagado con ganados: retirable'); cerca(c.monedas, 54, 'sin UpCoins no retirables');
         // Simultáneas con la misma clave (doble clic): un solo cobro y un solo abono
         const res = await Promise.all(Array.from({ length: 6 }, () => apoyo(S, tm, 'apoyo-doble-001')));
         assert.ok(res.every(x => x.s === 200));
         assert.equal((await u('masiva')).monedas, 900, 'un solo cobro');
-        c = await u('creadora'); cerca(c.monedas, 80, 'un solo abono no retirable'); cerca(c.saldoRetenido, 1.4, 'nada retirable de comprados');
+        c = await u('creadora'); cerca(c.monedas, 144, 'un solo abono no retirable'); cerca(c.saldoRetenido, 2.52, 'nada retirable de comprados');
         assert.equal(await T.countDocuments({ ref: 'apoyo:masiva:apoyo-doble-001' }), 1);
         // F3: la ruta heredada del pase Premium ya no existe (sin fondo Premium desde los Términos v8.6)
         r = await S.post(tp, `/acceso-directo/${juego}/pase`);
         assert.equal(r.s, 404, 'ruta del pase retirada');
-        c = await u('creadora'); cerca(c.monedas, 80, 'el pase no abona nada'); cerca(c.saldoRetenido, 1.4, 'el pase no abona nada');
+        c = await u('creadora'); cerca(c.monedas, 144, 'el pase no abona nada'); cerca(c.saldoRetenido, 2.52, 'el pase no abona nada');
         assert.equal(await T.countDocuments({ ref: `pase:premium:${juego}` }), 0);
         assert.equal((await u('premium')).paseFondoUsd, 1, 'el histórico del fondo no se toca');
         console.log('  ✓ encendida: comprados/suscripción → no retirables, ganados → retirables; idempotente y sin dobles abonos');
@@ -107,7 +107,7 @@ async function servidor(uri, extra = {}) {
         for (let i = 0; i < 90 && await T.countDocuments({ destinatario: 'creadora', estado: 'retenida' }); i++) await espera(500);
         c = await u('creadora');
         assert.equal(await T.countDocuments({ destinatario: 'creadora', estado: 'retenida' }), 0, 'liberadas');
-        cerca(c.saldo, 1.4, 'liberado = solo lo retirable'); cerca(c.saldoRetenido, 0, 'retención vacía'); cerca(c.monedas, 80, 'los no retirables no cambian');
+        cerca(c.saldo, 2.52, 'liberado = solo lo retirable'); cerca(c.saldoRetenido, 0, 'retención vacía'); cerca(c.monedas, 144, 'los no retirables no cambian');
         console.log('  ✓ liberación tras la retención: solo la parte retirable pasa a saldo');
 
         // Reversión (mismas expresiones que los webhooks de contracargo): descuenta exactamente cada clase
@@ -129,7 +129,7 @@ async function servidor(uri, extra = {}) {
         S = await servidor(uri);
         r = await apoyo(S, await S.login('compradora'), 'apoyo-sinbandera');
         assert.equal(r.s, 200);
-        c = await u('creadora'); cerca(c.saldoRetenido, 1, 'apagada: todo retirable tras la retención'); cerca(c.monedas || 0, 0, 'apagada: sin UpCoins no retirables');
+        c = await u('creadora'); cerca(c.saldoRetenido, 1.8, 'apagada: todo retirable tras la retención'); cerca(c.monedas || 0, 0, 'apagada: sin UpCoins no retirables');
         tx = await T.findOne({ ref: 'apoyo:compradora:apoyo-sinbandera' });
         assert.deepEqual([tx.pagoUc.compradas, tx.pagoUc.ganadas, tx.retirableUsd, tx.creadorUc], [60, 40, undefined, undefined], 'procedencia registrada; sin campos de clase');
         console.log('  ✓ apagada: comportamiento anterior; la procedencia del pago queda registrada');

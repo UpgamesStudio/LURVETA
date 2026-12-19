@@ -1,6 +1,6 @@
 # Borrador · Términos v8.7: control antifraude de UpCoins
 
-Estado: **borrador para que lo apruebe el dueño. No está publicado.** Conviene que lo revise alguien con asesoría legal antes de publicarlo.
+Estado: **aplicado en `public/terminos_condiciones.html` (v8.7) por decisión del dueño**, sin aviso de 30 días ni revisión legal (no hay usuarios todavía). Se conserva como registro del texto.
 Cuando se apruebe, se pega en `public/terminos_condiciones.html`, se sube la versión (`T8.7`) y, el día en que entra en vigor, se enciende `UC_ANTIFRAUDE=1`.
 Así el texto y el código entran en vigor el mismo día.
 
@@ -102,8 +102,8 @@ Lo mismo en la línea de «Apoyar una publicación» de la sección 22: «reteni
 
 ## Comprobaciones antes de publicar
 
-- [ ] Fecha de entrada en vigor decidida y puesta en la nota.
-- [ ] Revisión legal hecha.
-- [ ] Encender `UC_ANTIFRAUDE=1` en Railway el mismo día de la entrada en vigor, no antes.
+- [x] Entrada en vigor: con el despliegue de la v8.7 (decisión del dueño).
+- [ ] Revisión legal: el dueño decidió no hacerla ahora.
+- [x] Encendido en producción por defecto en el código (`modulos/antifraude.js`); `UC_ANTIFRAUDE=0` lo apaga.
 - [x] El panel del creador muestra la próxima fecha de liberación y, con la bandera encendida, el plazo de 120 días y lo que está en revisión (F3, `rutas/economia.js` y `public/js/15-extras.js`).
-- [ ] Subir la versión de los Términos para que se pida aceptarlos de nuevo, como en la v8.6.
+- [x] Versión subida a `T8.7-P4.4` (se pide aceptarlos de nuevo).

@@ -90,6 +90,8 @@ const cerca = (a, b, msg, tol = 60e3) => assert.ok(Math.abs(new Date(a).getTime(
         assert.ok(await AF.tieneIncidencia('creadora', LiveTx));
         delete process.env.UC_ANTIFRAUDE;
         assert.equal(await AF.evaluarRetiro('creadora', { Usuario, LiveTx }), null, 'apagada: sin señales');
+        // Términos v8.7: encendido por defecto en producción; UC_ANTIFRAUDE=0 lo apaga
+        assert.deepEqual([AF.activo({ NODE_ENV: 'production' }), AF.activo({ NODE_ENV: 'production', UC_ANTIFRAUDE: '0' }), AF.activo({}), AF.activo({ UC_ANTIFRAUDE: '1' })], [true, false, false, true]);
         console.log('  ✓ retiros: señales con más del 50 % de UC comprados; incidencia abierta bloquea; apagada no marca');
         console.log('antifraude: pruebas OK');
     } finally { await mongoose.disconnect(); await m.stop(); }

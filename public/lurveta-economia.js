@@ -126,7 +126,7 @@
         <p class="lve-kicker">${d.vencido ? `Tu ${esc(d.vencido.nombre || 'Premium')} venció el ${fecha(d.vencido.hasta)}` : ac ? 'Lurveta Premium × Academy' : 'Lurveta Premium'}</p>
         <h2 class="lve-stage-h">${ac ? 'Más posibilidades.<br>Nuevas habilidades.' : 'Más Nexa. Más visibilidad.'}</h2>
         <ul class="lve-ticks">
-          <li>${ic('gift')}UpCoins de regalo y +10 % en cada paquete</li>
+          <li>${ic('gift')}UpCoins de regalo al pagar con dinero</li>
           <li>${ic('sparkles')}${nxDia()} mensajes de Nexa al día</li>
           ${ac ? `<li>${ic('school')}${esc(E.ac?.titulo?.split(':')[0] || 'Lurveta Academy')} incluido en ${esc(yLista(planesAc))}</li>` : `<li>${ic('trending-up')}Más visibilidad para tus publicaciones</li>`}
         </ul>
@@ -313,7 +313,7 @@
     const total = d.upcoins?.total ?? d.monedas ?? 0, premium = !!d.plan;
     const paqs = c.paquetes || [];
     const sel = paqs.find(x => x.id === E.pack) || null;
-    const bono = x => premium ? (x.bonoPase ?? Math.floor(x.monedas * (c.bonoPaquete || 0.1))) : 0;
+    const bono = x => premium ? (x.bonoPase ?? 0) : 0;
     const cards = paqs.map((x, i) => {
       const on = sel?.id === x.id, rate = x.monedas / x.usd;
       return `<button type="button" class="lve-pack${on ? ' on' : ''}" data-lve-pack="${esc(x.id)}" aria-pressed="${on}" aria-label="${nf(x.monedas)} UpCoins por ${usd(x.usd)}" style="--i:${i}">
@@ -355,7 +355,7 @@
         </div>
       </section>
       <section class="lve-plans" aria-labelledby="lve-pk-t">
-        <header class="lve-sec-h lve-sec-h-row"><div><p class="lve-kicker">Paso 1</p><h2 class="lve-h2" id="lve-pk-t">Elige un paquete</h2></div>${premium ? `<span class="lve-tag pr">Premium: +${Math.round((c.bonoPaquete || 0.1) * 100)}% en cada paquete</span>` : ''}</header>
+        <header class="lve-sec-h lve-sec-h-row"><div><p class="lve-kicker">Paso 1</p><h2 class="lve-h2" id="lve-pk-t">Elige un paquete</h2></div>${premium && c.bonoPaquete > 0 ? `<span class="lve-tag pr">Premium: +${Math.round(c.bonoPaquete * 100)}% en cada paquete</span>` : ''}</header>
         <div class="lve-plans-grid">
           <div class="lve-packs" role="group" aria-label="Paquetes de UpCoins">${cards}</div>
           <aside class="lve-aside" aria-live="polite">${resumen}</aside>
@@ -606,7 +606,7 @@
         <h2 class="lve-display" id="lve-camp-t">${ac ? 'Más posibilidades.<br><span>Nuevas habilidades.</span>' : 'Más Nexa.<br><span>Más visibilidad.</span>'}</h2>
         <p class="lve-lead">${ac ? `Premium te da ${nxDia()} mensajes de Nexa al día y más visibilidad. Con el plan ${esc(oLista(planesAc))}, además aprendes Python en Lurveta Academy.` : `${nxDia()} mensajes de Nexa al día, más visibilidad para lo que publicas y UpCoins de regalo al pagar con dinero.`}</p>
         <ul class="lve-ticks">
-          <li>${ic('gift')}UpCoins de regalo y +10 % en cada paquete</li>
+          <li>${ic('gift')}UpCoins de regalo al pagar con dinero</li>
           <li>${ic('sparkles')}${nxDia()} mensajes de Nexa al día</li>
           ${ac ? `<li>${ic('school')}${esc(E.ac?.titulo?.split(':')[0] || 'Python Professional')} en Lurveta Academy${E.ac?.gratis ? ` · ${E.ac.gratis} sesiones gratis` : ''}</li>` : `<li>${ic('trending-up')}Más visibilidad en el inicio</li>`}
         </ul>

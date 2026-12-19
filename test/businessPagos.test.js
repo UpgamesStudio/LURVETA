@@ -15,6 +15,7 @@ const { MongoMemoryReplSet } = require('mongodb-memory-server');
 
 process.env.BUSINESS_BILLING_ENABLED = '1';
 process.env.BUSINESS_RETENCION_FACTURACION_DIAS = '3650';
+process.env.RECARGO_PASARELA = '0';   // la mecánica de pagos se prueba con el precio del plan; el recargo tiene su propia prueba al final
 
 mongoose.model('Usuario', new mongoose.Schema({
     usuario: { type: String, unique: true }, email: String, monedas: { type: Number, default: 0 }, saldo: { type: Number, default: 0 },
@@ -432,6 +433,22 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
             assert.equal(r.status, 200, JSON.stringify(r.d));
             assert.ok((await Usuario.findOne({ usuario: u.usuario }).lean()).monedas > 0);
             assert.equal(await LiveTx.countDocuments({ usuario: u.usuario, tipo: 'business' }), 0);
+        });
+        await test('comisión de la pasarela (F3): el cliente paga plan + comisión; la suscripción cuenta solo el precio del plan', async () => {
+            process.env.RECARGO_PASARELA = '1';
+            try {
+                const u = await cuenta('recargo'), ws = await espacio(u), prod = `business:${ws._id}:equipo`;
+                const total = require('../modulos/recargo').total(20, 'tarjeta_mp'), local = Math.ceil(total * 4000 / 100) * 100;
+                const cot = await pedir('/tienda/cotizar?producto=' + encodeURIComponent(prod), u.usuario);
+                assert.deepEqual([cot.d.usd, cot.d.neto, cot.d.local], [total, 20, local], JSON.stringify(cot.d));
+                const r = await pagar(u.usuario, prod);
+                assert.equal(r.status, 200, JSON.stringify(r.d));
+                const cuerpo = llamadasPago[llamadasPago.length - 1];
+                assert.equal(cuerpo.transaction_amount, local);
+                assert.equal(cuerpo.external_reference, `${u.usuario}|${prod}|${local}|${total}|20`, 'el neto viaja en la referencia');
+                assert.equal((await LiveTx.findOne({ usuario: u.usuario, tipo: 'business' }).lean()).usd, total, 'el registro guarda lo cobrado');
+                assert.deepEqual((await sub(ws._id)).pagos.map(x => x.usd), [20], 'la suscripción cuenta el precio del plan');
+            } finally { process.env.RECARGO_PASARELA = '0'; }
         });
     } finally {
         if (http) http.close();

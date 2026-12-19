@@ -53,7 +53,9 @@ const CAPTURAS = process.argv[2] || '';
 
     // El servidor real cotiza: el navegador no elige el precio
     const cot = await api(tok, '/tienda/cotizar?producto=' + encodeURIComponent(producto));
-    C.prueba('el servidor cotiza el plan con el precio del panel admin (US$20 / mes)', cot.status === 200 && cot.d.usd === 20 && cot.d.periodo === 'mes', JSON.stringify(cot));
+    // F3: al precio del panel (US$20) se suma la comisión de Mercado Pago, que paga el cliente (modulos/recargo.js)
+    const totalMP = require('../../modulos/recargo').total(20, 'tarjeta_mp');
+    C.prueba('el servidor cotiza el plan con el precio del panel admin (US$20 / mes) más la comisión de la pasarela', cot.status === 200 && cot.d.neto === 20 && cot.d.usd === totalMP && cot.d.usd > 20 && cot.d.periodo === 'mes', JSON.stringify(cot));
     const cotAn = await api(tokAn, '/tienda/cotizar?producto=' + encodeURIComponent(producto));
     C.prueba('un miembro sin plan.gestionar no puede pagar el plan del espacio', cotAn.status === 409, JSON.stringify(cotAn));
 
@@ -109,8 +111,8 @@ const CAPTURAS = process.argv[2] || '';
       await p.locator('#mp-test-number').waitFor({ state: 'visible', timeout: 15000 });
       const caja = p.locator('.lvp-pago');
       const txt = await caja.innerText();
-      C.prueba('checkout común de Lurveta (UGPagos) con resumen del plan y precio del servidor', /Lurveta Business · Equipo/.test(txt) && /US\$20\.00/.test(txt) && (await caja.locator('.ugp-card').count()) === 1, txt.slice(0, 300));
-      C.prueba('monto del formulario de Mercado Pago = cotización del servidor (COP 80.000)', await p.evaluate(() => window.__monto) === 80000);
+      C.prueba('checkout común de Lurveta (UGPagos) con resumen del plan y precio del servidor', /Lurveta Business · Equipo/.test(txt) && txt.includes(`US$${totalMP.toFixed(2)}`) && txt.includes(`Incluye US$${(totalMP - 20).toFixed(2)} de comisión de Mercado Pago`) && (await caja.locator('.ugp-card').count()) === 1, txt.slice(0, 300));
+      C.prueba('monto del formulario de Mercado Pago = cotización del servidor (total × 4.000 COP)', await p.evaluate(() => window.__monto) === totalMP * 4000);
       C.prueba('Business se paga solo con tarjeta: sin PayPal ni UpCoins', (await caja.locator('[data-ugp="paypal"]').count()) === 0 && (await caja.locator('[data-ugp="upcoins"]').count()) === 0);
       if (CAPTURAS) { fs.mkdirSync(CAPTURAS, { recursive: true }); await caja.scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(CAPTURAS, `business-checkout-${nombre}.png`) }); }
       await p.click('#mp-test-pagar');

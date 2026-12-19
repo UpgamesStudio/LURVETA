@@ -1,6 +1,6 @@
 # F3 · Control antifraude de UpCoins (sustituye a la regla H23)
 
-Estado: **aprobada por el dueño e implementada en F3 (#92)**, detrás de `UC_ANTIFRAUDE=1` (apagada). Encenderla exige publicar antes el cambio de Términos.
+Estado: **aprobada por el dueño, implementada en F3 (#92) y anunciada en los Términos v8.7.** Encendida en producción (`NODE_ENV=production`) salvo `UC_ANTIFRAUDE=0`; fuera de producción solo con `UC_ANTIFRAUDE=1`.
 
 Valores aprobados: 120 días de maduración, 2.500 UC/día por pagador y creador, revisión de retiros con más del 50 % de UC comprados, y revisión humana para cuentas vinculadas.
 
@@ -57,7 +57,7 @@ Los contracargos con tarjeta pueden llegar hasta ~120 días después; en PayPal,
 
 - Números: 120 días de maduración, 2.500 UC/día, 50 % para revisar un retiro. ✔
 - Cuentas vinculadas: revisión humana. ✔
-- **Pendiente:** el texto de Términos que lo anuncie. Hasta publicarlo, `UC_ANTIFRAUDE` sigue apagada.
+- Términos v8.7 publicados en `public/terminos_condiciones.html` (sección 07, «Revisión del equipo»). El código y el texto entran en vigor con el mismo despliegue.
 
 ## Lo que ya quedó hecho en F3 (sin cambiar saldos)
 
