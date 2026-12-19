@@ -71,7 +71,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       const S = { archivos: [], recibidas: new Map(), puts: [], firmas: 0, completar: 0, cancelados: [], lento: opts.lento || 0, fallos: { ...opts.fallos } };
       const json = (route, status, d) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(status < 400 ? { success: true, ...d } : { success: false, ...d }) });
       const alm = () => ({ limiteBytes: 2e9, usadoBytes: S.archivos.filter(a => a.estado !== 'expirado').reduce((t, a) => t + a.bytes, 0), subidas: true, descargas: true, motivo: '', maxArchivoBytes: 1000, parteBytes: PARTE, horasSubida: 24, simultaneas: 3,
-        analisis: 'Cada archivo lo analiza automáticamente el antivirus ClamAV antes de poder descargarse: si detecta algo o no puede analizarlo (por ejemplo, un comprimido con contraseña), se rechaza y se borra. Ningún antivirus garantiza que un archivo sea seguro.' });
+        analisis: 'Cada archivo lo analiza automáticamente el antivirus ClamAV antes de poder descargarse: si detecta algo o no puede analizarlo, se rechaza y se borra. El contenido de un comprimido con contraseña no se puede analizar por dentro. Ningún antivirus garantiza que un archivo sea seguro.' });
       S.montar = async ctx => {
         await ctx.route(/\/business\/ws\/[^/]+$/, async route => {   // el espacio real, con el alojamiento marcado como activo
           const r = await route.fetch(), d = await r.json(); d.almacenamiento = { activo: true };
