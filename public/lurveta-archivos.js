@@ -221,6 +221,9 @@
           { clase: 'lvp-btn lvp-chico lvp-peligro', confirmar: `¿Eliminar «${a.nombre}»?${a.vigente ? ' Su publicación volverá a usar el enlace externo.' : ''} No se puede deshacer.` })));
   }
 
+  // Aviso previo (decisión del propietario): el antivirus rechaza lo cifrado o con contraseña porque no puede analizarlo
+  const SIN_CLAVE = 'No se admiten archivos con contraseña ni cifrados (ZIP, RAR, 7z, PDF u otros): el antivirus no puede analizarlos y se rechazan.';
+  const COMPRIMIDO = /\.(zip|rar|7z|apk|jar|pdf|docx?|xlsx?|pptx?)$/i;
   function formulario() {
     const h = k.h;
     const entrada = h('input', { type: 'file', name: 'archivo', required: true });
@@ -233,7 +236,7 @@
       if (!f) return void (nota.textContent = '');
       const mal = !f.size ? 'El archivo está vacío.' : f.size > alm.maxArchivoBytes ? `Pesa ${tamano(f.size)} y el máximo por archivo es ${tamano(alm.maxArchivoBytes)}. Puedes publicarlo con un enlace externo.`
         : f.size > libre ? `Pesa ${tamano(f.size)} y te quedan ${tamano(Math.max(0, libre))}. Elimina archivos que no uses o revisa tu plan.` : '';
-      nota.textContent = mal || `${tamano(f.size)}. Se sube por partes; puedes pausar y continuar.`;
+      nota.textContent = mal || `${tamano(f.size)}. Se sube por partes; puedes pausar y continuar.${COMPRIMIDO.test(f.name) ? ' Si este archivo tiene contraseña, se rechazará: súbelo sin contraseña.' : ''}`;
       nota.classList.toggle('lvp-arc-mal', !!mal); boton.disabled = !!mal;
     };
     entrada.addEventListener('change', revisar);
@@ -265,7 +268,7 @@
     const subir = !alm.subidas ? k.tarjeta('Subir un archivo', k.aviso(alm.motivo, 'info'))
       : !k.escribe('archivos.subir') ? null
       : activas >= alm.simultaneas ? k.tarjeta('Subir un archivo', k.aviso(`Hay ${activas} subidas sin terminar. Termina o cancela alguna para empezar otra.`, 'info'))
-      : k.tarjeta('Subir un archivo', h('p', { class: 'lvp-tenue' }, `Hasta ${tamano(alm.maxArchivoBytes)} por archivo. ${alm.analisis}`), formulario());
+      : k.tarjeta('Subir un archivo', k.aviso(SIN_CLAVE, 'info'), h('p', { class: 'lvp-tenue' }, `Hasta ${tamano(alm.maxArchivoBytes)} por archivo. ${alm.analisis}`), formulario());
     const filtros = h('div', { class: 'lvp-filtros' }, h('label', null, h('span', { class: 'lvp-sr' }, 'Estado'),
       h('select', { 'aria-label': 'Filtrar por estado', onchange: async e => { filtro = e.target.value; lista = null; repintar(); await recargar().catch(err => alerta(err.message)); } },
         [['', 'Todos'], ['subiendo', 'Subidas sin terminar'], ['cuarentena', 'En análisis'], ['aprobado', 'Disponibles'], ['rechazado', 'Rechazados']].map(([v, t]) => h('option', { value: v, selected: v === filtro }, t)))));

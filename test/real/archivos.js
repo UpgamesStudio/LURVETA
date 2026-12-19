@@ -122,6 +122,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       const S = simulador({ fallos: { corte: 2, caducada: 3, perderParte: 1 } });
       const { p, ctx } = await abrir({ simular: S.montar });
       C.prueba('con el servicio activo aparece el formulario y el aviso del antivirus (sin prometer seguridad)', await p.locator('#lvp-main input[type=file]').count() === 1 && /analiza automáticamente el antivirus ClamAV/.test(await texto(p)) && /Ningún antivirus garantiza/.test(await texto(p)) && !/limpio/i.test(await texto(p)));
+      C.prueba('antes de subir avisa de que no se admiten archivos con contraseña ni cifrados', /No se admiten archivos con contraseña ni cifrados/.test(await texto(p)));
       await elegir(p, 'gigante.zip', 1001);
       C.prueba('archivo mayor que el máximo: se explica y no se puede enviar', /máximo por archivo/.test(await p.locator('#lvp-main form [role=status]').innerText()) && await p.locator('#lvp-main form button[type=submit]').isDisabled());
       await elegir(p, 'vacio.zip', 0);
