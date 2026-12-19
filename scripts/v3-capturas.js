@@ -40,8 +40,8 @@ function estatico(puerto) {
   const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP lurveta.test 127.0.0.1'] });
   const LOCAL = S.url, EST = 'http://lurveta.test:8765';
 
-  async function contexto(modo, token, usuario) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'es-CO' });
+  async function contexto(modo, token, usuario, userAgent) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'es-CO', ...(userAgent ? { userAgent } : {}) });
     await ctx.addInitScript(([m, t, u]) => { try { localStorage.setItem('ug_modo', m); if (t) { localStorage.setItem('token', t); localStorage.setItem('user_admin', u); } } catch (_) {} }, [modo, token || '', usuario || '']);
     await ctx.route('**/*', async r => {
       const u = new URL(r.request().url());
@@ -79,6 +79,8 @@ function estatico(puerto) {
     await foto(inv, `landing-${modo}`, EST + '/index.html', { completa: true });
     await foto(inv, `login-${modo}`, LOCAL + '/login.html');
     await foto(inv, `inicio-${modo}`, B);
+    { const real = await contexto(modo, '', '', 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36');
+      await foto(real, `banner-legal-${modo}`, B); await real.close(); }
     if (modo === 'oscuro') {
       await foto(inv, `inicio-largo-${modo}`, B, { completa: true });
       await foto(inv, `explorar-${modo}`, B, { antes: tocar('.v3-tabs [data-v3-tab="explorar"]') });
@@ -95,7 +97,13 @@ function estatico(puerto) {
     await foto(yo, `perfil-${modo}`, B + '?tab=perfil', { completa: modo === 'oscuro' });
     if (modo === 'oscuro') {
       await foto(yo, `economia-${modo}`, B + '?lv=upcoins', { completa: true });
-      await foto(yo, `publicar-${modo}`, B, { antes: async p => { await p.evaluate(() => window.switchTab && switchTab('upload')); } });
+      const aPublicar = async p => {
+        await p.evaluate(() => window.switchTab && switchTab('upload')); await espera(1200);
+        const pro = p.locator('dialog[open] input[value="business"]');
+        if (await pro.count()) { await pro.check({ force: true }).catch(() => {}); await p.locator('dialog[open] .lvb-pri').click({ timeout: 5000 }).catch(() => {}); await espera(1800); await p.evaluate(() => window.switchTab && switchTab('upload')); }
+      };
+      await foto(yo, `publicar-${modo}`, B, { antes: aPublicar });
+      await foto(yo, `publicar-alojar-${modo}`, B, { antes: async p => { await aPublicar(p); const r = p.locator('.v3-aloj [role="radio"]').first(); if (await r.count()) { await r.scrollIntoViewIfNeeded().catch(() => {}); await r.click({ timeout: 5000 }).catch(() => {}); await p.evaluate(() => document.getElementById('v3-aloj-lurveta')?.scrollIntoView({ block: 'center' })); } } });
       await foto(yo, `ajustes-${modo}`, B + '?lv=ajustes');
     }
     await yo.close();

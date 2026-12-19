@@ -202,7 +202,7 @@ html.lv3 .v3-nexa .v3-nx-ir:active { transform:scale(.94); }
 html.lv3 .v3-nexa .v3-nx-ir svg { width:20px; height:20px; }
 html.lv3 body.v3-con-nexa #main-view { padding-bottom:calc(var(--v3-nav, 84px) + 96px + env(safe-area-inset-bottom,0px))!important; }
 /* Los botones flotantes de ayuda y música suben por encima de la barra */
-html.lv3 body.v3-con-nexa :is(#tut-fab,.ugm-fab,#ugm-fab,.ugmus-fab) { transform:translateY(-78px); transition:transform .3s ease; }
+html.lv3 body.v3-con-nexa :is(#tut-fab,.ugm,.ugm-fab,#ugm-fab,.ugmus-fab) { transform:translateY(-78px); transition:transform .3s ease; }
 @media (min-width:900px) { html.lv3 .v3-nexa { bottom:24px; } }
 
 /* ── Menú inferior: sobrio, oscuro, acento ámbar ── */
@@ -212,7 +212,7 @@ html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab { color:var(--lv-subtle
 html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab :is(ion-icon,span) { color:inherit!important; }
 html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab.active { color:var(--lv-text)!important; }
 html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab.active ion-icon { color:var(--lv-accent)!important; }
-html.lv3[data-tema][data-modo] body #bottom-nav :is(.ug-nav-pill,.nav-tab.active::before) { background:rgba(242,166,90,.1)!important; border-color:rgba(242,166,90,.24)!important; box-shadow:none!important; }
+html.lv3[data-tema][data-modo] body #bottom-nav .ug-nav-pill { background:rgba(242,166,90,.1)!important; border-color:rgba(242,166,90,.24)!important; box-shadow:none!important; }
 html.lv3[data-tema][data-modo] body #bottom-nav .nav-dot { background:var(--lv-accent)!important; box-shadow:0 0 10px var(--lv-accent)!important; }
 html.lv3[data-tema][data-modo] body #bottom-nav .nav-nexus-ring { background:rgba(179,168,255,.12)!important; border:0!important; box-shadow:inset 0 0 0 1px rgba(179,168,255,.3),0 0 24px -6px rgba(179,168,255,.5)!important; color:var(--v3-nexa)!important; }
 html.lv3[data-tema][data-modo] body #bottom-nav .nav-nexus-ring ion-icon { color:var(--v3-nexa)!important; }
@@ -251,8 +251,8 @@ html.lv3 body #profile-view .pf-guest h3 { font:400 34px/1 var(--lv-display)!imp
 html.lv3[data-lv-ui] body :is(.lve-btn-p,.lp-btn-pri,.lg-pri,.btn-neon,.btn.pri) { background:var(--lv-accent)!important; color:var(--lv-ink)!important; border-color:transparent!important; }
 
 /* ═══ ACCESO (login.html) ══════════════════════════════════════════════════════════════════ */
-html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo { font:600 12px/1 var(--lv-font)!important; letter-spacing:.42em!important; color:var(--lv-text)!important; display:inline-flex; align-items:center; gap:10px; }
-html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--lv-accent); box-shadow:0 0 14px var(--lv-accent); }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo { font:600 12px/1 var(--lv-font)!important; letter-spacing:.42em!important; color:var(--lv-text)!important; display:inline-flex; align-items:center; gap:0; }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo::before { content:""; width:8px; height:8px; margin-right:10px; border-radius:50%; background:var(--lv-accent); box-shadow:0 0 14px var(--lv-accent); }
 html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo span { color:inherit!important; }
 html.lv3[data-lv-ui] body[data-lv-page="login"] h1 { font-size:clamp(40px,11vw,56px)!important; line-height:.95!important; }
 html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-card { background:var(--lv-surface)!important; border:0!important; box-shadow:var(--v3-ring),0 30px 60px -30px rgba(0,0,0,.9)!important; border-radius:24px!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
@@ -285,3 +285,11 @@ html.lv3 .v3-subir ion-icon { font-size:18px; }
 
 /* Sin desplazamiento horizontal en móvil */
 html.lv3, html.lv3 body { overflow-x:clip; }
+/* Botón de música con la paleta v3 */
+html.lv3 .ugm .ugm-btn { border-color:rgba(255,255,255,.14)!important; background:rgba(10,9,12,.72)!important; color:var(--lv-accent)!important; }
+html.lv3[data-modo="claro"] .ugm .ugm-btn { border-color:rgba(22,20,26,.14)!important; background:rgba(255,255,255,.86)!important; }
+/* Indicador de la pestaña activa con el acento v3 (antes verde) */
+html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab::before { background:var(--lv-accent)!important; box-shadow:0 0 12px var(--lv-accent)!important; }
+/* Perfil y paneles: misma tipografía que el resto del rediseño */
+html.lv3[data-tema] { --ff:var(--lv-font); --ff-disp:var(--lv-font); }
+html.lv3[data-tema] :is(.profile-hero,.container,.top-bar) *:not(svg):not(ion-icon) { font-family:var(--lv-font)!important; }
