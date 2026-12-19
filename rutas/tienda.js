@@ -37,6 +37,11 @@ const PLANES = [
     { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, usd: 59.99, monedas: 3000, monedasRegalo: 1250, resumen: 'Academy todo el año', academy: true },
 ];
 // Beneficios de Premium mientras está vigente (se muestran en la tienda y en "Mi plan")
+// Los GB para el espacio profesional solo se anuncian mientras el alojamiento de archivos funciona (no se vende lo que no funciona)
+function beneficios() {
+    const A = require('../modulos/archivos'), gb = A.premiumGb();
+    return A.disponibilidad().subidas && Number.isInteger(gb) && gb > 0 ? [...BENEFICIOS_PASE, `Tu espacio de Lurveta Business sube a ${gb} GB de alojamiento de archivos`] : BENEFICIOS_PASE;
+}
 const BENEFICIOS_PASE = [
     `${Derechos.NEXA_PREMIUM_DIA} mensajes de Nexa al día con el modelo más potente`,
     'Más visibilidad para tus publicaciones en el inicio',
@@ -360,7 +365,7 @@ function registrar(app, deps) {
     app.get('/tienda/catalogo', (req, res) => {
         const m = metodos();
         ok(res, {
-            planes: PLANES, beneficios: BENEFICIOS_PASE, nexaPremiumDia: Derechos.NEXA_PREMIUM_DIA, bonoPaquete: BONO_PAQUETE, reparto: REPARTO.publico(), paquetes: L.PAQUETES.map(p => ({ ...p, bonoPase: REPARTO.bonoPaquete(p.monedas, p.usd, BONO_PAQUETE) })), acceso: { usd: 1, monedas: Math.round(1 / L.MONEDA_USD) }, ia: PAQUETES_IA, impulso: { ...IMPULSO, dias: Ranking.PROMO_DIAS, niveles: Ranking.PROMO_NIVELES.map(({ id, nombre, peso }) => ({ id, nombre, peso })), precios: Ranking.tablaPrecios(), pesoMax: Ranking.PROMO_PESO_MAX }, monedaUsd: L.MONEDA_USD,
+            planes: PLANES, beneficios: beneficios(), nexaPremiumDia: Derechos.NEXA_PREMIUM_DIA, bonoPaquete: BONO_PAQUETE, reparto: REPARTO.publico(), paquetes: L.PAQUETES.map(p => ({ ...p, bonoPase: REPARTO.bonoPaquete(p.monedas, p.usd, BONO_PAQUETE) })), acceso: { usd: 1, monedas: Math.round(1 / L.MONEDA_USD) }, ia: PAQUETES_IA, impulso: { ...IMPULSO, dias: Ranking.PROMO_DIAS, niveles: Ranking.PROMO_NIVELES.map(({ id, nombre, peso }) => ({ id, nombre, peso })), precios: Ranking.tablaPrecios(), pesoMax: Ranking.PROMO_PESO_MAX }, monedaUsd: L.MONEDA_USD,
             metodos: m,
             pagos: m.tarjeta ? 'ok' : (paypal.estado().motivo === 'credenciales_invalidas' || mp.estado().motivo === 'credenciales_invalidas' ? 'credenciales_invalidas' : 'sin_configurar'),
             // Precios en moneda local para la tarjeta (Mercado Pago)
@@ -402,7 +407,7 @@ function registrar(app, deps) {
                 recordatorio: u.planRecordatorio !== false,
                 saldo: u.saldo || 0, saldoBloqueado: !!u.solicitudPagoPendiente, monedas: u.monedas || 0, upcoins: UC.saldoUC(u), iaCreditos: u.iaCreditos || 0,
                 accesosComprados: accesos, descargasConPase30d: conPase,
-                historial, planes: PLANES, beneficios: BENEFICIOS_PASE, nexaPremiumDia: Derechos.NEXA_PREMIUM_DIA, metodos: metodos(),
+                historial, planes: PLANES, beneficios: beneficios(), nexaPremiumDia: Derechos.NEXA_PREMIUM_DIA, metodos: metodos(),
             });
         } catch (e) { logger.error(`[tienda] mi-plan: ${e.message}`); err(res, 500, 'Error al cargar tu plan'); }
     });
@@ -632,4 +637,4 @@ function montoMPValido(pago, { montoRef, usdRef, moneda, actual }) {
     return { ok, esperado, usd: conRef && Number.isFinite(usdFijado) && usdFijado > 0 ? usdFijado : (hoy || actual()).usd };
 }
 
-module.exports = { registrar, montoMPValido, PLANES, BENEFICIOS_PASE, BONO_PAQUETE, PAQUETES_IA, IMPULSO, parsear, precioUsd, precioUC };
+module.exports = { registrar, montoMPValido, PLANES, BENEFICIOS_PASE, beneficios, BONO_PAQUETE, PAQUETES_IA, IMPULSO, parsear, precioUsd, precioUC };
