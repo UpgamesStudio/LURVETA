@@ -2495,7 +2495,7 @@ const PF_BANNED_VISUAL = ['crack','cracked','crackeado','crackeo','pirata','pira
 const PF_ALLOWED_LINKS = ['mediafire.com','mega.nz','mega.co.nz','drive.google.com',
   'gofile.io','onedrive.live.com','icloud.com','proton.me','pcloud.com',
   'pixeldrain.com','1fichier.com','qiwi.gg','krakenfiles.com','dropbox.com','github.com','github.io','sto.romsfast.com','clarodrive.com', 'cdn-icons-png.flaticon.com',
-  'upgames-production.up.railway.app'];
+  'api.lurveta.com'];
 
 function pfAnalizarLink(url) {
   if(!url) return { ok: null };

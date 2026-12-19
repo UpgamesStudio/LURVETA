@@ -13,7 +13,7 @@
  *    (cuenta descargas reales en las publicaciones que indiques), así que nunca contra producción:
  *      API=https://staging.ejemplo.app JUEGO_ID=<id aprobado> [JUEGO_ID_2=<otro id>] CONFIRMO_STAGING=si \
  *        node test/real/economia.js
- *    Se niega a correr contra lurveta.com o upgames-production.up.railway.app.
+ *    Se niega a correr contra lurveta.com (incluida api.lurveta.com) o upgames.games.
  *
  * Códigos de salida: 0 todo bien · 1 algún ataque funcionó (o algo no cuadra).
  */
@@ -22,7 +22,7 @@ const path = require('path');
 const REPO = path.join(__dirname, '..', '..');
 const API_REMOTA = (process.env.API || '').replace(/\/+$/, '');
 const REMOTO = !!API_REMOTA;
-const PROHIBIDOS = ['lurveta.com', 'upgames.games', 'upgames-production.up.railway.app'];
+const PROHIBIDOS = ['lurveta.com', 'upgames.games'];   // api.lurveta.com entra por lurveta.com
 
 let ok = 0, mal = 0; const fallos = [];
 const prueba = (n, c, extra = '') => { c ? ok++ : (mal++, fallos.push(n)); console.log(`${c ? '  ✓' : '  ✗'} ${n}${!c && extra ? ' → ' + extra : ''}`); };

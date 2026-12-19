@@ -1,5 +1,5 @@
 # Prueba adversarial de la economía contra STAGING (manual o cada noche).
-# NUNCA contra producción: el script escribe datos y se niega a correr contra upgames.games / upgames-production.up.railway.app.
+# NUNCA contra producción: el script escribe datos y se niega a correr contra lurveta.com (incluida api.lurveta.com) / upgames.games.
 # Variables del repositorio (Settings → Secrets and variables → Actions → Variables):
 #   STAGING_API       URL del servidor de staging (p. ej. https://upgames-staging.up.railway.app)
 #   STAGING_JUEGO_ID  id de una publicación APROBADA de staging (la prueba le cuenta descargas)

@@ -12,7 +12,7 @@
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const WEB = 'https://upgames.games', API = 'https://upgames-production.up.railway.app';
+const WEB = 'https://upgames.games', API = 'https://api.lurveta.com';
 const OUT = path.join(__dirname, 'capturas');
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const VIEJA = /UPGAMES/i;
