@@ -2,8 +2,8 @@
  * Usos extra de los UpCoins: configuración editable desde el panel admin.
  *
  *   Estilo del perfil ... marcos de avatar, color del nombre, fondo, e insignias (cosméticos)
- *   Super Chat .......... mensaje destacado y fijado en un live (el creador recibe 50 %)
- *   Apoyar .............. propina a una publicación (el creador recibe 50 %)
+ *   Super Chat .......... mensaje destacado y fijado en un live (el creador recibe 90 %)
+ *   Apoyar .............. propina a una publicación (el creador recibe 90 %)
  *   Revisión prioritaria  la publicación pasa al frente de la cola; si no se revisa en 24 h se devuelve
  *   Regalar Premium ..... pagar con UpCoins el Premium de otra persona
  *   Cambio de nombre .... sin esperar los 30 días
@@ -258,7 +258,7 @@ async function reclamar(Usuario, usuario, misionId) {
         const doc = await progreso().findOne({ usuario, semana: s });
         return (doc?.reclamadas || []).includes(m.id) ? { status: 409, error: 'Ya reclamaste esta misión esta semana' } : { status: 409, error: 'Aún no completas esta misión' };
     }
-    const inc = m.uc ? { monedas: m.uc } : {};
+    const inc = m.uc ? { monedas: m.uc, ucPromo: m.uc } : {};   // promo: no se vuelve dinero al regalarla a un creador
     await Usuario.updateOne({ usuario }, { ...(m.uc ? { $inc: inc } : {}), ...(m.insignia ? { $addToSet: { cosmeticos: m.insignia } } : {}) });
     const LiveTx = mongoose.models.LiveTx;
     if (LiveTx && m.uc) await LiveTx.create({ tipo: 'mision', usuario, monedas: m.uc, usd: 0, planId: m.id, metodo: 'mision', ref: `mision:${usuario}:${s}:${m.id}`, estado: 'completada' }).catch(() => {});

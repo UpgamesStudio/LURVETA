@@ -28,9 +28,9 @@ const CUENTAS = [
     { usuario: 'admin', email: OWNER, monedas: 0, nota: 'dueño del panel (/admin)' },
     { usuario: 'estudiante', email: 'estudiante@academy.local', monedas: 2000, nota: '2.000 UC: puede comprar cursos' },
     { usuario: 'sinsaldo', email: 'sinsaldo@academy.local', monedas: 100, nota: '100 UC: saldo insuficiente' },
-    { usuario: 'semanal', email: 'semanal@academy.local', monedas: 120, nota: 'Premium semanal (no incluye Academy)', plan: 'pase7' },
-    { usuario: 'mensual', email: 'mensual@academy.local', monedas: 520, nota: 'Premium mensual (incluye Academy)', plan: 'pase30' },
-    { usuario: 'anual', email: 'anual@academy.local', monedas: 3150, nota: 'Premium anual (incluye Academy)', plan: 'pase365' },
+    { usuario: 'semanal', email: 'semanal@academy.local', monedas: 320, nota: 'Premium semanal (no incluye Academy)', plan: 'pase7' },
+    { usuario: 'mensual', email: 'mensual@academy.local', monedas: 720, nota: 'Premium mensual (incluye Academy)', plan: 'pase30' },
+    { usuario: 'anual', email: 'anual@academy.local', monedas: 5450, nota: 'Premium anual (incluye Academy)', plan: 'pase365' },
 ];
 
 async function levantar({ puerto = Number(process.env.PUERTO) || 10090, uri = process.env.MONGODB_URI, silencioso = false, replica = false, env: envExtra = {} } = {}) {

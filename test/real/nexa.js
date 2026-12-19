@@ -137,6 +137,13 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     await pr.p.evaluate(() => nxToggle()); await espera(700);
     C.prueba('cuenta Premium: muestra «Nexa Premium» sin contador', await pr.p.evaluate(() => { const c = document.getElementById('nxCuota'); return c.classList.contains('prem') && /Nexa Premium/.test(c.innerText) && !/de 10/.test(c.innerText); }));
     errores.push(...pr.errores); await pr.ctx.close();
+    // F3: con los dos límites de Premium, la app muestra cuánto queda y cuándo se reinicia cada uno
+    const r3 = new Date(Date.now() + 2 * 3600e3).toISOString(), rs = new Date(Date.now() + 3 * 864e5).toISOString();
+    const pl = await abrir(b, web, { width: 390, height: 844 }, { premium: true, cuotaDe: () => ({ premiumQuedan: 12, premiumLimites: [{ id: '3h', nombre: 'cada 3 horas', max: 50, usados: 38, quedan: 12, reinicio: r3 }, { id: 'semana', nombre: 'por semana', max: 700, usados: 90, quedan: 610, reinicio: rs }] }) });
+    await pl.p.evaluate(() => nxToggle()); await espera(700);
+    const txt = await pl.p.evaluate(() => document.getElementById('nxCuota').innerText);
+    C.prueba('cuenta Premium: muestra lo que queda en cada límite y cuándo se reinicia', /te quedan 12/.test(txt) && /12\/50 cada 3 horas, se reinicia/.test(txt) && /610\/700 por semana, se reinicia/.test(txt), txt);
+    errores.push(...pl.errores); await pl.ctx.close();
   }
 
   C.seccion('Regresiones de la Etapa 01.1');

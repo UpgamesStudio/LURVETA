@@ -29,7 +29,7 @@ Los valores se escriben **directamente en Railway**. Nunca en el chat, en el rep
 | `STORAGE_MAX_FILE_BYTES` | máximo por archivo. Por defecto 2 000 000 000; tope 5 GiB |
 | `STORAGE_SIGNED_URL_TTL_SECONDS` | vida de las URL firmadas. Por defecto 300 (30–3600) |
 | `STORAGE_PART_BYTES` | tamaño de parte. Por defecto 16 MiB (mínimo 5 MiB) |
-| `STORAGE_PREMIUM_GB` | GB mínimos del espacio cuyo propietario tiene Premium. Vacío = no aplica. **Política pendiente de aprobación** |
+| `STORAGE_PREMIUM_GB` | GB mínimos del espacio cuyo propietario tiene Premium. Vacío = 10 (aprobado por el dueño en F3); `0` lo desactiva. No se suma al plan del espacio |
 | `STORAGE_SCAN_PROVIDER`, `STORAGE_SCAN_ENABLED` | reservadas. Hoy no hay motor conectado; no cambian nada |
 
 Las siete `R2_*` son obligatorias en conjunto. Con `NODE_ENV=production` se usan cuarentena + producción; en cualquier otro entorno **todo** vive en el bucket de staging (prefijos `cuarentena/` y `archivos/`), así una prueba no puede tocar archivos reales.
@@ -73,7 +73,7 @@ Las siete `R2_*` son obligatorias en conjunto. Con `NODE_ENV=production` se usan
 
 - **Antimalware:** elegir proveedor y aceptar su coste. Hasta entonces la revisión es humana y la interfaz lo dice así (nunca «analizado» ni «limpio»).
 - **Cuotas por plan** (2 / 10 / 50 / 200 GB): el mecanismo está; los planes de pago y sus precios son de F3 y necesitan aprobación.
-- **`STORAGE_PREMIUM_GB`:** si Premium amplía el alojamiento y cuánto.
+- ~~**`STORAGE_PREMIUM_GB`:** si Premium amplía el alojamiento y cuánto.~~ Decidido en F3: 10 GB para el espacio del propietario con Premium.
 - **Qué pasa al bajar de plan** con más uso que la nueva cuota: hoy no se borra nada y simplemente no se puede subir más.
 - **Tope global** inicial (`STORAGE_GLOBAL_LIMIT_BYTES`) y presupuesto de R2.
 

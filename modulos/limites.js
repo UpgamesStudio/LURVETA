@@ -25,14 +25,15 @@ function memoria(id, n) {
     return v;
 }
 
-const balde = (clave, ventanaMs, ahora = Date.now()) => {
-    const b = Math.floor(ahora / ventanaMs);
-    return { id: `${clave}|${ventanaMs}|${b}`, expira: new Date((b + 2) * ventanaMs), reinicio: new Date((b + 1) * ventanaMs) };
+// `desfase` (ms) corre el inicio de las ventanas, p. ej. a la medianoche de Colombia; 0 = alineadas a la época UTC
+const balde = (clave, ventanaMs, ahora = Date.now(), desfase = 0) => {
+    const b = Math.floor((ahora - desfase) / ventanaMs);
+    return { id: `${clave}|${ventanaMs}${desfase ? '+' + desfase : ''}|${b}`, expira: new Date((b + 2) * ventanaMs + desfase), reinicio: new Date((b + 1) * ventanaMs + desfase) };
 };
 
 /** Suma 1 al contador y devuelve el total de la ventana actual. */
-async function sumar(clave, ventanaMs, n = 1) {
-    const { id, expira } = balde(clave, ventanaMs);
+async function sumar(clave, ventanaMs, n = 1, desfase = 0) {
+    const { id, expira } = balde(clave, ventanaMs, Date.now(), desfase);
     try {
         asegurarIndice();
         const r = await col().findOneAndUpdate({ _id: id }, { $inc: { n }, $setOnInsert: { expira } }, { upsert: true, returnDocument: 'after' });
@@ -41,22 +42,31 @@ async function sumar(clave, ventanaMs, n = 1) {
 }
 
 /** Total de la ventana actual sin sumar. */
-async function leer(clave, ventanaMs) {
-    const { id } = balde(clave, ventanaMs);
+async function leer(clave, ventanaMs, desfase = 0) {
+    const { id } = balde(clave, ventanaMs, Date.now(), desfase);
     try { return (await col().findOne({ _id: id }))?.n || 0; } catch (_) { return mem.get(id) || 0; }
 }
 
 /**
- * ¿Se permite una acción más? reglas = [[ventanaMs, máximo], …]. Si todas tienen
+ * ¿Se permite una acción más? reglas = [[ventanaMs, máximo, desfase?], …]. Si todas tienen
  * cupo, la cuenta en todas y devuelve true; si alguna está llena, no cuenta nada.
  */
 async function permitir(clave, reglas) {
     // Primero se suma (cada $inc es atómico y devuelve su propio puesto) y, si alguna regla quedó por
     // encima del máximo, se deshace todo. Leer y luego sumar dejaba pasar a muchas peticiones simultáneas.
-    const totales = await Promise.all(reglas.map(([v]) => sumar(clave, v)));
+    const totales = await Promise.all(reglas.map(([v, , d]) => sumar(clave, v, 1, d)));
     if (totales.every((n, i) => n <= reglas[i][1])) return true;
-    await Promise.all(reglas.map(([v]) => sumar(clave, v, -1)));
+    await Promise.all(reglas.map(([v, , d]) => sumar(clave, v, -1, d)));
     return false;
+}
+/** Devuelve una acción contada por permitir() (p. ej. si falló después). */
+async function devolver(clave, reglas) { await Promise.all(reglas.map(([v, , d]) => sumar(clave, v, -1, d))); }
+/** Estado de cada regla, sin contar: [{ max, usados, quedan, reinicio }]. */
+async function consultar(clave, reglas) {
+    return Promise.all(reglas.map(async ([v, max, d = 0]) => {
+        const usados = Math.max(0, await leer(clave, v, d));
+        return { max, usados, quedan: Math.max(0, max - usados), reinicio: balde(clave, v, Date.now(), d).reinicio };
+    }));
 }
 
 /** Reserva un intento antes de hacerlo (p. ej. probar una contraseña): false si ya no quedan. Atómico. */
@@ -88,4 +98,4 @@ class MongoStore {
 }
 
 const MIN = 60000, HORA = 3600000, DIA = 864e5;
-module.exports = { sumar, leer, permitir, reservar, lleno, reiniciar, MongoStore, MIN, HORA, DIA };
+module.exports = { sumar, leer, permitir, devolver, consultar, balde, reservar, lleno, reiniciar, MongoStore, MIN, HORA, DIA };

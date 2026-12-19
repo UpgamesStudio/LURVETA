@@ -91,16 +91,22 @@ async function proveedor(op, fn) {
 // ── Cuota ──
 /**
  * Bytes que el espacio puede alojar. Sale del plan vigente del ESPACIO (límite `almacenamientoGb`); no se suma con
- * nada. Con STORAGE_PREMIUM_GB (política pendiente de aprobación; sin valor no aplica) el espacio cuyo PROPIETARIO
- * tiene Premium vigente sube hasta ese mínimo: el Premium de un miembro nunca amplía un espacio ajeno.
+ * nada. Si el PROPIETARIO tiene Premium vigente, el espacio sube hasta STORAGE_PREMIUM_GB (10 por defecto, decisión del
+ * dueño en F3; 0 lo desactiva), y con Avanzado vigente hasta STORAGE_AVANZADO_GB (20). No se suma: es un mínimo.
+ * El Premium de un miembro nunca amplía un espacio ajeno.
  */
+const gbEnv = (v, d) => ([undefined, ''].includes(v) ? d : Number(v));
+const premiumGb = () => gbEnv(entorno.STORAGE_PREMIUM_GB, 10);
+const avanzadoGb = () => gbEnv(entorno.STORAGE_AVANZADO_GB, 20);
+
 async function limiteDe(w, session = null) {
     const { plan } = await P.vigente(w._id, new Date(), session);
     let gb = P.vistaPlan(plan).limites.almacenamientoGb;
-    const premiumGb = Number(entorno.STORAGE_PREMIUM_GB);
-    if (Number.isInteger(premiumGb) && premiumGb > gb) {
-        const dueno = await mongoose.model('Usuario').findById(w.duenoId).select('planHasta').session(session).lean();
-        if (dueno?.planHasta && new Date(dueno.planHasta) > new Date()) gb = premiumGb;
+    const pgb = premiumGb(), agb = avanzadoGb(), D = require('./derechos');
+    if ((Number.isInteger(pgb) && pgb > gb) || (Number.isInteger(agb) && agb > gb)) {
+        const dueno = await mongoose.model('Usuario').findById(w.duenoId).select('planHasta avanzadoHasta').session(session).lean();
+        if (D.premium(dueno) && Number.isInteger(pgb)) gb = Math.max(gb, pgb);
+        if (D.avanzado(dueno) && Number.isInteger(agb)) gb = Math.max(gb, agb);
     }
     return gb * A.GB;
 }
@@ -540,7 +546,7 @@ async function mantenimiento({ lote = 100, ahora = new Date(), quieto = 10 * 60e
 }
 
 module.exports = {
-    Archivo, Uso, ESTADOS, HORAS_SUBIDA, MAX_SIMULTANEAS, MAX_URLS, usar, asegurarUso, disponibilidad, limiteDe, vista,
+    Archivo, Uso, ESTADOS, HORAS_SUBIDA, MAX_SIMULTANEAS, MAX_URLS, usar, asegurarUso, disponibilidad, limiteDe, premiumGb, avanzadoGb, vista,
     resumen, iniciar, urlsPartes, progreso, completar, cancelar, listar, eliminar, asignar,
     aprobar, rechazar, muestraAdmin, listarAdmin, estadoAdmin, descargaDe, alEliminarEspacio, mantenimiento,
 };

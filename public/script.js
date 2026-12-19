@@ -2173,7 +2173,7 @@ async function renderEconomia() {
       <div class="empty-state" style="padding:40px 20px">
         <ion-icon name="person-circle-outline"></ion-icon>
         <h3>Inicia sesión</h3>
-        <p>Con una cuenta publicas tus creaciones, recibes regalos en tus lives y apoyos de la comunidad en UpCoins (la moneda de Lurveta), y puedes hacerte Premium: Nexa ilimitado y más visibilidad. Descargar es gratis y sin anuncios, con o sin cuenta.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
+        <p>Con una cuenta publicas tus creaciones, recibes regalos en tus lives y apoyos de la comunidad en UpCoins (la moneda de Lurveta), y puedes hacerte Premium: 50 mensajes de Nexa cada 3 horas (hasta 700 por semana) y más visibilidad. Descargar es gratis y sin anuncios, con o sin cuenta.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
       </div>`;
     return;
   }
@@ -4903,7 +4903,7 @@ document.addEventListener('keydown', e => {
 //     (y cierra la sesión si la hay).
 (function ugAceptacionLegal() {
   // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
-  const TERMINOS_VERSION = 'T8.6-P4.4';
+  const TERMINOS_VERSION = 'T8.7-P4.4';
   const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
   const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
   const LANDING = '/';
@@ -5249,7 +5249,7 @@ function nxPintar(pensando = false) {
   let html = '';
   html += NX.msgs.map((m, i) => m.rol === 'user'
     ? `<div class="nx-msg nx-yo"><div class="nx-bub">${escH(m.texto).replace(/\n/g, '<br>')}</div></div>`
-    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">🪙 Más mensajes con UpCoins</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: Nexa ilimitado</button></div><div class="nx-upsell-pago"></div></div></div></div>`
+    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">🪙 Más mensajes con UpCoins</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: 50 cada 3 horas</button></div><div class="nx-upsell-pago"></div></div></div></div>`
     : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
   if (pensando) html += '<div class="nx-msg nx-ia"><div class="nx-bub nx-typing"><i></i><i></i><i></i></div></div>';
   box.innerHTML = html;
@@ -5311,7 +5311,10 @@ async function nxEnviar(texto, extra) {
 function nxPintarCuota(c) {
   const el = document.getElementById('nxCuota'); if (!el || !c) return;
   el.hidden = false; el.classList.toggle('prem', !!c.premium);
-  el.innerHTML = c.premium ? '<span title="Ilimitado con el modelo más potente">⭐ <b>Nexa Premium</b></span>'
+  // Premium: dos límites (cada 3 horas y por semana); se muestra lo que queda y cuándo se reinicia cada uno
+  const hora = d => new Date(d).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const lim = (c.premiumLimites || []).map(l => `${l.quedan}/${l.max} ${l.nombre}, se reinicia ${hora(l.reinicio)}`).join(' · ');
+  el.innerHTML = c.premium ? `<span title="${lim ? escH(lim) : 'Nexa Premium'}">⭐ <b>Nexa Premium</b>${c.premiumLimites ? ` · te quedan <b>${c.premiumQuedan}</b>` : ''}</span>${lim ? `<small class="nx-cuota-det">${escH(lim)}</small>` : ''}${c.premiumQuedan === 0 && c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}`
     : `<span><b>${c.restantesHoy}</b> de ${c.gratisDia} mensajes gratis hoy${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}</span><button type="button" onclick="nxIrPremium()">Nexa Premium</button>`;
 }
 function nxCargarCuota() {
@@ -5894,6 +5897,7 @@ const UGN = { lista: [], filtro: 'todas', vistos: new Set(), inicio: Date.now(),
 const UGN_TIPOS = {
   nueva_publicacion: { ic: 'cloud-upload', c: '#32D583', cat: 'publicaciones' },
   nueva_entrada: { ic: 'newspaper', c: '#5AC8FA', cat: 'publicaciones' },
+  actualizacion: { ic: 'refresh-circle', c: '#32D583', cat: 'publicaciones' },
   favorito:   { ic: 'heart', c: '#ff5c7a', cat: 'social' },
   republicacion: { ic: 'repeat', c: '#5AC8FA', cat: 'social' },
   comentario: { ic: 'chatbubble', c: '#5AC8FA', cat: 'social' },
@@ -5924,6 +5928,7 @@ function ugnTexto(n) {
   switch (n.tipo) {
     case 'nueva_publicacion': return { quien: e, accion: 'publicó algo nuevo', sub: t };
     case 'nueva_entrada': return { quien: e, accion: 'publicó en su blog', sub: t };
+    case 'actualizacion': return { quien: e, accion: 'actualizó una publicación que guardaste', sub: t };
     case 'favorito':   return { quien: e, accion: 'guardó tu publicación', sub: t };
     case 'republicacion': return { quien: e, accion: 'republicó tu publicación', sub: msg || t };
     case 'comentario': return { quien: e, accion: 'comentó tu publicación', sub: msg || t };
@@ -6245,7 +6250,7 @@ async function ugnAjustes(mostrar) {
       <div><b>${activo ? 'Avisos activados en este dispositivo' : 'Avisos desactivados en este dispositivo'}</b><small>${dispositivos} dispositivo(s) recibiendo avisos</small></div></div>
     <div class="ugn-set-row">${activo ? '<button onclick="ugnProbar()">Enviar aviso de prueba</button><button class="ghost" onclick="ugnDesuscribir()">Desactivar aquí</button>' : '<button onclick="ugnSuscribir(false).then(()=>ugnAjustes(true))">Activar avisos aquí</button>'}</div>
     <div class="ugn-group">Qué quieres recibir en el móvil</div>
-    ${fila('publicaciones', 'cloud-upload-outline', 'Nuevas publicaciones', 'Cuando un creador que sigues sube algo')}
+    ${fila('publicaciones', 'cloud-upload-outline', 'Publicaciones', 'Cuando un creador que sigues sube algo o actualiza algo que guardaste')}
     ${fila('mensajes', 'chatbubbles-outline', 'Mensajes', 'Mensajes privados del chat')}
     ${fila('social', 'heart-outline', 'Actividad social', 'Seguidores, me gusta, comentarios y logros')}
     ${fila('anuncios', 'megaphone-outline', 'Anuncios de Lurveta', 'Novedades y actualizaciones')}
@@ -6424,7 +6429,7 @@ let _ugPagosJs = null;
 const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   if (window.UGPagos) return ok();
   const s = document.createElement('script');
-  s.src = './upgames-pagos.js?v=20261216n'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
+  s.src = './upgames-pagos.js?v=20261219d'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
   document.head.appendChild(s);
 }));
 function ecoAbrirTienda() {
@@ -6556,8 +6561,11 @@ function ecoPintarRetencion(uc, r) {
   const nombres = { regalo: 'regalos en lives', superchat: 'Super Chat', apoyo: 'apoyos', acceso: 'accesos directos y Premium' };
   const de = Object.entries(r?.origen || {}).filter(([, v]) => v > 0).map(([k, v]) => `${nombres[k] || k} ${v.toLocaleString('es-CO', { maximumFractionDigits: 2 })}`).join(' · ');
   const cuando = r?.proxima ? new Date(r.proxima).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-  info.innerHTML = `<details><summary><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon> Pasan solos a retirables en ${r?.dias || 7} días${cuando ? ` · próxima: <b>${ugEsc(cuando)}</b>` : ''}</summary>
-    <div style="margin-top:4px">Lo que ganas con ${de ? ugEsc(de) : 'regalos, Super Chat, apoyos y accesos'} (UC) espera ${r?.dias || 7} días por seguridad, por si un pago se devuelve. No tienes que hacer nada.${cuando ? ` El próximo ingreso (${(r.proximaUC || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC) se libera el ${ugEsc(cuando)}.` : ''}</div></details>`;
+  const n = v => (v || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }), dias = r?.dias || 7, mad = r?.maduracionDias || 0;
+  const plazo = mad ? `${dias} días, o hasta ${mad} en lo pagado con UpCoins comprados` : `${dias} días`;
+  const revision = r?.enRevisionUC ? ` ${n(r.enRevisionUC)} UC están en revisión del equipo: no se pierden, se liberan cuando se aprueben.` : '';
+  info.innerHTML = `<details><summary><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon> Pasan solos a retirables en ${plazo}${cuando ? ` · próxima: <b>${ugEsc(cuando)}</b>` : ''}</summary>
+    <div style="margin-top:4px">Lo que ganas con ${de ? ugEsc(de) : 'regalos, Super Chat, apoyos y accesos'} (UC) espera ${plazo} por seguridad, por si un pago se devuelve. No tienes que hacer nada.${cuando ? ` El próximo ingreso (${n(r.proximaUC)} UC) se libera el ${ugEsc(cuando)}.` : ''}${revision}</div></details>`;
 }
 
 // Publicidad sin conciliar con el proveedor: todavía no es retirable (modulos/publicidad.js en el servidor)

@@ -8,7 +8,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'secreto_de_prueba_para_cifra
 const assert = require('assert');
 const R = require('../modulos/reparto');
 const L = require('../modulos/live');
-const { PLANES, BONO_PAQUETE } = require('../rutas/tienda');
+const { BONO_PAQUETE } = require('../rutas/tienda');
 const C = require('../rutas/cobros');
 
 let passed = 0;
@@ -17,31 +17,28 @@ function test(name, fn) {
     catch (e) { console.error(`  ✗ ${name}\n    ${e.message}`); process.exitCode = 1; }
 }
 
-test('regalos (UpCoins): el creador recibe 50 % y Lurveta 50 %', () => {
+test('regalos (UpCoins): el creador recibe 90 % y Lurveta 10 % (F3, Términos v8.7)', () => {
     const r = L.reparto(500);   // 💎 Diamante: 500 UpCoins = US$10
-    assert.strictEqual(r.bruto, 10); assert.strictEqual(r.creador, 5); assert.strictEqual(r.plataforma, 5);
+    assert.strictEqual(r.bruto, 10); assert.strictEqual(r.creador, 9); assert.strictEqual(r.plataforma, 1);
 });
-test('regalos: aun en el peor caso (paquete más grande + bono del pase) el bono no sube al creador por encima del 50 % de lo pagado', () => {
+test('paquetes a precio nominal y sin bono Premium: si se regalan todos, el creador nunca recibe más del 90 % de lo pagado', () => {
+    assert.strictEqual(BONO_PAQUETE, 0);
     for (const p of L.PAQUETES) {
+        assert.ok(Math.abs(p.usd - p.monedas * L.MONEDA_USD) < 1e-9, `${p.id}: precio nominal`);
         const monedas = p.monedas + R.bonoPaquete(p.monedas, p.usd, BONO_PAQUETE);
-        const creador = monedas * L.MONEDA_USD * R.REGALO_CREADOR;
-        const base = p.monedas * L.MONEDA_USD * R.REGALO_CREADOR / p.usd;   // los paquetes grandes tienen descuento: 50 % del valor nominal puede superar el 50 % de lo pagado
-        assert.ok(creador / p.usd <= Math.max(0.5, base) + 1e-6, `${p.id}: ${(creador / p.usd * 100).toFixed(1)} %`);
+        assert.ok(monedas * L.MONEDA_USD * R.REGALO_CREADOR / p.usd <= R.TOPE_CREADOR + 1e-9, p.id);
     }
+    assert.strictEqual(R.bonoPaquete(3000, 60, 0.10), 0, 'aun con bono pedido, el tope lo recorta a 0');
 });
 test('acceso directo: 25 % para el creador', () => assert.strictEqual(R.ACCESO_CREADOR, 0.25));
-test('pases: fondo + monedas de regalo ≤ tope del creador (50 %) de lo pagado, con cualquier método', () => {
-    for (const p of PLANES) for (const metodo of ['tarjeta_mp', 'paypal', 'saldo', 'monedas']) {
-        const pagado = metodo === 'monedas' ? p.monedas * R.VALOR_MONEDA_MIN : p.usd;
-        const fondo = R.fondoPase({ usd: p.usd, monedas: p.monedas, metodo, monedasRegalo: p.monedasRegalo });
-        const total = fondo + p.monedasRegalo * L.MONEDA_USD * R.REGALO_CREADOR;
-        assert.ok(fondo >= 0 && total <= pagado * R.TOPE_CREADOR + 1e-6, `${p.id}/${metodo}: ${(total / pagado * 100).toFixed(1)} %`);
-    }
+test('Premium no genera fondo para creadores (Términos v8.6)', () => {
+    assert.strictEqual(R.fondoPase, undefined);
+    assert.deepStrictEqual(Object.keys(R.publico()).sort(), ['accesoDirecto', 'regalos', 'tope']);
 });
-test('ninguna variable de entorno puede subir al creador por encima del 50 %', () => {
-    const viejo = process.env.ACCESO_CREADOR; process.env.ACCESO_CREADOR = '0.9';
+test('ninguna variable de entorno puede subir al creador por encima del 90 %', () => {
+    const viejo = process.env.ACCESO_CREADOR; process.env.ACCESO_CREADOR = '0.99';
     delete require.cache[require.resolve('../modulos/reparto')];
-    assert.strictEqual(require('../modulos/reparto').ACCESO_CREADOR, 0.5);
+    assert.strictEqual(require('../modulos/reparto').ACCESO_CREADOR, 0.9);
     if (viejo === undefined) delete process.env.ACCESO_CREADOR; else process.env.ACCESO_CREADOR = viejo;
     delete require.cache[require.resolve('../modulos/reparto')];
 });

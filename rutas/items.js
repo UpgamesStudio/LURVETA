@@ -292,8 +292,8 @@ app.post("/items/add", [verificarToken, body('title').notEmpty().trim().isLength
         const sospechaN = Sospecha.evaluar({ ...datos, serie: datos.serie });
         if (sospechaN) { nuevoJuego.pagoPausado = true; nuevoJuego.sospecha = { ...sospechaN, desde: new Date(), titulo: datos.title }; }
         // Premium: sus publicaciones nuevas también tienen más visibilidad mientras dure
-        const premiumHasta = (await Usuario.findOne({ usuario: req.usuario }).select('planHasta').lean())?.planHasta;
-        if (premiumHasta && new Date(premiumHasta) > new Date()) nuevoJuego.impulsoHasta = premiumHasta;
+        const premiumHasta = require('../modulos/derechos').premiumHasta(await Usuario.findOne({ usuario: req.usuario }).select('planHasta').lean());
+        if (premiumHasta) nuevoJuego.impulsoHasta = premiumHasta;
 
         // ── Detección automática de juego conocido ──────────────────
         const deteccion = gameDetector.detectGame(nuevoJuego.title, nuevoJuego.description);
@@ -386,6 +386,7 @@ app.put("/items/:id", verificarToken, [
         // Cambiar el enlace de una publicación ya verificada la devuelve a revisión:
         // evita publicar un enlace bueno y luego cambiarlo por otro distinto sin control.
         if (updates.link !== undefined && String(updates.link).trim() !== String(item.link || '').trim()) { updates.linkStatus = 'revision'; updates.enlaceMuertoDesde = null; }
+        require('../modulos/avisosVersion').marcar(updates, item);   // avisa a sus favoritos cuando el enlace nuevo pase la revisión
         // Si cambia el título o la categoría se vuelve a evaluar (lo aprobado por el equipo se respeta
         // mientras el título siga igual; lo pausado a mano por el equipo no lo despausa el creador)
         if (updates.title !== undefined || updates.category !== undefined) {

@@ -11,12 +11,14 @@
  */
 'use strict';
 
+const Derechos = require('../modulos/derechos');
 const mongoose = require('mongoose');
 const { Server } = require('socket.io');
 const L = require('../modulos/live');
 const Moderacion = require('../modulos/moderacion');
 const Limites = require('../modulos/limites');
 const UC = require('../modulos/upcoins');
+const Antifraude = require('../modulos/antifraude');
 const PayPal = require('../modulos/paypal');
 const Extras = require('../modulos/extras');
 
@@ -55,8 +57,9 @@ const TxSchema = new mongoose.Schema({
     creadorEstado: { type: String, enum: ['pendiente', 'retenida', 'liberada', 'revertida'] },
     creadorPendiente: { type: Boolean },
     creadorIncidencia: { type: mongoose.Schema.Types.Mixed },
+    antifraude:   { type: mongoose.Schema.Types.Mixed },             // F3 (modulos/antifraude.js): { maduraEn, motivos, revision, revisadoPor }
     creadorUc:    { type: Number },                                 // H23: parte abonada como UpCoins NO retirables
-    pagoUc:       { compradas: Number, ganadas: Number },           // procedencia del pago con UpCoins (trazabilidad)
+    pagoUc:       { compradas: Number, ganadas: Number, promo: Number },   // procedencia del pago con UpCoins (promo: parte de compradas sin dinero detrás)
     plataformaUsd:{ type: Number, default: 0 },
     regaloId:     { type: String, default: '' },
     cantidad:     { type: Number, default: 1 },
@@ -64,6 +67,7 @@ const TxSchema = new mongoose.Schema({
     juegoId:      { type: String, default: '' },                   // acceso directo
     planDias:     { type: Number },
     planAcademy:  { type: Boolean },
+    planAvanzado: { type: Boolean },
     reversionPendiente: { type: Boolean, default: false },
     incidencia:   { type: String },                                 // pago aprobado que no se pudo entregar (requiere reembolso): LiveTx.find({ incidencia: { $exists: true } })
     motivoReversion: { type: String, default: '' },
@@ -82,6 +86,14 @@ TxSchema.index({ estado: 1, liberarEn: 1 });
 TxSchema.index({ creadorPendiente: 1, _id: 1 }, { partialFilterExpression: { creadorPendiente: true } });
 
 const Live = mongoose.models.Live || mongoose.model('Live', LiveSchema);
+// F3 antifraude: un solo punto para todos los abonos a creadores (regalos, Super Chat, apoyos, accesos).
+// Lo pagado con UpCoins comprados madura 120 días; los casos sospechosos esperan a un admin (liberarEn: null).
+TxSchema.pre('save', async function () {
+    if (!this.isNew || !['regalo', 'acceso'].includes(this.tipo)) return;
+    const r = await Antifraude.evaluarAbono(this.toObject(), { Usuario: mongoose.model('Usuario'), LiveTx: this.constructor });
+    if (!r) return;
+    this.estado = 'retenida'; this.liberarEn = r.liberarEn; this.antifraude = r.antifraude;
+});
 const LiveTx = mongoose.models.LiveTx || mongoose.model('LiveTx', TxSchema);
 
 function registrar(app, server, deps) {
@@ -142,7 +154,7 @@ function registrar(app, server, deps) {
         const c = perfilCache.get(u);
         if (c && Date.now() - c.ts < 5 * 60000) return c;
         const d = await Usuario.findOne({ usuario: u }).select('avatar verificadoNivel planHasta estilo').lean().catch(() => null);
-        const p = { avatar: d?.avatar || '', verificado: d?.verificadoNivel || 0, pase: !!(d?.planHasta && new Date(d.planHasta) > new Date()),
+        const p = { avatar: d?.avatar || '', verificado: d?.verificadoNivel || 0, pase: Derechos.premium(d),
             color: d?.estilo?.color || '', marco: d?.estilo?.marco || '', ts: Date.now() };   // estilo comprado con UpCoins
         if (perfilCache.size > 5000) perfilCache.clear();
         perfilCache.set(u, p);
@@ -585,7 +597,7 @@ function registrar(app, server, deps) {
         if (!u) return err(res, 404, 'Usuario no encontrado');
         const uc = UC.saldoUC(u);
         // `monedas` = total de UpCoins que puede gastar (comprados + ganados); el desglose va en `upcoins`
-        ok(res, { monedas: Math.floor(uc.total), upcoins: uc, premium: !!(u.planHasta && new Date(u.planHasta) > new Date()), saldo: u.saldo || 0, saldoRetenido: u.saldoRetenido || 0, retencionDias: L.RETENCION_DIAS });
+        ok(res, { monedas: Math.floor(uc.total), upcoins: uc, premium: Derechos.premium(u), saldo: u.saldo || 0, saldoRetenido: u.saldoRetenido || 0, retencionDias: L.RETENCION_DIAS });
     });
 
     app.get('/monedas/movimientos', verificarToken, async (req, res) => {

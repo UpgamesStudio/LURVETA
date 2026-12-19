@@ -1,52 +1,35 @@
 /**
  * Reparto del dinero entre Lurveta y los creadores: ÚNICA fuente de verdad.
  *
- * Regla: en cada venta el creador recibe como máximo el 50 % de lo que paga el
- * comprador y Lurveta al menos el 50 % (con eso se pagan las pasarelas, el servidor
- * y la operación). Los porcentajes se pueden ajustar con variables de entorno,
- * pero nunca por encima del tope.
+ * Regla (F3, decisión del dueño): en regalos, Super Chat y apoyos el creador recibe el 90 % del valor de los UpCoins
+ * y Lurveta el 10 %. Los UpCoins se venden a su valor nominal (US$0,02) y la comisión de la pasarela la paga el
+ * cliente aparte (modulos/recargo.js), así que el 90 % nunca supera lo que pagó el comprador. Los porcentajes se
+ * pueden ajustar con variables de entorno, pero nunca por encima del tope.
  *
- *   Regalos en lives ........ 50 % del valor de los UpCoins regalados
- *                             (peor caso: paquete de 3.000 UC + bono Premium = 50 % de lo pagado)
+ *   Regalos, Super Chat y apoyos ... 90 % del valor de los UpCoins (antes de la v8.7: 50 %; lo abonado no cambia)
  *   Acceso directo (US$1) ... 25 % (solo accesos vendidos antes de la v7.0 de los Términos:
  *                             ya no se vende por publicación)
- *   Premium ................. fondo para creadores = 25 % del precio menos lo que
- *                             cuestan las monedas de regalo del pase; se reparte a
- *                             US$0,01 la primera vez que el usuario abre el enlace de cada publicación
+ *   Premium ................. sin fondo para creadores desde la v8.6 de los Términos (el pase
+ *                             solo da beneficios al usuario); paseFondoUsd queda como histórico
  *   Publicidad .............. retirada: descargar no paga; lo histórico pendiente se concilia (modulos/publicidad.js)
  */
 'use strict';
 
 const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
-const TOPE_CREADOR = 0.50;
+const TOPE_CREADOR = 0.90;
 const parte = (v, d) => Math.min(TOPE_CREADOR, Math.max(0, num(v, d)));
 
 const MONEDA_USD = 0.02;   // 1 UpCoin
 
 // Compatibilidad: LIVE_COMISION era la parte de Lurveta en los regalos
-const REGALO_CREADOR = process.env.LIVE_PARTE_CREADOR != null ? parte(process.env.LIVE_PARTE_CREADOR, 0.5)
-    : process.env.LIVE_COMISION != null ? parte(1 - num(process.env.LIVE_COMISION, 0.5), 0.5) : 0.5;
+const REGALO_CREADOR = process.env.LIVE_PARTE_CREADOR != null ? parte(process.env.LIVE_PARTE_CREADOR, 0.9)
+    : process.env.LIVE_COMISION != null ? parte(1 - num(process.env.LIVE_COMISION, 0.1), 0.9) : 0.9;
 const ACCESO_CREADOR = parte(process.env.ACCESO_CREADOR, 0.25);
-const PASE_CREADOR = parte(process.env.PASE_PARTE_CREADOR, 0.25);
-const PASE_POR_APERTURA = Math.max(0, Math.min(0.05, num(process.env.PASE_CREADOR_USD, 0.01)));
 
-/** Lo mínimo que Lurveta cobra por una moneda (paquete más grande + 10 % del pase). */
-const VALOR_MONEDA_MIN = 54.99 / 3300;
-
-
-/**
- * Fondo para creadores que genera un pase: 25 % de lo pagado menos lo que costarían
- * sus monedas de regalo si se regalan en lives. Pagado con monedas, lo pagado se
- * valora al precio más bajo de la moneda.
- */
-function fondoPase({ usd = 0, monedas = 0, metodo, monedasRegalo = 0 }) {
-    const pagado = (metodo === 'monedas' || metodo === 'upcoins') ? monedas * VALOR_MONEDA_MIN : usd;
-    return Math.floor(Math.max(0, pagado * PASE_CREADOR - monedasRegalo * MONEDA_USD * REGALO_CREADOR) * 10000) / 10000;   // hacia abajo: nunca pasar del tope
-}
 
 /**
  * Monedas extra del pase (+10 %) en un paquete, recortadas para que, si se regalan
- * todas, el creador no reciba más del 50 % de lo pagado por el paquete.
+ * todas, el creador no reciba más del tope de lo pagado por el paquete. Con precio nominal da 0 (F3: sin bono).
  */
 function bonoPaquete(monedas, usd, bono = 0.10) {
     const maxMonedas = Math.floor(usd * TOPE_CREADOR / (MONEDA_USD * REGALO_CREADOR) + 1e-9);
@@ -54,8 +37,8 @@ function bonoPaquete(monedas, usd, bono = 0.10) {
 }
 
 module.exports = {
-    TOPE_CREADOR, MONEDA_USD, REGALO_CREADOR, ACCESO_CREADOR, PASE_CREADOR, PASE_POR_APERTURA, VALOR_MONEDA_MIN,
-    fondoPase, bonoPaquete,
+    TOPE_CREADOR, MONEDA_USD, REGALO_CREADOR, ACCESO_CREADOR,
+    bonoPaquete,
     /** Resumen público (lo muestran la app, los términos y Nexa). */
-    publico: () => ({ regalos: REGALO_CREADOR, accesoDirecto: ACCESO_CREADOR, pases: PASE_CREADOR, paseApertura: PASE_POR_APERTURA, tope: TOPE_CREADOR }),
+    publico: () => ({ regalos: REGALO_CREADOR, accesoDirecto: ACCESO_CREADOR, tope: TOPE_CREADOR }),
 };

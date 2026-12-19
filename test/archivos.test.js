@@ -140,7 +140,7 @@ const falla = async (p, code, status) => {
         assert.strictEqual(await global(), GB + 5);
         await limpiar();
     });
-    await prueba('la cuota sale del plan del ESPACIO; el Premium solo cuenta si es del propietario y la política está activada', async () => {
+    await prueba('la cuota sale del plan del ESPACIO; el Premium solo cuenta si es del propietario', async () => {
         assert.strictEqual(await F.limiteDe(wsA), 2 * GB);
         await Usuario.updateOne({ _id: dev._id }, { planHasta: new Date(Date.now() + 864e5) });
         montar({ STORAGE_PREMIUM_GB: '10' });
@@ -150,7 +150,19 @@ const falla = async (p, code, status) => {
         await Usuario.updateOne({ _id: ana._id }, { planHasta: new Date(Date.now() + 864e5) });
         assert.strictEqual(await F.limiteDe(wsA), 10 * GB);
         montar();
-        assert.strictEqual(await F.limiteDe(wsA), 2 * GB, 'sin política aprobada (variable sin valor) no hay ampliación');
+        assert.strictEqual(await F.limiteDe(wsA), 10 * GB, 'por defecto el Premium del propietario sube su espacio a 10 GB');
+        await Usuario.updateOne({ _id: ana._id }, { avanzadoHasta: new Date(Date.now() + 864e5) }, { strict: false });
+        assert.strictEqual(await F.limiteDe(wsA), 20 * GB, 'con Avanzado vigente el propietario sube a 20 GB');
+        await Usuario.updateOne({ _id: ana._id }, { avanzadoHasta: new Date(Date.now() - 1000) }, { strict: false });
+        assert.strictEqual(await F.limiteDe(wsA), 10 * GB, 'Avanzado vencido vuelve a los 10 GB de Premium');
+        {   // La tienda solo anuncia esos GB mientras las subidas funcionan
+            const T = require('../rutas/tienda'), gbs = () => T.beneficios().filter(x => /10 GB/.test(x)).length;
+            assert.strictEqual(gbs(), F.disponibilidad().subidas ? 1 : 0, 'se anuncia si y solo si las subidas están activas');
+            montar({ STORAGE_UPLOAD_ENABLED: '' }); assert.strictEqual(gbs(), 0, 'con las subidas apagadas no se anuncia');
+            montar();
+        }
+        montar({ STORAGE_PREMIUM_GB: '0' });
+        assert.strictEqual(await F.limiteDe(wsA), 2 * GB, 'con 0 la ampliación se desactiva');
         // Plan de pago asignado al espacio: 50 GB, no 50 + 2
         await P.Plan.create({ _id: 'estudio', nombre: 'Estudio', estado: 'activo', limites: { almacenamientoGb: 50 } });
         await P.Suscripcion.create({ workspaceId: wsA._id, planId: 'estudio', origen: 'admin', estado: 'activa' });

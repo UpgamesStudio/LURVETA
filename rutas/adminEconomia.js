@@ -4,6 +4,8 @@
  *   GET  /admin/finanzas/economia                 resumen completo (finanzas o estadísticas)
  *   PUT  /admin/finanzas/usuarios/:id/upcoins     fija los UpCoins comprados/regalo de una cuenta
  *   PUT  /admin/finanzas/usuarios/:id/premium     suma días de Premium (o lo quita con dias = 0)
+ *   GET  /admin/finanzas/antifraude               abonos retenidos a la espera de revisión (F3)
+ *   POST /admin/finanzas/antifraude/:id/aprobar   los deja madurar hasta su fecha
  *
  * Un sub-admin no puede usarlos sobre el dueño, otros admins ni su propia cuenta (adminPanel.objetivoProtegido).
  *
@@ -68,6 +70,28 @@ function registrar(app, deps) {
     const hoyCol = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);   // día en hora de Colombia
     const avisar = (destinatario, itemTitle, mensaje) => Notificacion?.create?.({ destinatario, tipo: 'sistema', emisor: 'Lurveta', itemTitle, mensaje, leida: false, fecha: new Date() }).catch(() => {});
 
+    // F3 antifraude: abonos retenidos a la espera de un admin (cuentas vinculadas, tope diario, pagador nuevo)
+    app.get('/admin/finanzas/antifraude', verificarAdmin, async (req, res) => {
+        try {
+            const filas = await LiveTx.find({ estado: 'retenida', 'antifraude.revision': 'pendiente' }).sort({ fecha: 1 }).limit(200)
+                .select('usuario destinatario tipo regaloId monedas creadorUsd retirableUsd pagoUc antifraude fecha').lean();
+            ok(res, { pendientes: filas });
+        } catch (e) { logger.error(`[admin] antifraude: ${e.message}`); err(res, 500, 'No se pudo cargar la revisión'); }
+    });
+    // Aprobar: el abono madura como cualquier otro (no antes de su fecha de maduración)
+    app.post('/admin/finanzas/antifraude/:id/aprobar', verificarAdmin, async (req, res) => {
+        try {
+            if (!/^[a-f0-9]{24}$/.test(String(req.params.id))) return err(res, 400, 'ID inválido');
+            const tx = await LiveTx.findOne({ _id: req.params.id, estado: 'retenida', 'antifraude.revision': 'pendiente' }).select('antifraude').lean();
+            if (!tx) return err(res, 404, 'No hay nada pendiente con ese ID');
+            const liberarEn = new Date(Math.max(Date.now(), new Date(tx.antifraude.maduraEn || 0).getTime()));
+            const r = await LiveTx.updateOne({ _id: tx._id, estado: 'retenida', 'antifraude.revision': 'pendiente' },
+                { $set: { liberarEn, 'antifraude.revision': 'aprobada', 'antifraude.revisadoPor': String(req.admin?.usuario || ''), 'antifraude.revisadoEn': new Date() } });
+            if (!r.modifiedCount) return err(res, 409, 'Otro administrador ya lo revisó');
+            ok(res, { liberarEn });
+        } catch (e) { logger.error(`[admin] antifraude aprobar: ${e.message}`); err(res, 500, 'No se pudo aprobar'); }
+    });
+
     app.get('/admin/finanzas/economia', verificarAdmin, async (req, res) => {
         try {
             const ahora = new Date();
@@ -78,7 +102,7 @@ function registrar(app, deps) {
                 { $group: { _id: { producto: EXPR_PRODUCTO, dinero: EXPR_DINERO, metodo: '$metodo' }, n: { $sum: 1 }, usd: { $sum: '$usd' }, uc: { $sum: '$monedas' }, creador: { $sum: '$creadorUsd' } } },
             ]);
             const [circ, ventasTodo, ventas30, ventas24, revertidas, premium, porPlan, vencen, iaHoy, iaCred, destacadas, ultimas, pagos] = await Promise.all([
-                Usuario.aggregate([{ $group: { _id: null, compradas: { $sum: '$monedas' }, ganadasUsd: { $sum: '$saldo' }, retenidoUsd: { $sum: '$saldoRetenido' }, fondoPase: { $sum: '$paseFondoUsd' } } }]),
+                Usuario.aggregate([{ $group: { _id: null, compradas: { $sum: '$monedas' }, ganadasUsd: { $sum: '$saldo' }, retenidoUsd: { $sum: '$saldoRetenido' } } }]),
                 ventasDesde(new Date(0)), ventasDesde(mes), ventasDesde(dia),
                 LiveTx.aggregate([{ $match: { estado: 'revertida' } }, { $group: { _id: null, n: { $sum: 1 }, usd: { $sum: '$usd' } } }]),
                 Usuario.find({ planHasta: { $gt: ahora } }).select('usuario planId planHasta').sort({ planHasta: 1 }).limit(300).lean(),
@@ -123,7 +147,7 @@ function registrar(app, deps) {
                 circulacion: {
                     compradas: Math.floor(c.compradas || 0),
                     ganadas: Math.floor((c.ganadasUsd || 0) / ucUsd),
-                    ganadasUsd: r2(c.ganadasUsd), retenidasUsd: Math.round((c.retenidoUsd || 0) * 10000) / 10000, fondoPremiumUsd: r2(c.fondoPase),
+                    ganadasUsd: r2(c.ganadasUsd), retenidasUsd: Math.round((c.retenidoUsd || 0) * 10000) / 10000,
                     // Lo comprado no se retira: solo lo ganado es deuda real en dinero con los creadores
                     deudaRetirableUsd: r2((c.ganadasUsd || 0) + (c.retenidoUsd || 0)),
                 },
@@ -135,7 +159,7 @@ function registrar(app, deps) {
                     lista: premium.map(u => ({ usuario: u.usuario, planId: u.planId, hasta: u.planHasta })),
                 },
                 nexus: {
-                    gratisDia: Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10),
+                    gratisDia: Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10), premium: require('../modulos/derechos').nexaPremiumPublico(),
                     usuariosHoy: iaHoy[0]?.usuarios || 0, mensajesHoy: iaHoy[0]?.mensajes || 0,
                     creditosCirculando: iaCred[0]?.creditos || 0, usuariosConCreditos: iaCred[0]?.usuarios || 0,
                 },
@@ -177,7 +201,10 @@ function registrar(app, deps) {
         if (!Number.isInteger(uc) || uc < 0 || uc > 10_000_000) return err(res, 400, 'Cantidad de UpCoins no válida');
         if (!motivo) return err(res, 400, 'Escribe el motivo del ajuste');
         try {
-            const antes = await Usuario.findByIdAndUpdate(req.params.id, { $set: { monedas: uc } }, { returnDocument: 'before' }).select('usuario monedas').lean();
+            // Lo que el panel suma es cortesía (promo): se gasta en Lurveta, pero nunca llega como dinero a un creador
+            const antes = await Usuario.findByIdAndUpdate(req.params.id, [{ $set: { monedas: uc,
+                ucPromo: { $min: [uc, { $add: [{ $ifNull: ['$ucPromo', 0] }, { $max: [0, { $subtract: [uc, { $ifNull: ['$monedas', 0] }] }] }] }] } } }],
+                { returnDocument: 'before', updatePipeline: true }).select('usuario monedas').lean();
             if (!antes) return err(res, 404, 'Usuario no encontrado');
             const dif = uc - (antes.monedas || 0);
             logger.info(`ADMIN @${req.admin?.usuario || '?'}: UpCoins de @${antes.usuario} ${antes.monedas || 0} → ${uc} (${motivo})`);
@@ -196,8 +223,10 @@ function registrar(app, deps) {
             const set = dias === 0
                 ? { planHasta: null, planId: '', academyHasta: null }
                 : { planId: { $cond: [{ $gt: [{ $ifNull: ['$planHasta', new Date(0)] }, '$$NOW'] }, '$planId', 'cortesia'] },
-                    planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, dias * 864e5] }, planAvisadoHasta: null };
-            const u = await Usuario.findByIdAndUpdate(req.params.id, [{ $set: set }], { updatePipeline: true, returnDocument: 'after' }).select('usuario planId planHasta').lean();
+                    planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, dias * 864e5] }, planAvisadoHasta: null,
+                    // Premium de cortesía incluye Academy (decisión del dueño, F3): sus días se suman a lo que ya tuviera
+                    academyHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$academyHasta', '$$NOW'] }] }, dias * 864e5] } };
+            const u = await Usuario.findByIdAndUpdate(req.params.id, [{ $set: set }], { updatePipeline: true, returnDocument: 'after' }).select('usuario planId planHasta academyHasta').lean();
             if (!u) return err(res, 404, 'Usuario no encontrado');
             olvidarPerfil?.(u.usuario);
             await Juego.updateMany({ usuario: u.usuario }, { $set: { impulsoHasta: u.planHasta || null } }).catch(() => {});

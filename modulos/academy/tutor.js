@@ -60,7 +60,7 @@ function crear({ llm, cuota, M, logger = console }) {
             throw falla(409, 'Tienes una evaluación abierta en este curso. Nexa vuelve a ayudarte cuando la envíes.', 'EVALUACION_ABIERTA');
         if (!llm.disponible()) throw falla(503, 'Nexa no está disponible en este momento.');
         const via = await cuota.consumir(usuario);
-        if (!via) throw falla(402, 'Usaste tus mensajes gratis de Nexa por hoy. Desbloquea más con UpCoins o con Premium.', 'IA_LIMITE');
+        if (!via) throw falla(402, (await cuota.aviso?.(usuario).catch(() => null)) || 'Usaste tus mensajes gratis de Nexa por hoy. Desbloquea más con UpCoins o con Premium.', 'IA_LIMITE');
 
         const ejercicio = ejercicioId ? (leccion?.bloques || []).find(b => b.tipo === 'ejercicio' && b.id === ejercicioId) : null;
         const hechas = Object.values(progreso?.lecciones || {}).filter(x => x?.completadaEn).length;

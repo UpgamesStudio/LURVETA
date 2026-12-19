@@ -50,12 +50,12 @@ async function alVerificar(Usuario, nuevo, { crearNotif, logger } = {}) {
         const pagadosMes = await Usuario.countDocuments({ referidoPor: r.referidoPor, referidoEstado: 'pagado', referidoPagadoEn: { $gte: inicioMes() } });
         const inv = await Usuario.findOne({ usuario: r.referidoPor }).select('usuario listaNegraAdmin suspendido').lean();
         const pagaInv = !!inv && !inv.listaNegraAdmin && !inv.suspendido && pagadosMes < c.precios.refMaxMes && pInv > 0;
-        await Usuario.updateOne({ usuario: nuevo }, { $set: { referidoEstado: pagaInv ? 'pagado' : (inv ? 'tope' : 'bloqueado'), referidoPagadoEn: new Date() }, ...(pNuevo > 0 ? { $inc: { monedas: pNuevo } } : {}) });
+        await Usuario.updateOne({ usuario: nuevo }, { $set: { referidoEstado: pagaInv ? 'pagado' : (inv ? 'tope' : 'bloqueado'), referidoPagadoEn: new Date() }, ...(pNuevo > 0 ? { $inc: { monedas: pNuevo, ucPromo: pNuevo } } : {}) });
         const LiveTx = mongoose.models.LiveTx;
         const tx = (usuario, monedas, ref) => LiveTx && monedas > 0 && LiveTx.create({ tipo: 'mision', usuario, monedas, usd: 0, planId: 'referido', metodo: 'mision', ref, estado: 'completada' }).catch(() => {});
         await tx(nuevo, pNuevo, `referido-bienvenida:${nuevo}`);
         if (pagaInv) {
-            await Usuario.updateOne({ usuario: inv.usuario }, { $inc: { monedas: pInv } });
+            await Usuario.updateOne({ usuario: inv.usuario }, { $inc: { monedas: pInv, ucPromo: pInv } });
             // 5 invitados verificados → insignia Embajador (no se vende)
             if (await Usuario.countDocuments({ referidoPor: inv.usuario, referidoEstado: 'pagado' }) >= 5)
                 await Usuario.updateOne({ usuario: inv.usuario, cosmeticos: { $ne: 'ins_embajador' } }, { $addToSet: { cosmeticos: 'ins_embajador' } });

@@ -41,6 +41,24 @@ const ok = t => console.log('  ✓ ' + t);
         assert.deepEqual(await UC.recuperarCobros(Usuario, LiveTx, { minMs: 0, logger: silencio }), { cerrados: 0, devueltos: 0 });
         ok('caída antes del registro → devolución exacta (comprados a comprados, ganados a ganados), una sola vez');
 
+        // 2b. F3 · UpCoins de promoción: se gastan primero, el apunte lo registra y deshacer los devuelve marcados como promo
+        await Usuario.collection.insertOne({ usuario: 'promo1', monedas: 30, ucPromo: 20, saldo: 1 });   // 10 comprados + 20 promo + 50 ganados
+        const cd = await UC.cobrar(Usuario, 'promo1', 40, { diario: 'regalo:promo1:clave0009' });
+        assert.deepEqual(cd, { deCompradas: 30, deGanadas: 10, dePromo: 20 });
+        let dd = await ver('promo1');
+        assert.deepEqual([dd.monedas, dd.ucPromo, dd.ucAbiertos[0].p], [0, 0, 20]);
+        assert.equal(await UC.deshacerCobro(Usuario, 'promo1', 'regalo:promo1:clave0009'), true);
+        dd = await ver('promo1'); assert.deepEqual([dd.monedas, dd.ucPromo], [30, 20]); assert.ok(Math.abs(dd.saldo - 1) < 1e-9);
+        const cd2 = await UC.cobrar(Usuario, 'promo1', 15);
+        assert.deepEqual(cd2, { deCompradas: 15, deGanadas: 0, dePromo: 15 });
+        dd = await ver('promo1'); assert.deepEqual([dd.monedas, dd.ucPromo], [15, 5], 'sin diario también');
+        await UC.devolver(Usuario, 'promo1', cd2);
+        dd = await ver('promo1'); assert.deepEqual([dd.monedas, dd.ucPromo], [30, 20], 'devolver restaura cada clase');
+        await nuevo('ester', 10, 0);
+        assert.deepEqual(await UC.cobrar(Usuario, 'ester', 5), { deCompradas: 5, deGanadas: 0 }, 'sin promo el resultado no cambia');
+        assert.equal((await ver('ester')).ucPromo, undefined, 'y no crea el campo');
+        ok('promo: se gasta primero; deshacer y devolver la restauran exacta');
+
         // 3. Caída entre el registro y el cierre: el cobro es válido; se cierra el apunte y NO se devuelve
         await nuevo('beto', 100, 0);
         assert.ok(await UC.cobrar(Usuario, 'beto', 40, { diario: 'apoyo:beto:clave0002' }));

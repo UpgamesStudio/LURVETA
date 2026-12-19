@@ -174,6 +174,17 @@ const hoy = () => new Date().toISOString().slice(0, 10);
         prueba('tras todos los intentos, el dinero total del sistema es el mismo que al empezar', cerca(await dinero(), dinero0), `Δ=${(await dinero()) - dinero0}`);
         const todos = await db.collection('usuarios').find({}).toArray();
         prueba('ningún saldo quedó negativo o NaN', todos.every(u => Number.isFinite(u.saldo || 0) && (u.saldo || 0) >= 0), JSON.stringify(todos.map(u => [u.usuario, u.saldo])));
+
+        // ── 9. Retención: un abono en revisión (liberarEn null, antifraude) no tapa la próxima fecha ──
+        console.log('\n9. Retención');
+        await db.collection('usuarios').insertOne({ usuario: 'retenedor', email: 'retenedor@t.test', emailVerificado: true, saldo: 0, saldoRetenido: 3, createdAt: new Date() });
+        const fecha = new Date(Date.now() + 3 * 864e5);
+        await db.collection('live_transacciones').insertMany([
+            { ref: 'prueba-ret-1', destinatario: 'retenedor', estado: 'retenida', liberarEn: null, creadorUsd: 2, tipo: 'regalo', regaloId: 'apoyo' },
+            { ref: 'prueba-ret-2', destinatario: 'retenedor', estado: 'retenida', liberarEn: fecha, creadorUsd: 1, tipo: 'regalo', regaloId: 'rosa' }]);
+        const ms = await (await fetch(A + '/economia/mi-saldo', { headers: { Authorization: 'Bearer ' + tok('retenedor') } })).json();
+        prueba('la próxima liberación es la primera con fecha, no la que está en revisión', new Date(ms.retencion?.proxima).getTime() === fecha.getTime() && ms.retencion.proximaUC === 50, JSON.stringify(ms.retencion));
+        prueba('lo que está en revisión se informa aparte', ms.retencion?.enRevisionUC === 100 && ms.retencion.maduracionDias === 0, JSON.stringify(ms.retencion));
     }
 
     await cerrar();

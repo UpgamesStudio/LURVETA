@@ -13,6 +13,7 @@
 'use strict';
 
 const dns = require('dns').promises;
+const Derechos = require('../modulos/derechos');
 const crypto = require('crypto');
 const V = require('../modulos/blogs/validar');
 const R = require('../modulos/blogs/render');
@@ -60,7 +61,7 @@ function registrar(app, deps) {
     const BLOGS_DOMINIO = String(process.env.BLOGS_DOMINIO || '').toLowerCase().replace(/^\.+|\.+$/g, '');   // p. ej. upgames.site
     const DESTINO_CNAME = String(process.env.BLOGS_CNAME || HOST_API || '').toLowerCase();                  // a dónde apunta el dominio del creador
     const idOk = v => mongoose.isValidObjectId(v);
-    const premiumActivo = d => !!(d?.planHasta && new Date(d.planHasta) > new Date());
+    const premiumActivo = u => Derechos.premium(u);
     const esPremium = async usuario => premiumActivo(await Usuario.findOne({ usuario }).select('planHasta').lean());
     const fallo = (res, e, donde) => { logger.error(`[blogs] ${donde}: ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo completar. Inténtalo de nuevo.' }); };
 
@@ -667,25 +668,27 @@ function registrar(app, deps) {
     // ✦ Nexa asistente: crea una landing, escribe una sección, mejora un texto o sugiere el SEO.
     // Lo que devuelve el modelo pasa por V.limpiarBloques igual que lo que escribe una persona.
     const Redes = require('../public/upgames-redes');
-    // Cupo de Nexa: el plan gratis tiene un máximo por día (y por hora); con Premium es ilimitado
-    // (solo queda un tope anti-bots de 120 por hora y el límite global que protege el servicio).
+    // Cupo de Nexa: el plan gratis tiene un máximo por día (y por hora) por función; con Premium, el cupo de
+    // Derechos.NEXA_PREMIUM compartido con el chat y Academy, además del límite global que protege el servicio.
     const CUPO_NEXUS = { landing: { hora: 2, dia: 3 }, editorial: { hora: 3, dia: 6 }, seccion: { hora: 10, dia: 25 }, texto: { hora: 15, dia: 40 }, seo: { hora: 6, dia: 15 }, escribir: { hora: 3, dia: 6 }, colores: { hora: 5, dia: 10 } };
-    const ANTIBOT_PREMIUM = 120;
+    const PREMIUM = Derechos.NEXA_PREMIUM.map(v => [v.ms, v.max, v.desfase]), clavePremium = u => `nexa-premium:${u}`;
+    const premiumQuedan = async u => Math.min(...(await Limites.consultar(clavePremium(u), PREMIUM)).map(e => e.quedan));
     async function cupoNexus(usuario, accion) {
-        const c = CUPO_NEXUS[accion], premium = await esPremium(usuario), clave = `blog-nexus-${accion}:${usuario}`;
-        const reglas = premium ? [[Limites.HORA, ANTIBOT_PREMIUM]] : [[Limites.HORA, c.hora], [Limites.DIA, c.dia]];
-        if (!(await Limites.permitir(clave, reglas))) return { ok: false, premium, error: premium ? 'Vas muy rápido. Espera unos minutos y sigue.' : `Llegaste al límite de Nexa del plan gratis (${c.dia} al día, ${c.hora} por hora). Con Premium, Nexa es ilimitado.` };
-        if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) return { ok: false, premium, error: 'Nexa está atendiendo a muchos creadores. Inténtalo en un minuto.' };
-        return { ok: true, premium, quedan: premium ? null : Math.max(0, c.dia - await Limites.leer(clave, Limites.DIA)) };
+        const c = CUPO_NEXUS[accion], premium = await esPremium(usuario), clave = premium ? clavePremium(usuario) : `blog-nexus-${accion}:${usuario}`;
+        const reglas = premium ? PREMIUM : [[Limites.HORA, c.hora], [Limites.DIA, c.dia]];
+        if (!(await Limites.permitir(clave, reglas))) return { ok: false, premium, error: premium ? `Llegaste a tu límite de Nexa Premium: ${Derechos.nexaPremiumTexto()}. Mira en el editor cuándo se reinicia.` : `Llegaste al límite de Nexa del plan gratis (${c.dia} al día, ${c.hora} por hora). Con Premium tienes ${Derechos.nexaPremiumTexto()}.` };
+        if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) { if (premium) await Limites.devolver(clave, reglas); return { ok: false, premium, error: 'Nexa está atendiendo a muchos creadores. Inténtalo en un minuto.' }; }
+        return { ok: true, premium, quedan: premium ? await premiumQuedan(usuario) : Math.max(0, c.dia - await Limites.leer(clave, Limites.DIA)) };
     }
     const sinCupo = (res, cu) => res.status(429).json({ success: false, code: cu.premium ? 'RAPIDO' : 'LIMITE', error: cu.error });
     // Cuántos usos le quedan hoy (para mostrarlo en el editor)
     app.get('/blogs/nexus/cupo', verificarToken, async (req, res) => {
         try {
             const premium = await esPremium(req.usuario);
-            const acciones = {};
-            for (const [a, c] of Object.entries(CUPO_NEXUS)) acciones[a] = premium ? { ilimitado: true } : { max: c.dia, quedan: Math.max(0, c.dia - await Limites.leer(`blog-nexus-${a}:${req.usuario}`, Limites.DIA)) };
-            res.json({ success: true, premium, disponible: llm.disponible(), acciones });
+            const acciones = {}, limites = premium ? (await Limites.consultar(clavePremium(req.usuario), PREMIUM)).map((e, i) => ({ id: Derechos.NEXA_PREMIUM[i].id, nombre: Derechos.NEXA_PREMIUM[i].nombre, ...e })) : null;
+            const quedanP = limites && Math.min(...limites.map(l => l.quedan));
+            for (const [a, c] of Object.entries(CUPO_NEXUS)) acciones[a] = premium ? { max: Derechos.NEXA_PREMIUM[0].max, quedan: quedanP } : { max: c.dia, quedan: Math.max(0, c.dia - await Limites.leer(`blog-nexus-${a}:${req.usuario}`, Limites.DIA)) };
+            res.json({ success: true, premium, disponible: llm.disponible(), acciones, limites });
         } catch (e) { fallo(res, e, 'nexus cupo'); }
     });
     app.post('/blogs/nexus/ayuda', verificarToken, async (req, res) => {

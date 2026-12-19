@@ -15,8 +15,8 @@
 const PRECIO_UC = 650;                        // precio fijo de cada curso completo (no se configura por curso)
 
 const ahora = () => new Date();
-const premiumAcademy = u => !!(u?.academyHasta && new Date(u.academyHasta) > ahora());
-const premiumVigente = u => !!(u?.planHasta && new Date(u.planHasta) > ahora());
+const Derechos = require('../derechos');
+const premiumAcademy = u => Derechos.academy(u), premiumVigente = u => Derechos.premium(u);
 const negocioAcademy = u => !!u?.academyNegocio && (!u.academyNegocio.hasta || new Date(u.academyNegocio.hasta) > ahora());
 
 /** Modo prueba: los cursos marcados `prueba` solo existen fuera de producción (o si se fuerza con la variable). */

@@ -294,9 +294,9 @@
     if (!tok()) return window.ugPedirSesion?.('regalar Premium');
     await cargarCfg();
     if (!activo('regalarPremium')) return aviso('Regalar Premium no está disponible ahora', 'error');
-    if (!planes) { const r = await api('/tienda/catalogo'); planes = r.d?.planes || []; }
+    if (!planes) { const r = await api('/tienda/catalogo'); planes = r.d?.planes || []; planes.nexa = r.d?.nexaPremium?.texto; }
     let elegido = planes[0]?.id;
-    const html = `<p class="ugx-sub">Se paga con tus UpCoins y la otra persona recibe Premium al instante (sin anuncios, Nexa ilimitado y más visibilidad). Si ya tenía Premium, se le suman los días.</p>
+    const html = `<p class="ugx-sub">Se paga con tus UpCoins y la otra persona recibe Premium al instante (${planes.nexa || '50 mensajes de Nexa cada 3 horas, hasta 700 por semana'} y más visibilidad). Si ya tenía Premium, se le suman los días.</p>
       <input class="ugx-in" id="ugx-para" placeholder="@usuario que lo recibe" value="${esc(para)}" autocomplete="off" maxlength="21">
       <div class="ugx-montos">${planes.map((p, i) => `<button type="button" class="ugx-monto ${i ? '' : 'on'}" data-plan="${esc(p.id)}">${esc(p.nombre.replace('Premium ', ''))}<small>🪙 ${fmt(p.monedas)} UC</small></button>`).join('')}</div>
       <button type="button" class="ugx-btn oro" id="ugx-regalar" style="width:100%">🎁 Regalar Premium</button>`;
@@ -382,7 +382,7 @@
     if (!item || !activo('apoyar') || (item.status && item.status !== 'aprobado') || item.usuario === yo()) return;   // el catálogo público no trae status: solo lista aprobadas
     const acc = document.querySelector('#detail-sheet .sheet-actions'); if (!acc) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'ugx-apoyar'; b.className = 'ugx-apoyar';
-    b.innerHTML = `<span>🪙</span><span><b>Apoyar a @${esc(item.usuario)}</b><small id="ugx-apoyos">Envíale UpCoins: recibe el 50 % como ganancia</small></span><ion-icon name="chevron-forward"></ion-icon>`;
+    b.innerHTML = `<span>🪙</span><span><b>Apoyar a @${esc(item.usuario)}</b><small id="ugx-apoyos">Envíale UpCoins: recibe el 90 % como ganancia</small></span><ion-icon name="chevron-forward"></ion-icon>`;
     b.onclick = () => apoyar(item);
     acc.after(b);
     try {
@@ -394,7 +394,7 @@
     if (!tok()) return window.ugPedirSesion?.('apoyar a los creadores');
     const montos = cfg.precios.apoyo || [];
     let monto = montos[Math.min(1, montos.length - 1)];
-    const html = `<p class="ugx-sub">Tu apoyo le llega a @${esc(item.usuario)} como ganancia (50 % del valor, retirable tras 7 días). Gracias por impulsar a los creadores.</p>
+    const html = `<p class="ugx-sub">Tu apoyo le llega a @${esc(item.usuario)} como ganancia (90 % del valor, retenida antes de poder retirarla). Gracias por impulsar a los creadores.</p>
       <div class="ugx-montos">${montos.map(m => `<button type="button" class="ugx-monto ${m === monto ? 'on' : ''}" data-monto="${m}">🪙 ${fmt(m)}<small>UpCoins</small></button>`).join('')}</div>
       <button type="button" class="ugx-btn oro" id="ugx-apoyar-ok" style="width:100%">Apoyar con 🪙 <span>${fmt(monto)}</span></button>`;
     hoja('🪙 Apoyar publicación', html, b => {
@@ -416,7 +416,7 @@
     if (b.usuario === yo()) return aviso('Ese es tu blog: compártelo para que tus lectores te apoyen 💛');
     const montos = cfg.precios.apoyo || [];
     let monto = montos[Math.min(1, montos.length - 1)];
-    const html = `<p class="ugx-sub">Apoyas el blog <b>«${esc(b.titulo)}»</b> de @${esc(b.usuario)}. Le llega como ganancia (50 % del valor, retirable tras 7 días).${b.fans ? ` ${fmt(b.fans)} ${b.fans === 1 ? 'persona ya lo apoyó' : 'personas ya lo apoyaron'}.` : ''}</p>
+    const html = `<p class="ugx-sub">Apoyas el blog <b>«${esc(b.titulo)}»</b> de @${esc(b.usuario)}. Le llega como ganancia (90 % del valor, retenida antes de poder retirarla).${b.fans ? ` ${fmt(b.fans)} ${b.fans === 1 ? 'persona ya lo apoyó' : 'personas ya lo apoyaron'}.` : ''}</p>
       <div class="ugx-montos">${montos.map(m => `<button type="button" class="ugx-monto ${m === monto ? 'on' : ''}" data-monto="${m}">🪙 ${fmt(m)}<small>UpCoins</small></button>`).join('')}</div>
       <button type="button" class="ugx-btn oro" id="ugx-apoyar-ok" style="width:100%">Apoyar con 🪙 <span>${fmt(monto)}</span></button>`;
     hoja('🪙 Apoyar este blog', html, h => {

@@ -23,7 +23,7 @@ const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n :
 
 const MONEDA_USD     = 0.02;   // 1 UpCoin = US$0,02 (50 UpCoins = US$1)
 const REPARTO        = require('./reparto');
-const COMISION       = Math.round((1 - REPARTO.REGALO_CREADOR) * 10000) / 10000;   // parte de Lurveta en cada regalo (50 %)
+const COMISION       = Math.round((1 - REPARTO.REGALO_CREADOR) * 10000) / 10000;   // parte de Lurveta en cada regalo (10 %)
 const RETENCION_DIAS = Math.max(0, num(process.env.LIVE_RETENCION_DIAS, 7));
 const P2P_MAX        = Math.max(1, Math.round(num(process.env.LIVE_P2P_MAX_VIEWERS, 12)));
 
@@ -39,10 +39,11 @@ const REGALOS = [
 
 const PAQUETES = [
     // Los ids se conservan (los usan órdenes y webhooks); las cantidades están en UpCoins
-    { id: 'p500',  monedas: 250,  usd: 5.49 },
-    { id: 'p1100', monedas: 550,  usd: 10.99, extra: '+10%' },
-    { id: 'p2800', monedas: 1400, usd: 26.99, extra: '+12%' },
-    { id: 'p6000', monedas: 3000, usd: 54.99, extra: '+20%' },
+    // F3: valor nominal (US$0,02 por UC); la comisión de la pasarela se cobra aparte al cliente (modulos/recargo.js)
+    { id: 'p500',  monedas: 250,  usd: 5 },
+    { id: 'p1100', monedas: 550,  usd: 11 },
+    { id: 'p2800', monedas: 1400, usd: 28 },
+    { id: 'p6000', monedas: 3000, usd: 60 },
 ];
 
 const regalo  = id => REGALOS.find(r => r.id === id) || null;

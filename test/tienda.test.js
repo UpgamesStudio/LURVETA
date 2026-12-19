@@ -38,9 +38,34 @@ const yo = { 'GET /users/me': { status: 200, data: { site_id: 'MCO' } } };
         assert.strictEqual(precioUsd(parsear('acceso:' + 'b'.repeat(24)), 'tarjeta'), 1);
         for (const p of PLANES) assert.strictEqual(precioUsd(parsear(`plan:${p.id}`), 'tarjeta'), p.usd);
     });
+    await test('planes F3: precios aprobados, UC a US$0,02 y regalo proporcional; Avanzado = Premium + GB', () => {
+        const v = Object.fromEntries(PLANES.map(p => [p.id, [p.usd, p.monedas, p.monedasRegalo, !!p.academy, !!p.avanzado]]));
+        assert.deepStrictEqual(v, {
+            pase7: [5.99, 300, 75, false, false], pase30: [13.99, 700, 140, true, false], pase365: [99.99, 5000, 2085, true, false],
+            avanzado30: [18.99, 950, 190, true, true], avanzado365: [139.99, 7000, 2915, true, true],
+        });
+        for (const p of PLANES) assert.ok(Math.abs(p.monedas * 0.02 - p.usd) < 0.02, `${p.id}: precio en UC = USD / 0,02`);
+        // academyDesde: un pago al precio anterior (aprobado después) conserva Academy
+        assert.deepStrictEqual(PLANES.filter(p => p.academyDesde).map(p => [p.id, p.academyDesde]), [['pase30', 9.99], ['pase365', 59.99]]);
+        assert.strictEqual(parsear('plan:avanzado365').plan.dias, 365);
+    });
     await test('precioUsd: monedas con saldo cuestan su valor nominal (sin comisión)', () => {
         const p = parsear('monedas:p500');
         assert.ok(precioUsd(p, 'saldo') <= precioUsd(p, 'tarjeta'));
+    });
+    await test('recargo: la comisión de la pasarela la paga el cliente; tras descontarla llega el precio nominal', () => {
+        const R = require('../modulos/recargo');
+        for (const metodo of ['paypal', 'tarjeta_mp']) for (const p of require('../modulos/live').PAQUETES) {
+            const t = R.tarifa(metodo), usd = precioUsd(parsear(`monedas:${p.id}`), metodo);
+            assert.ok(usd > p.usd, `${metodo} ${p.id}: lleva recargo`);
+            assert.ok(usd - (usd * t.pct + t.fijo) >= p.usd - 1e-9, `${metodo} ${p.id}: neto ≥ nominal`);
+            assert.ok(usd - (usd * t.pct + t.fijo) < p.usd + 0.011, `${metodo} ${p.id}: sin cobrar de más`);
+        }
+        assert.strictEqual(precioUsd(parsear('monedas:p500'), 'paypal'), 5.61);
+        assert.strictEqual(precioUsd(parsear('plan:pase30'), 'paypal'), 13.99, 'Premium: la comisión ya va en el precio, sin recargo');
+        assert.strictEqual(precioUsd({ tipo: 'business', usd: 14.99 }, 'tarjeta_mp'), R.total(14.99, 'tarjeta_mp'));
+        assert.strictEqual(R.total(5, 'paypal', { RECARGO_PASARELA: '0' }), 5, 'apagado: precio nominal');
+        assert.strictEqual(R.total(5, 'paypal', { RECARGO_PAYPAL_PCT: '90' }), 5, 'un % absurdo no dispara el precio');
     });
     await test('sin configurar → sin_configurar e inactivo', async () => {
         const { mp } = cliente(yo, {});

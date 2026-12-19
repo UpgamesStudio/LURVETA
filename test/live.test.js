@@ -15,8 +15,8 @@ function test(name, fn) {
 }
 
 console.log('reparto');
-test('50 UpCoins = US$1: 50% creador, 50% plataforma (comisión por defecto)', () =>
-    assert.deepStrictEqual(L.reparto(50), { bruto: 1, creador: 0.5, plataforma: 0.5 }));
+test('50 UpCoins = US$1: 90% creador, 10% plataforma (comisión por defecto)', () =>
+    assert.deepStrictEqual(L.reparto(50), { bruto: 1, creador: 0.9, plataforma: 0.1 }));
 test('las partes siempre suman el bruto (sin deriva de centavos)', () => {
     for (const m of [10, 50, 300, 999, 5000, 123457]) {
         const r = L.reparto(m, 0.3);
@@ -26,8 +26,8 @@ test('las partes siempre suman el bruto (sin deriva de centavos)', () => {
 test('comisión 0 → todo para el creador', () => assert.strictEqual(L.reparto(500, 0).creador, 10));
 
 console.log('catálogo');
-test('cada paquete cuesta al menos su valor nominal (cubre la comisión de PayPal)', () => {
-    for (const p of L.PAQUETES) assert.ok(p.usd >= p.monedas * L.MONEDA_USD * 0.9, p.id);
+test('cada paquete cuesta al menos su valor nominal (la pasarela se cobra aparte al cliente)', () => {
+    for (const p of L.PAQUETES) assert.ok(p.usd >= p.monedas * L.MONEDA_USD - 1e-9, p.id);
 });
 test('ids únicos de regalos y paquetes', () => {
     assert.strictEqual(new Set(L.REGALOS.map(r => r.id)).size, L.REGALOS.length);

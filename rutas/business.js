@@ -361,7 +361,7 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
 
     for (const M of [B.Workspace, B.Proyecto, E.Miembro, E.Equipo, E.Actividad, P.Plan, P.Suscripcion, P.Movimiento, Archivos.Archivo, Archivos.Uso])
         M.init().catch(e => logger.warn(`[business] índices ${M.modelName}: ${e.message}`));
-    P.asegurarBase().catch(e => logger.warn(`[business] plan base: ${e.message}`));
+    P.asegurarBase().then(() => P.asegurarCatalogo()).catch(e => logger.warn(`[business] planes: ${e.message}`));
     Archivos.asegurarUso().catch(e => logger.warn(`[archivos] contador global: ${e.message}`));
     {   // Estado del almacenamiento al arrancar, sin secretos. Si falta algo, solo R2 queda apagado: el resto sigue igual.
         const al = require('../modulos/almacenamiento').config();

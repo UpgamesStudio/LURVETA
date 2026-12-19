@@ -1,21 +1,50 @@
 # Catálogo y costes — Lurveta Business
 
-> **Borrador. Nada de este documento está aprobado ni activo.** No hay cobros, planes ni límites Business en
-> el código. Los precios de Premium y Academy están en el catálogo vigente (abajo); esta propuesta no los cambia.
+> Borrador salvo lo marcado como aprobado. Los precios de Premium, Avanzado y Academy están en el catálogo vigente (abajo).
 
-## Catálogo vigente (fuente: `rutas/tienda.js`, Términos v8.5)
+## Catálogo vigente (fuente: `rutas/tienda.js`, Términos v8.7; precios aprobados por el propietario en dic-2026)
+Premium y Avanzado ya incluyen la comisión de la pasarela (no llevan recargo). Regalo en proporción al precio (misma razón UC/US$).
 | Producto | Precio | Academy |
 |---|---|---|
-| Premium 7 días | US$1,99 · 100 UC · regalo 25 UC | No incluida |
-| Premium 30 días | US$9,99 · 500 UC · regalo 100 UC | Incluida mientras está vigente |
-| Premium 1 año | US$59,99 · 3.000 UC · regalo 1.250 UC | Incluida mientras está vigente |
+| Premium 7 días | US$5,99 · 300 UC · regalo 75 UC | No incluida |
+| Premium 30 días | US$13,99 · 700 UC · regalo 140 UC | Incluida mientras está vigente |
+| Premium 1 año | US$99,99 · 5.000 UC · regalo 2.085 UC | Incluida mientras está vigente |
+| Avanzado 30 días | US$18,99 · 950 UC · regalo 190 UC · 20 GB (`STORAGE_AVANZADO_GB`) | Incluida |
+| Avanzado 1 año | US$139,99 · 7.000 UC · regalo 2.915 UC · 20 GB | Incluida |
 | Curso de Academy | 650 UC | Acceso permanente a ese curso |
 | Paquetes UpCoins, Impulso, IA | Sin cambios | — |
 
-Compras anteriores: conservan su precio (`LiveTx.usd`) y sus beneficios (`planAcademy`); el catálogo anterior (US$4,99 / US$39,99) no daba Academy y no se añade retroactivamente.
+Avanzado solo se ofrece y se vende mientras las subidas de archivos están activas (`vendible()` en `rutas/tienda.js`).
+Nexa con Premium (y Avanzado): 50 mensajes cada 3 horas y 700 por semana (`Derechos.NEXA_PREMIUM`; `IA_PREMIUM_3H`,
+`IA_PREMIUM_SEMANA`), ventanas a la hora de Colombia, contador compartido por el chat, el tutor de Academy y el editor de Blogs.
 
-Reglas que Business **no** toca: valor de la UpCoin (`L.MONEDA_USD`), reparto (`REPARTO`), UpCoins compradas y
-de suscripción no retirables, retirables solo las ganadas por publicidad, beneficios ya comprados.
+Compras anteriores: conservan su precio (`LiveTx.usd`) y sus beneficios (`planAcademy`, `planAvanzado`). Un pago de Mercado Pago
+iniciado al precio anterior (US$9,99 / US$59,99) y aprobado después conserva Academy (`academyDesde`); el catálogo de antes de la
+v8.5 (US$4,99 / US$39,99) no daba Academy y no se añade retroactivamente. Una orden de PayPal creada al precio anterior no se captura
+(la captura valida el precio vigente): el cliente debe volver a pagar.
+
+Reglas que Business **no** toca: valor de la UpCoin (`L.MONEDA_USD`), reparto (`REPARTO`: 90 % creador / 10 % Lurveta
+desde los Términos v8.7), UpCoins compradas y de regalo no retirables, beneficios ya comprados.
+
+## F3 · Comisión de la pasarela y planes de almacenamiento (propuesta, pendiente del propietario)
+Desde la v8.7, al precio en dinero de los paquetes de UpCoins y de los planes Business se suma la comisión de la pasarela
+(`modulos/recargo.js`): la paga el cliente, no el creador. Tarifas por defecto, **públicas y sin confirmar con la cuenta del dueño**:
+PayPal Colombia 5,40 % + US$0,30; Mercado Pago Colombia 3,29 % + COP 800 (≈ US$0,20) + 19 % de IVA sobre la comisión.
+Se ajustan con `RECARGO_PAYPAL_PCT`, `RECARGO_PAYPAL_FIJO_USD`, `RECARGO_MP_PCT`, `RECARGO_MP_FIJO_USD`, `RECARGO_MP_IVA_PCT`;
+`RECARGO_PASARELA=0` lo apaga. No incluye retenciones locales (retefuente, ICA).
+
+Almacenamiento: base 2 GB por espacio, 10 GB con Premium del propietario (`STORAGE_PREMIUM_GB`). Planes de pago **aprobados por el
+propietario (dic-2026)**, sembrados por `asegurarCatalogo()` (`modulos/businessPlanes.js`, una sola vez; después manda el panel admin).
+Quedan en borrador mientras `BUSINESS_BILLING_ENABLED=1` y `BUSINESS_RETENCION_FACTURACION_DIAS` no estén puestos; al ponerlos se activan:
+
+| Plan | Espacio | Precio neto | Total con Mercado Pago | Coste R2 al límite* |
+|---|---|---|---|---|
+| Profesional (`profesional`) | 50 GB | US$14,99/mes | US$15,85 | ≈ US$0,75/mes |
+| Business (`business`) | 200 GB | US$39,99/mes | US$41,87 | ≈ US$3,00/mes |
+
+\*Precio público de Cloudflare R2 (US$0,015 por GB-mes, sin salida); faltan operaciones y el escaneo antimalware. Business se paga solo con
+Mercado Pago. Lurveta conserva el neto completo: la pasarela ya la pagó el cliente.
+Productos digitales de creadores (cuando existan): misma regla, 10 % Lurveta / 90 % creador y comisión de la pasarela sumada al comprador.
 
 ## Propuesta Business (pendiente de decisión del propietario)
 | Plan | Precio propuesto | Qué incluiría | Estado |

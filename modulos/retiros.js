@@ -32,6 +32,7 @@ function modelo(mongoose) {
         notas:      { type: String, default: '' },
         procesadoEn:   { type: Date },                     // cuándo se reclamó para pagar
         revision:      { type: String, default: '' },      // 'incierto' = resultado de PayPal desconocido
+        antifraude:    { type: mongoose.Schema.Types.Mixed }, // F3: señales para revisar antes de pagar (modulos/antifraude.js)
         payoutBatchId: { type: String, default: '' },
         modoProcesamiento: { type: String, enum: ['manual', 'automatico'] },
         faseCierre: { type: String, enum: ['confirmando'] },

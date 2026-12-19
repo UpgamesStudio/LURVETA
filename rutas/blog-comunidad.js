@@ -1,5 +1,6 @@
 'use strict';
 
+const Derechos = require('../modulos/derechos');
 const crypto = require('node:crypto');
 const V = require('../modulos/blogs/validar');
 const R = require('../modulos/blogs/render');
@@ -111,7 +112,7 @@ function registrar(app, {
                 vistas: e.vistas || 0, comentarios: com.get(`blog:${id}`) || 0, gusta: likes.get(id) || 0, republicaciones: reposts.get(id) || 0,
                 meGusta: propiasSet.has(`${id}:gusta`), guardada: propiasSet.has(`${id}:guardar`),
                 sigoAutor: yo.siguiendo.includes(e.usuario), sigoBlog: sitios.has(blogId), propia: yo.usuario === e.usuario,
-                premium: !!(u?.planHasta && new Date(u.planHasta) > ahora()),
+                premium: Derechos.premium(u),
             };
         }
         return items.map(({ e, b, original }) => ({ ...resumir(e, b), original: original ? resumir(original.e, original.b) : null }));
@@ -170,7 +171,7 @@ function registrar(app, {
             const { perfil, com, likes, reposts } = await senales(pool.map(e => e._id), referencias(pool.map(e => e.usuario)), yo);
             const candidatos = pool.map(e => { const id = String(e._id), u = perfil.get(e.usuario);
                 return { id, usuario: e.usuario, fecha: e.publicadaEn, vistas: e.vistas || 0, comentarios: com.get(`blog:${id}`) || 0, gusta: likes.get(id) || 0,
-                    republicaciones: reposts.get(id) || 0, premium: !!(u?.planHasta && new Date(u.planHasta) > corte), temas: e.sitio?.ajustes?.temas || [],
+                    republicaciones: reposts.get(id) || 0, premium: Derechos.premium(u, corte), temas: e.sitio?.ajustes?.temas || [],
                     resumen: e.resumen || e.tipo === 'entrada', etiquetas: e.etiquetas || [] }; })
                 .sort((a, b) => (a.id < b.id ? 1 : -1));
             const n = cursor ? { maxVistas: cursor.mv, maxCom: cursor.mc } : { maxVistas: Math.max(0, ...candidatos.map(e => e.vistas)), maxCom: Math.max(0, ...candidatos.map(e => e.comentarios)) };
