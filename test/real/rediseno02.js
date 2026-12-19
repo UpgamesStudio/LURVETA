@@ -79,6 +79,13 @@ const estado = p => p.evaluate(() => ({ abierta: document.getElementById('detail
   anim: document.getAnimations().filter(a => a.id === 'r2' && a.playState !== 'finished').length, y: Math.round(scrollY), titulo: document.getElementById('ds-title')?.textContent.trim(), id: new URL(location.href).searchParams.get('id'), overflow: document.body.style.overflow }));
 /** Estado una vez asentada la transición (sin clones en vuelo): evita depender de un tiempo fijo en máquinas lentas. */
 const asentado = async p => { await p.waitForFunction(() => !document.querySelector('#r2-viaje'), null, { timeout: 4000 }).catch(() => {}); await espera(120); return estado(p); };
+/** Vigila la ficha fotograma a fotograma: cerrada y ya sin la capa que viaja, no debe verse ni un fotograma en pantalla
+ *  (antes, al terminar el cierre animado, la ficha entera reaparecía y bajaba deslizándose sobre la biblioteca). */
+const vigilarHoja = p => p.evaluate(() => { window.__hoja = []; (function f() { const s = document.getElementById('detail-sheet'), r = s.getBoundingClientRect(), cs = getComputedStyle(s);
+  __hoja.push({ abierta: s.classList.contains('open'), viaje: !!document.querySelector('#r2-viaje'), cerrando: s.classList.contains('r2-cerrando'), top: Math.round(r.top), bottom: Math.round(r.bottom), vis: cs.visibility, op: +cs.opacity });
+  if (__hoja.length < 240) requestAnimationFrame(f); })(); });
+const hojaReaparece = p => p.evaluate(() => { const h = window.__hoja || [], v = h.filter(x => !x.abierta && !x.viaje && !x.cerrando && x.vis !== 'hidden' && x.op > 0 && x.top < innerHeight - 1 && x.bottom > 0);
+  return { fotogramas: h.length, visibles: v.length, primeros: v.slice(0, 3) }; });
 const centro = (p, sel) => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }, sel);
 /** Gesto táctil real por CDP: de (x,y) a (x+dx,y+dy) en `pasos`, manteniendo `mantener` ms antes de soltar. */
 async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
@@ -229,8 +236,11 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     C.prueba('la ficha conserva sus funciones: descarga directa, favorito y cerrar tocable', fd.dl !== 'none' && /\/descargas\/[a-f0-9]{24}$/.test(fd.href) && fd.fav && fd.cerrar, JSON.stringify(fd));
     await foto(p, 'r2-ficha-abierta');
     await p.evaluate(() => { window.__tr = []; (function f() { const g = [...document.querySelectorAll('#r2-viaje .r2-vj-p')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0); const r = g.length ? { left: Math.min(...g.map(x => x.left)), top: Math.min(...g.map(x => x.top)), width: Math.max(...g.map(x => x.right)) - Math.min(...g.map(x => x.left)), height: Math.max(...g.map(x => x.bottom)) - Math.min(...g.map(x => x.top)) } : null; __tr.push({ t: performance.now(), g: r ? [r.left, r.top, r.width, r.height].map(Math.round) : null }); if (__tr.length < 400) requestAnimationFrame(f); })(); });
+    await vigilarHoja(p);
     await p.locator('#ds-close').tap(); await espera(120); const cm = await estado(p); await espera(800); const cf = await asentado(p);
     const trc = await p.evaluate(() => __tr.filter(f => f.g).map(f => f.g));
+    await espera(700); const rep = await hojaReaparece(p);
+    C.prueba('al terminar el cierre la ficha no reaparece ni se desliza sobre la biblioteca', rep.fotogramas > 20 && rep.visibles === 0, JSON.stringify(rep));
     const cFin = await centro(p, sel + ' .r2-cover'), ult = trc[trc.length - 1] || [];
     C.prueba('cierre inverso: la ficha vuelve a ser su tarjeta', !cm.abierta && cm.clones >= 1 && trc.length > 4 && Math.abs(ult[0] - (cFin.x - cFin.w / 2)) < 12 && Math.abs(ult[1] - (cFin.y - cFin.h / 2)) < 12, JSON.stringify({ cm, ult, cFin }));
     const sig = await p.evaluate(() => ({ cat: document.querySelector('.r2-cat.active')?.dataset.cat, tarjeta: getComputedStyle(document.querySelector('.r2-sec-dest .r2-card')).visibility }));
@@ -245,8 +255,10 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     await p.evaluate(() => closeDetail()); await espera(60); await p.touchscreen.tap(c0.x - 40, c0.y - 10).catch(() => {}); await espera(1000); s = await asentado(p);
     if (s.abierta) { await p.evaluate(() => closeDetail()); await espera(700); s = await asentado(p); }
     C.prueba('abrir y cerrar interrumpiéndose: termina en un estado limpio', !s.abierta && s.clones === 0 && s.ocultas === 0 && s.anim === 0 && s.overflow === '', JSON.stringify(s));
-    await p.touchscreen.tap(c0.x - 40, c0.y - 10); await espera(150); await p.evaluate(() => closeDetail()); await espera(800); s = await asentado(p);
+    await p.touchscreen.tap(c0.x - 40, c0.y - 10); await espera(150); await vigilarHoja(p); await p.evaluate(() => closeDetail()); await espera(800); s = await asentado(p);
     C.prueba('cerrar a mitad de la apertura: sin elementos invisibles ni bloqueados', !s.abierta && s.clones === 0 && s.ocultas === 0 && s.overflow === '', JSON.stringify(s));
+    await espera(700); const rep2 = await hojaReaparece(p);
+    C.prueba('cerrar a mitad de la apertura: la ficha no reaparece al terminar', rep2.fotogramas > 20 && rep2.visibles === 0, JSON.stringify(rep2));
     await p.touchscreen.tap(c0.x - 40, c0.y - 10); await espera(800);
     await p.evaluate(() => { activeCategory = 'Apps'; filteredItems = todosLosItems.filter(i => i.category === 'Apps'); render(filteredItems); }); await espera(200);
     await p.evaluate(() => closeDetail()); await espera(800); s = await asentado(p);
