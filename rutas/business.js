@@ -373,9 +373,13 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         else if (al.faltan.length < require('../modulos/almacenamiento').VARIABLES.length) logger.warn(`[archivos] R2 a medio configurar: ${al.faltan.length ? 'faltan ' + al.faltan.join(', ') : 'R2_ENDPOINT no es una URL https válida'}. El alojamiento de archivos queda apagado.`);
         if (al.subidasPedidas && !al.analisis.activo) logger.warn('[archivos] STORAGE_UPLOAD_ENABLED=1 sin antivirus (STORAGE_SCAN_ENABLED=1, STORAGE_SCAN_PROVIDER=clamav, CLAMAV_HOST): las subidas siguen apagadas.');
         // Comprobación de conexión con ClamAV: el registro dice si el backend llega al servicio y con qué firmas
-        if (al.analisis.activo) require('../modulos/antivirus').version(require('../modulos/antivirus').config())
-            .then(v => logger.info(`[archivos] antivirus conectado: ${v}`))
-            .catch(e => logger.warn(`[archivos] antivirus sin conexión (${e.code || e.message}): lo subido espera en cuarentena y se reintenta.`));
+        if (al.analisis.activo) {
+            const AV = require('../modulos/antivirus'), op = AV.config();
+            AV.version(op).then(async v => logger[await AV.comprobar(op) ? 'info' : 'warn'](await AV.comprobar(op)
+                ? `[archivos] antivirus conectado: ${v} · configuración verificada`
+                : `[archivos] antivirus conectado (${v}) pero SIN la configuración de Lurveta: deja pasar ZIP con contraseña. Nada se publica hasta desplegar infra/clamav.`))
+                .catch(e => logger.warn(`[archivos] antivirus sin conexión (${e.code || e.message}): lo subido espera en cuarentena y se reintenta.`));
+        }
     }
     // Ciclo de vida: eliminaciones interrumpidas, huérfanos, contadores, invitaciones vencidas y vencimientos de plan
     const rec = async () => {

@@ -79,8 +79,27 @@ async function version(opciones) {
     return r.slice(0, 120);
 }
 
+/*
+ * Autocomprobación de la configuración: la imagen estándar de ClamAV deja pasar como «OK» un ZIP con contraseña
+ * (AlertEncrypted no) y lo que supera sus límites. Con la de infra/clamav, un ZIP cifrado es detección. Si el servicio
+ * conectado no lo detecta, no tiene la configuración de Lurveta y no se publica nada (fallo de infraestructura, se reintenta).
+ */
+const ZIP_CIFRADO = Buffer.from('UEsDBAoACQAAACxbk114rdvREQAAAAUAAAAFABwAaC50eHRVVAkAA6RpJmukaSZrdXgLAAEEAAAAAAQAAAAA659L2JfljY5PjL1k5xMNgdhQSwcIeK3b0REAAAAFAAAAUEsBAh4DCgAJAAAALFuTXXit29ERAAAABQAAAAUAGAAAAAAAAQAAAKSBAAAAAGgudHh0VVQFAAOkaSZrdXgLAAEEAAAAAAQAAAAAUEsFBgAAAAABAAEASwAAAGAAAAAAAA==', 'base64');
+let verificado = { hasta: 0, ok: false };
+async function comprobar(opciones, ahora = Date.now()) {
+    if (verificado.hasta > ahora) return verificado.ok;
+    const r = await escanear(require('stream').Readable.from([ZIP_CIFRADO]), opciones);
+    const ok = r.resultado === 'infectado';
+    verificado = { ok, hasta: ahora + (ok ? 3600e3 : 60e3) };   // bien: 1 h; mal: se vuelve a mirar al minuto
+    return ok;
+}
+/** Lanza CLAMAV_CONFIG si el ClamAV conectado no tiene la configuración de Lurveta. */
+async function exigirConfiguracion(opciones) {
+    if (!await comprobar(opciones)) throw Object.assign(new Error('ClamAV sin la configuración de Lurveta (deja pasar ZIP con contraseña): usa infra/clamav'), { code: 'CLAMAV_CONFIG' });
+}
+
 async function ping(opciones) {
     return (await conversar({ ...opciones, inactividadMs: 5e3 }, async s => { s.write('zPING\0'); })) === 'PONG';
 }
 
-module.exports = { config, escanear, version, ping, leerRespuesta, TROZO };
+module.exports = { config, escanear, version, ping, comprobar, exigirConfiguracion, leerRespuesta, TROZO, _reiniciar: () => { verificado = { hasta: 0, ok: false }; } };

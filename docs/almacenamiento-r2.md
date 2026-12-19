@@ -94,13 +94,14 @@ Un ciclo cada minuto retoma lo pendiente (reinicios, reintentos); un bloqueo en 
 
 ## Servicio ClamAV en Railway
 
-Lo crea el propietario (es un servicio nuevo, con coste). Mismo proyecto y entorno que el backend:
+Lo crea el propietario (es un servicio nuevo, con coste). Mismo proyecto y entorno que el backend. **Ya existe** un servicio `clamav` creado con la imagen `clamav/clamav:stable` (19-dic-2026): hay que cambiar su origen como en el paso 1, porque la configuración estándar da por buenos los ZIP con contraseña (probado con clamd 1.5.5: «OK») y no avisa de lo que supera sus límites.
 
-1. **New → GitHub Repo** → este repositorio. En *Settings*: nombre del servicio **`clamav`**, *Root Directory* `infra/clamav` (usa `infra/clamav/Dockerfile`: imagen oficial `clamav/clamav:1.5` con los límites de arriba) y *Watch Paths* `/infra/clamav/**` para que no se redespliegue con cada cambio del backend.
+1. En el servicio **`clamav`** → *Settings* → *Source*: **GitHub Repo** → este repositorio, *Root Directory* `infra/clamav` (usa `infra/clamav/Dockerfile`: imagen oficial `clamav/clamav:1.5` con los límites de arriba) y *Watch Paths* `/infra/clamav/**` para que no se redespliegue con cada cambio del backend. Así se conserva el nombre privado `clamav.railway.internal`.
+   - **Autocomprobación:** antes de analizar, el backend le pasa a ClamAV un ZIP con contraseña de prueba. Si no lo detecta (imagen estándar), **no se publica nada**: lo subido espera en cuarentena y el registro lo dice («SIN la configuración de Lurveta»).
 2. **Sin dominio público** (no pulsar *Generate Domain*). Solo red privada: queda en `clamav.railway.internal:3310`.
 3. **Volumen** montado en `/var/lib/clamav` (1 GB basta): guarda las firmas entre reinicios. freshclam, dentro del contenedor, las actualiza solo.
 4. **Memoria:** ~1 GB en uso medido en local con las firmas oficiales (clamd 1.5.5); dar margen hasta 2 GB. El primer arranque tarda unos minutos (descarga ~300 MB de firmas).
-5. En el servicio del **backend**: `STORAGE_SCAN_ENABLED=1`, `STORAGE_SCAN_PROVIDER=clamav`, `CLAMAV_HOST=clamav.railway.internal`, `CLAMAV_PORT=3310`, `STORAGE_MAX_FILE_BYTES=1000000000`. Al redeplegar, el registro dice `[archivos] antivirus conectado: ClamAV 1.5.x/…`; si dice «sin conexión», el backend no llega al servicio (nombre, puerto o el servicio aún cargando firmas) y nada se publica.
+5. En el servicio del **backend**: `STORAGE_SCAN_ENABLED=1`, `STORAGE_SCAN_PROVIDER=clamav`, `CLAMAV_HOST=clamav.railway.internal`, `CLAMAV_PORT=3310`, `STORAGE_MAX_FILE_BYTES=1000000000`. Al redeplegar, el registro dice `[archivos] antivirus conectado: ClamAV 1.5.x/… · configuración verificada`; si dice «sin conexión», el backend no llega al servicio (nombre, puerto o el servicio aún cargando firmas) y nada se publica.
 6. Solo entonces `STORAGE_GLOBAL_LIMIT_BYTES` y `STORAGE_UPLOAD_ENABLED=1`, y la prueba del punto 4 de «Puesta en marcha».
 
 Para apagarlo todo basta vaciar `STORAGE_UPLOAD_ENABLED`; si cae ClamAV, las subidas esperan en cuarentena y se reintentan.

@@ -450,7 +450,9 @@ const ANALISIS_BLOQUEO = 30 * 60e3;                 // un análisis colgado se p
 let analizador = null;
 /** Las pruebas inyectan un analizador falso: (flujo) → { resultado, firma?, detalle? } y version() → texto. */
 function usarAnalizador(a) { analizador = a; }
-const motorAV = () => analizador || { escanear: f => AV.escanear(f, AV.config(entorno)), version: () => AV.version(AV.config(entorno)) };
+const motorAV = () => analizador || {
+    escanear: async f => { await AV.exigirConfiguracion(AV.config(entorno)); return AV.escanear(f, AV.config(entorno)); },
+    version: () => AV.version(AV.config(entorno)) };
 
 /**
  * Analiza un archivo en cuarentena. Idempotente y con bloqueo: dos procesos no analizan el mismo archivo a la vez.
