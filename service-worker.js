@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.13.3';   // Términos v8.8 y Privacidad v4.5 (archivos alojados y antivirus); antes: F3, textos de Premium
+const CACHE_VERSION = 'upgames-v8.14.0';   // JS/CSS con ?v= servidos del caché al instante (rendimiento); antes: Términos v8.8 y Privacidad v4.5
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -163,7 +163,15 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Estrategia 4: JS/CSS PROPIOS → Network first (fallback a caché sin conexión).
+    // Estrategia 4a: JS/CSS PROPIOS CON VERSIÓN (?v=…) → se sirven del caché al instante y se revalidan en segundo
+    // plano. Cada despliegue cambia el ?v= en el HTML (que siempre llega de la red), así que el HTML nuevo nunca
+    // recibe un JS viejo; antes cada visita esperaba ~35 peticiones a la red antes de pintar.
+    if (url.origin === self.location.origin && url.searchParams.has('v') && ['script', 'style'].includes(request.destination)) {
+        event.respondWith(staleWhileRevalidateStatic(request, event));
+        return;
+    }
+
+    // Estrategia 4b: JS/CSS PROPIOS SIN VERSIÓN → Network first (fallback a caché sin conexión).
     // Antes eran cache-first: tras cada despliegue el usuario recibía el HTML
     // nuevo con el script.js VIEJO (botones nuevos sin función, p. ej. Portada).
     if (url.origin === self.location.origin) {
@@ -316,6 +324,28 @@ async function networkFirstStatic(request) {
         // Primero la versión exacta (?v=) que pide la página; solo si no está, otra copia del mismo archivo
         const cached = await caches.match(request) || await caches.match(request, { ignoreSearch: true });
         if (cached) return cached;
+        return new Response('Sin conexión', { status: 503 });
+    }
+}
+
+// Versión exacta del caché al instante; la red la actualiza para la próxima visita (si alguien cambió un archivo
+// sin subir su ?v=, la copia nueva llega en la siguiente carga). Sin copia, se espera a la red como antes.
+async function staleWhileRevalidateStatic(request, event) {
+    const cache = await caches.open(CACHE_STATIC);
+    const cached = await cache.match(request);
+    const red = fetch(request).then(response => {
+        if (response.ok) return cache.put(request, response.clone()).then(() => response, () => response);
+        return response;
+    });
+    if (cached) {
+        event.waitUntil(red.catch(() => {}));
+        return cached;
+    }
+    try {
+        return await red;
+    } catch (err) {
+        const otra = await caches.match(request, { ignoreSearch: true });
+        if (otra) return otra;
         return new Response('Sin conexión', { status: 503 });
     }
 }
