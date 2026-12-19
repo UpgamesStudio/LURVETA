@@ -108,6 +108,19 @@ function estatico(puerto) {
     }
     await yo.close();
   }
+  // Diagnóstico: qué hay bajo el toque que usan las pruebas reales sobre la tarjeta destacada
+  for (const [nombre, sesion] of [['toque-invitado', false], ['toque-sesion', true]]) {
+    const ctx = sesion ? await contexto('oscuro', S.tokens.estudiante, 'estudiante') : await contexto('oscuro');
+    const p = await ctx.newPage(); const info = { nombre };
+    try {
+      await p.goto(B, { waitUntil: 'domcontentloaded' }); await espera(3500);
+      if (!sesion) { await p.locator('.r2-cat[data-cat="Juego"]').tap().catch(e => info.errCat = String(e).slice(0, 200)); await espera(400); await p.evaluate(() => scrollTo({ top: 150, behavior: 'instant' })); await espera(300); }
+      info.geo = await p.evaluate(() => { const c = document.querySelector('.r2-sec-dest .r2-card .r2-cover'); if (!c) return 'sin tarjeta'; const r = c.getBoundingClientRect(); const x = r.left + r.width / 2 - 40, y = r.top + r.height / 2 - 10; const e = document.elementFromPoint(x, y); return { r: [r.left, r.top, r.width, r.height].map(Math.round), x: Math.round(x), y: Math.round(y), bajo: e ? e.outerHTML.slice(0, 200) : null, secDest: getComputedStyle(document.querySelector('.r2-sec-dest')).display }; });
+      if (info.geo && info.geo.x !== undefined) { await p.touchscreen.tap(info.geo.x, info.geo.y); await espera(1200); info.tras = await p.evaluate(() => ({ url: location.href, abierta: document.getElementById('detail-sheet')?.classList.contains('open') })).catch(e => String(e).slice(0, 200)); }
+      await p.screenshot({ path: `${OUT}/${nombre}.jpg`, type: 'jpeg', quality: 70 });
+    } catch (e) { info.error = String(e).slice(0, 300); }
+    informe.push(info); await ctx.close();
+  }
   fs.writeFileSync(`${OUT}/informe.json`, JSON.stringify(informe, null, 2));
   console.log(JSON.stringify(informe, null, 1));
   await browser.close(); web.close(); await S.cerrar();

@@ -128,7 +128,11 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     C.prueba('valoración solo donde hay reseñas reales (4,5 con 3 · 5,0 con 1)', d.top.filter(t => t[2]).length === 2 && /4,5\s*\(3\)/.test(d.top.find(t => t[0] === ID(1))[2]) && /5,0\s*\(1\)/.test(d.top.find(t => t[0] === ID(5))[2]), JSON.stringify(d.top));
     C.prueba('«Nuevos lanzamientos»: los de menos de 45 días, del más reciente al más antiguo, sin repetir Destacados', JSON.stringify(d.nuevos) === JSON.stringify(FRESCOS.slice(0, 12)), JSON.stringify(d.nuevos));
     C.prueba('«Recomendados para ti» y «Catálogo general» en el orden del prototipo, sin repetir publicaciones de las secciones de arriba', JSON.stringify(d.secs) === JSON.stringify(['Destacados', 'Nuevos lanzamientos', 'Recomendados para ti', 'Catálogo general']) && d.rec.length >= 2 && d.rec.every(id => !DEST.includes(id) && !FRESCOS.includes(id)), JSON.stringify({ secs: d.secs, rec: d.rec }));
-    C.prueba('portada rota: se sustituye por el marcador, sin icono roto', d.rota === 'data:image', String(d.rota));
+    // En v3 las tarjetas son más anchas: la portada rota puede quedar fuera de pantalla y cargarse (diferida) al llegar a ella
+    const rota = await p.evaluate(async id => { const c = document.querySelector(`.r2-card[data-id="${id}"]`); if (!c) return null; c.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      for (let i = 0; i < 40; i++) { const s = c.querySelector('img')?.src || ''; if (s.startsWith('data:image')) break; await new Promise(r => setTimeout(r, 100)); } return c.querySelector('img')?.src.slice(0, 10); }, '10'.padStart(24, '0'));
+    await p.evaluate(() => scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+    C.prueba('portada rota: se sustituye por el marcador, sin icono roto', rota === 'data:image', String(rota));
     C.prueba('el interruptor claro/oscuro se conserva (ahora en el banner)', d.modo && !d.intro);
     await foto(p, 'r2-inicio-movil-oscuro');
 
@@ -194,10 +198,10 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
           const solape = cab.some((a, i) => cab.slice(i + 1).some(b2 => { const x = caja(a), y = caja(b2); return x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1; }));
           const cta = document.querySelector('.v3-tabs [data-v3-tab="explorar"]'); cta.scrollIntoView({ block: 'center', behavior: 'instant' }); const rc = caja(cta), encima = document.elementFromPoint(rc.left + rc.width / 2, rc.top + rc.height / 2);
           const h1 = caja(document.querySelector('#r2-banner h2')), bn = caja(document.getElementById('r2-banner'));
-          return { desborde: document.documentElement.scrollWidth - innerWidth, cab: cab.every(dentro), solape, cats: [...document.querySelectorAll('.r2-cat')].every(dentro), cta: cta.contains(encima), h1: h1.right <= bn.right + 1 && h1.bottom <= bn.bottom + 1,
+          return { desborde: document.documentElement.scrollWidth - innerWidth, cab: cab.every(dentro), solape, cats: (() => { const fila = document.getElementById('r2-cats'), desliza = fila.scrollWidth > fila.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(fila).overflowX); return dentro(fila) && [...document.querySelectorAll('.r2-cat')].every(c => dentro(c) || desliza); })(), cta: cta.contains(encima), h1: h1.right <= bn.right + 1 && h1.bottom <= bn.bottom + 1,
             nav: dentro(document.getElementById('bottom-nav')), tarjeta: caja(document.querySelector('.r2-card-dest')).width };
         });
-        C.prueba(`${w}×${h} ${modo}: sin desborde horizontal, cabecera sin solapes, categorías y pestaña «Explorar» accesibles`, r.desborde <= 0 && r.cab && !r.solape && r.cats && r.cta && r.h1 && r.nav && r.tarjeta > 150, JSON.stringify(r));
+        C.prueba(`${w}×${h} ${modo}: sin desborde horizontal, cabecera sin solapes, categorías (visibles o deslizables) y pestaña «Explorar» accesibles`, r.desborde <= 0 && r.cab && !r.solape && r.cats && r.cta && r.h1 && r.nav && r.tarjeta > 150, JSON.stringify(r));
         if ([320, 390, 768, 1280].includes(w)) await foto(p, `r2-${w}-${modo}`);
       }
       // El botón es de cristal: su fondo real es el tinte (primera parada del degradado) sobre el fondo de la portada
@@ -417,9 +421,9 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
       web.usar(REPO);
       await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())).catch(() => {});
       await espera(2500); await p.reload(); await listo(); await espera(2500); await p.reload(); await espera(2500);
-      const tras = await p.evaluate(async () => ({ r2: !!window.R2, banner: !!document.getElementById('r2-banner'), css: getComputedStyle(document.getElementById('r2-banner') || document.body).height, nav: document.querySelectorAll('#bottom-nav .nav-tab').length, cachés: await caches.keys() }));
+      const tras = await p.evaluate(async () => ({ r2: !!window.R2, lv3: document.documentElement.classList.contains('lv3'), banner: !!document.getElementById('r2-banner'), css: getComputedStyle(document.getElementById('r2-banner') || document.body).height, nav: document.querySelectorAll('#bottom-nav .nav-tab').length, cachés: await caches.keys() }));
       const ver = fs.readFileSync(path.join(REPO, 'service-worker.js'), 'utf8').match(/CACHE_VERSION = '([^']+)'/)[1];
-      C.prueba('tras actualizar: script y estilos nuevos juntos (banner con su estilo), caché nueva y la vieja borrada', tras.r2 && tras.banner && tras.css === '412px' && tras.nav === 5 && tras.cachés.includes(`${ver}-static`) && !tras.cachés.some(n => /upgames-v8\.10/.test(n)), JSON.stringify(tras));
+      C.prueba('tras actualizar: script y estilos nuevos juntos (banner con su estilo), caché nueva y la vieja borrada', tras.r2 && tras.banner && tras.lv3 && parseFloat(tras.css) >= 220 && parseFloat(tras.css) <= 560 && tras.nav === 5 && tras.cachés.includes(`${ver}-static`) && !tras.cachés.some(n => /upgames-v8\.10/.test(n)), JSON.stringify(tras));
       C.prueba('sin errores de JavaScript durante la actualización', errs.length === 0, errs.slice(0, 3).join('\n'));
       await ctx.close();
     } finally { web.usar(REPO); await bsw.close(); fs.rmSync(dir, { recursive: true, force: true }); }
