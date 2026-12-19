@@ -7,7 +7,7 @@
 'use strict';
 const path = require('path'), fs = require('fs');
 const { servir, navegador } = require('../../test/real/util');
-const API = 'https://upgames-production.up.railway.app';
+const API = 'https://api.lurveta.com';
 const DEMO = 'https://demo.upgames.test';   // portadas propias (portadas.js): no se muestran imágenes ni nombres de juegos comerciales
 const hex = n => n.toString(16).padStart(24, '0');
 const FICHA = [  // id, título, categoría, usuario, descargas, reseñas, días
@@ -89,7 +89,7 @@ const quiere = n => !solo.length || solo.includes(n);
     const it = items.find(i => i.title === 'Neon Drift'), it2 = items.find(i => i.title === 'Turbo Circuit');
     const juegos = { [it._id]: { title: it.title, image: it.image, usuario: it.usuario }, [it2._id]: { title: it2.title, image: it2.image, usuario: it2.usuario } };
     const base = { usuario: 'kale_ab', titulo: 'Kale · Mods y trucos', descripcion: 'Reseñas, guías y noticias de mods para móvil', direccion: 'kale-mods', ajustes: { acento: '' }, tema: 'neon' };
-    const ctxB = tema => ({ blog: { ...base, tema }, base: '/b/kale-mods', origen: 'https://upgames-production.up.railway.app', appUrl: 'https://lurveta.com', paginas: [{ titulo: 'Sobre mí', slug: 'sobre-mi' }], autor: { usuario: 'kale_ab', avatar: '', bio: 'Pruebo mods en gama media' }, populares: [], nube: ['android', 'mods', 'guías'], juegos, sinMarca: tema !== 'neon' });
+    const ctxB = tema => ({ blog: { ...base, tema }, base: '/b/kale-mods', origen: 'https://api.lurveta.com', appUrl: 'https://lurveta.com', paginas: [{ titulo: 'Sobre mí', slug: 'sobre-mi' }], autor: { usuario: 'kale_ab', avatar: '', bio: 'Pruebo mods en gama media' }, populares: [], nube: ['android', 'mods', 'guías'], juegos, sinMarca: tema !== 'neon' });
     const entrada = { _id: 'a'.repeat(24), titulo: 'Reseña: Neon Drift en gama media', slug: 'resena', tipo: 'entrada', publicadaEn: new Date(), etiquetas: ['android', 'reseña'], portada: it.image, bloques: [
       { tipo: 'texto', texto: 'Lo probé en un celular de **4 GB de RAM** y corre mejor de lo que esperaba. Esto fue lo que encontré.', grande: true },
       { tipo: 'titulo', texto: 'Lo mejor' }, { tipo: 'texto', texto: '- Corre fluido a 30 FPS\n- La instalación toma 5 minutos\n- Los controles táctiles son cómodos' },
