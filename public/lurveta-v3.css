@@ -268,3 +268,17 @@ html.lv3[data-lv-ui] :is(.lp-header,.barra,.top-bar,body[data-lv-page="live"] .t
 }
 html.lv3[data-lv-ui][data-modo="claro"] :is(.lp-header,.barra,.top-bar,body[data-lv-page="live"] .top,body[data-lv-page="admin"] .top,body[data-lv-page="chats"] .chat-hdr,.lg-top) { background:rgba(255,255,255,.9)!important; box-shadow:inset 0 -1px 0 rgba(22,20,26,.08)!important; }
 html.lv3[data-lv-ui] .lv-global-mode { background:var(--v3-card)!important; border:0!important; box-shadow:var(--v3-ring2)!important; }
+
+/* ── Publicar · paso «Agrega el enlace»: alojar en Lurveta o enlace externo ── */
+.v3-aloj, .v3-aloj-lurveta { display:none; }
+html.lv3 .v3-aloj { display:grid; gap:10px; margin:4px 0 14px; }
+html.lv3 .v3-aloj button { display:flex; flex-direction:column; align-items:flex-start; gap:4px; width:100%; min-height:64px; padding:14px 16px; border:0; border-radius:18px; background:var(--lv-surface); color:var(--lv-text); text-align:left; cursor:pointer; box-shadow:var(--v3-ring); transition:box-shadow .3s ease,background .3s ease; font-family:var(--lv-font); }
+html.lv3 .v3-aloj button b { font:600 15px/1.2 var(--lv-font); }
+html.lv3 .v3-aloj button small { font:400 12.5px/1.4 var(--lv-font); color:var(--lv-muted); }
+html.lv3 .v3-aloj button[aria-checked="true"] { background:rgba(var(--lv-accent-rgb),.08); box-shadow:inset 0 0 0 1.5px var(--lv-accent); }
+html.lv3 .v3-aloj-lurveta:not([hidden]) { display:flex; flex-direction:column; gap:10px; margin:0 0 14px; padding:16px; border-radius:18px; background:var(--lv-surface); box-shadow:var(--v3-ring); }
+html.lv3 .v3-aloj-lurveta p { margin:0; font:400 13.5px/1.5 var(--lv-font); color:var(--v3-tx3); }
+html.lv3 .v3-aloj-lurveta small { font:400 12px/1.45 var(--lv-font); color:var(--lv-muted); }
+html.lv3 .v3-subir { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 18px; border-radius:16px; background:var(--lv-accent); color:#0B0A0C; font:600 15px/1 var(--lv-font); text-decoration:none; box-shadow:0 14px 30px -12px var(--v3-glow); }
+html.lv3[data-modo="claro"] .v3-subir { color:#fff; }
+html.lv3 .v3-subir ion-icon { font-size:18px; }

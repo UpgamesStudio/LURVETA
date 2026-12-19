@@ -75,7 +75,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
   C.prueba('título y descripción de la portada con las palabras clave', /^Lurveta \| /.test(raiz.title) && ['juegos', 'mods', 'apps', 'creadores independientes'].every(k => raiz.title.toLowerCase().includes(k)) && ['juegos', 'mods', 'apps', 'pc', 'android', 'blog'].every(k => raiz.desc.toLowerCase().includes(k)), `${raiz.title} · ${raiz.desc}`);
   const h1 = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const visible = html.slice(html.indexOf('<body')).replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<!--SEO:ENLACES-->[\s\S]*?<!--\/SEO:ENLACES-->/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();   // texto propio de la portada, sin la lista de enlaces generada
-  C.prueba('H1 con la propuesta de valor', h1 === 'Todo lo que creas, en un solo lugar.', h1);
+  C.prueba('H1 con la propuesta de valor', h1 === 'Todo lo que se crea, vive aquí.', h1);
   const claves = ['juegos', 'mods', 'aplicaciones', 'descargas', 'desarrolladores independientes', 'creadores de contenido', 'creadores independientes', 'blog', 'directos', 'monetizar'].filter(k => !visible.includes(k));
   C.prueba(`palabras clave en el texto visible (${visible.split(' ').length} palabras)`, !claves.length && visible.split(' ').length >= 600, 'faltan: ' + claves.join(', '));
   C.prueba('la lista de enlaces SEO generada sigue en la portada (pie «Explora Lurveta»)', /<nav class="ug-explora[^"]*"[\s\S]*<!--SEO:ENLACES-->[\s\S]*<!--\/SEO:ENLACES-->[\s\S]*<\/nav>/.test(html));
@@ -121,7 +121,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
           ctas: [...document.querySelectorAll('a[href="login.html?registro=1"]')].filter(a => a.getBoundingClientRect().width > 0).length,
           tira: document.querySelectorAll('#lp-tira a[href]').length, faq: document.querySelectorAll('#preguntas details').length };
       });
-      C.prueba(`${n}: portada independiente en / con H1 visible al cargar`, r.url === '/' && r.h1Visible && r.h1 === 'Todo lo que creas, en un solo lugar.' && !r.lib, JSON.stringify(r));
+      C.prueba(`${n}: portada independiente en / con H1 visible al cargar`, r.url === '/' && r.h1Visible && r.h1 === 'Todo lo que se crea, vive aquí.' && !r.lib, JSON.stringify(r));
       C.prueba(`${n}: llamadas a crear cuenta, proyectos reales y preguntas (sin API también)`, r.ctas >= 2 && r.tira >= 6 && r.faq >= 4, JSON.stringify(r));
       const explorar = p.locator('#ug-explorar-biblioteca');
       await explorar.focus();

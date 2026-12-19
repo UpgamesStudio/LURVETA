@@ -479,7 +479,16 @@
         <!-- ③ Agrega el enlace -->
         <section class="pfw-paso" data-paso="3">
           <h3 class="pfw-q">Agrega el enlace</h3>
-          <p class="pfw-sub">Donde está el archivo. Lurveta no lo guarda: solo muestra tu enlace.</p>
+          <p class="pfw-sub">Donde está el archivo: alójalo en Lurveta o enlázalo desde otro servidor.</p>
+          <div class="v3-aloj" role="radiogroup" aria-label="Dónde está el archivo">
+            <button type="button" role="radio" aria-checked="false" data-aloj="lurveta"><b>Alojar en Lurveta</b><small>Descarga directa, analizada con antivirus · usa tu espacio</small></button>
+            <button type="button" role="radio" aria-checked="true" data-aloj="externo"><b>Enlace externo</b><small>MediaFire, MEGA, Drive, Dropbox o GitHub</small></button>
+          </div>
+          <div class="v3-aloj-lurveta" id="v3-aloj-lurveta" hidden>
+            <p>Sube el archivo a tu espacio de Lurveta Business. El antivirus lo analiza y, si no detecta nada, «Descargar» lo entrega desde Lurveta. Ningún antivirus garantiza que un archivo sea seguro.</p>
+            <a class="v3-subir" href="./business.html#archivos" target="_blank" rel="noopener"><ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>Subir archivo</a>
+            <small>Puedes subirlo ahora y asignarlo a esta publicación cuando la publiques. Hasta que el archivo esté listo, «Descargar» usa el enlace de abajo.</small>
+          </div>
           <div class="pf-form-group">
             <label class="pf-label" for="pf-addLink">Enlace de descarga</label>
             <input type="url" id="pf-addLink" class="pf-input pfw-grande" placeholder="https://www.mediafire.com/file/…" oninput="pfUpdatePreview()">
@@ -1691,7 +1700,7 @@
     <div class="ugl-cuerpo" tabindex="0" role="region" aria-label="Resumen de los Términos y la Política de privacidad">
       <ol class="ugl-secs">
         <li><h3><span>01</span>Qué es Lurveta</h3>
-          <p>Un catálogo comunitario: indexa los <b>metadatos</b> que publican los usuarios (título, descripción, portada y enlace). Los archivos están en servidores de terceros; Lurveta no los aloja, no los descarga ni revisa previamente los enlaces. También ofrece videos, red social, lives, blogs y herramientas propias. Puedes mirar, buscar y descargar sin cuenta; para publicar, comentar, comprar o usar Nexa necesitas una. Debes ser <b>mayor de 18 años</b>.</p></li>
+          <p>Un catálogo comunitario: indexa los <b>metadatos</b> que publican los usuarios (título, descripción, portada y enlace). Los archivos con enlace externo están en servidores de terceros; Lurveta no los aloja, no los descarga ni revisa previamente esos enlaces. Los espacios de Lurveta Business pueden alojar archivos en Lurveta: un antivirus los analiza antes de descargarse, aunque ningún antivirus garantiza que un archivo sea seguro. También ofrece videos, red social, lives, blogs y herramientas propias. Puedes mirar, buscar y descargar sin cuenta; para publicar, comentar, comprar o usar Nexa necesitas una. Debes ser <b>mayor de 18 años</b>.</p></li>
         <li><h3><span>02</span>Tu responsabilidad y la de los creadores</h3>
           <p><b>Cada creador es el único responsable de lo que publica</b>: declara que tiene los derechos y que el enlace lleva a lo que describe, con título, descripción y portada fieles. Quien crea un blog es su editor único. Lurveta actúa como intermediario y no garantiza la legalidad, seguridad ni funcionamiento de los enlaces externos: abrirlos o descargar corre por tu cuenta.</p></li>
         <li><h3><span>03</span>Derechos de autor, contenido prohibido y moderación</h3>
