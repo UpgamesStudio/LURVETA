@@ -202,7 +202,10 @@ html.lv3 .v3-nexa .v3-nx-ir:active { transform:scale(.94); }
 html.lv3 .v3-nexa .v3-nx-ir svg { width:20px; height:20px; }
 html.lv3 body.v3-con-nexa #main-view { padding-bottom:calc(var(--v3-nav, 84px) + 96px + env(safe-area-inset-bottom,0px))!important; }
 /* Los botones flotantes de ayuda y música suben por encima de la barra */
-html.lv3 body.v3-con-nexa :is(#tut-fab,.ugm,.ugm-fab,#ugm-fab,.ugmus-fab) { transform:translateY(-78px); transition:transform .3s ease; }
+/* Con la barra de Nexa en Inicio no flotan la guía ni el botón de música en reposo (tapaban las tarjetas);
+   la música que está sonando se sigue viendo, encima de la barra, porque es la única forma de pararla */
+html.lv3 body.v3-con-nexa :is(#tut-fab,.ugm:not(.on)) { display:none!important; }
+html.lv3 body.v3-con-nexa :is(.ugm.on,.ugm-fab,#ugm-fab,.ugmus-fab) { transform:translateY(-78px); transition:transform .3s ease; }
 @media (min-width:900px) { html.lv3 .v3-nexa { bottom:24px; } }
 
 /* ── Menú inferior: sobrio, oscuro, acento ámbar ── */
@@ -219,7 +222,7 @@ html.lv3[data-tema][data-modo] body #bottom-nav .nav-nexus-ring ion-icon { color
 
 /* ── Ficha de la publicación ── */
 html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha { background:var(--lv-bg)!important; }
-html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-hero { height:520px!important; margin-bottom:-140px!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-hero { height:min(600px,72vh)!important; margin-bottom:-140px!important; }
 html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-hero i { background:linear-gradient(180deg,rgba(7,7,10,.5) 0%,rgba(7,7,10,0) 20%,rgba(7,7,10,0) 45%,var(--lv-bg) 100%)!important; }
 html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-icono { display:none!important; }
 html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-title { font:400 52px/.92 var(--lv-display)!important; letter-spacing:-.02em!important; max-width:330px; animation:v3-sube .8s var(--v3-ease) .16s both; }
