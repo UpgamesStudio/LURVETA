@@ -201,7 +201,7 @@ function registrar(app, deps) {
         } catch (e) { fallo(res, e, 'curso'); }
     });
 
-    // ── Compra (650 UC) ─────────────────────────────────────────────────
+    // ── Compra (650 Lurs) ─────────────────────────────────────────────────
     app.post('/academy/cursos/:slug/comprar', verificarToken, async (req, res) => {
         try {
             if (lim.compra(req.usuario)) return err(res, 429, 'Demasiados intentos seguidos. Espera un minuto.');
@@ -536,7 +536,7 @@ function registrar(app, deps) {
     });
 
     // ── Gamificación educativa (XP, nivel, racha, logros, repaso) ───────
-    // Derivada del progreso real; los XP no son dinero ni se convierten en UpCoins.
+    // Derivada del progreso real; los XP no son dinero ni se convierten en Lurs.
     app.get('/academy/logros', verificarToken, async (req, res) => {
         try {
             const progs = await M.Progreso.find({ usuario: req.usuario }).select('cursoId lecciones ejercicios preguntas evaluaciones dias tz actualizado').sort({ actualizado: -1 }).lean();

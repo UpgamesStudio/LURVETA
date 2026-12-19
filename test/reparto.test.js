@@ -17,8 +17,8 @@ function test(name, fn) {
     catch (e) { console.error(`  ✗ ${name}\n    ${e.message}`); process.exitCode = 1; }
 }
 
-test('regalos (UpCoins): el creador recibe 90 % y Lurveta 10 % (F3, Términos v8.7)', () => {
-    const r = L.reparto(500);   // 💎 Diamante: 500 UpCoins = US$10
+test('regalos (Lurs): el creador recibe 90 % y Lurveta 10 % (F3, Términos v8.7)', () => {
+    const r = L.reparto(500);   // 💎 Diamante: 500 Lurs = US$10
     assert.strictEqual(r.bruto, 10); assert.strictEqual(r.creador, 9); assert.strictEqual(r.plataforma, 1);
 });
 test('paquetes a precio nominal y sin bono Premium: si se regalan todos, el creador nunca recibe más del 90 % de lo pagado', () => {

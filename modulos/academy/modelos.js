@@ -10,7 +10,7 @@
  * entre versiones, así el progreso, las importaciones y los enlaces siguen funcionando.
  *
  * Economía y aprendizaje: adquisiciones, progreso, intentos de evaluación, entregas de proyectos,
- * certificados e incidencias. El dinero (UpCoins) se mueve con modulos/upcoins.js y queda en
+ * certificados e incidencias. El dinero (Lurs) se mueve con modulos/upcoins.js y queda en
  * live_transacciones (tipo «curso»), igual que el resto de compras de Lurveta.
  */
 'use strict';

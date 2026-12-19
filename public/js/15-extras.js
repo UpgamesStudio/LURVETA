@@ -128,7 +128,7 @@ function ugPintarVivos(lives) {
 }
 
 
-// ── Economía: tienda de UpCoins con tarjeta o PayPal (carga el procesador solo al abrirla) ──
+// ── Economía: tienda de Lurs con tarjeta o PayPal (carga el procesador solo al abrirla) ──
 let _ugPagosJs = null;
 const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   if (window.UGPagos) return ok();
@@ -137,7 +137,7 @@ const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   document.head.appendChild(s);
 }));
 function ecoAbrirTienda() {
-  if (!LS.get('token')) { ugPedirSesion('conseguir UpCoins'); return; }
+  if (!LS.get('token')) { ugPedirSesion('conseguir Lurs'); return; }
   if (currentTab !== 'economia') switchTab('economia');
   window.ecoSec?.('upcoins');   // la tienda vive en su propia sección (lurveta-economia.js)
 }
@@ -178,7 +178,7 @@ function ecoAbrirTienda() {
 
 
 // ── Mi Premium (ver, renovar, cambiar, recordatorio, historial) ──
-const ECO_METODO = { tarjeta_mp: 'Tarjeta', paypal: 'PayPal', saldo: 'UpCoins', monedas: 'UpCoins', upcoins: 'UpCoins', '': '—' };
+const ECO_METODO = { tarjeta_mp: 'Tarjeta', paypal: 'PayPal', saldo: 'Lurs', monedas: 'Lurs', upcoins: 'Lurs', '': '—' };
 async function ecoCargarPlan(desplazar) {
   if (!LS.get('token')) return;
   if (desplazar) window.ecoSec?.('premium');   // Mi Premium vive en la sección Premium
@@ -266,10 +266,10 @@ function ecoPintarRetencion(uc, r) {
   const de = Object.entries(r?.origen || {}).filter(([, v]) => v > 0).map(([k, v]) => `${nombres[k] || k} ${v.toLocaleString('es-CO', { maximumFractionDigits: 2 })}`).join(' · ');
   const cuando = r?.proxima ? new Date(r.proxima).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   const n = v => (v || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }), dias = r?.dias || 7, mad = r?.maduracionDias || 0;
-  const plazo = mad ? `${dias} días, o hasta ${mad} en lo pagado con UpCoins comprados` : `${dias} días`;
-  const revision = r?.enRevisionUC ? ` ${n(r.enRevisionUC)} UC están en revisión del equipo: no se pierden, se liberan cuando se aprueben.` : '';
+  const plazo = mad ? `${dias} días, o hasta ${mad} en lo pagado con Lurs comprados` : `${dias} días`;
+  const revision = r?.enRevisionUC ? ` ${n(r.enRevisionUC)} Lurs están en revisión del equipo: no se pierden, se liberan cuando se aprueben.` : '';
   info.innerHTML = `<details><summary><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon> Pasan solos a retirables en ${plazo}${cuando ? ` · próxima: <b>${ugEsc(cuando)}</b>` : ''}</summary>
-    <div style="margin-top:4px">Lo que ganas con ${de ? ugEsc(de) : 'regalos, Super Chat, apoyos y accesos'} (UC) espera ${plazo} por seguridad, por si un pago se devuelve. No tienes que hacer nada.${cuando ? ` El próximo ingreso (${n(r.proximaUC)} UC) se libera el ${ugEsc(cuando)}.` : ''}${revision}</div></details>`;
+    <div style="margin-top:4px">Lo que ganas con ${de ? ugEsc(de) : 'regalos, Super Chat, apoyos y accesos'} (Lurs) espera ${plazo} por seguridad, por si un pago se devuelve. No tienes que hacer nada.${cuando ? ` El próximo ingreso (${n(r.proximaUC)} Lurs) se libera el ${ugEsc(cuando)}.` : ''}${revision}</div></details>`;
 }
 
 // Publicidad sin conciliar con el proveedor: todavía no es retirable (modulos/publicidad.js en el servidor)
@@ -278,7 +278,7 @@ function ecoPintarPubPendiente(usd) {
   let info = document.getElementById('eco-pub-info');
   if (!usd) { info?.remove(); return; }
   if (!info) { info = document.createElement('div'); info.id = 'eco-pub-info'; info.className = 'eco-ret-info'; box.after(info); }
-  info.innerHTML = `<details><summary><ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon> Publicidad anterior por confirmar: <b>${(usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC</b></summary>
+  info.innerHTML = `<details><summary><ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon> Publicidad anterior por confirmar: <b>${(usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} Lurs</b></summary>
     <div style="margin-top:4px">Lurveta ya no muestra publicidad. Lo que ganaste por visualizaciones antes de su retirada sigue pendiente hasta que Lurveta lo confirma con el informe de la red de anuncios. Lo confirmado pasa solo a Ganados; lo que la red no registró no se acredita. Mientras está pendiente no se puede retirar.</div></details>`;
 }
 
@@ -299,7 +299,7 @@ function ecoRenderPubStats() {
   el.innerHTML = `
     <div class="lvc-ps-tot">
       <div><span>Vistas</span><b>${f(t.vistas)}</b></div><div><span>Descargas</span><b>${f(t.descargas)}</b></div>
-      <div><span>Apoyos</span><b>${f(t.apoyos)}</b></div><div class="gan"><span>UC ganados</span><b>${uc(t.gananciaUsd)}</b></div>
+      <div><span>Apoyos</span><b>${f(t.apoyos)}</b></div><div class="gan"><span>Lurs ganados</span><b>${uc(t.gananciaUsd)}</b></div>
     </div>
     <div class="lvc-ps-ord" role="group" aria-label="Ordenar">${[['descargas', 'Más descargadas'], ['vistas', 'Más vistas'], ['ganancias', 'Más ganancias'], ['apoyos', 'Más apoyadas']].map(([k, l]) => `<button type="button" data-o="${k}" aria-pressed="${k === _ecoPsOrden}">${l}</button>`).join('')}</div>
     <ul class="lvc-ps-list">${orden.slice(0, 50).map(p => {
@@ -308,7 +308,7 @@ function ecoRenderPubStats() {
       return `<li><button type="button" class="lvc-ps" data-id="${ugEsc(p.id)}">
         <span class="lvc-thumb" style="--c:${ECO_CAT_COL[p.category] || '#9eadaf'}"><ion-icon name="${ECO_CAT_IC[p.category] || 'cube-outline'}" aria-hidden="true"></ion-icon>${img}</span>
         <span class="lvc-ps-t"><b>${ugEsc(p.title || 'Sin título')}</b><small>${ugEsc(catLabel(p.category))} · ${f(p.totalDescargas)} en total${conv !== null ? ` · ${conv}% de las vistas descargan` : ''}</small>${estado[p.status] || ''}${p.reportes ? `<span class="lvc-tag bad">${p.reportes} reporte${p.reportes === 1 ? '' : 's'}</span>` : ''}</span>
-        <span class="lvc-ps-m"><span><b>${f(p.vistas)}</b><small>vistas</small></span><span><b>${f(p.descargas)}</b><small>descargas</small></span><span><b>${f(p.apoyos)}</b><small>apoyos</small></span><span class="gan"><b>${uc(p.gananciaUsd)}</b><small>UC</small></span></span>
+        <span class="lvc-ps-m"><span><b>${f(p.vistas)}</b><small>vistas</small></span><span><b>${f(p.descargas)}</b><small>descargas</small></span><span><b>${f(p.apoyos)}</b><small>apoyos</small></span><span class="gan"><b>${uc(p.gananciaUsd)}</b><small>Lurs</small></span></span>
         ${linea(p.serie)}
       </button></li>`; }).join('')}</ul>
     <p class="lve-note">Las ganancias incluyen lo que aún está en retención.</p>`;
@@ -323,7 +323,7 @@ function ecoRenderPubStats() {
     const ref = (new URLSearchParams(location.search).get('ref') || '').replace(/[^\w.-]/g, '').slice(0, 40);
     if (!ref) return;
     localStorage.setItem('ug_ref', JSON.stringify({ c: ref, t: Date.now() }));
-    if (window.UG_INVITADO) setTimeout(() => toast(`🎁 @${ref} te invitó: crea tu cuenta gratis y recibe UpCoins de bienvenida`, 5000), 2500);
+    if (window.UG_INVITADO) setTimeout(() => toast(`🎁 @${ref} te invitó: crea tu cuenta gratis y recibe Lurs de bienvenida`, 5000), 2500);
   } catch (_) {}
 })();
 

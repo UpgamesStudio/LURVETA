@@ -15,7 +15,7 @@ Pensado primero para Android en horizontal: la información va en franjas finas 
 - **Radio con voces grabadas** (en español): el jefe de mecánicos y el propio piloto hablan con 70 frases grabadas (`audio/voz/`, banco en `js/vozRadio.js`): pinchazos, daños, safety car, banderas, boxes, estrategia, ataque y defensa, con conversaciones entre los dos. Los avisos con datos (tiempos, distancias) salen como subtítulo; en Ajustes se puede activar la voz sintética para ellos.
 - **Rueda de mandos del volante** (táctil): mantén pulsado MANDOS y desliza el dedo hacia ERS, combustible, freno motor, frenos o boxes; se abren sus valores, desliza hacia el que quieras y suelta. Soltar sobre la opción pasa al siguiente valor.
 - **Categorías**: Fórmula (monoplaza con efecto suelo, DRS y ERS), **GT** (gran turismo cerrado de ~550 CV, más peso y menos carga) y **Stock Car** (berlina de ~670 CV pensada para óvalos, con rebufo muy fuerte). Se eligen arriba en el menú y valen para todos los modos. Tres óvalos con peralte: Speedway de la Costa, Superóvalo del Desierto y Óvalo Corto del Puerto.
-- **Carrera rápida online**: emparejamiento automático por categoría, nivel (ELO) y región, hasta 22 pilotos (la IA completa la parrilla y la simula el anfitrión; si se va, la simula el siguiente). Vuelta de salida + **2 vueltas de clasificación** que deciden la parrilla y **carrera de 10 vueltas**, la que reparte los UpCoins. Los **10 primeros** con cuenta ganan **UpCoins no retirables** (12, 9, 7, 6, 5, 4, 3, 3, 2, 2; hasta 10 carreras premiadas al día) para las mejoras del Garaje. En línea no hay ayudas ni reinicios: quien destroza el coche queda fuera.
+- **Carrera rápida online**: emparejamiento automático por categoría, nivel (ELO) y región, hasta 22 pilotos (la IA completa la parrilla y la simula el anfitrión; si se va, la simula el siguiente). Vuelta de salida + **2 vueltas de clasificación** que deciden la parrilla y **carrera de 10 vueltas**, la que reparte los Lurs. Los **10 primeros** con cuenta ganan **Lurs no retirables** (12, 9, 7, 6, 5, 4, 3, 3, 2, 2; hasta 10 carreras premiadas al día) para las mejoras del Garaje. En línea no hay ayudas ni reinicios: quien destroza el coche queda fuera.
 - **Multijugador**: duelos 1 vs 1 o salas abiertas de hasta 22 pilotos (Socket.IO, espacio `/apexgp` del backend). Salida sincronizada con el reloj del servidor, rivales interpolados y resultados validados en el servidor.
 - **Contrarreloj** con fantasma de tu mejor vuelta, delta en vivo y sectores de colores (morado, verde, amarillo).
 - **Práctica libre** para probar el reglaje.
@@ -33,7 +33,7 @@ Pensado primero para Android en horizontal: la información va en franjas finas 
 - **Público en 3D con estilo de dibujo animado** (calidad media y alta): miles de espectadores instanciados con sombreado de tres tonos y contorno, camisetas de la afición de cada tramo, gorras y banderas que ondean; respiran, aplauden, saltan y levantan los brazos al pasar los coches y hacen la ola, todo animado en la GPU; árboles cercanos con más detalle; desenfoque por velocidad desde ~180 km/h (calidad alta); helicóptero de LURVETA TV que sigue al líder; más vallas publicitarias que ahora se leen bien de frente.
 - **Reglaje guiado**: en el reglaje le cuentas al ingeniero qué le pasa al coche (subviraje a la entrada, sobreviraje a la salida, poca velocidad punta, neumáticos que se calientan…) y te propone cambios explicados que puedes aplicar y deshacer (`js/ingeniero.js`).
 - **Rankings**: campeonato mundial (puntos semanales y de siempre), contrarreloj global y semanal por circuito con fantasma descargable del récord, y ELO del multijugador con partida rápida por nivel y región.
-- **UpCoins como premio**: solo para el **top 5 del ranking mundial** de cada semana (campeonato y contrarreloj de cada circuito): 1º 15 UC, 2º 10 UC, 3º a 5º 5 UC. Son UpCoins de juego **no retirables** (campo `monedas`, nunca `saldo`), pagadas una sola vez por semana y puesto.
+- **Lurs como premio**: solo para el **top 5 del ranking mundial** de cada semana (campeonato y contrarreloj de cada circuito): 1º 15 Lurs, 2º 10 Lurs, 3º a 5º 5 UC. Son Lurs de juego **no retirables** (campo `monedas`, nunca `saldo`), pagadas una sola vez por semana y puesto.
 
 ## Circuitos, clima y reglas
 
@@ -135,9 +135,9 @@ npm run apk        # deja el APK en android/app/build/outputs/apk/debug/
 
 En GitHub, el workflow `.github/workflows/apk-monoplaza.yml` lo compila en cada cambio y lo sube como artefacto; en `main` además lo publica en la versión `apex-gp-latest`. Para firmar la versión de publicación (Play Store), crea estos secretos del repositorio: `APEX_KEYSTORE_BASE64`, `APEX_KEYSTORE_PASSWORD`, `APEX_KEY_ALIAS` y `APEX_KEY_PASSWORD`.
 
-## Garaje, UpCoins y libreas
+## Garaje, Lurs y libreas
 
-- Mejoras de rendimiento (motor, aerodinámica, frenos, chasis, neumáticos, ERS) de 5 niveles y cosméticos (diseños, acabados, cascos, librea propia) se compran con UpCoins en `rutas/apexgp.js`; el cobro es atómico e idempotente (`modulos/upcoins.js`).
+- Mejoras de rendimiento (motor, aerodinámica, frenos, chasis, neumáticos, ERS) de 5 niveles y cosméticos (diseños, acabados, cascos, librea propia) se compran con Lurs en `rutas/apexgp.js`; el cobro es atómico e idempotente (`modulos/upcoins.js`).
 - La librea es una textura con tres vistas (arriba, lado derecho, lado izquierdo). En el Garaje se descarga la plantilla con el contorno real de cada pieza, se pinta en cualquier editor y se sube como imagen cuadrada.
 - En la web se usa la sesión de lurveta.com; en la app se inicia sesión desde el juego.
 - Para probar el multijugador contra un servidor local: `index.html?api=http://localhost:PUERTO`.

@@ -74,7 +74,7 @@ html[data-modo="claro"] #economia-view.lve { --e-gold: #A8730A; --e-gold-txt: #6
 .lve-st.wait { background: color-mix(in srgb, var(--e-warn) 18%, transparent); color: var(--e-warn); }
 .lve-st.no { background: color-mix(in srgb, var(--e-bad) 18%, transparent); color: var(--e-bad); }
 
-/* Moneda UpCoin (la misma de la cabecera) */
+/* Moneda Lur (la misma de la cabecera) */
 .lve-coin { display: inline-block; width: 26px; height: 26px; border-radius: 50%; flex: none; vertical-align: middle; background: radial-gradient(circle at 34% 30%, #FFF0B8 0 12%, #F8D162 34%, #D99A1E 74%, #A86F0C 100%); box-shadow: inset 0 0 0 2px rgba(255, 234, 160, .55), inset 0 -3px 5px rgba(120, 70, 0, .45), 0 2px 8px rgba(160, 110, 10, .3); }
 .lve-coin-xs { width: 17px; height: 17px; box-shadow: inset 0 0 0 1.5px rgba(255, 234, 160, .55), inset 0 -2px 3px rgba(120, 70, 0, .4); }
 .lve-coin-sm { width: 22px; height: 22px; }
@@ -382,7 +382,7 @@ html[data-modo="claro"] .lve-ben-ia .lve-ben-ic { color: #205994; } html[data-mo
 .lve-req b { color: var(--e-txt); }
 .lve-ia #lve-ia-pago { padding-bottom: 14px; }
 
-/* ═══ UPCOINS ═══ */
+/* ═══ LURS ═══ */
 .lve-store { display: flex; flex-direction: column; gap: 18px; }
 .lve-store-hero { position: relative; overflow: hidden; display: grid; gap: 16px; padding: 22px; border-radius: 30px; color: #eef5f3; border: 1px solid rgba(var(--e-gold-rgb), .3);
   background: radial-gradient(90% 90% at 95% 10%, rgba(244, 196, 81, .28), transparent 55%), radial-gradient(80% 90% at 0% 100%, rgba(113, 237, 186, .12), transparent 60%), linear-gradient(160deg, #141a17, #080c0d); }
@@ -610,7 +610,7 @@ html[data-modo="claro"] .lve-ben-ia .lve-ben-ic { color: #205994; } html[data-mo
 #economia-view.lve { --e-num: "Space Grotesk", var(--lv-display, Inter, sans-serif); }
 #economia-view.lve .lve-h1, #economia-view.lve .lve-h2 { letter-spacing: -.03em; }
 
-/* Identidad UpCoins (SVG propios en /public/icons/upcoin*.svg) */
+/* Identidad Lurs (SVG propios en /public/icons/upcoin*.svg) */
 .lve-uc-ic { width: 18px; height: 18px; flex: none; filter: drop-shadow(0 1px 2px rgba(120, 70, 0, .35)); }
 .lve-uc-xs { width: 15px; height: 15px; flex: none; }
 .lve-uc-big { width: 54px; height: 54px; flex: none; filter: drop-shadow(0 10px 18px rgba(200, 140, 20, .35)); animation: lve-gira 9s ease-in-out infinite; }
@@ -630,7 +630,7 @@ html[data-tema] #app-header .hdr-uc-coin { background: url(/public/icons/upcoin.
 .lve-p-coin.c2 { right: 2%; top: 46%; width: 34px; height: 34px; animation-delay: -3s; }
 .lve-scene.grande .lve-p-code { top: 30%; width: 72%; }
 
-/* ── Paquetes de UpCoins ── */
+/* ── Paquetes de Lurs ── */
 .lve-pack { overflow: hidden; isolation: isolate; }
 .lve-pack::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, transparent 35%, rgba(255, 236, 170, .18) 50%, transparent 65%); transform: translateX(-120%); transition: transform .9s var(--e-ease); pointer-events: none; }
 .lve-pack:hover::after, .lve-pack.on::after { transform: translateX(120%); }

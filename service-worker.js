@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.14.0';   // JS/CSS con ?v= servidos del caché al instante (rendimiento); antes: Términos v8.8 y Privacidad v4.5
+const CACHE_VERSION = 'upgames-v8.15.0';   // UpCoins pasan a llamarse Lurs, Nexa con Lurs por tokens, Términos v8.9 y Privacidad v4.6; antes: rendimiento (JS/CSS del caché al instante)
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;

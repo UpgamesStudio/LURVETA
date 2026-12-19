@@ -990,7 +990,7 @@ body::before{opacity:.45}body::after{display:none}
           <div class="vivo-bars" id="vvBars"></div><div class="vivo-ley" id="vvLey"></div><div class="vivo-act" id="vvAct"></div></div>
       </div>
       <div class="kpis" id="dKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
-      <details class="mas" style="margin-top:0"><summary>Más cifras <small>ventas, UpCoins, comentarios y lista negra</small></summary><div class="kpis" id="dKpis2"></div></details>
+      <details class="mas" style="margin-top:0"><summary>Más cifras <small>ventas, Lurs, comentarios y lista negra</small></summary><div class="kpis" id="dKpis2"></div></details>
       <div class="grid2" style="margin-bottom:14px">
         <div class="card"><p class="ct">Usuarios nuevos</p><p class="cs">Últimos 14 días</p><div id="chU"></div></div>
         <div class="card"><p class="ct">Publicaciones nuevas</p><p class="cs">Últimos 14 días</p><div id="chI"></div></div>
@@ -1088,18 +1088,18 @@ body::before{opacity:.45}body::after{display:none}
 
     <!-- USUARIOS -->
     <section class="view" id="v-usrs">
-      <div class="vh"><div><h2>Usuarios</h2><p>Cuentas, verificación, UpCoins, Premium y sanciones</p></div><button class="btn sm owner-only" onclick="exportUsers()"><ion-icon name="download-outline"></ion-icon> Exportar CSV</button></div>
+      <div class="vh"><div><h2>Usuarios</h2><p>Cuentas, verificación, Lurs, Premium y sanciones</p></div><button class="btn sm owner-only" onclick="exportUsers()"><ion-icon name="download-outline"></ion-icon> Exportar CSV</button></div>
       <div class="qs" id="uQs"></div>
       <div class="row" style="gap:8px">
         <div class="chips grow" id="uF">
           <button class="chip on" data-f="all">Todos</button><button class="chip" data-f="verif">✅ Verificados</button>
           <button class="chip" data-f="equipo">🛡️ Equipo</button><button class="chip" data-f="sus">⛔ Suspendidos</button>
-          <button class="chip" data-f="neg">🚫 Lista negra</button><button class="chip" data-f="saldo">💰 UC ganados</button>
-          <button class="chip" data-f="uc">🪙 UC comprados</button><button class="chip" data-f="premium">⭐ Premium</button>
+          <button class="chip" data-f="neg">🚫 Lista negra</button><button class="chip" data-f="saldo">💰 Lurs ganados</button>
+          <button class="chip" data-f="uc">🪙 Lurs comprados</button><button class="chip" data-f="premium">⭐ Premium</button>
           <button class="chip" data-f="sinpp">Sin método de cobro</button><button class="chip" data-f="contarj">Con tarjetas</button>
         </div>
         <select class="in" id="uSort" style="width:auto;padding:8px 34px 8px 12px" onchange="render()">
-          <option value="fecha">Más recientes</option><option value="uc">Más UpCoins</option><option value="saldo">Más UC ganados</option>
+          <option value="fecha">Más recientes</option><option value="uc">Más Lurs</option><option value="saldo">Más Lurs ganados</option>
           <option value="descargas">Más descargas</option><option value="nombre">Nombre A-Z</option><option value="activo">Última actividad</option>
         </select>
       </div>
@@ -1131,38 +1131,38 @@ body::before{opacity:.45}body::after{display:none}
 
     <!-- ECONOMÍA -->
     <section class="view" id="v-econ">
-      <div class="vh"><div><h2>Economía y ventas</h2><p>UpCoins, ventas, Premium, Nexa y publicaciones destacadas · 1 UC = US$<span id="ecUcv">0,02</span></p></div><button class="btn sm" onclick="loadEcon(true)"><ion-icon name="refresh-outline"></ion-icon> Actualizar</button></div>
+      <div class="vh"><div><h2>Economía y ventas</h2><p>Lurs, ventas, Premium, Nexa y publicaciones destacadas · 1 Lur = US$<span id="ecUcv">0,02</span></p></div><button class="btn sm" onclick="loadEcon(true)"><ion-icon name="refresh-outline"></ion-icon> Actualizar</button></div>
       <div class="chips" id="ecF" style="margin-bottom:12px"><button class="chip" data-f="hoy">Últimas 24 h</button><button class="chip on" data-f="mes">30 días</button><button class="chip" data-f="total">Todo</button></div>
       <div class="kpis" id="ecKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
       <div class="card" style="margin-bottom:14px"><p class="ct">📺 Publicidad pendiente de conciliar</p><p class="cs">Lo ganado por visualizaciones no es retirable hasta registrar aquí las impresiones que informa la red de anuncios para ese día (UTC). Se libera en proporción; lo no registrado por la red se anula. Un día se concilia una sola vez.</p><div id="ecPub"></div>
         <form class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px" onsubmit="conciliarPub(event)"><input class="inp" type="date" id="pubDia" required aria-label="Día"><input class="inp" type="number" id="pubImp" min="0" step="1" required placeholder="Impresiones del proveedor" aria-label="Impresiones del proveedor"><input class="inp" type="number" id="pubUsd" min="0" step="0.01" placeholder="Ingreso US$ (opcional)" aria-label="Ingreso en dólares"><input class="inp" id="pubFuente" maxlength="200" placeholder="Fuente (p. ej. informe del panel)" aria-label="Fuente del dato"><button class="btn sm" type="submit">Conciliar día</button></form></div>
       <div class="grid2" style="margin-bottom:14px">
         <div class="card"><p class="ct">💵 Ventas con dinero</p><p class="cs">Tarjeta y PayPal, por producto</p><div id="ecProd"></div></div>
-        <div class="card"><p class="ct">🪙 Consumo de UpCoins</p><p class="cs">En qué gastan los usuarios sus UC</p><div id="ecUC"></div></div>
+        <div class="card"><p class="ct">🪙 Consumo de Lurs</p><p class="cs">En qué gastan los usuarios sus Lurs</p><div id="ecUC"></div></div>
       </div>
       <div class="grid2" style="margin-bottom:14px">
         <div class="card"><p class="ct">⭐ Premium activos</p><p class="cs" id="ecPremS"></p><div id="ecPrem" style="max-height:320px;overflow:auto"></div></div>
-        <div class="card"><p class="ct">🚀 Publicaciones destacadas</p><p class="cs">Promocionadas con UpCoins ahora mismo</p><div id="ecDest" style="max-height:320px;overflow:auto"></div></div>
+        <div class="card"><p class="ct">🚀 Publicaciones destacadas</p><p class="cs">Promocionadas con Lurs ahora mismo</p><div id="ecDest" style="max-height:320px;overflow:auto"></div></div>
       </div>
       <div class="card" style="margin-bottom:14px"><p class="ct">🧾 Últimas transacciones</p><p class="cs">Compras, Premium, accesos, Nexa y destacados (los regalos de lives están en el resumen de lives)</p><div id="ecTx" style="max-height:420px;overflow:auto"></div></div>
       <div class="grid2">
         <div class="card"><p class="ct">📦 Catálogo vigente</p><p class="cs">Precios que cobra el servidor</p><div id="ecCat"></div></div>
         <div class="card"><p class="ct">⚖️ Reparto y reglas</p><p class="cs">Lo que recibe el creador (tope 30 %)</p><div id="ecRep"></div></div>
-        <div class="card"><p class="ct">🛡️ Antifraude de UpCoins</p><p class="cs">Abonos pagados con UpCoins comprados que esperan revisión</p><div id="ecAf"></div></div>
+        <div class="card"><p class="ct">🛡️ Antifraude de Lurs</p><p class="cs">Abonos pagados con Lurs comprados que esperan revisión</p><div id="ecAf"></div></div>
       </div>
     </section>
 
-    <!-- EXTRAS UC -->
+    <!-- EXTRAS Lurs -->
     <section class="view" id="v-extras">
-      <div class="vh"><div><h2>Tienda y misiones UC</h2><p>Usos extra de los UpCoins: activa o pausa cada uno, cambia precios, el catálogo de estilo y las misiones semanales</p></div>
+      <div class="vh"><div><h2>Tienda y misiones de Lurs</h2><p>Usos extra de los Lurs: activa o pausa cada uno, cambia precios, el catálogo de estilo y las misiones semanales</p></div>
         <div class="row" style="gap:8px"><button class="btn sm" onclick="loadExtras()"><ion-icon name="refresh-outline"></ion-icon> Recargar</button><button class="btn sm pri" onclick="guardarExtras()" id="xGuardar"><ion-icon name="save-outline"></ion-icon> Guardar cambios</button></div></div>
       <div class="kpis" id="xKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
       <div class="grid2" style="margin-bottom:14px">
         <div class="card"><p class="ct">⚙️ Funciones</p><p class="cs">Pausar una función la oculta en la app y el servidor la rechaza al instante</p><div id="xActivo"></div></div>
-        <div class="card"><p class="ct">💲 Precios (UpCoins)</p><p class="cs">1 UC = US$0,02 · el creador recibe el 90 % de regalos, Super Chats y apoyos</p><div id="xPrecios"></div></div>
+        <div class="card"><p class="ct">💲 Precios (Lurs)</p><p class="cs">1 Lur = US$0,02 · el creador recibe el 90 % de regalos, Super Chats y apoyos</p><div id="xPrecios"></div></div>
       </div>
       <div class="card" style="margin-bottom:14px"><p class="ct">✨ Catálogo de estilo</p><p class="cs">Quien ya lo compró lo conserva aunque lo retires de la tienda</p><div id="xCosm" style="overflow:auto"></div></div>
-      <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div><p class="ct">🎯 Misiones semanales</p><p class="cs" style="margin:0">Se reinician cada lunes (hora Colombia). Las recompensas en UC son de regalo: no se retiran</p></div><button class="btn sm" onclick="xNuevaMision()"><ion-icon name="add-outline"></ion-icon> Misión</button></div><div id="xMis" style="overflow:auto"></div></div>
+      <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div><p class="ct">🎯 Misiones semanales</p><p class="cs" style="margin:0">Se reinician cada lunes (hora Colombia). Las recompensas en Lurs son de regalo: no se retiran</p></div><button class="btn sm" onclick="xNuevaMision()"><ion-icon name="add-outline"></ion-icon> Misión</button></div><div id="xMis" style="overflow:auto"></div></div>
     </section>
 
     <!-- MODERACIÓN AUTOMÁTICA -->
@@ -1186,7 +1186,7 @@ body::before{opacity:.45}body::after{display:none}
 
     <!-- PAGOS -->
     <section class="view" id="v-pays">
-      <div class="vh"><div><h2>Pagos y retiros</h2><p>Retiros de UpCoins ganados que piden los creadores (se paga el valor en dinero)</p></div><button class="btn sm" onclick="exportPagos()"><ion-icon name="download-outline"></ion-icon> Exportar historial</button></div>
+      <div class="vh"><div><h2>Pagos y retiros</h2><p>Retiros de Lurs ganados que piden los creadores (se paga el valor en dinero)</p></div><button class="btn sm" onclick="exportPagos()"><ion-icon name="download-outline"></ion-icon> Exportar historial</button></div>
       <div class="chips" id="pF" style="margin-bottom:12px" role="tablist"><button class="chip on" data-f="pend">⏳ Pendientes <span class="cnt" id="pfC-pend"></span></button><button class="chip" data-f="revi">🔎 En revisión <span class="cnt" id="pfC-revi"></span></button><button class="chip" data-f="inci">⚠️ Incidencias PayPal <span class="cnt" id="pfC-inci"></span></button><button class="chip" data-f="hist">📋 Historial</button></div>
       <p class="small muted" id="pfAyuda" style="margin:-4px 0 12px"></p>
       <div class="list" id="payList"></div>
@@ -1427,7 +1427,7 @@ let PERMS = {
   usuarios: { nombre: 'Usuarios', desc: 'Ver cuentas, verificación, lista negra y notas' },
   sanciones: { nombre: 'Sanciones', desc: 'Suspender y eliminar cuentas' },
   anuncios: { nombre: 'Anuncios', desc: 'Enviar notificaciones a la comunidad' },
-  finanzas: { nombre: 'Finanzas', desc: 'Pagos, UpCoins, Premium, ventas y tarjetas' },
+  finanzas: { nombre: 'Finanzas', desc: 'Pagos, Lurs, Premium, ventas y tarjetas' },
   estadisticas: { nombre: 'Estadísticas', desc: 'Inicio con métricas y gráficos' },
   sistema: { nombre: 'Sistema', desc: 'API Test, diagnóstico y caché' },
 };
@@ -1446,10 +1446,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
 const money = n => '$' + (Number(n) || 0).toFixed(2);
-// UpCoins: 1 UC = US$0,02 (se actualiza con el valor que envía el servidor)
+// Lurs: 1 Lur = US$0,02 (se actualiza con el valor que envía el servidor)
 let UCV = 0.02;
 const ucDe = usd => (Number(usd) || 0) / UCV + 1e-6;   // +1e-6: 0,06 / 0,02 = 2,9999…
-const ucFmt = n => Math.floor(Number(n) || 0).toLocaleString('es') + ' UC';
+const ucFmt = n => Math.floor(Number(n) || 0).toLocaleString('es') + ' Lurs';
 const ucTotal = u => Math.floor(u.monedas || 0) + Math.floor(ucDe(u.saldo));
 const esPremium = u => !!u.planHasta && new Date(u.planHasta) > Date.now();
 const num = n => (Number(n) || 0).toLocaleString('es');
@@ -1658,7 +1658,7 @@ const NAV = [
   { g: 'Finanzas', gi: 'cash-outline' },
   { id: 'pays', ic: 'wallet-outline', t: 'Pagos y retiros', perm: 'finanzas', b: () => D.pagos.length + (FIN.revi?.length || 0) + (FIN.inci || []).filter(x => x.incidencia?.estado === 'abierta').length, hot: true },
   { id: 'econ', ic: 'diamond-outline', t: 'Economía y ventas', perm: ['finanzas', 'estadisticas'] },
-  { id: 'extras', ic: 'sparkles-outline', t: 'Tienda y misiones UC', perm: 'finanzas' },
+  { id: 'extras', ic: 'sparkles-outline', t: 'Tienda y misiones de Lurs', perm: 'finanzas' },
   { id: 'tarj', ic: 'card-outline', t: 'Tarjetas', perm: 'finanzas', b: () => D.tarjetas.length },
   { g: 'Comunidad y moderación', gi: 'people-outline' },
   { id: 'usrs', ic: 'people-outline', t: 'Usuarios', perm: ['usuarios', 'sanciones', 'finanzas'], b: () => D.users.length },
@@ -1857,7 +1857,7 @@ function rDash() {
     k('trending-up', 'var(--g1)', money((d.descargas?.hoy || 0) * cpmCreador() / 1000), 'Pago a creadores hoy', `Tarifa <b>${money(cpmCreador())}</b> por 1.000 visualizaciones de publicidad`, 'k-hero') +
     '';
   $('dKpis2').innerHTML =
-    k('diamond', 'var(--warn)', ucFmt(ucDe(d.finanzas?.saldoEnCirculacion)), 'UC ganados por creadores', `≈ ${money(d.finanzas?.saldoEnCirculacion)} · por pagar <b>${money(d.finanzas?.pendienteDePago)}</b>`) +
+    k('diamond', 'var(--warn)', ucFmt(ucDe(d.finanzas?.saldoEnCirculacion)), 'Lurs ganados por creadores', `≈ ${money(d.finanzas?.saldoEnCirculacion)} · por pagar <b>${money(d.finanzas?.pendienteDePago)}</b>`) +
     (econ ? k('cash', 'var(--ok)', money(econ.periodos.mes.ingresosUsd), 'Ventas 30 días', `<b>${num(econ.premium.activos)}</b> Premium activos · <a href="#econ" onclick="go('econ');return false" style="color:var(--g1)">Economía →</a>`) : '') +
     k('chatbubbles', 'var(--g2)', num(d.comentarios?.total), 'Comentarios', `Hoy <b>+${num(d.comentarios?.hoy)}</b>`) +
     k('ban', 'var(--org)', num(d.usuarios?.listaNegra), 'Lista negra', 'Cuentas vigiladas');
@@ -1877,7 +1877,7 @@ async function loadDashEquipo() {
 
 // ── Guía de inicio: embudo anónimo (rutas/extrasUC.js → /admin/stats/guia) ──
 let guiaD = null, gModo = 'usr';
-const G_PASOS = { usr: [['email', '✉️ Verificar email'], ['abrir', '📦 Abrir una publicación'], ['favorito', '❤️ Guardar un favorito'], ['seguir', '👥 Seguir a un creador'], ['nexus', '✦ Preguntar a Nexa'], ['live', '🔴 Mirar un live'], ['upcoins', '🪙 Conocer sus UpCoins'], ['publicar', '☁️ Publicar contenido']],
+const G_PASOS = { usr: [['email', '✉️ Verificar email'], ['abrir', '📦 Abrir una publicación'], ['favorito', '❤️ Guardar un favorito'], ['seguir', '👥 Seguir a un creador'], ['nexus', '✦ Preguntar a Nexa'], ['live', '🔴 Mirar un live'], ['upcoins', '🪙 Conocer sus Lurs'], ['publicar', '☁️ Publicar contenido']],
   inv: [['explorar', '🔎 Explorar el catálogo'], ['abrir', '📦 Abrir una publicación'], ['cuenta', '👤 Crear su cuenta']] };
 chips('gF', f => { gModo = f; rGuia(); });
 async function loadAB() {
@@ -2001,8 +2001,8 @@ const AYUDA = {
   nxbus: ['Buscador Nexa', 'Descubre contenido que falta para proponerlo a la comunidad.', ['Escribe un tema y Nexa busca qué publicar.'], ''],
   usrs: ['Usuarios', 'Las cuentas de la comunidad.', ['Busca por usuario o email, abre el detalle y revisa su actividad.', 'Según tu permiso: suspender, ajustar saldo o verificar.'], 'Toda suspensión queda en la auditoría: escribe siempre el motivo.'],
   anun: ['Anuncios y correo', 'Mensajes del equipo para toda la comunidad.', ['Escribe el anuncio, elige a quién llega y envíalo.'], 'Revisa la ortografía: no se puede editar después de enviado.'],
-  econ: ['Economía y ventas', 'Ingresos, UpCoins y Premium.', ['Consulta ventas por periodo y el catálogo de precios.'], ''],
-  extras: ['Tienda y misiones UC', 'Usos extra de los UpCoins (apoyos, revisión prioritaria, misiones).', ['Consulta el movimiento y los reembolsos.'], ''],
+  econ: ['Economía y ventas', 'Ingresos, Lurs y Premium.', ['Consulta ventas por periodo y el catálogo de precios.'], ''],
+  extras: ['Tienda y misiones de Lurs', 'Usos extra de los Lurs (apoyos, revisión prioritaria, misiones).', ['Consulta el movimiento y los reembolsos.'], ''],
   pays: ['Pagos y retiros', 'Los retiros de los creadores, de la solicitud a la confirmación, y lo que sale mal después.', ['<b>Pendientes</b>: abre la solicitud, paga por el método indicado y márcala como pagada con la referencia. Si algo no cuadra, <b>recházala</b> con un motivo: el saldo vuelve al creador.', '<b>En revisión</b>: retiros que se enviaron pero PayPal no confirmó, o que quedaron a medias. <b>No los pagues otra vez</b>: «Consultar PayPal», o verifica tú y marca «sí llegó» / «no salió».', '<b>Incidencias PayPal</b>: payouts ya pagados que PayPal devolvió, rechazó, revirtió o que el creador no reclamó. Se detectan solos (consulta, revisión cada 6 h y webhook) o los reportas desde <b>Historial</b> con evidencia.', 'Para devolver el saldo o reenviar, PayPal tiene que confirmar que el dinero volvió (o, en un pago manual, tu evidencia). Un pago <b>no reclamado</b> primero se cancela en PayPal. Cada acción pide escribir el monto y queda en el historial y en la auditoría.'], 'Devolver el saldo y reenviar son excluyentes y se aplican una sola vez aunque se repitan.'],
   tarj: ['Tarjetas', 'Tarjetas de regalo y canjes.', ['Consulta las emitidas y su estado.'], ''],
   api: ['Diagnóstico', 'Diagnóstico del servidor.', ['Comprueba que cada servicio responde.'], 'Solo para quien lleva el sistema.'],
@@ -2096,7 +2096,7 @@ function itemCard(j, mode) {
     <div class="it-a">${acts}</div></div>`;
 }
 const matchItem = (j, q) => !q || (j.title || '').toLowerCase().includes(q) || (j.usuario || '').toLowerCase().includes(q) || (j.category || '').toLowerCase().includes(q);
-// Prioritaria = el creador pagó con UpCoins para ir primero (si no se revisa en 24 h se le devuelven)
+// Prioritaria = el creador pagó con Lurs para ir primero (si no se revisa en 24 h se le devuelven)
 const esPrio = j => !!j.prioridadDesde && !j.prioridadReembolso && (j.status === 'pendiente' || j.status === 'pending');
 function rRev() {
   const l = D.items.filter(j => enRev(j) && matchItem(j, qv())).sort((a, b) => (esPrio(b) - esPrio(a)) || (esPrio(a) && esPrio(b) ? new Date(a.prioridadDesde) - new Date(b.prioridadDesde) : 0) || (b.reportes || 0) - (a.reportes || 0) || new Date(a.createdAt) - new Date(b.createdAt));
@@ -2402,7 +2402,7 @@ async function delComm(id) { if (!confirm('¿Eliminar este comentario?')) return
 function rUsers() {
   const U = D.users, q = qv();
   const qs = (n, l, c) => `<div class="card"><div class="q-n" style="color:${c}">${num(n)}</div><div class="q-l">${l}</div></div>`;
-  $('uQs').innerHTML = qs(U.length, 'Total', 'var(--g1)') + qs(U.filter(u => u.verificadoNivel > 0 || u.isVerificado).length, 'Verificados', 'var(--oro)') + qs(U.filter(u => u.adminRol || isOwnerUser(u)).length, 'Equipo', 'var(--info)') + qs(U.filter(u => u.suspendido).length, 'Suspendidos', 'var(--bad)') + qs(U.filter(u => u.listaNegraAdmin).length, 'Lista negra', 'var(--org)') + qs(U.filter(u => u.saldo > 0).length, 'Con UC ganados', 'var(--warn)') + qs(U.filter(esPremium).length, 'Premium', 'var(--vio)');
+  $('uQs').innerHTML = qs(U.length, 'Total', 'var(--g1)') + qs(U.filter(u => u.verificadoNivel > 0 || u.isVerificado).length, 'Verificados', 'var(--oro)') + qs(U.filter(u => u.adminRol || isOwnerUser(u)).length, 'Equipo', 'var(--info)') + qs(U.filter(u => u.suspendido).length, 'Suspendidos', 'var(--bad)') + qs(U.filter(u => u.listaNegraAdmin).length, 'Lista negra', 'var(--org)') + qs(U.filter(u => u.saldo > 0).length, 'Con Lurs ganados', 'var(--warn)') + qs(U.filter(esPremium).length, 'Premium', 'var(--vio)');
   const f = { all: () => true, verif: u => u.verificadoNivel > 0 || u.isVerificado, equipo: u => !!u.adminRol || isOwnerUser(u), sus: u => u.suspendido, neg: u => u.listaNegraAdmin, saldo: u => u.saldo > 0, premium: esPremium, uc: u => (u.monedas || 0) > 0, sinpp: u => !u.cobro?.tipo && !u.paypalEmail, contarj: u => (u.tarjetas || []).length > 0 }[uF];
   let l = U.filter(u => f(u) && (!q || (u.usuario || '').includes(q) || (u.email || '').toLowerCase().includes(q) || (u.paypalEmail || '').toLowerCase().includes(q) || (u.registrationIP || '').includes(q)));
   const s = $('uSort').value;
@@ -2423,15 +2423,15 @@ function userCard(u) {
       <div class="uc-f"><span>Registro · Activo</span><span>${fdate(u.fecha || u.createdAt)} · ${ago(u.ultimoLogin)}</span></div>
       <div class="uc-f"><span>IP registro</span><span class="mono" onclick="cp(this.textContent)">${esc(u.registrationIP || '—')}</span></div>
     </div>
-    <div class="uc-s"><div title="Comprados ${ucFmt(u.monedas)} · ganados ${ucFmt(ucDe(u.saldo))} (${money(u.saldo)}) · en retención ${ucFmt(ucDe(u.saldoRetenido))}"><b style="color:var(--warn)">${ucFmt(ucTotal(u))}</b><small>UpCoins${u.saldoRetenido > 0 ? ` · 🔒 ${ucFmt(ucDe(u.saldoRetenido))}` : ''}</small></div><div><b>${num(u.descargasTotales)}</b><small>Descargas</small></div><div><b>${num((u.listaSeguidores || []).length)}</b><small>Seguidores</small></div></div>
+    <div class="uc-s"><div title="Comprados ${ucFmt(u.monedas)} · ganados ${ucFmt(ucDe(u.saldo))} (${money(u.saldo)}) · en retención ${ucFmt(ucDe(u.saldoRetenido))}"><b style="color:var(--warn)">${ucFmt(ucTotal(u))}</b><small>Lurs${u.saldoRetenido > 0 ? ` · 🔒 ${ucFmt(ucDe(u.saldoRetenido))}` : ''}</small></div><div><b>${num(u.descargasTotales)}</b><small>Descargas</small></div><div><b>${num((u.listaSeguidores || []).length)}</b><small>Seguidores</small></div></div>
     ${can('usuarios') ? `<div class="uc-nt"><textarea placeholder="Notas privadas del equipo…" onblur="saveNotas('${u._id}',this.value)" ${dis}>${esc(u.notasAdmin || '')}</textarea></div>` : ''}
     <div class="uc-a">
       <button onclick="omDetail('${u._id}')" title="Detalle"><ion-icon name="eye-outline"></ion-icon></button>
       ${can('usuarios') ? `<button onclick="omVerif('${u._id}')" title="Verificación" ${dis}><ion-icon name="checkmark-circle-outline" class="v2"></ion-icon></button>
       <button onclick="omNeg('${u._id}')" title="Lista negra" ${dis}><ion-icon name="eye-off-outline" style="color:var(--org)"></ion-icon></button>` : ''}
       ${can('sanciones') ? `<button onclick="omSus('${u._id}')" title="${u.suspendido ? 'Reactivar' : 'Suspender'}" ${own ? 'disabled' : dis}><ion-icon name="${u.suspendido ? 'lock-open-outline' : 'ban-outline'}" style="color:var(--bad)"></ion-icon></button>` : ''}
-      ${can('finanzas') ? `<button onclick="omSaldo('${u._id}')" title="UpCoins ganados (retirables)" ${dis}><ion-icon name="cash-outline" style="color:var(--warn)"></ion-icon></button>
-      <button onclick="omUC('${u._id}')" title="UpCoins comprados/regalo" ${dis}><ion-icon name="diamond-outline" style="color:var(--oro)"></ion-icon></button>
+      ${can('finanzas') ? `<button onclick="omSaldo('${u._id}')" title="Lurs ganados (retirables)" ${dis}><ion-icon name="cash-outline" style="color:var(--warn)"></ion-icon></button>
+      <button onclick="omUC('${u._id}')" title="Lurs comprados/regalo" ${dis}><ion-icon name="diamond-outline" style="color:var(--oro)"></ion-icon></button>
       <button onclick="omPremium('${u._id}')" title="Premium" ${dis}><ion-icon name="star-outline" style="color:var(--vio)"></ion-icon></button>` : ''}
       ${can('sanciones') ? `<button onclick="delUser('${u._id}')" title="Eliminar" ${own ? 'disabled' : dis}><ion-icon name="trash-outline" style="color:var(--bad)"></ion-icon></button>` : ''}
     </div></div>`;
@@ -2459,19 +2459,19 @@ function omNeg(id) { const u = U(id); if (!u) return; const act = !!u.listaNegra
 function omSus(id) { const u = U(id); if (!u) return; const act = !!u.suspendido;
   txtModal({ t: (act ? 'Reactivar' : 'Suspender') + ' a @' + u.usuario, s: act ? 'Podrá volver a iniciar sesión.' : 'No podrá iniciar sesión ni usar la app hasta que lo reactives.', l: 'Motivo (lo verá el usuario)', v: act ? '' : (u.motivoSuspension || ''), ok: act ? 'Reactivar' : 'Suspender', cls: act ? 'btn ok' : 'btn bad',
     fn: async motivo => { const { ok, d } = await api(`/admin/users/suspender/${id}`, { method: 'PUT', body: { suspendido: !act, motivo } }); if (ok) { Object.assign(u, { suspendido: !act, motivoSuspension: motivo }); cm('mTxt'); render(); toast(act ? '✓ Cuenta reactivada' : '⛔ Cuenta suspendida', act ? '' : 'warn'); } else toast(d.error || 'Error', 'err'); } }); }
-// UpCoins ganados (campo saldo en USD): son los únicos retirables como dinero
+// Lurs ganados (campo saldo en USD): son los únicos retirables como dinero
 function omSaldo(id) { const u = U(id); if (!u) return; const act = Math.floor(ucDe(u.saldo));
-  txtModal({ t: 'UpCoins ganados · @' + u.usuario, s: `Actual: ${ucFmt(act)} (≈ ${money(u.saldo)}). Son ganancias de creador: se pueden retirar como dinero.`, l: 'Motivo (queda en el registro)', ok: 'Guardar', numero: { l: 'Nuevos UpCoins ganados', v: act, quick: [['0', 0], ['+50', act + 50], ['+250', act + 250], ['+500', act + 500]] },
+  txtModal({ t: 'Lurs ganados · @' + u.usuario, s: `Actual: ${ucFmt(act)} (≈ ${money(u.saldo)}). Son ganancias de creador: se pueden retirar como dinero.`, l: 'Motivo (queda en el registro)', ok: 'Guardar', numero: { l: 'Nuevos Lurs ganados', v: act, quick: [['0', 0], ['+50', act + 50], ['+250', act + 250], ['+500', act + 500]] },
     fn: async (motivo, val) => { val = Math.round(val); if (isNaN(val) || val < 0) return toast('Cantidad inválida', 'err'); if (!motivo) return toast('Escribe el motivo', 'err');
       const saldo = Math.round(val * UCV * 10000) / 10000;
       const { d } = await api(`/admin/users/ajustar-saldo/${id}`, { method: 'PUT', body: { saldo, motivo } }); if (d.success) { u.saldo = saldo; cm('mTxt'); render(); toast(`💰 @${u.usuario} → ${ucFmt(val)} ganados`); } else toast(d.error || 'Error', 'err'); } }); }
-// UpCoins comprados o de regalo (campo monedas): se gastan en Lurveta, no se retiran
+// Lurs comprados o de regalo (campo monedas): se gastan en Lurveta, no se retiran
 function omUC(id) { const u = U(id); if (!u) return; const act = Math.floor(u.monedas || 0);
-  txtModal({ t: 'UpCoins comprados · @' + u.usuario, s: `Actual: ${ucFmt(act)}. Úsalo para compensar un error o regalar UpCoins: no se pueden retirar como dinero. Si sumas, el usuario recibe un aviso.`, l: 'Motivo (lo verá el usuario si sumas)', ok: 'Guardar', numero: { l: 'Nuevos UpCoins comprados', v: act, quick: [['0', 0], ['+50', act + 50], ['+250', act + 250], ['+1000', act + 1000]] },
+  txtModal({ t: 'Lurs comprados · @' + u.usuario, s: `Actual: ${ucFmt(act)}. Úsalo para compensar un error o regalar Lurs: no se pueden retirar como dinero. Si sumas, el usuario recibe un aviso.`, l: 'Motivo (lo verá el usuario si sumas)', ok: 'Guardar', numero: { l: 'Nuevos Lurs comprados', v: act, quick: [['0', 0], ['+50', act + 50], ['+250', act + 250], ['+1000', act + 1000]] },
     fn: async (motivo, val) => { val = Math.round(val); if (isNaN(val) || val < 0) return toast('Cantidad inválida', 'err'); if (!motivo) return toast('Escribe el motivo', 'err');
       const { ok, d } = await api(`/admin/finanzas/usuarios/${id}/upcoins`, { method: 'PUT', body: { upcoins: val, motivo } }); if (ok && d.success) { u.monedas = val; cm('mTxt'); render(); toast(`🪙 @${u.usuario} → ${ucFmt(val)} comprados`); econAt = 0; } else toast(d.error || 'Error', 'err'); } }); }
 function omPremium(id) { const u = U(id); if (!u) return; const on = esPremium(u);
-  txtModal({ t: 'Premium · @' + u.usuario, s: on ? `Activo hasta el ${fdate(u.planHasta)}. Los días se suman al vencimiento; 0 lo quita.` : 'No tiene Premium. Los días de cortesía incluyen Lurveta Academy; no regalan UpCoins ni generan fondo para creadores.', l: 'Motivo', ok: 'Guardar', numero: { l: 'Días a sumar (0 = quitar Premium)', v: on ? 0 : 7, quick: [['Quitar', 0], ['7 días', 7], ['30 días', 30], ['1 año', 365]] },
+  txtModal({ t: 'Premium · @' + u.usuario, s: on ? `Activo hasta el ${fdate(u.planHasta)}. Los días se suman al vencimiento; 0 lo quita.` : 'No tiene Premium. Los días de cortesía incluyen Lurveta Academy; no regalan Lurs ni generan fondo para creadores.', l: 'Motivo', ok: 'Guardar', numero: { l: 'Días a sumar (0 = quitar Premium)', v: on ? 0 : 7, quick: [['Quitar', 0], ['7 días', 7], ['30 días', 30], ['1 año', 365]] },
     fn: async (motivo, val) => { val = Math.round(val); if (isNaN(val) || val < 0) return toast('Días inválidos', 'err'); if (!motivo) return toast('Escribe el motivo', 'err');
       if (val === 0 && !on) return toast('No tiene Premium que quitar', 'err');
       const { ok, d } = await api(`/admin/finanzas/usuarios/${id}/premium`, { method: 'PUT', body: { dias: val, motivo } }); if (ok && d.success) { u.planHasta = d.planHasta; u.planId = d.planId; cm('mTxt'); render(); toast(val ? `⭐ Premium hasta el ${fdate(d.planHasta)}` : '✓ Premium retirado'); econAt = 0; } else toast(d.error || 'Error', 'err'); } }); }
@@ -2490,7 +2490,7 @@ function omDetail(id) {
   const u = U(id); if (!u) return; const p = protegido(u);
   const its = D.items.filter(i => i.usuario === u.usuario), tj = D.tarjetas.filter(t => t.usuario === u.usuario);
   $('mdT').textContent = '@' + u.usuario;
-  const kv = [['Email', u.email], ['Verificación', ['Sin verificar', 'Bronce', 'Oro', 'Élite'][u.verificadoNivel || 0]], ['UpCoins comprados', ucFmt(u.monedas)], ['UpCoins ganados', `${ucFmt(ucDe(u.saldo))} (${money(u.saldo)})`], ['UpCoins en retención', u.saldoRetenido ? `${ucFmt(ucDe(u.saldoRetenido))} (${money(u.saldoRetenido)}) · regalos, Super Chat, apoyos y accesos de los últimos 7 días; pasan solos a ganados` : '0'], ['Premium', esPremium(u) ? `${u.planId || '—'} · hasta ${fdate(u.planHasta)}` : (u.planHasta ? 'Venció el ' + fdate(u.planHasta) : 'No')], ['Créditos Nexa', num(u.iaCreditos)], ['Método de cobro', u.cobro?.resumen || (u.paypalEmail ? 'PayPal · ' + u.paypalEmail : '—')], ['Descargas', num(u.descargasTotales)], ['Publicaciones', its.length],
+  const kv = [['Email', u.email], ['Verificación', ['Sin verificar', 'Bronce', 'Oro', 'Élite'][u.verificadoNivel || 0]], ['Lurs comprados', ucFmt(u.monedas)], ['Lurs ganados', `${ucFmt(ucDe(u.saldo))} (${money(u.saldo)})`], ['Lurs en retención', u.saldoRetenido ? `${ucFmt(ucDe(u.saldoRetenido))} (${money(u.saldoRetenido)}) · regalos, Super Chat, apoyos y accesos de los últimos 7 días; pasan solos a ganados` : '0'], ['Premium', esPremium(u) ? `${u.planId || '—'} · hasta ${fdate(u.planHasta)}` : (u.planHasta ? 'Venció el ' + fdate(u.planHasta) : 'No')], ['Créditos Nexa', num(u.iaCreditos)], ['Método de cobro', u.cobro?.resumen || (u.paypalEmail ? 'PayPal · ' + u.paypalEmail : '—')], ['Descargas', num(u.descargasTotales)], ['Publicaciones', its.length],
     ['Seguidores', num((u.listaSeguidores || []).length)], ['Siguiendo', num((u.siguiendo || []).length)], ['Registro', fdate(u.fecha || u.createdAt)], ['Última actividad', ago(u.ultimoLogin)], ['IP registro', u.registrationIP || '—'], ['Pago pendiente', u.solicitudPagoPendiente ? 'Sí' : 'No'],
     ['Rol', isOwnerUser(u) ? 'Dueño' : (u.adminRol ? rolNombre(u.adminRol) : 'Usuario')], ['Estado', u.suspendido ? 'Suspendido' + (u.motivoSuspension ? ': ' + u.motivoSuspension : '') : 'Activo']];
   $('mdB').innerHTML = `<div class="kv">${kv.map(([a, b]) => `<div><small>${a}</small><span title="${esc(b)}">${esc(b)}</span></div>`).join('')}</div>
@@ -2502,7 +2502,7 @@ function omDetail(id) {
       ${can('contenido') ? `<button class="btn" onclick="cm('mDetail');$('q').value='${esc(u.usuario)}';go('apro')">📦 Sus entradas</button>` : ''}
       ${p ? '' : `${can('usuarios') ? `<button class="btn" onclick="cm('mDetail');omVerif('${id}')">✅ Verificación</button>` : ''}
       ${can('sanciones') && !isOwnerUser(u) ? `<button class="btn warn" onclick="cm('mDetail');omSus('${id}')">${u.suspendido ? '🔓 Reactivar' : '⛔ Suspender'}</button>` : ''}
-      ${can('finanzas') ? `<button class="btn" onclick="cm('mDetail');omUC('${id}')">🪙 UpCoins</button><button class="btn" onclick="cm('mDetail');omSaldo('${id}')">💰 UC ganados</button><button class="btn" onclick="cm('mDetail');omPremium('${id}')">⭐ Premium</button>` : ''}
+      ${can('finanzas') ? `<button class="btn" onclick="cm('mDetail');omUC('${id}')">🪙 Lurs</button><button class="btn" onclick="cm('mDetail');omSaldo('${id}')">💰 Lurs ganados</button><button class="btn" onclick="cm('mDetail');omPremium('${id}')">⭐ Premium</button>` : ''}
       ${can('anuncios') ? `<button class="btn" onclick="cm('mDetail');anunciarA('${esc(u.usuario)}')">📢 Notificar</button>` : ''}
       ${can('sanciones') && !isOwnerUser(u) ? `<button class="btn bad" onclick="delUser('${id}')">🗑 Eliminar</button>` : ''}`}
     </div>`;
@@ -2549,7 +2549,7 @@ async function loadEcon(forzar) {
 }
 // F3 antifraude: motivos legibles y aprobación (el abono madura hasta su fecha; no se libera antes)
 let econAf = [];
-const AF_MOTIVO = { vinculadas: 'cuentas vinculadas (IP o correo)', tope_diario: 'más de 2.500 UC comprados en un día', cuenta_nueva: 'pagador con menos de 7 días' };
+const AF_MOTIVO = { vinculadas: 'cuentas vinculadas (IP o correo)', tope_diario: 'más de 2.500 Lurs comprados en un día', cuenta_nueva: 'pagador con menos de 7 días' };
 function pintarAf() {
   const el = $('ecAf'); if (!el) return;
   el.innerHTML = econAf.length ? `<table class="tbl">${econAf.map(t => `<tr><td>@${esc(t.usuario)} → @${esc(t.destinatario)}<br><span class="small muted">${esc((t.antifraude?.motivos || []).map(m => AF_MOTIVO[m] || m).join(' · '))} · madura ${fdate(t.antifraude?.maduraEn)}</span></td>`
@@ -2560,7 +2560,7 @@ async function afAprobar(id) {
   const { ok, d } = await api(`/admin/finanzas/antifraude/${id}/aprobar`, { method: 'POST', body: {} });
   if (ok && d.success) { econAf = econAf.filter(t => t._id !== id); pintarAf(); toast('✓ Aprobado'); } else toast(d.error || 'Error', 'err');
 }
-const PROD = { paquete: '🪙 Paquetes de UpCoins', premium: '⭐ Premium', acceso: '⚡ Acceso directo', nexus: '🧠 Nexa', destacar: '🚀 Destacar', regalo: '🎁 Regalo en live', apertura_premium: '⭐ Apertura con Premium',
+const PROD = { paquete: '🪙 Paquetes de Lurs', premium: '⭐ Premium', acceso: '⚡ Acceso directo', nexus: '🧠 Nexa', destacar: '🚀 Destacar', regalo: '🎁 Regalo en live', apertura_premium: '⭐ Apertura con Premium',
   superchat: '💬 Super Chat', apoyo: '💛 Apoyo a publicación', estilo: '✨ Estilo del perfil', prioridad: '⚡ Revisión prioritaria', nombre: '✏️ Cambio de nombre', mision: '🎯 Recompensa de misión', promolive: '🚀 Promover live', curso: '🎓 Curso de Academy' };
 const prodNombre = k => PROD[String(k).replace(/^uc_/, '')] || k;
 let pubPend = null;
@@ -2588,10 +2588,10 @@ function rEcon() {
   const k = (ic, col, v, l, det) => `<div class="card kpi"><div class="k-ic" style="background:color-mix(in srgb,${col} 15%,transparent);color:${col}"><ion-icon name="${ic}"></ion-icon></div><div class="k-l">${l}</div><div class="k-v">${v}</div><div class="k-d">${det}</div></div>`;
   $('ecKpis').innerHTML =
     k('cash', 'var(--ok)', money(per.ingresosUsd), 'Ingresos con dinero', `<b>${num(per.ventas)}</b> ventas · creadores <b>${money(per.paraCreadoresUsd)}</b>`) +
-    k('diamond', 'var(--oro)', ucFmt(per.ucGastados), 'UpCoins gastados', `Regalados en lives <b>${ucFmt(per.ucRegalados)}</b>${per.ucMisiones ? ` · misiones <b>${ucFmt(per.ucMisiones)}</b>` : ''}`) +
-    k('wallet', 'var(--info)', ucFmt(c.compradas), 'UC comprados en cuentas', 'No se retiran: solo se gastan en Lurveta') +
-    k('trending-up', 'var(--warn)', ucFmt(c.ganadas), 'UC ganados por creadores', `Retirables · deuda <b>${money(c.deudaRetirableUsd)}</b>${c.retenidasUsd ? ` (retenido ${money(c.retenidasUsd)})` : ''}`) +
-    k('lock-closed', 'var(--org)', ucFmt(ucDe(c.retenidasUsd)), 'UC en retención (creadores)', `${money(c.retenidasUsd)} de regalos, Super Chat, apoyos y accesos · pasan a ganados a los 7 días`) +
+    k('diamond', 'var(--oro)', ucFmt(per.ucGastados), 'Lurs gastados', `Regalados en lives <b>${ucFmt(per.ucRegalados)}</b>${per.ucMisiones ? ` · misiones <b>${ucFmt(per.ucMisiones)}</b>` : ''}`) +
+    k('wallet', 'var(--info)', ucFmt(c.compradas), 'Lurs comprados en cuentas', 'No se retiran: solo se gastan en Lurveta') +
+    k('trending-up', 'var(--warn)', ucFmt(c.ganadas), 'Lurs ganados por creadores', `Retirables · deuda <b>${money(c.deudaRetirableUsd)}</b>${c.retenidasUsd ? ` (retenido ${money(c.retenidasUsd)})` : ''}`) +
+    k('lock-closed', 'var(--org)', ucFmt(ucDe(c.retenidasUsd)), 'Lurs en retención (creadores)', `${money(c.retenidasUsd)} de regalos, Super Chat, apoyos y accesos · pasan a ganados a los 7 días`) +
     k('star', 'var(--vio)', num(pr.activos), 'Premium activos', `Vencen en 7 días <b>${num(pr.vencen7dias)}</b>`) +
     k('sparkles', 'var(--g2)', num(nx.mensajesHoy), 'Mensajes Nexa hoy', `<b>${num(nx.usuariosHoy)}</b> usuarios · ${num(nx.creditosCirculando)} créditos sin usar`) +
     k('rocket', 'var(--g1)', num(e.destacadas.length), 'Destacadas ahora', 'Publicaciones con “Promocionado”') +
@@ -2601,15 +2601,15 @@ function rEcon() {
   $('ecProd').innerHTML = tbl(pp.filter(([kk]) => !kk.startsWith('uc_')).sort((a, b) => b[1].usd - a[1].usd).map(([kk, v]) => `<tr><td>${prodNombre(kk)}</td><td class="num muted">${num(v.n)}</td><td class="num">${money(v.usd)}</td></tr>`), '<th>Producto</th><th class="num">Ventas</th><th class="num">USD</th>')
     + (Object.keys(per.porMetodo).length ? `<p class="small muted" style="margin:10px 0 0">${Object.entries(per.porMetodo).map(([m, v]) => `${esc(m)}: <b>${money(v.usd)}</b> (${num(v.n)})`).join(' · ')}</p>` : '');
   $('ecUC').innerHTML = tbl(pp.filter(([kk]) => kk.startsWith('uc_')).sort((a, b) => b[1].uc - a[1].uc).map(([kk, v]) => `<tr><td>${prodNombre(kk)}</td><td class="num muted">${num(v.n)}</td><td class="num">${ucFmt(v.uc)}</td></tr>`)
-    .concat(per.ucRegalados ? [`<tr><td>${PROD.regalo}</td><td class="num muted">—</td><td class="num">${ucFmt(per.ucRegalados)}</td></tr>`] : []), '<th>Uso</th><th class="num">Veces</th><th class="num">UpCoins</th>');
+    .concat(per.ucRegalados ? [`<tr><td>${PROD.regalo}</td><td class="num muted">—</td><td class="num">${ucFmt(per.ucRegalados)}</td></tr>`] : []), '<th>Uso</th><th class="num">Veces</th><th class="num">Lurs</th>');
   $('ecPremS').textContent = Object.entries(pr.porPlan).map(([id, n]) => `${(e.catalogo.premium.find(p => p.id === id)?.nombre) || (id === 'cortesia' ? 'Cortesía' : id)}: ${n}`).join(' · ') || 'Nadie tiene Premium ahora';
   $('ecPrem').innerHTML = tbl(pr.lista.map(u => { const dl = Math.ceil((new Date(u.hasta) - Date.now()) / 864e5); return `<tr><td style="color:var(--g1);font-weight:700">@${esc(u.usuario)}</td><td class="muted small">${esc(u.planId)}</td><td class="num ${dl <= 2 ? '' : 'muted'}" style="${dl <= 2 ? 'color:var(--warn)' : ''}">${fdate(u.hasta)} · ${dl} d</td></tr>`; }), '<th>Usuario</th><th>Plan</th><th class="num">Vence</th>');
   $('ecDest').innerHTML = tbl(e.destacadas.map(j => `<tr><td class="ell">${esc(j.titulo)}</td><td class="muted">@${esc(j.usuario)}</td><td class="num muted">${Math.max(0, Math.round((new Date(j.hasta) - Date.now()) / 36e5))} h</td></tr>`), '<th>Publicación</th><th>Por</th><th class="num">Vence</th>');
-  const met = m => ({ tarjeta_mp: '💳 Tarjeta MP', paypal: '🅿️ PayPal', tarjeta_paypal: '💳 Tarjeta PayPal', upcoins: '🪙 UpCoins', monedas: '🪙 UpCoins', saldo: '🪙 UpCoins' }[m] || (m ? esc(m) : '🅿️ PayPal'));
-  $('ecTx').innerHTML = tbl(e.ultimas.filter(t => t.producto !== 'apertura_premium').map(t => `<tr><td class="muted small">${ago(t.fecha)}</td><td style="color:var(--g1)">@${esc(t.usuario)}</td><td>${prodNombre(t.producto)}${t.bono ? ` <span class="tag t-ok">+${num(t.bono)} UC</span>` : ''}${t.estado === 'revertida' ? ' <span class="tag t-bad">revertida</span>' : ''}</td><td class="small">${t.conDinero ? met(t.metodo) : '🪙 UpCoins'}</td><td class="num">${t.conDinero ? money(t.usd) : ucFmt(t.uc)}</td></tr>`), '<th>Cuándo</th><th>Usuario</th><th>Qué</th><th>Pago</th><th class="num">Monto</th>');
+  const met = m => ({ tarjeta_mp: '💳 Tarjeta MP', paypal: '🅿️ PayPal', tarjeta_paypal: '💳 Tarjeta PayPal', upcoins: '🪙 Lurs', monedas: '🪙 Lurs', saldo: '🪙 Lurs' }[m] || (m ? esc(m) : '🅿️ PayPal'));
+  $('ecTx').innerHTML = tbl(e.ultimas.filter(t => t.producto !== 'apertura_premium').map(t => `<tr><td class="muted small">${ago(t.fecha)}</td><td style="color:var(--g1)">@${esc(t.usuario)}</td><td>${prodNombre(t.producto)}${t.bono ? ` <span class="tag t-ok">+${num(t.bono)} Lurs</span>` : ''}${t.estado === 'revertida' ? ' <span class="tag t-bad">revertida</span>' : ''}</td><td class="small">${t.conDinero ? met(t.metodo) : '🪙 Lurs'}</td><td class="num">${t.conDinero ? money(t.usd) : ucFmt(t.uc)}</td></tr>`), '<th>Cuándo</th><th>Usuario</th><th>Qué</th><th>Pago</th><th class="num">Monto</th>');
   const ct = e.catalogo;
   $('ecCat').innerHTML = `<table class="tbl">
-    ${ct.paquetes.map(p => `<tr><td>🪙 ${num(p.monedas)} UC</td><td class="num">${money(p.usd)}</td><td class="num muted small">+${Math.round(ct.bonoPremium * 100)}% con Premium</td></tr>`).join('')}
+    ${ct.paquetes.map(p => `<tr><td>🪙 ${num(p.monedas)} Lurs</td><td class="num">${money(p.usd)}</td><td class="num muted small">+${Math.round(ct.bonoPremium * 100)}% con Premium</td></tr>`).join('')}
     ${ct.premium.map(p => `<tr><td>⭐ ${esc(p.nombre)}</td><td class="num">${money(p.usd)} · ${ucFmt(p.monedas)}</td><td class="num muted small">regalo ${ucFmt(p.monedasRegalo)} (solo con dinero)</td></tr>`).join('')}
     ${ct.nexus.map(p => `<tr><td>🧠 ${num(p.mensajes)} mensajes Nexa</td><td class="num">${ucFmt(p.monedas)}</td><td class="num muted small">${esc(p.extra || '')}</td></tr>`).join('')}
     <tr><td>🚀 Destacar ${num(ct.destacar.horas)} h</td><td class="num">${ucFmt(ct.destacar.monedas)}</td><td></td></tr>
@@ -2622,7 +2622,7 @@ function rEcon() {
     <tr><td>⚡ Acceso directo</td><td class="num">${pct(e.reparto.accesoDirecto)}</td></tr>
     <tr><td>📺 Visualizaciones de publicidad (CPM)</td><td class="num">${ucFmt(ucDe(ct.cpmUsd))} (${money(ct.cpmUsd)}) / 1.000</td></tr>
     <tr><td><b>Tope del creador</b></td><td class="num"><b>${pct(e.reparto.tope)}</b></td></tr></table>
-    <p class="small muted" style="margin:10px 0 0">Premium ya no genera fondo para creadores (Términos v8.6). Los UC comprados nunca se retiran; los ganados sí (retiro mínimo y retención según términos).</p>
+    <p class="small muted" style="margin:10px 0 0">Premium ya no genera fondo para creadores (Términos v8.6). Los Lurs comprados nunca se retiran; los ganados sí (retiro mínimo y retención según términos).</p>
     ${Object.keys(e.retiros || {}).length ? `<p class="small muted" style="margin:6px 0 0">Retiros: ${Object.entries(e.retiros).map(([st, v]) => `${esc(st)} <b>${money(v.usd)}</b> (${num(v.n)})`).join(' · ')}</p>` : ''}`;
 }
 
@@ -2719,7 +2719,7 @@ function empRes() {
 function empFin() {
   const E = EMP, H = E.historia, B = E.balance;
   const filas = [
-    ['Ventas con dinero', p => p.ingresos.ventasUsd, '', 'Premium, UpCoins, Nexa, destacados… pagados con tarjeta o PayPal'],
+    ['Ventas con dinero', p => p.ingresos.ventasUsd, '', 'Premium, Lurs, Nexa, destacados… pagados con tarjeta o PayPal'],
     ['Publicidad', p => p.ingresos.publicidadUsd, '', `Real si escribiste el pago de la red en el mes; si no, estimada: anuncios vistos × ${usd(E.cfg.cpmBrutoUsd)} por 1.000`],
     ['Otros ingresos', p => p.ingresos.otrosUsd || 0, '', 'Patrocinios, servicios y otros que escribiste'],
     ['Ingresos', p => p.ingresos.total, 'tot'],
@@ -2760,7 +2760,7 @@ function empFin() {
     ['⏳ Retiros pedidos sin pagar', usd(B.pagosPendientesUsd)],
     ['✅ Retiros pagados este mes', `${usd(B.retirosPagadosMes.usd)} <span class="muted small">(${num(B.retirosPagadosMes.n)})</span>`],
     ['🧾 Caja libre', empSigno(B.cajaLibreUsd), 'Caja menos la deuda con creadores'],
-    ['🪙 UpCoins comprados sin gastar', usd(B.ucCompradosUsd), 'Servicio que aún debes prestar (no se retiran en dinero)'],
+    ['🪙 Lurs comprados sin gastar', usd(B.ucCompradosUsd), 'Servicio que aún debes prestar (no se retiran en dinero)'],
     ['🛟 Meses de caja', sinDato(B.runwayMeses) ? '<span class="emp-pos">sin pérdidas</span>' : String(B.runwayMeses).replace('.', ','), 'Caja ÷ pérdida media de los últimos 3 meses'],
   ]);
   const proy = empDl([
@@ -2851,7 +2851,7 @@ function empCre() {
   const ref = empDl([['Invitados con referido (total)', num(rf.total)], ['Invitaciones premiadas', num(rf.pagados)], ['Invitados este mes', num(rf.mes)]]);
   return `<div class="kpis">${kp}</div>`
     + `<div class="grid2" style="margin-bottom:14px">${empCard('👥 Usuarios', '', us, ';margin-bottom:0')}${empCard('🤝 Referidos', 'Invita y gana', ref, ';margin-bottom:0')}</div>`
-    + empCard('🔁 Embudo, retención y prueba A/B', 'Ya tienen su propia sección', `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="go('metr')">Métricas: embudo y retención →</button><button class="btn sm" onclick="go('dash')">Inicio: prueba A/B de la bienvenida →</button><button class="btn sm" onclick="go('econ')">Economía: UpCoins y Premium →</button></div>`);
+    + empCard('🔁 Embudo, retención y prueba A/B', 'Ya tienen su propia sección', `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="go('metr')">Métricas: embudo y retención →</button><button class="btn sm" onclick="go('dash')">Inicio: prueba A/B de la bienvenida →</button><button class="btn sm" onclick="go('econ')">Economía: Lurs y Premium →</button></div>`);
 }
 
 function empCfg() {
@@ -2952,9 +2952,9 @@ async function empRespaldo() {
   finally { const b2 = $('empRespBtn'); if (b2) { b2.disabled = false; b2.innerHTML = '<ion-icon name="cloud-download-outline"></ion-icon> Descargar respaldo completo'; } }
 }
 
-// ─────────── Extras UC ───────────
+// ─────────── Extras Lurs ───────────
 let XT = null;   // { config, tiposMision, stats }
-const X_FUN = { cosmeticos: ['✨', 'Estilo del perfil'], packs: ['🎁', 'Packs de estilo con descuento'], superchat: ['💬', 'Super Chat en lives'], apoyar: ['🪙', 'Apoyar publicaciones'], prioridad: ['⚡', 'Revisión prioritaria'], regalarPremium: ['🎁', 'Regalar Premium'], nombre: ['✏️', 'Cambio de nombre inmediato'], misiones: ['🎯', 'Misiones semanales'], referidos: ['🤝', 'Referidos (invita y gana)'], promoLive: ['🚀', 'Promover lives con UpCoins'] };
+const X_FUN = { cosmeticos: ['✨', 'Estilo del perfil'], packs: ['🎁', 'Packs de estilo con descuento'], superchat: ['💬', 'Super Chat en lives'], apoyar: ['🪙', 'Apoyar publicaciones'], prioridad: ['⚡', 'Revisión prioritaria'], regalarPremium: ['🎁', 'Regalar Premium'], nombre: ['✏️', 'Cambio de nombre inmediato'], misiones: ['🎯', 'Misiones semanales'], referidos: ['🤝', 'Referidos (invita y gana)'], promoLive: ['🚀', 'Promover lives con Lurs'] };
 const X_VENTA = { cosmetico: 'Estilo', pack: 'Packs de estilo', superchat: 'Super Chat', apoyo: 'Apoyos', prioridad: 'Prioridad', regalo_premium: 'Premium regalado', nombre: 'Nombre', mision: 'Misiones y referidos (regalo)', promolive: 'Promoción de lives' };
 let MD = null, mdF = '';
 // ─────────── Incidentes de seguridad (cero tolerancia) ───────────
@@ -3060,7 +3060,7 @@ function rExtras() {
   const k = (ic, col, v, l, det) => `<div class="card kpi"><div class="k-ic" style="background:color-mix(in srgb,${col} 15%,transparent);color:${col}"><ion-icon name="${ic}"></ion-icon></div><div class="k-l">${l}</div><div class="k-v">${v}</div><div class="k-d">${det}</div></div>`;
   const v = st.ventas30d, tot = Object.entries(v).filter(([t]) => t !== 'mision').reduce((a, [, x]) => a + x.uc, 0);
   $('xKpis').innerHTML = k('sparkles', 'var(--oro)', ucFmt(tot), 'Gastado en extras · 30 días', Object.entries(v).filter(([t]) => t !== 'mision').map(([t, x]) => `${X_VENTA[t] || t} <b>${num(x.n)}</b>`).join(' · ') || 'Aún sin ventas')
-    + k('flash', 'var(--warn)', num(st.prioridadPendientes), 'Prioritarias por revisar', 'Si pasan 24 h se devuelven los UC')
+    + k('flash', 'var(--warn)', num(st.prioridadPendientes), 'Prioritarias por revisar', 'Si pasan 24 h se devuelven los Lurs')
     + k('trophy', 'var(--ok)', num(st.misionesSemana.reclamadas), 'Misiones reclamadas esta semana', `<b>${num(st.misionesSemana.usuarios)}</b> usuarios con progreso · regalado ${ucFmt(v.mision?.uc || 0)} (30 d)`);
   $('xActivo').innerHTML = Object.entries(X_FUN).map(([id, [ic, t]]) => `<label class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer"><span>${ic} ${t}</span><input type="checkbox" data-xact="${id}" ${c.activo[id] ? 'checked' : ''} style="width:20px;height:20px;accent-color:#32D583"></label>`).join('');
   const pin = (id, l, val, ayuda) => `<div class="fg"><label class="lbl">${l}</label><input class="in" data-xpre="${id}" value="${esc(val)}">${ayuda ? `<p class="small muted" style="margin:4px 0 0">${ayuda}</p>` : ''}</div>`;
@@ -3069,18 +3069,18 @@ function rExtras() {
     + pin('prioridad', '⚡ Revisión prioritaria', c.precios.prioridad) + pin('nombre', '✏️ Cambio de nombre inmediato', c.precios.nombre)
     + pin('packDescuento', '🎁 Descuento de los packs de estilo (%)', c.precios.packDescuento ?? 25, 'Se cobra solo lo que le falta a cada persona, con este descuento (0 a 60 %)')
     + pin('promoLive', '🚀 Paquetes para promover un live', (c.precios.promoLive || []).join(', '), 'Separados por coma. Suman un plus al puesto del live (lo orgánico pesa más: espectadores, seguidores, descargas)')
-    + pin('refInvitador', '🤝 Referidos · UC para quien invita', c.precios.refInvitador, 'Se paga cuando el invitado verifica su email (UC de regalo, no retirables). 0 = nada')
-    + pin('refInvitado', '🎁 Referidos · UC de bienvenida al invitado', c.precios.refInvitado)
+    + pin('refInvitador', '🤝 Referidos · Lurs para quien invita', c.precios.refInvitador, 'Se paga cuando el invitado verifica su email (Lurs de regalo, no retirables). 0 = nada')
+    + pin('refInvitado', '🎁 Referidos · Lurs de bienvenida al invitado', c.precios.refInvitado)
     + pin('refMaxMes', '📅 Referidos · invitaciones pagadas por mes (por persona)', c.precios.refMaxMes, 'Por encima del tope el invitado igual recibe su regalo, quien invita no');
   const vend = st.vendidosPorCosmetico || {};
-  $('xCosm').innerHTML = `<table class="tbl"><tr><th></th><th>Artículo</th><th>Tipo</th><th class="num">Precio (UC)</th><th class="num">Vendidos</th><th>En tienda</th></tr>${c.cosmeticos.map(x => `<tr><td style="font-size:1.2rem">${esc(x.emoji)}</td><td><b>${esc(x.nombre)}</b><div class="small muted mono">${esc(x.id)}</div></td><td class="muted">${esc({ marco: 'Marco', color: 'Color', fondo: 'Fondo', tarjeta: 'Tarjeta', insignia: 'Insignia' }[x.tipo])}${x.req ? `<div class="small muted">${x.req.verificado ? 'Verif. nv.' + x.req.verificado : ''}${x.req.verificado && x.req.seguidores ? ' · ' : ''}${x.req.seguidores ? x.req.seguidores + ' seguidores' : ''}</div>` : ''}</td>
+  $('xCosm').innerHTML = `<table class="tbl"><tr><th></th><th>Artículo</th><th>Tipo</th><th class="num">Precio (Lurs)</th><th class="num">Vendidos</th><th>En tienda</th></tr>${c.cosmeticos.map(x => `<tr><td style="font-size:1.2rem">${esc(x.emoji)}</td><td><b>${esc(x.nombre)}</b><div class="small muted mono">${esc(x.id)}</div></td><td class="muted">${esc({ marco: 'Marco', color: 'Color', fondo: 'Fondo', tarjeta: 'Tarjeta', insignia: 'Insignia' }[x.tipo])}${x.req ? `<div class="small muted">${x.req.verificado ? 'Verif. nv.' + x.req.verificado : ''}${x.req.verificado && x.req.seguidores ? ' · ' : ''}${x.req.seguidores ? x.req.seguidores + ' seguidores' : ''}</div>` : ''}</td>
     <td class="num">${x.soloMision ? '<span class="muted small">Solo misión</span>' : `<input class="in" type="number" min="1" data-xcp="${esc(x.id)}" value="${x.precio}" style="width:90px;padding:6px 8px;text-align:right">`}</td><td class="num">${num(vend[x.id] || 0)}</td>
     <td>${x.soloMision ? '—' : `<input type="checkbox" data-xca="${esc(x.id)}" ${x.activo ? 'checked' : ''} style="width:18px;height:18px;accent-color:#32D583">`}</td></tr>`).join('')}</table>`;
   rMisiones();
 }
 function rMisiones() {
   const c = XT.config, ins = c.cosmeticos.filter(x => x.tipo === 'insignia');
-  $('xMis').innerHTML = `<table class="tbl"><tr><th>Activa</th><th>Tipo</th><th>Título (lo ve el usuario)</th><th class="num">Objetivo</th><th class="num">UC</th><th>Insignia</th><th></th></tr>${c.misiones.map((m, i) => `<tr data-xmi="${i}">
+  $('xMis').innerHTML = `<table class="tbl"><tr><th>Activa</th><th>Tipo</th><th>Título (lo ve el usuario)</th><th class="num">Objetivo</th><th class="num">Lurs</th><th>Insignia</th><th></th></tr>${c.misiones.map((m, i) => `<tr data-xmi="${i}">
     <td><input type="checkbox" data-f="activa" ${m.activa ? 'checked' : ''} style="width:18px;height:18px;accent-color:#32D583"></td>
     <td><select class="in" data-f="tipo" style="padding:6px 28px 6px 8px">${Object.entries(XT.tiposMision).map(([t, l]) => `<option value="${t}" ${t === m.tipo ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></td>
     <td><input class="in" data-f="titulo" value="${esc(m.titulo)}" maxlength="60" style="padding:6px 8px;min-width:170px"></td>
@@ -3305,7 +3305,7 @@ function finResolver(id, accion) {
   const p = (FIN.inci || []).find(x => x._id === id); if (!p) return;
   const du = p.datosUsuario || {};
   const cfg = {
-    restaurar: { t: 'Devolver al saldo · @' + p.usuario, s: `Se suman ${money(p.monto)} a los UC ganados de @${p.usuario} (una sola vez). Podrá volver a pedir el retiro.`, ok: 'Devolver saldo', cls: 'btn ok' },
+    restaurar: { t: 'Devolver al saldo · @' + p.usuario, s: `Se suman ${money(p.monto)} a los Lurs ganados de @${p.usuario} (una sola vez). Podrá volver a pedir el retiro.`, ok: 'Devolver saldo', cls: 'btn ok' },
     reenviar: { t: 'Reenviar · @' + p.usuario, s: `Se devuelve el saldo y se crea un retiro NUEVO de ${money(p.monto)} en «Pendientes» con su método de cobro actual (${du.metodoActual || 'sin método'}). Se paga por el flujo normal.`, ok: 'Crear reenvío', cls: 'btn info' },
     cerrar: { t: 'Cerrar sin mover dinero · @' + p.usuario, s: 'Úsalo si el creador confirmó que recibió el dinero o PayPal lo completó después.', ok: 'Cerrar incidencia', cls: 'btn' },
   }[accion];
@@ -3557,7 +3557,7 @@ function nbCopiar() {
 let nxHist = [], nxBrief = null, nxBusy = false;
 const NX_QUICK = [
   ['¿Qué debo revisar primero hoy?', null], ['¿Qué publicaciones en revisión son más arriesgadas?', ['revision', 'contenido']],
-  ['¿Ves señales de fraude o multicuentas?', ['usuarios', 'sanciones']], ['Resume los pagos pendientes y sus riesgos', 'finanzas'], ['¿Cómo van las ventas de UpCoins y Premium este mes?', ['finanzas', 'estadisticas']],
+  ['¿Ves señales de fraude o multicuentas?', ['usuarios', 'sanciones']], ['Resume los pagos pendientes y sus riesgos', 'finanzas'], ['¿Cómo van las ventas de Lurs y Premium este mes?', ['finanzas', 'estadisticas']],
   ['¿Cómo va el crecimiento esta semana?', 'estadisticas'], ['¿Qué hizo mi equipo en las últimas 24 h?', 'owner'],
 ];
 function nxFmt(t) {
@@ -3629,7 +3629,7 @@ function descAccion(a) {
   const M = [[/^LOGIN$/, '🔑 Inició sesión'], [/^LOGIN pin/, '🗝️ Entró con la llave maestra'], [/^LOGIN denegado/, '🚷 Intento de acceso sin permiso'], [/^LOGOUT/, '👋 Cerró sesión'], [/^BLOQUEADO/, '⛔ Acción bloqueada'], [/^SEGURIDAD /, '🛡️ Evento de seguridad'],
     [/equipo-emergencia/, '🚨 Pausa de emergencia del equipo'], [/\/pausa$/, '⏸ Pausó o reanudó a un miembro'], [/cerrar-sesiones/, '🔒 Cerró sesiones de un miembro'],
     [/PUT \/admin\/equipo/, '🛡️ Asignó un rol'], [/DELETE \/admin\/equipo/, '🛡️ Quitó a un miembro'], [/suspender/, '⛔ Suspensión de cuenta'], [/anuncio/, '📢 Envió un anuncio'],
-    [/ajustar-saldo|reset-saldo/, '💰 Ajustó UC ganados'], [/\/upcoins$/, '🪙 Ajustó UpCoins comprados'], [/\/premium$/, '⭐ Cambió un Premium'], [/finanzas\/extras/, '✨ Cambió los extras UC'], [/economia/, '📊 Vio la economía'], [/procesar-pago/, '✅ Marcó un pago'], [/\/resolver$/, '💸 Resolvió una incidencia de pago'], [/finanzas\/pagos\/[^/]+\/incidencia$/, '⚠️ Abrió una incidencia de pago'], [/paypal-cancelar/, '✖ Canceló un payout no reclamado'], [/paypal-estado/, '🔎 Consultó un payout en PayPal'], [/reconciliar-pago/, '🔁 Concilió un retiro'], [/rechazar-pago/, '✗ Rechazó un pago'], [/tarjetas/, '💳 Cambió una tarjeta'],
+    [/ajustar-saldo|reset-saldo/, '💰 Ajustó Lurs ganados'], [/\/upcoins$/, '🪙 Ajustó Lurs comprados'], [/\/premium$/, '⭐ Cambió un Premium'], [/finanzas\/extras/, '✨ Cambió los extras de Lurs'], [/economia/, '📊 Vio la economía'], [/procesar-pago/, '✅ Marcó un pago'], [/\/resolver$/, '💸 Resolvió una incidencia de pago'], [/finanzas\/pagos\/[^/]+\/incidencia$/, '⚠️ Abrió una incidencia de pago'], [/paypal-cancelar/, '✖ Canceló un payout no reclamado'], [/paypal-estado/, '🔎 Consultó un payout en PayPal'], [/reconciliar-pago/, '🔁 Concilió un retiro'], [/rechazar-pago/, '✗ Rechazó un pago'], [/tarjetas/, '💳 Cambió una tarjeta'],
     [/lista-negra/, '🚫 Lista negra'], [/notas/, '📝 Nota interna'], [/verificacion/, '🏅 Cambió verificación'], [/DELETE \/auth\/users/, '🗑 Eliminó una cuenta'], [/DELETE \/admin\/users\/.*\/items/, '🗑 Borró las publicaciones de un usuario'],
     [/bulk-action/, '☑️ Acción masiva'], [/reset-reports/, '🧹 Limpió reportes'], [/DELETE \/items/, '🗑 Eliminó una publicación'], [/\/admin\/items/, '✏️ Editó una publicación'], [/DELETE \/comentarios/, '💬 Eliminó un comentario'], [/cache/, '⚙️ Caché']];
   return (M.find(([r]) => r.test(a)) || [, '⚙️ ' + a])[1];
@@ -3925,7 +3925,7 @@ function tnPasos(t) {
   const d = tnDecision(t), libre = !d.txt.startsWith('Procesando') && (t.tipo === 'pag' ? can('finanzas') : can(['revision', 'contenido']));
   const rech = !libre ? '' : t.tipo === 'rev' ? `<button type="button" class="tn-rech" onclick="tnRechazar(tnTareas().find(x=>x.k===TN.k),'')">Rechazar…</button>`
     : t.tipo === 'pag' ? `<button type="button" class="tn-rech" onclick="rejPago('${esc(t.it._id)}')">Rechazar…</button>` : '';
-  const pie = { rev: 'Si nadie la revisa en 2 días, su enlace se marca como caído.' + (esPrio(t.it) ? ' Es prioritaria: si no se revisa en 24 h, el creador recupera sus UpCoins.' : ''),
+  const pie = { rev: 'Si nadie la revisa en 2 días, su enlace se marca como caído.' + (esPrio(t.it) ? ' Es prioritaria: si no se revisa en 24 h, el creador recupera sus Lurs.' : ''),
     rep: 'Limpiar los reportes la deja online. Marcarla como caída la oculta hasta que el creador la arregle. Los reportes quedan en el historial y la tarea vuelve si llega uno nuevo.',
     ver: 'La decisión queda en la auditoría y el creador recibe un aviso.',
     pag: t.it.automatico ? 'El envío por PayPal es único: si PayPal no confirma, el retiro pasa a «En revisión» y no se vuelve a enviar.' : 'Registrar el pago lo marca como enviado a tu nombre y te pide el número de comprobante.' }[t.tipo];

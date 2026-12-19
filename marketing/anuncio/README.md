@@ -16,9 +16,9 @@ Animación vertical **1080×1920, 30 fps, sin audio** (la locución se agrega de
 | 0:29.8 | ¡Eso es LURVETA! El ecosistema definitivo… | Logo con glitch; «EL ECOSISTEMA DEFINITIVO»; desarrolladores indie y creadores |
 | 0:36.3 | Olvídate de los links sueltos y de las trabas… | Bloques (acortadores, tarifas, requisitos) que una onda verde hace pedazos; OLVÍDATE |
 | 0:41.7 | Espacio profesional y gratuito: software, mods, apps o herramientas | Celular con Lurveta: se encienden las 4 categorías; PUBLICADO; 100% GRATIS |
-| 0:47.9 | Monetiza cada descarga… UpCoins | Contador de descargas, monedas UC que vuelan, DESDE EL DÍA 1 |
+| 0:47.9 | Monetiza cada descarga… Lurs | Contador de descargas, monedas Lurs que vuelan, DESDE EL DÍA 1 |
 | 0:52.6 | …notificaciones y grupos | Notificaciones en el celular y +1.280 seguidores |
-| 0:56.6 | …transmite en vivo | Juego de carreras a pantalla completa → zoom hacia atrás: es un live en Lurveta (chat y regalo +500 UC) |
+| 0:56.6 | …transmite en vivo | Juego de carreras a pantalla completa → zoom hacia atrás: es un live en Lurveta (chat y regalo +500 Lurs) |
 | 1:00.2 | …nuestra IA exclusiva organice y posicione tu trabajo… | Nexus IA busca «juegos de carreras para Android» y pone tu juego en el #1 |
 | 1:06.4 | Únete a los miles de creadores… | Muro de creadores; +MILES DE CREADORES |
 | 1:10.8 | ¿Qué esperas para dar el salto profesional? Cambia tu forma de crear | Flecha que sube de AMATEUR a PRO |

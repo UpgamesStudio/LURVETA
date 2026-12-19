@@ -95,7 +95,7 @@
       <a class="ac-marca" href="?" data-nav aria-label="Lurveta Academy, inicio"><img src="./icons/logo-lurveta.svg" alt="Lurveta" width="94" height="22"><b>Academy</b></a>
       <nav class="ac-tabs" aria-label="Academy">${tabs.map(([h, t], i) => `<a href="${h || '?'}" data-nav${i === act ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
       <span class="ac-esp"></span>
-      ${sesion ? `<a class="ac-uc" href="./biblioteca.html?tab=economia" title="Tus UpCoins" aria-label="Tus UpCoins"><i></i><span id="ac-saldo">—</span></a>` : ''}
+      ${sesion ? `<a class="ac-uc" href="./biblioteca.html?tab=economia" title="Tus Lurs" aria-label="Tus Lurs"><i></i><span id="ac-saldo">—</span></a>` : ''}
       <button class="ac-ico" type="button" data-lv-mode aria-label="Cambiar tema"></button>
       ${sesion ? '' : `<a class="ac-entrar" href="${loginURL()}">Entrar</a>`}`;
     $('#ac-dock').innerHTML = tabs.map(([h, t, i], k) => `<a href="${h || '?'}" data-nav${k === act ? ' aria-current="page"' : ''}>${ico(i)}<span>${t}</span></a>`).join('');
@@ -127,7 +127,7 @@
     const pct = c.progreso?.pct || 0;
     const pista = niveles.map((n, i) => { const ini = i / niveles.length * 100, fin = (i + 1) / niveles.length * 100; const p = pct >= fin ? 'on' : pct > ini ? 'medio' : ''; return `<span class="${p}" style="--p:${Math.round((pct - ini) / (fin - ini) * 100)}%"><em>${esc(n.nombre)}</em></span>`; }).join('');
     const pie = c.acceso ? `<span>${pct ? `${pct} % completado` : 'Listo para empezar'}</span><b>${c.progreso ? `${c.progreso.completadas}/${c.progreso.total}` : ''}</b>`
-      : `<span>${c.gratis ? `${c.gratis} sesiones gratis` : 'Curso completo'}</span><b>${fmtUC(c.precioUC)} UC</b>`;
+      : `<span>${c.gratis ? `${c.gratis} sesiones gratis` : 'Curso completo'}</span><b>${fmtUC(c.precioUC)} Lurs</b>`;
     return `<a class="ac-curso" href="?c=${encodeURIComponent(c.slug)}" data-nav style="--c:${esc(c.identidad?.color || '#71edba')}">
       <div class="ac-curso-h">${glifo(c)}<div class="ac-chips">${c.prueba ? '<span class="ac-chip prueba">PRUEBA</span>' : ''}${chipAcceso(c)}<span class="ac-chip">${esc(DIF[c.dificultad] || c.dificultad)}</span></div></div>
       <div><span class="ac-ojo">${esc(c.lenguajeNombre)}</span><h3 style="margin-top:8px">${esc(c.titulo)}</h3></div>
@@ -243,12 +243,12 @@
     if (!m && !a) { el.remove(); return; }   // sin planes con Academy en el catálogo del servidor
     el.innerHTML = `<div class="ac-sec-h"><div><h2>Academy con Premium</h2><p>${yaTiene ? `Tu Premium incluye Academy hasta el ${fecha(p.academyHasta)}.` : 'Compra un curso para siempre o accede a todos mientras tengas Premium mensual o anual.'}</p></div></div>
       <div class="ac-planes">
-        <article class="ac-plan"><h3>Curso individual</h3><div class="precio">${fmtUC(cat.precioUC)} UC<small>pago único</small></div>
+        <article class="ac-plan"><h3>Curso individual</h3><div class="precio">${fmtUC(cat.precioUC)} Lurs<small>pago único</small></div>
           <ul><li>${ico('ok')}Acceso permanente al curso</li><li>${ico('ok')}Futuras actualizaciones incluidas</li><li>${ico('ok')}No depende de ninguna suscripción</li></ul></article>
-        ${m ? `<article class="ac-plan dest"><h3>Premium mensual <span class="ac-chip ok">Academy</span></h3><div class="precio">${fmtUSD(m.usd)}<small>30 días · o ${fmtUC(m.monedas)} UC</small></div>
+        ${m ? `<article class="ac-plan dest"><h3>Premium mensual <span class="ac-chip ok">Academy</span></h3><div class="precio">${fmtUSD(m.usd)}<small>30 días · o ${fmtUC(m.monedas)} Lurs</small></div>
           <ul><li>${ico('ok')}Todos los cursos de Academy</li><li>${ico('ok')}Los cursos nuevos que salgan mientras dure</li><li>${ico('ok')}Todo lo demás de Premium</li></ul>
           <a class="ac-btn pri" href="./biblioteca.html?plan=1">${yaTiene ? 'Gestionar Premium' : 'Obtener Premium'}</a></article>` : ''}
-        ${a ? `<article class="ac-plan"><h3>Premium anual <span class="ac-chip ok">Academy</span></h3><div class="precio">${fmtUSD(a.usd)}<small>365 días · o ${fmtUC(a.monedas)} UC</small></div>
+        ${a ? `<article class="ac-plan"><h3>Premium anual <span class="ac-chip ok">Academy</span></h3><div class="precio">${fmtUSD(a.usd)}<small>365 días · o ${fmtUC(a.monedas)} Lurs</small></div>
           <ul><li>${ico('ok')}Academy completo todo el año</li><li>${ico('ok')}El mejor precio por día</li><li>${ico('ok')}Todo lo demás de Premium</li></ul>
           <a class="ac-btn" href="./biblioteca.html?plan=1">Ver plan anual</a></article>` : ''}
       </div>
@@ -294,9 +294,9 @@
       panel = `<div class="estado">${ico(ac.tipo === 'adquirido' ? 'okc' : 'estrella')}<div><b>${ac.tipo === 'adquirido' ? 'Curso adquirido' : ac.tipo === 'business' ? 'Incluido en tu plan Business' : 'Incluido en tu Premium'}</b><div class="nota">${ac.tipo === 'adquirido' ? 'Acceso permanente con todas las actualizaciones' : ac.hasta ? `Hasta el ${fecha(ac.hasta)}. Tu progreso se conserva aunque venza.` : 'Mientras tu espacio mantenga el plan. Tu progreso se conserva.'}</div></div></div>
         ${pr ? `<div><div class="ac-barra" style="--c:${esc(c.identidad.color)}"><i style="--p:${pr.pct}%"></i></div><div class="nota" style="margin-top:6px">${pr.completadas} de ${pr.total} sesiones · ${pr.pct} %</div></div>` : ''}
         ${sig ? `<a class="ac-btn pri" href="${urlSig}" data-nav>${ico('play')} ${pr?.completadas ? 'Continuar' : 'Empezar'}: ${esc(sig.titulo.slice(0, 34))}</a>` : '<span class="ac-chip ok">¡Completaste todas las sesiones!</span>'}
-        ${ac.tipo === 'premium' || ac.tipo === 'business' ? `<hr><div class="nota">¿Lo quieres para siempre? Cómpralo por <b>${fmtUC(ac.precioUC)} UC</b> y no dependerá de ningún plan.</div><button class="ac-btn sm" type="button" data-comprar>Comprar para siempre</button>` : ''}`;
+        ${ac.tipo === 'premium' || ac.tipo === 'business' ? `<hr><div class="nota">¿Lo quieres para siempre? Cómpralo por <b>${fmtUC(ac.precioUC)} Lurs</b> y no dependerá de ningún plan.</div><button class="ac-btn sm" type="button" data-comprar>Comprar para siempre</button>` : ''}`;
     } else {
-      panel = `<div class="precio">${fmtUC(ac.precioUC)} UC<small>acceso permanente</small></div>
+      panel = `<div class="precio">${fmtUC(ac.precioUC)} Lurs<small>acceso permanente</small></div>
         ${ac.estadoAdquisicion === 'suspendida' ? `<div class="ac-fb mal">Tu acceso a este curso está en revisión. Escríbenos desde «Reportar un problema».</div>` : ''}
         ${gratisPrimera ? `<a class="ac-btn${ac.sesion ? '' : ' pri'}" href="?c=${encodeURIComponent(c.slug)}&s=${encodeURIComponent((pr && sig && !sig.bloqueada ? sig : gratisPrimera).clave)}" data-nav>${ico('play')} ${pr?.completadas ? 'Seguir con lo gratis' : `Probar gratis (${c.gratis} sesiones)`}</a>` : ''}
         ${ac.sesion ? `<button class="ac-btn pri" type="button" data-comprar>Desbloquear el curso</button>` : `<a class="ac-btn pri" href="${loginURL()}">Entrar para desbloquear</a>`}
@@ -344,9 +344,9 @@
     const k = clave();
     const d = dialogo(`<h2>Desbloquear «${esc(c.titulo)}»</h2>
       <p class="ac-muted">Pago único. El curso es tuyo para siempre, con todas sus actualizaciones, aunque no tengas Premium.</p>
-      <div class="resumen"><span>Precio</span><b>${fmtUC(precio)} UC</b>${saldo != null ? `<span>Tu saldo</span><b>${fmtUC(saldo)} UC</b><span>Después</span><b>${alcanza ? fmtUC(saldo - precio) : '—'} UC</b>` : ''}</div>
-      ${alcanza ? '' : `<div class="ac-fb mal">Te faltan ${fmtUC(precio - saldo)} UpCoins.</div>`}
-      <div class="acciones"><button class="ac-btn" type="button" data-cerrar>Cancelar</button>${alcanza ? `<button class="ac-btn pri" type="button" data-si>Pagar ${fmtUC(precio)} UC</button>` : `<a class="ac-btn pri" href="./biblioteca.html?tab=economia">Recargar UpCoins</a>`}</div>`);
+      <div class="resumen"><span>Precio</span><b>${fmtUC(precio)} Lurs</b>${saldo != null ? `<span>Tu saldo</span><b>${fmtUC(saldo)} Lurs</b><span>Después</span><b>${alcanza ? fmtUC(saldo - precio) : '—'} Lurs</b>` : ''}</div>
+      ${alcanza ? '' : `<div class="ac-fb mal">Te faltan ${fmtUC(precio - saldo)} Lurs.</div>`}
+      <div class="acciones"><button class="ac-btn" type="button" data-cerrar>Cancelar</button>${alcanza ? `<button class="ac-btn pri" type="button" data-si>Pagar ${fmtUC(precio)} Lurs</button>` : `<a class="ac-btn pri" href="./biblioteca.html?tab=economia">Recargar Lurs</a>`}</div>`);
     const si = d.querySelector('[data-si]');
     if (si) si.onclick = async () => {
       si.disabled = true; si.textContent = 'Procesando…';

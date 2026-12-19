@@ -47,9 +47,9 @@ La música (*Toxic Love*, libre de derechos, 123 BPM) tiene 30 s de ambiente y s
 | 0:30.3 | — | **Caída**: estallido de luz y vuelo sobre la ciudad de neón, que late con el bombo |
 | 0:37.6 | «Explora, crea, publica» | Tres paneles, uno por palabra; un haz de luz sube al cielo en «publica» |
 | 0:43.0 | «La decisión es tuya» | Tres caminos de luz (JUGAR, CREAR, GANAR); se elige uno y corremos por él |
-| 0:47.8 | «Un mundo lleno de posibilidades» | Carrusel de tarjetas: juegos, apps, mods, en vivo, videos, Nexus IA, UpCoins… |
+| 0:47.8 | «Un mundo lleno de posibilidades» | Carrusel de tarjetas: juegos, apps, mods, en vivo, videos, Nexus IA, Lurs… |
 | 0:52.6 | «Crea tu comunidad» | Constelación de personas conectándose; +1.280 miembros |
-| 0:56.3 | «Obtén tu primera monetización y empieza a crear tu comunidad» | Monedas UC cayendo en espiral a una plataforma; la red la rodea |
+| 0:56.3 | «Obtén tu primera monetización y empieza a crear tu comunidad» | Monedas Lurs cayendo en espiral a una plataforma; la red la rodea |
 | 1:00.4 | — | Ascenso vertical sobre la ciudad |
 | 1:04.5 | «Esto es Lurveta» | Las luces convergen al centro y el logo estalla en el golpe; lurveta.com, botón ENTRAR |
 

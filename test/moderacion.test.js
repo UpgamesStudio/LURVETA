@@ -80,7 +80,7 @@ test('SEO ficha: capturas, videos, relacionados y perfil del creador (solo con d
 test('promoción de lives: rendimiento decreciente (no se compra el primer puesto)', () => {
     assert.strictEqual(L.puntosPromo(0), 0);
     assert.ok(Math.abs(L.puntosPromo(30) - 12) < 0.01);
-    assert.ok(L.puntosPromo(300) < 4 * L.puntosPromo(30));          // 10× UC no da 10× puntos
+    assert.ok(L.puntosPromo(300) < 4 * L.puntosPromo(30));          // 10× Lurs no da 10× puntos
     assert.ok(L.puntosPromo(300) < 100 * 3);                        // 100 espectadores (×3) siempre ganan
 });
 

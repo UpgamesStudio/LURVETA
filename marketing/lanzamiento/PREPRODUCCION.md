@@ -17,7 +17,7 @@ desde lados distintos y se encuentran en un punto**, y uno de ellos sigue subien
 conserva ese gesto ascendente en su trazo blanco: la evolución ya está dibujada en la marca.
 
 **Color.** Casi negro con matiz verde (`#080C0B`), verde Lurveta como único acento, blanco roto y grises
-fríos. Dorado (`#F4C451`) reservado a UpCoins y Premium. Nada de morados ni azules decorativos.
+fríos. Dorado (`#F4C451`) reservado a Lurs y Premium. Nada de morados ni azules decorativos.
 
 **Tipografía.** Inter en toda la interfaz (rediseño de noviembre de 2026); Inter Display Black para el logo.
 
@@ -55,7 +55,7 @@ Lurveta», «Tu visita apoya al creador»).
 | Transmisiones en vivo con chat y regalos | `live.html`, `rutas/live.js` (hoy no hay ninguna en curso) | Cabecera de En vivo |
 | Blogs con dirección propia (`/b/<dirección>`) | `blog.html`, `rutas/blogs.js` | Editor de blogs |
 | Monetización por publicidad en la página de descarga | Página puente: «Tu visita apoya al creador» | Página puente |
-| UpCoins (regalos, apoyos, extras) y retiro como dinero | `modulos/upcoins.js`, `modulos/retiros.js` | Página puente / texto |
+| Lurs (regalos, apoyos, extras) y retiro como dinero | `modulos/upcoins.js`, `modulos/retiros.js` | Página puente / texto |
 | Premium: sin anuncios ni esperas, NEXUS ilimitado, desde US$4.99 | Página puente | Página puente |
 | Lurveta Studio: modelado 3D en el navegador y el celular | `/studio/`, APK | Studio |
 | Juego de carreras (Lurveta RACING) | `/games/monoplaza/` | Pista |
@@ -115,7 +115,7 @@ menos texto, más imagen). Todo el texto en pantalla es breve y está verificado
 | 0:16–0:28 | II · Descubre | «Para quienes juegan» · JUEGOS · MODS · APPS · HERRAMIENTAS · «Gratis. Sin registro para descargar.» | Portada real; categorías al ritmo; búsqueda real con Nexus; ficha de LURVETA RACING. |
 | 0:28–0:38 | II · Publica | «Para quienes desarrollan» · «Publica tu proyecto.» · «Modela en 3D desde el celular.» · «Tu página. Tu comunidad.» | Selector de publicar real; Studio y la pista de carreras; perfil de un creador. |
 | 0:38–0:48 | II · Comparte | «Para quienes crean contenido» · «En vivo.» · «Tu sitio web, hecho en Lurveta.» · «Videos, guías y reseñas.» | Sección En vivo; editor de blogs; categoría Video. |
-| 0:48–1:00 | II · Construye | «Para quienes van por más» · «Gana UpCoins con cada visita.» · «Premium. Sin anuncios ni esperas.» · «Nexus AI. Tu inteligencia dentro de Lurveta.» | Página puente; Premium; pantalla de Nexus AI. |
+| 0:48–1:00 | II · Construye | «Para quienes van por más» · «Gana Lurs con cada visita.» · «Premium. Sin anuncios ni esperas.» · «Nexus AI. Tu inteligencia dentro de Lurveta.» | Página puente; Premium; pantalla de Nexus AI. |
 | 1:00–1:03.5 | III | — | Todas las tomas se ordenan en la forma de la V y convergen al vértice. |
 | 1:03.5–1:04 | III | — | Silencio. |
 | 1:04 | III | — | **Golpe final:** la V se cierra; aparece el logotipo. |
@@ -191,7 +191,7 @@ Entrega: `lurveta-lanzamiento.mp4`, 1920×1080, 30 fps, 80 s, más todas las fue
   El 3D es en tiempo real (Three.js) y no un render con trazado de rayos; se compensa con iluminación
   cuidada, desenfoque de profundidad simulado y composición.
 - **Sin locución:** no hay voz disponible y la pieza no la necesita.
-- **Datos de cuenta:** el saldo de UpCoins y las conversaciones de Nexus dependen de cada usuario; no se
+- **Datos de cuenta:** el saldo de Lurs y las conversaciones de Nexus dependen de cada usuario; no se
   inventan. Se muestran las interfaces y los textos reales de la plataforma.
 - **Contenido de la comunidad:** algunas portadas del catálogo son arte de juegos comerciales que suben
   los usuarios; aparecen pequeñas y dentro de la interfaz, nunca como protagonistas del anuncio.

@@ -33,7 +33,7 @@ html[data-tema] #app-header #hdr-uc { order: 1; }
 html[data-tema] #app-header #notif-btn { order: 2; }
 html[data-tema] #app-header #hdr-entrar { order: 4; }
 
-/* Saldo: moneda dorada + cifra + «UpCoins» */
+/* Saldo: moneda dorada + cifra + «Lurs» */
 html[data-tema] #app-header .hdr-uc {
   display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 13px 0 5px; border-radius: 999px; cursor: pointer;
   background: linear-gradient(180deg, rgba(244, 196, 81, .17), rgba(244, 196, 81, .07)); border: 1px solid rgba(244, 196, 81, .42);

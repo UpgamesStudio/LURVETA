@@ -1,7 +1,7 @@
 /**
  * Comisión de la pasarela que paga el CLIENTE (F3, decisión del dueño): en regalos y apoyos el creador recibe el 90 %
- * del valor nominal de los UpCoins y Lurveta el 10 %; lo que cobran Mercado Pago o PayPal se suma al precio al pagar
- * con dinero los paquetes de UpCoins y los planes Business (los planes Premium conservan su precio).
+ * del valor nominal de los Lurs y Lurveta el 10 %; lo que cobran Mercado Pago o PayPal se suma al precio al pagar
+ * con dinero los paquetes de Lurs y los planes Business (los planes Premium conservan su precio).
  *
  * Por defecto, tarifas públicas estándar de Colombia: PayPal 5,40 % + US$0,30; Mercado Pago 3,29 % + COP 800
  * (≈ US$0,20) más el 19 % de IVA sobre la comisión. CONFÍRMALAS con la cuenta del dueño y ajústalas con RECARGO_*.

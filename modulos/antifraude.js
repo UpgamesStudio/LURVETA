@@ -1,16 +1,16 @@
 /**
- * Antifraude de UpCoins (F3, sustituye a la regla H23). Ver docs/f3-antifraude-uc.md.
+ * Antifraude de Lurs (F3, sustituye a la regla H23). Ver docs/f3-antifraude-uc.md.
  *
- * Riesgo: comprar UpCoins con una tarjeta robada o que luego se disputa, dárselos a una cuenta cómplice
+ * Riesgo: comprar Lurs con una tarjeta robada o que luego se disputa, dárselos a una cuenta cómplice
  * (regalos, apoyos, Super Chat, accesos) y retirarlos como dinero antes de que llegue el contracargo.
  *
- *   1. Maduración: la parte de un abono pagada con UC COMPRADOS queda retenida hasta 120 días después de la
- *      última compra de dinero del pagador (o desde hoy si no hay compra registrada). Lo pagado con UC ganados
+ *   1. Maduración: la parte de un abono pagada con Lurs COMPRADOS queda retenida hasta 120 días después de la
+ *      última compra de dinero del pagador (o desde hoy si no hay compra registrada). Lo pagado con Lurs ganados
  *      conserva la retención normal (LIVE_RETENCION_DIAS).
  *   2. Revisión humana (sin fecha de liberación hasta que un admin la apruebe): cuentas vinculadas (comparten
- *      IP o correo de cobro), más de 2.500 UC comprados al día de un mismo pagador a un mismo creador, o
+ *      IP o correo de cobro), más de 2.500 Lurs comprados al día de un mismo pagador a un mismo creador, o
  *      pagador con menos de 7 días.
- *   3. Retiros: se marcan para revisión si más del 50 % de lo liberado en la ventana viene de UC comprados por
+ *   3. Retiros: se marcan para revisión si más del 50 % de lo liberado en la ventana viene de Lurs comprados por
  *      1–2 pagadores o por cuentas de menos de 30 días. Mientras haya una incidencia de reversión abierta
  *      (abono ya liberado que se revirtió), no se puede retirar.
  *
@@ -46,7 +46,7 @@ function vinculadas(a, b) {
 
 /**
  * Decide la retención de un abono nuevo a un creador. Devuelve null si no aplica (bandera apagada, sin
- * creador o sin UC comprados en el pago) o { liberarEn, antifraude } para guardar en el registro.
+ * creador o sin Lurs comprados en el pago) o { liberarEn, antifraude } para guardar en el registro.
  */
 async function evaluarAbono(tx, { Usuario, LiveTx, env = process.env, ahora = Date.now() }) {
     const compradas = Number(tx?.pagoUc?.compradas || 0);
@@ -72,8 +72,8 @@ async function evaluarAbono(tx, { Usuario, LiveTx, env = process.env, ahora = Da
 
 /**
  * Señales de un retiro. Mira lo liberado al creador en la ventana de maduración y estima qué parte vino de
- * UC comprados (proporción comprados/total de cada pago). null si no hay nada que revisar.
- * shortcut: ventana fija (maduración + 60 días) en vez de seguir cada UC hasta su retiro; basta para marcar casos a revisar.
+ * Lurs comprados (proporción comprados/total de cada pago). null si no hay nada que revisar.
+ * shortcut: ventana fija (maduración + 60 días) en vez de seguir cada Lurs hasta su retiro; basta para marcar casos a revisar.
  */
 async function evaluarRetiro(usuario, { Usuario, LiveTx, env = process.env, ahora = Date.now() }) {
     if (!activo(env)) return null;

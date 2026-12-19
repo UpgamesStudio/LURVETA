@@ -153,8 +153,8 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
             const u = await Usuario.findOne({usuario:'recibo-mixto'}).lean();
             assert.strictEqual(u.monedas,150); assert.strictEqual(Math.round(u.saldo*100)/100,12);
         });
-        await test('saldo mixto: primero UpCoins comprados y luego ganados; el reembolso devuelve cada parte a su sitio', async () => {
-            await Usuario.create({ usuario: 'u2', monedas: 150, saldo: 12 });   // 150 UC + US$12 (600 UC ganados)
+        await test('saldo mixto: primero Lurs comprados y luego ganados; el reembolso devuelve cada parte a su sitio', async () => {
+            await Usuario.create({ usuario: 'u2', monedas: 150, saldo: 12 });   // 150 Lurs + US$12 (600 Lurs ganados)
             const r = await compras.comprar({ usuario: 'u2', curso, clave: 'k-u2-123' });
             assert.strictEqual(r.estado, 'adquirido');
             assert.deepStrictEqual({ ...r.adquisicion.cobro }, { deCompradas: 150, deGanadas: 500 });
@@ -191,7 +191,7 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
             assert.strictEqual((await compras.comprar({ usuario: 'u4', curso, clave: 'k-u4-12345' })).estado, 'adquirido');
             assert.strictEqual((await Usuario.findOne({ usuario: 'u4' }).lean()).monedas, 50);
         });
-        await test('contracargo de un paquete de UpCoins → los cursos pagados con UpCoins comprados quedan suspendidos', async () => {
+        await test('contracargo de un paquete de Lurs → los cursos pagados con Lurs comprados quedan suspendidos', async () => {
             const n = await compras.alRevertirCompra({ tipo: 'compra', usuario: 'u4', captureId: 'PP-1' });
             assert.strictEqual(n, 1);
             assert.strictEqual((await M.Adquisicion.findOne({ usuario: 'u4' }).lean()).estado, 'suspendida');

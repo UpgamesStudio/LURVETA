@@ -159,7 +159,7 @@ function calcularPyG({ ventas = [], anuncios = {}, blogs = {}, costos = [], cfg 
             ing.ventasUsd += f.usd || 0; ing.ventasN += f.n || 0;
             const p = (ing.porProducto[f.producto] ||= { n: 0, usd: 0 }); p.n += f.n || 0; p.usd += f.usd || 0;
         }
-        creadoresVentas += f.creador || 0;   // también los regalos con UpCoins: esos UC se vendieron antes con dinero
+        creadoresVentas += f.creador || 0;   // también los regalos con Lurs: esos Lurs se vendieron antes con dinero
     }
     ing.anunciosVistos = (anuncios.vistos || 0) + (blogs.vistos || 0);
     ing.publicidadEstimadaUsd = ing.anunciosVistos / 1000 * (cfg.cpmBrutoUsd || 0);

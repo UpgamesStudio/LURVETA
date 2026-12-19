@@ -193,7 +193,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
             salud.tokens.entrada += j.usage?.prompt_tokens || 0; salud.tokens.salida += j.usage?.completion_tokens || 0;
             salud.cupo = { modelo: model, tokensMin: +r.headers.get('x-ratelimit-limit-tokens') || null, tokensRestantes: +r.headers.get('x-ratelimit-remaining-tokens') || null, usados: j.usage?.total_tokens || null };
             tiempos.push(salud.ms); if (tiempos.length > 200) tiempos.shift();
-            return { mensaje: { ...mensaje, content: contenido }, modelo: model, tokens: j.usage?.total_tokens || 0 };
+            return { mensaje: { ...mensaje, content: contenido }, modelo: model, tokens: j.usage?.total_tokens || 0, uso: { entrada: j.usage?.prompt_tokens || 0, salida: j.usage?.completion_tokens || 0 } };
         } catch (e) {
             // solo el tipo de error de red (ECONNRESET…): el mensaje puede llevar direcciones o datos de la petición
             fallo(e.name === 'AbortError' ? 'tiempo' : 'red', model, 0, e.name === 'AbortError' ? '' : codigoSeguro(JSON.stringify({ error: { code: String(e.cause?.code || e.name || '').toLowerCase() } })));

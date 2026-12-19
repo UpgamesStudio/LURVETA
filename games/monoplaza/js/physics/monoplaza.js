@@ -75,7 +75,7 @@ export class Monoplaza {
       new Rueda(2, -b, -COCHE.viaTras / 2, COCHE.radioTras, false),
       new Rueda(3, -b, COCHE.viaTras / 2, COCHE.radioTras, false),
     ];
-    // mejoras compradas con UpCoins (factores acotados, ver config.js)
+    // mejoras compradas con Lurs (factores acotados, ver config.js)
     this.ef = efectosMejoras(opciones.mejoras);
     this.ponerCompuesto(this.reglaje.compuesto);
     this.combustible = opciones.combustible ?? 40;

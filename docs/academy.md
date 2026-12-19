@@ -1,6 +1,6 @@
 # Lurveta Academy — arquitectura (fase 1: plataforma)
 
-Servicio integrado en Lurveta: misma cuenta, misma economía (UpCoins), mismo Premium, mismo NEXUS, mismo panel y mismas notificaciones. **El contenido académico todavía no existe**: los tres cursos de lanzamiento traen contenido de PRUEBA (`prueba: true`) que solo aparece fuera de producción.
+Servicio integrado en Lurveta: misma cuenta, misma economía (Lurs), mismo Premium, mismo NEXUS, mismo panel y mismas notificaciones. **El contenido académico todavía no existe**: los tres cursos de lanzamiento traen contenido de PRUEBA (`prueba: true`) que solo aparece fuera de producción.
 
 ## Probarlo en local
 
@@ -9,17 +9,17 @@ npm install
 npm run academy            # = node scripts/academy-local.js
 ```
 
-Arranca el servidor real (`index.js`) con MongoDB en memoria, crea cuentas, sube los archivos de prueba, importa y publica los tres cursos **por la API del panel** y compra Premium con UpCoins para dos cuentas. Contraseña de todas: `Academy2026!`
+Arranca el servidor real (`index.js`) con MongoDB en memoria, crea cuentas, sube los archivos de prueba, importa y publica los tres cursos **por la API del panel** y compra Premium con Lurs para dos cuentas. Contraseña de todas: `Academy2026!`
 
 | Cuenta | Para probar |
 |---|---|
-| `estudiante` | 2.000 UC: compra de cursos (650 UC) |
-| `sinsaldo` | 100 UC: saldo insuficiente |
+| `estudiante` | 2.000 Lurs: compra de cursos (650 Lurs) |
+| `sinsaldo` | 100 Lurs: saldo insuficiente |
 | `semanal` | Premium semanal: **no** incluye Academy |
 | `mensual` / `anual` | Premium mensual / anual: Academy completo |
 | `admin` | dueño del panel → `/admin/?api=http://localhost:10090` → Plataforma → Academy |
 
-Sin dinero real: todo se paga con UpCoins de prueba en una base local. Con `MONGODB_URI=mongodb://127.0.0.1/academy-dev` los datos persisten entre arranques. Con `GROQ_API_KEY` el tutor NEXUS responde de verdad.
+Sin dinero real: todo se paga con Lurs de prueba en una base local. Con `MONGODB_URI=mongodb://127.0.0.1/academy-dev` los datos persisten entre arranques. Con `GROQ_API_KEY` el tutor NEXUS responde de verdad.
 
 ## Mapa
 
@@ -55,7 +55,7 @@ La sesión ya no es una página larga: se muestra **un turno a la vez** (intro �
 | `public/academy/aprender.js` | Reproductor por turnos: barra de progreso, ← →, deslizar en móvil, transiciones, guardado y recuperación del turno exacto, celebraciones, XP |
 | `public/academy/traza.js` + `ejecutor.js` (`trazar`) | Ejecución **paso a paso** del código real en el worker aislado (`sys.settrace`, tope 400 pasos): línea actual, pila de llamadas, variables que cambian, salida y explicación en texto. Predicción opcional del estudiante. Solo Python |
 | `public/academy/turnos.css` | Estilos de turnos, traza, gamificación y nuevas acciones de escena; sin movimiento con `prefers-reduced-motion` |
-| `modulos/academy/logros.js` | XP, nivel, racha, objetivo diario y logros **derivados del progreso real**. Los XP no son UpCoins ni tienen valor económico |
+| `modulos/academy/logros.js` | XP, nivel, racha, objetivo diario y logros **derivados del progreso real**. Los XP no son Lurs ni tienen valor económico |
 | `modulos/academy/analitica.js` | Academy Analytics + Nexus Analytics (solo lectura; muestra mínima n ≥ 10 para recomendar) |
 
 - **Nuevas acciones de escena** (opcionales, compatibles): `memoria` (valores), `pila` (nodos), `estructura` (nodos + `lineas` resaltadas), `flujo` (nodos + `lineas` = activo), `esperar` (pausa hasta que el estudiante continúa). El reproductor también avanza por pasos (`,` y `.`).
@@ -71,19 +71,19 @@ La sesión ya no es una página larga: se muestra **un turno a la vez** (intro �
   - *Retención y pérdida*: solo aperturas de hace más de 3 días. *Estancamiento*: turno más avanzado (`turnoMax`) de quien no completó la sesión; turnos de otra versión se cuentan aparte.
   - *Dificultad*: ejercicios con la cohorte madura; preguntas con acierto **a la primera** y acierto final. *NEXUS*: personas distintas que consultaron (las consultas totales, aparte). *Tiempo*: mediana.
   - Nexus Analytics solo recomienda con n ≥ 10 estudiantes y lo indica.
-- **Gamificación**: XP y logros derivados del progreso; los XP no son UpCoins. Las rachas usan la zona horaria guardada del estudiante; el navegador no puede elegir el día.
+- **Gamificación**: XP y logros derivados del progreso; los XP no son Lurs. Las rachas usan la zona horaria guardada del estudiante; el navegador no puede elegir el día.
 - **Trazador**: `reprlib` (nunca convierte objetos enormes a texto), variables solo en los 6 marcos superiores, 400 pasos como máximo, resultado ≤ 1,5 MB; el tope es `BaseException`, así que un `except Exception` del estudiante no lo desactiva.
 - Pruebas: `node test/academyTurnos.test.js` (puras) y 4 escenarios nuevos en `test/academy.test.js`; `test/real/academy.js` recorre los turnos en Chromium.
 
 ## Economía
 
-- **Curso: 650 UC exactos**, acceso permanente, actualizaciones incluidas, independiente de Premium.
-- Cobro: primero UpCoins comprados, luego ganados (`upcoins.cobrar`). Con un retiro pendiente, lo ganado no se gasta.
+- **Curso: 650 Lurs exactos**, acceso permanente, actualizaciones incluidas, independiente de Premium.
+- Cobro: primero Lurs comprados, luego ganados (`upcoins.cobrar`). Con un retiro pendiente, lo ganado no se gasta.
 - **Sin cobros dobles**: índice único (usuario, curso) + cobro con `ref` anotada en el usuario en la misma operación + `ref` única en `live_transacciones`.
 - **Recuperación**: si el proceso cae entre cobrar y activar, la tarea de cada minuto mira si la `ref` quedó cobrada: entrega o libera.
 - **Reembolso** (panel, permiso finanzas): devuelve cada parte a su sitio (comprados → `monedas`, ganados → `saldo`), quita el acceso, conserva el progreso. La recompra cobra una sola vez.
-- **Contracargo de un paquete de UpCoins**: los cursos pagados con UpCoins comprados pasan a «suspendida» (revisión en el panel). No se borra nada.
-- **Premium** (`rutas/tienda.js`): semanal US$1,99 / 100 UC (sin Academy) · mensual US$9,99 / 500 UC · anual US$59,99 / 3.000 UC. Mensual y anual suman sus días a `academyHasta` (no al vencimiento de Premium): un semanal, antes o después, alarga Premium pero no Academy. `modulos/vigenciasPremium.js` repite la misma regla al revertir un pago. Recompensas sin cambios (25 / 100 / 1.250 UC de regalo). Un pago iniciado con el catálogo anterior (US$4,99 / US$39,99) y aprobado después entrega los días pagados **sin** Academy (`planAcademy: false`).
+- **Contracargo de un paquete de Lurs**: los cursos pagados con Lurs comprados pasan a «suspendida» (revisión en el panel). No se borra nada.
+- **Premium** (`rutas/tienda.js`): semanal US$1,99 / 100 Lurs (sin Academy) · mensual US$9,99 / 500 Lurs · anual US$59,99 / 3.000 UC. Mensual y anual suman sus días a `academyHasta` (no al vencimiento de Premium): un semanal, antes o después, alarga Premium pero no Academy. `modulos/vigenciasPremium.js` repite la misma regla al revertir un pago. Recompensas sin cambios (25 / 100 / 1.250 Lurs de regalo). Un pago iniciado con el catálogo anterior (US$4,99 / US$39,99) y aprobado después entrega los días pagados **sin** Academy (`planAcademy: false`).
 - **Business** (`modulos/businessEquipos.js` → `academyDe`): un espacio activo cuyo plan vigente tiene la función `academy` abre los cursos al propietario y a los miembros activos (permiso `academy.usar`). Solo cuenta una suscripción asignada por Lurveta o con precio; nunca el plan base ni un plan gratuito al que se suscribe el propietario. `rutas/academy.js` lo comprueba en cada petición y, si falla, deniega.
 
 ## Seguridad

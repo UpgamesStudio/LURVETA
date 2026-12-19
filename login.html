@@ -907,7 +907,7 @@ de gente como tú.</h1>
         // ?registro=1 (desde "Crear cuenta gratis" en la biblioteca): abrir directo en modo registro
         if ((new URLSearchParams(location.search).get('registro') === '1' || new URLSearchParams(location.search).get('ref')) && isLoginMode) els.toggle.onclick(new Event('click'));
         // Llegó invitado: se le cuenta qué gana
-        try { const r = JSON.parse(localStorage.getItem('ug_ref') || 'null'); if (r && Date.now() - r.t < 30 * 864e5) setTimeout(() => showMsg(`🎁 @${String(r.c).replace(/[<>&"']/g, '')} te invitó: crea tu cuenta y verifica tu email para recibir UpCoins de bienvenida`, '#5BF0A8'), 600); } catch (_) {}
+        try { const r = JSON.parse(localStorage.getItem('ug_ref') || 'null'); if (r && Date.now() - r.t < 30 * 864e5) setTimeout(() => showMsg(`🎁 @${String(r.c).replace(/[<>&"']/g, '')} te invitó: crea tu cuenta y verifica tu email para recibir Lurs de bienvenida`, '#5BF0A8'), 600); } catch (_) {}
 
         // Mostrar tutorial automáticamente la primera vez
         window.addEventListener("load", () => {

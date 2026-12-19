@@ -47,11 +47,11 @@ const SENALES = [
     ['premium', /\bque incluye\b|\bcuanto (cuesta|vale)\b|\bbeneficios\b/, 1],
 
     ['retiros', /\b(retir(o|ar|arlo|arlos|os)|cobrar|sacar (mi |el )?(dinero|plata|saldo)|paypal|mercado pago)\b/, 6],
-    ['mi_cuenta', /\b(cuanto|cuanta)\s+(dinero|plata|saldo|upcoins?|uc|llevo|tengo|he ganado|gane)\b/, 7],
-    ['mi_cuenta', /\bmi (saldo|dinero|cuenta|plata)\b|\bmis (upcoins|ganancias|monedas)\b/, 6],
+    ['mi_cuenta', /\b(cuanto|cuanta)\s+(dinero|plata|saldo|upcoins?|lurs?|uc|llevo|tengo|he ganado|gane)\b/, 7],
+    ['mi_cuenta', /\bmi (saldo|dinero|cuenta|plata)\b|\bmis (upcoins|lurs|ganancias|monedas)\b/, 6],
     ['mis_publicaciones', /\bmis (publicaciones|mods|aportes|juegos|videos|apps)\b|\bcomo van mis\b|\b(por que|porque) (rechazaron|me rechazaron)\b/, 7],
-    ['economia', /\b(upcoins?|uc|monedas?|gan(o|ar|e|as|amos) (dinero|plata)|monetiz|ganancias?|cpm|visualizaciones de publicidad|cuanto pagan?)\b/, 4],
-    ['pagos', /\b(recargar?|comprar (upcoins|monedas)|pagar con|tarjeta|metodos? de pago|reembolso|retracto)\b/, 5],
+    ['economia', /\b(upcoins?|lurs?|uc|monedas?|gan(o|ar|e|as|amos) (dinero|plata)|monetiz|ganancias?|cpm|visualizaciones de publicidad|cuanto pagan?)\b/, 4],
+    ['pagos', /\b(recargar?|comprar (upcoins|lurs|monedas)|pagar con|tarjeta|metodos? de pago|reembolso|retracto)\b/, 5],
 
     ['publicar', /\bcomo (publico|subo|publicar|subir|comparto)\b|\b(publicar|subir) (una?|mi|el|la)\b/, 7],
     ['publicar', /\b(publicar|publicacion|subir)\b.*\b(aplicacion|app|juego|mod|video|software|enlace|link)\b/, 4],

@@ -34,9 +34,9 @@ test('explica el juego y los motivos', () => {
     assert.strictEqual(r.juego, 'Silent Hill');
     assert.ok(r.motivos.length >= 1 && r.motivos.every(m => typeof m === 'string'));
 });
-test('el aviso al creador dice que sigue visible y sin UpCoins', () => {
+test('el aviso al creador dice que sigue visible y sin Lurs', () => {
     const m = S.mensajeCreador('Silencio Hill 2', 'Silent Hill');
-    assert.ok(/sigue visible/.test(m) && /no generará UpCoins/.test(m));
+    assert.ok(/sigue visible/.test(m) && /no generará Lurs/.test(m));
 });
 
 console.log(`\nsospecha: ${passed} pruebas OK`);

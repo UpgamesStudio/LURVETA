@@ -18,7 +18,7 @@ const L = require('../modulos/live');
 const UC = require('../modulos/upcoins');
 
 const PRECIO_USD     = 1.00;
-const PRECIO_MONEDAS = Math.round(PRECIO_USD / L.MONEDA_USD);   // 50 UpCoins
+const PRECIO_MONEDAS = Math.round(PRECIO_USD / L.MONEDA_USD);   // 50 Lurs
 const REPARTO        = require('../modulos/reparto');
 const PARTE_CREADOR  = REPARTO.ACCESO_CREADOR;   // 25 %
 
@@ -43,7 +43,7 @@ function registrar(app, { verificarToken, Juego, Usuario, LiveTx, logger }) {
     }
 
     // Abona al creador su parte (retenida) y le suma la descarga. H23: con tarjeta o con el fondo del pase no hay
-    // UpCoins ganados de por medio → con la política activa llega como UpCoins no retirables
+    // Lurs ganados de por medio → con la política activa llega como Lurs no retirables
     async function abonarCreador(juego, tx) {
         await UC.ledger.conciliar(Usuario, LiveTx, tx);
         Juego.updateOne({ _id: juego._id }, { $inc: { descargasEfectivas: 1 } }).catch(() => {});

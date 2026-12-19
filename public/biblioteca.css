@@ -4739,7 +4739,7 @@ button.pf2-stat { cursor: pointer; }
 .pf2-destacar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,204,77,.3);background:rgba(255,204,77,.06);font-size:.8rem;color:#e9e2c8}
 .pf2-destacar .pf2-btn{flex:0 0 auto}
 
-/* Contador de UpCoins compacto en móvil (la cabecera no debe desbordar) */
+/* Contador de Lurs compacto en móvil (la cabecera no debe desbordar) */
 @media (max-width: 480px) {
   #hdr-uc { height: 34px !important; padding: 0 8px !important; gap: 3px !important; font-size: .76rem !important; }
   .hdr-actions { gap: 4px; }

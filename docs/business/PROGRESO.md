@@ -97,7 +97,7 @@ Necesitan rebase por parte de su autor; esta rama no los modifica.
   Shield Cloud (siempre «no disponible»).
 - Suscripción por espacio: suscribir (planes sin precio; los de pago, con Mercado Pago), cancelar renovación, reanudar, vencimientos
   (`procesarVencimientos`), asignación/revocación por Lurveta, historial de movimientos.
-- **Cobros con Mercado Pago** (mismo motor que Premium y UpCoins, `rutas/tienda.js`): producto
+- **Cobros con Mercado Pago** (mismo motor que Premium y Lurs, `rutas/tienda.js`): producto
   `business:<espacio>:<plan>`. Solo el propietario (`plan.gestionar`) paga; el precio sale del plan activo en USD
   configurado en el panel admin (`P.cotizar`, `GET /tienda/cotizar`) y viaja fijado en la referencia del pago. La
   aprobación (respuesta directa o webhook firmado) aplica el pago una sola vez (`LiveTx` tipo `business` + `pagos.ref`
@@ -212,7 +212,7 @@ Capturas: `docs/business/d1/10…14-*.jpg`. Pruebas: `test/real/business.js` (ha
 | Tema | Bloqueo |
 |---|---|
 | Selector en el registro (`login.html`) | Rebase de #51/#59/#60 (los tres tocan el login) |
-| Precios y cobro de planes Business | Decisión del propietario: precios, moneda (dinero/UpCoins), por espacio o por persona; después, conectar proveedor y encender `BUSINESS_BILLING_ENABLED` |
+| Precios y cobro de planes Business | Decisión del propietario: precios, moneda (dinero/Lurs), por espacio o por persona; después, conectar proveedor y encender `BUSINESS_BILLING_ENABLED` |
 | Límites del plan base (10 miembros, 10 equipos, 100 proyectos) | Confirmación del propietario (hoy son topes técnicos; editables desde el panel admin) |
 | Invitar por correo a personas sin cuenta | No se hizo a propósito: una sola identidad Lurveta; requiere decisión de producto |
 | Shield Core: H01 (sesión web en `localStorage`) | Cookie HttpOnly por defecto (`SHIELD_SESION_WEB=bearer` vuelve atrás). Falta verificarla en producción (`docs/shield/fase-d-ronda2.md`) |

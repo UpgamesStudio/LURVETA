@@ -1,5 +1,5 @@
 /**
- * Lurveta Academy · compra de cursos con UpCoins (650 UC, acceso permanente).
+ * Lurveta Academy · compra de cursos con Lurs (650 Lurs, acceso permanente).
  *
  * Garantías (sin transacciones de Mongo, igual que el resto de la economía de Lurveta):
  *   1. Reserva: la adquisición nace «pendiente» con índice único (usuario, curso). Dos compras
@@ -122,7 +122,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
             const fin = await completar({ ...adq, cobro }, cobro);
             if (fin?.estado !== 'activa' || fin.ref !== ref) throw new Error('no se pudo activar');
             const yo = await Usuario.findOne({ usuario }).select('monedas saldo solicitudPagoPendiente').lean();
-            logger.info?.(`[academy] @${usuario} compró «${curso.p.titulo}» por ${PRECIO_UC} UC`);
+            logger.info?.(`[academy] @${usuario} compró «${curso.p.titulo}» por ${PRECIO_UC} Lurs`);
             avisar(usuario, 'Academy', `🎓 Ya tienes «${curso.p.titulo}» para siempre, con todas sus actualizaciones. ¡A aprender!`);
             return { estado: 'adquirido', adquisicion: fin, upcoins: UC.saldoUC(yo || {}) };
         } catch (e) {
@@ -155,7 +155,7 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
         const fin = await Adquisicion.findOneAndUpdate({ _id: adq._id, ref: adq.ref, estado: 'reembolsoPendiente' },
             { $set: { estado: 'reembolsada' }, $push: { cambios: { estado: 'reembolsada', por: adq.por, nota: adq.nota, fecha: new Date() } } }, { returnDocument: 'after' }).lean();
         if (fin) {
-            avisar(adq.usuario, 'Academy', `↩️ Te devolvimos ${adq.uc} UpCoins del curso «${adq.cursoSlug}». Tu progreso se conserva.`);
+            avisar(adq.usuario, 'Academy', `↩️ Te devolvimos ${adq.uc} Lurs del curso «${adq.cursoSlug}». Tu progreso se conserva.`);
             logger.info?.(`[academy] reembolso ${adq.ref} completado`);
         }
         return fin || Adquisicion.findById(adq._id).lean();
@@ -185,13 +185,13 @@ function crear({ M, Usuario, LiveTx, logger = console, avisar = () => {} }) {
     }
 
     /**
-     * Contracargo o reembolso de un paquete de UpCoins (rutas/tienda.js → revertir): los cursos pagados
-     * con UpCoins comprados quedan suspendidos hasta que el equipo lo revise. Nada se borra.
+     * Contracargo o reembolso de un paquete de Lurs (rutas/tienda.js → revertir): los cursos pagados
+     * con Lurs comprados quedan suspendidos hasta que el equipo lo revise. Nada se borra.
      */
     async function alRevertirCompra(tx) {
         if (!tx?.usuario || tx.tipo !== 'compra') return 0;
         const r = await Adquisicion.updateMany({ usuario: tx.usuario, estado: 'activa', origen: 'compra', 'cobro.deCompradas': { $gt: 0 } },
-            { $set: { estado: 'suspendida', nota: 'Contracargo de UpCoins: pendiente de revisión', por: 'sistema' }, $push: { cambios: { estado: 'suspendida', por: 'sistema', nota: `contracargo ${tx.captureId || ''}`, fecha: new Date() } } });
+            { $set: { estado: 'suspendida', nota: 'Contracargo de Lurs: pendiente de revisión', por: 'sistema' }, $push: { cambios: { estado: 'suspendida', por: 'sistema', nota: `contracargo ${tx.captureId || ''}`, fecha: new Date() } } });
         if (r.modifiedCount) logger.warn?.(`[academy] ${r.modifiedCount} curso(s) de @${tx.usuario} suspendidos por contracargo`);
         return r.modifiedCount;
     }

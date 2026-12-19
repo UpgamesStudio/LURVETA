@@ -353,7 +353,7 @@
   // ── Piezas compartidas por Inicio y Planes ──
   const barraUso = (n, uso, lim) => h('div', { class: 'lvp-uso' }, h('div', { class: 'lvp-uso-cab' }, h('span', null, n), h('b', null, `${nf.format(uso)} de ${nf.format(lim)}`)),
     h('div', { class: 'lvp-uso-barra', role: 'progressbar', 'aria-label': n, 'aria-valuemin': '0', 'aria-valuemax': String(lim), 'aria-valuenow': String(uso) }, h('span', { style: `--p:${lim ? Math.min(100, Math.round(uso / lim * 100)) : 100}%` })));
-  const precioTxt = p => p && p.precio ? `${p.precio.moneda === 'UC' ? nf.format(p.precio.importe) + ' UC' : usd.format(p.precio.importe)} / ${p.precio.periodo}` : 'Sin costo';
+  const precioTxt = p => p && p.precio ? `${p.precio.moneda === 'UC' ? nf.format(p.precio.importe) + ' Lurs' : usd.format(p.precio.importe)} / ${p.precio.periodo}` : 'Sin costo';
   const vigenciaTxt = s => s && s.origen === 'proveedor' ? `Pagado hasta el ${fecha(s.fin)} · sin renovación automática.`
     : s ? (s.estado === 'cancelada' ? `No se renovará. Vigente hasta el ${fecha(s.fin)}.` : s.fin ? `${s.renovacionAuto ? 'Se renueva' : 'Vence'} el ${fecha(s.fin)}.` : 'Sin vencimiento.') : 'Incluido con tu cuenta.';
   const itemActividad = a => h('li', null, h('b', null, a.actor ? '@' + a.actor : 'Alguien'), ' ', ACCIONES[a.accion] || a.accion, a.objetivo && a.objetivo.nombre ? ` «${a.objetivo.nombre}»` : '',
@@ -500,7 +500,7 @@
       problema: 'Llegar a la comunidad de Lurveta y cobrar por la publicidad que generan tus publicaciones.',
       para: 'Creadores y desarrolladores.',
       incluye: ['Publicar desde tu perfil profesional', 'Blogs y directos', 'Ganancias por publicidad verificada, en Economía › Creador'],
-      beneficios: ['Usar Business no cambia tu saldo, tus UpCoins ni tu Premium', 'Tus publicaciones alimentan Proyectos y Analítica'],
+      beneficios: ['Usar Business no cambia tu saldo, tus Lurs ni tu Premium', 'Tus publicaciones alimentan Proyectos y Analítica'],
       planes: () => 'Incluido con la cuenta profesional, sin costo.',
       empezar: 'Ve a tu perfil en Lurveta y pulsa Publicar.', href: [PERFIL, 'Abrir mi perfil en Lurveta'] },
     { id: 'academy', icono: 'academy', nombre: 'Academy para equipos', lema: 'Cursos de Lurveta Academy para los miembros del espacio.', estado: c => !c ? ['Según el plan', ''] : c.funciones.academy ? ['Incluida en tu plan', 'ok'] : ['No incluida en tu plan', ''],
@@ -891,8 +891,8 @@
         planes.length > 1 && h('div', { class: 'lvp-planes' }, planes.map(fichaPlan))),
       caja,
       tarjeta('Historial de pagos', historial),
-      tarjeta('Forma de pago y renovaciones', h('p', null, rp.d.cobros ? 'Los planes de pago se cobran con tarjeta (Mercado Pago) por periodos, sin renovación automática: tú decides cuándo sumar otro periodo. Tu saldo, tus UpCoins y tu Premium no cambian.'
-          : 'Los cobros Business están desactivados hasta que se aprueben las condiciones comerciales. Tu saldo, tus UpCoins, tu Premium y Academy no cambian.')));
+      tarjeta('Forma de pago y renovaciones', h('p', null, rp.d.cobros ? 'Los planes de pago se cobran con tarjeta (Mercado Pago) por periodos, sin renovación automática: tú decides cuándo sumar otro periodo. Tu saldo, tus Lurs y tu Premium no cambian.'
+          : 'Los cobros Business están desactivados hasta que se aprueben las condiciones comerciales. Tu saldo, tus Lurs, tu Premium y Academy no cambian.')));
     cargarHistorial();
   }
 
@@ -1001,7 +1001,7 @@
       const confirmar = h('input', { name: 'confirmar', autocomplete: 'off', 'aria-describedby': 'lvp-borrar-ayuda' });
       const errB = aviso('', 'error'); errB.hidden = true;
       const borrar = h('form', { class: 'lvp-form' },
-        h('p', { id: 'lvp-borrar-ayuda' }, 'Se eliminan el espacio, sus proyectos, equipos, miembros y su historial. Tus publicaciones, tu saldo, tus UpCoins y tu plan no cambian. Escribe ', h('b', null, ws.nombre), ' para confirmar.'),
+        h('p', { id: 'lvp-borrar-ayuda' }, 'Se eliminan el espacio, sus proyectos, equipos, miembros y su historial. Tus publicaciones, tu saldo, tus Lurs y tu plan no cambian. Escribe ', h('b', null, ws.nombre), ' para confirmar.'),
         h('label', null, 'Nombre del espacio', confirmar), errB,
         h('div', { class: 'lvp-acc' }, h('button', { type: 'submit', class: 'lvp-btn lvp-peligro' }, 'Eliminar espacio')));
       borrar.addEventListener('submit', async ev => {

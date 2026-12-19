@@ -18,7 +18,7 @@
     43.0   «La decisión es tuya»  → tres caminos
     47.8   «Un mundo lleno de posibilidades»  → anillo de tarjetas
     52.6   «Crea tu comunidad»  → red de personas
-    56.3   «Obtén tu primera monetización…»  → UpCoins
+    56.3   «Obtén tu primera monetización…»  → Lurs
     60.4   ascenso
     64.5   «Esto es Lurveta»  → logo en el golpe 65.45
 ═══════════════════════════════════════════════════════════════ */
@@ -418,7 +418,7 @@
   let etiquetas = [];
 
   // Anillo de posibilidades
-  const CARTAS = [['mando', 'JUEGOS'], ['app', 'APPS'], ['llave', 'MODS'], ['vivo', 'EN VIVO'], ['video', 'VIDEOS'], ['ia', 'NEXA'], ['moneda', 'UPCOINS'], ['users', 'GRUPOS'], ['trofeo', 'RANKING'], ['chat', 'CHAT'], ['musica', 'MÚSICA'], ['globo', 'COMUNIDAD']];
+  const CARTAS = [['mando', 'JUEGOS'], ['app', 'APPS'], ['llave', 'MODS'], ['vivo', 'EN VIVO'], ['video', 'VIDEOS'], ['ia', 'NEXA'], ['moneda', 'LURS'], ['users', 'GRUPOS'], ['trofeo', 'RANKING'], ['chat', 'CHAT'], ['musica', 'MÚSICA'], ['globo', 'COMUNIDAD']];
   const escenaCartas = (t, al) => {
     const d = t - 47.4;
     const ka = en(t, 47.4, 5.2, E.io);
@@ -464,7 +464,7 @@
     escenaRed2(t, al);
   };
 
-  // UpCoins
+  // Lurs
   const escenaMonedas = (t, al) => {
     const d = t - 56.0;
     const a = d * .2;
@@ -486,7 +486,7 @@
       s3.save(); s3.translate(p[0], p[1]); s3.scale(Math.max(.15, Math.abs(gir)), 1);
       s3.beginPath(); for (let j = 0; j < 6; j++) { const aa = j / 6 * 6.283 + .5236; s3.lineTo(Math.cos(aa) * s, Math.sin(aa) * s); } s3.closePath();
       s3.fillStyle = `rgba(${G},${.35 * al})`; s3.fill(); s3.strokeStyle = `rgba(${BL},${.95 * al})`; s3.lineWidth = Math.max(1, s * .12); s3.stroke();
-      if (Math.abs(gir) > .5) { s3.fillStyle = `rgba(${BL},${al})`; s3.font = `900 ${s * .8}px Orbitron`; s3.textAlign = 'center'; s3.textBaseline = 'middle'; s3.fillText('UC', 0, s * .05); }
+      if (Math.abs(gir) > .5) { s3.fillStyle = `rgba(${BL},${al})`; s3.font = `900 ${s * .8}px Orbitron`; s3.textAlign = 'center'; s3.textBaseline = 'middle'; s3.fillText('L', 0, s * .05); }
       s3.restore();
     }
     // «…empieza a crear tu comunidad»: la red rodea la plataforma
@@ -624,7 +624,7 @@
     // contadores
     let c = '';
     if (t > 53.0 && t < 55.9) c = `<span>+${fmt(en(t, 53.06, 2, E.out) * 1280)}</span> MIEMBROS`;
-    if (t > 57.2 && t < 60.4) c = `<span>${fmt(en(t, 57.23, 2.3, E.out) * 12500)}</span> UC`;
+    if (t > 57.2 && t < 60.4) c = `<span>${fmt(en(t, 57.23, 2.3, E.out) * 12500)}</span> Lurs`;
     dom.cnt.innerHTML = c; dom.cnt.style.opacity = c ? 1 : 0;
 
     // porcentaje de conexión en el túnel

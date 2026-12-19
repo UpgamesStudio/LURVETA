@@ -3,16 +3,16 @@
 > Borrador salvo lo marcado como aprobado. Los precios de Premium, Avanzado y Academy están en el catálogo vigente (abajo).
 
 ## Catálogo vigente (fuente: `rutas/tienda.js`, Términos v8.7; precios aprobados por el propietario en dic-2026)
-Premium y Avanzado ya incluyen la comisión de la pasarela (no llevan recargo). Regalo en proporción al precio (misma razón UC/US$).
+Premium y Avanzado ya incluyen la comisión de la pasarela (no llevan recargo). Regalo en proporción al precio (misma razón Lurs/US$).
 | Producto | Precio | Academy |
 |---|---|---|
-| Premium 7 días | US$5,99 · 300 UC · regalo 75 UC | No incluida |
-| Premium 30 días | US$13,99 · 700 UC · regalo 140 UC | Incluida mientras está vigente |
-| Premium 1 año | US$99,99 · 5.000 UC · regalo 2.085 UC | Incluida mientras está vigente |
-| Avanzado 30 días | US$18,99 · 950 UC · regalo 190 UC · 20 GB (`STORAGE_AVANZADO_GB`) | Incluida |
-| Avanzado 1 año | US$139,99 · 7.000 UC · regalo 2.915 UC · 20 GB | Incluida |
-| Curso de Academy | 650 UC | Acceso permanente a ese curso |
-| Paquetes UpCoins, Impulso, IA | Sin cambios | — |
+| Premium 7 días | US$5,99 · 300 Lurs · regalo 75 Lurs | No incluida |
+| Premium 30 días | US$13,99 · 700 Lurs · regalo 140 Lurs | Incluida mientras está vigente |
+| Premium 1 año | US$99,99 · 5.000 Lurs · regalo 2.085 Lurs | Incluida mientras está vigente |
+| Avanzado 30 días | US$18,99 · 950 Lurs · regalo 190 Lurs · 20 GB (`STORAGE_AVANZADO_GB`) | Incluida |
+| Avanzado 1 año | US$139,99 · 7.000 Lurs · regalo 2.915 Lurs · 20 GB | Incluida |
+| Curso de Academy | 650 Lurs | Acceso permanente a ese curso |
+| Paquetes Lurs, Impulso, IA | Sin cambios | — |
 
 Avanzado solo se ofrece y se vende mientras las subidas de archivos están activas (`vendible()` en `rutas/tienda.js`).
 Nexa con Premium (y Avanzado): 50 mensajes cada 3 horas y 700 por semana (`Derechos.NEXA_PREMIUM`; `IA_PREMIUM_3H`,
@@ -23,11 +23,11 @@ iniciado al precio anterior (US$9,99 / US$59,99) y aprobado después conserva Ac
 v8.5 (US$4,99 / US$39,99) no daba Academy y no se añade retroactivamente. Una orden de PayPal creada al precio anterior no se captura
 (la captura valida el precio vigente): el cliente debe volver a pagar.
 
-Reglas que Business **no** toca: valor de la UpCoin (`L.MONEDA_USD`), reparto (`REPARTO`: 90 % creador / 10 % Lurveta
-desde los Términos v8.7), UpCoins compradas y de regalo no retirables, beneficios ya comprados.
+Reglas que Business **no** toca: valor del Lur (`L.MONEDA_USD`), reparto (`REPARTO`: 90 % creador / 10 % Lurveta
+desde los Términos v8.7), Lurs comprados y de regalo no retirables, beneficios ya comprados.
 
 ## F3 · Comisión de la pasarela y planes de almacenamiento (propuesta, pendiente del propietario)
-Desde la v8.7, al precio en dinero de los paquetes de UpCoins y de los planes Business se suma la comisión de la pasarela
+Desde la v8.7, al precio en dinero de los paquetes de Lurs y de los planes Business se suma la comisión de la pasarela
 (`modulos/recargo.js`): la paga el cliente, no el creador. Tarifas por defecto, **públicas y sin confirmar con la cuenta del dueño**:
 PayPal Colombia 5,40 % + US$0,30; Mercado Pago Colombia 3,29 % + COP 800 (≈ US$0,20) + 19 % de IVA sobre la comisión.
 Se ajustan con `RECARGO_PAYPAL_PCT`, `RECARGO_PAYPAL_FIJO_USD`, `RECARGO_MP_PCT`, `RECARGO_MP_FIJO_USD`, `RECARGO_MP_IVA_PCT`;
@@ -65,7 +65,7 @@ Productos digitales de creadores (cuando existan): misma regla, 10 % Lurveta / 9
 
 Decisiones abiertas para el propietario: ¿qué planes Business de pago incluyen Academy y si es para todos los miembros o por
 asientos (hoy: todos los miembros activos, limitados por `limites.miembros`)? ¿Business Free sustituye o convive con Premium para creadores?
-¿Los planes Business se pagan en dinero, en UpCoins o en ambos? (si se paga en UC, aplica la regla de no
+¿Los planes Business se pagan en dinero, en Lurs o en ambos? (si se paga en Lurs, aplica la regla de no
 retirables). ¿Se cobra por workspace o por persona? Mientras no se decida, la Fase 3 usará catálogo en
 configuración **desactivada**.
 

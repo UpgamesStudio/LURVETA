@@ -4,7 +4,7 @@
  * Una publicación con el nombre de un juego comercial conocido (gameDetector) que además
  * NO parece un mod —se publica como "Juego", está dividida en partes o el título es el
  * nombre del juego sin decir qué cambia— se publica igual, pero:
- *   • no genera UpCoins ni pagos al creador mientras el equipo la verifica (pagoPausado),
+ *   • no genera Lurs ni pagos al creador mientras el equipo la verifica (pagoPausado),
  *   • la página puente sigue mostrando sus anuncios,
  *   • el creador recibe un aviso explicando por qué.
  * Así Lurveta no obtiene un beneficio directo de algo que podría ser un juego completo.
@@ -118,8 +118,8 @@ function evaluar(item) {
   return { juego: det.juego, motivos };
 }
 
-const MENSAJE_PUBLICAR = juego => `"${juego}" es un juego comercial: si publicas el juego completo no ganarás UpCoins y puede ser retirado. Si es un mod, parche o configuración, dilo en el título (ej. "${juego} – mod de rendimiento").`;
+const MENSAJE_PUBLICAR = juego => `"${juego}" es un juego comercial: si publicas el juego completo no ganarás Lurs y puede ser retirado. Si es un mod, parche o configuración, dilo en el título (ej. "${juego} – mod de rendimiento").`;
 const mensajeCreador = (titulo, juego) =>
-  `⚠️ "${String(titulo).slice(0, 70)}" coincide con el juego comercial ${juego}. Se publicó y sigue visible, pero no generará UpCoins mientras el equipo verifica que no sea el juego completo. Si es un mod o configuración, edita el título para indicarlo.`;
+  `⚠️ "${String(titulo).slice(0, 70)}" coincide con el juego comercial ${juego}. Se publicó y sigue visible, pero no generará Lurs mientras el equipo verifica que no sea el juego completo. Si es un mod o configuración, edita el título para indicarlo.`;
 
 module.exports = { evaluar, juegoComercial, MENSAJE_PUBLICAR, mensajeCreador, MOD };

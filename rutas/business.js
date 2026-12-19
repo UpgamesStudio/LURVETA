@@ -22,7 +22,7 @@
  *   PATCH archivos/:arc · DELETE archivos/:arc
  *
  * Experiencia ≠ capacidades ≠ suscripción ≠ rol admin. La experiencia no autoriza nada; los permisos y límites
- * se resuelven aquí en cada petición. Nada toca saldo, UpCoins, Premium, Academy ni publicaciones. Los planes de pago
+ * se resuelven aquí en cada petición. Nada toca saldo, Lurs, Premium, Academy ni publicaciones. Los planes de pago
  * se cobran con Mercado Pago desde rutas/tienda.js (producto business:<ws>:<plan>), no desde estas rutas.
  * Misma sesión que el resto (verificarToken: Bearer o cookie HttpOnly opt-in); Business no tiene cuentas propias.
  *

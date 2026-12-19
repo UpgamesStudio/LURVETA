@@ -25,11 +25,11 @@ const Antifraude = require('../modulos/antifraude');
 const Extras = require('../modulos/extras');
 const Ranking = require('../public/upgames-ranking');   // niveles, días y precios de la promoción
 
-// Premium. `monedas` = precio en UpCoins; `monedasRegalo` = UpCoins de regalo, SOLO si se paga con dinero.
+// Premium. `monedas` = precio en Lurs; `monedasRegalo` = Lurs de regalo, SOLO si se paga con dinero.
 // `academy` = incluye Lurveta Academy completo mientras está vigente (rutas/academy.js). El semanal no lo incluye.
 // `avanzado` = además sube el espacio de Business a STORAGE_AVANZADO_GB (modulos/archivos.js).
-// Precios F3 aprobados por el dueño (comisión de la pasarela incluida, sin recargo). En UpCoins sigue la equivalencia
-// general (1 UC = US$0,02). El regalo sube en proporción al precio (misma razón UC/US$ que tenía cada plan).
+// Precios F3 aprobados por el dueño (comisión de la pasarela incluida, sin recargo). En Lurs sigue la equivalencia
+// general (1 Lur = US$0,02). El regalo sube en proporción al precio (misma razón Lurs/US$ que tenía cada plan).
 // `academyDesde`: un pago iniciado con el precio anterior (US$9,99 / US$59,99) y aprobado después conserva Academy.
 // Las compras anteriores conservan lo que pagaron y recibieron: LiveTx guarda usd, planDias y planAcademy
 // (modulos/vigenciasPremium.js reconstruye las que no lo guardaban).
@@ -49,15 +49,13 @@ function beneficios() {
 const BENEFICIOS_PASE = [
     `${Derechos.nexaPremiumTexto()} con el modelo más potente`,
     'Más visibilidad para tus publicaciones en el inicio',
-    'UpCoins de regalo al pagar con dinero',
+    'Lurs de regalo al pagar con dinero',
     'Insignia ⭐ junto a tu nombre en el chat de los lives',
 ];
-const BONO_PAQUETE = 0;   // F3: sin UpCoins extra por Premium en paquetes (con el 90 % para creadores no cabe)
-// Créditos de Nexa (mensajes extra cuando se acaban los gratis del día)
-const PAQUETES_IA = [
-    { id: 'ia5',  mensajes: 5,  monedas: 5 },
-    { id: 'ia25', mensajes: 25, monedas: 20, extra: 'Ahorra 20%' },
-];
+const BONO_PAQUETE = 0;   // F3: sin Lurs extra por Premium en paquetes (con el 90 % para creadores no cabe)
+// Créditos de Nexa por mensajes: ya no se venden. Cuando se acaba el cupo, Nexa sigue con Lurs según los tokens que
+// usa cada respuesta (modulos/nexus/tarifa.js). Los créditos que alguien ya compró se siguen usando primero.
+const PAQUETES_IA = [];
 // Destacar una publicación (aparece arriba en el inicio, marcada como "Promocionado")
 const IMPULSO = { horas: 24, monedas: 50 };   // compatibilidad: "impulso:<id>" = 1 día Estándar
 const plan = id => PLANES.find(p => p.id === id) || null;
@@ -78,7 +76,7 @@ const paqueteIA = id => PAQUETES_IA.find(p => p.id === id) || null;
 const r2 = n => Math.round(n * 100) / 100;
 /** Texto externo (usuario de una referencia, ids) en una línea de log: sin saltos de línea que falseen entradas. */
 const enLog = v => String(v ?? '').replace(/[\r\n\u2028\u2029]/g, '').slice(0, 120);
-const SOLO_UC = ['ia', 'impulso'];   // productos que solo se pagan con UpCoins
+const SOLO_UC = ['ia', 'impulso'];   // productos que solo se pagan con Lurs
 
 /** Producto → descripción interna (null si no existe). */
 function parsear(producto) {
@@ -91,7 +89,7 @@ function parsear(producto) {
     // Plan Business de un espacio: business:<espacio>:<plan>. El precio lo fija el servidor al cotizar (validarCompra).
     if ((m = /^business:(ws_[a-f\d]{24}):([a-z0-9][a-z0-9-]{2,29})$/.exec(s))) return { tipo: 'business', wsId: m[1], planId: m[2], id: s };
     // Promoción: impulso:<id> (1 día Estándar), impulso:<id>:<días>:<nivel>
-    // o impulso:<id>:<días>:uc<monto> (inversión libre: más UpCoins por día, más peso)
+    // o impulso:<id>:<días>:uc<monto> (inversión libre: más Lurs por día, más peso)
     if ((m = /^impulso:([a-f\d]{24})(?::(\d{1,2}):(estandar|plus|max|uc\d{1,9}))?$/i.exec(s))) {
         const dias = m[2] ? Number(m[2]) : 1, sel = (m[3] || 'estandar').toLowerCase();
         const monedas = sel.startsWith('uc') ? Ranking.montoPromoValido(dias, Number(sel.slice(2))) : Ranking.precioPromo(dias, sel);
@@ -101,13 +99,13 @@ function parsear(producto) {
     }
     return null;
 }
-/** Precio en UpCoins (null si ese producto no se puede pagar con UpCoins). */
+/** Precio en Lurs (null si ese producto no se puede pagar con Lurs). */
 function precioUC(p) {
     if (p.tipo === 'acceso') return Math.round(1 / L.MONEDA_USD);
     if (p.tipo === 'plan') return p.plan.monedas;
     if (p.tipo === 'ia') return p.paquete.monedas;
     if (p.tipo === 'impulso') return p.monedas;
-    return null;   // los paquetes de UpCoins se compran con dinero
+    return null;   // los paquetes de Lurs se compran con dinero
 }
 /** Precio en USD al pagar con dinero: paquetes y Business suman la comisión de la pasarela (la paga el cliente). */
 function precioUsd(p, metodo) {
@@ -116,8 +114,8 @@ function precioUsd(p, metodo) {
         : r2((precioUC(p) || 0) * L.MONEDA_USD);
     return Recargo.aplica(p.tipo) ? Recargo.total(neto, metodo) : neto;
 }
-const descripcion = p => p.tipo === 'monedas' ? `${p.paquete.monedas} UpCoins` : p.tipo === 'acceso' ? 'Acceso directo Lurveta'
-    : p.tipo === 'plan' ? `${p.plan.nombre} Lurveta` : p.tipo === 'business' ? `Lurveta Business · ${p.nombre || p.planId}` : p.tipo === 'ia' ? `${p.paquete.mensajes} mensajes de Nexa` : `Promocionar publicación ${p.dias} día${p.dias > 1 ? 's' : ''} (${p.monedas} UpCoins)`;
+const descripcion = p => p.tipo === 'monedas' ? `${p.paquete.monedas} Lurs` : p.tipo === 'acceso' ? 'Acceso directo Lurveta'
+    : p.tipo === 'plan' ? `${p.plan.nombre} Lurveta` : p.tipo === 'business' ? `Lurveta Business · ${p.nombre || p.planId}` : p.tipo === 'ia' ? `${p.paquete.mensajes} mensajes de Nexa` : `Promocionar publicación ${p.dias} día${p.dias > 1 ? 's' : ''} (${p.monedas} Lurs)`;
 
 function registrar(app, deps) {
     const { verificarToken, Usuario, LiveTx, Notificacion, paypal, acceso, logger, apiUrlSelf, Juego } = deps;
@@ -160,8 +158,8 @@ function registrar(app, deps) {
             const u = await Usuario.findOne({ usuario }).select('monedas').lean();
             if (e.repetida) return { monedas: u?.monedas || 0, repetida: true };
             const total = e.doc.monedas, b = e.doc.bonoMonedas || 0;   // los del registro (un reintento no recalcula el bono)
-            logger.info(`[tienda] @${usuario}: +${total} UpCoins${b ? ` (incluye ${b} de bono Premium)` : ''} (${metodo}, US$${usd})`);
-            avisar(usuario, 'Compra', `🪙 ¡Has adquirido ${total.toLocaleString('es-CO')} UpCoins!${b ? ` (incluye ${b} extra por ser Premium)` : ''} Úsalos en lives, Nexa, Premium o para destacar tus publicaciones.`);
+            logger.info(`[tienda] @${usuario}: +${total} Lurs${b ? ` (incluye ${b} de bono Premium)` : ''} (${metodo}, US$${usd})`);
+            avisar(usuario, 'Compra', `🪙 ¡Has adquirido ${total.toLocaleString('es-CO')} Lurs!${b ? ` (incluye ${b} extra por ser Premium)` : ''} Úsalos en lives, Nexa, Premium o para destacar tus publicaciones.`);
             return { monedas: u?.monedas || 0, acreditadas: total, bono: b };
         }
         if (p.tipo === 'acceso') {
@@ -179,7 +177,7 @@ function registrar(app, deps) {
         if (p.tipo === 'impulso') {
             // Suma los días desde el final de la promoción vigente (o desde ahora) y deja el nivel
             // pagado: si subes de nivel, el tiempo que quedaba también pasa al nivel nuevo.
-            // UpCoins por día de la campaña: promedio ponderado entre lo que quedaba y lo nuevo
+            // Lurs por día de la campaña: promedio ponderado entre lo que quedaba y lo nuevo
             const restaDias = { $divide: [{ $max: [0, { $subtract: [{ $ifNull: ['$destacadoHasta', '$$NOW'] }, '$$NOW'] }] }, 864e5] };
             const e = await UC.entregarUnaVez(LiveTx, { tipo: 'compra', usuario, monedas: p.monedas, usd, ref, captureId, metodo, juegoId: p.juegoId, planId: p.id, estado: 'completada' },
                 () => Juego.updateOne({ _id: p.juegoId, ...UC.filtroCompra(ref) }, [{ $set: {
@@ -196,7 +194,7 @@ function registrar(app, deps) {
             return { destacadoHasta: j?.destacadoHasta, promoUCDia: j?.promoUCDia, peso, dias: p.dias };
         }
         // Premium: suma días desde el vencimiento actual (o desde ahora si ya venció).
-        // UpCoins de regalo solo si se pagó con dinero (pagado con UpCoins no regala UpCoins).
+        // Lurs de regalo solo si se pagó con dinero (pagado con Lurs no regala Lurs).
         const conUC = metodo === 'upcoins';
         const regalo = conUC ? 0 : (p.plan.monedasRegalo || 0);
         const monedasPagadas = conUC ? p.plan.monedas : 0;
@@ -224,13 +222,13 @@ function registrar(app, deps) {
         olvidarPerfil(quien);   // la insignia ⭐ del chat aparece al instante
         // Más visibilidad: sus publicaciones suben en el inicio mientras dure Premium
         if (Juego && u?.planHasta) { Juego.updateMany({ usuario: quien }, { $set: { impulsoHasta: u.planHasta } }).then(() => limpiarCache?.()).catch(() => {}); }
-        logger.info(`[tienda] @${quien}: ${p.plan.nombre} (${metodo}${para ? `, regalo de @${usuario}` : ''}) +${regalo} UpCoins de regalo → vence ${u?.planHasta?.toISOString?.().slice(0, 10)}`);
+        logger.info(`[tienda] @${quien}: ${p.plan.nombre} (${metodo}${para ? `, regalo de @${usuario}` : ''}) +${regalo} Lurs de regalo → vence ${u?.planHasta?.toISOString?.().slice(0, 10)}`);
         if (para) {
             avisar(para, 'Premium', `🎁 ¡@${usuario} te regaló ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: ${Derechos.nexaPremiumTexto()} y más visibilidad.`);
             avisar(usuario, 'Compra', `🎁 Regalaste ${p.plan.nombre} a @${para}. Ya le avisamos.`);
             return { plan: u?.planId, hasta: u?.planHasta, para, monedasRegalo: 0 };
         }
-        avisar(usuario, 'Premium', `⭐ ¡Has desbloqueado ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: ${Derechos.nexaPremiumTexto()} y más visibilidad.${regalo ? ` Además recibiste ${regalo.toLocaleString('es-CO')} UpCoins de regalo.` : ''}`);
+        avisar(usuario, 'Premium', `⭐ ¡Has desbloqueado ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: ${Derechos.nexaPremiumTexto()} y más visibilidad.${regalo ? ` Además recibiste ${regalo.toLocaleString('es-CO')} Lurs de regalo.` : ''}`);
         return { plan: u?.planId, hasta: u?.planHasta, monedas: u?.monedas || 0, monedasRegalo: regalo };
     }
 
@@ -317,10 +315,10 @@ function registrar(app, deps) {
         return true;
     }
 
-    /** Paquete de UpCoins reembolsado: recuperable si el proceso cae a medias (UC.revertirCompra; recuperarPlanes lo reintenta). */
+    /** Paquete de Lurs reembolsado: recuperable si el proceso cae a medias (UC.revertirCompra; recuperarPlanes lo reintenta). */
     async function revertirCompra(tx, motivo, sancionar) {
-        // Lurveta Academy: cursos pagados con esas UpCoins pasan a revisión
-        // F3 antifraude: con la bandera, también los contracargos de Mercado Pago revierten lo que esas UpCoins abonaron a creadores
+        // Lurveta Academy: cursos pagados con esos Lurs pasan a revisión
+        // F3 antifraude: con la bandera, también los contracargos de Mercado Pago revierten lo que esos Lurs abonaron a creadores
         await UC.revertirCompra(Usuario, LiveTx, tx, { motivo, sancionar, cascada: Antifraude.activo() || !String(tx.captureId).startsWith('mp:'),
             despues: () => alRevertirCompra?.(tx).catch(e => logger.error(`[tienda] academy al revertir: ${e.message}`)) });
         logger.warn(`[tienda] ${enLog(motivo)}: compra de @${enLog(tx.usuario)} revertida (${enLog(tx.captureId)})`);
@@ -357,14 +355,14 @@ function registrar(app, deps) {
     }
     async function validarCompra(usuario, p, metodo) {
         if (!p) return 'Producto no válido';
-        if (SOLO_UC.includes(p.tipo) && metodo !== 'upcoins') return 'Esto se paga con UpCoins';
-        if (p.tipo === 'monedas' && metodo === 'upcoins') return 'Los paquetes de UpCoins se compran con tarjeta o PayPal';
+        if (SOLO_UC.includes(p.tipo) && metodo !== 'upcoins') return 'Esto se paga con Lurs';
+        if (p.tipo === 'monedas' && metodo === 'upcoins') return 'Los paquetes de Lurs se compran con tarjeta o PayPal';
         if (p.tipo === 'plan' && !vendible(p.plan)) return 'Avanzado aún no está a la venta: el alojamiento de archivos no está activo';
         if (p.tipo === 'impulso') {
             const j = await Juego.findById(p.juegoId).select('usuario status').lean();
             if (!j || j.usuario !== usuario) return 'Solo puedes destacar tus propias publicaciones';
             if (j.status !== 'aprobado') return 'La publicación debe estar aprobada para destacarla';
-            // Si ya tiene una promoción vigente, la nueva se suma: las UpCoins por día quedan en el
+            // Si ya tiene una promoción vigente, la nueva se suma: los Lurs por día quedan en el
             // promedio ponderado de las dos (nunca se pierde lo pagado)
         }
         if (p.tipo === 'business') {
@@ -441,7 +439,7 @@ function registrar(app, deps) {
         const previa = await LiveTx.findOne({ ref }).select('_id').lean();
         if (previa) return [200, { repetida: true }];
         const problema = await validarCompra(usuario, p, metodo);
-        if (problema) return [p.tipo === 'monedas' || problema === 'Esto se paga con UpCoins' ? 400 : 409, { error: problema }];
+        if (problema) return [p.tipo === 'monedas' || problema === 'Esto se paga con Lurs' ? 400 : 409, { error: problema }];
         const costo = precioUC(p);
         const cobro = await UC.cobrar(Usuario, usuario, costo, { diario: ref });   // comprados primero, luego ganados
         if (!cobro) {
@@ -464,13 +462,13 @@ function registrar(app, deps) {
     app.post('/tienda/pagar', verificarToken, async (req, res) => {
         try {
             const p = parsear(req.body?.producto);
-            // 'saldo' y 'monedas' son nombres antiguos: ahora todo es UpCoins (comprados + ganados)
+            // 'saldo' y 'monedas' son nombres antiguos: ahora todo es Lurs (comprados + ganados)
             const metodo = ['saldo', 'monedas', 'upcoins'].includes(req.body?.metodo) ? 'upcoins' : null;
             const clave = String(req.body?.clave || '');
             if (!p) return err(res, 400, 'Producto no válido');
             if (!metodo) return err(res, 400, 'Método no válido');
             if (!/^[A-Za-z0-9_-]{8,64}$/.test(clave)) return err(res, 400, 'Falta la clave del pago');
-            // Regalar Premium a otra persona (solo con UpCoins)
+            // Regalar Premium a otra persona (solo con Lurs)
             let para = '';
             if (req.body?.para) {
                 if (p.tipo !== 'plan') return err(res, 400, 'Solo Premium se puede regalar');
@@ -631,9 +629,9 @@ function registrar(app, deps) {
         finally { conciliandoPlanes = false; }
     }
     setInterval(recuperarPlanes, 5 * 60000).unref();
-    // Cobros de UpCoins que una caída dejó sin registro: se devuelven; con registro, se cierran (modulos/upcoins.js)
+    // Cobros de Lurs que una caída dejó sin registro: se devuelven; con registro, se cierran (modulos/upcoins.js)
     const recuperarCobros = () => UC.recuperarCobros(Usuario, LiveTx, { logger,
-        alDevolver: (u, a) => require('../modulos/shield/auditoria').evento('cobro sin registro devuelto', u, '', `${a.c + a.g} UC`) }).catch(e => logger.error('[tienda/cobros] ' + e.message));
+        alDevolver: (u, a) => require('../modulos/shield/auditoria').evento('cobro sin registro devuelto', u, '', `${a.c + a.g} Lurs`) }).catch(e => logger.error('[tienda/cobros] ' + e.message));
     setInterval(recuperarCobros, 60000).unref();
     setTimeout(recuperarCobros, 5000).unref();
 

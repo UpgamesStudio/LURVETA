@@ -1,6 +1,6 @@
 /**
  * Lurveta Academy · pruebas de integración con el servidor REAL (index.js) y MongoDB en memoria.
- * Recorre lo que pide la auditoría: compras (650 UC, saldo insuficiente, simultáneas y duplicadas),
+ * Recorre lo que pide la auditoría: compras (650 Lurs, saldo insuficiente, simultáneas y duplicadas),
  * acceso permanente, Premium mensual/anual, exclusión del semanal, expiración, conservación del
  * progreso, protección del contenido y de los archivos, evaluaciones en el servidor, certificados,
  * reembolsos, separación borrador/publicado, importación, permisos del panel y el tutor Nexa.
@@ -46,7 +46,7 @@ function groqFalso() {
 
     try {
         console.log('\n· Catálogo y precios');
-        await test('catálogo: 3 cursos de prueba visibles en desarrollo, precio fijo de 650 UC', async () => {
+        await test('catálogo: 3 cursos de prueba visibles en desarrollo, precio fijo de 650 Lurs', async () => {
             const r = await pedir('/academy/catalogo');
             assert.strictEqual(r.status, 200);
             assert.deepStrictEqual(r.d.cursos.map(c => c.slug).sort(), [JS, 'html-css-profesional', PY].sort());
@@ -103,7 +103,7 @@ function groqFalso() {
             assert.strictEqual(await saldo('sinsaldo'), antes);
             assert.strictEqual(await db.collection('academy_adquisiciones').countDocuments({ usuario: 'sinsaldo' }), 0);
         });
-        await test('compras simultáneas (8 a la vez, claves distintas) → se cobra UNA sola vez 650 UC', async () => {
+        await test('compras simultáneas (8 a la vez, claves distintas) → se cobra UNA sola vez 650 Lurs', async () => {
             const antes = await saldo('estudiante');
             const rs = await Promise.all(Array.from({ length: 8 }, (_, i) => pedir(`/academy/cursos/${PY}/comprar`, { method: 'POST', token: T.estudiante, body: { clave: `k-simultanea-${i}` } })));
             const exito = rs.filter(r => r.status === 200 && r.d.estado === 'adquirido');
@@ -143,7 +143,7 @@ function groqFalso() {
             }
             assert.strictEqual(await saldo('estudiante'), antes);
         });
-        await test('compra registrada en el historial de operaciones (live_transacciones, tipo curso, 650 UC)', async () => {
+        await test('compra registrada en el historial de operaciones (live_transacciones, tipo curso, 650 Lurs)', async () => {
             const tx = await db.collection('live_transacciones').findOne({ tipo: 'curso', usuario: 'estudiante' });
             assert.strictEqual(tx.monedas, 650); assert.strictEqual(tx.metodo, 'upcoins'); assert.strictEqual(tx.planId, `curso:${PY}`); assert.strictEqual(tx.acreditada, true);
         });
@@ -418,7 +418,7 @@ function groqFalso() {
             assert.strictEqual(t.filter(x => x.tipo === 'practica').length, r.d.sesion.bloques.filter(b => b.tipo === 'ejercicio').length);
             assert.strictEqual(t.filter(x => x.tipo === 'pregunta').length, r.d.sesion.bloques.filter(b => b.tipo === 'pregunta').length);
         });
-        await test('logros: XP, nivel y racha derivados del progreso real; no tocan las UpCoins', async () => {
+        await test('logros: XP, nivel y racha derivados del progreso real; no tocan los Lurs', async () => {
             const antes = await saldo('estudiante');
             const r = await pedir('/academy/logros', { token: T.estudiante });
             assert.strictEqual(r.status, 200, JSON.stringify(r.d));

@@ -256,7 +256,7 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
         if (!(await intentoPass(usuario))) return res.status(429).json({ success: false, error: 'Demasiados intentos. Espera 15 minutos.' });
         const passOk = await bcrypt.compare(password, usuario.password);
         if (!passOk) return res.status(401).json({ success: false, error: 'Contraseña incorrecta' });
-        // Antes de 30 días solo se puede pagando UpCoins (cambio inmediato)
+        // Antes de 30 días solo se puede pagando Lurs (cambio inmediato)
         let precioNombre = 0;
         if (usuario.lastUsernameChange) {
             const diffDays = (Date.now() - new Date(usuario.lastUsernameChange).getTime()) / (1000 * 60 * 60 * 24);
@@ -264,7 +264,7 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
                 const restante = Math.ceil(30 - diffDays);
                 const cfgX = await Extras.config();
                 if (!req.body.pagarUC || !cfgX.activo.nombre) return res.status(429).json({ success: false, code: 'NOMBRE_ESPERA', diasRestantes: restante, precioUC: cfgX.activo.nombre ? cfgX.precios.nombre : null,
-                    error: `Debes esperar ${restante} día${restante !== 1 ? 's' : ''} más para cambiar tu nombre${cfgX.activo.nombre ? ` (o cámbialo ya por ${cfgX.precios.nombre} UpCoins)` : ''}` });
+                    error: `Debes esperar ${restante} día${restante !== 1 ? 's' : ''} más para cambiar tu nombre${cfgX.activo.nombre ? ` (o cámbialo ya por ${cfgX.precios.nombre} Lurs)` : ''}` });
                 precioNombre = cfgX.precios.nombre;
             }
         }

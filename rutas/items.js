@@ -97,7 +97,7 @@ app.get("/items", async (req, res) => {
         const catalogo = await cacheado(`items:lista:${categoria}`, 30, async () => {
             const filtro = { status: 'aprobado', linkStatus: { $in: ['online', 'revision'] } };
             if (categoria && categoria !== 'Todo') filtro.category = categoria;
-            // Orden: fórmula de Nexa (public/upgames-ranking.js): promoción con UpCoins según el
+            // Orden: fórmula de Nexa (public/upgames-ranking.js): promoción con Lurs según el
             // nivel pagado + reseñas, guardados, seguidores del creador, descargas de la semana y
             // novedad. La web luego lo ajusta a los gustos de cada usuario con la MISMA fórmula.
             // Candidatas: las promocionadas y las 400 más relevantes/recientes; se devuelven 100.
@@ -234,7 +234,7 @@ app.post('/items/precheck', verificarToken, async (req, res) => {
         }
         // ¿Nombre de un juego comercial que no parece un mod? Se avisa ANTES de publicar
         const com = Sospecha.evaluar({ title: item.title, category: String(b.category || ''), serie: series.serieDe(item.title, req.usuario) });
-        if (com) hechos.unshift({ tipo: 'warn', area: 'comercial', texto: `${Sospecha.MENSAJE_PUBLICAR(com.juego)} Mientras se verifica no ganarás UpCoins.`, peso: 0 });
+        if (com) hechos.unshift({ tipo: 'warn', area: 'comercial', texto: `${Sospecha.MENSAJE_PUBLICAR(com.juego)} Mientras se verifica no ganarás Lurs.`, peso: 0 });
         const problemas = hechos.filter(h => h.tipo === 'bad').length;
         res.json({ comercial: com,
             success: true, listo: problemas === 0, problemas, avisos: hechos.filter(h => h.tipo === 'warn').length,

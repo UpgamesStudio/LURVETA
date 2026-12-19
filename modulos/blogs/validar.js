@@ -206,8 +206,8 @@ function limpiarBloques(entrada) {
                     bTexto: linea(b.bTexto, 40) || 'Seguir este blog', ...estiloSec(b) };
                 break;
             case 'apoyo': {
-                // Apoyo con UpCoins: el botón abre Lurveta (mismas reglas que apoyar una publicación)
-                n = { tipo: 'apoyo', titulo: linea(b.titulo, 120) || 'Apoya este blog', texto: parrafos(b.texto, 400), bTexto: linea(b.bTexto, 40) || 'Apoyar con UpCoins', ...estiloSec(b) };
+                // Apoyo con Lurs: el botón abre Lurveta (mismas reglas que apoyar una publicación)
+                n = { tipo: 'apoyo', titulo: linea(b.titulo, 120) || 'Apoya este blog', texto: parrafos(b.texto, 400), bTexto: linea(b.bTexto, 40) || 'Apoyar con Lurs', ...estiloSec(b) };
                 break;
             }
             case 'afiliado': {

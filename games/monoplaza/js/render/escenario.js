@@ -1311,7 +1311,7 @@ export const tv = { foco: null };
 // ─── Publicidad de Lurveta por todo el circuito ───────────────────────────────
 const LEMAS = [
   ['LURVETA', 'La primera plataforma de su especie', '#0d47ff', '#ffffff'],
-  ['UPCOINS', 'Mejora tu monoplaza en el Garaje', '#111318', '#ffd23f'],
+  ['LURS', 'Mejora tu monoplaza en el Garaje', '#111318', '#ffd23f'],
   ['LURVETA LIVE', 'Transmite tus carreras', '#e8202a', '#ffffff'],
   ['NEXUS IA', 'El cerebro de Lurveta', '#0b0b14', '#00e5ff'],
   ['upgames.games', 'Juegos, mods y apps', '#ffffff', '#0d47ff'],

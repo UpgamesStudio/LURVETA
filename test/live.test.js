@@ -15,7 +15,7 @@ function test(name, fn) {
 }
 
 console.log('reparto');
-test('50 UpCoins = US$1: 90% creador, 10% plataforma (comisión por defecto)', () =>
+test('50 Lurs = US$1: 90% creador, 10% plataforma (comisión por defecto)', () =>
     assert.deepStrictEqual(L.reparto(50), { bruto: 1, creador: 0.9, plataforma: 0.1 }));
 test('las partes siempre suman el bruto (sin deriva de centavos)', () => {
     for (const m of [10, 50, 300, 999, 5000, 123457]) {

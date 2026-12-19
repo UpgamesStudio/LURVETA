@@ -109,7 +109,7 @@
 @media (min-width: 600px) { .ugx-fila-track { grid-auto-columns: calc((100% - 24px) / 3) !important; } }
 .ugx-fila::after { right: -14px; }
 
-/* ── Promocionar con UpCoins: días y nivel ── */
+/* ── Promocionar con Lurs: días y nivel ── */
 .ugx-promo { margin-top: 10px; padding: 14px; border-radius: 16px; border: 1px solid rgba(255,204,77,.35); background: rgba(255,204,77,.05); }
 .ugx-promo-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .ugx-promo-h small { color: var(--txt3); font-size: .72rem; }

@@ -5,7 +5,7 @@
  * Reglas:
  *  - El espacio pertenece al _id del usuario (estable ante cambios de nombre). Uno por usuario.
  *  - Editar el espacio o un proyecto exige `rev` (control optimista): dos pestañas no se pisan.
- *  - Nada aquí toca saldo, UpCoins, plan, rol admin, verificación ni publicaciones.
+ *  - Nada aquí toca saldo, Lurs, plan, rol admin, verificación ni publicaciones.
  *  - Eliminar es idempotente y recuperable: primero se marca `eliminando`; `reconciliar()` termina
  *    lo que un corte dejó a medias y borra espacios cuyo dueño ya no existe.
  *  - Espacio desactivado (en pausa) = solo lectura: se consultan proyectos y datos, no se crean ni editan.

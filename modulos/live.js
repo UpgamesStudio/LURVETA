@@ -2,7 +2,7 @@
  * Lurveta Live — reglas puras (sin BD ni red) para poder probarlas solas.
  *
  * Economía:
- *   - El espectador compra UpCoins con dinero real (tarjeta o PayPal). 1 UC = MONEDA_USD.
+ *   - El espectador compra Lurs con dinero real (tarjeta o PayPal). 1 Lur = MONEDA_USD.
  *   - Un regalo cuesta N monedas. El creador recibe N × MONEDA_USD × (1 − comisión)
  *     en `saldoRetenido`; pasa a `saldo` (retirable) tras LIVE_RETENCION_DIAS para
  *     cubrir contracargos (compra con tarjeta robada → regalo → retiro).
@@ -21,7 +21,7 @@ const crypto = require('crypto');
 
 const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
 
-const MONEDA_USD     = 0.02;   // 1 UpCoin = US$0,02 (50 UpCoins = US$1)
+const MONEDA_USD     = 0.02;   // 1 Lur = US$0,02 (50 Lurs = US$1)
 const REPARTO        = require('./reparto');
 const COMISION       = Math.round((1 - REPARTO.REGALO_CREADOR) * 10000) / 10000;   // parte de Lurveta en cada regalo (10 %)
 const RETENCION_DIAS = Math.max(0, num(process.env.LIVE_RETENCION_DIAS, 7));
@@ -38,8 +38,8 @@ const REGALOS = [
 ];
 
 const PAQUETES = [
-    // Los ids se conservan (los usan órdenes y webhooks); las cantidades están en UpCoins
-    // F3: valor nominal (US$0,02 por UC); la comisión de la pasarela se cobra aparte al cliente (modulos/recargo.js)
+    // Los ids se conservan (los usan órdenes y webhooks); las cantidades están en Lurs
+    // F3: valor nominal (US$0,02 por Lurs); la comisión de la pasarela se cobra aparte al cliente (modulos/recargo.js)
     { id: 'p500',  monedas: 250,  usd: 5 },
     { id: 'p1100', monedas: 550,  usd: 11 },
     { id: 'p2800', monedas: 1400, usd: 28 },
@@ -120,7 +120,7 @@ function iceServers(env = process.env) {
     return s;
 }
 
-/** Puntos extra en el directorio por UpCoins de promoción: 30 UC ≈ 12 · 150 UC ≈ 31 · 300 UC ≈ 41 (rendimiento decreciente). */
+/** Puntos extra en el directorio por Lurs de promoción: 30 Lurs ≈ 12 · 150 Lurs ≈ 31 · 300 Lurs ≈ 41 (rendimiento decreciente). */
 const puntosPromo = uc => uc > 0 ? 12 * Math.log2(1 + uc / 30) : 0;
 
 module.exports = {

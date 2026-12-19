@@ -2,7 +2,7 @@
 /**
  * Lurveta Academy en local, de punta a punta, para probar compras, suscripciones, acceso,
  * progreso y administración ANTES del lanzamiento. No toca producción ni cobra dinero real:
- * todo se paga con UpCoins de prueba en una base de datos local.
+ * todo se paga con Lurs de prueba en una base de datos local.
  *
  *   npm install            (una vez)
  *   node scripts/academy-local.js            → MongoDB en memoria (se borra al cerrar)
@@ -11,7 +11,7 @@
  *
  * Qué hace: arranca el servidor real (index.js) en modo desarrollo, crea cuentas de prueba, sube los
  * archivos de prueba e importa y publica los tres cursos POR LA API DEL PANEL (el mismo camino que
- * usará el equipo), y compra Premium mensual/anual con UpCoins para dos de las cuentas.
+ * usará el equipo), y compra Premium mensual/anual con Lurs para dos de las cuentas.
  */
 'use strict';
 
@@ -26,8 +26,8 @@ const CLAVE = 'Academy2026!';
 const OWNER = 'admin@academy.local';
 const CUENTAS = [
     { usuario: 'admin', email: OWNER, monedas: 0, nota: 'dueño del panel (/admin)' },
-    { usuario: 'estudiante', email: 'estudiante@academy.local', monedas: 2000, nota: '2.000 UC: puede comprar cursos' },
-    { usuario: 'sinsaldo', email: 'sinsaldo@academy.local', monedas: 100, nota: '100 UC: saldo insuficiente' },
+    { usuario: 'estudiante', email: 'estudiante@academy.local', monedas: 2000, nota: '2.000 Lurs: puede comprar cursos' },
+    { usuario: 'sinsaldo', email: 'sinsaldo@academy.local', monedas: 100, nota: '100 Lurs: saldo insuficiente' },
     { usuario: 'semanal', email: 'semanal@academy.local', monedas: 320, nota: 'Premium semanal (no incluye Academy)', plan: 'pase7' },
     { usuario: 'mensual', email: 'mensual@academy.local', monedas: 720, nota: 'Premium mensual (incluye Academy)', plan: 'pase30' },
     { usuario: 'anual', email: 'anual@academy.local', monedas: 5450, nota: 'Premium anual (incluye Academy)', plan: 'pase365' },
@@ -109,7 +109,7 @@ async function levantar({ puerto = Number(process.env.PUERTO) || 10090, uri = pr
         log(`· ${p.curso.slug}: ${imp.d.resumen.modulos} módulos, ${imp.d.resumen.sesiones} sesiones → v${pub.d.version}`);
     }
 
-    // Premium comprado por la tienda real (con UpCoins)
+    // Premium comprado por la tienda real (con Lurs)
     const tokens = {};
     for (const c of CUENTAS) {
         const l = await pedir('/auth/login', { method: 'POST', body: { usuario: c.usuario, password: CLAVE } });

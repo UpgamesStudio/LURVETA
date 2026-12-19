@@ -172,7 +172,7 @@ export const EQUIPOS = [
   { nombre: 'Tormenta Roja', corto: 'TRJ', base: '#5a0b1e', acento: '#ff5a1f', tercero: '#ffffff', pilotos: ['V. Petrov', 'G. Rinaldi'], patron: 'llamas' },
 ];
 
-// Efecto de cada nivel de mejora comprada con UpCoins (niveles 0..5). Los mismos
+// Efecto de cada nivel de mejora comprada con Lurs (niveles 0..5). Los mismos
 // nombres que modulos/apexgp.js en el servidor.
 export const MEJORAS_INFO = {
   motor: 'Motor', aero: 'Aerodinámica', frenos: 'Frenos', chasis: 'Chasis ligero', neumaticos: 'Neumáticos', ers: 'ERS',

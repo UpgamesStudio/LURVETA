@@ -182,7 +182,7 @@ function nxPintar(pensando = false) {
   let html = '';
   html += NX.msgs.map((m, i) => m.rol === 'user'
     ? `<div class="nx-msg nx-yo"><div class="nx-bub">${escH(m.texto).replace(/\n/g, '<br>')}</div></div>`
-    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">🪙 Más mensajes con UpCoins</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: 50 cada 3 horas</button></div><div class="nx-upsell-pago"></div></div></div></div>`
+    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">${m.code === 'IA_SIN_LURS' ? '🪙 Recargar Lurs' : '🪙 Seguir con Lurs'}</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: 50 cada 3 horas</button></div><div class="nx-upsell-pago"></div></div></div></div>`
     : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
   if (pensando) html += '<div class="nx-msg nx-ia"><div class="nx-bub nx-typing"><i></i><i></i><i></i></div></div>';
   box.innerHTML = html;
@@ -223,7 +223,8 @@ async function nxEnviar(texto, extra) {
     const d = await r.json().catch(() => ({}));
     if (!nxViva(s)) return true;   // respuesta de una sesión anterior: no se muestra en esta cuenta
     if (d.cuota) nxPintarCuota(d.cuota);
-    if (r.status === 402 && d.code === 'IA_LIMITE') { NX.msgs.pop(); NX.msgs.push({ rol:'assistant', upsell:true, texto:d.error }); return; }
+    // Sin cupo: se ofrece seguir con Lurs (IA_LIMITE) o recargar si ya los usa y no le alcanzan (IA_SIN_LURS). El texto queda guardado para reenviarlo
+    if (r.status === 402 && (d.code === 'IA_LIMITE' || d.code === 'IA_SIN_LURS')) { NX.msgs.pop(); NX.msgs.push({ rol:'assistant', upsell:true, texto:d.error, code:d.code, pendiente:texto }); return; }
     if (!r.ok || !d.ok) throw new Error(d.error || 'Nexa no pudo responder ahora.');
     NX.msgs.push({ rol:'assistant', texto:d.texto, items:d.items || [], acciones:d.acciones || [], limitada: !!d.limitada });
   } catch (e) {
@@ -247,19 +248,37 @@ function nxPintarCuota(c) {
   // Premium: dos límites (cada 3 horas y por semana); se muestra lo que queda y cuándo se reinicia cada uno
   const hora = d => new Date(d).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   const lim = (c.premiumLimites || []).map(l => `${l.quedan}/${l.max} ${l.nombre}, se reinicia ${hora(l.reinicio)}`).join(' · ');
-  el.innerHTML = c.premium ? `<span title="${lim ? escH(lim) : 'Nexa Premium'}">⭐ <b>Nexa Premium</b>${c.premiumLimites ? ` · te quedan <b>${c.premiumQuedan}</b>` : ''}</span>${lim ? `<small class="nx-cuota-det">${escH(lim)}</small>` : ''}${c.premiumQuedan === 0 && c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}`
-    : `<span><b>${c.restantesHoy}</b> de ${c.gratisDia} mensajes gratis hoy${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}</span><button type="button" onclick="nxIrPremium()">Nexa Premium</button>`;
+  // «Seguir con Lurs» activo: saldo disponible y cómo pausarlo
+  const lurs = c.lurs?.activo ? ` · 🪙 con Lurs (<b>${c.lurs.disponibles}</b>) <button type="button" class="nx-cuota-pausa" onclick="nxPausarLurs()" title="Dejar de usar Lurs cuando se acabe el cupo">Pausar</button>` : '';
+  el.innerHTML = c.premium ? `<span title="${lim ? escH(lim) : 'Nexa Premium'}">⭐ <b>Nexa Premium</b>${c.premiumLimites ? ` · te quedan <b>${c.premiumQuedan}</b>` : ''}</span>${lim ? `<small class="nx-cuota-det">${escH(lim)}</small>` : ''}${c.premiumQuedan === 0 && c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}`
+    : `<span><b>${c.restantesHoy}</b> de ${c.gratisDia} mensajes gratis hoy${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}</span><button type="button" onclick="nxIrPremium()">Nexa Premium</button>`;
 }
 function nxCargarCuota() {
   const s = nxSesion();
   if (!s.token) return;
   nxFetch(s, '/nexus/cuota', 8000).then(r => r.ok ? r.json() : null).then(d => d?.ok && nxViva(s) && nxPintarCuota(d)).catch(() => {});
 }
+// «Seguir con Lurs»: se activa una vez y se reenvía la pregunta que se quedó sin cupo. Sin Lurs suficientes: a la tienda
 async function nxDesbloquear(btn) {
   const caja = btn.closest('.nx-upsell')?.querySelector('.nx-upsell-pago'); if (!caja) return;
+  const i = +btn.closest('[data-nx-i]')?.dataset.nxI, m = NX.msgs[i];
+  if (m?.code === 'IA_SIN_LURS') { nxClose(); switchTab('economia'); window.ecoSec?.('upcoins'); return; }
   caja.innerHTML = '<div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div>';
-  try { await ugPagosListo(); window.UGPagos.creditosIA(caja, { alComprar: () => { nxCargarCuota(); ugContadorUC(); } }); }
-  catch (_) { caja.innerHTML = '<p style="font-size:.8rem">No se pudo cargar. Inténtalo de nuevo.</p>'; }
+  try {
+    const s = nxSesion(), r = await nxFetch(s, '/nexus/lurs', 8000, { method:'POST', body: JSON.stringify({ activo:true }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error);
+    if (!nxViva(s)) return;
+    if (d.cuota) nxPintarCuota(d.cuota);
+    if (m === NX.msgs[i]) NX.msgs.splice(i, 1);
+    nxPintar();
+    if (m?.pendiente) nxEnviar(m.pendiente);
+  } catch (e) { caja.innerHTML = `<p style="font-size:.8rem">${escH(e?.message || 'No se pudo activar. Inténtalo de nuevo.')}</p>`; }
+}
+// Pausar «Seguir con Lurs» desde la barra de cuota
+async function nxPausarLurs() {
+  const s = nxSesion();
+  try { const r = await nxFetch(s, '/nexus/lurs', 8000, { method:'POST', body: JSON.stringify({ activo:false }) }); const d = await r.json().catch(() => ({})); if (d.cuota && nxViva(s)) nxPintarCuota(d.cuota); } catch (_) {}
 }
 function nxIrPremium() { nxClose(); switchTab('economia'); setTimeout(() => ecoCargarPlan(true), 300); }
 

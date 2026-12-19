@@ -44,11 +44,11 @@ El destino sale **solo de la base de datos**: ningún parámetro de la URL decid
 
 ## Decisiones pendientes del propietario (bloquean fases siguientes)
 
-1. **Regla H23** — **resuelta (18-dic-2026): el propietario la canceló.** Sale de los Términos (v8.6) y en `modulos/upcoins.js` queda apagada por defecto; solo `UC_RETIRO_SOLO_PUBLICIDAD=1` o una fecha ISO la encienden, y habría que anunciarla antes. Consecuencia: lo que un creador recibe por regalos y apoyos sigue siendo retirable tras 7 días aunque se pagara con UpCoins comprados; el control antifraude que añadía H23 no se aplica.
+1. **Regla H23** — **resuelta (18-dic-2026): el propietario la canceló.** Sale de los Términos (v8.6) y en `modulos/upcoins.js` queda apagada por defecto; solo `UC_RETIRO_SOLO_PUBLICIDAD=1` o una fecha ISO la encienden, y habría que anunciarla antes. Consecuencia: lo que un creador recibe por regalos y apoyos sigue siendo retirable tras 7 días aunque se pagara con Lurs comprados; el control antifraude que añadía H23 no se aplica.
 2. **Términos y Privacidad** (`public/terminos_condiciones.html`, `public/politica-privacidad.html`): siguen describiendo anuncios, Cuty/Adsterra y la página puente. Son la versión legal vigente; cambiarla requiere versión nueva aprobada y aviso a usuarios. No se tocaron.
 3. **Cuentas de Cuty.io y Adsterra**: el token de publicador de Cuty y las claves de zona de Adsterra estuvieron en el repositorio (historial público). Recomendado: cobrar el saldo pendiente, revocar/rotar el token y cerrar o pausar las cuentas. No se reescribió el historial de Git.
 4. **Fondo Premium / pagos por «pase»**: el reparto al creador cuando un Premium saltaba el puente ya no se dispara. Decidir si el fondo se reparte con otra métrica (p. ej. aperturas de descarga de usuarios Premium) o se retira.
-5. **Ingresos de los creadores**: con este cambio los creadores dejan de ganar por descargas. El modelo que lo sustituye (comisiones, UpCoins, Academy) es de fases F3–F4 y necesita porcentajes y reglas aprobados.
+5. **Ingresos de los creadores**: con este cambio los creadores dejan de ganar por descargas. El modelo que lo sustituye (comisiones, Lurs, Academy) es de fases F3–F4 y necesita porcentajes y reglas aprobados.
 6. `rutas/empresa.js` (P&L interno) aún tiene la línea de ingresos por publicidad; queda en 0 hacia delante.
 
 ## Reversión

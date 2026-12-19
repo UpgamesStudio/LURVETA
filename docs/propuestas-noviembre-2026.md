@@ -38,7 +38,7 @@ Documento de trabajo. Lo implementado en esta tanda está al final, en «Hecho»
 1. **Nexus en la barra de búsqueda:** escribir «juegos de carreras que corran en 3 GB de RAM» y que Nexus lo convierta en filtros. Es la entrada más usada de la app; hoy Nexus no está ahí.
 2. **«¿Funciona en mi celular?»** en cada publicación. Se usan datos del dispositivo (RAM aproximada con `navigator.deviceMemory`, GPU con WebGL) más los requisitos de la publicación. Resultado: semáforo y ajustes sugeridos (por ejemplo, la configuración de Winlator).
 3. **Guía de instalación generada** por publicación (desde la descripción y el «tipo de instalación»), conectada al instalador.
-4. **Radar semanal de tendencias:** el buscador nuevo se ejecuta solo una vez por semana. Detecta lo que está en auge y aún no está en Lurveta, y avisa a los admins y a los creadores con un «esto se busca y nadie lo ha publicado». Opcional: recompensas en UpCoins.
+4. **Radar semanal de tendencias:** el buscador nuevo se ejecuta solo una vez por semana. Detecta lo que está en auge y aún no está en Lurveta, y avisa a los admins y a los creadores con un «esto se busca y nadie lo ha publicado». Opcional: recompensas en Lurs.
 5. **Búsquedas sin resultados → ideas para creadores.** `modulos/search.js` ya registra las búsquedas; Nexus puede convertirlas en «publica esto y tendrás demanda».
 6. **Identidad:** un avatar animado propio, la misma voz en toda la app y un estado visible («Nexus revisó tu publicación», «Nexus encontró 3 mods nuevos»).
 7. **Soporte de primera línea:** Nexus responde los reportes y tickets primero y solo escala a un humano lo que no puede resolver.
@@ -57,7 +57,7 @@ Documento de trabajo. Lo implementado en esta tanda está al final, en «Hecho»
   - Paleta: magenta `#ff2a6d`, cian `#05d9e8` y amarillo `#f9f002` sobre `#0d0221`.
   - Esquinas biseladas con `clip-path`, líneas de escaneo sutiles y un «glitch» solo en títulos.
   - Tipografía display tipo Rajdhani u Orbitron, con Manrope para el texto largo (por legibilidad).
-- **Se puede vender como estilo con UpCoins.** Ya existe la tienda de estilos. También se puede medir con la infraestructura A/B que ya existe para la bienvenida, antes de hacerlo el tema por defecto.
+- **Se puede vender como estilo con Lurs.** Ya existe la tienda de estilos. También se puede medir con la infraestructura A/B que ya existe para la bienvenida, antes de hacerlo el tema por defecto.
 - **Identidad propia:** inspirarse en el género (neo-noir, neón), sin copiar la estética ni las marcas de un juego concreto.
 
 ### Esfuerzo aproximado

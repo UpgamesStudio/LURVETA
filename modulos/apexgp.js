@@ -1,12 +1,12 @@
 /**
  * Lurveta RACING (games/monoplaza): catálogo de mejoras y cosméticos que se pagan con
- * UpCoins, validación de lo que equipa cada piloto y lógica de las salas
+ * Lurs, validación de lo que equipa cada piloto y lógica de las salas
  * multijugador (sin red: rutas/apexgp.js la conecta a Socket.IO).
  */
 'use strict';
 
 const NIVELES = 5;
-// Precio en UC de cada nivel (1..5) de cada mejora de rendimiento
+// Precio en Lurs de cada nivel (1..5) de cada mejora de rendimiento
 const PRECIO_NIVEL = [60, 120, 200, 320, 500];
 const MEJORAS = {
     motor:      { nombre: 'Motor',          desc: '+1,2 % de potencia por nivel' },
@@ -572,7 +572,7 @@ const factorCat = (circuito, cat) => (cat === 'f1' ? 1 : CIRCUITOS[circuito]?.ca
 const minVueltaDe = (circuito, cat = 'f1') => (CIRCUITOS[circuito]?.minVuelta || VUELTA_MIN_S) * Math.max(1, factorCat(circuito, cat) * 0.95);
 /** Ritmo de vuelta de la IA (s) de una categoría en un circuito. */
 const ritmoDe = (circuito, cat = 'f1') => (CIRCUITOS[circuito]?.minVuelta || 60) * 1.285 * factorCat(circuito, cat);
-// Carrera rápida online: UpCoins NO retirables para los 10 primeros (solo pilotos con cuenta
+// Carrera rápida online: Lurs NO retirables para los 10 primeros (solo pilotos con cuenta
 // que terminan la carrera), como mucho RAPIDA_DIA carreras premiadas al día por piloto
 const PREMIOS_RAPIDA = { 1: 12, 2: 9, 3: 7, 4: 6, 5: 5, 6: 4, 7: 3, 8: 3, 9: 2, 10: 2 };
 const TOP_RAPIDA = 10, RAPIDA_DIA = 10, CLASIF_VUELTAS = 2;
@@ -589,9 +589,9 @@ function circuitoRapida(cat, azar = Math.random) {
 const CLIMAS = ['seco', 'lluvia', 'variable'];
 const circuitoOk = c => Object.prototype.hasOwnProperty.call(CIRCUITOS, c) ? c : 'valle';
 
-// UpCoins NO retirables (van al campo de monedas, como las compradas), de 5 en 5,
+// Lurs NO retirables (van al campo de monedas, como las compradas), de 5 en 5,
 // y SOLO para los 5 primeros del ranking mundial de cada semana (campeonato y
-// contrarreloj de cada circuito). Las carreras sueltas no dan UpCoins: dan puntos.
+// contrarreloj de cada circuito). Las carreras sueltas no dan Lurs: dan puntos.
 const PREMIOS = { 1: 15, 2: 10, 3: 5, 4: 5, 5: 5 };
 const TOP_PREMIADO = 5;
 const premioPosicion = pos => PREMIOS[pos] || 0;

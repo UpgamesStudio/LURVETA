@@ -1,19 +1,19 @@
 /**
- * UpCoins (UC): la única moneda de Lurveta. 1 UC = US$0,02 (50 UC = US$1).
+ * Lurs: la única moneda de Lurveta. 1 Lur = US$0,02 (50 Lurs = US$1).
  *
- * Un usuario tiene UpCoins de dos orígenes, que en la app se ven como un solo total:
- *   - comprados o de regalo → campo `monedas` (en UC). Se gastan dentro de Lurveta,
+ * Un usuario tiene Lurs de dos orígenes, que en la app se ven como un solo total:
+ *   - comprados o de regalo → campo `monedas` (en Lurs). Se gastan dentro de Lurveta,
  *     pero NO se retiran como dinero (evita lavado con tarjetas robadas y contracargos).
  *   - ganados como creador → campo `saldo` (en USD, con decimales exactos). Se gastan
  *     igual y además se pueden retirar como dinero real.
  * Al pagar se usan primero los comprados y luego los ganados. Si hay un retiro
  * pendiente, lo ganado está reservado para ese pago y no se puede gastar.
  *
- * F3 · `ucPromo` (en UC) marca la parte de `monedas` que llegó sin dinero detrás (regalo de Premium, referidos, misiones,
+ * F3 · `ucPromo` (en Lurs) marca la parte de `monedas` que llegó sin dinero detrás (regalo de Premium, referidos, misiones,
  * cortesías del panel). Se gasta antes que el resto de `monedas`, y lo que un creador recibe pagado con ella llega como
- * UpCoins no retirables (también marcados promo): un bono nunca se convierte en una obligación de retiro.
+ * Lurs no retirables (también marcados promo): un bono nunca se convierte en una obligación de retiro.
  * Prospectivo: los saldos anteriores no tienen marca. Una `ucPromo` mayor que `monedas` se lee como `monedas`.
- * shortcut: los reembolsos de Academy y de Premium pagados con UC devuelven la parte promo como comprada; guardar dePromo
+ * shortcut: los reembolsos de Academy y de Premium pagados con Lurs devuelven la parte promo como comprada; guardar dePromo
  * en esos recibos si los reembolsos dejan de ser excepcionales (los aprueba el equipo).
  */
 'use strict';
@@ -23,7 +23,7 @@ const ledger = require('./creadorLedger');
 const UC_USD = L.MONEDA_USD;
 const r4 = n => Math.round(n * 10000) / 10000;
 
-/** Total de UpCoins y su desglose a partir del documento del usuario. */
+/** Total de Lurs y su desglose a partir del documento del usuario. */
 function saldoUC(u = {}) {
     const compradas = r4(Math.max(0, u.monedas || 0));
     const ganadas = r4(Math.max(0, (u.saldo || 0) / UC_USD));
@@ -33,7 +33,7 @@ function saldoUC(u = {}) {
 }
 
 /**
- * Cobra `uc` UpCoins de forma atómica. Devuelve { deCompradas, deGanadas } o null si
+ * Cobra `uc` Lurs de forma atómica. Devuelve { deCompradas, deGanadas } o null si
  * no alcanza (o la cuenta está restringida). `devolver` deshace el cobro exacto.
  */
 async function cobrar(Usuario, usuario, uc, { ref, session, diario } = {}) {
@@ -71,10 +71,10 @@ async function devolver(Usuario, usuario, cobro, { ref } = {}) {
 /**
  * Diario de cobros (Shield Fase D · atomicidad sin transacciones multi-documento).
  *
- * Problema: «cobrar UpCoins → crear el registro (LiveTx)» son dos escrituras. Si el proceso caía entre ambas, el
+ * Problema: «cobrar Lurs → crear el registro (LiveTx)» son dos escrituras. Si el proceso caía entre ambas, el
  * usuario quedaba cobrado y sin regalo, Super Chat, apoyo o compra, y nada lo detectaba.
  * Ahora `cobrar(..., { diario: ref })` deja en la propia cuenta, en la misma escritura que el cobro, un apunte abierto
- * `{ ref, c, g, t }` (UpCoins comprados y ganados que salieron). Mientras el apunte está abierto la misma ref no se
+ * `{ ref, c, g, t }` (Lurs comprados y ganados que salieron). Mientras el apunte está abierto la misma ref no se
  * vuelve a cobrar. Al terminar bien se cierra (`cerrarCobro`); si falla, `deshacerCobro` devuelve EXACTAMENTE lo cobrado,
  * a su clase original, una sola vez (el apunte se quita en la misma escritura que la devolución). `recuperarCobros`
  * (cada minuto y al arrancar) resuelve los apuntes que un proceso caído dejó abiertos (`resolverCobro`).
@@ -122,14 +122,14 @@ async function recuperarCobros(Usuario, LiveTx, { minMs = 120000, logger, alDevo
         try {
             const que = await resolverCobro(Usuario, LiveTx, u.usuario, a.ref);
             if (que === 'cerrado') r.cerrados++;
-            if (que === 'devuelto') { r.devueltos++; logger?.warn?.(`[upcoins] cobro sin entrega devuelto a @${u.usuario}: ${a.c + a.g} UC`); await alDevolver?.(u.usuario, a); }
+            if (que === 'devuelto') { r.devueltos++; logger?.warn?.(`[upcoins] cobro sin entrega devuelto a @${u.usuario}: ${a.c + a.g} Lurs`); await alDevolver?.(u.usuario, a); }
         } catch (e) { logger?.error?.(`[upcoins] recuperación de un cobro abierto: ${e.message}`); }
     }
     return r;
 }
 
 /**
- * Reembolso o contracargo de un paquete de UpCoins, recuperable: primero se anota la reversión pendiente en el
+ * Reembolso o contracargo de un paquete de Lurs, recuperable: primero se anota la reversión pendiente en el
  * registro; el descuento lleva una marca en la cuenta (una sola vez aunque se repita); al final se cierra.
  * Un aviso repetido del proveedor o la recuperación periódica terminan lo que una caída dejó a medias.
  */
@@ -151,18 +151,18 @@ async function motivoSinSaldo(Usuario, usuario, uc) {
     const u = await Usuario.findOne({ usuario }).select('monedas saldo solicitudPagoPendiente listaNegraAdmin').lean();
     if (u?.listaNegraAdmin) return 'Tu cuenta no puede hacer pagos';
     const s = saldoUC(u || {});
-    if (s.bloqueadas && s.compradas < uc && s.compradas + s.ganadas >= uc) return 'Tienes un retiro pendiente: tus UpCoins ganados están reservados para ese pago hasta que se procese.';
-    return `Necesitas ${uc} UpCoins y tienes ${Math.floor(s.total)}`;
+    if (s.bloqueadas && s.compradas < uc && s.compradas + s.ganadas >= uc) return 'Tienes un retiro pendiente: tus Lurs ganados están reservados para ese pago hasta que se procese.';
+    return `Necesitas ${uc} Lurs y tienes ${Math.floor(s.total)}`;
 }
 
 /**
- * Migración única: antes 1 moneda valía US$0,01; ahora 1 UC vale US$0,02. Se divide
+ * Migración única: antes 1 moneda valía US$0,01; ahora 1 Lur vale US$0,02. Se divide
  * a la mitad redondeando a favor del usuario. Idempotente (marca ucv = 2 por usuario).
  */
 async function migrar(Usuario, logger) {
     const r = await Usuario.updateMany({ ucv: { $ne: 2 } },
         [{ $set: { monedas: { $ceil: { $divide: [{ $ifNull: ['$monedas', 0] }, 2] } }, ucv: 2 } }], { updatePipeline: true });
-    if (r.modifiedCount) logger?.info?.(`[upcoins] ${r.modifiedCount} cuenta(s) convertidas a UpCoins (1 UC = US$${UC_USD})`);
+    if (r.modifiedCount) logger?.info?.(`[upcoins] ${r.modifiedCount} cuenta(s) convertidas a Lurs (1 Lur = US$${UC_USD})`);
     return r.modifiedCount;
 }
 
@@ -199,8 +199,8 @@ const marcaCompra = ref => ({ $slice: [{ $concatArrays: [{ $ifNull: ['$comprasAp
 /**
  * Shield H23 · solo lo ganado por publicidad es retirable. Con UC_RETIRO_SOLO_PUBLICIDAD=1, lo que un creador recibe
  * de otro usuario (regalos, Super Chat, apoyos, accesos, pase Premium) conserva la clase con la que se pagó: la parte
- * que el pagador cubrió con UpCoins ganados (ya retirables) sigue siendo retirable; la cubierta con UpCoins comprados,
- * de regalo, de suscripción o con tarjeta llega como UpCoins NO retirables (monedas). El valor total no cambia.
+ * que el pagador cubrió con Lurs ganados (ya retirables) sigue siendo retirable; la cubierta con Lurs comprados,
+ * de regalo, de suscripción o con tarjeta llega como Lurs NO retirables (monedas). El valor total no cambia.
  * Antes de la fecha de vigencia (o con '0'): comportamiento anterior, todo retirable tras la retención. Es prospectiva: no reclasifica
  * saldos existentes (eso exige aprobación expresa y revisión legal; ver docs/shield/h23-economia.md).
  */
@@ -221,7 +221,7 @@ const soloPublicidad = (env = process.env, ahora = Date.now()) => ahora >= h23De
 function claseCreador(creadorUsd, cobro, env = process.env) {
     const total = (cobro?.deCompradas || 0) + (cobro?.deGanadas || 0);
     if (!soloPublicidad(env)) {
-        // F3: lo pagado con UpCoins de regalo o promoción llega como UpCoins no retirables, nunca como dinero
+        // F3: lo pagado con Lurs de regalo o promoción llega como Lurs no retirables, nunca como dinero
         const promo = total > 0 ? Math.min(cobro.dePromo || 0, total) : 0;
         if (!promo) return { retirableUsd: creadorUsd, noRetirableUc: 0 };
         const retirableUsd = r4(creadorUsd * (total - promo) / total);
@@ -245,7 +245,7 @@ async function abonarCreador(Usuario, usuario, clase, retener) {
 }
 /** Lo que pasa de retenido a retirable al liberar o se descuenta al revertir (registros anteriores: creadorUsd). */
 const retirableDe = tx => tx.retirableUsd ?? tx.creadorUsd ?? 0;
-/** Etapa $set que descuenta (sin bajar de 0) los UpCoins no retirables abonados por un registro que se revierte. */
+/** Etapa $set que descuenta (sin bajar de 0) los Lurs no retirables abonados por un registro que se revierte. */
 const restarNoRetirable = tx => tx.creadorUc ? { monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.creadorUc] }] }, ucPromo: { $max: [0, { $subtract: [{ $ifNull: ['$ucPromo', 0] }, tx.creadorUc] }] } } : {};
 
 module.exports = { UC_USD, saldoUC, cobrar, devolver, hayCobroAbierto, cobroRepetido, cerrarCobro, deshacerCobro, resolverCobro, recuperarCobros, revertirCompra, motivoSinSaldo, migrar, entregarUnaVez, filtroCompra, pushCompra, marcaCompra,

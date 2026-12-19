@@ -121,7 +121,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     C.prueba('buscador universal abre diez sugerencias', await p.evaluate(() => document.querySelector('#lv-universal-search').open && document.querySelectorAll('#lv-universal-search .lv-nav-chips button').length >= 10));
     await p.evaluate(() => document.querySelector('#lv-universal-search').close());
     await p.evaluate(() => window.LurvetaNavigation.openHub());
-    C.prueba('centro de servicios conserva los servicios y agrupa la economía sin duplicados', await p.evaluate(() => {const labels=[...document.querySelectorAll('#lv-services .lv-services-grid button span')].map(x=>x.textContent);return ['Live','Blogs','Chats','Economía','Buscar'].every(s=>labels.includes(s))&&labels.filter(s=>s==='Economía').length===1&&!['Premium','Comprar UpCoins','Ganancias','Cobros'].some(s=>labels.includes(s));}));
+    C.prueba('centro de servicios conserva los servicios y agrupa la economía sin duplicados', await p.evaluate(() => {const labels=[...document.querySelectorAll('#lv-services .lv-services-grid button span')].map(x=>x.textContent);return ['Live','Blogs','Chats','Economía','Buscar'].every(s=>labels.includes(s))&&labels.filter(s=>s==='Economía').length===1&&!['Premium','Comprar Lurs','Ganancias','Cobros'].some(s=>labels.includes(s));}));
     await p.evaluate(() => document.querySelector('#lv-services').close());
   // Enlace directo a Economía: la cabecera del catálogo no aparece ni un fotograma
     await p.evaluate(() => sessionStorage.clear());

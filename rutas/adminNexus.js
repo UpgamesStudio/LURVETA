@@ -78,7 +78,7 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
             datos.pagos = { pendientes: pend.length, totalPendienteUSD: +pend.reduce((a, p) => a + (p.monto || 0), 0).toFixed(2),
                 masAntiguoHaceDias: pend[0] ? Math.floor((ahora - new Date(pend[0].fecha)) / D) : 0, deUsuariosEnListaNegra: negros.map(u => u.usuario) };
         })());
-        // Economía UpCoins (ventas con dinero, Premium, circulación y contracargos)
+        // Economía Lurs (ventas con dinero, Premium, circulación y contracargos)
         if (algun(adm, ['finanzas', 'estadisticas']) && mongoose.models.LiveTx) tareas.push((async () => {
             const LiveTx = mongoose.models.LiveTx, ahoraD = new Date(ahora);
             const conDinero = { estado: { $ne: 'revertida' }, tipo: { $in: ['compra', 'plan', 'acceso', 'business'] }, metodo: { $nin: ['upcoins', 'monedas', 'saldo', 'pase'] }, $or: [{ tipo: { $ne: 'acceso' } }, { monedas: 0 }] };
@@ -88,7 +88,7 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
                 Usuario.countDocuments({ planHasta: { $gt: ahoraD } }),
                 Usuario.countDocuments({ planHasta: { $gt: ahoraD, $lte: new Date(ahora + 3 * D) } }),
                 LiveTx.countDocuments({ estado: 'revertida', fecha: { $gte: new Date(ahora - 7 * D) } }),
-                // Revisión prioritaria pagada: si pasan 24 h sin revisar se devuelven los UC
+                // Revisión prioritaria pagada: si pasan 24 h sin revisar se devuelven los Lurs
                 Juego.find({ status: { $in: ['pendiente', 'pending'] }, prioridadDesde: { $ne: null }, prioridadReembolso: { $ne: true } }).select('prioridadDesde').lean(),
             ]);
             const c = circ[0] || {};
@@ -138,7 +138,7 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
         if (p?.pendientes) add(p.masAntiguoHaceDias >= 3 ? 'alta' : 'media', '💰', `${p.pendientes} pago(s) pendiente(s) por $${p.totalPendienteUSD}${p.masAntiguoHaceDias ? ` (el más antiguo hace ${p.masAntiguoHaceDias} días)` : ''}`, 'pays');
         if (e?.intentosBloqueados24h?.length) add('alta', '🔐', `Intentos bloqueados del equipo en 24 h: ${e.intentosBloqueados24h.map(x => `@${x.admin} (${x.intentos})`).join(', ')}`, 'audit');
         if (u?.alertasFraudeGraves) add('alta', '🚨', `${u.alertasFraudeGraves} alerta(s) de fraude grave sin revisar`, 'usrs');
-        if (d.economia?.revisionesPrioritariasPendientes) add(d.economia.prioritariasCercaDe24h ? 'alta' : 'media', '⚡', `${d.economia.revisionesPrioritariasPendientes} publicación(es) con revisión prioritaria pagada${d.economia.prioritariasCercaDe24h ? ` (${d.economia.prioritariasCercaDe24h} a punto de cumplir 24 h: si no se revisan se devuelven los UpCoins)` : ''}`, 'revn');
+        if (d.economia?.revisionesPrioritariasPendientes) add(d.economia.prioritariasCercaDe24h ? 'alta' : 'media', '⚡', `${d.economia.revisionesPrioritariasPendientes} publicación(es) con revisión prioritaria pagada${d.economia.prioritariasCercaDe24h ? ` (${d.economia.prioritariasCercaDe24h} a punto de cumplir 24 h: si no se revisan se devuelven los Lurs)` : ''}`, 'revn');
         if (d.economia?.contracargosOReembolsos7d) add('alta', '↩️', `${d.economia.contracargosOReembolsos7d} compra(s) reembolsada(s) o con contracargo en 7 días: revisa esas cuentas (quedan en lista negra)`, 'econ');
         if (r?.sinAnalizar) add('media', '✦', `${r.sinAnalizar} publicación(es) en revisión sin analizar con Nexa`, 'revn');
         if (r?.nexusRecomiendaAprobar) add('media', '✅', `${r.nexusRecomiendaAprobar} publicación(es) que Nexa recomienda aprobar: puedes aprobarlas rápido`, 'revn');
@@ -151,8 +151,8 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
     }
 
     const ROL_TXT = { owner: 'dueño de Lurveta' };
-    const sistemaBase = adm => `Eres Nexa, el asistente de administración de Lurveta (plataforma de mods, juegos indie, apps, software y videos con una sola moneda: UpCoins, 1 UC = US$0,02).
-Economía: los usuarios compran UpCoins con tarjeta (Mercado Pago) o PayPal y los gastan en regalos de lives, Premium, mensajes de Nexa, estilo del perfil y destacar publicaciones (Lurveta ya no muestra publicidad: la descarga es directa y gratis para todos, sin página puente). Los creadores ganan UpCoins con el 25 % de regalos, Super Chat y apoyos, nunca por descargas ni por vistas; lo ganado por publicidad antes de retirarla se conserva y se concilia en Economía. SOLO lo ganado se retira como dinero; lo comprado nunca. Premium (7, 30 o 365 días) da Nexa ilimitado y más visibilidad. El creador recibe como máximo el 30 % de cada venta.
+    const sistemaBase = adm => `Eres Nexa, el asistente de administración de Lurveta (plataforma de mods, juegos indie, apps, software y videos con una sola moneda: Lurs, 1 Lur = US$0,02).
+Economía: los usuarios compran Lurs con tarjeta (Mercado Pago) o PayPal y los gastan en regalos de lives, Premium, mensajes de Nexa, estilo del perfil y destacar publicaciones (Lurveta ya no muestra publicidad: la descarga es directa y gratis para todos, sin página puente). Los creadores ganan Lurs con el 25 % de regalos, Super Chat y apoyos, nunca por descargas ni por vistas; lo ganado por publicidad antes de retirarla se conserva y se concilia en Economía. SOLO lo ganado se retira como dinero; lo comprado nunca. Premium (7, 30 o 365 días) da Nexa ilimitado y más visibilidad. El creador recibe como máximo el 30 % de cada venta.
 Hablas con @${adm.usuario}, ${ROL_TXT[adm.rol] || `sub-administrador (${adm.rolNombre || adm.rol})`} con permisos: ${adm.rol === 'owner' ? 'todos' : (adm.permisos || []).join(', ')}.
 Responde SIEMPRE en español, como un analista profesional: directo, con cifras concretas y prioridades claras. Usa viñetas cortas cuando ayuden.
 Usa SOLO los datos que te doy (son reales y actuales). Si algo no está en los datos o no es de su área, dilo y sugiere dónde mirarlo. No inventes cifras ni nombres.

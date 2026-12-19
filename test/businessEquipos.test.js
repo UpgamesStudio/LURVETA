@@ -244,7 +244,7 @@ const PIN = 'llave-de-prueba-business-2';
             const d = await U.findOne({ usuario: u });
             for (const k of ['saldo', 'upcoins', 'planHasta', 'adminRol', 'verificadoNivel']) assert.deepEqual(d[k], antes[u][k], `${u}.${k} intacto`);
         }
-        console.log('  ✓ catálogo configurable, suscripción, cancelación y reanudación; precios bloqueados; saldo/UpCoins/Premium intactos');
+        console.log('  ✓ catálogo configurable, suscripción, cancelación y reanudación; precios bloqueados; saldo/Lurs/Premium intactos');
 
         // ── Transferencia de propiedad (dos pasos) ──
         assert.equal((await llamar('olga', 'POST', `${W_}/transferencia`, { a: mDev.id, confirmar: 'otro' })).d.code, 'CONFIRMAR');

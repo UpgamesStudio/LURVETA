@@ -17,7 +17,7 @@ test('estado de resultados: ingresos, costos de creadores, comisiones y manuales
         ventas: [
             { producto: 'premium', dinero: true, n: 2, usd: 10, creador: 1 },
             { producto: 'paquete', dinero: true, n: 1, usd: 5, creador: 0 },
-            { producto: 'regalo', dinero: false, n: 4, usd: 0, creador: 2 },      // regalo con UC: no es ingreso, sí costo
+            { producto: 'regalo', dinero: false, n: 4, usd: 0, creador: 2 },      // regalo con Lurs: no es ingreso, sí costo
         ],
         anuncios: { vistos: 2000, creadoresUsd: 3 }, blogs: { vistos: 500, creadoresUsd: 0.5 },
         costos: [{ categoria: 'servidor', usd: 5 }, { categoria: 'servidor', usd: 2 }, { categoria: 'marketing', usd: 1 }], cfg,

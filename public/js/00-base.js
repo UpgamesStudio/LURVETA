@@ -100,17 +100,17 @@ function ugPedirSesion(accion = 'interactuar') {
   return false;
 }
 window.ugPedirSesion = ugPedirSesion;
-// ── Contador de UpCoins en la cabecera (comprados + ganados; toca para recargar) ──
+// ── Contador de Lurs en la cabecera (comprados + ganados; toca para recargar) ──
 function ugContadorUC(total) {
   if (!ugSesion()) return;
   const acc = document.querySelector('.hdr-actions'); if (!acc) return;
   let b = document.getElementById('hdr-uc');
   if (!b) {
-    b = document.createElement('button'); b.id = 'hdr-uc'; b.className = 'hdr-uc'; b.type = 'button'; b.title = 'Tus UpCoins'; b.setAttribute('aria-label', 'Tus UpCoins');
+    b = document.createElement('button'); b.id = 'hdr-uc'; b.className = 'hdr-uc'; b.type = 'button'; b.title = 'Tus Lurs'; b.setAttribute('aria-label', 'Tus Lurs');
     b.onclick = () => { switchTab('economia'); setTimeout(() => { document.getElementById('eco-tienda')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); ecoAbrirTienda(); }, 350); };
     acc.insertBefore(b, acc.firstChild);
   }
-  const pintar = t => { const n = Math.floor(t || 0); b.innerHTML = `<span class="hdr-uc-coin" aria-hidden="true"></span><span class="hdr-uc-txt"><b>${n >= 1e5 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : n.toLocaleString('es-CO')}</b><small>UpCoins</small></span>`; };
+  const pintar = t => { const n = Math.floor(t || 0); b.innerHTML = `<span class="hdr-uc-coin" aria-hidden="true"></span><span class="hdr-uc-txt"><b>${n >= 1e5 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : n.toLocaleString('es-CO')}</b><small>Lurs</small></span>`; };
   if (!b.firstChild) pintar(0);   // mientras llega el saldo, la píldora no queda vacía
   if (typeof total === 'number') return pintar(total);
   fetch(`${API_URL}/monedas/saldo`, { headers: { Authorization: `Bearer ${LS.get('token')}` } }).then(r => r.ok ? r.json() : null).then(d => d?.success && pintar(d.upcoins?.total ?? d.monedas)).catch(() => {});

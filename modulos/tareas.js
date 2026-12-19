@@ -139,7 +139,7 @@ function iniciarJobsAutomaticos() {
                 const lista = l.slice(0, 5).map(x => `"${String(x.it.title).slice(0, 40)}"`).join(', ') + (l.length > 5 ? ` y ${l.length - 5} más` : '');
                 crearNotif({ destinatario: usuario, tipo: 'sistema', emisor: 'Lurveta', itemId: String(l[0].it._id), itemTitle: 'Revisión', itemImage: l[0].it.image || '',
                     mensaje: l.length === 1 ? Sospecha.mensajeCreador(l[0].it.title, l[0].juego)
-                        : `⚠️ ${l.length} publicaciones tuyas (${lista}) coinciden con juegos comerciales. Siguen visibles, pero no generarán UpCoins mientras el equipo verifica que no sean juegos completos. Si son mods o configuraciones, edita sus títulos para indicarlo.` });
+                        : `⚠️ ${l.length} publicaciones tuyas (${lista}) coinciden con juegos comerciales. Siguen visibles, pero no generarán Lurs mientras el equipo verifica que no sean juegos completos. Si son mods o configuraciones, edita sus títulos para indicarlo.` });
             }
             const total = [...porAutor.values()].reduce((a, l) => a + l.length, 0);
             if (total) { memCache.invalidate('items:*'); logger.info(`JOB 5c: ${total} publicaciones pasaron a verificación (${porAutor.size} creadores)`); }

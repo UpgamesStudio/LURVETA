@@ -1,4 +1,4 @@
-// Lurveta Blogs · fase 4: apoyar un blog con UpCoins y enlaces de afiliado
+// Lurveta Blogs · fase 4: apoyar un blog con Lurs y enlaces de afiliado
 'use strict';
 const assert = require('assert');
 const V = require('../modulos/blogs/validar');

@@ -180,9 +180,9 @@ app.post('/admin/finanzas/procesar-pago/:id', verificarAdmin, [param('id').isMon
         // Shield D-11: una cuenta marcada por fraude o contracargo no cobra hasta que alguien la revise
         if (await Usuario.exists({ usuario: previo.usuario, listaNegraAdmin: true }))
             return res.status(409).json({ success: false, code: 'LISTA_NEGRA', error: 'La cuenta está en lista negra: rechaza el retiro o quita la marca tras revisarla antes de pagar.' });
-        // F3 antifraude: el retiro viene sobre todo de UpCoins comprados por pocos pagadores o por cuentas nuevas: un admin lo confirma a sabiendas
+        // F3 antifraude: el retiro viene sobre todo de Lurs comprados por pocos pagadores o por cuentas nuevas: un admin lo confirma a sabiendas
         if (previo.antifraude?.motivos?.length && req.body?.confirmarAntifraude !== true)
-            return res.status(409).json({ success: false, code: 'ANTIFRAUDE_REVISION', antifraude: previo.antifraude, error: `Revisa este retiro antes de pagarlo: ${Math.round((previo.antifraude.parteComprados || 0) * 100)} % viene de UpCoins comprados (${previo.antifraude.motivos.join(', ')}).` });
+            return res.status(409).json({ success: false, code: 'ANTIFRAUDE_REVISION', antifraude: previo.antifraude, error: `Revisa este retiro antes de pagarlo: ${Math.round((previo.antifraude.parteComprados || 0) * 100)} % viene de Lurs comprados (${previo.antifraude.motivos.join(', ')}).` });
         if (await Retiros.yaDescontado(Usuario, previo)) {
             await Pago.updateOne({ _id: id, estado: 'pendiente' }, { $set: { estado: 'procesado', revision: 'incierto', recuperacionHistorica: true, procesadoEn: new Date() }, $push: { historial: { $each: [{ fecha: new Date(), accion: 'recuperacion_historica', por: req.admin.usuario, detalle: 'Descuento previo; no reenviar' }], $slice: -100 } } });
             return res.status(409).json({ success: false, incierto: true, error: 'El retiro ya tiene un descuento registrado; verifica la evidencia en En revisión' });

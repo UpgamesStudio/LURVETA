@@ -6,9 +6,9 @@
  *    base). La experiencia Personal/Business no autoriza nada; el navegador no envía plan ni límites.
  *  - Ningún precio es comercial hasta que el propietario lo apruebe: un plan con importe solo puede quedar en
  *    borrador mientras los cobros no estén habilitados (cobrosHabilitados). Con ellos, un plan activo en USD se paga
- *    con Mercado Pago, el mismo motor de Premium y UpCoins (rutas/tienda.js, producto business:<espacio>:<plan>):
+ *    con Mercado Pago, el mismo motor de Premium y Lurs (rutas/tienda.js, producto business:<espacio>:<plan>):
  *    prepago por periodos, sin renovación automática; cotizar/aplicarPago/revertirPago son su lado Business.
- *  - Nada aquí toca saldo, UpCoins, Premium ni pases. La función `academy` de un plan la consulta Academy
+ *  - Nada aquí toca saldo, Lurs, Premium ni pases. La función `academy` de un plan la consulta Academy
  *    (businessEquipos.academyDe); solo cuenta en una suscripción de pago o asignada por Lurveta, nunca en el base.
  *  - Límites atómicos: el contador `uso.<recurso>` del espacio se incrementa con un filtro condicional, así que dos
  *    altas simultáneas no superan el límite. Un corte entre la reserva y el alta deja el contador alto (nunca bajo);
@@ -485,7 +485,7 @@ async function reanudar(w, por, { session } = {}) {
     });
 }
 
-// ── Pagos del proveedor: Mercado Pago, el mismo motor de Premium y UpCoins (rutas/tienda.js) ──
+// ── Pagos del proveedor: Mercado Pago, el mismo motor de Premium y Lurs (rutas/tienda.js) ──
 const MONEDA_PAGO = 'USD';
 const MAX_PAGOS = 100;
 const enVigor = (s, ahora = new Date()) => !!s && ['activa', 'cancelada'].includes(s.estado) && (!s.fin || s.fin > ahora);
