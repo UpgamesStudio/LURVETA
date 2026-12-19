@@ -231,11 +231,12 @@
     invalidar();   // lo que cargaba con la estructura anterior ya no se pinta
     document.getElementById('lvp-cambiar').hidden = e.modo !== 'business';
     if (e.modo !== 'business') { ctx = null; wsId = null; recibidas = null; document.getElementById('lvp-ws-nombre').textContent = ''; pintarSelector(); return activar(estado); }
-    await cargarRecibidas();
+    // Las invitaciones recibidas y el espacio se piden a la vez (antes, uno detrás del otro: un viaje de ida y
+    // vuelta más al abrir el panel). Elegir el espacio no depende de las invitaciones; la vista se pinta con ambas.
     wsId = elegirEspacio(estado);
     pintarSelector();
-    if (!wsId) { ctx = null; document.getElementById('lvp-ws-nombre').textContent = ''; return activar(estado); }
-    await cargarCtx();
+    if (!wsId) { await cargarRecibidas(); ctx = null; document.getElementById('lvp-ws-nombre').textContent = ''; return activar(estado); }
+    await cargarCtx(cargarRecibidas);
   }
   function pintarSelector() {
     const opciones = estado.espacios.filter(x => x.estado !== 'suspendido' || x.rol === 'propietario');
@@ -244,10 +245,12 @@
   }
   sel.addEventListener('change', () => { wsId = sel.value; vetados.delete(wsId); statsDias = null; try { sessionStorage.setItem('lvp_ws', wsId); } catch (_) {} cargarCtx(); });
 
-  async function cargarCtx() {
+  async function cargarCtx(ademas) {
     invalidar();   // hallazgo 01: lo pendiente del espacio anterior no llega a pintarse
     pintar(cargando('Cargando el espacio…'));
-    const r = await api(W());
+    // `ademas` (las invitaciones al abrir el panel) sale después de invalidar(), que cancela lo pedido antes.
+    // Solo una función cuenta: «Reintentar» llama a cargarCtx con el evento del clic.
+    const [r] = await Promise.all([api(W()), typeof ademas === 'function' ? ademas() : null]);
     if (!r.ok) {
       // Hallazgo 14: un 403/404 ya no relee la cuenta en bucle. Suspendido se muestra tal cual; sin acceso, el
       // espacio se descarta en esta página (y de la sesión) y se relee la cuenta una vez para elegir otro.
