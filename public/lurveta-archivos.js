@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   const PARALELO = 3, INTENTOS = 5, LOTE_URLS = 6;
-  const ESTADOS = { subiendo: 'Subida sin terminar', cuarentena: 'En revisión', aprobado: 'Disponible', rechazado: 'Rechazado', eliminando: 'Eliminando…' };
+  const ESTADOS = { subiendo: 'Subida sin terminar', cuarentena: 'En análisis', aprobado: 'Disponible', rechazado: 'Rechazado', eliminando: 'Eliminando…' };
   const tareas = new Map();   // id de archivo → subida en curso de esta pestaña (sobrevive a cambiar de vista)
   let k = null, base = '', lista = null, alm = null, pubs = null, siguiente = null, filtro = '', repintar = () => {};
 
@@ -197,7 +197,7 @@
     const h = k.h, t = tareas.get(a.id), pub = a.juegoId && pubs && pubs.find(p => p.id === a.juegoId);
     const sube = k.escribe('archivos.subir');
     const chip = h('span', { class: 'lvp-chip' + (a.estado === 'aprobado' ? ' lvp-ok' : a.estado === 'cuarentena' ? ' lvp-pronto' : '') }, ESTADOS[a.estado] || a.estado);
-    const detalle = a.estado === 'cuarentena' ? 'El equipo de Lurveta lo revisa antes de que pueda descargarse. Mientras tanto nadie puede descargarlo.'
+    const detalle = a.estado === 'cuarentena' ? 'El antivirus lo está analizando (suele tardar unos minutos; recarga para ver el resultado). Mientras tanto nadie puede descargarlo. Si detecta algo o no puede analizarlo, se rechaza y se borra.'
       : a.estado === 'rechazado' ? `Motivo: ${a.motivo || 'no indicado'}. No se entrega; puedes eliminarlo y subir una versión corregida.`
       : a.estado === 'aprobado' ? (a.vigente ? 'Es el archivo que entrega «Descargar» en su publicación.' : a.juegoId ? 'Versión anterior: ya no es la que se entrega.' : 'Asígnalo a una publicación para que se pueda descargar.') + ` ${a.revision.alcance}`
       : '';
@@ -259,7 +259,7 @@
     const cuota = h('div', { class: 'lvp-uso' },
       h('div', { class: 'lvp-uso-cab' }, h('span', null, 'Almacenamiento del espacio'), h('b', null, `${tamano(alm.usadoBytes)} de ${tamano(alm.limiteBytes)}`)),
       h('div', { class: 'lvp-uso-barra', role: 'progressbar', 'aria-label': 'Almacenamiento usado', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) }, h('span', { style: `--p:${pct}%` })),
-      h('small', { class: 'lvp-tenue' }, 'Lo comparte todo el espacio. Cuenta lo disponible, lo que está en revisión, las versiones anteriores y las subidas en curso. 1 GB = 1.000.000.000 bytes.'));
+      h('small', { class: 'lvp-tenue' }, 'Lo comparte todo el espacio. Cuenta lo disponible, lo que está en análisis, las versiones anteriores y las subidas en curso. 1 GB = 1.000.000.000 bytes.'));
     const zonaAlerta = h('div', { role: 'alert' });
     alerta = texto => zonaAlerta.replaceChildren(k.aviso(texto, 'error'));
     const subir = !alm.subidas ? k.tarjeta('Subir un archivo', k.aviso(alm.motivo, 'info'))
@@ -268,7 +268,7 @@
       : k.tarjeta('Subir un archivo', h('p', { class: 'lvp-tenue' }, `Hasta ${tamano(alm.maxArchivoBytes)} por archivo. ${alm.analisis}`), formulario());
     const filtros = h('div', { class: 'lvp-filtros' }, h('label', null, h('span', { class: 'lvp-sr' }, 'Estado'),
       h('select', { 'aria-label': 'Filtrar por estado', onchange: async e => { filtro = e.target.value; lista = null; repintar(); await recargar().catch(err => alerta(err.message)); } },
-        [['', 'Todos'], ['subiendo', 'Subidas sin terminar'], ['cuarentena', 'En revisión'], ['aprobado', 'Disponibles'], ['rechazado', 'Rechazados']].map(([v, t]) => h('option', { value: v, selected: v === filtro }, t)))));
+        [['', 'Todos'], ['subiendo', 'Subidas sin terminar'], ['cuarentena', 'En análisis'], ['aprobado', 'Disponibles'], ['rechazado', 'Rechazados']].map(([v, t]) => h('option', { value: v, selected: v === filtro }, t)))));
     const mas = siguiente && k.accion('Ver más', async () => {
       const d = await k.pedir(k.W(`/archivos?antes=${encodeURIComponent(siguiente)}${filtro ? '&estado=' + filtro : ''}`));
       lista = lista.concat(d.archivos); siguiente = d.siguiente; repintar();

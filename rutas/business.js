@@ -300,7 +300,12 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     }));
     app.get(`${arc}/:arc`, ...base, enWs('archivo', async (req, res, ctx) => ok(res, await Archivos.progreso(ctx, req.params.arc))));
     app.post(`${arc}/:arc/partes`, ...base, enWs('archivo-partes', async (req, res, ctx) => ok(res, await Archivos.urlsPartes(ctx, req.params.arc, req.body?.partes))));
-    app.post(`${arc}/:arc/completar`, ...base, enWs('archivo-completar', async (req, res, ctx) => ok(res, { archivo: Archivos.vista(await Archivos.completar(ctx, req.params.arc)) })));
+    app.post(`${arc}/:arc/completar`, ...base, enWs('archivo-completar', async (req, res, ctx) => {
+        const a = await Archivos.completar(ctx, req.params.arc);
+        ok(res, { archivo: Archivos.vista(a) });
+        // El antivirus empieza en cuanto llega el archivo (sin esperar al ciclo); si falla, lo retoma el ciclo
+        setImmediate(() => Archivos.analizar(a._id).catch(e => logger.warn(`[archivos] análisis ${a._id}: ${e.code || e.message}`)));
+    }));
     app.post(`${arc}/:arc/cancelar`, ...base, enWs('archivo-cancelar', async (req, res, ctx) => ok(res, { archivo: Archivos.vista(await Archivos.cancelar(ctx, req.params.arc)) })));
     app.patch(`${arc}/:arc`, ...base, enWs('archivo-asignar', async (req, res, ctx) => ok(res, { archivo: Archivos.vista(await Archivos.asignar(ctx, req.params.arc, req.body?.juegoId ?? null)) })));
     app.delete(`${arc}/:arc`, ...base, enWs('archivo-eliminar', async (req, res, ctx) => ok(res, await Archivos.eliminar(ctx, req.params.arc))));
@@ -341,10 +346,9 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         // Archivos alojados: ver = quien ve espacios; aprobar, rechazar y retirar = moderación (no finanzas)
         app.get('/admin/business/archivos/estado', verificarAdmin, adm('archivos-estado', async (req, res) => ok(res, await Archivos.estadoAdmin())));
         app.get('/admin/business/archivos', verificarAdmin, adm('archivos', async (req, res) => ok(res, await Archivos.listarAdmin(req.query))));
+        // F3: la aprobación es automática (antivirus). Nada se publica sin analizar, ni siquiera desde el panel.
         app.post('/admin/business/archivos/:arc/aprobar', verificarAdmin, adm('archivo-aprobar', async (req, res) => {
-            const a = await Archivos.aprobar(req.params.arc, { admin: quien(req) });
-            logger.info(`[archivos] ${a._id} aprobado por @${quien(req)}`);
-            ok(res, { archivo: Archivos.vista(a, { admin: true }) });
+            err(res, 409, 'APROBACION_AUTOMATICA', 'Los archivos se publican solo si el antivirus no detecta nada. Desde el panel solo se puede rechazar o retirar.');
         }));
         // POST (no GET): exige el permiso «Sanciones» y queda en la auditoría quién descargó qué
         app.post('/admin/business/archivos/:arc/muestra', verificarAdmin, adm('archivo-muestra', async (req, res) => {
@@ -365,8 +369,17 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     Archivos.asegurarUso().catch(e => logger.warn(`[archivos] contador global: ${e.message}`));
     {   // Estado del almacenamiento al arrancar, sin secretos. Si falta algo, solo R2 queda apagado: el resto sigue igual.
         const al = require('../modulos/almacenamiento').config();
-        if (al.configurado) logger.info(`[archivos] R2 configurado (${al.produccion ? 'producción' : 'staging'}) · subidas ${al.subidas && al.limiteGlobal ? 'activas' : 'apagadas'} · descargas ${al.descargas ? 'activas' : 'apagadas'}`);
+        if (al.configurado) logger.info(`[archivos] R2 configurado (${al.produccion ? 'producción' : 'staging'}) · subidas ${al.subidas && al.limiteGlobal ? 'activas' : 'apagadas'} · descargas ${al.descargas ? 'activas' : 'apagadas'} · antivirus ${al.analisis.activo ? `ClamAV en ${al.analisis.host}:${al.analisis.puerto}` : 'apagado'}`);
         else if (al.faltan.length < require('../modulos/almacenamiento').VARIABLES.length) logger.warn(`[archivos] R2 a medio configurar: ${al.faltan.length ? 'faltan ' + al.faltan.join(', ') : 'R2_ENDPOINT no es una URL https válida'}. El alojamiento de archivos queda apagado.`);
+        if (al.subidasPedidas && !al.analisis.activo) logger.warn('[archivos] STORAGE_UPLOAD_ENABLED=1 sin antivirus (STORAGE_SCAN_ENABLED=1, STORAGE_SCAN_PROVIDER=clamav, CLAMAV_HOST): las subidas siguen apagadas.');
+        // Comprobación de conexión con ClamAV: el registro dice si el backend llega al servicio y con qué firmas
+        if (al.analisis.activo) {
+            const AV = require('../modulos/antivirus'), op = AV.config();
+            AV.version(op).then(async v => logger[await AV.comprobar(op) ? 'info' : 'warn'](await AV.comprobar(op)
+                ? `[archivos] antivirus conectado: ${v} · configuración verificada`
+                : `[archivos] antivirus conectado (${v}) pero SIN la configuración de Lurveta: deja pasar ZIP con contraseña. Nada se publica hasta desplegar infra/clamav.`))
+                .catch(e => logger.warn(`[archivos] antivirus sin conexión (${e.code || e.message}): lo subido espera en cuarentena y se reintenta.`));
+        }
     }
     // Ciclo de vida: eliminaciones interrumpidas, huérfanos, contadores, invitaciones vencidas y vencimientos de plan
     const rec = async () => {
@@ -377,6 +390,14 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
     };
     setTimeout(rec, 90e3).unref();
     setInterval(rec, 6 * 3600e3).unref();
+    // Antivirus: lo que espera en cuarentena (reintentos, arranques, análisis interrumpidos). No hace nada si está apagado.
+    let analizando = false;
+    setInterval(() => {
+        if (analizando) return;
+        analizando = true;
+        Archivos.analizarPendientes().then(n => { if (n) logger.info(`[archivos] antivirus: ${n} archivo(s) analizado(s)`); })
+            .catch(e => logger.warn(`[archivos] antivirus: ${e.message}`)).finally(() => { analizando = false; });
+    }, 60e3).unref();
     return { habilitado };
 }
 

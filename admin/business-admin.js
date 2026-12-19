@@ -168,9 +168,9 @@
     };
   }
 
-  // ── Archivos alojados: cola de revisión manual ──
+  // ── Archivos alojados: antivirus automático (ClamAV); el panel solo rechaza o retira ──
   const tam = n => { n = Number(n) || 0; const u = ['B', 'kB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return `${i && n < 100 ? n.toFixed(1) : Math.round(n)} ${u[i]}`; };
-  const EST_ARC = { cuarentena: 'En revisión', aprobado: 'Aprobados', rechazado: 'Rechazados', subiendo: 'Subiendo', expirado: 'Expirados', eliminando: 'Eliminándose', eliminado: 'Eliminados' };
+  const EST_ARC = { cuarentena: 'En análisis', aprobado: 'Aprobados', rechazado: 'Rechazados', subiendo: 'Subiendo', expirado: 'Expirados', eliminando: 'Eliminándose', eliminado: 'Eliminados' };
   async function archivos(el, antes) {
     const n = ++B.turno, estado = B.arcEstado || 'cuarentena', revisa = can('sanciones');
     if (!antes) el.innerHTML = '<div class="skel"></div>';
@@ -181,10 +181,10 @@
     if (e) {
       const si = v => v ? 'Encendidas' : 'Apagadas';
       el.innerHTML = `<div class="bz-grid">${[[e.configurado ? (e.entorno === 'produccion' ? 'Producción' : 'Staging') : 'Sin configurar', 'Almacenamiento R2'], [si(e.subidas), 'Subidas'], [si(e.descargas), 'Descargas alojadas'],
-          [`${tam(e.usoGlobalBytes)}${e.limiteGlobalBytes ? ' de ' + tam(e.limiteGlobalBytes) : ''}`, 'Uso reservado global'], [tam(e.maxArchivoBytes), 'Máximo por archivo'], [e.porEstado.cuarentena?.n || 0, 'en revisión']]
+          [`${tam(e.usoGlobalBytes)}${e.limiteGlobalBytes ? ' de ' + tam(e.limiteGlobalBytes) : ''}`, 'Uso reservado global'], [tam(e.maxArchivoBytes), 'Máximo por archivo'], [e.analisis?.activo ? 'ClamAV' : 'Apagado', 'Antivirus'], [e.porEstado.cuarentena?.n || 0, 'en análisis']]
           .map(([b, t]) => `<div class="bz-k"><b style="font-size:1.1rem">${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}</div>
         ${e.configurado ? '' : `<div class="bz-info">Falta configuración en el servidor${e.faltan.length ? ': ' + esc(e.faltan.join(', ')) : ''}${e.endpointValido || e.faltan.includes('R2_ENDPOINT') ? '' : ' · R2_ENDPOINT no es una URL https válida'}. Nadie puede subir ni descargar archivos alojados.</div>`}
-        <div class="bz-info">No hay ningún motor antimalware conectado: aprobar es una decisión humana. Descarga el archivo solo en un equipo aislado y aprueba únicamente lo que hayas comprobado; al aprobar, se copia al destino definitivo y pasa a poder descargarse.</div>
+        <div class="bz-info">${e.analisis?.activo ? `Cada archivo lo analiza ClamAV (${esc(e.analisis.host)}:${esc(e.analisis.puerto)}). Si no hay detecciones se publica; si detecta algo o no puede analizarlo, se rechaza y se borra.` : 'El antivirus está apagado: las subidas no se aceptan y lo que esté en cuarentena espera.'} No hay aprobación manual. «Sin detecciones» no significa libre de malware: retira cualquier archivo reportado. Si descargas uno para revisarlo, hazlo en un equipo aislado.</div>
         <div class="bz-f"><label>Estado<select class="in" id="bzAE">${Object.entries(EST_ARC).map(([k, t]) => `<option value="${k}"${k === estado ? ' selected' : ''}>${t} (${e.porEstado[k]?.n || 0})</option>`).join('')}</select></label></div>
         <div class="card" style="padding:4px 6px;overflow-x:auto"><table class="bz-t"><thead><tr><th>Archivo</th><th>Espacio</th><th>Tamaño</th><th>Subido</th><th>Revisión</th><th></th></tr></thead><tbody id="bzAL"></tbody></table></div>
         <div style="text-align:center;margin-top:12px"><button class="btn" id="bzAMas" hidden>Cargar más</button></div>`;
@@ -193,21 +193,20 @@
     const tb = $b('#bzAL');
     tb.insertAdjacentHTML('beforeend', r.archivos.map(a => `<tr data-arc="${esc(a.id)}" style="cursor:default"><td><b>${esc(a.nombre)}</b><br><small style="color:var(--tx2)">${esc(a.tipo || 'tipo no declarado')}${a.juegoId ? ' · publicación ' + esc(a.juegoId) + (a.vigente ? ' (vigente)' : '') : ' · sin publicación'}</small></td>
       <td>${esc(a.espacio || a.workspaceId)}</td><td>${tam(a.bytes)}</td><td>${f(a.creado)}</td>
-      <td>${a.revision?.por ? '@' + esc(a.revision.por) + '<br><small style="color:var(--tx2)">' + f(a.revision.fecha) + (a.revision.motivo ? ' · ' + esc(a.revision.motivo) : '') + '</small>' : '—'}</td>
-      <td><div class="bz-row">${revisa && ['cuarentena', 'aprobado'].includes(a.estado) ? `<button class="btn sm" data-a="muestra">Descargar para revisar</button>${a.estado === 'cuarentena' ? '<button class="btn sm pri" data-a="aprobar">Aprobar</button>' : ''}<button class="btn sm" data-a="rechazar">${a.estado === 'aprobado' ? 'Retirar' : 'Rechazar'}</button>` : ''}</div></td></tr>`).join(''));
+      <td>${a.revision?.por ? (a.revision.metodo === 'antivirus' ? 'Antivirus' : '@' + esc(a.revision.por)) + '<br><small style="color:var(--tx2)">' + f(a.revision.fecha) + (a.revision.motor ? ' · ' + esc(a.revision.motor) : '') + (a.revision.motivo ? ' · ' + esc(a.revision.motivo) : '') + '</small>' : '—'}</td>
+      <td><div class="bz-row">${revisa && ['cuarentena', 'aprobado'].includes(a.estado) ? `<button class="btn sm" data-a="muestra">Descargar para revisar</button><button class="btn sm" data-a="rechazar">${a.estado === 'aprobado' ? 'Retirar' : 'Rechazar'}</button>` : ''}</div></td></tr>`).join(''));
     if (!tb.children.length) tb.innerHTML = `<tr style="cursor:default"><td colspan="6" style="color:var(--tx2)">Nada en «${esc(EST_ARC[estado])}».</td></tr>`;
     const mas = $b('#bzAMas'); mas.hidden = !r.siguiente; mas.onclick = () => archivos(el, r.siguiente);
     tb.onclick = async x => {
       const b = x.target.closest('[data-a]'); if (!b || b.disabled) return;
       const id = b.closest('tr').dataset.arc, a = b.dataset.a, nombre = b.closest('tr').querySelector('b').textContent;
       let body;
-      if (a === 'aprobar' && !confirm(`¿Aprobar «${nombre}»? Quedará disponible para descargar. Hazlo solo si ya lo revisaste.`)) return;
       if (a === 'rechazar') { const m = prompt(`Motivo para rechazar o retirar «${nombre}» (lo verá el espacio). El archivo se borra y no se puede recuperar:`, ''); if (!m || !m.trim()) return; body = { motivo: m }; }
       b.disabled = true;
       try {
         const d = await pedir(`/admin/business/archivos/${encodeURIComponent(id)}/${a}`, { method: 'POST', body });
         if (a === 'muestra') { const l = document.createElement('a'); l.href = d.url; l.rel = 'noopener noreferrer'; l.click(); b.disabled = false; return; }   // enlace de minutos: no se muestra ni se guarda
-        toast(a === 'aprobar' ? 'Archivo aprobado y auditado' : 'Archivo rechazado: se borró y se liberó su cuota', 'ok'); archivos(el);
+        toast('Archivo rechazado: se borró y se liberó su cuota', 'ok'); archivos(el);
       } catch (err) { toast(err.message, 'err'); b.disabled = false; if (err.code === 'ESTADO' || err.code === 'NO_ENCONTRADO') archivos(el); }
     };
   }
