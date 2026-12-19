@@ -89,9 +89,9 @@
     no_disponible: 'El procesador de pagos no responde en este momento. Inténtalo de nuevo en unos minutos.',
   };
 
-  let cat = null, nexaDia = 300;   // mensajes de Nexa al día con Premium: los fija el servidor (/tienda/catalogo)
-  const catalogo = () => (cat = cat || api('/tienda/catalogo').then(c => { nexaDia = Number(c?.nexaPremiumDia) || 300; return c; }).catch(e => { cat = null; throw e; }));
-  const UGPAGOS_NEXA = () => nexaDia;
+  let cat = null, nexaTexto = '50 mensajes de Nexa cada 3 horas (hasta 700 por semana)';   // los límites de Nexa Premium los fija el servidor (/tienda/catalogo)
+  const catalogo = () => (cat = cat || api('/tienda/catalogo').then(c => { nexaTexto = c?.nexaPremium?.texto || nexaTexto; return c; }).catch(e => { cat = null; throw e; }));
+  const UGPAGOS_NEXA = () => nexaTexto;
   // Compatibilidad: el live usaba /live/config
   const config = catalogo;
 
@@ -142,7 +142,7 @@
   function celebrar(d, producto) {
     const t = producto.split(':')[0];
     const [ic, titulo, sub] = t === 'business' ? ['💼', '¡Plan Business activado!', d.business?.hasta ? `Tu espacio tiene el plan hasta el ${new Date(d.business.hasta).toLocaleDateString('es-CO')}. Sin renovación automática.` : 'Tu espacio ya tiene el plan.']
-      : t === 'plan' ? ['⭐', '¡Has desbloqueado Premium!', `Activo hasta el ${new Date(d.hasta).toLocaleDateString('es-CO')}: ${UGPAGOS_NEXA()} mensajes de Nexa al día y más visibilidad.${d.monedasRegalo ? ` + 🪙 ${fmt(d.monedasRegalo)} UpCoins de regalo.` : ''}`]
+      : t === 'plan' ? ['⭐', '¡Has desbloqueado Premium!', `Activo hasta el ${new Date(d.hasta).toLocaleDateString('es-CO')}: ${UGPAGOS_NEXA()} y más visibilidad.${d.monedasRegalo ? ` + 🪙 ${fmt(d.monedasRegalo)} UpCoins de regalo.` : ''}`]
       : t === 'monedas' ? ['🪙', `¡Has adquirido ${fmt(d.acreditadas || 0)} UpCoins!`, `${d.bono ? `Incluye ${fmt(d.bono)} extra por ser Premium. ` : ''}Úsalos en lives, Nexa, Premium o para destacar tus publicaciones.`]
       : t === 'ia' ? ['🧠', `+${d.mensajes} mensajes de Nexa`, 'Ya puedes seguir conversando.']
       : t === 'impulso' ? ['🚀', '¡Publicación promocionada!', `Nexa la mostrará con más fuerza en el feed hasta el ${new Date(d.destacadoHasta).toLocaleString('es-CO')}.`]
@@ -199,7 +199,7 @@
     const paq = producto.startsWith('monedas:') ? c.paquetes.find(x => `monedas:${x.id}` === producto) : null;
     const pIA = producto.startsWith('ia:') ? c.ia?.find(x => `ia:${x.id}` === producto) : null;
     const recibes = biz ? `<b>Lurveta Business · ${esc(cot.nombre)}</b> durante 1 ${esc(cot.periodo)} para este espacio: sus límites y funciones (Academy para el equipo si el plan la incluye) se activan al aprobarse el pago. Si ya tienes este plan, el periodo se suma al actual; si cambias desde otro plan pagado, el tiempo que te queda se convierte según lo que pagaste.`
-      : plan ? `<b>${esc(plan.nombre)}</b> durante ${plan.dias} días: ${UGPAGOS_NEXA()} mensajes de Nexa al día, más visibilidad para tus publicaciones e insignia ⭐ en los lives. <b>Pagando con dinero</b> recibes además 🪙 ${fmt(plan.monedasRegalo || 0)} UpCoins de regalo. Los días se suman si ya eres Premium.`
+      : plan ? `<b>${esc(plan.nombre)}</b> durante ${plan.dias} días: ${UGPAGOS_NEXA()}, más visibilidad para tus publicaciones e insignia ⭐ en los lives. <b>Pagando con dinero</b> recibes además 🪙 ${fmt(plan.monedasRegalo || 0)} UpCoins de regalo. Los días se suman si ya eres Premium.`
       : paq ? `<b>🪙 ${fmt(paq.monedas)} UpCoins</b>${est?.plan && (paq.bonoPase ?? 0) > 0 ? ` + ${fmt(paq.bonoPase)} extra por ser Premium` : ''}, para regalos en lives, Nexa, Premium, accesos directos o destacar tus publicaciones. No vencen.`
       : pIA ? `<b>${pIA.mensajes} mensajes de Nexa</b> para usar cuando se acaben tus mensajes gratis del día. No vencen.`
       : producto.startsWith('impulso:') ? (() => {

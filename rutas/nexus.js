@@ -30,9 +30,13 @@ const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 
 // ── Cuota de Nexa ───────────────────────────────────────────────────────
 // Gratis: IA_GRATIS_DIA mensajes al día con el modelo rápido. Después, créditos
-// comprados con UpCoins. Premium: hasta NEXA_PREMIUM_DIA al día (uso justo) y con el modelo más potente.
+// comprados con UpCoins. Premium: Derechos.NEXA_PREMIUM (50 cada 3 horas y 700 por semana, con el
+// modelo más potente), contados en `limites` y compartidos por el chat y el tutor de Academy.
 const IA_GRATIS = Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10);
-const IA_PREMIUM_DIA = Derechos.NEXA_PREMIUM_DIA;   // uso justo
+const Limites = require('../modulos/limites');
+const REGLAS_PREMIUM = Derechos.NEXA_PREMIUM.map(v => [v.ms, v.max, v.desfase]);
+const clavePremium = usuario => `nexa-premium:${usuario}`;
+const fechaCo = d => new Date(d).toLocaleString('es-CO', { timeZone: 'America/Bogota', weekday: 'short', hour: 'numeric', minute: '2-digit' });
 const hoy = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);          // día en hora de Colombia
 
 // Límite de uso en memoria: { clave → [timestamps] }
@@ -51,7 +55,7 @@ function limitador(porMinuto, porDia) {
 
 function registrar(app, deps) {
     const { verificarToken, usuarioOpcional, Juego, Usuario, logger } = deps;
-    const limUsuario = limitador(12, IA_PREMIUM_DIA), limEvento = limitador(60, 3000);
+    const limUsuario = limitador(12, 1000), limEvento = limitador(60, 3000);
     const { PAQUETES_IA } = require('./tienda');
     llm.usarLogger(logger);   // fallos del proveedor: tipo, modelo y código (sin conversaciones ni claves)
 
@@ -59,11 +63,26 @@ function registrar(app, deps) {
         const u = await Usuario.findOne({ usuario }).select('planHasta iaUso iaCreditos').lean();
         const premium = Derechos.premium(u);
         const usados = u?.iaUso?.dia === hoy() ? (u.iaUso.usados || 0) : 0;
-        return { premium, gratisDia: IA_GRATIS, usadosHoy: usados, restantesHoy: premium ? null : Math.max(0, IA_GRATIS - usados), creditos: u?.iaCreditos || 0, paquetes: PAQUETES_IA };
+        const c = { premium, gratisDia: IA_GRATIS, usadosHoy: usados, restantesHoy: premium ? null : Math.max(0, IA_GRATIS - usados), creditos: u?.iaCreditos || 0, paquetes: PAQUETES_IA };
+        if (premium) {
+            const est = await Limites.consultar(clavePremium(usuario), REGLAS_PREMIUM);
+            c.premiumLimites = est.map((e, i) => ({ id: Derechos.NEXA_PREMIUM[i].id, nombre: Derechos.NEXA_PREMIUM[i].nombre, ...e }));
+            c.premiumQuedan = Math.min(...est.map(e => e.quedan));
+        }
+        return c;
+    }
+    // Texto para cuando no queda cupo (lo usan el chat y el tutor de Academy)
+    function aviso(c) {
+        if (c?.premium) {
+            const lleno = (c.premiumLimites || []).filter(l => l.quedan <= 0).sort((a, b) => b.reinicio - a.reinicio)[0];
+            return `Llegaste a tu límite de Nexa Premium: ${Derechos.nexaPremiumTexto()}.${lleno ? ` Se reinicia el ${fechaCo(lleno.reinicio)} (hora de Colombia).` : ''}${c.creditos ? '' : ' Mientras tanto puedes usar créditos de Nexa con UpCoins.'}`;
+        }
+        return `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium: ${Derechos.nexaPremiumTexto()}.`;
     }
     // Reserva y cobro en una sola escritura. Una caída deja la reserva recuperable.
     async function reembolsar(usuario, reserva) {
-        if (!reserva || reserva.via === 'premium') return;
+        if (!reserva) return;
+        if (reserva.via === 'premium') return Limites.devolver(clavePremium(usuario), REGLAS_PREMIUM);
         const filtro = { usuario, 'iaReservas.id': reserva.id };
         const cambio = {
             iaReservas: { $filter: { input: { $ifNull: ['$iaReservas', []] }, as: 'r', cond: { $ne: ['$$r.id', reserva.id] } } },
@@ -81,7 +100,9 @@ function registrar(app, deps) {
         await recuperar(usuario);
         const c = await cuota(usuario), dia = hoy(), id = randomUUID(), fecha = new Date();
         await Usuario.updateOne({ usuario, 'iaUso.dia': { $ne: dia } }, { $set: { 'iaUso.dia': dia, 'iaUso.usados': 0 } });
-        if (c.premium) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return { via: 'premium' }; }
+        // Premium con cupo: cuenta en las dos ventanas. Sin cupo, sigue con los créditos comprados (si hay).
+        if (c.premium && await Limites.permitir(clavePremium(usuario), REGLAS_PREMIUM)) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return { via: 'premium' }; }
+        if (c.premium) { const credito = { id, dia, fecha, via: 'credito' }; return (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 }, $push: { iaReservas: credito } }).select('_id').lean()) ? credito : null; }
         const gratis = { id, dia, fecha, via: 'gratis' };
         if (await Usuario.findOneAndUpdate({ usuario, 'iaUso.dia': dia, 'iaUso.usados': { $lt: IA_GRATIS } }, { $inc: { 'iaUso.usados': 1 }, $push: { iaReservas: gratis } }).select('_id').lean()) return gratis;
         const credito = { id, dia, fecha, via: 'credito' };
@@ -114,7 +135,7 @@ function registrar(app, deps) {
         if (lim) return res.status(429).json({ ok: false, error: lim });
         let reserva;
         try { reserva = await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
-        if (!reserva) return res.status(402).json({ ok: false, code: 'IA_LIMITE', error: `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium para usar Nexa ${IA_PREMIUM_DIA} veces al día.`, cuota: await cuota(usuario) });
+        if (!reserva) return res.status(402).json({ ok: false, code: 'IA_LIMITE', ...await cuota(usuario).then(c => ({ error: aviso(c), cuota: c })) });
 
         // Contexto de la pantalla (validado; el título del item se lee de la BD)
         const c = req.body?.contexto || {};
@@ -231,7 +252,7 @@ function registrar(app, deps) {
         finally { recuperando = false; }
     }
     setInterval(recuperarReservas, 5 * 60e3).unref();
-    return { cuota, consumir, confirmar, reembolsar };
+    return { cuota, consumir, confirmar, reembolsar, aviso: async usuario => aviso(await cuota(usuario)) };
 }
 
 module.exports = { registrar, limitador };

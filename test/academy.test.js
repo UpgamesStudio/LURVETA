@@ -55,12 +55,12 @@ function groqFalso() {
             assert.strictEqual(py.modulos, 20); assert.strictEqual(py.sesiones, 120); assert.strictEqual(py.gratis, 3);
             assert.strictEqual(py.niveles.length, 4);
         });
-        await test('tienda: semanal US$1,99, mensual US$9,99 y anual US$59,99; solo mensual y anual incluyen Academy', async () => {
+        await test('tienda: semanal US$5,99, mensual US$13,99 y anual US$99,99 (F3); solo mensual y anual incluyen Academy', async () => {
             const r = await pedir('/tienda/catalogo');
             const p = Object.fromEntries(r.d.planes.map(x => [x.id, x]));
-            assert.strictEqual(p.pase7.usd, 1.99); assert.strictEqual(p.pase30.usd, 9.99); assert.strictEqual(p.pase365.usd, 59.99);
+            assert.strictEqual(p.pase7.usd, 5.99); assert.strictEqual(p.pase30.usd, 13.99); assert.strictEqual(p.pase365.usd, 99.99);
             assert.strictEqual(p.pase7.academy, false); assert.ok(p.pase30.academy && p.pase365.academy);
-            assert.strictEqual(p.pase30.monedasRegalo, 100); assert.strictEqual(p.pase365.monedasRegalo, 1250);   // recompensas sin cambios
+            assert.strictEqual(p.pase30.monedasRegalo, 140); assert.strictEqual(p.pase365.monedasRegalo, 2085);   // regalo en proporción al precio (F3)
         });
 
         console.log('\n· Acceso gratuito y contenido protegido');
@@ -171,7 +171,7 @@ function groqFalso() {
         });
         await test('mensual comprado con un semanal activo: Premium suma ambos, Academy solo los 30 días pagados', async () => {
             const antes = await db.collection('usuarios').findOne({ usuario: 'semanal' });
-            await db.collection('usuarios').updateOne({ usuario: 'semanal' }, { $inc: { monedas: 500 } });
+            await db.collection('usuarios').updateOne({ usuario: 'semanal' }, { $inc: { monedas: 700 } });
             try {
                 const r = await pedir('/tienda/pagar', { method: 'POST', token: T.semanal, body: { producto: 'plan:pase30', metodo: 'upcoins', clave: 'semanal-mensual-1' } });
                 assert.ok(r.d.success, JSON.stringify(r.d));

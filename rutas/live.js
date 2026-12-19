@@ -67,6 +67,7 @@ const TxSchema = new mongoose.Schema({
     juegoId:      { type: String, default: '' },                   // acceso directo
     planDias:     { type: Number },
     planAcademy:  { type: Boolean },
+    planAvanzado: { type: Boolean },
     reversionPendiente: { type: Boolean, default: false },
     incidencia:   { type: String },                                 // pago aprobado que no se pudo entregar (requiere reembolso): LiveTx.find({ incidencia: { $exists: true } })
     motivoReversion: { type: String, default: '' },

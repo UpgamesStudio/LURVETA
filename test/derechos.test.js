@@ -14,6 +14,10 @@ assert.strictEqual(D.premium({ planHasta: mañana }, new Date(Date.now() + 2 * d
 assert.strictEqual(D.academy({ planHasta: mañana, academyHasta: ayer }), false, 'Academy va por academyHasta, no por planHasta');
 assert.strictEqual(D.premiumHasta({ planHasta: ayer }), null);
 assert.strictEqual(+D.premiumHasta({ planHasta: mañana }), +mañana);
+assert.strictEqual(D.avanzado({ planHasta: mañana, avanzadoHasta: ayer }), false, 'Avanzado va por avanzadoHasta');
+assert.strictEqual(D.avanzado({ avanzadoHasta: mañana }), true);
+assert.deepStrictEqual(D.NEXA_PREMIUM.map(v => [v.id, v.max]), [['3h', 50], ['semana', 700]]);
+assert.strictEqual(D.nexaPremiumTexto(), '50 mensajes de Nexa cada 3 horas (hasta 700 por semana)');
 
 // Guarda: nadie vuelve a escribir su propio `planHasta > ahora` en JavaScript (las consultas $gt de Mongo sí están permitidas)
 const raiz = path.join(__dirname, '..'), copias = [];
@@ -22,7 +26,7 @@ for (const dir of ['rutas', 'modulos']) (function rec(d) {
         const p = path.join(d, f.name);
         if (f.isDirectory()) rec(p);
         else if (p.endsWith('.js') && !p.endsWith(path.join('modulos', 'derechos.js')) && !p.endsWith('vigenciasPremium.js'))
-            fs.readFileSync(p, 'utf8').split('\n').forEach((l, i) => { if (/(planHasta|academyHasta)\)?\s*>\s*(new Date|ahora|Date\.now)/.test(l)) copias.push(`${path.relative(raiz, p)}:${i + 1}`); });
+            fs.readFileSync(p, 'utf8').split('\n').forEach((l, i) => { if (/(planHasta|academyHasta|avanzadoHasta)\)?\s*>\s*(new Date|ahora|Date\.now)/.test(l)) copias.push(`${path.relative(raiz, p)}:${i + 1}`); });
     }
 })(path.join(raiz, dir));
 assert.deepStrictEqual(copias, [], 'usa modulos/derechos.js en lugar de comparar planHasta a mano');

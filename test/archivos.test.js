@@ -151,6 +151,10 @@ const falla = async (p, code, status) => {
         assert.strictEqual(await F.limiteDe(wsA), 10 * GB);
         montar();
         assert.strictEqual(await F.limiteDe(wsA), 10 * GB, 'por defecto el Premium del propietario sube su espacio a 10 GB');
+        await Usuario.updateOne({ _id: ana._id }, { avanzadoHasta: new Date(Date.now() + 864e5) }, { strict: false });
+        assert.strictEqual(await F.limiteDe(wsA), 20 * GB, 'con Avanzado vigente el propietario sube a 20 GB');
+        await Usuario.updateOne({ _id: ana._id }, { avanzadoHasta: new Date(Date.now() - 1000) }, { strict: false });
+        assert.strictEqual(await F.limiteDe(wsA), 10 * GB, 'Avanzado vencido vuelve a los 10 GB de Premium');
         {   // La tienda solo anuncia esos GB mientras las subidas funcionan
             const T = require('../rutas/tienda'), gbs = () => T.beneficios().filter(x => /10 GB/.test(x)).length;
             assert.strictEqual(gbs(), F.disponibilidad().subidas ? 1 : 0, 'se anuncia si y solo si las subidas están activas');

@@ -343,6 +343,8 @@ html[data-tema] #nxPanel .nx-cuota {
 html[data-tema] #nxPanel .nx-cuota[hidden] { display: none; }
 html[data-tema] #nxPanel .nx-cuota b { color: var(--nx-txt); }
 html[data-tema] #nxPanel .nx-cuota.prem b { color: var(--lv-warning, #f5c779); }
+html[data-tema] #nxPanel .nx-cuota.prem { flex-wrap: wrap; text-align: center; }
+html[data-tema] #nxPanel .nx-cuota-det { flex-basis: 100%; font-size: 11.5px; opacity: .85; }
 html[data-tema] #nxPanel .nx-cuota button { border: 0; background: none; padding: 4px 0; color: var(--nx-ac); font: 600 12.5px/1.2 var(--ff) !important; }
 
 /* Tema claro: el arte se invierte (cristal verde sobre claro) en vez de incrustar una ventana oscura */

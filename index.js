@@ -639,6 +639,7 @@ const UsuarioSchema = new mongoose.Schema({
     planId:           { type: String, default: '' },
     planHasta:        { type: Date, default: null },
     academyHasta:     { type: Date, default: null },   // Lurveta Academy incluido hasta (solo Premium mensual y anual; rutas/academy.js)
+    avanzadoHasta:    { type: Date, default: null },   // Avanzado (F3): espacio de Business hasta STORAGE_AVANZADO_GB (modulos/archivos.js)
     planRecordatorio: { type: Boolean, default: true },   // avisar 2 días antes de que venza
     paseFondoUsd:     { type: Number, default: 0 },   // fondo para creadores de sus Premium (≤ 25 % de lo pagado)
     // Nexa: mensajes gratis usados hoy y créditos comprados con UpCoins

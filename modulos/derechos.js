@@ -9,8 +9,21 @@
 const vigente = (hasta, en = new Date()) => !!hasta && new Date(hasta) > en;
 const premium = (u, en) => vigente(u?.planHasta, en);
 const academy = (u, en) => vigente(u?.academyHasta, en);
+const avanzado = (u, en) => vigente(u?.avanzadoHasta, en);   // plan Avanzado: Premium + más alojamiento
 const premiumHasta = u => (premium(u) ? u.planHasta : null);
-// Mensajes de Nexa al día con Premium (uso justo). Se anuncia esta cifra, no «ilimitado».
-const NEXA_PREMIUM_DIA = Math.max(50, parseInt(process.env.IA_PREMIUM_DIA, 10) || 300);
 
-module.exports = { vigente, premium, academy, premiumHasta, NEXA_PREMIUM_DIA };
+/**
+ * Nexa con Premium o Avanzado (decisión del dueño, dic-2026): dos topes a la vez, compartidos por el chat, Academy y el
+ * editor de Blogs. Ventanas fijas en hora de Colombia: bloques de 3 horas desde la medianoche y semanas de lunes a domingo.
+ */
+const ent = (v, d, min) => Math.max(min, parseInt(v, 10) || d);
+const BOGOTA = 5 * 3600e3;   // UTC−5: el desfase hace que las ventanas empiecen a la medianoche de Colombia
+const NEXA_PREMIUM = Object.freeze([
+    Object.freeze({ id: '3h', nombre: 'cada 3 horas', ms: 3 * 3600e3, max: ent(process.env.IA_PREMIUM_3H, 50, 5), desfase: BOGOTA }),
+    // 1970-01-05 era lunes: + desfase de Colombia → la semana empieza el lunes a las 00:00 (hora de Colombia)
+    Object.freeze({ id: 'semana', nombre: 'por semana', ms: 7 * 864e5, max: ent(process.env.IA_PREMIUM_SEMANA, 700, 20), desfase: 4 * 864e5 + BOGOTA }),
+]);
+const nexaPremiumTexto = () => `${NEXA_PREMIUM[0].max} mensajes de Nexa cada 3 horas (hasta ${NEXA_PREMIUM[1].max} por semana)`;
+const nexaPremiumPublico = () => ({ cada3h: NEXA_PREMIUM[0].max, semana: NEXA_PREMIUM[1].max, texto: nexaPremiumTexto() });
+
+module.exports = { vigente, premium, academy, avanzado, premiumHasta, NEXA_PREMIUM, nexaPremiumTexto, nexaPremiumPublico };

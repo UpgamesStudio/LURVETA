@@ -159,7 +159,7 @@ function registrar(app, deps) {
                     lista: premium.map(u => ({ usuario: u.usuario, planId: u.planId, hasta: u.planHasta })),
                 },
                 nexus: {
-                    gratisDia: Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10), premiumDia: require('../modulos/derechos').NEXA_PREMIUM_DIA,
+                    gratisDia: Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10), premium: require('../modulos/derechos').nexaPremiumPublico(),
                     usuariosHoy: iaHoy[0]?.usuarios || 0, mensajesHoy: iaHoy[0]?.mensajes || 0,
                     creditosCirculando: iaCred[0]?.creditos || 0, usuariosConCreditos: iaCred[0]?.usuarios || 0,
                 },

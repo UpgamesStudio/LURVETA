@@ -71,7 +71,7 @@ async function test(n, fn) { try { await fn(); ok++; console.log(`  ✓ ${n}`); 
     await test('producción: un solo catálogo Premium (semanal sin Academy; mensual y anual con Academy), sin interruptor', () => {
         const { execFileSync } = require('child_process');
         const leer = env => JSON.parse(execFileSync('node', ['-e', "const t=require('./rutas/tienda');console.log(JSON.stringify(t.PLANES))"], { cwd: require('path').join(__dirname, '..'), env: { ...process.env, ...env } }).toString());
-        const esperado = [['pase7', 1.99, 100, false], ['pase30', 9.99, 500, true], ['pase365', 59.99, 3000, true]];
+        const esperado = [['pase7', 5.99, 300, false], ['pase30', 13.99, 700, true], ['pase365', 99.99, 5000, true], ['avanzado30', 18.99, 950, true], ['avanzado365', 139.99, 7000, true]];   // F3
         for (const env of [{ NODE_ENV: 'production', ACADEMY_PRECIOS: '' }, { NODE_ENV: 'production', ACADEMY_PRECIOS: '0' }, { NODE_ENV: 'development' }])
             assert.deepStrictEqual(leer(env).map(p => [p.id, p.usd, p.monedas, p.academy]), esperado, JSON.stringify(env));
     });

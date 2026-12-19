@@ -1,18 +1,27 @@
 # Catálogo y costes — Lurveta Business
 
-> **Borrador. Nada de este documento está aprobado ni activo.** No hay cobros, planes ni límites Business en
-> el código. Los precios de Premium y Academy están en el catálogo vigente (abajo); esta propuesta no los cambia.
+> Borrador salvo lo marcado como aprobado. Los precios de Premium, Avanzado y Academy están en el catálogo vigente (abajo).
 
-## Catálogo vigente (fuente: `rutas/tienda.js`, Términos v8.5)
+## Catálogo vigente (fuente: `rutas/tienda.js`, Términos v8.7; precios aprobados por el propietario en dic-2026)
+Premium y Avanzado ya incluyen la comisión de la pasarela (no llevan recargo). Regalo en proporción al precio (misma razón UC/US$).
 | Producto | Precio | Academy |
 |---|---|---|
-| Premium 7 días | US$1,99 · 100 UC · regalo 25 UC | No incluida |
-| Premium 30 días | US$9,99 · 500 UC · regalo 100 UC | Incluida mientras está vigente |
-| Premium 1 año | US$59,99 · 3.000 UC · regalo 1.250 UC | Incluida mientras está vigente |
+| Premium 7 días | US$5,99 · 300 UC · regalo 75 UC | No incluida |
+| Premium 30 días | US$13,99 · 700 UC · regalo 140 UC | Incluida mientras está vigente |
+| Premium 1 año | US$99,99 · 5.000 UC · regalo 2.085 UC | Incluida mientras está vigente |
+| Avanzado 30 días | US$18,99 · 950 UC · regalo 190 UC · 20 GB (`STORAGE_AVANZADO_GB`) | Incluida |
+| Avanzado 1 año | US$139,99 · 7.000 UC · regalo 2.915 UC · 20 GB | Incluida |
 | Curso de Academy | 650 UC | Acceso permanente a ese curso |
 | Paquetes UpCoins, Impulso, IA | Sin cambios | — |
 
-Compras anteriores: conservan su precio (`LiveTx.usd`) y sus beneficios (`planAcademy`); el catálogo anterior (US$4,99 / US$39,99) no daba Academy y no se añade retroactivamente.
+Avanzado solo se ofrece y se vende mientras las subidas de archivos están activas (`vendible()` en `rutas/tienda.js`).
+Nexa con Premium (y Avanzado): 50 mensajes cada 3 horas y 700 por semana (`Derechos.NEXA_PREMIUM`; `IA_PREMIUM_3H`,
+`IA_PREMIUM_SEMANA`), ventanas a la hora de Colombia, contador compartido por el chat, el tutor de Academy y el editor de Blogs.
+
+Compras anteriores: conservan su precio (`LiveTx.usd`) y sus beneficios (`planAcademy`, `planAvanzado`). Un pago de Mercado Pago
+iniciado al precio anterior (US$9,99 / US$59,99) y aprobado después conserva Academy (`academyDesde`); el catálogo de antes de la
+v8.5 (US$4,99 / US$39,99) no daba Academy y no se añade retroactivamente. Una orden de PayPal creada al precio anterior no se captura
+(la captura valida el precio vigente): el cliente debe volver a pagar.
 
 Reglas que Business **no** toca: valor de la UpCoin (`L.MONEDA_USD`), reparto (`REPARTO`: 90 % creador / 10 % Lurveta
 desde los Términos v8.7), UpCoins compradas y de regalo no retirables, beneficios ya comprados.

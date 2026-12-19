@@ -43,7 +43,7 @@ function registrar(app, deps) {
     const fallo = (res, e, donde) => { if (e.status) return err(res, e.status, e.message, e.code ? { code: e.code, errores: e.errores } : undefined); logger.error(`[academy] ${donde}: ${e.message}`); err(res, 500, 'Algo falló en Academy. Inténtalo de nuevo.'); };
     const lim = { general: limitador(90), pregunta: limitador(30), compra: limitador(Math.max(1, numEnv(env.ACADEMY_COMPRAS_MIN, 10))), incidencia: limitador(5) };
     const api = req => apiUrl || `${req.protocol}://${req.get('host')}`;
-    const planesAcademy = () => PLANES.filter(p => p.academy).map(({ id, nombre, dias, usd, monedas }) => ({ id, nombre, dias, usd, monedas }));
+    const planesAcademy = () => PLANES.filter(p => p.academy && !p.avanzado).map(({ id, nombre, dias, usd, monedas }) => ({ id, nombre, dias, usd, monedas }));
 
     // ── Ayudantes ───────────────────────────────────────────────────────
     // Academy incluida en un plan Business vigente. Solo se consulta si no hay otro acceso; un fallo deniega (fallo cerrado).
