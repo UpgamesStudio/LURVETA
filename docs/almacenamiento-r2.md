@@ -5,8 +5,8 @@
 | Nivel | Estado |
 |---|---|
 | Implementado | Adaptador R2, modelo y cuotas, API del espacio, **antivirus automático con ClamAV** (F3), panel admin (seguimiento, rechazo y retirada), vista «Archivos» de Lurveta Business, entrega por `/descargas/:id` |
-| Probado en local | Sí: `npm test` (adaptador sin red, pruebas de dominio con MongoDB en memoria y un doble del almacenamiento, cliente de clamd contra un clamd simulado, rutas con el servidor real) y `test/real/archivos.js` + `test/real/admin.js` en Chromium. El cliente también se probó contra **clamd 1.5.5 real** con las firmas oficiales: EICAR → rechazado; archivo corriente → sin detecciones; ZIP con contraseña → «OK» con la configuración estándar (`CLAMAV_TEST_HOST=127.0.0.1 node test/antivirus.test.js`) |
-| Antivirus en Railway | Servicio `clamav` creado (imagen estándar). Conexión desde el backend aún sin verificar en producción |
+| Probado en local | Sí: `npm test` (adaptador sin red, pruebas de dominio con MongoDB en memoria y un doble del almacenamiento, cliente de clamd contra un clamd simulado, rutas con el servidor real) y `test/real/archivos.js` + `test/real/admin.js` en Chromium. El cliente también se probó contra **clamd 1.5.5 real** con las firmas oficiales: EICAR y ZIP con contraseña → rechazados; archivo corriente → sin detecciones (`CLAMAV_TEST_HOST=127.0.0.1 node test/antivirus.test.js`) |
+| Antivirus en Railway | **No creado todavía.** Ver «Servicio ClamAV en Railway» |
 | Contra un bucket real | **No. Nunca se ha conectado a Cloudflare.** El motor de subida del navegador solo se ha probado contra un almacenamiento simulado |
 | Staging / producción | No desplegado. Todo apagado por defecto |
 
@@ -27,7 +27,7 @@ Los valores se escriben **directamente en Railway**. Nunca en el chat, en el rep
 | `STORAGE_UPLOAD_ENABLED` | vacío = apagado. Solo `1` permite subir |
 | `STORAGE_DOWNLOAD_ENABLED` | vacío = apagado. Solo `1` entrega archivos aprobados |
 | `STORAGE_GLOBAL_LIMIT_BYTES` | tope de todo lo alojado (reservas y cuarentena incluidas). **Sin un valor > 0 no se acepta ninguna subida** |
-| `STORAGE_MAX_FILE_BYTES` | máximo por archivo. Por defecto 2 000 000 000; tope 5 GiB. **Con el ClamAV estándar: `100000000`** (lo que analiza entero; más grande se rechazaría tras subirlo) |
+| `STORAGE_MAX_FILE_BYTES` | máximo por archivo. Por defecto 2 000 000 000; tope 5 GiB. **Con el antivirus: `1000000000`** (lo que ClamAV analiza entero; más grande se rechazaría tras subirlo) |
 | `STORAGE_SIGNED_URL_TTL_SECONDS` | vida de las URL firmadas. Por defecto 300 (30–3600) |
 | `STORAGE_PART_BYTES` | tamaño de parte. Por defecto 16 MiB (mínimo 5 MiB) |
 | `STORAGE_PREMIUM_GB` | GB mínimos del espacio cuyo propietario tiene Premium. Vacío = 10 (aprobado por el dueño en F3); `0` lo desactiva. No se suma al plan del espacio |
@@ -73,7 +73,7 @@ Las siete `R2_*` son obligatorias en conjunto. Con `NODE_ENV=production` se usan
 | ClamAV responde | Resultado |
 |---|---|
 | sin detecciones (`OK`) | se publica: copia condicionada al ETag a una clave nueva del destino definitivo, `revision.metodo = 'antivirus'` y la versión de motor y firmas en `revision.motor`. La interfaz dice «ClamAV sin detecciones» y que ningún antivirus garantiza nada; nunca «limpio» ni «seguro» |
-| detección (`FOUND`) | rechazado, objetos borrados, cuota libre; el espacio ve el motivo con la firma |
+| detección (`FOUND`), incluidos cifrados/con contraseña y lo que supera los límites | rechazado, objetos borrados, cuota libre; el espacio ve el motivo con la firma |
 | error de análisis (`ERROR`, p. ej. tamaño máximo) | rechazado igual |
 | ClamAV o R2 no responden | sigue en cuarentena (no se publica) y se reintenta con espera creciente (1, 2, 4, 8, 16 min); al 6.º fallo, rechazado con «vuelve a subirlo» |
 
@@ -94,17 +94,15 @@ Un ciclo cada minuto retoma lo pendiente (reinicios, reintentos); un bloqueo en 
 
 ## Servicio ClamAV en Railway
 
-Servicio **`clamav`** del proyecto LURVETA (producción), creado por el propietario el 19-dic-2026 con la imagen oficial **`clamav/clamav:stable` sin cambios** (decisión del propietario): sin dominio público, escucha en TCP 3310 en la red privada (`clamav.railway.internal`). freshclam, dentro del contenedor, actualiza las firmas solo.
+Lo crea el propietario (es un servicio nuevo, con coste). Mismo proyecto y entorno que el backend. **Ya existe** un servicio `clamav` creado con la imagen `clamav/clamav:stable` (19-dic-2026): hay que cambiar su origen como en el paso 1, porque la configuración estándar da por buenos los ZIP con contraseña (probado con clamd 1.5.5: «OK») y no avisa de lo que supera sus límites.
 
-Lo que implica la configuración estándar (probado con clamd 1.5.5):
-
-- Un archivo de más de **100 MB** (StreamMaxLength) no se puede analizar → `ERROR` → rechazado. Por eso `STORAGE_MAX_FILE_BYTES=100000000`.
-- Un **comprimido con contraseña** responde «OK»: se publica sin que se haya analizado su contenido (decisión del propietario).
-- Dentro de un comprimido, lo que supera los límites internos (100 MB por archivo, 400 MB en total) no se analiza y tampoco avisa.
-- 2 minutos máximo de análisis por archivo.
-- Sin volumen, cada reinicio vuelve a descargar las firmas (~300 MB, unos minutos): mientras tanto lo subido espera en cuarentena. Un volumen en `/var/lib/clamav` (1 GB) lo evita. Memoria en uso: ~1 GB.
-
-Variables en el servicio del **backend** (UpGames): `STORAGE_SCAN_ENABLED=1`, `STORAGE_SCAN_PROVIDER=clamav`, `CLAMAV_HOST=clamav.railway.internal`, `CLAMAV_PORT=3310`, `STORAGE_MAX_FILE_BYTES=100000000`. Al redeplegar, el registro dice `[archivos] antivirus conectado: ClamAV 1.x/…`; si dice «sin conexión», el backend no llega al servicio (nombre, puerto o el servicio aún cargando firmas) y nada se publica. Después, `STORAGE_GLOBAL_LIMIT_BYTES` y `STORAGE_UPLOAD_ENABLED=1`, y la prueba del punto 4 de «Puesta en marcha».
+1. En el servicio **`clamav`** → *Settings* → *Source*: **GitHub Repo** → este repositorio, *Root Directory* `infra/clamav` (usa `infra/clamav/Dockerfile`: imagen oficial `clamav/clamav:1.5` con los límites de arriba) y *Watch Paths* `/infra/clamav/**` para que no se redespliegue con cada cambio del backend. Así se conserva el nombre privado `clamav.railway.internal`.
+   - **Autocomprobación:** antes de analizar, el backend le pasa a ClamAV un ZIP con contraseña de prueba. Si no lo detecta (imagen estándar), **no se publica nada**: lo subido espera en cuarentena y el registro lo dice («SIN la configuración de Lurveta»).
+2. **Sin dominio público** (no pulsar *Generate Domain*). Solo red privada: queda en `clamav.railway.internal:3310`.
+3. **Volumen** montado en `/var/lib/clamav` (1 GB basta): guarda las firmas entre reinicios. freshclam, dentro del contenedor, las actualiza solo.
+4. **Memoria:** ~1 GB en uso medido en local con las firmas oficiales (clamd 1.5.5); dar margen hasta 2 GB. El primer arranque tarda unos minutos (descarga ~300 MB de firmas).
+5. En el servicio del **backend**: `STORAGE_SCAN_ENABLED=1`, `STORAGE_SCAN_PROVIDER=clamav`, `CLAMAV_HOST=clamav.railway.internal`, `CLAMAV_PORT=3310`, `STORAGE_MAX_FILE_BYTES=1000000000`. Al redeplegar, el registro dice `[archivos] antivirus conectado: ClamAV 1.5.x/… · configuración verificada`; si dice «sin conexión», el backend no llega al servicio (nombre, puerto o el servicio aún cargando firmas) y nada se publica.
+6. Solo entonces `STORAGE_GLOBAL_LIMIT_BYTES` y `STORAGE_UPLOAD_ENABLED=1`, y la prueba del punto 4 de «Puesta en marcha».
 
 Para apagarlo todo basta vaciar `STORAGE_UPLOAD_ENABLED`; si cae ClamAV, las subidas esperan en cuarentena y se reintentan.
 
