@@ -125,6 +125,24 @@ const conPrecio = p => !!(p?.precio && Number(p.precio.importe) > 0);
 async function asegurarBase() {
     await Plan.updateOne({ _id: 'base' }, { $setOnInsert: { ...BASE, rev: 0 } }, { upsert: true }).catch(e => { if (e.code !== 11000) throw e; });
 }
+/**
+ * F3 · Planes de almacenamiento aprobados por el propietario (dic-2026): precio NETO por mes; la comisión de la pasarela
+ * la paga el cliente aparte (modulos/recargo.js). Se crean una sola vez ($setOnInsert: el panel admin manda después).
+ * Con los cobros apagados quedan en borrador; al encenderlos se activan, salvo que el panel ya los haya tocado (rev > 0).
+ */
+const CATALOGO = Object.freeze([
+    { _id: 'profesional', nombre: 'Profesional', descripcion: '50 GB de alojamiento de archivos para tu espacio.', precio: { importe: 14.99, moneda: 'USD', periodo: 'mes' }, gb: 50 },
+    { _id: 'business', nombre: 'Business', descripcion: '200 GB de alojamiento de archivos para tu espacio.', precio: { importe: 39.99, moneda: 'USD', periodo: 'mes' }, gb: 200 },
+]);
+const POR_CATALOGO = 'sistema:f3';
+async function asegurarCatalogo(env = process.env) {
+    const estado = cobrosHabilitados(env) ? 'activo' : 'borrador';
+    for (const { gb, ...p } of CATALOGO) {
+        await Plan.updateOne({ _id: p._id }, { $setOnInsert: { ...p, estado, limites: { ...BASE.limites, almacenamientoGb: gb }, funciones: { ...BASE.funciones }, rev: 0, actualizadoPor: POR_CATALOGO } }, { upsert: true })
+            .catch(e => { if (e.code !== 11000) throw e; });
+        if (estado === 'activo') await Plan.updateOne({ _id: p._id, estado: 'borrador', rev: 0, actualizadoPor: POR_CATALOGO }, { $set: { estado: 'activo' } });
+    }
+}
 async function planBase(session = null) { return (await Plan.findById('base').session(session).lean()) || BASE; }
 
 function vistaPlan(p, { admin = false } = {}) {
@@ -693,7 +711,7 @@ async function historial(wsId, antes, { admin = false } = {}) {
 
 module.exports = {
     cobrosHabilitados, estadoCobros, SHIELD_CLOUD_OPERATIVO, FUNCIONES, FUNCIONES_SIN_EFECTO, funcionesPublicas, RECURSOS, BASE, Plan, Suscripcion, Movimiento,
-    asegurarBase, vistaPlan, vigente, capacidades, academyVigente, asegurarUso, reservar, altaAtomica, sumar, liberar, recalcularUso, contarReal,
+    asegurarBase, asegurarCatalogo, CATALOGO, vistaPlan, vigente, capacidades, academyVigente, asegurarUso, reservar, altaAtomica, sumar, liberar, recalcularUso, contarReal,
     listarPlanes, crearPlan, editarPlan, suscribir, cancelar, reanudar, asignar, revocar, procesarVencimientos, historial, volcarDe, POR_PAGINA_MOV,
     cotizar, aplicarPago, revertirPago, reembolsoSinEspacio,
     registro, volcar, volcarPendientes, alEliminarEspacio, retenidos, diasRetencion,

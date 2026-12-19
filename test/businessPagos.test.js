@@ -434,6 +434,25 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
             assert.ok((await Usuario.findOne({ usuario: u.usuario }).lean()).monedas > 0);
             assert.equal(await LiveTx.countDocuments({ usuario: u.usuario, tipo: 'business' }), 0);
         });
+        await test('catálogo F3: Profesional 50 GB (US$14,99) y Business 200 GB (US$39,99); borrador sin cobros, activo con ellos; el panel manda', async () => {
+            await P.asegurarCatalogo({});   // cobros apagados
+            let [pro, biz] = await Promise.all(['profesional', 'business'].map(id => P.Plan.findById(id).lean()));
+            assert.deepEqual([pro.estado, pro.precio.importe, pro.limites.almacenamientoGb, biz.estado, biz.precio.importe, biz.limites.almacenamientoGb], ['borrador', 14.99, 50, 'borrador', 39.99, 200]);
+            assert.equal(pro.funciones.academy, false, 'sin funciones que no se aprobaron');
+            await P.asegurarCatalogo();     // cobros encendidos (entorno de esta prueba)
+            [pro, biz] = await Promise.all(['profesional', 'business'].map(id => P.Plan.findById(id).lean()));
+            assert.deepEqual([pro.estado, biz.estado], ['activo', 'activo']);
+            await P.Plan.updateOne({ _id: 'business' }, { $set: { estado: 'retirado', 'precio.importe': 45 }, $inc: { rev: 1 } });   // lo edita el panel
+            await P.asegurarCatalogo();
+            biz = await P.Plan.findById('business').lean();
+            assert.deepEqual([biz.estado, biz.precio.importe], ['retirado', 45], 'no pisa lo que cambió el panel');
+            const u = await cuenta('cat'), ws = await espacio(u);
+            const c = await P.cotizar(ws, 'profesional');
+            assert.equal(c.usd, 14.99, 'neto del plan');
+            assert.equal(Tienda.precioUsd({ tipo: 'business', usd: c.usd }, 'tarjeta_mp'), require('../modulos/recargo').total(14.99, 'tarjeta_mp'), 'el cliente paga además la comisión');
+            await P.aplicarPago(ws._id, { planId: 'profesional', ref: 'mp:cat-1', usd: 14.99, por: '@' + u.usuario });
+            assert.equal((await P.capacidades(ws)).limites.almacenamientoGb, 50, 'el espacio pasa a 50 GB');
+        });
         await test('comisión de la pasarela (F3): el cliente paga plan + comisión; la suscripción cuenta solo el precio del plan', async () => {
             process.env.RECARGO_PASARELA = '1';
             try {

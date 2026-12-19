@@ -24,13 +24,14 @@ PayPal Colombia 5,40 % + US$0,30; Mercado Pago Colombia 3,29 % + COP 800 (≈ US
 Se ajustan con `RECARGO_PAYPAL_PCT`, `RECARGO_PAYPAL_FIJO_USD`, `RECARGO_MP_PCT`, `RECARGO_MP_FIJO_USD`, `RECARGO_MP_IVA_PCT`;
 `RECARGO_PASARELA=0` lo apaga. No incluye retenciones locales (retefuente, ICA).
 
-Almacenamiento: base 2 GB por espacio, 10 GB con Premium del propietario (`STORAGE_PREMIUM_GB`). Propuesta para planes de pago
-(se crean como **borrador** en el panel admin; el cobro sigue detrás de `BUSINESS_BILLING_ENABLED`):
+Almacenamiento: base 2 GB por espacio, 10 GB con Premium del propietario (`STORAGE_PREMIUM_GB`). Planes de pago **aprobados por el
+propietario (dic-2026)**, sembrados por `asegurarCatalogo()` (`modulos/businessPlanes.js`, una sola vez; después manda el panel admin).
+Quedan en borrador mientras `BUSINESS_BILLING_ENABLED=1` y `BUSINESS_RETENCION_FACTURACION_DIAS` no estén puestos; al ponerlos se activan:
 
-| Plan | Espacio | Precio neto propuesto | Total con Mercado Pago | Coste R2 al límite* |
+| Plan | Espacio | Precio neto | Total con Mercado Pago | Coste R2 al límite* |
 |---|---|---|---|---|
-| Professional | 50 GB | US$14,99/mes | US$15,85 | ≈ US$0,75/mes |
-| Business | 200 GB | US$39,99/mes | US$41,87 | ≈ US$3,00/mes |
+| Profesional (`profesional`) | 50 GB | US$14,99/mes | US$15,85 | ≈ US$0,75/mes |
+| Business (`business`) | 200 GB | US$39,99/mes | US$41,87 | ≈ US$3,00/mes |
 
 \*Precio público de Cloudflare R2 (US$0,015 por GB-mes, sin salida); faltan operaciones y el escaneo antimalware. Business se paga solo con
 Mercado Pago. Lurveta conserva el neto completo: la pasarela ya la pagó el cliente.
