@@ -340,6 +340,8 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     await p.evaluate(() => closeDetail()); await espera(700);
 
     // Descarga: la flecha de la tarjeta abre la ficha y «Descargar» abre la descarga directa (sin página puente ni anuncios)
+    // v3: la barra fija de Nexa cubre la parte baja de la pantalla; como haría la persona, se desplaza la flecha a la vista antes de tocarla
+    await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), `.r2-sec-dest .r2-card[data-id="${TOP[0]}"] .r2-abrir`); await espera(250);
     await p.locator(`.r2-sec-dest .r2-card[data-id="${TOP[0]}"] .r2-abrir`).tap({ force: true }); await espera(1000);
     C.prueba('la flecha de la tarjeta destacada abre su ficha', await p.evaluate(id => document.getElementById('detail-sheet').classList.contains('open') && new URL(location.href).searchParams.get('id') === id, TOP[0]));
     const [pop] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }), p.locator('#ds-download').tap()]);
