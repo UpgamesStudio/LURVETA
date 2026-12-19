@@ -11,6 +11,7 @@
  */
 'use strict';
 
+const Derechos = require('../modulos/derechos');
 const mongoose = require('mongoose');
 const { Server } = require('socket.io');
 const L = require('../modulos/live');
@@ -152,7 +153,7 @@ function registrar(app, server, deps) {
         const c = perfilCache.get(u);
         if (c && Date.now() - c.ts < 5 * 60000) return c;
         const d = await Usuario.findOne({ usuario: u }).select('avatar verificadoNivel planHasta estilo').lean().catch(() => null);
-        const p = { avatar: d?.avatar || '', verificado: d?.verificadoNivel || 0, pase: !!(d?.planHasta && new Date(d.planHasta) > new Date()),
+        const p = { avatar: d?.avatar || '', verificado: d?.verificadoNivel || 0, pase: Derechos.premium(d),
             color: d?.estilo?.color || '', marco: d?.estilo?.marco || '', ts: Date.now() };   // estilo comprado con UpCoins
         if (perfilCache.size > 5000) perfilCache.clear();
         perfilCache.set(u, p);
@@ -595,7 +596,7 @@ function registrar(app, server, deps) {
         if (!u) return err(res, 404, 'Usuario no encontrado');
         const uc = UC.saldoUC(u);
         // `monedas` = total de UpCoins que puede gastar (comprados + ganados); el desglose va en `upcoins`
-        ok(res, { monedas: Math.floor(uc.total), upcoins: uc, premium: !!(u.planHasta && new Date(u.planHasta) > new Date()), saldo: u.saldo || 0, saldoRetenido: u.saldoRetenido || 0, retencionDias: L.RETENCION_DIAS });
+        ok(res, { monedas: Math.floor(uc.total), upcoins: uc, premium: Derechos.premium(u), saldo: u.saldo || 0, saldoRetenido: u.saldoRetenido || 0, retencionDias: L.RETENCION_DIAS });
     });
 
     app.get('/monedas/movimientos', verificarToken, async (req, res) => {

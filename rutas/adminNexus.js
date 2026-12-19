@@ -13,6 +13,7 @@
  */
 'use strict';
 
+const Derechos = require('../modulos/derechos');
 const mongoose = require('mongoose');
 const llm = require('../modulos/nexus/llm');
 const buscador = require('../modulos/nexus/buscador');
@@ -206,7 +207,7 @@ Las decisiones finales son del administrador: recomienda, no ordenes.`;
                     const [pubs, caidas, rechazadas] = await Promise.all([
                         Juego.countDocuments({ usuario: h }), Juego.countDocuments({ usuario: h, linkStatus: 'caido' }), Juego.countDocuments({ usuario: h, status: 'rechazado' })]);
                     return { usuario: u.usuario, registro: u.fecha, verificacion: u.verificadoNivel, ...(puede(adm, 'finanzas') ? { ucComprados: Math.floor(u.monedas || 0), ucGanadosRetirables: Math.floor((u.saldo || 0) / UC_USD + 1e-6), ganadoUSD: u.saldo || 0, metodoCobro: u.cobro?.resumen || '' } : { upcoins: 'sin permiso' }),
-                        premiumHasta: u.planHasta && new Date(u.planHasta) > new Date() ? u.planHasta : null, creditosNexus: u.iaCreditos || 0, descargas: u.descargasTotales,
+                        premiumHasta: Derechos.premiumHasta(u), creditosNexus: u.iaCreditos || 0, descargas: u.descargasTotales,
                         seguidores: (u.listaSeguidores || []).length, publicaciones: pubs, caidas, rechazadas, listaNegra: !!u.listaNegraAdmin, suspendido: !!u.suspendido,
                         emailVerificado: !!u.emailVerificado, ultimaActividad: u.ultimoLogin, esEquipo: !!u.adminRol };
                 }));

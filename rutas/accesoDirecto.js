@@ -11,6 +11,7 @@
  */
 'use strict';
 
+const Derechos = require('../modulos/derechos');
 const StatsItems = require('../modulos/statsItems');
 const mongoose = require('mongoose');
 const L = require('../modulos/live');
@@ -72,7 +73,7 @@ function registrar(app, { verificarToken, Juego, Usuario, LiveTx, logger }) {
                 Usuario.findOne({ usuario: req.usuario }).select('planId planHasta').lean(),
             ]);
             const propio = juego.usuario === req.usuario;
-            const pase = u?.planHasta && new Date(u.planHasta) > new Date() ? { plan: u.planId, hasta: u.planHasta } : null;
+            const pase = Derechos.premium(u) ? { plan: u.planId, hasta: u.planHasta } : null;
             ok(res, { desbloqueado: !!acc || propio, link: acc || propio ? juego.link : undefined, pase, soloPremium: true });
         } catch (e) { logger.error(`[acceso] estado: ${e.message}`); err(res, 500, 'Error al consultar el acceso'); }
     });

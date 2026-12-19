@@ -13,6 +13,7 @@
 'use strict';
 
 const dns = require('dns').promises;
+const Derechos = require('../modulos/derechos');
 const crypto = require('crypto');
 const V = require('../modulos/blogs/validar');
 const R = require('../modulos/blogs/render');
@@ -60,7 +61,7 @@ function registrar(app, deps) {
     const BLOGS_DOMINIO = String(process.env.BLOGS_DOMINIO || '').toLowerCase().replace(/^\.+|\.+$/g, '');   // p. ej. upgames.site
     const DESTINO_CNAME = String(process.env.BLOGS_CNAME || HOST_API || '').toLowerCase();                  // a dónde apunta el dominio del creador
     const idOk = v => mongoose.isValidObjectId(v);
-    const premiumActivo = d => !!(d?.planHasta && new Date(d.planHasta) > new Date());
+    const premiumActivo = u => Derechos.premium(u);
     const esPremium = async usuario => premiumActivo(await Usuario.findOne({ usuario }).select('planHasta').lean());
     const fallo = (res, e, donde) => { logger.error(`[blogs] ${donde}: ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo completar. Inténtalo de nuevo.' }); };
 

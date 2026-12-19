@@ -296,7 +296,7 @@
     if (!activo('regalarPremium')) return aviso('Regalar Premium no está disponible ahora', 'error');
     if (!planes) { const r = await api('/tienda/catalogo'); planes = r.d?.planes || []; }
     let elegido = planes[0]?.id;
-    const html = `<p class="ugx-sub">Se paga con tus UpCoins y la otra persona recibe Premium al instante (sin anuncios, Nexa ilimitado y más visibilidad). Si ya tenía Premium, se le suman los días.</p>
+    const html = `<p class="ugx-sub">Se paga con tus UpCoins y la otra persona recibe Premium al instante (Nexa ilimitado y más visibilidad). Si ya tenía Premium, se le suman los días.</p>
       <input class="ugx-in" id="ugx-para" placeholder="@usuario que lo recibe" value="${esc(para)}" autocomplete="off" maxlength="21">
       <div class="ugx-montos">${planes.map((p, i) => `<button type="button" class="ugx-monto ${i ? '' : 'on'}" data-plan="${esc(p.id)}">${esc(p.nombre.replace('Premium ', ''))}<small>🪙 ${fmt(p.monedas)} UC</small></button>`).join('')}</div>
       <button type="button" class="ugx-btn oro" id="ugx-regalar" style="width:100%">🎁 Regalar Premium</button>`;

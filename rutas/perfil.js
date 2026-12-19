@@ -1,3 +1,4 @@
+const Derechos = require('../modulos/derechos');
 const cookieSesion = require('../modulos/cookiesSesion');
 const Limites = require('../modulos/limites');
 const Auditoria = require('../modulos/shield/auditoria');
@@ -48,7 +49,7 @@ app.get('/usuarios/tarjetas', async (req, res) => {
         if (!nombres.length) return res.json({ success: true, tarjetas: {} });
         const tarjetas = await cacheado('tarjetas:' + nombres.sort().join(','), 120, async () => {
             const us = await Usuario.find({ usuario: { $in: nombres } }).select('usuario avatar verificadoNivel estilo planHasta listaSeguidores').lean();
-            return Object.fromEntries(us.map(u => [u.usuario, { avatar: u.avatar || '', verificado: u.verificadoNivel || 0, estilo: u.estilo || {}, premium: !!(u.planHasta && new Date(u.planHasta) > new Date()), seguidores: (u.listaSeguidores || []).length }]));
+            return Object.fromEntries(us.map(u => [u.usuario, { avatar: u.avatar || '', verificado: u.verificadoNivel || 0, estilo: u.estilo || {}, premium: Derechos.premium(u), seguidores: (u.listaSeguidores || []).length }]));
         });
         res.set('Cache-Control', 'public, max-age=60').json({ success: true, tarjetas });
     } catch (e) { res.status(500).json({ success: false, tarjetas: {} }); }
@@ -71,7 +72,7 @@ app.get('/usuarios/perfil-publico/:usuario', async (req, res) => {
         // Vitrina: insignias que tiene (todas, no solo las 3 que muestra) y cuántos artículos de estilo coleccionó
         const ids = new Set(require('../modulos/extras').COSMETICOS.map(c => c.id)), suyos = (cosmeticos || []).filter(c => ids.has(c));
         const coleccion = { total: suyos.length, insignias: suyos.filter(c => c.startsWith('ins_')) };
-        res.json({ success: true, usuario: { ...publico, coleccion, premium: !!(planHasta && new Date(planHasta) > new Date()), publicaciones, seguidores: nSeguidores || 0, siguiendo: nSiguiendo || 0 } });
+        res.json({ success: true, usuario: { ...publico, coleccion, premium: Derechos.premium({ planHasta }), publicaciones, seguidores: nSeguidores || 0, siguiendo: nSiguiendo || 0 } });
     } catch (err) {
         res.status(500).json({ success: false, error: "Error al cargar perfil" });
     }

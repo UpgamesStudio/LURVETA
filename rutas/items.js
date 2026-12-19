@@ -292,8 +292,8 @@ app.post("/items/add", [verificarToken, body('title').notEmpty().trim().isLength
         const sospechaN = Sospecha.evaluar({ ...datos, serie: datos.serie });
         if (sospechaN) { nuevoJuego.pagoPausado = true; nuevoJuego.sospecha = { ...sospechaN, desde: new Date(), titulo: datos.title }; }
         // Premium: sus publicaciones nuevas también tienen más visibilidad mientras dure
-        const premiumHasta = (await Usuario.findOne({ usuario: req.usuario }).select('planHasta').lean())?.planHasta;
-        if (premiumHasta && new Date(premiumHasta) > new Date()) nuevoJuego.impulsoHasta = premiumHasta;
+        const premiumHasta = require('../modulos/derechos').premiumHasta(await Usuario.findOne({ usuario: req.usuario }).select('planHasta').lean());
+        if (premiumHasta) nuevoJuego.impulsoHasta = premiumHasta;
 
         // ── Detección automática de juego conocido ──────────────────
         const deteccion = gameDetector.detectGame(nuevoJuego.title, nuevoJuego.description);

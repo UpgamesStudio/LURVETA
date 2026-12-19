@@ -15,6 +15,7 @@
  */
 'use strict';
 
+const Derechos = require('../modulos/derechos');
 const mongoose = require('mongoose');
 const L = require('../modulos/live');
 const MP = require('../modulos/mercadopago');
@@ -138,7 +139,7 @@ function registrar(app, deps) {
         if (p.tipo === 'monedas') {
             // Con un pase vigente cada paquete trae un 10% extra
             const yo = await Usuario.findOne({ usuario }).select('planHasta').lean();
-            const bono = yo?.planHasta && new Date(yo.planHasta) > new Date() ? REPARTO.bonoPaquete(p.paquete.monedas, p.paquete.usd, BONO_PAQUETE) : 0;
+            const bono = Derechos.premium(yo) ? REPARTO.bonoPaquete(p.paquete.monedas, p.paquete.usd, BONO_PAQUETE) : 0;
             const e = await UC.entregarUnaVez(LiveTx, { tipo: 'compra', usuario, monedas: p.paquete.monedas + bono, bonoMonedas: bono, usd, ref, captureId, metodo, estado: 'completada' },
                 doc => Usuario.updateOne({ usuario, ...UC.filtroCompra(ref) }, { $inc: { monedas: doc.monedas }, $push: UC.pushCompra(ref) }));
             const u = await Usuario.findOne({ usuario }).select('monedas').lean();
@@ -387,7 +388,7 @@ function registrar(app, deps) {
         try {
             const u = await Usuario.findOne({ usuario: req.usuario }).select('planId planHasta academyHasta planRecordatorio saldo saldoRetenido monedas solicitudPagoPendiente iaCreditos').lean();
             if (!u) return err(res, 404, 'Usuario no encontrado');
-            const activo = !!(u.planHasta && new Date(u.planHasta) > new Date());
+            const activo = Derechos.premium(u);
             const [historial, accesos, conPase] = await Promise.all([
                 LiveTx.find({ usuario: req.usuario, tipo: { $in: ['plan', 'acceso', 'compra'] }, metodo: { $ne: 'pase' } }).sort({ fecha: -1 }).limit(25)
                     .select('-_id tipo planId juegoId monedas usd metodo estado fecha').lean(),
@@ -397,7 +398,7 @@ function registrar(app, deps) {
             ok(res, {
                 plan: activo ? { id: u.planId, ...plan(u.planId), nombre: nombrePlan(u.planId), hasta: u.planHasta, diasRestantes: Math.ceil((new Date(u.planHasta) - Date.now()) / 864e5) } : null,
                 vencido: !activo && u.planHasta ? { id: u.planId, nombre: nombrePlan(u.planId), hasta: u.planHasta } : null,
-                academy: { activo: !!(u.academyHasta && new Date(u.academyHasta) > new Date()), hasta: u.academyHasta || null },
+                academy: { activo: Derechos.academy(u), hasta: u.academyHasta || null },
                 recordatorio: u.planRecordatorio !== false,
                 saldo: u.saldo || 0, saldoBloqueado: !!u.solicitudPagoPendiente, monedas: u.monedas || 0, upcoins: UC.saldoUC(u), iaCreditos: u.iaCreditos || 0,
                 accesosComprados: accesos, descargasConPase30d: conPase,

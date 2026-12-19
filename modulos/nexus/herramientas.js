@@ -14,6 +14,7 @@
  */
 'use strict';
 
+const Derechos = require('../derechos');
 const mongoose = require('mongoose');
 const { conocimiento, TEMAS, CATEGORIAS, h23 } = require('./conocimiento');
 const PESTANAS = { inicio: 'main', favoritos: 'favs', economia: 'economia', perfil: 'profile', blogs: 'new' };
@@ -148,7 +149,7 @@ function crear(deps, ctx) {
                 puede_retirar: !falta.length, le_falta: falta, seguidores: (u.listaSeguidores || []).length, siguiendo: (u.siguiendo || []).length,
                 miembro_desde: u.fecha ? new Date(u.fecha).toISOString().slice(0, 10) : null,
                 en_revision: !!u.listaNegraAdmin, publicaciones: est,
-                premium_hasta: u.planHasta && new Date(u.planHasta) > new Date() ? new Date(u.planHasta).toISOString().slice(0, 10) : null, creditos_nexus: u.iaCreditos || 0,
+                premium_hasta: Derechos.premium(u) ? new Date(u.planHasta).toISOString().slice(0, 10) : null, creditos_nexus: u.iaCreditos || 0,
                 ...(h23().nota && { regla_retiro: h23().nota.trim() }),
             };
         },

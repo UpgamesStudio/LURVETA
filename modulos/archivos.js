@@ -100,7 +100,7 @@ async function limiteDe(w, session = null) {
     const premiumGb = Number(entorno.STORAGE_PREMIUM_GB);
     if (Number.isInteger(premiumGb) && premiumGb > gb) {
         const dueno = await mongoose.model('Usuario').findById(w.duenoId).select('planHasta').session(session).lean();
-        if (dueno?.planHasta && new Date(dueno.planHasta) > new Date()) gb = premiumGb;
+        if (require('./derechos').premium(dueno)) gb = premiumGb;
     }
     return gb * A.GB;
 }

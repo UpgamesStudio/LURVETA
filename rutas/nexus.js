@@ -17,6 +17,7 @@
  */
 'use strict';
 
+const Derechos = require('../modulos/derechos');
 const { randomUUID } = require('node:crypto');
 const llm = require('../modulos/nexus/llm');
 const cerebro = require('../modulos/nexus/cerebro');
@@ -56,7 +57,7 @@ function registrar(app, deps) {
 
     async function cuota(usuario) {
         const u = await Usuario.findOne({ usuario }).select('planHasta iaUso iaCreditos').lean();
-        const premium = !!(u?.planHasta && new Date(u.planHasta) > new Date());
+        const premium = Derechos.premium(u);
         const usados = u?.iaUso?.dia === hoy() ? (u.iaUso.usados || 0) : 0;
         return { premium, gratisDia: IA_GRATIS, usadosHoy: usados, restantesHoy: premium ? null : Math.max(0, IA_GRATIS - usados), creditos: u?.iaCreditos || 0, paquetes: PAQUETES_IA };
     }

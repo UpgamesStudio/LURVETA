@@ -107,7 +107,7 @@
           <div class="lve-days"><b>${p.diasRestantes}</b><span>día${p.diasRestantes === 1 ? '' : 's'} restantes<br><small>Vence el ${fecha(p.hasta)}</small></span></div>
           <div class="lve-prog" role="img" aria-label="Quedan ${p.diasRestantes} de ${p.dias || p.diasRestantes} días"><i style="width:${pct}%"></i></div>
           <ul class="lve-ticks">
-            <li>${ic('flash')}Enlaces directos, sin publicidad</li>
+            <li>${ic('trending-up')}Más visibilidad para tus publicaciones</li>
             <li>${ic('sparkles')}Nexa ilimitado</li>
             ${d.academy?.activo ? `<li>${ic('school')}Lurveta Academy hasta el ${fecha(d.academy.hasta)}</li>` : ''}
           </ul>
@@ -123,9 +123,9 @@
       ${escena()}
       <div class="lve-stage-in">
         <p class="lve-kicker">${d.vencido ? `Tu ${esc(d.vencido.nombre || 'Premium')} venció el ${fecha(d.vencido.hasta)}` : ac ? 'Lurveta Premium × Academy' : 'Lurveta Premium'}</p>
-        <h2 class="lve-stage-h">${ac ? 'Más posibilidades.<br>Nuevas habilidades.' : 'Lurveta, sin esperas.'}</h2>
+        <h2 class="lve-stage-h">${ac ? 'Más posibilidades.<br>Nuevas habilidades.' : 'Más Nexa. Más visibilidad.'}</h2>
         <ul class="lve-ticks">
-          <li>${ic('flash')}Enlaces directos, sin espera ni publicidad</li>
+          <li>${ic('gift')}UpCoins de regalo y +10 % en cada paquete</li>
           <li>${ic('sparkles')}Nexa ilimitado</li>
           ${ac ? `<li>${ic('school')}${esc(E.ac?.titulo?.split(':')[0] || 'Lurveta Academy')} incluido en ${esc(yLista(planesAc))}</li>` : `<li>${ic('trending-up')}Más visibilidad para tus publicaciones</li>`}
         </ul>
@@ -189,8 +189,8 @@
     const hero = p ? '' : `<section class="lve-stage lve-hero" aria-labelledby="lve-hero-t">
       <div class="lve-stage-in">
         <p class="lve-kicker">${ac ? 'Lurveta Premium × Academy' : 'Lurveta Premium'}</p>
-        <h2 class="lve-display" id="lve-hero-t">${ac ? 'Más posibilidades.<br><span>Nuevas habilidades.</span>' : 'Lurveta, <span>sin esperas.</span>'}</h2>
-        <p class="lve-lead">Abre los enlaces al instante y sin publicidad, usa Nexa sin límite diario y gana visibilidad para lo que publicas.${ac ? ` Con el plan ${esc(oLista(planesAc.map(corto)))}, además aprendes programación en Lurveta Academy.` : ''}</p>
+        <h2 class="lve-display" id="lve-hero-t">${ac ? 'Más posibilidades.<br><span>Nuevas habilidades.</span>' : 'Más Nexa. <span>Más visibilidad.</span>'}</h2>
+        <p class="lve-lead">Usa Nexa sin límite diario y con su modelo más potente, gana visibilidad para lo que publicas y recibe UpCoins de regalo al pagar con dinero.${ac ? ` Con el plan ${esc(oLista(planesAc.map(corto)))}, además aprendes programación en Lurveta Academy.` : ''}</p>
         <div class="lve-acts"><a class="lve-btn lve-btn-p lve-btn-l" href="#lve-planes">Elegir mi plan${ic('arrow-down')}</a>${ac && curso ? '<a class="lve-btn lve-btn-g lve-btn-l" href="#lve-academy">Ver el curso</a>' : ''}</div>
         <p class="lve-note on-dark">Prepago · sin renovación automática · desde ${usd(Math.min(...planes.map(x => x.usd)))}</p>
       </div>
@@ -605,10 +605,10 @@
       <div class="lve-camp-art"><img class="lve-camp-crest" src="/public/icons/premium-crest.svg" alt="" aria-hidden="true">${escena({ grande: true })}</div>
       <div class="lve-camp-b">
         <p class="lve-kicker">${ac ? 'Nuevo · Lurveta Premium × Academy' : 'Lurveta Premium'}</p>
-        <h2 class="lve-display" id="lve-camp-t">${ac ? 'Más posibilidades.<br><span>Nuevas habilidades.</span>' : 'Todo Lurveta,<br><span>sin esperas.</span>'}</h2>
-        <p class="lve-lead">${ac ? `Premium quita la espera y la publicidad. Con el plan ${esc(oLista(planesAc))}, además aprendes Python en Lurveta Academy.` : 'Enlaces directos sin publicidad, Nexa ilimitado y más visibilidad para lo que publicas.'}</p>
+        <h2 class="lve-display" id="lve-camp-t">${ac ? 'Más posibilidades.<br><span>Nuevas habilidades.</span>' : 'Más Nexa.<br><span>Más visibilidad.</span>'}</h2>
+        <p class="lve-lead">${ac ? `Premium te da Nexa sin límite diario y más visibilidad. Con el plan ${esc(oLista(planesAc))}, además aprendes Python en Lurveta Academy.` : 'Nexa ilimitado, más visibilidad para lo que publicas y UpCoins de regalo al pagar con dinero.'}</p>
         <ul class="lve-ticks">
-          <li>${ic('flash')}Enlaces directos, sin los 30 s de espera</li>
+          <li>${ic('gift')}UpCoins de regalo y +10 % en cada paquete</li>
           <li>${ic('sparkles')}Nexa sin límite diario</li>
           ${ac ? `<li>${ic('school')}${esc(E.ac?.titulo?.split(':')[0] || 'Python Professional')} en Lurveta Academy${E.ac?.gratis ? ` · ${E.ac.gratis} sesiones gratis` : ''}</li>` : `<li>${ic('trending-up')}Más visibilidad en el inicio</li>`}
         </ul>
