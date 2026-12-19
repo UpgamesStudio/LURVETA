@@ -9,7 +9,7 @@
 //     (y cierra la sesión si la hay).
 (function ugAceptacionLegal() {
   // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
-  const TERMINOS_VERSION = 'T8.7-P4.4';
+  const TERMINOS_VERSION = 'T8.8-P4.5';
   const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
   const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
   const LANDING = '/';

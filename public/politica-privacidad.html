@@ -37,7 +37,7 @@
       Esta política se rige por la ley colombiana: Ley Estatutaria 1581 de 2012 y su reglamentación (Decreto 1074 de 2015, que compila el
       Decreto 1377 de 2013). Si vives en otro país, también respetamos los derechos que te dé tu ley local (por ejemplo, el GDPR en la Unión Europea).</p>
     <div class="lg-meta">
-      <span>Versión 4.4</span><span>Vigente desde diciembre de 2026</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
+      <span>Versión 4.5</span><span>Vigente desde diciembre de 2026</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
     </div>
   </section>
 
@@ -46,10 +46,13 @@
     fraude. Si usas Nexa, guardamos un registro mínimo de tus preguntas (30 días) para mejorarla. Si pagas con tarjeta, <strong>los datos de la tarjeta los procesan
     Mercado Pago o PayPal, no nosotros</strong>: solo guardamos qué compraste y el estado del pago. Tus lives no se graban. Nada más, y nunca lo vendemos.</div></div>
 
-  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.4:</strong> <strong>Lurveta ya no muestra publicidad.</strong> Se retiran la página puente,
+  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.5:</strong> los archivos que sube un espacio de Lurveta Business se guardan en
+    <a href="#terceros">Cloudflare R2</a> y los analiza el antivirus ClamAV, que Lurveta opera en su propio servidor (Railway): el contenido del archivo no se envía a ningún servicio de análisis externo
+    (<a href="#archivos-business">sección 2.5</a>).</div></div>
+  <details class="lg-hist"><summary>Ver el historial de cambios <small>(v4.4 y anteriores)</small></summary>
+  <div class="lg-note"><span class="ic">🆕</span><div><strong>Novedades de la v4.4:</strong> <strong>Lurveta ya no muestra publicidad.</strong> Se retiran la página puente,
     las redes publicitarias (Adsterra) y el acortador Cuty.io: al descargar ya no pasas por ningún servicio de anuncios y ninguno de ellos recibe tu IP ni instala cookies
     desde Lurveta. Los blogs tampoco llevan anuncios. La descarga se sigue contando como estadística, con tu IP guardada 24 horas para no contarla dos veces (ver <a href="#terceros">Terceros</a>).</div></div>
-  <details class="lg-hist"><summary>Ver el historial de cambios <small>(v4.3 y anteriores)</small></summary>
   <div class="lg-note"><span class="ic">🆕</span><div><strong>Novedades de la v4.3:</strong> se retira el reconocimiento automático de títulos: el título que escribes al publicar ya no se envía a Steam, App Store ni Wikipedia.</div></div>
   <div class="lg-note"><span class="ic">🆕</span><div><strong>Novedades de la v4.2:</strong> mensajes de los <a href="#blogs-datos">formularios de contacto</a> y pedidos del catálogo de los blogs
     (el creador es responsable de esos datos), estadísticas ampliadas de los blogs, el acortador Cuty.io (ver <a href="#terceros">Terceros</a>) y los datos de los
@@ -167,8 +170,10 @@
         nombre de usuario en su lista de invitados. El código de invitación se guarda en tu navegador hasta 30 días.</li>
       <li><strong>Repeticiones de lives:</strong> se graban en tu dispositivo; solo se suben a Cloudinary si eliges publicarlas como video.</li>
     </ul>
-    <div class="lg-note w"><span class="ic">⚠️</span><div><strong>Lurveta no almacena archivos de la biblioteca.</strong> Solo indexa
-      metadatos; los archivos residen en servicios de terceros. Los videos sí se alojan en Cloudinary.</div></div>
+    <div class="lg-note w" id="archivos-business"><span class="ic">⚠️</span><div><strong>Archivos de la biblioteca.</strong> En las publicaciones con enlace externo Lurveta solo indexa
+      metadatos; los archivos residen en servicios de terceros. Los videos se alojan en Cloudinary. Los archivos que sube un espacio de <strong>Lurveta Business</strong>
+      se guardan en Cloudflare R2 (privado) con su nombre, tamaño, tipo, el espacio y quién lo subió, y los analiza el antivirus ClamAV en el servidor de Lurveta;
+      se guarda el resultado del análisis y, si se rechaza, el motivo. Se borran cuando el espacio los elimina, cuando se rechazan o se retiran, o cuando se cierra el espacio.</div></div>
 
     <h3 id="blogs-datos">2.6 Lurveta Blogs</h3>
     <p><strong>Si creas un blog</strong>, tratamos:</p>
@@ -282,7 +287,8 @@
       <div class="lg-tile"><b>🎵 Spotify · 🔤 Google Fonts</b>Solo en los blogs: la música que el creador inserta se carga desde Spotify y las tipografías del tema desde Google Fonts; ven la IP del visitante.</div>
       <div class="lg-tile"><b>📡 Servidores STUN/TURN</b>Google y Cloudflare ayudan a conectar el video en vivo; ven direcciones IP, no contenido.</div>
       <div class="lg-tile"><b>🗄️ MongoDB Atlas</b>Base de datos principal, cifrada en reposo.</div>
-      <div class="lg-tile"><b>🚂 Railway</b>Hosting del backend y de Nexa.</div>
+      <div class="lg-tile"><b>🚂 Railway</b>Hosting del backend, de Nexa y del antivirus ClamAV que analiza los archivos de Lurveta Business.</div>
+      <div class="lg-tile"><b>☁️ Cloudflare R2</b>Almacenamiento privado de los archivos que suben los espacios de Lurveta Business.</div>
       <div class="lg-tile"><b>🖼️ Cloudinary</b>Avatares, imágenes y videos (URLs públicas).</div>
       <div class="lg-tile"><b>🧊 Hugging Face</b>Solo si usas la IA de fotos a 3D de Lurveta Studio: recibe las fotos que eliges para generar el modelo.</div>
       <div class="lg-tile"><b>🤖 Groq · Anthropic</b>Texto de consultas a la IA, sin identificación personal. Groq también revisa textos, portadas y fotogramas de lives para la moderación automática.</div>
@@ -390,7 +396,7 @@
 
   <section class="lg-sec lg-card" id="transferencias">
     <h2><span class="n">10</span>Transferencias internacionales</h2>
-    <p>Algunos proveedores (MongoDB Atlas, Railway, PayPal, Anthropic, Groq, Cloudinary, Hugging Face) procesan datos fuera de
+    <p>Algunos proveedores (MongoDB Atlas, Railway, Cloudflare, PayPal, Anthropic, Groq, Cloudinary, Hugging Face) procesan datos fuera de
       Colombia, principalmente en Estados Unidos, bajo cláusulas contractuales estándar u otros mecanismos equivalentes a los
       exigidos por el art. 26 de la Ley 1581 de 2012.</p>
   </section>
