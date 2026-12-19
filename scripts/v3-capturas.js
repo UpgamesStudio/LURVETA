@@ -26,7 +26,7 @@ const rutas = [
   fs.mkdirSync(OUT, { recursive: true });
   const informe = [];
   for (const modo of (process.env.V3_MODOS || 'oscuro').split(',')) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO' });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'es-CO' });
     await ctx.addInitScript(m => { try { localStorage.setItem('ug_modo', m); } catch (_) {} }, modo);
     await ctx.route('**/*', async r => {
       const u = new URL(r.request().url());
@@ -45,7 +45,7 @@ const rutas = [
         await p.goto(BASE + ruta, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await p.waitForTimeout(4500);
         const info = await p.evaluate(() => ({ titulo: document.title, ancho: document.documentElement.scrollWidth, vista: innerWidth, alto: document.documentElement.scrollHeight }));
-        await p.screenshot({ path: `${OUT}/${nombre}-${modo}.png`, fullPage: !!completa, timeout: 20000 });
+        await p.screenshot({ path: `${OUT}/${nombre}-${modo}.jpg`, type: 'jpeg', quality: 70, fullPage: !!completa, timeout: 20000 });
         informe.push({ nombre, ruta, modo, ...info, errores });
       } catch (e) { informe.push({ nombre, ruta, modo, error: String(e).slice(0, 300), errores }); }
       await p.close();
