@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   const PARALELO = 3, INTENTOS = 5, LOTE_URLS = 6;
-  const ESTADOS = { subiendo: 'Subida sin terminar', cuarentena: 'En revisión', aprobado: 'Disponible', rechazado: 'Rechazado', eliminando: 'Eliminando…' };
+  const ESTADOS = { subiendo: 'Subida sin terminar', cuarentena: 'En análisis', aprobado: 'Disponible', rechazado: 'Rechazado', eliminando: 'Eliminando…' };
   const tareas = new Map();   // id de archivo → subida en curso de esta pestaña (sobrevive a cambiar de vista)
   let k = null, base = '', lista = null, alm = null, pubs = null, siguiente = null, filtro = '', repintar = () => {};
 
@@ -197,7 +197,7 @@
     const h = k.h, t = tareas.get(a.id), pub = a.juegoId && pubs && pubs.find(p => p.id === a.juegoId);
     const sube = k.escribe('archivos.subir');
     const chip = h('span', { class: 'lvp-chip' + (a.estado === 'aprobado' ? ' lvp-ok' : a.estado === 'cuarentena' ? ' lvp-pronto' : '') }, ESTADOS[a.estado] || a.estado);
-    const detalle = a.estado === 'cuarentena' ? 'El equipo de Lurveta lo revisa antes de que pueda descargarse. Mientras tanto nadie puede descargarlo.'
+    const detalle = a.estado === 'cuarentena' ? 'El antivirus lo está analizando (suele tardar unos minutos; recarga para ver el resultado). Mientras tanto nadie puede descargarlo. Si detecta algo o no puede analizarlo, se rechaza y se borra.'
       : a.estado === 'rechazado' ? `Motivo: ${a.motivo || 'no indicado'}. No se entrega; puedes eliminarlo y subir una versión corregida.`
       : a.estado === 'aprobado' ? (a.vigente ? 'Es el archivo que entrega «Descargar» en su publicación.' : a.juegoId ? 'Versión anterior: ya no es la que se entrega.' : 'Asígnalo a una publicación para que se pueda descargar.') + ` ${a.revision.alcance}`
       : '';
@@ -221,6 +221,9 @@
           { clase: 'lvp-btn lvp-chico lvp-peligro', confirmar: `¿Eliminar «${a.nombre}»?${a.vigente ? ' Su publicación volverá a usar el enlace externo.' : ''} No se puede deshacer.` })));
   }
 
+  // Aviso previo (decisión del propietario): el antivirus rechaza lo cifrado o con contraseña porque no puede analizarlo
+  const SIN_CLAVE = 'No se admiten archivos con contraseña ni cifrados (ZIP, RAR, 7z, PDF u otros): el antivirus no puede analizarlos y se rechazan.';
+  const COMPRIMIDO = /\.(zip|rar|7z|apk|jar|pdf|docx?|xlsx?|pptx?)$/i;
   function formulario() {
     const h = k.h;
     const entrada = h('input', { type: 'file', name: 'archivo', required: true });
@@ -233,7 +236,7 @@
       if (!f) return void (nota.textContent = '');
       const mal = !f.size ? 'El archivo está vacío.' : f.size > alm.maxArchivoBytes ? `Pesa ${tamano(f.size)} y el máximo por archivo es ${tamano(alm.maxArchivoBytes)}. Puedes publicarlo con un enlace externo.`
         : f.size > libre ? `Pesa ${tamano(f.size)} y te quedan ${tamano(Math.max(0, libre))}. Elimina archivos que no uses o revisa tu plan.` : '';
-      nota.textContent = mal || `${tamano(f.size)}. Se sube por partes; puedes pausar y continuar.`;
+      nota.textContent = mal || `${tamano(f.size)}. Se sube por partes; puedes pausar y continuar.${COMPRIMIDO.test(f.name) ? ' Si este archivo tiene contraseña, se rechazará: súbelo sin contraseña.' : ''}`;
       nota.classList.toggle('lvp-arc-mal', !!mal); boton.disabled = !!mal;
     };
     entrada.addEventListener('change', revisar);
@@ -259,16 +262,16 @@
     const cuota = h('div', { class: 'lvp-uso' },
       h('div', { class: 'lvp-uso-cab' }, h('span', null, 'Almacenamiento del espacio'), h('b', null, `${tamano(alm.usadoBytes)} de ${tamano(alm.limiteBytes)}`)),
       h('div', { class: 'lvp-uso-barra', role: 'progressbar', 'aria-label': 'Almacenamiento usado', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) }, h('span', { style: `--p:${pct}%` })),
-      h('small', { class: 'lvp-tenue' }, 'Lo comparte todo el espacio. Cuenta lo disponible, lo que está en revisión, las versiones anteriores y las subidas en curso. 1 GB = 1.000.000.000 bytes.'));
+      h('small', { class: 'lvp-tenue' }, 'Lo comparte todo el espacio. Cuenta lo disponible, lo que está en análisis, las versiones anteriores y las subidas en curso. 1 GB = 1.000.000.000 bytes.'));
     const zonaAlerta = h('div', { role: 'alert' });
     alerta = texto => zonaAlerta.replaceChildren(k.aviso(texto, 'error'));
     const subir = !alm.subidas ? k.tarjeta('Subir un archivo', k.aviso(alm.motivo, 'info'))
       : !k.escribe('archivos.subir') ? null
       : activas >= alm.simultaneas ? k.tarjeta('Subir un archivo', k.aviso(`Hay ${activas} subidas sin terminar. Termina o cancela alguna para empezar otra.`, 'info'))
-      : k.tarjeta('Subir un archivo', h('p', { class: 'lvp-tenue' }, `Hasta ${tamano(alm.maxArchivoBytes)} por archivo. ${alm.analisis}`), formulario());
+      : k.tarjeta('Subir un archivo', k.aviso(SIN_CLAVE, 'info'), h('p', { class: 'lvp-tenue' }, `Hasta ${tamano(alm.maxArchivoBytes)} por archivo. ${alm.analisis}`), formulario());
     const filtros = h('div', { class: 'lvp-filtros' }, h('label', null, h('span', { class: 'lvp-sr' }, 'Estado'),
       h('select', { 'aria-label': 'Filtrar por estado', onchange: async e => { filtro = e.target.value; lista = null; repintar(); await recargar().catch(err => alerta(err.message)); } },
-        [['', 'Todos'], ['subiendo', 'Subidas sin terminar'], ['cuarentena', 'En revisión'], ['aprobado', 'Disponibles'], ['rechazado', 'Rechazados']].map(([v, t]) => h('option', { value: v, selected: v === filtro }, t)))));
+        [['', 'Todos'], ['subiendo', 'Subidas sin terminar'], ['cuarentena', 'En análisis'], ['aprobado', 'Disponibles'], ['rechazado', 'Rechazados']].map(([v, t]) => h('option', { value: v, selected: v === filtro }, t)))));
     const mas = siguiente && k.accion('Ver más', async () => {
       const d = await k.pedir(k.W(`/archivos?antes=${encodeURIComponent(siguiente)}${filtro ? '&estado=' + filtro : ''}`));
       lista = lista.concat(d.archivos); siguiente = d.siguiente; repintar();

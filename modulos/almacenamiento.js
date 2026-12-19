@@ -31,17 +31,20 @@ function config(env = process.env) {
     try { const u = new URL(env.R2_ENDPOINT); endpointValido = u.protocol === 'https:' && !u.username && u.pathname === '/'; } catch (_) { /* queda en false */ }
     const configurado = !faltan.length && endpointValido;
     const produccion = env.NODE_ENV === 'production';
+    const analisis = require('./antivirus').config(env);
     return {
         configurado, faltan, endpointValido: !!env.R2_ENDPOINT && endpointValido, produccion,
-        subidas: configurado && env.STORAGE_UPLOAD_ENABLED === '1',
+        // Sin antivirus funcionando no se acepta ninguna subida: no hay revisión humana que publique nada (F3)
+        subidas: configurado && env.STORAGE_UPLOAD_ENABLED === '1' && analisis.activo,
+        subidasPedidas: env.STORAGE_UPLOAD_ENABLED === '1',
         descargas: configurado && env.STORAGE_DOWNLOAD_ENABLED === '1',
         // Tope de TODO lo alojado (cuarentena y reservas incluidas). Sin valor aprobado no se acepta ninguna subida.
         limiteGlobal: entero(env.STORAGE_GLOBAL_LIMIT_BYTES, 0, 1, 1e15),
         maxArchivo: entero(env.STORAGE_MAX_FILE_BYTES, 2 * GB, 1, COPIA_MAX),
         ttl: entero(env.STORAGE_SIGNED_URL_TTL_SECONDS, 300, 30, 3600),
         parte: entero(env.STORAGE_PART_BYTES, 16 * MIB, PARTE_MIN, PARTE_MAX),
-        // Análisis de malware: no hay motor conectado. Mientras no lo haya, nada se aprueba sin revisión humana.
-        analisis: { activo: false, proveedor: String(env.STORAGE_SCAN_PROVIDER || '').trim() || null, pedido: env.STORAGE_SCAN_ENABLED === '1' },
+        // Análisis automático (ClamAV, modulos/antivirus.js): lo que no tiene detecciones se publica; lo demás se rechaza
+        analisis: { activo: analisis.activo, proveedor: analisis.proveedor, pedido: analisis.pedido, host: analisis.host, puerto: analisis.puerto },
         buckets: produccion
             ? { cuarentena: env.R2_BUCKET_QUARANTINE, definitivo: env.R2_BUCKET_PRODUCTION, prefijos: { cuarentena: '', definitivo: '' } }
             : { cuarentena: env.R2_BUCKET_STAGING, definitivo: env.R2_BUCKET_STAGING, prefijos: { cuarentena: 'cuarentena/', definitivo: 'archivos/' } },
@@ -113,6 +116,8 @@ function crear(env = process.env) {
         },
         /** Idempotente. */
         async borrar(zona, clave) { await cliente.send(new S3.DeleteObjectCommand(en(zona, clave))); },
+        /** Contenido del objeto (stream) solo si sigue siendo el verificado (ETag): lo lee el antivirus. */
+        async leer(zona, clave, etag) { const r = await cliente.send(new S3.GetObjectCommand({ ...en(zona, clave), IfMatch: etag })); return r.Body; },
         urlDescarga: (clave, { nombre, ttl = c.ttl, zona = 'definitivo' } = {}) => getSignedUrl(cliente, new S3.GetObjectCommand({
             ...en(zona, clave), ResponseContentDisposition: disposicion(nombre), ResponseContentType: 'application/octet-stream',
         }), { expiresIn: ttl }),
@@ -158,6 +163,14 @@ function memoria() {
             objetos.definitivo.set(claveValida(destino), { ...o });
         },
         async borrar(zona, clave) { m._puede('borrar'); objetos[zonaValida(zona)].delete(claveValida(clave)); },
+        // Las pruebas ponen el contenido en `contenidos` (clave → Buffer); si no, el objeto se lee como ceros (hasta 64 KiB)
+        contenidos: new Map(),
+        async leer(zona, clave, etag) {
+            m._puede('leer');
+            const o = objetos[zonaValida(zona)].get(claveValida(clave));
+            if (!o || (etag && o.etag !== etag)) throw Object.assign(new Error('PreconditionFailed'), { name: 'PreconditionFailed' });
+            return require('stream').Readable.from([m.contenidos.get(clave) || Buffer.alloc(Math.min(o.bytes, 65536))]);
+        },
         async urlDescarga(clave, { nombre, ttl = 300, zona = 'definitivo' } = {}) { m._puede('urlDescarga'); return `https://r2.prueba/${zonaValida(zona) === 'cuarentena' ? 'cuarentena' : 'archivos'}/${claveValida(clave)}?X-Amz-Expires=${ttl}&X-Amz-Signature=prueba&rcd=${encodeURIComponent(disposicion(nombre))}`; },
         async probar() { return { memoria: 'ok' }; },
     };

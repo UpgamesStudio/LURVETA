@@ -45,7 +45,7 @@ const PIN = 'llave-de-prueba-archivos-1', SECRETO = 'SECRETO-R2-DE-PRUEBA-NO-REA
         assert.equal(r.s, 200); assert.match(r.cc, /no-store/);
         assert.deepEqual([r.d.archivos, r.d.almacenamiento.limiteBytes, r.d.almacenamiento.usadoBytes, r.d.almacenamiento.subidas], [[], 2e9, 0, false]);
         assert.match(r.d.almacenamiento.motivo, /enlace externo/);
-        assert.match(r.d.almacenamiento.analisis, /no es un análisis antivirus/);
+        assert.match(r.d.almacenamiento.analisis, /analiza automáticamente el antivirus ClamAV.*Ningún antivirus garantiza/);
         r = await llamar(tA, 'POST', arc, { nombre: 'juego.zip', bytes: 1000 });
         assert.deepEqual([r.s, r.d.code], [503, 'ALMACENAMIENTO_NO_DISPONIBLE']);
         assert.equal(await F.countDocuments({}), 0);
@@ -93,13 +93,15 @@ const PIN = 'llave-de-prueba-archivos-1', SECRETO = 'SECRETO-R2-DE-PRUEBA-NO-REA
         assert.deepEqual(r.d.archivos.map(x => [x.id, x.estado]), [[cuarentena._id, 'cuarentena']]);
         assert.ok(!JSON.stringify(r.d).includes(cuarentena.clave), 'la cola no expone la clave del objeto');
         assert.equal((await adm('POST', `/admin/business/archivos/${cuarentena._id}/rechazar`, {})).d.code, 'MOTIVO');
-        assert.equal((await adm('POST', '/admin/business/archivos/arc_noexiste/aprobar', {})).s, 404);
+        r = await adm('POST', `/admin/business/archivos/${cuarentena._id}/aprobar`, {});
+        assert.deepEqual([r.s, r.d.code], [409, 'APROBACION_AUTOMATICA'], 'F3: nada se aprueba a mano; lo decide el antivirus');
+        assert.equal((await F.findOne({ _id: cuarentena._id })).estado, 'cuarentena');
         const { permisoRequerido } = require('../rutas/adminPanel');
         assert.deepEqual(permisoRequerido('POST', `/admin/business/archivos/${cuarentena._id}/aprobar`), ['sanciones'], 'aprobar archivos es moderación, no finanzas');
         assert.ok(!permisoRequerido('POST', `/admin/business/archivos/${cuarentena._id}/rechazar`).includes('finanzas'));
-        console.log('  ✓ panel admin: estado sin secretos, cola de cuarentena sin claves, rechazo con motivo obligatorio');
+        console.log('  ✓ panel admin: estado sin secretos, cola de cuarentena sin claves, rechazo con motivo obligatorio, sin aprobación manual');
         assert.ok(!log.includes(SECRETO), 'el secreto no aparece en el registro del servidor');
-        assert.match(log, /\[archivos\] R2 configurado \(staging\) · subidas apagadas · descargas activas/);
+        assert.match(log, /\[archivos\] R2 configurado \(staging\) · subidas apagadas · descargas activas · antivirus apagado/);
         console.log('archivosRutas: pruebas OK');
     } catch (e) { console.error(log.slice(-3000)); throw e; }
     finally { srv.kill(); await cli.close(); await m.stop(); }

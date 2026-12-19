@@ -12,7 +12,7 @@ const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const GB = 1e9, MIB = 1024 * 1024;
 const ENV = { R2_ACCOUNT_ID: 'c', R2_ACCESS_KEY_ID: 'CLAVE-ID-PRUEBA', R2_SECRET_ACCESS_KEY: 'SECRETO-R2-PRUEBA', R2_ENDPOINT: 'https://c.r2.cloudflarestorage.com',
     R2_BUCKET_PRODUCTION: 'p', R2_BUCKET_QUARANTINE: 'q', R2_BUCKET_STAGING: 't',
-    STORAGE_UPLOAD_ENABLED: '1', STORAGE_DOWNLOAD_ENABLED: '1', STORAGE_GLOBAL_LIMIT_BYTES: String(100 * GB), STORAGE_MAX_FILE_BYTES: String(5 * GB) };
+    STORAGE_UPLOAD_ENABLED: '1', STORAGE_DOWNLOAD_ENABLED: '1', STORAGE_SCAN_ENABLED: '1', STORAGE_SCAN_PROVIDER: 'clamav', CLAMAV_HOST: '127.0.0.1', CLAMAV_PORT: '1', STORAGE_GLOBAL_LIMIT_BYTES: String(100 * GB), STORAGE_MAX_FILE_BYTES: String(5 * GB) };
 
 let n = 0;
 const prueba = async (nombre, fn) => { await fn(); n++; console.log('  ✓ ' + nombre); };
@@ -36,6 +36,10 @@ const falla = async (p, code, status) => {
 
     let alm, env;
     const montar = (extra = {}) => { alm = A.memoria(); env = { ...ENV, ...extra }; F.usar(alm, env); };
+    // Antivirus simulado (sin red): `av.siguiente` decide la próxima respuesta; los contenidos los lee de verdad
+    const av = { siguiente: null, leidos: [], async version() { return 'ClamAV 1.5.5/28216/prueba'; },
+        async escanear(flujo) { let b = 0; for await (const d of flujo) b += d.length; av.leidos.push(b); const r = av.siguiente; if (r instanceof Error) throw r; return r || { resultado: 'limpio' }; } };
+    F.usarAnalizador(av);
     montar();
 
     // Dos espacios aislados; en el primero, un miembro por rol
@@ -57,7 +61,8 @@ const falla = async (p, code, status) => {
 
     console.log('Disponibilidad');
     await prueba('apagado o sin tope global aprobado: 503 con motivo y sin reservar nada; listar y cuota siguen funcionando', async () => {
-        for (const extra of [{ STORAGE_UPLOAD_ENABLED: '' }, { STORAGE_GLOBAL_LIMIT_BYTES: '' }, { R2_BUCKET_STAGING: '' }]) {
+        // Sin antivirus (apagado, otro proveedor o sin host) tampoco: no hay revisión humana que publique nada
+        for (const extra of [{ STORAGE_UPLOAD_ENABLED: '' }, { STORAGE_GLOBAL_LIMIT_BYTES: '' }, { R2_BUCKET_STAGING: '' }, { STORAGE_SCAN_ENABLED: '' }, { STORAGE_SCAN_PROVIDER: 'otro' }, { CLAMAV_HOST: '' }]) {
             montar(extra);
             const e = await falla(F.iniciar(await ctx(ana), { nombre: 'a.zip', bytes: 10 }), 'ALMACENAMIENTO_NO_DISPONIBLE', 503);
             assert.ok(/enlace externo/.test(e.message));
@@ -436,8 +441,77 @@ const falla = async (p, code, status) => {
         assert.deepStrictEqual(l.archivos.map(x => [x.id, x.espacio, x.estado, x.workspaceId]), [[a._id, 'Estudio A', 'cuarentena', wsA._id]]);
         const e = await F.estadoAdmin(), plano = JSON.stringify({ l, e });
         assert.deepStrictEqual([e.configurado, e.entorno, e.subidas, e.descargas, e.limiteGlobalBytes, e.usoGlobalBytes, e.porEstado.cuarentena], [true, 'staging', true, true, 100 * GB, MIB, { n: 1, bytes: MIB }]);
-        assert.strictEqual(e.analisis.activo, false, 'no hay motor de análisis: el panel no puede decir que lo hay');
+        assert.deepStrictEqual([e.analisis.activo, e.analisis.proveedor, e.analisis.host], [true, 'clamav', '127.0.0.1'], 'el panel dice qué antivirus analiza');
         for (const secreto of [a.clave, ENV.R2_SECRET_ACCESS_KEY, ENV.R2_ACCESS_KEY_ID, 'r2.cloudflarestorage']) assert.ok(!plano.includes(secreto), `el panel no expone ${secreto}`);
+        await limpiar();
+    });
+
+    console.log('Antivirus automático (F3)');
+    const est = async id => (await F.Archivo.findById(id).lean());
+    await prueba('sin detecciones: se publica solo, con el motor y las firmas registrados; el antivirus lee el objeto entero', async () => {
+        const a = await enCuarentena(ana, { nombre: 'ok.zip', bytes: 3 * MIB, juegoId: String(juegoA._id) });
+        alm.contenidos.set(a.clave, Buffer.alloc(3 * MIB, 7));
+        av.siguiente = null; av.leidos = [];
+        assert.strictEqual(await F.analizar(a._id), 'aprobado');
+        const x = await est(a._id);
+        assert.deepStrictEqual([x.estado, x.vigente, x.revision.metodo, x.revision.por, x.revision.motor], ['aprobado', true, 'antivirus', 'antivirus', 'ClamAV 1.5.5/28216/prueba']);
+        assert.deepStrictEqual(av.leidos, [3 * MIB]);
+        assert.ok(alm.objetos.definitivo.has(x.claveFinal) && !alm.objetos.cuarentena.has(a.clave), 'pasa al destino definitivo');
+        assert.match(F.vista(x).revision.alcance, /ClamAV sin detecciones\. Ningún antivirus garantiza/);
+        assert.strictEqual(await F.analizar(a._id), null, 'analizar dos veces no hace nada');
+        await limpiar();
+    });
+    await prueba('detección o error de análisis: se rechaza, se borra y se libera la cuota; el motivo dice qué pasó', async () => {
+        for (const [r, texto] of [[{ resultado: 'infectado', firma: 'Eicar-Test-Signature' }, /detectó «Eicar-Test-Signature»/], [{ resultado: 'error', detalle: 'INSTREAM size limit exceeded' }, /no pudo analizar el archivo \(INSTREAM size limit exceeded\)/], [{ resultado: 'infectado', firma: 'Heuristics.Encrypted.Zip' }, /está cifrado o con contraseña: «Heuristics\.Encrypted\.Zip»\)\. Súbelo sin contraseña/]]) {
+            const a = await enCuarentena(ana, { nombre: 'malo.zip', bytes: MIB });
+            av.siguiente = r;
+            assert.strictEqual(await F.analizar(a._id), 'rechazado');
+            const x = await est(a._id);
+            assert.deepStrictEqual([x.estado, x.vigente, x.cuenta, x.revision.metodo], ['rechazado', false, false, 'antivirus']);
+            assert.match(x.revision.motivo, texto);
+            assert.ok(!alm.objetos.cuarentena.has(a.clave) && !alm.objetos.definitivo.size, 'no queda nada publicado ni en cuarentena');
+            assert.strictEqual(await uso(), 0);
+            await limpiar();
+        }
+    });
+    await prueba('antivirus caído: se queda en cuarentena y se reintenta con espera; al agotar los intentos se rechaza', async () => {
+        const a = await enCuarentena(ana, { nombre: 'espera.zip', bytes: MIB });
+        av.siguiente = Object.assign(new Error('clamd: ECONNREFUSED'), { code: 'CLAMAV_RED' });
+        let t = Date.now();
+        assert.strictEqual(await F.analizar(a._id, new Date(t)), 'reintentar');
+        let x = await est(a._id);
+        assert.deepStrictEqual([x.estado, x.analisis.intentos, x.analisis.error], ['cuarentena', 1, 'CLAMAV_RED']);
+        assert.strictEqual(await F.analizar(a._id, new Date(t + 1000)), null, 'durante la espera no se reintenta');
+        assert.strictEqual(await F.analizarPendientes({ ahora: new Date(t + 1000) }), 0);
+        for (let i = 2; i < F.ANALISIS_INTENTOS; i++) { t += 3700e3; assert.strictEqual(await F.analizar(a._id, new Date(t)), 'reintentar'); }
+        t += 3700e3;
+        assert.strictEqual(await F.analizar(a._id, new Date(t)), 'rechazado');
+        x = await est(a._id);
+        assert.match(x.revision.motivo, /no se pudo analizar el archivo tras varios intentos/);
+        // Si vuelve a funcionar antes de agotar los intentos, se publica con normalidad
+        const b = await enCuarentena(ana, { nombre: 'vuelve.zip', bytes: MIB });
+        assert.strictEqual(await F.analizar(b._id), 'reintentar');
+        av.siguiente = null;
+        assert.strictEqual(await F.analizarPendientes({ ahora: new Date(Date.now() + 3600e3) }), 1);
+        assert.strictEqual((await est(b._id)).estado, 'aprobado');
+        await limpiar();
+    });
+    await prueba('el objeto cambió tras verificarlo (ETag): no se publica', async () => {
+        const a = await enCuarentena(ana, { nombre: 'cambia.zip', bytes: MIB });
+        alm.objetos.cuarentena.get(a.clave).etag = '"otro"';
+        av.siguiente = null;
+        assert.strictEqual(await F.analizar(a._id), 'reintentar', 'la lectura condicionada al ETag falla: no se analiza otro contenido');
+        assert.strictEqual((await est(a._id)).estado, 'cuarentena');
+        assert.ok(!alm.objetos.definitivo.size);
+        await limpiar();
+    });
+    await prueba('con el antivirus apagado no se analiza ni se publica nada: lo que espera en cuarentena sigue ahí', async () => {
+        const a = await enCuarentena(ana, { nombre: 'quieto.zip', bytes: MIB });
+        F.usarAnalizador(null); montar({ STORAGE_SCAN_ENABLED: '' });
+        assert.strictEqual(await F.analizar(a._id), null);
+        assert.strictEqual(await F.analizarPendientes(), 0);
+        assert.strictEqual((await est(a._id)).estado, 'cuarentena');
+        F.usarAnalizador(av);
         await limpiar();
     });
 

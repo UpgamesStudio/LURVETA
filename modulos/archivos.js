@@ -8,8 +8,11 @@
  *    tope global. `cuenta` marca si el archivo ocupa cuota; liberar es idempotente (condición sobre `cuenta`).
  *  - Antes de cerrar una subida se cuentan los bytes REALMENTE recibidos. Si no coinciden con lo reservado, no se
  *    cierra; si exceden, se aborta: no existe un objeto más grande que su reserva.
- *  - Un archivo en cuarentena no se entrega a nadie. No hay antivirus conectado: aprobar es una decisión humana del
- *    panel admin y queda registrada como tal (nunca como «analizado» ni «limpio»).
+ *  - Un archivo en cuarentena no se entrega a nadie. Lo analiza ClamAV (modulos/antivirus.js), sin revisión humana:
+ *    sin detecciones → se publica (revision.metodo 'antivirus', con motor y firmas); detección o error de análisis →
+ *    se rechaza; clamd caído → se reintenta y, tras ANALISIS_INTENTOS, se rechaza. Nada sale de cuarentena sin pasar
+ *    por el antivirus: el panel admin ya no aprueba a mano (solo puede rechazar o retirar).
+ *    «Sin detecciones» no es «libre de malware»: nunca se muestra como «limpio» ni «seguro».
  *  - Lo aprobado se copia a una clave nueva del destino definitivo, donde el cliente no puede escribir: una URL de
  *    subida antigua no puede reemplazar un archivo aprobado.
  *
@@ -53,8 +56,11 @@ const Archivo = mongoose.models.Archivo || mongoose.model('Archivo', new mongoos
     etag:        { type: String, default: null },        // del objeto verificado en cuarentena (condición de la copia)
     idem:        { type: String, default: null },        // clave de idempotencia del cliente: un reintento no reserva dos veces
     expira:      { type: Date, default: null },          // límite de una subida abierta
-    // Sin motor de análisis: `manual` = lo decidió una persona del equipo. No equivale a «libre de malware».
-    revision:    { por: String, fecha: Date, motivo: { type: String, maxlength: 300 }, metodo: { type: String, enum: ['manual'] } },
+    // `antivirus` = sin detecciones de ClamAV (motor = versión del motor y de las firmas); `manual` = decisión de una
+    // persona (rechazar o retirar; antes de F3 también aprobar). Ninguno equivale a «libre de malware».
+    revision:    { por: String, fecha: Date, motivo: { type: String, maxlength: 300 }, metodo: { type: String, enum: ['manual', 'antivirus'] }, motor: { type: String, maxlength: 120 } },
+    // Análisis en curso o pendiente: intentos fallidos por infraestructura, bloqueo de quien analiza y último error
+    analisis:    { intentos: { type: Number, default: 0 }, hasta: Date, error: { type: String, maxlength: 160 } },
     motivoFin:   { type: String, maxlength: 60, default: '' },   // por qué expiró o se eliminó (cancelado, plazo, tamaño, espacio…)
     rev:         { type: Number, default: 0 },
 }, { collection: 'archivos', timestamps: true }));
@@ -136,14 +142,15 @@ async function soltar(filtro, cambios) {
 }
 
 // ── Vistas ──
-const AVISO_REVISION = 'Revisado por el equipo de Lurveta. No es un análisis antivirus.';
+const AVISO_REVISION = 'Revisado por el equipo de Lurveta. No es un análisis antivirus.';   // aprobados antes de F3
+const AVISO_ANTIVIRUS = 'Analizado con el antivirus ClamAV sin detecciones. Ningún antivirus garantiza que un archivo sea seguro.';
 function vista(a, { admin = false } = {}) {
     if (!a) return null;
     const v = {
         id: a._id, nombre: a.nombre, bytes: a.bytes, tipo: a.tipo, estado: a.estado, juegoId: a.juegoId, version: a.version, vigente: !!a.vigente,
         creado: a.createdAt, actualizado: a.updatedAt, rev: a.rev || 0,
         ...(a.estado === 'subiendo' ? { partes: a.partes, parteBytes: a.parteBytes, expira: a.expira } : {}),
-        ...(a.estado === 'aprobado' ? { revision: { fecha: a.revision?.fecha || null, alcance: AVISO_REVISION } } : {}),
+        ...(a.estado === 'aprobado' ? { revision: { fecha: a.revision?.fecha || null, alcance: a.revision?.metodo === 'antivirus' ? AVISO_ANTIVIRUS : AVISO_REVISION } } : {}),
         ...(a.estado === 'rechazado' ? { motivo: a.revision?.motivo || '' } : {}),
         ...(a.motivoFin ? { motivoFin: a.motivoFin } : {}),
     };
@@ -159,7 +166,7 @@ function disponibilidad() {
         subidas, descargas: c.descargas,
         motivo: subidas ? '' : 'El alojamiento de archivos en Lurveta aún no está activo. Puedes publicar con un enlace externo.',
         maxArchivoBytes: c.maxArchivo, parteBytes: c.parte, horasSubida: HORAS_SUBIDA, simultaneas: MAX_SIMULTANEAS,
-        analisis: 'Los archivos quedan en revisión antes de poder descargarse. La revisión la hace el equipo de Lurveta; no es un análisis antivirus.',
+        analisis: 'Cada archivo lo analiza automáticamente el antivirus ClamAV antes de poder descargarse: si detecta algo o no puede analizarlo (por ejemplo, un comprimido con contraseña), se rechaza y se borra. Ningún antivirus garantiza que un archivo sea seguro.',
     };
 }
 
@@ -402,7 +409,7 @@ const motivoTexto = v => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' '
  * destino definitivo (condicionada a su ETag), confirma la copia y solo entonces cambia el estado. Si dos personas
  * aprueban a la vez, una gana y la copia de la otra se borra.
  */
-async function aprobar(archivoId, { admin }) {
+async function aprobar(archivoId, { admin, metodo = 'manual', motor } = {}) {
     if (!esId(archivoId)) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Archivo no encontrado');
     const a = await Archivo.findById(archivoId).lean();
     if (!a) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Archivo no encontrado');
@@ -418,7 +425,7 @@ async function aprobar(archivoId, { admin }) {
     let r = null;
     if (copia && copia.bytes === a.bytes) r = await B.transaccion(async session => {
         const hecho = await Archivo.findOneAndUpdate({ _id: a._id, estado: 'cuarentena', rev: a.rev }, {
-            $set: { estado: 'aprobado', claveFinal, vigente: !!a.juegoId, revision: { por: admin, fecha: new Date(), metodo: 'manual' } }, $inc: { rev: 1 },
+            $set: { estado: 'aprobado', claveFinal, vigente: !!a.juegoId, revision: { por: admin, fecha: new Date(), metodo, ...(motor ? { motor } : {}) } }, $inc: { rev: 1 },
         }, { session, returnDocument: 'after' }).lean();
         // La versión anterior sigue aprobada (y ocupando cuota) hasta que el espacio la elimine; deja de ser la que se entrega
         if (hecho?.juegoId) await Archivo.updateMany({ juegoId: hecho.juegoId, vigente: true, _id: { $ne: hecho._id } }, { $set: { vigente: false }, $inc: { rev: 1 } }, { session });
@@ -435,15 +442,81 @@ async function aprobar(archivoId, { admin }) {
     return r;
 }
 
+// ── Análisis automático (ClamAV) ──
+const AV = require('./antivirus');
+const ANALISIS_INTENTOS = 6;                        // fallos de infraestructura seguidos antes de rechazar
+const ANALISIS_ESPERA = n => Math.min(3600e3, 60e3 * 2 ** n);   // 2, 4, 8… min hasta 1 h entre intentos
+const ANALISIS_BLOQUEO = 30 * 60e3;                 // un análisis colgado se puede retomar a los 30 min
+let analizador = null;
+/** Las pruebas inyectan un analizador falso: (flujo) → { resultado, firma?, detalle? } y version() → texto. */
+function usarAnalizador(a) { analizador = a; }
+const motorAV = () => analizador || {
+    escanear: async f => { await AV.exigirConfiguracion(AV.config(entorno)); return AV.escanear(f, AV.config(entorno)); },
+    version: () => AV.version(AV.config(entorno)) };
+
+/**
+ * Analiza un archivo en cuarentena. Idempotente y con bloqueo: dos procesos no analizan el mismo archivo a la vez.
+ * → 'aprobado' | 'rechazado' | 'reintentar' | null (no le tocaba)
+ */
+async function analizar(archivoId, ahora = new Date()) {
+    if (!analizador && !AV.config(entorno).activo) return null;   // sin antivirus no se publica nada
+    const a = await Archivo.findOneAndUpdate(
+        { _id: archivoId, estado: 'cuarentena', $or: [{ 'analisis.hasta': null }, { 'analisis.hasta': { $exists: false } }, { 'analisis.hasta': { $lte: ahora } }] },
+        { $set: { 'analisis.hasta': new Date(ahora.getTime() + ANALISIS_BLOQUEO) } }, { returnDocument: 'after' }).lean();
+    if (!a) return null;
+    const motivo = t => `Antivirus: ${t}`;
+    let r, motor = '', flujo;
+    try {
+        const m = motorAV();
+        motor = await m.version().catch(() => '');
+        flujo = await alm().leer('cuarentena', a.clave, a.etag);
+        r = await m.escanear(flujo);
+    } catch (e) {
+        flujo?.destroy?.();   // no dejar abierta la descarga de R2 si clamd cortó a medias
+        // Infraestructura (clamd o R2 caídos, tiempo): se reintenta con espera; al agotar los intentos, se rechaza
+        const n = (a.analisis?.intentos || 0) + 1, error = String(e.code || e.name || 'Error').slice(0, 60);
+        console.warn(`[archivos] análisis ${a._id}: intento ${n} fallido (${error})`);
+        if (n >= ANALISIS_INTENTOS) {
+            await rechazar(a._id, { admin: 'antivirus', metodo: 'antivirus', estados: ['cuarentena'], motivo: motivo('no se pudo analizar el archivo tras varios intentos. Vuelve a subirlo.') });
+            return 'rechazado';
+        }
+        await Archivo.updateOne({ _id: a._id, estado: 'cuarentena' }, { $set: { 'analisis.intentos': n, 'analisis.hasta': new Date(ahora.getTime() + ANALISIS_ESPERA(n)), 'analisis.error': error } });
+        return 'reintentar';
+    }
+    if (r?.resultado === 'limpio') {
+        try { await aprobar(a._id, { admin: 'antivirus', metodo: 'antivirus', motor }); return 'aprobado'; }
+        catch (e) {
+            // El objeto cambió o no coincide con lo registrado: no se publica
+            if (e.code === 'OBJETO') { await rechazar(a._id, { admin: 'antivirus', metodo: 'antivirus', motor, estados: ['cuarentena'], motivo: motivo('el archivo cambió durante el análisis.') }); return 'rechazado'; }
+            await Archivo.updateOne({ _id: a._id, estado: 'cuarentena' }, { $set: { 'analisis.hasta': new Date(ahora.getTime() + ANALISIS_ESPERA(1)), 'analisis.error': String(e.code || e.name).slice(0, 60) } });
+            return 'reintentar';
+        }
+    }
+    const texto = r?.resultado === 'infectado'
+        ? (/^Heuristics\.(Encrypted|Limits)/.test(r.firma)
+            ? `no se puede analizar (${/Encrypted/.test(r.firma) ? 'está cifrado o con contraseña' : 'supera los límites de análisis'}: «${r.firma}»). Súbelo sin contraseña. El archivo se borró.`
+            : `detectó «${r.firma}». El archivo se borró.`) : `no pudo analizar el archivo (${r?.detalle || 'error'}). El archivo se borró.`;
+    await rechazar(a._id, { admin: 'antivirus', metodo: 'antivirus', motor, estados: ['cuarentena'], motivo: motivo(texto) });
+    return 'rechazado';
+}
+/** Analiza lo que espera en cuarentena (los más antiguos primero). */
+async function analizarPendientes({ lote = 5, ahora = new Date() } = {}) {
+    if (!analizador && !AV.config(entorno).activo) return 0;
+    const pend = await Archivo.find({ estado: 'cuarentena', $or: [{ 'analisis.hasta': null }, { 'analisis.hasta': { $exists: false } }, { 'analisis.hasta': { $lte: ahora } }] }).sort({ updatedAt: 1 }).limit(lote).select('_id').lean();
+    let n = 0;
+    for (const p of pend) if (await analizar(p._id, ahora).catch(e => { console.warn(`[archivos] análisis ${p._id}: ${e.code || e.name}`); return null; })) n++;
+    return n;
+}
+
 /**
  * Rechaza (cuarentena) o retira (aprobado): deja de entregarse en el acto, se borran los objetos y se devuelve la
  * cuota. Una URL de descarga ya emitida puede seguir funcionando hasta que caduque (minutos) o se borre el objeto.
  */
-async function rechazar(archivoId, { admin, motivo }) {
+async function rechazar(archivoId, { admin, motivo, metodo = 'manual', motor, estados = ['cuarentena', 'aprobado'] }) {
     if (!esId(archivoId)) throw new ErrorNegocio(404, 'NO_ENCONTRADO', 'Archivo no encontrado');
     const m = motivoTexto(motivo);
     if (!m) throw new ErrorNegocio(400, 'MOTIVO', 'Indica el motivo: el espacio lo verá');
-    const a = await Archivo.findOneAndUpdate({ _id: archivoId, estado: { $in: ['cuarentena', 'aprobado'] } }, { $set: { estado: 'rechazado', vigente: false, revision: { por: admin, fecha: new Date(), motivo: m, metodo: 'manual' } }, $inc: { rev: 1 } }, { returnDocument: 'after' }).lean();
+    const a = await Archivo.findOneAndUpdate({ _id: archivoId, estado: { $in: estados } }, { $set: { estado: 'rechazado', vigente: false, revision: { por: admin, fecha: new Date(), motivo: m, metodo, ...(motor ? { motor } : {}) } }, $inc: { rev: 1 } }, { returnDocument: 'after' }).lean();
     if (!a) {
         const fresco = await Archivo.findById(archivoId).lean();
         if (fresco?.estado === 'rechazado') return fresco;
@@ -549,4 +622,5 @@ module.exports = {
     Archivo, Uso, ESTADOS, HORAS_SUBIDA, MAX_SIMULTANEAS, MAX_URLS, usar, asegurarUso, disponibilidad, limiteDe, premiumGb, avanzadoGb, vista,
     resumen, iniciar, urlsPartes, progreso, completar, cancelar, listar, eliminar, asignar,
     aprobar, rechazar, muestraAdmin, listarAdmin, estadoAdmin, descargaDe, alEliminarEspacio, mantenimiento,
+    analizar, analizarPendientes, usarAnalizador, ANALISIS_INTENTOS,
 };
