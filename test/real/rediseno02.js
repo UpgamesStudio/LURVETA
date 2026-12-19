@@ -223,7 +223,9 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     // Registro fotograma a fotograma del contorno de la capa que viaja (tarjeta → ficha)
     await p.evaluate(() => { window.__tr = []; (function f() { const g = [...document.querySelectorAll('#r2-viaje .r2-vj-p')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0); const r = g.length ? { left: Math.min(...g.map(x => x.left)), top: Math.min(...g.map(x => x.top)), width: Math.max(...g.map(x => x.right)) - Math.min(...g.map(x => x.left)), height: Math.max(...g.map(x => x.bottom)) - Math.min(...g.map(x => x.top)) } : null; __tr.push({ t: performance.now(), g: r ? [r.left, r.top, r.width, r.height].map(Math.round) : null }); if (__tr.length < 400) requestAnimationFrame(f); })(); });
     const c0 = await centro(p, sel + ' .r2-cover');
+    console.log('DEPURAR continuidad', JSON.stringify(c0), await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return (e ? e.outerHTML.slice(0, 160) : 'nada') + ' | scrollY ' + scrollY; }, [c0.x - 40, c0.y - 10])); await foto(p, 'dbg-continuidad');
     await p.touchscreen.tap(c0.x - 40, c0.y - 10);
+    await espera(30); console.log('DEPURAR continuidad tras', p.url());
     await espera(120); const medio = await estado(p);
     await espera(900); const fin = await asentado(p);
     const tr = await p.evaluate(() => __tr.filter(f => f.g));
@@ -333,6 +335,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     C.prueba('guardar favorito: el servidor confirma, el corazón se marca y la tarjeta completa gira 360° (500–600 ms); la ficha no se abre', v.visto.favAdd === 1 && f.on && f.giro >= 1 && !f.abierta && f.dur >= 500 && f.dur <= 600, JSON.stringify(f));
     // Favorito mientras otra tarjeta se está abriendo
     const c0 = await centro(p, `.r2-sec-dest .r2-card[data-id="${TOP[0]}"] .r2-cover`);
+    console.log('DEPURAR favorito', JSON.stringify(c0), await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return (e ? e.outerHTML.slice(0, 160) : 'nada') + ' | scrollY ' + scrollY + ' | abierta ' + document.getElementById('detail-sheet').classList.contains('open'); }, [c0.x - 40, c0.y - 10])); await foto(p, 'dbg-favorito');
     await p.touchscreen.tap(c0.x - 40, c0.y - 10); await espera(100);
     await p.evaluate(id => fav(id), TOP[1]); await espera(1000);
     f = await p.evaluate(id => ({ abierta: document.getElementById('detail-sheet').classList.contains('open'), clones: document.querySelectorAll('#r2-viaje').length, on: !!document.querySelector(`.r2-card[data-id="${id}"] .tile-fav-quick.active`) }), TOP[1]);

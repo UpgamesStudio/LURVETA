@@ -18,6 +18,11 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
       - run: node scripts/v3-capturas.js
+      - name: Prueba del Inicio con capturas (diagnóstico)
+        continue-on-error: true
+        run: |
+          (cd test/real && npm ci --no-audit --no-fund)
+          CAPTURAS=v3-capturas/r2 node test/real/rediseno02.js 2>&1 | tail -150 | tee v3-capturas/rediseno02.txt
       - name: Publicar capturas en la rama claude/capturas-v3
         if: always()
         run: |
