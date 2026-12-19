@@ -103,7 +103,7 @@ function estatico(puerto) {
         if (await pro.count()) { await pro.check({ force: true }).catch(() => {}); await p.locator('dialog[open] .lvb-pri').click({ timeout: 5000 }).catch(() => {}); await espera(1800); await p.evaluate(() => window.switchTab && switchTab('upload')); }
       };
       await foto(yo, `publicar-${modo}`, B, { antes: aPublicar });
-      await foto(yo, `publicar-alojar-${modo}`, B, { antes: async p => { await aPublicar(p); const r = p.locator('.v3-aloj [role="radio"]').first(); if (await r.count()) { await r.scrollIntoViewIfNeeded().catch(() => {}); await r.click({ timeout: 5000 }).catch(() => {}); await p.evaluate(() => document.getElementById('v3-aloj-lurveta')?.scrollIntoView({ block: 'center' })); } } });
+      await foto(yo, `publicar-alojar-${modo}`, B, { antes: async p => { await aPublicar(p); await p.evaluate(() => window.UGPublicar && UGPublicar.ir(3, false)); await espera(700); const r = p.locator('.v3-aloj [role="radio"]').first(); if (await r.count()) { await r.scrollIntoViewIfNeeded().catch(() => {}); await r.click({ timeout: 5000 }).catch(() => {}); await p.evaluate(() => document.getElementById('v3-aloj-lurveta')?.scrollIntoView({ block: 'center' })); } } });
       await foto(yo, `ajustes-${modo}`, B + '?lv=ajustes');
     }
     await yo.close();
