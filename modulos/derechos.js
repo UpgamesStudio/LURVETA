@@ -10,5 +10,7 @@ const vigente = (hasta, en = new Date()) => !!hasta && new Date(hasta) > en;
 const premium = (u, en) => vigente(u?.planHasta, en);
 const academy = (u, en) => vigente(u?.academyHasta, en);
 const premiumHasta = u => (premium(u) ? u.planHasta : null);
+// Mensajes de Nexa al día con Premium (uso justo). Se anuncia esta cifra, no «ilimitado».
+const NEXA_PREMIUM_DIA = Math.max(50, parseInt(process.env.IA_PREMIUM_DIA, 10) || 300);
 
-module.exports = { vigente, premium, academy, premiumHasta };
+module.exports = { vigente, premium, academy, premiumHasta, NEXA_PREMIUM_DIA };

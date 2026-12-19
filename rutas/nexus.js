@@ -30,9 +30,9 @@ const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 
 // ── Cuota de Nexa ───────────────────────────────────────────────────────
 // Gratis: IA_GRATIS_DIA mensajes al día con el modelo rápido. Después, créditos
-// comprados con UpCoins. Premium: ilimitado (uso justo) y con el modelo más potente.
+// comprados con UpCoins. Premium: hasta NEXA_PREMIUM_DIA al día (uso justo) y con el modelo más potente.
 const IA_GRATIS = Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10);
-const IA_PREMIUM_DIA = Math.max(50, parseInt(process.env.IA_PREMIUM_DIA, 10) || 300);   // uso justo
+const IA_PREMIUM_DIA = Derechos.NEXA_PREMIUM_DIA;   // uso justo
 const hoy = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);          // día en hora de Colombia
 
 // Límite de uso en memoria: { clave → [timestamps] }
@@ -114,7 +114,7 @@ function registrar(app, deps) {
         if (lim) return res.status(429).json({ ok: false, error: lim });
         let reserva;
         try { reserva = await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
-        if (!reserva) return res.status(402).json({ ok: false, code: 'IA_LIMITE', error: `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium para usar Nexa sin límite.`, cuota: await cuota(usuario) });
+        if (!reserva) return res.status(402).json({ ok: false, code: 'IA_LIMITE', error: `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium para usar Nexa ${IA_PREMIUM_DIA} veces al día.`, cuota: await cuota(usuario) });
 
         // Contexto de la pantalla (validado; el título del item se lee de la BD)
         const c = req.body?.contexto || {};

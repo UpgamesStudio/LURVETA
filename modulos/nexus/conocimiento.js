@@ -43,7 +43,7 @@ function conocimiento({ config, LINKS_PERMITIDOS }) {
     const precioCurso = require('../academy/acceso').PRECIO_UC;
     // Porcentajes, paquetes y precios: se leen del código que cobra y reparte, no se copian a mano
     const R = require('../reparto'), L = require('../live'), X = require('../extras'), T = require('../../rutas/tienda'), H = h23();
-    const pct = n => Math.round(n * 100) + '%', premiumDia = Math.max(50, parseInt(process.env.IA_PREMIUM_DIA, 10) || 300);
+    const pct = n => Math.round(n * 100) + '%', premiumDia = require('../derechos').NEXA_PREMIUM_DIA;
     const paquetes = L.PAQUETES.map(p => `${uc(p.monedas)} UC (${usd(p.usd)})`).join(', ');
     const bonos = L.PAQUETES.map(p => [p.monedas, R.bonoPaquete(p.monedas, p.usd, T.BONO_PAQUETE)]).filter(b => b[1] > 0);
     const bonoPremium = bonos.length ? `UpCoins extra al recargar (hoy +${bonos.map(b => `${b[1]} UC en el paquete de ${uc(b[0])}`).join(', ')}; en los demás paquetes no hay extra)` : '';

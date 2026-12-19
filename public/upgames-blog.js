@@ -68,7 +68,7 @@ async function ocupado(boton, tarea) {
 /** Error para el usuario; si es el límite del plan gratis de Nexa, ofrece Premium en vez de un aviso suelto. */
 function avisarError(e) {
   if (e.code !== 'LIMITE') return toast(e.message, true);
-  hoja(`<h3>✦ Llegaste al límite de hoy</h3><p>${h(e.message)}</p><p style="color:var(--txt2)">Con <b>Premium</b> tienes Nexa ilimitado, temas exclusivos y tu blog sin la marca de Lurveta.</p>
+  hoja(`<h3>✦ Llegaste al límite de hoy</h3><p>${h(e.message)}</p><p style="color:var(--txt2)">Con <b>Premium</b> tienes 300 usos de Nexa al día por función, temas exclusivos y tu blog sin la marca de Lurveta.</p>
     <div class="fila"><button class="btn" data-no style="flex:1">Mañana sigo</button><a class="btn pri" style="flex:1" href="/?plan=1">${ico('star')} Ver Premium</a></div>`).querySelector('[data-no]').onclick = cerrarHoja;
 }
 // Cupo de Nexa (lo devuelve el servidor en cada respuesta de Nexa)
@@ -77,7 +77,7 @@ function nexusCupoVisto(c) { if (NX_CUPO && !c.premium && c.quedan != null && NX
 async function nexusCupo() { try { NX_CUPO = await api('/blogs/nexus/cupo'); } catch (_) {} return NX_CUPO; }
 function lineaCupo() {
   if (!NX_CUPO) return '';
-  if (NX_CUPO.premium) return `<p class="nx-cupo pro">${ico('star')} Premium: Nexa ilimitado</p>`;
+  if (NX_CUPO.premium) return `<p class="nx-cupo pro">${ico('star')} Premium: hasta ${Object.values(NX_CUPO.acciones || {})[0]?.max || 300} usos de Nexa al día por función</p>`;
   const a = NX_CUPO.acciones, n = (k, s, p) => `<b>${a[k].quedan}</b> ${a[k].quedan === 1 ? s : p}`;
   return `<p class="nx-cupo">Plan gratis · hoy te quedan ${n('landing', 'página', 'páginas')}, ${n('editorial', 'borrador', 'borradores')}, ${n('seccion', 'sección', 'secciones')}, ${n('texto', 'mejora de texto', 'mejoras de texto')} y ${n('seo', 'SEO', 'SEO')}. <a href="/?plan=1">✦ Ilimitado con Premium</a></p>`;
 }

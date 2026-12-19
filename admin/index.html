@@ -2614,7 +2614,7 @@ function rEcon() {
     ${ct.nexus.map(p => `<tr><td>🧠 ${num(p.mensajes)} mensajes Nexa</td><td class="num">${ucFmt(p.monedas)}</td><td class="num muted small">${esc(p.extra || '')}</td></tr>`).join('')}
     <tr><td>🚀 Destacar ${num(ct.destacar.horas)} h</td><td class="num">${ucFmt(ct.destacar.monedas)}</td><td></td></tr>
     <tr><td>⚡ Acceso directo</td><td class="num">${money(ct.accesoDirecto.usd)} · ${ucFmt(ct.accesoDirecto.uc)}</td><td></td></tr>
-    <tr><td>🧠 Nexa gratis</td><td class="num">${num(nx.gratisDia)} mensajes/día</td><td class="num muted small">Premium: ilimitado</td></tr></table>`;
+    <tr><td>🧠 Nexa gratis</td><td class="num">${num(nx.gratisDia)} mensajes/día</td><td class="num muted small">Premium: ${num(nx.premiumDia || 300)}/día</td></tr></table>`;
   const pct = x => Math.round(x * 100) + ' %';
   pintarAf();
   $('ecRep').innerHTML = `<table class="tbl">
