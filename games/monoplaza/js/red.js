@@ -4,7 +4,7 @@ import { io } from '../lib/socket.io.esm.min.js';
 
 // ?api=http://localhost:PUERTO permite probar contra un servidor local (solo localhost)
 const apiLocal = new URLSearchParams(location.search).get('api');
-export const API = apiLocal && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(apiLocal) ? apiLocal : 'https://upgames-production.up.railway.app';
+export const API = apiLocal && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(apiLocal) ? apiLocal : 'https://api.lurveta.com';
 const LS = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },

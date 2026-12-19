@@ -13,7 +13,7 @@ versión y revoca todos los tokens anteriores en todas las instancias (`modulos/
 24 h; los de las apps, 30 días.
 
 **Por qué no se migró ya a cookies HttpOnly.** La web se sirve desde GitHub Pages (`lurveta.com`) y la API desde
-Railway (`upgames-production.up.railway.app`): son sitios distintos (otro dominio registrable). Una cookie de la API
+Railway (entonces `upgames-production.up.railway.app`; hoy la API es `api.lurveta.com`): son sitios distintos (otro dominio registrable). Una cookie de la API
 sería de terceros para `lurveta.com`: Safari la bloquea y Chrome la está retirando, y `SameSite=None` obligaría a
 proteger cada petición contra CSRF. Migrar sin cambiar el dominio de la API desconectaría a parte de los usuarios.
 
