@@ -207,7 +207,7 @@ function registrar(app, deps) {
                 { returnDocument: 'before', updatePipeline: true }).select('usuario monedas').lean();
             if (!antes) return err(res, 404, 'Usuario no encontrado');
             const dif = uc - (antes.monedas || 0);
-            logger.info(`ADMIN @${req.admin?.usuario || '?'}: Lurs de @${antes.usuario} ${antes.monedas || 0} → ${uc} (${motivo})`);
+            logger.info(`ADMIN @${req.admin?.usuario || '?'}: Lurs de @${antes.usuario} ${antes.monedas || 0} → ${uc} (${motivo.replace(/[\r\n\u2028\u2029]/g, ' ')})`);
             if (dif > 0) avisar(antes.usuario, 'Lurs', `🪙 Lurveta te acreditó ${dif.toLocaleString('es-CO')} Lurs. Motivo: ${motivo}`);
             ok(res, { usuario: antes.usuario, monedas: uc });
         } catch (e) { logger.error(`[admin] upcoins: ${e.message}`); err(res, 500, 'No se pudo ajustar'); }

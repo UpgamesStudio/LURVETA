@@ -158,7 +158,7 @@ function registrar(app, deps) {
             const u = await Usuario.findOne({ usuario }).select('monedas').lean();
             if (e.repetida) return { monedas: u?.monedas || 0, repetida: true };
             const total = e.doc.monedas, b = e.doc.bonoMonedas || 0;   // los del registro (un reintento no recalcula el bono)
-            logger.info(`[tienda] @${usuario}: +${total} Lurs${b ? ` (incluye ${b} de bono Premium)` : ''} (${metodo}, US$${usd})`);
+            logger.info(`[tienda] @${enLog(usuario)}: +${total} Lurs${b ? ` (incluye ${b} de bono Premium)` : ''} (${enLog(metodo)}, US$${usd})`);
             avisar(usuario, 'Compra', `🪙 ¡Has adquirido ${total.toLocaleString('es-CO')} Lurs!${b ? ` (incluye ${b} extra por ser Premium)` : ''} Úsalos en lives, Nexa, Premium o para destacar tus publicaciones.`);
             return { monedas: u?.monedas || 0, acreditadas: total, bono: b };
         }
@@ -222,7 +222,7 @@ function registrar(app, deps) {
         olvidarPerfil(quien);   // la insignia ⭐ del chat aparece al instante
         // Más visibilidad: sus publicaciones suben en el inicio mientras dure Premium
         if (Juego && u?.planHasta) { Juego.updateMany({ usuario: quien }, { $set: { impulsoHasta: u.planHasta } }).then(() => limpiarCache?.()).catch(() => {}); }
-        logger.info(`[tienda] @${quien}: ${p.plan.nombre} (${metodo}${para ? `, regalo de @${usuario}` : ''}) +${regalo} Lurs de regalo → vence ${u?.planHasta?.toISOString?.().slice(0, 10)}`);
+        logger.info(`[tienda] @${enLog(quien)}: ${p.plan.nombre} (${enLog(metodo)}${para ? `, regalo de @${enLog(usuario)}` : ''}) +${regalo} Lurs de regalo → vence ${u?.planHasta?.toISOString?.().slice(0, 10)}`);
         if (para) {
             avisar(para, 'Premium', `🎁 ¡@${usuario} te regaló ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: ${Derechos.nexaPremiumTexto()} y más visibilidad.`);
             avisar(usuario, 'Compra', `🎁 Regalaste ${p.plan.nombre} a @${para}. Ya le avisamos.`);
