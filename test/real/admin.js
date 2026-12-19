@@ -208,6 +208,15 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     const tok = (await (await fetch(A + '/admin/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN }) })).json()).adminToken;
     const adm = async (mt, r, body) => { const x = await fetch(A + r, { method: mt, headers: { 'Content-Type': 'application/json', 'x-admin-token': tok }, body: body ? JSON.stringify(body) : undefined }); return { s: x.status, d: await x.json().catch(() => ({})) }; };
     const sol = (await adm('GET', '/admin/finanzas/solicitudes-pendientes')).d.solicitudes || [];
+    {   // Premium de cortesía: incluye Academy y suma días a la que ya tuviera; 0 lo quita todo
+        const id = (await db.collection('usuarios').insertOne({ usuario: 'cortesiaqa', email: 'cortesiaqa@t.test', password: 'x', academyHasta: new Date(Date.now() + 5 * 864e5), createdAt: ahora })).insertedId;
+        const r1 = await adm('PUT', `/admin/finanzas/usuarios/${id}/premium`, { dias: 30, motivo: 'prueba' });
+        const u1 = await db.collection('usuarios').findOne({ _id: id }), dias = f => Math.round((new Date(f) - Date.now()) / 864e5);
+        C.prueba('Premium de cortesía incluye Academy (días sumados a la que ya tenía)', r1.s === 200 && u1.planId === 'cortesia' && dias(u1.planHasta) === 30 && dias(u1.academyHasta) === 35, JSON.stringify({ s: r1.s, p: u1.planHasta, a: u1.academyHasta }));
+        await adm('PUT', `/admin/finanzas/usuarios/${id}/premium`, { dias: 0, motivo: 'prueba' });
+        const u2 = await db.collection('usuarios').findOne({ _id: id });
+        C.prueba('quitar la cortesía quita también Academy', !u2.planHasta && !u2.academyHasta, JSON.stringify(u2));
+    }
     const jwt = require('jsonwebtoken');
     await db.collection('usuarios').insertOne({ usuario: 'retiroqa', email: 'retiroqa@t.test', password: 'x', emailVerificado: true, isVerificado: true, verificadoNivel: 1, saldo: 21, paypalEmail: 'retiroqa@pp.test', createdAt: ahora });
     await juegos.insertOne({ ...base, usuario: 'retiroqa', title: 'Prueba retiro real', status: 'aprobado', linkStatus: 'online', descargasEfectivas: 1 });

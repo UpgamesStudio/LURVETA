@@ -220,8 +220,10 @@ function registrar(app, deps) {
             const set = dias === 0
                 ? { planHasta: null, planId: '', academyHasta: null }
                 : { planId: { $cond: [{ $gt: [{ $ifNull: ['$planHasta', new Date(0)] }, '$$NOW'] }, '$planId', 'cortesia'] },
-                    planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, dias * 864e5] }, planAvisadoHasta: null };
-            const u = await Usuario.findByIdAndUpdate(req.params.id, [{ $set: set }], { updatePipeline: true, returnDocument: 'after' }).select('usuario planId planHasta').lean();
+                    planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, dias * 864e5] }, planAvisadoHasta: null,
+                    // Premium de cortesía incluye Academy (decisión del dueño, F3): sus días se suman a lo que ya tuviera
+                    academyHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$academyHasta', '$$NOW'] }] }, dias * 864e5] } };
+            const u = await Usuario.findByIdAndUpdate(req.params.id, [{ $set: set }], { updatePipeline: true, returnDocument: 'after' }).select('usuario planId planHasta academyHasta').lean();
             if (!u) return err(res, 404, 'Usuario no encontrado');
             olvidarPerfil?.(u.usuario);
             await Juego.updateMany({ usuario: u.usuario }, { $set: { impulsoHasta: u.planHasta || null } }).catch(() => {});
