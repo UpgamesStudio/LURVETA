@@ -71,7 +71,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       const S = { archivos: [], recibidas: new Map(), puts: [], firmas: 0, completar: 0, cancelados: [], lento: opts.lento || 0, fallos: { ...opts.fallos } };
       const json = (route, status, d) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(status < 400 ? { success: true, ...d } : { success: false, ...d }) });
       const alm = () => ({ limiteBytes: 2e9, usadoBytes: S.archivos.filter(a => a.estado !== 'expirado').reduce((t, a) => t + a.bytes, 0), subidas: true, descargas: true, motivo: '', maxArchivoBytes: 1000, parteBytes: PARTE, horasSubida: 24, simultaneas: 3,
-        analisis: 'Cada archivo lo analiza automáticamente el antivirus ClamAV antes de poder descargarse: si detecta algo o no puede analizarlo, se rechaza y se borra. El contenido de un comprimido con contraseña no se puede analizar por dentro. Ningún antivirus garantiza que un archivo sea seguro.' });
+        analisis: 'Cada archivo lo analiza automáticamente el antivirus ClamAV antes de poder descargarse: si detecta algo o no puede analizarlo (por ejemplo, un comprimido con contraseña), se rechaza y se borra. Ningún antivirus garantiza que un archivo sea seguro.' });
       S.montar = async ctx => {
         await ctx.route(/\/business\/ws\/[^/]+$/, async route => {   // el espacio real, con el alojamiento marcado como activo
           const r = await route.fetch(), d = await r.json(); d.almacenamiento = { activo: true };
@@ -122,6 +122,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       const S = simulador({ fallos: { corte: 2, caducada: 3, perderParte: 1 } });
       const { p, ctx } = await abrir({ simular: S.montar });
       C.prueba('con el servicio activo aparece el formulario y el aviso del antivirus (sin prometer seguridad)', await p.locator('#lvp-main input[type=file]').count() === 1 && /analiza automáticamente el antivirus ClamAV/.test(await texto(p)) && /Ningún antivirus garantiza/.test(await texto(p)) && !/limpio/i.test(await texto(p)));
+      C.prueba('antes de subir avisa de que no se admiten archivos con contraseña ni cifrados', /No se admiten archivos con contraseña ni cifrados/.test(await texto(p)));
       await elegir(p, 'gigante.zip', 1001);
       C.prueba('archivo mayor que el máximo: se explica y no se puede enviar', /máximo por archivo/.test(await p.locator('#lvp-main form [role=status]').innerText()) && await p.locator('#lvp-main form button[type=submit]').isDisabled());
       await elegir(p, 'vacio.zip', 0);

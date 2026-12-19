@@ -76,12 +76,28 @@ function falso(responder) {
         await assert.rejects(AV.escanear(Readable.from([Buffer.alloc(10)]), { ...op, puerto: mudo.address().port }), e => e.code === 'CLAMAV_RED');
         mudo.close();
     });
+    await prueba('autocomprobación: si ClamAV no detecta un ZIP con contraseña (imagen estándar), no se analiza nada', async () => {
+        let detecta = false;
+        const { srv, recibido, op } = await falso(() => detecta ? 'stream: Heuristics.Encrypted.Zip FOUND' : 'stream: OK');
+        AV._reiniciar();
+        await assert.rejects(AV.exigirConfiguracion(op), e => e.code === 'CLAMAV_CONFIG');
+        assert.ok(recibido[0].total > 100, 'envía el ZIP de prueba');
+        detecta = true;
+        await assert.rejects(AV.exigirConfiguracion(op), e => e.code === 'CLAMAV_CONFIG', 'el fallo se recuerda un minuto');
+        assert.strictEqual(await AV.comprobar(op, Date.now() + 61e3), true, 'pasado el minuto se vuelve a mirar');
+        await AV.exigirConfiguracion(op);
+        const n = recibido.length; await AV.exigirConfiguracion(op);
+        assert.strictEqual(recibido.length, n, 'con la configuración verificada no repite la prueba en cada archivo');
+        AV._reiniciar(); srv.close();
+    });
     if (process.env.CLAMAV_TEST_HOST) await prueba('clamd real: EICAR se detecta y un archivo corriente no', async () => {
         const op = { host: process.env.CLAMAV_TEST_HOST, puerto: Number(process.env.CLAMAV_TEST_PORT || 3310), inactividadMs: 30e3 };
         const eicar = 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*';
         assert.deepStrictEqual((await AV.escanear(Readable.from([Buffer.from(eicar)]), op)).resultado, 'infectado');
         assert.strictEqual((await AV.escanear(Readable.from([Buffer.alloc(300e3, 1)]), op)).resultado, 'limpio');
         assert.match(await AV.version(op), /^ClamAV \d/);
+        AV._reiniciar();
+        assert.strictEqual(await AV.comprobar(op), process.env.CLAMAV_TEST_ESTANDAR !== '1', 'configuración de infra/clamav: el ZIP cifrado es detección');
     });
     console.log(`\nantivirus: ${n} pruebas OK${process.env.CLAMAV_TEST_HOST ? '' : ' (sin clamd real: CLAMAV_TEST_HOST vacío)'}`);
 })().catch(e => { console.error(e); process.exit(1); });
