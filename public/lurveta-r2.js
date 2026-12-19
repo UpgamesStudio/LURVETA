@@ -489,7 +489,13 @@
     function limpiar() {
       if (pendiente) { pendiente.cancelar(); pendiente = null; }
       if (vuelo) { vuelo.todas().forEach(a => a.cancel()); vuelo.raiz.remove(); vuelo = null; }
-      sheet.classList.remove('r2-viajando', 'r2-cerrando'); sheet.style.removeProperty('transition');
+      // Ficha ya cerrada: sale de su sitio sin transición. Si no, al quitar r2-cerrando (fija, sin transición) y
+      // r2-viajando (transparente) recupera su transición de la hoja y se vería entera bajando sobre la biblioteca
+      const cerrada = sheet.classList.contains('r2-cerrando') && !sheet.classList.contains('open');
+      if (cerrada) sheet.style.setProperty('transition', 'none', 'important');
+      sheet.classList.remove('r2-viajando', 'r2-cerrando');
+      if (cerrada) void getComputedStyle(sheet).transform;   // se fija el estado cerrado antes de devolverle la transición
+      sheet.style.removeProperty('transition');
       d.querySelectorAll('.r2-origen').forEach(c => c.classList.remove('r2-origen'));
     }
     const asentar = card => { if (card?.animate) card.animate([{ scale: '1.035' }, { scale: '.985', offset: .55 }, { scale: '1' }], { duration: 340, easing: 'ease-out' }); };
