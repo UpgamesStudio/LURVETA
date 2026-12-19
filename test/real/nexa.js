@@ -407,7 +407,7 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     const t = await p.evaluate(() => { const cs = s => getComputedStyle(document.querySelector(s)); return { fondo: cs('#nxPanel').backgroundColor, texto: cs('#nxPanel .nx-hola h3').color, acento: cs('#nxPanel .nx-hola h3 em').color, filtro: cs('#nxPanel .nx-core img').filter }; });
     const claro = modo === 'claro';
     C.prueba(`tema ${modo}: fondo y texto del tema, con contraste`, claro ? luz(t.fondo) > 200 && luz(t.texto) < 60 && t.filtro !== 'none' : luz(t.fondo) < 40 && luz(t.texto) > 200 && t.filtro === 'none', JSON.stringify(t));
-    C.prueba(`tema ${modo}: acento institucional`, t.acento === (claro ? 'rgb(8, 115, 78)' : 'rgb(113, 237, 186)'), t.acento);
+    C.prueba(`tema ${modo}: acento institucional (ámbar del rediseño v3)`, t.acento === (claro ? 'rgb(168, 87, 26)' : 'rgb(242, 166, 90)'), t.acento);
     if (CAPT) await p.screenshot({ path: path.join(CAPT, `nexa-bienvenida-móvil-${modo}.png`) });
     errores.push(...err); await ctx.close();
   }
