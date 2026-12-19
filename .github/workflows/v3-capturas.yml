@@ -14,12 +14,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      - run: npm ci --no-audit --no-fund
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
-      - run: |
-          python3 -m http.server 8765 > /tmp/srv.log 2>&1 &
-          sleep 1
-          V3_MODOS=oscuro,claro node scripts/v3-capturas.js
+      - run: node scripts/v3-capturas.js
       - name: Publicar capturas en la rama claude/capturas-v3
         if: always()
         run: |

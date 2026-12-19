@@ -1,58 +1,107 @@
-/* Capturas de solo lectura del rediseño v3 en tamaño móvil (390×844).
-   La API real solo se consulta con GET; cualquier otra petición a la API se corta. */
+/* Capturas del rediseño v3 en tamaño móvil (390×844), para revisar el diseño en CI.
+   · App (biblioteca, perfil, economía, ficha, publicar…): servidor real local con MongoDB en memoria
+     (scripts/academy-local.js) y publicaciones copiadas del catálogo público con GET. Nada se escribe en producción.
+   · Portada (index.html) y acceso: archivos estáticos; la API real solo se consulta con GET. */
 'use strict';
-const { chromium } = require('playwright'), fs = require('node:fs');
-const BASE = process.env.V3_BASE || 'http://127.0.0.1:8765/';
-const OUT = 'v3-capturas';
-const rutas = [
-  ['landing', 'index.html', true],
-  ['login', 'login.html', false],
-  ['inicio', 'public/biblioteca.html', false],
-  ['inicio-largo', 'public/biblioteca.html', true],
-  ['explorar', 'public/biblioteca.html?v3=explorar', true],
-  ['perfil', 'public/biblioteca.html?tab=perfil', false],
-  ['blogs', 'public/biblioteca.html?tab=new', false],
-  ['blog', 'public/blog.html', false],
-  ['chats', 'public/chats.html', false],
-  ['live', 'public/live.html', false],
-  ['business', 'public/business.html', false],
-  ['academy', 'public/academy.html', false],
-  ['terminos', 'public/terminos_condiciones.html', false],
-  ['privacidad', 'public/politica-privacidad.html', false],
-  ['404', '404.html', false],
-];
+const { chromium } = require('playwright'), fs = require('node:fs'), http = require('node:http'), path = require('node:path');
+const OUT = 'v3-capturas', RAIZ = path.join(__dirname, '..');
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
+
+function estatico(puerto) {
+  return new Promise(ok => {
+    const s = http.createServer((req, res) => {
+      let f = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (f.endsWith('/')) f += 'index.html';
+      f = path.join(RAIZ, path.normalize(f));
+      if (!f.startsWith(RAIZ)) { res.writeHead(403); return res.end(); }
+      fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); res.end(d); });
+    });
+    s.listen(puerto, '127.0.0.1', () => ok(s));
+  });
+}
+
 (async () => {
-  const browser = await chromium.launch();
   fs.mkdirSync(OUT, { recursive: true });
   const informe = [];
-  for (const modo of (process.env.V3_MODOS || 'oscuro').split(',')) {
+  const { levantar } = require('./academy-local');
+  const S = await levantar({ silencioso: true, puerto: 10090 });
+  // Publicaciones reales (solo lectura del catálogo público) en la base local
+  try {
+    const r = await fetch('https://api.lurveta.com/items', { headers: { Origin: 'https://lurveta.com' } });
+    const j = await r.json(); const lista = Array.isArray(j) ? j : (j.items || j.data || []);
+    const mongoose = require('mongoose'); await mongoose.connect(S.uri);
+    const docs = lista.slice(0, 60).map(i => ({ ...i, _id: new mongoose.Types.ObjectId(String(i._id)), status: 'aprobado', linkStatus: 'online', link: 'https://www.mediafire.com/file/ejemplo', createdAt: new Date(i.createdAt || Date.now()), updatedAt: new Date() }));
+    if (docs.length) await mongoose.connection.collection('juegos').insertMany(docs, { ordered: false }).catch(() => {});
+    await mongoose.disconnect();
+    informe.push({ semilla: docs.length });
+  } catch (e) { informe.push({ semilla: 0, error: String(e).slice(0, 200) }); }
+  const web = await estatico(8765);
+  const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP lurveta.test 127.0.0.1'] });
+  const LOCAL = S.url, EST = 'http://lurveta.test:8765';
+
+  async function contexto(modo, token, usuario) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'es-CO' });
-    await ctx.addInitScript(m => { try { localStorage.setItem('ug_modo', m); } catch (_) {} }, modo);
+    await ctx.addInitScript(([m, t, u]) => { try { localStorage.setItem('ug_modo', m); if (t) { localStorage.setItem('token', t); localStorage.setItem('user_admin', u); } } catch (_) {} }, [modo, token || '', usuario || '']);
     await ctx.route('**/*', async r => {
       const u = new URL(r.request().url());
-      if (u.hostname === '127.0.0.1') return r.continue();
+      if (u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.hostname === 'lurveta.test') return r.continue();
       if (u.hostname === 'api.lurveta.com') {
+        const cors = { 'access-control-allow-origin': EST, 'access-control-allow-credentials': 'true', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': r.request().headers()['access-control-request-headers'] || 'content-type, authorization' };
+        if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
         if (r.request().method() !== 'GET') return r.abort();
-        try { const res = await r.fetch({ timeout: 15000 }); return r.fulfill({ response: res, headers: { ...res.headers(), 'access-control-allow-origin': new URL(BASE).origin, 'access-control-allow-credentials': 'true' } }); } catch (_) { return r.abort(); }
+        try { const res = await r.fetch({ timeout: 15000 }); return r.fulfill({ status: res.status(), body: await res.body(), headers: { 'content-type': res.headers()['content-type'] || 'application/json', ...cors } }); } catch (_) { return r.abort(); }
       }
       if (['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'cdn.jsdelivr.net', 'res.cloudinary.com', 'i.ytimg.com', 'img.youtube.com'].includes(u.hostname)) return r.continue();
       return r.abort();
     });
-    for (const [nombre, ruta, completa] of rutas) {
-      const p = await ctx.newPage(); const errores = [];
-      p.on('pageerror', e => errores.push(String(e.message || e).slice(0, 300)));
-      try {
-        await p.goto(BASE + ruta, { waitUntil: 'domcontentloaded', timeout: 30000 });
-        await p.waitForTimeout(4500);
-        const info = await p.evaluate(() => ({ titulo: document.title, ancho: document.documentElement.scrollWidth, vista: innerWidth, alto: document.documentElement.scrollHeight }));
-        await p.screenshot({ path: `${OUT}/${nombre}-${modo}.jpg`, type: 'jpeg', quality: 70, fullPage: !!completa, timeout: 20000 });
-        informe.push({ nombre, ruta, modo, ...info, errores });
-      } catch (e) { informe.push({ nombre, ruta, modo, error: String(e).slice(0, 300), errores }); }
-      await p.close();
+    return ctx;
+  }
+  async function foto(ctx, nombre, url, { completa = false, antes = null, ms = 3500 } = {}) {
+    const p = await ctx.newPage(); const errores = [];
+    p.on('pageerror', e => errores.push(String(e.message || e).slice(0, 300)));
+    try {
+      await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await espera(ms);
+      if (antes) { await antes(p); await espera(1400); }
+      if (completa) { const alto = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < alto; y += 600) { await p.evaluate(v => scrollTo(0, v), y); await espera(120); } await p.evaluate(() => scrollTo(0, 0)); await espera(500); }
+      const info = await p.evaluate(() => ({ titulo: document.title, ancho: document.documentElement.scrollWidth, alto: document.documentElement.scrollHeight, lv3: document.documentElement.classList.contains('lv3') }));
+      await p.screenshot({ path: `${OUT}/${nombre}.jpg`, type: 'jpeg', quality: 70, fullPage: completa, timeout: 20000 });
+      informe.push({ nombre, url, ...info, errores });
+    } catch (e) { informe.push({ nombre, url, error: String(e).slice(0, 300), errores }); }
+    await p.close();
+  }
+  const tocar = sel => async p => { const l = p.locator(sel).first(); if (await l.count()) await l.click({ timeout: 5000 }).catch(() => {}); };
+  const B = LOCAL + '/public/biblioteca.html';
+
+  for (const modo of ['oscuro', 'claro']) {
+    const inv = await contexto(modo);
+    await foto(inv, `landing-${modo}`, EST + '/index.html', { completa: true });
+    await foto(inv, `login-${modo}`, LOCAL + '/login.html');
+    await foto(inv, `inicio-${modo}`, B);
+    if (modo === 'oscuro') {
+      await foto(inv, `inicio-largo-${modo}`, B, { completa: true });
+      await foto(inv, `explorar-${modo}`, B, { antes: tocar('.v3-tabs [data-v3-tab="explorar"]') });
+      await foto(inv, `ficha-${modo}`, B, { antes: tocar('#output .r2-card, #output .game-tile') });
+      await foto(inv, `nexa-${modo}`, B, { antes: async p => { await p.fill('#v3-nx-q', 'juegos de carreras para android'); await p.press('#v3-nx-q', 'Enter'); } });
+      await foto(inv, `perfil-invitado-${modo}`, B, { antes: tocar('#bottom-nav .nav-tab[data-tab="profile"]') });
+      await foto(inv, `blogs-${modo}`, B, { antes: tocar('#bottom-nav .nav-tab[data-tab="new"]') });
+      for (const [n, r] of [['blog', '/public/blog.html'], ['chats', '/public/chats.html'], ['live', '/public/live.html'], ['business', '/public/business.html'], ['academy', '/public/academy.html'], ['terminos', '/public/terminos_condiciones.html'], ['404', '/404.html']])
+        await foto(inv, `${n}-${modo}`, (n === '404' ? EST : LOCAL) + r);
     }
-    await ctx.close();
+    await inv.close();
+    const yo = await contexto(modo, S.tokens.estudiante, 'estudiante');
+    await foto(yo, `inicio-sesion-${modo}`, B);
+    await foto(yo, `perfil-${modo}`, B + '?tab=perfil', { completa: modo === 'oscuro' });
+    if (modo === 'oscuro') {
+      await foto(yo, `economia-${modo}`, B + '?lv=upcoins', { completa: true });
+      await foto(yo, `publicar-${modo}`, B, { antes: async p => { await p.evaluate(() => window.switchTab && switchTab('upload')); } });
+      await foto(yo, `ajustes-${modo}`, B + '?lv=ajustes');
+    }
+    await yo.close();
   }
   fs.writeFileSync(`${OUT}/informe.json`, JSON.stringify(informe, null, 2));
   console.log(JSON.stringify(informe, null, 1));
-  await browser.close();
-})().catch(e => { console.error(e); process.exitCode = 1; });
+  await browser.close(); web.close(); await S.cerrar();
+  process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });
