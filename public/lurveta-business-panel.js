@@ -317,7 +317,7 @@
     const vigente = turno();
     pintar(cargando('Cargando archivos…'));
     moduloArchivos = moduloArchivos || new Promise((ok, no) => {
-      const s = h('script', { src: '/public/lurveta-archivos.js?v=2' });
+      const s = h('script', { src: '/public/lurveta-archivos.js?v=3' });
       s.onload = ok; s.onerror = () => { moduloArchivos = null; s.remove(); no(); };
       document.head.append(s);
     });

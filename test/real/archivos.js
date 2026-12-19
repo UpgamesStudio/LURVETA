@@ -71,7 +71,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       const S = { archivos: [], recibidas: new Map(), puts: [], firmas: 0, completar: 0, cancelados: [], lento: opts.lento || 0, fallos: { ...opts.fallos } };
       const json = (route, status, d) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(status < 400 ? { success: true, ...d } : { success: false, ...d }) });
       const alm = () => ({ limiteBytes: 2e9, usadoBytes: S.archivos.filter(a => a.estado !== 'expirado').reduce((t, a) => t + a.bytes, 0), subidas: true, descargas: true, motivo: '', maxArchivoBytes: 1000, parteBytes: PARTE, horasSubida: 24, simultaneas: 3,
-        analisis: 'Los archivos quedan en revisión antes de poder descargarse. La revisión la hace el equipo de Lurveta; no es un análisis antivirus.' });
+        analisis: 'Cada archivo lo analiza automáticamente el antivirus ClamAV antes de poder descargarse: si detecta algo o no puede analizarlo (por ejemplo, un comprimido con contraseña), se rechaza y se borra. Ningún antivirus garantiza que un archivo sea seguro.' });
       S.montar = async ctx => {
         await ctx.route(/\/business\/ws\/[^/]+$/, async route => {   // el espacio real, con el alojamiento marcado como activo
           const r = await route.fetch(), d = await r.json(); d.almacenamiento = { activo: true };
@@ -121,7 +121,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
     {
       const S = simulador({ fallos: { corte: 2, caducada: 3, perderParte: 1 } });
       const { p, ctx } = await abrir({ simular: S.montar });
-      C.prueba('con el servicio activo aparece el formulario y el aviso de revisión (no «antivirus»)', await p.locator('#lvp-main input[type=file]').count() === 1 && /no es un análisis antivirus/.test(await texto(p)));
+      C.prueba('con el servicio activo aparece el formulario y el aviso del antivirus (sin prometer seguridad)', await p.locator('#lvp-main input[type=file]').count() === 1 && /analiza automáticamente el antivirus ClamAV/.test(await texto(p)) && /Ningún antivirus garantiza/.test(await texto(p)) && !/limpio/i.test(await texto(p)));
       await elegir(p, 'gigante.zip', 1001);
       C.prueba('archivo mayor que el máximo: se explica y no se puede enviar', /máximo por archivo/.test(await p.locator('#lvp-main form [role=status]').innerText()) && await p.locator('#lvp-main form button[type=submit]').isDisabled());
       await elegir(p, 'vacio.zip', 0);
@@ -129,7 +129,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       await elegir(p, 'Mi juego v1.zip', 40);
       await p.locator('#lvp-main form select[name=juegoId]').selectOption({ label: 'Mi juego' });
       await p.locator('#lvp-main form button[type=submit]').click();
-      await hasta(p, () => /En revisión/.test(document.querySelector('#lvp-lista-archivos')?.innerText || ''), 12000);
+      await hasta(p, () => /En análisis/.test(document.querySelector('#lvp-lista-archivos')?.innerText || ''), 12000);
       const bien = S.puts.filter(x => S.recibidas.get(x.id)), porParte = n => S.puts.filter(x => x.n === n).length;
       C.prueba('tres partes de 16, 16 y 8 bytes, todas por PUT y sin cabecera de sesión hacia el almacenamiento', bien.every(x => x.metodo === 'PUT' && !x.auth) && [1, 2, 3].every(n => S.puts.some(x => x.n === n && x.bytes === (n < 3 ? 16 : 8))), JSON.stringify(S.puts));
       C.prueba('la parte con corte de red se reintentó sola', porParte(2) >= 2, String(porParte(2)));
@@ -137,7 +137,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       C.prueba('la parte que el servidor no encontró se volvió a subir y se cerró al segundo intento', porParte(1) >= 2 && S.completar === 2, `${porParte(1)} · ${S.completar}`);
       C.prueba('cada subida lleva un identificador de reintento propio', /^[0-9a-f]{32}$/.test(S.idem || ''));
       const t = await texto(p);
-      C.prueba('queda «En revisión», con su publicación, y avisa de que nadie puede descargarlo aún', /Mi juego v1\.zip/.test(t) && /«Mi juego» · versión 1/.test(t) && /nadie puede descargarlo/.test(t), t.slice(0, 400));
+      C.prueba('queda «En análisis», con su publicación, y avisa de que nadie puede descargarlo aún', /Mi juego v1\.zip/.test(t) && /«Mi juego» · versión 1/.test(t) && /nadie puede descargarlo/.test(t), t.slice(0, 400));
       C.prueba('nada de la subida queda guardado en el navegador', await p.evaluate(() => !JSON.stringify({ ...localStorage, ...sessionStorage }).includes('r2.prueba')));
       C.prueba('al terminar ya no avisa al cerrar la pestaña', await p.evaluate(() => window.LurvetaArchivos._tareas.size === 0));
       C.prueba('sin desbordamiento horizontal a 390 px', await sinDesborde(p));
@@ -169,7 +169,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       const alVolver = await p.locator('.lvp-arc-prog [role=status]').innerText();
       C.prueba('al volver a la vista la subida sigue ahí, en pausa', /En pausa/.test(alVolver), alVolver);
       await p.locator('.lvp-arc-prog button', { hasText: 'Reanudar' }).click();
-      await hasta(p, () => /En revisión/.test(document.querySelector('#lvp-lista-archivos')?.innerText || ''), 30000);
+      await hasta(p, () => /En análisis/.test(document.querySelector('#lvp-lista-archivos')?.innerText || ''), 30000);
       const repetidas = [...new Set(S.puts.map(x => x.n))].filter(n => S.puts.filter(x => x.n === n).length > 2);
       C.prueba('al reanudar pregunta al servidor qué tiene y completa las 8 partes', S.recibidas.get(S.archivos[0].id).size === 8 && !repetidas.length, repetidas.join());
       if (CAPT) await p.screenshot({ path: path.join(CAPT, 'archivos-escritorio.png'), fullPage: true });
@@ -194,7 +194,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       await hasta(p, () => /no es el mismo/.test(document.querySelector('.lvp-arc-prog')?.innerText || ''));
       C.prueba('un archivo de otro tamaño no retoma la subida', S.puts.length === antes);
       await p.locator('.lvp-arc-prog input[type=file]').setInputFiles({ name: 'a-medias.zip', mimeType: 'application/zip', buffer: Buffer.alloc(120, 7) });
-      await hasta(p, () => (document.querySelector('#lvp-lista-archivos')?.innerText.match(/En revisión/g) || []).length === 2, 30000);
+      await hasta(p, () => (document.querySelector('#lvp-lista-archivos')?.innerText.match(/En análisis/g) || []).length === 2, 30000);
       C.prueba('con el mismo archivo solo sube lo que faltaba', S.recibidas.get(medias.id).size === 8 && S.puts.length - antes <= 8 - yaTenia + 3, `tenía ${yaTenia}, envió ${S.puts.length - antes}`);
       await ctx.close();
     }

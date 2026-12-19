@@ -15,12 +15,17 @@ const A = require('../modulos/almacenamiento');
     const c = A.config(env);
     assert.deepStrictEqual([c.configurado, c.subidas, c.descargas, c.limiteGlobal], [true, false, false, 0]);
     assert.strictEqual(A.config({ ...env, STORAGE_UPLOAD_ENABLED: 'true' }).subidas, false, "solo '1' enciende");
-    assert.strictEqual(A.config({ ...env, STORAGE_UPLOAD_ENABLED: '1', STORAGE_DOWNLOAD_ENABLED: '1' }).subidas, true);
-    assert.strictEqual(A.config({ ...env, STORAGE_UPLOAD_ENABLED: '1', R2_BUCKET_STAGING: ' ' }).subidas, false, 'falta una variable → apagado');
+    // F3: subir exige además el antivirus (nada se publica sin analizar)
+    const av = { STORAGE_SCAN_ENABLED: '1', STORAGE_SCAN_PROVIDER: 'clamav', CLAMAV_HOST: 'clamav.railway.internal' };
+    assert.strictEqual(A.config({ ...env, ...av, STORAGE_UPLOAD_ENABLED: '1', STORAGE_DOWNLOAD_ENABLED: '1' }).subidas, true);
+    const sinAv = A.config({ ...env, STORAGE_UPLOAD_ENABLED: '1' });
+    assert.deepStrictEqual([sinAv.subidas, sinAv.subidasPedidas, sinAv.analisis.activo], [false, true, false], 'sin antivirus no se sube');
+    assert.strictEqual(A.config({ ...env, ...av, STORAGE_UPLOAD_ENABLED: '1', R2_BUCKET_STAGING: ' ' }).subidas, false, 'falta una variable → apagado');
     for (const malo of ['http://cuenta.r2.cloudflarestorage.com', 'no-es-url', 'https://u:p@x.test', 'https://x.test/ruta'])
         assert.strictEqual(A.config({ ...env, R2_ENDPOINT: malo }).configurado, false, malo);
-    // El análisis nunca figura como activo: no hay motor conectado aunque se pida por variable
+    // El análisis solo figura activo con el host de ClamAV; el estado no expone nada más que host y puerto
     assert.strictEqual(A.config({ ...env, STORAGE_SCAN_ENABLED: '1', STORAGE_SCAN_PROVIDER: 'clamav' }).analisis.activo, false);
+    assert.deepStrictEqual(A.config({ ...env, ...av }).analisis, { activo: true, proveedor: 'clamav', pedido: true, host: 'clamav.railway.internal', puerto: 3310 });
     // Valores fuera de rango no se aceptan: se usa el valor seguro por defecto
     assert.strictEqual(A.config({ ...env, STORAGE_SIGNED_URL_TTL_SECONDS: '999999' }).ttl, 300);
     assert.strictEqual(A.config({ ...env, STORAGE_MAX_FILE_BYTES: String(50 * A.GB) }).maxArchivo, 2 * A.GB, 'por encima de lo que se puede copiar en una llamada no se admite');

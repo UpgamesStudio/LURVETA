@@ -4,8 +4,9 @@
 
 | Nivel | Estado |
 |---|---|
-| Implementado | Adaptador R2, modelo y cuotas, API del espacio, cola de revisión del panel admin, vista «Archivos» de Lurveta Business, entrega por `/descargas/:id` |
-| Probado en local | Sí: `npm test` (adaptador sin red, 22 pruebas de dominio con MongoDB en memoria y un doble del almacenamiento, rutas con el servidor real) y `test/real/archivos.js` + `test/real/admin.js` en Chromium |
+| Implementado | Adaptador R2, modelo y cuotas, API del espacio, **antivirus automático con ClamAV** (F3), panel admin (seguimiento, rechazo y retirada), vista «Archivos» de Lurveta Business, entrega por `/descargas/:id` |
+| Probado en local | Sí: `npm test` (adaptador sin red, pruebas de dominio con MongoDB en memoria y un doble del almacenamiento, cliente de clamd contra un clamd simulado, rutas con el servidor real) y `test/real/archivos.js` + `test/real/admin.js` en Chromium. El cliente también se probó contra **clamd 1.5.5 real** con las firmas oficiales: EICAR y ZIP con contraseña → rechazados; archivo corriente → sin detecciones (`CLAMAV_TEST_HOST=127.0.0.1 node test/antivirus.test.js`) |
+| Antivirus en Railway | **No creado todavía.** Ver «Servicio ClamAV en Railway» |
 | Contra un bucket real | **No. Nunca se ha conectado a Cloudflare.** El motor de subida del navegador solo se ha probado contra un almacenamiento simulado |
 | Staging / producción | No desplegado. Todo apagado por defecto |
 
@@ -26,11 +27,15 @@ Los valores se escriben **directamente en Railway**. Nunca en el chat, en el rep
 | `STORAGE_UPLOAD_ENABLED` | vacío = apagado. Solo `1` permite subir |
 | `STORAGE_DOWNLOAD_ENABLED` | vacío = apagado. Solo `1` entrega archivos aprobados |
 | `STORAGE_GLOBAL_LIMIT_BYTES` | tope de todo lo alojado (reservas y cuarentena incluidas). **Sin un valor > 0 no se acepta ninguna subida** |
-| `STORAGE_MAX_FILE_BYTES` | máximo por archivo. Por defecto 2 000 000 000; tope 5 GiB |
+| `STORAGE_MAX_FILE_BYTES` | máximo por archivo. Por defecto 2 000 000 000; tope 5 GiB. **Con el antivirus: `1000000000`** (lo que ClamAV analiza entero; más grande se rechazaría tras subirlo) |
 | `STORAGE_SIGNED_URL_TTL_SECONDS` | vida de las URL firmadas. Por defecto 300 (30–3600) |
 | `STORAGE_PART_BYTES` | tamaño de parte. Por defecto 16 MiB (mínimo 5 MiB) |
 | `STORAGE_PREMIUM_GB` | GB mínimos del espacio cuyo propietario tiene Premium. Vacío = 10 (aprobado por el dueño en F3); `0` lo desactiva. No se suma al plan del espacio |
-| `STORAGE_SCAN_PROVIDER`, `STORAGE_SCAN_ENABLED` | reservadas. Hoy no hay motor conectado; no cambian nada |
+| `STORAGE_SCAN_ENABLED` | `1` enciende el antivirus. **Sin antivirus no se acepta ninguna subida** aunque `STORAGE_UPLOAD_ENABLED=1` |
+| `STORAGE_SCAN_PROVIDER` | `clamav` (el único que existe) |
+| `CLAMAV_HOST` | nombre privado del servicio ClamAV: `clamav.railway.internal` |
+| `CLAMAV_PORT` | `3310` (por defecto) |
+| `CLAMAV_TIMEOUT_MS` | espera máxima sin respuesta de clamd. Por defecto 360 000 (6 min; 5 s–10 min) |
 
 Las siete `R2_*` son obligatorias en conjunto. Con `NODE_ENV=production` se usan cuarentena + producción; en cualquier otro entorno **todo** vive en el bucket de staging (prefijos `cuarentena/` y `archivos/`), así una prueba no puede tocar archivos reales.
 
@@ -48,7 +53,7 @@ Las siete `R2_*` son obligatorias en conjunto. Con `NODE_ENV=production` se usan
 1. Variables `R2_*` en el servicio de staging. Los interruptores siguen vacíos.
 2. `node scripts/r2-prueba.js` con esas variables cargadas: confirma que las credenciales alcanzan los buckets. No lee ni escribe objetos ni imprime secretos.
 3. Definir `STORAGE_GLOBAL_LIMIT_BYTES` y `STORAGE_UPLOAD_ENABLED=1`. Subir un archivo de más de 16 MiB desde Business → Proyectos → Archivos, cortar la red a mitad, recargar y retomar.
-4. Panel admin → Business → Archivos: descargar para revisar, aprobar uno y rechazar otro. Comprobar en Cloudflare que el rechazado desaparece y el aprobado está en `archivos/`.
+4. Con el servicio ClamAV y sus variables: subir un archivo corriente (pasa a «Publicado» en segundos) y el archivo de prueba EICAR (rechazado con «Eicar-Test-Signature»). Comprobar en Cloudflare que el rechazado desaparece y el publicado está en `archivos/`.
 5. `STORAGE_DOWNLOAD_ENABLED=1` y descargar desde la ficha de la publicación.
 6. Repetir en producción solo con autorización expresa del propietario. Para volver atrás basta vaciar los dos interruptores: las publicaciones vuelven a su enlace externo y no se pierde nada.
 
@@ -63,7 +68,16 @@ Las siete `R2_*` son obligatorias en conjunto. Con `NODE_ENV=production` se usan
 
 **Estados:** `subiendo → cuarentena → aprobado | rechazado` · `subiendo → expirado` (24 h) · cualquiera `→ eliminando → eliminado`.
 
-**Revisión** (panel admin, permiso «Sanciones», todo auditado): no hay antimalware conectado, así que **ningún archivo se aprueba solo**. Quien revisa pide un enlace de 5 minutos para descargar el archivo, y aprueba o rechaza con motivo (el espacio lo ve). Aprobar comprueba que el objeto sigue siendo el que se verificó (tamaño y ETag), lo copia a una clave nueva del destino definitivo con la copia condicionada a ese ETag y solo entonces cambia el estado. Rechazar o retirar borra los objetos y libera la cuota.
+**Antivirus automático** (F3, sin aprobación manual): al completarse la subida el backend lee el objeto de cuarentena (lectura condicionada a su ETag) y se lo pasa a ClamAV por la red privada (protocolo `INSTREAM`, `modulos/antivirus.js`).
+
+| ClamAV responde | Resultado |
+|---|---|
+| sin detecciones (`OK`) | se publica: copia condicionada al ETag a una clave nueva del destino definitivo, `revision.metodo = 'antivirus'` y la versión de motor y firmas en `revision.motor`. La interfaz dice «ClamAV sin detecciones» y que ningún antivirus garantiza nada; nunca «limpio» ni «seguro» |
+| detección (`FOUND`), incluidos cifrados/con contraseña y lo que supera los límites | rechazado, objetos borrados, cuota libre; el espacio ve el motivo con la firma |
+| error de análisis (`ERROR`, p. ej. tamaño máximo) | rechazado igual |
+| ClamAV o R2 no responden | sigue en cuarentena (no se publica) y se reintenta con espera creciente (1, 2, 4, 8, 16 min); al 6.º fallo, rechazado con «vuelve a subirlo» |
+
+Un ciclo cada minuto retoma lo pendiente (reinicios, reintentos); un bloqueo en la base de datos impide analizar dos veces lo mismo aunque haya varias réplicas. Con el antivirus apagado nada sale de cuarentena. El panel admin (permiso «Sanciones», todo auditado) ya **no aprueba** (`409 APROBACION_AUTOMATICA`): ve la cola y el estado del antivirus, descarga una muestra de 5 minutos, rechaza un archivo en cuarentena o retira uno publicado, siempre con motivo. Rechazar o retirar borra los objetos y libera la cuota.
 
 **Entrega:** `GET /descargas/:id` (la ruta de F1) entrega el archivo alojado cuando la publicación tiene uno aprobado y vigente, el espacio no está suspendido, su propietario es el autor de la publicación y `STORAGE_DOWNLOAD_ENABLED=1`. Redirige a una URL firmada `GET` de minutos, con `Content-Disposition: attachment` y tipo `application/octet-stream` (nunca se sirve como página). En cualquier otro caso la publicación sigue con su enlace externo. La descarga se cuenta igual que antes.
 
@@ -71,11 +85,25 @@ Las siete `R2_*` son obligatorias en conjunto. Con `NODE_ENV=production` se usan
 
 ## Decisiones pendientes del propietario
 
-- **Antimalware:** elegir proveedor y aceptar su coste. Hasta entonces la revisión es humana y la interfaz lo dice así (nunca «analizado» ni «limpio»).
+- ~~**Antimalware:** elegir proveedor.~~ Decidido: ClamAV en Railway, automático y sin aprobación manual. Pendiente: crear el servicio (abajo) y su coste de Railway.
+- **Términos:** la sección 03 dice que Lurveta no aloja archivos. Antes de encender las subidas en producción hay que publicar una versión que diga que los archivos de Lurveta Business se alojan y se analizan automáticamente con ClamAV, sin garantía de que estén libres de malware (decisión del propietario: cambia la versión y pide aceptarla de nuevo).
 - **Cuotas por plan** (2 / 10 / 50 / 200 GB): el mecanismo está; los planes de pago y sus precios son de F3 y necesitan aprobación.
 - ~~**`STORAGE_PREMIUM_GB`:** si Premium amplía el alojamiento y cuánto.~~ Decidido en F3: 10 GB para el espacio del propietario con Premium.
 - **Qué pasa al bajar de plan** con más uso que la nueva cuota: hoy no se borra nada y simplemente no se puede subir más.
 - **Tope global** inicial (`STORAGE_GLOBAL_LIMIT_BYTES`) y presupuesto de R2.
+
+## Servicio ClamAV en Railway
+
+Lo crea el propietario (es un servicio nuevo, con coste). Mismo proyecto y entorno que el backend:
+
+1. **New → GitHub Repo** → este repositorio. En *Settings*: nombre del servicio **`clamav`**, *Root Directory* `infra/clamav` (usa `infra/clamav/Dockerfile`: imagen oficial `clamav/clamav:1.5` con los límites de arriba) y *Watch Paths* `/infra/clamav/**` para que no se redespliegue con cada cambio del backend.
+2. **Sin dominio público** (no pulsar *Generate Domain*). Solo red privada: queda en `clamav.railway.internal:3310`.
+3. **Volumen** montado en `/var/lib/clamav` (1 GB basta): guarda las firmas entre reinicios. freshclam, dentro del contenedor, las actualiza solo.
+4. **Memoria:** ~1 GB en uso medido en local con las firmas oficiales (clamd 1.5.5); dar margen hasta 2 GB. El primer arranque tarda unos minutos (descarga ~300 MB de firmas).
+5. En el servicio del **backend**: `STORAGE_SCAN_ENABLED=1`, `STORAGE_SCAN_PROVIDER=clamav`, `CLAMAV_HOST=clamav.railway.internal`, `CLAMAV_PORT=3310`, `STORAGE_MAX_FILE_BYTES=1000000000`. Al redeplegar, el registro dice `[archivos] antivirus conectado: ClamAV 1.5.x/…`; si dice «sin conexión», el backend no llega al servicio (nombre, puerto o el servicio aún cargando firmas) y nada se publica.
+6. Solo entonces `STORAGE_GLOBAL_LIMIT_BYTES` y `STORAGE_UPLOAD_ENABLED=1`, y la prueba del punto 4 de «Puesta en marcha».
+
+Para apagarlo todo basta vaciar `STORAGE_UPLOAD_ENABLED`; si cae ClamAV, las subidas esperan en cuarentena y se reintentan.
 
 ## Límites conocidos
 
