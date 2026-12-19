@@ -248,8 +248,9 @@
   async function cargarCtx(ademas) {
     invalidar();   // hallazgo 01: lo pendiente del espacio anterior no llega a pintarse
     pintar(cargando('Cargando el espacio…'));
-    // `ademas` (las invitaciones al abrir el panel) sale después de invalidar(), que cancela lo pedido antes
-    const [r] = await Promise.all([api(W()), ademas && ademas()]);
+    // `ademas` (las invitaciones al abrir el panel) sale después de invalidar(), que cancela lo pedido antes.
+    // Solo una función cuenta: «Reintentar» llama a cargarCtx con el evento del clic.
+    const [r] = await Promise.all([api(W()), typeof ademas === 'function' ? ademas() : null]);
     if (!r.ok) {
       // Hallazgo 14: un 403/404 ya no relee la cuenta en bucle. Suspendido se muestra tal cual; sin acceso, el
       // espacio se descarta en esta página (y de la sesión) y se relee la cuenta una vez para elegir otro.
