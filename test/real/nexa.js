@@ -131,7 +131,7 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     await enviar(p, 'hola');
     C.prueba('error del servidor: aviso en la conversación y se puede volver a enviar', await p.evaluate(() => /Servicio no disponible/.test(document.querySelector('#nxMsgs .nx-err .nx-bub')?.textContent || '') && !document.getElementById('nxSend').disabled));
     await enviar(p, 'otra');
-    C.prueba('límite diario (402): ofrece UpCoins y Premium reales, sin simular respuesta', await p.evaluate(() => /límite/.test(document.querySelector('#nxMsgs .nx-upsell')?.parentElement.textContent || '') && document.querySelectorAll('#nxMsgs .nx-upsell-acc button').length === 2));
+    C.prueba('límite diario (402): ofrece Lurs y Premium reales, sin simular respuesta', await p.evaluate(() => /límite/.test(document.querySelector('#nxMsgs .nx-upsell')?.parentElement.textContent || '') && document.querySelectorAll('#nxMsgs .nx-upsell-acc button').length === 2));
     errores.push(...err); await ctx.close();
     const pr = await abrir(b, web, { width: 390, height: 844 }, { premium: true });
     await pr.p.evaluate(() => nxToggle()); await espera(700);

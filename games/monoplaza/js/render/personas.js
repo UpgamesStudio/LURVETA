@@ -105,7 +105,7 @@ function texturaMono(color, texto, numero) {
   x.font = '900 italic 52px Arial, sans-serif';
   x.fillText(texto, 0.75 * W, H * 0.7);
   x.font = '800 30px Arial, sans-serif';
-  x.fillText('UPCOINS', 0.25 * W, H * 0.4);
+  x.fillText('LURS', 0.25 * W, H * 0.4);
   x.fillText('RACING', 0.75 * W, H * 0.45);
   // número del mecánico en la espalda
   x.font = '900 120px Arial, sans-serif';

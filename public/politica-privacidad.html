@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0A0B0F">
-<title>Política de Privacidad v4.4 | Lurveta</title>
+<title>Política de Privacidad v4.6 | Lurveta</title>
 <meta name="description" content="Cómo Lurveta recopila, usa y protege tus datos según la Ley 1581 de 2012 de Colombia. Sin publicidad ni redes de anuncios. Incluye Nexa.">
 <link rel="icon" type="image/png" sizes="96x96" href="./icons/icon-96.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +37,7 @@
       Esta política se rige por la ley colombiana: Ley Estatutaria 1581 de 2012 y su reglamentación (Decreto 1074 de 2015, que compila el
       Decreto 1377 de 2013). Si vives en otro país, también respetamos los derechos que te dé tu ley local (por ejemplo, el GDPR en la Unión Europea).</p>
     <div class="lg-meta">
-      <span>Versión 4.5</span><span>Vigente desde diciembre de 2026</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
+      <span>Versión 4.6</span><span>Vigente desde diciembre de 2026</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
     </div>
   </section>
 
@@ -46,7 +46,9 @@
     fraude. Si usas Nexa, guardamos un registro mínimo de tus preguntas (30 días) para mejorarla. Si pagas con tarjeta, <strong>los datos de la tarjeta los procesan
     Mercado Pago o PayPal, no nosotros</strong>: solo guardamos qué compraste y el estado del pago. Tus lives no se graban. Nada más, y nunca lo vendemos.</div></div>
 
-  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.5:</strong> los archivos que sube un espacio de Lurveta Business se guardan en
+  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.6:</strong> los UpCoins ahora se llaman <strong>Lurs</strong> (solo cambia el nombre).
+    Si activas «Seguir con Lurs» en Nexa, guardamos cuántos tokens usó cada respuesta y cuántos Lurs costó, para cobrarla y mostrarte tu historial (<a href="#nexa">uso de Nexa</a>).</div></div>
+  <div class="lg-note"><span class="ic">📄</span><div><strong>Cambios de la v4.5:</strong> los archivos que sube un espacio de Lurveta Business se guardan en
     <a href="#terceros">Cloudflare R2</a> y los analiza el antivirus ClamAV, que Lurveta opera en su propio servidor (Railway): el contenido del archivo no se envía a ningún servicio de análisis externo
     (<a href="#archivos-business">sección 2.5</a>).</div></div>
   <details class="lg-hist"><summary>Ver el historial de cambios <small>(v4.4 y anteriores)</small></summary>
@@ -105,19 +107,19 @@
         Se guardan <strong>cifrados (AES-256)</strong>; tú solo ves una versión enmascarada (•••• 1234) y el administrador los ve únicamente
         al hacer tu transferencia (cada consulta queda registrada). Se comparten solo con la entidad que recibe el dinero (PayPal o Mercado Pago).</li>
       <li><strong>Retiros</strong> — monto, fecha, método (enmascarado), estado y número de comprobante de cada pago que te hacemos.</li>
-      <li><strong>UpCoins</strong> — cuántos tienes comprados, ganados y en retención, y el historial de en qué los gastaste (regalos, Premium,
+      <li><strong>Lurs</strong> — cuántos tienes comprados, ganados y en retención, y el historial de en qué los gastaste (regalos, Premium,
         accesos, mensajes de Nexa, publicaciones destacadas).</li>
       <li><strong>Nivel de verificación</strong> — se asigna automáticamente según tus seguidores (100 / 500 / 1.000).</li>
       <li><strong>Tarjetas registradas antes de octubre de 2026</strong> — titular, alias, últimos 4 dígitos, vencimiento y marca. Ya no se registran
         tarjetas nuevas; puedes pedir el borrado de las existentes.</li>
     </ul>
-    <h3>2.2.1 Pagos con tarjeta, PayPal o UpCoins (Premium, UpCoins, accesos, Nexa y destacar)</h3>
+    <h3>2.2.1 Pagos con tarjeta, PayPal o Lurs (Premium, Lurs, accesos, Nexa y destacar)</h3>
     <ul>
       <li><strong>Los datos de tu tarjeta los reciben y procesan exclusivamente Mercado Pago o PayPal</strong> en sus formularios seguros (PCI DSS).
         Para pagos con Mercado Pago, este puede pedirte tu documento de identidad y email, que se envían directamente a Mercado Pago.
         Lurveta <strong>nunca</strong> ve, transmite ni guarda el número, la fecha de vencimiento ni el CVV.</li>
       <li>De cada pago guardamos: identificador de la orden y del cobro, monto, moneda, fecha, estado, qué compraste
-        (Premium, paquete de UpCoins, enlace desbloqueado, mensajes de Nexa o publicación destacada), los UpCoins de regalo incluidos y tu usuario.</li>
+        (Premium, paquete de Lurs, enlace desbloqueado, mensajes de Nexa o publicación destacada), los Lurs de regalo incluidos y tu usuario.</li>
       <li><strong>Premium</strong> — plan, fecha de vencimiento y si quieres el recordatorio antes de que venza. Mientras está vigente,
         se muestra una insignia ⭐ junto a tu nombre en el chat de los lives (visible para los demás espectadores).</li>
       <li>Para no ofrecerte Premium cuando ya lo tienes, tu navegador guarda tu usuario y la fecha de vencimiento de Premium.</li>
@@ -131,9 +133,9 @@
         entre ellos</strong>. Si usas OBS, el video pasa por nuestro servidor de medios solo para retransmitirlo.</li>
       <li><strong>Chat del live</strong> — los últimos mensajes se mantienen solo en memoria mientras dura el directo; no se guardan en la base de datos.</li>
       <li><strong>Clave de transmisión</strong> — privada, solo visible para ti; puedes regenerarla cuando quieras.</li>
-      <li><strong>Regalos y UpCoins</strong> — UpCoins, regalos enviados y recibidos, y ganancias en retención.</li>
+      <li><strong>Regalos y Lurs</strong> — Lurs, regalos enviados y recibidos, y ganancias en retención.</li>
     </ul>
-    <h3>2.2.3 Misiones, estilo y apoyos con UpCoins</h3>
+    <h3>2.2.3 Misiones, estilo y apoyos con Lurs</h3>
     <ul>
       <li><strong>Misiones semanales</strong> — para contar tu progreso guardamos qué acción hiciste y sobre qué (por ejemplo, la publicación que comentaste, el creador que seguiste o el live que miraste) durante la semana. Este registro se borra solo a los 60 días.</li>
       <li><strong>Estilo y apoyos</strong> — el estilo que compras (marco, color, fondo, insignias) es <strong>público</strong> en tu perfil y en el chat de los lives. Los apoyos y Super Chats quedan registrados como transacciones; el creador ve tu nombre en la notificación y en el chat.</li>
@@ -204,7 +206,7 @@
     </ul>
 
     <h3 id="impulso-datos">2.7 Programa de impulso a creadores</h3>
-    <p>Para elegir a quién entregar el paquete de bienvenida (2.000 UpCoins promocionales y 30 días de Premium) usamos datos que ya tenemos de tu cuenta y de tu
+    <p>Para elegir a quién entregar el paquete de bienvenida (2.000 Lurs promocionales y 30 días de Premium) usamos datos que ya tenemos de tu cuenta y de tu
       actividad pública: publicaciones, seguidores, reportes y señales anti-fraude (por ejemplo, para detectar varias cuentas de una misma persona). Guardamos
       que recibiste el paquete, cuándo y qué incluía, para entregarlo una sola vez por persona y por las obligaciones contables (ver la sección 06).
       No tomamos decisiones con efectos legales solo de forma automática: la selección la hace el equipo.</p>
@@ -212,10 +214,10 @@
 
   <section class="lg-sec lg-card" id="ia">
     <h2><span class="n">03</span>Nexa y funciones automáticas</h2>
-    <h3>3.0 Uso de Nexa</h3>
+    <h3 id="nexa">3.0 Uso de Nexa</h3>
     <ul>
-      <li>Para aplicar el límite diario guardamos cuántos mensajes gratis usaste <strong>hoy</strong> (se reinicia cada día) y cuántos mensajes extra
-        compraste con UpCoins. No se guarda el contenido para esto.</li>
+      <li>Para aplicar el límite diario guardamos cuántos mensajes gratis usaste <strong>hoy</strong> (se reinicia cada día), cuántos mensajes extra
+        compraste antes con Lurs y, si activas «Seguir con Lurs», cuántos tokens usó cada respuesta y los Lurs que costó. No se guarda el contenido para esto.</li>
     </ul>
     <h3>3.0b «¿Funciona en mi celular?» y búsqueda con Nexa</h3>
     <ul>
@@ -321,7 +323,7 @@
       <tr><td>Últimas IPs de uso de la cuenta</td><td>Las 40 más recientes, mientras exista la cuenta</td><td>Se reemplazan solas; se borran con la cuenta</td></tr>
       <tr><td>Expedientes de seguridad (contenido de tolerancia cero)</td><td>Mientras lo requieran las autoridades o la ley</td><td>Conservación legal de evidencia; no se borran a petición</td></tr>
       <tr><td>Registros de actividad sospechosa</td><td>Mientras sean necesarios para la investigación</td><td>Módulo anti-fraude</td></tr>
-      <tr><td>Historial de pagos, compras de UpCoins, regalos, accesos directos y Premium</td><td>7 años</td><td>Obligación fiscal y prevención de fraude</td></tr>
+      <tr><td>Historial de pagos, compras de Lurs, regalos, accesos directos y Premium</td><td>7 años</td><td>Obligación fiscal y prevención de fraude</td></tr>
       <tr><td>Premium (plan, vencimiento, preferencias de recordatorio)</td><td>Mientras exista la cuenta</td><td>Eliminación a petición</td></tr>
       <tr><td>Contador de mensajes de Nexa</td><td>Solo el del día en curso</td><td>Se reinicia a diario</td></tr>
       <tr><td>Método de cobro (cifrado)</td><td>Mientras exista la cuenta o hasta que lo cambies</td><td>Se reemplaza al cambiarlo; se borra con la cuenta</td></tr>

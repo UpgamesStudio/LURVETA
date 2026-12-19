@@ -1,13 +1,13 @@
 /**
- * Usos extra de los UpCoins: configuración editable desde el panel admin.
+ * Usos extra de los Lurs: configuración editable desde el panel admin.
  *
  *   Estilo del perfil ... marcos de avatar, color del nombre, fondo, e insignias (cosméticos)
  *   Super Chat .......... mensaje destacado y fijado en un live (el creador recibe 90 %)
  *   Apoyar .............. propina a una publicación (el creador recibe 90 %)
  *   Revisión prioritaria  la publicación pasa al frente de la cola; si no se revisa en 24 h se devuelve
- *   Regalar Premium ..... pagar con UpCoins el Premium de otra persona
+ *   Regalar Premium ..... pagar con Lurs el Premium de otra persona
  *   Cambio de nombre .... sin esperar los 30 días
- *   Misiones semanales .. dan UpCoins de regalo (no retirables) o insignias
+ *   Misiones semanales .. dan Lurs de regalo (no retirables) o insignias
  *
  * La configuración vive en un solo documento (config_extras/_id: 'extras'). Lo que no
  * esté guardado toma el valor por defecto de aquí, así que agregar algo nuevo no rompe nada.
@@ -85,13 +85,13 @@ const TIPOS_MISION = {
     favorito: 'Guarda publicaciones en favoritos',
     seguir: 'Sigue a creadores',
     ver_live: 'Mira lives (2 minutos o más)',
-    apoyar: 'Apoya publicaciones con UpCoins',
+    apoyar: 'Apoya publicaciones con Lurs',
     regalo_live: 'Envía regalos o Super Chats en lives',
 };
 
 const DEFECTO = {
     activo: { cosmeticos: true, packs: true, superchat: true, apoyar: true, prioridad: true, regalarPremium: true, nombre: true, misiones: true, referidos: true, promoLive: true },
-    // refInvitador/refInvitado: UC de regalo al verificar el email · refMaxMes: invitaciones pagadas por mes
+    // refInvitador/refInvitado: Lurs de regalo al verificar el email · refMaxMes: invitaciones pagadas por mes
     // promoLive: paquetes para promover un live (suman al puntaje del directorio mientras dure el live)
     precios: { superchat: [20, 50, 100, 200], apoyo: [10, 50, 100], prioridad: 30, nombre: 100, refInvitador: 20, refInvitado: 10, refMaxMes: 20, promoLive: [30, 60, 150, 300], packDescuento: 25 },
     cosmeticos: {},   // { id: { precio, activo } } — cambios del admin sobre el catálogo base
@@ -167,10 +167,10 @@ async function guardar(cambios = {}) {
             if (!id || ids.has(id)) malo('Cada misión necesita un id único'); ids.add(id);
             if (!TIPOS_MISION[x.tipo]) malo(`Tipo de misión no válido: ${x.tipo}`);
             const objetivo = entero(x.objetivo, 1, 100), uc = entero(x.uc ?? 0, 0, 500);
-            if (objetivo == null) malo('Objetivo no válido (1 a 100)'); if (uc == null) malo('Recompensa en UC no válida (0 a 500)');
+            if (objetivo == null) malo('Objetivo no válido (1 a 100)'); if (uc == null) malo('Recompensa en Lurs no válida (0 a 500)');
             const insignia = x.insignia ? String(x.insignia) : '';
             if (insignia && !COSMETICOS.some(c => c.id === insignia && c.tipo === 'insignia')) malo(`Insignia no válida: ${insignia}`);
-            if (!uc && !insignia) malo('Cada misión debe dar UpCoins o una insignia');
+            if (!uc && !insignia) malo('Cada misión debe dar Lurs o una insignia');
             const titulo = String(x.titulo || TIPOS_MISION[x.tipo]).replace(/[<>]/g, '').trim().slice(0, 60);
             return { id, tipo: x.tipo, titulo, objetivo, uc, insignia, activa: x.activa !== false };
         });

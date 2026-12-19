@@ -75,7 +75,7 @@ function seccionHtml(b, ctx = {}, i = 0) {
         }
         case 'apoyo': {
             const href = ctx.blog?._id && ctx.appUrl ? `${ctx.appUrl}/?apoyarBlog=${encodeURIComponent(String(ctx.blog._id))}` : '';
-            return seccion(b, 'apoyo', `<span class="apoyo-ic" aria-hidden="true">💛</span>${cabSec(b)}${href ? `<div class="botones"><a class="boton boton-apoyo" href="${esc(href)}" target="_blank" rel="noopener">🪙 ${esc(b.bTexto)}</a></div>` : ''}<p class="apoyo-nota">Se paga con UpCoins en Lurveta. El creador recibe una parte como ganancia.</p>`);
+            return seccion(b, 'apoyo', `<span class="apoyo-ic" aria-hidden="true">💛</span>${cabSec(b)}${href ? `<div class="botones"><a class="boton boton-apoyo" href="${esc(href)}" target="_blank" rel="noopener">🪙 ${esc(b.bTexto)}</a></div>` : ''}<p class="apoyo-nota">Se paga con Lurs en Lurveta. El creador recibe una parte como ganancia.</p>`);
         }
         case 'afiliado':
             return seccion(b, 'afiliado', `${cabSec(b)}<p class="afil-aviso" role="note">🔗 <b>Enlaces de afiliado:</b> si compras desde estos enlaces, el autor de este sitio puede recibir una comisión, sin costo extra para ti.</p>

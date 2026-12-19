@@ -25,7 +25,7 @@ Guía para quien trabaja en el panel (`/admin/`). La misma información está de
 | Comentarios / Moderación IA | Moderación | comentarios |
 | Usuarios | Cuentas, suspensiones y saldos | usuarios, sanciones o finanzas |
 | Anuncios | Mensajes a la comunidad | anuncios |
-| Economía / Extras UC / Pagos / Tarjetas | Ingresos, UpCoins y cobros de creadores | finanzas |
+| Economía / Extras Lurs / Pagos / Tarjetas | Ingresos, Lurs y cobros de creadores | finanzas |
 | Equipo / Auditoría | Accesos y registro de acciones | solo el dueño |
 
 ## Empresa (solo el dueño)

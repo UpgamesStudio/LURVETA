@@ -1,6 +1,6 @@
 /**
  * Estadísticas diarias por publicación (colección `stats_items`):
- *   _id "<itemId>:<día>" → { itemId, autor, dia, v (vistas), d (descargas), a (apoyos), auc (UC de apoyos), g (ganancia USD) }
+ *   _id "<itemId>:<día>" → { itemId, autor, dia, v (vistas), d (descargas), a (apoyos), auc (Lurs de apoyos), g (ganancia USD) }
  * Un documento por publicación y día; se borran solos a los 400 días.
  * Alimenta el panel "Rendimiento por publicación" y la gráfica real de descargas por día.
  */

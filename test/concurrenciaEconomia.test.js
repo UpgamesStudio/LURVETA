@@ -4,7 +4,7 @@
  * idempotencia solo se pueden probar de verdad con el motor real.
  *
  *  - descarga directa (rutas reales de rutas/economia.js): tope de la métrica por IP, sin dinero
- *    en paralelo, y saldo correcto mientras a la vez se paga un retiro o se gastan UpCoins.
+ *    en paralelo, y saldo correcto mientras a la vez se paga un retiro o se gastan Lurs.
  *  - Retiros (modulos/retiros.js): doble clic, PayPal con resultado desconocido, rechazo
  *    seguro, caída a medias y reconciliación idempotente.
  *  - Payouts de PayPal (modulos/paypal.js): lote estable y clasificación de errores.
@@ -210,11 +210,11 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.strictEqual(d.solicitudPagoPendiente, false);
         });
 
-        await test('aperturas MIENTRAS el autor gasta UpCoins ganados: el gasto no se deshace', async () => {
+        await test('aperturas MIENTRAS el autor gasta Lurs ganados: el gasto no se deshace', async () => {
             const j = await nuevoAutor('eli', { saldo: 1 });
             const N = 30;
             const [cobro] = await Promise.all([UC.cobrar(Usuario, 'eli', 25), ...Array.from({ length: N }, (_, i) => descargar(j._id, `10.2.0.${i}`))]);
-            assert.ok(cobro, 'el cobro de 25 UC se aplicó');
+            assert.ok(cobro, 'el cobro de 25 Lurs se aplicó');
             cerca(await saldo('eli'), 1 - 25 * UC.UC_USD, 'saldo: solo baja por el gasto'); cerca(await pendiente('eli'), 0, 'sin abonos por descargar');
         });
 
@@ -389,14 +389,14 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.strictEqual(r.filter(Boolean).length, 5);
         });
 
-        await test('exploit: pedir el retiro y gastar UpCoins ganados a la vez nunca deja un monto mayor que el saldo', async () => {
+        await test('exploit: pedir el retiro y gastar Lurs ganados a la vez nunca deja un monto mayor que el saldo', async () => {
             const N = 15;
             // US$15 ganados: con o sin el gasto de US$5 queda por encima del mínimo (US$10), así el retiro siempre se pide
             for (let i = 0; i < N; i++) await Usuario.create({ usuario: `ret${i}`, saldo: 15, isVerificado: true, verificadoNivel: 1, emailVerificado: true });
             await Promise.all(Array.from({ length: N }, (_, i) => Promise.all([
                 postJSON('/economia/solicitar-pago', {}, `ret${i}`),
                 // el gasto llega escalonado (0–42 ms) para caer en distintos puntos de la solicitud
-                new Promise(r => setTimeout(r, i * 3)).then(() => UC.cobrar(Usuario, `ret${i}`, 250)),   // 250 UC = US$5 de lo ganado
+                new Promise(r => setTimeout(r, i * 3)).then(() => UC.cobrar(Usuario, `ret${i}`, 250)),   // 250 Lurs = US$5 de lo ganado
             ])));
             for (let i = 0; i < N; i++) {
                 const u = await Usuario.findOne({ usuario: `ret${i}` }).lean(), p = await Pago.findOne({ usuario: `ret${i}` }).lean();

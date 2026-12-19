@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.14.1';   // lurveta-r2.js v5: la ficha no reaparece al cerrar; antes: JS/CSS con ?v= servidos del caché al instante
+const CACHE_VERSION = 'upgames-v8.15.0';   // UpCoins pasan a llamarse Lurs, Nexa con Lurs por tokens, Términos v8.9 y Privacidad v4.6; antes: lurveta-r2.js v5 (la ficha no reaparece al cerrar)
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;

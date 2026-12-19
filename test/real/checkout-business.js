@@ -3,7 +3,7 @@
  * Lurveta Business · pago de un plan desde el panel, en el navegador: servidor REAL (index.js) contra MongoDB en
  * memoria y Chromium, con la CSP real de business.html. Mercado Pago está SIMULADO (SDK y Brick falsos, sin cobros):
  * el servidor real cotiza el plan (permisos y precio del panel admin) y la aprobación se aplica con el mismo
- * P.aplicarPago que usa la tienda. Comprueba que el checkout es el común de Lurveta (UGPagos, sin PayPal ni UpCoins),
+ * P.aplicarPago que usa la tienda. Comprueba que el checkout es el común de Lurveta (UGPagos, sin PayPal ni Lurs),
  * que el monto lo fija el servidor y que la interfaz se actualiza sola al aprobarse.
  * Cuentas sintéticas. Uso: node test/real/checkout-business.js [carpeta-capturas]
  */
@@ -113,7 +113,7 @@ const CAPTURAS = process.argv[2] || '';
       const txt = await caja.innerText();
       C.prueba('checkout común de Lurveta (UGPagos) con resumen del plan y precio del servidor', /Lurveta Business · Equipo/.test(txt) && txt.includes(`US$${totalMP.toFixed(2)}`) && txt.includes(`Incluye US$${(totalMP - 20).toFixed(2)} de comisión de Mercado Pago`) && (await caja.locator('.ugp-card').count()) === 1, txt.slice(0, 300));
       C.prueba('monto del formulario de Mercado Pago = cotización del servidor (total × 4.000 COP)', await p.evaluate(() => window.__monto) === totalMP * 4000);
-      C.prueba('Business se paga solo con tarjeta: sin PayPal ni UpCoins', (await caja.locator('[data-ugp="paypal"]').count()) === 0 && (await caja.locator('[data-ugp="upcoins"]').count()) === 0);
+      C.prueba('Business se paga solo con tarjeta: sin PayPal ni Lurs', (await caja.locator('[data-ugp="paypal"]').count()) === 0 && (await caja.locator('[data-ugp="upcoins"]').count()) === 0);
       if (CAPTURAS) { fs.mkdirSync(CAPTURAS, { recursive: true }); await caja.scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(CAPTURAS, `business-checkout-${nombre}.png`) }); }
       await p.click('#mp-test-pagar');
       await p.locator('.ugp-fiesta').waitFor({ timeout: 10000 });

@@ -3,7 +3,7 @@
  *
  *   1. El enlace es lurveta.com/?ref=<tu usuario> (también sirven los códigos viejos de `referrals`).
  *   2. Al registrarse, la cuenta nueva queda con `referidoPor` y estado 'pendiente'.
- *   3. Cuando verifica su email, se paga UNA vez: UpCoins de regalo (no retirables) para
+ *   3. Cuando verifica su email, se paga UNA vez: Lurs de regalo (no retirables) para
  *      quien invitó y para el invitado. Montos y tope mensual se editan en Admin → Extras UC.
  *
  * Anti-abuso: no se paga si el invitado se registra desde la misma IP que quien lo invitó
@@ -60,9 +60,9 @@ async function alVerificar(Usuario, nuevo, { crearNotif, logger } = {}) {
             if (await Usuario.countDocuments({ referidoPor: inv.usuario, referidoEstado: 'pagado' }) >= 5)
                 await Usuario.updateOne({ usuario: inv.usuario, cosmeticos: { $ne: 'ins_embajador' } }, { $addToSet: { cosmeticos: 'ins_embajador' } });
             await tx(inv.usuario, pInv, `referido:${inv.usuario}:${nuevo}`);
-            crearNotif?.({ destinatario: inv.usuario, tipo: 'sistema', emisor: nuevo, itemTitle: 'Referidos', mensaje: `🎉 @${nuevo} se unió con tu invitación: ganaste ${pInv} UpCoins` });
+            crearNotif?.({ destinatario: inv.usuario, tipo: 'sistema', emisor: nuevo, itemTitle: 'Referidos', mensaje: `🎉 @${nuevo} se unió con tu invitación: ganaste ${pInv} Lurs` });
         }
-        if (pNuevo > 0) crearNotif?.({ destinatario: nuevo, tipo: 'sistema', emisor: 'Lurveta', itemTitle: 'Referidos', mensaje: `🎁 Bienvenido: por llegar invitado por @${r.referidoPor} recibiste ${pNuevo} UpCoins` });
+        if (pNuevo > 0) crearNotif?.({ destinatario: nuevo, tipo: 'sistema', emisor: 'Lurveta', itemTitle: 'Referidos', mensaje: `🎁 Bienvenido: por llegar invitado por @${r.referidoPor} recibiste ${pNuevo} Lurs` });
         logger?.info(`[referidos] @${nuevo} verificó (invitó @${r.referidoPor}) · invitador ${pagaInv ? '+' + pInv : 'sin pago'} · invitado +${pNuevo}`);
         return { invitador: r.referidoPor, pagaInv };
     } catch (e) { logger?.warn(`[referidos] ${e.message}`); return null; }

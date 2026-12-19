@@ -154,7 +154,7 @@
         <fieldset class="lvb-ops">
           <legend class="lvb-oculto">Experiencia</legend>
           <label class="lvb-op"><input type="radio" name="modo" value="personal">
-            <span><b>Cuenta personal</b><small>Explora, disfruta de la comunidad, aprende y gestiona tus UpCoins.</small></span></label>
+            <span><b>Cuenta personal</b><small>Explora, disfruta de la comunidad, aprende y gestiona tus Lurs.</small></span></label>
           <label class="lvb-op"><input type="radio" name="modo" value="business">
             <span><b>Cuenta profesional</b><small>Publicaciones, Blogs, directos, ingresos, proyectos, equipos y panel Business.</small></span></label>
         </fieldset>

@@ -1,9 +1,9 @@
 /**
- * Lurveta Business — pagos de planes con Mercado Pago (el mismo motor de Premium y UpCoins, rutas/tienda.js).
+ * Lurveta Business — pagos de planes con Mercado Pago (el mismo motor de Premium y Lurs, rutas/tienda.js).
  * MongoDB real en memoria (réplica: transacciones y cerco del espacio) y Mercado Pago SIMULADO (transporte propio):
  * ningún cobro real. Cubre compra, precio fijado por el servidor, permisos, webhooks duplicados y concurrentes,
  * pendientes, rechazos, renovación, cambio de plan, reembolsos y contracargos proporcionales, recuperación tras
- * cortes, vencimiento, Academy por Business y que Premium y UpCoins siguen igual.
+ * cortes, vencimiento, Academy por Business y que Premium y Lurs siguen igual.
  * Autónomo: `node test/businessPagos.test.js` (o `npm test`).
  */
 'use strict';
@@ -88,7 +88,7 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
         await P.Plan.create({ _id: 'equipo', nombre: 'Equipo', estado: 'activo', precio: { importe: 20, moneda: 'USD', periodo: 'mes' }, limites: { ...P.BASE.limites, miembros: 50 }, funciones });
         await P.Plan.create({ _id: 'empresa', nombre: 'Empresa', estado: 'activo', precio: { importe: 40, moneda: 'USD', periodo: 'mes' }, limites: { ...P.BASE.limites, miembros: 200 }, funciones });
         await P.Plan.create({ _id: 'gratis', nombre: 'Gratis', estado: 'activo', precio: { importe: null, periodo: 'mes' }, limites: P.BASE.limites, funciones: P.BASE.funciones });
-        await P.Plan.create({ _id: 'en-uc', nombre: 'En UC', estado: 'activo', precio: { importe: 500, moneda: 'UC', periodo: 'mes' }, limites: P.BASE.limites, funciones: P.BASE.funciones });
+        await P.Plan.create({ _id: 'en-uc', nombre: 'En Lurs', estado: 'activo', precio: { importe: 500, moneda: 'UC', periodo: 'mes' }, limites: P.BASE.limites, funciones: P.BASE.funciones });
 
         let n = 0;
         const cuenta = async pre => (await Usuario.create({ usuario: `${pre}${++n}`, email: `${pre}${n}@example.com` })).toObject();
@@ -117,7 +117,7 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
             assert.equal(llamadasPago.length, antes, 'no se llamó a Mercado Pago');
         });
 
-        await test('productos inválidos: plan en UC, gratuito, base, inexistente o espacio con formato falso → sin cobro', async () => {
+        await test('productos inválidos: plan en Lurs, gratuito, base, inexistente o espacio con formato falso → sin cobro', async () => {
             const antes = llamadasPago.length;
             for (const p of [`business:${w._id}:en-uc`, `business:${w._id}:gratis`, `business:${w._id}:base`, `business:${w._id}:noexiste`]) {
                 const r = await pagar(dueno.usuario, p);
@@ -127,7 +127,7 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
             assert.equal(llamadasPago.length, antes);
         });
 
-        await test('Business solo con tarjeta de Mercado Pago: UpCoins y PayPal lo rechazan', async () => {
+        await test('Business solo con tarjeta de Mercado Pago: Lurs y PayPal lo rechazan', async () => {
             const r = await pedir('/tienda/pagar', dueno.usuario, { producto, metodo: 'upcoins', clave: 'clave-uc-123' });
             assert.equal(r.status, 409); assert.match(r.d.error, /tarjeta/);
         });
@@ -422,7 +422,7 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
             assert.equal((await LiveTx.findOne({ ref: `mp:${id}` }).lean()).estado, 'revertida');
         });
 
-        await test('Premium y UpCoins siguen igual con el mismo motor', async () => {
+        await test('Premium y Lurs siguen igual con el mismo motor', async () => {
             const u = await cuenta('premium');
             let r = await pagar(u.usuario, 'plan:pase30');
             assert.equal(r.status, 200, JSON.stringify(r.d));

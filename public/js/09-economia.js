@@ -29,7 +29,7 @@ async function pfLoadEconomia() {
     const d = await res.json();
     if(d.success) {
       // Saldo — 4 decimales con animacion
-      // Todo en UpCoins: total gastable + desglose (retirables = ganados como creador)
+      // Todo en Lurs: total gastable + desglose (retirables = ganados como creador)
       const uc = d.upcoins || { total: (d.monedas || 0) + (d.saldo || 0) / 0.02, ganadas: (d.saldo || 0) / 0.02, compradas: d.monedas || 0, retenidas: (d.saldoRetenido || 0) / 0.02 };
       const saldoEl = document.getElementById('pf-saldo-display');
       const prevSaldo = parseFloat(saldoEl.dataset.val || '0');
@@ -137,7 +137,7 @@ function ecoUpdateDashboard(d) {
 
   // ── RPM (revenue per download) ──
   const rpmEl = document.getElementById('eco-kpi-rpm');
-  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 3 }) + ' UC' : '0 UC';   // UpCoins ganados por apertura (promedio histórico)
+  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 3 }) + ' Lurs' : '0 Lurs';   // Lurs ganados por apertura (promedio histórico)
 
   // ── Content subtitle ──
   const ctEl = document.getElementById('eco-kpi-content-total');
@@ -227,7 +227,7 @@ function ecoDrawChart(totalDl, periodDays) {
     const x = X(sel), y = Y(counts[sel]), s = serie[sel] || {};
     ctx.strokeStyle = T.ok; ctx.globalAlpha = .35; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ch); ctx.stroke(); ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fillStyle = T.fondo; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = T.ok; ctx.stroke();
-    const l1 = fecha(sel), l2 = `${pfFmt(s.d || 0)} aperturas`, l3 = `${pfFmt(s.v || 0)} vistas · ${((s.g || 0) / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 1 })} UC`;
+    const l1 = fecha(sel), l2 = `${pfFmt(s.d || 0)} aperturas`, l3 = `${pfFmt(s.v || 0)} vistas · ${((s.g || 0) / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 1 })} Lurs`;
     ctx.font = '600 11.5px Inter, system-ui, sans-serif';
     const bw = Math.max(...[l1, l2, l3].map(t => ctx.measureText(t).width)) + 22, bh = 60, bx = Math.min(W - padR - bw, Math.max(padL, x - bw / 2)), by = Math.max(2, y - bh - 14);
     ctx.fillStyle = T.claro ? 'rgba(18,21,26,.92)' : 'rgba(238,245,243,.96)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 10) : ctx.rect(bx, by, bw, bh); ctx.fill();
@@ -338,11 +338,11 @@ function ecoRenderGoals(saldo, totalDl, totalContent, elegibles) {
   if (!el) return;
   const uc = v => Math.floor(v / 0.02).toLocaleString('es-CO');
   const goals = [
-    { ic: 'sparkles-outline', label: 'Primer UpCoin ganado', target: 0.02, curr: saldo, fmt: v => uc(v) + ' UC' },
+    { ic: 'sparkles-outline', label: 'Primer Lur ganado', target: 0.02, curr: saldo, fmt: v => uc(v) + ' Lurs' },
     { ic: 'eye-outline', label: '50 aperturas de descarga', target: 50, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'albums-outline', label: '5 publicaciones', target: 5, curr: totalContent, fmt: v => v },
     { ic: 'trending-up-outline', label: '100 aperturas de descarga', target: 100, curr: totalDl, fmt: v => pfFmt(v) },
-    { ic: 'cash-outline', label: 'Retiro disponible (500 UC)', target: 10, curr: saldo, fmt: v => uc(v) + ' UC' },
+    { ic: 'cash-outline', label: 'Retiro disponible (500 Lurs)', target: 10, curr: saldo, fmt: v => uc(v) + ' Lurs' },
     { ic: 'layers-outline', label: '10 publicaciones', target: 10, curr: totalContent, fmt: v => v },
     { ic: 'star-outline', label: '500 aperturas de descarga', target: 500, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'flame-outline', label: '1.000 aperturas de descarga', target: 1000, curr: totalDl, fmt: v => pfFmt(v) },
@@ -458,7 +458,7 @@ async function pfSolicitarPago() {
   const ok = await customConfirm({
     icon: '💸',
     title: 'Solicitar pago',
-    msg: '¿Confirmas que deseas retirar tus UpCoins ganados? Te pagamos su valor en dinero al método de cobro que configuraste, normalmente en 24-72 h hábiles.',
+    msg: '¿Confirmas que deseas retirar tus Lurs ganados? Te pagamos su valor en dinero al método de cobro que configuraste, normalmente en 24-72 h hábiles.',
     okText: 'Solicitar',
     okDanger: false
   });

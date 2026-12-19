@@ -25,13 +25,16 @@ const memoria = require('../modulos/nexus/memoria');
 const { CATEGORIAS, VISIBLE } = require('../modulos/nexus/herramientas');
 const filtrosNexus = require('../modulos/nexus/filtros');
 const compat = require('../modulos/nexus/compatibilidad');
+const Tarifa = require('../modulos/nexus/tarifa');
 
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 
 // ── Cuota de Nexa ───────────────────────────────────────────────────────
 // Gratis: IA_GRATIS_DIA mensajes al día con el modelo rápido. Después, créditos
-// comprados con UpCoins. Premium: Derechos.NEXA_PREMIUM (50 cada 3 horas y 700 por semana, con el
+// comprados con Lurs. Premium: Derechos.NEXA_PREMIUM (50 cada 3 horas y 700 por semana, con el
 // modelo más potente), contados en `limites` y compartidos por el chat y el tutor de Academy.
+// Sin cupo (y sin créditos de mensajes comprados antes), quien lo activa sigue con Lurs: cada respuesta cuesta
+// según los tokens que usó (modulos/nexus/tarifa.js). Se activa una vez (POST /nexus/lurs) y vale para el chat y el tutor.
 const IA_GRATIS = Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10);
 const Limites = require('../modulos/limites');
 const REGLAS_PREMIUM = Derechos.NEXA_PREMIUM.map(v => [v.ms, v.max, v.desfase]);
@@ -55,15 +58,17 @@ function limitador(porMinuto, porDia) {
 
 function registrar(app, deps) {
     const { verificarToken, usuarioOpcional, Juego, Usuario, logger } = deps;
+    const LiveTx = () => deps.LiveTx || Usuario.db.models.LiveTx;
     const limUsuario = limitador(12, 1000), limEvento = limitador(60, 3000);
     const { PAQUETES_IA } = require('./tienda');
     llm.usarLogger(logger);   // fallos del proveedor: tipo, modelo y código (sin conversaciones ni claves)
 
     async function cuota(usuario) {
-        const u = await Usuario.findOne({ usuario }).select('planHasta iaUso iaCreditos').lean();
+        const u = await Usuario.findOne({ usuario }).select('planHasta iaUso iaCreditos iaPagoLurs iaLursAcum monedas saldo solicitudPagoPendiente').lean();
         const premium = Derechos.premium(u);
         const usados = u?.iaUso?.dia === hoy() ? (u.iaUso.usados || 0) : 0;
-        const c = { premium, gratisDia: IA_GRATIS, usadosHoy: usados, restantesHoy: premium ? null : Math.max(0, IA_GRATIS - usados), creditos: u?.iaCreditos || 0, paquetes: PAQUETES_IA };
+        const c = { premium, gratisDia: IA_GRATIS, usadosHoy: usados, restantesHoy: premium ? null : Math.max(0, IA_GRATIS - usados), creditos: u?.iaCreditos || 0, paquetes: PAQUETES_IA,
+            lurs: { activo: !!u?.iaPagoLurs, disponibles: Math.max(0, Math.floor(Tarifa.disponible(u || {}))), ...Tarifa.publico() } };
         if (premium) {
             const est = await Limites.consultar(clavePremium(usuario), REGLAS_PREMIUM);
             c.premiumLimites = est.map((e, i) => ({ id: Derechos.NEXA_PREMIUM[i].id, nombre: Derechos.NEXA_PREMIUM[i].nombre, ...e }));
@@ -75,14 +80,24 @@ function registrar(app, deps) {
     function aviso(c) {
         if (c?.premium) {
             const lleno = (c.premiumLimites || []).filter(l => l.quedan <= 0).sort((a, b) => b.reinicio - a.reinicio)[0];
-            return `Llegaste a tu límite de Nexa Premium: ${Derechos.nexaPremiumTexto()}.${lleno ? ` Se reinicia el ${fechaCo(lleno.reinicio)} (hora de Colombia).` : ''}${c.creditos ? '' : ' Mientras tanto puedes usar créditos de Nexa con UpCoins.'}`;
+            return `Llegaste a tu límite de Nexa Premium: ${Derechos.nexaPremiumTexto()}.${lleno ? ` Se reinicia el ${fechaCo(lleno.reinicio)} (hora de Colombia).` : ''}${c.creditos ? '' : ` Mientras tanto puedes seguir con Lurs: ${conLurs()}.`}`;
         }
-        return `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Desbloquea más con UpCoins o hazte Premium: ${Derechos.nexaPremiumTexto()}.`;
+        return `Usaste tus ${IA_GRATIS} mensajes gratis de hoy. Puedes seguir con Lurs (${conLurs()}) o hacerte Premium: ${Derechos.nexaPremiumTexto()}.`;
+    }
+    // «cada respuesta cuesta según su largo; una normal, unos 1,5 Lurs» (mensaje típico: ~6.500 tokens de entrada y ~500 de salida)
+    function conLurs() {
+        const t = Tarifa.publico(), tipico = Tarifa.costo({ entrada: 6500, salida: 500 });
+        return `cada respuesta cuesta según los tokens que use (${t.lursMillonEntrada} Lurs por millón de entrada y ${t.lursMillonSalida} por millón de salida); una normal, unos ${tipico.toLocaleString('es-CO', { maximumFractionDigits: 1 })} Lurs`;
+    }
+    function sinLurs(c) {
+        const min = c?.lurs?.minimo ?? 1;
+        return `No tienes Lurs suficientes para seguir con Nexa: necesitas al menos ${min.toLocaleString('es-CO')} Lur${min === 1 ? '' : 's'} disponible${min === 1 ? '' : 's'}. Recarga Lurs o hazte Premium: ${Derechos.nexaPremiumTexto()}.`;
     }
     // Reserva y cobro en una sola escritura. Una caída deja la reserva recuperable.
     async function reembolsar(usuario, reserva) {
         if (!reserva) return;
         if (reserva.via === 'premium') return Limites.devolver(clavePremium(usuario), REGLAS_PREMIUM);
+        if (reserva.via === 'lurs') return;   // con Lurs no se cobra nada antes de la respuesta
         const filtro = { usuario, 'iaReservas.id': reserva.id };
         const cambio = {
             iaReservas: { $filter: { input: { $ifNull: ['$iaReservas', []] }, as: 'r', cond: { $ne: ['$$r.id', reserva.id] } } },
@@ -107,10 +122,18 @@ function registrar(app, deps) {
         if (await Usuario.findOneAndUpdate({ usuario, 'iaUso.dia': dia, 'iaUso.usados': { $lt: IA_GRATIS } }, { $inc: { 'iaUso.usados': 1 }, $push: { iaReservas: gratis } }).select('_id').lean()) return gratis;
         const credito = { id, dia, fecha, via: 'credito' };
         if (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 }, $push: { iaReservas: credito } }).select('_id').lean()) return credito;
-        return null;
+        return conLursSiAlcanza(usuario, c);
     }
-    async function confirmar(usuario, reserva) {
+    // Sin cupo ni créditos: con Lurs, si los activó y le alcanza el mínimo (lo que debe de respuestas anteriores ya está restado)
+    async function conLursSiAlcanza(usuario, c) {
+        if (!c.lurs?.activo) return null;
+        const u = await Usuario.findOne({ usuario, listaNegraAdmin: { $ne: true } }).select('monedas saldo solicitudPagoPendiente iaLursAcum').lean();
+        return u && Tarifa.disponible(u) >= Math.max(c.lurs.minimo, 1e-4) ? { via: 'lurs' } : null;
+    }
+    /** Cierra la reserva. Con Lurs cobra los tokens de la respuesta (`uso`): → { costo, cobrados, pendiente } o undefined. */
+    async function confirmar(usuario, reserva, uso) {
         if (reserva.via === 'premium') return;
+        if (reserva.via === 'lurs') return Tarifa.cobrarUso({ Usuario, LiveTx: LiveTx(), usuario, uso, logger }).catch(e => { logger.error(`[nexus/lurs] cobro de @${usuario}: ${e.message}`); return null; });
         const r = await Usuario.updateOne({ usuario, 'iaReservas.id': reserva.id }, { $pull: { iaReservas: { id: reserva.id } } });
         if (!r.matchedCount) throw new Error('Reserva de Nexa no vigente');
     }
@@ -118,6 +141,22 @@ function registrar(app, deps) {
     app.get('/nexus/cuota', verificarToken, async (req, res) => {
         try { await recuperar(req.usuario); res.json({ ok: true, ...(await cuota(req.usuario)) }); }
         catch (e) { res.status(500).json({ ok: false, error: 'No se pudo leer tu cuota' }); }
+    });
+
+    // 402 sin cupo: si ya activó Lurs y no le alcanzan, se le dice claro (IA_SIN_LURS); si no, se le ofrece activarlos
+    async function sinCupo(usuario) {
+        const c = await cuota(usuario);
+        if (c.lurs?.activo) return { ok: false, code: 'IA_SIN_LURS', error: sinLurs(c), cuota: c };
+        return { ok: false, code: 'IA_LIMITE', error: aviso(c), cuota: c, puedeLurs: true };
+    }
+
+    // Activar o pausar «seguir con Lurs» (vale para el chat y para el tutor de Academy)
+    app.post('/nexus/lurs', verificarToken, async (req, res) => {
+        try {
+            const activo = req.body?.activo === true;
+            await Usuario.updateOne({ usuario: req.usuario }, activo ? { $set: { iaPagoLurs: true } } : { $unset: { iaPagoLurs: 1 } }, { strict: false });
+            res.json({ ok: true, activo, cuota: await cuota(req.usuario) });
+        } catch (e) { logger.error('[nexus/lurs] ' + e.message); res.status(500).json({ ok: false, error: 'No se pudo cambiar. Reintenta.' }); }
     });
 
     app.get('/nexus/status', (req, res) => {
@@ -135,7 +174,7 @@ function registrar(app, deps) {
         if (lim) return res.status(429).json({ ok: false, error: lim });
         let reserva;
         try { reserva = await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
-        if (!reserva) return res.status(402).json({ ok: false, code: 'IA_LIMITE', ...await cuota(usuario).then(c => ({ error: aviso(c), cuota: c })) });
+        if (!reserva) return res.status(402).json(await sinCupo(usuario));
 
         // Contexto de la pantalla (validado; el título del item se lee de la BD)
         const c = req.body?.contexto || {};
@@ -154,9 +193,9 @@ function registrar(app, deps) {
             const [historial, gustos] = await Promise.all([memoria.historial(usuario).catch(() => []), memoria.gustos(usuario).catch(() => null)]);
 
             const r = await cerebro.responder({ mensaje, historial, usuario, contexto, gustos, premium: reserva.via === 'premium' }, deps);
-            await confirmar(usuario, reserva);
+            const cobro = await confirmar(usuario, reserva, r.uso);
             memoria.guardarTurno(usuario, mensaje, r).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
-            res.json({ ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, cuota: await cuota(usuario).catch(() => null) });
+            res.json({ ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) });
         } catch (e) {
             try { await reembolsar(usuario, reserva); } catch (error) { logger.error(`[nexus/reembolso] @${usuario} ${reserva.via}: ${error.message}`); }
             logger.error(`[nexus/chat] ${e.message}`);
@@ -252,7 +291,7 @@ function registrar(app, deps) {
         finally { recuperando = false; }
     }
     setInterval(recuperarReservas, 5 * 60e3).unref();
-    return { cuota, consumir, confirmar, reembolsar, aviso: async usuario => aviso(await cuota(usuario)) };
+    return { cuota, consumir, confirmar, reembolsar, aviso: async usuario => (await sinCupo(usuario)).error, sinCupo };
 }
 
 module.exports = { registrar, limitador };

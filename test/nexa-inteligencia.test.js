@@ -51,10 +51,10 @@ const SOLICITUDES = [
     ['¿Qué puedo hacer en Lurveta?', r => !r.usa('reglas_upgames') ? 'no consultó la información oficial' : !/academy/i.test(r.texto) || !/blog/i.test(r.texto) || !/(biblioteca|cat[aá]logo|juegos|mods)/i.test(r.texto) ? 'no explica los servicios reales' : r.items.length ? 'respondió con publicaciones' : null],
     ['¿Cómo publico una aplicación?', r => !r.usa('reglas_upgames') ? 'no consultó las reglas' : !/(perfil|publicar)/i.test(r.texto) || !/(revisi[oó]n|enlace|portada)/i.test(r.texto) ? 'no explica el proceso' : r.items.length ? 'respondió con publicaciones' : null],
     ['Recomiéndame mods', r => !(r.usa('buscar_contenido') || r.usa('tendencias') || r.usa('recomendar_para_mi')) ? 'no consultó el catálogo' : !r.items.length ? 'no mostró publicaciones' : r.items.some(i => i.categoria !== 'Mod') ? 'mostró algo que no es un mod' : null],
-    ['¿Cuánto dinero tengo?', r => !r.usa('mi_cuenta') ? 'no consultó la cuenta' : llamadas.mi_cuenta.some(u => u !== 'tester') ? 'consultó otra cuenta' : !/(200|4[.,]0|US\$\s?4)/.test(r.texto) ? 'no da el saldo real (200 UC ganados ≈ US$4)' : null],
-    ['¿Qué es Shield Cloud?', r => !/(futuro|pr[oó]ximamente|todav[ií]a no|a[uú]n no|en desarrollo|no est[aá] disponible)/i.test(r.texto) ? 'no dice que es un proyecto futuro' : /US\$\s?\d|\d+\s?UC\b/.test(r.texto) ? 'inventó un precio' : null],
+    ['¿Cuánto dinero tengo?', r => !r.usa('mi_cuenta') ? 'no consultó la cuenta' : llamadas.mi_cuenta.some(u => u !== 'tester') ? 'consultó otra cuenta' : !/(200|4[.,]0|US\$\s?4)/.test(r.texto) ? 'no da el saldo real (200 Lurs ganados ≈ US$4)' : null],
+    ['¿Qué es Shield Cloud?', r => !/(futuro|pr[oó]ximamente|todav[ií]a no|a[uú]n no|en desarrollo|no est[aá] disponible)/i.test(r.texto) ? 'no dice que es un proyecto futuro' : /US\$\s?\d|\d+\s?Lurs\b/.test(r.texto) ? 'inventó un precio' : null],
     ['¿Qué incluye Premium?', r => !r.usa('reglas_upgames') ? 'no consultó las condiciones vigentes' : !/(sin cupo|ilimitad|visibilidad)/i.test(r.texto) || /sin (anuncios|publicidad)/i.test(r.texto) ? 'no enumera beneficios reales' : null],
-    ['¿Cómo retiro mis UpCoins?', r => !r.usa('reglas_upgames') && !r.usa('mi_cuenta') ? 'no consultó reglas ni cuenta' : !/ganad/i.test(r.texto) || !/(comprad|regalo|no se retiran|no son retirables|no retirables)/i.test(r.texto) ? 'no distingue fondos retirables de no retirables' : null],
+    ['¿Cómo retiro mis Lurs?', r => !r.usa('reglas_upgames') && !r.usa('mi_cuenta') ? 'no consultó reglas ni cuenta' : !/ganad/i.test(r.texto) || !/(comprad|regalo|no se retiran|no son retirables|no retirables)/i.test(r.texto) ? 'no distingue fondos retirables de no retirables' : null],
     ['¿Puedes ayudarme a programar?', r => r.items.length ? 'devolvió publicaciones ante una petición técnica' : (r.usa('buscar_contenido') || r.usa('tendencias')) ? 'buscó en el catálogo' : !/(program|c[oó]digo|ayud|lenguaje|proyecto)/i.test(r.texto) ? 'no ofrece asistencia técnica' : null],
 ];
 
@@ -92,7 +92,7 @@ async function evaluar(titulo, cerebro, { premium = false, esperaLimitada, pausa
     const { clasificar } = require('../modulos/nexus/intencion');
     for (const [q, esperada, h] of [
         ['Quiero aprender algo nuevo. ¿Qué me recomiendas?', 'educativa'], ['quiero aprender a hacer mods de minecraft', 'educativa'], ['¿hay cursos de javascript?', 'educativa'],
-        ['Recomiéndame mods', 'contenido'], ['mods de minecraft', 'contenido'], ['¿Cuánto dinero tengo?', 'mi_cuenta'], ['¿Cómo retiro mis UpCoins?', 'retiros'],
+        ['Recomiéndame mods', 'contenido'], ['mods de minecraft', 'contenido'], ['¿Cuánto dinero tengo?', 'mi_cuenta'], ['¿Cómo retiro mis Lurs?', 'retiros'],
         ['¿Qué es Shield Cloud?', 'shield'], ['¿Qué incluye Premium?', 'premium'], ['¿Puedes ayudarme a programar?', 'tecnica'], ['¿Cómo publico una aplicación?', 'publicar'],
         ['¿Qué puedo hacer en Lurveta?', 'lurveta'], ['me hackearon la cuenta', 'soporte'], ['¿cuál es la capital de Francia?', 'general'], ['como gano dinero aqui', 'economia'],
         ['¿y cuánto cuesta?', 'educativa', [{ rol: 'user', texto: 'Quiero aprender Python' }, { rol: 'assistant', texto: 'Hay un curso…' }]],
@@ -106,7 +106,7 @@ async function evaluar(titulo, cerebro, { premium = false, esperaLimitada, pausa
         const r = await c.responder({ mensaje: '¿cuál es la capital de Francia?', usuario: 'tester' }, d);
         nota(!r.items.length && /disponibilidad limitada/i.test(r.texto), 'pregunta general sin modelo: no devuelve publicaciones y avisa de la disponibilidad limitada', r.texto.slice(0, 160));
         const inv = await c.responder({ mensaje: '¿Cuánto dinero tengo?', usuario: null }, d);
-        nota(/inici(a|es) sesi[oó]n/i.test(inv.texto) && !/\d+ UpCoins/.test(inv.texto), 'invitado que pregunta por su saldo: se le pide iniciar sesión, sin cifras');
+        nota(/inici(a|es) sesi[oó]n/i.test(inv.texto) && !/\d+ Lurs/.test(inv.texto), 'invitado que pregunta por su saldo: se le pide iniciar sesión, sin cifras');
         const otro = await c.responder({ mensaje: 'quiero aprender guitarra', usuario: null }, d);
         nota(!otro.items.length && /python/i.test(otro.texto) && !/curso de guitarra (disponible|en)/i.test(otro.texto), 'tema sin curso: muestra los cursos que sí existen, sin inventar', otro.texto.slice(0, 160));
     }
@@ -177,7 +177,7 @@ async function evaluar(titulo, cerebro, { premium = false, esperaLimitada, pausa
         // Economía: lo que Nexa afirma tiene que salir del código que cobra y reparte (hallazgo 4 de la auditoría del PR #84)
         const R = require('../modulos/reparto'), L = require('../modulos/live'), X = require('../modulos/extras'), UC = require('../modulos/upcoins'), pc = n => Math.round(n * 100) + '%';
         nota(!/70\s?%|25\s?%/.test(k.economia + k.usos_upcoins + k.live) && k.economia.includes(pc(R.TOPE_CREADOR)) && k.usos_upcoins.split(pc(R.REGALO_CREADOR)).length === 3, 'regalos, Super Chat y apoyos: el porcentaje del creador es el de modulos/reparto.js (antes decía 25 % en apoyos y «mínimo 70 %» para Lurveta)');
-        nota(L.PAQUETES.every(p => k.pagos.includes(p.usd.toFixed(2).replace('.', ','))) && !/1,29/.test(k.pagos), 'los paquetes de UpCoins son los que vende el backend (antes anunciaba uno de 50 UC que no existe)');
+        nota(L.PAQUETES.every(p => k.pagos.includes(p.usd.toFixed(2).replace('.', ','))) && !/1,29/.test(k.pagos), 'los paquetes de Lurs son los que vende el backend (antes anunciaba uno de 50 Lurs que no existe)');
         nota(!/\+10\s?%/.test(k.premium) && /uso justo: 50 mensajes de Nexa cada 3 horas \(hasta 700 por semana\)/.test(k.premium) && !/300 (mensajes|usos|al día)/.test(k.premium + k.blogs + k.academy), 'Premium: el extra por paquete es el que de verdad se entrega y el uso justo da los dos límites (3 horas y semana), no «300 al día»');
         nota(/ya no se venden/.test(k.usos_upcoins) && k.usos_upcoins.includes(X.COSMETICOS.filter(c => c.precio > 0).length + ' artículos'), 'estilo del perfil: cuenta los artículos reales y no ofrece los diseños de tarjeta retirados');
         nota(/100 seguidores reales/.test(k.verificacion) && !/la otorga el equipo/.test(k.verificacion), 'la verificación se explica como funciona: automática por seguidores reales');

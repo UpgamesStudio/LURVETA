@@ -5,7 +5,7 @@
    2. ¿Cómo se llamará…?            → nombre, descripción, imágenes/videos
    3. Agrega el enlace              → enlace (+ detalles y guía, opcional)
    4. Revisa y publica              → Nexa revisa; aviso si el nombre es de un
-                                      juego comercial (no gana UpCoins mientras se
+                                      juego comercial (no gana Lurs mientras se
                                       verifica); declaración solo en Juegos.
    Los campos y la lógica de publicar siguen en script.js (mismos ids).
 ═══════════════════════════════════════════════════════════════ */
@@ -91,7 +91,7 @@
         const d = await (await fetch(`${API}/publicar/sospecha?titulo=${encodeURIComponent(t)}&categoria=${encodeURIComponent(val('pf-addCategory'))}`)).json();
         if (n !== seq) return;
         box.hidden = !d?.sospecha;
-        if (d?.sospecha) box.innerHTML = `<ion-icon name="alert-circle"></ion-icon><span><b>Nombre de un juego comercial.</b> ${String(d.mensaje).replace(/[<>&]/g, '')} Mientras se verifica no ganarás UpCoins.</span>`;
+        if (d?.sospecha) box.innerHTML = `<ion-icon name="alert-circle"></ion-icon><span><b>Nombre de un juego comercial.</b> ${String(d.mensaje).replace(/[<>&]/g, '')} Mientras se verifica no ganarás Lurs.</span>`;
       } catch (_) {}
     }, 600);
   }

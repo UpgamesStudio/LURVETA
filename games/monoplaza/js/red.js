@@ -1,4 +1,4 @@
-// Conexión con Lurveta: cuenta, garaje (mejoras y cosméticos con UpCoins) y multijugador.
+// Conexión con Lurveta: cuenta, garaje (mejoras y cosméticos con Lurs) y multijugador.
 
 import { io } from '../lib/socket.io.esm.min.js';
 
@@ -48,7 +48,7 @@ export const cuenta = {
   perfil: () => api('/apexgp/perfil'),
   comprar: (id) => api('/apexgp/comprar', { method: 'POST', body: { id, clave: clave() } }),
   equipar: (equipado) => api('/apexgp/equipar', { method: 'PUT', body: { equipado } }),
-  // campeonato: premios de 15/10/5 UpCoins no retirables validados por el servidor
+  // campeonato: premios de 15/10/5 Lurs no retirables validados por el servidor
   fichaCarrera: (d) => api('/apexgp/campeonato/carrera', { method: 'POST', body: d }),
   resultadoCarrera: (d) => api('/apexgp/campeonato/resultado', { method: 'POST', body: d }),
   // contrarreloj: ranking con fantasma

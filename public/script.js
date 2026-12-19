@@ -100,17 +100,17 @@ function ugPedirSesion(accion = 'interactuar') {
   return false;
 }
 window.ugPedirSesion = ugPedirSesion;
-// ── Contador de UpCoins en la cabecera (comprados + ganados; toca para recargar) ──
+// ── Contador de Lurs en la cabecera (comprados + ganados; toca para recargar) ──
 function ugContadorUC(total) {
   if (!ugSesion()) return;
   const acc = document.querySelector('.hdr-actions'); if (!acc) return;
   let b = document.getElementById('hdr-uc');
   if (!b) {
-    b = document.createElement('button'); b.id = 'hdr-uc'; b.className = 'hdr-uc'; b.type = 'button'; b.title = 'Tus UpCoins'; b.setAttribute('aria-label', 'Tus UpCoins');
+    b = document.createElement('button'); b.id = 'hdr-uc'; b.className = 'hdr-uc'; b.type = 'button'; b.title = 'Tus Lurs'; b.setAttribute('aria-label', 'Tus Lurs');
     b.onclick = () => { switchTab('economia'); setTimeout(() => { document.getElementById('eco-tienda')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); ecoAbrirTienda(); }, 350); };
     acc.insertBefore(b, acc.firstChild);
   }
-  const pintar = t => { const n = Math.floor(t || 0); b.innerHTML = `<span class="hdr-uc-coin" aria-hidden="true"></span><span class="hdr-uc-txt"><b>${n >= 1e5 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : n.toLocaleString('es-CO')}</b><small>UpCoins</small></span>`; };
+  const pintar = t => { const n = Math.floor(t || 0); b.innerHTML = `<span class="hdr-uc-coin" aria-hidden="true"></span><span class="hdr-uc-txt"><b>${n >= 1e5 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : n.toLocaleString('es-CO')}</b><small>Lurs</small></span>`; };
   if (!b.firstChild) pintar(0);   // mientras llega el saldo, la píldora no queda vacía
   if (typeof total === 'number') return pintar(total);
   fetch(`${API_URL}/monedas/saldo`, { headers: { Authorization: `Bearer ${LS.get('token')}` } }).then(r => r.ok ? r.json() : null).then(d => d?.success && pintar(d.upcoins?.total ?? d.monedas)).catch(() => {});
@@ -1441,7 +1441,7 @@ function openDetail(item) {
   // Autor (foto, marco, fondo, insignias): información esencial de la ficha. Con sus datos ya en caché (se piden al tocar
   // la tarjeta) queda pintado antes de mostrarla y no desplaza nada después
   const autorPintado = !!window.UGX?.pintarAutor; autorPintado && window.UGX.pintarAutor(item);
-  ugTrasApertura(item, () => window.UGX?.alAbrirDetalle(item, autorPintado));   // botón "Apoyar" (usos extra de los UpCoins)
+  ugTrasApertura(item, () => window.UGX?.alAbrirDetalle(item, autorPintado));   // botón "Apoyar" (usos extra de los Lurs)
   ugTrasApertura(item, () => window.UGR?.resenas(item));          // reseñas con estrellas + colecciones donde aparece
   ugTrasApertura(item, () => window.dispatchEvent(new CustomEvent('ug:detalle', { detail: item._id })));   // guía, compatibilidad, métricas
 
@@ -2173,7 +2173,7 @@ async function renderEconomia() {
       <div class="empty-state" style="padding:40px 20px">
         <ion-icon name="person-circle-outline"></ion-icon>
         <h3>Inicia sesión</h3>
-        <p>Con una cuenta publicas tus creaciones, recibes regalos en tus lives y apoyos de la comunidad en UpCoins (la moneda de Lurveta), y puedes hacerte Premium: 50 mensajes de Nexa cada 3 horas (hasta 700 por semana) y más visibilidad. Descargar es gratis y sin anuncios, con o sin cuenta.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
+        <p>Con una cuenta publicas tus creaciones, recibes regalos en tus lives y apoyos de la comunidad en Lurs (la moneda de Lurveta), y puedes hacerte Premium: 50 mensajes de Nexa cada 3 horas (hasta 700 por semana) y más visibilidad. Descargar es gratis y sin anuncios, con o sin cuenta.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
       </div>`;
     return;
   }
@@ -3229,9 +3229,9 @@ async function pfSubirJuego() {
       LS.set('ultima_publicacion', Date.now().toString());
       window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'publicar' }));
       if (dataPub.sospecha) {
-        // Nombre de un juego comercial que no parece un mod: publicada, sin UpCoins hasta revisar
+        // Nombre de un juego comercial que no parece un mod: publicada, sin Lurs hasta revisar
         customConfirm({ icon: '🔎', title: 'Publicada · en verificación', okText: 'Entendido', cancelText: '',
-          msg: `"${titulo}" coincide con el juego comercial ${dataPub.sospecha.juego}.\n\nYa está publicada y visible, pero no generará UpCoins mientras el equipo verifica que no sea el juego completo.\n\nSi es un mod, parche o configuración, edita el título para indicarlo.` });
+          msg: `"${titulo}" coincide con el juego comercial ${dataPub.sospecha.juego}.\n\nYa está publicada y visible, pero no generará Lurs mientras el equipo verifica que no sea el juego completo.\n\nSi es un mod, parche o configuración, edita el título para indicarlo.` });
       } else toast('✅ Publicado. Aparecerá como "En revisión" hasta verificar el enlace.');
       const decl = document.getElementById('pf-declara'); if (decl) decl.checked = false;
       window.UGPublicar?.reiniciar();
@@ -3399,11 +3399,11 @@ function pfOpenPostSheet(i) {
         ${mentorHTML}
         <button type="button" class="pf2-btn pf2-btn-nexus" onclick="pfClosePostSheet();nexusPreguntar(${ugEsc(JSON.stringify(`¿Cómo puedo mejorar mi publicación "${item.title}" para conseguir más descargas?`))})"><span class="pf2-nexus-ic">✦</span> Pedir consejo a Nexa</button>
         ${isPending ? `<div class="pf2-destacar" id="pf2-prioridad">${item.prioridadDesde
-          ? `<span>⚡ <b>Revisión prioritaria activa</b>: va primera en la fila${item.prioridadReembolso ? ' (te devolvimos los UpCoins por la espera)' : ''}</span>`
-          : `<span>⚡ <b>Revisión prioritaria</b>: pasa al frente de la fila por 🪙 <b data-ugx-precio="prioridad">30</b> UC. Si no se revisa en 24 h, te devolvemos los UpCoins.</span><button type="button" class="pf2-btn" onclick="UGX.prioridad('${item._id}', this)">Priorizar</button>`}</div>` : ''}
+          ? `<span>⚡ <b>Revisión prioritaria activa</b>: va primera en la fila${item.prioridadReembolso ? ' (te devolvimos los Lurs por la espera)' : ''}</span>`
+          : `<span>⚡ <b>Revisión prioritaria</b>: pasa al frente de la fila por 🪙 <b data-ugx-precio="prioridad">30</b> UC. Si no se revisa en 24 h, te devolvemos los Lurs.</span><button type="button" class="pf2-btn" onclick="UGX.prioridad('${item._id}', this)">Priorizar</button>`}</div>` : ''}
         ${!isPending && !isRejected ? `<div class="pf2-destacar" id="pf2-destacar">${item.destacadoHasta && new Date(item.destacadoHasta) > new Date()
           ? `<span>🚀 Promocionada${item.promoUCDia && window.UGRank ? ` (pesa ${Math.round(window.UGRank.pesoDeUCDia(item.promoUCDia) * 100)} %)` : ''} hasta el ${new Date(item.destacadoHasta).toLocaleString('es-CO')}</span><button type="button" class="pf2-btn" onclick="pfDestacar('${item._id}')">Extender</button>`
-          : `<span>🚀 <b>Promociónala</b>: elige días y nivel desde 🪙 50 UC</span><button type="button" class="pf2-btn" onclick="pfDestacar('${item._id}')">Promocionar</button>`}</div><div id="pf2-destacar-pago"></div>` : ''}
+          : `<span>🚀 <b>Promociónala</b>: elige días y nivel desde 🪙 50 Lurs</span><button type="button" class="pf2-btn" onclick="pfDestacar('${item._id}')">Promocionar</button>`}</div><div id="pf2-destacar-pago"></div>` : ''}
         <div class="pf2-sheet-actions">
           ${!isPending && !isRejected ? `<button type="button" class="pf2-btn pf2-btn-primary" onclick="pfVerPublicacion(${i})"><ion-icon name="open-outline"></ion-icon> Ver publicación</button>` : ''}
           <button type="button" class="pf2-btn" onclick="pfClosePostSheet();${isVideo ? `pfOpenEditVideoModal('${item._id}')` : `pfOpenEditModal('${item._id}')`}"><ion-icon name="create-outline"></ion-icon> Editar</button>
@@ -3414,9 +3414,9 @@ function pfOpenPostSheet(i) {
   ov.classList.add('show');
   document.body.style.overflow = 'hidden';
 }
-// Destacar una publicación propia con UpCoins (sale arriba marcada como "Promocionado")
-// Promocionar con UpCoins: el creador elige los días y cuánto invertir (niveles rápidos o una
-// cantidad libre). Más UpCoins por día = más peso en el feed de Nexa (30 % → hasta 85 %), con
+// Destacar una publicación propia con Lurs (sale arriba marcada como "Promocionado")
+// Promocionar con Lurs: el creador elige los días y cuánto invertir (niveles rápidos o una
+// cantidad libre). Más Lurs por día = más peso en el feed de Nexa (30 % → hasta 85 %), con
 // toda su fuerza para quienes les gusta ese tipo de contenido (public/upgames-ranking.js).
 async function pfDestacar(id) {
   const caja = document.getElementById('pf2-destacar-pago'); if (!caja) return;
@@ -3435,11 +3435,11 @@ async function pfDestacar(id) {
       <div class="ugx-promo-chips">${R.PROMO_DIAS.map(d => `<button type="button" class="${d === dias ? 'on' : ''}" data-dias="${d}">${d} día${d > 1 ? 's' : ''}</button>`).join('')}</div>
       <div class="ugx-promo-lbl">Inversión · cuánto pesa la promoción en el feed de Nexa</div>
       <div class="ugx-promo-niv">${R.PROMO_NIVELES.map(x => `<button type="button" class="${libre == null && x.id === nivel ? 'on' : ''}" data-nivel="${x.id}"><b>${x.nombre}</b><span>${Math.round(x.peso * 100)} %</span><small>🪙 ${fmt(R.precioPromo(dias, x.id))}</small></button>`).join('')}</div>
-      <label class="ugx-promo-libre ${libre != null ? 'on' : ''}"><span>Otra cantidad</span><input type="number" inputmode="numeric" min="${min}" step="50" placeholder="Desde ${fmt(min)} UC" value="${libre != null ? libre : ''}"><b>UC</b></label>
+      <label class="ugx-promo-libre ${libre != null ? 'on' : ''}"><span>Otra cantidad</span><input type="number" inputmode="numeric" min="${min}" step="50" placeholder="Desde ${fmt(min)} Lurs" value="${libre != null ? libre : ''}"><b>Lurs</b></label>
       <div class="ugx-promo-medidor" aria-hidden="true"><i style="width:${Math.round(peso / R.PROMO_PESO_MAX * 100)}%"></i></div>
-      <p class="ugx-promo-res">${valido ? `Peso de la promoción: <b>${Math.round(peso * 100)} %</b> de su posición${peso >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(min)} UC para ${dias} día${dias > 1 ? 's' : ''}.`}</p>
+      <p class="ugx-promo-res">${valido ? `Peso de la promoción: <b>${Math.round(peso * 100)} %</b> de su posición${peso >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(min)} Lurs para ${dias} día${dias > 1 ? 's' : ''}.`}</p>
       <p class="ugx-promo-nota">🎯 Nexa la muestra a todos, pero con toda su fuerza a quienes ya eligieron contenido parecido (mismo juego o género, p. ej. carreras). El resto de la posición la gana tu publicación con sus reseñas, me gusta, guardados y descargas.</p>
-      <button type="button" class="pf2-btn pf2-btn-primary ugx-promo-ir" ${valido ? '' : 'disabled'}>Continuar · 🪙 ${Number(m || 0).toLocaleString('es-CO')} UC · ${dias} día${dias > 1 ? 's' : ''}</button>
+      <button type="button" class="pf2-btn pf2-btn-primary ugx-promo-ir" ${valido ? '' : 'disabled'}>Continuar · 🪙 ${Number(m || 0).toLocaleString('es-CO')} Lurs · ${dias} día${dias > 1 ? 's' : ''}</button>
     </div>`;
     caja.querySelectorAll('[data-dias]').forEach(b => b.onclick = () => { dias = +b.dataset.dias; pintar(); });
     caja.querySelectorAll('[data-nivel]').forEach(b => b.onclick = () => { nivel = b.dataset.nivel; libre = null; pintar(); });
@@ -3450,12 +3450,12 @@ async function pfDestacar(id) {
       caja.querySelectorAll('[data-nivel]').forEach(b => b.classList.toggle('on', libre == null && b.dataset.nivel === nivel));
       caja.querySelector('.ugx-promo-libre').classList.toggle('on', libre != null);
       caja.querySelector('.ugx-promo-medidor i').style.width = Math.round(p / R.PROMO_PESO_MAX * 100) + '%';
-      caja.querySelector('.ugx-promo-res').innerHTML = ok ? `Peso de la promoción: <b>${Math.round(p * 100)} %</b> de su posición${p >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(R.precioPromo(dias, 'estandar'))} UC para ${dias} día${dias > 1 ? 's' : ''}.`;
-      const ir = caja.querySelector('.ugx-promo-ir'); ir.disabled = !ok && libre != null; ir.textContent = `Continuar · 🪙 ${Number(monto() || 0).toLocaleString('es-CO')} UC · ${dias} día${dias > 1 ? 's' : ''}`;
+      caja.querySelector('.ugx-promo-res').innerHTML = ok ? `Peso de la promoción: <b>${Math.round(p * 100)} %</b> de su posición${p >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(R.precioPromo(dias, 'estandar'))} Lurs para ${dias} día${dias > 1 ? 's' : ''}.`;
+      const ir = caja.querySelector('.ugx-promo-ir'); ir.disabled = !ok && libre != null; ir.textContent = `Continuar · 🪙 ${Number(monto() || 0).toLocaleString('es-CO')} Lurs · ${dias} día${dias > 1 ? 's' : ''}`;
     };
     caja.querySelector('.ugx-promo-ir').onclick = async () => {
       const m2 = monto();
-      if (!R.montoPromoValido(dias, m2)) { toast(`Mínimo ${fmt(R.precioPromo(dias, 'estandar'))} UC para ${dias} días`); return; }
+      if (!R.montoPromoValido(dias, m2)) { toast(`Mínimo ${fmt(R.precioPromo(dias, 'estandar'))} Lurs para ${dias} días`); return; }
       const producto = libre != null ? `impulso:${id}:${dias}:uc${m2}` : `impulso:${id}:${dias}:${nivel}`;
       caja.innerHTML = '<div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div>';
       try { await ugPagosListo(); window.UGPagos.pagar(caja, { producto, alExito: () => { pfClosePostSheet(); ugContadorUC(); pfLoadHistorial(); } }); }
@@ -3897,7 +3897,7 @@ async function pfLoadEconomia() {
     const d = await res.json();
     if(d.success) {
       // Saldo — 4 decimales con animacion
-      // Todo en UpCoins: total gastable + desglose (retirables = ganados como creador)
+      // Todo en Lurs: total gastable + desglose (retirables = ganados como creador)
       const uc = d.upcoins || { total: (d.monedas || 0) + (d.saldo || 0) / 0.02, ganadas: (d.saldo || 0) / 0.02, compradas: d.monedas || 0, retenidas: (d.saldoRetenido || 0) / 0.02 };
       const saldoEl = document.getElementById('pf-saldo-display');
       const prevSaldo = parseFloat(saldoEl.dataset.val || '0');
@@ -4005,7 +4005,7 @@ function ecoUpdateDashboard(d) {
 
   // ── RPM (revenue per download) ──
   const rpmEl = document.getElementById('eco-kpi-rpm');
-  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 3 }) + ' UC' : '0 UC';   // UpCoins ganados por apertura (promedio histórico)
+  if (rpmEl) rpmEl.textContent = totalDl > 0 ? (saldo / totalDl / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 3 }) + ' Lurs' : '0 Lurs';   // Lurs ganados por apertura (promedio histórico)
 
   // ── Content subtitle ──
   const ctEl = document.getElementById('eco-kpi-content-total');
@@ -4095,7 +4095,7 @@ function ecoDrawChart(totalDl, periodDays) {
     const x = X(sel), y = Y(counts[sel]), s = serie[sel] || {};
     ctx.strokeStyle = T.ok; ctx.globalAlpha = .35; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ch); ctx.stroke(); ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fillStyle = T.fondo; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = T.ok; ctx.stroke();
-    const l1 = fecha(sel), l2 = `${pfFmt(s.d || 0)} aperturas`, l3 = `${pfFmt(s.v || 0)} vistas · ${((s.g || 0) / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 1 })} UC`;
+    const l1 = fecha(sel), l2 = `${pfFmt(s.d || 0)} aperturas`, l3 = `${pfFmt(s.v || 0)} vistas · ${((s.g || 0) / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 1 })} Lurs`;
     ctx.font = '600 11.5px Inter, system-ui, sans-serif';
     const bw = Math.max(...[l1, l2, l3].map(t => ctx.measureText(t).width)) + 22, bh = 60, bx = Math.min(W - padR - bw, Math.max(padL, x - bw / 2)), by = Math.max(2, y - bh - 14);
     ctx.fillStyle = T.claro ? 'rgba(18,21,26,.92)' : 'rgba(238,245,243,.96)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 10) : ctx.rect(bx, by, bw, bh); ctx.fill();
@@ -4206,11 +4206,11 @@ function ecoRenderGoals(saldo, totalDl, totalContent, elegibles) {
   if (!el) return;
   const uc = v => Math.floor(v / 0.02).toLocaleString('es-CO');
   const goals = [
-    { ic: 'sparkles-outline', label: 'Primer UpCoin ganado', target: 0.02, curr: saldo, fmt: v => uc(v) + ' UC' },
+    { ic: 'sparkles-outline', label: 'Primer Lur ganado', target: 0.02, curr: saldo, fmt: v => uc(v) + ' Lurs' },
     { ic: 'eye-outline', label: '50 aperturas de descarga', target: 50, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'albums-outline', label: '5 publicaciones', target: 5, curr: totalContent, fmt: v => v },
     { ic: 'trending-up-outline', label: '100 aperturas de descarga', target: 100, curr: totalDl, fmt: v => pfFmt(v) },
-    { ic: 'cash-outline', label: 'Retiro disponible (500 UC)', target: 10, curr: saldo, fmt: v => uc(v) + ' UC' },
+    { ic: 'cash-outline', label: 'Retiro disponible (500 Lurs)', target: 10, curr: saldo, fmt: v => uc(v) + ' Lurs' },
     { ic: 'layers-outline', label: '10 publicaciones', target: 10, curr: totalContent, fmt: v => v },
     { ic: 'star-outline', label: '500 aperturas de descarga', target: 500, curr: totalDl, fmt: v => pfFmt(v) },
     { ic: 'flame-outline', label: '1.000 aperturas de descarga', target: 1000, curr: totalDl, fmt: v => pfFmt(v) },
@@ -4326,7 +4326,7 @@ async function pfSolicitarPago() {
   const ok = await customConfirm({
     icon: '💸',
     title: 'Solicitar pago',
-    msg: '¿Confirmas que deseas retirar tus UpCoins ganados? Te pagamos su valor en dinero al método de cobro que configuraste, normalmente en 24-72 h hábiles.',
+    msg: '¿Confirmas que deseas retirar tus Lurs ganados? Te pagamos su valor en dinero al método de cobro que configuraste, normalmente en 24-72 h hábiles.',
     okText: 'Solicitar',
     okDanger: false
   });
@@ -4903,7 +4903,7 @@ document.addEventListener('keydown', e => {
 //     (y cierra la sesión si la hay).
 (function ugAceptacionLegal() {
   // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
-  const TERMINOS_VERSION = 'T8.8-P4.5';
+  const TERMINOS_VERSION = 'T8.9-P4.6';
   const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
   const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
   const LANDING = '/';
@@ -5249,7 +5249,7 @@ function nxPintar(pensando = false) {
   let html = '';
   html += NX.msgs.map((m, i) => m.rol === 'user'
     ? `<div class="nx-msg nx-yo"><div class="nx-bub">${escH(m.texto).replace(/\n/g, '<br>')}</div></div>`
-    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">🪙 Más mensajes con UpCoins</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: 50 cada 3 horas</button></div><div class="nx-upsell-pago"></div></div></div></div>`
+    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">${m.code === 'IA_SIN_LURS' ? '🪙 Recargar Lurs' : '🪙 Seguir con Lurs'}</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: 50 cada 3 horas</button></div><div class="nx-upsell-pago"></div></div></div></div>`
     : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
   if (pensando) html += '<div class="nx-msg nx-ia"><div class="nx-bub nx-typing"><i></i><i></i><i></i></div></div>';
   box.innerHTML = html;
@@ -5290,7 +5290,8 @@ async function nxEnviar(texto, extra) {
     const d = await r.json().catch(() => ({}));
     if (!nxViva(s)) return true;   // respuesta de una sesión anterior: no se muestra en esta cuenta
     if (d.cuota) nxPintarCuota(d.cuota);
-    if (r.status === 402 && d.code === 'IA_LIMITE') { NX.msgs.pop(); NX.msgs.push({ rol:'assistant', upsell:true, texto:d.error }); return; }
+    // Sin cupo: se ofrece seguir con Lurs (IA_LIMITE) o recargar si ya los usa y no le alcanzan (IA_SIN_LURS). El texto queda guardado para reenviarlo
+    if (r.status === 402 && (d.code === 'IA_LIMITE' || d.code === 'IA_SIN_LURS')) { NX.msgs.pop(); NX.msgs.push({ rol:'assistant', upsell:true, texto:d.error, code:d.code, pendiente:texto }); return; }
     if (!r.ok || !d.ok) throw new Error(d.error || 'Nexa no pudo responder ahora.');
     NX.msgs.push({ rol:'assistant', texto:d.texto, items:d.items || [], acciones:d.acciones || [], limitada: !!d.limitada });
   } catch (e) {
@@ -5314,19 +5315,37 @@ function nxPintarCuota(c) {
   // Premium: dos límites (cada 3 horas y por semana); se muestra lo que queda y cuándo se reinicia cada uno
   const hora = d => new Date(d).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   const lim = (c.premiumLimites || []).map(l => `${l.quedan}/${l.max} ${l.nombre}, se reinicia ${hora(l.reinicio)}`).join(' · ');
-  el.innerHTML = c.premium ? `<span title="${lim ? escH(lim) : 'Nexa Premium'}">⭐ <b>Nexa Premium</b>${c.premiumLimites ? ` · te quedan <b>${c.premiumQuedan}</b>` : ''}</span>${lim ? `<small class="nx-cuota-det">${escH(lim)}</small>` : ''}${c.premiumQuedan === 0 && c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}`
-    : `<span><b>${c.restantesHoy}</b> de ${c.gratisDia} mensajes gratis hoy${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}</span><button type="button" onclick="nxIrPremium()">Nexa Premium</button>`;
+  // «Seguir con Lurs» activo: saldo disponible y cómo pausarlo
+  const lurs = c.lurs?.activo ? ` · 🪙 con Lurs (<b>${c.lurs.disponibles}</b>) <button type="button" class="nx-cuota-pausa" onclick="nxPausarLurs()" title="Dejar de usar Lurs cuando se acabe el cupo">Pausar</button>` : '';
+  el.innerHTML = c.premium ? `<span title="${lim ? escH(lim) : 'Nexa Premium'}">⭐ <b>Nexa Premium</b>${c.premiumLimites ? ` · te quedan <b>${c.premiumQuedan}</b>` : ''}</span>${lim ? `<small class="nx-cuota-det">${escH(lim)}</small>` : ''}${c.premiumQuedan === 0 && c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}`
+    : `<span><b>${c.restantesHoy}</b> de ${c.gratisDia} mensajes gratis hoy${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}</span><button type="button" onclick="nxIrPremium()">Nexa Premium</button>`;
 }
 function nxCargarCuota() {
   const s = nxSesion();
   if (!s.token) return;
   nxFetch(s, '/nexus/cuota', 8000).then(r => r.ok ? r.json() : null).then(d => d?.ok && nxViva(s) && nxPintarCuota(d)).catch(() => {});
 }
+// «Seguir con Lurs»: se activa una vez y se reenvía la pregunta que se quedó sin cupo. Sin Lurs suficientes: a la tienda
 async function nxDesbloquear(btn) {
   const caja = btn.closest('.nx-upsell')?.querySelector('.nx-upsell-pago'); if (!caja) return;
+  const i = +btn.closest('[data-nx-i]')?.dataset.nxI, m = NX.msgs[i];
+  if (m?.code === 'IA_SIN_LURS') { nxClose(); switchTab('economia'); window.ecoSec?.('upcoins'); return; }
   caja.innerHTML = '<div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div>';
-  try { await ugPagosListo(); window.UGPagos.creditosIA(caja, { alComprar: () => { nxCargarCuota(); ugContadorUC(); } }); }
-  catch (_) { caja.innerHTML = '<p style="font-size:.8rem">No se pudo cargar. Inténtalo de nuevo.</p>'; }
+  try {
+    const s = nxSesion(), r = await nxFetch(s, '/nexus/lurs', 8000, { method:'POST', body: JSON.stringify({ activo:true }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error);
+    if (!nxViva(s)) return;
+    if (d.cuota) nxPintarCuota(d.cuota);
+    if (m === NX.msgs[i]) NX.msgs.splice(i, 1);
+    nxPintar();
+    if (m?.pendiente) nxEnviar(m.pendiente);
+  } catch (e) { caja.innerHTML = `<p style="font-size:.8rem">${escH(e?.message || 'No se pudo activar. Inténtalo de nuevo.')}</p>`; }
+}
+// Pausar «Seguir con Lurs» desde la barra de cuota
+async function nxPausarLurs() {
+  const s = nxSesion();
+  try { const r = await nxFetch(s, '/nexus/lurs', 8000, { method:'POST', body: JSON.stringify({ activo:false }) }); const d = await r.json().catch(() => ({})); if (d.cuota && nxViva(s)) nxPintarCuota(d.cuota); } catch (_) {}
 }
 function nxIrPremium() { nxClose(); switchTab('economia'); setTimeout(() => ecoCargarPlan(true), 300); }
 
@@ -5455,7 +5474,7 @@ const TUT_STEPS = [
   { sel: '#lv-search-toggle', title: '🔍 Busca lo que quieras', body: 'Escribe el nombre de un juego, mod, app o creador: los resultados aparecen mientras escribes.' },
   { sel: '#lv-search-toggle', title: '🏷️ Filtra por categoría', body: 'Abre el buscador para descubrir juegos, mods, apps, software y videos.' },
   { sel: '.game-tile', title: '📦 Abre una publicación', body: 'Toca una tarjeta para ver su detalle: portada, descripción, comentarios y el botón para <strong>descargar</strong>.' },
-  { sel: '#hdr-uc, #lv-services-toggle', title: '🪙 Tus UpCoins', body: 'La moneda de Lurveta. Tócala para recargar y úsala en lives, Nexa, Premium y el estilo de tu perfil. Si aún no tienes cuenta, entra desde Perfil.' },
+  { sel: '#hdr-uc, #lv-services-toggle', title: '🪙 Tus Lurs', body: 'La moneda de Lurveta. Tócala para recargar y úsala en lives, Nexa, Premium y el estilo de tu perfil. Si aún no tienes cuenta, entra desde Perfil.' },
   { sel: '#bottom-nav', title: '🧭 Navegación', body: '<strong>Inicio</strong>, <strong>Videos</strong>, <strong>Nexa</strong> (tu asistente de IA), <strong>Blogs</strong> (publicaciones de la comunidad) y tu <strong>Perfil</strong> (publicar, ajustes, Favoritos, Ganancias y Economía).' },
   { sel: '#tut-fab', title: '❔ Ayuda y guía de inicio', body: 'Aquí tienes tu lista de primeros pasos, guías cortas con buscador y acceso a Nexa y soporte. ¡Listo! 🚀' },
 ];
@@ -6424,7 +6443,7 @@ function ugPintarVivos(lives) {
 }
 
 
-// ── Economía: tienda de UpCoins con tarjeta o PayPal (carga el procesador solo al abrirla) ──
+// ── Economía: tienda de Lurs con tarjeta o PayPal (carga el procesador solo al abrirla) ──
 let _ugPagosJs = null;
 const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   if (window.UGPagos) return ok();
@@ -6433,7 +6452,7 @@ const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   document.head.appendChild(s);
 }));
 function ecoAbrirTienda() {
-  if (!LS.get('token')) { ugPedirSesion('conseguir UpCoins'); return; }
+  if (!LS.get('token')) { ugPedirSesion('conseguir Lurs'); return; }
   if (currentTab !== 'economia') switchTab('economia');
   window.ecoSec?.('upcoins');   // la tienda vive en su propia sección (lurveta-economia.js)
 }
@@ -6474,7 +6493,7 @@ function ecoAbrirTienda() {
 
 
 // ── Mi Premium (ver, renovar, cambiar, recordatorio, historial) ──
-const ECO_METODO = { tarjeta_mp: 'Tarjeta', paypal: 'PayPal', saldo: 'UpCoins', monedas: 'UpCoins', upcoins: 'UpCoins', '': '—' };
+const ECO_METODO = { tarjeta_mp: 'Tarjeta', paypal: 'PayPal', saldo: 'Lurs', monedas: 'Lurs', upcoins: 'Lurs', '': '—' };
 async function ecoCargarPlan(desplazar) {
   if (!LS.get('token')) return;
   if (desplazar) window.ecoSec?.('premium');   // Mi Premium vive en la sección Premium
@@ -6562,10 +6581,10 @@ function ecoPintarRetencion(uc, r) {
   const de = Object.entries(r?.origen || {}).filter(([, v]) => v > 0).map(([k, v]) => `${nombres[k] || k} ${v.toLocaleString('es-CO', { maximumFractionDigits: 2 })}`).join(' · ');
   const cuando = r?.proxima ? new Date(r.proxima).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   const n = v => (v || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }), dias = r?.dias || 7, mad = r?.maduracionDias || 0;
-  const plazo = mad ? `${dias} días, o hasta ${mad} en lo pagado con UpCoins comprados` : `${dias} días`;
-  const revision = r?.enRevisionUC ? ` ${n(r.enRevisionUC)} UC están en revisión del equipo: no se pierden, se liberan cuando se aprueben.` : '';
+  const plazo = mad ? `${dias} días, o hasta ${mad} en lo pagado con Lurs comprados` : `${dias} días`;
+  const revision = r?.enRevisionUC ? ` ${n(r.enRevisionUC)} Lurs están en revisión del equipo: no se pierden, se liberan cuando se aprueben.` : '';
   info.innerHTML = `<details><summary><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon> Pasan solos a retirables en ${plazo}${cuando ? ` · próxima: <b>${ugEsc(cuando)}</b>` : ''}</summary>
-    <div style="margin-top:4px">Lo que ganas con ${de ? ugEsc(de) : 'regalos, Super Chat, apoyos y accesos'} (UC) espera ${plazo} por seguridad, por si un pago se devuelve. No tienes que hacer nada.${cuando ? ` El próximo ingreso (${n(r.proximaUC)} UC) se libera el ${ugEsc(cuando)}.` : ''}${revision}</div></details>`;
+    <div style="margin-top:4px">Lo que ganas con ${de ? ugEsc(de) : 'regalos, Super Chat, apoyos y accesos'} (Lurs) espera ${plazo} por seguridad, por si un pago se devuelve. No tienes que hacer nada.${cuando ? ` El próximo ingreso (${n(r.proximaUC)} Lurs) se libera el ${ugEsc(cuando)}.` : ''}${revision}</div></details>`;
 }
 
 // Publicidad sin conciliar con el proveedor: todavía no es retirable (modulos/publicidad.js en el servidor)
@@ -6574,7 +6593,7 @@ function ecoPintarPubPendiente(usd) {
   let info = document.getElementById('eco-pub-info');
   if (!usd) { info?.remove(); return; }
   if (!info) { info = document.createElement('div'); info.id = 'eco-pub-info'; info.className = 'eco-ret-info'; box.after(info); }
-  info.innerHTML = `<details><summary><ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon> Publicidad anterior por confirmar: <b>${(usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC</b></summary>
+  info.innerHTML = `<details><summary><ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon> Publicidad anterior por confirmar: <b>${(usd / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} Lurs</b></summary>
     <div style="margin-top:4px">Lurveta ya no muestra publicidad. Lo que ganaste por visualizaciones antes de su retirada sigue pendiente hasta que Lurveta lo confirma con el informe de la red de anuncios. Lo confirmado pasa solo a Ganados; lo que la red no registró no se acredita. Mientras está pendiente no se puede retirar.</div></details>`;
 }
 
@@ -6595,7 +6614,7 @@ function ecoRenderPubStats() {
   el.innerHTML = `
     <div class="lvc-ps-tot">
       <div><span>Vistas</span><b>${f(t.vistas)}</b></div><div><span>Descargas</span><b>${f(t.descargas)}</b></div>
-      <div><span>Apoyos</span><b>${f(t.apoyos)}</b></div><div class="gan"><span>UC ganados</span><b>${uc(t.gananciaUsd)}</b></div>
+      <div><span>Apoyos</span><b>${f(t.apoyos)}</b></div><div class="gan"><span>Lurs ganados</span><b>${uc(t.gananciaUsd)}</b></div>
     </div>
     <div class="lvc-ps-ord" role="group" aria-label="Ordenar">${[['descargas', 'Más descargadas'], ['vistas', 'Más vistas'], ['ganancias', 'Más ganancias'], ['apoyos', 'Más apoyadas']].map(([k, l]) => `<button type="button" data-o="${k}" aria-pressed="${k === _ecoPsOrden}">${l}</button>`).join('')}</div>
     <ul class="lvc-ps-list">${orden.slice(0, 50).map(p => {
@@ -6604,7 +6623,7 @@ function ecoRenderPubStats() {
       return `<li><button type="button" class="lvc-ps" data-id="${ugEsc(p.id)}">
         <span class="lvc-thumb" style="--c:${ECO_CAT_COL[p.category] || '#9eadaf'}"><ion-icon name="${ECO_CAT_IC[p.category] || 'cube-outline'}" aria-hidden="true"></ion-icon>${img}</span>
         <span class="lvc-ps-t"><b>${ugEsc(p.title || 'Sin título')}</b><small>${ugEsc(catLabel(p.category))} · ${f(p.totalDescargas)} en total${conv !== null ? ` · ${conv}% de las vistas descargan` : ''}</small>${estado[p.status] || ''}${p.reportes ? `<span class="lvc-tag bad">${p.reportes} reporte${p.reportes === 1 ? '' : 's'}</span>` : ''}</span>
-        <span class="lvc-ps-m"><span><b>${f(p.vistas)}</b><small>vistas</small></span><span><b>${f(p.descargas)}</b><small>descargas</small></span><span><b>${f(p.apoyos)}</b><small>apoyos</small></span><span class="gan"><b>${uc(p.gananciaUsd)}</b><small>UC</small></span></span>
+        <span class="lvc-ps-m"><span><b>${f(p.vistas)}</b><small>vistas</small></span><span><b>${f(p.descargas)}</b><small>descargas</small></span><span><b>${f(p.apoyos)}</b><small>apoyos</small></span><span class="gan"><b>${uc(p.gananciaUsd)}</b><small>Lurs</small></span></span>
         ${linea(p.serie)}
       </button></li>`; }).join('')}</ul>
     <p class="lve-note">Las ganancias incluyen lo que aún está en retención.</p>`;
@@ -6619,7 +6638,7 @@ function ecoRenderPubStats() {
     const ref = (new URLSearchParams(location.search).get('ref') || '').replace(/[^\w.-]/g, '').slice(0, 40);
     if (!ref) return;
     localStorage.setItem('ug_ref', JSON.stringify({ c: ref, t: Date.now() }));
-    if (window.UG_INVITADO) setTimeout(() => toast(`🎁 @${ref} te invitó: crea tu cuenta gratis y recibe UpCoins de bienvenida`, 5000), 2500);
+    if (window.UG_INVITADO) setTimeout(() => toast(`🎁 @${ref} te invitó: crea tu cuenta gratis y recibe Lurs de bienvenida`, 5000), 2500);
   } catch (_) {}
 })();
 

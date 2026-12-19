@@ -1,5 +1,5 @@
 /**
- * Usos extra de los UpCoins (ver modulos/extras.js para la configuración):
+ * Usos extra de los Lurs (ver modulos/extras.js para la configuración):
  *
  *   GET  /extras/catalogo                 precios y catálogo vigentes (público)
  *   GET  /extras/mio                      lo que tengo: cosméticos, estilo equipado, misiones
@@ -26,7 +26,7 @@ const UC = require('../modulos/upcoins');
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 const claveOk = c => /^[A-Za-z0-9_-]{8,64}$/.test(String(c || ''));
 const r2 = n => Math.round(n * 100) / 100;
-const HORAS_PRIORIDAD = 24;   // si no se revisa en este plazo, se devuelven los UpCoins
+const HORAS_PRIORIDAD = 24;   // si no se revisa en este plazo, se devuelven los Lurs
 
 function registrar(app, deps) {
     const { verificarToken, verificarAdmin, Usuario, Juego, LiveTx, Notificacion, logger } = deps;
@@ -35,7 +35,7 @@ function registrar(app, deps) {
     const avisar = (destinatario, itemTitle, mensaje, itemId = '') => Notificacion?.create?.({ destinatario, tipo: 'sistema', emisor: 'Lurveta', itemTitle, itemId, mensaje, leida: false, fecha: new Date() }).catch(() => {});
     const totalUC = async u => Math.floor(UC.saldoUC(await Usuario.findOne({ usuario: u }).select('monedas saldo solicitudPagoPendiente').lean() || {}).total);
 
-    /** Cobra `costo` UC con un registro idempotente. Devuelve [status, cuerpo]. */
+    /** Cobra `costo` Lurs con un registro idempotente. Devuelve [status, cuerpo]. */
     async function cobrarConRegistro(usuario, costo, ref, tx) {
         const previa = await LiveTx.findOne({ ref }).lean();
         if (previa) { await UC.ledger.conciliar(Usuario, LiveTx, previa); return [200, { repetido: true, upcoins: await totalUC(usuario) }]; }
@@ -112,7 +112,7 @@ function registrar(app, deps) {
                 if (item.tipo === 'insignia' && ins.length < 3) set['estilo.insignias'] = [...ins, item.id];
                 await Usuario.updateOne({ usuario: req.usuario }, { $addToSet: { cosmeticos: item.id }, ...(Object.keys(set).length ? { $set: set } : {}) });
                 deps.olvidarPerfil?.(req.usuario);
-                logger.info(`[extras] @${req.usuario} compró ${item.id} (${item.precio} UC)`);
+                logger.info(`[extras] @${req.usuario} compró ${item.id} (${item.precio} Lurs)`);
                 return [200, { comprado: item.id, upcoins: await totalUC(req.usuario) }];
             });
             code === 200 ? ok(res, body) : err(res, code, body.error, { monedas: body.monedas, faltan: body.faltan });
@@ -140,7 +140,7 @@ function registrar(app, deps) {
                 set['estilo.insignias'] = ins;
                 await Usuario.updateOne({ usuario: req.usuario }, { $addToSet: { cosmeticos: { $each: pack.items } }, $set: set });
                 deps.olvidarPerfil?.(req.usuario);
-                logger.info(`[extras] @${req.usuario} compró el pack ${pack.id} (${pr.precio} UC, ahorro ${pr.lleno - pr.precio})`);
+                logger.info(`[extras] @${req.usuario} compró el pack ${pack.id} (${pr.precio} Lurs, ahorro ${pr.lleno - pr.precio})`);
                 return [200, { comprado: pack.id, pagado: pr.precio, ahorro: pr.lleno - pr.precio, upcoins: await totalUC(req.usuario) }];
             });
             code === 200 ? ok(res, body) : err(res, code, body.error, { monedas: body.monedas, faltan: body.faltan });
@@ -194,14 +194,14 @@ function registrar(app, deps) {
             if (code !== 200) return err(res, code, body.error, { monedas: body.monedas, faltan: body.faltan });
             if (!body.repetido) {
                 require('../modulos/statsItems').sumar(String(j._id), j.usuario, { a: 1, auc: monto, g: rep.creador });
-                avisar(j.usuario, j.title, `🪙 @${req.usuario} apoyó "${String(j.title).slice(0, 60)}" con ${monto} UpCoins. ¡Gracias por crear!`, String(j._id));
+                avisar(j.usuario, j.title, `🪙 @${req.usuario} apoyó "${String(j.title).slice(0, 60)}" con ${monto} Lurs. ¡Gracias por crear!`, String(j._id));
                 X.evento(req.usuario, 'apoyar', String(j._id));
             }
             ok(res, { apoyado: monto, upcoins: await totalUC(req.usuario) });
         } catch (e) { logger.error(`[extras] apoyar: ${e.message}`); err(res, 500, 'No se pudo enviar tu apoyo'); }
     });
     // ── Apoyar a un blog de Lurveta Blogs (mismas reglas que apoyar una publicación) ──
-    // Desde el blog (sin scripts) un botón abre Lurveta, donde el visitante tiene su sesión y sus UpCoins.
+    // Desde el blog (sin scripts) un botón abre Lurveta, donde el visitante tiene su sesión y sus Lurs.
     app.post('/blogs-apoyo/:blogId', verificarToken, async (req, res) => {
         try {
             const c = await X.config();
@@ -218,7 +218,7 @@ function registrar(app, deps) {
                 estado: retener ? 'retenida' : 'liberada', liberarEn: retener ? new Date(Date.now() + L.RETENCION_DIAS * 864e5) : null });
             if (code !== 200) return err(res, code, body.error, { monedas: body.monedas, faltan: body.faltan });
             if (!body.repetido) {
-                avisar(b.usuario, b.titulo, `🪙 @${req.usuario} apoyó tu blog «${String(b.titulo).slice(0, 60)}» con ${monto} UpCoins. ¡Gracias por crear!`, `blog:${b._id}`);
+                avisar(b.usuario, b.titulo, `🪙 @${req.usuario} apoyó tu blog «${String(b.titulo).slice(0, 60)}» con ${monto} Lurs. ¡Gracias por crear!`, `blog:${b._id}`);
                 X.evento(req.usuario, 'apoyar', `blog:${b._id}`);
             }
             ok(res, { apoyado: monto, upcoins: await totalUC(req.usuario) });
@@ -261,7 +261,7 @@ function registrar(app, deps) {
             ok(res, { prioritaria: true, horas: HORAS_PRIORIDAD, upcoins: await totalUC(req.usuario) });
         } catch (e) { logger.error(`[extras] prioridad: ${e.message}`); err(res, 500, 'No se pudo activar la revisión prioritaria'); }
     });
-    // Si el equipo no la revisó a tiempo, se devuelven los UpCoins (como comprados: no retirables)
+    // Si el equipo no la revisó a tiempo, se devuelven los Lurs (como comprados: no retirables)
     async function reembolsarPrioridades() {
         try {
             const vencidas = await Juego.find({ ...ENREV, prioridadDesde: { $lte: new Date(Date.now() - HORAS_PRIORIDAD * 3600e3) }, prioridadReembolso: { $ne: true } }).select('_id usuario title').limit(200).lean();
@@ -271,9 +271,9 @@ function registrar(app, deps) {
                 const tx = await LiveTx.findOneAndUpdate({ ref: `prioridad:${j._id}`, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida' } }).lean();
                 if (!tx) continue;
                 await Usuario.updateOne({ usuario: tx.usuario }, { $inc: { monedas: tx.monedas } });
-                avisar(tx.usuario, j.title, `↩️ No alcanzamos a revisar "${String(j.title).slice(0, 60)}" en ${HORAS_PRIORIDAD} h: te devolvimos ${tx.monedas} UpCoins. Sigue primera en la fila.`, String(j._id));
+                avisar(tx.usuario, j.title, `↩️ No alcanzamos a revisar "${String(j.title).slice(0, 60)}" en ${HORAS_PRIORIDAD} h: te devolvimos ${tx.monedas} Lurs. Sigue primera en la fila.`, String(j._id));
             }
-            if (vencidas.length) logger.info(`[extras] ${vencidas.length} revisión(es) prioritaria(s) vencida(s): UpCoins devueltos`);
+            if (vencidas.length) logger.info(`[extras] ${vencidas.length} revisión(es) prioritaria(s) vencida(s): Lurs devueltos`);
         } catch (e) { logger.warn(`[extras] reembolsos de prioridad: ${e.message}`); }
     }
     setInterval(reembolsarPrioridades, 30 * 60000).unref();
@@ -302,7 +302,7 @@ function registrar(app, deps) {
         } catch (e) { logger.error(`[extras] reclamar: ${e.message}`); err(res, 500, 'No se pudo reclamar'); }
     });
 
-    // ── Promover mi live con UpCoins: suma un plus al puntaje del directorio mientras dure ──
+    // ── Promover mi live con Lurs: suma un plus al puntaje del directorio mientras dure ──
     app.get('/live/promo/mio', verificarToken, async (req, res) => {
         try {
             const c = await X.config(), Live = mongoose.models.Live;
@@ -408,7 +408,7 @@ function registrar(app, deps) {
     app.put('/admin/finanzas/extras', verificarAdmin, async (req, res) => {
         try {
             const c = await X.guardar(req.body || {});
-            logger.info(`ADMIN @${req.admin?.usuario || '?'}: configuración de extras UC actualizada`);
+            logger.info(`ADMIN @${req.admin?.usuario || '?'}: configuración de extras de Lurs actualizada`);
             ok(res, { config: c });
         } catch (e) { e.status === 400 ? err(res, 400, e.message) : (logger.error(`[extras] guardar: ${e.message}`), err(res, 500, 'No se pudo guardar')); }
     });

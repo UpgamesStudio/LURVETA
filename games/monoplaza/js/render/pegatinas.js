@@ -3,7 +3,7 @@
 // transformado actual (las libreas trabajan en centímetros del coche): así el mismo rótulo sirve
 // para cualquier tamaño de textura.
 //
-// Las marcas son de la casa (LURVETA, UPCOINS, NEXUS IA…) o inventadas para dar ambiente de
+// Las marcas son de la casa (LURVETA, LURS, NEXUS IA…) o inventadas para dar ambiente de
 // parrilla: proveedores de frenos, aceite, neumáticos, etc.
 
 export function azar(semilla) {
@@ -34,7 +34,7 @@ export const fuente = (alto, estilo = 'italic 900') => `${estilo} ${alto}px ${FU
 // t: texto · c: color de la letra · f: fondo de la placa · i: icono · ic: color del icono
 export const MARCAS = {
   LURVETA: { t: 'LURVETA', c: '#ffffff', f: '#0b0d14', i: 'cheuron', ic: '#00e5ff' },
-  UPCOINS: { t: 'UPCOINS', c: '#ffc928', f: '#0b0d14', i: 'moneda', ic: '#ffc928' },
+  LURS: { t: 'LURS', c: '#ffc928', f: '#0b0d14', i: 'moneda', ic: '#ffc928' },
   NEXUS: { t: 'NEXUS IA', c: '#7fe7ff', f: '#0a1626', i: 'hex', ic: '#7fe7ff' },
   APEX: { t: 'RACING', c: '#ffffff', f: '#e8202a', i: 'meta', ic: '#ffffff' },
   TV: { t: 'LURVETA TV', c: '#ffffff', f: '#6a1bd8', i: 'play', ic: '#ffffff' },
@@ -52,7 +52,7 @@ export const MARCAS = {
   BUJIX: { t: 'BUJIX', c: '#ffffff', f: '#0f6f8f', i: 'disco', ic: '#ffffff' },
   CARBONIA: { t: 'CARBONIA', c: '#e6e8ec', f: '#2a2d33', i: null },
 };
-const CASA = ['LURVETA', 'UPCOINS', 'NEXUS', 'APEX', 'TV', 'UPSTAR'];
+const CASA = ['LURVETA', 'LURS', 'NEXUS', 'APEX', 'TV', 'UPSTAR'];
 const TECNICAS = ['TURBOLAR', 'FRENOX', 'RODAMAX', 'LUBRIK', 'NITRUM', 'AEROVAL', 'CHISPA', 'GOMAX', 'VELOZIA', 'DATAPIT', 'BUJIX', 'CARBONIA'];
 
 /** Patrocinadores de un equipo (los mismos siempre para la misma semilla): principal y

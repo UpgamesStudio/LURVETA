@@ -26,12 +26,12 @@ test('reseñas 30 %, recurrencia 10 %; los pesos de videos suman 100 %', () => {
 });
 
 console.log('promoción');
-test('más UpCoins → más peso de promoción', () => {
+test('más Lurs → más peso de promoción', () => {
     const p = n => R.pesoPromo({ destacadoHasta: futuro(1), promoNivel: n });
     assert.ok(p('estandar') < p('plus') && p('plus') < p('max'));
 });
 test('promoción vencida no pesa', () => assert.strictEqual(R.pesoPromo({ destacadoHasta: hace(1), promoNivel: 'max' }), 0));
-test('más UpCoins por día → más peso, hasta un tope de 85 %', () => {
+test('más Lurs por día → más peso, hasta un tope de 85 %', () => {
     assert.strictEqual(R.pesoDeUCDia(50), 0.30);
     assert.ok(R.pesoDeUCDia(1000) > R.pesoDeUCDia(400) && R.pesoDeUCDia(400) > R.pesoDeUCDia(100));
     assert.strictEqual(R.pesoDeUCDia(1e6), 0.85);

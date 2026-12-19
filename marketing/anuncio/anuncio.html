@@ -285,7 +285,7 @@ const e4pro = h('div', 'c orb', 'NIVEL PRO', e4); Object.assign(e4pro.style, { b
 const e4brillo = h('div', '', '', e4juego); Object.assign(e4brillo.style, { position: 'absolute', inset: '0', background: 'linear-gradient(105deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%)' });
 const e4cnt = h('div', 'c', '', e4); e4cnt.innerHTML = '<div class="orb glow" style="font-size:120px;text-align:center" id="e4n">0</div><div class="mono" style="font-size:40px;text-align:center;color:#8A94A6;letter-spacing:.2em">PERSONAS ALCANZADAS</div>';
 const e4n = document.getElementById('e4n');
-const e4s = h('div', 'c', `<div style="display:flex;gap:120px;align-items:center"><div style="text-align:center"><div style="width:220px;height:220px;margin:auto">${IC.escudo('#39FF88')}</div><div class="orb glow" style="font-size:62px;margin-top:10px">SEGURO</div></div><div style="text-align:center"><div class="hex" style="width:210px;height:232px;margin:auto;background:linear-gradient(160deg,#6BFFAA,#1FAF5E);display:grid;place-items:center" ><span class="orb" style="font-size:80px;color:#02140A">UC</span></div><div class="orb glow" style="font-size:62px;margin-top:10px">LIMPIO</div></div></div>`, e4);
+const e4s = h('div', 'c', `<div style="display:flex;gap:120px;align-items:center"><div style="text-align:center"><div style="width:220px;height:220px;margin:auto">${IC.escudo('#39FF88')}</div><div class="orb glow" style="font-size:62px;margin-top:10px">SEGURO</div></div><div style="text-align:center"><div class="hex" style="width:210px;height:232px;margin:auto;background:linear-gradient(160deg,#6BFFAA,#1FAF5E);display:grid;place-items:center" ><span class="orb" style="font-size:80px;color:#02140A">L</span></div><div class="orb glow" style="font-size:62px;margin-top:10px">LIMPIO</div></div></div>`, e4);
 function esc4(t) {
   const a = vis(t, T.s4, T.s5, .01, .3); e4.style.opacity = a; if (!a) return;
   const lt = t - T.s4;
@@ -359,7 +359,7 @@ function esc6(t) {
   pon(e6txt, { y: lerp(-760, 0, P(lt, boom, boom + .6, E.out5)), s: lerp(1.6, .62, P(lt, .05, .5, E.out5)) * lerp(1, 1.6, P(lt, boom, boom + .6, E.out5)), o: P(lt, .05, .2) });
 }
 
-/* ════════════════ ESCENAS 7–8: publicar gratis y monetizar con UpCoins ════════════════ */
+/* ════════════════ ESCENAS 7–8: publicar gratis y monetizar con Lurs ════════════════ */
 const e7 = capa(10);
 const e7tel = telefono(e7, true); cabeceraUI(e7tel.pant);
 const e7crear = h('div', 'bisel-s', '<span class="orb" style="font-size:30px">+ CREAR PUBLICACIÓN</span>', e7tel.pant); Object.assign(e7crear.style, { position: 'absolute', left: '30px', right: '30px', top: '180px', height: '110px', border: '3px dashed #39FF88', display: 'grid', placeItems: 'center', background: 'rgba(57,255,136,.06)' });
@@ -375,12 +375,12 @@ e8pant.innerHTML = `<div class="mono" style="font-size:28px;color:#8A94A6;letter
   <div class="orb glow" id="e8d" style="font-size:110px;margin:6px 0 24px">0</div>
   <div style="display:flex;align-items:flex-end;gap:14px;height:300px">${Array.from({ length: 9 }, (_, i) => `<div class="e8b" style="flex:1;background:linear-gradient(180deg,#39FF88,#136B3A);height:10%"></div>`).join('')}</div>
   <div class="mono" style="font-size:28px;color:#8A94A6;letter-spacing:.15em;margin-top:40px">GANADO</div>
-  <div class="orb" id="e8uc" style="font-size:84px;color:#F2F5F7">0 UC</div>`;
+  <div class="orb" id="e8uc" style="font-size:84px;color:#F2F5F7">0 Lurs</div>`;
 const e8d = document.getElementById('e8d'), e8uc = document.getElementById('e8uc'), e8b = [...e8pant.querySelectorAll('.e8b')];
-const e8bolsa = h('div', 'c hex', '<span class="orb" style="font-size:44px;color:#02140A">UC</span>', e7); Object.assign(e8bolsa.style, { width: '230px', height: '254px', background: 'linear-gradient(160deg,#6BFFAA,#1FAF5E)', display: 'grid', placeItems: 'center' });
-const e8monedas = Array.from({ length: 16 }, () => { const m = h('div', 'moneda hex', 'UC', e7); m.style.left = '0'; m.style.top = '0'; return m; });
+const e8bolsa = h('div', 'c hex', '<span class="orb" style="font-size:44px;color:#02140A">L</span>', e7); Object.assign(e8bolsa.style, { width: '230px', height: '254px', background: 'linear-gradient(160deg,#6BFFAA,#1FAF5E)', display: 'grid', placeItems: 'center' });
+const e8monedas = Array.from({ length: 16 }, () => { const m = h('div', 'moneda hex', 'L', e7); m.style.left = '0'; m.style.top = '0'; return m; });
 const e8dia = h('div', 'c orb', 'DESDE EL DÍA 1', e7); Object.assign(e8dia.style, { fontSize: '50px', border: '4px solid #39FF88', padding: '16px 30px', color: '#39FF88' });
-const e8tit = h('div', 'c orb glow', 'UPCOINS', e7); e8tit.style.fontSize = '120px';
+const e8tit = h('div', 'c orb glow', 'LURS', e7); e8tit.style.fontSize = '120px';
 function esc7(t) {
   const a = vis(t, T.s7, T.s9, .3, .4); e7.style.opacity = a; if (!a) return;
   const lt = t - T.s7, l8 = t - T.s8;
@@ -394,7 +394,7 @@ function esc7(t) {
   // ── monetizar ──
   e8pant.style.opacity = P(l8, 0, .5);
   const kd = P(l8, .4, 4.2, E.out);
-  e8d.textContent = fmt(1250 * kd); e8uc.textContent = fmt(62 * kd) + ' UC';
+  e8d.textContent = fmt(1250 * kd); e8uc.textContent = fmt(62 * kd) + ' Lurs';
   e8b.forEach((b, i) => { b.style.height = (10 + 85 * clamp(kd * 1.4 - i * .07) * (.45 + .55 * Math.abs(Math.sin(i * 1.7)))) + '%'; });
   pon(e8bolsa, { x: 300, y: -560, s: lerp(.3, 1, P(l8, .3, .9, E.back)) * (1 + .06 * Math.sin(l8 * 12) * P(l8, 1, 4)), o: P(l8, .3, .5) });
   e8monedas.forEach((m, i) => { const t0 = .8 + i * .2, k = clamp((l8 - t0) / .8), sx = 540 - 170 + (i % 3 - 1) * 60, sy = 960 + 200, ex = 540 + 300, ey = 960 - 560; const x = lerp(sx, ex, E.io(k)), y = lerp(sy, ey, E.io(k)) - Math.sin(Math.PI * k) * 300; m.style.opacity = k > 0 && k < 1 ? 1 : 0; m.style.transform = `translate(${x - 48}px,${y - 53}px) rotate(${k * 360}deg) scale(${1 - .4 * k})`; });
@@ -424,7 +424,7 @@ const e9ui = h('div', '', `<div style="position:absolute;left:24px;top:76px;disp
 Object.assign(e9ui.style, { position: 'absolute', inset: 0 });
 const CHATS = [['neonkid', '¡qué velocidad! 🔥'], ['lunaplay', 'ese drift 😮'], ['kevo_mods', '¿dónde lo descargo?'], ['maria.gg', '¡primer lugar! 🏆'], ['darkpixel', 'GG 💚']];
 const e9chats = CHATS.map(([u, m]) => h('div', 'chat', `<b>${u}</b>${m}`, e9live));
-const e9regalo = h('div', '', '<div style="font-size:120px;text-align:center">🎁</div><div class="orb glow" style="font-size:40px;text-align:center">+500 UC</div>', e9live); Object.assign(e9regalo.style, { position: 'absolute', left: '50%', top: '42%' });
+const e9regalo = h('div', '', '<div style="font-size:120px;text-align:center">🎁</div><div class="orb glow" style="font-size:40px;text-align:center">+500 Lurs</div>', e9live); Object.assign(e9regalo.style, { position: 'absolute', left: '50%', top: '42%' });
 const e9tit = h('div', 'c orb glow', 'EN VIVO', e9); e9tit.style.fontSize = '120px';
 function dibujaJuego(tt) {
   const W = juego.width, H = juego.height, hz = H * .42, ctx = jctx;

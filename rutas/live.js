@@ -37,7 +37,7 @@ const LiveSchema = new mongoose.Schema({
     regalos:   { type: Number, default: 0 },
     monedas:   { type: Number, default: 0 },
     motivoFin: { type: String, default: '' },
-    promoUC:   { type: Number, default: 0 },   // UpCoins que el creador invirtió en promover ESTE live
+    promoUC:   { type: Number, default: 0 },   // Lurs que el creador invirtió en promover ESTE live
     repeticion:{ type: String, default: '' },  // id de la publicación de video con la repetición
 }, { collection: 'lives', timestamps: false });
 // Un solo live activo por creador (dos pestañas no crean dos directos)
@@ -58,8 +58,8 @@ const TxSchema = new mongoose.Schema({
     creadorPendiente: { type: Boolean },
     creadorIncidencia: { type: mongoose.Schema.Types.Mixed },
     antifraude:   { type: mongoose.Schema.Types.Mixed },             // F3 (modulos/antifraude.js): { maduraEn, motivos, revision, revisadoPor }
-    creadorUc:    { type: Number },                                 // H23: parte abonada como UpCoins NO retirables
-    pagoUc:       { compradas: Number, ganadas: Number, promo: Number },   // procedencia del pago con UpCoins (promo: parte de compradas sin dinero detrás)
+    creadorUc:    { type: Number },                                 // H23: parte abonada como Lurs NO retirables
+    pagoUc:       { compradas: Number, ganadas: Number, promo: Number },   // procedencia del pago con Lurs (promo: parte de compradas sin dinero detrás)
     plataformaUsd:{ type: Number, default: 0 },
     regaloId:     { type: String, default: '' },
     cantidad:     { type: Number, default: 1 },
@@ -87,7 +87,7 @@ TxSchema.index({ creadorPendiente: 1, _id: 1 }, { partialFilterExpression: { cre
 
 const Live = mongoose.models.Live || mongoose.model('Live', LiveSchema);
 // F3 antifraude: un solo punto para todos los abonos a creadores (regalos, Super Chat, apoyos, accesos).
-// Lo pagado con UpCoins comprados madura 120 días; los casos sospechosos esperan a un admin (liberarEn: null).
+// Lo pagado con Lurs comprados madura 120 días; los casos sospechosos esperan a un admin (liberarEn: null).
 TxSchema.pre('save', async function () {
     if (!this.isNew || !['regalo', 'acceso'].includes(this.tipo)) return;
     const r = await Antifraude.evaluarAbono(this.toObject(), { Usuario: mongoose.model('Usuario'), LiveTx: this.constructor });
@@ -155,7 +155,7 @@ function registrar(app, server, deps) {
         if (c && Date.now() - c.ts < 5 * 60000) return c;
         const d = await Usuario.findOne({ usuario: u }).select('avatar verificadoNivel planHasta estilo').lean().catch(() => null);
         const p = { avatar: d?.avatar || '', verificado: d?.verificadoNivel || 0, pase: Derechos.premium(d),
-            color: d?.estilo?.color || '', marco: d?.estilo?.marco || '', ts: Date.now() };   // estilo comprado con UpCoins
+            color: d?.estilo?.color || '', marco: d?.estilo?.marco || '', ts: Date.now() };   // estilo comprado con Lurs
         if (perfilCache.size > 5000) perfilCache.clear();
         perfilCache.set(u, p);
         return p;
@@ -439,7 +439,7 @@ function registrar(app, server, deps) {
             const lives = await Live.find({ estado: 'en_vivo' }).sort({ inicio: -1 }).limit(100).lean();
             const perfiles = new Map((await Usuario.find({ usuario: { $in: lives.map(l => l.creador) } }).select('usuario avatar verificadoNivel descargasTotales listaSeguidores').lean()).map(u => [u.usuario, u]));
             // Posición: lo orgánico pesa más (espectadores, seguidores, descargas, likes) y los
-            // UpCoins de promoción son un plus que crece cada vez menos (no se compra el primer puesto)
+            // Lurs de promoción son un plus que crece cada vez menos (no se compra el primer puesto)
             const yo = usuarioOpcional(req);
             const lista = lives.map(l => {
                 const p = perfiles.get(l.creador) || {}, x = publico(l, sala(l._id));
@@ -596,7 +596,7 @@ function registrar(app, server, deps) {
         const u = await Usuario.findOne({ usuario: req.usuario }).select('monedas saldo saldoRetenido solicitudPagoPendiente planHasta').lean().catch(() => null);
         if (!u) return err(res, 404, 'Usuario no encontrado');
         const uc = UC.saldoUC(u);
-        // `monedas` = total de UpCoins que puede gastar (comprados + ganados); el desglose va en `upcoins`
+        // `monedas` = total de Lurs que puede gastar (comprados + ganados); el desglose va en `upcoins`
         ok(res, { monedas: Math.floor(uc.total), upcoins: uc, premium: Derechos.premium(u), saldo: u.saldo || 0, saldoRetenido: u.saldoRetenido || 0, retencionDias: L.RETENCION_DIAS });
     });
 
@@ -719,7 +719,7 @@ function registrar(app, server, deps) {
             if (repetido) { await UC.ledger.conciliar(Usuario, LiveTx, repetido); return ok(res, { repetido: true }); }
 
             const costo = g.monedas * cantidad;
-            const cobro = await UC.cobrar(Usuario, req.usuario, costo, { diario: ref });   // UpCoins comprados primero, luego ganados
+            const cobro = await UC.cobrar(Usuario, req.usuario, costo, { diario: ref });   // Lurs comprados primero, luego ganados
             const totalUC = async () => Math.floor(UC.saldoUC(await Usuario.findOne({ usuario: req.usuario }).select('monedas saldo solicitudPagoPendiente').lean() || {}).total);
             if (!cobro) {
                 if (await UC.cobroRepetido(Usuario, LiveTx, req.usuario, ref)) return (await LiveTx.exists({ ref })) ? ok(res, { repetido: true, monedas: await totalUC() }) : err(res, 409, 'Ese regalo se está procesando. Inténtalo de nuevo en un momento.');   // cobrado y aún sin registro: no se da por hecho
@@ -730,7 +730,7 @@ function registrar(app, server, deps) {
             }
             const rep = L.reparto(costo);
             const retener = L.RETENCION_DIAS > 0;
-            const clase = UC.claseCreador(rep.creador, cobro);   // H23: la parte pagada con UpCoins no retirables no se vuelve retirable
+            const clase = UC.claseCreador(rep.creador, cobro);   // H23: la parte pagada con Lurs no retirables no se vuelve retirable
             let tx;
             try {
                 tx = await LiveTx.create({

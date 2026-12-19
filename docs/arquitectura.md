@@ -34,11 +34,11 @@ Si un módulo necesita algo que se crea más abajo en `index.js` (por ejemplo `l
 | `rutas/seo.js` | Sitemap y datos de las páginas estáticas `/p/`, `/u/`, `/j/` |
 | `rutas/metricas.js` | Métricas anónimas de producto y panel Métricas |
 | `rutas/compat.js` | Compatibilidad real por dispositivo |
-| `rutas/tienda.js`, `extrasUC.js`, `accesoDirecto.js`, `cobros.js` | Pagos, UpCoins, Premium y métodos de cobro |
+| `rutas/tienda.js`, `extrasUC.js`, `accesoDirecto.js`, `cobros.js` | Pagos, Lurs, Premium y métodos de cobro |
 | `rutas/live.js`, `grupos.js`, `social.js`, `nexus.js`, `apexgp.js` | Lives, grupos, reseñas, Nexus IA y juegos propios |
 | `rutas/blogs.js` + `modulos/blogs/` | Lurveta Blogs: el creador arma su sitio (temas, entradas y páginas por bloques) en `public/blog.html`; se sirve en `/b/<direccion>` o en su dominio propio (por `Host`). `validar.js` limpia lo que entra, `render.js` genera el HTML, `temas.js` los diseños |
 | `rutas/adminPanel.js`, `adminEconomia.js`, `adminNexus.js` | Sesión y vistas del panel admin |
-| `rutas/academy.js`, `rutas/adminAcademy.js` + `modulos/academy/` | Lurveta Academy: cursos (650 UC o Premium mensual/anual), sesiones, evaluaciones, certificados, tutor NEXUS e importación. Web en `public/academy.html` + `public/academy/`. Ver [`docs/academy.md`](academy.md) |
+| `rutas/academy.js`, `rutas/adminAcademy.js` + `modulos/academy/` | Lurveta Academy: cursos (650 Lurs o Premium mensual/anual), sesiones, evaluaciones, certificados, tutor NEXUS e importación. Web en `public/academy.html` + `public/academy/`. Ver [`docs/academy.md`](academy.md) |
 | `modulos/tareas.js` | Tareas automáticas (limpiezas, enlaces caídos, revisión diaria de enlaces, verificación de títulos comerciales, scores) |
 
 Lógica reutilizable en `modulos/`: `sospecha.js` (juegos comerciales), `search.js`, `gameDetector.js`, `seo.js`, `statsItems.js`, `revisionIA.js`, `series.js`, etc. La fórmula del feed vive en `public/upgames-ranking.js` y la usan el servidor y la web.
@@ -64,7 +64,7 @@ Las partes de `public/js/` comparten variables globales igual que antes (se conc
 
 | Parte | Contenido |
 |---|---|
-| `00-base.js` | Sesión, almacenamiento seguro, invitados, UpCoins, menú radial, caché, toast, confirmaciones, formatos |
+| `00-base.js` | Sesión, almacenamiento seguro, invitados, Lurs, menú radial, caché, toast, confirmaciones, formatos |
 | `01-tarjetas.js` | Tarjetas del catálogo, series por partes, imágenes |
 | `02-portada-render.js` | Carrusel, videos diferidos, `render()` |
 | `03-catalogo-busqueda.js` | Carga del catálogo, búsqueda (local + servidor), categorías, vistas de videos |
@@ -72,7 +72,7 @@ Las partes de `public/js/` comparten variables globales igual que antes (se conc
 | `05-favoritos-navegacion.js` | Favoritos (con y sin cuenta), compartir, reportar, pestañas |
 | `06-perfil.js` | Perfil y formulario de publicación (vista previa) |
 | `07-publicar.js` | Categorías, subidas a Cloudinary, videos, revisión con Nexus, publicar |
-| `08-mis-publicaciones.js` | Mis publicaciones, promoción con UpCoins, editar |
+| `08-mis-publicaciones.js` | Mis publicaciones, promoción con Lurs, editar |
 | `09-economia.js` | Economía, gráficas, métodos de cobro, tarjetas |
 | `10-ajustes-sesion.js` | Ajustes, edición de medios, cerrar sesión |
 | `11-bienvenida.js` | Bienvenida y términos |

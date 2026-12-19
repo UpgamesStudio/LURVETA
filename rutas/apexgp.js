@@ -1,12 +1,12 @@
 /**
- * Lurveta RACING (games/monoplaza): mejoras y cosméticos con UpCoins y salas multijugador.
+ * Lurveta RACING (games/monoplaza): mejoras y cosméticos con Lurs y salas multijugador.
  *
  *   GET  /apexgp/catalogo        mejoras, niveles, precios y cosméticos (público)
- *   GET  /apexgp/perfil          lo mío: mejoras, cosméticos, lo equipado y mis UpCoins
+ *   GET  /apexgp/perfil          lo mío: mejoras, cosméticos, lo equipado y mis Lurs
  *   POST /apexgp/comprar         { id: 'mejora:motor' | 'cosmetico:patron:rayo', clave }
  *   PUT  /apexgp/equipar         { equipado } (solo se guarda lo que el piloto tiene)
  *
- *   UpCoins (NO retirables, solo monedas) para el TOP 5 del ranking mundial de cada semana
+ *   Lurs (NO retirables, solo monedas) para el TOP 5 del ranking mundial de cada semana
  *   (1º 15 · 2º 10 · 3º-5º 5) y para el TOP 10 de cada carrera rápida online emparejada
  *   (1º 12 … 10º 2; como mucho 10 carreras premiadas al día). Las demás carreras dan puntos.
  *
@@ -113,7 +113,7 @@ function registrar(app, deps) {
     const SECRETO = `${JWT_SECRET || 'apexgp-dev'}:apexgp-fichas`;
     const firmar = d => jwt.sign({ ...d, jti: crypto.randomBytes(12).toString('hex') }, SECRETO, { expiresIn: '6h' });
     const leerFicha = (f, u, tipo) => { try { const d = jwt.verify(String(f || ''), SECRETO); return d.u === u && d.tipo === tipo ? d : null; } catch (_) { return null; } };
-    // premio en UpCoins NO retirables: solo suben las monedas, nunca el saldo en dólares
+    // premio en Lurs NO retirables: solo suben las monedas, nunca el saldo en dólares
     async function premiar(u, monedas, ref, planId) {
         if (!(monedas > 0)) return false;
         try { await LiveTx.create({ tipo: 'mision', usuario: u, monedas, usd: 0, planId, metodo: 'mision', ref, estado: 'completada' }); }
@@ -227,7 +227,7 @@ function registrar(app, deps) {
                 await LiveTx.deleteOne({ ref }).catch(() => {});
                 return err(res, 409, 'Otra compra cambió tu garaje al mismo tiempo. No se te cobró; inténtalo de nuevo.');
             }
-            logger.info(`[apexgp] @${u} compró ${id} por ${c.precio} UC`);
+            logger.info(`[apexgp] @${String(u).replace(/[\r\n\u2028\u2029]/g, '')} compró ${c.tipo === 'mejora' ? `${c.mejora} nivel ${c.nivel + 1}` : c.cosmetico} por ${c.precio} Lurs`);   // del catálogo, no del cuerpo de la petición
             ok(res, { comprado: id, precio: c.precio, ...publico(await perfilDe(u)), upcoins: await totalUC(u) });
         } catch (e) { logger.error(`[apexgp] comprar: ${e.message}`); err(res, 500, 'No se pudo completar la compra'); }
     });
@@ -241,7 +241,7 @@ function registrar(app, deps) {
         } catch (e) { logger.error(`[apexgp] equipar: ${e.message}`); err(res, 500, 'No se pudo guardar'); }
     });
 
-    // ─── Campeonato mundial: puntos por carrera; UpCoins solo al top 5 semanal ──
+    // ─── Campeonato mundial: puntos por carrera; Lurs solo al top 5 semanal ──
     const inicioDia = () => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d; };
     app.post('/apexgp/campeonato/carrera', verificarToken, (req, res) => {
         const b = req.body || {};
@@ -433,7 +433,7 @@ function registrar(app, deps) {
         actualizarSr(res).catch(e => logger.error(`[apexgp] sr: ${e.message}`));
     }
 
-    // Carrera rápida emparejada: UpCoins NO retirables al top 10 (pilotos con cuenta que terminan),
+    // Carrera rápida emparejada: Lurs NO retirables al top 10 (pilotos con cuenta que terminan),
     // con tope diario. La referencia es única por sala y piloto: no se cobra dos veces.
     async function premiarRapida(s, res) {
         const humanos = res.filter(r => r.bot == null);
@@ -675,7 +675,7 @@ function registrar(app, deps) {
             if (vivos.length < 2) { for (const x of vivos) emparejador.entrar(x.id, x.jugador, x.elo, x.region, x.sr, x.categoria); continue; }
             const [h, ...resto] = vivos;
             // carrera rápida: 22 coches (la IA completa la parrilla), 2 vueltas de clasificación y
-            // 10 vueltas de carrera (las que dan los UpCoins); el circuito depende de la categoría (Stock Car: óvalos)
+            // 10 vueltas de carrera (las que dan los Lurs); el circuito depende de la categoría (Stock Car: óvalos)
             const categoria = h.categoria || 'f1', circ = A.circuitoRapida(categoria);
             const opciones = { tipo: 'abierta', max: A.MAX_JUGADORES, vueltas: A.vueltasRapida(circ, categoria), publica: false, rapida: true, nombre: 'Carrera rápida', clasifSeg: 0, clasifVueltas: A.CLASIF_VUELTAS,
                 categoria, emparejada: true, circuito: circ, clima: A.CIRCUITOS[circ]?.ovalo ? 'seco' : Math.random() < 0.2 ? 'variable' : 'seco' };

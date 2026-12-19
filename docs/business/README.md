@@ -31,7 +31,7 @@ solo una línea (`biblioteca.html`) y tres (`index.js`) y no toca `login.html`.
 - Identidad: `Usuario` en `index.js` (ID `_id`, `usuario` renombrable con cascada en `rutas/perfil.js`),
   sesión JWT Bearer web 24 h / nativo 30 d, cookies HttpOnly solo opt-in (panel admin).
 - Roles: admin por `adminRol`/`adminPermisos` (`rutas/adminPanel.js`), dueño por `OWNER_EMAIL`.
-  Verificación (`verificadoNivel`), Premium (`planHasta`, `modulos/vigenciasPremium.js`), UpCoins
+  Verificación (`verificadoNivel`), Premium (`planHasta`, `modulos/vigenciasPremium.js`), Lurs
   compradas/ganadas (`modulos/upcoins.js`) y retirable por publicidad son ejes **independientes** y así
   siguen: la experiencia no se cruza con ninguno.
 - Herramientas de creador hoy, sin restricción por tipo de cuenta: publicar, Live, Blog, estadísticas,
@@ -52,7 +52,7 @@ pendiente de un entorno con carga representativa (no hay staging accesible desde
 | Bandera `BUSINESS_EXPERIENCE_ENABLED` en el servidor: apagada en todos los entornos salvo `1`; apagada → 404 y no se muestra nada | `rutas/business.js` |
 
 Garantías probadas (`test/business.test.js`, `test/real/business.js`): exige sesión; solo `personal|business`;
-ignora `planId`, `adminRol`, `saldo`, `duenoId` del cuerpo; no cambia saldo, UpCoins, plan, rol, verificación,
+ignora `planId`, `adminRol`, `saldo`, `duenoId` del cuerpo; no cambia saldo, Lurs, plan, rol, verificación,
 seguidores ni sesión; un solo espacio con 4 peticiones simultáneas; Personal conserva el espacio; cada cuenta
 ve solo el suyo; sobrevive al cambio de nombre de usuario; con la bandera apagada no aparece nada.
 Navegador: móvil 390 px y escritorio 1280 px, oscuro y claro, foco dentro del diálogo, Escape, centrado.

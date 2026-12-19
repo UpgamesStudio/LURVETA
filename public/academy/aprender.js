@@ -111,7 +111,7 @@
       <p>${ses.resumen ? esc(ses.resumen) : 'Has terminado la parte gratuita. Sigue aprendiendo con el mismo editor, Nexa y todo el curso.'}</p>
       ${o.estadoAdquisicion === 'suspendida' ? `<div class="ac-fb mal">Tu acceso a este curso está en revisión. Escríbenos desde «Reportar un problema».</div>` : ''}
       <div class="ac-opciones">
-        <div class="ac-opcion"><span>Pago único · para siempre</span><b>${App().fmtUC(o.precioUC || 650)} UC</b><span>Incluye todas las actualizaciones del curso.</span>
+        <div class="ac-opcion"><span>Pago único · para siempre</span><b>${App().fmtUC(o.precioUC || 650)} Lurs</b><span>Incluye todas las actualizaciones del curso.</span>
           ${o.sesion ? `<button class="ac-btn pri" type="button" data-comprar>Desbloquear el curso</button>` : `<a class="ac-btn pri" href="${App().loginURL()}">Entrar para desbloquear</a>`}</div>
         ${mensual || anual ? `<div class="ac-opcion"><span>Con Premium mensual o anual</span><b>${mensual ? `US$${String(mensual.usd).replace('.', ',')}` : 'Premium'}<small style="font:500 12px var(--lv-font);color:var(--lv-muted)"> /30 días</small></b><span>Todos los cursos de Academy mientras dure${anual ? ` · anual US$${String(anual.usd).replace('.', ',')}` : ''}.</span>
           <a class="ac-btn" href="./biblioteca.html?plan=1">Ver Premium</a></div>` : ''}
@@ -396,7 +396,7 @@
       <div class="dato">${I(g.hoy.cumplido ? 'okc' : 'circulo')}<div><b>Objetivo diario</b><small>${g.hoy.sesiones}/${g.hoy.objetivo} sesión completada hoy</small></div></div>
       <details class="logros"><summary>Logros · ${hechos} de ${g.logros.length}</summary><ul>${g.logros.map(l => `<li class="${l.obtenido ? 'ok' : ''}">${I(l.obtenido ? 'okc' : 'circulo')}<span><b>${esc(l.titulo)}</b><small>${esc(l.desc)}</small></span></li>`).join('')}</ul></details>
       ${g.repaso?.length ? `<div class="repaso"><b>Para repasar</b>${g.repaso.slice(0, 3).map(r => `<a href="?c=${encodeURIComponent(r.curso)}&s=${encodeURIComponent(r.clave)}" data-nav>${esc(r.titulo)} <small>${r.pendientes} pendiente${r.pendientes > 1 ? 's' : ''}</small></a>`).join('')}</div>` : ''}
-      <p class="nota">Los XP miden tu aprendizaje: no son UpCoins ni tienen valor económico.</p>`;
+      <p class="nota">Los XP miden tu aprendizaje: no son Lurs ni tienen valor económico.</p>`;
   }
   function guardarPos(salida) {
     if (!E?.d?.sesionIniciada) return;

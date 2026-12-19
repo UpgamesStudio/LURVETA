@@ -163,7 +163,7 @@ function crearChat(raiz, { liveId, esHost, alEnviar }) {
   function add(m) {
     const el = document.createElement('div');
     el.className = 'msg' + (m.sc ? ` superchat sc-t${nivelSC(m.sc.monto)}` : ''); el.dataset.id = m.id; el.dataset.u = m.u;
-    const color = m.c ? '' : `color:hsl(${hue(m.u)} 75% 68%)`;   // color comprado con UpCoins: clase ugs-c-*
+    const color = m.c ? '' : `color:hsl(${hue(m.u)} 75% 68%)`;   // color comprado con Lurs: clase ugs-c-*
     if (m.sc) fijar(m);
     el.innerHTML = `${m.av && /^https:\/\//.test(m.av) ? `<img class="mav" src="${esc(cld(m.av, 'c_fill,w_48,h_48,q_auto,f_auto'))}" alt="">` : `<div class="mav" style="background:hsl(${hue(m.u)} 60% 45%)">${esc(m.u[0].toUpperCase())}</div>`}
       <div class="mb">${m.sc ? `<span class="sc-tag">💬 Super Chat · 🪙 ${fmt(m.sc.monto)}</span>` : ''}${m.host ? '<span class="badge-host">CREADOR</span>' : ''}<span class="mu ${m.c ? 'ugs-c-' + esc(m.c) : ''}" style="${color}">${esc(m.u)}${m.v ? ' <ion-icon class="verif" name="checkmark-circle"></ion-icon>' : ''}${m.pase ? ' <span class="badge-pase" title="Es Premium">⭐</span>' : ''}</span>${esc(m.t)}</div>
@@ -413,7 +413,7 @@ async function vistaEspectador(usuario) {
       </div>
       ${usuario === ME ? '' : `<div class="gifts glass">
         <div class="gifts-head"><span>🎁 Envía un regalo a @${esc(c.usuario)}</span>${TOKEN ? '<span style="display:flex;gap:6px"><button class="coins-chip sc-btn" data-superchat hidden>💬 Super Chat</button><button class="coins-chip" id="b-recargar">🪙 Recargar</button></span>' : ''}</div>
-        <div class="gifts-row">${CFG.regalos.map(g => `<button class="gift" data-g="${g.id}" title="${esc(g.nombre)} · ${g.monedas} UpCoins"><span class="e">${g.emoji}</span><span class="n">${esc(g.nombre)}</span><span class="c">🪙 ${fmt(g.monedas)}</span></button>`).join('')}</div>
+        <div class="gifts-row">${CFG.regalos.map(g => `<button class="gift" data-g="${g.id}" title="${esc(g.nombre)} · ${g.monedas} Lurs"><span class="e">${g.emoji}</span><span class="n">${esc(g.nombre)}</span><span class="c">🪙 ${fmt(g.monedas)}</span></button>`).join('')}</div>
       </div>`}
     </section>
     <aside class="side glass" id="side"></aside>
@@ -422,7 +422,7 @@ async function vistaEspectador(usuario) {
   <div class="gift-sheet" id="gift-sheet" role="dialog" aria-label="Enviar regalo">
     <div class="grab"></div>
     <div class="gifts-head"><span>🎁 Regalo para @${esc(c.usuario)}</span>${TOKEN ? '<span style="display:flex;gap:6px"><button class="coins-chip sc-btn" data-superchat hidden>💬 Super Chat</button><button class="coins-chip" id="sheet-recargar">🪙 <span id="sheet-coins">0</span> · Recargar</button></span>' : ''}</div>
-    <div class="gifts-row">${CFG.regalos.map(g => `<button class="gift" data-g="${g.id}" title="${esc(g.nombre)} · ${g.monedas} UpCoins"><span class="e">${g.emoji}</span><span class="n">${esc(g.nombre)}</span><span class="c">🪙 ${fmt(g.monedas)}</span></button>`).join('')}</div>
+    <div class="gifts-row">${CFG.regalos.map(g => `<button class="gift" data-g="${g.id}" title="${esc(g.nombre)} · ${g.monedas} Lurs"><span class="e">${g.emoji}</span><span class="n">${esc(g.nombre)}</span><span class="c">🪙 ${fmt(g.monedas)}</span></button>`).join('')}</div>
   </div>`}`;
 
   const video = $('vid'), pov = $('pov'), capa = capaRegalos($('gl')), pw = $('pw'), ov = burbujas($('ov-chat'));
@@ -555,14 +555,14 @@ async function vistaEspectador(usuario) {
   document.querySelectorAll('.gift').forEach(b => b.onclick = async () => {
     if (!TOKEN) return irLogin();
     const g = CFG.regalos.find(x => x.id === b.dataset.g);
-    if (monedas < g.monedas) { toast(`Necesitas ${g.monedas} UpCoins para ${g.nombre}`); recargar(); return; }
+    if (monedas < g.monedas) { toast(`Necesitas ${g.monedas} Lurs para ${g.nombre}`); recargar(); return; }
     b.classList.add('sending');
     try {
       const d = await api(`/live/${liveId}/regalo`, { method: 'POST', body: { regaloId: g.id, cantidad: 1, clave: uid() } });
       if (typeof d.monedas === 'number') { monedas = d.monedas; $('coins-n').textContent = fmt(monedas); if ($('sheet-coins')) $('sheet-coins').textContent = fmt(monedas); }
       if (hoja?.contains(b)) abrirHoja(false);
     } catch (e) {
-      if (e.status === 402) { toast('No tienes UpCoins suficientes'); recargar(); }
+      if (e.status === 402) { toast('No tienes Lurs suficientes'); recargar(); }
       else toast(e.message);
     } finally { b.classList.remove('sending'); }
   });
@@ -610,7 +610,7 @@ async function vistaEstudio() {
           <button id="ov-flip" aria-label="Voltear cámara" hidden><span class="i">🔄</span>Voltear</button>
           <button id="ov-toggle" aria-label="Mostrar u ocultar comentarios"><span class="i">💬</span>Chat</button>
           <button id="ov-share" aria-label="Compartir"><span class="i"><ion-icon name="share-social"></ion-icon></span>Compartir</button>
-          <button id="ov-promo" aria-label="Promover live con UpCoins"><span class="i">🚀</span>Promover</button>
+          <button id="ov-promo" aria-label="Promover live con Lurs"><span class="i">🚀</span>Promover</button>
           <button id="ov-end" class="danger" aria-label="Terminar live"><span class="i">⏹</span>Terminar</button>
         </div>
         <form class="ov-bar" id="ov-form" autocomplete="off"><input id="ov-in" maxlength="200" placeholder="Habla con tu comunidad…" enterkeyhint="send" aria-label="Mensaje"><button class="send" aria-label="Enviar"><ion-icon name="send"></ion-icon></button></form>
@@ -661,7 +661,7 @@ async function vistaEstudio() {
           <button class="btn btn-ghost" id="b-flip" hidden><ion-icon name="camera-reverse"></ion-icon> Voltear cámara</button>
           <button class="btn btn-ghost" id="b-mic-t"><ion-icon name="mic"></ion-icon> Silenciar micro</button>
           <button class="btn btn-ghost" id="b-share-l"><ion-icon name="share-social"></ion-icon> Compartir enlace</button>
-          <button class="btn btn-ghost" id="b-promo"><ion-icon name="rocket"></ion-icon> Promover con UpCoins</button>
+          <button class="btn btn-ghost" id="b-promo"><ion-icon name="rocket"></ion-icon> Promover con Lurs</button>
           <button class="btn btn-danger" id="b-end"><ion-icon name="stop-circle"></ion-icon> Terminar live</button>
         </div>
         <p class="fine" id="earn-note"></p>
@@ -1072,13 +1072,13 @@ async function vistaEstudio() {
     socket.on('regalo', g => {
       capa.regalo(g); chat.regalo(g); ov.regalo(g);
       ganado += g.total * CFG.monedaUsd * (1 - CFG.comision);
-      $('k-g').textContent = `🪙 ${(ganado / CFG.monedaUsd).toLocaleString('es-CO', { maximumFractionDigits: 1 })}`;   // ganado en UpCoins
+      $('k-g').textContent = `🪙 ${(ganado / CFG.monedaUsd).toLocaleString('es-CO', { maximumFractionDigits: 1 })}`;   // ganado en Lurs
     });
     socket.on('reemplazado', () => { toast('Abriste el estudio en otra pestaña. Esta se desconectó.', 6000); enVivo = false; window.onbeforeunload = null; detenerCaptura(); peers.forEach((_, p) => cerrarPeer(p)); socket.disconnect(); });
     socket.on('fin', ({ motivo }) => terminar(motivo, true));
     timers.push(setInterval(() => socket.emit('latido', { liveId }), 25000));
     timers.push(setInterval(() => { const t = $('s-t'); if (t) t.textContent = dur(Date.now() - inicio); }, 1000));
-    $('earn-note').innerHTML = `Recibes el <b>${Math.round((1 - CFG.comision) * 100)}%</b> del valor de cada regalo. ${CFG.retencionDias ? `Las ganancias (en UpCoins) quedan retenidas ${CFG.retencionDias} días (protección contra fraudes y contracargos) y luego pasan a tus UpCoins retirables.` : ''}`;
+    $('earn-note').innerHTML = `Recibes el <b>${Math.round((1 - CFG.comision) * 100)}%</b> del valor de cada regalo. ${CFG.retencionDias ? `Las ganancias (en Lurs) quedan retenidas ${CFG.retencionDias} días (protección contra fraudes y contracargos) y luego pasan a tus Lurs retirables.` : ''}`;
   }
 
   $('b-tit').onclick = async () => { try { await api('/live/titulo', { method: 'PUT', body: { titulo: $('l-tit').value } }); $('ov-title').textContent = $('l-tit').value; toast('Título actualizado'); } catch (e) { toast(e.message); } };
@@ -1140,7 +1140,7 @@ async function vistaEstudio() {
         <div class="kpi glass"><b>${dur((r.fin ? new Date(r.fin) : Date.now()) - inicio)}</b><small>Duración</small></div>
         <div class="kpi glass"><b>${fmt(r.pico ?? pico)}</b><small>Pico</small></div>
         <div class="kpi glass"><b>${fmt(r.likes ?? 0)}</b><small>Me gusta</small></div>
-        <div class="kpi glass money"><b>🪙 ${(ganado / (CFG?.monedaUsd || 0.02)).toLocaleString('es-CO', { maximumFractionDigits: 1 })}</b><small>UpCoins ganados</small></div>
+        <div class="kpi glass money"><b>🪙 ${(ganado / (CFG?.monedaUsd || 0.02)).toLocaleString('es-CO', { maximumFractionDigits: 1 })}</b><small>Lurs ganados</small></div>
       </div>
       <div class="rep-box" id="rep-box" hidden></div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-ghost" href="/">Volver a Lurveta</a><a class="btn btn-live" href="./live.html?estudio=1">Nuevo live</a></div></div>`;
@@ -1190,10 +1190,10 @@ async function abrirMonedas() {
   const saldo = await refrescarMonedas() || {};
   document.querySelector('.modal-bg')?.remove();
   const bg = document.createElement('div'); bg.className = 'modal-bg';
-  bg.innerHTML = `<div class="modal glass" role="dialog" aria-modal="true" aria-label="Conseguir UpCoins">
-    <div class="modal-head"><h2>🪙 Conseguir UpCoins</h2><button class="ico-btn" id="m-x" aria-label="Cerrar"><ion-icon name="close"></ion-icon></button></div>
+  bg.innerHTML = `<div class="modal glass" role="dialog" aria-modal="true" aria-label="Conseguir Lurs">
+    <div class="modal-head"><h2>🪙 Conseguir Lurs</h2><button class="ico-btn" id="m-x" aria-label="Cerrar"><ion-icon name="close"></ion-icon></button></div>
     <div id="m-tienda"></div>
-    <p class="fine">El creador recibe el ${Math.round((1 - (CFG?.comision ?? 0.3)) * 100)}% del valor de cada regalo.${saldo.saldoRetenido ? ` Tus ganancias en retención: <b>🪙 ${(saldo.saldoRetenido / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} UC</b>.` : ''}</p>
+    <p class="fine">El creador recibe el ${Math.round((1 - (CFG?.comision ?? 0.3)) * 100)}% del valor de cada regalo.${saldo.saldoRetenido ? ` Tus ganancias en retención: <b>🪙 ${(saldo.saldoRetenido / 0.02).toLocaleString('es-CO', { maximumFractionDigits: 2 })} Lurs</b>.` : ''}</p>
   </div>`;
   document.body.appendChild(bg);
   const cerrar = () => { bg.remove(); document.removeEventListener('keydown', esc_); };
@@ -1202,7 +1202,7 @@ async function abrirMonedas() {
   bg.onclick = e => { if (e.target === bg) cerrar(); };
   bg.querySelector('#m-x').onclick = cerrar;
   window.UGPagos.tienda(bg.querySelector('#m-tienda'), {
-    alComprar: d => { monedas = d.monedas; $('coins-n').textContent = fmt(monedas); toast(`✅ +${fmt(d.acreditadas)} UpCoins`); setTimeout(cerrar, 900); },
+    alComprar: d => { monedas = d.monedas; $('coins-n').textContent = fmt(monedas); toast(`✅ +${fmt(d.acreditadas)} Lurs`); setTimeout(cerrar, 900); },
   });
 }
 

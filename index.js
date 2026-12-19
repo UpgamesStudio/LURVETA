@@ -89,7 +89,7 @@ const moderarPublicacion = id => Moderacion.publicacion(id, { Juego, crearNotif,
 Moderacion.alReintentar('publicacion', d => moderarPublicacion(d.ref));
 // Lo que quedó sin analizar se reintenta cada 5 minutos, de poco en poco (no compite con el uso normal de la IA)
 setInterval(() => Moderacion.reintentarPendientes(8).then(r => { if (r.revisados) logger.info(`[moderacion] re-analizados ${r.revisados} pendientes`); }).catch(() => {}), 5 * 60e3).unref();
-const Extras          = require('./modulos/extras');     // usos extra de los UpCoins y misiones
+const Extras          = require('./modulos/extras');     // usos extra de los Lurs y misiones
 const UCmod           = require('./modulos/upcoins');
 const searchModule    = require('./modulos/search');
 // ==========================================
@@ -574,19 +574,19 @@ JuegoSchema.post(['save', 'insertMany', 'updateOne', 'updateMany', 'findOneAndUp
 });
 JuegoSchema.add({ imageOrigen: { type: String, default: '' }, portadaMigrada: { type: Boolean, default: false } });
 // Visibilidad: impulsoHasta = el autor tiene Premium (sube en el inicio); destacadoHasta = lo
-// destacó pagando UpCoins (aparece arriba marcado como "Promocionado")
+// destacó pagando Lurs (aparece arriba marcado como "Promocionado")
 JuegoSchema.add({ impulsoHasta: { type: Date, default: null }, destacadoHasta: { type: Date, default: null } });
 // Alertas de actualización a quien la guardó en favoritos (modulos/avisosVersion.js)
 JuegoSchema.add({ actualizacionPendiente: { type: Boolean, default: false }, avisoActualizacionEn: { type: Date, default: null } });
 JuegoSchema.index({ actualizacionPendiente: 1 }, { partialFilterExpression: { actualizacionPendiente: true } });
 JuegoSchema.add({ comprasAplicadas: { type: [String], default: undefined, select: false } });   // refs de promociones ya aplicadas (entrega única, modulos/upcoins.js)
-// Nivel de la promoción pagada (estandar | plus | max): más UpCoins, más peso en el feed (upgames-ranking.js)
+// Nivel de la promoción pagada (estandar | plus | max): más Lurs, más peso en el feed (upgames-ranking.js)
 JuegoSchema.add({ promoNivel: { type: String, default: null } });
-// UpCoins por día de la promoción vigente: cuanto más invierte el creador, más pesa (upgames-ranking.js)
+// Lurs por día de la promoción vigente: cuanto más invierte el creador, más pesa (upgames-ranking.js)
 JuegoSchema.add({ promoUCDia: { type: Number, default: 0 } });
 // Me gusta (distinto de guardar en favoritos): contador para las tarjetas y el feed de videos
 JuegoSchema.add({ meGustaCount: { type: Number, default: 0, min: 0 } });
-// Revisión prioritaria pagada con UpCoins (rutas/extrasUC.js): va primero en la cola; si no se revisa en 24 h se devuelve
+// Revisión prioritaria pagada con Lurs (rutas/extrasUC.js): va primero en la cola; si no se revisa en 24 h se devuelve
 // Posible juego comercial completo (modulos/sospecha.js): se publica, sigue con anuncios,
 // pero no genera pagos al creador mientras el equipo lo verifica
 JuegoSchema.add({ pagoPausado: { type: Boolean, default: false }, sospecha: { type: mongoose.Schema.Types.Mixed, default: null },
@@ -623,7 +623,7 @@ const UsuarioSchema = new mongoose.Schema({
     // Live: monedas compradas (para regalar) y ganancias de regalos aún en retención
     monedas:       { type: Number, default: 0, min: 0 },
     ucPromo:       { type: Number, min: 0 },   // F3: parte de `monedas` sin dinero detrás (modulos/upcoins.js)
-    ucv:           { type: Number, default: 2 },   // versión de UpCoins de `monedas` (2 = 1 UC vale US$0,02)
+    ucv:           { type: Number, default: 2 },   // versión de Lurs de `monedas` (2 = 1 Lur vale US$0,02)
     saldoRetenido: { type: Number, default: 0, min: 0 },
     // Referidos (modulos/referidos.js): quién lo invitó y si ya se pagó la invitación
     referidoPor:     { type: String, default: '', index: true },
@@ -642,11 +642,14 @@ const UsuarioSchema = new mongoose.Schema({
     avanzadoHasta:    { type: Date, default: null },   // Avanzado (F3): espacio de Business hasta STORAGE_AVANZADO_GB (modulos/archivos.js)
     planRecordatorio: { type: Boolean, default: true },   // avisar 2 días antes de que venza
     paseFondoUsd:     { type: Number, default: 0 },   // fondo para creadores de sus Premium (≤ 25 % de lo pagado)
-    // Nexa: mensajes gratis usados hoy y créditos comprados con UpCoins
+    // Nexa: mensajes gratis usados hoy y créditos comprados con Lurs
     iaUso:            { dia: { type: String, default: '' }, usados: { type: Number, default: 0 }, premium: { type: Number, default: 0 } },   // premium: solo estadística
     iaCreditos:       { type: Number, default: 0, min: 0 },
+    iaPagoLurs:       { type: Boolean, default: undefined },          // Nexa: seguir con Lurs cuando no queda cupo (lo activa el usuario)
+    iaLursAcum:       { type: Number, default: undefined, min: 0 },   // Nexa con Lurs: fracción de Lur aún sin cobrar (modulos/nexus/tarifa.js)
+    iaLursGastados:   { type: Number, default: undefined },           // Nexa con Lurs: total gastado (estadística)
     iaReservas:       { type: [{ _id: false, id: String, via: String, dia: String, fecha: Date }], default: undefined, select: false },
-    // Estilo comprado con UpCoins o ganado en misiones (modulos/extras.js)
+    // Estilo comprado con Lurs o ganado en misiones (modulos/extras.js)
     cosmeticos:       { type: [String], default: [] },
     estilo:           { marco: { type: String, default: '' }, color: { type: String, default: '' }, fondo: { type: String, default: '' }, tarjeta: { type: String, default: '' }, insignias: { type: [String], default: [] } },
     // Dónde recibe sus retiros (rutas/cobros.js). Los datos van cifrados; resumen = versión enmascarada
@@ -662,7 +665,7 @@ const UsuarioSchema = new mongoose.Schema({
     academyReembolsos: { type: [String], default: undefined, select: false }, // referencias de reembolso aplicadas atómicamente
     creadorOperacion: { type: mongoose.Schema.Types.Mixed, default: undefined, select: false }, // slot durable de un abono de creador
     comprasAplicadas: { type: [String], default: undefined, select: false },   // refs de compras ya entregadas (entrega única, modulos/upcoins.js)
-    ucAbiertos: { type: [mongoose.Schema.Types.Mixed], default: undefined, select: false },   // diario de cobros de UpCoins en curso (modulos/upcoins.js)
+    ucAbiertos: { type: [mongoose.Schema.Types.Mixed], default: undefined, select: false },   // diario de cobros de Lurs en curso (modulos/upcoins.js)
     retirosDevueltos: { type: [String], default: undefined, select: false },   // retiros devueltos al saldo tras una incidencia (una sola vez, modulos/retiros.js)
     reputacion: { type: Number, default: 0 },
     listaSeguidores: [String],
@@ -1375,7 +1378,7 @@ const live = require('./rutas/live').registrar(app, server, {
     verificarToken, verificarAdmin, Usuario, Notificacion, logger, config, validarSesion, usuarioOpcional,
     estaSuspendido: u => adminPanel.estaSuspendido(u), getPayPalAccessToken,
 });
-// Lurveta RACING (games/monoplaza): mejoras y cosméticos con UpCoins y salas multijugador (Socket.IO /apexgp)
+// Lurveta RACING (games/monoplaza): mejoras y cosméticos con Lurs y salas multijugador (Socket.IO /apexgp)
 require('./rutas/apexgp').registrar(app, { verificarToken, Usuario, LiveTx: live.LiveTx, io: live.io, logger, JWT_SECRET, estaSuspendido: u => adminPanel.estaSuspendido(u) });
 
 // Acceso directo (legado): la descarga ya es directa para todos; se conservan los accesos comprados y sus pagos
@@ -1387,17 +1390,17 @@ const tienda = require('./rutas/tienda').registrar(app, {
     acceso: accesoDirecto, logger, apiUrlSelf: API_URL_SELF, olvidarPerfil: live.olvidarPerfil,
 });
 live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', sancionar));
-// Usos extra de los UpCoins: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
+// Usos extra de los Lurs: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
 require('./rutas/business').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger });   // Lurveta Business: experiencia Personal/Business (bandera BUSINESS_EXPERIENCE_ENABLED)
 require('./rutas/extrasUC').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, LiveTx: live.LiveTx, Notificacion, logger, olvidarPerfil: live.olvidarPerfil });
-// Lurveta Academy: cursos (650 UC o Premium mensual/anual), aprendizaje, evaluaciones, certificados y tutor Nexa
+// Lurveta Academy: cursos (650 Lurs o Premium mensual/anual), aprendizaje, evaluaciones, certificados y tutor Nexa
 // En producción las URLs firmadas de los archivos apuntan al dominio de la API; en local, al propio servidor.
 const academy = require('./rutas/academy').registrar(app, {
     verificarToken, usuarioOpcional, Usuario, LiveTx: live.LiveTx, Notificacion, logger,
     llm: nexusLLM, nexusCuota: nexusRutas, apiUrl: config.NODE_ENV === 'production' ? API_URL_SELF : '', cloudinary,
 });
 nexusDeps.academy = academy;
-tienda.vincular({ alRevertirCompra: academy.alRevertirCompra });   // contracargo de UpCoins → cursos pagados con ellas en revisión
+tienda.vincular({ alRevertirCompra: academy.alRevertirCompra });   // contracargo de Lurs → cursos pagados con ellos en revisión
 require('./rutas/adminAcademy').registrar(app, { verificarAdmin, Usuario, LiveTx: live.LiveTx, Notificacion, logger, academy });
 // Reseñas con estrellas y colecciones de publicaciones
 // Métricas de producto (eventos anónimos + panel admin)
@@ -1409,7 +1412,7 @@ require('./rutas/compat').registrar(app, { verificarToken, Juego, Moderacion, Li
 require('./rutas/social').registrar(app, { verificarToken, verificarAdmin, usuarioOpcional, Usuario, Juego, Moderacion, Limites, crearNotif, logger });
 // Grupos y comunidades del chat (rutas/grupos.js): cero tolerancia y +18 incluidos
 require('./rutas/grupos').registrar(app, { verificarToken, Usuario, Notificacion, push, imagenes, urlImagenSegura, Moderacion, CeroTolerancia, Limites, logger });
-// Panel admin → Economía (UpCoins, ventas, Premium, Nexa, destacadas)
+// Panel admin → Economía (Lurs, ventas, Premium, Nexa, destacadas)
 require('./rutas/adminEconomia').registrar(app, { verificarAdmin, Usuario, Juego, LiveTx: live.LiveTx, Pago, Notificacion, logger, olvidarPerfil: live.olvidarPerfil });
 // Panel admin → Empresa (solo el dueño): estado de resultados, costos, caja, operación, crecimiento y respaldo
 require('./rutas/empresa').registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx: live.LiveTx, logger, correo, mercadoPago, getPayPalAccessToken, cloudinary, puerto: config.PORT, sitioUrl: APP_URL });

@@ -58,10 +58,10 @@ MongoDB en memoria y la red de anuncios bloqueada. CI verde no equivale a produc
 
 ## Borrador de aviso a creadores (H23, para aprobación)
 
-> **Cambio en los retiros desde el 15 de enero de 2027.** Desde esa fecha solo serán retirables los UpCoins que
+> **Cambio en los retiros desde el 15 de enero de 2027.** Desde esa fecha solo serán retirables los Lurs que
 > ganes por publicidad. Lo que recibas de otros usuarios (regalos, Super Chat, apoyos, accesos y aperturas Premium)
-> conservará la clase con la que se pagó: lo pagado con UpCoins ganados por publicidad seguirá siendo retirable tras
-> 7 días; lo pagado con UpCoins comprados, de regalo, de Premium o con tarjeta te llegará como UpCoins para usar en
+> conservará la clase con la que se pagó: lo pagado con Lurs ganados por publicidad seguirá siendo retirable tras
+> 7 días; lo pagado con Lurs comprados, de regalo, de Premium o con tarjeta te llegará como Lurs para usar en
 > Lurveta. Recibes el mismo valor. No es retroactivo: tu saldo actual y lo que esté en retención antes de esa fecha no
 > cambian. Además, lo que ganes por publicidad aparecerá como «por confirmar» hasta que lo conciliemos con la red de
 > anuncios. Términos: lurveta.com/public/terminos_condiciones.html#solo-publicidad

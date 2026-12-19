@@ -5,7 +5,7 @@
  * superados, preguntas acertadas, evaluaciones aprobadas y días con actividad). No hay un saldo de
  * XP aparte que se pueda inflar ni que haya que migrar: si el progreso existe, los XP existen.
  *
- * Los XP son educativos: no se convierten en UpCoins, no tienen valor económico y no generan
+ * Los XP son educativos: no se convierten en Lurs, no tienen valor económico y no generan
  * ninguna obligación financiera. No tocan modulos/upcoins.js ni ninguna transacción.
  */
 'use strict';

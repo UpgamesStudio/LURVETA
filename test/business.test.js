@@ -69,7 +69,7 @@ const PIN = 'llave-de-prueba-business-1';
         for (const k of ['saldo', 'upcoins', 'planHasta', 'adminRol', 'verificadoNivel', 'listaSeguidores', 'email', 'password', 'sesionVer'])
             assert.deepEqual(despues[k], antes[k], `${k} intacto`);
         assert.deepEqual(Object.keys(despues.experiencia).sort(), ['actualizado', 'modo', 'rev', 'version']);
-        console.log('  ✓ saldo, UpCoins, plan, rol, verificación, seguidores y sesión intactos');
+        console.log('  ✓ saldo, Lurs, plan, rol, verificación, seguidores y sesión intactos');
 
         // Volver a Personal conserva el espacio; volver a Business lo reutiliza (sin renombrarlo)
         r = await llamar(tA, 'PATCH', '/business/me/experience', { modo: 'personal' });

@@ -1,10 +1,10 @@
 /**
- * F3 · antifraude de UpCoins (modulos/antifraude.js + hook de LiveTx en rutas/live.js) con MongoDB en memoria.
+ * F3 · antifraude de Lurs (modulos/antifraude.js + hook de LiveTx en rutas/live.js) con MongoDB en memoria.
  *  - Apagada (sin UC_ANTIFRAUDE): los abonos no cambian.
- *  - Lo pagado con UC comprados madura 120 días desde la última compra con dinero del pagador.
+ *  - Lo pagado con Lurs comprados madura 120 días desde la última compra con dinero del pagador.
  *  - Cuentas vinculadas, tope diario y pagador nuevo → revisión humana (sin fecha de liberación).
- *  - Pagado solo con UC ganados: retención normal.
- *  - Retiro con más del 50 % de UC comprados de 1–2 pagadores → señales; incidencia abierta → bloqueo.
+ *  - Pagado solo con Lurs ganados: retención normal.
+ *  - Retiro con más del 50 % de Lurs comprados de 1–2 pagadores → señales; incidencia abierta → bloqueo.
  * Autónomo: `node test/antifraude.test.js`.
  */
 'use strict';
@@ -44,17 +44,17 @@ const cerca = (a, b, msg, tol = 60e3) => assert.ok(Math.abs(new Date(a).getTime(
         process.env.UC_ANTIFRAUDE = '1';
         // Maduración desde la última compra con dinero (10 días atrás → 110 días desde hoy)
         await LiveTx.create({ tipo: 'compra', usuario: 'ana', monedas: 500, usd: 10, metodo: 'paypal', ref: 'compra-ana', estado: 'completada', fecha: new Date(Date.now() - 10 * DIA) });
-        await LiveTx.create({ tipo: 'compra', usuario: 'ana', monedas: 50, usd: 1, metodo: 'upcoins', ref: 'cosmetico-ana', estado: 'completada', fecha: new Date() });   // pagada con UC: no cuenta
+        await LiveTx.create({ tipo: 'compra', usuario: 'ana', monedas: 50, usd: 1, metodo: 'upcoins', ref: 'cosmetico-ana', estado: 'completada', fecha: new Date() });   // pagada con Lurs: no cuenta
         t = await abono('ana', 100);
         cerca(t.liberarEn, Date.now() + 110 * DIA, 'madura 120 días desde la compra'); assert.deepEqual(t.antifraude.motivos, []);
         assert.equal(t.estado, 'retenida');
-        console.log('  ✓ lo pagado con UC comprados madura 120 días desde la última compra con dinero');
+        console.log('  ✓ lo pagado con Lurs comprados madura 120 días desde la última compra con dinero');
 
         // Sin compra registrada: 120 días desde hoy; liberación inmediata (RETENCION 0) también se retiene
         t = await abono('beto', 50, 0, { estado: 'liberada', liberarEn: null, destinatario: 'ana' });
         assert.equal(t.estado, 'retenida'); cerca(t.liberarEn, Date.now() + 120 * DIA, 'sin compra: desde hoy');
 
-        // Solo UC ganados: retención normal, sin marca
+        // Solo Lurs ganados: retención normal, sin marca
         t = await abono('beto', 0, 80);
         cerca(t.liberarEn, Date.now() + 7 * DIA, 'ganados: retención normal'); assert.equal(t.antifraude, undefined);
         console.log('  ✓ pagado con ganados o sin creador: sin cambios');
@@ -74,7 +74,7 @@ const cerca = (a, b, msg, tol = 60e3) => assert.ok(Math.abs(new Date(a).getTime(
         t = await abono('ana', 2000); assert.deepEqual(t.antifraude.motivos, ['tope_diario']); assert.equal(t.liberarEn, null);
         console.log('  ✓ vinculadas, pagador nuevo y tope diario → revisión humana sin fecha de liberación');
 
-        // Retiro: lo liberado a la creadora viene sobre todo de UC comprados de un solo pagador
+        // Retiro: lo liberado a la creadora viene sobre todo de Lurs comprados de un solo pagador
         await LiveTx.updateMany({ destinatario: 'creadora' }, { $set: { estado: 'liberada' } });
         let r = await AF.evaluarRetiro('creadora', { Usuario, LiveTx });
         assert.ok(r && r.parteComprados > 0.5, JSON.stringify(r)); assert.ok(r.motivos.includes('cuentas_nuevas'));
@@ -92,7 +92,7 @@ const cerca = (a, b, msg, tol = 60e3) => assert.ok(Math.abs(new Date(a).getTime(
         assert.equal(await AF.evaluarRetiro('creadora', { Usuario, LiveTx }), null, 'apagada: sin señales');
         // Términos v8.7: encendido por defecto en producción; UC_ANTIFRAUDE=0 lo apaga
         assert.deepEqual([AF.activo({ NODE_ENV: 'production' }), AF.activo({ NODE_ENV: 'production', UC_ANTIFRAUDE: '0' }), AF.activo({}), AF.activo({ UC_ANTIFRAUDE: '1' })], [true, false, false, true]);
-        console.log('  ✓ retiros: señales con más del 50 % de UC comprados; incidencia abierta bloquea; apagada no marca');
+        console.log('  ✓ retiros: señales con más del 50 % de Lurs comprados; incidencia abierta bloquea; apagada no marca');
         console.log('antifraude: pruebas OK');
     } finally { await mongoose.disconnect(); await m.stop(); }
 })().catch(e => { console.error(e); process.exit(1); });

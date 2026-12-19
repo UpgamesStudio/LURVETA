@@ -9,7 +9,7 @@
    • Me gusta (corazón) y Guardar (marcador) son distintos: el me gusta es
      una reacción; guardar lo deja en Favoritos. Los dos (y las vistas)
      pesan en el orden de Nexa (upgames-ranking.js), igual que las
-     promociones con UpCoins, segmentadas por los gustos de cada usuario.
+     promociones con Lurs, segmentadas por los gustos de cada usuario.
    • El video es el protagonista: riel lateral de acciones (me gusta,
      comentarios, guardar, compartir y «más»), creador y datos abajo,
      publicación destacada como acceso directo y progreso arrastrable.

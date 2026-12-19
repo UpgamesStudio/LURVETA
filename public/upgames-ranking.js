@@ -5,10 +5,10 @@
 
    PUNTAJE = P + (1 − P) × ORGÁNICO              (todo entre 0 y 1)
 
-   P  = peso de la PROMOCIÓN pagada con UpCoins (0 si no tiene). Crece con
-        las UpCoins por día que invierte el creador: 50 UC/día = 30 %,
+   P  = peso de la PROMOCIÓN pagada con Lurs (0 si no tiene). Crece con
+        los Lurs por día que invierte el creador: 50 Lurs/día = 30 %,
         cada vez que se duplica la inversión suma 12 puntos, hasta 85 %
-        (Plus ≈ 42 %, Máx ≈ 52 %, 1.000 UC/día ≈ 82 %, más ≈ 85 %).
+        (Plus ≈ 42 %, Máx ≈ 52 %, 1.000 Lurs/día ≈ 82 %, más ≈ 85 %).
         SEGMENTADA POR GUSTOS: con quien ya eligió contenido parecido
         (mismo juego o género, p. ej. carreras) la promoción pesa completa;
         con el resto pesa un 35 %. Sin historial (aún no sabemos qué le
@@ -70,7 +70,7 @@
   }
   const PERSONALES = ['gustos', 'recurrencia'];
 
-  // Promoción con UpCoins: duración a elegir y nivel (más UpCoins = más peso)
+  // Promoción con Lurs: duración a elegir y nivel (más Lurs = más peso)
   const PROMO_NIVELES = [   // el peso se calcula con pesoDeUCDia (≈ 30 %, 42 %, 52 %)
     { id: 'estandar', nombre: 'Estándar', mult: 1 },
     { id: 'plus',     nombre: 'Plus',     mult: 2 },
@@ -78,14 +78,14 @@
   ];
   const PROMO_PREMIUM = 0.10;            // autores con Premium activo
   const PROMO_DIAS = [1, 3, 7, 14, 30];
-  const PROMO_UC_DIA = 50;               // 1 día Estándar = 50 UpCoins (como antes)
+  const PROMO_UC_DIA = 50;               // 1 día Estándar = 50 Lurs (como antes)
   const PROMO_DESCUENTO = { 1: 1, 3: 0.9, 7: 0.8, 14: 0.72, 30: 0.65 };   // más días, más barato por día
   const nivel = id => PROMO_NIVELES.find(n => n.id === id) || null;
   const PROMO_PESO_MIN = 0.30, PROMO_PESO_MAX = 0.85, PROMO_PASO = 0.12;   // +12 puntos cada vez que se duplica la inversión
   const PROMO_MONTO_MAX = 100000000;
-  /** Peso de la promoción según las UpCoins por día (equivalentes, sin el descuento por días). */
+  /** Peso de la promoción según los Lurs por día (equivalentes, sin el descuento por días). */
   const pesoDeUCDia = uc => (uc > 0 ? Math.min(PROMO_PESO_MAX, Math.max(PROMO_PESO_MIN, PROMO_PESO_MIN + PROMO_PASO * Math.log2(uc / PROMO_UC_DIA))) : 0);
-  /** UpCoins por día equivalentes de un pago (sin el descuento por comprar muchos días). */
+  /** Lurs por día equivalentes de un pago (sin el descuento por comprar muchos días). */
   const ucDiaEquivalente = (monto, dias) => (PROMO_DESCUENTO[dias] ? monto / (dias * PROMO_DESCUENTO[dias]) : 0);
   const nivelDeUCDia = uc => (uc >= 160 ? 'max' : uc >= 90 ? 'plus' : 'estandar');
   /** Inversión libre: válida si alcanza al menos el precio Estándar de esos días. */
@@ -94,7 +94,7 @@
     return min && Number.isFinite(m) && m >= min && m <= PROMO_MONTO_MAX ? m : null;
   }
   PROMO_NIVELES.forEach(n => { n.peso = Math.round(pesoDeUCDia(PROMO_UC_DIA * n.mult) * 100) / 100; });
-  /** UpCoins de una promoción (redondeado a múltiplos de 5). null si la combinación no existe. */
+  /** Lurs de una promoción (redondeado a múltiplos de 5). null si la combinación no existe. */
   function precioPromo(dias, nivelId) {
     const n = nivel(nivelId), d = Number(dias);
     if (!n || !PROMO_DESCUENTO[d]) return null;

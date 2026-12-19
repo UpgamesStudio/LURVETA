@@ -45,7 +45,7 @@ Contenido del blog (público), dominio y consulta DNS, estadísticas diarias sin
 
 ## Programa de impulso a creadores
 
-Beneficio discrecional que entrega el equipo: **2.000 UpCoins promocionales** (no retirables ni canjeables por dinero) y **30 días de Premium** sin renovación automática, una vez por persona. Condiciones en Términos §08B. Hoy se otorga desde el panel admin (saldo de UpCoins y Premium); no hay un flujo automático.
+Beneficio discrecional que entrega el equipo: **2.000 Lurs promocionales** (no retirables ni canjeables por dinero) y **30 días de Premium** sin renovación automática, una vez por persona. Condiciones en Términos §08B. Hoy se otorga desde el panel admin (saldo de Lurs y Premium); no hay un flujo automático.
 
 ## Pruebas
 

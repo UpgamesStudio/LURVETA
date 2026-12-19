@@ -39,8 +39,8 @@ app.post('/admin/items/:id/sospecha', [verificarAdmin, param('id').isMongoId()],
             $push: { sospechaHistorial: { $each: [{ decision: d, por: sosp.revisadoPor, en: sosp.revisadoEn }], $slice: -50 } } });
         if (!r.matchedCount) return res.status(409).json({ success: false, code: 'CONFLICTO', error: 'Otro administrador ya decidió esta verificación.' });
         crearNotif({ destinatario: it.usuario, tipo: 'sistema', emisor: 'Lurveta', itemId: String(it._id), itemTitle: 'Revisión', itemImage: it.image || '',
-            mensaje: d === 'ok' ? `✅ Revisamos "${String(it.title).slice(0, 70)}": todo en orden. Vuelve a generar UpCoins con cada descarga.`
-                : `❌ Revisamos "${String(it.title).slice(0, 70)}" y parece un juego comercial completo: seguirá sin generar UpCoins. Si es un mod o configuración, edita el título y la descripción para dejarlo claro.` });
+            mensaje: d === 'ok' ? `✅ Revisamos "${String(it.title).slice(0, 70)}": todo en orden. Vuelve a generar Lurs con cada descarga.`
+                : `❌ Revisamos "${String(it.title).slice(0, 70)}" y parece un juego comercial completo: seguirá sin generar Lurs. Si es un mod o configuración, edita el título y la descripción para dejarlo claro.` });
         res.json({ success: true });
     } catch (e) { res.status(500).json({ success: false, error: e.message }); }
 });

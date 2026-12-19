@@ -1045,7 +1045,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ─── Desafío semanal: la misma vuelta para todos (circuito de la semana, seco y de día) ───
-// Cuenta en el ranking semanal de contrarreloj de ese circuito (los 5 mejores ganan UpCoins).
+// Cuenta en el ranking semanal de contrarreloj de ese circuito (los 5 mejores ganan Lurs).
 const ROTA_DESAFIO = ['principado', 'ardenas', 'bahia', 'levante', 'alpino', 'aerodromo', 'danubio', 'parque_real', 'bulevar', 'isla', 'dunas', 'desierto', 'valle', 'puerto', 'veloz'];
 function desafioSemana() {
   const lunes0 = Date.UTC(2024, 0, 1);                 // fue lunes
@@ -1064,7 +1064,7 @@ async function empezarDesafio() {
   if (circuitoId !== d.id) await cargarCircuito(d.id);
   fantasmaRival = null;
   empezar('contrarreloj', { clima: 'seco', hora: 'dia' });
-  mensaje('DESAFÍO SEMANAL', `${circuito.nombre} · los 5 mejores de la semana ganan UpCoins`, 3.5);
+  mensaje('DESAFÍO SEMANAL', `${circuito.nombre} · los 5 mejores de la semana ganan Lurs`, 3.5);
   progresar?.('desafio');
 }
 pintarDesafio();
@@ -2608,7 +2608,7 @@ function pintarCuenta() {
   const dentro = cuenta.conectado();
   $('#formLogin').classList.toggle('oculto', dentro);
   $('#cuentaSalir').classList.toggle('oculto', !dentro);
-  $('#cuentaEstado').innerHTML = dentro ? `Conectado como <b>@${u || 'tú'}</b>${perfilApex.upcoins != null ? ` · <b style="color:#ffd23f">${perfilApex.upcoins} UpCoins</b>` : ''}` : 'Inicia sesión para usar tus UpCoins, guardar tu garaje y aparecer con tu nombre en las salas en línea.';
+  $('#cuentaEstado').innerHTML = dentro ? `Conectado como <b>@${u || 'tú'}</b>${perfilApex.upcoins != null ? ` · <b style="color:#ffd23f">${perfilApex.upcoins} Lurs</b>` : ''}` : 'Inicia sesión para usar tus Lurs, guardar tu garaje y aparecer con tu nombre en las salas en línea.';
   $('#lgError').textContent = '';
 }
 $('#formLogin').addEventListener('submit', async (e) => {
@@ -2640,7 +2640,7 @@ async function refrescarPerfil() {
 }
 function actualizarCuentaMenu() {
   const u = cuenta.usuario();
-  $('#cuentaMenu').innerHTML = cuenta.conectado() ? `👤 <b>@${u || 'piloto'}</b> · <b style="color:#ffd23f">${perfilApex.upcoins ?? '…'}</b> UpCoins` : '<a href="#" id="lnkEntrar" style="color:#9fd3ff">Inicia sesión con Lurveta</a>';
+  $('#cuentaMenu').innerHTML = cuenta.conectado() ? `👤 <b>@${u || 'piloto'}</b> · <b style="color:#ffd23f">${perfilApex.upcoins ?? '…'}</b> Lurs` : '<a href="#" id="lnkEntrar" style="color:#9fd3ff">Inicia sesión con Lurveta</a>';
   const l = $('#lnkEntrar'); if (l) l.onclick = (e) => { e.preventDefault(); pantallaPrevia = 'menu'; mostrar('cuenta'); };
 }
 
@@ -2694,19 +2694,19 @@ function pintarGaraje() {
     EQUIPOS.map((eq, k) => `<div class="ficha coche ${eqSel === k ? 'sel' : ''}" data-equipo="${k}"><i class="muestra" style="background:linear-gradient(135deg, ${eq.base} 0 55%, ${eq.acento} 55% 75%, ${eq.tercero || '#fff'} 75%)"></i>${eq.nombre}<span class="precio libre">${eqSel === k ? 'TU COCHE' : k === 0 ? 'TU DISEÑO' : 'GRATIS'}</span></div>`).join('') + '</div>';
   document.querySelectorAll('#garaje [data-equipo]').forEach(b => b.onclick = () => { equipado.equipo = +b.dataset.equipo; aplicarEquipado(); });
   document.querySelectorAll('#garaje [data-forma]').forEach(b => b.onclick = () => { equipado.forma = b.dataset.forma || null; aplicarEquipado(); });
-  $('#saldoUC').textContent = cuenta.conectado() ? `${perfilApex.upcoins ?? '…'} UpCoins` : 'Sin sesión';
+  $('#saldoUC').textContent = cuenta.conectado() ? `${perfilApex.upcoins ?? '…'} Lurs` : 'Sin sesión';
   // mejoras de rendimiento
   const desc = { motor: '+1,2 % de potencia por nivel', aero: '+1 % de carga y −0,6 % de resistencia', frenos: '+3 % de frenada y mejor refrigeración', chasis: '−3 kg por nivel', neumaticos: '−6 % de desgaste y +0,4 % de agarre', ers: '+5 % de despliegue y +4 % de recuperación' };
   $('#tabMejoras').innerHTML = Object.entries(MEJORAS_INFO).map(([id, nom]) => {
     const n = perfilApex.mejoras[id] || 0;
     const pips = Array.from({ length: 5 }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('');
-    const boton = n >= 5 ? '<b class="mini" style="color:var(--verde)">MÁXIMO</b>' : `<button class="btn mini comprar" data-comprar="mejora:${id}">Nivel ${n + 1} · ${PRECIOS_NIVEL[n]} UC</button>`;
+    const boton = n >= 5 ? '<b class="mini" style="color:var(--verde)">MÁXIMO</b>' : `<button class="btn mini comprar" data-comprar="mejora:${id}">Nivel ${n + 1} · ${PRECIOS_NIVEL[n]} Lurs</button>`;
     return `<div class="mejora"><div><span class="nom">${nom}</span><div class="pips">${pips}</div></div>${boton}<span class="desc">${desc[id]}</span></div>`;
   }).join('') + '<p class="nota">Las mejoras cuentan en carreras contra la IA y en las salas en línea que las permitan.</p>';
   // librea
   const fichas = (tipo, nombres, actual) => Object.entries(nombres).map(([k, n]) => {
     const id = `${tipo}:${k}`, ok = tiene(id), precio = PRECIO_COSM[id] ?? 0;
-    return `<div class="ficha ${actual === k ? 'sel' : ''}" data-equipar="${tipo}" data-v="${k}">${n}<span class="precio ${ok ? 'libre' : ''}">${ok ? (actual === k ? 'EQUIPADO' : 'TUYO') : precio + ' UC'}</span></div>`;
+    return `<div class="ficha ${actual === k ? 'sel' : ''}" data-equipar="${tipo}" data-v="${k}">${n}<span class="precio ${ok ? 'libre' : ''}">${ok ? (actual === k ? 'EQUIPADO' : 'TUYO') : precio + ' Lurs'}</span></div>`;
   }).join('');
   const col = equipado.colores;
   $('#tabLibrea').innerHTML = `
@@ -2723,7 +2723,7 @@ function pintarGaraje() {
     <p class="nota" style="text-align:left">Descarga la plantilla, pinta encima con cualquier editor (respetando las tres vistas) y súbela. ${tiene('livery:propia') ? '' : 'Desbloquéala por 150 UC.'}</p>
     <div class="fila">
       <button class="btn mini" id="gPlantilla">Descargar plantilla</button>
-      ${tiene('livery:propia') ? `<label class="btn mini" style="text-align:center">Subir imagen<input type="file" accept="image/*" id="gSubir" hidden></label>${imagenLibrea ? `<button class="btn mini" id="gUsarPropia">${equipado.propia ? 'Usar diseño del juego' : 'Usar mi librea'}</button>` : ''}` : '<button class="btn mini comprar" data-comprar="cosmetico:livery:propia">Desbloquear · 150 UC</button>'}
+      ${tiene('livery:propia') ? `<label class="btn mini" style="text-align:center">Subir imagen<input type="file" accept="image/*" id="gSubir" hidden></label>${imagenLibrea ? `<button class="btn mini" id="gUsarPropia">${equipado.propia ? 'Usar diseño del juego' : 'Usar mi librea'}</button>` : ''}` : '<button class="btn mini comprar" data-comprar="cosmetico:livery:propia">Desbloquear · 150 Lurs</button>'}
     </div>`;
   $('#tabCasco').innerHTML = `
     <h3>Diseño del casco</h3><div class="rejilla">${fichas('casco', NOMBRES_CASCO, equipado.casco)}</div>
@@ -2758,18 +2758,18 @@ function aplicarEquipado() {
 }
 
 async function comprar(id, despues) {
-  if (!cuenta.conectado()) { avisoG('Inicia sesión con tu cuenta de Lurveta para comprar con UpCoins.'); pantallaPrevia = 'garaje'; mostrar('cuenta'); return; }
+  if (!cuenta.conectado()) { avisoG('Inicia sesión con tu cuenta de Lurveta para comprar con Lurs.'); pantallaPrevia = 'garaje'; mostrar('cuenta'); return; }
   avisoG('Comprando…');
   try {
     const d = await cuenta.comprar(id);
     perfilApex = { mejoras: d.mejoras || perfilApex.mejoras, cosmeticos: d.cosmeticos || perfilApex.cosmeticos, upcoins: d.upcoins };
     guardar();
-    avisoG(d.repetido ? 'Ya lo tenías.' : `¡Listo! −${d.precio} UpCoins`);
+    avisoG(d.repetido ? 'Ya lo tenías.' : `¡Listo! −${d.precio} Lurs`);
     despues?.();
     if (id.startsWith('mejora:')) { sesion.jugador.coche.ef = (await import('./config.js')).efectosMejoras(perfilApex.mejoras); }
     pintarGaraje();
   } catch (e) {
-    avisoG(e.status === 402 ? `${e.message}. Consigue UpCoins en lurveta.com` : e.message || 'No se pudo comprar');
+    avisoG(e.status === 402 ? `${e.message}. Consigue Lurs en lurveta.com` : e.message || 'No se pudo comprar');
   }
 }
 
@@ -2873,7 +2873,7 @@ $('#bBuscar').addEventListener('click', async () => {
   if (!r?.ok) { $('#mEstado').textContent = r?.error || 'No se pudo buscar'; return; }
   buscando = true;
   $('#bBuscar').textContent = '✕ Cancelar búsqueda';
-  $('#mEstado').innerHTML = `Buscando rivales de <b>${CAT.nombre}</b> de tu nivel (ELO ${r.elo} · ${r.nivel})… en cola: ${r.enCola}. Se empareja en cuanto haya otro piloto (hasta 22; la IA completa la parrilla).${cuenta.conectado() ? '' : '<br>Inicia sesión para ganar UpCoins en el top 10.'}`;
+  $('#mEstado').innerHTML = `Buscando rivales de <b>${CAT.nombre}</b> de tu nivel (ELO ${r.elo} · ${r.nivel})… en cola: ${r.enCola}. Se empareja en cuanto haya otro piloto (hasta 22; la IA completa la parrilla).${cuenta.conectado() ? '' : '<br>Inicia sesión para ganar Lurs en el top 10.'}`;
 });
 multi.on('emparejado', (d) => {
   buscando = false; $('#bBuscar').textContent = '⚡ Buscar partida';
@@ -2894,14 +2894,14 @@ multi.on('licencia', (d) => {
   if ($('#resultados').classList.contains('visible')) $('#resPremio').textContent = textoResRed();
 });
 const textoElo = (d) => { const dif = d.despues - d.antes; return `ELO ${d.antes} → ${d.despues} (${dif >= 0 ? '+' : ''}${dif}) · ${d.nivel}`; };
-// carrera rápida: UpCoins NO retirables por terminar en el top 10
+// carrera rápida: Lurs NO retirables por terminar en el top 10
 let ultimoPremio = null;
 const textoResRed = () => [ultimoPremio && textoPremio(ultimoPremio), ultimoElo && textoElo(ultimoElo), ultimaLic && textoLic(ultimaLic)].filter(Boolean).join(' · ');
-const textoPremio = (d) => d.tope ? `Hoy ya cobraste tus ${d.porDia} carreras premiadas` : `🪙 +${d.uc} UpCoins por terminar P${d.pos}${d.upcoins != null ? ` · tienes ${d.upcoins}` : ''}`;
+const textoPremio = (d) => d.tope ? `Hoy ya cobraste tus ${d.porDia} carreras premiadas` : `🪙 +${d.uc} Lurs por terminar P${d.pos}${d.upcoins != null ? ` · tienes ${d.upcoins}` : ''}`;
 multi.on('premio', (d) => {
   ultimoPremio = d;
   if (d.upcoins != null) { perfilApex.upcoins = d.upcoins; guardar(); }
-  if (d.uc > 0) setTimeout(() => mensaje('¡UPCOINS!', `+${d.uc} por terminar P${d.pos} · úsalas en el Garaje`, 3.5), 400);
+  if (d.uc > 0) setTimeout(() => mensaje('¡LURS!', `+${d.uc} por terminar P${d.pos} · úsalas en el Garaje`, 3.5), 400);
   if ($('#resultados').classList.contains('visible')) $('#resPremio').textContent = textoResRed();
 });
 multi.on('elo', (d) => {
@@ -2953,7 +2953,7 @@ function pintarSala() {
   const s = salaActual; if (!s) return;
   const yo = multi.yo, soyHost = s.host === yo;
   $('#salaTitulo').textContent = `${s.nombre} · ${s.codigo}`;
-  $('#salaInfo').innerHTML = `${s.rapida ? 'Partida rápida' : s.tipo === '1v1' ? 'Duelo 1 vs 1' : `Sala abierta · hasta ${s.max} pilotos`} · <b>${CIRCUITOS[s.circuito]?.nombre || ''}</b> · ${CLIMAS[s.clima] || 'Seco'} · ${s.vueltas} vueltas · ${s.mejoras ? 'con mejoras de UpCoins' : 'coches iguales'}${s.publica ? ' · pública' : ' · privada'}${s.licMin && s.licMin !== 'D' ? ` · exige licencia ${s.licMin}` : ''}<br>Comparte el código <b style="color:#ffd23f;font-size:16px">${s.codigo}</b> para que se unan.`;
+  $('#salaInfo').innerHTML = `${s.rapida ? 'Partida rápida' : s.tipo === '1v1' ? 'Duelo 1 vs 1' : `Sala abierta · hasta ${s.max} pilotos`} · <b>${CIRCUITOS[s.circuito]?.nombre || ''}</b> · ${CLIMAS[s.clima] || 'Seco'} · ${s.vueltas} vueltas · ${s.mejoras ? 'con mejoras de Lurs' : 'coches iguales'}${s.publica ? ' · pública' : ' · privada'}${s.licMin && s.licMin !== 'D' ? ` · exige licencia ${s.licMin}` : ''}<br>Comparte el código <b style="color:#ffd23f;font-size:16px">${s.codigo}</b> para que se unan.`;
   // el circuito de la sala se prepara mientras se espera
   if (s.categoria && s.categoria !== CAT.id && !cargando && s.estado === 'espera') ponerCategoria(s.categoria, false);
   if (s.circuito && (s.circuito !== circuito.id || circuito.categoria !== CAT.id) && !cargando && s.estado === 'espera') cargarCircuito(s.circuito);
@@ -3874,25 +3874,25 @@ function cerrarCarreraCampeonato(orden) {
   if (temporada.terminada && CAMP.tablaPilotos(temporada).findIndex(p => p.jugador) === 0) progresar('campeon');
   $('#resPremio').textContent = txt;
   guardar();
-  // puntos al ranking mundial (validados por el servidor); las UpCoins solo llegan al top 5 semanal
+  // puntos al ranking mundial (validados por el servidor); los Lurs solo llegan al top 5 semanal
   if (cc.ficha && yo.terminado && !yo.abandono) {
     $('#resPremio').textContent = txt + ' · enviando al ranking mundial…';
     cuenta.resultadoCarrera({ ficha: cc.ficha, pos: yo.posicion, tiempo: yo.tTotal })
       .then(d => {
         if (d.puntos > 0) txt += ` · 🌍 +${d.puntos} pts mundiales`;
         else if (d.tope) txt += ' · hoy ya puntuaron tus 6 carreras';
-        if (d.posicion) txt += ` · vas P${d.posicion} del mundo esta semana${d.posicion <= 5 ? ' (zona de UpCoins 🪙)' : ' (el top 5 gana UpCoins)'}`;
+        if (d.posicion) txt += ` · vas P${d.posicion} del mundo esta semana${d.posicion <= 5 ? ' (zona de Lurs 🪙)' : ' (el top 5 gana Lurs)'}`;
         $('#resPremio').textContent = txt;
       })
       .catch(e => { $('#resPremio').textContent = txt + ` · no puntuó en el ranking: ${e.message}`; });
-  } else if (!cuenta.conectado()) $('#resPremio').textContent = txt + ' · inicia sesión para sumar puntos al ranking mundial (el top 5 semanal gana UpCoins)';
+  } else if (!cuenta.conectado()) $('#resPremio').textContent = txt + ' · inicia sesión para sumar puntos al ranking mundial (el top 5 semanal gana Lurs)';
   else if (cc.puntuable === false) $('#resPremio').textContent = txt + ' · no puntúa en el ranking mundial (mínimo 7 rivales, 3 vueltas y dificultad normal)';
 }
 
 // --- Rankings en línea ------------------------------------------------------------------------
 const rk = { tab: 'mundial', circuito: 'valle', periodo: 'semana' };
 const MEDALLA = (pos, semana) => (semana && pos <= 5 ? ['🥇', '🥈', '🥉', '🏅', '🏅'][pos - 1] : '');
-const TXT_PREMIOS = 'Solo el <b style="color:#ffd23f">top 5 mundial</b> de cada semana gana UpCoins (no retirables): <b style="color:#ffd23f">1º 15 · 2º 10 · 3º-5º 5 UC</b>.';
+const TXT_PREMIOS = 'Solo el <b style="color:#ffd23f">top 5 mundial</b> de cada semana gana Lurs (no retirables): <b style="color:#ffd23f">1º 15 · 2º 10 · 3º-5º 5 Lurs</b>.';
 function abrirRankings() { rk.circuito = circuito.id; mostrar('rankings'); pintarRankings(); }
 async function pintarRankings() {
   document.querySelectorAll('#rankings .pestanas b').forEach(b => { b.classList.toggle('sel', b.dataset.rk === rk.tab); b.onclick = () => { rk.tab = b.dataset.rk; pintarRankings(); }; });

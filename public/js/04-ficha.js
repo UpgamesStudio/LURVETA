@@ -393,7 +393,7 @@ function openDetail(item) {
   // Autor (foto, marco, fondo, insignias): información esencial de la ficha. Con sus datos ya en caché (se piden al tocar
   // la tarjeta) queda pintado antes de mostrarla y no desplaza nada después
   const autorPintado = !!window.UGX?.pintarAutor; autorPintado && window.UGX.pintarAutor(item);
-  ugTrasApertura(item, () => window.UGX?.alAbrirDetalle(item, autorPintado));   // botón "Apoyar" (usos extra de los UpCoins)
+  ugTrasApertura(item, () => window.UGX?.alAbrirDetalle(item, autorPintado));   // botón "Apoyar" (usos extra de los Lurs)
   ugTrasApertura(item, () => window.UGR?.resenas(item));          // reseñas con estrellas + colecciones donde aparece
   ugTrasApertura(item, () => window.dispatchEvent(new CustomEvent('ug:detalle', { detail: item._id })));   // guía, compatibilidad, métricas
 

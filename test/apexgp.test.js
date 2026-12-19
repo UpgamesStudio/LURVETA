@@ -1,5 +1,5 @@
 /**
- * Tests de APEX GP: catálogo, compras con UpCoins (rutas/apexgp.js con modelos simulados)
+ * Tests de APEX GP: catálogo, compras con Lurs (rutas/apexgp.js con modelos simulados)
  * y la lógica de las salas multijugador (modulos/apexgp.js).
  * Autónomo: `node test/apexgp.test.js` (o `npm test`).
  */
@@ -277,7 +277,7 @@ function crearMundo(monedas) {
         adelantar(seg);
         try { return { f, r: await m.llamar('POST /apexgp/campeonato/resultado', { ficha: f.ficha, pos, tiempo: seg - 2 }, usuario) }; } finally { Date.now = ahoraReal; }
     };
-    await test('campeonato: una carrera da puntos al ranking mundial, nunca UpCoins, y la ficha no se reusa', async () => {
+    await test('campeonato: una carrera da puntos al ranking mundial, nunca Lurs, y la ficha no se reusa', async () => {
         const m = crearMundo(0);
         const { f, r } = await correr(m, 1);
         assert.strictEqual(f.puntuable, true);
@@ -342,7 +342,7 @@ function crearMundo(monedas) {
         const s2 = await m.llamar('POST /apexgp/contrarreloj/sesion', { circuito: 'valle' });
         assert.strictEqual((await m.llamar('POST /apexgp/contrarreloj/tiempo', { ficha: s2.ficha, tiempo: 80, fantasma: fantasma(80) })).code, 400);
     });
-    await test('premios semanales: solo el top 5 mundial cobra 15/10/5/5/5 UC no retirables, una sola vez', async () => {
+    await test('premios semanales: solo el top 5 mundial cobra 15/10/5/5/5 Lurs no retirables, una sola vez', async () => {
         const m = crearMundo(0);
         const sem = '2026-W40';
         const nombres = ['ana', 'beto', 'caro', 'dani', 'eva', 'fito'];

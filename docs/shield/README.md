@@ -52,7 +52,7 @@ Separación de estados de lo entregado:
   no hay prueba de navegador específica); con 2FA la cookie solo se emite al completar el segundo paso. #59/#60 tocan el login: quien los integre debe conservar el bloque de la sonda.
 - **KMS**: contrato y carga de DEK envueltas; ningún KMS simulado; `SHIELD_KMS` falla cerrado.
 - **Economía (lectura)**: retiros solo desde `saldo`; premios de Racing, referidos, misiones, devoluciones y
-  regalos de Premium van a UpCoins no retirables. Ver **H23**: participaciones de creador pagadas con UpCoins
+  regalos de Premium van a Lurs no retirables. Ver **H23**: participaciones de creador pagadas con Lurs
   comprados acaban siendo retirables (decisión del propietario; no se cambió ninguna regla económica).
 - **Business**: autorización por rol y aislamiento en el servidor ya cubiertos y probados en la Fase C
   (`test/businessEquipos.test.js`, `test/businessHallazgos.test.js`); el plan o el tipo de cuenta enviados por el

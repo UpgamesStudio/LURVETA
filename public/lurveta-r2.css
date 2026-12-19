@@ -38,7 +38,7 @@ html[data-tema][data-modo] body.r2.lv-home { background: transparent !important;
 html[data-tema][data-modo] body.r2.lv-home::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 34% at 92% 4%, rgba(31,224,166,.3), transparent 70%), radial-gradient(70% 40% at 0% 62%, rgba(15,191,138,.16), transparent 72%); }
 html[data-tema][data-modo="claro"] body.r2.lv-home::before { background: radial-gradient(60% 34% at 92% 4%, rgba(31,224,166,.18), transparent 70%), radial-gradient(70% 40% at 0% 62%, rgba(15,191,138,.1), transparent 72%); }
 
-/* ── Cabecera sin barra: marca · buscar · avisos · UpCoins · servicios · avatar, flotando ── */
+/* ── Cabecera sin barra: marca · buscar · avisos · Lurs · servicios · avatar, flotando ── */
 html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo { order: 0 !important; margin-right: auto !important; }
 html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .lv-search-toggle { order: 1 !important; }
 html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-actions { order: 2 !important; }
@@ -288,7 +288,7 @@ html[data-tema][data-modo] body.r2:has(#detail-sheet.r2-ficha.open) #bottom-nav 
   body.r2 :is(.r2-card, .r2-cat, .r2-cta, .r2-avatar, #output .game-tile) { transition: none !important; animation: none !important; transform: none !important; scale: none !important; }
   body.r2 #detail-sheet.r2-ficha :is(*) { animation: none !important; }
 }
-/* Con sesión en móvil la cabecera suma UpCoins y avisos: todo se compacta para no solaparse */
+/* Con sesión en móvil la cabecera suma Lurs y avisos: todo se compacta para no solaparse */
 @media (max-width: 479px) {
   html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header:has(.r2-av-sesion) { gap: 6px !important; padding-left: 14px !important; padding-right: 14px !important; }
   html[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header:has(.r2-av-sesion) .hdr-logo { font-size: 18px !important; }

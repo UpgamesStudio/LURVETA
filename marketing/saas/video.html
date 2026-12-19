@@ -199,7 +199,7 @@ escena(15.5, 23.4, r => {
   const fila = $('div', '', '<span class="mono" style="font-size:20px;letter-spacing:.16em;color:#6C7686">ANUNCIOS VISTOS</span><b class="mono" style="font-size:44px">0</b>', p, 'display:flex;justify-content:space-between;align-items:baseline;margin-top:64px');
   const n = fila.querySelector('b');
   const bar = $('div', '', '<i style="display:block;height:100%;width:0;border-radius:12px;background:linear-gradient(90deg,#39FF88,#5CE1FF);box-shadow:0 0 26px rgba(57,255,136,.8)"></i>', p, 'height:20px;border-radius:12px;background:rgba(255,255,255,.08);margin-top:16px;overflow:hidden').firstChild;
-  const uc = $('div', 'abs', '<span style="font-size:54px">🪙</span><div><b class="mono" style="font-size:50px;color:#FFD56B">+75 UpCoins</b><div style="font-size:24px;color:#AEB7C4">la misma tarifa para todo el catálogo</div></div>', p, 'left:54px;right:54px;bottom:54px;display:flex;gap:22px;align-items:center;padding:24px 28px;border-radius:24px;background:rgba(255,213,107,.08);border:1.5px solid rgba(255,213,107,.4)');
+  const uc = $('div', 'abs', '<span style="font-size:54px">🪙</span><div><b class="mono" style="font-size:50px;color:#FFD56B">+75 Lurs</b><div style="font-size:24px;color:#AEB7C4">la misma tarifa para todo el catálogo</div></div>', p, 'left:54px;right:54px;bottom:54px;display:flex;gap:22px;align-items:center;padding:24px 28px;border-radius:24px;background:rgba(255,213,107,.08);border:1.5px solid rgba(255,213,107,.4)');
   const mon = Array.from({ length: 16 }, (_, i) => $('div', 'abs', '🪙', r, 'left:1400px;top:520px;font-size:46px;opacity:0'));
   sfx(15.6, 'whoosh', .8); sfx(17.2, 'tachar', .9); sfx(17.9, 'grave', .7); sfx(19.0, 'contador', .9); sfx(21.0, 'campana', 1); sfx(21.0, 'impacto', .6); golpe(21.0, .7);
   return { k, a, raya, b, s, p, v, n, bar, uc, mon };
@@ -222,7 +222,7 @@ escena(23.2, 30.1, r => {
   const k = $('div', 'abs kick', 'Un ecosistema completo', r, 'left:150px;top:96px');
   const t1 = pal(r, 'Todo lo que un creador indie [necesita.]', 'abs tit', 'left:150px;top:140px;font-size:82px');
   const F = [['chispa', '#8F7BFF', 'Nexus IA', 'Tu copiloto: revisa, mejora y posiciona lo que publicas.'], ['vivo', '#FF5C7A', 'Lives con regalos', 'Transmite tu juego y recibe el 50 % de cada regalo.'], ['grafica', '#39FF88', 'Estadísticas reales', 'Vistas, anuncios y ganancias por publicación.'],
-    ['gente', '#5CE1FF', 'Comunidad', 'Seguidores, reseñas, chat y grupos alrededor de tu juego.'], ['estrella', '#FFD56B', 'UpCoins y Premium', 'Apoyos de tus fans y más visibilidad para tu trabajo.'], ['cartera', '#4BF0C4', 'Retiros simples', 'PayPal · Nequi · Daviplata · Banco · Mercado Pago.']];
+    ['gente', '#5CE1FF', 'Comunidad', 'Seguidores, reseñas, chat y grupos alrededor de tu juego.'], ['estrella', '#FFD56B', 'Lurs y Premium', 'Apoyos de tus fans y más visibilidad para tu trabajo.'], ['cartera', '#4BF0C4', 'Retiros simples', 'PayPal · Nequi · Daviplata · Banco · Mercado Pago.']];
   const cs = F.map((f, i) => $('div', 'bento cristal', `${ico(f[0], f[1])}<h4>${f[2]}</h4><p>${f[3]}</p>`, r, `left:${150 + (i % 3) * 550}px;top:${296 + Math.floor(i / 3) * 340}px;width:520px;height:310px`));
   sfx(23.3, 'whoosh', .8); F.forEach((_, i) => sfx(24.3 + i * .22, 'pop', .5));
   return { k, t1, cs };
@@ -240,7 +240,7 @@ escena(29.9, 35.1, r => {
   const p = $('div', 'abs cristal filo', null, r, 'left:210px;top:240px;width:1500px;height:740px');
   $('div', 'abs', '<span style="font-size:34px;font-weight:700">Creator <span class="au">Studio</span></span>', p, 'left:50px;top:40px');
   $('div', 'abs mono', '● EN VIVO', p, 'right:50px;top:46px;font-size:17px;letter-spacing:.14em;color:#39FF88;padding:9px 18px;border-radius:999px;border:1.5px solid rgba(57,255,136,.4);background:rgba(57,255,136,.08)');
-  const K = [['Anuncios vistos', 48200, '', '#39FF88'], ['UpCoins ganados', 3615, '', '#FFD56B'], ['Seguidores', 2840, '', '#5CE1FF'], ['Este mes', 72.3, 'US$', '#F4F7FA']];
+  const K = [['Anuncios vistos', 48200, '', '#39FF88'], ['Lurs ganados', 3615, '', '#FFD56B'], ['Seguidores', 2840, '', '#5CE1FF'], ['Este mes', 72.3, 'US$', '#F4F7FA']];
   const ks = K.map((x, i) => { const e = $('div', 'kpi', `<small>${x[0]}</small><b style="color:${x[3]}">0</b>`, p, `left:${50 + i * 356}px;top:120px;width:332px`); return [e, e.querySelector('b'), x]; });
   const pts = Array.from({ length: 13 }, (_, i) => [50 + i * 80, 330 - (i * i * 1.55 + 36 * Math.sin(i * 1.15) + i * 5)]);
   const d = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');

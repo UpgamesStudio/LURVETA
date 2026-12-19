@@ -140,11 +140,11 @@ function pfOpenPostSheet(i) {
         ${mentorHTML}
         <button type="button" class="pf2-btn pf2-btn-nexus" onclick="pfClosePostSheet();nexusPreguntar(${ugEsc(JSON.stringify(`¿Cómo puedo mejorar mi publicación "${item.title}" para conseguir más descargas?`))})"><span class="pf2-nexus-ic">✦</span> Pedir consejo a Nexa</button>
         ${isPending ? `<div class="pf2-destacar" id="pf2-prioridad">${item.prioridadDesde
-          ? `<span>⚡ <b>Revisión prioritaria activa</b>: va primera en la fila${item.prioridadReembolso ? ' (te devolvimos los UpCoins por la espera)' : ''}</span>`
-          : `<span>⚡ <b>Revisión prioritaria</b>: pasa al frente de la fila por 🪙 <b data-ugx-precio="prioridad">30</b> UC. Si no se revisa en 24 h, te devolvemos los UpCoins.</span><button type="button" class="pf2-btn" onclick="UGX.prioridad('${item._id}', this)">Priorizar</button>`}</div>` : ''}
+          ? `<span>⚡ <b>Revisión prioritaria activa</b>: va primera en la fila${item.prioridadReembolso ? ' (te devolvimos los Lurs por la espera)' : ''}</span>`
+          : `<span>⚡ <b>Revisión prioritaria</b>: pasa al frente de la fila por 🪙 <b data-ugx-precio="prioridad">30</b> UC. Si no se revisa en 24 h, te devolvemos los Lurs.</span><button type="button" class="pf2-btn" onclick="UGX.prioridad('${item._id}', this)">Priorizar</button>`}</div>` : ''}
         ${!isPending && !isRejected ? `<div class="pf2-destacar" id="pf2-destacar">${item.destacadoHasta && new Date(item.destacadoHasta) > new Date()
           ? `<span>🚀 Promocionada${item.promoUCDia && window.UGRank ? ` (pesa ${Math.round(window.UGRank.pesoDeUCDia(item.promoUCDia) * 100)} %)` : ''} hasta el ${new Date(item.destacadoHasta).toLocaleString('es-CO')}</span><button type="button" class="pf2-btn" onclick="pfDestacar('${item._id}')">Extender</button>`
-          : `<span>🚀 <b>Promociónala</b>: elige días y nivel desde 🪙 50 UC</span><button type="button" class="pf2-btn" onclick="pfDestacar('${item._id}')">Promocionar</button>`}</div><div id="pf2-destacar-pago"></div>` : ''}
+          : `<span>🚀 <b>Promociónala</b>: elige días y nivel desde 🪙 50 Lurs</span><button type="button" class="pf2-btn" onclick="pfDestacar('${item._id}')">Promocionar</button>`}</div><div id="pf2-destacar-pago"></div>` : ''}
         <div class="pf2-sheet-actions">
           ${!isPending && !isRejected ? `<button type="button" class="pf2-btn pf2-btn-primary" onclick="pfVerPublicacion(${i})"><ion-icon name="open-outline"></ion-icon> Ver publicación</button>` : ''}
           <button type="button" class="pf2-btn" onclick="pfClosePostSheet();${isVideo ? `pfOpenEditVideoModal('${item._id}')` : `pfOpenEditModal('${item._id}')`}"><ion-icon name="create-outline"></ion-icon> Editar</button>
@@ -155,9 +155,9 @@ function pfOpenPostSheet(i) {
   ov.classList.add('show');
   document.body.style.overflow = 'hidden';
 }
-// Destacar una publicación propia con UpCoins (sale arriba marcada como "Promocionado")
-// Promocionar con UpCoins: el creador elige los días y cuánto invertir (niveles rápidos o una
-// cantidad libre). Más UpCoins por día = más peso en el feed de Nexa (30 % → hasta 85 %), con
+// Destacar una publicación propia con Lurs (sale arriba marcada como "Promocionado")
+// Promocionar con Lurs: el creador elige los días y cuánto invertir (niveles rápidos o una
+// cantidad libre). Más Lurs por día = más peso en el feed de Nexa (30 % → hasta 85 %), con
 // toda su fuerza para quienes les gusta ese tipo de contenido (public/upgames-ranking.js).
 async function pfDestacar(id) {
   const caja = document.getElementById('pf2-destacar-pago'); if (!caja) return;
@@ -176,11 +176,11 @@ async function pfDestacar(id) {
       <div class="ugx-promo-chips">${R.PROMO_DIAS.map(d => `<button type="button" class="${d === dias ? 'on' : ''}" data-dias="${d}">${d} día${d > 1 ? 's' : ''}</button>`).join('')}</div>
       <div class="ugx-promo-lbl">Inversión · cuánto pesa la promoción en el feed de Nexa</div>
       <div class="ugx-promo-niv">${R.PROMO_NIVELES.map(x => `<button type="button" class="${libre == null && x.id === nivel ? 'on' : ''}" data-nivel="${x.id}"><b>${x.nombre}</b><span>${Math.round(x.peso * 100)} %</span><small>🪙 ${fmt(R.precioPromo(dias, x.id))}</small></button>`).join('')}</div>
-      <label class="ugx-promo-libre ${libre != null ? 'on' : ''}"><span>Otra cantidad</span><input type="number" inputmode="numeric" min="${min}" step="50" placeholder="Desde ${fmt(min)} UC" value="${libre != null ? libre : ''}"><b>UC</b></label>
+      <label class="ugx-promo-libre ${libre != null ? 'on' : ''}"><span>Otra cantidad</span><input type="number" inputmode="numeric" min="${min}" step="50" placeholder="Desde ${fmt(min)} Lurs" value="${libre != null ? libre : ''}"><b>Lurs</b></label>
       <div class="ugx-promo-medidor" aria-hidden="true"><i style="width:${Math.round(peso / R.PROMO_PESO_MAX * 100)}%"></i></div>
-      <p class="ugx-promo-res">${valido ? `Peso de la promoción: <b>${Math.round(peso * 100)} %</b> de su posición${peso >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(min)} UC para ${dias} día${dias > 1 ? 's' : ''}.`}</p>
+      <p class="ugx-promo-res">${valido ? `Peso de la promoción: <b>${Math.round(peso * 100)} %</b> de su posición${peso >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(min)} Lurs para ${dias} día${dias > 1 ? 's' : ''}.`}</p>
       <p class="ugx-promo-nota">🎯 Nexa la muestra a todos, pero con toda su fuerza a quienes ya eligieron contenido parecido (mismo juego o género, p. ej. carreras). El resto de la posición la gana tu publicación con sus reseñas, me gusta, guardados y descargas.</p>
-      <button type="button" class="pf2-btn pf2-btn-primary ugx-promo-ir" ${valido ? '' : 'disabled'}>Continuar · 🪙 ${Number(m || 0).toLocaleString('es-CO')} UC · ${dias} día${dias > 1 ? 's' : ''}</button>
+      <button type="button" class="pf2-btn pf2-btn-primary ugx-promo-ir" ${valido ? '' : 'disabled'}>Continuar · 🪙 ${Number(m || 0).toLocaleString('es-CO')} Lurs · ${dias} día${dias > 1 ? 's' : ''}</button>
     </div>`;
     caja.querySelectorAll('[data-dias]').forEach(b => b.onclick = () => { dias = +b.dataset.dias; pintar(); });
     caja.querySelectorAll('[data-nivel]').forEach(b => b.onclick = () => { nivel = b.dataset.nivel; libre = null; pintar(); });
@@ -191,12 +191,12 @@ async function pfDestacar(id) {
       caja.querySelectorAll('[data-nivel]').forEach(b => b.classList.toggle('on', libre == null && b.dataset.nivel === nivel));
       caja.querySelector('.ugx-promo-libre').classList.toggle('on', libre != null);
       caja.querySelector('.ugx-promo-medidor i').style.width = Math.round(p / R.PROMO_PESO_MAX * 100) + '%';
-      caja.querySelector('.ugx-promo-res').innerHTML = ok ? `Peso de la promoción: <b>${Math.round(p * 100)} %</b> de su posición${p >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(R.precioPromo(dias, 'estandar'))} UC para ${dias} día${dias > 1 ? 's' : ''}.`;
-      const ir = caja.querySelector('.ugx-promo-ir'); ir.disabled = !ok && libre != null; ir.textContent = `Continuar · 🪙 ${Number(monto() || 0).toLocaleString('es-CO')} UC · ${dias} día${dias > 1 ? 's' : ''}`;
+      caja.querySelector('.ugx-promo-res').innerHTML = ok ? `Peso de la promoción: <b>${Math.round(p * 100)} %</b> de su posición${p >= R.PROMO_PESO_MAX ? ' (el máximo)' : ''}.` : `Mínimo 🪙 ${fmt(R.precioPromo(dias, 'estandar'))} Lurs para ${dias} día${dias > 1 ? 's' : ''}.`;
+      const ir = caja.querySelector('.ugx-promo-ir'); ir.disabled = !ok && libre != null; ir.textContent = `Continuar · 🪙 ${Number(monto() || 0).toLocaleString('es-CO')} Lurs · ${dias} día${dias > 1 ? 's' : ''}`;
     };
     caja.querySelector('.ugx-promo-ir').onclick = async () => {
       const m2 = monto();
-      if (!R.montoPromoValido(dias, m2)) { toast(`Mínimo ${fmt(R.precioPromo(dias, 'estandar'))} UC para ${dias} días`); return; }
+      if (!R.montoPromoValido(dias, m2)) { toast(`Mínimo ${fmt(R.precioPromo(dias, 'estandar'))} Lurs para ${dias} días`); return; }
       const producto = libre != null ? `impulso:${id}:${dias}:uc${m2}` : `impulso:${id}:${dias}:${nivel}`;
       caja.innerHTML = '<div class="eco-spin"><ion-icon name="sync-outline"></ion-icon></div>';
       try { await ugPagosListo(); window.UGPagos.pagar(caja, { producto, alExito: () => { pfClosePostSheet(); ugContadorUC(); pfLoadHistorial(); } }); }

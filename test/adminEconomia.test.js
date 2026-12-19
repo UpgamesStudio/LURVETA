@@ -13,19 +13,19 @@ function test(name, fn) {
     catch (e) { console.error(`  ✗ ${name}\n    ${e.message}`); process.exitCode = 1; }
 }
 
-test('paquete de UpCoins con tarjeta o PayPal = venta con dinero', () => {
+test('paquete de Lurs con tarjeta o PayPal = venta con dinero', () => {
     assert.deepStrictEqual(clasificar({ tipo: 'compra', metodo: 'tarjeta_mp', monedas: 250 }), { producto: 'paquete', conDinero: true });
     assert.deepStrictEqual(clasificar({ tipo: 'compra', metodo: '', monedas: 100 }), { producto: 'paquete', conDinero: true });   // compras antiguas por PayPal
 });
-test('Premium: con dinero es ingreso; con UpCoins es consumo', () => {
+test('Premium: con dinero es ingreso; con Lurs es consumo', () => {
     assert.deepStrictEqual(clasificar({ tipo: 'plan', metodo: 'paypal', planId: 'pase30' }), { producto: 'premium', conDinero: true });
     for (const metodo of ['upcoins', 'saldo', 'monedas']) assert.strictEqual(clasificar({ tipo: 'plan', metodo, planId: 'pase7' }).conDinero, false, metodo);
 });
-test('Nexa y destacar siempre son consumo de UpCoins', () => {
+test('Nexa y destacar siempre son consumo de Lurs', () => {
     assert.deepStrictEqual(clasificar({ tipo: 'compra', metodo: 'upcoins', planId: 'ia:ia25', monedas: 20 }), { producto: 'nexus', conDinero: false });
     assert.deepStrictEqual(clasificar({ tipo: 'compra', metodo: 'upcoins', planId: 'impulso:abc', monedas: 50 }), { producto: 'destacar', conDinero: false });
 });
-test('acceso directo: con dinero (0 UC) vs con UpCoins (50 UC, también registros antiguos sin método)', () => {
+test('acceso directo: con dinero (0 Lurs) vs con Lurs (50 Lurs, también registros antiguos sin método)', () => {
     assert.strictEqual(clasificar({ tipo: 'acceso', metodo: 'tarjeta_mp', monedas: 0 }).conDinero, true);
     assert.strictEqual(clasificar({ tipo: 'acceso', metodo: '', monedas: 50 }).conDinero, false);
     assert.strictEqual(clasificar({ tipo: 'acceso', metodo: 'upcoins', monedas: 50 }).conDinero, false);
@@ -35,7 +35,7 @@ test('regalos en lives nunca cuentan como ingreso nuevo', () => {
     assert.deepStrictEqual(clasificar({ tipo: 'regalo', metodo: '', monedas: 500 }), { producto: 'regalo', conDinero: false });
 });
 
-test('usos extra: Super Chat y apoyos son consumo de UC; misiones no son ingreso ni gasto', () => {
+test('usos extra: Super Chat y apoyos son consumo de Lurs; misiones no son ingreso ni gasto', () => {
     assert.deepStrictEqual(clasificar({ tipo: 'regalo', regaloId: 'superchat', metodo: 'upcoins', monedas: 50 }), { producto: 'superchat', conDinero: false });
     assert.deepStrictEqual(clasificar({ tipo: 'regalo', regaloId: 'apoyo', metodo: 'upcoins', monedas: 10 }), { producto: 'apoyo', conDinero: false });
     assert.deepStrictEqual(clasificar({ tipo: 'mision', metodo: 'mision', monedas: 5 }), { producto: 'mision', conDinero: false });
@@ -44,7 +44,7 @@ test('usos extra: Super Chat y apoyos son consumo de UC; misiones no son ingreso
     assert.strictEqual(clasificar({ tipo: 'compra', metodo: 'upcoins', planId: 'nombre' }).producto, 'nombre');
 });
 
-test('packs de estilo cuentan como estilo (consumo de UpCoins)', () => {
+test('packs de estilo cuentan como estilo (consumo de Lurs)', () => {
     assert.deepStrictEqual(clasificar({ tipo: 'compra', metodo: 'upcoins', planId: 'pack:pack_hielo', monedas: 218 }), { producto: 'estilo', conDinero: false });
 });
 

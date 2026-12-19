@@ -6,7 +6,7 @@ borrador en `fase-d-ronda2.md`. No está activo hoy. Las secciones de abajo desc
 
 ## Problema (confirmado por código)
 Un creador recibe su parte de regalos, Super Chat, apoyos, accesos y el pase Premium en `saldo` (retirable) tras 7
-días de retención, aunque el pagador haya usado UpCoins **comprados** o el fondo de una **suscripción**. Así, dinero
+días de retención, aunque el pagador haya usado Lurs **comprados** o el fondo de una **suscripción**. Así, dinero
 de tarjetas (comprado, no retirable para quien lo compró) se convierte en dinero retirable para otra cuenta: riesgo
 de lavado con tarjetas robadas y de contracargos, y contrario a la regla «solo lo ganado por publicidad es retirable».
 
@@ -27,7 +27,7 @@ Puntos de abono revisados (HEAD `218275b`+):
 ## Regla implementada (`modulos/upcoins.js`)
 - `cobrar()` ya devuelve el reparto exacto de cada pago: `{ deCompradas, deGanadas }`.
 - `claseCreador(creadorUsd, cobro)`: con la bandera, la parte retirable es `creadorUsd × deGanadas / total`; el resto
-  se abona como UpCoins **no retirables** (`monedas`). Sin cobro con UpCoins (tarjeta, pase) → nada retirable.
+  se abona como Lurs **no retirables** (`monedas`). Sin cobro con Lurs (tarjeta, pase) → nada retirable.
   El creador recibe exactamente el mismo valor total; no se crea ni se destruye valor (prueba con 500 mezclas).
 - Lo retirable sigue la retención de 7 días; lo no retirable se puede usar al momento dentro de Lurveta.
 - Trazabilidad en cada registro (`LiveTx`): `pagoUc {compradas, ganadas}` (siempre, también con la bandera apagada),
@@ -74,4 +74,4 @@ PayPal o Mercado Pago (las expresiones de reversión se prueban directamente sob
 
 ## Regresiones adicionales PR #72
 
-`test/creadorLedger.test.js` comprueba un corte entre el abono y su acuse, reintentos simultáneos, liberación, reversiones, incidencias y registros antiguos. Se conserva la bandera H23 apagada y no se reclasifican saldos históricos. Sigue pendiente decidir cómo recuperar déficits/ingresos ya liberados y cómo vincular un contracargo de compra de UpCoins a sus consumos concretos; no ampliar la reversión automática a regalos históricos no identificados. También queda fuera del alcance del nuevo ledger el corte anterior a crear la transacción del pagador. No se declara validación hasta consultar CI y staging.
+`test/creadorLedger.test.js` comprueba un corte entre el abono y su acuse, reintentos simultáneos, liberación, reversiones, incidencias y registros antiguos. Se conserva la bandera H23 apagada y no se reclasifican saldos históricos. Sigue pendiente decidir cómo recuperar déficits/ingresos ya liberados y cómo vincular un contracargo de compra de Lurs a sus consumos concretos; no ampliar la reversión automática a regalos históricos no identificados. También queda fuera del alcance del nuevo ledger el corte anterior a crear la transacción del pagador. No se declara validación hasta consultar CI y staging.

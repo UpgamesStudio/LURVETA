@@ -165,7 +165,7 @@ app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
         if (!usuario) return res.status(404).json({ success: false, error: "Usuario no encontrado" });
         if (!usuario.isVerificado || usuario.verificadoNivel < 1) return res.status(403).json({ success: false, error: "Debes ser verificado (nivel 1+) para solicitar pagos" });
         if (!usuario.emailVerificado) return res.status(403).json({ success: false, error: "Verifica tu email antes de retirar dinero (revisa tu correo o pide uno nuevo desde el aviso de la biblioteca)", code: 'EMAIL_NO_VERIFICADO' });
-        if (usuario.saldo < MIN_WITHDRAWAL) return res.status(400).json({ success: false, error: `Necesitas al menos ${Math.round(MIN_WITHDRAWAL / 0.02)} UpCoins ganados (US$${MIN_WITHDRAWAL}) para retirar. Tienes ${Math.floor(usuario.saldo / 0.02)} UC retirables.` });
+        if (usuario.saldo < MIN_WITHDRAWAL) return res.status(400).json({ success: false, error: `Necesitas al menos ${Math.round(MIN_WITHDRAWAL / 0.02)} Lurs ganados (US$${MIN_WITHDRAWAL}) para retirar. Tienes ${Math.floor(usuario.saldo / 0.02)} Lurs retirables.` });
         const metodo = cobros.metodoDe(usuario);
         if (!metodo) return res.status(400).json({ success: false, error: "Configura primero dónde quieres recibir tu dinero (PayPal o Mercado Pago)" });
         const espera = cobros.esperaHasta(usuario);
@@ -179,14 +179,14 @@ app.post('/economia/solicitar-pago', verificarToken, async (req, res) => {
         if (!juegoElegible && !(await live.tieneIngresosLive(usuario.usuario))) return res.status(403).json({ success: false, error: "Aún no tienes ingresos por visualizaciones de publicidad ni por regalos en tus lives" });
 
         // Reclamo atómico de la marca, y el monto se lee EN la misma operación: un doble clic creaba dos
-        // solicitudes, y gastar UpCoins ganados entre la lectura y la marca dejaba un monto mayor que el saldo.
+        // solicitudes, y gastar Lurs ganados entre la lectura y la marca dejaba un monto mayor que el saldo.
         // Con la marca puesta, upcoins.cobrar ya no toca lo ganado, así que el monto queda fijo y cubierto.
         const intencion = { id: new mongoose.Types.ObjectId().toString(), creadoEn: new Date(), metodo: metodo.tipo, resumen: metodo.resumen, datosCobro: metodo.cifrado, paypalEmail: metodo.tipo === 'paypal' ? (usuario.paypalEmail || '') : '' };
         const marcado = await Usuario.findOneAndUpdate({ _id: usuario._id, solicitudPagoPendiente: { $ne: true }, saldo: { $gte: MIN_WITHDRAWAL }, isVerificado: true, verificadoNivel: { $gte: 1 }, emailVerificado: true, suspendido: { $ne: true }, listaNegraAdmin: { $ne: true }, 'cobro.actualizado': usuario.cobro?.actualizado || null, paypalEmail: usuario.paypalEmail || { $in: ['', null] }, $or: [{ 'cobro.esperaHasta': null }, { 'cobro.esperaHasta': { $lte: new Date() } }] },
             [{ $set: { solicitudPagoPendiente: true, solicitudPagoCreacion: { ...Object.fromEntries(Object.entries(intencion).map(([k, v]) => [k, { $literal: v }])), monto: '$saldo' } } }], { updatePipeline: true, returnDocument: 'after' }).select('usuario saldo cobro paypalEmail solicitudPagoCreacion').lean();
         if (!marcado) {
             const ahora = await Usuario.findById(usuario._id).select('saldo solicitudPagoPendiente').lean();
-            return res.status(400).json({ success: false, error: ahora?.solicitudPagoPendiente ? "Ya tienes una solicitud de pago pendiente" : `Necesitas al menos ${Math.round(MIN_WITHDRAWAL / 0.02)} UpCoins ganados (US$${MIN_WITHDRAWAL}) para retirar.` });
+            return res.status(400).json({ success: false, error: ahora?.solicitudPagoPendiente ? "Ya tienes una solicitud de pago pendiente" : `Necesitas al menos ${Math.round(MIN_WITHDRAWAL / 0.02)} Lurs ganados (US$${MIN_WITHDRAWAL}) para retirar.` });
         }
         const monto = marcado.saldo;
         const metodoFinal = metodo;

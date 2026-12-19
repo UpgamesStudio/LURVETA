@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
-   Lurveta · Estilo comprado con UpCoins (marcos, colores, fondos, insignias)
-   y hojas de los usos extra de los UpCoins (upgames-extras.js).
+   Lurveta · Estilo comprado con Lurs (marcos, colores, fondos, insignias)
+   y hojas de los usos extra de los Lurs (upgames-extras.js).
    Lo usan biblioteca, perfil público y live.
    ═══════════════════════════════════════════════════════════════ */
 
@@ -100,7 +100,7 @@
 .ugx-mi .ugx-btn { padding: 8px 12px; font-size: .76rem; border-radius: 10px; flex-shrink: 0; }
 .ugx-ok-tag { font-size: .72rem; font-weight: 800; color: #32D583; flex-shrink: 0; }
 
-/* Panel "Usa tus UpCoins" en Economía */
+/* Panel "Usa tus Lurs" en Economía */
 .ugx-hub { margin: 0 0 16px; padding: 16px; border-radius: 20px; background: linear-gradient(145deg, rgba(255,204,77,.09), rgba(90,200,250,.06)); border: 1px solid rgba(255,204,77,.25); }
 .ugx-hub-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .ugx-hub-h b { font-size: .95rem; letter-spacing: .02em; }

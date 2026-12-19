@@ -44,7 +44,7 @@ fs.mkdirSync(CAP, { recursive: true });
         await p.click('.ac-curso >> nth=0'); await p.waitForSelector('.ac-ficha', { timeout: 10000 });
         c.prueba('temario con niveles y 20 módulos', (await p.$$('.ac-mod')).length === 20 && (await p.$$('.ac-nivel')).length === 4);
         c.prueba('distingue gratis / bloqueadas', (await p.$$('.ac-ses .ac-chip.ok')).length === 3 && (await p.$$('.ac-ses .ic')).length > 100);
-        c.prueba('panel con 650 UC y opción Premium', /650 UC/.test(await p.textContent('.ac-panel')) && /Premium/.test(await p.textContent('.ac-panel')));
+        c.prueba('panel con 650 Lurs y opción Premium', /650 Lurs/.test(await p.textContent('.ac-panel')) && /Premium/.test(await p.textContent('.ac-panel')));
         await p.screenshot({ path: path.join(CAP, '02-curso.png'), fullPage: false });
 
         c.seccion('Sesión gratuita por turnos: reproductor, ejecución paso a paso, editor y consola');
@@ -129,7 +129,7 @@ fs.mkdirSync(CAP, { recursive: true });
         c.seccion('Contenido bloqueado y compra desde la interfaz');
         await p.goto(`${A}?c=python-professional&s=m01s04`);
         await p.waitForSelector('.ac-bloqueo', { timeout: 10000 });
-        c.prueba('vista de bloqueo con 650 UC y Premium', /650 UC/.test(await p.textContent('.ac-bloqueo')) && /Premium/.test(await p.textContent('.ac-bloqueo')));
+        c.prueba('vista de bloqueo con 650 Lurs y Premium', /650 Lurs/.test(await p.textContent('.ac-bloqueo')) && /Premium/.test(await p.textContent('.ac-bloqueo')));
         await p.screenshot({ path: path.join(CAP, '04-bloqueo.png') });
         await p.click('[data-comprar]'); await p.waitForSelector('dialog.ac-dlg [data-si]');
         await p.screenshot({ path: path.join(CAP, '05-confirmar-compra.png') });

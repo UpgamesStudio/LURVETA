@@ -29,7 +29,7 @@ const deps = () => ({
     academy: { catalogo: async () => ({ cursos: [{ slug: 'python-professional', titulo: 'Python Professional', nivel: 'inicial', sesiones: 10, sesionesGratis: 3, acceso: null, progreso: null }] }) },
     logger: { warn() {}, error() {}, info() {} },
 });
-const MENSAJES = ['Quiero aprender Python', '¿Qué puedo hacer en Lurveta?', '¿Cómo publico una aplicación?', 'Recomiéndame mods', '¿Cuánto dinero tengo?', '¿Qué es Shield Cloud?', '¿Qué incluye Premium?', '¿Cómo retiro mis UpCoins?', '¿Puedes ayudarme a programar?', 'Quiero aprender algo nuevo. ¿Qué me recomiendas?'];
+const MENSAJES = ['Quiero aprender Python', '¿Qué puedo hacer en Lurveta?', '¿Cómo publico una aplicación?', 'Recomiéndame mods', '¿Cuánto dinero tengo?', '¿Qué es Shield Cloud?', '¿Qué incluye Premium?', '¿Cómo retiro mis Lurs?', '¿Puedes ayudarme a programar?', 'Quiero aprender algo nuevo. ¿Qué me recomiendas?'];
 
 (async () => {
     // ── Proveedor simulado ──

@@ -1,8 +1,8 @@
 /**
- * Panel admin → Economía: UpCoins, ventas, Premium, Nexa y publicaciones destacadas.
+ * Panel admin → Economía: Lurs, ventas, Premium, Nexa y publicaciones destacadas.
  *
  *   GET  /admin/finanzas/economia                 resumen completo (finanzas o estadísticas)
- *   PUT  /admin/finanzas/usuarios/:id/upcoins     fija los UpCoins comprados/regalo de una cuenta
+ *   PUT  /admin/finanzas/usuarios/:id/upcoins     fija los Lurs comprados/regalo de una cuenta
  *   PUT  /admin/finanzas/usuarios/:id/premium     suma días de Premium (o lo quita con dias = 0)
  *   GET  /admin/finanzas/antifraude               abonos retenidos a la espera de revisión (F3)
  *   POST /admin/finanzas/antifraude/:id/aprobar   los deja madurar hasta su fecha
@@ -10,7 +10,7 @@
  * Un sub-admin no puede usarlos sobre el dueño, otros admins ni su propia cuenta (adminPanel.objetivoProtegido).
  *
  * Las ventas se leen de live_transacciones (LiveTx). "Con dinero" = tarjeta o PayPal;
- * lo pagado con UpCoins es consumo de la moneda, no un ingreso nuevo.
+ * lo pagado con Lurs es consumo de la moneda, no un ingreso nuevo.
  */
 'use strict';
 
@@ -115,7 +115,7 @@ function registrar(app, deps) {
                 Pago ? Pago.aggregate([{ $group: { _id: '$estado', n: { $sum: 1 }, usd: { $sum: '$monto' } } }]) : [],
             ]);
 
-            // Resumen de un periodo: ingresos con dinero por producto y consumo de UpCoins
+            // Resumen de un periodo: ingresos con dinero por producto y consumo de Lurs
             const resumir = filas => {
                 const r = { ingresosUsd: 0, ventas: 0, porProducto: {}, porMetodo: {}, ucGastados: 0, ucRegalados: 0, ucMisiones: 0, paraCreadoresUsd: 0 };
                 for (const f of filas) {
@@ -126,7 +126,7 @@ function registrar(app, deps) {
                         const m = { tarjeta_mp: 'Tarjeta (Mercado Pago)', paypal: 'PayPal', tarjeta_paypal: 'Tarjeta (PayPal)' }[metodo] || 'PayPal';
                         const pm = (r.porMetodo[m] ||= { n: 0, usd: 0 }); pm.n += f.n; pm.usd += f.usd;
                     } else if (producto === 'regalo') r.ucRegalados += f.uc;
-                    else if (producto === 'mision') r.ucMisiones += f.uc;   // UC de regalo entregados, no un gasto
+                    else if (producto === 'mision') r.ucMisiones += f.uc;   // Lurs de regalo entregados, no un gasto
                     else if (producto !== 'apertura_premium') {
                         r.ucGastados += f.uc;
                         const p = (r.porProducto['uc_' + producto] ||= { n: 0, uc: 0 }); p.n += f.n; p.uc += f.uc;
@@ -194,11 +194,11 @@ function registrar(app, deps) {
     });
     setTimeout(() => Publicidad.reanudar(Usuario, logger).catch(e => logger.error(`[publicidad] reanudar: ${e.message}`)), 8000).unref();   // liberaciones que un reinicio dejó a medias
 
-    // UpCoins comprados/regalo (no retirables). Lo ganado se ajusta con "Ajustar saldo".
+    // Lurs comprados/regalo (no retirables). Lo ganado se ajusta con "Ajustar saldo".
     app.put('/admin/finanzas/usuarios/:id/upcoins', verificarAdmin, async (req, res) => {
         const uc = Number(req.body?.upcoins), motivo = String(req.body?.motivo || '').trim().slice(0, 200);
         if (!/^[a-f\d]{24}$/i.test(req.params.id)) return err(res, 400, 'ID no válido');
-        if (!Number.isInteger(uc) || uc < 0 || uc > 10_000_000) return err(res, 400, 'Cantidad de UpCoins no válida');
+        if (!Number.isInteger(uc) || uc < 0 || uc > 10_000_000) return err(res, 400, 'Cantidad de Lurs no válida');
         if (!motivo) return err(res, 400, 'Escribe el motivo del ajuste');
         try {
             // Lo que el panel suma es cortesía (promo): se gasta en Lurveta, pero nunca llega como dinero a un creador
@@ -207,8 +207,8 @@ function registrar(app, deps) {
                 { returnDocument: 'before', updatePipeline: true }).select('usuario monedas').lean();
             if (!antes) return err(res, 404, 'Usuario no encontrado');
             const dif = uc - (antes.monedas || 0);
-            logger.info(`ADMIN @${req.admin?.usuario || '?'}: UpCoins de @${antes.usuario} ${antes.monedas || 0} → ${uc} (${motivo})`);
-            if (dif > 0) avisar(antes.usuario, 'UpCoins', `🪙 Lurveta te acreditó ${dif.toLocaleString('es-CO')} UpCoins. Motivo: ${motivo}`);
+            logger.info(`ADMIN @${req.admin?.usuario || '?'}: Lurs de @${antes.usuario} ${antes.monedas || 0} → ${uc} (${motivo.replace(/[\r\n\u2028\u2029]/g, ' ')})`);
+            if (dif > 0) avisar(antes.usuario, 'Lurs', `🪙 Lurveta te acreditó ${dif.toLocaleString('es-CO')} Lurs. Motivo: ${motivo}`);
             ok(res, { usuario: antes.usuario, monedas: uc });
         } catch (e) { logger.error(`[admin] upcoins: ${e.message}`); err(res, 500, 'No se pudo ajustar'); }
     });

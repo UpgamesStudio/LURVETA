@@ -1,5 +1,5 @@
 /**
- * Shield Fase D · atomicidad económica sin transacciones: diario de cobros de UpCoins y reversión recuperable de
+ * Shield Fase D · atomicidad económica sin transacciones: diario de cobros de Lurs y reversión recuperable de
  * compras (modulos/upcoins.js). Simula caídas del proceso entre etapas, reintentos y concurrencia sobre MongoDB real
  * en memoria. Autónomo: `node test/diarioCobros.test.js`.
  */
@@ -22,8 +22,8 @@ const ok = t => console.log('  ✓ ' + t);
         const nuevo = (usuario, monedas, saldo) => Usuario.create({ usuario, monedas, saldo });
         const silencio = { warn() {}, error() {} };
 
-        // 1. Una ref = un cobro, aunque lleguen 12 a la vez; el apunte guarda de qué clase salió cada UpCoin
-        await nuevo('ana', 30, 2);   // 30 comprados + US$2 ganados (100 UC)
+        // 1. Una ref = un cobro, aunque lleguen 12 a la vez; el apunte guarda de qué clase salió cada Lur
+        await nuevo('ana', 30, 2);   // 30 comprados + US$2 ganados (100 Lurs)
         const r = await Promise.all(Array.from({ length: 12 }, () => UC.cobrar(Usuario, 'ana', 50, { diario: 'regalo:ana:clave0001' })));
         assert.equal(r.filter(Boolean).length, 1, 'un solo cobro');
         let a = await ver('ana');
@@ -41,7 +41,7 @@ const ok = t => console.log('  ✓ ' + t);
         assert.deepEqual(await UC.recuperarCobros(Usuario, LiveTx, { minMs: 0, logger: silencio }), { cerrados: 0, devueltos: 0 });
         ok('caída antes del registro → devolución exacta (comprados a comprados, ganados a ganados), una sola vez');
 
-        // 2b. F3 · UpCoins de promoción: se gastan primero, el apunte lo registra y deshacer los devuelve marcados como promo
+        // 2b. F3 · Lurs de promoción: se gastan primero, el apunte lo registra y deshacer los devuelve marcados como promo
         await Usuario.collection.insertOne({ usuario: 'promo1', monedas: 30, ucPromo: 20, saldo: 1 });   // 10 comprados + 20 promo + 50 ganados
         const cd = await UC.cobrar(Usuario, 'promo1', 40, { diario: 'regalo:promo1:clave0009' });
         assert.deepEqual(cd, { deCompradas: 30, deGanadas: 10, dePromo: 20 });
@@ -100,7 +100,7 @@ const ok = t => console.log('  ✓ ' + t);
         assert.equal(await UC.cobrar(Usuario, 'caro', 50, { diario: 'regalo:caro:clave0003' }), null);
         assert.equal(await UC.hayCobroAbierto(Usuario, 'caro', 'regalo:caro:clave0003'), false);
         assert.equal((await ver('caro')).monedas, 5);
-        ok('sin UpCoins suficientes: ni cobro ni apunte');
+        ok('sin Lurs suficientes: ni cobro ni apunte');
 
         // 5. Reembolso de un paquete: caída a medias → el reintento termina sin descontar dos veces
         await nuevo('dani', 300, 0);

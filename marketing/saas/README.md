@@ -27,8 +27,8 @@ Vista previa en Chrome: `video.html?play` (tiempo real) o `video.html?t=20.6` (u
 | 0:00 | Creaste algo increíble. Pero nadie lo ve. | Texto en grises sobre fondo apagado; «0 vistas · 0 seguidores · $0»; todo se encoge a un punto |
 | 0:04.7 | **Lurveta** — La mejor plataforma del mundo para desarrolladores independientes | Caída de la música: logo con ondas de choque, el fondo se enciende |
 | 0:09 | Tu vitrina, lista en minutos. | La web en un navegador 3D; las tarjetas entran; el cursor pulsa PUBLICAR y aparece «Tu juego ya está en línea» |
-| 0:15.5 | No pagamos por ~~descargas~~. Pagamos por cada anuncio visto. | Tarjeta «Tu tarifa de creador»: sube hasta **US$1,50 por cada 1.000 visualizaciones de publicidad**, contador de anuncios vistos y +75 UpCoins |
-| 0:23.2 | Todo lo que un creador indie necesita. | Seis tarjetas: Nexus IA, lives con regalos (25 %), estadísticas reales, comunidad, UpCoins y Premium, retiros |
+| 0:15.5 | No pagamos por ~~descargas~~. Pagamos por cada anuncio visto. | Tarjeta «Tu tarifa de creador»: sube hasta **US$1,50 por cada 1.000 visualizaciones de publicidad**, contador de anuncios vistos y +75 Lurs |
+| 0:23.2 | Todo lo que un creador indie necesita. | Seis tarjetas: Nexus IA, lives con regalos (25 %), estadísticas reales, comunidad, Lurs y Premium, retiros |
 | 0:29.9 | Mira crecer tus ingresos, en tiempo real. | Creator Studio: indicadores contando, gráfica dibujándose, meta de retiro al 100 % (desde US$10) |
 | 0:34.9 | Publica una vez. Gana siempre. | Logo, se escribe `lurveta.com`, clic en EMPIEZA GRATIS |
 
