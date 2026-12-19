@@ -202,6 +202,7 @@
       <li><strong>Análisis antivirus automático:</strong> cada archivo lo analiza automáticamente el antivirus <strong>ClamAV</strong>, que Lurveta opera en su propia infraestructura.
         No hay revisión humana previa. Si ClamAV no detecta nada, el archivo se publica; si detecta algo, el archivo está cifrado o protegido con contraseña, supera los límites de análisis
         o no se puede analizar, <strong>se rechaza y se borra</strong>, y el espacio ve el motivo. Si el antivirus no está disponible, el archivo espera y no se publica.</li>
+      <li><strong>No se admiten archivos con contraseña ni cifrados</strong> (ZIP, RAR, 7z, PDF u otros): el antivirus no puede analizar su contenido y se rechazan. La app lo avisa antes de subir.</li>
       <li><strong>Sin garantía:</strong> «sin detecciones» significa solo que ClamAV no encontró amenazas conocidas en ese momento. <strong>Ningún antivirus garantiza que un archivo esté libre
         de malware</strong>, ni que funcione, sea legal o corresponda a lo descrito. Descargarlo y ejecutarlo sigue siendo decisión y riesgo de quien lo descarga (<a href="#safe-harbor">sección 16</a>).</li>
       <li><strong>Responsabilidad del espacio:</strong> quien sube un archivo declara que tiene derecho a distribuirlo, que no contiene malware ni contenido prohibido
