@@ -23,6 +23,7 @@ function cambios(tx) {
         const k = a === 'retenida' ? 'saldoRetenido' : 'saldo';
         set[k] = { $add: [saldo(k), usd] };
         set.monedas = { $add: [saldo('monedas'), uc] };
+        if (uc) set.ucPromo = { $add: [saldo('ucPromo'), uc] };   // F3: lo no retirable no se vuelve dinero al regalarlo otra vez
     } else if (de === 'retenida' && a === 'liberada') {
         const disponible = { $min: [saldo('saldoRetenido'), usd] };
         set.saldoRetenido = menos('saldoRetenido', usd);
@@ -32,6 +33,7 @@ function cambios(tx) {
         set.saldoRetenido = menos('saldoRetenido', usd);
         // La fracción no retirable se abonó de inmediato, puede estar gastada. Registrar déficit, no crear deuda.
         set.monedas = menos('monedas', uc);
+        if (uc) set.ucPromo = menos('ucPromo', uc);
         falta.usd = { $max: [0, { $subtract: [usd, saldo('saldoRetenido')] }] };
         falta.uc = { $max: [0, { $subtract: [uc, saldo('monedas')] }] };
     } else if (de === 'liberada' && a === 'revertida') {

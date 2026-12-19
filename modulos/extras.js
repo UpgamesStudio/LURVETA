@@ -258,7 +258,7 @@ async function reclamar(Usuario, usuario, misionId) {
         const doc = await progreso().findOne({ usuario, semana: s });
         return (doc?.reclamadas || []).includes(m.id) ? { status: 409, error: 'Ya reclamaste esta misión esta semana' } : { status: 409, error: 'Aún no completas esta misión' };
     }
-    const inc = m.uc ? { monedas: m.uc } : {};
+    const inc = m.uc ? { monedas: m.uc, ucPromo: m.uc } : {};   // promo: no se vuelve dinero al regalarla a un creador
     await Usuario.updateOne({ usuario }, { ...(m.uc ? { $inc: inc } : {}), ...(m.insignia ? { $addToSet: { cosmeticos: m.insignia } } : {}) });
     const LiveTx = mongoose.models.LiveTx;
     if (LiveTx && m.uc) await LiveTx.create({ tipo: 'mision', usuario, monedas: m.uc, usd: 0, planId: m.id, metodo: 'mision', ref: `mision:${usuario}:${s}:${m.id}`, estado: 'completada' }).catch(() => {});

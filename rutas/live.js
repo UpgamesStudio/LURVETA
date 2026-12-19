@@ -59,7 +59,7 @@ const TxSchema = new mongoose.Schema({
     creadorIncidencia: { type: mongoose.Schema.Types.Mixed },
     antifraude:   { type: mongoose.Schema.Types.Mixed },             // F3 (modulos/antifraude.js): { maduraEn, motivos, revision, revisadoPor }
     creadorUc:    { type: Number },                                 // H23: parte abonada como UpCoins NO retirables
-    pagoUc:       { compradas: Number, ganadas: Number },           // procedencia del pago con UpCoins (trazabilidad)
+    pagoUc:       { compradas: Number, ganadas: Number, promo: Number },   // procedencia del pago con UpCoins (promo: parte de compradas sin dinero detrás)
     plataformaUsd:{ type: Number, default: 0 },
     regaloId:     { type: String, default: '' },
     cantidad:     { type: Number, default: 1 },

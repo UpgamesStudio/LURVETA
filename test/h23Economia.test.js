@@ -41,6 +41,10 @@ async function servidor(uri, extra = {}) {
     assert.deepEqual(UC.claseCreador(1, { deCompradas: 60, deGanadas: 40 }, on), { retirableUsd: 0.4, noRetirableUc: 30 });
     assert.deepEqual(UC.claseCreador(1, { deCompradas: 0, deGanadas: 100 }, on), { retirableUsd: 1, noRetirableUc: 0 });
     assert.deepEqual(UC.claseCreador(0.01, null, on), { retirableUsd: 0, noRetirableUc: 0.5 }, 'tarjeta o pase: nada retirable');
+    // F3: con la bandera apagada, la parte pagada con UpCoins de regalo/promoción tampoco es retirable
+    assert.deepEqual(UC.claseCreador(1.8, { deCompradas: 60, deGanadas: 40, dePromo: 60 }, off), { retirableUsd: 0.72, noRetirableUc: 54 });
+    assert.deepEqual(UC.claseCreador(1.8, { deCompradas: 60, deGanadas: 40, dePromo: 0 }, off), { retirableUsd: 1.8, noRetirableUc: 0 });
+    assert.deepEqual(UC.claseCreador(1.8, { deCompradas: 100, deGanadas: 0, dePromo: 25 }, off), { retirableUsd: 1.35, noRetirableUc: 22.5 });
     assert.equal(UC.saldoUC({ monedas: 80.5 }).compradas, 80.5, 'el saldo conserva los UpCoins fraccionarios');
     assert.equal(UC.saldoUC({ monedas: 80.5 }).total, 80.5);
     for (let i = 0; i < 500; i++) {   // conservación del valor con importes y mezclas variadas
@@ -133,6 +137,26 @@ async function servidor(uri, extra = {}) {
         tx = await T.findOne({ ref: 'apoyo:compradora:apoyo-sinbandera' });
         assert.deepEqual([tx.pagoUc.compradas, tx.pagoUc.ganadas, tx.retirableUsd, tx.creadorUc], [60, 40, undefined, undefined], 'procedencia registrada; sin campos de clase');
         console.log('  ✓ apagada: comportamiento anterior; la procedencia del pago queda registrada');
+
+        // F3 · UpCoins de regalo/promoción: se gastan primero y nunca llegan como dinero al creador (tampoco al regalarlos otra vez)
+        await U.updateOne({ usuario: 'creadora' }, { $set: { saldo: 0, saldoRetenido: 0, monedas: 0 }, $unset: { ucPromo: '' } });
+        await U.updateOne({ usuario: 'compradora' }, { $set: { monedas: 80, ucPromo: 30, saldo: 0.4 } });   // 50 comprados + 30 promo + 20 ganados
+        r = await apoyo(S, await S.login('compradora'), 'apoyo-promo-001');
+        assert.equal(r.s, 200, JSON.stringify(r.d));
+        pagador = await u('compradora'); c = await u('creadora');
+        assert.deepEqual([pagador.monedas, pagador.ucPromo ?? 0, pagador.saldo], [0, 0, 0], 'la promo se gastó primero, luego el resto');
+        tx = await T.findOne({ ref: 'apoyo:compradora:apoyo-promo-001' });
+        assert.deepEqual([tx.pagoUc.compradas, tx.pagoUc.ganadas, tx.pagoUc.promo, tx.retirableUsd, tx.creadorUc], [80, 20, 30, 1.26, 27], 'el 90 % de lo pagado con promo llega no retirable');
+        cerca(c.saldoRetenido, 1.26, 'retirable = lo pagado con comprados y ganados'); cerca(c.monedas, 27, 'no retirable = lo pagado con promo'); cerca(c.ucPromo, 27, 'y queda marcado como promo');
+        // La creadora regala esos 27 UC a otra cuenta: siguen sin ser dinero
+        await U.updateOne({ usuario: 'ganadora' }, { $set: { saldo: 0, saldoRetenido: 0, monedas: 0 } });
+        const { insertedId: juego2 } = await J.insertOne({ usuario: 'ganadora', title: 'Otro juego', status: 'aprobado', link: 'https://ejemplo.test/b', category: 'Juegos', createdAt: new Date() });
+        r = await S.post(await S.login('creadora'), `/items/${juego2}/apoyar`, { monto: 10, clave: 'apoyo-promo-002' });
+        assert.equal(r.s, 200, JSON.stringify(r.d));
+        const g = await u('ganadora');
+        cerca(g.saldoRetenido || 0, 0, 'lo regalado otra vez no se vuelve retirable'); cerca(g.monedas, 9, 'llega como UpCoins no retirables'); cerca(g.ucPromo, 9, 'marcados promo');
+        c = await u('creadora'); cerca(c.monedas, 17); cerca(c.ucPromo, 17, 'la promo de la creadora baja con lo gastado');
+        console.log('  ✓ promo: se gasta primero; el creador la recibe como UpCoins no retirables, también si la regala otra vez');
 
         // Diagnóstico histórico (solo lectura): cifras agregadas, sin usuarios; no escribe nada
         const antes = JSON.stringify(await U.find({}, { projection: { _id: 0, saldo: 1, monedas: 1, saldoRetenido: 1 } }).toArray());

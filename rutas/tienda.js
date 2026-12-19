@@ -203,6 +203,7 @@ function registrar(app, deps) {
                 // los días de un semanal, antes o después, alargan Premium pero no Academy.
                 ...(conAcademy ? { academyHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$academyHasta', '$$NOW'] }] }, p.plan.dias * 864e5] } } : {}),
                 monedas: { $add: [{ $ifNull: ['$monedas', 0] }, doc.bonoMonedas || 0] },
+                ...(doc.bonoMonedas > 0 ? { ucPromo: { $add: [{ $ifNull: ['$ucPromo', 0] }, doc.bonoMonedas] } } : {}),   // regalo: nunca dinero para un creador
                 comprasAplicadas: UC.marcaCompra(ref),
             } }], { updatePipeline: true }));
         const u = await Usuario.findOne({ usuario: quien }).select('planId planHasta monedas').lean();

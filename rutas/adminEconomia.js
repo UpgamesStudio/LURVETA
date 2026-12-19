@@ -201,7 +201,10 @@ function registrar(app, deps) {
         if (!Number.isInteger(uc) || uc < 0 || uc > 10_000_000) return err(res, 400, 'Cantidad de UpCoins no válida');
         if (!motivo) return err(res, 400, 'Escribe el motivo del ajuste');
         try {
-            const antes = await Usuario.findByIdAndUpdate(req.params.id, { $set: { monedas: uc } }, { returnDocument: 'before' }).select('usuario monedas').lean();
+            // Lo que el panel suma es cortesía (promo): se gasta en Lurveta, pero nunca llega como dinero a un creador
+            const antes = await Usuario.findByIdAndUpdate(req.params.id, [{ $set: { monedas: uc,
+                ucPromo: { $min: [uc, { $add: [{ $ifNull: ['$ucPromo', 0] }, { $max: [0, { $subtract: [uc, { $ifNull: ['$monedas', 0] }] }] }] }] } } }],
+                { returnDocument: 'before', updatePipeline: true }).select('usuario monedas').lean();
             if (!antes) return err(res, 404, 'Usuario no encontrado');
             const dif = uc - (antes.monedas || 0);
             logger.info(`ADMIN @${req.admin?.usuario || '?'}: UpCoins de @${antes.usuario} ${antes.monedas || 0} → ${uc} (${motivo})`);

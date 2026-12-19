@@ -622,6 +622,7 @@ const UsuarioSchema = new mongoose.Schema({
     saldo:      { type: Number, default: 0, min: 0 },
     // Live: monedas compradas (para regalar) y ganancias de regalos aún en retención
     monedas:       { type: Number, default: 0, min: 0 },
+    ucPromo:       { type: Number, min: 0 },   // F3: parte de `monedas` sin dinero detrás (modulos/upcoins.js)
     ucv:           { type: Number, default: 2 },   // versión de UpCoins de `monedas` (2 = 1 UC vale US$0,02)
     saldoRetenido: { type: Number, default: 0, min: 0 },
     // Referidos (modulos/referidos.js): quién lo invitó y si ya se pagó la invitación
