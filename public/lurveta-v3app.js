@@ -730,6 +730,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     const act = (D2.juegosElegibles || 0) > 0 || D2.ingresosLive === true || D2.puedeRetirar === true;
     const chk = [[`Mínimo ${lurs(MIN)} Lurs ganados`, gan >= MIN], ['Verificación nivel 1 o más', !!(D2.isVerificado && D2.verificadoNivel >= 1)], ['Ingresos por ventas, apoyos o directos', act], ['Método de cobro configurado', !!D2.metodoCobro && !D2.esperaCobroHasta], ['Correo verificado', !!D2.emailVerificado]];
     const dias = D2.retencion?.dias || 7;
+    return h1
       + bloque(`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${kpi('Retirables', `${lurs(gan)} Lurs`, `≈ ${usdTxt(usdG)}`, A)}${kpi('En retención', `${lurs(ret)} Lurs`, `Pasan solos en ${dias} días`)}</div>`)
       + bloque(`<div style="display:flex;flex-direction:column;gap:8px"><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden"><span class="v3-bar" style="display:block;height:100%;max-width:${Math.min(100, Math.round(gan / MIN * 100))}%;border-radius:3px;background:${A};box-shadow:0 0 12px ${A}"></span></span><span style="font-size:12px;color:#A39C93">${lurs(gan)} de ${lurs(MIN)} Lurs mínimos</span></div>`)
       + pSec('Para retirar')
