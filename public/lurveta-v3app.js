@@ -1066,7 +1066,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const f = pg.f || {}, nuevo = pg.nuevo && bzEscribe('proyectos.crear');
       const est = { activo: ['ACTIVO', ''], archivado: ['ARCHIVADO', ''] };
       return h + navSec
-        + bloque(`<input id="bz-q" type="search" value="${esc(f.q || '')}" placeholder="Buscar proyectos" aria-label="Buscar proyectos" autocomplete="off" enterkeyhint="search" style="width:100%;height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">`)
+        + bloque(`<div style="display:flex;flex-direction:column;gap:7px"><label for="bz-q" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Buscar proyectos</label><input id="bz-q" type="search" value="${esc(f.q || '')}" placeholder="Buscar proyectos" autocomplete="off" enterkeyhint="search" style="width:100%;height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></div>`)
         + pChips('bz-estado', [['activo', 'Activos'], ['archivado', 'Archivados']], f.estado || 'activo')
         + (D2.lista.length ? pFilas(D2.lista.map(x => ({ a: 'bz-proy', data: ` data-id="${esc(x.id)}"`, label: esc(x.nombre), sub: `${(x.recursos || []).length} publicación${(x.recursos || []).length === 1 ? '' : 'es'}${x.descripcion ? ' · ' + esc(x.descripcion.slice(0, 60)) : ''}`, path: P.grid, badge: (est[x.estado] || [''])[0] })))
           : pNota(f.q ? 'Ningún proyecto coincide con la búsqueda.' : f.estado === 'archivado' ? 'No hay proyectos archivados.' : 'Aún no hay proyectos. Crea uno para agrupar tus publicaciones.'))
@@ -1861,6 +1861,7 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     marco.addEventListener('submit', alEnviar);
     marco.addEventListener('input', e => {
       if (e.target.id === 'nx-home') S.query = e.target.value;
+      if (e.target.id === 'bz-q' && S.page && S.page.tipo === 'bz') { const q = e.target.value.toLowerCase().trim(); marco.querySelectorAll('[data-a="bz-proy"]').forEach(x => { x.style.display = !q || x.textContent.toLowerCase().includes(q) ? '' : 'none'; }); }
       if (e.target.id === 'seg-q' && S.page) { const q = (S.page.q = e.target.value).toLowerCase().trim(); marco.querySelectorAll('[data-a="perfil"][data-u]').forEach(x => { x.style.display = !q || x.dataset.u.includes(q) ? '' : 'none'; }); }
       if (e.target.id === 'ep-bio') { const c = e.target.nextElementSibling; if (c) c.textContent = `${e.target.value.length} de 200`; }
     });

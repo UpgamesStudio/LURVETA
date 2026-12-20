@@ -41,7 +41,7 @@ function estatico(puerto) {
     await mongoose.disconnect();
     informe.push({ semilla: docs.length });
   } catch (e) { informe.push({ semilla: 0, error: String(e).slice(0, 200) }); }
-  try { await fetch(S.url + '/legal/aceptacion', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${S.tokens.estudiante}` }, body: JSON.stringify({ version: 'T8.9-P4.6', acepto: true }) }); } catch (_) {}
+  for (const u of ['estudiante', 'mensual', 'anual']) { try { await fetch(S.url + '/legal/aceptacion', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${S.tokens[u]}` }, body: JSON.stringify({ version: 'T8.9-P4.6', acepto: true }) }); } catch (_) {} }
   const web = await estatico(8765);
   const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP lurveta.test 127.0.0.1'] });
   const LOCAL = S.url, EST = 'http://lurveta.test:8765';
