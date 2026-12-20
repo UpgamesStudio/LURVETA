@@ -1426,6 +1426,8 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       });
     }
   }
+  // Código de verificación al correo actual (como en recuperar contraseña), sin repintar: los campos de contraseña se conservan
+  const bloqueCodigo = (id, prop) => bloque(`<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:flex-end"><div style="flex:1;min-width:0">${campoF(id, 'Código de verificación', '6 dígitos', '', 'text', 'one-time-code')}</div><button type="button" class="v3-press" data-a="cc-enviar" data-k="${prop}" id="cc-btn" style="${BTN};flex-shrink:0;height:52px;padding:0 16px;border-radius:16px;background:transparent;color:#F4F1EC;font-size:13.5px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Enviar código</button></div><p id="cc-est" style="margin:0;font-size:12.5px;line-height:1.5;color:#8F887F">Por seguridad te enviamos un código a tu correo actual. Vence en 15 minutos.</p></div>`);
   function cuentaPagina(pg) {
     const v = pg.v || {};
     if (pg.tipo === 'cambiar-usuario') return h1V3('Nombre de', 'usuario.')
@@ -1434,9 +1436,11 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       + botonesPub(pg.espera && pg.espera.precio ? `Cambiar ya · ${lurs(pg.espera.precio)} Lurs` : 'Cambiar nombre', 'cu-ok');
     if (pg.tipo === 'cambiar-correo') return h1V3('Tu', 'correo.')
       + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('ce-n', 'Nuevo correo', 'tu@correo.com', v['ce-n'] || '', 'email', 'email')}${campoF('ce-p', 'Tu contraseña', '••••••••', '', 'password', 'current-password')}</div>`)
-      + pNota('Una vez cada 30 días. Te enviaremos un enlace para verificarlo.') + botonesPub('Guardar correo', 'ce-ok');
+      + bloqueCodigo('ce-c', 'email')
+      + pNota('Una vez cada 30 días. Después te enviaremos un enlace al nuevo correo para verificarlo.') + botonesPub('Guardar correo', 'ce-ok');
     if (pg.tipo === 'cambiar-contrasena') return h1V3('Tu', 'contraseña.')
       + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('ca-1', 'Contraseña actual', '••••••••', '', 'password', 'current-password')}${campoF('ca-2', 'Nueva contraseña', 'Mínimo 8 caracteres', '', 'password', 'new-password')}${campoF('ca-3', 'Confirmar', 'Repite la contraseña', '', 'password', 'new-password')}</div>`)
+      + bloqueCodigo('ca-c', 'password')
       + pNota('Al cambiarla se cierran tus sesiones en los demás dispositivos; este sigue abierto.') + botonesPub('Actualizar contraseña', 'ca-ok');
     return h1V3('Recupera tus', 'publicaciones.') + leadV3('Si cambiaste de nombre y no ves tus publicaciones, las traemos de vuelta.')
       + botonesPub('Detectar mi nombre anterior', 'rp-detectar')
@@ -1446,7 +1450,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   }
   async function cuentaAccion(a, b) {
     const pg = S.page; if (!pg) return;
-    const f = leerF(); pg.v = { ...pg.v, ...Object.fromEntries(Object.entries(f).filter(([k]) => !/-p$|^ca-/.test(k))) };
+    const f = leerF(); pg.v = { ...pg.v, ...Object.fromEntries(Object.entries(f).filter(([k]) => !/-p$|-c$|^ca-/.test(k))) };
     const limpiarPass = () => marco.querySelectorAll('input[type=password]').forEach(x => { x.value = ''; });
     const bloq = on => { if (b) b.disabled = on; };
     if (a === 'cu-ok') {
@@ -1461,11 +1465,22 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (pagar) window.dispatchEvent(new Event('ug:upcoins'));
       toastV3(`Ahora eres @${r.d.nuevoUsuario || n}`); ir('settings'); return;
     }
+    if (a === 'cc-enviar') {
+      bloq(true); const r = await jenviar('/usuarios/codigo-cuenta', 'POST', { proposito: b.dataset.k });
+      const est = marco.querySelector('#cc-est');
+      if (!r.ok) { bloq(false); toastV3(r.d.error || 'No se pudo enviar el código'); return; }
+      if (est) est.textContent = `Te enviamos un código a ${r.d.email || 'tu correo'}. Vence en 15 minutos.`;
+      toastV3('Código enviado a tu correo');
+      let t = 60; b.textContent = `Reenviar (${t})`;
+      const it = setInterval(() => { t--; if (!b.isConnected || t <= 0) { clearInterval(it); b.disabled = false; b.textContent = 'Reenviar código'; } else b.textContent = `Reenviar (${t})`; }, 1000);
+      return;
+    }
     if (a === 'ce-ok') {
       const e2 = (f['ce-n'] || '').trim();
       if (!/\S+@\S+\.\S+/.test(e2)) { toastV3('Escribe un correo válido'); return; }
       if (!f['ce-p']) { toastV3('Escribe tu contraseña para confirmar'); return; }
-      bloq(true); const r = await jenviar('/usuarios/update-email', 'PUT', { nuevoEmail: e2, password: f['ce-p'] }); bloq(false); limpiarPass();
+      if ((f['ce-c'] || '').replace(/\D/g, '').length !== 6) { toastV3('Pide el código y escribe los 6 dígitos que te enviamos'); return; }
+      bloq(true); const r = await jenviar('/usuarios/update-email', 'PUT', { nuevoEmail: e2, password: f['ce-p'], codigo: (f['ce-c'] || '').replace(/\D/g, '') }); bloq(false); limpiarPass();
       if (!r.ok) { toastV3(r.d.error || 'No se pudo cambiar el correo'); return; }
       try { localStorage.setItem('email', e2); if (r.d.nuevoToken) localStorage.setItem('token', r.d.nuevoToken); } catch (_) {}
       toastV3('Revisa tu nuevo correo para verificarlo'); ir('settings'); return;
@@ -1474,7 +1489,8 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (!f['ca-1']) { toastV3('Escribe tu contraseña actual'); return; }
       if ((f['ca-2'] || '').length < 8) { toastV3('La nueva contraseña debe tener al menos 8 caracteres'); return; }
       if (f['ca-2'] !== f['ca-3']) { toastV3('Las contraseñas no coinciden'); return; }
-      bloq(true); const r = await jenviar('/usuarios/update-password', 'PUT', { passwordActual: f['ca-1'], nuevaPassword: f['ca-2'] }); bloq(false); limpiarPass();
+      if ((f['ca-c'] || '').replace(/\D/g, '').length !== 6) { toastV3('Pide el código y escribe los 6 dígitos que te enviamos'); return; }
+      bloq(true); const r = await jenviar('/usuarios/update-password', 'PUT', { passwordActual: f['ca-1'], nuevaPassword: f['ca-2'], codigo: (f['ca-c'] || '').replace(/\D/g, '') }); bloq(false); limpiarPass();
       if (!r.ok) { toastV3(r.d.error || 'No se pudo cambiar la contraseña'); return; }
       try { if (r.d.token) localStorage.setItem('token', r.d.token); } catch (_) {}
       toastV3(r.d.mensaje || 'Contraseña actualizada'); ir('settings'); return;
@@ -2009,7 +2025,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'coleccion-ver': window.UGR?.abrir?.(b.dataset.id, () => abrirFavoritos(true)); break;
       case 'coleccion-nueva': window.UGR?.editar?.(null, () => abrirFavoritos(true)); break;
       case 'pf': { const t = { nombre: 'cambiar-usuario', email: 'cambiar-correo', pass: 'cambiar-contrasena', repair: 'recuperar-publicaciones' }[b.dataset.k]; if (t) abrirCuenta(t); else if (typeof pfOpenSettings === 'function') { legado('profile'); const k = b.dataset.k; setTimeout(() => pfOpenSettings(k), 160); } break; }
-      case 'cu-ok': case 'ce-ok': case 'ca-ok': case 'rp-detectar': case 'rp-usar': case 'rp-ok': cuentaAccion(b.dataset.a, b); break;
+      case 'cu-ok': case 'ce-ok': case 'ca-ok': case 'cc-enviar': case 'rp-detectar': case 'rp-usar': case 'rp-ok': cuentaAccion(b.dataset.a, b); break;
       case 'publicar': abrirPublicar(); break;
       case 'pub-cat': case 'pub-sig': case 'pub-atras': case 'pub-img': case 'pub-aloj': case 'pub-arc-quitar': case 'pub-plantilla': case 'pub-nexa-desc': case 'pub-nexa-rev': case 'pub-declara': case 'pub-enviar': pubAccion(b.dataset.a, b); break;
       case 'push': if (S.ajustes?.pushOn) { if (typeof ugnAbrirPanel === 'function') { ugnAbrirPanel(); setTimeout(() => typeof ugnAjustes === 'function' && ugnAjustes(true), 200); } } else if (typeof ugnSuscribir === 'function') Promise.resolve(ugnSuscribir(false)).then(ok => { toastV3(ok ? 'Avisos activados en este celular' : 'No se pudieron activar los avisos aquí'); cargarAjustes(); }); break;
@@ -2168,6 +2184,6 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const engancharBiz = () => { if (window.LurvetaBusiness && window.LurvetaBusiness.alCambiar) window.LurvetaBusiness.alCambiar(() => { if (S.screen === 'profile') refrescar(); }); else setTimeout(engancharBiz, 500); };
     engancharBiz();
   }
-  window.LurvetaV3 = { ir, abrir: abrirPublicacion, preguntar, legado, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
+  window.LurvetaV3 = { ir, abrir: abrirPublicacion, preguntar, legado, cuenta: t => { if (S.legado) salirDeLegado(); abrirCuenta(t); }, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();

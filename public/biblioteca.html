@@ -1877,7 +1877,7 @@
 <script src="upgames-ux.js?v=20261217b"></script>
 <script src="./upgames-blog-imagen.js"></script>
 <script src="/public/lurveta-r2.js?v=5"></script>
-<script src="script.js?v=a3b4e7cfac"></script>
+<script src="script.js?v=e8f06c6580"></script>
 <script src="upgames-publicar.js?v=20261220a"></script>
 <script src="upgames-extras.js?v=20261219d"></script>
 <script src="/public/lurveta-business.js?v=10" defer></script>
@@ -2056,6 +2056,8 @@ async function pfSaveUsername() {
 
 /* ─── Guardar nuevo email ─── */
 async function pfSaveEmail() {
+  // Ahora pide un código al correo actual: se hace en la pantalla de la app nueva
+  if (window.LurvetaV3 && window.LurvetaV3.cuenta) { try { document.querySelectorAll('dialog[open]').forEach(d => d.close()); } catch (_) {} return window.LurvetaV3.cuenta('cambiar-correo'); }
   const newEmail = (document.getElementById('pf-input-newemail')?.value || '').trim();
   const password = document.getElementById('pf-input-newemail-pass')?.value || '';
   if (!newEmail || !/\S+@\S+\.\S+/.test(newEmail)) { showToast('Ingresa un email válido', 'error'); return; }
@@ -2083,6 +2085,7 @@ async function pfSaveEmail() {
 
 /* ─── Cambiar contraseña ─── */
 async function pfSavePassword() {
+  if (window.LurvetaV3 && window.LurvetaV3.cuenta) { try { document.querySelectorAll('dialog[open]').forEach(d => d.close()); } catch (_) {} return window.LurvetaV3.cuenta('cambiar-contrasena'); }
   const oldPass  = document.getElementById('pf-input-oldpass')?.value || '';
   const newPass  = document.getElementById('pf-input-newpass')?.value || '';
   const newPass2 = document.getElementById('pf-input-newpass2')?.value || '';
@@ -2249,6 +2252,6 @@ if (_pfLoadProfileOrig) {
 <script src="/public/lurveta-liquid.js?v=3" defer></script>
 <script src="/public/lurveta-nav.js?v=12" defer></script>
 <script src="/public/lurveta-economia.js?v=8" defer></script>
-<script src="/public/lurveta-v3app.js?v=25" defer></script>
+<script src="/public/lurveta-v3app.js?v=26" defer></script>
 </body>
 </html>

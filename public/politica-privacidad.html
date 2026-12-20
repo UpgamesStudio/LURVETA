@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0A0B0F">
-<title>Política de Privacidad v4.6 | Lurveta</title>
+<title>Política de Privacidad v4.7 | Lurveta</title>
 <meta name="description" content="Cómo Lurveta recopila, usa y protege tus datos según la Ley 1581 de 2012 de Colombia. Sin publicidad ni redes de anuncios. Incluye Nexa.">
 <link rel="icon" type="image/png" sizes="96x96" href="./icons/icon-96.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,16 +39,19 @@
       Esta política se rige por la ley colombiana: Ley Estatutaria 1581 de 2012 y su reglamentación (Decreto 1074 de 2015, que compila el
       Decreto 1377 de 2013). Si vives en otro país, también respetamos los derechos que te dé tu ley local (por ejemplo, el GDPR en la Unión Europea).</p>
     <div class="lg-meta">
-      <span>Versión 4.6</span><span>Vigente desde diciembre de 2026</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
+      <span>Versión 4.7</span><span>Vigente desde diciembre de 2026</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
     </div>
   </section>
 
   <div class="lg-note g"><span class="ic">🛡️</span><div><strong>Resumen.</strong> Usamos tu usuario, email y contraseña (cifrada con
     bcrypt) para autenticarte; opcionalmente tu método de cobro (PayPal o Mercado Pago), guardado cifrado, para pagarte. Registramos tu IP de forma temporal contra el
     fraude. Si usas Nexa, guardamos un registro mínimo de tus preguntas (30 días) para mejorarla. Si pagas con tarjeta, <strong>los datos de la tarjeta los procesan
-    Mercado Pago o PayPal, no nosotros</strong>: solo guardamos qué compraste y el estado del pago. Tus lives no se graban. Nada más, y nunca lo vendemos.</div></div>
+    Mercado Pago o PayPal, no nosotros</strong>: solo guardamos qué compraste y el estado del pago. Nada más, y nunca lo vendemos.</div></div>
 
-  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.6:</strong> los UpCoins ahora se llaman <strong>Lurs</strong> (solo cambia el nombre).
+  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.7:</strong> <strong>Lurveta Live se retiró</strong>: ya no recogemos datos de transmisiones
+    y los que quedaban de los directos se eliminan; los regalos se conservan como transacciones (<a href="#retencion">conservación</a>). Para cambiar tu contraseña o tu correo
+    te enviamos un código a tu correo actual: guardamos solo su huella cifrada durante 15 minutos.</div></div>
+  <div class="lg-note"><span class="ic">📄</span><div><strong>Cambios de la v4.6:</strong> los UpCoins ahora se llaman <strong>Lurs</strong> (solo cambia el nombre).
     Si activas «Seguir con Lurs» en Nexa, guardamos cuántos tokens usó cada respuesta y cuántos Lurs costó, para cobrarla y mostrarte tu historial (<a href="#nexa">uso de Nexa</a>).</div></div>
   <div class="lg-note"><span class="ic">📄</span><div><strong>Cambios de la v4.5:</strong> los archivos que sube un espacio de Lurveta Business se guardan en
     <a href="#terceros">Cloudflare R2</a> y los analiza el antivirus ClamAV, que Lurveta opera en su propio servidor (Railway): el contenido del archivo no se envía a ningún servicio de análisis externo
@@ -122,25 +125,21 @@
         Lurveta <strong>nunca</strong> ve, transmite ni guarda el número, la fecha de vencimiento ni el CVV.</li>
       <li>De cada pago guardamos: identificador de la orden y del cobro, monto, moneda, fecha, estado, qué compraste
         (Premium, paquete de Lurs, enlace desbloqueado, mensajes de Nexa o publicación destacada), los Lurs de regalo incluidos y tu usuario.</li>
-      <li><strong>Premium</strong> — plan, fecha de vencimiento y si quieres el recordatorio antes de que venza. Mientras está vigente,
-        se muestra una insignia ⭐ junto a tu nombre en el chat de los lives (visible para los demás espectadores).</li>
+      <li><strong>Premium</strong> — plan, fecha de vencimiento y si quieres el recordatorio antes de que venza.</li>
       <li>Para no ofrecerte Premium cuando ya lo tienes, tu navegador guarda tu usuario y la fecha de vencimiento de Premium.</li>
       <li>Mercado Pago y PayPal nos notifican reembolsos y contracargos para anular lo comprado y prevenir fraude.</li>
     </ul>
-    <h3>2.2.2 Transmisiones en vivo</h3>
+    <h3>2.2.2 Transmisiones en vivo (retiradas)</h3>
     <ul>
-      <li><strong>Datos del live</strong> — título, categoría, horario, espectadores máximos, likes y regalos recibidos.</li>
-      <li><strong>Video y audio</strong> — Lurveta <strong>no graba ni guarda</strong> tus transmisiones. En el modo directo (P2P) el video va
-        de tu navegador al de cada espectador; por cómo funciona WebRTC, <strong>tu dirección IP y la de los espectadores pueden ser visibles
-        entre ellos</strong>. Si usas OBS, el video pasa por nuestro servidor de medios solo para retransmitirlo.</li>
-      <li><strong>Chat del live</strong> — los últimos mensajes se mantienen solo en memoria mientras dura el directo; no se guardan en la base de datos.</li>
-      <li><strong>Clave de transmisión</strong> — privada, solo visible para ti; puedes regenerarla cuando quieras.</li>
-      <li><strong>Regalos y Lurs</strong> — Lurs, regalos enviados y recibidos, y ganancias en retención.</li>
+      <li>Lurveta Live <strong>se retiró el 20 de diciembre de 2026</strong>: ya no recogemos datos de transmisiones. Los datos que quedaban de los
+        directos (título, categoría, horario, espectadores y likes) y las claves de transmisión <strong>se eliminan</strong>.</li>
+      <li>Los regalos y Super Chats enviados o recibidos antes se conservan como transacciones de pago, con el mismo plazo que el resto
+        (ver <a href="#retencion">conservación</a>), porque son dinero pagado por usuarios y ganancias de creadores.</li>
     </ul>
     <h3>2.2.3 Misiones, estilo y apoyos con Lurs</h3>
     <ul>
-      <li><strong>Misiones semanales</strong> — para contar tu progreso guardamos qué acción hiciste y sobre qué (por ejemplo, la publicación que comentaste, el creador que seguiste o el live que miraste) durante la semana. Este registro se borra solo a los 60 días.</li>
-      <li><strong>Estilo y apoyos</strong> — el estilo que compras (marco, color, fondo, insignias) es <strong>público</strong> en tu perfil y en el chat de los lives. Los apoyos y Super Chats quedan registrados como transacciones; el creador ve tu nombre en la notificación y en el chat.</li>
+      <li><strong>Misiones semanales</strong> — para contar tu progreso guardamos qué acción hiciste y sobre qué (por ejemplo, la publicación que comentaste o el creador que seguiste) durante la semana. Este registro se borra solo a los 60 días.</li>
+      <li><strong>Estilo y apoyos</strong> — el estilo que compras (marco, color, fondo, insignias) es <strong>público</strong> en tu perfil. Los apoyos (y los Super Chats enviados antes del retiro de los directos) quedan registrados como transacciones; el creador ve tu nombre en la notificación.</li>
     </ul>
 
     <h3>2.3 Datos técnicos automáticos</h3>
@@ -172,7 +171,6 @@
         diarias no contienen datos de quién miró (se borran a los 400 días).</li>
       <li><strong>Referidos:</strong> si te registras con un enlace de invitación, guardamos quién te invitó y el estado del regalo; quien te invitó ve tu
         nombre de usuario en su lista de invitados. El código de invitación se guarda en tu navegador hasta 30 días.</li>
-      <li><strong>Repeticiones de lives:</strong> se graban en tu dispositivo; solo se suben a Cloudinary si eliges publicarlas como video.</li>
     </ul>
     <div class="lg-note w" id="archivos-business"><span class="ic">⚠️</span><div><strong>Archivos de la biblioteca.</strong> En las publicaciones con enlace externo Lurveta solo indexa
       metadatos; los archivos residen en servicios de terceros. Los videos se alojan en Cloudinary. Los archivos que sube un espacio de <strong>Lurveta Business</strong>
@@ -248,8 +246,7 @@
     <h3>3.2b Moderación automática</h3>
     <ul>
       <li>Las reseñas (estrellas, “¿te funcionó?”, texto y fecha) y las colecciones que creas son públicas junto a tu @usuario; las guardamos mientras no las borres o mientras exista la publicación.</li>
-      <li>Revisamos con reglas e IA los comentarios, el chat de los lives, títulos, descripciones y portadas. En los lives desde el navegador, cada ~90 s se
-        envía un fotograma pequeño (320 px) a la IA de visión de Groq para detectar contenido sexual: <strong>no se guarda</strong>, solo el resultado.</li>
+      <li>Revisamos con reglas e IA los comentarios, títulos, descripciones y portadas.</li>
       <li>Cuando algo se quita guardamos un registro (usuario, tipo, motivo y un extracto de hasta 300 caracteres) durante 180 días y un contador de avisos en
         tu cuenta. Puedes pedir revisión humana desde Soporte.</li>
     </ul>
@@ -289,13 +286,12 @@
       <div class="lg-tile"><b>✉️ Resend</b>Envía los correos de la cuenta (verificación, recuperación de contraseña y avisos de seguridad): recibe tu email, tu usuario y el contenido del correo.</div>
       <div class="lg-tile"><b>▶️ YouTube</b>Los videos de YouTube incrustados en una publicación o en un blog se cargan desde YouTube, que puede usar sus propias cookies.</div>
       <div class="lg-tile"><b>🎵 Spotify · 🔤 Google Fonts</b>Solo en los blogs: la música que el creador inserta se carga desde Spotify y las tipografías del tema desde Google Fonts; ven la IP del visitante.</div>
-      <div class="lg-tile"><b>📡 Servidores STUN/TURN</b>Google y Cloudflare ayudan a conectar el video en vivo; ven direcciones IP, no contenido.</div>
       <div class="lg-tile"><b>🗄️ MongoDB Atlas</b>Base de datos principal, cifrada en reposo.</div>
       <div class="lg-tile"><b>🚂 Railway</b>Hosting del backend, de Nexa y del antivirus ClamAV que analiza los archivos de Lurveta Business.</div>
       <div class="lg-tile"><b>☁️ Cloudflare R2</b>Almacenamiento privado de los archivos que suben los espacios de Lurveta Business.</div>
       <div class="lg-tile"><b>🖼️ Cloudinary</b>Avatares, imágenes y videos (URLs públicas).</div>
       <div class="lg-tile"><b>🧊 Hugging Face</b>Solo si usas la IA de fotos a 3D de Lurveta Studio: recibe las fotos que eliges para generar el modelo.</div>
-      <div class="lg-tile"><b>🤖 Groq · Anthropic</b>Texto de consultas a la IA, sin identificación personal. Groq también revisa textos, portadas y fotogramas de lives para la moderación automática.</div>
+      <div class="lg-tile"><b>🤖 Groq · Anthropic</b>Texto de consultas a la IA, sin identificación personal. Groq también revisa textos y portadas para la moderación automática.</div>
       <div class="lg-tile"><b>🐞 Sentry (opcional)</b>Si está activo, recibe los errores técnicos (mensaje, página, navegador) para ayudarnos a arreglarlos.</div>
       <div class="lg-tile"><b>📄 GitHub Pages</b>Hosting del frontend estático.</div>
       <div class="lg-tile"><b>🚫 Sin redes publicitarias</b>Lurveta no carga redes de anuncios ni acortadores. Al descargar, tu navegador va directo al servicio donde el creador alojó el archivo, que verá tu IP y tiene su propia política.</div>
@@ -330,8 +326,7 @@
       <tr><td>Contador de mensajes de Nexa</td><td>Solo el del día en curso</td><td>Se reinicia a diario</td></tr>
       <tr><td>Método de cobro (cifrado)</td><td>Mientras exista la cuenta o hasta que lo cambies</td><td>Se reemplaza al cambiarlo; se borra con la cuenta</td></tr>
       <tr><td>Datos de cobro usados en cada retiro (cifrados)</td><td>7 años</td><td>Soporte del pago ante reclamos y obligaciones fiscales</td></tr>
-      <tr><td>Datos de cada live (sin video)</td><td>Mientras exista la cuenta</td><td>Eliminación a petición</td></tr>
-      <tr><td>Chat de un live</td><td>Solo durante el directo</td><td>En memoria, nunca en la base de datos</td></tr>
+      <tr><td>Datos de los directos (retirados en dic. 2026)</td><td>Se eliminan</td><td>Los regalos y Super Chats se conservan como transacciones</td></tr>
       <tr><td>Registro de Nexa</td><td>30 días (eventos de uso: 90 días)</td><td>Borrado a petición</td></tr>
       <tr><td>Caché de reconocimiento de títulos</td><td>24 horas</td><td>Caché en memoria, sin datos personales</td></tr>
       <tr><td>Tokens de verificación / reseteo</td><td>24 h / 1 h</td><td>Expiración automática</td></tr>
@@ -387,7 +382,6 @@
     <ul>
       <li><strong>token</strong> y <strong>user_admin</strong> — mantener tu sesión.</li>
       <li><strong>Caché de catálogo</strong> — carga instantánea (minutos).</li>
-      <li><strong>Preferencias del estudio en vivo</strong> — título, categoría, calidad y fuente de tu último directo.</li>
       <li><strong>Preferencias</strong> — bienvenida y versión de los términos aceptada, favoritos locales y ajustes de vista.</li>
       <li><strong>ug_guia</strong> y <strong>ug_pistas</strong> — tu progreso en la Guía de inicio y qué pistas ya viste, para no repetírtelas. Solo en tu dispositivo: no se envía al servidor.</li>
       <li><strong>ug_pase_hasta</strong> — usuario y vencimiento de tu Premium, para no ofrecértelo cuando ya lo tienes.</li>

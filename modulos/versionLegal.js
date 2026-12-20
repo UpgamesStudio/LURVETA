@@ -1,14 +1,14 @@
 /**
  * Versión de los documentos legales que se acepta en la biblioteca.
  *
- * Es la misma versión que muestran los documentos («Versión 8.9» en los Términos y
- * «Versión 4.6» en la Privacidad). Al publicar una versión nueva de cualquiera de los
+ * Es la misma versión que muestran los documentos («Versión 9.0» en los Términos y
+ * «Versión 4.7» en la Privacidad). Al publicar una versión nueva de cualquiera de los
  * dos, cámbiala aquí y en public/js/11-bienvenida.js (TERMINOS_VERSION): a todos se les
  * vuelve a pedir la aceptación. test/aceptacionLegal.test.js falla si no coinciden.
  */
 'use strict';
 
-const TERMINOS = '8.9';
-const PRIVACIDAD = '4.6';
+const TERMINOS = '9.0';
+const PRIVACIDAD = '4.7';
 
 module.exports = { TERMINOS, PRIVACIDAD, VERSION: `T${TERMINOS}-P${PRIVACIDAD}` };

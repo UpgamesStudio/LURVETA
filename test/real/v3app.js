@@ -31,8 +31,8 @@ async function abrir(b, web, vp, o = {}) {
   await ctx.addInitScript(([s]) => {
     try {
       localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1');
-      localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T8.9-P4.6', f: new Date().toISOString() }));
-      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); localStorage.setItem('ug_legal_ses', JSON.stringify({ v: 'T8.9-P4.6', u: 'tester', s: '*', f: new Date().toISOString() })); }
+      localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.0-P4.7', f: new Date().toISOString() }));
+      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); localStorage.setItem('ug_legal_ses', JSON.stringify({ v: 'T9.0-P4.7', u: 'tester', s: '*', f: new Date().toISOString() })); }
     } catch (_) {}
     window.open = (u) => { window.__abierto = u; return null; };   // la descarga directa se abre en otra pestaña: se registra
   }, [op.sesion]);
@@ -62,7 +62,7 @@ async function abrir(b, web, vp, o = {}) {
     if (p === '/tienda/catalogo') return json({ success: true, paquetes: [{ id: 'p500', monedas: 250, usd: 5 }, { id: 'p1100', monedas: 550, usd: 11 }, { id: 'p2800', monedas: 1400, usd: 28 }, { id: 'p6000', monedas: 3000, usd: 60 }], planes: [] });
     if (p === '/economia/mi-saldo') return json({ success: true, saldo: 11.6, upcoins: { total: 2480, ganadas: 580, retenidas: 90 }, minRetiroUC: 500, retencion: { dias: 7 }, isVerificado: true, verificadoNivel: 1, emailVerificado: true, metodoCobro: null, juegosElegibles: 2 });
     if (p.startsWith('/usuarios/verifica-seguimiento')) return json({ estaSiguiendo: false });
-    if (p.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T8.9-P4.6' });
+    if (p.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T9.0-P4.7' });
     if (p.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
     return json([]);
   });

@@ -41,7 +41,7 @@ function estatico(puerto) {
     await mongoose.disconnect();
     informe.push({ semilla: docs.length });
   } catch (e) { informe.push({ semilla: 0, error: String(e).slice(0, 200) }); }
-  for (const u of ['estudiante', 'mensual', 'anual']) { try { await fetch(S.url + '/legal/aceptacion', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${S.tokens[u]}` }, body: JSON.stringify({ version: 'T8.9-P4.6', acepto: true }) }); } catch (_) {} }
+  for (const u of ['estudiante', 'mensual', 'anual']) { try { await fetch(S.url + '/legal/aceptacion', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${S.tokens[u]}` }, body: JSON.stringify({ version: 'T9.0-P4.7', acepto: true }) }); } catch (_) {} }
   const web = await estatico(8765);
   const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP lurveta.test 127.0.0.1'] });
   const LOCAL = S.url, EST = 'http://lurveta.test:8765';
@@ -50,7 +50,7 @@ function estatico(puerto) {
   async function contexto(token, usuario) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO',
       userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' });
-    await ctx.addInitScript(([t, u]) => { try { localStorage.setItem('ug_modo', 'oscuro'); localStorage.setItem('ug_tut_visto', '1'); localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T8.9-P4.6', f: new Date().toISOString() })); if (t) { localStorage.setItem('token', t); localStorage.setItem('user_admin', u); } } catch (_) {} }, [token || '', usuario || '']);
+    await ctx.addInitScript(([t, u]) => { try { localStorage.setItem('ug_modo', 'oscuro'); localStorage.setItem('ug_tut_visto', '1'); localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.0-P4.7', f: new Date().toISOString() })); if (t) { localStorage.setItem('token', t); localStorage.setItem('user_admin', u); } } catch (_) {} }, [token || '', usuario || '']);
     await ctx.route('**/*', async r => {
       const u = new URL(r.request().url());
       if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && u.pathname === '/nexus/chat') {
