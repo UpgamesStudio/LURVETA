@@ -369,6 +369,7 @@ async function eliminar(ctx, archivoId) {
         await E.anotar(cx, 'archivo.eliminar', { tipo: 'archivo', id: a._id, nombre: a.nombre }, '', session);
     });
     await terminarEliminacion(a._id).catch(e => console.warn(`[archivos] eliminación ${a._id} pendiente: ${e.code || e.name}`));
+    await reflejarEnPublicacion(a.juegoId);
     return { id: a._id };
 }
 
@@ -398,7 +399,52 @@ async function asignar(ctx, archivoId, juegoId) {
         const r = await Archivo.findOneAndUpdate({ _id: a._id, workspaceId: cx.w._id, estado: a.estado }, { $set: { juegoId: destino, version, vigente: !!destino && a.estado === 'aprobado' }, $inc: { rev: 1 } }, { session, returnDocument: 'after' }).lean();
         if (!r) throw new ErrorNegocio(409, 'ESTADO', 'El archivo cambió mientras tanto. Recarga e inténtalo de nuevo.');
         return r;
+    }).then(async r => { await reflejarEnPublicacion(a.juegoId); if (r.juegoId !== a.juegoId) await reflejarEnPublicacion(r.juegoId); return r; });
+}
+
+// ── Publicaciones sin enlace externo ──
+const { ALOJADO } = require('./descargas');
+/**
+ * Refleja en una publicación alojada (link = ALOJADO) si su archivo se puede descargar: «online» con un archivo vigente
+ * aprobado, «revision» mientras alguno está en análisis y «caido» si no queda ninguno. Las publicaciones con enlace
+ * externo no se tocan. Nunca lanza: es un reflejo del estado, no parte de la operación que lo cambió.
+ */
+async function reflejarEnPublicacion(juegoId) {
+    if (!juegoId) return;
+    try {
+        const listo = await Archivo.exists({ juegoId: String(juegoId), vigente: true, estado: 'aprobado' });
+        const analisis = !listo && await Archivo.exists({ juegoId: String(juegoId), estado: { $in: ['subiendo', 'cuarentena'] } });
+        await mongoose.model('Juego').updateOne({ _id: juegoId, link: ALOJADO }, { $set: { linkStatus: listo ? 'online' : analisis ? 'revision' : 'caido' } });
+    } catch (e) { console.warn(`[archivos] estado de la publicación ${juegoId}: ${e.code || e.name}`); }
+}
+
+/**
+ * Archivo que `usuario` puede usar al crear una publicación: de un espacio activo cuyo propietario es él, ya subido
+ * (en análisis o disponible) y aún sin publicación. El cliente solo envía el id; dueño y estado se comprueban aquí.
+ */
+async function paraPublicar(usuario, archivoId) {
+    if (!esId(archivoId)) throw new ErrorNegocio(400, 'ARCHIVO', 'El archivo no es válido. Súbelo de nuevo.');
+    const a = await Archivo.findOne({ _id: archivoId, estado: { $in: ['cuarentena', 'aprobado'] } }).lean();
+    const w = a && await Workspace.findById(a.workspaceId).select('estado duenoId').lean();
+    if (!a || !w || w.estado !== 'activo' || await E.duenoUsuario(w) !== usuario) throw new ErrorNegocio(404, 'ARCHIVO', 'No encontramos ese archivo en tu espacio. Súbelo de nuevo.');
+    if (a.juegoId) throw new ErrorNegocio(409, 'ARCHIVO', 'Ese archivo ya pertenece a otra publicación.');
+    return a;
+}
+
+/** Enlaza el archivo a la publicación recién creada. Si estaba aprobado pasa a ser el que entrega «Descargar». */
+async function vincular(archivoId, juegoId) {
+    const r = await B.transaccion(async session => {
+        const a = await Archivo.findOne({ _id: archivoId, juegoId: null, estado: { $in: ['cuarentena', 'aprobado'] } }).session(session).lean();
+        if (!a) throw new ErrorNegocio(409, 'ARCHIVO', 'El archivo cambió mientras se publicaba. Súbelo de nuevo.');
+        const destino = String(juegoId), vigente = a.estado === 'aprobado';
+        const version = (await Archivo.countDocuments({ juegoId: destino }).session(session)) + 1;
+        if (vigente) await Archivo.updateMany({ juegoId: destino, vigente: true }, { $set: { vigente: false }, $inc: { rev: 1 } }, { session });
+        const hecho = await Archivo.findOneAndUpdate({ _id: a._id, rev: a.rev, juegoId: null }, { $set: { juegoId: destino, version, vigente }, $inc: { rev: 1 } }, { session, returnDocument: 'after' }).lean();
+        if (!hecho) throw new ErrorNegocio(409, 'ARCHIVO', 'El archivo cambió mientras se publicaba. Súbelo de nuevo.');
+        return hecho;
     });
+    await reflejarEnPublicacion(r.juegoId);
+    return r;
 }
 
 // ── Revisión (panel admin) ──
@@ -439,6 +485,7 @@ async function aprobar(archivoId, { admin, metodo = 'manual', motor } = {}) {
     }
     // El original en cuarentena ya no hace falta; si este borrado falla, lo retira la regla de ciclo de vida del bucket
     await alm().borrar('cuarentena', a.clave).catch(() => {});
+    await reflejarEnPublicacion(r.juegoId);
     return r;
 }
 
@@ -523,6 +570,7 @@ async function rechazar(archivoId, { admin, motivo, metodo = 'manual', motor, es
         throw new ErrorNegocio(fresco ? 409 : 404, fresco ? 'ESTADO' : 'NO_ENCONTRADO', fresco ? 'Este archivo ya no se puede rechazar' : 'Archivo no encontrado');
     }
     await liberarRechazado(a).catch(e => console.warn(`[archivos] rechazo ${a._id}: limpieza pendiente (${e.code || e.name})`));
+    await reflejarEnPublicacion(a.juegoId);
     return Archivo.findById(a._id).lean();
 }
 async function liberarRechazado(a) {
@@ -586,7 +634,9 @@ async function descargaDe(juego) {
 // ── Ciclo de vida ──
 /** Al eliminar un espacio: sus archivos dejan de entregarse ya; el mantenimiento borra los objetos y libera el tope global. */
 async function alEliminarEspacio(wsId) {
+    const juegos = await Archivo.distinct('juegoId', { workspaceId: String(wsId), juegoId: { $ne: null } });
     await Archivo.updateMany({ workspaceId: String(wsId), estado: { $nin: ['eliminado', 'eliminando'] } }, { $set: { estado: 'eliminando', vigente: false, motivoFin: 'espacio' }, $inc: { rev: 1 } });
+    for (const j of juegos) await reflejarEnPublicacion(j);
 }
 
 /**
@@ -622,5 +672,5 @@ module.exports = {
     Archivo, Uso, ESTADOS, HORAS_SUBIDA, MAX_SIMULTANEAS, MAX_URLS, usar, asegurarUso, disponibilidad, limiteDe, premiumGb, avanzadoGb, vista,
     resumen, iniciar, urlsPartes, progreso, completar, cancelar, listar, eliminar, asignar,
     aprobar, rechazar, muestraAdmin, listarAdmin, estadoAdmin, descargaDe, alEliminarEspacio, mantenimiento,
-    analizar, analizarPendientes, usarAnalizador, ANALISIS_INTENTOS,
+    analizar, analizarPendientes, usarAnalizador, ANALISIS_INTENTOS, paraPublicar, vincular, reflejarEnPublicacion,
 };

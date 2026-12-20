@@ -100,6 +100,52 @@ const PIN = 'llave-de-prueba-archivos-1', SECRETO = 'SECRETO-R2-DE-PRUEBA-NO-REA
         assert.deepEqual(permisoRequerido('POST', `/admin/business/archivos/${cuarentena._id}/aprobar`), ['sanciones'], 'aprobar archivos es moderación, no finanzas');
         assert.ok(!permisoRequerido('POST', `/admin/business/archivos/${cuarentena._id}/rechazar`).includes('finanzas'));
         console.log('  ✓ panel admin: estado sin secretos, cola de cuarentena sin claves, rechazo con motivo obligatorio, sin aprobación manual');
+
+        // Publicar sin enlace externo: el archivo ya subido al espacio propio sustituye al enlace
+        const suelto = (estado, extra = {}) => fila(null, estado, { juegoId: null, ...extra });
+        const libreOk = suelto('aprobado', { claveFinal: `ws/${wsA}/f/${crypto.randomBytes(16).toString('hex')}`, revision: { por: 'antivirus', fecha: new Date(), metodo: 'antivirus' } });
+        const libreAv = suelto('cuarentena', { etag: '"y"' });
+        const deB = { ...suelto('aprobado', { claveFinal: `ws/${wsB}/f/x` }), workspaceId: wsB, creadoPor: (await U.findOne({ usuario: 'beto' }))._id };
+        await F.insertMany([libreOk, libreAv, deB]);
+        const publicar = (t, extra) => llamar(t, 'POST', '/items/add', { title: 'Mod alojado', description: 'Prueba', link: '', category: 'Mod', ...extra });
+        r = await publicar(tA, {});
+        assert.equal(r.s, 400, 'sin enlace ni archivo no se publica'); assert.match(r.d.error, /enlace de descarga o sube el archivo/);
+        assert.equal((await publicar(tA, { link: 'lurveta:alojado' })).s, 400, 'el marcador no se acepta como enlace');
+        assert.equal((await publicar(tB, { archivoId: libreOk._id })).d.code, 'ARCHIVO', 'un archivo de otro espacio no existe para ti');
+        assert.equal((await publicar(tA, { archivoId: 'arc_nope' })).d.code, 'ARCHIVO');
+        assert.equal((await publicar(tA, { archivoId: libreOk._id, category: 'Video' })).s, 400, 'los videos no llevan archivo');
+        r = await llamar(tA, 'POST', '/items/precheck', { title: 'Mod alojado', archivoId: libreOk._id, category: 'Mod', ia: false });
+        assert.equal(r.s, 200); assert.ok(r.d.hechos.some(h => h.area === 'enlace' && h.tipo === 'ok' && /alojado en Lurveta/.test(h.texto)), 'Nexa reconoce el archivo alojado');
+        assert.ok(!r.d.hechos.some(h => h.area === 'duplicado'), 'las alojadas no son copias entre sí');
+        r = await publicar(tA, { archivoId: libreOk._id });
+        assert.equal(r.s, 201, JSON.stringify(r.d));
+        const pOk = String(r.d.id);
+        let j = await J.findOne({ _id: new ObjectId(pOk) });
+        assert.deepEqual([j.link, j.linkStatus], ['lurveta:alojado', 'online'], 'aprobado: se puede descargar ya');
+        let f = await F.findOne({ _id: libreOk._id });
+        assert.deepEqual([f.juegoId, f.vigente, f.version], [pOk, true, 1]);
+        r = await ir(pOk);
+        assert.equal(r.s, 302); assert.equal(new URL(r.loc).pathname, `/lurveta-files-staging/archivos/${libreOk.claveFinal}`);
+        assert.equal((await publicar(tA, { archivoId: libreOk._id })).d.code, 'ARCHIVO', 'un archivo ya publicado no se reutiliza');
+        r = await publicar(tA, { archivoId: libreAv._id, title: 'Mod en análisis' });
+        assert.equal(r.s, 201);
+        const pAv = String(r.d.id);
+        j = await J.findOne({ _id: new ObjectId(pAv) });
+        assert.deepEqual([j.link, j.linkStatus], ['lurveta:alojado', 'revision'], 'en análisis: en revisión');
+        f = await F.findOne({ _id: libreAv._id });
+        assert.deepEqual([f.juegoId, f.vigente], [pAv, false]);
+        assert.equal((await ir(pAv)).s, 404, 'mientras el antivirus no termina no se descarga nada (ni redirige al marcador)');
+        // Editar sin tocar el enlace conserva el archivo; el marcador no se puede poner a mano en otra publicación
+        r = await llamar(tA, 'PUT', `/items/${pOk}`, { title: 'Mod alojado v2', link: '' });
+        assert.equal(r.s, 200, JSON.stringify(r.d));
+        j = await J.findOne({ _id: new ObjectId(pOk) });
+        assert.deepEqual([j.title, j.link, j.linkStatus], ['Mod alojado v2', 'lurveta:alojado', 'online']);
+        assert.equal((await llamar(tA, 'PUT', `/items/${jExt}`, { link: 'lurveta:alojado' })).s, 400);
+        // El antivirus rechaza el de la segunda: la publicación queda caída (no hay nada que descargar)
+        r = await adm('POST', `/admin/business/archivos/${libreAv._id}/rechazar`, { motivo: 'Prueba de rechazo' });
+        assert.equal(r.s, 200, JSON.stringify(r.d));
+        assert.equal((await J.findOne({ _id: new ObjectId(pAv) })).linkStatus, 'caido');
+        console.log('  ✓ publicar con archivo alojado: sin enlace externo, solo archivos propios y sin publicar, descarga directa al aprobarse, en revisión mientras se analiza, caída si se rechaza');
         assert.ok(!log.includes(SECRETO), 'el secreto no aparece en el registro del servidor');
         assert.match(log, /\[archivos\] R2 configurado \(staging\) · subidas apagadas · descargas activas · antivirus apagado/);
         console.log('archivosRutas: pruebas OK');

@@ -499,12 +499,14 @@ async function pfSubirVideo() {
 let _pfNx = null;   // { firma, res } — última revisión hecha
 function pfFormPublicacion() {
   const v = id => (document.getElementById(id)?.value || '').trim();
-  return { title: v('pf-addTitle'), description: v('pf-addDescription'), link: v('pf-addLink'), image: v('pf-addImage'),
+  // Archivo alojado en Lurveta (paso 3): sustituye al enlace externo
+  const archivoId = window.UGArchivoPub?.archivoId() || null;
+  return { title: v('pf-addTitle'), description: v('pf-addDescription'), link: archivoId ? '' : v('pf-addLink'), archivoId, image: v('pf-addImage'),
     images: ['pf-addImage2', 'pf-addImage3', 'pf-addImage4'].map(v).filter(Boolean), category: document.getElementById('pf-addCategory')?.value || pfCurrentCategory };
 }
 async function pfRevisarConNexus(conIA) {
   const d = pfFormPublicacion(), out = document.getElementById('pf-nexus-res'), btn = document.getElementById('pf-nexus-btn');
-  if (!d.title || !d.link) { if (conIA) toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise'); return null; }
+  if (!d.title || !(d.link || d.archivoId)) { if (conIA) toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise'); return null; }
   const token = LS.get('token'); if (!token) return null;
   if (conIA && out) {
     out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tu publicación…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
@@ -514,7 +516,7 @@ async function pfRevisarConNexus(conIA) {
     const r = await fetch(`${PF_API}/items/precheck`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...d, ia: !!conIA }) });
     const res = await r.json().catch(() => ({}));
     if (!r.ok || !res.success) { if (out && conIA) out.innerHTML = `<div class="pf-nx-res warn">${ugEsc(res.error || 'Nexa no pudo revisar ahora. Puedes publicar igualmente.')}</div>`; return null; }
-    _pfNx = { firma: [d.title, d.link, d.image, d.description.length].join('|'), res };
+    _pfNx = { firma: [d.title, d.link || d.archivoId, d.image, d.description.length].join('|'), res };
     if (out) pfPintarNexus(res, out);
     return res;
   } catch (_) { return null; } finally { if (btn) btn.disabled = false; }
@@ -542,7 +544,11 @@ async function pfSubirJuego() {
   }
   const titulo = document.getElementById('pf-addTitle').value.trim();
   const desc = document.getElementById('pf-addDescription').value.trim();
-  const link = document.getElementById('pf-addLink').value.trim();
+  // «Alojar en Lurveta»: el archivo subido sustituye al enlace (el servidor comprueba que es tuyo y está sin publicar)
+  const aloj = window.UGArchivoPub && window.UGArchivoPub.modo() === 'lurveta';
+  if (aloj && window.UGArchivoPub.mensaje()) return toast(window.UGArchivoPub.mensaje());
+  const archivoId = aloj ? window.UGArchivoPub.archivoId() : null;
+  const link = archivoId ? '' : document.getElementById('pf-addLink').value.trim();
   const imagen = document.getElementById('pf-addImage').value.trim();
   const cat = document.getElementById('pf-addCategory')?.value || pfCurrentCategory;
   // Recoger campos extra dinámicos
@@ -556,9 +562,8 @@ async function pfSubirJuego() {
 
   const bad = PF_BANNED.find(k => new RegExp('\\b'+k+'\\b','i').test(titulo.toLowerCase()));
   if(bad) return toast(`🚫 Palabra prohibida: "${bad}"`);
-  const vLink = pfAnalizarLink(link);
-  if(vLink.ok === false) return toast(vLink.msg);
-  if(!titulo || !link) return toast('⚠️ Completa Título y Enlace.');
+  if(!archivoId) { const vLink = pfAnalizarLink(link); if(vLink.ok === false) return toast(vLink.msg); }
+  if(!titulo || !(link || archivoId)) return toast('⚠️ Completa Título y Enlace.');
   if(!imagen) return toast('⚠️ La portada es obligatoria. Agrega al menos una imagen o video.');
   // Validar que sea URL válida de imagen o video (acepta URLs sin extensión como Google Drive, Imgur, etc.)
   function esMediaValida(url) {
@@ -593,7 +598,7 @@ async function pfSubirJuego() {
 
   const btn = document.getElementById('pf-subirBtn');
   // Nexa revisa rápido (sin IA) antes de enviar, salvo que ya lo hayas revisado con estos datos
-  const firma = [titulo, link, imagen, desc.length].join('|');
+  const firma = [titulo, link || archivoId, imagen, desc.length].join('|');
   let rev = _pfNx && _pfNx.firma === firma ? _pfNx.res : null;
   if(!rev) {
     btn.innerHTML = '<span class="pf-nexus-ic">✦</span> Nexa está revisando…'; btn.disabled = true;
@@ -609,7 +614,7 @@ async function pfSubirJuego() {
     const res = await fetch(`${PF_API}/items/add`, {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
-      body: JSON.stringify({ title:titulo, description:desc, link, image:imagen, images:imagesExtra, category:cat, extraData, usuario:pfUser, status:'pendiente', declaraDerechos: cat === 'Juego' ? declara : undefined, ...(window.UGUX?.leerGuia('pf') || {}) })
+      body: JSON.stringify({ title:titulo, description:desc, link, ...(archivoId ? { archivoId } : {}), image:imagen, images:imagesExtra, category:cat, extraData, usuario:pfUser, status:'pendiente', declaraDerechos: cat === 'Juego' ? declara : undefined, ...(window.UGUX?.leerGuia('pf') || {}) })
     });
     if(res.ok) {
       const dataPub = await res.json().catch(() => ({}));
@@ -619,13 +624,14 @@ async function pfSubirJuego() {
         // Nombre de un juego comercial que no parece un mod: publicada, sin Lurs hasta revisar
         customConfirm({ icon: '🔎', title: 'Publicada · en verificación', okText: 'Entendido', cancelText: '',
           msg: `"${titulo}" coincide con el juego comercial ${dataPub.sospecha.juego}.\n\nYa está publicada y visible, pero no generará Lurs mientras el equipo verifica que no sea el juego completo.\n\nSi es un mod, parche o configuración, edita el título para indicarlo.` });
-      } else toast('✅ Publicado. Aparecerá como "En revisión" hasta verificar el enlace.');
+      } else toast(archivoId ? '✅ Publicado. «Descargar» entrega tu archivo desde Lurveta cuando el antivirus termine de analizarlo.' : '✅ Publicado. Aparecerá como "En revisión" hasta verificar el enlace.');
       const decl = document.getElementById('pf-declara'); if (decl) decl.checked = false;
       window.UGPublicar?.reiniciar();
       document.getElementById('pf-addTitle').value='';
       document.getElementById('pf-addDescription').value='';
       window.UGUX?.limpiarGuia('pf');
       document.getElementById('pf-addLink').value='';
+      window.UGArchivoPub?.reiniciar();
       document.getElementById('pf-addImage').value='';
       ['pf-addImage2','pf-addImage3','pf-addImage4'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value='';

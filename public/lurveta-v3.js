@@ -148,18 +148,7 @@
     });
   }
 
-  // Publicar · «Alojar en Lurveta» o «Enlace externo» (radio accesible con flechas)
-  d.addEventListener('click', e => {
-    const b = e.target.closest?.('.v3-aloj [role="radio"]'); if (!b) return;
-    const grupo = b.parentElement;
-    grupo.querySelectorAll('[role="radio"]').forEach(x => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
-    const panel = $('#v3-aloj-lurveta'); if (panel) panel.hidden = b.dataset.aloj !== 'lurveta';
-  });
-  d.addEventListener('keydown', e => {
-    const b = e.target.closest?.('.v3-aloj [role="radio"]'); if (!b || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
-    e.preventDefault(); const xs = [...b.parentElement.querySelectorAll('[role="radio"]')];
-    const n = xs[(xs.indexOf(b) + (/Up|Left/.test(e.key) ? -1 : 1) + xs.length) % xs.length]; n.focus(); n.click();
-  });
+  // Publicar · «Alojar en Lurveta» o «Enlace externo»: lo maneja lurveta-publicar-archivo.js (funciona también sin v3)
 
   const iniciar = () => { if (d.body?.dataset.lvPage === 'library') biblioteca(); };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', iniciar); else iniciar();

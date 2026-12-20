@@ -336,7 +336,11 @@ async function pfOpenEditModal(itemId) {
     document.getElementById('pf-edit-id').value = item._id;
     document.getElementById('pf-edit-title').value = item.title||'';
     document.getElementById('pf-edit-description').value = item.description||'';
-    document.getElementById('pf-edit-link').value = item.link||'';
+    // Archivo alojado en Lurveta: no tiene enlace externo que editar (el archivo se cambia en el panel Business › Archivos)
+  const linkEd = document.getElementById('pf-edit-link'), alojado = item.link === 'lurveta:alojado';
+  linkEd.value = alojado ? '' : (item.link||'');
+  linkEd.readOnly = alojado;
+  linkEd.placeholder = alojado ? 'Archivo alojado en Lurveta · se cambia en el panel Business › Archivos' : 'https://…';
     document.getElementById('pf-edit-image').value = item.image||'';
     // Cargar medias adicionales (images[])
     const imgs = item.images || [];
@@ -408,7 +412,7 @@ function pfFormEdicion() {
 }
 async function pfRevisarEdicionConNexus() {
   const d = pfFormEdicion(), out = document.getElementById('pf-edit-nexus-res'), btn = document.getElementById('pf-edit-nexus-btn');
-  if (!d.title || !d.link) return toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise');
+  if (!d.title || !(d.link || pfEditItem?.link === 'lurveta:alojado')) return toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise');
   const token = LS.get('token'); if (!token) return;
   out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tus cambios…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
   if (btn) btn.disabled = true;
@@ -489,9 +493,13 @@ async function pfSaveEdit() {
   PF_EX_TODAS.forEach(k => { upd.extraData[k] = ex[k] || ''; });
   Object.assign(upd, window.UGUX?.leerGuia('pfe') || {});
   if(!upd.image) { toast('⚠️ La portada es obligatoria.'); return; }
-  const vl = pfAnalizarLink(upd.link);
-  if(vl.ok===false) { toast(vl.msg); return; }
-  if(!upd.title||!upd.link) { toast('⚠️ Título y enlace requeridos'); return; }
+  const alojadoEd = pfEditItem?.link === 'lurveta:alojado' && !upd.link;
+  if (alojadoEd) delete upd.link;   // sigue con su archivo alojado
+  else {
+    const vl = pfAnalizarLink(upd.link);
+    if(vl.ok===false) { toast(vl.msg); return; }
+  }
+  if(!upd.title||!(upd.link || alojadoEd)) { toast('⚠️ Título y enlace requeridos'); return; }
   const bad = PF_BANNED.find(k => new RegExp('\\b'+k+'\\b','i').test(upd.title.toLowerCase()));
   if(bad) { toast(`🚫 Palabra prohibida: "${bad}"`); return; }
   // La imagen puede ser cualquier URL válida (imagen, video, CDN sin extensión)
@@ -504,7 +512,7 @@ async function pfSaveEdit() {
       body: JSON.stringify(upd)
     });
     if(res.ok) {
-      const cambioLink = pfEditItem && (pfEditItem.link || '').trim() !== upd.link;
+      const cambioLink = !alojadoEd && pfEditItem && (pfEditItem.link || '').trim() !== upd.link;
       toast(cambioLink ? '✅ Guardado. El nuevo enlace queda "En revisión" hasta comprobarlo.' : '✅ Cambios guardados');
       pfCloseEditModal(); pfLoadHistorial();
     }

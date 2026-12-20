@@ -4,6 +4,9 @@
  * GET /items (orden de Nexa), publicar con verificación de títulos comerciales, editar, reportes, vistas, series y plantillas.
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
+const Archivos = require('../modulos/archivos');
+const Descargas = require('../modulos/descargas');
+const { ErrorNegocio } = require('../modulos/business');
 module.exports = function items({ CeroTolerancia, ContenidoLegal, Juego, Limites, Moderacion, Notificacion, Ranking, Reporte, Sospecha, StatsItems, Usuario, app, body, cacheado, calcularScoreRecomendacion, cloudinary, crearNotif, esCategoriaRom, gameDetector, gamification, logger, moderarPublicacion, mongoose, nexusLLM, nexusMentor, param, recommendations, revisionIA, series, usuarioOpcional, validationResult, verificarAdmin, verificarToken }) {
 // Creadas en index.js después de registrar este módulo: llegan con vincularTarde()
 let paginasSeoPronto, indiceVentanasReportes;
@@ -212,12 +215,19 @@ app.post('/items/precheck', verificarToken, async (req, res) => {
             images: Array.isArray(b.images) ? b.images.filter(x => typeof x === 'string').slice(0, 4) : [],
             category: String(b.category || 'General').slice(0, 40), extraData: {},
         };
-        if (!item.title || !item.link) return res.status(400).json({ success: false, error: 'Escribe al menos el título y el enlace' });
+        if (b.archivoId) {
+            try { await Archivos.paraPublicar(req.usuario, b.archivoId); item.link = Descargas.ALOJADO; }
+            catch (er) { if (er instanceof ErrorNegocio) return res.status(er.status).json({ success: false, error: er.message, code: er.code }); throw er; }
+        } else if (Descargas.esAlojado(item.link)) item.link = '';
         // Al editar: se revisa como la publicación existente (no se marca duplicada de sí misma)
         if (b.editId && mongoose.Types.ObjectId.isValid(b.editId)) {
-            const propia = await Juego.findOne({ _id: b.editId, usuario: req.usuario }).select('_id createdAt').lean();
-            if (propia) { item._id = propia._id; item.createdAt = propia.createdAt || item.createdAt; }
+            const propia = await Juego.findOne({ _id: b.editId, usuario: req.usuario }).select('_id createdAt link').lean();
+            if (propia) {
+                item._id = propia._id; item.createdAt = propia.createdAt || item.createdAt;
+                if (!item.link && Descargas.esAlojado(propia.link)) item.link = Descargas.ALOJADO;   // su archivo sigue alojado en Lurveta
+            }
         }
+        if (!item.title || !item.link) return res.status(400).json({ success: false, error: 'Escribe al menos el título y el enlace' });
         const a = await revisionIA.analizar(item, { Juego, Usuario, errorLinkPublicacion, gameDetector, logger, sinIA: b.ia === false });
         // Al creador solo le sirve lo que puede corregir (no su propio historial)
         const hechos = a.hechos.filter(h => ['enlace', 'medios', 'texto', 'derechos', 'duplicado'].includes(h.area));
@@ -248,13 +258,24 @@ app.post('/items/precheck', verificarToken, async (req, res) => {
     }
 });
 
-app.post("/items/add", [verificarToken, body('title').notEmpty().trim().isLength({ max: 200 }), body('link').notEmpty().trim()], async (req, res) => {
+app.post("/items/add", [verificarToken, body('title').notEmpty().trim().isLength({ max: 200 }), body('link').optional({ values: 'falsy' }).isString().trim()], async (req, res) => {
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "Datos inválidos" });
 
-        const errLink = errorLinkPublicacion(req.body.link, req.body.category);
-        if (errLink) return res.status(400).json({ success: false, error: errLink });
+        // Archivo alojado en Lurveta (subido desde Publicar a su espacio): sustituye al enlace externo
+        let alojado = null;
+        if (req.body.archivoId !== undefined && req.body.archivoId !== null && req.body.archivoId !== '') {
+            if (req.body.category === 'Video') return res.status(400).json({ success: false, error: 'Los videos no llevan archivo de descarga' });
+            try { alojado = await Archivos.paraPublicar(req.usuario, req.body.archivoId); }
+            catch (e) { if (e instanceof ErrorNegocio) return res.status(e.status).json({ success: false, error: e.message, code: e.code }); throw e; }
+            req.body.link = Descargas.ALOJADO;
+        } else {
+            if (!req.body.link) return res.status(400).json({ success: false, error: 'Pega el enlace de descarga o sube el archivo a Lurveta' });
+            if (Descargas.esAlojado(req.body.link)) return res.status(400).json({ success: false, error: 'Sube el archivo a Lurveta o pega un enlace de descarga' });
+            const errLink = errorLinkPublicacion(req.body.link, req.body.category);
+            if (errLink) return res.status(400).json({ success: false, error: errLink });
+        }
         // Filtro automático por palabras clave: si el título o la descripción declaran piratería, no se publica
         const legal = ContenidoLegal.revisar(req.body);
         if (legal.bloquear) return res.status(400).json({ success: false, error: `No se puede publicar: ${legal.bloquear}. Revisa las normas de contenido.` });
@@ -286,7 +307,7 @@ app.post("/items/add", [verificarToken, body('title').notEmpty().trim().isLength
         // Categoría Juego: el creador declara que tiene derecho a compartirlo (casilla del formulario)
         if (datos.category === 'Juego' && req.body.declaraDerechos !== true)
             return res.status(400).json({ success: false, error: 'Para publicar en Juegos confirma que tienes derecho a compartir este contenido.', code: 'DECLARACION' });
-        const nuevoJuego = new Juego({ ...datos, usuario: req.usuario, status: "aprobado", linkStatus: "revision" });
+        const nuevoJuego = new Juego({ ...datos, usuario: req.usuario, status: "aprobado", linkStatus: alojado?.estado === 'aprobado' ? 'online' : "revision" });
         if (datos.category === 'Juego') nuevoJuego.declaracion = { fecha: new Date(), texto: 'Declaro que soy el autor o tengo permiso para compartir este contenido, y que no es un juego comercial completo.' };
         // ¿Parece un juego comercial completo? Se publica, pero sin pagos hasta revisarlo
         const sospechaN = Sospecha.evaluar({ ...datos, serie: datos.serie });
@@ -309,6 +330,15 @@ app.post("/items/add", [verificarToken, body('title').notEmpty().trim().isLength
         // ────────────────────────────────────────────────────────────
 
         await nuevoJuego.save();
+        if (alojado) {
+            // Sin archivo no hay publicación: si otro cambio se adelantó (lo borró, lo asignó), se deshace y se avisa
+            try { await Archivos.vincular(alojado._id, nuevoJuego._id); }
+            catch (e) {
+                await Juego.deleteOne({ _id: nuevoJuego._id }).catch(() => {});
+                if (e instanceof ErrorNegocio) return res.status(e.status).json({ success: false, error: e.message, code: e.code });
+                throw e;
+            }
+        }
 
         // Fire & forget
         calcularScoreRecomendacion(nuevoJuego._id).catch(() => {});
@@ -382,6 +412,14 @@ app.put("/items/:id", verificarToken, [
             if (det) ex.detectedGame = { gameName: det.gameName, gameKey: det.gameKey, platform: det.platform };
             else delete ex.detectedGame;
             updates.extraData = ex;
+        }
+        // Archivo alojado en Lurveta: el enlace no se edita desde aquí (se cambia el archivo en el espacio Business).
+        // Un enlace vacío o el marcador se ignoran; un enlace externo nuevo lo sustituye.
+        if (updates.link !== undefined) {
+            const nuevoLink = String(updates.link || '').trim();
+            if (Descargas.esAlojado(item.link) && (!nuevoLink || Descargas.esAlojado(nuevoLink))) delete updates.link;
+            else if (Descargas.esAlojado(nuevoLink)) return res.status(400).json({ success: false, error: 'Para alojar el archivo en Lurveta, súbelo desde Publicar' });
+            else if (!nuevoLink) return res.status(400).json({ success: false, error: 'El enlace de descarga no puede quedar vacío' });
         }
         // Cambiar el enlace de una publicación ya verificada la devuelve a revisión:
         // evita publicar un enlace bueno y luego cambiarlo por otro distinto sin control.
