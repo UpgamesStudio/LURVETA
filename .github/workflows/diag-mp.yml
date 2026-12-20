@@ -13,10 +13,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - run: npm ci --no-audit --no-fund
-      - run: npm install --no-save --package-lock=false playwright
+      - run: echo sin dependencias del servidor
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/v3-arreglos-capturas.js
+      - run: node scripts/v3-prod-check.js
       - name: Publicar en la rama claude/capturas-v3
         if: always()
         run: |
