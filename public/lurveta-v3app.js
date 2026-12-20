@@ -380,13 +380,20 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   }
 
   // Abrir con la transición del diseño: la tarjeta crece hasta ser la portada de la publicación
+  // ugSeo (script.js) pone título, canonical y datos estructurados, pero también mete la ficha vieja en el historial
+  // (ugFichaEnHistorial / ugFichaFueraDelHistorial). La v3 lleva su propio historial: se usa ugSeo sin tocarlo.
+  function seo(it) {
+    if (typeof ugSeo !== 'function') return;
+    const w = window, a = w.ugFichaEnHistorial, b = w.ugFichaFueraDelHistorial;
+    try { w.ugFichaEnHistorial = () => {}; w.ugFichaFueraDelHistorial = () => {}; ugSeo(it); } catch (_) {} finally { w.ugFichaEnHistorial = a; w.ugFichaFueraDelHistorial = b; }
+  }
   function abrirPublicacion(it, el) {
     if (!it) return;
     const marco = d.getElementById('v3-marco');
     S.detail = it; S.dl = 'idle'; S.follow = null;
     if (S.screen !== 'detail') S.from = S.screen;
     estadoSeguir(it);
-    try { if (typeof ugSeo === 'function') ugSeo(it); } catch (_) {}
+    seo(it);
     contarVista(it);
     if (!el || !marco || quieto() || S.legado) { ir('detail', { id: it._id }); return; }
     const r = el.getBoundingClientRect(), p = marco.getBoundingClientRect();
@@ -721,7 +728,7 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       u.searchParams.delete('tab');
       try { history.pushState(st, '', u.pathname + u.search + u.hash); } catch (_) {}
     }
-    if (screen !== 'detail' && screen !== 'page' && (antes === 'detail' || antes === 'page')) { try { if (typeof ugSeo === 'function') ugSeo(null); } catch (_) {} clearTimeout(vistaT); try { window.dispatchEvent(new Event('ug:detalle-cerrado')); } catch (_) {} }
+    if (screen !== 'detail' && screen !== 'page' && (antes === 'detail' || antes === 'page')) { seo(null); clearTimeout(vistaT); try { window.dispatchEvent(new Event('ug:detalle-cerrado')); } catch (_) {} }
     if (screen === 'profile') cargarSaldo();
     if (screen === 'economy') { if (!yo()) { g('ugPedirSesion')?.('ver tu economía'); return; } cargarEco(); }
     if (screen === 'blog') cargarBlog();
@@ -903,7 +910,7 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     if (sid && /^[a-f\d]{24}$/i.test(sid)) {
       const abrirId = async () => {
         const it = items().find(i => i._id === sid);
-        if (it) { S.from = 'home'; S.detail = it; ir('detail', { id: sid, sinAnim: true, forzar: true }); estadoSeguir(it); try { typeof ugSeo === 'function' && ugSeo(it); } catch (_) {} }
+        if (it) { S.from = 'home'; S.detail = it; try { const u = new URL(location.href); u.searchParams.delete('id'); history.replaceState({ v3: 'home' }, '', u.pathname + u.search + u.hash); } catch (_) {} ir('detail', { id: sid, sinAnim: true, forzar: true }); estadoSeguir(it); seo(it); }
         else abrirPorId(sid, null);
       };
       let intentos = 0;

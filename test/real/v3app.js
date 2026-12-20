@@ -64,9 +64,15 @@ async function abrir(b, web, vp, o = {}) {
     if (p.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
     return json([]);
   });
+  await ctx.addInitScript(() => {
+    addEventListener('unhandledrejection', ev => console.warn('V3DBG rechazo', typeof ev.reason, String(ev.reason), (ev.reason && ev.reason.stack) || ''));
+    addEventListener('error', ev => ev instanceof ErrorEvent && console.warn('V3DBG error', ev.message, ev.filename, ev.lineno, ev.colno, (ev.error && ev.error.stack) || ''), true);
+  });
   const p = await ctx.newPage();
   const errores = [];
-  p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`${e && e.message} [${String(e)}] ${String((e && e.stack) || '').split('\n').slice(0, 2).join(' | ')}`); });
+  const diag = [];
+  p.on('console', m => { if (/^V3DBG/.test(m.text()) && diag.length < 6) diag.push(m.text().slice(0, 400)); });
+  p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) setTimeout(() => errores.push(`${e && e.message} [${String(e)}] ${String((e && e.stack) || '').split('\n').slice(0, 2).join(' | ')} ${diag.join(' ;; ')}`), 50); });
   await p.goto(`${web.url}/public/biblioteca.html${o.query || ''}`, { waitUntil: 'domcontentloaded' });
   await espera(2600);
   await p.evaluate(() => document.getElementById('preloader')?.remove());
