@@ -66,7 +66,7 @@ async function abrir(b, web, vp, o = {}) {
   });
   const p = await ctx.newPage();
   const errores = [];
-  p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`${e.message} ${String(e.stack || '').split('\n').slice(0, 2).join(' | ')}`); });
+  p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(`${e && e.message} [${String(e)}] ${String((e && e.stack) || '').split('\n').slice(0, 2).join(' | ')}`); });
   await p.goto(`${web.url}/public/biblioteca.html${o.query || ''}`, { waitUntil: 'domcontentloaded' });
   await espera(2600);
   await p.evaluate(() => document.getElementById('preloader')?.remove());

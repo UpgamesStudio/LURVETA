@@ -15,6 +15,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   // bypassCSP: Playwright 1.48 (el de CI) evalúa waitForFunction con eval y la CSP de la biblioteca (sin 'unsafe-eval',
   // bien en producción) lo bloqueaba: el catálogo «no cargaba» en menos de un segundo. Solo afecta a este navegador de prueba.
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, ignoreHTTPSErrors: true, serviceWorkers: 'block', bypassCSP: true });
+  await ctx.addInitScript(() => { try { localStorage.setItem('lv3app', '0'); } catch (_) {} });   /* vistas de siempre (la app v3 se prueba en v3app.js) */
   const p = await ctx.newPage();
   const errores = [], imgsMal = new Set();
   p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(e.message); });
