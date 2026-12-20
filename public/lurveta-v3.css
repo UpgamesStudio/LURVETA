@@ -304,3 +304,5 @@ html.lv3 .ugl-raiz { --ugl-fg:#F4F1EC; --ugl-muted:#A39C93; --ugl-green:#F2A65A;
   --ugl-glass:linear-gradient(160deg,rgba(40,32,28,.9),rgba(14,12,16,.94) 45%,rgba(9,8,11,.97)); font-family:var(--lv-font,Inter),system-ui,sans-serif; }
 html.lv3[data-modo="claro"] .ugl-raiz { --ugl-fg:#16141A; --ugl-muted:#5E5850; --ugl-green:#A8571A; --ugl-ink:#fff; --ugl-line:rgba(22,20,26,.12);
   --ugl-glass:linear-gradient(160deg,rgba(255,255,255,.96),rgba(247,243,237,.94) 50%,rgba(241,235,227,.96)); }
+/* Autor de la ficha con el acento v3 (antes verde) */
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-author-name, html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-author-name * { color:var(--lv-accent)!important; }
