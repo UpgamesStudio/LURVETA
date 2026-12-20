@@ -210,6 +210,11 @@ function estatico(puerto) {
   for (const [n, k, ref] of [['85', 'reportar', 'reportar'], ['86', 'apoyar', 'apoyar'], ['87', 'compat', 'compatibilidad']])
     await par(`${n}-${ref}`, { ctx: inv, q: 'inicio=page&pagina=' + ref }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1800); await p.locator(`#v3app [data-a="${k}"]`).first().click().catch(() => {}); }, ms: 2500 });
   await par('88-coleccion-nueva', { ctx: inv, q: 'inicio=page&pagina=coleccion-nueva' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1000); await p.locator('[data-a="favoritos"]').first().click().catch(() => {}); await espera(2000); await p.locator('#v3app [data-a="coleccion-nueva"]').first().click().catch(() => {}); }, ms: 2200 });
+  // Apps aparte (Post Studio, Academy y acceso): estado actual frente al diseño
+  await par('89-mis-blogs', { ctx: inv, q: 'inicio=page&pagina=mis-blogs' }, { ctx: biz, url: LOCAL + '/public/blog.html', ms: 3500 });
+  await par('90-academy', { ctx: inv, q: 'inicio=page&pagina=academy' }, { ctx: yo, url: LOCAL + '/public/academy.html', ms: 3500 });
+  await par('91-login', { ctx: inv, q: 'inicio=page&pagina=login' }, { ctx: inv, url: LOCAL + '/login.html', ms: 2500 });
+  await par('92-articulo', { ctx: inv, q: 'inicio=page&pagina=articulo' }, { ctx: inv, accion: async p => { await ir('blog')(p); await espera(2500); await p.locator('#v3app main a[href*="/e/"]').first().click().catch(() => {}); }, ms: 3000 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 
