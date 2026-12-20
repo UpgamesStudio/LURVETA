@@ -113,3 +113,6 @@ body[data-lv-page="academy"] .ac-mod summary > div { flex: 1; min-width: 0; disp
 body[data-lv-page="academy"] .ac-mod summary b { font-size: 15px; font-weight: 500; }
 body[data-lv-page="academy"] .ac-mod summary small { font-size: 12px; color: #8E8880; }
 body[data-lv-page="academy"] .ac-nivel h3 { margin: 18px 0 4px; font: 600 11px/1.4 'Inter Tight', system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #A39C93; }
+body[data-lv-page="academy"] .ac-mod summary .num svg { width: 19px; height: 19px; }
+body[data-lv-page="academy"] .ac-mod summary .ac3-badge { margin-left: auto; }
+body[data-lv-page="academy"] .ac-mod[open] summary { border-bottom: 0; }

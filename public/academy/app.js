@@ -234,8 +234,10 @@
       n++;
       const hechas = mod.sesiones.filter(s => s.completada).length, todo = hechas === mod.sesiones.length && mod.sesiones.length;
       const en = entrega(mod.clave);
-      return `<details class="ac-mod"${n === 1 || mod.sesiones.some(s => s.clave === d.siguiente?.clave) ? ' open' : ''}>
-        <summary><span class="num${todo ? ' ok' : ''}">${todo ? ico('ok') : String(n).padStart(2, '0')}</span><div><b>${esc(mod.titulo)}</b><small>${mod.sesiones.length} sesiones${mod.evaluacion ? ' · evaluación' : ''}${mod.proyecto ? ' · proyecto' : ''}${hechas ? ` · ${hechas}/${mod.sesiones.length}` : ''}</small></div><span></span><span class="chev"></span></summary>
+      // Fila del diseño: ícono (hecho, reproducir o candado), título y detalle; se despliega para ver las sesiones
+      const bloq = mod.sesiones.length && mod.sesiones.every(x => x.bloqueada), gratisMod = !ac.tipo && mod.sesiones.some(x => x.gratis);
+      return `<details class="ac-mod">
+        <summary><span class="num${todo ? ' ok' : ''}" aria-hidden="true">${todo ? ico('ok') : bloq ? ico('candado') : ico('play')}</span><div><b>Módulo ${n} · ${esc(mod.titulo)}</b><small>${mod.sesiones.length} sesiones${mod.evaluacion ? ' · evaluación' : ''}${mod.proyecto ? ' · proyecto' : ''}${hechas ? ` · ${hechas}/${mod.sesiones.length}` : ''}</small></div>${gratisMod ? '<em class="ac3-badge">GRATIS</em>' : '<span></span>'}<span class="chev"></span></summary>
         <ul class="ac-ses">${mod.sesiones.map(s => `<li><a href="?c=${encodeURIComponent(c.slug)}&s=${encodeURIComponent(s.clave)}" data-nav>
           ${s.completada ? ico('okc', 'ic ok') : s.bloqueada ? ico('candado', 'ic') : s.gratis && !ac.tipo ? ico('gratis', 'ic ok') : ico('circulo', 'ic')}
           <span>${esc(s.titulo)}</span><span class="lado">${s.gratis && !ac.tipo ? '<span class="ac-chip ok">Gratis</span>' : ''}${s.duracionMin ? `${s.duracionMin} min` : ''}</span></a></li>`).join('')}</ul>
