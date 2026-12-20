@@ -430,6 +430,9 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   const BURBUJA = { me: ['flex-end', A, '#0B0A0C', 'none', '20px 20px 6px 20px'], them: ['flex-start', '#16141B', '#F4F1EC', 'inset 0 0 0 1px rgba(255,255,255,.08)', '6px 20px 20px 20px'] };
   const pChat = l => bloque(`<div style="display:flex;flex-direction:column;gap:12px">${l.map(([q, t, n]) => { const m = BURBUJA[q]; return `<div style="display:flex;flex-direction:column;align-items:${m[0]};gap:4px">${n ? `<span style="font-size:11px;color:#8E8880;padding:0 6px">${esc(n)}</span>` : ''}<span style="max-width:86%;padding:11px 15px;border-radius:${m[4]};background:${m[1]};color:${m[2]};box-shadow:${m[3]};font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere">${esc(t)}</span></div>`; }).join('')}</div>`);
   const pCampo = (id, label, ph, val = '') => bloque(`<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:7px"><label for="${id}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${label}</label><textarea id="${id}" name="t" maxlength="500" placeholder="${ph}" rows="3" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(val)}</textarea></div></div>`);
+  const pFilas = l => bloque(`<nav style="display:flex;flex-direction:column">${l.map(m => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#F4F1EC">${ic(m.path, 19)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;line-height:1.35;color:#8E8880">${esc(m.sub)}</span>` : ''}</span><span style="flex:none;color:#6E6962">${ic(P.chev, 18)}</span></button>`).join('')}</nav>`);
+  const pNota = t => bloque(`<div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6962" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0"></path></svg><span style="font-size:13.5px;line-height:1.5;color:#B8B1A8">${t}</span></div>`);
+  const pTarjetas = l => bloque(`<div class="v3-hs" style="gap:12px;margin:0 -24px;padding:0 24px 6px">${l.map((it, i) => cardHTML(tarjeta(it, i), '156px', '214px', '21px')).join('')}</div>`);
   const pBoton = l => bloque(`<div style="display:flex;flex-direction:column;gap:10px"><button type="submit" class="v3-press v3-shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${l}</button></div>`);
   const pChips = (a, opciones, sel) => bloque(`<div class="v3-hs" style="gap:8px;margin:0 -24px;padding:0 24px 2px">${opciones.map(([k, l]) => { const on = sel === k; return `<button type="button" data-a="${a}" data-k="${k}" aria-pressed="${on}" style="${BTN};flex:none;height:40px;padding:0 15px;border-radius:20px;font-size:13px;font-weight:500;white-space:nowrap;background:${on ? '#F4F1EC' : 'transparent'};color:${on ? '#0B0A0C' : '#E8E2D9'};box-shadow:${on ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.16)'};transition:background .3s ease,color .3s ease">${l}</button>`; }).join('')}</div>`);
   const pBarras = l => bloque(`<div style="display:flex;flex-direction:column;gap:12px">${l.map(([label, v, w]) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#C9C2B8">${label}</span><span style="font-weight:600">${v}</span></span><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden"><span class="v3-bar" style="display:block;height:100%;max-width:${w}%;border-radius:3px;background:linear-gradient(90deg,rgba(242,166,90,.55),${A})"></span></span></div>`).join('')}</div>`);
@@ -459,6 +462,13 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
           + pSec('De la comunidad') + (!(dt.resenas || []).length ? `<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#A39C93">Todavía nadie ha contado cómo le fue.</p>` : pChat(dt.resenas.slice(0, 40).map(x => ['them', x.texto || (x.funciono === true ? 'Me funcionó.' : x.funciono === false ? 'No me funcionó.' : 'Sin comentario.'), `@${x.usuario} · ${'★'.repeat(Math.max(0, Math.min(5, x.estrellas | 0)))}`])));
       }
     }
+    if (pg.tipo === 'favoritos') {
+      const dt = pg.datos;
+      cuerpo = h1('Mis', 'favoritos.') + (!dt ? lead('Cargando…')
+        : (dt.items.length ? pTarjetas(dt.items) : lead('Todavía no guardaste nada. Toca el marcador en una publicación para tenerla aquí.'))
+          + (yo() ? pSec('Colecciones') + pFilas([...(dt.cols || []).map(c => ({ a: 'coleccion-ver', data: ` data-id="${esc(c.id)}"`, label: c.titulo, sub: `${nfmt(c.total)} publicaci${c.total === 1 ? 'ón' : 'ones'}`, path: P.grid })), { a: 'coleccion-nueva', label: 'Nueva colección', sub: 'Agrupa y comparte lo que te gusta', path: P.plus }]) : '')
+          + (yo() ? '' : pNota('Sin cuenta, tus favoritos se guardan solo en este teléfono. Con una cuenta los tienes en todos tus dispositivos.')));
+    }
     return `${halo('.16')}<div style="position:relative;padding:18px 24px 56px">${cab}${cuerpo}</div>`;
   }
   async function enviarResena(f) {
@@ -475,7 +485,25 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       abrirPagina('resenas', true);
     } catch (err) { toastV3(err.message || 'No se pudo guardar'); btn.disabled = false; }
   }
+  async function abrirFavoritos(recargar) {
+    S.page = { tipo: 'favoritos', titulo: 'FAVORITOS', datos: recargar && S.page && S.page.tipo === 'favoritos' ? S.page.datos : null };
+    if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'favoritos' });
+    const u = yo(), porId = new Map(items().map(i => [i._id, i]));
+    let lista = [], cols = [];
+    if (u) {
+      const [f, c] = await Promise.all([jget(`/favoritos/${encodeURIComponent(u)}`), jget(`/colecciones/usuario/${encodeURIComponent(u)}`)]);
+      lista = f.ok && Array.isArray(f.d) ? f.d.map(x => porId.get(x._id) || x).filter(x => x && x._id) : [];
+      cols = c.ok && Array.isArray(c.d.colecciones) ? c.d.colecciones : [];
+    } else {
+      let ids = []; try { ids = JSON.parse(localStorage.getItem('favoritos_inv') || '[]'); } catch (_) {}
+      lista = ids.slice().reverse().map(id => porId.get(id)).filter(Boolean);
+    }
+    if (!S.page || S.page.tipo !== 'favoritos') return;
+    S.page.datos = { items: lista.slice(0, 40), cols };
+    if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
+  }
   async function abrirPagina(tipo, recargar) {
+    if (tipo === 'favoritos') return abrirFavoritos(recargar);
     const it = S.detail; if (!it) return;
     S.page = { tipo, titulo: tipo === 'resenas' ? 'RESEÑAS' : 'COMENTARIOS', datos: recargar && S.page ? S.page.datos : null };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: tipo, id: it._id });
@@ -518,7 +546,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       { a: 'ir', data: ' data-s="economy"', label: 'Economía', sub: 'Lurs, planes, pagos y retiros', path: P.coin },
       { a: 'notificaciones', label: 'Notificaciones', sub: 'Respuestas, ventas, seguidores y avisos', path: P.bell },
       { a: 'href', data: ' data-u="./chats.html"', label: 'Mensajes', sub: 'Chats, grupos y comunidades', path: P.chat },
-      { a: 'legado', data: ' data-t="favs"', label: 'Favoritos y colecciones', sub: 'Lo que guardaste para después', path: P.heart },
+      { a: 'favoritos', label: 'Favoritos y colecciones', sub: 'Lo que guardaste para después', path: P.heart },
       { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Cursos con certificado', path: P.cap },
       { a: 'ajustes', label: 'Ajustes', sub: 'Cuenta, privacidad, notificaciones', path: P.gear },
       { a: 'href', data: ' data-u="/#preguntas"', label: 'Ayuda', sub: 'Preguntas frecuentes y soporte', path: P.compass },
@@ -861,6 +889,9 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'business': if (window.LurvetaBusiness) window.LurvetaBusiness.abrir(); else location.href = './business.html'; break;
       case 'notificaciones': if (typeof ugnAbrirPanel === 'function') ugnAbrirPanel(); else legado('profile'); break;
       case 'ajustes': ir('settings'); break;
+      case 'favoritos': abrirFavoritos(); break;
+      case 'coleccion-ver': window.UGR?.abrir?.(b.dataset.id, () => abrirFavoritos(true)); break;
+      case 'coleccion-nueva': window.UGR?.editar?.(null, () => abrirFavoritos(true)); break;
       case 'pf': if (typeof pfOpenSettings === 'function') { legado('profile'); const k = b.dataset.k; setTimeout(() => pfOpenSettings(k), 160); } break;
       case 'publicar': legado('upload'); break;
       case 'push': if (S.ajustes?.pushOn) { if (typeof ugnAbrirPanel === 'function') { ugnAbrirPanel(); setTimeout(() => typeof ugnAjustes === 'function' && ugnAjustes(true), 200); } } else if (typeof ugnSuscribir === 'function') Promise.resolve(ugnSuscribir(false)).then(ok => { toastV3(ok ? 'Avisos activados en este celular' : 'No se pudieron activar los avisos aquí'); cargarAjustes(); }); break;

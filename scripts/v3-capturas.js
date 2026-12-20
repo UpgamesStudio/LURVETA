@@ -117,6 +117,7 @@ function estatico(puerto) {
   await par('19-herramientas-abajo', { ctx: inv, q: 'inicio=tools', scroll: 700 }, { ctx: yo, accion: ir('tools'), ms: 3500, scroll: 700 });
   await par('20-ajustes', { ctx: inv, q: 'inicio=settings' }, { ctx: yo, accion: ir('settings'), ms: 3000 });
   await par('21-ajustes-abajo', { ctx: inv, q: 'inicio=settings', scroll: 700 }, { ctx: yo, accion: ir('settings'), ms: 3000, scroll: 700 });
+  await par('22-favoritos', { ctx: inv, q: 'inicio=page&pagina=favoritos' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1000); await p.locator('[data-a="favoritos"]').first().click().catch(() => {}); }, ms: 3000 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 
