@@ -594,7 +594,8 @@
   const conPase = () => { const v = ls('ug_pase_hasta').split('|'); return v[0] === yo() && +v[1] > Date.now(); };
   function bloqueada() {
     const tab = document.body.dataset.tab || 'main';
-    return document.hidden || !['main', 'economia'].includes(tab) || (tab === 'economia' && view.dataset.lveSec !== 'inicio')
+    const v3 = document.documentElement.classList.contains('lv3app') && !document.documentElement.classList.contains('v3-legado') && !['home', 'explore'].includes(document.documentElement.dataset.v3 || 'home');   // app v3: no interrumpe un flujo (publicar, ficha, ajustes…)
+    return document.hidden || v3 || !['main', 'economia'].includes(tab) || (tab === 'economia' && view.dataset.lveSec !== 'inicio')
       || !!document.querySelector('dialog[open], .modal-overlay.show, #detail-sheet.open, #detail-overlay.show, #nxPanel.open, .ugp-fiesta, .pf-modal.show, .show[role="dialog"], .ugv-abierto, #pf-settingsModal.show')
       || [...document.querySelectorAll('.ugl-raiz, #ug-legal, [data-ugl]')].some(x => x.offsetParent !== null);
   }

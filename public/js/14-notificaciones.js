@@ -311,7 +311,7 @@ function ugnTexto(n) {
     case 'descarga':   return { quien: e, accion: 'descargó tu contenido', sub: t };
   }
   if (t.startsWith('Mensaje')) return { quien: e, accion: 'te envió un mensaje', sub: 'Toca para responder' };
-  if (t === 'En vivo') return { quien: e, accion: 'está en vivo 🔴', sub: msg || 'Toca para verlo' };
+  if (t === 'En vivo') return { quien: e, accion: 'hizo un directo', sub: 'Toca para ver su perfil' };
   if (t === 'Verifica tu email') return { quien: 'Verifica tu email', accion: '', sub: msg.replace(/^📧\s*/, '') };
   if (t === 'Tu pase vence' || t === 'Tu Premium vence') return { quien: 'Tu Premium vence pronto', accion: '', sub: msg.replace(/^⏳\s*/, '') };
   if (t === 'Anuncio') return { quien: 'Lurveta', accion: '', sub: msg.replace(/^📢\s*/, ''), anuncio: true };
@@ -448,7 +448,7 @@ async function ugnAbrir(n) {
   if (n.tipo === 'sistema' && t.startsWith('Mensaje')) { location.href = `./chats.html?usuario=${encodeURIComponent(n.emisor || '')}`; return; }
   if (n.tipo === 'sistema' && t === 'Verifica tu email') { ugnCerrar(); window.ugVerifMostrar?.(); return; }
   if (n.tipo === 'sistema' && (t === 'Tu pase vence' || t === 'Tu Premium vence')) { ugnCerrar(); switchTab('economia'); setTimeout(() => ecoCargarPlan(true), 500); return; }
-  if (n.tipo === 'sistema' && t === 'En vivo') { location.href = `./live.html?u=${encodeURIComponent(n.emisor || '')}`; return; }
+  if (n.tipo === 'sistema' && t === 'En vivo') { if (n.emisor && typeof visitarPerfil === 'function') visitarPerfil(n.emisor); return; }   // los directos se retiraron: lleva al perfil
   if (n.tipo === 'sistema' && t === 'Business') { location.href = './business.html'; return; }
   if (n.tipo === 'seguidor') { location.href = `./perfil-publico.html?u=${encodeURIComponent(n.emisor || '')}`; return; }
   if (t === 'Revisión') { ugnCerrar(); switchTab('profile'); return; }

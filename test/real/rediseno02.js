@@ -41,7 +41,7 @@ async function abrir(b, web, vp, o = {}) {
   const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', reducedMotion: op.reducido ? 'reduce' : 'no-preference', ...(op.tactil ? { isMobile: true, hasTouch: true } : {}), ...(op.video ? { recordVideo: { dir: op.video, size: vp } } : {}) });
   await ctx.addInitScript(([s, modo, sinWAAPI]) => {
     try {
-      localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('ug_modo', modo);
+      localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('lv3app', '0');   /* vistas de siempre (la app v3 se prueba en v3app.js) */ localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('ug_modo', modo);
       if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); }
     } catch (_) {}
     if (sinWAAPI) delete Element.prototype.animate;
@@ -416,7 +416,9 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     const bsw = await navegador({ sinRed: true });
     try {
       web.usar(dir);
-      const ctx = await bsw.newContext({ viewport: MOVIL }), p = await ctx.newPage(), errs = [];
+      const ctx = await bsw.newContext({ viewport: MOVIL });
+      await ctx.addInitScript(() => { try { localStorage.setItem('lv3app', '0'); } catch (_) {} });   /* vistas de siempre (la app v3 se prueba en v3app.js) */
+      const p = await ctx.newPage(), errs = [];
       p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e) && e.message !== 'undefined') errs.push(e.message); });
       const listo = () => p.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(r => r.active?.scriptURL), new Promise(ok => setTimeout(ok, 15000))])).catch(() => null);
       await p.goto(web.url + '/public/biblioteca.html'); await listo(); await p.reload(); await espera(2000);

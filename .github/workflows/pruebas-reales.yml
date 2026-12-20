@@ -48,6 +48,8 @@ jobs:
         run: node test/real/blogs.js
       - name: Lurveta Blogs editorial (blogs independientes, notas, republicaciones, comunidad, formularios, dominios y ranking)
         run: node test/real/blog-editorial.js
+      - name: App v3 · Inicio, Explorar, Publicación, Nexa, Perfil, Blog y Video (API simulada)
+        run: node test/real/v3app.js
       - name: Navegación, perfil y NEW (móvil y escritorio)
         run: node test/real/navegacion.js
       - name: Nexa · IA de Lurveta (apertura, conversación, errores, cuotas, dictado, temas, tamaños y teclado; API simulada)

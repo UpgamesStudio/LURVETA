@@ -89,6 +89,11 @@ const TIPOS_MISION = {
     regalo_live: 'Envía regalos o Super Chats en lives',
 };
 
+// Los directos se retiraron (dic. 2026): sus misiones no se ofrecen ni cuentan mientras LIVES_ACTIVOS no sea '1'.
+// No se borran de la configuración guardada.
+const TIPOS_LIVE = new Set(['ver_live', 'regalo_live']);
+const misionVigente = m => !!(m && m.activa && (process.env.LIVES_ACTIVOS === '1' || !TIPOS_LIVE.has(m.tipo)));
+
 const DEFECTO = {
     activo: { cosmeticos: true, packs: true, superchat: true, apoyar: true, prioridad: true, regalarPremium: true, nombre: true, misiones: true, referidos: true, promoLive: true },
     // refInvitador/refInvitado: Lurs de regalo al verificar el email · refMaxMes: invitaciones pagadas por mes
@@ -212,7 +217,7 @@ async function evento(usuario, tipo, clave) {
     try {
         if (!usuario || !TIPOS_MISION[tipo]) return false;
         const c = await config();
-        if (!c.activo.misiones || !c.misiones.some(m => m.activa && m.tipo === tipo)) return false;
+        if (!c.activo.misiones || !c.misiones.some(m => misionVigente(m) && m.tipo === tipo)) return false;
         await asegurarIndices();
         const k = `${tipo}:${String(clave || Date.now()).slice(0, 60)}`, s = semana();
         const r = await progreso().updateOne({ usuario, semana: s, claves: { $ne: k } },
@@ -228,7 +233,7 @@ async function estado(usuario) {
     const doc = (await progreso().findOne({ usuario, semana: semana() }).catch(() => null)) || {};
     return {
         activo: c.activo.misiones, semana: semana(), terminaEn: finSemana(),
-        misiones: c.misiones.filter(m => m.activa).map(m => {
+        misiones: c.misiones.filter(misionVigente).map(m => {
             const n = Math.min(m.objetivo, doc.conteo?.[m.tipo] || 0);
             const ins = m.insignia ? COSMETICOS.find(x => x.id === m.insignia) : null;
             return { id: m.id, tipo: m.tipo, titulo: m.titulo, objetivo: m.objetivo, progreso: n, uc: m.uc,
@@ -245,7 +250,7 @@ async function estado(usuario) {
 async function reclamar(Usuario, usuario, misionId) {
     const c = await config();
     if (!c.activo.misiones) return { status: 409, error: 'Las misiones están pausadas' };
-    const m = c.misiones.find(x => x.id === misionId && x.activa);
+    const m = c.misiones.find(x => x.id === misionId && misionVigente(x));
     if (!m) return { status: 404, error: 'Misión no disponible' };
     const u = await Usuario.findOne({ usuario }).select('emailVerificado listaNegraAdmin').lean();
     if (!u) return { status: 404, error: 'Cuenta no encontrada' };
@@ -282,4 +287,4 @@ function faltaRequisito(item, { verificado = 0, seguidores = 0 } = {}) {
     return f.length ? `Necesitas ${f.join(' y ')} para este diseño` : '';
 }
 
-module.exports = { faltaRequisito, PACKS, precioPack, COSMETICOS, TIPOS_MISION, DEFECTO, SUPERCHAT_SEG, FUNDADOR_HASTA, config, guardar, semana, finSemana, evento, estado, reclamar };
+module.exports = { faltaRequisito, PACKS, precioPack, COSMETICOS, TIPOS_MISION, DEFECTO, misionVigente, SUPERCHAT_SEG, FUNDADOR_HASTA, config, guardar, semana, finSemana, evento, estado, reclamar };

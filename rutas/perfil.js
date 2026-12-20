@@ -17,7 +17,7 @@ function entregarSesion(req, res, token, campo) {
  * Perfil público, seguir/dejar de seguir, cambios de avatar/portada/bio/nombre/email/contraseña y firma para subir imágenes y videos desde el navegador.
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
-module.exports = function perfil({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Extras, Juego, UCmod, Usuario, adminPanel, app, bcrypt, body, cacheado, cloudinary, crearNotif, crypto, emailVerifTemplate, errorNombreUsuario, firmarToken, logger, mensajeDuplicado, mongoose, sendEmail, validationResult, verificarToken }) {
+module.exports = function perfil({ CodigoCuenta, API_URL_SELF, EMAIL_NORMALIZE_OPTS, Extras, Juego, UCmod, Usuario, adminPanel, app, bcrypt, body, cacheado, cloudinary, crearNotif, crypto, emailVerifTemplate, errorNombreUsuario, firmarToken, logger, mensajeDuplicado, mongoose, sendEmail, validationResult, verificarToken }) {
 app.get('/usuarios/nexus-stats/:usuario', async (req, res) => {
     try {
         const username = req.params.usuario.toLowerCase().trim();
@@ -87,6 +87,22 @@ app.get('/usuarios/verifica-seguimiento/:actual/:viendo', async (req, res) => {
     } catch (err) {
         res.json({ estaSiguiendo: false });
     }
+});
+
+// Mis seguidores y a quién sigo (pantalla «Seguidores» de la v3). Solo de la propia cuenta: no se publican listas ajenas.
+app.get('/usuarios/mis-seguidores', verificarToken, async (req, res) => {
+    try {
+        const tipo = req.query.tipo === 'siguiendo' ? 'siguiendo' : 'seguidores';
+        const yo = await Usuario.findOne({ usuario: String(req.usuario).toLowerCase() }).select('listaSeguidores siguiendo').lean();
+        if (!yo) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
+        const seguidores = (yo.listaSeguidores || []).map(String), siguiendo = (yo.siguiendo || []).map(String);
+        const lista = (tipo === 'siguiendo' ? siguiendo : seguidores).slice(-200).reverse();
+        const datos = lista.length ? await Usuario.find({ usuario: { $in: lista } }).select('usuario avatar isVerificado verificadoNivel').lean() : [];
+        const porU = new Map(datos.map(u => [u.usuario, u]));
+        const sSig = new Set(siguiendo), sSeg = new Set(seguidores);
+        res.json({ success: true, tipo, total: (tipo === 'siguiendo' ? siguiendo : seguidores).length, totales: { seguidores: seguidores.length, siguiendo: siguiendo.length },
+            usuarios: lista.filter(u => porU.has(u)).map(u => { const d = porU.get(u); return { usuario: u, avatar: d.avatar || '', verificado: !!(d.isVerificado && d.verificadoNivel >= 1), loSigo: sSig.has(u), meSigue: sSeg.has(u) }; }) });
+    } catch (e) { logger.error(`[perfil] mis-seguidores: ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo cargar' }); }
 });
 
 app.put('/usuarios/toggle-seguir/:actual/:objetivo', verificarToken, async (req, res) => {
@@ -298,6 +314,18 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
     }
 });
 
+// Código al correo actual antes de cambiar la contraseña o el correo (como en recuperar contraseña)
+app.post('/usuarios/codigo-cuenta', verificarToken, async (req, res) => {
+    try {
+        const r = await CodigoCuenta.emitir(req.usuario, String((req.body || {}).proposito || ''));
+        if (!r.ok) return res.status(r.status || 400).json({ success: false, error: r.error });
+        res.json({ success: true, email: r.email });
+    } catch (err) {
+        logger.error(`Error en codigo-cuenta: ${err.message}`);
+        res.status(500).json({ success: false, error: 'No se pudo enviar el código' });
+    }
+});
+
 app.put('/usuarios/update-email', [verificarToken, body('nuevoEmail').isEmail().normalizeEmail(EMAIL_NORMALIZE_OPTS), body('password').notEmpty()], async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) return res.status(400).json({ success: false, error: 'Email inválido' });
@@ -319,6 +347,8 @@ app.put('/usuarios/update-email', [verificarToken, body('nuevoEmail').isEmail().
         if (adminPanel.esOwnerEmail(nuevoEmail)) return res.status(409).json({ success: false, error: 'Ese email ya está registrado en otra cuenta' });
         const existe = await Usuario.findOne({ email: nuevoEmail.toLowerCase() }).select('_id').lean();
         if (existe) return res.status(409).json({ success: false, error: 'Ese email ya está registrado en otra cuenta' });
+        const cod = await CodigoCuenta.consumir(usuario._id, 'email', req.body.codigo);
+        if (!cod.ok) return res.status(cod.status).json({ success: false, error: cod.error, code: cod.code, quedan: cod.quedan });
         const verifToken = crypto.randomBytes(32).toString('hex');
         await Usuario.updateOne({ usuario: req.usuario.toLowerCase() }, { $set: { email: nuevoEmail.toLowerCase(), lastEmailChange: new Date(), emailVerificado: false, emailVerifToken: require('../modulos/shield/tokens').guardar(verifToken), emailVerifExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
         const nuevoToken = firmarToken({ usuario: req.usuario.toLowerCase(), email: nuevoEmail.toLowerCase(), sesionVer: req.userTokenData.sv || 0 }, req);
@@ -346,6 +376,8 @@ app.put('/usuarios/update-password', [verificarToken, body('passwordActual').not
         const passOk = await bcrypt.compare(passwordActual, usuario.password);
         if (!passOk) return res.status(401).json({ success: false, error: 'La contraseña actual es incorrecta' });
         if (await bcrypt.compare(nuevaPassword, usuario.password)) return res.status(400).json({ success: false, error: 'La nueva contraseña no puede ser igual a la actual' });
+        const cod = await CodigoCuenta.consumir(usuario._id, 'password', req.body.codigo);
+        if (!cod.ok) return res.status(cod.status).json({ success: false, error: cod.error, code: cod.code, quedan: cod.quedan });
         const hashed = await bcrypt.hash(nuevaPassword, 10);
         const actualizado = await Usuario.findOneAndUpdate(
             { _id: usuario._id, password: usuario.password },

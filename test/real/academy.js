@@ -34,9 +34,9 @@ fs.mkdirSync(CAP, { recursive: true });
         c.prueba('marca de PRUEBA visible en los cursos de prueba', (await p.$$('.ac-chip.prueba')).length === 3);
         await p.fill('#ac-q', 'flexbox'); await p.waitForTimeout(300);
         c.prueba('buscador contextual filtra por contenido', (await p.$$('.ac-curso')).length === 1 && /HTML/.test(await p.textContent('.ac-curso h3')));
-        await p.fill('#ac-q', ''); await p.selectOption('#ac-f-lenguaje', 'python'); await p.waitForTimeout(200);
+        await p.fill('#ac-q', ''); await p.waitForTimeout(300); await p.click('#ac-filtros [data-fk="lenguaje"][data-fv="python"]'); await p.waitForTimeout(200);
         c.prueba('filtro por lenguaje', (await p.$$('.ac-curso')).length === 1);
-        await p.selectOption('#ac-f-lenguaje', '');
+        await p.click('#ac-filtros [data-fk="lenguaje"][data-fv="python"]');   // otro toque quita el filtro
         c.prueba('rutas de aprendizaje y bloque Premium', !!(await p.$('.ac-ruta')) && /Premium mensual/.test(await p.textContent('#ac-premium')));
         await p.screenshot({ path: path.join(CAP, '01-portada-escritorio.png'), fullPage: false });
 
@@ -148,7 +148,7 @@ fs.mkdirSync(CAP, { recursive: true });
         await m.addInitScript(([t]) => { localStorage.setItem('token', t); localStorage.setItem('ug_modo', 'claro'); }, [X.tokens.anual]);
         await m.goto(A); await m.waitForSelector('.ac-curso');
         c.prueba('móvil: sin desbordamiento horizontal (portada)', await sinDesborde(m));
-        c.prueba('móvil: dock flotante visible', await m.isVisible('.ac-dock'));
+        c.prueba('móvil: pastillas Explorar · Mi aprendizaje · Certificados visibles (diseño v3, sin dock)', await m.isVisible('.ac3-pastillas'));
         c.prueba('tema claro aplicado', await m.evaluate(() => document.documentElement.dataset.modo === 'claro'));
         await m.screenshot({ path: path.join(CAP, '07-movil-portada-claro.png') });
         await m.goto(`${A}?c=python-professional`); await m.waitForSelector('.ac-ficha');

@@ -96,6 +96,9 @@ TxSchema.pre('save', async function () {
 });
 const LiveTx = mongoose.models.LiveTx || mongoose.model('LiveTx', TxSchema);
 
+const LIVES_RETIRADOS = 'Los directos ya no están disponibles en Lurveta.';
+const livesActivos = () => process.env.LIVES_ACTIVOS === '1';
+
 function registrar(app, server, deps) {
     const { verificarToken, verificarAdmin, Usuario, Notificacion, logger, config, validarSesion, usuarioOpcional, estaSuspendido, getPayPalAccessToken } = deps;
     const paypal = PayPal.crear(config, getPayPalAccessToken);
@@ -278,6 +281,7 @@ function registrar(app, server, deps) {
 
         socket.on('unirse', async (p = {}, ack) => {
             const responder = typeof ack === 'function' ? ack : () => {};
+            if (!livesActivos()) return responder({ ok: false, error: LIVES_RETIRADOS });
             try {
                 const id = String(p.liveId || '');
                 const s = await cargarSala(id);
@@ -413,6 +417,12 @@ function registrar(app, server, deps) {
     // ── HTTP: lives ─────────────────────────────────────────────────────────
     const ok = (res, d) => res.json({ success: true, ...d });
     const err = (res, code, error, extra) => res.status(code).json({ success: false, error, ...extra });
+    // Los directos se retiraron de Lurveta (dic. 2026): sus rutas responden 410 y no se borra nada guardado.
+    // Siguen /live/config y /live/diag (los usa el pago con PayPal) y las rutas de /admin/live para cerrar lo que quede abierto.
+    app.use((req, res, next) => {
+        if (livesActivos() || !/^\/live\//.test(req.path) || /^\/live\/(config|diag)$/.test(req.path)) return next();
+        res.status(410).json({ success: false, error: LIVES_RETIRADOS, code: 'LIVES_RETIRADOS' });
+    });
 
     app.get('/live/config', (req, res) => ok(res, {
         proveedor: L.proveedor(), ice: L.iceServers(),

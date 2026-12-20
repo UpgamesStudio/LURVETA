@@ -10,7 +10,7 @@
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.UG_CONFIG = { API_URL: location.origin };
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.json?v=3">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3">
@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="/public/lurveta-chats.css?v=1">
 <script src="/public/lurveta-retorno.js?v=1"></script>
 <link rel="stylesheet" href="/public/lurveta-v3.css?v=2">
+<link rel="stylesheet" href="/public/lurveta-chats-v3.css?v=3">
+<script>try { if (localStorage.getItem('lv3') !== '0' && localStorage.getItem('lv3app') !== '0') document.documentElement.classList.add('v3c'); } catch (_) { document.documentElement.classList.add('v3c'); }</script>
 <script src="/public/lurveta-v3.js?v=2"></script>
 </head>
 <body data-lv-page="chats">
@@ -33,6 +35,9 @@
 
   <!-- ═══ LISTA DE CONVERSACIONES ═══ -->
   <aside class="c-lado" aria-label="Conversaciones">
+    <div class="v3c-cab"><button type="button" class="v3c-circ" onclick="volverOrigen()" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span class="v3c-kick">MENSAJES</span><span class="v3c-esp"></span></div>
+    <h1 class="v3c-h1">Tus <em>mensajes.</em></h1>
+    <label class="v3c-lab" for="q">Buscar chats o usuarios</label>
     <header class="side-hdr c-barra" id="side-hdr">
       <button class="ico-btn" id="btn-volver" onclick="volverOrigen()" aria-label="Volver"><ion-icon name="chevron-back"></ion-icon></button>
       <div class="brand">
@@ -62,6 +67,11 @@
     <div class="c-red" id="red-lista" hidden role="status"><span class="c-red-pt"></span><span class="c-red-t">Sin conexión. Reconectando…</span></div>
     <div class="list" id="list">
       <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+    <div class="v3c-pie">
+      <button type="button" class="v3c-btn pri" onclick="openNewChat()">Nuevo mensaje</button>
+      <button type="button" class="v3c-btn" onclick="openCreateGroup()">Crear grupo</button>
+      <p class="v3c-nota">Los mensajes directos se guardan 90 días y los de grupos 180. Cero tolerancia con el contenido prohibido.</p>
     </div>
   </aside>
 
@@ -111,6 +121,7 @@
           <div id="locked-txt"></div>
           <button class="btn pri" id="locked-btn"></button>
         </div>
+        <label class="v3c-lab v3c-lab-msg" for="inp">Mensaje</label>
         <div id="comp">
           <div class="ctx-bar" id="ctx-bar">
             <img id="ctx-img" class="hidden" alt="">
@@ -127,6 +138,12 @@
           </div>
         </div>
         <input type="file" id="file" accept="image/*" hidden>
+        <nav class="v3c-acc" id="v3c-acc" aria-label="Opciones del chat">
+          <button type="button" onclick="togglePin();v3cAcc()"><span class="v3c-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 4 3H6l4-3zM12 13v7"/></svg></span><span class="v3c-t"><b id="v3c-fijar">Fijar chat</b></span></button>
+          <button type="button" onclick="toggleMute();v3cAcc()"><span class="v3c-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20a2 2 0 004 0"/></svg></span><span class="v3c-t"><b id="v3c-silenciar">Silenciar</b></span></button>
+          <button type="button" class="v3c-peligro" onclick="toggleBlock(!(S.info && S.info.yoBloqueo))"><span class="v3c-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="v3c-t"><b id="v3c-bloquear">Bloquear</b><small>Ya no podrá escribirte</small></span></button>
+          <button type="button" onclick="v3cReportar()"><span class="v3c-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></span><span class="v3c-t"><b>Reportar</b></span></button>
+        </nav>
       </footer>
       <div class="emoji-pop" id="emoji">
         <div class="e-tabs" id="e-tabs"></div>
@@ -898,6 +915,20 @@ function openChatMenu() {
     <button class="menu-item danger" onclick="closeOv('ov-ginfo');vaciar()"><ion-icon name="trash-outline"></ion-icon>Vaciar chat</button>
     <button class="menu-item danger" onclick="closeOv('ov-ginfo');toggleBlock(${!i.yoBloqueo})"><ion-icon name="ban-outline"></ion-icon>${i.yoBloqueo ? 'Desbloquear' : 'Bloquear'} a @${esc(u)}</button>`;
   openOv('ov-ginfo');
+}
+// Opciones del chat a la vista (diseño v3): mismas acciones que el menú
+function v3cAcc() {
+  const u = S.contact, i = S.info || {}, nav = document.getElementById('v3c-acc');
+  if (nav) nav.hidden = !u || isG();
+  const f = document.getElementById('v3c-fijar'), m = document.getElementById('v3c-silenciar'), b = document.getElementById('v3c-bloquear');
+  if (f) f.textContent = u && pinned.has(u) ? 'Desfijar chat' : 'Fijar chat';
+  if (m) m.textContent = u && muted.has(u) ? 'Activar sonido' : 'Silenciar';
+  if (b) b.textContent = i.yoBloqueo ? 'Desbloquear' : 'Bloquear';
+}
+setInterval(() => { if (document.documentElement.classList.contains('v3c')) v3cAcc(); }, 1200);
+function v3cReportar() {
+  const m = [...S.order].reverse().map(id => S.msgs.get(id)).find(x => x && x.de !== ME);
+  if (m) openReport(String(m.id)); else toast('Aún no hay mensajes de esta persona para reportar');
 }
 function togglePin() { const u = S.contact; pinned.has(u) ? pinned.delete(u) : pinned.add(u); LS.set('ugc_pinned', [...pinned]); renderConvs(); toast(pinned.has(u) ? '📌 Chat fijado' : 'Chat desfijado'); }
 function toggleMute() { const u = S.contact; muted.has(u) ? muted.delete(u) : muted.add(u); LS.set('ugc_muted', [...muted]); renderConvs(); toast(muted.has(u) ? '🔕 Chat silenciado' : '🔔 Notificaciones activadas'); }

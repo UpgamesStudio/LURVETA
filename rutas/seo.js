@@ -20,7 +20,6 @@ app.get('/seo/sitemap.xml', async (req, res) => {
             return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + [
                 // Landing canónica; la biblioteca consolida sus señales en la raíz y no se incluye.
                 url('https://lurveta.com/', null, 'hourly', '1.0'),
-                url(`${SITIO}/live.html`, null, 'hourly', '0.8'),
                 // Páginas por juego y por tema (public/j/…): mismas reglas que scripts/generar-paginas.js
                 ...Seo.grupos(await datosPaginasSeo()).map(g => url(Seo.urlGrupo(g), dia(g.items.reduce((m, it) => (it.fecha > m ? it.fecha : m), '')), 'daily', '0.8')),
                 // Publicaciones: solo su página estática (public/p/…). Las de menos de 3 h aún no la tienen y entran en la

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://lurveta.com/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>
-<url><loc>https://lurveta.com/public/live.html</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>
 <url><loc>https://lurveta.com/public/j/mods-de-project-zomboid.html</loc><lastmod>2026-03-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 <url><loc>https://lurveta.com/public/j/mods-de-resident-evil.html</loc><lastmod>2026-02-15</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 <url><loc>https://lurveta.com/public/j/juegos-para-winlator.html</loc><lastmod>2026-03-14</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>

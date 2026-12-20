@@ -1,0 +1,118 @@
+/* Lurveta Academy con el diseño v3 aprobado (pantallas «academy», «curso», «mi-aprendizaje» y «certificados»):
+   flecha y etiqueta arriba, titular serif con la parte en ámbar, pastillas de sección, código, buscador, filtros en
+   pastillas, cursos como filas, nota en ámbar, cifras y filas. La sesión interactiva (aprender.js) conserva su escenario
+   y toma la misma paleta. Todo va bajo body[data-lv-page="academy"] y gana a lurveta-one sin tocar otras páginas. */
+html[data-lv-ui] body[data-lv-page="academy"], body[data-lv-page="academy"] {
+  --lv-bg: #07070A; --lv-surface: #0F0E13; --lv-raised: #141319; --lv-text: #F4F1EC; --lv-muted: #A39C93; --lv-accent: #F2A65A; --lv-accent-rgb: 242,166,90; --lv-ink: #0B0A0C;
+  --lv-border: rgba(255,255,255,.07); --lv-border-strong: rgba(255,255,255,.14); --lv-display: 'Instrument Serif', Georgia, serif; --lv-font: 'Inter Tight', system-ui, sans-serif;
+  --ac-card: #0F0E13; --ac-line: rgba(255,255,255,.07); --ac-line2: rgba(255,255,255,.14); --ac-ok: #F2A65A;
+  background: #07070A !important; color: #F4F1EC; font-family: 'Inter Tight', system-ui, sans-serif;
+}
+body[data-lv-page="academy"]::before { content: ''; position: fixed; right: -140px; top: -160px; width: 460px; height: 460px; pointer-events: none; z-index: 0; background: radial-gradient(closest-side, rgba(242,140,70,.16), rgba(242,140,70,0)); }
+
+/* Cabecera del diseño (no flota) y sin dock */
+body[data-lv-page="academy"] #ac-top.ac-top { position: relative; top: auto; z-index: 2; width: min(100%, 520px); min-height: 44px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 24px 0;
+  display: flex; align-items: center; gap: 10px; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; transform: none !important; opacity: 1 !important; }
+body[data-lv-page="academy"] #ac-top .ac3-volver { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; color: #F4F1EC; background: rgba(10,9,12,.66); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+body[data-lv-page="academy"] #ac-top .ac3-k { flex: 1; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: .3em; line-height: 1.4; color: #F4F1EC; }
+body[data-lv-page="academy"] #ac-top .ac3-esp { flex: 0 0 44px; }
+body[data-lv-page="academy"] #ac-dock { display: none !important; }
+/* Solo en Explorar, curso, Mi aprendizaje y Certificados: la sesión interactiva y la evaluación conservan su escenario a lo ancho */
+body[data-lv-page="academy"]:not(.ac-modo-aprender):not(.ac-modo-eval) .ac-main { position: relative; z-index: 1; width: min(100%, 520px); padding: 0 24px calc(56px + env(safe-area-inset-bottom)); min-height: 0; }
+@media (min-width: 1020px) { body[data-lv-page="academy"]:not(.ac-modo-aprender):not(.ac-modo-eval) .ac-main, body[data-lv-page="academy"] #ac-top.ac-top { width: min(100%, 760px); } }
+
+/* Piezas del diseño */
+.ac3-rise, .ac3-b { animation: ac3rise .8s cubic-bezier(.16,.84,.24,1) both; }
+.ac3-b { margin-top: 18px; animation-delay: .14s; }
+@keyframes ac3rise { from { opacity: 0; transform: translateY(22px); } }
+body[data-lv-page="academy"] .ac3-h1 { margin: 26px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 46px; line-height: .96; letter-spacing: -.02em; color: #F4F1EC; animation-delay: .06s; overflow-wrap: anywhere; }
+body[data-lv-page="academy"] .ac3-h1 em { color: #F2A65A; }
+body[data-lv-page="academy"] .ac3-lead { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #A39C93; animation-delay: .1s; }
+.ac3-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ac3-pastillas, .ac3-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-left: -24px; margin-right: -24px; padding: 0 24px 2px; }
+.ac3-pastillas::-webkit-scrollbar, .ac3-chips::-webkit-scrollbar { display: none; }
+.ac3-pastillas a, .ac3-chips button { flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 15px; border: 0; border-radius: 20px; font: 500 13px/1 'Inter Tight', system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+  background: transparent; color: #E8E2D9; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); text-decoration: none; transition: background .3s ease, color .3s ease; }
+.ac3-pastillas a[aria-current="page"], .ac3-chips button[aria-pressed="true"] { background: #F4F1EC; color: #0B0A0C; box-shadow: none; }
+.ac3-code { margin: 18px 0 0; padding: 18px; border-radius: 18px; background: #0B0A10; box-shadow: inset 0 0 0 1px rgba(167,155,255,.22); color: #DCD6FF; font: 13px/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-x: auto; }
+.ac3-campo { display: flex; flex-direction: column; gap: 7px; }
+.ac3-campo label { font-size: 12.5px; font-weight: 500; color: #C9C2B8; }
+.ac3-campo input { height: 52px; padding: 0 16px; border: 0; outline: 0; border-radius: 16px; background: #111015; color: #F4F1EC; font: inherit; font-size: 15.5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); -webkit-appearance: none; }
+.ac3-campo input:focus { box-shadow: inset 0 0 0 1.5px #F2A65A; }
+.ac3-campo input::placeholder { color: #8E8880; }
+.ac3-filas { display: flex; flex-direction: column; }
+.ac3-fila { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 4px; border: 0; border-bottom: 1px solid rgba(255,255,255,.07); background: none; color: #F4F1EC; text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
+.ac3-fila:focus-visible { outline: 2px solid #F2A65A; outline-offset: 2px; }
+.ac3-ic { flex: none; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.05); color: #F4F1EC; }
+.ac3-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ac3-tx b, body[data-lv-page="academy"] .ac3-tx h3 { margin: 0; font: 500 15px/1.3 'Inter Tight', system-ui, sans-serif; letter-spacing: 0; color: #F4F1EC; }
+.ac3-tx small { font-size: 12px; line-height: 1.35; color: #8E8880; }
+body[data-lv-page="academy"] .ac3-badge { flex: none; height: auto; padding: 4px 8px; border-radius: 999px; background: rgba(242,166,90,.14); color: #F2A65A; font: 700 9.5px/1.2 'Inter Tight', system-ui, sans-serif; font-style: normal; letter-spacing: .08em; border: 0; }
+.ac3-chev { flex: none; color: #6E6962; display: flex; }
+.ac3-nota { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); color: #6E6962; }
+.ac3-nota svg { flex: none; margin-top: 1px; }
+.ac3-nota span { font-size: 13.5px; line-height: 1.5; color: #B8B1A8; }
+.ac3-nota.acento { background: rgba(242,166,90,.08); box-shadow: inset 0 0 0 1px rgba(242,166,90,.3); color: #F2A65A; }
+.ac3-nota.acento span { color: #F4E3D0; }
+.ac3-nota a { color: #F2A65A; }
+.ac3-sec { margin-top: 30px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.ac3-sec span { font-family: 'Instrument Serif', Georgia, serif; font-size: 26px; line-height: 1.05; }
+.ac3-sec small { flex: none; font-size: 12px; color: #8E8880; }
+.ac3-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ac3-kpis > div { padding: 16px; border-radius: 20px; background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); display: flex; flex-direction: column; gap: 6px; }
+.ac3-kpis span { font-size: 11.5px; color: #A39C93; }
+.ac3-kpis b { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 30px; line-height: .95; }
+.ac3-kpis small { font-size: 11.5px; color: #A39C93; }
+.ac3-kpis small.ac { color: #F2A65A; }
+.ac3-toggles { display: flex; flex-direction: column; }
+.ac3-toggle { position: relative; display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.07); cursor: pointer; }
+.ac3-toggle > span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ac3-toggle b { font-size: 15px; font-weight: 500; } .ac3-toggle small { font-size: 12px; color: #8E8880; }
+.ac3-toggle input { position: absolute; opacity: 0; width: 52px; height: 32px; right: 4px; margin: 0; cursor: pointer; }
+.ac3-toggle i { position: relative; flex: none; width: 52px; height: 32px; border-radius: 16px; background: rgba(255,255,255,.14); transition: background .35s ease; }
+.ac3-toggle i::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #F4F1EC; box-shadow: 0 4px 10px rgba(0,0,0,.5); transition: left .35s cubic-bezier(.2,.8,.2,1); }
+.ac3-toggle input:checked + i { background: #F2A65A; } .ac3-toggle input:checked + i::after { left: 24px; }
+.ac3-toggle input:focus-visible + i { outline: 2px solid #F2A65A; outline-offset: 3px; }
+.ac3-vacio { padding: 34px 22px; border-radius: 24px; background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+.ac3-vic { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(242,166,90,.24), rgba(242,166,90,0) 70%); color: #F2A65A; }
+.ac3-vacio b { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1; }
+.ac3-vacio p { font-size: 14px; line-height: 1.5; color: #A39C93; margin: 0; }
+.ac3-pild { margin-top: 6px; height: 46px; padding: 0 20px; border-radius: 23px; background: #F2A65A; color: #0B0A0C !important; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; text-decoration: none !important; }
+.ac3-prog { display: flex; flex-direction: column; gap: 7px; }
+.ac3-barra { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.ac3-barra i { display: block; height: 100%; border-radius: 3px; background: #F2A65A; }
+.ac3-prog small { font-size: 12px; color: #8E8880; }
+
+/* Página del curso: una columna como el diseño; el temario en filas */
+body[data-lv-page="academy"] .ac-ficha { display: block; }
+body[data-lv-page="academy"] .ac-ficha > div { display: flex; flex-direction: column; }
+body[data-lv-page="academy"] .ac-ficha-h { padding: 0; gap: 0; }
+body[data-lv-page="academy"] .ac-panel { position: static; margin-top: 18px; padding: 0; border: 0; background: none; gap: 10px; }
+body[data-lv-page="academy"] .ac-panel .precio { font-family: 'Instrument Serif', Georgia, serif; font-size: 30px; }
+body[data-lv-page="academy"] .ac-bloque { padding: 0; margin-top: 30px; border: 0; border-radius: 0; background: none; }
+body[data-lv-page="academy"] .ac-bloque h2 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 26px; letter-spacing: 0; margin-bottom: 10px; }
+body[data-lv-page="academy"] .ac-mod { border: 0; border-bottom: 1px solid rgba(255,255,255,.07); border-radius: 0; background: none; }
+body[data-lv-page="academy"] .ac-mod + .ac-mod { margin-top: 0; }
+body[data-lv-page="academy"] .ac-btn { min-height: 50px; border-radius: 18px; border: 0; background: transparent; color: #F4F1EC; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); font-weight: 500; }
+body[data-lv-page="academy"] .ac-btn.pri { min-height: 54px; background: #F2A65A; color: #0B0A0C; box-shadow: 0 18px 40px -14px rgba(242,166,90,.5); font-weight: 600; }
+body[data-lv-page="academy"] .ac-btn.sm { min-height: 40px; border-radius: 20px; }
+body[data-lv-page="academy"] .ac-vacio { border: 0; border-radius: 18px; background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); text-align: left; padding: 14px 16px; font-size: 13.5px; color: #B8B1A8; }
+body[data-lv-page="academy"] .ac-bloqueo { margin: 18px 0 0; border: 0; background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+body[data-lv-page="academy"] .ac-skel { border-radius: 18px; }
+@media (prefers-reduced-motion: reduce) { .ac3-rise, .ac3-b { animation: none; } }
+
+/* Las filas de curso conservan la clase .ac-curso (pruebas y enlaces): se anula el estilo de tarjeta */
+body[data-lv-page="academy"] .ac3-fila.ac-curso, body[data-lv-page="academy"] .ac3-fila.ac-ruta { flex-direction: row; gap: 14px; padding: 8px 4px; border: 0; border-bottom: 1px solid rgba(255,255,255,.07); border-radius: 0; background: none; box-shadow: none; transform: none; text-align: left; }
+body[data-lv-page="academy"] .ac3-fila .ac3-tx h3 { font-size: 15px; font-weight: 500; line-height: 1.3; }
+/* Temario: cada módulo es una fila del diseño (ícono, título, detalle y flecha) que se despliega */
+body[data-lv-page="academy"] .ac-mod summary { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 4px; list-style: none; cursor: pointer; }
+body[data-lv-page="academy"] .ac-mod summary::-webkit-details-marker { display: none; }
+body[data-lv-page="academy"] .ac-mod summary .num { flex: none; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.05); color: #F4F1EC; font: 500 12px/1 'Inter Tight', system-ui, sans-serif; border: 0; }
+body[data-lv-page="academy"] .ac-mod summary .num.ok { color: #F2A65A; }
+body[data-lv-page="academy"] .ac-mod summary > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+body[data-lv-page="academy"] .ac-mod summary b { font-size: 15px; font-weight: 500; }
+body[data-lv-page="academy"] .ac-mod summary small { font-size: 12px; color: #8E8880; }
+body[data-lv-page="academy"] .ac-nivel h3 { margin: 18px 0 4px; font: 600 11px/1.4 'Inter Tight', system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #A39C93; }
+body[data-lv-page="academy"] .ac-mod summary .num svg { width: 19px; height: 19px; }
+body[data-lv-page="academy"] .ac-mod summary .ac3-badge { margin-left: auto; }
+body[data-lv-page="academy"] .ac-mod[open] summary { border-bottom: 0; }

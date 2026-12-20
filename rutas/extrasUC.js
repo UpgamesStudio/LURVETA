@@ -59,7 +59,7 @@ function registrar(app, deps) {
     const publicoCfg = c => ({
         activo: c.activo, precios: c.precios,
         cosmeticos: c.cosmeticos.filter(x => x.activo || x.soloMision).map(({ id, tipo, nombre, emoji, precio, soloMision, req }) => ({ id, tipo, nombre, emoji, precio, soloMision: !!soloMision, ...(req ? { req } : {}) })),
-        misiones: c.activo.misiones ? c.misiones.filter(m => m.activa).map(({ id, titulo, objetivo, uc, insignia }) => ({ id, titulo, objetivo, uc, insignia })) : [],
+        misiones: c.activo.misiones ? c.misiones.filter(X.misionVigente).map(({ id, titulo, objetivo, uc, insignia }) => ({ id, titulo, objetivo, uc, insignia })) : [],
         prioridadHoras: HORAS_PRIORIDAD, fundadorHasta: X.FUNDADOR_HASTA.toISOString(),
         packs: c.activo.cosmeticos && c.activo.packs ? X.PACKS.filter(p => X.precioPack(c, p)) : [],
     });
@@ -194,7 +194,9 @@ function registrar(app, deps) {
             if (code !== 200) return err(res, code, body.error, { monedas: body.monedas, faltan: body.faltan });
             if (!body.repetido) {
                 require('../modulos/statsItems').sumar(String(j._id), j.usuario, { a: 1, auc: monto, g: rep.creador });
-                avisar(j.usuario, j.title, `🪙 @${req.usuario} apoyó "${String(j.title).slice(0, 60)}" con ${monto} Lurs. ¡Gracias por crear!`, String(j._id));
+                // Mensaje opcional del formulario «Apoyar» (diseño v3): una línea corta, sin enlaces ni caracteres de control
+                const msj = String(req.body?.mensaje || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\b(?:https?:\/\/|www\.)\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, 140);
+                avisar(j.usuario, j.title, `🪙 @${req.usuario} apoyó "${String(j.title).slice(0, 60)}" con ${monto} Lurs.${msj ? ` «${msj}»` : ' ¡Gracias por crear!'}`, String(j._id));
                 X.evento(req.usuario, 'apoyar', String(j._id));
             }
             ok(res, { apoyado: monto, upcoins: await totalUC(req.usuario) });

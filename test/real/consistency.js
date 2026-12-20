@@ -5,7 +5,6 @@ const date='2026-11-01T12:00:00Z',media='https://media.test/cover.svg',blogId='b
 const cases=[
  {name:'landing',route:'/index.html'},
  {name:'login',route:'/login.html'},
- {name:'live',route:'/public/live.html',auth:true,ready:'#dir-grid .card'},
  {name:'profile',route:'/public/perfil-publico.html?usuario=demo',auth:true,ready:'#user-items .pp-card'},
  {name:'blogs',route:'/public/blog.html',auth:true,ready:'#vista .item'},
  {name:'chats',route:'/public/chats.html',auth:true,ready:'#list .conv'},
@@ -14,8 +13,6 @@ const cases=[
 function fixtures(path,balance){
  if(path==='/business/me')return {success:true,modo:'business',rev:1,workspace:{id:'ws_demo'},espacios:[],invitaciones:0};
  if(path==='/monedas/saldo')return {success:true,monedas:balance,upcoins:{total:balance}};
- if(path==='/live/activos')return {success:true,lives:[{creador:'demo',titulo:'Explorando nuevos mundos',avatar:media,categoria:'Gaming',espectadores:7,inicio:date}]};
- if(path.startsWith('/live/canal/'))return {success:true};
  if(path.startsWith('/usuarios/perfil-publico/'))return {success:true,usuario:{usuario:'demo',bio:'Creador independiente · comunidad y tecnología',banner:media,avatar:media,publicaciones:1,seguidores:84,siguiendo:12,premium:true,createdAt:date}};
  if(path.startsWith('/items/user/'))return [{_id:'a'.repeat(24),title:'Racing demo',image:media,usuario:'demo',status:'aprobado',category:'Juego',descargasEfectivas:12,createdAt:date}];
  if(path.includes('siguiendo')||path.includes('follow'))return {success:true,estaSiguiendo:false};
@@ -52,17 +49,15 @@ async function snapshot(browser,web,c,width,mode,version){
  assert.ok(v.overflow<=1,c.name+' '+width+' overflow '+v.overflow);
  if(c.name==='landing')assert.ok(v.titleRight<=width+1,'headline clipped '+v.titleRight);
  if(c.name==='blogs')assert.ok(await p.locator('.panel > .barra').evaluate(e=>e.getBoundingClientRect().height<=90),'oversized Blogs header');
- if(c.name==='live'&&width<=420)assert.ok(await p.locator('.top .brand').evaluate(e=>e.getBoundingClientRect().right<=document.querySelector('#btn-coins').getBoundingClientRect().left+1&&e.firstElementChild.getBoundingClientRect().right<=e.getBoundingClientRect().right+1),'header overlap or clipped wordmark');
  if(c.name==='profile')assert.ok(v.mask&&!/90deg|\)\s*,\s*linear-gradient\(/.test(v.mask),'side mask remains '+v.mask);
- if(['live','profile','blogs','chats'].includes(c.name)){
+ if(['profile','blogs','chats'].includes(c.name)){
  const launch=p.locator('button.lv-service-launch');assert.equal(await launch.count(),1);assert.ok(await launch.isVisible(),c.name+' launcher hidden');
- await launch.click({timeout:3500});const d=p.locator('.lv-service-dialog');assert.ok(await d.evaluate(e=>e.open));assert.equal(await d.locator('a').count(),13);assert.equal(await d.locator('a',{hasText:/^Economía$/}).count(),1);assert.equal(await d.locator('a',{hasText:/^(Premium|Comprar Lurs|Ganancias|Cobros)$/}).count(),0);
+ await launch.click({timeout:3500});const d=p.locator('.lv-service-dialog');assert.ok(await d.evaluate(e=>e.open));assert.equal(await d.locator('a').count(),12);assert.equal(await d.locator('a',{hasText:/^Economía$/}).count(),1);assert.equal(await d.locator('a',{hasText:/^(Premium|Comprar Lurs|Ganancias|Cobros)$/}).count(),0);
  assert.equal(await d.locator('a',{hasText:'Mi perfil'}).getAttribute('href'),'/public/biblioteca.html?tab=perfil');
  await p.screenshot({path:'consistency-output/after/'+c.name+'-services-'+width+'-'+mode+'.png',animations:'disabled',timeout:7000});
  await p.keyboard.press('Escape');assert.ok(!(await d.evaluate(e=>e.open)));await p.waitForFunction(()=>document.querySelector('button.lv-service-launch')?.getAttribute('aria-expanded')==='false');
  if(c.name==='blogs'){await p.locator('.nav [data-v="paginas"]').click();await p.waitForSelector('.panel .lv-service-launch');await p.waitForFunction(()=>document.querySelector('#vista h1')?.textContent==='Páginas');assert.equal(await p.locator('.panel .lv-service-launch').count(),1)}
- if(c.name==='live'){balance=777;await p.evaluate(()=>window.dispatchEvent(new CustomEvent('ug:upcoins')));await p.waitForFunction(()=>document.querySelector('#coins-n')?.textContent.includes('777'))}
- if(c.name==='live'||c.name==='profile'){const rail=p.locator('.lv-shell-rail');assert.equal(await rail.locator('a').count(),5);assert.equal(await rail.isVisible(),width>=1100)}
+ if(c.name==='profile'){const rail=p.locator('.lv-shell-rail');assert.equal(await rail.locator('a').count(),5);assert.equal(await rail.isVisible(),width>=1100)}
  }
  }
  return {...v,errors,ok:true};

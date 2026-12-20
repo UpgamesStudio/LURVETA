@@ -513,6 +513,7 @@ const ReporteSchema = new mongoose.Schema({
     juegoId:          { type: mongoose.Schema.Types.ObjectId, ref: 'Juego', required: true, index: true },
     motivo:           { type: String, enum: ['caido', 'viejo', 'malware'], required: true },
     usuarioReportante:{ type: String, default: 'Anónimo' },
+    detalle:          { type: String, maxlength: 500, default: '' },   // «Detalles (opcional)» del formulario de reporte
     ip:               { type: String, required: true },
     fecha:            { type: Date, default: Date.now, index: true }
 });
@@ -695,6 +696,11 @@ const UsuarioSchema = new mongoose.Schema({
     resetCodigoHash:    { type: String, default: null },
     resetCodigoExpires: { type: Date, default: null },
     resetCodigoIntentos:{ type: Number, default: 0 },
+    // Código para cambiar contraseña o correo (modulos/codigoCuenta.js): solo el hash, nunca el código
+    cuentaCodigoHash:      { type: String, default: null, select: false },
+    cuentaCodigoProposito: { type: String, default: null, select: false },
+    cuentaCodigoExpires:   { type: Date, default: null, select: false },
+    cuentaCodigoIntentos:  { type: Number, default: 0, select: false },
     bloqueados:  { type: [String], default: [] },   // usuarios bloqueados en el chat
     // Panel admin: '' = usuario normal. El dueño se reconoce por OWNER_EMAIL (rutas/adminPanel.js)
     adminRol:      { type: String, default: '', index: true },   // clave de ROLES en rutas/adminPanel.js
@@ -1247,7 +1253,8 @@ require('./rutas/usuarios')({ Juego, Usuario, adminPanel, app, body, cacheado, l
 // ========== PERFIL ==========
 
 // Endpoint dedicado para Nexa — devuelve solo las stats que necesita, sin bajar lista completa
-const { urlImagenSegura } = require('./rutas/perfil')({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Extras, Juego, UCmod, Usuario, adminPanel, app, bcrypt, body, cacheado, cloudinary, crearNotif, crypto, emailVerifTemplate, errorNombreUsuario, firmarToken, logger, mensajeDuplicado, mongoose, sendEmail, validationResult, verificarToken });   // Perfil: datos, seguidores, ajustes y subida directa a Cloudinary
+const CodigoCuenta = require('./modulos/codigoCuenta')({ Usuario, secreto: JWT_SECRET, sendEmail, enmascarar, logger });
+const { urlImagenSegura } = require('./rutas/perfil')({ CodigoCuenta, API_URL_SELF, EMAIL_NORMALIZE_OPTS, Extras, Juego, UCmod, Usuario, adminPanel, app, bcrypt, body, cacheado, cloudinary, crearNotif, crypto, emailVerifTemplate, errorNombreUsuario, firmarToken, logger, mensajeDuplicado, mongoose, sendEmail, validationResult, verificarToken });   // Perfil: datos, seguidores, ajustes y subida directa a Cloudinary
 
 // ========== COMENTARIOS ==========
 

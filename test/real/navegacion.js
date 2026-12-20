@@ -31,7 +31,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
   const ctx = await b.newContext({ viewport, serviceWorkers: 'block', ...(viewport.width < 600 ? { isMobile: true, hasTouch: true } : {}) });
   await ctx.addInitScript(([s, sa]) => {
     try {
-      localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1');
+      localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('lv3app', '0');   /* vistas de siempre (la app v3 se prueba en v3app.js) */ localStorage.setItem('ug_onb_hecho', '1');
       if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); localStorage.setItem('lve_campana_tester', String(Date.now())); }
       if (sa) localStorage.setItem('ug_pase_hasta', `tester|${Date.now() + 864e5}`);
     } catch (_) {}
@@ -121,7 +121,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     C.prueba('buscador universal abre diez sugerencias', await p.evaluate(() => document.querySelector('#lv-universal-search').open && document.querySelectorAll('#lv-universal-search .lv-nav-chips button').length >= 10));
     await p.evaluate(() => document.querySelector('#lv-universal-search').close());
     await p.evaluate(() => window.LurvetaNavigation.openHub());
-    C.prueba('centro de servicios conserva los servicios y agrupa la economía sin duplicados', await p.evaluate(() => {const labels=[...document.querySelectorAll('#lv-services .lv-services-grid button span')].map(x=>x.textContent);return ['Live','Blogs','Chats','Economía','Buscar'].every(s=>labels.includes(s))&&labels.filter(s=>s==='Economía').length===1&&!['Premium','Comprar Lurs','Ganancias','Cobros'].some(s=>labels.includes(s));}));
+    C.prueba('centro de servicios conserva los servicios y agrupa la economía sin duplicados', await p.evaluate(() => {const labels=[...document.querySelectorAll('#lv-services .lv-services-grid button span')].map(x=>x.textContent);return ['Blogs','Chats','Economía','Buscar'].every(s=>labels.includes(s))&&!labels.includes('Live')&&labels.filter(s=>s==='Economía').length===1&&!['Premium','Comprar Lurs','Ganancias','Cobros'].some(s=>labels.includes(s));}));
     await p.evaluate(() => document.querySelector('#lv-services').close());
   // Enlace directo a Economía: la cabecera del catálogo no aparece ni un fotograma
     await p.evaluate(() => sessionStorage.clear());

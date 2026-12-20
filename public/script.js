@@ -4917,7 +4917,7 @@ document.addEventListener('keydown', e => {
 //     (y cierra la sesión si la hay).
 (function ugAceptacionLegal() {
   // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
-  const TERMINOS_VERSION = 'T8.9-P4.6';
+  const TERMINOS_VERSION = 'T9.0-P4.7';
   const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
   const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
   const LANDING = '/';
@@ -5388,7 +5388,7 @@ function nxEjecutar(a) {
     nexusTrack('category', { categoria: a.valor });
   } else if (a.tipo === 'ir_a') {
     // Las páginas se resuelven aquí (lista fija): el servidor solo dice el destino, nunca una dirección
-    const pagina = { academy: './academy.html', chats: './chats.html', live: './live.html', business: './business.html' }[a.valor];
+    const pagina = { academy: './academy.html', chats: './chats.html', business: './business.html' }[a.valor];
     if (pagina) location.href = pagina + (a.valor === 'academy' && /^[a-z0-9-]{1,60}$/.test(a.curso || '') ? `?c=${a.curso}` : '');
     else if (['main', 'new', 'favs', 'economia', 'profile'].includes(a.valor)) switchTab(a.valor);
   } else if (a.tipo === 'buscar') {
@@ -5970,7 +5970,7 @@ function ugnTexto(n) {
     case 'descarga':   return { quien: e, accion: 'descargó tu contenido', sub: t };
   }
   if (t.startsWith('Mensaje')) return { quien: e, accion: 'te envió un mensaje', sub: 'Toca para responder' };
-  if (t === 'En vivo') return { quien: e, accion: 'está en vivo 🔴', sub: msg || 'Toca para verlo' };
+  if (t === 'En vivo') return { quien: e, accion: 'hizo un directo', sub: 'Toca para ver su perfil' };
   if (t === 'Verifica tu email') return { quien: 'Verifica tu email', accion: '', sub: msg.replace(/^📧\s*/, '') };
   if (t === 'Tu pase vence' || t === 'Tu Premium vence') return { quien: 'Tu Premium vence pronto', accion: '', sub: msg.replace(/^⏳\s*/, '') };
   if (t === 'Anuncio') return { quien: 'Lurveta', accion: '', sub: msg.replace(/^📢\s*/, ''), anuncio: true };
@@ -6107,7 +6107,7 @@ async function ugnAbrir(n) {
   if (n.tipo === 'sistema' && t.startsWith('Mensaje')) { location.href = `./chats.html?usuario=${encodeURIComponent(n.emisor || '')}`; return; }
   if (n.tipo === 'sistema' && t === 'Verifica tu email') { ugnCerrar(); window.ugVerifMostrar?.(); return; }
   if (n.tipo === 'sistema' && (t === 'Tu pase vence' || t === 'Tu Premium vence')) { ugnCerrar(); switchTab('economia'); setTimeout(() => ecoCargarPlan(true), 500); return; }
-  if (n.tipo === 'sistema' && t === 'En vivo') { location.href = `./live.html?u=${encodeURIComponent(n.emisor || '')}`; return; }
+  if (n.tipo === 'sistema' && t === 'En vivo') { if (n.emisor && typeof visitarPerfil === 'function') visitarPerfil(n.emisor); return; }   // los directos se retiraron: lleva al perfil
   if (n.tipo === 'sistema' && t === 'Business') { location.href = './business.html'; return; }
   if (n.tipo === 'seguidor') { location.href = `./perfil-publico.html?u=${encodeURIComponent(n.emisor || '')}`; return; }
   if (t === 'Revisión') { ugnCerrar(); switchTab('profile'); return; }
@@ -6428,33 +6428,7 @@ async function pfLoadHistorialPagos() {
 })();
 
 
-// ── Live: punto rojo en el header si hay alguien transmitiendo ──
-(function ugLiveDot() {
-  const dot = document.getElementById('hdr-live-dot');   // punto del antiguo menú rápido (si existe)
-  const revisar = () => {
-    if (document.hidden) return;
-    const tk = LS.get('token');
-    fetch(`${API_URL}/live/activos`, tk ? { headers: { Authorization: `Bearer ${tk}` } } : {}).then(r => r.ok ? r.json() : null).then(d => {
-      const n = d?.lives?.length || 0;
-      ugPintarVivos(d?.lives || []);
-      if (dot) dot.hidden = !n;
-      dot?.closest('button')?.setAttribute('aria-label', n ? `Transmisiones en vivo · ${n} en vivo ahora` : 'Transmisiones en vivo');
-    }).catch(() => {});
-  };
-  setTimeout(revisar, 2500);
-  setInterval(revisar, 60000);
-})();
-// Franja "En vivo ahora" en Explorar: los que sigues primero, después por puntaje del servidor
-function ugPintarVivos(lives) {
-  const box = document.getElementById('ug-vivos'); if (!box) return;
-  const l = [...lives].sort((a, b) => (b.sigo - a.sigo) || (b.puntaje - a.puntaje)).slice(0, 12);
-  box.hidden = !l.length; if (!l.length) { box.innerHTML = ''; return; }
-  const av = x => /^https:\/\//.test(x.avatar || '') ? `style="background-image:url('${ugEsc(x.avatar)}')"` : '';
-  box.innerHTML = `<div class="ug-vivos-h"><b>En vivo ahora · ${l.length}</b><a href="./live.html">Ver todos →</a></div>
-    <div class="ug-vivos-l">${l.map(x => `<a class="ug-vivo${x.sigo ? ' sigo' : ''}" href="./live.html?u=${encodeURIComponent(x.creador)}">
-      ${x.promocionado ? '<i>🚀</i>' : ''}<span class="av" ${av(x)}>${x.avatar ? '' : ugEsc(String(x.creador).slice(0, 1).toUpperCase())}</span>
-      <b>@${ugEsc(x.creador)}</b><small>${x.sigo ? '💚 Lo sigues · ' : ''}👁 ${pfFmt(x.espectadores || 0)} · ${ugEsc(x.titulo || '')}</small></a>`).join('')}</div>`;
-}
+// Los directos (Lurveta Live) se retiraron en diciembre de 2026: ya no se consulta /live/activos.
 
 
 // ── Economía: tienda de Lurs con tarjeta o PayPal (carga el procesador solo al abrirla) ──
