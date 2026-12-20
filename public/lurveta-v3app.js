@@ -1068,7 +1068,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const est = { activo: ['ACTIVO', ''], archivado: ['ARCHIVADO', ''] };
       return h + navSec
         + bloque(`<div style="display:flex;flex-direction:column;gap:7px"><label for="bz-q" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Buscar proyectos</label><input id="bz-q" type="search" value="${esc(f.q || '')}" placeholder="Buscar proyectos" autocomplete="off" enterkeyhint="search" style="width:100%;height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></div>`)
-        + (D2.lista.length ? pFilas(D2.lista.map(x => ({ a: 'bz-proy', data: ` data-id="${esc(x.id)}"`, label: esc(x.nombre), sub: x.estado === 'archivado' ? 'Archivado' : `${(x.recursos || []).length} publicación${(x.recursos || []).length === 1 ? '' : 'es'}${x.descripcion ? ' · ' + esc(x.descripcion.slice(0, 60)) : ''}`, path: P.grid, badge: (est[x.estado] || [''])[0] })))
+        + (D2.lista.length ? pFilas(D2.lista.map(x => ({ a: 'bz-proy', data: ` data-id="${esc(x.id)}"`, label: esc(x.nombre), sub: x.estado === 'archivado' ? 'Archivado' : `${(x.recursos || []).length} ${(x.recursos || []).length === 1 ? 'publicación' : 'publicaciones'}${x.descripcion ? ' · ' + esc(x.descripcion.slice(0, 60)) : ''}`, path: P.grid, badge: (est[x.estado] || [''])[0] })))
           : pNota(f.q ? 'Ningún proyecto coincide con la búsqueda.' : 'Aún no hay proyectos. Crea uno para agrupar tus publicaciones.'))
         + (nuevo ? bzFormProyecto(null, D2.pubs) : bzEscribe('proyectos.crear') ? botonesPub('Nuevo proyecto', 'bz-nuevo') : '');
     }
@@ -1270,9 +1270,9 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (!pl) return h1V3('Sin', 'Premium.') + leadV3(D2.vencido ? `Tu ${esc(D2.vencido.nombre)} venció el ${fechaCorta(D2.vencido.hasta)}.` : 'Ahora usas Lurveta gratis.') + botonesPub('Ver planes', 'eco2-planes');
       const c = D2.cuota || {}, lim = (c.premiumLimites || [])[0];
       h += leadV3(`Vence el ${fechaCorta(pl.hasta)} · ${pl.diasRestantes === 1 ? 'queda 1 día' : `quedan ${pl.diasRestantes} días`}`);
-      return h + kpisV3([['Mensajes Nexa', lim ? `${lim.usados ?? (lim.limite - lim.quedan)} / ${lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
+      return h + kpisV3([['Mensajes Nexa', lim ? `${lim.usados ?? 0} / ${lim.max ?? lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
         + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;font-size:15px">Avisarme 2 días antes de que venza</span>${cambiaSw(!!D2.recordatorio, 'mp-rec')}</div>`)
-        + botonesPub('Renovar', 'eco2-planes', 'Cambiar de plan', 'eco2-planes');
+        + botonesPub(pl.dias ? `Renovar (+${pl.dias} días)` : 'Renovar', 'eco2-planes', 'Cambiar de plan', 'eco2-planes');
     }
     if (pg.tipo === 'planes') {
       h += leadV3('Todos son prepago: no hay cobros automáticos. Renovar suma días.');
