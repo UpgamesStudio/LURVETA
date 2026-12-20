@@ -5,6 +5,8 @@ const fs = require('fs');
   fs.mkdirSync('v3-capturas', { recursive: true });
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...devices['Pixel 7'] });
+  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('_x')) { sessionStorage.setItem('_x','1'); localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.1-P4.7', f: new Date().toISOString() })); } } catch (_) {} });
+  const p0 = await ctx.newPage(); await p0.goto('https://lurveta.com/public/biblioteca.html', { waitUntil: 'domcontentloaded', timeout: 60000 }); await p0.waitForTimeout(4000); await p0.screenshot({ path: 'v3-capturas/p0-aviso-terminos.png' }); await p0.close();
   const p = await ctx.newPage(); const errores = []; const res = [];
   p.on('pageerror', e => errores.push(String(e.message)));
   const espera = ms => p.waitForTimeout(ms);
