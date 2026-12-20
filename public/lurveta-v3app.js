@@ -78,7 +78,7 @@
     nexa: { q: '', thinking: false, texto: '', sub: '', items: [], error: '', code: '' }, filt: {},
     page: null, saldo: null, blog: null, vivos: null, legado: false, ghost: null,
   };
-  const SIDE = new Set(['profile', 'page', 'economy', 'tools', 'settings']);   // pantallas que entran deslizándose de lado
+  const SIDE = new Set(['profile', 'page', 'economy', 'tools', 'settings', 'business']);   // pantallas que entran deslizándose de lado
 
   // ── Datos: publicación → tarjeta del diseño ────────────────────────────────
   function chipsDe(it) {
@@ -115,11 +115,12 @@ ${valoracion(c, '11.5px')}
   const CATS = [['todo', 'Todo'], ['Juego', 'Juegos'], ['Mod', 'Mods'], ['Apps', 'Apps'], ['Software', 'Software'], ['Ajustes', 'Herramientas'], ['Optimizacion', 'Optimización']];
 
   // ── Piezas comunes ──────────────────────────────────────────────────────────
+  const esBiz = () => { try { const e = window.LurvetaBusiness && window.LurvetaBusiness.estado(); return !!(yo() && e && e.modo === 'business'); } catch (_) { return false; } };
   function header() {
     const u = yo();
     const av = u ? esc(iniciales(u)) : ic(P.guest, 20);
     return `<header style="display:flex;align-items:center;justify-content:space-between;height:72px">
-<span style="display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:50%;background:${A};box-shadow:0 0 14px ${A}"></span><span style="font-size:12px;font-weight:600;letter-spacing:.42em">LURVETA</span></span>
+<span style="display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:50%;background:${A};box-shadow:0 0 14px ${A}"></span><span style="font-size:12px;font-weight:600;letter-spacing:.42em">LURVETA</span>${esBiz() ? `<span style="font-size:9px;font-weight:600;letter-spacing:.16em;padding:4px 7px;border-radius:6px;color:#0B0A0C;background:${A}">BUSINESS</span>` : ''}</span>
 <button data-a="perfil" aria-label="Abrir perfil" style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;background:${u ? '#1E1B22' : '#141318'};color:#F4F1EC;font-size:13px;font-weight:600;letter-spacing:.04em;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 4px #07070A,0 0 0 5px rgba(242,166,90,.35)">${av}</button>
 </header>`;
   }
@@ -549,7 +550,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     const u = yo(), biz = !!(window.LurvetaBusiness && window.LurvetaBusiness.estado() && window.LurvetaBusiness.estado().modo === 'business');
     const cuenta = u ? `<div class="v3-rise" style="margin-top:28px;display:flex;align-items:center;gap:16px;animation-delay:.06s">
 <span style="flex:none;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1A1820;font-size:22px;font-weight:600;box-shadow:0 0 0 2px #07070A,0 0 0 3px ${A},0 0 30px -4px ${A}">${esc(iniciales(u))}</span>
-<span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="${SERIF};font-size:34px;line-height:1;overflow-wrap:anywhere">${esc(u)}</span><span style="font-size:13px;color:#8E8880">@${esc(u.toLowerCase())}</span></span>
+<span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="${SERIF};font-size:34px;line-height:1;overflow-wrap:anywhere">${esc(u)}</span><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#8E8880">@${esc(u.toLowerCase())}${biz ? `<span style="font-size:9px;font-weight:700;letter-spacing:.14em;padding:4px 7px;border-radius:6px;color:#0B0A0C;background:${A}">BUSINESS</span>` : ''}</span></span>
 </div>
 <div class="v3-rise" style="margin-top:24px;padding:18px;border-radius:22px;display:flex;align-items:center;gap:14px;background:${biz ? 'rgba(242,166,90,.08)' : '#100F14'};box-shadow:inset 0 0 0 1px ${biz ? 'rgba(242,166,90,.4)' : 'rgba(255,255,255,.08)'};transition:background .4s ease,box-shadow .4s ease;animation-delay:.12s">
 <span style="flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:${A}">${ic(P.briefcase, 20)}</span>
@@ -573,7 +574,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     let menu = [
       { a: 'mi-perfil', label: 'Mi perfil', sub: 'Tu página pública, seguidores y publicaciones', path: P.user },
       { a: 'ir', data: ' data-s="tools"', label: 'Herramientas', sub: 'Publicar, revisar y medir lo tuyo', path: P.tools },
-      ...(biz ? [{ a: 'href', data: ' data-u="./business.html"', label: 'Panel Business', sub: 'Ingresos, descargas y equipo', path: P.chart }] : []),
+      ...(biz ? [{ a: 'ir', data: ' data-s="business"', label: 'Panel Business', sub: 'Ingresos, descargas y equipo', path: P.chart }] : []),
       { a: 'ir', data: ' data-s="economy"', label: 'Economía', sub: 'Lurs, planes, pagos y retiros', path: P.coin },
       { a: 'notificaciones', label: 'Notificaciones', sub: 'Respuestas, ventas, seguidores y avisos', path: P.bell },
       { a: 'href', data: ' data-u="./chats.html"', label: 'Mensajes', sub: 'Chats, grupos y comunidades', path: P.chat },
@@ -689,7 +690,7 @@ ${titSec('Movimientos', MESES[new Date().getMonth()])}
 ${cabLateral('HERRAMIENTAS')}
 <h1 class="v3-rise" style="margin:28px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Tu <em style="color:${A}">estudio.</em></h1>
 <p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Publica, revisa con Nexa y mira cómo le va a lo tuyo.</p>
-<button class="v3-press v3-rise" data-a="publicar" style="${BTN};position:relative;display:block;width:100%;height:190px;margin-top:22px;padding:0;border-radius:24px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(242,166,90,.3);animation-delay:.14s">
+<button class="v3-press v3-rise" data-a="publicar" style="${BTN};position:relative;display:block;width:100%;height:190px;margin-top:22px;padding:0;border-radius:24px;overflow:hidden;background:radial-gradient(120% 90% at 70% 100%,rgba(242,140,70,.42) 0%,rgba(120,60,25,.25) 35%,#121116 70%);color:#F4F1EC;text-align:left;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(242,166,90,.3);animation-delay:.14s">
 ${pubs[0]?.image ? `<img src="${esc(img(pubs[0].image, 'c_fill,g_auto,w_900,h_460,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%">` : ''}
 <span style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,10,.95) 0%,rgba(7,7,10,.55) 60%,rgba(7,7,10,.1) 100%)"></span>
 <span style="position:absolute;left:20px;top:20px;bottom:20px;right:20px;display:flex;flex-direction:column;gap:6px"><span style="${SERIF};font-size:34px;line-height:.95">Publicar proyecto</span><span style="font-size:13px;line-height:1.45;color:#C9C2B8;max-width:220px">Juego, mod, app o recurso con capturas, video e instrucciones.</span><span style="margin-top:auto;align-self:flex-start;height:40px;padding:0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:${A};color:#0B0A0C;font-size:13px;font-weight:600">Empezar${ic(P.arrow, 16, 1.8)}</span></span>
@@ -707,6 +708,56 @@ ${titSec('Más herramientas')}
     const r = await jget('/economia/mis-estadisticas?dias=30', 10000);
     S.tools = r.ok && r.d.success !== false ? { totales: r.d.totales, publicaciones: r.d.publicaciones || [] } : { publicaciones: [] };
     if (S.screen === 'tools') pintar({ sinAnim: true, mantener: true });
+  }
+
+  // ── 9 · Panel Business (datos reales del espacio: /business/me, analítica y miembros) ──
+  function negocio() {
+    const B = S.biz || {}, w = B.ws, an = B.an, t = an && an.totales, mi = (B.miembros || []).filter(m => m.estado === 'activo' && m.usuario);
+    const UC_USD = 0.02;
+    const kpi = (k, v, dsc, dc) => `<div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">${k}</span><span style="${SERIF};font-size:34px;line-height:.95">${v}</span><span style="font-size:11.5px;color:${dc || '#A39C93'}">${dsc}</span></div>`;
+    const kpis = t ? [
+      ...(an.ingresos && t.gananciaUsd !== undefined ? [kpi('Ingresos', lurs(t.gananciaUsd / UC_USD), `Lurs · últimos ${an.dias} días`, A)] : []),
+      kpi('Descargas efectivas', nfmt(t.descargas), `Últimos ${an.dias} días`),
+      kpi('Vistas', nfmt(t.vistas), 'Ficha, Explorar y Nexa'),
+      kpi('Apoyos', nfmt(t.apoyos), `Últimos ${an.dias} días`),
+    ].slice(0, 4) : [];
+    const pubs = an ? [...(an.publicaciones || [])].sort((a, b) => (b.descargas - a.descargas) || (b.vistas - a.vistas)).slice(0, 3) : [];
+    const max = Math.max(1, ...pubs.map(x => x.vistas || 0));
+    const barra = (v, c) => `<span style="height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden"><span style="display:block;height:100%;width:${Math.max(3, Math.round((v || 0) / max * 100))}%;background:${c};border-radius:2px"></span></span>`;
+    const porId = new Map(items().map(i => [i._id, i]));
+    const filas = [
+      { a: 'href', data: ' data-u="./business.html#servicios"', label: 'Servicios', sub: 'Todo lo que incluye Lurveta Business', path: P.people },
+      { a: 'href', data: ' data-u="./business.html#proyectos"', label: 'Proyectos', sub: 'Agrupa tus publicaciones y mira cómo rinden', path: P.grid },
+      { a: 'href', data: ' data-u="./business.html#archivos"', label: 'Archivos', sub: 'Almacenamiento y revisión antivirus', path: 'M12 3L4.5 6v6c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V6z' },
+      { a: 'href', data: ' data-u="./business.html#equipo"', label: 'Equipo', sub: 'Miembros, roles e invitaciones', path: P.user },
+      { a: 'href', data: ' data-u="./business.html#analitica"', label: 'Analítica', sub: 'Vistas, descargas e ingresos', path: P.chart },
+      { a: 'href', data: ' data-u="./business.html#plan"', label: 'Planes Business', sub: 'Tu plan, lo que incluye y lo que pagas', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
+      { a: 'href', data: ' data-u="./business.html#actividad"', label: 'Historial', sub: 'Quién hizo qué en este espacio', path: P.doc },
+    ];
+    const nombres = mi.map(m => m.usuario);
+    return `${halo()}<div style="position:relative;padding:18px 24px 48px">
+${cabLateral('BUSINESS')}
+<h1 class="v3-rise" style="margin:28px 0 0;${SERIF};font-weight:400;font-size:50px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">El panel de <em style="color:${A}">tu marca.</em></h1>
+<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">${w ? `${esc(w.nombre || 'Tu espacio')}${mi.length ? ` · ${mi.length} persona${mi.length === 1 ? '' : 's'} en el equipo` : ''}` : B.cargado ? 'Activa la cuenta Business en tu perfil para crear tu espacio.' : 'Cargando…'}</p>
+${kpis.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;animation-delay:.14s">${kpis.join('')}</div>` : ''}
+${pubs.length ? `${titSec('Por publicación', `${an.dias} días`)}<div class="v3-rise" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">${pubs.map(x => { const it = porId.get(x.id); return `<div style="padding:14px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><span style="display:flex;align-items:center;gap:12px">${it?.image ? `<img src="${esc(img(it.image, 'c_fill,g_auto,w_120,h_120,q_auto,f_auto'))}" alt="" style="flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover">` : ''}<span style="flex:1;min-width:0;${SERIF};font-size:22px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</span>${an.ingresos && x.gananciaUsd !== undefined ? `<span style="font-size:13px;font-weight:600;color:${A}">${lurs(x.gananciaUsd / UC_USD)} Lurs</span>` : ''}</span><span style="margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${[['Vistas', x.vistas, 'rgba(244,241,236,.55)'], ['Descargas', x.descargas, '#B3A8FF'], ['Apoyos', x.apoyos, A]].map(([k, v, c]) => `<span style="display:flex;flex-direction:column;gap:5px"><span style="font-size:15px;font-weight:600">${nfmt(v)}</span>${barra(v, c)}<span style="font-size:10.5px;color:#A39C93">${k}</span></span>`).join('')}</span></div>`; }).join('')}</div>` : ''}
+${w ? `${titSec('Equipo')}<div class="v3-rise" style="margin-top:12px;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><span style="display:flex">${mi.slice(0, 4).map(m => `<span style="width:40px;height:40px;margin-right:-10px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1E1B22;font-size:12px;font-weight:600;box-shadow:0 0 0 3px #0F0E13">${esc(iniciales(m.usuario))}</span>`).join('')}</span><span style="flex:1;min-width:0;padding-left:14px;font-size:13px;color:#C9C2B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nombres.length > 2 ? `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}` : nombres.join(' y ') || 'Solo tú')}</span><a class="v3-press" href="./business.html#equipo" style="flex:none;height:40px;padding:0 14px;border-radius:20px;display:flex;align-items:center;color:#F4F1EC;font-size:13px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Invitar</a></div>` : ''}
+<div class="v3-rise" style="position:relative;margin-top:14px;padding:20px;border-radius:24px;overflow:hidden;background:#0D0C11;box-shadow:inset 0 0 0 1px rgba(167,155,255,.25)"><div aria-hidden="true" style="position:absolute;right:-70px;top:-70px;width:220px;height:220px;background:radial-gradient(closest-side,rgba(140,120,255,.25),rgba(140,120,255,0))"></div><span style="position:relative;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.2em;color:#B3A8FF">${ic('M12 3L4.5 6v6c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V6z', 18)}PRÓXIMAMENTE</span><span style="position:relative;display:block;margin-top:10px;${SERIF};font-size:30px;line-height:1">Shield Cloud</span><span style="position:relative;display:block;margin-top:8px;font-size:13px;line-height:1.5;color:#A39C93">Seguridad para tus proyectos, dentro de tu plan Business.</span></div>
+<nav class="v3-rise" aria-label="Más de Business" style="margin-top:14px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+</div>`;
+  }
+  async function cargarBiz() {
+    S.biz = { cargado: false };
+    const me = await jget('/business/me', 9000);
+    const w = me.ok ? (me.d.workspace || null) : null;
+    S.biz = { cargado: true, ws: w };
+    if (w && w.id) {
+      const id = encodeURIComponent(w.id);
+      const [an, mb] = await Promise.all([jget(`/business/ws/${id}/analitica?dias=30`, 10000), jget(`/business/ws/${id}/miembros`, 9000)]);
+      if (an.ok) S.biz.an = an.d;
+      if (mb.ok) S.biz.miembros = mb.d.miembros || [];
+    }
+    if (S.screen === 'business') pintar({ sinAnim: true, mantener: true });
   }
 
   // ── 10 · Ajustes ─────────────────────────────────────────────────────────────
@@ -728,7 +779,7 @@ ${titSec('Más herramientas')}
       { a: 'entrar', label: 'Iniciar sesión', sub: 'Para cambiar tu cuenta y tus avisos', path: P.user },
       ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'instalar', label: 'Instalar la app', sub: 'Lurveta en tu pantalla de inicio', path: P.device }] : []),
     ];
-    const notifs = [['publicaciones', 'Creadores que sigues', 'Cuando publican o actualizan algo que guardaste'], ['social', 'Seguidores y comentarios', 'Nuevos seguidores, me gusta, comentarios y logros'], ['mensajes', 'Mensajes', 'Mensajes privados del chat'], ['anuncios', 'Novedades de Lurveta', 'Anuncios y actualizaciones']];
+    const notifs = [['social', 'Seguidores y comentarios', 'Seguidores, comentarios y logros'], ['mensajes', 'Mensajes', 'Chats privados'], ['publicaciones', 'Creadores que sigues', 'Cuando publican algo nuevo'], ['anuncios', 'Novedades de Lurveta', 'Anuncios y actualizaciones']];
     const legal = [
       { a: 'href', data: ' data-u="./terminos_condiciones.html"', label: 'Términos y condiciones', sub: 'Versión vigente', path: P.doc },
       { a: 'href', data: ' data-u="./politica-privacidad.html"', label: 'Política de privacidad', sub: 'Qué guardamos y por qué', path: 'M12 3L4.5 6v6c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V6z' },
@@ -829,7 +880,7 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
   }
 
   // ── Motor de pantallas ──────────────────────────────────────────────────────
-  const PANT = { home: inicio, explore: explorar, nexa: nexaPantalla, detail: publicacion, profile: perfil, blog, video, page: pagina, economy: economia, tools: herramientas, settings: ajustes };
+  const PANT = { home: inicio, explore: explorar, nexa: nexaPantalla, detail: publicacion, profile: perfil, blog, video, page: pagina, economy: economia, tools: herramientas, settings: ajustes, business: negocio };
   let raiz, marco, saliendo = false, ultimaMain = null;
   function montar() {
     raiz = d.createElement('div'); raiz.id = 'v3app';
@@ -872,6 +923,7 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     if (screen === 'profile') cargarSaldo();
     if (screen === 'tools') { if (!yo()) { g('ugPedirSesion')?.('usar tus herramientas'); return; } cargarTools(); }
     if (screen === 'settings') cargarAjustes();
+    if (screen === 'business') { if (!yo()) { g('ugPedirSesion')?.('usar Lurveta Business'); return; } cargarBiz(); }
     if (screen === 'economy') { if (!yo()) { g('ugPedirSesion')?.('ver tu economía'); return; } cargarEco(); }
     if (screen === 'blog') cargarBlog();
     if (screen === 'video' && S.vivos === null) cargarVivos();
