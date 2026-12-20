@@ -93,7 +93,7 @@ function registrar(app, deps) {
     app.post('/extras/cosmetico', verificarToken, async (req, res) => {
         try {
             const c = await X.config();
-            if (!c.activo.cosmeticos) return err(res, 409, 'La tienda de estilo está cerrada por ahora');
+            if (!c.activo.cosmeticos) return err(res, 409, 'La tienda de estilo del perfil se retiró');
             const item = c.cosmeticos.find(x => x.id === req.body?.id);
             if (!item || !item.activo || item.soloMision) return err(res, 404, 'Ese artículo no está a la venta');
             if (!claveOk(req.body?.clave)) return err(res, 400, 'Falta la clave del pago');
@@ -123,7 +123,7 @@ function registrar(app, deps) {
     app.post('/extras/pack', verificarToken, async (req, res) => {
         try {
             const c = await X.config();
-            if (!c.activo.cosmeticos || !c.activo.packs) return err(res, 409, 'Los packs no están disponibles por ahora');
+            if (!c.activo.cosmeticos || !c.activo.packs) return err(res, 409, 'La tienda de estilo del perfil se retiró');
             const pack = X.PACKS.find(p => p.id === req.body?.id);
             if (!pack || !X.precioPack(c, pack)) return err(res, 404, 'Ese pack no está a la venta');
             if (!claveOk(req.body?.clave)) return err(res, 400, 'Falta la clave del pago');
