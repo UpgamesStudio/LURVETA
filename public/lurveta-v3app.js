@@ -431,7 +431,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   const BURBUJA = { me: ['flex-end', A, '#0B0A0C', 'none', '20px 20px 6px 20px'], them: ['flex-start', '#16141B', '#F4F1EC', 'inset 0 0 0 1px rgba(255,255,255,.08)', '6px 20px 20px 20px'] };
   const pChat = l => bloque(`<div style="display:flex;flex-direction:column;gap:12px">${l.map(([q, t, n]) => { const m = BURBUJA[q]; return `<div style="display:flex;flex-direction:column;align-items:${m[0]};gap:4px">${n ? `<span style="font-size:11px;color:#8E8880;padding:0 6px">${esc(n)}</span>` : ''}<span style="max-width:86%;padding:11px 15px;border-radius:${m[4]};background:${m[1]};color:${m[2]};box-shadow:${m[3]};font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere">${esc(t)}</span></div>`; }).join('')}</div>`);
   const pCampo = (id, label, ph, val = '') => bloque(`<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:7px"><label for="${id}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${label}</label><textarea id="${id}" name="t" maxlength="500" placeholder="${ph}" rows="3" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(val)}</textarea></div></div>`);
-  const pFilas = l => bloque(`<nav style="display:flex;flex-direction:column">${l.map(m => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#F4F1EC">${ic(m.path, 19)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;line-height:1.35;color:#8E8880">${esc(m.sub)}</span>` : ''}</span>${m.badge ? `<span style="flex:none;padding:4px 8px;border-radius:999px;background:rgba(242,166,90,.14);color:${A};font-size:9.5px;font-weight:700;letter-spacing:.08em">${esc(m.badge)}</span>` : ''}<span style="flex:none;color:#6E6962">${ic(P.chev, 18)}</span></button>`).join('')}</nav>`);
+  const pFilas = l => bloque(`<nav style="display:flex;flex-direction:column">${l.map(m => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#F4F1EC">${ic(m.path, 19)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;line-height:1.35;color:#8E8880">${esc(m.sub)}</span>` : ''}</span>${m.badge ? `<span style="flex:none;padding:4px 8px;border-radius:999px;background:${m.badgeColor ? 'rgba(240,154,134,.14)' : 'rgba(242,166,90,.14)'};color:${m.badgeColor || A};font-size:9.5px;font-weight:700;letter-spacing:.08em">${esc(m.badge)}</span>` : ''}<span style="flex:none;color:#6E6962">${ic(P.chev, 18)}</span></button>`).join('')}</nav>`);
   const pNota = t => bloque(`<div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6962" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0"></path></svg><span style="font-size:13.5px;line-height:1.5;color:#B8B1A8">${t}</span></div>`);
   const pTarjetas = l => bloque(`<div class="v3-hs" style="gap:12px;margin:0 -24px;padding:0 24px 6px">${l.map((it, i) => cardHTML(tarjeta(it, i), '156px', '214px', '21px')).join('')}</div>`);
   const pBoton = l => bloque(`<div style="display:flex;flex-direction:column;gap:10px"><button type="submit" class="v3-press v3-shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${l}</button></div>`);
@@ -475,6 +475,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (pg.tipo === 'bz') cuerpo = bzPagina(pg);
     if (['cambiar-usuario', 'cambiar-correo', 'cambiar-contrasena', 'recuperar-publicaciones'].includes(pg.tipo)) cuerpo = cuentaPagina(pg);
     if (['ayuda', 'avisos-movil', 'instalar-app'].includes(pg.tipo)) cuerpo = descPagina(pg);
+    if (pg.tipo === 'mis-pub') cuerpo = misPubPagina(pg);
     if (['mi-premium', 'planes', 'rendimiento', 'referidos', 'misiones', 'estilo', 'regalar-premium', 'nexa-mensajes'].includes(pg.tipo)) cuerpo = eco2Pagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
@@ -840,7 +841,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     const lista = pg.tab === 'vid' ? vids : pubs;
     const vacio = t => pNota(t);
     const cuerpoTab = pg.tab === 'col'
-      ? (D2.cols.length ? pFilas(D2.cols.slice(0, 20).map(c => ({ a: 'coleccion-ver', data: ` data-id="${esc(c._id || c.id)}"`, label: esc(c.nombre || c.titulo || 'Colección'), sub: `${(c.items || c.juegos || []).length} publicaciones`, path: P.grid }))) : vacio(mios ? 'Aún no tienes colecciones.' : 'Sin colecciones públicas.'))
+      ? (D2.cols.length ? pFilas(D2.cols.slice(0, 20).map(c => ({ a: 'coleccion-ver', data: ` data-id="${esc(c._id || c.id)}"`, label: (c.nombre || c.titulo || 'Colección'), sub: `${(c.items || c.juegos || []).length} publicaciones`, path: P.grid }))) : vacio(mios ? 'Aún no tienes colecciones.' : 'Sin colecciones públicas.'))
       : (lista.length ? pTarjetas(lista.slice(0, 20)) : vacio(pg.tab === 'vid' ? 'Sin videos todavía.' : 'Sin publicaciones todavía.'));
     return profBloque({ cover: U2.banner ? img(U2.banner, 'c_fill,g_auto,w_900,h_340,q_auto,f_auto') : '', avatar: U2.avatar ? img(U2.avatar, 'c_fill,g_face,w_200,h_200,q_auto,f_auto') : '', ini: iniciales(U2.usuario), name: U2.usuario, handle, bio: U2.bio || '',
         st: [[nfmt(U2.publicaciones || pubs.length), 'Publicaciones'], [nfmt(U2.seguidores || 0), 'Seguidores'], [nfmt(U2.siguiendo || 0), 'Siguiendo'], [nfmt(dls), 'Descargas']] })
@@ -944,7 +945,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     const prog = pg.pct !== null ? `<span style="width:160px;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden"><span style="display:block;height:100%;width:${pg.pct}%;background:${A}"></span></span>` : '';
     const vthumb = pg.url ? (typeof ugVideoThumb === 'function' ? ugVideoThumb(pg.url) : '') : '';
     const dest = pg.dest ? (pg.mias || []).find(x => x._id === pg.dest) : null;
-    const elegir = pg.elegir && pg.mias ? (pg.mias.length ? pFilas(pg.mias.filter(x => x.category !== 'Video').slice(0, 30).map(x => ({ a: 'vid-dest', data: ` data-id="${esc(x._id)}"`, label: esc(x.title || 'Sin título'), sub: esc(x.category || ''), path: P.link }))) : pNota('Todavía no tienes publicaciones para anclar.')) : '';
+    const elegir = pg.elegir && pg.mias ? (pg.mias.length ? pFilas(pg.mias.filter(x => x.category !== 'Video').slice(0, 30).map(x => ({ a: 'vid-dest', data: ` data-id="${esc(x._id)}"`, label: x.title || 'Sin título', sub: (x.category || ''), path: P.link }))) : pNota('Todavía no tienes publicaciones para anclar.')) : '';
     return h1
       + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('vid-t', 'Título', 'Primer jefe sin recibir daño', v['vid-t'] || '')}<div style="display:flex;flex-direction:column;gap:7px"><label for="vid-d" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Descripción</label><textarea id="vid-d" data-f="vid-d" rows="3" placeholder="De qué trata" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(v['vid-d'] || '')}</textarea></div></div>`)
       + pChips('vid-tipo', TIPOS_VIDEO.map(t => [t, t]), pg.tipoV)
@@ -1055,7 +1056,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       return h + bloque(`<div style="display:flex;flex-direction:column;gap:2px">${chk.map(([l, ok]) => `<div style="display:flex;align-items:center;gap:12px;min-height:44px"><span style="flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${ok ? A : 'transparent'};box-shadow:${ok ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,.25)'};color:#0B0A0C;font-size:12px;font-weight:700">${ok ? '✓' : ''}</span><span style="font-size:14px;color:${ok ? '#F4F1EC' : '#A39C93'}">${l}</span></div>`).join('')}</div>`)
         + (S.bz && S.bz.ws ? pNota('Tu espacio Business ya existe.') : '')
         + botonesPub('Activar Business', 'bz-activar', n ? `Invitaciones para ti (${n})` : 'Invitaciones para ti', 'bz-inv')
-        + (pg.verInv ? (n ? pFilas(D2.inv.map(i => ({ a: 'bz-inv-acc', data: ` data-id="${esc(i.id)}"`, label: esc(i.workspace?.nombre || i.espacio || 'Espacio'), sub: `${BZ_ROL[i.rol] || i.rol || ''} · invitó @${esc(i.invitadoPor || '')}`, path: P.briefcase, badge: 'ACEPTAR' }))) : pNota('No tienes invitaciones pendientes.')) : '');
+        + (pg.verInv ? (n ? pFilas(D2.inv.map(i => ({ a: 'bz-inv-acc', data: ` data-id="${esc(i.id)}"`, label: (i.workspace?.nombre || i.espacio || 'Espacio'), sub: `${BZ_ROL[i.rol] || i.rol || ''} · invitó @${(i.invitadoPor || '')}`, path: P.briefcase, badge: 'ACEPTAR' }))) : pNota('No tienes invitaciones pendientes.')) : '');
     }
     if (pg.sec === 'servicios') return h + pFilas([
       { a: 'bz-ir', data: ' data-k="proyectos"', label: 'Proyectos', sub: 'Agrupa publicaciones y archivos', path: P.grid },
@@ -1069,7 +1070,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const est = { activo: ['ACTIVO', ''], archivado: ['ARCHIVADO', ''] };
       return h + navSec
         + bloque(`<div style="display:flex;flex-direction:column;gap:7px"><label for="bz-q" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Buscar proyectos</label><input id="bz-q" type="search" value="${esc(f.q || '')}" placeholder="Buscar proyectos" autocomplete="off" enterkeyhint="search" style="width:100%;height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></div>`)
-        + (D2.lista.length ? pFilas(D2.lista.map(x => ({ a: 'bz-proy', data: ` data-id="${esc(x.id)}"`, label: esc(x.nombre), sub: x.estado === 'archivado' ? 'Archivado' : `${(x.recursos || []).length} ${(x.recursos || []).length === 1 ? 'publicación' : 'publicaciones'}${x.descripcion ? ' · ' + esc(x.descripcion.slice(0, 60)) : ''}`, path: P.grid, badge: (est[x.estado] || [''])[0] })))
+        + (D2.lista.length ? pFilas(D2.lista.map(x => ({ a: 'bz-proy', data: ` data-id="${esc(x.id)}"`, label: (x.nombre), sub: x.estado === 'archivado' ? 'Archivado' : `${(x.recursos || []).length} ${(x.recursos || []).length === 1 ? 'publicación' : 'publicaciones'}${x.descripcion ? ' · ' + (x.descripcion.slice(0, 60)) : ''}`, path: P.grid, badge: (est[x.estado] || [''])[0] })))
           : pNota(f.q ? 'Ningún proyecto coincide con la búsqueda.' : 'Aún no hay proyectos. Crea uno para agrupar tus publicaciones.'))
         + (nuevo ? bzFormProyecto(null, D2.pubs) : bzEscribe('proyectos.crear') ? botonesPub('Nuevo proyecto', 'bz-nuevo') : '');
     }
@@ -1078,7 +1079,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const pubs = (D2.pubs || []).filter(p2 => (x.recursos || []).includes(p2.id));
       return h1V3(esc(x.nombre), x.estado === 'archivado' ? 'archivado.' : 'activo.')
         + (x.descripcion ? `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93">${esc(x.descripcion)}</p>` : '')
-        + (pubs.length ? pFilas(pubs.map(p2 => ({ a: 'abrir', data: ` data-id="${esc(p2.id)}"`, label: esc(p2.title || 'Sin título'), sub: p2.totalDescargas != null ? `${nfmt(p2.totalDescargas)} descargas` : '', path: P.doc }))) : pNota('Este proyecto aún no tiene publicaciones.'))
+        + (pubs.length ? pFilas(pubs.map(p2 => ({ a: 'abrir', data: ` data-id="${esc(p2.id)}"`, label: (p2.title || 'Sin título'), sub: p2.totalDescargas != null ? `${nfmt(p2.totalDescargas)} descargas` : '', path: P.doc }))) : pNota('Este proyecto aún no tiene publicaciones.'))
         + (pg.editar && bzEscribe('proyectos.editar') ? bzFormProyecto(x, D2.pubs) : '')
         + (!pg.editar && (bzEscribe('proyectos.editar') || bzEscribe('proyectos.archivar')) ? botonesPub(bzEscribe('proyectos.editar') ? 'Editar' : (x.estado === 'activo' ? 'Archivar' : 'Restaurar'), bzEscribe('proyectos.editar') ? 'bz-editar' : 'bz-archivar', bzEscribe('proyectos.editar') && bzEscribe('proyectos.archivar') ? (x.estado === 'activo' ? 'Archivar' : 'Restaurar') : '', 'bz-archivar') : '');
     }
@@ -1089,7 +1090,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const pill = { aprobado: 'APROBADO', analizando: 'EN ANÁLISIS', revision: 'EN REVISIÓN', rechazado: 'RECHAZADO', subiendo: 'SUBIENDO', cancelado: 'CANCELADO' };
       return h + navSec
         + (tope ? bloque(`<div style="display:flex;flex-direction:column;gap:8px"><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden"><span class="v3-bar" style="display:block;height:100%;max-width:${Math.min(100, Math.round(usado / tope * 100))}%;border-radius:3px;background:${A};box-shadow:0 0 12px ${A}"></span></span><span style="font-size:12px;color:#A39C93">${gb(usado)} GB de ${gb(tope)} GB · cuenta versiones y subidas en curso</span></div>`) : '')
-        + (lista.length ? pFilas(lista.slice(0, 50).map(a2 => ({ a: 'bz-arch', data: ` data-id="${esc(a2.id)}"`, label: esc(a2.nombre || a2.name || 'Archivo'), sub: `${a2.tamano ? gb(a2.tamano) + ' GB · ' : ''}${esc(a2.motivo || a2.estadoTexto || '')}`, path: P.doc, badge: pill[a2.estado] || (a2.estado || '').toUpperCase() })))
+        + (lista.length ? pFilas(lista.slice(0, 50).map(a2 => ({ a: 'bz-arch', data: ` data-id="${esc(a2.id)}"`, label: (a2.nombre || a2.name || 'Archivo'), sub: `${a2.tamano ? gb(a2.tamano) + ' GB · ' : ''}${(a2.motivo || a2.estadoTexto || '')}`, path: P.doc, badge: pill[a2.estado] || (a2.estado || '').toUpperCase() })))
           : pNota('Aún no has subido archivos.'))
         + pNota('Los archivos pasan por el antivirus y una revisión antes de quedar públicos.')
         + (bzEscribe('archivos.subir') ? botonesPub('Subir archivo', 'publicar') : '');
@@ -1098,7 +1099,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const tab = (pg.f && pg.f.tab) || 'miembros', gest = bzEscribe('miembros.gestionar');
       const ms = D2.miembros.filter(m => tab === 'invitaciones' ? m.estado === 'invitado' : m.estado !== 'invitado');
       const cuerpo = tab === 'equipos'
-        ? (D2.equipos.length ? pFilas(D2.equipos.map(e => ({ a: 'pronto', data: ` data-k="Editar equipos"`, label: esc(e.nombre), sub: `${(e.miembros || []).length} personas${e.descripcion ? ' · ' + esc(e.descripcion.slice(0, 50)) : ''}`, path: P.people }))) : pNota('Aún no hay equipos. Un equipo agrupa personas y les da acceso a proyectos.'))
+        ? (D2.equipos.length ? pFilas(D2.equipos.map(e => ({ a: 'pronto', data: ` data-k="Editar equipos"`, label: (e.nombre), sub: `${(e.miembros || []).length} personas${e.descripcion ? ' · ' + (e.descripcion.slice(0, 50)) : ''}`, path: P.people }))) : pNota('Aún no hay equipos. Un equipo agrupa personas y les da acceso a proyectos.'))
         : (ms.length ? pFilas(ms.map(m => ({ a: 'bz-miembro', data: ` data-id="${esc(m.id)}"`, label: m.usuario ? '@' + esc(m.usuario) : 'Cuenta eliminada', sub: m.estado === 'invitado' ? `Invitación · ${BZ_ROL[m.rol] || m.rol}` : (BZ_ROL[m.rol] || m.rol), path: P.user, badge: m.usuario === yo() ? 'TÚ' : m.estado === 'invitado' ? 'PENDIENTE' : '' }))) : pNota(tab === 'invitaciones' ? 'No hay invitaciones pendientes.' : 'Aún no hay miembros.'));
       const asign = Object.keys(BZ_ROL).filter(r => r !== 'propietario');
       // Transferir propiedad (solo el propietario): a un miembro activo, confirmando con el nombre del espacio
@@ -1129,11 +1130,11 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
         + pNota(D2.cobros ? 'Prepago, sin renovación automática. Se paga con tarjeta por Mercado Pago.' : 'Los planes de pago aún no están disponibles. No se cobra nada.')
         + (pg.pagar ? bloque('<div id="v3-pago-bz" class="v3-pago" data-m="tarjeta"></div>') : '')
         + (sel && sel !== mio && bzEscribe('plan.gestionar') && !pg.pagar ? botonesPub('Cambiar de plan', 'bz-cambiar-plan') : '')
-        + (D2.movimientos.length ? pSec('Historial de pagos') + pFilas(D2.movimientos.slice(0, 10).map(m => ({ a: 'bz-noop', label: esc(m.plan || 'Plan'), sub: `${fechaCorta(m.fecha)} · ${m.importe ? 'US$' + String(m.importe).replace('.', ',') : 'Sin cobro'}`, path: P.coin }))) : '');
+        + (D2.movimientos.length ? pSec('Historial de pagos') + pFilas(D2.movimientos.slice(0, 10).map(m => ({ a: 'bz-noop', label: (m.plan || 'Plan'), sub: `${fechaCorta(m.fecha)} · ${m.importe ? 'US$' + String(m.importe).replace('.', ',') : 'Sin cobro'}`, path: P.coin }))) : '');
     }
     if (pg.sec === 'historial') {
       const l = D2.actividad || [];
-      return h + (l.length ? pFilas(l.slice(0, 50).map(x => ({ a: 'bz-noop', label: esc(x.texto || x.resumen || `${x.actor ? '@' + x.actor + ' · ' : ''}${x.accion || ''}`), sub: fechaCorta(x.fecha), path: P.doc }))) : pNota('Aún no hay actividad registrada.'));
+      return h + (l.length ? pFilas(l.slice(0, 50).map(x => ({ a: 'bz-noop', label: (x.texto || x.resumen || `${x.actor ? '@' + x.actor + ' · ' : ''}${x.accion || ''}`), sub: fechaCorta(x.fecha), path: P.doc }))) : pNota('Aún no hay actividad registrada.'));
     }
     return h;
   }
@@ -1242,6 +1243,131 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   const leadV3 = t => `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${t}</p>`;
   const precioPlan = p2 => `US$${String(p2.usd).replace('.', ',')} · ${lurs(p2.monedas)} Lurs`;
 
+  // ── Mis publicaciones, Gestionar, Editar y Promocionar (diseño «mis-publicaciones», «gestionar-publicacion», «editar-publicacion», «promocionar») ──
+  const MP_EST = it => it.status === 'aprobado' ? (it.linkStatus === 'caido' ? ['CAÍDO', '#F09A86'] : it.linkStatus === 'revision' ? ['REVISIÓN', ''] : ['ONLINE', ''])
+    : it.status === 'rechazado' ? ['RECHAZADA', '#F09A86'] : ['REVISIÓN', ''];
+  const mpSub = it => it.status === 'rechazado' ? `Rechazada${it.motivoRechazo ? ': ' + String(it.motivoRechazo).slice(0, 60) : ''}`
+    : it.status === 'aprobado' ? `Publicado · ${nfmt(it.descargasEfectivas || 0)} descargas` : 'En revisión';
+  async function abrirMisPub(sec = 'lista', id = null) {
+    if (!yo()) { g('ugPedirSesion')?.('ver tus publicaciones'); return; }
+    const prev = S.page && S.page.tipo === 'mis-pub' ? S.page : null;
+    S.page = { tipo: 'mis-pub', sec, id, titulo: { lista: 'MIS PUBLICACIONES', gestionar: 'GESTIONAR', editar: 'EDITAR', promocionar: 'PROMOCIONAR' }[sec], datos: prev ? prev.datos : null, tab: prev ? prev.tab : 'pub', v: {}, f: { dias: 7, nivel: 'plus' } };
+    ir('page', { p: 'mis-pub-' + sec });
+    if (!S.page.datos) await mpCargar(S.page);
+    if (sec === 'editar') { const it = mpItem(S.page); if (it) S.page.v = { cat: it.category, t: it.title, l: it.link, d: it.description || '', img: it.image || '' }; }
+    if (S.page && S.page.tipo === 'mis-pub') pintar({ sinAnim: true, mantener: true });
+  }
+  async function mpCargar(pg) {
+    const [r, c] = await Promise.all([jget(`/items/user/${encodeURIComponent(yo())}`, 10000), jget(`/colecciones/usuario/${encodeURIComponent(yo())}`, 9000)]);
+    pg.datos = { items: r.ok && Array.isArray(r.d) ? r.d : [], colecciones: c.ok ? (c.d.colecciones || c.d || []) : [], error: r.ok ? '' : 'No se pudieron cargar tus publicaciones' };
+  }
+  const mpItem = pg => ((pg.datos && pg.datos.items) || []).find(x => x._id === pg.id);
+  function misPubPagina(pg) {
+    const D2 = pg.datos;
+    if (!D2) return h1V3('Lo que', 'compartes.') + pNota('Cargando…');
+    if (D2.error) return h1V3('Lo que', 'compartes.') + pNota(esc(D2.error));
+    if (pg.sec === 'lista') {
+      const tab = pg.tab || 'pub', esVid = x => x.category === 'Video';
+      const lista = tab === 'vid' ? D2.items.filter(esVid) : tab === 'rep' ? D2.items.filter(x => (x.reportes || 0) > 0) : D2.items.filter(x => !esVid(x));
+      let cuerpo;
+      if (tab === 'col') cuerpo = (Array.isArray(D2.colecciones) && D2.colecciones.length) ? pFilas(D2.colecciones.map(c2 => ({ a: 'mi-perfil', label: c2.nombre || c2.titulo || 'Colección', sub: `${(c2.items || c2.juegos || []).length} publicaciones`, path: P.save }))) : pNota('Aún no tienes colecciones.');
+      else if (tab === 'ret') cuerpo = pFilas([{ a: 'retirar', label: 'Retirar mis ganancias', sub: 'Requisitos, saldo y método de cobro', path: P.coin }, { a: 'pg', data: ' data-p="movimientos"', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: P.chart }]);
+      else cuerpo = lista.length ? pFilas(lista.slice(0, 60).map(x => { const [b2, c2] = MP_EST(x); return { a: 'mp-ir', data: ` data-k="${x.status === 'rechazado' ? 'editar' : 'gestionar'}" data-id="${esc(x._id)}"`, label: x.title || 'Sin título', sub: tab === 'rep' ? `${x.reportes} reporte${x.reportes === 1 ? '' : 's'}` : mpSub(x), path: x.status === 'aprobado' ? P.grid : x.status === 'rechazado' ? P.flag : P.doc, badge: b2, badgeColor: c2 }; }))
+        : pNota(tab === 'rep' ? 'Sin reportes activos. ¡Excelente!' : tab === 'vid' ? 'Aún no subiste videos.' : 'Aún no tienes publicaciones.');
+      const rep = D2.items.filter(x => (x.reportes || 0) > 0).length;
+      return h1V3('Lo que', 'compartes.') + pChips('mp-tab', [['pub', 'Publicaciones'], ['vid', 'Videos'], ['col', 'Colecciones'], ['rep', 'Reportes'], ['ret', 'Retiros']], tab) + cuerpo
+        + (tab === 'pub' || tab === 'vid' ? botonesPub(tab === 'vid' ? 'Subir video' : 'Crear publicación', tab === 'vid' ? 'subir-video' : 'publicar') : '')
+        + (tab === 'pub' && !rep ? pNota('Sin reportes activos. ¡Excelente!') : '');
+    }
+    const it = mpItem(pg); if (!it) return h1V3('No', 'encontrada.') + pNota('Esta publicación ya no está en tu cuenta.');
+    if (pg.sec === 'gestionar') {
+      const m = it.nexusMentor, pend = ['pendiente', 'pending'].includes(it.status);
+      const est = it.status === 'aprobado' ? 'publicada.' : it.status === 'rechazado' ? 'rechazada.' : 'en revisión.';
+      const promo = it.destacadoHasta && new Date(it.destacadoHasta) > new Date();
+      return h1V3(esc(it.title || 'Tu publicación'), est)
+        + (m && (m.analisis || (m.mejoras || []).length) ? pNota(`Consejo de Nexa${m.puntuacion != null ? ` · ${String(Number(m.puntuacion).toFixed(1)).replace('.', ',')} de 10` : ''}. ${esc(String((m.mejoras || [])[0] || m.analisis || '').slice(0, 220))}`) : '')
+        + pFilas([
+          ...(pend ? [{ a: it.prioridadDesde ? 'mp-nada' : 'mp-prioridad', label: 'Revisión prioritaria', sub: it.prioridadDesde ? 'Activada: la revisamos primero' : 'Lurs · se devuelven si no se revisa en 24 h', path: P.spark, badge: it.prioridadDesde ? 'ACTIVA' : '' }] : []),
+          ...(it.status === 'aprobado' ? [{ a: 'mp-ir', data: ` data-k="promocionar" data-id="${esc(it._id)}"`, label: 'Promocionar', sub: promo ? `Promocionada hasta el ${fechaCorta(it.destacadoHasta)}` : 'Más gente la verá en Inicio y en Nexa', path: P.chart, badge: promo ? 'ACTIVA' : '' }] : []),
+          { a: 'mp-ir', data: ` data-k="editar" data-id="${esc(it._id)}"`, label: 'Editar', sub: 'Cambia texto, portada o enlace', path: P.edit },
+          ...(it.status === 'aprobado' ? [{ a: 'abrir', data: ` data-id="${esc(it._id)}"`, label: 'Ver ficha', sub: 'Así la ven los demás', path: P.grid }] : []),
+          { a: 'mp-eliminar', label: 'Eliminar', sub: 'No se puede deshacer', path: P.flag, color: '#F09A86' },
+        ]);
+    }
+    if (pg.sec === 'editar') {
+      const v = pg.v || {}, cats = [['Juego', 'Juego'], ['Mod', 'Mod'], ['Apps', 'App'], ['Software', 'Software'], ['Ajustes', 'Herramienta'], ['Optimizacion', 'Optimización']];
+      return h1V3('Editar', 'publicación.')
+        + (it.status === 'rechazado' ? pNota(`Rechazada${it.motivoRechazo ? ': ' + esc(String(it.motivoRechazo).slice(0, 160)) : ''}. Corrígela y guarda.`) : '')
+        + (it.category === 'Video' ? '' : pChips('mp-cat', cats, v.cat))
+        + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('mp-t', 'Título', '', v.t || '')}${it.category === 'Video' ? '' : campoF('mp-l', 'Enlace', 'https://…', v.l || '', 'url', 'off', 'Si cambias el enlace, vuelve a «En revisión»')}<div style="display:flex;flex-direction:column;gap:7px"><label for="mp-d" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Descripción</label><textarea id="mp-d" data-f="mp-d" rows="4" maxlength="1000" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(v.d || '')}</textarea><span style="font-size:12px;color:#8F887F">${(v.d || '').length} de 1.000</span></div></div>`)
+        + bloque(`<button type="button" data-a="mp-portada" style="${BTN};position:relative;overflow:hidden;width:100%;min-height:110px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.02);color:#E8E2D9;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);outline:1.5px dashed rgba(242,166,90,.35);outline-offset:-8px">${v.img ? `<img src="${esc(img(v.img, 'c_fill,g_auto,w_800,h_450,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55">` : ''}<span style="position:relative;font-size:14px;font-weight:500">Portada · toca para cambiarla</span></button>`)
+        + (pg.nexa ? pNota(pg.nexa) : '')
+        + botonesPub('Guardar cambios', 'mp-guardar', '✦ Revisar con Nexa', 'mp-nexa');
+    }
+    if (pg.sec === 'promocionar') {
+      const R = window.UGRank;
+      if (!R) return h1V3('Más gente', 'lo verá.') + pNota('No se pudo cargar la promoción. Vuelve a intentarlo.');
+      const f = pg.f, precio = n => R.precioPromo(f.dias, n);
+      return h1V3('Más gente', 'lo verá.') + leadV3('Nexa la mostrará con más fuerza en Inicio y en sus respuestas.')
+        + pSec('Duración') + pChips('mp-dias', R.PROMO_DIAS.map(d2 => [String(d2), `${d2} día${d2 > 1 ? 's' : ''}`]), String(f.dias))
+        + pSec('Inversión') + opcionesF(R.PROMO_NIVELES.map(x => ({ k: x.id, t: x.nombre, s: `Peso ${Math.round(x.peso * 100)} % de su posición${x.id === 'plus' ? ' · recomendado' : ''} · ${lurs(precio(x.id))} Lurs` })), f.nivel, 'mp-nivel')
+        + `<div id="v3-pago-promo" class="v3-pago"></div>`
+        + botonesPub(`Continuar · ${lurs(precio(f.nivel))} Lurs · ${f.dias} día${f.dias > 1 ? 's' : ''}`, 'mp-pagar');
+    }
+    return '';
+  }
+  async function misPubAccion(a, b) {
+    const pg = S.page;
+    if (a === 'mis-pub') return abrirMisPub('lista');
+    if (!pg || pg.tipo !== 'mis-pub') return;
+    const it = mpItem(pg);
+    if (a === 'mp-tab') { pg.tab = b.dataset.k; refrescar(); return; }
+    if (a === 'mp-ir') return abrirMisPub(b.dataset.k, b.dataset.id);
+    if (a === 'mp-cat') { pg.v = { ...pg.v, ...mpLeer(), cat: b.dataset.k }; refrescar(); return; }
+    if (a === 'mp-dias') { pg.f.dias = +b.dataset.k; refrescar(); return; }
+    if (a === 'mp-nivel') { pg.f.nivel = b.dataset.k; refrescar(); return; }
+    if (a === 'mp-portada') {
+      pg.v = { ...pg.v, ...mpLeer() };
+      try { const url = await g('pfImageUpload')?.({ aspect: 16 / 9, folder: 'portadas' }); if (url) { pg.v.img = url; refrescar(); } } catch (_) { toastV3('No se pudo subir la imagen'); }
+      return;
+    }
+    if (a === 'mp-nexa' && it) {
+      const v = { ...pg.v, ...mpLeer() }; pg.v = v; if (b) b.disabled = true;
+      const r = await jenviar('/items/precheck', 'POST', { title: v.t, link: v.l || it.link, description: v.d, image: v.img, category: v.cat, editId: it._id });
+      if (b) b.disabled = false;
+      pg.nexa = r.ok ? (r.d.listo ? 'Nexa revisó los cambios: todo en orden.' : `Nexa encontró ${r.d.problemas} cosa${r.d.problemas === 1 ? '' : 's'} por corregir: ${esc(((r.d.hechos || []).find(h => h.tipo === 'bad') || {}).texto || 'revisa el enlace y el texto')}`) : esc(r.d.error || 'No se pudo revisar ahora');
+      refrescar(); return;
+    }
+    if (a === 'mp-guardar' && it) {
+      const v = { ...pg.v, ...mpLeer() }; pg.v = v;
+      if (!(v.t || '').trim()) { toastV3('Escribe el título'); return; }
+      const cuerpo = { title: v.t.trim(), description: v.d || '', ...(it.category === 'Video' ? {} : { link: (v.l || '').trim(), category: v.cat }), ...(v.img ? { image: v.img } : {}) };
+      if (b) b.disabled = true; const r = await jenviar(`/items/${it._id}`, 'PUT', cuerpo); if (b) b.disabled = false;
+      if (!r.ok) { toastV3(r.d.error || 'No se pudieron guardar los cambios'); return; }
+      toastV3(it.link !== cuerpo.link && cuerpo.link !== undefined ? 'Cambios guardados. Vuelve a revisión' : 'Cambios guardados');
+      pg.datos = null; await mpCargar(pg); abrirMisPub('gestionar', it._id); return;
+    }
+    if (a === 'mp-prioridad' && it) {
+      if (typeof customConfirm === 'function' && !(await customConfirm({ title: 'Revisión prioritaria', msg: `¿Pagar con Lurs para que revisemos «${it.title}» primero? Si no se revisa en 24 horas, te devolvemos los Lurs.`, okText: 'Pagar con Lurs', okDanger: false }))) return;
+      const r = await jenviar(`/items/${it._id}/prioridad`, 'POST', { clave: claveIdem() });
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo activar'); return; }
+      toastV3('Revisión prioritaria activada'); window.dispatchEvent(new Event('ug:upcoins')); pg.datos = null; await mpCargar(pg); refrescar(); return;
+    }
+    if (a === 'mp-eliminar' && it) {
+      if (typeof customConfirm === 'function' && !(await customConfirm({ title: 'Eliminar publicación', msg: `¿Eliminar «${it.title}»? No se puede deshacer.`, okText: 'Eliminar', okDanger: true }))) return;
+      const r = await jenviar(`/items/${it._id}`, 'DELETE');
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo eliminar'); return; }
+      toastV3('Publicación eliminada'); pg.datos = null; await mpCargar(pg); abrirMisPub('lista'); return;
+    }
+    if (a === 'mp-pagar' && it) {
+      const R = window.UGRank, f = pg.f; if (!R) return;
+      const el = marco.querySelector('#v3-pago-promo'); if (!el) return;
+      if (b) b.hidden = true;
+      try { if (typeof ugPagosListo === 'function') await ugPagosListo(); await window.UGPagos.pagar(el, { producto: `impulso:${it._id}:${f.dias}:${f.nivel}`, alExito: () => setTimeout(async () => { toastV3('Promoción activada'); window.dispatchEvent(new Event('ug:upcoins')); pg.datos = null; await mpCargar(pg); abrirMisPub('gestionar', it._id); }, 600) }); }
+      catch (_) { if (b) b.hidden = false; toastV3('No se pudo cargar el pago'); }
+    }
+  }
+  const mpLeer = () => { const f = leerF(); return { ...(f['mp-t'] !== undefined ? { t: f['mp-t'] } : {}), ...(f['mp-l'] !== undefined ? { l: f['mp-l'] } : {}), ...(f['mp-d'] !== undefined ? { d: f['mp-d'] } : {}) }; };
   // ── Descubrir: Ayuda, Avisos en tu móvil e Instalar (diseño «ayuda», «avisos-movil», «instalar-app») ──
   async function abrirDesc(tipo) {
     if (tipo === 'avisos-movil' && !yo()) { g('ugPedirSesion')?.('activar los avisos'); return; }
@@ -1374,7 +1500,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       h += leadV3('Se reinician cada lunes. Los Lurs de misiones son de regalo y no se retiran.');
       if (!D2.activo || !(D2.misiones || []).length) return h + pNota('No hay misiones activas esta semana.');
       const ic = { comentar: P.chat, favorito: P.heart, seguir: P.user, directo: P.live, apoyar: P.coin, regalo: 'M4 11h16v9H4zM12 11v9M3 7.5h18V11H3zM12 7.5c-1-3-5-3-5-1s3 1 5 1zm0 0c1-3 5-3 5-1s-3 1-5 1z' };
-      return h + pFilas(D2.misiones.map(m => ({ a: m.completa && !m.reclamada ? 'mis-reclamar' : 'bz-noop', data: ` data-id="${esc(m.id)}"`, label: esc(m.titulo), sub: m.reclamada ? 'Reclamada' : `${m.completa ? 'Completada' : `${m.progreso} de ${m.objetivo}`} · ${[m.uc ? `${m.uc} Lurs` : '', m.insignia ? `Insignia ${esc(m.insignia.nombre)}` : ''].filter(Boolean).join(' + ')}`, path: ic[m.tipo] || P.star, badge: m.completa && !m.reclamada ? 'RECLAMAR' : '' })));
+      return h + pFilas(D2.misiones.map(m => ({ a: m.completa && !m.reclamada ? 'mis-reclamar' : 'bz-noop', data: ` data-id="${esc(m.id)}"`, label: (m.titulo), sub: m.reclamada ? 'Reclamada' : `${m.completa ? 'Completada' : `${m.progreso} de ${m.objetivo}`} · ${[m.uc ? `${m.uc} Lurs` : '', m.insignia ? `Insignia ${esc(m.insignia.nombre)}` : ''].filter(Boolean).join(' + ')}`, path: ic[m.tipo] || P.star, badge: m.completa && !m.reclamada ? 'RECLAMAR' : '' })));
     }
     if (pg.tipo === 'estilo') {
       const cfg = D2.cfg || {}, mio = D2.mio || {}, mios = new Set(mio.cosmeticos || []), est = mio.estilo || {};
@@ -1746,7 +1872,7 @@ ${titSec('Movimientos', MESES[new Date().getMonth()])}
     const T = S.tools || {}, t = T.totales, pubs = T.publicaciones || [];
     const k = (v, l, bl) => `<div style="padding:14px 0 14px 12px;display:flex;flex-direction:column;gap:5px;border-left:${bl}"><span style="font-size:20px;font-weight:600">${v}</span><span style="font-size:11px;line-height:1.3;color:#A39C93">${l}</span></div>`;
     const filas = [
-      { a: 'mi-perfil', label: 'Mis publicaciones', sub: 'Tu página pública con todo lo que subiste', path: P.grid },
+      { a: 'mis-pub', label: 'Mis publicaciones', sub: 'Gestiona, edita y promociona lo que subiste', path: P.grid },
       { a: 'pronto', data: ' data-x="Nexa Studio"', label: 'Nexa Studio', sub: 'Revisa enlace, portada y texto antes de enviar', path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF', badge: 'PRÓXIMAMENTE' },
       { a: 'href', data: ' data-u="./blog.html"', label: 'Mi blog', sub: 'Editor por bloques, temas y estadísticas', path: P.doc },
       { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Curso Python Professional', path: P.cap },
@@ -2090,6 +2216,8 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'cu-ok': case 'ce-ok': case 'ca-ok': case 'cc-enviar': case 'rp-detectar': case 'rp-usar': case 'rp-ok': cuentaAccion(b.dataset.a, b); break;
       case 'publicar': abrirPublicar(); break;
       case 'pub-cat': case 'pub-sig': case 'pub-atras': case 'pub-img': case 'pub-aloj': case 'pub-arc-quitar': case 'pub-plantilla': case 'pub-nexa-desc': case 'pub-nexa-rev': case 'pub-declara': case 'pub-enviar': pubAccion(b.dataset.a, b); break;
+      case 'mis-pub': case 'mp-tab': case 'mp-ir': case 'mp-cat': case 'mp-dias': case 'mp-nivel': case 'mp-portada': case 'mp-nexa': case 'mp-guardar': case 'mp-prioridad': case 'mp-eliminar': case 'mp-pagar': misPubAccion(b.dataset.a, b); break;
+      case 'mp-nada': break;
       case 'desc': case 'av-pref': case 'av-activar': case 'av-desactivar': case 'av-prueba': descAccion(b.dataset.a, b); break;
       case 'push': abrirDesc('avisos-movil'); break;
       case 'push-viejo': if (S.ajustes?.pushOn) { if (typeof ugnAbrirPanel === 'function') { ugnAbrirPanel(); setTimeout(() => typeof ugnAjustes === 'function' && ugnAjustes(true), 200); } } else if (typeof ugnSuscribir === 'function') Promise.resolve(ugnSuscribir(false)).then(ok => { toastV3(ok ? 'Avisos activados en este celular' : 'No se pudieron activar los avisos aquí'); cargarAjustes(); }); break;

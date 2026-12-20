@@ -117,6 +117,15 @@ function estatico(puerto) {
     }
     informe.push({ business: ws || r });
   } catch (e) { informe.push({ business: String(e).slice(0, 200) }); }
+  // Publicaciones propias de «estudiante» para Mis publicaciones (base local; quedan en revisión)
+  try {
+    const H = { 'Content-Type': 'application/json', Authorization: `Bearer ${S.tokens.estudiante}` }, res = [];
+    for (const [t, c2] of [['Ceniza Roja', 'Juego'], ['Forja', 'Mod']]) {
+      const r = await fetch(S.url + '/items/add', { method: 'POST', headers: H, body: JSON.stringify({ title: t, description: 'Publicación de prueba para las capturas del diseño v3, con una descripción suficientemente larga.', link: 'https://www.mediafire.com/file/abc123/' + t.replace(/ /g, '_') + '.zip', image: 'https://res.cloudinary.com/demo/image/upload/sample.jpg', category: c2 }) });
+      res.push(t + ':' + r.status);
+    }
+    informe.push({ misPublicaciones: res });
+  } catch (e) { informe.push({ misPublicaciones: String(e).slice(0, 200) }); }
   // Un chat de prueba entre «estudiante» y «anual» (base local)
   try {
     const seg = (t, a, b) => fetch(`${S.url}/usuarios/toggle-seguir/${a}/${b}`, { method: 'PUT', headers: { Authorization: `Bearer ${t}` } });
@@ -195,6 +204,9 @@ function estatico(puerto) {
   await par('79-video-con-sesion', { ctx: inv, q: 'inicio=video' }, { ctx: yo, accion: ir('video'), ms: 3500 });
   await par('80-ayuda', { ctx: inv, q: 'inicio=page&pagina=ayuda' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1800); await p.locator('#v3app [data-a="desc"][data-k="ayuda"]').first().click().catch(() => {}); }, ms: 1800 });
   await par('81-avisos-movil', { ctx: inv, q: 'inicio=page&pagina=avisos-movil' }, { ctx: yo, accion: async p => { await ir('settings')(p); await espera(1800); await p.locator('#v3app [data-a="push"]').first().click().catch(() => {}); }, ms: 2200 });
+  await par('82-mis-publicaciones', { ctx: inv, q: 'inicio=page&pagina=mis-publicaciones' }, { ctx: yo, accion: async p => { await ir('tools')(p); await espera(1800); await p.locator('#v3app [data-a="mis-pub"]').first().click().catch(() => {}); }, ms: 2500 });
+  await par('83-gestionar-publicacion', { ctx: inv, q: 'inicio=page&pagina=gestionar-publicacion' }, { ctx: yo, accion: async p => { await ir('tools')(p); await espera(1800); await p.locator('#v3app [data-a="mis-pub"]').first().click().catch(() => {}); await espera(2500); await p.locator('#v3app [data-a="mp-ir"]').first().click().catch(() => {}); }, ms: 2000 });
+  await par('84-editar-publicacion', { ctx: inv, q: 'inicio=page&pagina=editar-publicacion' }, { ctx: yo, accion: async p => { await ir('tools')(p); await espera(1800); await p.locator('#v3app [data-a="mis-pub"]').first().click().catch(() => {}); await espera(2500); await p.locator('#v3app [data-a="mp-ir"]').first().click().catch(() => {}); await espera(1800); await p.locator('#v3app [data-a="mp-ir"][data-k="editar"]').first().click().catch(() => {}); }, ms: 2000 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 
