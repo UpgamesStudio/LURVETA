@@ -40,10 +40,10 @@ async function abrir(b, web, vp, o = {}) {
   await ctx.route('**/*', r => {
     const q = r.request(), u = q.url(), U = new URL(u), ruta = U.pathname, propio = U.origin === web.url;
     const local = propio && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
-    const api = u.startsWith(API) ? u.slice(API.length) : local ? u.slice(web.url.length) : null;
-    if (/unpkg\.com\/ionicons@[^/]+\/dist\/ionicons\/svg\/[\w-]+\.svg/.test(u)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });
-    if (api === null && (propio || /unpkg\.com\/ionicons/.test(u))) return r.continue();
-    if (/res\.cloudinary\.com/.test(u)) return r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') });
+    const api = U.origin === API ? u.slice(API.length) : local ? u.slice(web.url.length) : null;
+    if (U.hostname === 'unpkg.com' && /^\/ionicons@[^/]+\/dist\/ionicons\/svg\/[\w-]+\.svg$/.test(ruta)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });
+    if (api === null && (propio || (U.hostname === 'unpkg.com' && ruta.startsWith('/ionicons')))) return r.continue();
+    if (U.hostname === 'res.cloudinary.com') return r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') });
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS' };
     const json = (body, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: cors });
     if (api === null) return r.abort();
