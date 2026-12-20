@@ -359,6 +359,7 @@ ${tend.length ? `<div class="v3-rise" style="margin-top:36px;display:flex;justif
       { a: 'pg', data: ' data-p="comentarios"', label: 'Comentarios', sub: 'Lo que dice la comunidad', path: P.chat },
       ...(esVideo ? [] : [{ a: 'compat', label: '¿Funciona en mi celular?', sub: 'Pregúntale a Nexa por tu equipo', path: P.device }]),
       ...(propio ? [] : [{ a: 'apoyar', label: 'Apoyar al creador', sub: 'Con Lurs · el 90 % llega al creador', path: P.heart }]),
+      ...(propio ? [{ a: 'mp-gestionar', data: ` data-id="${esc(it._id)}"`, label: 'Editar o eliminar', sub: 'Gestiona tu publicación', path: P.edit }] : []),
       ...(propio ? [{ a: 'coleccion', label: 'Añadir a una colección', sub: 'Agrúpala con tus otras publicaciones', path: P.plus }] : []),
       ...(esVideo ? [] : [{ a: 'caido', label: 'El enlace no funciona', sub: 'Avísale al equipo', path: P.link }]),
       { a: 'reportar', label: 'Reportar', sub: 'Contenido que no cumple las reglas', path: P.flag, color: '#F09A86', ic: '#F09A86' },
@@ -2436,6 +2437,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'cu-ok': case 'ce-ok': case 'ca-ok': case 'cc-enviar': case 'rp-detectar': case 'rp-usar': case 'rp-ok': cuentaAccion(b.dataset.a, b); break;
       case 'publicar': abrirPublicar(); break;
       case 'pub-cat': case 'pub-sig': case 'pub-atras': case 'pub-img': case 'pub-aloj': case 'pub-arc-quitar': case 'pub-plantilla': case 'pub-nexa-desc': case 'pub-nexa-rev': case 'pub-declara': case 'pub-enviar': pubAccion(b.dataset.a, b); break;
+      case 'mp-gestionar': abrirMisPub('gestionar', b.dataset.id); break;
       case 'mis-pub': case 'mp-tab': case 'mp-ir': case 'mp-cat': case 'mp-dias': case 'mp-nivel': case 'mp-portada': case 'mp-nexa': case 'mp-guardar': case 'mp-prioridad': case 'mp-eliminar': case 'mp-pagar': misPubAccion(b.dataset.a, b); break;
       case 'mp-nada': break;
       case 'pa-motivo': case 'pa-monto': case 'pa-res': case 'pa-app': case 'pa-reportar': case 'pa-intentar': case 'pa-apoyar': case 'pa-compat': pubAccAccion(b.dataset.a, b); break;

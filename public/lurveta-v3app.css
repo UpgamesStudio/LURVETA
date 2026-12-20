@@ -90,3 +90,15 @@ html.lv3app #v3app :is(input,textarea,select):is(:focus,:focus-visible) { outlin
 .v3-pago[data-m="tarjeta"] .ugp-or + .ugp-msg,.v3-pago[data-m="tarjeta"] [data-ugp="paypal"]{display:none!important}
 .v3-pago[data-m="paypal"] .ugp-card,.v3-pago[data-m="paypal"] .ugp-safe{display:none!important}
 .v3-pago[data-m="paypal"] [data-ugp="paypal"]{padding:14px;border-radius:20px;background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
+
+/* Confirmaciones (Eliminar, Comprar…) con la forma de la v3: sin emoji, título serif, botones del diseño */
+html.lv3app #custom-confirm { background: rgba(5,5,6,.72) !important; }
+html.lv3app #custom-confirm .cc-box { background: #0F0E13 !important; border: 0 !important; border-radius: 26px !important; padding: 26px 22px 20px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), 0 40px 90px -30px rgba(0,0,0,.95) !important; text-align: left !important; }
+html.lv3app #custom-confirm .cc-icon { display: none !important; }
+html.lv3app #custom-confirm .cc-title { font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important; font-size: 30px !important; line-height: 1 !important; color: #F4F1EC !important; text-align: left !important; }
+html.lv3app #custom-confirm .cc-msg { margin-top: 10px !important; font-family: 'Inter Tight', system-ui, sans-serif !important; font-size: 14px !important; line-height: 1.5 !important; color: #A39C93 !important; text-align: left !important; }
+html.lv3app #custom-confirm .cc-btns { margin-top: 20px !important; }
+html.lv3app #custom-confirm .cc-btn { height: 48px !important; border-radius: 16px !important; font-family: 'Inter Tight', system-ui, sans-serif !important; font-size: 14.5px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html.lv3app #custom-confirm .cc-btn.cancel { background: rgba(255,255,255,.06) !important; color: #F4F1EC !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; }
+html.lv3app #custom-confirm .cc-btn.confirm { background: #F2A65A !important; color: #0B0A0C !important; }
+html.lv3app #custom-confirm .cc-btn.confirm.danger { background: rgba(240,154,134,.14) !important; color: #F09A86 !important; box-shadow: inset 0 0 0 1px rgba(240,154,134,.4) !important; }
