@@ -94,7 +94,20 @@ function estatico(puerto) {
       informe.push({ nombre, ref: a.errores, app: b.errores, info: b.info });
     } catch (e) { informe.push({ nombre, error: String(e).slice(0, 300) }); }
   }
-  const inv = await contexto(), yo = await contexto(S.tokens.estudiante, 'estudiante');
+  // Espacio Business de prueba (cuenta «mensual»): solo en la base local en memoria
+  try {
+    const T = S.tokens.mensual, H = { 'Content-Type': 'application/json', Authorization: `Bearer ${T}` };
+    const me = await (await fetch(S.url + '/business/me', { headers: H })).json();
+    const r = await (await fetch(S.url + '/business/me/experience', { method: 'PATCH', headers: H, body: JSON.stringify({ modo: 'business', nombre: 'Estudio de prueba', actividad: '', rev: me.rev }) })).json();
+    const ws = (r.workspace || {}).id;
+    if (ws) {
+      const W = x => `${S.url}/business/ws/${encodeURIComponent(ws)}${x}`;
+      for (const n of ['Ceniza Roja', 'Forja']) await fetch(W('/proyectos'), { method: 'POST', headers: H, body: JSON.stringify({ nombre: n, descripcion: '', recursos: [] }) });
+      await fetch(W('/miembros'), { method: 'POST', headers: H, body: JSON.stringify({ usuario: 'anual', rol: 'colaborador' }) });
+    }
+    informe.push({ business: ws || r });
+  } catch (e) { informe.push({ business: String(e).slice(0, 200) }); }
+  const inv = await contexto(), yo = await contexto(S.tokens.estudiante, 'estudiante'), biz = await contexto(S.tokens.mensual, 'mensual');
   const ir = (s, o) => p => p.evaluate(([s, o]) => window.LurvetaV3 && window.LurvetaV3.ir(s, o || {}), [s, o]);
   const tapPrimera = async p => { await ir('explore')(p); await espera(1500); const l = p.locator('#v3-catalogo [data-a="abrir"]').first(); if (await l.count()) await l.tap().catch(() => {}); };
 
@@ -147,6 +160,9 @@ function estatico(puerto) {
   await par('54-editar-perfil', { ctx: inv, q: 'inicio=page&pagina=editar-perfil' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1500); await p.locator('#v3app [data-a="mi-perfil"]').first().click().catch(() => {}); await espera(2500); await p.locator('#v3app [data-a="editar-perfil"]').first().click().catch(() => {}); }, ms: 3000 });
   await par('55-seguidores', { ctx: inv, q: 'inicio=page&pagina=seguidores' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1500); await p.locator('#v3app [data-a="mi-perfil"]').first().click().catch(() => {}); await espera(2500); await p.locator('#v3app [data-a="seguidores"]').first().click().catch(() => {}); }, ms: 3000 });
   await par('56-subir-video', { ctx: inv, q: 'inicio=page&pagina=publicar-video' }, { ctx: yo, accion: async p => { await ir('video')(p); await espera(2000); await p.locator('#v3app [data-a="subir-video"]').first().click().catch(() => {}); }, ms: 2000 });
+  const bz = k => async p => { await ir('business')(p); await espera(2500); await p.locator(`#v3app [data-a="bz"][data-k="${k}"]`).first().click().catch(() => {}); };
+  for (const [n, k, ref] of [['57', 'servicios', 'business-servicios'], ['58', 'proyectos', 'business-proyectos'], ['59', 'archivos', 'business-archivos'], ['60', 'equipo', 'business-equipo'], ['61', 'analitica', 'business-analitica'], ['62', 'planes', 'business-planes'], ['63', 'historial', 'business-historial']])
+    await par(`${n}-business-${k}`, { ctx: inv, q: 'inicio=page&pagina=' + ref }, { ctx: biz, accion: bz(k), ms: 3000 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 
