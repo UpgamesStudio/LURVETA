@@ -473,6 +473,8 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (pg.tipo === 'editar-perfil') cuerpo = editarPerfilPagina(pg);
     if (pg.tipo === 'publicar-video') cuerpo = subirVideoPagina(pg);
     if (pg.tipo === 'bz') cuerpo = bzPagina(pg);
+    if (['cambiar-usuario', 'cambiar-correo', 'cambiar-contrasena', 'recuperar-publicaciones'].includes(pg.tipo)) cuerpo = cuentaPagina(pg);
+    if (['mi-premium', 'planes', 'rendimiento', 'referidos', 'misiones', 'estilo', 'regalar-premium', 'nexa-mensajes'].includes(pg.tipo)) cuerpo = eco2Pagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
       const ICN = { mensajes: P.chat, social: P.user, publicaciones: P.up, anuncios: P.bell };
@@ -896,7 +898,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (D2.error) return h1 + chips + pNota('No se pudo cargar tu perfil. Inténtalo de nuevo.');
     const v = pg.v || {};
     const slot = (a, label, sub, url, alto) => `<button type="button" data-a="${a}" style="${BTN};position:relative;overflow:hidden;width:100%;min-height:${alto || 110}px;padding:18px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.02);color:#E8E2D9;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);outline:1.5px dashed rgba(242,166,90,.35);outline-offset:-8px">${url ? `<img src="${esc(url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5">` : ''}<span style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg><span style="font-size:14px;font-weight:500">${url ? 'Cambiar ' + label.toLowerCase() : label}</span><span style="font-size:12px;color:#8E8880">${sub}</span></span></button>`;
-    if (pg.tab === 'estilo') return h1 + chips + pFilas([{ a: 'ugx', data: ' data-x="tienda"', label: 'Estilo', sub: 'Marcos, color del nombre, fondos e insignias', path: P.star }]) + pNota('Lo que elijas se ve en tu perfil, tus comentarios y los lives.');
+    if (pg.tab === 'estilo') return h1 + chips + pFilas([{ a: 'eco2', data: ' data-k="estilo"', label: 'Estilo', sub: 'Marcos, color del nombre, fondos e insignias', path: P.star }]) + pNota('Lo que elijas se ve en tu perfil, tus comentarios y los lives.');
     if (pg.tab === 'cuenta') return h1 + chips + pFilas([{ a: 'pf', data: ' data-k="nombre"', label: 'Nombre de usuario', sub: '@' + esc(yo()), path: P.user }, { a: 'pf', data: ' data-k="email"', label: 'Correo', sub: 'Cambiar tu correo', path: P.doc }, { a: 'pf', data: ' data-k="pass"', label: 'Contraseña', sub: 'Cambiar tu contraseña', path: P.gear }]);
     return h1 + chips
       + bloque(`<div style="display:flex;flex-direction:column;gap:18px">${slot('ep-avatar', 'Foto de perfil', 'Subir foto', D2.avatar ? img(D2.avatar, 'c_fill,g_face,w_300,h_300,q_auto,f_auto') : '')}${slot('ep-banner', 'Portada', '3:1 · 1500 × 500', D2.banner ? img(D2.banner, 'c_fill,g_auto,w_900,h_300,q_auto,f_auto') : '')}</div>`)
@@ -1212,6 +1214,253 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     }
   }
 
+  // ── Resto de la economía (diseño «mi-premium», «planes», «rendimiento», «referidos», «misiones», «estilo», «regalar-premium», «nexa-mensajes») ──
+  const claveIdem = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const cambiaSw = (on, a, k) => `<button type="button" role="switch" aria-checked="${on}" data-a="${a}"${k ? ` data-k="${k}"` : ''} style="${BTN};position:relative;flex:none;width:52px;height:32px;border-radius:16px;padding:0;background:${on ? A : 'rgba(255,255,255,.12)'};transition:background .35s ease"><span style="position:absolute;top:4px;left:${on ? '24px' : '4px'};width:24px;height:24px;border-radius:50%;background:#F4F1EC;box-shadow:0 4px 10px rgba(0,0,0,.5);transition:left .35s cubic-bezier(.2,.8,.2,1)"></span></button>`;
+  const opcionesGrid = (ops, sel, a, cols) => bloque(`<div style="display:grid;grid-template-columns:repeat(${cols || 1},minmax(0,1fr));gap:10px">${ops.map(o => { const on = o.k === sel; return `<button type="button" data-a="${a}" data-k="${esc(o.k)}" aria-pressed="${on}" class="v3-press"${o.off ? ' disabled' : ''} style="${BTN};display:flex;align-items:flex-start;gap:12px;width:100%;min-height:58px;padding:14px;border-radius:18px;text-align:left;color:#F4F1EC;opacity:${o.off ? '.5' : '1'};background:${on ? 'rgba(242,166,90,.1)' : '#0F0E13'};box-shadow:${on ? 'inset 0 0 0 1.5px ' + A : 'inset 0 0 0 1px rgba(255,255,255,.08)'}"><span style="flex:none;margin-top:2px;width:18px;height:18px;border-radius:50%;background:${on ? A : 'transparent'};box-shadow:${on ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,.3)'}"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font-size:15px;font-weight:600">${o.t}</span>${o.tag ? `<span style="padding:3px 7px;border-radius:999px;background:${A};color:#0B0A0C;font-size:8.5px;font-weight:700;letter-spacing:.08em">${o.tag}</span>` : ''}</span>${o.s ? `<span style="font-size:12px;line-height:1.4;color:#A39C93">${o.s}</span>` : ''}${o.p ? `<span style="font-size:13.5px;font-weight:600;color:${A}">${o.p}</span>` : ''}</span></button>`; }).join('')}</div>`);
+  const checkV3 = l => bloque(`<div style="display:flex;flex-direction:column;gap:2px">${l.map(([t, ok]) => `<div style="display:flex;align-items:center;gap:12px;min-height:44px"><span style="flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${ok ? A : 'transparent'};box-shadow:${ok ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,.25)'};color:#0B0A0C;font-size:12px;font-weight:700">${ok ? '✓' : ''}</span><span style="font-size:14px;line-height:1.4;color:${ok ? '#F4F1EC' : '#A39C93'}">${t}</span></div>`).join('')}</div>`);
+  const statsV3 = l => bloque(`<div style="display:grid;grid-template-columns:repeat(${l.length},minmax(0,1fr));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)">${l.map(([v, k]) => `<div style="padding:12px 0;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:600">${v}</span><span style="font-size:10.5px;color:#A39C93">${k}</span></div>`).join('')}</div>`);
+  const tablaV3 = (cab, filas2, cols) => bloque(`<div style="border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)"><div style="display:grid;grid-template-columns:${cols};gap:8px;padding:11px 14px;background:#121116;font-size:11px;color:#A39C93">${cab.map((c, i) => `<span${i ? ' style="text-align:right"' : ''}>${c}</span>`).join('')}</div>${filas2.map(f => `<div style="display:grid;grid-template-columns:${cols};gap:8px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;line-height:1.35">${f.map((c, i) => `<span${i ? ' style="text-align:right"' : ''}>${c}</span>`).join('')}</div>`).join('')}</div>`);
+  const leadV3 = t => `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${t}</p>`;
+  const precioPlan = p2 => `US$${String(p2.usd).replace('.', ',')} · ${lurs(p2.monedas)} Lurs`;
+
+  async function abrirEco2(tipo) {
+    if (!yo()) { g('ugPedirSesion')?.('usar tu economía'); return; }
+    const prev = S.page && S.page.tipo === tipo ? S.page : null;
+    S.page = { tipo, titulo: { 'mi-premium': 'MI PLAN', planes: 'PLANES', rendimiento: 'CREADOR', referidos: 'REFERIDOS', misiones: 'MISIONES', estilo: 'ESTILO', 'regalar-premium': 'REGALAR', 'nexa-mensajes': 'NEXA' }[tipo], datos: null, v: {}, f: prev ? prev.f : {}, paso: 0 };
+    if (prev) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: tipo });
+    await eco2Cargar(S.page);
+    if (S.page && S.page.tipo === tipo) pintar({ sinAnim: true, mantener: true });
+  }
+  async function eco2Cargar(pg) {
+    const f = pg.f || {};
+    if (pg.tipo === 'mi-premium') { const [m, c] = await Promise.all([jget('/tienda/mi-plan', 9000), jget('/nexus/cuota', 9000)]); pg.datos = m.ok ? { ...m.d, cuota: c.ok ? c.d : null } : { error: 'No se pudo cargar tu plan' }; return; }
+    if (pg.tipo === 'planes' || pg.tipo === 'regalar-premium') { const [c, sal] = await Promise.all([jget('/tienda/catalogo', 9000), jget('/monedas/saldo', 9000)]); pg.datos = c.ok ? { planes: (c.d.planes || []).filter(x => x.usd), beneficios: c.d.beneficios || null, nexa: c.d.nexaPremium || null, est: sal.ok ? sal.d : null } : { error: 'No se pudo cargar la tienda' }; if (pg.datos.planes && !f.plan) { const r2 = pg.datos.planes.find(x => x.dias === 30) || pg.datos.planes[0]; pg.f = { ...f, plan: r2 && r2.id }; } return; }
+    if (pg.tipo === 'rendimiento') { const [st, pf] = await Promise.all([jget(`/economia/mis-estadisticas?dias=${f.dias || 30}`, 10000), jget(`/usuarios/perfil-publico/${encodeURIComponent(yo())}`, 9000)]); pg.datos = st.ok ? { ...st.d, seguidores: pf.ok ? pf.d.usuario?.seguidores || 0 : 0 } : { error: 'No se pudieron cargar tus estadísticas' }; return; }
+    if (pg.tipo === 'referidos') { const r = await jget('/referidos/mio', 9000); pg.datos = r.ok ? r.d : { error: 'No se pudo cargar' }; return; }
+    if (pg.tipo === 'misiones') { const r = await jget('/misiones', 9000); pg.datos = r.ok ? r.d : { error: r.d.error || 'No se pudieron cargar' }; return; }
+    if (pg.tipo === 'estilo') { const [c, m] = await Promise.all([jget('/extras/catalogo', 9000), jget('/extras/mio', 9000)]); pg.datos = c.ok && m.ok ? { cfg: c.d, mio: m.d } : { error: 'No se pudo cargar tu estilo' }; return; }
+    if (pg.tipo === 'nexa-mensajes') { const r = await jget('/nexus/cuota', 9000); pg.datos = r.ok ? r.d : { error: 'No se pudo cargar' }; return; }
+  }
+  function eco2Pagina(pg) {
+    const D2 = pg.datos, f = pg.f || {};
+    const cab = { 'mi-premium': ['Premium', 'activo.'], planes: ['Elige tu', 'plan.'], rendimiento: ['Tu', 'rendimiento.'], referidos: ['Invita y', 'ganan los dos.'], misiones: ['Misiones de', 'la semana.'], estilo: ['Estilo del', 'perfil.'], 'regalar-premium': ['Regala', 'Premium.'], 'nexa-mensajes': ['Mensajes', 'de Nexa.'] }[pg.tipo];
+    let h = h1V3(cab[0], cab[1]);
+    if (!D2) return h + pNota('Cargando…');
+    if (D2.error) return h + pNota(esc(D2.error));
+    if (pg.tipo === 'mi-premium') {
+      const pl = D2.plan;
+      if (!pl) return h1V3('Sin', 'Premium.') + leadV3(D2.vencido ? `Tu ${esc(D2.vencido.nombre)} venció el ${fechaCorta(D2.vencido.hasta)}.` : 'Ahora usas Lurveta gratis.') + botonesPub('Ver planes', 'eco2-planes');
+      const c = D2.cuota || {}, lim = (c.premiumLimites || [])[0];
+      h += leadV3(`Vence el ${fechaCorta(pl.hasta)} · ${pl.diasRestantes === 1 ? 'queda 1 día' : `quedan ${pl.diasRestantes} días`}`);
+      return h + kpisV3([['Mensajes Nexa', lim ? `${lim.usados ?? (lim.limite - lim.quedan)} / ${lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
+        + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;font-size:15px">Avisarme 2 días antes de que venza</span>${cambiaSw(!!D2.recordatorio, 'mp-rec')}</div>`)
+        + botonesPub('Renovar', 'eco2-planes', 'Cambiar de plan', 'eco2-planes');
+    }
+    if (pg.tipo === 'planes') {
+      h += leadV3('Todos son prepago: no hay cobros automáticos. Renovar suma días.');
+      const sel = D2.planes.find(x => x.id === f.plan);
+      const L3 = ['Elegir', 'Pagar', 'Listo'];
+      if (pg.paso === 2) return h1V3('¡Plan', 'activo!') + pasos3(2, L3) + bloque(`<div style="padding:34px 22px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><span style="${SERIF};font-size:30px;line-height:1">${esc(sel ? sel.nombre : 'Premium')} activado</span><span style="font-size:14px;color:#A39C93">El comprobante queda en Movimientos.</span><button type="button" class="v3-press" data-a="ir" data-s="economy" style="${BTN};margin-top:6px;height:46px;padding:0 20px;border-radius:23px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">¡Genial!</button></div>`);
+      if (pg.paso === 1) return h1V3('Elige cómo', 'pagar.') + pasos3(1, L3) + bloque(`<div id="v3-pago-plan" class="v3-pago" data-m="tarjeta"></div>`) + pNota('Pago único · sin renovación automática · retracto en 5 días hábiles si no lo usaste.') + bloque(`<button type="button" class="v3-press" data-a="pl-atras" style="${BTN};width:100%;height:50px;border-radius:18px;background:transparent;color:#F4F1EC;font-size:14.5px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Cambiar de plan</button>`);
+      const sub = p2 => [p2.academy ? 'Incluye Academy' : 'sin Academy', p2.gb ? `${p2.gb} GB` : '', p2.monedasRegalo ? `+${lurs(p2.monedasRegalo)} Lurs pagando con dinero` : ''].filter(Boolean).join(' · ');
+      return h + pasos3(0, L3)
+        + opcionesGrid(D2.planes.map(p2 => ({ k: p2.id, t: esc(p2.nombre), s: sub(p2), p: precioPlan(p2), tag: p2.dias === 30 && !p2.avanzado ? 'RECOMENDADO' : '' })), f.plan, 'pl-sel')
+        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', '10 al día', D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta'], ['Insignia en directos', '—', '⭐']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
+        + pNota('Pagar con Lurs no da regalo. Tienes 5 días hábiles para retractarte si no lo usaste.')
+        + botonesPub('Continuar al pago', 'pl-pagar');
+    }
+    if (pg.tipo === 'rendimiento') {
+      const t = D2.totales || {}, pubs = D2.publicaciones || [], generan = pubs.filter(x => x.gananciaUsd > 0).length;
+      const serie = D2.serie || [], vals = serie.map(x => typeof x === 'number' ? x : (x.d || x.descargas || 0)), max = Math.max(1, ...vals);
+      const etq = serie.map((x, i) => typeof x === 'object' && x.dia ? x.dia : (D2.desde ? fechaCorta(new Date(new Date(D2.desde).getTime() + i * 864e5)) : String(i + 1)));
+      const pasos = vals.length > 7 ? vals.map((v, i) => [i, v]).filter(([i]) => i % Math.ceil(vals.length / 7) === 0).slice(-7) : vals.map((v, i) => [i, v]);
+      const desc = t.descargas || 0;
+      return h + pChips('rd-dias', [['7', '7D'], ['30', '30D'], ['90', '90D']], String(D2.dias || 30))
+        + kpisV3([['Descargas efectivas', nfmt(desc), '', 1], ['Ganado', `${lurs(Math.round((t.gananciaUsd || 0) / 0.02))} Lurs`, 'ventas y apoyos'], ['Publicaciones', nfmt(pubs.length), `${generan} que generan`], ['Seguidores', nfmt(D2.seguidores || 0), '']])
+        + pSec('Descargas por día') + (desc ? pBarras(pasos.map(([i, v]) => [esc(etq[i] || ''), nfmt(v), Math.round(v / max * 100)])) : pNota('Sin descargas en este periodo.'))
+        + pSec('Hitos') + checkV3([['Primer Lur ganado', (t.gananciaUsd || 0) > 0], ['100 descargas', desc >= 100], ['1.000 descargas', desc >= 1000], ['5.000 descargas', desc >= 5000], ['10 publicaciones que generan', generan >= 10]])
+        + pNota('Las cifras son de los últimos ' + (D2.dias || 30) + ' días.');
+    }
+    if (pg.tipo === 'referidos') {
+      if (!D2.activo) return h + pNota('Los referidos no están activos ahora.');
+      const link = `https://lurveta.com/?ref=${encodeURIComponent(D2.codigo)}`, rc = D2.recompensa || {};
+      return h + leadV3(`Tú recibes ${rc.invitador} Lurs y tu amigo ${rc.invitado} cuando verifique su correo. Hasta ${D2.topeMes} al mes.`)
+        + bloque(`<div style="display:flex;flex-direction:column;gap:7px"><label for="rf-link" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Tu enlace</label><input id="rf-link" readonly value="${esc(link)}" style="height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></div>`)
+        + botonesPub('Copiar enlace', 'rf-copiar', 'Compartir por WhatsApp', 'rf-wa')
+        + statsV3([[nfmt(D2.total || 0), 'Invitados'], [nfmt(D2.pagados || 0), 'Verificados'], [nfmt(D2.ganadoUC || 0), 'Lurs ganados']])
+        + pNota('Son Lurs de regalo: se usan en Lurveta y no se retiran. Cuentas falsas o la misma red anulan las recompensas.');
+    }
+    if (pg.tipo === 'misiones') {
+      h += leadV3('Se reinician cada lunes. Los Lurs de misiones son de regalo y no se retiran.');
+      if (!D2.activo || !(D2.misiones || []).length) return h + pNota('No hay misiones activas esta semana.');
+      const ic = { comentar: P.chat, favorito: P.heart, seguir: P.user, directo: P.live, apoyar: P.coin, regalo: 'M4 11h16v9H4zM12 11v9M3 7.5h18V11H3zM12 7.5c-1-3-5-3-5-1s3 1 5 1zm0 0c1-3 5-3 5-1s-3 1-5 1z' };
+      return h + pFilas(D2.misiones.map(m => ({ a: m.completa && !m.reclamada ? 'mis-reclamar' : 'bz-noop', data: ` data-id="${esc(m.id)}"`, label: esc(m.titulo), sub: m.reclamada ? 'Reclamada' : `${m.completa ? 'Completada' : `${m.progreso} de ${m.objetivo}`} · ${[m.uc ? `${m.uc} Lurs` : '', m.insignia ? `Insignia ${esc(m.insignia.nombre)}` : ''].filter(Boolean).join(' + ')}`, path: ic[m.tipo] || P.star, badge: m.completa && !m.reclamada ? 'RECLAMAR' : '' })));
+    }
+    if (pg.tipo === 'estilo') {
+      const cfg = D2.cfg || {}, mio = D2.mio || {}, mios = new Set(mio.cosmeticos || []), est = mio.estilo || {};
+      const TT = [['marco', 'Marcos'], ['color', 'Color del nombre'], ['fondo', 'Fondos'], ['insignia', 'Insignias']].concat((cfg.packs || []).length ? [['pack', 'Packs']] : []);
+      const tab = f.tab || 'marco';
+      const eq = c => c.tipo === 'insignia' ? (est.insignias || []).includes(c.id) : est[c.tipo] === c.id;
+      const req = c => !!c.req && ((c.req.verificado || 0) > ((mio.nivel || {}).verificado || 0) || (c.req.seguidores || 0) > ((mio.nivel || {}).seguidores || 0));
+      const ops = tab === 'pack'
+        ? (cfg.packs || []).map(p2 => { const arts = p2.items.map(id => (cfg.cosmeticos || []).find(c => c.id === id)).filter(Boolean), faltan = arts.filter(a => !mios.has(a.id)), lleno = faltan.reduce((t2, a) => t2 + a.precio, 0), precio = Math.max(1, Math.round(lleno * (1 - ((cfg.precios || {}).packDescuento || 0) / 100)));
+            return { k: 'pack:' + p2.id, t: esc(p2.nombre), s: `Pack completo${(cfg.precios || {}).packDescuento ? ` · ${cfg.precios.packDescuento} % menos` : ''}`, p: faltan.length ? `${lurs(precio)} Lurs` : 'Tuyo', precio, tuyo: !faltan.length }; })
+        : (cfg.cosmeticos || []).filter(c => c.tipo === tab && (!c.soloMision || mios.has(c.id))).map(c => ({ k: c.id, t: esc(c.nombre), s: c.tipo === 'marco' ? 'Marco' : c.tipo === 'color' ? 'Color del nombre' : c.tipo === 'fondo' ? 'Fondo' : 'Insignia', p: mios.has(c.id) ? 'Tuyo' : `${lurs(c.precio)} Lurs`, tag: eq(c) ? 'EN USO' : '', off: !mios.has(c.id) && req(c), precio: c.precio, tuyo: mios.has(c.id), c }));
+      const sel = ops.find(o => o.k === f.sel) || null;
+      const btn = !sel ? '' : sel.tuyo ? (sel.c ? botonesPub(eq(sel.c) ? `Quitar ${sel.t}` : `Usar ${sel.t}`, 'es-usar') : '') : botonesPub(`Comprar ${sel.t} · ${lurs(sel.precio)} Lurs`, 'es-comprar');
+      return h + pChips('es-tab', TT, tab) + (ops.length ? opcionesGrid(ops, f.sel, 'es-sel', 2) : pNota('No hay artículos en esta categoría.')) + btn
+        + pNota(`Tu saldo: ${lurs((mio.upcoins || {}).total || 0)} Lurs. Lo que compras se queda en tu cuenta para siempre.`);
+    }
+    if (pg.tipo === 'regalar-premium') {
+      const pls = D2.planes.filter(x => x.monedas);
+      return h + bloque(campoF('rg-u', 'Para', '@usuario', (pg.v || {})['rg-u'] || ''))
+        + opcionesGrid(pls.map(p2 => ({ k: p2.id, t: esc(p2.nombre.replace(/^Premium\s*·?\s*/i, '')), p: `${lurs(p2.monedas)} Lurs`, tag: p2.academy ? 'CON ACADEMY' : '' })), f.plan, 'rg-sel', 2)
+        + botonesPub(`Regalar con ${lurs((pls.find(x => x.id === f.plan) || {}).monedas || 0)} Lurs`, 'rg-regalar')
+        + pNota('Se paga con tus Lurs y la otra persona recibe Premium al instante. Si ya tenía Premium, se le suman los días.');
+    }
+    if (pg.tipo === 'nexa-mensajes') {
+      const L = D2.lurs || {};
+      return h + kpisV3([['Gratis', String(D2.gratisDia || 10), 'mensajes al día'], ['Premium', '50', 'cada 3 h · hasta 700 a la semana', 1]])
+        + pSec('Por uso') + tablaV3(['', 'Entrada', 'Salida'], [['Por millón de tokens', `${lurs(L.lursMillonEntrada || 0)} Lurs`, `${lurs(L.lursMillonSalida || 0)} Lurs`]], 'minmax(0,1.6fr) repeat(2,minmax(0,1fr))')
+        + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px">Seguir con Lurs al acabar el cupo</span><span style="font-size:12px;color:#A39C93">Tienes ${lurs(L.disponibles || 0)} Lurs disponibles</span></span>${cambiaSw(!!L.activo, 'nx-lurs')}</span></div>`)
+        + pNota('Nexa guarda tu historial 30 días. Comparte el límite con Blogs y Academy.')
+        + botonesPub('Recargar Lurs', 'recargar', 'Ver Premium', 'eco2-planes');
+    }
+    return h;
+  }
+  async function eco2Accion(a, b) {
+    const pg = S.page; if (!pg) return;
+    const recargar = async () => { await eco2Cargar(pg); if (S.page === pg) pintar({ sinAnim: true, mantener: true }); };
+    switch (a) {
+      case 'eco2': abrirEco2(b.dataset.k); return;
+      case 'eco2-planes': abrirEco2('planes'); return;
+      case 'mp-rec': { const v = !pg.datos.recordatorio; pg.datos.recordatorio = v; refrescar(); const r = await jenviar('/tienda/mi-plan/recordatorio', 'PUT', { activo: v }); if (!r.ok) { pg.datos.recordatorio = !v; refrescar(); toastV3('No se pudo guardar'); } else toastV3(v ? 'Te avisaremos antes de que venza' : 'Recordatorio desactivado'); return; }
+      case 'pl-sel': pg.f = { ...pg.f, plan: b.dataset.k }; refrescar(); return;
+      case 'pl-atras': try { window.UGPagos?.desmontar?.(d.getElementById('v3-pago-plan')); } catch (_) {} pg.paso = 0; pintar({ sinAnim: false }); return;
+      case 'pl-pagar': {
+        if (!pg.f.plan) return; pg.paso = 1; pintar({ sinAnim: false });
+        setTimeout(async () => { const el = d.getElementById('v3-pago-plan'); if (!el) return;
+          try { if (typeof ugPagosListo === 'function') await ugPagosListo(); await window.UGPagos.pagar(el, { producto: `plan:${pg.f.plan}`, estado: pg.datos.est || undefined, alExito: () => setTimeout(() => { if (S.page === pg) { pg.paso = 2; S.saldo = null; pintar({ sinAnim: false }); } }, 900) }); }
+          catch (e) { el.innerHTML = `<p style="margin:0;font-size:14px;color:#F09A86">${esc(e.message || 'No se pudo cargar el pago')}</p>`; } }, 60);
+        return;
+      }
+      case 'rd-dias': pg.f = { ...pg.f, dias: b.dataset.k }; await recargar(); return;
+      case 'rf-copiar': { const v = d.getElementById('rf-link')?.value || ''; try { await navigator.clipboard.writeText(v); toastV3('Enlace copiado'); } catch (_) { d.getElementById('rf-link')?.select(); } return; }
+      case 'rf-wa': { const v = d.getElementById('rf-link')?.value || ''; window.open('https://wa.me/?text=' + encodeURIComponent('Te invito a Lurveta: ' + v), '_blank', 'noopener'); return; }
+      case 'mis-reclamar': { if (b) b.disabled = true; const r = await jenviar(`/misiones/${encodeURIComponent(b.dataset.id)}/reclamar`, 'POST'); if (!r.ok) { toastV3(r.d.error || 'No se pudo reclamar'); if (b) b.disabled = false; return; } window.dispatchEvent(new Event('ug:upcoins')); toastV3(r.d.insignia ? '¡Nueva insignia desbloqueada!' : `+${r.d.uc} Lurs`); if (r.d.misiones) { pg.datos = r.d.misiones; refrescar(); } else await recargar(); return; }
+      case 'es-tab': pg.f = { ...pg.f, tab: b.dataset.k, sel: null }; refrescar(); return;
+      case 'es-sel': pg.f = { ...pg.f, sel: b.dataset.k }; refrescar(); return;
+      case 'es-comprar': {
+        const k = pg.f.sel || ''; const esPack = k.startsWith('pack:'), cfg = pg.datos.cfg;
+        const item = esPack ? (cfg.packs || []).find(p2 => 'pack:' + p2.id === k) : (cfg.cosmeticos || []).find(c => c.id === k); if (!item) return;
+        const ok = typeof customConfirm === 'function' ? await customConfirm({ title: 'Comprar con Lurs', msg: `¿Comprar «${item.nombre}» con tus Lurs? Se queda en tu cuenta para siempre.`, okText: 'Comprar', okDanger: false }) : confirm(`¿Comprar «${item.nombre}»?`);
+        if (!ok) return;
+        if (b) b.disabled = true;
+        const r = await jenviar(esPack ? '/extras/pack' : '/extras/cosmetico', 'POST', { id: item.id, clave: claveIdem() });
+        if (b) b.disabled = false;
+        if (!r.ok) { toastV3(r.d.error || 'No se pudo completar'); return; }
+        window.dispatchEvent(new Event('ug:upcoins')); toastV3(`¡${item.nombre} es tuyo!`); try { window.UGX?.cargarMio && (await window.UGX.cargarMio(true)); } catch (_) {} await recargar(); return;
+      }
+      case 'es-usar': {
+        const c = (pg.datos.cfg.cosmeticos || []).find(x => x.id === pg.f.sel); if (!c) return;
+        const est = pg.datos.mio.estilo || {}, en = c.tipo === 'insignia' ? (est.insignias || []).includes(c.id) : est[c.tipo] === c.id;
+        let cambio;
+        if (c.tipo === 'insignia') { const l = en ? (est.insignias || []).filter(i => i !== c.id) : [...(est.insignias || []), c.id]; if (l.length > 3) { toastV3('Puedes mostrar hasta 3 insignias: quita una primero'); return; } cambio = { insignias: l }; }
+        else cambio = { [c.tipo]: en ? '' : c.id };
+        const r = await jenviar('/extras/estilo', 'PUT', cambio);
+        if (!r.ok) { toastV3(r.d.error || 'No se pudo guardar'); return; }
+        pg.datos.mio.estilo = r.d.estilo; refrescar(); return;
+      }
+      case 'rg-sel': pg.v = { ...pg.v, ...leerF() }; pg.f = { ...pg.f, plan: b.dataset.k }; refrescar(); return;
+      case 'rg-regalar': {
+        const fv = leerF(); pg.v = fv;
+        const u2 = (fv['rg-u'] || '').trim().replace(/^@/, '').toLowerCase();
+        if (!/^[a-z0-9_.-]{3,20}$/.test(u2)) { toastV3('Escribe el @usuario que recibirá Premium'); return; }
+        const p2 = pg.datos.planes.find(x => x.id === pg.f.plan); if (!p2) return;
+        const ok = typeof customConfirm === 'function' ? await customConfirm({ title: 'Regalar Premium', msg: `¿Regalar ${p2.nombre} a @${u2} por ${lurs(p2.monedas)} Lurs?`, okText: 'Regalar', okDanger: false }) : false;
+        if (!ok) return;
+        if (b) b.disabled = true;
+        const r = await jenviar('/tienda/pagar', 'POST', { producto: `plan:${p2.id}`, metodo: 'upcoins', para: u2, clave: claveIdem() });
+        if (b) b.disabled = false;
+        if (!r.ok) { toastV3(r.d.error || 'No se pudo completar'); return; }
+        window.dispatchEvent(new Event('ug:upcoins')); toastV3(`¡Le regalaste ${p2.nombre} a @${u2}!`); ir('economy'); return;
+      }
+      case 'nx-lurs': { const v = !(pg.datos.lurs || {}).activo; pg.datos.lurs = { ...(pg.datos.lurs || {}), activo: v }; refrescar(); const r = await jenviar('/nexus/lurs', 'POST', { activo: v }); if (!r.ok) { pg.datos.lurs.activo = !v; refrescar(); toastV3(r.d.error || 'No se pudo guardar'); } return; }
+    }
+  }
+
+  // ── Cuenta (diseño «cambiar-usuario», «cambiar-correo», «cambiar-contrasena», «recuperar-publicaciones»): mismas rutas de siempre ──
+  function abrirCuenta(tipo) {
+    if (!yo()) { g('ugPedirSesion')?.('cambiar tu cuenta'); return; }
+    S.page = { tipo, titulo: { 'cambiar-usuario': 'USUARIO', 'cambiar-correo': 'CORREO', 'cambiar-contrasena': 'CONTRASEÑA', 'recuperar-publicaciones': 'RECUPERAR' }[tipo], v: {}, espera: null, huerfanos: null };
+    ir('page', { p: tipo });
+  }
+  function cuentaPagina(pg) {
+    const v = pg.v || {};
+    if (pg.tipo === 'cambiar-usuario') return h1V3('Nombre de', 'usuario.')
+      + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('cu-n', 'Nuevo nombre', yo(), v['cu-n'] || '', 'text', 'username', 'Solo letras minúsculas, números y guión bajo (_)')}${campoF('cu-p', 'Tu contraseña', '••••••••', '', 'password', 'current-password')}</div>`)
+      + pNota(pg.espera ? `Puedes cambiarlo gratis una vez cada 30 días. Disponible en ${pg.espera.dias} día${pg.espera.dias === 1 ? '' : 's'}${pg.espera.precio ? `, o ahora por ${lurs(pg.espera.precio)} Lurs` : ''}.` : 'Puedes cambiarlo gratis una vez cada 30 días.')
+      + botonesPub(pg.espera && pg.espera.precio ? `Cambiar ya · ${lurs(pg.espera.precio)} Lurs` : 'Cambiar nombre', 'cu-ok');
+    if (pg.tipo === 'cambiar-correo') return h1V3('Tu', 'correo.')
+      + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('ce-n', 'Nuevo correo', 'tu@correo.com', v['ce-n'] || '', 'email', 'email')}${campoF('ce-p', 'Tu contraseña', '••••••••', '', 'password', 'current-password')}</div>`)
+      + pNota('Una vez cada 30 días. Te enviaremos un enlace para verificarlo.') + botonesPub('Guardar correo', 'ce-ok');
+    if (pg.tipo === 'cambiar-contrasena') return h1V3('Tu', 'contraseña.')
+      + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('ca-1', 'Contraseña actual', '••••••••', '', 'password', 'current-password')}${campoF('ca-2', 'Nueva contraseña', 'Mínimo 8 caracteres', '', 'password', 'new-password')}${campoF('ca-3', 'Confirmar', 'Repite la contraseña', '', 'password', 'new-password')}</div>`)
+      + pNota('Al cambiarla se cierran tus sesiones en los demás dispositivos; este sigue abierto.') + botonesPub('Actualizar contraseña', 'ca-ok');
+    return h1V3('Recupera tus', 'publicaciones.') + leadV3('Si cambiaste de nombre y no ves tus publicaciones, las traemos de vuelta.')
+      + botonesPub('Detectar mi nombre anterior', 'rp-detectar')
+      + (pg.huerfanos ? (pg.huerfanos.length ? pFilas(pg.huerfanos.map(n => ({ a: 'rp-usar', data: ` data-u="${esc(n)}"`, label: '@' + esc(n), sub: 'Nombre sin cuenta activa · toca para usarlo', path: P.user }))) : pNota('No encontramos nombres anteriores. Escríbelo abajo.')) : '')
+      + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('rp-n', 'O escribe tu nombre anterior', '@nombre_anterior', v['rp-n'] || '')}${campoF('rp-p', 'Tu contraseña', '••••••••', '', 'password', 'current-password')}</div>`)
+      + botonesPub('Restaurar mis publicaciones', 'rp-ok');
+  }
+  async function cuentaAccion(a, b) {
+    const pg = S.page; if (!pg) return;
+    const f = leerF(); pg.v = { ...pg.v, ...Object.fromEntries(Object.entries(f).filter(([k]) => !/-p$|^ca-/.test(k))) };
+    const limpiarPass = () => marco.querySelectorAll('input[type=password]').forEach(x => { x.value = ''; });
+    const bloq = on => { if (b) b.disabled = on; };
+    if (a === 'cu-ok') {
+      const n = (f['cu-n'] || '').trim().toLowerCase().replace(/^@/, '');
+      if (!/^[a-z0-9_]{3,20}$/.test(n)) { toastV3('El nombre debe tener de 3 a 20 letras minúsculas, números o _'); return; }
+      if (!f['cu-p']) { toastV3('Escribe tu contraseña para confirmar'); return; }
+      const pagar = !!(pg.espera && pg.espera.precio);
+      if (pagar && typeof customConfirm === 'function' && !(await customConfirm({ title: 'Cambiar nombre ya', msg: `¿Cambiar tu nombre a @${n} ahora por ${lurs(pg.espera.precio)} Lurs?`, okText: 'Cambiar', okDanger: false }))) return;
+      bloq(true); const r = await jenviar('/usuarios/update-username', 'PUT', { nuevoUsuario: n, password: f['cu-p'], pagarUC: pagar }); bloq(false); limpiarPass();
+      if (!r.ok) { if (r.d.code === 'NOMBRE_ESPERA') { pg.espera = { dias: r.d.diasRestantes, precio: r.d.precioUC }; refrescar(); } toastV3(r.d.error || 'No se pudo cambiar el nombre'); return; }
+      try { localStorage.setItem('user_admin', r.d.nuevoUsuario || n); if (r.d.nuevoToken) localStorage.setItem('token', r.d.nuevoToken); const m = String(localStorage.getItem('ug_pase_hasta') || '').split('|'); if (m[1]) localStorage.setItem('ug_pase_hasta', (r.d.nuevoUsuario || n) + '|' + m[1]); } catch (_) {}
+      if (pagar) window.dispatchEvent(new Event('ug:upcoins'));
+      toastV3(`Ahora eres @${r.d.nuevoUsuario || n}`); ir('settings'); return;
+    }
+    if (a === 'ce-ok') {
+      const e2 = (f['ce-n'] || '').trim();
+      if (!/\S+@\S+\.\S+/.test(e2)) { toastV3('Escribe un correo válido'); return; }
+      if (!f['ce-p']) { toastV3('Escribe tu contraseña para confirmar'); return; }
+      bloq(true); const r = await jenviar('/usuarios/update-email', 'PUT', { nuevoEmail: e2, password: f['ce-p'] }); bloq(false); limpiarPass();
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo cambiar el correo'); return; }
+      try { localStorage.setItem('email', e2); if (r.d.nuevoToken) localStorage.setItem('token', r.d.nuevoToken); } catch (_) {}
+      toastV3('Revisa tu nuevo correo para verificarlo'); ir('settings'); return;
+    }
+    if (a === 'ca-ok') {
+      if (!f['ca-1']) { toastV3('Escribe tu contraseña actual'); return; }
+      if ((f['ca-2'] || '').length < 8) { toastV3('La nueva contraseña debe tener al menos 8 caracteres'); return; }
+      if (f['ca-2'] !== f['ca-3']) { toastV3('Las contraseñas no coinciden'); return; }
+      bloq(true); const r = await jenviar('/usuarios/update-password', 'PUT', { passwordActual: f['ca-1'], nuevaPassword: f['ca-2'] }); bloq(false); limpiarPass();
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo cambiar la contraseña'); return; }
+      try { if (r.d.token) localStorage.setItem('token', r.d.token); } catch (_) {}
+      toastV3(r.d.mensaje || 'Contraseña actualizada'); ir('settings'); return;
+    }
+    if (a === 'rp-detectar') { bloq(true); const r = await jget('/usuarios/orphan-check', 9000); bloq(false); pg.huerfanos = r.ok ? (r.d.huerfanos || []) : []; refrescar(); return; }
+    if (a === 'rp-usar') { pg.v = { ...pg.v, 'rp-n': b.dataset.u }; refrescar(); return; }
+    if (a === 'rp-ok') {
+      const n = (f['rp-n'] || '').trim().replace(/^@/, '');
+      if (!n) { toastV3('Escribe tu nombre anterior'); return; }
+      if (!f['rp-p']) { toastV3('Escribe tu contraseña'); return; }
+      bloq(true); const r = await jenviar('/usuarios/repair-cascade', 'PUT', { oldUsername: n, password: f['rp-p'] }); bloq(false); limpiarPass();
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo restaurar'); return; }
+      toastV3(`${(r.d.resumen || {}).juegos || 0} publicaciones restauradas`); return;
+    }
+  }
+
   async function abrirFavoritos(recargar) {
     S.page = { tipo: 'favoritos', titulo: 'FAVORITOS', datos: recargar && S.page && S.page.tipo === 'favoritos' ? S.page.datos : null };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'favoritos' });
@@ -1341,13 +1590,13 @@ ${cuenta}
     const filas = [
       { a: 'movimientos', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
       { a: 'metodo-cobro', data: '', label: 'Método de cobro', sub: 'PayPal o Mercado Pago', path: 'M3.5 6.5h17v11h-17zM3.5 10h17' },
-      { a: 'legado', data: ' data-t="economia" data-sec="premium"', label: 'Mi Premium', sub: 'Tu plan, renovación y beneficios', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
-      { a: 'legado', data: ' data-t="economia" data-sec="creador"', label: 'Rendimiento', sub: 'Lo que ganas por publicación', path: P.chart },
-      { a: 'ugx', data: ' data-x="misiones"', label: 'Misiones', sub: 'Gana Lurs cada semana', path: P.star },
-      { a: 'ugx', data: ' data-x="tienda"', label: 'Estilo', sub: 'Marcos, colores y temas con Lurs', path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z' },
-      { a: 'ugx', data: ' data-x="regalar"', label: 'Regalar Premium', sub: 'A un amigo, pagado con Lurs', path: 'M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9S10.5 4.5 8 5s-1 4 4 4c5 0 6.5-3.5 4-4s-4 4-4 4' },
-      { a: 'legado', data: ' data-t="economia" data-sec="creador" data-anc="#ugx-referidos"', label: 'Referidos', sub: 'Invita y gana Lurs', path: P.people },
-      ...(E.cat?.nexaTarifa ? [{ a: 'legado', data: ' data-t="economia" data-sec="upcoins"', label: 'Mensajes de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
+      { a: 'eco2', data: ' data-k="mi-premium"', label: 'Mi Premium', sub: 'Tu plan, renovación y beneficios', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
+      { a: 'eco2', data: ' data-k="rendimiento"', label: 'Rendimiento', sub: 'Lo que ganas por publicación', path: P.chart },
+      { a: 'eco2', data: ' data-k="misiones"', label: 'Misiones', sub: 'Gana Lurs cada semana', path: P.star },
+      { a: 'eco2', data: ' data-k="estilo"', label: 'Estilo', sub: 'Marcos, colores y temas con Lurs', path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z' },
+      { a: 'eco2', data: ' data-k="regalar-premium"', label: 'Regalar Premium', sub: 'A un amigo, pagado con Lurs', path: 'M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9S10.5 4.5 8 5s-1 4 4 4c5 0 6.5-3.5 4-4s-4 4-4 4' },
+      { a: 'eco2', data: ' data-k="referidos"', label: 'Referidos', sub: 'Invita y gana Lurs', path: P.people },
+      ...(E.cat?.nexaTarifa ? [{ a: 'eco2', data: ' data-k="nexa-mensajes"', label: 'Mensajes de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
     ];
     return `${halo()}<div style="position:relative;padding:18px 24px 48px">
 ${cabLateral('ECONOMÍA')}
@@ -1365,7 +1614,7 @@ ${cabLateral('ECONOMÍA')}
 </div>
 </div>
 <p class="v3-rise" style="margin:14px 2px 0;font-size:12.5px;line-height:1.5;color:#A39C93;animation-delay:.1s">Retiras desde US$10 con PayPal o Mercado Pago. Lo ganado se retiene ${dias} días para cubrir contracargos. En ventas y apoyos recibes el 90 %; Lurveta se queda con el 10 %.</p>
-${planes.length ? `${titSec('Planes')}<div class="v3-hs v3-rise" style="gap:12px;margin:14px -24px 0;padding:0 24px 6px">${planes.map(pl => `<div style="flex:none;width:256px;padding:20px;border-radius:24px;scroll-snap-align:start;background:${pl.bg};box-shadow:${pl.ring};display:flex;flex-direction:column;gap:12px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="${SERIF};font-size:32px;line-height:1">${pl.name}</span>${pl.cur ? `<span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">TU PLAN</span>` : ''}</span>${pl.perks.map(pk => `<span style="display:flex;gap:10px;align-items:center;font-size:13.5px;color:#E8E2D9">${check}${esc(pk)}</span>`).join('')}<button class="v3-press" data-a="legado" data-t="economia" data-sec="premium" style="${BTN};margin-top:6px;height:44px;border-radius:14px;background:${pl.fill ? A : 'transparent'};color:${pl.fill ? '#0B0A0C' : '#F4F1EC'};font-size:14px;font-weight:600;box-shadow:${pl.fill ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.2)'}">${pl.btn}</button></div>`).join('')}</div>` : ''}
+${planes.length ? `${titSec('Planes')}<div class="v3-hs v3-rise" style="gap:12px;margin:14px -24px 0;padding:0 24px 6px">${planes.map(pl => `<div style="flex:none;width:256px;padding:20px;border-radius:24px;scroll-snap-align:start;background:${pl.bg};box-shadow:${pl.ring};display:flex;flex-direction:column;gap:12px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="${SERIF};font-size:32px;line-height:1">${pl.name}</span>${pl.cur ? `<span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">TU PLAN</span>` : ''}</span>${pl.perks.map(pk => `<span style="display:flex;gap:10px;align-items:center;font-size:13.5px;color:#E8E2D9">${check}${esc(pk)}</span>`).join('')}<button class="v3-press" data-a="eco2" data-k="planes" style="${BTN};margin-top:6px;height:44px;border-radius:14px;background:${pl.fill ? A : 'transparent'};color:${pl.fill ? '#0B0A0C' : '#F4F1EC'};font-size:14px;font-weight:600;box-shadow:${pl.fill ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.2)'}">${pl.btn}</button></div>`).join('')}</div>` : ''}
 ${titSec('Movimientos', MESES[new Date().getMonth()])}
 <div class="v3-rise" style="margin-top:8px;display:flex;flex-direction:column">${E.movs === undefined ? `<p style="margin:12px 0 0;font-size:14px;color:#A39C93">Cargando…</p>` : movs.length ? movs.map(mv => `<div style="display:flex;align-items:center;gap:14px;min-height:62px;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14.5px;font-weight:500">${esc(mv.t)}</span><span style="font-size:12px;color:#8E8880">${esc(mv.d)}</span></span><span style="font-size:15px;font-weight:600;color:${mv.gan ? A : '#F4F1EC'}">${esc(mv.v)}</span></div>`).join('') : `<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#A39C93">Este mes no tienes movimientos.</p>`}</div>
 <div class="v3-rise" style="margin-top:30px;${SERIF};font-size:28px">Más de tu economía</div>
@@ -1394,7 +1643,7 @@ ${titSec('Movimientos', MESES[new Date().getMonth()])}
       { a: 'href', data: ' data-u="./blog.html"', label: 'Mi blog', sub: 'Editor por bloques, temas y estadísticas', path: P.doc },
       { a: 'href', data: ' data-u="./live.html?estudio=1"', label: 'Lurveta Live', sub: 'Directos con chat, regalos y Super Chats', path: P.live },
       { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Curso Python Professional', path: P.cap },
-      { a: 'legado', data: ' data-t="economia" data-sec="creador"', label: 'Analíticas', sub: 'Vistas, descargas, apoyos y ganancias', path: P.chart },
+      { a: 'eco2', data: ' data-k="rendimiento"', label: 'Analíticas', sub: 'Vistas, descargas, apoyos y ganancias', path: P.chart },
       { a: 'pronto', data: ' data-x="La guía de categorías"', label: 'Guía de categorías', sub: 'Qué va en cada tipo de publicación', path: P.doc, badge: 'PRÓXIMAMENTE' },
     ];
     return `${halo()}<div style="position:relative;padding:18px 24px 48px">
@@ -1699,6 +1948,7 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'bz': abrirBz(b.dataset.k); break;
       case 'bz-ir': case 'bz-estado': case 'bz-tab': case 'bz-dias': case 'bz-plan': case 'bz-nuevo': case 'bz-cancelar': case 'bz-inv': case 'bz-invitar': case 'bz-invitar-no': case 'bz-proy': case 'bz-editar': case 'bz-guardar': case 'bz-archivar': case 'bz-invitar-ok': case 'bz-miembro': case 'bz-activar': case 'bz-inv-acc': case 'bz-cambiar-plan': bzAccion(b.dataset.a, b); break;
       case 'bz-noop': case 'bz-arch': break;
+      case 'eco2': case 'eco2-planes': case 'mp-rec': case 'pl-sel': case 'pl-atras': case 'pl-pagar': case 'rd-dias': case 'rf-copiar': case 'rf-wa': case 'mis-reclamar': case 'es-tab': case 'es-sel': case 'es-comprar': case 'es-usar': case 'rg-sel': case 'rg-regalar': case 'nx-lurs': eco2Accion(b.dataset.a, b); break;
       case 'vid-tipo': case 'vid-subir': case 'vid-mini': case 'vid-elegir': case 'vid-dest': case 'vid-publicar': videoAccion(b.dataset.a, b); break;
       case 'descargar': descargar(); break;
       case 'pg': abrirPagina(b.dataset.p); break;
@@ -1740,7 +1990,8 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'favoritos': abrirFavoritos(); break;
       case 'coleccion-ver': window.UGR?.abrir?.(b.dataset.id, () => abrirFavoritos(true)); break;
       case 'coleccion-nueva': window.UGR?.editar?.(null, () => abrirFavoritos(true)); break;
-      case 'pf': if (typeof pfOpenSettings === 'function') { legado('profile'); const k = b.dataset.k; setTimeout(() => pfOpenSettings(k), 160); } break;
+      case 'pf': { const t = { nombre: 'cambiar-usuario', email: 'cambiar-correo', pass: 'cambiar-contrasena', repair: 'recuperar-publicaciones' }[b.dataset.k]; if (t) abrirCuenta(t); else if (typeof pfOpenSettings === 'function') { legado('profile'); const k = b.dataset.k; setTimeout(() => pfOpenSettings(k), 160); } break; }
+      case 'cu-ok': case 'ce-ok': case 'ca-ok': case 'rp-detectar': case 'rp-usar': case 'rp-ok': cuentaAccion(b.dataset.a, b); break;
       case 'publicar': abrirPublicar(); break;
       case 'pub-cat': case 'pub-sig': case 'pub-atras': case 'pub-img': case 'pub-aloj': case 'pub-arc-quitar': case 'pub-plantilla': case 'pub-nexa-desc': case 'pub-nexa-rev': case 'pub-declara': case 'pub-enviar': pubAccion(b.dataset.a, b); break;
       case 'push': if (S.ajustes?.pushOn) { if (typeof ugnAbrirPanel === 'function') { ugnAbrirPanel(); setTimeout(() => typeof ugnAjustes === 'function' && ugnAjustes(true), 200); } } else if (typeof ugnSuscribir === 'function') Promise.resolve(ugnSuscribir(false)).then(ok => { toastV3(ok ? 'Avisos activados en este celular' : 'No se pudieron activar los avisos aquí'); cargarAjustes(); }); break;

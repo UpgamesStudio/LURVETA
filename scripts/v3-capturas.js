@@ -172,6 +172,12 @@ function estatico(puerto) {
     await par(`${n}-business-${k}`, { ctx: inv, q: 'inicio=page&pagina=' + ref }, { ctx: biz, accion: bz(k), ms: 3000 });
   await par('64-chats', { ctx: inv, q: 'inicio=page&pagina=chats' }, { ctx: yo, url: LOCAL + '/public/chats.html', ms: 3000 });
   await par('65-conversacion', { ctx: inv, q: 'inicio=page&pagina=conversacion' }, { ctx: yo, url: LOCAL + '/public/chats.html?usuario=anual', ms: 3500 });
+  const e2 = (k, ctx) => async p => { await ir('economy')(p); await espera(2500); await p.locator(`#v3app [data-a="eco2"][data-k="${k}"]`).first().click().catch(() => {}); };
+  for (const [n, k, c] of [['66', 'mi-premium', biz], ['67', 'planes', yo], ['68', 'rendimiento', yo], ['69', 'referidos', yo], ['70', 'misiones', yo], ['71', 'estilo', yo], ['72', 'regalar-premium', yo], ['73', 'nexa-mensajes', yo]])
+    await par(`${n}-${k}`, { ctx: inv, q: 'inicio=page&pagina=' + k }, { ctx: c, accion: e2(k), ms: 3000 });
+  const aj = k => async p => { await ir('settings')(p); await espera(2000); await p.locator(`#v3app [data-a="pf"][data-k="${k}"]`).first().click().catch(() => {}); };
+  for (const [n, k, ref] of [['74', 'nombre', 'cambiar-usuario'], ['75', 'email', 'cambiar-correo'], ['76', 'pass', 'cambiar-contrasena'], ['77', 'repair', 'recuperar-publicaciones']])
+    await par(`${n}-${ref}`, { ctx: inv, q: 'inicio=page&pagina=' + ref }, { ctx: yo, accion: aj(k), ms: 2000 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 
