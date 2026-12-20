@@ -65,6 +65,7 @@ async function abrir(b, web, vp, o = {}) {
     return json([]);
   });
   await ctx.addInitScript(() => {
+    try { localStorage.setItem('lv3app', '1'); } catch (_) {}
     addEventListener('unhandledrejection', ev => console.warn('V3DBG rechazo', typeof ev.reason, String(ev.reason), (ev.reason && ev.reason.stack) || ''));
     addEventListener('error', ev => ev instanceof ErrorEvent && console.warn('V3DBG error', ev.message, ev.filename, ev.lineno, ev.colno, (ev.error && ev.error.stack) || ''), true);
   });

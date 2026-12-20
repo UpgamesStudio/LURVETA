@@ -60,7 +60,12 @@ async function navegador({ sinRed = false } = {}) {
   const px = process.env.HTTPS_PROXY || process.env.https_proxy;
   const opciones = sinRed ? { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] } : px ? { args: [`--proxy-server=${px}`, '--proxy-bypass-list=<-loopback>;localhost;127.0.0.1'] } : {};   // <-loopback>: Chromium reciente envía localhost al proxy si no se excluye así
   if (process.env.CHROMIUM_PATH) opciones.executablePath = process.env.CHROMIUM_PATH;   // navegador ya instalado (otra versión de Playwright)
-  return chromium.launch(opciones);
+  const b = await chromium.launch(opciones);
+  // Las pruebas de siempre abren las vistas de siempre: la app v3 (lurveta-v3app.js) se apaga con lv3app=0
+  // salvo que la prueba la pida (test/real/v3app.js pone lv3app=1).
+  const nuevo = b.newContext.bind(b);
+  b.newContext = async (...a) => { const c = await nuevo(...a); await c.addInitScript(() => { try { if (localStorage.getItem('lv3app') === null) localStorage.setItem('lv3app', '0'); } catch (_) {} }); return c; };
+  return b;
 }
 
 function contador(titulo) {
