@@ -236,6 +236,9 @@ function estatico(puerto) {
   await par('98-blog-estadisticas', { ctx: inv, q: 'inicio=page&pagina=blog-estadisticas' }, { ctx: biz, url: LOCAL + '/public/blog.html?vista=estadisticas', ms: 3500 });
   await par('99-blog-tema', { ctx: inv, q: 'inicio=page&pagina=blog-tema' }, { ctx: biz, url: LOCAL + '/public/blog.html?vista=tema', ms: 3500 });
   await par('90-academy', { ctx: inv, q: 'inicio=page&pagina=academy' }, { ctx: yo, url: LOCAL + '/public/academy.html', ms: 3500 });
+  await par('100-curso', { ctx: inv, q: 'inicio=page&pagina=curso' }, { ctx: yo, url: LOCAL + '/public/academy.html?c=python-professional', ms: 3500 });
+  await par('101-mi-aprendizaje', { ctx: inv, q: 'inicio=page&pagina=mi-aprendizaje' }, { ctx: yo, url: LOCAL + '/public/academy.html?v=mio', ms: 3500 });
+  await par('102-certificados', { ctx: inv, q: 'inicio=page&pagina=certificados' }, { ctx: yo, url: LOCAL + '/public/academy.html?v=certificados', ms: 3500 });
   await par('91-login', { ctx: inv, q: 'inicio=page&pagina=login' }, { ctx: inv, url: LOCAL + '/login.html', ms: 2500 });
   await par('93-registro', { ctx: inv, q: 'inicio=page&pagina=registro' }, { ctx: inv, url: LOCAL + '/login.html?registro=1', ms: 2500 });
   await par('94-recuperar', { ctx: inv, q: 'inicio=page&pagina=recuperar' }, { ctx: inv, url: LOCAL + '/login.html', accion: async p => { await espera(800); await p.click('#forgot-sec').catch(() => {}); }, ms: 1800 });

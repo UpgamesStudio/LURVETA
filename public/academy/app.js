@@ -86,33 +86,38 @@
   }
 
   // ── Cromo ────────────────────────────────────────────────────────────
+  const K3 = { inicio: 'ACADEMY', curso: 'CURSO', mio: 'MI APRENDIZAJE', certificados: 'CERTIFICADOS', cert: 'CERTIFICADO', eval: 'EVALUACIÓN' };
+  const SV = (d, n = 19) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"></path></svg>`;
+  const D3 = { back: 'M15 5l-7 7 7 7', chev: 'M9 5l7 7-7 7', cap: 'M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5v4.5c3.5 2.4 7.5 2.4 11 0v-4.5M21.5 9.5v5', play: 'M8 5.5v13l11-6.5z',
+    chart: 'M4 20V10M10 20V4M16 20v-7M2.5 20.5h19', star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z', lock: 'M6.5 10.5h11v9.5h-11zM8.5 10.5V8a3.5 3.5 0 017 0v2.5',
+    up: 'M12 19V5M6.5 10.5L12 5l5.5 5.5', flag: 'M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11', route: 'M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM6 15V9a3 3 0 013-3h6M18 9v6a3 3 0 01-3 3H9', coin: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM9.5 9.5h4a1.75 1.75 0 010 3.5h-3a1.75 1.75 0 000 3.5h4M12 7.5v1.5M12 16.5V18', dot: 'M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0' };
+  /** Fila del diseño: ícono, título, detalle, insignia y flecha. `tag` permite <a data-nav> o <button>. */
+  function fila3({ href, attrs = '', clase = '', path, titulo, sub = '', badge = '', badgeClase = '', tono = '', h3 = false }) {
+    const t = h3 ? `<h3>${esc(titulo)}</h3>` : `<b>${esc(titulo)}</b>`;
+    const dentro = `<span class="ac3-ic${tono ? ' ' + tono : ''}">${SV(path)}</span><span class="ac3-tx">${t}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${badge ? `<em class="ac3-badge ${badgeClase}">${esc(badge)}</em>` : ''}<span class="ac3-chev">${SV(D3.chev, 18)}</span>`;
+    return href ? `<a class="ac3-fila ${clase}" href="${href}" data-nav ${attrs}>${dentro}</a>` : `<button type="button" class="ac3-fila ${clase}" ${attrs}>${dentro}</button>`;
+  }
+  const h1v3 = (a, em) => `<h1 class="ac3-h1 ac3-rise">${esc(a)} <em>${esc(em)}</em></h1>`;
+  const lead3 = t => `<p class="ac3-lead ac3-rise">${t}</p>`;
+  const nota3 = (t, tono = '') => `<div class="ac3-nota ${tono} ac3-b">${SV(tono === 'acento' ? D3.coin : D3.dot, 18)}<span>${t}</span></div>`;
+  const sec3 = (t, r = '') => `<div class="ac3-sec ac3-b"><span>${esc(t)}</span>${r ? `<small>${esc(r)}</small>` : ''}</div>`;
+  /** Pastillas Explorar · Mi aprendizaje · Certificados (en lugar del dock) */
+  function pestanas3(act) {
+    return `<nav class="ac3-pastillas ac3-b" aria-label="Academy">${[['?', 'Explorar', 'inicio'], ['?v=mio', 'Mi aprendizaje', 'mio'], ['?v=certificados', 'Certificados', 'certificados']]
+      .map(([h, t, k]) => `<a href="${h}" data-nav${k === act ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  }
   function cromo(vista) {
-    const sesion = !!token();
-    const tabs = [['', 'Explorar', 'explorar'], ['?v=mio', 'Mi aprendizaje', 'mio'], ['?v=certificados', 'Certificados', 'cert']];
-    const act = vista === 'mio' ? 1 : vista === 'certificados' ? 2 : vista === 'inicio' ? 0 : -1;
-    $('#ac-top').innerHTML = `
-      <button class="ac-ico" type="button" data-acc="volver" aria-label="Volver">${ico('volver')}</button>
-      <a class="ac-marca" href="?" data-nav aria-label="Lurveta Academy, inicio"><img src="./icons/logo-lurveta.svg" alt="Lurveta" width="94" height="22"><b>Academy</b></a>
-      <nav class="ac-tabs" aria-label="Academy">${tabs.map(([h, t], i) => `<a href="${h || '?'}" data-nav${i === act ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-      <span class="ac-esp"></span>
-      ${sesion ? `<a class="ac-uc" href="./biblioteca.html?tab=economia" title="Tus Lurs" aria-label="Tus Lurs"><i></i><span id="ac-saldo">—</span></a>` : ''}
-      <button class="ac-ico" type="button" data-lv-mode aria-label="Cambiar tema"></button>
-      ${sesion ? '' : `<a class="ac-entrar" href="${loginURL()}">Entrar</a>`}`;
-    $('#ac-dock').innerHTML = tabs.map(([h, t, i], k) => `<a href="${h || '?'}" data-nav${k === act ? ' aria-current="page"' : ''}>${ico(i)}<span>${t}</span></a>`).join('');
+    $('#ac-top').innerHTML = `<button class="ac-ico ac3-volver" type="button" data-acc="volver" aria-label="Volver">${SV(D3.back, 20)}</button>
+      <span class="ac3-k">${K3[vista] || 'ACADEMY'}</span><span class="ac3-esp" aria-hidden="true"></span>`;
+    $('#ac-dock').innerHTML = '';
     $('#ac-top [data-acc="volver"]').onclick = volver;
-    const modo = $('#ac-top [data-lv-mode]');
-    modo.onclick = () => window.LurvetaAppearance?.toggle();
-    window.LurvetaAppearance?.set?.(window.LurvetaAppearance.get());
-    if (sesion) refrescarSaldo();
   }
   async function refrescarSaldo(valor) {
-    const el = $('#ac-saldo'); if (!el) return;
+    const el = $('#ac-saldo'); if (!el) return;   // el diseño v3 no muestra el saldo en la barra
     if (valor != null) { el.textContent = fmtUC(valor); return; }
     try { const d = await api('/monedas/saldo'); el.textContent = fmtUC(d.upcoins?.total ?? d.monedas); } catch (_) {}
   }
-  // El cromo se esconde al bajar y vuelve al subir (más espacio para leer)
-  let ultY = 0;
-  addEventListener('scroll', () => { const y = scrollY, ocultar = y > 140 && y > ultY + 4, mostrar = y < ultY - 4; if (ocultar || mostrar) { $('#ac-top')?.classList.toggle('oculto', ocultar); $('#ac-dock')?.classList.toggle('oculto', ocultar); } ultY = y; }, { passive: true });
+  // El diseño v3 no tiene barra flotante: la cabecera va con la página
 
   // ── Componentes ──────────────────────────────────────────────────────
   const glifo = (c, cls = '') => `<span class="ac-glifo ${cls}" style="--c:${esc(c.identidad?.color || '#71edba')}" aria-hidden="true">${esc(c.identidad?.glifo || c.lenguajeNombre?.slice(0, 2) || '?')}</span>`;
@@ -123,18 +128,11 @@
     return '';
   }
   function tarjetaCurso(c) {
-    const niveles = c.niveles?.length ? c.niveles : [{ nombre: DIF[c.dificultad] || 'Curso' }];
     const pct = c.progreso?.pct || 0;
-    const pista = niveles.map((n, i) => { const ini = i / niveles.length * 100, fin = (i + 1) / niveles.length * 100; const p = pct >= fin ? 'on' : pct > ini ? 'medio' : ''; return `<span class="${p}" style="--p:${Math.round((pct - ini) / (fin - ini) * 100)}%"><em>${esc(n.nombre)}</em></span>`; }).join('');
-    const pie = c.acceso ? `<span>${pct ? `${pct} % completado` : 'Listo para empezar'}</span><b>${c.progreso ? `${c.progreso.completadas}/${c.progreso.total}` : ''}</b>`
-      : `<span>${c.gratis ? `${c.gratis} sesiones gratis` : 'Curso completo'}</span><b>${fmtUC(c.precioUC)} Lurs</b>`;
-    return `<a class="ac-curso" href="?c=${encodeURIComponent(c.slug)}" data-nav style="--c:${esc(c.identidad?.color || '#71edba')}">
-      <div class="ac-curso-h">${glifo(c)}<div class="ac-chips">${c.prueba ? '<span class="ac-chip prueba">PRUEBA</span>' : ''}${chipAcceso(c)}<span class="ac-chip">${esc(DIF[c.dificultad] || c.dificultad)}</span></div></div>
-      <div><span class="ac-ojo">${esc(c.lenguajeNombre)}</span><h3 style="margin-top:8px">${esc(c.titulo)}</h3></div>
-      <p class="desc">${esc(c.subtitulo || c.descripcion)}</p>
-      <div class="meta"><span>${c.modulos} módulos</span><span>${c.sesiones} sesiones</span>${c.duracionHoras ? `<span>${c.duracionHoras} h</span>` : ''}</div>
-      <div class="pie"><div class="ac-pista" style="--n:${niveles.length}" aria-label="${pct} % del curso">${pista}</div><div class="ac-acceso">${pie}</div></div>
-    </a>`;
+    const sub = c.acceso ? `${c.modulos} módulos · ${pct ? `${pct} % completado` : 'Listo para empezar'}`
+      : `${c.modulos} módulos · ${c.gratis ? `${c.gratis} sesiones gratis · ` : ''}${fmtUC(c.precioUC)} Lurs`;
+    const badge = c.prueba ? 'PRUEBA' : c.acceso === 'adquirido' ? 'ADQUIRIDO' : c.acceso === 'premium' ? 'EN PREMIUM' : c.acceso === 'business' ? 'BUSINESS' : '';
+    return fila3({ href: `?c=${encodeURIComponent(c.slug)}`, clase: 'ac-curso', path: D3.cap, titulo: c.titulo, sub, badge, badgeClase: c.prueba ? 'ac-chip prueba' : '', h3: true });
   }
   const skel = (n, h) => Array.from({ length: n }, () => `<div class="ac-skel" style="height:${h}px"></div>`).join('');
 
@@ -164,95 +162,58 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   async function vistaInicio(m) {
-    m.innerHTML = `<section class="ac-hero">
-        <div><span class="ac-ojo">Lurveta Academy</span>
-          <h1>Aprende a programar <em>de verdad</em>.</h1>
-          <p class="lead">Cursos completos con animaciones, narración, un editor que ejecuta tu código aquí mismo y Nexa como tutor. Empieza gratis; cuando quieras, desbloquea el curso para siempre o accede con Premium.</p>
-          <div class="ac-hero-cta" id="ac-hero-cta"><a class="ac-btn pri" href="#catalogo">${ico('play')} Explorar cursos</a></div>
-          <div class="ac-hero-datos" id="ac-hero-datos"></div>
-        </div>
-        <div class="ac-term" id="ac-term" aria-label="Ejemplo de código">
-          <div class="ac-term-h"><i></i><i></i><i></i><span id="ac-term-file">saludo.py</span>
-            <div class="ac-tabsl">${Object.entries(DEMOS).map(([k, d]) => `<button type="button" data-demo="${k}" aria-pressed="false">${d.nombre}</button>`).join('')}</div></div>
-          <pre id="ac-term-code"></pre><div class="ac-term-out" id="ac-term-out" aria-live="off"></div>
-        </div>
-      </section>
-      <section class="ac-sec" id="ac-continuar" hidden></section>
-      <section class="ac-sec" id="catalogo"><div class="ac-sec-h"><div><h2>Catálogo</h2><p>Cursos de lanzamiento. Cada uno empieza con sesiones gratuitas.</p></div></div>
-        <div class="ac-filtros" role="search">
-          <label class="ac-buscar">${ico('buscar')}<span class="ac-sr">Buscar cursos</span><input id="ac-q" type="search" placeholder="Buscar: bucles, funciones, flexbox…" autocomplete="off" enterkeyhint="search"></label>
-          <label class="ac-sel"><span class="ac-sr">Lenguaje</span><select id="ac-f-lenguaje"><option value="">Lenguaje</option></select></label>
-          <label class="ac-sel"><span class="ac-sr">Tecnología</span><select id="ac-f-tecnologia"><option value="">Tecnología</option></select></label>
-          <label class="ac-sel"><span class="ac-sr">Dificultad</span><select id="ac-f-dificultad"><option value="">Dificultad</option>${Object.entries(DIF).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
-        </div>
-        <div class="ac-cursos" id="ac-cursos">${skel(3, 282)}</div></section>
-      <section class="ac-sec" id="ac-rutas" hidden></section>
-      <section class="ac-sec" id="ac-premium"></section>`;
-    $$('#ac-term [data-demo]').forEach(b => b.onclick = () => terminal(b.dataset.demo));
-    terminal('python');
+    const codigo = 'def saludo(nombre):\n    return f"Hola, {nombre}"\n\nprint(saludo("Lurveta"))';
+    m.innerHTML = `${h1v3('Aprende a', 'programar de verdad.')}
+      ${pestanas3('inicio')}
+      <pre class="ac3-code ac3-b" aria-label="Ejemplo de código en Python">${esc(codigo)}</pre>
+      <section id="catalogo" class="ac3-b"><div class="ac3-campo"><label for="ac-q">Buscar cursos</label><input id="ac-q" type="search" placeholder="Python, HTML, CSS…" autocomplete="off" enterkeyhint="search"></div>
+        <div class="ac3-chips ac3-b" id="ac-filtros" role="group" aria-label="Filtrar cursos"></div>
+        <nav class="ac3-filas ac3-b" id="ac-cursos" aria-label="Cursos">${skel(2, 60)}</nav></section>
+      <section id="ac-premium"></section>
+      <nav class="ac3-filas ac3-b" aria-label="Tu progreso">${fila3({ href: '?v=mio', path: D3.chart, titulo: 'Mi aprendizaje', sub: 'Sesiones, XP y logros' })}${fila3({ href: '?v=certificados', path: D3.star, titulo: 'Certificados', sub: 'Verificables con un código', attrs: 'id="ac-fila-cert"' })}</nav>
+      <section id="ac-rutas" hidden></section>`;
     const [cat, ini] = await Promise.all([api('/academy/catalogo').catch(e => ({ error: e })), token() ? api('/academy/inicio').catch(() => null) : null]);
     if (cat.error) { $('#ac-cursos').innerHTML = `<div class="ac-vacio">${esc(cat.error.message)}</div>`; return; }
     S.catalogo = cat; S.inicio = ini;
     if (!cat.cursos.length) {   // antes del lanzamiento: sin cursos publicados
       $('#catalogo').innerHTML = `<div class="ac-bloqueo"><div class="candado">${ico('libro')}</div><h2>Lurveta Academy llega pronto</h2><p>Estamos preparando los primeros cursos: Python, JavaScript y HTML y CSS. Te avisaremos cuando abran.</p></div>`;
-      $('#ac-hero-cta').innerHTML = ''; $('#ac-premium').remove(); return;
+      $('#ac-premium').remove(); return;
     }
     if (ini?.upcoins) refrescarSaldo(ini.upcoins.total);
-    const total = cat.cursos.reduce((a, c) => ({ s: a.s + c.sesiones, g: a.g + c.gratis }), { s: 0, g: 0 });
-    $('#ac-hero-datos').innerHTML = `<div><b>${cat.cursos.length}</b><span>cursos</span></div><div><b>${total.s}</b><span>sesiones</span></div><div><b>${total.g}</b><span>sesiones gratis</span></div>`;
-    // Continuar aprendiendo
-    const sigue = ini?.continuar?.filter(x => x.sesion).slice(0, 3) || [];
-    if (sigue.length) {
-      $('#ac-hero-cta').innerHTML = `<a class="ac-btn pri" href="?c=${encodeURIComponent(sigue[0].slug)}&s=${encodeURIComponent(sigue[0].sesion.clave)}" data-nav>${ico('play')} Continuar: ${esc(sigue[0].sesion.titulo.slice(0, 32))}</a><a class="ac-btn" href="#catalogo">Ver catálogo</a>`;
-      const c = $('#ac-continuar'); c.hidden = false;
-      c.innerHTML = `<div class="ac-sec-h"><div><h2>Continuar aprendiendo</h2><p>Retoma justo donde lo dejaste.</p></div><a class="ac-btn sm txt" href="?v=mio" data-nav>Mi aprendizaje ${ico('flecha')}</a></div>
-        <div class="ac-cont">${sigue.map(x => `<a href="?c=${encodeURIComponent(x.slug)}&s=${encodeURIComponent(x.sesion.clave)}" data-nav style="--c:${esc(x.identidad?.color)}">${glifo(x)}<div style="min-width:0"><b>${esc(x.sesion.titulo)}</b><small>${esc(x.titulo)} · ${x.pct} %</small><div class="ac-barra" style="--c:${esc(x.identidad?.color)}"><i style="--p:${x.pct}%"></i></div></div><span class="ac-play">${ico('play')}</span></a>`).join('')}</div>`;
-    } else if (!token()) $('#ac-hero-cta').insertAdjacentHTML('beforeend', `<a class="ac-btn" href="${loginURL()}">Crear cuenta gratis</a>`);
-    // Filtros
-    const uniq = arr => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-    $('#ac-f-lenguaje').insertAdjacentHTML('beforeend', uniq(cat.cursos.map(c => c.lenguaje)).map(l => `<option value="${esc(l)}">${esc(cat.cursos.find(c => c.lenguaje === l).lenguajeNombre)}</option>`).join(''));
-    $('#ac-f-tecnologia').insertAdjacentHTML('beforeend', uniq(cat.cursos.flatMap(c => c.tecnologias || [])).map(t => `<option>${esc(t)}</option>`).join(''));
+    if (ini?.certificados) { const fc = $('#ac-fila-cert small'); if (fc) fc.textContent = ini.certificados.length ? `${ini.certificados.length} obtenido${ini.certificados.length === 1 ? '' : 's'}` : 'Todavía ninguno'; }
+    const sigue = ini?.continuar?.filter(x => x.sesion).slice(0, 2) || [];
+    // Filtros en pastillas: lenguajes y niveles del catálogo (se puede quitar tocando otra vez)
+    const uniq = arr => [...new Set(arr.filter(Boolean))];
     const f = S.filtros;
-    $('#ac-q').value = f.q; $('#ac-f-lenguaje').value = f.lenguaje; $('#ac-f-tecnologia').value = f.tecnologia; $('#ac-f-dificultad').value = f.dificultad;
+    const opciones = [...uniq(cat.cursos.map(c => c.lenguaje)).map(l => ['lenguaje', l, cat.cursos.find(c => c.lenguaje === l).lenguajeNombre]), ...uniq(cat.cursos.map(c => c.dificultad)).map(dv => ['dificultad', dv, DIF[dv] || dv])];
+    const pintarFiltros = () => { $('#ac-filtros').innerHTML = opciones.map(([k, v, t]) => `<button type="button" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${f[k] === v}">${esc(t)}</button>`).join(''); };
+    $('#ac-q').value = f.q;
     const filtrar = () => {
-      f.q = $('#ac-q').value.trim(); f.lenguaje = $('#ac-f-lenguaje').value; f.tecnologia = $('#ac-f-tecnologia').value; f.dificultad = $('#ac-f-dificultad').value;
+      f.q = $('#ac-q').value.trim();
       const q = f.q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
       const lista = cat.cursos.filter(c => (!f.lenguaje || c.lenguaje === f.lenguaje) && (!f.tecnologia || (c.tecnologias || []).includes(f.tecnologia)) && (!f.dificultad || c.dificultad === f.dificultad)
         && (!q || [c.titulo, c.subtitulo, c.descripcion, c.lenguajeNombre, ...(c.tecnologias || []), ...(c.temas || [])].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)));
-      $('#ac-cursos').innerHTML = lista.length ? lista.map(tarjetaCurso).join('') : `<div class="ac-vacio">Ningún curso coincide${f.q ? ` con «${esc(f.q)}»` : ''}. Prueba con otro filtro.</div>`;
+      $('#ac-cursos').innerHTML = (lista.length ? lista.map(tarjetaCurso).join('') : `<div class="ac-vacio">Ningún curso coincide${f.q ? ` con «${esc(f.q)}»` : ''}. Prueba con otro filtro.</div>`)
+        + sigue.map(x => fila3({ href: `?c=${encodeURIComponent(x.slug)}&s=${encodeURIComponent(x.sesion.clave)}`, path: D3.play, titulo: `Continuar: ${x.sesion.titulo}`, sub: x.progreso ? `${x.progreso.completadas} de ${x.progreso.total} sesiones · ${x.titulo || ''}` : (x.titulo || '') })).join('');
     };
+    $('#ac-filtros').onclick = e => { const b = e.target.closest('[data-fk]'); if (!b) return; f[b.dataset.fk] = f[b.dataset.fk] === b.dataset.fv ? '' : b.dataset.fv; pintarFiltros(); filtrar(); };
     let deb; $('#ac-q').oninput = () => { clearTimeout(deb); deb = setTimeout(filtrar, 120); };
-    ['lenguaje', 'tecnologia', 'dificultad'].forEach(k => $(`#ac-f-${k}`).onchange = filtrar);
-    filtrar();
+    pintarFiltros(); filtrar();
     // Rutas de aprendizaje
-    const rutas = (cat.rutas || []).map(r => ({ ...r, cursos: r.cursos.map(s => cat.cursos.find(c => c.slug === s)).filter(Boolean) })).filter(r => r.cursos.length);
+    const rutas = (cat.rutas || []).map(r => ({ ...r, cursos: r.cursos.map(s2 => cat.cursos.find(c => c.slug === s2)).filter(Boolean) })).filter(r => r.cursos.length);
     if (rutas.length) {
       const r = $('#ac-rutas'); r.hidden = false;
-      r.innerHTML = `<div class="ac-sec-h"><div><h2>Rutas de aprendizaje</h2><p>Un orden recomendado para llegar a un objetivo.</p></div></div>
-        <div class="ac-rutas">${rutas.map(ru => `<article class="ac-ruta"><h3>${esc(ru.titulo)}</h3><p>${esc(ru.descripcion)}</p><ol>${ru.cursos.map((c, i) => `<li>${glifo(c)}<div><a href="?c=${encodeURIComponent(c.slug)}" data-nav>${i + 1}. ${esc(c.titulo)}</a><small>${esc(DIF[c.dificultad])} · ${c.sesiones} sesiones${c.progreso ? ` · ${c.progreso.pct} %` : ''}</small></div></li>`).join('')}</ol></article>`).join('')}</div>`;
+      r.innerHTML = sec3('Rutas de aprendizaje', 'en orden') + `<nav class="ac3-filas ac3-b">${rutas.map(ru => fila3({ href: `?c=${encodeURIComponent(ru.cursos[0].slug)}`, clase: 'ac-ruta', path: D3.route, titulo: ru.titulo, sub: ru.cursos.map(c => c.titulo).join(' → ') })).join('')}</nav>`;
     }
     premiumSeccion($('#ac-premium'), cat);
     if (location.hash === '#catalogo') setTimeout(() => $('#catalogo')?.scrollIntoView(), 50);
   }
 
   function premiumSeccion(el, cat) {
-    const p = cat.premium;
-    const plan = id => cat.planes.find(x => x.id === id);
-    const m = plan('pase30'), a = plan('pase365');
-    const yaTiene = p?.academy;
-    if (!m && !a) { el.remove(); return; }   // sin planes con Academy en el catálogo del servidor
-    el.innerHTML = `<div class="ac-sec-h"><div><h2>Academy con Premium</h2><p>${yaTiene ? `Tu Premium incluye Academy hasta el ${fecha(p.academyHasta)}.` : 'Compra un curso para siempre o accede a todos mientras tengas Premium mensual o anual.'}</p></div></div>
-      <div class="ac-planes">
-        <article class="ac-plan"><h3>Curso individual</h3><div class="precio">${fmtUC(cat.precioUC)} Lurs<small>pago único</small></div>
-          <ul><li>${ico('ok')}Acceso permanente al curso</li><li>${ico('ok')}Futuras actualizaciones incluidas</li><li>${ico('ok')}No depende de ninguna suscripción</li></ul></article>
-        ${m ? `<article class="ac-plan dest"><h3>Premium mensual <span class="ac-chip ok">Academy</span></h3><div class="precio">${fmtUSD(m.usd)}<small>30 días · o ${fmtUC(m.monedas)} Lurs</small></div>
-          <ul><li>${ico('ok')}Todos los cursos de Academy</li><li>${ico('ok')}Los cursos nuevos que salgan mientras dure</li><li>${ico('ok')}Todo lo demás de Premium</li></ul>
-          <a class="ac-btn pri" href="./biblioteca.html?plan=1">${yaTiene ? 'Gestionar Premium' : 'Obtener Premium'}</a></article>` : ''}
-        ${a ? `<article class="ac-plan"><h3>Premium anual <span class="ac-chip ok">Academy</span></h3><div class="precio">${fmtUSD(a.usd)}<small>365 días · o ${fmtUC(a.monedas)} Lurs</small></div>
-          <ul><li>${ico('ok')}Academy completo todo el año</li><li>${ico('ok')}El mejor precio por día</li><li>${ico('ok')}Todo lo demás de Premium</li></ul>
-          <a class="ac-btn" href="./biblioteca.html?plan=1">Ver plan anual</a></article>` : ''}
-      </div>
-      <p class="ac-muted" style="font-size:12.5px;margin-top:10px">Premium semanal mantiene sus beneficios, pero no incluye los cursos completos de Academy. Tu progreso y tus certificados se conservan aunque Premium venza.</p>`;
+    const p = cat.premium, plan = id => cat.planes.find(x => x.id === id);
+    if (!plan('pase30') && !plan('pase365')) { el.innerHTML = nota3(`Curso individual: ${fmtUC(cat.precioUC)} Lurs, pago único y acceso permanente.`, 'acento'); return; }
+    el.innerHTML = nota3(p?.academy ? `Tu Premium incluye Academy hasta el ${fecha(p.academyHasta)}. Cada curso también se puede comprar para siempre por ${fmtUC(cat.precioUC)} Lurs.`
+      : `Curso individual: ${fmtUC(cat.precioUC)} Lurs, pago único y acceso permanente. Premium mensual o anual incluye Academy. <a href="./biblioteca.html?plan=1">Ver Premium</a>`, 'acento');
   }
 
   // ── Página del curso ─────────────────────────────────────────────────
@@ -308,9 +269,10 @@
     m.innerHTML = `<div class="ac-ficha" style="--c:${esc(c.identidad.color)}">
       <div>
         <header class="ac-ficha-h">
-          <div class="fila">${glifo(c, 'xl')}<div><span class="ac-ojo">${esc(c.lenguajeNombre)}${c.prueba ? ' · contenido de prueba' : ''}</span></div></div>
-          <h1>${esc(c.titulo)}</h1><p class="sub">${esc(c.subtitulo)}</p>
-          <div class="meta">${c.prueba ? '<span class="ac-chip prueba">PRUEBA · solo desarrollo</span>' : ''}<span class="ac-chip">${ico('capas')} ${esc(DIF[c.dificultad])}</span><span class="ac-chip">${ico('reloj')} ${c.duracionHoras} h</span><span class="ac-chip">${c.modulos} módulos · ${c.sesiones} sesiones</span><span class="ac-chip ok">${c.gratis} gratis</span><span class="ac-chip">v${c.version}</span></div>
+          ${(() => { const p = String(c.titulo).trim().split(/\s+/), ult = p.length > 1 ? p.pop() : p[0]; return h1v3(p.length && p[0] !== ult ? p.join(' ') : '', ult.replace(/[.!?]+$/, '') + '.'); })()}
+          ${lead3(`${c.modulos} módulos · ${c.sesiones} sesiones${c.version ? ` · versión ${esc(c.version)}` : ''}${c.prueba ? ' · contenido de prueba' : ''}`)}
+          ${pr ? `<div class="ac3-prog ac3-b"><div class="ac3-barra"><i style="width:${Math.max(2, pr.pct)}%"></i></div><small>${pr.completadas} de ${pr.total} sesiones</small></div>` : ''}
+          <p class="sub ac3-sr">${esc(c.subtitulo)}</p>
         </header>
         <div style="margin-top:22px">
           ${c.descripcion ? `<section class="ac-bloque"><h2>Sobre el curso</h2><p class="txt">${esc(c.descripcion)}</p></section>` : ''}
@@ -394,31 +356,39 @@
 
   // ── Mi aprendizaje ───────────────────────────────────────────────────
   async function vistaMio(m) {
-    if (!token()) { m.innerHTML = `<div class="ac-bloqueo"><div class="candado">${ico('mio')}</div><h2>Tu aprendizaje</h2><p>Entra para guardar tu progreso, continuar donde lo dejaste y obtener certificados.</p><a class="ac-btn pri" href="${loginURL()}">Entrar o crear cuenta</a></div>`; return; }
-    m.innerHTML = skel(1, 120) + '<div style="height:14px"></div>' + skel(1, 300);
-    const [ini, cat] = await Promise.all([api('/academy/inicio'), S.catalogo ? S.catalogo : api('/academy/catalogo')]).catch(e => { m.innerHTML = `<div class="ac-vacio">${esc(e.message)}</div>`; return []; });
+    if (!token()) { m.innerHTML = `${h1v3('Tu', 'progreso.')}${pestanas3('mio')}<div class="ac-bloqueo ac3-b"><h2>Tu aprendizaje</h2><p>Entra para guardar tu progreso, continuar donde lo dejaste y obtener certificados.</p><a class="ac-btn pri" href="${loginURL()}">Entrar o crear cuenta</a></div>`; return; }
+    m.innerHTML = `${h1v3('Tu', 'progreso.')}${pestanas3('mio')}<div class="ac3-b">${skel(1, 180)}</div>`;
+    const [ini, cat, g] = await Promise.all([api('/academy/inicio'), S.catalogo ? S.catalogo : api('/academy/catalogo'), api(`/academy/logros?tz=${new Date().getTimezoneOffset()}`).catch(() => null)])
+      .catch(e => { m.innerHTML = `${h1v3('Tu', 'progreso.')}${pestanas3('mio')}<div class="ac-vacio ac3-b">${esc(e.message)}</div>`; return []; });
     if (!ini) return;
     S.catalogo = cat; refrescarSaldo(ini.upcoins?.total);
-    const mios = [...new Map([...cat.cursos, ...(ini.retirados || [])].map(c => [c.slug,c])).values()].filter(c => c.acceso || c.progreso);
+    const mios = [...new Map([...cat.cursos, ...(ini.retirados || [])].map(c => [c.slug, c])).values()].filter(c => c.acceso || c.progreso);
     const tot = mios.reduce((a, c) => a + (c.progreso?.completadas || 0), 0);
-    m.innerHTML = `<div class="ac-sec-h" style="margin-top:6px"><div><span class="ac-ojo">Mi aprendizaje</span><h2 style="font-size:clamp(28px,4vw,40px);margin-top:8px">Tu progreso</h2></div></div>
-      <div class="ac-stats"><div class="ac-stat"><b>${tot}</b><span>sesiones completadas</span></div><div class="ac-stat"><b>${ini.adquiridos.length}</b><span>cursos adquiridos</span></div><div class="ac-stat"><b>${ini.certificados.length}</b><span>certificados</span></div><div class="ac-stat"><b>${ini.premium?.academy ? 'Sí' : 'No'}</b><span>${ini.premium?.academy ? `Academy en Premium hasta ${fecha(ini.premium.academyHasta)}` : 'Academy en Premium'}</span></div></div>
-      ${ini.continuar.length ? `<section class="ac-sec"><div class="ac-sec-h"><div><h2>Continuar</h2></div></div><div class="ac-cont">${ini.continuar.filter(x => x.sesion).map(x => `<a href="?c=${encodeURIComponent(x.slug)}&s=${encodeURIComponent(x.sesion.clave)}" data-nav style="--c:${esc(x.identidad?.color)}">${glifo(x)}<div style="min-width:0"><b>${esc(x.sesion.titulo)}</b><small>${esc(x.titulo)} · ${x.completadas}/${x.total}</small><div class="ac-barra" style="--c:${esc(x.identidad?.color)}"><i style="--p:${x.pct}%"></i></div></div><span class="ac-play">${ico('play')}</span></a>`).join('')}</div></section>` : ''}
-      <section class="ac-sec"><div class="ac-sec-h"><div><h2>Mis cursos</h2><p>Adquiridos, incluidos en tu Premium o empezados gratis.</p></div></div>
-        <div class="ac-cursos">${mios.length ? mios.map(tarjetaCurso).join('') : `<div class="ac-vacio">Aún no empiezas ningún curso. <a href="?" data-nav>Explora el catálogo</a>.</div>`}</div></section>
-      ${ini.recomendaciones.length ? `<section class="ac-sec"><div class="ac-sec-h"><div><h2>Recomendado para ti</h2></div></div><div class="ac-cont">${ini.recomendaciones.map(r => `<a href="?c=${encodeURIComponent(r.slug)}" data-nav style="--c:${esc(r.identidad?.color)}">${glifo(r)}<div style="min-width:0"><b>${esc(r.titulo)}</b><small>${esc(r.motivo)} · ${esc(DIF[r.dificultad])}</small></div><span class="ac-play">${ico('flecha')}</span></a>`).join('')}</div></section>` : ''}`;
+    const nl = n => Number(n || 0).toLocaleString('es-CO');
+    const kp = g ? [['XP', nl(g.xp), `nivel ${g.nivel}`, 1], ['Racha', `${g.racha?.dias || 0} día${g.racha?.dias === 1 ? '' : 's'}`, `objetivo diario: ${g.hoy?.objetivo || 2} sesiones`], ['Sesiones', nl(g.totales?.sesiones ?? tot), 'completadas'], ['Logros', `${(g.logros || []).filter(x => x.obtenido).length} de ${(g.logros || []).length}`, '']]
+      : [['Sesiones', nl(tot), 'completadas', 1], ['Cursos', nl(ini.adquiridos.length), 'adquiridos'], ['Certificados', nl(ini.certificados.length), ''], ['Premium', ini.premium?.academy ? 'Sí' : 'No', ini.premium?.academy ? `hasta ${fecha(ini.premium.academyHasta)}` : 'Academy en Premium']];
+    const sigue = ini.continuar.filter(x => x.sesion);
+    m.innerHTML = `${h1v3('Tu', 'progreso.')}${pestanas3('mio')}
+      <div class="ac3-kpis ac3-b">${kp.map(([k, v, dsc, ac]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b><small${ac ? ' class="ac"' : ''}>${esc(dsc)}</small></div>`).join('')}</div>
+      <nav class="ac3-filas ac3-b" aria-label="Tus cursos">${mios.length ? mios.map(c => fila3({ href: `?c=${encodeURIComponent(c.slug)}`, clase: 'ac-curso', path: D3.cap, titulo: c.titulo, sub: `${c.progreso?.pct || 0} % completado`, h3: true })).join('') : ''}
+        ${sigue.map(x => fila3({ href: `?c=${encodeURIComponent(x.slug)}&s=${encodeURIComponent(x.sesion.clave)}`, path: D3.play, titulo: `Continuar: ${x.sesion.titulo}`, sub: x.titulo || '' })).join('')}</nav>
+      ${mios.length ? '' : `<div class="ac-vacio ac3-b">Aún no empiezas ningún curso. <a href="?" data-nav>Explora el catálogo</a>.</div>`}
+      ${nota3('Los XP miden tu aprendizaje: no son Lurs.')}
+      ${ini.recomendaciones.length ? sec3('Recomendado para ti') + `<nav class="ac3-filas ac3-b">${ini.recomendaciones.map(r => fila3({ href: `?c=${encodeURIComponent(r.slug)}`, path: D3.cap, titulo: r.titulo, sub: r.motivo || r.subtitulo || '' })).join('')}</nav>` : ''}`;
   }
 
   // ── Certificados ─────────────────────────────────────────────────────
   async function vistaCertificados(m) {
-    if (!token()) { m.innerHTML = `<div class="ac-bloqueo"><div class="candado">${ico('cert')}</div><h2>Tus certificados</h2><p>Completa un curso y supera sus evaluaciones para obtener un certificado verificable.</p><a class="ac-btn pri" href="${loginURL()}">Entrar</a></div>`; return; }
-    const ini = await api('/academy/inicio').catch(e => { m.innerHTML = `<div class="ac-vacio">${esc(e.message)}</div>`; return null; });
+    const cab = `${h1v3('Tus', 'certificados.')}${pestanas3('certificados')}`;
+    if (!token()) { m.innerHTML = `${cab}<div class="ac-bloqueo ac3-b"><h2>Tus certificados</h2><p>Completa un curso y supera sus evaluaciones para obtener un certificado verificable.</p><a class="ac-btn pri" href="${loginURL()}">Entrar</a></div>`; return; }
+    const ini = await api('/academy/inicio').catch(e => { m.innerHTML = `${cab}<div class="ac-vacio ac3-b">${esc(e.message)}</div>`; return null; });
     if (!ini) return;
-    m.innerHTML = `<div class="ac-sec-h" style="margin-top:6px"><div><span class="ac-ojo">Certificados</span><h2 style="font-size:clamp(28px,4vw,40px);margin-top:8px">Certificados obtenidos</h2><p>Cada uno tiene un código único que cualquiera puede verificar. Tú decides si se ve en tu perfil.</p></div></div>
-      <div class="ac-certs">${ini.certificados.length ? ini.certificados.map(c => `<article class="ac-cert"><span class="sello"></span><span class="ac-ojo">Certificado de finalización</span><h3>${esc(c.cursoTitulo)}</h3>
-        <div class="fila"><span class="ac-chip ok">${c.nota} %</span><span class="ac-chip">${fecha(c.emitido)}</span></div><code>${esc(c.codigo)}</code>
-        <div class="fila"><a class="ac-btn sm" href="?cert=${esc(c.codigo)}" data-nav>Ver y verificar</a><label class="ac-switch"><input type="checkbox" data-visible="${esc(c.codigo)}"${c.visible ? ' checked' : ''}> Mostrar en mi perfil</label></div></article>`).join('')
-        : `<div class="ac-vacio">Todavía no tienes certificados. Completa un curso, aprueba sus evaluaciones y su proyecto final.</div>`}</div>`;
+    const l = ini.certificados, cur = (ini.continuar || [])[0];
+    m.innerHTML = `${cab}
+      ${l.length ? `<nav class="ac3-filas ac3-b" aria-label="Certificados">${l.map(c => fila3({ href: `?cert=${encodeURIComponent(c.codigo)}`, path: D3.star, titulo: c.cursoTitulo, sub: `Código ${c.codigo} · ${c.nota} % · verificable` })).join('')}</nav>
+        ${sec3('En tu perfil')}<div class="ac3-toggles ac3-b">${l.map(c => `<label class="ac3-toggle"><span><b>${esc(c.cursoTitulo)}</b><small>Mostrar en mi perfil público</small></span><input type="checkbox" role="switch" data-visible="${esc(c.codigo)}"${c.visible ? ' checked' : ''}><i aria-hidden="true"></i></label>`).join('')}</div>` : ''}
+      <div class="ac3-vacio ac3-b"><span class="ac3-vic">${SV(D3.cap, 26)}</span><b>${l.length ? 'Más por venir' : 'Tu primer certificado'}</b><p>${cur ? `Termina ${esc(cur.titulo || 'tu curso')} para tu siguiente certificado.` : 'Completa un curso, aprueba sus evaluaciones y su proyecto final.'}</p>
+        <a class="ac3-pild" href="${cur ? `?c=${encodeURIComponent(cur.slug)}` : '?'}" data-nav>${cur ? 'Ir al curso' : 'Explorar cursos'}</a></div>`;
     m.querySelectorAll('[data-visible]').forEach(i => i.onchange = async () => {
       try { await api(`/academy/certificados/${encodeURIComponent(i.dataset.visible)}/visible`, { method: 'PUT', body: { visible: i.checked } }); toast(i.checked ? 'Se mostrará en tu perfil público' : 'Oculto de tu perfil'); }
       catch (e) { i.checked = !i.checked; toast(e.message, true); }
