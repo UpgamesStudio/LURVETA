@@ -24,28 +24,29 @@ html.v3-legado #v3-marco { display: none; }
   border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: rgba(10,9,12,.82);
   color: #F4F1EC; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 10px 24px -8px rgba(0,0,0,.8); backdrop-filter: blur(10px); }
 #v3-volver[hidden] { display: none; }
-html.v3-legado #profile-view, html.v3-legado #economia-view, html.v3-legado #favs-view, html.v3-legado #new-view { padding-top: calc(62px + env(safe-area-inset-top)); }
+html.v3-legado body #profile-view#profile-view, html.v3-legado body #economia-view#economia-view, html.v3-legado body #favs-view#favs-view, html.v3-legado body #new-view#new-view { padding-top: calc(62px + env(safe-area-inset-top)) !important; }
+html.lv3app:not(.v3-legado) body .ugm:not(.on) { display: none !important; }
 
 /* Pantallas (las mismas reglas del diseño) */
-#v3app .scr { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+#v3app .v3-scr { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain; animation: v3scrIn .62s cubic-bezier(.16,.84,.24,1) both; }
-#v3app .scr::-webkit-scrollbar, #v3app .hs::-webkit-scrollbar { display: none; }
-#v3app .scr.side { animation-name: v3sideIn; }
-#v3app .scr.noanim { animation: none; }
-#v3app .scr.leave, #v3app .v3-flota.leave { animation: v3scrOut .24s cubic-bezier(.4,0,1,1) both; pointer-events: none; }
-#v3app .scr.noanim .rise { animation: none; }
-#v3app .rise { animation: v3rise .8s cubic-bezier(.16,.84,.24,1) both; }
-#v3app .kb { animation: v3kb 24s ease-in-out infinite alternate; }
-#v3app .float { animation: v3float 7s ease-in-out infinite alternate; }
-#v3app .shine { background-image: linear-gradient(100deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%); background-size: 250% 100%; animation: v3shine 4.5s ease-in-out infinite; }
-#v3app .dot { animation: v3dot 1.1s ease-in-out infinite; }
-#v3app .bar { animation: v3bar 1.7s cubic-bezier(.45,0,.2,1) both; }
-#v3app .press { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; }
-#v3app .press:active { transform: scale(.97); }
-#v3app .hs { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
-#v3app .toast { animation: v3toast .4s cubic-bezier(.16,.84,.24,1) both; }
-#v3app .v3-flota.toast { animation-name: v3toastC; }
-#v3app .v3-toast { position: absolute; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; padding: 13px 18px;
+#v3app .v3-scr::-webkit-scrollbar, #v3app .v3-hs::-webkit-scrollbar { display: none; }
+#v3app .v3-scr.v3-side { animation-name: v3sideIn; }
+#v3app .v3-scr.v3-noanim { animation: none; }
+#v3app .v3-scr.v3-leave, #v3app .v3-flota.v3-leave { animation: v3scrOut .24s cubic-bezier(.4,0,1,1) both; pointer-events: none; }
+#v3app .v3-scr.v3-noanim .v3-rise { animation: none; }
+#v3app .v3-rise { animation: v3rise .8s cubic-bezier(.16,.84,.24,1) both; }
+#v3app .v3-kb { animation: v3kb 24s ease-in-out infinite alternate; }
+#v3app .v3-float { animation: v3float 7s ease-in-out infinite alternate; }
+#v3app .v3-shine { background-image: linear-gradient(100deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%); background-size: 250% 100%; animation: v3shine 4.5s ease-in-out infinite; }
+#v3app .v3-dot { animation: v3dot 1.1s ease-in-out infinite; }
+#v3app .v3-bar { animation: v3bar 1.7s cubic-bezier(.45,0,.2,1) both; }
+#v3app .v3-press { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; }
+#v3app .v3-press:active { transform: scale(.97); }
+#v3app .v3-hs { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+#v3app .v3-toast { animation: v3toast .4s cubic-bezier(.16,.84,.24,1) both; }
+#v3app .v3-flota.v3-toast { animation-name: v3toastC; }
+#v3app .v3-aviso { animation: v3toast .4s cubic-bezier(.16,.84,.24,1) both; position: absolute; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; padding: 13px 18px;
   border-radius: 16px; background: #1A1820; color: #F4F1EC; font-size: 13px; white-space: nowrap; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 20px 40px -10px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.1); }
 #v3app .v3-home h1 { overflow-wrap: anywhere; }
@@ -71,4 +72,4 @@ html.v3-legado #profile-view, html.v3-legado #economia-view, html.v3-legado #fav
 @keyframes v3bar { from { width: 0; } to { width: 100%; } }
 @keyframes v3toast { from { opacity: 0; transform: translate(-50%,14px); } }
 @keyframes v3toastC { from { opacity: 0; transform: translate(-50%,14px); } to { opacity: 1; transform: translate(-50%,0); } }
-@media (prefers-reduced-motion: reduce) { #v3app *, #v3app .scr { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { #v3app *, #v3app .v3-scr { animation: none !important; transition: none !important; } }

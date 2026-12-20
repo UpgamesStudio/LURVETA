@@ -100,7 +100,7 @@
     ? `<span style="display:flex;align-items:center;gap:6px;font-size:${size};color:#EDE8E0"><span style="display:flex;gap:2px" aria-hidden="true">${starsSvg(c.rating)}</span>${c.rating.toFixed(1).replace('.', ',')}</span>`
     : `<span style="display:flex;align-items:center;gap:6px;font-size:${size};color:#EDE8E0">${nfmt(c.dls)} descarga${c.dls === 1 ? '' : 's'}</span>`;
   function cardHTML(c, w, h, tsize) {
-    return `<button class="press rise" data-a="abrir" data-id="${esc(c.id)}" aria-label="Abrir ${esc(c.title)}" style="position:relative;flex:none;width:${w};height:${h};border:0;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${c.delay}">
+    return `<button class="v3-press v3-rise" data-a="abrir" data-id="${esc(c.id)}" aria-label="Abrir ${esc(c.title)}" style="position:relative;flex:none;width:${w};height:${h};border:0;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${c.delay}">
 <img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${c.pos}">
 <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.55) 62%,rgba(7,7,10,.96) 100%)"></div>
 <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:5px">${c.chips.map(x => `<span style="padding:5px 8px;border-radius:999px;background:rgba(7,7,10,.74);border:1px solid rgba(255,255,255,.14);font-size:9px;font-weight:600;letter-spacing:.1em">${esc(x)}</span>`).join('')}</div>
@@ -128,8 +128,8 @@ ${valoracion(c, '11.5px')}
     return `<nav aria-label="Secciones" style="display:flex;gap:22px;border-bottom:1px solid rgba(255,255,255,.07)">${T.map(([k, l]) =>
       `<button data-a="ir" data-s="${k}"${cur === k ? ' aria-current="page"' : ''} style="${BTN};background:none;padding:12px 0 13px;font-size:14px;font-weight:500;color:${cur === k ? '#F4F1EC' : '#8E8880'};box-shadow:inset 0 -2px 0 ${cur === k ? A : 'transparent'};transition:color .3s ease,box-shadow .3s ease">${l}</button>`).join('')}</nav>`;
   }
-  const fila = (m) => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:0 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:${m.ic || '#F4F1EC'}">${ic(m.path, 19)}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;color:#8E8880">${esc(m.sub)}</span>` : ''}</span><span style="color:#6E6962">${ic(P.chev, 20)}</span></button>`;
-  const titSec = (t, r) => `<div class="rise" style="margin-top:30px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">${t}</span>${r ? `<span style="font-size:12px;color:#8E8880">${r}</span>` : ''}</div>`;
+  const fila = (m) => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:${m.h || 62}px;padding:0 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:${m.ic || '#F4F1EC'}">${ic(m.path, 19)}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;color:#8E8880">${esc(m.sub)}</span>` : ''}</span><span style="color:#6E6962">${ic(P.chev, 20)}</span></button>`;
+  const titSec = (t, r) => `<div class="v3-rise" style="margin-top:30px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">${t}</span>${r ? `<span style="font-size:12px;color:#8E8880">${r}</span>` : ''}</div>`;
   const cabLateral = (t, a = 'volver') => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button data-a="${a}" aria-label="Volver" style="${ROUND};flex:none">${ic(P.back, 20)}</button><span style="flex:1;text-align:center;font-size:12px;font-weight:600;letter-spacing:.42em">${t}</span><span style="width:44px;flex:none"></span></div>`;
   const halo = (op = '.18') => `<div aria-hidden="true" style="position:absolute;right:-140px;top:-160px;width:460px;height:460px;background:radial-gradient(closest-side,rgba(242,140,70,${op}),rgba(242,140,70,0));pointer-events:none"></div>`;
 
@@ -147,18 +147,18 @@ ${valoracion(c, '11.5px')}
 <div class="v3-home" style="position:relative;padding:0 24px;min-height:100%;display:flex;flex-direction:column">
 ${header()}
 <div style="margin-top:96px;display:flex;flex-direction:column;gap:12px">
-<span class="rise" style="font-size:13px;color:#A39C93;letter-spacing:.02em;animation-delay:.1s">${esc(saludo())}</span>
-<h1 class="rise" style="margin:0;${SERIF};font-weight:400;font-size:46px;line-height:1;letter-spacing:-.015em;animation-delay:.18s">¿Qué quieres <em style="color:${A}">descubrir</em> hoy?</h1>
+<span class="v3-rise" style="font-size:13px;color:#A39C93;letter-spacing:.02em;animation-delay:.1s">${esc(saludo())}</span>
+<h1 class="v3-rise" style="margin:0;${SERIF};font-weight:400;font-size:46px;line-height:1;letter-spacing:-.015em;animation-delay:.18s">¿Qué quieres <em style="color:${A}">descubrir</em> hoy?</h1>
 </div>
-<div class="rise" style="margin-top:34px;animation-delay:.4s">${tabs('home')}</div>
+<div class="v3-rise" style="margin-top:34px;animation-delay:.4s">${tabs('home')}</div>
 <div style="flex:1 1 auto;min-height:24px"></div>
-<button class="rise" data-a="sugerencia" style="${BTN};align-self:flex-start;background:none;padding:12px 4px;color:#A39C93;font-size:13px;text-align:left;animation-delay:.34s">Prueba: <span style="color:#E8E2D9;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:4px">${SUGERENCIA}</span></button>
-<form class="rise" data-f="nexa" style="margin:0 0 calc(14px + env(safe-area-inset-bottom));animation-delay:.28s">
+<button class="v3-rise" data-a="sugerencia" style="${BTN};align-self:flex-start;background:none;padding:12px 4px;color:#A39C93;font-size:13px;text-align:left;animation-delay:.34s">Prueba: <span style="color:#E8E2D9;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:4px">${SUGERENCIA}</span></button>
+<form class="v3-rise" data-f="nexa" style="margin:0 0 calc(14px + env(safe-area-inset-bottom));animation-delay:.28s">
 <label for="nx-home" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
 <div style="display:flex;align-items:center;gap:10px;height:62px;padding:0 9px 0 18px;border-radius:31px;background:#111015;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 24px 50px -20px rgba(0,0,0,.9),0 0 40px -10px rgba(167,155,255,.25)">
 ${nexaIc(18)}
 <input id="nx-home" name="q" value="${esc(S.query)}" placeholder="¿Qué estás buscando?" autocomplete="off" enterkeyhint="search" style="flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;color:#F4F1EC;font:inherit;font-size:15.5px">
-<button type="submit" aria-label="Preguntar a Nexa" class="press" style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;flex:none">${ic(P.up, 20)}</button>
+<button type="submit" aria-label="Preguntar a Nexa" class="v3-press" style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;flex:none">${ic(P.up, 20)}</button>
 </div>
 </form>
 </div>`;
@@ -187,29 +187,29 @@ ${nexaIc(18)}
     let cuerpo = '';
     if (N.thinking) {
       cuerpo = `<div style="margin-top:120px;display:flex;flex-direction:column;align-items:center;gap:22px">
-<div class="float" style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(167,155,255,.28),rgba(167,155,255,0) 70%)">${nexaIc(22)}</div>
-<div role="status" style="display:flex;align-items:center;gap:10px;font-size:15px;color:#C9C2E8">Nexa está buscando<span style="display:flex;gap:4px"><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF"></span><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.15s"></span><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.3s"></span></span></div>
+<div class="v3-float" style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(167,155,255,.28),rgba(167,155,255,0) 70%)">${nexaIc(22)}</div>
+<div role="status" style="display:flex;align-items:center;gap:10px;font-size:15px;color:#C9C2E8">Nexa está buscando<span style="display:flex;gap:4px"><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF"></span><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.15s"></span><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.3s"></span></span></div>
 <span style="font-size:13px;color:#8E8880;text-align:center">“${esc(N.q)}”</span>
 </div>`;
     } else if (N.error) {
-      cuerpo = `<div class="rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
-<div class="rise" style="margin-top:18px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+      cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
+<div class="v3-rise" style="margin-top:18px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <span style="${SERIF};font-size:28px;line-height:1">${N.code ? 'Se acabaron tus mensajes de hoy.' : 'Nexa no pudo responder.'}</span>
 <span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.error)}</span>
-<button data-a="${N.code ? 'nexa-opciones' : 'nexa-reintentar'}" class="press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${N.code ? 'Ver opciones' : 'Intentar otra vez'}</button>
+<button data-a="${N.code ? 'nexa-opciones' : 'nexa-reintentar'}" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${N.code ? 'Ver opciones' : 'Intentar otra vez'}</button>
 </div>`;
     } else {
       const res = resultadosNexa(), [frase, sub] = [N.texto, N.sub];
       const cats = [...new Set(N.items.map(x => (items().find(i => i._id === (x._id || x.id)) || x).category).filter(Boolean))].slice(0, 3);
       const fdefs = [['top', 'Mejor valorados'], ['ligero', 'Ligeros · < 1 GB'], ...cats.map(c => ['cat:' + c, cat(c)])];
       const on = k => k.startsWith('cat:') ? S.filt.cat === k.slice(4) : !!S.filt[k];
-      const filtros = N.items.length ? `<div class="rise" style="margin-top:22px;animation-delay:.2s">
+      const filtros = N.items.length ? `<div class="v3-rise" style="margin-top:22px;animation-delay:.2s">
 <span style="font-size:11px;font-weight:600;letter-spacing:.2em;color:#8E8880">FILTROS SUGERIDOS</span>
-<div class="hs" style="gap:8px;margin:12px -20px 0;padding:0 20px 4px">${fdefs.map(([k, l]) => `<button data-a="filtro" data-k="${esc(k)}" aria-pressed="${on(k)}" style="${BTN};flex:none;height:38px;padding:0 15px;border-radius:19px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap;background:${on(k) ? A : 'transparent'};color:${on(k) ? '#0B0A0C' : '#E8E2D9'};box-shadow:${on(k) ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.18)'};transition:background .3s ease,color .3s ease">${on(k) ? '✓ ' : ''}${esc(l)}</button>`).join('')}</div></div>` : '';
+<div class="v3-hs" style="gap:8px;margin:12px -20px 0;padding:0 20px 4px">${fdefs.map(([k, l]) => `<button data-a="filtro" data-k="${esc(k)}" aria-pressed="${on(k)}" style="${BTN};flex:none;height:38px;padding:0 15px;border-radius:19px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap;background:${on(k) ? A : 'transparent'};color:${on(k) ? '#0B0A0C' : '#E8E2D9'};box-shadow:${on(k) ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.18)'};transition:background .3s ease,color .3s ease">${on(k) ? '✓ ' : ''}${esc(l)}</button>`).join('')}</div></div>` : '';
       let lista = '';
       if (res.length) {
         const lead = tarjeta(res[0], 0);
-        lista = `<button class="press rise" data-a="abrir" data-id="${esc(lead.id)}" aria-label="Abrir ${esc(lead.title)}" style="${BTN};position:relative;display:block;width:100%;height:250px;margin-top:22px;padding:0;border-radius:24px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.26s">
+        lista = `<button class="v3-press v3-rise" data-a="abrir" data-id="${esc(lead.id)}" aria-label="Abrir ${esc(lead.title)}" style="${BTN};position:relative;display:block;width:100%;height:250px;margin-top:22px;padding:0;border-radius:24px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.26s">
 <img src="${esc(img(res[0].image, 'c_fill,g_auto,w_900,h_560,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%">
 <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,10,.92) 0%,rgba(7,7,10,.4) 55%,rgba(7,7,10,0) 100%)"></div>
 <div style="position:absolute;left:20px;top:20px;display:flex;gap:6px"><span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">MEJOR OPCIÓN</span></div>
@@ -221,14 +221,14 @@ ${nexaIc(18)}
 </button>
 <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${res.slice(1).map((it, i) => cardHTML(tarjeta(it, i + 1), '100%', '236px', '24px')).join('')}</div>`;
       } else if (N.items.length) {
-        lista = `<div class="rise" style="margin-top:28px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+        lista = `<div class="v3-rise" style="margin-top:28px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <span style="${SERIF};font-size:28px;line-height:1">Nada con todos esos filtros.</span>
 <span style="font-size:14px;line-height:1.5;color:#A39C93">Quita uno y Nexa vuelve a ordenar los resultados.</span>
-<button data-a="filtros-reset" class="press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">Restablecer filtros</button></div>`;
+<button data-a="filtros-reset" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">Restablecer filtros</button></div>`;
       }
-      cuerpo = `<div class="rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
-<p class="rise" style="margin:12px 0 0;${SERIF};font-size:32px;line-height:1.04;letter-spacing:-.01em;animation-delay:.08s">${esc(frase)}</p>
-${sub ? `<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.14s">${esc(sub)}</p>` : ''}
+      cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
+<p class="v3-rise" style="margin:12px 0 0;${SERIF};font-size:32px;line-height:1.04;letter-spacing:-.01em;animation-delay:.08s">${esc(frase)}</p>
+${sub ? `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.14s">${esc(sub)}</p>` : ''}
 ${filtros}${lista}`;
     }
     return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-200px;height:520px;background:radial-gradient(closest-side,rgba(140,120,255,.2),rgba(140,120,255,0));pointer-events:none"></div>
@@ -265,7 +265,7 @@ ${filtros}${lista}`;
       const [frase, sub] = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
       S.nexa = { ...S.nexa, thinking: false, texto: frase, sub, items: lista };
     }
-    if (S.screen === 'nexa') pintar({ sinAnim: true });
+    if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
   }
 
   // ── 4 · Explorar ────────────────────────────────────────────────────────────
@@ -281,29 +281,29 @@ ${filtros}${lista}`;
     const cats = CATS.filter(([k]) => k === 'todo' || todos.some(i => i.category === k));
     explorarMostrados = Math.min(lista.length, POR_PAGINA);
     const ex = hero ? (hero.extraData || {}) : {};
-    const heroHTML = hero ? `<button class="press rise" data-a="abrir" data-id="${esc(hero._id)}" aria-label="Abrir ${esc(hero.title)}" style="${BTN};position:relative;display:block;width:100%;height:300px;margin-top:22px;padding:0;border-radius:26px;background:transparent;color:#F4F1EC;text-align:left;animation-delay:.18s">
+    const heroHTML = hero ? `<button class="v3-press v3-rise" data-a="abrir" data-id="${esc(hero._id)}" aria-label="Abrir ${esc(hero.title)}" style="${BTN};position:relative;display:block;width:100%;height:300px;margin-top:22px;padding:0;border-radius:26px;background:transparent;color:#F4F1EC;text-align:left;animation-delay:.18s">
 <span style="position:absolute;inset:0;border-radius:26px;overflow:hidden;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08)"><img src="${esc(img(hero.image, 'c_fill,g_auto,w_900,h_700,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 35%,rgba(7,7,10,.95) 100%)"></span></span>
 <span style="position:absolute;left:20px;top:20px;padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">${recientes ? 'ESTRENO' : 'DESTACADO'}</span>
 <span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px">
 <span style="${SERIF};font-size:44px;line-height:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(hero.serieInfo?.base || hero.title)}</span>
 <span style="font-size:12px;color:#B8B1A8">${esc(['@' + (hero.usuario || 'lurveta'), cat(hero.category), ex.plataforma || ex.so || ''].filter(Boolean).join(' · '))}</span>
 </span>
-</button>` : `<div class="rise" style="margin-top:22px;height:300px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)" aria-label="Cargando"></div>`;
+</button>` : `<div class="v3-rise" style="margin-top:22px;height:300px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)" aria-label="Cargando"></div>`;
     return `<div style="position:relative;padding:0 24px 110px">
 ${header()}
 <div style="margin-top:4px">${tabs('explore')}</div>
-<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Explorar</h1>
-<div class="hs rise" role="group" aria-label="Categorías" style="gap:8px;margin:18px -24px 0;padding:0 24px;animation-delay:.12s">${cats.map(([k, l]) =>
+<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Explorar</h1>
+<div class="v3-hs v3-rise" role="group" aria-label="Categorías" style="gap:8px;margin:18px -24px 0;padding:0 24px;animation-delay:.12s">${cats.map(([k, l]) =>
       `<button data-a="cat" data-k="${k}" aria-pressed="${S.cat === k}" style="${BTN};flex:none;height:38px;padding:0 16px;border-radius:19px;font-size:13px;font-weight:500;white-space:nowrap;background:${S.cat === k ? '#F4F1EC' : 'transparent'};color:${S.cat === k ? '#0B0A0C' : '#E8E2D9'};box-shadow:${S.cat === k ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.16)'};transition:background .3s ease,color .3s ease">${l}</button>`).join('')}</div>
 ${heroHTML}
-${tend.length ? `<div class="rise" style="margin-top:36px;display:flex;justify-content:space-between;align-items:baseline;animation-delay:.24s"><span style="${SERIF};font-size:28px">En tendencia</span><span style="font-size:12px;color:#8E8880">Más descargados</span></div>
-<div class="hs" style="gap:14px;margin:16px -24px 0;padding:0 24px 8px">${tend.map((it, i) => cardHTML(tarjeta(it, i), '208px', '284px', '28px')).join('')}</div>` : ''}
+${tend.length ? `<div class="v3-rise" style="margin-top:36px;display:flex;justify-content:space-between;align-items:baseline;animation-delay:.24s"><span style="${SERIF};font-size:28px">En tendencia</span><span style="font-size:12px;color:#8E8880">Más descargados</span></div>
+<div class="v3-hs" style="gap:14px;margin:16px -24px 0;padding:0 24px 8px">${tend.map((it, i) => cardHTML(tarjeta(it, i), '208px', '284px', '28px')).join('')}</div>` : ''}
 <div style="margin-top:34px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">Catálogo</span><span style="font-size:12px;color:#8E8880">${nfmt(lista.length)} ${lista.length === 1 ? 'publicación' : 'publicaciones'}</span></div>
 <div id="v3-catalogo" style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${lista.slice(0, explorarMostrados).map((it, i) => cardHTML(tarjeta(it, i % 6), '100%', '236px', '24px')).join('')}</div>
 <div id="v3-mas" style="height:1px"></div>
 </div>`;
   }
-  const flotaNexa = () => `<button class="press toast v3-flota" data-a="pregunta-nexa" style="${BTN};position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);height:50px;padding:0 20px 0 16px;border-radius:25px;display:flex;align-items:center;gap:10px;background:#16141B;color:#F4F1EC;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 20px 40px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(167,155,255,.3);animation-delay:.6s;z-index:5">${nexaIc(18)}Pregúntale a Nexa</button>`;
+  const flotaNexa = () => `<button class="v3-press v3-toast v3-flota" data-a="pregunta-nexa" style="${BTN};position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);height:50px;padding:0 20px 0 16px;border-radius:25px;display:flex;align-items:center;gap:10px;background:#16141B;color:#F4F1EC;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 20px 40px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(167,155,255,.3);animation-delay:.6s;z-index:5">${nexaIc(18)}Pregúntale a Nexa</button>`;
   function masCatalogo() {
     const caja = d.getElementById('v3-catalogo'); if (!caja) return;
     const lista = listaExplorar(); if (explorarMostrados >= lista.length) return;
@@ -320,7 +320,8 @@ ${tend.length ? `<div class="rise" style="margin-top:36px;display:flex;justify-c
     const dlBg = S.dl === 'loading' ? '#1E1A17' : S.dl === 'done' ? '#F4F1EC' : A, dlFg = S.dl === 'loading' ? '#F4F1EC' : '#0B0A0C';
     const capturas = (Array.isArray(it.images) ? it.images : []).filter(u => u && u !== it.image).slice(0, 8);
     const info = [['Versión', ex.version ? 'v' + ex.version : ''], ['Requiere', ex.so || ex.plataforma || ex.compatible || ex['juego-base'] || ''], ['Tamaño', ex.size || ''],
-      ['Categoría', cat(it.category)], ['Actualizado', it.updatedAt || it.createdAt ? new Date(it.updatedAt || it.createdAt).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }) : ''], ['Precio', 'Gratis']].filter(x => x[1]).slice(0, 6);
+      ['Categoría', cat(it.category)], ['Actualizado', it.updatedAt || it.createdAt ? new Date(it.updatedAt || it.createdAt).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }) : ''], ['Precio', 'Gratis']].filter(x => x[1]);
+    info.length = info.length >= 4 ? 4 : 2;   // la cuadrícula del diseño: 2×2
     const verif = typeof mapaUsuarios !== 'undefined' && mapaUsuarios[it.usuario] > 0;
     const propio = yo() && String(it.usuario || '').toLowerCase() === yo().toLowerCase();
     const filas = [
@@ -342,32 +343,32 @@ ${tend.length ? `<div class="rise" style="margin-top:36px;display:flex;justify-c
 <span style="display:flex;gap:10px"><button data-a="guardar" aria-label="Guardar" aria-pressed="${esFav(it._id)}" style="${ROUND};${esFav(it._id) ? `color:${A}` : ''}">${ic(P.save, 20)}</button><button data-a="compartir" aria-label="Compartir" style="${ROUND}">${ic(P.share, 20)}</button></span>
 </div>
 <div style="position:relative;margin-top:-140px;padding:0 24px 48px;display:flex;flex-direction:column">
-<div class="rise" style="display:flex;gap:6px;flex-wrap:wrap;animation-delay:.1s">${chipsDe(it).map(c => `<span style="padding:6px 10px;border-radius:999px;background:rgba(7,7,10,.72);border:1px solid rgba(255,255,255,.16);font-size:10px;font-weight:600;letter-spacing:.1em">${esc(c)}</span>`).join('')}</div>
-<h1 class="rise" style="margin:14px 0 0;max-width:300px;${SERIF};font-weight:400;font-size:58px;line-height:.9;letter-spacing:-.02em;animation-delay:.16s;overflow-wrap:anywhere">${esc(it.serieInfo?.base || it.title)}</h1>
-<div class="rise" style="margin-top:16px;display:flex;align-items:center;gap:10px;animation-delay:.22s">
+<div class="v3-rise" style="display:flex;gap:6px;flex-wrap:wrap;animation-delay:.1s">${chipsDe(it).map(c => `<span style="padding:6px 10px;border-radius:999px;background:rgba(7,7,10,.72);border:1px solid rgba(255,255,255,.16);font-size:10px;font-weight:600;letter-spacing:.1em">${esc(c)}</span>`).join('')}</div>
+<h1 class="v3-rise" style="margin:14px 0 0;max-width:300px;${SERIF};font-weight:400;font-size:58px;line-height:.9;letter-spacing:-.02em;animation-delay:.16s;overflow-wrap:anywhere">${esc(it.serieInfo?.base || it.title)}</h1>
+<div class="v3-rise" style="margin-top:16px;display:flex;align-items:center;gap:10px;animation-delay:.22s">
 <button data-a="autor" aria-label="Ver el perfil de @${esc(it.usuario)}" style="${BTN};width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1C1A21;color:#F4F1EC;font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);padding:0;flex:none">${esc(iniciales(it.usuario))}</button>
 <button data-a="autor" style="${BTN};display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;background:none;padding:0;color:#F4F1EC;text-align:left"><span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500">@${esc(it.usuario || 'lurveta')}${verif ? `<span aria-label="Creador verificado" style="width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B0A0C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>` : ''}</span><span style="font-size:12px;color:#8E8880">${esc(cat(it.category))}</span></button>
 ${propio ? '' : `<button data-a="seguir" style="${BTN};height:36px;padding:0 14px;border-radius:18px;background:transparent;color:#F4F1EC;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);flex:none">${S.follow ? 'Siguiendo' : 'Seguir'}</button>`}
 </div>
-<div class="rise" style="margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);animation-delay:.28s">
+<div class="v3-rise" style="margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);animation-delay:.28s">
 <div style="padding:14px 0;display:flex;flex-direction:column;gap:6px">${r ? `<span style="font-size:18px;font-weight:600">${(+r.promedio).toFixed(1).replace('.', ',')}</span><span style="display:flex;gap:2px" aria-label="${(+r.promedio).toFixed(1)} de 5 estrellas">${starsSvg(+r.promedio)}</span>` : '<span style="font-size:18px;font-weight:600">Nuevo</span><span style="font-size:11px;color:#8E8880">Sin reseñas</span>'}</div>
 <div style="padding:14px 0 14px 16px;display:flex;flex-direction:column;gap:6px;border-left:1px solid rgba(255,255,255,.08)"><span style="font-size:18px;font-weight:600">${esVideo ? nfmt((it.vistas || 0) + (it.descargasEfectivas || 0)) : esc(ex.size || nfmt(it.descargasEfectivas || 0))}</span><span style="font-size:11px;color:#8E8880">${esVideo ? 'Vistas' : ex.size ? 'Tamaño' : 'Descargas'}</span></div>
 <div style="padding:14px 0 14px 16px;display:flex;flex-direction:column;gap:6px;border-left:1px solid rgba(255,255,255,.08)"><span style="font-size:18px;font-weight:600">${nfmt(r ? r.n : 0)}</span><span style="font-size:11px;color:#8E8880">Reseñas</span></div>
 </div>
-<div class="rise" style="margin-top:20px;animation-delay:.34s">
-<button class="press shine" data-a="descargar" style="${BTN};position:relative;width:100%;height:58px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;background-color:${dlBg};color:${dlFg};font-size:16px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.55)">
-${S.dl === 'loading' ? `<span class="bar" style="position:absolute;left:0;bottom:0;height:4px;background:${A};box-shadow:0 0 12px ${A}"></span>` : ''}
+<div class="v3-rise" style="margin-top:20px;animation-delay:.34s">
+<button class="v3-press v3-shine" data-a="descargar" style="${BTN};position:relative;width:100%;height:58px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;background-color:${dlBg};color:${dlFg};font-size:16px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.55)">
+${S.dl === 'loading' ? `<span class="v3-bar" style="position:absolute;left:0;bottom:0;height:4px;background:${A};box-shadow:0 0 12px ${A}"></span>` : ''}
 <span style="position:relative;display:flex;align-items:center;gap:10px">${ic(esVideo ? P.play : P.dl, 20, 2)}${dlLabel}</span>
 </button>
 ${!esVideo && it.linkStatus && it.linkStatus !== 'online' ? `<p style="margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:#F09A86">${it.linkStatus === 'caido' ? 'Otros usuarios dicen que este enlace ya no funciona.' : 'Este enlace está en revisión.'}</p>` : ''}
 </div>
-${capturas.length ? `<div class="rise" style="margin-top:30px;${SERIF};font-size:26px;animation-delay:.4s">Capturas</div>
-<div class="hs rise" style="gap:12px;margin:14px -24px 0;padding:0 24px 6px;animation-delay:.44s">${capturas.map(u => `<img src="${esc(img(u, 'c_fill,g_auto,w_560,h_316,q_auto,f_auto'))}" alt="Captura de ${esc(it.title)}" loading="lazy" style="flex:none;width:262px;height:148px;border-radius:16px;object-fit:cover;scroll-snap-align:start;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);background:#121116">`).join('')}</div>` : ''}
-<div class="rise" style="margin-top:30px;${SERIF};font-size:26px;animation-delay:.48s">Acerca de</div>
-<p class="rise" style="margin:10px 0 0;font-size:15px;line-height:1.62;color:#B8B1A8;white-space:pre-line;overflow-wrap:anywhere;animation-delay:.5s">${esc(it.description || 'Sin descripción.')}</p>
-${info.length ? `<div class="rise" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.07);animation-delay:.54s">${info.map(([k, v]) => `<div style="padding:14px 16px;background:#0D0C11;display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;color:#8E8880">${k}</span><span style="font-size:14px;font-weight:500;overflow-wrap:anywhere">${esc(v)}</span></div>`).join('')}</div>` : ''}
-<div class="rise" style="margin-top:30px;${SERIF};font-size:26px">Más de esta publicación</div>
-<nav class="rise" aria-label="Más de esta publicación" style="margin-top:6px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+${capturas.length ? `<div class="v3-rise" style="margin-top:30px;${SERIF};font-size:26px;animation-delay:.4s">Capturas</div>
+<div class="v3-hs v3-rise" style="gap:12px;margin:14px -24px 0;padding:0 24px 6px;animation-delay:.44s">${capturas.map(u => `<img src="${esc(img(u, 'c_fill,g_auto,w_560,h_316,q_auto,f_auto'))}" alt="Captura de ${esc(it.title)}" loading="lazy" style="flex:none;width:262px;height:148px;border-radius:16px;object-fit:cover;scroll-snap-align:start;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);background:#121116">`).join('')}</div>` : ''}
+<div class="v3-rise" style="margin-top:30px;${SERIF};font-size:26px;animation-delay:.48s">Acerca de</div>
+<p class="v3-rise" style="margin:10px 0 0;font-size:15px;line-height:1.62;color:#B8B1A8;white-space:pre-line;overflow-wrap:anywhere;animation-delay:.5s">${esc(it.description || 'Sin descripción.')}</p>
+${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.07);animation-delay:.54s">${info.map(([k, v]) => `<div style="padding:14px 16px;background:#0D0C11;display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;color:#8E8880">${k}</span><span style="font-size:14px;font-weight:500;overflow-wrap:anywhere">${esc(v)}</span></div>`).join('')}</div>` : ''}
+<div class="v3-rise" style="margin-top:30px;${SERIF};font-size:26px">Más de esta publicación</div>
+<nav class="v3-rise" aria-label="Más de esta publicación" style="margin-top:6px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
 </div>`;
   }
   const esFav = id => { try { return (JSON.parse(localStorage.getItem('favoritos') || '[]') || []).includes(id) || (JSON.parse(localStorage.getItem('favoritos_inv') || '[]') || []).includes(id); } catch (_) { return false; } };
@@ -419,25 +420,25 @@ ${info.length ? `<div class="rise" style="margin-top:22px;display:grid;grid-temp
   function pagina() {
     const pg = S.page || {}, it = S.detail;
     const cab = `${cabLateral(esc(pg.titulo || ''))}`;
-    let cuerpo = '<div class="rise" style="margin-top:40px;font-size:14px;color:#8E8880">Cargando…</div>';
+    let cuerpo = '<div class="v3-rise" style="margin-top:40px;font-size:14px;color:#8E8880">Cargando…</div>';
     if (pg.tipo === 'comentarios') {
       const l = pg.datos;
-      cuerpo = `<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Lo que dice <em style="color:${A}">la comunidad.</em></h1>
-<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${esc(it ? it.title : '')}</p>
-<form data-f="comentar" class="rise" style="margin-top:22px;display:flex;flex-direction:column;gap:10px;animation-delay:.14s"><label for="v3-com" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Tu comentario</label><textarea id="v3-com" name="t" maxlength="500" rows="3" placeholder="${yo() ? 'Escribe algo útil para los demás' : 'Inicia sesión para comentar'}" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></textarea><button type="submit" class="press shine" style="${BTN};height:50px;border-radius:16px;background-color:${A};color:#0B0A0C;font-size:15px;font-weight:600">Publicar comentario</button></form>
-${Array.isArray(l) ? (l.length ? `<div class="rise" style="margin-top:26px;display:flex;flex-direction:column">${l.map(c => `<div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1C1A21;font-size:12px;font-weight:600">${esc(iniciales(c.usuario))}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;gap:8px;align-items:baseline"><span style="font-size:14px;font-weight:500">@${esc(c.usuario)}</span><span style="font-size:11.5px;color:#8E8880">${esc(typeof timeAgo === 'function' ? timeAgo(c.fecha) : '')}</span></span><span style="font-size:14px;line-height:1.5;color:#D9D3CA;overflow-wrap:anywhere">${esc(c.texto)}</span></span></div>`).join('')}</div>`
+      cuerpo = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Lo que dice <em style="color:${A}">la comunidad.</em></h1>
+<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${esc(it ? it.title : '')}</p>
+<form data-f="comentar" class="v3-rise" style="margin-top:22px;display:flex;flex-direction:column;gap:10px;animation-delay:.14s"><label for="v3-com" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Tu comentario</label><textarea id="v3-com" name="t" maxlength="500" rows="3" placeholder="${yo() ? 'Escribe algo útil para los demás' : 'Inicia sesión para comentar'}" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></textarea><button type="submit" class="v3-press v3-shine" style="${BTN};height:50px;border-radius:16px;background-color:${A};color:#0B0A0C;font-size:15px;font-weight:600">Publicar comentario</button></form>
+${Array.isArray(l) ? (l.length ? `<div class="v3-rise" style="margin-top:26px;display:flex;flex-direction:column">${l.map(c => `<div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1C1A21;font-size:12px;font-weight:600">${esc(iniciales(c.usuario))}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;gap:8px;align-items:baseline"><span style="font-size:14px;font-weight:500">@${esc(c.usuario)}</span><span style="font-size:11.5px;color:#8E8880">${esc(typeof timeAgo === 'function' ? timeAgo(c.fecha) : '')}</span></span><span style="font-size:14px;line-height:1.5;color:#D9D3CA;overflow-wrap:anywhere">${esc(c.texto)}</span></span></div>`).join('')}</div>`
         : vacio('Sé el primero en comentar.', 'Cuenta qué te pareció o cómo lo instalaste.', P.chat)) : cuerpo}`;
     } else if (pg.tipo === 'resenas') {
       const dt = pg.datos;
       if (dt) {
         const s = dt.resumen || { n: 0, dist: [0, 0, 0, 0, 0] }, max = Math.max(1, ...(s.dist || [0]));
         const pct = s.si + s.no ? Math.round(s.si / (s.si + s.no) * 100) : null;
-        cuerpo = `<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Reseñas <em style="color:${A}">reales.</em></h1>
-<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${esc(it ? it.title : '')}</p>
-${s.n ? `<div class="rise" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;animation-delay:.14s"><div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">Promedio</span><span style="${SERIF};font-size:30px;line-height:.95">${(+s.promedio).toFixed(1).replace('.', ',')}</span><span style="display:flex;gap:2px">${starsSvg(+s.promedio)}</span></div><div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">Le funcionó</span><span style="${SERIF};font-size:30px;line-height:.95">${pct === null ? '—' : pct + ' %'}</span><span style="font-size:11.5px;color:#A39C93">${nfmt(s.n)} reseña${s.n === 1 ? '' : 's'}</span></div></div>
-<div class="rise" style="margin-top:18px;display:flex;flex-direction:column;gap:12px">${[5, 4, 3, 2, 1].map(e => `<div style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#C9C2B8">${e} estrella${e > 1 ? 's' : ''}</span><span style="font-weight:600">${nfmt(s.dist[e - 1])}</span></span><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden"><span class="bar" style="display:block;height:100%;max-width:${Math.round(s.dist[e - 1] / max * 100)}%;border-radius:3px;background:linear-gradient(90deg,rgba(242,166,90,.55),${A})"></span></span></div>`).join('')}</div>` : ''}
+        cuerpo = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Reseñas <em style="color:${A}">reales.</em></h1>
+<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${esc(it ? it.title : '')}</p>
+${s.n ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;animation-delay:.14s"><div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">Promedio</span><span style="${SERIF};font-size:30px;line-height:.95">${(+s.promedio).toFixed(1).replace('.', ',')}</span><span style="display:flex;gap:2px">${starsSvg(+s.promedio)}</span></div><div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">Le funcionó</span><span style="${SERIF};font-size:30px;line-height:.95">${pct === null ? '—' : pct + ' %'}</span><span style="font-size:11.5px;color:#A39C93">${nfmt(s.n)} reseña${s.n === 1 ? '' : 's'}</span></div></div>
+<div class="v3-rise" style="margin-top:18px;display:flex;flex-direction:column;gap:12px">${[5, 4, 3, 2, 1].map(e => `<div style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#C9C2B8">${e} estrella${e > 1 ? 's' : ''}</span><span style="font-weight:600">${nfmt(s.dist[e - 1])}</span></span><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden"><span class="v3-bar" style="display:block;height:100%;max-width:${Math.round(s.dist[e - 1] / max * 100)}%;border-radius:3px;background:linear-gradient(90deg,rgba(242,166,90,.55),${A})"></span></span></div>`).join('')}</div>` : ''}
 ${formResena(dt, it)}
-${(dt.resenas || []).length ? `<div class="rise" style="margin-top:22px;display:flex;flex-direction:column">${dt.resenas.map(x => `<div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px;font-weight:500">@${esc(x.usuario)}</span><span style="display:flex;gap:2px">${starsSvg(x.estrellas)}</span>${x.funciono === true ? `<span style="padding:4px 8px;border-radius:999px;background:rgba(242,166,90,.12);color:${A};font-size:10px;font-weight:600">FUNCIONÓ</span>` : x.funciono === false ? '<span style="padding:4px 8px;border-radius:999px;background:rgba(240,154,134,.12);color:#F09A86;font-size:10px;font-weight:600">NO FUNCIONÓ</span>' : ''}</span>${x.texto ? `<span style="font-size:14px;line-height:1.5;color:#D9D3CA;overflow-wrap:anywhere">${esc(x.texto)}</span>` : ''}</div>`).join('')}</div>` : (s.n ? '' : vacio('Aún no hay reseñas.', 'Sé el primero en contar si te funcionó.', P.star))}`;
+${(dt.resenas || []).length ? `<div class="v3-rise" style="margin-top:22px;display:flex;flex-direction:column">${dt.resenas.map(x => `<div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px;font-weight:500">@${esc(x.usuario)}</span><span style="display:flex;gap:2px">${starsSvg(x.estrellas)}</span>${x.funciono === true ? `<span style="padding:4px 8px;border-radius:999px;background:rgba(242,166,90,.12);color:${A};font-size:10px;font-weight:600">FUNCIONÓ</span>` : x.funciono === false ? '<span style="padding:4px 8px;border-radius:999px;background:rgba(240,154,134,.12);color:#F09A86;font-size:10px;font-weight:600">NO FUNCIONÓ</span>' : ''}</span>${x.texto ? `<span style="font-size:14px;line-height:1.5;color:#D9D3CA;overflow-wrap:anywhere">${esc(x.texto)}</span>` : ''}</div>`).join('')}</div>` : (s.n ? '' : vacio('Aún no hay reseñas.', 'Sé el primero en contar si te funcionó.', P.star))}`;
       }
     }
     return `${halo('.16')}<div style="position:relative;padding:18px 24px 56px">${cab}${cuerpo}</div>`;
@@ -446,12 +447,12 @@ ${(dt.resenas || []).length ? `<div class="rise" style="margin-top:22px;display:
     if (!it || (yo() && String(it.usuario || '').toLowerCase() === yo().toLowerCase())) return '';
     const F = S.page.form || (S.page.form = { e: dt.mia?.estrellas || 0, f: dt.mia ? dt.mia.funciono : null });
     const op = (on, label, k) => `<button type="button" data-a="res-func" data-k="${k}" aria-pressed="${on}" style="${BTN};flex:1;height:44px;border-radius:14px;font-size:14px;font-weight:500;background:${on ? A : 'transparent'};color:${on ? '#0B0A0C' : '#E8E2D9'};box-shadow:${on ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.18)'}">${label}</button>`;
-    return `<form data-f="resena" class="rise" style="margin-top:22px;padding:18px;border-radius:22px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:14px">
+    return `<form data-f="resena" class="v3-rise" style="margin-top:22px;padding:18px;border-radius:22px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:14px">
 <span style="${SERIF};font-size:26px;line-height:1">${dt.mia ? 'Tu reseña' : 'Escribe tu reseña'}</span>
 <div role="radiogroup" aria-label="Tu calificación" style="display:flex;gap:6px">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === F.e}" aria-label="${n} estrella${n > 1 ? 's' : ''}" data-a="res-est" data-k="${n}" style="${BTN};width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04)"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="${n <= F.e ? A : 'rgba(255,255,255,.18)'}"></path></svg></button>`).join('')}</div>
 <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12.5px;font-weight:500;color:#C9C2B8">¿Te funcionó?</span><div style="display:flex;gap:8px">${op(F.f === true, 'Sí', '1')}${op(F.f === false, 'No', '0')}</div></div>
 <textarea name="t" maxlength="500" rows="3" placeholder="Cuenta tu experiencia (opcional): ¿cómo lo instalaste? ¿qué versión?" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(F.t !== undefined ? F.t : (dt.mia?.texto || ''))}</textarea>
-<button type="submit" class="press shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${dt.mia ? 'Actualizar reseña' : 'Publicar reseña'}</button>
+<button type="submit" class="v3-press v3-shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${dt.mia ? 'Actualizar reseña' : 'Publicar reseña'}</button>
 </form>`;
   }
   async function enviarResena(f) {
@@ -468,42 +469,42 @@ ${(dt.resenas || []).length ? `<div class="rise" style="margin-top:22px;display:
       abrirPagina('resenas', true);
     } catch (err) { toastV3(err.message || 'No se pudo guardar'); btn.disabled = false; }
   }
-  const vacio = (t, s, p) => `<div class="rise" style="margin-top:22px;padding:34px 22px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><span class="float" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(242,166,90,.24),rgba(242,166,90,0) 70%);color:${A}">${ic(p, 26)}</span><span style="${SERIF};font-size:26px;line-height:1">${t}</span><span style="font-size:13.5px;line-height:1.5;color:#A39C93">${s}</span></div>`;
+  const vacio = (t, s, p) => `<div class="v3-rise" style="margin-top:22px;padding:34px 22px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><span class="v3-float" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(242,166,90,.24),rgba(242,166,90,0) 70%);color:${A}">${ic(p, 26)}</span><span style="${SERIF};font-size:26px;line-height:1">${t}</span><span style="font-size:13.5px;line-height:1.5;color:#A39C93">${s}</span></div>`;
   async function abrirPagina(tipo, recargar) {
     const it = S.detail; if (!it) return;
     S.page = { tipo, titulo: tipo === 'resenas' ? 'RESEÑAS' : 'COMENTARIOS', datos: recargar && S.page ? S.page.datos : null };
-    if (recargar) pintar({ sinAnim: true }); else ir('page', { p: tipo, id: it._id });
+    if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: tipo, id: it._id });
     const r = await jget(tipo === 'resenas' ? `/items/${it._id}/resenas` : `/comentarios/${it._id}`);
     if (!S.page || S.page.tipo !== tipo || S.detail !== it) return;
     S.page.datos = tipo === 'comentarios' ? (Array.isArray(r.d) ? r.d : []) : (r.ok ? r.d : { resumen: { n: 0, dist: [0, 0, 0, 0, 0] }, resenas: [] });
-    if (S.screen === 'page') pintar({ sinAnim: true });
+    if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
   }
 
   // ── 6 · Menú del perfil ─────────────────────────────────────────────────────
   function perfil() {
-    const u = yo();
-    const cuenta = u ? `<div class="rise" style="margin-top:28px;display:flex;align-items:center;gap:16px;animation-delay:.06s">
+    const u = yo(), biz = !!(window.LurvetaBusiness && window.LurvetaBusiness.estado() && window.LurvetaBusiness.estado().modo === 'business');
+    const cuenta = u ? `<div class="v3-rise" style="margin-top:28px;display:flex;align-items:center;gap:16px;animation-delay:.06s">
 <span style="flex:none;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1A1820;font-size:22px;font-weight:600;box-shadow:0 0 0 2px #07070A,0 0 0 3px ${A},0 0 30px -4px ${A}">${esc(iniciales(u))}</span>
 <span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="${SERIF};font-size:34px;line-height:1;overflow-wrap:anywhere">${esc(u)}</span><span style="font-size:13px;color:#8E8880">@${esc(u.toLowerCase())}</span></span>
 </div>
-<button data-a="business" class="rise" style="${BTN};width:100%;margin-top:24px;padding:18px;border-radius:22px;display:flex;align-items:center;gap:14px;background:#100F14;color:#F4F1EC;text-align:left;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.12s">
+<div class="v3-rise" style="margin-top:24px;padding:18px;border-radius:22px;display:flex;align-items:center;gap:14px;background:${biz ? 'rgba(242,166,90,.08)' : '#100F14'};box-shadow:inset 0 0 0 1px ${biz ? 'rgba(242,166,90,.4)' : 'rgba(255,255,255,.08)'};transition:background .4s ease,box-shadow .4s ease;animation-delay:.12s">
 <span style="flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:${A}">${ic(P.briefcase, 20)}</span>
-<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:600">Cuenta Business</span><span style="font-size:12px;line-height:1.4;color:#A39C93">Vende, publica y mide como marca.</span></span>
-<span style="color:#6E6962">${ic(P.chev, 20)}</span>
-</button>
-<div class="rise" style="position:relative;margin-top:14px;padding:22px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22);animation-delay:.18s">
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:600">Cuenta Business</span><span style="font-size:12px;line-height:1.4;color:#A39C93">${biz ? 'Activa: publica como marca y mide tus ventas.' : 'Vende, publica y mide como marca.'}</span></span>
+<button role="switch" aria-checked="${biz}" aria-label="Cambiar a cuenta Business" data-a="business" style="${BTN};position:relative;flex:none;width:52px;height:32px;border-radius:16px;padding:0;background:${biz ? A : 'rgba(255,255,255,.14)'};transition:background .35s ease"><span style="position:absolute;top:4px;left:${biz ? '24px' : '4px'};width:24px;height:24px;border-radius:50%;background:#F4F1EC;box-shadow:0 4px 10px rgba(0,0,0,.5);transition:left .35s cubic-bezier(.2,.8,.2,1)"></span></button>
+</div>
+<div class="v3-rise" style="position:relative;margin-top:14px;padding:22px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22);animation-delay:.18s">
 <div aria-hidden="true" style="position:absolute;right:-60px;top:-80px;width:240px;height:240px;background:radial-gradient(closest-side,rgba(242,166,90,.35),rgba(242,166,90,0))"></div>
 <span style="position:relative;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.2em;color:${A}">${ic('M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM9.5 7.5v9h5', 20)}LURS</span>
 <div style="position:relative;margin-top:10px;display:flex;align-items:baseline;gap:8px"><span id="v3-saldo" style="${SERIF};font-size:60px;line-height:.9">${S.saldo === null ? '—' : esc(Number(S.saldo).toLocaleString('es-CO'))}</span><span style="font-size:14px;color:#C9C2B8">Lurs disponibles</span></div>
 <div style="position:relative;margin-top:18px;display:flex;gap:10px">
-<button class="press" data-a="legado" data-t="economia" style="${BTN};flex:1;height:44px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
-<button class="press" data-a="legado" data-t="economia" data-sec="actividad" style="${BTN};flex:1;height:44px;border-radius:14px;background:rgba(255,255,255,.06);color:#F4F1EC;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Movimientos</button>
+<button class="v3-press" data-a="legado" data-t="economia" style="${BTN};flex:1;height:44px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
+<button class="v3-press" data-a="legado" data-t="economia" data-sec="actividad" style="${BTN};flex:1;height:44px;border-radius:14px;background:rgba(255,255,255,.06);color:#F4F1EC;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Movimientos</button>
 </div>
-</div>` : `<div class="rise" style="margin-top:34px;padding:26px 22px;border-radius:24px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:12px">
+</div>` : `<div class="v3-rise" style="margin-top:34px;padding:26px 22px;border-radius:24px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:12px">
 <span style="${SERIF};font-size:34px;line-height:1">Estás explorando sin cuenta.</span>
 <span style="font-size:14px;line-height:1.5;color:#A39C93">Crea tu cuenta para descargar, guardar publicaciones y recibir Lurs.</span>
-<button class="press shine" data-a="registro" style="${BTN};margin-top:6px;height:52px;border-radius:16px;background-color:${A};color:#0B0A0C;font-size:15px;font-weight:600">Crear cuenta</button>
-<button class="press" data-a="entrar" style="${BTN};height:48px;border-radius:16px;background:transparent;color:#F4F1EC;font-size:14.5px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Ya tengo cuenta</button>
+<button class="v3-press v3-shine" data-a="registro" style="${BTN};margin-top:6px;height:52px;border-radius:16px;background-color:${A};color:#0B0A0C;font-size:15px;font-weight:600">Crear cuenta</button>
+<button class="v3-press" data-a="entrar" style="${BTN};height:48px;border-radius:16px;background:transparent;color:#F4F1EC;font-size:14.5px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Ya tengo cuenta</button>
 </div>`;
     // Ajuste de Jhonatan: el panel admin y el mapa del prototipo no aparecen en la plataforma.
     let menu = [
@@ -522,7 +523,7 @@ ${(dt.resenas || []).length ? `<div class="rise" style="margin-top:22px;display:
     return `${halo()}<div style="position:relative;padding:18px 24px 40px">
 <div style="display:flex;justify-content:space-between;align-items:center"><button data-a="volver" aria-label="Volver" style="${ROUND}">${ic(P.back, 20)}</button><span style="font-size:12px;font-weight:600;letter-spacing:.42em">PERFIL</span><span style="width:44px"></span></div>
 ${cuenta}
-<nav class="rise" aria-label="Opciones de cuenta" style="margin-top:22px;display:flex;flex-direction:column;animation-delay:.24s">${menu.map(fila).join('')}</nav>
+<nav class="v3-rise" aria-label="Opciones de cuenta" style="margin-top:22px;display:flex;flex-direction:column;animation-delay:.24s">${menu.map(m => fila({ ...m, h: 60 })).join('')}</nav>
 </div>`;
   }
   async function cargarSaldo() {
@@ -542,12 +543,12 @@ ${cuenta}
     const recientes = (sec && sec.recientes && sec.recientes.length ? sec.recientes : unicas).filter(e => e !== lead).slice(0, 8);
     const meta = e => [e.blog, e.fecha ? new Date(e.fecha).toLocaleDateString('es', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ');
     const etiqueta = e => String((e.etiquetas || [])[0] || 'COMUNIDAD').toUpperCase().slice(0, 22);
-    const leadHTML = lead ? `<a class="press rise" href="${esc(lead.url)}" style="position:relative;display:block;width:100%;height:340px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s">
+    const leadHTML = lead ? `<a class="v3-press v3-rise" href="${esc(lead.url)}" style="position:relative;display:block;width:100%;height:340px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s">
 ${lead.portada ? `<img src="${esc(img(lead.portada, 'c_fill,g_auto,w_900,h_900,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}
 <span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.95) 100%)"></span>
 <span style="position:absolute;left:20px;top:20px;padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">${esc(etiqueta(lead))}</span>
 <span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px"><span style="${SERIF};font-size:34px;line-height:.98">${esc(lead.titulo)}</span><span style="font-size:12px;color:#B8B1A8">${esc(meta(lead))}</span></span>
-</a>` : `<div class="rise" style="margin-top:22px;height:340px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)"></div>`;
+</a>` : `<div class="v3-rise" style="margin-top:22px;height:340px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)"></div>`;
     const filas = [
       { a: 'href', data: ' data-u="./blog.html"', label: 'Mis blogs', sub: 'Editor por bloques, temas y estadísticas', path: P.site },
       { a: 'legado', data: ' data-t="new"', label: 'La comunidad', sub: 'Notas, seguidos y temáticas', path: P.people },
@@ -556,20 +557,20 @@ ${lead.portada ? `<img src="${esc(img(lead.portada, 'c_fill,g_auto,w_900,h_900,q
     return `<div style="position:relative;padding:0 24px 48px">
 ${header()}
 <div style="margin-top:4px">${tabs('blog')}</div>
-<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Blog</h1>
-<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Guías, historias y noticias de los creadores.</p>
+<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Blog</h1>
+<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Guías, historias y noticias de los creadores.</p>
 ${leadHTML}
-${recientes.length ? `${titSec('Recientes')}<div style="margin-top:14px;display:flex;flex-direction:column;gap:16px">${recientes.map((e, i) => `<a class="press rise" href="${esc(e.url)}" style="display:flex;gap:14px;align-items:center;width:100%;padding:0;background:none;color:#F4F1EC;text-align:left;text-decoration:none;animation-delay:${(0.1 + i * 0.06).toFixed(2)}s">${e.portada ? `<img src="${esc(img(e.portada, 'c_fill,g_auto,w_220,h_220,q_auto,f_auto'))}" alt="" loading="lazy" style="flex:none;width:104px;height:104px;border-radius:18px;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">` : `<span style="flex:none;width:104px;height:104px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#121116;color:${A};box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">${ic(P.doc, 26)}</span>`}<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:10px;font-weight:600;letter-spacing:.14em;color:${A}">${esc(etiqueta(e))}</span><span style="${SERIF};font-size:21px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(e.titulo)}</span><span style="font-size:11.5px;color:#8E8880">${esc(meta(e))}</span></span></a>`).join('')}</div>` : ''}
-<div class="rise" style="margin-top:30px;${SERIF};font-size:28px">Para escribir</div>
-<nav class="rise" aria-label="Para escribir" style="margin-top:6px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
-<div class="rise" style="position:relative;margin-top:30px;padding:22px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22)"><div aria-hidden="true" style="position:absolute;right:-60px;top:-80px;width:240px;height:240px;background:radial-gradient(closest-side,rgba(242,166,90,.3),rgba(242,166,90,0))"></div><span style="position:relative;display:block;${SERIF};font-size:32px;line-height:1">Crea tu blog</span><span style="position:relative;display:block;margin-top:8px;font-size:13.5px;line-height:1.5;color:#C9C2B8">Editor por bloques, temas, dirección gratis y tu propio dominio.</span><a class="press" href="./blog.html" style="position:relative;margin-top:16px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600;text-decoration:none">Empezar${ic(P.arrow, 16, 1.8)}</a></div>
+${recientes.length ? `${titSec('Recientes')}<div style="margin-top:14px;display:flex;flex-direction:column;gap:16px">${recientes.map((e, i) => `<a class="v3-press v3-rise" href="${esc(e.url)}" style="display:flex;gap:14px;align-items:center;width:100%;padding:0;background:none;color:#F4F1EC;text-align:left;text-decoration:none;animation-delay:${(0.1 + i * 0.06).toFixed(2)}s">${e.portada ? `<img src="${esc(img(e.portada, 'c_fill,g_auto,w_220,h_220,q_auto,f_auto'))}" alt="" loading="lazy" style="flex:none;width:104px;height:104px;border-radius:18px;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">` : `<span style="flex:none;width:104px;height:104px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#121116;color:${A};box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">${ic(P.doc, 26)}</span>`}<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:10px;font-weight:600;letter-spacing:.14em;color:${A}">${esc(etiqueta(e))}</span><span style="${SERIF};font-size:21px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(e.titulo)}</span><span style="font-size:11.5px;color:#8E8880">${esc(meta(e))}</span></span></a>`).join('')}</div>` : ''}
+<div class="v3-rise" style="margin-top:30px;${SERIF};font-size:28px">Para escribir</div>
+<nav class="v3-rise" aria-label="Para escribir" style="margin-top:6px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+<div class="v3-rise" style="position:relative;margin-top:30px;padding:22px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22)"><div aria-hidden="true" style="position:absolute;right:-60px;top:-80px;width:240px;height:240px;background:radial-gradient(closest-side,rgba(242,166,90,.3),rgba(242,166,90,0))"></div><span style="position:relative;display:block;${SERIF};font-size:32px;line-height:1">Crea tu blog</span><span style="position:relative;display:block;margin-top:8px;font-size:13.5px;line-height:1.5;color:#C9C2B8">Editor por bloques, temas, dirección gratis y tu propio dominio.</span><a class="v3-press" href="./blog.html" style="position:relative;margin-top:16px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600;text-decoration:none">Empezar${ic(P.arrow, 16, 1.8)}</a></div>
 </div>`;
   }
   async function cargarBlog() {
     if (S.blog) return;
     const r = await jget('/blogs/descubrir', 10000);
     S.blog = r.ok && r.d.secciones ? r.d.secciones : { recientes: [] };
-    if (S.screen === 'blog') pintar({ sinAnim: true });
+    if (S.screen === 'blog') pintar({ sinAnim: true, mantener: true });
   }
 
   // ── 12 · Video ──────────────────────────────────────────────────────────────
@@ -580,28 +581,28 @@ ${recientes.length ? `${titSec('Recientes')}<div style="margin-top:14px;display:
       { a: 'href', data: ' data-u="./live.html"', label: 'Lurveta Live', sub: 'Todos los directos de la comunidad', path: P.live },
       { a: 'href', data: ' data-u="./live.html?estudio=1"', label: 'Mi estudio', sub: 'Configura y empieza tu directo', path: P.tools },
     ];
-    const heroVivo = vivo ? `<a class="press rise" href="./live.html?u=${encodeURIComponent(vivo.creador)}" style="position:relative;display:block;width:100%;height:240px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s">
+    const heroVivo = vivo ? `<a class="v3-press v3-rise" href="./live.html?u=${encodeURIComponent(vivo.creador)}" style="position:relative;display:block;width:100%;height:240px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s">
 ${/^https:\/\//.test(vivo.portada || vivo.miniatura || '') ? `<img src="${esc(vivo.portada || vivo.miniatura)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%">` : ''}
 <span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.2) 0%,rgba(7,7,10,.92) 100%)"></span>
-<span style="position:absolute;left:18px;top:18px;display:flex;gap:6px"><span style="display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#E5484D;color:#FFF;font-size:9px;font-weight:700;letter-spacing:.1em"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:#FFF"></span>EN VIVO</span><span style="padding:5px 9px;border-radius:999px;background:rgba(7,7,10,.7);font-size:10px;font-weight:600">${nfmt(vivo.espectadores || 0)} mirando</span></span>
+<span style="position:absolute;left:18px;top:18px;display:flex;gap:6px"><span style="display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#E5484D;color:#FFF;font-size:9px;font-weight:700;letter-spacing:.1em"><span class="v3-dot" style="width:6px;height:6px;border-radius:50%;background:#FFF"></span>EN VIVO</span><span style="padding:5px 9px;border-radius:999px;background:rgba(7,7,10,.7);font-size:10px;font-weight:600">${nfmt(vivo.espectadores || 0)} mirando</span></span>
 <span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px"><span style="${SERIF};font-size:32px;line-height:.98">${esc(vivo.titulo || 'En directo')}</span><span style="font-size:12px;color:#B8B1A8">@${esc(vivo.creador)}</span></span>
-</a>` : `<a class="press rise" href="./live.html" style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:240px;margin-top:22px;padding:20px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#1A120C 0%,#0B0A0D 70%);color:#F4F1EC;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s"><span style="${SERIF};font-size:32px;line-height:.98">Nadie está en vivo ahora.</span><span style="margin-top:6px;font-size:12px;color:#B8B1A8">Mira la cartelera de Lurveta Live o empieza el tuyo.</span></a>`;
+</a>` : `<a class="v3-press v3-rise" href="./live.html" style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:240px;margin-top:22px;padding:20px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#1A120C 0%,#0B0A0D 70%);color:#F4F1EC;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s"><span style="${SERIF};font-size:32px;line-height:.98">Nadie está en vivo ahora.</span><span style="margin-top:6px;font-size:12px;color:#B8B1A8">Mira la cartelera de Lurveta Live o empieza el tuyo.</span></a>`;
     return `<div style="position:relative;padding:0 24px 48px">
 ${header()}
 <div style="margin-top:4px">${tabs('video')}</div>
-<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Video</h1>
-<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Directos y clips de la comunidad, en Lurveta Live.</p>
+<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Video</h1>
+<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Directos y clips de la comunidad, en Lurveta Live.</p>
 ${heroVivo}
-<p class="rise" style="margin:12px 2px 0;font-size:12.5px;line-height:1.5;color:#A39C93">Regalos y Super Chats con chat en tiempo real: el 90 % es para el creador.</p>
-${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${clips.map((c, i) => `<button class="press rise" data-a="clip" data-id="${esc(c._id)}" aria-label="Ver ${esc(c.title)}" style="${BTN};position:relative;width:100%;height:270px;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${(0.12 + i * 0.07).toFixed(2)}s"><img src="${esc(img(c.image, 'c_fill,g_auto,w_420,h_560,q_auto,f_auto'))}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 40%,rgba(7,7,10,.95) 100%)"></span><span style="position:absolute;top:12px;left:12px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(7,7,10,.7);color:#F4F1EC">${ic(P.play, 14, 1.8)}</span><span style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:5px"><span style="${SERIF};font-size:21px;line-height:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</span><span style="font-size:11.5px;color:#B8B1A8">@${esc(c.usuario)} · ${nfmt((c.vistas || 0) + (c.descargasEfectivas || 0))} vistas</span></span></button>`).join('')}</div>` : ''}
-<a class="press rise" href="./live.html?estudio=1" style="margin-top:22px;width:100%;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:transparent;color:#F4F1EC;font-size:15px;font-weight:500;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Hacer un directo</a>
-<nav class="rise" aria-label="Más de Video" style="margin-top:14px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+<p class="v3-rise" style="margin:12px 2px 0;font-size:12.5px;line-height:1.5;color:#A39C93">Regalos y Super Chats con chat en tiempo real: el 90 % es para el creador.</p>
+${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${clips.map((c, i) => `<button class="v3-press v3-rise" data-a="clip" data-id="${esc(c._id)}" aria-label="Ver ${esc(c.title)}" style="${BTN};position:relative;width:100%;height:270px;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${(0.12 + i * 0.07).toFixed(2)}s"><img src="${esc(img(c.image, 'c_fill,g_auto,w_420,h_560,q_auto,f_auto'))}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 40%,rgba(7,7,10,.95) 100%)"></span><span style="position:absolute;top:12px;left:12px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(7,7,10,.7);color:#F4F1EC">${ic(P.play, 14, 1.8)}</span><span style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:5px"><span style="${SERIF};font-size:21px;line-height:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</span><span style="font-size:11.5px;color:#B8B1A8">@${esc(c.usuario)} · ${nfmt((c.vistas || 0) + (c.descargasEfectivas || 0))} vistas</span></span></button>`).join('')}</div>` : ''}
+<a class="v3-press v3-rise" href="./live.html?estudio=1" style="margin-top:22px;width:100%;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:transparent;color:#F4F1EC;font-size:15px;font-weight:500;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Hacer un directo</a>
+<nav class="v3-rise" aria-label="Más de Video" style="margin-top:14px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
 </div>`;
   }
   async function cargarVivos() {
     const r = await jget('/live/activos', 8000);
     S.vivos = r.ok && Array.isArray(r.d.lives) ? [...r.d.lives].sort((a, b) => (b.sigo - a.sigo) || (b.espectadores - a.espectadores)) : [];
-    if (S.screen === 'video') pintar({ sinAnim: true });
+    if (S.screen === 'video') pintar({ sinAnim: true, mantener: true });
   }
 
   // ── Motor de pantallas ──────────────────────────────────────────────────────
@@ -621,18 +622,18 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
   function pintar(o = {}) {
     const fn = PANT[S.screen] || inicio;
     const main = d.createElement('main');
-    main.className = 'scr' + (SIDE.has(S.screen) ? ' side' : '') + (o.sinAnim ? ' noanim' : '');
+    main.className = 'v3-scr' + (SIDE.has(S.screen) ? ' v3-side' : '') + (o.sinAnim ? ' v3-noanim' : '');
     main.setAttribute('aria-label', { home: 'Inicio', explore: 'Explorar', nexa: 'Respuesta de Nexa', detail: S.detail ? S.detail.title : 'Publicación', profile: 'Menú del perfil', blog: 'Blog', video: 'Video', page: S.page ? S.page.titulo : 'Página' }[S.screen] || 'Lurveta');
-    const y = o.sinAnim && ultimaMain && ultimaMain.isConnected ? ultimaMain.scrollTop : 0;
+    const y = o.mantener && ultimaMain && ultimaMain.isConnected ? ultimaMain.scrollTop : 0;
     main.innerHTML = fn();
-    marco.querySelectorAll('main.scr, .v3-flota').forEach(n => n.remove());
+    marco.querySelectorAll('main.v3-scr, .v3-flota').forEach(n => n.remove());
     marco.prepend(main);
     if (S.screen === 'explore') { marco.insertAdjacentHTML('beforeend', flotaNexa()); vigilarCatalogo(main); }
     if (y) main.scrollTop = y;
     ultimaMain = main;
     html.dataset.v3 = S.screen;
   }
-  const refrescar = () => pintar({ sinAnim: true });
+  const refrescar = () => pintar({ sinAnim: true, mantener: true });
   function ir(screen, o = {}) {
     if (!PANT[screen]) screen = 'home';
     const antes = S.screen;
@@ -649,12 +650,12 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
     if (screen === 'blog') cargarBlog();
     if (screen === 'video' && S.vivos === null) cargarVivos();
     const cambiar = () => { S.screen = screen; saliendo = false; pintar({ sinAnim: o.sinAnim }); if (screen === 'home' && o.foco) setTimeout(() => d.getElementById('nx-home')?.focus(), 60); };
-    const actual = marco.querySelector('main.scr');
+    const actual = marco.querySelector('main.v3-scr');
     if (quieto() || !actual || o.sinAnim || antes === screen) { cambiar(); return; }
     if (saliendo) return;
     saliendo = true;
-    actual.classList.add('leave');
-    marco.querySelector('.v3-flota')?.classList.add('leave');
+    actual.classList.add('v3-leave');
+    marco.querySelector('.v3-flota')?.classList.add('v3-leave');
     setTimeout(cambiar, 230);
   }
 
@@ -690,7 +691,7 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
       case 'res-est': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; S.page.form.e = +b.dataset.k; refrescar(); } break;
       case 'res-func': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; const v = b.dataset.k === '1'; S.page.form.f = S.page.form.f === v ? null : v; refrescar(); } break;
       case 'mi-perfil': if (yo() && typeof visitarPerfil === 'function') visitarPerfil(yo()); break;
-      case 'business': location.href = './business.html'; break;
+      case 'business': if (window.LurvetaBusiness) window.LurvetaBusiness.abrir(); else location.href = './business.html'; break;
       case 'notificaciones': if (typeof ugnAbrirPanel === 'function') ugnAbrirPanel(); else legado('profile'); break;
       case 'ajustes': if (typeof pfOpenSettings === 'function') { legado('profile'); setTimeout(() => pfOpenSettings(), 120); } break;
       case 'legado': legado(b.dataset.t, b.dataset.sec); break;
@@ -751,8 +752,8 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
   }
   let toastT = null;
   function toastV3(msg) {
-    marco.querySelector('.v3-toast')?.remove();
-    const t = d.createElement('div'); t.className = 'toast v3-toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    marco.querySelector('.v3-aviso')?.remove();
+    const t = d.createElement('div'); t.className = 'v3-aviso'; t.setAttribute('role', 'status'); t.textContent = msg;
     marco.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2000);
   }
 
@@ -836,6 +837,8 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
       if (f !== firma) { firma = f; if (S.screen === 'explore' || S.screen === 'video') refrescar(); }
     }, 1200);
     addEventListener('storage', e => { if (e.key === 'token' || e.key === 'user_admin') refrescar(); });
+    const engancharBiz = () => { if (window.LurvetaBusiness && window.LurvetaBusiness.alCambiar) window.LurvetaBusiness.alCambiar(() => { if (S.screen === 'profile') refrescar(); }); else setTimeout(engancharBiz, 500); };
+    engancharBiz();
   }
   window.LurvetaV3 = { ir, abrir: abrirPublicacion, preguntar, legado, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', arrancar); else arrancar();

@@ -57,7 +57,7 @@ function estatico(puerto) {
         return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, texto: 'Encontré varias publicaciones que te pueden servir. Empieza por la primera: es la que mejor encaja con lo que buscas.', items: ids.slice(0, 7).map(id => ({ id })) }) });
       }
       if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && PROD_GET.some(p => u.pathname === p) && r.request().method() === 'GET') {
-        try { const res = await fetch('https://api.lurveta.com' + u.pathname + u.search); return r.fulfill({ status: res.status, contentType: 'application/json', body: Buffer.from(await res.arrayBuffer()) }); } catch (_) { return r.continue(); }
+        try { const res = await fetch('https://api.lurveta.com' + u.pathname + u.search, { headers: { Origin: 'https://lurveta.com' } }); return r.fulfill({ status: res.status, contentType: 'application/json', body: Buffer.from(await res.arrayBuffer()) }); } catch (_) { return r.continue(); }
       }
       if (u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.hostname === 'lurveta.test') return r.continue();
       if (['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'cdn.jsdelivr.net', 'res.cloudinary.com', 'i.ytimg.com', 'img.youtube.com'].includes(u.hostname)) return r.continue();
@@ -73,7 +73,7 @@ function estatico(puerto) {
     await espera(3200);
     if (accion) { await accion(p); }
     await espera(ms);
-    if (scroll) { await p.evaluate(y => { const m = document.querySelector('#v3app main.scr, #raiz main'); if (m) m.scrollTop = y; }, scroll); await espera(900); }
+    if (scroll) { await p.evaluate(y => { const m = document.querySelector('#v3app main.v3-scr, #raiz main'); if (m) m.scrollTop = y; }, scroll); await espera(900); }
     const buf = await p.screenshot({ type: 'jpeg', quality: 80 });
     const info = await p.evaluate(() => ({ v3: document.documentElement.dataset.v3 || null, ancho: document.documentElement.scrollWidth })).catch(() => ({}));
     await p.close();
