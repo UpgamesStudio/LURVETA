@@ -56,7 +56,7 @@ function estatico(puerto) {
       if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && u.pathname === '/nexus/chat') {
         return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, texto: 'Encontré varias publicaciones que te pueden servir. Empieza por la primera: es la que mejor encaja con lo que buscas.', items: ids.slice(0, 7).map(id => ({ id })) }) });
       }
-      if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && PROD_GET.some(p => u.pathname === p) && r.request().method() === 'GET') {
+      if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && (PROD_GET.some(p => u.pathname === p) || (/^\/(usuarios\/perfil-publico|items\/user|colecciones\/usuario|live\/canal)\/[^/]+$/.test(u.pathname) && !/\/estudiante$/.test(u.pathname))) && r.request().method() === 'GET') {
         try { const res = await fetch('https://api.lurveta.com' + u.pathname + u.search, { headers: { Origin: 'https://lurveta.com', Referer: 'https://lurveta.com/', 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36' } }); informe.push({ prod: u.pathname, status: res.status }); return r.fulfill({ status: res.status, contentType: 'application/json', body: Buffer.from(await res.arrayBuffer()) }); } catch (_) { return r.continue(); }
       }
       if (u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.hostname === 'lurveta.test') return r.continue();
