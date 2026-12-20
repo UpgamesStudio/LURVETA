@@ -137,6 +137,10 @@ function estatico(puerto) {
   await par('40-publicar-enlace', { ctx: inv, q: 'inicio=page&pagina=publicar-enlace' }, { ctx: yo, accion: p => pubIr(p, 2), ms: 2000 });
   await par('41-publicar-revisar', { ctx: inv, q: 'inicio=page&pagina=publicar-revisar' }, { ctx: yo, accion: p => pubIr(p, 3), ms: 2000 });
   await par('42-movimientos', { ctx: inv, q: 'inicio=page&pagina=movimientos' }, { ctx: yo, accion: async p => { await ir('economy')(p); await espera(2500); await p.locator('#v3app [data-a="movimientos"]').first().click().catch(() => {}); }, ms: 3000 });
+  const eco = (sel) => async p => { await ir('economy')(p); await espera(2500); await p.locator(`#v3app [data-a="${sel}"]`).first().click().catch(() => {}); };
+  await par('48-recargar', { ctx: inv, q: 'inicio=page&pagina=recargar' }, { ctx: yo, accion: eco('recargar'), ms: 3000 });
+  await par('49-pago', { ctx: inv, q: 'inicio=page&pagina=pago' }, { ctx: yo, accion: async p => { await eco('recargar')(p); await espera(2500); await p.locator('#v3app [data-a="rec-pagar"]').first().click().catch(() => {}); }, ms: 4000 });
+  await par('50-retirar', { ctx: inv, q: 'inicio=page&pagina=retirar' }, { ctx: yo, accion: eco('retirar'), ms: 3000 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 

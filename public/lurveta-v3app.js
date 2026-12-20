@@ -465,6 +465,8 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     }
     if (pg.tipo === 'publicar') cuerpo = publicarPagina(pg);
     if (pg.tipo === 'movimientos') cuerpo = movimientosPagina(pg);
+    if (pg.tipo === 'recargar') cuerpo = recargarPagina(pg);
+    if (pg.tipo === 'retirar') cuerpo = retirarPagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
       const ICN = { mensajes: P.chat, social: P.user, publicaciones: P.up, anuncios: P.bell };
@@ -669,6 +671,74 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       + pNota('Se muestran tus últimos movimientos de Lurs y tus retiros.');
   }
 
+  // ── Recargar y Retirar (páginas del diseño). El cobro y el pago son los de siempre: UGPagos.pagar y
+  // /economia/solicitar-pago (pfSolicitarPago); la v3 solo pone la pantalla. ──
+  const pasos3 = (c, l) => bloque(`<div style="display:flex;gap:8px">${l.map((x, i) => `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px"><span style="height:4px;border-radius:2px;background:${i <= c ? A : 'rgba(255,255,255,.08)'}"></span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${i + 1} · ${x}</span></div>`).join('')}</div>`);
+  const tabla = (filas2) => bloque(`<div style="border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:11px 14px;background:#121116;font-size:11px;color:#A39C93"><span>Resumen</span><span></span></div>${filas2.map(([a, b2]) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;line-height:1.35"><span>${a}</span><span style="text-align:right">${b2}</span></div>`).join('')}</div>`);
+  const usdTxt = n => `US$${(+n || 0).toFixed(2).replace(/\.00$/, '').replace('.', ',')}`;
+  async function abrirRecargar() {
+    if (!yo()) { g('ugPedirSesion')?.('recargar Lurs'); return; }
+    S.page = { tipo: 'recargar', titulo: 'RECARGAR', datos: null, paso: 0, pk: null };
+    ir('page', { p: 'recargar' });
+    const [c, sal] = await Promise.all([jget('/tienda/catalogo', 9000), jget('/monedas/saldo', 9000)]);
+    if (!S.page || S.page.tipo !== 'recargar') return;
+    const paqs = c.ok && Array.isArray(c.d.paquetes) ? c.d.paquetes : [];
+    S.page.datos = { paqs, cat: c.ok ? c.d : null, total: sal.ok ? (sal.d.upcoins?.total ?? sal.d.monedas ?? 0) : 0, premium: !!(sal.ok && sal.d.plan) };
+    const pop = paqs[Math.min(2, paqs.length - 1)];
+    S.page.pk = pop ? pop.id : null;
+    if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
+  }
+  function recargarPagina(pg) {
+    const h1 = (h, em) => `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">${h} <em style="color:${A}">${em}</em></h1>`;
+    const lead = t => `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${t}</p>`;
+    const D2 = pg.datos, L3 = ['Paquete', 'Pagar', 'Listo'];
+    if (!D2) return h1('Recarga', 'Lurs.') + lead('Cargando…');
+    const sel = D2.paqs.find(x => x.id === pg.pk);
+    if (pg.paso === 2) return h1('¡Pago', 'confirmado!') + pasos3(2, L3) + bloque(`<div style="padding:34px 22px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><span class="v3-float" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(242,166,90,.24),rgba(242,166,90,0) 70%);color:${A}">${ic('M4.5 12.5l4.5 4.5 10.5-10.5', 26)}</span><span style="${SERIF};font-size:30px;line-height:1">Has adquirido ${lurs(sel ? sel.monedas + (D2.premium ? +sel.bonoPase || 0 : 0) : 0)} Lurs</span><span style="font-size:14px;line-height:1.5;color:#A39C93">Ya están en tu saldo. El comprobante queda en Movimientos.</span><button type="button" class="v3-press" data-a="ir" data-s="economy" style="${BTN};margin-top:6px;height:46px;padding:0 20px;border-radius:23px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">¡Genial!</button></div>`);
+    if (pg.paso === 1) return h1('Elige cómo', 'pagar.') + pasos3(1, L3) + bloque(`<div id="v3-pago" class="v3-pago"></div>`) + pNota('Pago único · sin renovación automática · retracto en 5 días hábiles si no lo usaste.') + botonesPub('Cambiar de paquete', 'rec-atras');
+    if (!D2.paqs.length) return h1('Recarga', 'Lurs.') + lead('La tienda de Lurs no está disponible ahora. Inténtalo más tarde.');
+    return h1('Recarga', 'Lurs.') + lead(`Úsalos en toda Lurveta. 1 Lur = US$${String(D2.cat?.monedaUsd ?? 0.02).replace('.', ',')}. No vencen.`) + pasos3(0, L3)
+      + bloque(`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${D2.paqs.map(x => { const on = x.id === pg.pk; return `<button type="button" data-a="rec-pk" data-k="${esc(x.id)}" aria-pressed="${on}" class="v3-press" style="${BTN};position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;min-height:58px;padding:14px;border-radius:18px;text-align:left;color:#F4F1EC;background:${on ? 'rgba(242,166,90,.1)' : '#0F0E13'};box-shadow:${on ? 'inset 0 0 0 1.5px ' + A : 'inset 0 0 0 1px rgba(255,255,255,.08)'}"><span style="flex:none;margin-top:2px;width:18px;height:18px;border-radius:50%;background:${on ? A : 'transparent'};box-shadow:${on ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,.3)'}"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font-size:15px;font-weight:600">${lurs(x.monedas)} Lurs</span>${x.id === (D2.paqs[Math.min(2, D2.paqs.length - 1)] || {}).id ? `<span style="padding:3px 7px;border-radius:999px;background:${A};color:#0B0A0C;font-size:8.5px;font-weight:700;letter-spacing:.08em">POPULAR</span>` : ''}</span><span style="font-size:13.5px;font-weight:600;color:${A}">${usdTxt(x.usd)}</span></span></button>`; }).join('')}</div>`)
+      + (sel ? tabla([['Recibes', `${lurs(sel.monedas + (D2.premium ? +sel.bonoPase || 0 : 0))} Lurs`], ['Saldo después', `${lurs((+D2.total || 0) + sel.monedas + (D2.premium ? +sel.bonoPase || 0 : 0))} Lurs`], ['Vencimiento', 'No vencen'], ['Total', `${usdTxt(sel.usd)} + comisión`]]) : '')
+      + pNota('Los Lurs comprados se usan dentro de Lurveta y no se cambian por dinero.')
+      + botonesPub('Continuar al pago', 'rec-pagar');
+  }
+  async function montarPagoV3() {
+    const pg = S.page, el = d.getElementById('v3-pago'); if (!pg || !el) return;
+    try {
+      if (typeof ugPagosListo === 'function') await ugPagosListo();
+      if (!window.UGPagos) throw new Error('No se pudo cargar el módulo de pagos');
+      await window.UGPagos.pagar(el, { producto: `monedas:${pg.pk}`, monedas: false, alExito: () => setTimeout(() => { if (S.page === pg) { pg.paso = 2; S.saldo = null; pintar({ sinAnim: false }); } }, 900) });
+    } catch (e) { el.innerHTML = `<p style="margin:0;font-size:14px;color:#F09A86">${esc(e.message || 'No se pudo cargar el pago')}</p>`; }
+  }
+
+  async function abrirRetirar() {
+    if (!yo()) { g('ugPedirSesion')?.('retirar tus ganancias'); return; }
+    S.page = { tipo: 'retirar', titulo: 'RETIRAR', datos: null };
+    ir('page', { p: 'retirar' });
+    const r = await jget('/economia/mi-saldo', 9000);
+    if (!S.page || S.page.tipo !== 'retirar') return;
+    S.page.datos = r.ok ? r.d : { error: true };
+    if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
+  }
+  function retirarPagina(pg) {
+    const h1 = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Retira tus <em style="color:${A}">ganancias.</em></h1>`;
+    const D2 = pg.datos; if (!D2) return h1 + `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;color:#A39C93">Cargando…</p>`;
+    if (D2.error) return h1 + `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;color:#A39C93">No se pudo cargar tu saldo. Inténtalo de nuevo.</p>`;
+    const uc = D2.upcoins || {}, MIN = +D2.minRetiroUC || 500, gan = Math.floor(+uc.ganadas || 0), ret = Math.floor(+uc.retenidas || 0), usdG = +D2.saldo || gan * 0.02;
+    const kpi = (k, v, dsc, dc) => `<div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">${k}</span><span style="${SERIF};font-size:30px;line-height:.95">${v}</span><span style="font-size:11.5px;color:${dc || '#A39C93'}">${dsc}</span></div>`;
+    const act = (D2.juegosElegibles || 0) > 0 || D2.ingresosLive === true || D2.puedeRetirar === true;
+    const chk = [[`Mínimo ${lurs(MIN)} Lurs ganados`, gan >= MIN], ['Verificación nivel 1 o más', !!(D2.isVerificado && D2.verificadoNivel >= 1)], ['Ingresos por ventas, apoyos o directos', act], ['Método de cobro configurado', !!D2.metodoCobro && !D2.esperaCobroHasta], ['Correo verificado', !!D2.emailVerificado]];
+    const dias = D2.retencion?.dias || 7;
+      + bloque(`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${kpi('Retirables', `${lurs(gan)} Lurs`, `≈ ${usdTxt(usdG)}`, A)}${kpi('En retención', `${lurs(ret)} Lurs`, `Pasan solos en ${dias} días`)}</div>`)
+      + bloque(`<div style="display:flex;flex-direction:column;gap:8px"><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden"><span class="v3-bar" style="display:block;height:100%;max-width:${Math.min(100, Math.round(gan / MIN * 100))}%;border-radius:3px;background:${A};box-shadow:0 0 12px ${A}"></span></span><span style="font-size:12px;color:#A39C93">${lurs(gan)} de ${lurs(MIN)} Lurs mínimos</span></div>`)
+      + pSec('Para retirar')
+      + bloque(`<div style="display:flex;flex-direction:column;gap:2px">${chk.map(([l, ok]) => `<div style="display:flex;align-items:center;gap:12px;min-height:44px"><span style="flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${ok ? A : 'transparent'};box-shadow:${ok ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,.25)'};color:#0B0A0C;font-size:12px;font-weight:700">${ok ? '✓' : ''}</span><span style="font-size:14px;line-height:1.4;color:${ok ? '#F4F1EC' : '#A39C93'}">${l}</span></div>`).join('')}</div>`)
+      + pNota('Solo se retiran los Lurs ganados. Los comprados, de tu plan o de regalo no se retiran. Pagamos en 24 a 72 h hábiles.')
+      + (D2.solicitudPagoPendiente ? pNota('Tienes un retiro en revisión: tus Lurs ganados están reservados para ese pago.') : '')
+      + botonesPub('Solicitar retiro', 'ret-pedir', 'Método de cobro', 'ret-metodo');
+  }
+
   async function abrirFavoritos(recargar) {
     S.page = { tipo: 'favoritos', titulo: 'FAVORITOS', datos: recargar && S.page && S.page.tipo === 'favoritos' ? S.page.datos : null };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'favoritos' });
@@ -728,7 +798,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
 <span style="position:relative;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.2em;color:${A}">${ic('M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM9.5 7.5v9h5', 20)}LURS</span>
 <div style="position:relative;margin-top:10px;display:flex;align-items:baseline;gap:8px"><span id="v3-saldo" style="${SERIF};font-size:60px;line-height:.9">${S.saldo === null ? '—' : esc(Number(S.saldo).toLocaleString('es-CO'))}</span><span style="font-size:14px;color:#C9C2B8">Lurs disponibles</span></div>
 <div style="position:relative;margin-top:18px;display:flex;gap:10px">
-<button class="v3-press" data-a="legado" data-t="economia" data-sec="upcoins" style="${BTN};flex:1;height:44px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
+<button class="v3-press" data-a="recargar" style="${BTN};flex:1;height:44px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
 <button class="v3-press" data-a="ir" data-s="economy" style="${BTN};flex:1;height:44px;border-radius:14px;background:rgba(255,255,255,.06);color:#F4F1EC;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Movimientos</button>
 </div>
 </div>` : `<div class="v3-rise" style="margin-top:34px;padding:26px 22px;border-radius:24px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:12px">
@@ -817,8 +887,8 @@ ${cabLateral('ECONOMÍA')}
 <div style="padding:14px;border-radius:16px;background:rgba(242,166,90,.08);box-shadow:inset 0 0 0 1px rgba(242,166,90,.3);display:flex;flex-direction:column;gap:4px"><span style="font-size:22px;font-weight:600;color:${A}">${ganados}</span><span style="font-size:12px;font-weight:600">Ganados</span><span style="font-size:11px;line-height:1.35;color:#A39C93">Ventas, apoyos, regalos y publicidad. Se retiran.</span></div>
 </div>
 <div style="position:relative;margin-top:16px;display:flex;gap:10px">
-<button class="v3-press" data-a="legado" data-t="economia" data-sec="upcoins" style="${BTN};flex:1;height:46px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
-<button class="v3-press" data-a="legado" data-t="economia" data-sec="creador" data-anc="#lve-retiro" style="${BTN};flex:1;height:46px;border-radius:14px;background:rgba(255,255,255,.06);color:#F4F1EC;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Retirar</button>
+<button class="v3-press" data-a="recargar" style="${BTN};flex:1;height:46px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
+<button class="v3-press" data-a="retirar" style="${BTN};flex:1;height:46px;border-radius:14px;background:rgba(255,255,255,.06);color:#F4F1EC;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Retirar</button>
 </div>
 </div>
 <p class="v3-rise" style="margin:14px 2px 0;font-size:12.5px;line-height:1.5;color:#A39C93;animation-delay:.1s">Retiras desde US$10 con PayPal o Mercado Pago. Lo ganado se retiene ${dias} días para cubrir contracargos. En ventas y apoyos recibes el 90 %; Lurveta se queda con el 10 %.</p>
@@ -1152,6 +1222,13 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'notif-todas': { (S.page?.datos || []).forEach(n => { n.leida = true; }); refrescar(); if (typeof ugnMarcarTodas === 'function') ugnMarcarTodas(); break; }
       case 'ajustes': ir('settings'); break;
       case 'movimientos': abrirMovimientos(); break;
+      case 'recargar': abrirRecargar(); break;
+      case 'retirar': abrirRetirar(); break;
+      case 'rec-pk': if (S.page) { S.page.pk = b.dataset.k; refrescar(); } break;
+      case 'rec-pagar': if (S.page && S.page.pk) { S.page.paso = 1; S.page.titulo = 'PAGO'; pintar({ sinAnim: false }); setTimeout(montarPagoV3, 60); } break;
+      case 'rec-atras': if (S.page) { try { window.UGPagos?.desmontar?.(d.getElementById('v3-pago')); } catch (_) {} S.page.paso = 0; S.page.titulo = 'RECARGAR'; pintar({ sinAnim: false }); } break;
+      case 'ret-pedir': if (typeof pfSolicitarPago === 'function') Promise.resolve(pfSolicitarPago()).then(() => abrirRetirar()); break;
+      case 'ret-metodo': legado('economia', 'creador', '#eco-cobro'); break;
       case 'mov-f': if (S.page) { S.page.filtro = b.dataset.k; refrescar(); } break;
       case 'pronto': toastV3(`${b.dataset.x || 'Esto'} llega pronto a Lurveta`); break;
       case 'favoritos': abrirFavoritos(); break;

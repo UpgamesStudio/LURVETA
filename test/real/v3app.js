@@ -7,7 +7,7 @@
  *  - tocar una tarjeta abre la Publicación con la transición del diseño; «atrás» vuelve; los enlaces ?id= abren la publicación
  *  - Descargar abre la descarga directa del servidor; la vista cuenta para el creador
  *  - Nexa: «Nexa está buscando», la respuesta, filtros sugeridos y MEJOR OPCIÓN; error 402 con opciones
- *  - Perfil: menú del diseño, saldo real de Lurs; Economía, Ajustes y Herramientas con el diseño; Recargar abre la tienda de siempre con un botón para volver
+ *  - Perfil: menú del diseño, saldo real de Lurs; Economía, Ajustes y Herramientas con el diseño; Recargar y Retirar con el diseño
  *  - Blog y Video con datos de /blogs/descubrir y /live/activos; sin desborde horizontal; sin errores de JavaScript
  * Uso: node test/real/v3app.js   (CAPTURAS=dir guarda capturas)
  */
@@ -59,6 +59,8 @@ async function abrir(b, web, vp, o = {}) {
     if (p === '/blogs/descubrir') return json({ success: true, secciones: { destacadas: [BLOG(1)], recientes: [1, 2, 3, 4].map(BLOG), populares: [], nexus: [], siguiendo: [] } });
     if (p === '/live/activos') return json({ lives: [{ creador: 'streamer', titulo: 'Directo de prueba', espectadores: 12, sigo: false }] });
     if (p === '/monedas/saldo') return json({ success: true, upcoins: { total: 2480 } });
+    if (p === '/tienda/catalogo') return json({ success: true, paquetes: [{ id: 'p500', monedas: 250, usd: 5 }, { id: 'p1100', monedas: 550, usd: 11 }, { id: 'p2800', monedas: 1400, usd: 28 }, { id: 'p6000', monedas: 3000, usd: 60 }], planes: [] });
+    if (p === '/economia/mi-saldo') return json({ success: true, saldo: 11.6, upcoins: { total: 2480, ganadas: 580, retenidas: 90 }, minRetiroUC: 500, retencion: { dias: 7 }, isVerificado: true, verificadoNivel: 1, emailVerificado: true, metodoCobro: null, juegosElegibles: 2 });
     if (p.startsWith('/usuarios/verifica-seguimiento')) return json({ estaSiguiendo: false });
     if (p.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T8.9-P4.6' });
     if (p.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
@@ -185,10 +187,11 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     await p.locator('#v3app nav[aria-label="Opciones de cuenta"] [data-s="economy"]').click(); await espera(1800);
     const eco = await p.evaluate(() => ({ s: document.documentElement.dataset.v3, t: document.querySelector('#v3app main')?.textContent || '' }));
     C.prueba('Economía del diseño: TUS LURS con el saldo real, Para gastar, Ganados, Recargar y Retirar', eco.s === 'economy' && /TUS LURS/.test(eco.t) && /2\.480/.test(eco.t) && /Para gastar/.test(eco.t) && /Ganados/.test(eco.t) && /Recargar/.test(eco.t) && /Retirar/.test(eco.t), eco.t.slice(0, 200));
-    await p.locator('#v3app main [data-a="legado"][data-sec="upcoins"]').first().click(); await espera(1200);
-    C.prueba('Recargar abre la tienda de Lurs de siempre con un botón para volver', await visible(p, '#economia-view') && await visible(p, '#v3-volver'));
-    await p.locator('#v3-volver').click(); await espera(1000);
-    C.prueba('el botón vuelve a la v3', await visible(p, '#v3app main.v3-scr') && !(await visible(p, '#economia-view')));
+    await p.locator('#v3app main [data-a="recargar"]').first().click(); await espera(1500);
+    C.prueba('Recargar del diseño: paquetes, Resumen y Continuar al pago', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /Recarga/.test(t) && /1\.400 Lurs/.test(t) && /POPULAR/.test(t) && /Saldo después/.test(t) && /3\.880 Lurs/.test(t) && !!document.querySelector('#v3app [data-a="rec-pagar"]'); }));
+    await p.evaluate(() => window.LurvetaV3.ir('economy')); await espera(1200);
+    await p.locator('#v3app main [data-a="retirar"]').first().click(); await espera(1500);
+    C.prueba('Retirar del diseño: Retirables, En retención y los requisitos', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /Retirables/.test(t) && /580 Lurs/.test(t) && /En retención/.test(t) && /Correo verificado/.test(t) && /Método de cobro configurado/.test(t) && !!document.querySelector('#v3app [data-a="ret-pedir"]'); }));
     await p.evaluate(() => window.LurvetaV3.ir('settings')); await espera(1500);
     C.prueba('Ajustes del diseño: Cuenta, Notificaciones, Apariencia y Legal', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /CUENTA/.test(t) && /NOTIFICACIONES/.test(t) && /APARIENCIA/.test(t) && /LEGAL/.test(t) && /Música de fondo/.test(t); }));
     await p.evaluate(() => window.LurvetaV3.ir('tools')); await espera(1500);
