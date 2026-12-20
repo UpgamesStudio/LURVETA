@@ -11,7 +11,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   const informe = [];
   const { levantar } = require('./academy-local');
   const S = await levantar({ silencioso: true, puerto: 10090, replica: true });
-  let ids = [];
+  let ids = [], propiasIds = [];
   try {
     const r = await fetch('https://api.lurveta.com/items', { headers: { Origin: 'https://lurveta.com' } });
     const j = await r.json(); const lista = Array.isArray(j) ? j : (j.items || j.data || []);
@@ -19,6 +19,10 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     const docs = lista.slice(0, 60).map(i => ({ ...i, _id: new mongoose.Types.ObjectId(String(i._id)), status: 'aprobado', linkStatus: 'online', link: 'https://www.mediafire.com/file/ejemplo', createdAt: new Date(i.createdAt || Date.now()), updatedAt: new Date() }));
     if (docs.length) await mongoose.connection.collection('juegos').insertMany(docs, { ordered: false }).catch(() => {});
     ids = docs.filter(x => x.category !== 'Video').map(x => String(x._id));
+    const base = docs.find(x => x.category !== 'Video') || {};
+    const propias = [0, 1].map(n => ({ ...base, _id: new mongoose.Types.ObjectId(), title: n ? 'Prueba rechazada' : 'Prueba propia', usuario: 'mensual', status: n ? 'rechazado' : 'aprobado', createdAt: new Date(), updatedAt: new Date() }));
+    await mongoose.connection.collection('juegos').insertMany(propias).catch(() => {});
+    propiasIds = propias.map(x => String(x._id));
     await mongoose.disconnect();
   } catch (e) { informe.push({ semilla: 0, error: String(e).slice(0, 200) }); }
   for (const u of ['estudiante', 'mensual']) { try { await fetch(S.url + '/legal/aceptacion', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${S.tokens[u]}` }, body: JSON.stringify({ version: 'T9.0-P4.7', acepto: true }) }); } catch (_) {} }
@@ -121,6 +125,49 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       informe.push({ barrido: 'pub-' + n, ...log });
       await p.close();
     }
+  });
+  await paso('navegacion', async () => {
+    const ctx = await contexto('mensual');
+    const { p, log } = await abrir(ctx);
+    const pasos = [];
+    const estado = async n => { await espera(1400); const e = await p.evaluate(() => ({ v3: document.documentElement.dataset.v3, kick: [...document.querySelectorAll('#v3app main.v3-scr span')].find(x => /letter-spacing: ?\.42em/.test(x.getAttribute('style') || ''))?.textContent || '', h1: (document.querySelector('#v3app main.v3-scr h1') || {}).textContent || '' })); pasos.push({ n, ...e }); return e; };
+    const atras = async n => { await p.evaluate(() => history.back()); return estado(n); };
+    const flecha = async n => { await p.evaluate(() => document.querySelector('#v3app main.v3-scr [data-a="volver"], #v3app main.v3-scr [data-a="cerrar"]')?.click()); return estado(n); };
+    await clic(p, { a: 'perfil' }); await estado('perfil');
+    await clic(p, { a: 'ir', s: 'economy' }); await estado('planes');
+    await atras('atrás → perfil'); await atras('atrás → inicio');
+    if (ids[0]) {
+      await clic(p, { a: 'abrir', id: ids[0] }); await estado('publicación');
+      await clic(p, { a: 'pg', p: 'resenas' }); await estado('reseñas');
+      await flecha('flecha → publicación'); await flecha('cerrar → inicio');
+    }
+    await clic(p, { a: 'mis-pub' }); await estado('mis publicaciones');
+    if (propiasIds[1]) {
+      await clic(p, { a: 'mp-ir', k: 'gestionar', id: propiasIds[1] }); await estado('gestionar');
+      await clic(p, { a: 'mp-ir', k: 'editar', id: propiasIds[1] }); await estado('editar rechazada'); await foto(p, '13-editar-rechazada');
+      await atras('atrás → gestionar'); await flecha('flecha → mis publicaciones'); await atras('atrás → inicio');
+    }
+    await clic(p, { a: 'publicar' }); await estado('publicar 1');
+    await clic(p, { a: 'pub-cat', k: 'Juego' }); await estado('publicar 2'); await foto(p, '14-publicar-paso2');
+    await clic(p, { a: 'pub-atras' }); await estado('botón atrás → categoría');
+    await clic(p, { a: 'pub-cat', k: 'Mod' }); await estado('otra categoría');
+    await atras('atrás del celular → categoría'); await flecha('flecha → inicio');
+    await clic(p, { a: 'publicar' }); await estado('reabrir publicar (debe empezar de cero)');
+    informe.push({ nombre: 'navegacion', pasos, ...log });
+    await atras('salir');
+    await clic(p, { a: 'mis-pub' }); await espera(1500);
+    if (propiasIds[0]) {
+      await clic(p, { a: 'mp-ir', k: 'gestionar', id: propiasIds[0] }); await espera(1500);
+      const resp = p.waitForResponse(r => r.request().method() === 'DELETE', { timeout: 12000 }).catch(() => null);
+      await clic(p, { a: 'mp-eliminar' }); await espera(900);
+      await p.screenshot({ path: `${OUT}/15-eliminar-confirmar.jpg`, type: 'jpeg', quality: 80 });
+      const visible = await p.evaluate(() => { const c = document.getElementById('custom-confirm'); if (!c) return 'no existe'; const r = c.getBoundingClientRect(), cs = getComputedStyle(c), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { show: c.classList.contains('show'), vis: cs.visibility, disp: cs.display, z: cs.zIndex, encima: top ? (top.closest('#custom-confirm') ? 'confirm' : (top.id || String(top.className)).slice(0, 60)) : null }; });
+      await p.evaluate(() => document.getElementById('cc-ok')?.click());
+      const r = await resp; await espera(2000);
+      await p.screenshot({ path: `${OUT}/16-eliminar-despues.jpg`, type: 'jpeg', quality: 80 });
+      informe.push({ nombre: 'eliminar', confirm: visible, delete: r ? `${r.status()} ${await r.text().catch(() => '')}`.slice(0, 200) : 'sin petición', ...log });
+    }
+    await p.close();
   });
   fs.writeFileSync(`${OUT}/informe.json`, JSON.stringify(informe, null, 1));
   await browser.close(); await S.cerrar(); process.exit(0);
