@@ -129,7 +129,7 @@ ${valoracion(c, '11.5px')}
     return `<nav aria-label="Secciones" style="display:flex;gap:22px;border-bottom:1px solid rgba(255,255,255,.07)">${T.map(([k, l]) =>
       `<button data-a="ir" data-s="${k}"${cur === k ? ' aria-current="page"' : ''} style="${BTN};background:none;padding:12px 0 13px;font-size:14px;font-weight:500;color:${cur === k ? '#F4F1EC' : '#8E8880'};box-shadow:inset 0 -2px 0 ${cur === k ? A : 'transparent'};transition:color .3s ease,box-shadow .3s ease">${l}</button>`).join('')}</nav>`;
   }
-  const fila = (m) => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:${m.h || 62}px;padding:0 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:${m.ic || '#F4F1EC'}">${ic(m.path, 19)}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;color:#8E8880">${esc(m.sub)}</span>` : ''}</span><span style="color:#6E6962">${ic(P.chev, 20)}</span></button>`;
+  const fila = (m) => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:${m.h || 62}px;padding:0 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:${m.ic || '#F4F1EC'}">${ic(m.path, 19)}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;color:#8E8880">${esc(m.sub)}</span>` : ''}</span>${m.badge ? `<span style="flex:none;padding:4px 8px;border-radius:999px;background:rgba(242,166,90,.14);color:${A};font-size:9.5px;font-weight:700;letter-spacing:.08em">${esc(m.badge)}</span>` : ''}<span style="color:#6E6962">${ic(P.chev, 20)}</span></button>`;
   const titSec = (t, r) => `<div class="v3-rise" style="margin-top:30px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">${t}</span>${r ? `<span style="font-size:12px;color:#8E8880">${r}</span>` : ''}</div>`;
   const cabLateral = (t, a = 'volver') => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button data-a="${a}" aria-label="Volver" style="${ROUND};flex:none">${ic(P.back, 20)}</button><span style="flex:1;text-align:center;font-size:12px;font-weight:600;letter-spacing:.42em">${t}</span><span style="width:44px;flex:none"></span></div>`;
   const halo = (op = '.18') => `<div aria-hidden="true" style="position:absolute;right:-140px;top:-160px;width:460px;height:460px;background:radial-gradient(closest-side,rgba(242,140,70,${op}),rgba(242,140,70,0));pointer-events:none"></div>`;
@@ -463,6 +463,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
           + pSec('De la comunidad') + (!(dt.resenas || []).length ? `<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#A39C93">Todavía nadie ha contado cómo le fue.</p>` : pChat(dt.resenas.slice(0, 40).map(x => ['them', x.texto || (x.funciono === true ? 'Me funcionó.' : x.funciono === false ? 'No me funcionó.' : 'Sin comentario.'), `@${x.usuario} · ${'★'.repeat(Math.max(0, Math.min(5, x.estrellas | 0)))}`])));
       }
     }
+    if (pg.tipo === 'publicar') cuerpo = publicarPagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
       const ICN = { mensajes: P.chat, social: P.user, publicaciones: P.up, anuncios: P.bell };
@@ -508,6 +509,139 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       abrirPagina('resenas', true);
     } catch (err) { toastV3(err.message || 'No se pudo guardar'); btn.disabled = false; }
   }
+  // ── Publicar (asistente del diseño). La lógica es la de siempre: estos pasos llenan el formulario de Publicar
+  // (script.js: pfSubirJuego, pfOpenCoverWidget, Nexa) y la subida directa (lurveta-publicar-archivo.js). ──
+  const PUB_CATS = [['Juego', 'Juego', P.play], ['Mod', 'Mod', 'M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5'], ['Optimizacion', 'Optimización', 'M13 3L5 13.5h6L10 21l8-10.5h-6z'], ['Apps', 'App', P.device], ['Ajustes', 'Herramienta', P.tools], ['Software', 'Software', P.site]];
+  const $o = id => d.getElementById(id);
+  const pubPasos = c => bloque(`<div style="display:flex;gap:8px">${['Tipo', 'Contenido', 'Enlace', 'Publicar'].map((l, i) => `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px"><span style="height:4px;border-radius:2px;background:${i <= c ? A : 'rgba(255,255,255,.08)'}"></span><span style="font-size:11.5px;color:${i === c ? '#F4F1EC' : '#8E8880'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i + 1} · ${l}</span></div>`).join('')}</div>`);
+  const campo = (id, label, ph, val, multi, hint) => `<div style="display:flex;flex-direction:column;gap:7px"><label for="${id}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${label}</label>${multi ? `<textarea id="${id}" data-pub="${id}" placeholder="${esc(ph)}" rows="3" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(val)}</textarea>` : `<input id="${id}" data-pub="${id}" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off" style="height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">`}${hint ? `<span style="font-size:12px;line-height:1.4;color:#8E8880">${hint}</span>` : ''}</div>`;
+  const botonesPub = (pl, pa, sl, sa) => bloque(`<div style="display:flex;flex-direction:column;gap:10px"><button type="button" class="v3-press v3-shine" data-a="${pa}" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${pl}</button>${sl ? `<button type="button" class="v3-press" data-a="${sa}" style="${BTN};height:50px;border-radius:18px;background:transparent;color:#F4F1EC;font-size:14.5px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">${sl}</button>` : ''}</div>`);
+  const slotPub = (n, label, sub, url) => `<button type="button" data-a="pub-img" data-n="${n}" style="${BTN};position:relative;overflow:hidden;width:100%;min-height:110px;padding:18px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.02);color:#E8E2D9;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);outline:1.5px dashed rgba(242,166,90,.35);outline-offset:-8px">${url ? `<img src="${esc(img(url, 'c_fill,g_auto,w_800,h_450,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55">` : ''}<span style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg><span style="font-size:14px;font-weight:500">${url ? 'Cambiar' : label}</span><span style="font-size:12px;color:#8E8880">${sub}</span></span></button>`;
+  const opcion = (on, a, k, t, sub) => `<button type="button" data-a="${a}" data-k="${k}" aria-pressed="${on}" class="v3-press" style="${BTN};position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;min-height:58px;padding:14px;border-radius:18px;text-align:left;color:#F4F1EC;background:${on ? 'rgba(242,166,90,.1)' : '#0F0E13'};box-shadow:${on ? 'inset 0 0 0 1.5px ' + A : 'inset 0 0 0 1px rgba(255,255,255,.08)'};transition:background .3s ease,box-shadow .3s ease"><span style="flex:none;margin-top:2px;width:18px;height:18px;border-radius:50%;background:${on ? A : 'transparent'};box-shadow:${on ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,.3)'}"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:600">${t}</span><span style="font-size:12px;line-height:1.4;color:#A39C93">${sub}</span></span></button>`;
+  function pubLeer() {   // de la página v3 al estado y al formulario de siempre
+    const P2 = S.pub; if (!P2) return;
+    marco.querySelectorAll('[data-pub]').forEach(x => { P2.v[x.dataset.pub] = x.value; });
+    const set = (id, v) => { const el = $o(id); if (el && v !== undefined) { el.value = v; try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {} } };
+    set('pf-addTitle', P2.v['pub-t']); set('pf-addDescription', P2.v['pub-d']); set('pf-addLink', P2.v['pub-l']);
+    $o('pf-extra-fields')?.querySelectorAll('[data-key]').forEach(x => { const v = P2.v['pub-x-' + x.dataset.key]; if (v !== undefined) x.value = v; });
+    const dec = $o('pf-declara'); if (dec) dec.checked = !!P2.declara;
+  }
+  function pubImgs() { return ['pf-addImage', 'pf-addImage2', 'pf-addImage3', 'pf-addImage4'].map(id => ($o(id)?.value || '').trim()); }
+  function pubArchivo() {
+    const caja = $o('pf-arc');
+    return { modo: window.UGArchivoPub ? window.UGArchivoPub.modo() : 'externo', hay: !!(caja && !caja.hidden), estado: caja?.dataset.estado || '', nombre: $o('pf-arc-nombre')?.textContent || '', tam: $o('pf-arc-tam')?.textContent || '', texto: $o('pf-arc-estado')?.textContent || '', pct: parseFloat($o('pf-arc-relleno')?.style.width) || 0, id: window.UGArchivoPub?.archivoId?.() || null };
+  }
+  function publicarPagina(pg) {
+    const P2 = S.pub || {}, v = P2.v || {}, paso = P2.paso || 0;
+    const h1 = (h, em) => `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">${h} <em style="color:${A}">${em}</em></h1>`;
+    const lead = t => `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${t}</p>`;
+    if (P2.listo) return h1('¡Ya está', 'en camino!') + bloque(`<div style="padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start"><span style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(242,166,90,.12);color:${A}">${ic('M4.5 12.5l4.5 4.5 10.5-10.5', 22, 2)}</span><span style="${SERIF};font-size:28px;line-height:1">En revisión</span><span style="font-size:14px;line-height:1.5;color:#A39C93">${P2.conArchivo ? '«Descargar» entrega tu archivo desde Lurveta cuando el antivirus termine de analizarlo.' : 'Aparecerá como «En revisión» hasta verificar el enlace. Te avisamos cuando salga al catálogo.'}</span><button type="button" data-a="ir" data-s="tools" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">Ver mis publicaciones</button></div>`) + pNota('Si el título coincide con un juego comercial, queda «en verificación» y no genera Lurs hasta que el equipo lo revise.');
+    if (paso === 0) return h1('¿Qué deseas', 'publicar hoy?') + pubPasos(0) + bloque(`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${PUB_CATS.map(([k, l, pth]) => `<button type="button" class="v3-press" data-a="pub-cat" data-k="${k}" style="${BTN};display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:96px;padding:14px 12px;border-radius:18px;background:${P2.cat === k ? 'rgba(242,166,90,.1)' : '#0F0E13'};color:#F4F1EC;text-align:left;box-shadow:${P2.cat === k ? 'inset 0 0 0 1.5px ' + A : 'inset 0 0 0 1px rgba(255,255,255,.07)'}"><span style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(242,166,90,.1);color:${A}">${ic(pth, 18)}</span><span style="font-size:13px;font-weight:600;line-height:1.25">${l}</span></button>`).join('')}</div>`);
+    if (paso === 1) {
+      const im = pubImgs();
+      return h1('Cuéntanos', 'qué es.') + pubPasos(1)
+        + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campo('pub-t', '¿Cómo se llamará tu publicación?', 'Ej: Ceniza Roja, edición sin conexión', v['pub-t'] || '')}${campo('pub-d', 'Descripción', 'Qué es, qué trae y cómo se instala', v['pub-d'] || '', true)}</div>`)
+        + botonesPub('✦ Que Nexa la escriba', 'pub-nexa-desc', 'Usar plantilla', 'pub-plantilla')
+        + bloque(slotPub(0, 'Toca para subir la portada', 'Horizontal 16:9 · JPG, PNG o WebP', im[0]))
+        + bloque(slotPub(1, 'Más imágenes o un video', 'Opcional · hasta 3', im[1]))
+        + botonesPub('Siguiente', 'pub-sig');
+    }
+    if (paso === 2) {
+      const ar = pubArchivo(), lur = ar.modo === 'lurveta', extras = [...($o('pf-extra-fields')?.querySelectorAll('[data-key]') || [])];
+      return h1('Agrega', 'el enlace.') + lead('Donde está el archivo. Si no lo alojas en Lurveta, solo mostramos tu enlace.') + pubPasos(2)
+        + bloque(`<div style="display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:10px">${opcion(lur, 'pub-aloj', 'lurveta', 'Alojar en Lurveta', 'Descarga directa, analizada con antivirus · usa tu espacio')}${opcion(!lur, 'pub-aloj', 'externo', 'Enlace externo', 'MediaFire, MEGA, Drive, Dropbox o GitHub')}</div>`)
+        + (lur ? bloque(`<div id="v3-pub-arc" style="display:flex;flex-direction:column;gap:12px">${ar.hay ? `<div style="padding:16px;border-radius:18px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:10px"><span style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><b style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ar.nombre)}</b><span style="flex:none;color:#A39C93">${esc(ar.tam)}</span></span><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden"><span data-v3arc="barra" style="display:block;height:100%;width:${ar.pct}%;border-radius:3px;background:${ar.estado === 'error' ? '#F09A86' : A};transition:width .4s ease"></span></span><span data-v3arc="texto" style="font-size:12.5px;line-height:1.45;color:${ar.estado === 'error' ? '#F09A86' : '#A39C93'}">${esc(ar.texto)}</span><button type="button" data-a="pub-arc-quitar" style="${BTN};align-self:flex-start;background:none;padding:0;color:#E8E2D9;font-size:13px;text-decoration:underline;text-underline-offset:4px">${['preparando', 'subiendo', 'cerrando'].includes(ar.estado) ? 'Cancelar' : 'Quitar'}</button></div>` : ''}${!ar.hay || ar.estado === 'error' ? slotPub(9, ar.estado === 'error' ? 'Elegir otro archivo' : 'Elegir archivo', 'Se sube a tu espacio y el antivirus lo analiza') : ''}<span style="font-size:12px;line-height:1.45;color:#8E8880">Si es un comprimido, súbelo sin contraseña: el antivirus rechaza lo que no puede abrir. Ningún antivirus garantiza que un archivo sea seguro.</span></div>`)
+          : bloque(campo('pub-l', 'Enlace de descarga', 'https://www.mediafire.com/…', v['pub-l'] || '', false, 'Sin acortadores ni enlaces directos a .exe')))
+        + (extras.length ? pSec('Detalles (opcional)') + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${extras.map(x => { const k = x.dataset.key, lab = x.closest('.pf-form-group')?.querySelector('label')?.textContent || k, val = v['pub-x-' + k] !== undefined ? v['pub-x-' + k] : x.value; if (x.tagName === 'SELECT') return `<div style="display:flex;flex-direction:column;gap:7px"><label for="pub-x-${esc(k)}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${esc(lab)}</label><select id="pub-x-${esc(k)}" data-pub="pub-x-${esc(k)}" style="height:52px;padding:0 14px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${[...x.options].map(o => `<option value="${esc(o.value)}"${o.value === val ? ' selected' : ''}>${esc(o.textContent)}</option>`).join('')}</select></div>`; return campo('pub-x-' + k, esc(lab), x.getAttribute('placeholder') || '', val, x.tagName === 'TEXTAREA'); }).join('')}</div>`) : '')
+        + botonesPub('Siguiente', 'pub-sig', 'Atrás', 'pub-atras');
+    }
+    // paso 3 · Revisar y publicar
+    const im = pubImgs(), ar = pubArchivo(), t = (v['pub-t'] || '').trim(), dsc = (v['pub-d'] || '').trim();
+    const enlaceOk = ar.modo === 'lurveta' ? !!ar.id : /^https?:\/\/\S+\.\S+/.test((v['pub-l'] || '').trim());
+    const extrasLlenos = Object.keys(v).some(k => k.startsWith('pub-x-') && String(v[k]).trim());
+    const chk = [['Título listo', !!t], [ar.modo === 'lurveta' ? 'Archivo subido' : 'Enlace permitido', enlaceOk], ['Portada lista', !!im[0]], ['Descripción completa', dsc.length >= 40], ['Detalles', extrasLlenos]];
+    const falta = chk.find(c => !c[1]);
+    return h1('Revisa y', 'publica.') + lead('Nexa revisa tu enlace, la portada y el texto antes de publicar.') + pubPasos(3)
+      + bloque(`<div style="position:relative;width:156px;height:214px;border-radius:20px;overflow:hidden;background:#121116;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07)">${im[0] ? `<img src="${esc(img(im[0], 'c_fill,g_auto,w_320,h_440,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 35%,rgba(7,7,10,.96) 100%)"></span><span style="position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px"><span style="${SERIF};font-size:21px;line-height:.98;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(t || 'Tu publicación')}</span><span style="font-size:11.5px;color:#B8B1A8">@${esc(yo() || '')}</span></span></div>`)
+      + bloque(`<div style="display:flex;flex-direction:column;gap:2px">${chk.map(([l, ok]) => `<div style="display:flex;align-items:center;gap:12px;min-height:44px"><span style="flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${ok ? A : 'transparent'};box-shadow:${ok ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,.25)'};color:#0B0A0C;font-size:12px;font-weight:700">${ok ? '✓' : ''}</span><span style="font-size:14px;line-height:1.4;color:${ok ? '#F4F1EC' : '#A39C93'}">${l}</span></div>`).join('')}</div>`)
+      + bloque(`<div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:rgba(140,120,255,.09);box-shadow:inset 0 0 0 1px rgba(167,155,255,.3)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z" fill="#B3A8FF"></path></svg><span style="font-size:13.5px;line-height:1.5;color:#E1DCFF;white-space:pre-line">${esc(P2.nexa || (falta ? (falta[0] === 'Detalles' ? '¡Casi lista! Agrega los detalles (tamaño, requisitos, versión) para que la gente sepa si le va a funcionar.' : `Falta: ${falta[0].toLowerCase()}.`) : 'Todo listo para enviar a revisión.'))}</span></div>`)
+      + botonesPub('✦ Revisar a fondo con Nexa', 'pub-nexa-rev')
+      + (P2.cat === 'Juego' ? bloque(`<button type="button" role="checkbox" aria-checked="${!!P2.declara}" data-a="pub-declara" style="${BTN};display:flex;align-items:flex-start;gap:12px;width:100%;padding:6px 0;background:none;color:#D9D3CA;text-align:left;font-size:13.5px;line-height:1.5"><span style="flex:none;margin-top:1px;width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:${P2.declara ? A : 'transparent'};box-shadow:${P2.declara ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,.3)'};color:#0B0A0C;font-size:13px;font-weight:700">${P2.declara ? '✓' : ''}</span>Declaro que soy el autor o tengo permiso, y que no es un juego comercial completo (Términos).</button>`) : '')
+      + botonesPub(P2.enviando ? 'Enviando…' : 'Publicar', 'pub-enviar', 'Atrás', 'pub-atras');
+  }
+  let pubVigia = null;
+  function abrirPublicar() {
+    if (!yo()) { g('ugPedirSesion')?.('publicar contenido'); return; }
+    if (typeof renderProfile === 'function') { try { renderProfile(); } catch (_) {} }   // deja listo el formulario de siempre (usuario, campos)
+    if (!S.pub || S.pub.listo) S.pub = { paso: 0, cat: '', v: {}, declara: false };
+    S.page = { tipo: 'publicar', titulo: 'PUBLICAR · 1 DE 4', datos: true };
+    ir('page', { p: 'publicar' });
+    clearInterval(pubVigia);
+    pubVigia = setInterval(() => {   // la subida y la portada cambian fuera de la v3: se reflejan aquí
+      if (S.screen !== 'page' || S.page?.tipo !== 'publicar') { clearInterval(pubVigia); return; }
+      const P2 = S.pub, ar = pubArchivo(), firma = JSON.stringify([pubImgs(), ar.modo, ar.hay, ar.estado, ar.nombre, ar.id]);
+      if (firma !== P2._firma) { P2._firma = firma; pubLeer(); refrescar(); return; }
+      const barra = marco.querySelector('[data-v3arc="barra"]'), txt = marco.querySelector('[data-v3arc="texto"]');   // progreso sin repintar (no se pierde lo que escribes)
+      if (barra) barra.style.width = ar.pct + '%';
+      if (txt && txt.textContent !== ar.texto) txt.textContent = ar.texto;
+    }, 700);
+  }
+  function pubPaso(n) {
+    const P2 = S.pub; pubLeer(); P2.paso = Math.max(0, Math.min(3, n)); P2.nexa = '';
+    S.page.titulo = `PUBLICAR · ${P2.paso + 1} DE 4`;
+    pintar({ sinAnim: false });
+    try { marco.querySelector('main.v3-scr').scrollTop = 0; } catch (_) {}
+  }
+  async function pubAccion(a, b) {
+    const P2 = S.pub; if (!P2) return;
+    switch (a) {
+      case 'pub-cat': {
+        P2.cat = b.dataset.k;
+        const btn = [...d.querySelectorAll('#pf-cat-grid [onclick]')].find(x => x.getAttribute('onclick').includes(`'${P2.cat}'`));
+        if (typeof pfOnCategoryChange === 'function') pfOnCategoryChange(P2.cat, btn || null);
+        pubPaso(1); break;
+      }
+      case 'pub-sig':
+        pubLeer();
+        if (P2.paso === 1 && !(P2.v['pub-t'] || '').trim()) { toastV3('Escribe el nombre de tu publicación'); break; }
+        if (P2.paso === 1 && !pubImgs()[0]) { toastV3('La portada es obligatoria'); break; }
+        if (P2.paso === 2 && pubArchivo().modo !== 'lurveta' && !(P2.v['pub-l'] || '').trim()) { toastV3('Pega el enlace de descarga'); break; }
+        if (P2.paso === 2 && pubArchivo().modo === 'lurveta' && window.UGArchivoPub?.mensaje?.()) { toastV3(window.UGArchivoPub.mensaje()); break; }
+        pubPaso(P2.paso + 1); break;
+      case 'pub-atras': pubPaso(P2.paso - 1); break;
+      case 'pub-img': if (typeof pfOpenCoverWidget === 'function') { pubLeer(); if (+b.dataset.n === 9) { $o('pf-arc-elegir')?.click(); } else pfOpenCoverWidget(+b.dataset.n); } break;
+      case 'pub-aloj': { pubLeer(); d.querySelector(`.v3-aloj [data-aloj="${b.dataset.k}"]`)?.click(); setTimeout(refrescar, 60); break; }
+      case 'pub-arc-quitar': $o('pf-arc-quitar')?.click(); setTimeout(refrescar, 120); break;
+      case 'pub-plantilla': pubLeer(); if (typeof pfpPlantilla === 'function') { try { await pfpPlantilla(); } catch (_) {} P2.v['pub-d'] = $o('pf-addDescription')?.value || ''; refrescar(); } break;
+      case 'pub-nexa-desc': {
+        pubLeer(); if (!(P2.v['pub-t'] || '').trim()) { toastV3('Escribe primero el nombre'); break; }
+        if (typeof pfpNexusDescribe !== 'function') break;
+        b.disabled = true; b.textContent = '✦ Nexa está escribiendo…';
+        try { await pfpNexusDescribe(); } catch (_) {}
+        P2.v['pub-d'] = $o('pf-addDescription')?.value || P2.v['pub-d']; refrescar(); break;
+      }
+      case 'pub-nexa-rev': {
+        pubLeer(); if (typeof pfRevisarConNexus !== 'function') break;
+        b.disabled = true; b.textContent = '✦ Nexa está revisando…';
+        let r = null; try { r = await pfRevisarConNexus(true); } catch (_) {}
+        const txt = ($o('pf-nexus-res')?.innerText || '').replace(/\s+\n/g, '\n').trim();
+        P2.nexa = r && Array.isArray(r.hechos) ? [r.resumen, ...r.hechos.filter(h => h.tipo !== 'ok').map(h => (h.tipo === 'bad' ? '✗ ' : '• ') + h.texto), ...(r.sugerencias || []).slice(0, 2).map(x => '✦ ' + x)].filter(Boolean).join('\n') : (txt || 'Nexa no pudo revisarla ahora.');
+        refrescar(); break;
+      }
+      case 'pub-declara': pubLeer(); P2.declara = !P2.declara; refrescar(); break;
+      case 'pub-enviar': {
+        if (P2.enviando || typeof pfSubirJuego !== 'function') break;
+        pubLeer(); P2.enviando = true; refrescar();
+        const conArchivo = pubArchivo().modo === 'lurveta' && !!pubArchivo().id;
+        try { await pfSubirJuego(); } catch (_) {}
+        P2.enviando = false;
+        if (!($o('pf-addTitle')?.value || '').trim()) { P2.listo = true; P2.conArchivo = conArchivo; S.page.titulo = 'PUBLICADO'; S.tools = null; pintar({ sinAnim: false }); }
+        else refrescar();
+        break;
+      }
+    }
+  }
+
   async function abrirFavoritos(recargar) {
     S.page = { tipo: 'favoritos', titulo: 'FAVORITOS', datos: recargar && S.page && S.page.tipo === 'favoritos' ? S.page.datos : null };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'favoritos' });
@@ -686,10 +820,12 @@ ${titSec('Movimientos', MESES[new Date().getMonth()])}
     const k = (v, l, bl) => `<div style="padding:14px 0 14px 12px;display:flex;flex-direction:column;gap:5px;border-left:${bl}"><span style="font-size:20px;font-weight:600">${v}</span><span style="font-size:11px;line-height:1.3;color:#A39C93">${l}</span></div>`;
     const filas = [
       { a: 'mi-perfil', label: 'Mis publicaciones', sub: 'Tu página pública con todo lo que subiste', path: P.grid },
+      { a: 'pronto', data: ' data-x="Nexa Studio"', label: 'Nexa Studio', sub: 'Revisa enlace, portada y texto antes de enviar', path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF', badge: 'PRÓXIMAMENTE' },
       { a: 'href', data: ' data-u="./blog.html"', label: 'Mi blog', sub: 'Editor por bloques, temas y estadísticas', path: P.doc },
       { a: 'href', data: ' data-u="./live.html?estudio=1"', label: 'Lurveta Live', sub: 'Directos con chat, regalos y Super Chats', path: P.live },
       { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Curso Python Professional', path: P.cap },
       { a: 'legado', data: ' data-t="economia" data-sec="creador"', label: 'Analíticas', sub: 'Vistas, descargas, apoyos y ganancias', path: P.chart },
+      { a: 'pronto', data: ' data-x="La guía de categorías"', label: 'Guía de categorías', sub: 'Qué va en cada tipo de publicación', path: P.doc, badge: 'PRÓXIMAMENTE' },
     ];
     return `${halo()}<div style="position:relative;padding:18px 24px 48px">
 ${cabLateral('HERRAMIENTAS')}
@@ -776,8 +912,11 @@ ${w ? `${titSec('Equipo')}<div class="v3-rise" style="margin-top:12px;display:fl
       { a: 'pf', data: ' data-k="nombre"', label: 'Nombre de usuario', sub: '@' + u.toLowerCase(), path: P.user },
       { a: 'pf', data: ' data-k="email"', label: 'Correo', sub: 'Cambia el correo de tu cuenta', path: 'M3.5 6.5h17v11h-17zM3.5 7l8.5 6 8.5-6' },
       { a: 'pf', data: ' data-k="pass"', label: 'Contraseña', sub: 'Cámbiala cuando quieras', path: 'M14.5 9.5a4 4 0 11-3.6 5.7L4 21.5V18h2.5v-2.5H9l1.4-1.4M15.5 8.5h.01' },
+      { a: 'pronto', data: ' data-x="La verificación en dos pasos"', label: 'Verificación en dos pasos', sub: 'Un código extra al entrar', path: 'M6 11h12v9.5H6zM8.5 11V8a3.5 3.5 0 017 0v3', badge: 'PRÓXIMAMENTE' },
+      { a: 'pronto', data: ' data-x="Ver tus sesiones abiertas"', label: 'Sesiones abiertas', sub: 'Dispositivos con tu cuenta abierta', path: P.device, badge: 'PRÓXIMAMENTE' },
       { a: 'business', label: 'Tipo de cuenta', sub: 'Personal o Business', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
       { a: 'pf', data: ' data-k="repair"', label: 'Recuperar publicaciones', sub: 'Si cambiaste de nombre y no las ves', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
+      { a: 'pronto', data: ' data-x="Cambiar el idioma y la región"', label: 'Idioma y región', sub: 'Español · Colombia', path: P.compass, badge: 'PRÓXIMAMENTE' },
       { a: 'push', label: 'Avisos en el celular', sub: A2.pushOn ? 'Activados en este dispositivo' : 'Notificaciones push', path: P.bell },
       ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'instalar', label: 'Instalar la app', sub: 'Lurveta en tu pantalla de inicio', path: P.device }] : []),
     ] : [
@@ -788,6 +927,7 @@ ${w ? `${titSec('Equipo')}<div class="v3-rise" style="margin-top:12px;display:fl
     const legal = [
       { a: 'href', data: ' data-u="./terminos_condiciones.html"', label: 'Términos y condiciones', sub: 'Versión vigente', path: P.doc },
       { a: 'href', data: ' data-u="./politica-privacidad.html"', label: 'Política de privacidad', sub: 'Qué guardamos y por qué', path: 'M12 3L4.5 6v6c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V6z' },
+      { a: 'pronto', data: ' data-x="La página de estados del sistema"', label: 'Estados del sistema', sub: 'Sin conexión, 404 y mantenimiento', path: 'M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.5 16a5 5 0 017 0M12 19.5h.01', badge: 'PRÓXIMAMENTE' },
     ];
     return `${halo()}<div style="position:relative;padding:18px 24px 48px">
 ${cabLateral('AJUSTES')}
@@ -795,10 +935,13 @@ ${cabLateral('AJUSTES')}
 ${rotulo('CUENTA')}
 <nav class="v3-rise" aria-label="Cuenta" style="margin-top:4px;display:flex;flex-direction:column">${cuenta.map(fila).join('')}</nav>
 ${u ? `${rotulo('NOTIFICACIONES')}<div class="v3-rise" style="margin-top:4px;display:flex;flex-direction:column">${notifs.map(([k, l, sub]) => filaSw(l, sub, interruptor(pr ? pr[k] !== false : true, 'pref', k, l))).join('')}</div>` : ''}
+${u ? `${rotulo('PRIVACIDAD')}<div class="v3-rise" style="margin-top:4px;display:flex;flex-direction:column">${[['Perfil público', 'Cualquiera puede ver tu perfil', 'El perfil privado'], ['Mostrar mi actividad', 'Lo que descargas y comentas', 'Ocultar tu actividad']].map(([l, sub, x]) => filaSw(l, sub, `<button type="button" data-a="pronto" data-x="${x}" style="${BTN};flex:none;padding:5px 9px;border-radius:999px;background:rgba(242,166,90,.14);color:${A};font-size:9.5px;font-weight:700;letter-spacing:.08em">PRÓXIMAMENTE</button>`)).join('')}</div>` : ''}
 ${rotulo('APARIENCIA')}
-<div class="v3-rise" style="margin-top:4px;display:flex;flex-direction:column">${filaSw('Música de fondo', 'Suena suave mientras navegas', interruptor(mus, 'musica', '1', 'Música de fondo'))}</div>
+<div class="v3-rise" role="group" aria-label="Tema" style="margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">${[['Oscuro', true], ['Claro', false], ['Sistema', false]].map(([l, on]) => `<button type="button" ${on ? '' : `data-a="pronto" data-x="El tema ${l.toLowerCase()}"`} aria-pressed="${on}" style="${BTN};height:42px;border-radius:12px;font-size:13.5px;font-weight:500;background:${on ? '#F4F1EC' : 'transparent'};color:${on ? '#0B0A0C' : '#E8E2D9'}">${l}</button>`).join('')}</div>
+<div class="v3-rise" style="margin-top:6px;display:flex;flex-direction:column">${filaSw('Música de fondo', 'Suena suave mientras navegas', interruptor(mus, 'musica', '1', 'Música de fondo'))}</div>
 ${rotulo('LEGAL')}
 <nav class="v3-rise" aria-label="Legal" style="margin-top:4px;display:flex;flex-direction:column">${legal.map(fila).join('')}</nav>
+${u ? `<button type="button" class="v3-press v3-rise" data-a="pronto" data-x="Eliminar tu cuenta desde aquí" style="${BTN};margin-top:28px;width:100%;height:50px;border-radius:16px;background:rgba(240,154,134,.08);color:#F09A86;font-size:14px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(240,154,134,.3)">Eliminar mi cuenta <span style="margin-left:6px;font-size:9.5px;font-weight:700;letter-spacing:.08em;opacity:.85">· PRÓXIMAMENTE</span></button>` : ''}
 </div>`;
   }
   async function cargarAjustes() {
@@ -981,11 +1124,13 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'notif-vaciar': if (typeof ugnVaciar === 'function') Promise.resolve(ugnVaciar()).then(() => { if (S.page && typeof UGN !== 'undefined') { S.page.datos = UGN.lista; refrescar(); } }); break;
       case 'notif-todas': { (S.page?.datos || []).forEach(n => { n.leida = true; }); refrescar(); if (typeof ugnMarcarTodas === 'function') ugnMarcarTodas(); break; }
       case 'ajustes': ir('settings'); break;
+      case 'pronto': toastV3(`${b.dataset.x || 'Esto'} llega pronto a Lurveta`); break;
       case 'favoritos': abrirFavoritos(); break;
       case 'coleccion-ver': window.UGR?.abrir?.(b.dataset.id, () => abrirFavoritos(true)); break;
       case 'coleccion-nueva': window.UGR?.editar?.(null, () => abrirFavoritos(true)); break;
       case 'pf': if (typeof pfOpenSettings === 'function') { legado('profile'); const k = b.dataset.k; setTimeout(() => pfOpenSettings(k), 160); } break;
-      case 'publicar': legado('upload'); break;
+      case 'publicar': abrirPublicar(); break;
+      case 'pub-cat': case 'pub-sig': case 'pub-atras': case 'pub-img': case 'pub-aloj': case 'pub-arc-quitar': case 'pub-plantilla': case 'pub-nexa-desc': case 'pub-nexa-rev': case 'pub-declara': case 'pub-enviar': pubAccion(b.dataset.a, b); break;
       case 'push': if (S.ajustes?.pushOn) { if (typeof ugnAbrirPanel === 'function') { ugnAbrirPanel(); setTimeout(() => typeof ugnAjustes === 'function' && ugnAjustes(true), 200); } } else if (typeof ugnSuscribir === 'function') Promise.resolve(ugnSuscribir(false)).then(ok => { toastV3(ok ? 'Avisos activados en este celular' : 'No se pudieron activar los avisos aquí'); cargarAjustes(); }); break;
       case 'instalar': window.UpGamesPWA?.instalar?.(); break;
       case 'pref': { const k = b.dataset.k, P2 = (S.ajustes ||= {}).prefs ||= {}, v = P2[k] === false; P2[k] = v; refrescar(); fetch(`${API()}/push/prefs`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok()}` }, body: JSON.stringify({ [k]: v }) }).then(r => { if (!r.ok) throw 0; }).catch(() => { P2[k] = !v; refrescar(); toastV3('No se pudo guardar'); }); break; }

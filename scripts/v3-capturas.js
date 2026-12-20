@@ -120,6 +120,22 @@ function estatico(puerto) {
   await par('22-favoritos', { ctx: inv, q: 'inicio=page&pagina=favoritos' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1000); await p.locator('[data-a="favoritos"]').first().click().catch(() => {}); }, ms: 3000 });
   await par('29-notificaciones', { ctx: inv, q: 'inicio=page&pagina=notificaciones' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1000); await p.locator('[data-a="notificaciones"]').first().click().catch(() => {}); }, ms: 3000 });
   await par('35-business', { ctx: inv, q: 'inicio=business&estado=' + encodeURIComponent('{"biz":true}') }, { ctx: yo, accion: ir('business'), ms: 3500 });
+  const pubIr = async (p, hasta) => {
+    await ir('tools')(p); await espera(1500); await p.locator('#v3app [data-a="publicar"]').first().click().catch(() => {}); await espera(1500);
+    if (hasta < 1) return;
+    await p.locator('#v3app [data-a="pub-cat"][data-k="Juego"]').first().click().catch(() => {}); await espera(1200);
+    if (hasta < 2) return;
+    await p.fill('#pub-t', 'Ceniza Roja, edición sin conexión').catch(() => {}); await p.fill('#pub-d', 'Juego de acción sin conexión para Android con 12 niveles, mando Bluetooth y modo difícil.').catch(() => {});
+    await p.evaluate(() => { const i = document.getElementById('pf-addImage'); if (i) i.value = 'https://res.cloudinary.com/demo/image/upload/sample.jpg'; });
+    await p.locator('#v3app [data-a="pub-sig"]').first().click().catch(() => {}); await espera(1200);
+    if (hasta < 3) return;
+    await p.fill('#pub-l', 'https://www.mediafire.com/file/abc123/ceniza.apk/file').catch(() => {});
+    await p.locator('#v3app [data-a="pub-sig"]').first().click().catch(() => {}); await espera(1200);
+  };
+  await par('38-publicar-tipo', { ctx: inv, q: 'inicio=page&pagina=publicar-tipo' }, { ctx: yo, accion: p => pubIr(p, 0), ms: 2000 });
+  await par('39-publicar-contenido', { ctx: inv, q: 'inicio=page&pagina=publicar-contenido' }, { ctx: yo, accion: p => pubIr(p, 1), ms: 2000 });
+  await par('40-publicar-enlace', { ctx: inv, q: 'inicio=page&pagina=publicar-enlace' }, { ctx: yo, accion: p => pubIr(p, 2), ms: 2000 });
+  await par('41-publicar-revisar', { ctx: inv, q: 'inicio=page&pagina=publicar-revisar' }, { ctx: yo, accion: p => pubIr(p, 3), ms: 2000 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 
