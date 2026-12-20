@@ -423,8 +423,9 @@ async function reflejarEnPublicacion(juegoId) {
  * (en análisis o disponible) y aún sin publicación. El cliente solo envía el id; dueño y estado se comprueban aquí.
  */
 async function paraPublicar(usuario, archivoId) {
-    if (!esId(archivoId)) throw new ErrorNegocio(400, 'ARCHIVO', 'El archivo no es válido. Súbelo de nuevo.');
-    const a = await Archivo.findOne({ _id: archivoId, estado: { $in: ['cuarentena', 'aprobado'] } }).lean();
+    // Solo un texto con forma de id llega a la consulta (nunca un objeto del cuerpo de la petición)
+    if (typeof archivoId !== 'string' || !esId(archivoId)) throw new ErrorNegocio(400, 'ARCHIVO', 'El archivo no es válido. Súbelo de nuevo.');
+    const a = await Archivo.findOne({ _id: { $eq: archivoId }, estado: { $in: ['cuarentena', 'aprobado'] } }).lean();
     const w = a && await Workspace.findById(a.workspaceId).select('estado duenoId').lean();
     if (!a || !w || w.estado !== 'activo' || await E.duenoUsuario(w) !== usuario) throw new ErrorNegocio(404, 'ARCHIVO', 'No encontramos ese archivo en tu espacio. Súbelo de nuevo.');
     if (a.juegoId) throw new ErrorNegocio(409, 'ARCHIVO', 'Ese archivo ya pertenece a otra publicación.');
@@ -434,7 +435,7 @@ async function paraPublicar(usuario, archivoId) {
 /** Enlaza el archivo a la publicación recién creada. Si estaba aprobado pasa a ser el que entrega «Descargar». */
 async function vincular(archivoId, juegoId) {
     const r = await B.transaccion(async session => {
-        const a = await Archivo.findOne({ _id: archivoId, juegoId: null, estado: { $in: ['cuarentena', 'aprobado'] } }).session(session).lean();
+        const a = await Archivo.findOne({ _id: { $eq: String(archivoId) }, juegoId: null, estado: { $in: ['cuarentena', 'aprobado'] } }).session(session).lean();
         if (!a) throw new ErrorNegocio(409, 'ARCHIVO', 'El archivo cambió mientras se publicaba. Súbelo de nuevo.');
         const destino = String(juegoId), vigente = a.estado === 'aprobado';
         const version = (await Archivo.countDocuments({ juegoId: destino }).session(session)) + 1;
