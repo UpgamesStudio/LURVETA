@@ -57,7 +57,7 @@ function estatico(puerto) {
         return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, texto: 'Encontré varias publicaciones que te pueden servir. Empieza por la primera: es la que mejor encaja con lo que buscas.', items: ids.slice(0, 7).map(id => ({ id })) }) });
       }
       if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && PROD_GET.some(p => u.pathname === p) && r.request().method() === 'GET') {
-        try { const res = await fetch('https://api.lurveta.com' + u.pathname + u.search, { headers: { Origin: 'https://lurveta.com' } }); return r.fulfill({ status: res.status, contentType: 'application/json', body: Buffer.from(await res.arrayBuffer()) }); } catch (_) { return r.continue(); }
+        try { const res = await fetch('https://api.lurveta.com' + u.pathname + u.search, { headers: { Origin: 'https://lurveta.com', Referer: 'https://lurveta.com/', 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36' } }); informe.push({ prod: u.pathname, status: res.status }); return r.fulfill({ status: res.status, contentType: 'application/json', body: Buffer.from(await res.arrayBuffer()) }); } catch (_) { return r.continue(); }
       }
       if (u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.hostname === 'lurveta.test') return r.continue();
       if (['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'cdn.jsdelivr.net', 'res.cloudinary.com', 'i.ytimg.com', 'img.youtube.com'].includes(u.hostname)) return r.continue();
@@ -111,6 +111,7 @@ function estatico(puerto) {
   await par('11-blog', { ctx: inv, q: 'inicio=blog' }, { ctx: inv, accion: ir('blog'), ms: 3500 });
   await par('12-video', { ctx: inv, q: 'inicio=video' }, { ctx: inv, accion: ir('video'), ms: 3500 });
   await par('13-economia-vista-de-siempre', { ctx: inv, q: 'inicio=economy' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1200); await p.locator('[data-a="legado"][data-t="economia"]').first().tap().catch(() => {}); } });
+  await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 
   fs.writeFileSync(`${OUT}/informe.json`, JSON.stringify(informe, null, 2));

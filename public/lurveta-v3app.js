@@ -417,43 +417,42 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   window.openDetail = function (item) { abrirPublicacion(item, null); };   // Nexa, notificaciones, enlaces compartidos
 
   // ── Páginas de la publicación: reseñas y comentarios ───────────────────────
+  // Bloques de las páginas del diseño (13 · PÁGINAS): cabecera, titular, burbujas, campos, chips, barras y botones
+  const bloque = (html, extra = '') => `<div class="v3-rise" style="margin-top:18px;animation-delay:.14s${extra}">${html}</div>`;
+  const pSec = (t, r) => bloque(`<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="${SERIF};font-size:26px;line-height:1.05">${t}</span>${r ? `<span style="flex:none;font-size:12px;color:#8E8880">${r}</span>` : ''}</div>`);
+  const BURBUJA = { me: ['flex-end', A, '#0B0A0C', 'none', '20px 20px 6px 20px'], them: ['flex-start', '#16141B', '#F4F1EC', 'inset 0 0 0 1px rgba(255,255,255,.08)', '6px 20px 20px 20px'] };
+  const pChat = l => bloque(`<div style="display:flex;flex-direction:column;gap:12px">${l.map(([q, t, n]) => { const m = BURBUJA[q]; return `<div style="display:flex;flex-direction:column;align-items:${m[0]};gap:4px">${n ? `<span style="font-size:11px;color:#8E8880;padding:0 6px">${esc(n)}</span>` : ''}<span style="max-width:86%;padding:11px 15px;border-radius:${m[4]};background:${m[1]};color:${m[2]};box-shadow:${m[3]};font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere">${esc(t)}</span></div>`; }).join('')}</div>`);
+  const pCampo = (id, label, ph, val = '') => bloque(`<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:7px"><label for="${id}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${label}</label><textarea id="${id}" name="t" maxlength="500" placeholder="${ph}" rows="3" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(val)}</textarea></div></div>`);
+  const pBoton = l => bloque(`<div style="display:flex;flex-direction:column;gap:10px"><button type="submit" class="v3-press v3-shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${l}</button></div>`);
+  const pChips = (a, opciones, sel) => bloque(`<div class="v3-hs" style="gap:8px;margin:0 -24px;padding:0 24px 2px">${opciones.map(([k, l]) => { const on = sel === k; return `<button type="button" data-a="${a}" data-k="${k}" aria-pressed="${on}" style="${BTN};flex:none;height:40px;padding:0 15px;border-radius:20px;font-size:13px;font-weight:500;white-space:nowrap;background:${on ? '#F4F1EC' : 'transparent'};color:${on ? '#0B0A0C' : '#E8E2D9'};box-shadow:${on ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.16)'};transition:background .3s ease,color .3s ease">${l}</button>`; }).join('')}</div>`);
+  const pBarras = l => bloque(`<div style="display:flex;flex-direction:column;gap:12px">${l.map(([label, v, w]) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#C9C2B8">${label}</span><span style="font-weight:600">${v}</span></span><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden"><span class="v3-bar" style="display:block;height:100%;max-width:${w}%;border-radius:3px;background:linear-gradient(90deg,rgba(242,166,90,.55),${A})"></span></span></div>`).join('')}</div>`);
+  const titularPartido = t => { const p = String(t || '').trim().split(/\s+/); if (p.length < 2) return ['', p[0] || '']; const em = p.pop(); return [p.join(' '), em]; };
   function pagina() {
     const pg = S.page || {}, it = S.detail;
-    const cab = `${cabLateral(esc(pg.titulo || ''))}`;
-    let cuerpo = '<div class="v3-rise" style="margin-top:40px;font-size:14px;color:#8E8880">Cargando…</div>';
+    const cab = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button data-a="volver" aria-label="Volver" style="${ROUND};flex:none">${ic(P.back, 20)}</button><span style="flex:1;text-align:center;font-size:11px;font-weight:600;letter-spacing:.3em;line-height:1.4">${esc(pg.titulo || '')}</span><span style="width:44px;flex:none"></span></div>`;
+    const h1 = (h, em) => `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s;overflow-wrap:anywhere">${esc(h)} <em style="color:${A}">${esc(em)}</em></h1>`;
+    const lead = t => t ? `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${t}</p>` : '';
+    let cuerpo = '';
     if (pg.tipo === 'comentarios') {
-      const l = pg.datos;
-      cuerpo = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Lo que dice <em style="color:${A}">la comunidad.</em></h1>
-<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${esc(it ? it.title : '')}</p>
-<form data-f="comentar" class="v3-rise" style="margin-top:22px;display:flex;flex-direction:column;gap:10px;animation-delay:.14s"><label for="v3-com" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Tu comentario</label><textarea id="v3-com" name="t" maxlength="500" rows="3" placeholder="${yo() ? 'Escribe algo útil para los demás' : 'Inicia sesión para comentar'}" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></textarea><button type="submit" class="v3-press v3-shine" style="${BTN};height:50px;border-radius:16px;background-color:${A};color:#0B0A0C;font-size:15px;font-weight:600">Publicar comentario</button></form>
-${Array.isArray(l) ? (l.length ? `<div class="v3-rise" style="margin-top:26px;display:flex;flex-direction:column">${l.map(c => `<div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1C1A21;font-size:12px;font-weight:600">${esc(iniciales(c.usuario))}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;gap:8px;align-items:baseline"><span style="font-size:14px;font-weight:500">@${esc(c.usuario)}</span><span style="font-size:11.5px;color:#8E8880">${esc(typeof timeAgo === 'function' ? timeAgo(c.fecha) : '')}</span></span><span style="font-size:14px;line-height:1.5;color:#D9D3CA;overflow-wrap:anywhere">${esc(c.texto)}</span></span></div>`).join('')}</div>`
-        : vacio('Sé el primero en comentar.', 'Cuenta qué te pareció o cómo lo instalaste.', P.chat)) : cuerpo}`;
+      const l = Array.isArray(pg.datos) ? pg.datos : null, mio = (yo() || '').toLowerCase();
+      cuerpo = h1('La', 'conversación.')
+        + (l === null ? lead('Cargando…') : l.length ? pChat(l.slice(0, 60).map(c => String(c.usuario || '').toLowerCase() === mio ? ['me', c.texto, 'Tú'] : ['them', c.texto, '@' + c.usuario])) : lead('Nadie ha comentado todavía. Sé el primero.'))
+        + `<form data-f="comentar">${pCampo('v3-com', 'Escribe una opinión…', yo() ? 'Escribe una opinión…' : 'Inicia sesión para comentar')}${pBoton('Enviar comentario')}</form>`;
     } else if (pg.tipo === 'resenas') {
-      const dt = pg.datos;
-      if (dt) {
-        const s = dt.resumen || { n: 0, dist: [0, 0, 0, 0, 0] }, max = Math.max(1, ...(s.dist || [0]));
-        const pct = s.si + s.no ? Math.round(s.si / (s.si + s.no) * 100) : null;
-        cuerpo = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Reseñas <em style="color:${A}">reales.</em></h1>
-<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${esc(it ? it.title : '')}</p>
-${s.n ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;animation-delay:.14s"><div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">Promedio</span><span style="${SERIF};font-size:30px;line-height:.95">${(+s.promedio).toFixed(1).replace('.', ',')}</span><span style="display:flex;gap:2px">${starsSvg(+s.promedio)}</span></div><div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">Le funcionó</span><span style="${SERIF};font-size:30px;line-height:.95">${pct === null ? '—' : pct + ' %'}</span><span style="font-size:11.5px;color:#A39C93">${nfmt(s.n)} reseña${s.n === 1 ? '' : 's'}</span></div></div>
-<div class="v3-rise" style="margin-top:18px;display:flex;flex-direction:column;gap:12px">${[5, 4, 3, 2, 1].map(e => `<div style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#C9C2B8">${e} estrella${e > 1 ? 's' : ''}</span><span style="font-weight:600">${nfmt(s.dist[e - 1])}</span></span><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden"><span class="v3-bar" style="display:block;height:100%;max-width:${Math.round(s.dist[e - 1] / max * 100)}%;border-radius:3px;background:linear-gradient(90deg,rgba(242,166,90,.55),${A})"></span></span></div>`).join('')}</div>` : ''}
-${formResena(dt, it)}
-${(dt.resenas || []).length ? `<div class="v3-rise" style="margin-top:22px;display:flex;flex-direction:column">${dt.resenas.map(x => `<div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px;font-weight:500">@${esc(x.usuario)}</span><span style="display:flex;gap:2px">${starsSvg(x.estrellas)}</span>${x.funciono === true ? `<span style="padding:4px 8px;border-radius:999px;background:rgba(242,166,90,.12);color:${A};font-size:10px;font-weight:600">FUNCIONÓ</span>` : x.funciono === false ? '<span style="padding:4px 8px;border-radius:999px;background:rgba(240,154,134,.12);color:#F09A86;font-size:10px;font-weight:600">NO FUNCIONÓ</span>' : ''}</span>${x.texto ? `<span style="font-size:14px;line-height:1.5;color:#D9D3CA;overflow-wrap:anywhere">${esc(x.texto)}</span>` : ''}</div>`).join('')}</div>` : (s.n ? '' : vacio('Aún no hay reseñas.', 'Sé el primero en contar si te funcionó.', P.star))}`;
+      const dt = pg.datos, [h, em] = titularPartido(it ? (it.serieInfo?.base || it.title) : '');
+      if (!dt) cuerpo = h1(h, em) + lead('Cargando…');
+      else {
+        const s = dt.resumen || { n: 0, dist: [0, 0, 0, 0, 0] }, n = s.n || 0, pct = s.si + s.no ? Math.round(s.si / (s.si + s.no) * 100) : null;
+        const propio = it && yo() && String(it.usuario || '').toLowerCase() === yo().toLowerCase();
+        const F = S.page.form || (S.page.form = { e: dt.mia?.estrellas || 0, f: dt.mia ? dt.mia.funciono : null });
+        cuerpo = h1(h, em)
+          + lead(n ? `${(+s.promedio).toFixed(1).replace('.', ',')} de 5 · ${nfmt(n)} reseña${n === 1 ? '' : 's'}${pct !== null ? ` · ${pct} % dice que le funcionó` : ''}` : 'Todavía no tiene reseñas.')
+          + (n ? pBarras([5, 4, 3, 2, 1].map(e => { const v = Math.round((s.dist[e - 1] || 0) / n * 100); return [`${e} estrella${e > 1 ? 's' : ''}`, `${v} %`, Math.max(3, v)]; })) : '')
+          + (propio ? '' : `<form data-f="resena">${pSec(dt.mia ? 'Tu reseña' : 'Tu reseña')}${pChips('res-est', [1, 2, 3, 4, 5].map(k => [String(k), '★ ' + k]), String(F.e || ''))}${pChips('res-func', [['1', '👍 Me funcionó'], ['0', '👎 No me funcionó']], F.f === true ? '1' : F.f === false ? '0' : '')}${pCampo('v3-res', 'Cuenta cómo te fue', 'Corre perfecto en mi celular…', F.t !== undefined ? F.t : (dt.mia?.texto || ''))}${pBoton(dt.mia ? 'Actualizar reseña' : 'Publicar reseña')}</form>`)
+          + ((dt.resenas || []).length ? pSec('De la comunidad') + pChat(dt.resenas.slice(0, 40).map(x => ['them', x.texto || (x.funciono === true ? 'Me funcionó.' : x.funciono === false ? 'No me funcionó.' : 'Sin comentario.'), `@${x.usuario} · ${'★'.repeat(Math.max(0, Math.min(5, x.estrellas | 0)))}`])) : '');
       }
     }
     return `${halo('.16')}<div style="position:relative;padding:18px 24px 56px">${cab}${cuerpo}</div>`;
-  }
-  function formResena(dt, it) {
-    if (!it || (yo() && String(it.usuario || '').toLowerCase() === yo().toLowerCase())) return '';
-    const F = S.page.form || (S.page.form = { e: dt.mia?.estrellas || 0, f: dt.mia ? dt.mia.funciono : null });
-    const op = (on, label, k) => `<button type="button" data-a="res-func" data-k="${k}" aria-pressed="${on}" style="${BTN};flex:1;height:44px;border-radius:14px;font-size:14px;font-weight:500;background:${on ? A : 'transparent'};color:${on ? '#0B0A0C' : '#E8E2D9'};box-shadow:${on ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.18)'}">${label}</button>`;
-    return `<form data-f="resena" class="v3-rise" style="margin-top:22px;padding:18px;border-radius:22px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:14px">
-<span style="${SERIF};font-size:26px;line-height:1">${dt.mia ? 'Tu reseña' : 'Escribe tu reseña'}</span>
-<div role="radiogroup" aria-label="Tu calificación" style="display:flex;gap:6px">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === F.e}" aria-label="${n} estrella${n > 1 ? 's' : ''}" data-a="res-est" data-k="${n}" style="${BTN};width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04)"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="${n <= F.e ? A : 'rgba(255,255,255,.18)'}"></path></svg></button>`).join('')}</div>
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12.5px;font-weight:500;color:#C9C2B8">¿Te funcionó?</span><div style="display:flex;gap:8px">${op(F.f === true, 'Sí', '1')}${op(F.f === false, 'No', '0')}</div></div>
-<textarea name="t" maxlength="500" rows="3" placeholder="Cuenta tu experiencia (opcional): ¿cómo lo instalaste? ¿qué versión?" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(F.t !== undefined ? F.t : (dt.mia?.texto || ''))}</textarea>
-<button type="submit" class="v3-press v3-shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${dt.mia ? 'Actualizar reseña' : 'Publicar reseña'}</button>
-</form>`;
   }
   async function enviarResena(f) {
     const it = S.detail, F = S.page && S.page.form; if (!it || !F) return;
@@ -469,7 +468,6 @@ ${(dt.resenas || []).length ? `<div class="v3-rise" style="margin-top:22px;displ
       abrirPagina('resenas', true);
     } catch (err) { toastV3(err.message || 'No se pudo guardar'); btn.disabled = false; }
   }
-  const vacio = (t, s, p) => `<div class="v3-rise" style="margin-top:22px;padding:34px 22px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><span class="v3-float" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(242,166,90,.24),rgba(242,166,90,0) 70%);color:${A}">${ic(p, 26)}</span><span style="${SERIF};font-size:26px;line-height:1">${t}</span><span style="font-size:13.5px;line-height:1.5;color:#A39C93">${s}</span></div>`;
   async function abrirPagina(tipo, recargar) {
     const it = S.detail; if (!it) return;
     S.page = { tipo, titulo: tipo === 'resenas' ? 'RESEÑAS' : 'COMENTARIOS', datos: recargar && S.page ? S.page.datos : null };
@@ -504,21 +502,21 @@ ${(dt.resenas || []).length ? `<div class="v3-rise" style="margin-top:22px;displ
 <span style="${SERIF};font-size:34px;line-height:1">Estás explorando sin cuenta.</span>
 <span style="font-size:14px;line-height:1.5;color:#A39C93">Crea tu cuenta para descargar, guardar publicaciones y recibir Lurs.</span>
 <button class="v3-press v3-shine" data-a="registro" style="${BTN};margin-top:6px;height:52px;border-radius:16px;background-color:${A};color:#0B0A0C;font-size:15px;font-weight:600">Crear cuenta</button>
-<button class="v3-press" data-a="entrar" style="${BTN};height:48px;border-radius:16px;background:transparent;color:#F4F1EC;font-size:14.5px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Ya tengo cuenta</button>
 </div>`;
     // Ajuste de Jhonatan: el panel admin y el mapa del prototipo no aparecen en la plataforma.
     let menu = [
       { a: 'mi-perfil', label: 'Mi perfil', sub: 'Tu página pública, seguidores y publicaciones', path: P.user },
       { a: 'legado', data: ' data-t="profile"', label: 'Herramientas', sub: 'Publicar, mis publicaciones y analíticas', path: P.tools },
+      ...(biz ? [{ a: 'href', data: ' data-u="./business.html"', label: 'Panel Business', sub: 'Ingresos, descargas y equipo', path: P.chart }] : []),
       { a: 'legado', data: ' data-t="economia"', label: 'Economía', sub: 'Lurs, planes, pagos y retiros', path: P.coin },
       { a: 'notificaciones', label: 'Notificaciones', sub: 'Respuestas, ventas, seguidores y avisos', path: P.bell },
       { a: 'href', data: ' data-u="./chats.html"', label: 'Mensajes', sub: 'Chats, grupos y comunidades', path: P.chat },
       { a: 'legado', data: ' data-t="favs"', label: 'Favoritos y colecciones', sub: 'Lo que guardaste para después', path: P.heart },
       { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Cursos con certificado', path: P.cap },
       { a: 'ajustes', label: 'Ajustes', sub: 'Cuenta, privacidad, notificaciones', path: P.gear },
-      { a: 'href', data: ' data-u="./blogs-guia.html"', label: 'Ayuda', sub: 'Guías y soporte', path: P.compass },
+      { a: 'href', data: ' data-u="/#preguntas"', label: 'Ayuda', sub: 'Preguntas frecuentes y soporte', path: P.compass },
     ];
-    if (!u) menu = menu.filter(m => ['Ayuda'].includes(m.label));
+    if (!u) menu = menu.filter(m => ['Ajustes', 'Ayuda'].includes(m.label));
     else menu.push({ a: 'salir', label: 'Cerrar sesión', sub: '@' + u.toLowerCase(), path: P.out, color: '#F09A86', ic: '#F09A86' });
     return `${halo()}<div style="position:relative;padding:18px 24px 40px">
 <div style="display:flex;justify-content:space-between;align-items:center"><button data-a="volver" aria-label="Volver" style="${ROUND}">${ic(P.back, 20)}</button><span style="font-size:12px;font-weight:600;letter-spacing:.42em">PERFIL</span><span style="width:44px"></span></div>
@@ -693,7 +691,7 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
       case 'mi-perfil': if (yo() && typeof visitarPerfil === 'function') visitarPerfil(yo()); break;
       case 'business': if (window.LurvetaBusiness) window.LurvetaBusiness.abrir(); else location.href = './business.html'; break;
       case 'notificaciones': if (typeof ugnAbrirPanel === 'function') ugnAbrirPanel(); else legado('profile'); break;
-      case 'ajustes': if (typeof pfOpenSettings === 'function') { legado('profile'); setTimeout(() => pfOpenSettings(), 120); } break;
+      case 'ajustes': if (!yo()) { g('ugPedirSesion')?.('cambiar tus ajustes'); break; } if (typeof pfOpenSettings === 'function') { legado('profile'); setTimeout(() => pfOpenSettings(), 120); } break;
       case 'legado': legado(b.dataset.t, b.dataset.sec); break;
       case 'href': location.href = b.dataset.u; break;
       case 'registro': location.href = typeof ugUrlLogin === 'function' ? ugUrlLogin(true) : '/login.html?registro=1'; break;
