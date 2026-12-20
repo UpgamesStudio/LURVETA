@@ -77,17 +77,9 @@
     });
     marcar();
 
-    // Sugerencia del diseño: un toque la escribe en la barra de Nexa y busca
+    // La sugerencia «Prueba: …» se retiró (Jhonatan, 20 dic 2026).
     const sub = $('.r2-sub', banner);
-    const SUGERENCIA = 'juegos de acción offline para Android';
-    if (sub) {
-      sub.textContent = '';
-      const p = d.createElement('button');
-      p.type = 'button'; p.className = 'v3-prueba';
-      p.innerHTML = 'Prueba: <span></span>'; $('span', p).textContent = SUGERENCIA;
-      p.addEventListener('click', () => preguntar(SUGERENCIA));
-      sub.appendChild(p);
-    }
+    if (sub) sub.textContent = '';
 
     // Barra de Nexa: abajo, sobre el menú inferior
     const form = d.createElement('form');
