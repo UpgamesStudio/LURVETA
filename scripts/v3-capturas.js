@@ -107,6 +107,13 @@ function estatico(puerto) {
     }
     informe.push({ business: ws || r });
   } catch (e) { informe.push({ business: String(e).slice(0, 200) }); }
+  // Un chat de prueba entre «estudiante» y «anual» (base local)
+  try {
+    const env = (t, para, texto) => fetch(S.url + '/chat/enviar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` }, body: JSON.stringify({ para, texto }) });
+    await env(S.tokens.anual, 'estudiante', '¡Hola! Te paso la beta de la v2.4 para que la pruebes.');
+    await env(S.tokens.estudiante, 'anual', 'Genial, ¿trae el modo foto?');
+    await env(S.tokens.anual, 'estudiante', 'Sí, y arreglamos el lag del segundo jefe.');
+  } catch (_) {}
   const inv = await contexto(), yo = await contexto(S.tokens.estudiante, 'estudiante'), biz = await contexto(S.tokens.mensual, 'mensual');
   const ir = (s, o) => p => p.evaluate(([s, o]) => window.LurvetaV3 && window.LurvetaV3.ir(s, o || {}), [s, o]);
   const tapPrimera = async p => { await ir('explore')(p); await espera(1500); const l = p.locator('#v3-catalogo [data-a="abrir"]').first(); if (await l.count()) await l.tap().catch(() => {}); };
@@ -163,6 +170,8 @@ function estatico(puerto) {
   const bz = k => async p => { await ir('business')(p); await espera(2500); await p.locator(`#v3app [data-a="bz"][data-k="${k}"]`).first().click().catch(() => {}); };
   for (const [n, k, ref] of [['57', 'servicios', 'business-servicios'], ['58', 'proyectos', 'business-proyectos'], ['59', 'archivos', 'business-archivos'], ['60', 'equipo', 'business-equipo'], ['61', 'analitica', 'business-analitica'], ['62', 'planes', 'business-planes'], ['63', 'historial', 'business-historial']])
     await par(`${n}-business-${k}`, { ctx: inv, q: 'inicio=page&pagina=' + ref }, { ctx: biz, accion: bz(k), ms: 3000 });
+  await par('64-chats', { ctx: inv, q: 'inicio=page&pagina=chats' }, { ctx: yo, url: LOCAL + '/public/chats.html', ms: 3000 });
+  await par('65-conversacion', { ctx: inv, q: 'inicio=page&pagina=conversacion' }, { ctx: yo, url: LOCAL + '/public/chats.html?usuario=anual', ms: 3500 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 
