@@ -17,6 +17,7 @@
  * Modos:
  *   MONGODB_URI=… node scripts/limpiar-lives.js                    → PRUEBA: solo cuenta qué borraría (no escribe nada)
  *   MONGODB_URI=… node scripts/limpiar-lives.js --exportar DIR     → además guarda una copia JSON de lo que borraría
+ *   MONGODB_URI=… node scripts/limpiar-lives.js --exportar -        → la copia sale por la salida estándar (para guardarla fuera del servidor)
  *   MONGODB_URI=… node scripts/limpiar-lives.js --borrar --exportar DIR --confirmar BORRAR-LIVES
  *        → exporta primero y SOLO si la copia se escribió completa, borra. Sin las tres opciones no borra nada.
  *
@@ -59,6 +60,16 @@ async function contar(db) {
 }
 
 async function exportar(db, dir) {
+    // «-»: la copia sale por la salida estándar (p. ej. railway ssh … > copia-lives.json) y el resumen por la de errores
+    if (dir === '-') {
+        const todo = {};
+        for (const [col, f] of Object.entries(FILTROS)) todo[col] = await db.collection(col).find(f, col === 'usuarios' ? { projection: { _id: 1, usuario: 1 } } : {}).toArray();
+        const texto = BSON.EJSON.stringify(todo, { relaxed: false });
+        const leido = BSON.EJSON.parse(texto);
+        for (const col of Object.keys(FILTROS)) if (leido[col].length !== todo[col].length) throw new Error(`La copia de ${col} no quedó completa`);
+        await new Promise((ok, mal) => process.stdout.write(texto + '\n', e => e ? mal(e) : ok()));
+        return Object.fromEntries(Object.entries(todo).map(([c, d]) => [c, { documentos: d.length, archivo: 'salida estándar' }]));
+    }
     fs.mkdirSync(dir, { recursive: true });
     const sello = new Date().toISOString().replace(/[:.]/g, '-');
     const hechos = {};
@@ -94,10 +105,12 @@ async function main() {
     await cli.connect();
     try {
         const db = cli.db();
-        const salida = { modo: o.borrar ? 'borrar' : 'prueba', antes: await contar(db) };
+        const salida = { modo: o.borrar ? 'borrar' : 'prueba', baseDeDatos: db.databaseName, antes: await contar(db) };
+        // Seguridad: una URI sin base apunta a «test»; sin cuentas no es la base de Lurveta y no se borra nada
+        if (o.borrar && !(await db.collection('usuarios').estimatedDocumentCount())) throw new Error(`La base «${db.databaseName}» no tiene cuentas: no es la de Lurveta. No se borró nada.`);
         if (o.exportar) salida.copia = await exportar(db, o.exportar);
         if (o.borrar) { salida.borrado = await borrar(db); salida.despues = await contar(db); }
-        console.log(JSON.stringify(salida, null, 2));
+        (o.exportar === '-' ? console.error : console.log)(JSON.stringify(salida, null, 2));
     } finally { await cli.close(); }
 }
 
