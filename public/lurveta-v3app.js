@@ -467,6 +467,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (pg.tipo === 'movimientos') cuerpo = movimientosPagina(pg);
     if (pg.tipo === 'recargar') cuerpo = recargarPagina(pg);
     if (pg.tipo === 'retirar') cuerpo = retirarPagina(pg);
+    if (pg.tipo === 'metodo-cobro') cuerpo = metodoCobroPagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
       const ICN = { mensajes: P.chat, social: P.user, publicaciones: P.up, anuncios: P.bell };
@@ -752,6 +753,58 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       + botonesPub('Solicitar retiro', 'ret-pedir', 'Método de cobro', 'ret-metodo');
   }
 
+  // ── Campos de formulario de la v3 (mismo estilo que Publicar) ──
+  const campoF = (id, label, ph, val = '', tipo = 'text', ac = 'off', hint = '') => `<div style="display:flex;flex-direction:column;gap:7px"><label for="${id}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${label}</label><input id="${id}" data-f="${id}" type="${tipo}" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="${ac}" style="height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${hint ? `<span style="font-size:12px;line-height:1.4;color:#8E8880">${hint}</span>` : ''}</div>`;
+  const leerF = () => { const o = {}; marco.querySelectorAll('[data-f]').forEach(x => { o[x.dataset.f] = x.value; }); return o; };
+  const opcionesF = (ops, sel, a) => bloque(`<div style="display:flex;flex-direction:column;gap:10px">${ops.map(o => opcion(o.k === sel, a, o.k, o.t, o.s)).join('')}</div>`);
+  async function jenviar(ruta, metodo, cuerpo) {
+    try { const r = await fetch(API() + ruta, { method: metodo, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok()}` }, body: cuerpo ? JSON.stringify(cuerpo) : undefined }); const j = await r.json().catch(() => ({})); return { ok: r.ok && j.success !== false, status: r.status, d: j }; }
+    catch (_) { return { ok: false, status: 0, d: { error: 'Error de conexión' } }; }
+  }
+
+  // ── Método de cobro (diseño «metodo-cobro»): mismo PUT /economia/metodo-cobro de siempre, con contraseña ──
+  async function abrirMetodoCobro() {
+    if (!yo()) { g('ugPedirSesion')?.('configurar tu método de cobro'); return; }
+    S.page = { tipo: 'metodo-cobro', titulo: 'COBRO', datos: null, tipoM: 'paypal', v: {} };
+    ir('page', { p: 'metodo-cobro' });
+    const r = await jget('/economia/metodo-cobro', 9000);
+    if (!S.page || S.page.tipo !== 'metodo-cobro') return;
+    S.page.datos = r.ok ? r.d : { error: true };
+    if (r.ok && r.d.metodo?.tipo) S.page.tipoM = r.d.metodo.tipo;
+    if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
+  }
+  function metodoCobroPagina(pg) {
+    const h1 = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Dónde <em style="color:${A}">cobras.</em></h1>`;
+    const D2 = pg.datos; if (!D2) return h1 + `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;color:#A39C93">Cargando…</p>`;
+    if (D2.error) return h1 + `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;color:#A39C93">No se pudo cargar tu método de cobro. Inténtalo de nuevo.</p>`;
+    const tipos = (D2.tipos && D2.tipos.length ? D2.tipos : [{ id: 'paypal', nombre: 'PayPal' }, { id: 'mercadopago', nombre: 'Mercado Pago' }]);
+    const sub = { paypal: 'A tu correo de PayPal', mercadopago: 'A tu cuenta de Mercado Pago' };
+    const v = pg.v || {}, m = D2.metodo;
+    const actual = m ? pNota(`Ahora cobras con <b style="color:#F4F1EC">${esc(m.resumen || m.nombre)}</b>.${D2.esperaHasta ? ` Por seguridad podrás retirar desde el ${esc(new Date(D2.esperaHasta).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}.` : ''}`) : '';
+    const campos = pg.tipoM === 'mercadopago'
+      ? campoF('mc-cuenta', 'Correo o celular de Mercado Pago', 'tu@correo.com o 3001234567', v['mc-cuenta'] || '', 'text', 'email') + campoF('mc-titular', 'Nombre del titular', 'Como aparece en tu cuenta', v['mc-titular'] || '', 'text', 'name')
+      : campoF('mc-email', 'Correo de PayPal', 'tu@correo.com', v['mc-email'] || '', 'email', 'email');
+    return h1 + actual
+      + opcionesF(tipos.map(t => ({ k: t.id, t: t.nombre, s: sub[t.id] || '' })), pg.tipoM, 'mc-tipo')
+      + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campos}${campoF('mc-pass', 'Tu contraseña de Lurveta', 'Para confirmar el cambio', '', 'password', 'current-password')}</div>`)
+      + pNota(`No se puede pagar a un número de tarjeta. Tus datos se guardan cifrados. Si cambias el método, los retiros esperan ${D2.esperaHoras || 48} h.`)
+      + botonesPub('Guardar método', 'mc-guardar');
+  }
+  async function guardarMetodoCobro(btn) {
+    const pg = S.page; if (!pg || pg.tipo !== 'metodo-cobro') return;
+    const f = leerF(); pg.v = { ...pg.v, ...f, 'mc-pass': '' };
+    if (!f['mc-pass']) { toastV3('Escribe tu contraseña para confirmar'); return; }
+    const datos = pg.tipoM === 'mercadopago' ? { cuenta: f['mc-cuenta'] || '', titular: f['mc-titular'] || '' } : { email: f['mc-email'] || '' };
+    if (btn) btn.disabled = true;
+    const r = await jenviar('/economia/metodo-cobro', 'PUT', { tipo: pg.tipoM, datos, password: f['mc-pass'] });
+    if (btn) btn.disabled = false;
+    const pass = d.getElementById('mc-pass'); if (pass) pass.value = '';
+    if (!r.ok) { toastV3(r.d.error || 'No se pudo guardar'); return; }
+    toastV3(r.d.mensaje || 'Método de cobro guardado');
+    pg.datos = { ...pg.datos, metodo: r.d.metodo, esperaHasta: r.d.esperaHasta }; pg.v = {};
+    pintar({ sinAnim: true, mantener: true });
+  }
+
   async function abrirFavoritos(recargar) {
     S.page = { tipo: 'favoritos', titulo: 'FAVORITOS', datos: recargar && S.page && S.page.tipo === 'favoritos' ? S.page.datos : null };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'favoritos' });
@@ -880,7 +933,7 @@ ${cuenta}
     const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
     const filas = [
       { a: 'movimientos', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
-      { a: 'legado', data: ' data-t="economia" data-sec="creador" data-anc="#eco-cobro"', label: 'Método de cobro', sub: 'PayPal o Mercado Pago', path: 'M3.5 6.5h17v11h-17zM3.5 10h17' },
+      { a: 'metodo-cobro', data: '', label: 'Método de cobro', sub: 'PayPal o Mercado Pago', path: 'M3.5 6.5h17v11h-17zM3.5 10h17' },
       { a: 'legado', data: ' data-t="economia" data-sec="premium"', label: 'Mi Premium', sub: 'Tu plan, renovación y beneficios', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
       { a: 'legado', data: ' data-t="economia" data-sec="creador"', label: 'Rendimiento', sub: 'Lo que ganas por publicación', path: P.chart },
       { a: 'ugx', data: ' data-x="misiones"', label: 'Misiones', sub: 'Gana Lurs cada semana', path: P.star },
@@ -1248,7 +1301,10 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       } break;
       case 'rec-atras': if (S.page) { try { window.UGPagos?.desmontar?.(d.getElementById('v3-pago')); } catch (_) {} S.page.paso = 0; S.page.titulo = 'RECARGAR'; pintar({ sinAnim: false }); } break;
       case 'ret-pedir': if (typeof pfSolicitarPago === 'function') Promise.resolve(pfSolicitarPago()).then(() => abrirRetirar()); break;
-      case 'ret-metodo': legado('economia', 'creador', '#eco-cobro'); break;
+      case 'ret-metodo': abrirMetodoCobro(); break;
+      case 'metodo-cobro': abrirMetodoCobro(); break;
+      case 'mc-tipo': if (S.page) { S.page.v = { ...S.page.v, ...leerF(), 'mc-pass': '' }; S.page.tipoM = b.dataset.k; refrescar(); } break;
+      case 'mc-guardar': guardarMetodoCobro(b); break;
       case 'mov-f': if (S.page) { S.page.filtro = b.dataset.k; refrescar(); } break;
       case 'pronto': toastV3(`${b.dataset.x || 'Esto'} llega pronto a Lurveta`); break;
       case 'favoritos': abrirFavoritos(); break;
