@@ -200,20 +200,37 @@ function reporte(direccion) {
 // ── 3. PANEL ────────────────────────────────────────────────────────
 const SECCIONES = [['entradas', 'document-text', 'Entradas'], ['paginas', 'copy', 'Páginas'], ['notas', 'chatbox', 'Notas'], ['mensajes', 'mail', 'Mensajes'], ['estadisticas', 'stats-chart', 'Estadísticas'], ['ingresos', 'cash', 'Ingresos'], ['tema', 'color-palette', 'Tema'], ['ajustes', 'settings', 'Ajustes']];
 
+// Trazos del diseño v3 (24×24, línea 1.6)
+const V3P = { doc: 'M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 15.5h6', clock: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2', edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  chart: 'M4 20V10M10 20V4M16 20v-7M2.5 20.5h19', star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z', link: 'M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1 1M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1',
+  mail: 'M3.5 6.5h17v11h-17zM3.5 7l8.5 6 8.5-6', back: 'M15 5l-7 7 7 7', chev: 'M9 5l7 7-7 7', mas: 'M12 6.5v.01M12 12v.01M12 17.5v.01', site: 'M3.5 5h17v14h-17zM3.5 9h17M7 13h6M7 16h4', plus: 'M12 5v14M5 12h14' };
+const svg3 = (d, n = 19) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"></path></svg>`;
+// Fila del diseño: ícono en cuadro, título, detalle, insignia y flecha
+const fila3 = ({ attrs = '', path, label, sub = '', badge = '', badgeTono = '', fin = '' }) => `<div class="v3p-fila" role="button" tabindex="0" ${attrs}><span class="v3p-ic">${svg3(path)}</span><span class="v3p-tx"><b>${h(label)}</b>${sub ? `<small>${h(sub)}</small>` : ''}</span>${badge ? `<em class="v3p-badge ${badgeTono}">${h(badge)}</em>` : ''}${fin || `<span class="v3p-chev">${svg3(V3P.chev, 18)}</span>`}</div>`;
+// «Estudio Kael» → «Estudio» + «Kael.» en ámbar, como el titular del diseño
+function partirTitulo(t) {
+  const p = String(t || 'Mi sitio').trim().split(/\s+/);
+  const ult = p.length > 1 ? p.pop() : p[0], pri = p.length && p[0] !== ult ? p.join(' ') : '';
+  return [pri, ult.replace(/[.!?…]+$/, '') + '.'];
+}
+
 function panel() {
-  const b = S.blog;
-  app.innerHTML = `<div class="panel">
+  const b = S.blog, [t1, t2] = partirTitulo(b.titulo), host = String(b.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  app.innerHTML = `<div class="panel v3p">
     <header class="barra">
-      <a class="ico" href="/" aria-label="Volver a Lurveta">${ico('chevron-back')}</a>
-      <button class="quien" id="cambiar"><b><span>${h(b.titulo)}</span>${ico('chevron-down')}</b><small>${h(b.url.replace(/^https?:\/\//, ''))}</small></button>
-      <a class="btn chico" href="${h(b.url)}" target="_blank" rel="noopener">${ico('open-outline')} Ver</a>
+      <a class="ico v3p-volver" href="./biblioteca.html?v3=mis-blogs" aria-label="Volver a Mis blogs">${svg3(V3P.back, 20)}</a>
+      <span class="v3p-k">POST STUDIO</span>
     </header>
-    <nav class="nav" aria-label="Secciones">${SECCIONES.map(([id, i, n]) => `<button data-v="${id}" class="${S.vista === id ? 'on' : ''}">${ico(i + (S.vista === id ? '' : '-outline'))}<span>${n}</span>${id === 'mensajes' ? '<em class="globo" id="globo" hidden></em>' : ''}</button>`).join('')}</nav>
+    <div class="v3p-cab">
+      <div class="v3p-h1" role="heading" aria-level="1">${t1 ? `${h(t1)} ` : ''}<em>${h(t2)}</em></div>
+      <p class="v3p-lead"><a href="${h(b.url)}" target="_blank" rel="noopener">${h(host)}</a>${S.blogs.length > 1 || S.blogs.length < S.maximo ? ` · <button type="button" class="v3p-cambiar" id="cambiar">${S.blogs.length > 1 ? 'Cambiar de sitio' : 'Crear otro sitio'}</button>` : ''}</p>
+    </div>
+    <nav class="nav" aria-label="Secciones">${SECCIONES.map(([id, i, n]) => `<button data-v="${id}" class="${S.vista === id ? 'on' : ''}" aria-pressed="${S.vista === id}"><span>${n}</span>${id === 'mensajes' ? '<em class="globo" id="globo" hidden></em>' : ''}</button>`).join('')}</nav>
     <main class="vista" id="vista"><div class="cargando"><span class="giro"></span></div></main>
   </div>`;
   $('.nav', app).onclick = e => { const x = e.target.closest('[data-v]'); if (x) { S.vista = x.dataset.v; panel(); } };
-  $('#cambiar').onclick = menuBlogs;
-  api(`/blogs/${b.id}/mensajes`).then(r => pintarGlobo(r.sinLeer)).catch(() => {});
+  $('#cambiar')?.addEventListener('click', menuBlogs);
+  api(`/blogs/${b.id}/mensajes`).then(r => { S.sinLeer = r.sinLeer || 0; pintarGlobo(r.sinLeer); const f = $('[data-ir="mensajes"] small'); if (f) f.textContent = S.sinLeer ? `${S.sinLeer} sin leer` : 'Contactos y pedidos de tu sitio'; const bd = $('[data-ir="mensajes"] .v3p-badge'); if (bd) { bd.textContent = S.sinLeer || ''; bd.hidden = !S.sinLeer; } }).catch(() => {});
   ({ entradas: () => vistaLista('entrada'), paginas: () => vistaLista('pagina'), notas: vistaNotas, mensajes: vistaMensajes, estadisticas: vistaEstadisticas, ingresos: vistaIngresos, tema: vistaTema, ajustes: vistaAjustes })[S.vista]();
 }
 
@@ -237,16 +254,26 @@ async function vistaLista(tipo) {
   try { lista = (await api(`/blogs/${S.blog.id}/entradas?tipo=${tipo}`)).entradas; } catch (e) { v.innerHTML = `<div class="vacio"><b>No se pudo cargar</b>${h(e.message)}</div>`; return; }
   if (!v.isConnected) return;
   const aviso = S.blog.estado !== 'activo' ? `<div class="seccion glass" style="border-color:rgba(255,204,0,.4)"><h2>${ico('warning-outline')} Blog en revisión</h2><p>Tu blog recibió reportes y no se muestra al público hasta que el equipo de Lurveta lo revise.</p></div>` : '';
-  v.innerHTML = `<h1>${esPag ? 'Páginas' : 'Entradas'}</h1><p class="sub">${esPag ? 'Crea y organiza las páginas de tu sitio.' : 'Administra tus artículos y abre Post Studio para escribir.'}</p>${aviso}
-    ${lista.length ? `<div class="lista">${lista.map(e => {
-      const [txt, color] = e.estado === 'programada' && new Date(e.publicadaEn) <= new Date() ? ESTADOS.publicada : ESTADOS[e.estado];
-      return `<div class="item glass" data-e="${h(e.id)}" role="button" tabindex="0">
-        <div class="mini" ${e.portada ? `style="background-image:url('${h(mini(e.portada, 200))}')"` : ''}>${e.portada ? '' : h((e.titulo[0] || '?').toUpperCase())}</div>
-        <div class="cuerpo"><b>${h(e.titulo)}</b><div class="datos"><span class="chip ${color}">${txt}</span><span>${h(fechaCorta(e.estado === 'borrador' ? e.actualizada : e.publicadaEn))}</span>${e.estado !== 'borrador' ? `<span>${ico('eye-outline')} ${num(e.vistas)}</span>` : ''}</div></div>
-        <button class="ico" data-menu="${h(e.id)}" aria-label="Más opciones">${ico('ellipsis-vertical')}</button></div>`;
+  const ICO_EST = { publicada: V3P.doc, programada: V3P.clock, borrador: V3P.edit };
+  const detalle = e => e.estado === 'borrador' ? `Borrador · ${fechaCorta(e.actualizada)}`
+    : e.estado === 'programada' && new Date(e.publicadaEn) > new Date() ? `Programada · ${new Date(e.publicadaEn).toLocaleString('es', { weekday: 'long', hour: 'numeric', minute: '2-digit' })}`
+    : `Publicada · ${num(e.vistas)} visita${e.vistas === 1 ? '' : 's'}`;
+  const accesos = esPag ? '' : `<nav class="v3p-filas v3p-b" aria-label="Más de tu sitio">
+      ${fila3({ attrs: 'data-ir="estadisticas"', path: V3P.chart, label: 'Estadísticas', sub: 'Visitas, contactos y de dónde llegan' })}
+      ${fila3({ attrs: 'data-ir="tema"', path: V3P.star, label: 'Tema y marca', sub: 'Colores, letras y diseño' })}
+      ${fila3({ attrs: 'data-ir="ajustes"', path: V3P.link, label: 'Dominio propio', sub: S.blog.dominio?.nombre || S.blog.dominio || 'Conecta tu propio dominio' })}
+      ${fila3({ attrs: 'data-ir="mensajes"', path: V3P.mail, label: 'Mensajes y pedidos', sub: S.sinLeer ? `${S.sinLeer} sin leer` : 'Contactos y pedidos de tu sitio', badge: S.sinLeer ? String(S.sinLeer) : '' })}
+    </nav>`;
+  v.innerHTML = `<h1 class="v3p-sr">${esPag ? 'Páginas' : 'Entradas'}</h1>${aviso}
+    ${lista.length ? `<div class="lista v3p-filas v3p-b">${lista.map(e => {
+      const est = e.estado === 'programada' && new Date(e.publicadaEn) <= new Date() ? 'publicada' : e.estado;
+      return `<div class="item v3p-fila" data-e="${h(e.id)}" role="button" tabindex="0"><span class="v3p-ic">${svg3(ICO_EST[est] || V3P.doc)}</span><span class="v3p-tx"><b>${h(e.titulo)}</b><small>${h(detalle({ ...e, estado: est }))}</small></span><em class="v3p-badge">${h(ESTADOS[est][0].toUpperCase())}</em>
+        <button class="ico v3p-mas" data-menu="${h(e.id)}" aria-label="Más opciones de ${h(e.titulo)}">${svg3(V3P.mas, 18)}</button></div>`;
     }).join('')}</div>`
-    : `<div class="vacio">${ico(esPag ? 'copy-outline' : 'document-text-outline')}<b>${esPag ? 'Aún no tienes páginas' : 'Escribe tu primera entrada'}</b>Toca el botón <b style="display:inline;color:var(--g)">+</b> para empezar.</div>`}
-    <button class="fab" id="nueva" aria-label="${esPag ? 'Crear página' : 'Crear entrada'}">${ico('add')}</button>`;
+    : `<div class="vacio v3p-b"><b>${esPag ? 'Aún no tienes páginas' : 'Escribe tu primera entrada'}</b>${esPag ? 'Crea la portada o cualquier página de tu sitio.' : 'Cuenta algo de tu proyecto: novedades, guías o detrás de cámaras.'}</div>`}
+    <div class="v3p-b"><button class="v3p-pri fab" id="nueva" type="button">${esPag ? 'Nueva página' : 'Nueva entrada'}</button></div>
+    ${accesos}`;
+  v.querySelectorAll('[data-ir]').forEach(x => { x.onclick = () => { S.vista = x.dataset.ir; panel(); }; x.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); x.click(); } }; });
   $('#nueva', v).onclick = () => editor(tipo);
   v.onclick = e => {
     const m = e.target.closest('[data-menu]');

@@ -227,7 +227,7 @@ function registrar(app, deps) {
             const cuentas = await Entrada.aggregate([{ $match: { blog: { $in: blogs.map(b => b._id) }, tipo: 'entrada' } }, { $group: { _id: '$blog', n: { $sum: 1 } } }]);
             const n = Object.fromEntries(cuentas.map(c => [String(c._id), c.n]));
             const premium = await esPremium(req.usuario);
-            res.json({ success: true, blogs: blogs.map(b => ({ ...vistaBlog(b), entradas: n[String(b._id)] || 0 })), maximo: premium ? V.LIMITES.BLOGS_PREMIUM : V.LIMITES.BLOGS_POR_CUENTA, premium });
+            res.json({ success: true, blogs: blogs.map(b => ({ ...vistaBlog(b), entradas: n[String(b._id)] || 0 })), maximo: premium ? V.LIMITES.BLOGS_PREMIUM : V.LIMITES.BLOGS_POR_CUENTA, maximoPremium: V.LIMITES.BLOGS_PREMIUM, premium });
         } catch (e) { fallo(res, e, 'mios'); }
     });
 

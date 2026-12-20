@@ -443,6 +443,7 @@
                 ['forgot-sec', 'av3-filas', 'lg-legal-login', 'forgot-link-wrap'].forEach(id => document.getElementById(id).classList.remove('hidden'));
                 els.toggle.classList.add('hidden');
                 els.user.placeholder = "tu_usuario";
+                els.pass.placeholder = "••••••••";
                 els.pass.autocomplete = "current-password";
             } else {
                 // MODO REGISTRO
@@ -454,6 +455,7 @@
                 ['forgot-sec', 'av3-filas', 'lg-legal-login', 'forgot-link-wrap'].forEach(id => document.getElementById(id).classList.add('hidden'));
                 els.toggle.classList.remove('hidden');
                 els.user.placeholder = "tu_usuario";
+                els.pass.placeholder = "Mínimo 6 caracteres";
                 els.pass.autocomplete = "new-password";
             }
             

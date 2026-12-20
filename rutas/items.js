@@ -10,11 +10,11 @@ const { ErrorNegocio } = require('../modulos/business');
 module.exports = function items({ CeroTolerancia, ContenidoLegal, Juego, Limites, Moderacion, Notificacion, Ranking, Reporte, Sospecha, StatsItems, Usuario, app, body, cacheado, calcularScoreRecomendacion, cloudinary, crearNotif, esCategoriaRom, gameDetector, gamification, logger, moderarPublicacion, mongoose, nexusLLM, nexusMentor, param, recommendations, revisionIA, series, usuarioOpcional, validationResult, verificarAdmin, verificarToken }) {
 // Creadas en index.js después de registrar este módulo: llegan con vincularTarde()
 let paginasSeoPronto, indiceVentanasReportes;
-app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('motivo').isIn(['caido', 'viejo', 'malware'])], async (req, res) => {
+app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('motivo').isIn(['caido', 'viejo', 'malware']), body('detalle').optional().isString().isLength({ max: 500 })], async (req, res) => {
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "Datos inválidos" });
-        const { motivo } = req.body;
+        const { motivo } = req.body, detalle = String(req.body.detalle || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 500);
         const ip = req.ip || 'unknown';
         const usuarioReportante = req.usuario;   // reportar exige sesión (antes era anónimo)
         const hace24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -33,7 +33,7 @@ app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('mot
             if (e.code === 11000) return res.status(429).json({ success: false, error: "Ya reportaste este contenido. Espera 24h." });
             throw e;
         }
-        try { await new Reporte({ juegoId: req.params.id, motivo, usuarioReportante, ip }).save(); }
+        try { await new Reporte({ juegoId: req.params.id, motivo, detalle, usuarioReportante, ip }).save(); }
         catch (e) { await reservas.deleteOne({ _id: clave, hasta }).catch(() => {}); throw e; }
         const juego = await Juego.findByIdAndUpdate(req.params.id, { $inc: { reportes: 1, [`reportesDesglose.${motivo}`]: 1 } }, { returnDocument: 'after' });
         if (!juego) return res.status(404).json({ success: false, error: "Item no encontrado" });
@@ -53,7 +53,7 @@ async function consultarReportes(req, res, privado = false) {
     try {
         const juego = await Juego.findById(req.params.id).select('reportes reportesDesglose linkStatus usuario title');
         if (!juego) return res.status(404).json({ success: false, error: "Juego no encontrado" });
-        const reportesDetallados = await Reporte.find({ juegoId: req.params.id }).sort({ fecha: -1 }).limit(100).select(privado ? 'motivo usuarioReportante fecha' : 'motivo fecha').lean();
+        const reportesDetallados = await Reporte.find({ juegoId: req.params.id }).sort({ fecha: -1 }).limit(100).select(privado ? 'motivo detalle usuarioReportante fecha' : 'motivo fecha').lean();
         res.json({ success: true, juego: { id: juego._id, title: juego.title, autor: juego.usuario, reportesTotales: juego.reportes, linkStatus: juego.linkStatus, desglose: juego.reportesDesglose || { caido: 0, viejo: 0, malware: 0 } }, reportes: reportesDetallados });
     } catch (error) {
         logger.error(`Error: ${error?.message}`);

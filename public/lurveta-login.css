@@ -77,10 +77,10 @@ body[data-lv-page="login"] .lv-mode-fallback { display: none !important; }
 
 /* Pasos (Correo · Código · Nueva) */
 #av3-main .av3-pasos { display: flex; gap: 8px; }
-#av3-main .av3-pasos > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+#av3-main .av3-pasos > div { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
 #av3-main .av3-pasos > div > span { height: 4px; border-radius: 2px; background: rgba(255,255,255,.08); }
 #av3-main .av3-pasos > div.on > span { background: #F2A65A; }
-#av3-main .av3-pasos b { font-size: 11.5px; font-weight: 400; color: #8E8880; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#av3-main .av3-pasos b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #av3-main .av3-pasos > div.cur b { color: #F4F1EC; }
 
 #av3-main #msg { margin: 16px 0 0; font-size: 13.5px; line-height: 1.45; text-align: left; }

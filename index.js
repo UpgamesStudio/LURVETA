@@ -513,6 +513,7 @@ const ReporteSchema = new mongoose.Schema({
     juegoId:          { type: mongoose.Schema.Types.ObjectId, ref: 'Juego', required: true, index: true },
     motivo:           { type: String, enum: ['caido', 'viejo', 'malware'], required: true },
     usuarioReportante:{ type: String, default: 'Anónimo' },
+    detalle:          { type: String, maxlength: 500, default: '' },   // «Detalles (opcional)» del formulario de reporte
     ip:               { type: String, required: true },
     fecha:            { type: Date, default: Date.now, index: true }
 });

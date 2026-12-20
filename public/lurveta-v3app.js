@@ -431,7 +431,11 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   const BURBUJA = { me: ['flex-end', A, '#0B0A0C', 'none', '20px 20px 6px 20px'], them: ['flex-start', '#16141B', '#F4F1EC', 'inset 0 0 0 1px rgba(255,255,255,.08)', '6px 20px 20px 20px'] };
   const pChat = l => bloque(`<div style="display:flex;flex-direction:column;gap:12px">${l.map(([q, t, n]) => { const m = BURBUJA[q]; return `<div style="display:flex;flex-direction:column;align-items:${m[0]};gap:4px">${n ? `<span style="font-size:11px;color:#8E8880;padding:0 6px">${esc(n)}</span>` : ''}<span style="max-width:86%;padding:11px 15px;border-radius:${m[4]};background:${m[1]};color:${m[2]};box-shadow:${m[3]};font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere">${esc(t)}</span></div>`; }).join('')}</div>`);
   const pCampo = (id, label, ph, val = '') => bloque(`<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:7px"><label for="${id}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${label}</label><textarea id="${id}" name="t" maxlength="500" placeholder="${ph}" rows="3" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(val)}</textarea></div></div>`);
-  const pFilas = l => bloque(`<nav style="display:flex;flex-direction:column">${l.map(m => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#F4F1EC">${ic(m.path, 19)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;line-height:1.35;color:#8E8880">${esc(m.sub)}</span>` : ''}</span>${m.badge ? `<span style="flex:none;padding:4px 8px;border-radius:999px;background:${m.badgeColor ? 'rgba(240,154,134,.14)' : 'rgba(242,166,90,.14)'};color:${m.badgeColor || A};font-size:9.5px;font-weight:700;letter-spacing:.08em">${esc(m.badge)}</span>` : ''}<span style="flex:none;color:#6E6962">${ic(P.chev, 18)}</span></button>`).join('')}</nav>`);
+  const pFilas = l => bloque(`<nav style="display:flex;flex-direction:column">${l.map(m => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:${m.color || '#F4F1EC'}">${ic(m.path, 19)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;line-height:1.35;color:#8E8880">${esc(m.sub)}</span>` : ''}</span>${m.badge ? `<span style="flex:none;padding:4px 8px;border-radius:999px;background:${m.badgeColor ? 'rgba(240,154,134,.14)' : 'rgba(242,166,90,.14)'};color:${m.badgeColor || A};font-size:9.5px;font-weight:700;letter-spacing:.08em">${esc(m.badge)}</span>` : ''}<span style="flex:none;color:#6E6962">${ic(P.chev, 18)}</span></button>`).join('')}</nav>`);
+  // Notas con tono del diseño: nexa (violeta, chispa) y warn (coral, bandera)
+  const NOTA_TONO = { nexa: ['rgba(140,120,255,.09)', 'inset 0 0 0 1px rgba(167,155,255,.3)', '#E1DCFF', 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', '#B3A8FF'],
+    warn: ['rgba(240,154,134,.08)', 'inset 0 0 0 1px rgba(240,154,134,.3)', '#F7C9BD', 'M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11', '#F09A86'] };
+  const pNotaT = (t, tono) => { const n = NOTA_TONO[tono]; return n ? bloque(`<div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:${n[0]};box-shadow:${n[1]}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${n[4]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="${n[3]}"></path></svg><span style="font-size:13.5px;line-height:1.5;color:${n[2]}">${t}</span></div>`) : pNota(t); };
   const pNota = t => bloque(`<div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6962" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0"></path></svg><span style="font-size:13.5px;line-height:1.5;color:#B8B1A8">${t}</span></div>`);
   const pTarjetas = l => bloque(`<div class="v3-hs" style="gap:12px;margin:0 -24px;padding:0 24px 6px">${l.map((it, i) => cardHTML(tarjeta(it, i), '156px', '214px', '21px')).join('')}</div>`);
   const pBoton = l => bloque(`<div style="display:flex;flex-direction:column;gap:10px"><button type="submit" class="v3-press v3-shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${l}</button></div>`);
@@ -476,6 +480,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (['cambiar-usuario', 'cambiar-correo', 'cambiar-contrasena', 'recuperar-publicaciones'].includes(pg.tipo)) cuerpo = cuentaPagina(pg);
     if (['ayuda', 'avisos-movil', 'instalar-app'].includes(pg.tipo)) cuerpo = descPagina(pg);
     if (pg.tipo === 'mis-pub') cuerpo = misPubPagina(pg);
+    if (pg.tipo === 'mis-blogs') cuerpo = misBlogsPagina(pg);
     if (pg.tipo === 'pub-acc') cuerpo = pubAccPagina(pg);
     if (pg.tipo === 'col') cuerpo = coleccionPagina(pg);
     if (['mi-premium', 'planes', 'rendimiento', 'referidos', 'misiones', 'estilo', 'regalar-premium', 'nexa-mensajes'].includes(pg.tipo)) cuerpo = eco2Pagina(pg);
@@ -1352,7 +1357,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     const it = pg.it, f = pg.f, D2 = pg.datos;
     if (pg.sec === 'reportar') return h1V3('Reportar', 'contenido.')
       + opcionesF([{ k: 'caido', t: 'Link caído', s: 'El enlace no funciona o está roto' }, { k: 'viejo', t: 'Contenido obsoleto', s: 'Hay una versión más nueva' }, { k: 'malware', t: 'Malware o engañoso', s: 'No es lo que dice ser' }], f.motivo, 'pa-motivo')
-      + pNota('Tu reporte es anónimo para el creador. Con varios reportes, el equipo revisa la publicación.') + botonesPub('Enviar reporte', 'pa-reportar');
+      + bloque(`<div style="display:flex;flex-direction:column;gap:7px"><label for="pa-det" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Detalles (opcional)</label><textarea id="pa-det" data-f="pa-det" maxlength="500" rows="3" placeholder="Qué pasó" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc((pg.v || {})['pa-det'] || '')}</textarea></div>`) + botonesPub('Enviar reporte', 'pa-reportar');
     if (pg.sec === 'caido') return h1V3('Enlace reportado', 'como caído.') + leadV3('Otros usuarios dicen que este enlace no funciona. ¿Quieres intentarlo de todas formas?')
       + pNota('El enlace se abre en una pestaña nueva, en un sitio ajeno a Lurveta.') + botonesPub('Intentar de todas formas', 'pa-intentar', 'Cancelar', 'volver');
     if (pg.sec === 'apoyar') {
@@ -1390,7 +1395,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (a === 'pa-res') { keep(); pg.f.res = b.dataset.k; refrescar(); return; }
     if (a === 'pa-app') { keep(); pg.f.app = b.dataset.k; refrescar(); return; }
     if (a === 'pa-reportar') {
-      if (b) b.disabled = true; const r = await jenviar(`/items/report/${it._id}`, 'PUT', { motivo: pg.f.motivo }); if (b) b.disabled = false;
+      if (b) b.disabled = true; const det = (document.getElementById('pa-det') || {}).value || ''; const r = await jenviar(`/items/report/${it._id}`, 'PUT', { motivo: pg.f.motivo, detalle: det.trim().slice(0, 500) }); if (b) b.disabled = false;
       if (!r.ok) { toastV3(r.d.error || 'No se pudo enviar el reporte'); return; }
       toastV3('Reporte enviado. Gracias'); S.page = null; ir('detail'); return;
     }
@@ -1415,6 +1420,33 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       toastV3('Gracias, tu reporte ayuda a todos'); S.page = null; ir('detail'); return;
     }
   }
+  // ── Mis blogs (Post Studio): la lista de sitios del diseño; cada sitio abre su estudio en blog.html ──
+  async function abrirMisBlogs() {
+    if (!yo()) { g('ugPedirSesion')?.('crear tu blog'); return; }
+    S.page = { tipo: 'mis-blogs', titulo: 'MIS BLOGS', datos: null };
+    ir('page', { p: 'mis-blogs' });
+    const pg = S.page;
+    const [bz, r] = await Promise.all([jget('/business/me', 9000), jget('/blogs/mios', 9000)]);
+    pg.datos = { prof: !!(bz.ok && bz.d.modo === 'business') || esBiz(), ...(r.ok ? r.d : { error: r.d.error || 'No se pudo cargar. Inténtalo de nuevo.' }) };
+    if (S.page === pg) pintar({ sinAnim: true, mantener: true });
+  }
+  function misBlogsPagina(pg) {
+    const dt = pg.datos, h = h1V3('Tus', 'sitios.');
+    const guia = pFilas([{ a: 'href', data: ' data-u="./blogs-guia.html"', label: 'Guía de Lurveta Blogs', sub: 'Todo lo que puedes hacer', path: P.doc }]);
+    if (!dt) return h + leadV3('Cargando…');
+    if (dt.error) return h + pNota(esc(dt.error)) + guia;
+    if (!dt.prof) return h + leadV3('Tus blogs se gestionan desde la cuenta profesional.')
+      + pFilas([{ a: 'business', label: 'Activar la cuenta profesional', sub: 'Gratis · cambia cuando quieras', path: P.briefcase }]) + guia;
+    const l = dt.blogs || [], max = dt.maximo || 3, maxP = dt.maximoPremium || 10;
+    const host = b => String(b.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+    return h + leadV3(`${l.length} de ${max} blog${max === 1 ? '' : 's'}${!dt.premium && maxP > max ? ` · ${maxP} con Premium` : ''}`)
+      + pFilas([
+        ...l.map(b => ({ a: 'href', data: ` data-u="./blog.html?sitio=${encodeURIComponent(b.id)}"`, label: b.titulo || 'Sin nombre', sub: `${host(b)} · ${nfmt(b.entradas || 0)} entrada${b.entradas === 1 ? '' : 's'}`, path: P.site, badge: b.estado === 'activo' ? 'PÚBLICO' : 'EN REVISIÓN', badgeColor: b.estado === 'activo' ? '' : '#F09A86' })),
+        ...(l.length < max ? [{ a: 'href', data: ` data-u="./blog.html${l.length ? '?crear=1' : ''}"`, label: 'Crear un sitio nuevo', sub: 'Tu web en minutos', path: P.plus }] : []),
+      ])
+      + guia;
+  }
+
   // ── Mis publicaciones, Gestionar, Editar y Promocionar (diseño «mis-publicaciones», «gestionar-publicacion», «editar-publicacion», «promocionar») ──
   const MP_EST = it => it.status === 'aprobado' ? (it.linkStatus === 'caido' ? ['CAÍDO', '#F09A86'] : it.linkStatus === 'revision' ? ['REVISIÓN', ''] : ['ONLINE', ''])
     : it.status === 'rechazado' ? ['RECHAZADA', '#F09A86'] : ['REVISIÓN', ''];
@@ -1444,7 +1476,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       let cuerpo;
       if (tab === 'col') cuerpo = (Array.isArray(D2.colecciones) && D2.colecciones.length) ? pFilas(D2.colecciones.map(c2 => ({ a: 'mi-perfil', label: c2.nombre || c2.titulo || 'Colección', sub: `${(c2.items || c2.juegos || []).length} publicaciones`, path: P.save }))) : pNota('Aún no tienes colecciones.');
       else if (tab === 'ret') cuerpo = pFilas([{ a: 'retirar', label: 'Retirar mis ganancias', sub: 'Requisitos, saldo y método de cobro', path: P.coin }, { a: 'pg', data: ' data-p="movimientos"', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: P.chart }]);
-      else cuerpo = lista.length ? pFilas(lista.slice(0, 60).map(x => { const [b2, c2] = MP_EST(x); return { a: 'mp-ir', data: ` data-k="${x.status === 'rechazado' ? 'editar' : 'gestionar'}" data-id="${esc(x._id)}"`, label: x.title || 'Sin título', sub: tab === 'rep' ? `${x.reportes} reporte${x.reportes === 1 ? '' : 's'}` : mpSub(x), path: x.status === 'aprobado' ? P.grid : x.status === 'rechazado' ? P.flag : P.doc, badge: b2, badgeColor: c2 }; }))
+      else cuerpo = lista.length ? pFilas(lista.slice(0, 60).map(x => { const [b2, c2] = MP_EST(x); return { a: 'mp-ir', data: ` data-k="${x.status === 'rechazado' ? 'editar' : 'gestionar'}" data-id="${esc(x._id)}"`, label: x.title || 'Sin título', sub: tab === 'rep' ? `${x.reportes} reporte${x.reportes === 1 ? '' : 's'}` : mpSub(x), path: x.status === 'aprobado' ? 'M4.5 12.5l4.5 4.5 10.5-10.5' : x.status === 'rechazado' ? 'M6 6l12 12M18 6L6 18' : 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2', color: x.status === 'rechazado' ? '#F09A86' : '', badge: b2, badgeColor: c2 }; }))
         : pNota(tab === 'rep' ? 'Sin reportes activos. ¡Excelente!' : tab === 'vid' ? 'Aún no subiste videos.' : 'Aún no tienes publicaciones.');
       const rep = D2.items.filter(x => (x.reportes || 0) > 0).length;
       return h1V3('Lo que', 'compartes.') + pChips('mp-tab', [['pub', 'Publicaciones'], ['vid', 'Videos'], ['col', 'Colecciones'], ['rep', 'Reportes'], ['ret', 'Retiros']], tab) + cuerpo
@@ -1457,23 +1489,23 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const est = it.status === 'aprobado' ? 'publicada.' : it.status === 'rechazado' ? 'rechazada.' : 'en revisión.';
       const promo = it.destacadoHasta && new Date(it.destacadoHasta) > new Date();
       return h1V3(esc(it.title || 'Tu publicación'), est)
-        + (m && (m.analisis || (m.mejoras || []).length) ? pNota(`Consejo de Nexa${m.puntuacion != null ? ` · ${String(Number(m.puntuacion).toFixed(1)).replace('.', ',')} de 10` : ''}. ${esc(String((m.mejoras || [])[0] || m.analisis || '').slice(0, 220))}`) : '')
+        + (m && (m.analisis || (m.mejoras || []).length) ? pNotaT(`Consejo de Nexa${m.puntuacion != null ? ` · ${String(Number(m.puntuacion).toFixed(1)).replace('.', ',')} de 10` : ''}. ${esc(String((m.mejoras || [])[0] || m.analisis || '').slice(0, 220))}`, 'nexa') : '')
         + pFilas([
-          ...(pend ? [{ a: it.prioridadDesde ? 'mp-nada' : 'mp-prioridad', label: 'Revisión prioritaria', sub: it.prioridadDesde ? 'Activada: la revisamos primero' : 'Lurs · se devuelven si no se revisa en 24 h', path: P.spark, badge: it.prioridadDesde ? 'ACTIVA' : '' }] : []),
+          ...(pend ? [{ a: it.prioridadDesde ? 'mp-nada' : 'mp-prioridad', label: 'Revisión prioritaria', sub: it.prioridadDesde ? 'Activada: la revisamos primero' : 'Lurs · se devuelven si no se revisa en 24 h', path: 'M13 3L5 13.5h6L10 21l8-10.5h-6z', badge: it.prioridadDesde ? 'ACTIVA' : '' }] : []),
           ...(it.status === 'aprobado' ? [{ a: 'mp-ir', data: ` data-k="promocionar" data-id="${esc(it._id)}"`, label: 'Promocionar', sub: promo ? `Promocionada hasta el ${fechaCorta(it.destacadoHasta)}` : 'Más gente la verá en Inicio y en Nexa', path: P.chart, badge: promo ? 'ACTIVA' : '' }] : []),
           { a: 'mp-ir', data: ` data-k="editar" data-id="${esc(it._id)}"`, label: 'Editar', sub: 'Cambia texto, portada o enlace', path: P.edit },
-          ...(it.status === 'aprobado' ? [{ a: 'abrir', data: ` data-id="${esc(it._id)}"`, label: 'Ver ficha', sub: 'Así la ven los demás', path: P.grid }] : []),
-          { a: 'mp-eliminar', label: 'Eliminar', sub: 'No se puede deshacer', path: P.flag, color: '#F09A86' },
+          ...(it.status === 'aprobado' ? [{ a: 'abrir', data: ` data-id="${esc(it._id)}"`, label: 'Ver ficha', sub: 'Así la ven los demás', path: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 100 6 3 3 0 000-6z' }] : []),
+          { a: 'mp-eliminar', label: 'Eliminar', sub: 'No se puede deshacer', path: 'M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13', color: '#F09A86' },
         ]);
     }
     if (pg.sec === 'editar') {
       const v = pg.v || {}, cats = [['Juego', 'Juego'], ['Mod', 'Mod'], ['Apps', 'App'], ['Software', 'Software'], ['Ajustes', 'Herramienta'], ['Optimizacion', 'Optimización']];
       return h1V3('Editar', 'publicación.')
-        + (it.status === 'rechazado' ? pNota(`Rechazada${it.motivoRechazo ? ': ' + esc(String(it.motivoRechazo).slice(0, 160)) : ''}. Corrígela y guarda.`) : '')
+        + (it.status === 'rechazado' ? pNotaT(`Rechazada${it.motivoRechazo ? ': ' + esc(String(it.motivoRechazo).slice(0, 160)) : ''}. Corrígela y guarda.`, 'warn') : '')
         + (it.category === 'Video' ? '' : pChips('mp-cat', cats, v.cat))
         + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('mp-t', 'Título', '', v.t || '')}${it.category === 'Video' ? '' : campoF('mp-l', 'Enlace', 'https://…', v.l || '', 'url', 'off', 'Si cambias el enlace, vuelve a «En revisión»')}<div style="display:flex;flex-direction:column;gap:7px"><label for="mp-d" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Descripción</label><textarea id="mp-d" data-f="mp-d" rows="4" maxlength="1000" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(v.d || '')}</textarea><span style="font-size:12px;color:#8F887F">${(v.d || '').length} de 1.000</span></div></div>`)
         + bloque(`<button type="button" data-a="mp-portada" style="${BTN};position:relative;overflow:hidden;width:100%;min-height:110px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.02);color:#E8E2D9;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);outline:1.5px dashed rgba(242,166,90,.35);outline-offset:-8px">${v.img ? `<img src="${esc(img(v.img, 'c_fill,g_auto,w_800,h_450,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55">` : ''}<span style="position:relative;font-size:14px;font-weight:500">Portada · toca para cambiarla</span></button>`)
-        + (pg.nexa ? pNota(pg.nexa) : '')
+        + (pg.nexa ? pNotaT(pg.nexa, 'nexa') : '')
         + botonesPub('Guardar cambios', 'mp-guardar', '✦ Revisar con Nexa', 'mp-nexa');
     }
     if (pg.sec === 'promocionar') {
@@ -2046,7 +2078,7 @@ ${titSec('Movimientos', MESES[new Date().getMonth()])}
     const filas = [
       { a: 'mis-pub', label: 'Mis publicaciones', sub: 'Gestiona, edita y promociona lo que subiste', path: P.grid },
       { a: 'pronto', data: ' data-x="Nexa Studio"', label: 'Nexa Studio', sub: 'Revisa enlace, portada y texto antes de enviar', path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF', badge: 'PRÓXIMAMENTE' },
-      { a: 'href', data: ' data-u="./blog.html"', label: 'Mi blog', sub: 'Editor por bloques, temas y estadísticas', path: P.doc },
+      { a: 'mis-blogs', label: 'Mi blog', sub: 'Editor por bloques, temas y estadísticas', path: P.doc },
       { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Curso Python Professional', path: P.cap },
       { a: 'eco2', data: ' data-k="rendimiento"', label: 'Analíticas', sub: 'Vistas, descargas, apoyos y ganancias', path: P.chart },
       { a: 'pronto', data: ' data-x="La guía de categorías"', label: 'Guía de categorías', sub: 'Qué va en cada tipo de publicación', path: P.doc, badge: 'PRÓXIMAMENTE' },
@@ -2192,7 +2224,7 @@ ${lead.portada ? `<img src="${esc(img(lead.portada, 'c_fill,g_auto,w_900,h_900,q
 <span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px"><span style="${SERIF};font-size:34px;line-height:.98">${esc(lead.titulo)}</span><span style="font-size:12px;color:#B8B1A8">${esc(meta(lead))}</span></span>
 </a>` : `<div class="v3-rise" style="margin-top:22px;height:340px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)"></div>`;
     const filas = [
-      { a: 'href', data: ' data-u="./blog.html"', label: 'Mis blogs', sub: 'Editor por bloques, temas y estadísticas', path: P.site },
+      { a: 'mis-blogs', label: 'Mis blogs', sub: 'Editor por bloques, temas y estadísticas', path: P.site },
       { a: 'legado', data: ' data-t="new"', label: 'La comunidad', sub: 'Notas, seguidos y temáticas', path: P.people },
       { a: 'href', data: ' data-u="./blogs-guia.html"', label: 'Guía para escribir', sub: 'Dominio propio, SEO y buenas prácticas', path: P.doc },
     ];
@@ -2257,6 +2289,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       if (e.target.id === 'nx-home') S.query = e.target.value;
       if (e.target.id === 'bz-q' && S.page && S.page.tipo === 'bz') { const q = e.target.value.toLowerCase().trim(); marco.querySelectorAll('[data-a="bz-proy"]').forEach(x => { x.style.display = !q || x.textContent.toLowerCase().includes(q) ? '' : 'none'; }); }
       if (e.target.id === 'seg-q' && S.page) { const q = (S.page.q = e.target.value).toLowerCase().trim(); marco.querySelectorAll('[data-a="perfil"][data-u]').forEach(x => { x.style.display = !q || x.dataset.u.includes(q) ? '' : 'none'; }); }
+      if (e.target.id === 'pa-det' && S.page) (S.page.v || (S.page.v = {}))['pa-det'] = e.target.value;
       if (e.target.id === 'ep-bio') { const c = e.target.nextElementSibling; if (c) c.textContent = `${e.target.value.length} de 200`; }
     });
   }
@@ -2351,7 +2384,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'coleccion': if (item()) { if (!yo()) { g('ugPedirSesion')?.('guardar en colecciones'); break; } if (item().usuario === yo()) abrirColeccion('agregar', null, item()._id); else toastV3('Las colecciones agrupan tus propias publicaciones. Guárdala en Favoritos.'); } break;
       case 'escribir': if (item()) location.href = './blog.html?juego=' + encodeURIComponent(item()._id); break;
       case 'caido': if (item()) abrirPubAcc('reportar', { motivo: 'caido' }); break;
-      case 'reportar': if (item()) abrirPubAcc('reportar', { motivo: 'malware' }); break;
+      case 'reportar': if (item()) abrirPubAcc('reportar'); break;
       case 'res-est': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; S.page.form.e = +b.dataset.k; refrescar(); } break;
       case 'res-func': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; const v = b.dataset.k === '1'; S.page.form.f = S.page.form.f === v ? null : v; refrescar(); } break;
       case 'mi-perfil': if (yo()) abrirPerfil(yo()); else g('ugPedirSesion')?.('ver tu perfil'); break;
@@ -2399,6 +2432,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'musica': { const M = window.UGMusica; if (M) { if (M.silencio || !M.sonando) M.play(); else M.silenciar(); setTimeout(refrescar, 60); } break; }
       case 'legado': legado(b.dataset.t, b.dataset.sec, b.dataset.anc); break;
       case 'ugx': { const f = window.UGX && window.UGX[b.dataset.x]; if (typeof f === 'function') { if (b.dataset.x === 'tienda') { legado('profile'); setTimeout(() => f(), 120); } else f(); } break; }
+      case 'mis-blogs': abrirMisBlogs(); break;
       case 'href': location.href = b.dataset.u; break;
       case 'registro': location.href = typeof ugUrlLogin === 'function' ? ugUrlLogin(true) : '/login.html?registro=1'; break;
       case 'entrar': location.href = typeof ugUrlLogin === 'function' ? ugUrlLogin(false) : '/login.html'; break;
@@ -2527,6 +2561,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const colIni = q.get('coleccion'); if (colIni && /^[a-f\d]{24}$/i.test(colIni) && !S.legado) setTimeout(() => abrirColeccion('ver', colIni), 300);
     const pIni = q.get('v3');
     if (pIni && ['video', 'explore'].includes(pIni) && !S.legado) ir(pIni);
+    if (pIni === 'mis-blogs' && !S.legado) setTimeout(abrirMisBlogs, 200);
     const sid = q.get('id');
     if (sid && /^[a-f\d]{24}$/i.test(sid)) {
       const abrirId = async () => {

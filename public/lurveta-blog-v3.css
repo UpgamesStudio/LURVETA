@@ -1,0 +1,72 @@
+/* ═══ Post Studio (public/blog.html) con el diseño v3 aprobado ═══
+   1) Paleta del diseño para todo el estudio (editor, notas, mensajes, estadísticas, tema y ajustes): casi negro cálido y ámbar.
+   2) El panel («blog-panel» del diseño): flecha y POST STUDIO arriba, titular serif con el nombre del sitio, secciones en
+      pastillas, entradas como filas con insignia, botón «Nueva entrada» y accesos a Estadísticas, Tema, Dominio y Mensajes.
+   Las reglas del panel van bajo #app .v3p para ganar a las capas generales sin tocar el editor ni los sitios publicados. */
+:root {
+  --g: #F2A65A; --g-rgb: 242,166,90; --cy: #F2A65A; --cy-rgb: 242,166,90; --vi: #B3A8FF;
+  --bg: #07070A; --bg1: #0F0E13; --bg2: #141319; --bg3: #1A1820;
+  --glass: #0F0E13; --bd: rgba(255,255,255,.07); --bd2: rgba(255,255,255,.14);
+  --txt: #F4F1EC; --txt2: #A39C93; --txt3: #8E8880; --red: #F09A86; --amber: #F2A65A;
+  --ff: 'Inter Tight', system-ui, sans-serif; --ft: 'Instrument Serif', Georgia, serif;
+}
+html, body { background: #07070A !important; }
+body[data-lv-page="blogs"]::before { background: radial-gradient(closest-side, rgba(242,140,70,.16), rgba(242,140,70,0)) no-repeat; background-size: 460px 460px; background-position: right -140px top -160px; }
+body[data-lv-page="blogs"] .btn.pri { background: #F2A65A !important; color: #0B0A0C !important; border-color: transparent !important; box-shadow: 0 18px 40px -14px rgba(242,166,90,.5) !important; border-radius: 18px !important; }
+body[data-lv-page="blogs"] .btn:not(.pri) { border-radius: 18px !important; background: transparent !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2) !important; border: 0 !important; color: #F4F1EC !important; }
+body[data-lv-page="blogs"] .inp { background: #111015 !important; border: 0 !important; border-radius: 16px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; color: #F4F1EC !important; min-height: 52px; }
+body[data-lv-page="blogs"] .inp:focus { box-shadow: inset 0 0 0 1.5px #F2A65A !important; }
+body[data-lv-page="blogs"] .glass { background: #0F0E13 !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-radius: 20px; }
+body[data-lv-page="blogs"] .seg button[aria-pressed="true"], body[data-lv-page="blogs"] .seg button.on { background: #F4F1EC !important; color: #0B0A0C !important; }
+body[data-lv-page="blogs"] .chip.verde { color: #F2A65A; background: rgba(242,166,90,.14); }
+
+/* ── Panel ─────────────────────────────────────────── */
+#app .panel.v3p { display: block !important; max-width: 520px; margin: 0 auto; min-height: 100dvh; padding: calc(18px + env(safe-area-inset-top)) 24px calc(56px + env(safe-area-inset-bottom)); }
+#app .v3p > .barra { position: static !important; display: flex !important; align-items: center; gap: 10px !important; min-height: 44px; padding: 0 !important; margin: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#app .v3p .v3p-volver { flex: 0 0 44px !important; width: 44px !important; min-width: 44px !important; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #F4F1EC; background: rgba(10,9,12,.66); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+#app .v3p .v3p-k { flex: 1; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: .3em; line-height: 1.4; color: #F4F1EC; }
+/* El acceso a Servicios ocupa el hueco de la derecha con la misma forma redonda; el diseño no tiene interruptor de tema */
+#app .v3p > .barra .lv-service-launch { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; background: rgba(10,9,12,.66) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; border: 0 !important; }
+#app .v3p > .barra [data-lv-mode], #app .v3p > .barra .lv-global-mode { display: none !important; }
+#app .v3p .v3p-h1 { margin: 26px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 46px; line-height: .96; letter-spacing: -.02em; color: #F4F1EC; overflow-wrap: anywhere; animation: v3prise .8s cubic-bezier(.16,.84,.24,1) .06s both; }
+#app .v3p .v3p-h1 em { color: #F2A65A; }
+#app .v3p .v3p-lead { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #A39C93; animation: v3prise .8s cubic-bezier(.16,.84,.24,1) .1s both; }
+#app .v3p .v3p-lead a { color: #C9C2B8; text-decoration: none; }
+#app .v3p .v3p-cambiar { color: #F2A65A; font-size: 14px; padding: 0; }
+#app .v3p > .nav { position: static !important; display: flex !important; justify-content: flex-start !important; gap: 8px !important; overflow-x: auto; scrollbar-width: none; margin: 18px -24px 0 !important; padding: 0 24px 2px !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: v3prise .8s cubic-bezier(.16,.84,.24,1) .14s both; }
+#app .v3p > .nav::-webkit-scrollbar { display: none; }
+#app .v3p > .nav button { flex: none !important; display: inline-flex !important; align-items: center; gap: 6px; height: 40px; min-height: 40px !important; padding: 0 15px !important; border-radius: 20px !important; font-size: 13px !important; font-weight: 500 !important; white-space: nowrap;
+  background: transparent !important; color: #E8E2D9 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16) !important; transition: background .3s ease, color .3s ease; }
+#app .v3p > .nav button.on { background: #F4F1EC !important; color: #0B0A0C !important; box-shadow: none !important; }
+#app .v3p > .nav button ion-icon { display: none; }
+#app .v3p > .nav .globo { position: static; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #F2A65A; color: #0B0A0C; font-size: 10px; font-style: normal; font-weight: 700; display: inline-grid; place-items: center; }
+#app .v3p > .nav .globo[hidden] { display: none; }
+#app .v3p > .vista { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+#app .v3p > .vista > h1:not(.v3p-sr) { margin: 30px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.05; color: #F4F1EC; }
+#app .v3p > .vista > .sub { margin: 6px 0 14px; font-size: 13.5px; line-height: 1.5; color: #A39C93; }
+#app .v3p .v3p-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+#app .v3p .v3p-b { margin-top: 18px; animation: v3prise .8s cubic-bezier(.16,.84,.24,1) .14s both; }
+
+/* Filas del diseño */
+#app .v3p .v3p-filas { display: flex !important; flex-direction: column; gap: 0 !important; }
+#app .v3p .v3p-fila { display: flex !important; align-items: center; gap: 14px !important; width: 100%; min-height: 60px; padding: 8px 4px !important; color: #F4F1EC; text-align: left; cursor: pointer;
+  background: none !important; border: 0 !important; border-radius: 0 !important; border-bottom: 1px solid rgba(255,255,255,.07) !important; box-shadow: none !important; backdrop-filter: none !important; }
+#app .v3p .v3p-fila:focus-visible { outline: 2px solid #F2A65A; outline-offset: 2px; }
+#app .v3p .v3p-ic { flex: none; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.05); color: #F4F1EC; }
+#app .v3p .v3p-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#app .v3p .v3p-tx b { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .v3p .v3p-tx small { font-size: 12px; line-height: 1.35; color: #8E8880; }
+#app .v3p .v3p-badge { flex: none; padding: 4px 8px; border-radius: 999px; background: rgba(242,166,90,.14); color: #F2A65A; font-size: 9.5px; font-style: normal; font-weight: 700; letter-spacing: .08em; }
+#app .v3p .v3p-badge[hidden], #app .v3p .v3p-badge:empty { display: none; }
+#app .v3p .v3p-chev, #app .v3p .v3p-mas { flex: none; color: #6E6962; display: flex; align-items: center; justify-content: center; width: 28px; height: 36px; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; }
+#app .v3p .v3p-pri { position: static !important; display: flex !important; align-items: center; justify-content: center; width: 100% !important; height: 54px !important; border: 0; border-radius: 18px !important; font: inherit; font-size: 15.5px !important; font-weight: 600;
+  color: #0B0A0C !important; background-color: #F2A65A !important; background-image: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%) !important; background-size: 250% 100% !important;
+  animation: v3pshine 4.5s ease-in-out infinite; box-shadow: 0 18px 40px -14px rgba(242,166,90,.5) !important; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+#app .v3p .v3p-pri:active { transform: scale(.97); }
+#app .v3p .vacio { border: 0 !important; padding: 14px 16px !important; border-radius: 18px; background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); text-align: left; font-size: 13.5px; line-height: 1.5; color: #B8B1A8; }
+#app .v3p .vacio b { font-size: 15px; font-weight: 500; color: #F4F1EC; margin-bottom: 2px; }
+@keyframes v3prise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes v3pshine { 0%, 40% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { #app .v3p *, #app .v3p .v3p-pri { animation: none !important; } }
+@media (min-width: 900px) { #app .panel.v3p { max-width: 720px; } }

@@ -80,7 +80,7 @@ function estatico(puerto) {
     return { buf, errores, info };
   }
   // Solo los pares desde este número (los anteriores ya se revisaron); 0 = todos
-  const DESDE = Number(process.env.CAP_DESDE || 78);
+  const DESDE = Number(process.env.CAP_DESDE || 82);
   async function par(nombre, ref, mia) {
     if (DESDE && parseInt(nombre, 10) < DESDE) return;
     try {
@@ -138,6 +138,22 @@ function estatico(puerto) {
     await env(S.tokens.estudiante, 'anual', 'Genial, ¿trae el modo foto?');
     await env(S.tokens.anual, 'estudiante', 'Sí, y arreglamos el lag del segundo jefe.');
   } catch (_) {}
+  // Blog de prueba de la cuenta «mensual» (Post Studio): solo en la base local en memoria
+  try {
+    const mongoose = require('mongoose'); await mongoose.connect(S.uri);
+    await mongoose.connection.collection('usuarios').updateOne({ usuario: 'mensual' }, { $set: { emailVerificado: true } });
+    await mongoose.disconnect();
+    const H = { 'Content-Type': 'application/json', Authorization: `Bearer ${S.tokens.mensual}` };
+    const b = await (await fetch(S.url + '/blogs', { method: 'POST', headers: H, body: JSON.stringify({ titulo: 'Estudio Kael', direccion: 'estudiokael', descripcion: 'Juegos de acción hechos en Bogotá', aceptaTerminos: true }) })).json();
+    const bid = b.blog && b.blog.id, txt = t => [{ tipo: 'texto', texto: t }];
+    const res = [];
+    if (bid) for (const e of [{ titulo: 'Así diseñamos el desierto', estado: 'publicada', bloques: txt('Queríamos un desierto que se sintiera vivo sin gastar la batería.') },
+      { titulo: 'Notas del parche 2.4', estado: 'programada', publicadaEn: new Date(Date.now() + 3 * 864e5).toISOString(), bloques: txt('Este parche trae mejoras de rendimiento.') },
+      { titulo: 'Ideas para el modo foto', estado: 'borrador', bloques: txt('Filtros, encuadre y marcos.') }]) {
+      const r = await fetch(S.url + `/blogs/${bid}/entradas`, { method: 'POST', headers: H, body: JSON.stringify({ tipo: 'entrada', ...e }) }); res.push(r.status);
+    }
+    informe.push({ blogSemilla: bid || b.error || b, entradas: res });
+  } catch (e) { informe.push({ blogSemilla: 0, error: String(e).slice(0, 200) }); }
   const inv = await contexto(), yo = await contexto(S.tokens.estudiante, 'estudiante'), biz = await contexto(S.tokens.mensual, 'mensual');
   const ir = (s, o) => p => p.evaluate(([s, o]) => window.LurvetaV3 && window.LurvetaV3.ir(s, o || {}), [s, o]);
   const tapPrimera = async p => { await ir('explore')(p); await espera(1500); const l = p.locator('#v3-catalogo [data-a="abrir"]').first(); if (await l.count()) await l.tap().catch(() => {}); };
@@ -211,10 +227,14 @@ function estatico(puerto) {
   await par('83-gestionar-publicacion', { ctx: inv, q: 'inicio=page&pagina=gestionar-publicacion' }, { ctx: yo, accion: async p => { await ir('tools')(p); await espera(1800); await p.locator('#v3app [data-a="mis-pub"]').first().click().catch(() => {}); await espera(2500); await p.locator('#v3app [data-a="mp-ir"]').first().click().catch(() => {}); }, ms: 2000 });
   await par('84-editar-publicacion', { ctx: inv, q: 'inicio=page&pagina=editar-publicacion' }, { ctx: yo, accion: async p => { await ir('tools')(p); await espera(1800); await p.locator('#v3app [data-a="mis-pub"]').first().click().catch(() => {}); await espera(2500); await p.locator('#v3app [data-a="mp-ir"]').first().click().catch(() => {}); await espera(1800); await p.locator('#v3app [data-a="mp-ir"][data-k="editar"]').first().click().catch(() => {}); }, ms: 2000 });
   for (const [n, k, ref] of [['85', 'reportar', 'reportar'], ['86', 'apoyar', 'apoyar'], ['87', 'compat', 'compatibilidad']])
-    await par(`${n}-${ref}`, { ctx: inv, q: 'inicio=page&pagina=' + ref }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1800); await p.locator(`#v3app [data-a="${k}"]`).first().click().catch(() => {}); }, ms: 2500 });
+    await par(`${n}-${ref}`, { ctx: inv, q: 'inicio=page&pagina=' + ref }, { ctx: k === 'apoyar' ? biz : yo, accion: async p => { await tapPrimera(p); await espera(1800); await p.locator(`#v3app [data-a="${k}"]`).first().click().catch(() => {}); }, ms: 2500 });
   await par('88-coleccion-nueva', { ctx: inv, q: 'inicio=page&pagina=coleccion-nueva' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1000); await p.locator('[data-a="favoritos"]').first().click().catch(() => {}); await espera(2000); await p.locator('#v3app [data-a="coleccion-nueva"]').first().click().catch(() => {}); }, ms: 2200 });
   // Apps aparte (Post Studio, Academy y acceso): estado actual frente al diseño
-  await par('89-mis-blogs', { ctx: inv, q: 'inicio=page&pagina=mis-blogs' }, { ctx: biz, url: LOCAL + '/public/blog.html', ms: 3500 });
+  await par('89-mis-blogs', { ctx: inv, q: 'inicio=page&pagina=mis-blogs' }, { ctx: biz, url: LOCAL + '/public/biblioteca.html?v3=mis-blogs', ms: 3500 });
+  await par('96-blog-panel', { ctx: inv, q: 'inicio=page&pagina=blog-panel' }, { ctx: biz, url: LOCAL + '/public/blog.html', ms: 3500 });
+  await par('97-crear-blog', { ctx: inv, q: 'inicio=page&pagina=crear-blog' }, { ctx: biz, url: LOCAL + '/public/blog.html?crear=1', ms: 3500 });
+  await par('98-blog-estadisticas', { ctx: inv, q: 'inicio=page&pagina=blog-estadisticas' }, { ctx: biz, url: LOCAL + '/public/blog.html?vista=estadisticas', ms: 3500 });
+  await par('99-blog-tema', { ctx: inv, q: 'inicio=page&pagina=blog-tema' }, { ctx: biz, url: LOCAL + '/public/blog.html?vista=tema', ms: 3500 });
   await par('90-academy', { ctx: inv, q: 'inicio=page&pagina=academy' }, { ctx: yo, url: LOCAL + '/public/academy.html', ms: 3500 });
   await par('91-login', { ctx: inv, q: 'inicio=page&pagina=login' }, { ctx: inv, url: LOCAL + '/login.html', ms: 2500 });
   await par('93-registro', { ctx: inv, q: 'inicio=page&pagina=registro' }, { ctx: inv, url: LOCAL + '/login.html?registro=1', ms: 2500 });
