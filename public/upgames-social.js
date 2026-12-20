@@ -244,7 +244,7 @@
   // Enlace directo: /?coleccion=<id> (la portada)
   document.addEventListener('DOMContentLoaded', () => {
     const id = new URLSearchParams(location.search).get('coleccion');
-    if (esId(id)) setTimeout(() => abrir(id), 1200);
+    if (esId(id)) setTimeout(() => { if (!window.LurvetaV3) abrir(id); }, 1200);   // con la app v3 la abre ella
   });
 
   window.UGR = { resenas, estrellasTile, colecciones, abrir, editar, agregar };

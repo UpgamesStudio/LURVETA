@@ -330,7 +330,7 @@ ${tend.length ? `<div class="v3-rise" style="margin-top:36px;display:flex;justif
       { a: 'pg', data: ' data-p="comentarios"', label: 'Comentarios', sub: 'Lo que dice la comunidad', path: P.chat },
       ...(esVideo ? [] : [{ a: 'compat', label: '¿Funciona en mi celular?', sub: 'Pregúntale a Nexa por tu equipo', path: P.device }]),
       ...(propio ? [] : [{ a: 'apoyar', label: 'Apoyar al creador', sub: 'Con Lurs · el 90 % llega al creador', path: P.heart }]),
-      { a: 'coleccion', label: 'Añadir a una colección', sub: 'Guárdalo para después', path: P.plus },
+      ...(propio ? [{ a: 'coleccion', label: 'Añadir a una colección', sub: 'Agrúpala con tus otras publicaciones', path: P.plus }] : []),
       { a: 'escribir', label: 'Escribir sobre esto', sub: 'Una entrada en tu blog', path: P.edit },
       ...(esVideo ? [] : [{ a: 'caido', label: 'El enlace no funciona', sub: 'Avísale al equipo', path: P.link }]),
       { a: 'reportar', label: 'Reportar', sub: 'Contenido que no cumple las reglas', path: P.flag, color: '#F09A86', ic: '#F09A86' },
@@ -477,6 +477,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (['ayuda', 'avisos-movil', 'instalar-app'].includes(pg.tipo)) cuerpo = descPagina(pg);
     if (pg.tipo === 'mis-pub') cuerpo = misPubPagina(pg);
     if (pg.tipo === 'pub-acc') cuerpo = pubAccPagina(pg);
+    if (pg.tipo === 'col') cuerpo = coleccionPagina(pg);
     if (['mi-premium', 'planes', 'rendimiento', 'referidos', 'misiones', 'estilo', 'regalar-premium', 'nexa-mensajes'].includes(pg.tipo)) cuerpo = eco2Pagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
@@ -1244,6 +1245,88 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   const leadV3 = t => `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${t}</p>`;
   const precioPlan = p2 => `US$${String(p2.usd).replace('.', ',')} · ${lurs(p2.monedas)} Lurs`;
 
+  // ── Colecciones (diseño «colecciones» y «coleccion-nueva»): ver, crear, editar, borrar y añadir desde la ficha ──
+  async function abrirColeccion(sec, id = null, itemId = null) {
+    if (sec !== 'ver' && !yo()) { g('ugPedirSesion')?.('guardar en colecciones'); return; }
+    S.page = { tipo: 'col', sec, id, itemId, titulo: 'COLECCIÓN', datos: null, v: {}, sel: [] };
+    ir('page', { p: 'col-' + sec });
+    const pg = S.page;
+    if (sec === 'ver') { const r = await jget(`/colecciones/${encodeURIComponent(id)}`, 9000); pg.datos = r.ok ? { c: r.d.coleccion } : { error: r.d.error || 'Esa colección ya no existe' }; }
+    if (sec === 'editar') {
+      const [m, c] = await Promise.all([jget(`/items/user/${encodeURIComponent(yo())}`, 10000), id ? jget(`/colecciones/${encodeURIComponent(id)}`, 9000) : Promise.resolve({ ok: true, d: {} })]);
+      const col = c.ok ? c.d.coleccion : null;
+      pg.datos = { mias: (m.ok && Array.isArray(m.d) ? m.d : []).filter(x => x.status === 'aprobado'), c: col };
+      if (col) { pg.v = { 'cn-t': col.titulo || '', 'cn-d': col.descripcion || '' }; pg.sel = (col.items || []).map(x => String(x._id || x)); }
+      else if (itemId) pg.sel = [String(itemId)];
+    }
+    if (sec === 'agregar') { const r = await jget(`/colecciones/usuario/${encodeURIComponent(yo())}`, 9000); pg.datos = { cols: r.ok ? (r.d.colecciones || []) : [] }; }
+    if (S.page === pg) pintar({ sinAnim: true, mantener: true });
+  }
+  function coleccionPagina(pg) {
+    const D2 = pg.datos;
+    if (!D2) return h1V3('Tu', 'colección.') + pNota('Cargando…');
+    if (D2.error) return h1V3('Colección', 'no encontrada.') + pNota(esc(D2.error));
+    if (pg.sec === 'ver') {
+      const c = D2.c, l = (c.items || []).map(x => items().find(i => i._id === x._id) || x), propia = c.usuario === yo();
+      const t = String(c.titulo || 'Colección').split(' '), em = t.length > 1 ? t.pop() + '.' : 'colección.';
+      return h1V3(esc(t.join(' ') || 'Tu'), esc(em)) + leadV3(`Colección de @${esc(c.usuario)} · ${l.length} publicaci${l.length === 1 ? 'ón' : 'ones'}${c.descripcion ? ' · ' + esc(c.descripcion) : ''}`)
+        + (l.length ? pTarjetas(l) : pNota('Esta colección aún no tiene publicaciones.'))
+        + botonesPub('Compartir colección', 'col-compartir', propia ? 'Editar colección' : '', propia ? 'col-editar' : '');
+    }
+    if (pg.sec === 'editar') {
+      const v = pg.v || {}, sel = new Set(pg.sel || []);
+      return h1V3(D2.c ? 'Editar' : 'Nueva', 'colección.')
+        + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('cn-t', 'Nombre', 'Para jugar offline', v['cn-t'] || '')}<div style="display:flex;flex-direction:column;gap:7px"><label for="cn-d" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Descripción (opcional)</label><textarea id="cn-d" data-f="cn-d" rows="3" maxlength="300" placeholder="Lo que juego sin internet" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(v['cn-d'] || '')}</textarea></div></div>`)
+        + pSec('Elige publicaciones', 'en orden')
+        + (D2.mias.length ? bloque(`<div style="display:flex;flex-direction:column">${D2.mias.slice(0, 60).map(x => `<button type="button" data-a="col-sel" data-id="${esc(x._id)}" style="${BTN};display:flex;align-items:center;gap:12px;min-height:48px;background:none;color:#F4F1EC;text-align:left"><span style="flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;${sel.has(x._id) ? `background:${A};color:#0B0A0C` : 'box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)'}">${sel.has(x._id) ? '✓' : ''}</span><span style="font-size:14.5px">${esc(x.title || 'Sin título')}</span></button>`).join('')}</div>`)
+          : pNota('Las colecciones agrupan tus propias publicaciones aprobadas. Cuando tengas alguna, podrás añadirla aquí.'))
+        + botonesPub('Guardar colección', 'col-guardar', D2.c ? 'Borrar colección' : '', D2.c ? 'col-borrar' : '');
+    }
+    if (pg.sec === 'agregar') {
+      return h1V3('Añadir a una', 'colección.') + leadV3('Elige dónde guardarla. Solo puedes agrupar tus propias publicaciones.')
+        + pFilas([...D2.cols.map(c => { const dentro = (c.items || []).some(x => String(x._id || x) === String(pg.itemId)); return { a: 'col-toggle', data: ` data-id="${esc(c.id || c._id)}"`, label: c.titulo, sub: `${(c.items || []).length} publicaciones`, path: P.save, badge: dentro ? 'DENTRO' : '' }; }),
+          { a: 'col-nueva-con', label: 'Nueva colección', sub: 'Con esta publicación dentro', path: P.plus }]);
+    }
+    return '';
+  }
+  async function coleccionAccion(a, b) {
+    if (a === 'coleccion-ver') return abrirColeccion('ver', b.dataset.id);
+    if (a === 'coleccion-nueva') return abrirColeccion('editar');
+    const pg = S.page; if (!pg || pg.tipo !== 'col') return;
+    const keep = () => { pg.v = { ...pg.v, ...leerF() }; };
+    if (a === 'col-sel') { keep(); const id = b.dataset.id, i = pg.sel.indexOf(id); if (i >= 0) pg.sel.splice(i, 1); else pg.sel.push(id); refrescar(); return; }
+    if (a === 'col-editar') return abrirColeccion('editar', pg.id);
+    if (a === 'col-nueva-con') return abrirColeccion('editar', null, pg.itemId);
+    if (a === 'col-compartir') {
+      const url = `${location.origin}/public/biblioteca.html?coleccion=${encodeURIComponent(pg.id)}`;
+      try { if (navigator.share) await navigator.share({ title: (pg.datos.c || {}).titulo || 'Colección en Lurveta', url }); else { await navigator.clipboard.writeText(url); toastV3('Enlace copiado'); } } catch (_) {}
+      return;
+    }
+    if (a === 'col-guardar') {
+      keep(); const v = pg.v, t = (v['cn-t'] || '').trim();
+      if (t.length < 2) { toastV3('Ponle un nombre a la colección'); return; }
+      const cuerpo = { titulo: t, descripcion: v['cn-d'] || '', items: pg.sel };
+      if (b) b.disabled = true;
+      const r = pg.datos.c ? await jenviar(`/colecciones/${encodeURIComponent(pg.datos.c.id || pg.id)}`, 'PUT', cuerpo) : await jenviar('/colecciones', 'POST', cuerpo);
+      if (b) b.disabled = false;
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo guardar'); return; }
+      toastV3('Colección guardada'); return abrirColeccion('ver', (r.d.coleccion || {}).id || pg.id);
+    }
+    if (a === 'col-borrar' && pg.datos.c) {
+      if (typeof customConfirm === 'function' && !(await customConfirm({ title: 'Borrar colección', msg: '¿Borrar esta colección? Las publicaciones no se borran.', okText: 'Borrar', okDanger: true }))) return;
+      const r = await jenviar(`/colecciones/${encodeURIComponent(pg.datos.c.id || pg.id)}`, 'DELETE');
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo borrar'); return; }
+      toastV3('Colección borrada'); S.page = null; abrirFavoritos(); return;
+    }
+    if (a === 'col-toggle') {
+      const c = pg.datos.cols.find(x => String(x.id || x._id) === b.dataset.id); if (!c) return;
+      const dentro = (c.items || []).some(x => String(x._id || x) === String(pg.itemId));
+      const r = await jenviar(`/colecciones/${encodeURIComponent(b.dataset.id)}/items`, 'POST', { itemId: pg.itemId, quitar: dentro });
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo actualizar'); return; }
+      c.items = dentro ? (c.items || []).filter(x => String(x._id || x) !== String(pg.itemId)) : [...(c.items || []), { _id: pg.itemId }];
+      toastV3(dentro ? 'Quitada de la colección' : 'Añadida a la colección'); refrescar(); return;
+    }
+  }
   // ── Desde la ficha: Reportar, Enlace caído, Apoyar y Compatibilidad (diseño «reportar», «enlace-caido», «apoyar», «compatibilidad») ──
   async function abrirPubAcc(sec, extra = {}) {
     const it = S.detail; if (!it) return;
@@ -2265,7 +2348,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'pg': abrirPagina(b.dataset.p); break;
       case 'compat': if (item()) abrirPubAcc('compat'); break;
       case 'apoyar': if (item()) abrirPubAcc('apoyar'); break;
-      case 'coleccion': if (item()) { if (!yo()) { g('ugPedirSesion')?.('guardar en colecciones'); break; } window.UGR?.agregar ? window.UGR.agregar(item()._id) : toastV3('Las colecciones no están disponibles ahora.'); } break;
+      case 'coleccion': if (item()) { if (!yo()) { g('ugPedirSesion')?.('guardar en colecciones'); break; } if (item().usuario === yo()) abrirColeccion('agregar', null, item()._id); else toastV3('Las colecciones agrupan tus propias publicaciones. Guárdala en Favoritos.'); } break;
       case 'escribir': if (item()) location.href = './blog.html?juego=' + encodeURIComponent(item()._id); break;
       case 'caido': if (item()) abrirPubAcc('reportar', { motivo: 'caido' }); break;
       case 'reportar': if (item()) abrirPubAcc('reportar', { motivo: 'malware' }); break;
@@ -2300,8 +2383,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'mov-f': if (S.page) { S.page.filtro = b.dataset.k; refrescar(); } break;
       case 'pronto': toastV3(`${b.dataset.x || 'Esto'} llega pronto a Lurveta`); break;
       case 'favoritos': abrirFavoritos(); break;
-      case 'coleccion-ver': window.UGR?.abrir?.(b.dataset.id, () => abrirFavoritos(true)); break;
-      case 'coleccion-nueva': window.UGR?.editar?.(null, () => abrirFavoritos(true)); break;
+      case 'coleccion-ver': case 'coleccion-nueva': case 'col-sel': case 'col-editar': case 'col-nueva-con': case 'col-compartir': case 'col-guardar': case 'col-borrar': case 'col-toggle': coleccionAccion(b.dataset.a, b); break;
       case 'pf': { const t = { nombre: 'cambiar-usuario', email: 'cambiar-correo', pass: 'cambiar-contrasena', repair: 'recuperar-publicaciones' }[b.dataset.k]; if (t) abrirCuenta(t); else if (typeof pfOpenSettings === 'function') { legado('profile'); const k = b.dataset.k; setTimeout(() => pfOpenSettings(k), 160); } break; }
       case 'cu-ok': case 'ce-ok': case 'ca-ok': case 'cc-enviar': case 'rp-detectar': case 'rp-usar': case 'rp-ok': cuentaAccion(b.dataset.a, b); break;
       case 'publicar': abrirPublicar(); break;
@@ -2442,6 +2524,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     pintar();
     if (tabIni && tabIni !== 'main') { S.legado = true; html.classList.add('v3-legado'); raiz.querySelector('#v3-volver').hidden = false; }
     // Enlace directo a una pantalla del diseño (p. ej. ?v3=video desde la portada o el antiguo live.html)
+    const colIni = q.get('coleccion'); if (colIni && /^[a-f\d]{24}$/i.test(colIni) && !S.legado) setTimeout(() => abrirColeccion('ver', colIni), 300);
     const pIni = q.get('v3');
     if (pIni && ['video', 'explore'].includes(pIni) && !S.legado) ir(pIni);
     const sid = q.get('id');
