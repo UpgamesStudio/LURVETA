@@ -1,0 +1,74 @@
+/* Lurveta v3 — la app del rediseño aprobado (public/lurveta-v3app.js). Animaciones y medidas del diseño v3. */
+html.lv3app, html.lv3app body { background: #07070A !important; }
+html.lv3app:not(.v3-legado) body { overflow: hidden !important; }
+/* La v3 no tiene barra inferior ni la cabecera de siempre: se navega con las pestañas y el avatar */
+html.lv3app #bottom-nav, html.lv3app #app-header, html.lv3app #nxFab, html.lv3app #tut-fab, html.lv3app .v3-nexa,
+html.lv3app .lv-mobile-nav, html.lv3app .v3-tabs { display: none !important; }
+html.lv3app:not(.v3-legado) #main-view, html.lv3app:not(.v3-legado) #category-row, html.lv3app:not(.v3-legado) #new-view,
+html.lv3app:not(.v3-legado) #favs-view, html.lv3app:not(.v3-legado) #profile-view, html.lv3app:not(.v3-legado) #economia-view,
+html.lv3app:not(.v3-legado) #ug-verif, html.lv3app:not(.v3-legado) #tutorial-overlay, html.lv3app:not(.v3-legado) [id^="btut-"] { display: none !important; }
+
+#v3app { position: fixed; left: 0; right: 0; top: 0; bottom: var(--v3-kb, 0px); z-index: 450; background: #050506; color: #F4F1EC;
+  font-family: 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+html.v3-legado #v3app { background: transparent; pointer-events: none; bottom: auto; height: 0; }
+html.v3-legado #v3-marco { display: none; }
+#v3-marco { position: relative; width: 100%; max-width: 520px; height: 100%; margin: 0 auto; overflow: hidden; background: #07070A; }
+#v3app a { color: inherit; }
+#v3app .ph *, #v3app .ph { box-sizing: border-box; }
+#v3app input::placeholder, #v3app textarea::placeholder { color: #8E8880; }
+#v3app button:focus-visible, #v3app a:focus-visible { outline: 2px solid #F2A65A; outline-offset: 3px; }
+#v3app button:disabled { opacity: .6; }
+
+/* Botón para volver a la v3 desde las vistas de siempre */
+#v3-volver { position: fixed; left: 14px; top: calc(12px + env(safe-area-inset-top)); z-index: 460; pointer-events: auto; width: 44px; height: 44px;
+  border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: rgba(10,9,12,.82);
+  color: #F4F1EC; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 10px 24px -8px rgba(0,0,0,.8); backdrop-filter: blur(10px); }
+#v3-volver[hidden] { display: none; }
+html.v3-legado #profile-view, html.v3-legado #economia-view, html.v3-legado #favs-view, html.v3-legado #new-view { padding-top: calc(62px + env(safe-area-inset-top)); }
+
+/* Pantallas (las mismas reglas del diseño) */
+#v3app .scr { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain; animation: v3scrIn .62s cubic-bezier(.16,.84,.24,1) both; }
+#v3app .scr::-webkit-scrollbar, #v3app .hs::-webkit-scrollbar { display: none; }
+#v3app .scr.side { animation-name: v3sideIn; }
+#v3app .scr.noanim { animation: none; }
+#v3app .scr.leave, #v3app .v3-flota.leave { animation: v3scrOut .24s cubic-bezier(.4,0,1,1) both; pointer-events: none; }
+#v3app .scr.noanim .rise { animation: none; }
+#v3app .rise { animation: v3rise .8s cubic-bezier(.16,.84,.24,1) both; }
+#v3app .kb { animation: v3kb 24s ease-in-out infinite alternate; }
+#v3app .float { animation: v3float 7s ease-in-out infinite alternate; }
+#v3app .shine { background-image: linear-gradient(100deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%); background-size: 250% 100%; animation: v3shine 4.5s ease-in-out infinite; }
+#v3app .dot { animation: v3dot 1.1s ease-in-out infinite; }
+#v3app .bar { animation: v3bar 1.7s cubic-bezier(.45,0,.2,1) both; }
+#v3app .press { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; }
+#v3app .press:active { transform: scale(.97); }
+#v3app .hs { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+#v3app .toast { animation: v3toast .4s cubic-bezier(.16,.84,.24,1) both; }
+#v3app .v3-flota.toast { animation-name: v3toastC; }
+#v3app .v3-toast { position: absolute; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; padding: 13px 18px;
+  border-radius: 16px; background: #1A1820; color: #F4F1EC; font-size: 13px; white-space: nowrap; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.1); }
+#v3app .v3-home h1 { overflow-wrap: anywhere; }
+
+/* Transición tarjeta → publicación */
+#v3app .v3-ghost { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+#v3app .v3-ghost-fondo { position: absolute; inset: 0; background: #07070A; opacity: 0; transition: opacity .45s ease; }
+#v3app .v3-ghost-img { position: absolute; overflow: hidden; box-shadow: 0 40px 80px -20px rgba(0,0,0,.9);
+  transition: left .56s cubic-bezier(.2,.8,.2,1), top .56s cubic-bezier(.2,.8,.2,1), width .56s cubic-bezier(.2,.8,.2,1), height .56s cubic-bezier(.2,.8,.2,1), border-radius .56s ease; }
+#v3app .v3-ghost-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+#v3app .v3-ghost-deg { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease;
+  background: linear-gradient(180deg,rgba(7,7,10,.5) 0%,rgba(7,7,10,0) 20%,rgba(7,7,10,0) 45%,#07070A 100%); }
+#v3app .v3-ghost.full .v3-ghost-fondo, #v3app .v3-ghost.full .v3-ghost-deg { opacity: 1; }
+
+@keyframes v3scrIn { from { opacity: 0; transform: scale(1.035); filter: blur(8px); } }
+@keyframes v3scrOut { to { opacity: 0; transform: scale(.975); filter: blur(4px); } }
+@keyframes v3sideIn { from { opacity: 0; transform: translateX(48px); } }
+@keyframes v3rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes v3kb { from { transform: scale(1.03); } to { transform: scale(1.14) translate(-2%,-1.5%); } }
+@keyframes v3float { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+@keyframes v3shine { 0%,40% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+@keyframes v3dot { 0%,100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+@keyframes v3bar { from { width: 0; } to { width: 100%; } }
+@keyframes v3toast { from { opacity: 0; transform: translate(-50%,14px); } }
+@keyframes v3toastC { from { opacity: 0; transform: translate(-50%,14px); } to { opacity: 1; transform: translate(-50%,0); } }
+@media (prefers-reduced-motion: reduce) { #v3app *, #v3app .scr { animation: none !important; transition: none !important; } }

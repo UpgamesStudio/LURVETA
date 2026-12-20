@@ -1,0 +1,842 @@
+/* Lurveta v3 — la app del rediseño aprobado, pantalla por pantalla.
+   Reproduce la organización, proporciones, navegación y animaciones del diseño v3 (artefacto «Lurveta — Rediseño
+   móvil v3») con los datos reales de la plataforma:
+   · Inicio (saludo, titular, barra de Nexa abajo), Explorar (categorías, estreno, En tendencia, Catálogo), respuesta
+     de Nexa, Publicación (con la transición tarjeta → publicación), menú del Perfil, Blog y Video.
+   · Sin barra inferior: se navega con las pestañas Home · Explorar · Blog · Video y con el avatar.
+   · Lo que aún vive en las vistas de siempre (Economía, Favoritos, Ajustes, Publicar…) se abre en ellas, con un botón
+     para volver a la v3. Todo llama a funciones y rutas que ya existen; no hay datos de ejemplo.
+   localStorage «lv3app» = "0" la apaga en ese navegador (diagnóstico). */
+(function () {
+  'use strict';
+  const d = document, html = d.documentElement, body = d.body;
+  if (!body || body.dataset.lvPage !== 'library') return;
+  let apagada = false;
+  try { apagada = localStorage.getItem('lv3') === '0' || localStorage.getItem('lv3app') === '0'; } catch (_) {}
+  if (apagada) return;
+  html.classList.add('lv3app');
+
+  // ── Utilidades ──────────────────────────────────────────────────────────────
+  const A = '#F2A65A';                       // acento del diseño
+  const SERIF = "font-family:'Instrument Serif',serif";
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const g = n => (typeof window[n] === 'function' ? window[n] : null);
+  const API = () => (typeof API_URL !== 'undefined' ? API_URL : (window.UG_CONFIG?.API_URL || 'https://api.lurveta.com'));
+  const ls = k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
+  const tok = () => ls('token');
+  const yo = () => (tok() && ls('user_admin')) || '';
+  const quieto = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+  const items = () => (typeof todosLosItems !== 'undefined' && Array.isArray(todosLosItems) ? todosLosItems : []);
+  const nfmt = n => (typeof fmt === 'function' ? fmt(n || 0) : String(n || 0));
+  const cat = c => (typeof catLabel === 'function' ? catLabel(c) : (c || 'General'));
+  const VIDEO_RE = /\.(mp4|webm|mov|m4v)(\?|$)/i;
+  const img = (u, t) => {
+    if (!u) return '';
+    if (/youtu\.?be/.test(u) && typeof getYouTubeThumbnail === 'function') return getYouTubeThumbnail(u);
+    if (VIDEO_RE.test(u)) return typeof ugVideoThumb === 'function' ? (ugVideoThumb(u) || '') : '';
+    return typeof cldOpt === 'function' ? cldOpt(u, t || 'c_limit,w_720,q_auto,f_auto') : u;
+  };
+  const iniciales = s => String(s || '').replace(/[^a-z0-9áéíóúñ ]/gi, ' ').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || String(s || '?').slice(0, 2).toUpperCase();
+  async function jget(ruta, ms = 10000) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+    try {
+      const h = {}; if (tok()) h.Authorization = `Bearer ${tok()}`;
+      const r = await fetch(API() + ruta, { headers: h, signal: ctl.signal });
+      const j = await r.json().catch(() => ({}));
+      return { ok: r.ok, status: r.status, d: j };
+    } catch (_) { return { ok: false, status: 0, d: {} }; } finally { clearTimeout(t); }
+  }
+
+  // Trazos de los íconos del diseño (24×24, línea 1.6)
+  const P = {
+    back: 'M15 5l-7 7 7 7', chev: 'M9 5l7 7-7 7', save: 'M7 3.5h10a1 1 0 011 1V21l-6-4-6 4V4.5a1 1 0 011-1z',
+    share: 'M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 19v-6.5', dl: 'M12 4v11M7 10.5l5 5 5-5M5 20h14',
+    up: 'M12 19V5M5.5 11.5L12 5l6.5 6.5', arrow: 'M5 12h13M13 6l6 6-6 6', user: 'M12 11.5a3.8 3.8 0 100-7.6 3.8 3.8 0 000 7.6zM4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3',
+    guest: 'M12 12.3a3.8 3.8 0 100-7.6 3.8 3.8 0 000 7.6zM4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3',
+    tools: 'M14.5 6.5a4 4 0 00-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 005.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z', chart: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+    coin: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM14.8 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.7 0-2.8.9-2.8 2 0 2.8 5.8 1.3 5.8 4.1 0 1.1-1.2 2-2.9 2-1.3 0-2.4-.5-3-1.4',
+    gear: 'M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 01-2.3 1.3l-.3 2h-4l-.3-2a7 7 0 01-2.3-1.3l-1.9.7-2-3.4 1.6-1.2a7 7 0 010-2.9L3 9.4l2-3.4 1.9.7a7 7 0 012.3-1.3l.3-2h4l.3 2a7 7 0 012.3 1.3l1.9-.7 2 3.4-1.6 1.2a7 7 0 010 2.9z',
+    out: 'M14 4.5h4a1.5 1.5 0 011.5 1.5v12a1.5 1.5 0 01-1.5 1.5h-4M10 16l-4-4 4-4M6 12h10',
+    bell: 'M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5h4', chat: 'M4 5h16v11H9l-5 4z', heart: 'M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.4 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z',
+    cap: 'M2.5 9L12 4.5 21.5 9 12 13.5zM6.5 11.2V16c1.6 1.6 3.4 2.3 5.5 2.3s3.9-.7 5.5-2.3v-4.8', people: 'M9 11a3.2 3.2 0 100-6.4A3.2 3.2 0 009 11zM3.5 19.5c.9-3.2 3-4.8 5.5-4.8s4.6 1.6 5.5 4.8M16 11.2a2.8 2.8 0 100-5.6M16.5 14.8c2 .4 3.4 1.9 4 4.7',
+    compass: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM15.5 8.5l-2 5-5 2 2-5z', star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z',
+    device: 'M7 3.5h10v17H7zM11 17.5h2', plus: 'M12 5v14M5 12h14', link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
+    flag: 'M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11', edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', doc: 'M6 3.5h8l4 4v13H6zM13.5 3.5V8H18M9 12.5h6M9 16h6',
+    site: 'M4 5.5h16v13H4zM4 9.5h16M8 13h5M8 16h8', live: 'M12 14a2 2 0 100-4 2 2 0 000 4zM7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M5 5a10 10 0 000 14M19 5a10 10 0 010 14',
+    play: 'M7 4.5v15l12-7.5z', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', briefcase: 'M3.5 7.5h17v12h-17zM9 7.5V5.5a1 1 0 011-1h4a1 1 0 011 1v2M3.5 12.5h17',
+  };
+  const NEXA = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z" fill="#B3A8FF"></path></svg>';
+  const nexaIc = s => NEXA.replace(/\{s\}/g, s);
+  const ic = (p, s = 20, w = 1.6) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"></path></svg>`;
+  const starsSvg = r => [1, 2, 3, 4, 5].map(n => `<svg width="11" height="11" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="${r >= n - 0.25 ? A : 'rgba(255,255,255,.18)'}"></path></svg>`).join('');
+  const BTN = 'border:0;font:inherit;cursor:pointer';
+  const ROUND = `${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,9,12,.66);color:#F4F1EC;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)`;
+
+  // ── Estado ──────────────────────────────────────────────────────────────────
+  const S = {
+    screen: 'home', from: 'home', cat: 'todo', query: '', detail: null, dl: 'idle', follow: null,
+    nexa: { q: '', thinking: false, texto: '', sub: '', items: [], error: '', code: '' }, filt: {},
+    page: null, saldo: null, blog: null, vivos: null, legado: false, ghost: null,
+  };
+  const SIDE = new Set(['profile', 'page']);   // pantallas que entran deslizándose de lado
+
+  // ── Datos: publicación → tarjeta del diseño ────────────────────────────────
+  function chipsDe(it) {
+    const ex = it.extraData || {}, c = [cat(it.category).toUpperCase()];
+    const seg = ex.plataforma || ex.so || ex['juego-base'] || ex['tipo-herramienta'] || ex['tipo-opt'] || '';
+    if (seg && String(seg).length <= 18) c.push(String(seg).toUpperCase());
+    if (it.serieInfo?.partes > 1) c.push(`${it.serieInfo.partes} PARTES`);
+    return c.slice(0, 2);
+  }
+  function tarjeta(it, i) {
+    const r = it.resenas && it.resenas.n ? +it.resenas.promedio || 0 : null;
+    return {
+      id: it._id, title: it.serieInfo?.base || it.title || 'Sin título', creator: it.usuario ? '@' + it.usuario : 'Lurveta',
+      img: img(it.image, 'c_fill,g_auto,w_520,h_700,q_auto,f_auto') || window.UG_PH || '', pos: '50% 35%', chips: chipsDe(it),
+      rating: r, delay: (0.12 + i * 0.07).toFixed(2) + 's', dls: it.descargasEfectivas || 0, raw: it,
+    };
+  }
+  const valoracion = (c, size) => c.rating !== null
+    ? `<span style="display:flex;align-items:center;gap:6px;font-size:${size};color:#EDE8E0"><span style="display:flex;gap:2px" aria-hidden="true">${starsSvg(c.rating)}</span>${c.rating.toFixed(1).replace('.', ',')}</span>`
+    : `<span style="display:flex;align-items:center;gap:6px;font-size:${size};color:#EDE8E0">${nfmt(c.dls)} descarga${c.dls === 1 ? '' : 's'}</span>`;
+  function cardHTML(c, w, h, tsize) {
+    return `<button class="press rise" data-a="abrir" data-id="${esc(c.id)}" aria-label="Abrir ${esc(c.title)}" style="position:relative;flex:none;width:${w};height:${h};border:0;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${c.delay}">
+<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${c.pos}">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.55) 62%,rgba(7,7,10,.96) 100%)"></div>
+<div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:5px">${c.chips.map(x => `<span style="padding:5px 8px;border-radius:999px;background:rgba(7,7,10,.74);border:1px solid rgba(255,255,255,.14);font-size:9px;font-weight:600;letter-spacing:.1em">${esc(x)}</span>`).join('')}</div>
+<div style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:5px">
+<span style="${SERIF};font-size:${tsize};line-height:.98;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</span>
+<span style="font-size:11.5px;color:#B8B1A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.creator)}</span>
+${valoracion(c, '11.5px')}
+</div>
+</button>`;
+  }
+  const catalogo = () => items().filter(i => i.category !== 'Video' && i.title);
+  const CATS = [['todo', 'Todo'], ['Juego', 'Juegos'], ['Mod', 'Mods'], ['Apps', 'Apps'], ['Software', 'Software'], ['Ajustes', 'Herramientas'], ['Optimizacion', 'Optimización']];
+
+  // ── Piezas comunes ──────────────────────────────────────────────────────────
+  function header() {
+    const u = yo();
+    const av = u ? esc(iniciales(u)) : ic(P.guest, 20);
+    return `<header style="display:flex;align-items:center;justify-content:space-between;height:72px">
+<span style="display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:50%;background:${A};box-shadow:0 0 14px ${A}"></span><span style="font-size:12px;font-weight:600;letter-spacing:.42em">LURVETA</span></span>
+<button data-a="perfil" aria-label="Abrir perfil" style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;background:${u ? '#1E1B22' : '#141318'};color:#F4F1EC;font-size:13px;font-weight:600;letter-spacing:.04em;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 4px #07070A,0 0 0 5px rgba(242,166,90,.35)">${av}</button>
+</header>`;
+  }
+  function tabs(cur) {
+    const T = [['home', 'Home'], ['explore', 'Explorar'], ['blog', 'Blog'], ['video', 'Video']];
+    return `<nav aria-label="Secciones" style="display:flex;gap:22px;border-bottom:1px solid rgba(255,255,255,.07)">${T.map(([k, l]) =>
+      `<button data-a="ir" data-s="${k}"${cur === k ? ' aria-current="page"' : ''} style="${BTN};background:none;padding:12px 0 13px;font-size:14px;font-weight:500;color:${cur === k ? '#F4F1EC' : '#8E8880'};box-shadow:inset 0 -2px 0 ${cur === k ? A : 'transparent'};transition:color .3s ease,box-shadow .3s ease">${l}</button>`).join('')}</nav>`;
+  }
+  const fila = (m) => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:0 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:${m.ic || '#F4F1EC'}">${ic(m.path, 19)}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;color:#8E8880">${esc(m.sub)}</span>` : ''}</span><span style="color:#6E6962">${ic(P.chev, 20)}</span></button>`;
+  const titSec = (t, r) => `<div class="rise" style="margin-top:30px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">${t}</span>${r ? `<span style="font-size:12px;color:#8E8880">${r}</span>` : ''}</div>`;
+  const cabLateral = (t, a = 'volver') => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button data-a="${a}" aria-label="Volver" style="${ROUND};flex:none">${ic(P.back, 20)}</button><span style="flex:1;text-align:center;font-size:12px;font-weight:600;letter-spacing:.42em">${t}</span><span style="width:44px;flex:none"></span></div>`;
+  const halo = (op = '.18') => `<div aria-hidden="true" style="position:absolute;right:-140px;top:-160px;width:460px;height:460px;background:radial-gradient(closest-side,rgba(242,140,70,${op}),rgba(242,140,70,0));pointer-events:none"></div>`;
+
+  function saludo() {
+    const u = yo(), h = new Date().getHours();
+    if (!u) return 'Hola. Estás explorando sin cuenta.';
+    return `${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}, ${u}.`;
+  }
+  const SUGERENCIA = 'juegos de acción offline para Android';
+
+  // ── 2 · Inicio ──────────────────────────────────────────────────────────────
+  // Ajuste de Jhonatan: la barra de Nexa queda abajo, pegada al borde, sin espacio sobrante.
+  function inicio() {
+    return `<div aria-hidden="true" style="position:absolute;left:-80px;right:-80px;top:-260px;height:620px;background:radial-gradient(closest-side,rgba(242,140,70,.22),rgba(242,140,70,0));pointer-events:none"></div>
+<div class="v3-home" style="position:relative;padding:0 24px;min-height:100%;display:flex;flex-direction:column">
+${header()}
+<div style="margin-top:96px;display:flex;flex-direction:column;gap:12px">
+<span class="rise" style="font-size:13px;color:#A39C93;letter-spacing:.02em;animation-delay:.1s">${esc(saludo())}</span>
+<h1 class="rise" style="margin:0;${SERIF};font-weight:400;font-size:46px;line-height:1;letter-spacing:-.015em;animation-delay:.18s">¿Qué quieres <em style="color:${A}">descubrir</em> hoy?</h1>
+</div>
+<div class="rise" style="margin-top:34px;animation-delay:.4s">${tabs('home')}</div>
+<div style="flex:1 1 auto;min-height:24px"></div>
+<button class="rise" data-a="sugerencia" style="${BTN};align-self:flex-start;background:none;padding:12px 4px;color:#A39C93;font-size:13px;text-align:left;animation-delay:.34s">Prueba: <span style="color:#E8E2D9;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:4px">${SUGERENCIA}</span></button>
+<form class="rise" data-f="nexa" style="margin:0 0 calc(14px + env(safe-area-inset-bottom));animation-delay:.28s">
+<label for="nx-home" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
+<div style="display:flex;align-items:center;gap:10px;height:62px;padding:0 9px 0 18px;border-radius:31px;background:#111015;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 24px 50px -20px rgba(0,0,0,.9),0 0 40px -10px rgba(167,155,255,.25)">
+${nexaIc(18)}
+<input id="nx-home" name="q" value="${esc(S.query)}" placeholder="¿Qué estás buscando?" autocomplete="off" enterkeyhint="search" style="flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;color:#F4F1EC;font:inherit;font-size:15.5px">
+<button type="submit" aria-label="Preguntar a Nexa" class="press" style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;flex:none">${ic(P.up, 20)}</button>
+</div>
+</form>
+</div>`;
+  }
+
+  // ── 3 · Respuesta de Nexa ───────────────────────────────────────────────────
+  const limpiar = t => String(t || '').replace(/\*\*|__|`|#+\s/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim();
+  function partirRespuesta(t) {
+    const s = limpiar(t), m = s.match(/^(.{12,180}?[.!?¡¿])(\s|$)/);
+    if (!m) return s.length > 140 ? [s.slice(0, 140).replace(/\s\S*$/, '') + '…', s] : [s, ''];
+    return [m[1], s.slice(m[1].length).trim()];
+  }
+  function resultadosNexa() {
+    const N = S.nexa, F = S.filt, porId = new Map(items().map(i => [i._id, i]));
+    const lista = N.items.map(x => porId.get(x._id || x.id) || (x._id ? x : null)).filter(Boolean);
+    const mb = it => { const m = String(it.extraData?.size || '').match(/([\d.,]+)\s*(gb|mb|kb)/i); if (!m) return null; const v = parseFloat(m[1].replace(',', '.')); return /gb/i.test(m[2]) ? v * 1024 : /kb/i.test(m[2]) ? v / 1024 : v; };
+    return lista.filter(it => (!F.top || (it.resenas?.n && it.resenas.promedio >= 4.5)) && (!F.ligero || ((mb(it) ?? 0) > 0 && mb(it) < 1024)) && (!F.cat || it.category === F.cat));
+  }
+  function nexaPantalla() {
+    const N = S.nexa;
+    const top = `<form data-f="nexa" style="display:flex;gap:10px;align-items:center">
+<button type="button" data-a="ir" data-s="home" aria-label="Volver al inicio" style="${ROUND};flex:none">${ic(P.back, 20)}</button>
+<label for="nx-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Tu búsqueda</label>
+<div style="flex:1;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:24px;background:#111015;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)">${nexaIc(14)}<input id="nx-q" name="q" value="${esc(N.q)}" placeholder="¿Qué estás buscando?" autocomplete="off" enterkeyhint="search" style="flex:1;min-width:0;border:0;outline:0;background:transparent;color:#F4F1EC;font:inherit;font-size:14px"></div>
+</form>`;
+    let cuerpo = '';
+    if (N.thinking) {
+      cuerpo = `<div style="margin-top:120px;display:flex;flex-direction:column;align-items:center;gap:22px">
+<div class="float" style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(167,155,255,.28),rgba(167,155,255,0) 70%)">${nexaIc(22)}</div>
+<div role="status" style="display:flex;align-items:center;gap:10px;font-size:15px;color:#C9C2E8">Nexa está buscando<span style="display:flex;gap:4px"><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF"></span><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.15s"></span><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.3s"></span></span></div>
+<span style="font-size:13px;color:#8E8880;text-align:center">“${esc(N.q)}”</span>
+</div>`;
+    } else if (N.error) {
+      cuerpo = `<div class="rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
+<div class="rise" style="margin-top:18px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+<span style="${SERIF};font-size:28px;line-height:1">${N.code ? 'Se acabaron tus mensajes de hoy.' : 'Nexa no pudo responder.'}</span>
+<span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.error)}</span>
+<button data-a="${N.code ? 'nexa-opciones' : 'nexa-reintentar'}" class="press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${N.code ? 'Ver opciones' : 'Intentar otra vez'}</button>
+</div>`;
+    } else {
+      const res = resultadosNexa(), [frase, sub] = [N.texto, N.sub];
+      const cats = [...new Set(N.items.map(x => (items().find(i => i._id === (x._id || x.id)) || x).category).filter(Boolean))].slice(0, 3);
+      const fdefs = [['top', 'Mejor valorados'], ['ligero', 'Ligeros · < 1 GB'], ...cats.map(c => ['cat:' + c, cat(c)])];
+      const on = k => k.startsWith('cat:') ? S.filt.cat === k.slice(4) : !!S.filt[k];
+      const filtros = N.items.length ? `<div class="rise" style="margin-top:22px;animation-delay:.2s">
+<span style="font-size:11px;font-weight:600;letter-spacing:.2em;color:#8E8880">FILTROS SUGERIDOS</span>
+<div class="hs" style="gap:8px;margin:12px -20px 0;padding:0 20px 4px">${fdefs.map(([k, l]) => `<button data-a="filtro" data-k="${esc(k)}" aria-pressed="${on(k)}" style="${BTN};flex:none;height:38px;padding:0 15px;border-radius:19px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap;background:${on(k) ? A : 'transparent'};color:${on(k) ? '#0B0A0C' : '#E8E2D9'};box-shadow:${on(k) ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.18)'};transition:background .3s ease,color .3s ease">${on(k) ? '✓ ' : ''}${esc(l)}</button>`).join('')}</div></div>` : '';
+      let lista = '';
+      if (res.length) {
+        const lead = tarjeta(res[0], 0);
+        lista = `<button class="press rise" data-a="abrir" data-id="${esc(lead.id)}" aria-label="Abrir ${esc(lead.title)}" style="${BTN};position:relative;display:block;width:100%;height:250px;margin-top:22px;padding:0;border-radius:24px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.26s">
+<img src="${esc(img(res[0].image, 'c_fill,g_auto,w_900,h_560,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%">
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,10,.92) 0%,rgba(7,7,10,.4) 55%,rgba(7,7,10,0) 100%)"></div>
+<div style="position:absolute;left:20px;top:20px;display:flex;gap:6px"><span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">MEJOR OPCIÓN</span></div>
+<div style="position:absolute;left:20px;bottom:20px;right:120px;display:flex;flex-direction:column;gap:6px">
+<span style="${SERIF};font-size:36px;line-height:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(lead.title)}</span>
+<span style="font-size:12px;color:#B8B1A8">${esc(lead.creator)}${res[0].extraData?.size ? ' · ' + esc(res[0].extraData.size) : ''}</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:12px">${lead.rating !== null ? '★ ' + lead.rating.toFixed(1).replace('.', ',') : nfmt(lead.dls) + ' descargas'} · Gratis</span>
+</div>
+</button>
+<div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${res.slice(1).map((it, i) => cardHTML(tarjeta(it, i + 1), '100%', '236px', '24px')).join('')}</div>`;
+      } else if (N.items.length) {
+        lista = `<div class="rise" style="margin-top:28px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+<span style="${SERIF};font-size:28px;line-height:1">Nada con todos esos filtros.</span>
+<span style="font-size:14px;line-height:1.5;color:#A39C93">Quita uno y Nexa vuelve a ordenar los resultados.</span>
+<button data-a="filtros-reset" class="press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">Restablecer filtros</button></div>`;
+      }
+      cuerpo = `<div class="rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
+<p class="rise" style="margin:12px 0 0;${SERIF};font-size:32px;line-height:1.04;letter-spacing:-.01em;animation-delay:.08s">${esc(frase)}</p>
+${sub ? `<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.14s">${esc(sub)}</p>` : ''}
+${filtros}${lista}`;
+    }
+    return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-200px;height:520px;background:radial-gradient(closest-side,rgba(140,120,255,.2),rgba(140,120,255,0));pointer-events:none"></div>
+<div style="position:relative;padding:18px 20px 40px">${top}${cuerpo}</div>`;
+  }
+  let nexaSeq = 0;
+  async function preguntar(q) {
+    const texto = String(q || '').trim().slice(0, 1500);
+    if (!texto) { d.getElementById('nx-home')?.focus(); return; }
+    const n = ++nexaSeq;
+    S.query = ''; S.filt = {};
+    S.nexa = { q: texto, thinking: true, texto: '', sub: '', items: [], error: '', code: '' };
+    ir('nexa');
+    const h = { 'Content-Type': 'application/json' }; if (tok()) h.Authorization = `Bearer ${tok()}`;
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+    let r, j = {};
+    try {
+      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' } }) });
+      j = await r.json().catch(() => ({}));
+    } catch (e) { r = null; j = { error: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : 'Sin conexión. Inténtalo otra vez.' }; }
+    finally { clearTimeout(t); }
+    if (n !== nexaSeq) return;
+    if (r && r.status === 402 && (j.code === 'IA_LIMITE' || j.code === 'IA_SIN_LURS')) {
+      S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabaron tus mensajes gratis de hoy.', code: j.code };
+    } else if (!r || !r.ok || !j.ok) {
+      S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Nexa no pudo responder ahora.' };
+    } else {
+      let lista = Array.isArray(j.items) ? j.items : [];
+      if (!lista.length) {   // sin tarjetas de Nexa: la búsqueda del catálogo completa la respuesta
+        const s = await jget(`/search/query?q=${encodeURIComponent(texto)}&limit=24`, 8000);
+        if (s.ok && Array.isArray(s.d.items)) lista = s.d.items;
+      }
+      if (n !== nexaSeq) return;
+      const [frase, sub] = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
+      S.nexa = { ...S.nexa, thinking: false, texto: frase, sub, items: lista };
+    }
+    if (S.screen === 'nexa') pintar({ sinAnim: true });
+  }
+
+  // ── 4 · Explorar ────────────────────────────────────────────────────────────
+  const POR_PAGINA = 24;
+  let explorarMostrados = 0;
+  function listaExplorar() { const l = catalogo(); return S.cat === 'todo' ? l : l.filter(i => i.category === S.cat); }
+  function explorar() {
+    const todos = catalogo(), lista = listaExplorar();
+    const conImg = i => i.image && !VIDEO_RE.test(i.image);
+    const hero = lista.find(conImg) || lista[0];
+    const recientes = hero && Date.now() - new Date(hero.createdAt || 0) < 14 * 864e5;
+    const tend = [...lista].filter(i => i !== hero).sort((a, b) => (b.descargasEfectivas || 0) - (a.descargasEfectivas || 0)).slice(0, 8);
+    const cats = CATS.filter(([k]) => k === 'todo' || todos.some(i => i.category === k));
+    explorarMostrados = Math.min(lista.length, POR_PAGINA);
+    const ex = hero ? (hero.extraData || {}) : {};
+    const heroHTML = hero ? `<button class="press rise" data-a="abrir" data-id="${esc(hero._id)}" aria-label="Abrir ${esc(hero.title)}" style="${BTN};position:relative;display:block;width:100%;height:300px;margin-top:22px;padding:0;border-radius:26px;background:transparent;color:#F4F1EC;text-align:left;animation-delay:.18s">
+<span style="position:absolute;inset:0;border-radius:26px;overflow:hidden;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08)"><img src="${esc(img(hero.image, 'c_fill,g_auto,w_900,h_700,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 35%,rgba(7,7,10,.95) 100%)"></span></span>
+<span style="position:absolute;left:20px;top:20px;padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">${recientes ? 'ESTRENO' : 'DESTACADO'}</span>
+<span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px">
+<span style="${SERIF};font-size:44px;line-height:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(hero.serieInfo?.base || hero.title)}</span>
+<span style="font-size:12px;color:#B8B1A8">${esc(['@' + (hero.usuario || 'lurveta'), cat(hero.category), ex.plataforma || ex.so || ''].filter(Boolean).join(' · '))}</span>
+</span>
+</button>` : `<div class="rise" style="margin-top:22px;height:300px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)" aria-label="Cargando"></div>`;
+    return `<div style="position:relative;padding:0 24px 110px">
+${header()}
+<div style="margin-top:4px">${tabs('explore')}</div>
+<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Explorar</h1>
+<div class="hs rise" role="group" aria-label="Categorías" style="gap:8px;margin:18px -24px 0;padding:0 24px;animation-delay:.12s">${cats.map(([k, l]) =>
+      `<button data-a="cat" data-k="${k}" aria-pressed="${S.cat === k}" style="${BTN};flex:none;height:38px;padding:0 16px;border-radius:19px;font-size:13px;font-weight:500;white-space:nowrap;background:${S.cat === k ? '#F4F1EC' : 'transparent'};color:${S.cat === k ? '#0B0A0C' : '#E8E2D9'};box-shadow:${S.cat === k ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.16)'};transition:background .3s ease,color .3s ease">${l}</button>`).join('')}</div>
+${heroHTML}
+${tend.length ? `<div class="rise" style="margin-top:36px;display:flex;justify-content:space-between;align-items:baseline;animation-delay:.24s"><span style="${SERIF};font-size:28px">En tendencia</span><span style="font-size:12px;color:#8E8880">Más descargados</span></div>
+<div class="hs" style="gap:14px;margin:16px -24px 0;padding:0 24px 8px">${tend.map((it, i) => cardHTML(tarjeta(it, i), '208px', '284px', '28px')).join('')}</div>` : ''}
+<div style="margin-top:34px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">Catálogo</span><span style="font-size:12px;color:#8E8880">${nfmt(lista.length)} ${lista.length === 1 ? 'publicación' : 'publicaciones'}</span></div>
+<div id="v3-catalogo" style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${lista.slice(0, explorarMostrados).map((it, i) => cardHTML(tarjeta(it, i % 6), '100%', '236px', '24px')).join('')}</div>
+<div id="v3-mas" style="height:1px"></div>
+</div>`;
+  }
+  const flotaNexa = () => `<button class="press toast v3-flota" data-a="pregunta-nexa" style="${BTN};position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);height:50px;padding:0 20px 0 16px;border-radius:25px;display:flex;align-items:center;gap:10px;background:#16141B;color:#F4F1EC;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 20px 40px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(167,155,255,.3);animation-delay:.6s;z-index:5">${nexaIc(18)}Pregúntale a Nexa</button>`;
+  function masCatalogo() {
+    const caja = d.getElementById('v3-catalogo'); if (!caja) return;
+    const lista = listaExplorar(); if (explorarMostrados >= lista.length) return;
+    const desde = explorarMostrados; explorarMostrados = Math.min(lista.length, desde + POR_PAGINA);
+    caja.insertAdjacentHTML('beforeend', lista.slice(desde, explorarMostrados).map((it, i) => cardHTML(tarjeta(it, i % 6), '100%', '236px', '24px')).join(''));
+  }
+
+  // ── 5 · Publicación ─────────────────────────────────────────────────────────
+  function publicacion() {
+    const it = S.detail; if (!it) return '';
+    const ex = it.extraData || {}, esVideo = it.category === 'Video', r = it.resenas && it.resenas.n ? it.resenas : null;
+    const portada = img(it.image, 'c_fill,g_auto,w_900,h_1200,q_auto,f_auto') || window.UG_PH || '';
+    const dlLabel = S.dl === 'loading' ? 'Descargando…' : S.dl === 'done' ? 'Descargar otra vez' : esVideo ? 'Ver el video' : 'Descargar gratis';
+    const dlBg = S.dl === 'loading' ? '#1E1A17' : S.dl === 'done' ? '#F4F1EC' : A, dlFg = S.dl === 'loading' ? '#F4F1EC' : '#0B0A0C';
+    const capturas = (Array.isArray(it.images) ? it.images : []).filter(u => u && u !== it.image).slice(0, 8);
+    const info = [['Versión', ex.version ? 'v' + ex.version : ''], ['Requiere', ex.so || ex.plataforma || ex.compatible || ex['juego-base'] || ''], ['Tamaño', ex.size || ''],
+      ['Categoría', cat(it.category)], ['Actualizado', it.updatedAt || it.createdAt ? new Date(it.updatedAt || it.createdAt).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }) : ''], ['Precio', 'Gratis']].filter(x => x[1]).slice(0, 6);
+    const verif = typeof mapaUsuarios !== 'undefined' && mapaUsuarios[it.usuario] > 0;
+    const propio = yo() && String(it.usuario || '').toLowerCase() === yo().toLowerCase();
+    const filas = [
+      { a: 'pg', data: ' data-p="resenas"', label: 'Reseñas', sub: r ? `${(+r.promedio).toFixed(1).replace('.', ',')} de 5 · ${nfmt(r.n)} reseña${r.n === 1 ? '' : 's'}` : 'Cuenta si te funcionó', path: P.star },
+      { a: 'pg', data: ' data-p="comentarios"', label: 'Comentarios', sub: 'Lo que dice la comunidad', path: P.chat },
+      ...(esVideo ? [] : [{ a: 'compat', label: '¿Funciona en mi celular?', sub: 'Pregúntale a Nexa por tu equipo', path: P.device }]),
+      ...(propio ? [] : [{ a: 'apoyar', label: 'Apoyar al creador', sub: 'Con Lurs · el 90 % llega al creador', path: P.heart }]),
+      { a: 'coleccion', label: 'Añadir a una colección', sub: 'Guárdalo para después', path: P.plus },
+      { a: 'escribir', label: 'Escribir sobre esto', sub: 'Una entrada en tu blog', path: P.edit },
+      ...(esVideo ? [] : [{ a: 'caido', label: 'El enlace no funciona', sub: 'Avísale al equipo', path: P.link }]),
+      { a: 'reportar', label: 'Reportar', sub: 'Contenido que no cumple las reglas', path: P.flag, color: '#F09A86', ic: '#F09A86' },
+    ];
+    return `<div style="position:relative;height:520px">
+<img src="${esc(portada)}" alt="" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.5) 0%,rgba(7,7,10,0) 20%,rgba(7,7,10,0) 45%,#07070A 100%)"></div>
+</div>
+<div style="position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:18px 20px">
+<button data-a="cerrar" aria-label="Cerrar publicación" style="${ROUND}">${ic(P.back, 20)}</button>
+<span style="display:flex;gap:10px"><button data-a="guardar" aria-label="Guardar" aria-pressed="${esFav(it._id)}" style="${ROUND};${esFav(it._id) ? `color:${A}` : ''}">${ic(P.save, 20)}</button><button data-a="compartir" aria-label="Compartir" style="${ROUND}">${ic(P.share, 20)}</button></span>
+</div>
+<div style="position:relative;margin-top:-140px;padding:0 24px 48px;display:flex;flex-direction:column">
+<div class="rise" style="display:flex;gap:6px;flex-wrap:wrap;animation-delay:.1s">${chipsDe(it).map(c => `<span style="padding:6px 10px;border-radius:999px;background:rgba(7,7,10,.72);border:1px solid rgba(255,255,255,.16);font-size:10px;font-weight:600;letter-spacing:.1em">${esc(c)}</span>`).join('')}</div>
+<h1 class="rise" style="margin:14px 0 0;max-width:300px;${SERIF};font-weight:400;font-size:58px;line-height:.9;letter-spacing:-.02em;animation-delay:.16s;overflow-wrap:anywhere">${esc(it.serieInfo?.base || it.title)}</h1>
+<div class="rise" style="margin-top:16px;display:flex;align-items:center;gap:10px;animation-delay:.22s">
+<button data-a="autor" aria-label="Ver el perfil de @${esc(it.usuario)}" style="${BTN};width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1C1A21;color:#F4F1EC;font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);padding:0;flex:none">${esc(iniciales(it.usuario))}</button>
+<button data-a="autor" style="${BTN};display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;background:none;padding:0;color:#F4F1EC;text-align:left"><span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500">@${esc(it.usuario || 'lurveta')}${verif ? `<span aria-label="Creador verificado" style="width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B0A0C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>` : ''}</span><span style="font-size:12px;color:#8E8880">${esc(cat(it.category))}</span></button>
+${propio ? '' : `<button data-a="seguir" style="${BTN};height:36px;padding:0 14px;border-radius:18px;background:transparent;color:#F4F1EC;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);flex:none">${S.follow ? 'Siguiendo' : 'Seguir'}</button>`}
+</div>
+<div class="rise" style="margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);animation-delay:.28s">
+<div style="padding:14px 0;display:flex;flex-direction:column;gap:6px">${r ? `<span style="font-size:18px;font-weight:600">${(+r.promedio).toFixed(1).replace('.', ',')}</span><span style="display:flex;gap:2px" aria-label="${(+r.promedio).toFixed(1)} de 5 estrellas">${starsSvg(+r.promedio)}</span>` : '<span style="font-size:18px;font-weight:600">Nuevo</span><span style="font-size:11px;color:#8E8880">Sin reseñas</span>'}</div>
+<div style="padding:14px 0 14px 16px;display:flex;flex-direction:column;gap:6px;border-left:1px solid rgba(255,255,255,.08)"><span style="font-size:18px;font-weight:600">${esVideo ? nfmt((it.vistas || 0) + (it.descargasEfectivas || 0)) : esc(ex.size || nfmt(it.descargasEfectivas || 0))}</span><span style="font-size:11px;color:#8E8880">${esVideo ? 'Vistas' : ex.size ? 'Tamaño' : 'Descargas'}</span></div>
+<div style="padding:14px 0 14px 16px;display:flex;flex-direction:column;gap:6px;border-left:1px solid rgba(255,255,255,.08)"><span style="font-size:18px;font-weight:600">${nfmt(r ? r.n : 0)}</span><span style="font-size:11px;color:#8E8880">Reseñas</span></div>
+</div>
+<div class="rise" style="margin-top:20px;animation-delay:.34s">
+<button class="press shine" data-a="descargar" style="${BTN};position:relative;width:100%;height:58px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;background-color:${dlBg};color:${dlFg};font-size:16px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.55)">
+${S.dl === 'loading' ? `<span class="bar" style="position:absolute;left:0;bottom:0;height:4px;background:${A};box-shadow:0 0 12px ${A}"></span>` : ''}
+<span style="position:relative;display:flex;align-items:center;gap:10px">${ic(esVideo ? P.play : P.dl, 20, 2)}${dlLabel}</span>
+</button>
+${!esVideo && it.linkStatus && it.linkStatus !== 'online' ? `<p style="margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:#F09A86">${it.linkStatus === 'caido' ? 'Otros usuarios dicen que este enlace ya no funciona.' : 'Este enlace está en revisión.'}</p>` : ''}
+</div>
+${capturas.length ? `<div class="rise" style="margin-top:30px;${SERIF};font-size:26px;animation-delay:.4s">Capturas</div>
+<div class="hs rise" style="gap:12px;margin:14px -24px 0;padding:0 24px 6px;animation-delay:.44s">${capturas.map(u => `<img src="${esc(img(u, 'c_fill,g_auto,w_560,h_316,q_auto,f_auto'))}" alt="Captura de ${esc(it.title)}" loading="lazy" style="flex:none;width:262px;height:148px;border-radius:16px;object-fit:cover;scroll-snap-align:start;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);background:#121116">`).join('')}</div>` : ''}
+<div class="rise" style="margin-top:30px;${SERIF};font-size:26px;animation-delay:.48s">Acerca de</div>
+<p class="rise" style="margin:10px 0 0;font-size:15px;line-height:1.62;color:#B8B1A8;white-space:pre-line;overflow-wrap:anywhere;animation-delay:.5s">${esc(it.description || 'Sin descripción.')}</p>
+${info.length ? `<div class="rise" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.07);animation-delay:.54s">${info.map(([k, v]) => `<div style="padding:14px 16px;background:#0D0C11;display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;color:#8E8880">${k}</span><span style="font-size:14px;font-weight:500;overflow-wrap:anywhere">${esc(v)}</span></div>`).join('')}</div>` : ''}
+<div class="rise" style="margin-top:30px;${SERIF};font-size:26px">Más de esta publicación</div>
+<nav class="rise" aria-label="Más de esta publicación" style="margin-top:6px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+</div>`;
+  }
+  const esFav = id => { try { return (JSON.parse(localStorage.getItem('favoritos') || '[]') || []).includes(id) || (JSON.parse(localStorage.getItem('favoritos_inv') || '[]') || []).includes(id); } catch (_) { return false; } };
+  async function estadoSeguir(it) {
+    S.follow = false;
+    if (!yo() || !it.usuario || it.usuario.toLowerCase() === yo().toLowerCase()) return;
+    const r = await jget(`/usuarios/verifica-seguimiento/${encodeURIComponent(yo())}/${encodeURIComponent(it.usuario)}`, 6000);
+    if (S.detail === it) { S.follow = !!r.d.estaSiguiendo; if (S.screen === 'detail') refrescar(); }
+  }
+
+  // Abrir con la transición del diseño: la tarjeta crece hasta ser la portada de la publicación
+  function abrirPublicacion(it, el) {
+    if (!it) return;
+    const marco = d.getElementById('v3-marco');
+    S.detail = it; S.dl = 'idle'; S.follow = null;
+    if (S.screen !== 'detail') S.from = S.screen;
+    estadoSeguir(it);
+    try { if (typeof ugSeo === 'function') ugSeo(it); } catch (_) {}
+    contarVista(it);
+    if (!el || !marco || quieto() || S.legado) { ir('detail', { id: it._id }); return; }
+    const r = el.getBoundingClientRect(), p = marco.getBoundingClientRect();
+    const gh = d.createElement('div');
+    gh.setAttribute('aria-hidden', 'true'); gh.className = 'v3-ghost';
+    const fuente = el.querySelector('img');
+    gh.innerHTML = `<div class="v3-ghost-fondo"></div><div class="v3-ghost-img" style="left:${r.left - p.left}px;top:${r.top - p.top}px;width:${r.width}px;height:${r.height}px;border-radius:20px"><img src="${esc(fuente ? fuente.currentSrc || fuente.src : img(it.image))}" alt=""><div class="v3-ghost-deg"></div></div>`;
+    marco.appendChild(gh);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      gh.classList.add('full');
+      const gi = gh.querySelector('.v3-ghost-img');
+      Object.assign(gi.style, { left: '0px', top: '0px', width: p.width + 'px', height: '520px', borderRadius: '0px' });
+    }));
+    setTimeout(() => { ir('detail', { id: it._id, sinAnim: true }); }, 580);
+    setTimeout(() => gh.remove(), 700);
+  }
+  // Vista para Nexa y las estadísticas del creador: lo mismo que hacía la ficha de siempre (a los 3 s, 1 por persona y día)
+  let vistaT = null;
+  function contarVista(it) {
+    clearTimeout(vistaT);
+    try { window.dispatchEvent(new CustomEvent('ug:detalle', { detail: it._id })); } catch (_) {}
+    vistaT = setTimeout(() => {
+      if (S.detail !== it || (S.screen !== 'detail' && S.screen !== 'page')) return;
+      try { if (typeof nexusTrack === 'function') nexusTrack('view', { itemId: it._id }); } catch (_) {}
+      fetch(`${API()}/items/${encodeURIComponent(it._id)}/vista`, { method: 'POST', keepalive: true, headers: tok() ? { Authorization: `Bearer ${tok()}` } : {} }).catch(() => {});
+    }, 3000);
+  }
+  window.openDetail = function (item) { abrirPublicacion(item, null); };   // Nexa, notificaciones, enlaces compartidos
+
+  // ── Páginas de la publicación: reseñas y comentarios ───────────────────────
+  function pagina() {
+    const pg = S.page || {}, it = S.detail;
+    const cab = `${cabLateral(esc(pg.titulo || ''))}`;
+    let cuerpo = '<div class="rise" style="margin-top:40px;font-size:14px;color:#8E8880">Cargando…</div>';
+    if (pg.tipo === 'comentarios') {
+      const l = pg.datos;
+      cuerpo = `<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Lo que dice <em style="color:${A}">la comunidad.</em></h1>
+<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${esc(it ? it.title : '')}</p>
+<form data-f="comentar" class="rise" style="margin-top:22px;display:flex;flex-direction:column;gap:10px;animation-delay:.14s"><label for="v3-com" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Tu comentario</label><textarea id="v3-com" name="t" maxlength="500" rows="3" placeholder="${yo() ? 'Escribe algo útil para los demás' : 'Inicia sesión para comentar'}" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></textarea><button type="submit" class="press shine" style="${BTN};height:50px;border-radius:16px;background-color:${A};color:#0B0A0C;font-size:15px;font-weight:600">Publicar comentario</button></form>
+${Array.isArray(l) ? (l.length ? `<div class="rise" style="margin-top:26px;display:flex;flex-direction:column">${l.map(c => `<div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1C1A21;font-size:12px;font-weight:600">${esc(iniciales(c.usuario))}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;gap:8px;align-items:baseline"><span style="font-size:14px;font-weight:500">@${esc(c.usuario)}</span><span style="font-size:11.5px;color:#8E8880">${esc(typeof timeAgo === 'function' ? timeAgo(c.fecha) : '')}</span></span><span style="font-size:14px;line-height:1.5;color:#D9D3CA;overflow-wrap:anywhere">${esc(c.texto)}</span></span></div>`).join('')}</div>`
+        : vacio('Sé el primero en comentar.', 'Cuenta qué te pareció o cómo lo instalaste.', P.chat)) : cuerpo}`;
+    } else if (pg.tipo === 'resenas') {
+      const dt = pg.datos;
+      if (dt) {
+        const s = dt.resumen || { n: 0, dist: [0, 0, 0, 0, 0] }, max = Math.max(1, ...(s.dist || [0]));
+        const pct = s.si + s.no ? Math.round(s.si / (s.si + s.no) * 100) : null;
+        cuerpo = `<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Reseñas <em style="color:${A}">reales.</em></h1>
+<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${esc(it ? it.title : '')}</p>
+${s.n ? `<div class="rise" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;animation-delay:.14s"><div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">Promedio</span><span style="${SERIF};font-size:30px;line-height:.95">${(+s.promedio).toFixed(1).replace('.', ',')}</span><span style="display:flex;gap:2px">${starsSvg(+s.promedio)}</span></div><div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">Le funcionó</span><span style="${SERIF};font-size:30px;line-height:.95">${pct === null ? '—' : pct + ' %'}</span><span style="font-size:11.5px;color:#A39C93">${nfmt(s.n)} reseña${s.n === 1 ? '' : 's'}</span></div></div>
+<div class="rise" style="margin-top:18px;display:flex;flex-direction:column;gap:12px">${[5, 4, 3, 2, 1].map(e => `<div style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#C9C2B8">${e} estrella${e > 1 ? 's' : ''}</span><span style="font-weight:600">${nfmt(s.dist[e - 1])}</span></span><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden"><span class="bar" style="display:block;height:100%;max-width:${Math.round(s.dist[e - 1] / max * 100)}%;border-radius:3px;background:linear-gradient(90deg,rgba(242,166,90,.55),${A})"></span></span></div>`).join('')}</div>` : ''}
+${formResena(dt, it)}
+${(dt.resenas || []).length ? `<div class="rise" style="margin-top:22px;display:flex;flex-direction:column">${dt.resenas.map(x => `<div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px;font-weight:500">@${esc(x.usuario)}</span><span style="display:flex;gap:2px">${starsSvg(x.estrellas)}</span>${x.funciono === true ? `<span style="padding:4px 8px;border-radius:999px;background:rgba(242,166,90,.12);color:${A};font-size:10px;font-weight:600">FUNCIONÓ</span>` : x.funciono === false ? '<span style="padding:4px 8px;border-radius:999px;background:rgba(240,154,134,.12);color:#F09A86;font-size:10px;font-weight:600">NO FUNCIONÓ</span>' : ''}</span>${x.texto ? `<span style="font-size:14px;line-height:1.5;color:#D9D3CA;overflow-wrap:anywhere">${esc(x.texto)}</span>` : ''}</div>`).join('')}</div>` : (s.n ? '' : vacio('Aún no hay reseñas.', 'Sé el primero en contar si te funcionó.', P.star))}`;
+      }
+    }
+    return `${halo('.16')}<div style="position:relative;padding:18px 24px 56px">${cab}${cuerpo}</div>`;
+  }
+  function formResena(dt, it) {
+    if (!it || (yo() && String(it.usuario || '').toLowerCase() === yo().toLowerCase())) return '';
+    const F = S.page.form || (S.page.form = { e: dt.mia?.estrellas || 0, f: dt.mia ? dt.mia.funciono : null });
+    const op = (on, label, k) => `<button type="button" data-a="res-func" data-k="${k}" aria-pressed="${on}" style="${BTN};flex:1;height:44px;border-radius:14px;font-size:14px;font-weight:500;background:${on ? A : 'transparent'};color:${on ? '#0B0A0C' : '#E8E2D9'};box-shadow:${on ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.18)'}">${label}</button>`;
+    return `<form data-f="resena" class="rise" style="margin-top:22px;padding:18px;border-radius:22px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:14px">
+<span style="${SERIF};font-size:26px;line-height:1">${dt.mia ? 'Tu reseña' : 'Escribe tu reseña'}</span>
+<div role="radiogroup" aria-label="Tu calificación" style="display:flex;gap:6px">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === F.e}" aria-label="${n} estrella${n > 1 ? 's' : ''}" data-a="res-est" data-k="${n}" style="${BTN};width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04)"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="${n <= F.e ? A : 'rgba(255,255,255,.18)'}"></path></svg></button>`).join('')}</div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12.5px;font-weight:500;color:#C9C2B8">¿Te funcionó?</span><div style="display:flex;gap:8px">${op(F.f === true, 'Sí', '1')}${op(F.f === false, 'No', '0')}</div></div>
+<textarea name="t" maxlength="500" rows="3" placeholder="Cuenta tu experiencia (opcional): ¿cómo lo instalaste? ¿qué versión?" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:vertical;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(F.t !== undefined ? F.t : (dt.mia?.texto || ''))}</textarea>
+<button type="submit" class="press shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${dt.mia ? 'Actualizar reseña' : 'Publicar reseña'}</button>
+</form>`;
+  }
+  async function enviarResena(f) {
+    const it = S.detail, F = S.page && S.page.form; if (!it || !F) return;
+    if (!yo()) { g('ugPedirSesion')?.('dejar una reseña'); return; }
+    if (!F.e) { toastV3('Toca las estrellas para calificar'); return; }
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    try {
+      const r = await fetch(`${API()}/items/${it._id}/resenas`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok()}` }, body: JSON.stringify({ estrellas: F.e, funciono: F.f, texto: f.querySelector('textarea').value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No se pudo guardar');
+      if (j.resumen) it.resenas = { n: j.resumen.n, promedio: j.resumen.promedio };
+      toastV3(j.editada ? 'Reseña actualizada' : '¡Gracias por tu reseña!');
+      abrirPagina('resenas', true);
+    } catch (err) { toastV3(err.message || 'No se pudo guardar'); btn.disabled = false; }
+  }
+  const vacio = (t, s, p) => `<div class="rise" style="margin-top:22px;padding:34px 22px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><span class="float" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(242,166,90,.24),rgba(242,166,90,0) 70%);color:${A}">${ic(p, 26)}</span><span style="${SERIF};font-size:26px;line-height:1">${t}</span><span style="font-size:13.5px;line-height:1.5;color:#A39C93">${s}</span></div>`;
+  async function abrirPagina(tipo, recargar) {
+    const it = S.detail; if (!it) return;
+    S.page = { tipo, titulo: tipo === 'resenas' ? 'RESEÑAS' : 'COMENTARIOS', datos: recargar && S.page ? S.page.datos : null };
+    if (recargar) pintar({ sinAnim: true }); else ir('page', { p: tipo, id: it._id });
+    const r = await jget(tipo === 'resenas' ? `/items/${it._id}/resenas` : `/comentarios/${it._id}`);
+    if (!S.page || S.page.tipo !== tipo || S.detail !== it) return;
+    S.page.datos = tipo === 'comentarios' ? (Array.isArray(r.d) ? r.d : []) : (r.ok ? r.d : { resumen: { n: 0, dist: [0, 0, 0, 0, 0] }, resenas: [] });
+    if (S.screen === 'page') pintar({ sinAnim: true });
+  }
+
+  // ── 6 · Menú del perfil ─────────────────────────────────────────────────────
+  function perfil() {
+    const u = yo();
+    const cuenta = u ? `<div class="rise" style="margin-top:28px;display:flex;align-items:center;gap:16px;animation-delay:.06s">
+<span style="flex:none;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1A1820;font-size:22px;font-weight:600;box-shadow:0 0 0 2px #07070A,0 0 0 3px ${A},0 0 30px -4px ${A}">${esc(iniciales(u))}</span>
+<span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="${SERIF};font-size:34px;line-height:1;overflow-wrap:anywhere">${esc(u)}</span><span style="font-size:13px;color:#8E8880">@${esc(u.toLowerCase())}</span></span>
+</div>
+<button data-a="business" class="rise" style="${BTN};width:100%;margin-top:24px;padding:18px;border-radius:22px;display:flex;align-items:center;gap:14px;background:#100F14;color:#F4F1EC;text-align:left;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.12s">
+<span style="flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:${A}">${ic(P.briefcase, 20)}</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:600">Cuenta Business</span><span style="font-size:12px;line-height:1.4;color:#A39C93">Vende, publica y mide como marca.</span></span>
+<span style="color:#6E6962">${ic(P.chev, 20)}</span>
+</button>
+<div class="rise" style="position:relative;margin-top:14px;padding:22px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22);animation-delay:.18s">
+<div aria-hidden="true" style="position:absolute;right:-60px;top:-80px;width:240px;height:240px;background:radial-gradient(closest-side,rgba(242,166,90,.35),rgba(242,166,90,0))"></div>
+<span style="position:relative;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.2em;color:${A}">${ic('M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM9.5 7.5v9h5', 20)}LURS</span>
+<div style="position:relative;margin-top:10px;display:flex;align-items:baseline;gap:8px"><span id="v3-saldo" style="${SERIF};font-size:60px;line-height:.9">${S.saldo === null ? '—' : esc(Number(S.saldo).toLocaleString('es-CO'))}</span><span style="font-size:14px;color:#C9C2B8">Lurs disponibles</span></div>
+<div style="position:relative;margin-top:18px;display:flex;gap:10px">
+<button class="press" data-a="legado" data-t="economia" style="${BTN};flex:1;height:44px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
+<button class="press" data-a="legado" data-t="economia" data-sec="actividad" style="${BTN};flex:1;height:44px;border-radius:14px;background:rgba(255,255,255,.06);color:#F4F1EC;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Movimientos</button>
+</div>
+</div>` : `<div class="rise" style="margin-top:34px;padding:26px 22px;border-radius:24px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:12px">
+<span style="${SERIF};font-size:34px;line-height:1">Estás explorando sin cuenta.</span>
+<span style="font-size:14px;line-height:1.5;color:#A39C93">Crea tu cuenta para descargar, guardar publicaciones y recibir Lurs.</span>
+<button class="press shine" data-a="registro" style="${BTN};margin-top:6px;height:52px;border-radius:16px;background-color:${A};color:#0B0A0C;font-size:15px;font-weight:600">Crear cuenta</button>
+<button class="press" data-a="entrar" style="${BTN};height:48px;border-radius:16px;background:transparent;color:#F4F1EC;font-size:14.5px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Ya tengo cuenta</button>
+</div>`;
+    // Ajuste de Jhonatan: el panel admin y el mapa del prototipo no aparecen en la plataforma.
+    let menu = [
+      { a: 'mi-perfil', label: 'Mi perfil', sub: 'Tu página pública, seguidores y publicaciones', path: P.user },
+      { a: 'legado', data: ' data-t="profile"', label: 'Herramientas', sub: 'Publicar, mis publicaciones y analíticas', path: P.tools },
+      { a: 'legado', data: ' data-t="economia"', label: 'Economía', sub: 'Lurs, planes, pagos y retiros', path: P.coin },
+      { a: 'notificaciones', label: 'Notificaciones', sub: 'Respuestas, ventas, seguidores y avisos', path: P.bell },
+      { a: 'href', data: ' data-u="./chats.html"', label: 'Mensajes', sub: 'Chats, grupos y comunidades', path: P.chat },
+      { a: 'legado', data: ' data-t="favs"', label: 'Favoritos y colecciones', sub: 'Lo que guardaste para después', path: P.heart },
+      { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Cursos con certificado', path: P.cap },
+      { a: 'ajustes', label: 'Ajustes', sub: 'Cuenta, privacidad, notificaciones', path: P.gear },
+      { a: 'href', data: ' data-u="./blogs-guia.html"', label: 'Ayuda', sub: 'Guías y soporte', path: P.compass },
+    ];
+    if (!u) menu = menu.filter(m => ['Ayuda'].includes(m.label));
+    else menu.push({ a: 'salir', label: 'Cerrar sesión', sub: '@' + u.toLowerCase(), path: P.out, color: '#F09A86', ic: '#F09A86' });
+    return `${halo()}<div style="position:relative;padding:18px 24px 40px">
+<div style="display:flex;justify-content:space-between;align-items:center"><button data-a="volver" aria-label="Volver" style="${ROUND}">${ic(P.back, 20)}</button><span style="font-size:12px;font-weight:600;letter-spacing:.42em">PERFIL</span><span style="width:44px"></span></div>
+${cuenta}
+<nav class="rise" aria-label="Opciones de cuenta" style="margin-top:22px;display:flex;flex-direction:column;animation-delay:.24s">${menu.map(fila).join('')}</nav>
+</div>`;
+  }
+  async function cargarSaldo() {
+    if (!yo()) { S.saldo = null; return; }
+    const r = await jget('/monedas/saldo', 8000);
+    if (r.ok && r.d.success) {
+      S.saldo = r.d.upcoins?.total ?? r.d.monedas ?? 0;
+      const el = d.getElementById('v3-saldo'); if (el) el.textContent = Number(S.saldo).toLocaleString('es-CO');
+    }
+  }
+
+  // ── 11 · Blog ───────────────────────────────────────────────────────────────
+  function blog() {
+    const sec = S.blog, todas = sec ? [...(sec.destacadas || []), ...(sec.populares || []), ...(sec.recientes || []), ...(sec.nexus || [])] : [];
+    const unicas = [...new Map(todas.map(e => [e.id, e])).values()];
+    const lead = unicas.find(e => e.portada) || unicas[0];
+    const recientes = (sec && sec.recientes && sec.recientes.length ? sec.recientes : unicas).filter(e => e !== lead).slice(0, 8);
+    const meta = e => [e.blog, e.fecha ? new Date(e.fecha).toLocaleDateString('es', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ');
+    const etiqueta = e => String((e.etiquetas || [])[0] || 'COMUNIDAD').toUpperCase().slice(0, 22);
+    const leadHTML = lead ? `<a class="press rise" href="${esc(lead.url)}" style="position:relative;display:block;width:100%;height:340px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s">
+${lead.portada ? `<img src="${esc(img(lead.portada, 'c_fill,g_auto,w_900,h_900,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}
+<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.95) 100%)"></span>
+<span style="position:absolute;left:20px;top:20px;padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">${esc(etiqueta(lead))}</span>
+<span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px"><span style="${SERIF};font-size:34px;line-height:.98">${esc(lead.titulo)}</span><span style="font-size:12px;color:#B8B1A8">${esc(meta(lead))}</span></span>
+</a>` : `<div class="rise" style="margin-top:22px;height:340px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)"></div>`;
+    const filas = [
+      { a: 'href', data: ' data-u="./blog.html"', label: 'Mis blogs', sub: 'Editor por bloques, temas y estadísticas', path: P.site },
+      { a: 'legado', data: ' data-t="new"', label: 'La comunidad', sub: 'Notas, seguidos y temáticas', path: P.people },
+      { a: 'href', data: ' data-u="./blogs-guia.html"', label: 'Guía para escribir', sub: 'Dominio propio, SEO y buenas prácticas', path: P.doc },
+    ];
+    return `<div style="position:relative;padding:0 24px 48px">
+${header()}
+<div style="margin-top:4px">${tabs('blog')}</div>
+<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Blog</h1>
+<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Guías, historias y noticias de los creadores.</p>
+${leadHTML}
+${recientes.length ? `${titSec('Recientes')}<div style="margin-top:14px;display:flex;flex-direction:column;gap:16px">${recientes.map((e, i) => `<a class="press rise" href="${esc(e.url)}" style="display:flex;gap:14px;align-items:center;width:100%;padding:0;background:none;color:#F4F1EC;text-align:left;text-decoration:none;animation-delay:${(0.1 + i * 0.06).toFixed(2)}s">${e.portada ? `<img src="${esc(img(e.portada, 'c_fill,g_auto,w_220,h_220,q_auto,f_auto'))}" alt="" loading="lazy" style="flex:none;width:104px;height:104px;border-radius:18px;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">` : `<span style="flex:none;width:104px;height:104px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#121116;color:${A};box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">${ic(P.doc, 26)}</span>`}<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:10px;font-weight:600;letter-spacing:.14em;color:${A}">${esc(etiqueta(e))}</span><span style="${SERIF};font-size:21px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(e.titulo)}</span><span style="font-size:11.5px;color:#8E8880">${esc(meta(e))}</span></span></a>`).join('')}</div>` : ''}
+<div class="rise" style="margin-top:30px;${SERIF};font-size:28px">Para escribir</div>
+<nav class="rise" aria-label="Para escribir" style="margin-top:6px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+<div class="rise" style="position:relative;margin-top:30px;padding:22px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22)"><div aria-hidden="true" style="position:absolute;right:-60px;top:-80px;width:240px;height:240px;background:radial-gradient(closest-side,rgba(242,166,90,.3),rgba(242,166,90,0))"></div><span style="position:relative;display:block;${SERIF};font-size:32px;line-height:1">Crea tu blog</span><span style="position:relative;display:block;margin-top:8px;font-size:13.5px;line-height:1.5;color:#C9C2B8">Editor por bloques, temas, dirección gratis y tu propio dominio.</span><a class="press" href="./blog.html" style="position:relative;margin-top:16px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600;text-decoration:none">Empezar${ic(P.arrow, 16, 1.8)}</a></div>
+</div>`;
+  }
+  async function cargarBlog() {
+    if (S.blog) return;
+    const r = await jget('/blogs/descubrir', 10000);
+    S.blog = r.ok && r.d.secciones ? r.d.secciones : { recientes: [] };
+    if (S.screen === 'blog') pintar({ sinAnim: true });
+  }
+
+  // ── 12 · Video ──────────────────────────────────────────────────────────────
+  function video() {
+    const vivo = (S.vivos || [])[0];
+    const clips = items().filter(i => i.category === 'Video').slice(0, 12);
+    const filas = [
+      { a: 'href', data: ' data-u="./live.html"', label: 'Lurveta Live', sub: 'Todos los directos de la comunidad', path: P.live },
+      { a: 'href', data: ' data-u="./live.html?estudio=1"', label: 'Mi estudio', sub: 'Configura y empieza tu directo', path: P.tools },
+    ];
+    const heroVivo = vivo ? `<a class="press rise" href="./live.html?u=${encodeURIComponent(vivo.creador)}" style="position:relative;display:block;width:100%;height:240px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s">
+${/^https:\/\//.test(vivo.portada || vivo.miniatura || '') ? `<img src="${esc(vivo.portada || vivo.miniatura)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%">` : ''}
+<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.2) 0%,rgba(7,7,10,.92) 100%)"></span>
+<span style="position:absolute;left:18px;top:18px;display:flex;gap:6px"><span style="display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#E5484D;color:#FFF;font-size:9px;font-weight:700;letter-spacing:.1em"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:#FFF"></span>EN VIVO</span><span style="padding:5px 9px;border-radius:999px;background:rgba(7,7,10,.7);font-size:10px;font-weight:600">${nfmt(vivo.espectadores || 0)} mirando</span></span>
+<span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px"><span style="${SERIF};font-size:32px;line-height:.98">${esc(vivo.titulo || 'En directo')}</span><span style="font-size:12px;color:#B8B1A8">@${esc(vivo.creador)}</span></span>
+</a>` : `<a class="press rise" href="./live.html" style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:240px;margin-top:22px;padding:20px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#1A120C 0%,#0B0A0D 70%);color:#F4F1EC;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s"><span style="${SERIF};font-size:32px;line-height:.98">Nadie está en vivo ahora.</span><span style="margin-top:6px;font-size:12px;color:#B8B1A8">Mira la cartelera de Lurveta Live o empieza el tuyo.</span></a>`;
+    return `<div style="position:relative;padding:0 24px 48px">
+${header()}
+<div style="margin-top:4px">${tabs('video')}</div>
+<h1 class="rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Video</h1>
+<p class="rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Directos y clips de la comunidad, en Lurveta Live.</p>
+${heroVivo}
+<p class="rise" style="margin:12px 2px 0;font-size:12.5px;line-height:1.5;color:#A39C93">Regalos y Super Chats con chat en tiempo real: el 90 % es para el creador.</p>
+${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${clips.map((c, i) => `<button class="press rise" data-a="clip" data-id="${esc(c._id)}" aria-label="Ver ${esc(c.title)}" style="${BTN};position:relative;width:100%;height:270px;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${(0.12 + i * 0.07).toFixed(2)}s"><img src="${esc(img(c.image, 'c_fill,g_auto,w_420,h_560,q_auto,f_auto'))}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 40%,rgba(7,7,10,.95) 100%)"></span><span style="position:absolute;top:12px;left:12px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(7,7,10,.7);color:#F4F1EC">${ic(P.play, 14, 1.8)}</span><span style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:5px"><span style="${SERIF};font-size:21px;line-height:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</span><span style="font-size:11.5px;color:#B8B1A8">@${esc(c.usuario)} · ${nfmt((c.vistas || 0) + (c.descargasEfectivas || 0))} vistas</span></span></button>`).join('')}</div>` : ''}
+<a class="press rise" href="./live.html?estudio=1" style="margin-top:22px;width:100%;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:transparent;color:#F4F1EC;font-size:15px;font-weight:500;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Hacer un directo</a>
+<nav class="rise" aria-label="Más de Video" style="margin-top:14px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+</div>`;
+  }
+  async function cargarVivos() {
+    const r = await jget('/live/activos', 8000);
+    S.vivos = r.ok && Array.isArray(r.d.lives) ? [...r.d.lives].sort((a, b) => (b.sigo - a.sigo) || (b.espectadores - a.espectadores)) : [];
+    if (S.screen === 'video') pintar({ sinAnim: true });
+  }
+
+  // ── Motor de pantallas ──────────────────────────────────────────────────────
+  const PANT = { home: inicio, explore: explorar, nexa: nexaPantalla, detail: publicacion, profile: perfil, blog, video, page: pagina };
+  let raiz, marco, saliendo = false, ultimaMain = null;
+  function montar() {
+    raiz = d.createElement('div'); raiz.id = 'v3app';
+    raiz.innerHTML = '<div id="v3-marco" class="ph"></div><button type="button" id="v3-volver" aria-label="Volver a Lurveta" hidden></button>';
+    body.appendChild(raiz);
+    marco = raiz.querySelector('#v3-marco');
+    const vb = raiz.querySelector('#v3-volver'); vb.innerHTML = ic(P.back, 20);
+    vb.addEventListener('click', salirDeLegado);
+    marco.addEventListener('click', alClic);
+    marco.addEventListener('submit', alEnviar);
+    marco.addEventListener('input', e => { if (e.target.id === 'nx-home') S.query = e.target.value; });
+  }
+  function pintar(o = {}) {
+    const fn = PANT[S.screen] || inicio;
+    const main = d.createElement('main');
+    main.className = 'scr' + (SIDE.has(S.screen) ? ' side' : '') + (o.sinAnim ? ' noanim' : '');
+    main.setAttribute('aria-label', { home: 'Inicio', explore: 'Explorar', nexa: 'Respuesta de Nexa', detail: S.detail ? S.detail.title : 'Publicación', profile: 'Menú del perfil', blog: 'Blog', video: 'Video', page: S.page ? S.page.titulo : 'Página' }[S.screen] || 'Lurveta');
+    const y = o.sinAnim && ultimaMain && ultimaMain.isConnected ? ultimaMain.scrollTop : 0;
+    main.innerHTML = fn();
+    marco.querySelectorAll('main.scr, .v3-flota').forEach(n => n.remove());
+    marco.prepend(main);
+    if (S.screen === 'explore') { marco.insertAdjacentHTML('beforeend', flotaNexa()); vigilarCatalogo(main); }
+    if (y) main.scrollTop = y;
+    ultimaMain = main;
+    html.dataset.v3 = S.screen;
+  }
+  const refrescar = () => pintar({ sinAnim: true });
+  function ir(screen, o = {}) {
+    if (!PANT[screen]) screen = 'home';
+    const antes = S.screen;
+    if (screen === 'detail' && antes === 'detail' && !o.forzar && !o.id) return;
+    if (!o.desdeHistoria) {
+      const st = { v3: screen, ...(o.id ? { id: o.id } : {}), ...(o.p ? { p: o.p } : {}) };
+      const u = new URL(location.href);
+      if (screen === 'detail' && o.id) u.searchParams.set('id', o.id); else u.searchParams.delete('id');
+      u.searchParams.delete('tab');
+      try { history.pushState(st, '', u.pathname + u.search + u.hash); } catch (_) {}
+    }
+    if (screen !== 'detail' && screen !== 'page' && (antes === 'detail' || antes === 'page')) { try { if (typeof ugSeo === 'function') ugSeo(null); } catch (_) {} clearTimeout(vistaT); try { window.dispatchEvent(new Event('ug:detalle-cerrado')); } catch (_) {} }
+    if (screen === 'profile') cargarSaldo();
+    if (screen === 'blog') cargarBlog();
+    if (screen === 'video' && S.vivos === null) cargarVivos();
+    const cambiar = () => { S.screen = screen; saliendo = false; pintar({ sinAnim: o.sinAnim }); if (screen === 'home' && o.foco) setTimeout(() => d.getElementById('nx-home')?.focus(), 60); };
+    const actual = marco.querySelector('main.scr');
+    if (quieto() || !actual || o.sinAnim || antes === screen) { cambiar(); return; }
+    if (saliendo) return;
+    saliendo = true;
+    actual.classList.add('leave');
+    marco.querySelector('.v3-flota')?.classList.add('leave');
+    setTimeout(cambiar, 230);
+  }
+
+  function alClic(e) {
+    const b = e.target.closest('[data-a]'); if (!b || !marco.contains(b)) return;
+    const a = b.dataset.a;
+    const item = () => S.detail;
+    switch (a) {
+      case 'ir': ir(b.dataset.s); break;
+      case 'perfil': S.from = S.screen; ir('profile'); break;
+      case 'volver': if (history.state && history.state.v3 && history.length > 1) history.back(); else ir(S.screen === 'page' ? 'detail' : (S.from && S.from !== S.screen ? S.from : 'home')); break;
+      case 'sugerencia': preguntar(SUGERENCIA); break;
+      case 'pregunta-nexa': ir('home', { foco: true }); break;
+      case 'nexa-reintentar': preguntar(S.nexa.q); break;
+      case 'nexa-opciones': if (typeof nxToggle === 'function') nxToggle(); break;
+      case 'filtro': { const k = b.dataset.k; if (k.startsWith('cat:')) S.filt.cat = S.filt.cat === k.slice(4) ? null : k.slice(4); else S.filt[k] = !S.filt[k]; refrescar(); break; }
+      case 'filtros-reset': S.filt = {}; refrescar(); break;
+      case 'cat': S.cat = b.dataset.k; refrescar(); break;
+      case 'abrir': { const it = items().find(i => i._id === b.dataset.id) || (S.nexa.items || []).find(i => (i._id || i.id) === b.dataset.id); if (it && it._id) abrirPublicacion(it, b); else if (b.dataset.id) abrirPorId(b.dataset.id, b); break; }
+      case 'clip': { const it = items().find(i => i._id === b.dataset.id); if (window.UGVideos && it) window.UGVideos.abrir(it._id); else if (it) abrirPublicacion(it, b); break; }
+      case 'cerrar': if (history.state && history.state.v3 === 'detail' && history.length > 1) history.back(); else ir(S.from && S.from !== 'detail' ? S.from : 'explore'); break;
+      case 'guardar': if (item() && typeof fav === 'function') { Promise.resolve(fav(item()._id)).finally(() => setTimeout(refrescar, 350)); } break;
+      case 'compartir': if (item() && typeof share === 'function') share(item()._id); break;
+      case 'seguir': seguir(); break;
+      case 'autor': if (item() && typeof visitarPerfil === 'function') visitarPerfil(item().usuario); break;
+      case 'descargar': descargar(); break;
+      case 'pg': abrirPagina(b.dataset.p); break;
+      case 'compat': if (item() && typeof nexusPreguntar === 'function') nexusPreguntar(`¿"${item().title}" (${cat(item().category)}) funciona en mi celular? ¿Qué necesito para instalarlo?`); break;
+      case 'apoyar': if (item()) { if (!yo()) { g('ugPedirSesion')?.('apoyar a un creador'); break; } window.UGX?.apoyar ? window.UGX.apoyar(item()) : toastV3('El apoyo no está disponible ahora.'); } break;
+      case 'coleccion': if (item()) { if (!yo()) { g('ugPedirSesion')?.('guardar en colecciones'); break; } window.UGR?.agregar ? window.UGR.agregar(item()._id) : toastV3('Las colecciones no están disponibles ahora.'); } break;
+      case 'escribir': if (item()) location.href = './blog.html?juego=' + encodeURIComponent(item()._id); break;
+      case 'caido': case 'reportar': if (item() && typeof openReportModal === 'function') openReportModal(item()._id); break;
+      case 'res-est': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; S.page.form.e = +b.dataset.k; refrescar(); } break;
+      case 'res-func': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; const v = b.dataset.k === '1'; S.page.form.f = S.page.form.f === v ? null : v; refrescar(); } break;
+      case 'mi-perfil': if (yo() && typeof visitarPerfil === 'function') visitarPerfil(yo()); break;
+      case 'business': location.href = './business.html'; break;
+      case 'notificaciones': if (typeof ugnAbrirPanel === 'function') ugnAbrirPanel(); else legado('profile'); break;
+      case 'ajustes': if (typeof pfOpenSettings === 'function') { legado('profile'); setTimeout(() => pfOpenSettings(), 120); } break;
+      case 'legado': legado(b.dataset.t, b.dataset.sec); break;
+      case 'href': location.href = b.dataset.u; break;
+      case 'registro': location.href = typeof ugUrlLogin === 'function' ? ugUrlLogin(true) : '/login.html?registro=1'; break;
+      case 'entrar': location.href = typeof ugUrlLogin === 'function' ? ugUrlLogin(false) : '/login.html'; break;
+      case 'salir': if (typeof pfLogout === 'function') pfLogout(); break;
+    }
+  }
+  async function abrirPorId(id, el) {
+    const r = await jget(`/items/${encodeURIComponent(id)}`, 8000);
+    const it = r.ok ? (r.d && r.d._id ? r.d : r.d.item) : null;
+    if (it && it._id) abrirPublicacion(it, el); else toastV3('No pude abrir esa publicación.');
+  }
+  function alEnviar(e) {
+    const f = e.target.closest('form[data-f]'); if (!f) return;
+    e.preventDefault();
+    if (f.dataset.f === 'nexa') preguntar(f.querySelector('input[name="q"]').value);
+    if (f.dataset.f === 'comentar') comentar(f);
+    if (f.dataset.f === 'resena') enviarResena(f);
+  }
+  async function comentar(f) {
+    if (!yo()) { g('ugPedirSesion')?.('comentar'); return; }
+    const t = f.querySelector('textarea').value.trim(), it = S.detail; if (!t || !it) return;
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    try {
+      const r = await fetch(`${API()}/comentarios`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok()}` }, body: JSON.stringify({ itemId: it._id, texto: t }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No se pudo publicar');
+      toastV3('Comentario publicado');
+      abrirPagina('comentarios', true);
+    } catch (err) { toastV3(err.message || 'No se pudo publicar'); btn.disabled = false; }
+  }
+  async function seguir() {
+    const it = S.detail; if (!it) return;
+    if (!yo()) { g('ugPedirSesion')?.('seguir a creadores'); return; }
+    try {
+      const r = await fetch(`${API()}/usuarios/toggle-seguir/${encodeURIComponent(yo())}/${encodeURIComponent(it.usuario)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok()}` } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No se pudo');
+      S.follow = !!j.siguiendo; refrescar();
+      toastV3(j.siguiendo ? `Sigues a @${it.usuario}` : `Dejaste de seguir a @${it.usuario}`);
+    } catch (err) { toastV3(err.message || 'No se pudo'); }
+  }
+  async function descargar() {
+    const it = S.detail; if (!it) return;
+    if (it.category === 'Video') { if (window.UGVideos) window.UGVideos.abrir(it._id); return; }
+    if (S.dl === 'loading') return;
+    const url = `${API()}/descargas/${it._id}`;
+    if (it.linkStatus === 'caido' && typeof customConfirm === 'function') {
+      const ok = await customConfirm({ icon: '⚠️', title: 'Enlace reportado como caído', msg: 'Otros usuarios dicen que este enlace ya no funciona. ¿Quieres intentarlo de todas formas?', okText: 'Intentar' });
+      if (!ok) return;
+    }
+    try { if (typeof marcarDescargada === 'function') marcarDescargada(it._id); } catch (_) {}
+    window.open(url, '_blank', 'noopener');   // descarga directa: el servidor resuelve el destino por id
+    S.dl = 'loading'; refrescar();
+    setTimeout(() => { if (S.detail === it) { S.dl = 'done'; if (S.screen === 'detail') refrescar(); } }, quieto() ? 0 : 1750);
+  }
+  let toastT = null;
+  function toastV3(msg) {
+    marco.querySelector('.v3-toast')?.remove();
+    const t = d.createElement('div'); t.className = 'toast v3-toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    marco.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2000);
+  }
+
+  // Catálogo infinito
+  let obs = null;
+  function vigilarCatalogo(main) {
+    obs?.disconnect();
+    const s = main.querySelector('#v3-mas'); if (!s || !('IntersectionObserver' in window)) return;
+    obs = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) masCatalogo(); }, { root: main, rootMargin: '600px' });
+    obs.observe(s);
+  }
+
+  // ── Vistas de siempre (mientras se rehacen en la v3) ────────────────────────
+  function legado(t, sec) {
+    if (!t) return;
+    S.legado = true; html.classList.add('v3-legado');
+    raiz.querySelector('#v3-volver').hidden = false;
+    if (typeof switchTab === 'function') { yaEnLegado = true; switchTab(t); yaEnLegado = false; }
+    if (sec) setTimeout(() => d.querySelector(`#eco-subnav [data-sec="${sec}"]`)?.click(), 200);
+    scrollTo(0, 0);
+  }
+  let yaEnLegado = false;
+  function salirDeLegado() {
+    S.legado = false; html.classList.remove('v3-legado');
+    raiz.querySelector('#v3-volver').hidden = true;
+    if (typeof currentTab !== 'undefined' && currentTab !== 'main' && typeof switchTab === 'function') { yaEnLegado = true; switchTab('main'); yaEnLegado = false; }
+    if (!PANT[S.screen]) S.screen = 'home';
+    pintar({ sinAnim: false });
+  }
+  addEventListener('ug:tab', e => {
+    if (yaEnLegado) return;
+    const t = e.detail;
+    if (t === 'main') { if (S.legado) salirDeLegado(); }
+    else if (!S.legado) { S.legado = true; html.classList.add('v3-legado'); raiz && (raiz.querySelector('#v3-volver').hidden = false); }
+  });
+
+  // ── Historia del navegador (atrás de Android) ───────────────────────────────
+  addEventListener('popstate', e => {
+    const st = e.state || {};
+    if (S.legado && !st.v3) return;
+    if (S.legado) { S.legado = false; html.classList.remove('v3-legado'); raiz.querySelector('#v3-volver').hidden = true; if (typeof currentTab !== 'undefined' && currentTab !== 'main') { yaEnLegado = true; switchTab('main'); yaEnLegado = false; } }
+    const scr = st.v3 || 'home';
+    if (scr === 'detail') {
+      const id = st.id || new URL(location.href).searchParams.get('id');
+      const it = (S.detail && S.detail._id === id) ? S.detail : items().find(i => i._id === id);
+      if (it) { S.detail = it; ir('detail', { desdeHistoria: true, forzar: true }); } else ir('home', { desdeHistoria: true });
+      return;
+    }
+    if (scr === 'page' && !S.page) { ir('detail', { desdeHistoria: true, forzar: true }); return; }
+    ir(scr, { desdeHistoria: true });
+  });
+
+  // ── Teclado del celular: la barra de Nexa sube con él ───────────────────────
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    const ajustar = () => { const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop); raiz && raiz.style.setProperty('--v3-kb', kb > 80 ? kb + 'px' : '0px'); };
+    vv.addEventListener('resize', ajustar); vv.addEventListener('scroll', ajustar);
+  }
+
+  // ── Arranque ────────────────────────────────────────────────────────────────
+  function arrancar() {
+    montar();
+    const q = new URLSearchParams(location.search);
+    const tabIni = typeof currentTab !== 'undefined' ? currentTab : 'main';
+    try { history.replaceState({ ...(history.state || {}), v3: 'home' }, '', location.pathname + location.search + location.hash); } catch (_) {}
+    pintar();
+    if (tabIni && tabIni !== 'main') { S.legado = true; html.classList.add('v3-legado'); raiz.querySelector('#v3-volver').hidden = false; }
+    const sid = q.get('id');
+    if (sid && /^[a-f\d]{24}$/i.test(sid)) {
+      const abrirId = async () => {
+        const it = items().find(i => i._id === sid);
+        if (it) { S.from = 'home'; S.detail = it; ir('detail', { id: sid, sinAnim: true, forzar: true }); estadoSeguir(it); try { typeof ugSeo === 'function' && ugSeo(it); } catch (_) {} }
+        else abrirPorId(sid, null);
+      };
+      items().length ? abrirId() : setTimeout(abrirId, 900);
+    }
+    // El catálogo llega por red: se repinta Explorar cuando cambia
+    let firma = '';
+    setInterval(() => {
+      const l = items(), f = l.length + ':' + (l[0] && l[0]._id);
+      if (f !== firma) { firma = f; if (S.screen === 'explore' || S.screen === 'video') refrescar(); }
+    }, 1200);
+    addEventListener('storage', e => { if (e.key === 'token' || e.key === 'user_admin') refrescar(); });
+  }
+  window.LurvetaV3 = { ir, abrir: abrirPublicacion, preguntar, legado, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+})();
