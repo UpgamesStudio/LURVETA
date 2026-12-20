@@ -476,6 +476,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (['cambiar-usuario', 'cambiar-correo', 'cambiar-contrasena', 'recuperar-publicaciones'].includes(pg.tipo)) cuerpo = cuentaPagina(pg);
     if (['ayuda', 'avisos-movil', 'instalar-app'].includes(pg.tipo)) cuerpo = descPagina(pg);
     if (pg.tipo === 'mis-pub') cuerpo = misPubPagina(pg);
+    if (pg.tipo === 'pub-acc') cuerpo = pubAccPagina(pg);
     if (['mi-premium', 'planes', 'rendimiento', 'referidos', 'misiones', 'estilo', 'regalar-premium', 'nexa-mensajes'].includes(pg.tipo)) cuerpo = eco2Pagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
@@ -1243,6 +1244,94 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   const leadV3 = t => `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${t}</p>`;
   const precioPlan = p2 => `US$${String(p2.usd).replace('.', ',')} · ${lurs(p2.monedas)} Lurs`;
 
+  // ── Desde la ficha: Reportar, Enlace caído, Apoyar y Compatibilidad (diseño «reportar», «enlace-caido», «apoyar», «compatibilidad») ──
+  async function abrirPubAcc(sec, extra = {}) {
+    const it = S.detail; if (!it) return;
+    if (['reportar', 'apoyar', 'compat'].includes(sec) && !yo()) { g('ugPedirSesion')?.(sec === 'apoyar' ? 'apoyar a un creador' : sec === 'compat' ? 'contar tu experiencia' : 'reportar'); return; }
+    S.page = { tipo: 'pub-acc', sec, it, titulo: { reportar: 'REPORTAR', caido: 'DESCARGA', apoyar: 'APOYAR', compat: 'COMPATIBILIDAD' }[sec], datos: null, v: {}, f: { motivo: extra.motivo || 'caido', monto: null, res: 'funciona', app: 'nativo' } };
+    ir('page', { p: 'pub-' + sec });
+    const pg = S.page;
+    if (sec === 'apoyar') {
+      const [c, s2] = await Promise.all([jget('/extras/catalogo', 9000), jget('/monedas/saldo', 9000)]);
+      const montos = c.ok ? ((c.d.precios || {}).apoyo || [10, 50, 100]) : [10, 50, 100];
+      pg.datos = { montos, activo: c.ok ? !!(c.d.activo || {}).apoyar : true, saldo: s2.ok ? ((s2.d.upcoins || {}).total ?? s2.d.monedas ?? null) : null };
+      pg.f.monto = montos[1] || montos[0];
+    }
+    if (sec === 'compat') {
+      const d2 = window.UGDispositivo ? await window.UGDispositivo().catch(() => null) : null;
+      const gpu = d2 && d2.gpu ? d2.gpu : '';
+      const r = await jget(`/items/${it._id}/compat${gpu ? '?gpu=' + encodeURIComponent(gpu) : ''}`, 9000);
+      pg.datos = { disp: d2, c: r.ok ? r.d : null };
+    }
+    if (S.page === pg) pintar({ sinAnim: true, mantener: true });
+  }
+  function pubAccPagina(pg) {
+    const it = pg.it, f = pg.f, D2 = pg.datos;
+    if (pg.sec === 'reportar') return h1V3('Reportar', 'contenido.')
+      + opcionesF([{ k: 'caido', t: 'Link caído', s: 'El enlace no funciona o está roto' }, { k: 'viejo', t: 'Contenido obsoleto', s: 'Hay una versión más nueva' }, { k: 'malware', t: 'Malware o engañoso', s: 'No es lo que dice ser' }], f.motivo, 'pa-motivo')
+      + pNota('Tu reporte es anónimo para el creador. Con varios reportes, el equipo revisa la publicación.') + botonesPub('Enviar reporte', 'pa-reportar');
+    if (pg.sec === 'caido') return h1V3('Enlace reportado', 'como caído.') + leadV3('Otros usuarios dicen que este enlace no funciona. ¿Quieres intentarlo de todas formas?')
+      + pNota('El enlace se abre en una pestaña nueva, en un sitio ajeno a Lurveta.') + botonesPub('Intentar de todas formas', 'pa-intentar', 'Cancelar', 'volver');
+    if (pg.sec === 'apoyar') {
+      if (!D2) return h1V3('Apoya a', '@' + esc(it.usuario) + '.') + pNota('Cargando…');
+      if (!D2.activo) return h1V3('Apoya a', '@' + esc(it.usuario) + '.') + pNota('Los apoyos están pausados por ahora.');
+      const sub = ['Un gracias', 'Para el siguiente parche', 'Para que siga creando'];
+      return h1V3('Apoya a', '@' + esc(it.usuario) + '.') + leadV3('Envíale Lurs. Recibe el 90 % como ganancia; Lurveta se queda con el 10 %.')
+        + opcionesF(D2.montos.map((m, i) => ({ k: String(m), t: `${lurs(m)} Lurs`, s: (sub[i] || '') + (i === 1 ? ' · popular' : '') })), String(f.monto), 'pa-monto')
+        + pNota(`${D2.saldo != null ? `Tienes ${lurs(D2.saldo)} Lurs. ` : ''}Apoyar no te da derechos sobre la obra del creador.`)
+        + botonesPub(`Apoyar con ${lurs(f.monto)} Lurs`, 'pa-apoyar', 'Recargar Lurs', 'recargar');
+    }
+    if (pg.sec === 'compat') {
+      if (!D2) return h1V3('¿Funciona en', 'mi celular?') + pNota('Revisando tu equipo…');
+      const c = D2.c || {}, t = c.total || { n: 0 }, tu = c.tuyo, pct = x => t.n ? Math.round(x / t.n * 100) : 0;
+      const nota = tu && tu.n ? `Con un equipo parecido al tuyo (${esc(tu.chip || tu.familia || tu.nombreGama || 'tu procesador')}), ${tu.n} persona${tu.n === 1 ? '' : 's'} lo ${tu.n === 1 ? 'probó' : 'probaron'}: a ${tu.funciona} le${tu.funciona === 1 ? '' : 's'} funciona bien${tu.fps ? `, unos ${tu.fps} FPS` : ''}.`
+        : t.n ? 'Aún nadie con un equipo como el tuyo lo ha reportado. Mira lo que dice la comunidad.' : 'Aún no hay reportes de la comunidad. Sé el primero en contar cómo te funciona.';
+      const chip = (D2.disp && (D2.disp.chip || D2.disp.gpu)) || (tu && (tu.chip || tu.familia)) || '';
+      return h1V3('¿Funciona en', 'mi celular?') + leadV3('Nexa compara tu equipo con los requisitos y con lo que reporta la comunidad.')
+        + pNota(nota)
+        + (t.n ? pSec('Compatibilidad real', 'reportada por la comunidad') + pBarras([['Funciona bien', `${pct(t.funciona)} %`, pct(t.funciona)], ['Con ajustes', `${pct(t.ajustes)} %`, pct(t.ajustes)], ['No funciona', `${pct(t.no)} %`, pct(t.no)]]) : '')
+        + pSec('Cuenta tu experiencia')
+        + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('pa-chip', 'Tu procesador', 'p. ej. Snapdragon 695', chip)}</div>`)
+        + pChips('pa-res', [['funciona', 'Perfecto'], ['ajustes', 'Con ajustes'], ['no', 'No funcionó']], f.res)
+        + pChips('pa-app', [['nativo', 'Nativo'], ['winlator', 'Winlator'], ['emulador', 'Otro emulador']], f.app)
+        + bloque(`<div style="display:flex;flex-direction:column;gap:7px"><label for="pa-nota" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Ajustes que usaste (opcional)</label><textarea id="pa-nota" data-f="pa-nota" rows="3" maxlength="300" placeholder="Resolución 720p, sombras bajas" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc((pg.v || {})['pa-nota'] || '')}</textarea></div>`)
+        + botonesPub('Enviar reporte', 'pa-compat');
+    }
+    return '';
+  }
+  async function pubAccAccion(a, b) {
+    const pg = S.page; if (!pg || pg.tipo !== 'pub-acc') return;
+    const it = pg.it, keep = () => { pg.v = { ...pg.v, ...leerF() }; };
+    if (a === 'pa-motivo') { pg.f.motivo = b.dataset.k; refrescar(); return; }
+    if (a === 'pa-monto') { pg.f.monto = +b.dataset.k; refrescar(); return; }
+    if (a === 'pa-res') { keep(); pg.f.res = b.dataset.k; refrescar(); return; }
+    if (a === 'pa-app') { keep(); pg.f.app = b.dataset.k; refrescar(); return; }
+    if (a === 'pa-reportar') {
+      if (b) b.disabled = true; const r = await jenviar(`/items/report/${it._id}`, 'PUT', { motivo: pg.f.motivo }); if (b) b.disabled = false;
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo enviar el reporte'); return; }
+      toastV3('Reporte enviado. Gracias'); S.page = null; ir('detail'); return;
+    }
+    if (a === 'pa-intentar') {
+      try { if (typeof marcarDescargada === 'function') marcarDescargada(it._id); } catch (_) {}
+      window.open(`${API()}/descargas/${it._id}`, '_blank', 'noopener'); S.page = null; ir('detail'); return;
+    }
+    if (a === 'pa-apoyar') {
+      const m = pg.f.monto;
+      if (typeof customConfirm === 'function' && !(await customConfirm({ title: 'Apoyar al creador', msg: `¿Enviar ${lurs(m)} Lurs a @${it.usuario}? Recibe el 90 %.`, okText: 'Apoyar', okDanger: false }))) return;
+      if (b) b.disabled = true; const r = await jenviar(`/items/${it._id}/apoyar`, 'POST', { monto: m, clave: claveIdem() }); if (b) b.disabled = false;
+      if (!r.ok) { if (r.d.faltan) toastV3(`Te faltan ${lurs(r.d.faltan)} Lurs`); else toastV3(r.d.error || 'No se pudo enviar el apoyo'); return; }
+      window.dispatchEvent(new Event('ug:upcoins'));
+      toastV3(`¡Gracias! @${it.usuario} recibe ${lurs(Math.floor(m * 0.9))} Lurs`); S.page = null; ir('detail'); return;
+    }
+    if (a === 'pa-compat') {
+      keep(); const v = pg.v || {}, d2 = (pg.datos || {}).disp || {};
+      if (b) b.disabled = true;
+      const r = await jenviar(`/items/${it._id}/compat`, 'POST', { resultado: pg.f.res, app: pg.f.app, chip: v['pa-chip'] || '', nota: v['pa-nota'] || '', dispositivo: d2 });
+      if (b) b.disabled = false;
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo enviar'); return; }
+      toastV3('Gracias, tu reporte ayuda a todos'); S.page = null; ir('detail'); return;
+    }
+  }
   // ── Mis publicaciones, Gestionar, Editar y Promocionar (diseño «mis-publicaciones», «gestionar-publicacion», «editar-publicacion», «promocionar») ──
   const MP_EST = it => it.status === 'aprobado' ? (it.linkStatus === 'caido' ? ['CAÍDO', '#F09A86'] : it.linkStatus === 'revision' ? ['REVISIÓN', ''] : ['ONLINE', ''])
     : it.status === 'rechazado' ? ['RECHAZADA', '#F09A86'] : ['REVISIÓN', ''];
@@ -2174,11 +2263,12 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'vid-tipo': case 'vid-subir': case 'vid-mini': case 'vid-elegir': case 'vid-dest': case 'vid-publicar': videoAccion(b.dataset.a, b); break;
       case 'descargar': descargar(); break;
       case 'pg': abrirPagina(b.dataset.p); break;
-      case 'compat': if (item() && typeof nexusPreguntar === 'function') nexusPreguntar(`¿"${item().title}" (${cat(item().category)}) funciona en mi celular? ¿Qué necesito para instalarlo?`); break;
-      case 'apoyar': if (item()) { if (!yo()) { g('ugPedirSesion')?.('apoyar a un creador'); break; } window.UGX?.apoyar ? window.UGX.apoyar(item()) : toastV3('El apoyo no está disponible ahora.'); } break;
+      case 'compat': if (item()) abrirPubAcc('compat'); break;
+      case 'apoyar': if (item()) abrirPubAcc('apoyar'); break;
       case 'coleccion': if (item()) { if (!yo()) { g('ugPedirSesion')?.('guardar en colecciones'); break; } window.UGR?.agregar ? window.UGR.agregar(item()._id) : toastV3('Las colecciones no están disponibles ahora.'); } break;
       case 'escribir': if (item()) location.href = './blog.html?juego=' + encodeURIComponent(item()._id); break;
-      case 'caido': case 'reportar': if (item() && typeof openReportModal === 'function') openReportModal(item()._id); break;
+      case 'caido': if (item()) abrirPubAcc('reportar', { motivo: 'caido' }); break;
+      case 'reportar': if (item()) abrirPubAcc('reportar', { motivo: 'malware' }); break;
       case 'res-est': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; S.page.form.e = +b.dataset.k; refrescar(); } break;
       case 'res-func': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; const v = b.dataset.k === '1'; S.page.form.f = S.page.form.f === v ? null : v; refrescar(); } break;
       case 'mi-perfil': if (yo()) abrirPerfil(yo()); else g('ugPedirSesion')?.('ver tu perfil'); break;
@@ -2218,6 +2308,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'pub-cat': case 'pub-sig': case 'pub-atras': case 'pub-img': case 'pub-aloj': case 'pub-arc-quitar': case 'pub-plantilla': case 'pub-nexa-desc': case 'pub-nexa-rev': case 'pub-declara': case 'pub-enviar': pubAccion(b.dataset.a, b); break;
       case 'mis-pub': case 'mp-tab': case 'mp-ir': case 'mp-cat': case 'mp-dias': case 'mp-nivel': case 'mp-portada': case 'mp-nexa': case 'mp-guardar': case 'mp-prioridad': case 'mp-eliminar': case 'mp-pagar': misPubAccion(b.dataset.a, b); break;
       case 'mp-nada': break;
+      case 'pa-motivo': case 'pa-monto': case 'pa-res': case 'pa-app': case 'pa-reportar': case 'pa-intentar': case 'pa-apoyar': case 'pa-compat': pubAccAccion(b.dataset.a, b); break;
       case 'desc': case 'av-pref': case 'av-activar': case 'av-desactivar': case 'av-prueba': descAccion(b.dataset.a, b); break;
       case 'push': abrirDesc('avisos-movil'); break;
       case 'push-viejo': if (S.ajustes?.pushOn) { if (typeof ugnAbrirPanel === 'function') { ugnAbrirPanel(); setTimeout(() => typeof ugnAjustes === 'function' && ugnAjustes(true), 200); } } else if (typeof ugnSuscribir === 'function') Promise.resolve(ugnSuscribir(false)).then(ok => { toastV3(ok ? 'Avisos activados en este celular' : 'No se pudieron activar los avisos aquí'); cargarAjustes(); }); break;
@@ -2273,10 +2364,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     if (it.category === 'Video') { if (window.UGVideos) window.UGVideos.abrir(it._id); return; }
     if (S.dl === 'loading') return;
     const url = `${API()}/descargas/${it._id}`;
-    if (it.linkStatus === 'caido' && typeof customConfirm === 'function') {
-      const ok = await customConfirm({ icon: '⚠️', title: 'Enlace reportado como caído', msg: 'Otros usuarios dicen que este enlace ya no funciona. ¿Quieres intentarlo de todas formas?', okText: 'Intentar' });
-      if (!ok) return;
-    }
+    if (it.linkStatus === 'caido') { abrirPubAcc('caido'); return; }   // diseño «enlace-caido»
     try { if (typeof marcarDescargada === 'function') marcarDescargada(it._id); } catch (_) {}
     window.open(url, '_blank', 'noopener');   // descarga directa: el servidor resuelve el destino por id
     S.dl = 'loading'; refrescar();
