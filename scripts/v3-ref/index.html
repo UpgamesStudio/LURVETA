@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Referencia v3</title>
+<style>html,body{margin:0;background:#050506}</style></head>
+<body><div id="raiz"></div>
+<script>
+/* Pinta el prototipo del diseño v3 (prototipo.dc.html) con un intérprete mínimo de su plantilla
+   (sc-if, sc-for, {{ }}), solo para sacar capturas de referencia en CI. ?inicio=home|explore|… */
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const fuente = await (await fetch('./prototipo.dc.html')).text();
+  const xdc = fuente.slice(fuente.indexOf('<x-dc>') + 6, fuente.indexOf('</x-dc>'));
+  const ini = fuente.indexOf('<script type="text/x-dc"');
+  const codigo = fuente.slice(fuente.indexOf('>', ini) + 1, fuente.indexOf('</' + 'script>', ini));
+  class DCLogic { constructor(props) { this.props = props; } setState(p) { Object.assign(this.state, typeof p === 'function' ? p(this.state) : p); programar(); } }
+  const Component = new Function('DCLogic', codigo + '\n;return Component;')(DCLogic);
+  const comp = new Component({ inicio: q.get('inicio') || 'home', pagina: q.get('pagina') || 'mapa', accent: '#F2A65A' });
+  if (q.get('estado')) Object.assign(comp.state, JSON.parse(q.get('estado')));
+  const plantilla = document.createElement('template');
+  plantilla.innerHTML = xdc.replace(/\/_blob\//g, './_blob/');
+  // helmet → head
+  const helmet = plantilla.content.querySelector('helmet');
+  if (helmet) { [...helmet.childNodes].forEach(n => document.head.appendChild(n.cloneNode(true))); helmet.remove(); }
+  const valor = (expr, sc) => { try { return new Function('sc', 'with (sc) { return (' + expr + '); }')(sc); } catch (_) { return undefined; } };
+  const interp = (txt, sc) => {
+    const m = txt.match(/^\s*\{\{([\s\S]*?)\}\}\s*$/);
+    if (m) return valor(m[1], sc);
+    return txt.replace(/\{\{([\s\S]*?)\}\}/g, (_, e) => { const v = valor(e, sc); return v == null ? '' : String(v); });
+  };
+  function pintarNodo(n, sc, destino) {
+    if (n.nodeType === 3) { destino.appendChild(document.createTextNode(n.nodeValue.includes('{{') ? interp(n.nodeValue, sc) ?? '' : n.nodeValue)); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName.toLowerCase();
+    if (tag === 'sc-if') { if (interp(n.getAttribute('value'), sc)) [...n.childNodes].forEach(c => pintarNodo(c, sc, destino)); return; }
+    if (tag === 'sc-for') {
+      const lista = interp(n.getAttribute('list'), sc) || [], como = n.getAttribute('as');
+      lista.forEach(it => { const s2 = Object.create(sc); s2[como] = it; [...n.childNodes].forEach(c => pintarNodo(c, s2, destino)); });
+      return;
+    }
+    const el = n.namespaceURI === 'http://www.w3.org/2000/svg' ? document.createElementNS(n.namespaceURI, n.tagName) : document.createElement(tag);
+    for (const a of [...n.attributes]) {
+      if (/^on/i.test(a.name)) { const fn = interp(a.value, sc); if (typeof fn === 'function') el.addEventListener(a.name.slice(2).toLowerCase(), fn); continue; }
+      if (a.name.startsWith('hint-')) continue;
+      const v = a.value.includes('{{') ? interp(a.value, sc) : a.value;
+      if (v === false || v == null) continue;
+      el.setAttribute(a.name, v === true ? '' : String(v));
+      if (a.name === 'value' && 'value' in el) el.value = String(v);
+    }
+    [...(tag === 'template' ? n.content.childNodes : n.childNodes)].forEach(c => pintarNodo(c, sc, el));
+    destino.appendChild(el);
+  }
+  let pend = false;
+  function programar() { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; pintar(); }); }
+  function pintar() {
+    const raiz = document.getElementById('raiz'), y = raiz.querySelector('main')?.scrollTop || 0;
+    raiz.innerHTML = '';
+    const sc = Object.assign({}, comp.renderVals());
+    [...plantilla.content.childNodes].forEach(c => pintarNodo(c, sc, raiz));
+    const m = raiz.querySelector('main'); if (m && y) m.scrollTop = y;
+  }
+  window.REF = { comp, pintar };
+  pintar();
+  document.documentElement.dataset.listo = '1';
+})();
+</script>
+</body></html>

@@ -1,0 +1,119 @@
+/* TEMPORAL (no se fusiona): capturas 390×844 de cada pantalla de la app v3 junto al prototipo del diseño v3.
+   · Prototipo: scripts/v3-ref (intérprete mínimo de la plantilla del diseño).
+   · App: servidor real local con MongoDB en memoria (scripts/academy-local.js) y publicaciones copiadas del catálogo
+     público con GET. Blogs y directos se leen de la API real con GET. Nada se escribe en producción. */
+'use strict';
+const { chromium } = require('playwright'), fs = require('node:fs'), http = require('node:http'), path = require('node:path');
+const OUT = 'v3-capturas', RAIZ = path.join(__dirname, '..');
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
+
+function estatico(puerto) {
+  return new Promise(ok => {
+    const s = http.createServer((req, res) => {
+      let f = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (f.endsWith('/')) f += 'index.html';
+      f = path.join(RAIZ, path.normalize(f));
+      if (!f.startsWith(RAIZ)) { res.writeHead(403); return res.end(); }
+      fs.readFile(f, (e, d) => {
+        if (e) { res.writeHead(404); return res.end(); }
+        const ext = path.extname(f), tipo = TIPOS[ext] || (f.includes('_blob') ? (d[0] === 0x89 ? 'image/png' : 'image/jpeg') : 'application/octet-stream');
+        res.writeHead(200, { 'Content-Type': tipo }); res.end(d);
+      });
+    });
+    s.listen(puerto, '127.0.0.1', () => ok(s));
+  });
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const informe = [];
+  const { levantar } = require('./academy-local');
+  const S = await levantar({ silencioso: true, puerto: 10090 });
+  let ids = [];
+  try {
+    const r = await fetch('https://api.lurveta.com/items', { headers: { Origin: 'https://lurveta.com' } });
+    const j = await r.json(); const lista = Array.isArray(j) ? j : (j.items || j.data || []);
+    const mongoose = require('mongoose'); await mongoose.connect(S.uri);
+    const docs = lista.slice(0, 80).map(i => ({ ...i, _id: new mongoose.Types.ObjectId(String(i._id)), status: 'aprobado', linkStatus: 'online', link: 'https://www.mediafire.com/file/ejemplo', createdAt: new Date(i.createdAt || Date.now()), updatedAt: new Date() }));
+    if (docs.length) await mongoose.connection.collection('juegos').insertMany(docs, { ordered: false }).catch(() => {});
+    ids = docs.filter(x => x.category !== 'Video').map(x => String(x._id));
+    await mongoose.disconnect();
+    informe.push({ semilla: docs.length });
+  } catch (e) { informe.push({ semilla: 0, error: String(e).slice(0, 200) }); }
+  const web = await estatico(8765);
+  const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP lurveta.test 127.0.0.1'] });
+  const LOCAL = S.url, EST = 'http://lurveta.test:8765';
+  const PROD_GET = ['/blogs/descubrir', '/live/activos'];
+
+  async function contexto(token, usuario) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO',
+      userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' });
+    await ctx.addInitScript(([t, u]) => { try { localStorage.setItem('ug_modo', 'oscuro'); localStorage.setItem('ug_tut_visto', '1'); localStorage.setItem('ug_legal_ok', '1'); if (t) { localStorage.setItem('token', t); localStorage.setItem('user_admin', u); } } catch (_) {} }, [token || '', usuario || '']);
+    await ctx.route('**/*', async r => {
+      const u = new URL(r.request().url());
+      if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && u.pathname === '/nexus/chat') {
+        return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, texto: 'Encontré varias publicaciones que te pueden servir. Empieza por la primera: es la que mejor encaja con lo que buscas.', items: ids.slice(0, 7).map(id => ({ id })) }) });
+      }
+      if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && PROD_GET.some(p => u.pathname === p) && r.request().method() === 'GET') {
+        try { const res = await fetch('https://api.lurveta.com' + u.pathname + u.search); return r.fulfill({ status: res.status, contentType: 'application/json', body: Buffer.from(await res.arrayBuffer()) }); } catch (_) { return r.continue(); }
+      }
+      if (u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.hostname === 'lurveta.test') return r.continue();
+      if (['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'cdn.jsdelivr.net', 'res.cloudinary.com', 'i.ytimg.com', 'img.youtube.com'].includes(u.hostname)) return r.continue();
+      return r.abort();
+    });
+    return ctx;
+  }
+  const B = LOCAL + '/public/biblioteca.html';
+  async function captura(ctx, url, accion, ms = 2600, scroll = 0) {
+    const p = await ctx.newPage(); const errores = [];
+    p.on('pageerror', e => errores.push(String(e.message || e).slice(0, 300)));
+    await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await espera(3200);
+    if (accion) { await accion(p); }
+    await espera(ms);
+    if (scroll) { await p.evaluate(y => { const m = document.querySelector('#v3app main.scr, #raiz main'); if (m) m.scrollTop = y; }, scroll); await espera(900); }
+    const buf = await p.screenshot({ type: 'jpeg', quality: 80 });
+    const info = await p.evaluate(() => ({ v3: document.documentElement.dataset.v3 || null, ancho: document.documentElement.scrollWidth })).catch(() => ({}));
+    await p.close();
+    return { buf, errores, info };
+  }
+  async function par(nombre, ref, mia) {
+    try {
+      const a = await captura(ref.ctx, EST + '/scripts/v3-ref/index.html?' + ref.q, ref.accion, 1800, ref.scroll || 0);
+      const b = await captura(mia.ctx, mia.url || B, mia.accion, mia.ms || 2600, mia.scroll || 0);
+      fs.writeFileSync(`${OUT}/${nombre}-app.jpg`, b.buf);
+      const p = await browser.newPage({ viewport: { width: 820, height: 900 }, deviceScaleFactor: 1 });
+      await p.setContent(`<body style="margin:0;background:#1b1b1f;font:600 14px system-ui;color:#ddd;display:flex;gap:20px;padding:10px 10px 0">
+        <figure style="margin:0"><figcaption style="height:26px">Diseño v3</figcaption><img src="data:image/jpeg;base64,${a.buf.toString('base64')}" style="width:390px;height:844px;display:block"></figure>
+        <figure style="margin:0"><figcaption style="height:26px">Lurveta (esta rama)</figcaption><img src="data:image/jpeg;base64,${b.buf.toString('base64')}" style="width:390px;height:844px;display:block"></figure></body>`);
+      await espera(300);
+      await p.screenshot({ path: `${OUT}/${nombre}.jpg`, type: 'jpeg', quality: 78 });
+      await p.close();
+      informe.push({ nombre, ref: a.errores, app: b.errores, info: b.info });
+    } catch (e) { informe.push({ nombre, error: String(e).slice(0, 300) }); }
+  }
+  const inv = await contexto(), yo = await contexto(S.tokens.estudiante, 'estudiante');
+  const ir = (s, o) => p => p.evaluate(([s, o]) => window.LurvetaV3 && window.LurvetaV3.ir(s, o || {}), [s, o]);
+  const tapPrimera = async p => { await ir('explore')(p); await espera(1500); const l = p.locator('#v3-catalogo [data-a="abrir"]').first(); if (await l.count()) await l.tap().catch(() => {}); };
+
+  await par('01-inicio-invitado', { ctx: inv, q: 'inicio=home&estado=' + encodeURIComponent('{"guest":true}') }, { ctx: inv });
+  await par('02-inicio-sesion', { ctx: inv, q: 'inicio=home' }, { ctx: yo });
+  await par('03-nexa', { ctx: inv, q: 'inicio=nexa' }, { ctx: yo, accion: async p => { await p.fill('#nx-home', 'juegos de acción offline para Android'); await p.press('#nx-home', 'Enter'); }, ms: 3500 });
+  await par('04-explorar', { ctx: inv, q: 'inicio=explore' }, { ctx: inv, accion: ir('explore') });
+  await par('05-explorar-abajo', { ctx: inv, q: 'inicio=explore', scroll: 700 }, { ctx: inv, accion: ir('explore'), scroll: 700 });
+  await par('06-publicacion', { ctx: inv, q: 'inicio=detail' }, { ctx: yo, accion: tapPrimera, ms: 3000 });
+  await par('07-publicacion-abajo', { ctx: inv, q: 'inicio=detail', scroll: 760 }, { ctx: yo, accion: tapPrimera, ms: 3000, scroll: 760 });
+  await par('08-perfil', { ctx: inv, q: 'inicio=profile' }, { ctx: yo, accion: ir('profile') });
+  await par('09-perfil-abajo', { ctx: inv, q: 'inicio=profile', scroll: 600 }, { ctx: yo, accion: ir('profile'), scroll: 600 });
+  await par('10-perfil-invitado', { ctx: inv, q: 'inicio=profile&estado=' + encodeURIComponent('{"guest":true}') }, { ctx: inv, accion: ir('profile') });
+  await par('11-blog', { ctx: inv, q: 'inicio=blog' }, { ctx: inv, accion: ir('blog'), ms: 3500 });
+  await par('12-video', { ctx: inv, q: 'inicio=video' }, { ctx: inv, accion: ir('video'), ms: 3500 });
+  await par('13-economia-vista-de-siempre', { ctx: inv, q: 'inicio=economy' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1200); await p.locator('[data-a="legado"][data-t="economia"]').first().tap().catch(() => {}); } });
+  await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
+
+  fs.writeFileSync(`${OUT}/informe.json`, JSON.stringify(informe, null, 2));
+  console.log(JSON.stringify(informe, null, 1));
+  await browser.close(); web.close(); await S.cerrar();
+  process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });
