@@ -269,16 +269,17 @@
     m.innerHTML = `<div class="ac-ficha" style="--c:${esc(c.identidad.color)}">
       <div>
         <header class="ac-ficha-h">
-          ${(() => { const p = String(c.titulo).trim().split(/\s+/), ult = p.length > 1 ? p.pop() : p[0]; return h1v3(p.length && p[0] !== ult ? p.join(' ') : '', ult.replace(/[.!?]+$/, '') + '.'); })()}
+          ${(() => { const p = String(c.titulo).split(':')[0].trim().split(/\s+/), ult = p.length > 1 ? p.pop() : p[0]; return h1v3(p.length && p[0] !== ult ? p.join(' ') : '', ult.replace(/[.!?]+$/, '') + '.'); })()}
           ${lead3(`${c.modulos} módulos · ${c.sesiones} sesiones${c.version ? ` · versión ${esc(c.version)}` : ''}${c.prueba ? ' · contenido de prueba' : ''}`)}
           ${pr ? `<div class="ac3-prog ac3-b"><div class="ac3-barra"><i style="width:${Math.max(2, pr.pct)}%"></i></div><small>${pr.completadas} de ${pr.total} sesiones</small></div>` : ''}
-          <p class="sub ac3-sr">${esc(c.subtitulo)}</p>
+          <p class="sub ac3-sr">${esc(c.titulo)}. ${esc(c.subtitulo)}</p>
         </header>
+        <section class="ac-bloque ac3-temario"><h2 class="ac3-sr">Temario</h2>${temario}</section>
+        <aside class="ac-panel" aria-label="Acceso al curso">${panel}</aside>
         <div style="margin-top:22px">
           ${c.descripcion ? `<section class="ac-bloque"><h2>Sobre el curso</h2><p class="txt">${esc(c.descripcion)}</p></section>` : ''}
           ${lista('Lo que aprenderás', c.aprenderas)}
           ${lista('Objetivos', c.objetivos)}
-          <section class="ac-bloque"><h2>Temario</h2>${temario}</section>
           ${c.proyectos?.length || c.proyectoFinal ? `<section class="ac-bloque"><h2>Proyectos prácticos</h2><ul class="ac-lista-ok">${(c.proyectos || []).map(p => `<li>${ico('proyecto')}<span><b>${esc(p.titulo)}</b><br><span class="ac-muted">${esc(p.descripcion)}</span></span></li>`).join('')}${c.proyectoFinal ? `<li>${ico('estrella')}<span><b>Proyecto final: ${esc(c.proyectoFinal.titulo)}</b><br><span class="ac-muted">Lo revisa el equipo de Lurveta Academy.</span></span></li>` : ''}</ul>
             ${c.proyectoFinal && ac.tipo ? `<div style="margin-top:14px"><button class="ac-btn sm" type="button" data-entregar="final" data-titulo="${esc(c.proyectoFinal.titulo)}">${ico('proyecto')} Entregar proyecto final${(() => { const e = entrega('final'); return e ? ` · ${e.estado}` : ''; })()}</button></div>` : ''}</section>` : ''}
           ${lista('Requisitos previos', c.requisitos.length ? c.requisitos : ['Ninguno: empezamos desde cero.'])}
@@ -287,10 +288,9 @@
             ${cert.certificado ? `<div class="ac-fb bien" style="margin-top:14px">Certificado obtenido: <a href="?cert=${esc(cert.certificado.codigo)}" data-nav>${esc(cert.certificado.codigo)}</a></div>`
               : est ? (est.cumple ? `<div style="margin-top:14px"><button class="ac-btn pri" type="button" data-certificar>${ico('cert')} Obtener mi certificado</button></div>` : `<details style="margin-top:14px"><summary class="ac-muted" style="cursor:pointer">Lo que te falta (${est.faltan.length})</summary><ul>${est.faltan.map(f => `<li class="ac-muted">${esc(f)}</li>`).join('')}</ul></details>`) : ''}
             <p class="ac-muted" style="font-size:12.5px;margin-top:12px">${esc(cert.aviso)}</p></section>
-          <p style="margin-top:16px"><button class="ac-btn sm txt" type="button" data-incidencia>${ico('alerta')} Reportar un problema</button></p>
+          <nav class="ac3-filas ac3-b">${fila3({ attrs: 'data-incidencia', path: D3.flag, titulo: 'Reportar un problema', sub: 'Contenido, editor, compra o certificado' })}</nav>
         </div>
       </div>
-      <aside class="ac-panel" aria-label="Acceso al curso">${panel}</aside>
     </div>`;
     m.querySelectorAll('[data-comprar]').forEach(b => b.onclick = () => comprar(c, ac));
     m.querySelector('[data-certificar]')?.addEventListener('click', () => certificar(c.slug));
@@ -365,7 +365,7 @@
     const mios = [...new Map([...cat.cursos, ...(ini.retirados || [])].map(c => [c.slug, c])).values()].filter(c => c.acceso || c.progreso);
     const tot = mios.reduce((a, c) => a + (c.progreso?.completadas || 0), 0);
     const nl = n => Number(n || 0).toLocaleString('es-CO');
-    const kp = g ? [['XP', nl(g.xp), `nivel ${g.nivel}`, 1], ['Racha', `${g.racha?.dias || 0} día${g.racha?.dias === 1 ? '' : 's'}`, `objetivo diario: ${g.hoy?.objetivo || 2} sesiones`], ['Sesiones', nl(g.totales?.sesiones ?? tot), 'completadas'], ['Logros', `${(g.logros || []).filter(x => x.obtenido).length} de ${(g.logros || []).length}`, '']]
+    const kp = g ? [['XP', nl(g.xp), `nivel ${g.nivel}`, 1], ['Racha', `${g.racha?.dias || 0} día${g.racha?.dias === 1 ? '' : 's'}`, `objetivo diario: ${g.hoy?.objetivo || 2} sesi${(g.hoy?.objetivo || 2) === 1 ? 'ón' : 'ones'}`], ['Sesiones', nl(g.totales?.sesiones ?? tot), 'completadas'], ['Logros', `${(g.logros || []).filter(x => x.obtenido).length} de ${(g.logros || []).length}`, '']]
       : [['Sesiones', nl(tot), 'completadas', 1], ['Cursos', nl(ini.adquiridos.length), 'adquiridos'], ['Certificados', nl(ini.certificados.length), ''], ['Premium', ini.premium?.academy ? 'Sí' : 'No', ini.premium?.academy ? `hasta ${fecha(ini.premium.academyHasta)}` : 'Academy en Premium']];
     const sigue = ini.continuar.filter(x => x.sesion);
     m.innerHTML = `${h1v3('Tu', 'progreso.')}${pestanas3('mio')}

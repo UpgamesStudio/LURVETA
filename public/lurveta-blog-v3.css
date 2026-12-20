@@ -43,8 +43,9 @@ body[data-lv-page="blogs"] .chip.verde { color: #F2A65A; background: rgba(242,16
 #app .v3p > .nav .globo { position: static; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #F2A65A; color: #0B0A0C; font-size: 10px; font-style: normal; font-weight: 700; display: inline-grid; place-items: center; }
 #app .v3p > .nav .globo[hidden] { display: none; }
 #app .v3p > .vista { padding: 0 !important; margin: 0 !important; max-width: none !important; }
-#app .v3p > .vista > h1:not(.v3p-sr) { margin: 30px 0 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.05; color: #F4F1EC; }
-#app .v3p > .vista > .sub { margin: 6px 0 14px; font-size: 13.5px; line-height: 1.5; color: #A39C93; }
+/* El titular de cada sección ya está arriba (como en el diseño): el <h1> de la vista queda solo para lectores de pantalla */
+#app .v3p > .vista > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+#app .v3p > .vista > .sub { margin: 18px 0 14px; font-size: 13.5px; line-height: 1.5; color: #A39C93; }
 #app .v3p .v3p-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 #app .v3p .v3p-b { margin-top: 18px; animation: v3prise .8s cubic-bezier(.16,.84,.24,1) .14s both; }
 
@@ -55,7 +56,7 @@ body[data-lv-page="blogs"] .chip.verde { color: #F2A65A; background: rgba(242,16
 #app .v3p .v3p-fila:focus-visible { outline: 2px solid #F2A65A; outline-offset: 2px; }
 #app .v3p .v3p-ic { flex: none; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.05); color: #F4F1EC; }
 #app .v3p .v3p-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-#app .v3p .v3p-tx b { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .v3p .v3p-tx b { font-size: 15px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
 #app .v3p .v3p-tx small { font-size: 12px; line-height: 1.35; color: #8E8880; }
 #app .v3p .v3p-badge { flex: none; padding: 4px 8px; border-radius: 999px; background: rgba(242,166,90,.14); color: #F2A65A; font-size: 9.5px; font-style: normal; font-weight: 700; letter-spacing: .08em; }
 #app .v3p .v3p-badge[hidden], #app .v3p .v3p-badge:empty { display: none; }
@@ -70,3 +71,35 @@ body[data-lv-page="blogs"] .chip.verde { color: #F2A65A; background: rgba(242,16
 @keyframes v3pshine { 0%, 40% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
 @media (prefers-reduced-motion: reduce) { #app .v3p *, #app .v3p .v3p-pri { animation: none !important; } }
 @media (min-width: 900px) { #app .panel.v3p { max-width: 720px; } }
+
+/* Crear sitio («crear-blog» del diseño) */
+#app .v3p .v3p-esp { flex: 0 0 44px; }
+#app .v3p .asistente { display: block; padding: 0; margin: 0; background: none !important; border: 0 !important; box-shadow: none !important; max-width: none; }
+#app .v3p .v3p-campos { display: flex; flex-direction: column; gap: 14px; }
+#app .v3p .v3p-f { display: flex; flex-direction: column; gap: 7px; }
+#app .v3p .v3p-f > span { font-size: 12.5px; font-weight: 500; color: #C9C2B8; }
+#app .v3p .v3p-f .inp { height: 52px; padding: 0 16px; font-size: 15.5px; }
+#app .v3p .v3p-f select.inp { -webkit-appearance: none; appearance: none; }
+#app .v3p .v3p-f small { font-size: 12px; line-height: 1.4; color: #8E8880; }
+#app .v3p .v3p-f small.ok { color: #9BD7A6; } #app .v3p .v3p-f small.mal { color: #F09A86; }
+#app .v3p .prefijo { display: flex; align-items: center; height: 52px; border-radius: 16px; background: #111015; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); overflow: hidden; }
+#app .v3p .prefijo:focus-within { box-shadow: inset 0 0 0 1.5px #F2A65A; }
+#app .v3p .prefijo b { padding-left: 16px; font-weight: 400; font-size: 15.5px; color: #8E8880; white-space: nowrap; }
+#app .v3p .prefijo .inp { flex: 1; min-width: 0; padding-left: 0; background: none !important; box-shadow: none !important; }
+#app .v3p .v3p-sec { margin-top: 30px; font-family: 'Instrument Serif', Georgia, serif; font-size: 26px; line-height: 1.05; color: #F4F1EC; }
+#app .v3p .v3p-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#app .v3p .v3p-opt { position: relative; display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 58px; padding: 14px; border: 0; border-radius: 18px; text-align: left; color: #F4F1EC;
+  background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); transition: background .3s ease, box-shadow .3s ease; cursor: pointer; }
+#app .v3p .v3p-opt[aria-pressed="true"] { background: rgba(242,166,90,.08); box-shadow: inset 0 0 0 1.5px #F2A65A; }
+#app .v3p .v3p-opt > i { flex: none; margin-top: 2px; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3); }
+#app .v3p .v3p-opt[aria-pressed="true"] > i { background: #F2A65A; box-shadow: none; }
+#app .v3p .v3p-opt > span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+#app .v3p .v3p-opt b { font-size: 15px; font-weight: 600; line-height: 1.25; }
+#app .v3p .v3p-opt em { padding: 3px 7px; border-radius: 999px; background: #F2A65A; color: #0B0A0C; font-size: 8.5px; font-style: normal; font-weight: 700; letter-spacing: .08em; }
+#app .v3p .v3p-check { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 6px 0; color: #D9D3CA; font-size: 13.5px; line-height: 1.5; cursor: pointer; }
+#app .v3p .v3p-check input { position: absolute; opacity: 0; width: 22px; height: 22px; margin: 0; }
+#app .v3p .v3p-check > i { flex: none; margin-top: 1px; width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; color: #0B0A0C; font-size: 13px; font-style: normal; font-weight: 700; }
+#app .v3p .v3p-check input:checked + i { background: #F2A65A; box-shadow: none; }
+#app .v3p .v3p-check input:checked + i::before { content: '✓'; }
+#app .v3p .v3p-check input:focus-visible + i { outline: 2px solid #F2A65A; outline-offset: 2px; }
+#app .v3p .v3p-check a { color: #F4F1EC; }

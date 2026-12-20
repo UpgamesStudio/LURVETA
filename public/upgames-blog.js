@@ -136,19 +136,27 @@ function opcionesProposito(valor = '') {
 
 function asistente(puedeVolver) {
   let tema = S.temas[0]?.id || 'neon', tDir, dirTocada = false;
-  app.innerHTML = `<div class="portal">${LOGO}
-    <form class="asistente glass" autocomplete="off">
-      <h2>Crea tu sitio</h2><p>Elige una dirección y empieza a construir.</p>
-      <label class="campo"><span>Nombre del sitio</span><input class="inp" name="titulo" maxlength="140" placeholder="Ej.: Cuaderno de Lucía" required></label>
-      <label class="campo"><span>Dirección</span><div class="prefijo"><b>…/b/</b><input class="inp" name="direccion" maxlength="30" placeholder="mi-blog" required autocapitalize="off" spellcheck="false"></div><small id="dir-nota">Letras, números y guiones. Entre 3 y 30 caracteres.</small></label>
-      <label class="campo"><span>De qué trata (opcional)</span><input class="inp" name="descripcion" maxlength="300" placeholder="Una frase que lo describa"></label>
-      <label class="campo"><span>Propósito (opcional)</span><select class="inp" name="proposito">${opcionesProposito()}</select></label>
-      <label class="campo"><span>Cómo empezar</span><select class="inp" name="inicio"><option value="panel">Crear el sitio ahora</option><option value="plantilla">Elegir una plantilla</option><option value="blanco">Crear una página en blanco</option><option value="nexus">Pedir una propuesta a Nexa</option></select></label>
-      <div class="campo"><span>Elige un tema</span>${tarjetasTema(tema)}</div>
-      <label class="acepto"><input type="checkbox" name="acepto" required><span>Soy el único responsable de todo lo que publique en mi blog (textos, imágenes, enlaces, descargas, dominio y comentarios que mantenga). Lurveta solo presta la herramienta. Acepto los <a href="./terminos_condiciones.html#blogs" target="_blank" rel="noopener">Términos de Lurveta Blogs</a> y la <a href="./politica-privacidad.html#blogs-datos" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
-      <button class="btn pri ancho" type="submit">${ico('sparkles-outline')} Crear mi sitio</button>
-      ${puedeVolver ? '<button class="btn ancho" type="button" data-volver>Cancelar</button>' : ''}
+  const INICIOS = [['panel', 'Crear el sitio ahora'], ['plantilla', 'Elegir una plantilla'], ['blanco', 'Página en blanco'], ['nexus', '✦ Pedir una propuesta a Nexa']];
+  const opt = (attrs, t, on, tag = '') => `<button type="button" class="v3p-opt" ${attrs} aria-pressed="${on}"><i aria-hidden="true"></i><span><b>${h(t)}</b>${tag ? `<em>${h(tag)}</em>` : ''}</span></button>`;
+  app.innerHTML = `<div class="panel v3p v3p-crear">
+    <header class="barra"><a class="ico v3p-volver" href="./biblioteca.html?v3=mis-blogs" ${puedeVolver ? 'data-volver' : ''} aria-label="Volver">${svg3(V3P.back, 20)}</a><span class="v3p-k">CREAR SITIO</span><span class="v3p-esp" aria-hidden="true"></span></header>
+    <div class="v3p-h1" role="heading" aria-level="1">Tu sitio, <em>hecho en Lurveta.</em></div>
+    <form class="asistente" autocomplete="off">
+      <div class="v3p-campos v3p-b">
+        <label class="v3p-f"><span>Nombre</span><input class="inp" name="titulo" maxlength="140" placeholder="Estudio Kael" required></label>
+        <label class="v3p-f"><span>Dirección</span><div class="prefijo"><b>lurveta.com/b/</b><input class="inp" name="direccion" maxlength="30" placeholder="estudiokael" required autocapitalize="off" spellcheck="false"></div><small id="dir-nota">3 a 30 caracteres: letras, números y guiones.</small></label>
+        <label class="v3p-f"><span>De qué trata</span><input class="inp" name="descripcion" maxlength="300" placeholder="Juegos de acción hechos en Bogotá"></label>
+        <label class="v3p-f"><span>Propósito (opcional)</span><select class="inp" name="proposito">${opcionesProposito()}</select></label>
+      </div>
+      <div class="v3p-sec v3p-b">Cómo empezar</div>
+      <input type="hidden" name="inicio" value="panel">
+      <div class="v3p-opts v3p-b" id="v3p-inicio">${INICIOS.map(([k, t], i) => opt(`data-inicio="${k}"`, t, i === 0)).join('')}</div>
+      <div class="v3p-sec v3p-b">Elige un tema</div>
+      <div class="v3p-opts v3p-b">${S.temas.map(t => opt(`data-tema="${h(t.id)}" class="tema"`, t.nombre, t.id === tema, t.premium ? 'PREMIUM' : '').replace('class="v3p-opt" data-tema', `class="v3p-opt tema${t.id === tema ? ' on' : ''}" data-tema`).replace(' class="tema"', '')).join('')}</div>
+      <label class="acepto v3p-check v3p-b"><input type="checkbox" name="acepto" required><i aria-hidden="true"></i><span>Soy responsable de lo que publique en mi sitio. Lurveta solo presta la herramienta. Acepto los <a href="./terminos_condiciones.html#blogs" target="_blank" rel="noopener">Términos de Lurveta Blogs</a> y la <a href="./politica-privacidad.html#blogs-datos" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
+      <div class="v3p-b"><button class="v3p-pri" type="submit">Crear mi sitio</button></div>
     </form></div>`;
+  $('#v3p-inicio').onclick = e => { const b = e.target.closest('[data-inicio]'); if (!b) return; $('[name=inicio]', app).value = b.dataset.inicio; $('#v3p-inicio').querySelectorAll('[data-inicio]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); };
   const f = $('form', app), nota = $('#dir-nota');
   const limpiar = v => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 30);
   const comprobar = () => {
@@ -161,8 +169,8 @@ function asistente(puedeVolver) {
   };
   f.titulo.oninput = () => { if (!dirTocada) { f.direccion.value = limpiar(f.titulo.value).replace(/-+$/, ''); comprobar(); } };
   f.direccion.oninput = () => { dirTocada = true; f.direccion.value = limpiar(f.direccion.value); comprobar(); };
-  f.onclick = e => { const b = e.target.closest('[data-tema]'); if (b && S.temas.find(x => x.id === b.dataset.tema)?.premium && !S.premium) return toast('Ese tema es exclusivo de Premium.', true); if (b) { tema = b.dataset.tema; f.querySelectorAll('.tema').forEach(x => x.classList.toggle('on', x === b)); } };
-  if (puedeVolver) $('[data-volver]', f).onclick = () => panel();
+  f.onclick = e => { const b = e.target.closest('[data-tema]'); if (b && S.temas.find(x => x.id === b.dataset.tema)?.premium && !S.premium) return toast('Ese tema es exclusivo de Premium.', true); if (b) { tema = b.dataset.tema; f.querySelectorAll('.tema').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); } };
+  if (puedeVolver) $('[data-volver]', app).onclick = e => { e.preventDefault(); panel(); };
   f.onsubmit = e => {
     e.preventDefault();
     ocupado($('[type=submit]', f), async () => {
@@ -214,22 +222,24 @@ function partirTitulo(t) {
   return [pri, ult.replace(/[.!?…]+$/, '') + '.'];
 }
 
+// Cabecera de cada sección como las páginas del diseño (blog-estadisticas, blog-tema…); Entradas muestra el nombre del sitio
+const CAB3 = { paginas: ['PÁGINAS', 'Tus', 'páginas.'], notas: ['NOTAS', 'Tus', 'notas.'], mensajes: ['MENSAJES', 'Mensajes y', 'pedidos.'], estadisticas: ['ESTADÍSTICAS', 'Tu', 'audiencia.'],
+  ingresos: ['INGRESOS', 'Lo que', 'ganas.'], tema: ['TEMA', 'Tu', 'marca.'], ajustes: ['AJUSTES', 'Tu', 'sitio.'] };
 function panel() {
-  const b = S.blog, [t1, t2] = partirTitulo(b.titulo), host = String(b.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const b = S.blog, cab = CAB3[S.vista], [t1, t2] = cab ? [cab[1], cab[2]] : partirTitulo(b.titulo);
   app.innerHTML = `<div class="panel v3p">
     <header class="barra">
-      <a class="ico v3p-volver" href="./biblioteca.html?v3=mis-blogs" aria-label="Volver a Mis blogs">${svg3(V3P.back, 20)}</a>
-      <span class="v3p-k">POST STUDIO</span>
+      <a class="ico v3p-volver" href="./biblioteca.html?v3=mis-blogs" aria-label="${cab ? 'Volver a las entradas' : 'Volver a Mis blogs'}">${svg3(V3P.back, 20)}</a>
+      <span class="v3p-k">${cab ? cab[0] : 'POST STUDIO'}</span>
     </header>
     <div class="v3p-cab">
       <div class="v3p-h1" role="heading" aria-level="1">${t1 ? `${h(t1)} ` : ''}<em>${h(t2)}</em></div>
-      <p class="v3p-lead"><a href="${h(b.url)}" target="_blank" rel="noopener">${h(host)}</a>${S.blogs.length > 1 || S.blogs.length < S.maximo ? ` · <button type="button" class="v3p-cambiar" id="cambiar">${S.blogs.length > 1 ? 'Cambiar de sitio' : 'Crear otro sitio'}</button>` : ''}</p>
     </div>
     <nav class="nav" aria-label="Secciones">${SECCIONES.map(([id, i, n]) => `<button data-v="${id}" class="${S.vista === id ? 'on' : ''}" aria-pressed="${S.vista === id}"><span>${n}</span>${id === 'mensajes' ? '<em class="globo" id="globo" hidden></em>' : ''}</button>`).join('')}</nav>
     <main class="vista" id="vista"><div class="cargando"><span class="giro"></span></div></main>
   </div>`;
   $('.nav', app).onclick = e => { const x = e.target.closest('[data-v]'); if (x) { S.vista = x.dataset.v; panel(); } };
-  $('#cambiar')?.addEventListener('click', menuBlogs);
+  if (cab) $('.v3p-volver', app).onclick = e => { e.preventDefault(); S.vista = 'entradas'; panel(); };
   api(`/blogs/${b.id}/mensajes`).then(r => { S.sinLeer = r.sinLeer || 0; pintarGlobo(r.sinLeer); const f = $('[data-ir="mensajes"] small'); if (f) f.textContent = S.sinLeer ? `${S.sinLeer} sin leer` : 'Contactos y pedidos de tu sitio'; const bd = $('[data-ir="mensajes"] .v3p-badge'); if (bd) { bd.textContent = S.sinLeer || ''; bd.hidden = !S.sinLeer; } }).catch(() => {});
   ({ entradas: () => vistaLista('entrada'), paginas: () => vistaLista('pagina'), notas: vistaNotas, mensajes: vistaMensajes, estadisticas: vistaEstadisticas, ingresos: vistaIngresos, tema: vistaTema, ajustes: vistaAjustes })[S.vista]();
 }
@@ -263,6 +273,7 @@ async function vistaLista(tipo) {
       ${fila3({ attrs: 'data-ir="tema"', path: V3P.star, label: 'Tema y marca', sub: 'Colores, letras y diseño' })}
       ${fila3({ attrs: 'data-ir="ajustes"', path: V3P.link, label: 'Dominio propio', sub: S.blog.dominio?.nombre || S.blog.dominio || 'Conecta tu propio dominio' })}
       ${fila3({ attrs: 'data-ir="mensajes"', path: V3P.mail, label: 'Mensajes y pedidos', sub: S.sinLeer ? `${S.sinLeer} sin leer` : 'Contactos y pedidos de tu sitio', badge: S.sinLeer ? String(S.sinLeer) : '' })}
+      ${fila3({ attrs: `data-ver="${h(S.blog.url)}"`, path: V3P.site, label: 'Ver tu sitio', sub: String(S.blog.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '') })}
     </nav>`;
   v.innerHTML = `<h1 class="v3p-sr">${esPag ? 'Páginas' : 'Entradas'}</h1>${aviso}
     ${lista.length ? `<div class="lista v3p-filas v3p-b">${lista.map(e => {
@@ -273,6 +284,7 @@ async function vistaLista(tipo) {
     : `<div class="vacio v3p-b"><b>${esPag ? 'Aún no tienes páginas' : 'Escribe tu primera entrada'}</b>${esPag ? 'Crea la portada o cualquier página de tu sitio.' : 'Cuenta algo de tu proyecto: novedades, guías o detrás de cámaras.'}</div>`}
     <div class="v3p-b"><button class="v3p-pri fab" id="nueva" type="button">${esPag ? 'Nueva página' : 'Nueva entrada'}</button></div>
     ${accesos}`;
+  v.querySelectorAll('[data-ver]').forEach(x => { x.onclick = () => window.open(x.dataset.ver, '_blank', 'noopener'); x.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); x.click(); } }; });
   v.querySelectorAll('[data-ir]').forEach(x => { x.onclick = () => { S.vista = x.dataset.ir; panel(); }; x.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); x.click(); } }; });
   $('#nueva', v).onclick = () => editor(tipo);
   v.onclick = e => {
