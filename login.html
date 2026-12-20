@@ -67,7 +67,7 @@
     <meta name="theme-color" content="#0C0D10">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./public/lurveta-login.css?v=2">
+    <link rel="stylesheet" href="./public/lurveta-login.css?v=3">
 <link rel="manifest" href="./public/manifest.json?v=3">
 <script src="./public/upgames-pwa.js?v=20261120a" defer></script>
 <link rel="apple-touch-icon" href="./public/icons/apple-touch-icon.png?v=2">
@@ -83,108 +83,118 @@
 </head>
 <body data-lv-page="login">
 
-    <!-- Mosaico decorativo: prioridad baja (primero el formulario); las columnas 4-6 solo se ven desde 720 px y en móvil no se descargan -->
-    <div class="lg-mosaico" aria-hidden="true">
-        <div class="lg-col"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115103/images_m69qqr.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793116226/images_aomyis.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793116227/images_ssnoss.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115110/9842eec3b6622968cd5857cd30cf26cd39925e69_ps4xsl.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low"></div>
-        <div class="lg-col"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115110/9842eec3b6622968cd5857cd30cf26cd39925e69_ps4xsl.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1794509814/image_3_xhxush.png" alt="" width="240" height="320" decoding="async" fetchpriority="low"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793116240/images_zkpcqq.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115097/deadpool-file-512091e4.jpeg_lolydx.webp" alt="" width="240" height="320" decoding="async" fetchpriority="low"></div>
-        <div class="lg-col"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115097/deadpool-file-512091e4.jpeg_lolydx.webp" alt="" width="240" height="320" decoding="async" fetchpriority="low"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115112/header_p9atjy.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793734825/images_wmc0vd.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793715625/images_zhz67o.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low"></div>
-        <div class="lg-col"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793715625/images_zhz67o.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115103/images_m69qqr.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793116226/images_aomyis.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793116227/images_ssnoss.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"></div>
-        <div class="lg-col"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793116227/images_ssnoss.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115110/9842eec3b6622968cd5857cd30cf26cd39925e69_ps4xsl.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1794509814/image_3_xhxush.png" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793116240/images_zkpcqq.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"></div>
-        <div class="lg-col"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793116240/images_zkpcqq.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115097/deadpool-file-512091e4.jpeg_lolydx.webp" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793115112/header_p9atjy.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"><img src="https://res.cloudinary.com/dd4w2plxn/image/upload/c_fill,g_auto,w_240,h_320,q_auto,f_auto/v1793734825/images_wmc0vd.jpg" alt="" width="240" height="320" decoding="async" fetchpriority="low" loading="lazy"></div>
-    </div>
-    <div class="lg-velo" aria-hidden="true"></div>
+    <div class="av3-halo" aria-hidden="true"></div>
 
-    <main class="lg-escena">
-      <a class="lg-logo" href="./" aria-label="Lurveta, ir a la portada"><span>LUR</span>VETA</a>
+    <main class="lg-escena av3" id="av3-main">
+      <div class="av3-cab">
+        <a class="av3-volver" id="av3-volver" href="./" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+        <span class="av3-k" id="av3-k">ENTRAR</span>
+        <span class="av3-esp" aria-hidden="true"></span>
+      </div>
       <div id="login-container">
         <header>
-          <h1 id="form-title">Juegos, mods y apps
-de gente como tú.</h1>
-          <p id="form-subtitle">Entra o crea tu cuenta en un minuto.</p>
+          <h1 id="form-title" class="av3-rise">Qué bueno <em>verte.</em></h1>
+          <p id="form-subtitle" class="av3-rise">Juegos, mods y apps de gente como tú.</p>
         </header>
 
         <div id="form-content">
-          <div class="lg-card">
-            <label class="lg-campo" for="user">
-              <span class="lg-etq" id="user-label">Usuario o email</span>
-              <input id="user" type="text" placeholder="tu_usuario" autocomplete="username" minlength="3" autocapitalize="off" spellcheck="false">
+          <div class="av3-b av3-campos">
+            <div class="av3-f">
+              <label class="lg-etq" id="user-label" for="user">Usuario o email</label>
+              <div class="lg-campo"><input id="user" type="text" placeholder="tu_usuario" autocomplete="username" minlength="3" autocapitalize="off" spellcheck="false"></div>
               <div class="field-hint hidden" id="user-hint" aria-live="polite"></div>
-            </label>
-            <label class="lg-campo hidden" id="email-group" for="email">
-              <span class="lg-etq">Correo electrónico</span>
-              <input id="email" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+            </div>
+            <div class="av3-f hidden" id="email-group">
+              <label class="lg-etq" for="email">Correo electrónico</label>
+              <div class="lg-campo"><input id="email" type="email" placeholder="tu@correo.com" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
               <div class="field-hint" id="email-hint" aria-live="polite"></div>
-            </label>
-            <label class="lg-campo" for="pass">
-              <span class="lg-etq">Contraseña<span id="forgot-link-wrap"><a href="#" id="forgot-link">¿Olvidaste?</a></span></span>
-              <input id="pass" type="password" placeholder="••••••••" autocomplete="current-password" minlength="6">
-            </label>
-            <button id="btnAction" class="lg-pri" type="button">Entrar</button>
+            </div>
+            <div class="av3-f">
+              <label class="lg-etq" for="pass">Contraseña</label>
+              <div class="lg-campo"><input id="pass" type="password" placeholder="••••••••" autocomplete="current-password" minlength="6"></div>
+              <span class="av3-hint" id="forgot-link-wrap"><a href="#" id="forgot-link">¿Olvidaste tu contraseña?</a></span>
+            </div>
           </div>
-          <div class="toggle-container">
-            <a href="#" id="toggle-mode" class="lg-sec">Crear cuenta</a>
-            <a href="./" id="explorar-link" class="lg-sec">Explorar sin cuenta</a>
+          <div class="av3-b av3-btns">
+            <button id="btnAction" class="lg-pri av3-pri" type="button">Entrar</button>
+            <a href="#" id="toggle-mode" class="lg-sec av3-sec hidden" role="button">Ya tengo cuenta</a>
+            <a href="#" id="forgot-sec" class="av3-sec" role="button">¿Olvidaste tu contraseña?</a>
           </div>
-          <p class="lg-legal hidden" id="lg-legal">Al crear tu cuenta aceptas los <a href="./public/terminos_condiciones.html">Términos</a> y la <a href="./public/politica-privacidad.html">Política de privacidad</a>.</p>
+          <nav class="av3-b av3-filas" id="av3-filas" aria-label="Otras opciones">
+            <a href="#" id="av3-crear" class="av3-fila"><span class="av3-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11.5a3.8 3.8 0 100-7.6 3.8 3.8 0 000 7.6zM4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3"></path></svg></span><span class="av3-tx"><b>Crear cuenta</b><small>Gratis y en un minuto</small></span><span class="av3-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a>
+            <a href="./" id="explorar-link" class="av3-fila"><span class="av3-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 104.1 11.5L20 21M10.5 4a6.5 6.5 0 010 13"></path></svg></span><span class="av3-tx"><b>Explorar sin cuenta</b><small>Mira y descarga sin registrarte</small></span><span class="av3-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a>
+          </nav>
+          <div class="av3-b"><div class="av3-nota" id="lg-legal-login"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6962" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0"></path></svg><span>Al entrar aceptas los <a href="./public/terminos_condiciones.html">Términos</a> y la <a href="./public/politica-privacidad.html">Política de privacidad</a> de Lurveta.</span></div><div class="av3-nota hidden" id="lg-legal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6962" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0"></path></svg><span>Al crear tu cuenta aceptas los <a href="./public/terminos_condiciones.html">Términos</a> y la <a href="./public/politica-privacidad.html">Política de privacidad</a>. Debes tener 18 años o más.</span></div></div>
         </div>
 
         <!-- Olvidé mi contraseña: correo → código de 6 dígitos → nueva contraseña -->
         <div id="forgot-panel" style="display:none">
-          <div class="lg-card">
-            <p class="lg-panel-tit">Recupera tu cuenta</p>
-            <label class="lg-campo" for="forgot-email">
-              <span class="lg-etq">Tu email registrado</span>
-              <input id="forgot-email" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email">
-            </label>
-            <button id="forgot-btn" class="lg-pri" type="button">Enviarme un código</button>
-            <div id="forgot-code-step" style="display:none">
-              <label class="lg-campo" for="forgot-code">
-                <span class="lg-etq">Código de 6 dígitos</span>
-                <input id="forgot-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)">
-              </label>
-              <button id="forgot-code-btn" class="lg-pri" type="button" style="width:100%;margin-top:10px">Verificar código</button>
-              <p class="lg-nota" style="margin-top:10px">Revisa tu bandeja y la carpeta de spam. ¿No llegó? <a href="#" id="forgot-resend">Enviar otro</a></p>
+          <div id="forgot-email-step">
+            <div class="av3-b"><div class="av3-pasos" aria-hidden="true"><div class="on cur"><span></span><b>1 · Correo</b></div><div class=""><span></span><b>2 · Código</b></div><div class=""><span></span><b>3 · Nueva</b></div></div></div>
+            <div class="av3-b av3-campos">
+              <div class="av3-f">
+                <label class="lg-etq" for="forgot-email">Correo de tu cuenta</label>
+                <div class="lg-campo"><input id="forgot-email" type="email" placeholder="tu@correo.com" autocomplete="email"></div>
+              </div>
+            </div>
+            <div class="av3-b av3-btns">
+              <button id="forgot-btn" class="lg-pri av3-pri" type="button">Enviarme un código</button>
+              <a href="#" id="back-to-login" class="av3-sec" role="button">Volver a entrar</a>
             </div>
           </div>
-          <a href="#" id="back-to-login" class="lg-volver">← Volver a entrar</a>
+          <div id="forgot-code-step" style="display:none">
+            <div class="av3-b"><div class="av3-pasos" aria-hidden="true"><div class="on"><span></span><b>1 · Correo</b></div><div class="on cur"><span></span><b>2 · Código</b></div><div class=""><span></span><b>3 · Nueva</b></div></div></div>
+            <div class="av3-b av3-campos">
+              <div class="av3-f">
+                <label class="lg-etq" for="forgot-code">Código de 6 dígitos</label>
+                <div class="lg-campo"><input id="forgot-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••• •••" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"></div>
+              </div>
+            </div>
+            <div class="av3-b av3-btns">
+              <button id="forgot-code-btn" class="lg-pri av3-pri" type="button">Verificar código</button>
+              <a href="#" id="forgot-resend" class="av3-sec" role="button">Enviar otro</a>
+            </div>
+          </div>
         </div>
 
         <!-- Segundo paso: cuentas con verificación en dos pasos (2FA) -->
         <div id="tfa-panel" style="display:none">
-          <div class="lg-card">
-            <p class="lg-panel-tit">Verificación en dos pasos</p>
-            <label class="lg-campo" for="tfa-code">
-              <span class="lg-etq">Código de tu app de autenticación</span>
-              <input id="tfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••" autocapitalize="characters" spellcheck="false" aria-describedby="tfa-nota">
-            </label>
-            <button id="tfa-btn" class="lg-pri" type="button">Verificar y entrar</button>
-            <p class="lg-nota" id="tfa-nota">Escribe los 6 dígitos que muestra tu app (cambian cada 30 s). ¿Sin el móvil? Usa uno de tus códigos de respaldo de 8 caracteres.</p>
+          <div class="av3-b av3-campos">
+            <div class="av3-f">
+              <label class="lg-etq" for="tfa-code">Código</label>
+              <div class="lg-campo"><input id="tfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123 456" autocapitalize="characters" spellcheck="false"></div>
+            </div>
           </div>
-          <a href="#" id="tfa-cancel" class="lg-volver">← Cancelar y volver</a>
+          <div class="av3-b av3-btns">
+            <button id="tfa-btn" class="lg-pri av3-pri" type="button">Verificar y entrar</button>
+            <a href="#" id="tfa-cancel" class="av3-sec" role="button">Cancelar y volver</a>
+          </div>
+          <div class="av3-b"><div class="av3-nota" id="tfa-nota"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6962" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0"></path></svg><span>Si fallas varias veces, espera unos minutos antes de intentarlo de nuevo.</span></div></div>
         </div>
 
         <!-- Nueva contraseña (desde el enlace del correo o el código) -->
         <div id="reset-panel" style="display:none">
-          <div class="lg-card">
-            <label class="lg-campo" for="new-pass">
-              <span class="lg-etq">Nueva contraseña</span>
-              <input id="new-pass" type="password" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="new-password">
-            </label>
-            <label class="lg-campo" for="new-pass2">
-              <span class="lg-etq">Confirmar contraseña</span>
-              <input id="new-pass2" type="password" placeholder="Repite la contraseña" minlength="6" autocomplete="new-password">
-            </label>
-            <button id="reset-btn" class="lg-pri" type="button">Actualizar contraseña</button>
+          <div class="av3-b"><div class="av3-pasos" aria-hidden="true"><div class="on"><span></span><b>1 · Correo</b></div><div class="on"><span></span><b>2 · Código</b></div><div class="on cur"><span></span><b>3 · Nueva</b></div></div></div>
+          <div class="av3-b av3-campos">
+            <div class="av3-f">
+              <label class="lg-etq" for="new-pass">Nueva contraseña</label>
+              <div class="lg-campo"><input id="new-pass" type="password" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="new-password"></div>
+            </div>
+            <div class="av3-f">
+              <label class="lg-etq" for="new-pass2">Confirmar</label>
+              <div class="lg-campo"><input id="new-pass2" type="password" placeholder="Repite la contraseña" minlength="6" autocomplete="new-password"></div>
+            </div>
+          </div>
+          <div class="av3-b av3-btns">
+            <button id="reset-btn" class="lg-pri av3-pri" type="button">Actualizar contraseña</button>
           </div>
         </div>
 
         <p id="msg" role="status" aria-live="polite"></p>
       </div>
 
-      <!-- Botón de ayuda: repite el recorrido -->
-      <button id="tut-trigger" type="button" title="Ver tutorial" aria-label="Ver tutorial">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg>
-      </button>
+      <!-- Tutorial: el diseño v3 no lo muestra; el botón sigue para quien lo abra desde el teclado -->
+      <button id="tut-trigger" type="button" title="Ver tutorial" aria-label="Ver tutorial" hidden></button>
     </main>
 
     <!-- 🎓 TUTORIAL OVERLAY -->
@@ -213,7 +223,27 @@ de gente como tú.</h1>
         const API_URL = window.UG_CONFIG?.API_URL ?? "https://api.lurveta.com";
         const REDIRECT_URL = window.UG_VOLVER || "./";
         let isLoginMode = true;
-        const TITULO_LOGIN = "Juegos, mods y apps\nde gente como tú.", SUB_LOGIN = "Entra o crea tu cuenta en un minuto.";
+        // Pantallas del diseño v3: etiqueta de arriba, titular (con la parte en ámbar) y entradilla
+        const PANT = {
+            login: ['ENTRAR', 'Qué bueno', 'verte.', 'Juegos, mods y apps de gente como tú.'],
+            registro: ['CREAR CUENTA', 'Tu cuenta en', 'un minuto.', 'Publica, comenta, sigue a creadores y gana con tus aportes.'],
+            recuperar: ['RECUPERAR', 'Recupera', 'tu cuenta.', ''],
+            codigo: ['RECUPERAR', 'Revisa tu', 'correo.', 'Te enviamos un código de 6 dígitos. Mira también la carpeta de spam.'],
+            nueva: ['RECUPERAR', 'Nueva', 'contraseña.', ''],
+            tfa: ['VERIFICACIÓN', 'Verificación en', 'dos pasos.', 'Escribe el código de tu app de autenticación o uno de tus códigos de respaldo de 8 caracteres.']
+        };
+        let pantallaActual = 'login';
+        function pantalla(n) {
+            const [k, h, em, l] = PANT[n], t = document.getElementById('form-title'), sub = document.getElementById('form-subtitle');
+            pantallaActual = n;
+            document.getElementById('av3-k').textContent = k;
+            t.textContent = h + ' '; const e = document.createElement('em'); e.textContent = em; t.appendChild(e);
+            sub.textContent = l; sub.hidden = !l;
+            // Cada pantalla entra con la misma animación del diseño
+            document.querySelectorAll('#login-container header > *, #login-container .av3-b').forEach(x => { x.classList.remove('av3-rise'); void x.offsetWidth; x.classList.add('av3-rise'); });
+            try { window.scrollTo(0, 0); } catch (_) {}
+        }
+        const USER_PISTA = '3 a 20 caracteres: letras, números y _';
 
         // Cache de selectores
         const els = {
@@ -236,6 +266,7 @@ de gente como tú.</h1>
         const disp = { usuario: null };
         let dispTimer;
         function setHint(el, input, text, state) {
+            if (el === els.userHint && !isLoginMode) text = !text ? USER_PISTA : state === 'ok' ? `${text} · ${USER_PISTA}` : text;
             el.textContent = text || '';
             el.className = 'field-hint' + (state ? ' ' + state : '') + (el === els.userHint && isLoginMode ? ' hidden' : '');
             input.classList.toggle('bad', state === 'bad');
@@ -312,13 +343,18 @@ de gente como tú.</h1>
                 _mainForm.style.display = 'none';
                 _forgotLinkWrap.style.display = 'none';
                 _forgotPanel.style.display = 'block';
+                document.getElementById('forgot-email-step').style.display = 'block';
+                document.getElementById('forgot-code-step').style.display = 'none';
+                pantalla('recuperar');
                 els.msg.innerText = '';
             };
+            document.getElementById('forgot-sec').onclick = e => forgotLink.onclick(e);
             if (backToLogin) backToLogin.onclick = (e) => {
                 e.preventDefault();
                 _mainForm.style.display = 'block';
-                _forgotLinkWrap.style.display = 'block';
+                _forgotLinkWrap.style.display = '';
                 _forgotPanel.style.display = 'none';
+                pantalla(isLoginMode ? 'login' : 'registro');
                 els.msg.innerText = '';
             };
             const codeStep = document.getElementById('forgot-code-step'), codeIn = document.getElementById('forgot-code'), codeBtn = document.getElementById('forgot-code-btn');
@@ -334,15 +370,15 @@ de gente como tú.</h1>
                         body: JSON.stringify({ email })
                     });
                     showMsg('📧 Si el email está registrado, te llegó un código de 6 dígitos (y un enlace). Escríbelo aquí.', '#5BF0A8');
-                    codeStep.style.display = 'block'; forgotBtn.style.display = 'none'; setTimeout(() => codeIn.focus(), 100);
+                    codeStep.style.display = 'block'; document.getElementById('forgot-email-step').style.display = 'none'; pantalla('codigo'); setTimeout(() => codeIn.focus(), 100);
                     // Solo se puede pedir otro código cada 2 minutos (el servidor ignora los anteriores)
                     const rs = document.getElementById('forgot-resend'); let seg = 120; clearInterval(rs._t);
-                    const tick = () => { if (seg <= 0) { clearInterval(rs._t); rs.textContent = 'Enviar otro'; rs.style.pointerEvents = ''; rs.style.opacity = ''; return; } rs.textContent = `Enviar otro en ${seg--} s`; rs.style.pointerEvents = 'none'; rs.style.opacity = '.6'; };
+                    const tick = () => { if (seg <= 0) { clearInterval(rs._t); rs.textContent = 'Enviar otro'; rs.style.pointerEvents = ''; rs.style.opacity = ''; return; } rs.textContent = `Enviar otro en ${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`; seg--; rs.style.pointerEvents = 'none'; rs.style.opacity = '.6'; };
                     tick(); rs._t = setInterval(tick, 1000);
                 } catch (_) { showMsg('⚠️ Error de conexión. Intenta nuevamente.', '#FF6B6B'); }
                 forgotBtn.disabled = false; forgotBtn.innerText = 'Enviarme un código';
             };
-            document.getElementById('forgot-resend').onclick = e => { e.preventDefault(); codeStep.style.display = 'none'; forgotBtn.style.display = ''; forgotBtn.click(); };
+            document.getElementById('forgot-resend').onclick = e => { e.preventDefault(); if (!forgotBtn.disabled) forgotBtn.click(); };
             codeIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); codeBtn.click(); } });
             codeIn.addEventListener('input', () => { if (codeIn.value.length === 6) codeBtn.click(); });
             codeBtn.onclick = async () => {
@@ -377,9 +413,8 @@ de gente como tú.</h1>
                         setTimeout(() => {
                             _resetPanel.style.display = 'none';
                             _mainForm.style.display = 'block';
-                            _forgotLinkWrap.style.display = 'block';
-                            els.title.textContent = TITULO_LOGIN;
-                            els.subtitle.textContent = SUB_LOGIN;
+                            _forgotLinkWrap.style.display = '';
+                            pantalla(isLoginMode ? 'login' : 'registro');
                             showMsg('', '');
                         }, 2500);
                     } else {
@@ -400,25 +435,25 @@ de gente como tú.</h1>
             
             if (isLoginMode) {
                 // MODO LOGIN
-                els.title.textContent = TITULO_LOGIN;
-                els.subtitle.textContent = SUB_LOGIN;
+                pantalla('login');
                 els.btn.innerText = "Entrar";
-                els.toggle.innerText = "Crear cuenta";
                 els.userLabel.textContent = "Usuario o email";
                 els.emailGroup.classList.add("hidden");
                 els.legal.classList.add("hidden");
+                ['forgot-sec', 'av3-filas', 'lg-legal-login', 'forgot-link-wrap'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+                els.toggle.classList.add('hidden');
                 els.user.placeholder = "tu_usuario";
                 els.pass.autocomplete = "current-password";
             } else {
                 // MODO REGISTRO
-                els.title.textContent = "Crea tu cuenta\nen un minuto.";
-                els.subtitle.textContent = "Publica, comenta, sigue a creadores y gana con tus aportes.";
+                pantalla('registro');
                 els.btn.innerText = "Crear cuenta";
-                els.toggle.innerText = "Ya tengo cuenta";
                 els.userLabel.textContent = "Nombre de usuario";
                 els.emailGroup.classList.remove("hidden");
                 els.legal.classList.remove("hidden");
-                els.user.placeholder = "3 a 20 caracteres: letras, números y _";
+                ['forgot-sec', 'av3-filas', 'lg-legal-login', 'forgot-link-wrap'].forEach(id => document.getElementById(id).classList.add('hidden'));
+                els.toggle.classList.remove('hidden');
+                els.user.placeholder = "tu_usuario";
                 els.pass.autocomplete = "new-password";
             }
             
@@ -488,6 +523,7 @@ de gente como tú.</h1>
             tfa.pendiente = { identificador, password };
             _mainForm.style.display = 'none';
             tfa.panel.style.display = 'block';
+            pantalla('tfa');
             tfa.code.value = '';
             setTimeout(() => tfa.code.focus(), 50);
         }
@@ -497,6 +533,7 @@ de gente como tú.</h1>
             tfa.btn.disabled = false; tfa.btn.innerText = 'Verificar y entrar';
             tfa.panel.style.display = 'none';
             _mainForm.style.display = 'block';
+            pantalla(isLoginMode ? 'login' : 'registro');
             els.pass.value = '';
             els.pass.focus();
         }
@@ -658,8 +695,7 @@ de gente como tú.</h1>
             _forgotPanel.style.display = 'none';
             _forgotLinkWrap.style.display = 'none';
             _resetPanel.style.display = 'block';
-            els.title.textContent = 'Nueva contraseña';
-            els.subtitle.textContent = 'Crea una contraseña nueva para tu cuenta.';
+            pantalla('nueva');
         }
 
 
@@ -911,13 +947,17 @@ de gente como tú.</h1>
         // Llegó invitado: se le cuenta qué gana
         try { const r = JSON.parse(localStorage.getItem('ug_ref') || 'null'); if (r && Date.now() - r.t < 30 * 864e5) setTimeout(() => showMsg(`🎁 @${String(r.c).replace(/[<>&"']/g, '')} te invitó: crea tu cuenta y verifica tu email para recibir Lurs de bienvenida`, '#5BF0A8'), 600); } catch (_) {}
 
-        // Mostrar tutorial automáticamente la primera vez
-        window.addEventListener("load", () => {
-            const done = localStorage.getItem(TUTORIAL_KEY);
-            if (!done) {
-                setTimeout(startTutorial, 600);
-            }
-        });
+        // El diseño v3 no abre el recorrido guiado: la pantalla ya explica cada paso.
+        // Botones del diseño: «Crear cuenta» de la lista y la flecha de volver de cada pantalla
+        document.getElementById('av3-crear').onclick = e => { e.preventDefault(); if (isLoginMode) els.toggle.onclick(e); };
+        document.getElementById('av3-volver').onclick = e => {
+            if (pantallaActual === 'login') return;   // sigue el enlace a la portada
+            e.preventDefault();
+            if (pantallaActual === 'registro') els.toggle.onclick(e);
+            else if (pantallaActual === 'tfa') document.getElementById('tfa-cancel').click();
+            else if (pantallaActual === 'nueva') { _resetPanel.style.display = 'none'; _mainForm.style.display = 'block'; _forgotLinkWrap.style.display = ''; pantalla(isLoginMode ? 'login' : 'registro'); }
+            else document.getElementById('back-to-login').click();
+        };
     </script>
 </body>
 </html>

@@ -76,7 +76,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
   const h1 = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const visible = html.slice(html.indexOf('<body')).replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<!--SEO:ENLACES-->[\s\S]*?<!--\/SEO:ENLACES-->/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();   // texto propio de la portada, sin la lista de enlaces generada
   C.prueba('H1 con la propuesta de valor', h1 === 'Todo lo que se crea, vive aquí.', h1);
-  const claves = ['juegos', 'mods', 'aplicaciones', 'descargas', 'desarrolladores independientes', 'creadores de contenido', 'creadores independientes', 'blog', 'directos', 'monetizar'].filter(k => !visible.includes(k));
+  const claves = ['juegos', 'mods', 'aplicaciones', 'descargas', 'desarrolladores independientes', 'creadores de contenido', 'creadores independientes', 'blog', 'videos', 'monetizar'].filter(k => !visible.includes(k));
   C.prueba(`palabras clave en el texto visible (${visible.split(' ').length} palabras)`, !claves.length && visible.split(' ').length >= 600, 'faltan: ' + claves.join(', '));
   C.prueba('la lista de enlaces SEO generada sigue en la portada (pie «Explora Lurveta»)', /<nav class="ug-explora[^"]*"[\s\S]*<!--SEO:ENLACES-->[\s\S]*<!--\/SEO:ENLACES-->[\s\S]*<\/nav>/.test(html));
   C.prueba('un solo H1 y sin estilos en línea (la CSP no los permite)', (html.match(/<h1[\s>]/g) || []).length === 1 && !/\sstyle="/.test(html.slice(html.indexOf('<body'))));

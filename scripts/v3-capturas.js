@@ -79,7 +79,10 @@ function estatico(puerto) {
     await p.close();
     return { buf, errores, info };
   }
+  // Solo los pares desde este número (los anteriores ya se revisaron); 0 = todos
+  const DESDE = Number(process.env.CAP_DESDE || 78);
   async function par(nombre, ref, mia) {
+    if (DESDE && parseInt(nombre, 10) < DESDE) return;
     try {
       const a = await captura(ref.ctx, EST + '/scripts/v3-ref/index.html?' + ref.q, ref.accion, 1800, ref.scroll || 0);
       const b = await captura(mia.ctx, mia.url || B, mia.accion, mia.ms || 2600, mia.scroll || 0);
@@ -214,6 +217,9 @@ function estatico(puerto) {
   await par('89-mis-blogs', { ctx: inv, q: 'inicio=page&pagina=mis-blogs' }, { ctx: biz, url: LOCAL + '/public/blog.html', ms: 3500 });
   await par('90-academy', { ctx: inv, q: 'inicio=page&pagina=academy' }, { ctx: yo, url: LOCAL + '/public/academy.html', ms: 3500 });
   await par('91-login', { ctx: inv, q: 'inicio=page&pagina=login' }, { ctx: inv, url: LOCAL + '/login.html', ms: 2500 });
+  await par('93-registro', { ctx: inv, q: 'inicio=page&pagina=registro' }, { ctx: inv, url: LOCAL + '/login.html?registro=1', ms: 2500 });
+  await par('94-recuperar', { ctx: inv, q: 'inicio=page&pagina=recuperar' }, { ctx: inv, url: LOCAL + '/login.html', accion: async p => { await espera(800); await p.click('#forgot-sec').catch(() => {}); }, ms: 1800 });
+  await par('95-recuperar-codigo', { ctx: inv, q: 'inicio=page&pagina=recuperar-codigo' }, { ctx: inv, url: LOCAL + '/login.html', accion: async p => { await espera(800); await p.click('#forgot-sec').catch(() => {}); await p.fill('#forgot-email', 'nadie@ejemplo.com').catch(() => {}); await p.click('#forgot-btn').catch(() => {}); await espera(1500); }, ms: 1800 });
   await par('92-articulo', { ctx: inv, q: 'inicio=page&pagina=articulo' }, { ctx: inv, accion: async p => { await ir('blog')(p); await espera(2500); await p.locator('#v3app main a[href*="/e/"]').first().click().catch(() => {}); }, ms: 3000 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
