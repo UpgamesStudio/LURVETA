@@ -7,7 +7,7 @@
  *  - tocar una tarjeta abre la Publicación con la transición del diseño; «atrás» vuelve; los enlaces ?id= abren la publicación
  *  - Descargar abre la descarga directa del servidor; la vista cuenta para el creador
  *  - Nexa: «Nexa está buscando», la respuesta, filtros sugeridos y MEJOR OPCIÓN; error 402 con opciones
- *  - Perfil: menú del diseño, saldo real de Lurs; Economía, Ajustes y Herramientas con el diseño; Recargar y Retirar con el diseño
+ *  - Perfil: menú del diseño (Planes segundo), saldo real de Lurs; Atrás sin bucle; Planes, Ajustes y Herramientas con el diseño; Recargar y Retirar con el diseño
  *  - Blog con datos de /blogs/descubrir y Video con los clips del catálogo (sin directos); sin desborde horizontal; sin errores de JavaScript
  * Uso: node test/real/v3app.js   (CAPTURAS=dir guarda capturas)
  */
@@ -96,7 +96,7 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     const h = await p.evaluate(() => ({ h1: document.querySelector('#v3app h1')?.textContent, saludo: document.querySelector('#v3app .v3-home span.v3-rise')?.textContent,
       tabs: [...document.querySelectorAll('#v3app nav[aria-label="Secciones"] button')].map(x => x.textContent.trim()) }));
     C.prueba('titular «¿Qué quieres descubrir hoy?» y saludo de invitado', /¿Qué quieres descubrir hoy\?/.test(h.h1 || '') && /explorando sin cuenta/.test(h.saludo || ''), JSON.stringify(h));
-    C.prueba('secciones Explorar · Blog · Video (sin pestañas de entrada)', JSON.stringify(h.tabs) === JSON.stringify(['Explorar', 'Blog', 'Video']), JSON.stringify(h.tabs));
+    C.prueba('secciones Explorar · Blog · Video · Planes (sin pestañas de entrada)', JSON.stringify(h.tabs) === JSON.stringify(['Explorar', 'Blog', 'Video', 'Planes']), JSON.stringify(h.tabs));
     const barra = await p.evaluate(() => { const f = document.querySelector('#v3app form[data-f="nexa"]').getBoundingClientRect(), n = document.querySelector('#v3app nav[aria-label="Secciones"]').getBoundingClientRect(); return { abajo: innerHeight - f.bottom, alto: f.height, navDebajo: n.top >= f.bottom - 1 }; });
     C.prueba('la barra de Nexa queda abajo, sin hueco grande, con las secciones debajo', barra.abajo >= 0 && barra.abajo <= 80 && barra.navDebajo, JSON.stringify(barra));
     C.prueba('sin barra inferior ni cabecera vieja a la vista', !(await visible(p, '#bottom-nav')) && !(await visible(p, '#app-header')));
@@ -181,13 +181,20 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     await p.locator('#v3app [data-a="perfil"]').first().click(); await espera(1500);
     const pf = await p.evaluate(() => ({ s: document.documentElement.dataset.v3, saldo: document.getElementById('v3-saldo')?.textContent, menu: [...document.querySelectorAll('#v3app nav[aria-label="Opciones de cuenta"] button')].map(x => x.querySelector('span span')?.textContent), texto: document.querySelector('#v3app main').textContent }));
     C.prueba('el avatar abre el menú del perfil con el saldo real', pf.s === 'profile' && pf.saldo === '2.480', JSON.stringify(pf.saldo));
-    C.prueba('menú del diseño: Herramientas, Economía, Notificaciones, Mensajes, Favoritos, Ajustes, Cerrar sesión', ['Herramientas', 'Economía', 'Notificaciones', 'Mensajes', 'Favoritos y colecciones', 'Ajustes', 'Cerrar sesión'].every(x => pf.menu.includes(x)), JSON.stringify(pf.menu));
+    C.prueba('menú del diseño: Planes (segundo), Herramientas, Notificaciones, Mensajes, Favoritos, Ajustes, Cerrar sesión', pf.menu[1] === 'Planes' && ['Planes', 'Herramientas', 'Notificaciones', 'Mensajes', 'Favoritos y colecciones', 'Ajustes', 'Cerrar sesión'].every(x => pf.menu.includes(x)), JSON.stringify(pf.menu));
     C.prueba('el panel admin no aparece en la plataforma', !/admin/i.test(pf.texto) && !(await p.evaluate(() => [...document.querySelectorAll('a[href]')].some(a => /\/admin/.test(a.getAttribute('href')) && a.getBoundingClientRect().width > 0))));
     if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-perfil.png') });
     await p.locator('#v3app nav[aria-label="Opciones de cuenta"] [data-s="economy"]').click(); await espera(1800);
     const eco = await p.evaluate(() => ({ s: document.documentElement.dataset.v3, t: document.querySelector('#v3app main')?.textContent || '' }));
     C.prueba('Economía del diseño: TUS LURS con el saldo real, Para gastar, Ganados, Recargar y Retirar', eco.s === 'economy' && /TUS LURS/.test(eco.t) && /2\.480/.test(eco.t) && /Para gastar/.test(eco.t) && /Ganados/.test(eco.t) && /Recargar/.test(eco.t) && /Retirar/.test(eco.t), eco.t.slice(0, 200));
     await p.locator('#v3app main [data-a="recargar"]').first().click(); await espera(1500);
+    { // Atrás desde una página abierta dentro de otra vuelve a la anterior, no repite la misma (bucle de la v3, 20 dic)
+      const antes = await p.evaluate(() => document.querySelector('#v3app main')?.textContent.slice(0, 60));
+      await p.goBack(); await espera(1200);
+      const vuelta = await p.evaluate(() => ({ s: document.documentElement.dataset.v3, t: document.querySelector('#v3app main')?.textContent || '' }));
+      C.prueba('Atrás desde Recargar vuelve a Planes (sin bucle)', vuelta.s === 'economy' && /TUS LURS/.test(vuelta.t), JSON.stringify({ antes, s: vuelta.s }));
+      await p.goForward(); await espera(1200);
+    }
     C.prueba('Recargar del diseño: paquetes, Resumen y Continuar al pago', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /Recarga/.test(t) && /1\.400 Lurs/.test(t) && /POPULAR/.test(t) && /Saldo después/.test(t) && /3\.880 Lurs/.test(t) && !!document.querySelector('#v3app [data-a="rec-pagar"]'); }));
     await p.evaluate(() => window.LurvetaV3.ir('economy')); await espera(1200);
     await p.locator('#v3app main [data-a="retirar"]').first().click(); await espera(1500);
