@@ -114,6 +114,10 @@
   }
   const cargarPayPal = id => cargarScript(`https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(id)}&currency=USD&intent=capture&components=buttons,funding-eligibility&enable-funding=card&disable-funding=paylater,venmo`, 'paypal');
   const cargarMP = () => cargarScript('https://sdk.mercadopago.com/js/v2', 'MercadoPago');
+  // En la app v3 el formulario de tarjeta toma los colores del diseño (ámbar sobre negro) en vez del azul y turquesa de Mercado Pago
+  const V3_MP = { baseColor: '#F2A65A', baseColorFirstVariant: '#E8954A', baseColorSecondVariant: '#F7C48F', formBackgroundColor: '#0F0E13', inputBackgroundColor: '#16141B',
+    secondaryBackgroundColor: '#16141B', tertiaryBackgroundColor: '#1E1A17', textPrimaryColor: '#F4F1EC', textSecondaryColor: '#A39C93', buttonTextColor: '#0B0A0C',
+    outlinePrimaryColor: 'rgba(255,255,255,.14)', outlineSecondaryColor: 'rgba(242,166,90,.55)', fontSizeMedium: '15px', borderRadiusMedium: '14px', borderRadiusLarge: '18px', borderRadiusFull: '999px', formPadding: '18px' };
 
   /** Precio en USD del producto según el catálogo (el servidor vuelve a calcularlo al cobrar). */
   function usdDe(c, producto, metodo) {
@@ -291,7 +295,7 @@
           const mp = new MP(m.mercadopago.publicKey, { locale: 'es-CO' });
           const instancia = await mp.bricks().create('cardPayment', host.id, {
             initialization: { amount: monto },
-            customization: { paymentMethods: { maxInstallments: 1 }, visual: { style: { theme: 'dark' } } },
+            customization: { paymentMethods: { maxInstallments: 1 }, visual: { style: { theme: 'dark', ...(document.documentElement.classList.contains('lv3app') ? { customVariables: V3_MP } : {}) } } },
             callbacks: {
               onReady: () => { if (!activo() || fallo) return; listo = true; host.dataset.mpReady = '1'; clearTimeout(reloj); estado.remove(); },
               onError: e => error(String(e?.type || e?.cause || 'error')),

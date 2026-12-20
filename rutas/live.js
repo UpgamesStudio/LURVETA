@@ -612,7 +612,7 @@ function registrar(app, server, deps) {
 
     app.get('/monedas/movimientos', verificarToken, async (req, res) => {
         const movs = await LiveTx.find({ $or: [{ usuario: req.usuario }, { destinatario: req.usuario }] })
-            .sort({ fecha: -1 }).limit(50).select('-_id tipo usuario destinatario monedas usd creadorUsd regaloId cantidad estado liberarEn fecha').lean().catch(() => []);
+            .sort({ fecha: -1 }).limit(50).select('-_id tipo usuario destinatario monedas usd creadorUsd regaloId cantidad estado liberarEn fecha planId metodo').lean().catch(() => []);
         ok(res, { movimientos: movs.map(m => m.destinatario === req.usuario && m.usuario !== req.usuario ? { ...m, recibido: true, usd: undefined } : { ...m, creadorUsd: undefined }) });
     });
 

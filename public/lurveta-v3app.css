@@ -72,6 +72,13 @@ html.lv3app:not(.v3-legado) body .ugm { display: none !important; }   /* el dise
 @keyframes v3bar { from { width: 0; } to { width: 100%; } }
 @keyframes v3toast { from { opacity: 0; transform: translate(-50%,14px); } }
 @keyframes v3toastC { from { opacity: 0; transform: translate(-50%,14px); } to { opacity: 1; transform: translate(-50%,0); } }
+@keyframes v3sube { from { opacity: 0; transform: translateY(14px); } }
+#v3app .v3-sube { animation: v3sube .5s cubic-bezier(.16,.84,.24,1) .1s both; }
+/* Ajuste de Jhonatan: al escribir no sale el borde naranja grueso. La barra de Nexa se ilumina apenas; los demás campos aclaran su borde. */
+html.lv3app #v3app :is(input,textarea,select):is(:focus,:focus-visible) { outline: none !important; }
+#v3app .v3-comp { transition: box-shadow .25s ease; }
+#v3app .v3-comp:focus-within { box-shadow: inset 0 0 0 1px rgba(179,168,255,.38), 0 24px 50px -20px rgba(0,0,0,.9), 0 0 40px -10px rgba(167,155,255,.35) !important; }
+#v3app :is(input,textarea,select):not([readonly]):focus:not(.v3-comp *) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.34) !important; }
 @media (prefers-reduced-motion: reduce) { #v3app *, #v3app .v3-scr { animation: none !important; transition: none !important; } }
 
 /* Pago de la v3: el formulario de siempre (UGPagos), con la forma del diseño. Solo se ve el método elegido. */
@@ -79,6 +86,19 @@ html.lv3app:not(.v3-legado) body .ugm { display: none !important; }   /* el dise
 .v3-pago .ugp-card{padding:14px;border-radius:20px;background:rgba(255,255,255,.02);border:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);outline:1.5px dashed rgba(242,166,90,.35);outline-offset:-8px}
 .v3-pago .ugp-safe{margin:10px 2px 0;font-size:12px;line-height:1.45;color:#8E8880}
 .v3-pago .ugp-msg{border-radius:14px}
+.v3-pago .ugp-mp :is(h1,h2,h3,p,label,span,button,input){font-family:'Inter Tight',system-ui,sans-serif!important;letter-spacing:normal!important}
 .v3-pago[data-m="tarjeta"] .ugp-or + .ugp-msg,.v3-pago[data-m="tarjeta"] [data-ugp="paypal"]{display:none!important}
 .v3-pago[data-m="paypal"] .ugp-card,.v3-pago[data-m="paypal"] .ugp-safe{display:none!important}
 .v3-pago[data-m="paypal"] [data-ugp="paypal"]{padding:14px;border-radius:20px;background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
+
+/* Confirmaciones (Eliminar, Comprar…) con la forma de la v3: sin emoji, título serif, botones del diseño */
+html.lv3app #custom-confirm { background: rgba(5,5,6,.72) !important; }
+html.lv3app #custom-confirm .cc-box { background: #0F0E13 !important; border: 0 !important; border-radius: 26px !important; padding: 26px 22px 20px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), 0 40px 90px -30px rgba(0,0,0,.95) !important; text-align: left !important; }
+html.lv3app #custom-confirm .cc-icon { display: none !important; }
+html.lv3app #custom-confirm .cc-title { font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important; font-size: 30px !important; line-height: 1 !important; color: #F4F1EC !important; text-align: left !important; }
+html.lv3app #custom-confirm .cc-msg { margin-top: 10px !important; font-family: 'Inter Tight', system-ui, sans-serif !important; font-size: 14px !important; line-height: 1.5 !important; color: #A39C93 !important; text-align: left !important; }
+html.lv3app #custom-confirm .cc-btns { margin-top: 20px !important; }
+html.lv3app #custom-confirm .cc-btn { height: 48px !important; border-radius: 16px !important; font-family: 'Inter Tight', system-ui, sans-serif !important; font-size: 14.5px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html.lv3app #custom-confirm .cc-btn.cancel { background: rgba(255,255,255,.06) !important; color: #F4F1EC !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; }
+html.lv3app #custom-confirm .cc-btn.confirm { background: #F2A65A !important; color: #0B0A0C !important; }
+html.lv3app #custom-confirm .cc-btn.confirm.danger { background: rgba(240,154,134,.14) !important; color: #F09A86 !important; box-shadow: inset 0 0 0 1px rgba(240,154,134,.4) !important; }

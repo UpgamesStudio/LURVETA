@@ -127,6 +127,9 @@ async function config(forzar) {
         cosmeticos: COSMETICOS.map(b => ({ ...b, ...(g.cosmeticos?.[b.id] || {}), activo: g.cosmeticos?.[b.id]?.activo !== false })),
         misiones: Array.isArray(g.misiones) && g.misiones.length ? g.misiones : DEFECTO.misiones,
     };
+    // La tienda de estilo del perfil (marcos, color del nombre, fondos, insignias y packs) se retiró el 20 dic 2026:
+    // ya no se vende nada, aunque el panel la tenga encendida. Lo comprado sigue guardado en la cuenta.
+    c.activo.cosmeticos = false; c.activo.packs = false;
     cache = c; cacheAt = Date.now();
     return c;
 }

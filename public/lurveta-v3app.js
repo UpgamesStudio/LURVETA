@@ -139,11 +139,40 @@ ${valoracion(c, '11.5px')}
     if (!u) return 'Hola. Estás explorando sin cuenta.';
     return `${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}, ${u}.`;
   }
-  const SUGERENCIA = 'juegos de acción offline para Android';
 
   // ── 2 · Inicio ──────────────────────────────────────────────────────────────
   // Ajustes de Jhonatan: la barra de Nexa queda abajo, pegada al borde; las secciones (Explorar · Blog · Video) van debajo de la barra, no de entrada.
+  // Barra para escribirle a Nexa (Inicio y respuesta de Nexa). Ajuste de Jhonatan: más delgada y sin el borde naranja al escribir.
+  const compositor = (id, val, ph, alto) => `<div class="v3-comp" style="display:flex;align-items:center;gap:10px;height:${alto}px;padding:0 7px 0 16px;border-radius:${alto / 2}px;background:#111015;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 24px 50px -20px rgba(0,0,0,.9),0 0 40px -10px rgba(167,155,255,.25)">
+${nexaIc(16)}
+<input id="${id}" name="q" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off" enterkeyhint="send" style="flex:1;min-width:0;height:${alto - 14}px;border:0;outline:0;background:transparent;color:#F4F1EC;font:inherit;font-size:15px">
+<button type="submit" aria-label="Preguntar a Nexa" class="v3-press" style="${BTN};width:${alto - 14}px;height:${alto - 14}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;flex:none">${ic(P.up, 18)}</button>
+</div>`;
+  // Banner de los planes (ajuste de Jhonatan): sale en el Inicio una o dos veces por semana (cada 3,5 días como mínimo),
+  // a quien no tiene Premium activo. Se cierra con la X y no vuelve hasta la próxima vez que toque.
+  const BANNER_K = 'lv_banner_planes', BANNER_CADA = 3.5 * 864e5;
+  let bannerVer = null;   // null: aún no se decidió en esta visita
+  const bannerHTML = () => `<div class="v3-rise" role="region" aria-label="Planes de Lurveta" style="position:relative;margin-top:26px;padding:18px 18px 16px;border-radius:22px;overflow:hidden;background:linear-gradient(140deg,#24170D 0%,#120E10 70%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.3)">
+<div aria-hidden="true" style="position:absolute;right:-50px;top:-70px;width:200px;height:200px;background:radial-gradient(closest-side,rgba(242,166,90,.32),rgba(242,166,90,0))"></div>
+<button data-a="banner-cerrar" aria-label="Cerrar" style="${BTN};position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#C9C2B8">${ic('M6 6l12 12M18 6L6 18', 16)}</button>
+<span style="position:relative;font-size:10.5px;font-weight:600;letter-spacing:.2em;color:${A}">PREMIUM</span>
+<span style="position:relative;display:block;margin-top:8px;padding-right:30px;${SERIF};font-size:27px;line-height:1">Saca más de <em style="color:${A}">Lurveta.</em></span>
+<span style="position:relative;display:block;margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Más mensajes de Nexa, más visibilidad para lo que publicas y Lurs de regalo al pagar con tarjeta.</span>
+<button class="v3-press" data-a="ir" data-s="economy" style="${BTN};position:relative;margin-top:14px;height:40px;padding:0 18px;border-radius:20px;background:${A};color:#0B0A0C;font-size:13.5px;font-weight:600">Ver planes</button>
+</div>`;
+  function decidirBanner() {
+    if (bannerVer !== null) return;
+    bannerVer = false;
+    let ult = 0; try { ult = +localStorage.getItem(BANNER_K) || 0; } catch (_) {}
+    if (Date.now() - ult < BANNER_CADA) return;
+    (async () => {
+      if (yo()) { const r = await jget('/tienda/mi-plan', 8000); if (!r.ok || (r.d && r.d.plan)) return; }   // ya tiene Premium (o no se supo): no se muestra
+      bannerVer = true; try { localStorage.setItem(BANNER_K, String(Date.now())); } catch (_) {}
+      const slot = d.getElementById('v3-banner'); if (slot) slot.innerHTML = bannerHTML();
+    })();
+  }
   function inicio() {
+    decidirBanner();
     return `<div aria-hidden="true" style="position:absolute;left:-80px;right:-80px;top:-260px;height:620px;background:radial-gradient(closest-side,rgba(242,140,70,.22),rgba(242,140,70,0));pointer-events:none"></div>
 <div class="v3-home" style="position:relative;padding:0 24px;min-height:100%;display:flex;flex-direction:column">
 ${header()}
@@ -151,17 +180,13 @@ ${header()}
 <span class="v3-rise" style="font-size:13px;color:#A39C93;letter-spacing:.02em;animation-delay:.1s">${esc(saludo())}</span>
 <h1 class="v3-rise" style="margin:0;${SERIF};font-weight:400;font-size:46px;line-height:1;letter-spacing:-.015em;animation-delay:.18s">¿Qué quieres <em style="color:${A}">descubrir</em> hoy?</h1>
 </div>
+<div id="v3-banner">${bannerVer ? bannerHTML() : ''}</div>
 <div style="flex:1 1 auto;min-height:24px"></div>
-<button class="v3-rise" data-a="sugerencia" style="${BTN};align-self:flex-start;background:none;padding:12px 4px;color:#A39C93;font-size:13px;text-align:left;animation-delay:.34s">Prueba: <span style="color:#E8E2D9;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:4px">${SUGERENCIA}</span></button>
 <form class="v3-rise" data-f="nexa" style="margin:0;animation-delay:.28s">
 <label for="nx-home" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
-<div style="display:flex;align-items:center;gap:10px;height:62px;padding:0 9px 0 18px;border-radius:31px;background:#111015;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 24px 50px -20px rgba(0,0,0,.9),0 0 40px -10px rgba(167,155,255,.25)">
-${nexaIc(18)}
-<input id="nx-home" name="q" value="${esc(S.query)}" placeholder="¿Qué estás buscando?" autocomplete="off" enterkeyhint="search" style="flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;color:#F4F1EC;font:inherit;font-size:15.5px">
-<button type="submit" aria-label="Preguntar a Nexa" class="v3-press" style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;flex:none">${ic(P.up, 20)}</button>
-</div>
+${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
 </form>
-<nav class="v3-rise" aria-label="Secciones" style="display:flex;justify-content:center;gap:26px;padding:10px 0 calc(8px + env(safe-area-inset-bottom));animation-delay:.36s">${[['explore', 'Explorar'], ['blog', 'Blog'], ['video', 'Video']].map(([k, l]) => `<button data-a="ir" data-s="${k}" style="${BTN};background:none;padding:6px 2px;font-size:13px;font-weight:500;color:#8E8880">${l}</button>`).join('')}</nav>
+<nav class="v3-rise" aria-label="Secciones" style="display:flex;justify-content:center;gap:26px;padding:10px 0 calc(8px + env(safe-area-inset-bottom));animation-delay:.36s">${[['explore', 'Explorar'], ['blog', 'Blog'], ['video', 'Video'], ['economy', 'Planes']].map(([k, l]) => `<button data-a="ir" data-s="${k}" style="${BTN};background:none;padding:6px 2px;font-size:13px;font-weight:500;color:#8E8880">${l}</button>`).join('')}</nav>
 </div>`;
   }
 
@@ -180,11 +205,11 @@ ${nexaIc(18)}
   }
   function nexaPantalla() {
     const N = S.nexa;
-    const top = `<form data-f="nexa" style="display:flex;gap:10px;align-items:center">
+    // Ajuste de Jhonatan: la barra para escribir queda abajo (como un chat) y vacía tras cada mensaje; arriba solo se lee lo que preguntaste.
+    const top = `<div style="display:flex;gap:10px;align-items:center">
 <button type="button" data-a="ir" data-s="home" aria-label="Volver al inicio" style="${ROUND};flex:none">${ic(P.back, 20)}</button>
-<label for="nx-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Tu búsqueda</label>
-<div style="flex:1;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:24px;background:#111015;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)">${nexaIc(14)}<input id="nx-q" name="q" value="${esc(N.q)}" placeholder="¿Qué estás buscando?" autocomplete="off" enterkeyhint="search" style="flex:1;min-width:0;border:0;outline:0;background:transparent;color:#F4F1EC;font:inherit;font-size:14px"></div>
-</form>`;
+<span style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.04);font-size:14px;color:#C9C2B8"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(N.q)}</span></span>
+</div>`;
     let cuerpo = '';
     if (N.thinking) {
       cuerpo = `<div style="margin-top:120px;display:flex;flex-direction:column;align-items:center;gap:22px">
@@ -233,8 +258,12 @@ ${sub ? `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.
 ${filtros}${lista}`;
     }
     return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-200px;height:520px;background:radial-gradient(closest-side,rgba(140,120,255,.2),rgba(140,120,255,0));pointer-events:none"></div>
-<div style="position:relative;padding:18px 20px 40px">${top}${cuerpo}</div>`;
+<div style="position:relative;padding:18px 20px 120px">${top}${cuerpo}</div>`;
   }
+  const barraNexa = quieta => `<form class="v3-flota${quieta ? '' : ' v3-sube'}" data-f="nexa" style="position:absolute;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;margin:0">
+<label for="nx-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
+${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
+</form>`;
   let nexaSeq = 0;
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
@@ -330,8 +359,8 @@ ${tend.length ? `<div class="v3-rise" style="margin-top:36px;display:flex;justif
       { a: 'pg', data: ' data-p="comentarios"', label: 'Comentarios', sub: 'Lo que dice la comunidad', path: P.chat },
       ...(esVideo ? [] : [{ a: 'compat', label: '¿Funciona en mi celular?', sub: 'Pregúntale a Nexa por tu equipo', path: P.device }]),
       ...(propio ? [] : [{ a: 'apoyar', label: 'Apoyar al creador', sub: 'Con Lurs · el 90 % llega al creador', path: P.heart }]),
+      ...(propio ? [{ a: 'mp-gestionar', data: ` data-id="${esc(it._id)}"`, label: 'Editar o eliminar', sub: 'Gestiona tu publicación', path: P.edit }] : []),
       ...(propio ? [{ a: 'coleccion', label: 'Añadir a una colección', sub: 'Agrúpala con tus otras publicaciones', path: P.plus }] : []),
-      { a: 'escribir', label: 'Escribir sobre esto', sub: 'Una entrada en tu blog', path: P.edit },
       ...(esVideo ? [] : [{ a: 'caido', label: 'El enlace no funciona', sub: 'Avísale al equipo', path: P.link }]),
       { a: 'reportar', label: 'Reportar', sub: 'Contenido que no cumple las reglas', path: P.flag, color: '#F09A86', ic: '#F09A86' },
     ];
@@ -483,7 +512,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (pg.tipo === 'mis-blogs') cuerpo = misBlogsPagina(pg);
     if (pg.tipo === 'pub-acc') cuerpo = pubAccPagina(pg);
     if (pg.tipo === 'col') cuerpo = coleccionPagina(pg);
-    if (['mi-premium', 'planes', 'rendimiento', 'referidos', 'misiones', 'estilo', 'regalar-premium', 'nexa-mensajes'].includes(pg.tipo)) cuerpo = eco2Pagina(pg);
+    if (['mi-premium', 'planes', 'rendimiento', 'referidos', 'misiones', 'regalar-premium', 'nexa-mensajes'].includes(pg.tipo)) cuerpo = eco2Pagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
       const ICN = { mensajes: P.chat, social: P.user, publicaciones: P.up, anuncios: P.bell };
@@ -564,7 +593,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
         + botonesPub('✦ Que Nexa la escriba', 'pub-nexa-desc', 'Usar plantilla', 'pub-plantilla')
         + bloque(slotPub(0, 'Toca para subir la portada', 'Horizontal 16:9 · JPG, PNG o WebP', im[0]))
         + bloque(slotPub(1, 'Más imágenes o un video', 'Opcional · hasta 3', im[1]))
-        + botonesPub('Siguiente', 'pub-sig');
+        + botonesPub('Siguiente', 'pub-sig', 'Atrás', 'pub-atras');
     }
     if (paso === 2) {
       const ar = pubArchivo(), lur = ar.modo === 'lurveta', extras = [...($o('pf-extra-fields')?.querySelectorAll('[data-key]') || [])];
@@ -590,10 +619,19 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       + botonesPub(P2.enviando ? 'Enviando…' : 'Publicar', 'pub-enviar', 'Atrás', 'pub-atras');
   }
   let pubVigia = null;
+  // Ajuste de Jhonatan: Publicar empieza siempre de cero (antes reabría el paso en el que lo dejaste, sin poder volver).
+  function pubReiniciar() {
+    try { window.UGPublicar?.reiniciar?.(); } catch (_) {}
+    ['pf-addTitle', 'pf-addDescription', 'pf-addLink', 'pf-addImage', 'pf-addImage2', 'pf-addImage3', 'pf-addImage4'].forEach(id => { const x = $o(id); if (x) x.value = ''; });
+    [0, 1, 2, 3].forEach(i => $o('pf-slot-prev-' + i)?.classList.remove('show'));
+    $o('pf-extra-fields')?.querySelectorAll('[data-key]').forEach(x => { if (x.tagName === 'SELECT') x.selectedIndex = 0; else x.value = ''; });
+    const decl = $o('pf-declara'); if (decl) decl.checked = false;
+    try { window.UGArchivoPub?.reiniciar?.(); } catch (_) {}
+  }
   function abrirPublicar() {
     if (!yo()) { g('ugPedirSesion')?.('publicar contenido'); return; }
     if (typeof renderProfile === 'function') { try { renderProfile(); } catch (_) {} }   // deja listo el formulario de siempre (usuario, campos)
-    if (!S.pub || S.pub.listo) S.pub = { paso: 0, cat: '', v: {}, declara: false };
+    S.pub = { paso: 0, cat: '', v: {}, declara: false }; pubReiniciar();
     S.page = { tipo: 'publicar', titulo: 'PUBLICAR · 1 DE 4', datos: true };
     ir('page', { p: 'publicar' });
     clearInterval(pubVigia);
@@ -606,8 +644,13 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (txt && txt.textContent !== ar.texto) txt.textContent = ar.texto;
     }, 700);
   }
+  // Cada paso es una entrada del historial: Atrás (el botón, la flecha de arriba o el del celular) vuelve al paso anterior.
   function pubPaso(n) {
-    const P2 = S.pub; pubLeer(); P2.paso = Math.max(0, Math.min(3, n)); P2.nexa = '';
+    const P2 = S.pub; pubLeer(); const antes = P2.paso || 0; n = Math.max(0, Math.min(3, n));
+    const st = history.state || {};
+    if (n < antes && st.v3 === 'page' && st.paso === antes) { history.back(); return; }
+    if (n > antes) { try { history.pushState({ ...st, v3: 'page', pid: S.page._pid, paso: n }, '', location.href); } catch (_) {} }
+    P2.paso = n; P2.nexa = '';
     S.page.titulo = `PUBLICAR · ${P2.paso + 1} DE 4`;
     pintar({ sinAnim: false });
     try { marco.querySelector('main.v3-scr').scrollTop = 0; } catch (_) {}
@@ -901,17 +944,16 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   }
   function editarPerfilPagina(pg) {
     const h1 = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Así te <em style="color:${A}">ven.</em></h1>`;
-    const chips = pChips('ep-tab', [['perfil', 'Perfil'], ['estilo', 'Estilo'], ['cuenta', 'Cuenta']], pg.tab);
+    const chips = pChips('ep-tab', [['perfil', 'Perfil'], ['cuenta', 'Cuenta']], pg.tab);
     const D2 = pg.datos; if (!D2) return h1 + chips + pNota('Cargando…');
     if (D2.error) return h1 + chips + pNota('No se pudo cargar tu perfil. Inténtalo de nuevo.');
     const v = pg.v || {};
     const slot = (a, label, sub, url, alto) => `<button type="button" data-a="${a}" style="${BTN};position:relative;overflow:hidden;width:100%;min-height:${alto || 110}px;padding:18px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.02);color:#E8E2D9;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);outline:1.5px dashed rgba(242,166,90,.35);outline-offset:-8px">${url ? `<img src="${esc(url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5">` : ''}<span style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg><span style="font-size:14px;font-weight:500">${url ? 'Cambiar ' + label.toLowerCase() : label}</span><span style="font-size:12px;color:#8E8880">${sub}</span></span></button>`;
-    if (pg.tab === 'estilo') return h1 + chips + pFilas([{ a: 'eco2', data: ' data-k="estilo"', label: 'Estilo', sub: 'Marcos, color del nombre, fondos e insignias', path: P.star }]) + pNota('Lo que elijas se ve en tu perfil, tus comentarios y los lives.');
     if (pg.tab === 'cuenta') return h1 + chips + pFilas([{ a: 'pf', data: ' data-k="nombre"', label: 'Nombre de usuario', sub: '@' + esc(yo()), path: P.user }, { a: 'pf', data: ' data-k="email"', label: 'Correo', sub: 'Cambiar tu correo', path: P.doc }, { a: 'pf', data: ' data-k="pass"', label: 'Contraseña', sub: 'Cambiar tu contraseña', path: P.gear }]);
     return h1 + chips
       + bloque(`<div style="display:flex;flex-direction:column;gap:18px">${slot('ep-avatar', 'Foto de perfil', 'Subir foto', D2.avatar ? img(D2.avatar, 'c_fill,g_face,w_300,h_300,q_auto,f_auto') : '')}${slot('ep-banner', 'Portada', '3:1 · 1500 × 500', D2.banner ? img(D2.banner, 'c_fill,g_auto,w_900,h_300,q_auto,f_auto') : '')}</div>`)
       + bloque(`<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:7px"><label for="ep-bio" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Biografía</label><textarea id="ep-bio" data-f="ep-bio" maxlength="200" rows="3" placeholder="Cuéntale a la gente qué haces" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(v['ep-bio'] || '')}</textarea><span style="font-size:12px;color:#8E8880">${(v['ep-bio'] || '').length} de 200</span></div>${REDES.map(([k, l, ph]) => campoF('ep-' + k, l, ph, v['ep-' + k] || '', 'url', 'url')).join('')}</div>`)
-      + pFilas([{ a: 'ep-tab', data: ' data-k="estilo"', label: 'Estilo', sub: 'Marcos, color del nombre, fondos e insignias', path: P.star }, { a: 'ep-tab', data: ' data-k="cuenta"', label: 'Cuenta', sub: 'Usuario, correo y contraseña', path: P.gear }])
+      + pFilas([{ a: 'ep-tab', data: ' data-k="cuenta"', label: 'Cuenta', sub: 'Usuario, correo y contraseña', path: P.gear }])
       + botonesPub('Guardar', 'ep-guardar');
   }
   async function guardarPerfil(btn) {
@@ -1635,9 +1677,10 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (a === 'av-prueba') { const r = await jenviar('/push/prueba', 'POST', {}); toastV3(r.ok && r.d.enviados ? 'Aviso de prueba enviado' : 'No hay dispositivos con avisos activos'); return; }
   }
   async function abrirEco2(tipo) {
-    if (!yo()) { g('ugPedirSesion')?.('usar tu economía'); return; }
+    if (!yo()) { g('ugPedirSesion')?.('ver tus planes'); return; }
+    if (tipo === 'estilo') { ir('economy'); return; }   // la tienda de estilo del perfil se retiró (Jhonatan, 20 dic 2026)
     const prev = S.page && S.page.tipo === tipo ? S.page : null;
-    S.page = { tipo, titulo: { 'mi-premium': 'MI PLAN', planes: 'PLANES', rendimiento: 'CREADOR', referidos: 'REFERIDOS', misiones: 'MISIONES', estilo: 'ESTILO', 'regalar-premium': 'REGALAR', 'nexa-mensajes': 'NEXA' }[tipo], datos: null, v: {}, f: prev ? prev.f : {}, paso: 0 };
+    S.page = { tipo, titulo: { 'mi-premium': 'MI PLAN', planes: 'PLANES', rendimiento: 'CREADOR', referidos: 'REFERIDOS', misiones: 'MISIONES', 'regalar-premium': 'REGALAR', 'nexa-mensajes': 'NEXA' }[tipo], datos: null, v: {}, f: prev ? prev.f : {}, paso: 0 };
     if (prev) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: tipo });
     await eco2Cargar(S.page);
     if (S.page && S.page.tipo === tipo) pintar({ sinAnim: true, mantener: true });
@@ -1649,12 +1692,11 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (pg.tipo === 'rendimiento') { const [st, pf] = await Promise.all([jget(`/economia/mis-estadisticas?dias=${f.dias || 30}`, 10000), jget(`/usuarios/perfil-publico/${encodeURIComponent(yo())}`, 9000)]); pg.datos = st.ok ? { ...st.d, seguidores: pf.ok ? pf.d.usuario?.seguidores || 0 : 0 } : { error: 'No se pudieron cargar tus estadísticas' }; return; }
     if (pg.tipo === 'referidos') { const r = await jget('/referidos/mio', 9000); pg.datos = r.ok ? r.d : { error: 'No se pudo cargar' }; return; }
     if (pg.tipo === 'misiones') { const r = await jget('/misiones', 9000); pg.datos = r.ok ? r.d : { error: r.d.error || 'No se pudieron cargar' }; return; }
-    if (pg.tipo === 'estilo') { const [c, m] = await Promise.all([jget('/extras/catalogo', 9000), jget('/extras/mio', 9000)]); pg.datos = c.ok && m.ok ? { cfg: c.d, mio: m.d } : { error: 'No se pudo cargar tu estilo' }; return; }
     if (pg.tipo === 'nexa-mensajes') { const r = await jget('/nexus/cuota', 9000); pg.datos = r.ok ? r.d : { error: 'No se pudo cargar' }; return; }
   }
   function eco2Pagina(pg) {
     const D2 = pg.datos, f = pg.f || {};
-    const cab = { 'mi-premium': ['Premium', 'activo.'], planes: ['Elige tu', 'plan.'], rendimiento: ['Tu', 'rendimiento.'], referidos: ['Invita y', 'ganan los dos.'], misiones: ['Misiones de', 'la semana.'], estilo: ['Estilo del', 'perfil.'], 'regalar-premium': ['Regala', 'Premium.'], 'nexa-mensajes': ['Mensajes', 'de Nexa.'] }[pg.tipo];
+    const cab = { 'mi-premium': ['Premium', 'activo.'], planes: ['Elige tu', 'plan.'], rendimiento: ['Tu', 'rendimiento.'], referidos: ['Invita y', 'ganan los dos.'], misiones: ['Misiones de', 'la semana.'], 'regalar-premium': ['Regala', 'Premium.'], 'nexa-mensajes': ['Mensajes', 'de Nexa.'] }[pg.tipo];
     let h = h1V3(cab[0], cab[1]);
     if (!D2) return h + pNota('Cargando…');
     if (D2.error) return h + pNota(esc(D2.error));
@@ -1707,21 +1749,6 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const ic = { comentar: P.chat, favorito: P.heart, seguir: P.user, directo: P.live, apoyar: P.coin, regalo: 'M4 11h16v9H4zM12 11v9M3 7.5h18V11H3zM12 7.5c-1-3-5-3-5-1s3 1 5 1zm0 0c1-3 5-3 5-1s-3 1-5 1z' };
       return h + pFilas(D2.misiones.map(m => ({ a: m.completa && !m.reclamada ? 'mis-reclamar' : 'bz-noop', data: ` data-id="${esc(m.id)}"`, label: (m.titulo), sub: m.reclamada ? 'Reclamada' : `${m.completa ? 'Completada' : `${m.progreso} de ${m.objetivo}`} · ${[m.uc ? `${m.uc} Lurs` : '', m.insignia ? `Insignia ${esc(m.insignia.nombre)}` : ''].filter(Boolean).join(' + ')}`, path: ic[m.tipo] || P.star, badge: m.completa && !m.reclamada ? 'RECLAMAR' : '' })));
     }
-    if (pg.tipo === 'estilo') {
-      const cfg = D2.cfg || {}, mio = D2.mio || {}, mios = new Set(mio.cosmeticos || []), est = mio.estilo || {};
-      const TT = [['marco', 'Marcos'], ['color', 'Color del nombre'], ['fondo', 'Fondos'], ['insignia', 'Insignias']].concat((cfg.packs || []).length ? [['pack', 'Packs']] : []);
-      const tab = f.tab || 'marco';
-      const eq = c => c.tipo === 'insignia' ? (est.insignias || []).includes(c.id) : est[c.tipo] === c.id;
-      const req = c => !!c.req && ((c.req.verificado || 0) > ((mio.nivel || {}).verificado || 0) || (c.req.seguidores || 0) > ((mio.nivel || {}).seguidores || 0));
-      const ops = tab === 'pack'
-        ? (cfg.packs || []).map(p2 => { const arts = p2.items.map(id => (cfg.cosmeticos || []).find(c => c.id === id)).filter(Boolean), faltan = arts.filter(a => !mios.has(a.id)), lleno = faltan.reduce((t2, a) => t2 + a.precio, 0), precio = Math.max(1, Math.round(lleno * (1 - ((cfg.precios || {}).packDescuento || 0) / 100)));
-            return { k: 'pack:' + p2.id, t: esc(p2.nombre), s: `Pack completo${(cfg.precios || {}).packDescuento ? ` · ${cfg.precios.packDescuento} % menos` : ''}`, p: faltan.length ? `${lurs(precio)} Lurs` : 'Tuyo', precio, tuyo: !faltan.length }; })
-        : (cfg.cosmeticos || []).filter(c => c.tipo === tab && (!c.soloMision || mios.has(c.id))).map(c => ({ k: c.id, t: esc(c.nombre), s: c.tipo === 'marco' ? 'Marco' : c.tipo === 'color' ? 'Color del nombre' : c.tipo === 'fondo' ? 'Fondo' : 'Insignia', p: mios.has(c.id) ? 'Tuyo' : `${lurs(c.precio)} Lurs`, tag: eq(c) ? 'EN USO' : '', off: !mios.has(c.id) && req(c), precio: c.precio, tuyo: mios.has(c.id), c }));
-      const sel = ops.find(o => o.k === f.sel) || null;
-      const btn = !sel ? '' : sel.tuyo ? (sel.c ? botonesPub(eq(sel.c) ? `Quitar ${sel.t}` : `Usar ${sel.t}`, 'es-usar') : '') : botonesPub(`Comprar ${sel.t} · ${lurs(sel.precio)} Lurs`, 'es-comprar');
-      return h + pChips('es-tab', TT, tab) + (ops.length ? opcionesGrid(ops, f.sel, 'es-sel', 2) : pNota('No hay artículos en esta categoría.')) + btn
-        + pNota(`Tu saldo: ${lurs((mio.upcoins || {}).total || 0)} Lurs. Lo que compras se queda en tu cuenta para siempre.`);
-    }
     if (pg.tipo === 'regalar-premium') {
       const pls = D2.planes.filter(x => x.monedas);
       return h + bloque(campoF('rg-u', 'Para', '@usuario', (pg.v || {})['rg-u'] || ''))
@@ -1762,29 +1789,6 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       case 'rf-copiar': { const v = d.getElementById('rf-link')?.value || ''; try { await navigator.clipboard.writeText(v); toastV3('Enlace copiado'); } catch (_) { d.getElementById('rf-link')?.select(); } return; }
       case 'rf-wa': { const v = d.getElementById('rf-link')?.value || ''; window.open('https://wa.me/?text=' + encodeURIComponent('Te invito a Lurveta: ' + v), '_blank', 'noopener'); return; }
       case 'mis-reclamar': { if (b) b.disabled = true; const r = await jenviar(`/misiones/${encodeURIComponent(b.dataset.id)}/reclamar`, 'POST'); if (!r.ok) { toastV3(r.d.error || 'No se pudo reclamar'); if (b) b.disabled = false; return; } window.dispatchEvent(new Event('ug:upcoins')); toastV3(r.d.insignia ? '¡Nueva insignia desbloqueada!' : `+${r.d.uc} Lurs`); if (r.d.misiones) { pg.datos = r.d.misiones; refrescar(); } else await recargar(); return; }
-      case 'es-tab': pg.f = { ...pg.f, tab: b.dataset.k, sel: null }; refrescar(); return;
-      case 'es-sel': pg.f = { ...pg.f, sel: b.dataset.k }; refrescar(); return;
-      case 'es-comprar': {
-        const k = pg.f.sel || ''; const esPack = k.startsWith('pack:'), cfg = pg.datos.cfg;
-        const item = esPack ? (cfg.packs || []).find(p2 => 'pack:' + p2.id === k) : (cfg.cosmeticos || []).find(c => c.id === k); if (!item) return;
-        const ok = typeof customConfirm === 'function' ? await customConfirm({ title: 'Comprar con Lurs', msg: `¿Comprar «${item.nombre}» con tus Lurs? Se queda en tu cuenta para siempre.`, okText: 'Comprar', okDanger: false }) : confirm(`¿Comprar «${item.nombre}»?`);
-        if (!ok) return;
-        if (b) b.disabled = true;
-        const r = await jenviar(esPack ? '/extras/pack' : '/extras/cosmetico', 'POST', { id: item.id, clave: claveIdem() });
-        if (b) b.disabled = false;
-        if (!r.ok) { toastV3(r.d.error || 'No se pudo completar'); return; }
-        window.dispatchEvent(new Event('ug:upcoins')); toastV3(`¡${item.nombre} es tuyo!`); try { window.UGX?.cargarMio && (await window.UGX.cargarMio(true)); } catch (_) {} await recargar(); return;
-      }
-      case 'es-usar': {
-        const c = (pg.datos.cfg.cosmeticos || []).find(x => x.id === pg.f.sel); if (!c) return;
-        const est = pg.datos.mio.estilo || {}, en = c.tipo === 'insignia' ? (est.insignias || []).includes(c.id) : est[c.tipo] === c.id;
-        let cambio;
-        if (c.tipo === 'insignia') { const l = en ? (est.insignias || []).filter(i => i !== c.id) : [...(est.insignias || []), c.id]; if (l.length > 3) { toastV3('Puedes mostrar hasta 3 insignias: quita una primero'); return; } cambio = { insignias: l }; }
-        else cambio = { [c.tipo]: en ? '' : c.id };
-        const r = await jenviar('/extras/estilo', 'PUT', cambio);
-        if (!r.ok) { toastV3(r.d.error || 'No se pudo guardar'); return; }
-        pg.datos.mio.estilo = r.d.estilo; refrescar(); return;
-      }
       case 'rg-sel': pg.v = { ...pg.v, ...leerF() }; pg.f = { ...pg.f, plan: b.dataset.k }; refrescar(); return;
       case 'rg-regalar': {
         const fv = leerF(); pg.v = fv;
@@ -1970,9 +1974,9 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     // Ajuste de Jhonatan: el panel admin y el mapa del prototipo no aparecen en la plataforma.
     let menu = [
       { a: 'mi-perfil', label: 'Mi perfil', sub: 'Tu página pública, seguidores y publicaciones', path: P.user },
+      { a: 'ir', data: ' data-s="economy"', label: 'Planes', sub: 'Premium, Lurs, pagos y retiros', path: P.coin },
       { a: 'ir', data: ' data-s="tools"', label: 'Herramientas', sub: 'Publicar, revisar y medir lo tuyo', path: P.tools },
       ...(biz ? [{ a: 'ir', data: ' data-s="business"', label: 'Panel Business', sub: 'Ingresos, descargas y equipo', path: P.chart }] : []),
-      { a: 'ir', data: ' data-s="economy"', label: 'Economía', sub: 'Lurs, planes, pagos y retiros', path: P.coin },
       { a: 'notificaciones', label: 'Notificaciones', sub: 'Respuestas, ventas, seguidores y avisos', path: P.bell },
       { a: 'href', data: ' data-u="./chats.html"', label: 'Mensajes', sub: 'Chats, grupos y comunidades', path: P.chat },
       { a: 'favoritos', label: 'Favoritos y colecciones', sub: 'Lo que guardaste para después', path: P.heart },
@@ -1997,7 +2001,7 @@ ${cuenta}
     }
   }
 
-  // ── 8 · Economía (idéntica al diseño; datos reales de /monedas/saldo, /tienda y /monedas/movimientos) ──
+  // ── 8 · Planes (antes «Economía»; ajuste de Jhonatan: se llama Planes, los planes van primero y se llega desde el Inicio y el menú; datos reales de /monedas/saldo, /tienda y /monedas/movimientos) ──
   const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const lurs = n => Math.floor(+n || 0).toLocaleString('es-CO');
   const fechaCorta = f => { const x = new Date(f); return isNaN(x) ? '' : x.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }); };
@@ -2005,6 +2009,13 @@ ${cuenta}
     const yoU = (yo() || '').toLowerCase(), n = Math.floor(+m.monedas || 0), f = fechaCorta(m.fecha);
     const de = String(m.usuario || ''), para = String(m.destinatario || '');
     if (m.recibido) return { t: m.tipo === 'regalo' ? `Apoyo de @${de}` : m.tipo === 'compra' ? `Venta a @${de}` : `De @${de}`, d: `Ganados · antes del 10 % de Lurveta${m.estado === 'retenida' ? ' · en retención' : ''} · ${f}`, v: `+${lurs(n)}`, gan: true };
+    // Compras pagadas con Lurs (estilo, prioridad, cambio de nombre…): gasto, no recarga. El estilo retirado se ve como devolución.
+    if (m.tipo === 'compra' && m.metodo === 'upcoins') {
+      const estilo = /^(cosmetico|pack):/.test(m.planId || '');
+      if (estilo && m.estado === 'revertida') return { t: 'Devolución del estilo del perfil', d: `Para gastar · ${f}`, v: `+${lurs(n)}`, gan: false };
+      const T2 = estilo ? 'Estilo del perfil' : /^prioridad:/.test(m.planId || '') ? 'Revisión prioritaria' : /^promolive:/.test(m.planId || '') ? 'Promoción' : m.planId === 'nombre' ? 'Cambio de nombre' : 'Compra con Lurs';
+      return { t: T2, d: `Pagado con Lurs${m.estado === 'revertida' ? ' · devuelto' : ''} · ${f}`, v: `−${lurs(n)}`, gan: false };
+    }
     const T = { compra: ['Recarga de Lurs', 'Para gastar', '+'], mision: ['Misión cumplida', 'Para gastar', '+'], regalo: [para && para.toLowerCase() !== yoU ? `Apoyo a @${para}` : 'Regalo', 'Pagado con Lurs', '−'], acceso: ['Acceso directo a un enlace', 'Pagado con Lurs', '−'], plan: ['Premium', n ? 'Pagado con Lurs' : 'Pagado con dinero', n ? '−' : ''], curso: ['Curso de Lurveta Academy', 'Pagado con Lurs', '−'], business: ['Plan Business', 'Pagado con Lurs', '−'] }[m.tipo] || ['Movimiento', '', ''];
     return { t: T[0], d: `${T[1]}${T[1] ? ' · ' : ''}${f}`, v: T[2] ? `${T[2]}${lurs(n)}` : (m.usd ? `US$${(+m.usd).toFixed(2).replace('.', ',')}` : ''), gan: false };
   }
@@ -2032,14 +2043,16 @@ ${cuenta}
       { a: 'eco2', data: ' data-k="mi-premium"', label: 'Mi Premium', sub: 'Tu plan, renovación y beneficios', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
       { a: 'eco2', data: ' data-k="rendimiento"', label: 'Rendimiento', sub: 'Lo que ganas por publicación', path: P.chart },
       { a: 'eco2', data: ' data-k="misiones"', label: 'Misiones', sub: 'Gana Lurs cada semana', path: P.star },
-      { a: 'eco2', data: ' data-k="estilo"', label: 'Estilo', sub: 'Marcos, colores y temas con Lurs', path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z' },
       { a: 'eco2', data: ' data-k="regalar-premium"', label: 'Regalar Premium', sub: 'A un amigo, pagado con Lurs', path: 'M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9S10.5 4.5 8 5s-1 4 4 4c5 0 6.5-3.5 4-4s-4 4-4 4' },
       { a: 'eco2', data: ' data-k="referidos"', label: 'Referidos', sub: 'Invita y gana Lurs', path: P.people },
       ...(E.cat?.nexaTarifa ? [{ a: 'eco2', data: ' data-k="nexa-mensajes"', label: 'Mensajes de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
     ];
     return `${halo()}<div style="position:relative;padding:18px 24px 48px">
-${cabLateral('ECONOMÍA')}
-<div class="v3-rise" style="position:relative;margin-top:26px;padding:22px;border-radius:26px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22);animation-delay:.06s">
+${cabLateral('PLANES')}
+${h1V3('Elige tu', 'plan.')}
+${planes.length ? `<div class="v3-hs v3-rise" style="gap:12px;margin:22px -24px 0;padding:0 24px 6px">${planes.map(pl => `<div style="flex:none;width:256px;padding:20px;border-radius:24px;scroll-snap-align:start;background:${pl.bg};box-shadow:${pl.ring};display:flex;flex-direction:column;gap:12px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="${SERIF};font-size:32px;line-height:1">${pl.name}</span>${pl.cur ? `<span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">TU PLAN</span>` : ''}</span>${pl.perks.map(pk => `<span style="display:flex;gap:10px;align-items:center;font-size:13.5px;color:#E8E2D9">${check}${esc(pk)}</span>`).join('')}<button class="v3-press" data-a="eco2" data-k="planes" style="${BTN};margin-top:6px;height:44px;border-radius:14px;background:${pl.fill ? A : 'transparent'};color:${pl.fill ? '#0B0A0C' : '#F4F1EC'};font-size:14px;font-weight:600;box-shadow:${pl.fill ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.2)'}">${pl.btn}</button></div>`).join('')}</div>` : ''}
+${titSec('Tus Lurs')}
+<div class="v3-rise" style="position:relative;margin-top:14px;padding:22px;border-radius:26px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22);animation-delay:.06s">
 <div aria-hidden="true" style="position:absolute;right:-60px;top:-80px;width:240px;height:240px;background:radial-gradient(closest-side,rgba(242,166,90,.35),rgba(242,166,90,0))"></div>
 <span style="position:relative;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.2em;color:${A}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9.5 7.5v9h5"></path></svg>TUS LURS</span>
 <div style="position:relative;margin-top:10px;display:flex;align-items:baseline;gap:8px"><span style="${SERIF};font-size:64px;line-height:.9">${total}</span><span style="font-size:14px;color:#C9C2B8">Lurs en total</span></div>
@@ -2053,11 +2066,10 @@ ${cabLateral('ECONOMÍA')}
 </div>
 </div>
 <p class="v3-rise" style="margin:14px 2px 0;font-size:12.5px;line-height:1.5;color:#A39C93;animation-delay:.1s">Retiras desde US$10 con PayPal o Mercado Pago. Lo ganado se retiene ${dias} días para cubrir contracargos. En ventas y apoyos recibes el 90 %; Lurveta se queda con el 10 %.</p>
-${planes.length ? `${titSec('Planes')}<div class="v3-hs v3-rise" style="gap:12px;margin:14px -24px 0;padding:0 24px 6px">${planes.map(pl => `<div style="flex:none;width:256px;padding:20px;border-radius:24px;scroll-snap-align:start;background:${pl.bg};box-shadow:${pl.ring};display:flex;flex-direction:column;gap:12px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="${SERIF};font-size:32px;line-height:1">${pl.name}</span>${pl.cur ? `<span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">TU PLAN</span>` : ''}</span>${pl.perks.map(pk => `<span style="display:flex;gap:10px;align-items:center;font-size:13.5px;color:#E8E2D9">${check}${esc(pk)}</span>`).join('')}<button class="v3-press" data-a="eco2" data-k="planes" style="${BTN};margin-top:6px;height:44px;border-radius:14px;background:${pl.fill ? A : 'transparent'};color:${pl.fill ? '#0B0A0C' : '#F4F1EC'};font-size:14px;font-weight:600;box-shadow:${pl.fill ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.2)'}">${pl.btn}</button></div>`).join('')}</div>` : ''}
 ${titSec('Movimientos', MESES[new Date().getMonth()])}
 <div class="v3-rise" style="margin-top:8px;display:flex;flex-direction:column">${E.movs === undefined ? `<p style="margin:12px 0 0;font-size:14px;color:#A39C93">Cargando…</p>` : movs.length ? movs.map(mv => `<div style="display:flex;align-items:center;gap:14px;min-height:62px;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14.5px;font-weight:500">${esc(mv.t)}</span><span style="font-size:12px;color:#8E8880">${esc(mv.d)}</span></span><span style="font-size:15px;font-weight:600;color:${mv.gan ? A : '#F4F1EC'}">${esc(mv.v)}</span></div>`).join('') : `<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#A39C93">Este mes no tienes movimientos.</p>`}</div>
-<div class="v3-rise" style="margin-top:30px;${SERIF};font-size:28px">Más de tu economía</div>
-<nav class="v3-rise" aria-label="Más de tu economía" style="margin-top:6px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+<div class="v3-rise" style="margin-top:30px;${SERIF};font-size:28px">Más de tus planes y Lurs</div>
+<nav class="v3-rise" aria-label="Más de tus planes y Lurs" style="margin-top:6px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
 </div>`;
   }
   async function cargarEco() {
@@ -2298,23 +2310,33 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const fn = PANT[S.screen] || inicio;
     const main = d.createElement('main');
     main.className = 'v3-scr' + (SIDE.has(S.screen) ? ' v3-side' : '') + (o.sinAnim ? ' v3-noanim' : '');
-    main.setAttribute('aria-label', { home: 'Inicio', explore: 'Explorar', nexa: 'Respuesta de Nexa', detail: S.detail ? S.detail.title : 'Publicación', profile: 'Menú del perfil', blog: 'Blog', video: 'Video', page: S.page ? S.page.titulo : 'Página' }[S.screen] || 'Lurveta');
+    main.setAttribute('aria-label', { home: 'Inicio', explore: 'Explorar', nexa: 'Respuesta de Nexa', detail: S.detail ? S.detail.title : 'Publicación', profile: 'Menú del perfil', blog: 'Blog', video: 'Video', page: S.page ? S.page.titulo : 'Página', economy: 'Planes' }[S.screen] || 'Lurveta');
     const y = o.mantener && ultimaMain && ultimaMain.isConnected ? ultimaMain.scrollTop : 0;
+    const nx = d.getElementById('nx-q'), nxV = o.mantener && nx ? nx.value : '', nxF = o.mantener && nx && d.activeElement === nx;
     main.innerHTML = fn();
     marco.querySelectorAll('main.v3-scr, .v3-flota').forEach(n => n.remove());
     marco.prepend(main);
     if (S.screen === 'explore') { marco.insertAdjacentHTML('beforeend', flotaNexa()); vigilarCatalogo(main); }
+    if (S.screen === 'nexa') { marco.insertAdjacentHTML('beforeend', barraNexa(o.sinAnim)); const q = d.getElementById('nx-q'); if (nxV) q.value = nxV; if (nxF) q.focus(); }
     if (y) main.scrollTop = y;
     ultimaMain = main;
     html.dataset.v3 = S.screen;
   }
   const refrescar = () => pintar({ sinAnim: true, mantener: true });
+  // Ajuste de Jhonatan («al volver salta o se queda en bucle»): cada entrada del historial guarda la página o la
+  // publicación que mostraba. Antes, Atrás volvía a pintar la última página abierta (bucle) o, si la publicación no
+  // estaba en el catálogo cargado, saltaba al Inicio.
+  const PAGS = new Map(), DETS = new Map();
+  let pidSeq = 0;
   function ir(screen, o = {}) {
     if (!PANT[screen]) screen = 'home';
     const antes = S.screen;
     if (screen === 'detail' && antes === 'detail' && !o.forzar && !o.id) return;
+    if (screen === 'detail' && S.detail && S.detail._id) DETS.set(S.detail._id, S.detail);
     if (!o.desdeHistoria) {
       const st = { v3: screen, ...(o.id ? { id: o.id } : {}), ...(o.p ? { p: o.p } : {}) };
+      if (screen === 'page' && S.page) { S.page._pid = S.page._pid || ++pidSeq; PAGS.set(S.page._pid, S.page); st.pid = S.page._pid; if (S.page.tipo === 'publicar' && S.pub) st.paso = S.pub.paso || 0; }
+      if (screen === 'detail' && S.detail && S.detail._id) st.id = S.detail._id;
       const u = new URL(location.href);
       if (screen === 'detail' && o.id) u.searchParams.set('id', o.id); else u.searchParams.delete('id');
       u.searchParams.delete('tab');
@@ -2325,7 +2347,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     if (screen === 'tools') { if (!yo()) { g('ugPedirSesion')?.('usar tus herramientas'); return; } cargarTools(); }
     if (screen === 'settings') cargarAjustes();
     if (screen === 'business') { if (!yo()) { g('ugPedirSesion')?.('usar Lurveta Business'); return; } cargarBiz(); }
-    if (screen === 'economy') { if (!yo()) { g('ugPedirSesion')?.('ver tu economía'); return; } cargarEco(); }
+    if (screen === 'economy') { if (!yo()) { g('ugPedirSesion')?.('ver los planes'); return; } cargarEco(); }
     if (screen === 'blog') cargarBlog();
     const cambiar = () => { S.screen = screen; saliendo = false; pintar({ sinAnim: o.sinAnim }); if (screen === 'home' && o.foco) setTimeout(() => d.getElementById('nx-home')?.focus(), 60); };
     const actual = marco.querySelector('main.v3-scr');
@@ -2345,7 +2367,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'ir': ir(b.dataset.s); break;
       case 'perfil': S.from = S.screen; ir('profile'); break;
       case 'volver': if (history.state && history.state.v3 && history.length > 1) history.back(); else ir(S.screen === 'page' ? 'detail' : (S.from && S.from !== S.screen ? S.from : 'home')); break;
-      case 'sugerencia': preguntar(SUGERENCIA); break;
+      case 'banner-cerrar': bannerVer = false; d.getElementById('v3-banner')?.replaceChildren(); break;
       case 'pregunta-nexa': ir('home', { foco: true }); break;
       case 'nexa-reintentar': preguntar(S.nexa.q); break;
       case 'nexa-opciones': if (typeof nxToggle === 'function') nxToggle(); break;
@@ -2376,7 +2398,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'bz': abrirBz(b.dataset.k); break;
       case 'bz-ir': case 'bz-estado': case 'bz-tab': case 'bz-dias': case 'bz-plan': case 'bz-nuevo': case 'bz-cancelar': case 'bz-inv': case 'bz-invitar': case 'bz-invitar-no': case 'bz-transferir': case 'bz-transferir-no': case 'bz-transferir-ok': case 'bz-proy': case 'bz-editar': case 'bz-guardar': case 'bz-archivar': case 'bz-invitar-ok': case 'bz-miembro': case 'bz-activar': case 'bz-inv-acc': case 'bz-cambiar-plan': bzAccion(b.dataset.a, b); break;
       case 'bz-noop': case 'bz-arch': break;
-      case 'eco2': case 'eco2-planes': case 'mp-rec': case 'pl-sel': case 'pl-atras': case 'pl-pagar': case 'rd-dias': case 'rf-copiar': case 'rf-wa': case 'mis-reclamar': case 'es-tab': case 'es-sel': case 'es-comprar': case 'es-usar': case 'rg-sel': case 'rg-regalar': case 'nx-lurs': eco2Accion(b.dataset.a, b); break;
+      case 'eco2': case 'eco2-planes': case 'mp-rec': case 'pl-sel': case 'pl-atras': case 'pl-pagar': case 'rd-dias': case 'rf-copiar': case 'rf-wa': case 'mis-reclamar': case 'rg-sel': case 'rg-regalar': case 'nx-lurs': eco2Accion(b.dataset.a, b); break;
       case 'vid-tipo': case 'vid-subir': case 'vid-mini': case 'vid-elegir': case 'vid-dest': case 'vid-publicar': videoAccion(b.dataset.a, b); break;
       case 'descargar': descargar(); break;
       case 'pg': abrirPagina(b.dataset.p); break;
@@ -2422,6 +2444,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'cu-ok': case 'ce-ok': case 'ca-ok': case 'cc-enviar': case 'rp-detectar': case 'rp-usar': case 'rp-ok': cuentaAccion(b.dataset.a, b); break;
       case 'publicar': abrirPublicar(); break;
       case 'pub-cat': case 'pub-sig': case 'pub-atras': case 'pub-img': case 'pub-aloj': case 'pub-arc-quitar': case 'pub-plantilla': case 'pub-nexa-desc': case 'pub-nexa-rev': case 'pub-declara': case 'pub-enviar': pubAccion(b.dataset.a, b); break;
+      case 'mp-gestionar': abrirMisPub('gestionar', b.dataset.id); break;
       case 'mis-pub': case 'mp-tab': case 'mp-ir': case 'mp-cat': case 'mp-dias': case 'mp-nivel': case 'mp-portada': case 'mp-nexa': case 'mp-guardar': case 'mp-prioridad': case 'mp-eliminar': case 'mp-pagar': misPubAccion(b.dataset.a, b); break;
       case 'mp-nada': break;
       case 'pa-motivo': case 'pa-monto': case 'pa-res': case 'pa-app': case 'pa-reportar': case 'pa-intentar': case 'pa-apoyar': case 'pa-compat': pubAccAccion(b.dataset.a, b); break;
@@ -2535,11 +2558,19 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const scr = st.v3 || 'home';
     if (scr === 'detail') {
       const id = st.id || new URL(location.href).searchParams.get('id');
-      const it = (S.detail && S.detail._id === id) ? S.detail : items().find(i => i._id === id);
-      if (it) { S.detail = it; ir('detail', { desdeHistoria: true, forzar: true }); } else ir('home', { desdeHistoria: true });
+      const it = (S.detail && S.detail._id === id) ? S.detail : DETS.get(id) || items().find(i => i._id === id);
+      if (it) { S.detail = it; ir('detail', { desdeHistoria: true, forzar: true }); } else if (id) jget(`/items/${encodeURIComponent(id)}`, 8000).then(r => { const x = r.ok ? (r.d && r.d._id ? r.d : r.d.item) : null; if (x && x._id) { S.detail = x; ir('detail', { desdeHistoria: true, forzar: true }); } else ir('home', { desdeHistoria: true }); }); else ir('home', { desdeHistoria: true });
       return;
     }
-    if (scr === 'page' && !S.page) { ir('detail', { desdeHistoria: true, forzar: true }); return; }
+    if (scr === 'page') {
+      const pg = st.pid ? PAGS.get(st.pid) : null;
+      if (!pg) { if (S.detail) ir('detail', { desdeHistoria: true, forzar: true }); else ir('home', { desdeHistoria: true }); return; }
+      S.page = pg;
+      if (pg.tipo === 'publicar' && S.pub && st.paso != null) { pubLeer(); S.pub.paso = st.paso; pg.titulo = `PUBLICAR · ${st.paso + 1} DE 4`; }
+      ir('page', { desdeHistoria: true, sinAnim: S.screen === 'page' });
+      try { marco.querySelector('main.v3-scr').scrollTop = 0; } catch (_) {}
+      return;
+    }
     ir(scr, { desdeHistoria: true });
   });
 
@@ -2555,8 +2586,11 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     montar();
     const q = new URLSearchParams(location.search);
     const tabIni = typeof currentTab !== 'undefined' ? currentTab : 'main';
-    try { history.replaceState({ ...(history.state || {}), v3: 'home' }, '', location.pathname + location.search + location.hash); } catch (_) {}
+    // Al volver a la biblioteca desde otra página (Mensajes, Academy…) se recupera la pantalla en la que estabas
+    const st0 = history.state || {}, volverA = ['profile', 'explore', 'economy', 'blog', 'video', 'tools', 'settings', 'business'].includes(st0.v3) && !q.get('v3') && !q.get('id') ? st0.v3 : '';
+    try { history.replaceState({ ...st0, v3: volverA || 'home' }, '', location.pathname + location.search + location.hash); } catch (_) {}
     pintar();
+    if (volverA) setTimeout(() => { if (!S.legado && S.screen === 'home') ir(volverA, { desdeHistoria: true, sinAnim: true }); }, 0);
     if (tabIni && tabIni !== 'main') { S.legado = true; html.classList.add('v3-legado'); raiz.querySelector('#v3-volver').hidden = false; }
     // Enlace directo a una pantalla del diseño (p. ej. ?v3=video desde la portada o el antiguo live.html)
     const colIni = q.get('coleccion'); if (colIni && /^[a-f\d]{24}$/i.test(colIni) && !S.legado) setTimeout(() => abrirColeccion('ver', colIni), 300);

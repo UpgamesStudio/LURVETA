@@ -90,12 +90,15 @@
 
   // ── Estilo: clases para pintar marcos, colores, fondos e insignias ───────
   const clasesMarco = id => id ? ['ugs-marco', 'ugs-m-' + id] : [];
+  // El estilo del perfil se retiró (20 dic 2026): ya no se pinta ningún marco, color, fondo ni insignia
   function insigniasHTML(ids) {
+    return '';
     const l = (ids || []).map(id => (cfg?.cosmeticos || []).find(c => c.id === id)).filter(Boolean);
     return l.length ? `<span class="ugs-ins">${l.map(c => `<span title="${esc(c.nombre)}">${esc(c.emoji)} ${esc(c.nombre)}</span>`).join('')}</span>` : '';
   }
   /** Aplica un estilo a elementos existentes: { avatar, nombre, fondo, insignias } (cualquiera opcional). */
   function aplicarEstilo(estilo = {}, el = {}) {
+    estilo = {};   // solo se limpian las clases que pudiera tener
     if (el.avatar) { el.avatar.className = el.avatar.className.replace(/\bugs-(marco|m-\S+)\b/g, '').trim(); clasesMarco(estilo.marco).forEach(c => el.avatar.classList.add(c)); }
     if (el.nombre) { el.nombre.className = el.nombre.className.replace(/\bugs-c-\S+\b/g, '').trim(); if (estilo.color) el.nombre.classList.add('ugs-c-' + estilo.color); }
     if (el.fondo) { el.fondo.className = el.fondo.className.replace(/\bugs-f-\S+\b/g, '').trim(); if (estilo.fondo) el.fondo.classList.add('ugs-f-' + estilo.fondo); }
