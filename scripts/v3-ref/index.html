@@ -13,7 +13,7 @@
   const ini = fuente.indexOf('<script type="text/x-dc"');
   const codigo = fuente.slice(fuente.indexOf('>', ini) + 1, fuente.indexOf('</' + 'script>', ini));
   class DCLogic { constructor(props) { this.props = props; } setState(p) { Object.assign(this.state, typeof p === 'function' ? p(this.state) : p); programar(); } }
-  const Component = new Function('DCLogic', codigo + '\n;return Component;')(DCLogic);
+  const Component = new Function('DCLogic', codigo.replace(/\/_blob\//g, './_blob/') + '\n;return Component;')(DCLogic);
   const comp = new Component({ inicio: q.get('inicio') || 'home', pagina: q.get('pagina') || 'mapa', accent: '#F2A65A' });
   if (q.get('estado')) Object.assign(comp.state, JSON.parse(q.get('estado')));
   const plantilla = document.createElement('template');

@@ -2,8 +2,8 @@
 html.lv3app, html.lv3app body { background: #07070A !important; }
 html.lv3app:not(.v3-legado) body { overflow: hidden !important; }
 /* La v3 no tiene barra inferior ni la cabecera de siempre: se navega con las pestañas y el avatar */
-html.lv3app #bottom-nav, html.lv3app #app-header, html.lv3app #nxFab, html.lv3app #tut-fab, html.lv3app .v3-nexa,
-html.lv3app .lv-mobile-nav, html.lv3app .v3-tabs { display: none !important; }
+html.lv3app body #bottom-nav#bottom-nav, html.lv3app body #app-header#app-header, html.lv3app body #nxFab#nxFab, html.lv3app body #tut-fab#tut-fab,
+html.lv3app body .v3-nexa.v3-nexa, html.lv3app body .lv-mobile-nav.lv-mobile-nav, html.lv3app body .v3-tabs.v3-tabs, html.lv3app body .lv-mode-fallback.lv-mode-fallback { display: none !important; }
 html.lv3app:not(.v3-legado) #main-view, html.lv3app:not(.v3-legado) #category-row, html.lv3app:not(.v3-legado) #new-view,
 html.lv3app:not(.v3-legado) #favs-view, html.lv3app:not(.v3-legado) #profile-view, html.lv3app:not(.v3-legado) #economia-view,
 html.lv3app:not(.v3-legado) #ug-verif, html.lv3app:not(.v3-legado) #tutorial-overlay, html.lv3app:not(.v3-legado) [id^="btut-"] { display: none !important; }
