@@ -26,9 +26,12 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     await ctx.route('**/*', async r => {
       const u = new URL(r.request().url());
       if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && u.pathname === '/tienda/catalogo' && catProd) return r.fulfill({ status: 200, contentType: 'application/json', body: catProd });
-      if (sinCsp && u.pathname.endsWith('/biblioteca.html')) {
-        const res = await r.fetch(); let b = await res.text(); b = b.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, '');
-        return r.fulfill({ response: res, body: b });
+      if ((u.hostname === '127.0.0.1' || u.hostname === 'localhost') && u.pathname.startsWith('/public/')) {
+        // La vista previa local añade una cabecera CSP propia (index.js, solo desarrollo) que producción (GitHub Pages) no envía: se quita
+        const res = await r.fetch(); const h = { ...res.headers() }; delete h['content-security-policy'];
+        let b = await res.body();
+        if (sinCsp && u.pathname.endsWith('/biblioteca.html')) b = Buffer.from(b.toString().replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, ''));
+        return r.fulfill({ status: res.status(), headers: h, body: b });
       }
       if (!['127.0.0.1', 'localhost'].includes(u.hostname)) log.externos.add(u.hostname + u.pathname.split('/').slice(0, 3).join('/'));
       if (/paypal|google-analytics|googletagmanager/.test(u.hostname)) return r.abort();
