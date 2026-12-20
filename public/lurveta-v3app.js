@@ -78,7 +78,7 @@
     nexa: { q: '', thinking: false, texto: '', sub: '', items: [], error: '', code: '' }, filt: {},
     page: null, saldo: null, blog: null, vivos: null, legado: false, ghost: null,
   };
-  const SIDE = new Set(['profile', 'page', 'economy']);   // pantallas que entran deslizándose de lado
+  const SIDE = new Set(['profile', 'page', 'economy', 'tools', 'settings']);   // pantallas que entran deslizándose de lado
 
   // ── Datos: publicación → tarjeta del diseño ────────────────────────────────
   function chipsDe(it) {
@@ -513,7 +513,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     // Ajuste de Jhonatan: el panel admin y el mapa del prototipo no aparecen en la plataforma.
     let menu = [
       { a: 'mi-perfil', label: 'Mi perfil', sub: 'Tu página pública, seguidores y publicaciones', path: P.user },
-      { a: 'legado', data: ' data-t="profile"', label: 'Herramientas', sub: 'Publicar, mis publicaciones y analíticas', path: P.tools },
+      { a: 'ir', data: ' data-s="tools"', label: 'Herramientas', sub: 'Publicar, revisar y medir lo tuyo', path: P.tools },
       ...(biz ? [{ a: 'href', data: ' data-u="./business.html"', label: 'Panel Business', sub: 'Ingresos, descargas y equipo', path: P.chart }] : []),
       { a: 'ir', data: ' data-s="economy"', label: 'Economía', sub: 'Lurs, planes, pagos y retiros', path: P.coin },
       { a: 'notificaciones', label: 'Notificaciones', sub: 'Respuestas, ventas, seguidores y avisos', path: P.bell },
@@ -614,6 +614,87 @@ ${titSec('Movimientos', MESES[new Date().getMonth()])}
     if (S.screen === 'economy') pintar({ sinAnim: true, mantener: true });
   }
 
+  // ── 7 · Herramientas (datos reales de /economia/mis-estadisticas) ───────────
+  const ESTADO_PUB = { aprobado: ['PUBLICADO', '#0B0A0C', A], pendiente: ['EN REVISIÓN', '#E8E2D9', 'rgba(255,255,255,.1)'], pending: ['EN REVISIÓN', '#E8E2D9', 'rgba(255,255,255,.1)'], rechazado: ['RECHAZADO', '#F09A86', 'rgba(240,154,134,.12)'] };
+  function herramientas() {
+    const T = S.tools || {}, t = T.totales, pubs = T.publicaciones || [];
+    const k = (v, l, bl) => `<div style="padding:14px 0 14px 12px;display:flex;flex-direction:column;gap:5px;border-left:${bl}"><span style="font-size:20px;font-weight:600">${v}</span><span style="font-size:11px;line-height:1.3;color:#A39C93">${l}</span></div>`;
+    const filas = [
+      { a: 'mi-perfil', label: 'Mis publicaciones', sub: 'Tu página pública con todo lo que subiste', path: P.grid },
+      { a: 'href', data: ' data-u="./blog.html"', label: 'Mi blog', sub: 'Editor por bloques, temas y estadísticas', path: P.doc },
+      { a: 'href', data: ' data-u="./live.html?estudio=1"', label: 'Lurveta Live', sub: 'Directos con chat, regalos y Super Chats', path: P.live },
+      { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Curso Python Professional', path: P.cap },
+      { a: 'legado', data: ' data-t="economia" data-sec="creador"', label: 'Analíticas', sub: 'Vistas, descargas, apoyos y ganancias', path: P.chart },
+    ];
+    return `${halo()}<div style="position:relative;padding:18px 24px 48px">
+${cabLateral('HERRAMIENTAS')}
+<h1 class="v3-rise" style="margin:28px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Tu <em style="color:${A}">estudio.</em></h1>
+<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Publica, revisa con Nexa y mira cómo le va a lo tuyo.</p>
+<button class="v3-press v3-rise" data-a="publicar" style="${BTN};position:relative;display:block;width:100%;height:190px;margin-top:22px;padding:0;border-radius:24px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(242,166,90,.3);animation-delay:.14s">
+${pubs[0]?.image ? `<img src="${esc(img(pubs[0].image, 'c_fill,g_auto,w_900,h_460,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%">` : ''}
+<span style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,10,.95) 0%,rgba(7,7,10,.55) 60%,rgba(7,7,10,.1) 100%)"></span>
+<span style="position:absolute;left:20px;top:20px;bottom:20px;right:20px;display:flex;flex-direction:column;gap:6px"><span style="${SERIF};font-size:34px;line-height:.95">Publicar proyecto</span><span style="font-size:13px;line-height:1.45;color:#C9C2B8;max-width:220px">Juego, mod, app o recurso con capturas, video e instrucciones.</span><span style="margin-top:auto;align-self:flex-start;height:40px;padding:0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:${A};color:#0B0A0C;font-size:13px;font-weight:600">Empezar${ic(P.arrow, 16, 1.8)}</span></span>
+</button>
+${titSec('Últimos 30 días')}
+<div class="v3-rise" style="margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)">${k(t ? nfmt(t.vistas) : '—', 'Vistas', 'none')}${k(t ? nfmt(t.descargas) : '—', 'Descargas efectivas', '1px solid rgba(255,255,255,.08)')}${k(t ? nfmt(t.apoyos) : '—', 'Apoyos', '1px solid rgba(255,255,255,.08)')}</div>
+${titSec('Mis publicaciones', T.publicaciones ? `${pubs.length} publicaci${pubs.length === 1 ? 'ón' : 'ones'}` : '')}
+<div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">${!T.publicaciones ? `<p style="margin:0;font-size:14px;color:#A39C93">Cargando…</p>` : !pubs.length ? `<p style="margin:0;font-size:14px;line-height:1.5;color:#A39C93">Todavía no has publicado nada. Empieza con «Publicar proyecto».</p>` : pubs.slice(0, 6).map(x => { const e = ESTADO_PUB[x.status] || [String(x.status || '').toUpperCase(), '#A39C93', 'rgba(255,255,255,.05)']; return `<button class="v3-press" data-a="${x.status === 'aprobado' ? 'abrir' : 'mi-perfil'}" data-id="${esc(x.id)}" style="${BTN};display:flex;align-items:center;gap:14px;width:100%;padding:10px;border-radius:20px;background:#0F0E13;color:#F4F1EC;text-align:left;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><img src="${esc(img(x.image, 'c_fill,g_auto,w_160,h_160,q_auto,f_auto'))}" alt="" onerror="this.onerror=null;this.src=window.UG_PH||''" style="flex:none;width:64px;height:64px;border-radius:14px;object-fit:cover"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="${SERIF};font-size:22px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</span><span style="font-size:12px;color:#8E8880">${esc(cat(x.category))} · ${nfmt(x.totalDescargas)} descargas</span></span><span style="flex:none;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.06em;color:${e[1]};background:${e[2]}">${esc(e[0])}</span></button>`; }).join('')}</div>
+${titSec('Más herramientas')}
+<nav class="v3-rise" aria-label="Herramientas" style="margin-top:8px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+</div>`;
+  }
+  async function cargarTools() {
+    if (!yo()) return;
+    const r = await jget('/economia/mis-estadisticas?dias=30', 10000);
+    S.tools = r.ok && r.d.success !== false ? { totales: r.d.totales, publicaciones: r.d.publicaciones || [] } : { publicaciones: [] };
+    if (S.screen === 'tools') pintar({ sinAnim: true, mantener: true });
+  }
+
+  // ── 10 · Ajustes ─────────────────────────────────────────────────────────────
+  const interruptor = (on, a, k, label) => `<button role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-a="${a}" data-k="${k}" style="${BTN};position:relative;flex:none;width:52px;height:32px;border-radius:16px;padding:0;background:${on ? A : 'rgba(255,255,255,.14)'};transition:background .35s ease"><span style="position:absolute;top:4px;left:${on ? '24px' : '4px'};width:24px;height:24px;border-radius:50%;background:#F4F1EC;box-shadow:0 4px 10px rgba(0,0,0,.5);transition:left .35s cubic-bezier(.2,.8,.2,1)"></span></button>`;
+  const filaSw = (label, sub, sw) => `<div style="display:flex;align-items:center;gap:14px;min-height:62px;padding:0 4px;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">${esc(label)}</span><span style="font-size:12px;color:#8E8880">${esc(sub)}</span></span>${sw}</div>`;
+  const rotulo = t => `<span class="v3-rise" style="display:block;margin-top:28px;font-size:11px;font-weight:600;letter-spacing:.2em;color:#A39C93">${t}</span>`;
+  function ajustes() {
+    const u = yo(), A2 = S.ajustes || {}, pr = A2.prefs, mus = !(window.UGMusica && window.UGMusica.silencio);
+    const cuenta = u ? [
+      { a: 'pf', data: ' data-k="avatar"', label: 'Perfil público', sub: 'Foto, portada, biografía y enlaces', path: P.user },
+      { a: 'pf', data: ' data-k="nombre"', label: 'Nombre de usuario', sub: '@' + u.toLowerCase(), path: P.user },
+      { a: 'pf', data: ' data-k="email"', label: 'Correo', sub: 'Cambia el correo de tu cuenta', path: 'M3.5 6.5h17v11h-17zM3.5 7l8.5 6 8.5-6' },
+      { a: 'pf', data: ' data-k="pass"', label: 'Contraseña', sub: 'Cámbiala cuando quieras', path: 'M14.5 9.5a4 4 0 11-3.6 5.7L4 21.5V18h2.5v-2.5H9l1.4-1.4M15.5 8.5h.01' },
+      { a: 'business', label: 'Tipo de cuenta', sub: 'Personal o Business', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
+      { a: 'pf', data: ' data-k="repair"', label: 'Recuperar publicaciones', sub: 'Si cambiaste de nombre y no las ves', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
+      { a: 'push', label: 'Avisos en el celular', sub: A2.pushOn ? 'Activados en este dispositivo' : 'Notificaciones push', path: P.bell },
+      ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'instalar', label: 'Instalar la app', sub: 'Lurveta en tu pantalla de inicio', path: P.device }] : []),
+    ] : [
+      { a: 'entrar', label: 'Iniciar sesión', sub: 'Para cambiar tu cuenta y tus avisos', path: P.user },
+      ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'instalar', label: 'Instalar la app', sub: 'Lurveta en tu pantalla de inicio', path: P.device }] : []),
+    ];
+    const notifs = [['publicaciones', 'Creadores que sigues', 'Cuando publican o actualizan algo que guardaste'], ['social', 'Seguidores y comentarios', 'Nuevos seguidores, me gusta, comentarios y logros'], ['mensajes', 'Mensajes', 'Mensajes privados del chat'], ['anuncios', 'Novedades de Lurveta', 'Anuncios y actualizaciones']];
+    const legal = [
+      { a: 'href', data: ' data-u="./terminos_condiciones.html"', label: 'Términos y condiciones', sub: 'Versión vigente', path: P.doc },
+      { a: 'href', data: ' data-u="./politica-privacidad.html"', label: 'Política de privacidad', sub: 'Qué guardamos y por qué', path: 'M12 3L4.5 6v6c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V6z' },
+    ];
+    return `${halo()}<div style="position:relative;padding:18px 24px 48px">
+${cabLateral('AJUSTES')}
+<h1 class="v3-rise" style="margin:28px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Ajustes</h1>
+${rotulo('CUENTA')}
+<nav class="v3-rise" aria-label="Cuenta" style="margin-top:4px;display:flex;flex-direction:column">${cuenta.map(fila).join('')}</nav>
+${u ? `${rotulo('NOTIFICACIONES')}<div class="v3-rise" style="margin-top:4px;display:flex;flex-direction:column">${notifs.map(([k, l, sub]) => filaSw(l, sub, interruptor(pr ? pr[k] !== false : true, 'pref', k, l))).join('')}</div>` : ''}
+${rotulo('APARIENCIA')}
+<div class="v3-rise" style="margin-top:4px;display:flex;flex-direction:column">${filaSw('Música de fondo', 'Suena suave mientras navegas', interruptor(mus, 'musica', '1', 'Música de fondo'))}</div>
+${rotulo('LEGAL')}
+<nav class="v3-rise" aria-label="Legal" style="margin-top:4px;display:flex;flex-direction:column">${legal.map(fila).join('')}</nav>
+</div>`;
+  }
+  async function cargarAjustes() {
+    S.ajustes = S.ajustes || {};
+    try { S.ajustes.pushOn = 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('ugn_push_on') === '1'; } catch (_) {}
+    if (!yo()) return;
+    const r = await jget('/push/prefs', 8000);
+    if (r.ok && r.d.success) S.ajustes.prefs = r.d.prefs || {};
+    if (S.screen === 'settings') pintar({ sinAnim: true, mantener: true });
+  }
+
   // ── 11 · Blog ───────────────────────────────────────────────────────────────
   function blog() {
     const sec = S.blog, todas = sec ? [...(sec.destacadas || []), ...(sec.populares || []), ...(sec.recientes || []), ...(sec.nexus || [])] : [];
@@ -689,7 +770,7 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
   }
 
   // ── Motor de pantallas ──────────────────────────────────────────────────────
-  const PANT = { home: inicio, explore: explorar, nexa: nexaPantalla, detail: publicacion, profile: perfil, blog, video, page: pagina, economy: economia };
+  const PANT = { home: inicio, explore: explorar, nexa: nexaPantalla, detail: publicacion, profile: perfil, blog, video, page: pagina, economy: economia, tools: herramientas, settings: ajustes };
   let raiz, marco, saliendo = false, ultimaMain = null;
   function montar() {
     raiz = d.createElement('div'); raiz.id = 'v3app';
@@ -730,6 +811,8 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     }
     if (screen !== 'detail' && screen !== 'page' && (antes === 'detail' || antes === 'page')) { seo(null); clearTimeout(vistaT); try { window.dispatchEvent(new Event('ug:detalle-cerrado')); } catch (_) {} }
     if (screen === 'profile') cargarSaldo();
+    if (screen === 'tools') { if (!yo()) { g('ugPedirSesion')?.('usar tus herramientas'); return; } cargarTools(); }
+    if (screen === 'settings') cargarAjustes();
     if (screen === 'economy') { if (!yo()) { g('ugPedirSesion')?.('ver tu economía'); return; } cargarEco(); }
     if (screen === 'blog') cargarBlog();
     if (screen === 'video' && S.vivos === null) cargarVivos();
@@ -777,7 +860,13 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'mi-perfil': if (yo() && typeof visitarPerfil === 'function') visitarPerfil(yo()); break;
       case 'business': if (window.LurvetaBusiness) window.LurvetaBusiness.abrir(); else location.href = './business.html'; break;
       case 'notificaciones': if (typeof ugnAbrirPanel === 'function') ugnAbrirPanel(); else legado('profile'); break;
-      case 'ajustes': if (!yo()) { g('ugPedirSesion')?.('cambiar tus ajustes'); break; } if (typeof pfOpenSettings === 'function') { legado('profile'); setTimeout(() => pfOpenSettings(), 120); } break;
+      case 'ajustes': ir('settings'); break;
+      case 'pf': if (typeof pfOpenSettings === 'function') { legado('profile'); const k = b.dataset.k; setTimeout(() => pfOpenSettings(k), 160); } break;
+      case 'publicar': legado('upload'); break;
+      case 'push': if (S.ajustes?.pushOn) { if (typeof ugnAbrirPanel === 'function') { ugnAbrirPanel(); setTimeout(() => typeof ugnAjustes === 'function' && ugnAjustes(true), 200); } } else if (typeof ugnSuscribir === 'function') Promise.resolve(ugnSuscribir(false)).then(ok => { toastV3(ok ? 'Avisos activados en este celular' : 'No se pudieron activar los avisos aquí'); cargarAjustes(); }); break;
+      case 'instalar': window.UpGamesPWA?.instalar?.(); break;
+      case 'pref': { const k = b.dataset.k, P2 = (S.ajustes ||= {}).prefs ||= {}, v = P2[k] === false; P2[k] = v; refrescar(); fetch(`${API()}/push/prefs`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok()}` }, body: JSON.stringify({ [k]: v }) }).then(r => { if (!r.ok) throw 0; }).catch(() => { P2[k] = !v; refrescar(); toastV3('No se pudo guardar'); }); break; }
+      case 'musica': { const M = window.UGMusica; if (M) { if (M.silencio || !M.sonando) M.play(); else M.silenciar(); setTimeout(refrescar, 60); } break; }
       case 'legado': legado(b.dataset.t, b.dataset.sec, b.dataset.anc); break;
       case 'ugx': { const f = window.UGX && window.UGX[b.dataset.x]; if (typeof f === 'function') { if (b.dataset.x === 'tienda') { legado('profile'); setTimeout(() => f(), 120); } else f(); } break; }
       case 'href': location.href = b.dataset.u; break;
