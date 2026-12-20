@@ -29,7 +29,7 @@ function estatico(puerto) {
   fs.mkdirSync(OUT, { recursive: true });
   const informe = [];
   const { levantar } = require('./academy-local');
-  const S = await levantar({ silencioso: true, puerto: 10090 });
+  const S = await levantar({ silencioso: true, puerto: 10090, replica: true });
   let ids = [];
   try {
     const r = await fetch('https://api.lurveta.com/items', { headers: { Origin: 'https://lurveta.com' } });
@@ -102,8 +102,18 @@ function estatico(puerto) {
     const ws = (r.workspace || {}).id;
     if (ws) {
       const W = x => `${S.url}/business/ws/${encodeURIComponent(ws)}${x}`;
-      for (const n of ['Ceniza Roja', 'Forja']) await fetch(W('/proyectos'), { method: 'POST', headers: H, body: JSON.stringify({ nombre: n, descripcion: '', recursos: [] }) });
-      await fetch(W('/miembros'), { method: 'POST', headers: H, body: JSON.stringify({ usuario: 'anual', rol: 'colaborador' }) });
+      const sem = [];
+      for (const n of ['Prototipo 2025', 'Forja', 'Ceniza Roja']) {
+        const r1 = await fetch(W('/proyectos'), { method: 'POST', headers: H, body: JSON.stringify({ nombre: n, descripcion: '', recursos: [] }) });
+        const j1 = await r1.json().catch(() => ({})); sem.push(`${n}:${r1.status}${j1.error ? ' ' + j1.error : ''}`);
+        if (n === 'Prototipo 2025' && j1.proyecto) {
+          const r2 = await fetch(W('/proyectos/' + j1.proyecto.id), { method: 'PATCH', headers: H, body: JSON.stringify({ estado: 'archivado', rev: j1.proyecto.rev }) });
+          sem.push('archivar:' + r2.status);
+        }
+      }
+      const rm = await fetch(W('/miembros'), { method: 'POST', headers: H, body: JSON.stringify({ usuario: 'anual', rol: 'colaborador' }) });
+      sem.push('invitar:' + rm.status);
+      informe.push({ businessSemilla: sem });
     }
     informe.push({ business: ws || r });
   } catch (e) { informe.push({ business: String(e).slice(0, 200) }); }

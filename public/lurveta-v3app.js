@@ -1028,9 +1028,11 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     const f = pg.f || {};
     if (pg.sec === 'activar') { const r = await jget('/business/invitaciones', 9000); pg.datos = { inv: r.ok ? (r.d.invitaciones || []) : [], tra: r.ok ? (r.d.transferencias || []) : [] }; return; }
     if (pg.sec === 'servicios') { pg.datos = {}; return; }
-    if (pg.sec === 'proyectos') { const qs = new URLSearchParams({ estado: f.estado || 'activo', orden: 'reciente', pagina: '1', limite: '50', ...(f.q ? { q: f.q } : {}) });
-      const [r, pb] = await Promise.all([jget(bzW('/proyectos?' + qs), 9000), bzPuede('proyectos.crear') ? jget(bzW('/publicaciones'), 9000) : Promise.resolve({ ok: true, d: { publicaciones: [] } })]);
-      pg.datos = r.ok ? { lista: r.d.proyectos || [], total: r.d.total || 0, pubs: pb.ok ? (pb.d.publicaciones || []) : [] } : { error: bzMsj(r) }; return; }
+    if (pg.sec === 'proyectos') {
+      // Como el diseño: una sola lista, primero los activos y después los archivados (con su etiqueta)
+      const qs = e => new URLSearchParams({ estado: e, orden: 'reciente', pagina: '1', limite: '50', ...(f.q ? { q: f.q } : {}) });
+      const [r, ra, pb] = await Promise.all([jget(bzW('/proyectos?' + qs('activo')), 9000), jget(bzW('/proyectos?' + qs('archivado')), 9000), bzPuede('proyectos.crear') ? jget(bzW('/publicaciones'), 9000) : Promise.resolve({ ok: true, d: { publicaciones: [] } })]);
+      pg.datos = r.ok ? { lista: [...(r.d.proyectos || []), ...(ra.ok ? (ra.d.proyectos || []) : [])], total: (r.d.total || 0) + (ra.ok ? (ra.d.total || 0) : 0), pubs: pb.ok ? (pb.d.publicaciones || []) : [] } : { error: bzMsj(r) }; return; }
     if (pg.sec === 'archivos') { const r = await jget(bzW('/archivos'), 9000); pg.datos = r.ok ? r.d : { error: bzMsj(r) }; return; }
     if (pg.sec === 'equipo') { const [m, e] = await Promise.all([jget(bzW('/miembros'), 9000), jget(bzW('/equipos'), 9000)]); pg.datos = m.ok ? { miembros: m.d.miembros || [], equipos: e.ok ? (e.d.equipos || []) : [] } : { error: bzMsj(m) }; return; }
     if (pg.sec === 'analitica') { const r = await jget(bzW('/analitica' + (f.dias ? '?dias=' + f.dias : '')), 10000); pg.datos = r.ok ? r.d : { error: bzMsj(r) }; return; }
@@ -1058,17 +1060,16 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       { a: 'bz-ir', data: ' data-k="proyectos"', label: 'Proyectos', sub: 'Agrupa publicaciones y archivos', path: P.grid },
       { a: 'bz-ir', data: ' data-k="equipo"', label: 'Equipo y roles', sub: '6 roles · invitaciones de 7 días', path: P.people },
       { a: 'bz-ir', data: ' data-k="analitica"', label: 'Analítica', sub: 'Descargas, vistas y efectivas', path: P.chart },
-      { a: 'ir', data: ' data-s="economy"', label: 'Publicación y ganancias', sub: 'Ventas y apoyos al 90 %', path: P.coin },
-      { a: 'bz-ir', data: ' data-k="archivos"', label: 'Archivos alojados', sub: 'Almacenamiento y revisión antivirus', path: P.doc },
-      { a: 'pronto', data: ' data-k="Shield Cloud"', label: 'Shield Cloud', sub: 'Aún no está disponible', path: 'M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z', badge: 'PRONTO' }]);
+      { a: 'ir', data: ' data-s="economy"', label: 'Publicación y ganancias', sub: 'Ventas y apoyos al 90 %', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM10 8v8h5' },
+      { a: 'pronto', data: ' data-x="Academy para equipos"', label: 'Academy para equipos', sub: 'Cursos para tu gente', path: P.cap, badge: 'PRONTO' },
+      { a: 'pronto', data: ' data-x="Shield Cloud"', label: 'Shield Cloud', sub: 'Aún no está disponible', path: 'M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z', badge: 'PRONTO' }]);
     if (pg.sec === 'proyectos') {
       const f = pg.f || {}, nuevo = pg.nuevo && bzEscribe('proyectos.crear');
       const est = { activo: ['ACTIVO', ''], archivado: ['ARCHIVADO', ''] };
       return h + navSec
         + bloque(`<div style="display:flex;flex-direction:column;gap:7px"><label for="bz-q" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Buscar proyectos</label><input id="bz-q" type="search" value="${esc(f.q || '')}" placeholder="Buscar proyectos" autocomplete="off" enterkeyhint="search" style="width:100%;height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></div>`)
-        + pChips('bz-estado', [['activo', 'Activos'], ['archivado', 'Archivados']], f.estado || 'activo')
-        + (D2.lista.length ? pFilas(D2.lista.map(x => ({ a: 'bz-proy', data: ` data-id="${esc(x.id)}"`, label: esc(x.nombre), sub: `${(x.recursos || []).length} publicación${(x.recursos || []).length === 1 ? '' : 'es'}${x.descripcion ? ' · ' + esc(x.descripcion.slice(0, 60)) : ''}`, path: P.grid, badge: (est[x.estado] || [''])[0] })))
-          : pNota(f.q ? 'Ningún proyecto coincide con la búsqueda.' : f.estado === 'archivado' ? 'No hay proyectos archivados.' : 'Aún no hay proyectos. Crea uno para agrupar tus publicaciones.'))
+        + (D2.lista.length ? pFilas(D2.lista.map(x => ({ a: 'bz-proy', data: ` data-id="${esc(x.id)}"`, label: esc(x.nombre), sub: x.estado === 'archivado' ? 'Archivado' : `${(x.recursos || []).length} publicación${(x.recursos || []).length === 1 ? '' : 'es'}${x.descripcion ? ' · ' + esc(x.descripcion.slice(0, 60)) : ''}`, path: P.grid, badge: (est[x.estado] || [''])[0] })))
+          : pNota(f.q ? 'Ningún proyecto coincide con la búsqueda.' : 'Aún no hay proyectos. Crea uno para agrupar tus publicaciones.'))
         + (nuevo ? bzFormProyecto(null, D2.pubs) : bzEscribe('proyectos.crear') ? botonesPub('Nuevo proyecto', 'bz-nuevo') : '');
     }
     if (pg.sec === 'proyecto') {
@@ -1099,9 +1100,14 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
         ? (D2.equipos.length ? pFilas(D2.equipos.map(e => ({ a: 'pronto', data: ` data-k="Editar equipos"`, label: esc(e.nombre), sub: `${(e.miembros || []).length} personas${e.descripcion ? ' · ' + esc(e.descripcion.slice(0, 50)) : ''}`, path: P.people }))) : pNota('Aún no hay equipos. Un equipo agrupa personas y les da acceso a proyectos.'))
         : (ms.length ? pFilas(ms.map(m => ({ a: 'bz-miembro', data: ` data-id="${esc(m.id)}"`, label: m.usuario ? '@' + esc(m.usuario) : 'Cuenta eliminada', sub: m.estado === 'invitado' ? `Invitación · ${BZ_ROL[m.rol] || m.rol}` : (BZ_ROL[m.rol] || m.rol), path: P.user, badge: m.usuario === yo() ? 'TÚ' : m.estado === 'invitado' ? 'PENDIENTE' : '' }))) : pNota(tab === 'invitaciones' ? 'No hay invitaciones pendientes.' : 'Aún no hay miembros.'));
       const asign = Object.keys(BZ_ROL).filter(r => r !== 'propietario');
+      // Transferir propiedad (solo el propietario): a un miembro activo, confirmando con el nombre del espacio
+      const puedeTra = bzEscribe('propiedad.transferir');
+      const activos = D2.miembros.filter(m => m.estado === 'activo' && m.rol !== 'propietario' && m.usuario && m.usuario !== yo() && m.id !== 'propietario');
+      const tra = pg.transferir && puedeTra ? bloque(activos.length ? `<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:7px"><label for="bz-ta" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Nuevo propietario</label><select id="bz-ta" data-f="bz-ta" style="width:100%;height:52px;padding:0 14px;border-radius:16px;border:0;background:#15141A;color:#F4EFE8;font:inherit;font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)"><option value="">Elige un miembro</option>${activos.map(m => `<option value="${esc(m.id)}"${(pg.v || {})['bz-ta'] === m.id ? ' selected' : ''}>@${esc(m.usuario)} · ${esc(BZ_ROL[m.rol] || m.rol)}</option>`).join('')}</select></div>${campoF('bz-tc', 'Escribe el nombre del espacio', 'Nombre exacto del espacio', (pg.v || {})['bz-tc'] || '')}<p style="margin:0;font-size:12.5px;line-height:1.5;color:#8F887F">La otra persona tiene 7 días para aceptar. Al aceptar pasa a ser la propietaria y tú quedas como administrador.</p></div>` : `<p style="margin:0;font-size:13.5px;line-height:1.5;color:#A39C93">Solo puedes transferir a un miembro activo. Invita a alguien primero y espera a que acepte.</p>`)
+        + botonesPub(activos.length ? 'Proponer transferencia' : 'Entendido', activos.length ? 'bz-transferir-ok' : 'bz-transferir-no', activos.length ? 'Cancelar' : '', activos.length ? 'bz-transferir-no' : '') : '';
       const inv = pg.invitar && gest ? bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('bz-u', 'Nombre de usuario', '@usuario', (pg.v || {})['bz-u'] || '')}<div style="display:flex;flex-direction:column;gap:7px"><label for="bz-rol" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Rol</label><select id="bz-rol" data-f="bz-rol" style="height:52px;padding:0 14px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${asign.map(r => `<option value="${r}"${r === 'colaborador' ? ' selected' : ''}>${BZ_ROL[r]}</option>`).join('')}</select></div></div>`) + pNota('La persona recibe un aviso en Lurveta y decide si acepta. La invitación vence en 7 días.') + botonesPub('Enviar invitación', 'bz-invitar-ok', 'Cancelar', 'bz-invitar-no') : '';
       return h + pChips('bz-tab', [['miembros', 'Miembros'], ['invitaciones', 'Invitaciones'], ['equipos', 'Equipos']], tab) + cuerpo
-        + pSec('Roles') + pChips('bz-noop', Object.entries(BZ_ROL), '') + (inv || (gest ? botonesPub('Invitar a alguien', 'bz-invitar') : ''));
+        + pSec('Roles') + pChips('bz-noop', Object.entries(BZ_ROL), '') + (tra || inv || (gest || puedeTra ? botonesPub(gest ? 'Invitar a alguien' : 'Transferir propiedad', gest ? 'bz-invitar' : 'bz-transferir', gest && puedeTra ? 'Transferir propiedad' : '', gest && puedeTra ? 'bz-transferir' : '') : ''));
     }
     if (pg.sec === 'analitica') {
       const t = D2.totales || {}, conv = t.vistas ? `${Math.round(t.descargas / t.vistas * 1000) / 10} %`.replace('.', ',') : '—';
@@ -1151,6 +1157,18 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       case 'bz-inv': pg.verInv = !pg.verInv; refrescar(); return;
       case 'bz-invitar': pg.invitar = true; refrescar(); return;
       case 'bz-invitar-no': pg.invitar = false; refrescar(); return;
+      case 'bz-transferir': pg.transferir = true; pg.invitar = false; refrescar(); return;
+      case 'bz-transferir-no': pg.transferir = false; refrescar(); return;
+      case 'bz-transferir-ok': {
+        const f = leerF(); pg.v = f;
+        if (!f['bz-ta']) { toastV3('Elige a quién transferir'); return; }
+        if (!(f['bz-tc'] || '').trim()) { toastV3('Escribe el nombre del espacio para confirmar'); return; }
+        if (b) b.disabled = true;
+        const r = await jenviar(bzW('/transferencia'), 'POST', { a: f['bz-ta'], confirmar: f['bz-tc'].trim() });
+        if (b) b.disabled = false;
+        if (!r.ok) { toastV3(bzMsj(r)); return; }
+        toastV3('Propuesta enviada. La otra persona tiene 7 días para aceptarla.'); pg.transferir = false; pg.v = {}; await recargar(); return;
+      }
       case 'bz-proy': { const x = (pg.datos.lista || []).find(y => y.id === b.dataset.id); if (!x) return; S.page = { tipo: 'bz', sec: 'proyecto', titulo: 'PROYECTO', datos: { proy: x, pubs: pg.datos.pubs }, v: {}, f: {} }; ir('page', { p: 'bz-proyecto' }); return; }
       case 'bz-editar': pg.editar = true; pg.v = {}; refrescar(); return;
       case 'bz-guardar': {
@@ -1329,6 +1347,9 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     return h;
   }
   async function eco2Accion(a, b) {
+    // Abrir una página funciona desde cualquier pantalla (Economía no tiene S.page)
+    if (a === 'eco2') return abrirEco2(b.dataset.k);
+    if (a === 'eco2-planes') return abrirEco2('planes');
     const pg = S.page; if (!pg) return;
     const recargar = async () => { await eco2Cargar(pg); if (S.page === pg) pintar({ sinAnim: true, mantener: true }); };
     switch (a) {
@@ -1394,11 +1415,21 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (!yo()) { g('ugPedirSesion')?.('cambiar tu cuenta'); return; }
     S.page = { tipo, titulo: { 'cambiar-usuario': 'USUARIO', 'cambiar-correo': 'CORREO', 'cambiar-contrasena': 'CONTRASEÑA', 'recuperar-publicaciones': 'RECUPERAR' }[tipo], v: {}, espera: null, huerfanos: null };
     ir('page', { p: tipo });
+    // Como el diseño: si el cambio gratis aún no está disponible, se dice antes de intentarlo
+    if (tipo === 'cambiar-usuario') {
+      const pg = S.page;
+      jget('/extras/mio', 8000).then(r => {
+        if (S.page !== pg || !r.ok || !(r.d.nombreEsperaDias > 0)) return;
+        const c = r.d.catalogo || {};
+        pg.espera = { dias: r.d.nombreEsperaDias, precio: c.activo && c.activo.nombre ? (c.precios || {}).nombre : null };
+        pintar({ sinAnim: true, mantener: true });
+      });
+    }
   }
   function cuentaPagina(pg) {
     const v = pg.v || {};
     if (pg.tipo === 'cambiar-usuario') return h1V3('Nombre de', 'usuario.')
-      + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('cu-n', 'Nuevo nombre', yo(), v['cu-n'] || '', 'text', 'username', 'Solo letras minúsculas, números y guión bajo (_)')}${campoF('cu-p', 'Tu contraseña', '••••••••', '', 'password', 'current-password')}</div>`)
+      + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('cu-n', 'Nuevo nombre', yo(), v['cu-n'] || '', 'text', 'username')}${campoF('cu-p', 'Tu contraseña', '••••••••', '', 'password', 'current-password')}</div>`)
       + pNota(pg.espera ? `Puedes cambiarlo gratis una vez cada 30 días. Disponible en ${pg.espera.dias} día${pg.espera.dias === 1 ? '' : 's'}${pg.espera.precio ? `, o ahora por ${lurs(pg.espera.precio)} Lurs` : ''}.` : 'Puedes cambiarlo gratis una vez cada 30 días.')
       + botonesPub(pg.espera && pg.espera.precio ? `Cambiar ya · ${lurs(pg.espera.precio)} Lurs` : 'Cambiar nombre', 'cu-ok');
     if (pg.tipo === 'cambiar-correo') return h1V3('Tu', 'correo.')
@@ -1933,7 +1964,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'chats': location.href = './chats.html'; break;
       case 'subir-video': abrirSubirVideo(); break;
       case 'bz': abrirBz(b.dataset.k); break;
-      case 'bz-ir': case 'bz-estado': case 'bz-tab': case 'bz-dias': case 'bz-plan': case 'bz-nuevo': case 'bz-cancelar': case 'bz-inv': case 'bz-invitar': case 'bz-invitar-no': case 'bz-proy': case 'bz-editar': case 'bz-guardar': case 'bz-archivar': case 'bz-invitar-ok': case 'bz-miembro': case 'bz-activar': case 'bz-inv-acc': case 'bz-cambiar-plan': bzAccion(b.dataset.a, b); break;
+      case 'bz-ir': case 'bz-estado': case 'bz-tab': case 'bz-dias': case 'bz-plan': case 'bz-nuevo': case 'bz-cancelar': case 'bz-inv': case 'bz-invitar': case 'bz-invitar-no': case 'bz-transferir': case 'bz-transferir-no': case 'bz-transferir-ok': case 'bz-proy': case 'bz-editar': case 'bz-guardar': case 'bz-archivar': case 'bz-invitar-ok': case 'bz-miembro': case 'bz-activar': case 'bz-inv-acc': case 'bz-cambiar-plan': bzAccion(b.dataset.a, b); break;
       case 'bz-noop': case 'bz-arch': break;
       case 'eco2': case 'eco2-planes': case 'mp-rec': case 'pl-sel': case 'pl-atras': case 'pl-pagar': case 'rd-dias': case 'rf-copiar': case 'rf-wa': case 'mis-reclamar': case 'es-tab': case 'es-sel': case 'es-comprar': case 'es-usar': case 'rg-sel': case 'rg-regalar': case 'nx-lurs': eco2Accion(b.dataset.a, b); break;
       case 'vid-tipo': case 'vid-subir': case 'vid-mini': case 'vid-elegir': case 'vid-dest': case 'vid-publicar': videoAccion(b.dataset.a, b); break;
