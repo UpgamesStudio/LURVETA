@@ -96,8 +96,8 @@
 <link rel="stylesheet" href="/public/lurveta-legal.css?v=4">
 <link rel="stylesheet" href="/public/lurveta-r2.css?v=5">
 <script src="/public/lurveta-retorno.js?v=1"></script>
-<link rel="stylesheet" href="/public/lurveta-v3.css?v=1">
-<script src="/public/lurveta-v3.js?v=1"></script>
+<link rel="stylesheet" href="/public/lurveta-v3.css?v=2">
+<script src="/public/lurveta-v3.js?v=2"></script>
 </head>
 <body data-lv-page="library" class="lv-discovery lv-home r2">
 <script>/* Pestaña inicial antes de pintar: Perfil y Economía no muestran la cabecera del catálogo (sin parpadeo al cargar o volver). */
@@ -485,11 +485,17 @@
             <button type="button" role="radio" aria-checked="true" data-aloj="externo"><b>Enlace externo</b><small>MediaFire, MEGA, Drive, Dropbox o GitHub</small></button>
           </div>
           <div class="v3-aloj-lurveta" id="v3-aloj-lurveta" hidden>
-            <p>Sube el archivo a tu espacio de Lurveta Business. El antivirus lo analiza y, si no detecta nada, «Descargar» lo entrega desde Lurveta. Ningún antivirus garantiza que un archivo sea seguro.</p>
-            <a class="v3-subir" href="./business.html#archivos" target="_blank" rel="noopener"><ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>Subir archivo</a>
-            <small>Puedes subirlo ahora y asignarlo a esta publicación cuando la publiques. Hasta que el archivo esté listo, «Descargar» usa el enlace de abajo.</small>
+            <p>El archivo se sube a tu espacio de Lurveta. El antivirus lo analiza y, si no detecta nada, «Descargar» lo entrega desde Lurveta. Ningún antivirus garantiza que un archivo sea seguro.</p>
+            <input type="file" id="pf-arc-input" hidden>
+            <button type="button" class="v3-subir" id="pf-arc-elegir"><ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>Elegir archivo</button>
+            <div class="pf-arc" id="pf-arc" hidden>
+              <div class="pf-arc-cab"><b id="pf-arc-nombre"></b><span id="pf-arc-tam"></span></div>
+              <div class="pf-arc-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="pf-arc-nombre"><i id="pf-arc-relleno"></i></div>
+              <div class="pf-arc-pie"><span id="pf-arc-estado" aria-live="polite"></span><button type="button" id="pf-arc-quitar">Cancelar</button></div>
+            </div>
+            <small id="pf-arc-nota">Usa la cuota de tu espacio. Si es un comprimido, súbelo sin contraseña: el antivirus rechaza lo que no puede abrir.</small>
           </div>
-          <div class="pf-form-group">
+          <div class="pf-form-group" id="pf-link-grupo">
             <label class="pf-label" for="pf-addLink">Enlace de descarga</label>
             <input type="url" id="pf-addLink" class="pf-input pfw-grande" placeholder="https://www.mediafire.com/file/…" oninput="pfUpdatePreview()">
             <small class="pfp-ayuda">MediaFire, MEGA, Google Drive, Dropbox, GitHub… (sin acortadores).</small>
@@ -1874,10 +1880,11 @@
 <script src="upgames-ux.js?v=20261217b"></script>
 <script src="./upgames-blog-imagen.js"></script>
 <script src="/public/lurveta-r2.js?v=5"></script>
-<script src="script.js?v=a1ce71d430"></script>
-<script src="upgames-publicar.js?v=20261216n"></script>
+<script src="script.js?v=2bbe27953b"></script>
+<script src="upgames-publicar.js?v=20261220a"></script>
 <script src="upgames-extras.js?v=20261219d"></script>
 <script src="/public/lurveta-business.js?v=10" defer></script>
+<script src="/public/lurveta-publicar-archivo.js?v=1" defer></script>
 <script src="upgames-social.js?v=20261202c"></script>
 <script src="upgames-guia.js?v=20261219d"></script>
 <script src="upgames-nexus-plus.js?v=20261218p"></script>

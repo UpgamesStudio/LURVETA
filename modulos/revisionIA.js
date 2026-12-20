@@ -159,9 +159,11 @@ async function analizar(item, deps) {
     const esVideo = item.category === 'Video' || !!item.videoType;
 
     // ── 1. Enlace ────────────────────────────────────────────────
-    const errLink = errorLinkPublicacion(item.link, item.category);
+    const alojado = require('./descargas').esAlojado(item.link);
+    const errLink = alojado ? null : errorLinkPublicacion(item.link, item.category);
     let enlace = { estado: 'desconocido' };
-    if (errLink) { add('bad', 'enlace', `Enlace no permitido: ${errLink}`, -40); duros.push('El enlace no está en la lista de plataformas permitidas'); enlace.estado = 'no_permitido'; }
+    if (alojado) { enlace.estado = 'alojado'; add('ok', 'enlace', 'Archivo alojado en Lurveta: el antivirus lo analiza antes de que se pueda descargar', 10); }
+    else if (errLink) { add('bad', 'enlace', `Enlace no permitido: ${errLink}`, -40); duros.push('El enlace no está en la lista de plataformas permitidas'); enlace.estado = 'no_permitido'; }
     else {
         const yt = ytId(item.link);
         const s = await sondear(yt ? `https://www.youtube.com/oembed?url=${encodeURIComponent(item.link)}&format=json` : item.link, { leerTexto: true });
@@ -221,7 +223,8 @@ async function analizar(item, deps) {
     // ── 5. Duplicados ───────────────────────────────────────────
     const [mismoLink, mismoTitulo] = await Promise.all([
         // Solo cuentan las publicaciones ANTERIORES: la original no es duplicado de su copia
-        Juego.find({ _id: { $ne: item._id }, link: item.link, createdAt: { $lt: item.createdAt || new Date() } }).select('title usuario status').limit(3).lean(),
+        // Las alojadas en Lurveta comparten el marcador de enlace: no son copias entre sí
+        alojado ? [] : Juego.find({ _id: { $ne: item._id }, link: item.link, createdAt: { $lt: item.createdAt || new Date() } }).select('title usuario status').limit(3).lean(),
         Juego.find({ _id: { $ne: item._id }, createdAt: { $lt: item.createdAt || new Date() }, title: { $regex: `^${escRegex(String(item.title || '').trim())}$`, $options: 'i' } }).select('title usuario').limit(3).lean(),
     ]);
     const ajenos = [...new Set(mismoLink.filter(j => j.usuario !== item.usuario).map(j => '@' + j.usuario))];

@@ -7,6 +7,14 @@
  */
 'use strict';
 
+/**
+ * Valor de `link` de una publicación cuyo archivo está alojado en Lurveta (R2) y no tiene enlace externo.
+ * No es una URL: destino() devuelve null, así que nada redirige a él; la descarga sale del archivo vigente
+ * (modulos/archivos.js → descargaDe) o, si aún no hay uno disponible, la publicación no se puede descargar.
+ */
+const ALOJADO = 'lurveta:alojado';
+const esAlojado = link => String(link || '').trim() === ALOJADO;
+
 /** → { url, dominio } si el enlace guardado es http(s) válido y sin credenciales incrustadas; si no, null. */
 function destino(link) {
     try {
@@ -22,4 +30,4 @@ function paginaNoDisponible(appUrl, id = '') {
     return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Descarga no disponible · Lurveta</title></head><body><main><h1>Esta descarga no está disponible</h1><p>La publicación fue retirada, está en revisión o su enlace ya no es válido.</p>${ficha}<p><a href="${appUrl}/">Volver al catálogo de Lurveta</a></p></main></body></html>`;
 }
 
-module.exports = { destino, paginaNoDisponible };
+module.exports = { destino, paginaNoDisponible, ALOJADO, esAlojado };

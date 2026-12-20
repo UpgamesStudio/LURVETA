@@ -63,7 +63,7 @@ function iniciarJobsAutomaticos() {
     async function autoMarcarRevisionCaido() {
         try {
             const hace2dias = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
-            const resultado = await Juego.updateMany({ status: 'aprobado', linkStatus: 'revision', updatedAt: { $lte: hace2dias } }, { $set: { linkStatus: 'caido' } });
+            const resultado = await Juego.updateMany({ status: 'aprobado', linkStatus: 'revision', link: { $ne: require('./descargas').ALOJADO }, updatedAt: { $lte: hace2dias } }, { $set: { linkStatus: 'caido' } });
             if (resultado.modifiedCount > 0) logger.info(`JOB 4: ${resultado.modifiedCount} items marcados caídos`);
         } catch (err) { logger.error(`JOB 4 Error: ${err.message}`); }
     }
@@ -90,7 +90,7 @@ function iniciarJobsAutomaticos() {
         const LOTE = Math.max(20, Number(process.env.ENLACES_LOTE) || 300);
         let vivos = 0, muertos = 0, caidos = 0, dudas = 0;
         try {
-            const items = await Juego.find({ status: 'aprobado', linkStatus: 'online', category: { $ne: 'Video' } })
+            const items = await Juego.find({ status: 'aprobado', linkStatus: 'online', category: { $ne: 'Video' }, link: { $ne: require('./descargas').ALOJADO } })
                 .select('_id title link usuario image enlaceMuertoDesde').sort({ enlaceRevisado: 1, createdAt: 1 }).limit(LOTE).lean();
             const cola = [...items];
             const trabajador = async () => {

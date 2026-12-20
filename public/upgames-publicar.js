@@ -56,6 +56,10 @@
       if (val('pf-addTitle').length < 3) return avisar('✏️ Escribe el nombre de tu publicación'), false;
       if (!val('pf-addImage')) return avisar('🖼️ Agrega una portada: las publicaciones con imagen se descargan mucho más'), false;
     }
+    if (paso === 3 && window.UGArchivoPub && window.UGArchivoPub.modo() === 'lurveta') {
+      const falta = window.UGArchivoPub.mensaje();
+      return falta ? (avisar(falta), false) : true;
+    }
     if (paso === 3) {
       const link = val('pf-addLink');
       if (!link) return avisar('🔗 Pega el enlace de descarga'), false;
@@ -69,7 +73,7 @@
   let firmaRevisada = '';
   async function alLlegarAlFinal() {
     if (typeof window.pfUpdatePreview === 'function') window.pfUpdatePreview();
-    const firma = [val('pf-addTitle'), val('pf-addLink'), val('pf-addImage'), val('pf-addCategory')].join('|');
+    const firma = [val('pf-addTitle'), val('pf-addLink'), window.UGArchivoPub?.archivoId() || '', val('pf-addImage'), val('pf-addCategory')].join('|');
     if (firma === firmaRevisada || typeof window.pfRevisarConNexus !== 'function') return;
     firmaRevisada = firma;
     const out = $('pf-nexus-res');
