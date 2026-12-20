@@ -366,6 +366,7 @@
         ${pago}
         <p class="lve-note">Los Lurs comprados se usan dentro de Lurveta y no se cambian por dinero (los que ganas como creador sí se pueden retirar). Si no los usas, puedes retractarte en 5 días hábiles. <a href="./terminos_condiciones.html#pagos" target="_blank" rel="noopener">Términos</a></p>
       </section>
+      ${c.nexaTarifa ? `<p class="lve-note lve-nx-tarifa">${ic('sparkles-outline')}<span><b>Nexa con Lurs:</b> cuando se acaba tu cupo, cada respuesta se cobra por los tokens que usa: ${nf(c.nexaTarifa.lursMillonEntrada)} Lurs por millón de tokens de entrada y ${nf(c.nexaTarifa.lursMillonSalida)} Lurs por millón de salida. Se activa desde Nexa con «Seguir con Lurs» y puedes pausarlo cuando quieras.</span></p>` : ''}
       ${c.ia?.length ? `<details class="lve-details lve-ia"><summary><span>${ic('sparkles-outline')}Mensajes extra de Nexa <small>${c.ia.map(x => `${x.mensajes} por ${nf(x.monedas)} Lurs`).join(' · ')}</small></span>${ic('chevron-down')}</summary><div id="lve-ia-pago"></div></details>` : ''}
       ${sel && E.pasoPack !== 'pagar' ? `<div class="lve-sum" role="region" aria-label="Paquete elegido"><div><b>${usd(sel.usd)} · ${nf(sel.monedas)} Lurs</b><small>Saldo después: ${nf(Math.floor(total + sel.monedas + bono(sel)))} Lurs</small></div><button type="button" class="lve-btn lve-btn-p" data-lve-accion="pagar-pack">Continuar</button></div>` : ''}`;
     const ia = $('.lve-ia', box);

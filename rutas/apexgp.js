@@ -227,7 +227,7 @@ function registrar(app, deps) {
                 await LiveTx.deleteOne({ ref }).catch(() => {});
                 return err(res, 409, 'Otra compra cambió tu garaje al mismo tiempo. No se te cobró; inténtalo de nuevo.');
             }
-            logger.info(`[apexgp] @${String(u).replace(/[\r\n\u2028\u2029]/g, '')} compró ${c.tipo === 'mejora' ? `${c.mejora} nivel ${c.nivel + 1}` : c.cosmetico} por ${c.precio} Lurs`);   // del catálogo, no del cuerpo de la petición
+            logger.info(`[apexgp] @${String(u).replace(/[\r\n\u2028\u2029]/g, '')} compró ${String(c.tipo === 'mejora' ? `${c.mejora} nivel ${Math.trunc(Number(c.nivel)) + 1}` : c.cosmetico).replace(/[\r\n\u2028\u2029]/g, '')} por ${Math.trunc(Number(c.precio))} Lurs`);   // cada valor en una sola línea del registro   // del catálogo, no del cuerpo de la petición
             ok(res, { comprado: id, precio: c.precio, ...publico(await perfilDe(u)), upcoins: await totalUC(u) });
         } catch (e) { logger.error(`[apexgp] comprar: ${e.message}`); err(res, 500, 'No se pudo completar la compra'); }
     });

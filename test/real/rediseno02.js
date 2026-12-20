@@ -110,7 +110,7 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
       const vis = s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= innerWidth + 1 && getComputedStyle(e).visibility !== 'hidden'; };
       const cs = getComputedStyle(document.getElementById('app-header'));
       return { marca: vis('#app-header .hdr-logo'), lupa: vis('#lv-search-toggle'), avatar: vis('#r2-avatar'), fondo: cs.backgroundImage + '|' + cs.backgroundColor + '|' + cs.boxShadow,
-        h1: document.querySelector('#r2-banner h2')?.innerText.replace(/\s+/g, ' ').trim(), chip: document.querySelector('#r2-banner .r2-chip')?.textContent.trim(), cta: vis('#r2-explorar-ahora'), puntos: document.querySelectorAll('#r2-banner .r2-punto').length, arte: document.getElementById('r2-arte-img')?.naturalWidth,
+        h1: document.querySelector('#r2-banner h2')?.innerText.replace(/\s+/g, ' ').trim(), chip: document.querySelector('#r2-banner .r2-chip')?.textContent.trim(), cta: vis('.v3-tabs [data-v3-tab="explorar"]'), puntos: document.querySelectorAll('#r2-banner .r2-punto').length, arte: document.getElementById('r2-arte-img')?.naturalWidth,
         carrusel: getComputedStyle(document.getElementById('hero-carousel') || document.body).display, bannerAlto: document.getElementById('r2-banner').getBoundingClientRect().height,
         cats: [...document.querySelectorAll('#r2-cats .r2-cat')].map(c => c.textContent.trim()), activa: document.querySelectorAll('#r2-cats .r2-cat.active').length,
         nav: [...document.querySelectorAll('#bottom-nav .nav-tab')].map(x => x.querySelector('span')?.textContent.trim()),
@@ -121,14 +121,18 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     });
     C.prueba('cabecera: marca, lupa y avatar visibles dentro de la pantalla', d.marca && d.lupa && d.avatar, JSON.stringify(d));
     C.prueba('cabecera sin barra: solo el nombre y los botones flotando', /^none\|rgba\(0, 0, 0, 0\)\|none$/.test(d.fondo), d.fondo);
-    C.prueba('banner del prototipo: «Descubre el talento independiente», distintivo, «Explorar ahora», ilustración cargada y cuatro indicadores; sin el carrusel anterior', d.h1 === 'Descubre el talento independiente' && /Plataforma de Creadores/.test(d.chip) && d.cta && d.puntos === 4 && d.arte > 0 && d.carrusel === 'none' && d.bannerAlto >= 380 && d.bannerAlto <= 560, JSON.stringify(d));
+    C.prueba('Inicio del rediseño v3: saludo, «¿Qué quieres descubrir hoy?», pestaña «Explorar» visible; sin el carrusel anterior', d.h1 === '¿Qué quieres descubrir hoy?' && /^(Hola|Buen)/.test(d.chip) && d.cta && d.puntos === 4 && d.carrusel === 'none' && d.bannerAlto >= 220 && d.bannerAlto <= 560, JSON.stringify(d));
     C.prueba('cinco categorías reales y ninguna marcada al entrar', JSON.stringify(d.cats) === JSON.stringify(['Juegos', 'Apps', 'Mods', 'Software', 'Recursos']) && d.activa === 0, JSON.stringify(d.cats));
     C.prueba('menú inferior intacto: Inicio · Videos · Nexa · Blogs · Perfil', JSON.stringify(d.nav) === JSON.stringify(['Inicio', 'Videos', 'Nexa', 'Blogs', 'Perfil']), JSON.stringify(d.nav));
     C.prueba('«Destacados»: primero lo mejor valorado con reseñas reales y después lo más descargado, sin puestos inventados', d.topTitulo === 'Destacados' && JSON.stringify(d.top.map(t => t[0])) === JSON.stringify(DEST) && d.top.every(t => !t[1]), JSON.stringify(d.top));
     C.prueba('valoración solo donde hay reseñas reales (4,5 con 3 · 5,0 con 1)', d.top.filter(t => t[2]).length === 2 && /4,5\s*\(3\)/.test(d.top.find(t => t[0] === ID(1))[2]) && /5,0\s*\(1\)/.test(d.top.find(t => t[0] === ID(5))[2]), JSON.stringify(d.top));
     C.prueba('«Nuevos lanzamientos»: los de menos de 45 días, del más reciente al más antiguo, sin repetir Destacados', JSON.stringify(d.nuevos) === JSON.stringify(FRESCOS.slice(0, 12)), JSON.stringify(d.nuevos));
     C.prueba('«Recomendados para ti» y «Catálogo general» en el orden del prototipo, sin repetir publicaciones de las secciones de arriba', JSON.stringify(d.secs) === JSON.stringify(['Destacados', 'Nuevos lanzamientos', 'Recomendados para ti', 'Catálogo general']) && d.rec.length >= 2 && d.rec.every(id => !DEST.includes(id) && !FRESCOS.includes(id)), JSON.stringify({ secs: d.secs, rec: d.rec }));
-    C.prueba('portada rota: se sustituye por el marcador, sin icono roto', d.rota === 'data:image', String(d.rota));
+    // En v3 las tarjetas son más anchas: la portada rota puede quedar fuera de pantalla y cargarse (diferida) al llegar a ella
+    const rota = await p.evaluate(async id => { const c = document.querySelector(`.r2-card[data-id="${id}"]`); if (!c) return null; c.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      for (let i = 0; i < 40; i++) { const s = c.querySelector('img')?.src || ''; if (s.startsWith('data:image')) break; await new Promise(r => setTimeout(r, 100)); } return c.querySelector('img')?.src.slice(0, 10); }, '10'.padStart(24, '0'));
+    await p.evaluate(() => scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+    C.prueba('portada rota: se sustituye por el marcador, sin icono roto', rota === 'data:image', String(rota));
     C.prueba('el interruptor claro/oscuro se conserva (ahora en el banner)', d.modo && !d.intro);
     await foto(p, 'r2-inicio-movil-oscuro');
 
@@ -149,9 +153,9 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
 
     // Explorar y «Ver todo»
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await espera(200);
-    await p.locator('#r2-explorar-ahora').tap(); await espera(700);
+    await p.locator('.v3-tabs [data-v3-tab="explorar"]').tap(); await espera(700);
     let e = await p.evaluate(() => ({ modo: document.body.classList.contains('r2-explora'), banner: getComputedStyle(document.getElementById('r2-banner')).display, chips: getComputedStyle(document.getElementById('category-row')).display, n: document.querySelectorAll('#output .game-tile').length, secs: document.querySelectorAll('.r2-sec').length }));
-    C.prueba('«Explorar ahora» abre el catálogo completo con sus filtros', e.modo && e.banner === 'none' && e.chips !== 'none' && e.n === ITEMS.filter(i => i.category !== 'Video').length && e.secs === 0, JSON.stringify(e));
+    C.prueba('la pestaña «Explorar» abre el catálogo completo con sus filtros', e.modo && e.banner === 'none' && e.chips !== 'none' && e.n === ITEMS.filter(i => i.category !== 'Video').length && e.secs === 0, JSON.stringify(e));
     await p.locator('#category-row .chip[data-cat="Video"]').tap(); await espera(500);
     C.prueba('los videos siguen accesibles desde Explorar (filtro «Videos»: su feed o sus tarjetas)', await p.evaluate(id => document.documentElement.classList.contains('ugv-abierto') || [...document.querySelectorAll('#output [data-id]')].some(x => x.dataset.id === id), ID(13)));
     await p.evaluate(() => { if (document.documentElement.classList.contains('ugv-abierto')) window.UGVideos.cerrar(); }); await espera(400);
@@ -192,21 +196,21 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
           const caja = e => e.getBoundingClientRect(), dentro = e => { const r = caja(e); return r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1; };
           const cab = [...document.querySelectorAll('#app-header > *')].filter(e => { const r = caja(e), cs = getComputedStyle(e); return r.width > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0' && cs.position !== 'absolute'; });
           const solape = cab.some((a, i) => cab.slice(i + 1).some(b2 => { const x = caja(a), y = caja(b2); return x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1; }));
-          const cta = document.getElementById('r2-explorar-ahora'), rc = caja(cta), encima = document.elementFromPoint(rc.left + rc.width / 2, rc.top + rc.height / 2);
+          const cta = document.querySelector('.v3-tabs [data-v3-tab="explorar"]'); cta.scrollIntoView({ block: 'center', behavior: 'instant' }); const rc = caja(cta), encima = document.elementFromPoint(rc.left + rc.width / 2, rc.top + rc.height / 2);
           const h1 = caja(document.querySelector('#r2-banner h2')), bn = caja(document.getElementById('r2-banner'));
-          return { desborde: document.documentElement.scrollWidth - innerWidth, cab: cab.every(dentro), solape, cats: [...document.querySelectorAll('.r2-cat')].every(dentro), cta: cta.contains(encima), h1: h1.right <= bn.right + 1 && h1.bottom <= bn.bottom + 1,
+          return { desborde: document.documentElement.scrollWidth - innerWidth, cab: cab.every(dentro), solape, cats: (() => { const fila = document.getElementById('r2-cats'), desliza = fila.scrollWidth > fila.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(fila).overflowX); return dentro(fila) && [...document.querySelectorAll('.r2-cat')].every(c => dentro(c) || desliza); })(), cta: cta.contains(encima), h1: h1.right <= bn.right + 1 && h1.bottom <= bn.bottom + 1,
             nav: dentro(document.getElementById('bottom-nav')), tarjeta: caja(document.querySelector('.r2-card-dest')).width };
         });
-        C.prueba(`${w}×${h} ${modo}: sin desborde horizontal, cabecera sin solapes, categorías y botón del banner accesibles`, r.desborde <= 0 && r.cab && !r.solape && r.cats && r.cta && r.h1 && r.nav && r.tarjeta > 150, JSON.stringify(r));
+        C.prueba(`${w}×${h} ${modo}: sin desborde horizontal, cabecera sin solapes, categorías (visibles o deslizables) y pestaña «Explorar» accesibles`, r.desborde <= 0 && r.cab && !r.solape && r.cats && r.cta && r.h1 && r.nav && r.tarjeta > 150, JSON.stringify(r));
         if ([320, 390, 768, 1280].includes(w)) await foto(p, `r2-${w}-${modo}`);
       }
       // El botón es de cristal: su fondo real es el tinte (primera parada del degradado) sobre el fondo de la portada
       const con = await p.evaluate(() => { const rgba = c => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };
         const lum = m => { const v = m.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-        const b2 = document.getElementById('r2-explorar-ahora'), cs = getComputedStyle(b2), fondo = rgba(getComputedStyle(document.body).getPropertyValue('--r2-bg').trim().replace(/^#(..)(..)(..)$/, (_, r, g, b) => `rgb(${parseInt(r, 16)},${parseInt(g, 16)},${parseInt(b, 16)})`));
+        const b2 = document.querySelector('.v3-tabs [data-v3-tab="explorar"]'), cs = getComputedStyle(b2), fondo = rgba(getComputedStyle(document.body).getPropertyValue('--r2-bg').trim().replace(/^#(..)(..)(..)$/, (_, r, g, b) => `rgb(${parseInt(r, 16)},${parseInt(g, 16)},${parseInt(b, 16)})`));
         const capa = rgba((cs.backgroundImage.match(/rgba?\([^)]+\)/) || [cs.backgroundColor])[0]), mezcla = fondo.map((v, i) => i < 3 ? v * (1 - capa[3]) + capa[i] * capa[3] : 1);
         const a = lum(rgba(cs.color)), f = lum(mezcla); return (Math.max(a, f) + .05) / (Math.min(a, f) + .05); });
-      C.prueba(`${modo}: contraste del botón principal ≥ 4,5:1`, con >= 4.5, con.toFixed(2));
+      C.prueba(`${modo}: contraste de la pestaña «Explorar» ≥ 4,5:1`, con >= 4.5, con.toFixed(2));
       errores.push(...v.errores); await v.ctx.close();
     }
   });
@@ -336,6 +340,8 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     await p.evaluate(() => closeDetail()); await espera(700);
 
     // Descarga: la flecha de la tarjeta abre la ficha y «Descargar» abre la descarga directa (sin página puente ni anuncios)
+    // v3: la barra fija de Nexa cubre la parte baja de la pantalla; como haría la persona, se desplaza la flecha a la vista antes de tocarla
+    await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), `.r2-sec-dest .r2-card[data-id="${TOP[0]}"] .r2-abrir`); await espera(250);
     await p.locator(`.r2-sec-dest .r2-card[data-id="${TOP[0]}"] .r2-abrir`).tap({ force: true }); await espera(1000);
     C.prueba('la flecha de la tarjeta destacada abre su ficha', await p.evaluate(id => document.getElementById('detail-sheet').classList.contains('open') && new URL(location.href).searchParams.get('id') === id, TOP[0]));
     const [pop] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }), p.locator('#ds-download').tap()]);
@@ -417,9 +423,9 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
       web.usar(REPO);
       await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())).catch(() => {});
       await espera(2500); await p.reload(); await listo(); await espera(2500); await p.reload(); await espera(2500);
-      const tras = await p.evaluate(async () => ({ r2: !!window.R2, banner: !!document.getElementById('r2-banner'), css: getComputedStyle(document.getElementById('r2-banner') || document.body).height, nav: document.querySelectorAll('#bottom-nav .nav-tab').length, cachés: await caches.keys() }));
+      const tras = await p.evaluate(async () => ({ r2: !!window.R2, lv3: document.documentElement.classList.contains('lv3'), banner: !!document.getElementById('r2-banner'), css: getComputedStyle(document.getElementById('r2-banner') || document.body).height, nav: document.querySelectorAll('#bottom-nav .nav-tab').length, cachés: await caches.keys() }));
       const ver = fs.readFileSync(path.join(REPO, 'service-worker.js'), 'utf8').match(/CACHE_VERSION = '([^']+)'/)[1];
-      C.prueba('tras actualizar: script y estilos nuevos juntos (banner con su estilo), caché nueva y la vieja borrada', tras.r2 && tras.banner && tras.css === '412px' && tras.nav === 5 && tras.cachés.includes(`${ver}-static`) && !tras.cachés.some(n => /upgames-v8\.10/.test(n)), JSON.stringify(tras));
+      C.prueba('tras actualizar: script y estilos nuevos juntos (banner con su estilo), caché nueva y la vieja borrada', tras.r2 && tras.banner && tras.lv3 && parseFloat(tras.css) >= 220 && parseFloat(tras.css) <= 560 && tras.nav === 5 && tras.cachés.includes(`${ver}-static`) && !tras.cachés.some(n => /upgames-v8\.10/.test(n)), JSON.stringify(tras));
       C.prueba('sin errores de JavaScript durante la actualización', errs.length === 0, errs.slice(0, 3).join('\n'));
       await ctx.close();
     } finally { web.usar(REPO); await bsw.close(); fs.rmSync(dir, { recursive: true, force: true }); }

@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.15.0';   // UpCoins pasan a llamarse Lurs, Nexa con Lurs por tokens, Términos v8.9 y Privacidad v4.6; antes: lurveta-r2.js v5 (la ficha no reaparece al cerrar)
+const CACHE_VERSION = 'upgames-v8.16.0';   // Rediseño v3 (lurveta-v3.css/js, portada nueva); antes: UpCoins pasan a llamarse Lurs, Nexa con Lurs por tokens, Términos v8.9 y Privacidad v4.6; antes: lurveta-r2.js v5 (la ficha no reaparece al cerrar)
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -28,9 +28,11 @@ const IMG_REVALIDAR = 7 * 24 * 3600 * 1000;      // las que no son de Cloudinary
 // Assets esenciales que se precachean
 const PRECACHE_URLS = [
     '/',
-    '/public/lurveta-portada.css?v=2',
-    '/public/lurveta-portada.js?v=20261202c',
-    '/public/portada/inicio-oscuro.webp',
+    '/public/lurveta-portada.css?v=3',
+    '/public/lurveta-portada.js?v=20261219v3',
+    '/public/portada/v3/portada.webp',
+    '/public/lurveta-v3.css?v=1',
+    '/public/lurveta-v3.js?v=1',
     '/public/upgames-app.css',
     '/public/upgames-estilo.css',
     '/public/lurveta-glass-base.css',

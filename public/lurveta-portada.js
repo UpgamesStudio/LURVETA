@@ -6,17 +6,14 @@
   if (!tira || !window.fetch) return;
   const API = (window.UG_CONFIG && window.UG_CONFIG.API_URL) || 'https://api.lurveta.com';   // misma fuente que el resto de páginas
   // Portada de Cloudinary recortada al tamaño de la tarjeta (otras URLs se usan tal cual)
-  const portada = u => /res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u) ? u.replace('/image/upload/', '/image/upload/c_fill,w_500,h_300,g_auto,q_auto,f_auto/') : u;
   const etiqueta = { Ajustes: 'Herramientas', Optimizacion: 'Optimización', Apps: 'App' };
-  function tarjeta(it, copia) {
+  // Ficha del diseño v3: nombre y categoría en una píldora (la tira se recorre deslizando, sin copias)
+  function tarjeta(it) {
     const a = document.createElement('a');
     a.className = 'lp-proy'; a.href = '/?id=' + encodeURIComponent(it._id);
-    if (copia) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
-    const img = document.createElement('img');
-    img.src = portada(it.image); img.alt = copia ? '' : it.title; img.loading = 'lazy'; img.decoding = 'async'; img.width = 250; img.height = 150;
     const t = document.createElement('span'), b = document.createElement('b');
-    b.textContent = it.title; t.append(b, ' · ' + (etiqueta[it.category] || it.category || 'General'));
-    a.append(img, t);
+    b.textContent = it.title; t.append(b, etiqueta[it.category] || it.category || 'General');
+    a.append(t);
     return a;
   }
   // Si la API falla, la tira estática se queda y el visitante no ve nada técnico; el equipo recibe UN aviso con la causa
@@ -40,8 +37,7 @@
         .slice(0, 10);
       if (items.length < 4) return fallo(items.length ? 'catálogo con menos de 4 proyectos con portada' : 'catálogo vacío');
       const f = document.createDocumentFragment();
-      items.forEach(it => f.append(tarjeta(it, false)));
-      items.forEach(it => f.append(tarjeta(it, true)));
+      items.forEach(it => f.append(tarjeta(it)));
       tira.replaceChildren(f);
     })
     .catch(e => fallo(agotado ? 'tiempo agotado (8 s)' : e && e.causa ? e.causa : navigator.onLine ? 'error de red o CORS' : 'sin conexión', e && e.message));

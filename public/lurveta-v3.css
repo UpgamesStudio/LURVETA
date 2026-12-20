@@ -1,0 +1,308 @@
+/* Lurveta v3 — rediseño móvil aprobado (diseño «Lurveta — Rediseño móvil v3»).
+   Capa final sobre Lurveta One y el rediseño r2: casi negro cálido, acento ámbar, títulos en Instrument Serif y
+   texto en Inter Tight, superficies planas con borde de luz y sombra profunda, entradas que suben y pulsaciones suaves.
+   Solo presentación: no cambia controladores, rutas ni datos. lurveta-v3.js pone html.lv3 (localStorage lv3=0 la apaga). */
+
+/* ── Tokens ─────────────────────────────────────────────────────────────────────────────── */
+html.lv3[data-lv-ui] {
+  --lv-bg:#07070A; --lv-bg-rgb:7,7,10; --lv-surface:#0F0E13; --lv-raised:#16141B;
+  --lv-text:#F4F1EC; --lv-muted:#A39C93; --lv-subtle:#8E8880;
+  --lv-accent:#F2A65A; --lv-accent-rgb:242,166,90; --lv-ink:#0B0A0C;
+  --lv-border:rgba(255,255,255,.08); --lv-border-strong:rgba(255,255,255,.16);
+  --lv-glass:#111015; --lv-glass-solid:#111015;
+  --lv-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 22px 40px -22px rgba(0,0,0,.95);
+  --lv-aurora:radial-gradient(60% 420px at 50% -140px,rgba(242,140,70,.2),rgba(242,140,70,0)) no-repeat,#07070A;
+  --lv-font:"Inter Tight",Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --lv-display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --lv-radius:20px; --lv-radius-sm:14px; --lv-ease:cubic-bezier(.16,.84,.24,1);
+  --lv-danger:#F09A86; --lv-warning:#E8C27A; --lv-info:#B3A8FF;
+  --v3-nexa:#B3A8FF; --v3-tx2:#B8B1A8; --v3-tx3:#C9C2B8; --v3-card:#121116; --v3-input:#111015;
+  --v3-ring:inset 0 0 0 1px rgba(255,255,255,.08); --v3-ring2:inset 0 0 0 1px rgba(255,255,255,.16);
+  --v3-sombra:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);
+  --v3-glow:rgba(242,166,90,.55); --v3-amb:rgba(242,140,70,.22);
+  --v3-ease:cubic-bezier(.16,.84,.24,1);
+  background-color:#07070A;
+}
+html.lv3[data-lv-ui][data-modo="claro"] {
+  --lv-bg:#F4F1EC; --lv-bg-rgb:244,241,236; --lv-surface:#FFFFFF; --lv-raised:#EBE6DE;
+  --lv-text:#16141A; --lv-muted:#5E5850; --lv-subtle:#6A635A;
+  --lv-accent:#A8571A; --lv-accent-rgb:168,87,26; --lv-ink:#FFFFFF;
+  --lv-border:rgba(22,20,26,.1); --lv-border-strong:rgba(22,20,26,.2);
+  --lv-glass:#FFFFFF; --lv-glass-solid:#FFFFFF;
+  --lv-shadow:inset 0 0 0 1px rgba(22,20,26,.08),0 18px 36px -22px rgba(60,40,20,.35);
+  --lv-aurora:radial-gradient(60% 420px at 50% -140px,rgba(242,140,70,.16),rgba(242,140,70,0)) no-repeat,#F4F1EC;
+  --lv-danger:#A8352A; --lv-warning:#865A0C; --lv-info:#4B3FA8;
+  --v3-nexa:#5B4FC4; --v3-tx2:#5E5850; --v3-tx3:#4E4840; --v3-card:#FFFFFF; --v3-input:#FFFFFF;
+  --v3-ring:inset 0 0 0 1px rgba(22,20,26,.09); --v3-ring2:inset 0 0 0 1px rgba(22,20,26,.18);
+  --v3-sombra:0 18px 34px -22px rgba(60,40,20,.4),inset 0 0 0 1px rgba(22,20,26,.07);
+  --v3-glow:rgba(168,87,26,.35); --v3-amb:rgba(242,140,70,.16);
+  background-color:#F4F1EC;
+}
+
+/* ── Tipografía: Instrument Serif solo existe en 400; nunca negrita sintética ── */
+html.lv3[data-lv-ui] body { font-synthesis:none; -webkit-font-smoothing:antialiased; }
+html.lv3[data-lv-ui] body :is(h1,h2) { font-family:var(--lv-display)!important; font-weight:400!important; letter-spacing:-.015em!important; }
+html.lv3[data-lv-ui] body :is(h1,h2) :is(em,i) { font-style:italic; color:var(--lv-accent); -webkit-text-fill-color:currentColor; }
+html.lv3[data-lv-ui] body :is(button,input,textarea,select) { font-family:var(--lv-font); }
+html.lv3[data-lv-ui] ::selection { background:rgba(var(--lv-accent-rgb),.32); }
+html.lv3[data-lv-ui] body :is(button,a,input,select,textarea,[tabindex]):focus-visible { outline-color:var(--lv-accent)!important; }
+
+/* ── Movimiento del diseño: entrada de pantalla, subida y pulsación ── */
+@keyframes v3-entra { from { opacity:0; transform:scale(1.035); filter:blur(8px); } }
+@keyframes v3-lado { from { opacity:0; transform:translateX(48px); } }
+@keyframes v3-sube { from { opacity:0; transform:translateY(22px); } }
+@keyframes v3-flota { from { transform:translateY(0); } to { transform:translateY(-10px); } }
+@keyframes v3-brillo { 0%,40% { background-position:130% 0; } 100% { background-position:-30% 0; } }
+@keyframes v3-punto { 0%,100% { opacity:.25; transform:translateY(0); } 50% { opacity:1; transform:translateY(-4px); } }
+html.lv3 .v3-sube { animation:v3-sube .8s var(--v3-ease) both; }
+html.lv3 .v3-brillo { background-image:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%)!important; background-size:250% 100%!important; animation:v3-brillo 4.5s ease-in-out infinite; }
+html.lv3 .v3-oculto { position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (prefers-reduced-motion:reduce) { html.lv3 body * { animation:none!important; transition:none!important; } }
+
+/* ── Fondo y color en todas las páginas de la plataforma ── */
+@media screen {
+  html.lv3[data-lv-ui] body:not(.lv-home) { background:var(--lv-aurora)!important; color:var(--lv-text); font-family:var(--lv-font)!important; }
+  html.lv3[data-lv-ui] body { font-family:var(--lv-font)!important; }
+}
+
+/* Marca del diseño: punto ámbar con brillo + LURVETA espaciado */
+html.lv3 .v3-marca { display:inline-flex; align-items:center; gap:10px; color:var(--lv-text); font:600 12px/1 var(--lv-font); letter-spacing:.42em; text-decoration:none; white-space:nowrap; }
+html.lv3 .v3-marca::before { content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--lv-accent); box-shadow:0 0 14px var(--lv-accent); }
+
+/* ═══ BIBLIOTECA ═══════════════════════════════════════════════════════════════════════ */
+html.lv3[data-tema][data-modo] body.r2 {
+  --r2-bg:var(--lv-bg); --r2-tx:var(--lv-text); --r2-tx2:var(--v3-tx2); --r2-tx3:var(--lv-subtle);
+  --r2-ac:var(--lv-accent); --r2-ac2:#FFD2A0; --r2-g1:rgba(255,255,255,.035); --r2-g2:rgba(255,255,255,.01);
+  --r2-gb:rgba(255,255,255,.1); --r2-hl:rgba(255,255,255,.06); --r2-sh:0 22px 40px -22px rgba(0,0,0,.95); --r2-fd:var(--lv-bg);
+  --r2-f:var(--lv-font);
+}
+html.lv3[data-tema][data-modo="claro"] body.r2 { --r2-ac2:#7A3C0E; --r2-g1:#fff; --r2-g2:#fff; --r2-gb:rgba(22,20,26,.1); --r2-hl:transparent; --r2-sh:0 18px 34px -22px rgba(60,40,20,.4); }
+html.lv3[data-tema][data-modo]:has(> body.r2.lv-home) { background:var(--lv-bg)!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home::before { background:radial-gradient(closest-side,var(--v3-amb),rgba(242,140,70,0)) no-repeat 50% -260px / 140% 620px!important; }
+
+/* Material: sin cristal esmeralda; plano, borde de luz y sombra profunda */
+html.lv3 body.r2 :is(.r2-cat,.r2-sec-ico,.r2-card,.r2-cta,.r2-ds-btn,#ds-close,.r2-ds-menu,#v6-stats,#ugrs-resenas,#output .game-tile,.r2-vidrio),
+html.lv3[data-tema][data-modo] body.r2.lv-home #app-header :is(#lv-search-toggle,#lv-services-toggle,#notif-btn,#hdr-uc) {
+  background:var(--v3-card)!important; border:0!important; box-shadow:var(--v3-sombra)!important;
+}
+html.lv3 body.r2 :is(.r2-cat,.r2-card,.r2-cta,#output .game-tile)::before { background:none!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #app-header :is(#lv-search-toggle,#lv-services-toggle,#notif-btn,#hdr-uc) { background:rgba(10,9,12,.66)!important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important; -webkit-backdrop-filter:blur(14px)!important; backdrop-filter:blur(14px)!important; }
+html.lv3[data-tema][data-modo="claro"] body.r2.lv-home #app-header :is(#lv-search-toggle,#lv-services-toggle,#notif-btn,#hdr-uc) { background:rgba(255,255,255,.8)!important; box-shadow:var(--v3-ring2)!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #app-header #notif-btn .ugn-badge:not([hidden]) { background:var(--lv-accent)!important; color:var(--lv-ink)!important; }
+
+/* Cabecera: marca del diseño (punto + LURVETA) y avatar con anillo ámbar */
+html.lv3[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo { font:600 12px/1 var(--lv-font)!important; letter-spacing:.42em!important; text-shadow:none!important; color:var(--lv-text)!important; gap:0!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo::before { width:8px!important; height:8px!important; margin-right:10px!important; border-radius:50%; -webkit-mask:none!important; mask:none!important; background:var(--lv-accent)!important; box-shadow:0 0 14px var(--lv-accent); }
+html.lv3[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo > .gm::first-letter { color:inherit!important; -webkit-text-fill-color:currentColor!important; }
+html.lv3[data-tema][data-modo="claro"] body.r2.lv-discovery.lv-home #app-header .hdr-logo { filter:none!important; }
+html.lv3 body.r2 .r2-avatar { border:0!important; background:#1E1B22!important; color:var(--lv-text)!important; font:600 13px/1 var(--lv-font)!important; letter-spacing:.04em; box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 4px var(--lv-bg),0 0 0 5px rgba(242,166,90,.35)!important; }
+html.lv3[data-modo="claro"] body.r2 .r2-avatar { background:#EBE6DE!important; }
+html.lv3 body.r2 .r2-avatar::after { background:var(--lv-accent)!important; }
+html.lv3 body.r2 .r2-avatar { flex-basis:44px!important; width:44px!important; height:44px!important; }
+
+/* Portada de la biblioteca → «Inicio» del diseño: saludo, gran pregunta y sugerencia; sin ilustración */
+html.lv3 body.r2 #r2-banner { height:auto!important; min-height:0; margin:-88px 0 0!important; padding:150px var(--r2-g) 6px; overflow:visible; }
+html.lv3 body.r2 #r2-banner :is(.r2-arte,.r2-puntos) { display:none!important; }
+html.lv3 body.r2 #r2-banner::before { content:""; position:absolute; left:0; right:0; top:-170px; height:620px; z-index:-1; background:radial-gradient(closest-side,var(--v3-amb),rgba(242,140,70,0)); pointer-events:none; }
+html.lv3 body.r2 .r2-banner-txt { position:relative!important; left:auto!important; right:auto!important; top:auto!important; display:flex; flex-direction:column; gap:12px; }
+html.lv3 body.r2 #r2-banner .r2-chip { order:0; margin:0!important; font:400 13px/1.3 var(--lv-font)!important; letter-spacing:.02em; color:var(--lv-muted)!important; animation:v3-sube .8s var(--v3-ease) .1s both; }
+html.lv3 body.r2 #r2-banner h2 { order:1; margin:0!important; font:400 46px/1 var(--lv-display)!important; letter-spacing:-.015em!important; color:var(--lv-text)!important; text-shadow:none!important; animation:v3-sube .8s var(--v3-ease) .18s both; }
+html.lv3 body.r2 #r2-banner h2 em { font-style:italic!important; color:var(--lv-accent)!important; }
+html.lv3 body.r2 #r2-banner .r2-sub { order:2; margin:2px 0 0!important; animation:v3-sube .8s var(--v3-ease) .3s both; }
+html.lv3 body.r2 #r2-banner .r2-cta { display:none!important; }
+html.lv3 body.r2 #r2-banner #ug-modo-btn { top:96px!important; background:rgba(10,9,12,.66)!important; border:0!important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important; }
+html.lv3[data-modo="claro"] body.r2 #r2-banner #ug-modo-btn { background:#fff!important; box-shadow:var(--v3-ring2)!important; color:var(--lv-text)!important; }
+html.lv3 .v3-prueba { border:0; background:none; padding:10px 4px; margin:0 -4px; min-height:44px; color:var(--lv-muted); font:400 13px/1.4 var(--lv-font); text-align:left; cursor:pointer; }
+html.lv3 .v3-prueba span { color:var(--lv-text); text-decoration:underline; text-decoration-color:rgba(255,255,255,.25); text-underline-offset:4px; }
+html.lv3[data-modo="claro"] .v3-prueba span { text-decoration-color:rgba(22,20,26,.25); }
+
+/* Pestañas del diseño: Home · Explorar · Blog · Video */
+html.lv3 .v3-tabs { display:flex; gap:22px; margin:18px var(--r2-g,20px) 22px; border-bottom:1px solid var(--lv-border); animation:v3-sube .8s var(--v3-ease) .4s both; }
+html.lv3 .v3-tabs button { border:0; background:none; padding:12px 0 13px; min-height:44px; font:500 14px/1 var(--lv-font); color:var(--lv-subtle); box-shadow:inset 0 -2px 0 transparent; cursor:pointer; transition:color .3s ease,box-shadow .3s ease; }
+html.lv3 .v3-tabs button[aria-current="page"] { color:var(--lv-text); box-shadow:inset 0 -2px 0 var(--lv-accent); }
+html.lv3 body.r2:not(.lv-home) .v3-tabs { display:none; }
+html.lv3 body.r2.r2-explora .v3-tabs { margin-top:0; }
+
+/* Explorar: título grande del diseño */
+html.lv3 .v3-explorar-t { display:none; margin:6px var(--r2-g,20px) 14px; font:400 52px/.95 var(--lv-display)!important; letter-spacing:-.02em!important; color:var(--lv-text); }
+html.lv3 body.r2.r2-explora.lv-home .v3-explorar-t { display:block; animation:v3-sube .8s var(--v3-ease) .06s both; }
+
+/* Categorías: píldoras del diseño (texto, sin iconos) */
+html.lv3 body.r2 #r2-cats { display:flex!important; gap:8px!important; margin:0 0 26px!important; padding:0 var(--r2-g) 4px; overflow-x:auto; scrollbar-width:none; }
+html.lv3 body.r2 #r2-cats::-webkit-scrollbar { display:none; }
+html.lv3 body.r2 .r2-cat { flex:none!important; flex-direction:row!important; height:38px!important; padding:0 16px!important; border-radius:19px!important; font:500 13px/1 var(--lv-font)!important; color:var(--lv-text)!important; background:transparent!important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)!important; transform:none!important; transition:background .3s ease,color .3s ease!important; }
+html.lv3[data-modo="claro"] body.r2 .r2-cat { box-shadow:var(--v3-ring2)!important; }
+html.lv3 body.r2 .r2-cat ion-icon { display:none!important; }
+html.lv3 body.r2 :is(.r2-cat.active,.r2-cta) { background:var(--lv-text)!important; color:var(--lv-bg)!important; box-shadow:none!important; }
+html.lv3[data-tema][data-lv-ui] body.r2 #category-row .chip { height:38px!important; padding:0 16px!important; border-radius:19px!important; border:0!important; font:500 13px/1 var(--lv-font)!important; color:var(--lv-text)!important; background:transparent!important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)!important; }
+html.lv3[data-tema][data-lv-ui][data-modo="claro"] body.r2 #category-row .chip { box-shadow:var(--v3-ring2)!important; }
+html.lv3[data-tema][data-lv-ui] body.r2 #category-row .chip.active { background:var(--lv-text)!important; color:var(--lv-bg)!important; box-shadow:none!important; }
+
+/* Secciones: títulos en serif, sin icono */
+html.lv3 body.r2 .r2-sec-ico { display:none!important; }
+html.lv3 body.r2 .r2-sec-t h2 { font:400 28px/1.05 var(--lv-display)!important; letter-spacing:-.01em!important; }
+html.lv3 body.r2 .r2-sec-t small { font:400 12px/1.3 var(--lv-font)!important; color:var(--lv-subtle)!important; }
+html.lv3 body.r2 .r2-vertodo { color:var(--lv-muted); }
+
+/* Tarjetas del diseño: imagen completa, velo cálido, título en serif */
+html.lv3 body.r2 :is(.r2-card,#output .game-tile) { box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07)!important; }
+html.lv3 body.r2 :is(.r2-card,#output .game-tile).r2-tilt { box-shadow:0 30px 54px -24px rgba(0,0,0,1),inset 0 0 0 1px rgba(242,166,90,.3)!important; }
+html.lv3 body.r2 .r2-cover { background:var(--v3-card); }
+html.lv3 body.r2 .r2-info { color:#F4F1EC; }
+html.lv3 body.r2 .r2-t { font:400 24px/.98 var(--lv-display)!important; letter-spacing:-.01em!important; text-transform:none!important; white-space:normal; }
+html.lv3 body.r2 .r2-info small { font:400 11.5px/1.3 var(--lv-font)!important; color:#B8B1A8!important; }
+html.lv3 body.r2 .r2-val span, html.lv3 body.r2 .r2-val.r2-sin { color:#B8B1A8; font-size:11.5px; }
+html.lv3 body.r2 .r2-val b { font-weight:500; font-size:11.5px; color:#EDE8E0; }
+html.lv3 body.r2 .r2-star { width:11px; height:11px; fill:var(--lv-accent)!important; }
+html.lv3 body.r2 .r2-card-dest { height:250px; border-radius:24px; }
+html.lv3 body.r2 .r2-card-dest .r2-velo { background:linear-gradient(90deg,rgba(7,7,10,.92) 0%,rgba(7,7,10,.4) 55%,rgba(7,7,10,0) 100%)!important; }
+html.lv3 body.r2 .r2-card-dest .r2-t { font:400 36px/.95 var(--lv-display)!important; letter-spacing:-.01em!important; text-transform:none!important; text-shadow:none!important; }
+html.lv3 body.r2 .r2-card-dest .r2-info small { margin-top:8px; font-size:12px!important; }
+html.lv3 body.r2 .r2-abrir { border:0!important; background:var(--lv-accent)!important; color:#0B0A0C!important; box-shadow:0 14px 30px -10px var(--v3-glow)!important; width:44px; height:44px; }
+html.lv3 body.r2 .r2-card-nuevo { width:208px; height:284px; border-radius:20px; }
+html.lv3 body.r2 :is(.r2-card-nuevo,.r2-card-rec) .r2-velo { background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.55) 62%,rgba(7,7,10,.96) 100%)!important; }
+html.lv3 body.r2 .r2-card-nuevo .r2-info { left:14px; right:14px; bottom:14px; }
+html.lv3 body.r2 .r2-card-nuevo .r2-t { font-size:28px!important; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+html.lv3 body.r2 .r2-card-rec { height:208px; border-radius:24px; }
+html.lv3 body.r2 .r2-card-rec .r2-velo { background:linear-gradient(90deg,rgba(7,7,10,.94) 0%,rgba(7,7,10,.6) 58%,rgba(7,7,10,.15) 100%)!important; }
+html.lv3 body.r2 .r2-card-rec .r2-t { font:400 32px/.95 var(--lv-display)!important; }
+html.lv3 body.r2 .r2-porque { color:var(--lv-accent)!important; font:600 11px/1.2 var(--lv-font)!important; letter-spacing:.2em!important; }
+html.lv3 body.r2 :is(.r2-card,#output .game-tile) .tile-fav-quick { background:rgba(7,7,10,.74)!important; border:1px solid rgba(255,255,255,.14)!important; box-shadow:none!important; color:#F4F1EC!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
+html.lv3 body.r2 :is(.r2-card,#output .game-tile) .tile-fav-quick.active { color:var(--lv-accent)!important; }
+
+/* Catálogo: tarjetas altas de imagen completa, información sobre el velo */
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) { position:relative!important; height:236px!important; border-radius:20px!important; background:var(--v3-card)!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) .thumb-wrap { position:absolute!important; inset:0!important; height:auto!important; border-radius:20px!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) .thumb-wrap::after { background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.55) 62%,rgba(7,7,10,.96) 100%)!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) .tile-info { position:absolute!important; left:0!important; right:0!important; bottom:0!important; z-index:2; padding:14px!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) .tile-title { font:400 24px/.98 var(--lv-display)!important; letter-spacing:-.01em!important; color:#F4F1EC!important; white-space:normal!important; display:-webkit-box!important; -webkit-line-clamp:2!important; -webkit-box-orient:vertical; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) .tile-sub { font:400 11.5px/1.3 var(--lv-font)!important; color:#B8B1A8!important; margin-top:5px!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) .tile-meta { color:#EDE8E0!important; margin-top:5px!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) .tile-meta::before { color:#B8B1A8!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile .ugrs-tile-star { color:#EDE8E0!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile .ugrs-tile-star i { color:var(--lv-accent)!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) .tile-extras { position:absolute; top:-182px; left:0; right:52px; display:flex!important; flex-wrap:wrap; gap:5px; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile:not(.game-tile--video) .tile-extras > * { padding:5px 8px!important; border-radius:999px!important; background:rgba(7,7,10,.74)!important; border:1px solid rgba(255,255,255,.14)!important; color:#F4F1EC!important; font:600 9px/1 var(--lv-font)!important; letter-spacing:.1em; text-transform:uppercase; }
+html.lv3[data-tema][data-modo] body.r2.lv-home #output .game-tile .lv-card-more { background:rgba(7,7,10,.74)!important; color:#F4F1EC!important; border:1px solid rgba(255,255,255,.14)!important; }
+
+/* ── Barra de Nexa del Inicio: abajo, pegada al menú, sin espacio sobrante ── */
+html.lv3 .v3-nexa { position:fixed; z-index:40; left:12px; right:12px; bottom:calc(var(--v3-nav, 84px) + env(safe-area-inset-bottom,0px) + 10px); max-width:620px; margin:0 auto;
+  display:flex; align-items:center; gap:8px; height:62px; padding:0 9px 0 9px; border-radius:31px; background:var(--v3-input);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 24px 50px -20px rgba(0,0,0,.9),0 0 40px -10px rgba(167,155,255,.25);
+  transition:opacity .3s ease,transform .45s var(--v3-ease); }
+html.lv3[data-modo="claro"] .v3-nexa { box-shadow:var(--v3-ring2),0 20px 40px -20px rgba(60,40,20,.45),0 0 40px -14px rgba(91,79,196,.3); }
+html.lv3 .v3-nexa[hidden] { display:flex!important; opacity:0; transform:translateY(24px); pointer-events:none; visibility:hidden; }
+html.lv3 .v3-nexa .v3-nx-chat { flex:none; width:44px; height:44px; border:0; border-radius:50%; display:grid; place-items:center; background:rgba(179,168,255,.1); cursor:pointer; padding:0; }
+html.lv3 .v3-nexa .v3-nx-chat svg { width:18px; height:18px; fill:var(--v3-nexa); }
+html.lv3 .v3-nexa input { flex:1; min-width:0; height:44px; border:0; outline:0; background:transparent; color:var(--lv-text); font:400 15.5px/1 var(--lv-font); }
+html.lv3 .v3-nexa input::placeholder { color:var(--lv-subtle); }
+html.lv3 .v3-nexa .v3-nx-ir { flex:none; width:44px; height:44px; border:0; border-radius:50%; display:grid; place-items:center; background:var(--lv-accent); color:#0B0A0C; cursor:pointer; padding:0; transition:transform .25s cubic-bezier(.2,.8,.2,1); }
+html.lv3[data-modo="claro"] .v3-nexa .v3-nx-ir { color:#fff; }
+html.lv3 .v3-nexa .v3-nx-ir:active { transform:scale(.94); }
+html.lv3 .v3-nexa .v3-nx-ir svg { width:20px; height:20px; }
+html.lv3 body.v3-con-nexa #main-view { padding-bottom:calc(var(--v3-nav, 84px) + 96px + env(safe-area-inset-bottom,0px))!important; }
+/* Los botones flotantes de ayuda y música suben por encima de la barra */
+/* Con la barra de Nexa en Inicio no flotan la guía ni el botón de música en reposo (tapaban las tarjetas);
+   la música que está sonando se sigue viendo, encima de la barra, porque es la única forma de pararla */
+html.lv3 body.v3-con-nexa :is(#tut-fab,.ugm:not(.on)) { display:none!important; }
+html.lv3 body.v3-con-nexa :is(.ugm.on,.ugm-fab,#ugm-fab,.ugmus-fab) { transform:translateY(-78px); transition:transform .3s ease; }
+@media (min-width:900px) { html.lv3 .v3-nexa { bottom:24px; } }
+
+/* ── Menú inferior: sobrio, oscuro, acento ámbar ── */
+html.lv3[data-tema][data-modo] body #bottom-nav { background:rgba(12,11,15,.88)!important; border:0!important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 20px 40px -12px rgba(0,0,0,.9)!important; -webkit-backdrop-filter:blur(18px) saturate(1.2)!important; backdrop-filter:blur(18px) saturate(1.2)!important; }
+html.lv3[data-tema][data-modo="claro"] body #bottom-nav { background:rgba(255,255,255,.92)!important; box-shadow:var(--v3-ring),0 16px 34px -16px rgba(60,40,20,.35)!important; }
+html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab { color:var(--lv-subtle)!important; font-family:var(--lv-font)!important; }
+html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab :is(ion-icon,span) { color:inherit!important; }
+html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab.active { color:var(--lv-text)!important; }
+html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab.active ion-icon { color:var(--lv-accent)!important; }
+html.lv3[data-tema][data-modo] body #bottom-nav .ug-nav-pill { background:rgba(242,166,90,.1)!important; border-color:rgba(242,166,90,.24)!important; box-shadow:none!important; }
+html.lv3[data-tema][data-modo] body #bottom-nav .nav-dot { background:var(--lv-accent)!important; box-shadow:0 0 10px var(--lv-accent)!important; }
+html.lv3[data-tema][data-modo] body #bottom-nav .nav-nexus-ring { background:rgba(179,168,255,.12)!important; border:0!important; box-shadow:inset 0 0 0 1px rgba(179,168,255,.3),0 0 24px -6px rgba(179,168,255,.5)!important; color:var(--v3-nexa)!important; }
+html.lv3[data-tema][data-modo] body #bottom-nav .nav-nexus-ring ion-icon { color:var(--v3-nexa)!important; }
+
+/* ── Ficha de la publicación ── */
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha { background:var(--lv-bg)!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-hero { height:min(600px,72vh)!important; margin-bottom:-140px!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-hero i { background:linear-gradient(180deg,rgba(7,7,10,.5) 0%,rgba(7,7,10,0) 20%,rgba(7,7,10,0) 45%,var(--lv-bg) 100%)!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-icono { display:none!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-title { font:400 52px/.92 var(--lv-display)!important; letter-spacing:-.02em!important; max-width:330px; animation:v3-sube .8s var(--v3-ease) .16s both; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-cat { font:400 13px/1.3 var(--lv-font)!important; color:var(--lv-subtle)!important; animation:v3-sube .8s var(--v3-ease) .2s both; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-author { animation:v3-sube .8s var(--v3-ease) .22s both; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-av-letter:not(.ugs-av-foto) { background:#1C1A21!important; background-image:none!important; border:0!important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important; color:var(--lv-text)!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-author .ugs-ins span { background:rgba(242,166,90,.1)!important; border-color:rgba(242,166,90,.24)!important; color:var(--lv-text)!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-desc-h { font:400 26px/1.1 var(--lv-display)!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-desc { font:400 15px/1.62 var(--lv-font)!important; color:var(--v3-tx2)!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-vermas { color:var(--lv-accent)!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-marca { font:600 12px/1 var(--lv-font)!important; letter-spacing:.42em; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-marca svg { display:none; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha .r2-ds-marca em { color:inherit!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha :is(.r2-ds-btn,#ds-close) { width:44px!important; height:44px!important; background:rgba(10,9,12,.66)!important; border:0!important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important; color:#F4F1EC!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-download,
+html.lv3[data-tema][data-modo] body #detail-sheet #ds-download { background-color:var(--lv-accent)!important; color:#0B0A0C!important; border:0!important; border-radius:18px!important; min-height:58px; font:600 16px/1 var(--lv-font)!important; letter-spacing:0!important; text-transform:none!important; box-shadow:0 18px 40px -14px var(--v3-glow)!important; background-image:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%)!important; background-size:250% 100%!important; animation:v3-brillo 4.5s ease-in-out infinite; }
+html.lv3[data-tema][data-modo="claro"] body #detail-sheet #ds-download { color:#fff!important; }
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha :is(#v6-stats,#ugrs-resenas) { background:var(--lv-surface)!important; box-shadow:var(--v3-ring)!important; border:0!important; }
+
+/* ── Perfil, Economía, Favoritos y Blogs: mismo material ── */
+html.lv3 body #profile-view :is(.pf2-cover) { background-color:var(--v3-card); }
+html.lv3 body #profile-view .pf2-name { font-family:var(--lv-display)!important; font-weight:400!important; font-size:34px!important; letter-spacing:-.01em; }
+html.lv3 body #profile-view .pf2-avatar { box-shadow:0 0 0 2px var(--lv-bg),0 0 0 3px var(--lv-accent),0 0 30px -4px var(--lv-accent)!important; border-color:transparent!important; }
+html.lv3 body :is(#profile-view,#favs-view,#new-view) :is(.btn-login-action,.editorial-primary) { background:var(--lv-accent)!important; color:#0B0A0C!important; border:0!important; box-shadow:0 18px 40px -12px var(--v3-glow)!important; border-radius:18px!important; }
+html.lv3[data-modo="claro"] body :is(#profile-view,#favs-view,#new-view) :is(.btn-login-action,.editorial-primary) { color:#fff!important; }
+html.lv3 body #profile-view .pf-guest h3 { font:400 34px/1 var(--lv-display)!important; letter-spacing:-.01em; }
+
+/* Botón primario genérico de la plataforma: ámbar con texto oscuro */
+html.lv3[data-lv-ui] body :is(.lve-btn-p,.lp-btn-pri,.lg-pri,.btn-neon,.btn.pri) { background:var(--lv-accent)!important; color:var(--lv-ink)!important; border-color:transparent!important; }
+
+/* ═══ ACCESO (login.html) ══════════════════════════════════════════════════════════════════ */
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo { font:600 12px/1 var(--lv-font)!important; letter-spacing:.42em!important; color:var(--lv-text)!important; display:inline-flex; align-items:center; gap:0; }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo::before { content:""; width:8px; height:8px; margin-right:10px; border-radius:50%; background:var(--lv-accent); box-shadow:0 0 14px var(--lv-accent); }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo span { color:inherit!important; }
+html.lv3[data-lv-ui] body[data-lv-page="login"] h1 { font-size:clamp(40px,11vw,56px)!important; line-height:.95!important; }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-card { background:var(--lv-surface)!important; border:0!important; box-shadow:var(--v3-ring),0 30px 60px -30px rgba(0,0,0,.9)!important; border-radius:24px!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-campo :is(input,select) { background:var(--v3-input)!important; border:0!important; box-shadow:var(--v3-ring2)!important; border-radius:16px!important; color:var(--lv-text)!important; }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-pri { border-radius:18px!important; min-height:56px; font:600 16px/1 var(--lv-font)!important; box-shadow:0 18px 40px -12px var(--v3-glow)!important; background-image:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%)!important; background-size:250% 100%!important; animation:v3-brillo 4.5s ease-in-out infinite; }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-sec { border-radius:18px!important; box-shadow:var(--v3-ring2)!important; background:transparent!important; border:0!important; color:var(--lv-text)!important; }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-velo { background:linear-gradient(180deg,rgba(7,7,10,.55) 0%,rgba(7,7,10,.2) 22%,rgba(7,7,10,.7) 48%,var(--lv-bg) 72%)!important; }
+html.lv3[data-lv-ui][data-modo="claro"] body[data-lv-page="login"] .lg-velo { background:linear-gradient(180deg,rgba(244,241,236,.4) 0%,rgba(244,241,236,.2) 22%,rgba(244,241,236,.8) 48%,var(--lv-bg) 72%)!important; }
+
+/* ═══ OTRAS PÁGINAS: cabeceras y tarjetas planas con borde de luz ═══ */
+html.lv3[data-lv-ui] :is(.lp-header,.barra,.top-bar,body[data-lv-page="live"] .top,body[data-lv-page="admin"] .top,body[data-lv-page="chats"] .chat-hdr,.lg-top) {
+  background:rgba(10,9,12,.82)!important; border-color:var(--lv-border)!important; box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)!important;
+}
+html.lv3[data-lv-ui][data-modo="claro"] :is(.lp-header,.barra,.top-bar,body[data-lv-page="live"] .top,body[data-lv-page="admin"] .top,body[data-lv-page="chats"] .chat-hdr,.lg-top) { background:rgba(255,255,255,.9)!important; box-shadow:inset 0 -1px 0 rgba(22,20,26,.08)!important; }
+html.lv3[data-lv-ui] .lv-global-mode { background:var(--v3-card)!important; border:0!important; box-shadow:var(--v3-ring2)!important; }
+
+/* ── Publicar · paso «Agrega el enlace»: alojar en Lurveta o enlace externo ── */
+.v3-aloj, .v3-aloj-lurveta { display:none; }
+html.lv3 .v3-aloj { display:grid; gap:10px; margin:4px 0 14px; }
+html.lv3 .v3-aloj button { display:flex; flex-direction:column; align-items:flex-start; gap:4px; width:100%; min-height:64px; padding:14px 16px; border:0; border-radius:18px; background:var(--lv-surface); color:var(--lv-text); text-align:left; cursor:pointer; box-shadow:var(--v3-ring); transition:box-shadow .3s ease,background .3s ease; font-family:var(--lv-font); }
+html.lv3 .v3-aloj button b { font:600 15px/1.2 var(--lv-font); }
+html.lv3 .v3-aloj button small { font:400 12.5px/1.4 var(--lv-font); color:var(--lv-muted); }
+html.lv3 .v3-aloj button[aria-checked="true"] { background:rgba(var(--lv-accent-rgb),.08); box-shadow:inset 0 0 0 1.5px var(--lv-accent); }
+html.lv3 .v3-aloj-lurveta:not([hidden]) { display:flex; flex-direction:column; gap:10px; margin:0 0 14px; padding:16px; border-radius:18px; background:var(--lv-surface); box-shadow:var(--v3-ring); }
+html.lv3 .v3-aloj-lurveta p { margin:0; font:400 13.5px/1.5 var(--lv-font); color:var(--v3-tx3); }
+html.lv3 .v3-aloj-lurveta small { font:400 12px/1.45 var(--lv-font); color:var(--lv-muted); }
+html.lv3 .v3-subir { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 18px; border-radius:16px; background:var(--lv-accent); color:#0B0A0C; font:600 15px/1 var(--lv-font); text-decoration:none; box-shadow:0 14px 30px -12px var(--v3-glow); }
+html.lv3[data-modo="claro"] .v3-subir { color:#fff; }
+html.lv3 .v3-subir ion-icon { font-size:18px; }
+
+/* Sin desplazamiento horizontal en móvil */
+html.lv3, html.lv3 body { overflow-x:clip; }
+/* Botón de música con la paleta v3 */
+html.lv3 .ugm .ugm-btn { border-color:rgba(255,255,255,.14)!important; background:rgba(10,9,12,.72)!important; color:var(--lv-accent)!important; }
+html.lv3[data-modo="claro"] .ugm .ugm-btn { border-color:rgba(22,20,26,.14)!important; background:rgba(255,255,255,.86)!important; }
+/* Indicador de la pestaña activa con el acento v3 (antes verde) */
+html.lv3[data-tema][data-modo] body #bottom-nav .nav-tab::before { background:var(--lv-accent)!important; box-shadow:0 0 12px var(--lv-accent)!important; }
+/* Perfil y paneles: misma tipografía que el resto del rediseño */
+html.lv3[data-tema] { --ff:var(--lv-font); --ff-disp:var(--lv-font); }
+html.lv3[data-tema] :is(.profile-hero,.container,.top-bar) *:not(svg):not(ion-icon) { font-family:var(--lv-font)!important; }
+/* El perfil fija Manrope con !important en cada elemento: v3 lo cambia por su tipografía */
+html.lv3[data-tema] :is(#profile-view,#pf-not-logged) *:not(ion-icon):not(svg) { font-family:var(--lv-font)!important; }
+html.lv3[data-tema] body #profile-view #pf-username { font-family:var(--lv-display)!important; font-weight:400!important; font-size:40px!important; letter-spacing:-.01em!important; line-height:1!important; }
+/* Banner «Antes de continuar» (Términos y Privacidad) con la paleta v3: misma lógica, solo color y letra */
+html.lv3 .ugl-raiz { --ugl-fg:#F4F1EC; --ugl-muted:#A39C93; --ugl-green:#F2A65A; --ugl-ink:#0B0A0C; --ugl-line:rgba(255,255,255,.12);
+  --ugl-glass:linear-gradient(160deg,rgba(40,32,28,.9),rgba(14,12,16,.94) 45%,rgba(9,8,11,.97)); font-family:var(--lv-font,Inter),system-ui,sans-serif; }
+html.lv3[data-modo="claro"] .ugl-raiz { --ugl-fg:#16141A; --ugl-muted:#5E5850; --ugl-green:#A8571A; --ugl-ink:#fff; --ugl-line:rgba(22,20,26,.12);
+  --ugl-glass:linear-gradient(160deg,rgba(255,255,255,.96),rgba(247,243,237,.94) 50%,rgba(241,235,227,.96)); }
+/* Autor de la ficha con el acento v3 (antes verde) */
+html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-author-name, html.lv3[data-tema][data-modo] body.r2 #detail-sheet.r2-ficha #ds-author-name * { color:var(--lv-accent)!important; }
