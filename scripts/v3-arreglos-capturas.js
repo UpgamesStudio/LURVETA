@@ -155,9 +155,9 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     await clic(p, { a: 'publicar' }); await estado('reabrir publicar (debe empezar de cero)');
     informe.push({ nombre: 'navegacion', pasos, ...log });
     await atras('salir');
-    await clic(p, { a: 'mis-pub' }); await espera(1500);
     if (propiasIds[0]) {
-      await clic(p, { a: 'mp-ir', k: 'gestionar', id: propiasIds[0] }); await espera(1500);
+      await clic(p, { a: 'abrir', id: propiasIds[0] }); await espera(2500); await foto(p, '17-ficha-propia', -1);
+      await clic(p, { a: 'mp-gestionar', id: propiasIds[0] }); await espera(2500); await foto(p, '18-gestionar');
       const resp = p.waitForResponse(r => r.request().method() === 'DELETE', { timeout: 12000 }).catch(() => null);
       await clic(p, { a: 'mp-eliminar' }); await espera(900);
       await p.screenshot({ path: `${OUT}/15-eliminar-confirmar.jpg`, type: 'jpeg', quality: 80 });
@@ -167,6 +167,16 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       await p.screenshot({ path: `${OUT}/16-eliminar-despues.jpg`, type: 'jpeg', quality: 80 });
       informe.push({ nombre: 'eliminar', confirm: visible, delete: r ? `${r.status()} ${await r.text().catch(() => '')}`.slice(0, 200) : 'sin petición', ...log });
     }
+    await p.close();
+  });
+  await paso('chats', async () => {
+    const ctx = await contexto('mensual');
+    const p = await ctx.newPage(); const errores = []; p.on('pageerror', e => errores.push(String(e.message || e).slice(0, 200)));
+    await p.goto(S.url + '/public/chats.html?usuario=estudiante', { waitUntil: 'domcontentloaded' }); await espera(4500);
+    await p.screenshot({ path: `${OUT}/19-chat-cerrado.jpg`, type: 'jpeg', quality: 80 });
+    await p.click('#v3c-mas').catch(e => errores.push('clic: ' + e.message)); await espera(700);
+    await p.screenshot({ path: `${OUT}/20-chat-opciones.jpg`, type: 'jpeg', quality: 80 });
+    informe.push({ nombre: 'chats', errores, abierto: await p.evaluate(() => document.getElementById('v3c-acc')?.classList.contains('abierto')) });
     await p.close();
   });
   fs.writeFileSync(`${OUT}/informe.json`, JSON.stringify(informe, null, 1));
