@@ -820,7 +820,7 @@
   let pagosJs = null;
   const cargarPagos = () => window.UGPagos ? Promise.resolve() : (pagosJs = pagosJs || new Promise((ok, ko) => {
     const s = document.createElement('script');
-    s.src = '/public/upgames-pagos.js?v=20261219d'; s.onload = ok; s.onerror = () => { pagosJs = null; ko(new Error('No se pudo cargar el pago. Revisa tu conexión.')); };
+    s.src = '/public/upgames-pagos.js?v=20261220p'; s.onload = ok; s.onerror = () => { pagosJs = null; ko(new Error('No se pudo cargar el pago. Revisa tu conexión.')); };
     document.head.appendChild(s);
   }));
   /** Abre el checkout del plan `p` en `caja`; al aprobarse, el plan ya está activo en el servidor y se repinta. */
