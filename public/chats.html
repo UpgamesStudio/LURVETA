@@ -10,7 +10,7 @@
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.UG_CONFIG = { API_URL: location.origin };
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.json?v=3">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3">
@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="/public/lurveta-chats.css?v=1">
 <script src="/public/lurveta-retorno.js?v=1"></script>
 <link rel="stylesheet" href="/public/lurveta-v3.css?v=2">
+<link rel="stylesheet" href="/public/lurveta-chats-v3.css?v=1">
+<script>try { if (localStorage.getItem('lv3') !== '0' && localStorage.getItem('lv3app') !== '0') document.documentElement.classList.add('v3c'); } catch (_) { document.documentElement.classList.add('v3c'); }</script>
 <script src="/public/lurveta-v3.js?v=2"></script>
 </head>
 <body data-lv-page="chats">
@@ -33,6 +35,9 @@
 
   <!-- ═══ LISTA DE CONVERSACIONES ═══ -->
   <aside class="c-lado" aria-label="Conversaciones">
+    <div class="v3c-cab"><button type="button" class="v3c-circ" onclick="volverOrigen()" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span class="v3c-kick">MENSAJES</span><span class="v3c-esp"></span></div>
+    <h1 class="v3c-h1">Tus <em>mensajes.</em></h1>
+    <label class="v3c-lab" for="q">Buscar chats o usuarios</label>
     <header class="side-hdr c-barra" id="side-hdr">
       <button class="ico-btn" id="btn-volver" onclick="volverOrigen()" aria-label="Volver"><ion-icon name="chevron-back"></ion-icon></button>
       <div class="brand">
@@ -62,6 +67,11 @@
     <div class="c-red" id="red-lista" hidden role="status"><span class="c-red-pt"></span><span class="c-red-t">Sin conexión. Reconectando…</span></div>
     <div class="list" id="list">
       <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+    <div class="v3c-pie">
+      <button type="button" class="v3c-btn pri" onclick="openNewChat()">Nuevo mensaje</button>
+      <button type="button" class="v3c-btn" onclick="openCreateGroup()">Crear grupo</button>
+      <p class="v3c-nota">Los mensajes directos se guardan 90 días y los de grupos 180. Cero tolerancia con el contenido prohibido.</p>
     </div>
   </aside>
 

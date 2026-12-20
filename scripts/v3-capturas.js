@@ -109,6 +109,8 @@ function estatico(puerto) {
   } catch (e) { informe.push({ business: String(e).slice(0, 200) }); }
   // Un chat de prueba entre «estudiante» y «anual» (base local)
   try {
+    const seg = (t, a, b) => fetch(`${S.url}/usuarios/toggle-seguir/${a}/${b}`, { method: 'PUT', headers: { Authorization: `Bearer ${t}` } });
+    await seg(S.tokens.estudiante, 'estudiante', 'anual'); await seg(S.tokens.anual, 'anual', 'estudiante');
     const env = (t, para, texto) => fetch(S.url + '/chat/enviar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` }, body: JSON.stringify({ para, texto }) });
     await env(S.tokens.anual, 'estudiante', '¡Hola! Te paso la beta de la v2.4 para que la pruebes.');
     await env(S.tokens.estudiante, 'anual', 'Genial, ¿trae el modo foto?');
