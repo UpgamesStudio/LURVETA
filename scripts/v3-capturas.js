@@ -193,6 +193,8 @@ function estatico(puerto) {
   // Directos retirados: el antiguo enlace de live.html y el Video con sesión
   await par('78-live-retirado', { ctx: inv, q: 'inicio=video' }, { ctx: inv, url: LOCAL + '/public/live.html', ms: 1500 });
   await par('79-video-con-sesion', { ctx: inv, q: 'inicio=video' }, { ctx: yo, accion: ir('video'), ms: 3500 });
+  await par('80-ayuda', { ctx: inv, q: 'inicio=page&pagina=ayuda' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1800); await p.locator('#v3app [data-a="desc"][data-k="ayuda"]').first().click().catch(() => {}); }, ms: 1800 });
+  await par('81-avisos-movil', { ctx: inv, q: 'inicio=page&pagina=avisos-movil' }, { ctx: yo, accion: async p => { await ir('settings')(p); await espera(1800); await p.locator('#v3app [data-a="push"]').first().click().catch(() => {}); }, ms: 2200 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 

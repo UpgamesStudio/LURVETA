@@ -57,7 +57,7 @@
     { id: 'seguir', ic: '👥', t: 'Sigue a un creador', d: 'Te avisamos cuando publique.', ir: () => { irInicio(); setTimeout(() => pista('.game-tile', 'Abre una publicación, toca el nombre del creador y luego "Seguir"', 'guia'), 350); } },
     { id: 'nexus', ic: '✦', t: 'Pregúntale algo a Nexa', d: 'Recomendaciones, dudas y ayuda para publicar.', ir: () => { irInicio(); window.nexusPreguntar ? window.nexusPreguntar('¿Qué puedo hacer en Lurveta?') : window.nxToggle?.(); } },
     { id: 'upcoins', ic: '🪙', t: 'Conoce tus Lurs', d: 'Misiones, estilo del perfil y Premium.', ir: () => { window.switchTab?.('economia'); window.ecoSec?.('ganar'); setTimeout(() => pista('#ugx-hub', 'Aquí reclamas misiones y usas tus Lurs', 'guia'), 900); } },
-    { id: 'publicar', ic: '☁️', t: 'Publica tu primer contenido', d: 'Gana 75 Lurs (US$1,50) por cada 1.000 visualizaciones de publicidad.', ir: () => window.switchTab?.('upload') },
+    { id: 'publicar', ic: '☁️', t: 'Publica tu primer contenido', d: 'Comparte tu juego, app o mod con la comunidad.', ir: () => window.switchTab?.('upload') },
   ];
   const pasos = () => tok() ? PASOS_USR : PASOS_INV;
 

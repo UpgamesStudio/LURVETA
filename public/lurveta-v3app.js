@@ -474,6 +474,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (pg.tipo === 'publicar-video') cuerpo = subirVideoPagina(pg);
     if (pg.tipo === 'bz') cuerpo = bzPagina(pg);
     if (['cambiar-usuario', 'cambiar-correo', 'cambiar-contrasena', 'recuperar-publicaciones'].includes(pg.tipo)) cuerpo = cuentaPagina(pg);
+    if (['ayuda', 'avisos-movil', 'instalar-app'].includes(pg.tipo)) cuerpo = descPagina(pg);
     if (['mi-premium', 'planes', 'rendimiento', 'referidos', 'misiones', 'estilo', 'regalar-premium', 'nexa-mensajes'].includes(pg.tipo)) cuerpo = eco2Pagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
@@ -1241,6 +1242,67 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   const leadV3 = t => `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#A39C93;animation-delay:.1s">${t}</p>`;
   const precioPlan = p2 => `US$${String(p2.usd).replace('.', ',')} · ${lurs(p2.monedas)} Lurs`;
 
+  // ── Descubrir: Ayuda, Avisos en tu móvil e Instalar (diseño «ayuda», «avisos-movil», «instalar-app») ──
+  async function abrirDesc(tipo) {
+    if (tipo === 'avisos-movil' && !yo()) { g('ugPedirSesion')?.('activar los avisos'); return; }
+    S.page = { tipo, titulo: { ayuda: 'AYUDA', 'avisos-movil': 'AVISOS', 'instalar-app': 'APP' }[tipo], datos: null, v: {} };
+    ir('page', { p: tipo });
+    if (tipo === 'avisos-movil') {
+      const pg = S.page, r = await jget('/push/prefs', 9000);
+      pg.datos = r.ok ? { prefs: r.d.prefs || {}, dispositivos: r.d.dispositivos || 0 } : { prefs: {}, dispositivos: 0 };
+      if (S.page === pg) pintar({ sinAnim: true, mantener: true });
+    }
+  }
+  const pushActivo = () => { try { return 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('ugn_push_on') === '1'; } catch (_) { return false; } };
+  function descPagina(pg) {
+    if (pg.tipo === 'ayuda') {
+      let hecho = {}; try { hecho = JSON.parse(localStorage.getItem('ug_guia') || '{}') || {}; } catch (_) {}
+      const pasos = yo()
+        ? [['explorar', 'Explora el catálogo'], ['abrir', 'Abre una publicación'], ['cuenta', 'Crea tu cuenta gratis'], ['email', 'Verifica tu email'], ['favorito', 'Guarda un favorito'], ['seguir', 'Sigue a un creador'], ['nexus', 'Pregúntale algo a Nexa'], ['upcoins', 'Conoce tus Lurs'], ['publicar', 'Publica tu primer contenido']]
+        : [['explorar', 'Explora el catálogo'], ['abrir', 'Abre una publicación'], ['cuenta', 'Crea tu cuenta gratis']];
+      const ok = pasos.map(([k, t]) => [t, !!hecho[k] || (k === 'cuenta' && !!yo())]), n = ok.filter(x => x[1]).length;
+      return h1V3('¿En qué te', 'ayudo?')
+        + bloque(`<form data-f="ayuda" style="display:flex;flex-direction:column;gap:7px"><label for="ay-q" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Buscar en la ayuda</label><input id="ay-q" name="q" type="search" placeholder="referidos, retiros, publicar…" enterkeyhint="search" autocomplete="off" style="height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4EFE8;font:inherit;font-size:15.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)"></form>`)
+        + pSec('Guía de inicio', `${n} de ${ok.length}`) + pBarras([[`${n} de ${ok.length} pasos`, '', Math.round(n / ok.length * 100)]]) + checkV3(ok)
+        + pFilas([
+          { a: 'pronto', data: ' data-x="El recorrido guiado"', label: 'Recorrido guiado', sub: 'Busca, filtra, abre y navega', path: P.compass, badge: 'PRÓXIMAMENTE' },
+          { a: 'ir', data: ' data-s="nexa"', label: 'Pregúntale a Nexa', sub: 'Resuelve dudas al instante', path: P.spark || P.star },
+          { a: 'href', data: ' data-u="mailto:upgames.games.up@gmail.com?subject=Ayuda%20con%20Lurveta"', label: 'Escribir a soporte', sub: 'Te respondemos por correo', path: P.chat },
+          ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'desc', data: ' data-k="instalar-app"', label: 'Instalar Lurveta', sub: 'Ábrelo desde tu pantalla de inicio', path: P.device }] : []),
+        ]);
+    }
+    if (pg.tipo === 'instalar-app') {
+      const ya = matchMedia('(display-mode: standalone)').matches;
+      return h1V3('Instala', 'Lurveta.') + leadV3('Ábrelo desde tu pantalla de inicio, a pantalla completa y más rápido.')
+        + (ya ? pNota('Ya tienes Lurveta instalada en este dispositivo.') : botonesPub('Instalar', 'instalar', 'Ahora no', 'volver'))
+        + pNota('Cuando haya una versión nueva verás «Hay una nueva versión de Lurveta disponible» con Actualizar o Después.')
+        + (/iphone|ipad/i.test(navigator.userAgent) ? pNota('En iPhone: abre Lurveta en Safari, toca Compartir y luego «Añadir a pantalla de inicio».') : '');
+    }
+    if (pg.tipo === 'avisos-movil') {
+      const D2 = pg.datos || { prefs: {} }, on = pushActivo(), pr = D2.prefs || {};
+      const fila = (k, t) => `<div style="display:flex;align-items:center;gap:14px;min-height:58px;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:1;font-size:15px">${t}</span>${cambiaSw(pr[k] !== false, 'av-pref', k)}</div>`;
+      return h1V3('Avisos en', 'tu móvil.') + leadV3('Entérate cuando tus creadores publiquen, aunque no tengas Lurveta abierto.')
+        + (on ? '' : botonesPub('Activar avisos en este dispositivo', 'av-activar'))
+        + bloque(`<div style="display:flex;flex-direction:column">${fila('publicaciones', 'Publicaciones de quienes sigues')}${fila('mensajes', 'Mensajes y menciones')}${fila('social', 'Social: seguidores y comentarios')}${fila('anuncios', 'Anuncios de Lurveta')}</div>`)
+        + pNota('Los avisos sobre la revisión de tus publicaciones y la seguridad de tu cuenta siempre se envían.')
+        + (on ? botonesPub('Enviar aviso de prueba', 'av-prueba', 'Desactivar en este dispositivo', 'av-desactivar') : '')
+        + pNota('En iPhone primero añade Lurveta a tu pantalla de inicio desde Safari.');
+    }
+    return '';
+  }
+  async function descAccion(a, b) {
+    const pg = S.page;
+    if (a === 'desc') return abrirDesc(b.dataset.k);
+    if (a === 'av-pref' && pg && pg.datos) {
+      const k = b.dataset.k, v = pg.datos.prefs[k] === false; pg.datos.prefs[k] = v; refrescar();
+      const r = await jenviar('/push/prefs', 'PUT', { [k]: v });
+      if (!r.ok) { pg.datos.prefs[k] = !v; refrescar(); toastV3('No se pudo guardar'); } else toastV3('Preferencia guardada');
+      return;
+    }
+    if (a === 'av-activar') { if (typeof ugnSuscribir === 'function') { await ugnSuscribir(false); } refrescar(); return; }
+    if (a === 'av-desactivar') { if (typeof ugnDesuscribir === 'function') { await ugnDesuscribir(); } refrescar(); return; }
+    if (a === 'av-prueba') { const r = await jenviar('/push/prueba', 'POST', {}); toastV3(r.ok && r.d.enviados ? 'Aviso de prueba enviado' : 'No hay dispositivos con avisos activos'); return; }
+  }
   async function abrirEco2(tipo) {
     if (!yo()) { g('ugPedirSesion')?.('usar tu economía'); return; }
     const prev = S.page && S.page.tipo === tipo ? S.page : null;
@@ -1585,7 +1647,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       { a: 'favoritos', label: 'Favoritos y colecciones', sub: 'Lo que guardaste para después', path: P.heart },
       { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Cursos con certificado', path: P.cap },
       { a: 'ajustes', label: 'Ajustes', sub: 'Cuenta, privacidad, notificaciones', path: P.gear },
-      { a: 'href', data: ' data-u="/#preguntas"', label: 'Ayuda', sub: 'Preguntas frecuentes y soporte', path: P.compass },
+      { a: 'desc', data: ' data-k="ayuda"', label: 'Ayuda', sub: 'Guía de inicio, Nexa y soporte', path: P.compass },
     ];
     if (!u) menu = menu.filter(m => ['Ajustes', 'Ayuda'].includes(m.label));
     else menu.push({ a: 'salir', label: 'Cerrar sesión', sub: '@' + u.toLowerCase(), path: P.out, color: '#F09A86', ic: '#F09A86' });
@@ -1782,10 +1844,10 @@ ${w ? `${titSec('Equipo')}<div class="v3-rise" style="margin-top:12px;display:fl
       { a: 'pf', data: ' data-k="repair"', label: 'Recuperar publicaciones', sub: 'Si cambiaste de nombre y no las ves', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
       { a: 'pronto', data: ' data-x="Cambiar el idioma y la región"', label: 'Idioma y región', sub: 'Español · Colombia', path: P.compass, badge: 'PRÓXIMAMENTE' },
       { a: 'push', label: 'Avisos en el celular', sub: A2.pushOn ? 'Activados en este dispositivo' : 'Notificaciones push', path: P.bell },
-      ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'instalar', label: 'Instalar la app', sub: 'Lurveta en tu pantalla de inicio', path: P.device }] : []),
+      ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'desc', data: ' data-k="instalar-app"', label: 'Instalar la app', sub: 'Lurveta en tu pantalla de inicio', path: P.device }] : []),
     ] : [
       { a: 'entrar', label: 'Iniciar sesión', sub: 'Para cambiar tu cuenta y tus avisos', path: P.user },
-      ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'instalar', label: 'Instalar la app', sub: 'Lurveta en tu pantalla de inicio', path: P.device }] : []),
+      ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'desc', data: ' data-k="instalar-app"', label: 'Instalar la app', sub: 'Lurveta en tu pantalla de inicio', path: P.device }] : []),
     ];
     const notifs = [['social', 'Seguidores y comentarios', 'Seguidores, comentarios y logros'], ['mensajes', 'Mensajes', 'Chats privados'], ['publicaciones', 'Creadores que sigues', 'Cuando publican algo nuevo'], ['anuncios', 'Novedades de Lurveta', 'Anuncios y actualizaciones']];
     const legal = [
@@ -2028,7 +2090,9 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'cu-ok': case 'ce-ok': case 'ca-ok': case 'cc-enviar': case 'rp-detectar': case 'rp-usar': case 'rp-ok': cuentaAccion(b.dataset.a, b); break;
       case 'publicar': abrirPublicar(); break;
       case 'pub-cat': case 'pub-sig': case 'pub-atras': case 'pub-img': case 'pub-aloj': case 'pub-arc-quitar': case 'pub-plantilla': case 'pub-nexa-desc': case 'pub-nexa-rev': case 'pub-declara': case 'pub-enviar': pubAccion(b.dataset.a, b); break;
-      case 'push': if (S.ajustes?.pushOn) { if (typeof ugnAbrirPanel === 'function') { ugnAbrirPanel(); setTimeout(() => typeof ugnAjustes === 'function' && ugnAjustes(true), 200); } } else if (typeof ugnSuscribir === 'function') Promise.resolve(ugnSuscribir(false)).then(ok => { toastV3(ok ? 'Avisos activados en este celular' : 'No se pudieron activar los avisos aquí'); cargarAjustes(); }); break;
+      case 'desc': case 'av-pref': case 'av-activar': case 'av-desactivar': case 'av-prueba': descAccion(b.dataset.a, b); break;
+      case 'push': abrirDesc('avisos-movil'); break;
+      case 'push-viejo': if (S.ajustes?.pushOn) { if (typeof ugnAbrirPanel === 'function') { ugnAbrirPanel(); setTimeout(() => typeof ugnAjustes === 'function' && ugnAjustes(true), 200); } } else if (typeof ugnSuscribir === 'function') Promise.resolve(ugnSuscribir(false)).then(ok => { toastV3(ok ? 'Avisos activados en este celular' : 'No se pudieron activar los avisos aquí'); cargarAjustes(); }); break;
       case 'instalar': window.UpGamesPWA?.instalar?.(); break;
       case 'pref': { const k = b.dataset.k, P2 = (S.ajustes ||= {}).prefs ||= {}, v = P2[k] === false; P2[k] = v; refrescar(); fetch(`${API()}/push/prefs`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok()}` }, body: JSON.stringify({ [k]: v }) }).then(r => { if (!r.ok) throw 0; }).catch(() => { P2[k] = !v; refrescar(); toastV3('No se pudo guardar'); }); break; }
       case 'musica': { const M = window.UGMusica; if (M) { if (M.silencio || !M.sonando) M.play(); else M.silenciar(); setTimeout(refrescar, 60); } break; }
@@ -2051,6 +2115,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     if (f.dataset.f === 'nexa') preguntar(f.querySelector('input[name="q"]').value);
     if (f.dataset.f === 'comentar') comentar(f);
     if (f.dataset.f === 'resena') enviarResena(f);
+    if (f.dataset.f === 'ayuda') { const q = f.querySelector('input[name="q"]').value.trim(); if (q) preguntar('Ayuda de Lurveta: ' + q); }
   }
   async function comentar(f) {
     if (!yo()) { g('ugPedirSesion')?.('comentar'); return; }
