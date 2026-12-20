@@ -468,6 +468,9 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (pg.tipo === 'recargar') cuerpo = recargarPagina(pg);
     if (pg.tipo === 'retirar') cuerpo = retirarPagina(pg);
     if (pg.tipo === 'metodo-cobro') cuerpo = metodoCobroPagina(pg);
+    if (pg.tipo === 'perfil') cuerpo = perfilPagina(pg);
+    if (pg.tipo === 'seguidores') cuerpo = seguidoresPagina(pg);
+    if (pg.tipo === 'editar-perfil') cuerpo = editarPerfilPagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
       const ICN = { mensajes: P.chat, social: P.user, publicaciones: P.up, anuncios: P.bell };
@@ -805,6 +808,124 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     pintar({ sinAnim: true, mantener: true });
   }
 
+  // ── Perfil (diseño «mi-perfil», «perfil-publico», «editar-perfil», «seguidores») ──
+  const profBloque = (o) => `<div class="v3-rise" style="margin:16px -24px 0;animation-delay:.06s"><div style="position:relative;height:170px;overflow:hidden;background:#121116">${o.cover ? `<img src="${esc(o.cover)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.1),#07070A)"></span></div><div style="position:relative;margin-top:-46px;padding:0 24px;display:flex;flex-direction:column;gap:10px"><span style="width:84px;height:84px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1A1820;font-size:24px;font-weight:600;box-shadow:0 0 0 3px #07070A,0 0 0 4px ${A},0 0 30px -4px ${A}">${o.avatar ? `<img src="${esc(o.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(o.ini)}</span><span style="${SERIF};font-size:38px;line-height:1;overflow-wrap:anywhere">${esc(o.name)}</span><span style="font-size:13px;color:#8E8880">${o.handle}</span>${o.bio ? `<span style="font-size:14px;line-height:1.5;color:#C9C2B8;overflow-wrap:anywhere">${esc(o.bio)}</span>` : ''}<div style="margin-top:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)">${o.st.map(([v, k]) => `<div style="padding:12px 0;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:600">${v}</span><span style="font-size:10.5px;color:#A39C93">${k}</span></div>`).join('')}</div></div></div>`;
+  async function abrirPerfil(u) {
+    u = String(u || '').toLowerCase().trim(); if (!u) return;
+    S.page = { tipo: 'perfil', titulo: u === yo() ? 'MI PERFIL' : 'PERFIL', u, datos: null, tab: 'pub' };
+    ir('page', { p: 'perfil' });
+    const e = encodeURIComponent(u);
+    const [pf, it, cl, vivo, sg] = await Promise.all([jget(`/usuarios/perfil-publico/${e}`, 9000), jget(`/items/user/${e}`, 9000), jget(`/colecciones/usuario/${e}`, 9000), jget(`/live/canal/${e}`, 6000),
+      yo() && u !== yo() ? jget(`/usuarios/verifica-seguimiento/${encodeURIComponent(yo())}/${e}`, 6000) : Promise.resolve({ ok: false, d: {} })]);
+    if (!S.page || S.page.tipo !== 'perfil' || S.page.u !== u) return;
+    const lista = Array.isArray(it.d) ? it.d : (it.d.items || it.d.juegos || []);
+    const mios = u === yo();
+    S.page.datos = pf.ok && pf.d.usuario ? { usr: pf.d.usuario, items: lista.filter(x => mios || x.status === 'aprobado'), cols: Array.isArray(cl.d) ? cl.d : (cl.d.colecciones || []), vivo: !!(vivo.ok && vivo.d && vivo.d.live), sigo: !!sg.d.estaSiguiendo } : { error: true };
+    if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
+  }
+  function perfilPagina(pg) {
+    const D2 = pg.datos;
+    if (!D2) return `<p class="v3-rise" style="margin:26px 0 0;font-size:14px;color:#A39C93">Cargando…</p>`;
+    if (D2.error) return `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96">Perfil no <em style="color:${A}">encontrado.</em></h1><p class="v3-rise" style="margin:10px 0 0;font-size:14px;color:#A39C93">Puede que el usuario haya cambiado de nombre.</p>`;
+    const U2 = D2.usr, mios = pg.u === yo(), pubs = D2.items.filter(x => x.category !== 'Video'), vids = D2.items.filter(x => x.category === 'Video');
+    const dls = D2.items.reduce((a, x) => a + (+x.descargasEfectivas || 0), 0);
+    const verif = U2.isVerificado && U2.verificadoNivel >= 1;
+    const handle = `@${esc(U2.usuario)}${verif ? ' · Verificado' : ''}${U2.premium ? ' · Premium' : ''}`;
+    const tabs = [['pub', 'Publicaciones'], ['vid', 'Videos'], ['col', 'Colecciones']];
+    const lista = pg.tab === 'vid' ? vids : pubs;
+    const vacio = t => pNota(t);
+    const cuerpoTab = pg.tab === 'col'
+      ? (D2.cols.length ? pFilas(D2.cols.slice(0, 20).map(c => ({ a: 'coleccion-ver', data: ` data-id="${esc(c._id || c.id)}"`, label: esc(c.nombre || c.titulo || 'Colección'), sub: `${(c.items || c.juegos || []).length} publicaciones`, path: P.grid }))) : vacio(mios ? 'Aún no tienes colecciones.' : 'Sin colecciones públicas.'))
+      : (lista.length ? pTarjetas(lista.slice(0, 20)) : vacio(pg.tab === 'vid' ? 'Sin videos todavía.' : 'Sin publicaciones todavía.'));
+    return profBloque({ cover: U2.banner ? img(U2.banner, 'c_fill,g_auto,w_900,h_340,q_auto,f_auto') : '', avatar: U2.avatar ? img(U2.avatar, 'c_fill,g_face,w_200,h_200,q_auto,f_auto') : '', ini: iniciales(U2.usuario), name: U2.usuario, handle, bio: U2.bio || '',
+        st: [[nfmt(U2.publicaciones || pubs.length), 'Publicaciones'], [nfmt(U2.seguidores || 0), 'Seguidores'], [nfmt(U2.siguiendo || 0), 'Siguiendo'], [nfmt(dls), 'Descargas']] })
+      + (!mios && D2.vivo ? bloque(`<a href="./live.html?u=${encodeURIComponent(U2.usuario)}" style="display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(242,166,90,.06);box-shadow:inset 0 0 0 1px rgba(242,166,90,.25);color:#E8E2D9;text-decoration:none;font-size:13.5px">🔴 ${esc(U2.usuario)} está en vivo ahora</a>`) : '')
+      + (mios ? botonesPub('Editar perfil', 'editar-perfil', 'Compartir perfil', 'perfil-compartir') : botonesPub(D2.sigo ? 'Siguiendo' : 'Seguir', 'perfil-seguir', 'Mensaje', 'perfil-mensaje'))
+      + pChips('perfil-tab', tabs, pg.tab) + cuerpoTab
+      + (mios ? pFilas([{ a: 'seguidores', label: 'Seguidores', sub: `${nfmt(U2.seguidores || 0)} personas`, path: P.people }, { a: 'chats', label: 'Mensajes', sub: 'Tus conversaciones', path: P.chat }]) : '');
+  }
+  async function perfilSeguir() {
+    const pg = S.page; if (!pg || pg.tipo !== 'perfil' || !pg.datos?.usr) return;
+    if (!yo()) { g('ugPedirSesion')?.('seguir a creadores'); return; }
+    const antes = pg.datos.sigo; pg.datos.sigo = !antes; pg.datos.usr.seguidores = Math.max(0, (pg.datos.usr.seguidores || 0) + (antes ? -1 : 1)); refrescar();
+    const r = await jenviar(`/usuarios/toggle-seguir/${encodeURIComponent(yo())}/${encodeURIComponent(pg.u)}`, 'PUT');
+    if (!r.ok) { pg.datos.sigo = antes; pg.datos.usr.seguidores = Math.max(0, (pg.datos.usr.seguidores || 0) + (antes ? 1 : -1)); refrescar(); toastV3(r.d.error || 'No se pudo actualizar'); }
+  }
+
+  async function abrirSeguidores(tipo) {
+    if (!yo()) { g('ugPedirSesion')?.('ver tus seguidores'); return; }
+    const prev = S.page && S.page.tipo === 'seguidores' ? S.page : null;
+    S.page = { tipo: 'seguidores', titulo: 'SEGUIDORES', lista: tipo || 'seguidores', q: prev ? prev.q : '', datos: null };
+    if (prev) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'seguidores' });
+    const r = await jget(`/usuarios/mis-seguidores?tipo=${S.page.lista}`, 9000);
+    if (!S.page || S.page.tipo !== 'seguidores') return;
+    S.page.datos = r.ok ? r.d : { error: true };
+    pintar({ sinAnim: true, mantener: true });
+  }
+  function seguidoresPagina(pg) {
+    const D2 = pg.datos, n = D2 && D2.totales ? D2.totales[pg.lista] : null;
+    const h1 = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">${n === null ? '' : nfmt(n) + ' '}<em style="color:${A}">${pg.lista === 'siguiendo' ? 'siguiendo.' : 'seguidores.'}</em></h1>`;
+    const chips = pChips('seg-tab', [['seguidores', 'Seguidores'], ['siguiendo', 'Siguiendo']], pg.lista);
+    const buscar = bloque(`<input id="seg-q" type="search" value="${esc(pg.q || '')}" placeholder="Buscar personas" aria-label="Buscar personas" autocomplete="off" style="width:100%;height:52px;padding:0 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">`);
+    if (!D2) return h1 + chips + buscar + pNota('Cargando…');
+    if (D2.error) return h1 + chips + pNota('No se pudo cargar la lista. Inténtalo de nuevo.');
+    const q = (pg.q || '').toLowerCase().trim(), us = (D2.usuarios || []).filter(x => !q || x.usuario.includes(q));
+    return h1 + chips + buscar + (us.length ? pFilas(us.map(x => ({ a: 'perfil', data: ` data-u="${esc(x.usuario)}"`, label: '@' + esc(x.usuario), sub: x.meSigue && x.loSigo ? 'Se siguen' : x.meSigue ? 'Te sigue' : 'Lo sigues', path: P.user, badge: x.meSigue && !x.loSigo ? 'SEGUIR' : '' }))) : pNota(q ? 'Nadie coincide con tu búsqueda.' : pg.lista === 'siguiendo' ? 'Todavía no sigues a nadie.' : 'Todavía nadie te sigue.'));
+  }
+
+  const REDES = [['yt', 'YouTube', 'youtube.com/@…', /youtu\.?be/i], ['ig', 'Instagram', 'instagram.com/…', /instagram\./i], ['tt', 'TikTok', 'tiktok.com/@…', /tiktok\./i], ['web', 'Otro enlace', 'tu-sitio.com', null]];
+  async function abrirEditarPerfil() {
+    if (!yo()) { g('ugPedirSesion')?.('editar tu perfil'); return; }
+    S.page = { tipo: 'editar-perfil', titulo: 'EDITAR PERFIL', datos: null, tab: 'perfil', v: {} };
+    ir('page', { p: 'editar-perfil' });
+    const r = await jget(`/usuarios/perfil-publico/${encodeURIComponent(yo())}`, 9000);
+    if (!S.page || S.page.tipo !== 'editar-perfil') return;
+    const U2 = r.ok && r.d.usuario ? r.d.usuario : null;
+    if (U2) { const links = (U2.socialLinks || []).slice(); const v = { 'ep-bio': U2.bio || '' };
+      REDES.forEach(([k, , , re]) => { if (!re) return; const i = links.findIndex(l => re.test(l)); if (i >= 0) { v['ep-' + k] = links[i]; links.splice(i, 1); } });
+      v['ep-web'] = links[0] || ''; S.page.v = v; }
+    S.page.datos = U2 || { error: true };
+    pintar({ sinAnim: true, mantener: true });
+  }
+  function editarPerfilPagina(pg) {
+    const h1 = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Así te <em style="color:${A}">ven.</em></h1>`;
+    const chips = pChips('ep-tab', [['perfil', 'Perfil'], ['estilo', 'Estilo'], ['cuenta', 'Cuenta']], pg.tab);
+    const D2 = pg.datos; if (!D2) return h1 + chips + pNota('Cargando…');
+    if (D2.error) return h1 + chips + pNota('No se pudo cargar tu perfil. Inténtalo de nuevo.');
+    const v = pg.v || {};
+    const slot = (a, label, sub, url, alto) => `<button type="button" data-a="${a}" style="${BTN};position:relative;overflow:hidden;width:100%;min-height:${alto || 110}px;padding:18px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.02);color:#E8E2D9;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);outline:1.5px dashed rgba(242,166,90,.35);outline-offset:-8px">${url ? `<img src="${esc(url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5">` : ''}<span style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg><span style="font-size:14px;font-weight:500">${url ? 'Cambiar ' + label.toLowerCase() : label}</span><span style="font-size:12px;color:#8E8880">${sub}</span></span></button>`;
+    if (pg.tab === 'estilo') return h1 + chips + pFilas([{ a: 'ugx', data: ' data-x="tienda"', label: 'Estilo', sub: 'Marcos, color del nombre, fondos e insignias', path: P.star }]) + pNota('Lo que elijas se ve en tu perfil, tus comentarios y los lives.');
+    if (pg.tab === 'cuenta') return h1 + chips + pFilas([{ a: 'pf', data: ' data-k="nombre"', label: 'Nombre de usuario', sub: '@' + esc(yo()), path: P.user }, { a: 'pf', data: ' data-k="email"', label: 'Correo', sub: 'Cambiar tu correo', path: P.doc }, { a: 'pf', data: ' data-k="pass"', label: 'Contraseña', sub: 'Cambiar tu contraseña', path: P.gear }]);
+    return h1 + chips
+      + bloque(`<div style="display:flex;flex-direction:column;gap:12px">${slot('ep-avatar', 'Foto de perfil', 'Subir foto', D2.avatar ? img(D2.avatar, 'c_fill,g_face,w_300,h_300,q_auto,f_auto') : '')}${slot('ep-banner', 'Portada', '3:1 · 1500 × 500', D2.banner ? img(D2.banner, 'c_fill,g_auto,w_900,h_300,q_auto,f_auto') : '')}</div>`)
+      + bloque(`<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:7px"><label for="ep-bio" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Biografía</label><textarea id="ep-bio" data-f="ep-bio" maxlength="200" rows="3" placeholder="Cuéntale a la gente qué haces" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(v['ep-bio'] || '')}</textarea><span style="font-size:12px;color:#8E8880">${(v['ep-bio'] || '').length} de 200</span></div>${REDES.map(([k, l, ph]) => campoF('ep-' + k, l, ph, v['ep-' + k] || '', 'url', 'url')).join('')}</div>`)
+      + pFilas([{ a: 'ep-tab', data: ' data-k="estilo"', label: 'Estilo', sub: 'Marcos, color del nombre, fondos e insignias', path: P.star }, { a: 'ep-tab', data: ' data-k="cuenta"', label: 'Cuenta', sub: 'Usuario, correo y contraseña', path: P.gear }])
+      + botonesPub('Guardar', 'ep-guardar');
+  }
+  async function guardarPerfil(btn) {
+    const pg = S.page; if (!pg || pg.tipo !== 'editar-perfil') return;
+    const f = leerF(); pg.v = { ...pg.v, ...f };
+    const links = REDES.map(([k]) => (f['ep-' + k] || '').trim()).filter(Boolean).map(l => /^https?:\/\//i.test(l) ? l : 'https://' + l);
+    if (btn) btn.disabled = true;
+    const [a, b2] = await Promise.all([jenviar('/usuarios/update-bio', 'PUT', { bio: (f['ep-bio'] || '').slice(0, 200) }), jenviar('/usuarios/update-social-links', 'PUT', { socialLinks: links })]);
+    if (btn) btn.disabled = false;
+    if (!a.ok || !b2.ok) { toastV3((a.ok ? b2 : a).d.error || 'No se pudo guardar'); return; }
+    try { g('pfInvalidarPerfil')?.(); } catch (_) {}
+    toastV3('Perfil guardado');
+  }
+  async function subirImagenPerfil(tipo) {
+    if (typeof pfImageUpload !== 'function') { toastV3('No se pudo abrir el selector de imágenes'); return; }
+    try {
+      const url = await pfImageUpload(tipo === 'avatar' ? { aspect: 1, transform: 'c_fill,g_face,w_400,h_400,q_auto,f_auto', folder: 'avatars' } : { aspect: 3, transform: 'c_fill,g_auto,w_1500,h_500,q_auto,f_auto', folder: 'banners' });
+      if (!url) return;
+      const r = tipo === 'avatar' ? await jenviar('/usuarios/update-avatar', 'PUT', { nuevaFoto: url }) : await jenviar('/usuarios/update-banner', 'PUT', { bannerUrl: url });
+      if (!r.ok) { toastV3(r.d.error || 'No se pudo guardar'); return; }
+      if (S.page && S.page.tipo === 'editar-perfil' && S.page.datos) { S.page.v = { ...S.page.v, ...leerF() }; S.page.datos[tipo === 'avatar' ? 'avatar' : 'banner'] = r.d.avatar || r.d.banner || url; refrescar(); }
+      try { g('pfInvalidarPerfil')?.(); } catch (_) {}
+      toastV3(tipo === 'avatar' ? 'Foto de perfil actualizada' : 'Portada actualizada');
+    } catch (e) { toastV3(e.message || 'No se pudo subir la imagen'); }
+  }
+
   async function abrirFavoritos(recargar) {
     S.page = { tipo: 'favoritos', titulo: 'FAVORITOS', datos: recargar && S.page && S.page.tipo === 'favoritos' ? S.page.datos : null };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'favoritos' });
@@ -1071,7 +1192,7 @@ ${w ? `${titSec('Equipo')}<div class="v3-rise" style="margin-top:12px;display:fl
   function ajustes() {
     const u = yo(), A2 = S.ajustes || {}, pr = A2.prefs, mus = !(window.UGMusica && window.UGMusica.silencio);
     const cuenta = u ? [
-      { a: 'pf', data: ' data-k="avatar"', label: 'Perfil público', sub: 'Foto, portada, biografía y enlaces', path: P.user },
+      { a: 'editar-perfil', label: 'Perfil público', sub: 'Foto, portada, biografía y enlaces', path: P.user },
       { a: 'pf', data: ' data-k="nombre"', label: 'Nombre de usuario', sub: '@' + u.toLowerCase(), path: P.user },
       { a: 'pf', data: ' data-k="email"', label: 'Correo', sub: 'Cambia el correo de tu cuenta', path: 'M3.5 6.5h17v11h-17zM3.5 7l8.5 6 8.5-6' },
       { a: 'pf', data: ' data-k="pass"', label: 'Contraseña', sub: 'Cámbiala cuando quieras', path: 'M14.5 9.5a4 4 0 11-3.6 5.7L4 21.5V18h2.5v-2.5H9l1.4-1.4M15.5 8.5h.01' },
@@ -1202,7 +1323,11 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     vb.addEventListener('click', salirDeLegado);
     marco.addEventListener('click', alClic);
     marco.addEventListener('submit', alEnviar);
-    marco.addEventListener('input', e => { if (e.target.id === 'nx-home') S.query = e.target.value; });
+    marco.addEventListener('input', e => {
+      if (e.target.id === 'nx-home') S.query = e.target.value;
+      if (e.target.id === 'seg-q' && S.page) { const q = (S.page.q = e.target.value).toLowerCase().trim(); marco.querySelectorAll('[data-a="perfil"][data-u]').forEach(x => { x.style.display = !q || x.dataset.u.includes(q) ? '' : 'none'; }); }
+      if (e.target.id === 'ep-bio') { const c = e.target.nextElementSibling; if (c) c.textContent = `${e.target.value.length} de 200`; }
+    });
   }
   function pintar(o = {}) {
     const fn = PANT[S.screen] || inicio;
@@ -1269,7 +1394,20 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'guardar': if (item() && typeof fav === 'function') { Promise.resolve(fav(item()._id)).finally(() => setTimeout(refrescar, 350)); } break;
       case 'compartir': if (item() && typeof share === 'function') share(item()._id); break;
       case 'seguir': seguir(); break;
-      case 'autor': if (item() && typeof visitarPerfil === 'function') visitarPerfil(item().usuario); break;
+      case 'autor': if (item()) abrirPerfil(item().usuario); break;
+      case 'perfil': if (b.dataset.u) abrirPerfil(b.dataset.u); break;
+      case 'perfil-tab': if (S.page) { S.page.tab = b.dataset.k; refrescar(); } break;
+      case 'perfil-seguir': perfilSeguir(); break;
+      case 'perfil-mensaje': if (S.page && S.page.u) location.href = `./chats.html?usuario=${encodeURIComponent(S.page.u)}`; break;
+      case 'perfil-compartir': { const url = `${location.origin}/perfil-publico.html?usuario=${encodeURIComponent(yo())}`; if (navigator.share) navigator.share({ title: 'Mi perfil en Lurveta', url }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toastV3('Enlace de tu perfil copiado')).catch(() => toastV3(url)); break; }
+      case 'seguidores': abrirSeguidores('seguidores'); break;
+      case 'seg-tab': abrirSeguidores(b.dataset.k); break;
+      case 'editar-perfil': abrirEditarPerfil(); break;
+      case 'ep-tab': if (S.page) { S.page.v = { ...S.page.v, ...leerF() }; S.page.tab = b.dataset.k; refrescar(); } break;
+      case 'ep-guardar': guardarPerfil(b); break;
+      case 'ep-avatar': subirImagenPerfil('avatar'); break;
+      case 'ep-banner': subirImagenPerfil('banner'); break;
+      case 'chats': location.href = './chats.html'; break;
       case 'descargar': descargar(); break;
       case 'pg': abrirPagina(b.dataset.p); break;
       case 'compat': if (item() && typeof nexusPreguntar === 'function') nexusPreguntar(`¿"${item().title}" (${cat(item().category)}) funciona en mi celular? ¿Qué necesito para instalarlo?`); break;
@@ -1279,7 +1417,7 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'caido': case 'reportar': if (item() && typeof openReportModal === 'function') openReportModal(item()._id); break;
       case 'res-est': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; S.page.form.e = +b.dataset.k; refrescar(); } break;
       case 'res-func': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; const v = b.dataset.k === '1'; S.page.form.f = S.page.form.f === v ? null : v; refrescar(); } break;
-      case 'mi-perfil': if (yo() && typeof visitarPerfil === 'function') visitarPerfil(yo()); break;
+      case 'mi-perfil': if (yo()) abrirPerfil(yo()); else g('ugPedirSesion')?.('ver tu perfil'); break;
       case 'business': if (window.LurvetaBusiness) window.LurvetaBusiness.abrir(); else location.href = './business.html'; break;
       case 'notificaciones': abrirNotificaciones(); break;
       case 'notif-f': if (S.page) { S.page.filtro = b.dataset.k; refrescar(); } break;

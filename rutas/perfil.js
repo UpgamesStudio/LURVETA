@@ -89,6 +89,22 @@ app.get('/usuarios/verifica-seguimiento/:actual/:viendo', async (req, res) => {
     }
 });
 
+// Mis seguidores y a quién sigo (pantalla «Seguidores» de la v3). Solo de la propia cuenta: no se publican listas ajenas.
+app.get('/usuarios/mis-seguidores', verificarToken, async (req, res) => {
+    try {
+        const tipo = req.query.tipo === 'siguiendo' ? 'siguiendo' : 'seguidores';
+        const yo = await Usuario.findOne({ usuario: String(req.usuario).toLowerCase() }).select('listaSeguidores siguiendo').lean();
+        if (!yo) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
+        const seguidores = (yo.listaSeguidores || []).map(String), siguiendo = (yo.siguiendo || []).map(String);
+        const lista = (tipo === 'siguiendo' ? siguiendo : seguidores).slice(-200).reverse();
+        const datos = lista.length ? await Usuario.find({ usuario: { $in: lista } }).select('usuario avatar isVerificado verificadoNivel').lean() : [];
+        const porU = new Map(datos.map(u => [u.usuario, u]));
+        const sSig = new Set(siguiendo), sSeg = new Set(seguidores);
+        res.json({ success: true, tipo, total: (tipo === 'siguiendo' ? siguiendo : seguidores).length, totales: { seguidores: seguidores.length, siguiendo: siguiendo.length },
+            usuarios: lista.filter(u => porU.has(u)).map(u => { const d = porU.get(u); return { usuario: u, avatar: d.avatar || '', verificado: !!(d.isVerificado && d.verificadoNivel >= 1), loSigo: sSig.has(u), meSigue: sSeg.has(u) }; }) });
+    } catch (e) { logger.error(`[perfil] mis-seguidores: ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo cargar' }); }
+});
+
 app.put('/usuarios/toggle-seguir/:actual/:objetivo', verificarToken, async (req, res) => {
     try {
         const actual   = req.params.actual.toLowerCase();
