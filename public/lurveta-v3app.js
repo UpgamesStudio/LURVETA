@@ -431,7 +431,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   const BURBUJA = { me: ['flex-end', A, '#0B0A0C', 'none', '20px 20px 6px 20px'], them: ['flex-start', '#16141B', '#F4F1EC', 'inset 0 0 0 1px rgba(255,255,255,.08)', '6px 20px 20px 20px'] };
   const pChat = l => bloque(`<div style="display:flex;flex-direction:column;gap:12px">${l.map(([q, t, n]) => { const m = BURBUJA[q]; return `<div style="display:flex;flex-direction:column;align-items:${m[0]};gap:4px">${n ? `<span style="font-size:11px;color:#8E8880;padding:0 6px">${esc(n)}</span>` : ''}<span style="max-width:86%;padding:11px 15px;border-radius:${m[4]};background:${m[1]};color:${m[2]};box-shadow:${m[3]};font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere">${esc(t)}</span></div>`; }).join('')}</div>`);
   const pCampo = (id, label, ph, val = '') => bloque(`<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:7px"><label for="${id}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${label}</label><textarea id="${id}" name="t" maxlength="500" placeholder="${ph}" rows="3" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(val)}</textarea></div></div>`);
-  const pFilas = l => bloque(`<nav style="display:flex;flex-direction:column">${l.map(m => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#F4F1EC">${ic(m.path, 19)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;line-height:1.35;color:#8E8880">${esc(m.sub)}</span>` : ''}</span>${m.badge ? `<span style="flex:none;padding:4px 8px;border-radius:999px;background:rgba(242,166,90,.14);color:${A};font-size:9.5px;font-weight:700;letter-spacing:.08em">${esc(m.badge)}</span>` : ''}<span style="flex:none;color:#6E6962">${ic(P.chev, 18)}</span></button>`).join('')}</nav>`);
+  const pFilas = l => bloque(`<nav style="display:flex;flex-direction:column">${l.map(m => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#F4F1EC">${ic(m.path, 19)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;color:${m.color || '#F4F1EC'}">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;line-height:1.35;color:#8E8880">${esc(m.sub)}</span>` : ''}</span>${m.badge ? `<span style="flex:none;padding:4px 8px;border-radius:999px;background:rgba(242,166,90,.14);color:${A};font-size:9.5px;font-weight:700;letter-spacing:.08em">${esc(m.badge)}</span>` : ''}<span style="flex:none;color:#6E6962">${ic(P.chev, 18)}</span></button>`).join('')}</nav>`);
   const pNota = t => bloque(`<div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6962" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0"></path></svg><span style="font-size:13.5px;line-height:1.5;color:#B8B1A8">${t}</span></div>`);
   const pTarjetas = l => bloque(`<div class="v3-hs" style="gap:12px;margin:0 -24px;padding:0 24px 6px">${l.map((it, i) => cardHTML(tarjeta(it, i), '156px', '214px', '21px')).join('')}</div>`);
   const pBoton = l => bloque(`<div style="display:flex;flex-direction:column;gap:10px"><button type="submit" class="v3-press v3-shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${l}</button></div>`);
@@ -478,7 +478,11 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
         cuerpo = h1('Lo nuevo', 'para ti.') + lead(sinLeer ? `${sinLeer} sin leer` : 'Estás al día.')
           + pChips('notif-f', [['todas', 'Todas'], ['noleidas', 'Sin leer'], ['publicaciones', 'Publicaciones'], ['mensajes', 'Mensajes'], ['social', 'Social'], ['anuncios', 'Anuncios']], f)
           + (grupos.length ? grupos.map(([g, ns]) => pSec(g) + pFilas(ns.map(fila1))).join('') : lead(f === 'todas' ? 'No tienes notificaciones. Sigue a creadores para enterarte cuando publiquen.' : 'Nada por aquí.'))
-          + (sinLeer ? pFilas([{ a: 'notif-todas', label: 'Marcar todo como leído', sub: '', path: P.check || 'M4.5 12.5l4.5 4.5 10.5-10.5' }]) : '');
+          + pFilas([
+            { a: 'push', label: 'Avisos en tu móvil', sub: (S.ajustes && S.ajustes.pushOn) ? 'Activados en este dispositivo' : 'Actívalos para enterarte al instante', path: P.device },
+            ...(sinLeer ? [{ a: 'notif-todas', label: 'Marcar todo como leído', sub: '', path: 'M4.5 12.5l4.5 4.5 10.5-10.5' }] : []),
+            ...(l.length ? [{ a: 'notif-vaciar', label: 'Vaciar todo', sub: '', path: 'M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13', color: '#F09A86' }] : []),
+          ]);
       }
     }
     if (pg.tipo === 'favoritos') {
@@ -523,6 +527,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   }
   async function abrirNotificaciones(recargar) {
     if (!yo()) { g('ugPedirSesion')?.('ver tus notificaciones'); return; }
+    cargarAjustes();
     const prev = S.page && S.page.tipo === 'notificaciones' ? S.page : null;
     S.page = { tipo: 'notificaciones', titulo: 'NOTIFICACIONES', datos: recargar && prev ? prev.datos : null, filtro: prev ? prev.filtro : 'todas' };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'notificaciones' });
@@ -624,7 +629,7 @@ ${cuenta}
   }
   function economia() {
     const E = S.eco || {}, u = E.uc;
-    const total = u ? lurs(u.total) : '—', gastar = u ? lurs(Math.max(0, u.total - (u.bloqueadas ? 0 : u.ganadas))) : '—', ganados = u ? lurs(u.ganadas) : '—';
+    const gan = u ? (+u.ganadas || 0) : 0, total = u ? lurs(u.total) : '—', gastar = u ? lurs(Math.max(0, (+u.total || 0) - (u.bloqueadas ? 0 : gan))) : '—', ganados = u ? lurs(gan) : '—';
     const dias = E.retencionDias || 7;
     const planes = planesEco();
     const movs = (E.movs || []).filter(m => { const x = new Date(m.fecha), h = new Date(); return x.getMonth() === h.getMonth() && x.getFullYear() === h.getFullYear(); }).slice(0, 5).map(movimiento);
@@ -973,6 +978,7 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'notificaciones': abrirNotificaciones(); break;
       case 'notif-f': if (S.page) { S.page.filtro = b.dataset.k; refrescar(); } break;
       case 'notif': { const n = (S.page?.datos || []).find(x => x._id === b.dataset.id); if (n) { if (typeof ugnAbrir === 'function') ugnAbrir(n); else n.leida = true; refrescar(); } break; }
+      case 'notif-vaciar': if (typeof ugnVaciar === 'function') Promise.resolve(ugnVaciar()).then(() => { if (S.page && typeof UGN !== 'undefined') { S.page.datos = UGN.lista; refrescar(); } }); break;
       case 'notif-todas': { (S.page?.datos || []).forEach(n => { n.leida = true; }); refrescar(); if (typeof ugnMarcarTodas === 'function') ugnMarcarTodas(); break; }
       case 'ajustes': ir('settings'); break;
       case 'favoritos': abrirFavoritos(); break;

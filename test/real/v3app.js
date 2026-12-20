@@ -7,7 +7,7 @@
  *  - tocar una tarjeta abre la Publicación con la transición del diseño; «atrás» vuelve; los enlaces ?id= abren la publicación
  *  - Descargar abre la descarga directa del servidor; la vista cuenta para el creador
  *  - Nexa: «Nexa está buscando», la respuesta, filtros sugeridos y MEJOR OPCIÓN; error 402 con opciones
- *  - Perfil: menú del diseño, saldo real de Lurs; Economía abre la vista de siempre con un botón para volver
+ *  - Perfil: menú del diseño, saldo real de Lurs; Economía, Ajustes y Herramientas con el diseño; Recargar abre la tienda de siempre con un botón para volver
  *  - Blog y Video con datos de /blogs/descubrir y /live/activos; sin desborde horizontal; sin errores de JavaScript
  * Uso: node test/real/v3app.js   (CAPTURAS=dir guarda capturas)
  */
@@ -181,10 +181,17 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     C.prueba('menú del diseño: Herramientas, Economía, Notificaciones, Mensajes, Favoritos, Ajustes, Cerrar sesión', ['Herramientas', 'Economía', 'Notificaciones', 'Mensajes', 'Favoritos y colecciones', 'Ajustes', 'Cerrar sesión'].every(x => pf.menu.includes(x)), JSON.stringify(pf.menu));
     C.prueba('el panel admin no aparece en la plataforma', !/admin/i.test(pf.texto) && !(await p.evaluate(() => [...document.querySelectorAll('a[href]')].some(a => /\/admin/.test(a.getAttribute('href')) && a.getBoundingClientRect().width > 0))));
     if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-perfil.png') });
-    await p.locator('#v3app nav[aria-label="Opciones de cuenta"] [data-t="economia"]').click(); await espera(1200);
-    C.prueba('Economía abre la vista de siempre con un botón para volver', await visible(p, '#economia-view') && await visible(p, '#v3-volver'));
+    await p.locator('#v3app nav[aria-label="Opciones de cuenta"] [data-s="economy"]').click(); await espera(1800);
+    const eco = await p.evaluate(() => ({ s: document.documentElement.dataset.v3, t: document.querySelector('#v3app main')?.textContent || '' }));
+    C.prueba('Economía del diseño: TUS LURS con el saldo real, Para gastar, Ganados, Recargar y Retirar', eco.s === 'economy' && /TUS LURS/.test(eco.t) && /2\.480/.test(eco.t) && /Para gastar/.test(eco.t) && /Ganados/.test(eco.t) && /Recargar/.test(eco.t) && /Retirar/.test(eco.t), eco.t.slice(0, 200));
+    await p.locator('#v3app main [data-a="legado"][data-sec="upcoins"]').first().click(); await espera(1200);
+    C.prueba('Recargar abre la tienda de Lurs de siempre con un botón para volver', await visible(p, '#economia-view') && await visible(p, '#v3-volver'));
     await p.locator('#v3-volver').click(); await espera(1000);
     C.prueba('el botón vuelve a la v3', await visible(p, '#v3app main.v3-scr') && !(await visible(p, '#economia-view')));
+    await p.evaluate(() => window.LurvetaV3.ir('settings')); await espera(1500);
+    C.prueba('Ajustes del diseño: Cuenta, Notificaciones, Apariencia y Legal', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /CUENTA/.test(t) && /NOTIFICACIONES/.test(t) && /APARIENCIA/.test(t) && /LEGAL/.test(t) && /Música de fondo/.test(t); }));
+    await p.evaluate(() => window.LurvetaV3.ir('tools')); await espera(1500);
+    C.prueba('Herramientas del diseño: Tu estudio, Publicar proyecto y Últimos 30 días', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /Tu estudio/.test(t) && /Publicar proyecto/.test(t) && /Últimos 30 días/.test(t); }));
     await p.evaluate(() => window.LurvetaV3.ir('blog')); await espera(1800);
     C.prueba('Blog: destacada y Recientes de /blogs/descubrir', await p.evaluate(() => /Guía 1/.test(document.querySelector('#v3app main').textContent) && document.querySelectorAll('#v3app main a[href*="/e/guia-"]').length >= 4));
     await p.evaluate(() => window.LurvetaV3.ir('video')); await espera(1800);
