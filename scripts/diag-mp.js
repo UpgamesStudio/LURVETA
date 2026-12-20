@@ -17,7 +17,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   catch (e) { informe.push({ catalogo: 'error', e: String(e).slice(0, 200) }); }
   const browser = await chromium.launch();
 
-  async function prueba(nombre, { sinCsp = false, minimo = false } = {}) {
+  async function prueba(nombre, { sinCsp = false, minimo = false, plan = '', monto: montoFijo = 0, lento = false } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO',
       userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' });
     await ctx.addInitScript(([t, u]) => { try { localStorage.setItem('ug_modo', 'oscuro'); localStorage.setItem('ug_tut_visto', '1'); localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.0-P4.7', f: new Date().toISOString() })); localStorage.setItem('token', t); localStorage.setItem('user_admin', u); } catch (_) {}
@@ -38,12 +38,13 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       return r.continue();
     });
     const p = await ctx.newPage();
+    if (lento) { const cdp = await ctx.newCDPSession(p); await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 300, downloadThroughput: 200 * 1024, uploadThroughput: 90 * 1024 }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); }
     p.on('console', m => { if (['error', 'warning'].includes(m.type())) log.consola.push(`${m.type()}: ${m.text().slice(0, 300)}`); });
     p.on('pageerror', e => log.consola.push('pageerror: ' + String(e.message || e).slice(0, 300)));
     p.on('requestfailed', q => log.fallos.push(`${q.failure()?.errorText} ${q.url().slice(0, 160)}`));
     p.on('response', res => { if (res.status() >= 400) log.http.push(`${res.status()} ${res.url().slice(0, 160)}`); });
     if (minimo) {
-      const j = JSON.parse(catProd.toString()), pk = j.metodos?.mercadopago?.publicKey, monto = j.local?.['plan:pase30'] || 20000;
+      const j = JSON.parse(catProd.toString()), pk = j.metodos?.mercadopago?.publicKey, monto = montoFijo || j.local?.['plan:pase30'] || 20000;
       await p.goto(S.url + '/public/biblioteca.html', { waitUntil: 'domcontentloaded' });   // mismo origen y CSP
       await p.evaluate(([pk, monto]) => { document.body.innerHTML = '<div id="caja" style="padding:16px;background:#111"></div>';
         const s = document.createElement('script'); s.src = 'https://sdk.mercadopago.com/js/v2'; s.onload = async () => {
@@ -56,13 +57,13 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       await espera(4000);
       await p.evaluate(() => { const m = document.querySelector('#v3app main.v3-scr'); const b = document.createElement('button'); b.dataset.a = 'eco2'; b.dataset.k = 'planes'; m.appendChild(b); b.click(); });
       await espera(3500);
-      await p.evaluate(() => { document.querySelector('[data-a="pl-sel"]')?.click(); });
+      await p.evaluate(k => { (k ? document.querySelector(`[data-a="pl-sel"][data-k="${k}"]`) : null || document.querySelector('[data-a="pl-sel"]'))?.click(); }, plan);
       await espera(600);
       await p.evaluate(() => { document.querySelector('[data-a="pl-pagar"]')?.click(); });
     }
     await espera(6000);
     await p.screenshot({ path: `${OUT}/mp-${nombre}-6s.jpg`, type: 'jpeg', quality: 75, fullPage: false });
-    await espera(20000);
+    await espera(lento ? 40000 : 20000);
     await p.evaluate(() => { const el = document.querySelector('[data-ugp="tarjeta"], #caja'); el?.scrollIntoView({ block: 'start' }); }).catch(() => {});
     await espera(800);
     await p.screenshot({ path: `${OUT}/mp-${nombre}-26s.jpg`, type: 'jpeg', quality: 75 });
@@ -73,7 +74,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     informe.push({ ...log, externos: [...log.externos], info });
     await ctx.close();
   }
-  for (const [n, o] of [['v3', {}], ['v3-sin-csp', { sinCsp: true }], ['minimo', { minimo: true }]]) {
+  for (const [n, o] of [['v3-avanzado365', { plan: 'avanzado365' }], ['v3-pase365-lento', { plan: 'pase365', lento: true }], ['minimo-560000', { minimo: true, monto: 560000 }], ['v3-pase30-lento', { plan: 'pase30', lento: true }]]) {
     try { await prueba(n, o); } catch (e) { informe.push({ n, error: String(e).slice(0, 400) }); }
   }
   fs.writeFileSync(`${OUT}/diag-mp.json`, JSON.stringify(informe, null, 1));
