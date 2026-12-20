@@ -2009,6 +2009,13 @@ ${cuenta}
     const yoU = (yo() || '').toLowerCase(), n = Math.floor(+m.monedas || 0), f = fechaCorta(m.fecha);
     const de = String(m.usuario || ''), para = String(m.destinatario || '');
     if (m.recibido) return { t: m.tipo === 'regalo' ? `Apoyo de @${de}` : m.tipo === 'compra' ? `Venta a @${de}` : `De @${de}`, d: `Ganados · antes del 10 % de Lurveta${m.estado === 'retenida' ? ' · en retención' : ''} · ${f}`, v: `+${lurs(n)}`, gan: true };
+    // Compras pagadas con Lurs (estilo, prioridad, cambio de nombre…): gasto, no recarga. El estilo retirado se ve como devolución.
+    if (m.tipo === 'compra' && m.metodo === 'upcoins') {
+      const estilo = /^(cosmetico|pack):/.test(m.planId || '');
+      if (estilo && m.estado === 'revertida') return { t: 'Devolución del estilo del perfil', d: `Para gastar · ${f}`, v: `+${lurs(n)}`, gan: false };
+      const T2 = estilo ? 'Estilo del perfil' : /^prioridad:/.test(m.planId || '') ? 'Revisión prioritaria' : /^promolive:/.test(m.planId || '') ? 'Promoción' : m.planId === 'nombre' ? 'Cambio de nombre' : 'Compra con Lurs';
+      return { t: T2, d: `Pagado con Lurs${m.estado === 'revertida' ? ' · devuelto' : ''} · ${f}`, v: `−${lurs(n)}`, gan: false };
+    }
     const T = { compra: ['Recarga de Lurs', 'Para gastar', '+'], mision: ['Misión cumplida', 'Para gastar', '+'], regalo: [para && para.toLowerCase() !== yoU ? `Apoyo a @${para}` : 'Regalo', 'Pagado con Lurs', '−'], acceso: ['Acceso directo a un enlace', 'Pagado con Lurs', '−'], plan: ['Premium', n ? 'Pagado con Lurs' : 'Pagado con dinero', n ? '−' : ''], curso: ['Curso de Lurveta Academy', 'Pagado con Lurs', '−'], business: ['Plan Business', 'Pagado con Lurs', '−'] }[m.tipo] || ['Movimiento', '', ''];
     return { t: T[0], d: `${T[1]}${T[1] ? ' · ' : ''}${f}`, v: T[2] ? `${T[2]}${lurs(n)}` : (m.usd ? `US$${(+m.usd).toFixed(2).replace('.', ',')}` : ''), gan: false };
   }

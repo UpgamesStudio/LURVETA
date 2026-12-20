@@ -72,14 +72,11 @@ function registrar(app, deps) {
             const [u, c, mis] = await Promise.all([
                 Usuario.findOne({ usuario: req.usuario }).select('cosmeticos estilo lastUsernameChange monedas saldo solicitudPagoPendiente fecha createdAt verificadoNivel listaSeguidores').lean(),
                 X.config(), X.estado(req.usuario)]);
-            // Insignia Fundador: se entrega sola (y se muestra si hay espacio) a las cuentas creadas a tiempo
+            // Insignia Fundador: se sigue anotando a las cuentas creadas a tiempo, pero ya no se equipa (el estilo del perfil se retiró)
             const alta = u?.fecha || u?.createdAt;
             if (u && alta && new Date(alta) <= X.FUNDADOR_HASTA && !(u.cosmeticos || []).includes('ins_fundador')) {
-                const ins = u.estilo?.insignias || [];
-                await Usuario.updateOne({ usuario: req.usuario }, { $addToSet: { cosmeticos: 'ins_fundador' }, ...(ins.length < 3 ? { $set: { 'estilo.insignias': ['ins_fundador', ...ins] } } : {}) });
+                await Usuario.updateOne({ usuario: req.usuario }, { $addToSet: { cosmeticos: 'ins_fundador' } });
                 u.cosmeticos = [...(u.cosmeticos || []), 'ins_fundador'];
-                if (ins.length < 3) u.estilo = { ...(u.estilo || {}), insignias: ['ins_fundador', ...ins] };
-                deps.olvidarPerfil?.(req.usuario);
             }
             const espera = u?.lastUsernameChange ? Math.max(0, Math.ceil(30 - (Date.now() - new Date(u.lastUsernameChange)) / 864e5)) : 0;
             ok(res, { catalogo: publicoCfg(c), cosmeticos: u?.cosmeticos || [], estilo: u?.estilo || {}, misiones: mis, nombreEsperaDias: espera, upcoins: UC.saldoUC(u || {}), fundador: (u?.cosmeticos || []).includes('ins_fundador'), nivel: { verificado: u?.verificadoNivel || 0, seguidores: (u?.listaSeguidores || []).length } });
@@ -281,6 +278,40 @@ function registrar(app, deps) {
     setInterval(reembolsarPrioridades, 30 * 60000).unref();
     setTimeout(reembolsarPrioridades, 45000).unref();
 
+    // ── Retiro de la tienda de estilo del perfil (decisión de Jhonatan, 20 dic 2026) ──────────────
+    // Cada compra de estilo pagada con Lurs (cosmetico:* o pack:*) se devuelve como Lurs comprados (no retirables)
+    // y su movimiento queda «revertida» con el motivo. Una sola vez por compra: la cuenta anota «devestilo:<id>» en la
+    // misma escritura que suma los Lurs, así que repetir el proceso (o retomarlo tras una caída) no paga dos veces.
+    // Después se quita lo equipado (marco, color, fondo, insignias) de todas las cuentas. El resumen queda en
+    // config_extras (_id: 'devolucionEstilo') y se ve en GET /admin/finanzas/extras.
+    const MOTIVO_ESTILO = 'Tienda de estilo del perfil retirada: Lurs devueltos';
+    async function devolverEstilo() {
+        try {
+            const col = mongoose.connection.collection('config_extras');
+            let compras = 0, lurs = 0; const cuentas = new Set(), vistos = new Set();
+            for (;;) {
+                const txs = (await LiveTx.find({ tipo: 'compra', metodo: 'upcoins', planId: /^(cosmetico|pack):/, estado: { $ne: 'revertida' } }).select('_id usuario monedas').limit(500).lean())
+                    .filter(t => !vistos.has(String(t._id)));
+                if (!txs.length) break;
+                for (const tx of txs) {
+                    vistos.add(String(tx._id));
+                    const marca = 'devestilo:' + tx._id, n = Math.max(0, Math.floor(+tx.monedas || 0));
+                    const u = await Usuario.updateOne({ usuario: tx.usuario, ...UC.filtroCompra(marca) }, [{ $set: { monedas: { $add: [{ $ifNull: ['$monedas', 0] }, n] }, comprasAplicadas: UC.marcaCompra(marca) } }], { updatePipeline: true });
+                    await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', motivoReversion: MOTIVO_ESTILO } });
+                    if (u.modifiedCount) { compras++; lurs += n; cuentas.add(tx.usuario); deps.olvidarPerfil?.(tx.usuario); }
+                }
+            }
+            const q = await Usuario.updateMany({ $or: [{ 'estilo.marco': { $nin: ['', null] } }, { 'estilo.color': { $nin: ['', null] } }, { 'estilo.fondo': { $nin: ['', null] } }, { 'estilo.insignias.0': { $exists: true } }] },
+                { $set: { 'estilo.marco': '', 'estilo.color': '', 'estilo.fondo': '', 'estilo.insignias': [] } });
+            if (compras || q.modifiedCount) {
+                await col.updateOne({ _id: 'devolucionEstilo' }, { $inc: { compras, lurs, cuentas: cuentas.size, estilosQuitados: q.modifiedCount }, $set: { ultima: new Date() }, $setOnInsert: { desde: new Date() } }, { upsert: true });
+                logger.info(`[extras] estilo retirado: ${compras} compra(s) devuelta(s) a ${cuentas.size} cuenta(s), ${lurs} Lurs; ${q.modifiedCount} perfil(es) sin estilo`);
+            }
+        } catch (e) { logger.warn(`[extras] devolución de estilo: ${e.message}`); }
+    }
+    setTimeout(devolverEstilo, 60000).unref();
+    setInterval(devolverEstilo, 6 * 3600e3).unref();
+
     // ── Misiones ────────────────────────────────────────────────────────────
     app.get('/misiones', verificarToken, async (req, res) => {
         try { ok(res, await X.estado(req.usuario)); } catch (e) { err(res, 500, 'No se pudieron cargar las misiones'); }
@@ -400,10 +431,12 @@ function registrar(app, deps) {
                 require('mongoose').connection.collection('misiones_progreso').aggregate([{ $match: { semana: X.semana() } }, { $project: { r: { $size: { $ifNull: ['$reclamadas', []] } } } }, { $group: { _id: null, usuarios: { $sum: 1 }, reclamadas: { $sum: '$r' } } }]).toArray(),
             ]);
             const porCosmetico = await LiveTx.aggregate([{ $match: { planId: /^cosmetico:/, estado: { $ne: 'revertida' } } }, { $group: { _id: '$planId', n: { $sum: 1 } } }]);
+            const devolucionEstilo = await require('mongoose').connection.collection('config_extras').findOne({ _id: 'devolucionEstilo' }).catch(() => null);
             ok(res, { config: c, tiposMision: X.TIPOS_MISION, stats: {
                 ventas30d: Object.fromEntries(ventas.map(v => [v._id, { n: v.n, uc: v.uc }])),
                 prioridadPendientes: prioridadPend, misionesSemana: misionesSem[0] || { usuarios: 0, reclamadas: 0 },
                 vendidosPorCosmetico: Object.fromEntries(porCosmetico.map(x => [x._id.split(':')[1], x.n])),
+                devolucionEstilo: devolucionEstilo ? { compras: devolucionEstilo.compras || 0, cuentas: devolucionEstilo.cuentas || 0, lurs: devolucionEstilo.lurs || 0, estilosQuitados: devolucionEstilo.estilosQuitados || 0, ultima: devolucionEstilo.ultima } : null,
             } });
         } catch (e) { logger.error(`[extras] admin: ${e.message}`); err(res, 500, 'No se pudo cargar'); }
     });
@@ -415,7 +448,7 @@ function registrar(app, deps) {
         } catch (e) { e.status === 400 ? err(res, 400, e.message) : (logger.error(`[extras] guardar: ${e.message}`), err(res, 500, 'No se pudo guardar')); }
     });
 
-    return { reembolsarPrioridades };
+    return { reembolsarPrioridades, devolverEstilo };
 }
 
 module.exports = { registrar, HORAS_PRIORIDAD };
