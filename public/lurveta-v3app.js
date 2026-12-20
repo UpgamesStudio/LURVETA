@@ -430,7 +430,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   const BURBUJA = { me: ['flex-end', A, '#0B0A0C', 'none', '20px 20px 6px 20px'], them: ['flex-start', '#16141B', '#F4F1EC', 'inset 0 0 0 1px rgba(255,255,255,.08)', '6px 20px 20px 20px'] };
   const pChat = l => bloque(`<div style="display:flex;flex-direction:column;gap:12px">${l.map(([q, t, n]) => { const m = BURBUJA[q]; return `<div style="display:flex;flex-direction:column;align-items:${m[0]};gap:4px">${n ? `<span style="font-size:11px;color:#8E8880;padding:0 6px">${esc(n)}</span>` : ''}<span style="max-width:86%;padding:11px 15px;border-radius:${m[4]};background:${m[1]};color:${m[2]};box-shadow:${m[3]};font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere">${esc(t)}</span></div>`; }).join('')}</div>`);
   const pCampo = (id, label, ph, val = '') => bloque(`<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:7px"><label for="${id}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${label}</label><textarea id="${id}" name="t" maxlength="500" placeholder="${ph}" rows="3" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(val)}</textarea></div></div>`);
-  const pFilas = l => bloque(`<nav style="display:flex;flex-direction:column">${l.map(m => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#F4F1EC">${ic(m.path, 19)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;line-height:1.35;color:#8E8880">${esc(m.sub)}</span>` : ''}</span><span style="flex:none;color:#6E6962">${ic(P.chev, 18)}</span></button>`).join('')}</nav>`);
+  const pFilas = l => bloque(`<nav style="display:flex;flex-direction:column">${l.map(m => `<button data-a="${m.a}"${m.data || ''} style="${BTN};display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;background:none;color:#F4F1EC;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#F4F1EC">${ic(m.path, 19)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">${esc(m.label)}</span>${m.sub ? `<span style="font-size:12px;line-height:1.35;color:#8E8880">${esc(m.sub)}</span>` : ''}</span>${m.badge ? `<span style="flex:none;padding:4px 8px;border-radius:999px;background:rgba(242,166,90,.14);color:${A};font-size:9.5px;font-weight:700;letter-spacing:.08em">${esc(m.badge)}</span>` : ''}<span style="flex:none;color:#6E6962">${ic(P.chev, 18)}</span></button>`).join('')}</nav>`);
   const pNota = t => bloque(`<div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6962" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0"></path></svg><span style="font-size:13.5px;line-height:1.5;color:#B8B1A8">${t}</span></div>`);
   const pTarjetas = l => bloque(`<div class="v3-hs" style="gap:12px;margin:0 -24px;padding:0 24px 6px">${l.map((it, i) => cardHTML(tarjeta(it, i), '156px', '214px', '21px')).join('')}</div>`);
   const pBoton = l => bloque(`<div style="display:flex;flex-direction:column;gap:10px"><button type="submit" class="v3-press v3-shine" style="${BTN};height:54px;border-radius:18px;background-color:${A};color:#0B0A0C;font-size:15.5px;font-weight:600;box-shadow:0 18px 40px -14px rgba(242,166,90,.5)">${l}</button></div>`);
@@ -460,6 +460,24 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
           + pBarras([5, 4, 3, 2, 1].map(e => { const v = n ? Math.round(((s.dist || [])[e - 1] || 0) / n * 100) : 0; return [`${e} estrella${e > 1 ? 's' : ''}`, `${v} %`, Math.max(3, v)]; }))
           + (propio ? '' : `<form data-f="resena">${pSec(dt.mia ? 'Tu reseña' : 'Tu reseña')}${pChips('res-est', [1, 2, 3, 4, 5].map(k => [String(k), '★ ' + k]), String(F.e || ''))}${pChips('res-func', [['1', '👍 Me funcionó'], ['0', '👎 No me funcionó']], F.f === true ? '1' : F.f === false ? '0' : '')}${pCampo('v3-res', 'Cuenta cómo te fue', 'Corre perfecto en mi celular…', F.t !== undefined ? F.t : (dt.mia?.texto || ''))}${pBoton(dt.mia ? 'Actualizar reseña' : 'Publicar reseña')}</form>`)
           + pSec('De la comunidad') + (!(dt.resenas || []).length ? `<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#A39C93">Todavía nadie ha contado cómo le fue.</p>` : pChat(dt.resenas.slice(0, 40).map(x => ['them', x.texto || (x.funciono === true ? 'Me funcionó.' : x.funciono === false ? 'No me funcionó.' : 'Sin comentario.'), `@${x.usuario} · ${'★'.repeat(Math.max(0, Math.min(5, x.estrellas | 0)))}`])));
+      }
+    }
+    if (pg.tipo === 'notificaciones') {
+      const l = pg.datos, f = pg.filtro || 'todas';
+      const ICN = { mensajes: P.chat, social: P.user, publicaciones: P.up, anuncios: P.bell };
+      if (!l) cuerpo = h1('Lo nuevo', 'para ti.') + lead('Cargando…');
+      else {
+        const meta = n => (typeof ugnMeta === 'function' ? ugnMeta(n) : { cat: 'anuncios' });
+        const vis = l.filter(n => f === 'todas' || (f === 'noleidas' ? !n.leida : meta(n).cat === f));
+        const sinLeer = l.filter(n => !n.leida).length;
+        const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+        const grupo = x => { const t = new Date(x).getTime(); return t >= hoy ? 'Hoy' : t >= hoy - 864e5 ? 'Ayer' : t >= hoy - 6 * 864e5 ? 'Esta semana' : 'Antes'; };
+        const grupos = []; vis.slice(0, 80).forEach(n => { const g = grupo(n.fecha); if (!grupos.length || grupos[grupos.length - 1][0] !== g) grupos.push([g, []]); grupos[grupos.length - 1][1].push(n); });
+        const fila1 = n => { const t = typeof ugnTexto === 'function' ? ugnTexto(n) : { quien: n.emisor || 'Lurveta', accion: n.itemTitle || '' }; const hace = typeof _timeAgo === 'function' ? _timeAgo(new Date(n.fecha)) : fechaCorta(n.fecha); return { a: 'notif', data: ` data-id="${esc(n._id)}"`, label: `${t.quien} ${t.accion}`.trim(), sub: [t.sub, hace].filter(Boolean).join(' · '), path: ICN[meta(n).cat] || P.bell, badge: n.leida ? '' : 'NUEVO' }; };
+        cuerpo = h1('Lo nuevo', 'para ti.') + lead(sinLeer ? `${sinLeer} sin leer` : 'Estás al día.')
+          + pChips('notif-f', [['todas', 'Todas'], ['noleidas', 'Sin leer'], ['publicaciones', 'Publicaciones'], ['mensajes', 'Mensajes'], ['social', 'Social'], ['anuncios', 'Anuncios']], f)
+          + (grupos.length ? grupos.map(([g, ns]) => pSec(g) + pFilas(ns.map(fila1))).join('') : lead(f === 'todas' ? 'No tienes notificaciones. Sigue a creadores para enterarte cuando publiquen.' : 'Nada por aquí.'))
+          + (sinLeer ? pFilas([{ a: 'notif-todas', label: 'Marcar todo como leído', sub: '', path: P.check || 'M4.5 12.5l4.5 4.5 10.5-10.5' }]) : '');
       }
     }
     if (pg.tipo === 'favoritos') {
@@ -502,8 +520,21 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     S.page.datos = { items: lista.slice(0, 40), cols };
     if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
   }
+  async function abrirNotificaciones(recargar) {
+    if (!yo()) { g('ugPedirSesion')?.('ver tus notificaciones'); return; }
+    const prev = S.page && S.page.tipo === 'notificaciones' ? S.page : null;
+    S.page = { tipo: 'notificaciones', titulo: 'NOTIFICACIONES', datos: recargar && prev ? prev.datos : null, filtro: prev ? prev.filtro : 'todas' };
+    if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'notificaciones' });
+    let l = null;
+    try { if (typeof _cargarNotificaciones === 'function') l = await _cargarNotificaciones(); } catch (_) {}
+    if (!Array.isArray(l)) { const r = await jget(`/notificaciones/${encodeURIComponent(yo())}`); l = r.ok && Array.isArray(r.d.notificaciones) ? r.d.notificaciones : []; }
+    if (!S.page || S.page.tipo !== 'notificaciones') return;
+    S.page.datos = l;
+    if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
+  }
   async function abrirPagina(tipo, recargar) {
     if (tipo === 'favoritos') return abrirFavoritos(recargar);
+    if (tipo === 'notificaciones') return abrirNotificaciones(recargar);
     const it = S.detail; if (!it) return;
     S.page = { tipo, titulo: tipo === 'resenas' ? 'RESEÑAS' : 'COMENTARIOS', datos: recargar && S.page ? S.page.datos : null };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: tipo, id: it._id });
@@ -887,7 +918,10 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'res-func': if (S.page && S.page.form) { S.page.form.t = marco.querySelector('form[data-f="resena"] textarea')?.value; const v = b.dataset.k === '1'; S.page.form.f = S.page.form.f === v ? null : v; refrescar(); } break;
       case 'mi-perfil': if (yo() && typeof visitarPerfil === 'function') visitarPerfil(yo()); break;
       case 'business': if (window.LurvetaBusiness) window.LurvetaBusiness.abrir(); else location.href = './business.html'; break;
-      case 'notificaciones': if (typeof ugnAbrirPanel === 'function') ugnAbrirPanel(); else legado('profile'); break;
+      case 'notificaciones': abrirNotificaciones(); break;
+      case 'notif-f': if (S.page) { S.page.filtro = b.dataset.k; refrescar(); } break;
+      case 'notif': { const n = (S.page?.datos || []).find(x => x._id === b.dataset.id); if (n) { if (typeof ugnAbrir === 'function') ugnAbrir(n); else n.leida = true; refrescar(); } break; }
+      case 'notif-todas': { (S.page?.datos || []).forEach(n => { n.leida = true; }); refrescar(); if (typeof ugnMarcarTodas === 'function') ugnMarcarTodas(); break; }
       case 'ajustes': ir('settings'); break;
       case 'favoritos': abrirFavoritos(); break;
       case 'coleccion-ver': window.UGR?.abrir?.(b.dataset.id, () => abrirFavoritos(true)); break;

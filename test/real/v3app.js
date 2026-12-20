@@ -65,7 +65,11 @@ async function abrir(b, web, vp, o = {}) {
     return json([]);
   });
   await ctx.addInitScript(() => {
-    addEventListener('unhandledrejection', ev => console.warn('V3DBG rechazo', typeof ev.reason, String(ev.reason), (ev.reason && ev.reason.stack) || ''));
+    addEventListener('unhandledrejection', ev => console.warn('V3DBG rechazo', typeof ev.reason, String(ev.reason), (ev.reason && ev.reason.stack) || '', (ev.promise && ev.promise.__pila) || ''));
+    const PO = Promise, rejO = PO.reject.bind(PO);
+    PO.reject = function (v) { const pr = rejO(v); if (v === undefined) try { pr.__pila = String(new Error().stack).split('\n').slice(2, 5).join(' | '); } catch (_) {} return pr; };
+    const P2 = function (ex) { const pila = String(new Error().stack).split('\n').slice(2, 5).join(' | '); const pr = new PO((res, rej) => ex(res, v => { if (v === undefined) console.warn('V3DBG rej-undef', pila); rej(v); })); return pr; };
+    P2.prototype = PO.prototype; Object.setPrototypeOf(P2, PO); window.Promise = P2;
     addEventListener('error', ev => ev instanceof ErrorEvent && console.warn('V3DBG error', ev.message, ev.filename, ev.lineno, ev.colno, (ev.error && ev.error.stack) || ''), true);
   });
   const p = await ctx.newPage();
