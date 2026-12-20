@@ -471,6 +471,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     if (pg.tipo === 'perfil') cuerpo = perfilPagina(pg);
     if (pg.tipo === 'seguidores') cuerpo = seguidoresPagina(pg);
     if (pg.tipo === 'editar-perfil') cuerpo = editarPerfilPagina(pg);
+    if (pg.tipo === 'publicar-video') cuerpo = subirVideoPagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
       const ICN = { mensajes: P.chat, social: P.user, publicaciones: P.up, anuncios: P.bell };
@@ -926,6 +927,71 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     } catch (e) { toastV3(e.message || 'No se pudo subir la imagen'); }
   }
 
+  // ── Subir video (diseño «publicar-video»): mismo widget de subida y mismo POST /items/add de siempre ──
+  const TIPOS_VIDEO = ['Tutorial', 'Gameplay', 'Review', 'Showcase', 'Otro'];
+  function abrirSubirVideo() {
+    if (!yo()) { g('ugPedirSesion')?.('subir un video'); return; }
+    S.page = { tipo: 'publicar-video', titulo: 'SUBIR VIDEO', v: {}, tipoV: 'Gameplay', url: '', thumb: '', pct: null, dest: null, mias: null, elegir: false };
+    ir('page', { p: 'publicar-video' });
+  }
+  function subirVideoPagina(pg) {
+    const h1 = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Tu <em style="color:${A}">video.</em></h1>`;
+    const v = pg.v || {};
+    const slotV = (a, label, sub, prev, extra) => `<button type="button" data-a="${a}" style="${BTN};position:relative;overflow:hidden;width:100%;min-height:110px;padding:18px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.02);color:#E8E2D9;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);outline:1.5px dashed rgba(242,166,90,.35);outline-offset:-8px">${prev ? `<img src="${esc(prev)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5">` : ''}<span style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg><span style="font-size:14px;font-weight:500">${label}</span><span style="font-size:12px;color:#8E8880">${sub}</span>${extra || ''}</span></button>`;
+    const prog = pg.pct !== null ? `<span style="width:160px;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden"><span style="display:block;height:100%;width:${pg.pct}%;background:${A}"></span></span>` : '';
+    const vthumb = pg.url ? (typeof ugVideoThumb === 'function' ? ugVideoThumb(pg.url) : '') : '';
+    const dest = pg.dest ? (pg.mias || []).find(x => x._id === pg.dest) : null;
+    const elegir = pg.elegir && pg.mias ? (pg.mias.length ? pFilas(pg.mias.filter(x => x.category !== 'Video').slice(0, 30).map(x => ({ a: 'vid-dest', data: ` data-id="${esc(x._id)}"`, label: esc(x.title || 'Sin título'), sub: esc(x.category || ''), path: P.link }))) : pNota('Todavía no tienes publicaciones para anclar.')) : '';
+    return h1
+      + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${campoF('vid-t', 'Título', 'Primer jefe sin recibir daño', v['vid-t'] || '')}<div style="display:flex;flex-direction:column;gap:7px"><label for="vid-d" style="font-size:12.5px;font-weight:500;color:#C9C2B8">Descripción</label><textarea id="vid-d" data-f="vid-d" rows="3" placeholder="De qué trata" style="padding:14px 16px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;line-height:1.5;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${esc(v['vid-d'] || '')}</textarea></div></div>`)
+      + pChips('vid-tipo', TIPOS_VIDEO.map(t => [t, t]), pg.tipoV)
+      + bloque(`<div style="display:flex;flex-direction:column;gap:12px">${slotV('vid-subir', pg.url ? 'Video listo · cambiar' : pg.pct !== null ? `Subiendo… ${pg.pct} %` : 'Seleccionar video', 'MP4, WebM o MOV · máximo 100 MB', vthumb, prog)}${slotV('vid-mini', pg.thumb ? 'Cambiar miniatura' : 'Miniatura (opcional)', 'Si no eliges, usamos un fotograma', pg.thumb ? img(pg.thumb, 'c_fill,g_auto,w_800,h_450,q_auto,f_auto') : '')}</div>`)
+      + pFilas([{ a: 'vid-elegir', label: 'Entrada destacada', sub: dest ? esc(dest.title) : 'Ancla una de tus publicaciones al video', path: P.link, badge: dest ? 'QUITAR' : '' }])
+      + elegir
+      + botonesPub('Publicar video', 'vid-publicar');
+  }
+  async function videoAccion(a, b) {
+    const pg = S.page; if (!pg || pg.tipo !== 'publicar-video') return;
+    pg.v = { ...pg.v, ...leerF() };
+    if (a === 'vid-tipo') { pg.tipoV = b.dataset.k; refrescar(); return; }
+    if (a === 'vid-subir') {
+      if (typeof pfWidgetUpload !== 'function') { toastV3('No se pudo abrir el subidor'); return; }
+      pg.pct = 0; refrescar();
+      try { const r = await pfWidgetUpload(p2 => { if (S.page === pg) { pg.pct = p2; const sp = marco.querySelector('[data-a="vid-subir"] span span span span'); if (sp) sp.style.width = p2 + '%'; } });
+        if (r && r.url) { pg.url = r.url; toastV3('Video subido'); } }
+      catch (e) { toastV3(e.message || 'No se pudo subir el video'); }
+      pg.pct = null; if (S.page === pg) refrescar(); return;
+    }
+    if (a === 'vid-mini') {
+      if (typeof pfImageUpload !== 'function') { toastV3('No se pudo abrir el selector de imágenes'); return; }
+      try { const url = await pfImageUpload({ aspect: 16 / 9, transform: 'c_fill,g_auto,w_1280,h_720,q_auto,f_auto', folder: 'portadas' }); if (url) { pg.thumb = url; refrescar(); } }
+      catch (e) { toastV3(e.message || 'No se pudo subir la imagen'); } return;
+    }
+    if (a === 'vid-elegir') {
+      if (pg.dest) { pg.dest = null; refrescar(); return; }
+      pg.elegir = !pg.elegir; refrescar();
+      if (pg.elegir && !pg.mias) { const r = await jget(`/items/user/${encodeURIComponent(yo())}`, 9000); const l = Array.isArray(r.d) ? r.d : (r.d.items || []); pg.mias = l.filter(x => x.status === 'aprobado'); if (S.page === pg) refrescar(); }
+      return;
+    }
+    if (a === 'vid-dest') { pg.dest = b.dataset.id; pg.elegir = false; refrescar(); return; }
+    if (a === 'vid-publicar') {
+      const titulo = (pg.v['vid-t'] || '').trim();
+      if (!titulo) { toastV3('El título es obligatorio'); return; }
+      if (!pg.url) { toastV3('Sube el video primero'); return; }
+      const ult = +(localStorage.getItem('ultima_publicacion') || 0);
+      if (ult && Date.now() - ult < 30000) { toastV3(`Espera ${Math.ceil((30000 - (Date.now() - ult)) / 1000)} s antes de publicar otra vez`); return; }
+      const esVid = typeof ugEsVideoArchivo === 'function' ? ugEsVideoArchivo(pg.url) : true;
+      const thumb = pg.thumb || (typeof ugVideoThumb === 'function' ? ugVideoThumb(pg.url) : '') || (esVid ? '' : pg.url);
+      if (b) b.disabled = true;
+      const r = await jenviar('/items/add', 'POST', { title: titulo, description: (pg.v['vid-d'] || '').trim(), link: pg.url, image: thumb, images: [], category: 'Video', videoType: pg.tipoV, extraData: {}, featuredItemId: pg.dest || undefined, usuario: yo(), status: 'pendiente' });
+      if (b) b.disabled = false;
+      if (!r.ok) { toastV3(r.d.error || r.d.message || 'No se pudo publicar'); return; }
+      try { localStorage.setItem('ultima_publicacion', String(Date.now())); window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'publicar' })); } catch (_) {}
+      toastV3('Video publicado. Esperando aprobación');
+      ir('tools');
+    }
+  }
+
   async function abrirFavoritos(recargar) {
     S.page = { tipo: 'favoritos', titulo: 'FAVORITOS', datos: recargar && S.page && S.page.tipo === 'favoritos' ? S.page.datos : null };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'favoritos' });
@@ -1280,6 +1346,7 @@ ${recientes.length ? `${titSec('Recientes')}<div style="margin-top:14px;display:
     const vivo = (S.vivos || [])[0];
     const clips = items().filter(i => i.category === 'Video').slice(0, 12);
     const filas = [
+      { a: 'subir-video', label: 'Subir un video', sub: 'Hasta 100 MB · revisión antes de publicar', path: P.up },
       { a: 'href', data: ' data-u="./live.html"', label: 'Lurveta Live', sub: 'Todos los directos de la comunidad', path: P.live },
       { a: 'href', data: ' data-u="./live.html?estudio=1"', label: 'Mi estudio', sub: 'Configura y empieza tu directo', path: P.tools },
     ];
@@ -1408,6 +1475,8 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'ep-avatar': subirImagenPerfil('avatar'); break;
       case 'ep-banner': subirImagenPerfil('banner'); break;
       case 'chats': location.href = './chats.html'; break;
+      case 'subir-video': abrirSubirVideo(); break;
+      case 'vid-tipo': case 'vid-subir': case 'vid-mini': case 'vid-elegir': case 'vid-dest': case 'vid-publicar': videoAccion(b.dataset.a, b); break;
       case 'descargar': descargar(); break;
       case 'pg': abrirPagina(b.dataset.p); break;
       case 'compat': if (item() && typeof nexusPreguntar === 'function') nexusPreguntar(`¿"${item().title}" (${cat(item().category)}) funciona en mi celular? ¿Qué necesito para instalarlo?`); break;
