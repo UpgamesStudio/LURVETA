@@ -139,7 +139,6 @@ ${valoracion(c, '11.5px')}
     if (!u) return 'Hola. Estás explorando sin cuenta.';
     return `${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}, ${u}.`;
   }
-  const SUGERENCIA = 'juegos de acción offline para Android';
 
   // ── 2 · Inicio ──────────────────────────────────────────────────────────────
   // Ajustes de Jhonatan: la barra de Nexa queda abajo, pegada al borde; las secciones (Explorar · Blog · Video) van debajo de la barra, no de entrada.
@@ -183,7 +182,6 @@ ${header()}
 </div>
 <div id="v3-banner">${bannerVer ? bannerHTML() : ''}</div>
 <div style="flex:1 1 auto;min-height:24px"></div>
-<button class="v3-rise" data-a="sugerencia" style="${BTN};align-self:flex-start;background:none;padding:12px 4px;color:#A39C93;font-size:13px;text-align:left;animation-delay:.34s">Prueba: <span style="color:#E8E2D9;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:4px">${SUGERENCIA}</span></button>
 <form class="v3-rise" data-f="nexa" style="margin:0;animation-delay:.28s">
 <label for="nx-home" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
 ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
@@ -594,7 +592,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
         + botonesPub('✦ Que Nexa la escriba', 'pub-nexa-desc', 'Usar plantilla', 'pub-plantilla')
         + bloque(slotPub(0, 'Toca para subir la portada', 'Horizontal 16:9 · JPG, PNG o WebP', im[0]))
         + bloque(slotPub(1, 'Más imágenes o un video', 'Opcional · hasta 3', im[1]))
-        + botonesPub('Siguiente', 'pub-sig');
+        + botonesPub('Siguiente', 'pub-sig', 'Atrás', 'pub-atras');
     }
     if (paso === 2) {
       const ar = pubArchivo(), lur = ar.modo === 'lurveta', extras = [...($o('pf-extra-fields')?.querySelectorAll('[data-key]') || [])];
@@ -620,10 +618,19 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       + botonesPub(P2.enviando ? 'Enviando…' : 'Publicar', 'pub-enviar', 'Atrás', 'pub-atras');
   }
   let pubVigia = null;
+  // Ajuste de Jhonatan: Publicar empieza siempre de cero (antes reabría el paso en el que lo dejaste, sin poder volver).
+  function pubReiniciar() {
+    try { window.UGPublicar?.reiniciar?.(); } catch (_) {}
+    ['pf-addTitle', 'pf-addDescription', 'pf-addLink', 'pf-addImage', 'pf-addImage2', 'pf-addImage3', 'pf-addImage4'].forEach(id => { const x = $o(id); if (x) x.value = ''; });
+    [0, 1, 2, 3].forEach(i => $o('pf-slot-prev-' + i)?.classList.remove('show'));
+    $o('pf-extra-fields')?.querySelectorAll('[data-key]').forEach(x => { if (x.tagName === 'SELECT') x.selectedIndex = 0; else x.value = ''; });
+    const decl = $o('pf-declara'); if (decl) decl.checked = false;
+    try { window.UGArchivoPub?.reiniciar?.(); } catch (_) {}
+  }
   function abrirPublicar() {
     if (!yo()) { g('ugPedirSesion')?.('publicar contenido'); return; }
     if (typeof renderProfile === 'function') { try { renderProfile(); } catch (_) {} }   // deja listo el formulario de siempre (usuario, campos)
-    if (!S.pub || S.pub.listo) S.pub = { paso: 0, cat: '', v: {}, declara: false };
+    S.pub = { paso: 0, cat: '', v: {}, declara: false }; pubReiniciar();
     S.page = { tipo: 'publicar', titulo: 'PUBLICAR · 1 DE 4', datos: true };
     ir('page', { p: 'publicar' });
     clearInterval(pubVigia);
@@ -636,8 +643,13 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (txt && txt.textContent !== ar.texto) txt.textContent = ar.texto;
     }, 700);
   }
+  // Cada paso es una entrada del historial: Atrás (el botón, la flecha de arriba o el del celular) vuelve al paso anterior.
   function pubPaso(n) {
-    const P2 = S.pub; pubLeer(); P2.paso = Math.max(0, Math.min(3, n)); P2.nexa = '';
+    const P2 = S.pub; pubLeer(); const antes = P2.paso || 0; n = Math.max(0, Math.min(3, n));
+    const st = history.state || {};
+    if (n < antes && st.v3 === 'page' && st.paso === antes) { history.back(); return; }
+    if (n > antes) { try { history.pushState({ ...st, v3: 'page', pid: S.page._pid, paso: n }, '', location.href); } catch (_) {} }
+    P2.paso = n; P2.nexa = '';
     S.page.titulo = `PUBLICAR · ${P2.paso + 1} DE 4`;
     pintar({ sinAnim: false });
     try { marco.querySelector('main.v3-scr').scrollTop = 0; } catch (_) {}
@@ -2303,12 +2315,20 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     html.dataset.v3 = S.screen;
   }
   const refrescar = () => pintar({ sinAnim: true, mantener: true });
+  // Ajuste de Jhonatan («al volver salta o se queda en bucle»): cada entrada del historial guarda la página o la
+  // publicación que mostraba. Antes, Atrás volvía a pintar la última página abierta (bucle) o, si la publicación no
+  // estaba en el catálogo cargado, saltaba al Inicio.
+  const PAGS = new Map(), DETS = new Map();
+  let pidSeq = 0;
   function ir(screen, o = {}) {
     if (!PANT[screen]) screen = 'home';
     const antes = S.screen;
     if (screen === 'detail' && antes === 'detail' && !o.forzar && !o.id) return;
+    if (screen === 'detail' && S.detail && S.detail._id) DETS.set(S.detail._id, S.detail);
     if (!o.desdeHistoria) {
       const st = { v3: screen, ...(o.id ? { id: o.id } : {}), ...(o.p ? { p: o.p } : {}) };
+      if (screen === 'page' && S.page) { S.page._pid = S.page._pid || ++pidSeq; PAGS.set(S.page._pid, S.page); st.pid = S.page._pid; if (S.page.tipo === 'publicar' && S.pub) st.paso = S.pub.paso || 0; }
+      if (screen === 'detail' && S.detail && S.detail._id) st.id = S.detail._id;
       const u = new URL(location.href);
       if (screen === 'detail' && o.id) u.searchParams.set('id', o.id); else u.searchParams.delete('id');
       u.searchParams.delete('tab');
@@ -2339,7 +2359,6 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'ir': ir(b.dataset.s); break;
       case 'perfil': S.from = S.screen; ir('profile'); break;
       case 'volver': if (history.state && history.state.v3 && history.length > 1) history.back(); else ir(S.screen === 'page' ? 'detail' : (S.from && S.from !== S.screen ? S.from : 'home')); break;
-      case 'sugerencia': preguntar(SUGERENCIA); break;
       case 'banner-cerrar': bannerVer = false; d.getElementById('v3-banner')?.replaceChildren(); break;
       case 'pregunta-nexa': ir('home', { foco: true }); break;
       case 'nexa-reintentar': preguntar(S.nexa.q); break;
@@ -2530,11 +2549,19 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const scr = st.v3 || 'home';
     if (scr === 'detail') {
       const id = st.id || new URL(location.href).searchParams.get('id');
-      const it = (S.detail && S.detail._id === id) ? S.detail : items().find(i => i._id === id);
-      if (it) { S.detail = it; ir('detail', { desdeHistoria: true, forzar: true }); } else ir('home', { desdeHistoria: true });
+      const it = (S.detail && S.detail._id === id) ? S.detail : DETS.get(id) || items().find(i => i._id === id);
+      if (it) { S.detail = it; ir('detail', { desdeHistoria: true, forzar: true }); } else if (id) jget(`/items/${encodeURIComponent(id)}`, 8000).then(r => { const x = r.ok ? (r.d && r.d._id ? r.d : r.d.item) : null; if (x && x._id) { S.detail = x; ir('detail', { desdeHistoria: true, forzar: true }); } else ir('home', { desdeHistoria: true }); }); else ir('home', { desdeHistoria: true });
       return;
     }
-    if (scr === 'page' && !S.page) { ir('detail', { desdeHistoria: true, forzar: true }); return; }
+    if (scr === 'page') {
+      const pg = st.pid ? PAGS.get(st.pid) : null;
+      if (!pg) { if (S.detail) ir('detail', { desdeHistoria: true, forzar: true }); else ir('home', { desdeHistoria: true }); return; }
+      S.page = pg;
+      if (pg.tipo === 'publicar' && S.pub && st.paso != null) { pubLeer(); S.pub.paso = st.paso; pg.titulo = `PUBLICAR · ${st.paso + 1} DE 4`; }
+      ir('page', { desdeHistoria: true, sinAnim: S.screen === 'page' });
+      try { marco.querySelector('main.v3-scr').scrollTop = 0; } catch (_) {}
+      return;
+    }
     ir(scr, { desdeHistoria: true });
   });
 
@@ -2550,8 +2577,11 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     montar();
     const q = new URLSearchParams(location.search);
     const tabIni = typeof currentTab !== 'undefined' ? currentTab : 'main';
-    try { history.replaceState({ ...(history.state || {}), v3: 'home' }, '', location.pathname + location.search + location.hash); } catch (_) {}
+    // Al volver a la biblioteca desde otra página (Mensajes, Academy…) se recupera la pantalla en la que estabas
+    const st0 = history.state || {}, volverA = ['profile', 'explore', 'economy', 'blog', 'video', 'tools', 'settings', 'business'].includes(st0.v3) && !q.get('v3') && !q.get('id') ? st0.v3 : '';
+    try { history.replaceState({ ...st0, v3: volverA || 'home' }, '', location.pathname + location.search + location.hash); } catch (_) {}
     pintar();
+    if (volverA) setTimeout(() => { if (!S.legado && S.screen === 'home') ir(volverA, { desdeHistoria: true, sinAnim: true }); }, 0);
     if (tabIni && tabIni !== 'main') { S.legado = true; html.classList.add('v3-legado'); raiz.querySelector('#v3-volver').hidden = false; }
     // Enlace directo a una pantalla del diseño (p. ej. ?v3=video desde la portada o el antiguo live.html)
     const colIni = q.get('coleccion'); if (colIni && /^[a-f\d]{24}$/i.test(colIni) && !S.legado) setTimeout(() => abrirColeccion('ver', colIni), 300);
