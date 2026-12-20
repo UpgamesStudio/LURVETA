@@ -32,7 +32,7 @@ const FICHA = { _id: ID, title: 'Publicación de prueba', description: 'Ficha de
 async function contexto(b, web, { sesion = false, vp = { width: 390, height: 844 }, js = true } = {}) {
   const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', javaScriptEnabled: js });
   await ctx.addInitScript(s => { try {
-    localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1');
+    localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('lv3app', '0');   /* vistas de siempre (la app v3 se prueba en v3app.js) */ localStorage.setItem('ug_onb_hecho', '1');
     if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); }
   } catch (_) {} }, sesion);
   await ctx.route('**/*', async r => {

@@ -31,7 +31,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
   const ctx = await b.newContext({ viewport, serviceWorkers: 'block', ...(viewport.width < 600 ? { isMobile: true, hasTouch: true } : {}) });
   await ctx.addInitScript(([s, sa]) => {
     try {
-      localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1');
+      localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('lv3app', '0');   /* vistas de siempre (la app v3 se prueba en v3app.js) */ localStorage.setItem('ug_onb_hecho', '1');
       if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); localStorage.setItem('lve_campana_tester', String(Date.now())); }
       if (sa) localStorage.setItem('ug_pase_hasta', `tester|${Date.now() + 864e5}`);
     } catch (_) {}

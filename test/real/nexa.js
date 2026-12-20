@@ -18,7 +18,7 @@ async function abrir(b, web, vp, o = {}) {
   const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', reducedMotion: op.reducido ? 'reduce' : 'no-preference', ...(vp.width < 600 ? { isMobile: true, hasTouch: true } : {}) });
   await ctx.addInitScript(([s, modo, voz]) => {
     try {
-      localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('ug_modo', modo);
+      localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('lv3app', '0');   /* vistas de siempre (la app v3 se prueba en v3app.js) */ localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('ug_modo', modo);
       if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); }
     } catch (_) {}
     delete window.SpeechRecognition; delete window.webkitSpeechRecognition;

@@ -828,7 +828,9 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
         if (it) { S.from = 'home'; S.detail = it; ir('detail', { id: sid, sinAnim: true, forzar: true }); estadoSeguir(it); try { typeof ugSeo === 'function' && ugSeo(it); } catch (_) {} }
         else abrirPorId(sid, null);
       };
-      items().length ? abrirId() : setTimeout(abrirId, 900);
+      let intentos = 0;
+      const esperar = () => { if (items().length || ++intentos > 20) abrirId(); else setTimeout(esperar, 200); };
+      esperar();
     }
     // El catálogo llega por red: se repinta Explorar cuando cambia
     let firma = '';
