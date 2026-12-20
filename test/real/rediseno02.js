@@ -279,6 +279,8 @@ async function gesto(p, x, y, dx, dy, { pasos = 8, mantener = 0 } = {}) {
     await gesto(p, c0.x + 60, c0.y, -220, 0); await espera(500);
     let g = await p.evaluate(() => ({ izq: document.querySelector('.r2-sec-dest .r2-track').scrollLeft, abierta: document.getElementById('detail-sheet').classList.contains('open'), pres: document.querySelectorAll('.r2-press').length }));
     C.prueba('deslizar el carrusel en horizontal lo desplaza y NO abre la ficha', g.izq > 60 && !g.abierta && g.pres === 0, JSON.stringify(g));
+    // v3: la barra fija de Nexa ocupa el borde inferior; el gesto empieza con la tarjeta a media pantalla, no bajo la barra
+    await p.evaluate(() => document.querySelector('.r2-sec-dest').scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(250);
     const y1 = await p.evaluate(() => scrollY);
     const c1 = await centro(p, '.r2-sec-dest .r2-item:nth-child(2) .r2-cover');
     await gesto(p, Math.min(c1.x, 300), c1.y, 0, -260); await espera(500);
