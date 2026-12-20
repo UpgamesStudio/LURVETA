@@ -177,7 +177,7 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
 
   C.seccion('Perfil, Blog y Video');
   {
-    const { ctx, p, errores } = await abrir(b, web, VP, { sesion: true });
+    const { ctx, p, errores, visto } = await abrir(b, web, VP, { sesion: true });
     await p.locator('#v3app [data-a="perfil"]').first().click(); await espera(1500);
     const pf = await p.evaluate(() => ({ s: document.documentElement.dataset.v3, saldo: document.getElementById('v3-saldo')?.textContent, menu: [...document.querySelectorAll('#v3app nav[aria-label="Opciones de cuenta"] button')].map(x => x.querySelector('span span')?.textContent), texto: document.querySelector('#v3app main').textContent }));
     C.prueba('el avatar abre el menú del perfil con el saldo real', pf.s === 'profile' && pf.saldo === '2.480', JSON.stringify(pf.saldo));
