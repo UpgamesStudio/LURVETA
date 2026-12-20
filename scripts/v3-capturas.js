@@ -110,7 +110,9 @@ function estatico(puerto) {
   await par('10-perfil-invitado', { ctx: inv, q: 'inicio=profile&estado=' + encodeURIComponent('{"guest":true}') }, { ctx: inv, accion: ir('profile') });
   await par('11-blog', { ctx: inv, q: 'inicio=blog' }, { ctx: inv, accion: ir('blog'), ms: 3500 });
   await par('12-video', { ctx: inv, q: 'inicio=video' }, { ctx: inv, accion: ir('video'), ms: 3500 });
-  await par('13-economia-vista-de-siempre', { ctx: inv, q: 'inicio=economy' }, { ctx: yo, accion: async p => { await ir('profile')(p); await espera(1200); await p.locator('[data-a="legado"][data-t="economia"]').first().tap().catch(() => {}); } });
+  await par('13-economia', { ctx: inv, q: 'inicio=economy' }, { ctx: yo, accion: ir('economy'), ms: 3500 });
+  await par('16-economia-abajo', { ctx: inv, q: 'inicio=economy', scroll: 640 }, { ctx: yo, accion: ir('economy'), ms: 3500, scroll: 640 });
+  await par('17-economia-final', { ctx: inv, q: 'inicio=economy', scroll: 1400 }, { ctx: yo, accion: ir('economy'), ms: 3500, scroll: 1400 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 

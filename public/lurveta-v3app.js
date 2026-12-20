@@ -78,7 +78,7 @@
     nexa: { q: '', thinking: false, texto: '', sub: '', items: [], error: '', code: '' }, filt: {},
     page: null, saldo: null, blog: null, vivos: null, legado: false, ghost: null,
   };
-  const SIDE = new Set(['profile', 'page']);   // pantallas que entran deslizándose de lado
+  const SIDE = new Set(['profile', 'page', 'economy']);   // pantallas que entran deslizándose de lado
 
   // ── Datos: publicación → tarjeta del diseño ────────────────────────────────
   function chipsDe(it) {
@@ -141,7 +141,7 @@ ${valoracion(c, '11.5px')}
   const SUGERENCIA = 'juegos de acción offline para Android';
 
   // ── 2 · Inicio ──────────────────────────────────────────────────────────────
-  // Ajuste de Jhonatan: la barra de Nexa queda abajo, pegada al borde, sin espacio sobrante.
+  // Ajustes de Jhonatan: la barra de Nexa queda abajo, pegada al borde; las secciones (Explorar · Blog · Video) van debajo de la barra, no de entrada.
   function inicio() {
     return `<div aria-hidden="true" style="position:absolute;left:-80px;right:-80px;top:-260px;height:620px;background:radial-gradient(closest-side,rgba(242,140,70,.22),rgba(242,140,70,0));pointer-events:none"></div>
 <div class="v3-home" style="position:relative;padding:0 24px;min-height:100%;display:flex;flex-direction:column">
@@ -150,10 +150,9 @@ ${header()}
 <span class="v3-rise" style="font-size:13px;color:#A39C93;letter-spacing:.02em;animation-delay:.1s">${esc(saludo())}</span>
 <h1 class="v3-rise" style="margin:0;${SERIF};font-weight:400;font-size:46px;line-height:1;letter-spacing:-.015em;animation-delay:.18s">¿Qué quieres <em style="color:${A}">descubrir</em> hoy?</h1>
 </div>
-<div class="v3-rise" style="margin-top:34px;animation-delay:.4s">${tabs('home')}</div>
 <div style="flex:1 1 auto;min-height:24px"></div>
 <button class="v3-rise" data-a="sugerencia" style="${BTN};align-self:flex-start;background:none;padding:12px 4px;color:#A39C93;font-size:13px;text-align:left;animation-delay:.34s">Prueba: <span style="color:#E8E2D9;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:4px">${SUGERENCIA}</span></button>
-<form class="v3-rise" data-f="nexa" style="margin:0 0 calc(14px + env(safe-area-inset-bottom));animation-delay:.28s">
+<form class="v3-rise" data-f="nexa" style="margin:0;animation-delay:.28s">
 <label for="nx-home" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
 <div style="display:flex;align-items:center;gap:10px;height:62px;padding:0 9px 0 18px;border-radius:31px;background:#111015;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 24px 50px -20px rgba(0,0,0,.9),0 0 40px -10px rgba(167,155,255,.25)">
 ${nexaIc(18)}
@@ -161,6 +160,7 @@ ${nexaIc(18)}
 <button type="submit" aria-label="Preguntar a Nexa" class="v3-press" style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;flex:none">${ic(P.up, 20)}</button>
 </div>
 </form>
+<nav class="v3-rise" aria-label="Secciones" style="display:flex;justify-content:center;gap:26px;padding:10px 0 calc(8px + env(safe-area-inset-bottom));animation-delay:.36s">${[['explore', 'Explorar'], ['blog', 'Blog'], ['video', 'Video']].map(([k, l]) => `<button data-a="ir" data-s="${k}" style="${BTN};background:none;padding:6px 2px;font-size:13px;font-weight:500;color:#8E8880">${l}</button>`).join('')}</nav>
 </div>`;
   }
 
@@ -257,7 +257,7 @@ ${filtros}${lista}`;
       S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Nexa no pudo responder ahora.' };
     } else {
       let lista = Array.isArray(j.items) ? j.items : [];
-      if (!lista.length) {   // sin tarjetas de Nexa: la búsqueda del catálogo completa la respuesta
+      if (!lista.length && !String(j.texto || '').trim()) {   // sin texto ni tarjetas: la búsqueda del catálogo responde. Si Nexa solo conversa, no se ponen tarjetas
         const s = await jget(`/search/query?q=${encodeURIComponent(texto)}&limit=24`, 8000);
         if (s.ok && Array.isArray(s.d.items)) lista = s.d.items;
       }
@@ -447,9 +447,9 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
         const F = S.page.form || (S.page.form = { e: dt.mia?.estrellas || 0, f: dt.mia ? dt.mia.funciono : null });
         cuerpo = h1(h, em)
           + lead(n ? `${(+s.promedio).toFixed(1).replace('.', ',')} de 5 · ${nfmt(n)} reseña${n === 1 ? '' : 's'}${pct !== null ? ` · ${pct} % dice que le funcionó` : ''}` : 'Todavía no tiene reseñas.')
-          + (n ? pBarras([5, 4, 3, 2, 1].map(e => { const v = Math.round((s.dist[e - 1] || 0) / n * 100); return [`${e} estrella${e > 1 ? 's' : ''}`, `${v} %`, Math.max(3, v)]; })) : '')
+          + pBarras([5, 4, 3, 2, 1].map(e => { const v = n ? Math.round(((s.dist || [])[e - 1] || 0) / n * 100) : 0; return [`${e} estrella${e > 1 ? 's' : ''}`, `${v} %`, Math.max(3, v)]; }))
           + (propio ? '' : `<form data-f="resena">${pSec(dt.mia ? 'Tu reseña' : 'Tu reseña')}${pChips('res-est', [1, 2, 3, 4, 5].map(k => [String(k), '★ ' + k]), String(F.e || ''))}${pChips('res-func', [['1', '👍 Me funcionó'], ['0', '👎 No me funcionó']], F.f === true ? '1' : F.f === false ? '0' : '')}${pCampo('v3-res', 'Cuenta cómo te fue', 'Corre perfecto en mi celular…', F.t !== undefined ? F.t : (dt.mia?.texto || ''))}${pBoton(dt.mia ? 'Actualizar reseña' : 'Publicar reseña')}</form>`)
-          + ((dt.resenas || []).length ? pSec('De la comunidad') + pChat(dt.resenas.slice(0, 40).map(x => ['them', x.texto || (x.funciono === true ? 'Me funcionó.' : x.funciono === false ? 'No me funcionó.' : 'Sin comentario.'), `@${x.usuario} · ${'★'.repeat(Math.max(0, Math.min(5, x.estrellas | 0)))}`])) : '');
+          + pSec('De la comunidad') + (!(dt.resenas || []).length ? `<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#A39C93">Todavía nadie ha contado cómo le fue.</p>` : pChat(dt.resenas.slice(0, 40).map(x => ['them', x.texto || (x.funciono === true ? 'Me funcionó.' : x.funciono === false ? 'No me funcionó.' : 'Sin comentario.'), `@${x.usuario} · ${'★'.repeat(Math.max(0, Math.min(5, x.estrellas | 0)))}`])));
       }
     }
     return `${halo('.16')}<div style="position:relative;padding:18px 24px 56px">${cab}${cuerpo}</div>`;
@@ -495,8 +495,8 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
 <span style="position:relative;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.2em;color:${A}">${ic('M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM9.5 7.5v9h5', 20)}LURS</span>
 <div style="position:relative;margin-top:10px;display:flex;align-items:baseline;gap:8px"><span id="v3-saldo" style="${SERIF};font-size:60px;line-height:.9">${S.saldo === null ? '—' : esc(Number(S.saldo).toLocaleString('es-CO'))}</span><span style="font-size:14px;color:#C9C2B8">Lurs disponibles</span></div>
 <div style="position:relative;margin-top:18px;display:flex;gap:10px">
-<button class="v3-press" data-a="legado" data-t="economia" style="${BTN};flex:1;height:44px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
-<button class="v3-press" data-a="legado" data-t="economia" data-sec="actividad" style="${BTN};flex:1;height:44px;border-radius:14px;background:rgba(255,255,255,.06);color:#F4F1EC;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Movimientos</button>
+<button class="v3-press" data-a="legado" data-t="economia" data-sec="upcoins" style="${BTN};flex:1;height:44px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
+<button class="v3-press" data-a="ir" data-s="economy" style="${BTN};flex:1;height:44px;border-radius:14px;background:rgba(255,255,255,.06);color:#F4F1EC;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Movimientos</button>
 </div>
 </div>` : `<div class="v3-rise" style="margin-top:34px;padding:26px 22px;border-radius:24px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:12px">
 <span style="${SERIF};font-size:34px;line-height:1">Estás explorando sin cuenta.</span>
@@ -508,7 +508,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       { a: 'mi-perfil', label: 'Mi perfil', sub: 'Tu página pública, seguidores y publicaciones', path: P.user },
       { a: 'legado', data: ' data-t="profile"', label: 'Herramientas', sub: 'Publicar, mis publicaciones y analíticas', path: P.tools },
       ...(biz ? [{ a: 'href', data: ' data-u="./business.html"', label: 'Panel Business', sub: 'Ingresos, descargas y equipo', path: P.chart }] : []),
-      { a: 'legado', data: ' data-t="economia"', label: 'Economía', sub: 'Lurs, planes, pagos y retiros', path: P.coin },
+      { a: 'ir', data: ' data-s="economy"', label: 'Economía', sub: 'Lurs, planes, pagos y retiros', path: P.coin },
       { a: 'notificaciones', label: 'Notificaciones', sub: 'Respuestas, ventas, seguidores y avisos', path: P.bell },
       { a: 'href', data: ' data-u="./chats.html"', label: 'Mensajes', sub: 'Chats, grupos y comunidades', path: P.chat },
       { a: 'legado', data: ' data-t="favs"', label: 'Favoritos y colecciones', sub: 'Lo que guardaste para después', path: P.heart },
@@ -531,6 +531,80 @@ ${cuenta}
       S.saldo = r.d.upcoins?.total ?? r.d.monedas ?? 0;
       const el = d.getElementById('v3-saldo'); if (el) el.textContent = Number(S.saldo).toLocaleString('es-CO');
     }
+  }
+
+  // ── 8 · Economía (idéntica al diseño; datos reales de /monedas/saldo, /tienda y /monedas/movimientos) ──
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const lurs = n => Math.floor(+n || 0).toLocaleString('es-CO');
+  const fechaCorta = f => { const x = new Date(f); return isNaN(x) ? '' : x.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }); };
+  function movimiento(m) {
+    const yoU = (yo() || '').toLowerCase(), n = Math.floor(+m.monedas || 0), f = fechaCorta(m.fecha);
+    const de = String(m.usuario || ''), para = String(m.destinatario || '');
+    if (m.recibido) return { t: m.tipo === 'regalo' ? `Apoyo de @${de}` : m.tipo === 'compra' ? `Venta a @${de}` : `De @${de}`, d: `Ganados · antes del 10 % de Lurveta${m.estado === 'retenida' ? ' · en retención' : ''} · ${f}`, v: `+${lurs(n)}`, gan: true };
+    const T = { compra: ['Recarga de Lurs', 'Para gastar', '+'], mision: ['Misión cumplida', 'Para gastar', '+'], regalo: [para && para.toLowerCase() !== yoU ? `Apoyo a @${para}` : 'Regalo', 'Pagado con Lurs', '−'], acceso: ['Acceso directo a un enlace', 'Pagado con Lurs', '−'], plan: ['Premium', n ? 'Pagado con Lurs' : 'Pagado con dinero', n ? '−' : ''], curso: ['Curso de Lurveta Academy', 'Pagado con Lurs', '−'], business: ['Plan Business', 'Pagado con Lurs', '−'] }[m.tipo] || ['Movimiento', '', ''];
+    return { t: T[0], d: `${T[1]}${T[1] ? ' · ' : ''}${f}`, v: T[2] ? `${T[2]}${lurs(n)}` : (m.usd ? `US$${(+m.usd).toFixed(2).replace('.', ',')}` : ''), gan: false };
+  }
+  function planesEco() {
+    const E = S.eco || {}, c = E.cat || {}, mp = E.plan, ps = c.planes || [];
+    const gb = s => { const m = String(s || '').match(/(\d+)\s*GB/i); return m ? +m[1] : null; };
+    const p30 = ps.find(x => x.id === 'pase30') || ps.find(x => !x.avanzado), a30 = ps.find(x => x.id === 'avanzado30') || ps.find(x => x.avanzado);
+    const gbPrem = gb((c.beneficios || []).join(' ')), gbAv = gb(a30?.resumen) || (mp?.avanzado?.gb ?? null);
+    const curId = mp?.plan?.id || '', curPrem = !!curId && !/^avanzado/.test(curId), curAv = /^avanzado/.test(curId);
+    const L = [];
+    if (p30) L.push({ name: 'Premium', cur: curPrem, perks: ['Lurveta Academy', `${lurs(p30.monedas)} Lurs con el plan de 30 días`, 'Nexa con el modelo más potente', gbPrem ? `${gbPrem} GB de almacenamiento` : 'Más visibilidad en el inicio'], bg: 'linear-gradient(150deg,#1A120C,#0E0C10 70%)', ring: 'inset 0 0 0 1px rgba(242,166,90,.35)', btn: curPrem ? 'Renovar Premium' : 'Mejorar a Premium', fill: true });
+    if (a30) L.push({ name: 'Avanzado', cur: curAv, perks: ['Todo lo de Premium', `${lurs(a30.monedas)} Lurs con el plan de 30 días`, 'Nexa con el modelo más potente', gbAv ? `${gbAv} GB de almacenamiento` : 'Más almacenamiento'], bg: '#0F0E13', ring: 'inset 0 0 0 1px rgba(255,255,255,.1)', btn: curAv ? 'Renovar Avanzado' : 'Ver Avanzado', fill: false });
+    return L;
+  }
+  function economia() {
+    const E = S.eco || {}, u = E.uc;
+    const total = u ? lurs(u.total) : '—', gastar = u ? lurs(Math.max(0, u.total - (u.bloqueadas ? 0 : u.ganadas))) : '—', ganados = u ? lurs(u.ganadas) : '—';
+    const dias = E.retencionDias || 7;
+    const planes = planesEco();
+    const movs = (E.movs || []).filter(m => { const x = new Date(m.fecha), h = new Date(); return x.getMonth() === h.getMonth() && x.getFullYear() === h.getFullYear(); }).slice(0, 5).map(movimiento);
+    const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
+    const filas = [
+      { a: 'legado', data: ' data-t="economia" data-sec="actividad"', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
+      { a: 'legado', data: ' data-t="economia" data-sec="creador" data-anc="#eco-cobro"', label: 'Método de cobro', sub: 'PayPal o Mercado Pago', path: 'M3.5 6.5h17v11h-17zM3.5 10h17' },
+      { a: 'legado', data: ' data-t="economia" data-sec="premium"', label: 'Mi Premium', sub: 'Tu plan, renovación y beneficios', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
+      { a: 'legado', data: ' data-t="economia" data-sec="creador"', label: 'Rendimiento', sub: 'Lo que ganas por publicación', path: P.chart },
+      { a: 'ugx', data: ' data-x="misiones"', label: 'Misiones', sub: 'Gana Lurs cada semana', path: P.star },
+      { a: 'ugx', data: ' data-x="tienda"', label: 'Estilo', sub: 'Marcos, colores y temas con Lurs', path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z' },
+      { a: 'ugx', data: ' data-x="regalar"', label: 'Regalar Premium', sub: 'A un amigo, pagado con Lurs', path: 'M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9S10.5 4.5 8 5s-1 4 4 4c5 0 6.5-3.5 4-4s-4 4-4 4' },
+      { a: 'legado', data: ' data-t="economia" data-sec="creador" data-anc="#ugx-referidos"', label: 'Referidos', sub: 'Invita y gana Lurs', path: P.people },
+      ...(E.cat?.nexaTarifa ? [{ a: 'legado', data: ' data-t="economia" data-sec="upcoins"', label: 'Mensajes de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
+    ];
+    return `${halo()}<div style="position:relative;padding:18px 24px 48px">
+${cabLateral('ECONOMÍA')}
+<div class="v3-rise" style="position:relative;margin-top:26px;padding:22px;border-radius:26px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22);animation-delay:.06s">
+<div aria-hidden="true" style="position:absolute;right:-60px;top:-80px;width:240px;height:240px;background:radial-gradient(closest-side,rgba(242,166,90,.35),rgba(242,166,90,0))"></div>
+<span style="position:relative;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.2em;color:${A}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9.5 7.5v9h5"></path></svg>TUS LURS</span>
+<div style="position:relative;margin-top:10px;display:flex;align-items:baseline;gap:8px"><span style="${SERIF};font-size:64px;line-height:.9">${total}</span><span style="font-size:14px;color:#C9C2B8">Lurs en total</span></div>
+<div style="position:relative;margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div style="padding:14px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:4px"><span style="font-size:22px;font-weight:600">${gastar}</span><span style="font-size:12px;font-weight:600">Para gastar</span><span style="font-size:11px;line-height:1.35;color:#A39C93">Comprados, de tu plan o de bonos. No se retiran.</span></div>
+<div style="padding:14px;border-radius:16px;background:rgba(242,166,90,.08);box-shadow:inset 0 0 0 1px rgba(242,166,90,.3);display:flex;flex-direction:column;gap:4px"><span style="font-size:22px;font-weight:600;color:${A}">${ganados}</span><span style="font-size:12px;font-weight:600">Ganados</span><span style="font-size:11px;line-height:1.35;color:#A39C93">Ventas, apoyos, regalos y publicidad. Se retiran.</span></div>
+</div>
+<div style="position:relative;margin-top:16px;display:flex;gap:10px">
+<button class="v3-press" data-a="legado" data-t="economia" data-sec="upcoins" style="${BTN};flex:1;height:46px;border-radius:14px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Recargar</button>
+<button class="v3-press" data-a="legado" data-t="economia" data-sec="creador" data-anc="#lve-retiro" style="${BTN};flex:1;height:46px;border-radius:14px;background:rgba(255,255,255,.06);color:#F4F1EC;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Retirar</button>
+</div>
+</div>
+<p class="v3-rise" style="margin:14px 2px 0;font-size:12.5px;line-height:1.5;color:#A39C93;animation-delay:.1s">Retiras desde US$10 con PayPal o Mercado Pago. Lo ganado se retiene ${dias} días para cubrir contracargos. En ventas y apoyos recibes el 90 %; Lurveta se queda con el 10 %.</p>
+${planes.length ? `${titSec('Planes')}<div class="v3-hs v3-rise" style="gap:12px;margin:14px -24px 0;padding:0 24px 6px">${planes.map(pl => `<div style="flex:none;width:256px;padding:20px;border-radius:24px;scroll-snap-align:start;background:${pl.bg};box-shadow:${pl.ring};display:flex;flex-direction:column;gap:12px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="${SERIF};font-size:32px;line-height:1">${pl.name}</span>${pl.cur ? `<span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">TU PLAN</span>` : ''}</span>${pl.perks.map(pk => `<span style="display:flex;gap:10px;align-items:center;font-size:13.5px;color:#E8E2D9">${check}${esc(pk)}</span>`).join('')}<button class="v3-press" data-a="legado" data-t="economia" data-sec="premium" style="${BTN};margin-top:6px;height:44px;border-radius:14px;background:${pl.fill ? A : 'transparent'};color:${pl.fill ? '#0B0A0C' : '#F4F1EC'};font-size:14px;font-weight:600;box-shadow:${pl.fill ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.2)'}">${pl.btn}</button></div>`).join('')}</div>` : ''}
+${titSec('Movimientos', MESES[new Date().getMonth()])}
+<div class="v3-rise" style="margin-top:8px;display:flex;flex-direction:column">${E.movs === undefined ? `<p style="margin:12px 0 0;font-size:14px;color:#A39C93">Cargando…</p>` : movs.length ? movs.map(mv => `<div style="display:flex;align-items:center;gap:14px;min-height:62px;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14.5px;font-weight:500">${esc(mv.t)}</span><span style="font-size:12px;color:#8E8880">${esc(mv.d)}</span></span><span style="font-size:15px;font-weight:600;color:${mv.gan ? A : '#F4F1EC'}">${esc(mv.v)}</span></div>`).join('') : `<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#A39C93">Este mes no tienes movimientos.</p>`}</div>
+<div class="v3-rise" style="margin-top:30px;${SERIF};font-size:28px">Más de tu economía</div>
+<nav class="v3-rise" aria-label="Más de tu economía" style="margin-top:6px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
+</div>`;
+  }
+  async function cargarEco() {
+    if (!yo()) return;
+    const [sal, plan, catl, mov] = await Promise.all([jget('/monedas/saldo', 9000), jget('/tienda/mi-plan', 9000), jget('/tienda/catalogo', 9000), jget('/monedas/movimientos', 9000)]);
+    const E = S.eco || (S.eco = {});
+    if (sal.ok && sal.d.success !== false) { E.uc = sal.d.upcoins || { total: sal.d.monedas || 0, ganadas: 0 }; E.retencionDias = sal.d.retencionDias; S.saldo = E.uc.total; }
+    if (plan.ok) E.plan = plan.d;
+    if (catl.ok) E.cat = catl.d;
+    E.movs = mov.ok && Array.isArray(mov.d.movimientos) ? mov.d.movimientos : [];
+    if (S.screen === 'economy') pintar({ sinAnim: true, mantener: true });
   }
 
   // ── 11 · Blog ───────────────────────────────────────────────────────────────
@@ -584,7 +658,11 @@ ${/^https:\/\//.test(vivo.portada || vivo.miniatura || '') ? `<img src="${esc(vi
 <span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.2) 0%,rgba(7,7,10,.92) 100%)"></span>
 <span style="position:absolute;left:18px;top:18px;display:flex;gap:6px"><span style="display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#E5484D;color:#FFF;font-size:9px;font-weight:700;letter-spacing:.1em"><span class="v3-dot" style="width:6px;height:6px;border-radius:50%;background:#FFF"></span>EN VIVO</span><span style="padding:5px 9px;border-radius:999px;background:rgba(7,7,10,.7);font-size:10px;font-weight:600">${nfmt(vivo.espectadores || 0)} mirando</span></span>
 <span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px"><span style="${SERIF};font-size:32px;line-height:.98">${esc(vivo.titulo || 'En directo')}</span><span style="font-size:12px;color:#B8B1A8">@${esc(vivo.creador)}</span></span>
-</a>` : `<a class="v3-press v3-rise" href="./live.html" style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:240px;margin-top:22px;padding:20px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#1A120C 0%,#0B0A0D 70%);color:#F4F1EC;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s"><span style="${SERIF};font-size:32px;line-height:.98">Nadie está en vivo ahora.</span><span style="margin-top:6px;font-size:12px;color:#B8B1A8">Mira la cartelera de Lurveta Live o empieza el tuyo.</span></a>`;
+</a>` : `<a class="v3-press v3-rise" href="./live.html" style="position:relative;display:block;width:100%;height:240px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s">
+${clips[0] ? `<img src="${esc(img(clips[0].image, 'c_fill,g_auto,w_900,h_520,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%">` : ''}
+<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.2) 0%,rgba(7,7,10,.92) 100%)"></span>
+<span style="position:absolute;left:18px;top:18px;display:flex;gap:6px"><span style="padding:5px 9px;border-radius:999px;background:rgba(7,7,10,.7);font-size:10px;font-weight:600">LURVETA LIVE</span></span>
+<span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px"><span style="${SERIF};font-size:32px;line-height:.98">Nadie está en vivo ahora.</span><span style="font-size:12px;color:#B8B1A8">Mira la cartelera de Lurveta Live o empieza el tuyo.</span></span></a>`;
     return `<div style="position:relative;padding:0 24px 48px">
 ${header()}
 <div style="margin-top:4px">${tabs('video')}</div>
@@ -592,7 +670,7 @@ ${header()}
 <p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Directos y clips de la comunidad, en Lurveta Live.</p>
 ${heroVivo}
 <p class="v3-rise" style="margin:12px 2px 0;font-size:12.5px;line-height:1.5;color:#A39C93">Regalos y Super Chats con chat en tiempo real: el 90 % es para el creador.</p>
-${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${clips.map((c, i) => `<button class="v3-press v3-rise" data-a="clip" data-id="${esc(c._id)}" aria-label="Ver ${esc(c.title)}" style="${BTN};position:relative;width:100%;height:270px;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${(0.12 + i * 0.07).toFixed(2)}s"><img src="${esc(img(c.image, 'c_fill,g_auto,w_420,h_560,q_auto,f_auto'))}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 40%,rgba(7,7,10,.95) 100%)"></span><span style="position:absolute;top:12px;left:12px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(7,7,10,.7);color:#F4F1EC">${ic(P.play, 14, 1.8)}</span><span style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:5px"><span style="${SERIF};font-size:21px;line-height:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</span><span style="font-size:11.5px;color:#B8B1A8">@${esc(c.usuario)} · ${nfmt((c.vistas || 0) + (c.descargasEfectivas || 0))} vistas</span></span></button>`).join('')}</div>` : ''}
+${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${clips.map((c, i) => `<button class="v3-press v3-rise" data-a="clip" data-id="${esc(c._id)}" aria-label="Ver ${esc(c.title)}" style="${BTN};position:relative;width:100%;height:270px;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${(0.12 + i * 0.07).toFixed(2)}s"><img src="${esc(img(c.image, 'c_fill,g_auto,w_420,h_560,q_auto,f_auto'))}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 40%,rgba(7,7,10,.95) 100%)"></span><span style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(7,7,10,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#F4F1EC"></path></svg></span><span style="position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</span><span style="font-size:11.5px;color:#B8B1A8">@${esc(c.usuario)} · ${nfmt((c.vistas || 0) + (c.descargasEfectivas || 0))} vistas</span></span></button>`).join('')}</div>` : ''}
 <a class="v3-press v3-rise" href="./live.html?estudio=1" style="margin-top:22px;width:100%;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:transparent;color:#F4F1EC;font-size:15px;font-weight:500;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Hacer un directo</a>
 <nav class="v3-rise" aria-label="Más de Video" style="margin-top:14px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
 </div>`;
@@ -604,7 +682,7 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
   }
 
   // ── Motor de pantallas ──────────────────────────────────────────────────────
-  const PANT = { home: inicio, explore: explorar, nexa: nexaPantalla, detail: publicacion, profile: perfil, blog, video, page: pagina };
+  const PANT = { home: inicio, explore: explorar, nexa: nexaPantalla, detail: publicacion, profile: perfil, blog, video, page: pagina, economy: economia };
   let raiz, marco, saliendo = false, ultimaMain = null;
   function montar() {
     raiz = d.createElement('div'); raiz.id = 'v3app';
@@ -645,6 +723,7 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
     }
     if (screen !== 'detail' && screen !== 'page' && (antes === 'detail' || antes === 'page')) { try { if (typeof ugSeo === 'function') ugSeo(null); } catch (_) {} clearTimeout(vistaT); try { window.dispatchEvent(new Event('ug:detalle-cerrado')); } catch (_) {} }
     if (screen === 'profile') cargarSaldo();
+    if (screen === 'economy') { if (!yo()) { g('ugPedirSesion')?.('ver tu economía'); return; } cargarEco(); }
     if (screen === 'blog') cargarBlog();
     if (screen === 'video' && S.vivos === null) cargarVivos();
     const cambiar = () => { S.screen = screen; saliendo = false; pintar({ sinAnim: o.sinAnim }); if (screen === 'home' && o.foco) setTimeout(() => d.getElementById('nx-home')?.focus(), 60); };
@@ -692,7 +771,8 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
       case 'business': if (window.LurvetaBusiness) window.LurvetaBusiness.abrir(); else location.href = './business.html'; break;
       case 'notificaciones': if (typeof ugnAbrirPanel === 'function') ugnAbrirPanel(); else legado('profile'); break;
       case 'ajustes': if (!yo()) { g('ugPedirSesion')?.('cambiar tus ajustes'); break; } if (typeof pfOpenSettings === 'function') { legado('profile'); setTimeout(() => pfOpenSettings(), 120); } break;
-      case 'legado': legado(b.dataset.t, b.dataset.sec); break;
+      case 'legado': legado(b.dataset.t, b.dataset.sec, b.dataset.anc); break;
+      case 'ugx': { const f = window.UGX && window.UGX[b.dataset.x]; if (typeof f === 'function') { if (b.dataset.x === 'tienda') { legado('profile'); setTimeout(() => f(), 120); } else f(); } break; }
       case 'href': location.href = b.dataset.u; break;
       case 'registro': location.href = typeof ugUrlLogin === 'function' ? ugUrlLogin(true) : '/login.html?registro=1'; break;
       case 'entrar': location.href = typeof ugUrlLogin === 'function' ? ugUrlLogin(false) : '/login.html'; break;
@@ -765,12 +845,12 @@ ${clips.length ? `${titSec('Clips', 'De la comunidad')}<div style="margin-top:14
   }
 
   // ── Vistas de siempre (mientras se rehacen en la v3) ────────────────────────
-  function legado(t, sec) {
+  function legado(t, sec, anc) {
     if (!t) return;
     S.legado = true; html.classList.add('v3-legado');
     raiz.querySelector('#v3-volver').hidden = false;
     if (typeof switchTab === 'function') { yaEnLegado = true; switchTab(t); yaEnLegado = false; }
-    if (sec) setTimeout(() => d.querySelector(`#eco-subnav [data-sec="${sec}"]`)?.click(), 200);
+    if (sec) setTimeout(() => { if (t === 'economia' && window.LVE && typeof window.LVE.ir === 'function') window.LVE.ir(sec, anc); else d.querySelector(`#eco-subnav [data-sec="${sec}"]`)?.click(); }, 200);
     scrollTo(0, 0);
   }
   let yaEnLegado = false;

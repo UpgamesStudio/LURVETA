@@ -186,7 +186,7 @@
     pintar();
   }
 
-  window.UGMusica = { play: () => { silencio = false; ls.set('ug_mus_off', '0'); return play(1.2); }, pausar, siguiente, get sonando() { return sonando; }, PISTAS };
+  window.UGMusica = { play: () => { silencio = false; ls.set('ug_mus_off', '0'); return play(1.2); }, silenciar: () => { silencio = true; ls.set('ug_mus_off', '1'); pausar(); pintar(); }, get silencio() { return silencio; }, pausar, siguiente, get sonando() { return sonando; }, PISTAS };
   const listo = () => { montar(); vigilarTeatro(); iniciar(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', listo); else listo();
 })();

@@ -25,7 +25,7 @@ html.v3-legado #v3-marco { display: none; }
   color: #F4F1EC; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 10px 24px -8px rgba(0,0,0,.8); backdrop-filter: blur(10px); }
 #v3-volver[hidden] { display: none; }
 html.v3-legado body #profile-view#profile-view, html.v3-legado body #economia-view#economia-view, html.v3-legado body #favs-view#favs-view, html.v3-legado body #new-view#new-view { padding-top: calc(62px + env(safe-area-inset-top)) !important; }
-html.lv3app:not(.v3-legado) body .ugm:not(.on) { display: none !important; }
+html.lv3app:not(.v3-legado) body .ugm { display: none !important; }   /* el diseño no tiene el botón flotante de música: se maneja en Ajustes */
 
 /* Pantallas (las mismas reglas del diseño) */
 #v3app .v3-scr { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;

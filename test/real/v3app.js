@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * La app v3 (public/lurveta-v3app.js) en un navegador real, con la API simulada (no toca producción):
- *  - Inicio como el diseño: saludo, titular, pestañas Home · Explorar · Blog · Video y la barra de Nexa abajo, sin hueco
+ *  - Inicio como el diseño: saludo, titular, barra de Nexa abajo, sin hueco, y las secciones Explorar · Blog · Video debajo de la barra (ajuste de Jhonatan)
  *  - sin barra inferior ni cabecera vieja; el panel admin no aparece en ninguna parte
  *  - Explorar: categorías, tarjeta destacada, En tendencia y Catálogo con las publicaciones reales; filtra por categoría
  *  - tocar una tarjeta abre la Publicación con la transición del diseño; «atrás» vuelve; los enlaces ?id= abren la publicación
@@ -87,9 +87,9 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     const h = await p.evaluate(() => ({ h1: document.querySelector('#v3app h1')?.textContent, saludo: document.querySelector('#v3app .v3-home span.v3-rise')?.textContent,
       tabs: [...document.querySelectorAll('#v3app nav[aria-label="Secciones"] button')].map(x => x.textContent.trim()) }));
     C.prueba('titular «¿Qué quieres descubrir hoy?» y saludo de invitado', /¿Qué quieres descubrir hoy\?/.test(h.h1 || '') && /explorando sin cuenta/.test(h.saludo || ''), JSON.stringify(h));
-    C.prueba('pestañas Home · Explorar · Blog · Video', JSON.stringify(h.tabs) === JSON.stringify(['Home', 'Explorar', 'Blog', 'Video']), JSON.stringify(h.tabs));
-    const barra = await p.evaluate(() => { const f = document.querySelector('#v3app form[data-f="nexa"]').getBoundingClientRect(); return { abajo: innerHeight - f.bottom, alto: f.height }; });
-    C.prueba('la barra de Nexa queda abajo, sin hueco grande', barra.abajo >= 0 && barra.abajo <= 40, JSON.stringify(barra));
+    C.prueba('secciones Explorar · Blog · Video (sin pestañas de entrada)', JSON.stringify(h.tabs) === JSON.stringify(['Explorar', 'Blog', 'Video']), JSON.stringify(h.tabs));
+    const barra = await p.evaluate(() => { const f = document.querySelector('#v3app form[data-f="nexa"]').getBoundingClientRect(), n = document.querySelector('#v3app nav[aria-label="Secciones"]').getBoundingClientRect(); return { abajo: innerHeight - f.bottom, alto: f.height, navDebajo: n.top >= f.bottom - 1 }; });
+    C.prueba('la barra de Nexa queda abajo, sin hueco grande, con las secciones debajo', barra.abajo >= 0 && barra.abajo <= 80 && barra.navDebajo, JSON.stringify(barra));
     C.prueba('sin barra inferior ni cabecera vieja a la vista', !(await visible(p, '#bottom-nav')) && !(await visible(p, '#app-header')));
     C.prueba('sin desborde horizontal', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
     if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-inicio.png') });
