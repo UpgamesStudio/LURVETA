@@ -464,6 +464,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       }
     }
     if (pg.tipo === 'publicar') cuerpo = publicarPagina(pg);
+    if (pg.tipo === 'movimientos') cuerpo = movimientosPagina(pg);
     if (pg.tipo === 'notificaciones') {
       const l = pg.datos, f = pg.filtro || 'todas';
       const ICN = { mensajes: P.chat, social: P.user, publicaciones: P.up, anuncios: P.bell };
@@ -642,6 +643,32 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     }
   }
 
+  // ── Movimientos (página del diseño): /monedas/movimientos + retiros de /economia/historial-pagos ──
+  async function abrirMovimientos(recargar) {
+    if (!yo()) { g('ugPedirSesion')?.('ver tus movimientos'); return; }
+    const prev = S.page && S.page.tipo === 'movimientos' ? S.page : null;
+    S.page = { tipo: 'movimientos', titulo: 'MOVIMIENTOS', datos: recargar && prev ? prev.datos : null, filtro: prev ? prev.filtro : 'todo' };
+    if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'movimientos' });
+    const [mv, rt] = await Promise.all([jget('/monedas/movimientos', 9000), jget('/economia/historial-pagos', 9000)]);
+    if (!S.page || S.page.tipo !== 'movimientos') return;
+    const l = (mv.ok && Array.isArray(mv.d.movimientos) ? mv.d.movimientos : []).map(m => { const x = movimiento(m); return { ...x, fecha: m.fecha, cat: m.recibido ? 'ganancias' : m.tipo === 'compra' || m.tipo === 'mision' ? 'compras' : 'usos' }; });
+    const est = e => { const s2 = String(e || '').toLowerCase(); return s2 === 'pendiente' ? 'En revisión' : s2 === 'rechazado' ? 'Rechazado' : 'Pagado'; };
+    (rt.ok && Array.isArray(rt.d.historial) ? rt.d.historial : []).forEach(r => l.push({ t: 'Retiro de ganancias', d: `${est(r.estado)} · US$${(+r.monto || 0).toFixed(2).replace('.', ',')} · ${fechaCorta(r.fecha)}`, v: `US$${(+r.monto || 0).toFixed(2).replace('.', ',')}`, gan: false, fecha: r.fecha, cat: 'retiros' }));
+    l.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+    S.page.datos = l;
+    if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
+  }
+  function movimientosPagina(pg) {
+    const h1 = `<h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:46px;line-height:.96;letter-spacing:-.02em;animation-delay:.06s">Tu <em style="color:${A}">actividad.</em></h1>`;
+    if (!pg.datos) return h1 + `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;color:#A39C93">Cargando…</p>`;
+    const f = pg.filtro || 'todo', vis = pg.datos.filter(m => f === 'todo' || m.cat === f);
+    const grupos = []; vis.forEach(m => { const x = new Date(m.fecha), g2 = isNaN(x) ? '' : `${MESES[x.getMonth()]}${x.getFullYear() !== new Date().getFullYear() ? ' ' + x.getFullYear() : ''}`; if (!grupos.length || grupos[grupos.length - 1][0] !== g2) grupos.push([g2, []]); grupos[grupos.length - 1][1].push(m); });
+    const lista = l => bloque(`<div style="display:flex;flex-direction:column">${l.map(mv => `<div style="display:flex;align-items:center;gap:14px;min-height:60px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14.5px;font-weight:500">${esc(mv.t)}</span><span style="font-size:12px;color:#8E8880">${esc(mv.d)}</span></span><span style="flex:none;font-size:15px;font-weight:600;color:${mv.gan ? A : '#F4F1EC'}">${esc(mv.v)}</span></div>`).join('')}</div>`);
+    return h1 + pChips('mov-f', [['todo', 'Todo'], ['compras', 'Compras'], ['usos', 'Usos y planes'], ['ganancias', 'Ganancias'], ['retiros', 'Retiros']], f)
+      + (grupos.length ? grupos.map(([g2, ms]) => pSec(g2) + lista(ms)).join('') : `<p class="v3-rise" style="margin:18px 0 0;font-size:14px;line-height:1.5;color:#A39C93">${f === 'todo' ? 'Aún no tienes movimientos.' : 'Nada en este filtro.'}</p>`)
+      + pNota('Se muestran tus últimos movimientos de Lurs y tus retiros.');
+  }
+
   async function abrirFavoritos(recargar) {
     S.page = { tipo: 'favoritos', titulo: 'FAVORITOS', datos: recargar && S.page && S.page.tipo === 'favoritos' ? S.page.datos : null };
     if (recargar) pintar({ sinAnim: true, mantener: true }); else ir('page', { p: 'favoritos' });
@@ -769,7 +796,7 @@ ${cuenta}
     const movs = (E.movs || []).filter(m => { const x = new Date(m.fecha), h = new Date(); return x.getMonth() === h.getMonth() && x.getFullYear() === h.getFullYear(); }).slice(0, 5).map(movimiento);
     const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
     const filas = [
-      { a: 'legado', data: ' data-t="economia" data-sec="actividad"', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
+      { a: 'movimientos', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
       { a: 'legado', data: ' data-t="economia" data-sec="creador" data-anc="#eco-cobro"', label: 'Método de cobro', sub: 'PayPal o Mercado Pago', path: 'M3.5 6.5h17v11h-17zM3.5 10h17' },
       { a: 'legado', data: ' data-t="economia" data-sec="premium"', label: 'Mi Premium', sub: 'Tu plan, renovación y beneficios', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
       { a: 'legado', data: ' data-t="economia" data-sec="creador"', label: 'Rendimiento', sub: 'Lo que ganas por publicación', path: P.chart },
@@ -1124,6 +1151,8 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'notif-vaciar': if (typeof ugnVaciar === 'function') Promise.resolve(ugnVaciar()).then(() => { if (S.page && typeof UGN !== 'undefined') { S.page.datos = UGN.lista; refrescar(); } }); break;
       case 'notif-todas': { (S.page?.datos || []).forEach(n => { n.leida = true; }); refrescar(); if (typeof ugnMarcarTodas === 'function') ugnMarcarTodas(); break; }
       case 'ajustes': ir('settings'); break;
+      case 'movimientos': abrirMovimientos(); break;
+      case 'mov-f': if (S.page) { S.page.filtro = b.dataset.k; refrescar(); } break;
       case 'pronto': toastV3(`${b.dataset.x || 'Esto'} llega pronto a Lurveta`); break;
       case 'favoritos': abrirFavoritos(); break;
       case 'coleccion-ver': window.UGR?.abrir?.(b.dataset.id, () => abrirFavoritos(true)); break;
