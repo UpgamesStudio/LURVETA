@@ -116,7 +116,7 @@ const PIN = 'llave-de-prueba-archivos-1', SECRETO = 'SECRETO-R2-DE-PRUEBA-NO-REA
         assert.equal((await publicar(tA, { archivoId: libreOk._id, category: 'Video' })).s, 400, 'los videos no llevan archivo');
         r = await llamar(tA, 'POST', '/items/precheck', { title: 'Mod alojado', archivoId: libreOk._id, category: 'Mod', ia: false });
         assert.equal(r.s, 200); assert.ok(r.d.hechos.some(h => h.area === 'enlace' && h.tipo === 'ok' && /alojado en Lurveta/.test(h.texto)), 'Nexa reconoce el archivo alojado');
-        assert.ok(!r.d.hechos.some(h => h.area === 'duplicado'), 'las alojadas no son copias entre sí');
+        assert.ok(r.d.hechos.some(h => h.area === 'duplicado' && h.tipo === 'ok'), 'las alojadas no son copias entre sí');
         r = await publicar(tA, { archivoId: libreOk._id });
         assert.equal(r.s, 201, JSON.stringify(r.d));
         const pOk = String(r.d.id);
