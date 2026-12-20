@@ -73,3 +73,12 @@ html.lv3app:not(.v3-legado) body .ugm { display: none !important; }   /* el dise
 @keyframes v3toast { from { opacity: 0; transform: translate(-50%,14px); } }
 @keyframes v3toastC { from { opacity: 0; transform: translate(-50%,14px); } to { opacity: 1; transform: translate(-50%,0); } }
 @media (prefers-reduced-motion: reduce) { #v3app *, #v3app .v3-scr { animation: none !important; transition: none !important; } }
+
+/* Pago de la v3: el formulario de siempre (UGPagos), con la forma del diseño. Solo se ve el método elegido. */
+.v3-pago .ugp-resumen,.v3-pago .ugp-tag,.v3-pago .ugp-card-h,.v3-pago .ugp-brands,.v3-pago .ugp-com,.v3-pago .ugp-or{display:none!important}
+.v3-pago .ugp-card{padding:14px;border-radius:20px;background:rgba(255,255,255,.02);border:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);outline:1.5px dashed rgba(242,166,90,.35);outline-offset:-8px}
+.v3-pago .ugp-safe{margin:10px 2px 0;font-size:12px;line-height:1.45;color:#8E8880}
+.v3-pago .ugp-msg{border-radius:14px}
+.v3-pago[data-m="tarjeta"] .ugp-or + .ugp-msg,.v3-pago[data-m="tarjeta"] [data-ugp="paypal"]{display:none!important}
+.v3-pago[data-m="paypal"] .ugp-card,.v3-pago[data-m="paypal"] .ugp-safe{display:none!important}
+.v3-pago[data-m="paypal"] [data-ugp="paypal"]{padding:14px;border-radius:20px;background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
