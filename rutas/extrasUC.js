@@ -59,7 +59,7 @@ function registrar(app, deps) {
     const publicoCfg = c => ({
         activo: c.activo, precios: c.precios,
         cosmeticos: c.cosmeticos.filter(x => x.activo || x.soloMision).map(({ id, tipo, nombre, emoji, precio, soloMision, req }) => ({ id, tipo, nombre, emoji, precio, soloMision: !!soloMision, ...(req ? { req } : {}) })),
-        misiones: c.activo.misiones ? c.misiones.filter(m => m.activa).map(({ id, titulo, objetivo, uc, insignia }) => ({ id, titulo, objetivo, uc, insignia })) : [],
+        misiones: c.activo.misiones ? c.misiones.filter(X.misionVigente).map(({ id, titulo, objetivo, uc, insignia }) => ({ id, titulo, objetivo, uc, insignia })) : [],
         prioridadHoras: HORAS_PRIORIDAD, fundadorHasta: X.FUNDADOR_HASTA.toISOString(),
         packs: c.activo.cosmeticos && c.activo.packs ? X.PACKS.filter(p => X.precioPack(c, p)) : [],
     });

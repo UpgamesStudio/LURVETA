@@ -307,7 +307,7 @@ function nxEjecutar(a) {
     nexusTrack('category', { categoria: a.valor });
   } else if (a.tipo === 'ir_a') {
     // Las páginas se resuelven aquí (lista fija): el servidor solo dice el destino, nunca una dirección
-    const pagina = { academy: './academy.html', chats: './chats.html', live: './live.html', business: './business.html' }[a.valor];
+    const pagina = { academy: './academy.html', chats: './chats.html', business: './business.html' }[a.valor];
     if (pagina) location.href = pagina + (a.valor === 'academy' && /^[a-z0-9-]{1,60}$/.test(a.curso || '') ? `?c=${a.curso}` : '');
     else if (['main', 'new', 'favs', 'economia', 'profile'].includes(a.valor)) switchTab(a.valor);
   } else if (a.tipo === 'buscar') {

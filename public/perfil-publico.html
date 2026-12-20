@@ -555,16 +555,7 @@ a { text-decoration: none; color: inherit; }
                     c.href = `https://lurveta.com/public/perfil-publico.html?usuario=${encodeURIComponent(user.usuario || usuarioViendo)}`;
                 } catch (_) {}
 
-                // ¿Está en vivo ahora? → aviso que lleva a su directo
-                fetch(`${API_URL}/live/canal/${encodeURIComponent(user.usuario)}`).then(r => r.ok ? r.json() : null).then(d => {
-                    if (!d?.live || document.querySelector('.pp-live-banner')) return;
-                    const a = document.createElement('a');
-                    a.href = `./live.html?u=${encodeURIComponent(user.usuario)}`;
-                    a.className = 'pp-live-banner';
-                    a.innerHTML = '<span class="pp-live-dot"></span><b>EN VIVO</b><span class="pp-live-t"></span><span>Ver ahora ›</span>';
-                    a.querySelector('.pp-live-t').textContent = d.live.titulo || '';
-                    document.getElementById('pp-social')?.after(a);
-                }).catch(() => {});
+                // (los directos se retiraron en dic. 2026: ya no se consulta /live/canal)
 
                 // Estadísticas
                 ppSeguidores = user.seguidores || 0;

@@ -8,7 +8,7 @@
  *  - Descargar abre la descarga directa del servidor; la vista cuenta para el creador
  *  - Nexa: «Nexa está buscando», la respuesta, filtros sugeridos y MEJOR OPCIÓN; error 402 con opciones
  *  - Perfil: menú del diseño, saldo real de Lurs; Economía, Ajustes y Herramientas con el diseño; Recargar y Retirar con el diseño
- *  - Blog y Video con datos de /blogs/descubrir y /live/activos; sin desborde horizontal; sin errores de JavaScript
+ *  - Blog con datos de /blogs/descubrir y Video con los clips del catálogo (sin directos); sin desborde horizontal; sin errores de JavaScript
  * Uso: node test/real/v3app.js   (CAPTURAS=dir guarda capturas)
  */
 'use strict';
@@ -57,7 +57,7 @@ async function abrir(b, web, vp, o = {}) {
     if (p === '/nexus/chat') { visto.chat++; const [st, body] = op.chat(); return json(body, st); }
     if (p.startsWith('/search/query')) return json({ success: true, items: [] });
     if (p === '/blogs/descubrir') return json({ success: true, secciones: { destacadas: [BLOG(1)], recientes: [1, 2, 3, 4].map(BLOG), populares: [], nexus: [], siguiendo: [] } });
-    if (p === '/live/activos') return json({ lives: [{ creador: 'streamer', titulo: 'Directo de prueba', espectadores: 12, sigo: false }] });
+    if (p.startsWith('/live/') && !/^\/live\/(config|diag)$/.test(p)) { visto.live = (visto.live || 0) + 1; return json({ success: false, code: 'LIVES_RETIRADOS' }, 410); }
     if (p === '/monedas/saldo') return json({ success: true, upcoins: { total: 2480 } });
     if (p === '/tienda/catalogo') return json({ success: true, paquetes: [{ id: 'p500', monedas: 250, usd: 5 }, { id: 'p1100', monedas: 550, usd: 11 }, { id: 'p2800', monedas: 1400, usd: 28 }, { id: 'p6000', monedas: 3000, usd: 60 }], planes: [] });
     if (p === '/economia/mi-saldo') return json({ success: true, saldo: 11.6, upcoins: { total: 2480, ganadas: 580, retenidas: 90 }, minRetiroUC: 500, retencion: { dias: 7 }, isVerificado: true, verificadoNivel: 1, emailVerificado: true, metodoCobro: null, juegosElegibles: 2 });
@@ -199,7 +199,8 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     await p.evaluate(() => window.LurvetaV3.ir('blog')); await espera(1800);
     C.prueba('Blog: destacada y Recientes de /blogs/descubrir', await p.evaluate(() => /Guía 1/.test(document.querySelector('#v3app main').textContent) && document.querySelectorAll('#v3app main a[href*="/e/guia-"]').length >= 4));
     await p.evaluate(() => window.LurvetaV3.ir('video')); await espera(1800);
-    C.prueba('Video: el directo en vivo y los clips', await p.evaluate(() => /EN VIVO/.test(document.querySelector('#v3app main').textContent) && /Directo de prueba/.test(document.querySelector('#v3app main').textContent) && !!document.querySelector('#v3app [data-a="clip"]')));
+    C.prueba('Video: destacado y clips de la comunidad, sin directos', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /DESTACADO/.test(t) && !/EN VIVO|Directo de prueba/.test(t) && !!document.querySelector('#v3app [data-a="clip"]') && !!document.querySelector('#v3app [data-a="subir-video"]'); }));
+    C.prueba('Video no pide nada de /live/', !visto.live, `${visto.live || 0} peticiones`);
     C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));
     await ctx.close();
   }

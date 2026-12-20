@@ -45,7 +45,7 @@ function estatico(puerto) {
   const web = await estatico(8765);
   const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP lurveta.test 127.0.0.1'] });
   const LOCAL = S.url, EST = 'http://lurveta.test:8765';
-  const PROD_GET = ['/blogs/descubrir', '/live/activos'];
+  const PROD_GET = ['/blogs/descubrir'];
 
   async function contexto(token, usuario) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO',
@@ -180,6 +180,9 @@ function estatico(puerto) {
   const aj = k => async p => { await ir('settings')(p); await espera(2000); await p.locator(`#v3app [data-a="pf"][data-k="${k}"]`).first().click().catch(() => {}); };
   for (const [n, k, ref] of [['74', 'nombre', 'cambiar-usuario'], ['75', 'email', 'cambiar-correo'], ['76', 'pass', 'cambiar-contrasena'], ['77', 'repair', 'recuperar-publicaciones']])
     await par(`${n}-${ref}`, { ctx: inv, q: 'inicio=page&pagina=' + ref }, { ctx: yo, accion: aj(k), ms: 2000 });
+  // Directos retirados: el antiguo enlace de live.html y el Video con sesión
+  await par('78-live-retirado', { ctx: inv, q: 'inicio=video' }, { ctx: inv, url: LOCAL + '/public/live.html', ms: 1500 });
+  await par('79-video-con-sesion', { ctx: inv, q: 'inicio=video' }, { ctx: yo, accion: ir('video'), ms: 3500 });
   await par('15-resenas', { ctx: inv, q: 'inicio=page&pagina=resenas' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="resenas"]').first().click().catch(() => {}); } });
   await par('14-comentarios', { ctx: inv, q: 'inicio=page&pagina=comentarios' }, { ctx: yo, accion: async p => { await tapPrimera(p); await espera(1500); await p.locator('[data-a="pg"][data-p="comentarios"]').first().click().catch(() => {}); } });
 

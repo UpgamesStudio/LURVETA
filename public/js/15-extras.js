@@ -99,33 +99,7 @@ async function pfLoadHistorialPagos() {
 })();
 
 
-// ── Live: punto rojo en el header si hay alguien transmitiendo ──
-(function ugLiveDot() {
-  const dot = document.getElementById('hdr-live-dot');   // punto del antiguo menú rápido (si existe)
-  const revisar = () => {
-    if (document.hidden) return;
-    const tk = LS.get('token');
-    fetch(`${API_URL}/live/activos`, tk ? { headers: { Authorization: `Bearer ${tk}` } } : {}).then(r => r.ok ? r.json() : null).then(d => {
-      const n = d?.lives?.length || 0;
-      ugPintarVivos(d?.lives || []);
-      if (dot) dot.hidden = !n;
-      dot?.closest('button')?.setAttribute('aria-label', n ? `Transmisiones en vivo · ${n} en vivo ahora` : 'Transmisiones en vivo');
-    }).catch(() => {});
-  };
-  setTimeout(revisar, 2500);
-  setInterval(revisar, 60000);
-})();
-// Franja "En vivo ahora" en Explorar: los que sigues primero, después por puntaje del servidor
-function ugPintarVivos(lives) {
-  const box = document.getElementById('ug-vivos'); if (!box) return;
-  const l = [...lives].sort((a, b) => (b.sigo - a.sigo) || (b.puntaje - a.puntaje)).slice(0, 12);
-  box.hidden = !l.length; if (!l.length) { box.innerHTML = ''; return; }
-  const av = x => /^https:\/\//.test(x.avatar || '') ? `style="background-image:url('${ugEsc(x.avatar)}')"` : '';
-  box.innerHTML = `<div class="ug-vivos-h"><b>En vivo ahora · ${l.length}</b><a href="./live.html">Ver todos →</a></div>
-    <div class="ug-vivos-l">${l.map(x => `<a class="ug-vivo${x.sigo ? ' sigo' : ''}" href="./live.html?u=${encodeURIComponent(x.creador)}">
-      ${x.promocionado ? '<i>🚀</i>' : ''}<span class="av" ${av(x)}>${x.avatar ? '' : ugEsc(String(x.creador).slice(0, 1).toUpperCase())}</span>
-      <b>@${ugEsc(x.creador)}</b><small>${x.sigo ? '💚 Lo sigues · ' : ''}👁 ${pfFmt(x.espectadores || 0)} · ${ugEsc(x.titulo || '')}</small></a>`).join('')}</div>`;
-}
+// Los directos (Lurveta Live) se retiraron en diciembre de 2026: ya no se consulta /live/activos.
 
 
 // ── Economía: tienda de Lurs con tarjeta o PayPal (carga el procesador solo al abrirla) ──

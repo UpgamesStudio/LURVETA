@@ -418,7 +418,7 @@
   let etiquetas = [];
 
   // Anillo de posibilidades
-  const CARTAS = [['mando', 'JUEGOS'], ['app', 'APPS'], ['llave', 'MODS'], ['vivo', 'EN VIVO'], ['video', 'VIDEOS'], ['ia', 'NEXA'], ['moneda', 'LURS'], ['users', 'GRUPOS'], ['trofeo', 'RANKING'], ['chat', 'CHAT'], ['musica', 'MÚSICA'], ['globo', 'COMUNIDAD']];
+  const CARTAS = [['mando', 'JUEGOS'], ['app', 'APPS'], ['llave', 'MODS'], ['video', 'VIDEOS'], ['ia', 'NEXA'], ['moneda', 'LURS'], ['users', 'GRUPOS'], ['trofeo', 'RANKING'], ['chat', 'CHAT'], ['musica', 'MÚSICA'], ['globo', 'COMUNIDAD']];
   const escenaCartas = (t, al) => {
     const d = t - 47.4;
     const ka = en(t, 47.4, 5.2, E.io);

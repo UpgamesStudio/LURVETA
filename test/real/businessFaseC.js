@@ -244,9 +244,8 @@ async function servidor(uri, extra = {}) {
       C.prueba('17 · una respuesta con versión anterior no deshace el modo vigente', r.antes === 'business' && r.despues === 'business', JSON.stringify(r));
     });
 
-    await tramo('15/16 · Blogs y Live siguen la experiencia de otra pestaña', async () => {
+    await tramo('15 · Blogs sigue la experiencia de otra pestaña', async () => {
       const difundir = async pg => pg.evaluate(() => new BroadcastChannel('lurveta-business').postMessage({ prueba: true }));
-      // live.html no define UG_CONFIG y usaría la API de producción: aquí apunta a la local, como en producción a la suya
       let p; ({ p, ctx } = await abrir(tokA, 'ana', '/public/blog.html', { antes: `window.UG_CONFIG = { API_URL: ${JSON.stringify(S.url)} };` }));
       const otra = await ctx.newPage(); await otra.goto(S.url + '/public/business.html', { waitUntil: 'domcontentloaded' });
       await espera(2500);
@@ -258,40 +257,7 @@ async function servidor(uri, extra = {}) {
       await p.waitForSelector('dialog.lv-exp-aviso[open]', { state: 'detached', timeout: 6000 }).catch(() => {});
       C.prueba('15 · volver a Profesional retira el aviso', !(await p.$('dialog.lv-exp-aviso[open]')));
 
-      const live = await ctx.newPage(); live.on('pageerror', e => errores.push(`live: ${e.message}`));
-      await live.goto(S.url + '/public/live.html', { waitUntil: 'domcontentloaded' });
-      await live.waitForSelector('#btn-golive:not([hidden])', { timeout: 10000 }).catch(() => {});
-      C.prueba('Live muestra «Ir en vivo» en Profesional', await live.isVisible('#btn-golive'));
-      await modo(tokA, 'personal'); await difundir(otra);
-      await live.waitForSelector('#btn-golive', { state: 'hidden', timeout: 6000 }).catch(() => {});
-      C.prueba('16 · pasar a Personal en otra pestaña oculta «Ir en vivo»', !(await live.isVisible('#btn-golive')));
-      await live.goto(S.url + '/public/live.html?estudio=1', { waitUntil: 'domcontentloaded' });
-      await live.waitForSelector('text=Activa la cuenta profesional', { timeout: 10000 });
-      let navs = 0; live.on('framenavigated', f => { if (f === live.mainFrame()) navs++; });
-      const pide = []; live.on('response', r => { if (/business\/me$/.test(r.url())) pide.push(r.status()); });
-      await modo(tokA, 'business'); await difundir(otra);
-      // La página se recarga sola: se lee el texto con reintentos mientras navega
-      let cuerpo = '';
-      for (let i = 0; i < 40; i++) { await espera(300); try { cuerpo = await live.evaluate(() => document.readyState !== 'loading' && document.body.innerText); if (cuerpo && !/Activa la cuenta profesional/.test(cuerpo)) break; } catch (_) {} }
-      C.prueba('16 · con el estudio cerrado por Personal, volver a Profesional lo abre (una sola recarga)', !!cuerpo && !/Activa la cuenta profesional/.test(cuerpo) && navs <= 1, JSON.stringify({ cuerpo: String(cuerpo).slice(0, 200), navs, pide }));
-    });
-
-    await tramo('16 · sin bucle si Live no puede leer la cuenta', async () => {
-      await modo(tokA, 'personal');
-      let p; ({ p, ctx } = await abrir(tokA, 'ana', '/public/business.html'));
-      const live = await ctx.newPage();
-      // La API de Live falla; la de la consistencia (origen local) responde. En localhost Live usaría el origen local:
-      // se fija su API a la de producción, bloqueada, antes de que la página la asigne.
-      await live.addInitScript(() => Object.defineProperty(window, 'UG_CONFIG', { value: Object.freeze({ API_URL: 'https://api.lurveta.com' }), writable: false }));
-      await live.route('https://api.lurveta.com/**', r => r.abort());
-      let navs = 0; live.on('framenavigated', f => { if (f === live.mainFrame()) navs++; });
-      await live.goto(S.url + '/public/live.html?estudio=1', { waitUntil: 'domcontentloaded' });
-      await live.waitForSelector('text=Activa la cuenta profesional', { timeout: 10000 });
-      navs = 0;
-      await modo(tokA, 'business');
-      await p.evaluate(() => new BroadcastChannel('lurveta-business').postMessage({ prueba: true }));
-      await espera(4000);
-      C.prueba('16 · si Live no confirma la cuenta, el aviso de otra pestaña no recarga en bucle', navs === 0, `${navs} recargas`);
+      // Live ya no existe (los directos se retiraron en dic. 2026): solo se prueba Blogs.
     });
 
     await tramo('32 · el perfil Personal no carga la galería profesional', async () => {

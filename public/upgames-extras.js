@@ -145,6 +145,7 @@
   // ── Promover mi live: plus en el directorio y en "En vivo ahora" ───────────
   async function promoLive(destino) {
     const caja = destino || document.getElementById('ugx-promo-live'); if (!caja || !tok()) return;
+    caja.innerHTML = ''; return;   // los directos se retiraron (dic. 2026): no hay lives que promover
     const r = await api('/live/promo/mio'); if (!r.ok || !r.d.activo) { caja.innerHTML = ''; return; }
     const d = r.d;
     caja.innerHTML = `<div class="ugx-promo">

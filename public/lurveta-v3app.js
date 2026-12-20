@@ -748,7 +748,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     const uc = D2.upcoins || {}, MIN = +D2.minRetiroUC || 500, gan = Math.floor(+uc.ganadas || 0), ret = Math.floor(+uc.retenidas || 0), usdG = +D2.saldo || gan * 0.02;
     const kpi = (k, v, dsc, dc) => `<div style="padding:16px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:6px"><span style="font-size:11.5px;color:#A39C93">${k}</span><span style="${SERIF};font-size:30px;line-height:.95">${v}</span><span style="font-size:11.5px;color:${dc || '#A39C93'}">${dsc}</span></div>`;
     const act = (D2.juegosElegibles || 0) > 0 || D2.ingresosLive === true || D2.puedeRetirar === true;
-    const chk = [[`Mínimo ${lurs(MIN)} Lurs ganados`, gan >= MIN], ['Verificación nivel 1 o más', !!(D2.isVerificado && D2.verificadoNivel >= 1)], ['Ingresos por ventas, apoyos o directos', act], ['Método de cobro configurado', !!D2.metodoCobro && !D2.esperaCobroHasta], ['Correo verificado', !!D2.emailVerificado]];
+    const chk = [[`Mínimo ${lurs(MIN)} Lurs ganados`, gan >= MIN], ['Verificación nivel 1 o más', !!(D2.isVerificado && D2.verificadoNivel >= 1)], ['Ingresos por ventas o apoyos', act], ['Método de cobro configurado', !!D2.metodoCobro && !D2.esperaCobroHasta], ['Correo verificado', !!D2.emailVerificado]];
     const dias = D2.retencion?.dias || 7;
     return h1
       + bloque(`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${kpi('Retirables', `${lurs(gan)} Lurs`, `≈ ${usdTxt(usdG)}`, A)}${kpi('En retención', `${lurs(ret)} Lurs`, `Pasan solos en ${dias} días`)}</div>`)
@@ -819,12 +819,12 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     S.page = { tipo: 'perfil', titulo: u === yo() ? 'MI PERFIL' : 'PERFIL', u, datos: null, tab: 'pub' };
     ir('page', { p: 'perfil' });
     const e = encodeURIComponent(u);
-    const [pf, it, cl, vivo, sg] = await Promise.all([jget(`/usuarios/perfil-publico/${e}`, 9000), jget(`/items/user/${e}`, 9000), jget(`/colecciones/usuario/${e}`, 9000), jget(`/live/canal/${e}`, 6000),
+    const [pf, it, cl, sg] = await Promise.all([jget(`/usuarios/perfil-publico/${e}`, 9000), jget(`/items/user/${e}`, 9000), jget(`/colecciones/usuario/${e}`, 9000),
       yo() && u !== yo() ? jget(`/usuarios/verifica-seguimiento/${encodeURIComponent(yo())}/${e}`, 6000) : Promise.resolve({ ok: false, d: {} })]);
     if (!S.page || S.page.tipo !== 'perfil' || S.page.u !== u) return;
     const lista = Array.isArray(it.d) ? it.d : (it.d.items || it.d.juegos || []);
     const mios = u === yo();
-    S.page.datos = pf.ok && pf.d.usuario ? { usr: pf.d.usuario, items: lista.filter(x => mios || x.status === 'aprobado'), cols: Array.isArray(cl.d) ? cl.d : (cl.d.colecciones || []), vivo: !!(vivo.ok && vivo.d && vivo.d.live), sigo: !!sg.d.estaSiguiendo } : { error: true };
+    S.page.datos = pf.ok && pf.d.usuario ? { usr: pf.d.usuario, items: lista.filter(x => mios || x.status === 'aprobado'), cols: Array.isArray(cl.d) ? cl.d : (cl.d.colecciones || []), sigo: !!sg.d.estaSiguiendo } : { error: true };
     if (S.screen === 'page') pintar({ sinAnim: true, mantener: true });
   }
   function perfilPagina(pg) {
@@ -843,7 +843,6 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       : (lista.length ? pTarjetas(lista.slice(0, 20)) : vacio(pg.tab === 'vid' ? 'Sin videos todavía.' : 'Sin publicaciones todavía.'));
     return profBloque({ cover: U2.banner ? img(U2.banner, 'c_fill,g_auto,w_900,h_340,q_auto,f_auto') : '', avatar: U2.avatar ? img(U2.avatar, 'c_fill,g_face,w_200,h_200,q_auto,f_auto') : '', ini: iniciales(U2.usuario), name: U2.usuario, handle, bio: U2.bio || '',
         st: [[nfmt(U2.publicaciones || pubs.length), 'Publicaciones'], [nfmt(U2.seguidores || 0), 'Seguidores'], [nfmt(U2.siguiendo || 0), 'Siguiendo'], [nfmt(dls), 'Descargas']] })
-      + (!mios && D2.vivo ? bloque(`<a href="./live.html?u=${encodeURIComponent(U2.usuario)}" style="display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(242,166,90,.06);box-shadow:inset 0 0 0 1px rgba(242,166,90,.25);color:#E8E2D9;text-decoration:none;font-size:13.5px">🔴 ${esc(U2.usuario)} está en vivo ahora</a>`) : '')
       + (mios ? botonesPub('Editar perfil', 'editar-perfil', 'Compartir perfil', 'perfil-compartir') : botonesPub(D2.sigo ? 'Siguiendo' : 'Seguir', 'perfil-seguir', 'Mensaje', 'perfil-mensaje'))
       + pChips('perfil-tab', tabs, pg.tab) + cuerpoTab
       + (mios ? pFilas([{ a: 'seguidores', label: 'Seguidores', sub: `${nfmt(U2.seguidores || 0)} personas`, path: P.people }, { a: 'chats', label: 'Mensajes', sub: 'Tus conversaciones', path: P.chat }]) : '');
@@ -1266,7 +1265,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const sub = p2 => [p2.academy ? 'Incluye Academy' : 'sin Academy', p2.gb ? `${p2.gb} GB` : '', p2.monedasRegalo ? `+${lurs(p2.monedasRegalo)} Lurs pagando con dinero` : ''].filter(Boolean).join(' · ');
       return h + pasos3(0, L3)
         + opcionesGrid(D2.planes.map(p2 => ({ k: p2.id, t: esc(p2.nombre), s: sub(p2), p: precioPlan(p2), tag: p2.dias === 30 && !p2.avanzado ? 'RECOMENDADO' : '' })), f.plan, 'pl-sel')
-        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', '10 al día', D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta'], ['Insignia en directos', '—', '⭐']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
+        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', '10 al día', D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
         + pNota('Pagar con Lurs no da regalo. Tienes 5 días hábiles para retractarte si no lo usaste.')
         + botonesPub('Continuar al pago', 'pl-pagar');
     }
@@ -1641,7 +1640,6 @@ ${titSec('Movimientos', MESES[new Date().getMonth()])}
       { a: 'mi-perfil', label: 'Mis publicaciones', sub: 'Tu página pública con todo lo que subiste', path: P.grid },
       { a: 'pronto', data: ' data-x="Nexa Studio"', label: 'Nexa Studio', sub: 'Revisa enlace, portada y texto antes de enviar', path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF', badge: 'PRÓXIMAMENTE' },
       { a: 'href', data: ' data-u="./blog.html"', label: 'Mi blog', sub: 'Editor por bloques, temas y estadísticas', path: P.doc },
-      { a: 'href', data: ' data-u="./live.html?estudio=1"', label: 'Lurveta Live', sub: 'Directos con chat, regalos y Super Chats', path: P.live },
       { a: 'href', data: ' data-u="/academy/"', label: 'Lurveta Academy', sub: 'Curso Python Professional', path: P.cap },
       { a: 'eco2', data: ' data-k="rendimiento"', label: 'Analíticas', sub: 'Vistas, descargas, apoyos y ganancias', path: P.chart },
       { a: 'pronto', data: ' data-x="La guía de categorías"', label: 'Guía de categorías', sub: 'Qué va en cada tipo de publicación', path: P.doc, badge: 'PRÓXIMAMENTE' },
@@ -1812,39 +1810,28 @@ ${recientes.length ? `${titSec('Recientes')}<div style="margin-top:14px;display:
 
   // ── 12 · Video ──────────────────────────────────────────────────────────────
   function video() {
-    const vivo = (S.vivos || [])[0];
-    const clips = items().filter(i => i.category === 'Video').slice(0, 12);
+    const clips = items().filter(i => i.category === 'Video').slice(0, 13);
+    const top = clips[0], resto = clips.slice(1);
     const filas = [
       { a: 'subir-video', label: 'Subir un video', sub: 'Hasta 100 MB · revisión antes de publicar', path: P.up },
-      { a: 'href', data: ' data-u="./live.html"', label: 'Lurveta Live', sub: 'Todos los directos de la comunidad', path: P.live },
-      { a: 'href', data: ' data-u="./live.html?estudio=1"', label: 'Mi estudio', sub: 'Configura y empieza tu directo', path: P.tools },
+      ...(yo() ? [{ a: 'mi-perfil', label: 'Mis videos', sub: 'Los que subiste, en tu perfil', path: P.play }] : []),
     ];
-    const heroVivo = vivo ? `<a class="v3-press v3-rise" href="./live.html?u=${encodeURIComponent(vivo.creador)}" style="position:relative;display:block;width:100%;height:240px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s">
-${/^https:\/\//.test(vivo.portada || vivo.miniatura || '') ? `<img src="${esc(vivo.portada || vivo.miniatura)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%">` : ''}
+    const hero = top ? `<button class="v3-press v3-rise" data-a="clip" data-id="${esc(top._id)}" aria-label="Ver ${esc(top.title)}" style="${BTN};position:relative;display:block;width:100%;height:240px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 30px 60px -30px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07)">
+<img src="${esc(img(top.image, 'c_fill,g_auto,w_900,h_520,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%">
 <span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.2) 0%,rgba(7,7,10,.92) 100%)"></span>
-<span style="position:absolute;left:18px;top:18px;display:flex;gap:6px"><span style="display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#E5484D;color:#FFF;font-size:9px;font-weight:700;letter-spacing:.1em"><span class="v3-dot" style="width:6px;height:6px;border-radius:50%;background:#FFF"></span>EN VIVO</span><span style="padding:5px 9px;border-radius:999px;background:rgba(7,7,10,.7);font-size:10px;font-weight:600">${nfmt(vivo.espectadores || 0)} mirando</span></span>
-<span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px"><span style="${SERIF};font-size:32px;line-height:.98">${esc(vivo.titulo || 'En directo')}</span><span style="font-size:12px;color:#B8B1A8">@${esc(vivo.creador)}</span></span>
-</a>` : `<a class="v3-press v3-rise" href="./live.html" style="position:relative;display:block;width:100%;height:240px;margin-top:22px;padding:0;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.14s">
-${clips[0] ? `<img src="${esc(img(clips[0].image, 'c_fill,g_auto,w_900,h_520,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%">` : ''}
-<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.2) 0%,rgba(7,7,10,.92) 100%)"></span>
-<span style="position:absolute;left:18px;top:18px;display:flex;gap:6px"><span style="padding:5px 9px;border-radius:999px;background:rgba(7,7,10,.7);font-size:10px;font-weight:600">LURVETA LIVE</span></span>
-<span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px"><span style="${SERIF};font-size:32px;line-height:.98">Nadie está en vivo ahora.</span><span style="font-size:12px;color:#B8B1A8">Mira la cartelera de Lurveta Live o empieza el tuyo.</span></span></a>`;
+<span style="position:absolute;left:18px;top:18px;display:flex;gap:6px"><span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">DESTACADO</span></span>
+<span style="position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(7,7,10,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#F4F1EC"></path></svg></span>
+<span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px"><span style="${SERIF};font-size:32px;line-height:.98;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(top.title)}</span><span style="font-size:12px;color:#B8B1A8">@${esc(top.usuario)} · ${nfmt((top.vistas || 0) + (top.descargasEfectivas || 0))} vistas</span></span>
+</button>` : `<div class="v3-rise" style="margin-top:22px;padding:34px 22px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px"><span style="${SERIF};font-size:30px;line-height:1">Aún no hay videos.</span><span style="font-size:14px;color:#A39C93">Sube el primero: tutoriales, gameplays o reseñas.</span></div>`;
     return `<div style="position:relative;padding:0 24px 48px">
 ${header()}
 <div style="margin-top:4px">${tabs('video')}</div>
 <h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Video</h1>
-<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Directos y clips de la comunidad, en Lurveta Live.</p>
-${heroVivo}
-<p class="v3-rise" style="margin:12px 2px 0;font-size:12.5px;line-height:1.5;color:#A39C93">Regalos y Super Chats con chat en tiempo real: el 90 % es para el creador.</p>
-${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${clips.map((c, i) => `<button class="v3-press v3-rise" data-a="clip" data-id="${esc(c._id)}" aria-label="Ver ${esc(c.title)}" style="${BTN};position:relative;width:100%;height:270px;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${(0.12 + i * 0.07).toFixed(2)}s"><img src="${esc(img(c.image, 'c_fill,g_auto,w_420,h_560,q_auto,f_auto'))}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 40%,rgba(7,7,10,.95) 100%)"></span><span style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(7,7,10,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#F4F1EC"></path></svg></span><span style="position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</span><span style="font-size:11.5px;color:#B8B1A8">@${esc(c.usuario)} · ${nfmt((c.vistas || 0) + (c.descargasEfectivas || 0))} vistas</span></span></button>`).join('')}</div>` : ''}
-<a class="v3-press v3-rise" href="./live.html?estudio=1" style="margin-top:22px;width:100%;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:transparent;color:#F4F1EC;font-size:15px;font-weight:500;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Hacer un directo</a>
+<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Tutoriales, gameplays y reseñas de la comunidad.</p>
+${hero}
+${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${resto.map((c, i) => `<button class="v3-press v3-rise" data-a="clip" data-id="${esc(c._id)}" aria-label="Ver ${esc(c.title)}" style="${BTN};position:relative;width:100%;height:270px;padding:0;border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${(0.12 + i * 0.07).toFixed(2)}s"><img src="${esc(img(c.image, 'c_fill,g_auto,w_420,h_560,q_auto,f_auto'))}" alt="" loading="lazy" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 40%,rgba(7,7,10,.95) 100%)"></span><span style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(7,7,10,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#F4F1EC"></path></svg></span><span style="position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</span><span style="font-size:11.5px;color:#B8B1A8">@${esc(c.usuario)} · ${nfmt((c.vistas || 0) + (c.descargasEfectivas || 0))} vistas</span></span></button>`).join('')}</div>` : ''}
 <nav class="v3-rise" aria-label="Más de Video" style="margin-top:14px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
 </div>`;
-  }
-  async function cargarVivos() {
-    const r = await jget('/live/activos', 8000);
-    S.vivos = r.ok && Array.isArray(r.d.lives) ? [...r.d.lives].sort((a, b) => (b.sigo - a.sigo) || (b.espectadores - a.espectadores)) : [];
-    if (S.screen === 'video') pintar({ sinAnim: true, mantener: true });
   }
 
   // ── Motor de pantallas ──────────────────────────────────────────────────────
@@ -1899,7 +1886,6 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     if (screen === 'business') { if (!yo()) { g('ugPedirSesion')?.('usar Lurveta Business'); return; } cargarBiz(); }
     if (screen === 'economy') { if (!yo()) { g('ugPedirSesion')?.('ver tu economía'); return; } cargarEco(); }
     if (screen === 'blog') cargarBlog();
-    if (screen === 'video' && S.vivos === null) cargarVivos();
     const cambiar = () => { S.screen = screen; saliendo = false; pintar({ sinAnim: o.sinAnim }); if (screen === 'home' && o.foco) setTimeout(() => d.getElementById('nx-home')?.focus(), 60); };
     const actual = marco.querySelector('main.v3-scr');
     if (quieto() || !actual || o.sinAnim || antes === screen) { cambiar(); return; }
@@ -2127,6 +2113,9 @@ ${clips.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     try { history.replaceState({ ...(history.state || {}), v3: 'home' }, '', location.pathname + location.search + location.hash); } catch (_) {}
     pintar();
     if (tabIni && tabIni !== 'main') { S.legado = true; html.classList.add('v3-legado'); raiz.querySelector('#v3-volver').hidden = false; }
+    // Enlace directo a una pantalla del diseño (p. ej. ?v3=video desde la portada o el antiguo live.html)
+    const pIni = q.get('v3');
+    if (pIni && ['video', 'explore'].includes(pIni) && !S.legado) ir(pIni);
     const sid = q.get('id');
     if (sid && /^[a-f\d]{24}$/i.test(sid)) {
       const abrirId = async () => {
