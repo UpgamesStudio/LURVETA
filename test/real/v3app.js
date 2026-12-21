@@ -121,7 +121,8 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     const l2 = await largo();
     await p.evaluate(() => window.LurvetaV3.ir('economy')); await espera(700);
     C.prueba('Planes sin sesión pide la sesión sin dejar una entrada muerta', await largo() === l2 && await pantalla(p) === 'explore', `${l2} → ${await largo()}`);
-    await p.evaluate(() => { document.querySelectorAll('.ug-sesion-sheet, #ug-sesion').forEach(n => n.remove()); });
+    C.prueba('Planes sin sesión muestra la hoja para entrar o crear cuenta', await p.locator('#ug-login-sheet').isVisible());
+    await p.locator('#ug-login-sheet [data-cerrar]').click(); await espera(300);   // «Ahora no», como lo haría la persona
     await p.locator('#v3-catalogo [data-a="abrir"]').first().tap(); await espera(1400);
     C.prueba('la portada lleva debajo la imagen de la tarjeta mientras carga la grande', await p.evaluate(() => document.querySelectorAll('#v3app main.v3-scr > div:first-child img').length === 2));
     C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));
