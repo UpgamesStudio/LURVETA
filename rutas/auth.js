@@ -59,6 +59,7 @@ app.post('/auth/register', [
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "Datos inválidos", details: errors.array() });
 
         const { usuario, email, password } = req.body;
+        if (typeof usuario !== 'string' || typeof email !== 'string' || typeof password !== 'string') return res.status(400).json({ success: false, error: "Datos inválidos" });
         const errNombre = errorNombreUsuario(usuario);
         if (errNombre) return res.status(400).json({ success: false, error: errNombre, campo: 'usuario' });
         const registrationIP = req.ip;
