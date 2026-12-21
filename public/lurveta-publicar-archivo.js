@@ -12,7 +12,8 @@
   const PARALELO = 3, INTENTOS = 5, LOTE_URLS = 6, VIGILAR_MS = 4000, VIGILAR_MAX = 45;
   const COMPRIMIDO = /\.(zip|rar|7z|tar|gz|tgz|bz2|xz)$/i;
   const $ = id => document.getElementById(id);
-  let modo = 'externo', t = null, gen = 0, vigia = null;
+  // Solo alojamiento: ya no hay «Enlace externo»; modo queda fijo en 'lurveta' (la API se mantiene por compatibilidad)
+  let modo = 'lurveta', t = null, gen = 0, vigia = null;
 
   function tamano(b) {
     if (b < 1e3) return `${b} B`;
@@ -67,7 +68,7 @@
   function enviados() { let s = 0; for (const n of t.hechas) s += t.tam(n); for (const v of t.curso.values()) s += v; return Math.min(s, t.bytes); }
 
   function elegirModo(m) {
-    modo = m === 'lurveta' ? 'lurveta' : 'externo';
+    modo = 'lurveta';
     document.querySelectorAll('.v3-aloj [role="radio"]').forEach(b => {
       const on = b.dataset.aloj === modo;
       b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
@@ -128,16 +129,18 @@
       const L = LB();
       let ws = L && L.estado() && L.estado().workspace;
       if (!ws && L) { await L.releer(); ws = L.estado() && L.estado().workspace; }
+      // Sin espacio propio (o en pausa): se crea o se reactiva solo, con su cuota gratis. No cambia a la experiencia Business.
+      if ((!ws || ws.estado === 'desactivado') && L) { await llamar('/business/me/almacenamiento', { method: 'POST', body: {} }); await L.releer(); ws = L.estado() && L.estado().workspace; }
       if (mi !== gen) return;
-      if (!ws || !ws.id) throw Object.assign(new Error('Para alojar archivos en Lurveta necesitas tu cuenta profesional activa. También puedes usar un enlace externo.'), { fin: true });
+      if (!ws || !ws.id) throw Object.assign(new Error('No se pudo preparar tu espacio de archivos. Recarga la página e inténtalo de nuevo.'), { fin: true });
       t.base = `/business/ws/${encodeURIComponent(ws.id)}/archivos`;
       const info = await llamar(t.base);
       if (mi !== gen) return;
       const al = info.almacenamiento || {};
-      if (!al.subidas) throw Object.assign(new Error(al.motivo || 'El alojamiento de archivos en Lurveta aún no está activo. Puedes publicar con un enlace externo.'), { fin: true });
+      if (!al.subidas) throw Object.assign(new Error(al.motivo || 'La subida de archivos no está disponible en este momento. Inténtalo de nuevo en unos minutos.'), { fin: true });
       if (al.maxArchivoBytes && archivo.size > al.maxArchivoBytes) throw Object.assign(new Error(`El archivo supera el máximo por archivo (${tamano(al.maxArchivoBytes)}).`), { fin: true });
       if (al.limiteBytes && (al.usadoBytes || 0) + archivo.size > al.limiteBytes)
-        throw Object.assign(new Error(`No queda espacio suficiente: usas ${tamano(al.usadoBytes || 0)} de ${tamano(al.limiteBytes)}. Libera espacio en el panel Business o usa un enlace externo.`), { fin: true });
+        throw Object.assign(new Error(`No queda espacio suficiente: usas ${tamano(al.usadoBytes || 0)} de ${tamano(al.limiteBytes)}. Libera espacio en tus archivos o amplía tu plan.`), { fin: true });
       const d = await llamar(t.base, { method: 'POST', body: { nombre: archivo.name, bytes: archivo.size, tipo: archivo.type || '', idem: idem() } });
       if (mi !== gen) { llamar(`${t.base}/${d.archivo.id}/cancelar`, { method: 'POST' }).catch(() => {}); return; }
       const a = d.archivo;
@@ -205,7 +208,7 @@
     gen++; t = null;
   }
 
-  function reiniciar() { detener(); const i = $('pf-arc-input'); if (i) i.value = ''; elegirModo('externo'); pintar(); }
+  function reiniciar() { detener(); const i = $('pf-arc-input'); if (i) i.value = ''; elegirModo('lurveta'); pintar(); }
 
   window.UGArchivoPub = {
     modo: () => modo,
@@ -215,7 +218,7 @@
     /** Qué falta para seguir con el archivo alojado (texto para el aviso), o '' si está listo */
     mensaje() {
       if (modo !== 'lurveta') return '';
-      if (!t) return '📦 Elige el archivo para subirlo a Lurveta, o cambia a «Enlace externo»';
+      if (!t) return '📦 Elige el archivo para subirlo a Lurveta';
       if (t.estado === 'error') return '⚠️ ' + (t.error || 'La subida falló. Elige el archivo de nuevo.');
       if (!['analisis', 'listo'].includes(t.estado)) return '⏳ Espera a que termine la subida del archivo';
       return '';
@@ -242,7 +245,7 @@
       subir(f);
     });
     $('pf-arc-quitar')?.addEventListener('click', () => { detener(); if (input) input.value = ''; pintar(); });
-    elegirModo('externo');
+    elegirModo('lurveta');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

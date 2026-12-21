@@ -56,7 +56,7 @@ const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;)
       const t = await texto(p);
       C.prueba('la pestaña «Archivos» está junto a Proyectos y es la activa', await p.locator('#lvp-sub button[aria-current="page"]').innerText() === 'Archivos');
       C.prueba('muestra la cuota real del plan base: 0 B de 2 GB', /0 B de 2 GB/.test(t), t.slice(0, 200));
-      C.prueba('explica que aún no está activo y que el enlace externo sigue funcionando', /aún no está activo/.test(t) && /enlace externo/.test(t));
+      C.prueba('explica que la subida no está disponible en este momento', /no está disponible en este momento/.test(t), t.slice(0, 300));
       C.prueba('no ofrece formulario de subida', await p.locator('#lvp-main input[type=file]').count() === 0);
       C.prueba('el motor de subida solo se descarga al abrir la vista', await p.evaluate(() => !!window.LurvetaArchivos && [...document.scripts].filter(s => /lurveta-archivos/.test(s.src)).length === 1));
       await p.locator('#lvp-tabs button[data-sec=plan]').click(); await hasta(p, () => /Consumo/.test(document.querySelector('#lvp-main').innerText));

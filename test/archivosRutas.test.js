@@ -44,7 +44,7 @@ const PIN = 'llave-de-prueba-archivos-1', SECRETO = 'SECRETO-R2-DE-PRUEBA-NO-REA
         let r = await llamar(tA, 'GET', arc);
         assert.equal(r.s, 200); assert.match(r.cc, /no-store/);
         assert.deepEqual([r.d.archivos, r.d.almacenamiento.limiteBytes, r.d.almacenamiento.usadoBytes, r.d.almacenamiento.subidas], [[], 2e9, 0, false]);
-        assert.match(r.d.almacenamiento.motivo, /enlace externo/);
+        assert.match(r.d.almacenamiento.motivo, /no está disponible/);
         assert.match(r.d.almacenamiento.analisis, /analiza automáticamente el antivirus ClamAV.*Ningún antivirus garantiza/);
         r = await llamar(tA, 'POST', arc, { nombre: 'juego.zip', bytes: 1000 });
         assert.deepEqual([r.s, r.d.code], [503, 'ALMACENAMIENTO_NO_DISPONIBLE']);
@@ -56,7 +56,7 @@ const PIN = 'llave-de-prueba-archivos-1', SECRETO = 'SECRETO-R2-DE-PRUEBA-NO-REA
         assert.equal((await llamar(tB, 'GET', arc)).s, 404);
         console.log('  ✓ sesión obligatoria; cuota visible; subidas apagadas por defecto (503 con motivo, sin reservar); espacio ajeno 404');
 
-        // Entrega: publicación con archivo aprobado → URL firmada de R2; en cuarentena o sin archivo → enlace externo
+        // Entrega: publicación con archivo aprobado → URL firmada de R2; en cuarentena o sin archivo → nada (solo alojamiento)
         const pub = extra => ({ usuario: 'ana', title: 'Juego', link: 'https://externo.test/juego.zip', status: 'aprobado', category: 'Juegos', createdAt: new Date(), ...extra });
         const [jAloj, jCuar, jExt] = Object.values((await J.insertMany([pub(), pub(), pub()])).insertedIds);
         const duenoA = (await U.findOne({ usuario: 'ana' }))._id;
@@ -72,14 +72,14 @@ const PIN = 'llave-de-prueba-archivos-1', SECRETO = 'SECRETO-R2-DE-PRUEBA-NO-REA
         assert.equal(u.searchParams.get('X-Amz-Expires'), '300');
         assert.match(u.searchParams.get('response-content-disposition'), /^attachment; filename="Mi juego v1\.zip"/);
         assert.ok(!r.loc.includes(SECRETO) && !r.loc.includes('production'), 'ni el secreto ni el bucket real');
-        assert.equal((await ir(jCuar)).loc, 'https://externo.test/juego.zip', 'un archivo en cuarentena no se entrega');
-        assert.equal((await ir(jExt)).loc, 'https://externo.test/juego.zip');
+        assert.deepEqual([(await ir(jCuar)).s, (await ir(jCuar)).loc], [404, ''], 'un archivo en cuarentena no se entrega (ni su enlace externo antiguo)');
+        assert.deepEqual([(await ir(jExt)).s, (await ir(jExt)).loc], [404, ''], 'solo alojamiento: un enlace externo antiguo ya no se entrega');
         // Ruta antigua en caché: mismo destino y sin caché (lleva una URL firmada)
         r = await llamar(null, 'POST', '/economia/validar-descarga', { juegoId: String(jAloj) });
         assert.ok(r.d.link.includes(aprobado.claveFinal)); assert.match(r.cc, /no-store/);
         const cuenta = async id => (await J.findOne({ _id: new ObjectId(String(id)) })).descargasEfectivas || 0;
         assert.ok(await cuenta(jAloj) >= 1, 'la descarga alojada también cuenta como apertura');
-        console.log('  ✓ /descargas/:id entrega el archivo aprobado con URL firmada de minutos; cuarentena y sin archivo → enlace externo');
+        console.log('  ✓ /descargas/:id entrega el archivo aprobado con URL firmada de minutos; cuarentena y enlaces externos antiguos → 404');
 
         // Panel admin: moderación aprueba/rechaza; ver el estado no expone claves; sin motivo no se rechaza
         assert.equal((await llamar(tA, 'GET', '/admin/business/archivos')).s, 401, 'una sesión de usuario no entra al panel admin');
@@ -109,7 +109,9 @@ const PIN = 'llave-de-prueba-archivos-1', SECRETO = 'SECRETO-R2-DE-PRUEBA-NO-REA
         await F.insertMany([libreOk, libreAv, deB]);
         const publicar = (t, extra) => llamar(t, 'POST', '/items/add', { title: 'Mod alojado', description: 'Prueba', link: '', category: 'Mod', ...extra });
         r = await publicar(tA, {});
-        assert.equal(r.s, 400, 'sin enlace ni archivo no se publica'); assert.match(r.d.error, /enlace de descarga o sube el archivo/);
+        assert.equal(r.s, 400, 'sin archivo no se publica'); assert.match(r.d.error, /Sube el archivo a Lurveta/); assert.equal(r.d.code, 'SOLO_ALOJADO');
+        r = await publicar(tA, { link: 'https://www.mediafire.com/file/abc/mod.zip' });
+        assert.deepEqual([r.s, r.d.code], [400, 'SOLO_ALOJADO'], 'solo alojamiento: un enlace externo ya no se acepta');
         assert.equal((await publicar(tA, { link: 'lurveta:alojado' })).s, 400, 'el marcador no se acepta como enlace');
         assert.equal((await publicar(tB, { archivoId: libreOk._id })).d.code, 'ARCHIVO', 'un archivo de otro espacio no existe para ti');
         assert.equal((await publicar(tA, { archivoId: 'arc_nope' })).d.code, 'ARCHIVO');
@@ -141,10 +143,33 @@ const PIN = 'llave-de-prueba-archivos-1', SECRETO = 'SECRETO-R2-DE-PRUEBA-NO-REA
         j = await J.findOne({ _id: new ObjectId(pOk) });
         assert.deepEqual([j.title, j.link, j.linkStatus], ['Mod alojado v2', 'lurveta:alojado', 'online']);
         assert.equal((await llamar(tA, 'PUT', `/items/${jExt}`, { link: 'lurveta:alojado' })).s, 400);
+        r = await llamar(tA, 'PUT', `/items/${pOk}`, { link: 'https://mega.nz/file/x' });
+        assert.deepEqual([r.s, r.d.code], [400, 'SOLO_ALOJADO'], 'una publicación alojada no pasa a un enlace externo');
+        assert.equal((await J.findOne({ _id: new ObjectId(pOk) })).link, 'lurveta:alojado');
         // El antivirus rechaza el de la segunda: la publicación queda caída (no hay nada que descargar)
         r = await adm('POST', `/admin/business/archivos/${libreAv._id}/rechazar`, { motivo: 'Prueba de rechazo' });
         assert.equal(r.s, 200, JSON.stringify(r.d));
         assert.equal((await J.findOne({ _id: new ObjectId(pAv) })).linkStatus, 'caido');
+        // Espacio de archivos para quien nunca activó Business: se crea solo, sin cambiar su experiencia
+        await U.insertOne({ usuario: 'cata', email: 'cata@ejemplo.test', ...base });
+        const tC = await entrar('cata');
+        assert.equal((await llamar(tC, 'GET', '/business/me')).d.workspace, null);
+        r = await llamar(tC, 'POST', '/business/me/almacenamiento', {});
+        assert.equal(r.s, 200, JSON.stringify(r.d)); assert.ok(r.d.workspace?.id, 'crea el espacio');
+        assert.notEqual(r.d.modo, 'business', 'no cambia a la experiencia Business');
+        const arcC = `/business/ws/${r.d.workspace.id}/archivos`;
+        r = await llamar(tC, 'GET', arcC);
+        assert.deepEqual([r.s, r.d.almacenamiento.limiteBytes], [200, 2e9], 'con la cuota gratis de 2 GB');
+        assert.equal((await llamar(tC, 'POST', '/business/me/almacenamiento', {})).s, 200, 'repetirlo es idempotente');
+        assert.equal(await db.collection('business_workspaces').countDocuments({ duenoId: (await U.findOne({ usuario: 'cata' }))._id }), 1);
+        // Borrar la publicación borra su archivo: deja de entregarse en el acto (el objeto lo termina de borrar el mantenimiento)
+        r = await llamar(tA, 'DELETE', `/items/${pOk}`);
+        assert.equal(r.s, 200, JSON.stringify(r.d));
+        f = await F.findOne({ _id: libreOk._id });
+        assert.ok(['eliminando', 'eliminado'].includes(f.estado) && !f.vigente, `el archivo se borra con la publicación (${f.estado})`);
+        assert.equal((await ir(pOk)).s, 404);
+        console.log('  ✓ eliminar la publicación elimina su archivo alojado');
+        console.log('  ✓ el espacio de archivos se crea solo (2 GB gratis) sin cambiar a la experiencia Business');
         console.log('  ✓ publicar con archivo alojado: sin enlace externo, solo archivos propios y sin publicar, descarga directa al aprobarse, en revisión mientras se analiza, caída si se rechaza');
         assert.ok(!log.includes(SECRETO), 'el secreto no aparece en el registro del servidor');
         assert.match(log, /\[archivos\] R2 configurado \(staging\) · subidas apagadas · descargas activas · antivirus apagado/);

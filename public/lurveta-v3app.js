@@ -588,7 +588,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   function pubImgs() { return ['pf-addImage', 'pf-addImage2', 'pf-addImage3', 'pf-addImage4'].map(id => ($o(id)?.value || '').trim()); }
   function pubArchivo() {
     const caja = $o('pf-arc');
-    return { modo: window.UGArchivoPub ? window.UGArchivoPub.modo() : 'externo', hay: !!(caja && !caja.hidden), estado: caja?.dataset.estado || '', nombre: $o('pf-arc-nombre')?.textContent || '', tam: $o('pf-arc-tam')?.textContent || '', texto: $o('pf-arc-estado')?.textContent || '', pct: parseFloat($o('pf-arc-relleno')?.style.width) || 0, id: window.UGArchivoPub?.archivoId?.() || null };
+    return { modo: 'lurveta', hay: !!(caja && !caja.hidden), estado: caja?.dataset.estado || '', nombre: $o('pf-arc-nombre')?.textContent || '', tam: $o('pf-arc-tam')?.textContent || '', texto: $o('pf-arc-estado')?.textContent || '', pct: parseFloat($o('pf-arc-relleno')?.style.width) || 0, id: window.UGArchivoPub?.archivoId?.() || null };
   }
   function publicarPagina(pg) {
     const P2 = S.pub || {}, v = P2.v || {}, paso = P2.paso || 0;
@@ -606,9 +606,9 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
         + botonesPub('Siguiente', 'pub-sig', 'Atrás', 'pub-atras');
     }
     if (paso === 2) {
-      const ar = pubArchivo(), lur = ar.modo === 'lurveta', extras = [...($o('pf-extra-fields')?.querySelectorAll('[data-key]') || [])];
-      return h1('Agrega', 'el enlace.') + lead('Donde está el archivo. Si no lo alojas en Lurveta, solo mostramos tu enlace.') + pubPasos(2)
-        + bloque(`<div style="display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:10px">${opcion(lur, 'pub-aloj', 'lurveta', 'Alojar en Lurveta', 'Descarga directa, analizada con antivirus · usa tu espacio')}${opcion(!lur, 'pub-aloj', 'externo', 'Enlace externo', 'MediaFire, MEGA, Drive, Dropbox o GitHub')}</div>`)
+      // Solo alojamiento: el archivo se sube a Lurveta (2 GB gratis por cuenta) y el antivirus lo analiza; ya no hay enlace externo
+      const ar = pubArchivo(), lur = true, extras = [...($o('pf-extra-fields')?.querySelectorAll('[data-key]') || [])];
+      return h1('Sube', 'el archivo.') + lead('Lurveta lo aloja y el antivirus lo analiza antes de que alguien lo descargue. Cada cuenta tiene 2 GB gratis.') + pubPasos(2)
         + (lur ? bloque(`<div id="v3-pub-arc" style="display:flex;flex-direction:column;gap:12px">${ar.hay ? `<div style="padding:16px;border-radius:18px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:10px"><span style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><b style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ar.nombre)}</b><span style="flex:none;color:#A39C93">${esc(ar.tam)}</span></span><span style="height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden"><span data-v3arc="barra" style="display:block;height:100%;width:${ar.pct}%;border-radius:3px;background:${ar.estado === 'error' ? '#F09A86' : A};transition:width .4s ease"></span></span><span data-v3arc="texto" style="font-size:12.5px;line-height:1.45;color:${ar.estado === 'error' ? '#F09A86' : '#A39C93'}">${esc(ar.texto)}</span><button type="button" data-a="pub-arc-quitar" style="${BTN};align-self:flex-start;background:none;padding:0;color:#E8E2D9;font-size:13px;text-decoration:underline;text-underline-offset:4px">${['preparando', 'subiendo', 'cerrando'].includes(ar.estado) ? 'Cancelar' : 'Quitar'}</button></div>` : ''}${!ar.hay || ar.estado === 'error' ? slotPub(9, ar.estado === 'error' ? 'Elegir otro archivo' : 'Elegir archivo', 'Se sube a tu espacio y el antivirus lo analiza') : ''}<span style="font-size:12px;line-height:1.45;color:#8E8880">Si es un comprimido, súbelo sin contraseña: el antivirus rechaza lo que no puede abrir. Ningún antivirus garantiza que un archivo sea seguro.</span></div>`)
           : bloque(campo('pub-l', 'Enlace de descarga', 'https://www.mediafire.com/…', v['pub-l'] || '', false, 'Sin acortadores ni enlaces directos a .exe')))
         + (extras.length ? pSec('Detalles (opcional)') + bloque(`<div style="display:flex;flex-direction:column;gap:14px">${extras.map(x => { const k = x.dataset.key, lab = x.closest('.pf-form-group')?.querySelector('label')?.textContent || k, val = v['pub-x-' + k] !== undefined ? v['pub-x-' + k] : x.value; if (x.tagName === 'SELECT') return `<div style="display:flex;flex-direction:column;gap:7px"><label for="pub-x-${esc(k)}" style="font-size:12.5px;font-weight:500;color:#C9C2B8">${esc(lab)}</label><select id="pub-x-${esc(k)}" data-pub="pub-x-${esc(k)}" style="height:52px;padding:0 14px;border:0;outline:0;border-radius:16px;background:#111015;color:#F4F1EC;font:inherit;font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">${[...x.options].map(o => `<option value="${esc(o.value)}"${o.value === val ? ' selected' : ''}>${esc(o.textContent)}</option>`).join('')}</select></div>`; return campo('pub-x-' + k, esc(lab), x.getAttribute('placeholder') || '', val, x.tagName === 'TEXTAREA'); }).join('')}</div>`) : '')
@@ -678,7 +678,6 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
         pubLeer();
         if (P2.paso === 1 && !(P2.v['pub-t'] || '').trim()) { toastV3('Escribe el nombre de tu publicación'); break; }
         if (P2.paso === 1 && !pubImgs()[0]) { toastV3('La portada es obligatoria'); break; }
-        if (P2.paso === 2 && pubArchivo().modo !== 'lurveta' && !(P2.v['pub-l'] || '').trim()) { toastV3('Pega el enlace de descarga'); break; }
         if (P2.paso === 2 && pubArchivo().modo === 'lurveta' && window.UGArchivoPub?.mensaje?.()) { toastV3(window.UGArchivoPub.mensaje()); break; }
         pubPaso(P2.paso + 1); break;
       case 'pub-atras': pubPaso(P2.paso - 1); break;
