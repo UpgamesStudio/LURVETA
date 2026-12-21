@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nexa · pregunta como hablas</title>
+<!--
+  Video de Nexa, la IA de Lurveta (sin sonido). Idea: una constelación. Cada pregunta, dicha como habla la gente,
+  viaja como un pulso de luz hasta la estrella de Nexa y de ahí al lugar correcto de Lurveta.
+  No se inventan respuestas: se muestra lo que Nexa hace de verdad, entender la intención y llevarte a donde toca.
+  Lienzo 2D + tipografía. Todo se calcula en render(t). 1920×1080.
+  Vista previa (servido desde la raíz del repo): video.html?play  ·  video.html?t=12.5
+-->
+<style>
+@font-face{font-family:"Instrument Serif";src:url(../celular/fuentes/InstrumentSerif-Regular.woff2)}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(../celular/fuentes/InstrumentSerif-Italic.woff2)}
+@font-face{font-family:"Inter Tight";font-weight:100 900;src:url(../celular/fuentes/InterTight.woff2)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#e{position:absolute;inset:0;background:#08070F;color:#F4F1EC;font-family:"Inter Tight",sans-serif;overflow:hidden}
+canvas{position:absolute;inset:0}
+.c{position:absolute;left:0;width:1920px;text-align:center}
+.serif{font-family:"Instrument Serif",serif;letter-spacing:-.012em}
+.serif em{color:#A99CFF}
+.k{font-size:18px;font-weight:600;letter-spacing:.42em;color:#A99CFF}
+#barra{position:absolute;left:530px;top:906px;width:860px;height:84px;border-radius:42px;background:rgba(255,255,255,.045);border:1px solid rgba(169,156,255,.28);display:flex;align-items:center;padding:0 12px 0 34px;font-size:30px}
+#barra i{font-style:normal;color:#A99CFF;margin-right:18px;font-size:24px}
+#barra span{flex:1;white-space:nowrap}
+#barra b{width:60px;height:60px;border-radius:50%;background:#A99CFF;color:#08070F;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600}
+.cur{display:inline-block;width:3px;height:34px;background:#A99CFF;vertical-align:-6px;margin-left:3px}
+#cap{position:absolute;width:520px;font-size:50px;line-height:1.06}
+</style>
+</head>
+<body>
+<div id="e">
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <div class="c" id="a1" style="top:650px"><div class="serif" style="font-size:150px;line-height:1">Pregunta <em>como hablas.</em></div></div>
+  <div class="c" id="a2" style="top:640px"><div class="k">✦ NEXA</div><div class="serif" style="font-size:150px;line-height:1;margin-top:26px">La IA de <em>Lurveta.</em></div></div>
+  <div class="serif" id="cap"></div>
+  <div id="barra"><i>✦</i><span id="q"></span><b>↑</b></div>
+  <div class="c" id="a3" style="top:612px"><div class="serif" style="font-size:66px;line-height:1.08">Entiende lo que quieres decir,<br><em>no solo lo que escribes.</em></div>
+    <div id="a3b" style="font-size:25px;color:#8E8AA0;margin-top:30px">En toda la app, y como tu tutor en Academy.</div></div>
+  <div class="c" id="a4" style="top:610px"><div class="serif" style="font-size:170px;line-height:1">Pregúntale a <em>Nexa.</em></div>
+    <div id="a4b" style="margin-top:44px;font-size:26px;color:#8E8AA0"><span style="color:#F4F1EC;font-weight:600;letter-spacing:.06em">lurveta.com</span> &nbsp;·&nbsp; crea tu cuenta gratis</div></div>
+</div>
+<script>
+'use strict';
+/* ───────── Guion ───────── */
+const CX = 960, CY = 430;
+// Los lugares de Lurveta a los que Nexa sabe llevarte (las intenciones reales de modulos/nexus/intencion.js)
+const NODOS = { catalogo: ['Catálogo', 330, 290], academy: ['Academy', 1590, 290], economia: ['Tus Lurs', 250, 560], publicar: ['Publicar', 1670, 560],
+  premium: ['Premium', 560, 120], soporte: ['Soporte', 1360, 120], tecnica: ['Programación', 470, 770], general: ['Cultura general', 1450, 770] };
+// Preguntas tal como las escribe la gente (salen de las pruebas de intención del repo) → a dónde van y qué hace Nexa
+const LARGAS = [
+  ['recomiéndame mods', 'catalogo', 'Busca en <em>el catálogo.</em>'],
+  ['¿hay cursos de javascript?', 'academy', 'Te lleva a <em>los cursos.</em>'],
+  ['¿cómo retiro mis Lurs?', 'economia', 'Te explica <em>tu dinero.</em>'],
+  ['¿cómo publico una aplicación?', 'publicar', 'Te guía <em>para publicar.</em>'],
+];
+const CORTAS = [['¿qué incluye Premium?', 'premium'], ['me hackearon la cuenta', 'soporte'], ['¿puedes ayudarme a programar?', 'tecnica'], ['¿cuál es la capital de Francia?', 'general']];
+const T = { nexa: 5, red: 9.6, largas: 10.6, paso: 4.1, cortas: 27.2, pasoCorto: 1.05, frase: 31.8, cierre: 38 }, DURACION = 44.5;
+const VIAJES = [...LARGAS.map(([q, n, cap], i) => ({ q, n, cap, t: T.largas + i * T.paso, escribe: 1.25, sube: 1.7 })),
+  ...CORTAS.map(([q, n], i) => ({ q, n, t: T.cortas + i * T.pasoCorto, escribe: .42, sube: .5 }))];
+
+/* ───────── utilidades ───────── */
+const $ = id => document.getElementById(id), x = $('c').getContext('2d');
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const eio = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
+const eo = v => 1 - Math.pow(1 - v, 3);
+const mix = (a, b, k) => a + (b - a) * k;
+const azar = (() => { let s = 5; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const CIELO = Array.from({ length: 150 }, () => [azar() * 1920, azar() * 1080, .4 + azar() * 1.1, azar() * 6.28]);
+function sube(el, k, sale = 0, dy = 30) { const a = eo(k), o = a * (1 - eio(sale)); el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${((1 - a) * dy).toFixed(1)}px)`; }
+function estrella(cx, cy, r, trazo = 1) {   // el destello de cuatro puntas de Nexa; `trazo` < 1 lo dibuja a medias
+  const p = new Path2D(), k = r * .16;
+  p.moveTo(cx, cy - r); p.quadraticCurveTo(cx + k, cy - k, cx + r, cy); p.quadraticCurveTo(cx + k, cy + k, cx, cy + r);
+  p.quadraticCurveTo(cx - k, cy + k, cx - r, cy); p.quadraticCurveTo(cx - k, cy - k, cx, cy - r); p.closePath();
+  return p;
+}
+const curva = (n, u) => {   // punto u∈[0,1] del camino estrella → nodo (arco suave)
+  const [, nx, ny] = NODOS[n], mx = (CX + nx) / 2, my = (CY + ny) / 2 - 70, v = 1 - u;
+  return [v * v * CX + 2 * v * u * mx + u * u * nx, v * v * CY + 2 * v * u * my + u * u * ny];
+};
+
+function render(t) {
+  x.clearRect(0, 0, 1920, 1080);
+  const red = eio(pr(t, T.red, T.red + 1.2)) * (1 - eio(pr(t, T.cierre, T.cierre + 1))), cierre = eio(pr(t, T.cierre, T.cierre + 1.4));
+  // cielo y resplandor
+  const g = x.createRadialGradient(CX, CY, 0, CX, CY, 900); g.addColorStop(0, 'rgba(120,100,240,.20)'); g.addColorStop(1, 'rgba(120,100,240,0)'); x.fillStyle = g; x.fillRect(0, 0, 1920, 1080);
+  for (const [sx, sy, r, f] of CIELO) { x.globalAlpha = .1 + .22 * (.5 + .5 * Math.sin(t * .6 + f)); x.fillStyle = '#cfc8ff'; x.beginPath(); x.arc(sx, sy, r, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+
+  // caminos y nodos
+  let destello = 0;
+  x.lineCap = 'round';
+  for (const [id, [nombre, nx, ny]] of Object.entries(NODOS)) {
+    const v = VIAJES.find(w => w.n === id), llega = v.t + v.sube + (v.cap ? 1.3 : .55), sale = v.t + v.sube + (v.cap ? .5 : .12);
+    const u = eio(pr(t, sale, llega)), on = eo(pr(t, llega - .05, llega + .5));
+    destello = Math.max(destello, Math.sin(Math.PI * pr(t, sale - .25, sale + .35)));
+    if (u > 0) {   // el camino queda encendido después de recorrerlo
+      x.beginPath(); for (let k = 0; k <= 40; k++) { const [px, py] = curva(id, u * k / 40); k ? x.lineTo(px, py) : x.moveTo(px, py); }
+      x.strokeStyle = `rgba(169,156,255,${.42 * red})`; x.lineWidth = 1.6; x.stroke();
+      if (u < 1) { const [px, py] = curva(id, u); x.shadowColor = '#A99CFF'; x.shadowBlur = 30; x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py, 6, 0, 7); x.fill(); x.shadowBlur = 0; }
+    }
+    x.globalAlpha = red;
+    if (on > 0) { x.shadowColor = '#A99CFF'; x.shadowBlur = 34 * on; x.fillStyle = `rgba(169,156,255,${on})`; x.beginPath(); x.arc(nx, ny, 9 + 5 * Math.sin(Math.PI * pr(t, llega, llega + .5)), 0, 7); x.fill(); x.shadowBlur = 0; }
+    x.strokeStyle = `rgba(169,156,255,${mix(.3, .9, on)})`; x.lineWidth = 1.5; x.beginPath(); x.arc(nx, ny, 17, 0, 7); x.stroke();
+    x.font = '600 19px "Inter Tight"'; x.textAlign = 'center'; x.letterSpacing = '4px'; x.fillStyle = `rgba(244,241,236,${mix(.3, .95, on)})`; x.fillText(nombre.toUpperCase(), nx + 2, ny + 54);
+    x.globalAlpha = 1;
+  }
+  // el pulso que sube de la barra a la estrella
+  for (const v of VIAJES) { const u = pr(t, v.t + v.sube - .5, v.t + v.sube + (v.cap ? .5 : .12)); if (u > 0 && u < 1) { const py = mix(900, CY + 60, eio(u));
+    x.strokeStyle = `rgba(169,156,255,${.5 * Math.sin(Math.PI * u)})`; x.lineWidth = 1.6; x.beginPath(); x.moveTo(CX, py + 90 * (1 - u)); x.lineTo(CX, py); x.stroke();
+    x.shadowColor = '#A99CFF'; x.shadowBlur = 30; x.fillStyle = '#fff'; x.beginPath(); x.arc(CX, py, 6, 0, 7); x.fill(); x.shadowBlur = 0; } }
+
+  // la estrella de Nexa: se dibuja, respira, y destella cuando entiende
+  const R = mix(mix(150, 62, eio(pr(t, T.red - .2, T.red + 1.1))), 150, cierre), cy = mix(mix(360, CY, eio(pr(t, T.red - .2, T.red + 1.1))), 360, cierre);
+  const r = R * (1 + .035 * Math.sin(t * 1.4) + .22 * destello), p = estrella(CX, cy, r), nace = eio(pr(t, .5, 2.6));
+  const h = x.createRadialGradient(CX, cy, 0, CX, cy, r * 3.2); h.addColorStop(0, `rgba(150,130,255,${(.28 + .4 * destello) * nace})`); h.addColorStop(1, 'rgba(150,130,255,0)'); x.fillStyle = h; x.fillRect(CX - r * 4, cy - r * 4, r * 8, r * 8);
+  x.setLineDash([R * 8 * nace, R * 8]); x.strokeStyle = '#CFC8FF'; x.lineWidth = 2; x.stroke(p); x.setLineDash([]);
+  const f = x.createLinearGradient(CX - r, cy - r, CX + r, cy + r); f.addColorStop(0, '#E4DEFF'); f.addColorStop(1, '#7E6CF0');
+  x.globalAlpha = eio(pr(t, 2.2, 3.4)); x.shadowColor = '#A99CFF'; x.shadowBlur = 50 + 70 * destello; x.fillStyle = f; x.fill(p); x.shadowBlur = 0; x.globalAlpha = 1;
+
+  // textos
+  sube($('a1').firstElementChild, pr(t, 2, 3.2), pr(t, T.nexa - .7, T.nexa - .2));
+  [...$('a2').children].forEach((el, i) => sube(el, pr(t, T.nexa + .1 + i * .2, T.nexa + 1.1 + i * .2), pr(t, T.red - .7, T.red - .2)));
+  // la barra: la pregunta se escribe, se envía y sube
+  const v = VIAJES.findLast(w => t >= w.t), b = $('barra'); sube(b, pr(t, T.red + .3, T.red + 1.2), pr(t, T.frase - .9, T.frase - .4), 40);
+  if (v) { const n = Math.floor(cl((t - v.t - .15) / v.escribe, 0, 1) * v.q.length), ido = pr(t, v.t + v.sube - .5, v.t + v.sube - .2);
+    $('q').innerHTML = `<span style="opacity:${(1 - ido).toFixed(2)}">${v.q.slice(0, n)}</span>` + (ido < 1 ? '<span class="cur"></span>' : ''); } else $('q').innerHTML = '<span style="color:#6f6a86">¿Qué estás buscando?</span>';
+  // lo que Nexa hace con esa pregunta, junto al lugar al que la llevó
+  const cap = $('cap'), w = VIAJES.findLast(w => w.cap && t >= w.t + w.sube + 1.2);
+  if (w) { const [, nx, ny] = NODOS[w.n], izq = nx < CX, a = w.t + w.sube + 1.35; cap.innerHTML = w.cap; cap.style.left = (izq ? nx - 60 : nx - 460) + 'px'; cap.style.top = (ny + 84) + 'px'; cap.style.textAlign = izq ? 'left' : 'right';
+    sube(cap, pr(t, a, a + .7), pr(t, w.t + T.paso - .2, w.t + T.paso + .3), 18); } else cap.style.opacity = 0;
+  sube($('a3').firstElementChild, pr(t, T.frase, T.frase + 1.1), pr(t, T.cierre - .8, T.cierre - .3)); sube($('a3b'), pr(t, T.frase + 1.7, T.frase + 2.6), pr(t, T.cierre - .8, T.cierre - .3), 14);
+  sube($('a4').firstElementChild, pr(t, T.cierre + 1.1, T.cierre + 2.2)); sube($('a4b'), pr(t, T.cierre + 2.2, T.cierre + 3.1), 0, 14);
+  $('e').style.opacity = (pr(t, 0, .6) * (1 - pr(t, DURACION - 1.2, DURACION - .1))).toFixed(3);
+}
+
+window.DURACION = DURACION;
+window.listo = (async () => {
+  await Promise.all(['400 40px "Instrument Serif"', 'italic 400 40px "Instrument Serif"', '600 40px "Inter Tight"', '400 40px "Inter Tight"'].map(f => document.fonts.load(f)));
+  window.render = render;
+  const q = new URLSearchParams(location.search);
+  if (q.has('play')) { const t0 = performance.now(); (function f() { render(((performance.now() - t0) / 1000) % DURACION); requestAnimationFrame(f); })(); } else render(+q.get('t') || 0);
+})();
+</script>
+</body>
+</html>
