@@ -195,6 +195,7 @@ body.v3l .lv-mode-fallback { top:calc(26px + env(safe-area-inset-top,0px))!impor
   .v3l-hero-txt { left:max(48px,calc((100vw - 1100px)/2)); bottom:72px; }
   .v3l-figura { left:auto; right:max(48px,calc((100vw - 1100px)/2)); top:80px; width:380px; }
   .v3l-hero-arte { height:100%; }
+  .v3l-hero-arte::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,rgba(7,7,10,.9) 0%,rgba(7,7,10,.75) 30%,rgba(7,7,10,0) 58%); }   /* el texto propio del video no se cruza con el título */
   .v3l-lead { max-width:440px; font-size:17px; }
   .v3l-acciones { flex-direction:row; }
   .v3l-acciones .v3l-btn { min-width:240px; }
