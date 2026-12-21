@@ -9,8 +9,13 @@
   let visible = true;
   v.muted = true; v.defaultMuted = true;
   v.addEventListener('playing', () => arte.classList.add('v3l-en-video'), { once: true });
-  v.addEventListener('error', () => arte.classList.remove('v3l-en-video'), true);
+  v.addEventListener('error', () => { arte.classList.remove('v3l-en-video'); if (/\.webm$/.test(v.src)) { v.src = v.src.replace(/\.webm$/, '.mp4'); intentar(); } });
   const intentar = () => { if (visible && !document.hidden) { const r = v.play(); if (r && r.catch) r.catch(() => {}); } else v.pause(); };
+  // Celular: versión vertical que sigue al teléfono de cada escena; escritorio: la panorámica. AV1 si se puede, si no MP4.
+  const base = v.dataset[matchMedia('(max-width: 899px)').matches ? 'movil' : 'escritorio'];
+  if (!base) return;
+  const av1 = v.canPlayType('video/webm; codecs="av01.0.04M.08"');
+  v.src = base + (av1 === 'probably' || av1 === 'maybe' ? '.webm' : '.mp4');
   v.preload = 'auto';
   intentar();
   document.addEventListener('visibilitychange', intentar);

@@ -31,6 +31,7 @@ const PRECACHE_URLS = [
     '/public/lurveta-portada.css?v=4',
     '/public/lurveta-portada.js?v=20261221v4',
     '/public/portada/v3/hero-poster.webp',
+    '/public/portada/v3/hero-poster-movil.webp',
     '/public/lurveta-v3.css?v=2',
     '/public/lurveta-v3.js?v=3',
     '/public/lurveta-v3app.css?v=6',
