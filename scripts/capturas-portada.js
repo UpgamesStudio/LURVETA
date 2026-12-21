@@ -15,7 +15,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       const p = await ctx.newPage(); const errores = []; p.on('pageerror', e => errores.push(e.message));
       const medios = []; p.on('response', r => { if (/hero\.(webm|mp4)|poster/.test(r.url())) medios.push(`${r.status()} ${r.url().split('/').pop()} ${r.headers()['content-length'] || ''}`); });
       await p.goto(web.url + '/', { waitUntil: 'domcontentloaded' });
-      const tiempos = disp === 'celular' ? [800, 4000, 9000, 15000, 24000] : [800, 9000, 24000];
+      const tiempos = disp === 'celular' ? [800, 3000, 8000, 14000, 20000] : [800, 9000, 24000];
       let t0 = 0;
       for (const t of tiempos) { await espera(t - t0); t0 = t; await p.screenshot({ path: path.join(OUT, `${nombre}-${disp}-${String(t / 1000).padStart(4, '0')}s.jpg`), type: 'jpeg', quality: 72 }); }
       const est = await p.evaluate(() => { const v = document.querySelector('.v3l-video'); return v ? { t: v.currentTime, pausado: v.paused, fuente: v.currentSrc.split('/').pop(), clase: v.closest('.v3l-hero-arte').className } : null; });
