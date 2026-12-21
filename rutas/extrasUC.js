@@ -319,14 +319,18 @@ function registrar(app, deps) {
             }
             // Corrección de las devoluciones hechas antes de este cambio (todo volvió como comprado): la parte de regalo
             // vuelve a ser de regalo y la parte ganada vuelve a ganados. Una vez por compra (marca correccionClase en el movimiento).
-            let corregidas = 0;
+            let corregidas = 0; const revisadas = new Set();
             for (;;) {
-                const hechas = await LiveTx.find({ tipo: 'compra', metodo: 'upcoins', planId: /^(cosmetico|pack):/, estado: 'revertida', motivoReversion: MOTIVO_ESTILO,
-                    correccionClase: { $ne: true }, $or: [{ 'pagoUc.promo': { $gt: 0 } }, { 'pagoUc.ganadas': { $gt: 0 } }] }).select('_id usuario monedas pagoUc').limit(200).lean();
+                // «revisadas» evita repetir un movimiento en esta pasada aunque la marca no quedara guardada
+                const hechas = (await LiveTx.find({ tipo: 'compra', metodo: 'upcoins', planId: /^(cosmetico|pack):/, estado: 'revertida', motivoReversion: MOTIVO_ESTILO,
+                    correccionClase: { $ne: true }, $or: [{ 'pagoUc.promo': { $gt: 0 } }, { 'pagoUc.ganadas': { $gt: 0 } }] }).select('_id usuario monedas pagoUc').limit(200).lean())
+                    .filter(t => !revisadas.has(String(t._id)));
                 if (!hechas.length) break;
                 for (const tx of hechas) {
-                    const tomada = await LiveTx.findOneAndUpdate({ _id: tx._id, correccionClase: { $ne: true } }, { $set: { correccionClase: true } }).lean();
-                    if (!tomada) continue;
+                    revisadas.add(String(tx._id));
+                    const tomada = await LiveTx.findOneAndUpdate({ _id: tx._id, correccionClase: { $ne: true } }, { $set: { correccionClase: true } }, { returnDocument: 'after' }).lean();
+                    // Solo se corrige si la marca quedó guardada: sin ella, la próxima pasada la volvería a aplicar
+                    if (!tomada || tomada.correccionClase !== true) { if (tomada) logger.warn('[extras] estilo: la marca de corrección no se guardó; no se corrige'); continue; }
                     const n = Math.max(0, Math.floor(+tx.monedas || 0)), promo = Math.max(0, Math.min(n, Math.floor(+tx.pagoUc.promo || 0)));
                     const ganadas = Math.max(0, Math.min(n - promo, +tx.pagoUc.ganadas || 0));
                     // ganados: salen de «monedas» (lo que haya) y vuelven a saldo; regalo: se marca dentro de «monedas»

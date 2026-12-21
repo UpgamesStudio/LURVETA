@@ -71,6 +71,7 @@ const TxSchema = new mongoose.Schema({
     reversionPendiente: { type: Boolean, default: false },
     incidencia:   { type: String },                                 // pago aprobado que no se pudo entregar (requiere reembolso): LiveTx.find({ incidencia: { $exists: true } })
     motivoReversion: { type: String, default: '' },
+    correccionClase: { type: Boolean },                            // devolución del estilo ya devuelta a su clase (regalo/ganados): una sola vez
     sancionarReversion: { type: Boolean, default: false },
     planId:       { type: String, default: '' },                   // Premium (pase7…), ia:… o impulso:…
     bonoMonedas:  { type: Number, default: 0 },                    // monedas de regalo incluidas (pases y bono del pase)
