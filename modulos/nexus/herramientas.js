@@ -17,8 +17,30 @@
 const Derechos = require('../derechos');
 const mongoose = require('mongoose');
 const { conocimiento, TEMAS, CATEGORIAS, h23 } = require('./conocimiento');
-const PESTANAS = { inicio: 'main', favoritos: 'favs', economia: 'economia', perfil: 'profile', blogs: 'new' };
-const PAGINAS = ['academy', 'chats', 'live', 'business'];   // páginas propias de Lurveta: el cliente conoce su dirección; el servidor nunca manda una URL
+const PESTANAS = { inicio: 'main', favoritos: 'favs', economia: 'economia', planes: 'economia', perfil: 'profile', blogs: 'new' };
+// Destinos propios de Lurveta: el cliente sabe adónde lleva cada uno; el servidor nunca manda una URL. (Live se retiró.)
+const PAGINAS = ['academy', 'chats', 'business', 'herramientas', 'publicar', 'ajustes', 'ayuda', 'notificaciones', 'mensajes-nexa'];
+
+// Nexa solo enlaza a Lurveta: todo lo alojado está en Lurveta y una dirección externa en una descripción o en una
+// respuesta puede ser un engaño (descargas que saltan el antivirus, phishing). Se quitan [texto](url), http(s)://…,
+// www.… y dominio.tld/ruta que no sean de lurveta.com. `marca` marca el hueco en los datos que lee el modelo.
+const DE_LURVETA = h => /^(?:[a-z0-9-]+\.)*lurveta\.com$/i.test(String(h || ''));
+function sinEnlaces(t, marca = '') {
+    // Se repite hasta que no cambie nada: quitar un enlace no puede dejar otro armado con los trozos de alrededor
+    let a = String(t == null ? '' : t), b;
+    for (let i = 0; i < 4 && a !== (b = sinEnlacesUnaVez(a, marca)); i++) a = b;
+    return a;
+}
+function sinEnlacesUnaVez(t, marca) {
+    return t
+        .replace(/\[([^\]\n]{1,200})\]\(\s*([^)\s]+)\s*\)/g, (m, txt, u) => { try { return DE_LURVETA(new URL(/^https?:/i.test(u) ? u : 'https://' + u).hostname) ? m : txt; } catch (_) { return txt; } })
+        .replace(/\b(?:https?:\/\/|www\.)[^\s<>()\[\]"'«»]+/gi, conPunto(u => { try { return DE_LURVETA(new URL(/^www\./i.test(u) ? 'https://' + u : u).hostname) ? u : marca; } catch (_) { return marca; } }))
+        .replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|nz|gg|me|co|xyz|ru|app|dev|to|link|site|info|biz|ly|gl|cc|tk|ml|ga|cf|online|store|shop|top|click|lol|fun|page|cloud|download)\/[^\s<>()\[\]"'«»]*/gi, conPunto(u => DE_LURVETA(u.split('/')[0]) ? u : marca))
+        .replace(/[ \t]{2,}/g, ' ');
+}
+const dato = t => sinEnlaces(t, '[enlace quitado]');
+// La puntuación del final («…en https://x.com/a.») no es parte de la dirección: se conserva
+const conPunto = f => u => { const p = (u.match(/[.,;:!?…]+$/) || [''])[0]; return f(p ? u.slice(0, -p.length) : u) + p; };
 const esSlug = s => /^[a-z0-9-]{1,60}$/.test(String(s || ''));
 const VISIBLE = { status: 'aprobado', linkStatus: { $in: ['online', 'revision'] } };
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
@@ -29,11 +51,11 @@ const escRegex = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function lite(j) {
     if (!j) return null;
     return {
-        id: String(j._id), titulo: corta(j.serie?.base && j.serieInfo ? j.serie.base : j.title, 120),
+        id: String(j._id), titulo: corta(dato(j.serie?.base && j.serieInfo ? j.serie.base : j.title), 120),
         categoria: j.category || 'General', autor: j.usuario,
         descargas: j.serieInfo?.descargas ?? j.descargasEfectivas ?? 0, likes: j.likesCount || 0,
         imagen: /^https:\/\//i.test(j.image || '') ? j.image : '',
-        resumen: corta(j.description, 160), tags: (j.tags || []).slice(0, 6),
+        resumen: corta(dato(j.description), 160), tags: (j.tags || []).slice(0, 6).map(t => corta(dato(t), 30)),
         partes: j.serieInfo?.partes || (j.serie?.total || null),
         fecha: j.createdAt ? new Date(j.createdAt).toISOString().slice(0, 10) : null,
     };
@@ -58,7 +80,7 @@ const DEFINICIONES = [
     { type: 'function', function: { name: 'mostrar_contenido', description: 'Muestra al usuario tarjetas tocables de los contenidos que recomiendas (ids obtenidos de otras herramientas). Llámala cuando recomiendes o menciones contenidos concretos.', parameters: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, maxItems: 6 } }, required: ['ids'] } } },
     { type: 'function', function: { name: 'proponer_accion', description: 'Propone un botón de acción en la app: filtrar el inicio por categoría, ir a una pestaña, o buscar un texto en el inicio.', parameters: { type: 'object', properties: {
         tipo: { type: 'string', enum: ['filtrar_categoria', 'ir_a', 'buscar'] },
-        valor: { type: 'string', description: 'Categoría (Juego, Mod…), destino de ir_a (inicio, favoritos, economia, perfil, blogs, academy, chats, live, business) o texto a buscar' },
+        valor: { type: 'string', description: 'Categoría, destino de ir_a (inicio, favoritos, planes, perfil, blogs, academy, chats, business, herramientas, publicar, ajustes, ayuda, notificaciones) o texto a buscar' },
         curso: { type: 'string', description: 'Solo con ir_a academy: slug del curso que devolvió academy_cursos' },
         etiqueta: { type: 'string', description: 'Texto corto del botón' } }, required: ['tipo', 'valor'] } } },
 ];
@@ -90,8 +112,8 @@ function crear(deps, ctx) {
             const l = ver([j])[0];
             let partes = null;
             if (j.serie?.clave) partes = (await Juego.find({ 'serie.clave': j.serie.clave, ...VISIBLE }).sort({ 'serie.parte': 1 }).select('title serie.parte descargasEfectivas').lean())
-                .map(p => ({ id: String(p._id), parte: p.serie?.parte, titulo: p.title }));
-            return { ...l, descripcion: corta(j.description, 700), partes_serie: partes };
+                .map(p => ({ id: String(p._id), parte: p.serie?.parte, titulo: corta(dato(p.title), 120) }));
+            return { ...l, descripcion: corta(dato(j.description), 700), partes_serie: partes };
         },
         async tendencias({ tipo = 'popular', categoria, limite = 6 }) {
             limite = Math.min(Math.max(+limite || 6, 1), 10);
@@ -133,7 +155,7 @@ function crear(deps, ctx) {
             if ((u.saldo || 0) < min) falta.push(`llegar a ${Math.round(min / 0.02)} Lurs ganados (faltan ${Math.ceil((min - (u.saldo || 0)) / 0.02)} Lurs)`);
             if (!u.isVerificado || (u.verificadoNivel || 0) < 1) falta.push('estar verificado (nivel 1)');
             if (!u.emailVerificado) falta.push('verificar tu email');
-            if (!u.paypalEmail && !u.cobro?.tipo) falta.push('configurar tu método de cobro en Economía (PayPal o Mercado Pago)');
+            if (!u.paypalEmail && !u.cobro?.tipo) falta.push('configurar tu método de cobro en Planes (PayPal o Mercado Pago)');
             const espera = u.cobro?.esperaHasta && new Date(u.cobro.esperaHasta) > new Date() ? new Date(u.cobro.esperaHasta) : null;
             if (espera) falta.push(`esperar hasta el ${espera.toISOString().slice(0, 10)}: cambiaste tu método de cobro hace poco`);
             const pendienteUsd = mongoose.connection.readyState === 1 ? await require('../publicidad').pendienteDe(ctx.usuario).catch(() => 0) : 0;
@@ -169,7 +191,7 @@ function crear(deps, ctx) {
             if (!u || u.suspendido) return { error: 'No encontré ese creador' };
             const top = await Juego.find({ usuario: u.usuario, ...VISIBLE }).sort({ descargasEfectivas: -1 }).limit(8).select('-link').lean();
             const total = await Juego.countDocuments({ usuario: u.usuario, ...VISIBLE });
-            return { usuario: u.usuario, bio: corta(u.bio, 200), verificado_nivel: u.verificadoNivel || 0, seguidores: (u.listaSeguidores || []).length, publicaciones: total, top: ver((await colapsar(top)).slice(0, 5)) };
+            return { usuario: u.usuario, bio: corta(dato(u.bio), 200), verificado_nivel: u.verificadoNivel || 0, seguidores: (u.listaSeguidores || []).length, publicaciones: total, top: ver((await colapsar(top)).slice(0, 5)) };
         },
         async reglas_upgames({ tema }) {
             const k = conocimiento(deps);
@@ -233,4 +255,4 @@ async function catalogoAcademy(deps, usuario) {
     return v;
 }
 
-module.exports = { DEFINICIONES, CATEGORIAS, crear, lite, conocimiento, VISIBLE };
+module.exports = { DEFINICIONES, CATEGORIAS, crear, lite, conocimiento, VISIBLE, sinEnlaces, PAGINAS };

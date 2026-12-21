@@ -16,6 +16,10 @@ const mongoose = require('mongoose');
 const { CATEGORIAS } = require('./herramientas');
 
 const MAX_HISTORIAL = 24, MAX_RECIENTES = 40, MAX_TAGS = 60;
+// La Política de Privacidad promete guardar las preguntas a Nexa 30 días: lo más viejo no se lee ni se conserva
+const DIAS_HISTORIAL = 30;
+const limiteHistorial = (ahora = Date.now()) => new Date(ahora - DIAS_HISTORIAL * 864e5);
+const VIEJO = () => ({ $or: [{ fecha: { $lt: limiteHistorial() } }, { fecha: { $exists: false } }, { fecha: null }] });
 
 const NexusMemoria = mongoose.models.NexusMemoria || mongoose.model('NexusMemoria', new mongoose.Schema({
     _id:        { type: String },                     // nombre de usuario
@@ -33,7 +37,8 @@ const clave = s => String(s || '').trim().toLowerCase().replace(/[.$]/g, '').sli
 
 async function historial(usuario) {
     const m = await NexusMemoria.findById(usuario).select('historial').lean();
-    return m?.historial || [];
+    const desde = +limiteHistorial();
+    return (m?.historial || []).filter(h => h?.fecha && +new Date(h.fecha) >= desde);
 }
 
 async function guardarTurno(usuario, pregunta, respuesta) {
@@ -42,6 +47,13 @@ async function guardarTurno(usuario, pregunta, respuesta) {
         $push: { historial: { $each: [{ rol: 'user', texto: pregunta, fecha: ahora }, { rol: 'assistant', texto: respuesta.texto, items: respuesta.items || [], acciones: respuesta.acciones || [], fecha: ahora }], $slice: -MAX_HISTORIAL } },
         $set: { actualizado: ahora },
     }, { upsert: true });
+    await NexusMemoria.updateOne({ _id: usuario }, { $pull: { historial: VIEJO() } });
+}
+
+/** Borra de todas las cuentas los mensajes de más de 30 días (también de quien no vuelve a escribir). → nº de cuentas tocadas */
+async function purgarHistorialViejo() {
+    const r = await NexusMemoria.updateMany({ historial: { $elemMatch: VIEJO() } }, { $pull: { historial: VIEJO() } });
+    return r.modifiedCount || 0;
 }
 
 const borrarHistorial = usuario => NexusMemoria.updateOne({ _id: usuario }, { $set: { historial: [] } });
@@ -75,4 +87,4 @@ async function gustos(usuario) {
     };
 }
 
-module.exports = { NexusMemoria, historial, guardarTurno, borrarHistorial, aprender, gustos, PESO };
+module.exports = { NexusMemoria, historial, guardarTurno, borrarHistorial, purgarHistorialViejo, aprender, gustos, PESO, DIAS_HISTORIAL };
