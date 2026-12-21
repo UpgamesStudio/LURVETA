@@ -40,11 +40,12 @@ html.v3l-js .v3l-rv.v3l-visto { opacity:1; transform:none; }
 .v3l-hero-arte::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(7,7,10,.55) 0%,rgba(7,7,10,0) 22%,rgba(7,7,10,0) 48%,#07070A 100%); }
 /* Video de fondo (AV1 en WebM, MP4 de respaldo, sin audio). El póster se ve al instante; el video entra con un
    fundido solo cuando ya reproduce (lurveta-portada.js). Con «reducir movimiento» o ahorro de datos queda el póster. */
-.v3l-hero-arte .v3l-poster, .v3l-video { position:absolute; left:0; width:100%; top:84px; height:auto; aspect-ratio:1.6; object-fit:cover; object-position:50% 50%;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 78%,transparent 100%); mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 78%,transparent 100%); }
-.v3l-hero-arte .v3l-poster { right:auto; bottom:auto; }
+.v3l-hero-arte .v3l-poster, .v3l-video { position:absolute; left:0; width:100%; top:72px; height:auto; aspect-ratio:1.4; object-fit:cover; object-position:50% 50%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 100%); mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 100%); }
+.v3l-hero-arte .v3l-poster { right:auto; bottom:auto; transition:opacity .9s ease; }
 .v3l-video { opacity:0; transition:opacity .9s ease; pointer-events:none; }
 .v3l-hero-arte.v3l-en-video .v3l-video { opacity:1; }
+.v3l-hero-arte.v3l-en-video .v3l-poster { opacity:0; }   /* sin esto el póster se transparenta por los bordes difuminados */
 @media (prefers-reduced-motion:reduce) { .v3l-video { display:none; } }
 .v3l-figura { position:absolute; left:30%; top:40px; width:min(300px,77vw); height:auto; aspect-ratio:2/3; object-fit:contain; filter:drop-shadow(0 30px 40px rgba(0,0,0,.6)); animation:v3l-flota 7s ease-in-out infinite alternate; pointer-events:none; }
 .v3l-top { position:absolute; z-index:2; left:0; right:0; top:0; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:26px 24px; }
@@ -194,9 +195,9 @@ body.v3l .lv-mode-fallback { top:calc(26px + env(safe-area-inset-top,0px))!impor
   .v3l-hero-txt { left:max(48px,calc((100vw - 1100px)/2)); bottom:72px; }
   .v3l-figura { left:auto; right:max(48px,calc((100vw - 1100px)/2)); top:80px; width:380px; }
   .v3l-hero-arte { height:100%; }
-  .v3l-hero-arte .v3l-poster, .v3l-video { top:0; height:100%; aspect-ratio:auto; -webkit-mask-image:none; mask-image:none; }
-  .v3l-hero-arte::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,rgba(7,7,10,.78) 0%,rgba(7,7,10,.35) 42%,rgba(7,7,10,0) 70%); }
-  .v3l-hero-arte::after { z-index:1; }
+  /* El video es panorámico (2,35:1): ocupa el ancho arriba y se funde hacia el texto, sin quedar detrás del título */
+  .v3l-hero-arte .v3l-poster, .v3l-video { top:0; height:min(70%,calc(100vw / 2.353)); aspect-ratio:auto;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 70%,transparent 100%); mask-image:linear-gradient(180deg,#000 0,#000 70%,transparent 100%); }
   .v3l-lead { max-width:440px; font-size:17px; }
   .v3l-acciones { flex-direction:row; }
   .v3l-acciones .v3l-btn { min-width:240px; }
