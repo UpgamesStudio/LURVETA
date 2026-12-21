@@ -37,7 +37,7 @@ html.v3l-js .v3l-rv.v3l-visto { opacity:1; transform:none; }
 .v3l-hero-arte { position:absolute; left:0; right:0; top:0; height:76%; overflow:hidden; }
 .v3l-hero-arte img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .v3l-kb { animation:v3l-kb 24s ease-in-out infinite alternate; }
-.v3l-hero-arte::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(7,7,10,.55) 0%,rgba(7,7,10,0) 22%,rgba(7,7,10,0) 48%,#07070A 100%); }
+.v3l-hero-arte::after { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg,rgba(7,7,10,.55) 0%,rgba(7,7,10,0) 18%,rgba(7,7,10,0) 38%,rgba(7,7,10,.82) 58%,rgba(7,7,10,.95) 74%,#07070A 100%); }   /* el video tiene texto propio: debajo del título casi negro */
 /* Video de fondo (AV1 en WebM, MP4 de respaldo, sin audio). El póster se ve al instante; el video entra con un
    fundido solo cuando ya reproduce (lurveta-portada.js). Con «reducir movimiento» o ahorro de datos queda el póster. */
 /* El video ocupa exactamente el lugar de la imagen anterior: toda el área del arte, recortado al centro (cover) */
