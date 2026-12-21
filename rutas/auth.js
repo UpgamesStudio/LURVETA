@@ -6,6 +6,7 @@
  */
 module.exports = function auth({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Limites, RegistroPendiente, Usuario, app, bcrypt, body, crypto, correoPermitido, emailVerifTemplate, firmarToken, gamification, gmailLegacyEmail, logger, sendEmail, twoFactor, validationResult }) {
 const Auditoria = require('../modulos/shield/auditoria');
+const NombresReservados = require('../modulos/nombresReservados');
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const NOMBRES_RESERVADOS = new Set(['admin', 'administrador', 'upgames', 'nexus', 'soporte', 'support',
     'moderador', 'mod', 'staff', 'sistema', 'system', 'root', 'oficial', 'official', 'coral', 'rouce', 'roucedev']);
@@ -32,7 +33,7 @@ app.get('/auth/disponibilidad', async (req, res) => {
             const err = errorNombreUsuario(n);
             if (err) out.usuario = { disponible: false, motivo: err };
             else {
-                const existe = await Usuario.exists({ usuario: n });
+                const existe = await Usuario.exists({ usuario: n }) || await NombresReservados.reservado(n);
                 out.usuario = existe ? { disponible: false, motivo: `@${n} ya existe. Prueba con otro nombre` } : { disponible: true };
             }
         }
@@ -62,7 +63,7 @@ app.post('/auth/register', [
         if (errNombre) return res.status(400).json({ success: false, error: errNombre, campo: 'usuario' });
         const registrationIP = req.ip;
 
-        const existeUsuario = await Usuario.exists({ usuario });
+        const existeUsuario = await Usuario.exists({ usuario }) || await NombresReservados.reservado(usuario);
         if (existeUsuario) return res.status(409).json({ success: false, error: `El nombre @${usuario.toLowerCase()} ya está en uso. Elige otro`, campo: 'usuario' });
 
         const emailClave = crypto.createHash('sha256').update(email).digest('hex');
@@ -91,6 +92,7 @@ app.post('/auth/register', [
     }
 });
 
+const HASH_VACIO = bcrypt.hashSync('lurveta-sin-cuenta', 10);
 app.post('/auth/login', [body('usuario').isString().notEmpty(), body('password').isString().notEmpty()], async (req, res) => {
     try {
         const errors = validationResult(req);
@@ -104,7 +106,8 @@ app.post('/auth/login', [body('usuario').isString().notEmpty(), body('password')
         const legacyGmail = gmailLegacyEmail(id);
         if (legacyGmail) orConds.push({ email: legacyGmail });
         const usuario = await Usuario.findOne({ $or: orConds });
-        if (!usuario) return res.status(401).json({ success: false, error: "Usuario o contraseña incorrectos" });
+        // Sin cuenta también se compara contra un hash: la respuesta tarda igual y no revela qué usuarios existen
+        if (!usuario) { await bcrypt.compare(String(password), HASH_VACIO).catch(() => {}); return res.status(401).json({ success: false, error: "Usuario o contraseña incorrectos" }); }
 
         // Shield D-04: además del límite por IP, tope de fallos por cuenta (un ataque repartido entre muchas IP no tenía freno).
         // El intento se reserva antes de comparar; acertar olvida los fallos.

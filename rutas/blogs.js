@@ -600,10 +600,16 @@ function registrar(app, deps) {
             const b = await Blog.findOne({ direccion: d });
             if (!b) return res.status(404).json({ success: false, error: 'Ese blog no existe.' });
             if (await BlogReporte.exists({ blog: b._id, ip, createdAt: { $gte: new Date(Date.now() - 7 * 864e5) } })) return res.json({ success: true });
-            await BlogReporte.create({ blog: b._id, motivo, detalle: V.linea(req.body?.detalle, 500), ip });
+            const yo = req.sesion?.datos?.usuario || '';
+            if (yo && await BlogReporte.exists({ blog: b._id, usuario: yo, createdAt: { $gte: new Date(Date.now() - 7 * 864e5) } })) return res.json({ success: true });
+            await BlogReporte.create({ blog: b._id, motivo, detalle: V.linea(req.body?.detalle, 500), ip, ...(yo ? { usuario: yo } : {}) });
             b.reportes = (b.reportes || 0) + 1;
-            // Con varios reportes de personas distintas el blog deja de verse hasta que el equipo lo revise
-            if (b.reportes >= 5 && b.estado === 'activo') { b.estado = 'revision'; logger.warn(`[blogs] «${b.direccion}» pasó a revisión por reportes`); }
+            // El equipo ve todos los reportes, pero el blog solo se oculta solo con 5 cuentas distintas (no del dueño) en 7 días:
+            // antes bastaban 5 IP sin cuenta para esconder cualquier blog.
+            if (b.estado === 'activo') {
+                const cuentas = (await BlogReporte.distinct('usuario', { blog: b._id, usuario: { $nin: [null, '', b.usuario] }, createdAt: { $gte: new Date(Date.now() - 7 * 864e5) } })).length;
+                if (cuentas >= 5) { b.estado = 'revision'; logger.warn(`[blogs] «${b.direccion}» pasó a revisión por reportes`); }
+            }
             await b.save(); olvidar();
             res.json({ success: true });
         } catch (e) { fallo(res, e, 'reportar'); }

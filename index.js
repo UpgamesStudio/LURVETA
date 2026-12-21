@@ -147,6 +147,8 @@ const paypalPayouts = require('./modulos/paypal').crear(config, getPayPalAccessT
 
 
 const app = express();
+// Consultas ?a[b]=c ya no se convierten en objetos: así ningún req.query llega como {$regex: …} a Mongo.
+app.set('query parser', 'simple');
 if (config.NODE_ENV === 'development' && process.env.LURVETA_PREVIA_LOCAL === '1') {
     const path = require('node:path');
     // El navegador sube las partes directo al almacenamiento: su origen entra en la política de la vista previa
@@ -297,6 +299,14 @@ app.use('/auth/register', rateLimit({
     windowMs: config.RATE_LIMIT.AUTH.windowMs,
     max: config.RATE_LIMIT.AUTH.max,
     message: { success: false, error: 'Demasiadas solicitudes de registro. Inténtalo más tarde.' },
+    skip: () => config.NODE_ENV === 'development'
+}));
+// Correos de recuperación y reenvío de verificación: tope por IP (cada uno gasta cuota de envío)
+app.use(['/auth/forgot-password', '/auth/resend-verification', '/auth/reenviar-verificacion'], rateLimit({
+    store: new Limites.MongoStore('rl-correos'),
+    windowMs: 60 * 60 * 1000,
+    max: 10,
+    message: { success: false, error: 'Demasiadas solicitudes de correo. Inténtalo en una hora.' },
     skip: () => config.NODE_ENV === 'development'
 }));
 app.use('/items/add', createLimiter);
@@ -838,13 +848,13 @@ const Story = mongoose.model('Story', StorySchema);
 const origenWeb = new URL(config.APP_URL).origin;
 const firmarToken = (u, req) => {
     const web = cookiesSesion.solicita(req) || req?.userTokenData?.web === true || [origenWeb, 'https://lurveta.com', 'https://www.lurveta.com'].includes(req?.get('origin'));
-    return jwt.sign({ usuario: u.usuario, sv: u.sesionVer || 0, ...(web ? { web: true } : {}), ...(cookiesSesion.solicita(req) ? { jti: crypto.randomBytes(16).toString('hex'), cookie: true } : {}) }, JWT_SECRET, { expiresIn: web ? '24h' : '30d' });
+    return jwt.sign({ usuario: u.usuario, ...(u._id ? { uid: String(u._id) } : {}), sv: u.sesionVer || 0, ...(web ? { web: true } : {}), ...(cookiesSesion.solicita(req) ? { jti: crypto.randomBytes(16).toString('hex'), cookie: true } : {}) }, JWT_SECRET, { expiresIn: web ? '24h' : '30d' });
 };
 const SesionWebRevocada = mongoose.models.SesionWebRevocada || mongoose.model('SesionWebRevocada', new mongoose.Schema({ _id: String, expira: { type: Date, expires: 0 } }, { collection: 'web_sesiones_revocadas' }));
 const validarSesion = require('./modulos/sesiones').crear({
     revocada: jti => SesionWebRevocada.exists({ _id: jti }),
     secreto: JWT_SECRET,
-    buscarCuenta: usuario => Usuario.findOne({ usuario }).select('sesionVer suspendido').lean(),
+    buscarCuenta: usuario => Usuario.findOne({ usuario }).select('sesionVer suspendido createdAt').lean(),
     estaSuspendido: usuario => adminPanel.estaSuspendido(usuario),
 });
 function tokenDePeticion(req) {
@@ -1163,7 +1173,9 @@ app.get('/admin/seguridad/incidentes/:id/expediente', verificarAdmin, async (req
         const x = await CeroTolerancia.col().findOne({ _id: new mongoose.Types.ObjectId(req.params.id) });
         if (!x) return res.status(404).json({ success: false, error: 'No existe' });
         const u = await Usuario.findOne({ usuario: x.usuario }).select('cobro').lean();
-        const cobro = u?.cobro?.cifrado ? require('./rutas/cobros').descifrar(u.cobro.cifrado) : null;
+        // Los datos de cobro descifrados solo los ven el dueño o quien tiene permiso de finanzas
+        const veCobro = req.admin?.rol === 'owner' || (Array.isArray(req.admin?.permisos) && req.admin.permisos.includes('finanzas'));
+        const cobro = veCobro && u?.cobro?.cifrado ? require('./rutas/cobros').descifrar(u.cobro.cifrado) : null;
         const [actual, otros, mensajes, publicaciones] = await Promise.all([
             CeroTolerancia.expediente(x.usuario),
             CeroTolerancia.col().find({ usuario: x.usuario }).project({ fecha: 1, categoria: 1, donde: 1, estado: 1 }).sort({ fecha: -1 }).limit(50).toArray(),
@@ -1174,7 +1186,7 @@ app.get('/admin/seguridad/incidentes/:id/expediente', verificarAdmin, async (req
         // Lectura sensible (datos de cobro y mensajes privados): queda en la auditoría aunque sea un GET
         Auditoria.registrar({ admin: req.admin?.usuario, rol: req.admin?.rol, accion: 'GET /admin/seguridad/incidentes/expediente', objetivo: x.usuario, ip: req.ip });
         res.json({ success: true, generado: new Date(), plataforma: 'LURVETA · lurveta.com · upgames.games.up@gmail.com', incidente: incidenteVista(x, true),
-            cuentaActual: { ...actual, datosCobroCompletos: cobro }, otrosIncidentes: otros, historial: { mensajesPrivados: mensajes, publicaciones } });
+            cuentaActual: { ...actual, datosCobroCompletos: veCobro ? cobro : 'Solo el dueño o finanzas' }, otrosIncidentes: otros, historial: { mensajesPrivados: mensajes, publicaciones } });
     } catch (e) { logger.error(`admin/seguridad expediente: ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo generar' }); }
 });
 app.post('/admin/seguridad/incidentes/:id', verificarAdmin, async (req, res) => {

@@ -9,7 +9,7 @@ app.post('/items/detect-game', [body('title').notEmpty().trim()], async (req, re
     const errors = validationResult(req);
     if(!errors.isEmpty()) return res.status(400).json({ detected: false });
     try {
-        const { title = '', description = '' } = req.body;
+        const title = String(req.body.title || '').slice(0, 300), description = String(req.body.description || '').slice(0, 5000);
         const det = gameDetector.detectGame(title, description);
         if(det) {
             return res.json({

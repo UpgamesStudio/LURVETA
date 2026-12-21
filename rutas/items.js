@@ -146,7 +146,7 @@ app.get("/items/user/:usuario", async (req, res) => {
         const yo = usuarioOpcional(req);
         const propio = yo && yo === String(req.params.usuario).toLowerCase();
         const filtro = propio ? { usuario: req.params.usuario, status: { $ne: 'privado' } } : { usuario: req.params.usuario, status: 'aprobado' };
-        const aportes = await Juego.find(filtro).select('_id title description image images link category usuario reportes reportesDesglose linkStatus descargasEfectivas vistas likesCount status createdAt scoreRecomendacion extraData videoType featuredItemId serie guiaInstalacion tutorialId motivoRechazo nexusMentor destacadoHasta promoNivel promoUCDia meGustaCount prioridadDesde prioridadReembolso').sort({ scoreRecomendacion: -1, createdAt: -1 }).lean();
+        const aportes = await Juego.find(filtro).select('_id title description image images link category usuario reportes reportesDesglose linkStatus descargasEfectivas vistas likesCount status createdAt scoreRecomendacion extraData videoType featuredItemId serie guiaInstalacion tutorialId motivoRechazo nexusMentor destacadoHasta promoNivel promoUCDia meGustaCount prioridadDesde prioridadReembolso').sort({ scoreRecomendacion: -1, createdAt: -1 }).limit(500).lean();
         res.json(propio ? aportes : await series.colapsar(aportes, Juego, { usuario: req.params.usuario, status: 'aprobado' }));
     } catch (error) {
         res.status(500).json([]);
@@ -167,7 +167,11 @@ function errorLinkPublicacion(link, category) {
     let u;
     try { u = new URL(String(link || '').trim()); } catch (_) { return 'Formato de enlace inválido'; }
     if (!['https:', 'http:'].includes(u.protocol)) return 'El enlace debe empezar por https://';
-    if (category === 'Video') return null;   // videos: Cloudinary, YouTube u otra URL directa
+    if (category === 'Video') {   // videos: solo Cloudinary (subida de Lurveta) o YouTube, siempre https
+        const h = u.hostname.toLowerCase().replace(/^(www|m)\./, '');
+        if (u.protocol !== 'https:') return 'El enlace debe empezar por https://';
+        return ['res.cloudinary.com', 'youtube.com', 'youtu.be'].includes(h) ? null : 'Para videos usa la subida de Lurveta o un enlace de YouTube';
+    }
     const host = u.hostname.toLowerCase().replace(/^www\./, '');
     if (!LINKS_PERMITIDOS.some(d => host === d || host.endsWith('.' + d)))
         return 'Plataforma no permitida. Usa MediaFire, MEGA, Drive, ClaroDrive, etc. (sin acortadores)';
@@ -603,8 +607,14 @@ app.get('/items/:id/serie', async (req, res) => {
 
 app.get('/items/:id', async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: "Item no encontrado" });
         const item = await Juego.findById(req.params.id).lean();
         if (!item) return res.status(404).json({ success: false, error: "Item no encontrado" });
+        // Lo rechazado o pendiente solo lo ve su autor; los campos internos de moderación y pagos, tampoco los demás.
+        const yo = usuarioOpcional(req);
+        const propio = !!yo && yo === String(item.usuario || '').toLowerCase();
+        if (!propio && !['aprobado', 'privado'].includes(item.status)) return res.status(404).json({ success: false, error: "Item no encontrado" });
+        if (!propio) for (const k of ['sospecha', 'declaracion', 'pagoPausado', 'prioridadReembolso', 'imageOrigen', 'reportesDesglose', 'revisionReportes', 'revisadoPor', 'motivoRechazo', 'promoUCDia']) delete item[k];
         res.json(item);
     } catch (error) {
         res.status(500).json({ success: false, error: "Error al cargar item" });

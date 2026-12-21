@@ -68,3 +68,17 @@ test('Live desconecta una sesión revocada antes de procesar su siguiente evento
         await io.close();
     }
 });
+
+test('un nombre liberado y registrado de nuevo no hereda los tokens de la cuenta anterior', async () => {
+    let cuenta = { _id: 'id-nueva', sesionVer: 0, createdAt: new Date() };
+    const validar = crear({ secreto, buscarCuenta: async () => cuenta, estaSuspendido: () => false });
+    // token con uid de otra cuenta → inválido; con el uid propio → válido
+    assert.equal((await validar(token({ uid: 'id-vieja', sv: 0 }))).code, 'TOKEN_INVALID');
+    assert.equal((await validar(token({ uid: 'id-nueva', sv: 0 }))).datos.usuario, 'ana');
+    // token antiguo sin uid emitido antes de crear la cuenta → inválido
+    const viejo = jwt.sign({ usuario: 'ana', sv: 0, iat: Math.floor(Date.now() / 1000) - 3600 }, secreto);
+    assert.equal((await validar(viejo)).code, 'TOKEN_INVALID');
+    // sin uid pero emitido después de crear la cuenta → sigue valiendo (sesiones de antes del cambio)
+    cuenta = { _id: 'id-nueva', sesionVer: 0, createdAt: new Date(Date.now() - 864e5) };
+    assert.equal((await validar(token({ sv: 0 }))).datos.usuario, 'ana');
+});

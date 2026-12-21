@@ -30,6 +30,12 @@ function crear({ secreto, buscarCuenta, estaSuspendido, revocada = async () => f
         if (!cuenta) return invalida('TOKEN_INVALID', 'La cuenta ya no existe');
         if (cuenta.suspendido || estaSuspendido(datos.usuario))
             return invalida('SUSPENDIDO', 'Tu cuenta está suspendida. Contacta a soporte.', 403);
+        // Un nombre liberado y registrado de nuevo es otra cuenta: el token debe ser de esta misma cuenta.
+        if (datos.uid && cuenta._id && String(cuenta._id) !== String(datos.uid))
+            return invalida('TOKEN_INVALID', 'Sesión inválida, vuelve a iniciar sesión');
+        // Tokens antiguos sin uid: si se emitieron antes de que existiera esta cuenta, no son suyos.
+        if (!datos.uid && datos.iat && cuenta.createdAt && datos.iat * 1000 < new Date(cuenta.createdAt).getTime() - 60000)
+            return invalida('TOKEN_INVALID', 'Sesión inválida, vuelve a iniciar sesión');
         if ((datos.sv ?? 0) !== (cuenta.sesionVer ?? 0))
             return invalida('SESSION_REVOKED', 'Tu contraseña cambió. Vuelve a iniciar sesión.');
         return { datos };

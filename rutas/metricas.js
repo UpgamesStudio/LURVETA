@@ -55,6 +55,8 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Limites, logger }) {
 
     // ── Recepción de eventos (anónimos) ──
     app.post('/m/e', express.text({ type: 'text/plain', limit: '2kb' }), async (req, res) => {
+        // sendBeacon llega sin CORS: con la política «same-origin» de helmet el navegador marcaba error en cada página
+        res.set('Cross-Origin-Resource-Policy', 'cross-origin');
         res.status(204).end();   // responde al instante; el navegador no espera
         try {
             if (typeof req.body === 'string') { try { req.body = JSON.parse(req.body); } catch (_) { return; } }

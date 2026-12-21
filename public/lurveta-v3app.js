@@ -364,15 +364,20 @@ ${tend.length ? `<div class="v3-rise" style="margin-top:36px;display:flex;justif
       ...(esVideo ? [] : [{ a: 'caido', label: 'El enlace no funciona', sub: 'Avísale al equipo', path: P.link }]),
       { a: 'reportar', label: 'Reportar', sub: 'Contenido que no cumple las reglas', path: P.flag, color: '#F09A86', ic: '#F09A86' },
     ];
-    return `<div style="position:relative;height:520px">
-<img src="${esc(portada)}" alt="" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%">
+    // Portada: debajo va la misma imagen de la tarjeta (ya descargada) y encima la grande, que aparece al cargar.
+    // Antes, con datos lentos, la portada grande tardaba y se veía todo el bloque negro (reporte de Jhonatan).
+    const previa = img(it.image, 'c_fill,g_auto,w_520,h_700,q_auto,f_auto');
+    const heroAlto = it.image ? 520 : 300;   // sin portada: cabecera corta, sin un bloque negro enorme
+    return `<div style="position:relative;height:${heroAlto}px;background:${it.image ? '#121116' : `radial-gradient(120% 90% at 30% 10%,rgba(242,166,90,.22),rgba(7,7,10,0) 60%),#0E0D11`}">
+${it.image ? `${previa && previa !== portada ? `<img src="${esc(previa)}" alt="" aria-hidden="true" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%">` : ''}
+<img src="${esc(portada)}" alt="" onload="this.style.opacity=1" onerror="this.onerror=null;${previa && previa !== portada ? 'this.remove()' : "this.src=window.UG_PH||'';this.style.opacity=1"}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:${previa && previa !== portada ? 0 : 1};transition:opacity .35s">` : ''}
 <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.5) 0%,rgba(7,7,10,0) 20%,rgba(7,7,10,0) 45%,#07070A 100%)"></div>
 </div>
 <div style="position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:18px 20px">
 <button data-a="cerrar" aria-label="Cerrar publicación" style="${ROUND}">${ic(P.back, 20)}</button>
 <span style="display:flex;gap:10px"><button data-a="guardar" aria-label="Guardar" aria-pressed="${esFav(it._id)}" style="${ROUND};${esFav(it._id) ? `color:${A}` : ''}">${ic(P.save, 20)}</button><button data-a="compartir" aria-label="Compartir" style="${ROUND}">${ic(P.share, 20)}</button></span>
 </div>
-<div style="position:relative;margin-top:-140px;padding:0 24px 48px;display:flex;flex-direction:column">
+<div style="position:relative;margin-top:${it.image ? -140 : -110}px;padding:0 24px 48px;display:flex;flex-direction:column">
 <div class="v3-rise" style="display:flex;gap:6px;flex-wrap:wrap;animation-delay:.1s">${chipsDe(it).map(c => `<span style="padding:6px 10px;border-radius:999px;background:rgba(7,7,10,.72);border:1px solid rgba(255,255,255,.16);font-size:10px;font-weight:600;letter-spacing:.1em">${esc(c)}</span>`).join('')}</div>
 <h1 class="v3-rise" style="margin:14px 0 0;max-width:300px;${SERIF};font-weight:400;font-size:58px;line-height:.9;letter-spacing:-.02em;animation-delay:.16s;overflow-wrap:anywhere">${esc(it.serieInfo?.base || it.title)}</h1>
 <div class="v3-rise" style="margin-top:16px;display:flex;align-items:center;gap:10px;animation-delay:.22s">
