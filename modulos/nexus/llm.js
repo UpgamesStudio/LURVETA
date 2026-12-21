@@ -139,7 +139,38 @@ const limpiar = s => String(s || '').replace(/<think>[\s\S]*?<\/think>/g, '').tr
  * @param {object} o { mensajes, herramientas, maxTokens, temperatura, json, rapido, timeout, limite }
  *   limite: instante (ms) en que quien llama deja de esperar; ninguna petición se alarga más allá.
  */
-async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite }) {
+/**
+ * Lee una respuesta en streaming (SSE del proveedor, formato OpenAI) y la devuelve con la misma forma que la normal.
+ * alTexto(acumulado) se llama con todo el texto recibido hasta ahora, solo mientras el modelo no pida herramientas.
+ * El uso de tokens llega en el último fragmento (usage o x_groq.usage); si no llega, queda vacío.
+ */
+async function leerStream(r, alTexto) {
+    const msg = { role: 'assistant', content: '', tool_calls: [] }; let usage = null, buf = '';
+    const dec = new TextDecoder();
+    for await (const trozo of r.body) {
+        buf += dec.decode(trozo, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+            const linea = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (!linea.startsWith('data:')) continue;
+            const dato = linea.slice(5).trim(); if (!dato || dato === '[DONE]') continue;
+            let o; try { o = JSON.parse(dato); } catch (_) { continue; }
+            const u = o.usage || o.x_groq?.usage; if (u) usage = u;
+            const dl = o.choices?.[0]?.delta; if (!dl) continue;
+            for (const t of dl.tool_calls || []) {
+                const k = Number.isInteger(t.index) ? t.index : msg.tool_calls.length;
+                const x = msg.tool_calls[k] || (msg.tool_calls[k] = { id: '', type: 'function', function: { name: '', arguments: '' } });
+                if (t.id) x.id = t.id; if (t.function?.name) x.function.name += t.function.name; if (t.function?.arguments) x.function.arguments += t.function.arguments;
+            }
+            if (dl.content) { msg.content += dl.content; if (!msg.tool_calls.length) { try { alTexto(msg.content); } catch (_) {} } }
+        }
+    }
+    msg.tool_calls = msg.tool_calls.filter(Boolean);
+    if (!msg.tool_calls.length) delete msg.tool_calls;
+    return { choices: [{ message: msg }], usage: usage || {} };
+}
+
+async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto }) {
     const key = clave();
     if (!key || claveRechazadaHasta > Date.now()) return null;
     const cadena = vision ? MODELOS_VISION : modelos?.length ? modelos : rapido ? MODELOS_RAPIDOS : MODELOS;   // modelos: cadena propia
@@ -159,6 +190,8 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
         if (json) body.response_format = { type: 'json_object' };
         if (herramientas?.length) { body.tools = herramientas; body.tool_choice = 'auto'; }
         if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
+        const enVivo = typeof alTexto === 'function' && !json;
+        if (enVivo) body.stream = true;
         const t0 = Date.now(), c = cupo(model);
         const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), espera);
         reservar(c, estimado); let contado = false;
@@ -183,7 +216,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
                 else if (tipo === 'proveedor') { enfriando.set(model, Date.now() + 8000); saturados.delete(model); }
                 continue;
             }
-            const j = await r.json();
+            const j = enVivo && /event-stream/i.test(r.headers.get('content-type') || '') ? await leerStream(r, alTexto) : await r.json();
             const mensaje = j.choices?.[0]?.message;
             const contenido = limpiar(mensaje?.content);
             if (!mensaje || (!contenido && !mensaje.tool_calls?.length)) { fallo('vacia', model, 200, ''); continue; }
@@ -287,4 +320,4 @@ const estado = () => ({ configurado: disponible(), variable: process.env.GROQ_AP
     cupos: Object.fromEntries([...cupos].map(([m, c]) => [m, { tokensPorMinuto: c.visto ? Math.round(c.rate * 60e3) : null, tokensRestantes: Math.round(alDia(c).tok), enVuelo: c.pend, enReposoS: Math.max(0, Math.round(((enfriando.get(m) || 0) - Date.now()) / 1000)) }])) });
 function percentiles() { const o = [...tiempos].sort((a, b) => a - b); return o.length ? { muestras: o.length, p50ms: o[Math.floor(o.length * 0.5)], p95ms: o[Math.min(o.length - 1, Math.floor(o.length * 0.95))], p99ms: o[Math.min(o.length - 1, Math.floor(o.length * 0.99))] } : { muestras: 0 }; }
 
-module.exports = { completar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
+module.exports = { completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };

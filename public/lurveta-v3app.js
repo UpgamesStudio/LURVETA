@@ -373,12 +373,13 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
 <span style="font-size:14px;line-height:1.5;color:#A39C93">Quita uno y Nexa vuelve a ordenar los resultados.</span>
 <button data-a="filtros-reset" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">Restablecer filtros</button></div>`;
       }
+      const escribe = N.escribiendo ? `<div role="status" style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:13px;color:#A39C93">Nexa está escribiendo<span style="display:flex;gap:4px"><span class="v3-dot" style="width:4px;height:4px;border-radius:50%;background:#B3A8FF"></span><span class="v3-dot" style="width:4px;height:4px;border-radius:50%;background:#B3A8FF;animation-delay:.15s"></span><span class="v3-dot" style="width:4px;height:4px;border-radius:50%;background:#B3A8FF;animation-delay:.3s"></span></span></div>` : '';
       const acc = (N.acciones || []).length ? `<div class="v3-rise" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;animation-delay:.18s">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(140,120,255,.12);color:#E1DCFF;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(167,155,255,.32)">${esc(x.etiqueta || x.valor)}${ic(P.arrow, 15)}</button>`).join('')}</div>` : '';
       const costo = N.lurs && N.lurs.costo != null ? `<p class="v3-rise" style="margin:16px 0 0;font-size:12px;color:#8E8880;animation-delay:.2s">Esta respuesta costó ${esc(String(Math.round(N.lurs.costo * 100) / 100).replace('.', ','))} Lurs.</p>` : '';
       cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
 ${frase ? `<h2 class="v3-rise" style="margin:12px 0 0;${SERIF};font-weight:400;font-size:${frase.length <= 60 ? 32 : 26}px;line-height:1.08;letter-spacing:-.01em;animation-delay:.08s">${esc(frase)}</h2>` : ''}
 ${N.bloques && N.bloques.length ? `<div class="nx-resp" style="${frase ? '' : 'margin-top:2px'}">${nxCuerpoHTML(N.bloques)}</div>` : ''}
-${acc}${costo}${filtros}${lista}`;
+${escribe}${acc}${costo}${filtros}${lista}`;
     }
     // Entrega 2: la conversación se ve. Los turnos anteriores van ARRIBA (como en un chat) y la pantalla abre en la pregunta
     // actual, con el diseño de siempre; se suben con el dedo. «Nueva conversación» borra el historial de Nexa.
@@ -469,6 +470,27 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     ir('home', { foco: true });
   }
   let nexaSeq = 0;
+  // Lee los eventos «parcial» (texto mientras escribe), «fin» (la respuesta completa) y «error» de /nexus/chat en vivo
+  async function leerEnVivo(r, n) {
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    let buf = '', fin = null, pend = null, cuadro = 0;
+    const mostrar = () => { cuadro = 0; if (n !== nexaSeq || pend == null) return; const { lead, bloques } = partirRespuesta(pend); pend = null; S.nexa = { ...S.nexa, thinking: false, escribiendo: true, texto: lead, bloques }; if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true }); };
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const bloque = buf.slice(0, i); buf = buf.slice(i + 2);
+        const ev = (bloque.match(/^event: *(.+)$/m) || [])[1], dato = (bloque.match(/^data: *(.+)$/m) || [])[1];
+        let o; try { o = JSON.parse(dato || '{}'); } catch (_) { continue; }
+        if (ev === 'parcial' && o.texto) { pend = o.texto; if (!cuadro) cuadro = requestAnimationFrame(mostrar); }
+        else if (ev === 'fin' || ev === 'error') fin = o;
+      }
+    }
+    if (cuadro) cancelAnimationFrame(cuadro);
+    if (n === nexaSeq) S.nexa = { ...S.nexa, escribiendo: false };
+    return fin || { ok: false, error: 'La respuesta se cortó. Inténtalo otra vez.' };
+  }
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
     if (!texto) { d.getElementById('nx-home')?.focus(); return; }
@@ -482,8 +504,9 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
     let r, j = {};
     try {
-      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' } }) });
-      j = await r.json().catch(() => ({}));
+      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true }) });
+      // Si el servidor responde en vivo (SSE), el texto se va mostrando mientras Nexa escribe; si no, JSON como siempre
+      j = r.ok && /event-stream/i.test(r.headers.get('content-type') || '') ? await leerEnVivo(r, n) : await r.json().catch(() => ({}));
     } catch (e) { r = null; j = { error: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : 'Sin conexión. Inténtalo otra vez.' }; }
     finally { clearTimeout(t); }
     if (n !== nexaSeq) return;
