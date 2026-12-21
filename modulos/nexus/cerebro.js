@@ -43,7 +43,7 @@ function sistema({ usuario, contexto, gustos, intencion }) {
         '- Pregunta general, de programación o técnica → respóndela tú, sin el catálogo.',
         '- Pregunta por Lurveta (servicios, dinero, retiros, Premium, publicar, normas, cómo moverse, soporte…) → reglas_upgames con el tema, y responde SOLO con lo que diga.',
         '- Pide contenido o recomendaciones → buscar_contenido, tendencias o recomendar_para_mi, y luego mostrar_contenido con los ids.',
-        '- Pregunta por SU cuenta, saldo o publicaciones → mi_cuenta o mis_publicaciones.',
+        '- Pregunta por SU cuenta, saldo, publicaciones o archivos subidos → mi_cuenta, mis_publicaciones o mi_almacenamiento. Blogs o creadores → buscar_blogs o buscar_creadores.',
         '- Si es ambigua, haz UNA pregunta corta en vez de adivinar.',
         'REGLAS:',
         '- NUNCA inventes contenidos, autores, ids, cifras, precios, cursos ni funciones. Si no está en una herramienta, di que no lo sabes.',
@@ -88,7 +88,7 @@ const limpiarTexto = s => sinEnlaces(String(s || '')
     .replace(/\[?\b(?:id|ids)\s*[:=]\s*[a-f\d]{24}\]?/gi, '')
     .replace(/\(\s*[a-f\d]{24}\s*\)/gi, '')
     // nombres de herramientas escritos como texto («(proponer_accion tipo…)»): el usuario nunca debe verlos
-    .replace(/\(?\b(?:proponer_accion|academy_cursos|reglas_upgames|buscar_contenido|mostrar_contenido|mi_cuenta|mis_publicaciones|recomendar_para_mi|tendencias|ver_contenido|perfil_creador)\b[^)\n]*\)?/g, ''))
+    .replace(/\(?\b(?:proponer_accion|academy_cursos|reglas_upgames|buscar_contenido|mostrar_contenido|mi_cuenta|mis_publicaciones|recomendar_para_mi|tendencias|ver_contenido|perfil_creador|mi_almacenamiento|buscar_blogs|buscar_creadores)\b[^)\n]*\)?/g, ''))
     .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n')
     .trim();
 
@@ -145,9 +145,9 @@ async function responder(p, deps) {
     const BASE = ['reglas_upgames', 'proponer_accion', 'mi_cuenta'];
     const herramientas = !seguro ? H.DEFINICIONES
         : intento.intencion === 'educativa' ? def([...BASE, 'academy_cursos'])
-        : intento.tema ? def(BASE)
+        : intento.tema ? def([...BASE, ...({ publicar: ['mi_almacenamiento'], blogs: ['buscar_blogs'] }[intento.intencion] || [])])
         : ['saludo', 'gracias', 'tecnica'].includes(intento.intencion) ? def(BASE)
-        : intento.intencion === 'mi_cuenta' ? def([...BASE, 'mis_publicaciones'])
+        : intento.intencion === 'mi_cuenta' ? def([...BASE, 'mis_publicaciones', 'mi_almacenamiento'])
         : H.DEFINICIONES;
     if (llm.disponible()) {
         for (let ronda = 0; ronda <= MAX_RONDAS; ronda++) {

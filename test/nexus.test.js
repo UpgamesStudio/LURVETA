@@ -123,6 +123,26 @@ async function test(name, fn) {
         } finally { M.updateMany = orig; }
     });
 
+    console.log('herramientas nuevas (entrega 3)');
+    const cadenaM = v => { const c = { select: () => c, sort: () => c, limit: () => c, lean: async () => v }; return c; };
+    await test('buscar_creadores: por prefijo, sin suspendidos, ordenados por seguidores', async () => {
+        let filtro;
+        const { ejecutores } = H.crear({ Usuario: { find: f => { filtro = f; return cadenaM([{ usuario: 'sofi', verificadoNivel: 1, listaSeguidores: ['a'] }, { usuario: 'sofidev', verificadoNivel: 2, listaSeguidores: ['a', 'b', 'c'] }]); } }, Juego: { countDocuments: async () => 4 } }, ctx());
+        const r = await ejecutores.buscar_creadores({ consulta: '@Sofi.*' });
+        assert.deepStrictEqual(r.creadores.map(c => c.usuario), ['sofidev', 'sofi']); assert.strictEqual(r.creadores[0].publicaciones, 4);
+        assert.strictEqual(filtro.usuario.source, '^sofi\\.\\*'); assert.deepStrictEqual(filtro.suspendido, { $ne: true });
+    });
+    await test('mi_almacenamiento: sin sesión no lee nada; sin espacio explica cómo se crea', async () => {
+        assert.ok((await H.crear({}, ctx()).ejecutores.mi_almacenamiento()).error);
+        const mongoose = require('mongoose'), antes = mongoose.models.BusinessWorkspace;
+        mongoose.models.BusinessWorkspace = { findOne: () => cadenaM(null) };
+        try {
+            const { ejecutores } = H.crear({ Usuario: { findOne: () => cadenaM({ _id: 'u1' }) } }, { ...ctx(), usuario: 'ana' });
+            const r = await ejecutores.mi_almacenamiento();
+            assert.strictEqual(r.activo, false); assert.ok(/2 GB gratis/.test(r.nota));
+        } finally { if (antes) mongoose.models.BusinessWorkspace = antes; else delete mongoose.models.BusinessWorkspace; }
+    });
+
     console.log('respuesta en vivo (streaming)');
     const { parcial } = require('../modulos/nexus/cerebro');
     await test('el texto parcial no muestra razonamiento, palabras a medias ni enlaces externos', () => {
