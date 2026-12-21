@@ -303,6 +303,9 @@ function registrar(app, deps) {
         finally { recuperando = false; }
     }
     setInterval(recuperarReservas, 5 * 60e3).unref();
+    // Privacidad: el historial de Nexa se guarda 30 días. Una pasada al arrancar y otra cada 6 horas.
+    const purgar = () => memoria.purgarHistorialViejo().then(n => { if (n) logger.info?.(`[nexus] historial: ${n} cuenta(s) sin mensajes de más de ${memoria.DIAS_HISTORIAL} días`); }).catch(e => logger.warn?.(`[nexus] purga de historial: ${e.message}`));
+    setTimeout(purgar, 60e3).unref(); setInterval(purgar, 6 * 3600e3).unref();
     return { cuota, consumir, confirmar, reembolsar, aviso: async usuario => (await sinCupo(usuario)).error, sinCupo };
 }
 

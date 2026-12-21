@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+/**
+ * Respuestas de Nexa en la app v3 (public/lurveta-v3app.js) en un navegador real, con la API simulada (no toca producción
+ * ni gasta mensajes). Auditoría de Nexa, 21 dic 2026: antes la primera frase iba de titular cortada con «…» y repetida
+ * debajo, sin saltos de línea ni listas. Comprueba, en un celular de 390 px:
+ *  - titular corto solo cuando la respuesta empieza con una frase corta; nunca «…» ni el texto repetido
+ *  - listas con viñetas y numeradas, negrita, bloques de código; el HTML de la respuesta se muestra como texto
+ *  - los botones que propone Nexa aparecen y llevan a su pantalla (Planes, Explorar filtrado, Publicar…)
+ *  - sin cuenta: «Crear cuenta gratis»; sin cupo: «Ver opciones» abre Mensajes de Nexa (no el panel viejo)
+ *  - sin desborde horizontal ni errores de JavaScript
+ * Uso: node test/real/nexa-v3.js   (CAPTURAS=dir guarda capturas de cada caso)
+ */
+'use strict';
+const path = require('path');
+const { servirRaiz, navegador, contador, esErrorSandboxPlaywright } = require('./util');
+const API = 'https://api.lurveta.com', OUT = process.env.CAPTURAS;
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const hace = d => new Date(Date.now() - d * 864e5).toISOString();
+const ID = n => String(n).padStart(24, '0');
+const it = (n, category, title, o = {}) => ({ _id: ID(n), title, category, usuario: 'sofidev', image: `https://res.cloudinary.com/demo/image/upload/p${n}.jpg`, status: 'aprobado', linkStatus: 'online', descargasEfectivas: n * 37, createdAt: hace(10 + n), description: 'x', extraData: { size: '850 MB', plataforma: 'Android' }, ...o });
+const ITEMS = [it(1, 'Juego', 'Ruta Nocturna', { resenas: { n: 12, promedio: 4.7 } }), it(2, 'Juego', 'Bloques Plus'), it(3, 'Juego', 'Neón Runner', { resenas: { n: 4, promedio: 4.2 } }), it(4, 'Mod', 'Texturas HD Castillo'), it(5, 'Apps', 'Notas Rápidas')];
+const CASOS = {
+  lurveta: { q: 'que es Lurveta?', r: [200, { ok: true, texto: 'Lurveta es una plataforma para crear, publicar y descubrir.\n\nTodo comparte la misma cuenta y los mismos Lurs:\n- **Biblioteca:** juegos indie, mods, apps y herramientas que publica la comunidad; ver y descargar es libre.\n- **Videos:** un feed vertical a pantalla completa.\n- **Blogs:** crea tu sitio con un editor de bloques.\n- **Chats:** mensajes privados y grupos.\n- **Academy:** cursos de programación con ejercicios y certificado.\n- **Planes:** Premium, Lurs, ganancias y retiros.\n- **Business:** modo profesional para trabajar en equipo.\n\nShield Cloud es un proyecto futuro y todavía no está disponible.', items: [], acciones: [{ tipo: 'ir_a', valor: 'academy', etiqueta: 'Conocer Academy' }, { tipo: 'ir_a', valor: 'economia', etiqueta: 'Ver Planes' }] }] },
+  codigo: { q: '¿cómo recorro una lista en Python?', r: [200, { ok: true, texto: 'Con un bucle `for` recorres cada elemento de la lista.\n\n```python\nfrutas = ["mango", "pera", "uva"]\nfor fruta in frutas:\n    print(fruta)\n```\n\nSi también necesitas la posición, usa `enumerate`:\n\n```python\nfor i, fruta in enumerate(frutas, start=1):\n    print(i, fruta)\n```\n\nEn **Python Professional** de Academy lo practicas con ejercicios.', items: [], acciones: [{ tipo: 'ir_a', valor: 'academy', curso: 'python-professional', etiqueta: 'Abrir «Python Professional»' }], lurs: { costo: 1.46, cobrados: 1 } }] },
+  recomendar: { q: 'recomiéndame juegos sin conexión', r: [200, { ok: true, texto: 'Te dejo tres juegos que funcionan sin conexión.\n\n**Ruta Nocturna** es el mejor valorado; **Neón Runner** pesa menos si tu celular tiene poco espacio.', items: [{ id: ID(1) }, { id: ID(3) }, { id: ID(2) }], acciones: [{ tipo: 'filtrar_categoria', valor: 'Juego', etiqueta: 'Ver todos los juegos' }] }] },
+  pasos: { q: '¿cómo publico mi juego?', r: [200, { ok: true, texto: 'Se publica en cuatro pasos desde Herramientas.\n\n1. Abre el menú de tu avatar y toca **Herramientas**.\n2. Toca **Publicar proyecto** y elige la categoría.\n3. Sube el archivo: se guarda en Lurveta y el antivirus lo revisa.\n4. Agrega portada y descripción, y envíala a revisión.\n\nCada cuenta tiene 2 GB gratis; Premium sube a 10 GB.', items: [], acciones: [{ tipo: 'ir_a', valor: 'publicar', etiqueta: 'Publicar proyecto' }] }] },
+  largo: { q: 'explícame cómo funcionan los retiros de ganancias en Lurveta y qué necesito', r: [200, { ok: true, texto: 'Para retirar necesitas al menos 500 Lurs ganados, estar verificado con nivel 1, tener el email verificado y un método de cobro configurado en Planes, que puede ser PayPal o Mercado Pago.\n\nLos Lurs comprados o de regalo no se retiran: solo se gastan dentro de Lurveta. El equipo revisa cada solicitud y envía el dinero en 24 a 72 horas hábiles.', items: [], acciones: [{ tipo: 'ir_a', valor: 'economia', etiqueta: 'Abrir Planes' }] }] },
+  pantallazo: { q: 'que es Lurveta?', r: [200, { ok: true, texto: 'Lurveta es una plataforma con varios servicios que comparten la misma cuenta y los mismos Lurs:\n- Biblioteca: juegos indie, mods, apps, software, herramientas y videos publicados por la comunidad; ver y descargar es libre.\n- Videos: feed vertical a pantalla completa.\n- Blogs: crea tu propio sitio o blog con un editor de bloques.\n- Chats: mensajes privados y grupos.\n- Academy: cursos de programación con ejercicios, evaluaciones y certificado.\n- Planes (antes Economía): Premium, Lurs, ganancias y retiros.\n- Business: modo profesional para organizar publicaciones en proyectos y trabajar en equipo.\n- Nexa: esta IA que te ayuda.\n(Shield Cloud es un proyecto futuro y aún no está disponible).', items: [] }] },
+  html: { q: 'prueba', r: [200, { ok: true, texto: 'Hola <img src=x onerror="window.__xss=1"> y **negrita**.\n\n<script>window.__xss=2</script>', items: [] }] },
+  invitado: { q: 'hola nexa', sesion: false, r: [401, { ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' }] },
+  limite: { q: 'otra pregunta', r: [402, { ok: false, code: 'IA_LIMITE', error: 'Usaste tus 10 mensajes gratis de hoy. Puedes seguir con Lurs o hacerte Premium.' }] },
+};
+const C = contador('Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)');
+const ESPERADO = {
+  lurveta: async (p, v) => {
+    C.prueba('titular corto y completo, sin «…»', v.lead === 'Lurveta es una plataforma para crear, publicar y descubrir.', v.lead);
+    C.prueba('la lista sale como lista (7 elementos)', v.li === 7, v.li);
+    C.prueba('negrita dentro de la lista', v.strong >= 7, v.strong);
+    C.prueba('el texto no se repite', v.repetido === false);
+    C.prueba('los dos botones de Nexa aparecen', v.botones.join('|') === 'Conocer Academy|Ver Planes', v.botones.join('|'));
+    await p.click('[data-a="nexa-acc"][data-i="1"]'); await espera(900);
+    C.prueba('«Ver Planes» abre Planes', await p.evaluate(() => document.documentElement.dataset.v3) === 'economy');
+  },
+  codigo: async (p, v) => {
+    C.prueba('dos bloques de código con su sangría', v.pre === 2 && /\n {4}print\(fruta\)/.test(v.preTxt), v.preTxt.slice(0, 80));
+    C.prueba('código en línea', v.code >= 2, v.code);
+    C.prueba('dice cuánto costó en Lurs', /costó 1,46 Lurs/.test(v.texto));
+  },
+  recomendar: async (p, v) => {
+    C.prueba('tarjeta MEJOR OPCIÓN y las demás', /MEJOR OPCIÓN/.test(v.texto) && /Ruta Nocturna/.test(v.texto) && /Neón Runner/.test(v.texto));
+    await p.click('[data-a="nexa-acc"][data-i="0"]'); await espera(900);
+    C.prueba('«Ver todos los juegos» abre Explorar con Juegos', await p.evaluate(() => document.documentElement.dataset.v3) === 'explore');
+  },
+  pasos: async (p, v) => C.prueba('pasos numerados del 1 al 4', v.ol === 4, v.ol),
+  largo: async (p, v) => {
+    C.prueba('sin titular cuando la primera frase es larga, y sin «…»', !v.lead && !/…/.test(v.texto), v.lead);
+    C.prueba('dos párrafos', v.p >= 2, v.p);
+  },
+  pantallazo: async (p, v) => {
+    C.prueba('la respuesta del pantallazo: titular entero y lista', /^Lurveta es una plataforma con varios servicios/.test(v.lead) && v.li === 8 && !/…/.test(v.lead), v.lead);
+  },
+  html: async (p, v) => {
+    C.prueba('el HTML de una respuesta se muestra como texto y no se ejecuta', v.xss === null && /<img src=x/.test(v.texto) && v.img === 0, String(v.xss));
+  },
+  invitado: async (p, v) => {
+    C.prueba('sin cuenta ofrece crear cuenta', /Crea tu cuenta para hablar con Nexa/.test(v.texto) && /Crear cuenta gratis/.test(v.texto));
+    await p.evaluate(() => { window.ugPedirSesion = a => { window.__pedido = a; }; });
+    await p.click('[data-a="nexa-cuenta"]'); await espera(300);
+    C.prueba('«Crear cuenta gratis» pide la sesión', await p.evaluate(() => window.__pedido) === 'hablar con Nexa');
+  },
+  limite: async (p, v) => {
+    C.prueba('sin cupo: «Ver opciones»', /Llegaste a tu límite de Nexa/.test(v.texto) && /Ver opciones/.test(v.texto));
+    await p.click('[data-a="nexa-opciones"]'); await espera(1200);
+    C.prueba('«Ver opciones» abre Mensajes de Nexa en la v3 (no el panel viejo)', await p.evaluate(() => document.documentElement.dataset.v3 === 'page' && /Seguir con Lurs/.test(document.querySelector('main.v3-scr').innerText) && !document.getElementById('nxPanel')?.classList.contains('open')));
+  },
+};
+(async () => {
+  const web = await servirRaiz(path.join(__dirname, '..', '..')), b = await navegador();
+  const solo = process.argv.slice(2);
+  for (const [nombre, c] of Object.entries(CASOS)) {
+    if (solo.length && !solo.includes(nombre)) continue;
+    const sesion = c.sesion !== false;
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await ctx.addInitScript(([s]) => { try {
+      localStorage.setItem('lv3app', '1'); localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('lv_banner_planes', String(Date.now()));
+      localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.2-P4.8', f: new Date().toISOString() }));
+      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'jhonatan'); localStorage.setItem('ug_legal_ses', JSON.stringify({ v: 'T9.2-P4.8', u: 'jhonatan', s: '*', f: new Date().toISOString() })); }
+    } catch (_) {} }, [sesion]);
+    await ctx.route('**/*', r => {
+      const q = r.request(), U = new URL(q.url()), ruta = U.pathname, propio = U.origin === web.url;
+      const local = propio && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
+      const api = U.origin === API ? ruta : local ? ruta : null;
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS' };
+      const json = (body, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: cors });
+      if (U.hostname === 'res.cloudinary.com') { const n = +(ruta.match(/p(\d)\.jpg/) || [0, 1])[1]; const col = ['#3a2a5c', '#5c2a2a', '#2a4a5c', '#2a5c3a', '#5c4a2a'][n % 5]; return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="700"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b0a0c"/></linearGradient></defs><rect width="520" height="700" fill="url(#g)"/><circle cx="360" cy="220" r="120" fill="rgba(255,255,255,.08)"/></svg>` }); }
+      if (api === null) return propio || U.hostname.endsWith('fonts.googleapis.com') || U.hostname.endsWith('fonts.gstatic.com') || U.hostname === 'unpkg.com' ? r.continue() : r.abort();
+      if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      if (ruta === '/items') return json(ITEMS);
+      if (ruta === '/nexus/chat') return setTimeout(() => json(c.r[1], c.r[0]), 600);
+      if (ruta === '/nexus/cuota') return json({ ok: true, premium: false, gratisDia: 10, usadosHoy: 10, restantesHoy: 0, creditos: 0, lurs: { activo: false, disponibles: 120, lursMillonEntrada: 200, lursMillonSalida: 400, minimo: 1 } });
+      if (ruta.startsWith('/search/query')) return json({ success: true, items: [] });
+      if (ruta === '/monedas/saldo') return json({ success: true, upcoins: { total: 2480 } });
+      if (ruta.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T9.2-P4.8' });
+      if (ruta.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
+      return json([]);
+    });
+    const p = await ctx.newPage(); const err = [];
+    p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) err.push(e.message); });
+    await p.goto(`${web.url}/public/biblioteca.html`, { waitUntil: 'domcontentloaded' }); await espera(3000);
+    if (OUT) require('fs').mkdirSync(OUT, { recursive: true });
+    await p.evaluate(() => { document.getElementById('preloader')?.remove(); });
+    await p.fill('#nx-home', c.q); await p.press('#nx-home', 'Enter');
+    await espera(2600);
+    C.seccion(`${nombre} · «${c.q}»`);
+    const v = await p.evaluate(() => {
+      const m = document.querySelector('main.v3-scr'), r = m && m.querySelector('.nx-resp'), h2 = m && m.querySelector('h2');
+      const t = m ? m.innerText : '';
+      return { texto: t, lead: h2 ? h2.textContent : '', li: r ? r.querySelectorAll('li').length : 0, ol: r ? r.querySelectorAll('ol li').length : 0, strong: r ? r.querySelectorAll('strong').length : 0,
+        pre: r ? r.querySelectorAll('pre').length : 0, preTxt: r ? [...r.querySelectorAll('pre')].map(x => x.textContent).join('\n') : '', code: r ? r.querySelectorAll('p code, li code').length : 0,
+        p: r ? r.querySelectorAll('p').length : 0, img: r ? r.querySelectorAll('img').length : 0, xss: window.__xss ?? null,
+        repetido: !!(h2 && r && r.innerText.includes(h2.textContent.replace(/\.$/, ''))), botones: m ? [...m.querySelectorAll('[data-a="nexa-acc"]')].map(x => x.textContent.trim()) : [] };
+    });
+    C.prueba('se ve la pantalla de Nexa', await p.evaluate(() => document.documentElement.dataset.v3) === 'nexa');
+    if (OUT) {
+      await p.screenshot({ path: path.join(OUT, `${nombre}-1.png`) });
+      const alto = await p.evaluate(() => { const m = document.querySelector('main.v3-scr'); return m ? m.scrollHeight - m.clientHeight : 0; });
+      if (alto > 120) { await p.evaluate(() => { const m = document.querySelector('main.v3-scr'); m.scrollTop = m.scrollHeight; }); await espera(700); await p.screenshot({ path: path.join(OUT, `${nombre}-2.png`) }); await p.evaluate(() => { document.querySelector('main.v3-scr').scrollTop = 0; }); }
+    }
+    C.prueba('sin desborde horizontal', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('main.v3-scr > div > *')].some(e => e.getBoundingClientRect().right > innerWidth + 1))));
+    if (ESPERADO[nombre]) await ESPERADO[nombre](p, v);
+    C.prueba('sin errores de JavaScript', !err.length, err.join(' | '));
+    await ctx.close();
+  }
+  await b.close(); web.cerrar();
+  process.exitCode = C.fin() ? 1 : 0;
+})().catch(e => { console.error(e); process.exitCode = 1; });

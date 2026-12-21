@@ -75,7 +75,7 @@
   // ── Estado ──────────────────────────────────────────────────────────────────
   const S = {
     screen: 'home', from: 'home', cat: 'todo', query: '', detail: null, dl: 'idle', follow: null,
-    nexa: { q: '', thinking: false, texto: '', sub: '', items: [], error: '', code: '' }, filt: {},
+    nexa: { q: '', thinking: false, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' }, filt: {},
     page: null, saldo: null, blog: null, vivos: null, legado: false, ghost: null,
   };
   const SIDE = new Set(['profile', 'page', 'economy', 'tools', 'settings', 'business']);   // pantallas que entran deslizándose de lado
@@ -191,11 +191,71 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
   }
 
   // ── 3 · Respuesta de Nexa ───────────────────────────────────────────────────
-  const limpiar = t => String(t || '').replace(/\*\*|__|`|#+\s/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim();
+  // Formato de las respuestas (auditoría de Nexa, 21 dic 2026). Antes se borraban los saltos de línea y la negrita y la
+  // primera frase iba de titular: si pasaba de 180 letras se cortaba con «…» y se repetía entera debajo. Ahora es Markdown
+  // seguro: se escapa TODO y solo se crean párrafos, listas, negrita, cursiva y código; los enlaces quedan como texto.
+  const NX_TXT = 'font-size:15.5px;line-height:1.62;color:#DAD4CB';
+  const NX_RE_UL = /^\s*[-•*+]\s+(.+)$/, NX_RE_OL = /^\s*(\d{1,3})[.)]\s+(.+)$/;
+  function nxInline(t) {
+    const cods = [];
+    const s = esc(String(t || '').replace(/`([^`\n]+)`/g, (_, c) => (cods.push(c), `\u0001${cods.length - 1}\u0001`)))
+      .replace(/\[([^\]\n]+)\]\([^)\s]+\)/g, '$1')
+      .replace(/\*\*([^*\n]+?)\*\*|__([^_\n]+?)__/g, (_, x, y) => `<strong style="font-weight:600;color:#F4F1EC">${x || y}</strong>`)
+      .replace(/(^|[^*\w])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+    return s.replace(/\u0001(\d+)\u0001/g, (_, i) => `<code style="padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.08);font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#F4F1EC">${esc(cods[+i])}</code>`);
+  }
+  function nxBloques(t) {
+    const L = String(t || '').replace(/\r\n?/g, '\n').split('\n'), out = [];
+    let i = 0, par = [];
+    const cerrar = () => { if (par.length) { out.push({ tipo: 'p', lineas: par }); par = []; } };
+    while (i < L.length) {
+      const l = L[i], f = l.match(/^\s*```\s*([\w+#.-]*)\s*$/);
+      if (f) { cerrar(); const cod = []; i++; while (i < L.length && !/^\s*```\s*$/.test(L[i])) cod.push(L[i++]); i++; out.push({ tipo: 'code', texto: cod.join('\n') }); continue; }
+      if (!l.trim() || /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(l) || /^\s*\|[\s:|-]+\|\s*$/.test(l)) { cerrar(); i++; continue; }
+      const h = l.match(/^\s*#{1,6}\s+(.+)$/);
+      if (h) { cerrar(); out.push({ tipo: 'h', texto: h[1] }); i++; continue; }
+      const ul = l.match(NX_RE_UL), ol = !ul && l.match(NX_RE_OL);
+      if (ul || ol) {
+        cerrar();
+        const tipo = ul ? 'ul' : 'ol', re = ul ? NX_RE_UL : NX_RE_OL, items = [];
+        while (i < L.length) {
+          const m = L[i].match(re);
+          if (m) { items.push(ul ? m[1] : m[2]); i++; }
+          else if (items.length && /^\s{2,}\S/.test(L[i]) && !NX_RE_UL.test(L[i]) && !NX_RE_OL.test(L[i])) { items[items.length - 1] += ' ' + L[i].trim(); i++; }
+          else break;
+        }
+        out.push({ tipo, items, inicio: ol ? +ol[1] : 1 }); continue;
+      }
+      // Una tabla (el prompt las evita) se lee como líneas «celda · celda»
+      par.push(/^\s*\|.*\|\s*$/.test(l) ? l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()).filter(Boolean).join(' · ') : l.trim()); i++;
+    }
+    cerrar();
+    return out;
+  }
+  // Titular (serif grande del diseño): la primera frase, solo si es corta. Si no lo es, no hay titular: nunca se corta ni se repite.
+  const nxPlano = x => String(x || '').replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
   function partirRespuesta(t) {
-    const s = limpiar(t), m = s.match(/^(.{12,180}?[.!?¡¿])(\s|$)/);
-    if (!m) return s.length > 140 ? [s.slice(0, 140).replace(/\s\S*$/, '') + '…', s] : [s, ''];
-    return [m[1], s.slice(m[1].length).trim()];
+    const bl = nxBloques(t);
+    if (!bl.length || bl[0].tipo !== 'p') return { lead: '', bloques: bl };
+    const [l0, ...mas] = bl[0].lineas;
+    let lead = '', resto = '';
+    if (nxPlano(l0).length <= 130) lead = l0;
+    else { const m = l0.match(/^(.{4,130}?[.!?…:])(\s+|$)/); if (!m || nxPlano(m[1]).length > 130) return { lead: '', bloques: bl }; lead = m[1]; resto = l0.slice(m[0].length).trim(); }
+    const lineas = [resto, ...mas].filter(Boolean), bloques = bl.slice(1);
+    if (lineas.length) bloques.unshift({ tipo: 'p', lineas });
+    return { lead: nxPlano(lead).replace(/:$/, '.'), bloques };
+  }
+  function nxCuerpoHTML(bloques) {
+    return bloques.map((b, k) => {
+      const d = `animation-delay:${(0.12 + Math.min(k, 6) * 0.04).toFixed(2)}s`;
+      if (b.tipo === 'p') return `<p class="v3-rise" style="margin:14px 0 0;${NX_TXT};${d}">${b.lineas.map(nxInline).join('<br>')}</p>`;
+      if (b.tipo === 'h') return `<p class="v3-rise" style="margin:22px 0 0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#B3A8FF;${d}">${nxInline(nxPlano(b.texto))}</p>`;
+      if (b.tipo === 'code') return `<pre class="v3-rise" tabindex="0" aria-label="Código" style="margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow-x:auto;-webkit-overflow-scrolling:touch;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#E8E2D9;white-space:pre;${d}"><code>${esc(b.texto)}</code></pre>`;
+      const ol = b.tipo === 'ol';
+      return `<${b.tipo} class="v3-rise" role="list"${ol && b.inicio !== 1 ? ` start="${b.inicio}"` : ''} style="margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;${d}">${b.items.map((x, j) => `<li style="position:relative;padding-left:${ol ? 26 : 20}px;${NX_TXT}">${ol
+        ? `<span aria-hidden="true" style="position:absolute;left:0;top:0;min-width:20px;font-weight:600;color:#B3A8FF">${b.inicio + j}.</span>`
+        : '<span aria-hidden="true" style="position:absolute;left:2px;top:.66em;width:6px;height:6px;border-radius:50%;background:#B3A8FF"></span>'}${nxInline(x)}</li>`).join('')}</${b.tipo}>`;
+    }).join('');
   }
   function resultadosNexa() {
     const N = S.nexa, F = S.filt, porId = new Map(items().map(i => [i._id, i]));
@@ -218,14 +278,18 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
 <span style="font-size:13px;color:#8E8880;text-align:center">“${esc(N.q)}”</span>
 </div>`;
     } else if (N.error) {
+      // Cada error con su salida: sin cuenta → crear cuenta; sin cupo → la página de Mensajes de Nexa (antes abría el panel viejo)
+      const E = { IA_LOGIN: ['Crea tu cuenta para hablar con Nexa.', 'Crear cuenta gratis', 'nexa-cuenta'], IA_LIMITE: ['Llegaste a tu límite de Nexa.', 'Ver opciones', 'nexa-opciones'],
+        IA_SIN_LURS: ['Te faltan Lurs para seguir.', 'Recargar Lurs', 'recargar'], IA_EN_CURSO: ['Nexa sigue con tu mensaje anterior.', 'Intentar otra vez', 'nexa-reintentar'] }[N.code]
+        || ['Nexa no pudo responder.', 'Intentar otra vez', 'nexa-reintentar'];
       cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
 <div class="v3-rise" style="margin-top:18px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
-<span style="${SERIF};font-size:28px;line-height:1">${N.code ? 'Se acabaron tus mensajes de hoy.' : 'Nexa no pudo responder.'}</span>
+<span style="${SERIF};font-size:28px;line-height:1">${E[0]}</span>
 <span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.error)}</span>
-<button data-a="${N.code ? 'nexa-opciones' : 'nexa-reintentar'}" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${N.code ? 'Ver opciones' : 'Intentar otra vez'}</button>
+<button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button>
 </div>`;
     } else {
-      const res = resultadosNexa(), [frase, sub] = [N.texto, N.sub];
+      const res = resultadosNexa(), frase = N.texto;
       const cats = [...new Set(N.items.map(x => (items().find(i => i._id === (x._id || x.id)) || x).category).filter(Boolean))].slice(0, 3);
       const fdefs = [['top', 'Mejor valorados'], ['ligero', 'Ligeros · < 1 GB'], ...cats.map(c => ['cat:' + c, cat(c)])];
       const on = k => k.startsWith('cat:') ? S.filt.cat === k.slice(4) : !!S.filt[k];
@@ -252,10 +316,12 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
 <span style="font-size:14px;line-height:1.5;color:#A39C93">Quita uno y Nexa vuelve a ordenar los resultados.</span>
 <button data-a="filtros-reset" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">Restablecer filtros</button></div>`;
       }
+      const acc = (N.acciones || []).length ? `<div class="v3-rise" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;animation-delay:.18s">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(140,120,255,.12);color:#E1DCFF;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(167,155,255,.32)">${esc(x.etiqueta || x.valor)}${ic(P.arrow, 15)}</button>`).join('')}</div>` : '';
+      const costo = N.lurs && N.lurs.costo != null ? `<p class="v3-rise" style="margin:16px 0 0;font-size:12px;color:#8E8880;animation-delay:.2s">Esta respuesta costó ${esc(String(Math.round(N.lurs.costo * 100) / 100).replace('.', ','))} Lurs.</p>` : '';
       cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
-<p class="v3-rise" style="margin:12px 0 0;${SERIF};font-size:32px;line-height:1.04;letter-spacing:-.01em;animation-delay:.08s">${esc(frase)}</p>
-${sub ? `<p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.14s">${esc(sub)}</p>` : ''}
-${filtros}${lista}`;
+${frase ? `<h2 class="v3-rise" style="margin:12px 0 0;${SERIF};font-weight:400;font-size:${frase.length <= 60 ? 32 : 26}px;line-height:1.08;letter-spacing:-.01em;animation-delay:.08s">${esc(frase)}</h2>` : ''}
+${N.bloques && N.bloques.length ? `<div class="nx-resp" style="${frase ? '' : 'margin-top:2px'}">${nxCuerpoHTML(N.bloques)}</div>` : ''}
+${acc}${costo}${filtros}${lista}`;
     }
     return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-200px;height:520px;background:radial-gradient(closest-side,rgba(140,120,255,.2),rgba(140,120,255,0));pointer-events:none"></div>
 <div style="position:relative;padding:18px 20px 120px">${top}${cuerpo}</div>`;
@@ -264,13 +330,47 @@ ${filtros}${lista}`;
 <label for="nx-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
 ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
 </form>`;
+  function nexaAccion(x) {
+    if (!x) return;
+    if (x.tipo === 'filtrar_categoria') { S.cat = CATS.some(c => c[0] === x.valor) ? x.valor : 'todo'; ir('explore'); return; }
+    if (x.tipo === 'buscar') { buscarEnCatalogo(x.valor); return; }
+    const sesion = (fn, que) => (yo() ? fn() : g('ugPedirSesion')?.(que));
+    switch (x.valor) {
+      case 'main': ir('home'); break;
+      case 'favs': sesion(() => abrirFavoritos(), 'ver tus favoritos'); break;
+      case 'economia': ir('economy'); break;
+      case 'profile': sesion(() => abrirPerfil(yo()), 'ver tu perfil'); break;
+      case 'new': ir('blog'); break;
+      case 'academy': location.href = '/academy/' + (/^[a-z0-9-]{1,60}$/.test(x.curso || '') ? `?c=${x.curso}` : ''); break;
+      case 'chats': location.href = './chats.html'; break;
+      case 'business': if (window.LurvetaBusiness) window.LurvetaBusiness.abrir(); else location.href = './business.html'; break;
+      case 'herramientas': ir('tools'); break;
+      case 'publicar': abrirPublicar(); break;
+      case 'ajustes': ir('settings'); break;
+      case 'ayuda': abrirDesc('ayuda'); break;
+      case 'notificaciones': sesion(() => abrirNotificaciones(), 'ver tus notificaciones'); break;
+      case 'mensajes-nexa': abrirEco2('nexa-mensajes'); break;
+    }
+  }
+  // «Buscar X» que propone Nexa: el buscador del catálogo, sin gastar otro mensaje de Nexa
+  async function buscarEnCatalogo(q) {
+    const texto = String(q || '').trim().slice(0, 80); if (!texto) return;
+    const n = ++nexaSeq;
+    S.filt = {}; S.nexa = { q: texto, thinking: true, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
+    ir('nexa');
+    const s2 = await jget(`/search/query?q=${encodeURIComponent(texto)}&limit=24`, 8000);
+    if (n !== nexaSeq) return;
+    const lista = s2.ok && Array.isArray(s2.d.items) ? s2.d.items : [];
+    S.nexa = { ...S.nexa, thinking: false, texto: lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.', items: lista };
+    if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
+  }
   let nexaSeq = 0;
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
     if (!texto) { d.getElementById('nx-home')?.focus(); return; }
     const n = ++nexaSeq;
     S.query = ''; S.filt = {};
-    S.nexa = { q: texto, thinking: true, texto: '', sub: '', items: [], error: '', code: '' };
+    S.nexa = { q: texto, thinking: true, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
     ir('nexa');
     const h = { 'Content-Type': 'application/json' }; if (tok()) h.Authorization = `Bearer ${tok()}`;
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
@@ -283,6 +383,8 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     if (n !== nexaSeq) return;
     if (r && r.status === 402 && (j.code === 'IA_LIMITE' || j.code === 'IA_SIN_LURS')) {
       S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabaron tus mensajes gratis de hoy.', code: j.code };
+    } else if (r && (r.status === 401 || r.status === 429)) {
+      S.nexa = { ...S.nexa, thinking: false, error: j.error || (r.status === 401 ? 'Crea tu cuenta gratis para hablar con Nexa.' : 'Espera unos segundos y vuelve a preguntar.'), code: r.status === 401 ? 'IA_LOGIN' : (j.code || 'IA_EN_CURSO') };
     } else if (!r || !r.ok || !j.ok) {
       S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Nexa no pudo responder ahora.' };
     } else {
@@ -292,8 +394,8 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
         if (s.ok && Array.isArray(s.d.items)) lista = s.d.items;
       }
       if (n !== nexaSeq) return;
-      const [frase, sub] = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
-      S.nexa = { ...S.nexa, thinking: false, texto: frase, sub, items: lista };
+      const { lead, bloques } = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
+      S.nexa = { ...S.nexa, thinking: false, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null };
     }
     if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
   }
@@ -2426,7 +2528,9 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'banner-cerrar': bannerVer = false; d.getElementById('v3-banner')?.replaceChildren(); break;
       case 'pregunta-nexa': ir('home', { foco: true }); break;
       case 'nexa-reintentar': preguntar(S.nexa.q); break;
-      case 'nexa-opciones': if (typeof nxToggle === 'function') nxToggle(); break;
+      case 'nexa-opciones': abrirEco2('nexa-mensajes'); break;
+      case 'nexa-cuenta': g('ugPedirSesion')?.('hablar con Nexa'); break;
+      case 'nexa-acc': nexaAccion((S.nexa.acciones || [])[+b.dataset.i]); break;
       case 'filtro': { const k = b.dataset.k; if (k.startsWith('cat:')) S.filt.cat = S.filt.cat === k.slice(4) ? null : k.slice(4); else S.filt[k] = !S.filt[k]; refrescar(); break; }
       case 'filtros-reset': S.filt = {}; refrescar(); break;
       case 'cat': S.cat = b.dataset.k; explorarMostrados = 0; pintar({ sinAnim: true, mantener: true }); break;
