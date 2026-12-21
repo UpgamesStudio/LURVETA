@@ -7,20 +7,20 @@ permissions:
 jobs:
   capturas:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with: { ref: claude/portada-sin-racing, path: pr }
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with: { ref: main, path: main }
+        with: { ref: claude/borrar-propias }
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with: { node-version: 22 }
-      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: node scripts/capturas-portada.js
+      - run: cd test/real && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: mkdir -p capturas && node test/real/v3app.js
+        env: { CAPTURAS: capturas }
       - name: Subir capturas a una rama temporal
+        if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan claude/capturas-auditoria
-          git rm -rq --cached . ; git clean -fdq -e capturas
-          git add capturas && git commit -qm "Capturas de la auditoría (temporal)" && git push -f origin claude/capturas-auditoria
+          mkdir -p /tmp/c && cp capturas/v3-editar-eliminar.png capturas/v3-eliminar-confirmar.png capturas/v3-tras-eliminar.png /tmp/c/
+          git checkout -q --orphan claude/capturas-v3
+          git rm -rq --cached . ; git clean -fdxq
+          cp /tmp/c/* . && git add *.png && git commit -qm "Capturas de borrar publicaciones (temporal)" && git push -f origin claude/capturas-v3
