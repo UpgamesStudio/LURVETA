@@ -991,6 +991,13 @@ body::before{opacity:.45}body::after{display:none}
         <div class="vivo-g"><p class="ct" style="margin:0">Actividad en vivo</p><p class="cs" style="margin:0 0 8px">Últimos 60 minutos, minuto a minuto · se actualiza cada 15 s</p>
           <div class="vivo-bars" id="vvBars"></div><div class="vivo-ley" id="vvLey"></div><div class="vivo-act" id="vvAct"></div></div>
       </div>
+      <div class="sec-h"><h3>Lurveta en vivo</h3><small id="pvHora">Cargando…</small></div>
+      <div class="card" id="pvAlertas" style="display:none;margin-bottom:14px"></div>
+      <div class="kpis" id="pvKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="card"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><div><p class="ct" style="margin:0">🛡️ Archivos y antivirus</p><p class="cs" style="margin:0">Lurveta solo aloja archivos: cada uno pasa por ClamAV antes de poder descargarse</p></div><button class="btn sm" id="pvProbar" onclick="pvProbar()">Probar la subida ahora</button></div><div id="pvAloj" style="margin-top:10px"><div class="skel"></div></div></div>
+        <div class="card"><p class="ct">💎 Lurs, ventas y Nexa</p><p class="cs">1 Lur = US$0,02 · ventas con dinero (Mercado Pago y PayPal)</p><div id="pvEco"><div class="skel"></div></div></div>
+      </div>
       <div class="kpis" id="dKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
       <details class="mas" style="margin-top:0"><summary>Más cifras <small>ventas, Lurs, comentarios y lista negra</small></summary><div class="kpis" id="dKpis2"></div></details>
       <div class="grid2" style="margin-bottom:14px">
@@ -998,8 +1005,8 @@ body::before{opacity:.45}body::after{display:none}
         <div class="card"><p class="ct">Publicaciones nuevas</p><p class="cs">Últimos 14 días</p><div id="chI"></div></div>
       </div>
       <div class="grid2">
-        <div class="card"><p class="ct">🏆 Top creadores</p><p class="cs">Por visualizaciones de publicidad</p><div id="dTop"></div></div>
-        <div class="card"><p class="ct">🔥 Más rentables</p><p class="cs">Publicaciones con más anuncios vistos</p><div id="dMas"></div></div>
+        <div class="card"><p class="ct">🏆 Top creadores</p><p class="cs">Por descargas de sus publicaciones</p><div id="dTop"></div></div>
+        <div class="card"><p class="ct">🔥 Más descargadas</p><p class="cs">Publicaciones con más descargas</p><div id="dMas"></div></div>
       </div>
       <details class="mas"><summary>Análisis de la bienvenida <small>guía de inicio y prueba A/B</small></summary>
       <div class="card" style="margin-top:14px">
@@ -1017,7 +1024,7 @@ body::before{opacity:.45}body::after{display:none}
       <div class="vh"><div><h2>Métricas</h2><p>Cuánta gente llega, busca, abre fichas, va a descargar, vuelve y crea cuenta. Eventos anónimos de la web (sin IP ni datos personales) + descargas y cuentas reales.</p></div>
         <div class="chips" id="mtF"><button class="chip" data-d="7">7 días</button><button class="chip on" data-d="30">30 días</button><button class="chip" data-d="90">90 días</button></div></div>
       <div class="kpis" id="mtKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
-      <div class="card" style="margin-bottom:14px"><p class="ct">📈 Día a día</p><p class="cs" id="mtLeyenda">Visitantes, anuncios vistos y cuentas nuevas</p><div id="mtSerie"></div></div>
+      <div class="card" style="margin-bottom:14px"><p class="ct">📈 Día a día</p><p class="cs" id="mtLeyenda">Visitantes, descargas y cuentas nuevas</p><div id="mtSerie"></div></div>
       <div class="grid2" style="margin-bottom:14px">
         <div class="card"><p class="ct">🔻 Embudo (últimos 7 días)</p><p class="cs">Visitantes únicos que llegaron a cada paso</p><div id="mtEmb"></div></div>
         <div class="card"><p class="ct">🔁 Vuelven</p><p class="cs" id="mtRetSub">Quienes llegaron por primera vez hace 8–21 días</p><div id="mtRet"></div></div>
@@ -1855,8 +1862,8 @@ function rDash() {
   $('dKpis').innerHTML =
     k('people', 'var(--g1)', num(d.usuarios?.total), 'Usuarios', `Hoy <b>+${num(d.usuarios?.hoy)}</b> · Semana <b>+${num(d.usuarios?.semana)}</b>`) +
     k('game-controller', 'var(--info)', num(d.items?.total), 'Publicaciones', `Aprobadas <b>${num(d.items?.aprobados)}</b> · Hoy <b>+${num(d.items?.hoy)}</b>`) +
-    k('megaphone', 'var(--vio)', num(d.descargas?.total), 'Anuncios vistos', `Hoy <b>+${num(d.descargas?.hoy)}</b>`) +
-    k('trending-up', 'var(--g1)', money((d.descargas?.hoy || 0) * cpmCreador() / 1000), 'Pago a creadores hoy', `Tarifa <b>${money(cpmCreador())}</b> por 1.000 visualizaciones de publicidad`, 'k-hero') +
+    k('cloud-download', 'var(--vio)', num(d.descargas?.total), 'Descargas', `Hoy <b>+${num(d.descargas?.hoy)}</b> · directas desde Lurveta`) +
+    k('wallet', 'var(--g1)', money(d.finanzas?.pendienteDePago), 'Retiros por pagar', `Lurs ganados por creadores ≈ <b>${money(d.finanzas?.saldoEnCirculacion)}</b>`, 'k-hero') +
     '';
   $('dKpis2').innerHTML =
     k('diamond', 'var(--warn)', ucFmt(ucDe(d.finanzas?.saldoEnCirculacion)), 'Lurs ganados por creadores', `≈ ${money(d.finanzas?.saldoEnCirculacion)} · por pagar <b>${money(d.finanzas?.pendienteDePago)}</b>`) +
@@ -1864,8 +1871,8 @@ function rDash() {
     k('chatbubbles', 'var(--g2)', num(d.comentarios?.total), 'Comentarios', `Hoy <b>+${num(d.comentarios?.hoy)}</b>`) +
     k('ban', 'var(--org)', num(d.usuarios?.listaNegra), 'Lista negra', 'Cuentas vigiladas');
   const tbl = (rows, head) => rows?.length ? `<table class="tbl"><tr>${head}</tr>${rows}</table>` : '<div class="empty" style="padding:20px">Sin datos todavía</div>';
-  $('dTop').innerHTML = tbl((d.topUploaders || []).map((u, i) => `<tr><td class="muted">${i + 1}</td><td style="color:var(--g1);font-weight:700">@${esc(u._id)}</td><td class="num">${num(u.totalDescargas)}</td><td class="num muted">${num(u.totalItems)}</td></tr>`).join(''), '<th>#</th><th>Creador</th><th class="num">Anuncios vistos</th><th class="num">Items</th>');
-  $('dMas').innerHTML = tbl((d.itemsMasDescargados || []).map((j, i) => `<tr><td class="muted">${i + 1}</td><td class="ell">${esc(j.title)}</td><td class="muted">@${esc(j.usuario)}</td><td class="num">${num(j.descargasEfectivas)}</td></tr>`).join(''), '<th>#</th><th>Título</th><th>Por</th><th class="num">Anuncios vistos</th>');
+  $('dTop').innerHTML = tbl((d.topUploaders || []).map((u, i) => `<tr><td class="muted">${i + 1}</td><td style="color:var(--g1);font-weight:700">@${esc(u._id)}</td><td class="num">${num(u.totalDescargas)}</td><td class="num muted">${num(u.totalItems)}</td></tr>`).join(''), '<th>#</th><th>Creador</th><th class="num">Descargas</th><th class="num">Publicaciones</th>');
+  $('dMas').innerHTML = tbl((d.itemsMasDescargados || []).map((j, i) => `<tr><td class="muted">${i + 1}</td><td class="ell">${esc(j.title)}</td><td class="muted">@${esc(j.usuario)}</td><td class="num">${num(j.descargasEfectivas)}</td></tr>`).join(''), '<th>#</th><th>Título</th><th>Por</th><th class="num">Descargas</th>');
 }
 
 // Actividad reciente del equipo (solo el dueño ve la auditoría): las últimas acciones que cambiaron algo
@@ -1934,10 +1941,10 @@ async function loadInf() {
   const max = Math.max(1, ...I.porDia.map(d => d.visitantes));
   el.innerHTML = (I.enCurso ? '<div class="card" style="margin-bottom:14px;border-color:rgba(255,204,77,.4)"><span class="small">⏳ Mes en curso: las cifras siguen subiendo. El informe definitivo queda el día 1 del mes siguiente.</span></div>' : '')
     + `<div class="inf-res">${I.resumen.map(r => `<div class="card"><span>${esc(r.nombre)}</span><b>${f(r.valor)}</b>${cambio(r)}</div>`).join('')}</div>`
-    + `<div class="card" style="margin-bottom:14px"><p class="ct">Visitantes por día</p><p class="cs">${esc(I.nombre)}</p><div class="bars">${I.porDia.map(d => `<div class="bar" style="height:${Math.max(2, d.visitantes / max * 100)}%" data-tip="${d.dia.slice(8)} · ${f(d.visitantes)} visitantes · ${f(d.cuentas)} cuentas · ${f(d.anuncios)} anuncios vistos"></div>`).join('')}</div><div class="bars-x"><span>1</span><span>${I.porDia.length}</span></div></div>`
+    + `<div class="card" style="margin-bottom:14px"><p class="ct">Visitantes por día</p><p class="cs">${esc(I.nombre)}</p><div class="bars">${I.porDia.map(d => `<div class="bar" style="height:${Math.max(2, d.visitantes / max * 100)}%" data-tip="${d.dia.slice(8)} · ${f(d.visitantes)} visitantes · ${f(d.cuentas)} cuentas · ${f(d.anuncios)} descargas"></div>`).join('')}</div><div class="bars-x"><span>1</span><span>${I.porDia.length}</span></div></div>`
     + '<div class="grid2">'
-    + tabla('🏆 Creadores del mes', 'Por anuncios vistos en sus publicaciones', ['Creador', 'Anuncios vistos', 'Ganancia est.'], I.topCreadores.slice(0, 10).map(c => ['@' + esc(c.usuario), f(c.anuncios), money(c.ganancia)]))
-    + tabla('🔥 Publicaciones del mes', 'Las que más anuncios vistos generaron', ['Publicación', 'Anuncios vistos'], I.topPublicaciones.slice(0, 10).map(p => [esc(p.titulo), f(p.anuncios)]))
+    + tabla('🏆 Creadores del mes', 'Por descargas de sus publicaciones', ['Creador', 'Descargas', 'Ganancia est.'], I.topCreadores.slice(0, 10).map(c => ['@' + esc(c.usuario), f(c.anuncios), money(c.ganancia)]))
+    + tabla('🔥 Publicaciones del mes', 'Las más descargadas', ['Publicación', 'Descargas'], I.topPublicaciones.slice(0, 10).map(p => [esc(p.titulo), f(p.anuncios)]))
     + tabla('🔎 Lo más buscado', 'Frases completas', ['Búsqueda', 'Veces'], I.busquedas.slice(0, 10).map(b => [esc(b.q), f(b.n)]))
     + tabla('🕳️ Buscado y no encontrado', 'Contenido que falta en Lurveta', ['Búsqueda', 'Veces'], I.busquedasVacias.slice(0, 10).map(b => [esc(b.q), f(b.vacias)]))
     + (I.pagos ? tabla('💸 Pagos a creadores', 'Solicitudes del mes por estado', ['Estado', 'Solicitudes', 'Monto'], I.pagos.porEstado.map(p => [esc(p.estado), f(p.n), money(p.monto)])) : '')
@@ -1964,9 +1971,9 @@ function infImprimir() {
   w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Lurveta · Informe de ${esc(I.nombre)}</title><style>body{font-family:system-ui,sans-serif;color:#111;margin:28px;font-size:12px}h1{margin:0}h2{font-size:14px;margin:22px 0 6px;border-bottom:2px solid #111;padding-bottom:3px}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #ddd;padding:4px 8px;text-align:left}td:not(:first-child),th:not(:first-child){text-align:right}p{color:#555}</style></head><body>
     <h1>Lurveta · Informe de ${esc(I.nombre)}</h1><p>${I.dias[0]} a ${I.dias[I.dias.length - 1]} (hora de Colombia) · generado el ${new Date(I.generado).toLocaleString('es-CO')}${I.enCurso ? ' · MES EN CURSO' : ''}</p>`
     + t('Resumen', ['Indicador', 'Este mes', 'Mes anterior'], I.resumen.map(r => [esc(r.nombre), f(r.valor), f(r.anterior)]))
-    + t('Día a día', ['Día', 'Visitantes', 'Nuevos', 'Búsquedas', 'Anuncios vistos', 'Cuentas', 'Publicaciones', 'Comentarios', 'Reportes'], I.porDia.map(d => [d.dia, f(d.visitantes), f(d.nuevos), f(d.busquedas), f(d.anuncios), f(d.cuentas), f(d.publicaciones), f(d.comentarios), f(d.reportes)]))
-    + t('Creadores del mes', ['Creador', 'Anuncios vistos', 'Ganancia est. USD'], I.topCreadores.map(c => ['@' + esc(c.usuario), f(c.anuncios), c.ganancia]))
-    + t('Publicaciones del mes', ['Publicación', 'Creador', 'Anuncios vistos'], I.topPublicaciones.map(p => [esc(p.titulo), '@' + esc(p.usuario), f(p.anuncios)]))
+    + t('Día a día', ['Día', 'Visitantes', 'Nuevos', 'Búsquedas', 'Descargas', 'Cuentas', 'Publicaciones', 'Comentarios', 'Reportes'], I.porDia.map(d => [d.dia, f(d.visitantes), f(d.nuevos), f(d.busquedas), f(d.anuncios), f(d.cuentas), f(d.publicaciones), f(d.comentarios), f(d.reportes)]))
+    + t('Creadores del mes', ['Creador', 'Descargas', 'Ganancia est. USD'], I.topCreadores.map(c => ['@' + esc(c.usuario), f(c.anuncios), c.ganancia]))
+    + t('Publicaciones del mes', ['Publicación', 'Creador', 'Descargas'], I.topPublicaciones.map(p => [esc(p.titulo), '@' + esc(p.usuario), f(p.anuncios)]))
     + (I.pagos ? t('Pagos a creadores', ['Estado', 'Solicitudes', 'Monto USD'], I.pagos.porEstado.map(p => [esc(p.estado), f(p.n), p.monto])) : '')
     + (I.equipo ? t('Trabajo del equipo', ['Administrador', 'Acciones'], I.equipo.porAdmin.map(a => [esc(a.admin), f(a.n)])) : '')
     + '</body></html>');
@@ -1982,14 +1989,14 @@ async function infRevisarMes() {
   if (localStorage.getItem('ug_inf_ult') >= mes) return;
   const nombre = new Date(Date.UTC(m === 0 ? a - 1 : a, m === 0 ? 11 : m - 1, 15)).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
   if (localStorage.getItem('ug_inf_auto') === '1') { if (await infDescargar('csv', mes, true)) toast(`Informe de ${nombre} descargado automáticamente`, 'ok'); return; }
-  const html = `<div><b>📄 El informe de ${nombre} está listo</b><div class="small muted">Registro completo del mes: visitas, cuentas, publicaciones, anuncios vistos, pagos y trabajo del equipo.</div></div><div class="row" style="gap:8px"><button class="btn sm pri" onclick="infDescargar('csv','${mes}').then(ok=>{if(ok)document.querySelectorAll('.inf-aviso').forEach(e=>e.style.display='none')})">Descargar</button><button class="btn sm" onclick="go('inf')">Ver</button></div>`;
+  const html = `<div><b>📄 El informe de ${nombre} está listo</b><div class="small muted">Registro completo del mes: visitas, cuentas, publicaciones, descargas, pagos y trabajo del equipo.</div></div><div class="row" style="gap:8px"><button class="btn sm pri" onclick="infDescargar('csv','${mes}').then(ok=>{if(ok)document.querySelectorAll('.inf-aviso').forEach(e=>e.style.display='none')})">Descargar</button><button class="btn sm" onclick="go('inf')">Ver</button></div>`;
   for (const id of ['infAviso', 'dInfAviso']) { const el = $(id); if (el) { el.innerHTML = html; el.style.display = ''; } }
 }
 
 // ─────────── Guía del panel ───────────
 // Una ficha por sección: para qué sirve, qué se hace y consejos. El botón ? de la barra abre la de la sección actual.
 const AYUDA = {
-  dash: ['Inicio', 'Tu punto de partida cada día.', ['<b>Por hacer</b>: las cuatro tarjetas de arriba son el trabajo pendiente (revisión, reportes, pagos, cuentas suspendidas). Tócalas para ir directo.', '<b>En vivo</b>: cuántas personas hay ahora en la página y qué están haciendo, minuto a minuto.', '<b>Cifras</b>: usuarios, publicaciones, anuncios vistos y lo que se paga hoy a creadores. «Más cifras» despliega el resto.'], 'Si una tarjeta de «Por hacer» está en color, empieza por ahí.'],
+  dash: ['Inicio', 'Tu punto de partida cada día.', ['<b>Por hacer</b>: las cuatro tarjetas de arriba son el trabajo pendiente (revisión, reportes, pagos, cuentas suspendidas). Tócalas para ir directo.', '<b>En vivo</b>: cuántas personas hay ahora en la página y qué están haciendo, minuto a minuto.', '<b>Lurveta en vivo</b>: cuentas, publicaciones alojadas, Premium, ventas, archivos y antivirus (con la autoprueba de la subida), Lurs y Nexa; se actualiza cada 15 s y son las mismas cifras que lee Claude por el MCP.', '<b>Cifras</b>: descargas y retiros por pagar. «Más cifras» despliega el resto.'], 'Si una tarjeta de «Por hacer» está en color, empieza por ahí.'],
   metr: ['Métricas', 'Cómo se comporta la gente en la web: cuántos llegan, buscan, abren publicaciones, van a descargar y vuelven.', ['Elige el rango (7, 30 o 90 días) arriba a la derecha.', '<b>Embudo</b>: en qué paso se pierde más gente.', '<b>Búsquedas sin resultado</b>: contenido que la comunidad pide y no existe; son ideas para publicar.'], 'Los visitantes son anónimos: no se guarda IP ni cuenta.'],
   emp: ['Empresa', 'La empresa completa en una pantalla (solo el dueño): cuánto entra, cuánto sale, cuánto se gana, cómo está el sistema y cómo crece.', ['<b>Resumen</b>: ingresos, costos, ganancia, caja, usuarios y las alertas que debes mirar ya.', '<b>Finanzas</b>: estado de resultados de 6 meses, costos por proveedor (los escribes tú: Railway, MongoDB, Resend, IA…), balance y proyección.', '<b>Operación</b>: servidor, errores, seguridad, fraude, trabajo pendiente y el <b>respaldo completo</b> de la base de datos.', '<b>Crecimiento</b>: ARPU, conversión a pago, churn de Premium, CAC, LTV y referidos, cada uno explicado.', '<b>Metas y parámetros</b>: el CPM que te paga la red publicitaria, las comisiones, la caja disponible y las metas del mes.'], 'Las cifras son devengadas (lo generado en el mes). Registra los costos cada mes y descarga un respaldo al menos una vez al mes.'],
   inf: ['Informes', 'El registro mensual de toda la actividad, para descargar y archivar.', ['Elige el mes y pulsa <b>Descargar Excel (CSV)</b>: se abre con doble clic en Excel o Google Sheets.', '<b>Imprimir / PDF</b> genera una versión para guardar como PDF.', 'Marca <b>Descargar solo cada mes</b> y el informe del mes cerrado se bajará la primera vez que entres al panel ese mes.', 'El día 1 el dueño recibe además un correo con el resumen.'], 'Los pagos solo aparecen si tienes permiso de finanzas; las acciones del equipo, solo para el dueño. Nunca incluye emails, IP ni datos de cobro.'],
@@ -2049,8 +2056,44 @@ document.addEventListener('keydown', e => {
 // ── En vivo: personas en la página ahora y actividad minuto a minuto (/admin/metricas/vivo) ──
 const VV_TXT = { v: '👀 Entró a la página', b: '🔎 Buscó', f: '📄 Abrió una publicación', d: '⬇️ Fue a descargar', r: '🎉 Creó su cuenta' };
 let vvT = 0, vvBusy = false;
+// ── Lurveta en vivo (/admin/panel/vivo): las mismas cifras que lee Claude por el MCP. Se refresca con la actividad. ──
+let PV = null;
+const pvB = b => { b = Number(b) || 0; return b >= 1e9 ? (b / 1e9).toFixed(2).replace('.', ',') + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1).replace('.', ',') + ' MB' : b >= 1e3 ? Math.round(b / 1e3) + ' KB' : b + ' B'; };
+async function loadPanelVivo() {
+  try { const { ok, d } = await api('/admin/panel/vivo'); if (!ok || !d.success) throw new Error(); PV = d.vivo; } catch (_) { $('pvHora').textContent = 'No se pudieron leer las cifras en vivo (se reintenta solo)'; return; }
+  const v = PV, k = (ic, c, val, l, det, cls = '') => `<div class="card kpi ${cls}" style="--kc:${c}"><div class="k-ic" style="background:color-mix(in srgb,${c} 15%,transparent);color:${c}"><ion-icon name="${ic}"></ion-icon></div><div class="k-l">${l}</div><div class="k-v">${val}</div><div class="k-d">${det}</div></div>`;
+  $('pvHora').textContent = 'Actualizado ' + new Date(v.fecha).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · cada 15 s';
+  const al = v.alertas || [];
+  $('pvAlertas').style.display = al.length ? '' : 'none';
+  $('pvAlertas').innerHTML = al.map(a => `<div class="row" style="gap:8px;padding:6px 0;align-items:flex-start"><span class="tag ${a.nivel === 'alta' ? 't-bad' : 't-warn'}">${a.nivel === 'alta' ? 'Urgente' : 'Atención'}</span><span>${esc(a.texto)}</span></div>`).join('');
+  const u = v.usuarios, p = v.publicaciones;
+  $('pvKpis').innerHTML =
+    k('people', 'var(--g1)', num(u.total), 'Cuentas', `Hoy <b>+${num(u.hoy)}</b> · semana <b>+${num(u.semana)}</b> · <b>${num(u.enLinea5min)}</b> en línea`) +
+    k('cube', 'var(--info)', num(p.total), 'Publicaciones', `Alojadas <b>${num(p.alojadas)}</b> · videos <b>${num(p.videos)}</b> · en análisis <b>${num(p.enAnalisis)}</b>${p.conEnlaceExterno ? ` · <span style="color:var(--bad)">con enlace externo <b>${num(p.conEnlaceExterno)}</b></span>` : ''}`) +
+    k('star', 'var(--warn)', num(u.premium), 'Premium activos', `Avanzado <b>${num(u.avanzado)}</b> · espacios Business <b>${num(v.business?.espaciosActivos)}</b>`) +
+    k('cash', 'var(--ok)', money(v.ventas.hoy.usd), 'Ventas hoy', `<b>${num(v.ventas.hoy.n)}</b> pagos · 30 días <b>${money(v.ventas.dias30.usd)}</b>`, 'k-hero');
+  const a = v.archivos, t = v.autoprueba;
+  const estado = (okv, si, no) => `<span class="tag ${okv ? 't-ok' : 't-bad'}">${okv ? si : no}</span>`;
+  $('pvAloj').innerHTML = !a ? '<div class="empty" style="padding:12px">El almacenamiento no está configurado</div>'
+    : `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${estado(a.subidas, 'Subidas activas', 'Subidas apagadas')}${estado(a.descargas, 'Descargas activas', 'Descargas apagadas')}${estado(a.antivirus, 'Antivirus activo', 'Antivirus apagado')}</div>`
+    + `<div class="small">Usado <b>${pvB(a.usoBytes)}</b> de ${pvB(a.limiteBytes)} · máximo por archivo ${pvB(a.maxArchivoBytes)}</div>`
+    + `<div class="small">Disponibles <b>${num(a.aprobados)}</b> · en análisis <b>${num(a.enAnalisis)}</b> · subiendo <b>${num(a.subiendo)}</b> · rechazados <b>${num(a.rechazados)}</b></div>`
+    + (t ? `<div class="small" style="margin-top:8px">${estado(t.ok, 'Autoprueba OK', 'Autoprueba falló')} ${new Date(t.fecha).toLocaleString('es-CO')}${t.ms ? ` · ${(t.ms / 1000).toFixed(1).replace('.', ',')} s` : ''}${t.fallidos?.length ? '<br>' + t.fallidos.map(f => `✗ ${esc(f.paso)}${f.error ? ': ' + esc(f.error) : ''}`).join('<br>') : ''}</div>` : '<div class="small muted" style="margin-top:8px">La autoprueba aún no ha corrido (corre al arrancar y cada 6 h)</div>');
+  const L = v.lurs, porTipo = (v.ventas.porTipo30 || []).slice(0, 4).map(x => `${esc(x.tipo)} <b>${money(x.usd)}</b>`).join(' · ');
+  $('pvEco').innerHTML = `<div class="small">Lurs comprados en cuentas <b>${num(L.compradas)}</b> · ganados por creadores <b>${num(L.ganadas)}</b> (≈ ${money(L.ganadasUsd)}) · retenidos <b>${num(L.retenidas)}</b></div>`
+    + `<div class="small">Retiros por pagar <b>${num(v.retiros.pendientes)}</b> (${money(v.retiros.pendientesUsd)})</div>`
+    + `<div class="small">Ventas 30 días: <b>${num(v.ventas.dias30.n)}</b> pagos${porTipo ? ' · ' + porTipo : ''}</div>`
+    + `<div class="small">Nexa hoy: <b>${num(v.nexa.cuentasHoy)}</b> cuentas · <b>${num(v.nexa.mensajesGratisHoy)}</b> mensajes del cupo gratis</div>`
+    + `<div class="small">Hoy: <b>${num(v.descargas.hoy)}</b> descargas · <b>${num(v.comunidad.comentariosHoy)}</b> comentarios · <b>${num(v.comunidad.resenasHoy)}</b> reseñas</div>`;
+}
+async function pvProbar() {
+  const b = $('pvProbar'); b.disabled = true; b.textContent = 'Probando…';
+  try { const { ok, d } = await api('/admin/business/archivos/autoprueba', { method: 'POST' }); toast(ok && d.autoprueba?.ok ? '✅ La subida funciona de punta a punta' : '⚠️ La autoprueba falló: revisa el detalle'); } catch (_) { toast('No se pudo correr la autoprueba'); }
+  b.disabled = false; b.textContent = 'Probar la subida ahora'; loadPanelVivo();
+}
 async function loadVivo() {
   if (vvBusy || view !== 'dash' || document.hidden || !$('dVivo')) return; vvBusy = true;
+  loadPanelVivo();
   try {
     const { ok, d } = await api('/admin/metricas/vivo'); if (!ok || !d.success) throw new Error();
     const hace = t => { const m = Math.max(0, Math.round((d.ahora - t) / 60000)); return m < 1 ? 'ahora' : m < 60 ? m + ' min' : Math.round(m / 60) + ' h'; };
@@ -2131,7 +2174,7 @@ async function rMetr(forzar) {
   const d = _mt, f = n => Number(n || 0).toLocaleString('es-CO');
   const delta = ({ ahora, antes }) => { if (!antes) return ahora ? '<b style="color:var(--ok)">nuevo</b>' : '—'; const p = Math.round((ahora - antes) / antes * 100); return `<b style="color:${p >= 0 ? 'var(--ok)' : 'var(--bad)'}">${p >= 0 ? '▲' : '▼'} ${Math.abs(p)} %</b> vs. 7 días antes`; };
   const K = [['visitantes', 'Visitantes (7 días)', 'people', '#5AC8FA'], ['busquedas', 'Búsquedas', 'search', '#a78bfa'], ['fichas', 'Fichas abiertas', 'document-text', '#ffcc4d'],
-    ['clicsDescarga', 'Clics en "Obtener link"', 'cloud-download', '#32D583'], ['descargas', 'Anuncios vistos', 'checkmark-done', '#32D583'], ['cuentas', 'Cuentas nuevas', 'person-add', '#ff7a9c']];
+    ['clicsDescarga', 'Clics en «Descargar»', 'cloud-download', '#32D583'], ['descargas', 'Descargas', 'checkmark-done', '#32D583'], ['cuentas', 'Cuentas nuevas', 'person-add', '#ff7a9c']];
   $('mtKpis').innerHTML = K.map(([k, t, ic, c]) => `<div class="card kpi"><div class="k-ic" style="background:${c}22;color:${c}"><ion-icon name="${ic}"></ion-icon></div><div class="k-l">${t}</div><div class="k-v">${f(d.kpis[k].ahora)}</div><div class="k-d">${delta(d.kpis[k])}</div></div>`).join('');
   // Serie: barras de visitantes con líneas de descargas y cuentas
   const S = d.serie, W = 640, H = 170, P = 22, n = S.length, bw = (W - P * 2) / n;
@@ -2142,7 +2185,7 @@ async function rMetr(forzar) {
     ${S.map((x, i) => `<rect x="${(P + i * bw + 1).toFixed(1)}" y="${y(x.visitantes, maxV).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${(H - P - y(x.visitantes, maxV)).toFixed(1)}" rx="2" fill="#5AC8FA" opacity=".35"><title>${x.dia}: ${x.visitantes} visitantes (${x.nuevos} nuevos), ${x.busquedas} búsquedas, ${x.descargas} descargas, ${x.cuentas} cuentas</title></rect>`).join('')}
     ${linea('descargas', maxD, '#32D583')}${linea('cuentas', maxC, '#ff7a9c')}
     <text x="${P}" y="${H - 4}" fill="#8a90a0" font-size="10">${S[0].dia}</text><text x="${W - P}" y="${H - 4}" fill="#8a90a0" font-size="10" text-anchor="end">${S[n - 1].dia}</text></svg>
-    <div class="small muted" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"><span><span style="color:#5AC8FA">■</span> Visitantes (máx. ${f(maxV)})</span><span><span style="color:#32D583">━</span> Anuncios vistos (máx. ${f(maxD)})</span><span><span style="color:#ff7a9c">━</span> Cuentas nuevas (máx. ${f(maxC)})</span></div>`;
+    <div class="small muted" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"><span><span style="color:#5AC8FA">■</span> Visitantes (máx. ${f(maxV)})</span><span><span style="color:#32D583">━</span> Descargas (máx. ${f(maxD)})</span><span><span style="color:#ff7a9c">━</span> Cuentas nuevas (máx. ${f(maxC)})</span></div>`;
   // Embudo
   const E = d.embudo, base = Math.max(1, E.visitaron);
   const pasos = [['Visitaron', E.visitaron], ['Buscaron', E.buscaron], ['Abrieron una ficha', E.fichas], ['Fueron a descargar', E.descargar], ['Crearon cuenta', E.cuentas]];

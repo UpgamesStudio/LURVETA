@@ -95,6 +95,8 @@ function permisoRequerido(method, path) {
     if (/^\/admin\/(sistema|cache)/.test(path)) return ['sistema'];
     if (/^\/admin\/informes/.test(path)) return ['estadisticas', 'finanzas'];   // el informe mensual (pagos y equipo solo salen con su permiso)
     if (/^\/(admin\/stats|analytics\/admin)/.test(path)) return ['estadisticas'];
+    if (/^\/admin\/panel\/vivo$/.test(path)) return ['estadisticas'];   // cifras en vivo del Inicio (las mismas que lee el MCP)
+    if (/^\/admin\/business\/archivos\/autoprueba$/.test(path)) return method === 'GET' ? ['estadisticas', 'sistema', 'sanciones'] : ['sistema', 'sanciones'];   // autoprueba de la subida: no toca datos de nadie
     if (method === 'GET' && /^\/admin\/finanzas\/economia/.test(path)) return ['finanzas', 'estadisticas'];
     if (/^\/admin\/(finanzas|payments-pending)/.test(path)) return ['finanzas'];
     if (/^\/admin\/live/.test(path)) return method === 'GET' ? ['finanzas', 'sanciones', 'estadisticas'] : ['sanciones'];

@@ -1413,7 +1413,16 @@ const tienda = require('./rutas/tienda').registrar(app, {
 live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', sancionar));
 live.alCompletar((orderID, usuario) => tienda.completarPayPal(orderID, usuario));
 // Usos extra de los Lurs: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
-require('./rutas/business').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger });   // Lurveta Business: experiencia Personal/Business (bandera BUSINESS_EXPERIENCE_ENABLED)
+require('./rutas/business').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger });
+// Números en tiempo real: panel admin (GET /admin/panel/vivo) y MCP de solo lectura para Claude (/mcp/<LURVETA_MCP_TOKEN>)
+{
+    const PV = require('./modulos/panelVivo'), depsVivo = { Archivos: require('./modulos/archivos'), AutoP: require('./modulos/autopruebaAlmacenamiento') };
+    app.get('/admin/panel/vivo', verificarAdmin, async (req, res) => {
+        try { res.set('Cache-Control', 'private, no-store').json({ success: true, vivo: await PV.resumen(depsVivo) }); }
+        catch (e) { logger.warn(`[panel/vivo] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudieron leer las cifras en vivo' }); }
+    });
+    require('./modulos/mcpLurveta').registrar(app, { mongoose, logger, ...depsVivo });
+}   // Lurveta Business: experiencia Personal/Business (bandera BUSINESS_EXPERIENCE_ENABLED)
 require('./rutas/extrasUC').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, LiveTx: live.LiveTx, Notificacion, logger, olvidarPerfil: live.olvidarPerfil });
 // Lurveta Academy: cursos (650 Lurs o Premium mensual/anual), aprendizaje, evaluaciones, certificados y tutor Nexa
 // En producción las URLs firmadas de los archivos apuntan al dominio de la API; en local, al propio servidor.
