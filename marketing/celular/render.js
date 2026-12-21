@@ -11,6 +11,7 @@ const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const http = require('http'), path = require('path'), fs = require('fs'), os = require('os');
 const RAIZ = path.resolve(__dirname, '..', '..');
+const DIR = process.env.VIDEO_DIR || __dirname, NOMBRE = path.basename(DIR);   // otros videos reutilizan este render con VIDEO_DIR
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
@@ -40,12 +41,12 @@ async function trabajador(url, a, z, dir, fps) {
 
 (async () => {
   if (process.argv[2] === '--trabajador') return trabajador(process.argv[3], +process.argv[4], +process.argv[5], process.argv[6], +process.argv[7]);
-  const fps = +(process.env.FPS || 60), salida = path.resolve(process.argv[2] || path.join(__dirname, 'lurveta-celular.mp4'));
-  const srv = await servidor(), url = `http://127.0.0.1:${srv.address().port}/marketing/celular/video.html`;
+  const fps = +(process.env.FPS || 60), salida = path.resolve(process.argv[2] || path.join(DIR, `lurveta-${NOMBRE}.mp4`));
+  const srv = await servidor(), url = `http://127.0.0.1:${srv.address().port}/marketing/${NOMBRE}/video.html`;
   const { b, p } = await pagina(url);
   const dur = await p.evaluate(() => window.DURACION);
   if (process.env.PREVIEW) {
-    const dir = path.join(__dirname, 'previas'); fs.mkdirSync(dir, { recursive: true });
+    const dir = path.join(DIR, 'previas'); fs.mkdirSync(dir, { recursive: true });
     for (const t of process.env.PREVIEW.split(',').map(Number)) { const t0 = Date.now(); await p.evaluate(t => window.render(t), t); await p.screenshot({ path: path.join(dir, `p-${t.toFixed(2).padStart(5, '0')}.png`) }); console.log(t, Date.now() - t0, 'ms'); }
     await b.close(); srv.close(); return;
   }
