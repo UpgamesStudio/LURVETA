@@ -16,7 +16,7 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.17.37';   // auditoría: navegación (Atrás sin bucles ni entradas muertas), portada con previa, pagos en el historial; antes: sin la sugerencia «Prueba» del Inicio; antes: arreglos de la v3 (Planes, banner de planes, barra de Nexa abajo, sin tienda de estilo); antes: la app v3 real (lurveta-v3app.js: Inicio, Explorar, Nexa, Publicación, Perfil, Blog, Video); antes: Publicar sube el archivo a Lurveta (lurveta-publicar-archivo.js); antes: rediseño v3; antes: UpCoins pasan a llamarse Lurs, Nexa con Lurs por tokens, Términos v8.9 y Privacidad v4.6; antes: lurveta-r2.js v5 (la ficha no reaparece al cerrar)
+const CACHE_VERSION = 'upgames-v8.17.38';   // portada con video de fondo (AV1 + MP4, póster al instante); antes: auditoría: navegación (Atrás sin bucles ni entradas muertas), portada con previa, pagos en el historial; antes: sin la sugerencia «Prueba» del Inicio; antes: arreglos de la v3 (Planes, banner de planes, barra de Nexa abajo, sin tienda de estilo); antes: la app v3 real (lurveta-v3app.js: Inicio, Explorar, Nexa, Publicación, Perfil, Blog, Video); antes: Publicar sube el archivo a Lurveta (lurveta-publicar-archivo.js); antes: rediseño v3; antes: UpCoins pasan a llamarse Lurs, Nexa con Lurs por tokens, Términos v8.9 y Privacidad v4.6; antes: lurveta-r2.js v5 (la ficha no reaparece al cerrar)
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
@@ -28,9 +28,10 @@ const IMG_REVALIDAR = 7 * 24 * 3600 * 1000;      // las que no son de Cloudinary
 // Assets esenciales que se precachean
 const PRECACHE_URLS = [
     '/',
-    '/public/lurveta-portada.css?v=3',
-    '/public/lurveta-portada.js?v=20261219v3',
-    '/public/portada/v3/portada.webp',
+    '/public/lurveta-portada.css?v=4',
+    '/public/lurveta-portada.js?v=20261221v4',
+    '/public/portada/v3/hero-poster.webp',
+    '/public/portada/v3/hero-poster-movil.webp',
     '/public/lurveta-v3.css?v=2',
     '/public/lurveta-v3.js?v=3',
     '/public/lurveta-v3app.css?v=6',
