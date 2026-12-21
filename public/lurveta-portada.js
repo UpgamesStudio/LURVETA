@@ -1,3 +1,22 @@
+/* Lurveta · Portada: video de fondo. Se reproduce solo si la persona no pidió reducir movimiento ni ahorrar datos
+   y la conexión no es muy lenta; si no, queda el póster. Se pausa fuera de la vista y con la pestaña oculta. */
+(() => {
+  'use strict';
+  const v = document.querySelector('.v3l-video'), arte = v && v.closest('.v3l-hero-arte');
+  if (!v || !arte || typeof v.play !== 'function') return;
+  const red = navigator.connection || {};
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || red.saveData || /(^|-)2g$/.test(red.effectiveType || '')) return;
+  let visible = true;
+  v.muted = true; v.defaultMuted = true;
+  v.addEventListener('playing', () => arte.classList.add('v3l-en-video'), { once: true });
+  v.addEventListener('error', () => arte.classList.remove('v3l-en-video'), true);
+  const intentar = () => { if (visible && !document.hidden) { const r = v.play(); if (r && r.catch) r.catch(() => {}); } else v.pause(); };
+  v.preload = 'auto';
+  intentar();
+  document.addEventListener('visibilitychange', intentar);
+  if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; intentar(); }).observe(arte);
+})();
+
 /* Lurveta · Portada: la tira «Proyectos reales» se actualiza con los más descargados
    del catálogo. El HTML ya trae una versión estática (sin JS o si la API falla, se queda esa). */
 (() => {
