@@ -136,7 +136,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
     for (const [n, cant] of [['catálogo de 6', 6], ['catálogo de 2', 2]]) {
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const avisos = [];
       await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app/, r => r.abort());
-      await ctx.route(/api\.lurveta\.com/, r => { const u = new URL(r.request().url());
+      await ctx.route(u => u.hostname === 'api.lurveta.com', r => { const u = new URL(r.request().url());
         if (u.pathname === '/errores/cliente') { avisos.push(r.request().postData() || ''); return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } }); }
         if (u.pathname === '/items') return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
           body: JSON.stringify(Array.from({ length: cant }, (_, i) => ({ _id: String(i + 1).padStart(24, 'a'), title: `Proyecto ${i + 1}`, category: 'Mod', image: `https://res.cloudinary.com/demo/image/upload/p${i}.jpg`, descargasEfectivas: 10 - i }))) });
