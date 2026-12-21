@@ -22,7 +22,7 @@ async function subirImagen(archivo, firmar) {
   catch (e) {
     if (/conexión/.test(e.message)) throw e;
     const f = await firmar();
-    return enviarCloudinary(f.cloud_name, { api_key: f.api_key, timestamp: f.timestamp, signature: f.signature, folder: f.folder }, archivo);
+    return enviarCloudinary(f.cloud_name, { api_key: f.api_key, timestamp: f.timestamp, signature: f.signature, folder: f.folder, ...(f.allowed_formats ? { allowed_formats: f.allowed_formats } : {}) }, archivo);
   }
 }
 

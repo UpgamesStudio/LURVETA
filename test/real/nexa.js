@@ -391,7 +391,7 @@ const luz = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r *
     C.prueba('sin sesión: Escape también cancela', await inv.p.evaluate(() => !document.getElementById('ug-login-sheet')));
     await inv.p.locator('#bottom-nav .nav-nexus').click(); await espera(400); await inv.p.mouse.click(195, 60); await espera(200);
     C.prueba('sin sesión: tocar fuera de la caja cancela', await inv.p.evaluate(() => !document.getElementById('ug-login-sheet')));
-    for (const [nombre, abre] of [['comentar', () => ugPedirSesion('comentar')], ['Economía (centro de servicios)', () => { document.getElementById('lv-services-toggle').click(); [...document.querySelectorAll('.lv-services-grid button')].find(x => /Econom/.test(x.textContent)).click(); }], ['publicar', () => switchTab('upload')]]) {
+    for (const [nombre, abre] of [['comentar', () => ugPedirSesion('comentar')], ['Planes (centro de servicios)', () => { document.getElementById('lv-services-toggle').click(); [...document.querySelectorAll('.lv-services-grid button')].find(x => /Planes/.test(x.textContent)).click(); }], ['publicar', () => switchTab('upload')]]) {
       await inv.p.evaluate(abre); await espera(500);
       C.prueba(`sin sesión: «${nombre}» usa el mismo diálogo y se ve`, await inv.p.evaluate(() => { const c = document.querySelector('#ug-login-sheet .ugs-caja'); if (!c) return false; const r = c.getBoundingClientRect(); return getComputedStyle(c).opacity === '1' && document.elementFromPoint(r.left + r.width / 2, r.top + 20)?.closest('#ug-login-sheet') && document.querySelectorAll('#ug-login-sheet').length === 1; }));
       await inv.p.keyboard.press('Escape'); await espera(200);

@@ -51,7 +51,8 @@ function limitador(porMinuto, porDia) {
         if (l.filter(t => t > ahora - 6e4).length >= porMinuto) return 'Vas muy rápido: espera unos segundos y vuelve a preguntar.';
         if (l.length >= porDia) return 'Has llegado al límite de preguntas de hoy. Vuelve mañana.';
         l.push(ahora); uso.set(clave, l);
-        if (uso.size > 20000) uso.clear();
+        // Con muchas claves se quitan las más antiguas (antes se vaciaba todo y se reiniciaban los límites de todos)
+        if (uso.size > 20000) { let n = 0; for (const k of uso.keys()) { if (n++ >= 4000) break; uso.delete(k); } }
         return null;
     };
 }
@@ -117,7 +118,8 @@ function registrar(app, deps) {
         await Usuario.updateOne({ usuario, 'iaUso.dia': { $ne: dia } }, { $set: { 'iaUso.dia': dia, 'iaUso.usados': 0 } });
         // Premium con cupo: cuenta en las dos ventanas. Sin cupo, sigue con los créditos comprados (si hay).
         if (c.premium && await Limites.permitir(clavePremium(usuario), REGLAS_PREMIUM)) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return { via: 'premium' }; }
-        if (c.premium) { const credito = { id, dia, fecha, via: 'credito' }; return (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 }, $push: { iaReservas: credito } }).select('_id').lean()) ? credito : null; }
+        // Premium sin cupo: créditos comprados y, si no hay, «Seguir con Lurs» (antes Premium nunca llegaba a usar Lurs)
+        if (c.premium) { const credito = { id, dia, fecha, via: 'credito' }; return (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 }, $push: { iaReservas: credito } }).select('_id').lean()) ? credito : conLursSiAlcanza(usuario, c); }
         const gratis = { id, dia, fecha, via: 'gratis' };
         if (await Usuario.findOneAndUpdate({ usuario, 'iaUso.dia': dia, 'iaUso.usados': { $lt: IA_GRATIS } }, { $inc: { 'iaUso.usados': 1 }, $push: { iaReservas: gratis } }).select('_id').lean()) return gratis;
         const credito = { id, dia, fecha, via: 'credito' };
@@ -250,11 +252,13 @@ function registrar(app, deps) {
     const limBuscar = limitador(20, 600), limCompat = limitador(10, 200);
     app.post('/nexus/buscar', async (req, res) => {
         try {
-            const q = String(req.body?.q || '').trim();
+            const q = String(req.body?.q || '').trim().slice(0, 200);
             if (q.length < 3) return res.status(400).json({ ok: false, error: 'Escribe qué buscas' });
-            const lim = limBuscar('b:' + (usuarioOpcional(req) || req.ip));
+            const yo = usuarioOpcional(req);
+            const lim = limBuscar('b:' + (yo || req.ip));
             if (lim) return res.status(429).json({ ok: false, error: lim });
-            const r = await filtrosNexus.interpretar(q, { conIA: req.body?.ia !== false });
+            // La IA (de pago) solo con sesión; sin sesión se interpretan los filtros con las reglas
+            const r = await filtrosNexus.interpretar(q, { conIA: !!yo && req.body?.ia !== false });
             const items = await filtrosNexus.buscar(r.filtros, { Juego });
             res.json({ ok: true, filtros: r.filtros, entendido: filtrosNexus.resumen(r.filtros), explicacion: r.explicacion || '', fuente: r.fuente, total: items.length, items });
         } catch (e) {

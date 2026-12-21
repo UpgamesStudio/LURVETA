@@ -224,11 +224,11 @@ function registrar(app, deps) {
         if (Juego && u?.planHasta) { Juego.updateMany({ usuario: quien }, { $set: { impulsoHasta: u.planHasta } }).then(() => limpiarCache?.()).catch(() => {}); }
         logger.info(`[tienda] @${enLog(quien)}: ${p.plan.nombre} (${enLog(metodo)}${para ? `, regalo de @${enLog(usuario)}` : ''}) +${regalo} Lurs de regalo → vence ${u?.planHasta?.toISOString?.().slice(0, 10)}`);
         if (para) {
-            avisar(para, 'Premium', `🎁 ¡@${usuario} te regaló ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: ${Derechos.nexaPremiumTexto()} y más visibilidad.`);
+            avisar(para, 'Premium', `🎁 ¡@${usuario} te regaló ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}: ${Derechos.nexaPremiumTexto()} y más visibilidad.`);
             avisar(usuario, 'Compra', `🎁 Regalaste ${p.plan.nombre} a @${para}. Ya le avisamos.`);
             return { plan: u?.planId, hasta: u?.planHasta, para, monedasRegalo: 0 };
         }
-        avisar(usuario, 'Premium', `⭐ ¡Has desbloqueado ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO')}: ${Derechos.nexaPremiumTexto()} y más visibilidad.${regalo ? ` Además recibiste ${regalo.toLocaleString('es-CO')} Lurs de regalo.` : ''}`);
+        avisar(usuario, 'Premium', `⭐ ¡Has desbloqueado ${p.plan.nombre}! Activo hasta el ${new Date(u?.planHasta).toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}: ${Derechos.nexaPremiumTexto()} y más visibilidad.${regalo ? ` Además recibiste ${regalo.toLocaleString('es-CO')} Lurs de regalo.` : ''}`);
         return { plan: u?.planId, hasta: u?.planHasta, monedas: u?.monedas || 0, monedasRegalo: regalo };
     }
 
@@ -294,7 +294,7 @@ function registrar(app, deps) {
         if (e.repetida || e.r?.repetida) return { business: base, repetida: true };   // la otra vía (respuesta o webhook) ya lo entregó
         const r = e.r;
         logger.info(`[tienda] @${enLog(usuario)}: Business ${enLog(p.planId)} para ${enLog(p.wsId)} (${enLog(metodo)}, US$${Number(usd)}) → vence ${new Date(r.hasta).toISOString().slice(0, 10)}`);
-        avisar(usuario, 'Business', `💼 ¡Plan Business activado! Tu espacio tiene el plan «${p.nombre || p.planId}» hasta el ${new Date(r.hasta).toLocaleDateString('es-CO')}. Sin renovación automática.`);
+        avisar(usuario, 'Business', `💼 ¡Plan Business activado! Tu espacio tiene el plan «${p.nombre || p.planId}» hasta el ${new Date(r.hasta).toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}. Sin renovación automática.`);
         return { business: { ...base, hasta: r.hasta, renovacion: r.tipo === 'renovacion' } };
     }
 
@@ -492,6 +492,8 @@ function registrar(app, deps) {
             const p = parsear(req.body?.producto);
             const problema = await validarCompra(req.usuario, p, 'paypal');
             if (problema) return err(res, 409, problema);
+            // Igual que con tarjeta: una cuenta sancionada (p. ej. por contracargo) no vuelve a pagar con PayPal
+            if (await Usuario.exists({ usuario: req.usuario, listaNegraAdmin: true })) return err(res, 403, 'Tu cuenta no puede hacer pagos');
             ok(res, { orderID: await paypal.crearOrden({ usuario: req.usuario, referencia: p.id, usd: precioUsd(p, 'paypal'), descripcion: descripcion(p) }) });
         } catch (e) { logger.error(`[tienda] paypal orden: ${e.message} ${e.detalle || ''}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo crear la orden'); }
     });
@@ -584,10 +586,15 @@ function registrar(app, deps) {
             if (tipo !== 'payment' || !/^\d{5,20}$/.test(String(id || ''))) return res.sendStatus(200);
             const pago = await mp.obtener(id);
             if (!pago) return res.sendStatus(500);   // no se pudo consultar: que Mercado Pago reintente
-            const [usuario, producto, montoRef, usdRef, netoRef] = String(pago.referencia || '').split('|');
+            const [usuarioRef, producto, montoRef, usdRef, netoRef] = String(pago.referencia || '').split('|');
+            const usuario = await cuentaActual(usuarioRef);   // si se cambió el nombre mientras el pago estaba pendiente
             const p = parsear(producto);
             if (!usuario || !p) return res.sendStatus(200);
-            if (pago.status === 'approved') {
+            // Reembolso parcial: Mercado Pago deja el pago en «approved». No se vuelve a entregar y queda para revisión en el panel.
+            if (pago.status === 'approved' && pago.reembolsado > 0) {
+                require('../modulos/shield/auditoria').evento('pago: reembolso parcial por revisar', usuario || usuarioRef, '', `MP ${enLog(pago.id)} · reembolsado ${enLog(pago.reembolsado)} de ${enLog(pago.monto)}`, 409);
+                logger.warn(`[tienda] MP ${enLog(pago.id)}: reembolso parcial (${enLog(pago.reembolsado)}), revisar en el panel`);
+            } else if (pago.status === 'approved') {
                 // Business: el precio solo existe en la referencia que fijó el servidor (no hay precio "de hoy" con qué comparar)
                 if (p.tipo === 'business' && !(parseFloat(montoRef) > 0 && parseFloat(usdRef) > 0)) { logger.warn(`[tienda] MP ${enLog(id)}: plan Business sin monto en la referencia`); return res.sendStatus(200); }
                 const v = montoMPValido(pago, { montoRef, usdRef, moneda: mp.estado().moneda, actual: () => ({ monto: mp.montoLocal(precioUsd(p, 'tarjeta_mp')), usd: precioUsd(p, 'tarjeta_mp') }) });
@@ -609,7 +616,7 @@ function registrar(app, deps) {
             const avisar = pronto.filter(u => !u.planAvisadoHasta || +new Date(u.planAvisadoHasta) !== +new Date(u.planHasta));
             if (!avisar.length) return;
             await Notificacion.insertMany(avisar.map(u => ({ destinatario: u.usuario, tipo: 'sistema', emisor: 'Lurveta', itemTitle: 'Tu Premium vence', leida: false, fecha: new Date(),
-                mensaje: `⏳ Tu ${nombrePlan(u.planId)} vence el ${new Date(u.planHasta).toLocaleDateString('es-CO')}. Renuévalo para seguir con ${Derechos.nexaPremiumTexto()} y más visibilidad (no hay cobros automáticos).` })), { ordered: false });
+                mensaje: `⏳ Tu ${nombrePlan(u.planId)} vence el ${new Date(u.planHasta).toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}. Renuévalo para seguir con ${Derechos.nexaPremiumTexto()} y más visibilidad (no hay cobros automáticos).` })), { ordered: false });
             for (const u of avisar) await Usuario.updateOne({ usuario: u.usuario }, { $set: { planAvisadoHasta: u.planHasta } });
             logger.info(`[tienda] Recordatorio de vencimiento enviado a ${avisar.length} usuario(s)`);
         } catch (e) { logger.warn(`[tienda] recordar: ${e.message}`); }
@@ -635,7 +642,37 @@ function registrar(app, deps) {
     setInterval(recuperarCobros, 60000).unref();
     setTimeout(recuperarCobros, 5000).unref();
 
-    return { PLANES, parsear, precioUsd, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
+    // Nombre que trae una referencia de pago → nombre actual de esa misma cuenta (los nombres cambiados quedan reservados con su _id)
+    async function cuentaActual(nombre) {
+        nombre = String(nombre || '').toLowerCase();
+        if (!nombre) return '';
+        if (await Usuario.exists({ usuario: nombre })) return nombre;
+        const r = await require('../modulos/nombresReservados').Modelo.findOne({ _id: nombre }).lean();
+        const u = r?.uid ? await Usuario.findById(r.uid).select('usuario').lean() : null;
+        if (u) logger.warn(`[tienda] pago a nombre de @${nombre}: entregado a la misma cuenta, ahora @${u.usuario}`);
+        return u?.usuario || '';
+    }
+
+    // Captura de PayPal que quedó PENDIENTE (revisión de riesgo, eCheck) y se completó después: llega por webhook.
+    // Se vuelve a consultar la orden con nuestro token (dueño, producto y monto) y se entrega una sola vez (ref única).
+    async function completarPayPal(orderID, usuarioRef) {
+        if (!paypal.activo() || !/^[A-Z0-9]{10,30}$/.test(orderID) || !/^[a-z0-9_.-]{3,40}$/.test(usuarioRef)) return;
+        const ref = `paypal:${orderID}`;
+        const previa = await LiveTx.findOne({ ref }).select('acreditada').lean();
+        if (previa && previa.acreditada !== false) return;
+        try {
+            const { captura, referencia } = await paypal.capturar(orderID, { usuario: usuarioRef, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
+            const p = parsear(referencia), usuario = await cuentaActual(usuarioRef);
+            if (!usuario) { logger.error(`[tienda] PayPal ${orderID}: la cuenta @${usuarioRef} ya no existe; queda para revisión`); return; }
+            await entregar(usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal') });
+            logger.info(`[tienda] PayPal ${orderID}: pago pendiente completado y entregado a @${usuario}`);
+        } catch (e) {
+            if (e.status && e.status < 500) { logger.warn(`[tienda] PayPal ${orderID} (webhook): ${e.message}`); return; }   // no es de la tienda o sigue pendiente
+            throw e;   // 500: PayPal reintenta
+        }
+    }
+
+    return { PLANES, parsear, precioUsd, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, completarPayPal, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
 }
 
 /**

@@ -102,3 +102,9 @@ html.lv3app #custom-confirm .cc-btn { height: 48px !important; border-radius: 16
 html.lv3app #custom-confirm .cc-btn.cancel { background: rgba(255,255,255,.06) !important; color: #F4F1EC !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; }
 html.lv3app #custom-confirm .cc-btn.confirm { background: #F2A65A !important; color: #0B0A0C !important; }
 html.lv3app #custom-confirm .cc-btn.confirm.danger { background: rgba(240,154,134,.14) !important; color: #F09A86 !important; box-shadow: inset 0 0 0 1px rgba(240,154,134,.4) !important; }
+/* Auditoría 21 dic: el foco que se pone en la pantalla nueva no dibuja contorno */
+#v3app main.v3-scr:focus { outline: none; }
+/* El aviso sube cuando está la barra de Nexa (antes la tapaba) */
+#v3app:has(.v3-flota) .v3-aviso { bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* iPhone amplía la página al tocar un campo de menos de 16 px (y movía la barra de Nexa) */
+@supports (-webkit-touch-callout: none) { #v3app input, #v3app textarea, #v3app select { font-size: 16px !important; } }

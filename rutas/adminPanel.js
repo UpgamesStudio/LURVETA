@@ -165,6 +165,7 @@ function normalizarPermisos(u) {
     return [...new Set(lista)].filter(p => CLAVES.includes(p));
 }
 
+const Limites = require('../modulos/limites');
 function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SECRET, logger, twoFactor, authLimiter }) {
     const ADMIN_SECRET = process.env.ADMIN_JWT_SECRET || JWT_SECRET + '_ADMIN';
     if (process.env.ADMIN_JWT_SECRET && process.env.ADMIN_JWT_SECRET.length < 32) throw new Error('ADMIN_JWT_SECRET debe tener al menos 32 caracteres');
@@ -341,6 +342,8 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             if (pin) {
                 const modo = modoPin();
                 if (modo === 'off') return res.status(403).json({ success: false, error: 'La llave maestra está desactivada' });
+                // Tope global de la llave maestra (además del límite por IP): un ataque repartido entre muchas IP no tenía freno
+                if (!(await Limites.reservar('adminpin', 15 * Limites.MIN, 10))) return res.status(429).json({ success: false, error: 'Demasiados intentos con la llave maestra. Espera 15 minutos.' });
                 const PIN = (process.env.ADMIN_PIN || '').trim();
                 const ok = PIN.length >= 8 && crypto.timingSafeEqual(
                     crypto.createHash('sha256').update(String(pin)).digest(),
@@ -371,6 +374,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             const id = String(email || '').toLowerCase().trim();
             if (!id || !password) return res.status(400).json({ success: false, error: 'Escribe tu email y contraseña' });
             const u = await Usuario.findOne({ $or: [{ email: id }, { usuario: id }] }).select('usuario email password');
+            if (u && !(await Limites.reservar(`adminlogin:${u._id}`, 15 * Limites.MIN, 10))) return res.status(429).json({ success: false, error: 'Demasiados intentos en esta cuenta. Espera 15 minutos.' });
             const valida = u && await bcrypt.compare(String(password), u.password);
             if (!valida) {
                 logger.warn(`Login admin fallido (${id}) - IP: ${ip}`);
@@ -393,6 +397,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
                 const chk = await twoFactor.verificar(u.usuario, token2fa);
                 if (!chk.ok) return res.status(401).json({ success: false, error: chk.error || 'Código 2FA incorrecto', require2FA: true });
             }
+            Limites.reiniciar(`adminlogin:${u._id}`, 15 * Limites.MIN).catch(() => {});
             registrarLog({ admin: adm.usuario, rol: adm.rol, accion: 'LOGIN', estado: 200, ip });
             logger.info(`Sesión admin: @${adm.usuario} (${adm.rol}) - IP: ${ip}`);
             res.json({ success: true, ...entregarAdmin(req, res, firmarSesion(adm)), admin: infoAdmin(adm) });

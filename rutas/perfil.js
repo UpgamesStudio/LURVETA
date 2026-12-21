@@ -1,6 +1,7 @@
 const Derechos = require('../modulos/derechos');
 const cookieSesion = require('../modulos/cookiesSesion');
 const Limites = require('../modulos/limites');
+const NombresReservados = require('../modulos/nombresReservados');
 const Auditoria = require('../modulos/shield/auditoria');
 // Shield D-04: 10 comprobaciones de contraseña por cuenta cada 15 min (un token robado no sirve para adivinarla)
 const intentoPass = u => Limites.reservar(`pass:${u._id}`, 15 * Limites.MIN, 10);
@@ -183,12 +184,14 @@ app.put('/usuarios/update-banner', verificarToken, async (req, res) => {
 
 // ── Firma unificada: imágenes Y videos suben DIRECTO desde el navegador a Cloudinary ──
 // Payload mínimo (solo JSON pequeño), sin límite de tamaño, sin multer, sin dependencias extra
-app.get('/upload/sign', verificarToken, (req, res) => {
+app.get('/upload/sign', verificarToken, async (req, res) => {
     try {
+        if (!(await Limites.permitir(`firma:${req.usuario}`, [[Limites.HORA, 60]]))) return res.status(429).json({ success: false, error: 'Demasiadas subidas seguidas. Espera un momento.' });
         const validFolders = ['avatars','banners','covers','thumbnails','videos'];
         const folder    = validFolders.includes(req.query.folder) ? req.query.folder : 'covers';
         const timestamp = Math.round(Date.now() / 1000);
-        const params    = { timestamp, folder };
+        // Solo imágenes: la firma valía para cualquier archivo (HTML, video, ejecutables) en la cuenta de Cloudinary
+        const params    = { timestamp, folder, allowed_formats: 'jpg,jpeg,png,webp,gif,heic,heif,avif' };
         const signature = cloudinary.utils.api_sign_request(params, process.env.CLOUDINARY_API_SECRET);
         logger.info(`[upload/sign] @${req.usuario} firma para: ${folder}`);
         res.json({
@@ -196,7 +199,8 @@ app.get('/upload/sign', verificarToken, (req, res) => {
             timestamp,
             api_key:    process.env.CLOUDINARY_API_KEY,
             cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-            folder
+            folder,
+            allowed_formats: params.allowed_formats
         });
     } catch (err) {
         logger.error(`Error en upload/sign: ${err.message}`);
@@ -286,6 +290,7 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
         }
         const existe = await Usuario.findOne({ usuario: newName }).select('_id').lean();
         if (existe) return res.status(409).json({ success: false, error: `El nombre @${newName} ya está en uso. Elige otro` });
+        if (await NombresReservados.reservado(newName, usuario._id)) return res.status(409).json({ success: false, error: `El nombre @${newName} no está disponible. Elige otro` });
         const ref = 'nombre:' + crypto.randomBytes(16).toString('hex');
         let actualizado;
         // Cobro, identidad, historial y referencias se confirman juntos.
@@ -299,6 +304,8 @@ app.put('/usuarios/update-username', [verificarToken, body('nuevoUsuario').trim(
                 { $set: { usuario: newName, lastUsernameChange: new Date() }, $inc: { sesionVer: 1 } }, { session, returnDocument: 'after' }).lean();
             if (!actualizado) throw Object.assign(new Error('La cuenta cambió durante la operación'), { status: 409 });
             await cascadaNombre(oldName, newName, session);
+            await NombresReservados.reservar(oldName, actual._id, { session });
+            await NombresReservados.liberar(newName, { session });
             if (precioNombre) await mongoose.models.LiveTx.create([{ tipo: 'compra', usuario: newName, monedas: precioNombre, usd: Math.round(precioNombre * UCmod.UC_USD * 100) / 100, planId: 'nombre', metodo: 'upcoins', ref, estado: 'completada', acreditada: true }], { session });
         });
         const nuevoToken = firmarToken(actualizado, req);
@@ -350,8 +357,12 @@ app.put('/usuarios/update-email', [verificarToken, body('nuevoEmail').isEmail().
         const cod = await CodigoCuenta.consumir(usuario._id, 'email', req.body.codigo);
         if (!cod.ok) return res.status(cod.status).json({ success: false, error: cod.error, code: cod.code, quedan: cod.quedan });
         const verifToken = crypto.randomBytes(32).toString('hex');
-        await Usuario.updateOne({ usuario: req.usuario.toLowerCase() }, { $set: { email: nuevoEmail.toLowerCase(), lastEmailChange: new Date(), emailVerificado: false, emailVerifToken: require('../modulos/shield/tokens').guardar(verifToken), emailVerifExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
-        const nuevoToken = firmarToken({ usuario: req.usuario.toLowerCase(), email: nuevoEmail.toLowerCase(), sesionVer: req.userTokenData.sv || 0 }, req);
+        // Cambiar el correo cierra las demás sesiones (sube sesionVer) y avisa al correo anterior.
+        const emailAnterior = usuario.email;
+        const act = await Usuario.findOneAndUpdate({ _id: usuario._id }, { $set: { email: nuevoEmail.toLowerCase(), lastEmailChange: new Date(), emailVerificado: false, emailVerifToken: require('../modulos/shield/tokens').guardar(verifToken), emailVerifExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) }, $inc: { sesionVer: 1 } }, { returnDocument: 'after' }).lean();
+        const nuevoToken = firmarToken(act, req);
+        if (emailAnterior) sendEmail({ to: emailAnterior, subject: 'Tu correo de Lurveta cambió',
+            html: `<p>Hola @${String(act.usuario).replace(/[^a-z0-9_.-]/gi, '')},</p><p>El correo de tu cuenta de Lurveta se cambió hace un momento. Se cerró la sesión en los demás dispositivos.</p><p>Si no fuiste tú, recupera tu contraseña y escríbenos a upgames.games.up@gmail.com.</p>` }).catch(() => {});
         logger.info(`Usuario ${req.usuario} cambió su email`);
         Auditoria.evento('email cambiado', req.usuario, req.ip, 'pendiente de verificar');
         const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;

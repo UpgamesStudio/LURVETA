@@ -1,3 +1,4 @@
+const NombresReservados = require('../modulos/nombresReservados');
 /**
  * Usuarios: listado público y gestión en el panel admin
  *
@@ -86,9 +87,10 @@ app.get('/admin/users/lista-negra', verificarAdmin, async (req, res) => {
 app.delete('/auth/users/:id', verificarAdmin, async (req, res) => {
     try {
         if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: 'ID inválido' });
-        const u = await Usuario.findById(req.params.id).select('email').lean();
+        const u = await Usuario.findById(req.params.id).select('email usuario').lean();
         if (u && adminPanel.esOwnerEmail(u.email)) return res.status(400).json({ success: false, error: 'La cuenta del dueño no se puede eliminar' });
         await Usuario.findByIdAndDelete(req.params.id);
+        if (u?.usuario) await NombresReservados.reservar(u.usuario).catch(e => logger.warn(`[nombres] reservar: ${e.message}`));
         // Espacio Business del usuario: si esto falla, la reconciliación periódica lo termina
         await require('../modulos/business').alEliminarCuentas([req.params.id]).catch(e => logger.warn(`[business] al eliminar cuenta: ${e.message}`));
         res.json({ success: true, ok: true });

@@ -3363,7 +3363,7 @@ async function runDiag() {
 }
 const EPS = [
   ['GET', '/salud', 'Salud del backend y la base', false], ['GET', '/items?limit=1', 'Catálogo público', false], ['GET', '/auth/disponibilidad?usuario=prueba_api', 'Disponibilidad de nombre', false],
-  ['GET', '/comentarios?limit=1', 'Comentarios', false], ['GET', '/admin/auth/me', 'Sesión admin', true], ['GET', '/admin/stats/dashboard', 'Estadísticas', true],
+  ['GET', '/comentarios?limit=1', 'Comentarios', true], ['GET', '/admin/auth/me', 'Sesión admin', true], ['GET', '/admin/stats/dashboard', 'Estadísticas', true],
   ['GET', '/analytics/admin/users-timeseries?dias=7', 'Analítica', true], ['GET', '/nexus/status', 'Nexa', false], ['POST', '/nexus/chat', 'Chat de Nexa · protegido (sin sesión de usuario debe dar 401)', false, { mensaje: 'hola' }, [401]],
 ];
 async function loadErrores() {

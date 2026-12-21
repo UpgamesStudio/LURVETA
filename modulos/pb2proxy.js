@@ -41,6 +41,20 @@ const PB2_TTL = 30 * 60 * 1000;
 const assetCache = new Map();
 const ASSET_TTL = 60 * 60 * 1000;
 const ASSET_MAX = 500;
+const CACHE_MAX_BYTES = 150 * 1024 * 1024;   // tope por bytes: 500 entradas de 3 MB eran ~1,5 GB de memoria
+let cacheBytes = 0;
+function cachePut(key, val) {
+    const viejo = assetCache.get(key); if (viejo) { cacheBytes -= viejo.body.length; assetCache.delete(key); }
+    while (assetCache.size && (assetCache.size >= ASSET_MAX || cacheBytes + val.body.length > CACHE_MAX_BYTES)) {
+        const k = assetCache.keys().next().value; cacheBytes -= assetCache.get(k).body.length; assetCache.delete(k);
+    }
+    assetCache.set(key, val); cacheBytes += val.body.length;
+}
+// Peticiones al origen en curso: cada una puede ocupar hasta 12 MB en memoria
+let enCurso = 0;
+const MAX_EN_CURSO = 8;
+// El contenido es de terceros: corre en un origen opaco (sin cookies ni acceso a la API de Lurveta).
+const CSP_SANDBOX = 'sandbox allow-scripts allow-pointer-lock allow-forms allow-popups';
 
 /* ===================== anti-SSRF ===================== */
 function isPrivateIP(ip) {
@@ -72,11 +86,18 @@ async function guardHost(hostname) {
 }
 
 /* ===================== fetch genérico ===================== */
-async function fetchURL(urlStr, redirects) {
+async function fetchURL(urlStr, redirects, soloHost) {
     redirects = redirects || 0;
     let u;
     try { u = new URL(urlStr); } catch (e) { throw new Error('URL inválida'); }
     if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('esquema no permitido');
+    // Las redirecciones no pueden salir del sitio pedido
+    if (soloHost && u.hostname.toLowerCase() !== soloHost && !u.hostname.toLowerCase().endsWith('.' + soloHost)) throw new Error('redirección fuera del sitio');
+    if (enCurso >= MAX_EN_CURSO && !redirects) throw Object.assign(new Error('ocupado'), { ocupado: true });
+    enCurso++;
+    try { return await bajar(u, redirects, soloHost || u.hostname.toLowerCase()); } finally { enCurso--; }
+}
+async function bajar(u, redirects, soloHost) {
     await guardHost(u.hostname);
     const mod = u.protocol === 'https:' ? https : http;
     const options = {
@@ -90,7 +111,7 @@ async function fetchURL(urlStr, redirects) {
             if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location && redirects < 5) {
                 r.resume();
                 const next = new URL(r.headers.location, u).toString();
-                return fetchURL(next, redirects + 1).then(resolve, reject);
+                return fetchURL(next, redirects + 1, soloHost).then(resolve, reject);
             }
             const chunks = []; let size = 0;
             r.on('data', c => { size += c.length; if (size > MAX_BODY) { req.destroy(new Error('respuesta demasiado grande')); return; } chunks.push(c); });
@@ -129,6 +150,8 @@ function send(res, status, type, body, cacheSeconds) {
     res.setHeader('Content-Type', type || 'application/octet-stream');
     if (cacheSeconds) res.setHeader('Cache-Control', `public, max-age=${cacheSeconds}`);
     try { res.removeHeader('X-Frame-Options'); } catch (e) {}
+    res.setHeader('Content-Security-Policy', CSP_SANDBOX);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.end(body);
 }
 
@@ -174,6 +197,8 @@ function registrar(app) {
     app.get('/games/pb2/', servePb2);
     app.get('/games/pb2/asset/*', async (req, res) => {
         const rel = req.path.slice('/games/pb2/asset'.length) || '/';
+        // Sin salir de la carpeta del juego: «..», «%2e» y «%2f» llevaban a cualquier página del sitio de origen
+        if (/\.\.|%2e|%2f|%5c|\\/i.test(rel)) return send(res, 400, 'text/plain; charset=utf-8', Buffer.from('Ruta no válida'));
         try {
             const v = await pb2CurrentVersion();
             const key = 'pb2:' + v + rel;
@@ -181,18 +206,16 @@ function registrar(app) {
             if (hit && Date.now() - hit.at < ASSET_TTL) return send(res, hit.status, hit.type, hit.body, 3600);
             const up = await fetchURL(`https://${PB2_HOST}/h5/versions/${v}${rel}`);
             const type = up.headers['content-type'] || 'application/octet-stream';
-            if (up.status === 200 && up.body.length < 3_000_000) {
-                if (assetCache.size >= ASSET_MAX) assetCache.delete(assetCache.keys().next().value);
-                assetCache.set(key, { status: up.status, type, body: up.body, at: Date.now() });
-            }
+            if (up.status === 200 && up.body.length < 3_000_000) cachePut(key, { status: up.status, type, body: up.body, at: Date.now() });
             send(res, up.status, type, up.body, 3600);
-        } catch (e) { send(res, 502, 'text/plain', Buffer.from('asset error')); }
+        } catch (e) { send(res, e.ocupado ? 503 : 502, 'text/plain', Buffer.from('asset error')); }
     });
 
     // ---- Emulador universal: /games/emu/u/<host>/<path...> ----
     app.get('/games/emu/u/*', async (req, res) => {
         const rest = req.params[0] || '';                 // host/dir/file
         const q = req.url.indexOf('?') >= 0 ? req.url.slice(req.url.indexOf('?')) : '';
+        if (/\.\.|%2e|%2f|%5c|\\/i.test(rest)) return send(res, 400, 'text/plain; charset=utf-8', Buffer.from('Ruta no válida'));
         const target = 'https://' + rest + q;
         // Solo sitios de juegos autorizados (EMU_HOSTS=dominio1,dominio2). Abierto a cualquier
         // URL era un proxy público: servía cualquier página (phishing, contenido ilegal) bajo
@@ -201,7 +224,7 @@ function registrar(app) {
         const permitidos = String(process.env.EMU_HOSTS || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
         if (!permitidos.some(h => host === h || host.endsWith('.' + h))) return send(res, 403, 'text/plain; charset=utf-8', 'Sitio no autorizado en el emulador de Lurveta', 300);
         try {
-            const up = await fetchURL(target);
+            const up = await fetchURL(target, 0, host);
             const type = up.headers['content-type'] || 'application/octet-stream';
             const isHtml = /text\/html/i.test(type);
             if (isHtml) {
@@ -211,12 +234,6 @@ function registrar(app) {
                 let baseDir = lastSeg.indexOf('.') !== -1 ? p.slice(0, p.lastIndexOf('/') + 1) : (p.endsWith('/') ? p : p + '/');
                 const html = injectIntoHtml(up.body.toString('utf8'), baseDir);
                 return send(res, 200, 'text/html; charset=utf-8', Buffer.from(html), 0);
-            }
-            // assets: stream con caché
-            const key = 'emu:' + rest;
-            if (up.status === 200 && up.body.length < 3_000_000) {
-                if (assetCache.size >= ASSET_MAX) assetCache.delete(assetCache.keys().next().value);
-                assetCache.set(key, { status: up.status, type, body: up.body, at: Date.now() });
             }
             send(res, up.status, type, up.body, 3600);
         } catch (e) {

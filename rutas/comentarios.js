@@ -5,7 +5,8 @@
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
 module.exports = function comentarios({ CeroTolerancia, Comentario, Extras, Juego, Limites, Moderacion, app, body, crearNotif, gamification, logger, validationResult, verificarAdmin, verificarToken }) {
-app.get('/comentarios', async (req, res) => {
+// Listado global: solo para el panel admin (antes cualquiera podía bajar todos los comentarios de la plataforma)
+app.get('/comentarios', verificarAdmin, async (req, res) => {
     try {
         // Antes devolvía TODOS los comentarios de la base en cada llamada
         const limite = Math.min(2000, Math.max(1, parseInt(req.query.limit, 10) || 1000));

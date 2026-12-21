@@ -98,7 +98,7 @@
 <script src="/public/lurveta-retorno.js?v=1"></script>
 <link rel="stylesheet" href="/public/lurveta-v3.css?v=2">
 <script src="/public/lurveta-v3.js?v=3"></script>
-<link rel="stylesheet" href="/public/lurveta-v3app.css?v=5">
+<link rel="stylesheet" href="/public/lurveta-v3app.css?v=6">
 </head>
 <body data-lv-page="library" class="lv-discovery lv-home r2">
 <script>/* Pestaña inicial antes de pintar: Perfil y Economía no muestran la cabecera del catálogo (sin parpadeo al cargar o volver). */
@@ -690,7 +690,7 @@
         <ion-icon name="heart-outline"></ion-icon><b>Favoritos</b><small>Lo que guardaste</small>
       </button>
       <button type="button" class="pf-acceso" onclick="switchTab('economia'); window.ecoSec && ecoSec('inicio')">
-        <ion-icon name="wallet-outline"></ion-icon><b>Economía</b><small>Saldo, Lurs y Premium</small>
+        <ion-icon name="wallet-outline"></ion-icon><b>Planes</b><small>Saldo, Lurs y Premium</small>
       </button>
     </div>
 
@@ -791,12 +791,12 @@
     <button type="button" class="lve-back" onclick="switchTab('profile')" aria-label="Volver a Perfil"><ion-icon name="chevron-back" aria-hidden="true"></ion-icon><span>Perfil</span></button>
     <div class="lve-head-t">
       <p class="lve-kicker">Tu dinero en Lurveta</p>
-      <h1 class="lve-h1">Economía</h1>
+      <h1 class="lve-h1">Planes</h1>
     </div>
     <span class="lve-estado" id="lve-estado" role="status" aria-live="polite"></span>
   </header>
 
-  <nav class="eco-subnav lve-nav" id="eco-subnav" role="tablist" aria-label="Secciones de Economía">
+  <nav class="eco-subnav lve-nav" id="eco-subnav" role="tablist" aria-label="Secciones de Planes">
     <button type="button" role="tab" data-sec="inicio" class="active" aria-selected="true"><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon><span>Resumen</span></button>
     <button type="button" role="tab" data-sec="premium" aria-selected="false"><ion-icon name="diamond-outline" aria-hidden="true"></ion-icon><span>Premium</span></button>
     <button type="button" role="tab" data-sec="upcoins" aria-selected="false"><img class="lve-uc-ic" src="/public/icons/upcoin.svg" alt="" width="18" height="18"><span>Lurs</span></button>
@@ -1046,7 +1046,7 @@
       </div>
       <div class="pfx-tabs" role="tablist">
         <button type="button" role="tab" class="on" data-g="perfil"><ion-icon name="person-circle-outline"></ion-icon>Perfil</button>
-        <button type="button" role="tab" data-g="estilo"><ion-icon name="color-palette-outline"></ion-icon>Estilo ✨</button>
+        <button type="button" role="tab" data-g="estilo" hidden><ion-icon name="color-palette-outline"></ion-icon>Estilo ✨</button>
         <button type="button" role="tab" data-g="cuenta"><ion-icon name="shield-checkmark-outline"></ion-icon>Cuenta</button>
       </div>
 
@@ -1266,7 +1266,7 @@
       </div></div>
 
       <!-- ── Recuperar publicaciones huérfanas ── -->
-      <div id="pf-settings-repair" class="pf-scontent pfx-card pfx-plegable"><button type="button" class="pfx-card-h" onclick="pfxPlegar(this)"><span><b>🛟 Recuperar publicaciones</b><small>Si cambiaste de nombre y no las ves</small></span><ion-icon name="chevron-down-outline"></ion-icon></button><div class="pfx-card-c">
+      <div id="pf-settings-repair" class="pf-scontent pfx-card pfx-plegable" hidden><button type="button" class="pfx-card-h" onclick="pfxPlegar(this)"><span><b>🛟 Recuperar publicaciones</b><small>Si cambiaste de nombre y no las ves</small></span><ion-icon name="chevron-down-outline"></ion-icon></button><div class="pfx-card-c">
         <div class="pf-repair-header">
           <ion-icon name="build-outline" style="font-size:1.6rem;color:#ff9800"></ion-icon>
           <div>
@@ -1619,7 +1619,7 @@
       <button class="action-pill" id="ds-btn-share">
         <ion-icon name="share-social-outline"></ion-icon> Compartir
       </button>
-      <button class="action-pill" id="ds-btn-write" title="Escribe una entrada en tu blog sobre esta publicación">
+      <button class="action-pill" id="ds-btn-write" hidden title="Escribe una entrada en tu blog sobre esta publicación">
         <ion-icon name="create-outline"></ion-icon> Escribir sobre esto
       </button>
       <button class="action-pill" id="ds-btn-report">
@@ -1876,14 +1876,14 @@
 <script src="upgames-ranking.js?v=20261216n"></script>
 <script src="upgames-ux.js?v=20261217b"></script>
 <script src="./upgames-blog-imagen.js"></script>
-<script src="/public/lurveta-r2.js?v=5"></script>
-<script src="script.js?v=e868fdfdd9"></script>
+<script src="/public/lurveta-r2.js?v=6"></script>
+<script src="script.js?v=be7cc23858"></script>
 <script src="upgames-publicar.js?v=20261220a"></script>
 <script src="upgames-extras.js?v=20261220e"></script>
 <script src="/public/lurveta-business.js?v=10" defer></script>
 <script src="/public/lurveta-publicar-archivo.js?v=1" defer></script>
 <script src="upgames-social.js?v=20261220a"></script>
-<script src="upgames-guia.js?v=20261220b"></script>
+<script src="upgames-guia.js?v=20261221a"></script>
 <script src="upgames-nexus-plus.js?v=20261218p"></script>
 <script src="upgames-compat.js?v=20261202c"></script>
 <script src="upgames-videos.js?v=20261216n"></script>
@@ -2250,8 +2250,8 @@ if (_pfLoadProfileOrig) {
 }
 </script>
 <script src="/public/lurveta-liquid.js?v=3" defer></script>
-<script src="/public/lurveta-nav.js?v=12" defer></script>
-<script src="/public/lurveta-economia.js?v=8" defer></script>
-<script src="/public/lurveta-v3app.js?v=34" defer></script>
+<script src="/public/lurveta-nav.js?v=13" defer></script>
+<script src="/public/lurveta-economia.js?v=9" defer></script>
+<script src="/public/lurveta-v3app.js?v=35" defer></script>
 </body>
 </html>

@@ -106,6 +106,29 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     await ctx.close();
   }
 
+  C.seccion('Navegación sin bucles ni entradas muertas (auditoría)');
+  {
+    const { ctx, p, errores } = await abrir(b, web, VP);
+    const largo = () => p.evaluate(() => history.length);
+    await p.locator('#v3app [data-a="ir"][data-s="explore"]').first().click(); await espera(900);
+    const l1 = await largo();
+    await p.evaluate(() => window.LurvetaV3.ir('explore')); await espera(500);
+    C.prueba('ir a la misma pantalla no apila otra entrada en el historial', await largo() === l1, `${l1} → ${await largo()}`);
+    await p.locator('#v3-catalogo [data-a="abrir"]').first().scrollIntoViewIfNeeded();
+    await p.locator('#v3-catalogo [data-a="abrir"]').first().tap(); await espera(150);
+    await p.goBack(); await espera(1200);
+    C.prueba('Atrás durante la animación de la tarjeta vuelve a Explorar y no abre la publicación', await pantalla(p) === 'explore' && !(await p.evaluate(() => !!document.querySelector('#v3app .v3-ghost'))), await pantalla(p));
+    const l2 = await largo();
+    await p.evaluate(() => window.LurvetaV3.ir('economy')); await espera(700);
+    C.prueba('Planes sin sesión pide la sesión sin dejar una entrada muerta', await largo() === l2 && await pantalla(p) === 'explore', `${l2} → ${await largo()}`);
+    C.prueba('Planes sin sesión muestra la hoja para entrar o crear cuenta', await p.locator('#ug-login-sheet').isVisible());
+    await p.locator('#ug-login-sheet [data-cerrar]').click(); await espera(300);   // «Ahora no», como lo haría la persona
+    await p.locator('#v3-catalogo [data-a="abrir"]').first().tap(); await espera(1400);
+    C.prueba('la portada lleva debajo la imagen de la tarjeta mientras carga la grande', await p.evaluate(() => document.querySelectorAll('#v3app main.v3-scr > div:first-child img').length === 2));
+    C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));
+    await ctx.close();
+  }
+
   C.seccion('Explorar y Publicación');
   {
     const { ctx, p, errores, visto } = await abrir(b, web, VP);

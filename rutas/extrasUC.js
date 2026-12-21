@@ -151,6 +151,9 @@ function registrar(app, deps) {
             const mios = new Set(yo?.cosmeticos || []);
             const estilo = {};
             if (req.body?.tarjeta) return err(res, 410, 'Los diseños de publicación fueron retirados');
+            // La tienda de estilo se retiró y lo comprado se devolvió: solo se puede quitar, no volver a equipar
+            if (['marco', 'color', 'fondo'].some(t => req.body?.[t]) || (Array.isArray(req.body?.insignias) && req.body.insignias.length))
+                return err(res, 410, 'El estilo del perfil se retiró y te devolvimos los Lurs');
             for (const tipo of ['marco', 'color', 'fondo']) {
                 const v = req.body?.[tipo];
                 if (v === '' || v === null) { estilo[tipo] = ''; continue; }
@@ -290,17 +293,57 @@ function registrar(app, deps) {
             const col = mongoose.connection.collection('config_extras');
             let compras = 0, lurs = 0; const cuentas = new Set(), vistos = new Set();
             for (;;) {
-                const txs = (await LiveTx.find({ tipo: 'compra', metodo: 'upcoins', planId: /^(cosmetico|pack):/, estado: { $ne: 'revertida' } }).select('_id usuario monedas').limit(500).lean())
+                const txs = (await LiveTx.find({ tipo: 'compra', metodo: 'upcoins', planId: /^(cosmetico|pack):/, estado: { $ne: 'revertida' } }).select('_id usuario monedas pagoUc').limit(500).lean())
                     .filter(t => !vistos.has(String(t._id)));
                 if (!txs.length) break;
                 for (const tx of txs) {
                     vistos.add(String(tx._id));
+                    // Si le reembolsaron o contracargaron una compra de Lurs con dinero, no se devuelve automáticamente
+                    // (podrían ser Lurs gratis): queda anotado en la auditoría para que el equipo lo revise.
+                    if (await LiveTx.exists({ usuario: tx.usuario, tipo: 'compra', metodo: { $nin: ['upcoins', null, ''] }, estado: 'revertida' })) {
+                        await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', motivoReversion: MOTIVO_ESTILO + ' (sin devolución: compra de Lurs reembolsada)' } });
+                        require('../modulos/shield/auditoria').evento('estilo: devolución omitida', tx.usuario, '', `compra de Lurs reembolsada después · ${tx.monedas} Lurs`, 409);
+                        continue;
+                    }
                     const marca = 'devestilo:' + tx._id, n = Math.max(0, Math.floor(+tx.monedas || 0));
-                    const u = await Usuario.updateOne({ usuario: tx.usuario, ...UC.filtroCompra(marca) }, [{ $set: { monedas: { $add: [{ $ifNull: ['$monedas', 0] }, n] }, comprasAplicadas: UC.marcaCompra(marca) } }], { updatePipeline: true });
-                    await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', motivoReversion: MOTIVO_ESTILO } });
+                    // Cada parte vuelve a su clase: comprados → comprados, regalo → regalo (no retirable), ganados → ganados
+                    const pu = tx.pagoUc || null, promo = pu ? Math.max(0, Math.min(n, Math.floor(+pu.promo || 0))) : 0;
+                    const ganadas = pu ? Math.max(0, Math.min(n - promo, +pu.ganadas || 0)) : 0, aMonedas = n - ganadas;
+                    const set = { monedas: { $add: [{ $ifNull: ['$monedas', 0] }, aMonedas] }, comprasAplicadas: UC.marcaCompra(marca) };
+                    if (promo) set.ucPromo = { $add: [{ $ifNull: ['$ucPromo', 0] }, promo] };
+                    if (ganadas) set.saldo = { $add: [{ $ifNull: ['$saldo', 0] }, Math.round(ganadas * UC.UC_USD * 1e4) / 1e4] };
+                    const u = await Usuario.updateOne({ usuario: tx.usuario, ...UC.filtroCompra(marca) }, [{ $set: set }], { updatePipeline: true, strict: false });
+                    await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', motivoReversion: MOTIVO_ESTILO, correccionClase: true } });
                     if (u.modifiedCount) { compras++; lurs += n; cuentas.add(tx.usuario); deps.olvidarPerfil?.(tx.usuario); }
                 }
             }
+            // Corrección de las devoluciones hechas antes de este cambio (todo volvió como comprado): la parte de regalo
+            // vuelve a ser de regalo y la parte ganada vuelve a ganados. Una vez por compra (marca correccionClase en el movimiento).
+            let corregidas = 0; const revisadas = new Set();
+            for (;;) {
+                // «revisadas» evita repetir un movimiento en esta pasada aunque la marca no quedara guardada
+                const hechas = (await LiveTx.find({ tipo: 'compra', metodo: 'upcoins', planId: /^(cosmetico|pack):/, estado: 'revertida', motivoReversion: MOTIVO_ESTILO,
+                    correccionClase: { $ne: true }, $or: [{ 'pagoUc.promo': { $gt: 0 } }, { 'pagoUc.ganadas': { $gt: 0 } }] }).select('_id usuario monedas pagoUc').limit(200).lean())
+                    .filter(t => !revisadas.has(String(t._id)));
+                if (!hechas.length) break;
+                for (const tx of hechas) {
+                    revisadas.add(String(tx._id));
+                    const tomada = await LiveTx.findOneAndUpdate({ _id: tx._id, correccionClase: { $ne: true } }, { $set: { correccionClase: true } }, { returnDocument: 'after' }).lean();
+                    // Solo se corrige si la marca quedó guardada: sin ella, la próxima pasada la volvería a aplicar
+                    if (!tomada || tomada.correccionClase !== true) { if (tomada) logger.warn('[extras] estilo: la marca de corrección no se guardó; no se corrige'); continue; }
+                    const n = Math.max(0, Math.floor(+tx.monedas || 0)), promo = Math.max(0, Math.min(n, Math.floor(+tx.pagoUc.promo || 0)));
+                    const ganadas = Math.max(0, Math.min(n - promo, +tx.pagoUc.ganadas || 0));
+                    // ganados: salen de «monedas» (lo que haya) y vuelven a saldo; regalo: se marca dentro de «monedas»
+                    const mov = { $min: [ganadas, { $max: [0, { $ifNull: ['$monedas', 0] }] }] };
+                    await Usuario.updateOne({ usuario: tx.usuario }, [{ $set: {
+                        saldo: { $add: [{ $ifNull: ['$saldo', 0] }, { $round: [{ $multiply: [mov, UC.UC_USD] }, 4] }] },
+                        monedas: { $subtract: [{ $ifNull: ['$monedas', 0] }, mov] },
+                        ucPromo: { $add: [{ $ifNull: ['$ucPromo', 0] }, promo] },
+                    } }], { updatePipeline: true, strict: false });
+                    corregidas++;
+                }
+            }
+            if (corregidas) logger.info(`[extras] estilo: ${corregidas} devolución(es) anteriores corregidas a su clase (regalo/ganados)`);
             const q = await Usuario.updateMany({ $or: [{ 'estilo.marco': { $nin: ['', null] } }, { 'estilo.color': { $nin: ['', null] } }, { 'estilo.fondo': { $nin: ['', null] } }, { 'estilo.insignias.0': { $exists: true } }] },
                 { $set: { 'estilo.marco': '', 'estilo.color': '', 'estilo.fondo': '', 'estilo.insignias': [] } });
             if (compras || q.modifiedCount) {

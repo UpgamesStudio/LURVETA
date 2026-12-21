@@ -116,3 +116,7 @@ html.v3c#lvc body { background: radial-gradient(120% 60% at 70% -10%, rgba(242,1
 #lvc.v3c .v3c-acc small { font-size: 12px; color: #8E8880; }
 #lvc.v3c .v3c-acc button::after { content: ''; width: 16px; height: 16px; flex: none; background: no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E6962' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E"); }
 #lvc.v3c .v3c-acc .v3c-peligro b, #lvc.v3c .v3c-acc .v3c-peligro .v3c-ic { color: #F08A6C; }
+/* Auditoría 21 dic: sin zoom en iPhone al escribir y botón Opciones con área táctil suficiente */
+@supports (-webkit-touch-callout: none) { #lvc.v3c input, #lvc.v3c textarea { font-size: 16px !important; } }
+#lvc.v3c .v3c-mas { position: relative; }
+#lvc.v3c .v3c-mas::after { content: ''; position: absolute; inset: -7px -4px; }

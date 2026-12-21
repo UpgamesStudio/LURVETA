@@ -167,7 +167,8 @@ function registrar(app, deps) {
             return res.status(503).json({ error: 'Publicación de proyectos no configurada en el servidor' });
         }
         const key = req.headers['x-nexus-key'] || req.headers['x-nexus-secret'] || '';
-        if (key !== NEXUS_KEY) return res.status(401).json({ error: 'Credencial de servicio inválida' });
+        const a = Buffer.from(String(key)), b = Buffer.from(NEXUS_KEY);
+        if (a.length !== b.length || !require('crypto').timingSafeEqual(a, b)) return res.status(401).json({ error: 'Credencial de servicio inválida' });
         next();
     }
 
@@ -201,7 +202,9 @@ function registrar(app, deps) {
             res.set('X-Content-Type-Options', 'nosniff');
             res.set('X-Frame-Options', 'SAMEORIGIN');
             res.set('Referrer-Policy', 'no-referrer');
-            res.set('Cross-Origin-Resource-Policy', 'same-site');
+            // Origen opaco: el código del proyecto no puede leer cookies ni llamar a la API de Lurveta como si fuera ella.
+            res.set('Content-Security-Policy', 'sandbox allow-scripts allow-forms allow-popups allow-pointer-lock');
+            res.set('Cross-Origin-Resource-Policy', 'cross-origin');   // el propio proyecto (ya en origen opaco) carga sus archivos
             res.set('Cache-Control', 'public, max-age=300');
             res.type(file.ctype || mimeFor(file.path));
 

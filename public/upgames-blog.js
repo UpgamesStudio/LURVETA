@@ -428,7 +428,7 @@ async function vistaIngresos() {
   const usd = n => 'US$' + Number(n || 0).toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: Number(n) > 0 && Number(n) < 0.1 ? 4 : 2 });
   v.innerHTML = `<h1>Ingresos</h1><p class="sub">Los blogs de Lurveta ya no llevan publicidad. Aquí ves lo que ganaste antes de su retirada y cómo te apoyan tus lectores.</p>
     <section class="seccion glass"><h2>${ico('cash')} Publicidad (histórico)</h2>
-      <p>Lurveta retiró toda la publicidad: tus visitantes ya no ven anuncios y las descargas de tus bloques «Descarga» son directas. Lo que ganaste antes se conserva en tu saldo de Lurveta (lo pendiente se confirma con el informe de la red de anuncios) y lo gestionas desde <a href="/">tu perfil → Economía</a>.</p>
+      <p>Lurveta retiró toda la publicidad: tus visitantes ya no ven anuncios y las descargas de tus bloques «Descarga» son directas. Lo que ganaste antes se conserva en tu saldo de Lurveta (lo pendiente se confirma con el informe de la red de anuncios) y lo gestionas desde <a href="/">tu perfil → Planes</a>.</p>
       <div class="cifras"><div class="cifra glass"><b>${usd((d.ingresos || 0) + (d.ingresosDescargas || 0))}</b><span>Ganado por publicidad (histórico)</span></div><div class="cifra glass"><b>${num(d.descargas)}</b><span>Descargas atribuidas (histórico)</span></div></div>
     </section>
     <section class="seccion glass"><h2>${ico('heart')} Apoyos de tus lectores y afiliados</h2>
@@ -1278,7 +1278,6 @@ async function editor(tipo, id, modo) {
     const ops = [
       ['landing', 'rocket-outline', 'Diseñar una página', 'Crea una propuesta de sitio a partir de tu idea'],
       ['editorial', 'newspaper-outline', 'Redactar con Nexa', 'Prepara un artículo, una presentación o un calendario editorial'],
-      ...(esPag ? [] : [['publicacion', 'game-controller-outline', 'Escribir sobre una publicación', 'Reseña, guía o noticia de un juego de Lurveta']]),
       ['revisar', 'checkmark-done-outline', 'Revisar mi página', 'Consejos para que se vea profesional y la encuentren'],
       ['seo', 'search-outline', 'Título, resumen y etiquetas', 'Para Google y para cuando la compartan'],
     ];

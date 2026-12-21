@@ -595,7 +595,7 @@
     $('#r2-ds-mas').addEventListener('click', e => {
       e.stopPropagation();
       if (!menu.hidden) return cerrarMenu();
-      menu.replaceChildren(...['#ds-btn-share', '#ds-btn-write', '#ds-btn-report'].map(s => $(s)).filter(Boolean).map(o => {
+      menu.replaceChildren(...['#ds-btn-share', '#ds-btn-report'].map(s => $(s)).filter(Boolean).map(o => {
         const b = el('button', 'r2-ds-op', o.innerHTML); b.type = 'button'; b.addEventListener('click', () => { cerrarMenu(); o.click(); }); return b;
       }));
       menu.hidden = false; $('#r2-ds-mas').setAttribute('aria-expanded', 'true'); menu.querySelector('button')?.focus();

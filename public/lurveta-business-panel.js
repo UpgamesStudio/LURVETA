@@ -499,7 +499,7 @@
       que: 'Con la cuenta profesional publicas juegos, apps, mods, videos y blogs en Lurveta, emites en directo y consultas tus ganancias.',
       problema: 'Llegar a la comunidad de Lurveta y cobrar por la publicidad que generan tus publicaciones.',
       para: 'Creadores y desarrolladores.',
-      incluye: ['Publicar desde tu perfil profesional', 'Blogs y directos', 'Ganancias por publicidad verificada, en Economía › Creador'],
+      incluye: ['Publicar desde tu perfil profesional', 'Blogs y directos', 'Ganancias por publicidad verificada, en Planes › Creador'],
       beneficios: ['Usar Business no cambia tu saldo, tus Lurs ni tu Premium', 'Tus publicaciones alimentan Proyectos y Analítica'],
       planes: () => 'Incluido con la cuenta profesional, sin costo.',
       empezar: 'Ve a tu perfil en Lurveta y pulsa Publicar.', href: [PERFIL, 'Abrir mi perfil en Lurveta'] },
@@ -820,7 +820,7 @@
   let pagosJs = null;
   const cargarPagos = () => window.UGPagos ? Promise.resolve() : (pagosJs = pagosJs || new Promise((ok, ko) => {
     const s = document.createElement('script');
-    s.src = '/public/upgames-pagos.js?v=20261220p'; s.onload = ok; s.onerror = () => { pagosJs = null; ko(new Error('No se pudo cargar el pago. Revisa tu conexión.')); };
+    s.src = '/public/upgames-pagos.js?v=20261221a'; s.onload = ok; s.onerror = () => { pagosJs = null; ko(new Error('No se pudo cargar el pago. Revisa tu conexión.')); };
     document.head.appendChild(s);
   }));
   /** Abre el checkout del plan `p` en `caja`; al aprobarse, el plan ya está activo en el servidor y se repinta. */

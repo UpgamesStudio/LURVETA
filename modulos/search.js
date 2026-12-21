@@ -99,6 +99,11 @@ const kwFuente = kw => [...gameDetector.normalizar(kw)].map(c => (c === ' ' ? '[
  * @returns {Promise<{items, total, page, pages, facets}>}
  */
 async function buscar(opts = {}) {
+    // Solo texto: un objeto ({$regex: …}, {$ne: …}) llegaba tal cual al filtro de Mongo (inyección y ReDoS).
+    const texto = (v, max) => (typeof v === 'string' ? v.slice(0, max) : (typeof v === 'number' ? String(v) : null));
+    opts = { ...opts, q: texto(opts.q, 80) || '', categoria: texto(opts.categoria, 40), usuario: texto(opts.usuario, 40),
+        desde: texto(opts.desde, 40), hasta: texto(opts.hasta, 40), orden: texto(opts.orden, 20) || 'relevancia',
+        tags: Array.isArray(opts.tags) ? opts.tags.filter(t => typeof t === 'string').slice(0, 10).map(t => t.slice(0, 40)) : null };
     const {
         q            = '',
         categoria    = null,
@@ -134,8 +139,9 @@ async function buscar(opts = {}) {
 
     if (desde || hasta) {
         filtro.createdAt = {};
-        if (desde) filtro.createdAt.$gte = new Date(desde);
-        if (hasta) filtro.createdAt.$lte = new Date(hasta);
+        if (desde && !isNaN(new Date(desde))) filtro.createdAt.$gte = new Date(desde);
+        if (hasta && !isNaN(new Date(hasta))) filtro.createdAt.$lte = new Date(hasta);
+        if (!Object.keys(filtro.createdAt).length) delete filtro.createdAt;
     }
 
     if (Array.isArray(tags) && tags.length > 0) {
@@ -150,7 +156,7 @@ async function buscar(opts = {}) {
 
     if (tieneQuery) {
         // Términos individuales para scoring de relevancia
-        let terminos = qNorm.split(' ').filter(t => t.length >= 2);
+        let terminos = qNorm.split(' ').filter(t => t.length >= 2).slice(0, 6);
         if (!terminos.length) terminos = [qNorm.trim() || qNorm];   // "a", "((((" → antes $or vacío = error 500
 
         const orConditions = [];
