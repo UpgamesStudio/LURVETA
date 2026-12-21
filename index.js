@@ -505,7 +505,7 @@ mongoose.connect(MONGODB_URI, config.MONGODB_OPTIONS)
         .then(() => J.updateMany({ motivoRechazo: { $regex: /\broms?\b/i } }, { $set: { motivoRechazo: MOTIVO } }))
         .catch(e => logger.warn(`[copias] ${e.message}`));
 })
-.then(() => { logger.info('MONGODB CONECTADO EXITOSAMENTE'); require('./modulos/upcoins').migrar(mongoose.model('Usuario'), logger).catch(e => logger.error(`[upcoins] migración: ${e.message}`)); require('./modulos/descargaIP').asegurarIndice(mongoose.model('DescargaIP'), logger).catch(e => logger.error(`[descargas] índice: ${e.message}`)); })
+.then(() => { logger.info('MONGODB CONECTADO EXITOSAMENTE'); require('./modulos/dueno').resolver(mongoose.model('Usuario'), logger); require('./modulos/upcoins').migrar(mongoose.model('Usuario'), logger).catch(e => logger.error(`[upcoins] migración: ${e.message}`)); require('./modulos/descargaIP').asegurarIndice(mongoose.model('DescargaIP'), logger).catch(e => logger.error(`[descargas] índice: ${e.message}`)); })
 .catch(err => {
     logger.error(`ERROR CONEXIÓN MONGODB: ${err.message}`);
     process.exit(1);
@@ -641,6 +641,8 @@ const UsuarioSchema = new mongoose.Schema({
     referidoEstado:  { type: String, default: '' },   // pendiente · procesando · pagado · tope · misma_red · bloqueado
     referidoEn:      { type: Date, default: null },
     referidoPagadoEn:{ type: Date, default: null },
+    refMes:          { type: String },   // mes (AAAA-MM, Bogotá) del contador de invitados pagados: tope mensual atómico (modulos/referidos.js)
+    refMesN:         { type: Number },
     strikesModeracion: { type: Number, default: 0 },   // veces que la moderación automática quitó algo suyo
     ultimoStrike:    { type: Date, default: null },
     liveKey:       { type: String, default: null, select: false },   // clave de transmisión (OBS)
@@ -1141,7 +1143,7 @@ const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 CeroTolerancia.configurar({
     logger,
     avisar: async inc => {
-        const dueños = (process.env.OWNER_EMAIL || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+        const dueños = require('./modulos/dueno').correos();
         const dest = (await Usuario.find({ $or: [{ email: { $in: dueños } }, { adminRol: { $nin: ['', null] }, adminPausado: { $ne: true } }] }).select('usuario').lean()).map(u => u.usuario);
         const cat = CeroTolerancia.MOTIVO[inc.categoria] || inc.categoria;
         const txt = `🚨 Nexa · Incidente de seguridad: @${inc.usuario} · ${cat} (${inc.donde}). Revísalo en el panel admin → Moderación → Incidentes.`;
@@ -1149,7 +1151,7 @@ CeroTolerancia.configurar({
             await Notificacion.insertMany(dest.map(d => ({ destinatario: d, tipo: 'sistema', emisor: 'NEXUS', itemTitle: 'Seguridad', mensaje: escH(txt), leida: false, fecha: new Date() })));
             push.alCrear(dest.map(d => ({ destinatario: d, emisor: 'NEXUS', tipo: 'sistema', itemTitle: '🚨 Incidente de seguridad', mensaje: `@${inc.usuario} · ${cat}` })));
         }
-        const para = (process.env.ALERTAS_EMAIL || process.env.OWNER_EMAIL || '').split(',')[0].trim();
+        const para = String(process.env.ALERTAS_EMAIL || '').split(',')[0].trim() || require('./modulos/dueno').correos()[0] || '';
         if (para) Promise.resolve(sendEmail({ to: para, subject: `🚨 Lurveta · Incidente de seguridad: ${cat}`,
             html: `<div style="font-family:system-ui,sans-serif;max-width:600px"><h2>🚨 Incidente de seguridad</h2><p><b>Usuario:</b> @${escH(inc.usuario)}<br><b>Categoría:</b> ${escH(cat)}<br><b>Dónde:</b> ${escH(inc.donde)}<br><b>Detectado por:</b> ${escH(inc.fuente)}${inc.confianza != null ? ` (${Math.round(inc.confianza * 100)} %)` : ''}<br><b>Cuenta restringida:</b> ${inc.restringida ? 'sí' : 'no'}</p><p>El contenido ya se bloqueó. La evidencia y el expediente completo (correo, IPs, cobros y pagos) están en el panel admin → Moderación → Incidentes, listos para entregarlos a las autoridades.</p></div>` })).catch(() => {});
     },

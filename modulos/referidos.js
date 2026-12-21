@@ -13,6 +13,7 @@
 const mongoose = require('mongoose');
 
 const inicioMes = () => { const d = new Date(Date.now() - 5 * 3600e3); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) + 5 * 3600e3); };
+const mesActual = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 7);   // AAAA-MM en Bogotá (UTC-5), como inicioMes
 const limpiar = r => String(r || '').trim().slice(0, 40);
 
 /** Quién invita según el código (usuario o código viejo). null si no vale. */
@@ -49,13 +50,22 @@ async function alVerificar(Usuario, nuevo, { crearNotif, logger } = {}) {
         const pInv = c.precios.refInvitador, pNuevo = c.precios.refInvitado;
         const pagadosMes = await Usuario.countDocuments({ referidoPor: r.referidoPor, referidoEstado: 'pagado', referidoPagadoEn: { $gte: inicioMes() } });
         const inv = await Usuario.findOne({ usuario: r.referidoPor }).select('usuario listaNegraAdmin suspendido').lean();
-        const pagaInv = !!inv && !inv.listaNegraAdmin && !inv.suspendido && pagadosMes < c.precios.refMaxMes && pInv > 0;
+        // Tope mensual atómico: el contador del mes vive en la cuenta de quien invita y se suma en la misma escritura que
+        // paga. Antes dos verificaciones a la vez veían el mismo conteo y ambas pagaban por encima del tope.
+        // La primera vez del mes el contador parte de lo ya pagado (pagadosMes).
+        let pagaInv = false;
+        if (inv && !inv.listaNegraAdmin && !inv.suspendido && pInv > 0) {
+            const mes = mesActual(), usado = { $cond: [{ $eq: ['$refMes', mes] }, { $ifNull: ['$refMesN', 0] }, pagadosMes] };
+            const u = await Usuario.updateOne({ usuario: inv.usuario, $expr: { $lt: [usado, c.precios.refMaxMes] } },
+                [{ $set: { refMesN: { $add: [usado, 1] }, refMes: mes, monedas: { $add: [{ $ifNull: ['$monedas', 0] }, pInv] }, ucPromo: { $add: [{ $ifNull: ['$ucPromo', 0] }, pInv] } } }],
+                { updatePipeline: true });
+            pagaInv = u.modifiedCount === 1;
+        }
         await Usuario.updateOne({ usuario: nuevo }, { $set: { referidoEstado: pagaInv ? 'pagado' : (inv ? 'tope' : 'bloqueado'), referidoPagadoEn: new Date() }, ...(pNuevo > 0 ? { $inc: { monedas: pNuevo, ucPromo: pNuevo } } : {}) });
         const LiveTx = mongoose.models.LiveTx;
         const tx = (usuario, monedas, ref) => LiveTx && monedas > 0 && LiveTx.create({ tipo: 'mision', usuario, monedas, usd: 0, planId: 'referido', metodo: 'mision', ref, estado: 'completada' }).catch(() => {});
         await tx(nuevo, pNuevo, `referido-bienvenida:${nuevo}`);
         if (pagaInv) {
-            await Usuario.updateOne({ usuario: inv.usuario }, { $inc: { monedas: pInv, ucPromo: pInv } });
             // 5 invitados verificados → insignia Embajador (no se vende)
             if (await Usuario.countDocuments({ referidoPor: inv.usuario, referidoEstado: 'pagado' }) >= 5)
                 await Usuario.updateOne({ usuario: inv.usuario, cosmeticos: { $ne: 'ins_embajador' } }, { $addToSet: { cosmeticos: 'ins_embajador' } });

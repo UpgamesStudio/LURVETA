@@ -19,7 +19,7 @@ const os = require('os');
 
 let enviarCorreo = null, log = console, instalado = false;
 const col = () => mongoose.connection.collection('errores');
-const destino = () => (process.env.ALERTAS_EMAIL || process.env.OWNER_EMAIL || 'jhonatandavidcastrogalviz@gmail.com').split(',')[0].trim();
+const destino = () => (String(process.env.ALERTAS_EMAIL || '').split(',')[0].trim() || require('./dueno').correos()[0] || '');
 
 // Firma: el mensaje sin números, ids ni rutas variables (para agrupar el mismo error)
 const firma = (origen, msg) => crypto.createHash('sha1').update(origen + '|' + String(msg).replace(/[a-f\d]{24}/gi, ':id').replace(/\d+/g, '#').replace(/https?:\/\/\S+/g, ':url').slice(0, 300)).digest('hex').slice(0, 16);
@@ -28,7 +28,7 @@ const correosHoy = { dia: '', n: 0 };
 const ultimoCorreo = new Map();
 async function avisar(doc, motivo) {
     try {
-        if (!enviarCorreo) return;
+        if (!enviarCorreo || !destino()) return;
         const hoy = new Date().toISOString().slice(0, 10);
         if (correosHoy.dia !== hoy) { correosHoy.dia = hoy; correosHoy.n = 0; }
         if (correosHoy.n >= 12 || Date.now() - (ultimoCorreo.get(doc._id) || 0) < 6 * 3600e3) return;

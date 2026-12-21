@@ -98,7 +98,7 @@ function registrar(app, deps) {
     async function reembolsar(usuario, reserva) {
         if (!reserva) return;
         if (reserva.via === 'premium') return Limites.devolver(clavePremium(usuario), REGLAS_PREMIUM);
-        if (reserva.via === 'lurs') return;   // con Lurs no se cobra nada antes de la respuesta
+        if (reserva.via === 'lurs') return soltarLurs(usuario);   // con Lurs no se cobra nada antes de la respuesta
         const filtro = { usuario, 'iaReservas.id': reserva.id };
         const cambio = {
             iaReservas: { $filter: { input: { $ifNull: ['$iaReservas', []] }, as: 'r', cond: { $ne: ['$$r.id', reserva.id] } } },
@@ -130,12 +130,19 @@ function registrar(app, deps) {
     async function conLursSiAlcanza(usuario, c) {
         if (!c.lurs?.activo) return null;
         const u = await Usuario.findOne({ usuario, listaNegraAdmin: { $ne: true } }).select('monedas saldo solicitudPagoPendiente iaLursAcum').lean();
-        return u && Tarifa.disponible(u) >= Math.max(c.lurs.minimo, 1e-4) ? { via: 'lurs' } : null;
+        if (!(u && Tarifa.disponible(u) >= Math.max(c.lurs.minimo, 1e-4))) return null;
+        // Un mensaje con Lurs a la vez: el cobro llega al terminar la respuesta, y con varios en paralelo 1 Lur
+        // alcanzaba para muchas respuestas. El candado caduca solo (2 min) si el proceso se cae a mitad.
+        const ahora = new Date();
+        const r = await Usuario.updateOne({ usuario, $or: [{ iaLursHasta: { $exists: false } }, { iaLursHasta: null }, { iaLursHasta: { $lt: ahora } }] },
+            { $set: { iaLursHasta: new Date(+ahora + 120000) } }, { strict: false });
+        return r.modifiedCount ? { via: 'lurs' } : { ocupado: true };
     }
+    const soltarLurs = usuario => Usuario.updateOne({ usuario }, { $set: { iaLursHasta: null } }, { strict: false }).catch(() => {});
     /** Cierra la reserva. Con Lurs cobra los tokens de la respuesta (`uso`): → { costo, cobrados, pendiente } o undefined. */
     async function confirmar(usuario, reserva, uso) {
         if (reserva.via === 'premium') return;
-        if (reserva.via === 'lurs') return Tarifa.cobrarUso({ Usuario, LiveTx: LiveTx(), usuario, uso, logger }).catch(e => { logger.error(`[nexus/lurs] cobro de @${usuario}: ${e.message}`); return null; });
+        if (reserva.via === 'lurs') return Tarifa.cobrarUso({ Usuario, LiveTx: LiveTx(), usuario, uso, logger }).catch(e => { logger.error(`[nexus/lurs] cobro de @${usuario}: ${e.message}`); return null; }).finally(() => soltarLurs(usuario));
         const r = await Usuario.updateOne({ usuario, 'iaReservas.id': reserva.id }, { $pull: { iaReservas: { id: reserva.id } } });
         if (!r.matchedCount) throw new Error('Reserva de Nexa no vigente');
     }
@@ -176,6 +183,7 @@ function registrar(app, deps) {
         if (lim) return res.status(429).json({ ok: false, error: lim });
         let reserva;
         try { reserva = await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
+        if (reserva?.ocupado) return res.status(429).json({ ok: false, code: 'IA_EN_CURSO', error: 'Nexa todavía está respondiendo tu mensaje anterior. Espera a que termine.' });
         if (!reserva) return res.status(402).json(await sinCupo(usuario));
 
         // Contexto de la pantalla (validado; el título del item se lee de la BD)
