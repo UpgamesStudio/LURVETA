@@ -63,3 +63,12 @@ const A = require('../modulos/almacenamiento');
     assert.deepStrictEqual(Object.keys(s).filter(k => typeof s[k] === 'function').sort(), Object.keys(m).filter(k => typeof m[k] === 'function' && !['_puede', 'subir'].includes(k)).sort());
     console.log('almacenamiento: OK');
 })().catch(e => { console.error(e); process.exit(1); });
+
+// Nombre de bucket pegado como URL completa (fallo real de producción, dic-2026): se usa el nombre del final
+{
+    const A2 = require('../modulos/almacenamiento');
+    require('assert').strictEqual(A2.bucket('https://cuenta.r2.cloudflarestorage.com/lurveta-files-quarantine'), 'lurveta-files-quarantine');
+    require('assert').strictEqual(A2.bucket(' lurveta-files-production '), 'lurveta-files-production');
+    require('assert').strictEqual(A2.bucket('mal/nombre'), '');
+    console.log('  ✓ el nombre del bucket se limpia si se pegó la URL completa');
+}

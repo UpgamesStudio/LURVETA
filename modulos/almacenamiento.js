@@ -25,7 +25,18 @@ const entero = (v, def, min, max) => { const n = Number(v); return Number.isSafe
  * Configuración sin secretos (arranque, panel admin, pruebas). Cada interruptor exige '1' explícito:
  * tener las credenciales no enciende nada por sí solo.
  */
+/**
+ * Nombre de bucket limpio. Si alguien pegó la URL completa del bucket (https://<cuenta>.r2.cloudflarestorage.com/<bucket>),
+ * se usa el último tramo de la ruta: el SDK no acepta «/» en el nombre y la subida fallaba para todos (dic-2026).
+ */
+function bucket(v) {
+    let b = String(v || '').trim();
+    if (/^https?:\/\//i.test(b)) { try { b = new URL(b).pathname.split('/').filter(Boolean).pop() || ''; } catch (_) { b = ''; } }
+    return b.includes('/') ? '' : b;
+}
+
 function config(env = process.env) {
+    env = { ...env, R2_BUCKET_PRODUCTION: bucket(env.R2_BUCKET_PRODUCTION), R2_BUCKET_QUARANTINE: bucket(env.R2_BUCKET_QUARANTINE), R2_BUCKET_STAGING: bucket(env.R2_BUCKET_STAGING) };
     const faltan = VARIABLES.filter(v => !String(env[v] || '').trim());
     let endpointValido = false;
     try { const u = new URL(env.R2_ENDPOINT); endpointValido = u.protocol === 'https:' && !u.username && u.pathname === '/'; } catch (_) { /* queda en false */ }
@@ -177,4 +188,4 @@ function memoria() {
     return m;
 }
 
-module.exports = { VARIABLES, GB, MIB, PARTE_MIN, PARTES_MAX, COPIA_MAX, config, crear, memoria, disposicion, claveValida };
+module.exports = { VARIABLES, GB, MIB, PARTE_MIN, PARTES_MAX, COPIA_MAX, config, crear, memoria, disposicion, claveValida, bucket };
