@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lurveta Academy · el código es el guion</title>
+<!--
+  Video de Lurveta Academy (sin sonido). Idea: el código es el guion. Todo el film es un programa que se escribe,
+  se ejecuta paso a paso, se equivoca, recibe una pista de Nexa y termina en un certificado.
+  Sin capturas ni 3D: tipografía y código. Todo se calcula en render(t). 1920×1080.
+  Vista previa (servido desde la raíz del repo): video.html?play  ·  video.html?t=12.5
+-->
+<style>
+@font-face{font-family:"Instrument Serif";src:url(../celular/fuentes/InstrumentSerif-Regular.woff2)}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(../celular/fuentes/InstrumentSerif-Italic.woff2)}
+@font-face{font-family:"Inter Tight";font-weight:100 900;src:url(../celular/fuentes/InterTight.woff2)}
+@font-face{font-family:"DM Mono";font-weight:400;src:url(fuentes/DMMono-400.woff2)}
+@font-face{font-family:"DM Mono";font-weight:500;src:url(fuentes/DMMono-500.woff2)}
+:root{--papel:#F4F1EC;--tinta:#141210;--gris:#8E8880;--naranja:#F2A65A;--cobre:#C2651A;--nexa:#8B7CF0;--ok:#2F9E6B;--mal:#C8553D}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#e{position:absolute;inset:0;background:var(--papel);color:var(--tinta);font-family:"Inter Tight",sans-serif;overflow:hidden}
+.esc{position:absolute;inset:0;opacity:0}
+.serif{font-family:"Instrument Serif",serif;letter-spacing:-.012em}
+.serif em{color:var(--cobre)} .osc .serif em{color:var(--naranja)}
+.mono{font-family:"DM Mono",monospace}
+.k{font-size:17px;font-weight:600;letter-spacing:.3em;color:var(--cobre)}
+.osc .k{color:var(--naranja)}
+#marca{position:absolute;left:96px;top:72px;display:flex;align-items:center;gap:14px;font-size:18px;font-weight:600;letter-spacing:.4em;z-index:5}
+#marca::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--naranja)}
+#marca span{color:var(--gris);font-weight:500}
+#pie{position:absolute;right:96px;bottom:64px;font-size:15px;color:var(--gris);letter-spacing:.04em;z-index:5}
+.cur{display:inline-block;width:.55em;height:1.05em;background:var(--naranja);vertical-align:-.16em;margin-left:.04em}
+/* tarjeta de editor */
+.ed{position:absolute;background:var(--tinta);border-radius:30px;color:#F4F1EC;box-shadow:0 50px 100px -40px rgba(20,18,16,.55)}
+.ed .tab{position:absolute;left:44px;top:26px;font-size:16px;letter-spacing:.08em;color:#6E6962}
+.ed pre{position:absolute;left:112px;top:78px;font:400 34px/56px "DM Mono",monospace;white-space:pre}
+.ed .num{position:absolute;left:44px;top:78px;font:400 34px/56px "DM Mono",monospace;color:#4a4540;text-align:right;width:40px;white-space:pre}
+.ed .fila{position:absolute;left:20px;right:20px;top:78px;height:56px;border-radius:12px;background:rgba(242,166,90,.16);box-shadow:inset 4px 0 0 var(--naranja)}
+.t-k{color:var(--naranja)} .t-s{color:#DCC9A0} .t-c{color:#6E6962} .t-n{color:#B9A7F5}
+.cab{position:absolute;left:140px;top:205px}
+.cab .serif{font-size:86px;line-height:1.02;margin-top:18px}
+.eti{font-size:14px;font-weight:600;letter-spacing:.24em;color:var(--gris)}
+.chip{display:inline-block;padding:12px 20px;border-radius:14px;background:#fff;border:1px solid rgba(20,18,16,.1);font:500 26px "DM Mono",monospace}
+.l{will-change:transform,opacity}
+</style>
+</head>
+<body>
+<div id="e">
+  <div id="marca">LURVETA <span>ACADEMY</span></div>
+  <div id="pie">Ejemplo ilustrativo</div>
+
+  <!-- 1 · Hola, mundo -->
+  <div class="esc" id="s1">
+    <div class="mono" id="s1c" style="position:absolute;left:0;width:1920px;top:380px;text-align:center;font-size:46px;color:#57514a"></div>
+    <div class="serif" id="s1o" style="position:absolute;left:0;width:1920px;top:490px;text-align:center;font-size:230px;line-height:1"></div>
+  </div>
+
+  <!-- 2 · Titular -->
+  <div class="esc" id="s2">
+    <div style="position:absolute;left:0;width:1920px;top:250px;text-align:center">
+      <div class="k l">LURVETA ACADEMY</div>
+      <div class="serif l" style="font-size:200px;line-height:.98;margin-top:34px">Aprende a programar</div>
+      <div class="serif l" style="font-size:200px;line-height:.98"><em>de verdad.</em></div>
+      <div class="l" style="font-size:32px;color:#57514a;margin-top:52px">Cursos con editor, ejecución paso a paso y Nexa como tutor.</div>
+    </div>
+  </div>
+
+  <!-- 3 · Paso a paso -->
+  <div class="esc" id="s3">
+    <div class="cab"><div class="k l">PASO A PASO</div><div class="serif l">Mira correr tu código, <em>línea por línea.</em></div></div>
+    <div class="ed l" id="s3e" style="left:140px;top:480px;width:900px;height:380px"><div class="tab">saludo.py</div><div class="fila" id="s3f"></div><div class="num">1
+2
+3
+4</div><pre id="s3p"></pre></div>
+    <div style="position:absolute;left:1130px;top:480px;width:650px">
+      <div class="eti" id="s3n">PASO 1 DE 4</div>
+      <div class="serif" id="s3x" style="font-size:54px;line-height:1.1;margin-top:14px;height:130px"></div>
+      <div style="display:flex;gap:56px;margin-top:26px">
+        <div><div class="eti">VARIABLES</div><div style="margin-top:14px;height:58px"><span class="chip l" id="s3v">nombre = "Lurveta"</span></div></div>
+        <div><div class="eti">PILA</div><div style="margin-top:14px;height:58px"><span class="chip l" id="s3s">saludo()</span></div></div>
+      </div>
+      <div class="eti" style="margin-top:34px">SALIDA</div>
+      <div style="margin-top:14px;height:58px"><span class="chip l" id="s3o" style="background:var(--tinta);color:#F4F1EC;border:0">Hola, Lurveta</span></div>
+    </div>
+  </div>
+
+  <!-- 4 · Práctica y Nexa -->
+  <div class="esc" id="s4">
+    <div class="cab"><div class="k l">PRÁCTICA</div><div class="serif l">Equivócate. Nexa te da la pista, <em>no la respuesta.</em></div></div>
+    <div class="ed l" id="s4e" style="left:140px;top:480px;width:900px;height:436px"><div class="tab">práctica · devuelve el doble de n</div><div class="num">1
+2
+3
+4</div><pre id="s4p"></pre>
+      <div id="s4r" class="mono l" style="position:absolute;left:44px;bottom:34px;font-size:24px;padding:12px 20px;border-radius:12px"></div>
+      <div id="s4b" class="l" style="position:absolute;right:36px;bottom:30px;padding:15px 30px;border-radius:999px;background:var(--naranja);color:var(--tinta);font-size:22px;font-weight:600">Comprobar</div>
+    </div>
+    <div class="l" id="s4n" style="position:absolute;left:1130px;top:500px;width:620px;padding:36px 40px;border-radius:30px;background:#fff;border:1px solid rgba(139,124,240,.35);box-shadow:0 40px 80px -40px rgba(139,124,240,.5)">
+      <div style="font-size:15px;font-weight:600;letter-spacing:.26em;color:var(--nexa)">✦ NEXA · TU TUTOR</div>
+      <div class="serif" id="s4t" style="font-size:44px;line-height:1.16;margin-top:18px;min-height:204px"></div>
+    </div>
+    <div class="l mono" id="s4x" style="position:absolute;left:1130px;top:826px;font-size:40px;font-weight:500;color:var(--ok)">+20 XP</div>
+  </div>
+
+  <!-- 5 · Certificado -->
+  <div class="esc" id="s5">
+    <div class="cab"><div class="k l">PROGRESO REAL</div><div class="serif l">Termina con un certificado <em>verificable.</em></div></div>
+    <div id="s5t" style="position:absolute;left:140px;top:480px;width:760px"></div>
+    <div style="position:absolute;left:140px;top:790px;display:flex;gap:70px">
+      <div><div class="eti">XP</div><div class="serif" id="s5x" style="font-size:96px;line-height:1"></div></div>
+      <div><div class="eti">RACHA</div><div class="serif" id="s5r" style="font-size:96px;line-height:1"></div></div>
+    </div>
+    <div class="l" id="s5c" style="position:absolute;left:1040px;top:460px;width:740px;height:470px;border-radius:26px;background:#FBF9F5;border:1.5px solid var(--naranja);box-shadow:0 60px 120px -50px rgba(194,101,26,.5);padding:54px 60px">
+      <div style="font-size:15px;font-weight:600;letter-spacing:.34em;color:var(--cobre)">CERTIFICADO · LURVETA ACADEMY</div>
+      <div class="serif" style="font-size:84px;line-height:1;margin-top:38px">Python Professional</div>
+      <div class="serif" style="font-size:38px;color:#57514a;margin-top:10px"><em>de cero a desarrollador avanzado</em></div>
+      <div style="position:absolute;left:60px;right:60px;bottom:52px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(20,18,16,.12);padding-top:26px">
+        <div><div class="eti">CÓDIGO</div><div class="mono" id="s5k" style="font-size:30px;font-weight:500;margin-top:8px"></div></div>
+        <div style="font-size:18px;font-weight:600;color:var(--ok)">✓ Verificable</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 · Precio (fondo oscuro) -->
+  <div class="esc osc" id="s6" style="background:#0B0A09;color:#F4F1EC">
+    <div style="position:absolute;left:0;width:1920px;top:230px;text-align:center">
+      <div class="k l">EMPIEZA SIN PAGAR</div>
+      <div class="serif l" style="font-size:270px;line-height:1;margin-top:20px">3 sesiones <em>gratis.</em></div>
+      <div class="l" style="font-size:34px;color:#A8A29A;margin-top:50px">Curso completo: <b style="color:#F4F1EC;font-weight:600">650 Lurs</b> · pago único · acceso permanente</div>
+      <div class="l" style="font-size:26px;color:#6E6962;margin-top:18px">Incluido en Premium mensual y anual</div>
+    </div>
+  </div>
+
+  <!-- 7 · Cierre -->
+  <div class="esc osc" id="s7" style="background:#0B0A09;color:#F4F1EC">
+    <div class="mono" id="s7c" style="position:absolute;left:0;width:1920px;top:340px;text-align:center;font-size:46px;color:#8E8880"></div>
+    <div class="serif l" id="s7o" style="position:absolute;left:0;width:1920px;top:450px;text-align:center;font-size:190px;line-height:1">lurveta.com<em>/academy</em></div>
+    <div class="l" id="s7m" style="position:absolute;left:0;width:1920px;top:740px;text-align:center;font-size:20px;font-weight:600;letter-spacing:.42em;color:#A8A29A">● LURVETA ACADEMY</div>
+  </div>
+</div>
+<script>
+'use strict';
+/* ───────── Guion (tiempos de entrada de cada escena) ───────── */
+const T = { s1: 0, s2: 6.4, s3: 11.2, s4: 21, s5: 30.5, s6: 37, s7: 42 }, DURACION = 48.5;
+const SALUDO = 'def saludo(nombre):\n    return f"Hola, {nombre}"\n\nprint(saludo("Lurveta"))';
+// Traza real de ese programa: línea que se ejecuta y qué pasa
+const PASOS = [[1, 'Python aprende qué es <em>saludo.</em>'], [4, 'Llama a saludo con <em>"Lurveta".</em>'], [2, 'Dentro de la función, <em>arma el texto.</em>'], [4, 'Recibe el resultado y <em>lo imprime.</em>']];
+const PISTA = 'Tu función calcula el resultado, pero no lo entrega. ¿Qué palabra devuelve un valor en Python?';
+const TURNOS = ['Intro', 'Animación', 'Explicación', 'Práctica', 'Comprueba', 'Resumen'];   // los turnos reales de una sesión
+const CODIGO_CERT = 'LVA-7K2M-9QXD-4T8H';   // formato real del código; este es de ejemplo
+
+/* ───────── utilidades ───────── */
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const CUR = t => `<span class="cur" style="opacity:${(t * 1.6) % 1 < .55 ? 1 : 0}"></span>`;
+function color(src) {   // resaltado mínimo de Python
+  return src.replace(/(#.*)|(f?"[^"\n]*"?)|\b(def|return|print|None)\b|\b(\d+)\b|[&<]/g, (m, c, s, k, n) =>
+    c ? `<span class="t-c">${esc(c)}</span>` : s ? `<span class="t-s">${esc(s)}</span>` : k ? `<span class="t-k">${k}</span>` : n ? `<span class="t-n">${n}</span>` : esc(m));
+}
+function op(el, o, dy = 0) { el.style.opacity = cl(o).toFixed(3); el.style.transform = dy ? `translateY(${dy.toFixed(1)}px)` : ''; }
+function sube(el, k, dy = 34) { const a = eo(k); op(el, a, (1 - a) * dy); }   // entra subiendo
+function lineas(id, t, t0, paso = .16) { document.querySelectorAll(`#${id} .cab .l, #${id} > div > .l`).forEach((el, i) => sube(el, pr(t, t0 + i * paso, t0 + i * paso + .9))); }
+const escribe = (txt, t, a, cps = 22) => txt.slice(0, Math.floor(cl((t - a) * cps, 0, txt.length)));
+
+function render(t) {
+  // Escenas: fundido cruzado. De la 5 a la 6 el papel se vuelve tinta.
+  const orden = Object.keys(T);
+  orden.forEach((id, i) => { const a = T[id], z = T[orden[i + 1]] ?? DURACION + 1; $(id).style.opacity = (pr(t, a - .01, a + .6) * (1 - pr(t, z - .01, z + .6))).toFixed(3); $(id).style.zIndex = t >= a ? i + 1 : 0; });
+  $('e').style.opacity = (pr(t, 0, .7) * (1 - pr(t, DURACION - 1.2, DURACION - .1))).toFixed(3);
+  const osc = pr(t, T.s6, T.s6 + .6); $('marca').style.color = osc > .5 ? '#F4F1EC' : '#141210'; $('marca').style.opacity = (pr(t, 1, 1.8) * (1 - pr(t, T.s7, T.s7 + .5))).toFixed(3);
+  $('pie').style.opacity = (pr(t, T.s4 + 1, T.s4 + 1.6) * (1 - pr(t, T.s6 - .5, T.s6))).toFixed(3);
+
+  /* 1 · Hola, mundo → Hola, Lurveta (lo que imprime cambia al editar el código) */
+  { const borra = Math.floor(cl((t - 3.7) * 14, 0, 5)), pone = escribe('Lurveta', t, 4.25, 13), w = borra < 5 ? 'mundo'.slice(0, 5 - borra) : pone;
+    const src = escribe('print("Hola, ', t, .9) + (t > .9 + 13 / 22 ? (t < 3.7 ? escribe('mundo")', t, .9 + 13 / 22) : w + '")') : '');
+    $('s1c').innerHTML = '<span style="color:#b7afa4">&gt;&gt;&gt; </span>' + esc(src) + CUR(t);
+    const k = pr(t, 2.5, 3.2); sube($('s1o'), k, 40);
+    $('s1o').innerHTML = `Hola, ${t < 3.7 ? 'mundo' : `<em>${esc(w)}</em>`}<span style="opacity:${t < 3.7 || pone.length === 7 ? 1 : 0}">.</span>`; }
+
+  /* 2 · Titular */
+  lineas('s2', t, T.s2 + .5, .22);
+
+  /* 3 · Ejecución paso a paso */
+  { const a = T.s3; lineas('s3', t, a + .4); sube($('s3e'), pr(t, a + .9, a + 1.8), 50);
+    $('s3p').innerHTML = color(SALUDO);
+    const t0 = a + 2.4, dur = 1.75, n = cl(Math.floor((t - t0) / dur), 0, 3), u = pr(t, t0 + n * dur, t0 + n * dur + .5);
+    const y = l => (l - 1) * 56, desde = n ? PASOS[n - 1][0] : PASOS[0][0];
+    $('s3f').style.transform = `translateY(${(y(desde) + (y(PASOS[n][0]) - y(desde)) * eio(u)).toFixed(1)}px)`; $('s3f').style.opacity = pr(t, t0 - .4, t0).toFixed(3);
+    $('s3n').textContent = `PASO ${n + 1} DE 4`; $('s3n').style.opacity = pr(t, t0 - .4, t0).toFixed(3);
+    $('s3x').innerHTML = PASOS[n][1]; op($('s3x'), pr(t, t0 - .3, t0 + .2) * (n ? eo(u) : 1), n ? (1 - eo(u)) * 16 : 0);
+    const dentro = t0 + 2 * dur, fuera = t0 + 3 * dur;   // la variable y la pila solo existen mientras corre la función
+    for (const id of ['s3v', 's3s']) op($(id), eo(pr(t, dentro + .15, dentro + .6)) * (1 - pr(t, fuera, fuera + .4)), (1 - eo(pr(t, dentro + .15, dentro + .6))) * 14);
+    sube($('s3o'), pr(t, fuera + .45, fuera + .95), 14); }
+
+  /* 4 · Práctica: falla, Nexa da la pista, se corrige */
+  { const a = T.s4; lineas('s4', t, a + .4); sube($('s4e'), pr(t, a + .9, a + 1.8), 50);
+    const A = 'def doble(n):\n    ', B = 'n * 2\n\nprint(doble(21))', arregla = a + 6.6;
+    const ret = escribe('return ', t, arregla, 9), n = Math.floor(cl((t - (a + 1.7)) * 24, 0, A.length + B.length));
+    $('s4p').innerHTML = t < arregla ? color((A + B).slice(0, n)) + (n < A.length + B.length ? CUR(t) : '') : color(A + ret) + (ret.length < 7 ? CUR(t) : '') + color(B);
+    const c1 = a + 3.6, c2 = arregla + 1.3, bien = t >= c2, hay = t >= c1 + .25 && (t < arregla || bien), r = $('s4r');
+    r.textContent = bien ? '42 · ¡Correcto!' : 'Esperado 42 · obtuviste None'; r.style.background = bien ? 'rgba(47,158,107,.18)' : 'rgba(200,85,61,.2)'; r.style.color = bien ? '#7FD6AB' : '#F0A08E';
+    sube(r, hay ? pr(t, bien ? c2 + .25 : c1 + .25, (bien ? c2 : c1) + .7) : 0, 12);
+    const pulso = Math.sin(Math.PI * pr(t, c1, c1 + .3)) + Math.sin(Math.PI * pr(t, c2, c2 + .3)); op($('s4b'), pr(t, a + 2.6, a + 3.1)); $('s4b').style.transform = `scale(${(1 - pulso * .07).toFixed(3)})`;
+    sube($('s4n'), pr(t, c1 + .9, c1 + 1.6), 30); $('s4t').textContent = escribe(PISTA, t, c1 + 1.5, 46);
+    const x = pr(t, c2 + .5, c2 + 1.2); op($('s4x'), eo(x), (1 - eo(x)) * 26); }
+
+  /* 5 · Turnos, XP y certificado */
+  { const a = T.s5; lineas('s5', t, a + .4);
+    $('s5t').innerHTML = TURNOS.map((n, i) => { const k = eio(pr(t, a + 1.2 + i * .42, a + 1.2 + i * .42 + .5));
+      return `<div style="display:flex;align-items:center;gap:20px;height:46px;opacity:${pr(t, a + .9, a + 1.4).toFixed(3)}"><div style="width:170px;font-size:22px;font-weight:600;letter-spacing:.06em;color:${k > .9 ? '#141210' : '#8E8880'}">${n}</div><div style="flex:1;height:6px;border-radius:3px;background:rgba(20,18,16,.1)"><div style="width:${(k * 100).toFixed(1)}%;height:6px;border-radius:3px;background:#F2A65A"></div></div></div>`; }).join('');
+    const x = eio(pr(t, a + 1.2, a + 3.9)); $('s5x').textContent = Math.round(x * 1240).toLocaleString('es-CO'); $('s5r').innerHTML = `${Math.round(x * 7)} <span style="font-size:40px;color:#8E8880">días</span>`;
+    for (const id of ['s5x', 's5r']) $(id).parentElement.style.opacity = pr(t, a + .9, a + 1.4).toFixed(3);
+    const k = eo(pr(t, a + 2.6, a + 3.8)), c = $('s5c'); c.style.opacity = k.toFixed(3); c.style.transform = `translateY(${((1 - k) * 60).toFixed(1)}px) rotate(${((1 - k) * 2.4 - 1.2).toFixed(2)}deg)`;
+    $('s5k').textContent = escribe(CODIGO_CERT, t, a + 3.7, 16); }
+
+  /* 6 · Precio */
+  lineas('s6', t, T.s6 + .6, .24);
+
+  /* 7 · Cierre: se llama a empezar() */
+  { const a = T.s7, src = escribe('empezar()', t, a + .8, 12);
+    $('s7c').innerHTML = '<span style="color:#57514a">&gt;&gt;&gt; </span>' + esc(src) + CUR(t);
+    sube($('s7o'), pr(t, a + 2.1, a + 3.1), 40); sube($('s7m'), pr(t, a + 3, a + 3.9), 16); }
+}
+
+window.DURACION = DURACION;
+window.listo = (async () => {
+  await Promise.all(['400 40px "Instrument Serif"', 'italic 400 40px "Instrument Serif"', '600 40px "Inter Tight"', '400 40px "Inter Tight"', '400 40px "DM Mono"', '500 40px "DM Mono"'].map(f => document.fonts.load(f)));
+  window.render = render;
+  const q = new URLSearchParams(location.search);
+  if (q.has('play')) { const t0 = performance.now(); (function f() { render(((performance.now() - t0) / 1000) % DURACION); requestAnimationFrame(f); })(); } else render(+q.get('t') || 0);
+})();
+</script>
+</body>
+</html>

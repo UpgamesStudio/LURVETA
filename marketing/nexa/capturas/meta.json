@@ -1,0 +1,65 @@
+{
+ "esc": 3,
+ "pie": {
+  "x": 0,
+  "y": 743,
+  "width": 390,
+  "height": 101
+ },
+ "escenas": [
+  {
+   "pregunta": "Recomiéndame mods",
+   "herramientas": [
+    "buscar_contenido",
+    "mostrar_contenido"
+   ],
+   "ia": {
+    "x": 14,
+    "y": 137.109375,
+    "width": 340.265625,
+    "height": 457.15625
+   },
+   "tarjetas": 5
+  },
+  {
+   "pregunta": "Quiero aprender Python",
+   "herramientas": [
+    "academy_cursos",
+    "proponer_accion"
+   ],
+   "ia": {
+    "x": 14,
+    "y": 137.109375,
+    "width": 340.265625,
+    "height": 267.984375
+   },
+   "tarjetas": 0
+  },
+  {
+   "pregunta": "¿Cómo publico una aplicación?",
+   "herramientas": [
+    "reglas_upgames"
+   ],
+   "ia": {
+    "x": 14,
+    "y": 137.109375,
+    "width": 340.265625,
+    "height": 229.984375
+   },
+   "tarjetas": 0
+  },
+  {
+   "pregunta": "¿Qué es Shield Cloud?",
+   "herramientas": [
+    "reglas_upgames"
+   ],
+   "ia": {
+    "x": 14,
+    "y": 137.109375,
+    "width": 340.265625,
+    "height": 204.875
+   },
+   "tarjetas": 0
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+Instrument Serif e Inter Tight (Google Fonts, licencia OFL): las tipografías del diseño v3, para que el render no dependa de la red.

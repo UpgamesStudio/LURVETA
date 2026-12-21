@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Lurveta · Nexa</title>
+<!-- Video de Nexa: la interfaz real (capturas/) con respuestas reales (respuestas.json). Expone listo, DURACION y render(t). -->
+<style>
+  @font-face { font-family: Serif; src: url(../celular/fuentes/InstrumentSerif-Regular.woff2); }
+  @font-face { font-family: Serif; font-style: italic; src: url(../celular/fuentes/InstrumentSerif-Italic.woff2); }
+  @font-face { font-family: Sans; src: url(../celular/fuentes/InterTight.woff2); font-weight: 100 900; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #070605; color: #F4F1EC; font-family: Sans, sans-serif; }
+  #fondo, #fondo i { position: absolute; inset: 0; }
+  #fondo .a { background: radial-gradient(900px 700px at 26% 42%, rgba(70, 230, 190, .16), transparent 70%); }
+  #fondo .b { background: radial-gradient(1100px 600px at 80% 110%, rgba(242, 166, 90, .13), transparent 70%); }
+  #fondo .v { background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, .55)); }
+  .abs { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+  em { font-family: Serif; font-style: italic; color: #F2A65A; font-weight: 400; }
+
+  /* Apertura y cierre */
+  #nucleo { width: 880px; height: 684px; left: 520px; top: 60px; -webkit-mask: radial-gradient(closest-side, #000 62%, transparent 100%); }
+  .titular { width: 1920px; text-align: center; font-family: Serif; font-size: 132px; line-height: 1; letter-spacing: -.01em; }
+  .sub { width: 1920px; text-align: center; font-size: 26px; letter-spacing: .32em; text-transform: uppercase; color: rgba(244, 241, 236, .62); }
+
+  /* Teléfono: pantallas reales a 390 × 844 */
+  #tel { width: 390px; height: 844px; transform-origin: 0 0; border-radius: 46px; overflow: hidden; background: #0b0a09;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .13), 0 0 0 7px #0d0c0b, 0 0 0 8px rgba(255, 255, 255, .08), 0 50px 120px rgba(0, 0, 0, .7), 0 0 160px rgba(70, 230, 190, .10); }
+  #tel img { position: absolute; left: 0; width: 390px; display: block; }
+  #tel .p { top: 0; height: 844px; }
+  #tel .pie { top: 743px; height: 101px; }
+
+  /* Columna derecha */
+  #eco { font-family: Serif; font-size: 118px; line-height: 1.02; letter-spacing: -.01em; width: 980px; transform-origin: 0 0; white-space: nowrap; }
+  #eco b { font-weight: 400; display: inline-block; width: 4px; height: .82em; background: #F2A65A; margin-left: 8px; vertical-align: -.06em; }
+  #rot { font-size: 22px; letter-spacing: .3em; text-transform: uppercase; color: rgba(244, 241, 236, .55); }
+  #rot span { color: #F2A65A; }
+  .frase { font-family: Serif; font-size: 92px; line-height: 1.04; letter-spacing: -.01em; width: 940px; }
+  .consulto { font-size: 24px; color: rgba(244, 241, 236, .66); display: flex; align-items: center; gap: 14px; }
+  .consulto i { width: 10px; height: 10px; border-radius: 50%; background: #5BE7C4; box-shadow: 0 0 18px #5BE7C4; }
+  .consulto b { color: #F4F1EC; font-weight: 600; }
+  .tarj { width: 150px; border-radius: 18px; transform-origin: 0 0; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+  .dato { width: 215px; border-top: 1px solid rgba(244, 241, 236, .22); padding-top: 18px; }
+  .dato b { display: block; font-family: Serif; font-weight: 400; font-size: 104px; line-height: 1; }
+  .dato span { font-size: 22px; letter-spacing: .18em; text-transform: uppercase; color: rgba(244, 241, 236, .6); }
+  .paso { width: 900px; display: flex; align-items: baseline; gap: 30px; border-top: 1px solid rgba(244, 241, 236, .2); padding-top: 22px; font-size: 40px; font-weight: 500; }
+  .paso i { font-family: Serif; font-style: italic; font-size: 54px; color: #F2A65A; width: 40px; }
+  .cita { width: 900px; font-size: 44px; line-height: 1.3; font-weight: 500; border-left: 3px solid #5BE7C4; padding-left: 34px; color: rgba(244, 241, 236, .92); }
+  .cita small { display: block; margin-top: 22px; font-size: 22px; letter-spacing: .16em; text-transform: uppercase; color: rgba(244, 241, 236, .55); font-weight: 400; }
+  .plan { width: 900px; border-top: 1px solid rgba(244, 241, 236, .22); padding-top: 24px; }
+  .plan b { display: block; font-family: Serif; font-weight: 400; font-size: 96px; line-height: 1.02; }
+  .plan span { font-size: 31px; color: rgba(244, 241, 236, .65); }
+  #nota { left: 0; top: 1030px; width: 1860px; text-align: right; font-size: 18px; letter-spacing: .08em; color: rgba(244, 241, 236, .42); }
+  #negro { position: absolute; inset: 0; background: #070605; }
+</style>
+<body>
+<div id="fondo"><i class="a"></i><i class="b"></i><i class="v"></i></div>
+<img id="nucleo" class="abs" src="/public/nexa/nucleo.webp">
+<div id="t1" class="abs titular">Más allá de una <em>respuesta.</em></div>
+<div id="s1" class="abs sub">Nexa · La IA de Lurveta</div>
+<div id="tel" class="abs"></div>
+<div id="rot" class="abs"></div>
+<div id="eco" class="abs"></div>
+<div id="der"></div>
+<div id="t2" class="abs titular">Pregúntale a <em>Nexa.</em></div>
+<div id="s2" class="abs sub">lurveta.com · crea tu cuenta gratis</div>
+<div id="nota" class="abs">Respuestas reales de Nexa · catálogo y cursos de lurveta.com</div>
+<div id="negro"></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), cl = x => Math.max(0, Math.min(1, x));
+const sua = x => { x = cl(x); return x * x * (3 - 2 * x); }, sal = x => 1 - Math.pow(1 - cl(x), 3);
+const tr = (t, a, d) => sua((t - a) / d), mix = (a, b, k) => a + (b - a) * k;
+const pon = (el, x, y, op, s = 1) => { el.style.transform = `translate(${x}px,${y}px) scale(${s})`; el.style.opacity = op; };
+
+// Lo que se dice a la derecha sale de cada respuesta real (respuestas.json); si se regeneran, revisar estos textos.
+const ESC = [
+  { tema: 'Catálogo', frase: 'Busca en el catálogo <em>de verdad.</em>', consulto: 'el catálogo de Lurveta', dur: 10.6 },
+  { tema: 'Academy', frase: 'Conoce cada curso, <em>al detalle.</em>', consulto: 'los cursos de Academy', dur: 8.8, datos: [['60 h', 'de curso'], ['10', 'sesiones'], ['3', 'gratis'], ['650', 'Lurs']] },
+  { tema: 'Publicar', frase: 'Te explica cómo, <em>paso a paso.</em>', consulto: 'las reglas de Lurveta', dur: 8.8, pasos: ['Perfil → Publicar', 'Título, categoría, portada y enlace', 'El equipo la revisa antes de salir'] },
+  { tema: 'Sin inventar', frase: 'Y si algo aún no existe, <em>te lo dice.</em>', consulto: 'la información oficial', dur: 8.8, cita: '«Todavía no está disponible, no se puede contratar y no tiene precios ni planes.»' },
+];
+const T0 = 5.4;                      // fin de la apertura
+let META, FIN_ESC, T_PLAN, T_CIERRE;
+window.DURACION = 0;
+
+const img = (padre, src, cls) => { const i = new Image(); i.src = src; i.className = cls; padre.append(i); return i; };
+window.listo = (async () => {
+  META = await (await fetch('capturas/meta.json')).json();
+  const tel = $('#tel'), der = $('#der');
+  let t = T0;
+  ESC.forEach((e, i) => {
+    const m = META.escenas[i]; Object.assign(e, m, { t, i }); t += e.dur;
+    e.letras = [...m.pregunta].length;
+    e.pies = Array.from({ length: e.letras }, (_, k) => img(tel, `capturas/pie-${i}-${k + 1}.webp`, 'pie'));
+    e.pens = img(tel, `capturas/pensando-${i}.webp`, 'p');
+    e.resp = img(tel, `capturas/respuesta-${i}.webp`, 'p');
+    const d = (html, cls) => { const x = document.createElement('div'); x.className = 'abs ' + cls; x.innerHTML = html; der.append(x); return x; };
+    e.elFrase = d(e.frase, 'frase');
+    e.elCons = d(`<i></i><span>Nexa consultó <b>${e.consulto}</b></span>`, 'consulto');
+    e.extra = e.tarjetas ? Array.from({ length: e.tarjetas }, (_, k) => { const x = img(der, `capturas/tarjeta-${i}-${k}.webp`, 'abs tarj'); return x; })
+      : e.datos ? e.datos.map(([a, b]) => d(`<b>${a}</b><span>${b}</span>`, 'dato'))
+      : e.pasos ? e.pasos.map((p, k) => d(`<i>${k + 1}</i><span>${p}</span>`, 'paso'))
+      : [d(`${e.cita}<small>Nexa, sobre Shield Cloud</small>`, 'cita')];
+  });
+  FIN_ESC = t; T_PLAN = t; T_CIERRE = t + 5.2; window.DURACION = T_CIERRE + 6;
+  window.BIEN = img(tel, 'capturas/bienvenida.webp', 'p');
+  window.PLANES = [['10 mensajes gratis', 'cada día, con tu cuenta'], ['50 cada 3 horas', 'con Premium y el modelo más potente']].map(([a, b]) => { const x = document.createElement('div'); x.className = 'abs plan'; x.innerHTML = `<b>${a}</b><span>${b}</span>`; der.append(x); return x; });
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode().catch(() => { throw new Error('no carga ' + i.src); })));
+})();
+
+// Cámara sobre el teléfono: general (se ve entero) y cerca (se lee la respuesta)
+const GEN = { s: 1.2, x: 230, y: 34 }, CERCA = { s: 1.84, x: 104, y: 30 };
+
+window.render = t => {
+  // ── Apertura ──
+  const ap = 1 - tr(t, T0 - 2, .8);
+  pon($('#nucleo'), 0, mix(30, 0, sal(t / 5)), tr(t, .3, 1.6) * ap, mix(.94, 1.04, t / T0));
+  pon($('#t1'), 0, 730 + 26 * (1 - sal((t - 1.3) / 1.4)), tr(t, 1.3, 1.1) * ap);
+  pon($('#s1'), 0, 905, tr(t, 2.3, 1) * ap);
+
+  // ── Escena activa ──
+  const e = ESC.findLast(x => t >= x.t) || null, u = e ? t - e.t : -1;
+  const ESCR = 1.9, ENVIO = 2.25, RESP = 3.35;                       // fin de tecleo, envío y llegada de la respuesta
+  const enPlan = t >= T_PLAN;
+  // cámara: cerca mientras se lee; general al teclear y al final
+  let k = 0;
+  if (e && !enPlan) k = tr(u, ENVIO + .1, 1.5) * (1 - tr(u, e.dur - .9, .9));
+  const alto = 1080 / CERCA.s, bajo = e ? Math.max(0, (e.tarjetas ? e.ia.y + e.ia.height + 12 : e.ia.y + e.ia.height + 70) - alto) : 0;   // lo que hay que bajar para ver el final
+  const pan = bajo * tr(u, RESP + 2.2, 2.4);
+  const cierre = tr(t, T_CIERRE - .2, 1);
+  const s = mix(GEN.s, CERCA.s, k), x = mix(GEN.x, CERCA.x, k), y = mix(GEN.y, CERCA.y - pan * CERCA.s, k);
+  const entra = tr(t, T0 - 1.1, 1.1);
+  pon($('#tel'), x, y + 60 * (1 - sal((t - (T0 - 1.1)) / 1.6)) - 40 * cierre, entra * (1 - cierre), s);
+
+  // pantallas reales
+  for (const o of ESC) {
+    const v = t - o.t, act = o === e && !enPlan;
+    const n = act && v < ENVIO ? Math.min(o.letras, Math.floor(cl((v - .35) / (ESCR - .35)) * o.letras + 1e-6)) : 0;
+    o.pies.forEach((p, j) => p.style.opacity = j + 1 === n ? 1 : 0);
+    const fuera = act ? 1 - tr(v, o.dur - .75, .6) : 0;                // vuelve a la bienvenida (chat nuevo)
+    o.pens.style.opacity = act ? tr(v, ENVIO, .3) * fuera : 0;
+    o.resp.style.opacity = act && v >= RESP ? fuera : 0;
+    const q = sal((v - RESP) / 1.5), corte = mix(o.ia.y - 6, 844, q);  // la respuesta se descubre de arriba abajo
+    o.resp.style.clipPath = `inset(0 0 ${Math.max(0, 844 - corte)}px 0)`;
+    o.resp.style.zIndex = 2; o.pens.style.zIndex = 1;
+    o.pies.forEach(p => p.style.zIndex = 3);
+  }
+
+  // ── Columna derecha ──
+  const XD = 912;
+  const rot = $('#rot'), eco = $('#eco');
+  if (e && !enPlan) {
+    const sale = 1 - tr(u, e.dur - .8, .6);
+    rot.innerHTML = `<span>0${e.i + 1}</span> · ${e.tema}`;
+    const n = Math.min(e.letras, Math.floor(cl((u - .35) / (ESCR - .35)) * e.letras + 1e-6));
+    eco.innerHTML = [...e.pregunta].slice(0, n).join('') + (u < ENVIO ? '<b></b>' : '');
+    const largo = Math.min(1, 1010 / (e.letras * 53));                              // las preguntas largas, algo más pequeñas
+    const sube = tr(u, ENVIO, 1.1);
+    pon(rot, mix(840, XD, sube), mix(388, 96, sube), tr(u, .1, .5) * sale);
+    pon(eco, mix(836, XD - 2, sube), mix(440, 138, sube), tr(u, .2, .4) * sale * mix(1, .6, sube), mix(largo, .42, sube));
+  } else { rot.style.opacity = eco.style.opacity = 0; }
+
+  for (const o of ESC) {
+    const v = t - o.t, act = o === e && !enPlan, sale = act ? 1 - tr(v, o.dur - .9, .6) : 0;
+    const a = RESP + .5;
+    pon(o.elFrase, XD, 236 + 30 * (1 - sal((v - a) / 1.2)), act ? tr(v, a, .9) * sale : 0);
+    pon(o.elCons, XD + 4, 458, act ? tr(v, a + .7, .7) * sale : 0);
+    o.extra.forEach((el, j) => {
+      const b = a + .9 + j * (o.tarjetas ? .2 : .32), op = act ? tr(v, b, .7) * sale : 0, d = 34 * (1 - sal((v - b) / 1.1));
+      if (o.tarjetas) pon(el, XD + (j % 3) * 284 + (j > 2 ? 142 : 0), 524 + Math.floor(j / 3) * 250 + d, op, 1.6);
+      else if (o.datos) pon(el, XD + j * 232, 580 + d, op);
+      else if (o.pasos) pon(el, XD, 548 + j * 118 + d, op);
+      else pon(el, XD, 570 + d, op);
+    });
+  }
+
+  // ── Planes ──
+  const vp = t - T_PLAN, sp = 1 - tr(t, T_CIERRE - .7, .6);
+  window.BIEN.style.zIndex = 0;
+  window.PLANES.forEach((el, j) => pon(el, 880, 300 + j * 250 + 30 * (1 - sal((vp - .5 - j * .9) / 1.2)), tr(vp, .5 + j * .9, .8) * sp));
+
+  // ── Cierre ──
+  const vc = t - T_CIERRE;
+  if (vc > 0) pon($('#nucleo'), 0, 0, tr(vc, .5, 1.4), mix(1, 1.05, vc / 6));
+  pon($('#t2'), 0, 730 + 26 * (1 - sal((vc - 1.1) / 1.4)), tr(vc, 1.1, 1.1));
+  pon($('#s2'), 0, 905, tr(vc, 2.1, 1));
+  $('#nota').style.opacity = tr(t, T0 + 3.5, 1) * (1 - tr(t, T_CIERRE - .7, .6)) * .9;
+  $('#negro').style.opacity = Math.max(1 - tr(t, 0, .9), tr(t, window.DURACION - 1.1, 1));
+};
+</script>
+</html>

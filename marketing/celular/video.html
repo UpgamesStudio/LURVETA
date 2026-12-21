@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lurveta · el celular</title>
+<!--
+  Video SaaS «el celular» (sin sonido): un teléfono 3D mostrando el diseño v3 real de Lurveta (capturas/).
+  Todo se calcula en render(t): cada fotograma es exacto y reproducible. 1920×1080.
+  Vista previa (servido desde la raíz del repo): video.html?play  ·  video.html?t=12.5
+-->
+<script type="importmap">{"imports":{"three":"/games/monoplaza/lib/three.module.min.js","three/addons/":"/games/monoplaza/lib/addons/"}}</script>
+<style>
+@font-face{font-family:"Instrument Serif";src:url(fuentes/InstrumentSerif-Regular.woff2)}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(fuentes/InstrumentSerif-Italic.woff2)}
+@font-face{font-family:"Inter Tight";font-weight:100 900;src:url(fuentes/InterTight.woff2)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070605;color:#F4F1EC;font-family:"Inter Tight",sans-serif}
+canvas{position:absolute;inset:0}
+#vin{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(0,0,0,.62) 100%)}
+.b{position:absolute;top:0;height:1080px;width:800px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.b.i{left:150px}.b.d{left:1010px}
+.b.c{left:0;width:1920px;height:auto;top:158px;align-items:center;text-align:center;gap:18px}
+.k{font-size:17px;font-weight:600;letter-spacing:.3em;color:#F2A65A;display:flex;align-items:center;gap:16px}
+.k i{font-style:normal;color:#6E6962;letter-spacing:.16em}
+.h{font-family:"Instrument Serif",serif;font-size:112px;line-height:.98;letter-spacing:-.012em}
+.h em{color:#F2A65A}
+.s{font-size:28px;line-height:1.4;color:#A8A29A;max-width:620px}
+.m{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:600;letter-spacing:.42em}
+.m::before{content:"";width:13px;height:13px;border-radius:50%;background:#F2A65A;box-shadow:0 0 22px #F2A65A}
+.cta{margin-top:6px;display:flex;align-items:center;gap:28px;font-size:27px}
+.cta b{padding:20px 44px;border-radius:999px;background:linear-gradient(100deg,#F2A65A,#F6C58E);color:#141210;font-weight:600;box-shadow:0 0 60px rgba(242,166,90,.35)}
+.cta span{color:#A8A29A;letter-spacing:.04em}
+#pre{position:absolute;left:150px;top:500px;font-family:"Instrument Serif",serif;font-size:64px;color:#D9D3CA}
+#nota{position:absolute;right:60px;bottom:152px;font-size:15px;color:#6E6962;letter-spacing:.04em}
+.l{will-change:transform,opacity,filter}
+.barra{position:absolute;left:0;width:1920px;height:132px;background:#000;z-index:5}
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="vin"></div><div class="barra" style="top:0"></div><div class="barra" style="bottom:0"></div>
+<div id="pre" class="l">Todo lo que se crea…</div>
+<div id="txt"></div>
+<div id="nota" class="l">Interfaz real de Lurveta · saldo ilustrativo</div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from '/marketing/lanzamiento/lib/RoomEnvironment.js';
+
+/* ───────── Guion: una toma por función. Sin sonido. El teléfono solo se mueve dos veces (gira al encenderse, se recuesta en Planes);
+   lo demás es cámara lenta y cambios de pantalla dentro del propio teléfono. `corte` = entra por fundido a negro ───────── */
+const TOMAS = [
+  { t: 0, texto: 5.4, lado: 1, k: 'Lurveta', h: 'Todo lo que se crea, <em>vive aquí.</em>', s: 'Juegos, mods y apps para PC y Android. Gratis para jugadores y creadores.' },
+  { t: 9.6, lado: 1, k: 'Explorar', h: 'Descubre algo <em>nuevo.</em>', s: 'Un catálogo vivo, hecho por la comunidad.' },
+  { t: 15, corte: 1, lado: -1, k: 'Publicación', h: 'Descarga <em>gratis.</em>', s: 'Cada publicación con su ficha, sus reseñas y la descarga directa.' },
+  { t: 20, corte: 1, lado: -1, k: 'Nexa', h: 'Una IA que <em>te entiende.</em>', s: 'Dile qué buscas con tus palabras.' },
+  { t: 25, corte: 1, lado: 1, k: 'Planes y Lurs', h: 'Su propia <em>economía.</em>', s: 'Recarga, gana y retira Lurs.' },
+  { t: 30.4, lado: 1, k: 'Perfil', h: 'Publica <em>y gana.</em>', s: 'Tu página, tus herramientas y tus Lurs en un solo lugar.' },
+];
+const FINAL = 35, DURACION = 42;
+const CORTES = [...TOMAS.filter(x => x.corte).map(x => x.t), FINAL];
+// Lo que muestra la pantalla: [desde, captura, fundido dentro del teléfono (s)]
+const PANTALLAS = [[0, 'inicio', 0], [9.6, 'explorar', .9], [15, 'publicacion', 0], [20, 'inicio', 0], [21.3, 'nexa', .8], [25, 'planes', 0], [30.4, 'perfil', .9], [FINAL, 'inicio', 0]];
+const ABANICO = ['explorar', 'publicacion', 'planes', 'perfil'];   // los teléfonos que acompañan el cierre
+
+/* ───────── utilidades ───────── */
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const mix = (a, b, k) => a + (b - a) * k;
+const azar = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+
+/* ───────── escena 3D ───────── */
+const W = 1920, H = 1080, FONDO = 0x070605, NARANJA = 0xF2A65A;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false); renderer.setPixelRatio(1);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(FONDO);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .5;
+const cam = new THREE.PerspectiveCamera(30, W / H, .1, 100);
+const luzCalida = new THREE.DirectionalLight(0xffb066, 2.2), luzFria = new THREE.DirectionalLight(0x9fb4ff, .9), barrido = new THREE.PointLight(0xffd9a8, 0, 30, 1.4);
+luzCalida.position.set(6, 5, -4); luzFria.position.set(-7, 2, 3); scene.add(luzCalida, luzFria, barrido);
+
+const SW = 2, SH = 2 * 844 / 390, BW = 2.14, BH = SH + .14, D = .24, SUELO = -BH / 2 - .5;
+function redondo(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; }
+const G = {   // geometrías y materiales compartidos por todos los teléfonos
+  cuerpo: new THREE.ExtrudeGeometry(redondo(BW - .1, BH - .1, .33), { depth: D - .1, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 8, curveSegments: 28 }).translate(0, 0, -(D - .1) / 2),
+  cara: new THREE.ShapeGeometry(redondo(BW - .05, BH - .05, .355), 28),
+  pantalla: new THREE.ShapeGeometry(redondo(SW, SH, .3), 28),
+  isla: new THREE.ShapeGeometry(redondo(.56, .17, .085), 12),
+  modulo: new THREE.ExtrudeGeometry(redondo(.92, .92, .26), { depth: .03, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 4, curveSegments: 16 }),
+  lente: new THREE.CylinderGeometry(.17, .17, .05, 40).rotateX(Math.PI / 2), vidrio: new THREE.CircleGeometry(.125, 40),
+  boton: new THREE.BoxGeometry(.03, .5, .07), marca: new THREE.PlaneGeometry(1.5, .28),
+  metal: new THREE.MeshStandardMaterial({ color: 0x3a342e, metalness: 1, roughness: .3 }),
+  negro: new THREE.MeshStandardMaterial({ color: 0x030303, metalness: .2, roughness: .08 }),
+  mate: new THREE.MeshBasicMaterial({ color: 0x000000 }),
+  lomo: new THREE.MeshStandardMaterial({ color: 0x15120f, metalness: .75, roughness: .42 }),
+  aro: new THREE.MeshStandardMaterial({ color: 0x55493c, metalness: 1, roughness: .22 }),
+};
+{ const p = G.pantalla.attributes.position, uv = G.pantalla.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / SW + .5, p.getY(i) / SH + .5); }
+
+const cargador = new THREE.TextureLoader(), TEX = {};
+const cargar = n => new Promise((ok, no) => cargador.load(`capturas/${n}.webp`, x => {
+  x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; x.repeat.y = Math.min(1, x.image.width * 844 / 390 / x.image.height); x.offset.y = 1 - x.repeat.y; TEX[n] = x; ok();
+}, undefined, no));
+function desplazar(n, k) { const x = TEX[n]; x.offset.y = (1 - x.repeat.y) * (1 - k); }   // k=0 arriba · 1 abajo del todo
+
+let matMarca;
+function crearTelefono(cap) {
+  const mat = new THREE.MeshBasicMaterial({ map: TEX[cap], toneMapped: false });
+  const mat2 = new THREE.MeshBasicMaterial({ map: TEX[cap], toneMapped: false, transparent: true, opacity: 0 });
+  const hacer = () => {
+    const g = new THREE.Group(), m = (geo, material, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, material); o.position.set(x, y, z); g.add(o); return o; };
+    m(G.cuerpo, G.metal); m(G.cara, G.negro, 0, 0, D / 2 + .001); m(G.pantalla, mat, 0, 0, D / 2 + .003); m(G.pantalla, mat2, 0, 0, D / 2 + .0045); m(G.isla, G.mate, 0, SH / 2 - .2, D / 2 + .006);
+    m(G.cara, G.lomo, 0, 0, -D / 2 - .001).rotation.y = Math.PI;
+    const mod = m(G.modulo, G.lomo, .42, BH / 2 - .68, -D / 2 - .001); mod.rotation.y = Math.PI;
+    for (const [x, y] of [[.2, .2], [.2, -.2], [-.2, 0]]) { m(G.lente, G.aro, .42 + x, BH / 2 - .68 + y, -D / 2 - .06); m(G.vidrio, G.negro, .42 + x, BH / 2 - .68 + y, -D / 2 - .087).rotation.y = Math.PI; }
+    m(G.marca, matMarca, 0, -.2, -D / 2 - .004).rotation.y = Math.PI;
+    m(G.boton, G.metal, BW / 2, .7, 0); m(G.boton, G.metal, -BW / 2, 1.05, 0).scale.y = .55; m(G.boton, G.metal, -BW / 2, .55, 0).scale.y = .55;
+    return g;
+  };
+  const real = hacer(), reflejo = hacer(), espejo = new THREE.Group(); espejo.scale.y = -1; espejo.position.y = 2 * SUELO; espejo.add(reflejo); scene.add(real, espejo);
+  return { mat, mat2, poner(x, y, z, rx, ry, rz, visible = true) { for (const o of [real, reflejo]) { o.position.set(x, y, z); o.rotation.set(rx, ry, rz, 'YXZ'); o.visible = visible; } } };
+}
+
+/* suelo de exhibición (deja ver el reflejo), resplandor de fondo y polvo en el aire */
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: FONDO, transparent: true, opacity: .8 })); suelo.position.y = SUELO; scene.add(suelo);
+function halo(color) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); }
+const resplandor = new THREE.Mesh(new THREE.PlaneGeometry(17, 15), new THREE.MeshBasicMaterial({ map: halo('rgba(242,166,90,.4)'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); resplandor.position.z = -7; scene.add(resplandor);
+const N = 110, polvo0 = Array.from({ length: N }, () => [azar() * 30 - 15, azar() * 12 - 4, azar() * 16 - 11, azar() * 6.28, .2 + azar() * .5]);
+const polvoGeo = new THREE.BufferGeometry(); polvoGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+const polvo = new THREE.Points(polvoGeo, new THREE.PointsMaterial({ map: halo('rgba(255,214,170,1)'), size: .16, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, color: NARANJA })); scene.add(polvo);
+
+const composer = new EffectComposer(renderer); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .36, .7, .9)); composer.addPass(new OutputPass());
+
+/* ───────── textos ───────── */
+const $txt = document.getElementById('txt');
+const bloques = TOMAS.map(e => {
+  const b = document.createElement('div'); b.className = 'b ' + (e.lado > 0 ? 'i' : 'd');
+  b.innerHTML = `<div class="k l">${e.k.toUpperCase()}</div><div class="h l">${e.h}</div><div class="s l">${e.s}</div>`;
+  $txt.appendChild(b); return [...b.children];
+});
+const cierre = document.createElement('div'); cierre.className = 'b c';
+cierre.innerHTML = `<div class="m l">LURVETA</div><div class="h l" style="font-size:84px">Todo lo que se crea, <em>vive aquí.</em></div><div class="cta l"><b>Crear mi cuenta gratis</b><span>lurveta.com</span></div>`;
+$txt.appendChild(cierre);
+function linea(el, entra, sale, dy = 30) {   // entra subiendo y enfocando; sale desvaneciéndose
+  const a = eo(entra), o = a * (1 - eio(sale));
+  el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${((1 - a) * dy).toFixed(1)}px)`; el.style.filter = o > .995 ? 'none' : `blur(${((1 - o) * 10).toFixed(1)}px)`;
+}
+
+/* ───────── cuadro ───────── */
+let hero, lados;
+const V = (x, y, z) => [x, y, z];
+function render(t) {
+  const i = TOMAS.findLastIndex(e => t >= e.t), fin = t >= FINAL;
+  const u = fin ? pr(t, FINAL, DURACION) : pr(t, TOMAS[i].t, TOMAS[i + 1]?.t ?? FINAL);
+  let tel = { x: 2.3, y: 0, z: 0, rx: .03, ry: -.32, rz: 0 }, pos, mira, brillo = 1;
+  if (fin) {                 // cierre: cinco teléfonos quietos; las pantallas se encienden del centro hacia fuera
+    tel = { x: 0, y: -.15, z: .5, rx: -.06, ry: 0, rz: 0 }; brillo = eio(pr(t, FINAL + .2, FINAL + 1.3));
+    pos = V(0, 1.9, mix(15.2, 16.4, u)); mira = V(0, 1.3, 0);
+  } else if (i <= 1) {       // apertura y Explorar. Movimiento 1: de espaldas y a oscuras, gira una vez y se enciende
+    tel.ry = mix(Math.PI + .55, -.32, eio(pr(t, 2.3, 5.3))); brillo = eo(pr(t, 4.5, 5.4));
+    const w = pr(t, 0, TOMAS[2].t), d = pr(t, TOMAS[1].t, TOMAS[2].t);
+    pos = V(-.9 * eio(d), .2, mix(11.9, 10.9, w)); mira = V(0, 0, 0);
+  } else if (i === 2) {      // Publicación: plano detalle, la cámara baja despacio a lo largo del teléfono
+    tel = { x: -1.5, y: 0, z: 0, rx: 0, ry: .5, rz: 0 }; const y = mix(1.15, -.7, u);
+    pos = V(-.45, y, 5.6); mira = V(-.45, y, 0);
+  } else if (i === 3) {      // Nexa: la cámara se acerca a la barra mientras aparece la pregunta
+    tel = { x: -2.3, y: 0, z: 0, rx: .02, ry: .34, rz: 0 }; const k = eio(u);
+    pos = V(-.8 * k, mix(.1, -.9, k), mix(11.2, 8.6, k)); mira = V(-.8 * k, -1.0 * k, 0);
+  } else {                   // Planes y Perfil. Movimiento 2: el teléfono se recuesta y la cámara sube a mirarlo desde arriba
+    const k = eio(pr(t, TOMAS[4].t + 1, TOMAS[4].t + 4)), d = pr(t, TOMAS[4].t, FINAL);
+    tel.rx = -1.0 * k; tel.ry = mix(-.3, -.1, k);
+    pos = V(mix(0, .5, k) + d * .7, mix(.2, 5.4, k), mix(11.4, 10.8, k)); mira = V(mix(0, .9, k), mix(0, .1, k), 0);
+  }
+  desplazar('explorar', fin ? 0 : .5 * eio(pr(t, TOMAS[1].t + 1.2, TOMAS[2].t)));
+  desplazar('planes', fin ? 0 : .42 * eio(pr(t, TOMAS[4].t + 1.5, TOMAS[5].t)));
+  const n = PANTALLAS.findLastIndex(p => t >= p[0]), [t0, cap, dur] = PANTALLAS[n], k2 = dur ? eio(pr(t, t0, t0 + dur)) : 1;
+  hero.mat.map = TEX[k2 < 1 ? PANTALLAS[n - 1][1] : cap]; hero.mat2.map = TEX[cap]; hero.mat2.opacity = k2 < 1 ? k2 : 0;
+  hero.mat.color.setScalar(brillo); hero.mat2.color.setScalar(brillo);
+  hero.poner(tel.x, tel.y, tel.z, tel.rx, tel.ry, tel.rz);
+  lados.forEach((l, j) => {
+    const lado = j < 2 ? -1 : 1, lejos = j === 0 || j === 3, a = FINAL + (lejos ? 1.5 : .85);
+    l.poner(lado * (lejos ? 5.15 : 2.62), lejos ? -.42 : -.26, lejos ? -1.5 : -.55, -.06, -lado * (lejos ? .62 : .36), 0, fin);
+    l.mat.color.setScalar(eio(pr(t, a, a + 1.1)) * (lejos ? .7 : .85));
+  });
+  cam.position.set(...pos); cam.lookAt(...mira);
+  barrido.intensity = 55 * Math.sin(Math.PI * pr(t, .3, 4.6)) * (1 - brillo) * (fin ? 0 : 1); barrido.position.set(mix(-1, 6, pr(t, .3, 4.6)), 1.5, -3.2);
+  resplandor.position.set(fin ? 0 : tel.x * 1.2, fin ? 1.2 : .3, -7); resplandor.scale.setScalar(fin ? 1.5 : 1); resplandor.material.opacity = mix(.1, fin ? .5 : .38, brillo);
+  luzCalida.intensity = mix(1.1, 2.0, brillo);
+  const pp = polvoGeo.attributes.position;
+  polvo0.forEach(([x, y, z, f, v], j) => pp.setXYZ(j, x + Math.sin(t * v * .3 + f) * .4, ((y + 4 + t * v * .1) % 12) - 4, z + Math.cos(t * v * .25 + f) * .3));
+  pp.needsUpdate = true; polvo.material.opacity = mix(.12, .3, brillo);
+  composer.render();
+
+  linea(document.getElementById('pre'), pr(t, .9, 2.3), pr(t, 3.4, 4.2), 18);
+  bloques.forEach((ls, j) => { const a = TOMAS[j].texto ?? TOMAS[j].t + .7, z = (TOMAS[j + 1]?.t ?? FINAL) - .75; ls.forEach((el, m) => linea(el, pr(t, a + m * .16, a + m * .16 + 1), pr(t, z, z + .5))); });
+  [...cierre.children].forEach((el, m) => linea(el, pr(t, FINAL + 2.3 + m * .3, FINAL + 3.4 + m * .3), 0));
+  document.getElementById('nota').style.opacity = (eo(pr(t, TOMAS[4].t + .8, TOMAS[4].t + 1.6)) * (1 - pr(t, FINAL - .9, FINAL - .5)) * .9).toFixed(3);
+  const negro = Math.min(pr(t, 0, .8), 1 - pr(t, DURACION - 1.2, DURACION - .1), ...CORTES.map(c => pr(Math.abs(t - c), .04, .42)));   // fundidos a negro en los cortes
+  document.body.style.opacity = eio(negro).toFixed(3);
+}
+
+window.DURACION = DURACION;
+window.listo = (async () => {
+  await Promise.all([...new Set([...PANTALLAS.map(p => p[1]), ...ABANICO])].map(cargar));
+  await Promise.all(['400 40px "Instrument Serif"', 'italic 400 40px "Instrument Serif"', '600 40px "Inter Tight"', '400 40px "Inter Tight"'].map(f => document.fonts.load(f)));
+  { const c = document.createElement('canvas'); c.width = 768; c.height = 144; const x = c.getContext('2d'); x.fillStyle = '#F2A65A'; x.beginPath(); x.arc(70, 72, 17, 0, 7); x.fill();
+    x.fillStyle = '#b9b0a4'; x.font = '600 58px "Inter Tight"'; x.textBaseline = 'middle'; x.letterSpacing = '26px'; x.fillText('LURVETA', 122, 76);
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; matMarca = new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: .85 }); }
+  hero = crearTelefono('inicio'); lados = ABANICO.map(crearTelefono);
+  window.render = render;
+  const q = new URLSearchParams(location.search);
+  if (q.has('play')) { const t0 = performance.now(); (function f() { render(((performance.now() - t0) / 1000) % DURACION); requestAnimationFrame(f); })(); } else render(+q.get('t') || 0);
+})();
+</script>
+</body>
+</html>
