@@ -34,11 +34,13 @@ function sinEnlaces(t, marca = '') {
 function sinEnlacesUnaVez(t, marca) {
     return t
         .replace(/\[([^\]\n]{1,200})\]\(\s*([^)\s]+)\s*\)/g, (m, txt, u) => { try { return DE_LURVETA(new URL(/^https?:/i.test(u) ? u : 'https://' + u).hostname) ? m : txt; } catch (_) { return txt; } })
-        .replace(/\b(?:https?:\/\/|www\.)[^\s<>()\[\]"'«»]+/gi, u => { try { return DE_LURVETA(new URL(/^www\./i.test(u) ? 'https://' + u : u).hostname) ? u : marca; } catch (_) { return marca; } })
-        .replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|nz|gg|me|co|xyz|ru|app|dev|to|link|site|info|biz|ly|gl|cc|tk|ml|ga|cf|online|store|shop|top|click|lol|fun|page|cloud|download)\/[^\s<>()\[\]"'«»]*/gi, u => DE_LURVETA(u.split('/')[0]) ? u : marca)
+        .replace(/\b(?:https?:\/\/|www\.)[^\s<>()\[\]"'«»]+/gi, conPunto(u => { try { return DE_LURVETA(new URL(/^www\./i.test(u) ? 'https://' + u : u).hostname) ? u : marca; } catch (_) { return marca; } }))
+        .replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|nz|gg|me|co|xyz|ru|app|dev|to|link|site|info|biz|ly|gl|cc|tk|ml|ga|cf|online|store|shop|top|click|lol|fun|page|cloud|download)\/[^\s<>()\[\]"'«»]*/gi, conPunto(u => DE_LURVETA(u.split('/')[0]) ? u : marca))
         .replace(/[ \t]{2,}/g, ' ');
 }
 const dato = t => sinEnlaces(t, '[enlace quitado]');
+// La puntuación del final («…en https://x.com/a.») no es parte de la dirección: se conserva
+const conPunto = f => u => { const p = (u.match(/[.,;:!?…]+$/) || [''])[0]; return f(p ? u.slice(0, -p.length) : u) + p; };
 const esSlug = s => /^[a-z0-9-]{1,60}$/.test(String(s || ''));
 const VISIBLE = { status: 'aprobado', linkStatus: { $in: ['online', 'revision'] } };
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
@@ -78,7 +80,7 @@ const DEFINICIONES = [
     { type: 'function', function: { name: 'mostrar_contenido', description: 'Muestra al usuario tarjetas tocables de los contenidos que recomiendas (ids obtenidos de otras herramientas). Llámala cuando recomiendes o menciones contenidos concretos.', parameters: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, maxItems: 6 } }, required: ['ids'] } } },
     { type: 'function', function: { name: 'proponer_accion', description: 'Propone un botón de acción en la app: filtrar el inicio por categoría, ir a una pestaña, o buscar un texto en el inicio.', parameters: { type: 'object', properties: {
         tipo: { type: 'string', enum: ['filtrar_categoria', 'ir_a', 'buscar'] },
-        valor: { type: 'string', description: 'Categoría (Juego, Mod…), destino de ir_a (inicio, favoritos, planes, perfil, blogs, academy, chats, business, herramientas, publicar, ajustes, ayuda, notificaciones, mensajes-nexa) o texto a buscar' },
+        valor: { type: 'string', description: 'Categoría, destino de ir_a (inicio, favoritos, planes, perfil, blogs, academy, chats, business, herramientas, publicar, ajustes, ayuda, notificaciones) o texto a buscar' },
         curso: { type: 'string', description: 'Solo con ir_a academy: slug del curso que devolvió academy_cursos' },
         etiqueta: { type: 'string', description: 'Texto corto del botón' } }, required: ['tipo', 'valor'] } } },
 ];
