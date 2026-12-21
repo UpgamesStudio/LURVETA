@@ -616,15 +616,9 @@ function registrar(app, server, deps) {
         ok(res, { movimientos: movs.map(m => m.destinatario === req.usuario && m.usuario !== req.usuario ? { ...m, recibido: true, usd: undefined } : { ...m, creadorUsd: undefined }) });
     });
 
-    app.post('/monedas/orden', verificarToken, async (req, res) => {
-        try {
-            if (!ppActivo()) return err(res, 503, 'Los pagos aún no están disponibles');
-            const p = L.paquete(req.body?.paquete);
-            if (!p) return err(res, 400, 'Paquete no válido');
-            const orderID = await paypal.crearOrden({ usuario: req.usuario, referencia: p.id, usd: p.usd, descripcion: `${p.monedas} monedas Lurveta` });
-            ok(res, { orderID });
-        } catch (e) { logger.error(`[live] orden: ${e.message} ${e.detalle || ''}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo crear la orden'); }
-    });
+    // Ruta antigua: vendía Lurs por PayPal sin la comisión de la pasarela ni la lista negra. Las compras van por /tienda/paypal/*.
+    // /monedas/capturar se mantiene solo para terminar órdenes creadas antes de este cambio.
+    app.post('/monedas/orden', verificarToken, (req, res) => err(res, 410, 'Compra Lurs desde Planes'));
 
     app.post('/monedas/capturar', verificarToken, async (req, res) => {
         try {
@@ -681,6 +675,13 @@ function registrar(app, server, deps) {
                     const reg = await require('../modulos/retiros').registrarEstadoPayPal(mongoose.model('Pago'), { batchId }, info, { fuente: 'webhook' });
                     if (reg.incidenciaAbierta) logger.warn(`[retiros] PayPal ${ev.event_type}: incidencia abierta para el lote ${batchId}`);
                 }
+                return res.sendStatus(200);
+            }
+            // Un pago que quedó pendiente y PayPal completó después: antes no se entregaba nunca
+            if (ev.event_type === 'PAYMENT.CAPTURE.COMPLETED') {
+                const r = ev.resource || {};
+                const orderID = String(r.supplementary_data?.related_ids?.order_id || ''), usuario = String(r.custom_id || '');
+                if (orderID && usuario && completadorExtra) await completadorExtra(orderID, usuario);
                 return res.sendStatus(200);
             }
             const tipos = ['PAYMENT.CAPTURE.REFUNDED', 'PAYMENT.CAPTURE.REVERSED', 'CUSTOMER.DISPUTE.CREATED'];
@@ -899,7 +900,8 @@ function registrar(app, server, deps) {
     // ¿Tiene ingresos de regalos o accesos directos ya liberados? (habilita el retiro sin descargas)
     const tieneIngresosLive = usuario => LiveTx.exists({ tipo: { $in: ['regalo', 'acceso'] }, destinatario: usuario, estado: 'liberada' }).then(Boolean).catch(() => false);
     let reversorExtra = null;   // la tienda revierte pases (registrado después)
-    return { io, Live, LiveTx, finalizar, tieneIngresosLive, paypal, alRevertir: fn => { reversorExtra = fn; }, olvidarPerfil: u => perfilCache.delete(u) };
+    let completadorExtra = null;   // la tienda entrega pagos de PayPal que se completaron después (registrado después)
+    return { io, Live, LiveTx, finalizar, tieneIngresosLive, paypal, alRevertir: fn => { reversorExtra = fn; }, alCompletar: fn => { completadorExtra = fn; }, olvidarPerfil: u => perfilCache.delete(u) };
 }
 
 module.exports = { registrar, LiveSchema, TxSchema };

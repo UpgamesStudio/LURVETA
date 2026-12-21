@@ -118,7 +118,8 @@ function registrar(app, deps) {
         await Usuario.updateOne({ usuario, 'iaUso.dia': { $ne: dia } }, { $set: { 'iaUso.dia': dia, 'iaUso.usados': 0 } });
         // Premium con cupo: cuenta en las dos ventanas. Sin cupo, sigue con los créditos comprados (si hay).
         if (c.premium && await Limites.permitir(clavePremium(usuario), REGLAS_PREMIUM)) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return { via: 'premium' }; }
-        if (c.premium) { const credito = { id, dia, fecha, via: 'credito' }; return (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 }, $push: { iaReservas: credito } }).select('_id').lean()) ? credito : null; }
+        // Premium sin cupo: créditos comprados y, si no hay, «Seguir con Lurs» (antes Premium nunca llegaba a usar Lurs)
+        if (c.premium) { const credito = { id, dia, fecha, via: 'credito' }; return (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 }, $push: { iaReservas: credito } }).select('_id').lean()) ? credito : conLursSiAlcanza(usuario, c); }
         const gratis = { id, dia, fecha, via: 'gratis' };
         if (await Usuario.findOneAndUpdate({ usuario, 'iaUso.dia': dia, 'iaUso.usados': { $lt: IA_GRATIS } }, { $inc: { 'iaUso.usados': 1 }, $push: { iaReservas: gratis } }).select('_id').lean()) return gratis;
         const credito = { id, dia, fecha, via: 'credito' };

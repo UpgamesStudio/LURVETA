@@ -243,10 +243,14 @@
 
     // Lurs (instantáneo): primero los comprados, luego los ganados
     const bUC = el.querySelector('[data-ugp="upcoins"]');
+    // Una clave por compra: si la respuesta no llegó (red o servidor), el reintento usa la misma y no se cobra dos veces.
+    // Solo cambia cuando el servidor dio una respuesta definitiva (rechazo o datos inválidos).
+    const definitivo = e => e && e.status >= 400 && e.status < 500;
+    let claveUC = uid();
     if (bUC) bUC.onclick = async () => {
       bUC.disabled = true;
-      try { exito(await api('/tienda/pagar', { method: 'POST', body: { producto, metodo: 'upcoins', clave: uid() } })); }
-      catch (e) { aviso(e.message); bUC.disabled = false; }
+      try { exito(await api('/tienda/pagar', { method: 'POST', body: { producto, metodo: 'upcoins', clave: claveUC } })); claveUC = uid(); }
+      catch (e) { if (definitivo(e)) claveUC = uid(); aviso(e.message); bUC.disabled = false; }
     };
     const bRec = el.querySelector('[data-ugp="recargar"]');
     if (bRec) bRec.onclick = () => tienda(el, { alComprar: () => pagar(el, opts) });
@@ -255,7 +259,7 @@
     // Tarjeta con Mercado Pago (Card Payment Brick)
     const caja = el.querySelector('[data-ugp="tarjeta"]');
     if (caja && tarjeta === 'mercadopago') {
-      let secuencia = 0, controlador = null, reloj = null;
+      let secuencia = 0, controlador = null, reloj = null, claveMP = uid();
       const liberar = () => {
         clearTimeout(reloj);
         if (controlador) { try { controlador.unmount(); } catch (_) {} controlador = null; }
@@ -301,9 +305,9 @@
               onError: e => error(String(e?.type || e?.cause || 'error')),
               onSubmit: formData => {
                 if (!activo() || fallo || !listo) return Promise.reject(new Error('Formulario no disponible'));
-                return api('/pagos/mp/pagar', { method: 'POST', body: { producto, formData, clave: uid() } })
-                  .then(d => { if (d.estado === 'pendiente') aviso(d.mensaje); else exito(d); })
-                  .catch(e => { aviso(e.message); throw e; });
+                return api('/pagos/mp/pagar', { method: 'POST', body: { producto, formData, clave: claveMP } })
+                  .then(d => { if (d.estado === 'pendiente') aviso(d.mensaje); else { claveMP = uid(); exito(d); } })
+                  .catch(e => { if (definitivo(e)) claveMP = uid(); aviso(e.message); throw e; });
               },
             },
           });

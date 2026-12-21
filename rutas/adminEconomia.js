@@ -221,7 +221,7 @@ function registrar(app, deps) {
         if (!motivo) return err(res, 400, 'Escribe el motivo');
         try {
             const set = dias === 0
-                ? { planHasta: null, planId: '', academyHasta: null }
+                ? { planHasta: null, planId: '', academyHasta: null, avanzadoHasta: null }   // quitar Premium quita también Avanzado (20 GB)
                 : { planId: { $cond: [{ $gt: [{ $ifNull: ['$planHasta', new Date(0)] }, '$$NOW'] }, '$planId', 'cortesia'] },
                     planHasta: { $add: [{ $max: ['$$NOW', { $ifNull: ['$planHasta', '$$NOW'] }] }, dias * 864e5] }, planAvisadoHasta: null,
                     // Premium de cortesía incluye Academy (decisión del dueño, F3): sus días se suman a lo que ya tuviera

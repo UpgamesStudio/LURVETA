@@ -144,7 +144,8 @@ function crear({ transporte, env = process.env } = {}) {
     async function obtener(id) {
         const r = await req('GET', `/v1/payments/${encodeURIComponent(id)}`);
         if (r.status !== 200) return null;
-        return { id: String(r.data.id), status: r.data.status, detalle: r.data.status_detail, monto: r.data.transaction_amount, moneda: r.data.currency_id, referencia: r.data.external_reference };
+        return { id: String(r.data.id), status: r.data.status, detalle: r.data.status_detail, monto: r.data.transaction_amount, moneda: r.data.currency_id, referencia: r.data.external_reference,
+            reembolsado: Number(r.data.transaction_amount_refunded) || 0 };
     }
 
     return { activo, configurado, verificar, webhookConfigurado, firmaWebhookValida, verificarFirmaWebhook, modoFirma, estado: () => ({ ...estado }), publicKey, tasa, tasaConfigurada, montoLocal, pagar, obtener, req };

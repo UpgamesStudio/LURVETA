@@ -180,6 +180,9 @@ app.post('/admin/finanzas/procesar-pago/:id', verificarAdmin, [param('id').isMon
         // Shield D-11: una cuenta marcada por fraude o contracargo no cobra hasta que alguien la revise
         if (await Usuario.exists({ usuario: previo.usuario, listaNegraAdmin: true }))
             return res.status(409).json({ success: false, code: 'LISTA_NEGRA', error: 'La cuenta está en lista negra: rechaza el retiro o quita la marca tras revisarla antes de pagar.' });
+        // Un contracargo que llegó mientras el retiro esperaba: no se paga hasta revisar la incidencia
+        if (await require('../modulos/antifraude').tieneIncidencia(previo.usuario, require('mongoose').model('LiveTx')))
+            return res.status(409).json({ success: false, code: 'INCIDENCIA_ABIERTA', error: 'Esta cuenta tiene un abono revertido (contracargo o reembolso) sin resolver: revísalo antes de pagar el retiro.' });
         // F3 antifraude: el retiro viene sobre todo de Lurs comprados por pocos pagadores o por cuentas nuevas: un admin lo confirma a sabiendas
         if (previo.antifraude?.motivos?.length && req.body?.confirmarAntifraude !== true)
             return res.status(409).json({ success: false, code: 'ANTIFRAUDE_REVISION', antifraude: previo.antifraude, error: `Revisa este retiro antes de pagarlo: ${Math.round((previo.antifraude.parteComprados || 0) * 100)} % viene de Lurs comprados (${previo.antifraude.motivos.join(', ')}).` });

@@ -185,7 +185,8 @@ async function responder(p, deps) {
         for (const [id, l] of vistos) if (salida.items.size < 6 && l.titulo.length > 3 && t.includes(l.titulo.toLowerCase().slice(0, 40))) salida.items.set(id, l);
     }
     medir(Date.now() - t0, intento.intencion, limitada ? motivo : null);
-    return { texto, items: [...salida.items.values()], acciones: salida.acciones, fuente, herramientas: usadas, intencion: intento.intencion, limitada, uso, ms: Date.now() - t0 };
+    // Si Nexa falló y respondió en modo básico, no se cobra (Términos: «si Nexa falla, la respuesta no se cobra»)
+    return { texto, items: [...salida.items.values()], acciones: salida.acciones, fuente, herramientas: usadas, intencion: intento.intencion, limitada, uso: limitada ? { entrada: 0, salida: 0 } : uso, ms: Date.now() - t0 };
 }
 
 /**
