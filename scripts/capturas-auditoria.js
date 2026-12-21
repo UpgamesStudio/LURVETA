@@ -17,8 +17,8 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     if (u.origin === API) {
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': web.url, 'access-control-allow-credentials': 'true', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST' } });
       if (q.method() !== 'GET') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': web.url } });   // nada se escribe en producción
-      try { const res = await r.fetch({ headers: { ...q.headers(), origin: 'https://lurveta.com' } }); const h = { ...res.headers(), 'access-control-allow-origin': web.url, 'access-control-allow-credentials': 'true' }; delete h['content-encoding']; return r.fulfill({ status: res.status(), headers: h, body: await res.body() }); }
-      catch (_) { return r.abort(); }
+      try { const res = await r.fetch({ headers: { ...q.headers(), origin: 'https://lurveta.com' } }); const h = { ...res.headers(), 'access-control-allow-origin': web.url, 'access-control-allow-credentials': 'true' }; delete h['content-encoding']; delete h['content-length']; delete h['transfer-encoding']; if (res.status() >= 400) console.log('API', res.status(), u.pathname); return r.fulfill({ status: res.status(), headers: h, body: await res.body() }); }
+      catch (e) { console.log('API falló', u.pathname, e.message); return r.abort(); }
     }
     return r.continue();
   });
