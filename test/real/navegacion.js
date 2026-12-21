@@ -121,7 +121,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     C.prueba('buscador universal abre diez sugerencias', await p.evaluate(() => document.querySelector('#lv-universal-search').open && document.querySelectorAll('#lv-universal-search .lv-nav-chips button').length >= 10));
     await p.evaluate(() => document.querySelector('#lv-universal-search').close());
     await p.evaluate(() => window.LurvetaNavigation.openHub());
-    C.prueba('centro de servicios conserva los servicios y agrupa la economía sin duplicados', await p.evaluate(() => {const labels=[...document.querySelectorAll('#lv-services .lv-services-grid button span')].map(x=>x.textContent);return ['Blogs','Chats','Economía','Buscar'].every(s=>labels.includes(s))&&!labels.includes('Live')&&labels.filter(s=>s==='Economía').length===1&&!['Premium','Comprar Lurs','Ganancias','Cobros'].some(s=>labels.includes(s));}));
+    C.prueba('centro de servicios conserva los servicios y agrupa la economía sin duplicados', await p.evaluate(() => {const labels=[...document.querySelectorAll('#lv-services .lv-services-grid button span')].map(x=>x.textContent);return ['Blogs','Chats','Planes','Buscar'].every(s=>labels.includes(s))&&!labels.includes('Live')&&labels.filter(s=>s==='Planes').length===1&&!labels.includes('Economía')&&!['Premium','Comprar Lurs','Ganancias','Cobros'].some(s=>labels.includes(s));}));
     await p.evaluate(() => document.querySelector('#lv-services').close());
   // Enlace directo a Economía: la cabecera del catálogo no aparece ni un fotograma
     await p.evaluate(() => sessionStorage.clear());
@@ -134,7 +134,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
   // Perfil
     await p.locator('#bottom-nav .nav-tab[data-tab="profile"]').click(); await espera(900);
     const pf = await p.evaluate(() => ({ accesos: [...document.querySelectorAll('#profile-view .pf-accesos button')].map(x => x.querySelector('b,span')?.textContent.trim()), tabs: [...document.querySelectorAll('#pf-tabs .perfil-tab')].map(x => x.textContent.trim()), logros: !!document.querySelector('[data-pftab="logros"], #pf-tab-logros') }));
-    C.prueba('perfil: accesos Favoritos · Economía · Servicios', JSON.stringify(pf.accesos) === JSON.stringify(['Favoritos', 'Economía', 'Servicios']), JSON.stringify(pf));
+    C.prueba('perfil: accesos Favoritos · Planes · Servicios', JSON.stringify(pf.accesos) === JSON.stringify(['Favoritos', 'Planes', 'Servicios']), JSON.stringify(pf));
     C.prueba('perfil: sin Logros; siguen Publicaciones, Videos, Colecciones, Pagos y Reportes', !pf.logros && JSON.stringify(pf.tabs) === JSON.stringify(['Publicaciones', 'Videos', 'Colecciones', 'Pagos', 'Reportes']), JSON.stringify(pf.tabs));
     const cover = await p.evaluate(() => { const e=document.querySelector('#pf-cover'), r=e.getBoundingClientRect(), parent=document.querySelector('#pf-logged').getBoundingClientRect(), mask=getComputedStyle(e).maskImage; return {left:r.left,right:r.right,parentLeft:parent.left,parentRight:parent.right,mask}; });
     C.prueba('perfil: portada ajustada y degradado inferior sin máscara lateral', Math.abs(cover.left-cover.parentLeft)<=2 && Math.abs(cover.right-cover.parentRight)<=2 && /^linear-gradient\((?:(?:180deg|to bottom),\s*)?rgb\(/.test(cover.mask) && !/\)\s*,\s*linear-gradient\(/.test(cover.mask) && /45%/.test(cover.mask) && /100%/.test(cover.mask), JSON.stringify(cover));
@@ -145,7 +145,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     C.prueba('Favoritos abre su vista y la barra marca Perfil', st.favs && st.activa === 'Perfil', JSON.stringify(st));
     await p.locator('#favs-view .ug-volver-perfil').click(); await espera(500);
     C.prueba('«‹ Perfil» vuelve al perfil', await p.evaluate(() => document.getElementById('profile-view').classList.contains('active')));
-    await p.locator('.pf-acceso', { hasText: 'Economía' }).click(); await espera(700);
+    await p.locator('.pf-acceso', { hasText: 'Planes' }).click(); await espera(700);
     const eco = await p.evaluate(() => { const h = document.querySelector('#app-header'), v = document.querySelector('#economia-view'), cab = v.querySelector('.lve-head');
       // La guía nunca; el control de música solo mientras suena (es la única forma de pararla)
       const fab = ['#tut-fab', '.ugm:not(.on)'].map(s => document.querySelector(s)).filter(Boolean).some(e => e.getClientRects().length > 0);
@@ -156,7 +156,7 @@ async function contexto(b, web, viewport, { sesion = false, sinAnuncios = false 
     C.prueba('Economía permite abrir el panel Creador y conserva Perfil', st.eco && st.sec === 'creador' && st.activa === 'Perfil', JSON.stringify(st));
     await p.locator('#economia-view > .lve-head .lve-back, #economia-view .lve-back[aria-label="Volver a Perfil"]').click(); await espera(500);
     C.prueba('Economía permite regresar a Perfil', await p.evaluate(() => document.getElementById('profile-view').classList.contains('active')));
-    await p.locator('.pf-acceso', { hasText: 'Economía' }).click(); await espera(700);
+    await p.locator('.pf-acceso', { hasText: 'Planes' }).click(); await espera(700);
     st = await p.evaluate(() => ({ eco: document.getElementById('economia-view').classList.contains('active'), sec: document.querySelector('#economia-view .eco-sec.active')?.dataset.sec }));
     C.prueba('Economía abre el nuevo Resumen', st.eco && st.sec === 'inicio', JSON.stringify(st));
     for (const sec of ['premium', 'upcoins', 'actividad', 'creador', 'inicio']) {
