@@ -3,7 +3,8 @@
  *  rutas/nexus.js — API de Nexa (nativa de Lurveta)
  *
  *  GET    /nexus/status        ¿la IA está lista?
- *  POST   /nexus/chat          { mensaje, historial?, contexto? } → respuesta
+ *  POST   /nexus/chat          { mensaje, historial?, contexto?, stream? } → respuesta
+ *                              (stream: true y NEXA_STREAM=1 → SSE: «parcial» mientras escribe y «fin»)
  *                              Con sesión: recuerda la conversación. Invitado:
  *                              el historial lo manda su navegador.
  *  GET    /nexus/historial     conversación guardada        (sesión)
@@ -199,17 +200,29 @@ function registrar(app, deps) {
             if (it) contexto.item = { id: String(it._id), titulo: it.title };
         }
 
+        // Respuesta en vivo (SSE): el texto llega mientras Nexa escribe. Solo con NEXA_STREAM=1 y nunca al pagar con Lurs,
+        // porque ese cobro depende de los tokens exactos que el proveedor informa al final.
+        const enVivo = process.env.NEXA_STREAM === '1' && req.body?.stream === true && reserva.via !== 'lurs';
+        let ultimo = 0, pendiente = null, temporizador = null;
+        const evento = (tipo, datos) => { if (!res.writableEnded) res.write(`event: ${tipo}\ndata: ${JSON.stringify(datos)}\n\n`); };
+        const soltarParcial = () => { temporizador = null; if (pendiente != null) { evento('parcial', { texto: pendiente }); pendiente = null; ultimo = Date.now(); } };
+        const alTexto = enVivo ? t => { pendiente = t; if (!temporizador) temporizador = setTimeout(soltarParcial, Math.max(0, 120 - (Date.now() - ultimo))); } : undefined;
+        if (enVivo) { res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' }); res.flushHeaders?.(); }
         try {
             const [historial, gustos] = await Promise.all([memoria.historial(usuario).catch(() => []), memoria.gustos(usuario).catch(() => null)]);
 
-            const r = await cerebro.responder({ mensaje, historial, usuario, contexto, gustos, premium: reserva.via === 'premium' }, deps);
+            const r = await cerebro.responder({ mensaje, historial, usuario, contexto, gustos, premium: reserva.via === 'premium', alTexto }, deps);
             const cobro = await confirmar(usuario, reserva, r.uso);
             memoria.guardarTurno(usuario, mensaje, r).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
-            res.json({ ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) });
+            const fin = { ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) };
+            if (enVivo) { clearTimeout(temporizador); evento('fin', fin); return res.end(); }
+            res.json(fin);
         } catch (e) {
             try { await reembolsar(usuario, reserva); } catch (error) { logger.error(`[nexus/reembolso] @${usuario} ${reserva.via}: ${error.message}`); }
             logger.error(`[nexus/chat] ${e.message}`);
-            res.status(500).json({ ok: false, error: 'Nexa tuvo un problema. Inténtalo de nuevo.' });
+            const err = { ok: false, error: 'Nexa tuvo un problema. Inténtalo de nuevo.' };
+            if (enVivo) { clearTimeout(temporizador); evento('error', err); return res.end(); }
+            res.status(500).json(err);
         }
     });
 

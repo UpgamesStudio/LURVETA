@@ -92,6 +92,16 @@ const limpiarTexto = s => sinEnlaces(String(s || '')
     .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n')
     .trim();
 
+/**
+ * Texto parcial para mostrar mientras Nexa escribe: sin razonamiento (<think>, aunque no se haya cerrado) y solo hasta
+ * la última palabra completa, para que una dirección a medio escribir no se muestre antes de poder quitarla.
+ */
+function parcial(acumulado) {
+    const t = String(acumulado || '').replace(/<think>[\s\S]*?(<\/think>|$)/g, '');
+    const corte = Math.max(t.lastIndexOf(' '), t.lastIndexOf('\n'));
+    return corte > 0 ? limpiarTexto(t.slice(0, corte)) : '';
+}
+
 const recorte = o => { const s = JSON.stringify(o); return s.length > 3500 ? s.slice(0, 3500) + '…' : s; };
 
 /**
@@ -145,7 +155,8 @@ async function responder(p, deps) {
             // La última ronda va sin herramientas y con una instrucción expresa: obliga a redactar con lo ya consultado.
             const ultima = ronda === MAX_RONDAS;
             if (ultima) mensajes.push({ role: 'system', content: 'Responde ya al usuario con lo que has consultado. No llames a más herramientas.' });
-            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1200 : 800, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite });
+            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1200 : 800, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite,
+                alTexto: typeof p.alTexto === 'function' ? acc => { const t = parcial(acc); if (t) p.alTexto(t); } : undefined });
             if (r?.uso) { uso.entrada += r.uso.entrada || 0; uso.salida += r.uso.salida || 0; }
             if (!r) { motivo = Date.now() > limite - 1500 ? 'tiempo' : (llm.estado().ultimoErrorTipo || 'sin_respuesta'); break; }
             fuente = `Nexa · ${r.modelo}`;
@@ -264,4 +275,4 @@ async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
     return 'Ahora mismo mi IA está con disponibilidad limitada y no puedo responder bien a esa pregunta. Sí puedo ayudarte con cosas de Lurveta: contarte qué servicios hay, mostrarte los cursos de Academy, buscar juegos, mods o apps en el catálogo, o revisar tu cuenta y tus retiros. ¿Con cuál de esas te ayudo? También puedes repetir tu pregunta en unos minutos.';
 }
 
-module.exports = { responder, sistema, limpiarTexto, modoBasico, estadisticas, PLAZO_MS };
+module.exports = { responder, sistema, limpiarTexto, parcial, modoBasico, estadisticas, PLAZO_MS };
