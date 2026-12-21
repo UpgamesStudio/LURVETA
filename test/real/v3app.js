@@ -23,6 +23,9 @@ const it = (n, category, o = {}) => ({ _id: String(n).padStart(24, '0'), title: 
 const ITEMS = [it(1, 'Juego', { resenas: { n: 3, promedio: 4.5 } }), it(2, 'Juego'), it(3, 'Mod', { resenas: { n: 1, promedio: 5 } }), it(4, 'Apps'), it(5, 'Software'),
   it(6, 'Ajustes'), it(7, 'Optimizacion'), it(8, 'Juego'), it(9, 'Mod'), it(10, 'Video', { link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' })];
 const ID = n => String(n).padStart(24, '0');
+// Publicaciones propias de «tester»: una antigua rechazada con enlace externo y una alojada en Lurveta
+const MIAS = [it(41, 'Juego', { usuario: 'tester', title: 'GTA IV Lite', status: 'rechazado', motivoRechazo: 'Enlace externo', link: 'https://www.mediafire.com/file/abc/x.zip' }),
+  it(42, 'Mod', { usuario: 'tester', title: 'Mod alojado', link: 'lurveta:alojado' })];
 const BLOG = (i) => ({ id: `e${i}`, blogId: `b${i}`, titulo: `Guía ${i}`, resumen: 'Resumen', portada: 'https://res.cloudinary.com/demo/image/upload/sample.jpg', url: `https://lurveta.com/b/x/e/guia-${i}`, blog: `Blog ${i}`, usuario: `autor${i}`, fecha: hace(i), etiquetas: ['guía'] });
 
 async function abrir(b, web, vp, o = {}) {
@@ -36,7 +39,7 @@ async function abrir(b, web, vp, o = {}) {
     } catch (_) {}
     window.open = (u) => { window.__abierto = u; return null; };   // la descarga directa se abre en otra pestaña: se registra
   }, [op.sesion]);
-  const visto = { vistas: [], chat: 0 };
+  const visto = { vistas: [], chat: 0, borrados: [], guardados: [] };
   await ctx.route('**/*', r => {
     const q = r.request(), u = q.url(), U = new URL(u), ruta = U.pathname, propio = U.origin === web.url;
     const local = propio && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta);
@@ -44,11 +47,15 @@ async function abrir(b, web, vp, o = {}) {
     if (U.hostname === 'unpkg.com' && /^\/ionicons@[^/]+\/dist\/ionicons\/svg\/[\w-]+\.svg$/.test(ruta)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });
     if (api === null && (propio || (U.hostname === 'unpkg.com' && ruta.startsWith('/ionicons')))) return r.continue();
     if (U.hostname === 'res.cloudinary.com') return r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') });
-    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS' };
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS' };
     const json = (body, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: cors });
     if (api === null) return r.abort();
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
     const p = api.split('?')[0];
+    if (p === '/items/user/tester') return json(MIAS.filter(x => !visto.borrados.includes(x._id)));
+    if (p === '/colecciones/usuario/tester') return json({ colecciones: [] });
+    if (/^\/items\/[a-f\d]{24}$/.test(p) && q.method() === 'DELETE') { visto.borrados.push(p.slice(7)); return json({ success: true, ok: true }); }
+    if (/^\/items\/[a-f\d]{24}$/.test(p) && q.method() === 'PUT') { visto.guardados.push(JSON.parse(q.postData() || '{}')); return json({ success: true }); }
     if (p === '/items') return json(ITEMS);
     if (/^\/items\/[a-f\d]{24}$/.test(p)) return json(ITEMS.find(x => x._id === p.slice(7)) || {}, ITEMS.some(x => x._id === p.slice(7)) ? 200 : 404);
     if (/^\/items\/[a-f\d]{24}\/vista$/.test(p)) { visto.vistas.push(p.split('/')[2]); return json({ success: true }); }
@@ -233,6 +240,44 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     await p.evaluate(() => window.LurvetaV3.ir('video')); await espera(1800);
     C.prueba('Video: destacado y clips de la comunidad, sin directos', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /DESTACADO/.test(t) && !/EN VIVO|Directo de prueba/.test(t) && !!document.querySelector('#v3app [data-a="clip"]') && !!document.querySelector('#v3app [data-a="subir-video"]'); }));
     C.prueba('Video no pide nada de /live/', !visto.live, `${visto.live || 0} peticiones`);
+    C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));
+    await ctx.close();
+  }
+
+  C.seccion('Mis publicaciones: editar y eliminar las propias');
+  {
+    const { ctx, p, errores, visto } = await abrir(b, web, VP, { sesion: true });
+    const texto = () => p.evaluate(() => document.querySelector('#v3app main')?.textContent || '');
+    await p.evaluate(() => window.LurvetaV3.ir('tools')); await espera(1200);
+    await p.evaluate(() => document.querySelector('#v3app [data-a="mis-pub"]')?.click()); await espera(1800);
+    C.prueba('Mis publicaciones lista las dos propias', /GTA IV Lite/.test(await texto()) && /Mod alojado/.test(await texto()), (await texto()).slice(0, 200));
+    // La rechazada abre Editar: sin campo de enlace, con aviso de enlace externo y botón Eliminar
+    await p.locator(`#v3app [data-a="mp-ir"][data-id="${ID(41)}"]`).click(); await espera(1500);
+    const ed = await p.evaluate(() => ({ t: document.querySelector('#v3app main')?.textContent || '', enlace: !!document.querySelector('#v3app [data-f="mp-l"], #v3app #mp-l'), borrar: !!document.querySelector('#v3app main [data-a="mp-eliminar"]') }));
+    C.prueba('Editar no muestra ni acepta un enlace externo', !ed.enlace && !/mediafire/.test(ed.t) && /ya no los acepta/.test(ed.t), ed.t.slice(0, 240));
+    C.prueba('Editar tiene «Eliminar publicación»', ed.borrar && /Eliminar publicación/.test(ed.t));
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-editar-eliminar.png'), fullPage: true });
+    // Guardar cambios no manda enlace
+    await p.locator('#v3app main [data-a="mp-guardar"]').click(); await espera(1500);
+    C.prueba('Guardar cambios no envía ningún enlace', visto.guardados.length === 1 && !('link' in visto.guardados[0]), JSON.stringify(visto.guardados));
+    // Al guardar vuelve a Gestionar; abrir Editar otra vez y eliminar con confirmación
+    await p.evaluate(id => document.querySelector(`#v3app [data-a="mp-ir"][data-k="editar"][data-id="${id}"]`)?.click(), ID(41)); await espera(1400);
+    await p.locator('#v3app main [data-a="mp-eliminar"]').click(); await espera(600);
+    const conf = await p.evaluate(() => ({ visible: document.getElementById('custom-confirm')?.classList.contains('show'), msg: document.getElementById('cc-msg')?.textContent || '' }));
+    C.prueba('Eliminar pide confirmación antes de borrar', conf.visible && /GTA IV Lite/.test(conf.msg) && !visto.borrados.length, JSON.stringify(conf));
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-eliminar-confirmar.png') });
+    await p.click('#cc-ok'); await espera(1800);
+    const tras = await texto();
+    C.prueba('al confirmar se borra solo esa publicación y vuelve a la lista', visto.borrados.length === 1 && visto.borrados[0] === ID(41) && !/GTA IV Lite/.test(tras) && /Mod alojado/.test(tras), JSON.stringify({ b: visto.borrados, t: tras.slice(0, 160) }));
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-tras-eliminar.png') });
+    // La alojada: Gestionar → Eliminar y Editar con la nota de archivo alojado
+    await p.locator(`#v3app [data-a="mp-ir"][data-id="${ID(42)}"]`).click(); await espera(1400);
+    C.prueba('Gestionar ofrece Editar y Eliminar', await p.evaluate(() => !!document.querySelector('#v3app main [data-a="mp-eliminar"]') && /Editar/.test(document.querySelector('#v3app main').textContent)));
+    await p.evaluate(id => document.querySelector(`#v3app [data-a="mp-ir"][data-k="editar"][data-id="${id}"]`)?.click(), ID(42)); await espera(1400);
+    C.prueba('Editar de una alojada explica que el archivo está en Lurveta', /alojado en Lurveta/.test(await texto()));
+    await p.locator('#v3app main [data-a="mp-eliminar"]').click(); await espera(500);
+    await p.click('#cc-cancel'); await espera(600);
+    C.prueba('Cancelar no borra nada', visto.borrados.length === 1);
     C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));
     await ctx.close();
   }
