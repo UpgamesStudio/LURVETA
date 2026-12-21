@@ -300,7 +300,7 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
 
   // ── 4 · Explorar ────────────────────────────────────────────────────────────
   const POR_PAGINA = 24;
-  let explorarMostrados = 0;
+  let explorarMostrados = 0, explorarVolver = 0;   // explorarVolver: cuántas tarjetas restaurar al volver o repintar
   function listaExplorar() { const l = catalogo(); return S.cat === 'todo' ? l : l.filter(i => i.category === S.cat); }
   function explorar() {
     const todos = catalogo(), lista = listaExplorar();
@@ -309,7 +309,7 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     const recientes = hero && Date.now() - new Date(hero.createdAt || 0) < 14 * 864e5;
     const tend = [...lista].filter(i => i !== hero).sort((a, b) => (b.descargasEfectivas || 0) - (a.descargasEfectivas || 0)).slice(0, 8);
     const cats = CATS.filter(([k]) => k === 'todo' || todos.some(i => i.category === k));
-    explorarMostrados = Math.min(lista.length, POR_PAGINA);
+    explorarMostrados = Math.min(lista.length, Math.max(POR_PAGINA, explorarVolver)); explorarVolver = 0;
     const ex = hero ? (hero.extraData || {}) : {};
     const heroHTML = hero ? `<button class="v3-press v3-rise" data-a="abrir" data-id="${esc(hero._id)}" aria-label="Abrir ${esc(hero.title)}" style="${BTN};position:relative;display:block;width:100%;height:300px;margin-top:22px;padding:0;border-radius:26px;background:transparent;color:#F4F1EC;text-align:left;animation-delay:.18s">
 <span style="position:absolute;inset:0;border-radius:26px;overflow:hidden;box-shadow:0 40px 70px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08)"><img src="${esc(img(hero.image, 'c_fill,g_auto,w_900,h_700,q_auto,f_auto'))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 35%,rgba(7,7,10,.95) 100%)"></span></span>
@@ -430,20 +430,25 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     estadoSeguir(it);
     seo(it);
     contarVista(it);
-    if (!el || !marco || quieto() || S.legado) { ir('detail', { id: it._id }); return; }
+    // Desde una vista antigua se vuelve primero a la v3 (antes cambiaba la URL y la pantalla no)
+    if (S.legado) { S.legado = false; html.classList.remove('v3-legado'); raiz && (raiz.querySelector('#v3-volver').hidden = true); }
+    if (!el || !marco || quieto()) { ir('detail', { id: it._id }); return; }
+    cancelarTransicion();
+    if (S.screen === 'explore') { const m = marco.querySelector('main.v3-scr'); if (m) memExplorar = { y: m.scrollTop, n: explorarMostrados, tiras: [...m.querySelectorAll('.v3-hs')].map(t => t.scrollLeft) }; }
+    // La entrada del historial va de una vez: Atrás durante la animación vuelve a donde estabas y la cancela
+    DETS.set(it._id, it); anotar('detail', { id: it._id });
     const r = el.getBoundingClientRect(), p = marco.getBoundingClientRect();
     const gh = d.createElement('div');
     gh.setAttribute('aria-hidden', 'true'); gh.className = 'v3-ghost';
     const fuente = el.querySelector('img');
     gh.innerHTML = `<div class="v3-ghost-fondo"></div><div class="v3-ghost-img" style="left:${r.left - p.left}px;top:${r.top - p.top}px;width:${r.width}px;height:${r.height}px;border-radius:20px"><img src="${esc(fuente ? fuente.currentSrc || fuente.src : img(it.image))}" alt=""><div class="v3-ghost-deg"></div></div>`;
-    marco.appendChild(gh);
+    marco.appendChild(gh); ghostAbierto = gh;
     requestAnimationFrame(() => requestAnimationFrame(() => {
       gh.classList.add('full');
       const gi = gh.querySelector('.v3-ghost-img');
       Object.assign(gi.style, { left: '0px', top: '0px', width: p.width + 'px', height: '520px', borderRadius: '0px' });
     }));
-    setTimeout(() => { ir('detail', { id: it._id, sinAnim: true }); }, 580);
-    setTimeout(() => gh.remove(), 700);
+    abrirT = setTimeout(() => { abrirT = null; ir('detail', { id: it._id, sinAnim: true, desdeHistoria: true, forzar: true }); setTimeout(() => { gh.remove(); if (ghostAbierto === gh) ghostAbierto = null; }, 120); }, 580);
   }
   // Vista para Nexa y las estadísticas del creador: lo mismo que hacía la ficha de siempre (a los 3 s, 1 por persona y día)
   let vistaT = null;
@@ -1609,7 +1614,10 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (typeof customConfirm === 'function' && !(await customConfirm({ title: 'Eliminar publicación', msg: `¿Eliminar «${it.title}»? No se puede deshacer.`, okText: 'Eliminar', okDanger: true }))) return;
       const r = await jenviar(`/items/${it._id}`, 'DELETE');
       if (!r.ok) { toastV3(r.d.error || 'No se pudo eliminar'); return; }
-      toastV3('Publicación eliminada'); pg.datos = null; await mpCargar(pg); abrirMisPub('lista'); return;
+      // Fuera del catálogo y del historial: Atrás no vuelve a la publicación borrada
+      DETS.delete(it._id); try { const l = items(), i = l.findIndex(x => x._id === it._id); if (i >= 0) l.splice(i, 1); } catch (_) {}
+      if (S.detail && S.detail._id === it._id) S.detail = null;
+      toastV3('Publicación eliminada'); pg.datos = null; await mpCargar(pg); reemplazarProx = true; abrirMisPub('lista'); return;
     }
     if (a === 'mp-pagar' && it) {
       const R = window.UGRank, f = pg.f; if (!R) return;
@@ -1782,9 +1790,9 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       case 'eco2-planes': abrirEco2('planes'); return;
       case 'mp-rec': { const v = !pg.datos.recordatorio; pg.datos.recordatorio = v; refrescar(); const r = await jenviar('/tienda/mi-plan/recordatorio', 'PUT', { activo: v }); if (!r.ok) { pg.datos.recordatorio = !v; refrescar(); toastV3('No se pudo guardar'); } else toastV3(v ? 'Te avisaremos antes de que venza' : 'Recordatorio desactivado'); return; }
       case 'pl-sel': pg.f = { ...pg.f, plan: b.dataset.k }; refrescar(); return;
-      case 'pl-atras': try { window.UGPagos?.desmontar?.(d.getElementById('v3-pago-plan')); } catch (_) {} pg.paso = 0; pintar({ sinAnim: false }); return;
+      case 'pl-atras': if (history.state && history.state.pago) { history.back(); return; } try { window.UGPagos?.desmontar?.(d.getElementById('v3-pago-plan')); } catch (_) {} pg.paso = 0; pintar({ sinAnim: false }); return;
       case 'pl-pagar': {
-        if (!pg.f.plan) return; pg.paso = 1; pintar({ sinAnim: false });
+        if (!pg.f.plan) return; pg.paso = 1; pasoPagoEnHistoria(); pintar({ sinAnim: false });
         setTimeout(async () => { const el = d.getElementById('v3-pago-plan'); if (!el) return;
           try { if (typeof ugPagosListo === 'function') await ugPagosListo(); await window.UGPagos.pagar(el, { producto: `plan:${pg.f.plan}`, estado: pg.datos.est || undefined, alExito: () => setTimeout(() => { if (S.page === pg) { pg.paso = 2; S.saldo = null; pintar({ sinAnim: false }); } }, 900) }); }
           catch (e) { el.innerHTML = `<p style="margin:0;font-size:14px;color:#F09A86">${esc(e.message || 'No se pudo cargar el pago')}</p>`; } }, 60);
@@ -2189,7 +2197,6 @@ ${w ? `${titSec('Equipo')}<div class="v3-rise" style="margin-top:12px;display:fl
       { a: 'pronto', data: ' data-x="La verificación en dos pasos"', label: 'Verificación en dos pasos', sub: 'Un código extra al entrar', path: 'M6 11h12v9.5H6zM8.5 11V8a3.5 3.5 0 017 0v3', badge: 'PRÓXIMAMENTE' },
       { a: 'pronto', data: ' data-x="Ver tus sesiones abiertas"', label: 'Sesiones abiertas', sub: 'Dispositivos con tu cuenta abierta', path: P.device, badge: 'PRÓXIMAMENTE' },
       { a: 'business', label: 'Tipo de cuenta', sub: 'Personal o Business', path: 'M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14' },
-      { a: 'pf', data: ' data-k="repair"', label: 'Recuperar publicaciones', sub: 'Si cambiaste de nombre y no las ves', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
       { a: 'pronto', data: ' data-x="Cambiar el idioma y la región"', label: 'Idioma y región', sub: 'Español · Colombia', path: P.compass, badge: 'PRÓXIMAMENTE' },
       { a: 'push', label: 'Avisos en el celular', sub: A2.pushOn ? 'Activados en este dispositivo' : 'Notificaciones push', path: P.bell },
       ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'desc', data: ' data-k="instalar-app"', label: 'Instalar la app', sub: 'Lurveta en tu pantalla de inicio', path: P.device }] : []),
@@ -2316,52 +2323,90 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const main = d.createElement('main');
     main.className = 'v3-scr' + (SIDE.has(S.screen) ? ' v3-side' : '') + (o.sinAnim ? ' v3-noanim' : '');
     main.setAttribute('aria-label', { home: 'Inicio', explore: 'Explorar', nexa: 'Respuesta de Nexa', detail: S.detail ? S.detail.title : 'Publicación', profile: 'Menú del perfil', blog: 'Blog', video: 'Video', page: S.page ? S.page.titulo : 'Página', economy: 'Planes' }[S.screen] || 'Lurveta');
-    const y = o.mantener && ultimaMain && ultimaMain.isConnected ? ultimaMain.scrollTop : 0;
+    const memo = o.restaurar && S.screen === 'explore' ? memExplorar : null;
+    const y = memo ? memo.y : (o.mantener && ultimaMain && ultimaMain.isConnected ? ultimaMain.scrollTop : 0);
+    // Las tiras horizontales (categorías, filtros) conservan su posición al repintar: antes volvían al inicio
+    const tiras = o.mantener && ultimaMain && ultimaMain.isConnected ? [...ultimaMain.querySelectorAll('.v3-hs')].map(t => t.scrollLeft) : (memo ? memo.tiras : []);
+    if (memo) explorarVolver = memo.n;
     const nx = d.getElementById('nx-q'), nxV = o.mantener && nx ? nx.value : '', nxF = o.mantener && nx && d.activeElement === nx;
-    main.innerHTML = fn();
+    // Si una pantalla falla al dibujarse, se muestra un aviso con salida (antes quedaba todo en blanco)
+    try { main.innerHTML = fn(); }
+    catch (err) {
+      try { console.error('[v3] pantalla', S.screen, err); } catch (_) {}
+      main.innerHTML = `<div style="padding:120px 28px;display:flex;flex-direction:column;gap:16px;align-items:flex-start"><h1 style="${SERIF};font-weight:400;font-size:40px;line-height:1;margin:0">Algo no cargó.</h1><p style="margin:0;color:#B5AEA4;font-size:15px;line-height:1.5">Esta pantalla tuvo un problema. Vuelve al inicio e inténtalo de nuevo.</p><button data-a="ir" data-s="home" style="${BTN};height:46px;padding:0 20px;border-radius:23px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Ir al inicio</button></div>`;
+    }
     marco.querySelectorAll('main.v3-scr, .v3-flota').forEach(n => n.remove());
     marco.prepend(main);
     if (S.screen === 'explore') { marco.insertAdjacentHTML('beforeend', flotaNexa()); vigilarCatalogo(main); }
     if (S.screen === 'nexa') { marco.insertAdjacentHTML('beforeend', barraNexa(o.sinAnim)); const q = d.getElementById('nx-q'); if (nxV) q.value = nxV; if (nxF) q.focus(); }
     if (y) main.scrollTop = y;
+    if (tiras.length) main.querySelectorAll('.v3-hs').forEach((t, i) => { if (tiras[i]) t.scrollLeft = tiras[i]; });
     ultimaMain = main;
+    // Foco al contenido nuevo: el lector de pantalla anuncia la pantalla (antes el foco caía al body)
+    if (!o.mantener && !o.sinFoco) { main.tabIndex = -1; try { main.focus({ preventScroll: true }); } catch (_) {} }
     html.dataset.v3 = S.screen;
   }
-  const refrescar = () => pintar({ sinAnim: true, mantener: true });
+  // Repintar la misma pantalla: Explorar conserva las tarjetas ya cargadas y la posición
+  const refrescar = () => { if (S.screen === 'explore') explorarVolver = explorarMostrados; pintar({ sinAnim: true, mantener: true }); };
+  let memExplorar = null;   // al salir de Explorar: posición, tarjetas cargadas y tiras, para volver donde estabas
   // Ajuste de Jhonatan («al volver salta o se queda en bucle»): cada entrada del historial guarda la página o la
   // publicación que mostraba. Antes, Atrás volvía a pintar la última página abierta (bucle) o, si la publicación no
   // estaba en el catálogo cargado, saltaba al Inicio.
   const PAGS = new Map(), DETS = new Map();
   let pidSeq = 0;
+  let salidaT = null, abrirT = null, ghostAbierto = null;
+  // Anota la pantalla en el historial. Misma pantalla de primer nivel (otra pregunta a Nexa, tocar Explorar estando en
+  // Explorar) reemplaza la entrada en vez de apilar otra: antes Atrás mostraba lo mismo varias veces.
+  let reemplazarProx = false;   // la próxima navegación reemplaza la entrada actual (p. ej. tras eliminar una publicación)
+  function anotar(screen, o = {}) {
+    if (reemplazarProx) { o = { ...o, reemplazar: true }; reemplazarProx = false; }
+    const st = { v3: screen, ...(o.id ? { id: o.id } : {}), ...(o.p ? { p: o.p } : {}) };
+    if (screen === 'page' && S.page) { S.page._pid = S.page._pid || ++pidSeq; PAGS.set(S.page._pid, S.page); st.pid = S.page._pid; if (S.page.tipo === 'publicar' && S.pub) st.paso = S.pub.paso || 0; }
+    if (screen === 'detail' && S.detail && S.detail._id) st.id = S.detail._id;
+    const u = new URL(location.href);
+    if (screen === 'detail' && st.id) u.searchParams.set('id', st.id); else u.searchParams.delete('id');
+    u.searchParams.delete('tab');
+    const cur = history.state || {};
+    const igual = !o.apilar && cur.v3 === screen && screen !== 'page' && screen !== 'detail';
+    try { history[igual || o.reemplazar ? 'replaceState' : 'pushState'](st, '', u.pathname + u.search + u.hash); } catch (_) {}
+  }
+  // Cancela una transición en curso (salida animada o tarjeta → publicación) para que la última navegación mande
+  function cancelarTransicion() {
+    if (salidaT) { clearTimeout(salidaT); salidaT = null; }
+    if (abrirT) { clearTimeout(abrirT); abrirT = null; }
+    if (ghostAbierto) { ghostAbierto.remove(); ghostAbierto = null; }
+    saliendo = false;
+    marco && marco.querySelectorAll('.v3-leave').forEach(n => n.classList.remove('v3-leave'));
+  }
   function ir(screen, o = {}) {
     if (!PANT[screen]) screen = 'home';
+    // Pantallas que piden sesión: se comprueba ANTES de tocar el historial (antes quedaba una entrada muerta y Atrás no hacía nada)
+    if (!yo() && (screen === 'tools' || screen === 'business' || screen === 'economy')) {
+      g('ugPedirSesion')?.(screen === 'tools' ? 'usar tus herramientas' : screen === 'business' ? 'usar Lurveta Business' : 'ver los planes');
+      return;
+    }
     const antes = S.screen;
     if (screen === 'detail' && antes === 'detail' && !o.forzar && !o.id) return;
+    cancelarTransicion();
+    if (antes === 'explore' && screen !== 'explore') { const m = marco && marco.querySelector('main.v3-scr'); if (m) memExplorar = { y: m.scrollTop, n: explorarMostrados, tiras: [...m.querySelectorAll('.v3-hs')].map(t => t.scrollLeft) }; }
     if (screen === 'detail' && S.detail && S.detail._id) DETS.set(S.detail._id, S.detail);
-    if (!o.desdeHistoria) {
-      const st = { v3: screen, ...(o.id ? { id: o.id } : {}), ...(o.p ? { p: o.p } : {}) };
-      if (screen === 'page' && S.page) { S.page._pid = S.page._pid || ++pidSeq; PAGS.set(S.page._pid, S.page); st.pid = S.page._pid; if (S.page.tipo === 'publicar' && S.pub) st.paso = S.pub.paso || 0; }
-      if (screen === 'detail' && S.detail && S.detail._id) st.id = S.detail._id;
-      const u = new URL(location.href);
-      if (screen === 'detail' && o.id) u.searchParams.set('id', o.id); else u.searchParams.delete('id');
-      u.searchParams.delete('tab');
-      try { history.pushState(st, '', u.pathname + u.search + u.hash); } catch (_) {}
-    }
+    if (!o.desdeHistoria) anotar(screen, o);
     if (screen !== 'detail' && screen !== 'page' && (antes === 'detail' || antes === 'page')) { seo(null); clearTimeout(vistaT); try { window.dispatchEvent(new Event('ug:detalle-cerrado')); } catch (_) {} }
     if (screen === 'profile') cargarSaldo();
-    if (screen === 'tools') { if (!yo()) { g('ugPedirSesion')?.('usar tus herramientas'); return; } cargarTools(); }
+    if (screen === 'tools') cargarTools();
     if (screen === 'settings') cargarAjustes();
-    if (screen === 'business') { if (!yo()) { g('ugPedirSesion')?.('usar Lurveta Business'); return; } cargarBiz(); }
-    if (screen === 'economy') { if (!yo()) { g('ugPedirSesion')?.('ver los planes'); return; } cargarEco(); }
+    if (screen === 'business') cargarBiz();
+    if (screen === 'economy') cargarEco();
     if (screen === 'blog') cargarBlog();
-    const cambiar = () => { S.screen = screen; saliendo = false; pintar({ sinAnim: o.sinAnim }); if (screen === 'home' && o.foco) setTimeout(() => d.getElementById('nx-home')?.focus(), 60); };
+    // Volver a Explorar desde el historial: donde estabas, con lo que ya habías cargado
+    const restaurar = !!o.desdeHistoria && screen === 'explore' && !!memExplorar;
+    const cambiar = () => { salidaT = null; S.screen = screen; saliendo = false; pintar({ sinAnim: o.sinAnim, restaurar }); if (screen === 'home' && o.foco) setTimeout(() => d.getElementById('nx-home')?.focus(), 60); };
     const actual = marco.querySelector('main.v3-scr');
     if (quieto() || !actual || o.sinAnim || antes === screen) { cambiar(); return; }
-    if (saliendo) return;
     saliendo = true;
     actual.classList.add('v3-leave');
     marco.querySelector('.v3-flota')?.classList.add('v3-leave');
-    setTimeout(cambiar, 230);
+    salidaT = setTimeout(cambiar, 230);
   }
 
   function alClic(e) {
@@ -2370,7 +2415,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const item = () => S.detail;
     switch (a) {
       case 'ir': ir(b.dataset.s); break;
-      case 'perfil': S.from = S.screen; ir('profile'); break;
+      case 'perfil': if (b.dataset.u) { abrirPerfil(b.dataset.u); break; } S.from = S.screen; ir('profile'); break;   // con data-u: el perfil de esa persona (Seguidores, Siguiendo)
       case 'volver': if (history.state && history.state.v3 && history.length > 1) history.back(); else ir(S.screen === 'page' ? 'detail' : (S.from && S.from !== S.screen ? S.from : 'home')); break;
       case 'banner-cerrar': bannerVer = false; d.getElementById('v3-banner')?.replaceChildren(); break;
       case 'pregunta-nexa': ir('home', { foco: true }); break;
@@ -2378,7 +2423,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'nexa-opciones': if (typeof nxToggle === 'function') nxToggle(); break;
       case 'filtro': { const k = b.dataset.k; if (k.startsWith('cat:')) S.filt.cat = S.filt.cat === k.slice(4) ? null : k.slice(4); else S.filt[k] = !S.filt[k]; refrescar(); break; }
       case 'filtros-reset': S.filt = {}; refrescar(); break;
-      case 'cat': S.cat = b.dataset.k; refrescar(); break;
+      case 'cat': S.cat = b.dataset.k; explorarMostrados = 0; pintar({ sinAnim: true, mantener: true }); break;
       case 'abrir': { const it = items().find(i => i._id === b.dataset.id) || (S.nexa.items || []).find(i => (i._id || i.id) === b.dataset.id); if (it && it._id) abrirPublicacion(it, b); else if (b.dataset.id) abrirPorId(b.dataset.id, b); break; }
       case 'clip': { const it = items().find(i => i._id === b.dataset.id); if (window.UGVideos && it) window.UGVideos.abrir(it._id); else if (it) abrirPublicacion(it, b); break; }
       case 'cerrar': if (history.state && history.state.v3 === 'detail' && history.length > 1) history.back(); else ir(S.from && S.from !== 'detail' ? S.from : 'explore'); break;
@@ -2386,7 +2431,6 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'compartir': if (item() && typeof share === 'function') share(item()._id); break;
       case 'seguir': seguir(); break;
       case 'autor': if (item()) abrirPerfil(item().usuario); break;
-      case 'perfil': if (b.dataset.u) abrirPerfil(b.dataset.u); break;
       case 'perfil-tab': if (S.page) { S.page.tab = b.dataset.k; refrescar(); } break;
       case 'perfil-seguir': perfilSeguir(); break;
       case 'perfil-mensaje': if (S.page && S.page.u) location.href = `./chats.html?usuario=${encodeURIComponent(S.page.u)}`; break;
@@ -2427,7 +2471,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'recargar': abrirRecargar(); break;
       case 'retirar': abrirRetirar(); break;
       case 'rec-pk': if (S.page) { S.page.pk = b.dataset.k; refrescar(); } break;
-      case 'rec-pagar': if (S.page && S.page.pk) { S.page.paso = 1; S.page.titulo = 'PAGO'; pintar({ sinAnim: false }); setTimeout(montarPagoV3, 60); } break;
+      case 'rec-pagar': if (S.page && S.page.pk) { S.page.paso = 1; S.page.titulo = 'PAGO'; pasoPagoEnHistoria(); pintar({ sinAnim: false }); setTimeout(montarPagoV3, 60); } break;
       case 'rec-m': if (S.page && S.page.metodo !== b.dataset.k) {   // sin repintar: el formulario de pago ya montado no se toca
         S.page.metodo = b.dataset.k;
         marco.querySelectorAll('[data-a="rec-m"]').forEach(x => { const on = x.dataset.k === S.page.metodo; x.setAttribute('aria-pressed', on); x.style.background = on ? 'rgba(242,166,90,.1)' : '#0F0E13'; x.style.boxShadow = on ? 'inset 0 0 0 1.5px ' + A : 'inset 0 0 0 1px rgba(255,255,255,.08)'; const r = x.firstElementChild; if (r) { r.style.background = on ? A : 'transparent'; r.style.boxShadow = on ? 'none' : 'inset 0 0 0 1.5px rgba(255,255,255,.3)'; } });
@@ -2435,7 +2479,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
         const D3 = S.page.datos, sl = D3 && D3.paqs.find(x => x.id === S.page.pk), nt = d.getElementById('v3-com');
         if (sl && nt) { const pp2 = S.page.metodo === 'paypal', tt = pp2 ? sl.total?.paypal : sl.total?.tarjeta_mp; nt.textContent = `Incluye ${usdTxt((tt || sl.usd) - sl.usd)} de comisión de ${pp2 ? 'PayPal' : 'Mercado Pago'}: la paga quien compra, no el creador.`; }
       } break;
-      case 'rec-atras': if (S.page) { try { window.UGPagos?.desmontar?.(d.getElementById('v3-pago')); } catch (_) {} S.page.paso = 0; S.page.titulo = 'RECARGAR'; pintar({ sinAnim: false }); } break;
+      case 'rec-atras': if (history.state && history.state.pago) { history.back(); break; } if (S.page) { try { window.UGPagos?.desmontar?.(d.getElementById('v3-pago')); } catch (_) {} S.page.paso = 0; S.page.titulo = 'RECARGAR'; pintar({ sinAnim: false }); } break;
       case 'ret-pedir': if (typeof pfSolicitarPago === 'function') Promise.resolve(pfSolicitarPago()).then(() => abrirRetirar()); break;
       case 'ret-metodo': abrirMetodoCobro(); break;
       case 'metodo-cobro': abrirMetodoCobro(); break;
@@ -2460,7 +2504,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'pref': { const k = b.dataset.k, P2 = (S.ajustes ||= {}).prefs ||= {}, v = P2[k] === false; P2[k] = v; refrescar(); fetch(`${API()}/push/prefs`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok()}` }, body: JSON.stringify({ [k]: v }) }).then(r => { if (!r.ok) throw 0; }).catch(() => { P2[k] = !v; refrescar(); toastV3('No se pudo guardar'); }); break; }
       case 'musica': { const M = window.UGMusica; if (M) { if (M.silencio || !M.sonando) M.play(); else M.silenciar(); setTimeout(refrescar, 60); } break; }
       case 'legado': legado(b.dataset.t, b.dataset.sec, b.dataset.anc); break;
-      case 'ugx': { const f = window.UGX && window.UGX[b.dataset.x]; if (typeof f === 'function') { if (b.dataset.x === 'tienda') { legado('profile'); setTimeout(() => f(), 120); } else f(); } break; }
+      case 'ugx': { if (b.dataset.x === 'tienda') { toastV3('El estilo del perfil se retiró'); break; } const f = window.UGX && window.UGX[b.dataset.x]; if (typeof f === 'function') { if (b.dataset.x === 'tienda') { legado('profile'); setTimeout(() => f(), 120); } else f(); } break; }
       case 'mis-blogs': abrirMisBlogs(); break;
       case 'href': location.href = b.dataset.u; break;
       case 'registro': location.href = typeof ugUrlLogin === 'function' ? ugUrlLogin(true) : '/login.html?registro=1'; break;
@@ -2556,8 +2600,31 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
   });
 
   // ── Historia del navegador (atrás de Android) ───────────────────────────────
+  // Ventanas de la interfaz antigua (ajustes del perfil, Nexa clásico): Atrás las cierra y devuelve el scroll
+  function cerrarCapasViejas() {
+    let cerro = false;
+    try { if (typeof nxOpen !== 'undefined' && nxOpen && typeof nxClose === 'function') { nxClose(); cerro = true; } } catch (_) {}
+    try { const m = d.getElementById('pf-settingsModal'); if (m && m.classList.contains('show') && typeof pfCloseSettings === 'function') { pfCloseSettings(); cerro = true; } } catch (_) {}
+    if (cerro) { d.body.style.overflow = ''; d.body.classList.remove('nx-open'); }
+    return cerro;
+  }
+  // Paso de pago (Planes, Recargar): queda en el historial. Atrás vuelve al paso anterior y desmonta el formulario
+  // de Mercado Pago (antes sacaba de Planes entero y el formulario quedaba montado).
+  function pasoPagoEnHistoria() { try { history.pushState({ ...(history.state || {}), pago: 1 }, '', location.href); } catch (_) {} }
+  function salirDelPago() {
+    const el = d.getElementById('v3-pago-plan') || d.getElementById('v3-pago');
+    if (!el || !S.page || !(S.page.paso >= 1)) return false;
+    try { window.UGPagos?.desmontar?.(el); } catch (_) {}
+    S.page.paso = 0; if (S.page.titulo === 'PAGO') S.page.titulo = 'RECARGAR';
+    pintar({ sinAnim: false });
+    return true;
+  }
+  let saltos = 0, saltosT = 0;
   addEventListener('popstate', e => {
     const st = e.state || {};
+    cancelarTransicion();
+    cerrarCapasViejas();
+    if (!st.pago && salirDelPago()) return;
     if (S.legado && !st.v3) return;
     if (S.legado) { S.legado = false; html.classList.remove('v3-legado'); raiz.querySelector('#v3-volver').hidden = true; if (typeof currentTab !== 'undefined' && currentTab !== 'main') { yaEnLegado = true; switchTab('main'); yaEnLegado = false; } }
     const scr = st.v3 || 'home';
@@ -2569,7 +2636,15 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     }
     if (scr === 'page') {
       const pg = st.pid ? PAGS.get(st.pid) : null;
-      if (!pg) { if (S.detail) ir('detail', { desdeHistoria: true, forzar: true }); else ir('home', { desdeHistoria: true }); return; }
+      if (!pg) {
+        // La página de esta entrada ya no existe (se recargó o el sistema cerró la app): se salta a la anterior en vez de
+        // mostrar Inicio una y otra vez. Tope de saltos para no salir del sitio.
+        const ahora = Date.now(); if (ahora - saltosT > 3000) saltos = 0; saltosT = ahora;
+        if (++saltos <= 8 && history.length > 1) { history.back(); return; }
+        if (S.detail) ir('detail', { desdeHistoria: true, forzar: true }); else ir('home', { desdeHistoria: true }); return;
+      }
+      // Ya publicada: los pasos de Publicar quedan atrás (antes Atrás mostraba «¡Ya está en camino!» varias veces)
+      if (pg.tipo === 'publicar' && S.pub && S.pub.listo && st.paso != null && history.length > 1) { history.back(); return; }
       S.page = pg;
       if (pg.tipo === 'publicar' && S.pub && st.paso != null) { pubLeer(); S.pub.paso = st.paso; pg.titulo = `PUBLICAR · ${st.paso + 1} DE 4`; }
       ir('page', { desdeHistoria: true, sinAnim: S.screen === 'page' });
@@ -2616,6 +2691,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     // El catálogo llega por red: se repinta Explorar cuando cambia
     let firma = '';
     setInterval(() => {
+      if (d.hidden) return;   // con la pestaña oculta no hay nada que repintar
       const l = items(), f = l.length + ':' + (l[0] && l[0]._id);
       if (f !== firma) { firma = f; if (S.screen === 'explore' || S.screen === 'video') refrescar(); }
     }, 1200);
@@ -2623,6 +2699,6 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const engancharBiz = () => { if (window.LurvetaBusiness && window.LurvetaBusiness.alCambiar) window.LurvetaBusiness.alCambiar(() => { if (S.screen === 'profile') refrescar(); }); else setTimeout(engancharBiz, 500); };
     engancharBiz();
   }
-  window.LurvetaV3 = { ir, abrir: abrirPublicacion, preguntar, legado, cuenta: t => { if (S.legado) salirDeLegado(); abrirCuenta(t); }, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
+  window.LurvetaV3 = { ir, abrir: abrirPublicacion, categoria: c => { if (S.legado) salirDeLegado(); S.cat = c && CATS.some(([k]) => k === c) ? c : 'todo'; explorarMostrados = 0; ir('explore'); }, preguntar, legado, cuenta: t => { if (S.legado) salirDeLegado(); abrirCuenta(t); }, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();

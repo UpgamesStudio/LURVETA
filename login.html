@@ -953,7 +953,8 @@
         // Botones del diseño: «Crear cuenta» de la lista y la flecha de volver de cada pantalla
         document.getElementById('av3-crear').onclick = e => { e.preventDefault(); if (isLoginMode) els.toggle.onclick(e); };
         document.getElementById('av3-volver').onclick = e => {
-            if (pantallaActual === 'login') return;   // sigue el enlace a la portada
+            // En la pantalla de entrar, la flecha vuelve a donde estabas (antes siempre llevaba a la portada)
+            if (pantallaActual === 'login') { if (window.UG_VOLVER && window.UG_VOLVER !== './') { e.preventDefault(); location.href = window.UG_VOLVER; } return; }
             e.preventDefault();
             if (pantallaActual === 'registro') els.toggle.onclick(e);
             else if (pantallaActual === 'tfa') document.getElementById('tfa-cancel').click();

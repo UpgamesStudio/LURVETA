@@ -653,6 +653,8 @@
     return true;
   }
   async function campana(intento = 0) {
+    // Con la app v3 la promoción de planes es su banner (una o dos veces por semana): este aviso antiguo no se muestra
+    if (document.documentElement.classList.contains('lv3app')) return;
     const cuenta = yo();
     if (!tok() || !cuenta || conPase()) return;
     const clave = await claveCampana(cuenta);

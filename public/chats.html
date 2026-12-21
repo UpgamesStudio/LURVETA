@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="/public/lurveta-chats.css?v=1">
 <script src="/public/lurveta-retorno.js?v=1"></script>
 <link rel="stylesheet" href="/public/lurveta-v3.css?v=2">
-<link rel="stylesheet" href="/public/lurveta-chats-v3.css?v=4">
+<link rel="stylesheet" href="/public/lurveta-chats-v3.css?v=5">
 <script>try { if (localStorage.getItem('lv3') !== '0' && localStorage.getItem('lv3app') !== '0') document.documentElement.classList.add('v3c'); } catch (_) { document.documentElement.classList.add('v3c'); }</script>
 <script src="/public/lurveta-v3.js?v=3"></script>
 </head>
@@ -297,13 +297,25 @@ function toast(msg, ms = 2600) {
   $('toasts').appendChild(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, ms);
 }
+// Cada ventana (menú, reportar, info del grupo, visor de imagen) tiene su entrada en el historial: Atrás la cierra
+// (antes Atrás cerraba el chat o salía de la página y la ventana quedaba abierta encima).
 function openOv(id) {
-  const el = $(id); el.classList.add('show');
+  const el = $(id);
+  if (!el.classList.contains('show')) { try { history.pushState({ ...(history.state || {}), ov: id }, '', location.href); } catch (_) {} }
+  el.classList.add('show');
   if (id === 'ov-ginfo') document.body.classList.add('info-abierta');
   const f = el.querySelector('input:not([type=checkbox]):not([type=file]),button:not(.grab)');
   if (f && !isMobile()) setTimeout(() => { if (el.classList.contains('show') && !el.contains(document.activeElement)) f.focus({ preventScroll: true }); }, 80);
 }
-function closeOv(id) { $(id).classList.remove('show'); if (id === 'ov-ginfo') document.body.classList.remove('info-abierta'); }
+function closeOv(id, desdeHistoria) {
+  const el = $(id), abierta = el.classList.contains('show');
+  el.classList.remove('show'); if (id === 'ov-ginfo') document.body.classList.remove('info-abierta');
+  if (!abierta || desdeHistoria || !history.state || history.state.ov !== id) return;
+  // Cerrada con un botón: su entrada queda marcada para saltarla. Si no se navega a otra cosa enseguida, se quita ya.
+  const { ov, ...base } = history.state;
+  try { history.replaceState({ ...base, saltar: true }, '', location.href); } catch (_) {}
+  setTimeout(() => { if (history.state && history.state.saltar) history.back(); }, 0);
+}
 function confirmar(ico, title, body, okTxt, cb, danger) {
   $('m-ico').textContent = ico; $('m-title').textContent = title; $('m-body').innerHTML = body;
   const ok = $('m-ok'); ok.textContent = okTxt; ok.className = 'btn ' + (danger ? 'danger' : 'pri');
@@ -501,6 +513,10 @@ function closeChat() {
   renderConvs(); loadConvs(); loadGroups();
 }
 window.addEventListener('popstate', () => {
+  if (history.state && history.state.saltar) { history.back(); return; }   // entrada de una ventana ya cerrada
+  const cual = history.state && history.state.ov;
+  const abiertas = [...document.querySelectorAll('.ov.show')].filter(o => o.id !== cual);
+  if (abiertas.length) { abiertas.forEach(o => closeOv(o.id, true)); if (cual) return; return; }
   if (!S.contact || (history.state && history.state.chat)) return;
   // Se abrió desde fuera (un perfil, una notificación de la biblioteca): «atrás» vuelve allí, no a la lista
   if (S.desdeFuera && window.LurvetaRetorno?.tieneOrigen()) { S.desdeFuera = false; return volverOrigen(); }
