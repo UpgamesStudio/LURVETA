@@ -694,6 +694,16 @@ function registrar(app, server, deps) {
             const captureId = ev.event_type === 'CUSTOMER.DISPUTE.CREATED'
                 ? r.disputed_transactions?.[0]?.seller_transaction_id
                 : (r.links || []).find(l => l.rel === 'up')?.href?.split('/').pop() || r.id;
+            // Reembolso parcial (p. ej. una devolución de una parte): antes anulaba la compra entera. Ahora no se toca y
+            // queda en la auditoría para que el equipo decida; un reembolso total o un contracargo siguen igual.
+            if (ev.event_type === 'PAYMENT.CAPTURE.REFUNDED' && captureId && r.amount?.currency_code === 'USD') {
+                const monto = Number(r.amount.value), tx = await LiveTx.findOne({ captureId: String(captureId) }).select('usuario usd').lean();
+                if (tx && Number.isFinite(monto) && monto > 0 && monto < Number(tx.usd || 0) - 0.01) {
+                    require('../modulos/shield/auditoria').evento('pago: reembolso parcial de PayPal por revisar', tx.usuario, '', `captura ${String(captureId).slice(0, 40)} · US$${monto} de US$${tx.usd}`, 202);
+                    logger.warn(`[live] PayPal: reembolso parcial de US$${monto} sobre US$${tx.usd} (@${tx.usuario}): la compra no se anula, queda para revisión`);
+                    return res.sendStatus(200);
+                }
+            }
             // Acceso directo pagado con PayPal: anular la parte del creador y el desbloqueo
             const acceso = captureId && await UC.ledger.cambiarEstado(Usuario, LiveTx, { tipo: 'acceso', captureId, $or: [{ estado: { $in: ['retenida', 'liberada'] } }, { estado: 'revertida', creadorEstado: { $exists: true } }] }, 'revertida');
             if (acceso) {

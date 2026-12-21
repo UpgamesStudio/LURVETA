@@ -75,8 +75,7 @@ const ROLES = {
 const LEGADO = { contenido: ['revision', 'contenido', 'comentarios'], usuarios: ['usuarios', 'sanciones', 'anuncios'], finanzas: ['finanzas'], sistema: ['sistema'] };
 
 const SESION_MS = 8 * 60 * 60 * 1000;
-const ownerEmails = () => (process.env.OWNER_EMAIL || 'jhonatandavidcastrogalviz@gmail.com')
-    .split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+const ownerEmails = () => require('../modulos/dueno').correos();   // OWNER_EMAIL (el correo ya no está escrito en el código)
 const esOwnerEmail = email => ownerEmails().includes(String(email || '').toLowerCase());
 
 /**

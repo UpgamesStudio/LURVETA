@@ -208,6 +208,8 @@ function registrar(app, deps) {
             if (!antes) return err(res, 404, 'Usuario no encontrado');
             const dif = uc - (antes.monedas || 0);
             logger.info(`ADMIN @${String(req.admin?.usuario || '?').replace(/[\r\n\u2028\u2029]/g, '')}: Lurs de @${String(antes.usuario).replace(/[\r\n\u2028\u2029]/g, '')} ${Math.trunc(Number(antes.monedas) || 0)} → ${Math.trunc(uc)} (${motivo.replace(/[\r\n\u2028\u2029]/g, ' ')})`);   // texto del panel en una sola línea del registro
+            require('../modulos/shield/auditoria').registrar({ admin: req.admin?.usuario || '', rol: req.admin?.rol || '', accion: 'Lurs ajustados', objetivo: '@' + antes.usuario,
+                detalle: `${Math.trunc(Number(antes.monedas) || 0)} → ${Math.trunc(uc)} Lurs · ${motivo}`, ip: req.ip || '' });
             if (dif > 0) avisar(antes.usuario, 'Lurs', `🪙 Lurveta te acreditó ${dif.toLocaleString('es-CO')} Lurs. Motivo: ${motivo}`);
             ok(res, { usuario: antes.usuario, monedas: uc });
         } catch (e) { logger.error(`[admin] upcoins: ${e.message}`); err(res, 500, 'No se pudo ajustar'); }

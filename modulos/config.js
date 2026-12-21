@@ -52,10 +52,9 @@ const config = {
         // Si se recupera el control de uno de ellos, se añade por CORS_ORIGINS sin tocar el código.
         // La cuenta de GitHub pasó de RouceDevStudio a UpgamesStudio: GitHub Pages cambia de dominio
         'https://upgamesstudio.github.io',
-        'http://localhost:3000',
-        'http://localhost:5500',
-        'http://127.0.0.1:5500',
-        'http://localhost:7700',
+        // Servidores locales de desarrollo: solo fuera de producción (en producción, cualquier programa en el equipo
+        // de una persona que use esos puertos podría llamar a la API con su sesión)
+        ...(process.env.NODE_ENV === 'production' ? [] : ['http://localhost:3000', 'http://localhost:5500', 'http://127.0.0.1:5500', 'http://localhost:7700']),
         // app Android de Lurveta RACING (Capacitor sirve el juego desde este origen)
         'https://localhost',
         'capacitor://localhost',

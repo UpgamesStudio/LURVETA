@@ -70,6 +70,9 @@ app.put('/admin/users/ajustar-saldo/:id', verificarAdmin, [param('id').isMongoId
         if (!antes) return res.status(await Usuario.exists({ _id: req.params.id }) ? 409 : 404).json({ success: false, error: "Usuario no encontrado o con un retiro pendiente: resuelve el retiro antes de ajustar el saldo" });
         const user = { usuario: antes.usuario, saldo: parseFloat(saldo) };
         logger.warn(`ADMIN @${req.admin?.usuario || '?'}: saldo de @${user.usuario} ajustado de $${antes.saldo || 0} a $${user.saldo} (${String(motivo || 'Sin motivo').replace(/[\r\n]/g, '').slice(0, 200)})`);
+        // Queda en la auditoría del panel con el valor anterior (el registro de la petición solo guardaba el nuevo)
+        require('../modulos/shield/auditoria').registrar({ admin: req.admin?.usuario || '', rol: req.admin?.rol || '', accion: 'saldo ajustado', objetivo: '@' + user.usuario,
+            detalle: `US$${antes.saldo || 0} → US$${user.saldo} · ${String(motivo || 'Sin motivo').slice(0, 200)}`, ip: req.ip || '' });
         res.json({ success: true, usuario: user.usuario, nuevoSaldo: user.saldo });
     } catch (error) {
         res.status(500).json({ success: false, error: "Error al ajustar saldo" });
@@ -161,6 +164,8 @@ app.put('/admin/users/:id/reset-saldo', verificarAdmin, [param('id').isMongoId()
         const user = await Usuario.findOneAndUpdate({ _id: req.params.id, solicitudPagoPendiente: { $ne: true } }, { $set: { saldo: 0 } }).select('usuario saldo').lean();
         if (!user) return res.status(await Usuario.exists({ _id: req.params.id }) ? 409 : 404).json({ success: false, error: "Usuario no encontrado o con un retiro pendiente: resuelve el retiro antes de reiniciar el saldo" });
         logger.warn(`ADMIN @${req.admin?.usuario || '?'}: saldo de @${user.usuario} reiniciado a 0 (tenía $${user.saldo || 0})`);
+        require('../modulos/shield/auditoria').registrar({ admin: req.admin?.usuario || '', rol: req.admin?.rol || '', accion: 'saldo reiniciado', objetivo: '@' + user.usuario,
+            detalle: `US$${user.saldo || 0} → US$0`, ip: req.ip || '' });
         res.json({ success: true, usuario: user.usuario });
     } catch (error) {
         res.status(500).json({ success: false, error: "Error al resetear saldo" });
