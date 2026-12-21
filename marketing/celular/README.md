@@ -1,16 +1,18 @@
 # Video SaaS · el celular 3D
 
-Un teléfono 3D que gira y muestra el **diseño v3 real** de Lurveta, función por función, al estilo de los videos de
-celulares de exhibición. Horizontal **1920×1080 a 60 fps**, 38,5 s, con música y efectos. Sin locución: el mensaje va en texto.
+Un teléfono 3D que muestra el **diseño v3 real** de Lurveta, función por función, con ritmo de cine: tomas lentas, fundidos a negro
+y formato panorámico. Horizontal **1920×1080 a 60 fps**, 42 s, **sin sonido** (a propósito).
+
+El teléfono solo se mueve dos veces, y distinto cada vez: **gira** una vez al encenderse y **se recuesta** en Planes. Todo lo demás
+es cámara (travelling, plano detalle, acercamiento) y cambios de pantalla dentro del propio teléfono.
 
 ## Cómo grabarlo
 
 ```bash
 cd marketing/celular
 node capturar.js                    # (opcional) vuelve a capturar la app en producción → capturas/
-node render.js                      # graba lurveta-celular.mp4 en paralelo (≈ 6 min con 4 núcleos) y mezcla el audio
+node render.js                      # graba lurveta-celular.mp4 en paralelo (≈ 7 min con 4 núcleos)
 PREVIEW="6.5,13,34" node render.js  # PNG de instantes concretos en previas/
-SOLO_AUDIO=1 node render.js         # rehace solo el sonido (necesita el .sin-audio.mp4)
 ```
 
 Vista previa en Chrome, sirviendo la raíz del repo: `marketing/celular/video.html?play` o `?t=20.6`.
@@ -19,25 +21,24 @@ Necesita Playwright (Chromium) y ffmpeg. El `.mp4` no se sube al repositorio.
 ## Archivos
 
 - `video.html` — el film. `render(t)` dibuja cada fotograma de forma exacta. Three.js (el de `games/monoplaza/lib`, con bloom) para el
-  teléfono, su reflejo en el suelo y el ambiente; DOM para la tipografía. El guion está arriba, en `ESCENAS`: una línea por función
-  (captura, lado, textos, desplazamiento). Cambiar un texto o el orden es editar esa tabla.
+  teléfono, su reflejo en el suelo y el ambiente; DOM para la tipografía. Arriba están `TOMAS` (tiempos y textos) y `PANTALLAS`
+  (qué captura se ve y cuándo); la cámara de cada toma está en `render`.
 - `capturar.js` — capturas reales de https://lurveta.com (390×844 a 3×). Solo lee: nada que no sea GET llega al servidor.
-- `render.js` — grabación cuadro a cuadro en paralelo y codificación H.264. El sonido lo pone el mezclador de `../saas/audio.js`
-  (*If You Open Up*, Infraction, sin copyright; la caída de la música coincide con el encendido de la pantalla, 4,72 s).
+- `render.js` — grabación cuadro a cuadro en paralelo y codificación H.264.
 - `capturas/`, `fuentes/` — las pantallas y las tipografías del diseño (Instrument Serif, Inter Tight; OFL).
 
 ## Hoja de tiempos
 
-| Tiempo | Mensaje | Pantalla |
+| Tiempo | Mensaje | Toma |
 |---|---|---|
-| 0:00 | Todo lo que se crea… | El teléfono a oscuras, de espaldas, con la marca en el lomo |
-| 0:04.7 | Todo lo que se crea, **vive aquí.** | Gira y se enciende: Inicio |
-| 0:09.6 | Descubre algo nuevo. | Explorar, desplazándose por el catálogo |
-| 0:14.8 | Descarga gratis. | La publicación de LURVETA RACING |
-| 0:19.4 | Una IA que te entiende. | La pregunta a Nexa |
-| 0:23.8 | Su propia economía. | Planes y Lurs |
-| 0:28.8 | Publica y gana. | Perfil |
-| 0:32.6 | Todo lo que se crea, vive aquí. · Crear mi cuenta gratis · lurveta.com | Cinco teléfonos en abanico |
+| 0:00 | Todo lo que se crea… | El teléfono a oscuras, de espaldas; **gira una vez** y se enciende en Inicio |
+| 0:05 | Todo lo que se crea, **vive aquí.** | Inicio; la cámara se acerca despacio |
+| 0:09.6 | Descubre algo nuevo. | La pantalla funde a Explorar y el catálogo se desplaza; travelling lateral |
+| 0:15 | Descarga gratis. | Corte. Plano detalle de LURVETA RACING; la cámara baja por el teléfono |
+| 0:20 | Una IA que te entiende. | Corte. La cámara se acerca a la barra mientras aparece la pregunta a Nexa |
+| 0:25 | Su propia economía. | Corte. Planes y Lurs; el teléfono **se recuesta** y la cámara sube |
+| 0:30.4 | Publica y gana. | La pantalla funde a Perfil, aún recostado |
+| 0:35 | Todo lo que se crea, vive aquí. · Crear mi cuenta gratis · lurveta.com | Corte. Cinco teléfonos quietos que se encienden del centro hacia fuera |
 
 ## Decisiones que conviene saber
 
