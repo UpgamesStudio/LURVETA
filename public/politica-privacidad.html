@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0A0B0F">
-<title>Política de Privacidad v4.7 | Lurveta</title>
+<title>Política de Privacidad v4.8 | Lurveta</title>
 <meta name="description" content="Cómo Lurveta recopila, usa y protege tus datos según la Ley 1581 de 2012 de Colombia. Sin publicidad ni redes de anuncios. Incluye Nexa.">
 <link rel="icon" type="image/png" sizes="96x96" href="./icons/icon-96.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
       Esta política se rige por la ley colombiana: Ley Estatutaria 1581 de 2012 y su reglamentación (Decreto 1074 de 2015, que compila el
       Decreto 1377 de 2013). Si vives en otro país, también respetamos los derechos que te dé tu ley local (por ejemplo, el GDPR en la Unión Europea).</p>
     <div class="lg-meta">
-      <span>Versión 4.7</span><span>Vigente desde diciembre de 2026</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
+      <span>Versión 4.8</span><span>Vigente desde diciembre de 2026</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
     </div>
   </section>
 
@@ -48,7 +48,11 @@
     fraude. Si usas Nexa, guardamos un registro mínimo de tus preguntas (30 días) para mejorarla. Si pagas con tarjeta, <strong>los datos de la tarjeta los procesan
     Mercado Pago o PayPal, no nosotros</strong>: solo guardamos qué compraste y el estado del pago. Nada más, y nunca lo vendemos.</div></div>
 
-  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.7:</strong> <strong>Lurveta Live se retiró</strong>: ya no recogemos datos de transmisiones
+  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.8 (21 de diciembre de 2026):</strong> <strong>Lurveta ahora solo aloja archivos</strong>:
+    las publicaciones ya no tienen enlaces externos de descarga y las que los usaban se retiraron de la plataforma. Cada cuenta tiene <strong>2 GB de espacio gratis</strong>
+    para subir archivos: se guardan en <a href="#terceros">Cloudflare R2</a> con su nombre, tamaño, tipo y el resultado del antivirus ClamAV, y se descargan con enlaces temporales firmados
+    (<a href="#archivos-business">sección 2.5</a>).</div></div>
+  <div class="lg-note"><span class="ic">📄</span><div><strong>Cambios de la v4.7:</strong> <strong>Lurveta Live se retiró</strong>: ya no recogemos datos de transmisiones
     y los que quedaban de los directos se eliminan; los regalos se conservan como transacciones (<a href="#retencion">conservación</a>). Para cambiar tu contraseña o tu correo
     te enviamos un código a tu correo actual: guardamos solo su huella cifrada durante 15 minutos.</div></div>
   <div class="lg-note"><span class="ic">📄</span><div><strong>Cambios de la v4.6:</strong> los UpCoins ahora se llaman <strong>Lurs</strong> (solo cambia el nombre).
@@ -92,7 +96,7 @@
     <div class="lg-scroll"><table class="lg-table">
       <tr><td>Responsable</td><td>LURVETA</td></tr>
       <tr><td>País</td><td>República de Colombia</td></tr>
-      <tr><td>Plataforma</td><td>Lurveta — biblioteca digital de metadatos indexados por la comunidad (software protegido por derecho de autor)</td></tr>
+      <tr><td>Plataforma</td><td>Lurveta — biblioteca digital de publicaciones y archivos aportados por la comunidad (software protegido por derecho de autor)</td></tr>
       <tr><td>Email de privacidad</td><td><a href="mailto:upgames.games.up@gmail.com">upgames.games.up@gmail.com</a></td></tr>
     </table></div>
   </section>
@@ -163,7 +167,7 @@
       <li><strong>Visible en buscadores:</strong> las publicaciones aprobadas y los perfiles públicos (usuario, avatar, biografía y aportes) se pueden
         ver sin cuenta y aparecer en Google y otros buscadores. Tu email, saldo, pagos, mensajes privados y datos de cuenta <strong>nunca</strong> son públicos.
         Si borras una publicación o tu cuenta, deja de mostrarse en Lurveta y los buscadores la retiran en su siguiente visita.</li>
-      <li>Título, descripción, enlace externo, imágenes, categoría, campos extra y estadísticas (descargas, likes, reportes).</li>
+      <li>Título, descripción, imágenes, categoría, campos extra, el archivo alojado y estadísticas (descargas, likes, reportes).</li>
       <li>Comentarios y favoritos asociados a tu usuario.</li>
       <li><strong>Estadísticas por publicación:</strong> contamos vistas, descargas, apoyos y ganancias por día para mostrárselas al creador.
         Las vistas y las descargas son solo estadística: <strong>no generan pagos</strong>. Una vista se
@@ -172,10 +176,12 @@
       <li><strong>Referidos:</strong> si te registras con un enlace de invitación, guardamos quién te invitó y el estado del regalo; quien te invitó ve tu
         nombre de usuario en su lista de invitados. El código de invitación se guarda en tu navegador hasta 30 días.</li>
     </ul>
-    <div class="lg-note w" id="archivos-business"><span class="ic">⚠️</span><div><strong>Archivos de la biblioteca.</strong> En las publicaciones con enlace externo Lurveta solo indexa
-      metadatos; los archivos residen en servicios de terceros. Los videos se alojan en Cloudinary. Los archivos que sube un espacio de <strong>Lurveta Business</strong>
-      se guardan en Cloudflare R2 (privado) con su nombre, tamaño, tipo, el espacio y quién lo subió, y los analiza el antivirus ClamAV en el servidor de Lurveta;
-      se guarda el resultado del análisis y, si se rechaza, el motivo. Se borran cuando el espacio los elimina, cuando se rechazan o se retiran, o cuando se cierra el espacio.</div></div>
+    <div class="lg-note w" id="archivos-business"><span class="ic">⚠️</span><div><strong>Archivos de la biblioteca.</strong> Las publicaciones descargables solo usan archivos alojados en Lurveta:
+      no se aceptan enlaces externos de descarga. Cada cuenta tiene un espacio gratis de 2 GB (más con Premium, Avanzado o un plan de almacenamiento). Los archivos que subes
+      se guardan en Cloudflare R2 (privado) con su nombre, tamaño, tipo, el espacio y quién lo subió, y los analiza el antivirus ClamAV en el servidor de Lurveta: el contenido
+      del archivo no se envía a ningún servicio de análisis externo. Se guarda el resultado del análisis y, si se rechaza, el motivo. La descarga se entrega con un enlace temporal
+      firmado que caduca a los pocos minutos. Los videos se alojan en Cloudinary. Si eliminas el archivo o la publicación, el archivo se borra del almacenamiento; también se borra
+      cuando se rechaza o se retira, o cuando se cierra la cuenta o el espacio.</div></div>
 
     <h3 id="blogs-datos">2.6 Lurveta Blogs</h3>
     <p><strong>Si creas un blog</strong>, tratamos:</p>
@@ -287,8 +293,8 @@
       <div class="lg-tile"><b>▶️ YouTube</b>Los videos de YouTube incrustados en una publicación o en un blog se cargan desde YouTube, que puede usar sus propias cookies.</div>
       <div class="lg-tile"><b>🎵 Spotify · 🔤 Google Fonts</b>Solo en los blogs: la música que el creador inserta se carga desde Spotify y las tipografías del tema desde Google Fonts; ven la IP del visitante.</div>
       <div class="lg-tile"><b>🗄️ MongoDB Atlas</b>Base de datos principal, cifrada en reposo.</div>
-      <div class="lg-tile"><b>🚂 Railway</b>Hosting del backend, de Nexa y del antivirus ClamAV que analiza los archivos de Lurveta Business.</div>
-      <div class="lg-tile"><b>☁️ Cloudflare R2</b>Almacenamiento privado de los archivos que suben los espacios de Lurveta Business.</div>
+      <div class="lg-tile"><b>🚂 Railway</b>Hosting del backend, de Nexa y del antivirus ClamAV que analiza los archivos que se suben a Lurveta.</div>
+      <div class="lg-tile"><b>☁️ Cloudflare R2</b>Almacenamiento privado de los archivos que suben las cuentas a Lurveta.</div>
       <div class="lg-tile"><b>🖼️ Cloudinary</b>Avatares, imágenes y videos (URLs públicas).</div>
       <div class="lg-tile"><b>🧊 Hugging Face</b>Solo si usas la IA de fotos a 3D de Lurveta Studio: recibe las fotos que eliges para generar el modelo.</div>
       <div class="lg-tile"><b>🤖 Groq · Anthropic</b>Texto de consultas a la IA, sin identificación personal. Groq también revisa textos y portadas para la moderación automática.</div>
@@ -370,7 +376,7 @@
       <li>Límites de peticiones por ruta, cabeceras de seguridad (helmet) y anti-bots.</li>
       <li>Datos de cobro (PayPal, Mercado Pago) cifrados; acceso al panel de administración por roles, con doble factor y registro de auditoría de cada acción.</li>
       <li>El perfil público solo muestra lo que tú decides publicar (usuario, foto, portada, biografía, redes); no se publica tu correo ni tu última conexión.</li>
-      <li>Los enlaces de descarga no se exponen en los listados públicos: solo los entrega el servidor al pulsar «Descargar».</li>
+      <li>Los archivos se guardan en almacenamiento privado y no se exponen en los listados públicos: al pulsar «Descargar», el servidor entrega un enlace temporal firmado que caduca a los pocos minutos.</li>
       <li>Ante una brecha que afecte datos personales, avisaremos a los afectados en un máximo de 72 horas y lo informaremos a la Superintendencia de Industria y Comercio conforme a la Ley 1581 de 2012.</li>
       <li>Para reportar un problema de seguridad: <a href="mailto:upgames.games.up@gmail.com">upgames.games.up@gmail.com</a> (asunto «Seguridad»).</li>
     </ul>
@@ -410,13 +416,13 @@
     <h2><span class="n">12</span>Cambios y contacto</h2>
     <ul>
       <li>Los cambios sustanciales se notificarán por email y con un aviso en la plataforma con al menos 15 días de antelación.</li>
-      <li>La versión y fecha de vigencia se actualizan en cada revisión (actualmente v4.1).</li>
+      <li>La versión y fecha de vigencia se actualizan en cada revisión (actualmente v4.8).</li>
       <li>Responsable de protección de datos: LURVETA — <a href="mailto:upgames.games.up@gmail.com">upgames.games.up@gmail.com</a> — respuesta en 5–10 días hábiles.</li>
     </ul>
   </section>
 
   <footer class="lg-foot">
-    © 2026 Lurveta · Política de Privacidad v4.1 · Vigente desde noviembre de 2026<br><br>
+    © 2026 Lurveta · Política de Privacidad v4.8 · Vigente desde diciembre de 2026<br><br>
     <a href="./terminos_condiciones.html">Términos</a>·<a href="./politica-privacidad.html">Privacidad</a>·<a href="/">Volver a Lurveta</a>
   </footer>
 </main>

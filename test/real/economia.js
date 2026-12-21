@@ -57,7 +57,7 @@ const hoy = () => new Date().toISOString().slice(0, 10);
         const hash = await bcrypt.hash('x', 4);
         const mkU = (u, extra = {}) => db.collection('usuarios').insertOne({ usuario: u, email: `${u}@t.test`, password: hash, emailVerificado: true, listaSeguidores: [], seguidos: [], saldo: 0, createdAt: new Date(), ...extra });
         await Promise.all(['autor', 'duenoblog', 'tramposo'].map(u => mkU(u)));
-        const mkJ = (title, usuario) => db.collection('juegos').insertOne({ title, usuario, status: 'aprobado', category: 'Mod', image: 'https://res.cloudinary.com/x/image/upload/a.jpg', link: 'https://descarga-secreta.test/archivo.apk', description: 'Un mod de prueba', descargasEfectivas: 0, createdAt: new Date() }).then(r => r.insertedId.toString());
+        const mkJ = (title, usuario) => db.collection('juegos').insertOne({ title, usuario, status: 'aprobado', category: 'Mod', image: 'https://res.cloudinary.com/x/image/upload/a.jpg', link: 'https://descarga-secreta.test/archivo.apk', extraData: { nexusProject: true }, description: 'Un mod de prueba', descargasEfectivas: 0, createdAt: new Date() }).then(r => r.insertedId.toString());
         J1 = await mkJ('Mod uno', 'autor'); J2 = await mkJ('Mod dos', 'autor');
         const J3 = await mkJ('Mod del dueño del blog', 'duenoblog'); ids.J3 = J3;
         ids.pendiente = await mkJ('Sin aprobar', 'autor'); await db.collection('juegos').updateOne({ title: 'Sin aprobar' }, { $set: { status: 'pendiente' } });

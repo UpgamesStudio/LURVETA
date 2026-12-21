@@ -218,7 +218,7 @@
       asignar,
       k.escribe('archivos.eliminar') && ['cuarentena', 'aprobado', 'rechazado'].includes(a.estado) && h('div', { class: 'lvp-acc' },
         k.accion('Eliminar', async () => { await k.pedir(k.W(`/archivos/${a.id}`), { method: 'DELETE' }); await recargar(); },
-          { clase: 'lvp-btn lvp-chico lvp-peligro', confirmar: `¿Eliminar «${a.nombre}»?${a.vigente ? ' Su publicación volverá a usar el enlace externo.' : ''} No se puede deshacer.` })));
+          { clase: 'lvp-btn lvp-chico lvp-peligro', confirmar: `¿Eliminar «${a.nombre}»?${a.vigente ? ' Su publicación dejará de poder descargarse hasta que subas otro archivo.' : ''} No se puede deshacer.` })));
   }
 
   // Aviso previo (decisión del propietario): el antivirus rechaza lo cifrado o con contraseña porque no puede analizarlo
@@ -234,7 +234,7 @@
     const revisar = () => {
       const f = entrada.files[0]; nota.classList.remove('lvp-arc-mal'); boton.disabled = false;
       if (!f) return void (nota.textContent = '');
-      const mal = !f.size ? 'El archivo está vacío.' : f.size > alm.maxArchivoBytes ? `Pesa ${tamano(f.size)} y el máximo por archivo es ${tamano(alm.maxArchivoBytes)}. Puedes publicarlo con un enlace externo.`
+      const mal = !f.size ? 'El archivo está vacío.' : f.size > alm.maxArchivoBytes ? `Pesa ${tamano(f.size)} y el máximo por archivo es ${tamano(alm.maxArchivoBytes)}. Divídelo en partes (Parte 1, Parte 2…) y súbelas por separado.`
         : f.size > libre ? `Pesa ${tamano(f.size)} y te quedan ${tamano(Math.max(0, libre))}. Elimina archivos que no uses o revisa tu plan.` : '';
       nota.textContent = mal || `${tamano(f.size)}. Se sube por partes; puedes pausar y continuar.${COMPRIMIDO.test(f.name) ? ' Si este archivo tiene contraseña, se rechazará: súbelo sin contraseña.' : ''}`;
       nota.classList.toggle('lvp-arc-mal', !!mal); boton.disabled = !!mal;
@@ -280,7 +280,7 @@
       k.tarjeta('Archivos', filtros,
         !lista ? k.cargando('Cargando…')
           : lista.length ? h('ul', { class: 'lvp-items', id: 'lvp-lista-archivos' }, lista.map(fila))
-          : h('p', { class: 'lvp-tenue' }, filtro ? 'No hay archivos en ese estado.' : 'Aún no hay archivos alojados. Tus publicaciones siguen funcionando con su enlace externo.'),
+          : h('p', { class: 'lvp-tenue' }, filtro ? 'No hay archivos en ese estado.' : 'Aún no hay archivos alojados. Sube uno desde aquí o desde Publicar.'),
         mas || null));
   }
 

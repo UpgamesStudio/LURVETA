@@ -188,7 +188,7 @@ async function escenarios(db, media) {
     const documentacion = await guardar(d, dev, 'entrada', 'Una guía para empezar con el proyecto', [texto('La documentación comienza con una descripción de los pasos y de cómo recuperar tu trabajo.')]);
     await fs.writeFile(path.join(media, 'proyecto-local.txt'), 'Lurveta · archivo de descarga local para el proyecto de práctica.\n');
     const archivo = `${origen}/__demo/proyecto-local.txt`;
-    const { insertedId: juego } = await db.collection('juegos').insertOne({ title: 'Proyecto de práctica local', usuario: d.usuario, status: 'aprobado', category: 'Game', link: archivo, createdAt: new Date() });
+    const { insertedId: juego } = await db.collection('juegos').insertOne({ title: 'Proyecto de práctica local', usuario: d.usuario, status: 'aprobado', category: 'Game', link: archivo, extraData: { nexusProject: true }, createdAt: new Date() });   // solo alojamiento: un enlace guardado solo se entrega en proyectos de Nexa
     const integrado = await guardar(d, dev, 'entrada', 'Probando el proyecto de práctica', [texto('Puedes consultar la documentación o probar este proyecto separado.'), { tipo: 'juego', id: String(juego) }, { tipo: 'descarga', id: String(juego) }]);
     const descarga = await ok(new URL(integrado.url).pathname);
     assert.ok(descarga.includes(`/descargas/${juego}"`) && !/puente\.html/.test(descarga));

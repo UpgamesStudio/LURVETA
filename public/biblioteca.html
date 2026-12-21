@@ -476,14 +476,13 @@
 
         <!-- ③ Agrega el enlace -->
         <section class="pfw-paso" data-paso="3">
-          <h3 class="pfw-q">Agrega el enlace</h3>
-          <p class="pfw-sub">Donde está el archivo: alójalo en Lurveta o enlázalo desde otro servidor.</p>
-          <div class="v3-aloj" role="radiogroup" aria-label="Dónde está el archivo">
-            <button type="button" role="radio" aria-checked="false" data-aloj="lurveta"><b>Alojar en Lurveta</b><small>Descarga directa, analizada con antivirus · usa tu espacio</small></button>
-            <button type="button" role="radio" aria-checked="true" data-aloj="externo"><b>Enlace externo</b><small>MediaFire, MEGA, Drive, Dropbox o GitHub</small></button>
+          <h3 class="pfw-q">Sube el archivo</h3>
+          <p class="pfw-sub">Lurveta aloja el archivo y el antivirus lo analiza antes de que alguien lo pueda descargar.</p>
+          <div class="v3-aloj" role="radiogroup" aria-label="Dónde está el archivo" hidden>
+            <button type="button" role="radio" aria-checked="true" data-aloj="lurveta"><b>Alojar en Lurveta</b><small>Descarga directa, analizada con antivirus · usa tu espacio</small></button>
           </div>
-          <div class="v3-aloj-lurveta" id="v3-aloj-lurveta" hidden>
-            <p>El archivo se sube a tu espacio de Lurveta. El antivirus lo analiza y, si no detecta nada, «Descargar» lo entrega desde Lurveta. Ningún antivirus garantiza que un archivo sea seguro.</p>
+          <div class="v3-aloj-lurveta" id="v3-aloj-lurveta">
+            <p>El archivo se sube a tu espacio de Lurveta (2 GB gratis en cada cuenta). El antivirus lo analiza y, si no detecta nada, «Descargar» lo entrega desde Lurveta. Ningún antivirus garantiza que un archivo sea seguro.</p>
             <input type="file" id="pf-arc-input" hidden>
             <button type="button" class="v3-subir" id="pf-arc-elegir"><ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>Elegir archivo</button>
             <div class="pf-arc" id="pf-arc" hidden>
@@ -493,7 +492,7 @@
             </div>
             <small id="pf-arc-nota">Usa la cuota de tu espacio. Si es un comprimido, súbelo sin contraseña: el antivirus rechaza lo que no puede abrir.</small>
           </div>
-          <div class="pf-form-group" id="pf-link-grupo">
+          <div class="pf-form-group" id="pf-link-grupo" hidden>
             <label class="pf-label" for="pf-addLink">Enlace de descarga</label>
             <input type="url" id="pf-addLink" class="pf-input pfw-grande" placeholder="https://www.mediafire.com/file/…" oninput="pfUpdatePreview()">
             <small class="pfp-ayuda">MediaFire, MEGA, Google Drive, Dropbox, GitHub… (sin acortadores).</small>
@@ -1347,11 +1346,11 @@
           <ion-icon name="game-controller"></ion-icon><span><b id="pf-edit-detectado-n"></b><small>Lo usamos para clasificar tu publicación y que la encuentren mejor.</small></span>
         </div>
       </div>
-      <div class="pf-form-group">
+      <div class="pf-form-group" id="pf-edit-link-grupo" hidden>
         <label class="pf-label" for="pf-edit-link">Enlace de descarga
           <span class="pf-info-icon" onclick="pfToggleTooltip('pf-tooltip-link-edit')">?</span>
         </label>
-        <input type="url" id="pf-edit-link" class="pf-input" required
+        <input type="url" id="pf-edit-link" class="pf-input"
                oninput="pfValidateEditLink()">
         <small style="color:var(--txt3);font-size:.7rem" id="pf-edit-link-hint"></small>
         <small class="pfp-ayuda">Si cambias el enlace, la publicación vuelve a "En revisión" hasta comprobarlo.</small>
@@ -1511,11 +1510,10 @@
 
 <div class="pf-tooltip" id="pf-tooltip-link">
   <button class="pf-tooltip-close" onclick="pfCloseTooltip('pf-tooltip-link')">✕</button>
-  <h4><ion-icon name="information-circle"></ion-icon> Requisitos del Enlace</h4>
-  <p class="pf-ok">✅ Solo se admiten enlaces de descarga DIRECTA</p>
-  <p style="color:var(--txt);font-weight:600;margin-top:10px">Plataformas permitidas:</p>
-  <ul><li>MediaFire, MEGA, Google Drive</li><li>OneDrive, Dropbox, GitHub</li><li>GoFile, PixelDrain, Krakenfiles</li><li>ClaroDrive (go.clarodrive.com), Flaticon (cdn-icons-png.flaticon.com)</li><li>Descargas oficiales de Lurveta (api.lurveta.com)</li></ul>
-  <p class="pf-warn" style="margin-top:10px">❌ NO se permiten acortadores (bit.ly, etc.)</p>
+  <h4><ion-icon name="information-circle"></ion-icon> Archivos en Lurveta</h4>
+  <p class="pf-ok">✅ Lurveta solo acepta archivos alojados en Lurveta</p>
+  <ul><li>El antivirus analiza cada archivo antes de que se pueda descargar</li><li>Los comprimidos con contraseña se rechazan: súbelos sin contraseña</li><li>Cada cuenta tiene 2 GB gratis; Premium y los planes amplían el espacio</li></ul>
+  <p class="pf-warn" style="margin-top:10px">❌ Ya no se aceptan enlaces externos (MediaFire, MEGA, Drive…)</p>
 </div>
 
 <div class="pf-tooltip" id="pf-tooltip-image">
@@ -1537,11 +1535,10 @@
 
 <div class="pf-tooltip" id="pf-tooltip-link-edit">
   <button class="pf-tooltip-close" onclick="pfCloseTooltip('pf-tooltip-link-edit')">✕</button>
-  <h4><ion-icon name="information-circle"></ion-icon> Requisitos del Enlace</h4>
-  <p class="pf-ok">✅ Solo se admiten enlaces de descarga DIRECTA</p>
-  <p style="color:var(--txt);font-weight:600;margin-top:10px">Plataformas permitidas:</p>
-  <ul><li>MediaFire, MEGA, Google Drive</li><li>OneDrive, Dropbox, GitHub</li><li>GoFile, PixelDrain, Krakenfiles</li><li>ClaroDrive (go.clarodrive.com), Flaticon (cdn-icons-png.flaticon.com)</li><li>Descargas oficiales de Lurveta (api.lurveta.com)</li></ul>
-  <p class="pf-warn" style="margin-top:10px">❌ NO se permiten acortadores (bit.ly, etc.)</p>
+  <h4><ion-icon name="information-circle"></ion-icon> Archivos en Lurveta</h4>
+  <p class="pf-ok">✅ Lurveta solo acepta archivos alojados en Lurveta</p>
+  <ul><li>El antivirus analiza cada archivo antes de que se pueda descargar</li><li>Los comprimidos con contraseña se rechazan: súbelos sin contraseña</li><li>Cada cuenta tiene 2 GB gratis; Premium y los planes amplían el espacio</li></ul>
+  <p class="pf-warn" style="margin-top:10px">❌ Ya no se aceptan enlaces externos (MediaFire, MEGA, Drive…)</p>
 </div>
 
 <div class="pf-tooltip" id="pf-tooltip-image-edit">
@@ -1703,9 +1700,9 @@
     <div class="ugl-cuerpo" tabindex="0" role="region" aria-label="Resumen de los Términos y la Política de privacidad">
       <ol class="ugl-secs">
         <li><h3><span>01</span>Qué es Lurveta</h3>
-          <p>Un catálogo comunitario: indexa los <b>metadatos</b> que publican los usuarios (título, descripción, portada y enlace). Los archivos con enlace externo están en servidores de terceros; Lurveta no los aloja, no los descarga ni revisa previamente esos enlaces. Los espacios de Lurveta Business pueden alojar archivos en Lurveta: un antivirus los analiza antes de descargarse, aunque ningún antivirus garantiza que un archivo sea seguro. También ofrece videos, red social, lives, blogs y herramientas propias. Puedes mirar, buscar y descargar sin cuenta; para publicar, comentar, comprar o usar Nexa necesitas una. Debes ser <b>mayor de 18 años</b>.</p></li>
+          <p>Un catálogo comunitario donde <b>cada descarga es un archivo alojado en Lurveta</b>: no se aceptan enlaces externos de descarga. Cada cuenta tiene 2 GB gratis para subir archivos, y un antivirus los analiza antes de que se puedan descargar, aunque ningún antivirus garantiza que un archivo sea seguro. Los archivos con contraseña se rechazan porque el antivirus no puede abrirlos. También ofrece videos, red social, blogs y herramientas propias. Puedes mirar, buscar y descargar sin cuenta; para publicar, comentar, comprar o usar Nexa necesitas una. Debes ser <b>mayor de 18 años</b>.</p></li>
         <li><h3><span>02</span>Tu responsabilidad y la de los creadores</h3>
-          <p><b>Cada creador es el único responsable de lo que publica</b>: declara que tiene los derechos y que el enlace lleva a lo que describe, con título, descripción y portada fieles. Quien crea un blog es su editor único. Lurveta actúa como intermediario y no garantiza la legalidad, seguridad ni funcionamiento de los enlaces externos: abrirlos o descargar corre por tu cuenta.</p></li>
+          <p><b>Cada creador es el único responsable de lo que publica</b>: declara que tiene los derechos sobre lo que sube y que el archivo es lo que describe, con título, descripción y portada fieles. Quien crea un blog es su editor único. Lurveta actúa como intermediario: aparte del antivirus y la moderación, no revisa los archivos ni garantiza su legalidad, seguridad ni funcionamiento, y descargarlos corre por tu cuenta.</p></li>
         <li><h3><span>03</span>Derechos de autor, contenido prohibido y moderación</h3>
           <p>No se permiten juegos comerciales completos sin autorización, copias de juegos de consola (ISOs, BIOS), cracks ni malware, ni acoso, odio, spam o suplantación. <b>Tolerancia cero</b> con el contenido sexual de menores, con animales, el abuso o el gore real: se bloquea, se denuncia y se entregan los datos de la cuenta a las autoridades. Nexa y la comunidad moderan; aplica el sistema de 3 strikes. Los titulares pueden pedir el retiro de su obra.</p></li>
         <li><h3><span>04</span>Monetización, pagos y retiros</h3>
@@ -1877,11 +1874,11 @@
 <script src="upgames-ux.js?v=20261217b"></script>
 <script src="./upgames-blog-imagen.js"></script>
 <script src="/public/lurveta-r2.js?v=6"></script>
-<script src="script.js?v=be7cc23858"></script>
+<script src="script.js?v=888545b88c"></script>
 <script src="upgames-publicar.js?v=20261220a"></script>
 <script src="upgames-extras.js?v=20261220e"></script>
 <script src="/public/lurveta-business.js?v=10" defer></script>
-<script src="/public/lurveta-publicar-archivo.js?v=1" defer></script>
+<script src="/public/lurveta-publicar-archivo.js?v=2" defer></script>
 <script src="upgames-social.js?v=20261220a"></script>
 <script src="upgames-guia.js?v=20261221a"></script>
 <script src="upgames-nexus-plus.js?v=20261218p"></script>
@@ -2252,6 +2249,6 @@ if (_pfLoadProfileOrig) {
 <script src="/public/lurveta-liquid.js?v=3" defer></script>
 <script src="/public/lurveta-nav.js?v=13" defer></script>
 <script src="/public/lurveta-economia.js?v=9" defer></script>
-<script src="/public/lurveta-v3app.js?v=35" defer></script>
+<script src="/public/lurveta-v3app.js?v=36" defer></script>
 </body>
 </html>

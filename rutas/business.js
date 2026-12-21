@@ -35,6 +35,8 @@ const E = require('../modulos/businessEquipos');
 const P = require('../modulos/businessPlanes');
 const StatsItems = require('../modulos/statsItems');
 const Archivos = require('../modulos/archivos');
+const AutoP = require('../modulos/autopruebaAlmacenamiento');
+const mongoose = require('mongoose');
 
 const MODOS = ['personal', 'business'];
 const VERSION_ONBOARDING = 1;
@@ -122,6 +124,13 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
         if (modo === 'business') await B.asegurarWorkspace(u, B.limpiarNombre(req.body.nombre), actividad, info);
         try { await fijarModo(u, modo, rev); }   // solo el subdocumento de experiencia
         catch (e) { await B.deshacerAsegurar(info).catch(() => {}); throw e; }
+        ok(res, await releer(u));
+    }));
+
+    // Alojamiento para publicar (Lurveta solo acepta archivos alojados): asegura el espacio propio con su cuota base sin
+    // cambiar la experiencia (Personal sigue siendo Personal). Idempotente; un espacio desactivado se reactiva.
+    app.post('/business/me/almacenamiento', ...base, ruta('almacenamiento', async (req, res, u) => {
+        await B.asegurarWorkspace(u, '', '');
         ok(res, await releer(u));
     }));
 
@@ -360,6 +369,9 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
             logger.info(`[archivos] ${a._id} rechazado o retirado por @${quien(req)}`);
             ok(res, { archivo: Archivos.vista(a, { admin: true }) });
         }));
+        // Autoprueba real de la subida (R2 + CORS + antivirus + descarga): último resultado y ejecutar ahora
+        app.get('/admin/business/archivos/autoprueba', verificarAdmin, adm('archivos-autoprueba', async (req, res) => ok(res, { autoprueba: await AutoP.ultimo(mongoose) })));
+        app.post('/admin/business/archivos/autoprueba', verificarAdmin, adm('archivos-autoprueba-correr', async (req, res) => ok(res, { autoprueba: await AutoP.correr({ mongoose, logger }) })));
         app.patch('/admin/business/planes/:plan', verificarAdmin, adm('editar-plan', async (req, res) => ok(res, { plan: P.vistaPlan(await P.editarPlan(req.params.plan, req.body || {}, quien(req)), { admin: true }) })));
     }
 
@@ -380,6 +392,13 @@ function registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger
                 : `[archivos] antivirus conectado (${v}) pero SIN la configuración de Lurveta: deja pasar ZIP con contraseña. Nada se publica hasta desplegar infra/clamav.`))
                 .catch(e => logger.warn(`[archivos] antivirus sin conexión (${e.code || e.message}): lo subido espera en cuarentena y se reintenta.`));
         }
+    }
+    // Autoprueba de la subida en el almacenamiento real: al arrancar y cada 6 h (Lurveta solo acepta archivos alojados,
+    // así que una subida rota se ve aquí antes que por un creador). Usa un archivo propio de unos KB que se borra al terminar.
+    if (require('../modulos/almacenamiento').config().configurado && process.env.NODE_ENV !== 'test') {
+        const probar = () => AutoP.correr({ mongoose, logger }).catch(e => logger.warn(`[archivos] autoprueba: ${e.message}`));
+        setTimeout(probar, 45e3).unref();
+        setInterval(probar, 6 * 3600e3).unref();
     }
     // Ciclo de vida: eliminaciones interrumpidas, huérfanos, contadores, invitaciones vencidas y vencimientos de plan
     const rec = async () => {

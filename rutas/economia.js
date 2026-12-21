@@ -36,12 +36,13 @@ async function contarApertura(req, juego) {
 /** Destino de la descarga de una publicación aprobada → { url, dominio, contada, alojado? } | null. Los videos no se descargan (su enlace ES el video). */
 async function abrirDescarga(req, juegoId) {
     if (typeof juegoId !== 'string' || !/^[a-f0-9]{24}$/i.test(juegoId)) return null;   // nunca un objeto del cuerpo en la consulta
-    const juego = await Juego.findById(juegoId).select('link status title image usuario category').lean();
+    const juego = await Juego.findById(juegoId).select('link status title image usuario category extraData.nexusProject').lean();
     if (!juego || juego.status !== 'aprobado' || juego.category === 'Video') return null;
-    // Archivo alojado en Lurveta (R2): URL firmada de minutos, emitida en cada petición. Si el almacenamiento falla o
-    // no hay archivo vigente, la publicación sigue con su enlace externo: R2 caído no bloquea las descargas.
+    // Solo alojamiento: la descarga sale del archivo alojado en Lurveta (R2, analizado por el antivirus), con URL firmada
+    // de minutos emitida en cada petición. Un enlace externo ya no se entrega nunca. La única otra salida son los
+    // proyectos que Nexa publica, que también viven en Lurveta (/u/…).
     const alojado = Archivos ? await Archivos.descargaDe(juego).catch(e => { logger.warn(`[descargas] almacenamiento: ${e.code || e.name}`); return null; }) : null;
-    const d = alojado ? { url: alojado.url, dominio: 'Lurveta', alojado: true } : Descargas.destino(juego.link);
+    const d = alojado ? { url: alojado.url, dominio: 'Lurveta', alojado: true } : (juego.extraData?.nexusProject ? Descargas.destino(juego.link) : null);
     // Si la métrica falla, la descarga gratuita autorizada no se bloquea
     if (d) d.contada = await contarApertura(req, juego).catch(e => { logger.warn(`[descargas] métrica: ${e.message}`); return false; });
     return d;

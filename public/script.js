@@ -1566,7 +1566,7 @@ function fichaV6(item, isVideoItem, sheet, caja, r, dls, nfx) {
     isVideoItem ? ['Video', 'gratis'] : ['Gratis', 'sin tarjeta'],
   ];
   st.innerHTML = celdas.map(([b, s]) => `<div><b>${escH(String(b))}</b><span>${s}</span></div>`).join('');
-  document.getElementById('v6-nota').textContent = isVideoItem ? '' : `Enlace externo${item.linkDominio ? ' · ' + item.linkDominio : ''}: se abre en una pestaña nueva, en un sitio ajeno a Lurveta.`;
+  document.getElementById('v6-nota').textContent = isVideoItem ? '' : 'Archivo alojado en Lurveta y analizado con antivirus. Ningún antivirus garantiza que un archivo sea seguro.';
   const img = item.image || '', amb = document.getElementById('v6-amb');
   amb.style.backgroundImage = img && !/\.(mp4|webm|mov)(\?|$)/i.test(img) ? `url("${typeof cldOpt === 'function' ? cldOpt(img, 'c_limit,w_480,q_auto,f_auto') : img}")` : 'none';
 }
@@ -3119,7 +3119,7 @@ function pfFormPublicacion() {
 }
 async function pfRevisarConNexus(conIA) {
   const d = pfFormPublicacion(), out = document.getElementById('pf-nexus-res'), btn = document.getElementById('pf-nexus-btn');
-  if (!d.title || !(d.link || d.archivoId)) { if (conIA) toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise'); return null; }
+  if (!d.title || !(d.link || d.archivoId)) { if (conIA) toast('✦ Escribe al menos el título y sube el archivo para que Nexa lo revise'); return null; }
   const token = LS.get('token'); if (!token) return null;
   if (conIA && out) {
     out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tu publicación…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
@@ -3176,7 +3176,7 @@ async function pfSubirJuego() {
   const bad = PF_BANNED.find(k => new RegExp('\\b'+k+'\\b','i').test(titulo.toLowerCase()));
   if(bad) return toast(`🚫 Palabra prohibida: "${bad}"`);
   if(!archivoId) { const vLink = pfAnalizarLink(link); if(vLink.ok === false) return toast(vLink.msg); }
-  if(!titulo || !(link || archivoId)) return toast('⚠️ Completa Título y Enlace.');
+  if(!titulo || !(link || archivoId)) return toast('⚠️ Completa el título y sube el archivo.');
   if(!imagen) return toast('⚠️ La portada es obligatoria. Agrega al menos una imagen o video.');
   // Validar que sea URL válida de imagen o video (acepta URLs sin extensión como Google Drive, Imgur, etc.)
   function esMediaValida(url) {
@@ -3677,7 +3677,7 @@ function pfFormEdicion() {
 }
 async function pfRevisarEdicionConNexus() {
   const d = pfFormEdicion(), out = document.getElementById('pf-edit-nexus-res'), btn = document.getElementById('pf-edit-nexus-btn');
-  if (!d.title || !(d.link || pfEditItem?.link === 'lurveta:alojado')) return toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise');
+  if (!d.title || !(d.link || pfEditItem?.link === 'lurveta:alojado')) return toast('✦ Escribe al menos el título y sube el archivo para que Nexa lo revise');
   const token = LS.get('token'); if (!token) return;
   out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tus cambios…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
   if (btn) btn.disabled = true;
@@ -3758,7 +3758,8 @@ async function pfSaveEdit() {
   PF_EX_TODAS.forEach(k => { upd.extraData[k] = ex[k] || ''; });
   Object.assign(upd, window.UGUX?.leerGuia('pfe') || {});
   if(!upd.image) { toast('⚠️ La portada es obligatoria.'); return; }
-  const alojadoEd = pfEditItem?.link === 'lurveta:alojado' && !upd.link;
+  // Solo alojamiento: fuera de los videos el enlace no se edita (el archivo se cambia en Archivos)
+  const alojadoEd = pfEditItem?.category !== 'Video' || (pfEditItem?.link === 'lurveta:alojado' && !upd.link);
   if (alojadoEd) delete upd.link;   // sigue con su archivo alojado
   else {
     const vl = pfAnalizarLink(upd.link);
@@ -4917,7 +4918,7 @@ document.addEventListener('keydown', e => {
 //     (y cierra la sesión si la hay).
 (function ugAceptacionLegal() {
   // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
-  const TERMINOS_VERSION = 'T9.1-P4.7';
+  const TERMINOS_VERSION = 'T9.2-P4.8';
   const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
   const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
   const LANDING = '/';
