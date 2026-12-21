@@ -192,7 +192,7 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     await espera(500);
     C.prueba('pasa a la respuesta de Nexa', await pantalla(p) === 'nexa');
     await espera(1200);
-    const n = await p.evaluate(() => ({ frase: document.querySelector('#v3app main p')?.textContent, filtros: [...document.querySelectorAll('#v3app [data-a="filtro"]')].map(x => x.textContent), mejor: /MEJOR OPCIÓN/.test(document.querySelector('#v3app main').textContent), tarjetas: document.querySelectorAll('#v3app main [data-a="abrir"]').length }));
+    const n = await p.evaluate(() => ({ frase: document.querySelector('#v3app main h2')?.textContent, filtros: [...document.querySelectorAll('#v3app [data-a="filtro"]')].map(x => x.textContent), mejor: /MEJOR OPCIÓN/.test(document.querySelector('#v3app main').textContent), tarjetas: document.querySelectorAll('#v3app main [data-a="abrir"]').length }));
     C.prueba('respuesta de Nexa, filtros sugeridos, MEJOR OPCIÓN y tarjetas reales', visto.chat === 1 && /Encontré tres juegos/.test(n.frase || '') && n.filtros.length >= 2 && n.mejor && n.tarjetas === 3, JSON.stringify(n));
     if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-nexa.png') });
     await p.locator('#v3app [data-a="filtro"]', { hasText: 'Mejor valorados' }).click(); await espera(400);
