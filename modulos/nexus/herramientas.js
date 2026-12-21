@@ -26,7 +26,13 @@ const PAGINAS = ['academy', 'chats', 'business', 'herramientas', 'publicar', 'aj
 // www.… y dominio.tld/ruta que no sean de lurveta.com. `marca` marca el hueco en los datos que lee el modelo.
 const DE_LURVETA = h => /^(?:[a-z0-9-]+\.)*lurveta\.com$/i.test(String(h || ''));
 function sinEnlaces(t, marca = '') {
-    return String(t == null ? '' : t)
+    // Se repite hasta que no cambie nada: quitar un enlace no puede dejar otro armado con los trozos de alrededor
+    let a = String(t == null ? '' : t), b;
+    for (let i = 0; i < 4 && a !== (b = sinEnlacesUnaVez(a, marca)); i++) a = b;
+    return a;
+}
+function sinEnlacesUnaVez(t, marca) {
+    return t
         .replace(/\[([^\]\n]{1,200})\]\(\s*([^)\s]+)\s*\)/g, (m, txt, u) => { try { return DE_LURVETA(new URL(/^https?:/i.test(u) ? u : 'https://' + u).hostname) ? m : txt; } catch (_) { return txt; } })
         .replace(/\b(?:https?:\/\/|www\.)[^\s<>()\[\]"'«»]+/gi, u => { try { return DE_LURVETA(new URL(/^www\./i.test(u) ? 'https://' + u : u).hostname) ? u : marca; } catch (_) { return marca; } })
         .replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|nz|gg|me|co|xyz|ru|app|dev|to|link|site|info|biz|ly|gl|cc|tk|ml|ga|cf|online|store|shop|top|click|lol|fun|page|cloud|download)\/[^\s<>()\[\]"'«»]*/gi, u => DE_LURVETA(u.split('/')[0]) ? u : marca)

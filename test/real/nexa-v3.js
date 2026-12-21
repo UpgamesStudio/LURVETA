@@ -93,7 +93,7 @@ const ESPERADO = {
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS' };
       const json = (body, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: cors });
       if (U.hostname === 'res.cloudinary.com') { const n = +(ruta.match(/p(\d)\.jpg/) || [0, 1])[1]; const col = ['#3a2a5c', '#5c2a2a', '#2a4a5c', '#2a5c3a', '#5c4a2a'][n % 5]; return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="700"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b0a0c"/></linearGradient></defs><rect width="520" height="700" fill="url(#g)"/><circle cx="360" cy="220" r="120" fill="rgba(255,255,255,.08)"/></svg>` }); }
-      if (api === null) return propio || U.hostname.endsWith('fonts.googleapis.com') || U.hostname.endsWith('fonts.gstatic.com') || U.hostname === 'unpkg.com' ? r.continue() : r.abort();
+      if (api === null) return propio || ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(U.hostname) || U.hostname === 'unpkg.com' ? r.continue() : r.abort();
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       if (ruta === '/items') return json(ITEMS);
       if (ruta === '/nexus/chat') return setTimeout(() => json(c.r[1], c.r[0]), 600);
