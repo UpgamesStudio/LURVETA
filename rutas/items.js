@@ -519,7 +519,7 @@ app.delete("/items/:id", async (req, res) => {
         if (adminToken) {
             return verificarAdmin(req, res, async () => {
                 await Juego.findByIdAndDelete(req.params.id);
-                await Archivos.alEliminarPublicacion(req.params.id).catch(e => logger.warn(`[archivos] al eliminar ${req.params.id}: ${e.code || e.message}`));
+                await Archivos.alEliminarPublicacion(item._id).catch(e => logger.warn(`[archivos] al eliminar ${item._id}: ${e.code || e.name}`));
                 logger.info(`ADMIN @${req.admin.usuario} eliminó publicación: ${item.title}`);
                 res.json({ success: true, ok: true });
             });
@@ -528,7 +528,7 @@ app.delete("/items/:id", async (req, res) => {
                 try {
                     if (item.usuario !== req.usuario) return res.status(403).json({ success: false, error: "No tienes permiso para eliminar esta publicación" });
                     await Juego.findByIdAndDelete(req.params.id);
-                    await Archivos.alEliminarPublicacion(req.params.id).catch(e => logger.warn(`[archivos] al eliminar ${req.params.id}: ${e.code || e.message}`));
+                    await Archivos.alEliminarPublicacion(item._id).catch(e => logger.warn(`[archivos] al eliminar ${item._id}: ${e.code || e.name}`));
                     logger.info(`Usuario @${req.usuario} eliminó su publicación: ${item.title}`);
                     res.json({ success: true, ok: true });
                 } catch (error) {

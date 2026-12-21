@@ -18,6 +18,7 @@ const crypto = require('crypto');
 const PV = require('./panelVivo');
 
 const VERSIONES = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const limpioLog = v => String(v ?? '').replace(/[^\w-]/g, '').slice(0, 40);   // nada del cliente llega crudo al log
 const TOPE_MIN = 120;
 let ventana = { t: 0, n: 0 };
 
@@ -77,7 +78,7 @@ function registrar(app, { mongoose, logger = console, Archivos = null, AutoP = n
                     const datos = await fn(params.arguments && typeof params.arguments === 'object' ? params.arguments : {});
                     return responder(id, { content: [{ type: 'text', text: JSON.stringify(datos, null, 1) }], structuredContent: Array.isArray(datos) ? { lista: datos } : datos, isError: false });
                 } catch (e) {
-                    logger.warn(`[mcp] ${params.name}: ${e.message}`);
+                    logger.warn(`[mcp] ${limpioLog(params.name)}: ${String(e.message).replace(/[\r\n]+/g, ' ').slice(0, 200)}`);
                     return responder(id, { content: [{ type: 'text', text: 'No se pudo leer ese dato ahora. Inténtalo de nuevo en unos segundos.' }], isError: true });
                 }
             }
@@ -102,7 +103,7 @@ function registrar(app, { mongoose, logger = console, Archivos = null, AutoP = n
                 return r.length ? res.json(r) : res.status(202).end();
             }
             const r = await atender(cuerpo);
-            if (r?.result?.content) logger.info(`[mcp] ${cuerpo.params?.name}`);
+            if (r?.result?.content) logger.info(`[mcp] ${limpioLog(cuerpo.params?.name)}`);
             return r ? res.json(r) : res.status(202).end();
         } catch (e) {
             logger.warn(`[mcp] ${e.message}`);
