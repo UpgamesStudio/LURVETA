@@ -123,6 +123,39 @@ async function test(name, fn) {
         } finally { M.updateMany = orig; }
     });
 
+    console.log('respuesta en vivo (streaming)');
+    const { parcial } = require('../modulos/nexus/cerebro');
+    await test('el texto parcial no muestra razonamiento, palabras a medias ni enlaces externos', () => {
+        assert.strictEqual(parcial('<think>pienso en voz alta'), '');
+        assert.strictEqual(parcial('<think>x</think>Hola, esto es Lurv'), 'Hola, esto es');
+        assert.strictEqual(parcial('Bájalo de https://mega.n'), 'Bájalo de');
+        assert.strictEqual(parcial('Bájalo de https://mega.nz/x ahora'), 'Bájalo de');
+    });
+    await test('leerStream arma el texto, las herramientas y el uso del proveedor', async () => {
+        const sse = ['data: {"choices":[{"delta":{"content":"Hola"}}]}\n\n', 'data: {"choices":[{"delta":{"content":" mundo"}}]}\n', '\ndata: {"choices":[{"delta":{}}],"x_groq":{"usage":{"prompt_tokens":12,"completion_tokens":3,"total_tokens":15}}}\n\ndata: [DONE]\n\n'];
+        const vistos = [];
+        const j = await llm.leerStream({ body: (async function* () { for (const t of sse) yield Buffer.from(t); })() }, t => vistos.push(t));
+        assert.strictEqual(j.choices[0].message.content, 'Hola mundo'); assert.deepStrictEqual(vistos, ['Hola', 'Hola mundo']); assert.strictEqual(j.usage.total_tokens, 15);
+        const h = await llm.leerStream({ body: (async function* () { yield Buffer.from('data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"c1","function":{"name":"buscar_contenido","arguments":"{\\"consulta\\":"}}]}}]}\n\ndata: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\\"mods\\"}"}}]}}]}\n\n'); })() }, () => { throw new Error('no debe mostrar texto'); });
+        assert.deepStrictEqual(JSON.parse(h.choices[0].message.tool_calls[0].function.arguments), { consulta: 'mods' }); assert.strictEqual(h.choices[0].message.tool_calls[0].function.name, 'buscar_contenido');
+    });
+    await test('completar() en vivo con un proveedor que responde por streaming', async () => {
+        const http = require('http');
+        const srv = http.createServer((req, res) => { let b = ''; req.on('data', c => b += c); req.on('end', () => {
+            const body = JSON.parse(b); assert.strictEqual(body.stream, true);
+            res.writeHead(200, { 'content-type': 'text/event-stream' });
+            res.write('data: {"choices":[{"delta":{"content":"Uno "}}]}\n\n'); setTimeout(() => { res.write('data: {"choices":[{"delta":{"content":"dos tres"}}],"usage":{"prompt_tokens":20,"completion_tokens":4,"total_tokens":24}}\n\ndata: [DONE]\n\n'); res.end(); }, 30);
+        }); });
+        await new Promise(r => srv.listen(0, '127.0.0.1', r));
+        const k = process.env.GROQ_API_KEY, u = process.env.GROQ_API_URL;
+        process.env.GROQ_API_KEY = 'gsk_prueba'; process.env.GROQ_API_URL = `http://127.0.0.1:${srv.address().port}`;
+        try {
+            const vistos = [];
+            const r = await llm.completar({ mensajes: [{ role: 'user', content: 'hola' }], modelos: ['m-prueba'], alTexto: t => vistos.push(t), timeout: 5000 });
+            assert.strictEqual(r.mensaje.content, 'Uno dos tres'); assert.deepStrictEqual(r.uso, { entrada: 20, salida: 4 }); assert.ok(vistos.length >= 2, vistos.join('|'));
+        } finally { srv.close(); if (k) process.env.GROQ_API_KEY = k; else delete process.env.GROQ_API_KEY; if (u) process.env.GROQ_API_URL = u; else delete process.env.GROQ_API_URL; }
+    });
+
     console.log('límite de uso');
     await test('bloquea al pasar del límite por minuto', () => {
         const lim = limitador(2, 10);
