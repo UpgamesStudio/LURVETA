@@ -1,0 +1,117 @@
+[
+ {
+  "pregunta": "¿Cómo publico una aplicación?",
+  "texto": "Para publicar una app:\n\n- Ve a **Perfil → Publicar**.  \n- Completa: título, categoría **Apps**, portada y enlace de descarga (mediafire.com o mega.nz).  \n- El enlace debe ser a un **.zip** o **.rar**; no uses acortadores ni enlaces directos a .exe/.msi.  \n- La publicación pasa por revisión del equipo antes de aparecer en el inicio.  \n\n¡Listo! 🚀",
+  "items": [],
+  "acciones": [],
+  "herramientas": [
+   "reglas_upgames"
+  ],
+  "fuente": "Nexa · openai/gpt-oss-20b"
+ },
+ {
+  "pregunta": "¿Qué es Shield Cloud?",
+  "texto": "**Shield Cloud** es un proyecto FUTURO de seguridad para aplicaciones.  \n- Todavía no está disponible, no se puede contratar y no tiene precios ni planes.  \n- En el panel Business aparece como «Próximamente»; cuando existan planes se mostrarán en Planes y facturación antes de cualquier cobro.",
+  "items": [],
+  "acciones": [],
+  "herramientas": [
+   "reglas_upgames"
+  ],
+  "fuente": "Nexa · openai/gpt-oss-20b"
+ },
+ {
+  "pregunta": "Recomiéndame mods",
+  "texto": "**Mods recomendados**  \n- **Resident Evil Revelations 2 Mod** – mejora gráfica y compatibilidad con emuladores.  \n- **DMC4 (EL DEUDAS)** – mod de acción para Devil May Cry 4.  \n- **Red Dead Redemption 60fps Mod** – aumenta rendimiento en móviles.  \n- **Deadpool Mod FPS** – optimiza los fps en el juego completo de Dead Pool.  \n- **Pack de Mods para Project Zomboid** – conjunto de mejoras para el juego.  \n\n¡Descárgalos desde la tarjeta y disfruta!",
+  "items": [
+   {
+    "id": "6991280a3d9f57fc5761c32f",
+    "titulo": "Resident evil revelations 2 mod",
+    "categoria": "Mod",
+    "autor": "keroxenee",
+    "descargas": 6,
+    "likes": 1,
+    "imagen": "https://res.cloudinary.com/dd4w2plxn/image/upload/v1793115112/header_p9atjy.jpg",
+    "resumen": "Este mod es compatible con emuladores de winlator, gamehub y mobox. Contraseña: crazy4rabbit",
+    "tags": [],
+    "partes": null,
+    "fecha": "2026-02-15"
+   },
+   {
+    "id": "6990e969b6c8236b537e385c",
+    "titulo": "DMC4 (EL DEUDAS)",
+    "categoria": "Mod",
+    "autor": "kale_ab",
+    "descargas": 6,
+    "likes": 0,
+    "imagen": "https://res.cloudinary.com/dd4w2plxn/image/upload/v1793116227/images_ssnoss.jpg",
+    "resumen": "Devil May Cry 4 (2008) es un frenético juego de acción hack and slash donde controlas a Nero, un joven con un brazo demoníaco (Devil Bringer), y al icónico Dan…",
+    "tags": [],
+    "partes": null,
+    "fecha": "2026-02-14"
+   },
+   {
+    "id": "69911a423d9f57fc5761c1a1",
+    "titulo": "Red dead redemption mod 60fps",
+    "categoria": "Mod",
+    "autor": "keroxenee",
+    "descargas": 6,
+    "likes": 0,
+    "imagen": "https://res.cloudinary.com/dd4w2plxn/image/upload/v1793115110/9842eec3b6622968cd5857cd30cf26cd39925e69_ps4xsl.jpg",
+    "resumen": "Este mod desbloquea el máximo rendimiento en celulares que lo soportan, no es compatible con la versión de PC ni con la versión de Netflix",
+    "tags": [],
+    "partes": null,
+    "fecha": "2026-02-15"
+   },
+   {
+    "id": "69b58338ca65b827f9c86e1e",
+    "titulo": "Deadpool mod fps",
+    "categoria": "Mod",
+    "autor": "keroxenee",
+    "descargas": 5,
+    "likes": 0,
+    "imagen": "https://res.cloudinary.com/dd4w2plxn/image/upload/v1793115097/deadpool-file-512091e4.jpeg_lolydx.webp",
+    "resumen": "Este es un mod que aumenta los fps en el juego completo de Dead pool para winlator",
+    "tags": [],
+    "partes": null,
+    "fecha": "2026-03-14"
+   },
+   {
+    "id": "698fa0c20570f431e283ae6b",
+    "titulo": "Mods para project Zomboid",
+    "categoria": "Mod",
+    "autor": "keroxenee",
+    "descargas": 5,
+    "likes": 0,
+    "imagen": "https://res.cloudinary.com/dd4w2plxn/image/upload/v1793115086/431F957EE8895047990D8C046A8D821CC9E96643_apuwve.jpg",
+    "resumen": "Este es un pack de mods para project Zomboid",
+    "tags": [],
+    "partes": null,
+    "fecha": "2026-02-13"
+   }
+  ],
+  "acciones": [],
+  "herramientas": [
+   "buscar_contenido",
+   "mostrar_contenido"
+  ],
+  "fuente": "Nexa · openai/gpt-oss-20b"
+ },
+ {
+  "pregunta": "Quiero aprender Python",
+  "texto": "¡Genial! Tienes un curso disponible:\n\n- **Python Professional: de cero a desarrollador avanzado**  \n  - Nivel: inicial  \n  - 60 h, 10 sesiones (3 gratuitas)  \n  - Precio: 650 Lurs (o incluido con Premium 30 días/1 año)\n\nPuedes abrirlo en Academy con el botón **Ir a Python Professional**. 🚀",
+  "items": [],
+  "acciones": [
+   {
+    "tipo": "ir_a",
+    "valor": "academy",
+    "curso": "python-professional",
+    "etiqueta": "Ir a Python Professional"
+   }
+  ],
+  "herramientas": [
+   "academy_cursos",
+   "proponer_accion"
+  ],
+  "fuente": "Nexa · openai/gpt-oss-20b"
+ }
+]
