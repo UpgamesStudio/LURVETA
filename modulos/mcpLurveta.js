@@ -18,7 +18,6 @@ const crypto = require('crypto');
 const PV = require('./panelVivo');
 
 const VERSIONES = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const limpioLog = v => String(v ?? '').replace(/[^\w-]/g, '').slice(0, 40);   // nada del cliente llega crudo al log
 const TOPE_MIN = 120;
 let ventana = { t: 0, n: 0 };
 
@@ -56,6 +55,10 @@ function registrar(app, { mongoose, logger = console, Archivos = null, AutoP = n
         lurveta_salud: async () => ({ version: String(env.UPGAMES_COMMIT || '').slice(0, 12) || null, encendidoSegundos: Math.round(process.uptime()), base: ['desconectada', 'conectada', 'conectando', 'desconectando'][mongoose.connection.readyState] || 'desconocido', memoriaMb: Math.round(process.memoryUsage().rss / 1048576), fecha: new Date() }),
     };
 
+    const NOMBRES = Object.keys(ejecutores);
+    // Al registro solo llega un nombre de nuestra propia lista, nunca texto del cliente.
+    const nombreConocido = n => NOMBRES.find(k => k === n) || 'otra';
+
     const responder = (id, result) => ({ jsonrpc: '2.0', id, result });
     const fallo = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
@@ -72,13 +75,13 @@ function registrar(app, { mongoose, logger = console, Archivos = null, AutoP = n
             case 'ping': return responder(id, {});
             case 'tools/list': return responder(id, { tools: HERRAMIENTAS });
             case 'tools/call': {
-                const fn = ejecutores[params.name];
+                const fn = Object.hasOwn(ejecutores, params.name) ? ejecutores[params.name] : null;
                 if (!fn) return fallo(id, -32602, `Herramienta desconocida: ${String(params.name).slice(0, 60)}`);
                 try {
                     const datos = await fn(params.arguments && typeof params.arguments === 'object' ? params.arguments : {});
                     return responder(id, { content: [{ type: 'text', text: JSON.stringify(datos, null, 1) }], structuredContent: Array.isArray(datos) ? { lista: datos } : datos, isError: false });
                 } catch (e) {
-                    logger.warn(`[mcp] ${limpioLog(params.name)}: ${String(e.message).replace(/[\r\n]+/g, ' ').slice(0, 200)}`);
+                    logger.warn(`[mcp] fallo al leer ${nombreConocido(params.name)} (${e?.name || 'Error'})`);
                     return responder(id, { content: [{ type: 'text', text: 'No se pudo leer ese dato ahora. Inténtalo de nuevo en unos segundos.' }], isError: true });
                 }
             }
@@ -103,10 +106,10 @@ function registrar(app, { mongoose, logger = console, Archivos = null, AutoP = n
                 return r.length ? res.json(r) : res.status(202).end();
             }
             const r = await atender(cuerpo);
-            if (r?.result?.content) logger.info(`[mcp] ${limpioLog(cuerpo.params?.name)}`);
+            if (r?.result?.content) logger.info(`[mcp] ${nombreConocido(cuerpo.params?.name)}`);
             return r ? res.json(r) : res.status(202).end();
         } catch (e) {
-            logger.warn(`[mcp] ${e.message}`);
+            logger.warn(`[mcp] error interno (${e?.name || 'Error'})`);
             return res.status(500).json(fallo(cuerpo?.id, -32603, 'Error interno'));
         }
     };
