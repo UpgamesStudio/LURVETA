@@ -143,9 +143,11 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     await p.locator('#v3app [data-a="cat"][data-k="todo"]').click(); await espera(400);
     if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-explorar.png') });
     await p.locator('#v3-catalogo [data-a="abrir"]').first().scrollIntoViewIfNeeded();
+    // La tarjeta vive ~0,7 s: se anota si aparece en cualquier momento (con el CI cargado, mirar a los 250 ms fallaba a veces)
+    await p.evaluate(() => { window.__ghost = false; const mo = new MutationObserver(() => { if (document.querySelector('#v3app .v3-ghost')) { window.__ghost = true; mo.disconnect(); } }); mo.observe(document.getElementById('v3app'), { childList: true, subtree: true }); });
     await p.locator('#v3-catalogo [data-a="abrir"]').first().tap();
-    await espera(250);
-    C.prueba('la tarjeta crece hasta la portada (transición del diseño)', await p.evaluate(() => !!document.querySelector('#v3app .v3-ghost')));
+    await p.waitForFunction(() => window.__ghost, null, { timeout: 2000 }).catch(() => {});
+    C.prueba('la tarjeta crece hasta la portada (transición del diseño)', await p.evaluate(() => window.__ghost));
     await espera(1300);
     const d = await p.evaluate(() => ({ s: document.documentElement.dataset.v3, h1: document.querySelector('#v3app h1')?.textContent, url: location.search, arriba: document.querySelector('#v3app main.v3-scr').scrollTop,
       filas: [...document.querySelectorAll('#v3app nav[aria-label="Más de esta publicación"] button')].map(x => x.querySelector('span span')?.textContent), dl: document.querySelector('#v3app [data-a="descargar"]')?.textContent.trim() }));
