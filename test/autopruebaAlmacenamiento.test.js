@@ -4,7 +4,7 @@ const assert = require('assert');
 const A = require('../modulos/almacenamiento');
 const P = require('../modulos/autopruebaAlmacenamiento');
 
-const env = { R2_ACCOUNT_ID: 'a', R2_ACCESS_KEY_ID: 'k', R2_SECRET_ACCESS_KEY: 's', R2_ENDPOINT: 'https://r2.prueba/', R2_BUCKET_PRODUCTION: 'p', R2_BUCKET_QUARANTINE: 'q', R2_BUCKET_STAGING: 'st',
+const env = { R2_ACCOUNT_ID: 'a', R2_ACCESS_KEY_ID: 'k', R2_SECRET_ACCESS_KEY: 's', R2_ENDPOINT: 'https://r2.prueba/', R2_BUCKET_PRODUCTION: 'b-prod', R2_BUCKET_QUARANTINE: 'b-cuar', R2_BUCKET_STAGING: 'b-staging',
     STORAGE_UPLOAD_ENABLED: '1', STORAGE_DOWNLOAD_ENABLED: '1', STORAGE_GLOBAL_LIMIT_BYTES: '1000000000', STORAGE_SCAN_ENABLED: '1', STORAGE_SCAN_PROVIDER: 'clamav', CLAMAV_HOST: 'clamav.local' };
 const leer = async s => { const t = []; for await (const d of s) t.push(Buffer.from(d)); return Buffer.concat(t).toString(); };
 const av = (detecta = true) => ({ config: { activo: true }, version: async () => 'ClamAV prueba',
