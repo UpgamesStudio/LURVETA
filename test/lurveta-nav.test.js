@@ -25,7 +25,7 @@ assert.ok(bundle.includes('[data-tab="economia"]'),'paquete CSS al día');
 const temprano=h.indexOf('document.body.dataset.tab = tab'),cabecera=h.indexOf('id="app-header"');
 assert.ok(temprano>0&&temprano<cabecera,'la pestaña inicial se fija antes de pintar la cabecera');
 const acc=h.match(/<div class="pf-accesos[\s\S]*?<\/div>/)[0];
-assert.deepEqual([...acc.matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]),['Favoritos','Economía'],'perfil: Favoritos y Economía (+ Servicios desde lurveta-nav.js)');
+assert.deepEqual([...acc.matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]),['Favoritos','Planes'],'perfil: Favoritos y Planes (+ Servicios desde lurveta-nav.js)');
 assert.ok(navSource.includes("quick.append(button('Servicios','grid-outline',openHub))")&&!/quick\.append\([^)]*Premium/.test(navSource));
 // Service worker: lo precacheado con ?v= coincide con lo que enlazan las páginas
 const sw=fs.readFileSync('service-worker.js','utf8'),paginas=['index.html','login.html','public/biblioteca.html','public/chats.html'].map(p=>fs.readFileSync(p,'utf8')).join('');

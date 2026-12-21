@@ -37,7 +37,8 @@ const ESTILOS_AVISO = new Set(['info', 'exito', 'alerta', 'peligro']);
 
 /** Texto plano de una línea: sin etiquetas, sin saltos, recortado. */
 function linea(v, max) {
-    return String(v ?? '').replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+    // [^<>]: cada «<» termina su búsqueda en el siguiente «<» (con [^>] un texto con muchos «<» era cuadrático)
+    return String(v ?? '').slice(0, max > 0 ? max * 8 + 200 : undefined).replace(/<[^<>]*>/g, '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
 /** Texto de varios párrafos: conserva los saltos de línea, quita caracteres de control. */
