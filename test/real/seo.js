@@ -119,10 +119,10 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
         return { url: location.pathname, h1: h?.innerText.replace(/\s+/g, ' ').trim(), h1Visible: !!hr && hr.width > 100 && hr.height > 10 && hr.top < innerHeight,
           lib: !!document.getElementById('main-view'), sobra: document.documentElement.scrollWidth - innerWidth,
           ctas: [...document.querySelectorAll('a[href="login.html?registro=1"]')].filter(a => a.getBoundingClientRect().width > 0).length,
-          tira: document.querySelectorAll('#lp-tira a[href]').length, faq: document.querySelectorAll('#preguntas details').length };
+          tira: document.querySelectorAll('#lp-tira a[href]').length, tiraOculta: document.querySelector('.v3l-tira-sec')?.hidden === true, faq: document.querySelectorAll('#preguntas details').length };
       });
       C.prueba(`${n}: portada independiente en / con H1 visible al cargar`, r.url === '/' && r.h1Visible && r.h1 === 'Todo lo que se crea, vive aquí.' && !r.lib, JSON.stringify(r));
-      C.prueba(`${n}: llamadas a crear cuenta, proyectos reales y preguntas (sin API también)`, r.ctas >= 2 && r.tira >= 6 && r.faq >= 4, JSON.stringify(r));
+      C.prueba(`${n}: llamadas a crear cuenta y preguntas; sin API, la tira de proyectos queda oculta y sin publicaciones viejas`, r.ctas >= 2 && r.tira === 0 && r.tiraOculta && r.faq >= 4, JSON.stringify(r));
       const explorar = p.locator('#ug-explorar-biblioteca');
       await explorar.focus();
       await Promise.all([p.waitForURL('**/public/biblioteca.html', { waitUntil: 'domcontentloaded' }), p.keyboard.press('Enter')]);
@@ -130,6 +130,21 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
       const malos = err.filter(e => e !== 'undefined');   // rechazo sin motivo sin API: conocido, también antes de la migración (ver navegacion.js)
       C.prueba(`${n}: sin desborde horizontal ni errores`, r.sobra <= 1 && !malos.length, `${r.sobra}px ${malos.join(' | ')}`);
       if (CAPT) await p.screenshot({ path: path.join(CAPT, `portada-${n}.png`), fullPage: n === 'móvil' });
+      await ctx.close();
+    }
+    // La tira «Ya se descubren en Lurveta» solo aparece con 4 proyectos con portada o más, y un catálogo pequeño no es un error
+    for (const [n, cant] of [['catálogo de 6', 6], ['catálogo de 2', 2]]) {
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const avisos = [];
+      await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app/, r => r.abort());
+      await ctx.route(/api\.lurveta\.com/, r => { const u = new URL(r.request().url());
+        if (u.pathname === '/errores/cliente') { avisos.push(r.request().postData() || ''); return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } }); }
+        if (u.pathname === '/items') return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify(Array.from({ length: cant }, (_, i) => ({ _id: String(i + 1).padStart(24, 'a'), title: `Proyecto ${i + 1}`, category: 'Mod', image: `https://res.cloudinary.com/demo/image/upload/p${i}.jpg`, descargasEfectivas: 10 - i }))) });
+        return r.abort(); });
+      const p = await ctx.newPage(); await p.goto(web.url + '/', { waitUntil: 'load' }); await espera(1500);
+      const t = await p.evaluate(() => ({ oculta: document.querySelector('.v3l-tira-sec')?.hidden === true, n: document.querySelectorAll('#lp-tira a[href]').length }));
+      if (cant >= 4) C.prueba(`${n}: la tira aparece con sus proyectos`, !t.oculta && t.n === cant, JSON.stringify(t));
+      else C.prueba(`${n}: la tira sigue oculta y no manda un aviso de error`, t.oculta && t.n === 0 && !avisos.some(x => /tira de proyectos/.test(x)), JSON.stringify({ t, avisos }));
       await ctx.close();
     }
     const nav = async (ruta, prep) => { const ctx = await b.newContext({ serviceWorkers: 'block' }); await ctx.route(/fonts\.|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
