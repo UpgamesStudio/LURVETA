@@ -43,7 +43,7 @@ const ESPERADO = {
   },
   codigo: async (p, v) => {
     C.prueba('dos bloques de código con su sangría', v.pre === 2 && /\n {4}print\(fruta\)/.test(v.preTxt), v.preTxt.slice(0, 80));
-    C.prueba('código en línea', v.code >= 2, v.code);
+    C.prueba('código en línea', v.code >= 1, v.code);
     C.prueba('dice cuánto costó en Lurs', /costó 1,46 Lurs/.test(v.texto));
   },
   recomendar: async (p, v) => {

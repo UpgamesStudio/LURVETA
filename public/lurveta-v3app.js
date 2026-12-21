@@ -285,7 +285,7 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
       cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
 <div class="v3-rise" style="margin-top:18px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <span style="${SERIF};font-size:28px;line-height:1">${E[0]}</span>
-<span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.error)}</span>
+<span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</span>
 <button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button>
 </div>`;
     } else {
