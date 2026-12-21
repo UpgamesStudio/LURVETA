@@ -74,6 +74,9 @@ const DEFINICIONES = [
     { type: 'function', function: { name: 'recomendar_para_mi', description: 'Recomendaciones personalizadas según los gustos del usuario (favoritos, creadores que sigue, lo que mira).', parameters: { type: 'object', properties: { categoria: { type: 'string', enum: CATEGORIAS }, limite: { type: 'integer', minimum: 1, maximum: 10 } } } } },
     { type: 'function', function: { name: 'mi_cuenta', description: 'Saldo, descargas, verificación, si puede retirar y qué le falta, seguidores y estado de sus publicaciones. Solo para el usuario que pregunta.', parameters: { type: 'object', properties: {} } } },
     { type: 'function', function: { name: 'mis_publicaciones', description: 'Lista las publicaciones del usuario con su estado (aprobada, pendiente, rechazada y motivo), descargas y likes.', parameters: { type: 'object', properties: { estado: { type: 'string', enum: ['todas', 'aprobado', 'pendiente', 'rechazado'] } } } } },
+    { type: 'function', function: { name: 'mi_almacenamiento', description: 'Espacio de archivos de quien pregunta: usado, límite y últimos archivos con su estado y motivo de rechazo.', parameters: { type: 'object', properties: {} } } },
+    { type: 'function', function: { name: 'buscar_blogs', description: 'Busca entradas públicas de los Blogs de Lurveta por tema.', parameters: { type: 'object', properties: { consulta: { type: 'string' }, limite: { type: 'integer', minimum: 1, maximum: 8 } }, required: ['consulta'] } } },
+    { type: 'function', function: { name: 'buscar_creadores', description: 'Busca creadores por nombre de usuario (parcial).', parameters: { type: 'object', properties: { consulta: { type: 'string' } }, required: ['consulta'] } } },
     { type: 'function', function: { name: 'perfil_creador', description: 'Perfil público de un creador de Lurveta: bio, seguidores, verificación y sus publicaciones más descargadas.', parameters: { type: 'object', properties: { usuario: { type: 'string' } }, required: ['usuario'] } } },
     { type: 'function', function: { name: 'reglas_upgames', description: 'Información OFICIAL de Lurveta (fuente única). Úsala antes de afirmar cualquier cosa sobre la plataforma: servicios (qué es Lurveta y qué se puede hacer), economia, retiros, pagos (recargar Lurs), premium (planes y qué incluye), usos_upcoins, comunidad (misiones, referidos, reseñas, colecciones), publicar, normas, verificacion, cuenta, descargar, live, academy, business, shield (Shield Cloud), blogs, chats, videos, soporte.', parameters: { type: 'object', properties: { tema: { type: 'string', enum: TEMAS } }, required: ['tema'] } } },
     { type: 'function', function: { name: 'academy_cursos', description: 'Cursos REALES de Lurveta Academy: título, nivel, requisitos, sesiones gratis, precio y, si hay sesión, el acceso y el progreso del usuario. Úsala SIEMPRE que alguien quiera aprender algo, pida un curso o pregunte por Academy. No existen más cursos que los que devuelve.', parameters: { type: 'object', properties: { tema: { type: 'string', description: 'Lo que quiere aprender (p. ej. "python", "web"). Vacío para ver todos.' } } } } },
@@ -192,6 +195,43 @@ function crear(deps, ctx) {
             const top = await Juego.find({ usuario: u.usuario, ...VISIBLE }).sort({ descargasEfectivas: -1 }).limit(8).select('-link').lean();
             const total = await Juego.countDocuments({ usuario: u.usuario, ...VISIBLE });
             return { usuario: u.usuario, bio: corta(dato(u.bio), 200), verificado_nivel: u.verificadoNivel || 0, seguidores: (u.listaSeguidores || []).length, publicaciones: total, top: ver((await colapsar(top)).slice(0, 5)) };
+        },
+        async mi_almacenamiento() {
+            if (!ctx.usuario) return sinSesion;
+            const u = await Usuario.findOne({ usuario: ctx.usuario }).select('_id').lean();
+            const Workspace = mongoose.models.BusinessWorkspace, Archivo = mongoose.models.Archivo;
+            const w = u && Workspace ? await Workspace.findOne({ duenoId: u._id, estado: { $ne: 'eliminando' } }).lean() : null;
+            if (!w) return { activo: false, nota: 'Aún no tiene espacio de archivos: se crea solo, con 2 GB gratis, la primera vez que publica un archivo (avatar → Herramientas → Publicar proyecto).' };
+            const A = require('../archivos'), MB = 1024 * 1024;
+            const limite = await A.limiteDe(w).catch(() => null);
+            const archivos = Archivo ? await Archivo.find({ workspaceId: w._id, estado: { $ne: 'eliminado' } }).sort({ updatedAt: -1 }).limit(8).select('nombre estado bytes revision.motivo juegoId updatedAt').lean() : [];
+            const ESTADO = { subiendo: 'subiendo', analizando: 'en análisis antivirus', pendiente: 'en revisión', aprobado: 'aprobado', rechazado: 'rechazado' };
+            return {
+                activo: true, usado_mb: Math.round((w.usoBytes || 0) / MB), limite_gb: limite ? +(limite / 1024 / MB).toFixed(1) : null,
+                porcentaje: limite ? Math.round((w.usoBytes || 0) / limite * 100) : null, subidas_disponibles: A.disponibilidad().subidas,
+                archivos: archivos.map(a => ({ nombre: corta(dato(a.nombre), 80), estado: ESTADO[a.estado] || a.estado, mb: Math.round((a.bytes || 0) / MB * 10) / 10, en_publicacion: !!a.juegoId,
+                    ...(a.estado === 'rechazado' ? { motivo: corta(dato(a.revision?.motivo || 'sin motivo indicado'), 160) } : {}) })),
+            };
+        },
+        async buscar_blogs({ consulta = '', limite = 5 }) {
+            const { Blog, Entrada } = mongoose.models.Blog && mongoose.models.Entrada ? { Blog: mongoose.models.Blog, Entrada: mongoose.models.Entrada } : {};
+            if (!Blog || !Entrada) return { error: 'Blogs no está disponible ahora' };
+            const q = String(consulta).trim().slice(0, 60); if (q.length < 2) return { error: 'consulta vacía' };
+            limite = Math.min(Math.max(+limite || 5, 1), 8);
+            const re = new RegExp(escRegex(q), 'i');
+            const es = await Entrada.find({ tipo: 'entrada', noindex: { $ne: true }, $and: [{ $or: [{ estado: 'publicada' }, { estado: 'programada', publicadaEn: { $lte: new Date() } }] }, { $or: [{ titulo: re }, { resumen: re }, { etiquetas: re }] }] })
+                .sort({ vistas: -1, publicadaEn: -1 }).limit(limite * 3).select('blog titulo resumen usuario publicadaEn vistas').lean();
+            const blogs = new Map((await Blog.find({ _id: { $in: es.map(e => e.blog) }, estado: 'activo', visibilidad: 'publico' }).select('titulo').lean()).map(b => [String(b._id), b]));
+            const res = es.filter(e => blogs.has(String(e.blog))).slice(0, limite);
+            return { total: res.length, entradas: res.map(e => ({ titulo: corta(dato(e.titulo), 120), blog: corta(dato(blogs.get(String(e.blog)).titulo), 80), autor: e.usuario, resumen: corta(dato(e.resumen), 160), fecha: e.publicadaEn ? new Date(e.publicadaEn).toISOString().slice(0, 10) : null, vistas: e.vistas || 0 })) };
+        },
+        async buscar_creadores({ consulta = '' }) {
+            const q = String(consulta).replace(/^@/, '').trim().toLowerCase().slice(0, 20);
+            if (q.length < 2) return { error: 'consulta vacía' };
+            const us = await Usuario.find({ usuario: new RegExp('^' + escRegex(q)), suspendido: { $ne: true }, listaNegraAdmin: { $ne: true } }).select('usuario verificadoNivel listaSeguidores').limit(12).lean();
+            const orden = us.map(u => ({ usuario: u.usuario, verificado_nivel: u.verificadoNivel || 0, seguidores: (u.listaSeguidores || []).length })).sort((a, b) => b.seguidores - a.seguidores).slice(0, 5);
+            const n = await Promise.all(orden.map(u => Juego.countDocuments({ usuario: u.usuario, ...VISIBLE }).catch(() => 0)));
+            return { creadores: orden.map((u, i) => ({ ...u, publicaciones: n[i] })) };
         },
         async reglas_upgames({ tema }) {
             const k = conocimiento(deps);
