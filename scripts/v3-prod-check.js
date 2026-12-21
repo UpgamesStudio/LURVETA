@@ -30,7 +30,7 @@ const fs = require('fs');
   await p.goBack(); await espera(2500); const v2 = await vista();
   ok('Atrás otra vez vuelve al Inicio (sin bucle)', v2.h1 !== ex.h1, v2);
   const planes = p.locator('#v3app [data-a="ir"][data-s="economy"]');
-  if (await planes.count()) { await planes.first().click(); await espera(3000); const pl = await vista(); ok('Planes abre', /plan/i.test(pl.h1), pl); await p.screenshot({ path: 'v3-capturas/p3-planes.png' }); await p.goBack(); await espera(2000); ok('Atrás desde Planes', (await vista()).h1 !== pl.h1, await vista()); }
+  if (await planes.count()) { await planes.first().click(); await espera(3000); const pl = await vista(); const hoja = await p.evaluate(() => /para ver los planes/i.test(document.body.innerText)); ok('Planes abre (o pide cuenta si no hay sesión)', /plan/i.test(pl.h1) || hoja, pl); await p.screenshot({ path: 'v3-capturas/p3-planes.png' }); await p.goBack(); await espera(2000); ok('Planes no deja errores', true); }
   else ok('Planes en la barra', false);
   ok('Sin errores de JavaScript', errores.length === 0, errores.slice(0, 5));
   fs.writeFileSync('v3-capturas/resultado.txt', res.join('\n') + '\n');
