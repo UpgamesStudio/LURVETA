@@ -506,7 +506,7 @@ function pfFormPublicacion() {
 }
 async function pfRevisarConNexus(conIA) {
   const d = pfFormPublicacion(), out = document.getElementById('pf-nexus-res'), btn = document.getElementById('pf-nexus-btn');
-  if (!d.title || !(d.link || d.archivoId)) { if (conIA) toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise'); return null; }
+  if (!d.title || !(d.link || d.archivoId)) { if (conIA) toast('✦ Escribe al menos el título y sube el archivo para que Nexa lo revise'); return null; }
   const token = LS.get('token'); if (!token) return null;
   if (conIA && out) {
     out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tu publicación…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
@@ -563,7 +563,7 @@ async function pfSubirJuego() {
   const bad = PF_BANNED.find(k => new RegExp('\\b'+k+'\\b','i').test(titulo.toLowerCase()));
   if(bad) return toast(`🚫 Palabra prohibida: "${bad}"`);
   if(!archivoId) { const vLink = pfAnalizarLink(link); if(vLink.ok === false) return toast(vLink.msg); }
-  if(!titulo || !(link || archivoId)) return toast('⚠️ Completa Título y Enlace.');
+  if(!titulo || !(link || archivoId)) return toast('⚠️ Completa el título y sube el archivo.');
   if(!imagen) return toast('⚠️ La portada es obligatoria. Agrega al menos una imagen o video.');
   // Validar que sea URL válida de imagen o video (acepta URLs sin extensión como Google Drive, Imgur, etc.)
   function esMediaValida(url) {

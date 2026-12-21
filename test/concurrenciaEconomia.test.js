@@ -64,7 +64,7 @@ const silencio = { info() {}, warn() {}, error() {} };
             isVerificado: Boolean, verificadoNivel: Number, emailVerificado: Boolean, paypalEmail: String, cobro: mongoose.Schema.Types.Mixed,
         }));
         const Juego = mongoose.model('Juego', new mongoose.Schema({
-            usuario: String, status: String, link: String, title: String, category: String, descargasEfectivas: { type: Number, default: 0 }, pagoPausado: Boolean,
+            usuario: String, status: String, link: String, title: String, category: String, descargasEfectivas: { type: Number, default: 0 }, pagoPausado: Boolean, extraData: mongoose.Schema.Types.Mixed,
             destacadoHasta: Date, promoUCDia: Number, promoNivel: String, comprasAplicadas: { type: [String], default: undefined, select: false },
         }));
         require('../rutas/live');   // crea el modelo real LiveTx (ref única)
@@ -142,7 +142,7 @@ const silencio = { info() {}, warn() {}, error() {} };
         const descargar = (...a) => rafaga([preparar(...a)]).then(r => r[0]);
         const nuevoAutor = async (nombre, extra = {}) => {
             await Usuario.create({ usuario: nombre, saldo: 0, ...extra });
-            return Juego.create({ usuario: nombre, status: 'aprobado', link: 'https://ejemplo.test/x', title: 'T', category: 'Juego' });
+            return Juego.create({ usuario: nombre, status: 'aprobado', link: 'https://ejemplo.test/x', title: 'T', category: 'Juego', extraData: { nexusProject: true } });   // solo alojamiento: el enlace guardado solo se entrega en proyectos de Nexa (viven en Lurveta)
         };
         const saldo = async u => (await Usuario.findOne({ usuario: u }).lean()).saldo;
 
@@ -180,8 +180,9 @@ const silencio = { info() {}, warn() {}, error() {} };
             const malos = await Juego.create([
                 { usuario: 'cris', status: 'pendiente', link: 'https://ejemplo.test/p', title: 'P', category: 'Juego' },
                 { usuario: 'cris', status: 'aprobado', link: 'https://youtu.be/v', title: 'V', category: 'Video' },
-                { usuario: 'cris', status: 'aprobado', link: 'javascript:alert(1)', title: 'X', category: 'Juego' },
-                { usuario: 'cris', status: 'aprobado', link: 'https://u:p@ejemplo.test/x', title: 'U', category: 'Juego' },
+                { usuario: 'cris', status: 'aprobado', link: 'javascript:alert(1)', title: 'X', category: 'Juego', extraData: { nexusProject: true } },
+                { usuario: 'cris', status: 'aprobado', link: 'https://u:p@ejemplo.test/x', title: 'U', category: 'Juego', extraData: { nexusProject: true } },
+                { usuario: 'cris', status: 'aprobado', link: 'https://www.mediafire.com/file/x', title: 'E', category: 'Juego' },   // solo alojamiento: enlace externo → nada
             ]);
             for (const id of [...malos.map(m => m._id), 'no-es-un-id', '<script>alert(1)</script>', new mongoose.Types.ObjectId()]) {
                 const x = await pedir(encodeURIComponent(id));

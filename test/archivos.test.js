@@ -65,7 +65,7 @@ const falla = async (p, code, status) => {
         for (const extra of [{ STORAGE_UPLOAD_ENABLED: '' }, { STORAGE_GLOBAL_LIMIT_BYTES: '' }, { R2_BUCKET_STAGING: '' }, { STORAGE_SCAN_ENABLED: '' }, { STORAGE_SCAN_PROVIDER: 'otro' }, { CLAMAV_HOST: '' }]) {
             montar(extra);
             const e = await falla(F.iniciar(await ctx(ana), { nombre: 'a.zip', bytes: 10 }), 'ALMACENAMIENTO_NO_DISPONIBLE', 503);
-            assert.ok(/enlace externo/.test(e.message));
+            assert.ok(/no está disponible/.test(e.message));
             assert.strictEqual(F.disponibilidad().subidas, false);
             const r = await F.resumen(await ctx(ana));
             assert.deepStrictEqual([r.limiteBytes, r.usadoBytes, r.subidas], [2 * GB, 0, false]);
@@ -315,7 +315,7 @@ const falla = async (p, code, status) => {
         await B.Workspace.updateOne({ _id: wsA._id }, { estado: 'suspendido' }); assert.strictEqual(await F.descargaDe(juego), null);
         await B.Workspace.updateOne({ _id: wsA._id }, { estado: 'activo' });
         assert.strictEqual(await F.descargaDe({ _id: juegoA._id, usuario: 'otra-cuenta' }), null);
-        assert.strictEqual(await F.descargaDe({ _id: juegoB._id, usuario: 'beto' }), null, 'publicación sin archivo → sigue con su enlace externo');
+        assert.strictEqual(await F.descargaDe({ _id: juegoB._id, usuario: 'beto' }), null, 'publicación sin archivo → no hay nada que descargar');
         assert.ok(await F.descargaDe(juego));
     });
     await prueba('versión nueva: la anterior se sigue entregando hasta que la nueva se aprueba; después queda una sola vigente', async () => {

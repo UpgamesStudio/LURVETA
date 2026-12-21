@@ -412,7 +412,7 @@ function pfFormEdicion() {
 }
 async function pfRevisarEdicionConNexus() {
   const d = pfFormEdicion(), out = document.getElementById('pf-edit-nexus-res'), btn = document.getElementById('pf-edit-nexus-btn');
-  if (!d.title || !(d.link || pfEditItem?.link === 'lurveta:alojado')) return toast('✦ Escribe al menos el título y el enlace para que Nexa lo revise');
+  if (!d.title || !(d.link || pfEditItem?.link === 'lurveta:alojado')) return toast('✦ Escribe al menos el título y sube el archivo para que Nexa lo revise');
   const token = LS.get('token'); if (!token) return;
   out.innerHTML = `<div class="pf-nx-load"><span class="pf-nx-orb"></span><div><b>Nexa está revisando tus cambios…</b><small>Abriendo tu enlace, comprobando la portada y el texto</small></div></div>`;
   if (btn) btn.disabled = true;
@@ -493,7 +493,8 @@ async function pfSaveEdit() {
   PF_EX_TODAS.forEach(k => { upd.extraData[k] = ex[k] || ''; });
   Object.assign(upd, window.UGUX?.leerGuia('pfe') || {});
   if(!upd.image) { toast('⚠️ La portada es obligatoria.'); return; }
-  const alojadoEd = pfEditItem?.link === 'lurveta:alojado' && !upd.link;
+  // Solo alojamiento: fuera de los videos el enlace no se edita (el archivo se cambia en Archivos)
+  const alojadoEd = pfEditItem?.category !== 'Video' || (pfEditItem?.link === 'lurveta:alojado' && !upd.link);
   if (alojadoEd) delete upd.link;   // sigue con su archivo alojado
   else {
     const vl = pfAnalizarLink(upd.link);

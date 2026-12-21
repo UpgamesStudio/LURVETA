@@ -127,7 +127,7 @@ async function reservar(w, bytes, session) {
     }
     const g = await Uso.updateOne({ _id: 'global', bytes: { $lte: cfg().limiteGlobal - bytes } }, { $inc: { bytes } }, { session });
     // Abortar la transacción deshace también la reserva del espacio
-    if (!g.modifiedCount) throw NO_DISPONIBLE('El alojamiento de archivos está completo por ahora. Puedes publicar con un enlace externo.');
+    if (!g.modifiedCount) throw NO_DISPONIBLE('El alojamiento de archivos está completo por ahora. Inténtalo más tarde o escríbenos a soporte.');
 }
 
 /** Devuelve la cuota de un archivo una sola vez (condición sobre `cuenta`) junto con su cambio de estado. */
@@ -164,7 +164,7 @@ function disponibilidad() {
     const subidas = c.subidas && c.limiteGlobal > 0;
     return {
         subidas, descargas: c.descargas,
-        motivo: subidas ? '' : 'El alojamiento de archivos en Lurveta aún no está activo. Puedes publicar con un enlace externo.',
+        motivo: subidas ? '' : 'La subida de archivos a Lurveta no está disponible en este momento. Inténtalo de nuevo en unos minutos.',
         maxArchivoBytes: c.maxArchivo, parteBytes: c.parte, horasSubida: HORAS_SUBIDA, simultaneas: MAX_SIMULTANEAS,
         analisis: 'Cada archivo lo analiza automáticamente el antivirus ClamAV antes de poder descargarse: si detecta algo o no puede analizarlo (por ejemplo, un comprimido con contraseña), se rechaza y se borra. Ningún antivirus garantiza que un archivo sea seguro.',
     };
@@ -617,7 +617,7 @@ async function estadoAdmin() {
 
 // ── Entrega ──
 /**
- * URL de descarga del archivo vigente de una publicación ({ _id, usuario }), o null (la publicación sigue con su enlace externo).
+ * URL de descarga del archivo vigente de una publicación ({ _id, usuario }), o null (aún no hay archivo que entregar: no se descarga nada).
  * Se revalida todo en cada petición; la URL firmada dura minutos y no se guarda ni se cachea.
  */
 async function descargaDe(juego) {
@@ -633,6 +633,18 @@ async function descargaDe(juego) {
 }
 
 // ── Ciclo de vida ──
+/**
+ * Al eliminar una publicación: sus archivos dejan de entregarse ya y se borran (objetos y cuota). Lo que no se pueda
+ * borrar ahora lo termina el mantenimiento. Idempotente.
+ */
+async function alEliminarPublicacion(juegoId) {
+    const id = String(juegoId);
+    const ids = await Archivo.distinct('_id', { juegoId: id, estado: { $in: ['cuarentena', 'aprobado', 'rechazado'] } });
+    if (!ids.length) return 0;
+    await Archivo.updateMany({ _id: { $in: ids } }, { $set: { estado: 'eliminando', vigente: false, motivoFin: 'publicacion' }, $inc: { rev: 1 } });
+    for (const a of ids) await terminarEliminacion(a).catch(e => console.warn(`[archivos] eliminación ${a} pendiente: ${e.code || e.name}`));
+    return ids.length;
+}
 /** Al eliminar un espacio: sus archivos dejan de entregarse ya; el mantenimiento borra los objetos y libera el tope global. */
 async function alEliminarEspacio(wsId) {
     const juegos = await Archivo.distinct('juegoId', { workspaceId: String(wsId), juegoId: { $ne: null } });
@@ -653,6 +665,13 @@ async function mantenimiento({ lote = 100, ahora = new Date(), quieto = 10 * 60e
         try { if (await terminarEliminacion(a._id)) n++; } catch (e) { console.warn(`[archivos] eliminar ${a._id}: ${e.code || e.name}`); }
     for (const a of await Archivo.find({ estado: 'rechazado', cuenta: true }).limit(lote).lean())
         try { await liberarRechazado(a); n++; } catch (e) { console.warn(`[archivos] liberar ${a._id}: ${e.code || e.name}`); }
+    // Archivos de publicaciones que ya no existen (borradas por el panel, en bloque o con la cuenta): se borran también
+    const conPub = await Archivo.find({ juegoId: { $ne: null }, estado: { $in: ['cuarentena', 'aprobado', 'rechazado'] } }).select('juegoId').limit(lote * 5).lean();
+    if (conPub.length) {
+        const ids = [...new Set(conPub.map(a => a.juegoId))].filter(x => /^[a-f0-9]{24}$/i.test(x));
+        const vivos = new Set((await mongoose.model('Juego').find({ _id: { $in: ids } }).select('_id').lean()).map(j => String(j._id)));
+        for (const j of ids) if (!vivos.has(j)) n += await alEliminarPublicacion(j).catch(() => 0);
+    }
 
     // Contadores: lo real es la suma de lo que ocupa cuota. Solo se toca si no hubo movimientos recientes.
     const reciente = await Archivo.exists({ updatedAt: { $gt: new Date(ahora.getTime() - quieto) } });
@@ -672,6 +691,6 @@ async function mantenimiento({ lote = 100, ahora = new Date(), quieto = 10 * 60e
 module.exports = {
     Archivo, Uso, ESTADOS, HORAS_SUBIDA, MAX_SIMULTANEAS, MAX_URLS, usar, asegurarUso, disponibilidad, limiteDe, premiumGb, avanzadoGb, vista,
     resumen, iniciar, urlsPartes, progreso, completar, cancelar, listar, eliminar, asignar,
-    aprobar, rechazar, muestraAdmin, listarAdmin, estadoAdmin, descargaDe, alEliminarEspacio, mantenimiento,
+    aprobar, rechazar, muestraAdmin, listarAdmin, estadoAdmin, descargaDe, alEliminarEspacio, alEliminarPublicacion, mantenimiento,
     analizar, analizarPendientes, usarAnalizador, ANALISIS_INTENTOS, paraPublicar, vincular, reflejarEnPublicacion,
 };

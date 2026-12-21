@@ -518,7 +518,7 @@ function fichaV6(item, isVideoItem, sheet, caja, r, dls, nfx) {
     isVideoItem ? ['Video', 'gratis'] : ['Gratis', 'sin tarjeta'],
   ];
   st.innerHTML = celdas.map(([b, s]) => `<div><b>${escH(String(b))}</b><span>${s}</span></div>`).join('');
-  document.getElementById('v6-nota').textContent = isVideoItem ? '' : `Enlace externo${item.linkDominio ? ' · ' + item.linkDominio : ''}: se abre en una pestaña nueva, en un sitio ajeno a Lurveta.`;
+  document.getElementById('v6-nota').textContent = isVideoItem ? '' : 'Archivo alojado en Lurveta y analizado con antivirus. Ningún antivirus garantiza que un archivo sea seguro.';
   const img = item.image || '', amb = document.getElementById('v6-amb');
   amb.style.backgroundImage = img && !/\.(mp4|webm|mov)(\?|$)/i.test(img) ? `url("${typeof cldOpt === 'function' ? cldOpt(img, 'c_limit,w_480,q_auto,f_auto') : img}")` : 'none';
 }

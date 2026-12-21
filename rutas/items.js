@@ -172,12 +172,11 @@ function errorLinkPublicacion(link, category) {
         if (u.protocol !== 'https:') return 'El enlace debe empezar por https://';
         return ['res.cloudinary.com', 'youtube.com', 'youtu.be'].includes(h) ? null : 'Para videos usa la subida de Lurveta o un enlace de YouTube';
     }
-    const host = u.hostname.toLowerCase().replace(/^www\./, '');
-    if (!LINKS_PERMITIDOS.some(d => host === d || host.endsWith('.' + d)))
-        return 'Plataforma no permitida. Usa MediaFire, MEGA, Drive, ClaroDrive, etc. (sin acortadores)';
-    if (/\.(exe|msi)$/i.test(u.pathname)) return 'No se permiten enlaces directos a .exe/.msi; usa .zip o .rar';
-    return null;
+    // Solo alojamiento (dic-2026): las descargas salen únicamente de archivos alojados en Lurveta, que pasan por el
+    // antivirus. Un enlace externo se saltaba el análisis y se prestaba a la piratería, así que ya no se acepta.
+    return SOLO_ALOJADO;
 }
+const SOLO_ALOJADO = 'Lurveta ya no acepta enlaces externos: sube el archivo a Lurveta en Publicar y el antivirus lo analizará.';
 
 const CAMPOS_PUBLICACION = ['title', 'description', 'link', 'image', 'images', 'category', 'videoType', 'extraData', 'featuredItemId', 'tags', 'guiaInstalacion', 'tutorialId'];
 
@@ -231,7 +230,7 @@ app.post('/items/precheck', verificarToken, async (req, res) => {
                 if (!item.link && Descargas.esAlojado(propia.link)) item.link = Descargas.ALOJADO;   // su archivo sigue alojado en Lurveta
             }
         }
-        if (!item.title || !item.link) return res.status(400).json({ success: false, error: 'Escribe al menos el título y el enlace' });
+        if (!item.title || !item.link) return res.status(400).json({ success: false, error: 'Escribe al menos el título y sube el archivo' });
         const a = await revisionIA.analizar(item, { Juego, Usuario, errorLinkPublicacion, gameDetector, logger, sinIA: b.ia === false });
         // Al creador solo le sirve lo que puede corregir (no su propio historial)
         const hechos = a.hechos.filter(h => ['enlace', 'medios', 'texto', 'derechos', 'duplicado'].includes(h.area));
@@ -275,8 +274,8 @@ app.post("/items/add", [verificarToken, body('title').notEmpty().trim().isLength
             catch (e) { if (e instanceof ErrorNegocio) return res.status(e.status).json({ success: false, error: e.message, code: e.code }); throw e; }
             req.body.link = Descargas.ALOJADO;
         } else {
-            if (!req.body.link) return res.status(400).json({ success: false, error: 'Pega el enlace de descarga o sube el archivo a Lurveta' });
-            if (Descargas.esAlojado(req.body.link)) return res.status(400).json({ success: false, error: 'Sube el archivo a Lurveta o pega un enlace de descarga' });
+            if (req.body.category !== 'Video') return res.status(400).json({ success: false, error: 'Sube el archivo a Lurveta para publicar: ya no se aceptan enlaces externos.', code: 'SOLO_ALOJADO' });
+            if (!req.body.link) return res.status(400).json({ success: false, error: 'Sube el video a Lurveta o pega un enlace de YouTube' });
             const errLink = errorLinkPublicacion(req.body.link, req.body.category);
             if (errLink) return res.status(400).json({ success: false, error: errLink });
         }
@@ -419,6 +418,18 @@ app.put("/items/:id", verificarToken, [
         }
         // Archivo alojado en Lurveta: el enlace no se edita desde aquí (se cambia el archivo en el espacio Business).
         // Un enlace vacío o el marcador se ignoran; un enlace externo nuevo lo sustituye.
+        // Un video no pasa a ser una descarga ni al revés: su enlace es el video, no un archivo analizado
+        if (updates.category !== undefined && (updates.category === 'Video') !== (item.category === 'Video'))
+            return res.status(400).json({ success: false, error: 'Un video no puede cambiar a otra categoría (ni al revés). Publícalo de nuevo.' });
+        if (updates.link !== undefined) {
+            const nuevoLink = String(updates.link || '').trim();
+            // Solo alojamiento: fuera de los videos, el archivo se cambia en el espacio de archivos, nunca por enlace
+            if ((updates.category || item.category) !== 'Video') {
+                if (!nuevoLink || nuevoLink === String(item.link || '').trim()) delete updates.link;
+                else if (Descargas.esAlojado(nuevoLink)) { if (Descargas.esAlojado(item.link)) delete updates.link; else return res.status(400).json({ success: false, error: 'Para alojar el archivo en Lurveta, súbelo desde Publicar' }); }
+                else return res.status(400).json({ success: false, error: SOLO_ALOJADO, code: 'SOLO_ALOJADO' });
+            }
+        }
         if (updates.link !== undefined) {
             const nuevoLink = String(updates.link || '').trim();
             if (Descargas.esAlojado(item.link) && (!nuevoLink || Descargas.esAlojado(nuevoLink))) delete updates.link;
@@ -508,6 +519,7 @@ app.delete("/items/:id", async (req, res) => {
         if (adminToken) {
             return verificarAdmin(req, res, async () => {
                 await Juego.findByIdAndDelete(req.params.id);
+                await Archivos.alEliminarPublicacion(req.params.id).catch(e => logger.warn(`[archivos] al eliminar ${req.params.id}: ${e.code || e.message}`));
                 logger.info(`ADMIN @${req.admin.usuario} eliminó publicación: ${item.title}`);
                 res.json({ success: true, ok: true });
             });
@@ -516,6 +528,7 @@ app.delete("/items/:id", async (req, res) => {
                 try {
                     if (item.usuario !== req.usuario) return res.status(403).json({ success: false, error: "No tienes permiso para eliminar esta publicación" });
                     await Juego.findByIdAndDelete(req.params.id);
+                    await Archivos.alEliminarPublicacion(req.params.id).catch(e => logger.warn(`[archivos] al eliminar ${req.params.id}: ${e.code || e.message}`));
                     logger.info(`Usuario @${req.usuario} eliminó su publicación: ${item.title}`);
                     res.json({ success: true, ok: true });
                 } catch (error) {
