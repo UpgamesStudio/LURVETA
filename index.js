@@ -1204,8 +1204,10 @@ app.post('/admin/seguridad/incidentes/:id', verificarAdmin, async (req, res) => 
     } catch (e) { res.status(500).json({ success: false, error: 'No se pudo guardar' }); }
 });
 // Nexa como asistente del panel: briefing priorizado + chat con los datos del admin
-require('./rutas/adminNexus').registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logger });
-require('./rutas/nexaAgente').registrar(app, { verificarAdmin, logger });   // Nexa como agente (etapa 1: observador)
+const nexaPanel = require('./rutas/adminNexus').registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logger });
+require('./rutas/nexaAgente').registrar(app, { verificarAdmin, logger });   // Nexa como agente (observar, actuar con deshacer, escalar)
+app.locals.API_URL_SELF = API_URL_SELF;
+require('./rutas/nexaTelegram').registrar(app, { logger, consultar: nexaPanel?.consultar });   // Nexa por Telegram (solo con NEXA_TELEGRAM_TOKEN)
 
 // ==========================================
 // ⭐ RUTAS DE ECONOMÍA

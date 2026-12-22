@@ -315,7 +315,9 @@ async function procesar(evento, d, { logger } = {}) {
         ...dec, reglas: previa.aplicadas.map(x => x.id), ejecutada: !!ejecucion.cambio, ejecucion, resumen: resumenCaso(evento, datos), ms: Date.now() - t0,
     });
     logger?.info?.(`[nexa agente] ${evento} · ${datos.publicacion.titulo} → ${dec.decision} (${dec.fuente}, ${ejecucion.cambio ? 'ejecutada' : ejecucion.motivoNo})`);
-    return doc.toObject();
+    const o = doc.toObject();
+    for (const fn of oyentes) { try { fn(o); } catch (_) {} }
+    return o;
 }
 
 // ── Etapa 2: actuar (solo lo permitido) y deshacer ───────────────
@@ -398,6 +400,10 @@ function evaluar(r) {
     return { ok: casos.every(c => c.ok), bien: casos.filter(c => c.ok).length, total: casos.length, casos };
 }
 
+const oyentes = [];
+/** Avisos (Telegram): fn(decisión) tras cada decisión guardada. */
+function alDecidir(fn) { if (typeof fn === 'function') oyentes.push(fn); }
+
 /** Para las rutas: se dispara y se olvida; un fallo de Nexa nunca afecta al usuario que publica o reporta. */
 function evento(tipo, d, deps = {}) {
     setImmediate(() => procesar(tipo, d, deps).catch(e => deps.logger?.warn?.(`[nexa agente] ${tipo}: ${e.message}`)));
@@ -417,4 +423,4 @@ async function resumen(dias = 7) {
     return { dias, total: porDecision.reduce((a, x) => a + x.n, 0), porDecision: Object.fromEntries(porDecision.map(x => [x._id, x.n])), pendientes, acuerdo, desacuerdo, acierto: acuerdo + desacuerdo ? Math.round(acuerdo / (acuerdo + desacuerdo) * 100) : null, ejecutadas, deshechas, escaladas, correcciones };
 }
 
-module.exports = { evento, procesar, reglamento, guardarReglamento, validarReglamento, aplicarReglas, cumple, resumen, deshacer, revisar, evaluar, CASOS_FIJOS, Decision, Reglamento, Correccion, REGLAS_BASE, CAMPOS, DECISIONES, OPERADORES, EVENTOS, MODOS, EJECUTABLES, encendido, actua, accionesEnServidor, _reset: () => { cache = null; } };
+module.exports = { evento, procesar, alDecidir, reglamento, guardarReglamento, validarReglamento, aplicarReglas, cumple, resumen, deshacer, revisar, evaluar, CASOS_FIJOS, Decision, Reglamento, Correccion, REGLAS_BASE, CAMPOS, DECISIONES, OPERADORES, EVENTOS, MODOS, EJECUTABLES, encendido, actua, accionesEnServidor, _reset: () => { cache = null; } };
