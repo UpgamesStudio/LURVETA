@@ -1,0 +1,22 @@
+
+Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)
+
+pasado · «hola»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ las conversaciones de hace días no se mezclan con la de ahora
+  ✓ un solo botón «Nueva conversación» como mucho
+  ✓ aparece «Historial»
+  ✓ «Historial» muestra las conversaciones de antes, por día
+  ✓ volver deja la conversación de ahora
+  ✓ sin errores de JavaScript
+
+bienvenidas · inicio
+  ✓ la primera bienvenida es la de siempre
+  ✓ cambia cada 2 s a otra bienvenida
+  ✓ la palabra clave sigue en naranja
+  ✓ el título reserva su alto (no salta el resto de la pantalla)
+  ✓ los lectores de pantalla leen la bienvenida principal
+  ✓ sin errores de JavaScript
+
+14 bien · 0 mal
