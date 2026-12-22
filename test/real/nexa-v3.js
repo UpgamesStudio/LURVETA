@@ -7,6 +7,8 @@
  *  - listas con viñetas y numeradas, negrita, bloques de código; el HTML de la respuesta se muestra como texto
  *  - los botones que propone Nexa aparecen y llevan a su pantalla (Planes, Explorar filtrado, Publicar…)
  *  - sin cuenta: «Crear cuenta gratis»; sin cupo: «Ver opciones» abre Mensajes de Nexa (no el panel viejo)
+ *  - la conversación se ve: los turnos anteriores (también los guardados) quedan arriba y la pantalla abre en la pregunta
+ *    actual; «Nueva conversación» borra el historial y vuelve al inicio; el código se copia con un botón
  *  - sin desborde horizontal ni errores de JavaScript
  * Uso: node test/real/nexa-v3.js   (CAPTURAS=dir guarda capturas de cada caso)
  */
@@ -26,6 +28,7 @@ const CASOS = {
   pasos: { q: '¿cómo publico mi juego?', r: [200, { ok: true, texto: 'Se publica en cuatro pasos desde Herramientas.\n\n1. Abre el menú de tu avatar y toca **Herramientas**.\n2. Toca **Publicar proyecto** y elige la categoría.\n3. Sube el archivo: se guarda en Lurveta y el antivirus lo revisa.\n4. Agrega portada y descripción, y envíala a revisión.\n\nCada cuenta tiene 2 GB gratis; Premium sube a 10 GB.', items: [], acciones: [{ tipo: 'ir_a', valor: 'publicar', etiqueta: 'Publicar proyecto' }] }] },
   largo: { q: 'explícame cómo funcionan los retiros de ganancias en Lurveta y qué necesito', r: [200, { ok: true, texto: 'Para retirar necesitas al menos 500 Lurs ganados, estar verificado con nivel 1, tener el email verificado y un método de cobro configurado en Planes, que puede ser PayPal o Mercado Pago.\n\nLos Lurs comprados o de regalo no se retiran: solo se gastan dentro de Lurveta. El equipo revisa cada solicitud y envía el dinero en 24 a 72 horas hábiles.', items: [], acciones: [{ tipo: 'ir_a', valor: 'economia', etiqueta: 'Abrir Planes' }] }] },
   pantallazo: { q: 'que es Lurveta?', r: [200, { ok: true, texto: 'Lurveta es una plataforma con varios servicios que comparten la misma cuenta y los mismos Lurs:\n- Biblioteca: juegos indie, mods, apps, software, herramientas y videos publicados por la comunidad; ver y descargar es libre.\n- Videos: feed vertical a pantalla completa.\n- Blogs: crea tu propio sitio o blog con un editor de bloques.\n- Chats: mensajes privados y grupos.\n- Academy: cursos de programación con ejercicios, evaluaciones y certificado.\n- Planes (antes Economía): Premium, Lurs, ganancias y retiros.\n- Business: modo profesional para organizar publicaciones en proyectos y trabajar en equipo.\n- Nexa: esta IA que te ayuda.\n(Shield Cloud es un proyecto futuro y aún no está disponible).', items: [] }] },
+  hilo: { q: '¿y cuánto cuesta Premium?', historial: [{ rol: 'user', texto: 'que es Lurveta?' }, { rol: 'assistant', texto: 'Lurveta es una plataforma para crear, publicar y descubrir.\n\n- **Biblioteca:** juegos, mods y apps.\n- **Academy:** cursos de programación.' }], r: [200, { ok: true, texto: 'Premium mensual cuesta US$13,99.\n\nIncluye Academy, más mensajes de Nexa y 10 GB.', items: [], acciones: [{ tipo: 'ir_a', valor: 'economia', etiqueta: 'Ver Planes' }] }] },
   html: { q: 'prueba', r: [200, { ok: true, texto: 'Hola <img src=x onerror="window.__xss=1"> y **negrita**.\n\n<script>window.__xss=2</script>', items: [] }] },
   invitado: { q: 'hola nexa', sesion: false, r: [401, { ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' }] },
   limite: { q: 'otra pregunta', r: [402, { ok: false, code: 'IA_LIMITE', error: 'Usaste tus 10 mensajes gratis de hoy. Puedes seguir con Lurs o hacerte Premium.' }] },
@@ -41,7 +44,22 @@ const ESPERADO = {
     await p.click('[data-a="nexa-acc"][data-i="1"]'); await espera(900);
     C.prueba('«Ver Planes» abre Planes', await p.evaluate(() => document.documentElement.dataset.v3) === 'economy');
   },
+  hilo: async (p, v) => {
+    const h = await p.evaluate(() => { const m = document.querySelector('main.v3-scr'), sec = m.querySelector('section[aria-label="Antes en esta conversación"]'), a = m.querySelector('#nx-actual');
+      return { sec: sec ? sec.innerText : '', arriba: !!(sec && a && sec.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), enActual: a ? Math.abs(m.scrollTop - Math.min(a.offsetTop, m.scrollHeight - m.clientHeight)) < 4 : false }; });
+    C.prueba('la conversación guardada se ve arriba de la pregunta actual', /que es Lurveta\?/.test(h.sec) && /Biblioteca/.test(h.sec) && h.arriba, h.sec.slice(0, 120));
+    C.prueba('la pantalla abre en la pregunta actual', h.enActual);
+    C.prueba('la respuesta actual conserva su titular', v.lead === 'Premium mensual cuesta US$13,99.', v.lead);
+    if (OUT) { await p.evaluate(() => { document.querySelector('main.v3-scr').scrollTop = 0; }); await espera(400); await p.screenshot({ path: path.join(OUT, 'hilo-arriba.png') }); }
+    await p.fill('#nx-q', '¿y Avanzado?'); await p.press('#nx-q', 'Enter'); await espera(2200);
+    const n = await p.evaluate(() => (document.querySelector('section[aria-label="Antes en esta conversación"]')?.innerText.match(/NEXA/g) || []).length);
+    C.prueba('al seguir preguntando, la respuesta anterior pasa al hilo', n === 2, n);
+    await p.click('#nx-actual [data-a="nexa-nueva"]'); await espera(900);
+    C.prueba('«Nueva conversación» borra el historial y vuelve al inicio', CASOS.hilo.borrado === 1 && await p.evaluate(() => document.documentElement.dataset.v3) === 'home');
+  },
   codigo: async (p, v) => {
+    await p.click('[data-a="nexa-copiar"]'); await espera(300);
+    C.prueba('el botón Copiar copia el código', /frutas = \["mango"/.test(await p.evaluate(() => navigator.clipboard.readText().catch(() => ''))), '');
     C.prueba('dos bloques de código con su sangría', v.pre === 2 && /\n {4}print\(fruta\)/.test(v.preTxt), v.preTxt.slice(0, 80));
     C.prueba('código en línea', v.code >= 1, v.code);
     C.prueba('dice cuánto costó en Lurs', /costó 1,46 Lurs/.test(v.texto));
@@ -80,7 +98,7 @@ const ESPERADO = {
   for (const [nombre, c] of Object.entries(CASOS)) {
     if (solo.length && !solo.includes(nombre)) continue;
     const sesion = c.sesion !== false;
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
     await ctx.addInitScript(([s]) => { try {
       localStorage.setItem('lv3app', '1'); localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('lv_banner_planes', String(Date.now()));
       localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.2-P4.8', f: new Date().toISOString() }));
@@ -97,6 +115,7 @@ const ESPERADO = {
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       if (ruta === '/items') return json(ITEMS);
       if (ruta === '/nexus/chat') return setTimeout(() => json(c.r[1], c.r[0]), 600);
+      if (ruta === '/nexus/historial') { if (q.method() === 'DELETE') { c.borrado = (c.borrado || 0) + 1; return json({ ok: true }); } return json({ ok: true, historial: c.historial || [] }); }
       if (ruta === '/nexus/cuota') return json({ ok: true, premium: false, gratisDia: 10, usadosHoy: 10, restantesHoy: 0, creditos: 0, lurs: { activo: false, disponibles: 120, lursMillonEntrada: 200, lursMillonSalida: 400, minimo: 1 } });
       if (ruta.startsWith('/search/query')) return json({ success: true, items: [] });
       if (ruta === '/monedas/saldo') return json({ success: true, upcoins: { total: 2480 } });
