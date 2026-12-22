@@ -77,6 +77,8 @@ const DEFINICIONES = [
     { type: 'function', function: { name: 'mi_almacenamiento', description: 'Espacio de archivos de quien pregunta: usado, límite y últimos archivos con su estado y motivo de rechazo.', parameters: { type: 'object', properties: {} } } },
     { type: 'function', function: { name: 'buscar_blogs', description: 'Busca entradas públicas de los Blogs de Lurveta por tema.', parameters: { type: 'object', properties: { consulta: { type: 'string' }, limite: { type: 'integer', minimum: 1, maximum: 8 } }, required: ['consulta'] } } },
     { type: 'function', function: { name: 'buscar_creadores', description: 'Busca creadores por nombre de usuario (parcial).', parameters: { type: 'object', properties: { consulta: { type: 'string' } }, required: ['consulta'] } } },
+    { type: 'function', function: { name: 'funciona_en_mi_equipo', description: 'Dice si un contenido (id de buscar_contenido o ver_contenido) le funcionará en el equipo de quien pregunta: veredicto, razones y ajustes. Usa el equipo que detecta la app; si el usuario dice su modelo o RAM, pásalos.', parameters: { type: 'object', properties: { id: { type: 'string' }, so: { type: 'string', enum: ['android', 'ios', 'windows', 'mac', 'linux'] }, ram_gb: { type: 'number' }, gpu: { type: 'string' } }, required: ['id'] } } },
+    { type: 'function', function: { name: 'consejos_publicacion', description: 'Consejos concretos para que una publicación PROPIA (id de mis_publicaciones) consiga más descargas, y su estado o motivo de rechazo.', parameters: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } } },
     { type: 'function', function: { name: 'perfil_creador', description: 'Perfil público de un creador de Lurveta: bio, seguidores, verificación y sus publicaciones más descargadas.', parameters: { type: 'object', properties: { usuario: { type: 'string' } }, required: ['usuario'] } } },
     { type: 'function', function: { name: 'reglas_upgames', description: 'Información OFICIAL de Lurveta (fuente única). Úsala antes de afirmar cualquier cosa sobre la plataforma: servicios (qué es Lurveta y qué se puede hacer), economia, retiros, pagos (recargar Lurs), premium (planes y qué incluye), usos_upcoins, comunidad (misiones, referidos, reseñas, colecciones), publicar, normas, verificacion, cuenta, descargar, live, academy, business, shield (Shield Cloud), blogs, chats, videos, soporte.', parameters: { type: 'object', properties: { tema: { type: 'string', enum: TEMAS } }, required: ['tema'] } } },
     { type: 'function', function: { name: 'academy_cursos', description: 'Cursos REALES de Lurveta Academy: título, nivel, requisitos, sesiones gratis, precio y, si hay sesión, el acceso y el progreso del usuario. Úsala SIEMPRE que alguien quiera aprender algo, pida un curso o pregunte por Academy. No existen más cursos que los que devuelve.', parameters: { type: 'object', properties: { tema: { type: 'string', description: 'Lo que quiere aprender (p. ej. "python", "web"). Vacío para ver todos.' } } } } },
@@ -185,6 +187,29 @@ function crear(deps, ctx) {
             else if (['aprobado', 'rechazado'].includes(estado)) f.status = estado;
             const items = await Juego.find(f).sort({ createdAt: -1 }).limit(15).select('title category status linkStatus descargasEfectivas likesCount motivoRechazo reportes createdAt nexusMentor.puntuacion').lean();
             return { publicaciones: items.map(i => ({ id: String(i._id), titulo: i.title, categoria: i.category, estado: i.status, enlace: i.linkStatus, descargas: i.descargasEfectivas || 0, likes: i.likesCount || 0, reportes: i.reportes || 0, motivo_rechazo: i.status === 'rechazado' ? (i.motivoRechazo || 'Sin motivo indicado') : undefined, puntuacion_nexus: i.nexusMentor?.puntuacion })) };
+        },
+        async funciona_en_mi_equipo({ id, so, ram_gb, gpu }) {
+            if (!esId(id)) return { error: 'id inválido: busca primero el contenido con buscar_contenido' };
+            const j = await Juego.findOne({ _id: id, ...VISIBLE }).select('_id title description category extraData').lean();
+            if (!j) return { error: 'No existe o no está publicado' };
+            const titulo = corta(dato(j.title), 120);
+            // Lo que el usuario dice de su equipo pesa más que lo que detecta el navegador (que redondea la RAM y a veces oculta la GPU)
+            const equipo = { ...(ctx.dispositivo || {}), ...(so ? { so } : {}), ...(+ram_gb > 0 ? { ramGB: +ram_gb } : {}), ...(gpu ? { gpu: String(gpu) } : {}) };
+            if (!ctx.dispositivo && !so) return { titulo, sin_equipo: true, nota: 'No sé qué equipo usa. Pregúntale si es celular Android, iPhone o PC y cuánta RAM tiene, o que lo pregunte desde la app en ese equipo.' };
+            const r = require('./compatibilidad').evaluar(j, equipo);
+            const d = r.dispositivo || {};
+            return { titulo, veredicto: r.veredicto, puntuacion: r.puntuacion, resumen: r.titulo, razones: (r.razones || []).slice(0, 4).map(x => corta(dato(x), 200)), ajustes: (r.ajustes || []).slice(0, 4).map(x => corta(dato(x), 140)),
+                equipo: { so: d.so, modelo: d.modelo || null, ram_gb: d.ramGB, gpu: d.gpu || null, gama_gpu: d.gama ?? null }, nota: 'Es una estimación por reglas, no una prueba real.' };
+        },
+        async consejos_publicacion({ id }) {
+            if (!ctx.usuario) return sinSesion;
+            if (!esId(id)) return { error: 'id inválido: usa el id que devuelve mis_publicaciones' };
+            const j = await Juego.findOne({ _id: id, usuario: ctx.usuario }).select('title description category tags image images status motivoRechazo nexusMentor descargasEfectivas likesCount').lean();
+            if (!j) return { error: 'No es una publicación tuya o no existe' };
+            const m = j.nexusMentor?.mejoras ? j.nexusMentor : require('./mentor').porReglas(j);
+            const lista = (v, n) => (Array.isArray(v) ? v : []).slice(0, n).map(x => corta(dato(x), 220));
+            return { titulo: corta(dato(j.title), 120), estado: j.status, ...(j.status === 'rechazado' ? { motivo_rechazo: corta(dato(j.motivoRechazo || 'Sin motivo indicado'), 200) } : {}),
+                descargas: j.descargasEfectivas || 0, likes: j.likesCount || 0, puntuacion: m.puntuacion ?? null, analisis: corta(dato(m.analisis), 300), mejoras: lista(m.mejoras, 4), alertas: lista(m.alertas, 3), etiquetas_sugeridas: lista(m.tags_sugeridos, 5) };
         },
         async perfil_creador({ usuario }) {
             const nombre = String(usuario || '').replace(/^@/, '').trim().toLowerCase().slice(0, 20);
@@ -295,4 +320,8 @@ async function catalogoAcademy(deps, usuario) {
     return v;
 }
 
-module.exports = { DEFINICIONES, CATEGORIAS, crear, lite, conocimiento, VISIBLE, sinEnlaces, PAGINAS };
+// Herramientas que solo se mandan cuando la intención las pide: en el caso general no suman tokens a cada mensaje
+const ESPECIALES = ['funciona_en_mi_equipo', 'consejos_publicacion'];
+const GENERALES = DEFINICIONES.filter(d => !ESPECIALES.includes(d.function.name));
+
+module.exports = { DEFINICIONES, GENERALES, ESPECIALES, CATEGORIAS, crear, lite, conocimiento, VISIBLE, sinEnlaces, PAGINAS };

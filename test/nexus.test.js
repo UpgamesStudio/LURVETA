@@ -176,6 +176,65 @@ async function test(name, fn) {
         } finally { srv.close(); if (k) process.env.GROQ_API_KEY = k; else delete process.env.GROQ_API_KEY; if (u) process.env.GROQ_API_URL = u; else delete process.env.GROQ_API_URL; }
     });
 
+    console.log('capacidades (entrega 4)');
+    const { cifrasNuevas } = require('../modulos/nexus/cerebro');
+    const { clasificar } = require('../modulos/nexus/intencion');
+    await test('intención: «¿funciona en mi celular?» y «más descargas» tienen su propia herramienta', () => {
+        assert.strictEqual(clasificar('¿el mod de texturas funciona en mi celular?').intencion, 'compatibilidad');
+        assert.strictEqual(clasificar('mi pc aguanta GTA SA con shaders?').intencion, 'compatibilidad');
+        assert.strictEqual(clasificar('¿cómo consigo más descargas?').intencion, 'consejos');
+        assert.strictEqual(clasificar('recomiéndame mods de minecraft').intencion, 'contenido');
+        assert.strictEqual(clasificar('no me funciona el juego').intencion, 'tecnica');
+    });
+    await test('las herramientas especiales no se mandan en el caso general (no suman tokens a cada mensaje)', () => {
+        const nombres = H.GENERALES.map(d => d.function.name);
+        assert.ok(!nombres.includes('funciona_en_mi_equipo') && !nombres.includes('consejos_publicacion'));
+        assert.strictEqual(H.GENERALES.length + H.ESPECIALES.length, H.DEFINICIONES.length);
+    });
+    const PC = { _id: 'c'.repeat(24), title: 'Juego de PC retro', description: 'Juego para Windows, 2 GB', category: 'Juego', extraData: { plataforma: 'pc' } };
+    await test('funciona_en_mi_equipo: usa el equipo que detecta la app, o el que dice el usuario', async () => {
+        const deps = { Juego: { findOne: f => { assert.strictEqual(f.status, 'aprobado'); return cadenaM(PC); } } };
+        const sinEquipo = await H.crear(deps, ctx()).ejecutores.funciona_en_mi_equipo({ id: PC._id });
+        assert.strictEqual(sinEquipo.sin_equipo, true);
+        const r = await H.crear(deps, { ...ctx(), dispositivo: { so: 'android', ramGB: 8, gpu: 'Adreno (TM) 740' } }).ejecutores.funciona_en_mi_equipo({ id: PC._id });
+        assert.ok(['si', 'probable', 'dudoso', 'no'].includes(r.veredicto), r.veredicto); assert.ok(r.razones.length && r.equipo.so === 'android');
+        const dicho = await H.crear(deps, ctx()).ejecutores.funciona_en_mi_equipo({ id: PC._id, so: 'ios' });
+        assert.ok(dicho.veredicto && !dicho.sin_equipo);
+        assert.ok((await H.crear(deps, ctx()).ejecutores.funciona_en_mi_equipo({ id: 'x' })).error);
+    });
+    await test('consejos_publicacion: solo publicaciones propias, con consejos por reglas si no hay análisis guardado', async () => {
+        assert.ok((await H.crear({}, ctx()).ejecutores.consejos_publicacion({ id: PC._id })).error);
+        let filtro;
+        const { ejecutores } = H.crear({ Juego: { findOne: f => { filtro = f; return cadenaM({ title: 'MI MOD', description: 'corto', category: 'Mod', status: 'rechazado', motivoRechazo: 'Ver https://evil.example.com/x', descargasEfectivas: 3 }); } } }, { ...ctx(), usuario: 'ana' });
+        const r = await ejecutores.consejos_publicacion({ id: PC._id });
+        assert.strictEqual(filtro.usuario, 'ana'); assert.ok(r.mejoras.length >= 1); assert.ok(!/evil/.test(r.motivo_rechazo), r.motivo_rechazo);
+    });
+    await test('cifrasNuevas: detecta cifras con unidad que no salen de los datos', () => {
+        assert.deepStrictEqual(cifrasNuevas('Premium cuesta 300 Lurs y tienes 50 mensajes cada 3 horas.', '{"texto":"Premium: 300 Lurs. 50 mensajes cada 3 horas"}'), []);
+        assert.deepStrictEqual(cifrasNuevas('Tienes 1.250 Lurs y el 12% usado', '{"lurs":1250,"porcentaje":12}'), []);
+        assert.deepStrictEqual(cifrasNuevas('Cuesta US$4,99 al mes', '{"texto":"Premium: 300 Lurs"}'), ['US$4,99']);
+        assert.deepStrictEqual(cifrasNuevas('Python es un lenguaje', ''), []);
+    });
+    await test('una cifra inventada sobre la plataforma se corrige en una vuelta, sin herramientas', async () => {
+        const http = require('http'); const pedidos = [];
+        const srv = http.createServer((req, res) => { let b = ''; req.on('data', c => b += c); req.on('end', () => {
+            const body = JSON.parse(b); pedidos.push(body);
+            const corrige = body.messages.some(m => m.role === 'system' && /no aparecen en los datos/.test(m.content || ''));
+            res.writeHead(200, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: corrige ? 'Premium cuesta lo que indica Planes; no tengo esa cifra.' : 'Premium cuesta 999 Lurs al mes.' } }], usage: { prompt_tokens: 100, completion_tokens: 10 } }));
+        }); });
+        await new Promise(r => srv.listen(0, '127.0.0.1', r));
+        const k = process.env.GROQ_API_KEY, u = process.env.GROQ_API_URL;
+        process.env.GROQ_API_KEY = 'gsk_prueba'; process.env.GROQ_API_URL = `http://127.0.0.1:${srv.address().port}`;
+        try {
+            const deps = { config: { CPM_VALUE: 1, AUTHOR_PERCENTAGE: 1, MIN_WITHDRAWAL: 10, MAX_DOWNLOADS_PER_IP_PER_DAY: 2 }, LINKS_PERMITIDOS: [], logger: { warn() {} } };
+            const r = await require('../modulos/nexus/cerebro').responder({ mensaje: '¿Qué incluye Premium?', usuario: null }, deps);
+            assert.ok(!/999/.test(r.texto), r.texto); assert.strictEqual(pedidos.length, 2);
+            assert.ok(!pedidos[1].tools, 'la corrección va sin herramientas'); assert.strictEqual(r.uso.entrada, 200);
+            assert.strictEqual(pedidos[0].model, 'openai/gpt-oss-20b', 'las cuentas gratis siguen con el modelo rápido (Términos)');
+        } finally { srv.close(); if (k) process.env.GROQ_API_KEY = k; else delete process.env.GROQ_API_KEY; if (u) process.env.GROQ_API_URL = u; else delete process.env.GROQ_API_URL; }
+    });
+
     console.log('límite de uso');
     await test('bloquea al pasar del límite por minuto', () => {
         const lim = limitador(2, 10);

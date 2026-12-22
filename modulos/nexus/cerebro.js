@@ -20,6 +20,8 @@ const { clasificar } = require('./intencion');
 const MAX_RONDAS = 3;
 const PLAZO_MS = 24000;        // tiempo total para responder; el cliente espera 40 s
 const PLAZO_LLAMADA_MS = 12000;
+// Memoria de la conversación: cuántos mensajes anteriores ve Nexa y cuánto de cada uno
+const TURNOS = 12, LARGO_USUARIO = 1000, LARGO_NEXA = 1000, LARGO_CODIGO = 2400;
 
 // Pista por intención: qué herramienta suele hacer falta. Es orientativa; el modelo decide con toda la conversación.
 const PISTA = {
@@ -30,6 +32,8 @@ const PISTA = {
     recomendacion: 'pide una recomendación abierta: si no dice de qué, pregunta brevemente qué le interesa o usa recomendar_para_mi',
     mi_cuenta: 'pregunta por SU cuenta o saldo: usa mi_cuenta (solo sus propios datos)',
     mis_publicaciones: 'pregunta por sus publicaciones: usa mis_publicaciones',
+    compatibilidad: 'pregunta si algo le funciona en su equipo: busca el contenido (buscar_contenido) y luego funciona_en_mi_equipo con su id',
+    consejos: 'quiere más descargas o mejorar una publicación suya: usa mis_publicaciones y consejos_publicacion con el id',
     general: 'pregunta general: respóndela tú con brevedad; no uses el catálogo si no pide contenido',
 };
 
@@ -43,7 +47,7 @@ function sistema({ usuario, contexto, gustos, intencion }) {
         '- Pregunta general, de programación o técnica → respóndela tú, sin el catálogo.',
         '- Pregunta por Lurveta (servicios, dinero, retiros, Premium, publicar, normas, cómo moverse, soporte…) → reglas_upgames con el tema, y responde SOLO con lo que diga.',
         '- Pide contenido o recomendaciones → buscar_contenido, tendencias o recomendar_para_mi, y luego mostrar_contenido con los ids.',
-        '- Pregunta por SU cuenta, saldo, publicaciones o archivos subidos → mi_cuenta, mis_publicaciones o mi_almacenamiento. Blogs o creadores → buscar_blogs o buscar_creadores.',
+        '- Pregunta por SU cuenta, saldo, publicaciones o archivos subidos → mi_cuenta, mis_publicaciones o mi_almacenamiento. Blogs o creadores → buscar_blogs o buscar_creadores. ¿Le funciona en su celular o PC? → funciona_en_mi_equipo.',
         '- Si es ambigua, haz UNA pregunta corta en vez de adivinar.',
         'REGLAS:',
         '- NUNCA inventes contenidos, autores, ids, cifras, precios, cursos ni funciones. Si no está en una herramienta, di que no lo sabes.',
@@ -71,7 +75,7 @@ function sistema({ usuario, contexto, gustos, intencion }) {
 }
 
 // Medición en memoria: cuántas respuestas, cuántas por el respaldo y por qué, y la latencia. Sin textos ni usuarios.
-const medida = { respuestas: 0, conModelo: 0, respaldo: 0, motivoRespaldo: {}, intenciones: {}, tiempos: [] };
+const medida = { respuestas: 0, conModelo: 0, respaldo: 0, corregidas: 0, motivoRespaldo: {}, intenciones: {}, tiempos: [] };
 function medir(ms, intencion, motivo) {
     medida.respuestas++; motivo ? (medida.respaldo++, medida.motivoRespaldo[motivo] = (medida.motivoRespaldo[motivo] || 0) + 1) : medida.conModelo++;
     medida.intenciones[intencion] = (medida.intenciones[intencion] || 0) + 1;
@@ -79,7 +83,7 @@ function medir(ms, intencion, motivo) {
 }
 function estadisticas() {
     const o = [...medida.tiempos].sort((a, b) => a - b), q = f => o.length ? o[Math.min(o.length - 1, Math.floor(o.length * f))] : null;
-    return { respuestas: medida.respuestas, conModelo: medida.conModelo, respaldo: medida.respaldo, pctRespaldo: medida.respuestas ? Math.round(medida.respaldo / medida.respuestas * 100) : 0, motivoRespaldo: { ...medida.motivoRespaldo }, intenciones: { ...medida.intenciones }, p50ms: q(0.5), p95ms: q(0.95) };
+    return { respuestas: medida.respuestas, conModelo: medida.conModelo, respaldo: medida.respaldo, corregidas: medida.corregidas, pctRespaldo: medida.respuestas ? Math.round(medida.respaldo / medida.respuestas * 100) : 0, motivoRespaldo: { ...medida.motivoRespaldo }, intenciones: { ...medida.intenciones }, p50ms: q(0.5), p95ms: q(0.95) };
 }
 
 // Algunos modelos escriben la llamada a herramienta como texto: no mostrarla nunca
@@ -102,6 +106,23 @@ function parcial(acumulado) {
     return corte > 0 ? limpiarTexto(t.slice(0, corte)) : '';
 }
 
+/**
+ * Cifras con unidad (Lurs, $, USD, COP, %, GB, MB, días, horas, mensajes) de la respuesta que no aparecen en ninguna fuente.
+ * Se comparan solo los dígitos («1.000», «1000» y «1,000» son la misma cifra). → ['300 Lurs', …]
+ */
+const UNIDAD = /(?:(?:US)?\$|USD|COP)\s?(\d[\d.,]*)|(\d[\d.,]*)\s?(lurs?|uc|usd|cop|d[oó]lares|pesos|%|gb|mb|d[ií]as|horas|mensajes|semanas|meses)\b/gi;
+function cifrasNuevas(texto, fuentes) {
+    const digitos = v => String(v).replace(/[.,](?=\d{3}\b)/g, '').replace(/[.,]0+$/, '').replace(/[^\d.,]/g, '').replace(',', '.');
+    const conocidas = new Set((String(fuentes || '').match(/\d[\d.,]*/g) || []).map(digitos).concat((String(fuentes || '').match(/\d+/g) || [])));
+    const raras = [];
+    for (const m of String(texto || '').matchAll(UNIDAD)) {
+        const n = digitos(m[1] || m[2]);
+        if (!n || conocidas.has(n) || conocidas.has(String(+n))) continue;
+        if (!raras.includes(m[0].trim())) raras.push(m[0].trim());
+    }
+    return raras.slice(0, 5);
+}
+
 const recorte = o => { const s = JSON.stringify(o); return s.length > 3500 ? s.slice(0, 3500) + '…' : s; };
 
 /**
@@ -112,16 +133,19 @@ const recorte = o => { const s = JSON.stringify(o); return s.length > 3500 ? s.s
 async function responder(p, deps) {
     const t0 = Date.now(), limite = t0 + PLAZO_MS;
     const salida = { items: new Map(), acciones: [] };
-    const ctx = { usuario: p.usuario || null, gustos: p.gustos, salida };
+    const ctx = { usuario: p.usuario || null, gustos: p.gustos, salida, dispositivo: p.dispositivo || null };
     const { ejecutores, vistos } = H.crear(deps, ctx);
     const usadas = [];
     const uso = { entrada: 0, salida: 0 };   // tokens de todas las vueltas: con ellos se cobra Nexa en Lurs (nexus/tarifa.js)
-    const previos = (p.historial || []).filter(h => h?.texto && ['user', 'assistant'].includes(h.rol)).slice(-8);
+    const previos = (p.historial || []).filter(h => h?.texto && ['user', 'assistant'].includes(h.rol)).slice(-TURNOS);
     const intento = clasificar(p.mensaje, previos);
 
     const mensajes = [{ role: 'system', content: sistema({ ...p, intencion: intento.intencion }) }];
     // Las respuestas guardadas antes del cambio de nombre no deben enseñarle al modelo a llamarse de otra forma
-    for (const h of previos) mensajes.push({ role: h.rol, content: String(h.texto).slice(0, h.rol === 'assistant' ? 600 : 800).replace(h.rol === 'assistant' ? /\bNEXUS\b|\bNexus\b/g : /$^/, 'Nexa') });
+    // La última respuesta con código se conserva casi entera: «cámbiale el color» o «¿y si falla?» necesitan el código que Nexa dio.
+    // El resto se recorta, como antes, para que una conversación larga no encarezca cada mensaje.
+    const ultimaConCodigo = previos.map(h => h.rol === 'assistant' && /```/.test(h.texto)).lastIndexOf(true);
+    previos.forEach((h, i) => mensajes.push({ role: h.rol, content: String(h.texto).slice(0, h.rol !== 'assistant' ? LARGO_USUARIO : i === ultimaConCodigo && i >= previos.length - 4 ? LARGO_CODIGO : LARGO_NEXA).replace(h.rol === 'assistant' ? /\bNEXUS\b|\bNexus\b/g : /$^/, 'Nexa') }));
     mensajes.push({ role: 'user', content: String(p.mensaje).slice(0, 1500) });
 
     let texto = '', fuente = null, motivo = llm.disponible() ? 'sin_respuesta' : 'sin_clave';
@@ -143,19 +167,24 @@ async function responder(p, deps) {
     // (son más de la mitad de los tokens de cada vuelta). Ante la duda, todas.
     const def = n => H.DEFINICIONES.filter(d => n.includes(d.function.name));
     const BASE = ['reglas_upgames', 'proponer_accion', 'mi_cuenta'];
-    const herramientas = !seguro ? H.DEFINICIONES
+    const herramientas = intento.intencion === 'compatibilidad' ? def([...BASE, 'buscar_contenido', 'ver_contenido', 'funciona_en_mi_equipo', 'mostrar_contenido'])
+        : intento.intencion === 'consejos' ? def([...BASE, 'mis_publicaciones', 'consejos_publicacion'])
+        : !seguro ? H.GENERALES
         : intento.intencion === 'educativa' ? def([...BASE, 'academy_cursos'])
         : intento.tema ? def([...BASE, ...({ publicar: ['mi_almacenamiento'], blogs: ['buscar_blogs'] }[intento.intencion] || [])])
         : ['saludo', 'gracias', 'tecnica'].includes(intento.intencion) ? def(BASE)
         : intento.intencion === 'mi_cuenta' ? def([...BASE, 'mis_publicaciones', 'mi_almacenamiento'])
-        : H.DEFINICIONES;
+        : intento.intencion === 'mis_publicaciones' ? def([...BASE, 'mis_publicaciones', 'consejos_publicacion', 'mi_almacenamiento'])
+        : H.GENERALES;
+    // Código y explicaciones de Premium: el modelo razona más antes de responder (más tokens de razonamiento y unos segundos más)
+    const esfuerzo = p.premium && ['tecnica', 'educativa'].includes(intento.intencion) ? 'medium' : 'low';
     if (llm.disponible()) {
         for (let ronda = 0; ronda <= MAX_RONDAS; ronda++) {
-            // Premium usa el modelo más potente y respuestas más largas; gratis, el modelo rápido.
+            // Premium usa el modelo más potente (lo dicen los Términos) y respuestas más largas; gratis, el modelo rápido.
             // La última ronda va sin herramientas y con una instrucción expresa: obliga a redactar con lo ya consultado.
             const ultima = ronda === MAX_RONDAS;
             if (ultima) mensajes.push({ role: 'system', content: 'Responde ya al usuario con lo que has consultado. No llames a más herramientas.' });
-            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1200 : 800, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite,
+            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1400 : 1000, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite, esfuerzo,
                 alTexto: typeof p.alTexto === 'function' ? acc => { const t = parcial(acc); if (t) p.alTexto(t); } : undefined });
             if (r?.uso) { uso.entrada += r.uso.entrada || 0; uso.salida += r.uso.salida || 0; }
             if (!r) { motivo = Date.now() > limite - 1500 ? 'tiempo' : (llm.estado().ultimoErrorTipo || 'sin_respuesta'); break; }
@@ -176,6 +205,21 @@ async function responder(p, deps) {
             // Si había más de 5 llamadas, responder también a las sobrantes (el API exige una respuesta por llamada)
             for (const ll of llamadas.slice(5)) resultados.push({ role: 'tool', tool_call_id: ll.id, content: '{"error":"demasiadas llamadas a la vez"}' });
             mensajes.push(...resultados);
+        }
+    }
+
+    // Cifras que no salen de ningún dato consultado (Lurs, precios, %, días…): una sola vuelta de corrección, sin herramientas.
+    // Solo en preguntas sobre la plataforma o la cuenta, que es donde una cifra inventada engaña; casi nunca se activa.
+    if (texto && (intento.tema || ['mi_cuenta', 'mis_publicaciones', 'consejos'].includes(intento.intencion)) && Date.now() < limite - 6000) {
+        const fuentes = [p.mensaje, ...previos.filter(h => h.rol === 'user').map(h => h.texto), ...mensajes.slice(1).filter(m => m.role === 'tool' || m.role === 'system').map(m => m.content)].join(' ');
+        const raras = cifrasNuevas(texto, fuentes);
+        if (raras.length) {
+            mensajes.push({ role: 'assistant', content: texto }, { role: 'system', content: `Revisa tu respuesta: estas cifras no aparecen en los datos consultados: ${raras.join(', ')}. Corrígela usando SOLO los datos consultados; si no tienes una cifra, dilo sin inventarla. Una suma o resta directa de los datos sí vale. Escribe solo la respuesta corregida, con el mismo formato.` });
+            const r = await llm.completar({ mensajes, maxTokens: p.premium ? 1400 : 1000, temperatura: 0.2, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite,
+                alTexto: typeof p.alTexto === 'function' ? acc => { const t = parcial(acc); if (t) p.alTexto(t); } : undefined });
+            if (r?.uso) { uso.entrada += r.uso.entrada || 0; uso.salida += r.uso.salida || 0; }
+            const corregido = r && !(r.mensaje.tool_calls || []).length ? limpiarTexto(r.mensaje.content) : '';
+            if (corregido) { texto = corregido; medida.corregidas++; }
         }
     }
 
@@ -275,4 +319,4 @@ async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
     return 'Ahora mismo mi IA está con disponibilidad limitada y no puedo responder bien a esa pregunta. Sí puedo ayudarte con cosas de Lurveta: contarte qué servicios hay, mostrarte los cursos de Academy, buscar juegos, mods o apps en el catálogo, o revisar tu cuenta y tus retiros. ¿Con cuál de esas te ayudo? También puedes repetir tu pregunta en unos minutos.';
 }
 
-module.exports = { responder, sistema, limpiarTexto, parcial, modoBasico, estadisticas, PLAZO_MS };
+module.exports = { responder, sistema, limpiarTexto, parcial, modoBasico, estadisticas, cifrasNuevas, PLAZO_MS };

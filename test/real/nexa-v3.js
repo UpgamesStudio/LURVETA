@@ -30,6 +30,8 @@ const CASOS = {
   pantallazo: { q: 'que es Lurveta?', r: [200, { ok: true, texto: 'Lurveta es una plataforma con varios servicios que comparten la misma cuenta y los mismos Lurs:\n- Biblioteca: juegos indie, mods, apps, software, herramientas y videos publicados por la comunidad; ver y descargar es libre.\n- Videos: feed vertical a pantalla completa.\n- Blogs: crea tu propio sitio o blog con un editor de bloques.\n- Chats: mensajes privados y grupos.\n- Academy: cursos de programación con ejercicios, evaluaciones y certificado.\n- Planes (antes Economía): Premium, Lurs, ganancias y retiros.\n- Business: modo profesional para organizar publicaciones en proyectos y trabajar en equipo.\n- Nexa: esta IA que te ayuda.\n(Shield Cloud es un proyecto futuro y aún no está disponible).', items: [] }] },
   hilo: { q: '¿y cuánto cuesta Premium?', historial: [{ rol: 'user', texto: 'que es Lurveta?' }, { rol: 'assistant', texto: 'Lurveta es una plataforma para crear, publicar y descubrir.\n\n- **Biblioteca:** juegos, mods y apps.\n- **Academy:** cursos de programación.' }], r: [200, { ok: true, texto: 'Premium mensual cuesta US$13,99.\n\nIncluye Academy, más mensajes de Nexa y 10 GB.', items: [], acciones: [{ tipo: 'ir_a', valor: 'economia', etiqueta: 'Ver Planes' }] }] },
   vivo: { q: 'explícame qué es una variable', sse: true, r: [200, { ok: true, texto: 'Una variable es un nombre que guarda un valor.\n\n```python\nedad = 20\n```\n\n- Puede cambiar de valor.\n- Tiene un tipo: número, texto…', items: [], acciones: [] }] },
+  equipo: { q: '¿Ruta Nocturna funciona en mi celular?', r: [200, { ok: true, texto: 'Sí, debería irte bien en tu celular.\n\n- **GPU:** tu Adreno 740 es de gama alta, de sobra para este juego.\n- **RAM:** tienes 8 GB o más y pide 3 GB.\n\nSi notas tirones, baja la calidad gráfica en el menú del juego. Es una estimación, no una prueba real.', items: [{ id: ID(1) }], acciones: [] }] },
+  consejos: { q: '¿cómo consigo más descargas en mi mod?', r: [200, { ok: true, texto: 'Tu mod **Texturas HD Castillo** puede rendir más con tres ajustes.\n\n1. Escribe una descripción más completa: qué incluye y cómo instalarlo.\n2. Añade dos capturas del resultado.\n3. Pon etiquetas con el juego y la versión.\n\nLleva 148 descargas y su puntuación es 6,5 de 10.', items: [], acciones: [{ tipo: 'ir_a', valor: 'herramientas', etiqueta: 'Editar publicación' }] }] },
   html: { q: 'prueba', r: [200, { ok: true, texto: 'Hola <img src=x onerror="window.__xss=1"> y **negrita**.\n\n<script>window.__xss=2</script>', items: [] }] },
   invitado: { q: 'hola nexa', sesion: false, r: [401, { ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' }] },
   limite: { q: 'otra pregunta', r: [402, { ok: false, code: 'IA_LIMITE', error: 'Usaste tus 10 mensajes gratis de hoy. Puedes seguir con Lurs o hacerte Premium.' }] },
@@ -81,6 +83,11 @@ const ESPERADO = {
   vivo: async (p, v) => {
     C.prueba('en vivo: llega la respuesta completa con su formato', v.lead === 'Una variable es un nombre que guarda un valor.' && v.pre === 1 && v.li === 2 && !/está escribiendo/.test(v.texto), v.lead);
   },
+  equipo: async (p, v) => {
+    C.prueba('la pregunta manda el equipo que detecta la app (para «¿me funciona?»)', !!CASOS.equipo.dispositivo && typeof CASOS.equipo.dispositivo.so === 'string', JSON.stringify(CASOS.equipo.dispositivo || null));
+    C.prueba('veredicto como titular y razones en lista', v.lead === 'Sí, debería irte bien en tu celular.' && v.li === 2, v.lead);
+  },
+  consejos: async (p, v) => C.prueba('consejos numerados y el botón para editar', v.ol === 3 && v.botones.join('|') === 'Editar publicación', v.botones.join('|')),
   html: async (p, v) => {
     C.prueba('el HTML de una respuesta se muestra como texto y no se ejecuta', v.xss === null && /<img src=x/.test(v.texto) && v.img === 0, String(v.xss));
   },
@@ -124,7 +131,7 @@ const ESPERADO = {
         const cuerpo = ev('parcial', { texto: t.slice(0, 20) }) + ev('parcial', { texto: t.slice(0, 60) }) + ev('fin', c.r[1]);
         return setTimeout(() => r.fulfill({ status: 200, contentType: 'text/event-stream; charset=utf-8', body: cuerpo, headers: cors }), 600);
       }
-      if (ruta === '/nexus/chat') { if (q.postDataJSON()?.stream !== true) c.sinStream = true; return setTimeout(() => json(c.r[1], c.r[0]), 600); }
+      if (ruta === '/nexus/chat') { if (q.postDataJSON()?.stream !== true) c.sinStream = true; c.dispositivo = q.postDataJSON()?.dispositivo || null; return setTimeout(() => json(c.r[1], c.r[0]), 600); }
       if (ruta === '/nexus/historial') { if (q.method() === 'DELETE') { c.borrado = (c.borrado || 0) + 1; return json({ ok: true }); } return json({ ok: true, historial: c.historial || [] }); }
       if (ruta === '/nexus/cuota') return json({ ok: true, premium: false, gratisDia: 10, usadosHoy: 10, restantesHoy: 0, creditos: 0, lurs: { activo: false, disponibles: 120, lursMillonEntrada: 200, lursMillonSalida: 400, minimo: 1 } });
       if (ruta.startsWith('/search/query')) return json({ success: true, items: [] });
