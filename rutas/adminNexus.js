@@ -254,7 +254,15 @@ Las decisiones finales son del administrador: recomienda, no ordenes.`;
         }
     });
 
-    return { recopilar, acciones };
+    // Para Telegram (rutas/nexaTelegram.js): el dueño pregunta desde fuera del panel con los mismos datos
+    const DUENO = { usuario: 'dueño', rol: 'owner' };
+    async function preguntar(mensaje) {
+        const datos = await recopilar(DUENO);
+        const contexto = `DATOS ACTUALES DEL PANEL (JSON, ${new Date().toLocaleString('es')}):\n${JSON.stringify(datos)}\n\nACCIONES DETECTADAS:\n${acciones(datos).map(x => `- [${x.prioridad}] ${x.texto}`).join('\n') || '- Nada urgente'}`;
+        const ia = await llm.texto(sistemaBase(DUENO) + '\nEstás respondiendo por Telegram: sé breve (máximo 6 líneas) y sin formato Markdown.\n\n' + contexto, [{ role: 'user', content: String(mensaje).slice(0, 1500) }], { maxTokens: 500, temperatura: 0.35 });
+        return ia ? ia.texto : null;
+    }
+    return { recopilar, acciones, consultar: { acciones: async () => acciones(await recopilar(DUENO)), preguntar } };
 }
 
 module.exports = { registrar };
