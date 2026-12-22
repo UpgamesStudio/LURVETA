@@ -108,6 +108,57 @@ A.Decision.create = async d => { const o = { ...d, _id: 'd' + guardadas.length }
     try { A.evento('reporte', { id: ID }, { logger: { warn() {}, info() {} } }); } catch (_) { lanzo = true; }
     nota(!lanzo, 'evento() nunca rompe la ruta que lo llama');
 
+    console.log('\nNexa agente · etapa 2 (actuar con deshacer)');
+    // Juego simulado con estado real para poder actuar y deshacer
+    const estado = { status: 'aprobado', linkStatus: 'online' };
+    const Jm = mongoose.models.Juego;
+    const origJ = { findById: Jm.findById, updateOne: Jm.updateOne };
+    Jm.findById = () => cadena(JUEGO && { ...JUEGO, ...estado });
+    Jm.updateOne = async (f, u) => { const coincide = Object.entries(f).every(([k, v]) => k === '_id' || estado[k] === v); if (!coincide) return { matchedCount: 0, modifiedCount: 0 }; Object.assign(estado, u.$set); cambios++; return { matchedCount: 1, modifiedCount: 1 }; };
+    let undoGuardado = null;
+    A.Decision.countDocuments = async () => 0;
+    A.Decision.findById = () => cadena(undoGuardado);
+    A.Decision.updateOne = async (_f, u) => { Object.assign(undoGuardado, u.$set); };
+    const caso = async () => { reset(); Object.assign(estado, { status: 'aprobado', linkStatus: 'online' }); JUEGO.reportes = 6; JUEGO.reportesDesglose.malware = 2; return A.procesar('reporte', { id: ID, motivo: 'malware' }); };
+
+    REG = { ...REG, modo: 'actuar', acciones: ['ocultar'], umbral: 0.85, topeDiario: 20 }; A._reset();
+    d = await caso();
+    nota(!d.ejecutada && /servidor/.test(d.ejecucion.motivoNo) && estado.status === 'aprobado', 'sin NEXA_AGENTE_ACCIONES=1 nunca actúa, aunque el panel diga «actuar»', JSON.stringify(d.ejecucion));
+    process.env.NEXA_AGENTE_ACCIONES = '1';
+    REG = { ...REG, modo: 'observador' }; A._reset();
+    d = await caso();
+    nota(!d.ejecutada && estado.status === 'aprobado', 'en modo observador no actúa aunque el servidor lo permita');
+    REG = { ...REG, modo: 'actuar', acciones: ['revisar'] }; A._reset();
+    d = await caso();
+    nota(!d.ejecutada && /no permitida/.test(d.ejecucion.motivoNo), 'no hace una acción que el dueño no permitió');
+    REG = { ...REG, acciones: ['ocultar'] }; A._reset();
+    d = await caso();
+    nota(d.ejecutada && estado.status === 'pendiente' && estado.linkStatus === 'revision', 'con todo permitido oculta la publicación', JSON.stringify(estado));
+    nota(d.ejecucion.antes.status === 'aprobado' && d.ejecucion.antes.linkStatus === 'online', 'guarda cómo estaba para poder deshacer');
+    undoGuardado = { ...d, _id: 'x', objetivo: d.objetivo };
+    let u = await A.deshacer('x', 'jhonatan');
+    nota(u.ok && estado.status === 'aprobado' && estado.linkStatus === 'online' && undoGuardado.deshecha?.por === 'jhonatan', 'deshacer la devuelve a como estaba y anota quién');
+    u = await A.deshacer('x', 'jhonatan');
+    nota(!u.ok && u.status === 409, 'no se deshace dos veces');
+    d = await caso(); undoGuardado = { ...d, _id: 'y' };
+    Object.assign(estado, { status: 'rechazado' });   // una persona la cambió después
+    u = await A.deshacer('y', 'jhonatan');
+    nota(!u.ok && u.status === 409 && estado.status === 'rechazado', 'si una persona la cambió después, deshacer no pisa su cambio');
+    // Umbral y tope
+    reset(); Object.assign(estado, { status: 'aprobado', linkStatus: 'online' }); JUEGO.reportes = 6; JUEGO.reportesDesglose.malware = 0;
+    REG = { ...REG, acciones: ['revisar', 'ocultar'] }; A._reset();
+    d = await A.procesar('reporte', { id: ID, motivo: 'caido' });   // regla de 5 reportes, no final, sin modelo → confianza 0.7
+    nota(!d.ejecutada && /umbral/.test(d.ejecucion.motivoNo), 'bajo el umbral de confianza no actúa', JSON.stringify(d.ejecucion));
+    A.Decision.countDocuments = async () => 20;
+    d = await caso();
+    nota(!d.ejecutada && /tope/.test(d.ejecucion.motivoNo), 'al llegar al tope diario deja de actuar');
+    A.Decision.countDocuments = async () => 0;
+    // Nunca rechaza ni borra
+    let v2 = A.validarReglamento({ modo: 'actuar', acciones: ['rechazar', 'eliminar', 'ocultar'], reglas: [] });
+    nota(v2.ok && JSON.stringify(v2.reglamento.acciones) === '["ocultar"]', 'el reglamento solo admite «revisar» y «ocultar» como acciones');
+    delete process.env.NEXA_AGENTE_ACCIONES;
+    Object.assign(Jm, origJ);
+
     console.log(`\n  ${bien} bien, ${mal} mal\n`);
     setTimeout(() => process.exit(mal ? 1 : 0), 50);
 })().catch(e => { console.error(e); process.exit(1); });
