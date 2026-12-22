@@ -1,0 +1,122 @@
+
+Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)
+
+lurveta · «que es Lurveta?»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ titular corto y completo, sin «…»
+  ✓ la lista sale como lista (7 elementos)
+  ✓ negrita dentro de la lista
+  ✓ el texto no se repite
+  ✓ los dos botones de Nexa aparecen
+  ✓ «Ver Planes» abre Planes
+  ✓ sin errores de JavaScript
+
+codigo · «¿cómo recorro una lista en Python?»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ el botón Copiar copia el código
+  ✓ dos bloques de código con su sangría
+  ✓ código en línea
+  ✓ dice cuánto costó en Lurs
+  ✓ sin errores de JavaScript
+
+recomendar · «recomiéndame juegos sin conexión»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ con resultados se queda el modo catálogo de siempre (sin burbujas de chat)
+  ✓ tarjeta MEJOR OPCIÓN y las demás
+  ✓ «Ver todos los juegos» abre Explorar con Juegos
+  ✓ sin errores de JavaScript
+
+pasos · «¿cómo publico mi juego?»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ pasos numerados del 1 al 4
+  ✓ una pregunta se ve como chat: tu mensaje en burbuja y Nexa debajo
+  ✓ sin errores de JavaScript
+
+largo · «explícame cómo funcionan los retiros de ganancias en Lurveta y qué necesito»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ sin titular cuando la primera frase es larga, y sin «…»
+  ✓ dos párrafos
+  ✓ sin errores de JavaScript
+
+pantallazo · «que es Lurveta?»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ la respuesta del pantallazo: titular entero y lista
+  ✓ sin errores de JavaScript
+
+hilo · «¿y cuánto cuesta Premium?»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ la conversación guardada se ve arriba de la pregunta actual
+  ✓ la pantalla abre en la pregunta actual
+  ✓ la respuesta actual conserva su titular
+  ✓ al seguir preguntando, la respuesta anterior pasa al hilo
+  ✓ «Nueva conversación» borra el historial y vuelve al inicio
+  ✓ sin errores de JavaScript
+
+pasado · «hola»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✗ las conversaciones de hace días no se mezclan con la de ahora
+      → Nexa
+recomiéndame algo
+NEXA
+
+¿Qué tipo de contenido te gustaría descubrir? ¿Juego, mod, app, software o video?
+
+¿qué eres?
+NEXA
+
+Soy Nexa, la IA de Lurveta que te ayuda a encontrar contenido.
+
+hola
+NE
+  ✓ un solo botón «Nueva conversación» como mucho
+  ✗ aparece «Historial»
+  ✓ sin errores de JavaScript
+
+vivo · «explícame qué es una variable»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ en vivo: llega la respuesta completa con su formato
+  ✓ sin errores de JavaScript
+
+equipo · «¿Ruta Nocturna funciona en mi celular?»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ la pregunta manda el equipo que detecta la app (para «¿me funciona?»)
+  ✓ veredicto como titular y razones en lista
+  ✓ sin errores de JavaScript
+
+consejos · «¿cómo consigo más descargas en mi mod?»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ consejos numerados y el botón para editar
+  ✓ sin errores de JavaScript
+
+html · «prueba»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ el HTML de una respuesta se muestra como texto y no se ejecuta
+  ✓ sin errores de JavaScript
+
+invitado · «hola nexa»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ sin cuenta ofrece crear cuenta
+  ✓ «Crear cuenta gratis» pide la sesión
+  ✓ sin errores de JavaScript
+
+limite · «otra pregunta»
+  ✓ se ve la pantalla de Nexa
+  ✓ sin desborde horizontal
+  ✓ sin cupo: «Ver opciones»
+  ✓ «Ver opciones» abre Mensajes de Nexa en la v3 (no el panel viejo)
+  ✓ sin errores de JavaScript
+
+75 bien · 2 mal
