@@ -107,14 +107,14 @@ function servirRepo() {
 
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.click('#v-nxagente [data-t="reglamento"]'); await espera(500);
-    const rg = await p.evaluate(() => ({ reglas: document.querySelectorAll('#v-nxagente .nxa-r').length, crit: document.getElementById('nxaCrit')?.value || '', sobra: document.documentElement.scrollWidth - innerWidth }));
+    const rg = await p.evaluate(() => ({ reglas: document.querySelectorAll('#v-nxagente #nxaReglas .nxa-r').length, crit: document.getElementById('nxaCrit')?.value || '', sobra: document.documentElement.scrollWidth - innerWidth }));
     C.prueba('el reglamento muestra las 7 reglas base y el criterio', rg.reglas === 7 && /Lurveta solo aloja/.test(rg.crit), JSON.stringify(rg));
     C.prueba('el reglamento no desborda en celular', rg.sobra <= 2, rg.sobra);
     await p.evaluate(() => document.querySelector('#v-nxagente .nxa-tabs')?.scrollIntoView({ block: 'start' }));
     await foto(p, '03-reglamento');
 
     // Editar: bajar la regla de 5 reportes a 3 y guardar
-    await p.evaluate(() => { const r = [...document.querySelectorAll('#v-nxagente .nxa-r')].find(x => /Cinco o más/.test(x.querySelector('.r-nombre').value)); r.querySelector('.r-nombre').value = 'Tres o más reportes'; r.querySelector('.c-valor').value = '3'; });
+    await p.evaluate(() => { const r = [...document.querySelectorAll('#v-nxagente #nxaReglas .nxa-r')].find(x => /Cinco o más/.test(x.querySelector('.r-nombre').value)); r.querySelector('.r-nombre').value = 'Tres o más reportes'; r.querySelector('.c-valor').value = '3'; });
     await p.click('#nxaGuardar'); await espera(1200);
     const rgDb = await db.collection('nexa_reglamento').findOne({ _id: 'actual' });
     const r3 = rgDb?.reglas.find(x => x.id === 'reportes-5');
@@ -139,7 +139,7 @@ function servirRepo() {
     await p.click('#v-nxagente [data-t="reglamento"]'); await espera(500);
     p.once('dialog', dl => dl.accept());
     await p.evaluate(() => { document.querySelector('input[name="nxaModo"][value="actuar"]').checked = true; document.querySelector('#nxaTab .m-acc[value="ocultar"]').checked = true; });
-    await p.evaluate(() => document.querySelector('#v-nxagente .nxa-r')?.scrollIntoView({ block: 'start' }));
+    await p.evaluate(() => document.querySelector('#v-nxagente .nxa-modo')?.scrollIntoView({ block: 'start' }));
     await foto(p, '05-modo-actuar');
     await p.click('#nxaGuardar'); await espera(1200);
     const rg2 = await db.collection('nexa_reglamento').findOne({ _id: 'actual' });
