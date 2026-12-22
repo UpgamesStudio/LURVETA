@@ -47,12 +47,16 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
 
 (async () => {
   const C = contador('SEO: portada, metadatos, datos estructurados, vistas previas y sitemap');
-  const pick = dir => fs.readdirSync(path.join(REPO, 'public', dir)).filter(f => f.endsWith('.html') && !/^[a-f\d]{24}\.html$/.test(f))[0];
+  // Las páginas por publicación, tema y creador las genera el catálogo real (scripts/generar-paginas.js): con un catálogo
+  // pequeño puede no haber temas, y su carpeta no existe. Publicación y creador se exigen siempre; el tema, si lo hay.
+  const pick = dir => { const d = path.join(REPO, 'public', dir); return fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.html') && !/^[a-f\d]{24}\.html$/.test(f))[0] : undefined; };
+  const hayTemas = !!pick('j');
   const PAGINAS = [
     ['portada', 'index.html', 'https://lurveta.com/'],
-    ['publicación', `public/p/${pick('p')}`, null], ['tema', `public/j/${pick('j')}`, null], ['creador', `public/u/${pick('u')}`, null],
+    ['publicación', `public/p/${pick('p')}`, null], ...(hayTemas ? [['tema', `public/j/${pick('j')}`, null]] : []), ['creador', `public/u/${pick('u')}`, null],
     ['guía de blogs', 'public/blogs-guia.html', 'https://lurveta.com/public/blogs-guia.html'],
   ];
+  C.prueba('hay páginas generadas de publicación y de creador', !!pick('p') && !!pick('u'));
   C.seccion('Metadatos en el HTML (lo que leen Google, WhatsApp, Facebook, Discord, Telegram y X)');
   const vistos = { title: new Map(), desc: new Map() };
   for (const [n, f, canonEsperada] of PAGINAS) {
@@ -85,7 +89,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
   C.prueba('la portada enlaza a la biblioteca', /href="public\/biblioteca\.html"/.test(html));
   const puente = cabecera(fs.readFileSync(path.join(REPO, 'public/biblioteca.html'), 'utf8'));
   C.prueba('biblioteca: canónica a la portada e indexación permitida', puente.canon === 'https://lurveta.com/' && !/\bnoindex\b/i.test(puente.robots || ''), JSON.stringify(puente));
-  const otras = ['public/p', 'public/j', 'public/u'].flatMap(d => fs.readdirSync(path.join(REPO, d)).filter(f => f.endsWith('.html')).map(f => cabecera(fs.readFileSync(path.join(REPO, d, f), 'utf8')).canon));
+  const otras = ['public/p', 'public/j', 'public/u'].filter(d => fs.existsSync(path.join(REPO, d))).flatMap(d => fs.readdirSync(path.join(REPO, d)).filter(f => f.endsWith('.html')).map(f => cabecera(fs.readFileSync(path.join(REPO, d, f), 'utf8')).canon));
   C.prueba(`las páginas generadas no se canonizan todas a la portada (${otras.filter(c => c === 'https://lurveta.com/').length}/${otras.length})`, otras.length > 0 && !otras.includes('https://lurveta.com/'));
   const jpg = fs.readFileSync(path.join(REPO, 'public/og-upgames.jpg')), dims = tamJpg(jpg);
   C.prueba(`imagen de vista previa real de 1200×630 y liviana (${Math.round(jpg.length / 1024)} KB)`, dims && dims[0] === 1200 && dims[1] === 630 && jpg.length < 300 * 1024, JSON.stringify(dims));
@@ -97,7 +101,8 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
   const rotos = hrefs.filter(h => !fs.existsSync(path.join(REPO, h.startsWith('/') ? h.slice(1) : h.replace(/^\.\//, ''))));
   C.prueba(`enlaces internos de la portada existen (${hrefs.length})`, hrefs.length > 10 && rotos.length === 0, rotos.join(', '));
   const enlaces = (html.match(/<!--SEO:ENLACES-->([\s\S]*?)<!--\/SEO:ENLACES-->/) || [])[1] || '';
-  C.prueba('la portada enlaza temas y secciones rastreables (absolutos)', (enlaces.match(/href="\/public\/j\//g) || []).length >= 3 && !/href="\.\//.test(enlaces), enlaces.slice(0, 200));
+  const nTemas = hayTemas ? fs.readdirSync(path.join(REPO, 'public', 'j')).filter(f => f.endsWith('.html')).length : 0;
+  C.prueba('la portada enlaza temas (los que haya, hasta 3), publicaciones y secciones rastreables (absolutos)', (enlaces.match(/href="\/public\/j\//g) || []).length >= Math.min(3, nTemas) && /href="\/public\/p\//.test(enlaces) && /href="\/public\/blogs-guia\.html"/.test(enlaces) && !/href="\.\//.test(enlaces), enlaces.slice(0, 200));
   C.seccion('Sitemap publicado (public/sitemap.xml) y su saneado');
   const Seo = require(path.join(REPO, 'modulos/seo.js'));
   const pub = fs.readFileSync(path.join(REPO, 'public/sitemap.xml'), 'utf8'), locsPub = [...pub.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x => x[1]);
@@ -119,10 +124,10 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
         return { url: location.pathname, h1: h?.innerText.replace(/\s+/g, ' ').trim(), h1Visible: !!hr && hr.width > 100 && hr.height > 10 && hr.top < innerHeight,
           lib: !!document.getElementById('main-view'), sobra: document.documentElement.scrollWidth - innerWidth,
           ctas: [...document.querySelectorAll('a[href="login.html?registro=1"]')].filter(a => a.getBoundingClientRect().width > 0).length,
-          tira: document.querySelectorAll('#lp-tira a[href]').length, faq: document.querySelectorAll('#preguntas details').length };
+          tira: document.querySelectorAll('#lp-tira a[href]').length, tiraOculta: document.querySelector('.v3l-tira-sec')?.hidden === true, faq: document.querySelectorAll('#preguntas details').length };
       });
       C.prueba(`${n}: portada independiente en / con H1 visible al cargar`, r.url === '/' && r.h1Visible && r.h1 === 'Todo lo que se crea, vive aquí.' && !r.lib, JSON.stringify(r));
-      C.prueba(`${n}: llamadas a crear cuenta, proyectos reales y preguntas (sin API también)`, r.ctas >= 2 && r.tira >= 6 && r.faq >= 4, JSON.stringify(r));
+      C.prueba(`${n}: llamadas a crear cuenta y preguntas; sin API, la tira de proyectos queda oculta y sin publicaciones viejas`, r.ctas >= 2 && r.tira === 0 && r.tiraOculta && r.faq >= 4, JSON.stringify(r));
       const explorar = p.locator('#ug-explorar-biblioteca');
       await explorar.focus();
       await Promise.all([p.waitForURL('**/public/biblioteca.html', { waitUntil: 'domcontentloaded' }), p.keyboard.press('Enter')]);
@@ -130,6 +135,21 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
       const malos = err.filter(e => e !== 'undefined');   // rechazo sin motivo sin API: conocido, también antes de la migración (ver navegacion.js)
       C.prueba(`${n}: sin desborde horizontal ni errores`, r.sobra <= 1 && !malos.length, `${r.sobra}px ${malos.join(' | ')}`);
       if (CAPT) await p.screenshot({ path: path.join(CAPT, `portada-${n}.png`), fullPage: n === 'móvil' });
+      await ctx.close();
+    }
+    // La tira «Ya se descubren en Lurveta» solo aparece con 4 proyectos con portada o más, y un catálogo pequeño no es un error
+    for (const [n, cant] of [['catálogo de 6', 6], ['catálogo de 2', 2]]) {
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const avisos = [];
+      await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app/, r => r.abort());
+      await ctx.route(u => u.hostname === 'api.lurveta.com', r => { const u = new URL(r.request().url());
+        if (u.pathname === '/errores/cliente') { avisos.push(r.request().postData() || ''); return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } }); }
+        if (u.pathname === '/items') return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify(Array.from({ length: cant }, (_, i) => ({ _id: String(i + 1).padStart(24, 'a'), title: `Proyecto ${i + 1}`, category: 'Mod', image: `https://res.cloudinary.com/demo/image/upload/p${i}.jpg`, descargasEfectivas: 10 - i }))) });
+        return r.abort(); });
+      const p = await ctx.newPage(); await p.goto(web.url + '/', { waitUntil: 'load' }); await espera(1500);
+      const t = await p.evaluate(() => ({ oculta: document.querySelector('.v3l-tira-sec')?.hidden === true, n: document.querySelectorAll('#lp-tira a[href]').length }));
+      if (cant >= 4) C.prueba(`${n}: la tira aparece con sus proyectos`, !t.oculta && t.n === cant, JSON.stringify(t));
+      else C.prueba(`${n}: la tira sigue oculta y no manda un aviso de error`, t.oculta && t.n === 0 && !avisos.some(x => /tira de proyectos/.test(x)), JSON.stringify({ t, avisos }));
       await ctx.close();
     }
     const nav = async (ruta, prep) => { const ctx = await b.newContext({ serviceWorkers: 'block' }); await ctx.route(/fonts\.|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
