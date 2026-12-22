@@ -1,0 +1,11 @@
+{
+  "appId": "com.lurveta.nexa",
+  "appName": "Nexa",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#050506",
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
