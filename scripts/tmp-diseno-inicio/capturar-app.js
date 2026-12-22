@@ -52,7 +52,7 @@ async function abrir(b, web, o) {
   return { ctx, p };
 }
 // Vuelve a entrar al Inicio (con el catálogo ya cargado) y lleva todas las animaciones a un instante fijo
-const reentrar = async p => { await p.evaluate(() => window.LurvetaV3.ir('explore')); await espera(700); await p.evaluate(() => window.LurvetaV3.ir('home')); await espera(120); };
+const reentrar = async p => { await p.evaluate(() => window.LurvetaV3.ir('explore')); await espera(900); await p.evaluate(() => window.LurvetaV3.ir('home')); await p.waitForSelector('#v3-nuevo', { state: 'attached', timeout: 8000 }); };
 const ir = (p, t) => p.evaluate(ms => { document.getAnimations().forEach(a => { try { a.pause(); a.currentTime = ms; } catch (_) {} }); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }, t);
 
 (async () => {

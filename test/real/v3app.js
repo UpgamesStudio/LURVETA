@@ -124,7 +124,7 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     C.prueba('al cerrar el banner vuelve «Nuevo en Lurveta»: las dos publicaciones más recientes y «Publica lo tuyo»', ini.nuevoVisible && JSON.stringify(ini.losas) === JSON.stringify(['Abrir Pub 1 Juego', 'Abrir Pub 2 Juego']) && ini.publicar, JSON.stringify(ini));
     C.prueba('preguntas y secciones miden al menos 44 px de alto y el Inicio cabe sin desplazar en 390×844', ini.sugAlto >= 44 && ini.navAlto >= 44 && ini.cabe, JSON.stringify(ini));
     C.prueba('sin desborde horizontal con los bloques nuevos', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
-    await p.locator('#v3-nuevo [data-a="ir"][data-s="explore"]').click(); await espera(900);
+    await p.locator('#v3-nuevo [data-a="ver-todo"]').click(); await espera(900);
     C.prueba('«Ver todo» abre Explorar', await pantalla(p) === 'explore');
     await p.evaluate(() => window.LurvetaV3.ir('home')); await espera(900);
     await p.locator('#v3app [data-a="nexa-sug"]').nth(1).click(); await espera(900);
