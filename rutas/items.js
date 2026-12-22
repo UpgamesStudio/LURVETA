@@ -42,6 +42,8 @@ app.put("/items/report/:id", [verificarToken, param('id').isMongoId(), body('mot
             if (cambio) juego.linkStatus = cambio.linkStatus;
         }
         logger.info(`Reporte #${juego.reportes} (${motivo}) para: ${juego.title}`);
+        // Nexa (etapa 1, observador): decide qué haría con el reporte y lo deja en su registro; no toca la publicación
+        require('../modulos/nexus/agente').evento('reporte', { id: req.params.id, motivo, detalle, reportante: usuarioReportante }, { logger });
         res.json({ success: true, ok: true, reportes: juego.reportes, linkStatus: juego.linkStatus, motivoReportado: motivo });
     } catch (error) {
         logger.error(`Error: ${error?.message}`);
@@ -365,6 +367,7 @@ app.post("/items/add", [verificarToken, body('title').notEmpty().trim().isLength
         if (sospechaN) crearNotif({ destinatario: req.usuario, tipo: 'sistema', emisor: 'Lurveta', itemId: String(nuevoJuego._id), itemTitle: 'Revisión', itemImage: nuevoJuego.image || '', mensaje: Sospecha.mensajeCreador(nuevoJuego.title, sospechaN.juego) });
         paginasSeoPronto();   // su página para Google y WhatsApp en minutos, no al día siguiente
         moderarPublicacion(nuevoJuego._id);   // Nexa revisa texto y portada; si es sexual la quita sola
+        require('../modulos/nexus/agente').evento('publicacion_nueva', { id: String(nuevoJuego._id) }, { logger });   // Nexa observa y registra su decisión (no actúa)
 
         // Fire & forget — Nexa revisa la publicación y deja consejos al autor
         nexusMentor.mentor(nuevoJuego.toObject()).then(m => {
