@@ -154,7 +154,7 @@ function servirRepo() {
     await p.click('#v-nxagente [data-t="registro"]'); await espera(400);
     await p.click('#v-nxagente [data-f="ejecutadas"]'); await espera(800);
     const tx = await p.evaluate(() => document.getElementById('v-nxagente').innerText);
-    C.prueba('el panel dice que actúa y muestra «Hecho por Nexa» con Deshacer', /Encendida y actuando/.test(tx) && /Hecho por Nexa/.test(tx) && !!document, tx.slice(0, 160));
+    C.prueba('el panel dice que actúa y muestra «Hecho por Nexa» con Deshacer', /Encendida y actuando/.test(tx) && /Hecho por Nexa/.test(tx), tx.slice(0, 160));
     await p.evaluate(() => document.querySelector('#v-nxagente [data-undo]')?.scrollIntoView({ block: 'center' }));
     await foto(p, '06-hecho-por-nexa');
     p.once('dialog', dl => dl.accept());
