@@ -1,0 +1,52 @@
+
+Nexa · agente observador (etapa 1)
+Downloading MongoDB "7.0.14": 0% (0mb / 80.8mb)
+Downloading MongoDB "7.0.14": 100% (80.8mb / 80.8mb)
+Downloading MongoDB "7.0.14": 100% (0mb / 0mb)
+
+Seguridad
+  ✓ GET /admin/nexa/agente sin sesión → 401
+  ✓ PUT /admin/nexa/agente sin sesión → 401
+  ✓ GET /admin/nexa/decisiones sin sesión → 401
+  ✓ POST /admin/nexa/decisiones/:id/revisar sin sesión → 401
+
+Un reporte real dispara a Nexa
+  ✓ el reporte responde como siempre
+  ✓ Nexa registró su decisión sobre el reporte
+  ✓ dos reportes de malware → «ocultar» por la regla del dueño, sin modelo
+  ✓ modo observador: la publicación sigue en línea (Nexa no la ocultó)
+
+Panel en celular
+  ✓ el menú tiene «Nexa · Agente» en Plataforma
+  ✓ abre con el estado «Encendida en modo observador» (el modo por defecto)
+  ✓ «Para revisar» muestra solo lo que Nexa dejó para el equipo (2)
+  ✓ dice lo que haría y que no lo hizo
+  ✓ sin desborde horizontal en celular
+  ✓ «Todas» muestra las 4 decisiones
+  ✓ «De acuerdo» se guarda con quién lo marcó
+  ✓ el acierto según el equipo pasa a 100 %
+  ✓ el reglamento muestra las 7 reglas base y el criterio
+  ✓ el reglamento no desborda en celular
+  ✓ guardar el reglamento escribe la regla cambiada (3 reportes)
+  ✓ un reglamento inválido se rechaza con los errores
+  ✓ el interruptor la apaga
+  ✓ apagada, un reporte nuevo ya no se registra
+  ✓ se vuelve a encender
+
+Etapa 2 · actuar con deshacer (servidor con NEXA_AGENTE_ACCIONES=1)
+  ✓ el dueño activa «actuar» solo con «ocultar»
+  ✓ con dos reportes de malware Nexa la oculta sola
+  ✓ el panel dice que actúa y muestra «Hecho por Nexa» con Deshacer
+  ✓ «Deshacer» la devuelve a como estaba
+  ✓ queda anotado quién la deshizo
+
+Etapa 3 · «no sé», correcciones y casos de prueba
+  ✓ «No estuvo segura» muestra lo que Nexa escaló
+  ✓ la corrección se guarda para que Nexa aprenda
+  ✓ «Probar con casos» pasa el reglamento por los casos fijos
+
+Salud general
+  ✓ sin errores de JavaScript en el panel
+  ✓ sin errores de Nexa en el servidor
+
+33 bien · 0 mal
