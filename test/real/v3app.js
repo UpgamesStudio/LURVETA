@@ -2,6 +2,8 @@
 /**
  * La app v3 (public/lurveta-v3app.js) en un navegador real, con la API simulada (no toca producción):
  *  - Inicio como el diseño: saludo, titular, barra de Nexa abajo, sin hueco, y las secciones Explorar · Blog · Video debajo de la barra (ajuste de Jhonatan)
+ *  - Inicio rediseñado (22 dic 2026): tres preguntas para Nexa que se pueden tocar, «Nuevo en Lurveta» con las dos más recientes y «Publica lo tuyo»,
+ *    invitación a publicar con el catálogo vacío, y el banner de planes ocupando ese lugar hasta que se cierra
  *  - sin barra inferior ni cabecera vieja; el panel admin no aparece en ninguna parte
  *  - Explorar: categorías, tarjeta destacada, En tendencia y Catálogo con las publicaciones reales; filtra por categoría
  *  - tocar una tarjeta abre la Publicación con la transición del diseño; «atrás» vuelve; los enlaces ?id= abren la publicación
@@ -29,7 +31,7 @@ const MIAS = [it(41, 'Juego', { usuario: 'tester', title: 'GTA IV Lite', status:
 const BLOG = (i) => ({ id: `e${i}`, blogId: `b${i}`, titulo: `Guía ${i}`, resumen: 'Resumen', portada: 'https://res.cloudinary.com/demo/image/upload/sample.jpg', url: `https://lurveta.com/b/x/e/guia-${i}`, blog: `Blog ${i}`, usuario: `autor${i}`, fecha: hace(i), etiquetas: ['guía'] });
 
 async function abrir(b, web, vp, o = {}) {
-  const op = { sesion: false, chat: () => [200, { ok: true, texto: 'Encontré tres juegos que funcionan sin conexión. Empieza por el primero.', items: [{ id: ID(1) }, { id: ID(2) }, { id: ID(8) }] }], ...o };
+  const op = { sesion: false, chat: () => [200, { ok: true, texto: 'Encontré tres juegos que funcionan sin conexión. Empieza por el primero.', items: [{ id: ID(1) }, { id: ID(2) }, { id: ID(8) }] }], items: ITEMS, ...o };
   const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', ...(vp.width < 600 ? { isMobile: true, hasTouch: true } : {}) });
   await ctx.addInitScript(([s]) => {
     try {
@@ -56,7 +58,7 @@ async function abrir(b, web, vp, o = {}) {
     if (p === '/colecciones/usuario/tester') return json({ colecciones: [] });
     if (/^\/items\/[a-f\d]{24}$/.test(p) && q.method() === 'DELETE') { visto.borrados.push(p.slice(7)); return json({ success: true, ok: true }); }
     if (/^\/items\/[a-f\d]{24}$/.test(p) && q.method() === 'PUT') { visto.guardados.push(JSON.parse(q.postData() || '{}')); return json({ success: true }); }
-    if (p === '/items') return json(ITEMS);
+    if (p === '/items') return json(op.items);
     if (/^\/items\/[a-f\d]{24}$/.test(p)) return json(ITEMS.find(x => x._id === p.slice(7)) || {}, ITEMS.some(x => x._id === p.slice(7)) ? 200 : 404);
     if (/^\/items\/[a-f\d]{24}\/vista$/.test(p)) { visto.vistas.push(p.split('/')[2]); return json({ success: true }); }
     if (/^\/items\/[a-f\d]{24}\/resenas$/.test(p)) return json({ resumen: { n: 1, promedio: 5, si: 1, no: 0, dist: [0, 0, 0, 0, 1] }, resenas: [{ usuario: 'ana', estrellas: 5, funciono: true, texto: 'Funciona perfecto', fecha: hace(1) }], mia: null });
@@ -98,7 +100,7 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
 
   C.seccion('Inicio (invitado)');
   {
-    const { ctx, p, errores } = await abrir(b, web, VP);
+    const { ctx, p, errores, visto } = await abrir(b, web, VP);
     C.prueba('la app v3 está montada y empieza en el Inicio', await pantalla(p) === 'home' && await visible(p, '#v3app main.v3-scr'));
     const h = await p.evaluate(() => ({ h1: document.querySelector('#v3app h1')?.textContent, saludo: document.querySelector('#v3app .v3-home span.v3-rise')?.textContent,
       tabs: [...document.querySelectorAll('#v3app nav[aria-label="Secciones"] button')].map(x => x.textContent.trim()) }));
@@ -109,7 +111,34 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     C.prueba('sin barra inferior ni cabecera vieja a la vista', !(await visible(p, '#bottom-nav')) && !(await visible(p, '#app-header')));
     C.prueba('sin desborde horizontal', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
     if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-inicio.png') });
+    // Inicio rediseñado: en la primera visita el banner de planes ocupa el lugar de «Nuevo en Lurveta» hasta que se cierra
+    const conBanner = await p.evaluate(() => ({ banner: !!document.querySelector('#v3-banner [data-a="banner-cerrar"]'), nuevoOculto: document.getElementById('v3-nuevo')?.hidden }));
+    C.prueba('primera visita: el banner de planes ocupa el lugar de «Nuevo en Lurveta»', conBanner.banner && conBanner.nuevoOculto === true, JSON.stringify(conBanner));
+    await p.locator('#v3-banner [data-a="banner-cerrar"]').click(); await espera(300);
+    const ini = await p.evaluate(() => ({ sug: [...document.querySelectorAll('#v3app [data-a="nexa-sug"]')].map(x => x.textContent.trim()), nuevoVisible: document.getElementById('v3-nuevo')?.hidden === false,
+      losas: [...document.querySelectorAll('#v3-nuevo [data-a="abrir"]')].map(x => x.getAttribute('aria-label')), publicar: !!document.querySelector('#v3-nuevo [data-a="publicar"]'),
+      sugAlto: Math.min(...[...document.querySelectorAll('#v3app [data-a="nexa-sug"]')].map(x => x.getBoundingClientRect().height)),
+      navAlto: Math.min(...[...document.querySelectorAll('#v3app nav[aria-label="Secciones"] button')].map(x => x.getBoundingClientRect().height)),
+      cabe: document.querySelector('#v3app main.v3-scr').scrollHeight <= innerHeight + 1 }));
+    C.prueba('tres preguntas para Nexa; sin cuenta la primera es «¿Qué puedo hacer en Lurveta?»', JSON.stringify(ini.sug) === JSON.stringify(['¿Qué puedo hacer en Lurveta?', '¿Cómo publico mi proyecto?', 'Enséñame Python desde cero']), JSON.stringify(ini.sug));
+    C.prueba('al cerrar el banner vuelve «Nuevo en Lurveta»: las dos publicaciones más recientes y «Publica lo tuyo»', ini.nuevoVisible && JSON.stringify(ini.losas) === JSON.stringify(['Abrir Pub 1 Juego', 'Abrir Pub 2 Juego']) && ini.publicar, JSON.stringify(ini));
+    C.prueba('preguntas y secciones miden al menos 44 px de alto y el Inicio cabe sin desplazar en 390×844', ini.sugAlto >= 44 && ini.navAlto >= 44 && ini.cabe, JSON.stringify(ini));
+    C.prueba('sin desborde horizontal con los bloques nuevos', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
+    await p.locator('#v3-nuevo [data-a="ver-todo"]').click(); await espera(900);
+    C.prueba('«Ver todo» abre Explorar', await pantalla(p) === 'explore');
+    await p.evaluate(() => window.LurvetaV3.ir('home')); await espera(900);
+    await p.locator('#v3app [data-a="nexa-sug"]').nth(1).click(); await espera(900);
+    C.prueba('tocar una pregunta se la envía a Nexa', await pantalla(p) === 'nexa' && visto.chat === 1 && await p.evaluate(() => /¿Cómo publico mi proyecto\?/.test(document.querySelector('#v3app main').textContent)), `chat ${visto.chat}`);
     C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));
+    await ctx.close();
+  }
+  {
+    const { ctx, p, errores } = await abrir(b, web, VP, { items: [] });
+    await espera(1500);   // sin publicaciones, pasados 3 s deja de esperar el catálogo
+    await p.locator('#v3-banner [data-a="banner-cerrar"]').click(); await espera(300);
+    const v = await p.evaluate(() => { const n = document.getElementById('v3-nuevo'); return { txt: n.textContent, publicar: !!n.querySelector('[data-a="publicar"]'), losas: n.querySelectorAll('[data-a="abrir"]').length, visible: !n.hidden }; });
+    C.prueba('catálogo vacío: invitación «Sé de los primeros en publicar» con su botón, sin tarjetas', v.visible && /Sé de los primeros en publicar/.test(v.txt) && v.publicar && v.losas === 0, JSON.stringify(v));
+    C.prueba('catálogo vacío: sin errores de JavaScript', !errores.length, errores.join(' || '));
     await ctx.close();
   }
 
@@ -188,6 +217,7 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
   C.seccion('Nexa');
   {
     const { ctx, p, errores, visto } = await abrir(b, web, VP, { sesion: true });
+    C.prueba('con cuenta, la primera pregunta sugerida es «Recomiéndame algo para jugar»', await p.evaluate(() => document.querySelector('#v3app [data-a="nexa-sug"]')?.textContent.trim()) === 'Recomiéndame algo para jugar');
     await p.fill('#nx-home', 'juegos offline'); await p.press('#nx-home', 'Enter');
     await espera(500);
     C.prueba('pasa a la respuesta de Nexa', await pantalla(p) === 'nexa');
