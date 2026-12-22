@@ -28,7 +28,11 @@ const CASOS = {
   pasos: { q: '¿cómo publico mi juego?', r: [200, { ok: true, texto: 'Se publica en cuatro pasos desde Herramientas.\n\n1. Abre el menú de tu avatar y toca **Herramientas**.\n2. Toca **Publicar proyecto** y elige la categoría.\n3. Sube el archivo: se guarda en Lurveta y el antivirus lo revisa.\n4. Agrega portada y descripción, y envíala a revisión.\n\nCada cuenta tiene 2 GB gratis; Premium sube a 10 GB.', items: [], acciones: [{ tipo: 'ir_a', valor: 'publicar', etiqueta: 'Publicar proyecto' }] }] },
   largo: { q: 'explícame cómo funcionan los retiros de ganancias en Lurveta y qué necesito', r: [200, { ok: true, texto: 'Para retirar necesitas al menos 500 Lurs ganados, estar verificado con nivel 1, tener el email verificado y un método de cobro configurado en Planes, que puede ser PayPal o Mercado Pago.\n\nLos Lurs comprados o de regalo no se retiran: solo se gastan dentro de Lurveta. El equipo revisa cada solicitud y envía el dinero en 24 a 72 horas hábiles.', items: [], acciones: [{ tipo: 'ir_a', valor: 'economia', etiqueta: 'Abrir Planes' }] }] },
   pantallazo: { q: 'que es Lurveta?', r: [200, { ok: true, texto: 'Lurveta es una plataforma con varios servicios que comparten la misma cuenta y los mismos Lurs:\n- Biblioteca: juegos indie, mods, apps, software, herramientas y videos publicados por la comunidad; ver y descargar es libre.\n- Videos: feed vertical a pantalla completa.\n- Blogs: crea tu propio sitio o blog con un editor de bloques.\n- Chats: mensajes privados y grupos.\n- Academy: cursos de programación con ejercicios, evaluaciones y certificado.\n- Planes (antes Economía): Premium, Lurs, ganancias y retiros.\n- Business: modo profesional para organizar publicaciones en proyectos y trabajar en equipo.\n- Nexa: esta IA que te ayuda.\n(Shield Cloud es un proyecto futuro y aún no está disponible).', items: [] }] },
-  hilo: { q: '¿y cuánto cuesta Premium?', historial: [{ rol: 'user', texto: 'que es Lurveta?' }, { rol: 'assistant', texto: 'Lurveta es una plataforma para crear, publicar y descubrir.\n\n- **Biblioteca:** juegos, mods y apps.\n- **Academy:** cursos de programación.' }], r: [200, { ok: true, texto: 'Premium mensual cuesta US$13,99.\n\nIncluye Academy, más mensajes de Nexa y 10 GB.', items: [], acciones: [{ tipo: 'ir_a', valor: 'economia', etiqueta: 'Ver Planes' }] }] },
+  hilo: { q: '¿y cuánto cuesta Premium?', historial: [{ rol: 'user', texto: 'que es Lurveta?', fecha: new Date(Date.now() - 10 * 60e3) }, { rol: 'assistant', fecha: new Date(Date.now() - 10 * 60e3), texto: 'Lurveta es una plataforma para crear, publicar y descubrir.\n\n- **Biblioteca:** juegos, mods y apps.\n- **Academy:** cursos de programación.' }], r: [200, { ok: true, texto: 'Premium mensual cuesta US$13,99.\n\nIncluye Academy, más mensajes de Nexa y 10 GB.', items: [], acciones: [{ tipo: 'ir_a', valor: 'economia', etiqueta: 'Ver Planes' }] }] },
+  pasado: { q: 'hola', historial: [
+    { rol: 'user', texto: 'recomiéndame algo', fecha: new Date(Date.now() - 3 * 864e5) }, { rol: 'assistant', texto: '¿Qué tipo de contenido te gustaría descubrir? ¿Juego, mod, app, software o video?', fecha: new Date(Date.now() - 3 * 864e5) },
+    { rol: 'user', texto: '¿qué eres?', fecha: new Date(Date.now() - 2 * 864e5) }, { rol: 'assistant', texto: 'Soy Nexa, la IA de Lurveta que te ayuda a encontrar contenido.', fecha: new Date(Date.now() - 2 * 864e5) }],
+    r: [200, { ok: true, texto: '¡Hola! ¿En qué puedo ayudarte hoy? Puedes pedirme recomendaciones, dudas sobre Lurveta o información de nuestros cursos.', items: [] }] },
   vivo: { q: 'explícame qué es una variable', sse: true, r: [200, { ok: true, texto: 'Una variable es un nombre que guarda un valor.\n\n```python\nedad = 20\n```\n\n- Puede cambiar de valor.\n- Tiene un tipo: número, texto…', items: [], acciones: [] }] },
   equipo: { q: '¿Ruta Nocturna funciona en mi celular?', r: [200, { ok: true, texto: 'Sí, debería irte bien en tu celular.\n\n- **GPU:** tu Adreno 740 es de gama alta, de sobra para este juego.\n- **RAM:** tienes 8 GB o más y pide 3 GB.\n\nSi notas tirones, baja la calidad gráfica en el menú del juego. Es una estimación, no una prueba real.', items: [{ id: ID(1) }], acciones: [] }] },
   consejos: { q: '¿cómo consigo más descargas en mi mod?', r: [200, { ok: true, texto: 'Tu mod **Texturas HD Castillo** puede rendir más con tres ajustes.\n\n1. Escribe una descripción más completa: qué incluye y cómo instalarlo.\n2. Añade dos capturas del resultado.\n3. Pon etiquetas con el juego y la versión.\n\nLleva 148 descargas y su puntuación es 6,5 de 10.', items: [], acciones: [{ tipo: 'ir_a', valor: 'herramientas', etiqueta: 'Editar publicación' }] }] },
@@ -59,6 +63,21 @@ const ESPERADO = {
     C.prueba('al seguir preguntando, la respuesta anterior pasa al hilo', n === 2, n);
     await p.click('#nx-actual [data-a="nexa-nueva"]'); await espera(900);
     C.prueba('«Nueva conversación» borra el historial y vuelve al inicio', CASOS.hilo.borrado === 1 && await p.evaluate(() => document.documentElement.dataset.v3) === 'home');
+  },
+  pasado: async (p, v) => {
+    await espera(600);
+    if (OUT) await p.screenshot({ path: path.join(OUT, 'pasado-conversacion.png') });
+    const h = await p.evaluate(() => ({ txt: document.querySelector('main.v3-scr').innerText, nuevas: document.querySelectorAll('[data-a="nexa-nueva"]').length, hist: !!document.querySelector('[data-a="nexa-hist"]') }));
+    C.prueba('las conversaciones de hace días no se mezclan con la de ahora', !/recomiéndame algo|qué eres/.test(h.txt) && !/ANTES/.test(h.txt), h.txt.slice(0, 200));
+    C.prueba('un solo botón «Nueva conversación» como mucho', h.nuevas <= 1, h.nuevas);
+    C.prueba('aparece «Historial»', h.hist);
+    if (!h.hist) return;
+    await p.click('[data-a="nexa-hist"]'); await espera(900);
+    if (OUT) await p.screenshot({ path: path.join(OUT, 'pasado-historial.png') });
+    const t = await p.evaluate(() => document.querySelector('main.v3-scr').innerText);
+    C.prueba('«Historial» muestra las conversaciones de antes, por día', /Historial/.test(t) && /recomiéndame algo/.test(t) && /qué eres/.test(t) && /Borrar historial/.test(t), t.slice(0, 200));
+    await p.click('[data-a="nexa-hist-cerrar"]'); await espera(600);
+    C.prueba('volver deja la conversación de ahora', /En qué puedo ayudarte/.test(await p.evaluate(() => document.querySelector('main.v3-scr').innerText)));
   },
   codigo: async (p, v) => {
     await p.click('[data-a="nexa-copiar"]'); await espera(300);

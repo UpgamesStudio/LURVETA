@@ -355,11 +355,49 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
 <button type="button" data-a="ir" data-s="home" aria-label="Volver al inicio" style="${ROUND};flex:none">${ic(P.back, 20)}</button>
 <span style="display:flex;align-items:center;gap:8px;${SERIF};font-size:22px;color:#F4F1EC">${nexaIc(14)}Nexa</span></div>`;
     const hilo = H.length ? `<section aria-label="Antes en esta conversación">${H.map(t => nxTurnoChat(t, false)).join('')}<div aria-hidden="true" style="height:30px"></div></section>` : '';
-    const nueva = H.length && !N.thinking ? `<button type="button" data-a="nexa-nueva" style="${BTN};margin-top:28px;height:36px;padding:0 15px;border-radius:18px;background:transparent;color:#8E8880;font-size:12.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">Nueva conversación</button>` : '';
+    const nueva = nxPie(H);
     return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-220px;height:520px;background:radial-gradient(closest-side,rgba(140,120,255,.16),rgba(140,120,255,0));pointer-events:none"></div>
 <div style="position:relative;padding:0 20px">${cabeza}${hilo}<div id="nx-actual" style="scroll-margin-top:84px;padding-bottom:140px">${actual}${nueva}</div></div>`;
   }
+  // Pie de la conversación: un solo «Nueva conversación» y, si hay conversaciones de antes, «Historial»
+  function nxPie(H) {
+    if (S.nexa.thinking) return '';
+    const b = 'height:38px;padding:0 16px;border-radius:19px;background:transparent;color:#A39C93;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)';
+    const hist = tok() && (S.nxPasado || []).length ? `<button type="button" data-a="nexa-hist" style="${BTN};${b}">Historial</button>` : '';
+    const nueva = H.length ? `<button type="button" data-a="nexa-nueva" style="${BTN};${b}">Nueva conversación</button>` : '';
+    return nueva || hist ? `<div style="margin-top:26px;display:flex;flex-wrap:wrap;gap:8px">${nueva}${hist}</div>` : '';
+  }
+  // Historial: las conversaciones de antes, por día. Solo se ven aquí, nunca mezcladas con la conversación actual.
+  function nexaHistorial() {
+    const L = S.nxHistLista;
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const dia = f => { const t = new Date(f); const k = new Date(t); k.setHours(0, 0, 0, 0); return +k === +hoy ? 'Hoy' : +k === +hoy - 864e5 ? 'Ayer' : t.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase()); };
+    let cuerpo;
+    if (!L) cuerpo = `<p style="margin:28px 0 0;font-size:14px;color:#8E8880">Cargando…</p>`;
+    else if (!L.length) cuerpo = `<p style="margin:28px 0 0;font-size:15px;line-height:1.5;color:#A39C93">No hay conversaciones guardadas.</p>`;
+    else {
+      const grupos = [];
+      for (const t of [...L].reverse()) { const g = dia(t.fecha); if (!grupos.length || grupos[grupos.length - 1].g !== g) grupos.push({ g, l: [] }); grupos[grupos.length - 1].l.push(t); }
+      cuerpo = grupos.map(x => `<div style="margin-top:26px;font-size:11px;font-weight:600;letter-spacing:.18em;color:#8E8880">${esc(x.g.toUpperCase())}</div>${x.l.map(t => `<div style="margin-top:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)">
+<div style="display:flex;justify-content:space-between;gap:10px"><span style="font-size:14.5px;line-height:1.4;color:#F4F1EC;overflow-wrap:anywhere">${esc(t.q)}</span><span style="flex:none;font-size:12px;color:#8E8880">${new Date(t.fecha).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}</span></div>
+${t.texto ? `<p style="margin:6px 0 0;font-size:13.5px;line-height:1.45;color:#A39C93;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(t.texto)}</p>` : ''}</div>`).join('')}`).join('')
+        + `<button type="button" data-a="nexa-hist-borrar" style="${BTN};margin-top:30px;height:38px;padding:0 16px;border-radius:19px;background:transparent;color:#FF8A8D;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,138,141,.28)">Borrar historial</button>
+<p style="margin:10px 0 0;font-size:12px;line-height:1.5;color:#8E8880">Nexa guarda tus conversaciones 30 días para recordar lo que te interesa.</p>`;
+    }
+    return `<div style="position:relative;padding:0 20px 140px">
+<div style="position:sticky;top:0;z-index:3;margin:0 -20px;padding:14px 20px 14px;display:flex;align-items:center;gap:12px;background:rgba(11,10,12,.94)">
+<button type="button" data-a="nexa-hist-cerrar" aria-label="Volver a la conversación" style="${ROUND};flex:none">${ic(P.back, 20)}</button>
+<span style="${SERIF};font-size:22px;color:#F4F1EC">Historial</span></div>${cuerpo}</div>`;
+  }
+  async function abrirHistorial() {
+    S.nxVerHist = true; S.nxHistLista = null; pintar({ sinAnim: true });
+    const r = await jget('/nexus/historial', 8000);
+    if (!S.nxVerHist) return;
+    S.nxHistLista = r.ok && Array.isArray(r.d.historial) ? turnosDe(r.d.historial) : [];
+    if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
+  }
   function nexaPantalla() {
+    if (S.nxVerHist) return nexaHistorial();
     const N = S.nexa;
     if (nxModoChat(N)) return nexaChat();
     // Ajuste de Jhonatan: la barra para escribir queda abajo (como un chat) y vacía tras cada mensaje; arriba solo se lee lo que preguntaste.
@@ -425,13 +463,13 @@ ${escribe}${acc}${costo}${filtros}${lista}`;
     // actual, con el diseño de siempre; se suben con el dedo. «Nueva conversación» borra el historial de Nexa.
     const H = S.nxHilo || [];
     const hilo = H.length ? `<section aria-label="Antes en esta conversación" style="position:relative;padding:18px 20px 6px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-size:11px;font-weight:600;letter-spacing:.2em;color:#8E8880">ANTES</span><button type="button" data-a="nexa-nueva" style="${BTN};flex:none;height:32px;padding:0 13px;border-radius:16px;background:rgba(255,255,255,.06);color:#E8E2D9;font-size:12.5px;font-weight:500;white-space:nowrap">Nueva conversación</button></div>
+<div style="font-size:11px;font-weight:600;letter-spacing:.2em;color:#8E8880">EN ESTA CONVERSACIÓN</div>
 ${H.map(t => `<div style="margin-top:22px;display:flex;justify-content:flex-end"><span style="max-width:82%;padding:10px 14px;border-radius:18px 18px 6px 18px;background:rgba(255,255,255,.06);font-size:14px;line-height:1.45;color:#E8E2D9;overflow-wrap:anywhere">${esc(t.q)}</span></div>
 <div style="margin-top:12px;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(12)}NEXA</div>
 ${t.texto ? `<p style="margin:8px 0 0;${SERIF};font-size:22px;line-height:1.12">${esc(t.texto)}</p>` : ''}<div style="opacity:.92">${nxCuerpoHTML(t.bloques || []).replace(/ class="v3-rise"/g, '')}</div>${t.n ? `<p style="margin:10px 0 0;font-size:12px;color:#8E8880">${t.n} resultado${t.n === 1 ? '' : 's'} del catálogo</p>` : ''}`).join('')}
 <div aria-hidden="true" style="margin-top:26px;height:1px;background:linear-gradient(90deg,rgba(167,155,255,0),rgba(167,155,255,.35),rgba(167,155,255,0))"></div>
 </section>` : '';
-    const nueva = H.length && !N.thinking ? `<button type="button" data-a="nexa-nueva" style="${BTN};margin-top:26px;height:38px;padding:0 16px;border-radius:19px;background:transparent;color:#A39C93;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">Nueva conversación</button>` : '';
+    const nueva = nxPie(H);
     return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-200px;height:520px;background:radial-gradient(closest-side,rgba(140,120,255,.2),rgba(140,120,255,0));pointer-events:none"></div>
 ${hilo}<div id="nx-actual" style="position:relative;padding:18px 20px 120px;scroll-margin-top:0">${top}${cuerpo}${nueva}</div>`;
   }
@@ -465,7 +503,7 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
   async function buscarEnCatalogo(q) {
     const texto = String(q || '').trim().slice(0, 80); if (!texto) return;
     const n = ++nexaSeq;
-    archivarTurno(); S.nxIrActual = true;
+    archivarTurno(); S.nxIrActual = true; S.nxVerHist = false;
     S.filt = {}; S.nexa = { q: texto, modo: 'catalogo', thinking: true, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
     ir('nexa');
     const s2 = await jget(`/search/query?q=${encodeURIComponent(texto)}&limit=24`, 8000);
@@ -479,19 +517,33 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     const N = S.nexa;
     if (N && N.q && !N.thinking && !N.error && (N.texto || (N.bloques || []).length)) S.nxHilo = [...(S.nxHilo || []), { q: N.q, texto: N.texto, bloques: N.bloques, n: (N.items || []).length }].slice(-8);
   }
+  const PAUSA_CONV = 3 * 3600e3;   // igual que el servidor (modulos/nexus/memoria.js): una pausa de 3 h empieza otra conversación
+  function turnosDe(historial) {
+    const turnos = [];
+    for (const m of historial) {
+      if (m.rol === 'user') turnos.push({ q: String(m.texto || ''), fecha: m.fecha });
+      else if (m.rol === 'assistant' && turnos.length && !turnos[turnos.length - 1].hecho) { const { lead, bloques } = partirRespuesta(m.texto || ''); Object.assign(turnos[turnos.length - 1], { texto: lead, bloques, n: (m.items || []).length, hecho: true }); }
+    }
+    return turnos.filter(t => t.hecho && t.q);
+  }
+  function conversacionActual(turnos, ahora = Date.now()) {
+    let i = turnos.length;
+    let ref = ahora;
+    while (i > 0) { const f = +new Date(turnos[i - 1].fecha || 0); if (!f || ref - f > PAUSA_CONV) break; ref = f; i--; }
+    return turnos.slice(i);
+  }
   // Con sesión, la primera vez se trae lo que Nexa recuerda (30 días, cualquier dispositivo) para que se vea la conversación
   async function cargarHiloGuardado(actual) {
     if (S.nxCargado || !tok()) return;
     S.nxCargado = true;
     const r = await jget('/nexus/historial', 8000);
     if (!r.ok || !Array.isArray(r.d.historial)) { S.nxCargado = false; return; }
-    const turnos = [];
-    for (const m of r.d.historial) {
-      if (m.rol === 'user') turnos.push({ q: String(m.texto || '') });
-      else if (m.rol === 'assistant' && turnos.length && !turnos[turnos.length - 1].hecho) { const { lead, bloques } = partirRespuesta(m.texto || ''); Object.assign(turnos[turnos.length - 1], { texto: lead, bloques, n: (m.items || []).length, hecho: true }); }
-    }
-    const previos = turnos.filter(t => t.hecho && t.q);
-    if (!previos.length) return;
+    const todos = turnosDe(r.d.historial);
+    // Solo la conversación de ahora (sin pausas de más de 3 h) se ve en pantalla; lo de antes queda en «Historial»
+    const actualConv = conversacionActual(todos);
+    S.nxPasado = todos.slice(0, todos.length - actualConv.length);
+    const previos = actualConv;
+    if (!previos.length) { if (S.nxPasado.length && S.screen === 'nexa') pintar({ sinAnim: true, mantener: true }); return; }
     // Lo que ya está en pantalla manda: solo se añaden los turnos guardados que van antes
     const ya = new Set((S.nxHilo || []).map(t => t.q).concat(actual || []));
     S.nxHilo = previos.filter(t => !ya.has(t.q)).concat(S.nxHilo || []).slice(-8);
@@ -504,7 +556,7 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
       const r = await jenviar('/nexus/historial', 'DELETE');
       if (!r.ok) { if (b) { b.disabled = false; b.textContent = 'Nueva conversación'; } toastV3('No se pudo empezar de cero. Inténtalo otra vez.'); return; }
     }
-    ++nexaSeq; S.nxHilo = []; S.nxCargado = true;
+    ++nexaSeq; S.nxHilo = []; S.nxPasado = []; S.nxVerHist = false; S.nxCargado = true;
     S.nexa = { q: '', thinking: false, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
     toastV3('Conversación nueva. Nexa ya no recuerda lo anterior.');
     ir('home', { foco: true });
@@ -536,7 +588,7 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     if (!texto) { d.getElementById('nx-home')?.focus(); return; }
     const n = ++nexaSeq;
     S.query = ''; S.filt = {};
-    archivarTurno(); S.nxIrActual = true;
+    archivarTurno(); S.nxIrActual = true; S.nxVerHist = false;
     S.nexa = { q: texto, thinking: true, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
     ir('nexa');
     cargarHiloGuardado(texto);
@@ -2710,6 +2762,9 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'nexa-cuenta': g('ugPedirSesion')?.('hablar con Nexa'); break;
       case 'nexa-acc': nexaAccion((S.nexa.acciones || [])[+b.dataset.i]); break;
       case 'nexa-nueva': nuevaConversacion(b); break;
+      case 'nexa-hist': abrirHistorial(); break;
+      case 'nexa-hist-cerrar': S.nxVerHist = false; S.nxIrActual = true; pintar({ sinAnim: true }); break;
+      case 'nexa-hist-borrar': if (confirm('¿Borrar todas tus conversaciones con Nexa? No se puede deshacer.')) nuevaConversacion(b); break;
       case 'nexa-copiar': { const c = b.parentElement && b.parentElement.querySelector('code'); if (c && navigator.clipboard) navigator.clipboard.writeText(c.textContent).then(() => { b.lastChild.textContent = 'Copiado'; setTimeout(() => { if (b.isConnected) b.lastChild.textContent = 'Copiar'; }, 1600); }, () => toastV3('No se pudo copiar')); break; }
       case 'filtro': { const k = b.dataset.k; if (k.startsWith('cat:')) S.filt.cat = S.filt.cat === k.slice(4) ? null : k.slice(4); else S.filt[k] = !S.filt[k]; refrescar(); break; }
       case 'filtros-reset': S.filt = {}; refrescar(); break;
