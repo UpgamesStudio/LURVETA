@@ -22,8 +22,8 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; intentar(); }).observe(arte);
 })();
 
-/* Lurveta · Portada: la tira «Proyectos reales» se actualiza con los más descargados
-   del catálogo. El HTML ya trae una versión estática (sin JS o si la API falla, se queda esa). */
+/* Lurveta · Portada: la tira «Proyectos reales» muestra los más descargados del catálogo.
+   La sección viene oculta en el HTML y solo aparece con 4 proyectos o más: nunca enseña publicaciones que ya no existen. */
 (() => {
   'use strict';
   const tira = document.getElementById('lp-tira');
@@ -40,8 +40,8 @@
     a.append(t);
     return a;
   }
-  // Si la API falla, la tira estática se queda y el visitante no ve nada técnico; el equipo recibe UN aviso con la causa
-  // (tiempo agotado, HTTP, respuesta inválida o catálogo vacío) en las alertas del panel. Sin conexión no se avisa.
+  // Si la API falla, la sección sigue oculta y el visitante no ve nada técnico; el equipo recibe UN aviso con la causa
+  // (tiempo agotado, HTTP o respuesta inválida) en las alertas del panel. Sin conexión no se avisa.
   const fallo = (causa, detalle) => {
     try {
       if (!navigator.onLine) return;
@@ -59,10 +59,12 @@
         .filter(it => it && it._id && it.title && it.category !== 'Video' && /^https:\/\//.test(it.image || '') && !/\.(mp4|webm|mov)(\?|$)/i.test(it.image))
         .sort((x, y) => (y.descargasEfectivas || 0) - (x.descargasEfectivas || 0))
         .slice(0, 10);
-      if (items.length < 4) return fallo(items.length ? 'catálogo con menos de 4 proyectos con portada' : 'catálogo vacío');
+      // Con menos de 4 proyectos con portada la sección queda oculta: es el estado normal de un catálogo pequeño, no un error
+      if (items.length < 4) return;
       const f = document.createDocumentFragment();
       items.forEach(it => f.append(tarjeta(it)));
       tira.replaceChildren(f);
+      const sec = tira.closest('section'); if (sec) sec.hidden = false;
     })
     .catch(e => fallo(agotado ? 'tiempo agotado (8 s)' : e && e.causa ? e.causa : navigator.onLine ? 'error de red o CORS' : 'sin conexión', e && e.message));
 })();

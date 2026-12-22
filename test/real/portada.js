@@ -48,7 +48,13 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   // Rediseño Liquid Glass: «Recomendados para ti» son tarjetas editoriales horizontales (sustituyen al carrusel anterior)
   C.seccion('«Recomendados para ti»');
   const hayRec = await p.$('.r2-sec-rec .r2-card');
-  if (C.prueba('aparece', !!hayRec)) {
+  // Las filas de arriba (Destacados, Nuevos, Recomendados) solo existen con 8 publicaciones o más que no sean videos
+  // (upgames-ux.js, filas()). Con un catálogo más pequeño no aparecen a propósito: se comprueba eso en vez de exigirlas.
+  const sinVideos = await p.evaluate(() => todosLosItems.filter(i => i.category !== 'Video').length);
+  if (sinVideos < 8) {
+    console.log(`  (catálogo real pequeño: ${sinVideos} publicaciones sin contar videos; las filas de arriba no se muestran)`);
+    C.prueba('con menos de 8 publicaciones no hay filas de arriba y el catálogo se ve', !hayRec && await p.evaluate(() => document.querySelectorAll('#output .game-tile').length > 3));
+  } else if (C.prueba('aparece', !!hayRec)) {
     const pista = '.r2-sec-rec .r2-track';
     await p.locator('.r2-sec-rec').scrollIntoViewIfNeeded(); await espera(1500);
     const total = await p.evaluate(s => document.querySelector(s).children.length, pista);
@@ -114,9 +120,12 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   C.prueba('al volver de otra pestaña', Math.abs(y1 - y0) < 60, `antes ${y0} · después ${y1}`);
   await p.evaluate(() => scrollTo({ top: Math.min(1200, document.documentElement.scrollHeight - innerHeight - 80), behavior: 'instant' })); await espera(600);
   const yR = await p.evaluate(() => scrollY);
+  const diag = async () => p.evaluate(() => ({ y: scrollY, alto: document.documentElement.scrollHeight, vista: innerHeight, tiles: document.querySelectorAll('#output .game-tile').length, topCat: Math.round(document.getElementById('output')?.getBoundingClientRect().top + scrollY), guardado: sessionStorage.getItem('ug_pos_inicio') }));
+  const dAntes = await diag();
   await p.reload({ waitUntil: 'domcontentloaded' }); await espera(7000);
   const y2 = await p.evaluate(() => scrollY);
-  C.prueba('al recargar o volver de otra página', Math.abs(y2 - yR) < 80, `antes ${yR} · después ${y2}`);
+  const dDespues = await diag();
+  C.prueba('al recargar o volver de otra página', Math.abs(y2 - yR) < 80, `antes ${yR} · después ${y2} · ${JSON.stringify({ antes: dAntes, despues: dDespues })}`);
 
   C.seccion('Salud general');
   C.prueba('sin imágenes rotas de Cloudinary (4xx/5xx)', imgsMal.size === 0, [...imgsMal].slice(0, 3).join('\n'));
