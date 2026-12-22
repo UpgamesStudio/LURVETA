@@ -47,12 +47,16 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
 
 (async () => {
   const C = contador('SEO: portada, metadatos, datos estructurados, vistas previas y sitemap');
-  const pick = dir => fs.readdirSync(path.join(REPO, 'public', dir)).filter(f => f.endsWith('.html') && !/^[a-f\d]{24}\.html$/.test(f))[0];
+  // Las páginas por publicación, tema y creador las genera el catálogo real (scripts/generar-paginas.js): con un catálogo
+  // pequeño puede no haber temas, y su carpeta no existe. Publicación y creador se exigen siempre; el tema, si lo hay.
+  const pick = dir => { const d = path.join(REPO, 'public', dir); return fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.html') && !/^[a-f\d]{24}\.html$/.test(f))[0] : undefined; };
+  const hayTemas = !!pick('j');
   const PAGINAS = [
     ['portada', 'index.html', 'https://lurveta.com/'],
-    ['publicación', `public/p/${pick('p')}`, null], ['tema', `public/j/${pick('j')}`, null], ['creador', `public/u/${pick('u')}`, null],
+    ['publicación', `public/p/${pick('p')}`, null], ...(hayTemas ? [['tema', `public/j/${pick('j')}`, null]] : []), ['creador', `public/u/${pick('u')}`, null],
     ['guía de blogs', 'public/blogs-guia.html', 'https://lurveta.com/public/blogs-guia.html'],
   ];
+  C.prueba('hay páginas generadas de publicación y de creador', !!pick('p') && !!pick('u'));
   C.seccion('Metadatos en el HTML (lo que leen Google, WhatsApp, Facebook, Discord, Telegram y X)');
   const vistos = { title: new Map(), desc: new Map() };
   for (const [n, f, canonEsperada] of PAGINAS) {
@@ -85,7 +89,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
   C.prueba('la portada enlaza a la biblioteca', /href="public\/biblioteca\.html"/.test(html));
   const puente = cabecera(fs.readFileSync(path.join(REPO, 'public/biblioteca.html'), 'utf8'));
   C.prueba('biblioteca: canónica a la portada e indexación permitida', puente.canon === 'https://lurveta.com/' && !/\bnoindex\b/i.test(puente.robots || ''), JSON.stringify(puente));
-  const otras = ['public/p', 'public/j', 'public/u'].flatMap(d => fs.readdirSync(path.join(REPO, d)).filter(f => f.endsWith('.html')).map(f => cabecera(fs.readFileSync(path.join(REPO, d, f), 'utf8')).canon));
+  const otras = ['public/p', 'public/j', 'public/u'].filter(d => fs.existsSync(path.join(REPO, d))).flatMap(d => fs.readdirSync(path.join(REPO, d)).filter(f => f.endsWith('.html')).map(f => cabecera(fs.readFileSync(path.join(REPO, d, f), 'utf8')).canon));
   C.prueba(`las páginas generadas no se canonizan todas a la portada (${otras.filter(c => c === 'https://lurveta.com/').length}/${otras.length})`, otras.length > 0 && !otras.includes('https://lurveta.com/'));
   const jpg = fs.readFileSync(path.join(REPO, 'public/og-upgames.jpg')), dims = tamJpg(jpg);
   C.prueba(`imagen de vista previa real de 1200×630 y liviana (${Math.round(jpg.length / 1024)} KB)`, dims && dims[0] === 1200 && dims[1] === 630 && jpg.length < 300 * 1024, JSON.stringify(dims));
@@ -97,7 +101,8 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
   const rotos = hrefs.filter(h => !fs.existsSync(path.join(REPO, h.startsWith('/') ? h.slice(1) : h.replace(/^\.\//, ''))));
   C.prueba(`enlaces internos de la portada existen (${hrefs.length})`, hrefs.length > 10 && rotos.length === 0, rotos.join(', '));
   const enlaces = (html.match(/<!--SEO:ENLACES-->([\s\S]*?)<!--\/SEO:ENLACES-->/) || [])[1] || '';
-  C.prueba('la portada enlaza temas y secciones rastreables (absolutos)', (enlaces.match(/href="\/public\/j\//g) || []).length >= 3 && !/href="\.\//.test(enlaces), enlaces.slice(0, 200));
+  const nTemas = hayTemas ? fs.readdirSync(path.join(REPO, 'public', 'j')).filter(f => f.endsWith('.html')).length : 0;
+  C.prueba('la portada enlaza temas (los que haya, hasta 3), publicaciones y secciones rastreables (absolutos)', (enlaces.match(/href="\/public\/j\//g) || []).length >= Math.min(3, nTemas) && /href="\/public\/p\//.test(enlaces) && /href="\/public\/blogs-guia\.html"/.test(enlaces) && !/href="\.\//.test(enlaces), enlaces.slice(0, 200));
   C.seccion('Sitemap publicado (public/sitemap.xml) y su saneado');
   const Seo = require(path.join(REPO, 'modulos/seo.js'));
   const pub = fs.readFileSync(path.join(REPO, 'public/sitemap.xml'), 'utf8'), locsPub = [...pub.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x => x[1]);
