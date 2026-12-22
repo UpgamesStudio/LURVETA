@@ -41,6 +41,15 @@ async function historial(usuario) {
     return (m?.historial || []).filter(h => h?.fecha && +new Date(h.fecha) >= desde);
 }
 
+const PAUSA_CONVERSACION = 3 * 3600e3;
+/** Los mensajes de la conversación de ahora: los últimos, sin pausas de más de 3 h entre ellos ni desde el último.
+ *  Lo de antes sigue guardado (Historial y gustos) pero Nexa no lo usa como si siguieran hablando. */
+function conversacionActual(historial, ahora = Date.now()) {
+    let i = historial.length, ref = ahora;
+    while (i > 0) { const f = +new Date(historial[i - 1]?.fecha || 0); if (!f || ref - f > PAUSA_CONVERSACION) break; ref = f; i--; }
+    return historial.slice(i);
+}
+
 async function guardarTurno(usuario, pregunta, respuesta) {
     const ahora = new Date();
     await NexusMemoria.updateOne({ _id: usuario }, {
@@ -87,4 +96,4 @@ async function gustos(usuario) {
     };
 }
 
-module.exports = { NexusMemoria, historial, guardarTurno, borrarHistorial, purgarHistorialViejo, aprender, gustos, PESO, DIAS_HISTORIAL };
+module.exports = { NexusMemoria, historial, conversacionActual, PAUSA_CONVERSACION, guardarTurno, borrarHistorial, purgarHistorialViejo, aprender, gustos, PESO, DIAS_HISTORIAL };
