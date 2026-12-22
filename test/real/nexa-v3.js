@@ -67,10 +67,12 @@ const ESPERADO = {
   },
   bienvenidas: async p => {
     const frase = () => p.evaluate(() => document.getElementById('v3-frase')?.textContent || '');
+    // Se recarga para leer la primera justo al aparecer (la carga de la prueba ya dejó pasar unos segundos)
+    await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('#v3-frase', { timeout: 8000 });
+    await p.evaluate(() => { document.getElementById('preloader')?.remove(); }); await espera(500);
     const vistas = [await frase()];
     if (OUT) await p.screenshot({ path: path.join(OUT, 'bienvenida-1.png') });
     for (let k = 2; k <= 4; k++) { await espera(2000); vistas.push(await frase()); if (OUT) await p.screenshot({ path: path.join(OUT, `bienvenida-${k}.png`) }); }
-    await espera(1650); if (OUT) await p.screenshot({ path: path.join(OUT, 'bienvenida-transicion.png') });
     C.prueba('la primera bienvenida es la de siempre', vistas[0] === '¿Qué quieres descubrir hoy?', vistas[0]);
     C.prueba('cambia cada 2 s a otra bienvenida', new Set(vistas).size >= 3, vistas.join(' | '));
     C.prueba('la palabra clave sigue en naranja', await p.evaluate(() => !!document.querySelector('#v3-frase em')));
