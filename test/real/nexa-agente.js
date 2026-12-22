@@ -163,6 +163,29 @@ function servirRepo() {
     C.prueba('«Deshacer» la devuelve a como estaba', j3b.status === 'aprobado' && j3b.linkStatus === 'online', JSON.stringify({ s: j3b.status, l: j3b.linkStatus }));
     C.prueba('queda anotado quién la deshizo', !!(await D.findOne({ _id: d3._id })).deshecha?.por);
     await foto(p, '07-deshecha');
+
+    C.seccion('Etapa 3 · «no sé», correcciones y casos de prueba');
+    await D.insertOne({ evento: 'publicacion_nueva', objetivo: { tipo: 'publicacion', id: 'e'.repeat(24), titulo: 'Pack de sonidos sin descripción', usuario: 'nuevo' }, decision: 'revisar', accion: 'Mandarla a la cola de revisión del equipo.', confianza: 0.3, razones: ['Nexa no está segura y lo deja al equipo.', 'No hay datos del archivo.'], reglas: [], fuente: 'modelo', escalada: true, ejecutada: false, ejecucion: { motivoNo: 'Nexa no estaba segura: lo deja al equipo' }, resumen: 'publicación nueva, categoría Audio, autor con 0 días', fecha: new Date() });
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.click('#nxaRec'); await espera(1200);
+    await p.click('#v-nxagente [data-f="escaladas"]'); await espera(800);
+    const esc1 = await p.evaluate(() => document.getElementById('v-nxagente').innerText);
+    C.prueba('«No estuvo segura» muestra lo que Nexa escaló', /Pack de sonidos/.test(esc1) && /No estuvo segura/.test(esc1), esc1.slice(0, 200));
+    await p.click('#v-nxagente [data-a="0"]'); await espera(400);
+    await p.selectOption('#v-nxagente .c-correcta', 'aprobar');
+    await p.fill('#v-nxagente .c-nota', 'los packs de sonidos sin archivo se aprueban si el autor es verificado');
+    await p.evaluate(() => document.querySelector('#v-nxagente .nxa-corr')?.scrollIntoView({ block: 'center' }));
+    await foto(p, '08-correccion');
+    await p.click('#v-nxagente [data-corr]'); await espera(1000);
+    const co = await db.collection('nexa_correcciones').findOne({});
+    C.prueba('la corrección se guarda para que Nexa aprenda', co?.correcta === 'aprobar' && co?.nexa === 'revisar' && /packs de sonidos/.test(co?.nota), JSON.stringify(co));
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.click('#v-nxagente [data-t="reglamento"]'); await espera(400);
+    await p.click('#nxaProbar'); await espera(900);
+    const ev = await p.evaluate(() => document.querySelector('#v-nxagente .nxa-eval')?.innerText || '');
+    C.prueba('«Probar con casos» pasa el reglamento por los casos fijos', /Casos de prueba: 6 de 6 bien/.test(ev), ev.slice(0, 120));
+    await p.evaluate(() => document.querySelector('#v-nxagente .nxa-eval')?.scrollIntoView({ block: 'start' }));
+    await foto(p, '09-casos');
     await ctx.close();
 
     C.seccion('Salud general');

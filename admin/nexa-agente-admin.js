@@ -30,7 +30,7 @@
   const EVT = { publicacion_nueva: 'Publicación nueva', reporte: 'Reporte' };
   const FUENTE = { reglas: 'por tus reglas', modelo: 'razonando', 'reglas+modelo': 'reglas y razonamiento', sin_modelo: 'sin modelo disponible' };
   const OPS = { '<': 'menor que', '<=': 'menor o igual', '>': 'mayor que', '>=': 'mayor o igual', '=': 'igual a', '!=': 'distinto de', contiene: 'contiene', no_contiene: 'no contiene' };
-  const N = { tab: 'registro', filtro: 'pendientes', estado: null, lista: [], borrador: null, errores: [] };
+  const N = { tab: 'registro', filtro: 'pendientes', estado: null, lista: [], borrador: null, errores: [], evaluacion: null, corrigiendo: null };
   const copia = r => JSON.parse(JSON.stringify({ criterio: r.criterio || '', reglas: r.reglas || [], modo: r.modo || 'observador', acciones: r.acciones || [], umbral: r.umbral ?? 0.85, topeDiario: r.topeDiario ?? 20 }));
 
   async function abrir() {
@@ -57,7 +57,7 @@
       <div class="nxa-est"><span class="pt" style="background:${on ? '#32d583' : '#8e8880'}"></span>
         <p><b>${!on ? 'Apagada' : E.actua ? 'Encendida y actuando' : 'Encendida en modo observador'}</b>${E.apagadoEnServidor ? ' · apagada en el servidor (NEXA_AGENTE=0)' : ''}. ${!on ? 'No revisa publicaciones ni reportes.' : E.actua ? `Puede ${E.reglamento.acciones.map(a => (DEC[a] || [a])[0].toLowerCase()).join(' y ')} sola, con confianza de ${Math.round((E.reglamento.umbral ?? 0.85) * 100)} % o más y hasta ${E.reglamento.topeDiario ?? 20} al día.` : 'Registra sus decisiones; ninguna se aplica.'}${on && E.reglamento.modo === 'actuar' && !E.accionesEnServidor ? ' Elegiste «actuar», pero el servidor no lo permite todavía (NEXA_AGENTE_ACCIONES).' : ''}</p>
         ${E.puedeEditar && !E.apagadoEnServidor ? `<button class="btn sm ${on ? '' : 'pri'}" id="nxaOn">${on ? 'Apagar a Nexa' : 'Encender a Nexa'}</button>` : ''}</div>
-      <div class="nxa-k">${kpi(R.total ?? 0, 'decisiones en 7 días')}${kpi(R.pendientes ?? 0, 'para revisar')}${kpi(R.acierto == null ? '—' : R.acierto + ' %', 'acierto según el equipo')}${kpi(pd.aprobar || 0, 'aprobaría')}${kpi((pd.revisar || 0) + (pd.ocultar || 0), 'revisaría u ocultaría')}${kpi(pd.rechazar || 0, 'rechazaría')}${kpi(R.ejecutadas ?? 0, 'acciones hechas')}${kpi(R.deshechas ?? 0, 'deshechas')}</div>
+      <div class="nxa-k">${kpi(R.total ?? 0, 'decisiones en 7 días')}${kpi(R.pendientes ?? 0, 'para revisar')}${kpi(R.acierto == null ? '—' : R.acierto + ' %', 'acierto según el equipo')}${kpi(pd.aprobar || 0, 'aprobaría')}${kpi((pd.revisar || 0) + (pd.ocultar || 0), 'revisaría u ocultaría')}${kpi(pd.rechazar || 0, 'rechazaría')}${kpi(R.ejecutadas ?? 0, 'acciones hechas')}${kpi(R.deshechas ?? 0, 'deshechas')}${kpi(R.escaladas ?? 0, 'no estuvo segura')}${kpi(R.correcciones ?? 0, 'correcciones aprendidas')}</div>
       <div class="nxa-tabs" role="tablist">${[['registro', 'Registro'], ['reglamento', 'Reglamento']].map(([k, t]) => `<button class="chip ${N.tab === k ? 'on' : ''}" data-t="${k}" role="tab" aria-selected="${N.tab === k}">${t}</button>`).join('')}</div>
       <div id="nxaTab"></div>`;
     $n('#nxaCuerpo').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { N.tab = b.dataset.t; pintar(); });
@@ -66,21 +66,28 @@
   }
 
   function pintarRegistro() {
-    const filtros = [['pendientes', 'Para revisar'], ['ejecutadas', 'Hechas por Nexa'], ['todas', 'Todas'], ['acuerdo', 'De acuerdo'], ['desacuerdo', 'En desacuerdo']];
+    const filtros = [['pendientes', 'Para revisar'], ['escaladas', 'No estuvo segura'], ['ejecutadas', 'Hechas por Nexa'], ['todas', 'Todas'], ['acuerdo', 'De acuerdo'], ['desacuerdo', 'En desacuerdo']];
     const fila = d => {
       const [t, c] = DEC[d.decision] || [d.decision, ''];
-      const rev = d.revision?.fecha ? `<span class="tag ${d.revision.acuerdo ? 't-ok' : 't-bad'}">${d.revision.acuerdo ? 'De acuerdo' : 'En desacuerdo'} · @${esc(d.revision.por)}</span>`
+      const rev = d.revision?.fecha ? `<span class="tag ${d.revision.acuerdo ? 't-ok' : 't-bad'}">${d.revision.acuerdo ? 'De acuerdo' : 'En desacuerdo' + (d.revision.correcta ? ': debió ' + esc((DEC[d.revision.correcta] || [d.revision.correcta])[0].toLowerCase()) : '')} · @${esc(d.revision.por)}</span>`
         : `<button class="btn sm" data-r="${esc(d._id)}" data-a="1">De acuerdo</button><button class="btn sm ghost" data-r="${esc(d._id)}" data-a="0">No de acuerdo</button>`;
-      return `<article class="nxa-d"><header><span class="tag">${esc(EVT[d.evento] || d.evento)}</span><strong>${esc(d.objetivo?.titulo || '')} <span class="muted small">@${esc(d.objetivo?.usuario || '')}</span></strong><span class="tag ${c}">${esc(t)}</span></header>
+      const corr = N.corrigiendo === String(d._id) ? `<div class="nxa-r nxa-corr" style="margin-top:10px"><strong style="font-size:.85rem">¿Qué debió decidir Nexa?</strong>
+        <div class="fila"><select class="in c-correcta">${Object.entries(DEC).filter(([k]) => k !== d.decision).map(([k, [t]]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></div>
+        <div class="fila"><input class="in c-nota" maxlength="300" placeholder="Por qué (opcional): Nexa lo usará como ejemplo"></div>
+        <div class="fila"><button class="btn sm pri" data-corr="${esc(d._id)}">Guardar corrección</button><button class="btn sm ghost" data-corr-x="1">Cancelar</button></div></div>` : '';
+      return `<article class="nxa-d"><header><span class="tag">${esc(EVT[d.evento] || d.evento)}</span>${d.escalada ? '<span class="tag t-warn">No estuvo segura</span>' : ''}<strong>${esc(d.objetivo?.titulo || '')} <span class="muted small">@${esc(d.objetivo?.usuario || '')}</span></strong><span class="tag ${c}">${esc(t)}</span></header>
         ${(d.razones || []).length ? `<ul>${d.razones.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         ${d.ejecutada ? `<p class="ac"><span class="tag ${d.deshecha?.fecha ? '' : 't-warn'}">${d.deshecha?.fecha ? `Deshecha por @${esc(d.deshecha.por)}` : 'Hecho por Nexa'}</span> ${esc(d.accion || '')}${!d.deshecha?.fecha ? ` <button class="btn sm" data-undo="${esc(d._id)}">Deshacer</button>` : ''}</p>`
           : `<p class="ac">Haría: ${esc(d.accion || '')} <span class="muted small">(no lo hizo${d.ejecucion?.motivoNo ? ': ' + esc(d.ejecucion.motivoNo) : ''})</span></p>`}
-        <footer><span>${f(d.fecha)} · ${esc(FUENTE[d.fuente] || d.fuente || '')}${d.confianza != null ? ` · confianza ${Math.round(d.confianza * 100)} %` : ''}</span><span style="flex:1"></span>${rev}</footer></article>`;
+        ${d.verificacion ? `<p class="muted small" style="margin:6px 0 0">Segunda revisión: ${d.verificacion.acuerdo ? 'de acuerdo' : 'no estuvo de acuerdo'}${d.verificacion.nota ? ' · ' + esc(d.verificacion.nota) : ''}</p>` : ''}
+        <footer><span>${f(d.fecha)} · ${esc(FUENTE[d.fuente] || d.fuente || '')}${d.confianza != null ? ` · confianza ${Math.round(d.confianza * 100)} %` : ''}</span><span style="flex:1"></span>${rev}</footer>${corr}</article>`;
     };
     $n('#nxaTab').innerHTML = `<div class="chips" id="nxaF" style="margin-bottom:12px">${filtros.map(([k, t]) => `<button class="chip ${N.filtro === k ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>
       <div class="nxa-l">${N.lista.length ? N.lista.map(fila).join('') : `<p class="muted">${N.filtro === 'pendientes' ? 'Nada pendiente: Nexa no dejó decisiones para revisar.' : 'Todavía no hay decisiones aquí.'}</p>`}</div>`;
     $n('#nxaF').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; N.filtro = b.dataset.f; cargar(); };
-    $n('#nxaTab').querySelectorAll('[data-r]').forEach(b => b.onclick = () => revisar(b.dataset.r, b.dataset.a === '1', b));
+    $n('#nxaTab').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (b.dataset.a === '1') revisar(b.dataset.r, true, b); else { N.corrigiendo = b.dataset.r; pintarRegistro(); } });
+    $n('#nxaTab').querySelectorAll('[data-corr]').forEach(b => b.onclick = () => { const c = b.closest('.nxa-corr'); revisar(b.dataset.corr, false, b, { correcta: c.querySelector('.c-correcta').value, nota: c.querySelector('.c-nota').value }); });
+    $n('#nxaTab').querySelectorAll('[data-corr-x]').forEach(b => b.onclick = () => { N.corrigiendo = null; pintarRegistro(); });
     $n('#nxaTab').querySelectorAll('[data-undo]').forEach(b => b.onclick = () => deshacer(b.dataset.undo, b));
   }
 
@@ -105,8 +112,9 @@
       <label class="nxa-lbl" for="nxaCrit">Criterio para los casos que tus reglas no cubren (Nexa lo usa al razonar)</label>
       <textarea class="in" id="nxaCrit" rows="3" maxlength="2000"${ed ? '' : ' disabled'}>${esc(B.criterio)}</textarea>
       <span class="nxa-lbl">Reglas: se revisan primero y no gastan modelo. Si varias se cumplen, gana la decisión más prudente.</span>
+      ${N.evaluacion ? `<div class="nxa-r nxa-eval"><strong style="font-size:.88rem">Casos de prueba: ${N.evaluacion.bien} de ${N.evaluacion.total} bien</strong>${N.evaluacion.casos.map(c => `<div class="fila" style="margin-top:6px"><span class="tag ${c.ok ? 't-ok' : 't-bad'}">${c.ok ? 'Bien' : 'Revisar'}</span><span class="small">${esc(c.nombre)}: ${c.obtenido ? esc((DEC[c.obtenido] || [c.obtenido])[0]) : 'ninguna regla'}${c.esperado ? ` (se espera ${esc((DEC[c.esperado] || [c.esperado])[0].toLowerCase())})` : ' (no debe frenarla)'}</span></div>`).join('')}</div>` : ''}
       <div id="nxaReglas">${B.reglas.map(regla).join('')}</div>
-      ${ed ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="nxaAdd">+ Regla</button><span style="flex:1"></span><button class="btn sm ghost" id="nxaDes">Descartar cambios</button><button class="btn sm pri" id="nxaGuardar">Guardar reglamento</button></div>`
+      ${ed ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="nxaAdd">+ Regla</button><button class="btn sm" id="nxaProbar">Probar con casos</button><span style="flex:1"></span><button class="btn sm ghost" id="nxaDes">Descartar cambios</button><button class="btn sm pri" id="nxaGuardar">Guardar reglamento</button></div>`
         : '<p class="muted small">Solo el dueño puede cambiar el reglamento.</p>'}`;
     if (!ed) return;
     const leer = () => {
@@ -126,12 +134,18 @@
     $n('#nxaTab').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { leer(); B.reglas.splice(+b.dataset.del, 1); pintarReglamento(); });
     $n('#nxaTab').querySelectorAll('[data-addc]').forEach(b => b.onclick = () => { leer(); const r = B.reglas[+b.dataset.addc]; r.si.push({ campo: E.campos[r.evento][0], op: '>=', valor: 1 }); pintarReglamento(); });
     $n('#nxaTab').querySelectorAll('[data-delc]').forEach(b => b.onclick = () => { leer(); const [i, j] = b.dataset.delc.split(':').map(Number); B.reglas[i].si.splice(j, 1); pintarReglamento(); });
+    $n('#nxaProbar').onclick = async () => {
+      leer(); const b = $n('#nxaProbar'); b.disabled = true;
+      try { N.evaluacion = (await pedir('/admin/nexa/agente/evaluar', { method: 'POST', body: { criterio: B.criterio, reglas: B.reglas, modo: B.modo, acciones: B.acciones, umbral: B.umbral, topeDiario: B.topeDiario } })).evaluacion; N.errores = []; }
+      catch (err) { N.errores = err.d?.errores || [err.message]; }
+      pintarReglamento();
+    };
     $n('#nxaAdd').onclick = () => { leer(); B.reglas.push({ id: 'regla-' + Date.now().toString(36), nombre: 'Regla nueva', evento: 'reporte', si: [{ campo: 'publicacion.reportes', op: '>=', valor: 3 }], decision: 'revisar', final: false, activa: true }); pintarReglamento(); };
     $n('#nxaDes').onclick = () => { N.borrador = copia(E.reglamento); N.errores = []; pintarReglamento(); };
     $n('#nxaGuardar').onclick = async () => {
       leer(); const b = $n('#nxaGuardar'); b.disabled = true; b.textContent = 'Guardando…';
       if (B.modo === 'actuar' && E.reglamento.modo !== 'actuar' && !confirm(`Nexa podrá ${B.acciones.length ? B.acciones.map(a => a === 'revisar' ? 'mandar a revisión' : 'ocultar').join(' y ') : 'nada todavía (marca qué puede hacer)'} publicaciones sin preguntarte. Todo se podrá deshacer. ¿Guardar?`)) { b.disabled = false; b.textContent = 'Guardar reglamento'; return; }
-      try { await pedir('/admin/nexa/agente', { method: 'PUT', body: { activo: E.reglamento.activo !== false, criterio: B.criterio, reglas: B.reglas, modo: B.modo, acciones: B.acciones, umbral: B.umbral, topeDiario: B.topeDiario } }); toast('Reglamento de Nexa guardado', 'ok'); await cargar(); N.tab = 'reglamento'; pintar(); }
+      try { const g = await pedir('/admin/nexa/agente', { method: 'PUT', body: { activo: E.reglamento.activo !== false, criterio: B.criterio, reglas: B.reglas, modo: B.modo, acciones: B.acciones, umbral: B.umbral, topeDiario: B.topeDiario } }); toast(g.evaluacion && !g.evaluacion.ok ? `Guardado. Ojo: ${g.evaluacion.total - g.evaluacion.bien} caso(s) de prueba no dan lo esperado` : 'Reglamento de Nexa guardado', g.evaluacion && !g.evaluacion.ok ? 'err' : 'ok'); await cargar(); N.evaluacion = g.evaluacion || null; N.tab = 'reglamento'; pintar(); }
       catch (err) { N.errores = err.d?.errores || [err.message]; b.disabled = false; b.textContent = 'Guardar reglamento'; pintarReglamento(); }
     };
   }
@@ -147,9 +161,9 @@
     try { await pedir(`/admin/nexa/decisiones/${id}/deshacer`, { method: 'POST' }); toast('Acción deshecha', 'ok'); await cargar(); }
     catch (err) { toast(err.message, 'err'); b.disabled = false; }
   }
-  async function revisar(id, acuerdo, b) {
+  async function revisar(id, acuerdo, b, extra = {}) {
     b.disabled = true;
-    try { await pedir(`/admin/nexa/decisiones/${id}/revisar`, { method: 'POST', body: { acuerdo } }); toast(acuerdo ? 'Anotado: Nexa acertó' : 'Anotado: Nexa se equivocó', 'ok'); await cargar(); }
+    try { await pedir(`/admin/nexa/decisiones/${id}/revisar`, { method: 'POST', body: { acuerdo, ...extra } }); N.corrigiendo = null; toast(acuerdo ? 'Anotado: Nexa acertó' : 'Corrección guardada: Nexa la usará como ejemplo', 'ok'); await cargar(); }
     catch (err) { toast(err.message, 'err'); b.disabled = false; }
   }
 
