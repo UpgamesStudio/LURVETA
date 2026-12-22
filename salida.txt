@@ -1,0 +1,7 @@
+main animaciones: 24
+vacio animaciones: 20
+cuadros: 92
+app-inicio {"pantalla":"home","alto":860,"ventana":844,"chips":["JUEGO","MOD"],"nuevoOculto":false,"fuentes":11}
+app-inicio-vacio {"pantalla":"home","alto":860,"ventana":844,"chips":[],"nuevoOculto":false,"fuentes":6}
+app-inicio-banner {"pantalla":"home","alto":860,"ventana":844,"chips":["JUEGO","MOD"],"nuevoOculto":true,"fuentes":6}
+cuadros de la app: 92

@@ -1,0 +1,89 @@
+
+Lurveta v3: la app del diseño
+
+Inicio (invitado)
+  ✓ la app v3 está montada y empieza en el Inicio
+  ✓ titular «¿Qué quieres descubrir hoy?» y saludo de invitado
+  ✓ secciones Explorar · Blog · Video · Planes (sin pestañas de entrada)
+  ✓ la barra de Nexa queda abajo, sin hueco grande, con las secciones debajo
+  ✓ sin barra inferior ni cabecera vieja a la vista
+  ✓ sin desborde horizontal
+  ✓ primera visita: el banner de planes ocupa el lugar de «Nuevo en Lurveta»
+  ✓ tres preguntas para Nexa; sin cuenta la primera es «¿Qué puedo hacer en Lurveta?»
+  ✓ al cerrar el banner vuelve «Nuevo en Lurveta»: las dos publicaciones más recientes y «Publica lo tuyo»
+  ✓ preguntas y secciones miden al menos 44 px de alto y el Inicio cabe sin desplazar en 390×844
+  ✓ sin desborde horizontal con los bloques nuevos
+  ✓ «Ver todo» abre Explorar
+  ✓ tocar una pregunta se la envía a Nexa
+  ✓ sin errores de JavaScript
+  ✓ catálogo vacío: invitación «Sé de los primeros en publicar» con su botón, sin tarjetas
+  ✓ catálogo vacío: sin errores de JavaScript
+
+Navegación sin bucles ni entradas muertas (auditoría)
+  ✓ ir a la misma pantalla no apila otra entrada en el historial
+  ✓ Atrás durante la animación de la tarjeta vuelve a Explorar y no abre la publicación
+  ✓ Planes sin sesión pide la sesión sin dejar una entrada muerta
+  ✓ Planes sin sesión muestra la hoja para entrar o crear cuenta
+  ✓ la portada lleva debajo la imagen de la tarjeta mientras carga la grande
+  ✓ sin errores de JavaScript
+
+Explorar y Publicación
+  ✓ la pestaña Explorar abre Explorar
+  ✓ Explorar: título, categorías reales, En tendencia, Catálogo y «Pregúntale a Nexa»
+  ✓ los videos no aparecen en el Catálogo
+  ✓ la categoría Mods filtra el Catálogo
+  ✓ la tarjeta crece hasta la portada (transición del diseño)
+  ✓ se abre la Publicación arriba del todo, con su id en la dirección
+  ✓ «Más de esta publicación» con reseñas, comentarios y reporte
+  ✓ el botón dice «Descargar gratis»
+  ✓ la vista se cuenta para el creador (a los 3 s)
+  ✓ Descargar abre la descarga directa del servidor
+  ✓ Reseñas: página con el promedio, la lista y el formulario
+  ✓ «atrás» vuelve a la Publicación
+  ✓ «atrás» otra vez vuelve a Explorar
+  ✓ sin errores de JavaScript
+
+Enlace compartido (?id=)
+  ✓ abre directamente la Publicación del enlace
+  ✓ sin errores de JavaScript
+
+Nexa
+  ✓ con cuenta, la primera pregunta sugerida es «Recomiéndame algo para jugar»
+  ✓ pasa a la respuesta de Nexa
+  ✓ respuesta de Nexa, filtros sugeridos, MEJOR OPCIÓN y tarjetas reales
+  ✓ «Mejor valorados» deja solo lo que tiene buenas reseñas
+  ✓ sin errores de JavaScript
+  ✓ límite diario: lo dice y ofrece ver opciones
+
+Perfil, Blog y Video
+  ✓ el avatar abre el menú del perfil con el saldo real
+  ✓ menú del diseño: Planes (segundo), Herramientas, Notificaciones, Mensajes, Favoritos, Ajustes, Cerrar sesión
+  ✓ el panel admin no aparece en la plataforma
+  ✓ Economía del diseño: TUS LURS con el saldo real, Para gastar, Ganados, Recargar y Retirar
+  ✓ Atrás desde Recargar vuelve a Planes (sin bucle)
+  ✓ Recargar del diseño: paquetes, Resumen y Continuar al pago
+  ✓ Retirar del diseño: Retirables, En retención y los requisitos
+  ✓ Ajustes del diseño: Cuenta, Notificaciones, Apariencia y Legal
+  ✓ Herramientas del diseño: Tu estudio, Publicar proyecto y Últimos 30 días
+  ✓ Blog: destacada y Recientes de /blogs/descubrir
+  ✓ Video: destacado y clips de la comunidad, sin directos
+  ✓ Video no pide nada de /live/
+  ✓ sin errores de JavaScript
+
+Mis publicaciones: editar y eliminar las propias
+  ✓ Mis publicaciones lista las dos propias
+  ✓ Editar no muestra ni acepta un enlace externo
+  ✓ Editar tiene «Eliminar publicación»
+  ✓ Guardar cambios no envía ningún enlace
+  ✓ Eliminar pide confirmación antes de borrar
+  ✓ al confirmar se borra solo esa publicación y vuelve a la lista
+  ✓ Gestionar ofrece Editar y Eliminar
+  ✓ Editar de una alojada explica que el archivo está en Lurveta
+  ✓ Cancelar no borra nada
+  ✓ sin errores de JavaScript
+
+Escritorio
+  ✓ la app queda centrada en una columna móvil
+  ✓ sin errores de JavaScript
+
+69 bien · 0 mal
