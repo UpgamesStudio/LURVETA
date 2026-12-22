@@ -223,15 +223,37 @@ ${BRILLO(tp)}
   }
   // El catálogo llega por red después de pintar: solo se cambia este bloque, sin repintar la pantalla ni tocar lo que se está escribiendo
   function pintarNuevo() { const s = d.getElementById('v3-nuevo'); if (s && S.screen === 'home') s.innerHTML = nuevoHTML(); }
+  // Bienvenidas del inicio (pedido de Jhonatan): la primera es la de siempre y rotan cada 2 s con un fundido que sube.
+  // La palabra entre * va resaltada en naranja. Con «reducir movimiento» se queda la primera.
+  const BIENVENIDAS = ['¿Qué quieres *descubrir* hoy?', '¿Qué vas a *jugar* hoy?', 'Encuentra tu próximo *mod*.', 'Hoy toca *aprender* algo nuevo.', '¿Buscas una *app* que te sirva?', 'Pregúntale a *Nexa* lo que quieras.', 'Crea, publica y *comparte*.'];
+  const frase = i => esc(BIENVENIDAS[i]).replace(/\*([^*]+)\*/, `<em style="color:${A}">$1</em>`);
+  let fraseT = 0;
+  function rotarBienvenidas() {
+    clearInterval(fraseT);
+    if (quieto() || BIENVENIDAS.length < 2) return;
+    let i = 0;
+    fraseT = setInterval(() => {
+      const el = d.getElementById('v3-frase');
+      if (!el || !el.isConnected || S.screen !== 'home') { clearInterval(fraseT); return; }
+      if (d.hidden) return;
+      el.classList.remove('entra'); el.classList.add('sale');
+      setTimeout(() => {
+        if (!el.isConnected) return;
+        i = (i + 1) % BIENVENIDAS.length;
+        el.innerHTML = frase(i); el.classList.remove('sale'); void el.offsetWidth; el.classList.add('entra');
+      }, 420);
+    }, 2000);
+  }
   function inicio() {
     decidirBanner();
+    setTimeout(rotarBienvenidas, 0);
     if (!catalogo().length && Date.now() - NACE < 3000) setTimeout(pintarNuevo, 3050 - (Date.now() - NACE));
     return `<div aria-hidden="true" style="position:absolute;left:-80px;right:-80px;top:-260px;height:620px;background:radial-gradient(closest-side,rgba(242,140,70,.22),rgba(242,140,70,0));pointer-events:none"></div>
 <div class="v3-home" style="position:relative;padding:0 24px;min-height:100%;display:flex;flex-direction:column">
 ${header()}
 <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">
 <span class="v3-rise" style="font-size:13px;color:#A39C93;letter-spacing:.02em;animation-delay:.1s">${esc(saludo())}</span>
-<h1 class="v3-rise" style="margin:0;min-height:92px;${SERIF};font-weight:400;font-size:46px;line-height:1;letter-spacing:-.015em;animation-delay:.18s">¿Qué quieres <em style="color:${A}">descubrir</em> hoy?</h1>
+<h1 class="v3-rise" aria-label="${esc(BIENVENIDAS[0].replace(/[*]/g, ''))}" style="margin:0;${SERIF};font-weight:400;font-size:46px;line-height:1;letter-spacing:-.015em;min-height:92px;animation-delay:.18s"><span id="v3-frase" class="v3-frase" aria-hidden="true">${frase(0)}</span></h1>
 </div>
 ${sugerenciasHTML()}
 <div id="v3-banner">${bannerVer ? bannerHTML() : ''}</div>
