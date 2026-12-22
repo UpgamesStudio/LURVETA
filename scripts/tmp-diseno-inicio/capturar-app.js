@@ -63,7 +63,7 @@ const ir = (p, t) => p.evaluate(ms => { document.getAnimations().forEach(a => { 
     await reentrar(p);
     const m = await p.evaluate(() => { const s = document.querySelector('#v3app main.v3-scr'); return { pantalla: document.documentElement.dataset.v3, alto: s.scrollHeight, ventana: innerHeight, chips: [...document.querySelectorAll('#v3-nuevo [data-a="abrir"] > span:nth-of-type(3)')].map(x => x.textContent), nuevoOculto: document.getElementById('v3-nuevo').hidden, fuentes: [...document.fonts].filter(x => x.status === 'loaded').length }; });
     console.log(nombre, JSON.stringify(m));
-    await ir(p, 2500);
+    await ir(p, 3300);
     await p.screenshot({ path: path.join(out, nombre + '.png') });
     await ctx.close();
   }

@@ -18,7 +18,7 @@ const ir = (p, t) => p.evaluate(ms => { document.getAnimations().forEach(a => { 
   for (const n of ['main', 'vacio']) {
     const p = await abrir(nitido, n);
     console.log(n, 'animaciones:', await p.evaluate(() => document.getAnimations().length));
-    await ir(p, 2500);
+    await ir(p, 3300);
     await p.screenshot({ path: path.join(out, 'diseno-' + n + '.png') });
     await p.close();
   }
