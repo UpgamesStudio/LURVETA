@@ -6,8 +6,9 @@
  *  PUT  /admin/nexa/agente                 guarda el reglamento o enciende/apaga (solo el dueño)
  *  GET  /admin/nexa/decisiones             registro (?filtro=pendientes|todas|acuerdo|desacuerdo&evento=&limite=)
  *  POST /admin/nexa/decisiones/:id/revisar { acuerdo: true|false, nota } → cómo de bien acierta Nexa
+ *  POST /admin/nexa/decisiones/:id/deshacer  devuelve la publicación a como estaba antes de la acción de Nexa
  *
- *  Nada de esto ejecuta acciones sobre la plataforma: Nexa solo decide y lo deja escrito.
+ *  Nexa solo ejecuta en modo «actuar», con NEXA_AGENTE_ACCIONES=1 en el servidor y lo que el dueño permitió.
  * ══════════════════════════════════════════════════════════════════
  */
 'use strict';
@@ -23,8 +24,8 @@ function registrar(app, { verificarAdmin, logger }) {
         if (!puede(req.admin, PERMISOS)) return negar(res);
         try {
             const [r, resumen] = await Promise.all([A.reglamento(), A.resumen(7)]);
-            res.json({ success: true, encendido: A.encendido(r), apagadoEnServidor: process.env.NEXA_AGENTE === '0', modo: 'observador', reglamento: r, resumen,
-                campos: A.CAMPOS, decisiones: A.DECISIONES, operadores: A.OPERADORES, eventos: A.EVENTOS, puedeEditar: req.admin.rol === 'owner' });
+            res.json({ success: true, encendido: A.encendido(r), apagadoEnServidor: process.env.NEXA_AGENTE === '0', modo: r.modo || 'observador', actua: A.actua(r), accionesEnServidor: A.accionesEnServidor(), reglamento: r, resumen,
+                campos: A.CAMPOS, decisiones: A.DECISIONES, operadores: A.OPERADORES, eventos: A.EVENTOS, modos: A.MODOS, ejecutables: A.EJECUTABLES, puedeEditar: req.admin.rol === 'owner' });
         } catch (e) { logger.error(`[nexa agente] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo leer a Nexa' }); }
     });
 
@@ -36,7 +37,7 @@ function registrar(app, { verificarAdmin, logger }) {
             const cuerpo = typeof req.body?.activo === 'boolean' && !req.body.reglas ? { ...actual, activo: req.body.activo } : req.body || {};
             const r = await A.guardarReglamento(cuerpo, req.admin.usuario);
             if (!r.ok) return res.status(400).json({ success: false, error: 'Revisa el reglamento', errores: r.errores });
-            logger.info(`[nexa agente] reglamento guardado por @${req.admin.usuario} · ${r.reglamento.activo ? 'encendida' : 'apagada'} · ${r.reglamento.reglas.length} reglas`);
+            logger.info(`[nexa agente] reglamento guardado por @${req.admin.usuario} · ${r.reglamento.activo ? 'encendida' : 'apagada'} · modo ${r.reglamento.modo} [${(r.reglamento.acciones || []).join(',')}] · ${r.reglamento.reglas.length} reglas`);
             res.json({ success: true, reglamento: r.reglamento, encendido: A.encendido(r.reglamento) });
         } catch (e) { logger.error(`[nexa agente] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo guardar' }); }
     });
@@ -48,6 +49,7 @@ function registrar(app, { verificarAdmin, logger }) {
             if (req.query.filtro === 'pendientes') Object.assign(f, { decision: { $in: ['revisar', 'ocultar', 'rechazar'] }, 'revision.fecha': null });
             else if (req.query.filtro === 'acuerdo') f['revision.acuerdo'] = true;
             else if (req.query.filtro === 'desacuerdo') f['revision.acuerdo'] = false;
+            else if (req.query.filtro === 'ejecutadas') f.ejecutada = true;
             const evento = A.EVENTOS.find(e => e === String(req.query.evento || ''));   // solo un valor de la lista, nunca lo que llegó
             if (evento) f.evento = evento;
             const limite = Math.min(Math.max(parseInt(req.query.limite, 10) || 50, 1), 200);
@@ -64,6 +66,17 @@ function registrar(app, { verificarAdmin, logger }) {
             if (!d) return res.status(404).json({ success: false, error: 'No existe' });
             res.json({ success: true, decision: d });
         } catch (e) { logger.error(`[nexa agente] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo guardar' }); }
+    });
+
+    app.post('/admin/nexa/decisiones/:id/deshacer', verificarAdmin, async (req, res) => {
+        if (!puede(req.admin, PERMISOS)) return negar(res);
+        if (!/^[a-f\d]{24}$/i.test(req.params.id)) return res.status(400).json({ success: false, error: 'Datos inválidos' });
+        try {
+            const r = await A.deshacer(req.params.id, req.admin.usuario);
+            if (!r.ok) return res.status(r.status).json({ success: false, error: r.error });
+            logger.info(`[nexa agente] @${req.admin.usuario} deshizo la acción de la decisión ${req.params.id}`);
+            res.json({ success: true });
+        } catch (e) { logger.error(`[nexa agente] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo deshacer' }); }
     });
 }
 
