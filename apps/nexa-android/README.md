@@ -36,6 +36,7 @@ Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia
 | `RECORD_AUDIO` | Dictado y modo conversación | La primera vez que tocas el micrófono |
 | `POST_NOTIFICATIONS` | Avisos de Lurveta | Al encender «Avisarme en el teléfono» en la campana |
 | `RECEIVE_BOOT_COMPLETED` | Que la revisión de avisos siga tras reiniciar | Al instalar (Android no pregunta) |
+| `ACCESS_NETWORK_STATE` | Android lo exige para programar la revisión solo cuando hay conexión | Al instalar (Android no pregunta) |
 | Accesibilidad (servicio `ManosNexa`) | Leer la pantalla y tocar, escribir y deslizar en otras apps | Se enciende a mano en Ajustes → Accesibilidad |
 
 Sin micrófono, sin avisos y sin accesibilidad la app funciona igual como chat.

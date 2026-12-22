@@ -14,21 +14,27 @@ import android.util.Log;
 public class PruebaOrden extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
-        final Context app = c.getApplicationContext();
-        if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
-        if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
-        if ("1".equals(i.getStringExtra("avisos"))) {
-            AvisosNexa.encender(app);
-            final PendingResult pendiente = goAsync();
-            new Thread(() -> {
-                Log.i("ManosNexa", "prueba: avisos=" + AvisosNexa.revisar(app));
-                pendiente.finish();
-            }).start();
+        try {
+            final Context app = c.getApplicationContext();
+            if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
+            if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
+            Log.i("ManosNexa", "prueba: api=" + Ajustes.api(app));
+            if ("1".equals(i.getStringExtra("avisos"))) {
+                AvisosNexa.encender(app);
+                Log.i("ManosNexa", "prueba: avisos encendidos, permiso=" + AvisosNexa.permiso(app));
+                final PendingResult pendiente = goAsync();
+                new Thread(() -> {
+                    try { Log.i("ManosNexa", "prueba: avisos=" + AvisosNexa.revisar(app)); } catch (Throwable t) { Log.e("ManosNexa", "prueba: fallo al revisar", t); }
+                    pendiente.finish();
+                }).start();
+            }
+            String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea");
+            if (pasos == null && tarea == null) return;
+            ManosNexa m = ManosNexa.viva;
+            if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
+            Log.i("ManosNexa", "prueba: aceptada=" + (pasos != null ? m.ordenar(pasos) : m.encargar(tarea)));
+        } catch (Throwable t) {
+            Log.e("ManosNexa", "prueba: fallo", t);
         }
-        String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea");
-        if (pasos == null && tarea == null) return;
-        ManosNexa m = ManosNexa.viva;
-        if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
-        Log.i("ManosNexa", "prueba: aceptada=" + (pasos != null ? m.ordenar(pasos) : m.encargar(tarea)));
     }
 }

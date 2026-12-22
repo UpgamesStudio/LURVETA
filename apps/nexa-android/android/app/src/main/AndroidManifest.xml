@@ -75,10 +75,12 @@
          RECORD_AUDIO: dictado y modo conversación. Android lo pregunta la primera vez que tocas el micrófono.
          POST_NOTIFICATIONS: avisos de Lurveta. Android lo pregunta al encenderlos en Opciones.
          RECEIVE_BOOT_COMPLETED: que la revisión de avisos siga después de reiniciar el teléfono.
+         ACCESS_NETWORK_STATE: Android lo exige para programar esa revisión «solo cuando haya conexión».
          La accesibilidad (las manos) no es un permiso de esta lista: se enciende a mano en Ajustes. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

@@ -294,7 +294,7 @@ const RESPUESTAS = {
     c.prueba('lleva a la accesibilidad de Android y a la ficha de la app', (await tel()).some(l => l[0] === 'ajustesManos') && (await tel()).some(l => l[0] === 'ajustesApp'));
     await p.evaluate(() => { window.__tel.manos = true; document.dispatchEvent(new Event('visibilitychange')); });
     await p.waitForSelector('.fondo', { state: 'detached' });
-    c.prueba('al volver con la accesibilidad encendida, entra en modo teléfono', await p.getAttribute('.tel', 'aria-pressed') === 'true' && /qué hacer en tu teléfono/.test(await p.getAttribute('#q', 'placeholder')));
+    c.prueba('al volver con la accesibilidad encendida, entra en modo teléfono', await p.getAttribute('.tel', 'aria-pressed') === 'true' && /Orden para tu teléfono/.test(await p.getAttribute('#q', 'placeholder')));
     await p.waitForSelector('.tostada', { state: 'detached' });
     const chats = () => pedidos.filter(x => x.ruta === '/nexus/chat').length, antesTel = chats();
     await p.fill('#q', 'Abre WhatsApp, toca Buscar, escribe mamá y envía'); await p.press('#q', 'Enter');

@@ -279,7 +279,7 @@
     const c = document.querySelector('.compositor'), m = document.querySelector('.mic'), q = document.getElementById('q');
     if (c) c.classList.toggle('dictando', S.dictando);
     if (m) { m.classList.toggle('activo', S.dictando); m.setAttribute('aria-pressed', String(S.dictando)); }
-    if (q) q.placeholder = S.dictando ? 'Te escucho…' : S.manos ? 'Dile a Nexa qué hacer en tu teléfono' : 'Pregúntale a Nexa';
+    if (q) q.placeholder = S.dictando ? 'Te escucho…' : S.manos ? 'Orden para tu teléfono' : 'Pregúntale a Nexa';
   }
 
   // ── Entrar ──────────────────────────────────────────────────────────────────
@@ -607,7 +607,7 @@
   function marcarManos() {
     const b = document.querySelector('.tel'), q = document.getElementById('q');
     if (b) { b.classList.toggle('activo', S.manos); b.setAttribute('aria-pressed', String(S.manos)); }
-    if (q && !S.dictando) q.placeholder = S.manos ? 'Dile a Nexa qué hacer en tu teléfono' : 'Pregúntale a Nexa';
+    if (q && !S.dictando) q.placeholder = S.manos ? 'Orden para tu teléfono' : 'Pregúntale a Nexa';
   }
   function alternarManos() {
     if (S.manos) { S.manos = false; marcarManos(); return; }

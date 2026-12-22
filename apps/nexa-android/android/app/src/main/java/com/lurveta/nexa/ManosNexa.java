@@ -154,6 +154,8 @@ public class ManosNexa extends AccessibilityService {
                     if (parar) { mensaje = "Lo paraste."; break; }
                     if (paso > 0) quieto(2500);
                     List<Nodo> nodos = leer();
+                    // En plena transición Android puede no dar nada: se espera un poco antes de preguntarle al cerebro
+                    for (int k = 0; k < 6 && nodos.isEmpty() && !parar; k++) { dormir(400); nodos = leer(); }
                     JSONObject cuerpo = new JSONObject()
                         .put("tarea", tarea.trim())
                         .put("paso", paso)
