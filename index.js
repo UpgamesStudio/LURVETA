@@ -1187,7 +1187,7 @@ app.get('/admin/seguridad/incidentes/:id/expediente', verificarAdmin, async (req
         logger.warn(`[cero-tolerancia] expediente de @${x.usuario} generado por @${req.admin?.usuario || '?'}`);
         // Lectura sensible (datos de cobro y mensajes privados): queda en la auditoría aunque sea un GET
         Auditoria.registrar({ admin: req.admin?.usuario, rol: req.admin?.rol, accion: 'GET /admin/seguridad/incidentes/expediente', objetivo: x.usuario, ip: req.ip });
-        res.json({ success: true, generado: new Date(), plataforma: 'LURVETA · lurveta.com · upgames.games.up@gmail.com', incidente: incidenteVista(x, true),
+        res.json({ success: true, generado: new Date(), plataforma: 'LURVETA · lurveta.com · mr.m0onster@protonmail.com', incidente: incidenteVista(x, true),
             cuentaActual: { ...actual, datosCobroCompletos: veCobro ? cobro : 'Solo el dueño o finanzas' }, otrosIncidentes: otros, historial: { mensajesPrivados: mensajes, publicaciones } });
     } catch (e) { logger.error(`admin/seguridad expediente: ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo generar' }); }
 });

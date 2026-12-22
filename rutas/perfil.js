@@ -362,7 +362,7 @@ app.put('/usuarios/update-email', [verificarToken, body('nuevoEmail').isEmail().
         const act = await Usuario.findOneAndUpdate({ _id: usuario._id }, { $set: { email: nuevoEmail.toLowerCase(), lastEmailChange: new Date(), emailVerificado: false, emailVerifToken: require('../modulos/shield/tokens').guardar(verifToken), emailVerifExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) }, $inc: { sesionVer: 1 } }, { returnDocument: 'after' }).lean();
         const nuevoToken = firmarToken(act, req);
         if (emailAnterior) sendEmail({ to: emailAnterior, subject: 'Tu correo de Lurveta cambió',
-            html: `<p>Hola @${String(act.usuario).replace(/[^a-z0-9_.-]/gi, '')},</p><p>El correo de tu cuenta de Lurveta se cambió hace un momento. Se cerró la sesión en los demás dispositivos.</p><p>Si no fuiste tú, recupera tu contraseña y escríbenos a upgames.games.up@gmail.com.</p>` }).catch(() => {});
+            html: `<p>Hola @${String(act.usuario).replace(/[^a-z0-9_.-]/gi, '')},</p><p>El correo de tu cuenta de Lurveta se cambió hace un momento. Se cerró la sesión en los demás dispositivos.</p><p>Si no fuiste tú, recupera tu contraseña y escríbenos a mr.m0onster@protonmail.com.</p>` }).catch(() => {});
         logger.info(`Usuario ${req.usuario} cambió su email`);
         Auditoria.evento('email cambiado', req.usuario, req.ip, 'pendiente de verificar');
         const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
