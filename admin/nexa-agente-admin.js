@@ -138,7 +138,7 @@
 
   async function encender(activo, b) {
     b.disabled = true;
-    try { await pedir('/admin/nexa/agente', { method: 'PUT', body: { activo } }); toast(activo ? 'Nexa encendida en modo observador' : 'Nexa apagada', 'ok'); await cargar(); }
+    try { await pedir('/admin/nexa/agente', { method: 'PUT', body: { activo } }); toast(activo ? 'Nexa encendida' : 'Nexa apagada', 'ok'); await cargar(); }
     catch (err) { toast(err.message, 'err'); b.disabled = false; }
   }
   async function deshacer(id, b) {
