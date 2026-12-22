@@ -17,7 +17,7 @@
     "mongodb",
     "monetization"
   ],
-  "author": "LURVETA <upgames.games.up@gmail.com>",
+  "author": "LURVETA <mr.m0onster@protonmail.com>",
   "license": "MIT",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1193.0",
