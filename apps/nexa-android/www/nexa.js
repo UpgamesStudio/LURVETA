@@ -474,6 +474,7 @@
     if (S.enviando) { tostada('Nexa sigue con tu mensaje anterior.'); return; }
     if (S.dictando) { N.dejarDeEscuchar(); finDictado(); }
     callar();
+    document.querySelectorAll('.tostada, .fondo').forEach(t => t.remove());
     S.llamada = { estado: 'pausa', dicho: '', silencios: 0 };
     const estado = h('div', { class: 'estado', role: 'status' }), dicho = h('div', { class: 'dicho' }), ayuda = h('div', { class: 'ayuda' });
     const orbe = h('button', { class: 'orbe', type: 'button', 'aria-label': 'Interrumpir o seguir hablando', onclick: () => {

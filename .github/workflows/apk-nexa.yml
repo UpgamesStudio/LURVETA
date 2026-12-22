@@ -85,13 +85,15 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
+          # Maven Central a veces responde 429 a los runners: hasta tres intentos
+          compilar() { for i in 1 2 3; do ./gradlew "$1" --no-daemon && return 0; echo "Intento $i fallido"; sleep 40; done; return 1; }
           if [ -n "$KS" ]; then
             echo "$KS" | base64 -d > "$RUNNER_TEMP/nexa.keystore"
             export NEXA_KEYSTORE="$RUNNER_TEMP/nexa.keystore"
-            ./gradlew assembleRelease --no-daemon
+            compilar assembleRelease
             cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Nexa.apk"
           else
-            ./gradlew assembleDebug --no-daemon
+            compilar assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Nexa.apk"
           fi
           ls -la "$RUNNER_TEMP/Nexa.apk"

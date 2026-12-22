@@ -39,9 +39,9 @@ const NATIVO = () => {
 };
 
 const ITEMS = [
-  { _id: 'a'.repeat(24), title: 'Ceniza Roja', category: 'Juegos', usuario: 'estudio_brasa', image: '' },
-  { _id: 'b'.repeat(24), title: 'Faro del Norte', category: 'Juegos', usuario: 'marea', image: '' },
-  { _id: 'c'.repeat(24), title: 'Kit de sprites: Bosque', category: 'Recursos', usuario: 'pixelera', image: '' },
+  { _id: 'a'.repeat(24), title: 'Ceniza Roja', category: 'Juegos', usuario: 'estudio_brasa', image: 'https://res.cloudinary.com/demo/image/upload/v1/rojo.jpg' },
+  { _id: 'b'.repeat(24), title: 'Faro del Norte', category: 'Juegos', usuario: 'marea', image: 'https://res.cloudinary.com/demo/image/upload/v1/azul.jpg' },
+  { _id: 'c'.repeat(24), title: 'Kit de sprites: Bosque', category: 'Recursos', usuario: 'pixelera', image: 'https://res.cloudinary.com/demo/image/upload/v1/verde.jpg' },
 ];
 const RESPUESTAS = {
   formato: { ok: true, texto: 'Publicar en Lurveta toma tres pasos.\n\n1. Entra a **Publicar** y elige el tipo.\n2. Sube tu archivo: el antivirus lo revisa.\n3. Completa la ficha y envíala.\n\n## Un detalle\n- El título se puede cambiar después.\n- La portada debe ser tuya.\n\n```js\nconsole.log("hola");\n```\nMira `npm test` antes de subir.', items: [], acciones: [{ tipo: 'ir_a', valor: 'publicar', etiqueta: 'Ir a Publicar' }, { tipo: 'buscar', valor: 'sprites', etiqueta: 'Buscar sprites' }] },
@@ -81,6 +81,11 @@ const RESPUESTAS = {
         return json(200, { ...RESPUESTAS[chat], cuota });
       }
       return json(404, {});
+    });
+    // Portadas inventadas (un degradado por publicación): la prueba no baja imágenes de nadie
+    await ctx.route('https://res.cloudinary.com/**', route => {
+      const tono = { rojo: ['#3a0d12', '#c2452d'], azul: ['#0b1a3a', '#3d7bd9'], verde: ['#0c2a1c', '#4fae7a'] }[/(rojo|azul|verde)/.exec(route.request().url())?.[1]] || ['#16151c', '#5b5670'];
+      route.fulfill({ status: 200, contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${tono[1]}"/><stop offset="1" stop-color="${tono[0]}"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><circle cx="290" cy="130" r="70" fill="#fff" opacity=".12"/></svg>` });
     });
     // Las fuentes de Google no hacen falta para probar (y así la prueba no depende de la red)
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -138,6 +143,7 @@ const RESPUESTAS = {
     chat = 'catalogo';
     await preguntar(p, 'Recomiéndame juegos sin conexión');
     c.prueba('los resultados salen como tarjetas', await p.locator('.nexa:last-of-type .tarjeta').count() === 3);
+    c.prueba('las portadas se piden recortadas al tamaño de la tarjeta', (await p.locator('.nexa:last-of-type .tarjeta img').first().getAttribute('src')).includes('/upload/c_fill,g_auto,w_400,h_500,q_auto,f_auto/v1/rojo.jpg'));
     await foto(p, '04-resultados');
     await p.locator('.nexa:last-of-type .tarjeta').first().click();
     c.prueba('una tarjeta abre su publicación en Lurveta', (await voz(p)).some(v => v[0] === 'abrir' && v[1] === 'https://lurveta.com/?id=' + 'a'.repeat(24)));
@@ -171,6 +177,7 @@ const RESPUESTAS = {
     c.prueba('al terminar de leer vuelve a «Escuchar»', /Escuchar/.test(await p.locator('.oir').last().textContent()));
 
     c.seccion('Modo conversación');
+    await p.waitForSelector('.tostada', { state: 'detached' });
     await p.evaluate(() => { window.__voz.length = 0; });
     const antes = pedidos.filter(x => x.ruta === '/nexus/chat').length;
     await p.click('button[aria-label^="Hablar con Nexa"]');
