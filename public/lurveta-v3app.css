@@ -108,3 +108,20 @@ html.lv3app #custom-confirm .cc-btn.confirm.danger { background: rgba(240,154,13
 #v3app:has(.v3-flota) .v3-aviso { bottom: calc(96px + env(safe-area-inset-bottom)); }
 /* iPhone amplía la página al tocar un campo de menos de 16 px (y movía la barra de Nexa) */
 @supports (-webkit-touch-callout: none) { #v3app input, #v3app textarea, #v3app select { font-size: 16px !important; } }
+
+/* Inicio rediseñado (22 dic 2026): todo entra con un fundido que sube y se enfoca; las preguntas para Nexa se iluminan por turnos */
+#v3app .v3-home .v3-rise { animation: v3isube .9s cubic-bezier(.16,.84,.24,1) both; }
+#v3app .v3-scr.v3-noanim .v3-home .v3-rise { animation: none; }
+#v3app .v3i-luz { animation: v3iluz 7.5s ease-in-out infinite backwards; }
+#v3app .v3i-flecha { animation: v3iflecha 7.5s ease-in-out infinite backwards; }
+/* Las tarjetas de «Nuevo en Lurveta» se levantan una tras otra, les pasa un brillo y el «+» de publicar late */
+#v3app .v3i-losa { transform-origin: 50% 100%; animation: v3ilosa 1s cubic-bezier(.16,.84,.24,1) both; }
+#v3app .v3-scr.v3-noanim .v3i-losa { animation: none; }
+#v3app .v3i-brillo { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.26) 50%, rgba(255,255,255,0) 62%) no-repeat; background-size: 260% 100%; animation: v3ibrillo 8s ease-in-out infinite; }
+#v3app .v3i-late { animation: v3ilate 2.8s ease-out infinite; }
+@keyframes v3ilosa { from { opacity: 0; transform: perspective(700px) translateY(30px) rotateX(24deg) scale(.9); filter: blur(8px); } }
+@keyframes v3ibrillo { 0% { opacity: 1; background-position: 130% 0; } 16% { opacity: 1; background-position: -60% 0; } 17%, 100% { opacity: 0; background-position: -60% 0; } }
+@keyframes v3ilate { 0% { box-shadow: 0 0 0 0 rgba(242,166,90,.5); } 70%, 100% { box-shadow: 0 0 0 9px rgba(242,166,90,0); } }
+@keyframes v3isube { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
+@keyframes v3iluz { 0%, 34%, 100% { opacity: .58; } 10%, 24% { opacity: 1; } }
+@keyframes v3iflecha { 0%, 34%, 100% { opacity: .4; transform: none; } 10%, 24% { opacity: 1; transform: translate(3px, -3px); } }
