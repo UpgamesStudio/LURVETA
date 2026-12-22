@@ -66,6 +66,12 @@ const SENALES = [
     ['chats', /\b(chats?|mensajes privados|grupos?)\b/, 4],
     ['videos', /\bvideos?\b/, 2],
 
+    // «¿Funciona en mi celular?» y «¿cómo consigo más descargas?»: tienen herramientas propias
+    ['compatibilidad', /\b(funciona|funcionara|corre|correra|sirve|servira|anda|va|ira|aguanta|soporta|jala)\b.*\b(en )?(mi|el) (celular|cel|telefono|movil|android|iphone|pc|computador|computadora|portatil|laptop|equipo|tablet)\b/, 8],
+    ['compatibilidad', /\b(mi|el) (celular|telefono|movil|pc|computador|portatil|equipo)\b.*\b(aguanta|soporta|corre|mueve|puede con)\b/, 8],
+    ['compatibilidad', /\b(requisitos|compatible|compatibilidad|cuanta ram|gama baja)\b/, 5],
+    ['consejos', /\b(mas|conseguir|tener|ganar|aumentar)\s+(descargas|likes|seguidores|visitas)\b/, 7],
+    ['consejos', /\bmejorar (mi|mis|la|esta) (publicacion|publicaciones|mod|mods|juego|app|video|portada|descripcion)\b|\bpor que (nadie descarga|no descargan|tiene pocas descargas)\b/, 7],
     ['contenido', /\b(recomiendame|recomienda|busco|buscar|buscame|muestrame|dame|tienes|hay)\b.*\b(mods?|juegos?|apps?|aplicaciones|software|programas?|herramientas?|texturas?|shaders?|optimizacion|emuladores?)\b/, 7],
     ['contenido', /\b(mods?|juegos?|texturas?|shaders?|emuladores?|skins?|addons?|parches?)\b/, 3],
     ['contenido', /\b(lo mas (descargado|popular|nuevo)|tendencias|populares|novedades)\b/, 6],
@@ -82,6 +88,9 @@ function puntuar(texto) {
     if (p.educativa >= 3 && p.contenido && p.contenido < 7) delete p.contenido;
     // «recomiéndame» + aprender/curso → educativa, no recomendación de publicaciones
     if (p.educativa && p.recomendacion) delete p.recomendacion;
+    // «¿este mod funciona en mi celular?» pregunta por el equipo, no busca más mods ni pide ayuda técnica
+    if (p.compatibilidad >= 8) { delete p.contenido; delete p.tecnica; }
+    if (p.consejos) delete p.mis_publicaciones;
     return { m, p };
 }
 
