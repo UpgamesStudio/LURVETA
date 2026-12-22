@@ -447,7 +447,9 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
     let r, j = {};
     try {
-      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true }) });
+      // El equipo (sistema, RAM aproximada, GPU) solo sirve para «¿me funciona en mi celular?»; se pide una vez por sesión
+      if (S.nxEquipo === undefined) S.nxEquipo = window.UGDispositivo ? await Promise.race([window.UGDispositivo().catch(() => null), new Promise(ok => setTimeout(() => ok(null), 800))]) : null;
+      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true, ...(S.nxEquipo ? { dispositivo: S.nxEquipo } : {}) }) });
       // Si el servidor responde en vivo (SSE), el texto se va mostrando mientras Nexa escribe; si no, JSON como siempre
       j = r.ok && /event-stream/i.test(r.headers.get('content-type') || '') ? await leerEnVivo(r, n) : await r.json().catch(() => ({}));
     } catch (e) { r = null; j = { error: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : 'Sin conexión. Inténtalo otra vez.' }; }

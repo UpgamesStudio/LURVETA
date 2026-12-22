@@ -170,7 +170,7 @@ async function leerStream(r, alTexto) {
     return { choices: [{ message: msg }], usage: usage || {} };
 }
 
-async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto }) {
+async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low' }) {
     const key = clave();
     if (!key || claveRechazadaHasta > Date.now()) return null;
     const cadena = vision ? MODELOS_VISION : modelos?.length ? modelos : rapido ? MODELOS_RAPIDOS : MODELOS;   // modelos: cadena propia
@@ -189,7 +189,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
         const body = { model, temperature: temperatura, max_tokens: maxTokens, messages: mensajes };
         if (json) body.response_format = { type: 'json_object' };
         if (herramientas?.length) { body.tools = herramientas; body.tool_choice = 'auto'; }
-        if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
+        if (/gpt-oss/.test(model)) body.reasoning_effort = ['low', 'medium', 'high'].includes(esfuerzo) ? esfuerzo : 'low';
         const enVivo = typeof alTexto === 'function' && !json;
         if (enVivo) body.stream = true;
         const t0 = Date.now(), c = cupo(model);
