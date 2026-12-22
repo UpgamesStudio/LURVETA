@@ -1811,7 +1811,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
         + pFilas([
           { a: 'pronto', data: ' data-x="El recorrido guiado"', label: 'Recorrido guiado', sub: 'Busca, filtra, abre y navega', path: P.compass, badge: 'PRÓXIMAMENTE' },
           { a: 'ir', data: ' data-s="nexa"', label: 'Pregúntale a Nexa', sub: 'Resuelve dudas al instante', path: P.spark || P.star },
-          { a: 'href', data: ' data-u="mailto:upgames.games.up@gmail.com?subject=Ayuda%20con%20Lurveta"', label: 'Escribir a soporte', sub: 'Te respondemos por correo', path: P.chat },
+          { a: 'href', data: ' data-u="mailto:mr.m0onster@protonmail.com?subject=Ayuda%20con%20Lurveta"', label: 'Escribir a soporte', sub: 'Te respondemos por correo', path: P.chat },
           ...(window.UpGamesPWA && !matchMedia('(display-mode: standalone)').matches ? [{ a: 'desc', data: ' data-k="instalar-app"', label: 'Instalar Lurveta', sub: 'Ábrelo desde tu pantalla de inicio', path: P.device }] : []),
         ]);
     }
