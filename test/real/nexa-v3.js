@@ -49,7 +49,7 @@ const ESPERADO = {
   },
   hilo: async (p, v) => {
     const h = await p.evaluate(() => { const m = document.querySelector('main.v3-scr'), sec = m.querySelector('section[aria-label="Antes en esta conversación"]'), a = m.querySelector('#nx-actual');
-      return { sec: sec ? sec.innerText : '', arriba: !!(sec && a && sec.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), enActual: a ? Math.abs(m.scrollTop - Math.min(a.offsetTop, m.scrollHeight - m.clientHeight)) < 4 : false }; });
+      return { sec: sec ? sec.innerText : '', arriba: !!(sec && a && sec.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), enActual: a ? Math.abs(m.scrollTop - Math.min(Math.max(0, a.offsetTop - (parseInt(a.style.scrollMarginTop, 10) || 0)), m.scrollHeight - m.clientHeight)) < 4 : false }; });
     C.prueba('la conversación guardada se ve arriba de la pregunta actual', /que es Lurveta\?/.test(h.sec) && /Biblioteca/.test(h.sec) && h.arriba, h.sec.slice(0, 120));
     C.prueba('la pantalla abre en la pregunta actual', h.enActual);
     C.prueba('la respuesta actual conserva su titular', v.lead === 'Premium mensual cuesta US$13,99.', v.lead);
@@ -68,11 +68,15 @@ const ESPERADO = {
     C.prueba('dice cuánto costó en Lurs', /costó 1,46 Lurs/.test(v.texto));
   },
   recomendar: async (p, v) => {
+    C.prueba('con resultados se queda el modo catálogo de siempre (sin burbujas de chat)', /MEJOR OPCIÓN/.test(v.texto) && !v.burbuja, String(v.burbuja));
     C.prueba('tarjeta MEJOR OPCIÓN y las demás', /MEJOR OPCIÓN/.test(v.texto) && /Ruta Nocturna/.test(v.texto) && /Neón Runner/.test(v.texto));
     await p.click('[data-a="nexa-acc"][data-i="0"]'); await espera(900);
     C.prueba('«Ver todos los juegos» abre Explorar con Juegos', await p.evaluate(() => document.documentElement.dataset.v3) === 'explore');
   },
-  pasos: async (p, v) => C.prueba('pasos numerados del 1 al 4', v.ol === 4, v.ol),
+  pasos: async (p, v) => {
+    C.prueba('pasos numerados del 1 al 4', v.ol === 4, v.ol);
+    C.prueba('una pregunta se ve como chat: tu mensaje en burbuja y Nexa debajo', v.burbuja === '¿cómo publico mi juego?' && /Nexa/.test(v.cabeza), v.burbuja + ' | ' + v.cabeza);
+  },
   largo: async (p, v) => {
     C.prueba('sin titular cuando la primera frase es larga, y sin «…»', !v.lead && !/…/.test(v.texto), v.lead);
     C.prueba('dos párrafos', v.p >= 2, v.p);
@@ -154,6 +158,7 @@ const ESPERADO = {
       return { texto: t, lead: h2 ? h2.textContent : '', li: r ? r.querySelectorAll('li').length : 0, ol: r ? r.querySelectorAll('ol li').length : 0, strong: r ? r.querySelectorAll('strong').length : 0,
         pre: r ? r.querySelectorAll('pre').length : 0, preTxt: r ? [...r.querySelectorAll('pre')].map(x => x.textContent).join('\n') : '', code: r ? r.querySelectorAll('p code, li code').length : 0,
         p: r ? r.querySelectorAll('p').length : 0, img: r ? r.querySelectorAll('img').length : 0, xss: window.__xss ?? null,
+        burbuja: (m && m.querySelector('#nx-actual span[style*="border-radius:21px 21px 6px 21px"]')?.textContent) || '', cabeza: (m && m.querySelector('div[style*="position:sticky"]')?.innerText) || '',
         repetido: !!(h2 && r && r.innerText.includes(h2.textContent.replace(/\.$/, ''))), botones: m ? [...m.querySelectorAll('[data-a="nexa-acc"]')].map(x => x.textContent.trim()) : [] };
     });
     C.prueba('se ve la pantalla de Nexa', await p.evaluate(() => document.documentElement.dataset.v3) === 'nexa');
