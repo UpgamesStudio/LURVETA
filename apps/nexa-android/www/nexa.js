@@ -8,6 +8,13 @@
  * motor de voz. El modo conversación encadena las dos cosas por turnos: escucha → Nexa responde → lo lee →
  * vuelve a escuchar. Cada turno es un mensaje normal de Nexa (gasta lo mismo que escribirlo).
  *
+ * Teléfono (window.NexaTelefono, TelefonoNexa.java):
+ *   · Avisos: la campana lista los avisos de tu cuenta (los mismos de la web) y, si los enciendes, la app
+ *     revisa cada ~15 minutos y muestra los nuevos como notificación de Android.
+ *   · Manos: con la accesibilidad encendida y el modo teléfono activo, lo que escribes o dictas es una orden
+ *     para el teléfono. Las órdenes directas («abre WhatsApp, toca Buscar») se entienden aquí y no salen del
+ *     teléfono; lo demás se le encarga a Nexa, que decide los pasos en el servidor (POST /nexus/manos).
+ *
  * Todo lo que llega del servidor se pinta como texto (createElement/textContent): nada de innerHTML.
  */
 (function () {
@@ -15,6 +22,7 @@
   const API = 'https://api.lurveta.com';
   const WEB = 'https://lurveta.com';
   const N = window.NexaNativo || null;                    // null en un navegador: la app funciona sin voz
+  const T = window.NexaTelefono || null;                  // null en un navegador: sin avisos de Android ni manos
   const raiz = document.getElementById('app');
 
   // ── Utilidades ──────────────────────────────────────────────────────────────
@@ -53,6 +61,8 @@
     parar: 'M7 7h10v10H7z', copiar: 'M8 8h11v12H8zM5 16V4h11',
     hablar: 'M4 12h2M8 8v8M12 5v14M16 8v8M20 12h-2',
     colgar: 'M3.5 14.5c5-4.5 12-4.5 17 0l-2 2.2-3.2-1.4v-2.6a10 10 0 00-6.6 0v2.6l-3.2 1.4z',
+    campana: 'M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2 2 0 004 0',
+    tel: 'M8.5 3.5h7A1.5 1.5 0 0117 5v14a1.5 1.5 0 01-1.5 1.5h-7A1.5 1.5 0 017 19V5a1.5 1.5 0 011.5-1.5zM10.5 17.5h3',
   };
   const estrella = tam => svg(P.nexa, tam, '#B3A8FF');
   function tostada(texto) {
@@ -85,7 +95,12 @@
     hablando: null,          // id de la lectura en curso
     dictando: false,
     llamada: null,           // { estado, dicho, silencios }
+    noLeidas: 0,             // avisos sin leer (campana)
+    manos: false,            // modo teléfono: lo que se envía es una orden para el teléfono
+    tarea: null,             // { turno, listo } mientras Nexa usa el teléfono
   };
+  const telefono = () => { try { return T ? JSON.parse(T.estado() || '{}') : {}; } catch (_) { return {}; } };
+  const sincronizar = () => { if (T) T.sesion(S.token, S.usuario); };
   let sec = 0;
   const nuevoId = () => 'n' + (++sec).toString(36) + Date.now().toString(36).slice(-5);
 
@@ -106,8 +121,10 @@
   const SESION_FIN = ['NO_TOKEN', 'SESSION_REVOKED', 'TOKEN_EXPIRED', 'TOKEN_INVALID'];
   function cerrarSesion(mensaje) {
     callar(); finLlamada(true);
-    S.token = ''; S.turnos = []; S.cargado = false; S.cuota = null;
+    if (S.tarea) { const t = S.tarea; S.tarea = null; t.listo(null); }
+    S.token = ''; S.turnos = []; S.cargado = false; S.cuota = null; S.noLeidas = 0; S.manos = false;
     guardado.poner('nexa_token', '');
+    if (T) T.cerrarSesion();
     pintarEntrar(mensaje || '');
   }
 
@@ -233,6 +250,10 @@
   // Avisos de VozNexa.java
   window.__nexaNativo = (evento, d) => {
     d = d || {};
+    if (evento === 'manos-paso') { if (S.tarea) { S.tarea.turno.paso = String(d.texto || ''); const e = document.querySelector('.pensando .paso'); if (e) e.textContent = S.tarea.turno.paso; } return; }
+    if (evento === 'manos-fin') return finTarea(d);
+    if (evento === 'avisos-permiso') return permisoAvisos(!!d.ok);
+    if (evento === 'pendiente') return alVolver();
     if (evento === 'voz-fin') {
       if (d.id !== S.hablando) return;
       S.hablando = null; marcarOir();
@@ -258,7 +279,7 @@
     const c = document.querySelector('.compositor'), m = document.querySelector('.mic'), q = document.getElementById('q');
     if (c) c.classList.toggle('dictando', S.dictando);
     if (m) { m.classList.toggle('activo', S.dictando); m.setAttribute('aria-pressed', String(S.dictando)); }
-    if (q) q.placeholder = S.dictando ? 'Te escucho…' : 'Pregúntale a Nexa';
+    if (q) q.placeholder = S.dictando ? 'Te escucho…' : S.manos ? 'Dile a Nexa qué hacer en tu teléfono' : 'Pregúntale a Nexa';
   }
 
   // ── Entrar ──────────────────────────────────────────────────────────────────
@@ -283,6 +304,7 @@
         S.token = r.d.token; S.usuario = r.d.usuario || u;
         guardado.poner('nexa_token', S.token); guardado.poner('nexa_usuario', S.usuario);
         clave.value = ''; codigo.value = '';
+        sincronizar();
         pintarChat(); cargarHistorial();
         return;
       }
@@ -313,18 +335,21 @@
     hilo = h('main', { class: 'hilo', id: 'hilo' });
     const q = h('input', { id: 'q', name: 'q', type: 'text', placeholder: 'Pregúntale a Nexa', autocomplete: 'off', enterkeyhint: 'send', maxlength: '1500' });
     const mic = N ? h('button', { class: 'mic', type: 'button', 'aria-label': 'Dictar por voz', 'aria-pressed': 'false', onclick: dictar }, svg(P.mic, 20)) : null;
+    const tel = T ? h('button', { class: 'tel', type: 'button', 'aria-label': 'Modo teléfono: lo que escribas es una orden para tu teléfono', 'aria-pressed': 'false', onclick: alternarManos }, svg(P.tel, 20)) : null;
     const form = h('form', { class: 'compositor', onsubmit: e => { e.preventDefault(); if (S.dictando) { N.dejarDeEscuchar(); finDictado(); } const t = q.value; q.value = ''; preguntar(t); } },
-      estrella(16), h('label', { class: 'solo-lector', for: 'q' }, 'Escríbele a Nexa'), q, mic,
+      estrella(16), h('label', { class: 'solo-lector', for: 'q' }, 'Escríbele a Nexa'), q, tel, mic,
       h('button', { class: 'mandar', type: 'submit', 'aria-label': 'Preguntar a Nexa' }, svg(P.up, 18)));
     raiz.replaceChildren(
       h('div', { class: 'halo', 'aria-hidden': 'true' }),
       h('header', { class: 'barra' },
         h('div', { class: 'titulo' }, h('b', null, estrella(14), 'NEXA'), h('span', null, S.usuario ? '@' + S.usuario : '')),
+        h('button', { class: 'redondo campana', type: 'button', 'aria-label': 'Avisos de Lurveta', onclick: abrirAvisos }, svg(P.campana, 20), h('i', { class: 'sin-leer oculto', 'aria-hidden': 'true' })),
         N ? h('button', { class: 'redondo', type: 'button', 'aria-label': 'Hablar con Nexa en modo conversación', onclick: abrirLlamada }, svg(P.hablar, 20)) : null,
         h('button', { class: 'redondo', type: 'button', 'aria-label': 'Opciones', onclick: abrirMenu }, svg(P.menu, 20))),
       hilo,
       h('footer', { class: 'pie-chat' }, form, h('p', { class: 'cuota', id: 'cuota' })));
     pintarHilo();
+    marcarManos(); marcarCampana();
   }
   function textoCuota() {
     const c = S.cuota;
@@ -337,7 +362,9 @@
     const frag = document.createDocumentFragment();
     frag.append(h('div', { class: 'yo' + (t.viejo ? '' : ' sube') }, h('span', null, t.q)));
     const caja = h('section', { class: 'nexa' + (t.viejo ? '' : ' sube') }, h('div', { class: 'quien' }, estrella(12), 'NEXA'));
-    if (t.estado === 'pensando') caja.append(h('div', { class: 'pensando', role: 'status' }, 'Nexa está pensando', h('span', { class: 'puntos' }, h('span', { class: 'punto' }), h('span', { class: 'punto' }), h('span', { class: 'punto' }))));
+    if (t.estado === 'pensando' && t.manos) caja.append(h('div', { class: 'pensando', role: 'status' }, h('span', null, 'Nexa está usando tu teléfono', h('span', { class: 'paso' }, t.paso || '')),
+      h('button', { class: 'secundario parar', type: 'button', onclick: () => { if (T) T.parar(); } }, 'Parar')));
+    else if (t.estado === 'pensando') caja.append(h('div', { class: 'pensando', role: 'status' }, 'Nexa está pensando', h('span', { class: 'puntos' }, h('span', { class: 'punto' }), h('span', { class: 'punto' }), h('span', { class: 'punto' }))));
     else if (t.estado === 'error') {
       const E = { IA_LIMITE: ['Llegaste a tu límite de Nexa.', 'Ver opciones en Lurveta', () => abrirWeb('/')], IA_SIN_LURS: ['Te faltan Lurs para seguir.', 'Recargar en Lurveta', () => abrirWeb('/')] }[t.code]
         || ['Nexa no pudo responder.', 'Intentar otra vez', () => { S.turnos = S.turnos.filter(x => x !== t); preguntar(t.q); }];
@@ -397,12 +424,14 @@
     }
     pintarHilo();
     api('/nexus/cuota').then(c => { if (c.ok) { S.cuota = c.d; const e = document.getElementById('cuota'); if (e) e.textContent = textoCuota(); } });
+    contarAvisos();
   }
   /** Manda un mensaje a Nexa. Devuelve el turno ya resuelto (lo usa el modo conversación). */
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
-    if (!texto || S.enviando) return null;
+    if (!texto || S.enviando || S.tarea) return null;
     callar();
+    if (S.manos && T) return enTelefono(texto);
     S.enviando = true;
     const turno = { q: texto, estado: 'pensando' };
     S.turnos.push(turno); S.turnos = S.turnos.slice(-30);
@@ -449,6 +478,7 @@
       N ? h('button', { class: 'fila', type: 'button', role: 'switch', 'aria-checked': String(S.leer), onclick: e => {
         S.leer = !S.leer; guardado.poner('nexa_leer', S.leer ? '1' : ''); palanca.classList.toggle('si', S.leer); e.currentTarget.setAttribute('aria-checked', String(S.leer)); if (!S.leer) callar();
       } }, h('span', null, 'Leer las respuestas en voz alta', h('small', null, 'Usa la voz de tu teléfono. No cuesta nada.')), palanca) : null,
+      T ? h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); abrirManos(); } }, h('span', null, 'Que Nexa use mi teléfono', h('small', null, telefono().manos ? 'Encendido. Nexa puede abrir y manejar otras apps.' : 'Apagado. Se enciende en la accesibilidad de Android.'))) : null,
       h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); confirmarNueva(); } }, h('span', null, 'Nueva conversación', h('small', null, 'Nexa olvida lo que hablaron hasta ahora.'))),
       h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); abrirWeb('/'); } }, h('span', null, 'Abrir Lurveta', h('small', null, 'Planes, tu perfil y tus publicaciones están en la web.'))),
       h('button', { class: 'fila peligro', type: 'button', onclick: () => { f.remove(); cerrarSesion(''); } }, h('span', null, 'Cerrar sesión', h('small', null, S.usuario ? '@' + S.usuario : ''))));
@@ -463,6 +493,188 @@
     } }, 'Empezar de cero');
     const f = hoja(h('h3', null, '¿Empezar una conversación nueva?'), h('p', null, 'Se borra lo que Nexa recuerda de esta conversación, también en la web.'),
       h('div', { class: 'botones' }, h('button', { class: 'secundario', type: 'button', onclick: () => f.remove() }, 'Cancelar'), si));
+  }
+
+  // ── Avisos de Lurveta ───────────────────────────────────────────────────────
+  const rutaAvisos = extra => '/notificaciones/' + (extra || '') + encodeURIComponent(S.usuario);
+  function marcarCampana() {
+    const p = document.querySelector('.campana .sin-leer');
+    if (p) p.classList.toggle('oculto', !S.noLeidas);
+  }
+  async function contarAvisos() {
+    if (!S.token || !S.usuario) return;
+    const r = await api(rutaAvisos('count/'));
+    if (r.ok) { S.noLeidas = +r.d.noLeidas || 0; marcarCampana(); }
+  }
+  const sinHtml = x => String(x || '').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e])).trim();
+  // Las mismas frases que la campana de la web
+  function textoAviso(n) {
+    const e = n.emisor === 'NEXUS' ? 'Nexa' : n.emisor && n.emisor !== 'UpGames' && n.emisor !== 'Lurveta' ? '@' + n.emisor : 'Lurveta';
+    const t = sinHtml(n.itemTitle), msg = sinHtml(n.mensaje);
+    const F = {
+      nueva_publicacion: ['publicó algo nuevo', t], nueva_entrada: ['publicó en su blog', t], actualizacion: ['actualizó una publicación que guardaste', t],
+      favorito: ['guardó tu publicación', t], republicacion: ['republicó tu publicación', msg || t], comentario: ['comentó tu publicación', msg || t],
+      seguidor: ['empezó a seguirte', ''], descarga: ['descargó tu contenido', t],
+    }[n.tipo];
+    if (F) return { quien: e, accion: F[0], sub: F[1] };
+    if (n.tipo === 'logro') return { quien: 'Lurveta', accion: msg || 'Nuevo logro desbloqueado', sub: t };
+    return { quien: e, accion: msg || t || 'Tienes un aviso', sub: '' };
+  }
+  function hace(fecha) {
+    const m = Math.max(0, Math.round((Date.now() - new Date(fecha).getTime()) / 60000));
+    if (!isFinite(m)) return '';
+    if (m < 1) return 'ahora';
+    if (m < 60) return `hace ${m} min`;
+    if (m < 1440) return `hace ${Math.round(m / 60)} h`;
+    return `hace ${Math.round(m / 1440)} d`;
+  }
+  let palancaAvisos = null;
+  function permisoAvisos(ok) {
+    if (palancaAvisos) { palancaAvisos.classList.toggle('si', ok); palancaAvisos.parentNode.setAttribute('aria-checked', String(ok)); }
+    if (!ok && T && telefono().avisos === false && palancaAvisos && palancaAvisos.dataset.pidio) tostada('Android no deja mostrar notificaciones de Nexa. Puedes permitirlas en Ajustes, Aplicaciones, Nexa.');
+    if (palancaAvisos) delete palancaAvisos.dataset.pidio;
+  }
+  async function abrirAvisos() {
+    const lista = h('div', { class: 'avisos', role: 'list' }, h('p', null, 'Un momento…'));
+    const leidas = h('button', { class: 'enlace oculto', type: 'button', onclick: async () => {
+      leidas.disabled = true;
+      const r = await api(rutaAvisos('marcar-leidas/'), { metodo: 'PUT' });
+      if (!r.ok) { leidas.disabled = false; tostada('No se pudieron marcar. Inténtalo otra vez.'); return; }
+      S.noLeidas = 0; marcarCampana(); leidas.classList.add('oculto');
+      lista.querySelectorAll('.nuevo').forEach(a => a.classList.remove('nuevo'));
+    } }, 'Marcar todo como leído');
+    let fila = null;
+    if (T) {
+      const activos = !!telefono().avisos;
+      palancaAvisos = h('span', { class: 'interruptor' + (activos ? ' si' : ''), 'aria-hidden': 'true' });
+      fila = h('button', { class: 'fila', type: 'button', role: 'switch', 'aria-checked': String(activos), onclick: () => {
+        const quiere = !palancaAvisos.classList.contains('si');
+        if (quiere) palancaAvisos.dataset.pidio = '1';
+        T.activarAvisos(quiere);
+      } }, h('span', null, 'Avisarme en el teléfono', h('small', null, 'Nexa revisa cada 15 minutos y te muestra lo nuevo como notificación.')), palancaAvisos);
+    }
+    const f = hoja(h('h3', null, 'Avisos'), fila, lista, leidas);
+    f.classList.add('alta');
+    const r = await api(rutaAvisos());
+    if (r.status === 401 && SESION_FIN.includes(r.d.code)) { f.remove(); return cerrarSesion('Tu sesión terminó. Entra otra vez.'); }
+    if (!r.ok || !Array.isArray(r.d.notificaciones)) { lista.replaceChildren(h('p', null, r.d.error || 'No pude cargar tus avisos. Inténtalo otra vez.')); return; }
+    S.noLeidas = +r.d.noLeidas || 0; marcarCampana();
+    leidas.classList.toggle('oculto', !S.noLeidas);
+    if (!r.d.notificaciones.length) { lista.replaceChildren(h('p', null, 'No tienes avisos por ahora.')); return; }
+    lista.replaceChildren(...r.d.notificaciones.slice(0, 50).map(n => {
+      const t = textoAviso(n), id = String(n.itemId || '');
+      return h('button', { class: 'aviso' + (n.leida ? '' : ' nuevo'), type: 'button', role: 'listitem', onclick: () => { if (/^[a-f\d]{24}$/i.test(id)) abrirWeb('/?id=' + id); } },
+        h('span', { class: 'que' }, h('b', null, t.quien), ' ', t.accion),
+        t.sub ? h('span', { class: 'sub' }, t.sub) : null,
+        h('small', null, hace(n.fecha)));
+    }));
+  }
+
+  // ── Manos: que Nexa use el teléfono ─────────────────────────────────────────
+  const sinAcentos = t => String(t || '').normalize('NFC').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const VERBOS = 'abre|abrir|abreme|lanza|inicia|toca|tocar|pulsa|presiona|oprime|escribe|escribir|teclea|envia|enviar|envialo|enviarlo|baja|bajar|sube|subir|desliza|atras|vuelve|volver|regresa|ve|inicio|recientes|notificaciones|espera';
+  const RE_CORTE = new RegExp(`(?:(?:\\s*[,;]\\s*|\\.\\s+)(?:(?:y\\s+)?(?:luego|despues)\\s+|y\\s+)?|\\s+(?:y\\s+luego|y\\s+despues|luego|despues|y)\\s+)(?=(?:${VERBOS})\\b)`, 'gi');
+  const limpio = t => t.trim().replace(/^["'«“]+|["'»”.]+$/g, '').trim();
+  /** Órdenes directas → pasos para ManosNexa. Devuelve null si alguna parte no es una orden directa (eso lo piensa Nexa). */
+  function entender(texto) {
+    const original = String(texto || '').normalize('NFC').trim().replace(/[.!]+$/, '');
+    const llano = sinAcentos(original).toLowerCase();      // misma longitud que `original`: los índices coinciden
+    if (llano.length !== original.length) return null;
+    const trozos = [];
+    let ini = 0, m;
+    RE_CORTE.lastIndex = 0;
+    while ((m = RE_CORTE.exec(llano))) { trozos.push([ini, m.index]); ini = m.index + m[0].length; }
+    trozos.push([ini, llano.length]);
+    const pasos = [];
+    for (const [a, b] of trozos) {
+      const l = llano.slice(a, b).trim(), o = original.slice(a, b).trim();
+      if (!l) continue;
+      let x;
+      if (/^(?:ve |vuelve |volver |regresa )?(?:a |al |a la )?(?:pantalla de )?inicio$/.test(l)) pasos.push({ tipo: 'inicio' });
+      else if (/^(?:atras|vuelve|volver|regresa|vuelve atras|ve atras)$/.test(l)) pasos.push({ tipo: 'atras' });
+      else if (/^(?:abre |baja )?(?:las )?notificaciones$/.test(l)) pasos.push({ tipo: 'notificaciones' });
+      else if (/^(?:abre )?(?:las )?(?:apps )?recientes$/.test(l)) pasos.push({ tipo: 'recientes' });
+      else if ((x = l.match(/^(?:baja|bajar|sube|subir|desliza)(?: (?:hacia |para |a )?(?:la )?(abajo|arriba|izquierda|derecha))?$/))) pasos.push({ tipo: 'deslizar', direccion: x[1] || (/^sub/.test(l) ? 'arriba' : 'abajo') });
+      else if ((x = l.match(/^espera(?: (\d{1,2})(?: segundos?)?)?$/))) pasos.push({ tipo: 'esperar', ms: Math.min(+(x[1] || 2), 10) * 1000 });
+      else if (/^(?:envia|enviar|envialo|enviarlo)$/.test(l)) pasos.push({ tipo: 'enviar' });
+      else if ((x = l.match(/^(?:abre|abrir|abreme|lanza|inicia) (?:la app |la aplicacion |el |la |los |las )?(.+)$/))) pasos.push({ tipo: 'abrir_app', app: limpio(o.slice(o.length - x[1].length)) });
+      else if ((x = l.match(/^(?:toca|tocar|pulsa|presiona|oprime) (?:en |sobre )?(?:el boton |la opcion |el |la )?(.+)$/))) pasos.push({ tipo: 'tocar', texto: limpio(o.slice(o.length - x[1].length)) });
+      else if ((x = l.match(/^(?:escribe|escribir|teclea) (.+)$/))) pasos.push({ tipo: 'escribir', texto: limpio(o.slice(o.length - x[1].length)) });
+      else return null;
+    }
+    return pasos.length ? pasos : null;
+  }
+  function marcarManos() {
+    const b = document.querySelector('.tel'), q = document.getElementById('q');
+    if (b) { b.classList.toggle('activo', S.manos); b.setAttribute('aria-pressed', String(S.manos)); }
+    if (q && !S.dictando) q.placeholder = S.manos ? 'Dile a Nexa qué hacer en tu teléfono' : 'Pregúntale a Nexa';
+  }
+  function alternarManos() {
+    if (S.manos) { S.manos = false; marcarManos(); return; }
+    if (!telefono().manos) { abrirManos(); return; }
+    S.manos = true; marcarManos();
+    tostada('Modo teléfono. Lo que envíes ahora es una orden para tu teléfono.');
+  }
+  let hojaManos = null;
+  function abrirManos() {
+    const activo = !!telefono().manos;
+    const ejemplos = h('p', null, 'Prueba con: abre WhatsApp, toca Buscar, escribe hola. También baja, sube, atrás, inicio y envía.');
+    hojaManos = activo
+      ? hoja(h('h3', null, 'Nexa ya puede usar tu teléfono'),
+          h('p', null, 'Toca el botón del teléfono junto al micrófono y dile qué hacer. Mientras trabaja verás una burbuja con el botón Parar.'), ejemplos,
+          h('button', { class: 'fila', type: 'button', onclick: () => T.ajustesManos() }, h('span', null, 'Apagarlo', h('small', null, 'Se apaga en la accesibilidad de Android, donde lo encendiste.'))))
+      : hoja(h('h3', null, 'Que Nexa use tu teléfono'),
+          h('p', null, 'Con la accesibilidad de Android encendida, Nexa puede leer la pantalla y tocar, escribir y deslizar en cualquier app cuando se lo pidas aquí.'),
+          h('button', { class: 'fila', type: 'button', onclick: () => T.ajustesManos() }, h('span', null, '1. Abrir Accesibilidad', h('small', null, 'Busca Nexa y enciéndela. Si Android dice que es un ajuste restringido, haz el paso 2 y vuelve a este.'))),
+          h('button', { class: 'fila', type: 'button', onclick: () => T.ajustesApp() }, h('span', null, '2. Abrir la ficha de Nexa', h('small', null, 'Toca los tres puntos de arriba y Permitir ajustes restringidos. Solo aparece en Android 13 o más nuevo, después de intentar el paso 1.'))));
+    hojaManos.dataset.activo = String(activo);
+  }
+  const AYUDA_ORDENES = '- abre WhatsApp\n- toca Buscar\n- escribe hola\n- envía\n- baja, sube, atrás, inicio';
+  /** Manda una orden al teléfono. Devuelve una promesa con el turno ya resuelto (lo usa el modo conversación). */
+  function enTelefono(texto) {
+    if (!telefono().manos) { S.manos = false; marcarManos(); abrirManos(); return Promise.resolve(null); }
+    const turno = { q: texto, estado: 'pensando', manos: true, paso: '' };
+    S.turnos.push(turno); S.turnos = S.turnos.slice(-30);
+    pintarHilo();
+    const pasos = entender(texto);
+    const aceptada = pasos ? T.ordenar(JSON.stringify(pasos)) : T.encargar(texto);
+    if (!aceptada) {
+      Object.assign(turno, { estado: 'ok', texto: 'Ahora mismo no puedo usar el teléfono.\n\nRevisa que Nexa siga encendida en la accesibilidad de Android, o espera a que termine lo que está haciendo.', items: [], acciones: [] });
+      pintarHilo();
+      return Promise.resolve(turno);
+    }
+    return new Promise(listo => { S.tarea = { turno, listo }; });
+  }
+  function finTarea(d) {
+    const t = S.tarea;
+    if (!t) return;
+    S.tarea = null;
+    if (T) T.resultado();                                  // ya lo tenemos: que no se repita al volver a la app
+    d = d || {};
+    if (d.codigo === 'SESION') { t.listo(null); cerrarSesion('Tu sesión terminó. Entra otra vez.'); return; }
+    const hechos = (Array.isArray(d.pasos) ? d.pasos : []).map(p => String((p && p.texto) || '')).filter(Boolean);
+    const mensaje = String(d.mensaje || '').trim();
+    let texto;
+    if (d.codigo === 'SIN_CEREBRO') texto = 'Todavía no puedo pensar los pasos por mi cuenta.\n\nEsa parte va en el servidor de Lurveta y aún no está lista. Por ahora entiendo órdenes directas, separadas por comas:\n\n' + AYUDA_ORDENES;
+    else texto = (d.ok ? (mensaje || 'Hecho.') : (mensaje || 'No pude terminar.')) + (hechos.length ? '\n\n' + hechos.map(x => '- ' + x).join('\n') : '');
+    Object.assign(t.turno, { estado: 'ok', texto, items: [], acciones: [] });
+    pintarHilo();
+    if (S.leer && !S.llamada && conVoz() && !document.hidden) leerTurno(t.turno);
+    t.listo(t.turno);
+  }
+  // Al volver a la app: avisos nuevos, una notificación tocada, el fin de una tarea o la accesibilidad recién encendida
+  function alVolver() {
+    if (!S.token) return;
+    contarAvisos();
+    if (!T) return;
+    if (T.pendiente() === 'avisos' && !document.querySelector('.avisos')) abrirAvisos();
+    if (S.tarea) { let r = null; try { r = JSON.parse(T.resultado() || 'null'); } catch (_) {} if (r) finTarea(r); }
+    if (hojaManos && hojaManos.isConnected && hojaManos.dataset.activo === 'false' && telefono().manos) {
+      hojaManos.remove(); hojaManos = null;
+      S.manos = true; marcarManos();
+      tostada('Listo. Nexa ya puede usar tu teléfono.');
+    }
+    if (S.manos && !telefono().manos) { S.manos = false; marcarManos(); }
   }
 
   // ── Modo conversación (por turnos) ──────────────────────────────────────────
@@ -542,8 +754,9 @@
   }
   // El botón Atrás de Android cierra la conversación o el menú antes de salir de la app
   window.addEventListener('popstate', () => { if (S.llamada) finLlamada(true); document.querySelectorAll('.fondo').forEach(f => f.remove()); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) alVolver(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.dictando) finDictado(); if (S.llamada && S.llamada.estado !== 'pensando') { callar(); if (N) N.dejarDeEscuchar(); ponerEstado('pausa', ''); } else callar(); } });
 
   // ── Arranque ────────────────────────────────────────────────────────────────
-  if (S.token) { pintarChat(); cargarHistorial(); } else pintarEntrar('');
+  if (S.token) { sincronizar(); pintarChat(); cargarHistorial(); alVolver(); } else pintarEntrar('');
 })();

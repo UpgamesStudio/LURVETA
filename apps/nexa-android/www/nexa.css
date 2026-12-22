@@ -109,7 +109,7 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .compositor.dictando { box-shadow: inset 0 0 0 1px rgba(179,168,255,.7), 0 0 44px -6px rgba(167,155,255,.5); }
 .compositor input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; color: #F4F1EC; font-size: 15px; }
 .compositor input::placeholder { color: #8E8880; }
-.compositor .mic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #C9C2B8; }
+.compositor .mic, .compositor .tel { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #C9C2B8; }
 .compositor .mic.activo { background: rgba(140,120,255,.22); color: #E1DCFF; }
 .compositor .mandar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #F2A65A; color: #0B0A0C; }
 .compositor .mandar:disabled { opacity: .5; }
@@ -147,3 +147,19 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .colgar { width: 68px; height: 68px; border-radius: 50%; background: #E5484D; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 40px -14px rgba(229,72,77,.8); }
 
 .tostada { position: absolute; z-index: 12; left: 50%; bottom: calc(var(--abajo) + 96px); transform: translateX(-50%); max-width: 86%; padding: 11px 16px; border-radius: 16px; background: #1A1920; color: #F4F1EC; font-size: 13.5px; line-height: 1.4; text-align: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 20px 40px -16px rgba(0,0,0,.9); animation: aparece .25s ease both; }
+
+/* ── Avisos y modo teléfono ─────────────────────────────────────────────── */
+.campana { position: relative; }
+.campana .sin-leer { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: #F2A65A; box-shadow: 0 0 0 2px #050506; }
+.fondo.alta .hoja { max-height: 86%; }
+.avisos { min-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin: 4px 0; }
+.aviso { position: relative; padding: 12px 14px 12px 26px; border-radius: 16px; display: flex; flex-direction: column; gap: 3px; text-align: left; color: #DAD4CB; font-size: 14.5px; line-height: 1.4; }
+.aviso:active { background: rgba(255,255,255,.05); }
+.aviso b { font-weight: 600; color: #F4F1EC; }
+.aviso .sub { color: #A39C93; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aviso small { font-size: 12px; color: #8E8880; }
+.aviso.nuevo::before { content: ''; position: absolute; left: 10px; top: 19px; width: 7px; height: 7px; border-radius: 50%; background: #F2A65A; }
+.hoja .enlace { align-self: center; margin-top: 6px; }
+.compositor .tel.activo { background: rgba(242,166,90,.2); color: #F2A65A; }
+.pensando .paso { display: block; margin-top: 3px; font-size: 12.5px; color: #8E8880; }
+.pensando .parar { margin-left: auto; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 12.5px; }

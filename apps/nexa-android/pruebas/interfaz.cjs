@@ -1,6 +1,7 @@
 /**
  * Nexa para Android · prueba de la interfaz (www/) en un navegador con tamaño de celular.
- * La API de Lurveta y la voz del teléfono están simuladas: no toca producción ni usa un micrófono.
+ * La API de Lurveta, la voz del teléfono, los avisos de Android y las manos (accesibilidad) están simulados:
+ * no toca producción, no usa un micrófono y no maneja ningún teléfono.
  *
  *   node apps/nexa-android/pruebas/interfaz.cjs            (Playwright: cd test/real && npm ci)
  *   CAPTURAS=carpeta node apps/nexa-android/pruebas/interfaz.cjs   → además guarda capturas
@@ -38,6 +39,26 @@ const NATIVO = () => {
   };
 };
 
+// Avisos de Android y manos simulados: anota lo que la página le pide al teléfono
+const TELEFONO = () => {
+  const t = window.__tel = { llamadas: [], manos: false, avisos: false, pendiente: '', resultado: '' };
+  const anota = (...a) => { t.llamadas.push(a); };
+  window.NexaTelefono = {
+    sesion: (tok, u) => anota('sesion', tok, u), cerrarSesion: () => anota('cerrarSesion'),
+    estado: () => JSON.stringify({ android: 34, avisos: t.avisos, manos: t.manos, ocupado: false }),
+    pendiente: () => { const v = t.pendiente; t.pendiente = ''; return v; },
+    activarAvisos: si => anota('activarAvisos', si), ajustesManos: () => anota('ajustesManos'), ajustesApp: () => anota('ajustesApp'),
+    ordenar: j => { anota('ordenar', j); return true; }, encargar: x => { anota('encargar', x); return true; },
+    parar: () => anota('parar'), resultado: () => { const v = t.resultado; t.resultado = ''; return v; },
+  };
+};
+const hex = n => Math.floor(n).toString(16).padStart(8, '0') + '0'.repeat(16);
+const AVISOS = () => [
+  { _id: hex(Date.now() / 1000 - 120), tipo: 'descarga', emisor: 'marea', itemId: 'a'.repeat(24), itemTitle: 'Ceniza Roja', leida: false, fecha: new Date(Date.now() - 120e3).toISOString() },
+  { _id: hex(Date.now() / 1000 - 7200), tipo: 'comentario', emisor: 'pixelera', itemId: 'b'.repeat(24), itemTitle: 'Faro del Norte', mensaje: 'Me encantó &lt;3 <img src=x onerror="window.__xss=9">el final', leida: false, fecha: new Date(Date.now() - 7200e3).toISOString() },
+  { _id: hex(Date.now() / 1000 - 3 * 86400), tipo: 'sistema', emisor: 'Lurveta', itemTitle: 'Anuncio', mensaje: 'Ya puedes publicar tus propias apps.', leida: true, fecha: new Date(Date.now() - 3 * 86400e3).toISOString() },
+];
+
 const ITEMS = [
   { _id: 'a'.repeat(24), title: 'Ceniza Roja', category: 'Juegos', usuario: 'estudio_brasa', image: 'https://res.cloudinary.com/demo/image/upload/v1/rojo.jpg' },
   { _id: 'b'.repeat(24), title: 'Faro del Norte', category: 'Juegos', usuario: 'marea', image: 'https://res.cloudinary.com/demo/image/upload/v1/azul.jpg' },
@@ -57,9 +78,11 @@ const RESPUESTAS = {
   const pedidos = [];
   let chat = 'formato', estadoChat = 200, historial = [], cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 7, lurs: { activo: false } };
 
-  async function contexto({ conVoz = true, token = '' } = {}) {
+  let noLeidas = 2;
+  async function contexto({ conVoz = true, conTelefono = false, token = '' } = {}) {
     const ctx = await b.newContext({ viewport: { width: 412, height: 892 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO' });
     if (conVoz) await ctx.addInitScript(NATIVO);
+    if (conTelefono) await ctx.addInitScript(TELEFONO);
     if (token) await ctx.addInitScript(t => { try { localStorage.setItem('nexa_token', t); localStorage.setItem('nexa_usuario', 'jhonatan'); } catch (_) {} }, token);
     await ctx.route(API + '/**', async route => {
       const req = route.request(), u = new URL(req.url()), cuerpo = req.postDataJSON?.() || null;
@@ -75,6 +98,9 @@ const RESPUESTAS = {
       if (u.pathname === '/nexus/historial') return req.method() === 'DELETE' ? json(200, { ok: true }) : json(200, { ok: true, historial });
       if (u.pathname === '/nexus/cuota') return json(200, cuota);
       if (u.pathname === '/search/query') return json(200, { items: ITEMS.slice(0, 2) });
+      if (/^\/notificaciones\/count\/[^/]+$/.test(u.pathname)) return json(200, { success: true, noLeidas });
+      if (/^\/notificaciones\/marcar-leidas\/[^/]+$/.test(u.pathname) && req.method() === 'PUT') { noLeidas = 0; return json(200, { success: true }); }
+      if (/^\/notificaciones\/[^/]+$/.test(u.pathname) && req.method() === 'GET') return json(200, { success: true, notificaciones: AVISOS().map(a => noLeidas ? a : { ...a, leida: true }), noLeidas });
       if (u.pathname === '/nexus/chat') {
         if (estadoChat === 402) return json(402, { ok: false, code: 'IA_LIMITE', error: 'Usaste tus 10 mensajes gratis de hoy. Puedes seguir con Lurs o hacerte Premium.', cuota: { ...cuota, restantesHoy: 0 } });
         if (estadoChat === 401) return json(401, { ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' });
@@ -224,7 +250,87 @@ const RESPUESTAS = {
     c.prueba('sin errores de JavaScript en todo el recorrido', !errores.length, errores.join(' | '));
     await ctx.close();
 
-    // ── 5 · Historial guardado y sin voz ──────────────────────────────────────
+    // ── 5 · Avisos de Lurveta ─────────────────────────────────────────────────
+    c.seccion('Avisos de Lurveta');
+    estadoChat = 200; chat = 'formato';
+    ctx = await contexto({ conTelefono: true, token: 'tok.de.prueba' }); p = await ctx.newPage();
+    const errores2 = []; p.on('pageerror', e => errores2.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|fonts\.g/.test(m.text())) errores2.push(m.text()); });
+    const tel = () => p.evaluate(() => window.__tel.llamadas);
+    await p.goto(srv.url + '/');
+    await p.waitForSelector('#hilo');
+    c.prueba('la sesión se comparte con la parte nativa (para revisar avisos con la app cerrada)', (await tel()).some(l => l[0] === 'sesion' && l[1] === 'tok.de.prueba' && l[2] === 'jhonatan'));
+    await p.waitForSelector('.campana .sin-leer:not(.oculto)');
+    c.prueba('la campana marca que hay avisos sin leer', pedidos.some(x => x.ruta === '/notificaciones/count/jhonatan' && x.auth === 'Bearer tok.de.prueba'));
+    await p.click('.campana');
+    await p.waitForSelector('.aviso');
+    c.prueba('lista los avisos con las frases de la web', await p.evaluate(() => { const a = [...document.querySelectorAll('.aviso')]; return a.length === 3 && a[0].querySelector('.que').textContent === '@marea descargó tu contenido' && a[0].querySelector('.sub').textContent === 'Ceniza Roja' && /hace 2 min/.test(a[0].textContent) && a[2].querySelector('.que').textContent === 'Lurveta Ya puedes publicar tus propias apps.'; }));
+    c.prueba('los que están sin leer se distinguen', await p.locator('.aviso.nuevo').count() === 2);
+    c.prueba('el texto de un aviso no puede meter etiquetas', await p.evaluate(() => window.__xss === undefined && !document.querySelector('.avisos img') && /el final/.test(document.querySelectorAll('.aviso .sub')[1].textContent)));
+    await foto(p, '09-avisos');
+    await p.locator('.aviso').first().click();
+    c.prueba('tocar un aviso abre su publicación en Lurveta', (await voz(p)).some(v => v[0] === 'abrir' && v[1] === 'https://lurveta.com/?id=' + 'a'.repeat(24)));
+    await p.click('.hoja .fila[role=switch]');
+    c.prueba('«Avisarme en el teléfono» le pide el permiso a Android', (await tel()).some(l => l[0] === 'activarAvisos' && l[1] === true) && await p.getAttribute('.hoja .fila[role=switch]', 'aria-checked') === 'false');
+    await aviso(p, 'avisos-permiso', { ok: true });
+    c.prueba('solo queda encendido cuando Android dice que sí', await p.getAttribute('.hoja .fila[role=switch]', 'aria-checked') === 'true');
+    await p.click('.hoja .enlace');
+    await p.waitForSelector('.campana .sin-leer.oculto', { state: 'attached' });
+    c.prueba('«Marcar todo como leído» lo guarda en el servidor', pedidos.some(x => x.m === 'PUT' && x.ruta === '/notificaciones/marcar-leidas/jhonatan') && await p.locator('.aviso.nuevo').count() === 0);
+    await p.mouse.click(200, 12);
+    await p.waitForSelector('.fondo', { state: 'detached' });
+    await p.evaluate(() => { window.__tel.pendiente = 'avisos'; }); await aviso(p, 'pendiente');
+    await p.waitForSelector('.avisos');
+    c.prueba('tocar una notificación de Android abre la lista de avisos', true);
+    await p.mouse.click(200, 12);
+    await p.waitForSelector('.fondo', { state: 'detached' });
+
+    // ── 6 · Que Nexa use el teléfono ──────────────────────────────────────────
+    c.seccion('Que Nexa use el teléfono');
+    await p.click('.tel');
+    c.prueba('con la accesibilidad apagada, el botón explica cómo encenderla', /Que Nexa use tu teléfono/.test(await p.textContent('.hoja h3')) && await p.getAttribute('.tel', 'aria-pressed') === 'false');
+    await foto(p, '10-telefono-encender');
+    await p.click('.hoja .fila:has-text("Abrir Accesibilidad")');
+    await p.click('.hoja .fila:has-text("Abrir la ficha de Nexa")');
+    c.prueba('lleva a la accesibilidad de Android y a la ficha de la app', (await tel()).some(l => l[0] === 'ajustesManos') && (await tel()).some(l => l[0] === 'ajustesApp'));
+    await p.evaluate(() => { window.__tel.manos = true; document.dispatchEvent(new Event('visibilitychange')); });
+    await p.waitForSelector('.fondo', { state: 'detached' });
+    c.prueba('al volver con la accesibilidad encendida, entra en modo teléfono', await p.getAttribute('.tel', 'aria-pressed') === 'true' && /qué hacer en tu teléfono/.test(await p.getAttribute('#q', 'placeholder')));
+    await p.waitForSelector('.tostada', { state: 'detached' });
+    const chats = () => pedidos.filter(x => x.ruta === '/nexus/chat').length, antesTel = chats();
+    await p.fill('#q', 'Abre WhatsApp, toca Buscar, escribe mamá y envía'); await p.press('#q', 'Enter');
+    await p.waitForSelector('.nexa .pensando .parar');
+    const orden = (await tel()).filter(l => l[0] === 'ordenar').pop();
+    c.prueba('una orden directa se convierte en pasos y no sale del teléfono', !!orden && JSON.stringify(JSON.parse(orden[1])) === JSON.stringify([{ tipo: 'abrir_app', app: 'WhatsApp' }, { tipo: 'tocar', texto: 'Buscar' }, { tipo: 'escribir', texto: 'mamá' }, { tipo: 'enviar' }]) && chats() === antesTel);
+    await aviso(p, 'manos-paso', { texto: 'Abrí WhatsApp' });
+    c.prueba('mientras trabaja se ve el paso y se puede parar', (await p.textContent('.pensando .paso')) === 'Abrí WhatsApp');
+    await foto(p, '11-telefono-trabajando');
+    await p.click('.pensando .parar');
+    c.prueba('«Parar» detiene las manos', (await tel()).some(l => l[0] === 'parar'));
+    await aviso(p, 'manos-fin', { ok: true, codigo: '', mensaje: '', pasos: [{ accion: 'abrir_app', ok: true, texto: 'Abrí WhatsApp' }, { accion: 'tocar', ok: true, texto: 'Toqué «Buscar»' }, { accion: 'escribir', ok: true, texto: 'Escribí «mamá»' }, { accion: 'enviar', ok: true, texto: 'Lo envié' }] });
+    c.prueba('al terminar cuenta lo que hizo', await p.evaluate(() => { const n = [...document.querySelectorAll('.nexa')].pop(); return n.querySelector('.lead').textContent === 'Hecho.' && n.querySelectorAll('ul.lista li').length === 4 && !n.querySelector('.pensando'); }));
+    await foto(p, '12-telefono-hecho');
+    await p.fill('#q', 'mándale a mamá por WhatsApp que llego tarde'); await p.press('#q', 'Enter');
+    await p.waitForSelector('.nexa .pensando .parar');
+    c.prueba('lo que no es una orden directa se le encarga a Nexa', (await tel()).some(l => l[0] === 'encargar' && l[1] === 'mándale a mamá por WhatsApp que llego tarde') && chats() === antesTel);
+    await p.evaluate(() => { window.__tel.resultado = JSON.stringify({ ok: false, codigo: 'SIN_CEREBRO', mensaje: '', pasos: [] }); document.dispatchEvent(new Event('visibilitychange')); });
+    await p.waitForSelector('.nexa .pensando', { state: 'detached' });
+    c.prueba('si el servidor aún no sabe pensar los pasos, lo dice y enseña las órdenes directas', await p.evaluate(() => { const n = [...document.querySelectorAll('.nexa')].pop(); return /no puedo pensar los pasos/.test(n.querySelector('.lead').textContent) && n.querySelectorAll('ul.lista li').length === 5; }));
+    await p.fill('#q', 'baja'); await p.press('#q', 'Enter');
+    await p.waitForSelector('.nexa .pensando .parar');
+    await aviso(p, 'manos-fin', { ok: false, codigo: '', mensaje: '', pasos: [{ accion: 'deslizar', ok: false, texto: 'No pude deslizar' }] });
+    c.prueba('si un paso falla, lo dice', await p.evaluate(() => { const n = [...document.querySelectorAll('.nexa')].pop(); return n.querySelector('.lead').textContent === 'No pude terminar.' && n.querySelector('ul.lista li').textContent === 'No pude deslizar'; }));
+    await p.click('.tel');
+    await preguntar(p, '¿Cómo publico?');
+    c.prueba('al apagar el modo teléfono, vuelve a hablar con Nexa', chats() === antesTel + 1 && await p.getAttribute('.tel', 'aria-pressed') === 'false');
+    await p.click('button[aria-label="Opciones"]');
+    c.prueba('Opciones muestra que las manos están encendidas', /Encendido/.test(await p.textContent('.hoja .fila:has-text("Que Nexa use mi teléfono")')));
+    await p.click('.fila:has-text("Cerrar sesión")');
+    await p.waitForSelector('.entrar');
+    c.prueba('cerrar sesión también la borra de la parte nativa', (await tel()).some(l => l[0] === 'cerrarSesion'));
+    c.prueba('sin errores de JavaScript', !errores2.length, errores2.join(' | '));
+    await ctx.close();
+
+    // ── 7 · Historial guardado y sin voz ──────────────────────────────────────
     c.seccion('Historial guardado · navegador sin voz');
     estadoChat = 200; chat = 'formato';
     historial = [{ rol: 'user', texto: '¿Qué es Lurveta?' }, { rol: 'assistant', texto: 'Lurveta es una plataforma para creadores independientes.', items: [] }];
@@ -233,6 +339,7 @@ const RESPUESTAS = {
     await p.waitForSelector('.yo');
     c.prueba('con sesión guardada abre directo en el chat con lo que Nexa recuerda', (await p.textContent('.yo')) === '¿Qué es Lurveta?' && /creadores independientes/.test(await p.textContent('.nexa')));
     c.prueba('sin la voz del teléfono no hay micrófono, ni «Escuchar», ni modo conversación', await p.locator('.mic, .oir, button[aria-label^="Hablar con Nexa"]').count() === 0);
+    c.prueba('fuera de la app instalada no hay modo teléfono', await p.locator('.tel').count() === 0);
     await ctx.close();
   } catch (e) {
     c.prueba('la prueba terminó sin excepciones', false, e.stack || e.message);
