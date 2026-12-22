@@ -3,43 +3,30 @@ package com.lurveta.nexa;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
-import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.PluginHandle;
 
 // Nexa para Android: la interfaz (www/) corre en el WebView de Capacitor y habla con api.lurveta.com.
-// Lo único nativo es la voz (window.NexaNativo): leer en voz alta y dictado.
+// Lo único nativo es la voz (NexaVozPlugin → window.NexaNativo): leer en voz alta y dictado.
 public class MainActivity extends BridgeActivity {
-    private VozNexa voz;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(NexaVozPlugin.class);
         super.onCreate(savedInstanceState);
-        WebView web = getBridge().getWebView();
-        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        web.getSettings().setMediaPlaybackRequiresUserGesture(true);
-        voz = new VozNexa(this, web);
-        web.addJavascriptInterface(voz, "NexaNativo");
+        if (getBridge() != null) getBridge().getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
     }
 
+    // Respuesta de Android a la petición del micrófono (la hace VozNexa.escuchar)
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == VozNexa.PERMISO_MIC && voz != null) {
-            voz.permisoResuelto(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
+        if (requestCode != VozNexa.PERMISO_MIC || getBridge() == null) return;
+        PluginHandle h = getBridge().getPlugin("NexaVoz");
+        if (h != null && h.getInstance() instanceof NexaVozPlugin) {
+            VozNexa voz = ((NexaVozPlugin) h.getInstance()).voz;
+            if (voz != null) voz.permisoResuelto(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
         }
-    }
-
-    @Override
-    public void onPause() {
-        // Al salir de la app no queda el micrófono abierto ni Nexa hablando
-        if (voz != null) voz.pausar();
-        super.onPause();
-    }
-
-    @Override
-    public void onDestroy() {
-        if (voz != null) voz.cerrar();
-        super.onDestroy();
     }
 }

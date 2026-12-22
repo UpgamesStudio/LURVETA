@@ -41,7 +41,7 @@ Sin el micrófono la app funciona igual escribiendo.
 ## Dónde está cada cosa
 
 - `www/` — la interfaz (HTML, CSS y JS sin dependencias). Colores, tipografía y compositor de Nexa en la web.
-- `android/app/src/main/java/com/lurveta/nexa/VozNexa.java` — voz nativa (`window.NexaNativo`).
+- `android/app/src/main/java/com/lurveta/nexa/VozNexa.java` — voz nativa (`window.NexaNativo`); `NexaVozPlugin.java` la engancha antes de que cargue la página.
 - `pruebas/interfaz.cjs` — prueba de la interfaz en un navegador con tamaño de celular (API y voz simuladas).
 - `.github/workflows/apk-nexa.yml` — corre la prueba y compila el APK (artefacto «Nexa-apk»).
 
