@@ -213,7 +213,7 @@ ${BRILLO(t)}
 ${BRILLO(t0)}
 </div>`;
     const tp = t0 + l.length * .12;
-    return `<div class="v3-rise" style="display:flex;justify-content:space-between;align-items:center;animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s"><span style="${ETIQ}">NUEVO EN LURVETA</span><button data-a="ir" data-s="explore" style="${BTN};margin:-10px 0;padding:10px 0 10px 14px;background:none;font-size:13px;font-weight:500;color:#C9C2B8">Ver todo</button></div>
+    return `<div class="v3-rise" style="display:flex;justify-content:space-between;align-items:center;animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s"><span style="${ETIQ}">NUEVO EN LURVETA</span><button data-a="ver-todo" style="${BTN};margin:-10px 0;padding:10px 0 10px 14px;background:none;font-size:13px;font-weight:500;color:#C9C2B8">Ver todo</button></div>
 <div style="${REJ}">${l.map((c, i) => losa(c, t0 + i * .12)).join('')}<button class="v3-press v3i-losa" data-a="publicar" aria-label="Publicar algo tuyo" style="${BTN};position:relative;min-width:0;overflow:hidden;${l.length < 2 ? 'grid-column:span 2;' : ''}height:150px;padding:10px;border:1px dashed rgba(242,166,90,.5);border-radius:16px;background:rgba(242,166,90,.06);color:#F4F1EC;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;animation-delay:${tp.toFixed(2)}s">
 <span class="v3i-late" style="position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;animation-delay:${(tp + 1.2).toFixed(2)}s">${ic(P.plus, 18, 2)}</span>
 ${BRILLO(tp)}
@@ -2638,6 +2638,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'pregunta-nexa': ir('home', { foco: true }); break;
       case 'nexa-reintentar': preguntar(S.nexa.q); break;
       case 'nexa-sug': preguntar(b.dataset.q); break;
+      case 'ver-todo': ir('explore'); break;
       case 'nexa-opciones': abrirEco2('nexa-mensajes'); break;
       case 'nexa-cuenta': g('ugPedirSesion')?.('hablar con Nexa'); break;
       case 'nexa-acc': nexaAccion((S.nexa.acciones || [])[+b.dataset.i]); break;
