@@ -128,7 +128,7 @@ function versionAnterior() {
     const porId = fichas.filter(f => /^[a-f\d]{24}\.html$/.test(f));
     const malas = porId.filter(f => !fs.readFileSync(path.join(dirP, f), 'utf8').includes(`location.replace("https://lurveta.com/?id=${f.slice(0, 24)}")`));
     C.prueba(`las ${porId.length} fichas por ID van a https://lurveta.com/?id=<su id>`, porId.length > 0 && !malas.length, malas.slice(0, 5).join(', '));
-    const conViejo = ['p', 'j', 'u'].flatMap(d => fs.readdirSync(path.join(REPO, 'public', d)).map(f => `${d}/${f}`)).filter(f => fs.readFileSync(path.join(REPO, 'public', f), 'utf8').includes('biblioteca.html'));
+    const conViejo = ['p', 'j', 'u'].filter(d => fs.existsSync(path.join(REPO, 'public', d))).flatMap(d => fs.readdirSync(path.join(REPO, 'public', d)).map(f => `${d}/${f}`)).filter(f => fs.readFileSync(path.join(REPO, 'public', f), 'utf8').includes('biblioteca.html'));
     C.prueba('ninguna página generada enlaza a biblioteca.html', !conViejo.length, conViejo.slice(0, 5).join(', '));
     C.prueba('la ficha indexable lleva a la ficha completa en la portada', slug && fs.readFileSync(path.join(dirP, slug), 'utf8').includes(`href="https://lurveta.com/?id=${ID}"`), slug);
     ctx = await contexto(b, web);

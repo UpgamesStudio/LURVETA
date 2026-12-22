@@ -168,25 +168,82 @@ ${nexaIc(16)}
     (async () => {
       if (yo()) { const r = await jget('/tienda/mi-plan', 8000); if (!r.ok || (r.d && r.d.plan)) return; }   // ya tiene Premium (o no se supo): no se muestra
       bannerVer = true; try { localStorage.setItem(BANNER_K, String(Date.now())); } catch (_) {}
-      const slot = d.getElementById('v3-banner'); if (slot) slot.innerHTML = bannerHTML();
+      const slot = d.getElementById('v3-banner'); if (slot) slot.innerHTML = bannerHTML(); const nv = d.getElementById('v3-nuevo'); if (slot && nv) nv.hidden = true;   // el banner toma el lugar de «Nuevo en Lurveta»
     })();
   }
+  // Inicio rediseñado (diseño «Lurveta: rediseño del inicio», aprobado por Jhonatan el 22 dic 2026). Debajo del titular:
+  // · «Pregúntale a Nexa»: tres preguntas sin caja, en la letra del titular; entran con fundido y se iluminan por turnos.
+  // · «Nuevo en Lurveta»: las dos publicaciones más recientes y «Publica lo tuyo»; con el catálogo vacío, una invitación a publicar.
+  //   Las tarjetas se levantan una tras otra (pedido de Jhonatan), les pasa un brillo y el «+» de publicar late.
+  // · La barra de Nexa y las secciones quedan pegadas abajo (también con el teclado abierto); las secciones llevan ícono.
+  const ETIQ = 'font-size:11px;font-weight:600;letter-spacing:.2em;color:#A39C93';
+  const P_IR = 'M7 17L17 7M9 7h8v8';
+  const NACE = Date.now();   // mientras el catálogo no llega se ven tres huecos; pasados 3 s sin nada, se toma por vacío
+  function sugerenciasHTML() {
+    const L = [yo() ? 'Recomiéndame algo para jugar' : '¿Qué puedo hacer en Lurveta?', '¿Cómo publico mi proyecto?', 'Enséñame Python desde cero'];
+    return `<section aria-label="Pregúntale a Nexa" style="margin-top:22px">
+<div class="v3-rise" style="display:flex;align-items:center;gap:8px;${ETIQ};animation-delay:.34s">${nexaIc(12)}PREGÚNTALE A NEXA</div>
+<div style="margin-top:6px;display:flex;flex-direction:column">${L.map((t, i) => {
+      const dl = (0.42 + i * 0.14).toFixed(2), luz = (1.6 + i * 2.5).toFixed(1);
+      return `${i ? `<span aria-hidden="true" class="v3-rise" style="height:1px;background:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,0) 88%);animation-delay:${dl}s"></span>` : ''}<button class="v3-rise" data-a="nexa-sug" data-q="${esc(t)}" style="${BTN};display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0;background:none;color:#F4F1EC;text-align:left;${SERIF};font-style:italic;font-size:23px;letter-spacing:-.005em;animation-delay:${dl}s"><span class="v3i-luz" style="flex:1;min-width:0;animation-delay:${luz}s">${esc(t)}</span><span class="v3i-flecha" style="flex:none;display:flex;color:#B3A8FF;animation-delay:${luz}s">${ic(P_IR, 17)}</span></button>`;
+    }).join('')}</div>
+</section>`;
+  }
+  const BRILLO = t => `<span aria-hidden="true" class="v3i-brillo" style="animation-delay:${(t + .75).toFixed(2)}s"></span>`;
+  const losa = (c, t) => `<button class="v3-press v3i-losa" data-a="abrir" data-id="${esc(c.id)}" aria-label="Abrir ${esc(c.title)}" style="${BTN};position:relative;min-width:0;height:150px;padding:0;border-radius:16px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${t.toFixed(2)}s">
+<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.UG_PH||''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${c.pos}">
+<span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.55) 60%,rgba(7,7,10,.96) 100%)"></span>
+${BRILLO(t)}
+<span style="position:absolute;top:9px;left:9px;max-width:calc(100% - 18px);box-sizing:border-box;padding:4px 7px;border-radius:999px;background:rgba(7,7,10,.74);border:1px solid rgba(255,255,255,.14);font-size:8.5px;font-weight:600;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.chips[0])}</span>
+<span style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:4px">
+<span style="${SERIF};font-size:19px;line-height:1;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</span>
+<span style="font-size:10.5px;color:#B8B1A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.creator)}</span>
+</span>
+</button>`;
+  function nuevoHTML(t0 = .05) {   // t0: cuándo empieza a levantarse la primera tarjeta (s)
+    const l = [...catalogo()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 2).map(tarjeta);
+    const REJ = 'margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px';
+    if (!l.length && Date.now() - NACE < 3000) return `<span class="v3-rise" style="display:block;${ETIQ};animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s">NUEVO EN LURVETA</span>
+<div aria-hidden="true" style="${REJ}">${'<span style="height:150px;border-radius:16px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)"></span>'.repeat(3)}</div>`;
+    if (!l.length) return `<span class="v3-rise" style="display:block;${ETIQ};animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s">PUBLICA EN LURVETA</span>
+<div class="v3i-losa" style="position:relative;overflow:hidden;animation-delay:${t0.toFixed(2)}s;margin-top:12px;padding:16px;border:1px dashed rgba(242,166,90,.5);border-radius:20px;background:rgba(242,166,90,.06);display:flex;flex-direction:column;align-items:flex-start">
+<span style="${SERIF};font-size:27px;line-height:1">Sé de los primeros en <em style="color:${A}">publicar.</em></span>
+<span style="margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Sube tu juego, mod o app y compártelo con un enlace de Lurveta.</span>
+<button class="v3-press v3i-late" data-a="publicar" style="${BTN};margin-top:12px;height:44px;padding:0 20px;border-radius:22px;display:flex;align-items:center;gap:8px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600;animation-delay:${(t0 + 1.2).toFixed(2)}s">${ic(P.plus, 16, 2)}Publicar</button>
+${BRILLO(t0)}
+</div>`;
+    const tp = t0 + l.length * .12;
+    return `<div class="v3-rise" style="display:flex;justify-content:space-between;align-items:center;animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s"><span style="${ETIQ}">NUEVO EN LURVETA</span><button data-a="ir" data-s="explore" style="${BTN};margin:-10px 0;padding:10px 0 10px 14px;background:none;font-size:13px;font-weight:500;color:#C9C2B8">Ver todo</button></div>
+<div style="${REJ}">${l.map((c, i) => losa(c, t0 + i * .12)).join('')}<button class="v3-press v3i-losa" data-a="publicar" aria-label="Publicar algo tuyo" style="${BTN};position:relative;min-width:0;overflow:hidden;${l.length < 2 ? 'grid-column:span 2;' : ''}height:150px;padding:10px;border:1px dashed rgba(242,166,90,.5);border-radius:16px;background:rgba(242,166,90,.06);color:#F4F1EC;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;animation-delay:${tp.toFixed(2)}s">
+<span class="v3i-late" style="position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;animation-delay:${(tp + 1.2).toFixed(2)}s">${ic(P.plus, 18, 2)}</span>
+${BRILLO(tp)}
+<span style="${SERIF};font-size:19px;line-height:1;letter-spacing:-.01em">Publica lo tuyo</span>
+<span style="font-size:10.5px;color:#B8B1A8">Juego, mod o app</span>
+</button></div>`;
+  }
+  // El catálogo llega por red después de pintar: solo se cambia este bloque, sin repintar la pantalla ni tocar lo que se está escribiendo
+  function pintarNuevo() { const s = d.getElementById('v3-nuevo'); if (s && S.screen === 'home') s.innerHTML = nuevoHTML(); }
   function inicio() {
     decidirBanner();
+    if (!catalogo().length && Date.now() - NACE < 3000) setTimeout(pintarNuevo, 3050 - (Date.now() - NACE));
     return `<div aria-hidden="true" style="position:absolute;left:-80px;right:-80px;top:-260px;height:620px;background:radial-gradient(closest-side,rgba(242,140,70,.22),rgba(242,140,70,0));pointer-events:none"></div>
 <div class="v3-home" style="position:relative;padding:0 24px;min-height:100%;display:flex;flex-direction:column">
 ${header()}
-<div style="margin-top:96px;display:flex;flex-direction:column;gap:12px">
+<div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">
 <span class="v3-rise" style="font-size:13px;color:#A39C93;letter-spacing:.02em;animation-delay:.1s">${esc(saludo())}</span>
-<h1 class="v3-rise" style="margin:0;${SERIF};font-weight:400;font-size:46px;line-height:1;letter-spacing:-.015em;animation-delay:.18s">¿Qué quieres <em style="color:${A}">descubrir</em> hoy?</h1>
+<h1 class="v3-rise" style="margin:0;min-height:92px;${SERIF};font-weight:400;font-size:46px;line-height:1;letter-spacing:-.015em;animation-delay:.18s">¿Qué quieres <em style="color:${A}">descubrir</em> hoy?</h1>
 </div>
+${sugerenciasHTML()}
 <div id="v3-banner">${bannerVer ? bannerHTML() : ''}</div>
-<div style="flex:1 1 auto;min-height:24px"></div>
+<section id="v3-nuevo" aria-label="Nuevo en Lurveta"${bannerVer ? ' hidden' : ''} style="margin-top:24px">${nuevoHTML(.92)}</section>
+<div style="flex:1 1 auto;min-height:6px"></div>
+<div style="position:sticky;bottom:0;z-index:2;margin:0 -24px;padding:8px 24px 0;background:linear-gradient(180deg,rgba(7,7,10,0),#07070A 20px)">
 <form class="v3-rise" data-f="nexa" style="margin:0;animation-delay:.28s">
 <label for="nx-home" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
 ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
 </form>
-<nav class="v3-rise" aria-label="Secciones" style="display:flex;justify-content:center;gap:26px;padding:10px 0 calc(8px + env(safe-area-inset-bottom));animation-delay:.36s">${[['explore', 'Explorar'], ['blog', 'Blog'], ['video', 'Video'], ['economy', 'Planes']].map(([k, l]) => `<button data-a="ir" data-s="${k}" style="${BTN};background:none;padding:6px 2px;font-size:13px;font-weight:500;color:#8E8880">${l}</button>`).join('')}</nav>
+<nav class="v3-rise" aria-label="Secciones" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 0 calc(10px + env(safe-area-inset-bottom));animation-delay:.36s">${[['explore', 'Explorar', P.compass], ['blog', 'Blog', P.doc], ['video', 'Video', P.play], ['economy', 'Planes', P.star]].map(([k, l, p]) => `<button data-a="ir" data-s="${k}" style="${BTN};height:52px;padding:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:500;color:#C9C2B8">${ic(p, 20)}${l}</button>`).join('')}</nav>
+</div>
 </div>`;
   }
 
@@ -2577,9 +2634,10 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'ir': ir(b.dataset.s); break;
       case 'perfil': if (b.dataset.u) { abrirPerfil(b.dataset.u); break; } S.from = S.screen; ir('profile'); break;   // con data-u: el perfil de esa persona (Seguidores, Siguiendo)
       case 'volver': if (history.state && history.state.v3 && history.length > 1) history.back(); else ir(S.screen === 'page' ? 'detail' : (S.from && S.from !== S.screen ? S.from : 'home')); break;
-      case 'banner-cerrar': bannerVer = false; d.getElementById('v3-banner')?.replaceChildren(); break;
+      case 'banner-cerrar': { bannerVer = false; d.getElementById('v3-banner')?.replaceChildren(); const nv = d.getElementById('v3-nuevo'); if (nv) { nv.hidden = false; pintarNuevo(); } break; }
       case 'pregunta-nexa': ir('home', { foco: true }); break;
       case 'nexa-reintentar': preguntar(S.nexa.q); break;
+      case 'nexa-sug': preguntar(b.dataset.q); break;
       case 'nexa-opciones': abrirEco2('nexa-mensajes'); break;
       case 'nexa-cuenta': g('ugPedirSesion')?.('hablar con Nexa'); break;
       case 'nexa-acc': nexaAccion((S.nexa.acciones || [])[+b.dataset.i]); break;
@@ -2852,12 +2910,12 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       const esperar = () => { if (items().length || ++intentos > 20) abrirId(); else setTimeout(esperar, 200); };
       esperar();
     }
-    // El catálogo llega por red: se repinta Explorar cuando cambia
+    // El catálogo llega por red: se repinta Explorar (y «Nuevo en Lurveta» en el Inicio) cuando cambia
     let firma = '';
     setInterval(() => {
       if (d.hidden) return;   // con la pestaña oculta no hay nada que repintar
       const l = items(), f = l.length + ':' + (l[0] && l[0]._id);
-      if (f !== firma) { firma = f; if (S.screen === 'explore' || S.screen === 'video') refrescar(); }
+      if (f !== firma) { firma = f; if (S.screen === 'explore' || S.screen === 'video') refrescar(); else if (S.screen === 'home') pintarNuevo(); }
     }, 1200);
     addEventListener('storage', e => { if (e.key === 'token' || e.key === 'user_admin') refrescar(); });
     const engancharBiz = () => { if (window.LurvetaBusiness && window.LurvetaBusiness.alCambiar) window.LurvetaBusiness.alCambiar(() => { if (S.screen === 'profile') refrescar(); }); else setTimeout(engancharBiz, 500); };

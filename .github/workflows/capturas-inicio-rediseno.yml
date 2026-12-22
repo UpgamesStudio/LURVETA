@@ -23,6 +23,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/capt"
           CAPTURAS="$RUNNER_TEMP/capt" node scripts/tmp-diseno-inicio/capturar.js 2>&1 | tee "$RUNNER_TEMP/capt/salida.txt"
+          CAPTURAS="$RUNNER_TEMP/capt" node scripts/tmp-diseno-inicio/capturar-app.js 2>&1 | tee -a "$RUNNER_TEMP/capt/salida.txt" || true
+          CAPTURAS="$RUNNER_TEMP/capt/prueba" node test/real/v3app.js > "$RUNNER_TEMP/capt/prueba-v3app.txt" 2>&1 || true
       - name: Publicar en la rama capturas-inicio-diseno
         run: |
           cd "$RUNNER_TEMP/capt"

@@ -15,7 +15,13 @@ input::placeholder{color:#8E8880}
 .sube{animation:sube .9s cubic-bezier(.16,.84,.24,1) both}
 .luz{animation:luz 7.5s ease-in-out infinite backwards}
 .flecha{animation:flecha 7.5s ease-in-out infinite backwards}
-@media (prefers-reduced-motion:reduce){.sube,.luz,.flecha{animation:none}}
+@keyframes losa{from{opacity:0;transform:perspective(700px) translateY(30px) rotateX(24deg) scale(.9);filter:blur(8px)}}
+@keyframes brillo{0%{opacity:1;background-position:130% 0}16%{opacity:1;background-position:-60% 0}17%,100%{opacity:0;background-position:-60% 0}}
+@keyframes late{0%{box-shadow:0 0 0 0 rgba(242,166,90,.5)}70%,100%{box-shadow:0 0 0 9px rgba(242,166,90,0)}}
+.losa{transform-origin:50% 100%;animation:losa 1s cubic-bezier(.16,.84,.24,1) both}
+.brillo{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.26) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:260% 100%;animation:brillo 8s ease-in-out infinite}
+.late{animation:late 2.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.sube,.luz,.flecha,.losa,.brillo,.late{animation:none}}
 </style>
 </head>
 <body>
@@ -39,12 +45,13 @@ input::placeholder{color:#8E8880}
 <button class="sube" style="border:0;font:inherit;cursor:pointer; display: flex; align-items: center; gap: 12px; width: 100%; height: 50px; padding: 0; background: none; color: #F4F1EC; text-align: left; font-family:'Instrument Serif',serif; font-style: italic; font-size: 23px; letter-spacing: -.005em; animation-delay: 0.70s"><span class="luz" style="flex: 1; min-width: 0; animation-delay: 6.6s">Enséñame Python desde cero</span><span class="flecha" style="flex: none; display: flex; color: #B3A8FF; animation-delay: 6.6s"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></button>
 </div>
 </section>
-<section aria-label="Publica en Lurveta" class="sube" style="animation-delay: .84s; position: relative; flex: none; margin-top: 24px">
-<span style="font-size: 11px; font-weight: 600; letter-spacing: .2em; color: #A39C93">PUBLICA EN LURVETA</span>
-<div style="margin-top: 12px; padding: 16px; border: 1px dashed rgba(242,166,90,.5); border-radius: 20px; background: rgba(242,166,90,.06); display: flex; flex-direction: column; align-items: flex-start">
+<section aria-label="Publica en Lurveta" style="position: relative; flex: none; margin-top: 24px">
+<span class="sube" style="animation-delay: .84s; display: block; font-size: 11px; font-weight: 600; letter-spacing: .2em; color: #A39C93">PUBLICA EN LURVETA</span>
+<div class="losa" style="animation-delay: .92s; position: relative; overflow: hidden; margin-top: 12px; padding: 16px; border: 1px dashed rgba(242,166,90,.5); border-radius: 20px; background: rgba(242,166,90,.06); display: flex; flex-direction: column; align-items: flex-start">
 <span style="font-family:'Instrument Serif',serif; font-size: 27px; line-height: 1">Sé de los primeros en <em style="color: #F2A65A">publicar.</em></span>
 <span style="margin-top: 8px; font-size: 13px; line-height: 1.45; color: #C9C2B8">Sube tu juego, mod o app y compártelo con un enlace de Lurveta.</span>
-<button style="border:0;font:inherit;cursor:pointer; margin-top: 12px; height: 44px; padding: 0 20px; border-radius: 22px; display: flex; align-items: center; gap: 8px; background: #F2A65A; color: #0B0A0C; font-size: 14px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Publicar</button>
+<button class="late" style="border:0;font:inherit;cursor:pointer; animation-delay: 2.12s; margin-top: 12px; height: 44px; padding: 0 20px; border-radius: 22px; display: flex; align-items: center; gap: 8px; background: #F2A65A; color: #0B0A0C; font-size: 14px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Publicar</button>
+<span aria-hidden="true" class="brillo" style="animation-delay: 1.67s"></span>
 </div>
 </section>
 <div style="flex: 1 1 auto; min-height: 14px"></div>
