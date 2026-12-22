@@ -263,8 +263,48 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
     const mb = it => { const m = String(it.extraData?.size || '').match(/([\d.,]+)\s*(gb|mb|kb)/i); if (!m) return null; const v = parseFloat(m[1].replace(',', '.')); return /gb/i.test(m[2]) ? v * 1024 : /kb/i.test(m[2]) ? v / 1024 : v; };
     return lista.filter(it => (!F.top || (it.resenas?.n && it.resenas.promedio >= 4.5)) && (!F.ligero || ((mb(it) ?? 0) > 0 && mb(it) < 1024)) && (!F.cat || it.category === F.cat));
   }
+  // ¿Esto es una búsqueda del catálogo? Solo decide cómo se ve la espera; la respuesta manda (si trae resultados, es catálogo)
+  const pareceBusqueda = q => /\b(juegos?|mods?|apps?|aplicaciones|software|programas|texturas|shaders?|emuladore?s?|skins?|addons?|recomi[eé]ndame|busco|b[uú]scame|mu[eé]strame|dame)\b/i.test(String(q || '')) && !/\b(funciona|corre|aguanta|c[oó]mo|por qu[eé]|qu[eé] es)\b/i.test(String(q || ''));
+  const nxModoChat = N => N.modo !== 'catalogo' && !(N.items || []).length && !(N.thinking && pareceBusqueda(N.q));
+  // ── Modo chat (preguntas y conversación): burbujas como en un chat, texto a escala de lectura y entradas suaves.
+  //    El modo catálogo (cuando Nexa trae resultados) no cambia: se dibuja como siempre, más abajo.
+  const nxYo = (q, cls = '') => `<div class="${cls}" style="display:flex;justify-content:flex-end"><span style="max-width:84%;padding:11px 16px;border-radius:21px 21px 6px 21px;background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.055));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font-size:15px;line-height:1.45;color:#F4F1EC;overflow-wrap:anywhere">${esc(q)}</span></div>`;
+  const nxFirma = (cls = '') => `<div class="${cls}" style="margin-top:18px;display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(167,155,255,.3),rgba(167,155,255,.06) 70%);box-shadow:inset 0 0 0 1px rgba(167,155,255,.25)">${nexaIc(12)}</span><span style="font-size:11px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">NEXA</span></div>`;
+  const nxPuntos = t => `<div role="status" style="margin-top:12px;display:flex;align-items:center;gap:9px;font-size:14px;color:#A39C93">${t}<span style="display:flex;gap:4px"><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF"></span><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.15s"></span><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.3s"></span></span></div>`;
+  const nxLead = (t, actual) => t ? `<${actual ? 'h2' : 'p'} style="margin:12px 0 0;${SERIF};font-weight:400;font-size:${t.length <= 60 ? 25 : 22}px;line-height:1.16;letter-spacing:-.005em;color:#F4F1EC">${esc(t)}</${actual ? 'h2' : 'p'}>` : '';
+  /** Un turno del chat: lo que preguntaste (derecha) y lo que dijo Nexa (izquierda). El actual y los anteriores se ven igual. */
+  function nxTurnoChat(t, actual) {
+    return `<div style="margin-top:${actual ? 0 : 30}px">${nxYo(t.q)}${nxFirma()}${nxLead(t.texto, actual)}${(t.bloques || []).length ? `<div${actual ? ' class="nx-resp"' : ''}>${nxCuerpoHTML(t.bloques).replace(/ class="v3-rise"/g, '').replace(/margin:14px 0 0/g, 'margin:12px 0 0')}</div>` : ''}${t.n ? `<p style="margin:10px 0 0;font-size:12px;color:#8E8880">${t.n} resultado${t.n === 1 ? '' : 's'} del catálogo</p>` : ''}</div>`;
+  }
+  function nexaChat() {
+    const N = S.nexa, H = S.nxHilo || [], entra = S.nxEntra ? ' class="nx-entra"' : '';
+    S.nxEntra = false;
+    let actual = '';
+    if (N.thinking) actual = `${nxYo(N.q, 'nx-entra')}${nxFirma('nx-entra')}${nxPuntos('Nexa está pensando')}`;
+    else if (N.error) {
+      const E = { IA_LOGIN: ['Crea tu cuenta para hablar con Nexa.', 'Crear cuenta gratis', 'nexa-cuenta'], IA_LIMITE: ['Llegaste a tu límite de Nexa.', 'Ver opciones', 'nexa-opciones'],
+        IA_SIN_LURS: ['Te faltan Lurs para seguir.', 'Recargar Lurs', 'recargar'], IA_EN_CURSO: ['Nexa sigue con tu mensaje anterior.', 'Intentar otra vez', 'nexa-reintentar'] }[N.code]
+        || ['Nexa no pudo responder.', 'Intentar otra vez', 'nexa-reintentar'];
+      actual = `${nxYo(N.q)}${nxFirma()}<div${entra}><p style="margin:12px 0 0;${SERIF};font-size:24px;line-height:1.15;color:#F4F1EC">${E[0]}</p>
+<p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</p>
+<button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:16px;height:44px;padding:0 20px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button></div>`;
+    } else {
+      const escribe = N.escribiendo ? nxPuntos('Nexa está escribiendo') : '';
+      const acc = (N.acciones || []).length ? `<div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(140,120,255,.12);color:#E1DCFF;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(167,155,255,.32)">${esc(x.etiqueta || x.valor)}${ic(P.arrow, 15)}</button>`).join('')}</div>` : '';
+      const costo = N.lurs && N.lurs.costo != null ? `<p style="margin:14px 0 0;font-size:12px;color:#8E8880">Esta respuesta costó ${esc(String(Math.round(N.lurs.costo * 100) / 100).replace('.', ','))} Lurs.</p>` : '';
+      actual = `${nxYo(N.q)}${nxFirma()}<div${entra}>${nxLead(N.texto, true)}${(N.bloques || []).length ? `<div class="nx-resp">${nxCuerpoHTML(N.bloques).replace(/ class="v3-rise"/g, '').replace(/margin:14px 0 0/g, 'margin:12px 0 0')}</div>` : ''}${escribe}${acc}${costo}</div>`;
+    }
+    const cabeza = `<div style="position:sticky;top:0;z-index:3;margin:0 -20px;padding:14px 20px 18px;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(11,10,12,.96) 0%,rgba(11,10,12,.86) 70%,rgba(11,10,12,0) 100%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)">
+<button type="button" data-a="ir" data-s="home" aria-label="Volver al inicio" style="${ROUND};flex:none">${ic(P.back, 20)}</button>
+<span style="display:flex;align-items:center;gap:8px;${SERIF};font-size:22px;color:#F4F1EC">${nexaIc(14)}Nexa</span></div>`;
+    const hilo = H.length ? `<section aria-label="Antes en esta conversación">${H.map(t => nxTurnoChat(t, false)).join('')}<div aria-hidden="true" style="height:30px"></div></section>` : '';
+    const nueva = H.length && !N.thinking ? `<button type="button" data-a="nexa-nueva" style="${BTN};margin-top:28px;height:36px;padding:0 15px;border-radius:18px;background:transparent;color:#8E8880;font-size:12.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)">Nueva conversación</button>` : '';
+    return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-220px;height:520px;background:radial-gradient(closest-side,rgba(140,120,255,.16),rgba(140,120,255,0));pointer-events:none"></div>
+<div style="position:relative;padding:0 20px">${cabeza}${hilo}<div id="nx-actual" style="scroll-margin-top:84px;padding-bottom:140px">${actual}${nueva}</div></div>`;
+  }
   function nexaPantalla() {
     const N = S.nexa;
+    if (nxModoChat(N)) return nexaChat();
     // Ajuste de Jhonatan: la barra para escribir queda abajo (como un chat) y vacía tras cada mensaje; arriba solo se lee lo que preguntaste.
     const top = `<div style="display:flex;gap:10px;align-items:center">
 <button type="button" data-a="ir" data-s="home" aria-label="Volver al inicio" style="${ROUND};flex:none">${ic(P.back, 20)}</button>
@@ -369,12 +409,12 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     const texto = String(q || '').trim().slice(0, 80); if (!texto) return;
     const n = ++nexaSeq;
     archivarTurno(); S.nxIrActual = true;
-    S.filt = {}; S.nexa = { q: texto, thinking: true, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
+    S.filt = {}; S.nexa = { q: texto, modo: 'catalogo', thinking: true, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
     ir('nexa');
     const s2 = await jget(`/search/query?q=${encodeURIComponent(texto)}&limit=24`, 8000);
     if (n !== nexaSeq) return;
     const lista = s2.ok && Array.isArray(s2.d.items) ? s2.d.items : [];
-    S.nexa = { ...S.nexa, thinking: false, texto: lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.', items: lista };
+    S.nexa = { ...S.nexa, modo: 'catalogo', thinking: false, texto: lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.', items: lista };
     if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
   }
   // La respuesta anterior pasa al hilo (solo las que salieron bien; como mucho 8 turnos en pantalla)
@@ -417,7 +457,7 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
   async function leerEnVivo(r, n) {
     const rd = r.body.getReader(), dec = new TextDecoder();
     let buf = '', fin = null, pend = null, cuadro = 0;
-    const mostrar = () => { cuadro = 0; if (n !== nexaSeq || pend == null) return; const { lead, bloques } = partirRespuesta(pend); pend = null; S.nexa = { ...S.nexa, thinking: false, escribiendo: true, texto: lead, bloques }; if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true }); };
+    const mostrar = () => { cuadro = 0; if (n !== nexaSeq || pend == null) return; const { lead, bloques } = partirRespuesta(pend); pend = null; if (!S.nexa.escribio) S.nxEntra = true; S.nexa = { ...S.nexa, thinking: false, escribiendo: true, escribio: true, texto: lead, bloques }; if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true }); };
     for (;;) {
       const { value, done } = await rd.read(); if (done) break;
       buf += dec.decode(value, { stream: true });
@@ -471,6 +511,8 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
       const { lead, bloques } = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
       S.nexa = { ...S.nexa, thinking: false, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null };
     }
+    // La respuesta entra con un fundido suave (en el chat); si ya se fue escribiendo en vivo, no se repite la entrada
+    S.nxEntra = !S.nexa.escribio;
     S.nxIrActual = true;
     if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
   }
@@ -2524,7 +2566,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     if (S.screen === 'nexa') { marco.insertAdjacentHTML('beforeend', barraNexa(o.sinAnim)); const q = d.getElementById('nx-q'); if (nxV) q.value = nxV; if (nxF) q.focus(); }
     if (y) main.scrollTop = y;
     // Con conversación arriba, Nexa abre en la pregunta actual (lo anterior se ve subiendo)
-    if (S.screen === 'nexa' && S.nxIrActual) { S.nxIrActual = false; const a = main.querySelector('#nx-actual'); if (a) main.scrollTop = a.offsetTop; }
+    if (S.screen === 'nexa' && S.nxIrActual) { S.nxIrActual = false; const a = main.querySelector('#nx-actual'); if (a) main.scrollTop = Math.max(0, a.offsetTop - (parseInt(a.style.scrollMarginTop, 10) || 0)); }
     if (tiras.length) main.querySelectorAll('.v3-hs').forEach((t, i) => { if (tiras[i]) t.scrollLeft = tiras[i]; });
     ultimaMain = main;
     // Foco al contenido nuevo: el lector de pantalla anuncia la pantalla (antes el foco caía al body)
