@@ -193,9 +193,9 @@ public class PruebaOrden extends BroadcastReceiver {
                             android.graphics.Paint p = new android.graphics.Paint(); p.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
                             new android.graphics.Canvas(o).drawBitmap(b, 0, 0, p); b = o;
                         } else if ("tapar".equals(kv[0])) {
-                            String[] c = kv[1].split(",");
+                            String[] cc = kv[1].split(",");
                             android.graphics.Paint p = new android.graphics.Paint(); p.setColor(0xFF808080);
-                            new android.graphics.Canvas(b).drawRect(Float.parseFloat(c[0]), Float.parseFloat(c[1]), Float.parseFloat(c[2]), Float.parseFloat(c[3]), p);
+                            new android.graphics.Canvas(b).drawRect(Float.parseFloat(cc[0]), Float.parseFloat(cc[1]), Float.parseFloat(cc[2]), Float.parseFloat(cc[3]), p);
                         }
                     }
                     try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(app.getFilesDir(), od[1]))) { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, out); }

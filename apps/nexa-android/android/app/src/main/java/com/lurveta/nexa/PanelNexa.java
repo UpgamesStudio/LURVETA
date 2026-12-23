@@ -85,6 +85,8 @@ final class PanelNexa {
     private volatile boolean vigilando; // el micrófono vigila si le hablan encima mientras ella habla (experimental)
     private String parcial = "";        // lo último que el reconocedor mostró a medias
     private boolean sostenido;          // la persona mantiene presionada la burbuja: se escucha hasta que la suelte (punto 43)
+    private boolean fueSostenida;       // este toque fue sostenerla: al soltarla no cuenta como toque
+    private Sosten sosten;              // la burbuja grande, «‹ Cancelar» y la tarjeta de la pantalla 1-4
     private boolean otraVez;            // el oído se reabre dentro de la misma espera: sin repetir el tono
     private boolean callado;            // esta escucha va sin tonos ni «Te escucho…» (la cuenta atrás de la emergencia)
     private boolean sinTonoFin;
@@ -331,6 +333,7 @@ final class PanelNexa {
     void oyo(final String texto) {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
+            if (sostenido) quitarSosten();                    // ya oyó: la burbuja vuelve a su tamaño aunque aún la sostengan
             aroLibre();
             if (escribiendo) return;
             ui.removeCallbacks(pronto);
@@ -765,27 +768,35 @@ final class PanelNexa {
     }
 
     static final long SOSTENER_MS = 450;
-    static final String SOSTENER_AVISO = "Te escucho mientras la sostienes. Suelta para enviar.";
 
     /** La burbuja quedó presionada: calla a Nexa si hablaba y escucha hasta que la suelten. */
     private void sostener(boolean conTono) {
         if (sostenido || escribiendo || vetado) return;
-        sostenido = true;
+        sostenido = true; fueSostenida = true;
         Registro.i(TAG, "burbuja: sostenida, escucho mientras la sostienes");
         try { if (voz != null) voz.stop(); } catch (Exception ignorada) { /* motor sin arrancar */ }
         if (boton != null) boton.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-        if (panel == null && !armar()) { sostenido = false; return; }
-        mostrar(SOSTENER_AVISO);
-        Registro.i(TAG, "panel: muestra «" + SOSTENER_AVISO + "»");
+        // Como en la pantalla 1-4: la burbuja crece donde está, al lado «‹ Cancelar» y abajo la tarjeta
+        int cx = 0, cy = 0;
+        if (boton != null) { int[] xy = new int[2]; boton.getLocationOnScreen(xy); cx = xy[0] + boton.getWidth() / 2; cy = xy[1] + boton.getHeight() / 2; }
+        if (sosten == null) sosten = new Sosten(s, wm);
+        sosten.mostrar(s, cx, cy);
+        if (sosten.puesto()) { if (boton != null) boton.setAlpha(0f); Registro.i(TAG, "panel: muestra «" + Sosten.TITULO + "» y «‹ Cancelar»"); }
         callado = true; otraVez = false;                          // sin «Te escucho…»: el aviso de arriba ya lo dice
         escuchar();
         if (conTono) tono(true);
+    }
+
+    private void quitarSosten() {
+        if (sosten != null) sosten.quitar();
+        if (boton != null) boton.setAlpha(1f);
     }
 
     /** La soltaron: lo que oyó se envía como cualquier orden dicha. */
     private void soltar() {
         if (!sostenido) return;
         sostenido = false;
+        quitarSosten();
         Registro.i(TAG, "burbuja: soltada, envío lo que oí");
         if (pruebaOido) return;                                   // en pruebas lo oído llega por adb
         try { if (oido != null) oido.stopListening(); } catch (Exception ignorada) { /* ya había terminado */ }
@@ -795,6 +806,7 @@ final class PanelNexa {
     private void cancelarSostenido() {
         if (!sostenido) return;
         sostenido = false;
+        quitarSosten();
         Registro.i(TAG, "burbuja: cancelado al deslizar, no envío nada");
         ui.removeCallbacks(pronto);
         try { if (oido != null) oido.cancel(); } catch (Exception ignorada) { /* ya había terminado */ }
@@ -842,7 +854,7 @@ final class PanelNexa {
                     float x0, y0; int px0, py0; boolean arrastra;
                     @Override public boolean onTouch(View w, MotionEvent e) {
                         switch (e.getActionMasked()) {
-                            case MotionEvent.ACTION_DOWN: x0 = e.getRawX(); y0 = e.getRawY(); px0 = p.x; py0 = p.y; arrastra = false; ui.postDelayed(aSostener, SOSTENER_MS); return true;
+                            case MotionEvent.ACTION_DOWN: x0 = e.getRawX(); y0 = e.getRawY(); px0 = p.x; py0 = p.y; arrastra = false; fueSostenida = false; ui.postDelayed(aSostener, SOSTENER_MS); return true;
                             case MotionEvent.ACTION_MOVE: {
                                 float dx = e.getRawX() - x0, dy = e.getRawY() - y0;
                                 if (sostenido) { if (dx < -px(90)) cancelarSostenido(); return true; }
@@ -858,6 +870,7 @@ final class PanelNexa {
                             case MotionEvent.ACTION_UP:
                                 ui.removeCallbacks(aSostener);
                                 if (sostenido) { soltar(); return true; }
+                                if (fueSostenida) return true;
                                 if (!arrastra) { w.performClick(); return true; }
                                 // sin break: soltar tras arrastrar guarda el sitio, igual que si Android corta el gesto
                             case MotionEvent.ACTION_CANCEL:
@@ -1367,7 +1380,7 @@ final class PanelNexa {
     // ── Dictado dentro del panel ────────────────────────────────────────────────
     private void escuchar() {
         if (escribiendo) { Registro.i(TAG, "panel: no escucha, la persona está escribiendo"); return; }
-        if (panel == null && !armar()) { Registro.i(TAG, "panel: no escucha, no se pudo poner el panel"); return; }
+        if (panel == null && !sostenido && !armar()) { Registro.i(TAG, "panel: no escucha, no se pudo poner el panel"); return; }
         ui.removeCallbacks(autoCierre);
         if (pruebaOido) {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";
@@ -1392,7 +1405,7 @@ final class PanelNexa {
                     @Override public void onReadyForSpeech(Bundle b) { if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); } otraVez = false; callado = false; }
                     // Empezó a hablar: ya no se cierra por silencio, se espera a que termine la frase
                     @Override public void onBeginningOfSpeech() { ui.removeCallbacks(finAbierta); }
-                    @Override public void onRmsChanged(float v) { }
+                    @Override public void onRmsChanged(float v) { if (sosten != null) sosten.nivel(v); }
                     @Override public void onBufferReceived(byte[] b) { }
                     @Override public void onEndOfSpeech() { }
                     @Override public void onEvent(int t, Bundle b) { }
