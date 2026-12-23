@@ -27,9 +27,12 @@
 
 const llm = require('../modulos/nexus/llm');
 const dueno = require('../modulos/dueno');
+const Limites = require('../modulos/limites');
+const Vetadas = require('../modulos/nexus/vetadas');
 
 const ACCIONES = ['abrir_app', 'tocar', 'escribir', 'enviar', 'deslizar', 'atras', 'inicio', 'recientes', 'notificaciones', 'esperar', 'fin', 'preguntar'];
 const DIRECCIONES = ['abajo', 'arriba', 'izquierda', 'derecha'];
+const TOPE_DIA = 3000;   // por cuenta: decenas de tareas largas al día; ningún uso normal llega
 const MAX_NODOS = 300, MAX_TEXTO = 160, MAX_PASOS = 40;
 const corta = (s, n) => { s = String(s ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const entero = (v, min, max) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : undefined; };
@@ -132,7 +135,7 @@ function categoriaPorArchivo(nombre) {
     return ['apk', 'xapk', 'apks', 'aab'].includes(ext) ? 'Apps' : ['exe', 'msi', 'dmg', 'appimage', 'deb'].includes(ext) ? 'Software' : null;
 }
 
-async function prepararPublicacion({ orden, archivo }) {
+async function prepararPublicacion({ orden, archivo, conToken = false }) {
     orden = corta(orden, 600);
     if (!orden) return { ok: false, status: 400, error: 'Dime qué publicar.' };
     const arc = archivo && typeof archivo === 'object' ? { nombre: corta(archivo.nombre, 200), bytes: entero(archivo.bytes, 0, 1e12) || 0, tipo: corta(archivo.tipo, 80) } : null;
@@ -144,7 +147,7 @@ async function prepararPublicacion({ orden, archivo }) {
     const categoria = CATEGORIAS_ARCHIVO.includes(d.categoria) ? d.categoria : categoriaPorArchivo(arc.nombre) || 'Apps';
     let github = null, avisoGithub = null;
     if (d.repo) {
-        try { github = await GH.leer({ repo: d.repo, numero: d.pr ? entero(d.pr, 1, 1e7) : undefined }); }
+        try { github = await GH.leer({ repo: d.repo, numero: d.pr ? entero(d.pr, 1, 1e7) : undefined, conToken }); }
         catch (er) { avisoGithub = er.status ? er.message : 'No se pudo leer GitHub'; }
     }
     const datos = `ORDEN: ${orden}\nTÍTULO: ${titulo}\nCATEGORÍA: ${categoria}\nARCHIVO: ${arc.nombre}\nNOTAS: ${corta(d.notas, 300)}\n` +
@@ -177,16 +180,16 @@ function registrar(app, { verificarToken, Usuario, logger }) {
     }
     const soloDueno = async (req, res, next) => (await esDueno(req.usuario)) ? next() : res.status(403).json({ ok: false, error: 'Por ahora solo la cuenta del dueño de Lurveta puede usar esto.' });
 
-    // Tope de pasos por minuto y por cuenta (protege la cuota de Groq)
-    const ventanas = new Map();
-    const tope = usuario => { const ahora = Date.now(), l = (ventanas.get(usuario) || []).filter(t => ahora - t < 60e3); if (l.length >= 30) return true; l.push(ahora); ventanas.set(usuario, l); if (ventanas.size > 5000) ventanas.clear(); return false; };
+    // Tope por minuto y por día, por cuenta (protege la cuota y el gasto de Groq). Va en Mongo: no se reinicia con cada
+    // despliegue ni se reparte entre copias del servidor. true = ya no quedan.
+    const tope = async usuario => !(await Limites.permitir(`nexa-manos:${usuario}`, [[Limites.MIN, 30], [Limites.DIA, TOPE_DIA]]));
 
     // ── POST /nexus/plan: la frase entera → plan de acciones directas (contrato en apps/nexa-android). Solo el dueño en la
     // fase de prueba. No descuenta del cupo del chat (es enrutamiento, como /nexus/manos). La frase nunca va a los registros.
     app.post('/nexus/plan', verificarToken, async (req, res) => {
         try {
             if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora esto es solo para la cuenta del dueño de Lurveta.' });
-            if (tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
             const b = req.body || {};
             const frase = corta(b.frase, 500);
             if (!frase) return res.status(400).json({ ok: false, error: 'Falta la frase' });
@@ -203,19 +206,22 @@ function registrar(app, { verificarToken, Usuario, logger }) {
     app.post('/nexus/manos', verificarToken, async (req, res) => {
         try {
             if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora las manos de Nexa son solo para la cuenta del dueño de Lurveta.' });
-            if (tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento y sigue.' });
+            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento y sigue.' });
             const b = req.body || {};
             const tarea = corta(b.tarea, 500);
             const paso = entero(b.paso, 0, 999) ?? 0;
             if (!tarea) return res.status(400).json({ ok: false, error: 'Falta la tarea' });
+            const pantalla = limpiarPantalla(b.pantalla);
+            // Bancos, billeteras y gestores de claves: esa pantalla no se lee ni se le manda al modelo (modulos/nexus/vetadas.js)
+            if (Vetadas.pantallaVetada(pantalla)) return res.json({ ok: true, accion: { tipo: 'fin', mensaje: Vetadas.AVISO, vetada: true } });
             if (paso >= MAX_PASOS) return res.json({ ok: true, accion: { tipo: 'fin', mensaje: `Paré a los ${MAX_PASOS} pasos sin terminar. Revisa cómo quedó y dime cómo sigo.` } });
             if (!llm.disponible()) return res.status(503).json({ ok: false, error: 'Nexa no puede pensar los pasos ahora. Inténtalo en un rato.' });
-            const pantalla = limpiarPantalla(b.pantalla);
             const historial = (Array.isArray(b.historial) ? b.historial : []).slice(-12).map(h => ({ accion: corta(h?.accion, 20), ok: !!h?.ok, texto: corta(h?.texto, 160) }));
             const apps = paso === 0 && Array.isArray(b.apps) ? b.apps.slice(0, 200).map(a => ({ nombre: corta(a?.nombre, 60), paquete: corta(a?.paquete, 120) })) : [];
+            const visibles = apps.filter(a => !Vetadas.paqueteVetado(a.paquete) && !Vetadas.nombreVetado(a.nombre));
             const directas = new Set((Array.isArray(b.acciones) ? b.acciones : []).filter(t => DIRECTAS_MANOS.includes(t)));
             const extra = directas.size ? `\nACCIONES DIRECTAS (prefiérelas a tocar o a abrir Ajustes cuando sirvan): ${[...directas].join(', ')}. Datos: buscar{texto,donde?}, elegir{n}, video{texto,app?}, musica{texto?,app?}, media{tecla}, chat{contacto,app?} (no envía), brillo/volumen{nivel|direccion}, bloquear, linterna{estado}, ajuste{cual,estado}, alarma{hora,minuto}, temporizador{segundos}, info{que}, pantalla{modo}.` : '';
-            const usuarioMsg = `TAREA: ${tarea}\nPASO: ${paso + 1} de ${MAX_PASOS}\nHECHO: ${JSON.stringify(historial)}\n${apps.length ? `APPS INSTALADAS: ${JSON.stringify(apps)}\n` : ''}PANTALLA (${pantalla.paquete || 'desconocida'}): ${JSON.stringify(pantalla.nodos).slice(0, 24000)}`;
+            const usuarioMsg = `TAREA: ${tarea}\nPASO: ${paso + 1} de ${MAX_PASOS}\nHECHO: ${JSON.stringify(historial)}\n${visibles.length ? `APPS INSTALADAS: ${JSON.stringify(visibles)}\n` : ''}PANTALLA (${pantalla.paquete || 'desconocida'}): ${JSON.stringify(pantalla.nodos).slice(0, 24000)}`;
             let accion = null, ultimo = null;
             for (let intento = 0; intento < 2 && !accion; intento++) {
                 const msgs = [{ role: 'system', content: SISTEMA + extra }, { role: 'user', content: usuarioMsg }];
@@ -227,6 +233,7 @@ function registrar(app, { verificarToken, Usuario, logger }) {
                 accion = validarAccion(o?.accion || o, pantalla, apps, directas);
             }
             if (!accion) return res.json({ ok: true, accion: { tipo: 'preguntar', mensaje: NO_ENCONTRE, atascado: true } });
+            if (Vetadas.accionVetada(accion, pantalla, apps)) accion = { tipo: 'fin', mensaje: Vetadas.AVISO, vetada: true };
             // Nunca devolver a la persona una pregunta sobre rutas de menús o qué tocar: es trabajo de Nexa.
             if (accion.tipo === 'preguntar' && PREGUNTA_RUTA.test(accion.mensaje)) accion = { tipo: 'preguntar', mensaje: NO_ENCONTRE, atascado: true, ...(accion.nota ? { nota: accion.nota } : {}) };
             logger.info(`[nexa manos] @${req.usuario} paso ${paso + 1}: ${accion.tipo}${accion.paquete ? ' ' + accion.paquete : ''}`);
@@ -238,16 +245,16 @@ function registrar(app, { verificarToken, Usuario, logger }) {
     });
 
     // ── Leer GitHub y preparar una publicación desde una orden (solo el dueño en la fase de prueba) ──
-    const soloManos = async (req, res, next) => (process.env.NEXA_MANOS_TODOS === '1' || await esDueno(req.usuario)) ? next() : res.status(403).json({ ok: false, error: 'Por ahora esto es solo para la cuenta del dueño de Lurveta.' });
+    const soloManos = async (req, res, next) => (req.esDueno = await esDueno(req.usuario)) || process.env.NEXA_MANOS_TODOS === '1' ? next() : res.status(403).json({ ok: false, error: 'Por ahora esto es solo para la cuenta del dueño de Lurveta.' });
     app.post('/nexus/github', verificarToken, soloManos, async (req, res) => {
-        if (tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
-        try { res.json({ ok: true, ...(await GH.leer({ repo: req.body?.repo, numero: req.body?.numero })) }); }
+        if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+        try { res.json({ ok: true, ...(await GH.leer({ repo: req.body?.repo, numero: req.body?.numero, conToken: req.esDueno })) }); }
         catch (e) { res.status(e.status || 500).json({ ok: false, error: e.status ? e.message : 'No se pudo leer GitHub' }); if (!e.status) logger.error(`[nexa github] ${e.message}`); }
     });
     app.post('/nexus/publicar/preparar', verificarToken, soloManos, async (req, res) => {
-        if (tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+        if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
         try {
-            const r = await prepararPublicacion({ orden: req.body?.orden, archivo: req.body?.archivo });
+            const r = await prepararPublicacion({ orden: req.body?.orden, archivo: req.body?.archivo, conToken: req.esDueno });
             res.status(r.ok ? 200 : r.status || 400).json(r);
         } catch (e) { logger.error(`[nexa publicar] ${e.message}`); res.status(500).json({ ok: false, error: 'Nexa no pudo preparar la publicación' }); }
     });

@@ -70,6 +70,8 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     nota(r.c === 503 && u2.iaUso.usados === 1, 'si el modelo no responde, devuelve el mensaje (503)', JSON.stringify({ c: r.c, u: u2.iaUso }));
     r = await llamar('ana', { imagen: 'data:image/png;base64,AAAA' });
     nota(r.c === 400 && r.b.code === 'IMAGEN_INVALIDA', 'una imagen inválida responde 400 sin gastar cupo');
+    r = await llamar('ana', { imagen: PNG, paquete: 'com.nequi.MobileApp' });
+    nota(r.c === 403 && r.b.code === 'APP_VETADA' && (await Usuario.findOne({ usuario: 'ana' }).lean()).iaUso.usados === 1, 'no mira la pantalla de un banco ni la cobra');
     await Usuario.updateOne({ usuario: 'ana' }, { $set: { 'iaUso.usados': 999 } });
     respuesta = 'x';
     r = await llamar('ana', { imagen: JPG });

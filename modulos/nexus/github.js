@@ -34,11 +34,12 @@ function sinComentarios(t) {
 }
 const corta = (t, n = MAX_TEXTO) => { const s = sinComentarios(t).replace(/\r/g, '').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
 
-async function pedir(ruta, { crudo = false } = {}) {
+async function pedir(ruta, { crudo = false, conToken = false } = {}) {
     const url = API + ruta;
-    const c = cache.get(url);
+    const token = conToken ? process.env.NEXA_GITHUB_TOKEN : '';
+    const clave = (token ? 'token ' : '') + url;   // lo leído con el token nunca se sirve a quien no lo tiene
+    const c = cache.get(clave);
     if (c && c.hasta > Date.now()) return c.datos;
-    const token = process.env.NEXA_GITHUB_TOKEN;
     const r = await fetch(url, {
         headers: { Accept: crudo ? 'application/vnd.github.raw' : 'application/vnd.github+json', 'User-Agent': 'Lurveta-Nexa', 'X-GitHub-Api-Version': '2022-11-28', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         signal: AbortSignal.timeout(10000), redirect: 'follow',
@@ -47,24 +48,25 @@ async function pedir(ruta, { crudo = false } = {}) {
     if (r.status === 403 || r.status === 429) throw Object.assign(new Error('GitHub limitó las lecturas por ahora. Inténtalo en unos minutos.'), { status: 429 });
     if (!r.ok) throw Object.assign(new Error(`GitHub respondió ${r.status}`), { status: 502 });
     const datos = crudo ? await r.text() : await r.json();
-    cache.set(url, { hasta: Date.now() + 5 * 60e3, datos });
+    cache.set(clave, { hasta: Date.now() + 5 * 60e3, datos });
     if (cache.size > 300) cache.delete(cache.keys().next().value);
     return datos;
 }
 
 /**
- * @param {object} o { repo: 'dueño/repo' o URL, numero?: PR concreta, readme?: true }
+ * @param {object} o { repo: 'dueño/repo' o URL, numero?: PR concreta, readme?: true, conToken?: usar NEXA_GITHUB_TOKEN;
+ *   solo para la cuenta del dueño: ese token puede leer sus repositorios privados }
  * @returns {Promise<{repo, pr, readme}>}
  */
-async function leer({ repo, numero, readme = true } = {}) {
+async function leer({ repo, numero, readme = true, conToken = false } = {}) {
     const p = parsear(repo);
     if (!p) throw Object.assign(new Error('Dime el repositorio como dueño/nombre o con su enlace de GitHub.'), { status: 400 });
     const base = `/repos/${encodeURIComponent(p.dueno)}/${encodeURIComponent(p.repo)}`;
     const n = +numero || p.numero;
     const [info, pr, texto] = await Promise.all([
-        pedir(base),
-        n ? pedir(`${base}/pulls/${n}`) : pedir(`${base}/pulls?state=all&sort=created&direction=desc&per_page=1`).then(l => l[0] || null),
-        readme ? pedir(`${base}/readme`, { crudo: true }).catch(() => '') : '',
+        pedir(base, { conToken }),
+        n ? pedir(`${base}/pulls/${n}`, { conToken }) : pedir(`${base}/pulls?state=all&sort=created&direction=desc&per_page=1`, { conToken }).then(l => l[0] || null),
+        readme ? pedir(`${base}/readme`, { crudo: true, conToken }).catch(() => '') : '',
     ]);
     return {
         repo: { nombre: info.full_name, descripcion: corta(info.description, 400), url: info.html_url, privado: !!info.private, temas: (info.topics || []).slice(0, 10), lenguaje: info.language || null, actualizado: info.pushed_at },
