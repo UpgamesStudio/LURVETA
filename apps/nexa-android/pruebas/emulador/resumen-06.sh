@@ -24,4 +24,9 @@ ok "una pausa que nadie soltó se reanuda sola" "tramo 'TRABADO ---' 'PAUSA OLVI
 ok "si no puede oír de ninguna forma, lo dice en voz alta una sola vez y no apaga el ajuste" "[ \$(tramo 'PAUSA OLVIDADA ---' 'SIN MICROFONO ---' | grep -c 'panel: dice «Ahora no te oigo') -eq 1 ] && tramo 'PAUSA OLVIDADA ---' 'SIN MICROFONO ---' | grep -q 'prueba: oído=sorda .* ajuste=true (sorda)'"
 ok "cuando el micrófono vuelve, lo dice y queda oyendo" "tramo 'PAUSA OLVIDADA ---' 'SIN MICROFONO ---' | grep -q 'panel: dice «Ya te oigo otra vez' && tramo 'PAUSA OLVIDADA ---' 'SIN MICROFONO ---' | grep -q 'prueba: oído=oyendo .* ajuste=true (de-vuelta)'"
 ok "con el proceso de Nexa muerto por el teléfono, revive, vuelve a oír sola y cumple la orden" "tramo 'SIN MICROFONO ---' 'PROCESO MUERTO ---' | grep -q 'encendidas' && tramo 'SIN MICROFONO ---' 'PROCESO MUERTO ---' | grep -q 'prueba: oído=oyendo .* ajuste=true (tras-morir)' && tramo 'SIN MICROFONO ---' 'PROCESO MUERTO ---' | grep -q 'fin ok=true'"
+# Punto 21: lo que se reparte es la versión final, no la de prueba
+ok "la versión que se reparte se compila y lleva la misma firma que la de prueba" "grep -q '^final=si' apk-final.txt && { grep -q '^fija=no' firma.txt || [ \"\$(grep -m1 '^huella=' apk-final.txt)\" = \"\$(grep -m1 '^huella=' firma.txt)\" ]; }"
+ok "la versión que se reparte no es depurable ni trae las piezas de prueba" "grep -q '^depurable=no' apk-final.txt && grep -q '^piezas=no' apk-final.txt"
+ok "la versión que se reparte no acepta tráfico sin cifrar" "grep -q '^claro=no' apk-final.txt"
+ok "la de prueba sí trae sus piezas: la comprobación de arriba mira de verdad" "unzip -p Nexa-prueba.apk 'classes*.dex' 2> /dev/null | grep -a -q 'com/lurveta/nexa/PruebaOrden'"
 ok "tramo 06 sin cierres inesperados" "grep -q 'FIN DEL TRAMO 06' $E && ! grep -q 'FATAL EXCEPTION' $E"
