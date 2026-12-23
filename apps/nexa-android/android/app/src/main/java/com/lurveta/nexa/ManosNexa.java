@@ -1487,6 +1487,12 @@ public class ManosNexa extends AccessibilityService {
             case "camara": return camara(a.optString("modo", "frente"), a.optString("pregunta"));
             case "mensajes":
                 if ("audio".equals(a.optString("modo")) && !a.has("clave")) { Hecho h = audioALaVista(a.optString("de"), "si".equals(a.optString("aqui"))); if (h != null) return h; }
+                // El audio de alguien que ya no está entre las notificaciones (ya lo vio, o Nexa no tiene ese acceso): se busca en su chat
+                if ("audio".equals(a.optString("modo")) && !a.has("clave") && !a.optString("de").trim().isEmpty()) {
+                    String ap = a.optString("app").contains("business") ? "business" : a.optString("app");
+                    boolean pendiente = MensajesNexa.permitido(this) && Mensajes.buscar(deApp(MensajesNexa.pendientes(), ap), a.optString("de"), ap) != null;
+                    if (!pendiente) { Hecho h = audioEnSuChat(a.optString("de").trim(), a.optString("app")); if (h != null) return h; }
+                }
                 return mensajes(a.optString("modo", a.has("de") || a.has("clave") ? "leer" : "resumen"), a.optString("de"), a.optString("app").contains("business") ? "business" : a.optString("app"), a.optString("clave"));
             case "responder": return responder(a.optString("de", a.optString("contacto")), texto, a.optBoolean("confirmado"));
             case "chat": return chat(a.optString("contacto"), a.optString("app"));
@@ -2729,6 +2735,32 @@ public class ManosNexa extends AccessibilityService {
      * «Reproduce el audio» con un chat abierto delante (su reporte del 23 de diciembre): el último audio de ESE chat.
      * null = aquí no aplica (no hay chat a la vista, o piden el de otra persona): se sigue con las notificaciones.
      */
+    // Abre el chat de esa persona por su número y toca su último audio, comprobando que suena. null = no se pudo ni intentar.
+    private Hecho audioEnSuChat(String de, String app) {
+        final String tipo = "mensajes";
+        if (!pantallaLista() || vetadaDelante()) return null;
+        boolean prueba = pruebaChat != null;
+        String nombre = de;
+        if (prueba) {
+            String[] c = checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED ? buscarContacto(de, "com.whatsapp") : null;
+            if (c == null || c[0] == null) return null;
+            nombre = c[0];
+            try { startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("chat", nombre).putExtra("anota", true).putExtra("audio", true).putExtra("mudo", "mudo".equals(pruebaChat)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); }
+            catch (Exception e) { return null; }
+        } else {
+            Hecho ab = chat(de, app);
+            if (!ab.ok) return espera != null ? ab : new Hecho(tipo, false, "No tengo un audio pendiente de «" + de + "» y no pude abrir su chat para buscarlo. " + ab.texto);
+        }
+        Registro.i(TAG, "audio: no estaba entre las notificaciones; lo busco en el chat de esa persona");
+        ChatVisto ch = null;
+        long fin = SystemClock.uptimeMillis() + 9000;
+        while (ch == null && SystemClock.uptimeMillis() < fin && !parar) { dormir(600); ChatVisto v = chatALaVista(); if (v != null && (prueba ? pruebaWa : v.paquete.startsWith("com.whatsapp"))) ch = v; }
+        if (ch == null) return new Hecho(tipo, false, "Abrí WhatsApp para buscar el audio de " + nombre + ", pero no llegué a su chat");
+        dormir(900);
+        Hecho h = audioALaVista(nombre, true);
+        return h != null ? h : new Hecho(tipo, false, "Se abrió el chat de «" + corto(ch.titulo) + "» y no el de " + nombre + ". No toqué nada");
+    }
+
     private Hecho audioALaVista(String de, boolean aqui) {
         final String tipo = "mensajes";
         if (!pantallaLista() || vetadaDelante()) return null;

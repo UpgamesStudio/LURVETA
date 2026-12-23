@@ -93,6 +93,10 @@ public class OrdenesPrueba {
         es("¿tengo internet?", "[{\"tipo\":\"info\",\"que\":\"red\"}]");
         es("en cuánto está el volumen", "[{\"tipo\":\"info\",\"que\":\"volumen\"}]");
         es("prende la linterna", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
+        // 0.6, punto 9: la app no es parte del nombre de quien envió el audio
+        es("pon el audio que envio mamita en whatsapp business", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"app\":\"whatsapp business\"}]");
+        es("reproduce el audio de nati por whatsapp", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"nati\",\"app\":\"whatsapp\"}]");
+        es("pon el audio que me mando mi hermana", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"hermana\"}]");
         // 0.6, punto 19: preguntarle por su oído
         varias("[{\"tipo\":\"info\",\"que\":\"oido\"}]", "me oyes", "si me escuchas", "por que no me oyes", "por que no me respondias cuando te llamaba", "como esta tu oido");
         // 0.6, punto 37 (su reporte): «reproduzca el audio en el chat» es el audio del chat abierto, no música

@@ -268,6 +268,12 @@ echo "tras leer la respuesta del asistente, delante: $(delante)"
 marca 'PREGUNTA A UN ASISTENTE' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 gancho "--es oido 'gracias'" 3
 gancho "--es chat_prueba si" 1
+# 16. Su reporte del 23 de diciembre (punto 9): «pon el audio que envió … en WhatsApp» terminó buscando en YouTube.
+#     Sin chat a la vista y sin notificación pendiente: abre el chat de esa persona, toca su último audio y comprueba que suena.
+$ADB shell input keyevent 3; sleep 2
+decir 'nexa pon el audio que envio nati en whatsapp' 16
+marca 'AUDIO DE ALGUIEN' 'paso:|fin ok|audio:|panel: dice|prueba: WAFALSO' 30
+gancho "--es oido 'gracias'" 3
 gancho "--es chat_prueba no" 1
 $ADB shell input keyevent 3; sleep 2
 

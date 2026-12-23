@@ -84,7 +84,9 @@ final class Ordenes {
         if (m(AUDIO_QUE, l) != null) return paso("mensajes", "modo", "audio");
         if ((x = m(AUDIO_QUE + " (?:(?:en|de|del)(?: el| este| ese)? chat|(?:de )?(?:aqui|aca)|que (?:me )?(?:mandaron|enviaron|llego|acaba de llegar)|otra vez|de nuevo)(?: (?:de|con) (?:mi )?(.+))?", l)) != null)
             return paso("mensajes", "modo", "audio", "de", x.group(1) == null ? null : orig(o, x, 1), "aqui", "si");
-        if ((x = m(AUDIO_QUE + " (?:de|del|que (?:me )?(?:mando|envio)) (?:mi )?(.+)", l)) != null) return paso("mensajes", "modo", "audio", "de", orig(o, x, 1));
+        // «el audio que envió mamita en WhatsApp Business»: la app no es parte del nombre (punto 9)
+        if ((x = m(AUDIO_QUE + " (?:de|del|que (?:me )?(?:mando|envio)) (?:mi )?(.+?)(?: (?:en|por|al|de|del)(?: el)? (whatsapp business|wasap business|guasap business|whatsapp|wasap|guasap|business))?", l)) != null)
+            return paso("mensajes", "modo", "audio", "de", orig(o, x, 1), "app", x.group(2) == null ? null : x.group(2).contains("business") ? "whatsapp business" : "whatsapp");
         return null;
     }
 
