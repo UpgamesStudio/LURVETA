@@ -119,6 +119,18 @@ const RESPUESTAS = {
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     return ctx;
   }
+  // Espera a que se cumpla algo en la página. No usa page.waitForFunction: cuando tiene que reintentar evalúa
+  // texto como código, y la CSP de la app (script-src 'self') lo prohíbe; evaluate() suelto no tiene ese problema.
+  const hasta = async (p, fn, ms = 10000) => {
+    const fin = Date.now() + ms;
+    for (;;) {
+      let ok = false;
+      try { ok = await p.evaluate(fn); } catch (_) { /* la página aún no tiene ese elemento */ }
+      if (ok) return;
+      if (Date.now() > fin) throw new Error('no se cumplió a tiempo: ' + String(fn).slice(0, 120));
+      await p.waitForTimeout(80);
+    }
+  };
   const foto = async (p, nombre) => { if (CAPTURAS) { await p.waitForTimeout(900); await p.screenshot({ path: path.join(CAPTURAS, nombre + '.png') }); } };
   const voz = p => p.evaluate(() => window.__voz);
   const aviso = (p, ev, d) => p.evaluate(([e, x]) => window.__nexaNativo(e, x), [ev, d || {}]);
@@ -138,7 +150,7 @@ const RESPUESTAS = {
     await p.click('button[type=submit]');
     c.prueba('no deja entrar con los campos vacíos', /Escribe tu usuario/.test(await p.textContent('.aviso')) && !pedidos.length);
     await p.fill('#u', 'jhonatan'); await p.fill('#p', 'mala'); await p.click('button[type=submit]');
-    await p.waitForFunction(() => /incorrectos/.test(document.querySelector('.aviso').textContent));
+    await hasta(p, () => /incorrectos/.test(document.querySelector('.aviso').textContent));
     c.prueba('contraseña incorrecta: muestra el mensaje del servidor', true);
     await p.fill('#u', 'con2fa'); await p.fill('#p', 'buena'); await p.click('button[type=submit]');
     await p.waitForSelector('#c', { state: 'visible' });
@@ -152,9 +164,9 @@ const RESPUESTAS = {
 
     // ── 2 · Chat ──────────────────────────────────────────────────────────────
     c.seccion('Chat');
-    await p.waitForFunction(() => /ayudo/.test(document.querySelector('.vacio h2')?.textContent || ''));
+    await hasta(p, () => /ayudo/.test(document.querySelector('.vacio h2')?.textContent || ''));
     c.prueba('conversación vacía: bienvenida con ideas', await p.locator('.idea').count() === 3);
-    await p.waitForFunction(() => /7 de 10 mensajes gratis/.test(document.querySelector('#cuota').textContent));
+    await hasta(p, () => /7 de 10 mensajes gratis/.test(document.querySelector('#cuota').textContent));
     c.prueba('muestra los mensajes que quedan', true);
     await foto(p, '02-chat-vacio');
     await preguntar(p, '¿Cómo publico?');
@@ -215,7 +227,7 @@ const RESPUESTAS = {
     await aviso(p, 'oido-parcial', { texto: 'cómo van mis' });
     await foto(p, '05-conversacion-escuchando');
     await aviso(p, 'oido-final', { texto: 'cómo van mis publicaciones' });
-    await p.waitForFunction(() => document.querySelector('.llamada')?.dataset.estado === 'hablando');
+    await hasta(p, () => document.querySelector('.llamada')?.dataset.estado === 'hablando');
     const turno = (await voz(p)).filter(v => v[0] === 'hablar').pop();
     c.prueba('lo que dijiste va a Nexa como un mensaje y la respuesta se lee', pedidos.filter(x => x.ruta === '/nexus/chat').length === antes + 1 && pedidos.filter(x => x.ruta === '/nexus/chat').pop().cuerpo.mensaje === 'cómo van mis publicaciones' && !!turno);
     await foto(p, '06-conversacion-hablando');
@@ -351,10 +363,10 @@ const RESPUESTAS = {
     c.prueba('el dueño ve lo que el agente decidió y lo que espera su revisión', await p.locator('.decision').count() === 2 && /modo observador/.test(await p.textContent('.hoja p')) && /propone dejar en revisión · 62 % segura/.test(await p.locator('.decision').first().textContent()) && await p.locator('.decision').nth(1).locator('button:has-text("Deshacer")').count() === 1);
     await foto(p, '14-agente');
     await p.locator('.decision').first().locator('button.principal').click();
-    await p.waitForFunction(() => /estás de acuerdo/.test(document.querySelector('.decision').textContent));
+    await hasta(p, () => /estás de acuerdo/.test(document.querySelector('.decision').textContent));
     c.prueba('«De acuerdo» guarda la revisión en el servidor', pedidos.some(x => x.m === 'POST' && x.ruta === '/nexus/agente/decisiones/' + 'e'.repeat(24) + '/revisar' && x.cuerpo.acuerdo === true));
     await p.locator('.decision').nth(1).locator('button:has-text("Deshacer")').click();
-    await p.waitForFunction(() => /Deshecho/.test(document.querySelectorAll('.decision')[1].textContent));
+    await hasta(p, () => /Deshecho/.test(document.querySelectorAll('.decision')[1].textContent));
     c.prueba('«Deshacer» revierte una decisión ya ejecutada', pedidos.some(x => x.m === 'POST' && x.ruta === '/nexus/agente/decisiones/' + 'f'.repeat(24) + '/deshacer'));
     await p.mouse.click(200, 12);
     await p.waitForSelector('.fondo', { state: 'detached' });
