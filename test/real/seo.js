@@ -164,6 +164,16 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
       await p.locator('.v3l-pres-toque').press('Enter'); e = await hasta(x => x.suena); C.prueba(`${n}: con el teclado vuelve el sonido`, e.suena, JSON.stringify(e));
       await ctx.close();
     }
+    { // Primera visita sin tocar nada: el navegador bloquea el sonido y el video no puede quedarse parado. Sin p.evaluate, que cuenta como gesto: la página baja sola y cuenta su estado por la consola
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
+      const p = await ctx.newPage(); let q = null; p.on('console', m => { if (m.text().startsWith('VIDEO ')) q = JSON.parse(m.text().slice(6)); });
+      await p.addInitScript(() => addEventListener('load', () => { setTimeout(() => document.querySelector('.v3l-pres-marco').scrollIntoView({ block: 'center', behavior: 'instant' }), 500);
+        setInterval(() => { const v = document.getElementById('lp-video'); console.log('VIDEO ' + JSON.stringify({ t: v.currentTime, pausa: v.paused, muted: v.muted, vol: v.volume, gesto: navigator.userActivation.hasBeenActive })); }, 200); }));
+      await p.goto(web.url + '/', { waitUntil: 'load' }); for (let i = 0; i < 60 && !(q && q.t > 1.5); i++) await espera(250);
+      C.prueba('sin tocar nada: el video anda, y en silencio si el navegador bloquea el sonido', q && !q.gesto && !q.pausa && q.t > 1.5, JSON.stringify(q));
+      await p.mouse.click(195, 400); await espera(1800); C.prueba('sin tocar nada: el primer toque, aunque sea en el video, activa el sonido', q && !q.pausa && !q.muted && q.vol > .95, JSON.stringify(q));
+      await ctx.close();
+    }
     // La tira «Ya se descubren en Lurveta» solo aparece con 4 proyectos con portada o más, y un catálogo pequeño no es un error
     for (const [n, cant] of [['catálogo de 6', 6], ['catálogo de 2', 2]]) {
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const avisos = [];
