@@ -284,7 +284,8 @@ public class ManosNexa extends AccessibilityService {
                 }
                 if (publica) {
                     String falta = e.optString("falta");
-                    boolean si = l.matches("^(?:si|claro|dale|hazlo|hagale|publicalo|publica|publicala|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto|declaro|lo declaro)\\b.*");
+                    // Un «sí» corto. «Publica otra cosa…» es un pedido nuevo, no la confirmación de este borrador
+                    boolean si = l.matches("^(?:si|claro|dale|hazlo|hagale|publicalo|publicala|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto|declaro|lo declaro)\\b.{0,40}$") || l.matches("^publica(?: ya| eso| ahora)?$");
                     if (falta.equals("archivo")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "publicar").put("orden", e.optString("texto")).put("archivo", t)).toString());
                     if (si && publicacion != null) {
                         if (falta.equals("confirmar") && publicacion.optBoolean("requiereDeclaracion")) {

@@ -113,8 +113,15 @@ final class LlamadasNexa extends BroadcastReceiver {
         if (!ok) { s.decirEnVoz("No pude contestar por ti. Contesta en la pantalla."); return; }
         atendida = true;
         s.cerrarPanelDeVoz();
-        // Con las manos ocupadas hace falta el altavoz: se toca el botón de la pantalla de llamada
-        ui.postDelayed(() -> { boolean alt = s.tocarEnPantalla("altavoz", "speaker", "altoparlante", "manos libres"); Log.i(TAG, "llamadas: altavoz=" + alt); }, 2200);
+        // Con las manos ocupadas hace falta el altavoz. Android solo deja cambiarlo a la app de teléfono, así que se
+        // trae su pantalla de llamada al frente y se toca su botón de altavoz.
+        ui.postDelayed(() -> {
+            try {
+                TelecomManager tm = (TelecomManager) s.getSystemService(Context.TELECOM_SERVICE);
+                if (tm != null) tm.showInCallScreen(false);
+            } catch (Exception ignorada) { /* se intenta con lo que haya en pantalla */ }
+        }, 900);
+        ui.postDelayed(() -> { boolean alt = s.tocarEnPantalla("altavoz", "speaker", "altoparlante", "manos libres", "audio"); Log.i(TAG, "llamadas: altavoz=" + alt); }, 2800);
     }
 
     private void rechazar() {
