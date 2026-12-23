@@ -267,6 +267,18 @@ public class OrdenesPrueba {
         es("cuánto me queda de pila", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
         es("quiero oír vallenato", "[{\"tipo\":\"musica\",\"texto\":\"vallenato\"}]");
         varias("[{\"tipo\":\"media\",\"tecla\":\"anterior\"}]", "devuelve la canción", "regresa a la canción anterior", "la de antes");
+        // De usted y con el pronombre pegado: «ábrame», «búsqueme», «márquele», «llévame»
+        es("ábrame la cámara", "[{\"tipo\":\"abrir_app\",\"app\":\"cámara\"}]");
+        es("búsqueme recetas de arepas en yutub", "[{\"tipo\":\"buscar\",\"texto\":\"recetas de arepas\",\"donde\":\"youtube\"}]");
+        es("necesito que me marques a mi mamá", "[{\"tipo\":\"llamar\",\"contacto\":\"mamá\"}]");
+        varias("[{\"tipo\":\"inicio\"}]", "llévame al inicio", "vete al inicio", "sal al inicio");
+        varias("[{\"tipo\":\"media\",\"tecla\":\"siguiente\"}]", "pásame a la otra canción", "pasa la otra", "la que sigue", "otra canción");
+        varias("[{\"tipo\":\"info\",\"que\":\"hora\"}]", "qué hora tenés", "qué hora tiene");
+        es("cuánta batería me queda ahí", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
+        es("préndeme la linterna un momentico", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "oye, ¿qué dice ahí en la pantalla?", "léeme eso que salió");
+        es("tómale una captura a eso", "[{\"tipo\":\"captura\"}]");
+        ok("tomar una foto no es una captura de pantalla", Ordenes.entender("tómale foto a esto") == null);
         // Con la pantalla apagada: «prende el celular» y lo que siga
         varias("[{\"tipo\":\"despertar\"}]", "prende el celular", "enciende la pantalla", "prende la pantalla", "desbloquea el celular", "desbloquea el teléfono", "despierta el celular", "enciende el teléfono", "Nexa, prende el celular");
         es("prende el celular y abre TikTok", "[{\"tipo\":\"despertar\"},{\"tipo\":\"abrir_app\",\"app\":\"TikTok\"}]");

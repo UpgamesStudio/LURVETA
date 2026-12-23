@@ -92,7 +92,7 @@ final class Ordenes {
     // «¿cuál es el estado de la batería?», «cuánta batería me queda», «batería»; no «¿qué es una batería de litio?»
     private static final String BATERIA = "(?:(?:dime|oye) )?(?:(?:cual es|como esta|como va|como anda|que tal|que tal esta|cuanta|cuanto|que|que tanta|como voy de|como estoy de) )?"
         + "(?:(?:el |la |mi )?(?:estado|nivel|porcentaje|carga) (?:de |del )?)?(?:la |mi |el )?(?:bateria|pila)"
-        + "(?: (?:tengo|tiene|queda|me queda|le queda|hay|tiene el celular|del celular|del telefono|de mi celular|de mi telefono|actual|restante|ahora))*";
+        + "(?: (?:tengo|tiene|queda|me queda|le queda|hay|tiene el celular|del celular|del telefono|de mi celular|de mi telefono|actual|restante|ahora|ahi|todavia|al celular|al telefono))*";
 
     /** El nombre del archivo que se pide publicar: «musica.apk», «musica punto apk», o las palabras tras «publica…». */
     static String archivoDe(String orden) {
@@ -324,9 +324,10 @@ final class Ordenes {
         { "tomes|tomar|tome", "toma" }, { "pauses|pausar|pause", "pausa" }, { "silencies|silenciar|silencie", "silencia" }, { "muestres|mostrar|muestre", "muestra" },
         { "reinicies|reiniciar|reinicie", "reinicia" }, { "le digas|decirle|le diga", "dile" }, { "le escribas|escribirle|le escriba", "escríbele" }, { "le mandes|mandarle|le mande", "mándale" },
         { "le env[ií]es|enviarle|le env[ií]e", "envíale" }, { "le marques|marcarle|le marque", "márcale" }, { "publiques|publicar|publique", "publica" }, { "cuelgues|colgar|cuelgue", "cuelga" },
-        { "o[ií]r|escuchar|oigas|escuches", "pon" }, { "programes|programar|programe", "programa" }, { "avises|avisar|avise", "avísame" }, { "despiertes|despertar|despierte", "despiértame" },
+        { "o[ií]r|escuchar|oigas|escuches", "pon" }, { "marques|marcar|marque", "marca" }, { "lleves|llevar|lleve", "lleva" }, { "pases|pasar|pase", "pasa" }, { "quites|quitar|quite", "quita" },
+        { "cambies|cambiar|cambie", "cambia" }, { "actives|activar|active", "activa" }, { "saques|sacar|saque", "saca" }, { "programes|programar|programe", "programa" }, { "avises|avisar|avise", "avísame" }, { "despiertes|despertar|despierte", "despiértame" },
     };
-    private static final String MULETILLA = "(?:oye|oiga|hey|ey|eh+|mm+|este|esto|bueno|pues|a ver|mira|vea|ok|okay|listo|dale|hola|buenas|por favor|porfa|porfis|porfavor|nexa|amiga|parce)";
+    private static final String MULETILLA = "(?:oye|oiga|hey|ey|eh+|mm+|este|esto|bueno|pues|a ver|mira|vea|ok|okay|listo|dale|hola|buenas|por favor|porfa|porfis|porfavor|nexa|amiga|parce|ya|venga|mande)";
     private static final String CORTESIA = "(?:(?:(?:me|nos) )?(?:puedes|podr[ií]as|pod[eé]s|puede|podr[ií]a|ayudas a|haces el favor de)|(?:necesito|quiero|quisiera|me gustar[ií]a|te pido|te digo|dije) que(?: me)?|hazme el favor de|haceme el favor de|ay[uú]dame a|(?:quiero|necesito|quisiera|voy a|vamos a)|que)";
     private static final String CORRIGE = "[ ,]+(?:no[ ,]+(?:no[ ,]+)?(?:mejor|espera|esper[aá]te|perd[oó]n|digo|que digo)|ay no[ ,]+(?:mejor)?|mejor no[ ,]+(?:mejor)?|digo|perd[oó]n|corrijo|mentira)[ ,]+";
 
@@ -347,10 +348,15 @@ final class Ordenes {
         return Pattern.compile("(?i)" + CORRIGE).matcher(" " + (texto == null ? "" : texto)).find();
     }
 
+    // «ábrame», «búsqueme», «márquele», «llévame», «páramela»: el verbo con su «me», «le», «la» pegado
+    private static final String PEGADO = "(?:me|le|les|nos|mela|melo|melas|melos|sela|selo|selas|selos)";      // «lo» y «la» solos no: «ponlo», «léelo» hablan de algo que está en pantalla
+
     private static String imperativo(String frase) {
+        String l = llano(frase);
+        if (l.length() != frase.length()) return null;
         for (String[] v : VERBO) {
-            Matcher m = Pattern.compile("(?i)^(?:me |nos )?(?:" + v[0] + ")\\b(.*)$").matcher(frase);
-            if (m.matches()) return v[1] + m.group(1);
+            Matcher m = Pattern.compile("^(?:me |nos )?(?:(?:" + llano(v[0]) + ")" + PEGADO + "?|" + llano(v[1]) + PEGADO + ")\\b(.*)$").matcher(l);
+            if (m.matches()) return v[1] + frase.substring(m.start(1));
         }
         return null;
     }
@@ -365,7 +371,7 @@ final class Ordenes {
         String antes;
         do {
             antes = t;
-            t = t.replaceAll("(?i)^" + MULETILLA + "[ ,]+", "").replaceAll("(?i)[ ,]+(?:por favor|porfa|porfis|porfavor|gracias|ya|ahora|ahora mismo|r[aá]pido|de una|pues|eh+|si)$", "").trim();
+            t = t.replaceAll("(?i)^" + MULETILLA + "[ ,]+", "").replaceAll("(?i)[ ,]+(?:por favor|porfa|porfis|porfavor|gracias|ya|ahora|ahora mismo|r[aá]pido|de una|pues|eh+|si|un moment(?:o|ico|ito)|un ratico|un segundo)$", "").trim();
         } while (!t.equals(antes));
         t = t.replaceAll("(?i)[ ,]+(?:eh+|este|o sea|pues|mm+)(?=[ ,])", "");
         // «no, mejor…»: vale lo último. Si lo último no trae verbo, hereda el de la primera parte («llama a mamá, no, mejor a papá»)
@@ -420,7 +426,7 @@ final class Ordenes {
             boolean trasWa = !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app") && apps.get(apps.size() - 1) != null && llano(apps.get(apps.size() - 1)).matches("(?:" + WA + ")");
             String bv = brilloVolumen(l);
             if (bv != null) p = bv;
-            else if (m("(?:ve |vuelve |volver |regresa )?(?:a |al |a la )?(?:pantalla de )?inicio", l) != null) p = paso("inicio");
+            else if (m("(?:ve |vete |vamos |vuelve |volver |regresa |lleva |llevame |sal |salte )?(?:a |al |a la )?(?:pantalla de )?inicio", l) != null) p = paso("inicio");
             // «Prende el celular», «desbloquea la pantalla»: encender la pantalla y, si se puede, quitar el bloqueo
             else if (m("(?:prende|prender|prendeme|enciende|encender|enciendeme|despierta|activa|desbloquea|desbloquear|desbloqueame)(?: (?:el|la|mi))? (?:celular|cel|telefono|movil|pantalla|equipo)(?: (?:del|de mi) (?:celular|cel|telefono))?", l) != null) p = paso("despertar");
             // Qué sabe hacer: lo cuenta la propia app, de su lista (Capacidades), y no un texto del servidor
@@ -435,7 +441,7 @@ final class Ordenes {
             else if (m("(?:apaga|apagalo|apagar|apagate|apagala)", l) != null) p = paso("apagar", "modo", "cual");
             else if (m("(?:abre |muestra |saca )?(?:el )?menu de (?:apagado|encendido)", l) != null) p = paso("apagar", "modo", "menu");
             else if (m(BATERIA + "|(?:cuanta|que|que tanta) carga (?:tengo|tiene|me queda|queda)|(?:esta|se esta) cargando(?: el (?:celular|telefono))?|(?:cuanto|cuanta|que tanto|que tanta) (?:me |le )?queda de (?:pila|bateria|carga)", l) != null) p = paso("info", "que", "bateria");
-            else if (m("(?:dime )?(?:que hora es|que horas son|la hora|que hora tienes|hora actual)", l) != null) p = paso("info", "que", "hora");
+            else if (m("(?:dime )?(?:que hora es|que horas son|la hora|que hora (?:tienes|tenes|tiene|sera|son)|hora actual)", l) != null) p = paso("info", "que", "hora");
             else if (m("(?:dime )?(?:que dia es(?: hoy)?|que fecha es(?: hoy)?|a que (?:dia|fecha) estamos|la fecha(?: de hoy)?|fecha de hoy|a como estamos(?: hoy)?)", l) != null) p = paso("info", "que", "fecha");
             else if (m(NO_ORDEN + "(?:cuanto|cuanta|que|que tanto|como esta|como va|estado de|dime)(?: .*)? (?:almacenamiento|espacio|memoria)(?: .*)?", l) != null) p = paso("info", "que", "almacenamiento");
             else if (m("(?:dime )?(?:en cuanto|a cuanto|como|cual es|que nivel tiene|en que nivel)(?: esta| es)?(?: el)?(?: nivel (?:de|del))? volumen(?: .*)?", l) != null) p = paso("info", "que", "volumen");
@@ -444,9 +450,9 @@ final class Ordenes {
             else if ((x = m("(enciende|prende|activa|conecta|apaga|quita|desactiva|desconecta)(?:me)?(?: el| la| los)? (wifi|wi fi|wi-fi|bluetooth|blutu|bluetu)", l)) != null) p = paso("ajuste", "cual", x.group(2).startsWith("w") ? "wifi" : "bluetooth", "estado", x.group(1).matches("apaga|quita|desactiva|desconecta") ? "apagar" : "encender");
             else if ((bv = alarmaDicha(l)) != null) p = bv;
             else if ((bv = aviso(l)) != null) p = bv;
-            else if (m("(?:toma|haz|saca) (?:una? )?(?:captura|pantallazo|screenshot)(?: de (?:la )?pantalla)?", l) != null) p = paso("captura");
-            else if (m("(?:pausa|pausar|para|deten)(?: (?:la )?(?:musica|cancion))?|(?:apaga|quita|calla) (?:la )?(?:musica|cancion)", l) != null) p = paso("media", "tecla", "pausa");
-            else if (m("(?:siguiente|(?:pon |pasa a )?(?:la )?siguiente(?: cancion)?|pasa (?:la|de) cancion|cambia (?:la|de) cancion)", l) != null) p = paso("media", "tecla", "siguiente");
+            else if (m("(?:toma|haz|saca)(?:le|me)? (?:una? )?(?:captura|pantallazo|screenshot)(?: (?:de|a) (?:la |mi )?pantalla| (?:de|a) (?:esto|eso))?", l) != null) p = paso("captura");
+            else if (m("(?:pausa|pausar|para|deten)(?: (?:la |esa |esta )?(?:musica|cancion))?|(?:apaga|quita|calla) (?:la )?(?:musica|cancion)", l) != null) p = paso("media", "tecla", "pausa");
+            else if (m("(?:siguiente|(?:pon |pasa a |pasa )?(?:la )?(?:siguiente|otra|proxima|que sigue)(?: cancion)?|pasa (?:la|de|esa) cancion|cambia (?:la|de|esa) cancion|otra cancion)", l) != null) p = paso("media", "tecla", "siguiente");
             else if (m("(?:anterior|(?:pon )?(?:la )?(?:cancion )?anterior|(?:devuelve|devuelvete|devuelveme|regresa|regresame|retrocede|vuelve)(?: a)?(?: la| esa| una)? cancion(?: anterior| de antes)?|la (?:cancion )?de antes)", l) != null) p = paso("media", "tecla", "anterior");
             else if (m("(?:reproduce|reanuda|continua)(?: (?:la )?musica)?", l) != null) p = paso("media", "tecla", "play");
             // Poner un video: «pon videos de gatos en TikTok», «pon el tráiler de Dune en YouTube»
@@ -457,7 +463,7 @@ final class Ordenes {
             // La pantalla, como pregunta la gente: «¿qué estoy viendo?», «¿qué dice ahí?», «tradúceme esto», «¿quién me escribió?»
             else if (!l.contains("pantalla") && (x = m("(?:traduce|traduceme|traducir|traducime) (?:esto|eso|aqui|ahi|lo que dice(?: aqui| ahi)?|lo de (?:aqui|ahi))(?: (?:al|a|en) (.+))?", l)) != null) p = paso("pantalla", "modo", "traducir", "idioma", x.group(1) == null ? null : orig(o, x, 1));
             else if ((x = m("(?:dime )?que dice(?: aqui| ahi| esto| eso)? en (espanol|ingles|frances|portugues|aleman|italiano|chino|japones)", l)) != null) p = paso("pantalla", "modo", "traducir", "idioma", x.group(1).equals("espanol") ? null : x.group(1));
-            else if (m("(?:lee|leeme|leer|leelo|leeme lo)(?: (?:esto|eso|aqui|ahi|lo que dice(?: aqui| ahi)?|lo de (?:aqui|ahi)|lo que (?:hay|sale)(?: aqui| ahi)?))|(?:dime )?que dice (?:aqui|ahi|esto|eso)|leelo|leemelo", l) != null) p = paso("pantalla", "modo", "leer");
+            else if (m("(?:lee|leeme|leer|leelo|leeme lo)(?: (?:esto|eso|aqui|ahi|lo que dice(?: aqui| ahi)?|lo de (?:aqui|ahi)|lo que (?:hay|sale)(?: aqui| ahi)?))|(?:dime )?que dice (?:aqui|ahi|esto|eso)(?: en (?:la|mi|esta) pantalla)?|(?:lee|leeme) (?:esto|eso) que (?:salio|aparecio|dice|llego)|leelo|leemelo", l) != null) p = paso("pantalla", "modo", "leer");
             else if (m("que (?:puedo|se puede|podria) (?:tocar|hacer|oprimir|presionar|pulsar)(?: aqui| ahi| en (?:esta|la|mi) pantalla)?|que (?:botones|opciones) (?:hay|tengo|aparecen|salen)(?: aqui| ahi| en (?:esta|la|mi) pantalla)?", l) != null) p = paso("pantalla", "modo", "botones");
             else if (m("quien (?:me )?(?:escribio|esta escribiendo|mando (?:esto|eso|el mensaje|ese mensaje)|me llamo)|de quien es (?:este|ese|el|esta|esa|la) (?:mensaje|chat|correo|numero|llamada|notificacion)"
                 + "|que (?:es|significa|quiere decir) (?:esto|eso) (?:de|del|que) .+|que (?:me )?(?:dice|quiere decir|significa|es) (?:el|la|este|esta|ese|esa) (?:mensaje|notificacion|aviso|letrero|boton|correo|texto|titulo|error|ventana)(?: .*)?", l) != null) p = paso("pantalla", "modo", "pregunta", "pregunta", limpio(o));
