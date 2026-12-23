@@ -82,6 +82,37 @@ const M = (n, s) => mongoose.models[n] || mongoose.model(n, new mongoose.Schema(
         console.log('  ✓ SHIELD_ADMIN_PIN=off desactiva la llave maestra');
         flags({});
         assert.equal(await me(tokTeso), 200, 'quitar las banderas no rompe sesiones normales');
+
+        // Segundo paso desde el panel: voluntario, sin variables, con códigos de respaldo
+        await Usuario.create({ usuario: 'revi', email: 'revi@ejemplo.test', password: pass, adminRol: 'revisor', adminPermisos: ['revision'], adminPermisosV: 2 });
+        const entra = extra => login({ email: 'revi', password: 'clave-de-prueba', ...extra });
+        const tokRevi = (await entra()).d.adminToken; assert.ok(tokRevi, 'sin segundo paso entra igual que antes');
+        const mio = async (ruta = '', body, t = tokRevi) => { const x = await fetch(base + '/admin/auth/2fa' + ruta, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'x-admin-token': t }, body: body && JSON.stringify(body) }); return { s: x.status, d: await x.json() }; };
+        assert.equal((await mio('', null, 'x'.repeat(30))).s, 401, 'pide sesión del panel');
+        assert.equal((await mio('', null, tokPin)).s, 400, 'la llave maestra no tiene cuenta que proteger');
+        assert.equal((await mio()).d.activo, false);
+        assert.equal((await mio('/iniciar', {})).s, 400); assert.equal((await mio('/iniciar', { password: 'otra' })).s, 400, 'una sesión abierta no basta: pide la contraseña');
+        r = await mio('/iniciar', { password: 'clave-de-prueba' });
+        assert.equal(r.s, 200); assert.equal(r.d.respaldo.length, 10); assert.ok(r.d.enlace.includes(r.d.clave));
+        const ini = r.d;
+        assert.equal((await entra()).s, 200, 'empezar sin terminar no deja a nadie fuera');
+        assert.equal((await mio('/confirmar', { token2fa: '000' })).s, 400); assert.equal((await mio()).d.activo, false);
+        assert.equal((await mio('/confirmar', { token2fa: tfa.generarTOTP(ini.clave, -1) })).s, 200);
+        r = await mio(); assert.equal(r.d.activo, true); assert.equal(r.d.backupCodesDisponibles, 10);
+        assert.equal((await mio('/iniciar', { password: 'clave-de-prueba' })).s, 400, 'encendido, no se reemplaza sin un código');
+        r = await entra(); assert.equal(r.s, 401); assert.equal(r.d.require2FA, true);
+        assert.equal((await entra({ token2fa: tfa.generarTOTP(ini.clave) })).s, 200, 'entra con el código de la app');
+        assert.equal((await entra({ token2fa: ini.respaldo[0] })).s, 200, 'entra con un código de respaldo');
+        assert.equal((await entra({ token2fa: ini.respaldo[0] })).s, 401, 'que sirve una sola vez');
+        r = await mio('/respaldo', { token2fa: ini.respaldo[1] }); assert.equal(r.s, 200);
+        const nuevos = r.d.respaldo; assert.equal(nuevos.length, 10);
+        assert.equal((await entra({ token2fa: ini.respaldo[2] })).s, 401, 'los códigos anteriores dejan de valer');
+        assert.equal((await mio('/apagar', { token2fa: 'nada' })).s, 400); assert.equal((await mio()).d.activo, true);
+        assert.equal((await mio('/apagar', { token2fa: nuevos[0] })).s, 200);
+        assert.equal((await entra()).s, 200, 'apagado, vuelve a entrar solo con la contraseña');
+        const bitacora = JSON.stringify(await mongoose.connection.collection('adminlogs').find({ admin: 'revi' }).toArray());
+        for (const secreto of ['clave-de-prueba', ini.clave, ...ini.respaldo, ...nuevos]) assert.ok(!bitacora.includes(secreto), 'nada secreto en la bitácora');
+        console.log('  ✓ segundo paso desde el panel: voluntario, con contraseña para encenderlo, código para apagarlo y respaldo de un solo uso');
         console.log('shieldAdmin: pruebas OK');
     } finally {
         srv.close(); await mongoose.disconnect(); await mongo.stop();
