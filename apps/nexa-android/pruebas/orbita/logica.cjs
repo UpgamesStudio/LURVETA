@@ -4,7 +4,7 @@
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-for (const f of ['nucleo.js', 'orden.js']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../../www/orbita', f), 'utf8'), { filename: f });
+for (const f of ['nucleo.js', 'orden.js', 'recordatorios.js']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../../www/orbita', f), 'utf8'), { filename: f });
 const O = globalThis.Orbita, casi = (a, b, m) => assert.ok(Math.abs(a - b) < .6, `${m || ''} ${a} ≠ ${b}`);
 let bien = 0, mal = 0; const pruebas = []; const prueba = (n, f) => pruebas.push([n, f]);
 
@@ -75,6 +75,35 @@ prueba('si la voz falla o nunca avisa, no sale nada sola', async () => {
   for (const hablar of [() => Promise.resolve(false), () => Promise.reject(new Error('sin voz')), () => new Promise(() => {})]) { const b = banco({ hablar }); b.s.lee(); await b.pasa(120000); assert.strictEqual(b.s.fase, 'muda'); assert.strictEqual(b.enviados().length, 0); b.s.yaMismo(); assert.strictEqual(b.enviados().length, 1); }
 });
 prueba('«Enviar ya» sale una sola vez', async () => { const b = banco(); b.s.lee(); await b.pasa(500); b.s.yaMismo(); b.s.yaMismo(); b.s.oye('envíalo'); await b.pasa(60000); assert.strictEqual(b.enviados().length, 1); });
+
+// Recordatorios y citas
+const { recordatorio: R } = O, p = x => ({ p: x });
+prueba('el punto del reloj cae en su hora y el dedo lo devuelve', () => {
+  assert.strictEqual(R.angulo(12), -90); assert.strictEqual(R.angulo(15), 0); assert.strictEqual(R.angulo(3, 30), 15); assert.strictEqual(R.angulo(0), -90);
+  for (let m = 0; m < 720; m += 5) assert.strictEqual(R.deAngulo(R.angulo(Math.floor(m / 60), m % 60)), m);
+  assert.strictEqual(R.deAngulo(-90.4), 0); assert.strictEqual(R.deAngulo(178), 535);
+});
+prueba('las horas se escriben y se dicen bien', () => {
+  assert.strictEqual(R.corta(15), '3:00 p. m.'); assert.strictEqual(R.corta(0, 5), '12:05 a. m.'); assert.strictEqual(R.corta(12), '12:00 p. m.');
+  assert.strictEqual(R.dicha(15), 'las 3 de la tarde'); assert.strictEqual(R.dicha(13, 5), 'la 1 y 5 de la tarde'); assert.strictEqual(R.dicha(12), 'las 12 del mediodía'); assert.strictEqual(R.dicha(20, 0), 'las 8 de la noche'); assert.strictEqual(R.dicha(3), 'las 3 de la madrugada');
+  assert.strictEqual(R.rato(40), '40 min'); assert.strictEqual(R.rato(60, true), '1 hora'); assert.strictEqual(R.rato(95), '1 h 35 min'); assert.strictEqual(R.rato(1), '1 min'); assert.strictEqual(R.rato(4320), '3 días');
+});
+prueba('separa un recordatorio en día, hora y qué', () => {
+  assert.deepStrictEqual(O.orden.partes('nexa, mañana a las 3 tengo que entregar una tarea, recuérdamelo'), [[p('Mañana'), 'a las', p('3')], ['tengo que'], [p('entregar una tarea')], ['recuérdamelo']]);
+  assert.deepStrictEqual(R.partes('recuérdame llamar a Juan el viernes a las 10 y media de la mañana'), [['Recuérdame'], [p('llamar a Juan')], [p('El viernes'), 'a las', p('10 y media de la mañana')]]);
+  assert.deepStrictEqual(R.partes('Avísame mañana a las 6:30 p. m. que saque la ropa')[1], [p('Mañana'), 'a las', p('6:30 p. m.')]);
+  assert.deepStrictEqual(R.partes('recuérdame'), [['Recuérdame']]);
+  assert.strictEqual(R.partes('busca relojes de mañana'), null); assert.deepStrictEqual(O.orden.partes('dile a Tomás que mañana llego tarde')[1], [p('Tomás')]);
+  assert.deepStrictEqual(O.orden.partes('dile a Tomás que tengo que salir mañana a las 3')[1], [p('Tomás')], 'un mensaje que habla de horas no es un recordatorio');
+});
+prueba('lo que Nexa dice de un recordatorio suena natural', () => {
+  const t = { dia: 'Mañana', hora: 15, minuto: 0, texto: 'Entregar una tarea' }, d = R.di;
+  assert.strictEqual(d.guardado(t), 'Listo. Mañana a las 3 de la tarde te recuerdo entregar una tarea.');
+  assert.strictEqual(d.guardado({ dia: 'El viernes', hora: 10, minuto: 30, texto: 'Odontología', cita: true, antes: 60 }), 'Anoté odontología el viernes a las 10 y 30 de la mañana. Te aviso una hora antes y otra vez a la hora.');
+  assert.strictEqual(d.suena({ ...t, nombre: 'Jhonatan' }), 'Jhonatan, son las 3. Tienes que entregar una tarea. Di listo, o en 10 minutos.'); assert.match(d.suena({ ...t, hora: 13 }), /^Es la 1\. /); assert.match(d.suena({ ...t, hora: 13, nombre: 'Ana' }), /^Ana, es la 1\. /);
+  assert.strictEqual(d.falta({ dia: 'Mañana' }), '¿A qué hora te aviso mañana?'); assert.strictEqual(d.lista({ dias: [] }), 'No tienes nada pendiente.');
+  assert.strictEqual(d.lista({ dias: [{ dia: 'Hoy', items: [{ texto: 'Llamar al taller', hora: 18 }] }, { dia: 'Mañana', items: [t] }] }), 'Tienes 2. Hoy a las 6 de la tarde, llamar al taller. Mañana a las 3 de la tarde, entregar una tarea.');
+});
 
 (async () => {
   console.log('Órbita · geometría y reglas');

@@ -35,6 +35,8 @@
   function partes(oido) {
     const t = String(oido || '').replace(/^\s*(?:oye\s+)?nexa[,\s]+/i, '').replace(/\s+/g, ' ').trim();
     if (!t) return [];
+    const aviso = O.recordatorio && O.recordatorio.partes(t);
+    if (aviso) return aviso;
     const mayus = x => x.charAt(0).toUpperCase() + x.slice(1), pieza = x => ({ p: mayus(x.trim()) });
     let m = /^((?:escr[ií]be(?:le)?|m[aá]nda(?:le)?(?: un mensaje)?|env[ií]a(?:le)?(?: un mensaje)?|dile)\s+a)(?:\s+(.+))?$/i.exec(t);
     if (m) {

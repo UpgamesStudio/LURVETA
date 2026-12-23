@@ -119,11 +119,11 @@ span.ob-t { display: block; }
 
 /* ── Conversación, avisos y resultados ───────────────────────────────────── */
 .ob-linea { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ob-pantalla[data-pantalla='conversacion'] { isolation: isolate; }
-.ob-pantalla[data-pantalla='conversacion'] > .ob-linea { position: sticky; top: 0; flex: none; height: 0; z-index: 1; }
-.ob-pantalla[data-pantalla='conversacion'] > .ob-cab { position: sticky; top: max(calc(48px * var(--k)), calc(var(--ar) + 12px)); z-index: 3; }
+.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista']) { isolation: isolate; }
+.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista']) > .ob-linea { position: sticky; top: 0; flex: none; height: 1px; margin-bottom: -1px; z-index: 1; }   /* con alto 0 el navegador no pinta nada del svg */
+.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista']) > .ob-cab { position: sticky; top: max(calc(48px * var(--k)), calc(var(--ar) + 12px)); z-index: 3; }
 .ob-pantalla[data-pantalla='conversacion'] > .ob-cuerpo { padding-left: 66px; }
-.ob-pantalla[data-pantalla='conversacion'] > .ob-pie { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(9,9,11,0), var(--fondo) 16px); }
+.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista']) > .ob-pie { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(9,9,11,0), var(--fondo) 16px); }
 .ob-fila { display: flex; align-items: center; gap: 16px; min-height: 71px; border-bottom: 1px solid var(--carril); }
 .ob-fila .ob-ico { margin-bottom: 16px; }
 .ob-fila:last-child { border-bottom: 0; }
@@ -183,5 +183,26 @@ span.ob-t { display: block; }
 .ob-va { display: flex; align-items: center; justify-content: space-between; min-height: 46px; } .ob-va .ob-ico { color: var(--gris); }
 .ob-salir .ob-t { color: #FF8B73; }
 .ob-puedo { display: flex; align-items: center; gap: 16px; }
+
+/* ── Recordatorios y citas ───────────────────────────────────────────────── */
+.ob-frase-c { font-size: 22px; gap: 9px; } .ob-frase-c .ob-renglon { min-height: 39px; } .ob-frase-c .ob-pieza { min-height: 39px; padding: 0 14px; border-radius: 19.5px; }
+.ob-rec-f { gap: 8px 11px; margin-right: -14px; }
+.ob-pantalla:is([data-pantalla='rec-guardado'], [data-pantalla='rec-falta'], [data-pantalla='rec-paso']) .ob-dentro { padding-top: 7px; }
+.ob-rec-op { justify-content: space-between; padding: 8px 24px; }
+.ob-rec-num { fill: var(--gris); font-size: 20px; font-weight: 500; }
+.ob-rec-giro { touch-action: none; user-select: none; -webkit-user-select: none; }
+.ob-rec-giro .ob-dentro { pointer-events: none; }
+.ob-rec-rango { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); margin: 0; border-radius: 50%; appearance: none; -webkit-appearance: none; pointer-events: none; }
+.ob-rec-rango::-webkit-slider-thumb { -webkit-appearance: none; opacity: 0; }
+.ob-escena .ob-rec-rango:focus-visible { outline: 3px solid #7DE0C3; }
+.ob-rec-lados { align-self: center; display: grid; grid-template-columns: 1fr 1fr; gap: 0; width: 266px; padding: 4px; border-radius: 29px; background: var(--tarjeta); }
+.ob-rec-lados button { min-height: 50px; border-radius: 25px; font-size: 19px; font-weight: 500; text-align: center; transition: background-color .2s ease, color .2s ease; }
+.ob-rec-lados [aria-checked='true'] { background: var(--crema); color: var(--fondo); }
+.ob-rec-que { line-height: var(--lh); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; max-width: calc(218px * var(--k)); text-wrap: balance; }
+.ob-pantalla[data-pantalla='rec-lista']:not(.ob-rec-vacia) > .ob-cuerpo { padding-left: 76px; }
+.ob-rec-fila { display: flex; align-items: center; margin-right: -14px; }
+.ob-rec-it { flex: 1; min-width: 0; min-height: 60px; } .ob-rec-it .ob-t + .ob-t { margin-top: 1px; }
+.ob-rec-x { color: #7A756E; }
+.ob-rec-ayuda { margin-left: -52px; }
 
 @media (prefers-reduced-motion: reduce) { .ob-escena *, .ob-escena *::after { animation: none !important; transition: none !important; } }

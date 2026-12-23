@@ -13,6 +13,7 @@ El diseño aprobado, en archivos propios (`www/orbita/`). Todavía **no está co
 | `senales.js` | sonido y vibración de cada estado |
 | `escena.js` | cambio de pantalla, con el aro que viaja |
 | `pantallas.js` | las 25 pantallas: reciben datos y acciones, no llaman al servidor ni al teléfono |
+| `recordatorios.js` | recordatorios y citas: el aro de reloj, sus pantallas y lo que Nexa dice. Datos: [RECORDATORIOS.md](RECORDATORIOS.md) |
 
 ## Reglas de «antes de enviar»
 

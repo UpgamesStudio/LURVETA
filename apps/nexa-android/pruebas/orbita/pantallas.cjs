@@ -43,7 +43,7 @@ function servir() {
     return mal;
   };
   /** Lo del cuerpo no debe quedar debajo del pie sin poder bajar a verlo, ni dos bloques montados. */
-  const montados = () => { const l = [...document.querySelectorAll(document.querySelector('[data-pantalla=conversacion]') ? '.ob-cuerpo > *' : '.ob-cuerpo > *, .ob-pie > *')].map(e => ({ e, r: e.getBoundingClientRect() })).filter(x => x.r.height > 2), mal = []; for (let i = 1; i < l.length; i++) if (l[i].r.top < l[i - 1].r.bottom - 6) mal.push(`${l[i - 1].e.className} / ${l[i].e.className}: ${Math.round(l[i - 1].r.bottom - l[i].r.top)} px`); return mal; };
+  const montados = () => { const l = [...document.querySelectorAll(document.querySelector('[data-pantalla=conversacion], [data-pantalla=rec-lista]') ? '.ob-cuerpo > *' : '.ob-cuerpo > *, .ob-pie > *')].map(e => ({ e, r: e.getBoundingClientRect() })).filter(x => x.r.height > 2), mal = []; for (let i = 1; i < l.length; i++) if (l[i].r.top < l[i - 1].r.bottom - 6) mal.push(`${l[i - 1].e.className} / ${l[i].e.className}: ${Math.round(l[i - 1].r.bottom - l[i].r.top)} px`); return mal; };
 
   const uno = await abre('inicio'), lista = await uno.pag.evaluate(() => window.muestra.lista); await uno.cierra();
   // En cuatro filas a la vez: son páginas sueltas y así la prueba dura la cuarta parte
@@ -84,13 +84,29 @@ function servir() {
     await pag.getByRole('button', { name: /^Camila Rojas/ }).click(); await pag.waitForTimeout(3500); c.prueba('tocar una pieza la para y no envía', JSON.stringify(await pag.evaluate(() => window.hechos)) === '["cambiar 0"]', JSON.stringify(await pag.evaluate(() => window.hechos)));
     await pag.getByRole('button', { name: 'Enviar ya' }).click(); c.prueba('«Enviar ya» envía', (await pag.evaluate(() => window.hechos)).includes('enviar')); await cierra(); }
 
+  // La línea y los aros de la izquierda: con el svg a alto 0 no se pintaban y nada más lo notaba
+  for (const p of ['conversacion', 'rec-lista']) { const { pag, cierra } = await abre(p); const png = await pag.screenshot({ clip: { x: 0, y: 100, width: 62, height: 560 } }); const claros = await pag.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const k = document.createElement('canvas'); k.width = i.width; k.height = i.height; const x = k.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, k.width, k.height).data; let n = 0; for (let j = 0; j < d.length; j += 4) if (d[j] > 200) n++; return n; }, png.toString('base64')); c.prueba(`${p}: se ven los aros de la línea`, claros > 150, String(claros)); await cierra(); }
+
+  // Cambiar la hora de un recordatorio: dedo, teclado y lector de pantalla
+  { const { pag, cierra } = await abre('inicio', { extra: '' });
+    await pag.evaluate(() => { const p = window.Orbita.pantallas.recHora({ hora: 15, minuto: 0, texto: 'Entregar una tarea', dia: 'Mañana' }, { guardar: (h, m) => { window.hora = [h, m]; } }); window.ph = p; return window.muestra.escena.ir(p); });
+    const r = pag.getByRole('slider', { name: 'Hora' }), dice = () => r.getAttribute('aria-valuetext'), a = await pag.locator('[data-pantalla="rec-hora"] .ob-aro').boundingBox(), cx = a.x + a.width / 2, cy = a.y + a.height / 2, R = a.width / 2;
+    const en = g => [cx + R * Math.cos(g * Math.PI / 180), cy + R * Math.sin(g * Math.PI / 180)];
+    c.prueba('el lector de pantalla oye la hora', await dice() === 'las 3 de la tarde', await dice());
+    await pag.mouse.move(...en(0)); await pag.mouse.down(); await pag.mouse.move(...en(15), { steps: 6 }); await pag.mouse.up(); c.prueba('arrastrar el punto cambia la hora', await dice() === 'las 3 y 30 de la tarde', await dice());
+    await r.focus(); await pag.keyboard.press('ArrowRight'); c.prueba('las flechas la mueven de 5 en 5 minutos', await dice() === 'las 3 y 35 de la tarde', await dice());
+    await pag.mouse.click(cx, cy); c.prueba('tocar el centro no cambia nada', await dice() === 'las 3 y 35 de la tarde', await dice());
+    await pag.getByRole('radio', { name: 'De la mañana' }).click(); c.prueba('se puede pasar a la mañana', await dice() === 'las 3 y 35 de la madrugada', await dice());
+    await pag.mouse.move(...en(-60)); await pag.mouse.down(); await pag.mouse.move(...en(-120), { steps: 12 }); await pag.mouse.up(); c.prueba('pasar por las 12 cambia de mitad del día', await dice() === 'las 11 de la noche', await dice());
+    await pag.getByRole('button', { name: 'Guardar' }).click(); c.prueba('guarda en 24 horas', JSON.stringify(await pag.evaluate(() => window.hora)) === '[23,0]', JSON.stringify(await pag.evaluate(() => window.hora))); await cierra(); }
+
   // Los cambios de pantalla no se quedan a medias
   { const { pag, cierra } = await abre('inicio', { extra: '' });
     await pag.evaluate(async () => { const { abre } = window.muestra; abre('escuchando'); await new Promise(k => setTimeout(k, 200)); abre('enviar'); await new Promise(k => setTimeout(k, 100)); await abre('orden'); });
     await pag.waitForTimeout(200); const e = await pag.evaluate(() => ({ n: document.querySelectorAll('.ob-pantalla').length, p: document.querySelector('.ob-pantalla').dataset.pantalla, v: document.querySelectorAll('.ob-vuelo').length, o: document.querySelector('.ob-pantalla').style.opacity, f: document.activeElement.textContent }));
     c.prueba('tres cambios seguidos dejan una sola pantalla, entera y con el foco en su título', e.n === 1 && e.p === 'orden' && !e.v && !e.o && e.f === 'Usando tu teléfono', JSON.stringify(e)); await cierra(); }
 
-  if (CAPTURAS) { const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, recordVideo: { dir: CAPTURAS, size: { width: 390, height: 844 } } }), pag = await ctx.newPage(); pag.on('pageerror', e => fallos.push('recorrido: ' + e.message)); await pag.goto(`${srv.url}?p=recorrido`); for (let i = 0; i < 80 && !(await pag.evaluate(() => window.muestra && window.muestra.fin)); i++) await pag.waitForTimeout(500); const v = pag.video(); await ctx.close(); fs.renameSync(await v.path(), path.join(CAPTURAS, 'recorrido.webm')); }
+  if (CAPTURAS) for (const nombre of ['recorrido', 'recordatorio']) { const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, recordVideo: { dir: CAPTURAS, size: { width: 390, height: 844 } } }), pag = await ctx.newPage(); pag.on('pageerror', e => fallos.push(nombre + ': ' + e.message)); await pag.goto(`${srv.url}?p=${nombre}`); for (let i = 0; i < 80 && !(await pag.evaluate(() => window.muestra && window.muestra.fin)); i++) await pag.waitForTimeout(500); const v = pag.video(); await ctx.close(); fs.renameSync(await v.path(), path.join(CAPTURAS, nombre + '.webm')); }
   c.prueba('sin errores en la página', !fallos.length, fallos.slice(0, 5).join(' | '));
   await nav.close(); srv.cerrar(); process.exit(c.fin() ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

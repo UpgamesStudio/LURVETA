@@ -65,6 +65,8 @@
     return n;
   }
 
+  O.maqueta = { T, N, letra, columna, boton, dos, centrado, junto, linea, cabecera, pantalla };   // para recordatorios.js
+
   // ── Inicio ────────────────────────────────────────────────────────────────────────────────────
   P.ACCIONES = [
     { id: 'llamar', txt: 'Llamar', nota: 'a cualquier contacto', ico: 'tel' },
@@ -128,15 +130,15 @@
 
   // ── Escuchar ──────────────────────────────────────────────────────────────────────────────────
   /** oye(texto) cambia lo que se ve; con más de 14 palabras conviene pasar a `largo`. */
-  P.escuchando = function ({ renglones = [], nivel = .7 }, ac = {}) {
+  P.escuchando = function ({ renglones = [], nivel = .7, promesa = 'te lo repito' }, ac = {}) {
     const quieto = O.quieto(), aro = O.aroQueOye({ r: 156, w: 16, h: 9, pr: 13, pd: 3, voz: nivel }), caja = h('div', { class: 'ob-oido', role: 'status' });
     let vistas = 0;
     /** Se repinta con cada palabra que llega: solo las piezas nuevas aparecen con fundido. */
-    const pon = r => { const f = O.frase(r, 'ob-frase-oida'); f.piezas.forEach((p, i) => p.classList.toggle('ob-nueva', i >= vistas)); vistas = f.piezas.length; caja.replaceChildren(f.nodo); };
+    const pon = r => { const f = O.frase(r, 'ob-frase-oida' + (r.some(x => x.length > 2) ? ' ob-frase-c' : '')); f.piezas.forEach((p, i) => p.classList.toggle('ob-nueva', i >= vistas)); vistas = f.piezas.length; caja.replaceChildren(f.nodo); };
     pon(renglones);
     const pies = quieto
       ? [N(576, 38, barras(6)), T(646, 20, 'Te oigo bien', { p: 500, centro: true }), T(676, 17, 'El aro no gira ni ondea', { c: 'gris', centro: true })]
-      : [T(652, 18, 'Cuando te calles, te lo repito', { c: 'gris', centro: true })];
+      : [T(652, 18, `Cuando te calles, ${promesa}`, { c: 'gris', centro: true })];
     return {
       nodo: pantalla('escuchando', { cab: cabecera('Te escucho', ac), cuerpo: [centrado(384, 156, aro, caja), ...pies], pie: [boton(740, 68, 'Cancelar', ac.cancelar)] }), aro,
       oye: txt => pon(O.orden.partes(txt)), renglones: pon, nivel: v => { if (aro.nivel) aro.nivel(v); const b = pies[0].el; if (quieto) b.pon(Math.round(v * 9)); }

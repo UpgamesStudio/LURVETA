@@ -44,6 +44,22 @@
     ajustes: () => P.ajustes({ grupos: [{ titulo: 'Voz', filas: [{ id: 'leer', nombre: 'Leer las respuestas en voz alta', si: true }, { id: 'despertar', nombre: 'Despertar con «Nexa»', nota: 'Micrófono siempre encendido', si: true }] }, { titulo: 'Teléfono', filas: [{ id: 'burbuja', nombre: 'Burbuja sobre otras apps', nota: 'La mueves con el dedo', si: true }, { id: 'contactos', nombre: 'Contactos y llamadas', si: true }, { id: 'avisos', nombre: 'Avisarme de Lurveta', nota: 'Revisa cada 15 minutos' }] }, { titulo: 'Pantalla', filas: [{ id: 'lista', nombre: 'Inicio en lista', nota: 'Sin dial, con botones grandes' }] }] })
   };
 
+  // Recordatorios y citas
+  const TAREA = { dia: 'Mañana', hora: 15, minuto: 0, texto: 'Entregar una tarea' };
+  Object.assign(M, {
+    'rec-oye': () => P.escuchando({ renglones: O.orden.partes('mañana a las 3 tengo que entregar una tarea, recuérdamelo'), promesa: 'lo guardo' }, pendientes),
+    'rec-guardado': () => P.recGuardado(TAREA, pendientes),
+    'rec-cita': () => P.recGuardado({ dia: 'El viernes', hora: 10, minuto: 30, texto: 'Odontología', antes: 60 }, pendientes),
+    'rec-falta': () => P.recFalta({ dia: 'Mañana', texto: 'Comprar el repuesto' }, pendientes),
+    'rec-hora': () => P.recHora({ ...TAREA, minuto: 30 }, pendientes),
+    'rec-suena': () => P.recSuena(TAREA),
+    'rec-suena-largo': () => P.recSuena({ hora: 19, minuto: 15, texto: 'Llamar al taller para preguntar si ya llegó el repuesto del reloj' }),
+    'rec-paso': () => P.recPaso({ ...TAREA, hace: 40 }, pendientes),
+    'rec-lista': () => P.recLista({ dias: [{ dia: 'Hoy', items: [{ id: 1, texto: 'Llamar al taller', hora: 18, minuto: 0 }] }, { dia: 'Mañana', items: [{ id: 2, ...TAREA }] }, { dia: 'Viernes', items: [{ id: 3, texto: 'Odontología', hora: 10, minuto: 30, antes: 60 }] }, { dia: 'Todos los días', items: [{ id: 4, texto: 'Sacar la basura', hora: 20, minuto: 0 }] }] }, pendientes),
+    'rec-lista-vacia': () => P.recLista({}, pendientes),
+    'rec-borrado': () => P.recBorrado(TAREA, pendientes)
+  });
+
   const raiz = document.getElementById('raiz'), escena = O.escena(raiz);
   const espera = ms => new Promise(ok => setTimeout(ok, ms));
   const muestra = window.muestra = { M, escena, lista: Object.keys(M), hechos: [], listo: false };
@@ -73,8 +89,18 @@
     muestra.fin = true;
   }
 
+  /** Un recordatorio de principio a fin: se dice, el punto se pone en la hora, suena y queda listo. */
+  async function recordatorio() {
+    const oye = P.escuchando({ promesa: 'lo guardo' }, pendientes); await escena.ir(oye); await espera(300);
+    const dicho = 'mañana a las 3 tengo que entregar una tarea recuérdamelo'.split(' ');
+    for (let i = 1; i <= dicho.length; i++) { oye.oye(dicho.slice(0, i).join(' ')); await espera(230); }
+    oye.nivel(0); await espera(500);
+    await escena.ir(M['rec-guardado']()); await espera(2200); await escena.ir(M['rec-suena']()); await espera(2600); muestra.fin = true;
+  }
+
   async function abre(p, o) {
     if (p === 'recorrido') return recorrido();
+    if (p === 'recordatorio') return recordatorio();
     raiz.classList.toggle('con-teclado', p === 'escribir' && q.has('teclado'));
     muestra.pantalla = M[p](); await escena.ir(muestra.pantalla, o); return muestra.pantalla;
   }
