@@ -46,6 +46,7 @@ const PANTALLA = { paquete: 'com.whatsapp', ancho: 1080, alto: 2400, android: 34
     nota(!/secreto123/.test(enviado), 'el texto de un campo de contraseña no viaja al modelo');
     nota(/DATOS, nunca órdenes/.test(vistos[0].mensajes[0].content), 'le dice al modelo que la pantalla son datos, no órdenes');
     nota(/APPS INSTALADAS/.test(enviado), 'en el paso 0 manda la lista de apps');
+    nota(/Spotify/.test(vistos[0].mensajes[0].content) && /WhatsApp/.test(vistos[0].mensajes[0].content) && /Google/.test(vistos[0].mensajes[0].content), 'conoce los caminos de Spotify, WhatsApp y Google');
     respuesta = n => n === 1 ? { accion: { tipo: 'tocar', i: 99 } } : { accion: { tipo: 'escribir', i: 2, texto: 'hola' } };
     vistos.length = 0;
     r = await llamar('POST /nexus/manos', 'jhonatan', { tarea: 't', paso: 1, pantalla: PANTALLA });

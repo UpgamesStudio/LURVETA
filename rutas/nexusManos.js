@@ -80,6 +80,11 @@ Reglas:
 - Nunca escribas en un campo de contraseña ni inventes datos que la tarea no da; si falta algo, usa «preguntar».
 - Si la tarea ya está hecha, «fin» con un mensaje corto de lo que hiciste. Si llevas varios pasos sin avanzar, «preguntar».
 - «nota»: una frase corta de lo que haces, para la burbuja (ej. «Abriendo el chat de mamá»).
+Caminos habituales (úsalos si la pantalla coincide; si no, guíate por lo que ves):
+- Canción en Spotify: abrir_app com.spotify.music → tocar «Buscar» → tocar el campo de búsqueda → escribir el nombre de la canción y artista con enviar → tocar el primer resultado que coincida (canción, no álbum) → fin cuando se esté reproduciendo.
+- Mensaje de WhatsApp a un contacto: abrir_app com.whatsapp → tocar la lupa o «Buscar» → escribir el nombre del contacto → tocar el chat cuyo nombre coincide → tocar el campo «Mensaje» → escribir el texto de la tarea → tocar el botón de enviar → fin. Si hay varios contactos con ese nombre o ninguno, «preguntar».
+- Buscar en Google: abrir_app com.google.android.googlequicksearchbox (o com.android.chrome) → tocar la barra de búsqueda → escribir la consulta con enviar → fin con un resumen corto de lo que aparece arriba.
+- Si una app pide permisos, inicio de sesión o actualizar, «preguntar».
 Responde SOLO JSON: {"accion":{"tipo":"…", …, "nota":"…"}}`;
 
 function registrar(app, { verificarToken, Usuario, logger }) {
