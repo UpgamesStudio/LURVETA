@@ -1,0 +1,271 @@
+# TEMPORAL (no se fusiona): solo el tramo del bloqueo y el apagado de la prueba del emulador, en un Android nuevo.
+# Sale del mismo guion que prueba-nexa-android.yml; el resultado queda en el registro del trabajo.
+name: Nexa Android (prueba temporal, tramo del bloqueo)
+on:
+  push:
+    branches: [claude/nexa-android-prueba-bloqueo]
+permissions:
+  contents: read
+concurrency:
+  group: prueba-nexa-android-bloqueo
+  cancel-in-progress: true
+jobs:
+  bloqueo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Carpeta de salida
+        run: mkdir -p "$RUNNER_TEMP/salida"
+      - name: Firma de prueba estable
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          # nombre de la caché, no una clave
+          key: firma-${{ runner.os }}
+      - name: SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: APK
+        working-directory: apps/nexa-android
+        run: |
+          set -o pipefail
+          {
+            npm install --no-audit --no-fund
+            npm run sync
+            cd android && chmod +x gradlew
+            # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
+            printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+            cat "$RUNNER_TEMP/espejo.gradle"
+            for i in 1 2 3 4 5; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon && break; echo "Intento $i fallido"; sleep 60; done
+          } 2>&1 | tee "$RUNNER_TEMP/compilacion-completa.txt" | tail -n 400 > "$RUNNER_TEMP/salida/compilacion.txt" || true
+          if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/salida/Nexa-prueba.apk"
+            ls -la "$RUNNER_TEMP/salida/Nexa-prueba.apk" | tee -a "$RUNNER_TEMP/salida/compilacion.txt"
+            "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$RUNNER_TEMP/salida/Nexa-prueba.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk|application-label:" > "$RUNNER_TEMP/salida/apk-permisos.txt" || true
+            sha256sum "$RUNNER_TEMP/salida/Nexa-prueba.apk" | tee -a "$RUNNER_TEMP/salida/apk-permisos.txt"
+          else
+            echo "APK: NO SE GENERÓ" >> "$RUNNER_TEMP/salida/compilacion.txt"
+          fi
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador · instalar, abrir y capturar
+        if: hashFiles('apps/nexa-android/android/app/build/outputs/apk/debug/app-debug.apk') != ''
+        timeout-minutes: 25
+        run: |
+          S="$RUNNER_TEMP/salida"; SDK="$ANDROID_HOME"; IMG="system-images;android-34;google_apis;x86_64"; ADB="$SDK/platform-tools/adb"
+          {
+            ls -la /dev/kvm || true
+            export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "emulator" "platform-tools" "$IMG" > /dev/null 2>&1 || true
+            "$SDK/emulator/emulator" -accel-check || true
+            echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6
+            "$SDK/emulator/emulator" -list-avds
+            ls "$ANDROID_AVD_HOME" "$HOME/.config/.android/avd" 2>/dev/null || true
+            nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back none -accel on > "$RUNNER_TEMP/emulador.log" 2>&1 &
+            sleep 45
+            echo "--- registro del emulador (45 s) ---"; tail -n 40 "$RUNNER_TEMP/emulador.log"
+            # Vigia: el emulador a veces se cae solo (fallo de segmento al pintar paginas web). Si pasa, se deja escrito y se
+            # sueltan las esperas de adb, para que la pasada termine en minutos y no agote el tiempo del paso
+            rm -f "$RUNNER_TEMP/apagando"
+            ( while sleep 10; do
+                pgrep -f -- "-avd nexa" > /dev/null && continue
+                [ -f "$RUNNER_TEMP/apagando" ] && exit 0
+                [ -f "$RUNNER_TEMP/vigia.txt" ] || { echo "EL ANDROID DE PRUEBA SE CAYO: $(date -u +%H:%M:%S)"; tail -n 6 "$RUNNER_TEMP/emulador.log"; } > "$RUNNER_TEMP/vigia.txt" 2>&1
+                pkill -f "platform-tools/adb" || true
+              done ) > /dev/null 2>&1 &
+            # Las paginas web no se prueban aqui, solo que Nexa las pida: el navegador y el buscador se cierran enseguida
+            cerrarWeb() { $ADB shell "am force-stop com.android.chrome; am force-stop com.google.android.googlequicksearchbox; am force-stop org.chromium.webview_shell" > /dev/null 2>&1 || true; }
+            $ADB devices
+            timeout 120 $ADB wait-for-device || { echo "EL EMULADOR NO APARECIÓ"; tail -n 60 "$RUNNER_TEMP/emulador.log"; exit 0; }
+            timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 5; done' "$ADB" || { echo "NO TERMINÓ DE ARRANCAR"; tail -n 60 "$RUNNER_TEMP/emulador.log"; exit 0; }
+            echo "ARRANCÓ"
+            $ADB shell input keyevent 82 || true
+            $ADB install -r "$S/Nexa-prueba.apk"
+            $ADB logcat -c || true
+            $ADB shell am start -W -n com.lurveta.nexa/.MainActivity
+            sleep 35
+            $ADB exec-out screencap -p > "$S/emulador-01-entrar.png"
+            $ADB shell input tap 540 800 || true
+            sleep 8
+            $ADB exec-out screencap -p > "$S/emulador-02-teclado.png"
+            $ADB shell input text prueba || true
+            sleep 3
+            $ADB exec-out screencap -p > "$S/emulador-03-escrito.png"
+            $ADB shell dumpsys package com.lurveta.nexa | grep -A8 "requested permissions" || true
+            $ADB shell dumpsys webviewupdate | grep -i "current webview" || true
+            $ADB shell pidof com.lurveta.nexa && echo "PROCESO VIVO" || echo "PROCESO NO ENCONTRADO"
+            $ADB logcat -d | grep -iE "AndroidRuntime|FATAL EXCEPTION|com\.lurveta\.nexa|chromium|Capacitor" | tail -n 60
+            echo "=== MANOS: encender la accesibilidad ==="
+            GUARDAR_FOTO="$S/emulador-38-lo-que-ve-nexa.jpg" node apps/nexa-android/pruebas/servidor-prueba.cjs > "$S/servidor-prueba.txt" 2>&1 &
+            $ADB shell input keyevent 4 || true
+            $ADB root || true
+            sleep 6
+            timeout 60 $ADB wait-for-device || true
+            $ADB shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa
+            $ADB shell settings put secure accessibility_enabled 1
+            sleep 8
+            $ADB shell settings get secure enabled_accessibility_services
+            $ADB shell dumpsys accessibility | grep -iE "Bound services|Enabled services|lurveta" | head -n 8 || true
+            echo "=== MANOS: orden directa (abrir Ajustes, deslizar, tocar, atrás, inicio) ==="
+            $ADB logcat -c || true
+            $ADB shell "am broadcast -n com.lurveta.nexa/.PruebaOrden --es pasos '[{\"tipo\":\"abrir_app\",\"app\":\"Settings\"},{\"tipo\":\"esperar\",\"ms\":3500},{\"tipo\":\"tocar\",\"texto\":\"Apps\"},{\"tipo\":\"esperar\",\"ms\":3000},{\"tipo\":\"deslizar\",\"direccion\":\"abajo\"},{\"tipo\":\"atras\"},{\"tipo\":\"inicio\"}]'"
+            sleep 5
+            $ADB exec-out screencap -p > "$S/emulador-04-manos-ajustes.png"
+            $ADB shell dumpsys window | grep -E "mCurrentFocus" || true
+            sleep 2
+            $ADB exec-out screencap -p > "$S/emulador-05-manos-dentro.png"
+            $ADB shell dumpsys window | grep -E "mCurrentFocus" || true
+            sleep 16
+            $ADB shell dumpsys window | grep -E "mCurrentFocus" || true
+            $ADB logcat -d -s ManosNexa | tail -n 30
+            echo "=== BOTÓN FLOTANTE y órdenes completas ==="
+            $ADB exec-out screencap -p > "$S/emulador-06-boton-flotante.png"
+            $ADB shell pm grant com.lurveta.nexa android.permission.POST_NOTIFICATIONS || true
+            $ADB shell pm grant com.lurveta.nexa android.permission.READ_CONTACTS || true
+            $ADB shell pm grant com.lurveta.nexa android.permission.RECORD_AUDIO || true
+            $ADB logcat -c || true
+            B="am broadcast -n com.lurveta.nexa/.PruebaOrden"
+            $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba --es avisos 1"
+            sleep 6
+            $ADB shell "$B --es panel 1"; sleep 4
+            $ADB shell input keyevent 3; sleep 2
+            echo "=== 0.4 PRENDER Y DESBLOQUEAR POR VOZ ==="
+            $ADB logcat -c || true
+            CRUDO="$RUNNER_TEMP/nexa-crudo.txt"; : > "$CRUDO"
+            V() { $ADB shell "$B --es voz '$1'" > /dev/null; sleep "${2:-8}"; }
+            # Lo que la app ve: pantalla encendida o no, bloqueada o no
+            estado() { $ADB shell "$B --es estado $1" > /dev/null; sleep 1; $ADB logcat -d -s ManosNexa | grep "prueba: estado $1:" | tail -n 1 | sed 's/.*prueba: //'; }
+            # Todo lo que escribe la app, sin fechas ni numeros de proceso, para comprobar al final que el PIN no quedo escrito
+            guarda() { $ADB logcat -d -v raw --pid="$($ADB shell pidof com.lurveta.nexa | tr -d '\r')" >> "$CRUDO" 2>/dev/null || true; }
+            $ADB shell "$B --es pin_prueba 1" > /dev/null
+            # Apaga la pantalla y comprueba que se apago; si algo la volvio a encender, lo deja escrito y lo intenta una vez mas
+            dormirla() { $ADB shell input keyevent 223; sleep "${1:-3}"; if ! $ADB shell dumpsys power | grep -qE "mWakefulness=(Asleep|Dozing)"; then echo "la pantalla no se apago: $($ADB shell dumpsys power | grep -iE "mWakefulness=|LastWake|LastSleep|WakeReason" | head -n 8 | tr -s ' \n' ' ')"; $ADB shell input keyevent 223; sleep 4; fi; }
+            dormirla
+            estado apagado-sin-pin
+            V 'nexa prende el celular y abre los ajustes' 12
+            estado prendido-sin-pin
+            $ADB exec-out screencap -p > "$S/emulador-34-prendido-sin-pin.png"
+            echo "--- SIN PIN ---"; $ADB logcat -d -s ManosNexa | grep -E "desbloqueo:|paso:|fin ok" | tail -n 12; guarda; $ADB logcat -c || true
+            $ADB shell input keyevent 3; sleep 2
+            $ADB shell locksettings set-pin 1234 || echo "no se pudo poner PIN"
+            sleep 2
+            $ADB logcat -c || true
+            dormirla
+            V 'nexa que hora es' 6
+            estado hora-con-bloqueo
+            V 'nexa prende el celular y abre los ajustes' 9
+            $ADB exec-out screencap -p > "$S/emulador-35-pide-pin.png"
+            $ADB shell "$B --es secreto 'uno dos tres cuatro'" > /dev/null; sleep 9
+            estado pin-bueno
+            $ADB exec-out screencap -p > "$S/emulador-36-desbloqueado.png"
+            echo "--- CON PIN ---"; $ADB logcat -d -s ManosNexa | grep -E "desbloqueo:|paso:|fin ok|prueba: voz" | tail -n 30; guarda; $ADB logcat -c || true
+            $ADB shell input keyevent 3; sleep 2
+            dormirla
+            V 'nexa abre los ajustes' 9
+            $ADB shell "$B --es secreto 'nueve nueve nueve nueve'" > /dev/null; sleep 8
+            $ADB shell "$B --es secreto '8 8 8 8'" > /dev/null; sleep 9
+            estado dos-pin-errados
+            $ADB exec-out screencap -p > "$S/emulador-37-pin-errado.png"
+            # La persona desbloquea a mano, tocando las teclas (1, 2, 3, 4 e Intro en esta pantalla de 1080x2400)
+            for xy in "265 1148" "541 1148" "815 1148" "265 1400" "815 1905"; do $ADB shell input tap $xy; sleep 0.5; done
+            sleep 8
+            estado desbloqueo-a-mano
+            $ADB exec-out screencap -p > "$S/emulador-39-desbloqueo-a-mano.png"
+            echo "--- PIN ERRADO ---"; $ADB logcat -d -s ManosNexa | grep -E "desbloqueo:|paso:|fin ok" | tail -n 30; guarda; $ADB logcat -c || true
+            # Una orden nueva reemplaza lo pendiente: la primera queda a medias por el PIN y la segunda entra con el PIN bueno.
+            # Cada paso con tiempo limite y dejando escrito por donde va: en la pasada anterior el Android de prueba se fue aqui
+            paso() { echo "orden nueva, $1: $(date -u +%H:%M:%S) $(timeout 10 $ADB get-state 2>&1 | tr -d '\r')"; }
+            T() { timeout 25 $ADB shell "$1" > /dev/null || echo "  (no respondio: $1)"; }
+            paso inicio
+            T "input keyevent 3"; sleep 2
+            T "input keyevent 223"; sleep 3
+            paso apagada
+            T "$B --es voz 'nexa abre los ajustes'"; sleep 9
+            paso "pide el PIN"
+            T "$B --es secreto 'nueve nueve nueve nueve'"; sleep 8
+            T "$B --es secreto '8 8 8 8'"; sleep 9
+            paso "dos errados"
+            T "$B --es voz 'nexa busca gatos en google'"; sleep 9
+            paso "orden nueva dicha"
+            T "$B --es secreto 'uno dos tres cuatro'"; sleep 6
+            cerrarWeb; sleep 3
+            paso "PIN bueno"
+            T "$B --es estado orden-nueva"; sleep 1
+            timeout 20 $ADB logcat -d -s ManosNexa | grep "prueba: estado orden-nueva:" | tail -n 1 | sed 's/.*prueba: //' || true
+            echo "--- ORDEN NUEVA ---"; timeout 20 $ADB logcat -d -s ManosNexa | grep -E "desbloqueo:|paso:|fin ok|prueba: voz" | tail -n 30 || true
+            if [ "$(timeout 10 $ADB get-state 2>/dev/null | tr -d '\r')" != "device" ]; then
+              echo "EL ANDROID DE PRUEBA SE FUE"; timeout 10 $ADB devices || true; tail -n 40 "$RUNNER_TEMP/emulador.log" || true
+              timeout 90 $ADB wait-for-device || true
+            fi
+            guarda
+            echo "--- FIN DEL BLOQUEO ---"
+            echo "veces que el PIN quedo escrito por la app: $(grep -cE '(^|[^0-9])(1234|9999|8888)([^0-9]|$)|uno dos tres|nueve nueve|8 8 8' "$CRUDO" || true)"
+            echo "lineas revisadas: $(wc -l < "$CRUDO")"
+            $ADB shell locksettings clear --old 1234 || true
+            $ADB shell "$B --es pin_prueba 0" > /dev/null
+            # Sin PIN pero con la pantalla de bloqueo de deslizar: Nexa la quita sola
+            $ADB logcat -c || true
+            $ADB shell locksettings set-disabled false || true
+            $ADB shell input keyevent 3; sleep 1; dormirla 4
+            estado apagado-deslizar
+            V 'nexa prende el celular y abre los ajustes' 12
+            estado prendido-deslizar
+            echo "--- DESLIZAR ---"; $ADB logcat -d -s ManosNexa | grep -E "desbloqueo:|paso:|fin ok" | tail -n 8
+            echo "--- FIN DE DESLIZAR ---"
+            $ADB shell locksettings set-disabled true || true
+            $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2; $ADB shell input keyevent 3; sleep 2
+            echo "=== APAGAR: lo ultimo, porque apaga el Android de prueba ==="
+            touch "$RUNNER_TEMP/apagando"
+            $ADB shell input keyevent 3
+            sleep 2
+            $ADB logcat -c || true
+            timeout 15 $ADB shell "$B --es pedir 'apaga el celular'" || true
+            sleep 5
+            echo "tras «apaga el celular», antes del si: $(timeout 10 $ADB get-state 2>&1 || true)"
+            timeout 15 $ADB shell "$B --es pedir 'no'" || true
+            sleep 4
+            timeout 15 $ADB shell "$B --es pedir 'apagalo'" || true
+            sleep 4
+            timeout 15 $ADB shell "$B --es pedir 'el celular'" || true
+            sleep 4
+            timeout 10 $ADB logcat -d -s ManosNexa | grep -E "paso:|fin ok" | tail -n 8 || true
+            echo "sigue encendido antes del si: $(timeout 10 $ADB get-state 2>&1 || true)"
+            timeout 15 $ADB shell "$B --es pedir 'si'" || true
+            sleep 2
+            timeout 15 $ADB exec-out screencap -p > "$S/emulador-14-menu-apagado.png" || true
+            sleep 1
+            timeout 10 $ADB logcat -d -s ManosNexa | tail -n 8 || true
+            sleep 12
+            echo "estado del dispositivo tras apagar: $(timeout 10 $ADB get-state 2>&1 || true)"
+          } 2>&1 | tee "$S/emulador.txt" || true
+      - name: Resumen de órdenes básicas
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/salida"; E=emulador.txt; touch $E
+          bien=0; mal=0
+          ok() { if eval "$2" > /dev/null 2>&1; then echo "✓ $1"; bien=$((bien+1)); else echo "✗ $1"; mal=$((mal+1)); fi; }
+          tramo() { sed -n "/$1/,/$2/p" $E; }
+          {
+            [ -f "$RUNNER_TEMP/vigia.txt" ] && cat "$RUNNER_TEMP/vigia.txt" || true
+            ok "«prende el celular y abre…» con la pantalla apagada, sin PIN" "grep -q 'estado apagado-sin-pin: encendida=false' $E && grep -q 'estado prendido-sin-pin: encendida=true bloqueado=false' $E && tramo 'SIN PIN ---' 'CON PIN ---' | grep -qE 'desbloqueo: sin (PIN|bloqueo), listo' && tramo 'SIN PIN ---' 'CON PIN ---' | grep -q 'paso: Abrí Settings'"
+            ok "con el celular bloqueado, la hora se dice sin desbloquear" "grep -q 'estado hora-con-bloqueo: encendida=.* bloqueado=true' $E && tramo 'CON PIN ---' 'PIN ERRADO ---' | grep -qE 'paso: (Son las|Es la 1)'"
+            ok "PIN dictado: lo marca y sigue con la orden" "tramo 'CON PIN ---' 'PIN ERRADO ---' | grep -q 'desbloqueo: PIN marcado' && grep -q 'estado pin-bueno: encendida=true bloqueado=false' $E && tramo 'CON PIN ---' 'PIN ERRADO ---' | grep -q 'paso: Abrí Settings'"
+            ok "PIN errado: un reintento, se detiene y sigue cuando desbloqueas tú" "[ \$(tramo 'PIN ERRADO ---' 'ORDEN NUEVA ---' | grep -c 'desbloqueo: ese PIN no entró') -eq 2 ] && grep -q 'estado dos-pin-errados: encendida=true bloqueado=true' $E && grep -q 'estado desbloqueo-a-mano: encendida=true bloqueado=false' $E && tramo 'PIN ERRADO ---' 'ORDEN NUEVA ---' | grep -q 'desbloqueo: sigo con lo pendiente' && tramo 'PIN ERRADO ---' 'ORDEN NUEVA ---' | grep -q 'paso: Abrí Settings'"
+            ok "una orden nueva reemplaza la que quedó pendiente por el PIN" "grep -q 'estado orden-nueva: encendida=true bloqueado=false' $E && tramo 'ORDEN NUEVA ---' 'FIN DEL BLOQUEO' | grep -q 'fin ok=true' && ! tramo 'ORDEN NUEVA ---' 'FIN DEL BLOQUEO' | grep -qE 'sigo con lo pendiente|paso: Abrí Settings'"
+            ok "bloqueo de deslizar, sin PIN: lo quita y sigue con la orden" "grep -q 'estado prendido-deslizar: encendida=true bloqueado=false' $E && tramo 'DESLIZAR ---' 'FIN DE DESLIZAR' | grep -q 'paso: Abrí Settings'"
+            ok "el PIN no queda escrito en el registro de la app" "grep -q 'veces que el PIN quedo escrito por la app: 0' $E && ! grep -q 'lineas revisadas: 0\$' $E"
+            ok "apagar el celular pide confirmación y con «no» no apaga" "grep -q 'paso: ¿Apago el celular por completo' $E && grep -q 'paso: Listo, no apago nada' $E && grep -q 'paso: ¿Qué apago' $E && grep -q 'sigue encendido antes del si: device' $E"
+            ok "apagar el teléfono, con el sí" "grep -q 'estado del dispositivo tras apagar: error' $E"
+            ok "sin cierres inesperados" "! grep -q 'FATAL EXCEPTION' $E"
+            echo "TRAMO DEL BLOQUEO: $bien bien · $mal mal"
+          } | tee resumen.txt
