@@ -36,7 +36,7 @@ final class Plan {
         VALORES.put("video.app", "youtube|tiktok");
         VALORES.put("chat.app", "whatsapp|whatsapp business");
         VALORES.put("whatsapp.app", "whatsapp|whatsapp business");
-        VALORES.put("llamar.app", "whatsapp|whatsapp business");
+        VALORES.put("llamar.app", "telefono|whatsapp|whatsapp business");
         VALORES.put("brillo.direccion", "subir|bajar");
         VALORES.put("volumen.direccion", "subir|bajar");
         VALORES.put("apagar.modo", "apagar|reiniciar");
@@ -124,6 +124,8 @@ final class Plan {
                 limpio.clear(); limpio.put("tipo", "bloquear");
                 if (!dicho.matches(".*\\bpantalla\\b.*")) { r.motivo = "el plan quería apagar el celular y la frase no lo nombra"; return r; }
             }
+            // «telefono» es la llamada de siempre: sin app (con app, la llamada sale por WhatsApp)
+            if (tipo.equals("llamar") && "telefono".equals(limpio.get("app"))) limpio.remove("app");
             r.pasos.add(limpio);
         }
         return r;

@@ -42,6 +42,27 @@ public class PlanPrueba {
         r = Plan.validar(plan(p("tipo", "apagar", "modo", "apagar")), "apaga el celular");
         ok("«apaga el celular» sí (y la app lo confirma en voz alta)", r.vale() && "apagar".equals(r.pasos.get(0).get("tipo")));
         ok("cada acción del contrato tiene su fila", Plan.validar(plan(p("tipo", "info", "que", "bateria"), p("tipo", "media", "tecla", "pausa"), p("tipo", "pantalla", "modo", "leer"), p("tipo", "ajuste", "cual", "wifi", "estado", "apagar")), "x").vale());
+        // Las formas exactas que devuelve el servidor (modulos/nexus/plan.js), con los valores como texto, igual que los pasa la app
+        String todo = "envía un mensaje, llama, publica y sube, escribe, apaga el celular";
+        String[][][] delServidor = {
+            { { "tipo", "abrir_app", "app", "TikTok" } }, { { "tipo", "buscar", "texto", "juegos de pc", "donde", "play store" } }, { { "tipo", "buscar", "texto", "panaderías", "donde", "maps" } },
+            { { "tipo", "buscar", "texto", "arepas" } }, { { "tipo", "elegir", "n", "2" } }, { { "tipo", "video", "texto", "querer querernos", "app", "youtube" } }, { { "tipo", "musica" } },
+            { { "tipo", "musica", "texto", "vallenato", "app", "spotify" } }, { { "tipo", "media", "tecla", "anterior" } }, { { "tipo", "chat", "contacto", "mamá", "app", "whatsapp business" } },
+            { { "tipo", "whatsapp", "contacto", "mamá", "texto", "ya voy", "app", "whatsapp" } }, { { "tipo", "llamar", "contacto", "mamá", "app", "telefono" } }, { { "tipo", "llamar", "contacto", "mamá", "app", "whatsapp" } },
+            { { "tipo", "colgar" } }, { { "tipo", "brillo", "direccion", "bajar", "poco", "true" } }, { { "tipo", "volumen", "nivel", "30" } }, { { "tipo", "bloquear" } }, { { "tipo", "apagar", "modo", "reiniciar" } },
+            { { "tipo", "captura" } }, { { "tipo", "inicio" } }, { { "tipo", "atras" } }, { { "tipo", "recientes" } }, { { "tipo", "notificaciones" } }, { { "tipo", "linterna", "estado", "encender" } },
+            { { "tipo", "ajuste", "cual", "bluetooth", "estado", "apagar" } }, { { "tipo", "alarma", "hora", "5", "minuto", "30" } }, { { "tipo", "temporizador", "segundos", "600" } }, { { "tipo", "info", "que", "almacenamiento" } },
+            { { "tipo", "pantalla", "modo", "describir" } }, { { "tipo", "pantalla", "modo", "traducir", "idioma", "inglés" } }, { { "tipo", "publicar", "orden", "publica musica.apk", "archivo", "musica.apk" } },
+            { { "tipo", "capacidades" } }, { { "tipo", "tocar", "texto", "Buscar" } }, { { "tipo", "escribir", "texto", "hola" } }, { { "tipo", "decir", "texto", "Listo" } },
+        };
+        for (String[][] caso : delServidor) {
+            Plan.Resultado v = Plan.validar(plan(p(caso[0])), todo);
+            ok("forma del servidor: " + String.join(" ", caso[0]) + (v.vale() ? "" : " → " + v.motivo), v.vale());
+        }
+        r = Plan.validar(plan(p("tipo", "llamar", "contacto", "mamá", "app", "telefono")), "llama a mamá");
+        ok("llamar por teléfono no sale por WhatsApp", r.vale() && !r.pasos.get(0).containsKey("app"));
+        r = Plan.validar(plan(p("tipo", "llamar", "contacto", "mamá", "app", "whatsapp")), "llama a mamá por whatsapp");
+        ok("llamar por WhatsApp conserva la app", r.vale() && "whatsapp".equals(r.pasos.get(0).get("app")));
         for (String t : Plan.ACCIONES) ok("«" + t + "» está en la tabla de campos", !"una acción que no conozco: ".concat(t).equals(Plan.validar(plan(p("tipo", t)), "envía llama publica escribe apaga el celular").motivo));
         System.out.println(bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
