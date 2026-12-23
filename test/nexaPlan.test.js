@@ -100,12 +100,51 @@ llm.completar = async o => { vistos.push(o); const v = typeof respuesta === 'fun
     r = await llamar('POST /nexus/plan', 'jhonatan', { frase: 'bájale el brillo', acciones: P.TIPOS });
     nota(r.b.improvisar === true, 'una respuesta que no es JSON: improvisar');
 
-    console.log('\nNexa · acceso y registros');
+    console.log('\nNexa · recordatorios y citas (app 0.5)');
+    const recs = [
+        ['mañana a las 3 pm tengo que entregar una tarea, recuérdamelo', { pasos: [{ tipo: 'recordatorio', texto: 'entregar la tarea', dia: 'mañana', hora: 15, minuto: 0 }] }, p => p.tipo === 'recordatorio' && p.dia === 'manana' && p.hora === 15 && p.minuto === 0 && !p.duda],
+        ['recuérdame el viernes la cita con el odontólogo a las 10', { pasos: [{ tipo: 'recordatorio', texto: 'cita con el odontólogo', dia: 'viernes', hora: 10, duda: true, cita: true }] }, p => p.dia === 'viernes' && p.hora === 10 && p.duda === true && p.cita === true],
+        ['avísame en una hora que saque la ropa', { pasos: [{ tipo: 'recordatorio', texto: 'sacar la ropa', en_segundos: 3600 }] }, p => p.en_segundos === 3600 && !p.dia && p.hora == null],
+        ['avísame cuando pase una hora', { pasos: [{ tipo: 'temporizador', segundos: 3600 }] }, p => p.tipo === 'temporizador' && p.segundos === 3600],
+        ['programa una alarma a las 6 am', { pasos: [{ tipo: 'alarma', hora: 6, minuto: 0 }] }, p => p.tipo === 'alarma' && p.hora === 6],
+        ['recuérdame llamar a Juan', { pasos: [{ tipo: 'recordatorio', texto: 'llamar a Juan' }] }, p => p.tipo === 'recordatorio' && p.hora == null && !p.dia],
+        ['¿qué tengo mañana?', { pasos: [{ tipo: 'agenda', dia: 'manana' }] }, p => p.tipo === 'agenda' && p.dia === 'manana'],
+        ['cancela lo de la tarea', { pasos: [{ tipo: 'recordatorio_quitar', texto: 'la tarea' }] }, p => p.tipo === 'recordatorio_quitar' && p.texto === 'la tarea'],
+    ];
+    for (const [frase, modelo, ok] of recs) {
+        respuesta = modelo;
+        const r = await llamar('POST /nexus/plan', 'jhonatan', { frase, acciones: P.TIPOS });
+        nota(r.b.pasos?.length === 1 && ok(r.b.pasos[0]), `«${frase}» → ${r.b.pasos?.map(x => x.tipo).join(' + ') || JSON.stringify(r.b)}`, JSON.stringify(r.b));
+    }
+    const sisR = vistos.at(-1).mensajes[0].content;
+    nota(recs.every(([f]) => sisR.includes(f)) && /NO calcules fechas/.test(sisR), 'con la app 0.5 las frases van de ejemplo y el modelo no calcula fechas');
+    respuesta = { pasos: [{ tipo: 'recordatorio', texto: 'entregar la tarea', dia: 'manana', hora: 15 }] };
+    const ACC04 = P.TIPOS.filter(t => !P.AGENDA.includes(t));
+    let r4 = await llamar('POST /nexus/plan', 'jhonatan', { frase: 'mañana a las 3 pm tengo que entregar una tarea', acciones: ACC04 });
+    nota(r4.b.improvisar === true && !/recordatorio\{/.test(vistos.at(-1).mensajes[0].content), 'la app 0.4 (sin recordatorio en su lista) nunca lo recibe ni lo ve en las instrucciones');
+    r4 = await llamar('POST /nexus/plan', 'jhonatan', { frase: 'mañana a las 3 pm tengo que entregar una tarea' });
+    nota(r4.b.improvisar === true, 'sin lista de acciones tampoco: solo una app que dice que sabe guardarlos');
+    nota(['manana', 'pasado', 'miercoles', 'sabado', '2027-01-15'].every(d => P.diaDicho(d)) && P.diaDicho('Mañana') === 'manana' && P.diaDicho('pasado mañana') === 'pasado' && P.diaDicho('Miércoles') === 'miercoles', 'el día se copia como se dijo (con o sin tildes), nunca calculado');
+    nota(!P.diaDicho('2027-02-30') && !P.diaDicho('dentro de un rato') && !P.diaDicho('2027-13-01'), 'fechas imposibles o días inventados no pasan');
+    let pr = P.validarPlan({ pasos: [{ tipo: 'recordatorio', texto: 'x', hora: 24 }] }, TODAS, 'x');
+    nota(pr.improvisar, 'hora fuera de 0 a 23 no pasa');
+    pr = P.validarPlan({ pasos: [{ tipo: 'recordatorio', texto: 'x', en_segundos: 604801 }] }, TODAS, 'x');
+    nota(pr.improvisar, 'más de una semana con en_segundos no pasa');
+    pr = P.validarPlan({ pasos: [{ tipo: 'recordatorio', texto: 'x', en_segundos: 60, dia: 'hoy', hora: 3 }] }, TODAS, 'x');
+    nota(pr.pasos[0] && pr.pasos[0].en_segundos === 60 && pr.pasos[0].dia === undefined && pr.pasos[0].hora === undefined, 'con en_segundos el día y la hora se descartan');
+    pr = P.validarPlan({ pasos: [{ tipo: 'recordatorio', texto: '' , dia: 'hoy' }] }, TODAS, 'x');
+    nota(pr.improvisar, 'un recordatorio sin texto no pasa');
+    pr = P.validarPlan({ pasos: [{ tipo: 'recordatorio', texto: 'x'.repeat(400) }] }, TODAS, 'x');
+    nota(pr.pasos[0]?.texto.length === 200, 'el texto se corta a 200 caracteres');
+    pr = P.validarPlan({ pasos: [{ tipo: 'recordatorio', texto: 'x', duda: true }] }, TODAS, 'x');
+    nota(pr.pasos[0] && pr.pasos[0].duda === undefined, '«duda» solo va con una hora');
+
+
     r = await llamar('POST /nexus/plan', 'otra', { frase: 'x' });
     nota(r.c === 403, 'en la fase de prueba solo la cuenta del dueño');
     r = await llamar('POST /nexus/plan', 'jhonatan', {});
     nota(r.c === 400, 'sin frase responde 400');
-    nota(registros.length > 0 && !registros.some(x => /querer|mamá|Lurveta en Google|llego tarde/.test(String(x))), 'los registros dicen el tipo de plan y el tiempo, nunca la frase');
+    nota(registros.length > 0 && !registros.some(x => /querer|mamá|Lurveta en Google|llego tarde|tarea|odontólogo|ropa/.test(String(x))), 'los registros dicen el tipo de plan y el tiempo, nunca la frase');
 
     console.log('\nNexa · manos con acciones directas');
     const PANT = { paquete: 'com.android.settings', nodos: [{ i: 0, t: 'Pantalla', k: 1 }] };
