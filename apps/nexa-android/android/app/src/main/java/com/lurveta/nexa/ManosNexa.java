@@ -132,7 +132,19 @@ public class ManosNexa extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent e) {
         ultimoEvento = SystemClock.uptimeMillis();
+        // El candado: con una app de banco, de dinero o de claves delante, la burbuja se esconde. Se mira al cambiar de
+        // ventana y, dentro de un navegador, cada tanto (la dirección cambia sin cambiar de ventana).
+        try {
+            int t = e == null ? 0 : e.getEventType();
+            if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                || (t == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && ultimoEvento - vetoMirado > 1500 && Vetadas.navegador(s(e.getPackageName())))) {
+                vetoMirado = ultimoEvento;
+                if (panel != null) panel.vetar(vetadaDelante());
+            }
+        } catch (Exception ignorada) { /* una ventana que se fue mientras se miraba */ }
     }
+
+    private long vetoMirado;
 
     @Override
     public void onConfigurationChanged(android.content.res.Configuration c) {
@@ -359,6 +371,7 @@ public class ManosNexa extends AccessibilityService {
         for (int paso = 0; paso < MAX_PASOS; paso++) {
             if (parar) { r.mensaje = "Lo paraste."; return; }
             if (paso > 0) quieto(2500);
+            if (vetadaDelante()) { Log.i(TAG, "candado: app vetada delante, no se piensan pasos sobre ella"); r.bien = false; r.codigo = "VETADA"; r.mensaje = Vetadas.AVISO; return; }
             List<Nodo> nodos = leer();
             // En plena transición Android puede no dar nada: se espera un poco antes de preguntarle al cerebro
             for (int k = 0; k < 6 && nodos.isEmpty() && !parar; k++) { dormir(400); nodos = leer(); }
@@ -859,6 +872,41 @@ public class ManosNexa extends AccessibilityService {
         return getPackageName().equals(s(raiz.getPackageName())) && !pruebaWa;
     }
 
+    // ── El candado de apps de banco, de dinero y de claves (Vetadas) ────────────
+    // Todo lo que lee, captura, toca o escribe pasa por leer() y por hacer(): ahí se cierra, venga la orden de la voz,
+    // del plan del servidor, de una rutina o de un texto en pantalla. No hay interruptor para apagarlo.
+    private static final java.util.Set<String> EN_PANTALLA = new java.util.HashSet<>(java.util.Arrays.asList("tocar", "escribir", "enviar", "deslizar", "elegir", "pantalla", "captura", "video"));
+
+    /** ¿Esta ventana es de una app vetada, o es la web de un banco abierta en el navegador? */
+    private boolean vetada(AccessibilityNodeInfo raiz) {
+        try {
+            if (raiz == null) return false;
+            String pk = s(raiz.getPackageName());
+            if (Vetadas.paquete(pk)) return true;
+            if (!Vetadas.navegador(pk)) return false;
+            // En el navegador se mira la barra de direcciones: los campos editables y lo primero de la pantalla, no los resultados
+            ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>();
+            cola.add(raiz);
+            int vistos = 0;
+            while (!cola.isEmpty() && vistos < 400) {
+                AccessibilityNodeInfo n = cola.poll();
+                if (n == null) continue;
+                vistos++;
+                if ((n.isEditable() || vistos <= 60) && (Vetadas.direccion(s(n.getText())) || Vetadas.direccion(s(n.getContentDescription())))) return true;
+                for (int i = 0; i < n.getChildCount(); i++) cola.add(n.getChild(i));
+            }
+        } catch (Exception ignorada) { /* una ventana que ya no está: no hay nada que leer de ella */ }
+        return false;
+    }
+
+    /** ¿La persona tiene delante una app vetada? */
+    boolean vetadaDelante() { return vetada(raizDeApp()); }
+
+    private Hecho veto(String tipo) {
+        Log.i(TAG, "candado: app de banco, de dinero o de claves; no se hace «" + tipo + "»");
+        return new Hecho(tipo, false, Vetadas.AVISO);
+    }
+
     /** La app que la persona tiene delante. Nexa no se mira ni se toca a sí misma: con su panel abierto, es la app de debajo. */
     private AccessibilityNodeInfo raizDeApp() {
         AccessibilityNodeInfo r = getRootInActiveWindow();
@@ -893,6 +941,7 @@ public class ManosNexa extends AccessibilityService {
     private List<Nodo> leer(AccessibilityNodeInfo raiz) {
         List<Nodo> out = new ArrayList<>();
         if (raiz == null) return out;
+        if (vetada(raiz)) return out;               // una app de banco, de dinero o de claves no se lee: ni un nodo sale de aquí
         ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>();
         cola.add(raiz);
         int vistos = 0;
@@ -1014,10 +1063,15 @@ public class ManosNexa extends AccessibilityService {
     private Hecho hacer(JSONObject a, List<Nodo> nodos, boolean conPaciencia) {
         String tipo = a.optString("tipo");
         String texto = a.optString("texto");
+        // El candado: con una app de banco, de dinero o de claves delante no se lee, no se toca y no se escribe; y nunca se abre una
+        if (EN_PANTALLA.contains(tipo) && vetadaDelante()) return veto(tipo);
+        if ("abrir_app".equals(tipo) && (Vetadas.paquete(a.optString("paquete")) || Vetadas.nombre(a.optString("app", texto)))) return veto(tipo);
+        if ("tocar".equals(tipo) && Vetadas.nombre(texto)) return veto(tipo);
         switch (tipo) {
             case "abrir_app": {
                 String app = a.optString("paquete").isEmpty() ? a.optString("app", texto) : a.optString("paquete");
                 String nombre = abrirApp(app);
+                if (vetoAlAbrir) return veto(tipo);
                 if (nombre != null) return new Hecho(tipo, true, "Abrí " + nombre);
                 // Sin app con ese nombre: si es un sitio conocido («Lurveta», «lurveta punto com», «Wikipedia»), se abre en el navegador
                 String url = Ordenes.sitio(app);
@@ -1378,6 +1432,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private boolean abrirUrl(String url) {
+        if (Vetadas.direccion(url)) { Log.i(TAG, "candado: no se abre la web de un banco"); return false; }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;
@@ -1658,7 +1713,7 @@ public class ManosNexa extends AccessibilityService {
                 String foto = fotoDePantalla(medidas[k][0], medidas[k][1]);
                 if (foto == null) return null;
                 if (k == 0) burbuja("Mirando tu pantalla…");
-                JSONObject cuerpo = new JSONObject().put("imagen", "data:image/jpeg;base64," + foto).put("modo", modo);
+                JSONObject cuerpo = new JSONObject().put("imagen", "data:image/jpeg;base64," + foto).put("modo", modo).put("paquete", paqueteActivo());   // el servidor tiene la segunda cerradura
                 foto = null;
                 if ("preguntar".equals(modo)) cuerpo.put("pregunta", recorta(pregunta == null ? "" : pregunta.trim(), 300));
                 if ("traducir".equals(modo)) {
@@ -2743,6 +2798,7 @@ public class ManosNexa extends AccessibilityService {
 
     String fotoDePantalla(final int lado, final int calidad) {
         if (Build.VERSION.SDK_INT < 30) return null;
+        if (vetadaDelante()) { Log.i(TAG, "candado: no se toma foto de una app vetada"); return null; }
         esconderLoMio(true);
         dormir(300);
         try { return foto(lado, calidad); } finally { esconderLoMio(false); }
@@ -3115,9 +3171,13 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Abre una app por nombre («whatsapp») o por paquete. Devuelve su nombre, o null si no está instalada. */
+    private volatile boolean vetoAlAbrir;    // la app pedida existe pero es de banco, de dinero o de claves: no se abre
+
     private String abrirApp(String pedido) {
+        vetoAlAbrir = false;
         String[] app = buscarApp(pedido);
         if (app == null) return null;
+        if (Vetadas.paquete(app[0]) || Vetadas.nombre(app[1])) { vetoAlAbrir = true; return null; }
         Intent i = getPackageManager().getLaunchIntentForPackage(app[0]);
         if (i == null) return null;
         try {

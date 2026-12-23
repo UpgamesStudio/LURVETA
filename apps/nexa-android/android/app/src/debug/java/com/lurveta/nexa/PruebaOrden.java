@@ -60,6 +60,14 @@ public class PruebaOrden extends BroadcastReceiver {
                 RecordatoriosNexa.agregar(app, d.getOrDefault("texto", "algo"), System.currentTimeMillis() - Long.parseLong(d.getOrDefault("hace", "1800")) * 1000L, false, 0);
                 return;
             }
+            // El candado de bancos: un paquete de mentira que se veta para la prueba (solo agrega, nunca quita), y cómo se ve desde Nexa
+            if (i.hasExtra("vetada_prueba")) {
+                String pk = i.getStringExtra("vetada_prueba");
+                Vetadas.deMentira = pk == null || pk.isEmpty() ? null : pk.toLowerCase(java.util.Locale.ROOT);
+                ManosNexa m0 = ManosNexa.viva;
+                Log.i("ManosNexa", "prueba: vetada de mentira=" + Vetadas.deMentira + " delante=" + (m0 != null && m0.vetadaDelante()));
+                return;
+            }
             if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
             if (i.hasExtra("rec_cuantos")) { Log.i("ManosNexa", "prueba: recordatorios guardados=" + RecordatoriosNexa.leer(app).size()); return; }
             if (i.hasExtra("sos_ventana")) { EmergenciaNexa.pruebaVentana = Integer.parseInt(i.getStringExtra("sos_ventana")); return; }

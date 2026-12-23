@@ -1,0 +1,10 @@
+# Las comprobaciones del tramo 06 (lo nuevo de la 0.6), con ✓ o ✗. Lo carga resumen.sh.
+AVISO='Con las apps de banco, de dinero o de claves no me meto'
+# Punto 18: el candado de bancos
+ok "candado: «abre Nequi» y «abre mi banco» no abren nada y dicen por qué" "[ \$(tramo '=== 0.6 CANDADO' 'BANCO POR NOMBRE ---' | grep -c \"paso: $AVISO\") -ge 2 ] && ! tramo '=== 0.6 CANDADO' 'BANCO POR NOMBRE ---' | grep -q 'paso: Abr' && tramo '=== 0.6 CANDADO' 'BANCO POR NOMBRE ---' | grep 'tras pedir un banco' | grep -qi 'launcher'"
+ok "candado: una app vetada tampoco se abre por otro nombre" "tramo 'BANCO POR NOMBRE ---' 'BANCO POR PAQUETE ---' | grep -q \"paso: $AVISO\" && ! tramo 'BANCO POR NOMBRE ---' 'BANCO POR PAQUETE ---' | grep -q 'paso: Abr' && tramo 'BANCO POR NOMBRE ---' 'BANCO POR PAQUETE ---' | grep 'tras pedir la vetada' | grep -qi 'launcher'"
+ok "candado: con la app vetada delante la burbuja se esconde" "tramo 'BANCO POR PAQUETE ---' 'BANCO DELANTE ---' | grep -q 'candado: burbuja escondida' && tramo 'BANCO POR PAQUETE ---' 'BANCO DELANTE ---' | grep -q 'prueba: vetada de mentira=com.android.settings delante=true'"
+ok "candado: ahí no lee, no captura, no toca y no escribe, lo pida la voz, el plan o los pasos pensados" "[ \$(tramo 'BANCO POR PAQUETE ---' 'BANCO DELANTE ---' | grep -c \"paso: $AVISO\") -ge 5 ] && tramo 'BANCO POR PAQUETE ---' 'BANCO DELANTE ---' | grep -q 'fin ok=false codigo=VETADA' && ! tramo 'BANCO POR PAQUETE ---' 'BANCO DELANTE ---' | grep -qE 'paso: (Toqué|Escribí|Tomé|En pantalla|Veo)'"
+ok "candado: nada de esa pantalla sale del teléfono" "grep -q 'al servidor con la vetada delante: manos=0 pantalla=0' $E"
+ok "candado: lo que no toca esa app sigue sirviendo, y al salir vuelve la burbuja" "tramo 'BANCO DELANTE ---' 'BANCO Y LO DEMAS ---' | grep -qi 'paso: .*linterna' && tramo 'BANCO DELANTE ---' 'BANCO Y LO DEMAS ---' | grep -q 'candado: burbuja de vuelta'"
+ok "tramo 06 sin cierres inesperados" "grep -q 'FIN DEL TRAMO 06' $E && ! grep -q 'FATAL EXCEPTION' $E"

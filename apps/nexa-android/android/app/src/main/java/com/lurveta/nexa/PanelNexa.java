@@ -690,7 +690,7 @@ final class PanelNexa {
         if (dial == null) return;
         quitar(dial);
         dial = null; pDial = null; delDial = false;
-        if (boton != null) boton.setVisibility(View.VISIBLE);
+        if (boton != null) boton.setVisibility(vetado ? View.INVISIBLE : View.VISIBLE);
         Log.i(TAG, "dial: cerrado");
     }
 
@@ -854,11 +854,26 @@ final class PanelNexa {
         }
     }
 
+    private boolean vetado;             // hay delante una app de banco, de dinero o de claves: la burbuja no se muestra
+
+    /** El candado: mientras esa app esté a la vista, la burbuja se esconde (y la media luna, si estaba abierta). */
+    void vetar(final boolean si) {
+        ui.post(() -> {
+            if (vetado == si) return;
+            vetado = si;
+            Log.i(TAG, si ? "candado: burbuja escondida" : "candado: burbuja de vuelta");
+            try {
+                if (si && dial != null) quitarDial();
+                if (boton != null) boton.setVisibility(si || dial != null ? View.INVISIBLE : View.VISIBLE);
+            } catch (Exception ignorada) { /* ya no estaba */ }
+        });
+    }
+
     /** Mientras se toma una captura de la pantalla, Nexa no sale en ella. */
     void esconder(final boolean si) {
         ui.post(() -> {
             try {
-                if (boton != null) boton.setVisibility(si || dial != null ? View.INVISIBLE : View.VISIBLE);
+                if (boton != null) boton.setVisibility(si || dial != null || vetado ? View.INVISIBLE : View.VISIBLE);
                 if (dial != null) dial.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
                 if (panel != null) panel.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
                 if (nota != null) nota.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
