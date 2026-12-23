@@ -406,6 +406,7 @@ public class ManosNexa extends AccessibilityService {
                     if (a == null) continue;
                     if (i > 0) quieto(2500);
                     Hecho h = hacer(a, null, true);
+                    if (pasos.length() == 1) h = conAlma(h);        // una sola orden: lo que dice lleva el alma; en una cadena, lo de siempre
                     hechos.put(h.json());
                     burbuja(h);
                     bien = h.ok;
@@ -571,7 +572,7 @@ public class ManosNexa extends AccessibilityService {
             if ("abrir_app".equals(tipo) && destino.matches(".*(?:settings|ajustes|configuracion).*") && Parecido.llano(tarea).matches(DIRECTO)) {
                 String directo = Ordenes.suelta(Ordenes.llano(tarea));
                 Registro.i(TAG, "sin pasar por Ajustes: " + (directo == null ? "no sé cuál" : directo));
-                if (directo != null) { Hecho h = hacer(new JSONObject(directo), null, true); hechos.put(h.json()); burbuja(h); r.bien = h.ok; r.mensaje = h.texto; return; }
+                if (directo != null) { Hecho h = conAlma(hacer(new JSONObject(directo), null, true)); hechos.put(h.json()); burbuja(h); r.bien = h.ok; r.mensaje = h.texto; return; }
                 r.mensaje = "Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».";
                 return;
             }
@@ -1378,6 +1379,19 @@ public class ManosNexa extends AccessibilityService {
     }
 
     // ── Actuar ──────────────────────────────────────────────────────────────────
+    /**
+     * Punto 32: lo que dice un resultado que salió bien, con una de las frases aprobadas. Solo cambia el texto: lo hecho
+     * ya está hecho, y si el texto no es uno de los conocidos (con una advertencia, un dato de más) sale tal cual.
+     */
+    private Hecho conAlma(Hecho h) {
+        if (h == null || !h.ok || h.reservado || h.mudo) return h;
+        String t = Alma.para(this, h.tipo, h.texto);
+        if (t == null) return h;
+        Hecho n = new Hecho(h.tipo, true, t);
+        n.detalle = h.detalle; n.dato = h.dato;
+        return n;
+    }
+
     static final class Hecho {
         final String tipo, texto;
         final boolean ok;
@@ -1407,6 +1421,15 @@ public class ManosNexa extends AccessibilityService {
         if (tipo.matches(PRIVADO) && privadoCerrado()) { Registro.i(TAG, "privado: «" + tipo + "» no se hace con el celular bloqueado"); return new Hecho(tipo, false, PRIVADO_CERRADO); }
         switch (tipo) {
             case "privado": return privado(!"apagar".equals(a.optString("estado")));
+            case "tono": {
+                boolean tierna = !"seria".equals(a.optString("modo"));
+                Alma.tono(this, tierna);
+                java.util.Map<String, String> d = new java.util.HashMap<>();
+                d.put("_", tierna ? "tono_tierno" : "tono_serio");
+                String dicho = Alma.enPrueba == 0 ? null : Alma.decir(this, d);
+                Registro.i(TAG, "alma: tono " + (tierna ? "tierna" : "seria"));
+                return new Hecho(tipo, true, dicho != null ? dicho : tierna ? "Listo, con más cariño." : "Entendido, voy al grano.");
+            }
             case "abrir_app": {
                 String app = a.optString("paquete").isEmpty() ? a.optString("app", texto) : a.optString("paquete");
                 String nombre = abrirApp(app);

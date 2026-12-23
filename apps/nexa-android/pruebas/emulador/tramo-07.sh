@@ -115,3 +115,22 @@ espera_n 'cámara: foto' 1 45
 sleep 4
 gancho "--es oido 'gracias'" 3
 marca 'MIRA ESTA MONEDA' "$FM" 30
+
+echo "=== 0.6 ALMA: las frases que aprobó, sin repetir, y «más seria» vuelve a lo corto (punto 32) ==="
+# El alma solo cambia lo que dice después de hacerlo: el volumen tiene que quedar igual que sin ella
+FA2='alma:|panel: dice|fin ok|volumen'
+gancho "--es alma si" 1
+$ADB shell input keyevent 3; sleep 2
+decir 'nexa volumen al 30' 1; espera_n 'fin ok' 1 30; gancho "--es oido 'gracias'" 3
+$ADB logcat -c || true
+for k in 1 2 3; do
+  decir 'nexa sube el volumen' 1; espera_n 'fin ok' $k 30; gancho "--es oido 'gracias'" 3
+done
+echo "volumen tras subir tres veces: $($ADB shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -o 'volume is [0-9]*' | head -1)"
+decir 'nexa que hora es' 1; espera_n 'fin ok' 4 30; gancho "--es oido 'gracias'" 3
+marca 'ALMA TIERNA' "$FA2" 40
+decir 'nexa mas seria' 1; espera_n 'fin ok' 1 30; gancho "--es oido 'gracias'" 3
+decir 'nexa sube el volumen' 1; espera_n 'fin ok' 2 30; gancho "--es oido 'gracias'" 3
+decir 'nexa mas tierna' 1; espera_n 'fin ok' 3 30; gancho "--es oido 'gracias'" 3
+marca 'ALMA SERIA' "$FA2" 40
+gancho "--es alma no" 1

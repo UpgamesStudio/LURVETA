@@ -69,6 +69,10 @@ public class PruebaOrden extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         try {
             final Context app = c.getApplicationContext();
+            // El alma (punto 32) cambia lo que dice: las pruebas de siempre esperan las frases de siempre, así que con
+            // pruebas va apagada salvo que una escena la pida («--es alma si»)
+            if (i.hasExtra("alma")) { Alma.enPrueba = "si".equals(i.getStringExtra("alma")) ? 1 : 0; Log.i("ManosNexa", "prueba: alma=" + (Alma.enPrueba == 1 ? "si" : "no")); return; }
+            if (Alma.enPrueba < 0) Alma.enPrueba = 0;
             if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
             if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
             Log.i("ManosNexa", "prueba: api=" + Ajustes.api(app));
