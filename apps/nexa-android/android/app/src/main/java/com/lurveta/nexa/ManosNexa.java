@@ -657,7 +657,23 @@ public class ManosNexa extends AccessibilityService {
         final boolean cerrado = privadoCerrado();
         final String frase = Avisos.anuncio(l, cerrado);
         Registro.i(TAG, "avisos: digo " + l.size() + (cerrado ? " (celular bloqueado: solo la app)" : ""));
-        if (!frase.endsWith("?")) { decirEnVoz(frase); return; }
+        if (!frase.endsWith("?")) {
+            decirEnVoz(frase);
+            // Pantalla 2-3 aprobada: con el celular bloqueado, la tarjeta sobre el bloqueo dice solo la app
+            if (cerrado && panel != null) {
+                int k = frase.indexOf(". Desbloquea");
+                if (k > 0) panel.tarjetaBloqueo(frase.substring(0, k), "Desbloquea y te lo leo. Con el celular bloqueado no digo quién ni qué.");
+            }
+            return;
+        }
+        // Pantalla 2-2 aprobada: la hoja con el aro, «Nati te escribió por WhatsApp», «¿Te lo leo?» y sus dos botones
+        {
+            int k = frase.lastIndexOf(". ¿");
+            if (k > 0) {
+                String cabeza = frase.substring(0, k), pregunta = frase.substring(k + 2);
+                proxima = PanelNexa.Tarjeta.hoja(cabeza, "", pregunta, "", "", "", new String[] { pregunta.contains("los") ? "Sí, léemelos" : "Sí, léemelo", "Después" }, new String[] { "sí", "después" }, 54);
+            }
+        }
         // «¿Te lo leo?»: con un «sí», se leen como si lo hubiera pedido; con otra cosa, nada
         final String de = l.get(0).quien;
         boolean uno = true;

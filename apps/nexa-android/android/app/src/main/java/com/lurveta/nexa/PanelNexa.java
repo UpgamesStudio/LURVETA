@@ -1206,6 +1206,28 @@ final class PanelNexa {
         }
     };
 
+    private View tarjetaBloq;
+    private final Runnable quitaBloq = () -> { quitar(tarjetaBloq); tarjetaBloq = null; };
+
+    /** Pantalla 2-3 aprobada: sobre la pantalla de bloqueo, la tarjeta translúcida con el aro; diez segundos y sin recibir toques. */
+    void tarjetaBloqueo(final String titulo, final String texto) {
+        ui.post(() -> {
+            ui.removeCallbacks(quitaBloq);
+            quitaBloq.run();
+            try {
+                LinearLayout caja = TarjetaAro.crear(s, titulo, texto, false, 0xE017161A);
+                WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+                k.y = px(134);
+                wm.addView(caja, k);
+                tarjetaBloq = caja;
+                Registro.i(TAG, "panel: muestra «" + titulo + "» sobre el bloqueo");
+                ui.postDelayed(quitaBloq, 10000);
+            } catch (Exception e) { tarjetaBloq = null; }
+        });
+    }
+
     static final String BANCO_TITULO = "Aquí no entro", BANCO_TEXTO = "Es una app de banco. No la leo, no la toco y me escondo hasta que salgas.";
     private View tarjetaBanco;
     private long bancoDichoEn;
@@ -1739,7 +1761,7 @@ final class PanelNexa {
 
     void destruir() {
         ui.removeCallbacksAndMessages(null);
-        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda); quitar(tarjetaBanco); quitarOyendo(); if (sosten != null) sosten.quitar();
+        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda); quitar(tarjetaBanco); quitar(tarjetaBloq); quitarOyendo(); if (sosten != null) sosten.quitar();
         panel = null; boton = null; dial = null; insignia = null; tarjetaSorda = null;
         if (oido != null) { try { oido.destroy(); } catch (Exception ignorada) { /* ya destruido */ } oido = null; }
         if (voz != null) { try { voz.shutdown(); } catch (Exception ignorada) { /* ya cerrado */ } voz = null; }

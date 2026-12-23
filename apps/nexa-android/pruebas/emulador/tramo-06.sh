@@ -440,7 +440,7 @@ marca 'WA NO ES MENSAJE' 'llamadas:|panel: dice|mensajes:|prueba: WAFALSO LLAMAD
 
 echo "=== 0.6 AVISOS: «avísame si llega alguna notificación» lo dice en voz alta al llegar (punto 2) ==="
 # Su reporte del 23 de diciembre a las 12:41: con esa frase la 0.5 contestó con la ayuda de la web y una ruta de ajustes.
-FA='avisos:|panel: dice|paso:|fin ok|mensajes:|prueba: notific'
+FA='avisos:|panel: dice|panel: hoja|paso:|fin ok|mensajes:|prueba: notific'
 # 1. Su frase exacta: lo enciende y confirma qué va a avisar y hasta cuándo. Lo que llegó antes de pedirlo no se dice.
 gancho "--es wa_aviso 'id=30;app=whatsapp;chat=Lauris;textos=Hola'" 6
 decir 'nexa avisame si llega alguna notificacion' 1
@@ -457,6 +457,7 @@ marca 'AVISO DE UNA APP' "$FA" 30
 gancho "--es wa_aviso 'id=32;app=business;chat=Mamita;textos=Hola mijo'" 1
 espera_n 'panel: dice «Mamita te escribió por WhatsApp Business' 1 40
 espera_n 'panel: escuchando' 1 20
+foto e06-22-aviso                          # «¿Te lo leo?», para ponerla junto a la pantalla 2-2
 gancho "--es oido 'si'" 1
 espera_n 'fin ok' 1 30
 sleep 4
@@ -560,7 +561,10 @@ dormirla
 gancho "--es estado aviso-bloqueado" 1
 gancho "--es wa_aviso 'id=23;app=whatsapp;chat=Nati;textos=Ya llegue'" 1
 espera_n 'avisos: digo 1' 1 45
-sleep 6
+sleep 3
+foto e06-23-bloqueado                      # la tarjeta sobre el bloqueo, para ponerla junto a la pantalla 2-3
+echo "tarjeta sobre el bloqueo: $($ADB logcat -d -s ManosNexa | grep -c 'panel: muestra «Te llegó algo de WhatsApp» sobre el bloqueo')"
+sleep 3
 decir 'nexa ya no me avises' 7
 marca 'AVISO BLOQUEADO' 'avisos:|panel: dice|paso:|fin ok|prueba: estado' 30
 gancho "--es wa_quita 23" 1
