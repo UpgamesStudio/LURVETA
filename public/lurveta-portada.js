@@ -22,6 +22,48 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; intentar(); }).observe(arte);
 })();
 
+/* Lurveta · Portada: video de presentación. No se descarga hasta que la sección se acerca; arranca solo y sin sonido
+   al verse, y se pausa fuera de la vista. Con «reducir movimiento», ahorro de datos o conexión lenta espera a que lo pidan. */
+(() => {
+  'use strict';
+  const v = document.getElementById('lp-video'), caja = v && v.closest('.v3l-pres-video');
+  if (!v || !caja || typeof v.play !== 'function') return;
+  const marco = caja.querySelector('.v3l-pres-marco'), mandos = caja.querySelector('.v3l-pres-mandos'), pausa = caja.querySelector('.v3l-pres-pausa');
+  const sonido = caja.querySelector('.v3l-pres-sonido'), texto = sonido.querySelector('span'), enlace = caja.querySelector('.v3l-pres-enlace');
+  const red = navigator.connection || {}, hayIO = 'IntersectionObserver' in window;
+  const solo = hayIO && !matchMedia('(prefers-reduced-motion: reduce)').matches && !red.saveData && !/(^|-)2g$/.test(red.effectiveType || '');
+  let quiere = solo, visible = !hayIO, oido = false;
+  const pintar = () => {
+    caja.classList.toggle('v3l-parado', !quiere); caja.classList.toggle('v3l-con-sonido', !v.muted);
+    pausa.setAttribute('aria-label', quiere ? 'Pausar el video' : 'Reproducir el video');
+    texto.textContent = !v.muted ? 'Silenciar' : oido ? 'Activar sonido' : 'Ver con sonido';
+  };
+  const aplicar = () => {
+    pintar();
+    if (!quiere || !visible || document.hidden) return v.pause();
+    const r = v.play();
+    if (r && r.catch) r.catch(e => { if (e && e.name === 'NotAllowedError') { quiere = false; pintar(); } });   // el celular no deja reproducir solo (p. ej. ahorro de batería)
+  };
+  const alternar = () => { quiere = !quiere; aplicar(); };
+  v.controls = false; v.muted = true; mandos.hidden = false; caja.classList.add('v3l-pres-listo');
+  pausa.addEventListener('click', alternar);
+  marco.addEventListener('click', e => { if (e.target !== enlace) alternar(); });
+  sonido.addEventListener('click', () => {
+    if (v.muted) { if (!oido) { oido = true; v.currentTime = 0; } v.muted = false; v.loop = false; quiere = true; }   // la primera vez empieza desde el principio
+    else { v.muted = true; v.loop = true; }
+    aplicar();
+  });
+  v.addEventListener('playing', () => caja.classList.add('v3l-en-video'));
+  v.addEventListener('timeupdate', () => { enlace.hidden = !(v.currentTime > 44.6 && v.currentTime < 47.8); });
+  v.addEventListener('ended', () => { quiere = false; enlace.hidden = true; caja.classList.remove('v3l-en-video'); pintar(); });   // con sonido se ve una vez y vuelve la imagen
+  document.addEventListener('visibilitychange', aplicar);
+  if (hayIO) {
+    new IntersectionObserver(e => { visible = e[e.length - 1].intersectionRatio >= .4; aplicar(); }, { threshold: [0, .4] }).observe(marco);
+    if (solo) { const cerca = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { v.preload = 'auto'; cerca.disconnect(); } }, { rootMargin: '400px 0px' }); cerca.observe(marco); }
+  }
+  pintar();
+})();
+
 /* Lurveta · Portada: la tira «Proyectos reales» muestra los más descargados del catálogo.
    La sección viene oculta en el HTML y solo aparece con 4 proyectos o más: nunca enseña publicaciones que ya no existen. */
 (() => {
