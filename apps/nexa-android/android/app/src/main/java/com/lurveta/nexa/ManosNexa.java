@@ -283,7 +283,7 @@ public class ManosNexa extends AccessibilityService {
                 + "Da solo la ruta, por ejemplo: Ajustes > Pantalla > Brillo. Es un teléfono Android: no hables de iPhone. Si no lo sabes, responde solo NO.";
             Red.Respuesta r = Red.pedir(this, "POST", "/nexus/chat", new JSONObject().put("mensaje", q).put("contexto", new JSONObject().put("pestana", "app")), 30000);
             if (r.status >= 400 || r.status == 0 || !r.json.optBoolean("ok")) return null;
-            String t = r.json.optString("texto").replaceAll("[*#`_]+", "").replaceAll("\\s+", " ").trim();
+            String t = r.txt("texto").replaceAll("[*#`_]+", "").replaceAll("\\s+", " ").trim();
             if (t.length() < 6 || norma(t).matches("^no\\b.{0,20}") || norma(t).contains("iphone")) return null;
             return t;
         } catch (Exception e) {
@@ -346,10 +346,12 @@ public class ManosNexa extends AccessibilityService {
             if (resp.status == 0) { r.codigo = "RED"; r.mensaje = "Sin conexión con Lurveta."; return; }
             JSONObject a = resp.json.optJSONObject("accion");
             if (resp.status >= 400 || a == null) {
-                r.codigo = resp.json.optString("code", "ERROR");
-                r.mensaje = resp.json.optString("error", "Nexa no pudo decidir el siguiente paso.");
+                r.codigo = resp.txt("code", "ERROR");
+                r.mensaje = resp.txt("error", "Nexa no pudo decidir el siguiente paso.");
                 return;
             }
+            // Un dato que llega como null no es la palabra «null»: se quita antes de leerlo
+            for (java.util.Iterator<String> k = a.keys(); k.hasNext(); ) { if (a.isNull(k.next())) k.remove(); }
             String tipo = a.optString("tipo");
             if ("fin".equals(tipo)) { r.bien = true; r.mensaje = a.optString("mensaje"); return; }
             if ("preguntar".equals(tipo)) {
@@ -551,8 +553,8 @@ public class ManosNexa extends AccessibilityService {
             Red.Respuesta r = Red.pedir(this, "POST", "/nexus/chat", cuerpo, 40000);
             if (r.status == 401) { codigo = "SESION"; mensaje = "Tu sesión terminó. Abre Nexa y entra otra vez."; }
             else if (r.status == 0) mensaje = "Sin conexión con Lurveta.";
-            else if (r.status >= 400 || !r.json.optBoolean("ok")) mensaje = r.json.optString("error", "Nexa no pudo responder ahora.");
-            else { bien = true; mensaje = r.json.optString("texto").trim(); if (mensaje.isEmpty()) mensaje = "Esta vez no tengo una respuesta."; }
+            else if (r.status >= 400 || !r.json.optBoolean("ok")) mensaje = r.txt("error", "Nexa no pudo responder ahora.");
+            else { bien = true; mensaje = r.txt("texto"); if (mensaje.isEmpty()) mensaje = "Esta vez no tengo una respuesta."; }
         } catch (Exception e) {
             mensaje = "Nexa no pudo responder ahora.";
         }
@@ -584,7 +586,7 @@ public class ManosNexa extends AccessibilityService {
                     if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
                     if (r.status == 404 || r.status == 405 || r.status == 501 || r.status == 403) sinPlanHasta = SystemClock.uptimeMillis() + 600000;
                     else if (r.status >= 200 && r.status < 300 && r.json.optBoolean("ok")) {
-                        String pregunta = r.json.optString("pregunta").trim();
+                        String pregunta = r.txt("pregunta");
                         JSONArray pasos = r.json.optJSONArray("pasos");
                         if (pasos != null && pasos.length() > 0) {
                             List<Map<String, String>> lista = new ArrayList<>();
@@ -1072,11 +1074,14 @@ public class ManosNexa extends AccessibilityService {
         }
         if (!km.isKeyguardLocked()) { Log.i(TAG, "desbloqueo: sin bloqueo, listo"); return null; }
         DisplayMetrics dm = getResources().getDisplayMetrics();
-        // Deslizar hacia arriba: sin PIN quita el bloqueo; con PIN muestra el teclado
+        // Deslizar hacia arriba: sin PIN quita el bloqueo; con PIN muestra el teclado. El gesto empieza donde no hay nada
+        // de Nexa (su panel vive abajo), para que caiga en la pantalla de bloqueo y no en ella misma.
+        cerrarPanelDeVoz();
+        dormir(250);
         for (int k = 0; k < 2 && km.isKeyguardLocked() && teclasDelPin().size() < 10 && !parar; k++) {
             Path p = new Path();
-            p.moveTo(dm.widthPixels / 2f, dm.heightPixels * 0.88f);
-            p.lineTo(dm.widthPixels / 2f, dm.heightPixels * 0.22f);
+            p.moveTo(dm.widthPixels / 2f, dm.heightPixels * 0.70f);
+            p.lineTo(dm.widthPixels / 2f, dm.heightPixels * 0.18f);
             dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(p, 0, 260)).build(), null, null);
             dormir(1400);
         }
@@ -1326,7 +1331,8 @@ public class ManosNexa extends AccessibilityService {
         List<String> l = new ArrayList<>();
         for (Nodo n : leer()) {
             if (!n.clic && !n.edita) continue;
-            String e = !n.texto.isEmpty() ? n.texto : n.desc;
+            // En muchas pantallas lo que se toca es una fila sin nombre propio: su nombre es el primer texto que lleva dentro
+            String e = !n.texto.isEmpty() ? n.texto : !n.desc.isEmpty() ? n.desc : primerTexto(n.info, 3);
             e = e.replaceAll("\\s+", " ").trim();
             if (e.isEmpty() || e.length() > 40 || l.contains(e)) continue;
             l.add(n.edita ? "el campo «" + e + "»" : e);
@@ -1334,6 +1340,19 @@ public class ManosNexa extends AccessibilityService {
         }
         if (l.isEmpty()) return new Hecho("pantalla", false, "No veo botones con nombre en esta pantalla");
         return new Hecho("pantalla", true, "Aquí puedes tocar: " + String.join(", ", l));
+    }
+
+    private static String primerTexto(AccessibilityNodeInfo n, int fondo) {
+        try {
+            for (int i = 0, c = n == null ? 0 : n.getChildCount(); fondo > 0 && i < c; i++) {
+                AccessibilityNodeInfo h = n.getChild(i);
+                if (h == null || !h.isVisibleToUser()) continue;
+                String t = !s(h.getText()).isEmpty() ? s(h.getText()) : s(h.getContentDescription());
+                if (t.isEmpty()) t = primerTexto(h, fondo - 1);
+                if (!t.isEmpty()) return t;
+            }
+        } catch (Exception ignorada) { /* el árbol cambió */ }
+        return "";
     }
 
     private Hecho pantallaDicha(String modo, String idioma, String pregunta) {
@@ -1359,8 +1378,8 @@ public class ManosNexa extends AccessibilityService {
             Red.Respuesta r = Red.pedir(this, "POST", "/nexus/chat", cuerpo, 40000);
             if (r.status == 401) return new Hecho("pantalla", false, "Tu sesión terminó. Abre Nexa y entra otra vez");
             if (r.status == 0) return new Hecho("pantalla", false, "Sin conexión con Lurveta. Puedo leerte la pantalla tal cual: di «lee la pantalla»");
-            String t = r.json.optString("texto").trim();
-            if (r.status >= 400 || !r.json.optBoolean("ok") || t.isEmpty()) return new Hecho("pantalla", false, r.json.optString("error", "Nexa no pudo responder ahora") + ". Puedo leerte la pantalla tal cual: di «lee la pantalla»");
+            String t = r.txt("texto");
+            if (r.status >= 400 || !r.json.optBoolean("ok") || t.isEmpty()) return new Hecho("pantalla", false, r.txt("error", "Nexa no pudo responder ahora") + ". Puedo leerte la pantalla tal cual: di «lee la pantalla»");
             return new Hecho("pantalla", true, t);
         } catch (Exception e) {
             return new Hecho("pantalla", false, "No pude " + (traducir ? "traducir" : "describir") + " la pantalla ahora");
@@ -1395,16 +1414,16 @@ public class ManosNexa extends AccessibilityService {
                     if (!i.isEmpty()) cuerpo.put("idioma", i.length() > 30 ? i.substring(0, 30).trim() : i);
                 }
                 Red.Respuesta r = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000);
-                if (r.status == 429 && "IA_EN_CURSO".equals(r.json.optString("code"))) { dormir(2500); r = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000); }
-                String code = r.json.optString("code");
+                if (r.status == 429 && "IA_EN_CURSO".equals(r.txt("code"))) { dormir(2500); r = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000); }
+                String code = r.txt("code");
                 Log.i(TAG, "mirar: " + modo + ", respuesta " + r.status + (code.isEmpty() ? "" : " " + code));
                 if (r.status == 404 || r.status == 405 || r.status == 501) { sinFotoHasta = SystemClock.uptimeMillis() + 600000; return null; }
                 if (r.status == 0 || r.status >= 500) return null;          // sin conexión o el modelo de imagen no respondió: queda el texto
                 if (r.status == 413 && k + 1 < medidas.length) continue;
                 if (r.status == 401) return new Hecho("pantalla", false, "Tu sesión terminó. Abre Nexa y entra otra vez");
-                String t = r.json.optString("texto").trim();
+                String t = r.txt("texto");
                 if (r.status >= 400 || !r.json.optBoolean("ok") || t.isEmpty()) {
-                    String e = r.json.optString("error").trim().replaceAll("[.\\s]+$", "");
+                    String e = r.txt("error").replaceAll("[.\\s]+$", "");
                     return new Hecho("pantalla", false, e.isEmpty() ? "No pude mirar la pantalla ahora" : e);
                 }
                 return new Hecho("pantalla", true, "describir".equals(modo) ? primeroLoImportante(t) : t);

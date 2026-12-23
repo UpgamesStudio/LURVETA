@@ -104,7 +104,7 @@ final class Publicar {
     private static String error(Red.Respuesta r, String porDefecto) {
         if (r.status == 0) return "Sin conexión con Lurveta";
         if (r.status == 401) return "Tu sesión terminó. Abre Nexa y entra otra vez";
-        String e = r.json.optString("error").trim();
+        String e = r.txt("error");
         return e.isEmpty() ? porDefecto : e;
     }
 

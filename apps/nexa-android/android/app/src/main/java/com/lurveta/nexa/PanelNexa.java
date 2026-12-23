@@ -99,16 +99,17 @@ final class PanelNexa {
         ui.post(() -> {
             if (!oyeEnSecreto()) { r.dicho(null); return; }
             ui.removeCallbacks(autoCierre);
-            if (panel == null) armar();
             alOir = null;
-            avisar(texto, () -> {
+            soltarPanel();                       // nada de panel sobre el teclado del PIN: una nota arriba y la voz
+            notar(texto);
+            hablar(texto, () -> {
                 EscuchaNexa.pausa(true);
                 try {
                     final SpeechRecognizer sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(s);
                     final boolean[] listo = { false };
-                    final Oido fin = t -> { if (listo[0]) return; listo[0] = true; try { sr.destroy(); } catch (Exception ignorada) { /* ya destruido */ } decir(t == null || t.isEmpty() ? "No te escuché." : "••••"); EscuchaNexa.pausa(false); ui.postDelayed(autoCierre, 2500); r.dicho(t); };
+                    final Oido fin = t -> { if (listo[0]) return; listo[0] = true; try { sr.destroy(); } catch (Exception ignorada) { /* ya destruido */ } notar(t == null || t.isEmpty() ? "No te escuché." : "••••"); EscuchaNexa.pausa(false); ui.postDelayed(quitaNota, 2500); r.dicho(t); };
                     sr.setRecognitionListener(new RecognitionListener() {
-                        @Override public void onReadyForSpeech(Bundle b) { decir("Te escucho…"); }
+                        @Override public void onReadyForSpeech(Bundle b) { notar("Te escucho…"); }
                         @Override public void onBeginningOfSpeech() { }
                         @Override public void onRmsChanged(float v) { }
                         @Override public void onBufferReceived(byte[] b) { }
@@ -136,8 +137,9 @@ final class PanelNexa {
     void anunciar(final String texto) {
         ui.post(() -> {
             ui.removeCallbacks(autoCierre);
-            if (panel == null) armar();
             alOir = null;
+            if (bloqueada()) { soltarPanel(); notar(texto); hablar(texto, () -> ui.postDelayed(quitaNota, 2500)); return; }
+            if (panel == null) armar();
             avisar(texto, () -> ui.postDelayed(autoCierre, 2500));
         });
     }
@@ -263,12 +265,54 @@ final class PanelNexa {
         });
     }
 
+    // ── Sobre la pantalla de bloqueo ────────────────────────────────────────────
+    // Ahí el panel taparía el teclado del PIN y se quedaría con lo que se teclea. Nexa habla y deja una nota arriba,
+    // que no se puede tocar ni recibe teclas.
+    private TextView nota;
+    private final Runnable quitaNota = () -> { quitar(nota); nota = null; };
+
+    private boolean bloqueada() {
+        android.app.KeyguardManager km = (android.app.KeyguardManager) s.getSystemService(Context.KEYGUARD_SERVICE);
+        return km != null && km.isKeyguardLocked();
+    }
+
+    private void soltarPanel() {
+        if (panel == null) return;
+        if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
+        quitar(panel);
+        panel = null; estado = null; campo = null;
+        escribiendo = false; teclado = false;
+    }
+
+    private void notar(String t) {
+        ui.removeCallbacks(quitaNota);
+        try {
+            if (nota == null) {
+                TextView v = new TextView(s);
+                v.setTextColor(0xFFEDEAF5);
+                v.setTextSize(14);
+                v.setPadding(px(16), px(10), px(16), px(10));
+                v.setBackground(fondo(0xF2121018, 18, 0x55B3A8FF));
+                WindowManager.LayoutParams p = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                p.y = px(36);
+                wm.addView(v, p);
+                nota = v;
+            }
+            nota.setText("Nexa · " + t);
+        } catch (Exception e) {
+            nota = null;
+        }
+    }
+
     /** Mientras se toma una captura de la pantalla, Nexa no sale en ella. */
     void esconder(final boolean si) {
         ui.post(() -> {
             try {
                 if (boton != null) boton.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
                 if (panel != null) panel.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
+                if (nota != null) nota.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
             } catch (Exception ignorada) { /* ya no estaban */ }
         });
     }
@@ -479,6 +523,8 @@ final class PanelNexa {
     void resultado(final JSONObject r) {
         ui.post(() -> {
             String t = frase(r);
+            // Sobre la pantalla de bloqueo el panel taparía el teclado del PIN: Nexa habla y deja solo una nota arriba
+            if (bloqueada() && !r.optBoolean("espera")) { soltarPanel(); notar(t); fallos = 0; hablar(t, () -> ui.postDelayed(quitaNota, 3500)); return; }
             boolean visto = panel != null || armar();
             if (visto) decir(t);
             ui.removeCallbacks(autoCierre);
