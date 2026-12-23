@@ -263,6 +263,16 @@ final class PanelNexa {
         });
     }
 
+    /** Mientras se toma una captura de la pantalla, Nexa no sale en ella. */
+    void esconder(final boolean si) {
+        ui.post(() -> {
+            try {
+                if (boton != null) boton.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
+                if (panel != null) panel.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
+            } catch (Exception ignorada) { /* ya no estaban */ }
+        });
+    }
+
     private void quitar(View v) {
         if (v == null) return;
         try { wm.removeView(v); } catch (Exception ignorada) { /* ya no estaba */ }

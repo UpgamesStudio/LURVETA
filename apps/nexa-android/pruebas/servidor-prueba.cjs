@@ -11,6 +11,7 @@ const hex = n => Math.floor(n).toString(16).padStart(8, '0') + '0'.repeat(16);
 
 // Subidas de prueba: lo que la app manda por partes se guarda aquí para comprobar tamaño y huella
 const subidas = {};
+let FOTO = 'no';   // /nexus/pantalla: «no» = servidor sin esa pieza (404); «si», «grande» (413 una vez) o «rapido» (429 una vez)
 const PARTE = 1048576;
 
 http.createServer((req, res) => {
@@ -77,6 +78,38 @@ http.createServer((req, res) => {
       if (/^Traduce al /.test(pide)) return json(200, { ok: true, texto: 'Ajustes. Red e internet. Aplicaciones. Batería.', items: [], acciones: [] });
       return json(200, { ok: true, texto: 'Lurveta es una plataforma para **creadores independientes**.', items: [], acciones: [] });
     }
+    // Interruptores de la prueba (los mueve el flujo con curl): ?foto=si|no|grande|rapido
+    if (ruta === '/prueba') {
+      const q = new URL(req.url, 'http://x').searchParams;
+      if (q.get('foto')) FOTO = q.get('foto');
+      console.log('interruptor: foto=' + FOTO);
+      return json(200, { ok: true, foto: FOTO });
+    }
+    // Nexa mira la pantalla (contrato-imagenes.md): una captura en data URL y un texto listo para decir
+    if (req.method === 'POST' && ruta === '/nexus/pantalla') {
+      if (FOTO === 'no') { console.log('POST /nexus/pantalla → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
+      const m2 = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(d.imagen || ''));
+      const bytes = m2 ? Buffer.from(m2[2], 'base64') : Buffer.alloc(0);
+      const esJpeg = bytes.length > 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+      // El tamaño de un JPEG está en su marca SOF0/SOF2: alto y ancho en píxeles
+      let ancho = 0, alto = 0;
+      for (let i = 2; esJpeg && i + 9 < bytes.length; ) {
+        if (bytes[i] !== 0xFF) { i++; continue; }
+        const marca = bytes[i + 1], largo = bytes.readUInt16BE(i + 2);
+        if (marca >= 0xC0 && marca <= 0xC2) { alto = bytes.readUInt16BE(i + 5); ancho = bytes.readUInt16BE(i + 7); break; }
+        i += 2 + largo;
+      }
+      console.log(`POST /nexus/pantalla modo=${d.modo} pregunta=${JSON.stringify(d.pregunta || '')} idioma=${JSON.stringify(d.idioma || '')} imagen=${esJpeg ? 'JPEG' : 'NO ES JPEG'} ${ancho}x${alto} ${Math.round(bytes.length / 1024)} KB otros=${Object.keys(d).filter(k => !['imagen', 'modo', 'pregunta', 'idioma'].includes(k)).join(',') || 'ninguno'}`);
+      if (!esJpeg) return json(400, { ok: false, code: 'IMAGEN_INVALIDA', error: 'Eso no es una imagen que pueda mirar.' });
+      // Para revisar a ojo que Nexa no sale en su propia foto (solo en la prueba del emulador)
+      if (process.env.GUARDAR_FOTO) { try { require('fs').writeFileSync(process.env.GUARDAR_FOTO, bytes); } catch (_) {} }
+      if (FOTO === 'grande') { FOTO = 'si'; console.log('   → 413 (pide una más pequeña)'); return json(413, { ok: false, code: 'IMAGEN_GRANDE', error: 'La imagen pesa demasiado.' }); }
+      if (FOTO === 'rapido') { FOTO = 'si'; console.log('   → 429'); return json(429, { ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido con las capturas. Espera un momento y vuelve a pedírmelo.' }); }
+      const texto = d.modo === 'traducir' ? 'In ' + (d.idioma || 'español') + ': the picture shows the phone settings.'
+        : d.modo === 'preguntar' ? 'Mirando la imagen: ' + (d.pregunta || '') + ' No hay mensajes a la vista.'
+        : 'Veo los ajustes del teléfono, con íconos de colores.\n\nArriba hay un buscador y debajo una lista de secciones.';
+      return json(200, { ok: true, modo: d.modo || 'describir', texto, cuota: {} });
+    }
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
       const f = String(d.frase || ''), ctx = d.contexto || {};
@@ -91,13 +124,13 @@ http.createServer((req, res) => {
       else if (/de verdad que es lurveta/.test(f)) r = { charla: true };
       else r = { improvisar: true };
       console.log('   →', JSON.stringify(r));
-      return json(200, { ok: true, pasos: [], pregunta: null, charla: false, improvisar: false, ...r });
+      return json(200, { ok: true, pasos: [], pregunta: null, charla: false, improvisar: false, ms: 412, ...r });
     }
     if (req.method === 'POST' && ruta === '/nexus/manos') {
       let d = {};
       try { d = JSON.parse(cuerpo); } catch (_) {}
       const nodos = (d.pantalla && d.pantalla.nodos) || [];
-      console.log(`POST /nexus/manos paso=${d.paso} tarea=${JSON.stringify(d.tarea)} paquete=${d.pantalla && d.pantalla.paquete} nodos=${nodos.length} apps=${(d.apps || []).length}`);
+      console.log(`POST /nexus/manos paso=${d.paso} tarea=${JSON.stringify(d.tarea)} paquete=${d.pantalla && d.pantalla.paquete} nodos=${nodos.length} apps=${(d.apps || []).length} acciones=${(d.acciones || []).length}`);
       console.log('   pantalla:', nodos.slice(0, 14).map(n => (n.t || n.d || n.c) + (n.k ? '*' : '')).join(' | '));
       console.log('   historial:', JSON.stringify((d.historial || []).slice(-2)));
       // Nexa nunca debe verse a sí misma: ni su panel ni su burbuja llegan en la pantalla que manda
@@ -116,6 +149,13 @@ http.createServer((req, res) => {
           else if (/boton verde/.test(d.tarea)) accion = { tipo: 'enviar' };
           else { const s = de(/^Sticker$/); accion = s ? { tipo: 'tocar', i: s.i, nota: 'Respondiendo con un sticker' } : { tipo: 'fin', mensaje: 'No vi el botón.' }; }
         } else { const m = nodos.find(x => x.t === 'Mamita' && x.k); accion = m ? { tipo: 'tocar', i: m.i, nota: 'Entrando a Mamita' } : { tipo: 'fin', mensaje: 'No encontré a Mamita.' }; }
+        console.log('   →', JSON.stringify(accion));
+        return json(200, { ok: true, accion });
+      }
+      // Con la lista de acciones directas, el cerebro pide «volumen» en vez de tocar la pantalla
+      if (/como para dormir/.test(d.tarea || '')) {
+        const sabe = (d.acciones || []).includes('volumen');
+        accion = d.paso === 0 && sabe ? { tipo: 'volumen', nivel: 20 } : { tipo: 'fin', mensaje: sabe ? 'Listo, quedó bajito para dormir.' : 'No recibí la lista de acciones directas.' };
         console.log('   →', JSON.stringify(accion));
         return json(200, { ok: true, accion });
       }
