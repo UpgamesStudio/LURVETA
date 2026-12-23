@@ -49,6 +49,7 @@ html[data-modo="claro"] .v3-marca { background-image:url(icons/logo-lurveta-clar
 @media (prefers-reduced-motion:reduce) { .v3l-video { display:none; } }
 .v3l-figura { position:absolute; left:30%; top:40px; width:min(300px,77vw); height:auto; aspect-ratio:2/3; object-fit:contain; filter:drop-shadow(0 30px 40px rgba(0,0,0,.6)); animation:v3l-flota 7s ease-in-out infinite alternate; pointer-events:none; }
 .v3l-top { position:absolute; z-index:2; left:0; right:0; top:0; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:26px 24px; }
+.v3l-top::before { content:""; position:absolute; z-index:-1; inset:0 0 -30px 0; background:linear-gradient(180deg,rgba(7,7,10,.8),rgba(7,7,10,.45) 55%,rgba(7,7,10,0)); pointer-events:none; }   /* velo para que el logo se lea sobre cualquier cuadro del video */
 header.v3l-top a.v3-marca, html[data-modo="claro"] header.v3l-top a.v3-marca { background-image:url(icons/logo-lurveta.svg?v=2); }   /* arriba va siempre sobre el video oscuro */
 .v3l-nav { display:none; gap:24px; }
 .v3l-nav a { font-size:14px; color:#C9C2B8; text-decoration:none; }
