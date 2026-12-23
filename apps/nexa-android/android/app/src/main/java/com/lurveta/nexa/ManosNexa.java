@@ -951,12 +951,20 @@ public class ManosNexa extends AccessibilityService {
             case "info": return info(a.optString("que"));
             case "linterna": return linterna(!"apagar".equals(a.optString("estado")));
             case "ajuste": return ajuste(a.optString("cual"), !"apagar".equals(a.optString("estado")));
-            case "alarma": return reloj(new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, a.optInt("hora")).putExtra(AlarmClock.EXTRA_MINUTES, a.optInt("minuto")).putExtra(AlarmClock.EXTRA_MESSAGE, "Nexa"),
-                "alarma", "Puse una alarma para las " + a.optInt("hora") + ":" + (a.optInt("minuto") < 10 ? "0" : "") + a.optInt("minuto"));
+            case "alarma": {
+                int h = a.optInt("hora"), mi = a.optInt("minuto");
+                java.util.Calendar c = java.util.Calendar.getInstance();
+                int ahora = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+                // No dijo si de la mañana o de la tarde: la próxima vez que el reloj marque esa hora
+                if (!a.optString("duda").isEmpty()) h = Ordenes.horaProxima(h, mi, ahora);
+                String dicho = "Puse una alarma para " + Ordenes.horaDicha(h, mi);
+                // El reloj del teléfono no deja escoger el día: suena la próxima vez que sea esa hora
+                if (!a.optString("manana").isEmpty() && h * 60 + mi > ahora) dicho += ". Ojo: suena hoy, la próxima vez que sea esa hora";
+                return reloj(new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, mi).putExtra(AlarmClock.EXTRA_MESSAGE, "Nexa"), "alarma", dicho);
+            }
             case "temporizador": {
                 int seg = Math.max(1, Math.min(a.optInt("segundos", 60), 86400));
-                return reloj(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, seg).putExtra(AlarmClock.EXTRA_MESSAGE, "Nexa"),
-                    "temporizador", "Puse un temporizador de " + (seg % 3600 == 0 ? seg / 3600 + " h" : seg % 60 == 0 ? seg / 60 + " min" : seg + " s"));
+                return reloj(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, seg).putExtra(AlarmClock.EXTRA_MESSAGE, "Nexa"), "temporizador", "Puse un temporizador de " + Ordenes.duracionDicha(seg) + ". Suena cuando se cumpla");
             }
             case "decir": return new Hecho(tipo, true, texto);
             case "llamar": return llamar(a.optString("contacto"), a.optString("app"));

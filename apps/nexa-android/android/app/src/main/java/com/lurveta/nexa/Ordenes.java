@@ -2,6 +2,7 @@ package com.lurveta.nexa;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,7 +14,7 @@ import java.util.regex.Pattern;
 final class Ordenes {
     private Ordenes() {}
 
-    private static final String VERBOS = "abre|abrir|abreme|lanza|inicia|toca|tocar|pulsa|presiona|oprime|escribe|escribir|escribele|teclea|envia|enviar|envialo|enviarlo|enviale|manda|mandale|dile|avisale|baja|bajar|bajale|sube|subir|subele|desliza|atras|vuelve|volver|regresa|ve|inicio|recientes|notificaciones|espera|bloquea|bloquear|apaga|pon|ponme|reproduce|coloca|pausa|pausar|para|deten|siguiente|anterior|reanuda|continua|toma|haz|saca|busca|buscame|googlea|investiga|entra|entrar|ingresa|metete|muestra|muestrame|describe|describeme|lee|leeme|traduce|traduceme|llama|llamar|llamale|marca|marcale|cuelga|prende|prender|enciende|encender|activa|desactiva|conecta|desconecta|desbloquea|desbloquear|desbloqueame|despierta|silencia|quita|quitale|reinicia|ponlo|ponla|abrelo|elige|publica";
+    private static final String VERBOS = "abre|abrir|abreme|lanza|inicia|toca|tocar|pulsa|presiona|oprime|escribe|escribir|escribele|teclea|envia|enviar|envialo|enviarlo|enviale|manda|mandale|dile|avisale|baja|bajar|bajale|sube|subir|subele|desliza|atras|vuelve|volver|regresa|ve|inicio|recientes|notificaciones|espera|bloquea|bloquear|apaga|pon|ponme|reproduce|coloca|pausa|pausar|para|deten|siguiente|anterior|reanuda|continua|toma|haz|saca|busca|buscame|googlea|investiga|entra|entrar|ingresa|metete|muestra|muestrame|describe|describeme|lee|leeme|traduce|traduceme|llama|llamar|llamale|marca|marcale|cuelga|prende|prender|enciende|encender|activa|desactiva|conecta|desconecta|desbloquea|desbloquear|desbloqueame|despierta|silencia|quita|quitale|reinicia|ponlo|ponla|abrelo|elige|publica|programa|programame|avisame|despiertame";
     private static final String MUSICA = "spotify|youtube music|yt music|youtube|deezer|tidal|apple music|amazon music|soundcloud";
     private static final String SITIOS = "google maps|maps|mapas|youtube|you tube|tiktok|tik tok|spotify|play store|google play|tienda|tienda de apps|google|internet|web|chrome|navegador";
 
@@ -104,15 +105,111 @@ final class Ordenes {
         return l.matches("(?:en|a)?\\s*lurveta") ? "" : l;
     }
 
-    private static String alarma(Matcher x) {
-        int h = Integer.parseInt(x.group(1)), min = 0;
-        String m = x.group(2), parte = x.group(3) == null ? "" : x.group(3);
-        if (m != null) min = m.equals("media") ? 30 : m.equals("cuarto") ? 15 : Integer.parseInt(m);
+    // ── Alarmas y avisos por tiempo, dichos de cualquier manera ─────────────────
+    // «programa una alarma a las 6 am», «la alarma pa las 5 y media», «despiértame a las seis», «avísame cuando pase
+    // una hora», «avísame en media hora», «temporizador de 10 minutos». Con un texto detrás («recuérdame en una hora
+    // que…») ya no es un aviso por tiempo: eso es un recordatorio y no sale de aquí.
+    private static final String N = "(?:\\d{1,3}|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veinti[a-z]+"
+        + "|(?:treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)(?: y (?:un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?)";
+    private static final String UNIDAD = "(segundos?|segunditos?|segs?|minutos?|minuticos?|minutitos?|mins?|horas?|horitas?|hrs?|h)";
+
+    /** «veinte», «treinta y cinco», «una», «45» → el número; -1 si no es uno. */
+    static int numero(String t) {
+        t = t == null ? "" : t.trim();
+        if (t.matches("\\d{1,4}")) return Integer.parseInt(t);
+        if (t.equals("una") || t.equals("uno")) return 1;
+        String[] u = { "cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciseis", "diecisiete", "dieciocho", "diecinueve", "veinte" };
+        for (int i = 0; i < u.length; i++) if (u[i].equals(t)) return i;
+        if (t.startsWith("veinti")) { int n = numero(t.substring(6)); return n >= 1 && n <= 9 ? 20 + n : -1; }
+        String[] d = { "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa" };
+        for (int i = 0; i < d.length; i++) {
+            if (!t.startsWith(d[i])) continue;
+            String r = t.substring(d[i].length()).trim();
+            if (r.isEmpty()) return 30 + 10 * i;
+            if (r.startsWith("y ")) { int n = numero(r.substring(2)); return n >= 1 && n <= 9 ? 30 + 10 * i + n : -1; }
+        }
+        return -1;
+    }
+
+    /** «una hora», «media hora», «hora y media», «2 horas y 15 minutos», «veinte minutos» → segundos; -1 si no es una duración. */
+    static int duracion(String t) {
+        t = (t == null ? "" : t.trim()).replaceAll("^(?:unos|unas|como|mas o menos|aproximadamente|aprox|ya) ", "").replaceAll(" (?:mas|exactos?|exactas?|de reloj)$", "");
+        if (t.matches("(?:una? )?media hor(?:a|ita)")) return 1800;
+        if (t.matches("(?:un )?cuarto de hora")) return 900;
+        if (t.matches("tres cuartos de hora")) return 2700;
+        Matcher x = Pattern.compile("(?:(" + N + ") )?" + UNIDAD + "(?: (?:(?:y|con) )?(?:(media|medio|cuarto)|(" + N + ") " + UNIDAD + "))?").matcher(t);
+        if (!x.matches()) return -1;
+        boolean solo = x.group(1) == null;
+        if (solo && x.group(3) == null && !x.group(2).matches("hora|minuto")) return -1;      // «en minutos» no dice cuántos
+        int n1 = solo ? 1 : numero(x.group(1)), m1 = vale(x.group(2));
+        if (n1 < 0) return -1;
+        long s = (long) n1 * m1;
+        if (x.group(3) != null) s += x.group(3).startsWith("med") ? m1 / 2 : m1 / 4;
+        if (x.group(4) != null) { int n2 = numero(x.group(4)); if (n2 < 0) return -1; s += (long) n2 * vale(x.group(5)); }
+        return s < 1 || s > 86400 ? -1 : (int) s;
+    }
+
+    private static int vale(String unidad) { return unidad.startsWith("s") ? 1 : unidad.startsWith("m") ? 60 : 3600; }
+
+    /** Una alarma a una hora del reloj. «duda» = no se dijo si es de la mañana o de la tarde: se pone la que llegue primero. */
+    static String alarmaDicha(String l) {
+        Matcher x = m("(?:(?:(?:pon|ponme|pone|programa|programame|crea|creame|configura|configurame|coloca|colocame|activa|activame|quiero|necesito|dame|hazme)(?: una?| la| mi| otra)? )?alarma|(?<levanta>despiertame|me despiertas|levantame|me levantas|despiertenme))"
+            + "(?: (?:para|pa|a|de|como|tipo)){0,2}(?<dia1> manana| hoy)?(?: (?:para|pa|a|como a|tipo))?(?: las?| el)? "
+            + "(?<hora>" + N + "|mediodia|medianoche)(?:(?::| y | con | )(?<min>" + N + "|media|cuarto)| menos (?<menos>" + N + "|cuarto))?(?: en punto)?"
+            + "(?: (?:de la |de el |del |en la |por la |a la )?(?<parte>manana|tarde|noche|madrugada|mediodia|dia|am|pm|a m|p m|a\\.m\\.?|p\\.m\\.?))?(?<dia2> (?:de )?manana| hoy)?", l);
+        if (x == null) return null;
+        String hora = x.group("hora"), parte = x.group("parte") == null ? "" : x.group("parte");
+        int h = hora.equals("mediodia") ? 12 : hora.equals("medianoche") ? 0 : numero(hora), min = 0;
+        if (x.group("min") != null) min = x.group("min").equals("media") ? 30 : x.group("min").equals("cuarto") ? 15 : numero(x.group("min"));
+        if (x.group("menos") != null) { int menos = x.group("menos").equals("cuarto") ? 15 : numero(x.group("menos")); if (menos < 1 || menos > 59) return null; min = 60 - menos; h -= 1; }
+        if (h < 0 || h > 23 || min < 0 || min > 59) return paso("decir", "texto", "No entendí esa hora para la alarma");
         boolean tarde = parte.startsWith("tarde") || parte.startsWith("noche") || parte.startsWith("p"), manana = parte.startsWith("man") || parte.startsWith("mad") || parte.startsWith("a");
-        if (tarde && h < 12) h += 12;
+        boolean reloj12 = !hora.startsWith("medi") && h >= 1 && h <= 12;
+        if (parte.startsWith("noche") && h == 12) h = 0;
+        else if (tarde && h < 12) h += 12;
         if (manana && h == 12) h = 0;
-        if (h > 23 || min > 59) return paso("decir", "texto", "No entendí esa hora para la alarma");
-        return paso("alarma", "hora", String.valueOf(h), "minuto", String.valueOf(min));
+        // «para mañana»: el reloj del teléfono solo sabe «la próxima vez que sea esa hora»; la app avisa si eso cae hoy
+        boolean otroDia = (x.group("dia1") != null && x.group("dia1").contains("manana")) || (x.group("dia2") != null && x.group("dia2").contains("manana"));
+        List<String> d = new ArrayList<>(Arrays.asList("hora", String.valueOf(h), "minuto", String.valueOf(min)));
+        // Sin «de la mañana» ni «de la tarde»: quien pide que lo despierten, o habla de mañana, dice la hora de la mañana; si no, decide el reloj
+        if (parte.isEmpty() && reloj12 && x.group("levanta") == null && !otroDia) { d.add("duda"); d.add("1"); }
+        if (otroDia) { d.add("manana"); d.add("1"); }
+        return paso("alarma", d.toArray(new String[0]));
+    }
+
+    /** Una hora de reloj de 12 dicha sin «de la mañana» ni «de la tarde»: la próxima vez que el reloj la marque. `ahora` en minutos del día. */
+    static int horaProxima(int h, int mi, int ahora) {
+        if (h < 1 || h > 12) return h;
+        int am = (h % 12) * 60 + mi;
+        return ahora >= am && ahora < am + 720 ? h % 12 + 12 : h % 12;
+    }
+
+    /** «las 3:00 de la tarde», «la 1:05 de la madrugada», «las 12:00 del mediodía». */
+    static String horaDicha(int h, int mi) {
+        int h12 = h % 12 == 0 ? 12 : h % 12;
+        String parte = h == 12 ? (mi == 0 ? "del mediodía" : "de la tarde") : h == 0 ? "de la noche" : h < 6 ? "de la madrugada" : h < 12 ? "de la mañana" : h < 19 ? "de la tarde" : "de la noche";
+        return (h12 == 1 ? "la 1" : "las " + h12) + ":" + (mi < 10 ? "0" : "") + mi + " " + parte;
+    }
+
+    /** «10 minutos», «1 hora», «1 hora y 30 minutos», «45 segundos»: para decirlo, sin abreviar. */
+    static String duracionDicha(int seg) {
+        int h = seg / 3600, m = seg % 3600 / 60, s = seg % 60;
+        List<String> p = new ArrayList<>();
+        if (h > 0) p.add(h + (h == 1 ? " hora" : " horas"));
+        if (m > 0) p.add(m + (m == 1 ? " minuto" : " minutos"));
+        if (s > 0) p.add(s + (s == 1 ? " segundo" : " segundos"));
+        return p.size() <= 1 ? (p.isEmpty() ? "0 segundos" : p.get(0)) : String.join(", ", p.subList(0, p.size() - 1)) + " y " + p.get(p.size() - 1);
+    }
+
+    /** Un aviso cuando pase un tiempo: el temporizador del teléfono. */
+    static String aviso(String l) {
+        Matcher x = m("(?:(?:pon|ponme|pone|programa|programame|inicia|iniciame|activa|activame|crea|creame|coloca|colocame|quiero|necesito|hazme)(?: una?| el| la| otro)? )?(?:temporizador|cronometro|timer|cuenta atras|cuenta regresiva|alarma)(?: (?:de|por|a|en|para|pa|dentro de))? (.+)", l);
+        if (x == null) x = m("(?:que )?(?:avisame|avisa|avises|me avisas|me avises|me avise|recuerdame|me recuerdas|despiertame|me despiertas|levantame|alertame)(?: (?:cuando|apenas|una vez)(?: que)? (?:pase|pasen|hayan pasado|haya pasado|se cumpla|se cumplan)| en| dentro de| al cabo de| despues de| luego de| de aqui a| a los| a las| a la) (.+)", l);
+        if (x == null) x = m("(?:cuenta|cuentame|contame|cronometra|cronometrame) (.+)", l);
+        if (x == null) x = m("(?:en|dentro de) (.+?) (?:me avisas|avisame|me despiertas|despiertame|me recuerdas|me levantas|me llamas la atencion)", l);
+        if (x == null) return null;
+        int s = duracion(x.group(1));
+        return s < 0 ? null : paso("temporizador", "segundos", String.valueOf(s));
     }
 
     // ── Brillo y volumen, dichos de cualquier manera ────────────────────────────
@@ -227,6 +324,7 @@ final class Ordenes {
         { "tomes|tomar|tome", "toma" }, { "pauses|pausar|pause", "pausa" }, { "silencies|silenciar|silencie", "silencia" }, { "muestres|mostrar|muestre", "muestra" },
         { "reinicies|reiniciar|reinicie", "reinicia" }, { "le digas|decirle|le diga", "dile" }, { "le escribas|escribirle|le escriba", "escríbele" }, { "le mandes|mandarle|le mande", "mándale" },
         { "le env[ií]es|enviarle|le env[ií]e", "envíale" }, { "le marques|marcarle|le marque", "márcale" }, { "publiques|publicar|publique", "publica" }, { "cuelgues|colgar|cuelgue", "cuelga" },
+        { "o[ií]r|escuchar|oigas|escuches", "pon" }, { "programes|programar|programe", "programa" }, { "avises|avisar|avise", "avísame" }, { "despiertes|despertar|despierte", "despiértame" },
     };
     private static final String MULETILLA = "(?:oye|oiga|hey|ey|eh+|mm+|este|esto|bueno|pues|a ver|mira|vea|ok|okay|listo|dale|hola|buenas|por favor|porfa|porfis|porfavor|nexa|amiga|parce)";
     private static final String CORTESIA = "(?:(?:(?:me|nos) )?(?:puedes|podr[ií]as|pod[eé]s|puede|podr[ií]a|ayudas a|haces el favor de)|(?:necesito|quiero|quisiera|me gustar[ií]a|te pido|te digo|dije) que(?: me)?|hazme el favor de|haceme el favor de|ay[uú]dame a|(?:quiero|necesito|quisiera|voy a|vamos a)|que)";
@@ -336,7 +434,7 @@ final class Ordenes {
             else if ((x = m("(apaga|apagar|apagame|apagalo|reinicia|reiniciar|reiniciame|reinicialo)(?: (?:el|la|mi|este))? (?:celular|cel|telefono|movil|dispositivo|equipo)(?: (?:por completo|del todo|completamente|totalmente|de una vez|ya))?", l)) != null) p = paso("apagar", "modo", x.group(1).startsWith("rein") ? "reiniciar" : "apagar");
             else if (m("(?:apaga|apagalo|apagar|apagate|apagala)", l) != null) p = paso("apagar", "modo", "cual");
             else if (m("(?:abre |muestra |saca )?(?:el )?menu de (?:apagado|encendido)", l) != null) p = paso("apagar", "modo", "menu");
-            else if (m(BATERIA + "|(?:cuanta|que|que tanta) carga (?:tengo|tiene|me queda|queda)|(?:esta|se esta) cargando(?: el (?:celular|telefono))?", l) != null) p = paso("info", "que", "bateria");
+            else if (m(BATERIA + "|(?:cuanta|que|que tanta) carga (?:tengo|tiene|me queda|queda)|(?:esta|se esta) cargando(?: el (?:celular|telefono))?|(?:cuanto|cuanta|que tanto|que tanta) (?:me |le )?queda de (?:pila|bateria|carga)", l) != null) p = paso("info", "que", "bateria");
             else if (m("(?:dime )?(?:que hora es|que horas son|la hora|que hora tienes|hora actual)", l) != null) p = paso("info", "que", "hora");
             else if (m("(?:dime )?(?:que dia es(?: hoy)?|que fecha es(?: hoy)?|a que (?:dia|fecha) estamos|la fecha(?: de hoy)?|fecha de hoy|a como estamos(?: hoy)?)", l) != null) p = paso("info", "que", "fecha");
             else if (m(NO_ORDEN + "(?:cuanto|cuanta|que|que tanto|como esta|como va|estado de|dime)(?: .*)? (?:almacenamiento|espacio|memoria)(?: .*)?", l) != null) p = paso("info", "que", "almacenamiento");
@@ -344,12 +442,12 @@ final class Ordenes {
             else if (m("(?:dime si )?(?:estoy conectad[oa](?: a (?:internet|wifi|la red))?|tengo (?:internet|wifi|conexion|datos|senal)|hay (?:internet|wifi|conexion)|a que (?:wifi|red) estoy conectad[oa]|como esta (?:el|la|mi) (?:internet|wifi|conexion|red|senal))", l) != null) p = paso("info", "que", "red");
             else if ((x = m("(enciende|prende|activa|pon|apaga|quita|desactiva)(?:me)?(?: la| el)? (?:linterna|flash)", l)) != null) p = paso("linterna", "estado", x.group(1).matches("apaga|quita|desactiva") ? "apagar" : "encender");
             else if ((x = m("(enciende|prende|activa|conecta|apaga|quita|desactiva|desconecta)(?:me)?(?: el| la| los)? (wifi|wi fi|wi-fi|bluetooth|blutu|bluetu)", l)) != null) p = paso("ajuste", "cual", x.group(2).startsWith("w") ? "wifi" : "bluetooth", "estado", x.group(1).matches("apaga|quita|desactiva|desconecta") ? "apagar" : "encender");
-            else if ((x = m("(?:pon|ponme|programa|crea|configura|despiertame)(?: una?)?(?: alarma)?(?: para| a)? las? (\\d{1,2})(?:(?::| y | con | )(\\d{1,2}|media|cuarto))?(?: horas?)?(?: (?:de la |de el |del |en la |por la )?(manana|tarde|noche|madrugada|mediodia|am|pm|a m|p m|a\\.m\\.|p\\.m\\.))?", l)) != null && (l.contains("alarma") || l.startsWith("despiertame"))) p = alarma(x);
-            else if ((x = m("(?:pon|ponme|programa|inicia|crea)(?: una?)? (?:temporizador|cronometro|timer|cuenta atras|cuenta regresiva) (?:de|por|a|en) (\\d{1,3}) (segundos?|minutos?|horas?)", l)) != null) p = paso("temporizador", "segundos", String.valueOf(Integer.parseInt(x.group(1)) * (x.group(2).startsWith("s") ? 1 : x.group(2).startsWith("m") ? 60 : 3600)));
+            else if ((bv = alarmaDicha(l)) != null) p = bv;
+            else if ((bv = aviso(l)) != null) p = bv;
             else if (m("(?:toma|haz|saca) (?:una? )?(?:captura|pantallazo|screenshot)(?: de (?:la )?pantalla)?", l) != null) p = paso("captura");
             else if (m("(?:pausa|pausar|para|deten)(?: (?:la )?(?:musica|cancion))?|(?:apaga|quita|calla) (?:la )?(?:musica|cancion)", l) != null) p = paso("media", "tecla", "pausa");
             else if (m("(?:siguiente|(?:pon |pasa a )?(?:la )?siguiente(?: cancion)?|pasa (?:la|de) cancion|cambia (?:la|de) cancion)", l) != null) p = paso("media", "tecla", "siguiente");
-            else if (m("(?:anterior|(?:pon )?(?:la )?(?:cancion )?anterior)", l) != null) p = paso("media", "tecla", "anterior");
+            else if (m("(?:anterior|(?:pon )?(?:la )?(?:cancion )?anterior|(?:devuelve|devuelvete|devuelveme|regresa|regresame|retrocede|vuelve)(?: a)?(?: la| esa| una)? cancion(?: anterior| de antes)?|la (?:cancion )?de antes)", l) != null) p = paso("media", "tecla", "anterior");
             else if (m("(?:reproduce|reanuda|continua)(?: (?:la )?musica)?", l) != null) p = paso("media", "tecla", "play");
             // Poner un video: «pon videos de gatos en TikTok», «pon el tráiler de Dune en YouTube»
             else if ((x = m("(?:pon|ponme|reproduce|coloca|muestrame|ver|quiero ver|quiero mirar|mirar)(?: (?:el|un|unos|los|algun|algunos))? videos? (?:de |del |sobre )?(.+?)(?: (?:en|por) (youtube|tiktok|tik tok))?", l)) != null) p = paso("video", "texto", orig(o, x, 1), "app", x.group(2));

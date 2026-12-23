@@ -49,7 +49,7 @@ public class OrdenesPrueba {
         es("busca recetas de arepas en Google", "[{\"tipo\":\"buscar\",\"texto\":\"recetas de arepas\",\"donde\":\"google\"}]");
         es("busca cómo cambiar una llanta", "[{\"tipo\":\"buscar\",\"texto\":\"cómo cambiar una llanta\"}]");
         es("busca tutoriales de Unity en YouTube", "[{\"tipo\":\"buscar\",\"texto\":\"tutoriales de Unity\",\"donde\":\"youtube\"}]");
-        es("pon una alarma a las 7", "[{\"tipo\":\"alarma\",\"hora\":\"7\",\"minuto\":\"0\"}]");
+        es("pon una alarma a las 7", "[{\"tipo\":\"alarma\",\"hora\":\"7\",\"minuto\":\"0\",\"duda\":\"1\"}]");
         es("Despiértame a las 6 y media de la mañana", "[{\"tipo\":\"alarma\",\"hora\":\"6\",\"minuto\":\"30\"}]");
         es("pon una alarma para las 6:30 pm", "[{\"tipo\":\"alarma\",\"hora\":\"18\",\"minuto\":\"30\"}]");
         es("pon un temporizador de 10 minutos", "[{\"tipo\":\"temporizador\",\"segundos\":\"600\"}]");
@@ -229,6 +229,44 @@ public class OrdenesPrueba {
         es("busca Lurveta en gugul", "[{\"tipo\":\"buscar\",\"texto\":\"Lurveta\",\"donde\":\"google\"}]");
         ok("«no, mejor» se reconoce como corrección", Ordenes.dudosa("llama a mamá, no, mejor a papá") && !Ordenes.dudosa("no veo nada") && !Ordenes.dudosa("pon mejor música"));
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "qué estoy viendo en la pantalla", "qué es lo que estoy viendo", "dime qué estoy viendo", "qué estoy viendo en el celular", "nexa, ¿qué estoy viendo ahora?", "qué es lo que tengo en la pantalla");
+        // Alarmas y avisos por tiempo, como los dice la gente
+        varias("[{\"tipo\":\"alarma\",\"hora\":\"6\",\"minuto\":\"0\"}]", "programa una alarma a las 6 am", "programe una alarma a las 6 am", "pon una alarma a las 6 de la mañana", "alarma a las 6 am", "pon una alarma a las seis de la mañana",
+            "despiértame a las 6", "Nexa, quiero que me pongas una alarma a las 6 a.m.", "ponme la alarma para las 6 de la mañana porfa", "levántame a las seis");
+        varias("[{\"tipo\":\"alarma\",\"hora\":\"5\",\"minuto\":\"30\",\"duda\":\"1\"}]", "pon la alarma pa las 5 y media", "alarma a las 5:30", "pon alarma 5 30", "ponme una alarma a las cinco y treinta");
+        es("pon una alarma a las 3 pm", "[{\"tipo\":\"alarma\",\"hora\":\"15\",\"minuto\":\"0\"}]");
+        es("alarma a la una y media de la tarde", "[{\"tipo\":\"alarma\",\"hora\":\"13\",\"minuto\":\"30\"}]");
+        es("pon una alarma a las 7 menos cuarto de la mañana", "[{\"tipo\":\"alarma\",\"hora\":\"6\",\"minuto\":\"45\"}]");
+        es("alarma a las 12 de la noche", "[{\"tipo\":\"alarma\",\"hora\":\"0\",\"minuto\":\"0\"}]");
+        es("alarma a las 12 del día", "[{\"tipo\":\"alarma\",\"hora\":\"12\",\"minuto\":\"0\"}]");
+        es("pon una alarma a las 15:30", "[{\"tipo\":\"alarma\",\"hora\":\"15\",\"minuto\":\"30\"}]");
+        es("pon una alarma para mañana a las 6", "[{\"tipo\":\"alarma\",\"hora\":\"6\",\"minuto\":\"0\",\"manana\":\"1\"}]");
+        es("pon la alarma a las 25", "[{\"tipo\":\"decir\",\"texto\":\"No entendí esa hora para la alarma\"}]");
+        varias("[{\"tipo\":\"temporizador\",\"segundos\":\"3600\"}]", "avísame cuando pase una hora", "avisame en una hora", "quiero que me avises cuando pase una hora", "ponme un temporizador de una hora", "avísame dentro de una hora",
+            "en una hora me avisas", "pon una alarma en una hora", "recuérdame en una hora", "avísame cuando pasen 60 minutos");
+        es("avísame en media hora", "[{\"tipo\":\"temporizador\",\"segundos\":\"1800\"}]");
+        es("avísame cuando pase hora y media", "[{\"tipo\":\"temporizador\",\"segundos\":\"5400\"}]");
+        es("avísame en dos horas y quince minutos", "[{\"tipo\":\"temporizador\",\"segundos\":\"8100\"}]");
+        es("avísame en veinticinco minutos", "[{\"tipo\":\"temporizador\",\"segundos\":\"1500\"}]");
+        es("que me avises en un cuarto de hora", "[{\"tipo\":\"temporizador\",\"segundos\":\"900\"}]");
+        es("cuenta 10 minutos", "[{\"tipo\":\"temporizador\",\"segundos\":\"600\"}]");
+        es("temporizador de 90 segundos", "[{\"tipo\":\"temporizador\",\"segundos\":\"90\"}]");
+        es("despiértame en 8 horas", "[{\"tipo\":\"temporizador\",\"segundos\":\"28800\"}]");
+        es("programa una alarma para las 6 am y avísame cuando pase una hora", "[{\"tipo\":\"alarma\",\"hora\":\"6\",\"minuto\":\"0\"},{\"tipo\":\"temporizador\",\"segundos\":\"3600\"}]");
+        // Un recordatorio con texto no es un aviso por tiempo: no sale de las reglas del teléfono
+        ok("un recordatorio con texto no se vuelve temporizador", Ordenes.entender("recuérdame en una hora que tengo que sacar la ropa") == null && Ordenes.entender("avísame cuando llegue mamá") == null && Ordenes.entender("cuenta hasta diez") == null);
+        ok("números dichos con palabras", Ordenes.numero("veinticinco") == 25 && Ordenes.numero("treinta y cinco") == 35 && Ordenes.numero("una") == 1 && Ordenes.numero("dieciseis") == 16 && Ordenes.numero("45") == 45 && Ordenes.numero("muchos") == -1);
+        ok("duraciones", Ordenes.duracion("media hora") == 1800 && Ordenes.duracion("hora y media") == 5400 && Ordenes.duracion("un minuto y medio") == 90 && Ordenes.duracion("2 horas 30 minutos") == 9000 && Ordenes.duracion("minutos") == -1 && Ordenes.duracion("30 horas") == -1);
+        // Sin «de la mañana» ni «de la tarde», la alarma es la próxima vez que el reloj marque esa hora
+        ok("«a las 3» dicho a la 1 de la tarde es a las 3 de la tarde", Ordenes.horaProxima(3, 0, 13 * 60) == 15);
+        ok("«a las 3» dicho a las 5 de la tarde es a las 3 de la madrugada", Ordenes.horaProxima(3, 0, 17 * 60) == 3);
+        ok("«a las 7» dicho a las 6:50 de la mañana es a las 7 de la mañana", Ordenes.horaProxima(7, 0, 6 * 60 + 50) == 7);
+        ok("«a las 12» dicho a las 10 de la noche es medianoche", Ordenes.horaProxima(12, 0, 22 * 60) == 0);
+        ok("«a las 12» dicho a las 9 de la mañana es mediodía", Ordenes.horaProxima(12, 0, 9 * 60) == 12);
+        ok("la hora se dice completa", "las 3:00 de la tarde".equals(Ordenes.horaDicha(15, 0)) && "la 1:05 de la madrugada".equals(Ordenes.horaDicha(1, 5)) && "las 12:00 del mediodía".equals(Ordenes.horaDicha(12, 0)) && "las 12:30 de la noche".equals(Ordenes.horaDicha(0, 30)) && "las 6:00 de la mañana".equals(Ordenes.horaDicha(6, 0)));
+        ok("la duración se dice sin abreviar", "10 minutos".equals(Ordenes.duracionDicha(600)) && "1 hora".equals(Ordenes.duracionDicha(3600)) && "1 hora y 30 minutos".equals(Ordenes.duracionDicha(5400)) && "45 segundos".equals(Ordenes.duracionDicha(45)) && "2 horas, 15 minutos y 1 segundo".equals(Ordenes.duracionDicha(8101)));
+        es("cuánto me queda de pila", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
+        es("quiero oír vallenato", "[{\"tipo\":\"musica\",\"texto\":\"vallenato\"}]");
+        varias("[{\"tipo\":\"media\",\"tecla\":\"anterior\"}]", "devuelve la canción", "regresa a la canción anterior", "la de antes");
         // Con la pantalla apagada: «prende el celular» y lo que siga
         varias("[{\"tipo\":\"despertar\"}]", "prende el celular", "enciende la pantalla", "prende la pantalla", "desbloquea el celular", "desbloquea el teléfono", "despierta el celular", "enciende el teléfono", "Nexa, prende el celular");
         es("prende el celular y abre TikTok", "[{\"tipo\":\"despertar\"},{\"tipo\":\"abrir_app\",\"app\":\"TikTok\"}]");
