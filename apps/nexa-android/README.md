@@ -152,7 +152,7 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   bloquear y contestar llamadas. Lo que muestra mensajes, contactos o apps espera al desbloqueo.
 - Riesgo que el dueño conoce: quien esté cerca oye el PIN.
 
-### Conversación, emergencia, mensajes y cámara (0.5)
+### Conversación, emergencia, mensajes, cámara, recordatorios y ubicación (0.5)
 
 - **Conversar sin botones.** Tras un «nexa», Nexa sigue oyendo unos segundos entre órdenes y escucha sola cuando
   pregunta algo. Se cierra con «gracias» o con silencio. Con la conversación abierta, lo que envía algo pide confirmación
@@ -170,6 +170,22 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   de texto incluido en la app): la foto no sale de ahí y no gasta mensajes. «¿Qué tengo al frente?» sí manda una foto a
   Nexa en el servidor (`POST /nexus/pantalla`, con `origen: "camara"`) y gasta un mensaje. Ninguna foto se guarda. La cámara
   de Nexa se abre también con el teléfono bloqueado.
+- **Recordatorios y citas.** «Mañana a las 3 pm tengo que entregar una tarea, recuérdamelo» se guarda de una vez y Nexa
+  repite el día y la hora que entendió; solo pregunta lo que falte (qué, cuándo, o «¿de la mañana o de la noche?»). Se
+  guardan en el teléfono y los despierta una alarma del sistema, así que suenan con la app cerrada y tras reiniciar. Al
+  sonar, Nexa lo dice y escucha «listo» o «en 10 minutos»; sin respuesta repite a los 5 minutos, hasta tres veces, y deja
+  la notificación. Las citas avisan una hora antes y a la hora, y con el permiso de calendario quedan también ahí.
+  «¿Qué tengo mañana?», «borra lo de la tarea» y «deshacer». El texto de un recordatorio no va al registro del teléfono.
+  La alarma del reloj («pon una alarma a las 6») y el temporizador siguen yendo a la app de reloj.
+- **Ubicación.** «¿Dónde estoy?» dice la dirección del sitio («Estás en la carrera 7 número 12-40, La Candelaria,
+  Bogotá»); la averigua el servicio de direcciones del propio teléfono y no pasa por el servidor de Lurveta. Sin internet
+  dice las coordenadas. «Mi casa es aquí» o «mi trabajo queda en la calle 72…» guardan un lugar en el teléfono; si ya
+  había uno con ese nombre, pregunta antes de cambiarlo. «Llévame a la casa» abre la navegación de Google Maps, que guía
+  en voz alta; la primera vez pregunta si va caminando, en carro o en bus y lo recuerda. «Llévame a la terminal» sirve con
+  cualquier sitio. Ni el sitio ni el destino se escriben en el registro del teléfono. Desde la 0.5, «¿dónde estoy?» es el
+  lugar; la pantalla se pregunta con «¿qué estoy viendo?» o «¿en qué app estoy?».
+- **Su propia voz.** Al abrir el micrófono, Nexa descarta una vez lo que sea igual al final de lo que acaba de decir
+  (su eco); si la persona lo repite, vale. Un «no», «espera» o «cancela» nunca se descartan.
 
 ## Qué NO hace todavía
 
@@ -200,8 +216,10 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
 | `WRITE_SETTINGS` | Cambiar el brillo | Permiso especial: la primera vez que se pide el brillo, Nexa abre su pantalla en Ajustes y lo enciende |
 | `SET_ALARM` | Alarmas y temporizadores en la app de reloj | Al instalar (Android no pregunta) |
 | `SEND_SMS` | El SMS de emergencia a los contactos de emergencia | Al preparar la emergencia en la app |
-| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` | La ubicación que va en el SMS de emergencia | Al preparar la emergencia; «todo el tiempo» se pide aparte |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` | La ubicación que va en el SMS de emergencia, «¿dónde estoy?», guardar lugares y abrir rutas | Al preparar la emergencia o al encender «Saber dónde estoy»; «todo el tiempo» se pide aparte y solo lo usa la emergencia |
 | `CAMERA` | Billetes, papeles y «¿qué tengo al frente?» | Al encender «Ver con la cámara», o la primera vez que se pide |
+| `USE_EXACT_ALARM` (y `SCHEDULE_EXACT_ALARM` hasta Android 12), `RECEIVE_BOOT_COMPLETED` | Que un recordatorio suene a su hora exacta y siga programado tras reiniciar | Al instalar (Android no pregunta) |
+| `READ_CALENDAR`, `WRITE_CALENDAR` | Dejar las citas también en el calendario del teléfono | Solo si se enciende «Citas en mi calendario»; sin él los recordatorios funcionan igual |
 | Acceso a notificaciones (servicio `MensajesNexa`) | Leer los mensajes de WhatsApp y WhatsApp Business, y responderlos | Se enciende a mano en Ajustes → Acceso a notificaciones; Nexa solo mira las de WhatsApp |
 | Accesibilidad (servicio `ManosNexa`) | Leer la pantalla y tocar, escribir y deslizar en otras apps | Se enciende a mano en Ajustes → Accesibilidad |
 
@@ -313,6 +331,11 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 - `…/EmergenciaNexa.java` — contactos de emergencia, llamadas y SMS. `…/MensajesNexa.java` — lee las notificaciones de WhatsApp;
   `…/Mensajes.java` (Java puro) decide cómo se dicen. `…/CamaraNexa.java` — la pantalla que toma la foto; `…/Lector.java` — lee letras
   dentro del teléfono; `…/Billetes.java` (Java puro) — de cuánto es un billete. Pruebas sin Android: `MensajesPrueba.java` y `BilletesPrueba.java`.
+- `…/Recordatorios.java` (Java puro) — entiende el pedido, calcula el día y la hora y arma lo que se dice; `…/RecordatoriosNexa.java` —
+  los guarda, programa la alarma y los hace sonar; `…/RecordatorioAviso.java` — recibe la alarma, el arranque del teléfono y los
+  botones del aviso. Prueba sin Android: `RecordatoriosPrueba.java`, con el reloj fijo.
+- `…/Lugares.java` (Java puro) — entiende «¿dónde estoy?», «mi casa es aquí» y «llévame a…», lee una dirección en voz alta y arma la
+  ruta; `…/UbicacionNexa.java` — la posición, la dirección, los lugares guardados y abrir el mapa. Prueba sin Android: `LugaresPrueba.java`.
 - `pruebas/emulador/` — la prueba en un Android de prueba (`.github/workflows/nexa-android-emulador.yml`): tramo 04 (las 61 de la 0.4)
   y tramo 05 (lo nuevo). `Imagenes.java` dibuja las «fotos» de la cámara: letras sobre un fondo liso, no fotos de billetes.
 - `pruebas/interfaz.cjs` — prueba de la interfaz en un navegador con tamaño de celular (API, voz, avisos y manos simulados).

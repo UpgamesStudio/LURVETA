@@ -220,7 +220,7 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "lee la pantalla", "léeme la pantalla", "qué dice la pantalla", "lee lo que dice en mi pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "traduce la pantalla", "traduce lo que dice mi pantalla", "tradúceme la pantalla", "traduce lo que hay en la pantalla");
         // La pantalla, como pregunta la gente (nadie dice «descripción de pantalla»)
-        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "nexa que estoy viendo?", "¿qué estoy viendo?", "qué veo", "qué hay aquí", "qué es esto", "qué me salió", "qué salió aquí", "en qué estoy", "dónde estoy", "qué tengo abierto", "en qué app estoy", "qué pasó aquí");
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "nexa que estoy viendo?", "¿qué estoy viendo?", "qué veo", "qué hay aquí", "qué es esto", "qué me salió", "qué salió aquí", "en qué estoy", "qué tengo abierto", "en qué app estoy", "qué pasó aquí");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "qué dice ahí", "qué dice aquí", "léeme eso", "lee esto", "léeme lo que dice ahí", "dime qué dice aquí", "léelo");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "tradúceme esto", "traduce esto", "qué dice en español", "traduce lo que dice ahí");
         es("traduce esto al inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"inglés\"}]");
@@ -326,8 +326,8 @@ public class OrdenesPrueba {
         es("temporizador de 90 segundos", "[{\"tipo\":\"temporizador\",\"segundos\":\"90\"}]");
         es("despiértame en 8 horas", "[{\"tipo\":\"temporizador\",\"segundos\":\"28800\"}]");
         es("programa una alarma para las 6 am y avísame cuando pase una hora", "[{\"tipo\":\"alarma\",\"hora\":\"6\",\"minuto\":\"0\"},{\"tipo\":\"temporizador\",\"segundos\":\"3600\"}]");
-        // Un recordatorio con texto no es un aviso por tiempo: no sale de las reglas del teléfono
-        ok("un recordatorio con texto no se vuelve temporizador", Ordenes.entender("recuérdame en una hora que tengo que sacar la ropa") == null && Ordenes.entender("avísame cuando llegue mamá") == null && Ordenes.entender("cuenta hasta diez") == null);
+        // Un recordatorio con texto no es un aviso por tiempo: desde la 0.5 es un recordatorio (pruebas/RecordatoriosPrueba.java)
+        ok("un recordatorio con texto no se vuelve temporizador", "[{\"tipo\":\"recordatorio\",\"texto\":\"sacar la ropa\",\"en_segundos\":3600}]".equals(Ordenes.entender("recuérdame en una hora que tengo que sacar la ropa")) && Ordenes.entender("avísame cuando llegue mamá") == null && Ordenes.entender("cuenta hasta diez") == null);
         ok("números dichos con palabras", Ordenes.numero("veinticinco") == 25 && Ordenes.numero("treinta y cinco") == 35 && Ordenes.numero("una") == 1 && Ordenes.numero("dieciseis") == 16 && Ordenes.numero("45") == 45 && Ordenes.numero("muchos") == -1);
         ok("duraciones", Ordenes.duracion("media hora") == 1800 && Ordenes.duracion("hora y media") == 5400 && Ordenes.duracion("un minuto y medio") == 90 && Ordenes.duracion("2 horas 30 minutos") == 9000 && Ordenes.duracion("minutos") == -1 && Ordenes.duracion("30 horas") == -1);
         // Sin «de la mañana» ni «de la tarde», la alarma es la próxima vez que el reloj marque esa hora
@@ -341,6 +341,10 @@ public class OrdenesPrueba {
         es("cuánto me queda de pila", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
         es("quiero oír vallenato", "[{\"tipo\":\"musica\",\"texto\":\"vallenato\"}]");
         varias("[{\"tipo\":\"media\",\"tecla\":\"anterior\"}]", "devuelve la canción", "regresa a la canción anterior", "la de antes");
+        // 0.5: «¿dónde estoy?» ya es el sitio donde está la persona, no la pantalla; la pantalla se pregunta de las otras formas
+        varias("[{\"tipo\":\"ubicacion\"}]", "¿dónde estoy?", "nexa, dime dónde estoy", "en qué barrio estoy", "cuál es mi ubicación", "en qué dirección estoy");
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "dónde quedé", "dónde estoy metido", "en qué app estoy");
+        varias("[{\"tipo\":\"navegar\",\"destino\":\"la casa\"}]", "llévame a la casa", "nexa llévame a la casa por favor", "cómo llego a la casa", "quiero ir a la casa");
         // De usted y con el pronombre pegado: «ábrame», «búsqueme», «márquele», «llévame»
         es("ábrame la cámara", "[{\"tipo\":\"abrir_app\",\"app\":\"cámara\"}]");
         es("búsqueme recetas de arepas en yutub", "[{\"tipo\":\"buscar\",\"texto\":\"recetas de arepas\",\"donde\":\"youtube\"}]");

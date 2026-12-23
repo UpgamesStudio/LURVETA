@@ -290,7 +290,7 @@ final class PanelNexa {
             ui.removeCallbacks(pronto);
             parcial = "";
             // Se oyó a sí misma: no es un pedido. Sigue escuchando sin decir nada más.
-            if (esEco(t)) {
+            if (esEco(t, true)) {
                 Log.i(TAG, "panel: eco de su propia voz, no se toma como pedido");
                 if (abierta) { if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run(); }
                 else if (++fallos < 3) escuchar(); else ui.postDelayed(autoCierre, 4000);
@@ -704,12 +704,25 @@ final class PanelNexa {
         } catch (Exception ignorada) { /* sin teclado */ }
     }
 
-    // ¿Lo que se oyó es la propia voz de Nexa? Pasa si el micrófono alcanza a oír el final de lo que ella dijo.
-    private boolean esEco(String oido) {
-        String a = Parecido.llano(oido), b = Parecido.llano(ultimoDicho);
-        if (a.isEmpty() || b.isEmpty() || SystemClock.uptimeMillis() - calloEn > 9000) return false;
-        if (!(" " + b + " ").contains(" " + a + " ")) return false;
-        return a.split(" ").length >= 3 || b.endsWith(a) || b.equals(a);
+    // ¿Lo que se oyó es la propia voz de Nexa? Pasa si el micrófono, al abrirse, alcanza a oír el final de lo que ella dijo.
+    // Solo puede pasar en los primeros segundos y solo con el final de la frase (Parecido.eco). Como la persona también
+    // puede contestar justo con esas palabras («¿…de la mañana o de la noche?» «de la noche»), se descarta una sola vez:
+    // si lo repite, es ella. Un «no» o un «espera» nunca se descartan.
+    private boolean esEco(String oido, boolean final_) {
+        if (SystemClock.uptimeMillis() - calloEn > VENTANA_ECO) return false;
+        if (!Parecido.eco(oido, ultimoDicho)) return false;
+        if (!final_) return true;
+        String a = Parecido.llano(oido);
+        if (a.equals(ecoVisto)) { ecoVisto = ""; return false; }
+        ecoVisto = a;
+        return true;
+    }
+    private static final long VENTANA_ECO = 3200;
+    private String ecoVisto = "";
+
+    /** Solo en pruebas: lo oído llega por adb. `eco`: como si el micrófono lo hubiera oído apenas Nexa terminó de hablar. */
+    void oyoDePrueba(final String texto, final boolean eco) {
+        ui.post(() -> { calloEn = eco ? SystemClock.uptimeMillis() : 0; oyo(texto); });
     }
 
     private void decir(String t) {
@@ -831,6 +844,7 @@ final class PanelNexa {
             resto = t.substring(corte + 1).trim();
         }
         ultimoDicho = dicho;
+        ecoVisto = "";
         // tiempo de sobra para decirlo, por si el motor de voz nunca avisa que terminó (o lo lee TalkBack)
         long tope = 1500 + dicho.length() * 85L;
         // ¿Sonaba música o un video antes de que ella hablara? (su propia voz y sus tonos no cuentan)
@@ -889,7 +903,7 @@ final class PanelNexa {
                     @Override public void onEvent(int t, Bundle b) { }
                     @Override public void onPartialResults(Bundle b) {
                         String t = primero(b);
-                        if (t.isEmpty() || esEco(t)) return;
+                        if (t.isEmpty() || esEco(t, false)) return;
                         ui.removeCallbacks(finAbierta);
                         decir(t);
                         if (!t.equals(parcial)) { parcial = t; ui.removeCallbacks(pronto); ui.postDelayed(pronto, 900); }

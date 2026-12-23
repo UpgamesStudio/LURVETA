@@ -14,7 +14,8 @@ public class CapacidadesPrueba {
     public static void main(String[] a) {
         String todo = Capacidades.dicho(Collections.<String>emptySet());
         ok("lo dicho nombra llamar", todo.contains("llamar") && todo.contains("WhatsApp") && todo.contains("brillo") && todo.contains("pantalla") && todo.contains("publicar"));
-        ok("lo dicho es corto para oírlo (" + todo.length() + ")", todo.length() < 520);
+        // Pasa de 430 letras: el panel lo dice en dos partes («di sigue»). Que no crezca más que eso
+        ok("lo dicho cabe en dos partes para oírlo (" + todo.length() + ")", todo.length() < 600);
         ok("lo dicho no trae símbolos", !todo.matches("(?s).*[*#`_\\[\\]].*"));
         String sin = Capacidades.dicho(Arrays.asList("contactos", "llamadas", "archivos"));
         ok("sin Contactos no ofrece llamar ni mandar WhatsApp", !sin.contains("llamar,") && !sin.contains("mandar WhatsApp") && !sin.contains("contestar"));
@@ -25,6 +26,9 @@ public class CapacidadesPrueba {
         ok("ofrece la cámara", todo.contains("leer billetes y papeles"));
         String sinCamara = Capacidades.dicho(Arrays.asList("camara"));
         ok("sin el permiso de la cámara no la ofrece y dice qué falta", !sinCamara.contains("leer billetes") && sinCamara.contains("el permiso de la cámara"));
+        ok("ofrece los recordatorios", todo.contains("recordarte cosas y citas"));
+        ok("ofrece la ubicación", todo.contains("decirte dónde estás y llevarte a un sitio"));
+        ok("sin el permiso de ubicación no la ofrece y dice qué falta", !Capacidades.dicho(Arrays.asList("ubicacion")).contains("decirte dónde estás") && Capacidades.dicho(Arrays.asList("ubicacion")).contains("el permiso de ubicación"));
         ok("sin Contactos dice qué permiso falta", sin.contains("Contactos") && sin.contains("Teléfono") && sin.contains("archivos"));
         ok("sin archivos no ofrece publicar", !sin.contains("publicar archivos"));
         String lista = Capacidades.lista(Collections.<String>emptySet());

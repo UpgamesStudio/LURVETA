@@ -415,6 +415,10 @@ final class Ordenes {
         return p != null && p.startsWith("[{\"tipo\":\"emergencia\"") && !p.contains("\"modo\"");
     }
 
+    /** Solo en pruebas: el reloj y la zona con que se calculan las fechas de los recordatorios (0 y null = los del teléfono). */
+    static long relojDePrueba;
+    static java.util.TimeZone zonaDePrueba;
+
     static String entender(String texto) {
         String original = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFC).replaceAll("[¿?¡!]", " ").trim().replaceAll("[.]+$", "").trim();
         // «Nexa, describe…», «oye Nexa abre…», «…por favor»: el saludo y la cortesía no son parte de la orden
@@ -431,6 +435,17 @@ final class Ordenes {
         // «Ayúdame a buscar…» o «necesito ayuda con la tarea» son órdenes normales y no pasan por aquí.
         Matcher sos = SOS.matcher(todo);
         if (sos.matches()) return "[" + (sos.group(1) == null ? paso("emergencia") : paso("emergencia", "contacto", original.substring(sos.start(1), sos.end(1)).trim())) + "]";
+        // Recordatorios y citas: la frase va entera, porque trae comas e «y» que no son órdenes aparte («…, recuérdamelo»)
+        long ahora = relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis();
+        java.util.TimeZone zona = zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault();
+        // «Anota este sitio como mi casa» guarda un lugar, no un recordatorio
+        String sitio = Lugares.entender(todo, original);
+        if (sitio != null && sitio.startsWith("{\"tipo\":\"lugar_guardar\"")) return "[" + sitio + "]";
+        String rec = Recordatorios.agenda(todo, ahora, zona);
+        if (rec == null) rec = Recordatorios.quitar(todo, original);
+        if (rec == null) rec = Recordatorios.deshacer(todo);
+        if (rec == null) { Recordatorios.Pedido pedido = Recordatorios.pedido(todo, original, ahora, zona); if (pedido != null) rec = Recordatorios.paso(pedido); }
+        if (rec != null) return "[" + rec + "]";
         List<int[]> trozos = new ArrayList<>();
         Matcher c = CORTE.matcher(todo);
         int ini = 0;
@@ -448,7 +463,7 @@ final class Ordenes {
             String l = l0.trim(), o = o0.substring(izq, izq + l.length());
             if (l.isEmpty()) continue;
             Matcher x;
-            String p, app = null, chatDe = null, chatApp = null;
+            String p, app = null, chatDe = null, chatApp = null, lugar;
             boolean trasWa = !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app") && apps.get(apps.size() - 1) != null && llano(apps.get(apps.size() - 1)).matches("(?:" + WA + ")");
             String bv = brilloVolumen(l);
             if (bv != null) p = bv;
@@ -460,6 +475,8 @@ final class Ordenes {
             else if ((x = m("(?:quita|quitame|elimina|borra|saca)(?: a)?(?: mi)? (.+?) de(?: mis| los)? contactos? de (?:emergencia|emergencias)", l)) != null) p = paso("emergencia_contacto", "accion", "quitar", "contacto", orig(o, x, 1));
             else if (m("(?:llama|llamale|llame|marca|marcale|marque)(?: a| al)?(?: la| el| los| una)? (?:emergencias|linea de emergencias?|numero de emergencias?|policia|ambulancia|bomberos|123|911|112)", l) != null) p = paso("emergencia", "modo", "linea");
             else if (m("(?:dime |muestrame |lee |leeme )?(?:cuales|quienes) son mis contactos de (?:emergencia|emergencias)|(?:dime |muestrame |lee |leeme )?mis contactos de (?:emergencia|emergencias)|a quien(?:es)? (?:llamas|llamarias|le avisas|avisas) en (?:una |caso de )?emergencia|(?:tengo|cuantos) contactos de emergencia(?: tengo)?", l) != null) p = paso("emergencia_contacto", "accion", "lista");
+            // Ubicación: «¿dónde estoy?», «mi casa es aquí», «llévame a la casa» (la posición no pasa por el servidor)
+            else if ((lugar = Lugares.entender(l, o)) != null) p = lugar;
             // La cámara: de cuánto es un billete, leer un papel y qué hay al frente (no es la pantalla: es lo que está fuera del teléfono).
             // Ojo: a estas reglas la frase llega sin las muletillas, y «este» a mitad de frase es una de ellas («lee este papel» llega «lee papel»).
             else if (m("(?:" + DET + "billete (?:es|sera|esta|si es|si sera) (?:" + FALSO + ")|(?:es|sera|esta) (?:" + FALSO + ") " + DET + "billete|(?:mira|revisa|dime|sabes|puedes saber|puedes decirme) si " + DET + "billete (?:es|esta) (?:" + FALSO + "))", l) != null)

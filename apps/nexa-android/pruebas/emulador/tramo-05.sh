@@ -379,7 +379,8 @@ gancho "--es camara_fotos vacio.png" 1
 decir 'nexa que dice este papel' 1
 espera_n 'lector:' 2 60
 espera_n 'panel: escuchando' 1 30
-gancho "--es oido 'no'" 8
+# El «no» llega apenas Nexa termina de decir «…dime sí o no»: no es su eco, es la respuesta
+gancho "--es oido_eco 'no'" 8
 marca 'PAPEL VACIO' 'paso:|fin ok|panel: dice|cámara:|lector:' 20
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
 
@@ -405,5 +406,155 @@ sleep 8
 marca 'BILLETE CON LA PANTALLA APAGADA' 'paso:|fin ok|panel: dice|cámara:|billete:|lector:' 20
 $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2
 gancho "--es camara_fotos ''" 1
+
+echo "=== 0.5 RECORDATORIOS Y CITAS: guardar en una frase, sonar a la hora y responder por voz ==="
+$ADB shell input keyevent 3; sleep 2
+gancho "--es rec_limpia 1" 1
+$ADB logcat -c || true
+# Como lo pidió: en una frase, Nexa lo guarda sin preguntar y lo repite
+decir 'nexa manana a las 3 pm tengo que entregar una tarea recuerdamelo' 1
+espera_n 'panel: escuchando' 1 25
+marca 'GUARDAR' 'paso:|fin ok|panel: dice|recordatorios:' 12
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# Si falta el cuándo, lo pregunta; y «a las 8», sin mañana ni noche, también
+decir 'nexa recuerdame llamar a juan' 1
+espera_n 'panel: escuchando' 1 25
+gancho "--es oido 'manana a las 8'" 1
+espera_n 'panel: escuchando' 2 25
+gancho "--es oido 'de la manana'" 1
+espera_n 'panel: escuchando' 3 25
+marca 'PREGUNTAS' 'paso:|fin ok|panel: dice|recordatorios:' 20
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# «¿Qué tengo mañana?», borrar uno por lo que dice, y «deshacer»
+decir 'nexa que tengo manana' 1
+espera_n 'panel: escuchando' 1 25
+gancho "--es oido 'borra lo de la tarea'" 1
+espera_n 'panel: escuchando' 2 25
+gancho "--es oido 'deshacer'" 1
+espera_n 'panel: escuchando' 3 25
+gancho "--es rec_cuantos 1" 1
+marca 'AGENDA' 'paso:|fin ok|panel: dice|recordatorios:|prueba: recordatorios' 20
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# El eco: si el micrófono alcanza a oír el final de lo que Nexa acaba de decir, no lo toma como respuesta y sigue oyendo
+decir 'nexa recuerdame comprar pan' 1
+espera_n 'panel: escuchando' 1 25
+gancho "--es oido_eco 'te lo recuerdo'" 1
+espera_n 'panel: eco de su propia voz' 1 10
+espera_n 'panel: escuchando' 2 25
+gancho "--es oido 'manana a las 9 de la noche'" 1
+espera_n 'panel: escuchando' 3 25
+marca 'ECO' 'paso:|fin ok|panel: dice|panel: eco|recordatorios:' 20
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# Una cita: avisa una hora antes y a la hora
+decir 'nexa tengo cita con el medico el viernes a las 10 de la manana' 1
+espera_n 'panel: escuchando' 1 25
+marca 'CITA' 'paso:|fin ok|panel: dice|recordatorios:' 12
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# Suena de verdad: en 20 segundos. Lo dice, escucha «en 1 minuto», vuelve a sonar y con «listo» se va
+decir 'nexa recuerdame en 20 segundos que saque la ropa' 1
+espera_n 'panel: escuchando' 1 25
+gancho "--es oido 'gracias'" 2
+espera_n 'recordatorios: suena' 1 50
+espera_n 'panel: escuchando' 2 25
+echo "aviso en la barra mientras suena: $($ADB shell dumpsys notification --noredact | grep -c 'com.lurveta.nexa|7300|')"
+foto e05-10-recordatorio
+gancho "--es oido 'en 1 minuto'" 1
+espera_n 'recordatorios: pospuesto' 1 15
+espera_n 'recordatorios: suena' 2 90
+espera_n 'panel: escuchando' 3 25
+gancho "--es oido 'listo'" 1
+espera_n 'recordatorios: listo' 1 15
+sleep 4
+marca 'SUENA' 'paso:|fin ok|panel: dice|recordatorios:' 30
+
+# Uno que se pasó con el teléfono apagado: al encender lo dice
+gancho "--es rec_prueba 'texto=tomar la pastilla;hace=1800'" 1
+gancho "--es rec_suena 1" 1
+espera_n 'panel: escuchando' 1 25
+gancho "--es oido 'listo'" 4
+gancho "--es rec_cuantos 1" 1
+marca 'SE PASO' 'paso:|fin ok|panel: dice|recordatorios:|prueba: recordatorios' 20
+gancho "--es rec_limpia 1" 1
+
+echo "=== 0.5 UBICACIÓN: dónde estoy, mis lugares y la ruta ==="
+$ADB shell input keyevent 3; sleep 2
+gancho "--es lugares_limpia 1" 1
+gancho "--es ubica_prueba '4.598100,-74.076100,12'" 1
+gancho "--es direccion_prueba 'Cra. 7 #12-40|La Candelaria|Bogota'" 1
+gancho "--es ruta_prueba 1" 1
+$ADB logcat -c || true
+# «¿Dónde estoy?»: la dirección leída como se dice, sin pasar por el servidor
+decir 'nexa donde estoy' 1
+espera_n 'panel: escuchando' 1 30
+marca 'DONDE ESTOY' 'paso:|fin ok|panel: dice|ubicación:' 12
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# Sin servicio de direcciones (sin internet): dice las coordenadas, y con señal vieja lo avisa
+gancho "--es direccion_prueba ''" 1
+gancho "--es ubica_prueba '4.598100,-74.076100,30,900'" 1
+decir 'nexa en que direccion estoy' 1
+espera_n 'panel: escuchando' 1 30
+marca 'SIN DIRECCION' 'paso:|fin ok|panel: dice|ubicación:' 12
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+gancho "--es direccion_prueba 'Cra. 7 #12-40|La Candelaria|Bogota'" 1
+gancho "--es ubica_prueba '4.598100,-74.076100,12'" 1
+
+# «Llévame a la casa» sin haberla guardado: lo dice y explica cómo; «mi casa es aquí» la guarda
+decir 'nexa llevame a la casa' 1
+espera_n 'panel: escuchando' 1 30
+gancho "--es oido 'mi casa es aqui'" 1
+espera_n 'ubicación: lugar guardado' 1 20
+espera_n 'panel: escuchando' 2 30
+marca 'MI CASA ES AQUI' 'paso:|fin ok|panel: dice|ubicación:' 16
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# Ahora sí: pregunta cómo va (solo la primera vez), abre la ruta al punto guardado y lo recuerda
+decir 'nexa llevame a la casa' 1
+espera_n 'panel: escuchando' 1 30
+gancho "--es oido 'caminando'" 1
+espera_n 'ubicación: ruta abierta' 1 20
+espera_n 'panel: escuchando' 2 30
+gancho "--es oido 'gracias'" 3
+decir 'nexa como llego a la casa' 1
+espera_n 'ubicación: ruta abierta' 2 20
+espera_n 'panel: escuchando' 3 30
+marca 'LLEVAME' 'paso:|fin ok|panel: dice|ubicación:' 24
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# Un sitio cualquiera, en bus; un lugar con dirección dictada; la lista; cambiar uno pregunta antes; y borrar
+decir 'nexa llevame a la terminal de transporte en bus' 1
+espera_n 'ubicación: ruta abierta' 1 20
+espera_n 'panel: escuchando' 1 30
+gancho "--es oido 'gracias'" 3
+decir 'nexa mi trabajo queda en la calle 72 numero 10-34' 1
+espera_n 'ubicación: lugar guardado' 1 20
+espera_n 'panel: escuchando' 2 30
+gancho "--es oido 'que lugares tengo guardados'" 1
+espera_n 'panel: escuchando' 3 30
+gancho "--es oido 'mi casa es aqui'" 1
+espera_n 'panel: escuchando' 4 30
+gancho "--es oido_eco 'no'" 1
+espera_n 'panel: escuchando' 5 30
+gancho "--es oido 'borra el lugar trabajo'" 1
+espera_n 'ubicación: lugar borrado' 1 20
+espera_n 'panel: escuchando' 6 30
+marca 'LUGARES' 'paso:|fin ok|panel: dice|ubicación:' 40
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# De verdad, sin el modo de prueba: qué queda delante al abrir la ruta (informativo: depende de que el Android de prueba traiga mapas)
+gancho "--es ruta_prueba 0" 1
+decir 'nexa llevame a la casa' 6
+echo "delante tras abrir la ruta de verdad: $(delante)"
+marca 'RUTA DE VERDAD' 'paso:|fin ok|panel: dice|ubicación:' 10
+$ADB shell input keyevent 3; sleep 2
+gancho "--es oido 'gracias'" 2
+gancho "--es ubica_prueba ''" 1
+gancho "--es direccion_prueba -" 1
+gancho "--es lugares_limpia 1" 1
 gancho "--es oido_prueba 0"
 echo "--- FIN DEL TRAMO 05 ---"

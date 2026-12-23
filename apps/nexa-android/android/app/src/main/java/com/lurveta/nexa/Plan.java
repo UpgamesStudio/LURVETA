@@ -17,6 +17,8 @@ final class Plan {
         "abrir_app", "buscar", "elegir", "video", "musica", "media", "chat", "whatsapp", "llamar", "colgar", "brillo", "volumen", "bloquear", "apagar",
         "captura", "inicio", "atras", "recientes", "notificaciones", "linterna", "ajuste", "alarma", "temporizador", "info", "pantalla", "publicar",
         "capacidades", "tocar", "escribir", "decir", "despertar",
+        // 0.5 (el servidor las devuelve cuando tenga la propuesta de recordatorios y mensajes; mientras, las ignora)
+        "recordatorio", "agenda", "recordatorio_quitar", "mensajes", "responder", "ubicacion", "navegar",
     };
     static final int MAX_PASOS = 6;
 
@@ -28,6 +30,8 @@ final class Plan {
         { "captura", "", "" }, { "inicio", "", "" }, { "atras", "", "" }, { "recientes", "", "" }, { "notificaciones", "", "" },
         { "linterna", "estado", "" }, { "ajuste", "cual|estado", "" }, { "alarma", "hora", "minuto" }, { "temporizador", "segundos", "" }, { "info", "que", "" },
         { "pantalla", "modo", "idioma|pregunta" }, { "publicar", "orden", "archivo" }, { "capacidades", "", "modo" }, { "tocar", "texto", "" }, { "escribir", "texto", "" }, { "decir", "texto", "" }, { "despertar", "", "" },
+        { "recordatorio", "texto", "dia|hora|minuto|duda|en_segundos|cita" }, { "agenda", "", "dia" }, { "recordatorio_quitar", "texto", "" },
+        { "mensajes", "", "app|de" }, { "responder", "texto", "" }, { "ubicacion", "", "" }, { "navegar", "destino", "modo" },
     };
     private static final Map<String, String> VALORES = new LinkedHashMap<>();
     static {
@@ -42,10 +46,15 @@ final class Plan {
         VALORES.put("apagar.modo", "apagar|reiniciar");
         VALORES.put("linterna.estado", "encender|apagar");
         VALORES.put("ajuste.cual", "wifi|bluetooth");
+        VALORES.put("navegar.modo", "caminando|carro|bus|bici");
         VALORES.put("ajuste.estado", "encender|apagar");
         VALORES.put("info.que", "bateria|hora|fecha|almacenamiento|volumen|red");
         VALORES.put("pantalla.modo", "describir|leer|traducir|pregunta|botones");
         VALORES.put("capacidades.modo", "ejemplos");
+        String dia = "hoy|manana|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo|\\d{4}[- ]\\d{2}[- ]\\d{2}";
+        VALORES.put("recordatorio.dia", dia);
+        VALORES.put("agenda.dia", dia);
+        VALORES.put("mensajes.app", "whatsapp|whatsapp business");
     }
     // campo numérico → { mínimo, máximo }
     private static final Map<String, int[]> NUMEROS = new LinkedHashMap<>();
@@ -56,6 +65,9 @@ final class Plan {
         NUMEROS.put("alarma.hora", new int[] { 0, 23 });
         NUMEROS.put("alarma.minuto", new int[] { 0, 59 });
         NUMEROS.put("temporizador.segundos", new int[] { 1, 86400 });
+        NUMEROS.put("recordatorio.hora", new int[] { 0, 23 });
+        NUMEROS.put("recordatorio.minuto", new int[] { 0, 59 });
+        NUMEROS.put("recordatorio.en_segundos", new int[] { 1, 604800 });
     }
 
     static final class Resultado {
@@ -104,6 +116,7 @@ final class Plan {
                     String vale = VALORES.get(tipo + "." + c);
                     if (vale != null) { v = Parecido.llano(v); if (!v.matches(vale)) { r.motivo = "un dato que no conozco en " + tipo + ": " + c; return r; } }
                     else if (c.equals("poco")) v = "1";
+                    else if (c.equals("duda") || c.equals("cita")) { if (!Parecido.llano(v).matches("true|1|si")) continue; v = "true"; }
                     else if (v.length() > 500) v = v.substring(0, 500);
                 }
                 limpio.put(c, v);
@@ -115,7 +128,7 @@ final class Plan {
                 if (!alguno) { r.motivo = "a " + tipo + " le falta " + grupo.replace("/", " o "); return r; }
             }
             // Nada que la persona no pidió: enviar, llamar, publicar o escribir en un campo
-            boolean envia = (tipo.equals("whatsapp") && limpio.containsKey("texto")) || tipo.equals("publicar") || tipo.equals("escribir");
+            boolean envia = (tipo.equals("whatsapp") && limpio.containsKey("texto")) || tipo.equals("publicar") || tipo.equals("escribir") || tipo.equals("responder");
             if (envia && !actuar) { r.motivo = "el plan quería enviar o publicar algo que no pediste"; return r; }
             if (tipo.equals("llamar") && !actuar) { r.motivo = "el plan quería llamar y no lo pediste"; return r; }
             if (tipo.equals("tocar") && !actuar && Cuidado.riesgoDeTocar(limpio.get("texto"), "", "", "") != null) { r.motivo = "el plan quería tocar un botón que envía o cambia algo"; return r; }

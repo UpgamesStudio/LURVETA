@@ -29,6 +29,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.StatFs;
+import android.location.Location;
 import android.os.SystemClock;
 import android.provider.AlarmClock;
 import android.provider.ContactsContract;
@@ -123,6 +124,8 @@ public class ManosNexa extends AccessibilityService {
             registerReceiver(alPresente, new IntentFilter(Intent.ACTION_USER_PRESENT));
         } catch (Exception e) { Log.w(TAG, "sin aviso de desbloqueo", e); }
         Log.i(TAG, "encendidas");
+        // Lo que se pasó con el teléfono apagado se dice ahora, y queda programado lo que sigue
+        trabajo.postDelayed(() -> { try { RecordatoriosNexa.alSonar(this); } catch (Exception e) { Log.w(TAG, "recordatorios: no se pudieron revisar al encender"); } }, 6000);
     }
 
     @Override
@@ -495,7 +498,7 @@ public class ManosNexa extends AccessibilityService {
         if (panel != null) panel.abrir(escuchar);
     }
     /** Pruebas: lo que el panel «oye» llega por adb, y la interrupción también. */
-    void oidoDePrueba(String texto) { if (panel != null) panel.oyo(texto); }
+    void oidoDePrueba(String texto, boolean eco) { if (panel != null) panel.oyoDePrueba(texto, eco); }
     void interrumpirVoz() { if (panel != null) panel.interrumpir(); }
 
     /** Se dijo «nexa»: con una orden detrás se hace de una vez; sola, se abre el panel a escuchar. */
@@ -544,6 +547,43 @@ public class ManosNexa extends AccessibilityService {
                     // Una orden nueva y completa manda; si no, es la respuesta a la pregunta de Nexa
                     if (Ordenes.entender(t) == null || t.split("\\s+").length <= 3) return planear(t, new JSONObject().put("frase", e.optString("texto")).put("pregunta", esperaPregunta));
                     throw new IllegalStateException("pedido nuevo");
+                }
+                // Recordatorios: la respuesta cuando suena uno («listo», «en 10 minutos») o a lo que faltaba al guardarlo
+                if ("recordatorio".equals(e.optString("tipo"))) {
+                    String falta = e.optString("falta");
+                    if ("suena".equals(falta)) {
+                        int[] min = new int[1];
+                        String que = Recordatorios.respuesta(t, min);
+                        if (que.isEmpty()) throw new IllegalStateException("pedido nuevo");
+                        return ordenar(new JSONArray().put(new JSONObject().put("tipo", "recordatorio_respuesta").put("ids", e.optString("texto")).put("que", que).put("minutos", min[0])).toString());
+                    }
+                    if (l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no)\\b.{0,20}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo, no guardé nada")).toString());
+                    Recordatorios.Pedido p = pedidoDe(new JSONObject(e.optString("texto")));
+                    long ahora = System.currentTimeMillis();
+                    if ("texto".equals(falta)) p.texto = t.replaceAll("(?i)^(?:que|de que|de|lo de)\\s+", "");
+                    else if ("ampm".equals(falta)) { int h = Recordatorios.mananaOTarde(t, p.hora); if (h < 0) throw new IllegalStateException("pedido nuevo"); p.hora = h; p.duda = false; }
+                    else if (!Recordatorios.completar(p, t, ahora, java.util.TimeZone.getDefault())) throw new IllegalStateException("pedido nuevo");
+                    return ordenar("[" + Recordatorios.paso(p) + "]");
+                }
+                // Lugares: «¿lo cambio?», «¿caminando, en carro o en bus?» y la dirección de un sitio que no estaba guardado
+                if ("lugar".equals(e.optString("tipo"))) {
+                    String falta = e.optString("falta");
+                    boolean no = l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no)\\b.{0,20}$");
+                    if ("cambiar".equals(falta)) {
+                        if (l.matches("^(?:si|claro|dale|hazlo|hagale|cambialo|cambiala|cambia|ok|okay|listo|de una|adelante|por supuesto|correcto)\\b.{0,30}$")) return ordenar("[" + e.optString("texto") + "]");
+                        if (no) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo, lo dejé como estaba")).toString());
+                        throw new IllegalStateException("pedido nuevo");
+                    }
+                    if ("modo".equals(falta)) {
+                        String modo = Lugares.modo(t);
+                        if (modo.isEmpty()) { if (no) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo, no abrí ninguna ruta")).toString()); throw new IllegalStateException("pedido nuevo"); }
+                        return ordenar(new JSONArray().put(new JSONObject().put("tipo", "navegar").put("destino", e.optString("texto")).put("modo", modo)).toString());
+                    }
+                    if (no) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo, no guardé nada")).toString());
+                    // Lo que diga se toma como la dirección solo si parece una; «mi casa es aquí» y cualquier otra orden siguen su camino
+                    if (Ordenes.entender(t) != null || !l.matches("^(?:(?:es |queda |esta )?(?:en )?(?:la |el )?)?(?:" + Lugares.VIA + ")\\b.{2,}")) throw new IllegalStateException("pedido nuevo");
+                    String dir = t.replaceAll("(?i)^(?:es |queda |est[aá] )?(?:en )?", "").trim();
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "lugar_guardar").put("nombre", e.optString("texto")).put("direccion", dir)).put(new JSONObject().put("tipo", "navegar").put("destino", e.optString("texto"))).toString());
                 }
                 boolean publica = "publicar".equals(e.optString("tipo")), apaga = "apagar".equals(e.optString("tipo")), linea = "linea".equals(e.optString("tipo"));
                 // Mensajes: «¿te los leo?», «¿deseas escucharlo?», «¿lo abro?»
@@ -1067,8 +1107,52 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, true, emergencia.preguntaDeLinea("No tienes contactos de emergencia guardados."));
             }
             case "emergencia_contacto": return contactoDeEmergencia(a.optString("accion"), a.optString("contacto"));
+            case "recordatorio": return recordatorio(a);
+            case "ubicacion": return ubicacion();
+            case "lugar_guardar": return lugarGuardar(a.optString("nombre"), a.optString("direccion"), a.optBoolean("cambiar"));
+            case "navegar": return navegar(a.optString("destino"), a.optString("modo"));
+            case "lugares": {
+                if (!pantallaLista() && ocultaEnBloqueo()) return new Hecho(tipo, true, "Tu teléfono oculta lo privado con la pantalla bloqueada: desbloquéalo y te digo qué lugares tienes");
+                return new Hecho(tipo, true, Lugares.lista(UbicacionNexa.leer(this))).reservado();
+            }
+            case "lugar_quitar": {
+                Lugares.L q = UbicacionNexa.quitar(this, a.optString("nombre"));
+                if (q == null) return new Hecho(tipo, true, "No tengo guardado ese lugar. " + Lugares.lista(UbicacionNexa.leer(this))).reservado();
+                return new Hecho(tipo, true, "Listo, borré " + Lugares.tuyo(q.nombre) + " de tus lugares.").reservado();
+            }
+            case "recordatorio_respuesta": {
+                String ids = a.optString("ids");
+                if ("listo".equals(a.optString("que"))) { RecordatoriosNexa.listo(this, ids); return new Hecho(tipo, true, "Listo."); }
+                int min = Math.max(1, a.optInt("minutos", Recordatorios.LUEGO_MIN));
+                RecordatoriosNexa.posponer(this, ids, min);
+                return new Hecho(tipo, true, "Te lo recuerdo en " + Ordenes.duracionDicha(min * 60) + ".");
+            }
+            case "agenda": {
+                if (!pantallaLista() && ocultaEnBloqueo()) return new Hecho(tipo, true, "Tu teléfono oculta lo privado con la pantalla bloqueada: desbloquéalo y te digo qué tienes");
+                return new Hecho(tipo, true, Recordatorios.agendaDicha(RecordatoriosNexa.leer(this), a.optString("dia").trim().replaceAll("^(\\d{4}) (\\d{2}) (\\d{2})$", "$1-$2-$3"), System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado();
+            }
+            case "recordatorio_quitar": {
+                List<Recordatorios.R> todos = RecordatoriosNexa.leer(this);
+                if (todos.isEmpty()) return new Hecho(tipo, true, "No tienes recordatorios guardados.");
+                Recordatorios.R r = Recordatorios.buscar(todos, texto);
+                if (r == null) return new Hecho(tipo, true, "No sé cuál quieres borrar. " + Recordatorios.agendaDicha(todos, "", System.currentTimeMillis() - 86400000L, java.util.TimeZone.getDefault()) + " Dime cuál: «borra lo de…».").reservado();
+                RecordatoriosNexa.quitar(this, r.id);
+                RecordatoriosNexa.ultimoBorrado = r; RecordatoriosNexa.ultimoGuardado = ""; RecordatoriosNexa.ultimoCambio = System.currentTimeMillis();
+                return new Hecho(tipo, true, Recordatorios.borrado(r, System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado();
+            }
+            case "recordatorio_deshacer": {
+                boolean reciente = System.currentTimeMillis() - RecordatoriosNexa.ultimoCambio < 5 * 60000L;
+                Recordatorios.R b = RecordatoriosNexa.ultimoBorrado;
+                if (reciente && b != null) { RecordatoriosNexa.restaurar(this, b); RecordatoriosNexa.ultimoBorrado = null; return new Hecho(tipo, true, "Listo, lo dejé como estaba: " + b.texto + ".").reservado(); }
+                if (reciente && !RecordatoriosNexa.ultimoGuardado.isEmpty()) {
+                    Recordatorios.R q = RecordatoriosNexa.quitar(this, RecordatoriosNexa.ultimoGuardado);
+                    RecordatoriosNexa.ultimoGuardado = "";
+                    if (q != null) { RecordatoriosNexa.ultimoBorrado = q; return new Hecho(tipo, true, "Listo, quité ese recordatorio."); }
+                }
+                return new Hecho(tipo, false, "No hay nada reciente que deshacer");
+            }
             case "camara": return camara(a.optString("modo", "frente"), a.optString("pregunta"));
-            case "mensajes": return mensajes(a.optString("modo", "leer"), a.optString("de"), a.optString("app"), a.optString("clave"));
+            case "mensajes": return mensajes(a.optString("modo", a.has("de") || a.has("clave") ? "leer" : "resumen"), a.optString("de"), a.optString("app").contains("business") ? "business" : a.optString("app"), a.optString("clave"));
             case "responder": return responder(a.optString("de", a.optString("contacto")), texto, a.optBoolean("confirmado"));
             case "chat": return chat(a.optString("contacto"), a.optString("app"));
             case "pantalla": return "botones".equals(a.optString("modo")) ? botonesDichos() : pantallaDicha(a.optString("modo", "describir"), a.optString("idioma"), a.optString("pregunta"));
@@ -1093,7 +1177,7 @@ public class ManosNexa extends AccessibilityService {
     static volatile boolean pruebaSecreto;          // solo la versión de prueba: el PIN llega por adb en vez de por el micrófono
     private volatile PanelNexa.Oido secreto;
     // Lo que se puede hacer sin desbloquear: nada que muestre mensajes, contactos ni apps
-    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara";
+    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -1224,6 +1308,7 @@ public class ManosNexa extends AccessibilityService {
         if (Ajustes.token(this).isEmpty()) f.add("sesion");
         if (!MensajesNexa.permitido(this)) f.add("notificaciones");
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) f.add("camara");
+        if (!UbicacionNexa.permitida(this)) f.add("ubicacion");
         return f;
     }
 
@@ -2119,6 +2204,173 @@ public class ManosNexa extends AccessibilityService {
         }
     }
 
+    // ── Recordatorios y citas ───────────────────────────────────────────────────
+    private static Recordatorios.Pedido pedidoDe(JSONObject a) {
+        Recordatorios.Pedido p = new Recordatorios.Pedido();
+        p.texto = a.optString("texto").trim();
+        p.dia = a.optString("dia").trim();
+        if (p.dia.matches("\\d{4} \\d{2} \\d{2}")) p.dia = p.dia.replace(' ', '-');      // la fecha que viene del plan llega sin guiones
+        p.hora = a.has("hora") ? a.optInt("hora", -1) : -1;
+        p.minuto = a.optInt("minuto", 0);
+        p.duda = a.optBoolean("duda");
+        p.cita = a.optBoolean("cita");
+        p.enSegundos = a.optInt("en_segundos", -1);
+        p.parte = a.optString("parte");
+        return p;
+    }
+
+    /**
+     * Guarda un recordatorio o una cita sin preguntar y lo repite en voz alta. Solo pregunta lo que de verdad falta: qué,
+     * cuándo, o si «a las 8» es de la mañana o de la noche. El texto no va al servidor ni al registro del teléfono.
+     */
+    private Hecho recordatorio(JSONObject a) {
+        final String tipo = "recordatorio";
+        Recordatorios.Pedido p = pedidoDe(a);
+        long ahora = System.currentTimeMillis();
+        java.util.TimeZone tz = java.util.TimeZone.getDefault();
+        if (p.texto.isEmpty()) { esperar(tipo, "texto", null, null, Recordatorios.paso(p)); return new Hecho(tipo, true, "¿Qué te recuerdo?"); }
+        long cuando;
+        if (p.enSegundos > 0) cuando = ahora + Math.min(p.enSegundos, 604800) * 1000L;
+        else {
+            if (p.hora < 0) {
+                esperar(tipo, "hora", null, null, Recordatorios.paso(p));
+                return new Hecho(tipo, true, p.dia.isEmpty() && p.parte.isEmpty() ? "¿Cuándo te lo recuerdo?" : "¿A qué hora?");
+            }
+            if (p.duda) {
+                int h = Recordatorios.sinDuda(p.dia, p.hora, p.minuto, ahora, tz);
+                if (h < 0) {
+                    int h12 = p.hora % 12 == 0 ? 12 : p.hora % 12;
+                    esperar(tipo, "ampm", null, null, Recordatorios.paso(p));
+                    return new Hecho(tipo, true, "¿A " + (h12 == 1 ? "la 1" : "las " + h12) + (p.minuto > 0 ? ":" + (p.minuto < 10 ? "0" : "") + p.minuto : "") + " de la mañana o de la " + (h12 == 12 || h12 < 7 ? "tarde" : "noche") + "? Dime cuál.");
+                }
+                p.hora = h; p.duda = false;
+            }
+            cuando = Recordatorios.cuando(p.dia, p.hora, p.minuto, ahora, tz);
+            if (cuando < 0) return new Hecho(tipo, false, "No entendí para qué día es. Dímelo otra vez con el día y la hora");
+            if (cuando <= ahora) {
+                p.hora = -1; p.dia = ""; p.duda = false;
+                esperar(tipo, "hora", null, null, Recordatorios.paso(p));
+                return new Hecho(tipo, true, "Esa hora ya pasó. ¿Para cuándo lo dejo?");
+            }
+        }
+        Recordatorios.R r = RecordatoriosNexa.agregar(this, p.texto, cuando, p.cita, 60);
+        return new Hecho(tipo, true, Recordatorios.guardado(r, ahora, tz, p.enSegundos <= 0, r.evento > 0)).reservado();
+    }
+
+    // ── Ubicación: dónde estoy, mis lugares y la ruta ─────────────────────────────
+    private Location dondeAhora(String tipo, String[] fallo) {
+        if (!UbicacionNexa.permitida(this)) { fallo[0] = "Para eso necesito el permiso de ubicación. Abre Nexa y enciende «Saber dónde estoy»"; return null; }
+        if (!UbicacionNexa.encendida(this)) { fallo[0] = "La ubicación del teléfono está apagada. Enciéndela y pregúntame otra vez"; return null; }
+        Location l = UbicacionNexa.actual(this, 18000, () -> guiar("Un momento, busco dónde estás."));
+        if (l == null) fallo[0] = "El teléfono no me dio la ubicación. Inténtalo otra vez en un sitio más despejado";
+        return l;
+    }
+
+    /** «¿Dónde estoy?»: la dirección del sitio, o las coordenadas si no hay cómo averiguarla. No pasa por el servidor ni queda en el registro. */
+    private Hecho ubicacion() {
+        final String tipo = "ubicacion";
+        String[] fallo = { "" };
+        Location l = dondeAhora(tipo, fallo);
+        if (l == null) return new Hecho(tipo, false, fallo[0]);
+        long vieja = System.currentTimeMillis() - l.getTime();
+        String[] d = UbicacionNexa.direccion(this, l.getLatitude(), l.getLongitude());
+        String dicho = d == null ? "" : Lugares.dondeDicho(d[0], d[1], d[2], d[3], l.hasAccuracy() ? l.getAccuracy() : 0);
+        if (dicho.isEmpty()) dicho = "No pude averiguar la dirección; sin internet solo tengo las coordenadas: " + Lugares.coordenadas(l.getLatitude(), l.getLongitude()) + ".";
+        if (vieja > 5 * 60000L) dicho = "No logré una ubicación nueva. La última que tuve es de hace " + Lugares.haceDicho(vieja) + ". " + dicho;
+        Log.i(TAG, "ubicación: dicha (" + (d == null ? "sin dirección" : "con dirección") + ", precisión " + (l.hasAccuracy() ? Math.round(l.getAccuracy()) + " m" : "desconocida") + ")");
+        return new Hecho(tipo, true, dicho).reservado();
+    }
+
+    /** «Mi casa es aquí» o «mi casa queda en la calle…»: guarda el lugar en el teléfono. Si ya había uno con ese nombre, pregunta antes de cambiarlo. */
+    private Hecho lugarGuardar(String nombre, String direccion, boolean cambiar) {
+        final String tipo = "lugar_guardar";
+        nombre = Lugares.nombre(nombre);
+        if (nombre.isEmpty()) return new Hecho(tipo, false, "No entendí qué nombre ponerle al lugar. Dímelo así: «mi casa es aquí»");
+        Lugares.L ya = Lugares.buscar(UbicacionNexa.leer(this), nombre);
+        if (ya != null && !cambiar) {
+            try {
+                esperar("lugar", "cambiar", null, null, new JSONObject().put("tipo", tipo).put("nombre", nombre).put("direccion", direccion).put("cambiar", true).toString());
+                return new Hecho(tipo, true, "Ya tengo guardado " + Lugares.tuyo(ya.nombre) + (ya.direccion.isEmpty() ? "" : ", en " + Lugares.leida(ya.direccion)) + ". ¿Lo cambio por " + (direccion.isEmpty() ? "este lugar" : "esa dirección") + "?").reservado();
+            } catch (Exception e) { return new Hecho(tipo, false, "No pude guardar el lugar"); }
+        }
+        Lugares.L n = new Lugares.L();
+        n.nombre = nombre;
+        if (!direccion.isEmpty()) {
+            n.direccion = direccion.trim();
+            double[] p = UbicacionNexa.punto(this, n.direccion);
+            if (p != null) { n.lat = p[0]; n.lng = p[1]; n.punto = true; }
+        } else {
+            String[] fallo = { "" };
+            Location l = dondeAhora(tipo, fallo);
+            if (l == null) return new Hecho(tipo, false, fallo[0] + ". No guardé nada");
+            if (System.currentTimeMillis() - l.getTime() > 3 * 60000L) return new Hecho(tipo, false, "No logré una ubicación de ahora, así que no guardé nada. Inténtalo otra vez en un sitio más despejado");
+            if (l.hasAccuracy() && l.getAccuracy() > 150) return new Hecho(tipo, false, "La señal de ubicación está muy floja aquí y el lugar quedaría mal guardado. Inténtalo otra vez afuera, o dime la dirección");
+            n.lat = l.getLatitude(); n.lng = l.getLongitude(); n.punto = true;
+            String[] d = UbicacionNexa.direccion(this, n.lat, n.lng);
+            if (d != null && !d[0].isEmpty()) n.direccion = d[0] + (d[2].isEmpty() ? "" : ", " + d[2]);
+        }
+        boolean cambio = UbicacionNexa.guardar(this, n);
+        return new Hecho(tipo, true, Lugares.guardado(n, cambio)).reservado();
+    }
+
+    /** «Llévame a la casa»: abre la ruta guiada en Google Maps. La primera vez pregunta cómo va la persona y lo recuerda. */
+    private Hecho navegar(String destino, String modo) {
+        final String tipo = "navegar";
+        if (destino.trim().isEmpty()) return new Hecho(tipo, false, "No entendí a dónde. Dímelo así: «llévame a la casa»");
+        Lugares.L l = Lugares.buscar(UbicacionNexa.leer(this), destino);
+        if (l == null && Lugares.propio(destino)) {
+            esperar("lugar", "direccion", null, null, Lugares.nombre(destino));
+            return new Hecho(tipo, true, Lugares.sinGuardar(destino));
+        }
+        modo = Lugares.modo(modo);
+        boolean primera = false;
+        if (modo.isEmpty()) modo = Ajustes.modoViaje(this);
+        else if (Ajustes.modoViaje(this).isEmpty()) { Ajustes.modoViaje(this, modo); primera = true; }
+        if (modo.isEmpty()) {
+            esperar("lugar", "modo", null, null, destino);
+            return new Hecho(tipo, true, Lugares.PREGUNTA_MODO);
+        }
+        String app = UbicacionNexa.abrirRuta(this, l, l == null ? destino : "", modo);
+        if (app == null) return new Hecho(tipo, false, "No encontré Google Maps ni otra app de mapas en el teléfono");
+        Log.i(TAG, "ubicación: ruta abierta (" + (l != null ? "lugar guardado" : "sitio dicho") + ", " + modo + ", " + app + ")");
+        String a = l != null ? Lugares.tuyo(l.nombre) : destino.trim();
+        String dicho = "otra".equals(app) ? "No está Google Maps; abrí " + a + " en la app de mapas que hay"
+            : "bus".equals(modo) ? "Abrí en Google Maps las rutas en bus a " + a + ". Pregúntame «¿qué dice ahí?» y te las leo"
+            : "Abrí la ruta a " + a + ", " + Lugares.modoDicho(modo) + ". Google Maps te guía en voz alta";
+        if (primera) dicho += ". Voy a recordar que vas " + Lugares.modoDicho(modo) + "; si un día cambias, dímelo en la orden";
+        return new Hecho(tipo, true, dicho).reservado();
+    }
+
+    /** Suena un recordatorio (lo llama RecordatoriosNexa): enciende la pantalla, lo dice y escucha «listo» o «en 10 minutos». */
+    void recordatorioSuena(final String texto, final String ids, final boolean pregunta) {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null && !pm.isInteractive()) {
+                @SuppressWarnings("deprecation")
+                PowerManager.WakeLock w = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "nexa:recordatorio");
+                w.acquire(10000);
+            }
+        } catch (Exception ignorada) { /* sin permiso para encender: igual lo dice */ }
+        // En una llamada no habla encima: queda la notificación, que vibra
+        try {
+            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+            if (tm != null && checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED && tm.getCallState() != android.telephony.TelephonyManager.CALL_STATE_IDLE) { Log.i(TAG, "recordatorios: hay una llamada, no lo digo en voz alta"); return; }
+        } catch (Exception ignorada) { /* sin permiso: lo dice */ }
+        if (!pregunta) { decirEnVoz(texto); return; }
+        // «Nexa, listo» o «nexa, en 10 minutos» también valen durante unos minutos, aunque no alcance a oír la respuesta ahora
+        esperar("recordatorio", "suena", null, null, ids);
+        esperaHasta = SystemClock.uptimeMillis() + 4 * 60000L;
+        preguntarEnVoz(texto, dicho -> {
+            int[] min = new int[1];
+            String que = Recordatorios.respuesta(dicho, min);
+            if (que.isEmpty()) return;                                   // no respondió: se repite solo a los 5 minutos
+            JSONObject e = espera;
+            if (e != null && "recordatorio".equals(e.optString("tipo")) && ids.equals(e.optString("texto"))) espera = null;
+            if ("listo".equals(que)) { RecordatoriosNexa.listo(this, ids); decirEnVoz("Listo."); }
+            else { RecordatoriosNexa.posponer(this, ids, min[0]); decirEnVoz("Te lo recuerdo en " + Ordenes.duracionDicha(min[0] * 60) + "."); }
+        });
+    }
+
     // ── La cámara: de cuánto es un billete, leer un papel y qué hay al frente ────
     /**
      * Abre la cámara de Nexa (CamaraNexa), que sirve también con el teléfono bloqueado. El billete y el papel se leen dentro
@@ -2702,7 +2954,8 @@ public class ManosNexa extends AccessibilityService {
         Log.i(TAG, "paso: (" + h.tipo + ": no se registra)");
         Oyente o = oyente;
         if (o != null) o.paso(h.texto);
-        ui.post(() -> { if (burbujaTexto != null) burbujaTexto.setText("Nexa · mensajes"); });
+        final String de = h.tipo.startsWith("recordatorio") || "agenda".equals(h.tipo) ? "recordatorios" : "camara".equals(h.tipo) ? "cámara" : h.tipo.matches("ubicacion|navegar|lugares|lugar_.*") ? "ubicación" : "mensajes";
+        ui.post(() -> { if (burbujaTexto != null) burbujaTexto.setText("Nexa · " + de); });
     }
 
     private void burbuja(final String texto) {

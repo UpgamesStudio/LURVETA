@@ -1,0 +1,279 @@
+package com.lurveta.nexa;
+
+import android.Manifest;
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.ContentUris;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.CalendarContract;
+import android.util.Log;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TimeZone;
+
+/**
+ * Los recordatorios y las citas, guardados en el teléfono: no pasan por el servidor. Aquí se guardan, se programa la
+ * alarma del próximo (exacta, suena con la app cerrada y en reposo), se vuelve a programar al reiniciar y se hace sonar:
+ * una notificación siempre y, si las manos de Nexa están encendidas, la voz, que además escucha «listo» o «en 10 minutos».
+ * Sin respuesta repite a los 5 minutos, hasta 3 veces. Las citas avisan además una hora antes y, con permiso, quedan en
+ * el calendario del teléfono. Qué decir y cómo entender las frases es de Recordatorios (Java puro).
+ */
+final class RecordatoriosNexa {
+    private RecordatoriosNexa() {}
+
+    private static final String TAG = "ManosNexa";
+    static final String SUENA = "com.lurveta.nexa.RECORDATORIO_SUENA", LISTO = "com.lurveta.nexa.RECORDATORIO_LISTO", LUEGO = "com.lurveta.nexa.RECORDATORIO_LUEGO";
+    private static final String CANAL = "recordatorios", CANAL_CON_VOZ = "recordatorios_voz";
+    private static final int AVISO = 7300;
+    private static final Object candado = new Object();
+
+    /** Para «deshacer»: lo último que se borró, o el id de lo último que se guardó (vale unos minutos). */
+    static volatile Recordatorios.R ultimoBorrado;
+    static volatile String ultimoGuardado = "";
+    static volatile long ultimoCambio;
+
+    // ── Guardar ─────────────────────────────────────────────────────────────────
+    static List<Recordatorios.R> leer(Context c) {
+        List<Recordatorios.R> l = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(Ajustes.recordatorios(c));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                Recordatorios.R r = new Recordatorios.R();
+                r.id = o.optString("id"); r.texto = o.optString("texto"); r.cuando = o.optLong("cuando"); r.cita = o.optBoolean("cita"); r.antes = o.optInt("antes");
+                r.previoDado = o.optBoolean("previo"); r.veces = o.optInt("veces"); r.sigue = o.optLong("sigue"); r.evento = o.optLong("evento");
+                if (!r.id.isEmpty() && r.cuando > 0) l.add(r);
+            }
+        } catch (Exception e) { Log.w(TAG, "recordatorios: la lista guardada no se pudo leer"); }
+        return l;
+    }
+
+    private static void escribir(Context c, List<Recordatorios.R> l) {
+        JSONArray a = new JSONArray();
+        try {
+            for (Recordatorios.R r : l) a.put(new JSONObject().put("id", r.id).put("texto", r.texto).put("cuando", r.cuando).put("cita", r.cita).put("antes", r.antes)
+                .put("previo", r.previoDado).put("veces", r.veces).put("sigue", r.sigue).put("evento", r.evento));
+        } catch (Exception ignorada) { /* claves fijas */ }
+        Ajustes.recordatorios(c, a.toString());
+    }
+
+    static Recordatorios.R agregar(Context c, String texto, long cuando, boolean cita, int antes) {
+        Recordatorios.R r = new Recordatorios.R();
+        r.id = Long.toString(System.currentTimeMillis(), 36) + Integer.toString((int) (Math.random() * 1296), 36);
+        r.texto = texto; r.cuando = cuando; r.cita = cita; r.antes = cita ? antes : 0;
+        if (cita) r.evento = alCalendario(c, r);
+        synchronized (candado) { List<Recordatorios.R> l = leer(c); l.add(r); escribir(c, l); }
+        ultimoGuardado = r.id; ultimoBorrado = null; ultimoCambio = System.currentTimeMillis();
+        Log.i(TAG, "recordatorios: guardado uno" + (cita ? " (cita" + (r.evento > 0 ? ", también en el calendario)" : ")") : "") + ", suena en " + Math.max(0, (r.proximo() - System.currentTimeMillis()) / 1000) + " s");
+        programar(c);
+        return r;
+    }
+
+    static Recordatorios.R quitar(Context c, String id) {
+        Recordatorios.R fuera = null;
+        synchronized (candado) {
+            List<Recordatorios.R> l = leer(c);
+            for (Recordatorios.R r : l) if (r.id.equals(id)) { fuera = r; break; }
+            if (fuera != null) { l.remove(fuera); escribir(c, l); }
+        }
+        if (fuera == null) return null;
+        if (fuera.evento > 0) delCalendario(c, fuera.evento);
+        programar(c);
+        return fuera;
+    }
+
+    static void restaurar(Context c, Recordatorios.R r) {
+        if (r.cita && r.evento > 0) r.evento = alCalendario(c, r);
+        synchronized (candado) { List<Recordatorios.R> l = leer(c); l.add(r); escribir(c, l); }
+        programar(c);
+    }
+
+    // ── La alarma del próximo ───────────────────────────────────────────────────
+    private static PendingIntent pendiente(Context c, String accion, String ids, int codigo) {
+        Intent i = new Intent(c, RecordatorioAviso.class).setAction(accion);
+        if (ids != null) i.putExtra("ids", ids);
+        return PendingIntent.getBroadcast(c, codigo, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static void programar(Context c) { programar(c, 0); }
+
+    /** Programa la alarma del recordatorio que sigue. `noAntesDe`: al encender el teléfono se le da un momento a Nexa para arrancar. */
+    static void programar(Context c, long noAntesDe) {
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            PendingIntent pi = pendiente(c, SUENA, null, 0);
+            long prox = Long.MAX_VALUE;
+            for (Recordatorios.R r : leer(c)) prox = Math.min(prox, r.proximo());
+            if (prox == Long.MAX_VALUE) { am.cancel(pi); return; }
+            prox = Math.max(prox, Math.max(noAntesDe, System.currentTimeMillis() + 500));
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                Log.i(TAG, "recordatorios: sin permiso de alarmas exactas, puede sonar con unos minutos de retraso");
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prox, pi);
+            } else {
+                Intent abrir = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+                PendingIntent ver = PendingIntent.getActivity(c, 1, abrir == null ? new Intent() : abrir, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(prox, ver), pi);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "recordatorios: no se pudo programar la alarma (" + e.getClass().getSimpleName() + ")");
+        }
+    }
+
+    // ── Sonar ───────────────────────────────────────────────────────────────────
+    /** Llegó la hora de alguno (o el teléfono acaba de encender): dice los que tocan y programa el siguiente. */
+    static void alSonar(Context c) {
+        long ahora = System.currentTimeMillis();
+        TimeZone tz = TimeZone.getDefault();
+        StringBuilder dicho = new StringBuilder(), ids = new StringBuilder(), corto = new StringBuilder();
+        boolean pregunta = false;
+        synchronized (candado) {
+            List<Recordatorios.R> l = leer(c);
+            boolean cambio = false;
+            for (Recordatorios.R r : new ArrayList<>(l)) {
+                if (r.proximo() > ahora + 15000) continue;
+                cambio = true;
+                boolean previo = r.cita && r.antes > 0 && !r.previoDado && r.sigue == 0 && ahora < r.cuando - 60000;
+                if (dicho.length() > 0) dicho.append(' ');
+                if (corto.length() > 0) corto.append(" · ");
+                corto.append(r.texto);
+                if (previo) {
+                    r.previoDado = true;
+                    dicho.append(Recordatorios.suena(r, ahora, tz, true));
+                    continue;
+                }
+                boolean sePaso = r.veces == 0 && r.sigue == 0 && ahora - r.cuando > 10 * 60000L;
+                r.previoDado = true;
+                r.veces++;
+                dicho.append(sePaso ? Recordatorios.paso(r, ahora, tz) + " Di «listo», o «en " + Recordatorios.LUEGO_MIN + " minutos» para más tarde." : Recordatorios.suena(r, ahora, tz, false));
+                if (ids.length() > 0) ids.append(',');
+                ids.append(r.id);
+                pregunta = true;
+                // Sin respuesta se repite a los 5 minutos; a la tercera se deja de insistir (queda la notificación)
+                r.sigue = r.veces >= Recordatorios.VECES ? Recordatorios.NUNCA : ahora + Recordatorios.REPITE_MIN * 60000L;
+            }
+            // Los que nadie atendió se sueltan al día siguiente
+            for (Recordatorios.R r : new ArrayList<>(l)) if (r.sigue == Recordatorios.NUNCA && ahora - r.cuando > 86400000L) { l.remove(r); cambio = true; }
+            if (cambio) escribir(c, l);
+        }
+        programar(c);
+        if (dicho.length() == 0) return;
+        ManosNexa m = ManosNexa.viva;
+        Log.i(TAG, "recordatorios: suena" + (pregunta ? "" : " (aviso previo)") + (m == null ? ", sin la voz (las manos están apagadas)" : ""));
+        notificar(c, corto.toString(), dicho.toString(), ids.toString(), m != null);
+        if (m != null) m.recordatorioSuena(dicho.toString(), ids.toString(), pregunta);
+    }
+
+    /** «Listo»: se quitan y se cierra el aviso. */
+    static void listo(Context c, String ids) {
+        synchronized (candado) {
+            List<Recordatorios.R> l = leer(c);
+            List<String> cuales = java.util.Arrays.asList(ids.split(","));
+            List<Recordatorios.R> queda = new ArrayList<>();
+            for (Recordatorios.R r : l) { if (cuales.contains(r.id)) { if (r.evento > 0 && !r.cita) delCalendario(c, r.evento); } else queda.add(r); }
+            escribir(c, queda);
+        }
+        cerrarAviso(c);
+        programar(c);
+        Log.i(TAG, "recordatorios: listo");
+    }
+
+    /** «En 10 minutos»: vuelven a sonar entonces, y la cuenta de repeticiones empieza de nuevo. */
+    static void posponer(Context c, String ids, int minutos) {
+        long cuando = System.currentTimeMillis() + Math.max(1, minutos) * 60000L;
+        synchronized (candado) {
+            List<Recordatorios.R> l = leer(c);
+            for (Recordatorios.R r : l) for (String id : ids.split(",")) if (r.id.equals(id)) { r.sigue = cuando; r.veces = 0; }
+            escribir(c, l);
+        }
+        cerrarAviso(c);
+        programar(c);
+        Log.i(TAG, "recordatorios: pospuesto " + minutos + " min");
+    }
+
+    private static void cerrarAviso(Context c) {
+        try { NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (nm != null) nm.cancel(AVISO); } catch (Exception ignorada) { /* sin avisos */ }
+    }
+
+    // Con la voz de Nexa el aviso va callado (habla ella); sin ella, suena como una alarma
+    private static void notificar(Context c, String titulo, String texto, String ids, boolean conVoz) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (nm.getNotificationChannel(CANAL) == null) {
+                NotificationChannel ch = new NotificationChannel(CANAL, "Recordatorios", NotificationManager.IMPORTANCE_HIGH);
+                ch.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
+                    new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                ch.enableVibration(true);
+                nm.createNotificationChannel(ch);
+                NotificationChannel voz = new NotificationChannel(CANAL_CON_VOZ, "Recordatorios (cuando Nexa los dice en voz alta)", NotificationManager.IMPORTANCE_HIGH);
+                voz.setSound(null, null);
+                voz.enableVibration(true);
+                nm.createNotificationChannel(voz);
+            }
+            Intent abrir = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+            Notification.Builder b = new Notification.Builder(c, conVoz ? CANAL_CON_VOZ : CANAL)
+                .setSmallIcon(R.drawable.ic_aviso)
+                .setContentTitle(titulo.length() > 80 ? titulo.substring(0, 80) : titulo)
+                .setContentText(texto)
+                .setStyle(new Notification.BigTextStyle().bigText(texto))
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(c, 2, abrir == null ? new Intent() : abrir, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            if (!ids.isEmpty()) {
+                b.addAction(new Notification.Action.Builder(null, "Listo", pendiente(c, LISTO, ids, 3)).build());
+                b.addAction(new Notification.Action.Builder(null, "En " + Recordatorios.LUEGO_MIN + " min", pendiente(c, LUEGO, ids, 4)).build());
+            }
+            nm.notify(AVISO, b.build());
+        } catch (Exception e) {
+            Log.w(TAG, "recordatorios: sin notificación (" + e.getClass().getSimpleName() + ")");
+        }
+    }
+
+    // ── El calendario del teléfono (solo citas, y solo si la persona dio el permiso) ─
+    static boolean conCalendario(Context c) {
+        return c.checkSelfPermission(Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && c.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private static long alCalendario(Context c, Recordatorios.R r) {
+        if (!conCalendario(c)) return 0;
+        try {
+            long cal = -1;
+            try (Cursor k = c.getContentResolver().query(CalendarContract.Calendars.CONTENT_URI, new String[] { CalendarContract.Calendars._ID, CalendarContract.Calendars.IS_PRIMARY },
+                    CalendarContract.Calendars.VISIBLE + "=1 AND " + CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL + ">=" + CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR, null, null)) {
+                while (k != null && k.moveToNext()) { if (cal < 0 || k.getInt(1) == 1) cal = k.getLong(0); if (k.getInt(1) == 1) break; }
+            }
+            if (cal < 0) return 0;
+            ContentValues v = new ContentValues();
+            v.put(CalendarContract.Events.CALENDAR_ID, cal);
+            v.put(CalendarContract.Events.TITLE, r.texto.substring(0, 1).toUpperCase() + r.texto.substring(1));
+            v.put(CalendarContract.Events.DESCRIPTION, "Guardado por Nexa");
+            v.put(CalendarContract.Events.DTSTART, r.cuando);
+            v.put(CalendarContract.Events.DTEND, r.cuando + 3600000L);
+            v.put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().getID());
+            Uri u = c.getContentResolver().insert(CalendarContract.Events.CONTENT_URI, v);
+            return u == null ? 0 : ContentUris.parseId(u);
+        } catch (Exception e) {
+            Log.w(TAG, "recordatorios: la cita no se pudo poner en el calendario (" + e.getClass().getSimpleName() + ")");
+            return 0;
+        }
+    }
+
+    private static void delCalendario(Context c, long evento) {
+        if (!conCalendario(c)) return;
+        try { c.getContentResolver().delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, evento), null, null); } catch (Exception ignorada) { /* ya no estaba */ }
+    }
+}

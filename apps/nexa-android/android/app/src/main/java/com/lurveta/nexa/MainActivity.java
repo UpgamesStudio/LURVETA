@@ -26,7 +26,7 @@ public class MainActivity extends BridgeActivity {
         boolean concedido = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
         if (requestCode == VozNexa.PERMISO_MIC && p.voz != null) p.voz.permisoResuelto(concedido);
         if (requestCode == AvisosNexa.PERMISO && p.telefono != null) p.telefono.permisoAvisos(concedido);
-        if ((requestCode == TelefonoNexa.PERMISO_CONTACTOS || requestCode == TelefonoNexa.PERMISO_ESCUCHA || requestCode == TelefonoNexa.PERMISO_CAMARA) && p.telefono != null) p.telefono.permiso(requestCode, concedido);
+        if ((requestCode == TelefonoNexa.PERMISO_CONTACTOS || requestCode == TelefonoNexa.PERMISO_ESCUCHA || requestCode == TelefonoNexa.PERMISO_CAMARA || requestCode == TelefonoNexa.PERMISO_CALENDARIO || requestCode == TelefonoNexa.PERMISO_UBICACION) && p.telefono != null) p.telefono.permiso(requestCode, concedido);
         if ((requestCode == TelefonoNexa.PERMISO_EMERGENCIA || requestCode == TelefonoNexa.PERMISO_UBICACION_SIEMPRE) && p.telefono != null) p.telefono.permisoEmergencia();
     }
 

@@ -103,6 +103,18 @@ final class Parecido {
             .replaceAll("\\p{M}+", "").toLowerCase().replaceAll("[^a-z0-9ñ]+", " ").trim();
     }
 
+    /**
+     * ¿Lo oído puede ser la cola de lo que Nexa acaba de decir, que el micrófono alcanzó a oír al abrirse? Solo cuenta el
+     * final de la frase: es lo único que puede colarse. Un «no», «espera» o «cancela» nunca se descarta, porque frenan y
+     * no envían nada; así, tras «…dime sí o no», el «no» de la persona siempre se oye.
+     */
+    static boolean eco(String oido, String dicho) {
+        String a = llano(oido), b = llano(dicho);
+        if (a.isEmpty() || b.isEmpty()) return false;
+        if (a.matches("(?:no|nada|ya no|no gracias|mejor no|todavia no|cancela|cancelar|cancelalo|espera|esperate|para|alto|detente)(?: nexa)?")) return false;
+        return b.equals(a) || b.endsWith(" " + a);
+    }
+
     static String compacto(String t) {
         return llano(t).replace(" ", "");
     }

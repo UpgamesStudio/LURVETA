@@ -46,6 +46,21 @@ public class PruebaOrden extends BroadcastReceiver {
                 Log.i("ManosNexa", "prueba: la cámara toma " + l.size() + " fotos de archivo");
                 return;
             }
+            // Ubicación en pruebas: el punto «lat,lng,precisión[,segundos de vieja]», la dirección «vía|barrio|ciudad» ("" = sin servicio de direcciones) y la ruta sin abrir el mapa
+            if (i.hasExtra("ubica_prueba")) { String v = i.getStringExtra("ubica_prueba"); UbicacionNexa.pruebaPunto = v.isEmpty() ? null : v; Log.i("ManosNexa", "prueba: punto de mentira=" + (UbicacionNexa.pruebaPunto != null)); return; }
+            if (i.hasExtra("direccion_prueba")) { String v = i.getStringExtra("direccion_prueba"); UbicacionNexa.pruebaDireccion = "-".equals(v) ? null : v; return; }
+            if (i.hasExtra("ruta_prueba")) { UbicacionNexa.pruebaRuta = "1".equals(i.getStringExtra("ruta_prueba")); return; }
+            if (i.hasExtra("lugares_limpia")) { Ajustes.lugares(app, "[]"); Ajustes.modoViaje(app, ""); Log.i("ManosNexa", "prueba: lugares en cero"); return; }
+            // Recordatorios en pruebas: vaciar la lista, poner uno que ya pasó (como si el teléfono hubiera estado apagado) y revisar ya
+            if (i.hasExtra("rec_limpia")) { Ajustes.recordatorios(app, "[]"); RecordatoriosNexa.programar(app); Log.i("ManosNexa", "prueba: recordatorios en cero"); return; }
+            if (i.hasExtra("rec_prueba")) {
+                java.util.Map<String, String> d = new java.util.HashMap<>();
+                for (String par : i.getStringExtra("rec_prueba").split(";")) { String[] kv = par.split("=", 2); if (kv.length == 2) d.put(kv[0].trim(), kv[1].trim()); }
+                RecordatoriosNexa.agregar(app, d.getOrDefault("texto", "algo"), System.currentTimeMillis() - Long.parseLong(d.getOrDefault("hace", "1800")) * 1000L, false, 0);
+                return;
+            }
+            if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
+            if (i.hasExtra("rec_cuantos")) { Log.i("ManosNexa", "prueba: recordatorios guardados=" + RecordatoriosNexa.leer(app).size()); return; }
             if (i.hasExtra("sos_duracion")) { EmergenciaNexa.pruebaDuracion = Integer.parseInt(i.getStringExtra("sos_duracion")); return; }
             if (i.hasExtra("billete_olvida")) { Ajustes.billeteAvisado(app, false); return; }
             if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
@@ -71,12 +86,13 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
             // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb
             if (i.hasExtra("oido_prueba")) { PanelNexa.pruebaOido = "1".equals(i.getStringExtra("oido_prueba")); Log.i("ManosNexa", "prueba: lo oído llega por adb=" + PanelNexa.pruebaOido); return; }
-            if (i.hasExtra("oido")) { m.oidoDePrueba(i.getStringExtra("oido")); return; }
+            if (i.hasExtra("oido")) { m.oidoDePrueba(i.getStringExtra("oido"), false); return; }
+            if (i.hasExtra("oido_eco")) { m.oidoDePrueba(i.getStringExtra("oido_eco"), true); return; }
             if (i.hasExtra("interrumpe")) { m.interrumpirVoz(); return; }
             if (i.hasExtra("ajuste_voz")) {     // conversa=0|1, sonidos=0|1, interrumpir=0|1
                 for (String par : i.getStringExtra("ajuste_voz").split(",")) {

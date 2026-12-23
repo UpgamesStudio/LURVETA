@@ -10,12 +10,13 @@ import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 // Lo que la interfaz puede pedirle al teléfono además de la voz: avisos de Lurveta y las «manos» (ManosNexa).
 // Se expone como window.NexaTelefono. Los avisos vuelven por window.__nexaNativo(evento, datos).
 public class TelefonoNexa implements ManosNexa.Oyente {
-    static final int PERMISO_CONTACTOS = 4713, PERMISO_ESCUCHA = 4714, PERMISO_EMERGENCIA = 4715, PERMISO_UBICACION_SIEMPRE = 4716, PERMISO_CAMARA = 4717, ELEGIR_CONTACTO = 4720;
+    static final int PERMISO_CONTACTOS = 4713, PERMISO_ESCUCHA = 4714, PERMISO_EMERGENCIA = 4715, PERMISO_UBICACION_SIEMPRE = 4716, PERMISO_CAMARA = 4717, PERMISO_CALENDARIO = 4718, PERMISO_UBICACION = 4719, ELEGIR_CONTACTO = 4720;
     static final String[] PERMISOS_LLAMADAS = { Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.ANSWER_PHONE_CALLS };
 
     private boolean todosLosDeLlamadas() {
@@ -88,6 +89,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("interrumpir", Ajustes.interrumpir(actividad))
                 .put("mensajes", MensajesNexa.permitido(actividad))
                 .put("camara", permitido(Manifest.permission.CAMERA))
+                .put("calendario", RecordatoriosNexa.conCalendario(actividad))
                 .toString();
         } catch (Exception e) {
             return "{}";
@@ -179,6 +181,81 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.CAMERA }, PERMISO_CAMARA));
     }
 
+    /** Pide el permiso de ubicación: para «¿dónde estoy?», guardar lugares y abrir la ruta a un sitio. */
+    @JavascriptInterface
+    public void pedirUbicacion() {
+        if (UbicacionNexa.permitida(actividad)) { permiso(PERMISO_UBICACION, true); return; }
+        actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }, PERMISO_UBICACION));
+    }
+
+    /** Los lugares guardados («casa», «trabajo»), para la pantalla de la app: [{ nombre, direccion, punto }]. Las coordenadas no salen del teléfono. */
+    @JavascriptInterface
+    public String lugares() {
+        JSONArray a = new JSONArray();
+        try { for (Lugares.L l : UbicacionNexa.leer(actividad)) a.put(new JSONObject().put("nombre", l.nombre).put("direccion", l.direccion.isEmpty() ? "" : Lugares.leida(l.direccion)).put("punto", l.punto)); } catch (Exception ignorada) { /* claves fijas */ }
+        return a.toString();
+    }
+
+    @JavascriptInterface
+    public boolean lugarBorrar(String nombre) { return UbicacionNexa.quitar(actividad, nombre) != null; }
+
+    /** Cómo se mueve la persona («caminando», «carro», «bus», «bici» o "" para que Nexa pregunte la próxima vez). */
+    @JavascriptInterface
+    public String modoViaje() { return Ajustes.modoViaje(actividad); }
+
+    @JavascriptInterface
+    public void modoViaje(String modo) { Ajustes.modoViaje(actividad, modo == null || !modo.matches("caminando|carro|bus|bici") ? "" : modo); }
+
+    /** Pide el permiso del calendario: para dejar ahí también las citas que se le dictan a Nexa. */
+    @JavascriptInterface
+    public void pedirCalendario() {
+        if (RecordatoriosNexa.conCalendario(actividad)) { permiso(PERMISO_CALENDARIO, true); return; }
+        actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR }, PERMISO_CALENDARIO));
+    }
+
+    // ── Recordatorios (para las pantallas: la lista, borrar uno, marcarlo listo o dejarlo para después) ──
+    @JavascriptInterface
+    public String recordatorios() {
+        try {
+            JSONArray a = new JSONArray();
+            long ahora = System.currentTimeMillis();
+            java.util.TimeZone tz = java.util.TimeZone.getDefault();
+            java.util.List<Recordatorios.R> l = RecordatoriosNexa.leer(actividad);
+            l.sort((x, y) -> Long.compare(x.cuando, y.cuando));
+            for (Recordatorios.R r : l) {
+                java.util.Calendar c = java.util.Calendar.getInstance(tz);
+                c.setTimeInMillis(r.cuando);
+                String dia = Recordatorios.diaDicho(r.cuando, ahora, tz);
+                a.put(new JSONObject().put("id", r.id).put("texto", r.texto.substring(0, 1).toUpperCase() + r.texto.substring(1)).put("dia", dia.substring(0, 1).toUpperCase() + dia.substring(1))
+                    .put("hora", c.get(java.util.Calendar.HOUR_OF_DAY)).put("minuto", c.get(java.util.Calendar.MINUTE)).put("cuando", r.cuando).put("cita", r.cita).put("antes", r.cita ? r.antes : 0));
+            }
+            return a.toString();
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
+
+    @JavascriptInterface
+    public void recordatorioBorrar(String id) {
+        Recordatorios.R r = RecordatoriosNexa.quitar(actividad, id);
+        if (r != null) { RecordatoriosNexa.ultimoBorrado = r; RecordatoriosNexa.ultimoGuardado = ""; RecordatoriosNexa.ultimoCambio = System.currentTimeMillis(); }
+    }
+
+    @JavascriptInterface
+    public boolean recordatorioDeshacer() {
+        Recordatorios.R b = RecordatoriosNexa.ultimoBorrado;
+        if (b == null) return false;
+        RecordatoriosNexa.restaurar(actividad, b);
+        RecordatoriosNexa.ultimoBorrado = null;
+        return true;
+    }
+
+    @JavascriptInterface
+    public void recordatorioListo(String id) { RecordatoriosNexa.listo(actividad, id); }
+
+    @JavascriptInterface
+    public void recordatorioLuego(String id, int minutos) { RecordatoriosNexa.posponer(actividad, id, minutos); }
+
     // ── Emergencia ──────────────────────────────────────────────────────────────
     /** Los contactos de emergencia (sin el número entero: solo cómo termina), el disparador de volumen y qué permisos faltan. */
     @JavascriptInterface
@@ -262,12 +339,14 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     }
 
     void permiso(int cual, boolean concedido) {
+        if (cual == PERMISO_CALENDARIO) concedido = RecordatoriosNexa.conCalendario(actividad);
+        if (cual == PERMISO_UBICACION) concedido = UbicacionNexa.permitida(actividad);     // «solo aproximada» también sirve
         if (cual == PERMISO_ESCUCHA && concedido) EscuchaNexa.encender(actividad);
         if (cual == PERMISO_CONTACTOS) {
             concedido = permitido(Manifest.permission.READ_CONTACTS);     // los de teléfono pueden faltar: entonces deja el número en el marcador y no anuncia llamadas
             if (ManosNexa.viva != null) ManosNexa.viva.revisarLlamadas();
         }
-        try { avisar("telefono-permiso", new JSONObject().put("cual", cual == PERMISO_ESCUCHA ? "escucha" : cual == PERMISO_CAMARA ? "camara" : "contactos").put("ok", concedido)); } catch (Exception ignorada) { /* claves fijas */ }
+        try { avisar("telefono-permiso", new JSONObject().put("cual", cual == PERMISO_ESCUCHA ? "escucha" : cual == PERMISO_CAMARA ? "camara" : cual == PERMISO_CALENDARIO ? "calendario" : cual == PERMISO_UBICACION ? "ubicacion" : "contactos").put("ok", concedido)); } catch (Exception ignorada) { /* claves fijas */ }
     }
 
     @JavascriptInterface

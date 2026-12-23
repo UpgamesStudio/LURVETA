@@ -31,6 +31,18 @@
         </activity>
 
         <!-- Revisión periódica de avisos de Lurveta (AvisosNexa). Solo el sistema puede arrancarla. -->
+        <!-- Recordatorios: la alarma del próximo, los botones de su notificación y el encendido del teléfono. No exportado. -->
+        <receiver
+            android:name=".RecordatorioAviso"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- La cámara de Nexa: una pantalla que toma la foto y se cierra. Tarea aparte, para volver a lo que la persona tenía abierto. -->
         <activity
             android:name=".CamaraNexa"
@@ -144,6 +156,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Recordatorios y citas: alarma exacta, para que suenen a su hora con la app cerrada y el teléfono en reposo.
+         Calendario: solo para dejar también ahí las citas, y solo si la persona lo enciende en la app. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- Cámara: de cuánto es un billete, leer un papel y qué hay al frente. Las fotos no se guardan. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
