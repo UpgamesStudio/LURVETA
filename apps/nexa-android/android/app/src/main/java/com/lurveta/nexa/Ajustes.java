@@ -1,0 +1,93 @@
+package com.lurveta.nexa;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+// Lo que la parte nativa necesita recordar: la sesión (para revisar avisos y para las tareas en el teléfono
+// con la app en segundo plano) y si los avisos están encendidos. Vive en el almacenamiento privado de la app,
+// igual que la sesión de la interfaz, y no entra en copias de seguridad (allowBackup=false).
+final class Ajustes {
+    static final String API = "https://api.lurveta.com";
+
+    // Siempre api.lurveta.com. Solo la versión de prueba (depurable) acepta otro servidor, y solo lo puede
+    // fijar PruebaOrden desde adb: sirve para probar en el emulador con un servidor simulado.
+    static String api(Context c) {
+        if ((c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return API;
+        String v = p(c).getString("api_prueba", "");
+        return v.isEmpty() ? API : v;
+    }
+    static void apiPrueba(Context c, String v) { p(c).edit().putString("api_prueba", v == null ? "" : v).apply(); }
+
+    private Ajustes() {}
+
+    private static SharedPreferences p(Context c) {
+        return c.getApplicationContext().getSharedPreferences("nexa", Context.MODE_PRIVATE);
+    }
+
+    static String token(Context c) { return p(c).getString("token", ""); }
+    static String usuario(Context c) { return p(c).getString("usuario", ""); }
+
+    static void sesion(Context c, String token, String usuario) {
+        p(c).edit().putString("token", token == null ? "" : token).putString("usuario", usuario == null ? "" : usuario).apply();
+    }
+
+    static boolean avisos(Context c) { return p(c).getBoolean("avisos", false); }
+    static void avisos(Context c, boolean si) { p(c).edit().putBoolean("avisos", si).apply(); }
+
+    // Segundo (Unix) del aviso más nuevo ya mostrado: lo anterior no se vuelve a avisar
+    static long ultimoAviso(Context c) { return p(c).getLong("ultimo_aviso", 0); }
+    static void ultimoAviso(Context c, long s) { p(c).edit().putLong("ultimo_aviso", s).apply(); }
+
+    // Botón flotante de Nexa sobre otras apps (encendido por defecto) y «di nexa» (apagado por defecto)
+    static boolean flotante(Context c) { return p(c).getBoolean("flotante", true); }
+    static void flotante(Context c, boolean si) { p(c).edit().putBoolean("flotante", si).apply(); }
+    static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
+    static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
+    /** ¿La persona ya encendió o apagó «di nexa» alguna vez? Mientras no, se enciende sola al dar el micrófono. */
+    static boolean escuchaElegida(Context c) { return p(c).contains("escucha"); }
+    // Dónde dejó la persona el botón flotante, como fracción del espacio libre de la pantalla (así sirve al girarla). -1: sin mover.
+    static float flotanteX(Context c) { return p(c).getFloat("flotante_x", -1f); }
+    static float flotanteY(Context c) { return p(c).getFloat("flotante_y", -1f); }
+    static void flotanteEn(Context c, float x, float y) { p(c).edit().putFloat("flotante_x", x).putFloat("flotante_y", y).apply(); }
+    // Decir quién llama y contestar por voz (encendido en cuanto estén los permisos de teléfono)
+    static boolean llamadas(Context c) { return p(c).getBoolean("llamadas", true); }
+    static void llamadas(Context c, boolean si) { p(c).edit().putBoolean("llamadas", si).apply(); }
+
+    // Conversación abierta: tras una orden, Nexa sigue oyendo un momento sin que haya que repetir «nexa» (encendida por defecto)
+    static boolean conversa(Context c) { return p(c).getBoolean("conversa", true); }
+    static void conversa(Context c, boolean si) { p(c).edit().putBoolean("conversa", si).apply(); }
+    // Un tono corto al empezar a oír y otro al dejar de oír, para quien no mira la pantalla (encendidos por defecto)
+    static boolean sonidos(Context c) { return p(c).getBoolean("sonidos", true); }
+    static void sonidos(Context c, boolean si) { p(c).edit().putBoolean("sonidos", si).apply(); }
+    // Callar a Nexa hablándole encima. Experimental: depende de que el teléfono quite bien el eco (apagado por defecto)
+    static boolean interrumpir(Context c) { return p(c).getBoolean("interrumpir", false); }
+    static void interrumpir(Context c, boolean si) { p(c).edit().putBoolean("interrumpir", si).apply(); }
+
+    // Emergencia: los contactos (lista ordenada en JSON, el primero es el principal) y el disparador de tres toques al volumen
+    static String emergencia(Context c) { return p(c).getString("emergencia", "[]"); }
+    static void emergencia(Context c, String json) { p(c).edit().putString("emergencia", json == null ? "[]" : json).apply(); }
+    /** Los recordatorios y las citas pendientes, en JSON (los lee y escribe RecordatoriosNexa). */
+    static String recordatorios(Context c) { return p(c).getString("recordatorios", "[]"); }
+    static void recordatorios(Context c, String json) { p(c).edit().putString("recordatorios", json == null ? "[]" : json).apply(); }
+    /** Las rutinas («buenas noches», «modo clase»), en el teléfono. "" = todavía las de fábrica. */
+    static String rutinas(Context c) { return p(c).getString("rutinas", ""); }
+    static void rutinas(Context c, String json) { p(c).edit().putString("rutinas", json == null ? "" : json).apply(); }
+    /** Los lugares guardados («casa», «trabajo»), en el teléfono. */
+    static String lugares(Context c) { return p(c).getString("lugares", "[]"); }
+    static void lugares(Context c, String json) { p(c).edit().putString("lugares", json == null ? "[]" : json).apply(); }
+    /** Cómo se mueve la persona («caminando», «carro», «bus», «bici»): se pregunta la primera vez que pide una ruta. */
+    static String modoViaje(Context c) { return p(c).getString("modo_viaje", ""); }
+    static void modoViaje(Context c, String modo) { p(c).edit().putString("modo_viaje", modo == null ? "" : modo).apply(); }
+    /** Ya se dijo una vez que Nexa lee el valor del billete y no revisa si es auténtico. */
+    static boolean billeteAvisado(Context c) { return p(c).getBoolean("billete_avisado", false); }
+    static void billeteAvisado(Context c, boolean si) { p(c).edit().putBoolean("billete_avisado", si).apply(); }
+    static boolean emergenciaBoton(Context c) { return p(c).getBoolean("emergencia_boton", true); }
+    static void emergenciaBoton(Context c, boolean si) { p(c).edit().putBoolean("emergencia_boton", si).apply(); }
+
+    static String pendiente(Context c) {
+        String v = p(c).getString("pendiente", "");
+        if (!v.isEmpty()) p(c).edit().remove("pendiente").apply();
+        return v;
+    }
+    static void pendiente(Context c, String v) { p(c).edit().putString("pendiente", v).apply(); }
+}

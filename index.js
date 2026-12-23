@@ -334,6 +334,7 @@ const limiteWebhookMP = rateLimit({
 
 const cargasJSON = [
     ['POST', /^\/chat\/imagen\/?$/i, express.json({ limit: '6mb' })],
+    ['POST', /^\/nexus\/pantalla\/?$/i, express.json({ limit: '4500kb' })],   // captura de pantalla (máx. 3 MB en base64)
     ['POST', /^\/grupos\/[^/]+\/mensajes\/?$/i, express.json({ limit: '5mb' })],
     ['POST', /^\/stories\/crear\/?$/i, express.json({ limit: '25mb' })],
 ];
@@ -1205,6 +1206,7 @@ app.post('/admin/seguridad/incidentes/:id', verificarAdmin, async (req, res) => 
 });
 // Nexa como asistente del panel: briefing priorizado + chat con los datos del admin
 require('./rutas/adminNexus').registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logger });
+require('./rutas/nexaAgente').registrar(app, { verificarAdmin, logger });   // Nexa como agente (etapa 1: observador)
 
 // ==========================================
 // ⭐ RUTAS DE ECONOMÍA
@@ -1384,6 +1386,7 @@ const nexusDeps = {
     academy: null,   // se enlaza más abajo, cuando Academy ya está registrada (Nexa consulta su catálogo)
 };
 const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
+require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
 // ================================================================================================
 
 // ========== MEJORAS v2 ==========

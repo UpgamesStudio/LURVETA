@@ -1,0 +1,1115 @@
+/* Nexa para Android — la interfaz, con el diseño Órbita (www/orbita/).
+ *
+ * Las pantallas son de Órbita: solo dibujan y avisan qué se tocó. Este archivo es quien habla con el servidor y con el
+ * teléfono, y decide qué pantalla va en cada momento.
+ *
+ * Servidor: la misma API de la web (https://api.lurveta.com): /auth/login, /nexus/chat, /nexus/historial, avisos y agente.
+ * La sesión es el token Bearer que da /auth/login a las apps instaladas y se guarda solo en este teléfono. La contraseña
+ * no se guarda.
+ *
+ * Voz (window.NexaNativo, VozNexa.java): dictado con el reconocimiento de voz del teléfono y lectura con su motor de voz.
+ * Hablar es lo principal: después de cada pregunta de Nexa el micrófono se abre solo, y los botones siguen ahí.
+ *
+ * Teléfono (window.NexaTelefono, TelefonoNexa.java): con la accesibilidad encendida, lo que se escribe o se dice es una
+ * orden. Las directas las entiende la parte nativa (Ordenes.java) sin salir del teléfono. Un mensaje para alguien pasa
+ * primero por «antes de enviar»: Nexa lo lee, cuenta 3 segundos y solo entonces sale; «espera» lo detiene.
+ *
+ * Todo lo que llega del servidor se pinta como texto: nada de innerHTML.
+ */
+(function () {
+  'use strict';
+  const O = window.Orbita, P = O.pantallas, h = O.h;
+  const API = 'https://api.lurveta.com';
+  const WEB = 'https://lurveta.com';
+  const N = window.NexaNativo || null;                    // null en un navegador: la app funciona sin voz
+  const T = window.NexaTelefono || null;                  // null en un navegador: sin avisos de Android ni manos
+  const raiz = document.getElementById('app');
+  const escena = O.escena(raiz);
+
+  // ── Utilidades ──────────────────────────────────────────────────────────────
+  const guardado = {
+    leer: k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } },
+    poner: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (_) {} },
+  };
+  const json = (t, si) => { try { const v = JSON.parse(t || ''); return v == null ? si : v; } catch (_) { return si; } };
+  const mayus = t => { t = String(t || '').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const llano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  function tostada(texto) {
+    document.querySelectorAll('.tostada').forEach(t => t.remove());
+    if (!texto) return;
+    const t = h('div', { class: 'tostada', role: 'status' }, String(texto));
+    raiz.append(t);
+    setTimeout(() => t.remove(), 3600);
+  }
+  function abrirWeb(ruta) {
+    const url = WEB + (ruta || '/');
+    if (N && N.abrir(url)) return;
+    try { window.open(url, '_blank', 'noopener'); } catch (_) {}
+  }
+  // La altura sigue al teclado (visualViewport)
+  function alto() {
+    const v = window.visualViewport;
+    document.documentElement.style.setProperty('--alto', (v ? v.height : window.innerHeight) + 'px');
+    if (v && v.offsetTop) window.scrollTo(0, 0);
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', alto); window.visualViewport.addEventListener('scroll', alto); }
+  window.addEventListener('resize', alto); alto();
+  /** La letra del teléfono está agrandada: el inicio y «antes de enviar» pasan a su versión grande. */
+  const letraGrande = (() => {
+    let v = null;
+    return () => {
+      if (v != null) return v;
+      const s = h('span', { class: 'sonda' }, 'M');
+      document.body.append(s); v = s.offsetHeight >= 128; s.remove();
+      return v;
+    };
+  })();
+
+  // ── Estado ──────────────────────────────────────────────────────────────────
+  const S = {
+    token: guardado.leer('nexa_token'), usuario: guardado.leer('nexa_usuario'),
+    turnos: [],              // la conversación de ahora: { de: 'tu'|'nexa', txt, filas? }
+    viejos: [],              // lo último que se habló antes de abrir la app (del servidor)
+    cuota: null,
+    leer: guardado.leer('nexa_leer') !== '0',     // leer cada respuesta en voz alta: encendido mientras la persona no lo apague
+    lista: guardado.leer('nexa_lista') === '1',   // inicio en lista, sin dial
+    noLeidas: 0,             // avisos sin leer (campana)
+    agente: null,            // lo que el agente de Nexa decidió en la plataforma (solo la cuenta del dueño lo recibe)
+    tarea: null,             // { texto, porVoz, pant, pasos, hechos } mientras Nexa usa el teléfono
+    espera: null,            // { tipo, falta }: la pregunta que el teléfono dejó pendiente; lo siguiente que se diga la contesta
+    pensando: null,          // el turno «Pensando…» mientras llega la respuesta
+    ultima: '',              // la última orden
+    enviando: false,
+  };
+  const telefono = () => json(T && T.estado(), {});
+  const conManos = () => !!(T && telefono().manos);
+  const sincronizar = () => { if (T) T.sesion(S.token, S.usuario); };
+  const entiende = t => (T && typeof T.entender === 'function' ? json(T.entender(t), {}) : {});
+  const persona = (nombre, app) => (T && typeof T.persona === 'function' ? json(T.persona(nombre, app || ''), {}) : {});
+  let sec = 0;
+  const nuevoId = () => 'n' + (++sec).toString(36) + Date.now().toString(36).slice(-5);
+  const pon = (de, txt, mas) => { const t = Object.assign({ de, txt: String(txt || '') }, mas || {}); S.turnos.push(t); S.turnos = S.turnos.slice(-40); return t; };
+  const quitaPensando = () => { if (S.pensando) { S.turnos = S.turnos.filter(t => t !== S.pensando); S.pensando = null; } };
+
+  // ── API ─────────────────────────────────────────────────────────────────────
+  async function api(ruta, { metodo = 'GET', cuerpo, ms = 15000, sinSesion = false } = {}) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+    try {
+      const cab = {};
+      if (cuerpo) cab['Content-Type'] = 'application/json';
+      if (S.token && !sinSesion) cab.Authorization = 'Bearer ' + S.token;
+      const r = await fetch(API + ruta, { method: metodo, headers: cab, body: cuerpo ? JSON.stringify(cuerpo) : undefined, signal: ctl.signal, cache: 'no-store', credentials: 'omit' });
+      const d = await r.json().catch(() => ({}));
+      return { ok: r.ok, status: r.status, d };
+    } catch (e) {
+      return { ok: false, status: 0, d: { error: e.name === 'AbortError' ? 'Tardó demasiado. Inténtalo otra vez.' : 'Sin conexión. Revisa tu internet e inténtalo otra vez.' } };
+    } finally { clearTimeout(t); }
+  }
+  const SESION_FIN = ['NO_TOKEN', 'SESSION_REVOKED', 'TOKEN_EXPIRED', 'TOKEN_INVALID'];
+  function cerrarSesion(mensaje) {
+    callar(); dejaDeOir();
+    S.tarea = null; S.espera = null; S.pensando = null; S.enviando = false;
+    S.token = ''; S.turnos = []; S.viejos = []; S.cuota = null; S.noLeidas = 0; S.agente = null;
+    guardado.poner('nexa_token', '');
+    if (T) T.cerrarSesion();
+    verEntrar(mensaje || '');
+  }
+
+  // ── Texto de Nexa: del Markdown del servidor a texto llano. Los enlaces quedan como texto: la app no abre lo que venga en una respuesta ──
+  const plano = x => String(x || '').replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*([^*\s][^*\n]*?)\*/g, '$1').replace(/\*{2,}/g, '').trim();
+  function parrafos(t) {
+    const out = [];
+    let codigo = false;
+    for (const l of String(t || '').replace(/\r\n?/g, '\n').split('\n')) {
+      if (/^\s*```/.test(l)) { codigo = !codigo; continue; }
+      if (codigo) { if (l.trim()) out.push(l); continue; }
+      if (!l.trim() || /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(l) || /^\s*\|[\s:|-]+\|\s*$/.test(l)) continue;
+      const enc = l.match(/^\s*#{1,6}\s+(.+)$/), ul = l.match(/^\s*[-•*+]\s+(.+)$/), ol = l.match(/^\s*(\d{1,3})[.)]\s+(.+)$/);
+      if (enc) out.push(plano(enc[1]));
+      else if (ul) out.push('• ' + plano(ul[1]));
+      else if (ol) out.push(ol[1] + '. ' + plano(ol[2]));
+      else if (/^\s*\|.*\|\s*$/.test(l)) out.push(l.trim().replace(/^\||\|$/g, '').split('|').map(c => plano(c)).filter(Boolean).join(' · '));
+      else out.push(plano(l));
+    }
+    return out.filter(Boolean);
+  }
+  const paraPantalla = t => parrafos(t).join('\n');
+  /** Lo que se dice en voz alta: sin formato, sin enlaces y sin bloques de código. */
+  function paraVoz(t, items) {
+    const trozos = [];
+    let codigo = false;
+    for (const l of String(t || '').replace(/\r\n?/g, '\n').split('\n')) {
+      if (/^\s*```/.test(l)) { if (!codigo) trozos.push('Te dejé el código en la pantalla.'); codigo = !codigo; continue; }
+      if (codigo || !l.trim() || /^\s*(?:-{3,}|\*{3,}|_{3,}|\|[\s:|-]+\|)\s*$/.test(l)) continue;
+      const x = plano(l.replace(/^\s*(?:#{1,6}|[-•*+]|\d{1,3}[.)])\s+/, '')).replace(/[;,:]+$/, '');
+      if (x) trozos.push(/[.!?…]$/.test(x) ? x : x + '.');
+    }
+    const n = (items || []).length;
+    if (n) trozos.push(`Te dejé ${n} resultado${n === 1 ? '' : 's'} en la pantalla.`);
+    return trozos.join(' ').replace(/https?:\/\/\S+/g, 'un enlace').slice(0, 2400);
+  }
+
+  // ── Voz ─────────────────────────────────────────────────────────────────────
+  const conVoz = () => !!(N && N.vozDisponible());
+  const conDictado = () => !!(N && N.dictadoDisponible());
+  let vozId = null, vozFin = null;
+  /** Dice el texto. Resuelve true cuando terminó de decirlo; false si no pudo o lo callaron. */
+  function di(texto) {
+    callar();
+    texto = String(texto || '').trim();
+    if (!conVoz() || !texto) return Promise.resolve(false);
+    return new Promise(ok => { vozId = nuevoId(); vozFin = ok; N.hablar(texto.slice(0, 2400), vozId); });
+  }
+  function callar() {
+    const f = vozFin, habia = vozId;
+    vozId = null; vozFin = null;
+    if (N && habia) N.callar();
+    if (f) f(false);
+  }
+  const ERR_OIDO = {
+    'sin-permiso': 'Para hablarle a Nexa hay que permitir el micrófono. Puedes activarlo en los ajustes de Android, en Aplicaciones, Nexa, Permisos.',
+    'sin-servicio': 'Este teléfono no tiene activo el reconocimiento de voz de Android.',
+    red: 'El reconocimiento de voz necesita conexión y no respondió.',
+    ocupado: 'El micrófono está ocupado. Inténtalo otra vez.',
+    fallo: 'No pude escucharte. Inténtalo otra vez.',
+  };
+  let oidor = null;        // quien recibe lo que oye el micrófono: { parcial, final, error, nivel, listo }
+  /** Abre el micrófono para `o`. Solo hay un oyente a la vez. */
+  function oye(o) {
+    dejaDeOir();
+    if (!conDictado()) { if (o.error) o.error('sin-servicio'); return false; }
+    oidor = o;
+    N.escuchar();
+    return true;
+  }
+  function dejaDeOir() { if (oidor) { oidor = null; if (N) N.dejarDeEscuchar(); } }
+  // «gracias» o «eso es todo» cierran la conversación abierta sin gastar un mensaje
+  const CIERRE = /^(?:(?:no|ya|listo|ok|okay|bueno|vale|perfecto) )*(?:gracias|muchas gracias|mil gracias|eso es todo|eso era todo|nada mas|ya no mas|es todo|seria todo|chao|adios|hasta luego|ya|listo|ok|okay|vale|perfecto|no|nada)(?: nexa)?$/;
+
+  // Avisos de VozNexa.java y TelefonoNexa.java
+  let pidioAvisos = false;
+  window.__nexaNativo = (evento, d) => {
+    d = d || {};
+    if (evento === 'voz-fin') { if (d.id && d.id === vozId) { const f = vozFin; vozId = null; vozFin = null; if (f) f(true); } return; }
+    if (evento === 'manos-paso') return pasoTarea();
+    if (evento === 'manos-fin') return finTarea(d);
+    if (evento === 'pendiente') return alVolver();
+    if (evento === 'avisos-permiso' || evento === 'telefono-permiso') {
+      if (!d.ok && evento === 'avisos-permiso' && pidioAvisos) tostada('Android no deja mostrar notificaciones de Nexa. Puedes permitirlas en Ajustes, Aplicaciones, Nexa.');
+      if (!d.ok && d.cual === 'escucha') tostada('Sin el micrófono no puedo oír «nexa».');
+      pidioAvisos = false;
+      return repinta();
+    }
+    if (evento === 'emergencia') {
+      if (d.dicho) { tostada(String(d.dicho)); if (S.leer) di(String(d.dicho)); }
+      if (en('ay-contactos') || en('ay-agregar')) verContactos({ callada: true }); else repinta();
+      return;
+    }
+    if (evento === 'emergencia-elegido') return verAgregar(d);
+    const o = oidor;
+    if (!o) return;
+    if (evento === 'oido-listo') { if (o.listo) o.listo(); }
+    else if (evento === 'oido-parcial') { if (o.parcial) o.parcial(String(d.texto || '')); }
+    else if (evento === 'oido-nivel') { if (o.nivel) o.nivel(+d.nivel || 0); }
+    else if (evento === 'oido-final') { oidor = null; o.final(String(d.texto || '').trim()); }
+    else if (evento === 'oido-error') { oidor = null; if (o.error) o.error(String(d.codigo || 'fallo')); }
+  };
+
+  // ── La escena ───────────────────────────────────────────────────────────────
+  const en = nombre => !!(escena.actual && escena.actual.nodo.dataset.pantalla === nombre);
+  let repintar = null;      // cómo volver a dibujar la pantalla actual con datos frescos (al volver a la app o cambiar un permiso)
+  const repinta = () => { if (repintar) repintar(); };
+  let fuera = false;        // hay una pantalla encima del inicio: el botón Atrás de Android vuelve al inicio
+  /** Pone una pantalla. `de`: cómo volver a dibujarla. `casa`: es el inicio (o la entrada), de ahí Atrás sale de la app. */
+  function ir(p, { foco, de, casa } = {}) {
+    repintar = de || null;
+    if (!casa && !fuera) { fuera = true; try { history.pushState({ nexa: 1 }, ''); } catch (_) {} }
+    if (casa) fuera = false;
+    return escena.ir(p, { foco });
+  }
+  window.addEventListener('popstate', () => { if (!fuera) return; fuera = false; callar(); dejaDeOir(); if (S.token) verInicio(); });
+  /** Las acciones de la cabecera y del campo de abajo, iguales en todas las pantallas. */
+  const base = () => ({
+    pendientes: S.noLeidas > 0 || !!(S.agente && S.agente.pendientes.length),
+    avisos: () => verAvisos(), ajustes: () => verAjustes(),
+    escribir: () => verEscribir(), hablar: () => escuchar(),
+  });
+  const verCasa = () => (S.turnos.length ? verConversacion() : verInicio());
+
+  /**
+   * Dice `texto` y se queda escuchando en la franja de la pantalla `p` (la tienen las pantallas que preguntan).
+   * `acciones`: qué hacer con cada respuesta que la pantalla entiende («sí», «borra», «en diez minutos»); `acciones.otra(texto)`
+   * puede resolver lo demás; si no, lo dicho es una orden normal.
+   */
+  async function conversar(p, { texto = '', acciones = {}, porVoz = false, mudo = false, alCerrar } = {}) {
+    const oido = p.oido, dice = !!(texto && !mudo && conVoz() && (porVoz || S.leer));
+    if (!oido) { if (dice) di(texto); return; }
+    const escucha = () => {
+      if (escena.actual !== p) return;
+      callar();
+      oido.estado('oye');
+      const bien = oye({
+        parcial: t => oido.oye(t), nivel: v => oido.nivel(v),
+        final: t => {
+          oido.oye('');
+          if (!t) return oido.estado('pausa');
+          const k = p.pregunta ? O.conversa.entiende(p.pregunta, t, '') : null;
+          if (k && acciones[k]) return acciones[k](t);
+          if (acciones.otra && acciones.otra(t)) return;
+          if (!S.espera && CIERRE.test(llano(t))) return (alCerrar || verCasa)();
+          pedido(t, { porVoz: true });
+        },
+        error: c => { oido.estado('pausa'); if (c !== 'silencio') tostada(ERR_OIDO[c] || ERR_OIDO.fallo); else if (alCerrar && !p.pregunta) alCerrar(); },
+      });
+      if (!bien) oido.estado('pausa');
+    };
+    p.escucha = escucha;
+    if (dice) { oido.estado('habla'); await di(texto); if (escena.actual !== p) return; }
+    if ((porVoz || p.pregunta) && conDictado() && telefono().conversa !== false) escucha(); else oido.estado('pausa');
+  }
+  /** Para las acciones de una pantalla que pregunta: tocar la franja abre el micrófono. */
+  const conOido = (ac, ref) => Object.assign(ac, { oir: () => { const p = ref(); if (p && p.escucha) p.escucha(); } });
+
+  // ── Entrar ──────────────────────────────────────────────────────────────────
+  function verEntrar(mensaje) {
+    let ocupado = false;
+    const p = P.entrar({ usuario: S.usuario, error: mensaje || '' }, {
+      crear: () => abrirWeb('/login.html'),
+      entrar: async ({ usuario, clave }) => {
+        if (ocupado) return;
+        if (!usuario || !clave) return p.error('Escribe tu usuario o correo y tu contraseña.');
+        ocupado = true; p.error('');
+        const r = await entrarCon(usuario, clave, '');
+        ocupado = false;
+        if (r === true) return;
+        if (r && r.dosPasos) return verCodigo(usuario, clave);
+        p.error(r);
+      },
+    });
+    ir(p, { casa: true });
+  }
+  /** → true si entró, { dosPasos } si la cuenta pide el código, o el texto del error. */
+  async function entrarCon(usuario, clave, codigo) {
+    const r = await api('/auth/login', { metodo: 'POST', sinSesion: true, cuerpo: Object.assign({ usuario, password: clave }, codigo ? { token2fa: codigo } : {}) });
+    if (r.ok && r.d.token) {
+      S.token = r.d.token; S.usuario = r.d.usuario || usuario;
+      guardado.poner('nexa_token', S.token); guardado.poner('nexa_usuario', S.usuario);
+      sincronizar();
+      empezar(true);
+      return true;
+    }
+    if (r.d.require2FA && !codigo) return { dosPasos: true };
+    return r.d.error || (r.status === 429 ? 'Demasiados intentos. Espera unos minutos.' : codigo ? 'Código incorrecto. Inténtalo otra vez.' : 'No se pudo entrar. Inténtalo otra vez.');
+  }
+  // La contraseña solo vive en memoria mientras se escribe el código; no se guarda en ningún lado
+  function verCodigo(usuario, clave) {
+    let ocupado = false;
+    const p = P.codigo({}, { entrar: async codigo => {
+      if (ocupado || String(codigo || '').length < 6) return;
+      ocupado = true;
+      const r = await entrarCon(usuario, clave, String(codigo));
+      ocupado = false;
+      if (r !== true) { tostada(typeof r === 'string' ? r : 'Código incorrecto. Inténtalo otra vez.'); p.pon(''); }
+    } });
+    ir(p);
+  }
+  /** Con sesión: el historial, la cuota y los avisos; la primera vez, los permisos. */
+  function empezar(recien) {
+    if (recien && T && !telefono().manos && !guardado.leer('nexa_pasos')) { guardado.poner('nexa_pasos', '1'); verPermisos(); }
+    else verInicio();
+    cargarHistorial();
+  }
+  async function cargarHistorial() {
+    const r = await api('/nexus/historial');
+    if (r.status === 401 && SESION_FIN.includes(r.d.code)) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
+    if (r.ok && Array.isArray(r.d.historial)) {
+      const turnos = [];
+      for (const m of r.d.historial.slice(-16)) {
+        const txt = m.rol === 'assistant' ? paraPantalla(m.texto) : String(m.texto || '').trim();
+        if (txt && (m.rol === 'user' || m.rol === 'assistant')) turnos.push({ de: m.rol === 'user' ? 'tu' : 'nexa', txt });
+      }
+      while (turnos.length && turnos[0].de !== 'tu') turnos.shift();
+      S.viejos = turnos;      // se ve al abrir la conversación; el inicio sigue siendo el inicio
+    }
+    api('/nexus/cuota').then(c => { if (c.ok) S.cuota = c.d; });
+    contarAvisos(); leerAgente();
+  }
+
+  // ── Inicio ──────────────────────────────────────────────────────────────────
+  const PREFIJOS = { llamar: 'llama a ', escribir: 'escríbele a ', buscar: 'busca ', abrir: 'abre ', publicar: 'publica ' };
+  const PROMESAS = { llamar: 'llamo', escribir: 'te lo leo antes de enviar', buscar: 'lo busco', abrir: 'la abro', publicar: 'te leo el borrador' };
+  function elegir(a) {
+    if (!a) return;
+    if (a.id === 'leer' || a.id === 'traducir') {
+      // Aquí adentro lo que hay en pantalla es Nexa: se lee o se traduce la app que esté abierta, con la burbuja o diciendo «nexa»
+      pon('tu', a.id === 'leer' ? 'Leer la pantalla' : 'Traducir la pantalla');
+      const t = `Abre la app que quieres que ${a.id === 'leer' ? 'te lea' : 'te traduzca'} y di «Nexa, ${a.id === 'leer' ? '¿qué dice aquí?' : 'tradúceme esto'}». También puedes tocar mi burbuja.`;
+      pon('nexa', t);
+      return verConversacion({ texto: t });
+    }
+    escuchar({ prefijo: PREFIJOS[a.id] || '', promesa: PROMESAS[a.id] });
+  }
+  function verInicio() {
+    callar(); dejaDeOir();
+    const ac = Object.assign(base(), { elegir });
+    const p = S.lista ? P.lista({}, ac) : letraGrande() ? P.inicioGrande({}, ac) : P.inicio({}, ac);
+    return ir(p, { casa: true, de: verInicio });
+  }
+
+  /**
+   * El diseño pinta cada turno como un titular. Una respuesta larga no cabe así: su primera frase queda de titular y
+   * el resto baja a letra de lectura, con sus párrafos y listas.
+   */
+  function parteLarga(e) {
+    e.style.whiteSpace = 'pre-line';
+    const nodo = e.lastChild;
+    if (!nodo || nodo.nodeType !== 3) return;
+    const t = nodo.nodeValue, corte = t.indexOf('\n');
+    if (t.length <= 120 && corte < 0) return;
+    let titulo = corte >= 0 ? t.slice(0, corte) : '', resto = corte >= 0 ? t.slice(corte).replace(/^\n+/, '') : t;
+    if (titulo.length > 120) { titulo = ''; resto = t; }
+    if (!titulo) { const m = /^(.{12,110}?[.!?…:])\s+([\s\S]+)$/.exec(resto); if (m) { titulo = m[1]; resto = m[2]; } }
+    nodo.nodeValue = titulo;
+    e.append(h('span', { class: 'nx-resto' + (titulo ? '' : ' nx-solo') }, resto));
+  }
+
+  // ── Conversación ────────────────────────────────────────────────────────────
+  /** o: { texto, porVoz, mudo }: lo que Nexa dice al mostrarla. Si se le habló, después se queda escuchando en la franja. */
+  function verConversacion(o = {}) {
+    const turnos = S.turnos.length ? S.turnos : (S.viejos.length ? S.viejos : [{ de: 'nexa', txt: '¿En qué te ayudo?', filas: P.PUEDO }]);
+    const p = P.conversacion({ turnos }, Object.assign(base(), { ejemplo }));
+    for (const e of p.nodo.querySelectorAll('.ob-cuerpo > p.ob-t')) parteLarga(e);
+    const oyendo = !!(o.porVoz && conDictado() && telefono().conversa !== false && !S.pensando);
+    // Si se le habló, se queda oyendo en la franja; si no hay respuesta, vuelve el campo de escribir
+    if (oyendo) O.conversa.une(p, { di: 'Dime qué más, o «gracias»', alTocar: () => p.escucha && p.escucha() });
+    const abajo = () => { p.nodo.scrollTop = p.nodo.scrollHeight; };
+    const fin = ir(p, { foco: false, de: () => verConversacion() }).then(abajo);
+    abajo();
+    if (oyendo) conversar(p, { texto: o.texto, porVoz: true, mudo: o.mudo, alCerrar: () => verConversacion() });
+    else if (o.texto && !o.mudo && (o.porVoz || S.leer)) di(o.texto);
+    return fin;
+  }
+  /** Una fila tocada en la conversación: un ejemplo («Llama a Camila») o algo que Nexa propuso. */
+  function ejemplo(f) {
+    if (f && f[3]) return accion(f[3]);
+    const m = /«([^»]+)»/.exec((f && f[2]) || '');
+    verEscribir({ valor: m ? m[1].replace(/[¿?]/g, '') : '' });
+  }
+  // Lo que Nexa propone: «buscar» se resuelve aquí con el buscador del catálogo (no gasta otro mensaje);
+  // lo demás son pantallas de Lurveta y se abren en el navegador.
+  async function accion(a) {
+    if (a && a.tipo === 'buscar' && a.valor) {
+      const q = String(a.valor).trim().slice(0, 80);
+      const r = await api(`/search/query?q=${encodeURIComponent(q)}&limit=12`);
+      const items = r.ok && Array.isArray(r.d.items) ? r.d.items : [];
+      if (!items.length) { pon('tu', 'Buscar: ' + q); pon('nexa', 'Esta vez no hay coincidencias.'); return verConversacion(); }
+      return verResultados('Buscar: ' + q, `Encontré ${items.length} resultado${items.length === 1 ? '' : 's'}`, items);
+    }
+    abrirWeb(a && a.valor === 'academy' ? '/academy/' : '/');
+  }
+  const PORTADA = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 222 280"><rect width="222" height="280" fill="#151418"/><circle cx="111" cy="120" r="44" fill="none" stroke="#F4F1EC" stroke-width="12"/><circle cx="146" cy="88" r="10" fill="#F2A65A"/></svg>');
+  function verResultados(pedidoDicho, titulo, items, o = {}) {
+    const lista = items.slice(0, 10).map(it => {
+      const img = String(it.image || it.imagen || '');
+      return {
+        id: String(it._id || it.id || ''), nombre: String(it.title || it.titulo || 'Publicación'),
+        nota: [it.category || it.categoria, it.usuario ? '@' + it.usuario : ''].filter(Boolean).join(' · '),
+        // Solo portadas por https; los vídeos no se cargan como imagen
+        img: /^https:\/\//i.test(img) && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(img) ? img.replace('/upload/', '/upload/c_fill,g_auto,w_444,h_560,q_auto,f_auto/') : PORTADA,
+      };
+    });
+    const p = P.resultados({ pedido: pedidoDicho, titulo: String(titulo).slice(0, 80), items: lista }, Object.assign(base(), { abrir: x => { if (x && /^[a-f\d]{24}$/i.test(x.id)) abrirWeb('/?id=' + x.id); } }));
+    ir(p, { de: () => verResultados(pedidoDicho, titulo, items) });
+    if (o.texto && (o.porVoz || S.leer)) di(o.texto);
+  }
+
+  // ── Escuchar y escribir ─────────────────────────────────────────────────────
+  /**
+   * Abre el micrófono con la pantalla «Te escucho». Al callar 1 o 2 segundos, lo dicho sale solo. Si va largo (más de 14
+   * palabras) pasa a dictado largo: ahí las pausas no envían, se envía al decir «listo» o tocar el botón.
+   * o: { prefijo, promesa, alTexto(texto) en vez de tratarlo como orden, vuelve() al cancelar }
+   */
+  function escuchar(o = {}) {
+    if (!conDictado()) { tostada(ERR_OIDO['sin-servicio']); return; }
+    callar();
+    const vuelve = o.vuelve || verCasa;
+    let largo = null, acumulado = '', ultimo = '', silencios = 0;
+    const cancelar = () => { dejaDeOir(); vuelve(); };
+    const pant = P.escuchando({ promesa: o.promesa || 'lo hago', nivel: .3 }, Object.assign(base(), { cancelar }));
+    const junto = t => (acumulado ? acumulado + ' ' : '') + t;
+    const manda = t => {
+      dejaDeOir();
+      t = String(t || '').trim();
+      if (!t) return vuelve();
+      if (o.alTexto) return o.alTexto(t);
+      // Con un verbo ya elegido en el dial («Llamar»), basta decir el resto
+      // «a mamá» tras «Llamar» es «llama a mamá», y «al taller», «llama al taller»
+      if (o.prefijo && !entiende(t).pasos) t = / a $/.test(o.prefijo) && /^al?\s/i.test(t) ? o.prefijo.slice(0, -2) + t : o.prefijo + t;
+      pedido(t, { porVoz: true });
+    };
+    const abre = () => oye({
+      parcial: t => {
+        ultimo = junto(t);
+        if (!largo && ultimo.split(/\s+/).length > 14) { largo = P.largo({ texto: ultimo }, Object.assign(base(), { listo: () => manda(ultimo), cancelar })); ir(largo, { foco: false }); }
+        (largo || pant).oye(ultimo);
+      },
+      nivel: v => { if (!largo) pant.nivel(v); },
+      final: t => {
+        if (!largo) return manda(junto(t));
+        const todo = junto(t).trim(), m = /^(.*?)[\s,.]*\blisto[.!]?$/i.exec(todo);
+        if (m) return manda(m[1]);
+        acumulado = ultimo = todo; largo.oye(todo); silencios = 0; abre();
+      },
+      error: c => {
+        if (largo) { if (c === 'silencio' && ++silencios < 4) abre(); return; }     // queda en pausa, con «Listo» y «Cancelar»
+        if (c !== 'silencio') tostada(ERR_OIDO[c] || ERR_OIDO.fallo);
+        vuelve();
+      },
+    });
+    ir(pant);
+    abre();
+  }
+  const EJEMPLOS = ['Abre Lurveta', 'Busca relojes en Google', '¿Qué dice esta pantalla?'];
+  /** o: { valor, alTexto(texto) en vez de tratarlo como orden } */
+  function verEscribir(o = {}) {
+    callar(); dejaDeOir();
+    const p = P.escribir({ ejemplos: o.alTexto ? [] : EJEMPLOS, valor: o.valor || '' }, Object.assign(base(), { enviar: t => { t = String(t || '').trim().slice(0, 1500); if (!t) return; if (o.alTexto) o.alTexto(t); else pedido(t, {}); } }));
+    ir(p);
+  }
+
+  // ── Lo que se pide ──────────────────────────────────────────────────────────
+  /** Todo lo que la persona escribe o dice pasa por aquí. */
+  function pedido(texto, { porVoz = false } = {}) {
+    texto = String(texto || '').trim().slice(0, 1500);
+    if (!texto || S.enviando) return;
+    if (S.tarea) { if (telefono().ocupado) return tostada('Sigo con lo anterior. Di «para» o toca Parar.'); S.tarea = null; }   // una tarea que el teléfono ya soltó no bloquea
+    callar(); dejaDeOir();
+    S.ultima = texto;
+    pon('tu', texto);
+    if (!T) return charla(texto, porVoz);
+    // La respuesta a una pregunta del teléfono («¿a cuál?», «¿apago?») vuelve al teléfono tal cual
+    if (S.espera && conManos()) { S.espera = null; return enTelefono(texto, porVoz, null, { respuesta: true }); }
+    const e = entiende(texto);
+    if (e.pasos && e.pasos.length) {
+      if (!conManos()) { pon('nexa', 'Para hacer eso en tu teléfono primero necesito la accesibilidad de Android.'); return verPermisos(); }
+      const m = e.pasos.length === 1 && e.pasos[0];
+      if (m && m.tipo === 'whatsapp' && m.contacto && m.texto) return antesDeEnviar({ contacto: m.contacto, app: m.app || '', texto: m.texto }, porVoz);
+      return enTelefono(texto, porVoz, e.pasos);
+    }
+    if (e.pregunta || !conManos()) return charla(texto, porVoz);
+    return enTelefono(texto, porVoz, null);          // hay que pensarlo: el teléfono le pide el plan al servidor
+  }
+
+  /** Una pregunta para Nexa: va al servidor y la respuesta se ve en la conversación (y se dice, si se preguntó por voz). */
+  async function charla(texto, porVoz) {
+    S.enviando = true; S.pensando = pon('nexa', 'Pensando…');
+    verConversacion();
+    const r = await api('/nexus/chat', { metodo: 'POST', cuerpo: { mensaje: texto, contexto: { pestana: 'app' } }, ms: 40000 });
+    S.enviando = false;
+    quitaPensando();
+    if (r.status === 401 && (r.d.code === 'IA_LOGIN' || SESION_FIN.includes(r.d.code))) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
+    if (r.d.cuota) S.cuota = r.d.cuota;
+    if (!r.ok || !r.d.ok) {
+      if (r.status === 0) {
+        O.senal('fallo', { sonido: false });
+        ir(P.sinRed({}, Object.assign(base(), { hablar: () => escuchar() })));
+        if (porVoz || S.leer) di('No hay internet. Sin internet puedo llamar, abrir tus apps y cambiar el brillo o el volumen.');
+        return;
+      }
+      if (r.d.code === 'IA_LIMITE' || r.d.code === 'IA_SIN_LURS') {
+        ir(P.limite({ total: (S.cuota && S.cuota.gratisDia) || 10 }, Object.assign(base(), { opciones: () => abrirWeb('/'), no: () => verInicio() })));
+        if (porVoz || S.leer) di(r.d.error || 'Usaste los mensajes gratis de hoy.');
+        return;
+      }
+      const error = r.d.error || (r.status === 429 ? 'Espera unos segundos y vuelve a preguntar.' : 'Nexa no pudo responder ahora.');
+      pon('nexa', error);
+      return verConversacion({ texto: error, porVoz });
+    }
+    const items = Array.isArray(r.d.items) ? r.d.items : [];
+    const crudo = String(r.d.texto || '').trim() || (items.length ? `Encontré ${items.length} resultado${items.length === 1 ? '' : 's'}.` : 'Esta vez no tengo una respuesta.');
+    const filas = (Array.isArray(r.d.acciones) ? r.d.acciones : []).slice(0, 3).map(a => [a.tipo === 'buscar' ? 'lupa' : 'abrir', String(a.etiqueta || a.valor || 'Abrir'), a.tipo === 'buscar' ? 'Buscar en Lurveta' : 'Abrir en Lurveta', a]);
+    pon('nexa', paraPantalla(crudo), filas.length ? { filas } : null);
+    if (items.length) return verResultados(texto, parrafos(crudo)[0] || 'Esto encontré', items, { texto: paraVoz(crudo, items), porVoz });
+    verConversacion({ texto: paraVoz(crudo), porVoz });
+  }
+
+  // ── Antes de enviar ─────────────────────────────────────────────────────────
+  const appDe = t => (/business|negocio/i.test(t || '') ? 'WhatsApp Business' : 'WhatsApp');
+  /**
+   * Un mensaje para alguien no sale de una: Nexa lee a quién, por dónde y qué dice, cuenta 3 segundos y entonces lo envía.
+   * «Espera» o tocar una pieza lo detiene; «envíalo» lo manda ya. Si la voz falla, no sale nada solo. m: { contacto, app, texto }
+   */
+  function antesDeEnviar(m, porVoz) {
+    const r = persona(m.contacto, m.app);
+    if (r.permiso === false) { pon('nexa', 'Para escribirle a alguien por su nombre necesito el permiso de Contactos.'); return verPermisos(); }
+    if (r.varios && Array.isArray(r.contactos)) return verCual(m.contacto, r.contactos, n => antesDeEnviar(Object.assign({}, m, { contacto: n }), porVoz), verCasa, porVoz);
+    if (!r.nombre) {
+      const motivo = `${mayus(m.contacto)} no está en tus contactos`;
+      pon('nexa', motivo + '. No escribí ni envié nada.');
+      O.senal('fallo', { sonido: false });
+      ir(P.noPude({ en: 2, de: 4, motivo, hecho: 'No escribí ni envié nada.', salidas: [{ txt: 'Buscar otro nombre', al: () => otroNombre(m, porVoz) }] }, Object.assign(base(), { reintentar: () => antesDeEnviar(m, porVoz), dejar: verCasa })));
+      if (porVoz || S.leer) di(motivo + '. No escribí ni envié nada.');
+      return;
+    }
+    const d = { quien: r.nombre, app: appDe(m.app), dice: mayus(m.texto) };
+    let sal = null, pan = null;
+    const envia = () => {
+      dejaDeOir();
+      const pasos = [{ tipo: 'whatsapp', contacto: d.quien, app: d.app.toLowerCase(), texto: d.dice }];
+      enTelefono(`Escríbele a ${d.quien} por ${d.app}: ${d.dice}`, porVoz, pasos, { directo: pasos, quien: d.quien, dice: d.dice, app: d.app });
+    };
+    /** Mientras cuenta, el micrófono oye «espera», «envíalo» o «cambia Camila por Tomás». `suelta`: ya está detenida y se tocó la franja. */
+    let reintentos = 0;
+    const oyeEspera = (suelta, leyendo) => {
+      if (!pan.oido || !conDictado()) return;
+      if (!leyendo) pan.oido.estado('oye');
+      // Mientras lee, el reconocedor puede cortarse con la propia voz de Nexa: se vuelve a abrir, unas pocas veces
+      const sigue = () => { if (sal.fase === 'lee' && reintentos++ < 6) { oyeEspera(false, true); return true; } return false; };
+      const resuelve = t => {
+        const e = suelta ? (O.orden.entiende(t, '') || (/\b(?:si|dale|envia|manda)\b/.test(llano(t)) ? { tipo: 'ya' } : null)) : sal.oye(t);
+        if (!e) return false;
+        dejaDeOir();
+        if (e.tipo === 'cambia') {
+          sal.espera();
+          const q = persona(e.a, m.app);
+          if (q.nombre) { d.quien = q.nombre; arma(); } else { tostada(`No encontré a ${mayus(e.a)} en tus contactos.`); pan.oido.estado('pausa'); }
+        } else if (e.tipo === 'ya') { if (suelta) envia(); }
+        else if (suelta || !porVoz) pan.oido.estado('pausa');
+        else {
+          // Detenida de palabra: lo dice y sigue oyendo, para que «envíalo» o un cambio no necesiten tocar nada
+          const aqui = pan;
+          pan.oido.estado('habla');
+          di('Espero. Di «envíalo», o qué cambio.').then(() => { if (pan === aqui && escena.actual === aqui && sal.fase !== 'cuenta' && sal.fase !== 'enviada') oyeEspera(true); });
+        }
+        return true;
+      };
+      oye({
+        parcial: t => { if (sal.fase !== 'lee') pan.oido.oye(t); resuelve(t); }, nivel: v => { if (sal.fase !== 'lee') pan.oido.nivel(v); },
+        final: t => { pan.oido.oye(''); if (!resuelve(t) && !sigue() && sal.fase !== 'cuenta' && sal.fase !== 'enviada') pan.oido.estado('pausa'); },
+        error: () => { if (!sigue() && sal.fase !== 'cuenta' && sal.fase !== 'lee') pan.oido.estado('pausa'); },
+      });
+    };
+    const cambia = i => {
+      if (i === 0) return otroNombre(Object.assign({}, m, { texto: d.dice, app: d.app }), porVoz, arma);
+      if (i === 1) { const e = telefono(); if (e.whatsapp && e.negocio) d.app = d.app === 'WhatsApp' ? 'WhatsApp Business' : 'WhatsApp'; else tostada('Solo tienes un WhatsApp en este teléfono.'); return arma(); }
+      verEscribir({ valor: d.dice, alTexto: t => { d.dice = mayus(t); arma(); } });
+    };
+    function arma() {
+      if (sal) sal.cierra();
+      const esta = P.enviar({ quien: d.quien, app: d.app, dice: d.dice, fase: 'lee', grande: letraGrande(), nota: 'Toca una pieza para cambiarla, o di «espera».' }, conOido(Object.assign(base(), {
+        cambiar: i => { sal.espera(); dejaDeOir(); cambia(i); },
+        ya: () => sal.yaMismo(), esperar: () => { sal.espera(); dejaDeOir(); },
+      }), () => pan));
+      pan = esta;
+      const mia = O.orden.salida({
+        textos: [`Le escribo a ${d.quien}`, `por ${d.app}`, d.dice], segundos: O.orden.SEGUNDOS,
+        hablar: t => di(t), callar,
+        alCambio: e => {
+          if (pan !== esta) return;
+          esta.pon(e, mia ? mia.avance() : 0);
+          if (e.fase === 'espera' || e.fase === 'muda') O.senal('espera', { sonido: false });
+          if (!esta.oido) return;
+          // Con «callarla hablándole encima» encendido, «espera» también se oye mientras lee (la orden descuenta su propia voz)
+          if (e.fase === 'lee') { esta.oido.estado('habla'); if (telefono().interrumpir && !oidor) oyeEspera(false, true); }
+          else if (e.fase === 'cuenta') { if (oidor) esta.oido.estado('oye'); else oyeEspera(false); }
+          else esta.oido.estado('pausa');
+        },
+        enviar: envia,
+      });
+      sal = mia;
+      esta.une(mia);
+      esta.escucha = () => { if (mia.fase === 'espera' || mia.fase === 'muda') oyeEspera(true); };
+      ir(esta, { foco: false }).then(() => { if (escena.actual === esta) mia.lee(); });
+    }
+    arma();
+  }
+  /** Cambiar a quién: se dice o se escribe otro nombre y se busca en los contactos. */
+  function otroNombre(m, porVoz, vuelve) {
+    const con = t => {
+      const q = persona(t, m.app);
+      if (q.nombre || q.varios) return antesDeEnviar(Object.assign({}, m, { contacto: q.nombre || t }), porVoz);
+      tostada(`No encontré a ${mayus(t)} en tus contactos.`);
+      (vuelve || verCasa)();
+    };
+    if (porVoz && conDictado()) return escuchar({ promesa: 'busco ese nombre', alTexto: con, vuelve: vuelve || verCasa });
+    verEscribir({ alTexto: con });
+  }
+  /** Varias personas con ese nombre. `alElegir(nombre)`. */
+  function verCual(nombre, nombres, alElegir, alNinguna, porVoz, texto) {
+    const contactos = nombres.slice(0, 4).map(n => ({ nombre: String(n), nota: 'En tus contactos' }));
+    let p = null;
+    const elige = i => { dejaDeOir(); callar(); alElegir(contactos[i].nombre); };
+    const ninguna = () => { dejaDeOir(); callar(); alNinguna(); };
+    p = P.cual({ nombre: mayus(nombre), contactos }, conOido(Object.assign(base(), { elegir: elige, ninguna }), () => p));
+    ir(p);
+    conversar(p, {
+      texto: texto || `Tengo ${contactos.length} con ese nombre: ${contactos.map(c => c.nombre).join(', ')}. ¿A cuál?`, porVoz,
+      acciones: { ninguna, otra: t => {
+        const l = llano(t).split(' '), orden = [/^primer/, /^segund/, /^tercer/, /^cuart/].findIndex(re => l.some(w => re.test(w)));
+        // «la primera», o una palabra del nombre que solo tenga una de las personas («Rojas»)
+        const i = orden >= 0 && orden < contactos.length ? orden : contactos.findIndex(c => llano(c.nombre).split(' ').some(w => w.length > 2 && l.includes(w) && contactos.filter(x => llano(x.nombre).split(' ').includes(w)).length === 1));
+        if (i < 0) return false;
+        elige(i); return true;
+      } },
+    });
+  }
+
+  // ── Que Nexa use el teléfono ────────────────────────────────────────────────
+  // Lo que solo contesta o guarda algo: no hay «pasos» que mostrar, la respuesta va a la conversación
+  const DICE = /^(?:info|hora|fecha|bateria|almacenamiento|red|decir|capacidades|agenda|recordatorio|recordatorio_quitar|recordatorio_deshacer|recordatorio_respuesta|lugares|lugar_guardar|lugar_quitar|ubicacion|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|mensajes|responder|camara|pantalla|resumen|repite|siguiente|emergencia_contacto|notificaciones|apagar)$/;
+  const cita = t => (t ? `«${String(t).slice(0, 28)}${String(t).length > 28 ? '…' : ''}»` : '');
+  function etiqueta(p) {
+    const app = mayus(p.app || p.texto || 'la app'), q = cita(p.texto), a = (v, hecho, ahora, falta) => ({ verbo: v, hecho, ahora, falta });
+    switch (p.tipo) {
+      case 'abrir_app': return a('Abriendo', `Abrí ${app}`, `Abro ${app}`, `Abrir ${app}`);
+      case 'buscar': return a('Buscando', `Busqué ${q}`, `Busco ${q}`, `Buscar ${q}`);
+      case 'musica': case 'video': return a('Poniendo', `Puse ${q}`, `Pongo ${q}`, `Poner ${q}`);
+      case 'llamar': return a('Llamando', `Llamé a ${mayus(p.contacto)}`, `Llamo a ${mayus(p.contacto)}`, `Llamar a ${mayus(p.contacto)}`);
+      case 'chat': return a('Abriendo', `Abrí el chat de ${mayus(p.contacto)}`, `Abro el chat de ${mayus(p.contacto)}`, `Abrir el chat de ${mayus(p.contacto)}`);
+      case 'whatsapp': return a('Escribiendo', `Le escribí a ${mayus(p.contacto)}`, `Le escribo a ${mayus(p.contacto)}`, `Escribirle a ${mayus(p.contacto)}`);
+      case 'brillo': case 'volumen': case 'ajuste': case 'linterna': case 'media': return a('Ajustando', 'Lo ajusté', 'Lo ajusto', 'Ajustarlo');
+      case 'navegar': return a('Abriendo', 'Abrí la ruta', 'Abro la ruta', 'Abrir la ruta');
+      case 'publicar': return a('Preparando', 'Preparé la publicación', 'Preparo la publicación', 'Preparar la publicación');
+      case 'rutina': return a('Haciendo', `Hice ${cita(p.nombre)}`, `Hago ${cita(p.nombre)}`, `Hacer ${cita(p.nombre)}`);
+      case 'bloquear': return a('Bloqueando', 'Bloqueé el teléfono', 'Bloqueo el teléfono', 'Bloquear el teléfono');
+      case 'emergencia': return a('Llamando', 'Pedí ayuda', 'Pido ayuda', 'Pedir ayuda');
+      default: return a('Haciendo', 'Hecho', 'Lo hago', 'Hacerlo');
+    }
+  }
+  const PENSAR = () => [{ verbo: 'Pensando', hecho: 'Pensé los pasos', ahora: 'Pienso los pasos', falta: 'Pensar los pasos' }, { verbo: 'Haciendo', hecho: 'Lo hice en tu teléfono', ahora: 'Lo hago en tu teléfono', falta: 'Hacerlo en tu teléfono' }];
+  const ENVIO = x => [{ verbo: 'Abriendo', hecho: `Abrí ${x.app}`, ahora: `Abro ${x.app}`, falta: `Abrir ${x.app}` }, { verbo: 'Buscando', hecho: `Abrí el chat de ${x.quien}`, ahora: `Busco el chat de ${x.quien}`, falta: `Buscar el chat de ${x.quien}` }, { verbo: 'Escribiendo', hecho: `Escribí ${cita(x.dice)}`, ahora: `Escribo ${cita(x.dice)}`, falta: `Escribir ${cita(x.dice)}` }, { verbo: 'Enviando', hecho: 'Lo envié', ahora: 'Lo envío', falta: 'Enviarlo' }];
+  /**
+   * Manda una orden al teléfono. plan: los pasos que ya se entendieron (para dibujarlos), o null si hay que pensarlos.
+   * o.directo: pasos ya revisados en «antes de enviar», que se ejecutan tal cual. o.respuesta: contesta una pregunta del teléfono.
+   */
+  function enTelefono(texto, porVoz, plan, o = {}) {
+    if (!conManos()) { pon('nexa', 'Para hacer eso en tu teléfono primero necesito la accesibilidad de Android.'); return verPermisos(); }
+    const actua = !o.respuesta && (o.directo || !plan || plan.some(p => !DICE.test(p.tipo)));
+    let pant = null, pasos = [];
+    if (actua) {
+      pasos = o.directo ? ENVIO(o) : plan ? plan.map(etiqueta) : PENSAR();
+      pant = P.orden({ pasos, p: .5, alHecho: 'Listo' }, Object.assign(base(), { parar: () => { if (T) T.parar(); }, abrir: () => { dejaDeOir(); callar(); verCasa(); } }));
+      ir(pant);
+      O.senal('trabaja', { sonido: false });
+    } else { S.pensando = pon('nexa', '…'); verConversacion(); }
+    const bien = o.directo ? T.ordenar(JSON.stringify(o.directo)) : T.pedir(texto);
+    if (!bien) {
+      quitaPensando();
+      const t = 'Ahora mismo no puedo usar el teléfono. Revisa que Nexa siga encendida en la accesibilidad de Android, o espera a que termine lo que está haciendo.';
+      pon('nexa', t);
+      return verConversacion({ texto: t, porVoz });
+    }
+    S.tarea = { texto, porVoz, pant, pasos, hechos: 0, plan: !!plan || !!o.directo };
+  }
+  function pasoTarea() {
+    const t = S.tarea;
+    if (!t || !t.pant) return;
+    t.hechos++;
+    // con plan, un tramo del aro por cada paso hecho, y el último lo cierra el final; sin plan, el primer paso quiere decir que ya pensó
+    const q = Math.min(t.plan ? t.hechos + .5 : 1.5, t.pasos.length - .5);
+    if (escena.actual === t.pant) { t.pant.avanza(q); O.senal('paso', { sonido: false }); }
+  }
+  function finTarea(d) {
+    const t = S.tarea;
+    if (!t) return;
+    S.tarea = null;
+    quitaPensando();
+    if (T) T.resultado();                                  // ya lo tenemos: que no se repita al volver a la app
+    d = d || {};
+    if (d.codigo === 'SESION') return cerrarSesion('Tu sesión terminó. Entra otra vez.');
+    const pasos = Array.isArray(d.pasos) ? d.pasos : [];
+    const hechos = pasos.map(p => String((p && p.texto) || '')).filter(Boolean);
+    const mensaje = String(d.mensaje || '').trim();
+    // Solo el resultado, no la bitácora: el mensaje de Nexa; si algo falló, lo que falló (nunca «Hecho» delante); si salió, lo último
+    const fallo = (pasos.filter(p => p && p.ok === false).map(p => String(p.texto || '')).filter(Boolean).pop()) || '';
+    const punto = x => (/\n/.test(x) || /[.!?…»:*)]$/.test(x) ? x : x + '.');
+    const resultado = punto(mensaje || (d.ok ? (hechos[hechos.length - 1] || 'Hecho') : (fallo || hechos[hechos.length - 1] || 'No pude terminar')));
+    const ultimo = pasos[pasos.length - 1] || {}, dato = ultimo.dato || null;
+    const detalle = pasos.map(p => p && p.detalle).filter(Boolean).pop();
+    const porVoz = t.porVoz, mudo = !!d.mudo;
+    S.espera = d.espera ? (d.pregunta || { tipo: '', falta: '' }) : null;
+    if (d.codigo === 'SIN_CEREBRO') {
+      const txt = 'Todavía no puedo pensar los pasos por mi cuenta. Mientras tanto entiendo órdenes directas: di «¿qué puedes hacer?» y te las cuento.';
+      pon('nexa', txt);
+      return verConversacion({ texto: txt, porVoz });
+    }
+
+    // Una pregunta del teléfono: su pantalla, y Nexa ya está escuchando la respuesta
+    if (S.espera) {
+      const q = S.espera;
+      pon('nexa', resultado);
+      if (q.tipo === 'apagar' && q.falta === 'confirmar') return verApagar(resultado, porVoz);
+      if (dato && Array.isArray(dato.contactos) && dato.contactos.length > 1) return verCual(dato.nombre || '', dato.contactos, n => responder(n, porVoz), () => responder('ninguno', porVoz), porVoz, resultado);
+      if (q.tipo === 'recordatorio' && (q.falta === 'hora' || q.falta === 'ampm') && dato) return verRecFalta(dato, q.falta, resultado, porVoz);
+      return verConversacion({ texto: resultado, porVoz: porVoz || conDictado(), mudo: mudo || !(porVoz || S.leer) });
+    }
+
+    // Recordatorios y contactos de emergencia tienen su pantalla
+    if (d.ok && ultimo.accion === 'recordatorio' && dato && dato.id) { const r = recordatorios().find(x => x.id === dato.id); if (r) { pon('nexa', resultado); return verRecGuardado(r, resultado, porVoz); } }
+    if (d.ok && ultimo.accion === 'recordatorio_quitar' && dato && dato.texto) { pon('nexa', resultado); return verRecBorrado(dato, resultado, porVoz); }
+    if (d.ok && ultimo.accion === 'agenda') { pon('nexa', resultado); return verRecLista({ texto: resultado, porVoz }); }
+    if (d.ok && ultimo.accion === 'emergencia_contacto') { pon('nexa', resultado); return verContactos({ texto: resultado, porVoz }); }
+
+    // Usó el teléfono: la lista de pasos queda en «Hecho», o dice en cuál paró
+    if (t.pant && escena.actual === t.pant) {
+      pon('nexa', resultado);
+      if (d.ok) {
+        t.pasos[t.pasos.length - 1].hecho = resultado.replace(/\.$/, '').slice(0, 60);
+        t.pant.avanza(t.pasos.length);
+        O.senal('hecho', { sonido: false });
+        O.conversa.une(t.pant, { di: 'Dime qué más, o «gracias»', alTocar: () => t.pant.escucha && t.pant.escucha() });
+        return conversar(t.pant, { texto: resultado, porVoz, mudo, alCerrar: verCasa });
+      }
+      O.senal('fallo', { sonido: false });
+      const paro = Math.min(t.pasos.length, Math.max(1, (t.plan ? t.hechos : 1) + 1)), antes = hechos.slice(0, -1).pop();
+      const p = pasos.length || t.plan
+        ? P.noPude({ en: paro, de: Math.max(paro, t.pasos.length), motivo: resultado.replace(/\.$/, ''), hecho: antes ? punto(antes) : 'No hice nada más.' }, Object.assign(base(), { reintentar: () => pedido(t.texto, { porVoz }), dejar: verCasa }))
+        : noEntendi(t.texto);
+      ir(p);
+      if (p.oido) conversar(p, { texto: resultado, porVoz, mudo, acciones: { ultima: () => verEscribir({ valor: t.texto }), ayuda: () => pedido('¿Qué puedes hacer?', { porVoz }) } });
+      else if (!mudo && (porVoz || S.leer)) di(resultado);
+      return;
+    }
+    // Solo contestó: a la conversación. Con detalle en pantalla, en voz va la versión corta
+    pon('nexa', detalle ? paraPantalla(detalle) : resultado);
+    verConversacion({ texto: resultado, porVoz, mudo });
+  }
+  /** La respuesta a una pregunta del teléfono, dada con un botón. */
+  function responder(texto, porVoz) { dejaDeOir(); callar(); pedido(texto, { porVoz }); }
+  function noEntendi(oido) {
+    let p = null;
+    p = P.noEntendi({ oido: String(oido || '').slice(0, 60), ultima: 'Escribirlo' }, conOido(Object.assign(base(), {
+      ultima: () => verEscribir({ valor: oido }), ayuda: () => pedido('¿Qué puedes hacer?', {}), hablar: () => escuchar(),
+    }), () => p));
+    return p;
+  }
+  function verApagar(texto, porVoz) {
+    let p = null;
+    const ac = conOido(Object.assign(base(), {
+      apagar: () => responder('sí, apágalo', porVoz), bloquear: () => responder('bloquea la pantalla', porVoz), nada: () => responder('no', porVoz),
+    }), () => p);
+    p = P.apagar({}, ac);
+    ir(p);
+    conversar(p, { texto, porVoz, acciones: { apagar: ac.apagar, bloquear: ac.bloquear, nada: ac.nada } });
+  }
+  // Al volver a la app: avisos nuevos, una notificación tocada, el fin de una tarea o un permiso recién dado
+  function alVolver() {
+    if (!S.token) return;
+    contarAvisos();
+    if (!T) return;
+    if (T.pendiente() === 'avisos' && !en('avisos')) return verAvisos();
+    if (S.tarea) { const r = json(T.resultado(), null); if (r) return finTarea(r); }
+    if (en('permisos') || en('ajustes') || en('ay-prueba') || en('ay-contactos') || en('rec-lista')) repinta();
+  }
+
+  // ── Recordatorios y citas ───────────────────────────────────────────────────
+  const recordatorios = () => json(T && T.recordatorios && T.recordatorios(), []);
+  function verRecGuardado(r, texto, porVoz) {
+    let p = null;
+    const borrar = () => { dejaDeOir(); callar(); T.recordatorioBorrar(r.id); verRecBorrado(r, `Borré ${cita(r.texto)}. Di «deshacer» si no era ese.`, porVoz); };
+    const bien = () => { dejaDeOir(); callar(); verCasa(); };
+    const fresco = () => recordatorios().find(x => x.id === r.id) || r;
+    const ac = conOido(Object.assign(base(), {
+      bien, borrar,
+      cambiar: c => {
+        dejaDeOir(); callar();
+        if (c === 'hora') return ir(P.recHora({ hora: r.hora, minuto: r.minuto, texto: r.texto, dia: r.dia }, Object.assign(base(), {
+          guardar: (hh, mm) => { const pudo = T.recordatorioCambiar(r.id, hh, mm, -1); if (!pudo) tostada('Esa hora ya pasó: lo dejé como estaba.'); const n = fresco(); verRecGuardado(n, pudo ? `Quedó para ${O.recordatorio.dicha(n.hora, n.minuto)}.` : '', porVoz); },
+          cancelar: () => verRecGuardado(r, '', porVoz),
+        })));
+        if (c === 'antes' && r.cita) { T.recordatorioCambiar(r.id, r.hora, r.minuto, { 60: 30, 30: 15, 15: 120, 120: 60 }[r.antes] || 60); return verRecGuardado(fresco(), '', porVoz); }
+        // el día o el texto: se dice o se escribe otra vez, y este se reemplaza al guardar el nuevo
+        verEscribir({ valor: `Recuérdame ${String(r.texto).toLowerCase()} ${String(r.dia).toLowerCase()} a las ${r.hora}:${String(r.minuto).padStart(2, '0')}`, alTexto: t => { T.recordatorioBorrar(r.id); pedido(t, {}); } });
+      },
+    }), () => p);
+    p = P.recGuardado({ dia: r.dia, hora: r.hora, minuto: r.minuto, texto: r.texto, cita: !!r.cita, antes: r.cita ? r.antes : 0 }, ac);
+    ir(p);
+    conversar(p, { texto, porVoz, acciones: { bien, borrar } });
+  }
+  function verRecBorrado(r, texto, porVoz) {
+    let p = null;
+    const lista = () => { dejaDeOir(); callar(); verRecLista({}); };
+    const deshacer = () => { dejaDeOir(); callar(); tostada(T.recordatorioDeshacer() ? 'Lo dejé como estaba.' : 'Ya no puedo deshacerlo.'); verRecLista({}); };
+    p = P.recBorrado({ dia: r.dia, hora: r.hora, minuto: r.minuto, texto: r.texto }, conOido(Object.assign(base(), { deshacer, lista }), () => p));
+    ir(p);
+    conversar(p, { texto, porVoz, acciones: { deshacer, lista } });
+  }
+  /** Falta la hora, o no se sabe si es de la mañana o de la noche. */
+  function verRecFalta(dato, falta, texto, porVoz) {
+    let p = null;
+    const hora = +dato.hora || 0, h12 = hora % 12 === 0 ? 12 : hora % 12, minuto = +dato.minuto || 0;
+    const o = { dia: mayus(String(dato.dia || 'hoy').replace(/^manana$/, 'mañana')), texto: mayus(dato.texto || 'Recordatorio') };
+    if (falta === 'ampm') Object.assign(o, { pregunta: '¿Mañana o noche?', hueco: `¿${h12} a. m. o p. m.?`, opciones: [{ txt: 'De la mañana', hora: h12 % 12, minuto }, { txt: h12 === 12 || h12 < 7 ? 'De la tarde' : 'De la noche', hora: h12 % 12 + 12, minuto }] });
+    const ac = conOido(Object.assign(base(), {
+      elegir: op => responder(falta === 'ampm' ? op.txt.toLowerCase() : 'a ' + O.recordatorio.dicha(op.hora, op.minuto || 0), porVoz),
+      hablar: () => p.escucha && p.escucha(), cambiar: () => verEscribir({ valor: S.ultima }),
+    }), () => p);
+    p = P.recFalta(o, ac);
+    ir(p);
+    conversar(p, { texto, porVoz });
+  }
+  function verRecLista(o = {}) {
+    const todos = recordatorios(), dias = [];
+    for (const r of todos) { const d = dias.find(x => x.dia === r.dia) || dias[dias.push({ dia: r.dia, items: [] }) - 1]; d.items.push({ id: r.id, texto: r.texto, hora: r.hora, minuto: r.minuto, antes: r.cita ? r.antes : 0, dia: r.dia, cita: !!r.cita }); }
+    let p = null;
+    const leer = () => di(O.recordatorio.di.lista({ dias }));
+    const nuevo = () => escuchar({ promesa: 'lo guardo', prefijo: 'recuérdame ', vuelve: () => verRecLista({}) });
+    const ac = conOido(Object.assign(base(), {
+      abrir: it => { const r = todos.find(x => x.id === (it && it.id)); if (r) { dejaDeOir(); verRecGuardado(r, '', false); } },
+      borrar: it => { if (!it) return; dejaDeOir(); callar(); T.recordatorioBorrar(it.id); verRecBorrado(it, '', false); },
+      leer, nuevo,
+    }), () => p);
+    p = P.recLista({ dias }, ac);
+    ir(p, { de: () => verRecLista({}) });
+    conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz, acciones: { leer, nuevo } });
+  }
+
+  // ── Emergencia: a quién llama y le escribe Nexa cuando dices «nexa, ayuda» ───
+  const emergencia = () => json(T && T.emergencia && T.emergencia(), {});
+  let quitar = { nombre: '', hasta: 0 };
+  function verContactos(o = {}) {
+    const e = emergencia(), lista = Array.isArray(e.contactos) ? e.contactos : [];
+    const contactos = lista.map(c => ({ nombre: String(c.nombre || ''), nota: 'Termina en ' + String(c.fin || '') }));
+    let p = null;
+    const ac = conOido(Object.assign(base(), {
+      // Tocar a alguien dos veces seguidas lo quita: una sola vez no borra nada
+      abrir: i => {
+        const c = contactos[i]; if (!c) return;
+        if (quitar.nombre === c.nombre && Date.now() < quitar.hasta) { quitar = { nombre: '', hasta: 0 }; return T.emergenciaQuitar(c.nombre); }
+        quitar = { nombre: c.nombre, hasta: Date.now() + 4000 };
+        tostada(`Toca otra vez para quitar a ${c.nombre}. También puedes decir «quita a ${c.nombre.split(' ')[0]} de emergencia».`);
+      },
+      mover: (i, a) => { const c = contactos[i]; if (c) T.emergenciaMover(c.nombre, a); },
+      agregar: () => { dejaDeOir(); callar(); if (lista.length >= (e.maximo || 5)) return tostada(`Ya tienes ${lista.length}. Quita uno antes de agregar otro.`); T.emergenciaAgregar(); },
+      probar: () => { dejaDeOir(); callar(); verPrueba(); },
+    }), () => p);
+    p = P.ayContactos({ contactos }, ac);
+    ir(p, { foco: !o.callada, de: () => verContactos({ callada: true }) });
+    // Sin nadie guardado la pantalla pregunta a quién; decir un nombre lo agrega
+    if (p.oido && !o.callada) conversar(p, { texto: o.texto || O.ayuda.di.contactos({ contactos }), porVoz: !!o.porVoz, acciones: { otra: t => { pedido(`agrega a ${t} como contacto de emergencia`, { porVoz: true }); return true; } } });
+    else if (p.oido) p.oido.estado('pausa');
+    else if (o.texto && (o.porVoz || S.leer)) di(o.texto);
+  }
+  /** Antes de guardar al contacto recién elegido en la agenda: a quién y en qué puesto. */
+  function verAgregar(d) {
+    const cuantos = (emergencia().contactos || []).length;
+    let puesto = Math.max(0, Math.min(d.puesto == null ? cuantos : +d.puesto, cuantos)), p = null, primera = true;
+    const pinta = () => {
+      const cual = O.ayuda.PUESTOS[puesto] || 'último';
+      const ac = conOido(Object.assign(base(), {
+        guardar: () => { dejaDeOir(); callar(); T.emergenciaGuardar(puesto); },
+        cancelar: () => { dejaDeOir(); callar(); T.emergenciaDescartar(); verContactos({ callada: true }); },
+        cambiar: c => {
+          if (c === 'nombre') { dejaDeOir(); callar(); T.emergenciaDescartar(); return T.emergenciaAgregar(); }
+          if (c === 'puesto') { puesto = (puesto + 1) % (cuantos + 1); return pinta(); }
+          tostada('La ubicación va para todos tus contactos de emergencia, por mensaje de texto.');
+        },
+      }), () => p);
+      p = P.ayAgregar({ nombre: String(d.nombre || ''), puesto: cual, ubicacion: true }, ac);
+      ir(p, { foco: primera });
+      conversar(p, { texto: O.ayuda.di.agregar({ nombre: String(d.nombre || ''), puesto: cual }), mudo: !primera, acciones: { guardar: ac.guardar, cancelar: ac.cancelar, cambiar: () => ac.cambiar('puesto') } });
+      primera = false;
+    };
+    pinta();
+  }
+  /** Probar sin llamar: qué está listo y qué falta. No llama ni le escribe a nadie. */
+  function verPrueba() {
+    const e = emergencia(), t = telefono(), n = (e.contactos || []).length;
+    const pruebas = [
+      { txt: t.escucha ? 'Te oigo con la pantalla apagada' : 'No estoy oyendo «nexa» todo el tiempo', bien: !!t.escucha, arregla: () => T.escucha(true), boton: 'Encender la escucha' },
+      { txt: e.boton !== false ? 'Tres toques al volumen' : 'Los tres toques al volumen están apagados', bien: e.boton !== false, arregla: () => { T.emergenciaBoton(true); verPrueba(); }, boton: 'Encender los tres toques' },
+      { txt: !n ? 'No tienes a quién llamar' : e.llamar ? `Puedo llamar a ${n === 1 ? 'tu contacto' : 'tus ' + n + ' contactos'}` : 'Falta el permiso para llamar', bien: !!e.llamar && n > 0, arregla: () => (n ? T.emergenciaPermisos() : verContactos({ callada: true })), boton: n ? 'Dar el permiso' : 'Agregar a alguien' },
+      { txt: e.sms ? 'Puedo mandar mensajes de texto' : 'Falta el permiso de mensajes de texto', bien: !!e.sms, arregla: () => T.emergenciaPermisos(), boton: 'Dar el permiso' },
+      { txt: e.ubicacion ? (e.siempre ? 'Sé dónde estás' : 'Falta la ubicación con la app cerrada') : 'Falta el permiso de ubicación', bien: !!e.ubicacion && !!e.siempre, arregla: () => (e.ubicacion ? T.emergenciaSiempre() : T.emergenciaPermisos()), boton: 'Dar el permiso' },
+    ];
+    const mal = pruebas.find(x => !x.bien), bien = pruebas.filter(x => x.bien).length;
+    const p = P.ayPrueba({ pruebas: pruebas.map(x => ({ txt: x.txt, bien: x.bien })), arreglo: mal ? { txt: mal.boton } : null }, Object.assign(base(), {
+      arreglar: () => mal && mal.arregla(), repetir: () => verPrueba(), listo: () => verContactos({ callada: true }),
+    }));
+    ir(p, { de: verPrueba });
+    if (S.leer) di(`Prueba terminada: ${bien} de ${pruebas.length}.${mal ? ' ' + mal.txt + '.' : ''} No llamé ni escribí a nadie.`);
+  }
+
+  // ── Avisos de Lurveta y decisiones del agente ───────────────────────────────
+  const rutaAvisos = extra => '/notificaciones/' + (extra || '') + encodeURIComponent(S.usuario);
+  async function contarAvisos() {
+    if (!S.token || !S.usuario) return;
+    const r = await api(rutaAvisos('count/'));
+    if (!r.ok) return;
+    const antes = S.noLeidas;
+    S.noLeidas = +r.d.noLeidas || 0;
+    if (!!antes !== !!S.noLeidas) campana();
+  }
+  /** El punto de la campana cambia en su sitio: repintar la pantalla entera se vería como un parpadeo. */
+  function campana() {
+    const hay = !!(S.noLeidas || (S.agente && S.agente.pendientes && S.agente.pendientes.length));
+    for (const b of raiz.querySelectorAll('.ob-pantalla:not([inert]) .ob-cab [aria-label^="Avisos"]')) { b.classList.toggle('ob-punto', hay); b.setAttribute('aria-label', hay ? 'Avisos: hay algo pendiente' : 'Avisos'); }
+  }
+  const sinHtml = x => String(x || '').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e])).trim();
+  // Las mismas frases que la campana de la web
+  function textoAviso(n) {
+    const e = n.emisor === 'NEXUS' ? 'Nexa' : n.emisor && n.emisor !== 'UpGames' && n.emisor !== 'Lurveta' ? '@' + n.emisor : 'Lurveta';
+    const t = sinHtml(n.itemTitle), msg = sinHtml(n.mensaje);
+    const F = {
+      nueva_publicacion: ['publicó algo nuevo', t], nueva_entrada: ['publicó en su blog', t], actualizacion: ['actualizó una publicación que guardaste', t],
+      favorito: ['guardó tu publicación', t], republicacion: ['republicó tu publicación', msg || t], comentario: ['comentó tu publicación', msg || t],
+      seguidor: ['empezó a seguirte', ''], descarga: ['descargó tu contenido', t],
+    }[n.tipo];
+    if (F) return { quien: e, accion: F[0], sub: F[1] };
+    if (n.tipo === 'logro') return { quien: 'Lurveta', accion: msg || 'Nuevo logro desbloqueado', sub: t };
+    return { quien: e, accion: msg || t || 'Tienes un aviso', sub: '' };
+  }
+  function hace(fecha) {
+    const m = Math.max(0, Math.round((Date.now() - new Date(fecha).getTime()) / 60000));
+    if (!isFinite(m)) return '';
+    if (m < 1) return 'ahora';
+    if (m < 60) return `hace ${m} min`;
+    if (m < 1440) return `hace ${Math.round(m / 60)} h`;
+    return `hace ${Math.round(m / 1440)} d`;
+  }
+  const TXT_DECISION = { aprobar: 'aprobar', revisar: 'dejar en revisión', ocultar: 'ocultar', rechazar: 'rechazar' };
+  const fraseDecision = d => `${d.ejecutada && !d.deshecha ? 'Decidí' : 'Propongo'} ${TXT_DECISION[d.decision] || d.decision} «${String(d.titulo || 'Publicación').slice(0, 40)}»`;
+  async function verAvisos() {
+    callar(); dejaDeOir();
+    let hoy = [], cargando = true;
+    const pinta = () => {
+      const d = S.agente && S.agente.pendientes[0];
+      const pregunta = d ? { txt: `${fraseDecision(d)}. ¿De acuerdo?`, si: 'De acuerdo', no: 'Verla' } : null;
+      const filas = cargando ? [{ txt: 'Un momento…', nota: '' }] : hoy.length ? hoy : [{ txt: 'No tienes avisos por ahora', nota: '' }];
+      const p = P.avisos({ pregunta, hoy: filas }, Object.assign(base(), {
+        si: () => d && revisar(d, true).then(pinta), no: () => verDecisiones(),
+        abrir: a => { if (a && /^[a-f\d]{24}$/i.test(a.id || '')) abrirWeb('/?id=' + a.id); },
+        leer: () => di(hoy.length ? hoy.slice(0, 8).map(a => a.txt + (a.sub ? ': ' + a.sub : '')).join('. ') + '.' : 'No tienes avisos por ahora.'),
+      }));
+      ir(p, { foco: cargando, de: pinta });
+    };
+    pinta();
+    const r = await api(rutaAvisos());
+    cargando = false;
+    if (r.status === 401 && SESION_FIN.includes(r.d.code)) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
+    if (!en('avisos')) return;
+    if (!r.ok || !Array.isArray(r.d.notificaciones)) { hoy = [{ txt: r.d.error || 'No pude cargar tus avisos. Inténtalo otra vez.', nota: '' }]; return pinta(); }
+    hoy = r.d.notificaciones.slice(0, 30).map(n => { const t = textoAviso(n); return { id: String(n.itemId || ''), txt: `${t.quien} ${t.accion}`, sub: t.sub, nota: [t.sub, hace(n.fecha)].filter(Boolean).join(' · '), nuevo: !n.leida }; });
+    pinta();
+    // Verlos es leerlos: la campana se apaga
+    if (+r.d.noLeidas) api(rutaAvisos('marcar-leidas/'), { metodo: 'PUT' }).then(x => { if (x.ok) S.noLeidas = 0; });
+  }
+  // GET /nexus/agente y POST /nexus/agente/decisiones/:id/{revisar,deshacer}: solo responden a la cuenta del dueño;
+  // para cualquier otra cuenta (o si el servidor aún no las tiene) esta parte no aparece.
+  async function leerAgente() {
+    const r = await api('/nexus/agente');
+    S.agente = r.ok && r.d.ok && Array.isArray(r.d.pendientes) ? r.d : null;
+    return S.agente;
+  }
+  async function revisar(d, acuerdo, deshacer) {
+    const r = await api(`/nexus/agente/decisiones/${encodeURIComponent(d.id)}/${deshacer ? 'deshacer' : 'revisar'}`, { metodo: 'POST', cuerpo: deshacer ? {} : { acuerdo } });
+    if (!r.ok) { tostada(r.d.error || 'No se pudo guardar. Inténtalo otra vez.'); return false; }
+    if (S.agente) S.agente.pendientes = S.agente.pendientes.filter(x => x.id !== d.id);
+    tostada(deshacer ? 'Deshecho.' : acuerdo ? 'Anotado: estás de acuerdo.' : 'Anotado: no estás de acuerdo.');
+    return true;
+  }
+  function verDecisiones() {
+    const l = (S.agente && S.agente.pendientes) || [];
+    if (!l.length) { tostada('Nada espera tu revisión.'); return verAvisos(); }
+    const d = l[0], hecha = d.ejecutada && !d.deshecha;
+    const sigue = bien => { if (bien) ((S.agente && S.agente.pendientes.length) ? verDecisiones() : verAvisos()); };
+    const segura = d.confianza != null ? Math.max(0, Math.min(1, d.confianza > 1 ? d.confianza / 100 : d.confianza)) : .5;
+    ir(P.decisiones({ i: 1, de: l.length, segura, titulo: fraseDecision(d), motivo: String((d.razones || [])[0] || 'Sin más detalle.'), autor: String(d.autor || 'alguien'), no: hecha ? 'Deshacer' : 'No estoy de acuerdo' }, Object.assign(base(), {
+      si: () => revisar(d, true).then(sigue), no: () => revisar(d, false, hecha).then(sigue),
+    })), { de: verDecisiones });
+  }
+
+  // ── Permisos y ajustes ──────────────────────────────────────────────────────
+  const COMO = 'Toca el botón y se abre Accesibilidad. Busca Nexa en la lista y enciéndela. Si Android dice que es un ajuste restringido, abre la ficha de Nexa, toca los tres puntos de arriba y elige Permitir ajustes restringidos. Después vuelve aquí.';
+  function verPermisos() {
+    callar(); dejaDeOir();
+    if (!T) return verInicio();
+    const e = telefono();
+    const l = [
+      { nombre: 'Micrófono', para: 'Para oírte', si: e.microfono != null ? !!e.microfono : !!(N && N.permisoMicrofono()), boton: 'Dar el micrófono', dar: () => oye({ listo: () => { dejaDeOir(); verPermisos(); }, final: () => verPermisos(), error: () => verPermisos() }) },
+      { nombre: 'Accesibilidad', para: 'Para tocar y escribir por ti', si: !!e.manos, boton: 'Encender accesibilidad', dar: () => T.ajustesManos() },
+      { nombre: 'Contactos y llamadas', para: 'Para llamar y contestar', si: !!e.contactos, boton: 'Dar contactos y llamadas', dar: () => T.pedirContactos() },
+      { nombre: 'Mostrar sobre otras apps', para: 'Para la burbuja', si: !!e.flotante, boton: 'Encender la burbuja', dar: () => { T.flotante(true); verPermisos(); } },
+    ];
+    const ahora = l.find(x => !x.si);
+    ir(P.permisos({ permisos: l.map(x => ({ nombre: x.nombre, para: x.para, estado: x.si ? 'dado' : x === ahora ? 'ahora' : 'falta' })), boton: ahora ? ahora.boton : 'Listo' }, {
+      dar: () => (ahora ? ahora.dar() : verInicio()),
+      leer: () => { if (conVoz()) di(COMO); else tostada(COMO); },
+    }), { de: verPermisos });
+  }
+  function verAjustes() {
+    callar(); dejaDeOir();
+    const e = telefono(), em = emergencia();
+    const grupos = [{ titulo: 'Voz', filas: [
+      N ? { id: 'leer', nombre: 'Leer las respuestas en voz alta', si: S.leer } : null,
+      T ? { id: 'despertar', nombre: 'Despertar con «Nexa»', nota: 'Micrófono siempre encendido', si: !!e.escucha } : null,
+      T ? { id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: e.conversa !== false } : null,
+      T ? { id: 'sonidos', nombre: 'Tonos al escuchar', si: e.sonidos !== false } : null,
+      T ? { id: 'interrumpir', nombre: 'Callarla hablándole encima', nota: 'Mejor con audífonos', si: !!e.interrumpir } : null,
+    ].filter(Boolean) }];
+    if (T) grupos.push({ titulo: 'Teléfono', filas: [
+      { id: 'burbuja', nombre: 'Burbuja sobre otras apps', nota: 'La mueves con el dedo', si: !!e.flotante },
+      { id: 'contactos', nombre: 'Contactos y llamadas', si: !!e.contactos },
+      { id: 'mensajes', nombre: 'Leer mis mensajes', nota: 'WhatsApp y WhatsApp Business', si: !!e.mensajes },
+      { id: 'camara', nombre: 'Ver con la cámara', nota: 'Billetes, papeles y lo que tienes al frente', si: !!e.camara },
+      { id: 'ubicacion', nombre: 'Saber dónde estoy', si: !!e.ubicacion },
+      { id: 'calendario', nombre: 'Citas en mi calendario', si: !!e.calendario },
+      { id: 'volumen', nombre: 'Ayuda con tres toques al volumen', nota: 'Espera 3 segundos antes de llamar', si: em.boton !== false },
+      { id: 'avisos', nombre: 'Avisarme de Lurveta', nota: 'Revisa cada 15 minutos', si: !!e.avisos },
+    ] });
+    grupos.push({ titulo: 'Pantalla', filas: [{ id: 'lista', nombre: 'Inicio en lista', nota: 'Sin dial, con botones grandes', si: S.lista }] });
+    if (!grupos[0].filas.length) grupos.shift();
+    const p = P.ajustes({ grupos }, {
+      volver: () => { if (fuera) history.back(); else verInicio(); },
+      cambia: (id, si) => {
+        if (id === 'leer') { S.leer = si; guardado.poner('nexa_leer', si ? '1' : '0'); if (!si) callar(); }
+        else if (id === 'lista') { S.lista = si; guardado.poner('nexa_lista', si ? '1' : ''); }
+        else if (id === 'despertar') T.escucha(si);
+        else if (id === 'conversa' || id === 'sonidos' || id === 'interrumpir') T.voz(id, si);
+        else if (id === 'burbuja') T.flotante(si);
+        else if (id === 'volumen') T.emergenciaBoton(si);
+        else if (id === 'avisos') { pidioAvisos = si; T.activarAvisos(si); }
+        else if (!si) { tostada('Ese permiso se quita en los ajustes de Android, en Aplicaciones, Nexa.'); verAjustes(); }
+        else if (id === 'contactos') T.pedirContactos();
+        else if (id === 'mensajes') T.ajustesMensajes();
+        else if (id === 'camara') T.pedirCamara();
+        else if (id === 'ubicacion') T.pedirUbicacion();
+        else if (id === 'calendario') T.pedirCalendario();
+      },
+      nueva: confirmarNueva, lurveta: () => abrirWeb('/'), salir: () => cerrarSesion(''),
+    });
+    // Lo que tiene pantalla propia va con el mismo renglón de «Empezar conversación nueva»
+    const primero = p.nodo.querySelector('.ob-va');
+    if (primero && T) {
+      const va = (txt, al) => { const b = h('button', { type: 'button', class: 'ob-va', onclick: al }, O.maqueta.linea(19, txt, { p: 500, tag: 'span' }), O.icono('flecha', 24, 1.8)); b.style.setProperty('--sep', '0px'); return b; };
+      primero.after(
+        va('Contactos de emergencia', () => verContactos({ callada: true })),
+        va('Recordatorios y citas', () => verRecLista({})),
+        va('Mis lugares', () => pedido('¿Qué lugares tengo guardados?', {})),
+        va('Mis rutinas', () => pedido('¿Qué rutinas tengo?', {})),
+        va('Permisos de Nexa', () => verPermisos()));
+    }
+    ir(p, { de: verAjustes });
+  }
+  // «Empezar conversación nueva» borra lo que Nexa recuerda: pide un segundo toque
+  let nueva = 0;
+  async function confirmarNueva() {
+    if (Date.now() > nueva) { nueva = Date.now() + 4000; return tostada('Toca otra vez para borrar lo que Nexa recuerda de esta conversación, también en la web.'); }
+    nueva = 0;
+    const r = await api('/nexus/historial', { metodo: 'DELETE' });
+    if (!r.ok) return tostada('No se pudo empezar de cero. Inténtalo otra vez.');
+    callar(); S.turnos = []; S.viejos = [];
+    tostada('Conversación nueva. Nexa ya no recuerda lo anterior.');
+    verInicio();
+  }
+
+  // ── Arranque ────────────────────────────────────────────────────────────────
+  // Si la app deja de verse, Nexa se calla y suelta el micrófono (y «antes de enviar» no cuenta a escondidas)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { callar(); dejaDeOir(); } else alVolver(); });
+  function arranca() {
+    if (S.token) { sincronizar(); empezar(false); } else verEntrar('');
+  }
+  // La letra del diseño va dentro de la app; si tarda, no se espera por ella
+  const lista = document.fonts && document.fonts.load ? document.fonts.load("500 20px 'Outfit'") : Promise.resolve();
+  Promise.race([lista, new Promise(ok => setTimeout(ok, 1200))]).then(arranca, arranca);
+})();

@@ -1,0 +1,46 @@
+# Órbita, el diseño nuevo de Nexa para Android: reglas (Node) y pantallas (navegador con tamaño de celular, datos inventados).
+name: Órbita Nexa
+
+on:
+  push:
+    paths:
+      - 'apps/nexa-android/www/orbita/**'
+      - 'apps/nexa-android/pruebas/orbita/**'
+      - '.github/workflows/orbita-nexa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbita-nexa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  orbita:
+    name: Órbita (reglas y pantallas)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - name: Reglas y geometría
+        run: node apps/nexa-android/pruebas/orbita/logica.cjs
+      - name: Playwright
+        working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Pantallas
+        run: node apps/nexa-android/pruebas/orbita/pantallas.cjs
+        env:
+          CAPTURAS: ${{ runner.temp }}/capturas-orbita
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: capturas-orbita
+          path: ${{ runner.temp }}/capturas-orbita
+          if-no-files-found: ignore
+          retention-days: 14

@@ -66,10 +66,14 @@ jobs:
         run: node test/real/nexa.js
       - name: Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)
         run: node test/real/nexa-v3.js
+      - name: Nexa en la web con el aro · escuchar, pensar, responder y fallar (celular y computador; API y dictado simulados)
+        run: node test/real/nexa-aro.js
       - name: Rediseño 02 · biblioteca principal, física de tarjetas y continuidad tarjeta ↔ ficha (API simulada, gestos táctiles, actualización de la PWA)
         run: node test/real/rediseno02.js
       - name: Panel de administración y conciliación de PayPal (servidor real, móvil y escritorio)
         run: node test/real/admin.js
+      - name: Nexa como agente · modo observador (un reporte real, registro, reglamento e interruptor; servidor real, celular)
+        run: node test/real/nexa-agente.js
       - name: Lurveta Business · experiencia Personal/Business (servidor real, móvil y escritorio, claro y oscuro)
         run: node test/real/business.js
       - name: Lurveta Business · Fase C en el navegador (respuestas cruzadas, sesión, paginación, Blogs/Live y service worker)

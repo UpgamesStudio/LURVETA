@@ -1318,6 +1318,8 @@ body::before{opacity:.45}body::after{display:none}
 
     <!-- LURVETA ACADEMY (admin/academy-admin.js) -->
     <section class="view" id="v-acad"></section>
+    <!-- NEXA COMO AGENTE, etapa 1 observador (admin/nexa-agente-admin.js) -->
+    <section class="view" id="v-nxagente"></section>
 
     <!-- LURVETA BUSINESS (admin/business-admin.js) -->
     <section class="view" id="v-business"></section>
@@ -1684,6 +1686,7 @@ const NAV = [
   { g: 'Plataforma', gi: 'sparkles-outline' },
   { id: 'nxbus', ic: 'telescope-outline', t: 'Buscador Nexa', perm: ['revision', 'contenido', 'estadisticas'] },
   { id: 'acad', ic: 'school-outline', t: 'Academy', perm: 'academy' },
+  { id: 'nxagente', ic: 'sparkles-outline', t: 'Nexa · Agente', perm: ['revision', 'contenido'] },
   { id: 'business', ic: 'briefcase-outline', t: 'Business', perm: ['usuarios', 'sanciones', 'estadisticas', 'finanzas'] },
   { g: 'Sistema y seguridad', gi: 'server-outline' },
   { id: 'api', ic: 'pulse-outline', t: 'Diagnóstico', perm: 'sistema' },
@@ -1760,6 +1763,7 @@ function go(v) {
   if (v === 'blogs') loadBlogs();
   if (v === 'nxbus') nbIniciar();
   if (v === 'acad') window.AcademyAdmin?.abrir();   // Lurveta Academy (admin/academy-admin.js)
+  if (v === 'nxagente') window.NexaAgenteAdmin?.abrir();   // Nexa como agente (admin/nexa-agente-admin.js)
   if (v === 'business') window.BusinessAdmin?.abrir();   // Lurveta Business (admin/business-admin.js)
   if (v === 'anun') emailEstado();
   else if (v === 'audit') loadAudit();
@@ -4031,6 +4035,7 @@ function tnPintar(forzar) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token) sync(); });
 </script>
 <script src="./academy-admin.js?v=3"></script>
+<script src="./nexa-agente-admin.js?v=4"></script>
 <script src="./business-admin.js?v=5"></script>
 </body>
 </html>

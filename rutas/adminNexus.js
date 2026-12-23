@@ -46,6 +46,8 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
             datos.revision = { enRevision: total, nexusRecomiendaRechazar: iaRechazar, nexusRecomiendaAprobar: iaAprobar, sinAnalizar, vencenEnMenosDe12h: vencen };
             datos.reportes = { publicacionesReportadas: reportadas, conReportesDeMalware: malware, masReportadas: topRep.map(j => ({ titulo: j.title, autor: j.usuario, reportes: j.reportes })) };
         })());
+        // Nexa como agente (etapa 1, observador): lo que decidió y nadie ha revisado todavía
+        if (algun(adm, ['revision', 'contenido'])) tareas.push(require('../modulos/nexus/agente').resumen(7).then(r => { datos.agente = { decisiones7d: r.total, sinRevisar: r.pendientes, escaladas: r.escaladas, aciertoPct: r.acierto, accionesHechas: r.ejecutadas, deshechas: r.deshechas }; }).catch(() => {}));
         if (puede(adm, 'comentarios')) tareas.push((async () => {
             const desde = new Date(ahora - D);
             const [hoy, conEnlace] = await Promise.all([
@@ -140,6 +142,8 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
         if (u?.alertasFraudeGraves) add('alta', '🚨', `${u.alertasFraudeGraves} alerta(s) de fraude grave sin revisar`, 'usrs');
         if (d.economia?.revisionesPrioritariasPendientes) add(d.economia.prioritariasCercaDe24h ? 'alta' : 'media', '⚡', `${d.economia.revisionesPrioritariasPendientes} publicación(es) con revisión prioritaria pagada${d.economia.prioritariasCercaDe24h ? ` (${d.economia.prioritariasCercaDe24h} a punto de cumplir 24 h: si no se revisan se devuelven los Lurs)` : ''}`, 'revn');
         if (d.economia?.contracargosOReembolsos7d) add('alta', '↩️', `${d.economia.contracargosOReembolsos7d} compra(s) reembolsada(s) o con contracargo en 7 días: revisa esas cuentas (quedan en lista negra)`, 'econ');
+        if (d.agente?.escaladas) add('alta', '✦', `Nexa no estuvo segura en ${d.agente.escaladas} caso(s) y te los dejó a ti`, 'nxagente');
+        if (d.agente?.sinRevisar) add('media', '✦', `Nexa dejó ${d.agente.sinRevisar} decisión(es) para revisar en su registro`, 'nxagente');
         if (r?.sinAnalizar) add('media', '✦', `${r.sinAnalizar} publicación(es) en revisión sin analizar con Nexa`, 'revn');
         if (r?.nexusRecomiendaAprobar) add('media', '✅', `${r.nexusRecomiendaAprobar} publicación(es) que Nexa recomienda aprobar: puedes aprobarlas rápido`, 'revn');
         if (rp?.publicacionesReportadas) add('media', '🚩', `${rp.publicacionesReportadas} publicación(es) con reportes de usuarios`, 'reportes');

@@ -1,0 +1,173 @@
+package com.lurveta.nexa;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.util.Log;
+
+// Solo en la versión de prueba y no exportado (otras apps no pueden llamarlo): deja probar las manos y los
+// avisos de Nexa desde adb en el emulador de GitHub, sin iniciar sesión y contra un servidor simulado.
+//   adb root
+//   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es pasos '[{"tipo":"inicio"}]'
+//   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es api http://10.0.2.2:8787 --es token x --es usuario prueba --es avisos 1
+//   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es tarea 'abre los ajustes'
+//   … --es foto 1 (toma la captura)   … --es olvida 1 (vuelve a probar /nexus/plan y /nexus/pantalla)   … --es estado x
+//   … --es falso 1   (abre la app de mensajería de mentira)   … --es datos 1 (qué hay guardado, sin valores)
+//   … --es pedir 'busca arepas en google'   (como si se escribiera)   … --es voz 'nexa bloquea el celular'   (como si se oyera)   … --es panel 1
+public class PruebaOrden extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context c, Intent i) {
+        try {
+            final Context app = c.getApplicationContext();
+            if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
+            if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
+            Log.i("ManosNexa", "prueba: api=" + Ajustes.api(app));
+            if (ManosNexa.viva != null) ManosNexa.viva.revisarLlamadas();      // por si los permisos de teléfono llegaron después de encender el servicio
+            if ("1".equals(i.getStringExtra("avisos"))) {
+                AvisosNexa.encender(app);
+                Log.i("ManosNexa", "prueba: avisos encendidos, permiso=" + AvisosNexa.permiso(app));
+                final PendingResult pendiente = goAsync();
+                new Thread(() -> {
+                    try { Log.i("ManosNexa", "prueba: avisos=" + AvisosNexa.revisar(app)); } catch (Throwable t) { Log.e("ManosNexa", "prueba: fallo al revisar", t); }
+                    pendiente.finish();
+                }).start();
+            }
+            if (i.hasExtra("escucha")) { if ("1".equals(i.getStringExtra("escucha"))) EscuchaNexa.encender(app); else EscuchaNexa.apagar(app); }
+            // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
+            if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
+            // Mensajes: notificaciones como las de WhatsApp, puestas por esta misma app (los nombres y textos son inventados)
+            if (i.hasExtra("wa_prueba")) { MensajesNexa.pruebaPaquete = "1".equals(i.getStringExtra("wa_prueba")) ? app.getPackageName() : null; Log.i("ManosNexa", "prueba: notificaciones de mentira=" + (MensajesNexa.pruebaPaquete != null)); return; }
+            // La cámara en pruebas: en vez de lo que ve, toma estos archivos de la carpeta privada de la app, en orden («» = cámara de verdad)
+            if (i.hasExtra("camara_fotos")) {
+                String v = i.getStringExtra("camara_fotos");
+                java.util.List<String> l = new java.util.ArrayList<>();
+                if (v != null) for (String f : v.split(",")) if (!f.trim().isEmpty()) l.add(new java.io.File(app.getFilesDir(), f.trim().replaceAll("[^A-Za-z0-9_.-]", "")).getPath());
+                CamaraNexa.pruebaFotos = l.isEmpty() ? null : l;
+                Log.i("ManosNexa", "prueba: la cámara toma " + l.size() + " fotos de archivo");
+                return;
+            }
+            // Ubicación en pruebas: el punto «lat,lng,precisión[,segundos de vieja]», la dirección «vía|barrio|ciudad» ("" = sin servicio de direcciones) y la ruta sin abrir el mapa
+            if (i.hasExtra("ubica_prueba")) { String v = i.getStringExtra("ubica_prueba"); UbicacionNexa.pruebaPunto = v.isEmpty() ? null : v; Log.i("ManosNexa", "prueba: punto de mentira=" + (UbicacionNexa.pruebaPunto != null)); return; }
+            if (i.hasExtra("direccion_prueba")) { String v = i.getStringExtra("direccion_prueba"); UbicacionNexa.pruebaDireccion = "-".equals(v) ? null : v; return; }
+            if (i.hasExtra("ruta_prueba")) { UbicacionNexa.pruebaRuta = "1".equals(i.getStringExtra("ruta_prueba")); return; }
+            if (i.hasExtra("lugares_limpia")) { Ajustes.lugares(app, "[]"); Ajustes.modoViaje(app, ""); Log.i("ManosNexa", "prueba: lugares en cero"); return; }
+            if (i.hasExtra("rutinas_limpia")) { Ajustes.rutinas(app, ""); RutinasNexa.cargar(app); Log.i("ManosNexa", "prueba: rutinas de fábrica"); return; }
+            // Recordatorios en pruebas: vaciar la lista, poner uno que ya pasó (como si el teléfono hubiera estado apagado) y revisar ya
+            if (i.hasExtra("rec_limpia")) { Ajustes.recordatorios(app, "[]"); RecordatoriosNexa.programar(app); Log.i("ManosNexa", "prueba: recordatorios en cero"); return; }
+            if (i.hasExtra("rec_prueba")) {
+                java.util.Map<String, String> d = new java.util.HashMap<>();
+                for (String par : i.getStringExtra("rec_prueba").split(";")) { String[] kv = par.split("=", 2); if (kv.length == 2) d.put(kv[0].trim(), kv[1].trim()); }
+                RecordatoriosNexa.agregar(app, d.getOrDefault("texto", "algo"), System.currentTimeMillis() - Long.parseLong(d.getOrDefault("hace", "1800")) * 1000L, false, 0);
+                return;
+            }
+            if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
+            if (i.hasExtra("rec_cuantos")) { Log.i("ManosNexa", "prueba: recordatorios guardados=" + RecordatoriosNexa.leer(app).size()); return; }
+            if (i.hasExtra("sos_ventana")) { EmergenciaNexa.pruebaVentana = Integer.parseInt(i.getStringExtra("sos_ventana")); return; }
+            if (i.hasExtra("sos_duracion")) { EmergenciaNexa.pruebaDuracion = Integer.parseInt(i.getStringExtra("sos_duracion")); return; }
+            if (i.hasExtra("billete_olvida")) { Ajustes.billeteAvisado(app, false); return; }
+            if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
+            if (i.hasExtra("wa_quita")) { ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", Integer.parseInt(i.getStringExtra("wa_quita"))); return; }
+            // La respuesta que alguien escribió en una de esas notificaciones (aquí, Nexa): queda en el registro y la notificación se va, como en WhatsApp
+            if (i.hasExtra("wa_respuesta")) {
+                android.os.Bundle r = android.app.RemoteInput.getResultsFromIntent(i);
+                CharSequence t = r == null ? null : r.getCharSequence("respuesta");
+                Log.i("ManosNexa", "prueba: WAFALSO RESPUESTA a " + i.getStringExtra("wa_respuesta") + " por " + i.getStringExtra("wa_app") + ": «" + t + "»");
+                ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", i.getIntExtra("wa_id", 0));
+                return;
+            }
+            // Lo guardado en el teléfono, sin mostrar valores: sirve para comprobar que una actualización no borra nada
+            if (i.hasExtra("datos")) {
+                Log.i("ManosNexa", "prueba: datos sesion=" + (Ajustes.token(app).isEmpty() ? "no" : "sí") + " usuario=" + Ajustes.usuario(app) + " manos=" + (ManosNexa.viva != null ? "encendidas" : "apagadas"));
+                return;
+            }
+            // Cómo está la pantalla, visto desde la app: encendida o no, bloqueada o no
+            if (i.hasExtra("estado")) {
+                android.os.PowerManager pm = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
+                android.app.KeyguardManager km = (android.app.KeyguardManager) app.getSystemService(Context.KEYGUARD_SERVICE);
+                Log.i("ManosNexa", "prueba: estado " + i.getStringExtra("estado") + ": encendida=" + (pm != null && pm.isInteractive()) + " bloqueado=" + (km != null && km.isKeyguardLocked()));
+                return;
+            }
+            String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("boton") && !i.hasExtra("dial") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
+            ManosNexa m = ManosNexa.viva;
+            if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
+            // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb
+            if (i.hasExtra("oido_prueba")) { PanelNexa.pruebaOido = "1".equals(i.getStringExtra("oido_prueba")); Log.i("ManosNexa", "prueba: lo oído llega por adb=" + PanelNexa.pruebaOido); return; }
+            if (i.hasExtra("oido")) { m.oidoDePrueba(i.getStringExtra("oido"), false); return; }
+            // Tocar un botón de la tarjeta que Nexa tiene puesta sobre otras apps (por lo que vale decir: «listo», «repite»…)
+            if (i.hasExtra("boton")) { m.botonDePrueba(i.getStringExtra("boton")); return; }
+            // El dial de media luna: abrirlo como tocando la burbuja, llevar la burbuja a un lado, activar una opción como TalkBack
+            if (i.hasExtra("dial")) { m.dialDePrueba(i.getStringExtra("dial")); return; }
+            if (i.hasExtra("oido_eco")) { m.oidoDePrueba(i.getStringExtra("oido_eco"), true); return; }
+            if (i.hasExtra("interrumpe")) { m.interrumpirVoz(); return; }
+            if (i.hasExtra("ajuste_voz")) {     // conversa=0|1, sonidos=0|1, interrumpir=0|1
+                for (String par : i.getStringExtra("ajuste_voz").split(",")) {
+                    String[] kv = par.split("=");
+                    boolean si = kv.length > 1 && "1".equals(kv[1]);
+                    if ("conversa".equals(kv[0])) Ajustes.conversa(app, si); else if ("sonidos".equals(kv[0])) Ajustes.sonidos(app, si); else if ("interrumpir".equals(kv[0])) Ajustes.interrumpir(app, si);
+                }
+                Log.i("ManosNexa", "prueba: voz conversa=" + Ajustes.conversa(app) + " sonidos=" + Ajustes.sonidos(app) + " interrumpir=" + Ajustes.interrumpir(app));
+                return;
+            }
+            // Emergencia: en las pruebas los SMS y la línea de emergencias no salen (quedan en el registro), los contactos se
+            // ponen por adb con números inventados («Nombre=numero;Nombre=numero») y los toques al volumen también llegan por adb
+            if (i.hasExtra("sos_prueba")) { EmergenciaNexa.simulada = "1".equals(i.getStringExtra("sos_prueba")); Log.i("ManosNexa", "prueba: emergencia simulada=" + EmergenciaNexa.simulada); return; }
+            if (i.hasExtra("sos_contactos")) {
+                Ajustes.emergencia(app, "[]");
+                for (String par : i.getStringExtra("sos_contactos").split(";")) { String[] kv = par.split("="); if (kv.length == 2) Log.i("ManosNexa", "prueba: " + EmergenciaNexa.agregar(app, kv[0].trim(), kv[1].trim())); }
+                Log.i("ManosNexa", "prueba: " + EmergenciaNexa.lista(app));
+                return;
+            }
+            if (i.hasExtra("teclas")) { int n = Integer.parseInt(i.getStringExtra("teclas")); for (int k = 0; k < n; k++) m.teclaDePrueba(android.view.KeyEvent.KEYCODE_VOLUME_DOWN); return; }
+            if (i.hasExtra("pin_prueba")) { ManosNexa.pruebaSecreto = "1".equals(i.getStringExtra("pin_prueba")); Log.i("ManosNexa", "prueba: el PIN llega por adb=" + ManosNexa.pruebaSecreto); return; }
+            if (i.hasExtra("olvida")) { m.olvidarServidor(); Log.i("ManosNexa", "prueba: vuelve a preguntar al servidor por el plan y las imágenes"); return; }
+            if (i.hasExtra("secreto")) { m.respuestaSecreta(i.getStringExtra("secreto")); return; }
+            if (panel != null) { m.abrirPanel(false); return; }
+            if (i.hasExtra("foto")) { new Thread(() -> { String f = m.fotoDePantalla(); Log.i("ManosNexa", "prueba: foto " + (f == null ? "no hay" : "lista, " + f.length() / 1024 + " KB en base64")); }).start(); return; }
+            if (i.hasExtra("responde")) { m.revisarLlamadas(); m.respuestaLlamada(i.getStringExtra("responde")); return; }
+            if (voz != null) { String o = EscuchaNexa.orden(voz); Log.i("ManosNexa", "prueba: voz → " + (o == null ? "sin «nexa»" : "orden «" + o + "»")); if (o != null) m.despertar(o); return; }
+            Log.i("ManosNexa", "prueba: aceptada=" + (pedir != null ? m.pedir(pedir) : pasos != null ? m.ordenar(pasos) : m.encargar(tarea)));
+        } catch (Throwable t) {
+            Log.e("ManosNexa", "prueba: fallo", t);
+        }
+    }
+
+    // «id=1;app=whatsapp|business;chat=Mamita;grupo=1;de=Ana|Luis;textos=Hola|[audio 0:07]|[foto]»
+    // Los textos llegan por adb sin acentos ni emojis; las marcas [audio m:ss], [foto], [video], [sticker] se cambian por lo que pone WhatsApp.
+    private static void avisoFalso(Context app, String datos) {
+        java.util.Map<String, String> d = new java.util.HashMap<>();
+        for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }
+        int id = Integer.parseInt(d.getOrDefault("id", "1"));
+        boolean negocio = "business".equals(d.get("app")), grupo = "1".equals(d.get("grupo")), audio = false;
+        String chat = d.getOrDefault("chat", "Mamita");
+        String[] textos = d.getOrDefault("textos", "Hola").split("\\|"), de = d.getOrDefault("de", "").split("\\|");
+        android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.createNotificationChannel(new android.app.NotificationChannel("wafalso", "WhatsFalso", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        android.app.Notification.MessagingStyle estilo = new android.app.Notification.MessagingStyle(new android.app.Person.Builder().setName("Yo").build());
+        if (grupo) estilo.setConversationTitle(chat).setGroupConversation(true);
+        long t0 = System.currentTimeMillis() - textos.length * 1000L;
+        for (int k = 0; k < textos.length; k++) {
+            String t = textos[k].trim();
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^\\[audio (\\d+:\\d+)\\]$").matcher(t);
+            if (m.matches()) { t = "\uD83C\uDFA4 Mensaje de voz (" + m.group(1) + ")"; audio = k == textos.length - 1; }
+            else if (t.equals("[foto]")) t = "\uD83D\uDCF7 Foto";
+            else if (t.equals("[video]")) t = "\uD83C\uDFA5 Video";
+            else if (t.equals("[sticker]")) t = "\uD83D\uDC9F Sticker";
+            String quien = grupo ? (k < de.length && !de[k].isEmpty() ? de[k] : "Alguien") : chat;
+            estilo.addMessage(t, t0 + k * 1000L, new android.app.Person.Builder().setName(quien).build());
+        }
+        int mutable = android.os.Build.VERSION.SDK_INT >= 31 ? android.app.PendingIntent.FLAG_MUTABLE : 0;
+        android.app.PendingIntent responder = android.app.PendingIntent.getBroadcast(app, 100 + id,
+            new Intent(app, PruebaOrden.class).putExtra("wa_respuesta", chat).putExtra("wa_app", negocio ? "business" : "whatsapp").putExtra("wa_id", id), android.app.PendingIntent.FLAG_UPDATE_CURRENT | mutable);
+        android.app.PendingIntent abrir = android.app.PendingIntent.getActivity(app, 200 + id,
+            new Intent(app, WhatsFalso.class).putExtra("chat", chat).putExtra("audio", audio).putExtra("aviso", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        android.os.Bundle como = new android.os.Bundle();
+        como.putString("nexa.como", negocio ? "com.whatsapp.w4b" : "com.whatsapp");
+        android.app.Notification n = new android.app.Notification.Builder(app, "wafalso")
+            .setSmallIcon(R.drawable.ic_aviso).setStyle(estilo).setCategory(android.app.Notification.CATEGORY_MESSAGE).setContentIntent(abrir).addExtras(como)
+            .addAction(new android.app.Notification.Action.Builder(null, "Responder", responder).addRemoteInput(new android.app.RemoteInput.Builder("respuesta").setLabel("Responder").build()).build())
+            .build();
+        nm.notify("wafalso", id, n);
+        Log.i("ManosNexa", "prueba: notificación de mentira " + id + " puesta (" + textos.length + " mensajes)");
+    }
+}

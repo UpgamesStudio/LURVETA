@@ -1,0 +1,105 @@
+package com.lurveta.nexa;
+
+import android.content.Context;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+// Peticiones a api.lurveta.com desde la parte nativa (avisos y tareas en el teléfono), con la sesión guardada.
+// Solo https y solo ese servidor (la versión de prueba admite uno simulado: ver Ajustes.api).
+final class Red {
+    static final class Respuesta {
+        int status;
+        JSONObject json = new JSONObject();
+        /** Un texto de la respuesta; "" si no viene o viene como null (optString de Android devolvería la palabra «null»). */
+        String txt(String clave) { return json.isNull(clave) ? "" : json.optString(clave, "").trim(); }
+        String txt(String clave, String siFalta) { String t = txt(clave); return t.isEmpty() ? siFalta : t; }
+    }
+
+    private Red() {}
+
+    static Respuesta pedir(Context c, String metodo, String ruta, JSONObject cuerpo, int ms) {
+        Respuesta r = new Respuesta();
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(Ajustes.api(c) + ruta).openConnection();
+            con.setRequestMethod(metodo);
+            con.setConnectTimeout(12000);
+            con.setReadTimeout(ms);
+            con.setUseCaches(false);
+            con.setInstanceFollowRedirects(false);
+            con.setRequestProperty("Accept", "application/json");
+            con.setRequestProperty("User-Agent", "NexaAndroid");
+            String token = Ajustes.token(c);
+            if (!token.isEmpty()) con.setRequestProperty("Authorization", "Bearer " + token);
+            if (cuerpo != null) {
+                byte[] b = cuerpo.toString().getBytes(StandardCharsets.UTF_8);
+                con.setDoOutput(true);
+                con.setRequestProperty("Content-Type", "application/json");
+                con.setFixedLengthStreamingMode(b.length);
+                try (OutputStream o = con.getOutputStream()) { o.write(b); }
+            }
+            r.status = con.getResponseCode();
+            InputStream in = r.status >= 400 ? con.getErrorStream() : con.getInputStream();
+            if (in != null) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n, total = 0;
+                while ((n = in.read(buf)) > 0 && (total += n) < 2_000_000) out.write(buf, 0, n);
+                in.close();
+                try { r.json = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8)); } catch (Exception ignorada) { /* no era JSON */ }
+            }
+        } catch (Exception e) {
+            r.status = 0;
+        } finally {
+            if (con != null) con.disconnect();
+        }
+        return r;
+    }
+
+    /**
+     * Sube un trozo del archivo a la dirección firmada que dio Lurveta (su almacenamiento, no la API): PUT con los
+     * bytes tal cual y SIN la sesión. Devuelve el estado HTTP, o 0 si no hubo conexión.
+     */
+    static int subir(String url, java.io.RandomAccessFile raf, long desde, long bytes) {
+        for (int intento = 0; intento < 3; intento++) {
+            HttpURLConnection con = null;
+            try {
+                con = (HttpURLConnection) new URL(url).openConnection();
+                con.setRequestMethod("PUT");
+                con.setConnectTimeout(15000);
+                con.setReadTimeout(180000);
+                con.setUseCaches(false);
+                con.setDoOutput(true);
+                con.setRequestProperty("User-Agent", "NexaAndroid");
+                con.setFixedLengthStreamingMode(bytes);
+                byte[] buf = new byte[65536];
+                long quedan = bytes;
+                raf.seek(desde);
+                try (OutputStream o = con.getOutputStream()) {
+                    while (quedan > 0) {
+                        int n = raf.read(buf, 0, (int) Math.min(buf.length, quedan));
+                        if (n <= 0) break;
+                        o.write(buf, 0, n);
+                        quedan -= n;
+                    }
+                }
+                int st = con.getResponseCode();
+                if (st >= 200 && st < 300) return st;
+                if (st == 403 || st == 400) return st;          // dirección caducada: hay que pedir otra
+            } catch (Exception e) {
+                /* se reintenta */
+            } finally {
+                if (con != null) con.disconnect();
+            }
+            try { Thread.sleep(1200L * (intento + 1)); } catch (InterruptedException ignorada) { return 0; }
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Lee lo que dejó un tramo y escribe sus comprobaciones con ✓ o ✗ en resumen[-tramo].txt.
+#   bash apps/nexa-android/pruebas/emulador/resumen.sh 04
+T="${1:?falta el tramo, por ejemplo 04}"
+DIR="$(cd "$(dirname "$0")" && pwd)"
+S="${SALIDA:-$RUNNER_TEMP/salida}"
+[ "$T" = "04" ] && SUFIJO="" || SUFIJO="-$T"
+cd "$S" || exit 1
+E="emulador$SUFIJO.txt"; touch "$E"
+bien=0; mal=0
+ok() { if eval "$2" > /dev/null 2>&1; then echo "✓ $1"; bien=$((bien+1)); else echo "✗ $1"; mal=$((mal+1)); fi; }
+tramo() { sed -n "/$1/,/$2/p" "$E"; }
+{
+  [ -f "$RUNNER_TEMP/vigia.txt" ] && cat "$RUNNER_TEMP/vigia.txt" || true
+  . "$DIR/resumen-$T.sh"
+  echo "TRAMO $T: $bien bien · $mal mal"
+} | tee "resumen$SUFIJO.txt"

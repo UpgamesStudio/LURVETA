@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del ícono: negro de Lurveta con el resplandor naranja que baja desde arriba -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.0"
+                android:gradientRadius="76dp"
+                android:startColor="#66F28C46"
+                android:endColor="#00F28C46" />
+        </shape>
+    </item>
+</layer-list>
