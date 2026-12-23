@@ -381,7 +381,14 @@ public class OrdenesPrueba {
         es("préndeme la linterna un momentico", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "oye, ¿qué dice ahí en la pantalla?", "léeme eso que salió");
         es("tómale una captura a eso", "[{\"tipo\":\"captura\"}]");
-        ok("tomar una foto no es una captura de pantalla", "[{\"tipo\":\"foto\"}]".equals(Ordenes.entender("tómale foto a esto")));   // 0.6: ahora es la cámara (antes no se entendía)
+        // Punto 44 (su reporte del 23 dic): pedir la cámara para un billete o para mirar algo nunca describe la pantalla
+        es("abre la cámara para ver un billete", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
+        es("mira con la cámara qué billete tengo", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
+        es("ayúdame con este billete", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
+        es("abre la cámara y mira qué tengo al frente", "[{\"tipo\":\"camara\",\"modo\":\"frente\"}]");
+        es("lee este papel con la cámara", "[{\"tipo\":\"camara\",\"modo\":\"leer\"}]");
+        es("dile a mamita que ya tengo el billete", "[{\"tipo\":\"whatsapp\",\"contacto\":\"mamita\",\"texto\":\"ya tengo el billete\"}]");
+                ok("tomar una foto no es una captura de pantalla", "[{\"tipo\":\"foto\"}]".equals(Ordenes.entender("tómale foto a esto")));   // 0.6: ahora es la cámara (antes no se entendía)
         // Con la pantalla apagada: «prende el celular» y lo que siga
         varias("[{\"tipo\":\"despertar\"}]", "prende el celular", "enciende la pantalla", "prende la pantalla", "desbloquea el celular", "desbloquea el teléfono", "despierta el celular", "enciende el teléfono", "Nexa, prende el celular");
         es("prende el celular y abre TikTok", "[{\"tipo\":\"despertar\"},{\"tipo\":\"abrir_app\",\"app\":\"TikTok\"}]");

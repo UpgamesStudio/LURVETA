@@ -150,6 +150,18 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private long vetoMirado;
+
+    /** ¿Lo que está delante es la app de cámara del teléfono? */
+    private boolean camaraDelante() {
+        String p = paqueteActivo();
+        if (p.isEmpty()) return false;
+        if (p.contains("camera") || p.contains("camara") || p.contains(".cam") ) return true;
+        try {
+            for (android.content.pm.ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA), 0))
+                if (p.equals(r.activityInfo.packageName)) return true;
+        } catch (Exception ignorada) { /* sin lista de cámaras */ }
+        return false;
+    }
     private volatile String ultimaAppDelante = "";
 
     /** La app que la persona tiene delante; si lo de delante es la propia Nexa (su panel, su app), la última que tenía. */
@@ -1600,7 +1612,15 @@ public class ManosNexa extends AccessibilityService {
                 return mensajes(a.optString("modo", a.has("de") || a.has("clave") ? "leer" : "resumen"), a.optString("de"), a.optString("app").contains("business") ? "business" : a.optString("app"), a.optString("clave"));
             case "responder": return responder(a.optString("de", a.optString("contacto")), texto, a.optBoolean("confirmado"));
             case "chat": return chat(a.optString("contacto"), a.optString("app"));
-            case "pantalla": return "botones".equals(a.optString("modo")) ? botonesDichos() : pantallaDicha(a.optString("modo", "describir"), a.optString("idioma"), a.optString("pregunta"));
+            case "pantalla": {
+                String modo = a.optString("modo", "describir");
+                // Con la app de cámara delante, «¿qué ves?» es lo que ve la cámara, no la app (punto 44): la foto la toma Nexa
+                if ("describir".equals(modo) && camaraDelante()) {
+                    Registro.i(TAG, "mirar: la cámara está delante; miro por la cámara y no la pantalla");
+                    return camara("frente", a.optString("pregunta"));
+                }
+                return "botones".equals(modo) ? botonesDichos() : pantallaDicha(modo, a.optString("idioma"), a.optString("pregunta"));
+            }
             case "colgar": return colgar();
             case "atras": return global(tipo, GLOBAL_ACTION_BACK, "Volví atrás");
             case "inicio": return global(tipo, GLOBAL_ACTION_HOME, "Fui al inicio");

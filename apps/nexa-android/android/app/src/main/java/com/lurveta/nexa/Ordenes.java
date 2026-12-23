@@ -539,11 +539,18 @@ final class Ordenes {
             // Ojo: a estas reglas la frase llega sin las muletillas, y «este» a mitad de frase es una de ellas («lee este papel» llega «lee papel»).
             else if (m("(?:" + DET + "billete (?:es|sera|esta|si es|si sera) (?:" + FALSO + ")|(?:es|sera|esta) (?:" + FALSO + ") " + DET + "billete|(?:mira|revisa|dime|sabes|puedes saber|puedes decirme) si " + DET + "billete (?:es|esta) (?:" + FALSO + "))", l) != null)
                 p = paso("decir", "texto", "No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».");
+            // Su reporte del 23 dic (punto 44): «abre la cámara para ver un billete», «mira con la cámara qué billete tengo».
+            // Cualquier frase que hable de un billete, sin pedir un mensaje, una búsqueda o la pantalla, es la cámara en modo
+            // billete; y la que nombra la cámara para mirar algo, la cámara al frente. Nunca la pantalla.
+            else if (l.matches(".*\\bbilletes?\\b.*") && !l.matches(".*\\b(?:pantalla|envia\\w*|enviale|escribe\\w*|dile|dige|manda\\w*|mensajes?|recuerda\\w*|recordatorio|busca\\w*|google|youtube|whatsapp|guarda\\w*|anota\\w*|compra\\w*|paga\\w*|transfer\\w*)\\b.*")
+                && !l.matches(".*\\b(?:" + FALSO + ")\\b.*")) p = paso("camara", "modo", "billete");
+            else if (l.matches(".*\\bcamara\\b.*") && l.matches(".*\\b(?:mira\\w*|ve|ver|veas|mirar|describe\\w*|dime|cuentame|que (?:hay|tengo|es|ves|se ve)|al frente|enfrente|delante)\\b.*")
+                && !l.matches(".*\\b(?:foto|fotos|selfie|video|graba\\w*|pantalla|lee\\w*|papel|recibo|letra|carta)\\b.*")) p = paso("camara", "modo", "frente");
             else if (m("(?:dime |a ver |oye )?(?:de )?(?:cuanto|cuanta plata|que valor|que denominacion) (?:es|vale|tiene|son) " + DET + "billete(?: que (?:tengo|me dieron)(?: aqui| en la mano)?)?"
                 + "|(?:dime |a ver |oye )?(?:de )?que billete (?:es(?: este| ese)?|tengo(?: aqui| en la mano)?|me dieron|me dio)"
                 + "|" + DET + "billete (?:de cuanto|cuanto|de que valor|de que denominacion) (?:es|vale)"
                 + "|(?:(?:mira|revisa|lee|leeme|identifica|reconoce|dime|mirame|revisame) )?" + DET + "billete(?: que (?:tengo|me dieron)(?: aqui| en la mano)?)?", l) != null) p = paso("camara", "modo", "billete");
-            else if (m("(?:lee|leeme|leer|leame)(?: lo que dice(?: en)?)? (?:(?:este|esta|ese|esa|el|la|un|una|mi) )?(?:" + PAPEL + ")(?: que (?:tengo|me dieron|me llego)(?: aqui| en la mano)?)?"
+            else if (m("(?:lee|leeme|leer|leame)(?: lo que dice(?: en)?)? (?:(?:este|esta|ese|esa|el|la|un|una|mi) )?(?:" + PAPEL + ")(?: que (?:tengo|me dieron|me llego)(?: aqui| en la mano)?)?(?: (?:con|por|usando) la camara)?"
                 + "|(?:dime )?que dice(?: en)? (?:(?:este|esta|ese|esa|el|la|mi) )?(?:" + PAPEL + ")(?: que (?:tengo|me dieron|me llego)(?: aqui| en la mano)?)?"
                 + "|(?:lee|leeme|leer|leame)(?: (?:esto|eso|algo|un texto|lo que (?:hay|dice|tengo)))? (?:con|por|usando) la camara"
                 + "|(?:lee|leeme|leer|leame) (?:lo|esto) que (?:tengo|hay) (?:al frente|en frente|enfrente|en la mano|en mis manos|delante)", l) != null) p = paso("camara", "modo", "leer");
