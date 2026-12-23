@@ -58,12 +58,31 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         Ajustes.sesion(actividad, token, usuario);
     }
 
+    /** La sesión guardada (cifrada en el teléfono). La interfaz ya no guarda una copia suya. */
     @JavascriptInterface
-    public void cerrarSesion() {
-        Ajustes.sesion(actividad, "", "");
-        AvisosNexa.apagar(actividad);
+    public String sesionGuardada() {
+        try { return new JSONObject().put("token", Ajustes.token(actividad)).put("usuario", Ajustes.usuario(actividad)).toString(); } catch (Exception e) { return "{}"; }
+    }
+
+    @JavascriptInterface
+    public void cerrarSesion() { salir(actividad); }
+
+    /**
+     * Cerrar la sesión de verdad: se borra del teléfono de inmediato y se le avisa al servidor para que ese pase deje de
+     * valer (POST /auth/logout). Sin internet se borra igual la del teléfono.
+     */
+    static void salir(final android.content.Context c) {
+        final android.content.Context app = c.getApplicationContext();
+        final String token = Ajustes.token(app);
+        Ajustes.sesion(app, "", "");
+        AvisosNexa.apagar(app);
         ManosNexa m = ManosNexa.viva;
         if (m != null) m.parar();
+        if (token.isEmpty()) return;
+        new Thread(() -> {
+            int estado = Red.salir(app, token);
+            Registro.i("ManosNexa", "sesión: cerrada en el teléfono; el servidor respondió " + estado);
+        }, "nexa-salir").start();
     }
 
     @JavascriptInterface

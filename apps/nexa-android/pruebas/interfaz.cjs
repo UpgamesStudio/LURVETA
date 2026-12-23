@@ -68,7 +68,10 @@ const TELEFONO = () => {
     return { pregunta: true };
   };
   const base = {
-    sesion: (tok, u) => anota('sesion', tok, u), cerrarSesion: () => anota('cerrarSesion'),
+    // Desde la 0.6 la sesión la guarda el teléfono (cifrada) y la página se la pide: aquí vive en la pestaña, como si fuera el teléfono
+    sesion: (tok, u) => { anota('sesion', tok, u); try { sessionStorage.setItem('__tel_sesion', JSON.stringify({ token: tok || '', usuario: u || '' })); } catch (_) {} },
+    sesionGuardada: () => { try { return sessionStorage.getItem('__tel_sesion') || '{}'; } catch (_) { return '{}'; } },
+    cerrarSesion: () => { anota('cerrarSesion'); try { sessionStorage.removeItem('__tel_sesion'); } catch (_) {} },
     estado: () => JSON.stringify(t.estado),
     pendiente: () => { const v = t.pendiente; t.pendiente = ''; return v; },
     resultado: () => { const v = t.resultado; t.resultado = ''; return v; },
@@ -216,7 +219,7 @@ const RESPUESTAS = {
     await llega(p, 'permisos');
     const login = pedidos.filter(x => x.ruta === '/auth/login').pop();
     c.prueba('el código 2FA viaja en el segundo intento', login.cuerpo.token2fa === '482913' && login.cuerpo.password === 'buena');
-    c.prueba('la sesión queda guardada y la contraseña no', await p.evaluate(() => localStorage.getItem('nexa_token') === 'tok.de.prueba' && !JSON.stringify(localStorage).includes('buena')));
+    c.prueba('la sesión queda guardada en el teléfono (cifrada allá), no en la página, y la contraseña en ningún lado', await p.evaluate(() => JSON.parse(window.NexaTelefono.sesionGuardada()).token === 'tok.de.prueba' && !localStorage.getItem('nexa_token') && !JSON.stringify(localStorage).includes('tok.de.prueba') && !JSON.stringify(localStorage).includes('buena')));
     c.prueba('el login no manda ninguna sesión anterior', login.auth === '');
 
     // ── 2 · Primeros pasos ──────────────────────────────────────────────────
@@ -555,7 +558,7 @@ const RESPUESTAS = {
     await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
     await p.locator('.ob-va', { hasText: 'Cerrar sesión' }).click();
     await llega(p, 'entrar');
-    c.prueba('cerrar sesión la borra aquí y en la parte nativa', (await tel(p)).some(l => l[0] === 'cerrarSesion') && await p.evaluate(() => !localStorage.getItem('nexa_token')));
+    c.prueba('cerrar sesión la borra aquí y en la parte nativa', (await tel(p)).some(l => l[0] === 'cerrarSesion') && await p.evaluate(() => !localStorage.getItem('nexa_token') && !JSON.parse(window.NexaTelefono.sesionGuardada()).token));
     c.prueba('sin errores de JavaScript ni de la política de contenido', !errores.length, errores.join(' | '));
     await ctx.close();
 

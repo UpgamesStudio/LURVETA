@@ -2,6 +2,7 @@
 ESPERADA="$(grep -v '^#' "$DIR/../../firma-esperada.txt" 2>/dev/null | tr -d ' \r\n')"
 ok "firma fija: la APK sale siempre con la misma firma" "grep -q '^fija=si' firma.txt && { [ -z \"$ESPERADA\" ] || grep -q \"^huella=$ESPERADA\$\" firma.txt; }"
 ok "la versión nueva se instala encima de la anterior" "grep -q 'instalar la anterior: Success' $E && grep -q 'instalar encima: Success' $E"
+ok "tras actualizar, la sesión que venía en claro queda cifrada" "tramo '=== ACTUALIZAR' 'FIN DE ACTUALIZAR' | grep -q 'prueba: datos sesion=sí usuario=mamita .* en_claro=no cifrada=sí'"
 ok "tras actualizar siguen la sesión y la accesibilidad" "tramo '=== ACTUALIZAR' 'FIN DE ACTUALIZAR' | grep -q 'prueba: datos sesion=sí usuario=mamita' && grep -q 'accesibilidad tras actualizar: com.lurveta.nexa/' $E"
 # Conversación natural
 ok "tres órdenes seguidas con un solo «nexa»" "[ \$(tramo 'ACTUALIZAR ---' 'TRES ORDENES ---' | grep -c 'conversación: abierta') -ge 3 ] && tramo 'FIN DE ACTUALIZAR' 'TRES ORDENES ---' | grep -q 'paso: Subí el volumen' && tramo 'FIN DE ACTUALIZAR' 'TRES ORDENES ---' | grep -q 'paso: Bajé el brillo' && tramo 'FIN DE ACTUALIZAR' 'TRES ORDENES ---' | grep -qE 'paso: (Son las|Es la 1)'"

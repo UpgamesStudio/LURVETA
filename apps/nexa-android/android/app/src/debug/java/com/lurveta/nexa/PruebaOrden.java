@@ -133,6 +133,8 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("sos_ventana")) { EmergenciaNexa.pruebaVentana = Integer.parseInt(i.getStringExtra("sos_ventana")); return; }
             if (i.hasExtra("sos_duracion")) { EmergenciaNexa.pruebaDuracion = Integer.parseInt(i.getStringExtra("sos_duracion")); return; }
             if (i.hasExtra("billete_olvida")) { Ajustes.billeteAvisado(app, false); return; }
+            // 0.6, punto 25: cerrar la sesión como lo hace el botón «Salir» de la app
+            if (i.hasExtra("salir")) { TelefonoNexa.salir(app); Log.i("ManosNexa", "prueba: sesión cerrada desde la app"); return; }
             if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
             // 0.6, punto 42: una llamada de WhatsApp de mentira. Su notificación trae «Contestar» y «Rechazar», como la de verdad
             if (i.hasExtra("wa_llamada")) { llamadaFalsa(app, i.getStringExtra("wa_llamada"), false); return; }
@@ -155,7 +157,10 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             // Lo guardado en el teléfono, sin mostrar valores: sirve para comprobar que una actualización no borra nada
             if (i.hasExtra("datos")) {
-                Log.i("ManosNexa", "prueba: datos sesion=" + (Ajustes.token(app).isEmpty() ? "no" : "sí") + " usuario=" + Ajustes.usuario(app) + " manos=" + (ManosNexa.viva != null ? "encendidas" : "apagadas"));
+                android.content.SharedPreferences sp = app.getSharedPreferences("nexa", Context.MODE_PRIVATE);
+                String tk = Ajustes.token(app), cif = sp.getString("token_c", "");
+                Log.i("ManosNexa", "prueba: datos sesion=" + (tk.isEmpty() ? "no" : "sí") + " usuario=" + Ajustes.usuario(app) + " manos=" + (ManosNexa.viva != null ? "encendidas" : "apagadas")
+                    + " en_claro=" + (sp.contains("token") || (!tk.isEmpty() && cif.contains(tk)) ? "sí" : "no") + " cifrada=" + (cif.isEmpty() ? "no" : "sí"));
                 return;
             }
             // Cómo está la pantalla, visto desde la app: encendida o no, bloqueada o no

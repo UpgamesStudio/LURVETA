@@ -384,6 +384,19 @@ gancho "--es escucha 0" 2
 $ADB shell input keyevent 3; sleep 2
 gancho "--es oido_prueba 0"
 
+echo "=== 0.6 SESION: guardada cifrada y cerrada de verdad (punto 25) ==="
+$ADB logcat -c || true
+gancho "--es token prueba --es usuario prueba" 2
+gancho "--es datos 1" 2
+echo "sesión: veces que el pase está en claro en los ajustes guardados=$($ADB shell cat /data/data/com.lurveta.nexa/shared_prefs/nexa.xml 2>/dev/null | grep -c 'name=\"token\"')"
+echo "sesión: guardada cifrada=$($ADB shell cat /data/data/com.lurveta.nexa/shared_prefs/nexa.xml 2>/dev/null | grep -c 'name=\"token_c\"')"
+antes=$(grep -c 'POST /auth/logout' "$S/servidor-prueba${SUFIJO}.txt" || true)
+gancho "--es salir 1" 6
+gancho "--es datos 1" 2
+echo "sesión: cierres que recibió el servidor=$(( $(grep -c 'POST /auth/logout' "$S/servidor-prueba${SUFIJO}.txt" || true) - antes ))"
+marca 'SESION' 'prueba: datos|sesión:|prueba: sesión' 10
+gancho "--es token prueba --es usuario prueba" 2
+
 echo "=== 0.6 VERSION FINAL: la que se reparte, instalada encima de la de prueba (puntos 21 y 26) ==="
 # Va de última: al instalarla desaparecen los ganchos de adb. Misma firma, así que entra encima sin desinstalar.
 if [ -f "$S/Nexa-final.apk" ]; then

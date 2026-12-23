@@ -32,6 +32,20 @@
     poner: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (_) {} },
   };
   const json = (t, si) => { try { const v = JSON.parse(t || ''); return v == null ? si : v; } catch (_) { return si; } };
+  // La sesión: en el teléfono la guarda cifrada la parte nativa y aquí no queda copia. Lo que la 0.5 dejó en claro se
+  // pasa a la parte nativa una vez y se borra. En un navegador (pruebas de interfaz) sigue en el almacenamiento local.
+  const cofre = !!(T && typeof T.sesionGuardada === 'function');
+  const sesionInicial = () => {
+    if (!cofre) return { token: guardado.leer('nexa_token'), usuario: guardado.leer('nexa_usuario') };
+    const viejo = guardado.leer('nexa_token');
+    if (viejo) { T.sesion(viejo, guardado.leer('nexa_usuario')); guardado.poner('nexa_token', ''); }
+    const s = json(T.sesionGuardada(), {});
+    return { token: s.token || '', usuario: s.usuario || guardado.leer('nexa_usuario') };
+  };
+  const guardaSesion = () => {
+    guardado.poner('nexa_usuario', S.usuario);
+    if (cofre) { T.sesion(S.token, S.usuario); guardado.poner('nexa_token', ''); } else guardado.poner('nexa_token', S.token);
+  };
   const mayus = t => { t = String(t || '').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
   const llano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   function tostada(texto) {
@@ -67,7 +81,7 @@
 
   // ── Estado ──────────────────────────────────────────────────────────────────
   const S = {
-    token: guardado.leer('nexa_token'), usuario: guardado.leer('nexa_usuario'),
+    ...sesionInicial(),
     turnos: [],              // la conversación de ahora: { de: 'tu'|'nexa', txt, filas? }
     viejos: [],              // lo último que se habló antes de abrir la app (del servidor)
     cuota: null,
@@ -109,6 +123,8 @@
   function cerrarSesion(mensaje) {
     callar(); dejaDeOir();
     S.tarea = null; S.espera = null; S.pensando = null; S.enviando = false;
+    // Cerrarla de verdad: el servidor deja de aceptar ese pase. En el teléfono lo avisa la parte nativa; sin ella, desde aquí.
+    if (S.token && !T && !mensaje) api('/auth/logout', { metodo: 'POST', ms: 8000 }).catch(() => {});
     S.token = ''; S.turnos = []; S.viejos = []; S.cuota = null; S.noLeidas = 0; S.agente = null;
     guardado.poner('nexa_token', '');
     if (T) T.cerrarSesion();
@@ -293,7 +309,7 @@
     const r = await api('/auth/login', { metodo: 'POST', sinSesion: true, cuerpo: Object.assign({ usuario, password: clave }, codigo ? { token2fa: codigo } : {}) });
     if (r.ok && r.d.token) {
       S.token = r.d.token; S.usuario = r.d.usuario || usuario;
-      guardado.poner('nexa_token', S.token); guardado.poner('nexa_usuario', S.usuario);
+      guardaSesion();
       sincronizar();
       empezar(true);
       return true;

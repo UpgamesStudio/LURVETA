@@ -4,8 +4,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 // Lo que la parte nativa necesita recordar: la sesión (para revisar avisos y para las tareas en el teléfono
-// con la app en segundo plano) y si los avisos están encendidos. Vive en el almacenamiento privado de la app,
-// igual que la sesión de la interfaz, y no entra en copias de seguridad (allowBackup=false).
+// con la app en segundo plano) y si los avisos están encendidos. Vive en el almacenamiento privado de la app y no
+// entra en copias de seguridad (allowBackup=false). Desde la 0.6 la sesión se guarda cifrada (Caja) y la interfaz
+// ya no guarda la suya aparte: se la pide a esta parte.
 final class Ajustes {
     static final String API = "https://api.lurveta.com";
 
@@ -24,11 +25,34 @@ final class Ajustes {
         return c.getApplicationContext().getSharedPreferences("nexa", Context.MODE_PRIVATE);
     }
 
-    static String token(Context c) { return p(c).getString("token", ""); }
+    private static volatile String tokenVivo;      // la sesión ya abierta, para no ir al almacén de claves en cada petición
+
+    static String token(Context c) {
+        String t = tokenVivo;
+        if (t != null) return t;
+        synchronized (Ajustes.class) {
+            if (tokenVivo != null) return tokenVivo;
+            SharedPreferences p = p(c);
+            String claro = p.getString("token", "");
+            if (!claro.isEmpty()) {
+                // Venía de la 0.5, en claro: se cifra y el claro se borra. Si no se pudo cifrar, vale solo mientras la app siga viva.
+                String cifrado = Caja.cerrar(claro);
+                SharedPreferences.Editor e = p.edit().remove("token");
+                if (!cifrado.isEmpty()) e.putString("token_c", cifrado);
+                e.commit();
+                return tokenVivo = claro;
+            }
+            return tokenVivo = Caja.abrir(p.getString("token_c", ""));
+        }
+    }
     static String usuario(Context c) { return p(c).getString("usuario", ""); }
 
     static void sesion(Context c, String token, String usuario) {
-        p(c).edit().putString("token", token == null ? "" : token).putString("usuario", usuario == null ? "" : usuario).apply();
+        synchronized (Ajustes.class) {
+            String t = token == null ? "" : token;
+            p(c).edit().remove("token").putString("token_c", Caja.cerrar(t)).putString("usuario", usuario == null ? "" : usuario).commit();
+            tokenVivo = t;
+        }
     }
 
     static boolean avisos(Context c) { return p(c).getBoolean("avisos", false); }

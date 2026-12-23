@@ -33,6 +33,7 @@ http.createServer((req, res) => {
       res.writeHead(200); return res.end();
     }
     if (req.headers.authorization !== 'Bearer prueba') { console.log(req.method, ruta, '→ 401'); return json(401, { success: false, code: 'NO_TOKEN' }); }
+    if (req.method === 'POST' && ruta === '/auth/logout') { console.log('POST /auth/logout → sesión cerrada en el servidor'); return json(200, { success: true }); }
     if (req.method === 'POST' && ruta === '/nexus/publicar/preparar') {
       const nombre = (/ponle (?:el nombre de |de nombre )?([\wáéíóúñ]+)/i.exec(d.orden || '') || [])[1] || 'Sin nombre';
       console.log('POST /nexus/publicar/preparar', JSON.stringify(d));

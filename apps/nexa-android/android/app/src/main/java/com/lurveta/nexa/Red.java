@@ -24,6 +24,30 @@ final class Red {
 
     private Red() {}
 
+    /** Avisa al servidor que esta sesión se cerró. Lleva el pase que se acaba de borrar del teléfono. Devuelve el estado, o 0 sin conexión. */
+    static int salir(Context c, String token) {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(Ajustes.api(c) + "/auth/logout").openConnection();
+            con.setRequestMethod("POST");
+            con.setConnectTimeout(8000);
+            con.setReadTimeout(8000);
+            con.setUseCaches(false);
+            con.setInstanceFollowRedirects(false);
+            con.setRequestProperty("Accept", "application/json");
+            con.setRequestProperty("User-Agent", "NexaAndroid");
+            con.setRequestProperty("Authorization", "Bearer " + token);
+            con.setDoOutput(true);
+            con.setFixedLengthStreamingMode(0);
+            con.getOutputStream().close();
+            return con.getResponseCode();
+        } catch (Exception e) {
+            return 0;
+        } finally {
+            if (con != null) con.disconnect();
+        }
+    }
+
     static Respuesta pedir(Context c, String metodo, String ruta, JSONObject cuerpo, int ms) {
         Respuesta r = new Respuesta();
         HttpURLConnection con = null;
