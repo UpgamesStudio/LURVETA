@@ -617,6 +617,14 @@ espera_n 'rutinas: una borrada' 1 20
 espera_n 'panel: escuchando' 2 30
 marca 'NO CABE' 'paso:|fin ok|panel: dice|rutinas:' 20
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+# Una rutina que no entiende el teléfono sino el servidor: llega con sus pasos dentro. Nexa cuenta qué hará, pregunta y la guarda con el «sí»
+decir 'nexa para estudiar tranquilo quiero una rutina' 1
+espera_n 'panel: escuchando' 1 40
+gancho "--es oido 'si'" 1
+espera_n 'rutinas: una guardada' 1 20
+sleep 3
+marca 'RUTINA DEL PLAN' 'plan:|paso:|fin ok|panel: dice|rutinas:' 16
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
 gancho "--es rutinas_limpia 1" 1
 $ADB shell settings put system screen_brightness 128
 echo "--- FIN DE RUTINAS ---"
@@ -642,6 +650,12 @@ sleep 3
 echo "burbuja con un fallo: $(timeout 10 $ADB logcat -d -s BurbujaNexa | grep -oE 'burbuja: [a-zó ]+' | tr '\n' ',' )"
 marca 'SIN PREGUNTAR LA RUTA' 'paso:|fin ok|panel: dice' 12
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+# El servidor de la 0.5 avisa él mismo que se quedó sin camino («atascado»): Nexa lo dice y no se queda esperando una respuesta
+decir 'nexa haz eso que quedo sin camino y ya' 1
+espera_n 'fin ok' 1 60
+sleep 3
+marca 'SIN CAMINO' 'paso:|fin ok|panel: dice' 12
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
 # Las tarjetas sobre otras apps: el recordatorio suena con la suya, y tocar «Listo» vale lo mismo que decirlo
 gancho "--es rec_limpia 1" 1
 gancho "--es rec_prueba 'texto=regar las matas;hace=60'" 1
@@ -653,5 +667,48 @@ espera_n 'recordatorios: listo' 1 15
 sleep 3
 marca 'TARJETA' 'panel: tarjeta|panel: botón|panel: dice|recordatorios:' 12
 gancho "--es rec_limpia 1" 1
+
+echo "=== 0.5 DIAL: la media luna del diseño sobre otra app ==="
+# Tocar la burbuja abre la media luna pegada a su lado, con el panel de siempre debajo, ya escuchando
+sleep 12
+$ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 3
+$ADB logcat -c || true
+gancho "--es dial abre" 1
+espera_n 'dial: abierto' 1 10
+espera_n 'panel: escuchando' 1 20
+foto emulador-05-dial
+read -r CX CY R <<< "$(timeout 10 $ADB logcat -d -s ManosNexa | grep -oE 'centro [0-9]+,[0-9]+, radio [0-9]+' | tail -n 1 | tr -cs '0-9' ' ')"
+CX=${CX:-1080}; CY=${CY:-1200}; R=${R:-493}
+X=$((CX - R * 3 / 5)); PASO=$((R * 75 / 178))
+echo "dial: centro $CX,$CY radio $R; toco en $X,$CY y giro de a $PASO px"
+# Girar con el dedo: subirlo un paso trae «Traducir» al punto; bajarlo, vuelve «Leer»
+$ADB shell input swipe $X $CY $X $((CY - PASO)) 600; sleep 2
+$ADB shell input swipe $X $CY $X $((CY + PASO)) 600; sleep 2
+# Tocar la elegida: lee la pantalla, y lo que resultó sale en la tarjeta negra, con la media luna todavía puesta
+$ADB shell input tap $X $CY
+espera_n 'panel: tarjeta «resultado»' 1 25
+sleep 2
+foto emulador-05-dial-resultado
+# (un texto largo se queda esperando un «sigue»: aquí se cierra con un toque fuera de la media luna)
+$ADB shell input tap 60 300; sleep 3
+marca 'DIAL' 'dial:|panel: tarjeta|panel: escuchando|paso:|fin ok' 20
+# Con la burbuja a la izquierda, la media luna sale a la izquierda, y un toque fuera la cierra
+gancho "--es dial izquierda" 1
+gancho "--es dial abre" 1
+espera_n 'dial: abierto a la izquierda' 1 10
+espera_n 'panel: escuchando' 1 20
+foto emulador-05-dial-izquierda
+$ADB shell input tap $((R * 2)) 300; sleep 2
+# Cada opción es también un botón con nombre: así la activa TalkBack, sin girar nada
+gancho "--es dial abre" 1
+espera_n 'dial: abierto a la izquierda' 2 10
+espera_n 'panel: escuchando' 2 20
+gancho "--es dial opcion:1" 1
+espera_n 'panel: tarjeta «resultado»' 1 25
+sleep 2
+$ADB shell input tap $((R * 2)) 300; sleep 3
+gancho "--es dial derecha" 1
+marca 'DIAL A LA IZQUIERDA' 'dial:|boton: llevado|panel: tarjeta|paso:|fin ok' 24
+$ADB shell input keyevent 3; sleep 2
 gancho "--es oido_prueba 0"
 echo "--- FIN DEL TRAMO 05 ---"

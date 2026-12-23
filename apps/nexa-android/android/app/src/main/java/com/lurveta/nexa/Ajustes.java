@@ -43,6 +43,8 @@ final class Ajustes {
     static void flotante(Context c, boolean si) { p(c).edit().putBoolean("flotante", si).apply(); }
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
+    /** ¿La persona ya encendió o apagó «di nexa» alguna vez? Mientras no, se enciende sola al dar el micrófono. */
+    static boolean escuchaElegida(Context c) { return p(c).contains("escucha"); }
     // Dónde dejó la persona el botón flotante, como fracción del espacio libre de la pantalla (así sirve al girarla). -1: sin mover.
     static float flotanteX(Context c) { return p(c).getFloat("flotante_x", -1f); }
     static float flotanteY(Context c) { return p(c).getFloat("flotante_y", -1f); }

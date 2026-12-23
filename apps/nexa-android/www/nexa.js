@@ -71,7 +71,7 @@
     turnos: [],              // la conversación de ahora: { de: 'tu'|'nexa', txt, filas? }
     viejos: [],              // lo último que se habló antes de abrir la app (del servidor)
     cuota: null,
-    leer: guardado.leer('nexa_leer') === '1',     // leer cada respuesta en voz alta
+    leer: guardado.leer('nexa_leer') !== '0',     // leer cada respuesta en voz alta: encendido mientras la persona no lo apague
     lista: guardado.leer('nexa_lista') === '1',   // inicio en lista, sin dial
     noLeidas: 0,             // avisos sin leer (campana)
     agente: null,            // lo que el agente de Nexa decidió en la plataforma (solo la cuenta del dueño lo recibe)
@@ -1062,7 +1062,7 @@
     const p = P.ajustes({ grupos }, {
       volver: () => { if (fuera) history.back(); else verInicio(); },
       cambia: (id, si) => {
-        if (id === 'leer') { S.leer = si; guardado.poner('nexa_leer', si ? '1' : ''); if (!si) callar(); }
+        if (id === 'leer') { S.leer = si; guardado.poner('nexa_leer', si ? '1' : '0'); if (!si) callar(); }
         else if (id === 'lista') { S.lista = si; guardado.poner('nexa_lista', si ? '1' : ''); }
         else if (id === 'despertar') T.escucha(si);
         else if (id === 'conversa' || id === 'sonidos' || id === 'interrumpir') T.voz(id, si);

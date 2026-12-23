@@ -23,6 +23,9 @@ final class Letra {
         } catch (Exception e) { normal = null; media = null; }
     }
 
+    /** La letra de títulos, para lo que se pinta a mano (el dial). null: no cargó y queda la del teléfono. */
+    static Typeface media(Context c) { cargar(c); return media; }
+
     /** Texto corrido. */
     static void normal(TextView t) { cargar(t.getContext()); if (normal != null) t.setTypeface(normal); }
 

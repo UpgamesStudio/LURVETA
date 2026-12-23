@@ -194,6 +194,15 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   la música y los videos: el timbre de las llamadas no se toca.
 - **Su propia voz.** Al abrir el micrófono, Nexa descarta una vez lo que sea igual al final de lo que acaba de decir
   (su eco); si la persona lo repite, vale. Un «no», «espera» o «cancela» nunca se descartan.
+- **Sobre otras apps: la burbuja, el dial y las tarjetas.** La burbuja es el aro de Órbita y con su forma dice qué
+  pasa (lista, te oye, trabaja, hecho, falló). Tocarla abre el **dial de media luna** del diseño, pegado al borde
+  donde esté la burbuja: «Escribir», «Leer», «Traducir» y, girando, «Describir». Las opciones giran con el dedo, el
+  punto ámbar marca la elegida y tocarla la hace; lo que resulta sale en una tarjeta negra debajo. Debajo del dial
+  sigue el panel de siempre, que ya escucha: se puede hablar, escribir o decir el nombre de una opción. Con TalkBack
+  cada opción es un botón con nombre. Un toque fuera lo cierra. Las preguntas de Nexa (el recordatorio que suena, el
+  mensaje leído, la llamada que entra, la emergencia) salen en tarjetas con botones que valen lo mismo que decirlos.
+- **Recién instalada sirve de oído.** «Leer las respuestas en voz alta» viene encendido, y «Despertar con Nexa» se
+  enciende sola al dar el micrófono (mientras la persona no la haya apagado antes).
 
 ## Qué NO hace todavía
 

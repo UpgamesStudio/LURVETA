@@ -254,7 +254,7 @@ const RESPUESTAS = {
     c.prueba('una pregunta va a Nexa con la sesión', pc.cuerpo.mensaje === '¿Cómo publico?' && pc.auth === 'Bearer tok.de.prueba' && pc.cuerpo.contexto.pestana === 'app');
     c.prueba('la respuesta se ve como texto llano, con su lista', await p.evaluate(() => { const t = document.body.innerText; return /1\. Entra a Publicar/.test(t) && !/\*\*|##/.test(t); }), await texto(p));
     c.prueba('una respuesta larga deja la primera frase de titular y baja el resto a letra de lectura', await p.evaluate(() => { const r = document.querySelector('.ob-pantalla:not([inert]) .nx-resto'); return !!r && /^1\. Entra a Publicar/.test(r.textContent) && /Publicar en Lurveta toma tres pasos\.$/.test(r.previousSibling.nodeValue); }));
-    c.prueba('lo escrito no se lee en voz alta', !(await dichos(p)).length);
+    c.prueba('recién instalada, la respuesta a lo escrito también se lee en voz alta', (await dichos(p)).some(t => /tres pasos|Publicar/.test(t)), JSON.stringify(await dichos(p)).slice(0, 200));
     c.prueba('lo que Nexa propone sale como filas', await p.locator('.ob-fila').count() === 2);
     await foto(p, '06-conversacion');
     await p.locator('.ob-fila', { hasText: 'Buscar sprites' }).click();
@@ -524,7 +524,9 @@ const RESPUESTAS = {
     c.prueba('«De acuerdo» se anota en el servidor', pedidos.some(x => x.m === 'POST' && x.ruta === '/nexus/agente/decisiones/' + 'e'.repeat(24) + '/revisar' && x.cuerpo.acuerdo === true));
     await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
     await p.locator('.ob-ajuste', { hasText: 'Leer las respuestas en voz alta' }).click();
-    c.prueba('«leer en voz alta» se guarda en el teléfono', await p.evaluate(() => localStorage.getItem('nexa_leer') === '1'));
+    c.prueba('apagar «leer en voz alta» se guarda en el teléfono', await p.evaluate(() => localStorage.getItem('nexa_leer') === '0'));
+    await p.locator('.ob-ajuste', { hasText: 'Leer las respuestas en voz alta' }).click();
+    c.prueba('y volver a encenderlo, también', await p.evaluate(() => localStorage.getItem('nexa_leer') === '1'));
     await p.locator('.ob-ajuste', { hasText: 'Despertar con «Nexa»' }).click();
     await p.locator('.ob-ajuste', { hasText: 'Leer mis mensajes' }).click();
     await p.locator('.ob-ajuste', { hasText: 'Ver con la cámara' }).click();

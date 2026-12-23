@@ -399,7 +399,7 @@ public class ManosNexa extends AccessibilityService {
             if ("preguntar".equals(tipo)) {
                 r.mensaje = a.optString("mensaje");
                 // «No sé cómo seguir» no es una pregunta para la persona: es quedarse sin camino
-                if (Cuidado.pideRuta(r.mensaje)) { r.atascado = true; r.mensaje = "No encontré por dónde se hace en este teléfono. Si lo abres tú, sigo desde ahí."; }
+                if (a.optBoolean("atascado") || Cuidado.pideRuta(r.mensaje)) { r.atascado = true; r.mensaje = "No encontré por dónde se hace en este teléfono. Si lo abres tú, sigo desde ahí."; }
                 else r.codigo = "PREGUNTA";
                 return;
             }
@@ -508,6 +508,7 @@ public class ManosNexa extends AccessibilityService {
     /** Pruebas: lo que el panel «oye» llega por adb, y la interrupción también. */
     void oidoDePrueba(String texto, boolean eco) { if (panel != null) panel.oyoDePrueba(texto, eco); }
     void botonDePrueba(String dicho) { if (panel != null) panel.botonDePrueba(dicho); }
+    void dialDePrueba(String que) { if (panel != null) panel.dialDePrueba(que); }
     void interrumpirVoz() { if (panel != null) panel.interrumpir(); }
 
     /** Se dijo «nexa»: con una orden detrás se hace de una vez; sola, se abre el panel a escuchar. */
@@ -705,6 +706,25 @@ public class ManosNexa extends AccessibilityService {
      * con acciones que Nexa ya sabe hacer directo (Plan.ACCIONES). La app valida el plan antes de ejecutarlo. Si el
      * servidor aún no tiene esa pieza, sigue como antes: pregunta al chat o piensa pasos tocando la pantalla.
      */
+    // Los pasos que manda el servidor, como los quiere el validador: cada uno un mapa de textos (lo que venga anidado no entra)
+    private static List<Map<String, String>> planDe(JSONArray pasos) {
+        List<Map<String, String>> lista = new ArrayList<>();
+        for (int i = 0; i < pasos.length(); i++) {
+            JSONObject o = pasos.optJSONObject(i);
+            Map<String, String> m = new LinkedHashMap<>();
+            if (o != null) for (java.util.Iterator<String> k = o.keys(); k.hasNext(); ) { String c = k.next(); Object v = o.opt(c); if (v != null && v != JSONObject.NULL && !(v instanceof JSONObject) && !(v instanceof JSONArray)) m.put(c, String.valueOf(v)); }
+            lista.add(m);
+        }
+        return lista;
+    }
+
+    // Un paso ya validado, listo para hacerse
+    private static JSONObject pasoDe(Map<String, String> m) throws org.json.JSONException {
+        JSONObject o = new JSONObject();
+        for (Map.Entry<String, String> e : m.entrySet()) { if (Plan.esNumero(m.get("tipo"), e.getKey())) o.put(e.getKey(), Integer.parseInt(e.getValue())); else o.put(e.getKey(), e.getValue()); }
+        return o;
+    }
+
     private boolean planear(final String texto, final JSONObject anterior) {
         if (ocupado || trabajo == null) return false;
         empezar();
@@ -725,24 +745,30 @@ public class ManosNexa extends AccessibilityService {
                         String pregunta = r.txt("pregunta");
                         JSONArray pasos = r.json.optJSONArray("pasos");
                         if (pasos != null && pasos.length() > 0) {
-                            List<Map<String, String>> lista = new ArrayList<>();
-                            for (int i = 0; i < pasos.length(); i++) {
-                                JSONObject o = pasos.optJSONObject(i);
-                                Map<String, String> m = new LinkedHashMap<>();
-                                if (o != null) for (java.util.Iterator<String> k = o.keys(); k.hasNext(); ) { String c = k.next(); Object v = o.opt(c); if (v != null && v != JSONObject.NULL && !(v instanceof JSONObject) && !(v instanceof JSONArray)) m.put(c, String.valueOf(v)); }
-                                lista.add(m);
-                            }
+                            List<Map<String, String>> lista = planDe(pasos);
                             Plan.Resultado v = Plan.validar(lista, frase);
                             if (v.vale()) {
                                 JSONArray limpio = new JSONArray();
-                                for (Map<String, String> m : v.pasos) {
-                                    JSONObject o = new JSONObject();
-                                    for (Map.Entry<String, String> e : m.entrySet()) { if (Plan.esNumero(m.get("tipo"), e.getKey())) o.put(e.getKey(), Integer.parseInt(e.getValue())); else o.put(e.getKey(), e.getValue()); }
+                                for (int i = 0; i < v.pasos.size() && v.motivo == null; i++) {
+                                    JSONObject o = pasoDe(v.pasos.get(i));
+                                    // Una rutina que llega con sus pasos es crearla («cuando diga modo clase, silencia y baja el brillo»): los de
+                                    // dentro pasan por las mismas reglas del plan, y al guardarla Nexa cuenta qué hará, pregunta, y no admite envíos
+                                    JSONObject crudo = pasos.optJSONObject(i);
+                                    JSONArray dentro = crudo == null ? null : crudo.optJSONArray("pasos");
+                                    if ("rutina".equals(o.optString("tipo")) && dentro != null && dentro.length() > 0) {
+                                        Plan.Resultado vd = Plan.validar(planDe(dentro), frase);
+                                        if (!vd.vale()) { v.motivo = "los pasos de la rutina no valen: " + vd.motivo; break; }
+                                        JSONArray suyos = new JSONArray();
+                                        for (Map<String, String> m : vd.pasos) suyos.put(pasoDe(m));
+                                        o.put("tipo", "rutina_crear").put("pasos", suyos);
+                                    }
                                     limpio.put(o);
                                 }
-                                Log.i(TAG, "plan: " + limpio.length() + " pasos " + limpio);
-                                ejecutar(limpio);
-                                return;
+                                if (v.motivo == null) {
+                                    Log.i(TAG, "plan: " + limpio.length() + " pasos " + limpio);
+                                    ejecutar(limpio);
+                                    return;
+                                }
                             }
                             Log.i(TAG, "plan: descartado, " + v.motivo);
                         } else if (!pregunta.isEmpty()) {

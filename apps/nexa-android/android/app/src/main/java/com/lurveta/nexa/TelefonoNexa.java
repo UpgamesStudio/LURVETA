@@ -404,6 +404,12 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, PERMISO_ESCUCHA));
     }
 
+    /** La persona acaba de dar el micrófono: «di nexa» se enciende sola, salvo que ya la hubiera apagado alguna vez. Así la app sirve sin mirar desde el principio. */
+    void alDarMicrofono() {
+        if (Ajustes.escuchaElegida(actividad)) return;
+        permiso(PERMISO_ESCUCHA, true);
+    }
+
     void permiso(int cual, boolean concedido) {
         if (cual == PERMISO_CALENDARIO) concedido = RecordatoriosNexa.conCalendario(actividad);
         if (cual == PERMISO_UBICACION) concedido = UbicacionNexa.permitida(actividad);     // «solo aproximada» también sirve
