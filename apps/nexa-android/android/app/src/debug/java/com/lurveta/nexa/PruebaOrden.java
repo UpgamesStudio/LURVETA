@@ -37,6 +37,16 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             // Mensajes: notificaciones como las de WhatsApp, puestas por esta misma app (los nombres y textos son inventados)
             if (i.hasExtra("wa_prueba")) { MensajesNexa.pruebaPaquete = "1".equals(i.getStringExtra("wa_prueba")) ? app.getPackageName() : null; Log.i("ManosNexa", "prueba: notificaciones de mentira=" + (MensajesNexa.pruebaPaquete != null)); return; }
+            // La cámara en pruebas: en vez de lo que ve, toma estos archivos de la carpeta privada de la app, en orden («» = cámara de verdad)
+            if (i.hasExtra("camara_fotos")) {
+                String v = i.getStringExtra("camara_fotos");
+                java.util.List<String> l = new java.util.ArrayList<>();
+                if (v != null) for (String f : v.split(",")) if (!f.trim().isEmpty()) l.add(new java.io.File(app.getFilesDir(), f.trim().replaceAll("[^A-Za-z0-9_.-]", "")).getPath());
+                CamaraNexa.pruebaFotos = l.isEmpty() ? null : l;
+                Log.i("ManosNexa", "prueba: la cámara toma " + l.size() + " fotos de archivo");
+                return;
+            }
+            if (i.hasExtra("billete_olvida")) { Ajustes.billeteAvisado(app, false); return; }
             if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
             if (i.hasExtra("wa_quita")) { ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", Integer.parseInt(i.getStringExtra("wa_quita"))); return; }
             // La respuesta que alguien escribió en una de esas notificaciones (aquí, Nexa): queda en el registro y la notificación se va, como en WhatsApp

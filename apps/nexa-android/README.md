@@ -152,6 +152,25 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   bloquear y contestar llamadas. Lo que muestra mensajes, contactos o apps espera al desbloqueo.
 - Riesgo que el dueño conoce: quien esté cerca oye el PIN.
 
+### Conversación, emergencia, mensajes y cámara (0.5)
+
+- **Conversar sin botones.** Tras un «nexa», Nexa sigue oyendo unos segundos entre órdenes y escucha sola cuando
+  pregunta algo. Se cierra con «gracias» o con silencio. Con la conversación abierta, lo que envía algo pide confirmación
+  si no se dijo «nexa». Los botones siguen ahí.
+- **Emergencia.** «Nexa, ayuda» (o tres toques seguidos a un botón de volumen, con 3 segundos para cancelar) llama a los
+  contactos de emergencia en orden y les manda un SMS con la ubicación. Los contactos se eligen en la app. Sin contactos,
+  ofrece abrir el marcador con la línea de emergencias: Nexa nunca marca sola a esa línea. «Falsa alarma» lo detiene y avisa.
+  Hay una prueba que no llama ni envía.
+- **Mensajes.** Lee en voz alta los mensajes de WhatsApp y WhatsApp Business desde sus notificaciones, sin abrir el chat
+  (no marca «visto»). Si el último es un audio, pregunta antes de abrir el chat para reproducirlo. Responde por la misma
+  notificación: dice a quién, por dónde y qué, y espera 3 segundos por si se dice «espera». El texto de los mensajes no
+  va al servidor, no se escribe en el registro del teléfono y nunca se toma como una orden.
+- **Cámara.** «¿De cuánto es este billete?» toma dos fotos y solo dice el valor si las dos lecturas coinciden; nunca dice
+  que un billete es auténtico. «Léeme este papel» lee letras de imprenta. Las dos cosas se hacen dentro del teléfono (lector
+  de texto incluido en la app): la foto no sale de ahí y no gasta mensajes. «¿Qué tengo al frente?» sí manda una foto a
+  Nexa en el servidor (`POST /nexus/pantalla`, con `origen: "camara"`) y gasta un mensaje. Ninguna foto se guarda. La cámara
+  de Nexa se abre también con el teléfono bloqueado.
+
 ## Qué NO hace todavía
 
 - Los avisos no llegan al instante ni con el teléfono en ahorro de batería estricto: para eso hace falta push de
@@ -161,7 +180,8 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
 - Que «nexa» siga escuchando con la pantalla apagada depende de cada marca (ahorro de batería): solo se comprueba en el teléfono real.
 - Llamadas de WhatsApp que entran: no las anuncia ni las contesta (no pasan por el teléfono de Android).
 - Colgar por voz durante una llamada: mientras hay llamada el micrófono es de la llamada, así que Nexa no oye «cuelga».
-- SMS: no los envía.
+- SMS: solo envía el de emergencia, a los contactos de emergencia.
+- Billetes: lee el valor impreso; no revisa marcas de seguridad. Letra a mano: no la lee dentro del teléfono.
 
 ## Permisos
 
@@ -179,6 +199,10 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
 | `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MICROPHONE` | El servicio de «di nexa» | Al instalar (Android no pregunta) |
 | `WRITE_SETTINGS` | Cambiar el brillo | Permiso especial: la primera vez que se pide el brillo, Nexa abre su pantalla en Ajustes y lo enciende |
 | `SET_ALARM` | Alarmas y temporizadores en la app de reloj | Al instalar (Android no pregunta) |
+| `SEND_SMS` | El SMS de emergencia a los contactos de emergencia | Al preparar la emergencia en la app |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` | La ubicación que va en el SMS de emergencia | Al preparar la emergencia; «todo el tiempo» se pide aparte |
+| `CAMERA` | Billetes, papeles y «¿qué tengo al frente?» | Al encender «Ver con la cámara», o la primera vez que se pide |
+| Acceso a notificaciones (servicio `MensajesNexa`) | Leer los mensajes de WhatsApp y WhatsApp Business, y responderlos | Se enciende a mano en Ajustes → Acceso a notificaciones; Nexa solo mira las de WhatsApp |
 | Accesibilidad (servicio `ManosNexa`) | Leer la pantalla y tocar, escribir y deslizar en otras apps | Se enciende a mano en Ajustes → Accesibilidad |
 
 Sin micrófono, sin avisos y sin accesibilidad la app funciona igual como chat.
@@ -286,6 +310,11 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 - `…/Capacidades.java` — la lista única de lo que sabe hacer; `…/Plan.java` — valida el plan del servidor; `…/Cuidado.java` — el
   freno a lo que nadie pidió. Pruebas sin Android: `pruebas/CapacidadesPrueba.java`, `PlanPrueba.java`, `CuidadoPrueba.java` y
   `HablaPrueba.java` (frases de habla real en `habla.txt` y `habla-nuevas.txt`).
+- `…/EmergenciaNexa.java` — contactos de emergencia, llamadas y SMS. `…/MensajesNexa.java` — lee las notificaciones de WhatsApp;
+  `…/Mensajes.java` (Java puro) decide cómo se dicen. `…/CamaraNexa.java` — la pantalla que toma la foto; `…/Lector.java` — lee letras
+  dentro del teléfono; `…/Billetes.java` (Java puro) — de cuánto es un billete. Pruebas sin Android: `MensajesPrueba.java` y `BilletesPrueba.java`.
+- `pruebas/emulador/` — la prueba en un Android de prueba (`.github/workflows/nexa-android-emulador.yml`): tramo 04 (las 61 de la 0.4)
+  y tramo 05 (lo nuevo). `Imagenes.java` dibuja las «fotos» de la cámara: letras sobre un fondo liso, no fotos de billetes.
 - `pruebas/interfaz.cjs` — prueba de la interfaz en un navegador con tamaño de celular (API, voz, avisos y manos simulados).
 - `pruebas/servidor-prueba.cjs` — servidor simulado (avisos y un cerebro de guion) para probar en el emulador.
 - `.github/workflows/apk-nexa.yml` — corre la prueba y compila el APK (artefacto «Nexa-apk»).

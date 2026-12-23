@@ -64,6 +64,9 @@ final class Ajustes {
     // Emergencia: los contactos (lista ordenada en JSON, el primero es el principal) y el disparador de tres toques al volumen
     static String emergencia(Context c) { return p(c).getString("emergencia", "[]"); }
     static void emergencia(Context c, String json) { p(c).edit().putString("emergencia", json == null ? "[]" : json).apply(); }
+    /** Ya se dijo una vez que Nexa lee el valor del billete y no revisa si es auténtico. */
+    static boolean billeteAvisado(Context c) { return p(c).getBoolean("billete_avisado", false); }
+    static void billeteAvisado(Context c, boolean si) { p(c).edit().putBoolean("billete_avisado", si).apply(); }
     static boolean emergenciaBoton(Context c) { return p(c).getBoolean("emergencia_boton", true); }
     static void emergenciaBoton(Context c, boolean si) { p(c).edit().putBoolean("emergencia_boton", si).apply(); }
 

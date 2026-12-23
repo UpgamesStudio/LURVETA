@@ -15,7 +15,7 @@ import org.json.JSONObject;
 // Lo que la interfaz puede pedirle al teléfono además de la voz: avisos de Lurveta y las «manos» (ManosNexa).
 // Se expone como window.NexaTelefono. Los avisos vuelven por window.__nexaNativo(evento, datos).
 public class TelefonoNexa implements ManosNexa.Oyente {
-    static final int PERMISO_CONTACTOS = 4713, PERMISO_ESCUCHA = 4714, PERMISO_EMERGENCIA = 4715, PERMISO_UBICACION_SIEMPRE = 4716, ELEGIR_CONTACTO = 4720;
+    static final int PERMISO_CONTACTOS = 4713, PERMISO_ESCUCHA = 4714, PERMISO_EMERGENCIA = 4715, PERMISO_UBICACION_SIEMPRE = 4716, PERMISO_CAMARA = 4717, ELEGIR_CONTACTO = 4720;
     static final String[] PERMISOS_LLAMADAS = { Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.ANSWER_PHONE_CALLS };
 
     private boolean todosLosDeLlamadas() {
@@ -87,6 +87,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("sonidos", Ajustes.sonidos(actividad))
                 .put("interrumpir", Ajustes.interrumpir(actividad))
                 .put("mensajes", MensajesNexa.permitido(actividad))
+                .put("camara", permitido(Manifest.permission.CAMERA))
                 .toString();
         } catch (Exception e) {
             return "{}";
@@ -169,6 +170,13 @@ public class TelefonoNexa implements ManosNexa.Oyente {
             try { actividad.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
             catch (Exception e) { ajustesApp(); }
         });
+    }
+
+    /** Pide el permiso de la cámara: para decir de cuánto es un billete, leer un papel o contar qué hay al frente. */
+    @JavascriptInterface
+    public void pedirCamara() {
+        if (permitido(Manifest.permission.CAMERA)) { permiso(PERMISO_CAMARA, true); return; }
+        actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.CAMERA }, PERMISO_CAMARA));
     }
 
     // ── Emergencia ──────────────────────────────────────────────────────────────
@@ -259,7 +267,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
             concedido = permitido(Manifest.permission.READ_CONTACTS);     // los de teléfono pueden faltar: entonces deja el número en el marcador y no anuncia llamadas
             if (ManosNexa.viva != null) ManosNexa.viva.revisarLlamadas();
         }
-        try { avisar("telefono-permiso", new JSONObject().put("cual", cual == PERMISO_ESCUCHA ? "escucha" : "contactos").put("ok", concedido)); } catch (Exception ignorada) { /* claves fijas */ }
+        try { avisar("telefono-permiso", new JSONObject().put("cual", cual == PERMISO_ESCUCHA ? "escucha" : cual == PERMISO_CAMARA ? "camara" : "contactos").put("ok", concedido)); } catch (Exception ignorada) { /* claves fijas */ }
     }
 
     @JavascriptInterface

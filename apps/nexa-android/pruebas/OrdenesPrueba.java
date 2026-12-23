@@ -226,6 +226,28 @@ public class OrdenesPrueba {
         es("traduce esto al inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"inglés\"}]");
         es("qué dice aquí en inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"ingles\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"botones\"}]", "qué puedo tocar aquí", "qué puedo hacer aquí", "qué botones hay", "qué opciones tengo aquí");
+        // La cámara (0.5): de cuánto es un billete, leer un papel y qué hay al frente. Lo de la pantalla sigue siendo de la pantalla.
+        varias("[{\"tipo\":\"camara\",\"modo\":\"billete\"}]", "¿de cuánto es este billete?", "nexa, de cuánto es este billete", "cuánto vale este billete", "qué billete es este", "qué billete tengo",
+            "dime de cuánto es el billete", "este billete de cuánto es", "mira este billete", "revisa el billete que me dieron", "qué denominación tiene este billete", "de qué valor es este billete", "qué billete me dieron");
+        // Nunca promete decir si es auténtico: lo dice de una vez, sin abrir la cámara
+        String noSabe = "[{\"tipo\":\"decir\",\"texto\":\"No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».\"}]";
+        varias(noSabe, "¿este billete es falso?", "es verdadero este billete", "nexa, este billete es de verdad", "dime si este billete es falso", "este billete será original");
+        varias("[{\"tipo\":\"camara\",\"modo\":\"leer\"}]", "léeme este papel", "lee esta carta", "lee lo que dice esta caja", "qué dice este papel", "qué dice esta etiqueta", "lee con la cámara",
+            "léeme lo que tengo al frente", "lee este recibo que me dieron", "léeme el recibo", "qué dice la caja", "lee esto que tengo en la mano", "léeme la fórmula", "lee el sobre");
+        varias("[{\"tipo\":\"camara\",\"modo\":\"frente\"}]", "¿qué tengo al frente?", "qué tengo en frente", "qué hay al frente", "qué tengo en la mano", "dime qué hay delante de mí", "qué ves con la cámara",
+            "mira con la cámara", "usa la cámara", "abre la cámara y dime qué ves", "toma una foto y dime qué es", "describe lo que tengo al frente");
+        es("de qué color es esta camisa", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"¿De qué color es esta camisa?\"}]");
+        es("de qué color es mi camisa", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"¿De qué color es mi camisa?\"}]");
+        es("de qué color es este pantalón", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"¿De qué color es esto que te muestro: pantalón?\"}]");
+        es("de qué color es el cielo", null);                      // una pregunta de saber, no de mirar
+        es("abre la cámara", "[{\"tipo\":\"abrir_app\",\"app\":\"cámara\"}]");   // la app de cámara del teléfono, como siempre
+        // Lo que ya era de la pantalla o de los mensajes no se va a la cámara
+        es("qué estoy viendo", "[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]");
+        es("qué tengo aquí", "[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]");
+        es("lee esto", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("lee la pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("qué dice el letrero", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"qué dice el letrero\"}]");
+        es("lee el último mensaje", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]");
         // Desde la 0.5, «¿quién me escribió?» cuenta los mensajes que llegaron (antes preguntaba por la pantalla)
         varias("[{\"tipo\":\"mensajes\",\"modo\":\"resumen\"}]", "¿quién me escribió?", "quien me escribio", "nexa, ¿quién me escribió?", "tengo mensajes nuevos", "hay mensajes sin leer",
             "cuántos mensajes tengo", "me han escrito", "revisa mis mensajes", "dime si tengo mensajes", "alguien me escribió");

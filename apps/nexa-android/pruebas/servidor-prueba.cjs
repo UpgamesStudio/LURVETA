@@ -105,6 +105,11 @@ http.createServer((req, res) => {
       if (process.env.GUARDAR_FOTO) { try { require('fs').writeFileSync(process.env.GUARDAR_FOTO, bytes); } catch (_) {} }
       if (FOTO === 'grande') { FOTO = 'si'; console.log('   → 413 (pide una más pequeña)'); return json(413, { ok: false, code: 'IMAGEN_GRANDE', error: 'La imagen pesa demasiado.' }); }
       if (FOTO === 'rapido') { FOTO = 'si'; console.log('   → 429'); return json(429, { ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido con las capturas. Espera un momento y vuelve a pedírmelo.' }); }
+      // La cámara de Nexa (0.5) manda la foto con origen «camara» y su pregunta: aquí se contesta como si se hubiera mirado
+      if (d.origen === 'camara') {
+        const t = /billete/.test(d.pregunta || '') ? 'Es un billete de 50 mil pesos' : /Lee tal cual/.test(d.pregunta || '') ? 'No veo texto en la hoja.' : /color/.test(d.pregunta || '') ? 'Es azul oscuro.' : 'Tienes al frente una mesa con una taza azul y un cuaderno cerrado.';
+        return json(200, { ok: true, modo: 'preguntar', texto: t, cuota: {} });
+      }
       const texto = d.modo === 'traducir' ? 'In ' + (d.idioma || 'español') + ': the picture shows the phone settings.'
         : d.modo === 'preguntar' ? 'Mirando la imagen: ' + (d.pregunta || '') + ' No hay mensajes a la vista.'
         : 'Veo los ajustes del teléfono, con íconos de colores.\n\nArriba hay un buscador y debajo una lista de secciones.';

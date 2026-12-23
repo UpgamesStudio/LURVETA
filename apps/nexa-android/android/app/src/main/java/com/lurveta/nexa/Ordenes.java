@@ -52,6 +52,11 @@ final class Ordenes {
         return Normalizer.normalize(Normalizer.normalize(t == null ? "" : t, Normalizer.Form.NFC), Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase();
     }
 
+    private static final String DET = "(?:(?:este|ese|el|mi|un|aquel) )?";
+    private static final String FALSO = "falso|falsa|verdadero|autentico|original|bueno|real|legal|de verdad|legitimo|chimbo";
+    // Cosas con letras que se leen con la cámara (no «mensaje», «aviso» ni «letrero»: esos suelen estar en la pantalla)
+    private static final String PAPEL = "papel|papelito|hoja|carta|recibo|factura|documento|empaque|caja|cajita|etiqueta|frasco|medicamento|medicina|remedio|sobre|libro|pagina|menu|carta del restaurante|tarjeta|volante|formula|receta|tiquete|boleta|periodico|revista|cartel|envase|lata|botella";
+
     private static String limpio(String t) {
         return t.trim().replaceAll("^[\"'«“]+|[\"'»”.]+$", "").trim();
     }
@@ -416,6 +421,8 @@ final class Ordenes {
         original = original.replaceAll("(?i)^(?:(?:oye|hey|ok|hola)[ ,]+)?nexa[ ,:]+", "").replaceAll("(?i)[ ,]+por favor$", "").replaceAll("(?i)^por favor[ ,]+", "").trim();
         original = hablado(original);
         String todo = llano(original);
+        // ¿La frase señala algo que la persona tiene a la mano? («este», «esta», «mi»: se pierde más adelante, al quitar muletillas)
+        final boolean senala = llano(texto == null ? "" : texto).matches(".*\\b(?:este|esta|ese|esa|estos|estas|esos|esas|mi|mis)\\b.*");
         if (todo.length() != original.length() || todo.isEmpty()) return null;
         // Publicar un archivo del teléfono en Lurveta: la frase va entera (Nexa la lee en el servidor para armar la ficha)
         if (todo.matches("^(?:publica|publicar|publicame|publicalo)\\b.*") || todo.matches("^(?:sube|subir|subeme)\\b.*\\blurveta\\b.*"))
@@ -453,6 +460,26 @@ final class Ordenes {
             else if ((x = m("(?:quita|quitame|elimina|borra|saca)(?: a)?(?: mi)? (.+?) de(?: mis| los)? contactos? de (?:emergencia|emergencias)", l)) != null) p = paso("emergencia_contacto", "accion", "quitar", "contacto", orig(o, x, 1));
             else if (m("(?:llama|llamale|llame|marca|marcale|marque)(?: a| al)?(?: la| el| los| una)? (?:emergencias|linea de emergencias?|numero de emergencias?|policia|ambulancia|bomberos|123|911|112)", l) != null) p = paso("emergencia", "modo", "linea");
             else if (m("(?:dime |muestrame |lee |leeme )?(?:cuales|quienes) son mis contactos de (?:emergencia|emergencias)|(?:dime |muestrame |lee |leeme )?mis contactos de (?:emergencia|emergencias)|a quien(?:es)? (?:llamas|llamarias|le avisas|avisas) en (?:una |caso de )?emergencia|(?:tengo|cuantos) contactos de emergencia(?: tengo)?", l) != null) p = paso("emergencia_contacto", "accion", "lista");
+            // La cámara: de cuánto es un billete, leer un papel y qué hay al frente (no es la pantalla: es lo que está fuera del teléfono).
+            // Ojo: a estas reglas la frase llega sin las muletillas, y «este» a mitad de frase es una de ellas («lee este papel» llega «lee papel»).
+            else if (m("(?:" + DET + "billete (?:es|sera|esta|si es|si sera) (?:" + FALSO + ")|(?:es|sera|esta) (?:" + FALSO + ") " + DET + "billete|(?:mira|revisa|dime|sabes|puedes saber|puedes decirme) si " + DET + "billete (?:es|esta) (?:" + FALSO + "))", l) != null)
+                p = paso("decir", "texto", "No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».");
+            else if (m("(?:dime |a ver |oye )?(?:de )?(?:cuanto|cuanta plata|que valor|que denominacion) (?:es|vale|tiene|son) " + DET + "billete(?: que (?:tengo|me dieron)(?: aqui| en la mano)?)?"
+                + "|(?:dime |a ver |oye )?(?:de )?que billete (?:es(?: este| ese)?|tengo(?: aqui| en la mano)?|me dieron|me dio)"
+                + "|" + DET + "billete (?:de cuanto|cuanto|de que valor|de que denominacion) (?:es|vale)"
+                + "|(?:(?:mira|revisa|lee|leeme|identifica|reconoce|dime|mirame|revisame) )?" + DET + "billete(?: que (?:tengo|me dieron)(?: aqui| en la mano)?)?", l) != null) p = paso("camara", "modo", "billete");
+            else if (m("(?:lee|leeme|leer|leame)(?: lo que dice(?: en)?)? (?:(?:este|esta|ese|esa|el|la|un|una|mi) )?(?:" + PAPEL + ")(?: que (?:tengo|me dieron|me llego)(?: aqui| en la mano)?)?"
+                + "|(?:dime )?que dice(?: en)? (?:(?:este|esta|ese|esa|el|la|mi) )?(?:" + PAPEL + ")(?: que (?:tengo|me dieron|me llego)(?: aqui| en la mano)?)?"
+                + "|(?:lee|leeme|leer|leame)(?: (?:esto|eso|algo|un texto|lo que (?:hay|dice|tengo)))? (?:con|por|usando) la camara"
+                + "|(?:lee|leeme|leer|leame) (?:lo|esto) que (?:tengo|hay) (?:al frente|en frente|enfrente|en la mano|en mis manos|delante)", l) != null) p = paso("camara", "modo", "leer");
+            else if (senala && (x = m("(?:dime |a ver |oye )?de que color (?:es|son) ((?:(?:esta|este|esa|ese|estas|estos|esas|esos|mi|mis) )?(?!pantalla|boton|fondo|letra|icono|app|aplicacion|mensaje|texto|tema).+)", l)) != null)
+                p = paso("camara", "modo", "frente", "pregunta", "¿De qué color es " + (x.group(1).matches("(?:esta|este|esa|ese|estas|estos|esas|esos|mi|mis) .+") ? "" : "esto que te muestro: ") + orig(o, x, 1) + "?");
+            else if (m("(?:dime |cuentame |a ver |oye |describe |describeme )?(?:que|lo que) (?:es lo que )?(?:tengo|hay|esta|ves|se ve|veo) (?:al frente|en frente|enfrente|delante|frente a mi|delante de mi|en la mano|en mis manos)(?: mio| de mi)?"
+                + "|(?:dime |a ver |oye )?que (?:es|sera) (?:esto|eso) que tengo (?:aqui|en la mano|en mis manos|al frente)"
+                + "|(?:dime |a ver |oye )?que (?:ves|se ve|hay) (?:con|por|en) la camara"
+                + "|(?:(?:mira|ve|vea) )?(?:con|por) la camara|(?:usa|utiliza) la camara"
+                + "|(?:mira|usa|abre|prende)(?: (?:con|por))? la camara y (?:dime|cuentame|describe|describeme) (?:que|lo que) (?:ves|hay|tengo(?: al frente)?|se ve)"
+                + "|(?:toma|tomale|saca|sacale)(?: una)? foto(?: a (?:esto|eso))? y (?:dime|cuentame|describe|describeme) (?:que|lo que) (?:es|ves|hay|se ve)", l) != null) p = paso("camara", "modo", "frente");
             // Mensajes de WhatsApp y WhatsApp Business, leídos desde sus notificaciones: «¿quién me escribió?», «léeme los
             // mensajes», «léeme lo de mamá», «el siguiente mensaje», «reproduce el audio», «respóndele que ya voy»
             else if ((x = m("(?:(?:dime |mira |revisa )?(?:quien|quienes) me (?:ha |han )?(?:escribio|escrito|escribieron|hablo|hablaron|mando mensajes?|mandaron mensajes?)"
@@ -523,8 +550,8 @@ final class Ordenes {
             else if (m("que (?:puedo|se puede|podria) (?:tocar|hacer|oprimir|presionar|pulsar)(?: aqui| ahi| en (?:esta|la|mi) pantalla)?|que (?:botones|opciones) (?:hay|tengo|aparecen|salen)(?: aqui| ahi| en (?:esta|la|mi) pantalla)?", l) != null) p = paso("pantalla", "modo", "botones");
             else if (m("quien (?:me )?(?:escribio|esta escribiendo|mando (?:esto|eso|el mensaje|ese mensaje)|me llamo)|de quien es (?:este|ese|el|esta|esa|la) (?:mensaje|chat|correo|numero|llamada|notificacion)"
                 + "|que (?:es|significa|quiere decir) (?:esto|eso) (?:de|del|que) .+|que (?:me )?(?:dice|quiere decir|significa|es) (?:el|la|este|esta|ese|esa) (?:mensaje|notificacion|aviso|letrero|boton|correo|texto|titulo|error|ventana)(?: .*)?", l) != null) p = paso("pantalla", "modo", "pregunta", "pregunta", limpio(o));
-            else if (m("(?:dime |cuentame |a ver |oye )?que (?:es lo que )?(?:estoy viendo|veo|estoy mirando|tengo)(?: aqui| ahi| ahora| abierto| al frente| en frente| en (?:la|mi|esta) pantalla| en (?:el|mi|este) (?:celular|cel|telefono))?|que hay (?:aqui|ahi)|que es (?:esto|eso)|que (?:me )?(?:salio|aparecio|abrio|paso)(?: aqui| ahi)?"
-                + "|en que (?:estoy|ando|app estoy|aplicacion estoy|parte estoy)|donde (?:estoy|ando|quede|estoy metido)|que tengo (?:aqui|abierto|al frente|en frente)", l) != null) p = paso("pantalla", "modo", "describir");
+            else if (m("(?:dime |cuentame |a ver |oye )?que (?:es lo que )?(?:estoy viendo|veo|estoy mirando|tengo)(?: aqui| ahi| ahora| abierto| en (?:la|mi|esta) pantalla| en (?:el|mi|este) (?:celular|cel|telefono))?|que hay (?:aqui|ahi)|que es (?:esto|eso)|que (?:me )?(?:salio|aparecio|abrio|paso)(?: aqui| ahi)?"
+                + "|en que (?:estoy|ando|app estoy|aplicacion estoy|parte estoy)|donde (?:estoy|ando|quede|estoy metido)|que tengo (?:aqui|abierto)", l) != null) p = paso("pantalla", "modo", "describir");
             // La pantalla, para usar el teléfono solo de oído: describirla, leerla o traducirla
             else if ((x = m("(?:traduce|traduceme|traducir)(?: (?:lo que (?:dice|hay|sale|aparece)(?: en)?|el texto de|todo lo de))?(?: (?:mi|la|esta))? pantalla(?: (?:al|a|en) (.+))?", l)) != null) p = paso("pantalla", "modo", "traducir", "idioma", x.group(1) == null ? null : orig(o, x, 1));
             else if (m("(?:lee|leeme|leer)(?: (?:lo que (?:dice|hay|sale|aparece)(?: ahi| aqui)?(?: en)?|el texto de|todo lo de))?(?: (?:mi|la|esta))? pantalla|que dice(?: en)?(?: (?:mi|la|esta))? pantalla", l) != null) p = paso("pantalla", "modo", "leer");

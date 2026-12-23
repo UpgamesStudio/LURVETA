@@ -31,6 +31,18 @@
         </activity>
 
         <!-- Revisión periódica de avisos de Lurveta (AvisosNexa). Solo el sistema puede arrancarla. -->
+        <!-- La cámara de Nexa: una pantalla que toma la foto y se cierra. Tarea aparte, para volver a lo que la persona tenía abierto. -->
+        <activity
+            android:name=".CamaraNexa"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity="com.lurveta.nexa.camara"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:turnScreenOn="true" />
+
         <service
             android:name=".AvisosJob"
             android:permission="android.permission.BIND_JOB_SERVICE"
@@ -132,4 +144,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Cámara: de cuánto es un billete, leer un papel y qué hay al frente. Las fotos no se guardan. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 </manifest>

@@ -22,6 +22,9 @@ public class CapacidadesPrueba {
         ok("con el acceso a notificaciones ofrece leer los mensajes", sin.contains("leerte los mensajes de WhatsApp"));
         String sinAvisos = Capacidades.dicho(Arrays.asList("notificaciones"));
         ok("sin el acceso a notificaciones no ofrece leer mensajes y dice qué falta", !sinAvisos.contains("leerte los mensajes") && sinAvisos.contains("el acceso a las notificaciones"));
+        ok("ofrece la cámara", todo.contains("leer billetes y papeles"));
+        String sinCamara = Capacidades.dicho(Arrays.asList("camara"));
+        ok("sin el permiso de la cámara no la ofrece y dice qué falta", !sinCamara.contains("leer billetes") && sinCamara.contains("el permiso de la cámara"));
         ok("sin Contactos dice qué permiso falta", sin.contains("Contactos") && sin.contains("Teléfono") && sin.contains("archivos"));
         ok("sin archivos no ofrece publicar", !sin.contains("publicar archivos"));
         String lista = Capacidades.lista(Collections.<String>emptySet());

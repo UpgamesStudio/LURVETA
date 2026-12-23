@@ -560,7 +560,7 @@ public class ManosNexa extends AccessibilityService {
                 if (linea && l.matches(EmergenciaNexa.SI_MARCA)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
                 if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {
                     if (publica) publicacion = null;
-                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : linea ? "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda" : "Listo, no envío nada")).toString());
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : linea ? "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda" : "mirar".equals(e.optString("falta")) ? "Listo, lo dejo así. No envié la foto" : "Listo, no envío nada")).toString());
                 }
                 if (linea) throw new IllegalStateException("pedido nuevo");      // ni sí ni no: lo que dijo se toma como un pedido nuevo
                 if ("confirmar".equals(e.optString("tipo"))) {
@@ -1067,6 +1067,7 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, true, emergencia.preguntaDeLinea("No tienes contactos de emergencia guardados."));
             }
             case "emergencia_contacto": return contactoDeEmergencia(a.optString("accion"), a.optString("contacto"));
+            case "camara": return camara(a.optString("modo", "frente"), a.optString("pregunta"));
             case "mensajes": return mensajes(a.optString("modo", "leer"), a.optString("de"), a.optString("app"), a.optString("clave"));
             case "responder": return responder(a.optString("de", a.optString("contacto")), texto, a.optBoolean("confirmado"));
             case "chat": return chat(a.optString("contacto"), a.optString("app"));
@@ -1092,7 +1093,7 @@ public class ManosNexa extends AccessibilityService {
     static volatile boolean pruebaSecreto;          // solo la versión de prueba: el PIN llega por adb en vez de por el micrófono
     private volatile PanelNexa.Oido secreto;
     // Lo que se puede hacer sin desbloquear: nada que muestre mensajes, contactos ni apps
-    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder";
+    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -1222,6 +1223,7 @@ public class ManosNexa extends AccessibilityService {
         if (!veArchivos()) f.add("archivos");
         if (Ajustes.token(this).isEmpty()) f.add("sesion");
         if (!MensajesNexa.permitido(this)) f.add("notificaciones");
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) f.add("camara");
         return f;
     }
 
@@ -2115,6 +2117,169 @@ public class ManosNexa extends AccessibilityService {
         } catch (Exception e) {
             return new Hecho("brillo", false, "No pude cambiar el brillo");
         }
+    }
+
+    // ── La cámara: de cuánto es un billete, leer un papel y qué hay al frente ────
+    /**
+     * Abre la cámara de Nexa (CamaraNexa), que sirve también con el teléfono bloqueado. El billete y el papel se leen dentro
+     * del teléfono (Lector): la foto no sale de aquí y no gasta mensajes. «Qué hay al frente» sí va a Nexa en el servidor,
+     * porque describir una imagen no se puede hacer aquí. Ninguna foto se guarda, y lo leído no se escribe en el registro.
+     */
+    private Hecho camara(String modo, String pregunta) {
+        final String tipo = "camara";
+        if (CamaraNexa.pruebaFotos == null && !getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return new Hecho(tipo, false, "Este teléfono no tiene una cámara que pueda usar");
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED && !pantallaLista())
+            return new Hecho(tipo, false, "Para ver con la cámara necesito su permiso, y Android solo lo pide con el teléfono desbloqueado. Desbloquéalo y pídemelo otra vez");
+        if ("billete".equals(modo)) return billete();
+        if ("leer".equals(modo)) return papel();
+        return alFrente(pregunta, "billete_servidor".equals(modo));
+    }
+
+    // La guía antes de abrir la cámara («pon el billete…»). Sobre el bloqueo el panel no conversa, pero sí anuncia.
+    private void guiar(String texto) {
+        if (pantallaLista()) { decirYEsperar(texto, 0); return; }
+        PanelNexa p = panel;
+        if (p == null) return;
+        p.anunciar(texto);
+        dormir(Math.min(7000, 800 + texto.length() * 75L));
+    }
+
+    private static void soltar(CamaraNexa.Resultado r) {
+        for (android.graphics.Bitmap b : r.fotos) try { b.recycle(); } catch (Exception ignorada) { /* ya suelta */ }
+        r.fotos.clear();
+    }
+
+    // Dos fotos seguidas del mismo billete; solo dice el valor si las dos lecturas coinciden. Hasta tres intentos, con guía.
+    private Hecho billete() {
+        final String tipo = "camara";
+        boolean primera = !Ajustes.billeteAvisado(this);
+        String guia = "Pon el billete frente a la cámara, a un palmo, y déjalo quieto.";
+        for (int intento = 1; intento <= 3 && !parar; intento++) {
+            guiar(guia);
+            if (parar) break;
+            CamaraNexa.Resultado r = CamaraNexa.tomar(this, "Billete: a un palmo de la cámara y quieto", 2, 7000);
+            if (r.error != null) { soltar(r); return new Hecho(tipo, false, r.error); }
+            String t1 = Lector.leer(r.fotos.get(0)), t2 = r.fotos.size() > 1 ? Lector.leer(r.fotos.get(1)) : null;
+            boolean oscuro = r.oscuro;
+            soltar(r);
+            if (t1 == null && t2 == null) return new Hecho(tipo, false, "El lector de letras de este teléfono no respondió. Inténtalo otra vez en un momento");
+            Log.i(TAG, "billete: intento " + intento + ", lecturas " + Billetes.valor(t1) + " y " + Billetes.valor(t2));
+            String dicho = Billetes.respuesta(t1, t2, primera);
+            if (dicho != null) {
+                if (primera) Ajustes.billeteAvisado(this, true);
+                return new Hecho(tipo, true, dicho);
+            }
+            String mas = t1 == null ? t2 : t2 == null || t1.length() >= t2.length() ? t1 : t2;
+            int v1 = Billetes.valor(t1), v2 = Billetes.valor(t2);
+            guia = v1 > 0 && v2 > 0 ? "Leí dos valores distintos. Deja un solo billete frente a la cámara, quieto."
+                : v1 > 0 || v2 > 0 ? "Casi lo tengo. Déjalo quieto un momento más."
+                : Billetes.guia(mas, oscuro && intento == 1, intento);
+        }
+        if (parar) return new Hecho(tipo, false, "Listo, lo dejé ahí");
+        // No se pudo leer aquí: Nexa puede mirarlo en el servidor, pero eso gasta un mensaje y manda la foto, así que se pregunta
+        if (!Ajustes.token(this).isEmpty()) {
+            try {
+                esperar("confirmar", "mirar", null, null, new JSONArray().put(new JSONObject().put("tipo", "camara").put("modo", "billete_servidor")).toString());
+                return new Hecho(tipo, true, "No logré leer el valor del billete. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.");
+            } catch (Exception ignorada) { /* claves fijas */ }
+        }
+        return new Hecho(tipo, false, "No logré leer el valor del billete. Prueba con más luz, sobre una mesa, y pídemelo otra vez");
+    }
+
+    // Lo leído por el lector, listo para decirlo: las líneas de un mismo párrafo seguidas, y un punto entre renglones sueltos
+    static String paraDecir(String leido) {
+        StringBuilder b = new StringBuilder();
+        for (String linea : leido.split("\\n")) {
+            String x = linea.replaceAll("\\s+", " ").trim();
+            if (x.isEmpty()) continue;
+            if (b.length() > 0) b.append(b.toString().matches("(?s).*[.,;:!?…-]$") ? " " : ". ");
+            b.append(x);
+        }
+        return b.toString();
+    }
+
+    private Hecho papel() {
+        final String tipo = "camara";
+        String guia = "Pon el papel frente a la cámara, a dos palmos, y déjalo quieto.";
+        String mejor = "";
+        for (int intento = 1; intento <= 2 && !parar; intento++) {
+            guiar(guia);
+            if (parar) break;
+            CamaraNexa.Resultado r = CamaraNexa.tomar(this, "Papel: a dos palmos de la cámara y quieto", 1, 7000);
+            if (r.error != null) { soltar(r); return new Hecho(tipo, false, r.error); }
+            String t = Lector.leer(r.fotos.get(0));
+            boolean oscuro = r.oscuro;
+            soltar(r);
+            if (t == null) return new Hecho(tipo, false, "El lector de letras de este teléfono no respondió. Inténtalo otra vez en un momento");
+            if (t.length() > mejor.length()) mejor = t;
+            if (mejor.replaceAll("\\s+", "").length() >= 12) break;
+            guia = oscuro ? "Está oscuro y casi no veo letras. Busca más luz y déjalo quieto." : "No alcanzo a ver letras. Aléjalo un poco, que se vea la hoja completa, y déjalo quieto.";
+        }
+        if (parar) return new Hecho(tipo, false, "Listo, lo dejé ahí");
+        if (mejor.replaceAll("\\s+", "").length() < 12) {
+            if (!Ajustes.token(this).isEmpty()) {
+                try {
+                    esperar("confirmar", "mirar", null, null, new JSONArray().put(new JSONObject().put("tipo", "camara").put("modo", "frente").put("pregunta", "Lee tal cual el texto que se ve, sin añadir nada. Si no hay texto, dilo.")).toString());
+                    return new Hecho(tipo, true, "No encontré letras que pueda leer; la letra a mano no la leo aquí. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.");
+                } catch (Exception ignorada) { /* claves fijas */ }
+            }
+            return new Hecho(tipo, false, "No encontré letras que pueda leer. Prueba con más luz y con la hoja completa frente a la cámara");
+        }
+        String dicho = paraDecir(mejor);
+        return new Hecho(tipo, true, "Dice: " + recorta(dicho, 1800)).reservado();
+    }
+
+    private static String enBase64(android.graphics.Bitmap b, int lado, int calidad) {
+        float f = (float) lado / Math.max(b.getWidth(), b.getHeight());
+        android.graphics.Bitmap c = f < 1f ? android.graphics.Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * f), Math.round(b.getHeight() * f), true) : b;
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        c.compress(android.graphics.Bitmap.CompressFormat.JPEG, calidad, o);
+        Log.i(TAG, "foto de la cámara: " + c.getWidth() + "x" + c.getHeight() + ", " + o.size() / 1024 + " KB");
+        if (c != b) c.recycle();
+        return android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP);
+    }
+
+    // Una foto de lo que hay al frente, a Nexa en el servidor (POST /nexus/pantalla, que ya recibe imágenes). Gasta un mensaje.
+    private Hecho alFrente(String pregunta, boolean esBillete) {
+        final String tipo = "camara";
+        if (Ajustes.token(this).isEmpty()) return new Hecho(tipo, false, "Para decirte qué hay al frente necesito tu sesión de Lurveta: abre Nexa y entra. Sin sesión sí puedo leer un papel o un billete");
+        String p = pregunta == null ? "" : pregunta.trim();
+        guiar(esBillete ? "Pon el billete frente a la cámara y déjalo quieto." : "Apunta la cámara hacia lo que quieres que vea.");
+        if (parar) return new Hecho(tipo, false, "Listo, lo dejé ahí");
+        CamaraNexa.Resultado r = CamaraNexa.tomar(this, esBillete ? "Billete: frente a la cámara y quieto" : "Apunta hacia lo que quieres que vea", 1, 5000);
+        if (r.error != null) { soltar(r); return new Hecho(tipo, false, r.error); }
+        burbuja("Mirando…");
+        String pide = "Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. "
+            + (esBillete ? "¿De qué denominación es el billete colombiano que se ve? Responde solo el valor, o di que no se distingue. No digas si es auténtico."
+               : p.isEmpty() ? "Di en una frase qué hay al frente y luego, en dos frases, el detalle útil para alguien que no ve."
+               : p);
+        try {
+            int[][] medidas = { { 1280, 75 }, { 900, 60 } };
+            for (int k = 0; k < medidas.length && !parar; k++) {
+                JSONObject cuerpo = new JSONObject().put("imagen", "data:image/jpeg;base64," + enBase64(r.fotos.get(0), medidas[k][0], medidas[k][1]))
+                    .put("modo", "preguntar").put("pregunta", recorta(pide, 300)).put("origen", "camara");
+                Red.Respuesta x = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000);
+                if (x.status == 429 && "IA_EN_CURSO".equals(x.txt("code"))) { dormir(2500); x = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000); }
+                String code = x.txt("code");
+                Log.i(TAG, "cámara: foto enviada, respuesta " + x.status + (code.isEmpty() ? "" : " " + code));
+                if (x.status == 413 && k + 1 < medidas.length) continue;
+                if (x.status == 0) return new Hecho(tipo, false, "Sin conexión con Lurveta. Sin internet sí puedo leer un papel o un billete");
+                if (x.status == 401) return new Hecho(tipo, false, "Tu sesión terminó. Abre Nexa y entra otra vez");
+                if (x.status == 404 || x.status == 405 || x.status == 501) return new Hecho(tipo, false, "El servidor de Lurveta todavía no recibe fotos. Sí puedo leer un papel o un billete");
+                String t = x.txt("texto");
+                if (x.status >= 400 || !x.json.optBoolean("ok") || t.isEmpty()) {
+                    String e = x.txt("error").replaceAll("[.\\s]+$", "");
+                    return new Hecho(tipo, false, e.isEmpty() ? "No pude mirar la foto ahora" : e);
+                }
+                if (esBillete) t = "Según la imagen: " + t.trim() + (t.trim().matches("(?s).*[.!?…]$") ? "" : ".") + " No puedo saber si es auténtico.";
+                return new Hecho(tipo, true, p.isEmpty() && !esBillete ? primeroLoImportante(t) : t).reservado();
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "cámara: fallo al enviar la foto (" + e.getClass().getSimpleName() + ")");
+        } finally {
+            soltar(r);
+        }
+        return new Hecho(tipo, false, parar ? "Listo, lo dejé ahí" : "No pude mirar la foto ahora");
     }
 
     // ── Una foto de la pantalla, para describir también imágenes ────────────────
