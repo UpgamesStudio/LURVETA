@@ -15,6 +15,33 @@ import android.util.Log;
 //   … --es falso 1   (abre la app de mensajería de mentira)   … --es datos 1 (qué hay guardado, sin valores)
 //   … --es pedir 'busca arepas en google'   (como si se escribiera)   … --es voz 'nexa bloquea el celular'   (como si se oyera)   … --es panel 1
 public class PruebaOrden extends BroadcastReceiver {
+    // Un tono continuo por el canal de música durante unos segundos: para Nexa es «otra app que suena»
+    private static volatile boolean pararSonido;
+    private static void sonar(final int segundos) {
+        pararSonido = false;
+        new Thread(() -> {
+            android.media.AudioTrack pista = null;
+            try {
+                int hz = 22050, n = hz / 2;
+                short[] onda = new short[n];
+                for (int k = 0; k < n; k++) onda[k] = (short) (Math.sin(2 * Math.PI * 440 * k / hz) * 2000);
+                pista = new android.media.AudioTrack.Builder()
+                    .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                    .setAudioFormat(new android.media.AudioFormat.Builder().setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).setSampleRate(hz).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setTransferMode(android.media.AudioTrack.MODE_STREAM).setBufferSizeInBytes(n * 2).build();
+                pista.play();
+                Log.i("ManosNexa", "prueba: SUENA de verdad " + segundos + " s");
+                long fin = android.os.SystemClock.uptimeMillis() + segundos * 1000L;
+                while (android.os.SystemClock.uptimeMillis() < fin && !pararSonido) pista.write(onda, 0, n);
+            } catch (Exception e) {
+                Log.i("ManosNexa", "prueba: no pudo sonar: " + e);
+            } finally {
+                try { if (pista != null) { pista.stop(); pista.release(); } } catch (Exception ignorada) { /* ya estaba suelta */ }
+                Log.i("ManosNexa", "prueba: SUENA terminó");
+            }
+        }).start();
+    }
+
     @Override
     public void onReceive(Context c, Intent i) {
         try {
@@ -68,6 +95,15 @@ public class PruebaOrden extends BroadcastReceiver {
                 Log.i("ManosNexa", "prueba: vetada de mentira=" + Vetadas.deMentira + " delante=" + (m0 != null && m0.vetadaDelante()));
                 return;
             }
+            // El sonido: qué ve Nexa («suena otra app» frente a lo que diría Android a secas), y un sonido de verdad, como el de otra app
+            if (i.hasExtra("suena_mira")) {
+                android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                Log.i("ManosNexa", "prueba: suena otra app=" + Sonido.suenaOtraApp(app) + " música activa=" + (am != null && am.isMusicActive()) + " (" + i.getStringExtra("suena_mira") + ")");
+                return;
+            }
+            if (i.hasExtra("suena_de_verdad")) { sonar(Integer.parseInt(i.getStringExtra("suena_de_verdad"))); return; }
+            if (i.hasExtra("suena_para")) { pararSonido = true; return; }
+            if (i.hasExtra("abierta_ms")) { PanelNexa.pruebaAbiertaMs = Long.parseLong(i.getStringExtra("abierta_ms")); Log.i("ManosNexa", "prueba: conversación abierta por " + PanelNexa.pruebaAbiertaMs + " ms"); return; }
             if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
             if (i.hasExtra("rec_cuantos")) { Log.i("ManosNexa", "prueba: recordatorios guardados=" + RecordatoriosNexa.leer(app).size()); return; }
             if (i.hasExtra("sos_ventana")) { EmergenciaNexa.pruebaVentana = Integer.parseInt(i.getStringExtra("sos_ventana")); return; }

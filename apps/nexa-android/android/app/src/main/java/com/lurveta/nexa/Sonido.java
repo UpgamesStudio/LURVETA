@@ -1,0 +1,59 @@
+package com.lurveta.nexa;
+
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
+import android.media.ToneGenerator;
+import android.os.Build;
+import android.speech.tts.TextToSpeech;
+
+/**
+ * Los sonidos de Nexa y los de las demás apps, sin confundirlos.
+ *
+ * En la 0.5 Nexa preguntaba «¿suena música?» con AudioManager.isMusicActive(), que también dice «sí» por la voz y los
+ * tonos de la propia Nexa: en un teléfono real casi siempre cerraba la conversación en vez de quedarse oyendo. Aquí
+ * la voz de Nexa sale como asistente y sus tonos por el canal de accesibilidad, y «suena algo» mira solo lo que
+ * reproducen las apps como música, video o juego.
+ */
+final class Sonido {
+    private Sonido() {}
+
+    /** Solo para las pruebas (lo pone PruebaOrden): fuerza la respuesta de suenaOtraApp. null = mirar de verdad. */
+    static volatile Boolean dePrueba;
+
+    /** La voz de Nexa sale como asistente: sigue el volumen de multimedia, pero no cuenta como música de otra app. */
+    static void comoAsistente(TextToSpeech voz) {
+        if (voz == null || Build.VERSION.SDK_INT < 26) return;
+        try {
+            voz.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+        } catch (Exception ignorada) { /* un motor de voz que no acepta atributos: habla igual */ }
+    }
+
+    /** El generador de los tonos de escucha, fuera del canal de música (ahí contarían como «suena algo»). */
+    static ToneGenerator tonos() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            try { return new ToneGenerator(AudioManager.STREAM_ACCESSIBILITY, 45); } catch (Exception ignorada) { /* sin ese canal: el de avisos */ }
+        }
+        try { return new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 45); } catch (Exception e) { return null; }
+    }
+
+    /** ¿Otra app está reproduciendo música, un video o un juego ahora mismo? La voz y los tonos de Nexa no cuentan. */
+    static boolean suenaOtraApp(Context c) {
+        Boolean p = dePrueba;
+        if (p != null) return p;
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return false;
+            if (Build.VERSION.SDK_INT < 26) return am.isMusicActive();
+            for (AudioPlaybackConfiguration x : am.getActivePlaybackConfigurations()) {
+                AudioAttributes a = x.getAudioAttributes();
+                int u = a == null ? AudioAttributes.USAGE_UNKNOWN : a.getUsage();
+                if (u == AudioAttributes.USAGE_MEDIA || u == AudioAttributes.USAGE_GAME || u == AudioAttributes.USAGE_UNKNOWN) return true;
+            }
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}

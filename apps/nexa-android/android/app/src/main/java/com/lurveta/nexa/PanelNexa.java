@@ -73,7 +73,10 @@ final class PanelNexa {
     private long calloEn;               // cuándo terminó de decirlo
     private WindowManager.LayoutParams pBoton, pPanel;
     // Conversación abierta: después de una orden Nexa escucha un pedido más sin que haya que decir «nexa»
-    private static final long ABIERTA_MS = 8000;
+    private static final long ABIERTA_FIJA_MS = 8000;
+    /** Solo para las pruebas: otra espera de la conversación abierta (0 = la de siempre). */
+    static volatile long pruebaAbiertaMs;
+    private static long abiertaMs() { return pruebaAbiertaMs > 0 ? pruebaAbiertaMs : ABIERTA_FIJA_MS; }
     private static final String CIERRE = "(?:(?:no|ya|listo|ok|okay|bueno|vale|perfecto) )*(?:gracias|muchas gracias|mil gracias|eso es todo|eso era todo|nada mas|ya no mas|es todo|seria todo|chao|adios|hasta luego|ya|listo|ok|okay|vale|perfecto|no|nada)(?: (?:gracias|muchas gracias|eso es todo|nada mas|por ahora|nexa|chao))*";
     private boolean abierta;            // está oyendo ese pedido de más
     private long abiertaHasta;          // hasta cuándo espera que la persona empiece a hablar
@@ -234,7 +237,8 @@ final class PanelNexa {
 
     // ── Conversación abierta ────────────────────────────────────────────────────
     private android.media.AudioManager audio() { return (android.media.AudioManager) s.getSystemService(Context.AUDIO_SERVICE); }
-    private boolean suenaAlgo() { try { android.media.AudioManager am = audio(); return am != null && am.isMusicActive(); } catch (Exception e) { return false; } }
+    // ¿Suena música o un video de OTRA app? La voz y los tonos de Nexa no cuentan (ver Sonido)
+    private boolean suenaAlgo() { return Sonido.suenaOtraApp(s); }
     private boolean enLlamada() {
         try { android.media.AudioManager am = audio(); int m = am == null ? 0 : am.getMode(); return m == android.media.AudioManager.MODE_IN_CALL || m == android.media.AudioManager.MODE_IN_COMMUNICATION || m == android.media.AudioManager.MODE_RINGTONE; }
         catch (Exception e) { return false; }
@@ -246,46 +250,73 @@ final class PanelNexa {
         Log.i(TAG, abre ? "panel: tono de escucha" : "panel: tono de fin");
         ultimoTono = SystemClock.uptimeMillis();
         try {
-            if (tonos == null) tonos = new android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 45);
-            tonos.startTone(abre ? android.media.ToneGenerator.TONE_PROP_BEEP : android.media.ToneGenerator.TONE_PROP_ACK, abre ? 80 : 120);
+            if (tonos == null) tonos = Sonido.tonos();
+            if (tonos != null) tonos.startTone(abre ? android.media.ToneGenerator.TONE_PROP_BEEP : android.media.ToneGenerator.TONE_PROP_ACK, abre ? 80 : 120);
         } catch (Exception ignorada) { /* sin tonos en este teléfono */ }
     }
 
     /** Tras una orden, se queda oyendo un pedido más. Devuelve false si no conviene y el panel se cierra como siempre. */
     private boolean seguir() {
         String no = panel == null ? "sin panel" : escribiendo ? "está escribiendo" : !Ajustes.conversa(s) ? "apagada en los ajustes" : bloqueada() ? "pantalla bloqueada"
-            : enLlamada() ? "hay una llamada" : sonaba || suenaAlgo() ? "suena música o un video" : s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ? "sin micrófono" : null;
+            : enLlamada() ? "hay una llamada" : s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ? "sin micrófono" : null;
         if (no != null) { Log.i(TAG, "conversación: no queda abierta, " + no); return false; }
-        // El final de su propia voz puede contar un instante como «algo suena»: se mira dos veces antes de darlo por música
-        if (suenaAlgo()) {
+        // Si sonaba algo de otra app antes de que ella hablara, o suena ahora, se mira otra vez un instante después antes
+        // de darlo por música: así un sonido que justo se acaba no cierra la conversación
+        if (sonaba || suenaAlgo()) {
             ui.postDelayed(() -> {
                 if (panel == null || escribiendo) return;
-                if (suenaAlgo()) { Log.i(TAG, "conversación: no queda abierta, suena música o un video"); ui.postDelayed(autoCierre, 5000); } else abrirOido();
+                abrirOido(suenaAlgo());
             }, 700);
             return true;
         }
-        abrirOido();
+        abrirOido(false);
         return true;
     }
 
-    private void abrirOido() {
+    // Con música o un video sonando también se queda oyendo: baja un momento lo que suena y solo atiende órdenes
+    // cortas («páusalo», «el siguiente», «súbele»). Lo demás que se oiga puede ser el propio video y se deja pasar.
+    private boolean conSonido;
+    private android.media.AudioFocusRequest foco;
+    private final Runnable soltarFoco = () -> {
+        try { if (foco != null && Build.VERSION.SDK_INT >= 26) { audio().abandonAudioFocusRequest(foco); Log.i(TAG, "sonido: lo que sonaba vuelve a su volumen"); } } catch (Exception ignorada) { /* ya estaba suelto */ }
+        foco = null;
+        conSonido = false;
+    };
+
+    /** pausa: para oír un «sí» o un «no» se pide que lo que suena se detenga un momento; si no, solo que baje. */
+    private void bajarLoQueSuena(boolean pausa) {
+        if (Build.VERSION.SDK_INT < 26 || foco != null) return;
+        try {
+            foco = new android.media.AudioFocusRequest.Builder(pausa ? android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT : android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANT).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setOnAudioFocusChangeListener(cambio -> { }).build();
+            audio().requestAudioFocus(foco);
+            Log.i(TAG, pausa ? "sonido: pausa un momento lo que suena, para oír la respuesta" : "sonido: baja un momento lo que suena, para oír");
+        } catch (Exception e) { foco = null; }
+    }
+
+    private void abrirOido(boolean sonido) {
         abierta = true;
-        abiertaHasta = SystemClock.uptimeMillis() + ABIERTA_MS;
+        abiertaHasta = SystemClock.uptimeMillis() + abiertaMs();
         fallos = 0;
         otraVez = false;
-        Log.i(TAG, "conversación: abierta, escucho sin «nexa»");
+        ui.removeCallbacks(soltarFoco);
+        conSonido = sonido;
+        if (sonido) { bajarLoQueSuena(false); ui.postDelayed(soltarFoco, abiertaMs() + 1500); }
+        Log.i(TAG, sonido ? "conversación: abierta con sonido de fondo, solo órdenes cortas" : "conversación: abierta, escucho sin «nexa»");
         ui.removeCallbacks(finAbierta);
-        ui.postDelayed(finAbierta, ABIERTA_MS);
+        ui.postDelayed(finAbierta, abiertaMs());
         escuchar();
     }
 
     // Llegó otra cosa (una orden con «nexa», un toque, una pregunta): la espera abierta termina sin ruido
-    private void soltarOido() { ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); abierta = false; }
+    private void soltarOido() { ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); abierta = false; ui.removeCallbacks(soltarFoco); soltarFoco.run(); }
 
     // Pasó el tiempo sin que nadie hablara: deja de oír, lo marca con el tono y se cierra sin decir nada
     private final Runnable finAbierta = () -> {
         if (!abierta) return;
         abierta = false;
+        ui.removeCallbacks(soltarFoco); soltarFoco.run();
         Log.i(TAG, "conversación: cerrada por silencio");
         if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
         tono(false);
@@ -310,15 +341,24 @@ final class PanelNexa {
                 return;
             }
             if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
+            if (!abierta && foco != null) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); }       // llegó la respuesta a una pregunta: lo que sonaba puede seguir
             boolean era = abierta;
             if (era && t.isEmpty()) { if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run(); return; }
+            // Con sonido de fondo, lo que no sea una orden corta (ni traiga «nexa») puede ser el video: se deja pasar y sigue oyendo
+            final boolean sonido = era && conSonido;
+            if (sonido && EscuchaNexa.orden(t) == null && !Parecido.llano(t).matches(CIERRE) && !Ordenes.corta(t)) {
+                Log.i(TAG, "conversación: con sonido de fondo, lo oído no es una orden corta y se deja pasar");
+                if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
+                return;
+            }
             abierta = false;
             ui.removeCallbacks(finAbierta);
+            ui.removeCallbacks(soltarFoco); soltarFoco.run();
             if (t.isEmpty()) { noEscuche(false); return; }
             tono(false);
             if (era) {
                 String clave = EscuchaNexa.orden(t);
-                if (clave != null && !clave.isEmpty()) { t = clave; era = false; }             // dijo «nexa» de todos modos: vale como siempre
+                if (clave != null && !clave.isEmpty()) { t = clave; era = sonido; }            // dijo «nexa» de todos modos: vale como siempre, salvo con sonido de fondo (pudo decirlo el video)
                 else if (Parecido.llano(t).matches(CIERRE)) { Log.i(TAG, "conversación: cerrada por la persona"); avisar("Listo.", () -> ui.postDelayed(autoCierre, 600)); return; }
             }
             fallos = 0;
@@ -407,6 +447,7 @@ final class PanelNexa {
             voz = new TextToSpeech(s, st -> {
                 vozLista = st == TextToSpeech.SUCCESS;
                 if (!vozLista) return;
+                Sonido.comoAsistente(voz);
                 voz.setLanguage(new Locale("es", Locale.getDefault().getCountry()));
                 voz.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
@@ -1152,6 +1193,8 @@ final class PanelNexa {
             if (r.optBoolean("mudo")) { if (pruebaOido) Log.i(TAG, "panel: muestra sin decir"); ui.postDelayed(autoCierre, 5000); return; }
             // Si Nexa preguntó algo («¿a cuál?», «dime qué le escribo»), vuelve a escuchar sola al terminar de hablar
             final boolean pregunta = r.optBoolean("espera");
+            // Una pregunta con algo sonando en el teléfono: se pide que pare un momento, para que el «sí» sea de la persona y no del video
+            if (pregunta && suenaAlgo()) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); bajarLoQueSuena(true); ui.postDelayed(soltarFoco, 30000); }
             hablar(t, () -> { if ((pregunta || !resto.isEmpty()) && panel != null) escuchar(); else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000); });
         });
     }
@@ -1206,7 +1249,8 @@ final class PanelNexa {
         long ahora = SystemClock.uptimeMillis();
         boolean hablando = false;
         try { hablando = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ }
-        if (!hablando && ahora - calloEn > 1500 && ahora - ultimoTono > 1500) sonaba = suenaAlgo();
+        // Desde Android 8 se distingue lo de otras apps de lo de Nexa; antes, se evita mirar justo tras su voz o sus tonos
+        if (Build.VERSION.SDK_INT >= 26 ? !hablando : (!hablando && ahora - calloEn > 1500 && ahora - ultimoTono > 1500)) sonaba = suenaAlgo();
         EscuchaNexa.pausa(true);
         vigilando = false;
         // En las pruebas no hay altavoz: «hablar» dura lo que duraría la frase, para que los tiempos sean los de verdad

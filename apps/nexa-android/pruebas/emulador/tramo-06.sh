@@ -55,6 +55,58 @@ marca 'BANCO Y LO DEMAS' 'paso:|fin ok|candado:' 20
 gancho "--es vetada_prueba ''" 1
 $ADB logcat -c || true
 
+echo "=== 0.6 SEGUIR OYENDO: los tonos y la voz de Nexa no cuentan como música ==="
+$ADB shell input keyevent 3; sleep 2
+$ADB logcat -c || true
+# Con los tonos encendidos, como vienen: tres órdenes rápidas con un solo «nexa»
+decir 'nexa prende la linterna' 1
+espera_n 'conversación: abierta' 1 25
+gancho "--es suena_mira tras-el-tono" 1
+gancho "--es oido 'apaga la linterna'" 1
+espera_n 'conversación: abierta' 2 25
+gancho "--es oido 'que hora es'" 1
+espera_n 'conversación: abierta' 3 25
+gancho "--es oido 'gracias'" 1
+espera_n 'conversación: cerrada por la persona' 1 15
+sleep 3
+marca 'TONOS Y SEGUIR' 'paso:|fin ok|conversación:|panel: tono|prueba: suena' 40
+
+# Con un sonido de verdad, como el de otra app: también se queda oyendo, pero solo atiende órdenes cortas
+gancho "--es abierta_ms 25000" 1
+gancho "--es suena_de_verdad 240" 3
+gancho "--es suena_mira con-sonido" 1
+decir 'nexa prende la linterna' 1
+espera_n 'conversación: abierta con sonido' 1 25
+# lo que dice el video no es una orden: se deja pasar sin hacer nada
+gancho "--es oido 'en este video les voy a mostrar como abrir whatsapp'" 2
+# una orden corta sí
+gancho "--es oido 'subele'" 1
+espera_n 'fin ok' 2 20
+espera_n 'conversación: abierta con sonido' 2 25
+# aunque el video diga «nexa», lo que envía pide un sí
+gancho "--es oido 'nexa dile a mamita que ya voy'" 1
+espera_n 'fin ok' 3 25
+sleep 2
+gancho "--es oido 'no'" 4
+marca 'CON SONIDO' 'paso:|fin ok|conversación:|sonido:|prueba: suena|prueba: SUENA|prueba: WAFALSO|panel: dice|escucha:' 50
+
+# Un «nexa» que llega con otra app sonando (pudo decirlo una nota de voz): no envía sin un sí
+decir 'nexa dile a mamita que ya llegue' 1
+espera_n 'fin ok' 1 25
+sleep 2
+gancho "--es oido 'no'" 4
+marca 'NEXA CON SONIDO' 'paso:|fin ok|conversación:|escucha:|prueba: WAFALSO|panel: dice' 30
+gancho "--es suena_para 1" 1
+espera_n 'prueba: SUENA terminó' 1 20
+gancho "--es abierta_ms 0" 1
+sleep 2
+gancho "--es suena_mira sin-sonido" 1
+# Cuando deja de sonar, todo vuelve a ser como siempre
+decir 'nexa apaga la linterna' 1
+espera_n 'conversación: abierta, escucho' 1 25
+gancho "--es oido 'gracias'" 3
+marca 'SIN SONIDO OTRA VEZ' 'paso:|fin ok|conversación:|prueba: suena|prueba: SUENA' 30
+
 $ADB shell input keyevent 3; sleep 2
 gancho "--es oido_prueba 0"
 echo "--- FIN DEL TRAMO 06 ---"

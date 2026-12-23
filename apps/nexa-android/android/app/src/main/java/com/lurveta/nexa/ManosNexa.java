@@ -225,6 +225,9 @@ public class ManosNexa extends AccessibilityService {
                         q = Cuidado.preguntaDeEnvio("responder", c == null ? a.optString("de") : (c.grupo ? "el grupo " : "") + c.titulo, c == null ? "" : c.app, a.optString("texto"), true);
                         try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
                     } else q = Cuidado.preguntaDeEnvio(a.optString("tipo"), a.optString("contacto"), a.optString("app"), a.optString("texto"), a.optBoolean("enviar"));
+                    // Con otra app sonando, esa voz pudo salir del propio teléfono (un video, una nota de voz): tampoco llama sin un «sí»
+                    if (q == null && "llamar".equals(a.optString("tipo")) && Sonido.suenaOtraApp(this))
+                        q = "¿Llamo a " + (a.optString("contacto").trim().isEmpty() ? "ese número" : a.optString("contacto").trim()) + "? Dime sí o no.";
                 }
                 if (q != null) {
                     esperar("confirmar", "si", null, null, pasos.toString());
@@ -527,7 +530,12 @@ public class ManosNexa extends AccessibilityService {
     /** Se dijo «nexa»: con una orden detrás se hace de una vez; sola, se abre el panel a escuchar. */
     void despertar(String orden) {
         if (panel == null) return;
-        if (orden == null || orden.trim().isEmpty()) panel.abrir(true); else panel.enviar(orden);
+        if (orden == null || orden.trim().isEmpty()) { panel.abrir(true); return; }
+        // Una voz que sale del propio teléfono no da órdenes: si otra app está sonando, ese «nexa» pudo decirlo un video o
+        // una nota de voz. La orden se hace, pero lo que envíe o llame pide un «sí» (la emergencia queda libre).
+        boolean dudosa = Sonido.suenaOtraApp(this) && !Ordenes.esEmergencia(orden);
+        if (dudosa) Log.i(TAG, "escucha: «nexa» con otra app sonando; lo que envíe o llame pide un sí");
+        panel.enviar(orden, dudosa);
     }
 
     // Lo que quedó a medias y la siguiente frase completa: el texto de un WhatsApp o cuál contacto era

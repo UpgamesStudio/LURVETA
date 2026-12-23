@@ -419,6 +419,12 @@ final class Ordenes {
     static long relojDePrueba;
     static java.util.TimeZone zonaDePrueba;
 
+    /** ¿Es una orden corta de las que valen con música o un video sonando? («páusalo», «el siguiente», «súbele») */
+    static boolean corta(String texto) {
+        String r = entender(texto);
+        return r != null && r.matches("^\\[\\{\"tipo\":\"(?:media|volumen)\"[^{}]*\\}\\]$");
+    }
+
     static String entender(String texto) {
         String original = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFC).replaceAll("[¿?¡!]", " ").trim().replaceAll("[.]+$", "").trim();
         // «Nexa, describe…», «oye Nexa abre…», «…por favor»: el saludo y la cortesía no son parte de la orden
@@ -555,10 +561,10 @@ final class Ordenes {
             else if ((bv = alarmaDicha(l)) != null) p = bv;
             else if ((bv = aviso(l)) != null) p = bv;
             else if (m("(?:toma|haz|saca)(?:le|me)? (?:una? )?(?:captura|pantallazo|screenshot)(?: (?:de|a) (?:la |mi )?pantalla| (?:de|a) (?:esto|eso))?", l) != null) p = paso("captura");
-            else if (m("(?:pausa|pausar|para|deten)(?: (?:la |esa |esta )?(?:musica|cancion))?|(?:apaga|quita|calla) (?:la )?(?:musica|cancion)", l) != null) p = paso("media", "tecla", "pausa");
-            else if (m("(?:siguiente|(?:pon |pasa a |pasa )?(?:la )?(?:siguiente|otra|proxima|que sigue)(?: cancion)?|pasa (?:la|de|esa) cancion|cambia (?:la|de|esa) cancion|otra cancion)", l) != null) p = paso("media", "tecla", "siguiente");
+            else if (m("(?:pausa|pausar|para|deten|pausalo|pausala|paralo|parala|detenlo|detenla|ponle pausa|ponlo en pausa|ponla en pausa)(?: (?:el |la |ese |esa |este |esta )?(?:musica|cancion|video|audio|pelicula|peli))?|(?:apaga|quita|calla) (?:la )?(?:musica|cancion)", l) != null) p = paso("media", "tecla", "pausa");
+            else if (m("(?:siguiente|(?:pon |pasa a |pasa al |pasa )?(?:la |el )?(?:siguiente|otra|otro|proxima|proximo|que sigue)(?: cancion| video)?|pasa (?:la|de|esa) cancion|cambia (?:la|de|esa) cancion|otra cancion|otro video)", l) != null) p = paso("media", "tecla", "siguiente");
             else if (m("(?:anterior|(?:pon )?(?:la )?(?:cancion )?anterior|(?:devuelve|devuelvete|devuelveme|regresa|regresame|retrocede|vuelve)(?: a)?(?: la| esa| una)? cancion(?: anterior| de antes)?|la (?:cancion )?de antes)", l) != null) p = paso("media", "tecla", "anterior");
-            else if (m("(?:reproduce|reanuda|continua)(?: (?:la )?musica)?", l) != null) p = paso("media", "tecla", "play");
+            else if (m("(?:reproduce|reanuda|continua|reanudalo|continualo|dale play|quitale la pausa|sigue reproduciendo)(?: (?:la |el )?(?:musica|video|cancion))?", l) != null) p = paso("media", "tecla", "play");
             // Poner un video: «pon videos de gatos en TikTok», «pon el tráiler de Dune en YouTube»
             else if ((x = m("(?:pon|ponme|reproduce|coloca|muestrame|ver|quiero ver|quiero mirar|mirar)(?: (?:el|un|unos|los|algun|algunos))? videos? (?:de |del |sobre )?(.+?)(?: (?:en|por) (youtube|tiktok|tik tok))?", l)) != null) p = paso("video", "texto", orig(o, x, 1), "app", x.group(2));
             else if ((x = m("(?:pon|ponme|reproduce|coloca|muestrame)(?: la cancion| el tema| el video| a)? (.+) (?:en|por) (tiktok|tik tok)", l)) != null) p = paso("video", "texto", orig(o, x, 1), "app", "tiktok");
