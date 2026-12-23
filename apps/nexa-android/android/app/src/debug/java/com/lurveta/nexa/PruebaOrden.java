@@ -87,6 +87,13 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("escucha_cae")) { Log.i("ManosNexa", "prueba: el servicio de escucha se cae"); app.stopService(new Intent(app, EscuchaNexa.class)); return; }
             if (i.hasExtra("escucha_sin_arranque")) { EscuchaNexa.pruebaSinArranque = "1".equals(i.getStringExtra("escucha_sin_arranque")); EscuchaNexa.negado = false; Log.i("ManosNexa", "prueba: el servicio de escucha no arranca=" + EscuchaNexa.pruebaSinArranque); return; }
             if (i.hasExtra("oido_sin_micro")) { OidoClave.pruebaSinMicro = "1".equals(i.getStringExtra("oido_sin_micro")); Log.i("ManosNexa", "prueba: el micrófono no se deja usar=" + OidoClave.pruebaSinMicro); return; }
+            // 0.6, su captura del micrófono «activo» sin respuesta: el reconocedor oye plano y la sonda dice si llegan ceros o ruido
+            if (i.hasExtra("oido_plano")) { OidoClave.pruebaPlano = "1".equals(i.getStringExtra("oido_plano")); Log.i("ManosNexa", "prueba: el micrófono se oye plano=" + OidoClave.pruebaPlano); return; }
+            if (i.hasExtra("oido_sonda")) { String v = i.getStringExtra("oido_sonda"); OidoClave.pruebaSonda = "real".equals(v) ? null : v; Log.i("ManosNexa", "prueba: la sonda del micrófono contesta " + v); return; }
+            // 0.6: el reconocimiento dentro del teléfono «está» pero contesta siempre un error de idioma; el del sistema, uno de red; o todo sano
+            if (i.hasExtra("oido_error_local")) { OidoClave.pruebaErrorLocal = Integer.parseInt(i.getStringExtra("oido_error_local")); Log.i("ManosNexa", "prueba: el reconocimiento dentro del teléfono contesta error " + OidoClave.pruebaErrorLocal); return; }
+            if (i.hasExtra("oido_error_sistema")) { OidoClave.pruebaErrorSistema = Integer.parseInt(i.getStringExtra("oido_error_sistema")); Log.i("ManosNexa", "prueba: el reconocedor del sistema contesta error " + OidoClave.pruebaErrorSistema); return; }
+            if (i.hasExtra("oido_sano")) { OidoClave.pruebaSano = "1".equals(i.getStringExtra("oido_sano")); Log.i("ManosNexa", "prueba: el reconocedor oye bien=" + OidoClave.pruebaSano); return; }
             if (i.hasExtra("oido_trabado")) { OidoClave.pruebaTrabado = "1".equals(i.getStringExtra("oido_trabado")); Log.i("ManosNexa", "prueba: el oído se traba=" + OidoClave.pruebaTrabado); return; }
             if (i.hasExtra("oido_pausa")) { Log.i("ManosNexa", "prueba: una pausa que nadie suelta"); OidoClave.pausa(true); return; }
             if (i.hasExtra("vigia_ms")) { ManosNexa.pruebaVigiaMs = Long.parseLong(i.getStringExtra("vigia_ms")); Log.i("ManosNexa", "prueba: el vigilante mira cada " + ManosNexa.pruebaVigiaMs + " ms"); return; }

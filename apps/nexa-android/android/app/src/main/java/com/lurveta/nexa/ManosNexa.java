@@ -199,6 +199,8 @@ public class ManosNexa extends AccessibilityService {
     // «Despertar con Nexa» esté encendido: revive el servicio de escucha o, si Android no lo deja con la app cerrada,
     // escucha él mismo. Nunca apaga el ajuste; si de ninguna forma puede oír, lo dice en voz alta una sola vez.
     static final String SIN_OIDO = "Ahora no te oigo cuando dices mi nombre. Toca mi burbuja o abre Nexa, y vuelvo a oírte.";
+    // El reconocedor de voz del teléfono necesita internet cuando no tiene el español descargado: se dice cómo dejar de depender de eso
+    static final String SIN_OIDO_RED = "Ahora no te oigo cuando dices mi nombre, porque el reconocimiento de voz del celular se quedó sin internet. Toca mi burbuja y te escucho. Para que no vuelva a pasar, descarga el español sin conexión en los ajustes de voz de Google.";
     static final String SIN_PERMISO_OIDO = "No tengo permiso para usar el micrófono, así que no te oigo cuando dices mi nombre. Abre Nexa para dármelo.";
     static final String CON_OIDO = "Ya te oigo otra vez.";
     /** Solo para las pruebas: cada cuánto mira el vigilante (0 = lo de siempre). */
@@ -218,6 +220,8 @@ public class ManosNexa extends AccessibilityService {
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return "sin_permiso";
         OidoClave o = OidoClave.activo;
         if (o == null || o.sordo()) return "sorda";
+        if (o.mudo()) return "muda";
+        if (o.fallando()) return "fallando";
         return OidoClave.enPausa() ? "pausada" : "oyendo";
     }
 
@@ -234,24 +238,26 @@ public class ManosNexa extends AccessibilityService {
             Registro.w(TAG, "escucha: llevaba " + OidoClave.msEnPausa() / 1000 + " s en pausa sin que nadie la usara; la reanudo");
             OidoClave.pausa(false);
         }
-        if (o != null && !o.sordo()) {
+        if (o != null && !o.sordo() && !o.mudo() && !o.fallando()) {
             o.revisar();
             sinOido = 0;
             if (dijoSinOido && !OidoClave.enPausa()) { dijoSinOido = false; Registro.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
             return;
         }
+        if (o != null && OidoClave.enPausa()) return;          // en pausa (Nexa habla, dicta o hay una llamada) no se juzga si oye
         sinOido++;
         if (o == null && sinOido == 1 && EscuchaNexa.revivir(this)) { Registro.i(TAG, "escucha: nadie esperaba «nexa»; revivo el servicio de escucha"); return; }
-        if (o == null || (o.sordo() && o != oidoPropio)) {
-            // El servicio de escucha no arrancó, o arrancó y Android no le deja el micrófono: se escucha desde aquí
+        if (o == null || o != oidoPropio) {
+            // El servicio de escucha no arrancó, o arrancó y Android no le deja el micrófono (o le entrega silencio): se escucha desde aquí
             if (o != null) stopService(new Intent(this, EscuchaNexa.class));
-            Registro.i(TAG, "escucha: " + (o == null ? "el servicio de escucha no arrancó" : "el servicio de escucha se quedó sin micrófono") + "; escucho desde accesibilidad");
+            Registro.i(TAG, "escucha: " + (o == null ? "el servicio de escucha no arrancó" : o.mudo() ? "al servicio de escucha solo le llega silencio" : o.fallando() ? "en el servicio de escucha el reconocedor solo da error " + o.ultimoError() : "el servicio de escucha se quedó sin micrófono") + "; escucho desde accesibilidad");
             if (oidoPropio != null) oidoPropio.parar();
             oidoPropio = new OidoClave(this, "accesibilidad");
             oidoPropio.empezar();
             return;
         }
-        sinOidoYa(SIN_OIDO, "ni desde accesibilidad se deja usar el micrófono");
+        boolean sinRed = o.fallando() && (o.ultimoError() == android.speech.SpeechRecognizer.ERROR_NETWORK || o.ultimoError() == android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT || o.ultimoError() == android.speech.SpeechRecognizer.ERROR_SERVER);
+        sinOidoYa(sinRed ? SIN_OIDO_RED : SIN_OIDO, o.mudo() ? "el micrófono aparece en uso, pero ni desde accesibilidad llega sonido" : o.fallando() ? "el reconocedor de voz (" + o.reconocedor() + ") solo da error " + o.ultimoError() : "ni desde accesibilidad se deja usar el micrófono");
     }
 
     private void sinOidoYa(String frase, String porQue) {

@@ -351,6 +351,14 @@ $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
 gancho "--es vigia_ms 4000" 1
 gancho "--es escucha 1" 4
+# Solo para saber (sin comprobación): qué hace de verdad el reconocedor de este Android de prueba en medio minuto
+sleep 30
+gancho "--es oido_estado reconocedor-real" 1
+marca 'OIDO REAL' 'escucha:|prueba: oído' 20
+# De aquí en adelante el reconocedor de mentira oye bien, para que estas escenas no dependan del de este Android
+gancho "--es oido_sano 1" 1
+gancho "--es escucha 0" 2
+gancho "--es escucha 1" 4
 gancho "--es oido_estado encendida" 1
 # 1. El teléfono cierra el servicio de escucha: el vigilante lo revive solo, sin abrir la app
 gancho "--es escucha_cae 1" 1
@@ -405,6 +413,60 @@ gancho "--es oido_estado tras-morir" 1
 decir 'nexa que hora es' 1
 espera_n 'fin ok' 1 30
 marca 'PROCESO MUERTO' 'encendidas|escucha:|prueba:|burbuja:|paso:|fin ok' 40
+
+# 7. Su captura del 23 de diciembre a las 12:14, con la 0.5: Android muestra a Nexa usando el micrófono y ella no responde.
+#    El reconocedor oye «plano» y la sonda confirma que solo llegan ceros. Primero pasa a escuchar desde accesibilidad;
+#    si ahí tampoco llega sonido, lo dice en voz alta; y cuando el sonido vuelve, avisa. (El proceso es nuevo: los ganchos se ponen otra vez.)
+gancho "--es vigia_ms 4000" 1
+gancho "--es oido_prueba 1" 1
+gancho "--es oido_sonda ceros" 1
+gancho "--es oido_plano 1" 1
+espera_n 'solo llega silencio' 1 40
+espera_n 'al servicio de escucha solo le llega silencio; escucho desde accesibilidad' 1 30
+espera_n 'panel: dice «Ahora no te oigo' 1 60
+gancho "--es oido_estado sin-sonido" 1
+gancho "--es oido_sonda ruido" 1
+espera_n 'panel: dice «Ya te oigo otra vez' 1 60
+sleep 5
+gancho "--es oido_plano 0" 1
+gancho "--es oido_sonda real" 1
+gancho "--es oido_estado con-sonido" 2
+marca 'MICROFONO MUDO' 'escucha:|prueba:|burbuja:|panel: dice' 40
+
+# 8. Un cuarto en silencio de verdad: el nivel es plano, pero la sonda sí oye. Nexa no dice nada ni cambia nada.
+gancho "--es oido_sonda ruido" 1
+gancho "--es oido_plano 1" 1
+espera_n 'hay silencio alrededor' 1 40
+sleep 8
+gancho "--es oido_estado cuarto-en-silencio" 1
+gancho "--es oido_plano 0" 1
+gancho "--es oido_sonda real" 1
+marca 'SILENCIO DE VERDAD' 'escucha:|prueba:|burbuja:|panel: dice' 30
+
+# 9. La sospecha principal de su reporte: el reconocimiento dentro del teléfono «está», pero no tiene el español (error 13).
+#    Antes reintentaba para siempre en silencio. Ahora pasa al reconocedor de voz del sistema, el mismo de la burbuja.
+gancho "--es escucha 0" 2
+gancho "--es oido_error_local 13" 1
+gancho "--es oido_sano 1" 1
+gancho "--es escucha 1" 4
+espera_n 'paso al reconocedor de voz del sistema' 1 25
+sleep 8
+gancho "--es oido_estado sin-espanol-en-el-telefono" 1
+marca 'SIN ESPANOL' 'escucha:|prueba:|burbuja:|panel: dice' 30
+
+# 10. Y si el del sistema tampoco puede (sin internet y sin el español descargado): prueba desde accesibilidad y, si
+#     tampoco, lo dice una vez con la causa. Cuando vuelve, avisa.
+gancho "--es oido_error_sistema 2" 1
+espera_n 'escucho desde accesibilidad' 1 90
+espera_n 'panel: dice «Ahora no te oigo cuando dices mi nombre, porque' 1 120
+gancho "--es oido_estado sin-reconocedor" 1
+gancho "--es oido_error_sistema 0" 1
+espera_n 'panel: dice «Ya te oigo otra vez' 1 60
+sleep 5
+gancho "--es oido_estado reconocedor-de-vuelta" 1
+marca 'SIN RECONOCEDOR' 'escucha:|prueba:|burbuja:|panel: dice' 40
+gancho "--es oido_error_local 0" 1
+gancho "--es oido_sano 0" 1
 gancho "--es escucha 0" 2
 
 $ADB shell input keyevent 3; sleep 2
