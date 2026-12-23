@@ -86,6 +86,52 @@ final class PanelNexa {
         });
     }
 
+    /** ¿Puede oír algo sin que salga del teléfono? Solo con reconocimiento de voz dentro del propio teléfono (Android 12 o más nuevo). */
+    boolean oyeEnSecreto() {
+        return Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(s) && s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * Pregunta algo cuya respuesta no se muestra, no se registra ni sale del teléfono (el PIN del bloqueo). Usa solo el
+     * reconocimiento de voz del propio teléfono; si no lo hay, entrega null sin preguntar. Entrega "" si no oyó nada.
+     */
+    void preguntarEnSecreto(final String texto, final Oido r) {
+        ui.post(() -> {
+            if (!oyeEnSecreto()) { r.dicho(null); return; }
+            ui.removeCallbacks(autoCierre);
+            if (panel == null) armar();
+            alOir = null;
+            avisar(texto, () -> {
+                EscuchaNexa.pausa(true);
+                try {
+                    final SpeechRecognizer sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(s);
+                    final boolean[] listo = { false };
+                    final Oido fin = t -> { if (listo[0]) return; listo[0] = true; try { sr.destroy(); } catch (Exception ignorada) { /* ya destruido */ } decir(t == null || t.isEmpty() ? "No te escuché." : "••••"); EscuchaNexa.pausa(false); ui.postDelayed(autoCierre, 2500); r.dicho(t); };
+                    sr.setRecognitionListener(new RecognitionListener() {
+                        @Override public void onReadyForSpeech(Bundle b) { decir("Te escucho…"); }
+                        @Override public void onBeginningOfSpeech() { }
+                        @Override public void onRmsChanged(float v) { }
+                        @Override public void onBufferReceived(byte[] b) { }
+                        @Override public void onEndOfSpeech() { }
+                        @Override public void onEvent(int t, Bundle b) { }
+                        @Override public void onPartialResults(Bundle b) { }                 // nada a medias: no se muestra ni un dígito
+                        @Override public void onResults(Bundle b) { fin.dicho(primero(b)); }
+                        @Override public void onError(int e) { fin.dicho(""); }
+                    });
+                    sr.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                        .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                        .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, s.getPackageName()));
+                    ui.postDelayed(() -> fin.dicho(""), 14000);
+                } catch (Exception e) {
+                    EscuchaNexa.pausa(false);
+                    r.dicho(null);
+                }
+            });
+        });
+    }
+
     /** Dice algo en voz alta (y lo muestra) sin esperar respuesta. */
     void anunciar(final String texto) {
         ui.post(() -> {

@@ -44,7 +44,7 @@ jobs:
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CapacidadesPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanPrueba
           # Frases dichas como habla la gente: las del primer archivo tienen que salir todas; las del segundo, no bajar de su marca
-          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 92 apps/nexa-android/pruebas/habla-nuevas.txt 31
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 96 apps/nexa-android/pruebas/habla-nuevas.txt 31
       - name: Prueba de la interfaz
         run: node apps/nexa-android/pruebas/interfaz.cjs
         env:

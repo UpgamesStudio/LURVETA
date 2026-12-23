@@ -228,6 +228,16 @@ public class OrdenesPrueba {
         es("dile a mamá que ya voy", "[{\"tipo\":\"whatsapp\",\"contacto\":\"mamá\",\"texto\":\"ya voy\"}]");
         es("busca Lurveta en gugul", "[{\"tipo\":\"buscar\",\"texto\":\"Lurveta\",\"donde\":\"google\"}]");
         ok("«no, mejor» se reconoce como corrección", Ordenes.dudosa("llama a mamá, no, mejor a papá") && !Ordenes.dudosa("no veo nada") && !Ordenes.dudosa("pon mejor música"));
+        // Con la pantalla apagada: «prende el celular» y lo que siga
+        varias("[{\"tipo\":\"despertar\"}]", "prende el celular", "enciende la pantalla", "prende la pantalla", "desbloquea el celular", "desbloquea el teléfono", "despierta el celular", "enciende el teléfono", "Nexa, prende el celular");
+        es("prende el celular y abre TikTok", "[{\"tipo\":\"despertar\"},{\"tipo\":\"abrir_app\",\"app\":\"TikTok\"}]");
+        es("prende la linterna", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
+        es("bloquea la pantalla", "[{\"tipo\":\"bloquear\"}]");
+        // El PIN dictado se entiende dentro del teléfono
+        ok("PIN dicho con palabras", "1234".equals(Ordenes.digitos("uno dos tres cuatro")));
+        ok("PIN dicho con números", "1234".equals(Ordenes.digitos("12 34")) && "908172".equals(Ordenes.digitos("9 0 8 1 7 2")));
+        ok("PIN dentro de una frase", "4071".equals(Ordenes.digitos("mi pin es cuatro cero siete uno")));
+        ok("muy pocos dígitos no son un PIN", Ordenes.digitos("uno dos").isEmpty() && Ordenes.digitos("hola").isEmpty() && Ordenes.digitos("").isEmpty() && Ordenes.digitos(null).isEmpty());
         System.out.println(bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
     }

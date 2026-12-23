@@ -35,9 +35,11 @@ public class PruebaOrden extends BroadcastReceiver {
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
             if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto")) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
+            if (i.hasExtra("pin_prueba")) { ManosNexa.pruebaSecreto = "1".equals(i.getStringExtra("pin_prueba")); Log.i("ManosNexa", "prueba: el PIN llega por adb=" + ManosNexa.pruebaSecreto); return; }
+            if (i.hasExtra("secreto")) { m.respuestaSecreta(i.getStringExtra("secreto")); return; }
             if (panel != null) { m.abrirPanel(false); return; }
             if (i.hasExtra("foto")) { new Thread(() -> { String f = m.fotoDePantalla(); Log.i("ManosNexa", "prueba: foto " + (f == null ? "no hay" : "lista, " + f.length() / 1024 + " KB en base64")); }).start(); return; }
             if (i.hasExtra("responde")) { m.revisarLlamadas(); m.respuestaLlamada(i.getStringExtra("responde")); return; }

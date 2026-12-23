@@ -16,7 +16,7 @@ final class Plan {
     static final String[] ACCIONES = {
         "abrir_app", "buscar", "elegir", "video", "musica", "media", "chat", "whatsapp", "llamar", "colgar", "brillo", "volumen", "bloquear", "apagar",
         "captura", "inicio", "atras", "recientes", "notificaciones", "linterna", "ajuste", "alarma", "temporizador", "info", "pantalla", "publicar",
-        "capacidades", "tocar", "escribir", "decir",
+        "capacidades", "tocar", "escribir", "decir", "despertar",
     };
     static final int MAX_PASOS = 6;
 
@@ -27,7 +27,7 @@ final class Plan {
         { "brillo", "nivel/direccion", "poco" }, { "volumen", "nivel/direccion", "poco" }, { "bloquear", "", "" }, { "apagar", "modo", "" },
         { "captura", "", "" }, { "inicio", "", "" }, { "atras", "", "" }, { "recientes", "", "" }, { "notificaciones", "", "" },
         { "linterna", "estado", "" }, { "ajuste", "cual|estado", "" }, { "alarma", "hora", "minuto" }, { "temporizador", "segundos", "" }, { "info", "que", "" },
-        { "pantalla", "modo", "idioma|pregunta" }, { "publicar", "orden", "archivo" }, { "capacidades", "", "modo" }, { "tocar", "texto", "" }, { "escribir", "texto", "" }, { "decir", "texto", "" },
+        { "pantalla", "modo", "idioma|pregunta" }, { "publicar", "orden", "archivo" }, { "capacidades", "", "modo" }, { "tocar", "texto", "" }, { "escribir", "texto", "" }, { "decir", "texto", "" }, { "despertar", "", "" },
     };
     private static final Map<String, String> VALORES = new LinkedHashMap<>();
     static {

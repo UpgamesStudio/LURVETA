@@ -91,3 +91,7 @@ que puedo tocar aqui => pantalla
 traduceme esto => pantalla
 que dice en espanol => pantalla
 que es esto de la notificacion => pantalla
+nexa prende el celular y abre tiktok => despertar,abrir_app
+prende el celular => despertar
+desbloquea el celular => despertar
+bloquea la pantalla => bloquear

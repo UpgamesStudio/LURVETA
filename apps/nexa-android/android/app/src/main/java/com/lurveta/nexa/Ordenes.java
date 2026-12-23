@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 final class Ordenes {
     private Ordenes() {}
 
-    private static final String VERBOS = "abre|abrir|abreme|lanza|inicia|toca|tocar|pulsa|presiona|oprime|escribe|escribir|escribele|teclea|envia|enviar|envialo|enviarlo|enviale|manda|mandale|dile|avisale|baja|bajar|bajale|sube|subir|subele|desliza|atras|vuelve|volver|regresa|ve|inicio|recientes|notificaciones|espera|bloquea|bloquear|apaga|pon|ponme|reproduce|coloca|pausa|pausar|para|deten|siguiente|anterior|reanuda|continua|toma|haz|saca|busca|buscame|googlea|investiga|entra|entrar|ingresa|metete|muestra|muestrame|describe|describeme|lee|leeme|traduce|traduceme";
+    private static final String VERBOS = "abre|abrir|abreme|lanza|inicia|toca|tocar|pulsa|presiona|oprime|escribe|escribir|escribele|teclea|envia|enviar|envialo|enviarlo|enviale|manda|mandale|dile|avisale|baja|bajar|bajale|sube|subir|subele|desliza|atras|vuelve|volver|regresa|ve|inicio|recientes|notificaciones|espera|bloquea|bloquear|apaga|pon|ponme|reproduce|coloca|pausa|pausar|para|deten|siguiente|anterior|reanuda|continua|toma|haz|saca|busca|buscame|googlea|investiga|entra|entrar|ingresa|metete|muestra|muestrame|describe|describeme|lee|leeme|traduce|traduceme|llama|llamar|llamale|marca|marcale|cuelga|prende|prender|enciende|encender|activa|desactiva|conecta|desconecta|desbloquea|desbloquear|desbloqueame|despierta|silencia|quita|quitale|reinicia|ponlo|ponla|abrelo|elige|publica";
     private static final String MUSICA = "spotify|youtube music|yt music|youtube|deezer|tidal|apple music|amazon music|soundcloud";
     private static final String SITIOS = "google maps|maps|mapas|youtube|you tube|tiktok|tik tok|spotify|play store|google play|tienda|tienda de apps|google|internet|web|chrome|navegador";
 
@@ -232,6 +232,18 @@ final class Ordenes {
     private static final String CORTESIA = "(?:(?:(?:me|nos) )?(?:puedes|podr[ií]as|pod[eé]s|puede|podr[ií]a|ayudas a|haces el favor de)|(?:necesito|quiero|quisiera|me gustar[ií]a|te pido|te digo|dije) que(?: me)?|hazme el favor de|haceme el favor de|ay[uú]dame a|(?:quiero|necesito|quisiera|voy a|vamos a)|que)";
     private static final String CORRIGE = "[ ,]+(?:no[ ,]+(?:no[ ,]+)?(?:mejor|espera|esper[aá]te|perd[oó]n|digo|que digo)|ay no[ ,]+(?:mejor)?|mejor no[ ,]+(?:mejor)?|digo|perd[oó]n|corrijo|mentira)[ ,]+";
 
+    /**
+     * Los dígitos de un PIN dictado: «uno dos tres cuatro», «12 34», «mi pin es 1 2 3 4» → "1234". Vacío si no hay
+     * entre 4 y 16. Se hace aquí, dentro del teléfono: lo dictado no sale a ningún servidor ni se guarda.
+     */
+    static String digitos(String dicho) {
+        String l = llano(dicho == null ? "" : dicho);
+        String[][] n = { { "cero", "0" }, { "uno", "1" }, { "una", "1" }, { "un", "1" }, { "dos", "2" }, { "tres", "3" }, { "cuatro", "4" }, { "cinco", "5" }, { "seis", "6" }, { "siete", "7" }, { "ocho", "8" }, { "nueve", "9" } };
+        for (String[] x : n) l = l.replaceAll("\\b" + x[0] + "\\b", x[1]);
+        String d = l.replaceAll("[^0-9]", "");
+        return d.length() >= 4 && d.length() <= 16 ? d : "";
+    }
+
     /** ¿La frase trae una corrección a mitad («no, mejor…»)? Esas las entiende mejor el servidor cuando está. */
     static boolean dudosa(String texto) {
         return Pattern.compile("(?i)" + CORRIGE).matcher(" " + (texto == null ? "" : texto)).find();
@@ -311,6 +323,8 @@ final class Ordenes {
             String bv = brilloVolumen(l);
             if (bv != null) p = bv;
             else if (m("(?:ve |vuelve |volver |regresa )?(?:a |al |a la )?(?:pantalla de )?inicio", l) != null) p = paso("inicio");
+            // «Prende el celular», «desbloquea la pantalla»: encender la pantalla y, si se puede, quitar el bloqueo
+            else if (m("(?:prende|prender|prendeme|enciende|encender|enciendeme|despierta|activa|desbloquea|desbloquear|desbloqueame)(?: (?:el|la|mi))? (?:celular|cel|telefono|movil|pantalla|equipo)(?: (?:del|de mi) (?:celular|cel|telefono))?", l) != null) p = paso("despertar");
             // Qué sabe hacer: lo cuenta la propia app, de su lista (Capacidades), y no un texto del servidor
             else if (m(CAPACES, l) != null) p = paso("capacidades");
             else if (m("(?:(?:dame|dime|quiero|muestrame|a ver)(?: unos| algunos| los)? )?ejemplos", l) != null) p = paso("capacidades", "modo", "ejemplos");

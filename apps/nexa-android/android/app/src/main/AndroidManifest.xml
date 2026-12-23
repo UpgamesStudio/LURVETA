@@ -105,6 +105,8 @@
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <!-- Alarmas y temporizadores en la app de reloj del teléfono («pon una alarma a las 7») -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- «Nexa, prende el celular»: encender la pantalla cuando se le pide por voz -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
