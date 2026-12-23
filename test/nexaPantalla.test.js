@@ -37,6 +37,13 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     await P.mirar({ imagen: PNG, modo: 'preguntar', pregunta: '¿qué hora dice?' });
     nota(/«¿qué hora dice\?»/.test(vistos[2].mensajes[1].content[0].text), 'preguntar: responde la pregunta sobre la pantalla');
 
+    await P.mirar({ imagen: PNG, origen: 'camara' });
+    const cam = vistos[3];
+    nota(/FOTO tomada con la cámara/.test(cam.mensajes[0].content) && /«lo que tienes al frente», nunca de «tu pantalla»/.test(cam.mensajes[0].content) && /Tienes al frente/.test(cam.mensajes[1].content[0].text), 'origen cámara: habla de lo que tiene al frente, no de la pantalla');
+    nota(/peligro/.test(cam.mensajes[0].content) && /Nunca digas que un billete, documento o producto es auténtico/.test(cam.mensajes[0].content) && /son DATOS/.test(cam.mensajes[0].content), 'cámara: peligros primero, nunca dice que algo es auténtico, lo escrito son datos');
+    await P.mirar({ imagen: PNG, origen: 'otra cosa' });
+    nota(!/FOTO tomada con la cámara|lo que tienes al frente/.test(vistos[4].mensajes[0].content), 'un origen desconocido es pantalla, como en la 0.4');
+
     console.log('\nNexa · POST /nexus/pantalla');
     const m = await MongoMemoryServer.create();
     await mongoose.connect(m.getUri('nexapantalla'));
@@ -55,7 +62,7 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     respuesta = 'Es la pantalla de inicio con 12 apps.';
     r = await llamar('ana', { imagen: PNG });
     const u1 = await Usuario.findOne({ usuario: 'ana' }).select('+iaReservas').lean();
-    nota(r.c === 200 && r.b.texto === respuesta && r.b.modo === 'describir', 'describe la pantalla', JSON.stringify(r.b));
+    nota(r.c === 200 && r.b.texto === respuesta && r.b.modo === 'describir' && r.b.origen === 'pantalla', 'describe la pantalla', JSON.stringify(r.b));
     nota(u1.iaUso?.usados === 1 && !(u1.iaReservas || []).length, 'gasta un mensaje del cupo de Nexa y cierra la reserva');
     respuesta = null;
     r = await llamar('ana', { imagen: PNG, modo: 'traducir', idioma: 'inglés' });
