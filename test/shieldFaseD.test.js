@@ -84,6 +84,15 @@ const ok = t => console.log('  ✓ ' + t);
         assert.equal((await pedir('GET', '/chat/mensajes/beto', null, await entrar('crea'))).d.mensajes?.length || 0, 0, 'un tercero no lee la conversación');
         ok('H11 chat privado: sobre AES-256-GCM en la base, texto para los participantes, citas/edición/vista previa, historial en claro legible, imagen solo Cloudinary');
 
+        // POST /auth/logout · cierra solo la sesión con la que se pide, en el servidor
+        const movil = await entrar('beto');
+        assert.equal((await pedir('POST', '/auth/logout', {}, movil)).s, 200);
+        assert.equal((await pedir('GET', '/chat/no-leidos', null, movil)).s, 401, 'el token cerrado ya no vale');
+        assert.equal((await pedir('GET', '/chat/no-leidos', null, beto)).s, 200, 'el otro dispositivo sigue dentro');
+        await pedir('GET', '/auth/verify-email/' + 'ab12'.repeat(16)); await espera(200);
+        assert.ok(/\/auth\/verify-email\/\[oculto\]/.test(log) && !log.includes('ab12ab12'), 'la clave de la dirección no se escribe en los registros');
+        ok('logout de un solo dispositivo y claves de la dirección fuera de los registros');
+
         // D-14 · cerrar sesión en todos los dispositivos revoca los tokens ya emitidos
         const beto2 = await entrar('beto');
         assert.equal((await pedir('POST', '/auth/logout-all', {}, beto)).s, 200);

@@ -1,8 +1,12 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 
 const invalida = (code, error, status = 401) => ({ code, error, status });
+
+/** Con qué id se cierra UNA sesión: su jti o, en los tokens emitidos antes de que todos lo llevaran, la huella del token. */
+const idSesion = (datos, token) => datos?.jti ? String(datos.jti) : 'h:' + crypto.createHash('sha256').update(String(token)).digest('hex');
 
 function crear({ secreto, buscarCuenta, estaSuspendido, revocada = async () => false }) {
     return async function validarSesion(token) {
@@ -22,8 +26,10 @@ function crear({ secreto, buscarCuenta, estaSuspendido, revocada = async () => f
 
         let cuenta;
         try {
-            if (datos.cookie && (!datos.jti || await revocada(datos.jti))) return invalida('SESSION_REVOKED', 'Tu sesión fue cerrada. Vuelve a entrar.');
-            cuenta = await buscarCuenta(datos.usuario);
+            // Toda sesión se puede cerrar por separado (antes solo las de cookie): un token de la app cerrado deja de valer
+            const [cerrada, encontrada] = await Promise.all([datos.cookie && !datos.jti ? true : revocada(idSesion(datos, token)), buscarCuenta(datos.usuario)]);
+            if (cerrada) return invalida('SESSION_REVOKED', 'Tu sesión fue cerrada. Vuelve a entrar.');
+            cuenta = encontrada;
         } catch (_) {
             return invalida('SESSION_UNAVAILABLE', 'No se pudo comprobar la sesión. Reintenta en unos instantes.', 503);
         }
@@ -42,4 +48,17 @@ function crear({ secreto, buscarCuenta, estaSuspendido, revocada = async () => f
     };
 }
 
-module.exports = { crear };
+/** POST /auth/logout: cierra en el servidor la sesión Bearer con la que se pide (una app instalada). La de cookie tiene la suya. */
+function salir({ tokenDePeticion, revocar, auditar = () => {} }) {
+    return async (req, res, next) => {
+        const token = tokenDePeticion(req), datos = req.userTokenData || {};
+        if (datos.cookie || !token) return res.status(400).json({ success: false, error: 'Esta sesión se cierra desde la web' });
+        try {
+            await revocar(idSesion(datos, token), new Date(datos.exp ? datos.exp * 1000 : Date.now() + 30 * 864e5));
+            auditar(req);
+            res.json({ success: true });
+        } catch (e) { next(e); }
+    };
+}
+
+module.exports = { crear, idSesion, salir };

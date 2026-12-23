@@ -8,6 +8,7 @@ process.env.OWNER_EMAIL = 'dueno@lurveta.test';
 delete process.env.NEXA_MANOS_TODOS;
 const mongoose = require('mongoose');
 const llm = require('../modulos/nexus/llm');
+require('../modulos/limites').permitir = async () => true;   // sin Mongo: los topes se prueban en nexaBlindaje.test.js
 let bien = 0, mal = 0;
 const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '✓' : '✗'} ${n}${ok || !det ? '' : `\n      ${det}`}`); };
 const cadena = v => { const c = { select: () => c, sort: () => c, limit: () => c, lean: async () => v, then: (a, b) => Promise.resolve(v).then(a, b) }; return c; };
