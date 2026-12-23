@@ -43,6 +43,10 @@ final class Ajustes {
     static void flotante(Context c, boolean si) { p(c).edit().putBoolean("flotante", si).apply(); }
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
+    // Dónde dejó la persona el botón flotante, como fracción del espacio libre de la pantalla (así sirve al girarla). -1: sin mover.
+    static float flotanteX(Context c) { return p(c).getFloat("flotante_x", -1f); }
+    static float flotanteY(Context c) { return p(c).getFloat("flotante_y", -1f); }
+    static void flotanteEn(Context c, float x, float y) { p(c).edit().putFloat("flotante_x", x).putFloat("flotante_y", y).apply(); }
     // Decir quién llama y contestar por voz (encendido en cuanto estén los permisos de teléfono)
     static boolean llamadas(Context c) { return p(c).getBoolean("llamadas", true); }
     static void llamadas(Context c, boolean si) { p(c).edit().putBoolean("llamadas", si).apply(); }

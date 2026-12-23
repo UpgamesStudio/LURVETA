@@ -127,6 +127,12 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     }
 
     /** Lo que se escribe o se dicta en el modo teléfono: orden directa, pregunta o tarea para Nexa. */
+    /** Las órdenes de ejemplo, de la lista única de capacidades (para la ayuda de la app). */
+    @JavascriptInterface
+    public String capacidades() {
+        return Capacidades.ayuda();
+    }
+
     @JavascriptInterface
     public boolean pedir(String texto) {
         ManosNexa m = ManosNexa.viva;
