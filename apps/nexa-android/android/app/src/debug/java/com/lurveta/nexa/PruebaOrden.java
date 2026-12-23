@@ -73,6 +73,11 @@ public class PruebaOrden extends BroadcastReceiver {
             // pruebas va apagada salvo que una escena la pida («--es alma si»)
             if (i.hasExtra("alma")) { Alma.enPrueba = "si".equals(i.getStringExtra("alma")) ? 1 : 0; Log.i("ManosNexa", "prueba: alma=" + (Alma.enPrueba == 1 ? "si" : "no")); return; }
             if (Alma.enPrueba < 0) Alma.enPrueba = 0;
+            // Punto 41, «Contesto por ti»: contestar al segundo, mirar la hora y Lurveta seguido, y empezar de cero
+            if (i.hasExtra("contesto_ritmo")) { ContestoNexa.pruebaRitmoMs = Long.parseLong(i.getStringExtra("contesto_ritmo")); Log.i("ManosNexa", "prueba: contesto a los " + ContestoNexa.pruebaRitmoMs + " ms"); return; }
+            if (i.hasExtra("contesto_vigia")) { ContestoNexa.pruebaVigiaMs = Long.parseLong(i.getStringExtra("contesto_vigia")); Log.i("ManosNexa", "prueba: contesto mira cada " + ContestoNexa.pruebaVigiaMs + " ms"); return; }
+            if (i.hasExtra("contesto_borrar")) { ContestoNexa.borrarParaPrueba(app, "todo".equals(i.getStringExtra("contesto_borrar"))); Log.i("ManosNexa", "prueba: contesto por ti, de cero"); return; }
+            if (i.hasExtra("contesto_vence")) { ContestoNexa.vencerParaPrueba(app); Log.i("ManosNexa", "prueba: contesto por ti vence ya"); return; }
             // Punto 34, costumbres: una app que hace de juego, un reloj fijo «dia|hora|minuto», días vistos y revisar ya
             if (i.hasExtra("costumbre_tipo")) { ManosNexa.pruebaCostumbreTipo = i.getStringExtra("costumbre_tipo"); Log.i("ManosNexa", "prueba: costumbre tipo " + ManosNexa.pruebaCostumbreTipo); return; }
             if (i.hasExtra("costumbre_reloj")) { String r = i.getStringExtra("costumbre_reloj"); ManosNexa.pruebaCostumbreReloj = "real".equals(r) ? null : r; Log.i("ManosNexa", "prueba: costumbre reloj " + r); return; }

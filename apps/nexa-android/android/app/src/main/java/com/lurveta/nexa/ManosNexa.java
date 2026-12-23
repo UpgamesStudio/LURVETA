@@ -1558,6 +1558,7 @@ public class ManosNexa extends AccessibilityService {
             case "prefiere": return prefiere(a.optString("contacto"), a.optString("app"));
             case "olvidar": return olvidarDe(a.optString("que"), a.optString("contacto"));
             case "aprendido": return aprendidoDicho();
+            case "ausencia": return ausencia(a);
             case "trato": return trato(a.optString("contacto"), a.optString("trato"));
             case "buscar": return buscarEnWeb(texto, a.optString("donde"));
             case "musica": return musica(a.optString("app"), texto);
@@ -1832,6 +1833,10 @@ public class ManosNexa extends AccessibilityService {
 
     /** Al desbloquear la persona: lo que había quedado pendiente se hace ahora. */
     void alDesbloquear() {
+        // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
+        String u = urgenteEspera;
+        if (u != null) { urgenteEspera = null; if (panel != null) panel.sinAparte(); ui.postDelayed(() -> { if (!ordenar(u)) urgenteEspera = u; }, 1200); return; }
+        if (ContestoNexa.resumenPendiente(this) != null && !ContestoNexa.encendida(this)) { ui.postDelayed(() -> ordenar("[{\"tipo\":\"ausencia\",\"accion\":\"resumen\",\"solo\":true}]"), 1500); }
         String p = pendientes;
         pendientes = null;
         if (p == null || SystemClock.uptimeMillis() > pendientesHasta) return;
@@ -2795,6 +2800,316 @@ public class ManosNexa extends AccessibilityService {
             String a = Alma.decir(this, d);
             return a == null ? normal : a;
         } catch (Exception e) { return normal; }
+    }
+
+    // ── 0.6, punto 41: «Contesto por ti» (pantallas 4-1 a 4-5) ──────────────
+    private volatile String urgenteEspera;          // lo urgente que llegó con el celular bloqueado: se cuenta al desbloquear
+    private volatile long urgentePuesta;            // cuándo quedó puesta la pantalla de lo urgente (para decir «ya le avisé»)
+
+    /** Pregunta con una página y espera la respuesta en este hilo (null: no se pudo preguntar; "": no se oyó nada). */
+    private String preguntaYEspera(String texto, PanelNexa.Tarjeta t, long ms) {
+        final PanelNexa p = panel;
+        if (p == null) return null;
+        final String[] oido = { null };
+        final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
+        proxima = null;
+        p.preguntar(texto, d -> { oido[0] = d == null ? "" : d; listo.countDown(); }, t);
+        try { if (!listo.await(ms + texto.length() * 85L, java.util.concurrent.TimeUnit.MILLISECONDS)) return ""; }      // contando lo que tarda en decirlo
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
+        return oido[0];
+    }
+
+    private static String hastaDicho(long hasta, boolean volver, long ahora) {
+        if (volver) return "hasta que digas «ya volví», o 2 horas como mucho";
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(hasta);
+        java.util.Calendar h = java.util.Calendar.getInstance();
+        h.setTimeInMillis(ahora);
+        boolean otroDia = c.get(java.util.Calendar.DAY_OF_YEAR) != h.get(java.util.Calendar.DAY_OF_YEAR);
+        String hora = Ordenes.horaDicha(c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)).replace(":00 ", " ");
+        return "hasta " + hora + (otroDia ? " de mañana" : "");
+    }
+
+    /** La pantalla 4-1 aprobada: qué hace, los dos interruptores, hasta cuándo, la familia, el tope y «Empezar» / «Cancelar». */
+    private PanelNexa.Tarjeta paginaActivar(final boolean business, final boolean lurveta, final String hasta, final String familia) {
+        return PanelNexa.Tarjeta.pagina("contesto por ti", "", c -> {
+            PaginaNexa g = new PaginaNexa(c, PaginaNexa.BG, 0);
+            g.cab("Contesto por ti");
+            g.aro(195, 164, 46, 10, -45, 16, PaginaNexa.CR, PaginaNexa.AM, 8); g.ok(195, 164, 24, PaginaNexa.CR, 3);
+            g.T(24, 252, "Mientras estás ocupado", true, 26, PaginaNexa.CR, 'l');
+            g.P(24, 284, "Converso con quien te escriba, averiguo qué quiere y te aviso de una si es urgente.", false, 17, PaginaNexa.GR, 342, 24, 'l');
+            float y = 350;
+            String[][] canales = { { "WhatsApp Business", "Desde la notificación", business ? "sin business" : "con business" }, { "Chat de Lurveta", "Aunque el celular esté apagado", lurveta ? "sin lurveta" : "con lurveta" } };
+            boolean[] on = { business, lurveta };
+            for (int i = 0; i < 2; i++) {
+                g.R(24, y, 342, 72, 22, PaginaNexa.CA); g.T(48, y + 32, canales[i][0], true, 18, PaginaNexa.CR, 'l'); g.T(48, y + 56, canales[i][1], false, 15, PaginaNexa.GR, 'l');
+                g.interruptor(298, y + 22, on[i], canales[i][2]); y += 82;
+            }
+            String[][] filas = { { "Hasta", hasta }, { "A tu familia", familia }, { "Por persona", Ausencia.TOPE_PERSONA + " mensajes como máximo" } };
+            for (String[] f : filas) { g.R(24, y, 342, 56, 20, PaginaNexa.CA); g.T(48, y + 35, f[0], true, 17, PaginaNexa.CR, 'l'); g.T(342, y + 35, f[1], false, 15, PaginaNexa.GR, 'e'); y += 64; }
+            g.dos(756, "Empezar", "Cancelar", 60, "empieza", "cancela");
+            return g;
+        });
+    }
+
+    private static String familiaCorta(String nombres) {
+        if (nombres.isEmpty()) return "Dime «Nati es mi hermana»";
+        String[] n = nombres.split(", ");
+        String t = n.length <= 2 ? nombres : n[0] + ", " + n[1] + " y " + (n.length - 2) + " más";
+        return t + " · con otro trato";
+    }
+
+    private Hecho ausencia(JSONObject a) {
+        final String tipo = "ausencia";
+        String accion = a.optString("accion");
+        long ahora = ContestoNexa.ahora();
+        Ausencia x = ContestoNexa.estado(this);
+        switch (accion) {
+            case "familia": {
+                String quien = ContestoNexa.nombre(Ausencia.clave(a.optString("quien")));
+                if (!a.optString("usuario").isEmpty()) {
+                    ContestoNexa.enLurveta(this, quien, a.optString("usuario"));
+                    if (x.encendida) ContestoNexa.cambiarCanales(this, x.business, x.lurveta);
+                    return new Hecho(tipo, true, "Listo. En Lurveta, @" + a.optString("usuario").replaceAll("^@", "") + " es " + quien + ", de tu familia.");
+                }
+                ContestoNexa.familia(this, quien, a.optString("relacion", "familia"));
+                synchronized (ContestoNexa.class) { Ausencia.Persona p = x.personas.get(quien); if (p != null) p.voz = "familia"; }
+                return new Hecho(tipo, true, "Listo, " + quien + " es de tu familia. Cuando conteste por ti, le hablo con cariño y por su nombre.");
+            }
+            case "no_familia": {
+                String quien = ContestoNexa.nombre(Ausencia.clave(a.optString("quien")));
+                return new Hecho(tipo, true, ContestoNexa.sinFamilia(this, quien) ? "Listo, " + quien + " ya no está en tu familia." : quien + " no estaba en tu familia.");
+            }
+            case "carino":
+                ContestoNexa.carino(this, a.optString("texto"));
+                return new Hecho(tipo, true, "Listo. Cuando le conteste a tu familia, le digo: «" + a.optString("texto") + "»");
+            case "canal": {
+                String c = a.optString("canal"), si = a.optString("si");
+                boolean[] k = x.encendida ? new boolean[] { x.business, x.lurveta } : ContestoNexa.canales(this);
+                boolean bus = k[0], lur = k[1];
+                if ("solo".equals(si)) { bus = c.equals("business"); lur = c.equals("lurveta"); }
+                else if (c.equals("business")) bus = "si".equals(si); else lur = "si".equals(si);
+                String error = ContestoNexa.cambiarCanales(this, bus, lur);
+                if (error != null) return new Hecho(tipo, false, error);
+                String donde = bus && lur ? "en Business y en Lurveta" : bus ? "solo en Business" : lur ? "solo en Lurveta" : "en ningún lado";
+                return new Hecho(tipo, true, (x.encendida ? "Listo, ahora contesto " : "Listo, la próxima vez contesto ") + donde + ".");
+            }
+            case "como_va": {
+                if (!x.encendida) return new Hecho(tipo, true, "Ahora no estoy contestando por ti. Dime «responde mis mensajes mientras…» y empiezo.");
+                int n = 0, u = 0;
+                synchronized (ContestoNexa.class) { for (Ausencia.Persona p : x.personas.values()) if (p.deNexa > 0) { n++; if (p.urgente) u++; } }
+                cursoDeContesto(true);
+                return new Hecho(tipo, true, "Llevo " + Ausencia.tiempo(ahora - x.desde) + " contestando por ti. " + (n == 0 ? "Todavía no me ha escrito nadie." : "Hablé con " + Ausencia.cuantas(n) + (u == 0 ? ", nada urgente." : ", " + (u == 1 ? "1 con algo urgente." : u + " con algo urgente."))));
+            }
+            case "apagar": {
+                if (!x.encendida) {
+                    if (ContestoNexa.resumenPendiente(this) != null) return resumenAusencia(false);
+                    return new Hecho(tipo, true, "No estaba contestando por ti.");
+                }
+                ContestoNexa.terminar(this);
+                return resumenAusencia(false);
+            }
+            case "resumen": return resumenAusencia(a.optBoolean("solo"));
+            case "urgente": return urgenteAusencia(a);
+            default: break;
+        }
+        // encender
+        boolean[] k = ContestoNexa.canales(this);
+        boolean bus = k[0], lur = k[1];
+        String can = a.optString("canales");
+        if (can.equals("business")) { bus = true; lur = false; } else if (can.equals("lurveta")) { bus = false; lur = true; }
+        if (bus) { Hecho h = sinAccesoAMensajes(tipo); if (h != null) return h; }
+        long hasta = -1; boolean volver = false;
+        String hs = a.optString("hasta");
+        if (hs.equals("volver")) { volver = true; hasta = ahora + Ausencia.DEFECTO; }
+        else if (!hs.isEmpty()) try { hasta = Long.parseLong(hs); } catch (Exception ignorada) { /* sin hora */ }
+        if (x.encendida && hasta < 0) return new Hecho(tipo, true, "Ya estoy contestando por ti " + hastaDicho(x.hasta, x.hastaVolver, ahora) + ". Di «ya volví» para parar.");
+        boolean primera = ContestoNexa.primeraVez(this);
+        if (hasta < 0 && !primera) {
+            // «Si no dices hasta cuándo, te pregunta. Si no contestas, son 2 horas.»
+            String r = preguntaYEspera("¿Hasta qué hora contesto por ti?", null, 20000);
+            long h = r == null ? -1 : Ausencia.hastaDe(Ordenes.llano(r), ahora, java.util.TimeZone.getDefault());
+            if (h == Ausencia.VOLVER || h < 0) { volver = true; hasta = ahora + Ausencia.DEFECTO; } else hasta = h;
+        }
+        if (hasta < 0) { volver = true; hasta = ahora + Ausencia.DEFECTO; }
+        if (primera) {
+            // La primera vez: la pantalla 4-1, por voz y con los botones; los interruptores se tocan o se dicen
+            String pregunta = "Mientras estás ocupado, converso con quien te escriba por WhatsApp Business y por el chat de Lurveta, averiguo qué quiere y te aviso de una si es urgente. Contesto "
+                + hastaDicho(hasta, volver, ahora) + ". ¿Empiezo?";
+            boolean listo = false;
+            for (int vuelta = 0; vuelta < 5 && !listo; vuelta++) {
+                String r = preguntaYEspera(pregunta, paginaActivar(bus, lur, volver ? "que digas «ya volví» · o 2 horas" : hastaDicho(hasta, false, ahora).replaceFirst("^hasta ", ""), familiaCorta(ContestoNexa.nombresDeFamilia(this))), 30000);
+                String l = r == null ? "" : norma(r);
+                if (r == null || l.isEmpty()) return new Hecho(tipo, true, "No te oí, así que no contesto por ti todavía. Cuando quieras, dime «empieza a contestar por mí».");
+                if (l.matches("^(?:no|cancela|cancelar|cancelalo|mejor no|ahora no|deja|dejalo|olvidalo|nada)\\b.*")) return new Hecho(tipo, true, "Listo, no contesto por ti.");
+                boolean cambio = false;
+                if (l.matches(".*\\b(?:sin business|apaga business|no en business|solo lurveta|solo en lurveta|solamente lurveta)\\b.*")) { bus = false; cambio = true; }
+                if (l.matches(".*\\b(?:sin lurveta|apaga lurveta|no en lurveta|solo business|solo en business|solamente business)\\b.*")) { lur = false; cambio = true; }
+                if (l.matches(".*\\b(?:con business|en business tambien|tambien business|prende business|enciende business)\\b.*")) { bus = true; cambio = true; }
+                if (l.matches(".*\\b(?:con lurveta|en lurveta tambien|tambien lurveta|prende lurveta|enciende lurveta)\\b.*")) { lur = true; cambio = true; }
+                long h2 = Ausencia.hastaDe(l, ahora, java.util.TimeZone.getDefault());
+                if (h2 > 0) { hasta = h2; volver = false; cambio = true; } else if (h2 == Ausencia.VOLVER) { volver = true; hasta = ahora + Ausencia.DEFECTO; cambio = true; }
+                if (l.matches("^(?:si|empieza|empezar|empieze|empiece|empiezalo|dale|listo|hazlo|de una|ok|okay|claro|arranca|vale|hagale|por favor|perfecto|bueno)\\b.*") && !cambio) { listo = true; break; }
+                if (!cambio) pregunta = "Di «empezar» para que conteste por ti, o «cancelar».";
+                else pregunta = "Listo. Contesto " + (bus && lur ? "en Business y en Lurveta" : bus ? "solo en Business" : lur ? "solo en Lurveta" : "en ningún lado") + ", " + hastaDicho(hasta, volver, ahora) + ". ¿Empiezo?";
+            }
+            if (!listo) return new Hecho(tipo, true, "Listo, no contesto por ti todavía.");
+            if (bus) { Hecho h = sinAccesoAMensajes(tipo); if (h != null) return h; }
+        }
+        String error = ContestoNexa.encender(this, hasta, volver, bus, lur);
+        if (error != null) return new Hecho(tipo, false, error);
+        if (primera) ContestoNexa.vista(this);
+        new Thread(() -> { dormir(4500); cursoDeContesto(true); }).start();      // la tarjeta 4-2 espera la página: fuera del hilo de la pantalla
+        String donde = bus && lur ? "" : bus ? " solo en Business" : " solo en Lurveta";
+        return new Hecho(tipo, true, (x.encendida ? "Listo, sigo contestando por ti" : "Listo, contesto por ti") + donde + " " + hastaDicho(hasta, volver, ahora) + ". Di «ya volví» para parar.");
+    }
+
+    /** La tarjeta 4-2 sobre la app que esté delante: cuánto lleva y con cuántos habló. No se toca: los toques pasan a la app. */
+    void cursoDeContesto() { cursoDeContesto(false); }
+
+    private void cursoDeContesto(boolean pedido) {
+        final Ausencia x = ContestoNexa.estado(this);
+        if (!x.encendida || panel == null) return;
+        String no = porQueNoHablar();
+        if (no != null && !(pedido && "ocupada".equals(no))) return;
+        int n = 0, u = 0;
+        boolean bus = false, lur = false;
+        synchronized (ContestoNexa.class) { for (Ausencia.Persona p : x.personas.values()) if (p.deNexa > 0) { n++; if (p.urgente) u++; if ("lurveta".equals(p.canal)) lur = true; else bus = true; } }
+        final String donde = x.business && x.lurveta ? "Business y Lurveta" : x.business ? "Business" : "Lurveta";
+        final String linea = (n == 0 ? "Todavía nadie me ha escrito en " + donde + "." : "Hablé con " + Ausencia.cuantas(n) + " en " + donde + ". " + (u == 0 ? "Nada urgente." : u == 1 ? "1 urgente." : u + " urgentes."))
+            + " Di «ya volví» para parar.";
+        final String lleva = Ausencia.corto(ContestoNexa.ahora() - x.desde);
+        panel.aparte("contesto por ti, en curso", c -> {
+            PaginaNexa g = new PaginaNexa(c, 0, 0);
+            g.R(24, 660, 342, 140, 26, PaginaNexa.BG);
+            g.T(48, 700, "Contesto por ti", true, 20, PaginaNexa.CR, 'l'); g.T(342, 700, lleva, false, 15, PaginaNexa.GR, 'e');
+            g.P(48, 730, linea, false, 16, PaginaNexa.GR, 300, 22, 'l');
+            return g;
+        }, false, 6000);
+    }
+
+    /**
+     * Lo urgente (pantallas 4-3 y 4-4). Lo llama ContestoNexa desde su hilo; devuelve true si el aviso quedó puesto en la
+     * pantalla. Con el celular bloqueado solo dice quién; el detalle, al desbloquear.
+     */
+    boolean urgenteDeContesto(String quien, String por, String motivo, String clave) {
+        String paso;
+        try { paso = new JSONArray().put(new JSONObject().put("tipo", "ausencia").put("accion", "urgente").put("quien", quien).put("por", por).put("motivo", motivo == null ? "" : motivo)).toString(); }
+        catch (Exception e) { return false; }
+        if (panel == null) return false;
+        boolean bloqueado = false;
+        try { android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE); bloqueado = km != null && km.isKeyguardLocked(); } catch (Exception ignorada) { /* sin saber */ }
+        if (bloqueado) {
+            urgenteEspera = paso;
+            final String q = quien;
+            boolean puesta = panel.aparte("es urgente, con el celular bloqueado", c -> {
+                PaginaNexa g = new PaginaNexa(c, PaginaNexa.AM, 0);
+                g.T(195, 90, "Es urgente", true, 20, PaginaNexa.BG, 'm');
+                g.aro(195, 260, 104, 18, -45, 14, PaginaNexa.BG, PaginaNexa.CR, 14);
+                g.T(195, 276, q, true, q.length() > 9 ? Math.max(24, 44 * 9f / q.length()) : 44, PaginaNexa.BG, 'm');
+                g.P(24, 450, q + " te escribió algo urgente.", true, 26, PaginaNexa.TN, 342, 34, 'l');
+                g.P(24, 530, "Desbloquea y te digo qué pasa. Con el celular bloqueado solo digo quién.", false, 19, PaginaNexa.TN, 342, 27, 'l');
+                g.boton(24, 740, 342, 72, "Desbloquear", PaginaNexa.BG, PaginaNexa.CR, "quitar");
+                return g;
+            }, true, 0);
+            decirEnVoz("Es urgente. " + quien + " te escribió algo urgente. Desbloquea y te digo qué pasa.");
+            Registro.i(TAG, "contesto: lo urgente con el celular bloqueado: solo digo quién");
+            return puesta;
+        }
+        long t0 = SystemClock.uptimeMillis();
+        if (ordenar(paso)) {
+            // «Ya le avisé» solo cuando la pantalla quedó puesta de verdad
+            for (int k = 0; k < 40 && urgentePuesta < t0; k++) dormir(100);
+            return urgentePuesta >= t0;
+        }
+        // Nexa estaba en otra cosa: lo muestra apenas termine (el aviso con sonido ya salió)
+        final String p2 = paso;
+        trabajo.postDelayed(new Runnable() { int k = 0; @Override public void run() { if (!ordenar(p2) && ++k < 8) trabajo.postDelayed(this, 4000); } }, 4000);
+        return false;
+    }
+
+    private Hecho urgenteAusencia(JSONObject a) {
+        final String tipo = "ausencia";
+        final String quien = a.optString("quien"), por = a.optString("por"), frase = Ausencia.frasUrgente(quien, a.optString("motivo"));
+        final boolean lurveta = "Lurveta".equals(por);
+        final String llamar = lurveta ? "Abrir Lurveta" : "Llamar a " + quien;
+        PanelNexa.Tarjeta t = PanelNexa.Tarjeta.pagina("es urgente", "", c -> {
+            urgentePuesta = SystemClock.uptimeMillis();
+            PaginaNexa g = new PaginaNexa(c, PaginaNexa.AM, 0);
+            g.T(195, 90, "Es urgente", true, 20, PaginaNexa.BG, 'm');
+            g.aro(195, 260, 104, 18, -45, 14, PaginaNexa.BG, PaginaNexa.CR, 14);
+            g.T(195, 276, quien, true, quien.length() > 9 ? Math.max(24, 44 * 9f / quien.length()) : 44, PaginaNexa.BG, 'm');
+            g.P(24, 450, frase, true, 26, PaginaNexa.TN, 342, 34, 'l');
+            g.boton(24, 652, 342, 72, llamar.length() > 22 ? (lurveta ? "Abrir Lurveta" : "Llamar") : llamar, PaginaNexa.BG, PaginaNexa.CR, lurveta ? "abre lurveta" : "llamar");
+            g.boton(24, 740, 342, 72, "Después", PaginaNexa.AM2, PaginaNexa.BG, "despues");
+            return g;
+        });
+        Registro.i(TAG, "contesto: muestro lo urgente");
+        String r = preguntaYEspera("Es urgente. " + frase + (lurveta ? " ¿Abro Lurveta, o lo dejas para después?" : " ¿Llamo a " + quien + ", le contesto algo, o lo dejas para después?"), t, 30000);
+        String l = r == null ? "" : norma(r);
+        if (l.matches("^(?:llamar|llamala|llamalo|llama|llamale|marcale|marca|si llamala|si llamalo)\\b.*") && !lurveta) {
+            trabajo.postDelayed(() -> pedir("llama a " + quien), 600);
+            return new Hecho(tipo, true, "Llamo a " + quien + ".").mudo();
+        }
+        if (l.matches("^(?:abre|abrir|abrelo) lurveta.*") || (lurveta && l.matches("^(?:si|abre|abrir|dale)\\b.*"))) { trabajo.postDelayed(() -> pedir("abre lurveta"), 600); return new Hecho(tipo, true, "Abro Lurveta.").mudo(); }
+        java.util.regex.Matcher ml = java.util.regex.Pattern.compile("^(?:dile|contestale|respondele|escribele|responde|contesta|mandale)(?: que| diciendo que)? (.+)$").matcher(l);
+        if (!lurveta && ml.matches() && r != null) {
+            // Lo que él dicta va como suyo, desde la misma notificación, con la hoja «Antes de enviar» de siempre
+            String dicho = r.trim().replaceFirst("(?i)^\\s*(?:dile|contéstale|contestale|respóndele|respondele|escríbele|escribele|responde|contesta|mándale|mandale)(?:\\s+(?:que|diciendo que))?\\s+", "");
+            if (!dicho.isEmpty()) dicho = Character.toUpperCase(dicho.charAt(0)) + dicho.substring(1);
+            try {
+                final String pasos = new JSONArray().put(new JSONObject().put("tipo", "responder").put("de", quien).put("texto", dicho)).toString();
+                trabajo.postDelayed(() -> { paraPanel = true; if (!ordenar(pasos)) paraPanel = false; }, 600);
+            } catch (Exception ignorada) { /* claves fijas */ }
+            return new Hecho(tipo, true, "").mudo();
+        }
+        if (l.isEmpty() || l.matches("^(?:despues|luego|mas tarde|ahorita no|ahora no|yo le escribo|yo la llamo|yo lo llamo|no|nada|listo|ok|okay|gracias)\\b.*"))
+            return new Hecho(tipo, true, "Listo. Sigo contestando por ti.");
+        final String otra = r;
+        trabajo.postDelayed(() -> pedir(otra), 600);
+        return new Hecho(tipo, true, "").mudo();
+    }
+
+    /** Lo que se le cuenta al volver (pantalla 4-5): quién escribió, por dónde, qué quería y qué le dijo Nexa. */
+    private Hecho resumenAusencia(boolean soloSiHay) {
+        final String tipo = "ausencia";
+        final List<Ausencia.Persona> l = ContestoNexa.resumenPendiente(this);
+        if (l == null) return soloSiHay ? new Hecho(tipo, true, "").mudo() : new Hecho(tipo, true, "No tengo nada pendiente de cuando no estabas.");
+        final long duro = ContestoNexa.duro(this);
+        String dicho = Ausencia.resumenDicho(l, duro);
+        if (l.isEmpty()) { ContestoNexa.resumenDicho(this); return new Hecho(tipo, true, "Listo, ya no contesto por ti. " + dicho); }
+        PanelNexa.Tarjeta t = PanelNexa.Tarjeta.pagina("mientras no estabas", "", c -> {
+            PaginaNexa g = new PaginaNexa(c, PaginaNexa.BG, 0);
+            g.cab("Mientras no estabas");
+            g.P(24, 130, "Hablé con " + Ausencia.cuantas(l.size()) + " en " + Ausencia.tiempo(duro) + ". Esto es lo que querían:", false, 17, PaginaNexa.GR, 342, 24, 'l');
+            for (int i = 0; i < l.size() && i < 4; i++) {
+                Ausencia.Persona p = l.get(i);
+                float y = 200 + i * 130;
+                if (i == 3) { g.T(24, y + 20, l.size() == 4 ? "Y " + p.nombre + ", por " + Ausencia.porDonde(p) + "." : "Y " + (l.size() - 3) + " personas más. Te las digo en voz alta.", false, 16, PaginaNexa.GR, 'l'); break; }
+                g.R(24, y, 342, 116, 26, PaginaNexa.CA);
+                g.T(48, y + 38, p.nombre + " · " + Ausencia.porDonde(p) + (p.urgente ? " · urgente" : ""), true, 20, p.urgente ? PaginaNexa.AM : PaginaNexa.CR, 'l');
+                String q = (p.quiso.isEmpty() ? "No alcanzó a decir qué quería" : p.quiso) + Ausencia.punto(p.quiso.isEmpty() ? "x" : p.quiso) + " " + (p.lediji.isEmpty() ? Ausencia.lediji(p) : p.lediji);
+                if (q.length() > 84) q = q.substring(0, 82).replaceFirst("\\s+\\S*$", "") + "…";
+                g.P(48, y + 66, q, false, 16, PaginaNexa.GR, 296, 22, 'l');
+            }
+            g.dos(744, "Leer los chats", "Listo", 68, "lee los chats", "listo");
+            return g;
+        });
+        Registro.i(TAG, "contesto: te cuento con quién hablé (" + l.size() + ")");
+        String r = preguntaYEspera(dicho + " ¿Te leo los chats?", t, 30000);
+        ContestoNexa.resumenDicho(this);
+        String n = r == null ? "" : norma(r);
+        if (n.matches("^(?:si|lee|leelos|leemelos|leer|dale|claro|por favor|de una|bueno)\\b.*")) {
+            trabajo.postDelayed(() -> pedir("lee mis mensajes"), 700);
+            return new Hecho(tipo, true, "").mudo();
+        }
+        return new Hecho(tipo, true, "Listo.");
+    }
+
+    /** Se acabó el tiempo: el resumen se dice ya si se puede hablar; si no, al desbloquear o al pedirlo. */
+    void resumenDeContesto(boolean pedido) {
+        if (!pedido && porQueNoHablar() != null) { Registro.i(TAG, "contesto: el resumen queda para cuando se pueda hablar"); return; }
+        trabajo.postDelayed(() -> ordenar("[{\"tipo\":\"ausencia\",\"accion\":\"resumen\",\"solo\":true}]"), 800);
     }
 
     /** «Olvida que a mamita le hablo de tú»: borra ese dato de esa persona (pantalla 3-4, por voz). */

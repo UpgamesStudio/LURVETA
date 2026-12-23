@@ -145,7 +145,7 @@ for d in 19997 19998 19999; do gancho "--es costumbre_vio 'com.android.settings|
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
 # 1. El primer día que ya es costumbre: pide permiso; «sí» la deja propuesta
-gancho "--es costumbre_reloj 20000|20|5" 1
+gancho "--es costumbre_reloj '20000|20|5'" 1
 gancho "--es costumbre_revisar si" 1
 espera_n 'costumbre: pido permiso' 1 20
 espera_n 'panel: escuchando (una respuesta)' 1 20
@@ -153,11 +153,11 @@ gancho "--es oido 'sí'" 1
 espera_n 'costumbre: contestó' 1 20
 sleep 4
 # en el mismo día no vuelve a preguntar por ella
-gancho "--es costumbre_reloj 20000|20|12" 1
+gancho "--es costumbre_reloj '20000|20|12'" 1
 gancho "--es costumbre_revisar si" 2
 marca 'COSTUMBRE PERMISO' "$FC2" 30
 # 2. Al día siguiente la propone ella; con «sí» abre la app
-gancho "--es costumbre_reloj 20001|20|5" 1
+gancho "--es costumbre_reloj '20001|20|5'" 1
 gancho "--es costumbre_revisar si" 1
 espera_n 'costumbre: propongo' 1 20
 espera_n 'panel: escuchando (una respuesta)' 1 20
@@ -167,10 +167,92 @@ sleep 5
 echo "tras el sí, delante: $(delante)"
 marca 'COSTUMBRE PROPUESTA' "$FC2" 30
 # 3. De noche no habla primero
-gancho "--es costumbre_reloj 20002|22|0" 1
+gancho "--es costumbre_reloj '20002|22|0'" 1
 gancho "--es costumbre_revisar si" 2
 marca 'COSTUMBRE DE NOCHE' "$FC2" 20
 gancho "--es costumbre_reloj real" 1
 gancho "--es costumbre_tipo ninguno" 1
 gancho "--es costumbre_borrar si" 1
+$ADB shell input keyevent 3; sleep 2
+
+echo "=== 0.6 CONTESTO POR TI: contesta en Business por ti, nunca en WhatsApp normal ni en grupos, avisa lo urgente y te cuenta al volver (punto 41) ==="
+# Un WhatsApp de mentira pone las notificaciones (con su botón «Responder»); el servidor simulado hace de /nexus/atender
+OYENTE=com.lurveta.nexa/com.lurveta.nexa.MensajesNexa
+FC3='contesto:|panel: dice|panel: página|WAFALSO RESPUESTA|fin ok|prueba: contesto|POST /nexus'
+$ADB shell input keyevent 3; sleep 2
+$ADB logcat -c || true
+$ADB shell cmd notification allow_listener $OYENTE
+espera_n 'mensajes: acceso a notificaciones activo' 1 20
+gancho "--es wa_prueba 1" 1
+gancho "--es contesto_borrar todo" 1
+gancho "--es contesto_ritmo 1500" 1
+gancho "--es contesto_vigia 3000" 1
+curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?resumen_lurveta=si&urgente_lurveta=no"; echo
+decir 'nexa mamita es mi mamá' 6
+marca 'CONTESTO FAMILIA' "$FC3" 10
+# 1. La primera vez sale la pantalla 4-1; «empezar» lo enciende en el servidor con los dos canales
+decir 'nexa responde mis mensajes mientras estoy en el gym por dos horas' 2
+espera_n 'panel: página «contesto por ti»' 1 25
+espera_n 'panel: escuchando (una respuesta)' 1 25
+sleep 1; foto e07-41-activar
+gancho "--es oido 'empezar'" 1
+espera_n 'contesto: encendido' 1 25
+espera_n 'panel: página aparte «contesto por ti, en curso»' 1 15
+sleep 1; foto e07-41-curso
+sleep 5
+marca 'CONTESTO ENCENDIDO' "$FC3" 30
+grep -E "POST /nexus/ausencia" "$S/servidor-prueba${SUFIJO}.txt" | tail -n 2
+# 2. Un cliente por Business: le contesta la voz de clientes, desde la notificación
+gancho "--es wa_aviso 'id=41;app=business;chat=Carlos Ruiz;textos=Hola, cuánto vale el reloj azul?'" 1
+espera_n 'WAFALSO RESPUESTA a Carlos Ruiz' 1 25
+gancho "--es wa_aviso 'id=41;app=business;chat=Carlos Ruiz;textos=Hola, cuánto vale el reloj azul?|El de la foto, para regalar'" 1
+espera_n 'WAFALSO RESPUESTA a Carlos Ruiz' 2 25
+sleep 2
+marca 'CONTESTO CLIENTE' "$FC3" 30
+# 3. En WhatsApp normal y en un grupo de Business no contesta nada
+gancho "--es wa_aviso 'id=42;app=whatsapp;chat=Pedro;textos=Hola, estás?'" 1
+gancho "--es wa_aviso 'id=43;app=business;grupo=1;chat=Ventas;de=Ana;textos=Hola a todos'" 1
+gancho "--es wa_aviso 'id=46;app=business;chat=85432;textos=Tu código de verificación es 482913'" 1
+sleep 8
+marca 'CONTESTO NUNCA' "$FC3" 30
+# 4. La familia, con su trato
+gancho "--es wa_aviso 'id=44;app=business;chat=Mamita;textos=Hola mijo, vas a almorzar?'" 1
+espera_n 'WAFALSO RESPUESTA a Mamita' 1 25
+sleep 2
+marca 'CONTESTO MAMITA' "$FC3" 20
+# 5. Lo urgente: la pantalla ámbar primero, y solo después «ya le avisé»
+gancho "--es wa_aviso 'id=45;app=business;chat=Nati;textos=Es urgente, se me quedaron las llaves adentro'" 1
+espera_n 'panel: página «es urgente»' 1 25
+sleep 2; foto e07-41-urgente
+espera_n 'WAFALSO RESPUESTA a Nati' 1 25
+espera_n 'panel: escuchando (una respuesta)' 2 20
+gancho "--es oido 'después'" 1
+sleep 4
+marca 'CONTESTO URGENTE' "$FC3" 30
+# 6. Lo urgente del chat de Lurveta: lo ve el servidor y llega como un aviso de Nexa, sin el texto
+curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?urgente_lurveta=si"; echo
+espera_n 'contesto: aviso de Lurveta (urgente)' 1 25
+espera_n 'panel: página «es urgente»' 2 20
+espera_n 'panel: escuchando (una respuesta)' 3 20
+gancho "--es oido 'después'" 1
+curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?urgente_lurveta=no"; echo
+sleep 4
+marca 'CONTESTO LURVETA' "$FC3" 30
+# 7. «Ya volví»: lo apaga en el servidor y cuenta con quién habló (pantalla 4-5); lo urgente primero
+decir 'nexa ya volví' 2
+espera_n 'panel: página «mientras no estabas»' 1 25
+espera_n 'panel: escuchando (una respuesta)' 4 25
+sleep 1; foto e07-41-resumen
+gancho "--es oido 'listo'" 1
+sleep 4
+marca 'CONTESTO VOLVÍ' "$FC3" 30
+grep -E "POST /nexus/ausencia|POST /nexus/atender|GET /nexus/ausencia" "$S/servidor-prueba${SUFIJO}.txt" | tail -n 12
+# 8. Apagado, ya no contesta
+gancho "--es wa_aviso 'id=47;app=business;chat=Sofia Gomez;textos=Hola, tienes el reloj negro?'" 1
+sleep 6
+marca 'CONTESTO APAGADO' "$FC3" 20
+gancho "--es contesto_borrar todo" 1
+gancho "--es contesto_ritmo -1" 1
+gancho "--es contesto_vigia -1" 1
+gancho "--es wa_prueba 0" 1
 $ADB shell input keyevent 3; sleep 2

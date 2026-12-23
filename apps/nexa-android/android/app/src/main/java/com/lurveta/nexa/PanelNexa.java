@@ -114,7 +114,7 @@ final class PanelNexa {
             if (panel == null && !armar()) { r.dicho(""); return; }
             fallos = 0;
             // la pantalla de la llamada se quita en cuanto hay respuesta: debajo está la de Android, que hay que poder tocar
-            alOir = t != null && t.llamada ? d -> { if (tarjeta == t) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; } r.dicho(d); } : r;
+            alOir = t != null && (t.llamada || t.pagina != null) ? d -> { if (tarjeta == t) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; } r.dicho(d); } : r;
             avisar(texto, this::escuchar);
         });
     }
@@ -509,6 +509,13 @@ final class PanelNexa {
         boolean simple;                 // lo que resultó, como bajo el dial del diseño: el texto, un renglón gris y la equis
         // 0.6: la hoja de abajo de las pantallas 2-1, 2-2 y 3-1 (asa, título grande, una caja, una nota y dos botones grandes)
         boolean hoja, llamada;
+        /** 0.6, punto 41: una página entera dibujada como en la hoja 4-contesto (4-1, 4-3 y 4-5). */
+        PaginaNexa.Hacer pagina; String nombrePagina = "";
+        static Tarjeta pagina(String nombre, String pregunta, PaginaNexa.Hacer h) {
+            Tarjeta t = new Tarjeta(nombre, "", pregunta, "", null, null, false, false);
+            t.pagina = h; t.nombrePagina = nombre;
+            return t;
+        }
         /** Pantalla 2-4 aprobada: la llamada que entra, a pantalla completa, con el aro grande, quién y por dónde. */
         static Tarjeta llamada(String quien, String por, String frase, String[] botones, String[] dichos) {
             Tarjeta t = new Tarjeta(quien, por, frase, "Di «sí» o «no»", botones, dichos, false, false);
@@ -550,6 +557,7 @@ final class PanelNexa {
     private boolean armarTarjeta(final Tarjeta t) {
         if (t.hoja) return armarHoja(t);
         if (t.llamada) return armarLlamada(t);
+        if (t.pagina != null) return armarPagina(t);
         try {
             final int fondoC = t.ambar ? 0xFFF2A65A : 0xFF09090B, tinta = t.ambar ? 0xFF09090B : 0xFFF4F1EC, tenue = t.ambar ? 0xC809090B : 0xFF9A948C;
             LinearLayout caja = new LinearLayout(s);
@@ -832,6 +840,66 @@ final class PanelNexa {
             return false;
         }
     }
+
+    /** 0.6, punto 41: una página de «Contesto por ti» a pantalla completa. Tocar un botón vale por decir su respuesta. */
+    private boolean armarPagina(final Tarjeta t) {
+        try {
+            android.widget.FrameLayout caja = new android.widget.FrameLayout(s);
+            PaginaNexa pg = t.pagina.hacer(s);
+            pg.alTocar(this::tocado);
+            caja.addView(pg, new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+            estado = texto("", 13, false, 0xFF9A948C);
+            estado.setVisibility(View.GONE);
+            caja.addView(estado);
+            campo = null;
+            caja.setContentDescription(pg.dicho());
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            pPanel = p;
+            escribiendo = false; teclado = false;
+            wm.addView(caja, p);
+            panel = caja;
+            Registro.i(TAG, "panel: página «" + t.nombrePagina + "»");
+            return true;
+        } catch (Exception e) {
+            Registro.w(TAG, "sin página " + t.nombrePagina, e);
+            panel = null;
+            return false;
+        }
+    }
+
+    // Una página aparte del panel (lo urgente con el celular bloqueado, la tarjeta «Contesto por ti» sobre otra app): no
+    // escucha ni se cierra sola con el panel. `tocable`: se puede tocar; si no, los toques pasan a la app de abajo.
+    private View aparte;
+    private final Runnable quitaAparte = () -> { if (aparte != null) { quitar(aparte); aparte = null; } };
+
+    /** Pone la página y avisa si quedó puesta. `ms` > 0: se quita sola a ese tiempo. */
+    boolean aparte(final String cual, final PaginaNexa.Hacer h, final boolean tocable, final long ms) {
+        final boolean[] puesta = { false };
+        final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
+        ui.post(() -> {
+            try {
+                ui.removeCallbacks(quitaAparte); quitaAparte.run();
+                PaginaNexa pg = h.hacer(s);
+                pg.alTocar(d -> { if ("quitar".equals(d)) quitaAparte.run(); else { quitaAparte.run(); enviar(d, false); } });
+                int f = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
+                if (!tocable) f |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, f, PixelFormat.TRANSLUCENT);
+                pg.setContentDescription(pg.dicho());
+                wm.addView(pg, p);
+                aparte = pg;
+                puesta[0] = true;
+                if (ms > 0) ui.postDelayed(quitaAparte, ms);
+                Registro.i(TAG, "panel: página aparte «" + cual + "»");
+            } catch (Exception e) { Registro.w(TAG, "sin página aparte " + cual, e); }
+            listo.countDown();
+        });
+        try { listo.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        return puesta[0];
+    }
+
+    void sinAparte() { ui.post(() -> { ui.removeCallbacks(quitaAparte); quitaAparte.run(); }); }
 
     /** El aro de Órbita grande de la pantalla 2-4 (radio 96, trazo 16, el punto a -45°) con el nombre y la app dentro. */
     private final class AroLlamada extends View {

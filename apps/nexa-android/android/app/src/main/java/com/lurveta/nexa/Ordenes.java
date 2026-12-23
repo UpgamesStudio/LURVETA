@@ -185,7 +185,7 @@ final class Ordenes {
     // «programa una alarma a las 6 am», «la alarma pa las 5 y media», «despiértame a las seis», «avísame cuando pase
     // una hora», «avísame en media hora», «temporizador de 10 minutos». Con un texto detrás («recuérdame en una hora
     // que…») ya no es un aviso por tiempo: eso es un recordatorio y no sale de aquí.
-    private static final String N = "(?:\\d{1,3}|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veinti[a-z]+"
+    static final String N = "(?:\\d{1,3}|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veinti[a-z]+"
         + "|(?:treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)(?: y (?:un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?)";
     private static final String UNIDAD = "(segundos?|segunditos?|segs?|minutos?|minuticos?|minutitos?|mins?|horas?|horitas?|hrs?|h)";
 
@@ -522,6 +522,9 @@ final class Ordenes {
         // «Ayúdame a buscar…» o «necesito ayuda con la tarea» son órdenes normales y no pasan por aquí.
         Matcher sos = SOS.matcher(todo);
         if (sos.matches()) return "[" + (sos.group(1) == null ? paso("emergencia") : paso("emergencia", "contacto", original.substring(sos.start(1), sos.end(1)).trim())) + "]";
+        // 0.6, punto 41: «responde mis mensajes mientras estoy en el gym», «ya volví», «Nati es mi hermana». La frase va entera
+        String ausencia = Ausencia.entender(todo, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());
+        if (ausencia != null) return "[" + ausencia + "]";
         // Recordatorios y citas: la frase va entera, porque trae comas e «y» que no son órdenes aparte («…, recuérdamelo»)
         long ahora = relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis();
         java.util.TimeZone zona = zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault();
