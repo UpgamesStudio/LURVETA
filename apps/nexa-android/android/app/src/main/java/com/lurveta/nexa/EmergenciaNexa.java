@@ -442,13 +442,16 @@ final class EmergenciaNexa {
         ui.postDelayed(disparo, 3000);
     }
 
-    private final Runnable disparo = () -> {
+    // (referencia a un método, no una lambda: una lambda aquí no puede usar `s` antes de que el constructor lo asigne)
+    private final Runnable disparo = this::disparar;
+
+    private void disparar() {
         if (!ventana) return;
         ventana = false;
         Log.i(TAG, "emergencia: pasaron los 3 segundos, pide ayuda");
         String dicho = pedir(null, null);
         if (dicho == null) ofrecerLinea("No tienes contactos de emergencia guardados."); else s.decirEnVoz(dicho);
-    };
+    }
 
     private void cancelar(String como) {
         ventana = false;
