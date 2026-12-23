@@ -398,7 +398,7 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54, true)}
     const radio = Math.round(Math.max(60, Math.min(132, innerWidth / 2 - 60, bajo ? H * .5 - 74 : H * .56 - 196)));
     return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-220px;height:520px;background:radial-gradient(closest-side,rgba(242,140,70,.13),rgba(242,140,70,0));pointer-events:none"></div>
 <div style="position:relative;padding:0 20px">${cabeza}<div class="nxa-solo-pc" style="justify-content:flex-end"><span class="nxa-globo" data-nxa-texto>${esc(t) || '…'}</span></div></div>
-<div class="nxa-escucha${bajo ? ' nxa-bajo' : ''}"><div class="nxa-escucha-aro" style="margin-top:-${radio}px;width:${2 * radio}px;height:${2 * radio}px">${NX.hueco('oye', radio, 14)}<p class="nxa-dicho" data-nxa-texto data-largo="${largoDe(t)}">${esc(t)}</p></div><p class="nxa-t">Te escucho</p><p class="nxa-s">Cuando te calles, te respondo</p></div>`;
+<div class="nxa-escucha${bajo ? ' nxa-bajo' : ''}${nxaFase === 'oye' ? '' : ' nxa-nueva'}"><div class="nxa-escucha-aro" style="margin-top:-${radio}px;width:${2 * radio}px;height:${2 * radio}px">${NX.hueco('oye', radio, 14)}<p class="nxa-dicho" data-nxa-texto data-largo="${largoDe(t)}">${esc(t)}</p></div><p class="nxa-t">Te escucho</p><p class="nxa-s">Cuando te calles, te respondo</p></div>`;
   }
   const largoDe = t => t.length > 90 ? 'mucho' : t.length > 40 ? 'si' : '';
   // Pie de la conversación: un solo «Nueva conversación» y, si hay conversaciones de antes, «Historial»
@@ -660,10 +660,12 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
   // Lee los eventos «parcial» (texto mientras escribe), «fin» (la respuesta completa) y «error» de /nexus/chat en vivo
   /** La respuesta como texto corrido, para leerla en voz alta. */
   const textoNexa = N => [N.texto, ...(N.bloques || []).map(b => b.tipo === 'code' ? 'Bloque de código.' : b.items ? b.items.map((x, i) => (b.tipo === 'ol' ? `${b.inicio + i}. ` : '') + nxPlano(x)).join('. ') : nxPlano(b.texto || (b.lineas || []).join(' '))), (N.items || []).length ? `${N.items.length} resultado${N.items.length === 1 ? '' : 's'} del catálogo.` : ''].filter(Boolean).join(' ');
+  /** A medio escribir, una negrita sin cerrar dejaba ver los asteriscos. */
+  const cerrarNegrita = t => { const x = t.replace(/\*+$/, ''); return x.slice(x.lastIndexOf('\n') + 1).split('**').length % 2 ? x : `${x}**`; };
   async function leerEnVivo(r, n) {
     const rd = r.body.getReader(), dec = new TextDecoder();
     let buf = '', fin = null, pend = null, cuadro = 0;
-    const mostrar = () => { cuadro = 0; if (n !== nexaSeq || pend == null) return; const { lead, bloques } = partirRespuesta(pend); pend = null; if (!S.nexa.escribio) S.nxEntra = true; S.nexa = { ...S.nexa, thinking: false, escribiendo: true, escribio: true, texto: lead, bloques }; if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true }); };
+    const mostrar = () => { cuadro = 0; if (n !== nexaSeq || pend == null) return; const { lead, bloques } = partirRespuesta(cerrarNegrita(pend)); pend = null; if (!S.nexa.escribio) S.nxEntra = true; S.nexa = { ...S.nexa, thinking: false, escribiendo: true, escribio: true, texto: lead, bloques }; if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true }); };
     for (;;) {
       const { value, done } = await rd.read(); if (done) break;
       buf += dec.decode(value, { stream: true });

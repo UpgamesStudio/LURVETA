@@ -40,10 +40,13 @@
     const quietas = trazo(APAGADO, 3.2), fuertes = trazo(CREMA, 3.2), carril = trazo(CARRIL, w), aro = trazo(CREMA, w), punto = s('circle', { fill: AMBAR });
     const estela = Array.from({ length: ESTELA }, (_, i) => { const c = mezcla([35, 34, 39], [244, 241, 236], 1 - i / ESTELA); return trazo(`rgb(${c})`, w); }).reverse();
     nodo.append(quietas, fuertes, carril, ...estela, aro, punto);
-    let e = estado, nivel = .7, visto = .7;
+    let e = estado, nivel = .7, visto = .7, viaje = null;
+    const grueso = k => { [carril, aro, ...estela].forEach(x => x.setAttribute('stroke-width', n2(w * k))); punto.setAttribute('r', e === 'escribe' ? 0 : n2(w * .82 * k)); };
     const a = {
       nodo, visto: false,
       pon(x) { if (x === e) return; e = x; if (quieto()) a.pinta(0); else if (nodo.animate) nodo.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); },
+      /** Mientras viaja, el trazo pasa del grosor que traía (veces el suyo) al suyo. */
+      viaja(veces, ms) { viaje = { veces, ms, t: performance.now() }; },
       nivel(x) { nivel = Math.max(0, Math.min(1, x)); },
       pinta(ahora) {
         const fijo = quieto();
@@ -71,7 +74,7 @@
         fuertes.setAttribute('d', f); quietas.setAttribute('d', q);
         const p = piensa ? polar(r, r, cabeza) : falla ? [r, 2 * r + cae * (r < 60 ? 26 : 36)] : polar(r, r + 3, g);
         punto.setAttribute('cx', n2(p[0])); punto.setAttribute('cy', n2(p[1])); punto.setAttribute('r', escribe ? 0 : n2(w * .82));
-        if (fijo) return false;
+        if (viaje) { const u2 = Math.min(1, (performance.now() - viaje.t) / viaje.ms), s2 = u2 * u2 * (3 - 2 * u2); grueso(viaje.veces + (1 - viaje.veces) * s2); if (u2 === 1) viaje = null; }
       }
     };
     a.pinta(performance.now() / 1000);
@@ -82,7 +85,7 @@
   /** Hueco donde va un aro que se mueve; se llena tras pintar la pantalla (llenar). */
   const hueco = (estado, r, w, estilo = '') => `<span data-nxa="${estado}" data-r="${r}" data-w="${w}" data-nxa-viaja style="flex:none;display:block;width:${2 * r}px;height:${2 * r}px;${estilo}"></span>`;
   let actual = null;   // el aro de la pantalla que escucha, para moverlo con la voz
-  function llenar(raiz) { actual = null; raiz.querySelectorAll('[data-nxa]').forEach(h => { const a = crear({ r: +h.dataset.r, w: +h.dataset.w, estado: h.dataset.nxa }); h.replaceChildren(a.nodo); if (h.dataset.nxa === 'oye') actual = a; }); }
+  function llenar(raiz) { actual = null; raiz.querySelectorAll('[data-nxa]').forEach(h => { const a = crear({ r: +h.dataset.r, w: +h.dataset.w, estado: h.dataset.nxa }); h.replaceChildren(a.nodo); h.nxa = a; if (h.dataset.nxa === 'oye') actual = a; }); }
 
   // ── Los viajes: es el mismo aro el que pasa de un sitio a otro ───────────────
   /** Centro y diámetro del aro que se ve, para salir de ahí en la pantalla siguiente. */
@@ -93,13 +96,20 @@
   }
   function sitio(x) {
     const b = x.getBoundingClientRect(), esLogo = x.tagName.toLowerCase() === 'svg';
-    return esLogo ? { x: b.left + b.width * .4645, y: b.top + b.height * .5355, d: b.width * 58 / 77.5 } : { x: b.left + b.width / 2, y: b.top + b.height / 2, d: b.width };
+    // f: qué tan grueso es el trazo para su tamaño (el logo es más grueso que el aro grande)
+    return esLogo ? { x: b.left + b.width * .4645, y: b.top + b.height * .5355, d: b.width * 58 / 77.5, f: 14 / 58 } : { x: b.left + b.width / 2, y: b.top + b.height / 2, d: b.width, f: x.dataset.w / (2 * x.dataset.r) };
   }
   function viajar(raiz, desde, ms) {
     const x = [...raiz.querySelectorAll('[data-nxa-viaja]')].filter(v => v.getClientRects().length).pop();
     if (!x || !desde || quieto() || !x.animate) return;
     const a = sitio(x);
     if (!a.d) return;
+    if (x.nxa) x.nxa.viaja(desde.f / a.f, ms);
+    else {
+      const op = { duration: ms, easing: 'ease-in-out' }, g = desde.f * 58, p = x.querySelector('.nxa-punto');
+      x.querySelector('path').animate([{ strokeWidth: n2(g) }, { strokeWidth: 14 }], op);
+      if (p) p.animate([{ r: n2(g * .82) + 'px' }, { r: '10.5px' }], op);
+    }
     x.style.transformOrigin = x.tagName.toLowerCase() === 'svg' ? '46.45% 53.55%' : '50% 50%';
     x.animate([{ transform: `translate(${n2(desde.x - a.x)}px, ${n2(desde.y - a.y)}px) scale(${n2(desde.d / a.d) || .01})` }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.65,0,.35,1)' });
   }

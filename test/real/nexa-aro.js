@@ -74,7 +74,7 @@ function simular({ voz, texto }) {
       return json([]);
     });
     const p = await ctx.newPage(), err = [];
-    p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) err.push(e.message); });
+    p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) err.push(e.message || e.stack || String(e) || 'error sin mensaje'); });
     await p.goto(`${web.url}/public/biblioteca.html`, { waitUntil: 'domcontentloaded' });
     await p.waitForSelector('#nx-home'); await espera(3000);
     await p.evaluate(() => { document.getElementById('preloader')?.remove(); });
@@ -108,6 +108,8 @@ function simular({ voz, texto }) {
     await foto(p, `${n}-pensando`);
     await t(p, 'soltar'); await espera(200);
     for (let i = 12; i < CORTE; i += 14) { await t(p, 'trozo', i); await espera(45); }
+    await t(p, 'trozo', TEXTO.indexOf('archivo')); await espera(100);
+    C.prueba('una negrita a medio escribir no deja ver asteriscos', !/\*/.test(await p.innerText('main.v3-scr')) && await p.evaluate(() => [...document.querySelectorAll('.nx-resp strong')].pop()?.textContent.startsWith('Sube tu')));
     await t(p, 'trozo', CORTE); await espera(900);
     const cur = await p.evaluate(() => { const c = document.querySelectorAll('.nxa-cursor'); return { n: c.length, li: c[0]?.closest('li')?.textContent || '', firma: document.querySelectorAll('#nx-actual .nxa-punto').length }; });
     C.prueba('mientras escribe, el punto está al final del texto y no en el aro', cur.n === 1 && /antivirus$/.test(cur.li) && cur.firma === 0, JSON.stringify(cur));
@@ -150,7 +152,8 @@ function simular({ voz, texto }) {
       C.prueba('acostado también', await p.evaluate(() => { const r = document.querySelector('.nxa-escucha svg').getBoundingClientRect(), c = document.querySelector('.nxa-cancelar').getBoundingClientRect(); return r.top >= 0 && r.bottom <= c.top; }));
       await foto(p, 'acostado-escuchando');
     }
-    C.prueba('sin desborde horizontal ni errores', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) && !err.length, err.join(' | '));
+    const sale = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 ? '' : `${document.documentElement.scrollWidth} px: ` + [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map(e => `${e.tagName}#${e.id}.${e.getAttribute('class') || ''}`).join(', '));
+    C.prueba('sin desborde horizontal ni errores', !sale && !err.length, [sale, ...err].join(' | '));
     await cerrar();
   }
   {
