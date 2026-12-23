@@ -248,7 +248,7 @@ function registrar(app, deps) {
         if (!reserva) return res.status(402).json(await sinCupo(usuario));
         try {
             const origen = Pantalla.ORIGENES.includes(req.body?.origen) ? req.body.origen : 'pantalla';
-            const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen });
+            const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen, pais: req.body?.pais, zona: req.body?.zona });
             if (!r) {
                 await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/pantalla] reembolso @${usuario}: ${e.message}`));
                 return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'No pude ver tu pantalla ahora. Inténtalo de nuevo en un momento.' });
