@@ -100,7 +100,9 @@ http.createServer((req, res) => {
         if (marca >= 0xC0 && marca <= 0xC2) { alto = bytes.readUInt16BE(i + 5); ancho = bytes.readUInt16BE(i + 7); break; }
         i += 2 + largo;
       }
-      console.log(`POST /nexus/pantalla modo=${d.modo} pregunta=${JSON.stringify(d.pregunta || '')} idioma=${JSON.stringify(d.idioma || '')} imagen=${esJpeg ? 'JPEG' : 'NO ES JPEG'} ${ancho}x${alto} ${Math.round(bytes.length / 1024)} KB otros=${Object.keys(d).filter(k => !['imagen', 'modo', 'pregunta', 'idioma'].includes(k)).join(',') || 'ninguno'}`);
+      // Desde la 0.6 la app manda también el paquete de la app que está delante: es la segunda cerradura del candado de
+      // bancos en el servidor (PR 153). Es un campo conocido y se anota aparte; cualquier otro dato de más sigue saliendo en «otros».
+      console.log(`POST /nexus/pantalla modo=${d.modo} pregunta=${JSON.stringify(d.pregunta || '')} idioma=${JSON.stringify(d.idioma || '')} imagen=${esJpeg ? 'JPEG' : 'NO ES JPEG'} ${ancho}x${alto} ${Math.round(bytes.length / 1024)} KB otros=${Object.keys(d).filter(k => !['imagen', 'modo', 'pregunta', 'idioma', 'paquete'].includes(k)).join(',') || 'ninguno'} paquete=${JSON.stringify(d.paquete || '')}`);
       if (!esJpeg) return json(400, { ok: false, code: 'IMAGEN_INVALIDA', error: 'Eso no es una imagen que pueda mirar.' });
       // Para revisar a ojo que Nexa no sale en su propia foto (solo en la prueba del emulador)
       if (process.env.GUARDAR_FOTO) { try { require('fs').writeFileSync(process.env.GUARDAR_FOTO, bytes); } catch (_) {} }

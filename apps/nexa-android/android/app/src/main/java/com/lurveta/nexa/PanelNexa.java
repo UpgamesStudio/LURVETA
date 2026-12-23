@@ -228,7 +228,9 @@ final class PanelNexa {
         });
     }
 
-    private final Runnable autoCierre = () -> { if (!escribiendo) cerrar(); };
+    // Se cierra en el acto (ya está en el hilo de la interfaz). Si pasara por la cola, una orden nueva que llegara en ese
+    // instante empezaría a hablar y el cierre atrasado le cortaría la frase y la dejaría sin escuchar la respuesta.
+    private final Runnable autoCierre = () -> { if (!escribiendo) cerrarYa(false); };
     // Al terminar de hablar espera un momento antes de seguir: si escucha enseguida, oye el final de su propia voz
     private final Runnable finDeVoz = () -> { vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
     // Lo que seguía a la frase anterior (volver a escuchar, cerrarse): si Nexa empieza a decir otra cosa antes, ya no va
@@ -1135,8 +1137,11 @@ final class PanelNexa {
         return am != null && am.isTouchExplorationEnabled();
     }
 
-    void cerrar() {
-        ui.post(() -> {
+    void cerrar() { ui.post(() -> cerrarYa(true)); }
+
+    private void cerrarYa(boolean pedido) {
+        {
+            if (alCallar != null || alOir != null) Registro.i(TAG, "panel: se cierra con algo pendiente (" + (pedido ? "lo pidieron" : "por tiempo") + (alOir != null ? ", esperaba una respuesta" : ", iba a seguir tras hablar") + ")");
             ui.removeCallbacks(autoCierre);
             ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);
             abierta = false; vigilando = false;
@@ -1151,7 +1156,7 @@ final class PanelNexa {
             escribiendo = false; teclado = false;
             quitarDial();
             EscuchaNexa.pausa(false);
-        });
+        }
     }
 
     /** Lo que se pidió (escrito, dictado o tras decir «nexa»). El panel se aparta mientras Nexa trabaja. */
@@ -1236,6 +1241,8 @@ final class PanelNexa {
     }
 
     private void hablar(String t, Runnable despues) {
+        // Una frase nueva con algo que hacer después manda sobre un cierre que hubiera quedado programado de la frase anterior
+        if (despues != null) ui.removeCallbacks(autoCierre);
         ui.removeCallbacks(finDeVoz);
         if (trasCallar != null) { ui.removeCallbacks(trasCallar); trasCallar = null; }
         alCallar = despues;
@@ -1283,8 +1290,8 @@ final class PanelNexa {
 
     // ── Dictado dentro del panel ────────────────────────────────────────────────
     private void escuchar() {
-        if (escribiendo) return;
-        if (panel == null && !armar()) return;
+        if (escribiendo) { Registro.i(TAG, "panel: no escucha, la persona está escribiendo"); return; }
+        if (panel == null && !armar()) { Registro.i(TAG, "panel: no escucha, no se pudo poner el panel"); return; }
         ui.removeCallbacks(autoCierre);
         if (pruebaOido) {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";

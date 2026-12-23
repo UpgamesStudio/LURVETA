@@ -59,10 +59,10 @@ echo "=== 0.6 SEGUIR OYENDO: los tonos y la voz de Nexa no cuentan como música 
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
 # Con los tonos encendidos, como vienen: tres órdenes rápidas con un solo «nexa»
-decir 'nexa prende la linterna' 1
+decir 'nexa que dia es hoy' 1
 espera_n 'conversación: abierta' 1 25
 gancho "--es suena_mira tras-el-tono" 1
-gancho "--es oido 'apaga la linterna'" 1
+gancho "--es oido 'cuanta bateria tengo'" 1
 espera_n 'conversación: abierta' 2 25
 gancho "--es oido 'que hora es'" 1
 espera_n 'conversación: abierta' 3 25
@@ -368,7 +368,7 @@ espera_n 'escucho desde accesibilidad' 1 30
 espera_n 'escucha: oído de «nexa» desde accesibilidad' 1 10
 sleep 12
 gancho "--es oido_estado accesibilidad" 1
-decir 'nexa prende la linterna' 1
+decir 'nexa que hora es' 1
 espera_n 'fin ok' 1 25
 marca 'DESDE ACCESIBILIDAD' 'escucha:|prueba:|burbuja:|panel: dice|paso:|fin ok' 30
 
@@ -392,6 +392,7 @@ gancho "--es oido_estado sorda" 1
 sleep 14
 gancho "--es oido_sin_micro 0" 1
 espera_n 'panel: dice «Ya te oigo otra vez' 1 40
+sleep 5
 gancho "--es oido_estado de-vuelta" 1
 marca 'SIN MICROFONO' 'escucha:|prueba:|burbuja:|panel: dice' 40
 
@@ -401,7 +402,7 @@ espera_n 'encendidas' 1 60
 espera_n 'escucha: oído de «nexa» desde' 1 40
 sleep 12
 gancho "--es oido_estado tras-morir" 1
-decir 'nexa apaga la linterna' 1
+decir 'nexa que hora es' 1
 espera_n 'fin ok' 1 30
 marca 'PROCESO MUERTO' 'encendidas|escucha:|prueba:|burbuja:|paso:|fin ok' 40
 gancho "--es escucha 0" 2
