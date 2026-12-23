@@ -84,7 +84,9 @@ function validarAccion(a, pantalla, apps = [], directas = new Set()) {
     }
 }
 
-const NO_ENCONTRE = 'No encontré por dónde se hace en este teléfono. Si quieres, lo intento de otra forma: dímelo con otras palabras o pídeme el paso que buscas.';
+// Va como «preguntar» porque la app 0.4 y la 0.5 leen «fin» como tarea cumplida; las dos reconocen «No encuentro…»
+// como quedarse sin camino (lo cuentan como atasco, nunca se lo preguntan a la persona).
+const NO_ENCONTRE = 'No encuentro por dónde se hace en este teléfono. Si quieres, lo intento de otra forma: dímelo con otras palabras.';
 const PREGUNTA_RUTA = /d[oó]nde\s+(est[aá]|queda|encuentro|lo\s+encuentro|se\s+\w+|toco|busco)|qu[eé]\s+(toco|bot[oó]n|opci[oó]n|men[uú]|pesta[nñ]a|ajuste)|c[oó]mo\s+(llego|se\s+hace|entro|lo\s+hago|sigo|se\s+llega|llegar)|\b(la|esa)\s+ruta\b|el\s+camino|men[uú]s?\b|me\s+(dices|indicas|explicas|muestras)\s+(c[oó]mo|d[oó]nde|qu[eé]|la|el)/i;
 const SISTEMA = `Eres las «manos» de Nexa en el teléfono Android de su dueño. Te da una TAREA y en cada paso ves la PANTALLA
 (lista de elementos: i índice, c clase, t texto, d descripción, k se puede tocar, e se puede escribir, s se puede
@@ -98,8 +100,8 @@ Reglas:
 - Si la tarea ya está hecha, «fin» con un mensaje corto de lo que hiciste.
 - «preguntar» es SOLO para un dato de la tarea que falta (qué escribir, a cuál de dos contactos) o algo que solo la persona decide
   (permisos, iniciar sesión). NUNCA le preguntes dónde está una opción, qué tocar, cuál es la ruta del menú ni cómo se hace: eso lo
-  resuelves tú (busca en la app, desliza, prueba otra vía). Si de verdad no hay camino o llevas varios pasos sin avanzar, «fin» con
-  «No encontré por dónde se hace en este teléfono.» y una propuesta corta de otra forma de lograrlo.
+  resuelves tú (busca en la app, desliza, prueba otra vía). Si de verdad no hay camino o llevas varios pasos sin avanzar, «preguntar»
+  con «No encuentro por dónde se hace en este teléfono.» y una propuesta corta de otra forma de lograrlo. «fin» es SOLO para la tarea cumplida.
 - «nota»: una frase corta de lo que haces, para la burbuja (ej. «Abriendo el chat de mamá»).
 Caminos habituales (úsalos si la pantalla coincide; si no, guíate por lo que ves):
 - Canción en Spotify: abrir_app com.spotify.music → tocar «Buscar» → tocar el campo de búsqueda → escribir el nombre de la canción y artista con enviar → tocar el primer resultado que coincida (canción, no álbum) → fin cuando se esté reproduciendo.
@@ -224,9 +226,9 @@ function registrar(app, { verificarToken, Usuario, logger }) {
                 const o = llm.parsearJSON(ultimo);
                 accion = validarAccion(o?.accion || o, pantalla, apps, directas);
             }
-            if (!accion) return res.json({ ok: true, accion: { tipo: 'fin', mensaje: NO_ENCONTRE } });
+            if (!accion) return res.json({ ok: true, accion: { tipo: 'preguntar', mensaje: NO_ENCONTRE, atascado: true } });
             // Nunca devolver a la persona una pregunta sobre rutas de menús o qué tocar: es trabajo de Nexa.
-            if (accion.tipo === 'preguntar' && PREGUNTA_RUTA.test(accion.mensaje)) accion = { tipo: 'fin', mensaje: NO_ENCONTRE, ...(accion.nota ? { nota: accion.nota } : {}) };
+            if (accion.tipo === 'preguntar' && PREGUNTA_RUTA.test(accion.mensaje)) accion = { tipo: 'preguntar', mensaje: NO_ENCONTRE, atascado: true, ...(accion.nota ? { nota: accion.nota } : {}) };
             logger.info(`[nexa manos] @${req.usuario} paso ${paso + 1}: ${accion.tipo}${accion.paquete ? ' ' + accion.paquete : ''}`);
             res.json({ ok: true, accion });
         } catch (e) {

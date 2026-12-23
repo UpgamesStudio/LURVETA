@@ -187,10 +187,10 @@ llm.completar = async o => { vistos.push(o); const v = typeof respuesta === 'fun
     nota(r.b.accion?.tipo === 'brillo' && /ACCIONES DIRECTAS/.test(vistos[0].mensajes[0].content), 'si la app manda su lista, manos prefiere la acción directa a abrir Ajustes', JSON.stringify(r.b));
     vistos.length = 0;
     r = await llamar('POST /nexus/manos', 'jhonatan', { tarea: 'baja el brillo', paso: 0, pantalla: PANT });
-    nota(r.b.accion?.tipo === 'fin' && !/ACCIONES DIRECTAS/.test(vistos[0].mensajes[0].content), 'una app vieja (sin lista) nunca recibe un tipo que no conoce');
+    nota(r.b.accion?.tipo === 'preguntar' && r.b.accion.atascado === true && !/ACCIONES DIRECTAS/.test(vistos[0].mensajes[0].content), 'una app vieja (sin lista) nunca recibe un tipo que no conoce');
     respuesta = { accion: { tipo: 'whatsapp', contacto: 'mamá', texto: 'hola' } };
     r = await llamar('POST /nexus/manos', 'jhonatan', { tarea: 'abre el chat de mamá', paso: 0, pantalla: PANT, acciones: P.TIPOS });
-    nota(r.b.accion?.tipo === 'fin' && !r.b.accion.contacto, 'manos nunca envía, llama, publica ni apaga por su cuenta');
+    nota(r.b.accion?.tipo === 'preguntar' && r.b.accion.atascado === true && !r.b.accion.contacto, 'manos nunca envía, llama, publica ni apaga por su cuenta');
 
     console.log(`\n  ${bien} bien, ${mal} mal\n`);
     setTimeout(() => process.exit(mal ? 1 : 0), 30);
