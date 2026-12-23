@@ -18,7 +18,7 @@ import android.widget.TextView;
  * «Te escucho», «Sigo aquí mientras hablas» y «Cancelar». No se va mientras hablas; se quita cuando terminó de oír.
  */
 final class Oyendo {
-    static final String TITULO = "Te escucho", TEXTO = "Sigo aquí mientras hablas", BOTON = "Cancelar";
+    static final String TITULO = "Te escucho", TEXTO = "Sigo aquí mientras hablas", BOTON = "Cancelar", ESCRIBIR = "Escribir";
     private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, AM = 0xFFF2A65A, CA = 0xFF151418, ASA = 0xFF3A3940;
 
     private final WindowManager wm;
@@ -31,7 +31,8 @@ final class Oyendo {
 
     boolean puesta() { return hoja != null; }
 
-    void mostrar(Context c, Runnable alCancelar) {
+    /** alEscribir: «Escribir», que él eligió el 23 dic junto a «Cancelar», del mismo tamaño: deja de oír y abre el teclado. */
+    void mostrar(Context c, Runnable alEscribir, Runnable alCancelar) {
         if (hoja != null) return;
         try {
             LinearLayout caja = new LinearLayout(c);
@@ -68,16 +69,16 @@ final class Oyendo {
             lb.topMargin = px(6);
             caja.addView(b, lb);
 
-            TextView x = new TextView(c);
-            x.setText(BOTON); x.setTextColor(CR); x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19); Letra.media(x);
-            x.setGravity(Gravity.CENTER);
-            GradientDrawable gb = new GradientDrawable(); gb.setColor(CA); gb.setCornerRadius(34 * dp);
-            x.setBackground(gb);
-            x.setContentDescription("Dejar de escuchar");
-            x.setOnClickListener(v -> { if (alCancelar != null) alCancelar.run(); });
-            LinearLayout.LayoutParams lx = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(68));
-            lx.topMargin = px(46);
-            caja.addView(x, lx);
+            LinearLayout botones = new LinearLayout(c);
+            TextView w = boton(c, ESCRIBIR, "Dejar de escuchar y escribir", alEscribir);
+            TextView x = boton(c, BOTON, "Dejar de escuchar", alCancelar);
+            LinearLayout.LayoutParams lw = new LinearLayout.LayoutParams(0, px(68), 1f), lx = new LinearLayout.LayoutParams(0, px(68), 1f);
+            lx.leftMargin = px(12);
+            botones.addView(w, lw);
+            botones.addView(x, lx);
+            LinearLayout.LayoutParams lbs = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(68));
+            lbs.topMargin = px(46);
+            caja.addView(botones, lbs);
 
             caja.setContentDescription(TITULO + ". " + TEXTO);
             caja.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -87,6 +88,17 @@ final class Oyendo {
             wm.addView(caja, p);
             hoja = caja;
         } catch (Exception e) { hoja = null; }
+    }
+
+    private TextView boton(Context c, String texto, String dicho, Runnable accion) {
+        TextView x = new TextView(c);
+        x.setText(texto); x.setTextColor(CR); x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19); Letra.media(x);
+        x.setGravity(Gravity.CENTER);
+        GradientDrawable gb = new GradientDrawable(); gb.setColor(CA); gb.setCornerRadius(34 * dp);
+        x.setBackground(gb);
+        x.setContentDescription(dicho);
+        x.setOnClickListener(v -> { if (accion != null) accion.run(); });
+        return x;
     }
 
     void quitar() {

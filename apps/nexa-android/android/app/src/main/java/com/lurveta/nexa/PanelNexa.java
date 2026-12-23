@@ -669,13 +669,31 @@ final class PanelNexa {
 
     /** Pantalla 1-3: al empezar a oír por un pedido (no en la conversación abierta ni al sostener la burbuja), la hoja «Te escucho». */
     private void ponerOyendo() {
-        if (abierta || sostenido || callado || escribiendo) return;
+        // nunca sobre la pantalla de bloqueo: taparía las teclas del PIN
+        // ni cuando oye la respuesta a una pregunta con su tarjeta («¿Te lo leo?»): la tarjeta lleva sus propios botones
+        if (abierta || sostenido || callado || escribiendo || vetado || alOir != null || tarjeta != null || bloqueada()) return;
         if (oyendo == null) oyendo = new Oyendo(s, wm);
         if (oyendo.puesta()) return;
-        oyendo.mostrar(s, this::cancelarEscucha);
-        if (oyendo.puesta()) Registro.i(TAG, "panel: muestra «" + Oyendo.TITULO + "» con «" + Oyendo.BOTON + "»");
+        oyendo.mostrar(s, this::escribirDesdeHoja, this::cancelarEscucha);
+        if (oyendo.puesta()) Registro.i(TAG, "panel: muestra «" + Oyendo.TITULO + "» con «" + Oyendo.ESCRIBIR + "» y «" + Oyendo.BOTON + "»");
     }
     private void quitarOyendo() { if (oyendo != null) oyendo.quitar(); }
+
+    /** «Escribir» en la hoja: deja de oír, como tocar el campo, y abre el teclado en el campo del panel. */
+    private void escribirDesdeHoja() {
+        Registro.i(TAG, "panel: «Escribir» en la hoja de escucha");
+        quitarOyendo();
+        aroLibre();
+        if (panel == null && !armar()) return;
+        escribir();
+        if (campo != null) {
+            campo.requestFocus();
+            ui.postDelayed(() -> {
+                try { ((android.view.inputmethod.InputMethodManager) s.getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(campo, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT); }
+                catch (Exception ignorada) { /* sin teclado */ }
+            }, 150);
+        }
+    }
 
     /** «Cancelar» en la hoja: deja de oír sin hacer nada. */
     private void cancelarEscucha() {
@@ -848,6 +866,8 @@ final class PanelNexa {
                 else if ("sostener".equals(que)) sostener(true);
                 else if ("donde".equals(que) && boton != null) { int[] xy = new int[2]; boton.getLocationOnScreen(xy); Registro.i(TAG, "burbuja: centro " + (xy[0] + boton.getWidth() / 2) + "," + (xy[1] + boton.getHeight() / 2) + " visible=" + boton.isShown()); }
                 else if ("soltar".equals(que)) soltar();
+                else if ("hoja_escribir".equals(que)) { if (oyendo != null && oyendo.puesta()) escribirDesdeHoja(); else Registro.i(TAG, "prueba: no había hoja de escucha"); }
+                else if ("hoja_cancelar".equals(que)) { if (oyendo != null && oyendo.puesta()) cancelarEscucha(); else Registro.i(TAG, "prueba: no había hoja de escucha"); }
                 else if ("deslizar_cancela".equals(que)) cancelarSostenido();
                 else if ("izquierda".equals(que) || "derecha".equals(que)) { Ajustes.flotanteEn(s, "izquierda".equals(que) ? 0f : 1f, 0.5f); if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); } Registro.i(TAG, "boton: llevado a la " + que); }
                 else if (que != null && que.startsWith("opcion:") && dial != null) dial.getChildAt(Integer.parseInt(que.substring(7))).performClick();
@@ -1049,6 +1069,32 @@ final class PanelNexa {
         }
     };
 
+    static final String BANCO_TITULO = "Aquí no entro", BANCO_TEXTO = "Es una app de banco. No la leo, no la toco y me escondo hasta que salgas.";
+    private View tarjetaBanco;
+    private long bancoDichoEn;
+    private final Runnable quitaBanco = () -> { quitar(tarjetaBanco); tarjetaBanco = null; };
+
+    /** Pantalla 3-2 aprobada: al entrar a una app de banco, abajo y por cinco segundos, «Aquí no entro». No recibe toques. */
+    private void avisoBanco(boolean si) {
+        ui.removeCallbacks(quitaBanco);
+        quitaBanco.run();
+        if (!si) return;
+        // una vez por visita: si Android avisa varias veces seguidas de la misma app, no se repite en un minuto
+        if (SystemClock.uptimeMillis() - bancoDichoEn < 60000) return;
+        bancoDichoEn = SystemClock.uptimeMillis();
+        try {
+            LinearLayout caja = TarjetaAro.crear(s, BANCO_TITULO, BANCO_TEXTO, true, 0xFF09090B);
+            WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            k.y = px(54);
+            wm.addView(caja, k);
+            tarjetaBanco = caja;
+            Registro.i(TAG, "panel: muestra «" + BANCO_TITULO + "»");
+            ui.postDelayed(quitaBanco, 5000);
+        } catch (Exception e) { tarjetaBanco = null; }
+    }
+
     /** Abajo, una vez cada vez que deja de oír: «No te estoy oyendo / Abre Nexa para que vuelva a escuchar.» No recibe toques. */
     private void avisoSorda() {
         try {
@@ -1087,6 +1133,7 @@ final class PanelNexa {
             if (vetado == si) return;
             vetado = si;
             Registro.i(TAG, si ? "candado: burbuja escondida" : "candado: burbuja de vuelta");
+            avisoBanco(si);
             try {
                 if (si && dial != null) quitarDial();
                 if (boton != null) boton.setVisibility(si || dial != null ? View.INVISIBLE : View.VISIBLE);
@@ -1490,6 +1537,7 @@ final class PanelNexa {
         if (pruebaOido) {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";
             Registro.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));
+            ponerOyendo();
             if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); }
             otraVez = false; callado = false;
             aro(AroBurbuja.OYE);
@@ -1540,6 +1588,7 @@ final class PanelNexa {
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, sostenido ? 15000L : 1500L)
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, sostenido ? 15000L : 1500L)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, s.getPackageName()));
+            ponerOyendo();
             aro(AroBurbuja.OYE);
         } catch (Exception e) {
             avisar("No pude usar el micrófono. Puedes escribir.", () -> ui.postDelayed(autoCierre, 8000));
@@ -1553,7 +1602,7 @@ final class PanelNexa {
 
     void destruir() {
         ui.removeCallbacksAndMessages(null);
-        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda); quitarOyendo(); if (sosten != null) sosten.quitar();
+        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda); quitar(tarjetaBanco); quitarOyendo(); if (sosten != null) sosten.quitar();
         panel = null; boton = null; dial = null; insignia = null; tarjetaSorda = null;
         if (oido != null) { try { oido.destroy(); } catch (Exception ignorada) { /* ya destruido */ } oido = null; }
         if (voz != null) { try { voz.shutdown(); } catch (Exception ignorada) { /* ya cerrado */ } voz = null; }

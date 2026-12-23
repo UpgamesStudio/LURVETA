@@ -25,6 +25,8 @@ marca 'BANCO POR PAQUETE' 'paso:|fin ok|panel: dice|candado:|prueba: vetada' 20
 # Con esa app delante (la abrió la persona): la burbuja se esconde y Nexa no lee, no captura, no toca ni escribe ahí
 $ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4
 espera_n 'candado: burbuja escondida' 1 15
+foto e06-32-banco                          # «Aquí no entro», para ponerla junto a la pantalla 3-2
+echo "tarjeta del banco: $($ADB logcat -d -s ManosNexa | grep -c 'panel: muestra «Aquí no entro»')"
 gancho "--es vetada_prueba com.android.settings" 1
 ANTES_MANOS=$(grep -c 'POST /nexus/manos' "$S/servidor-prueba${SUFIJO}.txt" || true)
 ANTES_FOTO=$(grep -c 'POST /nexus/pantalla' "$S/servidor-prueba${SUFIJO}.txt" || true)
@@ -298,6 +300,19 @@ XY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | ta
 echo "burbuja en: ${XY:-no se supo}"
 if [ -n "$XY" ]; then $ADB shell input swipe ${XY%,*} ${XY#*,} ${XY%,*} ${XY#*,} 1500; fi; sleep 3
 marca 'SOSTENER CON EL DEDO' "$FM" 30
+$ADB shell input keyevent 3; sleep 2
+
+echo "=== 0.6 TE ESCUCHO: la hoja mientras oye, con «Escribir» y «Cancelar» (pantalla 1-3, su elección del 23 dic) ==="
+$ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+FH='panel: muestra|panel: escuchando|panel: escribiendo|panel: escucha cancelada|panel: «Escribir»|prueba: no había'
+decir 'nexa' 3
+foto e06-13-teescucho                      # para ponerla junto a la pantalla 1-3
+gancho "--es dial hoja_escribir" 3
+marca 'HOJA Y ESCRIBIR' "$FH" 20
+$ADB shell input keyevent 4; sleep 2; $ADB shell input keyevent 4; sleep 2
+decir 'nexa' 3
+gancho "--es dial hoja_cancelar" 3
+marca 'HOJA Y CANCELAR' "$FH" 20
 $ADB shell input keyevent 3; sleep 2
 
 echo "=== 0.6 ALGO MAS: al terminar una tarea, «¿Necesitas algo más?» y sigue oyendo (punto 5) ==="
