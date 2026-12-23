@@ -107,6 +107,11 @@ for c in "Mamita:3005550101" "Papa:3005550102"; do
   $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${c##*:} --bind data2:i:2" || true
 done
 estado_llamada() { $ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'; }
+# La tecla de colgar, sin llamada, apaga la pantalla: solo se usa si hay una llamada
+colgar_si_hay() { [ "$(estado_llamada)" = "mCallState=0" ] || $ADB shell input keyevent KEYCODE_ENDCALL || true; }
+despierta() { $ADB shell input keyevent 224 || true; sleep 1; $ADB shell input keyevent 82 || true; sleep 1; }
+# La pantalla que está delante (el panel de Nexa es una ventana encima y no cuenta)
+delante() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity' | tr -d '\r'; }
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
 
@@ -141,14 +146,21 @@ espera_n 'emergencia: llamando a Mamita' 1
 sleep 4
 echo "llamando a Mamita: $(estado_llamada)"
 foto e05-03-emergencia-llamando
-$ADB emu gsm cancel 3005550101 || true          # no contestó
+echo "llamadas en el módem de prueba: $($ADB emu gsm list 2>&1 | tr '\r\n' '  ')"
+# Nadie contesta y la llamada se corta. En el Android de prueba no hay nadie al otro lado, así que la duración que Nexa da
+# por buena se fija aquí (0 = no contestó); el registro deja escrito también lo que decía el teléfono
+gancho "--es sos_duracion 0" 1
+colgar_si_hay
 espera_n 'emergencia: llamando a Papa' 1 25
 sleep 3
 echo "llamando a Papa: $(estado_llamada)"
-$ADB emu gsm accept 3005550102 || true          # contesta
-sleep 5
-$ADB emu gsm cancel 3005550102 || true          # y cuelgan
+$ADB emu gsm accept 3005550102 || true          # contesta (si el módem de prueba lo permite)
+gancho "--es sos_duracion 6" 1                 # y hablaron 6 segundos
+sleep 4
+echo "llamadas en el módem de prueba: $($ADB emu gsm list 2>&1 | tr '\r\n' '  ')"
+colgar_si_hay                                   # cuelgan
 espera_n 'la llamada a Papa terminó' 1 20
+gancho "--es sos_duracion -2" 1
 espera_n 'panel: escuchando (una respuesta)' 1 15
 gancho "--es oido 'si'" 4
 espera_n 'Mi ubicación\|la ubicación no llegó\|Estoy aquí' 1 45
@@ -164,7 +176,7 @@ echo "tras la falsa alarma: $(estado_llamada)"
 $ADB emu gsm cancel 3005550102 || true
 sleep 4
 marca 'FALSA ALARMA' 'paso:|fin ok|emergencia:|panel: dice' 30
-$ADB shell input keyevent KEYCODE_ENDCALL || true; $ADB shell input keyevent 3; sleep 2
+colgar_si_hay; despierta; $ADB shell input keyevent 3; sleep 2
 
 # Tres toques al botón de volumen: vibra y espera 3 segundos; se cancela con la voz o con otro toque
 gancho "--es teclas 3" 1
@@ -189,7 +201,7 @@ $ADB shell "input keyevent 25 25 25" || true
 sleep 1
 echo "botones de volumen de verdad: $(timeout 10 $ADB logcat -d -s ManosNexa | grep -c 'tres toques al volumen')"
 decir 'nexa falsa alarma' 5
-$ADB shell input keyevent KEYCODE_ENDCALL || true
+colgar_si_hay; despierta
 $ADB logcat -c || true
 
 # Lo que no es una emergencia no llama a nadie
@@ -202,13 +214,13 @@ gancho "--es sos_prueba 0"
 echo "=== 0.5 MENSAJES: leer WhatsApp y WhatsApp Business desde las notificaciones, y responder ==="
 # Notificaciones como las de WhatsApp, puestas por la versión de prueba. Nombres y textos inventados.
 OYENTE=com.lurveta.nexa/com.lurveta.nexa.MensajesNexa
-$ADB shell input keyevent KEYCODE_ENDCALL || true
+colgar_si_hay; despierta
 $ADB shell input keyevent 3; sleep 2
 # Sin el acceso a notificaciones: lo dice y abre esa pantalla de Android
 $ADB shell cmd notification disallow_listener $OYENTE > /dev/null 2>&1 || true
 $ADB logcat -c || true
 pedir 'leeme los mensajes' 6
-echo "sin acceso, pantalla: $($ADB shell dumpsys window | grep -E 'mCurrentFocus' | head -n 1)"
+echo "sin acceso, pantalla: $(delante)"
 marca 'SIN ACCESO' 'paso:|fin ok|mensajes:' 10
 $ADB shell input keyevent 3; sleep 1
 $ADB shell cmd notification allow_listener $OYENTE
@@ -233,7 +245,7 @@ espera_n 'panel: escuchando' 2 25
 foto e05-06-leyendo
 # el último es un audio: pregunta antes de abrir nada, y con el «no» no abre el chat
 gancho "--es oido 'no'" 4
-echo "tras decir no al audio: $($ADB shell dumpsys window | grep -E 'mCurrentFocus' | head -n 1)"
+echo "tras decir no al audio: $(delante)"
 marca 'QUIEN ESCRIBIO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 
 # «Siguiente» ahora es el chat que sigue (no la canción): un grupo, con quién dijo qué
@@ -244,7 +256,7 @@ marca 'SIGUIENTE' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 20
 decir 'nexa respondele que yo llevo el pan' 1
 espera_n 'panel: escuchando (una respuesta)' 1 20
 sleep 7
-echo "tras responder, pantalla: $($ADB shell dumpsys window | grep -E 'mCurrentFocus' | head -n 1)"
+echo "tras responder, pantalla: $(delante)"
 marca 'RESPONDER' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 20
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
 
@@ -286,12 +298,13 @@ espera_n 'panel: escuchando' 1 25
 gancho "--es oido 'si'" 1
 espera_n 'mensajes: suena el audio\|no encontré el botón del audio\|No pude abrir' 1 25
 sleep 3
-echo "con el audio, pantalla: $($ADB shell dumpsys window | grep -E 'mCurrentFocus' | head -n 1)"
+echo "con el audio, pantalla: $(delante)"
 foto e05-07-audio
 marca 'AUDIO' 'paso:|fin ok|mensajes:|panel: dice|panel: muestra|prueba: WAFALSO' 20
 $ADB shell input keyevent 3; sleep 2
 
 # Con la pantalla apagada y el teléfono puesto a esconder las notificaciones en el bloqueo, Nexa tampoco las dice
+gancho "--es wa_aviso 'id=3;app=business;chat=Carlos Ruiz;textos=Y el reloj en negro cuanto vale'" 3
 $ADB shell settings put secure lock_screen_allow_private_notifications 0
 $ADB shell input keyevent 223; sleep 2
 decir 'nexa quien me escribio' 7
@@ -327,7 +340,7 @@ gancho "--es billete_olvida 1" 1
 decir 'nexa de cuanto es este billete' 1
 espera_n 'billete: intento 1' 1 45
 espera_n 'panel: escuchando' 1 30
-echo "tras el billete, pantalla: $($ADB shell dumpsys window | grep -E 'mCurrentFocus' | head -n 1)"
+echo "tras el billete, pantalla: $(delante)"
 foto e05-08-billete
 marca 'BILLETE' 'paso:|fin ok|panel: dice|cámara:|billete:|lector:' 20
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true

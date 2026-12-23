@@ -43,6 +43,8 @@ final class EmergenciaNexa {
     static final int MAXIMO = 5;
     /** Solo en pruebas (lo fija PruebaOrden): los SMS y el marcador de la línea de emergencias no salen, quedan en el registro. */
     static volatile boolean simulada;
+    /** Solo en pruebas: la duración de la llamada que se da por buena (el Android de prueba no tiene a nadie que conteste); -2 = la del registro. */
+    static volatile int pruebaDuracion = -2;
 
     private final ManosNexa s;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -334,6 +336,7 @@ final class EmergenciaNexa {
         if (!activa || turno >= cola.size()) return;
         final String[] k = cola.get(turno);
         int duro = duracion(k[1]);
+        if (pruebaDuracion > -2) { Log.i(TAG, "emergencia: (prueba) duración fijada en " + pruebaDuracion + " s; el registro del teléfono decía " + duro); duro = pruebaDuracion; }
         Log.i(TAG, "emergencia: la llamada a " + k[0] + " terminó, duración " + (duro < 0 ? "desconocida" : duro + " s"));
         if (duro == 0) { siguiente(k[0] + " no contestó."); return; }
         s.preguntarEnVoz("¿Pudiste hablar con " + k[0] + "?", dicho -> {
