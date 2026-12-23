@@ -156,6 +156,44 @@ A.Decision.create = async d => { const o = { ...d, _id: 'd' + guardadas.length }
     // Nunca rechaza ni borra
     let v2 = A.validarReglamento({ modo: 'actuar', acciones: ['rechazar', 'eliminar', 'ocultar'], reglas: [] });
     nota(v2.ok && JSON.stringify(v2.reglamento.acciones) === '["ocultar"]', 'el reglamento solo admite «revisar» y «ocultar» como acciones');
+
+    console.log('\nNexa agente · etapa 3 (más fiable)');
+    REG = { ...REG, modo: 'actuar', acciones: ['revisar', 'ocultar'], umbral: 0.85 }; A._reset();
+    const correcciones = [];
+    A.Correccion.find = () => cadena(correcciones);
+    A.Correccion.create = async c => { correcciones.unshift({ ...c, fecha: new Date() }); return c; };
+    const conModelo = async (resp, verif) => {
+        reset(); Object.assign(estado, { status: 'aprobado', linkStatus: 'online' }); JUEGO.reportes = 2; JUEGO.reportesDesglose = { malware: 0, caido: 2 };
+        const vistos = [];
+        llm.disponible = () => true;
+        llm.completar = async o => { vistos.push(o); const verificando = /revisor de Nexa/.test(o.mensajes[0].content); return { modelo: 'm', uso: { entrada: 100, salida: 10 }, mensaje: { content: JSON.stringify(verificando ? verif : resp) } }; };
+        const dd = await A.procesar('reporte', { id: ID, motivo: 'caido' });
+        return { dd, vistos };
+    };
+    let x = await conModelo({ decision: 'no_se', razones: ['Faltan datos del archivo.'] }, { acuerdo: true });
+    nota(x.dd.escalada && x.dd.decision === 'revisar' && !x.dd.ejecutada && estado.linkStatus === 'online', '«no sé» se escala al equipo y no ejecuta nada', JSON.stringify(x.dd));
+    x = await conModelo({ decision: 'ocultar', confianza: 0.5, razones: ['Puede ser.'] }, { acuerdo: true });
+    nota(x.dd.escalada && !x.dd.ejecutada, 'con confianza baja también escala y no actúa');
+    x = await conModelo({ decision: 'ocultar', confianza: 0.95, razones: ['Varios dicen que no funciona.'] }, { acuerdo: false, decision: 'revisar', nota: 'Basta con revisarla.' });
+    nota(!x.dd.ejecutada && /segunda revisión/.test(x.dd.ejecucion.motivoNo) && x.dd.verificacion.acuerdo === false && estado.status === 'aprobado', 'si la segunda revisión no está de acuerdo, no actúa', JSON.stringify(x.dd.ejecucion));
+    x = await conModelo({ decision: 'ocultar', confianza: 0.95, razones: ['Varios dicen que no funciona.'] }, { acuerdo: true, decision: 'ocultar', nota: 'Correcto.' });
+    nota(x.dd.ejecutada && estado.status === 'pendiente' && x.vistos.length === 2, 'con las dos de acuerdo actúa (dos llamadas al modelo)', JSON.stringify({ e: x.dd.ejecucion, n: x.vistos.length }));
+    nota(x.dd.tokens.entrada === 200, 'suma los tokens de la segunda revisión');
+    // Corrección del equipo → ejemplo en el siguiente razonamiento
+    undoGuardado = { ...x.dd, _id: 'z' };
+    A.Decision.findById = () => cadena(undoGuardado);
+    const rc = await A.revisar('z', { acuerdo: false, correcta: 'revisar', nota: 'un enlace caído no se oculta, se revisa', por: 'jhonatan' });
+    nota(rc.ok && correcciones.length === 1 && correcciones[0].correcta === 'revisar' && /enlace caído/.test(correcciones[0].nota), '«no de acuerdo» con lo que debió decidir queda como corrección');
+    x = await conModelo({ decision: 'revisar', confianza: 0.9, razones: ['Se revisa.'] }, { acuerdo: true });
+    nota(/CORRECCIONES DEL EQUIPO/.test(x.vistos[0].mensajes[1].content) && /un enlace caído no se oculta/.test(x.vistos[0].mensajes[1].content), 'Nexa recibe las correcciones como ejemplos al razonar');
+    llm.disponible = orig.disponible; llm.completar = orig.completar;
+    // Casos de prueba fijos
+    const ev = A.evaluar({ reglas: A.REGLAS_BASE });
+    nota(ev.ok && ev.total === A.CASOS_FIJOS.length, 'el reglamento base pasa todos los casos de prueba', JSON.stringify(ev.casos.filter(c => !c.ok)));
+    const sinMalware = A.evaluar({ reglas: A.REGLAS_BASE.filter(r => r.id !== 'malware-2') });
+    nota(!sinMalware.ok && sinMalware.casos.find(c => /Malware/.test(c.nombre)).ok === false, 'si quitas la regla de malware, los casos lo detectan');
+    const frenaTodo = A.evaluar({ reglas: [...A.REGLAS_BASE, { id: 'todo', evento: 'publicacion_nueva', si: [{ campo: 'autor.dias', op: '>=', valor: 0 }], decision: 'revisar', activa: true }] });
+    nota(!frenaTodo.casos.find(c => /verificado/.test(c.nombre)).ok, 'una regla que frena todo también se detecta');
     delete process.env.NEXA_AGENTE_ACCIONES;
     Object.assign(Jm, origJ);
 

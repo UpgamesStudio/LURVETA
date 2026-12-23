@@ -38,7 +38,7 @@ function registrar(app, { verificarAdmin, logger }) {
             const r = await A.guardarReglamento(cuerpo, req.admin.usuario);
             if (!r.ok) return res.status(400).json({ success: false, error: 'Revisa el reglamento', errores: r.errores });
             logger.info(`[nexa agente] reglamento guardado por @${req.admin.usuario} · ${r.reglamento.activo ? 'encendida' : 'apagada'} · modo ${r.reglamento.modo} [${(r.reglamento.acciones || []).join(',')}] · ${r.reglamento.reglas.length} reglas`);
-            res.json({ success: true, reglamento: r.reglamento, encendido: A.encendido(r.reglamento) });
+            res.json({ success: true, reglamento: r.reglamento, encendido: A.encendido(r.reglamento), evaluacion: A.evaluar(r.reglamento) });
         } catch (e) { logger.error(`[nexa agente] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo guardar' }); }
     });
 
@@ -50,6 +50,7 @@ function registrar(app, { verificarAdmin, logger }) {
             else if (req.query.filtro === 'acuerdo') f['revision.acuerdo'] = true;
             else if (req.query.filtro === 'desacuerdo') f['revision.acuerdo'] = false;
             else if (req.query.filtro === 'ejecutadas') f.ejecutada = true;
+            else if (req.query.filtro === 'escaladas') Object.assign(f, { escalada: true, 'revision.fecha': null });
             const evento = A.EVENTOS.find(e => e === String(req.query.evento || ''));   // solo un valor de la lista, nunca lo que llegó
             if (evento) f.evento = evento;
             const limite = Math.min(Math.max(parseInt(req.query.limite, 10) || 50, 1), 200);
@@ -62,10 +63,20 @@ function registrar(app, { verificarAdmin, logger }) {
         if (!puede(req.admin, PERMISOS)) return negar(res);
         if (!/^[a-f\d]{24}$/i.test(req.params.id) || typeof req.body?.acuerdo !== 'boolean') return res.status(400).json({ success: false, error: 'Datos inválidos' });
         try {
-            const d = await A.Decision.findByIdAndUpdate(req.params.id, { $set: { revision: { por: req.admin.usuario, acuerdo: req.body.acuerdo, nota: String(req.body.nota || '').slice(0, 300), fecha: new Date() } } }, { returnDocument: 'after' }).lean();
-            if (!d) return res.status(404).json({ success: false, error: 'No existe' });
-            res.json({ success: true, decision: d });
+            const r = await A.revisar(req.params.id, { acuerdo: req.body.acuerdo, correcta: req.body.correcta, nota: req.body.nota, por: req.admin.usuario });
+            if (!r.ok) return res.status(r.status).json({ success: false, error: r.error });
+            res.json({ success: true, decision: r.decision });
         } catch (e) { logger.error(`[nexa agente] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo guardar' }); }
+    });
+
+    // Casos de prueba fijos: el reglamento guardado o uno propuesto (sin guardarlo). Solo reglas, sin costo de modelo.
+    app.post('/admin/nexa/agente/evaluar', verificarAdmin, async (req, res) => {
+        if (!puede(req.admin, PERMISOS)) return negar(res);
+        try {
+            let r = await A.reglamento();
+            if (req.body?.reglas) { const v = A.validarReglamento(req.body); if (!v.ok) return res.status(400).json({ success: false, error: 'Revisa el reglamento', errores: v.errores }); r = v.reglamento; }
+            res.json({ success: true, evaluacion: A.evaluar(r) });
+        } catch (e) { logger.error(`[nexa agente] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo evaluar' }); }
     });
 
     app.post('/admin/nexa/decisiones/:id/deshacer', verificarAdmin, async (req, res) => {
