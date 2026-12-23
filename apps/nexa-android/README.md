@@ -22,6 +22,9 @@ Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia
     - WhatsApp y WhatsApp Business: «envíale a mamá por WhatsApp que ya voy». Busca el contacto, abre el chat
       con el texto y toca Enviar. Sin texto abre el chat y pregunta qué escribir; si dos contactos coinciden
       igual de bien pregunta a cuál, y la siguiente frase completa la orden.
+    - Llamadas: «llama a mamá», «llama al 3001234567», «llama a Laura por WhatsApp». Busca el contacto como
+      esté guardado («mamá» encuentra «Mamita»), y con el permiso de llamadas marca sola; sin él deja el número
+      en el marcador. Si varios contactos coinciden, pregunta a cuál.
     - Búsquedas: «busca arepas en Google», «… en YouTube», «… en Maps».
     - El propio teléfono: «¿cuánta batería tengo?», «¿qué hora es?», «¿qué día es hoy?», «¿cuánto espacio me
       queda?», «¿tengo internet?», «¿en cuánto está el volumen?»; «bloquea el celular», «apaga el celular»,
@@ -67,7 +70,9 @@ escuchando en bucle y, cuando lo que oye contiene «nexa», abre el panel o ejec
   (ver «El servidor»).
 - Apagar del todo depende de cómo dibuje cada marca su menú de apagado: la app lo abre y toca «Apagar» (dos
   veces si pide confirmar); si el teléfono pide deslizar, ese gesto queda en la persona.
-- Llamadas y SMS: no los hace.
+- Contestar por voz una llamada que entra (decir quién llama, preguntar y obedecer la respuesta hablada) y colgar:
+  versión siguiente. Necesita los permisos de estado del teléfono y de contestar llamadas, y escuchar mientras suena el timbre.
+- SMS: no los envía.
 
 ## Permisos
 
@@ -78,7 +83,8 @@ escuchando en bucle y, cuando lo que oye contiene «nexa», abre el panel o ejec
 | `POST_NOTIFICATIONS` | Avisos de Lurveta | Al encender «Avisarme en el teléfono» en la campana |
 | `RECEIVE_BOOT_COMPLETED` | Que la revisión de avisos siga tras reiniciar | Al instalar (Android no pregunta) |
 | `ACCESS_NETWORK_STATE` | Android lo exige para programar la revisión solo cuando hay conexión | Al instalar (Android no pregunta) |
-| `READ_CONTACTS` | Encontrar el número de un contacto para escribirle por WhatsApp | Al encender «Ver mis contactos» en el modo teléfono |
+| `READ_CONTACTS` | Encontrar el número de un contacto para escribirle por WhatsApp o llamarlo | Al encender «Ver mis contactos y llamar» en el modo teléfono |
+| `CALL_PHONE` | Que «llama a mamá» marque sola (sin él, deja el número en el marcador) | Junto con el de contactos |
 | `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MICROPHONE` | El servicio de «di nexa» | Al instalar (Android no pregunta) |
 | `SET_ALARM` | Alarmas y temporizadores en la app de reloj | Al instalar (Android no pregunta) |
 | Accesibilidad (servicio `ManosNexa`) | Leer la pantalla y tocar, escribir y deslizar en otras apps | Se enciende a mano en Ajustes → Accesibilidad |
@@ -135,7 +141,7 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
    `whatsapp {contacto, texto?, app?}`, `buscar {texto, donde?: google|youtube|maps}`, `media {tecla: pausa|siguiente|anterior|play}`,
    `volumen {direccion: subir|bajar}`, `bloquear`, `captura`, `ajustes_rapidos`, `apagar {modo: apagar|reiniciar|menu}`,
    `info {que: bateria|hora|fecha|almacenamiento|volumen|red}`, `linterna {estado}`, `ajuste {cual: wifi|bluetooth, estado}`,
-   `alarma {hora, minuto}`, `temporizador {segundos}` (`estado` es `encender` o `apagar`).
+   `alarma {hora, minuto}`, `temporizador {segundos}`, `llamar {contacto, app?}` (`estado` es `encender` o `apagar`).
 
    Errores: `401` cierra la sesión en la app; `404`, `405` o `501` se leen como «todavía no existe»; cualquier otro
    `4xx/5xx` con `{ error }` se le muestra a la persona. Decidir en el servidor: cuota o cobro por paso, y si en

@@ -11,7 +11,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { navegador, contador } = require('../../../test/real/util.js');
 
 const WWW = path.join(__dirname, '..', 'www');
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const CAPTURAS = process.env.CAPTURAS || '';
 const API = 'https://api.lurveta.com';
 
@@ -134,6 +134,7 @@ const RESPUESTAS = {
     await p.goto(srv.url + '/');
     c.prueba('sin sesión se ve la pantalla de entrar', await p.locator('.entrar h1').isVisible());
     await foto(p, '01-entrar');
+    c.prueba('el logo de Lurveta (Órbita) carga en la entrada', await p.evaluate(() => { const i = document.querySelector('.entrar .logo'); return !!i && i.complete && i.naturalWidth > 0; }));
     await p.click('button[type=submit]');
     c.prueba('no deja entrar con los campos vacíos', /Escribe tu usuario/.test(await p.textContent('.aviso')) && !pedidos.length);
     await p.fill('#u', 'jhonatan'); await p.fill('#p', 'mala'); await p.click('button[type=submit]');
