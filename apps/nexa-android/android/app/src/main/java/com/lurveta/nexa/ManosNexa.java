@@ -303,8 +303,12 @@ public class ManosNexa extends AccessibilityService {
                     // Con otra app sonando, esa voz pudo salir del propio teléfono (un video, una nota de voz): tampoco llama sin un «sí»
                     if (q == null && "llamar".equals(a.optString("tipo")) && Sonido.suenaOtraApp(this))
                         q = "¿Llamo a " + (a.optString("contacto").trim().isEmpty() ? "ese número" : a.optString("contacto").trim()) + "? Dime sí o no.";
+                    // …ni desbloquea, apaga, publica, borra o cambia lo que protege el celular (punto 22)
+                    if (q == null && a.optString("tipo").matches(CON_SONIDO_PIDE_SI) && !("privado".equals(a.optString("tipo")) && "apagar".equals(a.optString("estado"))) && Sonido.suenaOtraApp(this))
+                        q = "Hay algo sonando en el celular y no sé si fuiste tú quien habló. ¿Lo hago? Dime sí o no.";
                 }
                 if (q != null) {
+                    pausarParaElSi();
                     esperar("confirmar", "si", null, null, pasos.toString());
                     Registro.i(TAG, "conversación: un envío sin «nexa» pide confirmación");
                     terminar(true, "CONFIRMAR", q, hechos);
@@ -938,7 +942,30 @@ public class ManosNexa extends AccessibilityService {
         if (panel != null) panel.trabaja();
     }
 
+    // Punto 22: el «sí» se pide con el sonido en pausa, para que no lo pueda dar el mismo video o la misma nota de voz.
+    // Solo se reanuda lo que Nexa de verdad pausó: mandar «reproducir» a ciegas podría arrancar música que nadie pidió.
+    private static final String CON_SONIDO_PIDE_SI = "privado|despertar|apagar|publicar|emergencia_contacto|rutina_borrar|rutinas_restaurar|recordatorio_quitar|lugar_quitar";
+    private volatile boolean pausadoParaElSi;
+    private void pausarParaElSi() {
+        if (!Sonido.suenaOtraApp(this)) return;
+        tecla("pausa");
+        long fin = SystemClock.uptimeMillis() + 1200;
+        while (SystemClock.uptimeMillis() < fin && Sonido.suenaOtraApp(this)) dormir(150);
+        pausadoParaElSi = !Sonido.suenaOtraApp(this);
+        Registro.i(TAG, "conversación: " + (pausadoParaElSi ? "pausé lo que sonaba para oír el sí" : "lo que suena no se dejó pausar; pregunto igual"));
+        if (pausadoParaElSi) ui.postDelayed(() -> { if (pausadoParaElSi && (espera == null || SystemClock.uptimeMillis() > esperaHasta)) reanudarTrasElSi(null); }, 95000);
+    }
+    private void reanudarTrasElSi(JSONArray hechos) {
+        if (!pausadoParaElSi) return;
+        pausadoParaElSi = false;
+        // Si lo que se hizo fue llamar, o poner o pausar música o un video, no se vuelve a poner lo de antes
+        if (hechos != null) for (int i = 0; i < hechos.length(); i++) { JSONObject h = hechos.optJSONObject(i); if (h != null && h.optBoolean("ok") && h.optString("accion").matches("llamar|media|musica|video|emergencia|apagar|bloquear")) return; }
+        tecla("play");
+        Registro.i(TAG, "conversación: reanudé lo que sonaba");
+    }
+
     private void terminar(boolean bien, String codigo, String mensaje, JSONArray hechos) {
+        if (pausadoParaElSi && espera == null) reanudarTrasElSi(hechos);
         JSONObject r = new JSONObject();
         try { r.put("ok", bien).put("codigo", codigo).put("mensaje", mensaje == null ? "" : mensaje).put("pasos", hechos).put("espera", espera != null).put("dicho", PanelNexa.frase(r.put("pasos", hechos))); JSONObject e = espera; if (e != null) r.put("pregunta", new JSONObject().put("tipo", e.optString("tipo")).put("falta", e.optString("falta"))); JSONObject fin = hechos.length() > 0 ? hechos.optJSONObject(hechos.length() - 1) : null; if (fin != null && fin.optBoolean("mudo") && (mensaje == null || mensaje.isEmpty())) r.put("mudo", true); } catch (Exception ignorada) { /* claves fijas */ }
         Registro.i(TAG, "fin ok=" + bien + " codigo=" + codigo + " pasos=" + hechos.length());

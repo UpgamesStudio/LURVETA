@@ -98,6 +98,19 @@ gancho "--es oido 'no'" 4
 marca 'NEXA CON SONIDO' 'paso:|fin ok|conversación:|escucha:|prueba: WAFALSO|panel: dice' 30
 gancho "--es suena_para 1" 1
 espera_n 'prueba: SUENA terminó' 1 20
+
+# El «sí» se pide con el sonido en pausa (punto 22): una música que atiende la tecla de pausa, como una app de verdad.
+# Encender lo privado con el celular bloqueado, dicho mientras suena: pausa, pregunta y, con el «no», no lo enciende y la música sigue.
+gancho "--es suena_como_musica 120" 3
+decir 'nexa permite leer mensajes con el celular bloqueado' 1
+espera_n 'fin ok' 1 25
+sleep 2
+gancho "--es suena_mira en-la-pregunta" 1
+gancho "--es oido 'no'" 5
+gancho "--es suena_mira tras-el-no" 1
+marca 'SI CON PAUSA' 'paso:|fin ok|conversación:|escucha:|privado:|prueba: suena|prueba: SUENA|panel: dice' 40
+gancho "--es suena_para 1" 1
+espera_n 'prueba: SUENA terminó' 1 20
 gancho "--es abierta_ms 0" 1
 sleep 2
 gancho "--es suena_mira sin-sonido" 1

@@ -16,9 +16,26 @@ import android.util.Log;
 //   … --es pedir 'busca arepas en google'   (como si se escribiera)   … --es voz 'nexa bloquea el celular'   (como si se oyera)   … --es panel 1
 public class PruebaOrden extends BroadcastReceiver {
     // Un tono continuo por el canal de música durante unos segundos: para Nexa es «otra app que suena»
-    private static volatile boolean pararSonido;
+    private static volatile boolean pararSonido, enPausa;
+    private static android.media.session.MediaSession botones;
+    // Lo mismo, pero como una app de música de verdad: atiende las teclas de pausa y de reproducir (0.6, punto 22)
+    private static void sonarComoMusica(Context app, int segundos) {
+        try {
+            if (botones != null) { botones.release(); botones = null; }
+            final android.media.session.MediaSession s = new android.media.session.MediaSession(app, "nexa-prueba");
+            final android.media.session.PlaybackState.Builder st = new android.media.session.PlaybackState.Builder().setActions(android.media.session.PlaybackState.ACTION_PLAY | android.media.session.PlaybackState.ACTION_PAUSE | android.media.session.PlaybackState.ACTION_PLAY_PAUSE);
+            s.setCallback(new android.media.session.MediaSession.Callback() {
+                @Override public void onPause() { enPausa = true; s.setPlaybackState(st.setState(android.media.session.PlaybackState.STATE_PAUSED, 0, 0f).build()); Log.i("ManosNexa", "prueba: SUENA en pausa (tecla)"); }
+                @Override public void onPlay() { enPausa = false; s.setPlaybackState(st.setState(android.media.session.PlaybackState.STATE_PLAYING, 0, 1f).build()); Log.i("ManosNexa", "prueba: SUENA sigue (tecla)"); }
+            });
+            s.setPlaybackState(st.setState(android.media.session.PlaybackState.STATE_PLAYING, 0, 1f).build());
+            s.setActive(true);
+            botones = s;
+        } catch (Exception e) { Log.i("ManosNexa", "prueba: sin sesión de música: " + e); }
+        sonar(segundos);
+    }
     private static void sonar(final int segundos) {
-        pararSonido = false;
+        pararSonido = false; enPausa = false;
         new Thread(() -> {
             android.media.AudioTrack pista = null;
             try {
@@ -32,11 +49,17 @@ public class PruebaOrden extends BroadcastReceiver {
                 pista.play();
                 Log.i("ManosNexa", "prueba: SUENA de verdad " + segundos + " s");
                 long fin = android.os.SystemClock.uptimeMillis() + segundos * 1000L;
-                while (android.os.SystemClock.uptimeMillis() < fin && !pararSonido) pista.write(onda, 0, n);
+                boolean pausada = false;
+                while (android.os.SystemClock.uptimeMillis() < fin && !pararSonido) {
+                    if (enPausa) { if (!pausada) { pista.pause(); pausada = true; } try { Thread.sleep(100); } catch (InterruptedException ignorada) { break; } continue; }
+                    if (pausada) { pista.play(); pausada = false; }
+                    pista.write(onda, 0, n);
+                }
             } catch (Exception e) {
                 Log.i("ManosNexa", "prueba: no pudo sonar: " + e);
             } finally {
                 try { if (pista != null) { pista.stop(); pista.release(); } } catch (Exception ignorada) { /* ya estaba suelta */ }
+                try { if (botones != null) { botones.release(); botones = null; } } catch (Exception ignorada) { /* ya estaba suelta */ }
                 Log.i("ManosNexa", "prueba: SUENA terminó");
             }
         }).start();
@@ -127,6 +150,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             if (i.hasExtra("suena_de_verdad")) { sonar(Integer.parseInt(i.getStringExtra("suena_de_verdad"))); return; }
+            if (i.hasExtra("suena_como_musica")) { sonarComoMusica(app, Integer.parseInt(i.getStringExtra("suena_como_musica"))); return; }
             if (i.hasExtra("suena_para")) { pararSonido = true; return; }
             if (i.hasExtra("abierta_ms")) { PanelNexa.pruebaAbiertaMs = Long.parseLong(i.getStringExtra("abierta_ms")); Log.i("ManosNexa", "prueba: conversación abierta por " + PanelNexa.pruebaAbiertaMs + " ms"); return; }
             if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
