@@ -93,6 +93,11 @@ public class OrdenesPrueba {
         es("¿tengo internet?", "[{\"tipo\":\"info\",\"que\":\"red\"}]");
         es("en cuánto está el volumen", "[{\"tipo\":\"info\",\"que\":\"volumen\"}]");
         es("prende la linterna", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
+        // 0.6, punto 24: el interruptor de lo privado con el celular bloqueado, dicho en voz alta
+        varias("[{\"tipo\":\"privado\",\"estado\":\"encender\"}]", "permite leer mensajes con el celular bloqueado", "deja leer mis mensajes con el celular bloqueado", "permite lo privado con la pantalla bloqueada", "no me pidas desbloquear");
+        varias("[{\"tipo\":\"privado\",\"estado\":\"apagar\"}]", "pide desbloquear", "pide desbloquear para lo privado", "no leas mensajes con el celular bloqueado", "quita lo privado con el celular bloqueado");
+        es("bloquea el celular", "[{\"tipo\":\"bloquear\"}]");
+        es("desbloquea el celular", "[{\"tipo\":\"despertar\"}]");
         es("apaga la linterna", "[{\"tipo\":\"linterna\",\"estado\":\"apagar\"}]");
         es("activa el wifi", "[{\"tipo\":\"ajuste\",\"cual\":\"wifi\",\"estado\":\"encender\"}]");
         es("apaga el bluetooth", "[{\"tipo\":\"ajuste\",\"cual\":\"bluetooth\",\"estado\":\"apagar\"}]");

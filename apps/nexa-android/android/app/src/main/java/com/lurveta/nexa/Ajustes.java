@@ -48,6 +48,10 @@ final class Ajustes {
     static String tratoDe(Context c, String contacto) { return p(c).getString("trato_de:" + Parecido.compacto(contacto), ""); }
     static void tratoDe(Context c, String contacto, String trato) { p(c).edit().putString("trato_de:" + Parecido.compacto(contacto), trato == null ? "" : trato).apply(); }
 
+    /** Lo privado (mensajes, agenda, cámara, ubicación) con el celular bloqueado: por defecto pide desbloquear. */
+    static boolean privadoBloqueado(Context c) { return p(c).getBoolean("privado_bloqueado", false); }
+    static void privadoBloqueado(Context c, boolean si) { p(c).edit().putBoolean("privado_bloqueado", si).apply(); }
+
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
     /** ¿La persona ya encendió o apagó «di nexa» alguna vez? Mientras no, se enciende sola al dar el micrófono. */

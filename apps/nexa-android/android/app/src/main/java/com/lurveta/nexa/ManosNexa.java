@@ -314,8 +314,11 @@ public class ManosNexa extends AccessibilityService {
             // Una orden nueva que usa la pantalla reemplaza lo que había quedado pendiente de una anterior
             if (necesitaPantalla(pasos)) pendientes = null;
             try {
-                if (necesitaPantalla(pasos) && !pantallaLista()) {
-                    String queda = despertarYDesbloquear();
+                boolean porPrivado = pidePrivado(pasos) && privadoCerrado();
+                if (porPrivado) Registro.i(TAG, "privado: con el celular bloqueado, primero desbloquear");
+                if ((necesitaPantalla(pasos) && !pantallaLista()) || porPrivado) {
+                    String queda = despertarYDesbloquear(porPrivado ? "Eso es privado y el celular está bloqueado." : null);
+                    if (queda != null && porPrivado) queda = "Eso es privado y el celular está bloqueado. " + queda;
                     despierto = queda == null;
                     if (queda != null) {
                         JSONArray resto = new JSONArray();
@@ -359,7 +362,7 @@ public class ManosNexa extends AccessibilityService {
             JSONArray hechos = new JSONArray();
             pendientes = null;           // pensar pasos también es una orden nueva: lo pendiente de antes ya no va
             if (!pantallaLista()) {
-                String queda = despertarYDesbloquear();
+                String queda = despertarYDesbloquear(null);
                 if (queda != null) { terminar(false, "BLOQUEADO", queda + " Cuando desbloquees, pídemelo otra vez.", hechos); return; }
             }
             Intento r = new Intento();
@@ -1178,7 +1181,10 @@ public class ManosNexa extends AccessibilityService {
         if (EN_PANTALLA.contains(tipo) && vetadaDelante()) return veto(tipo);
         if ("abrir_app".equals(tipo) && (Vetadas.paquete(a.optString("paquete")) || Vetadas.nombre(a.optString("app", texto)))) return veto(tipo);
         if ("tocar".equals(tipo) && Vetadas.nombre(texto)) return veto(tipo);
+        // Lo privado con el celular bloqueado: también por dentro de una rutina o de un plan
+        if (tipo.matches(PRIVADO) && privadoCerrado()) { Registro.i(TAG, "privado: «" + tipo + "» no se hace con el celular bloqueado"); return new Hecho(tipo, false, PRIVADO_CERRADO); }
         switch (tipo) {
+            case "privado": return privado(!"apagar".equals(a.optString("estado")));
             case "abrir_app": {
                 String app = a.optString("paquete").isEmpty() ? a.optString("app", texto) : a.optString("paquete");
                 String nombre = abrirApp(app);
@@ -1372,7 +1378,7 @@ public class ManosNexa extends AccessibilityService {
             case "lugar_guardar": return lugarGuardar(a.optString("nombre"), a.optString("direccion"), a.optBoolean("cambiar"));
             case "navegar": return navegar(a.optString("destino"), a.optString("modo"));
             case "lugares": {
-                if (!pantallaLista() && ocultaEnBloqueo()) return new Hecho(tipo, true, "Tu teléfono oculta lo privado con la pantalla bloqueada: desbloquéalo y te digo qué lugares tienes");
+                if (!pantallaLista() && ocultaEnBloqueo() && !Ajustes.privadoBloqueado(this)) return new Hecho(tipo, true, "Tu teléfono oculta lo privado con la pantalla bloqueada: desbloquéalo y te digo qué lugares tienes");
                 return new Hecho(tipo, true, Lugares.lista(UbicacionNexa.leer(this))).reservado();
             }
             case "lugar_quitar": {
@@ -1388,7 +1394,7 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, true, "Te lo recuerdo en " + Ordenes.duracionDicha(min * 60) + ".");
             }
             case "agenda": {
-                if (!pantallaLista() && ocultaEnBloqueo()) return new Hecho(tipo, true, "Tu teléfono oculta lo privado con la pantalla bloqueada: desbloquéalo y te digo qué tienes");
+                if (!pantallaLista() && ocultaEnBloqueo() && !Ajustes.privadoBloqueado(this)) return new Hecho(tipo, true, "Tu teléfono oculta lo privado con la pantalla bloqueada: desbloquéalo y te digo qué tienes");
                 return new Hecho(tipo, true, Recordatorios.agendaDicha(RecordatoriosNexa.leer(this), a.optString("dia").trim().replaceAll("^(\\d{4}) (\\d{2}) (\\d{2})$", "$1-$2-$3"), System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado();
             }
             case "recordatorio_quitar": {
@@ -1437,7 +1443,40 @@ public class ManosNexa extends AccessibilityService {
     static volatile boolean pruebaSecreto;          // solo la versión de prueba: el PIN llega por adb en vez de por el micrófono
     private volatile PanelNexa.Oido secreto;
     // Lo que se puede hacer sin desbloquear: nada que muestre mensajes, contactos ni apps
-    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
+    // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
+    // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
+    // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
+    private static final String PRIVADO = "mensajes|responder|camara|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto";
+
+    /** El celular está bloqueado de verdad: hace falta PIN, patrón, huella o contraseña para entrar. */
+    private boolean bloqueadoDeVerdad() {
+        KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        return km != null && km.isDeviceLocked();
+    }
+    private boolean privadoCerrado() { return !Ajustes.privadoBloqueado(this) && bloqueadoDeVerdad(); }
+    private boolean pidePrivado(JSONArray pasos) {
+        for (int i = 0; i < pasos.length(); i++) { JSONObject a = pasos.optJSONObject(i); if (a != null && a.optString("tipo").matches(PRIVADO)) return true; }
+        return false;
+    }
+    private static final String PRIVADO_CERRADO = "Eso es privado y el celular está bloqueado. Desbloquéalo y te lo hago.";
+
+    private Hecho privado(boolean encender) {
+        if (!encender) {
+            Ajustes.privadoBloqueado(this, false);
+            Registro.i(TAG, "privado: con el celular bloqueado pide desbloquear");
+            return new Hecho("privado", true, "Listo. Con el celular bloqueado, para mensajes, agenda, cámara y ubicación te pido desbloquear");
+        }
+        // Encenderlo con el celular bloqueado sería dejar que cualquiera lo active
+        if (bloqueadoDeVerdad()) {
+            Registro.i(TAG, "privado: no se enciende con el celular bloqueado");
+            return new Hecho("privado", false, "Eso solo se enciende con el celular desbloqueado, para que nadie más lo active. Desbloquéalo y pídemelo otra vez.");
+        }
+        Ajustes.privadoBloqueado(this, true);
+        Registro.i(TAG, "privado: permitido con el celular bloqueado");
+        return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
+    }
+
+    private static final String SIN_DESBLOQUEAR = "privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -1501,7 +1540,7 @@ public class ManosNexa extends AccessibilityService {
      * repite, no se registra y no sale del teléfono. Tras un PIN que no entra, un solo intento más y se detiene.
      * Patrón, huella o contraseña: los pone la persona. No se busca ninguna otra forma de pasar el bloqueo.
      */
-    private String despertarYDesbloquear() {
+    private String despertarYDesbloquear(String motivo) {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         if (pm == null || km == null) return "No pude encender la pantalla.";
@@ -1534,7 +1573,7 @@ public class ManosNexa extends AccessibilityService {
         if (teclasDelPin().size() < 10) { Registro.i(TAG, "desbloqueo: no es un PIN"); return "Encendí la pantalla. Este bloqueo es de patrón, huella o contraseña, y ese lo pones tú."; }
         if (!pruebaSecreto && (panel == null || !panel.oyeEnSecreto())) { Registro.i(TAG, "desbloqueo: sin reconocimiento de voz dentro del teléfono"); return "Encendí la pantalla. Este celular no reconoce la voz sin internet, así que el PIN lo marcas tú."; }
         for (int intento = 0; intento < 2 && !parar; intento++) {
-            String dicho = oirEnSecreto(intento == 0 ? "Dime tu PIN." : "Ese PIN no entró. Dímelo una vez más.");
+            String dicho = oirEnSecreto(intento == 0 ? (motivo == null ? "" : motivo + " ") + "Dime tu PIN." : "Ese PIN no entró. Dímelo una vez más.");
             if (dicho == null) return "Encendí la pantalla. Aquí no puedo oír el PIN sin que salga del teléfono, así que lo marcas tú.";
             String pin = Ordenes.digitos(dicho);
             if (pin.isEmpty()) { Registro.i(TAG, "desbloqueo: no oí un PIN"); if (intento == 0) continue; return "No alcancé a oír el PIN. La pantalla quedó encendida para que lo marques tú."; }
@@ -2414,7 +2453,7 @@ public class ManosNexa extends AccessibilityService {
         String cual = "business".equals(app) ? "WhatsApp Business" : "WhatsApp";
         Registro.i(TAG, "mensajes: " + modo + ", " + l.size() + " chats y " + Mensajes.cuenta(l) + " sin decir");
         // Con la pantalla bloqueada se respeta lo que el teléfono ya decidió mostrar ahí
-        if (!pantallaLista() && ocultaEnBloqueo() && !"repite".equals(modo)) {
+        if (!pantallaLista() && ocultaEnBloqueo() && !Ajustes.privadoBloqueado(this) && !"repite".equals(modo)) {
             int n = Mensajes.cuenta(l);
             return new Hecho(tipo, true, n == 0 ? "No tienes mensajes nuevos de " + cual + "." : "Tienes " + (n == 1 ? "un mensaje nuevo" : n + " mensajes nuevos") + ". Tu teléfono oculta su contenido con la pantalla bloqueada: desbloquéalo y te los leo");
         }

@@ -255,6 +255,72 @@ marca 'WA NO ES MENSAJE' 'llamadas:|panel: dice|mensajes:|prueba: WAFALSO LLAMAD
 gancho "--es wa_prueba 0" 1
 $ADB shell input keyevent 3; sleep 2
 
+echo "=== 0.6 LO PRIVADO PIDE DESBLOQUEAR: mensajes, agenda, cámara y ubicación con el celular bloqueado (punto 24) ==="
+# Lo decidió él el 23 de diciembre: «Que pida desbloquear». Con un PIN de verdad en el Android de prueba.
+dormirla() { $ADB shell input keyevent 3; sleep 1; $ADB shell input keyevent 223; sleep "${1:-4}"; }
+$ADB shell cmd notification allow_listener $OYENTE
+gancho "--es wa_prueba 1" 1
+gancho "--es wa_aviso 'id=21;app=whatsapp;chat=Mamita;textos=Hola hijo'" 2
+gancho "--es pin_prueba 1" 1
+gancho "--es oido_prueba 1" 1
+$ADB shell locksettings set-disabled false || true
+$ADB shell locksettings set-pin 1234 || echo "no se pudo poner PIN"
+sleep 2
+$ADB logcat -c || true
+dormirla
+gancho "--es estado bloqueado-con-pin" 1
+
+# 1. Lo libre sigue libre, sin desbloquear: la hora. Y el interruptor NO se enciende con el celular bloqueado.
+decir 'nexa que hora es' 6
+decir 'nexa permite leer mensajes con el celular bloqueado' 6
+gancho "--es estado tras-pedir-interruptor" 1
+marca 'LIBRE Y SIN INTERRUPTOR' 'privado:|desbloqueo:|paso:|fin ok|mensajes:|prueba: estado' 30
+
+# 2. «¿quién me escribió?» con el celular bloqueado: primero desbloquear. Con el PIN dicho, entra y sigue con lo pedido.
+decir 'nexa quien me escribio' 9
+gancho "--es estado pide-pin" 1
+gancho "--es secreto 'uno dos tres cuatro'" 10
+gancho "--es estado tras-pin" 1
+gancho "--es oido 'no gracias'" 3
+marca 'PIDE DESBLOQUEAR' 'privado:|desbloqueo:|paso:|fin ok|mensajes:|prueba: estado' 30
+
+# 3. La agenda y la ubicación también; sin PIN no se dicen, y la orden queda para cuando desbloquee
+dormirla
+decir 'nexa que tengo para hoy' 9
+gancho "--es secreto 'nueve nueve nueve nueve'" 8
+gancho "--es secreto '8 8 8 8'" 9
+marca 'AGENDA SIN PIN' 'privado:|desbloqueo:|paso:|fin ok|prueba: estado' 30
+# la persona desbloquea a mano (1, 2, 3, 4 e Intro en esta pantalla de 1080x2400)
+for xy in "265 1148" "541 1148" "815 1148" "265 1400" "815 1905"; do $ADB shell input tap $xy; sleep 0.5; done
+sleep 8
+gancho "--es estado desbloqueo-a-mano" 1
+gancho "--es oido 'gracias'" 3
+marca 'AGENDA AL DESBLOQUEAR' 'privado:|desbloqueo:|paso:|fin ok|prueba: estado' 30
+
+# 4. Con el celular desbloqueado el interruptor sí se enciende; bloqueado otra vez, ya dice quién escribió sin desbloquear
+$ADB shell input keyevent 3; sleep 2
+decir 'nexa permite leer mensajes con el celular bloqueado' 6
+gancho "--es wa_aviso 'id=22;app=whatsapp;chat=Nati;textos=Buenos dias'" 2
+dormirla
+decir 'nexa quien me escribio' 8
+gancho "--es estado con-interruptor" 1
+gancho "--es oido 'no gracias'" 3
+marca 'CON INTERRUPTOR' 'privado:|desbloqueo:|paso:|fin ok|mensajes:|prueba: estado' 30
+
+# 5. «nexa, pide desbloquear» lo quita, también con el celular bloqueado; y vuelve a pedirlo
+decir 'nexa pide desbloquear' 6
+decir 'nexa quien me escribio' 9
+gancho "--es secreto 'uno dos tres cuatro'" 10
+gancho "--es estado otra-vez-pide" 1
+gancho "--es oido 'no gracias'" 3
+marca 'VUELVE A PEDIR' 'privado:|desbloqueo:|paso:|fin ok|mensajes:|prueba: estado' 30
+$ADB shell locksettings clear --old 1234 || true
+gancho "--es pin_prueba 0" 1
+$ADB shell locksettings set-disabled true || true
+$ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2; $ADB shell input keyevent 3; sleep 2
+gancho "--es wa_quita 21" 1; gancho "--es wa_quita 22" 1
+gancho "--es wa_prueba 0" 1
+
 echo "=== 0.6 OIDO SIEMPRE: «nexa» con la app cerrada (punto 19) ==="
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true

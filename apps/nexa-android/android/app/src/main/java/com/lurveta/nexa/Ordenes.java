@@ -481,6 +481,9 @@ final class Ordenes {
             boolean trasWa = !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app") && apps.get(apps.size() - 1) != null && llano(apps.get(apps.size() - 1)).matches("(?:" + WA + ")");
             String bv = brilloVolumen(l);
             if (bv != null) p = bv;
+            // 0.6, punto 24: el interruptor de lo privado con el celular bloqueado. Solo sale de aquí, nunca del servidor.
+            else if (m("(?:permite|permitir|permiteme|deja|dejame|activa|habilita)(?: que)?(?: (?:leer|leas|leerme|me leas|usar|uses|ver|oir|escuchar))?(?: (?:los|mis|lo|las))? (?:mensajes|privado|cosas privadas)(?: .+)? con (?:el |la |mi )?(?:celular|cel|telefono|movil|pantalla) bloquead[oa]|(?:ya )?no (?:me )?pidas desbloque(?:ar|o)(?: .+)?", l) != null) p = paso("privado", "estado", "encender");
+            else if (m("(?:pide|pideme|pida|vuelve a pedir|vuelve a pedirme|exige)(?: siempre)? desbloque(?:ar|o)(?: .+)?|(?:ya )?no (?:leas|me leas|permitas|uses|dejes|muestres)(?: .+)? con (?:el |la |mi )?(?:celular|cel|telefono|movil|pantalla) bloquead[oa]|(?:quita|desactiva|apaga)(?: el permiso (?:de|para))?(?: (?:los|mis|lo|las))? (?:mensajes|privado|cosas privadas) con (?:el |la |mi )?(?:celular|cel|telefono|movil|pantalla) bloquead[oa]", l) != null) p = paso("privado", "estado", "apagar");
             // Emergencia: probarla sin llamar, avisar que fue falsa alarma, y la lista de contactos de emergencia
             else if (m("(?:haz |hagamos |hazme |quiero )?(?:una |un )?(?:prueba|simulacro|ensayo) de (?:la )?emergencia|prueba (?:la|el modo de) emergencia|prueba la ayuda", l) != null) p = paso("emergencia", "modo", "prueba");
             else if (m("(?:es |fue |era )?(?:una )?falsa alarma(?: (?:ya )?estoy bien)?|(?:cancela|cancelar|deten|detener|para|parar|quita) la (?:emergencia|ayuda|alerta)|ya estoy bien(?: falsa alarma)?", l) != null) p = paso("emergencia", "modo", "falsa");
