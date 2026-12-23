@@ -238,7 +238,10 @@
   const repinta = () => { if (repintar) repintar(); };
   let fuera = false;        // hay una pantalla encima del inicio: el botón Atrás de Android vuelve al inicio
   /** Pone una pantalla. `de`: cómo volver a dibujarla. `casa`: es el inicio (o la entrada), de ahí Atrás sale de la app. */
-  function ir(p, { foco, de, casa } = {}) {
+  // 0.6, punto 27: las pantallas de la contraseña y del código no se dejan capturar ni grabar; todas las demás sí
+  const seguro = si => { try { if (T && T.seguro) T.seguro(!!si); } catch (_) {} };
+  function ir(p, { foco, de, casa, secreta } = {}) {
+    seguro(secreta);
     repintar = de || null;
     if (!casa && !fuera) { fuera = true; try { history.pushState({ nexa: 1 }, ''); } catch (_) {} }
     if (casa) fuera = false;
@@ -303,7 +306,7 @@
         p.error(r);
       },
     });
-    ir(p, { casa: true });
+    ir(p, { casa: true, secreta: true });
   }
   /** → true si entró, { dosPasos } si la cuenta pide el código, o el texto del error. */
   async function entrarCon(usuario, clave, codigo) {
@@ -328,7 +331,7 @@
       ocupado = false;
       if (r !== true) { tostada(typeof r === 'string' ? r : 'Código incorrecto. Inténtalo otra vez.'); p.pon(''); }
     } });
-    ir(p);
+    ir(p, { secreta: true });
   }
   /** Con sesión: el historial, la cuota y los avisos; la primera vez, los permisos. */
   function empezar(recien) {

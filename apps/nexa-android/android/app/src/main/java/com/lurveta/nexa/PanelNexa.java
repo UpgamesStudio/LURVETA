@@ -828,6 +828,7 @@ final class PanelNexa {
             caja.setContentDescription(t.cuerpo + " " + t.nota);
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            pantallaEntera(p);
             pPanel = p;
             escribiendo = false; teclado = false;
             wm.addView(caja, p);
@@ -855,6 +856,7 @@ final class PanelNexa {
             caja.setContentDescription(pg.dicho());
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            pantallaEntera(p);
             pPanel = p;
             escribiendo = false; teclado = false;
             wm.addView(caja, p);
@@ -886,6 +888,7 @@ final class PanelNexa {
                 if (!tocable) f |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
                 WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, f, PixelFormat.TRANSLUCENT);
+                pantallaEntera(p);
                 pg.setContentDescription(pg.dicho());
                 wm.addView(pg, p);
                 aparte = pg;
@@ -897,6 +900,14 @@ final class PanelNexa {
         });
         try { listo.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         return puesta[0];
+    }
+
+    /** Como en los dibujos: la pantalla llega hasta el borde de arriba, sin la barra de estado clara encima. */
+    private static void pantallaEntera(WindowManager.LayoutParams p) {
+        p.gravity = Gravity.TOP | Gravity.START;
+        p.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+        if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        if (Build.VERSION.SDK_INT >= 30) { p.setFitInsetsTypes(0); p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; }
     }
 
     void sinAparte() { ui.post(() -> { ui.removeCallbacks(quitaAparte); quitaAparte.run(); }); }

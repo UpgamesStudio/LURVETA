@@ -169,7 +169,7 @@ final class Publicar {
                             long bytes = x.optLong("bytes", n == partes ? f.length() - parteBytes * (partes - 1) : parteBytes);
                             p.decir(partes == 1 ? "Subiendo " + f.getName() : "Subiendo la parte " + n + " de " + partes);
                             if (p.parar()) break;
-                            int st = Red.subir(x.optString("url"), raf, parteBytes * (n - 1), bytes);
+                            int st = Red.subir(c, x.optString("url"), raf, parteBytes * (n - 1), bytes);
                             if (st >= 200 && st < 300) faltan.remove(Integer.valueOf(n));
                         }
                     }

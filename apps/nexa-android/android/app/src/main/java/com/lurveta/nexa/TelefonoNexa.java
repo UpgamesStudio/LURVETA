@@ -53,6 +53,17 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     }
 
     // ── Sesión (para la parte nativa) ───────────────────────────────────────────
+    /** 0.6, punto 27: con la contraseña o el código a la vista, Android no deja capturar ni grabar la pantalla de Nexa. */
+    @JavascriptInterface
+    public void seguro(final boolean si) {
+        actividad.runOnUiThread(() -> {
+            try {
+                if (si) actividad.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                else actividad.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            } catch (Exception ignorada) { /* sin ventana */ }
+        });
+    }
+
     @JavascriptInterface
     public void sesion(String token, String usuario) {
         Ajustes.sesion(actividad, token, usuario);

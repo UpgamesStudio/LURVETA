@@ -3562,6 +3562,8 @@ public class ManosNexa extends AccessibilityService {
         if (seg > 3 || panel == null) decirYEsperar(seg > 3 ? "Foto en " + seg + " segundos." : "Tres, dos, uno.", 0);
         else {
             final java.util.concurrent.CountDownLatch dicho = new java.util.concurrent.CountDownLatch(1);
+            // como en el dibujo 3-5: sobre la cámara solo la tarjeta de arriba, sin el aviso «en ello…» (vuelve al terminar)
+            ui.post(() -> { try { if (burbuja != null) burbuja.setVisibility(View.INVISIBLE); } catch (Exception ignorada) { /* ya no estaba */ } });
             panel.cuentaFoto(dicho::countDown);
             try { dicho.await(6, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         }
@@ -3573,6 +3575,7 @@ public class ManosNexa extends AccessibilityService {
         boolean mirando = true;
         try { getContentResolver().registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, ojo); } catch (Exception e) { mirando = false; }
         if (panel != null) { panel.sinCuentaFoto(); panel.esconder(true); }
+        ui.post(() -> { try { if (burbuja != null) burbuja.setVisibility(View.VISIBLE); } catch (Exception ignorada) { /* ya no estaba */ } });
         dormir(400);
         boton = disparador(leer());
         boolean toco = boton != null && tocar(boton);
