@@ -1259,6 +1259,57 @@ final class PanelNexa {
     private final Runnable quitaBloq = () -> { quitar(tarjetaBloq); tarjetaBloq = null; };
 
     /** Pantalla 2-3 aprobada: sobre la pantalla de bloqueo, la tarjeta translúcida con el aro; diez segundos y sin recibir toques. */
+    static final String FOTO_TITULO = "Tres, dos, uno.", FOTO_TEXTO = "Me quito de en medio y la tomo";
+    private View tarjetaFoto;
+    private final Runnable quitaFoto = () -> { quitar(tarjetaFoto); tarjetaFoto = null; };
+
+    /**
+     * Pantalla 3-5 aprobada: antes de la foto, arriba y sobre la cámara, solo la tarjetita con el aro, «Tres, dos, uno.» y
+     * «Me quito de en medio y la tomo»; el panel y la burbuja se apartan. listo corre cuando terminó de decirlo.
+     */
+    void cuentaFoto(final Runnable listo) {
+        ui.post(() -> {
+            ui.removeCallbacks(quitaFoto);
+            quitaFoto.run();
+            try {
+                if (boton != null) boton.setVisibility(View.INVISIBLE);
+                if (panel != null) panel.setVisibility(View.INVISIBLE);
+                if (nota != null) nota.setVisibility(View.INVISIBLE);
+                LinearLayout caja = new LinearLayout(s);
+                caja.setGravity(Gravity.CENTER_VERTICAL);
+                caja.setBackground(fondo(0xE609090B, 24, 0));
+                caja.setPadding(px(12), 0, px(20), 0);
+                caja.addView(new TarjetaAro.Icono(s, false), new LinearLayout.LayoutParams(px(32 + 24), px(32 + 24)));
+                LinearLayout col = new LinearLayout(s);
+                col.setOrientation(LinearLayout.VERTICAL);
+                TextView a = texto(FOTO_TITULO, 24, true, TarjetaAro.CR); a.setIncludeFontPadding(false);
+                TextView b = texto(FOTO_TEXTO, 15, false, TarjetaAro.GR); b.setIncludeFontPadding(false);
+                col.addView(a);
+                LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lb.topMargin = px(7);
+                col.addView(b, lb);
+                LinearLayout.LayoutParams lc = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+                lc.leftMargin = px(4);
+                caja.addView(col, lc);
+                caja.setContentDescription(FOTO_TITULO + " " + FOTO_TEXTO);
+                caja.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+                WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), px(90),
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                k.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                k.y = px(110);
+                wm.addView(caja, k);
+                tarjetaFoto = caja;
+                Registro.i(TAG, "panel: muestra «" + FOTO_TITULO + "» sobre la cámara");
+                ui.postDelayed(quitaFoto, 9000);
+            } catch (Exception e) { tarjetaFoto = null; }
+            hablar(FOTO_TITULO, () -> { if (listo != null) listo.run(); });
+        });
+    }
+
+    /** Antes de tocar el disparador: la tarjetita de la foto también se quita. */
+    void sinCuentaFoto() { ui.post(() -> { ui.removeCallbacks(quitaFoto); quitaFoto.run(); }); }
+
     void tarjetaBloqueo(final String titulo, final String texto) { tarjetaBloqueo(titulo, texto, null); }
     void tarjetaBloqueo(final String titulo, final String texto, final String nota) {
         ui.post(() -> {

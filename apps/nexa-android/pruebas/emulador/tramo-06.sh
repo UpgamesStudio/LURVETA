@@ -364,12 +364,14 @@ echo "=== 0.6 CAMARA: «toma una foto» es la cámara, no una captura de pantall
 # Su reporte del 23 de diciembre a las 10:50: «abre la cámara» y «toma una foto» terminaron en capturas de pantalla.
 $ADB shell input keyevent 3; sleep 2
 gancho "--es camara_prueba si" 1
-FC='foto:|panel: dice|paso:|fin ok|prueba: CAMARA|captura'
+FC='foto:|panel: dice|panel: muestra|paso:|fin ok|prueba: CAMARA|captura'
 # Cada foto empieza con el registro limpio, para que «fin ok» sea el de esa foto y no el de la orden anterior; y no se le
 # habla mientras trabaja (una voz a media foto es otra orden: «Sigo con lo anterior»)
 $ADB logcat -c || true
 # 1. Su frase, sin la cámara abierta: la abre, avisa «tres, dos, uno», toca el botón y comprueba que quedó una foto nueva
 decir 'nexa toma una foto' 1
+espera_n 'sobre la cámara' 1 30
+foto e06-35-foto                           # «Tres, dos, uno.» arriba, sobre la cámara, para ponerla junto a la pantalla 3-5
 espera_n 'foto: tomada\|foto: toqué\|foto: no' 1 45
 sleep 4
 marca 'TOMA UNA FOTO' "$FC" 30

@@ -114,3 +114,4 @@ ok "lo que llega sale en su hoja «¿Te lo leo?» con «Sí, léemelo» y «Desp
 ok "con el celular bloqueado, la tarjeta sobre el bloqueo dice solo la app (pantalla 2-3)" "grep -q 'tarjeta sobre el bloqueo: 1' $E"
 ok "con el celular bloqueado, lo privado muestra «Primero desbloquea» sobre el bloqueo (pantalla 3-3)" "grep -q 'tarjeta primero desbloquea: 1' $E"
 ok "antes de enviar sale su hoja con el mensaje, la cuenta atrás y «Enviar ya» / «Espera» (pantalla 2-1)" "tramo '=== 0.6 MENSAJES' 'PREGUNTALE ---' | grep -q 'panel: hoja «antes de enviar»'"
+ok "antes de la foto, arriba y sobre la cámara, sale «Tres, dos, uno.» y se quita antes de disparar (pantalla 3-5)" "tramo '=== 0.6 CAMARA' 'TOMA UNA FOTO ---' | grep -q 'panel: muestra «Tres, dos, uno.» sobre la cámara'"

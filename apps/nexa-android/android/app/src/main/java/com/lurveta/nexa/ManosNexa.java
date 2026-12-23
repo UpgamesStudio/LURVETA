@@ -3012,7 +3012,12 @@ public class ManosNexa extends AccessibilityService {
         }
         // 3. Avisa antes de disparar, para que quien no ve sepa cuándo quedarse quieto
         int seg = Math.max(0, Math.min(espera, 15));
-        decirYEsperar(seg > 3 ? "Foto en " + seg + " segundos." : "Tres, dos, uno.", 0);
+        if (seg > 3 || panel == null) decirYEsperar(seg > 3 ? "Foto en " + seg + " segundos." : "Tres, dos, uno.", 0);
+        else {
+            final java.util.concurrent.CountDownLatch dicho = new java.util.concurrent.CountDownLatch(1);
+            panel.cuentaFoto(dicho::countDown);
+            try { dicho.await(6, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        }
         if (seg > 3) dormir(seg * 1000L);
         if (parar) return new Hecho(tipo, false, "Paré. No tomé la foto.");
         // 4. Se quita lo de Nexa de encima (taparía el botón), se toca, y se comprueba que apareció una foto nueva en el teléfono
@@ -3020,7 +3025,7 @@ public class ManosNexa extends AccessibilityService {
         android.database.ContentObserver ojo = new android.database.ContentObserver(ui) { @Override public void onChange(boolean propio) { nueva[0] = true; } };
         boolean mirando = true;
         try { getContentResolver().registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, ojo); } catch (Exception e) { mirando = false; }
-        if (panel != null) panel.esconder(true);
+        if (panel != null) { panel.sinCuentaFoto(); panel.esconder(true); }
         dormir(400);
         boton = disparador(leer());
         boolean toco = boton != null && tocar(boton);
