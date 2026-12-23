@@ -175,6 +175,7 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6, punto 25: cerrar la sesión como lo hace el botón «Salir» de la app
             if (i.hasExtra("salir")) { TelefonoNexa.salir(app); Log.i("ManosNexa", "prueba: sesión cerrada desde la app"); return; }
             if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
+            if (i.hasExtra("otra_aviso")) { otroAviso(app, i.getStringExtra("otra_aviso")); return; }
             // 0.6, punto 42: una llamada de WhatsApp de mentira. Su notificación trae «Contestar» y «Rechazar», como la de verdad
             if (i.hasExtra("wa_llamada")) { llamadaFalsa(app, i.getStringExtra("wa_llamada"), false); return; }
             if (i.hasExtra("wa_llamada_boton")) {
@@ -276,6 +277,20 @@ public class PruebaOrden extends BroadcastReceiver {
                 new Intent(app, PruebaOrden.class).putExtra("wa_llamada_boton", bt[1]).putExtra("wa_llamada_datos", datos).putExtra("wa_id", id), android.app.PendingIntent.FLAG_UPDATE_CURRENT | fijo)).build());
         nm.notify("wafalso", id, b.build());
         Log.i("ManosNexa", "prueba: WAFALSO LLAMADA " + (enCurso ? "en curso" : "timbrando") + " de " + quien);
+    }
+
+    // Una notificación corriente de «otra app» (Instagram, el banco, un código por SMS): lleva en sus extras de qué app se hace pasar
+    private static void otroAviso(Context app, String datos) {
+        java.util.Map<String, String> d = new java.util.HashMap<>();
+        for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }
+        int id = Integer.parseInt(d.getOrDefault("id", "40"));
+        android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.createNotificationChannel(new android.app.NotificationChannel("wafalso", "WhatsFalso", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        android.os.Bundle como = new android.os.Bundle();
+        como.putString("nexa.como", d.getOrDefault("paquete", "com.ejemplo.otra"));
+        como.putString("nexa.app", d.getOrDefault("app", "Otra app"));
+        nm.notify("wafalso", id, new android.app.Notification.Builder(app, "wafalso").setSmallIcon(R.drawable.ic_aviso).setContentTitle(d.getOrDefault("titulo", "Algo nuevo")).setContentText(d.getOrDefault("texto", "")).addExtras(como).build());
+        Log.i("ManosNexa", "prueba: notificación de otra app " + id + " puesta (" + d.getOrDefault("app", "Otra app") + ")");
     }
 
     private static void avisoFalso(Context app, String datos) {

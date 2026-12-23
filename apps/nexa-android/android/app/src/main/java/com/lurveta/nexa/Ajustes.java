@@ -86,6 +86,15 @@ final class Ajustes {
     static void oidoBueno(Context c, String cual) { if (!cual.equals(oidoBueno(c))) p(c).edit().putString("oido_bueno", cual).apply(); }
     static String oidoBueno(Context c) { return p(c).getString("oido_bueno", ""); }
 
+    // «Avísame si llega…»: qué se avisa en voz alta al llegar (todo, mensajes, persona, de, urgente; "" = apagado), de quién y hasta cuándo
+    static void avisos(Context c, String modo, String quien, long hasta) { p(c).edit().putString("avisos_modo", modo == null ? "" : modo).putString("avisos_quien", quien == null ? "" : quien).putLong("avisos_hasta", hasta).apply(); }
+    static String avisosModo(Context c) {
+        long hasta = p(c).getLong("avisos_hasta", 0);
+        if (hasta > 0 && System.currentTimeMillis() > hasta) { avisos(c, "", "", 0); return ""; }
+        return p(c).getString("avisos_modo", "");
+    }
+    static String avisosQuien(Context c) { return p(c).getString("avisos_quien", ""); }
+
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
     /** ¿La persona ya encendió o apagó «di nexa» alguna vez? Mientras no, se enciende sola al dar el micrófono. */

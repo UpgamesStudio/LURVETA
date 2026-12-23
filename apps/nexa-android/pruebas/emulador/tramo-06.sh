@@ -325,6 +325,60 @@ gancho "--es responde 'mmm'" 4
 gancho "--es responde 'mmm'" 4
 $ADB shell "$B --es wa_quita 10"; sleep 3
 marca 'WA NO ES MENSAJE' 'llamadas:|panel: dice|mensajes:|prueba: WAFALSO LLAMADA' 30
+
+echo "=== 0.6 AVISOS: «avísame si llega alguna notificación» lo dice en voz alta al llegar (punto 2) ==="
+# Su reporte del 23 de diciembre a las 12:41: con esa frase la 0.5 contestó con la ayuda de la web y una ruta de ajustes.
+FA='avisos:|panel: dice|paso:|fin ok|mensajes:|prueba: notific'
+# 1. Su frase exacta: lo enciende y confirma qué va a avisar y hasta cuándo. Lo que llegó antes de pedirlo no se dice.
+gancho "--es wa_aviso 'id=30;app=whatsapp;chat=Lauris;textos=Hola'" 6
+decir 'nexa avisame si llega alguna notificacion' 1
+espera_n 'fin ok' 1 25
+sleep 3
+gancho "--es oido 'gracias'" 4
+marca 'AVISOS ENCENDIDOS' "$FA" 30
+# 2. Llega algo de una app cualquiera: dice de qué app es y su título
+gancho "--es otra_aviso 'id=31;app=Instagram;paquete=com.instagram.android;titulo=A alguien le gusto tu foto;texto=Toca para verla'" 1
+espera_n 'avisos: digo 1' 1 40
+sleep 6
+marca 'AVISO DE UNA APP' "$FA" 30
+# 3. Escribe Mamita: dice quién y por dónde, y pregunta si lo lee. Con «sí», lo lee.
+gancho "--es wa_aviso 'id=32;app=business;chat=Mamita;textos=Hola mijo'" 1
+espera_n 'panel: dice «Mamita te escribió por WhatsApp Business' 1 40
+espera_n 'panel: escuchando' 1 20
+gancho "--es oido 'si'" 1
+espera_n 'fin ok' 1 30
+sleep 4
+gancho "--es oido 'gracias'" 4
+marca 'AVISO DE MAMITA' "$FA" 30
+# 4. Una ráfaga y un grupo, seguidos: se dicen juntos, una sola vez, sin leer el grupo mensaje por mensaje
+gancho "--es wa_aviso 'id=33;app=whatsapp;chat=Nati;textos=uno'" 0
+gancho "--es wa_aviso 'id=33;app=whatsapp;chat=Nati;textos=uno|dos'" 0
+gancho "--es wa_aviso 'id=34;app=whatsapp;chat=Familia;grupo=1;de=Ana|Luis;textos=Quien trae el pan|Yo'" 1
+espera_n 'avisos: digo' 1 40
+espera_n 'panel: escuchando' 1 20
+gancho "--es oido 'no'" 5
+marca 'AVISO EN RAFAGA' "$FA" 30
+# 5. Un código de verificación y un aviso de una app de banco: eso nunca se dice en voz alta
+gancho "--es otra_aviso 'id=35;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=890123;texto=Tu codigo de verificacion es 482913'" 1
+gancho "--es otra_aviso 'id=36;app=Bancolombia;paquete=com.todo1.mobile;titulo=Bancolombia;texto=Compra aprobada'" 9
+marca 'AVISO SECRETO' "$FA" 30
+# 6. Su pregunta de la lista: «¿cuál fue mi última notificación?» (la última es la del banco: dice de qué app y nada más) y «¿cuántas tengo?»
+decir 'nexa cual fue mi ultima notificacion' 1
+espera_n 'fin ok' 1 25
+sleep 3
+gancho "--es oido 'cuantas notificaciones tengo'" 1
+espera_n 'fin ok' 2 25
+sleep 3
+gancho "--es oido 'gracias'" 4
+marca 'ULTIMA NOTIFICACION' "$FA" 30
+# 7. «ya no me avises»: lo apaga, y lo que llegue después no se dice
+decir 'nexa ya no me avises' 1
+espera_n 'fin ok' 1 25
+sleep 3
+gancho "--es oido 'gracias'" 4
+gancho "--es wa_aviso 'id=37;app=whatsapp;chat=Nati;textos=sigues ahi'" 9
+marca 'AVISOS APAGADOS' "$FA" 30
+for k in 30 31 32 33 34 35 36 37; do $ADB shell "$B --es wa_quita $k" > /dev/null 2>&1; done; sleep 2
 gancho "--es wa_prueba 0" 1
 $ADB shell input keyevent 3; sleep 2
 
@@ -387,6 +441,15 @@ gancho "--es secreto 'uno dos tres cuatro'" 10
 gancho "--es estado otra-vez-pide" 1
 gancho "--es oido 'no gracias'" 3
 marca 'VUELVE A PEDIR' 'privado:|desbloqueo:|paso:|fin ok|mensajes:|prueba: estado' 30
+
+# 6. Con el celular bloqueado, «avísame si llega…» se puede pedir, pero de lo que llega solo dice la app (punto 2 con el 24)
+decir 'nexa avisame si llega alguna notificacion' 8
+gancho "--es wa_aviso 'id=23;app=whatsapp;chat=Nati;textos=Ya llegue'" 1
+espera_n 'avisos: digo 1' 1 45
+sleep 6
+decir 'nexa ya no me avises' 7
+marca 'AVISO BLOQUEADO' 'avisos:|panel: dice|paso:|fin ok|prueba: estado' 30
+gancho "--es wa_quita 23" 1
 $ADB shell locksettings clear --old 1234 || true
 gancho "--es pin_prueba 0" 1
 $ADB shell locksettings set-disabled true || true

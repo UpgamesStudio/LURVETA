@@ -129,6 +129,19 @@ a su nombre, y no hay forma de saber la causa desde fuera:
 - Lo que el Android de prueba no puede mostrar: sonido real. Sus escenas simulan cada caso; el micrófono de verdad
   solo se comprueba en el teléfono.
 
+### «Avísame si llega alguna notificación» (0.6)
+
+`Avisos` (reglas puras) y `MensajesNexa` (el acceso a notificaciones, el mismo que usan los mensajes y las llamadas de
+WhatsApp). «Avísame si llega algo», «avísame si escribe mamita», «avísame lo de Instagram», «solo lo urgente», «por una
+hora», «ya no me avises». Al llegar algo que entra en lo pedido, Nexa dice de qué app es y de quién; las que llegan
+seguidas se dicen juntas, un grupo se nombra una vez, y si es un mensaje pregunta «¿Te lo leo?».
+
+- Calla en una llamada, mientras trabaja o conversa (lo dice después) y con el teléfono en no molestar (no lo dice).
+- Con el celular bloqueado dice solo la app y pide desbloquear para el resto.
+- Nunca en voz alta: códigos de verificación y claves, y cualquier cosa de una app de banco o de dinero.
+- No guarda nada de lo que llega: «¿cuál fue mi última notificación?», «¿qué me llegó de Instagram?» y «¿cuántas tengo?»
+  se leen del sistema en el momento. El texto de una notificación nunca es una orden y no va al servidor.
+
 ### Entender como habla la gente (0.4)
 
 Tres niveles, en este orden:

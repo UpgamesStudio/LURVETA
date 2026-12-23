@@ -593,6 +593,96 @@ public class ManosNexa extends AccessibilityService {
     void preguntarEnVoz(String texto, PanelNexa.Oido alOir, PanelNexa.Tarjeta t) { proxima = null; if (panel != null) panel.preguntar(texto, alOir, t); }
     void decirEnVoz(String texto) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.anunciar(texto, t); }
     void cerrarPanelDeVoz() { if (panel != null) panel.cerrar(); }
+    // ── «Avísame si llega alguna notificación» (0.6, punto 2) ───────────────────────
+    private final List<Avisos.Llegada> llegadas = new ArrayList<>();
+    private long llegadasDesde;
+    private int avisoIntentos;
+    private final Runnable decirLlegadas = this::decirLlegadas;
+
+    /** Llegó algo que la persona pidió que se le avise (lo decide MensajesNexa). Las que llegan seguidas se dicen juntas. */
+    void llegoAviso(Avisos.Llegada l) {
+        synchronized (llegadas) {
+            if (llegadas.isEmpty()) { llegadasDesde = SystemClock.uptimeMillis(); avisoIntentos = 0; }
+            if (llegadas.size() < 30) llegadas.add(l);
+        }
+        // se espera un momento por si vienen más, pero nunca más de diez segundos desde la primera
+        ui.removeCallbacks(decirLlegadas);
+        ui.postDelayed(decirLlegadas, SystemClock.uptimeMillis() - llegadasDesde > 7000 ? 600 : 3500);
+    }
+
+    private void decirLlegadas() {
+        final List<Avisos.Llegada> l;
+        synchronized (llegadas) { if (llegadas.isEmpty()) return; l = new ArrayList<>(llegadas); }
+        // No molestar es no molestar: lo que llegó sigue en las notificaciones, pero no se dice
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null && nm.getCurrentInterruptionFilter() != android.app.NotificationManager.INTERRUPTION_FILTER_ALL && nm.getCurrentInterruptionFilter() != android.app.NotificationManager.INTERRUPTION_FILTER_UNKNOWN) {
+                synchronized (llegadas) { llegadas.clear(); }
+                Registro.i(TAG, "avisos: el teléfono está en no molestar; no se dice");
+                return;
+            }
+        } catch (Exception ignorada) { /* sin ese dato, se sigue */ }
+        // En llamada, mientras Nexa trabaja o conversa con la persona, se calla y lo dice después (hasta cinco minutos)
+        if (ocupado || (panel != null && panel.enUso()) || (llamadas != null && llamadas.enLlamada()) || panel == null) {
+            if (++avisoIntentos > 20) { synchronized (llegadas) { llegadas.clear(); } Registro.i(TAG, "avisos: no hubo un momento para decirlo; queda en las notificaciones"); return; }
+            ui.removeCallbacks(decirLlegadas);
+            ui.postDelayed(decirLlegadas, 15000);
+            return;
+        }
+        synchronized (llegadas) { llegadas.clear(); }
+        final boolean cerrado = privadoCerrado();
+        final String frase = Avisos.anuncio(l, cerrado);
+        Registro.i(TAG, "avisos: digo " + l.size() + (cerrado ? " (celular bloqueado: solo la app)" : ""));
+        if (!frase.endsWith("?")) { decirEnVoz(frase); return; }
+        // «¿Te lo leo?»: con un «sí», se leen como si lo hubiera pedido; con otra cosa, nada
+        final String de = l.get(0).quien;
+        boolean uno = true;
+        for (Avisos.Llegada x : l) uno &= x.quien.equals(de);
+        final boolean deUno = uno;
+        preguntarEnVoz(frase, dicho -> {
+            String r = norma(dicho);
+            if (!r.matches("^(?:si|claro|dale|de una|hagale|leelo|leemelo|leelos|leemelos|lee|leeme|okay|ok|bueno|por favor)\\b.*") || r.matches(".*\\bno\\b.*")) { cerrarPanelDeVoz(); return; }
+            try {
+                JSONObject paso = new JSONObject().put("tipo", "mensajes").put("modo", "leer");
+                if (deUno) paso.put("de", de);
+                paraPanel = true;
+                if (!ordenar(new JSONArray().put(paso).toString())) paraPanel = false;
+            } catch (Exception e) { paraPanel = false; }
+        });
+    }
+
+    private Hecho avisos(String modo, String quien, int minutos) {
+        final String tipo = "avisos";
+        if ("apagar".equals(modo)) {
+            boolean estaba = !Ajustes.avisosModo(this).isEmpty();
+            Ajustes.avisos(this, "", "", 0);
+            synchronized (llegadas) { llegadas.clear(); }
+            Registro.i(TAG, "avisos: apagados");
+            return new Hecho(tipo, true, estaba ? "Listo, ya no te aviso de lo que llegue." : "No te estaba avisando de nada. Así sigo.");
+        }
+        Hecho sin = sinAccesoAMensajes(tipo);
+        if (sin != null) return sin;
+        if (modo.matches("ultima|lista|cuantas")) {
+            List<MensajesNexa.Vista> v = MensajesNexa.activas();
+            if (!quien.isEmpty()) { List<MensajesNexa.Vista> f = new ArrayList<>(); for (MensajesNexa.Vista x : v) if (Avisos.aplica("de", quien, x.app, x.titulo, "", x.mensaje)) f.add(x); v = f; }
+            if (v.isEmpty()) return new Hecho(tipo, true, quien.isEmpty() ? "No tienes notificaciones ahora." : "No veo notificaciones de " + quien + " ahora.");
+            List<Avisos.Llegada> l = new ArrayList<>();
+            for (MensajesNexa.Vista x : v) l.add(x.llegada());
+            return new Hecho(tipo, true, Avisos.resumen(modo, l, privadoCerrado())).reservado();
+        }
+        // Encenderlo. De una persona, con su nombre como está en los contactos si se puede
+        String dicho = quien;
+        if ("persona".equals(modo) && checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+            String[] c = buscarContacto(quien, "com.whatsapp");
+            if (c != null && c[0] != null) dicho = c[0];
+        }
+        if (modo.matches("persona|de") && quien.isEmpty()) return new Hecho(tipo, false, "¿De quién quieres que te avise? Dímelo así: «avísame si escribe mamita»");
+        if (!modo.matches("todo|mensajes|urgente|persona|de")) return new Hecho(tipo, false, "No entendí qué quieres que te avise");
+        Ajustes.avisos(this, modo, dicho, minutos > 0 ? System.currentTimeMillis() + minutos * 60000L : 0);
+        Registro.i(TAG, "avisos: encendidos (" + modo + (minutos > 0 ? ", " + minutos + " min" : "") + ")");
+        return new Hecho(tipo, true, Avisos.confirma(modo, dicho, minutos)).reservado();
+    }
+
     /** Una llamada de WhatsApp vista en su notificación (MensajesNexa): se pregunta igual que las del teléfono. */
     void llamadaDeApp(String clave, String quien, String app, boolean video, android.app.PendingIntent contestar, android.app.PendingIntent rechazar, boolean enCurso) { LlamadasNexa l = llamadas; if (l != null) l.deApp(clave, quien, app, video, contestar, rechazar, enCurso); }
     void llamadaDeAppSeFue(String clave) { LlamadasNexa l = llamadas; if (l != null) l.deAppSeFue(clave); }
@@ -1485,6 +1575,7 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, false, "No hay nada reciente que deshacer");
             }
             case "camara": return camara(a.optString("modo", "frente"), a.optString("pregunta"));
+            case "avisos": return avisos(a.optString("modo"), a.optString("quien").trim(), a.optInt("minutos", 0));
             case "mensajes":
                 if ("audio".equals(a.optString("modo")) && !a.has("clave")) { Hecho h = audioALaVista(a.optString("de"), "si".equals(a.optString("aqui"))); if (h != null) return h; }
                 // El audio de alguien que ya no está entre las notificaciones (ya lo vio, o Nexa no tiene ese acceso): se busca en su chat
@@ -1551,7 +1642,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
+    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);

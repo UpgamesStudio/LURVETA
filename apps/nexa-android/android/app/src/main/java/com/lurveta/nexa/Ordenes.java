@@ -451,6 +451,9 @@ final class Ordenes {
         // muletillas, porque lo que se dicta puede traer «este», «pues» o «y» que sí son parte del mensaje
         String recado = Recados.entender(original);
         if (recado != null) return recado;
+        // «Avísame si llega alguna notificación», «¿cuál fue mi última notificación?» (0.6, punto 2)
+        String aviso = Avisos.entender(original);
+        if (aviso != null) return aviso;
         original = hablado(original);
         String todo = llano(original);
         // ¿La frase señala algo que la persona tiene a la mano? («este», «esta», «mi»: se pierde más adelante, al quitar muletillas)
