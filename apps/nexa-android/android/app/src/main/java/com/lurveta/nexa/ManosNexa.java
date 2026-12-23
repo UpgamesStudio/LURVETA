@@ -136,6 +136,11 @@ public class ManosNexa extends AccessibilityService {
         // ventana y, dentro de un navegador, cada tanto (la dirección cambia sin cambiar de ventana).
         try {
             int t = e == null ? 0 : e.getEventType();
+            // La última app que la persona tenía delante (sin contar a Nexa ni la barra del sistema): para volver a ella después
+            if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                String pk = s(e.getPackageName());
+                if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod")) ultimaAppDelante = pk;
+            }
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                 || (t == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && ultimoEvento - vetoMirado > 1500 && Vetadas.navegador(s(e.getPackageName())))) {
                 vetoMirado = ultimoEvento;
@@ -145,6 +150,13 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private long vetoMirado;
+    private volatile String ultimaAppDelante = "";
+
+    /** La app que la persona tiene delante; si lo de delante es la propia Nexa (su panel, su app), la última que tenía. */
+    private String appDeLaPersona() {
+        String p = paqueteActivo();
+        return p.isEmpty() || p.equals(getPackageName()) ? ultimaAppDelante : p;
+    }
 
     @Override
     public void onConfigurationChanged(android.content.res.Configuration c) {
@@ -2350,7 +2362,8 @@ public class ManosNexa extends AccessibilityService {
             Hecho alto = previa("A " + c[0] + ", por " + porDonde + ": «" + x.texto + "»" + (x.veces > 1 ? ", " + x.veces + " veces." : "."), a);
             if (alto != null) return alto;
             // 6. Abre ese chat por su número (nunca buscando el nombre en la pantalla) y comprueba que es el de esa persona
-            String antes = paqueteActivo();
+            String antes = appDeLaPersona();
+            Registro.i(TAG, "mensajes: la persona estaba en " + (antes.isEmpty() ? "ninguna app" : antes));
             try {
                 if (prueba) startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("chat", "otro".equals(pruebaChat) ? "Lauris" : c[0]).putExtra("texto", x.texto).putExtra("mudo", "mudo".equals(pruebaChat)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
                 else startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=" + c[1] + "&text=" + Uri.encode(x.texto))).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -2391,7 +2404,7 @@ public class ManosNexa extends AccessibilityService {
         Hecho alto = previa("En " + ap[1] + ": «" + x.texto + "»" + (x.veces > 1 ? ", " + x.veces + " veces." : "."), a);
         if (alto != null) return alto;
         boolean prueba = pruebaChat != null;
-        String antes = paqueteActivo();
+        String antes = appDeLaPersona();
         if (prueba) {
             try { startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("chat", ap[1]).putExtra("texto", "").putExtra("asistente", pruebaChat).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); }
             catch (Exception e) { return new Hecho("whatsapp", false, "No pude abrir " + ap[1]); }

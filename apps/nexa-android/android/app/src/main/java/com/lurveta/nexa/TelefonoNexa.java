@@ -68,6 +68,14 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     public void cerrarSesion() { salir(actividad); }
 
     /**
+     * ¿La interfaz y la parte nativa hablan con el mismo servidor? En la versión final, siempre. En la de prueba, la parte
+     * nativa puede apuntar al servidor de mentira mientras la interfaz sigue en api.lurveta.com: entonces un «tu sesión
+     * terminó» que reciba la interfaz es de otro servidor y no debe borrar la sesión del teléfono.
+     */
+    @JavascriptInterface
+    public boolean mismoServidor() { return Ajustes.API.equals(Ajustes.api(actividad)); }
+
+    /**
      * Cerrar la sesión de verdad: se borra del teléfono de inmediato y se le avisa al servidor para que ese pase deje de
      * valer (POST /auth/logout). Sin internet se borra igual la del teléfono.
      */

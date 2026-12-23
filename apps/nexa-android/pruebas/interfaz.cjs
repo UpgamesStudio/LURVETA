@@ -72,6 +72,7 @@ const TELEFONO = () => {
     sesion: (tok, u) => { anota('sesion', tok, u); try { sessionStorage.setItem('__tel_sesion', JSON.stringify({ token: tok || '', usuario: u || '' })); } catch (_) {} },
     sesionGuardada: () => { try { return sessionStorage.getItem('__tel_sesion') || '{}'; } catch (_) { return '{}'; } },
     cerrarSesion: () => { anota('cerrarSesion'); try { sessionStorage.removeItem('__tel_sesion'); } catch (_) {} },
+    mismoServidor: () => true,
     estado: () => JSON.stringify(t.estado),
     pendiente: () => { const v = t.pendiente; t.pendiente = ''; return v; },
     resultado: () => { const v = t.resultado; t.resultado = ''; return v; },

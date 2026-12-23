@@ -127,7 +127,8 @@
     if (S.token && !T && !mensaje) api('/auth/logout', { metodo: 'POST', ms: 8000 }).catch(() => {});
     S.token = ''; S.turnos = []; S.viejos = []; S.cuota = null; S.noLeidas = 0; S.agente = null;
     guardado.poner('nexa_token', '');
-    if (T) T.cerrarSesion();
+    // «Tu sesión terminó» que llega de otro servidor (solo en la versión de prueba) no borra la sesión del teléfono
+    if (T && (!mensaje || typeof T.mismoServidor !== 'function' || T.mismoServidor() !== false)) T.cerrarSesion();
     verEntrar(mensaje || '');
   }
 
