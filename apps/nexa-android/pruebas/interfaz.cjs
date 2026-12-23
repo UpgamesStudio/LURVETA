@@ -349,7 +349,7 @@ const RESPUESTAS = {
     await p.waitForSelector('.decision');
     c.prueba('el dueño ve lo que el agente decidió y lo que espera su revisión', await p.locator('.decision').count() === 2 && /modo observador/.test(await p.textContent('.hoja p')) && /propone dejar en revisión · 62 % segura/.test(await p.locator('.decision').first().textContent()) && await p.locator('.decision').nth(1).locator('button:has-text("Deshacer")').count() === 1);
     await foto(p, '14-agente');
-    await p.locator('.decision').first().locator('button:has-text("De acuerdo")').click();
+    await p.locator('.decision').first().locator('button.principal').click();
     await p.waitForFunction(() => /estás de acuerdo/.test(document.querySelector('.decision').textContent));
     c.prueba('«De acuerdo» guarda la revisión en el servidor', pedidos.some(x => x.m === 'POST' && x.ruta === '/nexus/agente/decisiones/' + 'e'.repeat(24) + '/revisar' && x.cuerpo.acuerdo === true));
     await p.locator('.decision').nth(1).locator('button:has-text("Deshacer")').click();

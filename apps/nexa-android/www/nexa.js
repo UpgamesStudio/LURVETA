@@ -654,7 +654,7 @@
           h('p', null, 'Toca el botón del teléfono junto al micrófono y dile qué hacer. Mientras trabaja verás una burbuja con el botón Parar.'), ejemplos,
           palanca('flotante', e.flotante, 'Botón de Nexa sobre otras apps', 'Un botón flotante para pedirle algo sin abrir esta app.', (q, i) => { T.flotante(q); directo(q, i); }),
           palanca('escucha', e.escucha, 'Activarla diciendo «nexa»', 'Experimental. El micrófono queda siempre encendido: gasta batería y Android muestra un aviso fijo.', q => T.escucha(q)),
-          palanca('contactos', e.contactos, 'Ver mis contactos', 'Para escribirle a alguien por WhatsApp con solo decir su nombre.', (q, i) => { if (q) T.pedirContactos(); else { directo(true, i); tostada('Ese permiso se quita en los ajustes de Android, en Aplicaciones, Nexa.'); } }),
+          palanca('contactos', e.contactos, 'Ver mis contactos y llamar', 'Para escribirle por WhatsApp o llamar a alguien con solo decir su nombre.', (q, i) => { if (q) T.pedirContactos(); else { directo(true, i); tostada('Ese permiso se quita en los ajustes de Android, en Aplicaciones, Nexa.'); } }),
           h('button', { class: 'fila', type: 'button', onclick: () => T.ajustesManos() }, h('span', null, 'Apagarlo', h('small', null, 'Se apaga en la accesibilidad de Android, donde lo encendiste.'))))
       : hoja(h('h3', null, 'Que Nexa use tu teléfono'),
           h('p', null, 'Con la accesibilidad de Android encendida, Nexa puede leer la pantalla y tocar, escribir y deslizar en cualquier app cuando se lo pidas aquí.'),

@@ -74,7 +74,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("avisos", Ajustes.avisos(actividad) && AvisosNexa.permiso(actividad))
                 .put("manos", m != null || manosEnAjustes())
                 .put("ocupado", m != null && m.ocupado())
-                .put("contactos", permitido(Manifest.permission.READ_CONTACTS))
+                .put("contactos", permitido(Manifest.permission.READ_CONTACTS) && permitido(Manifest.permission.CALL_PHONE))
                 .put("flotante", Ajustes.flotante(actividad))
                 .put("escucha", Ajustes.escucha(actividad) && EscuchaNexa.viva != null)
                 .toString();
@@ -132,8 +132,9 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     // Contactos: para «envíale a mamá por WhatsApp…»
     @JavascriptInterface
     public void pedirContactos() {
-        if (permitido(Manifest.permission.READ_CONTACTS)) { permiso(PERMISO_CONTACTOS, true); return; }
-        actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.READ_CONTACTS }, PERMISO_CONTACTOS));
+        final boolean ver = permitido(Manifest.permission.READ_CONTACTS), llamar = permitido(Manifest.permission.CALL_PHONE);
+        if (ver && llamar) { permiso(PERMISO_CONTACTOS, true); return; }
+        actividad.runOnUiThread(() -> actividad.requestPermissions(ver ? new String[] { Manifest.permission.CALL_PHONE } : new String[] { Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE }, PERMISO_CONTACTOS));
     }
 
     @JavascriptInterface
@@ -153,6 +154,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
 
     void permiso(int cual, boolean concedido) {
         if (cual == PERMISO_ESCUCHA && concedido) EscuchaNexa.encender(actividad);
+        if (cual == PERMISO_CONTACTOS) concedido = permitido(Manifest.permission.READ_CONTACTS);     // el de llamar puede faltar: entonces deja el número en el marcador
         try { avisar("telefono-permiso", new JSONObject().put("cual", cual == PERMISO_ESCUCHA ? "escucha" : "contactos").put("ok", concedido)); } catch (Exception ignorada) { /* claves fijas */ }
     }
 

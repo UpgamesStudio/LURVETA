@@ -43,6 +43,11 @@ public class OrdenesPrueba {
         es("Despiértame a las 6 y media de la mañana", "[{\"tipo\":\"alarma\",\"hora\":\"6\",\"minuto\":\"30\"}]");
         es("pon una alarma para las 6:30 pm", "[{\"tipo\":\"alarma\",\"hora\":\"18\",\"minuto\":\"30\"}]");
         es("pon un temporizador de 10 minutos", "[{\"tipo\":\"temporizador\",\"segundos\":\"600\"}]");
+        es("llama a mamá", "[{\"tipo\":\"llamar\",\"contacto\":\"mamá\"}]");
+        es("Llama a mi mamita", "[{\"tipo\":\"llamar\",\"contacto\":\"mamita\"}]");
+        es("llama al 3001234567", "[{\"tipo\":\"llamar\",\"contacto\":\"3001234567\"}]");
+        es("llama a Laura Gómez por WhatsApp", "[{\"tipo\":\"llamar\",\"contacto\":\"Laura Gómez\",\"app\":\"whatsapp\"}]");
+        es("cuelga", "[{\"tipo\":\"colgar\"}]");
         es("apaga el celular", "[{\"tipo\":\"apagar\",\"modo\":\"apagar\"}]");
         es("Reinicia el teléfono", "[{\"tipo\":\"apagar\",\"modo\":\"reiniciar\"}]");
         es("apaga la pantalla", "[{\"tipo\":\"bloquear\"}]");

@@ -37,8 +37,30 @@ final class Parecido {
         if (q.isEmpty()) return out;
         out.add(q);
         String c = compacto(q);
-        for (String[] a : ALIAS) if (compacto(a[0]).equals(c)) for (int i = 1; i < a.length; i++) if (!out.contains(a[i])) out.add(a[i]);
+        // también a medias: «ajus» → ajustes, «calcu» → calculadora
+        for (String[] a : ALIAS) if (compacto(a[0]).equals(c) || (c.length() >= 4 && compacto(a[0]).startsWith(c))) for (int i = 1; i < a.length; i++) if (!out.contains(a[i])) out.add(a[i]);
         return out;
+    }
+
+    // Formas de decirle a la familia: si el contacto está como «Mamita», «llama a mamá» también lo encuentra
+    private static final String[][] FAMILIA = {
+        { "mama", "mami", "mamita", "ma", "madre", "mom", "mamacita" }, { "papa", "papi", "papito", "pa", "padre", "dad" },
+        { "abuela", "abuelita", "abue", "nona", "lita" }, { "abuelo", "abuelito", "nono", "lito" },
+        { "hermano", "hermanito", "mano", "bro" }, { "hermana", "hermanita", "mana", "sis" },
+        { "tia", "tita" }, { "tio", "tito" }, { "esposa", "mujer", "amor", "mi amor" }, { "esposo", "marido", "amor", "mi amor" },
+    };
+
+    /** Qué tanto se parece el nombre de un contacto a quien se pidió, contando las formas familiares. */
+    static int notaPersona(String nombre, String pedido) {
+        int mejor = nota(nombre, pedido);
+        String q = compacto(pedido);
+        for (String[] g : FAMILIA) {
+            boolean es = false;
+            for (String f : g) if (compacto(f).equals(q)) { es = true; break; }
+            if (!es) continue;
+            for (String f : g) { int p = nota(nombre, f); if (p >= 78 && p - 6 > mejor) mejor = p - 6; }
+        }
+        return mejor;
     }
 
     /** De 0 (nada que ver) a 100 (el mismo nombre). */

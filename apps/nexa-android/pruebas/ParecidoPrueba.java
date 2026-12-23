@@ -22,7 +22,7 @@ public class ParecidoPrueba {
         app("youtube", "YouTube"); app("yutub", "YouTube"); app("you tube", "YouTube"); app("youtube music", "YouTube Music");
         app("google", "Google"); app("gogle", "Google"); app("mapas", "Maps"); app("maps", "Maps"); app("navegador", "Chrome"); app("correo", "Gmail");
         app("feisbuk", "Facebook"); app("face", "Facebook"); app("insta", "Instagram"); app("instagran", "Instagram"); app("telegran", "Telegram");
-        app("ajustes", "Settings"); app("configuración", "Settings"); app("cámara", "Camera"); app("calculadora", "Calculator"); app("la tienda", "Play Store"); app("play store", "Play Store");
+        app("ajustes", "Settings"); app("ajus", "Settings"); app("calcu", "Calculator"); app("configuración", "Settings"); app("cámara", "Camera"); app("calculadora", "Calculator"); app("la tienda", "Play Store"); app("play store", "Play Store");
         app("netflis", "Netflix"); app("mercado libre", "Mercado Libre"); app("mercadolibre", "Mercado Libre"); app("neki", "Nequi"); app("frifayer", "Free Fire"); app("free fire", "Free Fire"); app("fri fire", "Free Fire");
         app("lurveta", "Lurveta"); app("nexa", "Nexa");
         app("zzz", null); app("xilofono", null); app("el banco", null); app("a", null);
@@ -34,6 +34,14 @@ public class ParecidoPrueba {
             if (nota < Parecido.MINIMO) m = null;
             boolean ok = c[1] == null ? m == null : c[1].equals(m);
             if (ok) bien++; else { mal++; System.out.println("  ✗ contacto «" + c[0] + "» → " + m + " (esperaba " + c[1] + ")"); }
+        }
+        String[] familia = { "Mamita", "Papi ❤", "Abuelita Rosa", "Juan" };
+        String[][] f = { { "mamá", "Mamita" }, { "mami", "Mamita" }, { "papá", "Papi ❤" }, { "abuela", "Abuelita Rosa" }, { "mamita", "Mamita" }, { "tía", null } };
+        for (String[] c : f) {
+            String m = null; int nota = 0;
+            for (String n : familia) { int p = Parecido.notaPersona(n, c[0]); if (p > nota) { nota = p; m = n; } }
+            if (nota < Parecido.MINIMO) m = null;
+            if (c[1] == null ? m == null : c[1].equals(m)) bien++; else { mal++; System.out.println("  ✗ familia «" + c[0] + "» → " + m + " (esperaba " + c[1] + ")"); }
         }
         System.out.println("Parecido: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);

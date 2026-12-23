@@ -236,8 +236,12 @@ public class ManosNexa extends AccessibilityService {
     private volatile long esperaHasta;
 
     private void esperar(String falta, String contacto, String app, String texto) {
+        esperar("whatsapp", falta, contacto, app, texto);
+    }
+
+    private void esperar(String tipo, String falta, String contacto, String app, String texto) {
         try {
-            espera = new JSONObject().put("falta", falta).put("contacto", contacto == null ? "" : contacto).put("app", app == null ? "" : app).put("texto", texto == null ? "" : texto);
+            espera = new JSONObject().put("tipo", tipo).put("falta", falta).put("contacto", contacto == null ? "" : contacto).put("app", app == null ? "" : app).put("texto", texto == null ? "" : texto);
             esperaHasta = SystemClock.uptimeMillis() + 90000;
         } catch (Exception e) { espera = null; }
     }
@@ -255,7 +259,7 @@ public class ManosNexa extends AccessibilityService {
                     return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo, no envío nada")).toString());
                 boolean eraTexto = "texto".equals(e.optString("falta"));
                 if (!eraTexto || Ordenes.entender(t) == null) {
-                    JSONObject p = new JSONObject().put("tipo", "whatsapp").put("app", e.optString("app"))
+                    JSONObject p = new JSONObject().put("tipo", e.optString("tipo", "whatsapp")).put("app", e.optString("app"))
                         .put("contacto", eraTexto ? e.optString("contacto") : t.replaceAll("(?i)^(?:a|al|es|el de|la de|con)\\s+", ""))
                         .put("texto", eraTexto ? t.replaceAll("(?i)^(?:que diga|dile que|dile|escribele que|que)\\s+", "") : e.optString("texto"));
                     return ordenar(new JSONArray().put(p).toString());
@@ -532,6 +536,8 @@ public class ManosNexa extends AccessibilityService {
                     "temporizador", "Puse un temporizador de " + (seg % 3600 == 0 ? seg / 3600 + " h" : seg % 60 == 0 ? seg / 60 + " min" : seg + " s"));
             }
             case "decir": return new Hecho(tipo, true, texto);
+            case "llamar": return llamar(a.optString("contacto"), a.optString("app"));
+            case "colgar": return colgar();
             case "atras": return global(tipo, GLOBAL_ACTION_BACK, "Volví atrás");
             case "inicio": return global(tipo, GLOBAL_ACTION_HOME, "Fui al inicio");
             case "recientes": return global(tipo, GLOBAL_ACTION_RECENTS, "Abrí las apps recientes");
@@ -644,7 +650,7 @@ public class ManosNexa extends AccessibilityService {
         // 1) Los contactos que WhatsApp ya enlazó traen el número tal como lo usa WhatsApp
         try (Cursor c = getContentResolver().query(ContactsContract.Data.CONTENT_URI, new String[] { ContactsContract.Data.DISPLAY_NAME, ContactsContract.Data.DATA1 }, ContactsContract.Data.MIMETYPE + "=?", new String[] { mime }, null)) {
             while (c != null && c.moveToNext()) {
-                int p = Parecido.nota(c.getString(0), q);
+                int p = Parecido.notaPersona(c.getString(0), q);
                 String n = s(c.getString(1)).replaceAll("@.*$", "").replaceAll("\\D", "");
                 if (p >= Parecido.MINIMO && n.length() >= 8) anotar(vistos, c.getString(0), n, p + 1);
             }
@@ -656,7 +662,7 @@ public class ManosNexa extends AccessibilityService {
         if (pais.isEmpty()) pais = java.util.Locale.getDefault().getCountry();
         try (Cursor c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, new String[] { ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER }, null, null, null)) {
             while (c != null && c.moveToNext()) {
-                int p = Parecido.nota(c.getString(0), q);
+                int p = Parecido.notaPersona(c.getString(0), q);
                 if (p < Parecido.MINIMO) continue;
                 String e164 = s(c.getString(2));
                 if (e164.isEmpty()) e164 = s(PhoneNumberUtils.formatNumberToE164(s(c.getString(1)), pais.toUpperCase()));
@@ -683,6 +689,68 @@ public class ManosNexa extends AccessibilityService {
         String k = Parecido.compacto(nombre);
         String[] ya = vistos.get(k);
         if (ya == null || nota > Integer.parseInt(ya[2])) vistos.put(k, new String[] { nombre, numero, String.valueOf(nota) });
+    }
+
+    /**
+     * «Llama a mamá»: busca el contacto como esté guardado y marca. Con el permiso de llamadas marca sola; sin él
+     * deja el número en el marcador. «…por WhatsApp» hace la llamada de voz de WhatsApp.
+     */
+    private Hecho llamar(String contacto, String app) {
+        String quien = contacto == null ? "" : contacto.trim();
+        if (quien.isEmpty()) return new Hecho("llamar", false, "No me dijiste a quién llamar");
+        String numero = null, nombre = null;
+        String digitos = quien.replaceAll("[\\s().-]", "");
+        boolean porWa = !norma(app).isEmpty();
+        if (digitos.matches("\\+?\\d{3,15}")) { numero = digitos; nombre = "el " + digitos; }
+        else if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
+            return new Hecho("llamar", false, "Para llamar a tus contactos necesito el permiso de Contactos. Abre Nexa, entra a Opciones y toca «Que Nexa use mi teléfono» para dármelo");
+        if (porWa) {
+            boolean negocio = norma(app).contains("business");
+            String pk = instalada("com.whatsapp.w4b") && (negocio || !instalada("com.whatsapp")) ? "com.whatsapp.w4b" : "com.whatsapp";
+            if (!instalada(pk)) return new Hecho("llamar", false, "No encontré WhatsApp en este teléfono");
+            String mime = "com.whatsapp.w4b".equals(pk) ? "vnd.android.cursor.item/vnd.com.whatsapp.w4b.voip.call" : "vnd.android.cursor.item/vnd.com.whatsapp.voip.call";
+            long id = -1; int nota = 0, empates = 0; String otros = "";
+            try (Cursor c = getContentResolver().query(ContactsContract.Data.CONTENT_URI, new String[] { ContactsContract.Data._ID, ContactsContract.Data.DISPLAY_NAME }, ContactsContract.Data.MIMETYPE + "=?", new String[] { mime }, null)) {
+                String q = Parecido.llano(quien).replaceAll("^(?:mi|a mi|el|la|al|a) ", "");
+                while (c != null && c.moveToNext()) {
+                    int p = Parecido.notaPersona(c.getString(1), q);
+                    if (p < Parecido.MINIMO) continue;
+                    if (p > nota) { if (nota >= p - 8 && nota < 100 && !Parecido.compacto(nombre).equals(Parecido.compacto(c.getString(1)))) { empates = 1; otros = nombre; } else empates = 0; nota = p; id = c.getLong(0); nombre = c.getString(1); }
+                    else if (p >= nota - 8 && nota < 100 && !Parecido.compacto(nombre).equals(Parecido.compacto(c.getString(1)))) { empates++; if (empates < 4) otros += (otros.isEmpty() ? "" : ", ") + c.getString(1); }
+                }
+            } catch (Exception ignorada) { /* sin esas filas */ }
+            if (id < 0) return new Hecho("llamar", false, "No encontré a «" + quien + "» entre tus contactos de WhatsApp");
+            if (empates > 0) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + nombre + ", " + otros + ". ¿A cuál? Dime el nombre completo"); }
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.android.contacts/data/" + id), mime).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return new Hecho("llamar", true, "Estoy llamando a " + nombre + " por WhatsApp");
+            } catch (Exception e) {
+                return new Hecho("llamar", false, "WhatsApp no aceptó la llamada a " + nombre);
+            }
+        }
+        if (numero == null) {
+            String[] c = buscarContacto(quien, "com.whatsapp");
+            if (c == null) return new Hecho("llamar", false, "No encontré a «" + quien + "» en tus contactos");
+            if (c[0] == null) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo"); }
+            nombre = c[0]; numero = "+" + c[1];
+        }
+        boolean sola = checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
+        try {
+            startActivity(new Intent(sola ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.fromParts("tel", numero, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            return new Hecho("llamar", false, "No pude abrir la llamada a " + nombre);
+        }
+        return sola ? new Hecho("llamar", true, "Estoy llamando a " + nombre)
+            : new Hecho("llamar", true, "Dejé el número de " + nombre + " en el marcador. Para que marque sola, abre Nexa y vuelve a encender «Ver mis contactos y llamar»");
+    }
+
+    // «Cuelga»: Android solo deja colgar a una app con ese permiso (va junto con el de contestar, versión siguiente)
+    private Hecho colgar() {
+        try {
+            android.telecom.TelecomManager tm = (android.telecom.TelecomManager) getSystemService(TELECOM_SERVICE);
+            if (Build.VERSION.SDK_INT >= 28 && tm != null && checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED && tm.endCall()) return new Hecho("colgar", true, "Colgué la llamada");
+        } catch (Exception ignorada) { /* sin permiso */ }
+        return new Hecho("colgar", false, "Todavía no puedo colgar por ti: cuelga con el botón del teléfono");
     }
 
     /** «busca recetas de arepas», «busca X en YouTube», «busca X en Maps». */
@@ -791,7 +859,12 @@ public class ManosNexa extends AccessibilityService {
                     } else t += " y no se está cargando" + (pct <= 15 ? ". Queda poca" : "");
                     return new Hecho("info", true, t);
                 }
-                case "hora": return new Hecho("info", true, "Son las " + new java.text.SimpleDateFormat("h:mm a", new java.util.Locale("es")).format(new java.util.Date()).replace("a. m.", "de la mañana").replace("p. m.", "de la tarde").replace("AM", "de la mañana").replace("PM", "de la tarde"));
+                case "hora": {
+                    java.util.Calendar c = java.util.Calendar.getInstance();
+                    int h = c.get(java.util.Calendar.HOUR_OF_DAY), m = c.get(java.util.Calendar.MINUTE), h12 = h % 12 == 0 ? 12 : h % 12;
+                    String parte = h < 6 ? "de la madrugada" : h < 12 ? "de la mañana" : h < 19 ? "de la tarde" : "de la noche";
+                    return new Hecho("info", true, (h12 == 1 ? "Es la 1" : "Son las " + h12) + ":" + (m < 10 ? "0" : "") + m + " " + parte);
+                }
                 case "fecha": return new Hecho("info", true, "Hoy es " + new java.text.SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", new java.util.Locale("es")).format(new java.util.Date()));
                 case "almacenamiento": {
                     StatFs st = new StatFs(Environment.getDataDirectory().getPath());

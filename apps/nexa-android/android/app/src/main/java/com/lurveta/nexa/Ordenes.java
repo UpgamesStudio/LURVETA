@@ -128,6 +128,9 @@ final class Ordenes {
             // WhatsApp: «envíale un mensaje a mi mamá por WhatsApp que diga ya voy», «dile a Juan por WhatsApp que llego tarde»
             else if ((x = m("(?:envia(?:le)?|manda(?:le)?|escribe(?:le)?|dile|avisale)(?: un)?(?: mensaje| texto)? a (?:mi )?(.+?) (?:por|en|al|a traves de) (" + WA + ")(?:(?: que diga| diciendo| que dice| y dile que| que|:|,)? (.+))?", l)) != null) p = paso("whatsapp", "contacto", orig(o, x, 1), "app", x.group(2), "texto", x.group(3) == null ? null : orig(o, x, 3));
             else if ((x = m("(?:envia(?:le)?|manda(?:le)?)(?: un)? (?:mensaje (?:de|por) )?(" + WA + ") a (?:mi )?(.+?)(?:(?: que diga| diciendo| que dice|:|,) (.+))?", l)) != null) p = paso("whatsapp", "contacto", orig(o, x, 2), "app", x.group(1), "texto", x.group(3) == null ? null : orig(o, x, 3));
+            // Llamadas: «llama a mamá», «llama al 3001234567», «llama a Laura por WhatsApp»
+            else if ((x = m("(?:llama|llamar|llamale|llamame|marca|marcale|telefonea|haz(?:le)? una llamada)(?: a| al| a la| a el)? (?:mi )?(.+?)(?: (?:por|en|al|con|a traves de) (" + WA + "))?", l)) != null) p = paso("llamar", "contacto", orig(o, x, 1), "app", x.group(2));
+            else if ((x = m("(?:cuelga|colgar|corta|termina|finaliza)(?: la)?(?: llamada)?", l)) != null) p = paso("colgar");
             else if ((x = m("(?:busca|buscame|googlea|investiga) (.+?)(?: (?:en|por) (google maps|maps|youtube|google|internet|la web|chrome))?", l)) != null) p = paso("buscar", "texto", orig(o, x, 1), "donde", x.group(2));
             else if (m("(?:atras|vuelve|volver|regresa|vuelve atras|ve atras)", l) != null) p = paso("atras");
             else if (m("(?:abre |baja )?(?:las )?notificaciones", l) != null) p = paso("notificaciones");
