@@ -79,6 +79,8 @@ public class PlanPrueba {
         ok("responder sin pedirlo no", !Plan.validar(plan(p("tipo", "responder", "texto", "ya voy")), "léeme los mensajes").vale());
         ok("ubicación y ruta", Plan.validar(plan(p("tipo", "ubicacion")), "dónde estoy").vale() && Plan.validar(plan(p("tipo", "navegar", "destino", "la casa", "modo", "caminando")), "llévame a la casa caminando").vale());
         ok("ruta sin destino no, y con un modo raro tampoco", !Plan.validar(plan(p("tipo", "navegar")), "llévame").vale() && !Plan.validar(plan(p("tipo", "navegar", "destino", "la casa", "modo", "volando")), "llévame a la casa").vale());
+        ok("una rutina por su nombre", Plan.validar(plan(p("tipo", "rutina", "nombre", "buenas noches")), "buenas noches").vale() && !Plan.validar(plan(p("tipo", "rutina")), "haz la rutina").vale());
+        ok("el servidor no puede crear ni borrar rutinas", !Plan.validar(plan(p("tipo", "rutina_crear", "nombre", "x")), "crea una rutina").vale() && !Plan.validar(plan(p("tipo", "rutina_borrar", "nombre", "x")), "borra la rutina x").vale());
         ok("responder pedido sí", Plan.validar(plan(p("tipo", "responder", "texto", "ya voy")), "respóndele que ya voy").vale());
         for (String t : Plan.ACCIONES) ok("«" + t + "» está en la tabla de campos", !"una acción que no conozco: ".concat(t).equals(Plan.validar(plan(p("tipo", t)), "envía llama publica escribe apaga el celular").motivo));
         System.out.println(bien + " bien · " + mal + " mal");

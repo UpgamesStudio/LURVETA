@@ -152,7 +152,7 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   bloquear y contestar llamadas. Lo que muestra mensajes, contactos o apps espera al desbloqueo.
 - Riesgo que el dueño conoce: quien esté cerca oye el PIN.
 
-### Conversación, emergencia, mensajes, cámara, recordatorios y ubicación (0.5)
+### Conversación, emergencia, mensajes, cámara, recordatorios, ubicación y rutinas (0.5)
 
 - **Conversar sin botones.** Tras un «nexa», Nexa sigue oyendo unos segundos entre órdenes y escucha sola cuando
   pregunta algo. Se cierra con «gracias» o con silencio. Con la conversación abierta, lo que envía algo pide confirmación
@@ -184,6 +184,14 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   en voz alta; la primera vez pregunta si va caminando, en carro o en bus y lo recuerda. «Llévame a la terminal» sirve con
   cualquier sitio. Ni el sitio ni el destino se escriben en el registro del teléfono. Desde la 0.5, «¿dónde estoy?» es el
   lugar; la pantalla se pregunta con «¿qué estoy viendo?» o «¿en qué app estoy?».
+- **Rutinas.** Una rutina es un nombre y una lista de pasos de los que Nexa ya sabe hacer; se guardan en el teléfono.
+  Vienen dos: «buenas noches» (brillo al 5 %, música en silencio, linterna apagada y bloquear) y «buenos días» (volumen y
+  brillo al 60 %, lo que hay para hoy y quién escribió). La primera vez que se pide una, Nexa cuenta lo que va a hacer y
+  pregunta. Se crean por voz: «cuando diga modo clase, silencia y baja el brillo»; Nexa repite los pasos y espera el «sí».
+  «¿Qué rutinas tengo?», «¿qué hace buenas noches?», «agrégale a buenas noches una alarma a las 6», «borra la rutina…» y
+  «restaura las rutinas de fábrica». Una rutina no envía mensajes, no llama, no publica, no apaga el celular y no toca ni
+  escribe en otras apps; tampoco llama a otra rutina. Al terminar dice en una frase lo que hizo. «Silencio» aquí es el de
+  la música y los videos: el timbre de las llamadas no se toca.
 - **Su propia voz.** Al abrir el micrófono, Nexa descarta una vez lo que sea igual al final de lo que acaba de decir
   (su eco); si la persona lo repite, vale. Un «no», «espera» o «cancela» nunca se descartan.
 
@@ -336,6 +344,8 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
   botones del aviso. Prueba sin Android: `RecordatoriosPrueba.java`, con el reloj fijo.
 - `…/Lugares.java` (Java puro) — entiende «¿dónde estoy?», «mi casa es aquí» y «llévame a…», lee una dirección en voz alta y arma la
   ruta; `…/UbicacionNexa.java` — la posición, la dirección, los lugares guardados y abrir el mapa. Prueba sin Android: `LugaresPrueba.java`.
+- `…/Rutinas.java` (Java puro) — qué es una rutina, cómo se pide, cómo se crea por voz y qué cabe en ella; `…/RutinasNexa.java` — las
+  guarda en el teléfono. Prueba sin Android: `RutinasPrueba.java`.
 - `pruebas/emulador/` — la prueba en un Android de prueba (`.github/workflows/nexa-android-emulador.yml`): tramo 04 (las 61 de la 0.4)
   y tramo 05 (lo nuevo). `Imagenes.java` dibuja las «fotos» de la cámara: letras sobre un fondo liso, no fotos de billetes.
 - `pruebas/interfaz.cjs` — prueba de la interfaz en un navegador con tamaño de celular (API, voz, avisos y manos simulados).

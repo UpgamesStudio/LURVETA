@@ -18,7 +18,7 @@ final class Plan {
         "captura", "inicio", "atras", "recientes", "notificaciones", "linterna", "ajuste", "alarma", "temporizador", "info", "pantalla", "publicar",
         "capacidades", "tocar", "escribir", "decir", "despertar",
         // 0.5 (el servidor las devuelve cuando tenga la propuesta de recordatorios y mensajes; mientras, las ignora)
-        "recordatorio", "agenda", "recordatorio_quitar", "mensajes", "responder", "ubicacion", "navegar",
+        "recordatorio", "agenda", "recordatorio_quitar", "mensajes", "responder", "ubicacion", "navegar", "rutina",
     };
     static final int MAX_PASOS = 6;
 
@@ -31,7 +31,7 @@ final class Plan {
         { "linterna", "estado", "" }, { "ajuste", "cual|estado", "" }, { "alarma", "hora", "minuto" }, { "temporizador", "segundos", "" }, { "info", "que", "" },
         { "pantalla", "modo", "idioma|pregunta" }, { "publicar", "orden", "archivo" }, { "capacidades", "", "modo" }, { "tocar", "texto", "" }, { "escribir", "texto", "" }, { "decir", "texto", "" }, { "despertar", "", "" },
         { "recordatorio", "texto", "dia|hora|minuto|duda|en_segundos|cita" }, { "agenda", "", "dia" }, { "recordatorio_quitar", "texto", "" },
-        { "mensajes", "", "app|de" }, { "responder", "texto", "" }, { "ubicacion", "", "" }, { "navegar", "destino", "modo" },
+        { "mensajes", "", "app|de" }, { "responder", "texto", "" }, { "ubicacion", "", "" }, { "navegar", "destino", "modo" }, { "rutina", "nombre", "" },
     };
     private static final Map<String, String> VALORES = new LinkedHashMap<>();
     static {

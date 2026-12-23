@@ -556,5 +556,64 @@ gancho "--es oido 'gracias'" 2
 gancho "--es ubica_prueba ''" 1
 gancho "--es direccion_prueba -" 1
 gancho "--es lugares_limpia 1" 1
+
+echo "=== 0.5 RUTINAS: «buenas noches», crear una por voz y lo que no cabe en una rutina ==="
+despierta
+$ADB shell input keyevent 3; sleep 2
+gancho "--es rutinas_limpia 1" 1
+$ADB shell appops set com.lurveta.nexa WRITE_SETTINGS allow || true
+$ADB shell cmd media_session volume --stream 3 --set 8 > /dev/null 2>&1 || true
+$ADB shell settings put system screen_brightness_mode 0
+$ADB shell settings put system screen_brightness 180
+$ADB logcat -c || true
+# La primera vez cuenta lo que va a hacer y pregunta; con el «sí» baja el brillo, deja la música en silencio y bloquea
+decir 'nexa buenas noches' 1
+espera_n 'panel: escuchando' 1 30
+gancho "--es oido 'si'" 1
+espera_n 'rutinas: hecha' 1 30
+sleep 6
+echo "tras buenas noches: brillo=$($ADB shell settings get system screen_brightness | tr -d '\r') $($ADB shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -m1 -oE 'volume is [0-9]+') $($ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+')"
+marca 'BUENAS NOCHES' 'paso:|fin ok|panel: dice|rutinas:' 16
+despierta
+$ADB shell input keyevent 3; sleep 2
+$ADB logcat -c || true
+
+# La segunda vez ya no pregunta (y se pide de otra forma)
+$ADB shell settings put system screen_brightness 180
+decir 'nexa ya me voy a dormir' 1
+espera_n 'rutinas: hecha' 1 30
+sleep 6
+echo "segunda vez: brillo=$($ADB shell settings get system screen_brightness | tr -d '\r') $($ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+')"
+marca 'SEGUNDA VEZ' 'paso:|fin ok|panel: dice|rutinas:' 12
+despierta
+$ADB shell input keyevent 3; sleep 2
+$ADB logcat -c || true
+
+# Crear una por voz: repite los pasos, espera el «sí», y después se pide por su nombre
+$ADB shell cmd media_session volume --stream 3 --set 8 > /dev/null 2>&1 || true
+decir 'nexa cuando diga modo clase, silencia y baja el brillo' 1
+espera_n 'panel: escuchando' 1 30
+gancho "--es oido 'si'" 1
+espera_n 'rutinas: una guardada' 1 20
+espera_n 'panel: escuchando' 2 30
+$ADB shell settings put system screen_brightness 180
+gancho "--es oido 'modo clase'" 1
+espera_n 'rutinas: hecha' 1 30
+espera_n 'panel: escuchando' 3 30
+gancho "--es oido 'que rutinas tengo'" 1
+espera_n 'panel: escuchando' 4 30
+marca 'MODO CLASE' 'paso:|fin ok|panel: dice|rutinas:' 30
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# Lo que no cabe en una rutina: enviar un mensaje. Lo dice y no guarda nada. Y borrar la que se creó
+decir 'nexa cuando diga llegue, escribele a mama que ya llegue' 1
+espera_n 'panel: escuchando' 1 30
+gancho "--es oido 'borra la rutina modo clase'" 1
+espera_n 'rutinas: una borrada' 1 20
+espera_n 'panel: escuchando' 2 30
+marca 'NO CABE' 'paso:|fin ok|panel: dice|rutinas:' 20
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+gancho "--es rutinas_limpia 1" 1
+$ADB shell settings put system screen_brightness 128
 gancho "--es oido_prueba 0"
 echo "--- FIN DEL TRAMO 05 ---"

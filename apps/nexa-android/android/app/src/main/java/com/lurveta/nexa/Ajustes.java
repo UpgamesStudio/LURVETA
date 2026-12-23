@@ -67,6 +67,9 @@ final class Ajustes {
     /** Los recordatorios y las citas pendientes, en JSON (los lee y escribe RecordatoriosNexa). */
     static String recordatorios(Context c) { return p(c).getString("recordatorios", "[]"); }
     static void recordatorios(Context c, String json) { p(c).edit().putString("recordatorios", json == null ? "[]" : json).apply(); }
+    /** Las rutinas («buenas noches», «modo clase»), en el teléfono. "" = todavía las de fábrica. */
+    static String rutinas(Context c) { return p(c).getString("rutinas", ""); }
+    static void rutinas(Context c, String json) { p(c).edit().putString("rutinas", json == null ? "" : json).apply(); }
     /** Los lugares guardados («casa», «trabajo»), en el teléfono. */
     static String lugares(Context c) { return p(c).getString("lugares", "[]"); }
     static void lugares(Context c, String json) { p(c).edit().putString("lugares", json == null ? "[]" : json).apply(); }

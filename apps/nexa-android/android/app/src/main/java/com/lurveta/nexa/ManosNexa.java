@@ -125,6 +125,7 @@ public class ManosNexa extends AccessibilityService {
         } catch (Exception e) { Log.w(TAG, "sin aviso de desbloqueo", e); }
         Log.i(TAG, "encendidas");
         // Lo que se pasó con el teléfono apagado se dice ahora, y queda programado lo que sigue
+        RutinasNexa.cargar(this);
         trabajo.postDelayed(() -> { try { RecordatoriosNexa.alSonar(this); } catch (Exception e) { Log.w(TAG, "recordatorios: no se pudieron revisar al encender"); } }, 6000);
     }
 
@@ -564,6 +565,13 @@ public class ManosNexa extends AccessibilityService {
                     else if ("ampm".equals(falta)) { int h = Recordatorios.mananaOTarde(t, p.hora); if (h < 0) throw new IllegalStateException("pedido nuevo"); p.hora = h; p.duda = false; }
                     else if (!Recordatorios.completar(p, t, ahora, java.util.TimeZone.getDefault())) throw new IllegalStateException("pedido nuevo");
                     return ordenar("[" + Recordatorios.paso(p) + "]");
+                }
+                // Rutinas: «¿la hago?» (la primera vez) y «¿la guardo?»
+                if ("rutina".equals(e.optString("tipo"))) {
+                    if (l.matches("^(?:si|claro|dale|hazlo|hagale|hazla|guardala|guardalo|guarda|ok|okay|listo|de una|adelante|por supuesto|correcto|esta bien)\\b.{0,30}$"))
+                        return ordenar("hacer".equals(e.optString("falta")) ? new JSONArray().put(new JSONObject().put("tipo", "rutina").put("nombre", e.optString("texto")).put("confirmada", true)).toString() : "[" + e.optString("texto") + "]");
+                    if (l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no)\\b.{0,20}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "hacer".equals(e.optString("falta")) ? "Listo, no hice nada" : "Listo, no la guardé")).toString());
+                    throw new IllegalStateException("pedido nuevo");
                 }
                 // Lugares: «¿lo cambio?», «¿caminando, en carro o en bus?» y la dirección de un sitio que no estaba guardado
                 if ("lugar".equals(e.optString("tipo"))) {
@@ -1108,6 +1116,21 @@ public class ManosNexa extends AccessibilityService {
             }
             case "emergencia_contacto": return contactoDeEmergencia(a.optString("accion"), a.optString("contacto"));
             case "recordatorio": return recordatorio(a);
+            case "rutina": return rutina(a.optString("nombre"), a.optBoolean("confirmada"));
+            case "rutina_crear": return rutinaCrear(a.optString("nombre"), a.optJSONArray("pasos"), a.optBoolean("confirmada"), false);
+            case "rutina_agregar": return rutinaCrear(a.optString("nombre"), a.optJSONArray("pasos"), a.optBoolean("confirmada"), true);
+            case "rutinas": return new Hecho(tipo, true, Rutinas.todas(RutinasNexa.cargar(this)));
+            case "rutina_que": { Rutinas.R r = Rutinas.buscarEn(RutinasNexa.cargar(this), a.optString("nombre")); return r == null ? new Hecho(tipo, false, "No tengo una rutina con ese nombre") : new Hecho(tipo, true, Rutinas.queHace(r)); }
+            case "rutina_borrar": {
+                List<Rutinas.R> todas = RutinasNexa.cargar(this);
+                Rutinas.R r = Rutinas.buscarEn(todas, a.optString("nombre"));
+                if (r == null) return new Hecho(tipo, true, "No tengo una rutina con ese nombre. " + Rutinas.todas(todas));
+                todas.remove(r);
+                RutinasNexa.guardar(this, todas);
+                Log.i(TAG, "rutinas: una borrada, quedan " + todas.size());
+                return new Hecho(tipo, true, "Listo, borré la rutina «" + r.nombre + "»" + (r.fabrica ? ". Si la quieres de vuelta, di «restaura las rutinas de fábrica»" : ""));
+            }
+            case "rutinas_restaurar": { RutinasNexa.restaurar(this); return new Hecho(tipo, true, "Listo, «buenas noches» y «buenos días» quedaron como venían. Las que tú creaste siguen igual"); }
             case "ubicacion": return ubicacion();
             case "lugar_guardar": return lugarGuardar(a.optString("nombre"), a.optString("direccion"), a.optBoolean("cambiar"));
             case "navegar": return navegar(a.optString("destino"), a.optString("modo"));
@@ -1177,7 +1200,7 @@ public class ManosNexa extends AccessibilityService {
     static volatile boolean pruebaSecreto;          // solo la versión de prueba: el PIN llega por adb en vez de por el micrófono
     private volatile PanelNexa.Oido secreto;
     // Lo que se puede hacer sin desbloquear: nada que muestre mensajes, contactos ni apps
-    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares";
+    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -2255,6 +2278,75 @@ public class ManosNexa extends AccessibilityService {
         }
         Recordatorios.R r = RecordatoriosNexa.agregar(this, p.texto, cuando, p.cita, 60);
         return new Hecho(tipo, true, Recordatorios.guardado(r, ahora, tz, p.enSegundos <= 0, r.evento > 0)).reservado();
+    }
+
+    // ── Rutinas: varias cosas con una frase ──────────────────────────────────────
+    /**
+     * Hace una rutina: cada paso con lo mismo que ya hace Nexa, «bloquear» de último, y al final dice en una frase lo que
+     * hizo. La primera vez cuenta lo que va a hacer y pregunta. Con el teléfono bloqueado solo corre si todos sus pasos se
+     * pueden hacer sin desbloquear. Una rutina no envía, no llama y no publica (Rutinas.prohibido).
+     */
+    private Hecho rutina(String nombre, boolean confirmada) {
+        final String tipo = "rutina";
+        List<Rutinas.R> todas = RutinasNexa.cargar(this);
+        Rutinas.R r = Rutinas.buscarEn(todas, nombre);
+        if (r == null) return new Hecho(tipo, false, "No tengo una rutina con ese nombre. " + Rutinas.todas(todas));
+        String mal = Rutinas.prohibido(r.pasos);
+        if (mal != null) return new Hecho(tipo, false, mal);
+        if (!r.vista && !confirmada) {
+            esperar("rutina", "hacer", null, null, r.nombre);
+            return new Hecho(tipo, true, Rutinas.queHace(r) + " ¿La hago?");
+        }
+        if (!r.vista) { r.vista = true; RutinasNexa.guardar(this, todas); }
+        try {
+            JSONArray pasos = new JSONArray(r.pasos);
+            if (!pantallaLista()) for (int i = 0; i < pasos.length(); i++) if (!pasos.getJSONObject(i).optString("tipo").matches(SIN_DESBLOQUEAR)) return new Hecho(tipo, false, "«" + Rutinas.mayuscula(r.nombre) + "» abre cosas en el celular. Desbloquéalo y dímela otra vez");
+            List<String> hechos = new ArrayList<>(), fallos = new ArrayList<>();
+            boolean reservado = false, bloquea = false;
+            for (int i = 0; i < pasos.length() && !parar; i++) {
+                JSONObject paso = pasos.getJSONObject(i);
+                if ("bloquear".equals(paso.optString("tipo"))) { bloquea = true; continue; }
+                Hecho h = hacer(paso, null, true);
+                // «Apagar la linterna» en un teléfono sin linterna no es un fallo que valga la pena contar
+                if (!h.ok && "linterna".equals(paso.optString("tipo")) && "apagar".equals(paso.optString("estado"))) continue;
+                (h.ok ? hechos : fallos).add(h.texto);
+                reservado |= h.reservado;
+                dormir(250);
+            }
+            if (bloquea && !parar) { Hecho h = hacer(new JSONObject().put("tipo", "bloquear"), null, true); (h.ok ? hechos : fallos).add(h.texto); }
+            Log.i(TAG, "rutinas: hecha (" + hechos.size() + " bien, " + fallos.size() + " mal)");
+            Hecho fin = new Hecho(tipo, !hechos.isEmpty() || fallos.isEmpty(), Rutinas.resumen(r.nombre, hechos, fallos));
+            return reservado ? fin.reservado() : fin;
+        } catch (Exception e) {
+            return new Hecho(tipo, false, "No pude hacer la rutina «" + r.nombre + "»");
+        }
+    }
+
+    /** Crea una rutina por voz, o le agrega pasos a una que ya existe. Antes de guardar repite lo que va a hacer y espera el «sí». */
+    private Hecho rutinaCrear(String nombre, JSONArray pasos, boolean confirmada, boolean agregar) {
+        final String tipo = agregar ? "rutina_agregar" : "rutina_crear";
+        nombre = nombre.trim().toLowerCase(new java.util.Locale("es"));
+        if (nombre.length() < 2 || pasos == null || pasos.length() == 0) return new Hecho(tipo, false, "No entendí la rutina. Dímela así: «cuando diga modo clase, silencia y baja el brillo»");
+        List<Rutinas.R> todas = RutinasNexa.cargar(this);
+        Rutinas.R ya = Rutinas.buscarEn(todas, nombre);
+        if (agregar && ya == null) return new Hecho(tipo, false, "No tengo una rutina con ese nombre. " + Rutinas.todas(todas));
+        // El nombre no puede ser una orden que Nexa ya entiende («silencio», «abre WhatsApp»): al decirlo no se sabría cuál de las dos es
+        if (ya == null && Rutinas.pasosDe(nombre) != null) return new Hecho(tipo, false, "«" + nombre + "» ya es una orden mía. Ponle otro nombre, como «modo clase»");
+        String nuevos = agregar ? Rutinas.unir(ya.pasos, pasos.toString()) : Rutinas.unir(pasos.toString(), "");
+        String mal = Rutinas.prohibido(nuevos);
+        if (mal != null) return new Hecho(tipo, false, mal);
+        Rutinas.R r = Rutinas.nueva(ya != null ? ya.nombre : nombre, nuevos, ya != null && ya.fabrica);
+        if (!confirmada) {
+            try {
+                esperar("rutina", "guardar", null, null, new JSONObject().put("tipo", tipo).put("nombre", nombre).put("pasos", pasos).put("confirmada", true).toString());
+                return new Hecho(tipo, true, (ya != null && !agregar ? "Ya tienes «" + ya.nombre + "»; la cambio. " : "") + Rutinas.queHace(r) + " ¿La guardo?");
+            } catch (Exception e) { return new Hecho(tipo, false, "No pude guardar la rutina"); }
+        }
+        r.vista = true;
+        if (ya != null) todas.set(todas.indexOf(ya), r); else todas.add(r);
+        RutinasNexa.guardar(this, todas);
+        Log.i(TAG, "rutinas: una " + (ya != null ? "cambiada" : "guardada") + ", van " + todas.size());
+        return new Hecho(tipo, true, "Listo, guardé «" + r.nombre + "». Di «nexa, " + r.nombre + "» cuando la quieras");
     }
 
     // ── Ubicación: dónde estoy, mis lugares y la ruta ─────────────────────────────

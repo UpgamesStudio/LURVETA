@@ -423,6 +423,10 @@ final class Ordenes {
         String original = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFC).replaceAll("[¿?¡!]", " ").trim().replaceAll("[.]+$", "").trim();
         // «Nexa, describe…», «oye Nexa abre…», «…por favor»: el saludo y la cortesía no son parte de la orden
         original = original.replaceAll("(?i)^(?:(?:oye|hey|ok|hola)[ ,]+)?nexa[ ,:]+", "").replaceAll("(?i)[ ,]+por favor$", "").replaceAll("(?i)^por favor[ ,]+", "").trim();
+        // Rutinas: «buenas noches», «cuando diga modo clase, silencia y baja el brillo». Van antes de quitar saludos y
+        // muletillas («buenas» es una de ellas) y con la frase entera, porque traen «y» y comas que no son órdenes aparte
+        String rutina = Rutinas.entender(Parecido.llano(original), original);
+        if (rutina != null) return "[" + rutina + "]";
         original = hablado(original);
         String todo = llano(original);
         // ¿La frase señala algo que la persona tiene a la mano? («este», «esta», «mi»: se pierde más adelante, al quitar muletillas)

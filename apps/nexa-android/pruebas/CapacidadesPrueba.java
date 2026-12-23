@@ -27,7 +27,8 @@ public class CapacidadesPrueba {
         String sinCamara = Capacidades.dicho(Arrays.asList("camara"));
         ok("sin el permiso de la cámara no la ofrece y dice qué falta", !sinCamara.contains("leer billetes") && sinCamara.contains("el permiso de la cámara"));
         ok("ofrece los recordatorios", todo.contains("recordarte cosas y citas"));
-        ok("ofrece la ubicación", todo.contains("decirte dónde estás y llevarte a un sitio"));
+        ok("ofrece las rutinas", todo.contains("hacer rutinas"));
+        ok("ofrece la ubicación", todo.contains("decirte dónde estás y guiarte"));
         ok("sin el permiso de ubicación no la ofrece y dice qué falta", !Capacidades.dicho(Arrays.asList("ubicacion")).contains("decirte dónde estás") && Capacidades.dicho(Arrays.asList("ubicacion")).contains("el permiso de ubicación"));
         ok("sin Contactos dice qué permiso falta", sin.contains("Contactos") && sin.contains("Teléfono") && sin.contains("archivos"));
         ok("sin archivos no ofrece publicar", !sin.contains("publicar archivos"));

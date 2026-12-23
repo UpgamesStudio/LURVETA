@@ -181,6 +181,27 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.CAMERA }, PERMISO_CAMARA));
     }
 
+    /** Las rutinas, para la pantalla de la app: [{ nombre, hace, fabrica }]. */
+    @JavascriptInterface
+    public String rutinas() {
+        JSONArray a = new JSONArray();
+        try { for (Rutinas.R r : RutinasNexa.cargar(actividad)) a.put(new JSONObject().put("nombre", r.nombre).put("hace", Rutinas.queHace(r)).put("fabrica", r.fabrica)); } catch (Exception ignorada) { /* claves fijas */ }
+        return a.toString();
+    }
+
+    @JavascriptInterface
+    public boolean rutinaBorrar(String nombre) {
+        java.util.List<Rutinas.R> todas = RutinasNexa.cargar(actividad);
+        Rutinas.R r = Rutinas.buscarEn(todas, nombre);
+        if (r == null) return false;
+        todas.remove(r);
+        RutinasNexa.guardar(actividad, todas);
+        return true;
+    }
+
+    @JavascriptInterface
+    public void rutinasRestaurar() { RutinasNexa.restaurar(actividad); }
+
     /** Pide el permiso de ubicación: para «¿dónde estoy?», guardar lugares y abrir la ruta a un sitio. */
     @JavascriptInterface
     public void pedirUbicacion() {

@@ -51,6 +51,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("direccion_prueba")) { String v = i.getStringExtra("direccion_prueba"); UbicacionNexa.pruebaDireccion = "-".equals(v) ? null : v; return; }
             if (i.hasExtra("ruta_prueba")) { UbicacionNexa.pruebaRuta = "1".equals(i.getStringExtra("ruta_prueba")); return; }
             if (i.hasExtra("lugares_limpia")) { Ajustes.lugares(app, "[]"); Ajustes.modoViaje(app, ""); Log.i("ManosNexa", "prueba: lugares en cero"); return; }
+            if (i.hasExtra("rutinas_limpia")) { Ajustes.rutinas(app, ""); RutinasNexa.cargar(app); Log.i("ManosNexa", "prueba: rutinas de fábrica"); return; }
             // Recordatorios en pruebas: vaciar la lista, poner uno que ya pasó (como si el teléfono hubiera estado apagado) y revisar ya
             if (i.hasExtra("rec_limpia")) { Ajustes.recordatorios(app, "[]"); RecordatoriosNexa.programar(app); Log.i("ManosNexa", "prueba: recordatorios en cero"); return; }
             if (i.hasExtra("rec_prueba")) {
