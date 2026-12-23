@@ -91,10 +91,17 @@
     <!-- READ_CONTACTS: encontrar el número de «mamá» para escribirle por WhatsApp. Android lo pregunta en la app.
          FOREGROUND_SERVICE*: mantener el micrófono abierto para «di nexa» mientras esté encendido. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- «Publica musica.apk en Lurveta»: encontrar un archivo del teléfono por su nombre. Permiso especial: se enciende en su pantalla de Ajustes -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <!-- «Sube el brillo»: Android lo pide como permiso especial, que se enciende en su propia pantalla de ajustes -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <!-- «Llama a mamá»: marcar sola. Sin este permiso deja el número en el marcador -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Decir quién llama y contestar o rechazar por voz: estado del teléfono, número que entra y contestar -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <!-- Alarmas y temporizadores en la app de reloj del teléfono («pon una alarma a las 7») -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />

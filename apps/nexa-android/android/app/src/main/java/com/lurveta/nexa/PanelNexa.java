@@ -55,6 +55,31 @@ final class PanelNexa {
     private boolean vozLista;
     private Runnable alCallar;          // qué hacer cuando Nexa termine de hablar (volver a escuchar, cerrar)
     private int fallos;                 // veces seguidas que no escuchó nada
+    private Oido alOir;                 // quién espera lo próximo que se oiga (una pregunta suelta), en vez de tomarlo como pedido
+
+    interface Oido { void dicho(String texto); }
+
+    /** Pregunta en voz alta y entrega lo que la persona conteste ("" si no se oyó nada). No lo trata como un pedido. */
+    void preguntar(final String texto, final Oido r) {
+        ui.post(() -> {
+            ui.removeCallbacks(autoCierre);
+            if (panel == null && !armar()) { r.dicho(""); return; }
+            fallos = 0;
+            alOir = r;
+            avisar(texto, this::escuchar);
+        });
+    }
+
+    /** Dice algo en voz alta (y lo muestra) sin esperar respuesta. */
+    void anunciar(final String texto) {
+        ui.post(() -> {
+            ui.removeCallbacks(autoCierre);
+            if (panel == null) armar();
+            alOir = null;
+            avisar(texto, () -> ui.postDelayed(autoCierre, 2500));
+        });
+    }
+
     private final Runnable autoCierre = this::cerrar;
     private final Runnable finDeVoz = () -> { Runnable r = alCallar; alCallar = null; EscuchaNexa.pausa(false); if (r != null) r.run(); };
 
@@ -226,6 +251,8 @@ final class PanelNexa {
             if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
             ui.removeCallbacks(finDeVoz);
             alCallar = null;
+            alOir = null;
+            if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
             quitar(panel);
             panel = null; estado = null; campo = null;
             EscuchaNexa.pausa(false);
@@ -311,8 +338,15 @@ final class PanelNexa {
                     @Override public void onEndOfSpeech() { }
                     @Override public void onEvent(int t, Bundle b) { }
                     @Override public void onPartialResults(Bundle b) { String t = primero(b); if (!t.isEmpty()) decir(t); }
-                    @Override public void onResults(Bundle b) { String t = primero(b); if (t.isEmpty()) noEscuche(false); else { fallos = 0; decir(t); EscuchaNexa.pausa(false); enviar(t); } }
-                    @Override public void onError(int e) { if (panel != null) noEscuche(e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS); else EscuchaNexa.pausa(false); }
+                    @Override public void onResults(Bundle b) {
+                        String t = primero(b);
+                        if (alOir != null) { Oido r = alOir; alOir = null; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
+                        if (t.isEmpty()) noEscuche(false); else { fallos = 0; decir(t); EscuchaNexa.pausa(false); enviar(t); }
+                    }
+                    @Override public void onError(int e) {
+                        if (alOir != null) { Oido r = alOir; alOir = null; r.dicho(""); return; }
+                        if (panel != null) noEscuche(e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS); else EscuchaNexa.pausa(false);
+                    }
                 });
             }
             oido.cancel();

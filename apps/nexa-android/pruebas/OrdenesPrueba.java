@@ -66,6 +66,10 @@ public class OrdenesPrueba {
         es("pon bailes en tiktok", "[{\"tipo\":\"video\",\"texto\":\"bailes\",\"app\":\"tiktok\"}]");
         es("pon Soda Stereo", "[{\"tipo\":\"musica\",\"texto\":\"Soda Stereo\"}]");
         es("pon el celular en modo avión", null);
+        es("publica en Lurveta musica.apk, ponle el nombre de Musicor y lee sus funciones en el último PR de ana/musicor", "[{\"tipo\":\"publicar\",\"orden\":\"publica en Lurveta musica.apk, ponle el nombre de Musicor y lee sus funciones en el último PR de ana/musicor\",\"archivo\":\"musica.apk\"}]");
+        es("Publica musica punto apk en Lurveta", "[{\"tipo\":\"publicar\",\"orden\":\"Publica musica punto apk en Lurveta\",\"archivo\":\"musica.apk\"}]");
+        es("sube a Lurveta el juego ceniza roja y ponle Ceniza Roja", "[{\"tipo\":\"publicar\",\"orden\":\"sube a Lurveta el juego ceniza roja y ponle Ceniza Roja\",\"archivo\":\"ceniza roja\"}]");
+        es("sube el volumen", "[{\"tipo\":\"volumen\",\"direccion\":\"subir\"}]");
         es("apaga el celular", "[{\"tipo\":\"apagar\",\"modo\":\"apagar\"}]");
         es("Reinicia el teléfono", "[{\"tipo\":\"apagar\",\"modo\":\"reiniciar\"}]");
         es("apaga la pantalla", "[{\"tipo\":\"bloquear\"}]");

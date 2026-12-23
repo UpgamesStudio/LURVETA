@@ -48,6 +48,25 @@ Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia
 - **Decisiones del agente de Nexa** (0.3, solo la cuenta del dueño): en Opciones, lo que el agente decidió en la
   plataforma y espera revisión, con «De acuerdo», «No estoy de acuerdo» y «Deshacer» (`/nexus/agente`).
 
+### Llamadas que entran
+
+Con «Contactos y llamadas» encendido, cuando el teléfono suena Nexa baja el timbre, dice quién llama (el nombre
+del contacto, o las últimas cifras si no está guardado) y pregunta «¿Contestas?». Con «sí», «contesta» o
+«responde» contesta e intenta poner el altavoz; con «no», «rechaza» o «cuelga» la rechaza; si no entiende pregunta
+una vez más y después la deja sonando. `LlamadasNexa.java`. Qué puede fallar en un teléfono real: que el
+reconocimiento de voz no oiga bien con el timbre de fondo, que el botón de altavoz de esa marca tenga otro nombre,
+y que con «No molestar» Android no deje bajar el timbre.
+
+### Publicar un archivo del teléfono en Lurveta
+
+«Publica en Lurveta musica.apk, ponle Musicor y saca la descripción del último PR de ana/musicor». La app busca el
+archivo por su nombre (Descargas, Documentos y el resto del almacenamiento; si hay varios parecidos pregunta
+cuál), le pide a Nexa el borrador (`POST /nexus/publicar/preparar`, PR #140 del servidor: nunca publica solo), lo
+lee en voz alta y pregunta «¿Lo publico?». Con el «sí» sube el archivo por partes al espacio de la persona
+(`/business/ws/:ws/archivos`) y lo publica con `POST /items/add`, así que pasa por el antivirus y la moderación de
+siempre. Si es un juego, antes pregunta aparte por la declaración de derechos, que solo la persona puede dar.
+Va sin portada (se le pone después desde la web). `Publicar.java`.
+
 ### Usarla solo de oído
 
 El panel flotante está pensado para alguien que no ve la pantalla: dice en voz alta el resultado y también
@@ -74,12 +93,10 @@ escuchando en bucle y, cuando lo que oye contiene «nexa», abre el panel o ejec
 
 - Los avisos no llegan al instante ni con el teléfono en ahorro de batería estricto: para eso hace falta push de
   verdad (Firebase + registro de dispositivos en el servidor).
-- Publicar en Lurveta un archivo del teléfono («publica musica.apk en Lurveta»): va en la versión siguiente
-  (ver «El servidor»).
 - Apagar del todo depende de cómo dibuje cada marca su menú de apagado: la app lo abre y toca «Apagar» (dos
   veces si pide confirmar); si el teléfono pide deslizar, ese gesto queda en la persona.
-- Contestar por voz una llamada que entra (decir quién llama, preguntar y obedecer la respuesta hablada) y colgar:
-  versión siguiente. Necesita los permisos de estado del teléfono y de contestar llamadas, y escuchar mientras suena el timbre.
+- Llamadas de WhatsApp que entran: no las anuncia ni las contesta (no pasan por el teléfono de Android).
+- Colgar por voz durante una llamada: mientras hay llamada el micrófono es de la llamada, así que Nexa no oye «cuelga».
 - SMS: no los envía.
 
 ## Permisos
@@ -91,8 +108,10 @@ escuchando en bucle y, cuando lo que oye contiene «nexa», abre el panel o ejec
 | `POST_NOTIFICATIONS` | Avisos de Lurveta | Al encender «Avisarme en el teléfono» en la campana |
 | `RECEIVE_BOOT_COMPLETED` | Que la revisión de avisos siga tras reiniciar | Al instalar (Android no pregunta) |
 | `ACCESS_NETWORK_STATE` | Android lo exige para programar la revisión solo cuando hay conexión | Al instalar (Android no pregunta) |
-| `READ_CONTACTS` | Encontrar el número de un contacto para escribirle por WhatsApp o llamarlo | Al encender «Ver mis contactos y llamar» en el modo teléfono |
+| `READ_CONTACTS` | Encontrar el número de un contacto para escribirle por WhatsApp o llamarlo | Al encender «Contactos y llamadas» en el modo teléfono |
 | `CALL_PHONE` | Que «llama a mamá» marque sola (sin él, deja el número en el marcador) | Junto con el de contactos |
+| `READ_PHONE_STATE`, `READ_CALL_LOG`, `ANSWER_PHONE_CALLS` | Saber que el teléfono suena y qué número entra, y contestar o rechazar por voz | Junto con el de contactos |
+| `MANAGE_EXTERNAL_STORAGE` | Encontrar por su nombre el archivo que se va a publicar en Lurveta | Permiso especial: la primera vez que se pide publicar, Nexa abre su pantalla en Ajustes y lo enciende |
 | `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MICROPHONE` | El servicio de «di nexa» | Al instalar (Android no pregunta) |
 | `WRITE_SETTINGS` | Cambiar el brillo | Permiso especial: la primera vez que se pide el brillo, Nexa abre su pantalla en Ajustes y lo enciende |
 | `SET_ALARM` | Alarmas y temporizadores en la app de reloj | Al instalar (Android no pregunta) |
@@ -162,13 +181,11 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
    responden a la cuenta del dueño; la app las usa en «Decisiones de Nexa en Lurveta».
 3. **Avisos al instante** (opcional): registro del dispositivo y envío por Firebase Cloud Messaging. Necesita un
    proyecto de Firebase creado por el dueño y su `google-services.json`.
-4. **Publicar desde el teléfono** («publica en Lurveta musica.apk, ponle Musicor y saca la descripción del último
-   PR de ana/musicor»). El servidor está en la PR #140: `POST /nexus/publicar/preparar { orden, archivo: { nombre, bytes, tipo } }`
-   devuelve un borrador (`title`, `category`, `description`, `tags`, `guiaInstalacion`, `requiereDeclaracion`) y
-   nunca publica solo. **Falta la parte de la app** (versión siguiente): encontrar el archivo en el teléfono por su
-   nombre (selector de archivos de Android o permiso de almacenamiento), enseñar y leer en voz alta el borrador,
-   esperar la confirmación de la persona (y que marque ella la casilla de derechos si es un juego), subir el archivo
-   por partes (`POST /business/ws/:ws/archivos` → partes → completar) y publicar con `POST /items/precheck` y `POST /items/add`.
+4. **Publicar desde el teléfono**. El servidor está en la PR #140: `POST /nexus/publicar/preparar { orden, archivo: { nombre, bytes, tipo } }`
+   devuelve `{ borrador: { title, category, description, tags, guiaInstalacion }, fuente, avisos, requiereDeclaracion }` y
+   nunca publica solo. La app ya hace su parte (`Publicar.java`): `GET /business/me` (o `POST /business/me/almacenamiento`),
+   `POST /business/ws/:ws/archivos`, `…/partes` y `PUT` a cada dirección firmada (sin la sesión), `…/completar` y
+   `POST /items/add { ...borrador, archivoId, declaraDerechos? }`. Mientras la #140 no esté publicada la app lo dice.
 
 ## Seguridad y privacidad
 

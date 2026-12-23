@@ -77,6 +77,17 @@ final class Ordenes {
         return paso(que, "direccion", verbo.matches("sube|subir|subele|aumenta|mas") ? "subir" : "bajar");
     }
 
+    /** El nombre del archivo que se pide publicar: «musica.apk», «musica punto apk», o las palabras tras «publica…». */
+    static String archivoDe(String orden) {
+        String o = orden == null ? "" : orden.trim().replaceAll("(?i)\\s+punto\\s+(apk|xapk|apks|zip|rar|7z|pdf|exe|obb|mp3|mp4|png|jpg|txt|json)\\b", ".$1");
+        Matcher m = Pattern.compile("([\\p{L}\\p{N}_\\-()\\.]+\\.[A-Za-z0-9]{2,5})(?![\\p{L}\\p{N}])").matcher(o);
+        while (m.find()) if (!m.group(1).toLowerCase().matches("(?:www\\.)?lurveta\\.com|github\\.com.*")) return m.group(1);
+        String l = llano(o).replaceAll("^(?:publica|publicar|publicame|publicalo|sube|subir|subeme)\\s+", "").replaceAll("^(?:en|a) lurveta\\s+", "")
+            .replaceAll("^(?:el archivo|la app|el juego|el apk|la apk|mi)\\s+", "");
+        l = l.split("\\s*(?:,| y | ponle | con el nombre | con nombre | llamad[oa] | en lurveta| a lurveta| de github| del repo)", 2)[0].trim();
+        return l.matches("(?:en|a)?\\s*lurveta") ? "" : l;
+    }
+
     private static String alarma(Matcher x) {
         int h = Integer.parseInt(x.group(1)), min = 0;
         String m = x.group(2), parte = x.group(3) == null ? "" : x.group(3);
@@ -99,6 +110,9 @@ final class Ordenes {
         String original = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFC).replaceAll("[¿?¡!]", " ").trim().replaceAll("[.]+$", "").trim();
         String todo = llano(original);
         if (todo.length() != original.length() || todo.isEmpty()) return null;
+        // Publicar un archivo del teléfono en Lurveta: la frase va entera (Nexa la lee en el servidor para armar la ficha)
+        if (todo.matches("^(?:publica|publicar|publicame|publicalo)\\b.*") || todo.matches("^(?:sube|subir|subeme)\\b.*\\blurveta\\b.*"))
+            return "[" + paso("publicar", "orden", limpio(Normalizer.normalize(texto, Normalizer.Form.NFC)), "archivo", archivoDe(original)) + "]";
         List<int[]> trozos = new ArrayList<>();
         Matcher c = CORTE.matcher(todo);
         int ini = 0;

@@ -362,7 +362,7 @@ const RESPUESTAS = {
     c.prueba('«Activarla diciendo nexa» se pide al teléfono y solo se enciende si Android deja', (await tel()).some(l => l[0] === 'escucha' && l[1] === true) && await p.getAttribute('.hoja .fila:has-text("diciendo «nexa»")', 'aria-checked') === 'false');
     await aviso(p, 'telefono-permiso', { cual: 'escucha', ok: true });
     c.prueba('queda encendida cuando el micrófono está permitido', await p.getAttribute('.hoja .fila:has-text("diciendo «nexa»")', 'aria-checked') === 'true');
-    await p.click('.hoja .fila:has-text("Ver mis contactos")');
+    await p.click('.hoja .fila:has-text("Contactos y llamadas")');
     await p.click('.hoja .fila:has-text("Botón de Nexa")');
     c.prueba('contactos y botón flotante también se manejan desde ahí', (await tel()).some(l => l[0] === 'pedirContactos') && (await tel()).some(l => l[0] === 'flotante' && l[1] === false));
     await p.mouse.click(200, 12);

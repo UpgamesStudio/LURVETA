@@ -20,6 +20,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
             if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
             Log.i("ManosNexa", "prueba: api=" + Ajustes.api(app));
+            if (ManosNexa.viva != null) ManosNexa.viva.revisarLlamadas();      // por si los permisos de teléfono llegaron después de encender el servicio
             if ("1".equals(i.getStringExtra("avisos"))) {
                 AvisosNexa.encender(app);
                 Log.i("ManosNexa", "prueba: avisos encendidos, permiso=" + AvisosNexa.permiso(app));
@@ -31,10 +32,11 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             if (i.hasExtra("escucha")) { if ("1".equals(i.getStringExtra("escucha"))) EscuchaNexa.encender(app); else EscuchaNexa.apagar(app); }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
             if (panel != null) { m.abrirPanel(false); return; }
+            if (i.hasExtra("responde")) { m.revisarLlamadas(); m.respuestaLlamada(i.getStringExtra("responde")); return; }
             if (voz != null) { String o = EscuchaNexa.orden(voz); Log.i("ManosNexa", "prueba: voz → " + (o == null ? "sin «nexa»" : "orden «" + o + "»")); if (o != null) m.despertar(o); return; }
             Log.i("ManosNexa", "prueba: aceptada=" + (pedir != null ? m.pedir(pedir) : pasos != null ? m.ordenar(pasos) : m.encargar(tarea)));
         } catch (Throwable t) {

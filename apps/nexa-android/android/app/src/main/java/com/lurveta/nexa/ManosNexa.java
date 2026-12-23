@@ -86,6 +86,7 @@ public class ManosNexa extends AccessibilityService {
     private View burbuja;
     private TextView burbujaTexto;
     private PanelNexa panel;
+    private LlamadasNexa llamadas;
     volatile boolean paraPanel;                  // el pedido en curso vino del panel o de la voz: el resultado vuelve ahí
 
     // ── Vida del servicio ───────────────────────────────────────────────────────
@@ -97,6 +98,8 @@ public class ManosNexa extends AccessibilityService {
         viva = this;
         panel = new PanelNexa(this);
         if (Ajustes.flotante(this)) panel.boton(true);
+        llamadas = new LlamadasNexa(this);
+        llamadas.revisar();
         Log.i(TAG, "encendidas");
     }
 
@@ -126,6 +129,7 @@ public class ManosNexa extends AccessibilityService {
         parar = true;
         if (viva == this) viva = null;
         quitarBurbuja();
+        if (llamadas != null) { llamadas.apagar(); llamadas = null; }
         if (panel != null) { panel.destruir(); panel = null; }
         if (hilo != null) { hilo.quitSafely(); hilo = null; }
         Log.i(TAG, "apagadas");
@@ -221,6 +225,24 @@ public class ManosNexa extends AccessibilityService {
         if (panel != null) panel.boton(ver);
     }
 
+    // ── Voz sin pasar por una orden (lo usa LlamadasNexa) ───────────────────────
+    void revisarLlamadas() { ui.post(() -> { if (llamadas != null) llamadas.revisar(); }); }
+    void respuestaLlamada(String dicho) { ui.post(() -> { if (llamadas != null) llamadas.respuesta(dicho); }); }
+    void preguntarEnVoz(String texto, PanelNexa.Oido alOir) { if (panel != null) panel.preguntar(texto, alOir); }
+    void decirEnVoz(String texto) { if (panel != null) panel.anunciar(texto); }
+    void cerrarPanelDeVoz() { if (panel != null) panel.cerrar(); }
+
+    /** Toca en la pantalla el primer botón cuyo nombre sea (o empiece por) alguna de estas palabras. */
+    boolean tocarEnPantalla(String... claves) {
+        try {
+            for (Nodo n : leerTodo()) {
+                String t = norma(n.texto), d = norma(n.desc);
+                for (String c : claves) if (t.equals(c) || d.equals(c) || t.startsWith(c + " ") || d.startsWith(c + " ")) return tocar(n);
+            }
+        } catch (Exception ignorada) { /* sin pantalla que leer */ }
+        return false;
+    }
+
     void abrirPanel(boolean escuchar) {
         if (panel != null) panel.abrir(escuchar);
     }
@@ -255,14 +277,31 @@ public class ManosNexa extends AccessibilityService {
         if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
             String t = texto.trim(), l = norma(t);
             try {
-                if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*"))
-                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo, no envío nada")).toString());
+                boolean publica = "publicar".equals(e.optString("tipo"));
+                if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*")) {
+                    if (publica) publicacion = null;
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", publica ? "Listo, no publico nada" : "Listo, no envío nada")).toString());
+                }
+                if (publica) {
+                    String falta = e.optString("falta");
+                    boolean si = l.matches("^(?:si|claro|dale|hazlo|hagale|publicalo|publica|publicala|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto|declaro|lo declaro)\\b.*");
+                    if (falta.equals("archivo")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "publicar").put("orden", e.optString("texto")).put("archivo", t)).toString());
+                    if (si && publicacion != null) {
+                        if (falta.equals("confirmar") && publicacion.optBoolean("requiereDeclaracion")) {
+                            esperar("publicar", "declarar", null, null, null);
+                            return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Es un juego, y Lurveta pide una declaración tuya antes de publicarlo. ¿Declaras que tienes los derechos para publicar este juego?")).toString());
+                        }
+                        return ordenar(new JSONArray().put(new JSONObject().put("tipo", "publicar_subir").put("declara", falta.equals("declarar"))).toString());
+                    }
+                    publicacion = null;          // dijo otra cosa: es un pedido nuevo
+                } else {
                 boolean eraTexto = "texto".equals(e.optString("falta"));
                 if (!eraTexto || Ordenes.entender(t) == null) {
                     JSONObject p = new JSONObject().put("tipo", e.optString("tipo", "whatsapp")).put("app", e.optString("app"))
                         .put("contacto", eraTexto ? e.optString("contacto") : t.replaceAll("(?i)^(?:a|al|es|el de|la de|con)\\s+", ""))
                         .put("texto", eraTexto ? t.replaceAll("(?i)^(?:que diga|dile que|dile|escribele que|que)\\s+", "") : e.optString("texto"));
                     return ordenar(new JSONArray().put(p).toString());
+                }
                 }
             } catch (Exception ignorada) { /* sigue como un pedido nuevo */ }
         }
@@ -525,6 +564,8 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, true, (subir ? "Subí el volumen" : "Bajé el volumen") + (max > 0 ? " al " + am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max + " por ciento" : ""));
             }
             case "brillo": return brillo(a);
+            case "publicar": return publicar(a.optString("orden"), a.optString("archivo"));
+            case "publicar_subir": return publicarSubir(a.optBoolean("declara"));
             case "video": return video(texto, a.optString("app"));
             case "bloquear":
                 if (Build.VERSION.SDK_INT < 28) return new Hecho(tipo, false, "Esta versión de Android no deja bloquear la pantalla desde una app");
@@ -764,7 +805,7 @@ public class ManosNexa extends AccessibilityService {
             return new Hecho("llamar", false, "No pude abrir la llamada a " + nombre);
         }
         return sola ? new Hecho("llamar", true, "Estoy llamando a " + nombre)
-            : new Hecho("llamar", true, "Dejé el número de " + nombre + " en el marcador. Para que marque sola, abre Nexa y vuelve a encender «Ver mis contactos y llamar»");
+            : new Hecho("llamar", true, "Dejé el número de " + nombre + " en el marcador. Para que marque sola, abre Nexa y vuelve a encender «Contactos y llamadas»");
     }
 
     // «Cuelga»: Android solo deja colgar a una app con ese permiso (va junto con el de contestar, versión siguiente)
@@ -847,6 +888,82 @@ public class ManosNexa extends AccessibilityService {
             return new Hecho("brillo", true, (nuevo > ahora ? "Subí" : nuevo < ahora ? "Bajé" : "Dejé") + " el brillo al " + Math.round(nuevo * 100f / max) + " por ciento");
         } catch (Exception e) {
             return new Hecho("brillo", false, "No pude cambiar el brillo");
+        }
+    }
+
+    // ── Publicar en Lurveta un archivo del teléfono ─────────────────────────────
+    private volatile JSONObject publicacion;        // { ruta, borrador, requiereDeclaracion } mientras espera el «sí»
+
+    private boolean veArchivos() {
+        if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
+        return checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Busca el archivo, le pide el borrador a Nexa y lo lee en voz alta. No publica hasta que la persona diga que sí. */
+    private Hecho publicar(String orden, String archivo) {
+        publicacion = null;
+        if (!veArchivos() && Build.VERSION.SDK_INT >= 30) {
+            // Para encontrar un archivo por su nombre hace falta «Acceso a todos los archivos»: se abre su pantalla y se enciende
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY));
+                long fin = SystemClock.uptimeMillis() + 4500;
+                Nodo palanca = null;
+                while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
+                    dormir(600);
+                    for (Nodo n : leerTodo()) if (n.r.width() > 0 && (n.clase.contains("Switch") || n.info.isCheckable())) { palanca = n; break; }
+                }
+                if (palanca != null && !palanca.info.isChecked()) { tocar(palanca); dormir(900); }
+                if (veArchivos()) performGlobalAction(GLOBAL_ACTION_BACK);
+            } catch (Exception ignorada) { /* se dice abajo */ }
+        }
+        if (!veArchivos()) return new Hecho("publicar", false, "Para buscar el archivo en tu teléfono, Android pide darle a Nexa «Acceso a todos los archivos». Te dejé abierta esa pantalla: enciéndelo y pídemelo otra vez");
+        String nombre = archivo == null ? "" : archivo.trim();
+        if (nombre.isEmpty()) { esperar("publicar", "archivo", null, null, orden); return new Hecho("publicar", false, "¿Qué archivo publico? Dime su nombre"); }
+        burbuja("Buscando " + corto(nombre));
+        List<java.io.File> hallados = Publicar.buscar(nombre);
+        if (hallados.isEmpty()) return new Hecho("publicar", false, "No encontré ningún archivo parecido a «" + corto(nombre) + "» en tu teléfono. Busqué en Descargas, Documentos y las demás carpetas");
+        if (hallados.size() > 1) {
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < Math.min(3, hallados.size()); i++) b.append(i == 0 ? "" : ", ").append(hallados.get(i).getName());
+            esperar("publicar", "archivo", null, null, orden);
+            return new Hecho("publicar", false, "Hay " + hallados.size() + " archivos que coinciden con «" + corto(nombre) + "»: " + b + ". ¿Cuál? Dime el nombre completo");
+        }
+        java.io.File f = hallados.get(0);
+        burbuja("Preparando la publicación de " + f.getName());
+        JSONObject r;
+        try { r = Publicar.preparar(this, orden, f); } catch (Publicar.Fallo e) { return new Hecho("publicar", false, e.getMessage()); }
+        JSONObject bo = r.optJSONObject("borrador"), fuente = r.optJSONObject("fuente");
+        try { publicacion = new JSONObject().put("ruta", f.getAbsolutePath()).put("borrador", bo).put("requiereDeclaracion", r.optBoolean("requiereDeclaracion")); } catch (Exception e) { return new Hecho("publicar", false, "No pude guardar el borrador"); }
+        StringBuilder t = new StringBuilder("Encontré " + f.getName() + ", de " + Publicar.peso(f.length()) + ". Lo publicaría como «" + bo.optString("title") + "», en la categoría " + bo.optString("category", "General") + ".");
+        String d = bo.optString("description").trim();
+        if (!d.isEmpty()) t.append(" Descripción: ").append(d.length() > 240 ? d.substring(0, 240) + "…" : d).append(d.endsWith(".") ? "" : ".");
+        else t.append(" Quedó sin descripción.");
+        JSONObject pr = fuente == null ? null : fuente.optJSONObject("pr");
+        if (pr != null) t.append(" La saqué del PR número ").append(pr.optInt("numero")).append(" de ").append(fuente.optString("repo")).append(".");
+        JSONArray avisos = r.optJSONArray("avisos");
+        for (int i = 0; avisos != null && i < Math.min(2, avisos.length()); i++) t.append(" Aviso: ").append(avisos.optString(i)).append(avisos.optString(i).endsWith(".") ? "" : ".");
+        t.append(" Va sin portada. ¿Lo publico?");
+        esperar("publicar", "confirmar", null, null, orden);
+        return new Hecho("publicar", true, t.toString());
+    }
+
+    /** La persona dijo que sí: sube el archivo a su espacio de Lurveta y lo publica. */
+    private Hecho publicarSubir(boolean declara) {
+        JSONObject p = publicacion;
+        publicacion = null;
+        if (p == null) return new Hecho("publicar", false, "Ya no tengo ese borrador. Pídeme otra vez que lo publique");
+        java.io.File f = new java.io.File(p.optString("ruta"));
+        if (!f.isFile()) return new Hecho("publicar", false, "El archivo ya no está donde lo encontré");
+        try {
+            JSONObject r = Publicar.subirYPublicar(this, f, p.optJSONObject("borrador"), declara, new Publicar.Progreso() {
+                @Override public void decir(String texto) { burbuja(texto); }
+                @Override public boolean parar() { return parar; }
+            });
+            String titulo = p.optJSONObject("borrador").optString("title");
+            return new Hecho("publicar", true, "Publiqué «" + titulo + "» en Lurveta. El antivirus todavía está revisando el archivo: mientras tanto la descarga aparece en revisión"
+                + (r.optJSONObject("sospecha") != null ? ". Lurveta lo marcó como parecido a un juego comercial, así que sus ganancias quedan en pausa" : ""));
+        } catch (Publicar.Fallo e) {
+            return new Hecho("publicar", false, e.getMessage());
         }
     }
 

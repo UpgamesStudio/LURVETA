@@ -43,6 +43,9 @@ final class Ajustes {
     static void flotante(Context c, boolean si) { p(c).edit().putBoolean("flotante", si).apply(); }
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
+    // Decir quién llama y contestar por voz (encendido en cuanto estén los permisos de teléfono)
+    static boolean llamadas(Context c) { return p(c).getBoolean("llamadas", true); }
+    static void llamadas(Context c, boolean si) { p(c).edit().putBoolean("llamadas", si).apply(); }
 
     static String pendiente(Context c) {
         String v = p(c).getString("pendiente", "");

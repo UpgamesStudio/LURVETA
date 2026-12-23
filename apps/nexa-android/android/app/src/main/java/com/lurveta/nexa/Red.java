@@ -59,4 +59,44 @@ final class Red {
         }
         return r;
     }
+
+    /**
+     * Sube un trozo del archivo a la dirección firmada que dio Lurveta (su almacenamiento, no la API): PUT con los
+     * bytes tal cual y SIN la sesión. Devuelve el estado HTTP, o 0 si no hubo conexión.
+     */
+    static int subir(String url, java.io.RandomAccessFile raf, long desde, long bytes) {
+        for (int intento = 0; intento < 3; intento++) {
+            HttpURLConnection con = null;
+            try {
+                con = (HttpURLConnection) new URL(url).openConnection();
+                con.setRequestMethod("PUT");
+                con.setConnectTimeout(15000);
+                con.setReadTimeout(180000);
+                con.setUseCaches(false);
+                con.setDoOutput(true);
+                con.setRequestProperty("User-Agent", "NexaAndroid");
+                con.setFixedLengthStreamingMode(bytes);
+                byte[] buf = new byte[65536];
+                long quedan = bytes;
+                raf.seek(desde);
+                try (OutputStream o = con.getOutputStream()) {
+                    while (quedan > 0) {
+                        int n = raf.read(buf, 0, (int) Math.min(buf.length, quedan));
+                        if (n <= 0) break;
+                        o.write(buf, 0, n);
+                        quedan -= n;
+                    }
+                }
+                int st = con.getResponseCode();
+                if (st >= 200 && st < 300) return st;
+                if (st == 403 || st == 400) return st;          // dirección caducada: hay que pedir otra
+            } catch (Exception e) {
+                /* se reintenta */
+            } finally {
+                if (con != null) con.disconnect();
+            }
+            try { Thread.sleep(1200L * (intento + 1)); } catch (InterruptedException ignorada) { return 0; }
+        }
+        return 0;
+    }
 }

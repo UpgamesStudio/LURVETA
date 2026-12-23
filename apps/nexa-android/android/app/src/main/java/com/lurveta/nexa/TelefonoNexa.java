@@ -16,6 +16,12 @@ import org.json.JSONObject;
 // Se expone como window.NexaTelefono. Los avisos vuelven por window.__nexaNativo(evento, datos).
 public class TelefonoNexa implements ManosNexa.Oyente {
     static final int PERMISO_CONTACTOS = 4713, PERMISO_ESCUCHA = 4714;
+    static final String[] PERMISOS_LLAMADAS = { Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.ANSWER_PHONE_CALLS };
+
+    private boolean todosLosDeLlamadas() {
+        for (String p : PERMISOS_LLAMADAS) if (!permitido(p)) return false;
+        return true;
+    }
     private final Activity actividad;
     private final WebView web;
 
@@ -74,7 +80,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("avisos", Ajustes.avisos(actividad) && AvisosNexa.permiso(actividad))
                 .put("manos", m != null || manosEnAjustes())
                 .put("ocupado", m != null && m.ocupado())
-                .put("contactos", permitido(Manifest.permission.READ_CONTACTS) && permitido(Manifest.permission.CALL_PHONE))
+                .put("contactos", todosLosDeLlamadas())
                 .put("flotante", Ajustes.flotante(actividad))
                 .put("escucha", Ajustes.escucha(actividad) && EscuchaNexa.viva != null)
                 .toString();
@@ -132,9 +138,11 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     // Contactos: para «envíale a mamá por WhatsApp…»
     @JavascriptInterface
     public void pedirContactos() {
-        final boolean ver = permitido(Manifest.permission.READ_CONTACTS), llamar = permitido(Manifest.permission.CALL_PHONE);
-        if (ver && llamar) { permiso(PERMISO_CONTACTOS, true); return; }
-        actividad.runOnUiThread(() -> actividad.requestPermissions(ver ? new String[] { Manifest.permission.CALL_PHONE } : new String[] { Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE }, PERMISO_CONTACTOS));
+        // Contactos (escribirle o llamar a alguien por su nombre) y teléfono (marcar, saber quién llama y contestar por voz)
+        final java.util.List<String> faltan = new java.util.ArrayList<>();
+        for (String p : PERMISOS_LLAMADAS) if (!permitido(p)) faltan.add(p);
+        if (faltan.isEmpty()) { permiso(PERMISO_CONTACTOS, true); return; }
+        actividad.runOnUiThread(() -> actividad.requestPermissions(faltan.toArray(new String[0]), PERMISO_CONTACTOS));
     }
 
     @JavascriptInterface
@@ -154,7 +162,10 @@ public class TelefonoNexa implements ManosNexa.Oyente {
 
     void permiso(int cual, boolean concedido) {
         if (cual == PERMISO_ESCUCHA && concedido) EscuchaNexa.encender(actividad);
-        if (cual == PERMISO_CONTACTOS) concedido = permitido(Manifest.permission.READ_CONTACTS);     // el de llamar puede faltar: entonces deja el número en el marcador
+        if (cual == PERMISO_CONTACTOS) {
+            concedido = permitido(Manifest.permission.READ_CONTACTS);     // los de teléfono pueden faltar: entonces deja el número en el marcador y no anuncia llamadas
+            if (ManosNexa.viva != null) ManosNexa.viva.revisarLlamadas();
+        }
         try { avisar("telefono-permiso", new JSONObject().put("cual", cual == PERMISO_ESCUCHA ? "escucha" : "contactos").put("ok", concedido)); } catch (Exception ignorada) { /* claves fijas */ }
     }
 
