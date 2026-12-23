@@ -334,6 +334,7 @@ const limiteWebhookMP = rateLimit({
 
 const cargasJSON = [
     ['POST', /^\/chat\/imagen\/?$/i, express.json({ limit: '6mb' })],
+    ['POST', /^\/nexus\/pantalla\/?$/i, express.json({ limit: '4500kb' })],   // captura de pantalla (máx. 3 MB en base64)
     ['POST', /^\/grupos\/[^/]+\/mensajes\/?$/i, express.json({ limit: '5mb' })],
     ['POST', /^\/stories\/crear\/?$/i, express.json({ limit: '25mb' })],
 ];
