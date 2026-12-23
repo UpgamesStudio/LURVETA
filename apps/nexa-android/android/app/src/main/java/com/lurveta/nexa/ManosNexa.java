@@ -771,6 +771,7 @@ public class ManosNexa extends AccessibilityService {
         parar = false;
         ultimo = "";
         ui.post(() -> ponerBurbuja("en ello…"));
+        if (panel != null) panel.trabaja();
     }
 
     private void terminar(boolean bien, String codigo, String mensaje, JSONArray hechos) {
@@ -782,6 +783,7 @@ public class ManosNexa extends AccessibilityService {
         ui.post(this::quitarBurbuja);
         Oyente o = oyente;
         if (o != null) o.fin(r);
+        if (panel != null) panel.termino(bien, espera != null);
         if (paraPanel && panel != null) panel.resultado(r);
         paraPanel = false;
         sinClave = false;
@@ -3113,23 +3115,25 @@ public class ManosNexa extends AccessibilityService {
             caja.setGravity(Gravity.CENTER_VERTICAL);
             caja.setPadding((int) (16 * dp), (int) (10 * dp), (int) (8 * dp), (int) (10 * dp));
             GradientDrawable fondo = new GradientDrawable();
-            fondo.setColor(0xF2121018);
+            fondo.setColor(0xFF09090B);
             fondo.setCornerRadius(24 * dp);
-            fondo.setStroke((int) dp, 0x55B3A8FF);
+            fondo.setStroke((int) dp, 0xFF232227);
             caja.setBackground(fondo);
             burbujaTexto = new TextView(this);
             burbujaTexto.setText("Nexa · " + texto);
-            burbujaTexto.setTextColor(0xFFEDEAF5);
+            burbujaTexto.setTextColor(0xFFF4F1EC);
             burbujaTexto.setTextSize(13);
+            Letra.media(burbujaTexto);
             burbujaTexto.setMaxLines(2);
             burbujaTexto.setMaxWidth((int) (220 * dp));
             TextView alto = new TextView(this);
             alto.setText("Parar");
-            alto.setTextColor(0xFF050506);
+            alto.setTextColor(0xFF09090B);
             alto.setTextSize(13);
+            Letra.media(alto);
             alto.setPadding((int) (14 * dp), (int) (7 * dp), (int) (14 * dp), (int) (7 * dp));
             GradientDrawable boton = new GradientDrawable();
-            boton.setColor(0xFFF2A65A);
+            boton.setColor(0xFFF4F1EC);
             boton.setCornerRadius(18 * dp);
             alto.setBackground(boton);
             alto.setOnClickListener(v -> { parar = true; burbujaTexto.setText("Nexa · parando…"); });

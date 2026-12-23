@@ -128,7 +128,7 @@ public class CamaraNexa extends Activity {
         letrero.setTextColor(Color.WHITE);
         letrero.setTextSize(22);
         letrero.setGravity(Gravity.CENTER);
-        letrero.setBackgroundColor(0xCC0F0E13);
+        letrero.setBackgroundColor(0xCC09090B);
         letrero.setPadding(px(20), px(18), px(20), px(28));
         Pedido p = pedido;
         letrero.setText(p == null ? "" : p.guia);

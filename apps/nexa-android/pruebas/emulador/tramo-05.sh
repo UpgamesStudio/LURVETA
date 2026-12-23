@@ -615,5 +615,28 @@ marca 'NO CABE' 'paso:|fin ok|panel: dice|rutinas:' 20
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
 gancho "--es rutinas_limpia 1" 1
 $ADB shell settings put system screen_brightness 128
+echo "--- FIN DE RUTINAS ---"
+
+echo "=== 0.5 BURBUJA Y PANEL: el aro dice qué pasa, el panel es negro liso y Nexa no pregunta por dónde se hace algo ==="
+despierta
+$ADB shell input keyevent 3; sleep 3
+$ADB logcat -c || true
+# Una orden que sale bien: la burbuja pasa por «trabaja» y «hecho». El panel queda abierto sobre el fondo de pantalla
+decir 'nexa que hora es' 1
+espera_n 'fin ok' 1 20
+sleep 2
+foto emulador-05-panel-y-burbuja
+echo "burbuja con una orden: $(timeout 10 $ADB logcat -d -s BurbujaNexa | grep -oE 'burbuja: [a-zó ]+' | tr '\n' ',' )"
+java -Djava.awt.headless=true apps/nexa-android/pruebas/emulador/Pixel.java "$S/emulador-05-panel-y-burbuja.png" || echo "NO SE PUDO MIRAR LA CAPTURA"
+espera_n 'panel: escuchando' 1 20
+marca 'BURBUJA' 'paso:|fin ok|panel: dice' 8
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+# Un cerebro que no sabe por dónde se hace y lo pregunta: Nexa no le pasa esa pregunta a la persona, y la burbuja dice «falló»
+decir 'nexa haz eso que no sabe por donde sin pista' 1
+espera_n 'fin ok' 1 60
+sleep 3
+echo "burbuja con un fallo: $(timeout 10 $ADB logcat -d -s BurbujaNexa | grep -oE 'burbuja: [a-zó ]+' | tr '\n' ',' )"
+marca 'SIN PREGUNTAR LA RUTA' 'paso:|fin ok|panel: dice' 12
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
 gancho "--es oido_prueba 0"
 echo "--- FIN DEL TRAMO 05 ---"

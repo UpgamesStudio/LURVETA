@@ -33,7 +33,6 @@ import android.view.accessibility.AccessibilityManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -58,6 +57,7 @@ final class PanelNexa {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final float dp;
     private View boton, panel;
+    private AroBurbuja aro;             // la burbuja: el aro de Órbita, que con su forma dice qué pasa
     private TextView estado;
     private EditText campo;
     private SpeechRecognizer oido;
@@ -286,6 +286,7 @@ final class PanelNexa {
     void oyo(final String texto) {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
+            aroLibre();
             if (escribiendo) return;
             ui.removeCallbacks(pronto);
             parcial = "";
@@ -418,25 +419,68 @@ final class PanelNexa {
         TextView t = new TextView(s);
         t.setText(texto);
         t.setTextSize(13);
-        t.setTextColor(fuerte ? 0xFF050506 : 0xFFEDEAF5);
+        t.setTextColor(fuerte ? 0xFF09090B : 0xFFF4F1EC);
+        Letra.media(t);
         t.setPadding(px(14), px(9), px(14), px(9));
-        t.setBackground(fondo(fuerte ? 0xFFF2A65A : 0x22FFFFFF, 18, 0));
+        t.setBackground(fondo(fuerte ? 0xFFF4F1EC : 0xFF26252A, 20, 0));
         t.setFocusable(true);
         t.setMinHeight(px(40));
         t.setGravity(Gravity.CENTER);
         return t;
     }
 
+    // ── La burbuja dice qué pasa ────────────────────────────────────────────────
+    private boolean trabajando;         // hay una tarea en marcha: al dejar de oír vuelve a «trabaja», no a «lista»
+    private final Runnable aLista = () -> ponAro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA);
+
+    private void ponAro(int e) {
+        if (aro == null || aro.estado() == e) return;
+        aro.estado(e);
+        Log.i("BurbujaNexa", "burbuja: " + AroBurbuja.NOMBRES[e]);   // etiqueta aparte: el registro de ManosNexa lo leen las pruebas de la 0.4 por sus últimas líneas
+    }
+
+    private void aro(int e) {
+        ui.removeCallbacks(aLista);
+        ponAro(e);
+        // «Hecho» y «falló» se quedan un momento a la vista y vuelven solos
+        if (e == AroBurbuja.HECHO || e == AroBurbuja.FALLO) ui.postDelayed(aLista, 2400);
+    }
+
+    /** Dejó de oír o de hablar: vuelve a lo que estaba. */
+    private void aroLibre() { if (aro != null && aro.estado() == AroBurbuja.OYE) aro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA); }
+
+    /** Lo avisa ManosNexa al empezar una tarea. */
+    void trabaja() { ui.post(() -> { trabajando = true; aro(AroBurbuja.TRABAJA); }); }
+
+    /** Lo avisa ManosNexa al terminar: bien, mal o con una pregunta pendiente (ahí vuelve a «lista» y enseguida a «te oye»). */
+    void termino(final boolean bien, final boolean pregunta) {
+        ui.post(() -> {
+            trabajando = false;
+            if (pregunta) { aro(AroBurbuja.LISTA); return; }
+            aro(bien ? AroBurbuja.HECHO : AroBurbuja.FALLO);
+            vibrar(bien);
+        });
+    }
+
+    /** Cada final se siente distinto: un toque corto si salió, dos si falló. Va con «Tonos al escuchar». */
+    private void vibrar(boolean bien) {
+        if (!Ajustes.sonidos(s)) return;
+        try {
+            android.os.Vibrator v = (android.os.Vibrator) s.getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            long[] ritmo = bien ? new long[] { 0, 35 } : new long[] { 0, 45, 90, 45 };
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(ritmo, -1)); else v.vibrate(ritmo, -1);
+        } catch (Exception ignorada) { /* teléfono sin vibrador */ }
+    }
+
     // ── Botón flotante ──────────────────────────────────────────────────────────
     void boton(boolean ver) {
         ui.post(() -> {
-            if (!ver) { quitar(boton); boton = null; return; }
+            if (!ver) { quitar(boton); boton = null; aro = null; return; }
             if (boton != null) return;
             try {
-                ImageView v = new ImageView(s);
-                v.setImageResource(R.drawable.ic_lurveta_foreground);
-                v.setBackground(fondo(0xF207070A, 28, 0x55F2A65A));
-                v.setContentDescription("Hablar con Nexa");
+                final AroBurbuja v = new AroBurbuja(s);
+                aro = v;
                 // Si Nexa está hablando, tocar la burbuja la calla y la pone a escuchar
                 v.setOnClickListener(x -> { boolean habla = false; try { habla = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ } if (habla && panel != null) interrumpir(); else abrir(true); });
                 final WindowManager.LayoutParams p = new WindowManager.LayoutParams(px(56), px(56), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -453,7 +497,7 @@ final class PanelNexa {
                             case MotionEvent.ACTION_DOWN: x0 = e.getRawX(); y0 = e.getRawY(); px0 = p.x; py0 = p.y; arrastra = false; return true;
                             case MotionEvent.ACTION_MOVE: {
                                 float dx = e.getRawX() - x0, dy = e.getRawY() - y0;
-                                if (!arrastra && Math.hypot(dx, dy) > holgura) arrastra = true;
+                                if (!arrastra && Math.hypot(dx, dy) > holgura) { arrastra = true; w.setAlpha(0.6f); }   // se aclara mientras se mueve, como en el diseño
                                 if (arrastra) {
                                     int[] libre = libre();
                                     p.x = Math.max(0, Math.min(libre[0], px0 + (int) dx));
@@ -468,6 +512,7 @@ final class PanelNexa {
                             case MotionEvent.ACTION_CANCEL:
                                 if (arrastra) { int[] libre = libre(); Ajustes.flotanteEn(s, libre[0] > 0 ? p.x / (float) libre[0] : 1f, libre[1] > 0 ? p.y / (float) libre[1] : 0.5f); Log.i(TAG, "boton: movido a " + p.x + "," + p.y); }
                                 arrastra = false;
+                                w.setAlpha(1f);
                                 return true;
                             default: return false;
                         }
@@ -530,10 +575,11 @@ final class PanelNexa {
         try {
             if (nota == null) {
                 TextView v = new TextView(s);
-                v.setTextColor(0xFFEDEAF5);
+                v.setTextColor(0xFFF4F1EC);
                 v.setTextSize(14);
+                Letra.media(v);
                 v.setPadding(px(16), px(10), px(16), px(10));
-                v.setBackground(fondo(0xFF121018, 18, 0x55B3A8FF));
+                v.setBackground(fondo(0xFF09090B, 22, 0xFF232227));
                 WindowManager.LayoutParams p = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
                 p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
@@ -584,14 +630,16 @@ final class PanelNexa {
             };
             caja.setOrientation(LinearLayout.VERTICAL);
             caja.setPadding(px(18), px(14), px(14), px(14));
-            caja.setBackground(fondo(0xFF0F0E13, 24, 0x55B3A8FF));
+            // Negro sólido, como en el diseño: lo que haya debajo nunca se transparenta
+            caja.setBackground(fondo(0xFF09090B, 28, 0xFF232227));
             LinearLayout arriba = new LinearLayout(s);
             arriba.setGravity(Gravity.CENTER_VERTICAL);
             TextView marca = new TextView(s);
             marca.setText("NEXA");
             marca.setTextSize(11);
             marca.setLetterSpacing(0.16f);
-            marca.setTextColor(0xFFB3A8FF);
+            marca.setTextColor(0xFF9A948C);
+            Letra.media(marca);
             TextView x = pastilla("Cerrar", false);
             x.setContentDescription("Cerrar el panel de Nexa");
             x.setOnClickListener(v -> cerrar());
@@ -600,6 +648,7 @@ final class PanelNexa {
             estado = new TextView(s);
             estado.setTextColor(0xFFF4F1EC);
             estado.setTextSize(16);
+            Letra.media(estado);
             estado.setMaxLines(7);
             estado.setPadding(0, px(10), px(4), px(12));
             estado.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -615,13 +664,14 @@ final class PanelNexa {
                 @Override public void onTextChanged(CharSequence c, int a, int b, int d) { if (c.length() > 0 && campo != null && campo.hasFocus()) escribir(); }
                 @Override public void afterTextChanged(Editable e) { }
             });
-            campo.setHintTextColor(0xFF8E8880);
+            campo.setHintTextColor(0xFF9A948C);
+            Letra.normal(campo);
             campo.setTextColor(0xFFF4F1EC);
             campo.setTextSize(15);
             campo.setSingleLine(true);
             campo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             campo.setImeOptions(EditorInfo.IME_ACTION_SEND);
-            campo.setBackground(fondo(0x14FFFFFF, 18, 0));
+            campo.setBackground(fondo(0xFF151418, 20, 0));
             campo.setPadding(px(14), px(9), px(14), px(9));
             campo.setOnEditorActionListener((v, id, e) -> { enviar(campo.getText().toString()); return true; });
             TextView hablar = pastilla("Hablar", false), mandar = pastilla("Enviar", true);
@@ -745,6 +795,7 @@ final class PanelNexa {
             ui.removeCallbacks(autoCierre);
             ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);
             abierta = false; vigilando = false;
+            aroLibre();
             if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
             ui.removeCallbacks(finDeVoz);
             alCallar = null;
@@ -880,6 +931,7 @@ final class PanelNexa {
             Log.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));
             if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); }
             otraVez = false; callado = false;
+            aro(AroBurbuja.OYE);
             return;
         }
         if (s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { avisar("Para hablarme desde aquí, abre Nexa una vez y permite el micrófono. Mientras tanto puedes escribir.", () -> ui.postDelayed(autoCierre, 10000)); return; }
@@ -910,6 +962,7 @@ final class PanelNexa {
                     }
                     @Override public void onResults(Bundle b) { oyo(primero(b)); }
                     @Override public void onError(int e) {
+                        aroLibre();
                         if (escribiendo) return;
                         ui.removeCallbacks(pronto);
                         if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; r.dicho(""); return; }
@@ -926,6 +979,7 @@ final class PanelNexa {
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, s.getPackageName()));
+            aro(AroBurbuja.OYE);
         } catch (Exception e) {
             avisar("No pude usar el micrófono. Puedes escribir.", () -> ui.postDelayed(autoCierre, 8000));
         }

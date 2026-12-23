@@ -164,6 +164,8 @@ http.createServer((req, res) => {
         console.log('   →', JSON.stringify(accion));
         return json(200, { ok: true, accion });
       }
+      // Un cerebro que no sabe por dónde se hace y se lo pregunta a la persona: la app no debe pasarle esa pregunta
+      if (/no sabe por donde/.test(d.tarea || '')) { accion = { tipo: 'preguntar', mensaje: '¿Dónde puedo encontrar la opción para cambiar eso? Dime por qué menús se llega.' }; console.log('   →', JSON.stringify(accion)); return json(200, { ok: true, accion }); }
       // Un cerebro que no avanza: repite «atrás» para siempre. La app tiene que notarlo y parar.
       if (/dar vueltas/.test(d.tarea || '')) { accion = { tipo: 'atras' }; console.log('   →', JSON.stringify(accion)); return json(200, { ok: true, accion }); }
       // Un cerebro que quiere apagar el celular sin que nadie lo confirme: la app no lo deja

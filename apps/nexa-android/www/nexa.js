@@ -559,9 +559,12 @@
       enTelefono(`Escríbele a ${d.quien} por ${d.app}: ${d.dice}`, porVoz, pasos, { directo: pasos, quien: d.quien, dice: d.dice, app: d.app });
     };
     /** Mientras cuenta, el micrófono oye «espera», «envíalo» o «cambia Camila por Tomás». `suelta`: ya está detenida y se tocó la franja. */
-    const oyeEspera = suelta => {
+    let reintentos = 0;
+    const oyeEspera = (suelta, leyendo) => {
       if (!pan.oido || !conDictado()) return;
-      pan.oido.estado('oye');
+      if (!leyendo) pan.oido.estado('oye');
+      // Mientras lee, el reconocedor puede cortarse con la propia voz de Nexa: se vuelve a abrir, unas pocas veces
+      const sigue = () => { if (sal.fase === 'lee' && reintentos++ < 6) { oyeEspera(false, true); return true; } return false; };
       const resuelve = t => {
         const e = suelta ? (O.orden.entiende(t, '') || (/\b(?:si|dale|envia|manda)\b/.test(llano(t)) ? { tipo: 'ya' } : null)) : sal.oye(t);
         if (!e) return false;
@@ -581,9 +584,9 @@
         return true;
       };
       oye({
-        parcial: t => { pan.oido.oye(t); resuelve(t); }, nivel: v => pan.oido.nivel(v),
-        final: t => { pan.oido.oye(''); if (!resuelve(t) && sal.fase !== 'cuenta' && sal.fase !== 'enviada') pan.oido.estado('pausa'); },
-        error: () => { if (sal.fase !== 'cuenta') pan.oido.estado('pausa'); },
+        parcial: t => { if (sal.fase !== 'lee') pan.oido.oye(t); resuelve(t); }, nivel: v => { if (sal.fase !== 'lee') pan.oido.nivel(v); },
+        final: t => { pan.oido.oye(''); if (!resuelve(t) && !sigue() && sal.fase !== 'cuenta' && sal.fase !== 'enviada') pan.oido.estado('pausa'); },
+        error: () => { if (!sigue() && sal.fase !== 'cuenta' && sal.fase !== 'lee') pan.oido.estado('pausa'); },
       });
     };
     const cambia = i => {
@@ -606,8 +609,9 @@
           esta.pon(e, mia ? mia.avance() : 0);
           if (e.fase === 'espera' || e.fase === 'muda') O.senal('espera', { sonido: false });
           if (!esta.oido) return;
-          if (e.fase === 'lee') esta.oido.estado('habla');
-          else if (e.fase === 'cuenta') { if (!oidor) oyeEspera(false); }
+          // Con «callarla hablándole encima» encendido, «espera» también se oye mientras lee (la orden descuenta su propia voz)
+          if (e.fase === 'lee') { esta.oido.estado('habla'); if (telefono().interrumpir && !oidor) oyeEspera(false, true); }
+          else if (e.fase === 'cuenta') { if (oidor) esta.oido.estado('oye'); else oyeEspera(false); }
           else esta.oido.estado('pausa');
         },
         enviar: envia,
