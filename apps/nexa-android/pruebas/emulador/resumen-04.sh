@@ -21,7 +21,7 @@ ok "sticker: «entra al chat» abre el chat y no envía nada" "tramo 'STICKER 1'
 ok "sticker: en el estado, ni botón, ni figura, ni tecla, ni enviar" "[ \$(tramo 'STICKER 2 (boton)' 'STICKER 3' | grep -c 'freno:') -ge 3 ] && ! tramo 'STICKER 2 (boton)' 'STICKER 3' | grep -q 'ENVIADO'"
 ok "sticker: cuando sí se pide, se envía" "tramo 'STICKER 3' '0.4 DESCRIBIR' | grep -q 'ENVIADO sticker'"
 ok "describir la pantalla" "grep -q 'paso: Estás en los ajustes del teléfono' $E"
-ok "«¿qué estoy viendo?», «¿qué puedo tocar aquí?» y «¿quién me escribió?»" "[ \$(tramo 'DICHA DE OTRA FORMA' 'EL PLAN DEL SERVIDOR' | grep -c 'paso: Estás en los ajustes del teléfono') -ge 1 ] && grep -q 'paso: Aquí puedes tocar: ' $E && grep -q 'paso: En esta pantalla no hay mensajes' $E"
+ok "«¿qué estoy viendo?», «¿qué puedo tocar aquí?» y «¿qué dice el aviso?»" "[ \$(tramo 'DICHA DE OTRA FORMA' 'EL PLAN DEL SERVIDOR' | grep -c 'paso: Estás en los ajustes del teléfono') -ge 1 ] && grep -q 'paso: Aquí puedes tocar: ' $E && grep -q 'paso: En esta pantalla no hay mensajes' $E"
 ok "leer la pantalla" "grep -qE 'paso: En (Settings|Ajustes) dice: ' $E"
 ok "traducir la pantalla" "grep -q 'paso: Ajustes. Red e internet' $E"
 ok "mover la burbuja y que recuerde el sitio" "grep -q 'boton: movido a' $E && grep -q 'flotante_x' $E"

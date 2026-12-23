@@ -338,7 +338,8 @@ P 'ejemplos' 4
 $ADB shell am start -a android.settings.SETTINGS; sleep 5
 P 'nexa que estoy viendo?' 9
 P 'que puedo tocar aqui' 5
-P 'quien me escribio?' 9
+# (en la 0.4 aquí iba «¿quién me escribió?»; desde la 0.5 esa frase lee los mensajes de WhatsApp y se prueba en el tramo 05)
+P 'que dice el aviso?' 9
 P 'el primero' 7
 echo "tras «el primero» en Ajustes: $($ADB shell dumpsys window | grep -m1 mCurrentFocus)"
 $ADB shell "$B --es foto 1"; sleep 6
