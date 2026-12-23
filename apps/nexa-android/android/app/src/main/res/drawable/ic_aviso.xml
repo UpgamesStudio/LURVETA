@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de las notificaciones: el logo de Lurveta en un solo color (Android lo tiñe) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="100" android:viewportHeight="100">
+    <group android:translateX="1.5" android:translateY="-3.5">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="14" android:strokeLineCap="round" android:fillColor="#00000000"
+            android:pathData="M74.37,49.97A29,29 0 1,1 52.03,27.63" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M66.5,25a10.5,10.5 0 1,0 21,0a10.5,10.5 0 1,0 -21,0z" />
+    </group>
+</vector>

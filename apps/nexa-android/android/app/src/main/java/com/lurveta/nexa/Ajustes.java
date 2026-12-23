@@ -1,0 +1,56 @@
+package com.lurveta.nexa;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+// Lo que la parte nativa necesita recordar: la sesión (para revisar avisos y para las tareas en el teléfono
+// con la app en segundo plano) y si los avisos están encendidos. Vive en el almacenamiento privado de la app,
+// igual que la sesión de la interfaz, y no entra en copias de seguridad (allowBackup=false).
+final class Ajustes {
+    static final String API = "https://api.lurveta.com";
+
+    // Siempre api.lurveta.com. Solo la versión de prueba (depurable) acepta otro servidor, y solo lo puede
+    // fijar PruebaOrden desde adb: sirve para probar en el emulador con un servidor simulado.
+    static String api(Context c) {
+        if ((c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return API;
+        String v = p(c).getString("api_prueba", "");
+        return v.isEmpty() ? API : v;
+    }
+    static void apiPrueba(Context c, String v) { p(c).edit().putString("api_prueba", v == null ? "" : v).apply(); }
+
+    private Ajustes() {}
+
+    private static SharedPreferences p(Context c) {
+        return c.getApplicationContext().getSharedPreferences("nexa", Context.MODE_PRIVATE);
+    }
+
+    static String token(Context c) { return p(c).getString("token", ""); }
+    static String usuario(Context c) { return p(c).getString("usuario", ""); }
+
+    static void sesion(Context c, String token, String usuario) {
+        p(c).edit().putString("token", token == null ? "" : token).putString("usuario", usuario == null ? "" : usuario).apply();
+    }
+
+    static boolean avisos(Context c) { return p(c).getBoolean("avisos", false); }
+    static void avisos(Context c, boolean si) { p(c).edit().putBoolean("avisos", si).apply(); }
+
+    // Segundo (Unix) del aviso más nuevo ya mostrado: lo anterior no se vuelve a avisar
+    static long ultimoAviso(Context c) { return p(c).getLong("ultimo_aviso", 0); }
+    static void ultimoAviso(Context c, long s) { p(c).edit().putLong("ultimo_aviso", s).apply(); }
+
+    // Botón flotante de Nexa sobre otras apps (encendido por defecto) y «di nexa» (apagado por defecto)
+    static boolean flotante(Context c) { return p(c).getBoolean("flotante", true); }
+    static void flotante(Context c, boolean si) { p(c).edit().putBoolean("flotante", si).apply(); }
+    static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
+    static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
+    // Decir quién llama y contestar por voz (encendido en cuanto estén los permisos de teléfono)
+    static boolean llamadas(Context c) { return p(c).getBoolean("llamadas", true); }
+    static void llamadas(Context c, boolean si) { p(c).edit().putBoolean("llamadas", si).apply(); }
+
+    static String pendiente(Context c) {
+        String v = p(c).getString("pendiente", "");
+        if (!v.isEmpty()) p(c).edit().remove("pendiente").apply();
+        return v;
+    }
+    static void pendiente(Context c, String v) { p(c).edit().putString("pendiente", v).apply(); }
+}

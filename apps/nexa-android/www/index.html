@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- La app solo carga su propio código, solo habla con api.lurveta.com y no ejecuta nada que venga en una respuesta. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://api.lurveta.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#050506">
+<meta name="color-scheme" content="dark">
+<title>Nexa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="nexa.css">
+</head>
+<body>
+<div id="app" class="app" aria-live="off"></div>
+<script src="nexa.js"></script>
+</body>
+</html>

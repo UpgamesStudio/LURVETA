@@ -1,0 +1,225 @@
+# Nexa para Android
+
+Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia sigue en el servidor
+(`/nexus/*` en api.lurveta.com). Sigue el mismo esquema que `apps/apex-gp-android` (Capacitor + Java).
+
+## Qué hace
+
+- **Entrar** con la cuenta de Lurveta (usuario o correo, contraseña y código 2FA si la cuenta lo tiene).
+- **Chat con Nexa**: el mismo `/nexus/chat` de la web, con el historial que Nexa recuerda, las tarjetas de
+  resultados y las acciones que propone. Lo que es de la web (Planes, perfil, publicaciones) se abre en el navegador.
+- **Dictado**: el micrófono de la barra escribe lo que dices y, cuando pasan 1 o 2 segundos sin palabras, lo
+  envía solo y lee la respuesta en voz alta (0.3). Si no dijiste nada, no envía nada. Ese silencio lo mide el
+  reconocimiento de voz del teléfono: la app le pide 1,5 s, pero cada teléfono puede usar su propio tiempo.
+- **Leer en voz alta**: botón «Escuchar» en cada respuesta y opción para leerlas todas.
+- **Modo conversación**: por turnos, manos libres. Escucha → Nexa responde → lo lee → vuelve a escuchar.
+  Cada turno es un mensaje normal de Nexa (misma cuota y mismo costo que escrito).
+- **Avisos de Lurveta** (0.2): la campana lista los avisos de la cuenta (los de la web) y, si se encienden, la
+  app revisa cada ~15 minutos y muestra lo nuevo como notificación de Android. Sin Firebase y sin cambios en el servidor.
+- **Manos** (en prueba): con la accesibilidad de Android encendida, lo que se escribe o se dice es una orden
+  para el teléfono. Se puede pedir dentro de la app (modo teléfono, el botón junto al micrófono), desde el
+  **botón flotante de Nexa** que queda sobre las demás apps, o **diciendo «nexa»** (0.3).
+  - **Órdenes directas** (0.3; las entiende la propia app en `Ordenes.java`, no sale nada del teléfono):
+    - Música: «pon Soda Stereo en Spotify», «pon música», «pausa», «siguiente», «anterior».
+    - WhatsApp y WhatsApp Business: «envíale a mamá por WhatsApp que ya voy». Busca el contacto, abre el chat
+      con el texto y toca Enviar. Sin texto abre el chat y pregunta qué escribir; si dos contactos coinciden
+      igual de bien pregunta a cuál, y la siguiente frase completa la orden.
+    - Llamadas: «llama a mamá», «llama al 3001234567», «llama a Laura por WhatsApp». Busca el contacto como
+      esté guardado («mamá» encuentra «Mamita»), y con el permiso de llamadas marca sola; sin él deja el número
+      en el marcador. Si varios contactos coinciden, pregunta a cuál.
+    - Búsquedas: «busca arepas en Google», «… en YouTube», «… en TikTok», «… en Spotify», «… en la Play Store»,
+      «… en Maps». Sin decir dónde, busca en la app que esté abierta si es una de esas, y si no en Google.
+      «Busca … en Lurveta» se le pregunta a Nexa, que busca en el catálogo y lo cuenta.
+    - Videos: «pon videos de gatos en TikTok», «pon el tráiler de Dune en YouTube»: abre los resultados y toca
+      el primero (a ojo: esas apps no dejan pedir «reproduce esto» desde fuera). «Pon Soda Stereo», sin decir
+      dónde, va a la app de música o video que esté abierta, o a la de música del teléfono.
+    - El propio teléfono: «¿cuánta batería tengo?», «¿qué hora es?», «¿qué día es hoy?», «¿cuánto espacio me
+      queda?», «¿tengo internet?», «¿en cuánto está el volumen?»; «bloquea el celular», «apaga el celular»,
+      «reinicia el celular», «toma una captura», «sube/baja el volumen», «volumen al 50», «silencia el celular»,
+      «sube/baja el brillo», «brillo al máximo», «prende la linterna», «activa/apaga
+      el wifi», «activa/apaga el Bluetooth», «pon una alarma a las 7», «pon un temporizador de 10 minutos».
+    - Pantalla, encadenadas con comas: «abre WhatsApp, toca Buscar, escribe hola, envía», «baja», «atrás»,
+      «inicio», «notificaciones», «recientes», «espera 3 segundos».
+  - **No hace falta el nombre exacto** (`Parecido.java`): «tik tok», «Tik», «wasap», «espotifai», «ajustes» o
+    una letra cambiada por el dictado encuentran la app; igual con contactos y con botones en pantalla.
+  - Una **pregunta** («¿qué hay nuevo en Lurveta?») va a Nexa (`/nexus/chat`) y la respuesta se muestra y se lee.
+  - Cualquier otra cosa se le encarga a Nexa, que decide los pasos en el servidor (`POST /nexus/manos`, ver
+    «El servidor»). Si el servidor aún no lo tiene publicado, la app lo dice.
+- **Decisiones del agente de Nexa** (0.3, solo la cuenta del dueño): en Opciones, lo que el agente decidió en la
+  plataforma y espera revisión, con «De acuerdo», «No estoy de acuerdo» y «Deshacer» (`/nexus/agente`).
+
+### Llamadas que entran
+
+Con «Contactos y llamadas» encendido, cuando el teléfono suena Nexa baja el timbre, dice quién llama (el nombre
+del contacto, o las últimas cifras si no está guardado) y pregunta «¿Contestas?». Con «sí», «contesta» o
+«responde» contesta e intenta poner el altavoz; con «no», «rechaza» o «cuelga» la rechaza; si no entiende pregunta
+una vez más y después la deja sonando. `LlamadasNexa.java`. Qué puede fallar en un teléfono real: que el
+reconocimiento de voz no oiga bien con el timbre de fondo, que el botón de altavoz de esa marca tenga otro nombre,
+y que con «No molestar» Android no deje bajar el timbre.
+
+### Publicar un archivo del teléfono en Lurveta
+
+«Publica en Lurveta musica.apk, ponle Musicor y saca la descripción del último PR de ana/musicor». La app busca el
+archivo por su nombre (Descargas, Documentos y el resto del almacenamiento; si hay varios parecidos pregunta
+cuál), le pide a Nexa el borrador (`POST /nexus/publicar/preparar`, PR #140 del servidor: nunca publica solo), lo
+lee en voz alta y pregunta «¿Lo publico?». Con el «sí» sube el archivo por partes al espacio de la persona
+(`/business/ws/:ws/archivos`) y lo publica con `POST /items/add`, así que pasa por el antivirus y la moderación de
+siempre. Si es un juego, antes pregunta aparte por la declaración de derechos, que solo la persona puede dar.
+Va sin portada (se le pone después desde la web). `Publicar.java`.
+
+### Usarla solo de oído
+
+El panel flotante está pensado para alguien que no ve la pantalla: dice en voz alta el resultado y también
+cuando no escuchó, no entendió o algo falló; cuando Nexa pregunta algo vuelve a escuchar sola; y una orden
+dictada se completa sin tocar nada (el WhatsApp se envía, la búsqueda se abre). Con TalkBack encendido el panel
+no usa su propia voz: el texto es una región viva y lo lee TalkBack, para que no se pisen. Los botones del
+panel y el botón flotante tienen etiqueta para TalkBack.
+
+### «Di nexa» (experimental)
+
+`EscuchaNexa` es un servicio en primer plano con el micrófono que deja al reconocimiento de voz del teléfono
+escuchando en bucle y, cuando lo que oye contiene «nexa», abre el panel o ejecuta lo que venga después
+(«nexa, pon música»). Es una decisión del dueño para su versión de prueba; hay que saber que:
+
+- El micrófono queda abierto todo el tiempo, con una notificación fija, y gasta batería.
+- Usa el reconocimiento de voz del teléfono (el de Google en la mayoría): si no trabaja sin conexión, el audio
+  pasa por sus servidores. No es un detector de palabra clave hecho para esto, así que puede tardar, no oír, o
+  activarse con palabras parecidas. Algunos teléfonos hacen sonar un pitido cada vez que vuelve a escuchar.
+- Android no deja arrancar un servicio con micrófono al reiniciar el teléfono: vuelve a escuchar cuando se abre la app.
+- Se probó un modelo sin conexión (Vosk, español pequeño): «nexa» no está en su vocabulario y con palabras
+  parecidas daba demasiados falsos positivos. Un motor de palabra clave de verdad necesita una cuenta del dueño.
+
+## Qué NO hace todavía
+
+- Los avisos no llegan al instante ni con el teléfono en ahorro de batería estricto: para eso hace falta push de
+  verdad (Firebase + registro de dispositivos en el servidor).
+- Apagar del todo depende de cómo dibuje cada marca su menú de apagado: la app lo abre y toca «Apagar» (dos
+  veces si pide confirmar); si el teléfono pide deslizar, ese gesto queda en la persona.
+- Llamadas de WhatsApp que entran: no las anuncia ni las contesta (no pasan por el teléfono de Android).
+- Colgar por voz durante una llamada: mientras hay llamada el micrófono es de la llamada, así que Nexa no oye «cuelga».
+- SMS: no los envía.
+
+## Permisos
+
+| Permiso | Para qué | Cuándo se pide |
+|---|---|---|
+| `INTERNET` | Hablar con api.lurveta.com | Al instalar (Android no pregunta) |
+| `RECORD_AUDIO` | Dictado, modo conversación, panel flotante y «di nexa» | La primera vez que tocas el micrófono |
+| `POST_NOTIFICATIONS` | Avisos de Lurveta | Al encender «Avisarme en el teléfono» en la campana |
+| `RECEIVE_BOOT_COMPLETED` | Que la revisión de avisos siga tras reiniciar | Al instalar (Android no pregunta) |
+| `ACCESS_NETWORK_STATE` | Android lo exige para programar la revisión solo cuando hay conexión | Al instalar (Android no pregunta) |
+| `READ_CONTACTS` | Encontrar el número de un contacto para escribirle por WhatsApp o llamarlo | Al encender «Contactos y llamadas» en el modo teléfono |
+| `CALL_PHONE` | Que «llama a mamá» marque sola (sin él, deja el número en el marcador) | Junto con el de contactos |
+| `READ_PHONE_STATE`, `READ_CALL_LOG`, `ANSWER_PHONE_CALLS` | Saber que el teléfono suena y qué número entra, y contestar o rechazar por voz | Junto con el de contactos |
+| `MANAGE_EXTERNAL_STORAGE` | Encontrar por su nombre el archivo que se va a publicar en Lurveta | Permiso especial: la primera vez que se pide publicar, Nexa abre su pantalla en Ajustes y lo enciende |
+| `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MICROPHONE` | El servicio de «di nexa» | Al instalar (Android no pregunta) |
+| `WRITE_SETTINGS` | Cambiar el brillo | Permiso especial: la primera vez que se pide el brillo, Nexa abre su pantalla en Ajustes y lo enciende |
+| `SET_ALARM` | Alarmas y temporizadores en la app de reloj | Al instalar (Android no pregunta) |
+| Accesibilidad (servicio `ManosNexa`) | Leer la pantalla y tocar, escribir y deslizar en otras apps | Se enciende a mano en Ajustes → Accesibilidad |
+
+Sin micrófono, sin avisos y sin accesibilidad la app funciona igual como chat.
+
+En Android 13 o más nuevo, una app instalada a mano no puede encender la accesibilidad hasta permitirle los
+«ajustes restringidos»: se intenta encender, Android lo bloquea, y entonces en la ficha de la app (⋮ arriba a la
+derecha) aparece «Permitir ajustes restringidos». La app guía esos dos pasos.
+
+## Las manos: cómo funcionan y qué límites tienen
+
+- Las arranca siempre la persona: desde la app, el botón flotante o diciendo «nexa». El servidor no puede empezar una tarea en el teléfono.
+- Leer contactos, encender el botón flotante y «di nexa» se activan en el modo teléfono (Opciones → «Que Nexa use mi teléfono»).
+- En teléfonos Xiaomi, Redmi y POCO (MIUI/HyperOS) hace falta además, en la ficha de la app: «Inicio automático»,
+  «Mostrar ventanas emergentes mientras se ejecuta en segundo plano» y batería «Sin restricciones»; si no, el
+  sistema puede cerrar el servicio o impedirle abrir otras apps desde el panel.
+- Mientras trabajan hay una burbuja en pantalla con lo que hacen y un botón **Parar**.
+- **Fase de prueba, por decisión del dueño: sin lista de apps vetadas y sin confirmación por paso.** Antes de
+  publicarla para más gente hay que poner esos límites (apps de banco y contraseñas, confirmación antes de
+  enviar o pagar, tope de pasos por tarea, registro de lo hecho).
+- Lo que Android oculta (el contenido de los campos de contraseña) tampoco se lee.
+- Cuando se le encarga una tarea a Nexa, en cada paso viajan al servidor los textos y botones de la pantalla que
+  esté delante (no imágenes). Eso incluye lo que haya a la vista de otras personas (un chat abierto, por ejemplo).
+  La Política de Privacidad tendrá que decirlo antes de publicarla.
+
+### El servidor (lo lleva la tarea dueña del código de Nexa)
+
+Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras no esté publicada, la app responde
+«todavía no puedo pensar los pasos» y no muestra las decisiones del agente.
+
+1. **`POST /nexus/manos`** — el cerebro. Sesión Bearer como `/nexus/chat`. La app llama una vez por paso:
+
+   ```
+   → { "tarea": "mándale a mamá por WhatsApp que llego tarde",
+       "paso": 0,
+       "pantalla": { "paquete": "com.whatsapp", "ancho": 1080, "alto": 2400, "android": 34,
+                     "nodos": [ { "i": 0, "c": "TextView", "t": "Chats", "k": 1, "r": [0,120,1080,260] }, … ] },
+       "historial": [ { "accion": "abrir_app", "ok": true, "texto": "Abrí WhatsApp" }, … ],   // últimos 12
+       "apps": [ { "nombre": "WhatsApp", "paquete": "com.whatsapp" }, … ] }                    // solo en el paso 0
+   ← { "accion": { "tipo": "tocar", "i": 7, "nota": "Abriendo el chat de mamá" } }
+   ```
+
+   Campos de cada nodo: `i` índice, `c` clase corta, `t` texto, `d` descripción, `k` se puede tocar, `e` se puede
+   escribir, `s` se puede deslizar, `m` marcado, `p` campo de contraseña (sin texto), `r` caja `[izq, arriba, der, abajo]`.
+   Hasta 300 nodos por pantalla, textos de 160 caracteres como mucho.
+
+   Acciones que la app sabe ejecutar: `abrir_app {app|paquete}`, `tocar {i | texto | x,y}`,
+   `escribir {texto, i?, enviar?}`, `enviar`, `deslizar {direccion: abajo|arriba|izquierda|derecha}`, `atras`,
+   `inicio`, `recientes`, `notificaciones`, `esperar {ms}`, `fin {mensaje}`, `preguntar {mensaje}`. `nota` es opcional
+   y se muestra en la burbuja. La app corta a los 40 pasos.
+
+   Desde la 0.3 la app también ejecuta, si el cerebro las pide: `musica {texto?, app?}`,
+   `whatsapp {contacto, texto?, app?}`, `buscar {texto, donde?: google|youtube|maps}`, `media {tecla: pausa|siguiente|anterior|play}`,
+   `volumen {direccion: subir|bajar}`, `bloquear`, `captura`, `ajustes_rapidos`, `apagar {modo: apagar|reiniciar|menu}`,
+   `info {que: bateria|hora|fecha|almacenamiento|volumen|red}`, `linterna {estado}`, `ajuste {cual: wifi|bluetooth, estado}`,
+   `alarma {hora, minuto}`, `temporizador {segundos}`, `llamar {contacto, app?}`, `brillo {direccion | nivel}`,
+   `volumen {nivel}`, `video {texto, app?: youtube|tiktok}`; `buscar` acepta además `donde: tiktok|spotify|play store`
+   (`estado` es `encender` o `apagar`; `nivel` va de 0 a 100).
+
+   Errores: `401` cierra la sesión en la app; `404`, `405` o `501` se leen como «todavía no existe»; cualquier otro
+   `4xx/5xx` con `{ error }` se le muestra a la persona. Decidir en el servidor: cuota o cobro por paso, y si en
+   esta fase solo responde a la cuenta del dueño.
+2. **Órdenes al agente de la plataforma**: `GET /nexus/agente` (estado y decisiones que esperan revisión),
+   `POST /nexus/agente/decisiones/:id/revisar { acuerdo }` y `POST /nexus/agente/decisiones/:id/deshacer`. Solo
+   responden a la cuenta del dueño; la app las usa en «Decisiones de Nexa en Lurveta».
+3. **Avisos al instante** (opcional): registro del dispositivo y envío por Firebase Cloud Messaging. Necesita un
+   proyecto de Firebase creado por el dueño y su `google-services.json`.
+4. **Publicar desde el teléfono**. El servidor está en la PR #140: `POST /nexus/publicar/preparar { orden, archivo: { nombre, bytes, tipo } }`
+   devuelve `{ borrador: { title, category, description, tags, guiaInstalacion }, fuente, avisos, requiereDeclaracion }` y
+   nunca publica solo. La app ya hace su parte (`Publicar.java`): `GET /business/me` (o `POST /business/me/almacenamiento`),
+   `POST /business/ws/:ws/archivos`, `…/partes` y `PUT` a cada dirección firmada (sin la sesión), `…/completar` y
+   `POST /items/add { ...borrador, archivoId, declaraDerechos? }`. Mientras la #140 no esté publicada la app lo dice.
+
+## Seguridad y privacidad
+
+- La sesión es el token que `/auth/login` da a las apps instaladas (30 días). Se guarda en el almacenamiento
+  privado de la app (`allowBackup=false`), en la interfaz y en la parte nativa (para revisar avisos con la app
+  cerrada); la contraseña no se guarda.
+- La página solo carga su propio código y solo se conecta a `https://api.lurveta.com` (CSP en `www/index.html`).
+  Las respuestas se pintan como texto: nada de lo que llega se ejecuta ni se abre como enlace.
+- La app no graba ni guarda audio. El dictado lo hace el servicio de reconocimiento de voz del teléfono
+  (normalmente el de Google), que puede procesar el audio en sus servidores según cómo esté configurado el teléfono.
+- El servidor ya acepta el origen de Capacitor (`https://localhost`, `modulos/config.js`): no hizo falta tocar el backend.
+
+## Dónde está cada cosa
+
+- `www/` — la interfaz (HTML, CSS y JS sin dependencias). Colores, tipografía y compositor de Nexa en la web.
+- `android/app/src/main/java/com/lurveta/nexa/VozNexa.java` — voz nativa (`window.NexaNativo`); `NexaVozPlugin.java` la engancha antes de que cargue la página.
+- `…/TelefonoNexa.java` — avisos y manos para la interfaz (`window.NexaTelefono`). `AvisosNexa.java` y `AvisosJob.java`: la
+  revisión periódica. `ManosNexa.java`: el servicio de accesibilidad. `Ajustes.java` y `Red.java`: sesión y peticiones nativas.
+- `android/app/src/debug/` — solo en la versión de prueba: `PruebaOrden` (receptor no exportado, para probar con adb en
+  el emulador) y permiso de http únicamente hacia `10.0.2.2` (el servidor simulado de las pruebas).
+- `…/Ordenes.java` — las órdenes directas (Java puro) y `…/Parecido.java` — nombres parecidos; se prueban sin Android con
+  `pruebas/OrdenesPrueba.java` y `pruebas/ParecidoPrueba.java`. `PanelNexa.java`: botón flotante y panel. `EscuchaNexa.java`: «di nexa».
+- `pruebas/interfaz.cjs` — prueba de la interfaz en un navegador con tamaño de celular (API, voz, avisos y manos simulados).
+- `pruebas/servidor-prueba.cjs` — servidor simulado (avisos y un cerebro de guion) para probar en el emulador.
+- `.github/workflows/apk-nexa.yml` — corre la prueba y compila el APK (artefacto «Nexa-apk»).
+
+## Compilar
+
+```
+cd apps/nexa-android
+npm install
+npm run apk        # android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Hace falta el SDK de Android (plataforma 36) y Java 21. Sin los secretos `NEXA_KEYSTORE_*` sale una versión de
+prueba firmada con una clave temporal: para actualizarla hay que desinstalar la anterior. Para repartirla a más
+personas hace falta una clave de firma propia guardada en los secretos del repositorio.

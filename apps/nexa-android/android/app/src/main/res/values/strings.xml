@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nexa</string>
+    <string name="title_activity_main">Nexa</string>
+    <string name="package_name">com.lurveta.nexa</string>
+    <string name="custom_url_scheme">com.lurveta.nexa</string>
+    <string name="manos_resumen">Deja que Nexa use otras apps por ti</string>
+    <string name="manos_descripcion">Con esto encendido, Nexa puede leer lo que hay en pantalla y tocar, escribir y deslizar en cualquier app cuando tú se lo pidas desde la app de Nexa. Mientras trabaja se ve una burbuja con el botón Parar. Si le encargas una tarea para que piense los pasos, los textos de la pantalla se envían a Lurveta para decidir cada paso. Puedes apagarlo aquí cuando quieras.</string>
+</resources>

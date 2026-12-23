@@ -1,0 +1,188 @@
+package com.lurveta.nexa;
+
+import android.Manifest;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.media.AudioManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.ContactsContract;
+import android.telecom.TelecomManager;
+import android.telephony.TelephonyManager;
+import android.util.Log;
+
+/**
+ * Contestar por voz una llamada que entra: cuando el teléfono suena, Nexa dice quién llama, pregunta si contesta
+ * y obedece la respuesta hablada («sí» / «no»), sin tocar el teléfono. Vive dentro del servicio de accesibilidad.
+ *
+ * Qué usa de Android: el aviso de estado del teléfono (READ_PHONE_STATE; el número llega con READ_CALL_LOG), los
+ * contactos para ponerle nombre (READ_CONTACTS) y TelecomManager para contestar o rechazar (ANSWER_PHONE_CALLS).
+ * Mientras pregunta baja el timbre para poder oír la respuesta, y lo deja como estaba al terminar.
+ * Solo llamadas normales: las de WhatsApp no pasan por aquí.
+ */
+final class LlamadasNexa extends BroadcastReceiver {
+    private static final String TAG = "ManosNexa";
+    private final ManosNexa s;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private boolean registrado, sonando, atendida;
+    private String numero = "";
+    private int timbreAntes = -1, intentos;
+    private final Runnable empezar = this::preguntar;
+
+    LlamadasNexa(ManosNexa servicio) { s = servicio; }
+
+    private boolean tiene(String permiso) { return s.checkSelfPermission(permiso) == PackageManager.PERMISSION_GRANTED; }
+
+    /** Se puede llamar muchas veces: se engancha en cuanto estén los permisos y la opción encendida. */
+    void revisar() {
+        boolean quiere = Ajustes.llamadas(s) && tiene(Manifest.permission.READ_PHONE_STATE);
+        if (quiere && !registrado) {
+            try {
+                IntentFilter f = new IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED);
+                if (Build.VERSION.SDK_INT >= 33) s.registerReceiver(this, f, Context.RECEIVER_EXPORTED); else s.registerReceiver(this, f);
+                registrado = true;
+                Log.i(TAG, "llamadas: atenta a las que entren");
+            } catch (Exception e) { Log.w(TAG, "llamadas: no pude engancharme", e); }
+        } else if (!quiere && registrado) apagar();
+    }
+
+    void apagar() {
+        if (registrado) { try { s.unregisterReceiver(this); } catch (Exception ignorada) { /* ya no estaba */ } }
+        registrado = false;
+        fin();
+    }
+
+    @Override
+    public void onReceive(Context c, Intent i) {
+        String estado = i.getStringExtra(TelephonyManager.EXTRA_STATE);
+        @SuppressWarnings("deprecation") String n = i.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER);
+        if (TelephonyManager.EXTRA_STATE_RINGING.equals(estado)) {
+            if (n != null && !n.isEmpty()) numero = n;
+            if (sonando) return;
+            sonando = true; atendida = false; intentos = 0;
+            // Android manda el aviso dos veces (sin número y con número): se espera un momento al segundo
+            ui.removeCallbacks(empezar);
+            ui.postDelayed(empezar, 900);
+        } else if (sonando || atendida) {
+            boolean contestada = TelephonyManager.EXTRA_STATE_OFFHOOK.equals(estado);
+            Log.i(TAG, "llamadas: " + (contestada ? "en curso" : "terminó"));
+            fin();
+            // durante la llamada el micrófono es de la llamada: «di nexa» espera a que termine
+            EscuchaNexa.pausa(contestada);
+            atendida = contestada;
+        }
+    }
+
+    private void preguntar() {
+        if (!sonando) return;
+        String quien = quien(numero);
+        Log.i(TAG, "llamadas: entra una de " + quien);
+        bajarTimbre();
+        s.preguntarEnVoz(intentos == 0 ? "Te llama " + quien + ". ¿Contestas?" : "No te entendí. ¿Contesto la llamada de " + quien + "? Di sí o no.", this::respuesta);
+    }
+
+    /** Lo que la persona dijo (o "" si no se oyó nada). */
+    void respuesta(String dicho) {
+        if (!sonando) return;
+        String l = ManosNexa.norma(dicho);
+        Log.i(TAG, "llamadas: respuesta «" + l + "»");
+        boolean si = l.matches(".*\\b(?:si|contesta|contestar|contestala|responde|responder|respondela|acepta|aceptar|atiende|dale|claro|de una|hagale|okay|ok)\\b.*");
+        boolean no = l.matches(".*\\b(?:no|rechaza|rechazar|rechazala|cuelga|colgar|cuelgala|ignora|ignorala|despues|ahora no)\\b.*");
+        if (no && !l.matches("^si\\b.*")) { rechazar(); return; }
+        if (si) { contestar(); return; }
+        if (++intentos < 2) { preguntar(); return; }
+        restaurarTimbre();
+        s.decirEnVoz("La dejo sonando.");
+    }
+
+    private void contestar() {
+        restaurarTimbre();
+        boolean ok = false;
+        try {
+            TelecomManager tm = (TelecomManager) s.getSystemService(Context.TELECOM_SERVICE);
+            if (tm != null && tiene(Manifest.permission.ANSWER_PHONE_CALLS)) { tm.acceptRingingCall(); ok = true; }
+        } catch (Exception e) { Log.w(TAG, "llamadas: no pude contestar", e); }
+        if (!ok) ok = s.tocarEnPantalla("contestar", "responder", "answer", "aceptar");      // plan B: el botón de la pantalla de llamada
+        Log.i(TAG, "llamadas: contestar=" + ok);
+        if (!ok) { s.decirEnVoz("No pude contestar por ti. Contesta en la pantalla."); return; }
+        atendida = true;
+        s.cerrarPanelDeVoz();
+        // Con las manos ocupadas hace falta el altavoz. Android solo deja cambiarlo a la app de teléfono, así que se
+        // trae su pantalla de llamada al frente y se toca su botón de altavoz.
+        ui.postDelayed(() -> {
+            try {
+                TelecomManager tm = (TelecomManager) s.getSystemService(Context.TELECOM_SERVICE);
+                if (tm != null) tm.showInCallScreen(false);
+            } catch (Exception ignorada) { /* se intenta con lo que haya en pantalla */ }
+        }, 900);
+        ui.postDelayed(() -> altavoz(1), 2200);
+    }
+
+    // La pantalla de llamada tarda en aparecer: se busca el botón varias veces, y no se toca si ya está encendido
+    private void altavoz(int intento) {
+        if (!atendida) return;
+        int r = s.tocarEnPantalla(true, "altavoz", "speaker", "altoparlante", "manos libres");
+        Log.i(TAG, "llamadas: altavoz=" + (r > 0) + (r == 2 ? " (ya estaba)" : "") + " intento " + intento + (r == 0 && intento == 5 ? " a la vista: " + s.etiquetasEnPantalla() : ""));
+        if (r == 0 && intento < 5) ui.postDelayed(() -> altavoz(intento + 1), 1300);
+    }
+
+    private void rechazar() {
+        restaurarTimbre();
+        boolean ok = false;
+        try {
+            TelecomManager tm = (TelecomManager) s.getSystemService(Context.TELECOM_SERVICE);
+            if (Build.VERSION.SDK_INT >= 28 && tm != null && tiene(Manifest.permission.ANSWER_PHONE_CALLS)) ok = tm.endCall();
+        } catch (Exception e) { Log.w(TAG, "llamadas: no pude rechazar", e); }
+        if (!ok) ok = s.tocarEnPantalla("rechazar", "decline", "colgar", "reject");
+        Log.i(TAG, "llamadas: rechazar=" + ok);
+        s.decirEnVoz(ok ? "Listo, no contesté." : "No pude rechazarla por ti.");
+    }
+
+    private void fin() {
+        ui.removeCallbacks(empezar);
+        boolean estaba = sonando;
+        sonando = false; numero = "";
+        restaurarTimbre();
+        if (estaba) s.cerrarPanelDeVoz();
+    }
+
+    // El timbre tapa la voz y confunde al reconocimiento: se baja mientras Nexa pregunta
+    private void bajarTimbre() {
+        try {
+            AudioManager am = (AudioManager) s.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null || timbreAntes >= 0) return;
+            int ahora = am.getStreamVolume(AudioManager.STREAM_RING);
+            if (ahora <= 1) return;
+            timbreAntes = ahora;
+            am.setStreamVolume(AudioManager.STREAM_RING, 1, 0);
+        } catch (Exception ignorada) { /* con «No molestar» Android no deja: se pregunta con el timbre como esté */ }
+    }
+
+    private void restaurarTimbre() {
+        if (timbreAntes < 0) return;
+        try {
+            AudioManager am = (AudioManager) s.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) am.setStreamVolume(AudioManager.STREAM_RING, timbreAntes, 0);
+        } catch (Exception ignorada) { /* queda como esté */ }
+        timbreAntes = -1;
+    }
+
+    /** El nombre del contacto, o el número dicho por cifras, o «un número privado». */
+    private String quien(String num) {
+        if (num == null || num.trim().isEmpty()) return "un número privado o desconocido";
+        if (tiene(Manifest.permission.READ_CONTACTS)) {
+            try (Cursor c = s.getContentResolver().query(Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(num)), new String[] { ContactsContract.PhoneLookup.DISPLAY_NAME }, null, null, null)) {
+                if (c != null && c.moveToFirst() && c.getString(0) != null && !c.getString(0).trim().isEmpty()) return c.getString(0).trim();
+            } catch (Exception ignorada) { /* sin contactos */ }
+        }
+        String cifras = num.replaceAll("\\D", "");
+        if (cifras.length() > 10) cifras = cifras.substring(cifras.length() - 10);
+        return "un número que no tienes guardado, terminado en " + cifras.substring(Math.max(0, cifras.length() - 4)).replaceAll("(\\d)", "$1 ").trim();
+    }
+}

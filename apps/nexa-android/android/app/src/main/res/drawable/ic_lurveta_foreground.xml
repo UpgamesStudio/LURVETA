@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo de Lurveta («Órbita»): un círculo abierto del que sale un punto. Centrado en la zona segura del ícono. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="20.5" android:translateY="17.1" android:scaleX="0.69" android:scaleY="0.69">
+        <path
+            android:strokeColor="#F4F1EC"
+            android:strokeWidth="14"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000"
+            android:pathData="M74.37,49.97A29,29 0 1,1 52.03,27.63" />
+        <path
+            android:fillColor="#F2A65A"
+            android:pathData="M66.5,25a10.5,10.5 0 1,0 21,0a10.5,10.5 0 1,0 -21,0z" />
+    </group>
+</vector>

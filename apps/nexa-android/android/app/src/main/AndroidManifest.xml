@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- allowBackup=false: la sesión guardada en la app no sale del teléfono en copias de seguridad -->
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:appCategory="productivity"
+        android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+        <!-- Revisión periódica de avisos de Lurveta (AvisosNexa). Solo el sistema puede arrancarla. -->
+        <service
+            android:name=".AvisosJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
+
+        <!-- «Di nexa»: micrófono siempre encendido, solo si el dueño lo enciende en la app (experimental) -->
+        <service
+            android:name=".EscuchaNexa"
+            android:foregroundServiceType="microphone"
+            android:exported="false" />
+
+        <!-- Las manos de Nexa. Apagado hasta que el dueño del teléfono lo enciende en Ajustes → Accesibilidad;
+             solo el sistema puede enlazarlo. -->
+        <service
+            android:name=".ManosNexa"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/manos_nexa" />
+        </service>
+    </application>
+
+    <!-- Android 11+: para ver el motor de voz y el reconocimiento de voz del teléfono, abrir lurveta.com en el
+         navegador y, para las manos, ver qué apps se pueden abrir desde el cajón de apps -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <!-- Permisos.
+         INTERNET: hablar con api.lurveta.com.
+         RECORD_AUDIO: dictado y modo conversación. Android lo pregunta la primera vez que tocas el micrófono.
+         POST_NOTIFICATIONS: avisos de Lurveta. Android lo pregunta al encenderlos en Opciones.
+         RECEIVE_BOOT_COMPLETED: que la revisión de avisos siga después de reiniciar el teléfono.
+         ACCESS_NETWORK_STATE: Android lo exige para programar esa revisión «solo cuando haya conexión».
+         La accesibilidad (las manos) no es un permiso de esta lista: se enciende a mano en Ajustes. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- READ_CONTACTS: encontrar el número de «mamá» para escribirle por WhatsApp. Android lo pregunta en la app.
+         FOREGROUND_SERVICE*: mantener el micrófono abierto para «di nexa» mientras esté encendido. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- «Publica musica.apk en Lurveta»: encontrar un archivo del teléfono por su nombre. Permiso especial: se enciende en su pantalla de Ajustes -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- «Sube el brillo»: Android lo pide como permiso especial, que se enciende en su propia pantalla de ajustes -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- «Llama a mamá»: marcar sola. Sin este permiso deja el número en el marcador -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Decir quién llama y contestar o rechazar por voz: estado del teléfono, número que entra y contestar -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- Alarmas y temporizadores en la app de reloj del teléfono («pon una alarma a las 7») -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+</manifest>

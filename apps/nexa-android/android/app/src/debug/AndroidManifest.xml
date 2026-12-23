@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/red_prueba">
+        <!-- Gancho de pruebas: no exportado, así que solo adb con root (el emulador) puede llamarlo -->
+        <receiver android:name=".PruebaOrden" android:exported="false" />
+    </application>
+</manifest>
