@@ -173,6 +173,33 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("sos_duracion")) { EmergenciaNexa.pruebaDuracion = Integer.parseInt(i.getStringExtra("sos_duracion")); return; }
             if (i.hasExtra("billete_olvida")) { Ajustes.billeteAvisado(app, false); return; }
             // 0.6, punto 25: cerrar la sesión como lo hace el botón «Salir» de la app
+            // El lector de letras de verdad sobre una foto de archivo (en la carpeta de la app): qué lee y dónde, bloque por
+            // bloque y renglón por renglón, con su caja. Para guardar como prueba lo que lee en un billete real (con la serie tapada)
+            if (i.hasExtra("lector_archivo")) {
+                final String nombre = i.getStringExtra("lector_archivo");
+                new Thread(() -> {
+                    com.google.mlkit.vision.text.TextRecognizer lec = null;
+                    try {
+                        android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(new java.io.File(app.getFilesDir(), nombre).getPath());
+                        if (b == null) { Log.i("ManosNexa", "prueba: LECTOR " + nombre + " no se pudo abrir"); return; }
+                        lec = com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS);
+                        com.google.mlkit.vision.text.Text t = com.google.android.gms.tasks.Tasks.await(lec.process(com.google.mlkit.vision.common.InputImage.fromBitmap(b, 0)), 30, java.util.concurrent.TimeUnit.SECONDS);
+                        Log.i("ManosNexa", "prueba: LECTOR " + nombre + " " + b.getWidth() + "x" + b.getHeight() + " valor=" + Billetes.valor(t.getText()));
+                        int k = 0;
+                        for (com.google.mlkit.vision.text.Text.TextBlock bl : t.getTextBlocks()) {
+                            k++;
+                            for (com.google.mlkit.vision.text.Text.Line l : bl.getLines()) {
+                                android.graphics.Rect r = l.getBoundingBox();
+                                Log.i("ManosNexa", "prueba: LECTOR " + nombre + " bloque " + k + " " + (r == null ? "sin caja" : r.left + "," + r.top + "," + r.width() + "x" + r.height()) + " «" + l.getText().replace('\n', ' ') + "»");
+                            }
+                        }
+                        Log.i("ManosNexa", "prueba: LECTOR " + nombre + " fin");
+                    } catch (Throwable e) {
+                        Log.i("ManosNexa", "prueba: LECTOR " + nombre + " falló (" + e.getClass().getSimpleName() + ")");
+                    } finally { try { if (lec != null) lec.close(); } catch (Throwable ignorada) { /* ya cerrado */ } }
+                }, "lector-prueba").start();
+                return;
+            }
             if (i.hasExtra("salir")) { TelefonoNexa.salir(app); Log.i("ManosNexa", "prueba: sesión cerrada desde la app"); return; }
             if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
             if (i.hasExtra("camara_prueba")) { String v = i.getStringExtra("camara_prueba"); ManosNexa.pruebaCamara = "no".equals(v) || v == null || v.isEmpty() ? null : v; Log.i("ManosNexa", "prueba: cámara de mentira=" + ManosNexa.pruebaCamara); return; }

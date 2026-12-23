@@ -1,5 +1,6 @@
 # Tramo 07: el PIN dictado, diez veces seguidas. Comprueba que en todo lo que escribe el proceso de Nexa (también las
 # líneas de Android, no solo las de Nexa) nunca aparecen las cifras del PIN de prueba ni sus palabras.
+PERMISOS="CAMERA"
 preparar
 gancho "--es oido_prueba 1"
 gancho "--es pin_prueba 1" 1
@@ -29,3 +30,51 @@ echo "veces que salieron las cifras o las palabras del PIN: $(grep -cE '(^|[^0-9
 grep -E '(^|[^0-9])1234([^0-9]|$)|uno dos tres|1 2 3 4' "$CRUDO7" | sed -E 's/1234/####/g; s/uno dos tres( cuatro)?/(palabras del PIN)/g; s/1 2 3 4/# # # #/g' | cut -c1-200 | head -n 10 | sed 's/^/  en: /' || true
 $ADB shell locksettings clear --old 1234 || true
 gancho "--es pin_prueba 0" 1
+
+echo "=== 0.6 BILLETE REAL DE 2 MIL: lo que lee el lector de verdad (punto 44) ==="
+# Fotos reales con la serie y la mano tapadas (billetes-reales/LEEME.md). Además: giradas, a media luz, sin el «2» grande,
+# y el reverso sin el «2» ni el «DOS»: ahí no debe salir ningún valor, y nunca «mil pesos».
+BR="$RUNNER_TEMP/billete-real"; mkdir -p "$BR"
+cp apps/nexa-android/pruebas/emulador/billetes-reales/2000-frente.jpg "$BR/f.jpg"
+cp apps/nexa-android/pruebas/emulador/billetes-reales/2000-reverso.jpg "$BR/r.jpg"
+if command -v convert > /dev/null; then
+  convert "$BR/f.jpg" -rotate 90 "$BR/f-girado.jpg"
+  convert "$BR/r.jpg" -rotate 180 "$BR/r-girado.jpg"
+  convert "$BR/f.jpg" -modulate 45 "$BR/f-oscuro.jpg"
+  convert "$BR/r.jpg" -modulate 45 "$BR/r-oscuro.jpg"
+  convert "$BR/f.jpg" -fill '#808080' -draw "rectangle 150,40 305,230" "$BR/f-sin2.jpg"
+  convert "$BR/r.jpg" -fill '#808080' -draw "rectangle 55,110 195,325" "$BR/r-sin2.jpg"
+  convert "$BR/r-sin2.jpg" -fill '#808080' -draw "rectangle 1220,650 1450,780" "$BR/r-sin2-sindos.jpg"
+else echo "NO HAY convert PARA LAS VARIANTES"; fi
+for f in "$BR"/*.jpg; do
+  n=$(basename "$f")
+  $ADB push "$f" "/data/local/tmp/$n" > /dev/null 2>&1 || true
+  $ADB shell "chmod 644 /data/local/tmp/$n; run-as com.lurveta.nexa cp /data/local/tmp/$n files/$n" > /dev/null 2>&1 || true
+done
+echo "fotos del billete en el teléfono: $($ADB shell "run-as com.lurveta.nexa ls files" | grep jpg | tr '\r\n' '  ')"
+$ADB logcat -c || true
+for n in f r f-girado r-girado f-oscuro r-oscuro f-sin2 r-sin2 r-sin2-sindos; do
+  gancho "--es lector_archivo $n.jpg" 1
+  espera_n "LECTOR $n.jpg fin\|LECTOR $n.jpg falló\|LECTOR $n.jpg no se pudo" 1 40
+done
+$ADB logcat -d -s ManosNexa | grep 'prueba: LECTOR' | sed 's/.*prueba: //' || true
+echo "--- LECTOR BILLETE REAL ---"
+# Y por el camino de verdad: «¿de cuánto es este billete?» con dos fotos del frente
+gancho "--es oido_prueba 1"
+gancho "--es camara_fotos f.jpg,f.jpg" 1
+$ADB logcat -c || true
+decir 'nexa de cuanto es este billete' 1
+espera_n 'billete: intento 1' 1 45
+sleep 6
+gancho "--es oido 'gracias'" 3
+$ADB logcat -d -s ManosNexa | grep -E 'paso:|fin ok|billete:|lector:|panel: dice' | tail -n 20 || true
+echo "--- BILLETE REAL POR LA CAMARA ---"
+# Y el reverso sin el «2» ni el «DOS»: no dice ningún valor
+gancho "--es camara_fotos r-sin2-sindos.jpg,r-sin2-sindos.jpg" 1
+$ADB logcat -c || true
+decir 'nexa de cuanto es este billete' 1
+espera_n 'billete: intento' 1 45
+sleep 25
+gancho "--es oido 'no'" 4
+$ADB logcat -d -s ManosNexa | grep -E 'paso:|fin ok|billete:|lector:|panel: dice' | tail -n 20 || true
+echo "--- BILLETE SIN NUMERO POR LA CAMARA ---"
