@@ -25,7 +25,7 @@ const conv = yo => ({ success: true, conversaciones: [{ contacto: yo === 'jhonat
                 let b = { success: true };
                 if (p === '/chat/conversaciones') b = conv(yo);
                 else if (p.startsWith('/chat/mensajes/')) b = { success: true, mensajes: u.searchParams.get('desde') ? [] : (yo === 'mama' ? MSGS.slice(0, 4) : MSGS), hayMas: false, cursor: Date.now(), escribiendo: false };
-                else if (p.startsWith('/chat/contacto/')) b = { success: true, usuario: p.split('/').pop(), avatar: '', verificadoNivel: 0, online: true, yoSigo: true, meSigue: true, yoBloqueo: false, meBloqueo: false, puedeChatear: true, existe: true };
+                else if (p.startsWith('/chat/contacto/')) b = { success: true, contacto: { usuario: p.split('/').pop(), avatar: '', verificadoNivel: 0, online: true, yoSigo: true, meSigue: true, yoBloqueo: false, meBloqueo: false, puedeChatear: true, existe: true } };
                 else if (p.startsWith('/grupos')) b = { success: true, grupos: [] };
                 return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
             }
@@ -34,6 +34,7 @@ const conv = yo => ({ success: true, conversaciones: [{ contacto: yo === 'jhonat
         const p = await ctx.newPage();
         await p.goto('http://127.0.0.1:8765/public/chats.html', { waitUntil: 'domcontentloaded' });
         await p.waitForTimeout(1500);
+        await p.evaluate(m => { document.documentElement.dataset.modo = m; const l = document.getElementById('lvc'); if (l) l.dataset.modo = m; }, modo);
         if (vista === 'chat') { await p.evaluate(o => openChat(o), yo === 'jhonatan' ? 'mama' : 'jhonatan'); await p.waitForTimeout(1500); }
         await p.screenshot({ path: `capturas/contesto-${yo}-${vista}-${modo}.png`, animations: 'disabled' });
         await ctx.close();
