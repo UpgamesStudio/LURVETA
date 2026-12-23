@@ -1,0 +1,26 @@
+name: Capturas contesto por ti (temporal)
+on:
+  push:
+    branches: [claude/capturas-contesto]
+permissions:
+  contents: write
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 > /tmp/srv.log 2>&1 &
+          sleep 1
+          node scripts/captura-contesto.js
+      - run: |
+          cd capturas
+          git init -q && git checkout -q -b capturas-contesto
+          git config user.name "capturas" && git config user.email "capturas@users.noreply.github.com"
+          git add -A && git commit -q -m "capturas contesto por ti"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas-contesto
