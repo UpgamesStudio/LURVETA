@@ -1,0 +1,3 @@
+# Huella SHA-256 del certificado con el que deben salir las APK de prueba de Nexa (es pública: va dentro de cada APK).
+# Mientras esté vacía, la prueba solo exige que exista la firma fija (secreto NEXA_FIRMA). Una vez escrita aquí,
+# cualquier APK con otra firma falla la prueba: así no sale una versión que obligue a desinstalar la anterior.

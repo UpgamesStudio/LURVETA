@@ -1,0 +1,57 @@
+# Arranca el Android de prueba (emulador de GitHub) y deja listas las ayudas que usan los tramos.
+# No se ejecuta solo: lo carga emulador.sh, que ya definió S (carpeta de salida), SDK, IMG y ADB.
+ls -la /dev/kvm || true
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "emulator" "platform-tools" "$IMG" > /dev/null 2>&1 || true
+"$SDK/emulator/emulator" -accel-check || true
+echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6
+"$SDK/emulator/emulator" -list-avds
+ls "$ANDROID_AVD_HOME" "$HOME/.config/.android/avd" 2>/dev/null || true
+nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back none -accel on > "$RUNNER_TEMP/emulador.log" 2>&1 &
+sleep 45
+echo "--- registro del emulador (45 s) ---"; tail -n 40 "$RUNNER_TEMP/emulador.log"
+# Vigia: el emulador a veces se cae solo (fallo de segmento al pintar paginas web). Si pasa, se deja escrito y se
+# sueltan las esperas de adb, para que la pasada termine en minutos y no agote el tiempo del paso
+rm -f "$RUNNER_TEMP/apagando"
+( while sleep 10; do
+    pgrep -f -- "-avd nexa" > /dev/null && continue
+    [ -f "$RUNNER_TEMP/apagando" ] && exit 0
+    [ -f "$RUNNER_TEMP/vigia.txt" ] || { echo "EL ANDROID DE PRUEBA SE CAYO: $(date -u +%H:%M:%S)"; tail -n 6 "$RUNNER_TEMP/emulador.log"; } > "$RUNNER_TEMP/vigia.txt" 2>&1
+    pkill -f "platform-tools/adb" || true
+  done ) > /dev/null 2>&1 &
+# Las paginas web no se prueban aqui, solo que Nexa las pida: el navegador y el buscador se cierran enseguida
+cerrarWeb() { $ADB shell "am force-stop com.android.chrome; am force-stop com.google.android.googlequicksearchbox; am force-stop org.chromium.webview_shell" > /dev/null 2>&1 || true; }
+$ADB devices
+timeout 120 $ADB wait-for-device || { echo "EL EMULADOR NO APARECIÓ"; tail -n 60 "$RUNNER_TEMP/emulador.log"; exit 0; }
+timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 5; done' "$ADB" || { echo "NO TERMINÓ DE ARRANCAR"; tail -n 60 "$RUNNER_TEMP/emulador.log"; exit 0; }
+echo "ARRANCÓ"
+$ADB shell input keyevent 82 || true
+
+# --- Ayudas para los tramos nuevos (el tramo 04 trae sus propios pasos, tal como pasaron en la 0.4) ---
+B="am broadcast -n com.lurveta.nexa/.PruebaOrden"
+# Deja la app instalada, con la accesibilidad encendida, los permisos dados y apuntando al servidor simulado
+preparar() {
+  $ADB install -r "$S/Nexa-prueba.apk"
+  $ADB logcat -c || true
+  node apps/nexa-android/pruebas/servidor-prueba.cjs > "$S/servidor-prueba${SUFIJO}.txt" 2>&1 &
+  $ADB root || true
+  sleep 6
+  timeout 60 $ADB wait-for-device || true
+  encender_manos
+  for p in POST_NOTIFICATIONS READ_CONTACTS RECORD_AUDIO CALL_PHONE READ_PHONE_STATE ANSWER_PHONE_CALLS READ_CALL_LOG $PERMISOS; do $ADB shell pm grant com.lurveta.nexa android.permission.$p > /dev/null 2>&1 || true; done
+  $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba"
+  sleep 4
+}
+encender_manos() {
+  $ADB shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa
+  $ADB shell settings put secure accessibility_enabled 1
+  sleep 8
+  $ADB shell dumpsys accessibility | grep -iE "Bound services|lurveta" | head -n 4 || true
+}
+# pedir 'orden' [segundos]: como si se escribiera.   decir 'nexa …' [segundos]: como si se oyera.
+pedir() { timeout 20 $ADB shell "$B --es pedir '$1'" > /dev/null 2>&1 || true; sleep "${2:-4}"; }
+decir() { timeout 20 $ADB shell "$B --es voz '$1'" > /dev/null 2>&1 || true; sleep "${2:-4}"; }
+gancho() { timeout 20 $ADB shell "$B $1" > /dev/null 2>&1 || true; sleep "${2:-2}"; }
+# marca 'TITULO': vuelca lo que dijo e hizo Nexa desde la marca anterior, bajo un título que el resumen busca
+marca() { echo "--- $1 ---"; timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}" | tail -n "${3:-30}" || true; $ADB logcat -c || true; }
+foto() { timeout 15 $ADB exec-out screencap -p > "$S/$1.png" || true; }

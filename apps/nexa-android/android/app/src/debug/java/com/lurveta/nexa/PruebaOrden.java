@@ -12,7 +12,7 @@ import android.util.Log;
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es api http://10.0.2.2:8787 --es token x --es usuario prueba --es avisos 1
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es tarea 'abre los ajustes'
 //   … --es foto 1 (toma la captura)   … --es olvida 1 (vuelve a probar /nexus/plan y /nexus/pantalla)   … --es estado x
-//   … --es falso 1   (abre la app de mensajería de mentira)
+//   … --es falso 1   (abre la app de mensajería de mentira)   … --es datos 1 (qué hay guardado, sin valores)
 //   … --es pedir 'busca arepas en google'   (como si se escribiera)   … --es voz 'nexa bloquea el celular'   (como si se oyera)   … --es panel 1
 public class PruebaOrden extends BroadcastReceiver {
     @Override
@@ -35,6 +35,11 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("escucha")) { if ("1".equals(i.getStringExtra("escucha"))) EscuchaNexa.encender(app); else EscuchaNexa.apagar(app); }
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
             if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
+            // Lo guardado en el teléfono, sin mostrar valores: sirve para comprobar que una actualización no borra nada
+            if (i.hasExtra("datos")) {
+                Log.i("ManosNexa", "prueba: datos sesion=" + (Ajustes.token(app).isEmpty() ? "no" : "sí") + " usuario=" + Ajustes.usuario(app) + " manos=" + (ManosNexa.viva != null ? "encendidas" : "apagadas"));
+                return;
+            }
             // Cómo está la pantalla, visto desde la app: encendida o no, bloqueada o no
             if (i.hasExtra("estado")) {
                 android.os.PowerManager pm = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);

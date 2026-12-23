@@ -3,6 +3,8 @@
 # - Sube el APK como artefacto del workflow. No publica nada en Releases.
 # - Si existen los secretos NEXA_KEYSTORE_BASE64, NEXA_KEYSTORE_PASSWORD, NEXA_KEY_ALIAS y NEXA_KEY_PASSWORD,
 #   compila la versión de publicación firmada; si no, una de prueba (instalable a mano igualmente).
+# - Si existe el secreto NEXA_FIRMA (una frase), la versión de prueba sale siempre con la misma firma
+#   (apps/nexa-android/herramientas/firma.py), y cada APK se instala encima de la anterior.
 name: APK Nexa
 
 on:
@@ -45,6 +47,8 @@ jobs:
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanPrueba
           # El plan del servidor (su código real, sin red ni modelo) contra el validador de la app
           if [ -f modulos/nexus/plan.js ]; then node apps/nexa-android/pruebas/contrato-servidor.cjs modulos/nexus/plan.js "$(java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ContratoPrueba acciones)" | java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ContratoPrueba; else echo "Esta rama aún no trae modulos/nexus/plan.js: cruce con el servidor omitido"; fi
+          # La firma fija: la misma frase tiene que dar siempre la misma firma
+          python3 apps/nexa-android/herramientas/firma.py --autoprueba
           # Frases dichas como habla la gente: las del primer archivo tienen que salir todas; las del segundo, no bajar de su marca
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 101 apps/nexa-android/pruebas/habla-nuevas.txt 36 apps/nexa-android/pruebas/habla-tercera.txt 27
       - name: Prueba de la interfaz
@@ -89,6 +93,12 @@ jobs:
           npm install --no-audit --no-fund
           npm run sync
 
+      - name: Firma fija de la versión de prueba (frase NEXA_FIRMA)
+        env:
+          NEXA_FIRMA: ${{ secrets.NEXA_FIRMA }}
+        run: |
+          if [ -n "$NEXA_FIRMA" ]; then python3 herramientas/firma.py "$RUNNER_TEMP/firma"; else echo "Sin NEXA_FIRMA: la firma de prueba cambia en cada compilación"; fi
+
       - name: Compilar APK
         env:
           KS: ${{ secrets.NEXA_KEYSTORE_BASE64 }}
@@ -106,6 +116,10 @@ jobs:
             compilar assembleRelease
             cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Nexa.apk"
           else
+            if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
+              export NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa
+              NEXA_KEYSTORE_PASSWORD="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"; export NEXA_KEYSTORE_PASSWORD NEXA_KEY_PASSWORD="$NEXA_KEYSTORE_PASSWORD"
+            fi
             compilar assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Nexa.apk"
           fi

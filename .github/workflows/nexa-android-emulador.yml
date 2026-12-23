@@ -1,0 +1,215 @@
+# Prueba fija de Nexa para Android: compila el APK y lo prueba en un Android de verdad (el emulador de GitHub).
+# - Corre en cada PR que toque apps/nexa-android. Va por tramos y cada tramo arranca un Android nuevo:
+#   el 04 son las comprobaciones con las que salió la 0.4 y no se tocan; lo nuevo va en tramos nuevos.
+# - Si existe el secreto NEXA_FIRMA (una frase), el APK sale siempre con la misma firma y se instala encima del
+#   anterior. La llave se calcula dentro de la máquina que compila (herramientas/firma.py) y no se guarda en ningún lado.
+# - Deja el APK, las capturas y el resumen como artefactos y en la rama capturas-nexa-android (solo resultados de
+#   prueba, nunca se fusiona). Si una sola comprobación sale mal, el flujo falla.
+name: Nexa Android · prueba en Android
+
+on:
+  pull_request:
+    paths:
+      - 'apps/nexa-android/**'
+      - '.github/workflows/nexa-android-emulador.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexa-android-emulador-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: APK y pruebas sin Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Carpeta de salida
+        run: mkdir -p "$RUNNER_TEMP/salida"
+      - name: Playwright
+        working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Interfaz (API y voz simuladas)
+        run: |
+          set -o pipefail
+          CAPTURAS="$RUNNER_TEMP/salida" node apps/nexa-android/pruebas/interfaz.cjs 2>&1 | tee "$RUNNER_TEMP/salida/interfaz.txt" || echo "INTERFAZ: FALLÓ" >> "$RUNNER_TEMP/salida/interfaz.txt"
+      - name: Órdenes directas (sin Android)
+        run: |
+          set -o pipefail
+          J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
+          O="$RUNNER_TEMP/salida/ordenes.txt"
+          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java apps/nexa-android/pruebas/*.java
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba 2>&1 | tee "$O" || echo "ORDENES: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba 2>&1 | tee -a "$O" || echo "PARECIDO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba 2>&1 | tee -a "$O" || echo "CUIDADO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CapacidadesPrueba 2>&1 | tee -a "$O" || echo "CAPACIDADES: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanPrueba 2>&1 | tee -a "$O" || echo "PLAN: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 101 apps/nexa-android/pruebas/habla-nuevas.txt 36 apps/nexa-android/pruebas/habla-tercera.txt 27 2>&1 | tee -a "$O" || echo "HABLA: FALLÓ" >> "$O"
+          python3 apps/nexa-android/herramientas/firma.py --autoprueba 2>&1 | tee -a "$O" || echo "FIRMA: FALLÓ" >> "$O"
+      - name: SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      # La misma frase da siempre la misma llave. Sin el secreto, la firma es la de prueba de esta máquina y cambia cada vez.
+      - name: Firma fija (frase NEXA_FIRMA)
+        env:
+          NEXA_FIRMA: ${{ secrets.NEXA_FIRMA }}
+        run: |
+          if [ -n "$NEXA_FIRMA" ]; then
+            python3 apps/nexa-android/herramientas/firma.py "$RUNNER_TEMP/firma" && echo "fija=si" > "$RUNNER_TEMP/salida/firma.txt"
+          else
+            echo "Sin NEXA_FIRMA: la firma de prueba cambia en cada compilación"; echo "fija=no" > "$RUNNER_TEMP/salida/firma.txt"
+          fi
+      - name: APK
+        working-directory: apps/nexa-android
+        run: |
+          set -o pipefail
+          # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
+            export NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa
+            NEXA_KEYSTORE_PASSWORD="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"; export NEXA_KEYSTORE_PASSWORD NEXA_KEY_PASSWORD="$NEXA_KEYSTORE_PASSWORD"
+          fi
+          {
+            npm install --no-audit --no-fund
+            npm run sync
+            cd android && chmod +x gradlew
+            for i in 1 2 3 4 5; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon && break; echo "Intento $i fallido"; sleep 60; done
+          } 2>&1 | tee "$RUNNER_TEMP/compilacion-completa.txt" | tail -n 400 > "$RUNNER_TEMP/salida/compilacion.txt" || true
+          S="$RUNNER_TEMP/salida"
+          if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk "$S/Nexa-prueba.apk"
+            ls -la "$S/Nexa-prueba.apk" | tee -a "$S/compilacion.txt"
+            "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/Nexa-prueba.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk|application-label:" > "$S/apk-permisos.txt" || true
+            sha256sum "$S/Nexa-prueba.apk" | tee -a "$S/apk-permisos.txt"
+            # La huella del certificado es pública (va dentro del APK): sirve para comprobar que la firma no cambió
+            H="$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$S/Nexa-prueba.apk" | grep -m1 'certificate SHA-256 digest' | sed 's/.*: //')"
+            echo "huella=$H" | tee -a "$S/firma.txt"
+          else
+            echo "APK: NO SE GENERÓ" >> "$S/compilacion.txt"; tail -n 60 "$RUNNER_TEMP/compilacion-completa.txt"
+          fi
+      # La versión anterior (la de main), con la misma firma, para probar que la nueva se instala encima sin perder nada
+      - name: APK de la versión anterior (main)
+        run: |
+          S="$RUNNER_TEMP/salida"
+          {
+            git fetch --depth=1 origin main
+            git worktree add "$RUNNER_TEMP/anterior" FETCH_HEAD
+            cd "$RUNNER_TEMP/anterior/apps/nexa-android"
+            npm install --no-audit --no-fund
+            npm run sync
+            cd android && chmod +x gradlew
+            # La firma fija se le pasa a esa versión por las propiedades de Gradle de esta máquina (no por la línea de
+            # órdenes), y sirve aunque esa versión todavía no la conozca. El archivo se borra al terminar.
+            PROPS="$HOME/.gradle/gradle.properties"; mkdir -p "$HOME/.gradle"
+            if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
+              C="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"
+              ( umask 077; printf '%s\n' "android.injected.signing.store.file=$RUNNER_TEMP/firma/nexa-firma.p12" "android.injected.signing.store.password=$C" "android.injected.signing.key.alias=nexa" "android.injected.signing.key.password=$C" > "$PROPS" )
+            fi
+            for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon && break; echo "Intento $i fallido"; sleep 60; done
+            rm -f "$PROPS"
+            cp app/build/outputs/apk/debug/app-debug.apk "$S/Nexa-anterior.apk"
+            "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/Nexa-anterior.apk" | grep -E "^package"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$S/Nexa-anterior.apk" | grep -m1 'certificate SHA-256 digest' | sed 's/.*: /huella de la anterior=/'
+          } 2>&1 | tail -n 40 | tee "$S/compilacion-anterior.txt" || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nexa-salida
+          path: ${{ runner.temp }}/salida
+          retention-days: 7
+
+  emulador:
+    name: Android de prueba · tramo ${{ matrix.tramo }}
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        tramo: ['04', '05']
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: nexa-salida
+          path: ${{ runner.temp }}/salida
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador · tramo ${{ matrix.tramo }}
+        timeout-minutes: 45
+        run: bash apps/nexa-android/pruebas/emulador/emulador.sh "${{ matrix.tramo }}"
+      # Lo que tiene que salir bien antes de cada APK, con ✓ o ✗. Cada fallo que se reporte se suma aquí.
+      - name: Resumen del tramo
+        if: always()
+        run: |
+          bash apps/nexa-android/pruebas/emulador/resumen.sh "${{ matrix.tramo }}"
+          # El APK ya viaja en el artefacto del primer trabajo
+          rm -f "$RUNNER_TEMP/salida/Nexa-prueba.apk" "$RUNNER_TEMP/salida/Nexa-anterior.apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: nexa-tramo-${{ matrix.tramo }}
+          path: ${{ runner.temp }}/salida
+          retention-days: 7
+
+  resultado:
+    name: Resultado
+    needs: [apk, emulador]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/partes
+      - name: Juntar los tramos
+        id: juntar
+        run: |
+          P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
+          cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
+          for t in 04 05; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          cd "$S"
+          {
+            for t in 04 05; do
+              f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
+              if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
+            done
+          } > todo.txt
+          bien=$(grep -c '^✓' todo.txt || true); mal=$(grep -c '^✗' todo.txt || true)
+          { cat todo.txt; echo "ÓRDENES BÁSICAS: $bien bien · $mal mal"; } > resumen-total.txt
+          rm -f todo.txt
+          cat resumen-total.txt
+          { echo '```'; grep -E '^✗|^TRAMO|^ÓRDENES|SE CAYO' resumen-total.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "mal=$mal" >> "$GITHUB_OUTPUT"; echo "bien=$bien" >> "$GITHUB_OUTPUT"
+      # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
+      - name: Publicar en la rama capturas-nexa-android
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cd "$RUNNER_TEMP/salida"
+          git init -q && git checkout -q -b capturas-nexa-android
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: prueba ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-android
+      - name: Veredicto
+        run: |
+          if [ "${{ steps.juntar.outputs.mal }}" != "0" ] || [ "${{ steps.juntar.outputs.bien }}" = "0" ]; then echo "Hay comprobaciones en rojo"; exit 1; fi
+          echo "Todo en verde: ${{ steps.juntar.outputs.bien }} comprobaciones"
