@@ -1,0 +1,32 @@
+# TEMPORAL (no se fusiona): corre las pruebas del diseño Órbita y deja las capturas en esta misma rama.
+name: Capturas Órbita (temporal)
+on:
+  push:
+    branches: [capturas-nexa-orbita]
+permissions:
+  contents: write
+concurrency:
+  group: capturas-nexa-orbita
+  cancel-in-progress: true
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - run: mkdir -p "$RUNNER_TEMP/salida/app" "$RUNNER_TEMP/salida/web"
+      - working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Tema
+        run: git fetch -q --depth=1 origin 6760daa16a87c897acfcd5ea8ae5a07336f71922 && git worktree add -q --detach /tmp/antes FETCH_HEAD && cd "$RUNNER_TEMP/salida" && RAIZ="$GITHUB_WORKSPACE" node "$GITHUB_WORKSPACE/tema.cjs" > tema.txt 2>&1 || true
+      - name: Dejarlas en la rama
+        run: |
+          mkdir -p capturas && cp -r "$RUNNER_TEMP/salida/." capturas/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f capturas && git commit -m "Capturas de ${GITHUB_SHA::7}" && git push
