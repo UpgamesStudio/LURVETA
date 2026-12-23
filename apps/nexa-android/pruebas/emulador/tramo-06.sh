@@ -275,6 +275,26 @@ decir 'nexa pon el audio que envio nati en whatsapp' 16
 marca 'AUDIO DE ALGUIEN' 'paso:|fin ok|audio:|panel: dice|prueba: WAFALSO' 30
 gancho "--es oido 'gracias'" 3
 
+echo "=== 0.6 ALGO MAS: al terminar una tarea, «¿Necesitas algo más?» y sigue oyendo (punto 5) ==="
+$ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+FA='panel: dice|panel: pregunta|conversación:|panel: escuchando|paso:|fin ok'
+# 1. Una tarea sin sonido: lo dice una vez, sigue oyendo, y «no gracias» cierra
+decir 'nexa prende la linterna' 1
+espera_n 'panel: escuchando' 1 20
+gancho "--es oido 'no gracias'" 4
+marca 'ALGO MAS Y NO' "$FA" 30
+decir 'nexa apaga la linterna' 1
+espera_n 'panel: escuchando' 1 20
+# 2. Después de «algo más», otra orden sin «nexa» se hace (y al terminarla lo vuelve a ofrecer, una vez)
+gancho "--es oido 'que hora es'" 6
+gancho "--es oido 'gracias'" 4
+marca 'ALGO MAS Y OTRA' "$FA" 30
+# 3. Al poner música no lo pregunta (taparía lo que suena)
+decir 'nexa pausa la musica' 5
+gancho "--es oido 'gracias'" 3
+marca 'SIN ALGO MAS' "$FA" 30
+$ADB shell input keyevent 3; sleep 2
+
 echo "=== 0.6 CAMARA: «toma una foto» es la cámara, no una captura de pantalla (punto 40) ==="
 # Su reporte del 23 de diciembre a las 10:50: «abre la cámara» y «toma una foto» terminaron en capturas de pantalla.
 $ADB shell input keyevent 3; sleep 2

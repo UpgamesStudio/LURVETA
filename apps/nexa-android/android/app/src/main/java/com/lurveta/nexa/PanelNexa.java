@@ -1212,8 +1212,32 @@ final class PanelNexa {
             final boolean pregunta = r.optBoolean("espera");
             // Una pregunta con algo sonando en el teléfono: se pide que pare un momento, para que el «sí» sea de la persona y no del video
             if (pregunta && suenaAlgo()) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); bajarLoQueSuena(true); ui.postDelayed(soltarFoco, 30000); }
-            hablar(t, () -> { if ((pregunta || !resto.isEmpty()) && panel != null) escuchar(); else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000); });
+            // Al terminar una tarea, una vez: «¿Necesitas algo más?», y sigue oyendo (punto 5). No tras una respuesta de charla, ni
+            // tras poner música, un video o un audio (taparía lo que suena), ni en una llamada o una emergencia
+            final boolean algoMas = algoMas(r) && !pregunta;
+            hablar(t, () -> {
+                if ((pregunta || !resto.isEmpty()) && panel != null) escuchar();
+                else if (algoMas && panel != null && !escribiendo && !enLlamada() && !suenaAlgo()) { Registro.i(TAG, "panel: pregunta si necesita algo más"); hablar(ALGO_MAS, () -> { if (!seguir()) ui.postDelayed(autoCierre, 6000); }); }
+                else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000);
+            });
         });
+    }
+
+    static final String ALGO_MAS = "¿Necesitas algo más?";
+    private static final java.util.Set<String> SIN_ALGO_MAS = new java.util.HashSet<>(java.util.Arrays.asList(
+        "musica", "media", "video", "audio", "llamar", "emergencia", "contestar", "colgar", "apagar", "bloquear", "dormir", "decir", "leer", "pantalla"));
+    /** ¿Fue una tarea que salió bien y después de la cual conviene ofrecer algo más? */
+    static boolean algoMas(JSONObject r) {
+        if (r == null || !r.optBoolean("ok") || r.optBoolean("espera") || r.optBoolean("mudo")) return false;
+        String codigo = r.optString("codigo");
+        if (!codigo.isEmpty()) return false;                                  // charla, sesión, bloqueo, emergencia…
+        JSONArray pasos = r.optJSONArray("pasos");
+        if (pasos == null || pasos.length() == 0) return false;
+        for (int i = 0; i < pasos.length(); i++) {
+            JSONObject o = pasos.optJSONObject(i);
+            if (o == null || !o.optBoolean("ok", true) || SIN_ALGO_MAS.contains(o.optString("accion"))) return false;
+        }
+        return true;
     }
 
     /**
