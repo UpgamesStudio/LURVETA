@@ -347,7 +347,10 @@ async function servidor(uri, extra = {}) {
       const t0 = Date.now(); pedidas.length = 0;
       await p.reload({ waitUntil: 'domcontentloaded' });
       await p.waitForSelector('.lvp-hola'); const tCab = Date.now() - t0;
-      await p.waitForFunction(() => /Publicaciones2/.test(document.getElementById('lvp-main').textContent) && /Business base/.test(document.getElementById('lvp-main').textContent)); const tDatos = Date.now() - t0;
+      // Sin waitForFunction: cuando la condición no se cumple al primer intento, Playwright la sondea con eval y el CSP del sitio lo prohíbe
+      for (const fin = Date.now() + 15000; !(await p.evaluate(() => /Publicaciones2/.test(document.getElementById('lvp-main').textContent) && /Business base/.test(document.getElementById('lvp-main').textContent))); await espera(25))
+        if (Date.now() > fin) throw new Error('las cifras no cargaron en 15 s');
+      const tDatos = Date.now() - t0;
       const medio = await p.evaluate(() => ({ busy: document.getElementById('lvp-main').getAttribute('aria-busy'), act: /Cargando la actividad/.test(document.getElementById('lvp-main').textContent) }));
       C.prueba(`actividad lenta (4 s): cabecera a los ${tCab} ms y cifras, plan y proyectos a los ${tDatos} ms, con «Cargando la actividad…» en su tarjeta`, tDatos < 3500 && medio.busy === 'true' && medio.act, JSON.stringify({ tCab, tDatos, medio }));
       await p.waitForSelector(LISTO, { timeout: 15000 });

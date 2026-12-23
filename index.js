@@ -1205,6 +1205,7 @@ app.post('/admin/seguridad/incidentes/:id', verificarAdmin, async (req, res) => 
 });
 // Nexa como asistente del panel: briefing priorizado + chat con los datos del admin
 require('./rutas/adminNexus').registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logger });
+require('./rutas/nexaAgente').registrar(app, { verificarAdmin, logger });   // Nexa como agente (etapa 1: observador)
 
 // ==========================================
 // ⭐ RUTAS DE ECONOMÍA
