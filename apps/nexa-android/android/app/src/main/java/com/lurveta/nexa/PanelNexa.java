@@ -377,7 +377,7 @@ final class PanelNexa {
             if (era) {
                 String clave = EscuchaNexa.orden(t);
                 if (clave != null && !clave.isEmpty()) { t = clave; era = sonido; }            // dijo «nexa» de todos modos: vale como siempre, salvo con sonido de fondo (pudo decirlo el video)
-                else if (Parecido.llano(t).matches(CIERRE)) { Registro.i(TAG, "conversación: cerrada por la persona"); avisar("Listo.", () -> ui.postDelayed(autoCierre, 600)); return; }
+                else if (Parecido.llano(t).matches(CIERRE)) { Registro.i(TAG, "conversación: cerrada por la persona"); avisar(conAlma(Parecido.llano(t).contains("gracias") ? "gracias" : "cierre", "Listo."), () -> ui.postDelayed(autoCierre, 600)); return; }
             }
             fallos = 0;
             decir(t);
@@ -1788,13 +1788,24 @@ final class PanelNexa {
             final boolean algoMas = algoMas(r) && !pregunta;
             hablar(t, () -> {
                 if ((pregunta || !resto.isEmpty()) && panel != null) escuchar();
-                else if (algoMas && panel != null && !escribiendo && !enLlamada() && !suenaAlgo()) { Registro.i(TAG, "panel: pregunta si necesita algo más"); hablar(ALGO_MAS, () -> { if (!seguir()) ui.postDelayed(autoCierre, 6000); }); }
+                else if (algoMas && panel != null && !escribiendo && !enLlamada() && !suenaAlgo()) { Registro.i(TAG, "panel: pregunta si necesita algo más"); hablar(conAlma("algo_mas", ALGO_MAS), () -> { if (!seguir()) ui.postDelayed(autoCierre, 6000); }); }
                 else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000);
             });
         });
     }
 
     static final String ALGO_MAS = "¿Necesitas algo más?";
+
+    /** Punto 32: en el tono tierno, una de las frases aprobadas para esa situación (sin repetir); si no, la de siempre. */
+    private String conAlma(String situacion, String normal) {
+        try {
+            if (!Alma.tierna(s)) return normal;
+            java.util.Map<String, String> d = new java.util.HashMap<>();
+            d.put("_", situacion);
+            String a = Alma.decir(s, d);
+            return a == null ? normal : a;
+        } catch (Exception e) { return normal; }
+    }
     private static final java.util.Set<String> SIN_ALGO_MAS = new java.util.HashSet<>(java.util.Arrays.asList(
         "musica", "media", "video", "audio", "llamar", "emergencia", "contestar", "colgar", "apagar", "bloquear", "dormir", "decir", "leer", "pantalla"));
     /** ¿Fue una tarea que salió bien y después de la cual conviene ofrecer algo más? */
@@ -1879,7 +1890,7 @@ final class PanelNexa {
     private void noEscuche(boolean sinPermiso) {
         if (escribiendo) return;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
-        if (++fallos < 2) avisar("No te escuché. Dime otra vez.", this::escuchar);
+        if (++fallos < 2) avisar(conAlma("no_oi", "No te escuché. Dime otra vez."), this::escuchar);
         else avisar("No te escuché. Cuando quieras, di nexa o toca el botón.", () -> ui.postDelayed(autoCierre, 4000));
     }
 
