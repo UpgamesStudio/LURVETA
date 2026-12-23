@@ -1,0 +1,33 @@
+# TEMPORAL (no se fusiona): capturas del video de presentación; las deja en la rama capturas-portada-video.
+name: Capturas del video de presentación (temporal)
+on:
+  push:
+    branches: [claude/portada-video-capturas]
+permissions:
+  contents: write
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - name: Playwright
+        working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Capturas
+        run: |
+          mkdir -p "$RUNNER_TEMP/capt"
+          CAPTURAS="$RUNNER_TEMP/capt" node scripts/tmp-capturas-video/capturar.js 2>&1 | tee "$RUNNER_TEMP/capt/salida.txt"
+      - name: Publicar en la rama capturas-portada-video
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/capt"
+          git init -q && git checkout -q -b capturas-portada-video
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Capturas del video de presentación ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-portada-video
