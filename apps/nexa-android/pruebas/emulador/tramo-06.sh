@@ -280,6 +280,7 @@ $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 FM='burbuja:|panel: dice|panel: muestra|panel: escuchando|paso:|fin ok|panel: tono'
 # 1. Sostenerla: avisa y escucha; lo que dice se hace al soltarla (en pruebas lo oído llega por adb)
 gancho "--es dial sostener" 2
+foto e06-43-sostener                       # para ponerla junto a la pantalla 1-4 aprobada
 gancho "--es oido 'que hora es'" 1
 gancho "--es dial soltar" 1
 espera_n 'conversación: abierta' 1 25
