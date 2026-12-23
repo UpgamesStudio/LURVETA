@@ -76,7 +76,9 @@ select.inp option { background: var(--bg2); }
 /* ── Bienvenida y asistente ───────────────────────────── */
 .portal { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
 .logo { font-family: var(--ft); font-weight: 900; letter-spacing: .06em; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 8px; color: var(--txt); }
-.logo i { font-style: normal; background: linear-gradient(120deg, var(--g), var(--cy)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.logo > span { display: inline-block; flex: none; width: 106px; height: 20px; overflow: hidden; font-size: 0; color: transparent; background: url(icons/logo-lurveta.svg?v=2) left center / contain no-repeat; }
+html[data-modo="claro"] .logo > span { background-image: url(icons/logo-lurveta-claro.svg?v=2); }
+.logo i { font-style: normal; }
 .logo small { font-family: var(--ff); font-weight: 800; font-size: .68rem; letter-spacing: .12em; padding: 3px 8px; border-radius: 99px; border: 1px solid rgba(var(--g-rgb), .4); color: var(--g); }
 .heroe { text-align: center; padding: 54px 0 34px; }
 .heroe h1 { font-size: clamp(2rem, 8vw, 3.6rem); line-height: 1.08; font-weight: 800; letter-spacing: -.02em; }

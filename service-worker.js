@@ -16,26 +16,26 @@
 // No toca /admin/ (datos privados del panel), /games/ ni /studio/ (tienen su propio service worker).
 // ========================================
 
-const CACHE_VERSION = 'upgames-v8.17.46';   // Términos v9.3: licencia para mostrar y promocionar proyectos; antes: Inicio rediseñado: preguntas para Nexa, Nuevo en Lurveta y secciones con ícono; antes: portada: tira de proyectos oculta si hay menos de 4 y textos de solo alojamiento; antes: Nexa: la conversación se ve, Nueva conversación y Copiar en el código; antes: Nexa con formato (listas, negrita, código), botones y errores claros; antes: borrar tus propias publicaciones desde Editar y sin campo de enlace; antes: pósteres de la portada sin Racing (?v=2); antes: solo alojamiento: Publicar sube el archivo a Lurveta, sin enlaces externos; antes: portada con video de fondo (AV1 + MP4, póster al instante); antes: auditoría: navegación (Atrás sin bucles ni entradas muertas), portada con previa, pagos en el historial; antes: sin la sugerencia «Prueba» del Inicio; antes: arreglos de la v3 (Planes, banner de planes, barra de Nexa abajo, sin tienda de estilo); antes: la app v3 real (lurveta-v3app.js: Inicio, Explorar, Nexa, Publicación, Perfil, Blog, Video); antes: Publicar sube el archivo a Lurveta (lurveta-publicar-archivo.js); antes: rediseño v3; antes: UpCoins pasan a llamarse Lurs, Nexa con Lurs por tokens, Términos v8.9 y Privacidad v4.6; antes: lurveta-r2.js v5 (la ficha no reaparece al cerrar)
+const CACHE_VERSION = 'upgames-v8.17.47';   // Logo nuevo «Órbita» en toda la plataforma (íconos, cabeceras, imagen al compartir); antes: Términos v9.3: licencia para mostrar y promocionar proyectos; antes: Inicio rediseñado: preguntas para Nexa, Nuevo en Lurveta y secciones con ícono; antes: portada: tira de proyectos oculta si hay menos de 4 y textos de solo alojamiento; antes: Nexa: la conversación se ve, Nueva conversación y Copiar en el código; antes: Nexa con formato (listas, negrita, código), botones y errores claros; antes: borrar tus propias publicaciones desde Editar y sin campo de enlace; antes: pósteres de la portada sin Racing (?v=2); antes: solo alojamiento: Publicar sube el archivo a Lurveta, sin enlaces externos; antes: portada con video de fondo (AV1 + MP4, póster al instante); antes: auditoría: navegación (Atrás sin bucles ni entradas muertas), portada con previa, pagos en el historial; antes: sin la sugerencia «Prueba» del Inicio; antes: arreglos de la v3 (Planes, banner de planes, barra de Nexa abajo, sin tienda de estilo); antes: la app v3 real (lurveta-v3app.js: Inicio, Explorar, Nexa, Publicación, Perfil, Blog, Video); antes: Publicar sube el archivo a Lurveta (lurveta-publicar-archivo.js); antes: rediseño v3; antes: UpCoins pasan a llamarse Lurs, Nexa con Lurs por tokens, Términos v8.9 y Privacidad v4.6; antes: lurveta-r2.js v5 (la ficha no reaparece al cerrar)
 const CACHE_STATIC  = `${CACHE_VERSION}-static`;
 const CACHE_RUNTIME = `${CACHE_VERSION}-runtime`;
 const CACHE_API     = `${CACHE_VERSION}-api`;
 // Imágenes: caché propio que NO se borra al desplegar (las portadas no cambian de URL al cambiar el código)
-const CACHE_IMG     = 'upgames-img-v2';   // v2: logo e iconos nuevos (Lurveta) con la misma URL
+const CACHE_IMG     = 'upgames-img-v3';   // v3: logo «Órbita» e íconos nuevos con la misma URL; v2: logo e iconos nuevos (Lurveta)
 const IMG_MAX       = 400;                       // entradas como máximo (se van las más viejas)
 const IMG_REVALIDAR = 7 * 24 * 3600 * 1000;      // las que no son de Cloudinary se refrescan cada 7 días
 
 // Assets esenciales que se precachean
 const PRECACHE_URLS = [
     '/',
-    '/public/lurveta-portada.css?v=4',
+    '/public/lurveta-portada.css?v=5',
     '/public/lurveta-portada.js?v=20261221v5',
     '/public/portada/v3/hero-poster.webp?v=2',
     '/public/portada/v3/hero-poster-movil.webp?v=2',
-    '/public/lurveta-v3.css?v=2',
+    '/public/lurveta-v3.css?v=3',
     '/public/lurveta-v3.js?v=3',
     '/public/lurveta-v3app.css?v=7',
-    '/public/lurveta-v3app.js?v=40',
+    '/public/lurveta-v3app.js?v=41',
     '/public/upgames-app.css',
     '/public/upgames-estilo.css',
     '/public/lurveta-glass-base.css',
@@ -60,14 +60,15 @@ const PRECACHE_URLS = [
     '/public/upgames-compat.js',
     '/public/upgames-metricas.js',
     '/public/manifest.json',
-    '/public/icons/icon-192.png?v=3',
-    '/public/icons/icon-512.png?v=3',
+    '/public/icons/logo-lurveta.svg?v=2',
+    '/public/icons/icon-192.png?v=4',
+    '/public/icons/icon-512.png?v=4',
     '/public/offline.html',
     '/public/biblioteca.html',   // entrada a la biblioteca sin conexión
     '/public/lurveta-cards.css?v=8',
     '/public/lurveta-liquid.css?v=3',
     '/public/lurveta-liquid.js?v=3',
-    '/public/lurveta-r2.css?v=5',
+    '/public/lurveta-r2.css?v=6',
     '/public/lurveta-r2.js?v=6',
     '/public/portada/r2-arte-1.svg',
     '/public/lurveta-login.css',
@@ -414,8 +415,8 @@ self.addEventListener('push', (event) => {
         if (abierta) { abierta.postMessage({ type: 'UG_PUSH', data }); return; }
         const opciones = {
             body: data.body || 'Nueva actividad en Lurveta',
-            icon: data.icon || '/public/icons/icon-192.png?v=3',
-            badge: data.badge || '/public/icons/icon-96.png?v=2',
+            icon: data.icon || '/public/icons/icon-192.png?v=4',
+            badge: data.badge || '/public/icons/insignia-96.png',
             tag: data.tag || 'upgames',
             renotify: true,
             timestamp: Date.now(),

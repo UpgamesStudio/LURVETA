@@ -158,7 +158,7 @@ html[data-lv-ui][data-modo="claro"][data-tema] #profile-view .pf-pill.oro {color
 html[data-lv-ui][data-modo="claro"][data-tema] #profile-view .ugs-ins span {color:var(--lv-text)!important;background:var(--lv-raised)!important;border-color:var(--lv-border)!important;text-shadow:none!important}
 html[data-lv-ui][data-modo="claro"][data-tema] #profile-view #pf-btn-publicar {background:var(--lv-accent)!important;color:var(--lv-ink)!important}
 html[data-lv-ui][data-modo="claro"][data-tema] #profile-view .pf-acceso ion-icon {color:var(--lv-accent)!important}
-html[data-lv-ui][data-tema] body[data-tab="new"] #app-header .hdr-logo {background:url(icons/logo-lurveta.svg) left center/contain no-repeat!important;width:clamp(92px,25vw,136px)!important;min-width:92px!important}
+html[data-lv-ui][data-tema] body[data-tab="new"] #app-header .hdr-logo {background:url(icons/logo-lurveta.svg?v=2) left center/contain no-repeat!important;width:clamp(92px,25vw,136px)!important;min-width:92px!important}
 html[data-lv-ui][data-modo="claro"][data-tema] body[data-tab="new"] #app-header .hdr-logo {filter:brightness(.28) saturate(.6)}
 html[data-lv-ui][data-modo="claro"][data-tema] #app-header #hdr-uc {color:#80520a!important;background:#fff4d4!important;border-color:#d9bb70!important}
 html[data-lv-ui][data-modo="claro"][data-tema] #app-header #hdr-uc :is(b,small) {color:#80520a!important}

@@ -53,8 +53,8 @@ function tarjeta(it) {
     const capas = [
         'c_fill,g_auto,w_1200,h_630', 'e_gradient_fade:40,y_-0.6,b_rgb:07080c',
         `l_text:Arial_60_bold:${encTxt(recorta(it.title, 64))},co_white,c_fit,w_1080`, 'fl_layer_apply,g_south_west,x_60,y_120',
-        `l_text:Arial_32_bold:${encTxt(linea2)},co_rgb:32D583`, 'fl_layer_apply,g_south_west,x_60,y_62',
-        'l_text:Arial_30_bold:LURVETA,co_rgb:32D583,b_rgb:07080c,bo_14px_solid_rgb:07080c', 'fl_layer_apply,g_north_east,x_40,y_36',
+        `l_text:Arial_32_bold:${encTxt(linea2)},co_rgb:F2A65A`, 'fl_layer_apply,g_south_west,x_60,y_62',
+        'l_text:Arial_30_bold:lurveta,co_rgb:F2A65A,b_rgb:07080c,bo_14px_solid_rgb:07080c', 'fl_layer_apply,g_north_east,x_40,y_36',
         'q_auto:good,f_jpg',
     ];
     return m[1] + m[2] + capas.join('/') + '/' + m[3];
@@ -104,13 +104,13 @@ function pagina(it, grupo, op = {}) {
 <meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(it.title)} en Lurveta">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(it.title)}"><meta name="twitter:image" content="${esc(img)}">
-<meta name="theme-color" content="#07080c"><link rel="icon" href="../icons/icon-96.png?v=2">
+<meta name="theme-color" content="#07080c"><link rel="icon" href="../icons/icon-96.png?v=4">
 <script type="application/ld+json">${json(ld)}</script>
 <script type="application/ld+json">${json(migas)}</script>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07080c;color:#e8eaf0;line-height:1.55}
 a{color:#32D583}.w{max-width:760px;margin:0 auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px}
-.logo{font-weight:900;letter-spacing:2px;font-size:1.2rem;text-decoration:none;color:#fff}.logo span{color:#32D583}
+.logo{display:inline-flex;align-items:center}.logo img{display:block;width:116px;height:22px}
 .hero{border-radius:20px;overflow:hidden;background:#11131a;border:1px solid rgba(255,255,255,.07)}.hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#1a1d26}
 .c{padding:18px}.cat{display:inline-block;padding:3px 10px;border-radius:99px;background:rgba(50,213,131,.12);color:#32D583;font-size:.75rem;font-weight:800}
 h1{margin:10px 0 6px;font-size:1.6rem;line-height:1.25}.meta{color:#9aa1af;font-size:.88rem}.st{display:flex;gap:16px;margin:12px 0;color:#c9ced8;font-size:.9rem}
@@ -123,7 +123,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}.hero video{display:block;width:100%;heig
 .rel img{width:72px;height:48px;object-fit:cover;border-radius:8px;flex:none;background:#1a1d26}.rel b{display:block;font-size:.9rem;line-height:1.25}.rel small{color:#9aa1af;font-size:.78rem}.pie{margin:26px 0 10px;color:#6c7180;font-size:.8rem;text-align:center}
 </style></head>
 <body><div class="w">
-<div class="top"><a class="logo" href="../../"><span>LUR</span>VETA</a><a href="../../">Explorar</a></div>
+<div class="top"><a class="logo" href="../../"><img src="../icons/logo-lurveta.svg?v=2" alt="Lurveta" width="116" height="22"></a><a href="../../">Explorar</a></div>
 <article class="hero">
 ${video ? `<video controls preload="none" playsinline src="${esc(video)}"${esImg(it.image) ? ` poster="${esc(cldAncho(it.image, 960))}"` : ''} width="960" height="540"></video>`
     : esImg(it.image) ? `<img src="${esc(it.image.replace('/upload/', '/upload/w_960,q_auto,f_auto/'))}" alt="${esc(it.title)}" width="960" height="540">` : ''}
@@ -170,12 +170,12 @@ function paginaPerfil(p) {
 <meta property="og:title" content="@${esc(p.usuario)} en Lurveta"><meta property="og:description" content="${esc(corta)}">
 <meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(og)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="@${esc(p.usuario)} en Lurveta"><meta name="twitter:image" content="${esc(og)}">
-<meta name="theme-color" content="#07080c"><link rel="icon" href="../icons/icon-96.png?v=2">
+<meta name="theme-color" content="#07080c"><link rel="icon" href="../icons/icon-96.png?v=4">
 <script type="application/ld+json">${json(ld)}</script>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07080c;color:#e8eaf0;line-height:1.5}
 a{color:#32D583}.w{max-width:760px;margin:0 auto;padding:16px}.top{display:flex;justify-content:space-between;padding:6px 0 14px}
-.logo{font-weight:900;letter-spacing:2px;font-size:1.2rem;text-decoration:none;color:#fff}.logo span{color:#32D583}
+.logo{display:inline-flex;align-items:center}.logo img{display:block;width:116px;height:22px}
 .cv{aspect-ratio:3/1;border-radius:18px;background:#141821 center/cover;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
 .hd{display:flex;gap:14px;align-items:flex-end;margin-top:-46px;padding:0 12px}.av{width:92px;height:92px;border-radius:50%;border:4px solid #07080c;background:linear-gradient(135deg,#32D583,#5AC8FA);object-fit:cover}
 h1{margin:12px 0 4px;font-size:1.4rem}.st{display:flex;gap:18px;color:#c9ced8;font-size:.9rem;margin:8px 0}.bio{white-space:pre-line;color:#c9ced8}
@@ -185,7 +185,7 @@ h1{margin:12px 0 4px;font-size:1.4rem}.st{display:flex;gap:18px;color:#c9ced8;fo
 .pie{margin:26px 0 10px;color:#6c7180;font-size:.8rem;text-align:center}
 </style></head>
 <body><div class="w">
-<div class="top"><a class="logo" href="../../"><span>LUR</span>VETA</a><a href="../../">Explorar</a></div>
+<div class="top"><a class="logo" href="../../"><img src="../icons/logo-lurveta.svg?v=2" alt="Lurveta" width="116" height="22"></a><a href="../../">Explorar</a></div>
 <div class="cv"${esImg(p.banner) ? ` style="background-image:url('${esc(p.banner.replace('/upload/', '/upload/w_1200,q_auto,f_auto/'))}')"` : ''}></div>
 <div class="hd">${avatar ? `<img class="av" src="${esc(avatar)}" alt="@${esc(p.usuario)}" width="92" height="92">` : '<div class="av"></div>'}</div>
 <h1>@${esc(p.usuario)}</h1>
@@ -253,13 +253,13 @@ function paginaGrupo(g, todos) {
 <meta property="og:title" content="${esc(g.titulo)} | Lurveta"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(og)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(g.titulo)}"><meta name="twitter:image" content="${esc(og)}">
-<meta name="theme-color" content="#07080c"><link rel="icon" href="../icons/icon-96.png?v=2">
+<meta name="theme-color" content="#07080c"><link rel="icon" href="../icons/icon-96.png?v=4">
 <script type="application/ld+json">${json(ld)}</script>
 <script type="application/ld+json">${json(migas)}</script>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07080c;color:#e8eaf0;line-height:1.55}
 a{color:#32D583}.w{max-width:980px;margin:0 auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px}
-.logo{font-weight:900;letter-spacing:2px;font-size:1.2rem;text-decoration:none;color:#fff}.logo span{color:#32D583}
+.logo{display:inline-flex;align-items:center}.logo img{display:block;width:116px;height:22px}
 h1{margin:6px 0 6px;font-size:1.7rem;line-height:1.2}.intro{color:#c9ced8;margin:0 0 6px}.st{color:#9aa1af;font-size:.88rem;margin-bottom:18px}
 .g{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:700px){.g{grid-template-columns:repeat(3,1fr)}}@media(min-width:960px){.g{grid-template-columns:repeat(4,1fr)}}
 .c{display:flex;flex-direction:column;background:#11131a;border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;text-decoration:none;color:#e8eaf0}
@@ -270,7 +270,7 @@ h1{margin:6px 0 6px;font-size:1.7rem;line-height:1.2}.intro{color:#c9ced8;margin
 .pie{margin:26px 0 10px;color:#6c7180;font-size:.8rem;text-align:center}
 </style></head>
 <body><div class="w">
-<div class="top"><a class="logo" href="../../"><span>LUR</span>VETA</a><a href="../../">Explorar todo</a></div>
+<div class="top"><a class="logo" href="../../"><img src="../icons/logo-lurveta.svg?v=2" alt="Lurveta" width="116" height="22"></a><a href="../../">Explorar todo</a></div>
 <h1>${esc(g.h1)}</h1>
 <p class="intro">${esc(g.intro)}</p>
 <div class="st">${fmt(g.items.length)} publicaciones · ${fmt(total)} descargas</div>

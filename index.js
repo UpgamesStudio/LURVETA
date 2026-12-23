@@ -433,8 +433,8 @@ function emailVerifTemplate(usuario, link) {
     return `
     <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;background:#0a0a0f;color:#f0f0f8;border-radius:12px;overflow:hidden">
       <div style="background:linear-gradient(135deg,#1a1a24,#0f0f18);padding:32px 28px;text-align:center;border-bottom:1px solid rgba(94,255,67,.15)">
-        <div style="font-size:32px;font-weight:900;letter-spacing:-.5px">
-          <span style="color:#5EFF43">LUR</span><span>VETA</span>
+        <div style="line-height:1">
+          <img src="https://lurveta.com/public/icons/logo-lurveta-correo.png" alt="lurveta" width="176" height="36" style="display:inline-block;border:0;outline:none;width:176px;height:auto;color:#F4F1EC;font-family:Arial,sans-serif;font-size:29px;font-weight:700;letter-spacing:-.01em">
         </div>
         <div style="color:#60607a;font-size:12px;margin-top:4px;letter-spacing:.1em">VERIFICACIÓN DE CUENTA</div>
       </div>
@@ -458,7 +458,7 @@ function emailVerifTemplate(usuario, link) {
 function emailAvisoTemplate(usuario, mensajeHtml) {
     return `
     <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;background:#0a0a0f;color:#f0f0f8;border-radius:12px;overflow:hidden">
-      <div style="padding:24px 28px;text-align:center;border-bottom:1px solid rgba(94,255,67,.15)"><span style="color:#5EFF43;font-size:26px;font-weight:900">LUR</span><span style="font-size:26px;font-weight:900">VETA</span></div>
+      <div style="padding:24px 28px;text-align:center;border-bottom:1px solid rgba(94,255,67,.15)"><img src="https://lurveta.com/public/icons/logo-lurveta-correo.png" alt="lurveta" width="150" height="31" style="display:inline-block;border:0;outline:none;width:150px;height:auto;color:#F4F1EC;font-family:Arial,sans-serif;font-size:25px;font-weight:700;letter-spacing:-.01em"></div>
       <div style="padding:28px">
         <h2 style="font-size:18px;margin:0 0 12px">Hola, @${usuario}</h2>
         <p style="color:#c0c0d0;line-height:1.6;margin:0">${mensajeHtml}</p>
@@ -470,8 +470,8 @@ function emailResetTemplate(usuario, link, codigo) {
     return `
     <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;background:#0a0a0f;color:#f0f0f8;border-radius:12px;overflow:hidden">
       <div style="background:linear-gradient(135deg,#1a1a24,#0f0f18);padding:32px 28px;text-align:center;border-bottom:1px solid rgba(94,255,67,.15)">
-        <div style="font-size:32px;font-weight:900;letter-spacing:-.5px">
-          <span style="color:#5EFF43">LUR</span><span>VETA</span>
+        <div style="line-height:1">
+          <img src="https://lurveta.com/public/icons/logo-lurveta-correo.png" alt="lurveta" width="176" height="36" style="display:inline-block;border:0;outline:none;width:176px;height:auto;color:#F4F1EC;font-family:Arial,sans-serif;font-size:29px;font-weight:700;letter-spacing:-.01em">
         </div>
         <div style="color:#60607a;font-size:12px;margin-top:4px;letter-spacing:.1em">RECUPERACIÓN DE CONTRASEÑA</div>
       </div>

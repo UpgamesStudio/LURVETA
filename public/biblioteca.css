@@ -62,13 +62,10 @@ input, textarea { font-family:inherit; }
 }
 #preloader.hide { opacity:0; visibility:hidden; pointer-events:none; }
 .pl-logo {
-  font-family:var(--ff-disp);
-  font-size:3.2rem;
-  letter-spacing:6px;
-  display:flex; align-items:center; gap:4px;
+  width:min(236px,62vw); aspect-ratio:409.4/77.5;
+  background:url(icons/logo-lurveta.svg?v=2) center/contain no-repeat;
 }
-.pl-logo .up { color:var(--g); text-shadow:0 0 30px rgba(var(--g-rgb),.6); }
-.pl-logo .gm { color:var(--txt); }
+.pl-logo > span { display:none; }
 .pl-glow {
   position:absolute;
   width:300px; height:300px;

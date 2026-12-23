@@ -120,7 +120,7 @@ ${valoracion(c, '11.5px')}
     const u = yo();
     const av = u ? esc(iniciales(u)) : ic(P.guest, 20);
     return `<header style="display:flex;align-items:center;justify-content:space-between;height:72px">
-<span style="display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:50%;background:${A};box-shadow:0 0 14px ${A}"></span><span style="font-size:12px;font-weight:600;letter-spacing:.42em">LURVETA</span>${esBiz() ? `<span style="font-size:9px;font-weight:600;letter-spacing:.16em;padding:4px 7px;border-radius:6px;color:#0B0A0C;background:${A}">BUSINESS</span>` : ''}</span>
+<span style="display:flex;align-items:center;gap:10px"><img src="icons/logo-lurveta.svg?v=2" alt="Lurveta" width="116" height="22" style="display:block;width:116px;height:22px">${esBiz() ? `<span style="font-size:9px;font-weight:600;letter-spacing:.16em;padding:4px 7px;border-radius:6px;color:#0B0A0C;background:${A}">BUSINESS</span>` : ''}</span>
 <button data-a="perfil" aria-label="Abrir perfil" style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;background:${u ? '#1E1B22' : '#141318'};color:#F4F1EC;font-size:13px;font-weight:600;letter-spacing:.04em;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 4px #07070A,0 0 0 5px rgba(242,166,90,.35)">${av}</button>
 </header>`;
   }

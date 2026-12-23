@@ -325,7 +325,7 @@ function ugnAvatar(n, meta) {
   const letra = sistema ? '' : escH((n.emisor[0] || '?').toUpperCase());
   let h = 0; for (const ch of n.emisor || 'u') h = (h * 31 + ch.charCodeAt(0)) % 360;
   return `<div class="ugn-av" style="${sistema ? '' : `background:linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${(h + 50) % 360} 75% 45%))`}">
-      ${sistema ? '<img src="./icons/icon-96.png?v=2" alt="">' : letra}
+      ${sistema ? '<img src="./icons/icon-96.png?v=4" alt="">' : letra}
       <span class="ugn-av-ic" style="background:${meta.c}"><ion-icon name="${meta.ic}"></ion-icon></span></div>`;
 }
 const ugnAuth = () => ({ Authorization: `Bearer ${LS.get('token')}` });
