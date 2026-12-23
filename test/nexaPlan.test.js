@@ -45,8 +45,20 @@ llm.completar = async o => { vistos.push(o); const v = typeof respuesta === 'fun
         const r = await llamar('POST /nexus/plan', 'jhonatan', { frase, acciones: P.TIPOS });
         nota(r.c === 200 && r.b.ok && ok(r.b) && !r.b.improvisar, `«${frase}» → ${r.b.pasos?.map(x => x.tipo).join(' + ')}`, JSON.stringify(r.b));
     }
+    const pantallas = [
+        ['nexa qué estoy viendo?', { pasos: [{ tipo: 'pantalla', modo: 'describir' }] }, 'describir'],
+        ['¿qué dice ahí?', { pasos: [{ tipo: 'pantalla', modo: 'leer' }] }, 'leer'],
+        ['¿quién me escribió?', { pasos: [{ tipo: 'pantalla', modo: 'describir' }] }, 'describir'],
+        ['tradúceme esto', { pasos: [{ tipo: 'pantalla', modo: 'traducir', idioma: 'español' }] }, 'traducir'],
+    ];
+    for (const [frase, modelo, modo] of pantallas) {
+        respuesta = modelo;
+        const r = await llamar('POST /nexus/plan', 'jhonatan', { frase, acciones: P.TIPOS });
+        nota(r.b.pasos?.[0]?.tipo === 'pantalla' && r.b.pasos[0].modo === modo && !r.b.charla, `«${frase}» → pantalla (${modo}), no charla`, JSON.stringify(r.b));
+    }
     const sis = vistos[0].mensajes[0].content;
     nota(casos.every(([f]) => sis.includes(f)), 'las cinco frases están de ejemplo en las instrucciones del modelo');
+    nota(['¿qué estoy viendo?', '¿qué dice ahí?', '¿quién me escribió?', 'tradúceme esto'].every(f => sis.includes(f)) && /son pantalla, NO charla/.test(sis), 'las preguntas naturales sobre la pantalla van a pantalla, no a charla');
     nota(vistos[0].temperatura === 0 && vistos[0].rapido === true && vistos[0].maxTokens <= 300 && vistos[0].json === true, 'modelo rápido, temperatura 0, hasta 300 tokens, JSON');
 
     console.log('\nNexa · lo que el plan nunca hace solo');
