@@ -1391,7 +1391,7 @@ public class ManosNexa extends AccessibilityService {
                 String code = r.json.optString("code");
                 Log.i(TAG, "mirar: " + modo + ", respuesta " + r.status + (code.isEmpty() ? "" : " " + code));
                 if (r.status == 404 || r.status == 405 || r.status == 501) { sinFotoHasta = SystemClock.uptimeMillis() + 600000; return null; }
-                if (r.status == 0) return null;
+                if (r.status == 0 || r.status >= 500) return null;          // sin conexión o el modelo de imagen no respondió: queda el texto
                 if (r.status == 413 && k + 1 < medidas.length) continue;
                 if (r.status == 401) return new Hecho("pantalla", false, "Tu sesión terminó. Abre Nexa y entra otra vez");
                 String t = r.json.optString("texto").trim();
@@ -1399,12 +1399,24 @@ public class ManosNexa extends AccessibilityService {
                     String e = r.json.optString("error").trim().replaceAll("[.\\s]+$", "");
                     return new Hecho("pantalla", false, e.isEmpty() ? "No pude mirar la pantalla ahora" : e);
                 }
-                return new Hecho("pantalla", true, t);
+                return new Hecho("pantalla", true, "describir".equals(modo) ? primeroLoImportante(t) : t);
             }
         } catch (Exception e) {
             Log.w(TAG, "mirar: fallo", e);
         }
         return null;
+    }
+
+    // Una descripción larga en un solo párrafo: la primera frase aparte, para decir eso y el detalle solo si se pide («sigue»)
+    static String primeroLoImportante(String t) {
+        if (t.length() < 220 || t.contains("\n\n")) return t;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("[.!?…]\\s+").matcher(t);
+        while (m.find()) {
+            if (m.start() < 20) continue;
+            if (m.start() > 200) break;
+            return t.substring(0, m.start() + 1) + "\n\n" + t.substring(m.end());
+        }
+        return t;
     }
 
     // Nexa no sale en su propia foto: esconde su burbuja y su botón mientras se toma la captura
