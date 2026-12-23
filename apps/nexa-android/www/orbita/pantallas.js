@@ -32,7 +32,7 @@
   }
   /** o: tono 'claro'|'oscuro'|'tarjeta'|'mudo', ico, z tamaño de letra */
   function boton(y, alto, txt, alTocar, o = {}) {
-    const el = h('button', { type: 'button', class: `ob-boton ob-${o.tono || 'tarjeta'}`, onclick: alTocar || nada }, o.ico && icono(o.ico, 24, 2), h('span', {}, txt));
+    const el = h('button', { type: 'button', class: `ob-boton ob-${o.tono || 'tarjeta'}`, 'data-ico': o.ico, onclick: alTocar || nada }, o.ico && icono(o.ico, 24, 2), h('span', {}, txt));
     el.style.minHeight = alto + 'px'; letra(el, o.z || 19); if (o.p) el.style.fontWeight = o.p;
     return N(y, alto, el);
   }
@@ -65,7 +65,7 @@
     return n;
   }
 
-  O.maqueta = { T, N, letra, columna, boton, dos, centrado, junto, linea, cabecera, pantalla };   // para recordatorios.js
+  O.maqueta = { T, N, letra, columna, boton, dos, centrado, junto, linea, cabecera, pantalla };   // para recordatorios, ayuda, cámara y mensajes
 
   // ── Inicio ────────────────────────────────────────────────────────────────────────────────────
   P.ACCIONES = [
@@ -130,18 +130,19 @@
 
   // ── Escuchar ──────────────────────────────────────────────────────────────────────────────────
   /** oye(texto) cambia lo que se ve; con más de 14 palabras conviene pasar a `largo`. */
-  P.escuchando = function ({ renglones = [], nivel = .7, promesa = 'te lo repito' }, ac = {}) {
+  P.escuchando = function ({ renglones = [], oido = '', nivel = .7, promesa = 'te lo repito' }, ac = {}) {
     const quieto = O.quieto(), aro = O.aroQueOye({ r: 156, w: 16, h: 9, pr: 13, pd: 3, voz: nivel }), caja = h('div', { class: 'ob-oido', role: 'status' });
     let vistas = 0;
     /** Se repinta con cada palabra que llega: solo las piezas nuevas aparecen con fundido. */
     const pon = r => { const f = O.frase(r, 'ob-frase-oida' + (r.some(x => x.length > 2) ? ' ob-frase-c' : '')); f.piezas.forEach((p, i) => p.classList.toggle('ob-nueva', i >= vistas)); vistas = f.piezas.length; caja.replaceChildren(f.nodo); };
-    pon(renglones);
+    pon(oido ? O.orden.partes(oido) : renglones);
+    const promete = h => O.ayuda && O.ayuda.es(h) ? 'Con «ayuda» llamo de una' : `Cuando te calles, ${promesa}`;
     const pies = quieto
       ? [N(576, 38, barras(6)), T(646, 20, 'Te oigo bien', { p: 500, centro: true }), T(676, 17, 'El aro no gira ni ondea', { c: 'gris', centro: true })]
-      : [T(652, 18, `Cuando te calles, ${promesa}`, { c: 'gris', centro: true })];
+      : [T(652, 18, promete(oido), { c: 'gris', centro: true })];
     return {
       nodo: pantalla('escuchando', { cab: cabecera('Te escucho', ac), cuerpo: [centrado(384, 156, aro, caja), ...pies], pie: [boton(740, 68, 'Cancelar', ac.cancelar)] }), aro,
-      oye: txt => pon(O.orden.partes(txt)), renglones: pon, nivel: v => { if (aro.nivel) aro.nivel(v); const b = pies[0].el; if (quieto) b.pon(Math.round(v * 9)); }
+      oye: txt => { pon(O.orden.partes(txt)); if (!quieto) pies[0].el.textContent = promete(txt); }, renglones: pon, nivel: v => { if (aro.nivel) aro.nivel(v); const b = pies[0].el; if (quieto) b.pon(Math.round(v * 9)); }
     };
   };
   function barras(n) { const b = h('div', { class: 'ob-barras', 'aria-hidden': 'true' }, Array.from({ length: 9 }, () => h('i', {}))); b.pon = q => [...b.children].forEach((x, i) => x.classList.toggle('ob-si', i < q)); b.pon(n); return b; }
@@ -169,9 +170,9 @@
   // ── Antes de hacer ────────────────────────────────────────────────────────────────────────────
   /**
    * Antes de enviar. `salida` es la lectura con cuenta (O.orden.salida): la pantalla solo la dibuja.
-   * datos: { quien, app, dice, otro?, verbo? }; `otro` es otro contacto, para el ejemplo de la ayuda. grande: letra y botones grandes.
+   * datos: { quien, app, dice, otro?, verbo? }; `otro` es otro contacto, para el ejemplo de la ayuda, o `nota` la reemplaza. grande: letra y botones grandes.
    */
-  P.enviar = function ({ quien, app, dice, otro = 'otra persona', verbo = 'Le escribo a', fase = 'espera', pieza = -1, faltan = 0, avance = 0, grande = false }, ac = {}) {
+  P.enviar = function ({ quien, app, dice, otro = 'otra persona', verbo = 'Le escribo a', nota, fase = 'espera', pieza = -1, faltan = 0, avance = 0, grande = false }, ac = {}) {
     const z = grande ? 38 : 32, alto = grande ? 82 : 62, trazo = grande ? 3.4 : 2.6, piezas = [];
     const pz = (t, i) => { const p = O.pieza(t, { trazo, alTocar: () => (ac.cambiar || nada)(i) }); p.classList.add(grande ? 'ob-pieza-g' : 'ob-pieza-m'); piezas[i] = p; return p; };
     const suelta = t => { const s = h('span', { class: 'ob-suelta' }, t); s.style.fontWeight = 500; return s; };
@@ -194,7 +195,7 @@
       n = pantalla('enviar-grande', { desde: 0, cuerpo: [N(54, 47.9, fila(suelta(verbo))), N(113, 82, fila(pz(quien, 0))), N(209, 82, fila(suelta('por'), pz(app, 1))), N(305, 82, fila(pz(dice, 2))), Object.assign(T(452, 34, titulo, { p: 500 }), {}), N(478, 16, h('div', { class: 'ob-barra', 'aria-hidden': 'true' }, barra))], pie: [boton(546, 112, 'Enviar ya', ac.ya, { tono: 'claro', z: 38, p: 600 }), boton(682, 112, 'Esperar', ac.esperar, { tono: 'oscuro', z: 38, p: 600 })] });
     } else {
       const j = junto(126, 38, 130, { nodo: h('div', { class: 'ob-cuenta' }, aro.nodo, h('div', { class: 'ob-dentro' }, num, voz)) }, [titulo, ayuda]); j.el.classList.add('ob-junto-c');
-      n = pantalla('enviar', { cab: cabecera('Antes de enviar', ac), cuerpo: [j, N(254, 40.3, fila(suelta(verbo))), N(309, 62, fila(pz(quien, 0))), N(385, 62, fila(suelta('por'), pz(app, 1))), N(461, 62, fila(pz(dice, 2))), T(572, 18, `Toca una pieza para cambiarla, o di «cambia ${quien.split(' ')[0]} por ${otro}».`, { c: 'gris', lh: 26, n: 2 })], pie: [boton(664, 68, 'Enviar ya', ac.ya, { tono: 'claro' }), boton(744, 68, 'Esperar', ac.esperar, { tono: 'oscuro' })] });
+      n = pantalla('enviar', { cab: cabecera('Antes de enviar', ac), cuerpo: [j, N(254, 40.3, fila(suelta(verbo))), N(309, 62, fila(pz(quien, 0))), N(385, 62, fila(suelta('por'), pz(app, 1))), N(461, 62, fila(pz(dice, 2))), T(572, 18, nota || `Toca una pieza para cambiarla, o di «cambia ${quien.split(' ')[0]} por ${otro}».`, { c: 'gris', lh: 26, n: 2, holgado: !!nota })], pie: [boton(664, 68, 'Enviar ya', ac.ya, { tono: 'claro' }), boton(744, 68, 'Esperar', ac.esperar, { tono: 'oscuro' })] });
     }
     titulo.setAttribute('aria-live', 'off');
     pon({}, avance);

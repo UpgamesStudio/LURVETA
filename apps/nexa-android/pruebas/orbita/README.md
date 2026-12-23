@@ -12,8 +12,12 @@ El diseño aprobado, en archivos propios (`www/orbita/`). Todavía **no está co
 | `orden.js` | leer en voz alta, contar y enviar; qué cuenta como «espera» |
 | `senales.js` | sonido y vibración de cada estado |
 | `escena.js` | cambio de pantalla, con el aro que viaja |
-| `pantallas.js` | las 25 pantallas: reciben datos y acciones, no llaman al servidor ni al teléfono |
+| `pantallas.js` | las 25 pantallas del diseño base: reciben datos y acciones, no llaman al servidor ni al teléfono |
 | `recordatorios.js` | recordatorios y citas: el aro de reloj, sus pantallas y lo que Nexa dice. Datos: [RECORDATORIOS.md](RECORDATORIOS.md) |
+| `ayuda.js` | emergencia: contactos, prueba sin llamar y la ayuda en curso, en ámbar. Datos: [FUNCIONES-05.md](FUNCIONES-05.md) |
+| `camara.js` | la cámara dentro del aro: qué hay al frente, un papel, un billete |
+| `mensajes.js` | leer WhatsApp y Business y responder |
+| `conversa.js` | la escucha después de cada pregunta y cómo se entiende la respuesta. Se carga de último |
 
 ## Reglas de «antes de enviar»
 

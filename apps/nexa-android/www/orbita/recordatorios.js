@@ -112,6 +112,20 @@
     const f = h('div', { class: 'ob-orden-f ob-rec-f' }, x.filter(Boolean).map(q => { if (typeof q === 'string') { const t = h('span', { class: 'ob-suelta' }, q); t.style.fontWeight = 500; return t; } const p = O.pieza(q.p, { estado: q.falta ? 'falta' : '', alTocar: q.al }); p.style.minHeight = alto + 'px'; p.style.borderRadius = alto / 2 + 'px'; p.style.padding = `4px ${r2(alto * .36)}px`; return p; }));
     return N(y - alto / 2, alto, letra(f, z));
   }
+  /** El hilo de la izquierda: un trozo de una órbita enorme con un aro por fila, que sigue al desplazamiento. nudos: [{ fila, g }] */
+  function hilo(n, curva, nudos, { desde = 122, dy = 24, radio = 15 } = {}) {
+    const r = 2400, cx = -2356;
+    const dibuja = () => {
+      const H = n.clientHeight; if (!H || !nudos.length) return;
+      const cy = 430 / O.MARCO.alto * H, en = q => cx + Math.sqrt(Math.max(0, r * r - (q - cy) ** 2)), m = n.getBoundingClientRect(), arriba = desde / O.MARCO.alto * H, pie = n.querySelector('.ob-pie').getBoundingClientRect().top - m.top;
+      let ult = arriba;
+      for (const x of nudos) { const q = x.fila.getBoundingClientRect().top - m.top + dy; x.g.nodo.setAttribute('x', r2(en(q) - radio)); x.g.nodo.setAttribute('y', r2(q - radio)); x.g.nodo.setAttribute('opacity', q < arriba - 24 || q > pie - 10 ? 0 : 1); ult = Math.max(ult, Math.min(q + 22, pie - 8)); }
+      curva.setAttribute('d', `M${r2(en(arriba))} ${r2(arriba)}A${r} ${r} 0 0 1 ${r2(en(ult))} ${r2(ult)}`);
+    };
+    n.addEventListener('scroll', dibuja, { passive: true }); new ResizeObserver(dibuja).observe(n);
+    return dibuja;
+  }
+  Object.assign(O.maqueta, { renglon, hilo, marcasDeHora });
   const al = (ac, cual) => () => (ac.cambiar || nada)(cual);
 
   /**
@@ -172,7 +186,7 @@
   };
   /** Lo que viene. dias: [{ dia: 'Hoy', items: [{ id, texto, hora, minuto, antes? }] }]. ac: { abrir(item), borrar(item), leer, nuevo } */
   P.recLista = function ({ dias = [] }, ac = {}) {
-    const r = 2400, cx = -2356, curva = trazo(COLOR.carril, 2), fondo = s('svg', { class: 'ob-linea', 'aria-hidden': 'true' }, curva), nudos = [], items = [];
+    const curva = trazo(COLOR.carril, 2), fondo = s('svg', { class: 'ob-linea', 'aria-hidden': 'true' }, curva), nudos = [], items = [];
     let y = 140, primero = null;
     for (const d of dias) {
       items.push(T(y, 17, d.dia, { p: 500, c: 'ambar', tag: 'h2' })); y += 42;
@@ -186,15 +200,7 @@
     else items.push(T(150, 30, 'No tienes nada pendiente', { p: 500, lh: 37, n: 2, tag: 'h2' }), T(236, 19, 'Prueba con «recuérdame llamar al taller mañana a las 9».', { c: 'gris', lh: 27, n: 2 }));
     const n = pantalla('rec-lista', { fondo: nudos.length ? fondo : null, cab: cabecera('Lo que viene', ac), cuerpo: items, pie: [nudos.length ? boton(676, 60, 'Léemelos en voz alta', ac.leer, { tono: 'oscuro' }) : null, boton(752, 60, 'Uno nuevo', ac.nuevo, { tono: 'claro', ico: 'mic' })].filter(Boolean) });
     n.classList.toggle('ob-rec-vacia', !nudos.length);
-    const dibuja = () => {
-      const H = n.clientHeight; if (!H || !nudos.length) return;
-      const cy = 430 / O.MARCO.alto * H, en = q => cx + Math.sqrt(Math.max(0, r * r - (q - cy) ** 2)), m = n.getBoundingClientRect(), arriba = 122 / O.MARCO.alto * H, pie = n.querySelector('.ob-pie').getBoundingClientRect().top - m.top;
-      let ult = arriba;
-      for (const x of nudos) { const q = x.fila.getBoundingClientRect().top - m.top + 24; x.g.nodo.setAttribute('x', r2(en(q) - 15)); x.g.nodo.setAttribute('y', r2(q - 15)); x.g.nodo.setAttribute('opacity', q < arriba - 24 || q > pie - 10 ? 0 : 1); ult = Math.max(ult, Math.min(q + 22, pie - 8)); }
-      curva.setAttribute('d', `M${r2(en(arriba))} ${r2(arriba)}A${r} ${r} 0 0 1 ${r2(en(ult))} ${r2(ult)}`);
-    };
-    n.addEventListener('scroll', dibuja, { passive: true }); new ResizeObserver(dibuja).observe(n);
-    return { nodo: n, entra: dibuja };
+    return { nodo: n, entra: hilo(n, curva, nudos) };
   };
   /** Borrado al momento, con vuelta atrás. ac: { deshacer, lista } */
   P.recBorrado = function ({ dia, hora, minuto = 0, texto }, ac = {}) {

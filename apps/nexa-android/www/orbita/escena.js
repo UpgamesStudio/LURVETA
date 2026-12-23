@@ -54,7 +54,14 @@
       if (vieja && vieja.sale) vieja.sale();
       if (vieja) { vieja.nodo.inert = true; vieja.nodo.style.opacity = ''; if (vieja.aro) vieja.aro.nodo.style.visibility = ''; }
       capa.append(pantalla.nodo); mide();
-      const viajan = vieja && vieja.aro && pantalla.aro && !O.quieto(), ms = !vieja ? 0 : viajan ? 800 : 400;
+      const inunda = vieja && pantalla.inunda && !O.quieto(), viajan = !inunda && vieja && vieja.aro && pantalla.aro && !O.quieto(), ms = !vieja ? 0 : inunda ? 450 : viajan ? 800 : 400;
+      if (inunda) {
+        // La ayuda no se funde: el color sale del aro y lo cubre todo
+        const c = lugar((pantalla.aro && pantalla.aro.est ? pantalla : vieja.aro ? vieja : { aro: { nodo: capa, est: { r: 1, w: 0, a: 0, h: 0, pr: 0, pd: 0 } } }).aro), lejos = Math.hypot(Math.max(c.cx, ancho - c.cx), Math.max(c.cy, alto - c.cy));
+        await O.mover(ms, x => { if (yo === turno) pantalla.nodo.style.clipPath = x >= 1 ? '' : `circle(${O.r2(lejos * O.frena(x))}px at ${O.r2(c.cx)}px ${O.r2(c.cy)}px)`; });
+        if (yo !== turno) return;
+        vieja.nodo.remove();
+      } else
       if (vieja) {
         pantalla.nodo.style.opacity = 0;
         if (viajan) viaja(vieja.aro, pantalla.aro, ms);

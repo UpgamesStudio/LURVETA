@@ -119,11 +119,11 @@ span.ob-t { display: block; }
 
 /* ── Conversación, avisos y resultados ───────────────────────────────────── */
 .ob-linea { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista']) { isolation: isolate; }
-.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista']) > .ob-linea { position: sticky; top: 0; flex: none; height: 1px; margin-bottom: -1px; z-index: 1; }   /* con alto 0 el navegador no pinta nada del svg */
-.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista']) > .ob-cab { position: sticky; top: max(calc(48px * var(--k)), calc(var(--ar) + 12px)); z-index: 3; }
+.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista'], [data-pantalla='ms-quien']) { isolation: isolate; }
+.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista'], [data-pantalla='ms-quien']) > .ob-linea { position: sticky; top: 0; flex: none; height: 1px; margin-bottom: -1px; z-index: 1; }   /* con alto 0 el navegador no pinta nada del svg */
+.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista'], [data-pantalla='ms-quien']) > .ob-cab { position: sticky; top: max(calc(48px * var(--k)), calc(var(--ar) + 12px)); z-index: 3; }
 .ob-pantalla[data-pantalla='conversacion'] > .ob-cuerpo { padding-left: 66px; }
-.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista']) > .ob-pie { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(9,9,11,0), var(--fondo) 16px); }
+.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista'], [data-pantalla='ms-quien']) > .ob-pie { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(9,9,11,0), var(--fondo) 16px); }
 .ob-fila { display: flex; align-items: center; gap: 16px; min-height: 71px; border-bottom: 1px solid var(--carril); }
 .ob-fila .ob-ico { margin-bottom: 16px; }
 .ob-fila:last-child { border-bottom: 0; }
@@ -204,5 +204,53 @@ span.ob-t { display: block; }
 .ob-rec-it { flex: 1; min-width: 0; min-height: 60px; } .ob-rec-it .ob-t + .ob-t { margin-top: 1px; }
 .ob-rec-x { color: #7A756E; }
 .ob-rec-ayuda { margin-left: -52px; }
+
+/* ── Emergencia ──────────────────────────────────────────────────────────── */
+.ob-ay-n { fill: var(--fondo); font-size: 18px; font-weight: 600; }
+.ob-ay-c { display: flex; align-items: center; min-height: 78px; padding-right: 8px; border-radius: 28px; background: var(--tarjeta); }
+.ob-ay-quien { flex: 1; min-width: 0; display: flex; align-items: center; gap: 15px; min-height: 78px; padding: 8px 6px 8px 19px; }
+.ob-ay-quien .ob-t + .ob-t { margin-top: 1px; }
+.ob-ay-num { width: 38px; height: 38px; } .ob-si .ob-ay-num { background: var(--ambar); color: var(--fondo); }
+.ob-ay-m { margin: 0; border-radius: 50%; background: var(--boton); }
+.ob-ay-p { display: flex; align-items: center; min-height: 30px; }
+.ob-ay-p i { flex: none; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-right: 14px; border-radius: 50%; background: var(--crema); color: var(--fondo); font-size: 18px; font-style: normal; font-weight: 600; line-height: 1; }
+.ob-ay-p.ob-mal i { background: var(--ambar); }
+.ob-pantalla[data-pantalla='ay-sin-senal'] .ob-dentro { padding-top: 8px; }
+/* Con la ayuda en curso todo va en ámbar y negro: se nota de lejos y con poca visión */
+.ob-amb { background: var(--ambar); color: var(--fondo); }
+.ob-amb .ob-c-crema { color: var(--fondo); } .ob-amb .ob-c-gris { color: #5A3A18; }
+.ob-amb .ob-claro { background: var(--fondo); color: var(--crema); } .ob-amb .ob-oscuro { background: #DB9049; color: var(--fondo); }
+.ob-escena .ob-amb button:focus-visible { outline-color: var(--fondo); }
+.ob-ay-llama { max-width: calc(218px * var(--k)); line-height: var(--lh); margin-top: 2px; }
+.ob-ay-e { display: flex; align-items: flex-start; gap: 14px; }
+.ob-ay-e i { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 6px 0 0 2px; border-radius: 50%; background: var(--fondo); color: var(--ambar); }
+.ob-ay-e .ob-t:only-child { margin-top: 6px; }
+.ob-ay-e .ob-busca::after { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--ambar); border-top-color: var(--crema); animation: ob-busca 1s linear infinite; }
+@keyframes ob-busca { to { transform: rotate(1turn); } }
+
+/* ── Cámara y mensajes ───────────────────────────────────────────────────── */
+.ob-lente { position: absolute; left: 50%; top: 50%; width: calc(var(--d) * var(--k)); height: calc(var(--d) * var(--k)); transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; background: #1B1A1E; }
+.ob-lente > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ob-lente + .ob-aro { position: relative; }
+.ob-cam-c { min-height: 54px; display: flex; align-items: center; gap: 17px; padding-left: 5px; } .ob-cam-c .ob-aro { width: 30px; height: 30px; }
+.ob-cam-valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ob-play path { fill: currentColor; } .ob-dentro .ob-play { margin: 0 -8px 0 0; }
+.ob-pantalla[data-pantalla='ms-quien'] > .ob-cuerpo { padding-left: 76px; }
+.ob-ms-fuera { margin-left: -52px; }
+.ob-ms-c { min-height: 85px; } .ob-ms-c .ob-t + .ob-t { margin-top: 2px; }
+
+/* ── Conversar: la escucha va primero y los botones quedan detrás ────────── */
+.ob-conversa > .ob-pie { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(9,9,11,0), var(--fondo) 16px); }   /* con texto largo, la escucha no se va de la vista */
+.ob-amb.ob-conversa > .ob-pie { background: linear-gradient(180deg, rgba(242,166,90,0), var(--ambar) 16px); }
+.ob-conv { display: flex; align-items: center; gap: 32px; width: 100%; min-height: 68px; padding: 6px 0 6px 14px; }
+.ob-conv .ob-aro { width: var(--d); height: var(--d); }
+.ob-conv-t { flex: 1; min-width: 0; } .ob-conv-t .ob-t + .ob-t { margin-top: 1px; }
+.ob-conv[data-estado='pausa'] .ob-aro { opacity: .5; }
+.ob-conv-b { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.ob-pie-conv > .ob-conv-b { margin-top: calc(12px * var(--k)) !important; }
+.ob-conv-b .ob-boton { padding: 6px 2px; font-size: 17px; background: var(--boton); color: var(--crema); }
+.ob-conv-b .ob-boton .ob-ico { display: none; }
+.ob-tres .ob-boton { font-size: 16px; }
+.ob-amb .ob-conv-b .ob-boton { background: #DB9049; color: var(--fondo); }
 
 @media (prefers-reduced-motion: reduce) { .ob-escena *, .ob-escena *::after { animation: none !important; transition: none !important; } }

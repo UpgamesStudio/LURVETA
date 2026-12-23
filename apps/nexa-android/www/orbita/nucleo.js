@@ -89,7 +89,7 @@
     menu: 'M4 8h16M4 16h16', x: 'M6 6l12 12M18 6L6 18', ok: 'M5 12.5l4.5 4.5L19.5 7', flecha: 'M5 12h14M13 6l6 6-6 6',
     traducir: 'M4 6h9M8.5 4v2M11 6c-.8 3.5-3.5 6.5-7 8M6 9c1 2.3 3 4 5.5 5M12.5 20l4-9.5 4 9.5M14 17h5',
     voz: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a7.8 7.8 0 010 11',
-    atras: 'M14.5 5l-7 7 7 7'
+    atras: 'M14.5 5l-7 7 7 7', sube: 'M12 19V5.5M6 11l6-6 6 6', baja: 'M12 5v13.5M6 13l6 6 6-6', play: 'M8 5.2v13.6l11-6.8z'
   };
 
   const O = raiz.Orbita = { COLOR, MARCO, DIAL, ICONOS, r2, entre, mezcla, tramo, suave, frena, modulo, polar, arco, marcas, capsula, lugarDial, arcosProgreso };

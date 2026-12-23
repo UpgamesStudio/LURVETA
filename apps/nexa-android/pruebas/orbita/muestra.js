@@ -60,6 +60,42 @@
     'rec-borrado': () => P.recBorrado(TAREA, pendientes)
   });
 
+  // Emergencia, cámara y mensajes
+  const GENTE = [{ nombre: 'Marta Gil', nota: 'Mi hermana, termina en 24' }, { nombre: 'Andrés Peña', nota: 'Mi vecino, termina en 80' }, { nombre: 'Lucía Mora', nota: 'Una amiga, termina en 15' }], LOS3 = GENTE.map(g => g.nombre), V = window.VISTAS;
+  const CHAT = [{ txt: '¿Ya saliste?' }, { txt: 'Te dejé la comida en la nevera y las llaves con el portero.' }, { txt: 'Avísame cuando llegues.' }];
+  const PRUEBAS = [{ txt: 'Te oigo con la pantalla apagada', bien: true }, { txt: 'Tres toques al volumen', bien: true }, { txt: 'Puedo llamar a tus 3 contactos', bien: true }, { txt: 'Puedo mandar mensajes de texto', bien: true }, { txt: 'Falta el permiso de ubicación', bien: false }];
+  Object.assign(M, {
+    'ay-contactos': () => P.ayContactos({ contactos: GENTE }, pendientes),
+    'ay-contactos-vacio': () => P.ayContactos({}, pendientes),
+    'ay-agregar': () => P.ayAgregar({ nombre: 'Andrés Peña' }, pendientes),
+    'ay-prueba': () => P.ayPrueba({ pruebas: PRUEBAS, arreglo: { txt: 'Dar el permiso' } }, pendientes),
+    'ay-prueba-bien': () => P.ayPrueba({ pruebas: PRUEBAS.map(p => ({ txt: p.bien ? p.txt : 'Sé dónde estás', bien: true })) }, pendientes),
+    'ay-oye': () => P.escuchando({ oido: 'ayuda, llama a Marta' }, pendientes),
+    'ay-volumen': () => P.ayVolumen({ nombre: 'Marta Gil' }),
+    'ay-llama': () => P.ayLlama({ nombre: 'Marta Gil', siguiente: 'Andrés Peña', contactos: LOS3, ubicacion: 'enviada' }),
+    'ay-llama-busca': () => P.ayLlama({ nombre: 'Maximiliano Castañeda Rodríguez', contactos: ['Maximiliano Castañeda Rodríguez'] }),
+    'ay-sigue': () => P.aySigue({ nombre: 'Marta Gil', siguiente: 'Andrés Peña' }),
+    'ay-falsa': () => P.ayFalsa({ contactos: LOS3 }, pendientes),
+    'ay-bien': () => P.ayBien({ contactos: LOS3 }, pendientes),
+    'ay-sin-senal': () => P.aySinSenal({ intento: 4 }),
+    'ay-nadie': () => P.ayNadie({}),
+    'cam-mirar': () => P.camMirar({ vista: V.mesa() }, pendientes),
+    'cam-frente': () => P.camFrente({ vista: V.mesa(), titulo: 'Una mesa con tres cosas', cosas: [{ txt: 'Un pocillo con tinto', hora: 10, nota: 'cerca de tu mano' }, { txt: 'Unas llaves', hora: 2 }, { txt: 'Un celular boca arriba', hora: 6, nota: 'lo más cerca' }], sigue: '¿el tinto está lleno?' }, pendientes),
+    'cam-papel': () => P.camPapel({ vista: V.papel(), que: 'Es un recibo de la luz', dato: '$84.300', nota: 'Pagas antes del 5 de enero', recordar: 'Recordarme pagarlo' }, pendientes),
+    'cam-papel-texto': () => P.camPapel({ vista: V.papel(), texto: 'Tomar una pastilla cada ocho horas, después de las comidas, durante siete días. No suspender el tratamiento sin avisar.' }, pendientes),
+    'cam-billete': () => P.camBillete({ vista: V.billete(), valor: 50000 }, pendientes),
+    'cam-billete-100': () => P.camBillete({ vista: V.billete(), valor: 100000 }, pendientes),
+    'cam-duda': () => P.camDuda({ vista: V.doblado() }, pendientes),
+    'ms-quien': () => P.msQuien({ chats: [{ nombre: 'Marta Gil', app: 'WhatsApp', n: 3 }, { nombre: 'Taller El Tornillo', app: 'WhatsApp Business', n: 1, audio: true }, { nombre: 'Lucía Mora', app: 'WhatsApp', n: 1 }] }, pendientes),
+    'ms-vacio': () => P.msQuien({}, pendientes),
+    'ms-lee': () => P.msLee({ nombre: 'Marta Gil', app: 'WhatsApp', mensajes: CHAT, i: 1, avance: .5 }, pendientes),
+    'ms-lee-largo': () => P.msLee({ nombre: 'Grupo del edificio', app: 'WhatsApp', mensajes: [{ de: 'Lucía', txt: 'Vecinos, mañana de 8 a 11 cortan el agua por el arreglo del tanque. Llenen un balde esta noche y dejen cerradas las llaves, porque la vez pasada se inundó el segundo piso y nos tocó pagar entre todos.' }, { de: 'Andrés', clase: 'foto' }], i: 0 }, pendientes),
+    'ms-audio': () => P.msAudio({ nombre: 'Taller El Tornillo', app: 'WhatsApp Business', dura: 24 }, pendientes),
+    'ms-responde': () => P.msResponde({ quien: 'Marta Gil', app: 'WhatsApp', dice: 'Ya voy para allá', pidio: 'respóndele que ya voy', fase: 'cuenta', faltan: 3, avance: .25 }, pendientes),
+    'conv-habla': () => { const p = P.msAudio({ nombre: 'Taller El Tornillo', app: 'WhatsApp Business', dura: 24 }, pendientes); p.oido.estado('habla'); return p; },
+    'conv-oyo': () => { const p = P.recSuena(TAREA); p.oido.oye('en diez minutos'); return p; }
+  });
+
   const raiz = document.getElementById('raiz'), escena = O.escena(raiz);
   const espera = ms => new Promise(ok => setTimeout(ok, ms));
   const muestra = window.muestra = { M, escena, lista: Object.keys(M), hechos: [], listo: false };
@@ -98,8 +134,22 @@
     await escena.ir(M['rec-guardado']()); await espera(2200); await escena.ir(M['rec-suena']()); await espera(2600); muestra.fin = true;
   }
 
+  /** La ayuda, de principio a fin, y un billete que primero no se ve bien. Todo con la voz: no se toca ningún botón. */
+  async function ayuda() {
+    const oye = P.escuchando({}, pendientes); await escena.ir(oye); await espera(400);
+    const dicho = 'ayuda llama a Marta'.split(' ');
+    for (let i = 1; i <= dicho.length; i++) { oye.oye(dicho.slice(0, i).join(' ')); await espera(260); }
+    const ll = P.ayLlama({ nombre: 'Marta Gil', siguiente: 'Andrés Peña', contactos: LOS3 }); await escena.ir(ll); await espera(1100); ll.pon({ ubicacion: 'enviada' }); await espera(1500);
+    const si = P.aySigue({ nombre: 'Marta Gil', siguiente: 'Andrés Peña', avance: 0 }); await escena.ir(si);
+    for (let i = 0; i <= 20; i++) { si.pon(i / 50); if (i === 12) si.oido.oye('sí'); if (i === 15) si.oido.oye('sí, ya hablé'); await espera(100); }
+    await escena.ir(P.ayBien({ contactos: LOS3 }, pendientes)); await espera(1500);
+    const du = P.camDuda({ vista: V.doblado() }, pendientes); await escena.ir(du); await espera(1200); du.oido.oye('ahí'); await espera(300); du.oido.oye('ahí está ya'); await espera(600);
+    await escena.ir(P.camBillete({ vista: V.billete(), valor: 50000 }, pendientes)); await espera(2000); muestra.fin = true;
+  }
+
   async function abre(p, o) {
     if (p === 'recorrido') return recorrido();
+    if (p === 'ayuda') return ayuda();
     if (p === 'recordatorio') return recordatorio();
     raiz.classList.toggle('con-teclado', p === 'escribir' && q.has('teclado'));
     muestra.pantalla = M[p](); await escena.ir(muestra.pantalla, o); return muestra.pantalla;

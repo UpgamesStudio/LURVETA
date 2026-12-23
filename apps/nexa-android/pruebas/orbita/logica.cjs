@@ -4,7 +4,7 @@
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-for (const f of ['nucleo.js', 'orden.js', 'recordatorios.js']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../../www/orbita', f), 'utf8'), { filename: f });
+for (const f of ['nucleo.js', 'orden.js', 'recordatorios.js', 'ayuda.js', 'camara.js', 'mensajes.js', 'conversa.js']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../../www/orbita', f), 'utf8'), { filename: f });
 const O = globalThis.Orbita, casi = (a, b, m) => assert.ok(Math.abs(a - b) < .6, `${m || ''} ${a} ≠ ${b}`);
 let bien = 0, mal = 0; const pruebas = []; const prueba = (n, f) => pruebas.push([n, f]);
 
@@ -103,6 +103,39 @@ prueba('lo que Nexa dice de un recordatorio suena natural', () => {
   assert.strictEqual(d.suena({ ...t, nombre: 'Jhonatan' }), 'Jhonatan, son las 3. Tienes que entregar una tarea. Di listo, o en 10 minutos.'); assert.match(d.suena({ ...t, hora: 13 }), /^Es la 1\. /); assert.match(d.suena({ ...t, hora: 13, nombre: 'Ana' }), /^Ana, es la 1\. /);
   assert.strictEqual(d.falta({ dia: 'Mañana' }), '¿A qué hora te aviso mañana?'); assert.strictEqual(d.lista({ dias: [] }), 'No tienes nada pendiente.');
   assert.strictEqual(d.lista({ dias: [{ dia: 'Hoy', items: [{ texto: 'Llamar al taller', hora: 18 }] }, { dia: 'Mañana', items: [t] }] }), 'Tienes 2. Hoy a las 6 de la tarde, llamar al taller. Mañana a las 3 de la tarde, entregar una tarea.');
+});
+
+// Emergencia, cámara, mensajes y conversar
+prueba('pedir ayuda es la frase entera; «ayúdame a…» es una orden normal', () => {
+  for (const t of ['ayuda', 'Nexa, ayuda', '¡Auxilio!', 'nexa socorro', 'emergencia.']) assert.ok(O.ayuda.es(t), t);
+  assert.deepStrictEqual(O.ayuda.pide('nexa ayuda llama a mi hermana Marta'), { palabra: 'ayuda', quien: 'mi hermana Marta', llama: true }); assert.strictEqual(O.ayuda.pide('ayuda, llama al vecino').quien, 'vecino');
+  for (const t of ['ayúdame a buscar un reloj', 'necesito ayuda con la tarea', 'ayuda a mi mamá con el correo', 'busca ayuda para dormir', 'dile a Marta que pido ayuda', '', 'nexa', 'llama a emergencias']) assert.ok(!O.ayuda.es(t), t);
+  assert.deepStrictEqual(O.orden.partes('ayuda, llama a marta'), [[p('Ayuda')], ['llama a'], [p('Marta')]]); assert.deepStrictEqual(O.orden.partes('ayuda llama'), [[p('Ayuda')], ['llama a']]);
+});
+prueba('lo que Nexa dice en una emergencia es corto y claro', () => {
+  const d = O.ayuda.di, l = ['Marta Gil', 'Andrés Peña', 'Inés Mora'];
+  assert.strictEqual(O.ayuda.juntos(l), 'Marta, Andrés e Inés'); assert.strictEqual(O.ayuda.juntos(['Ana Gil', 'Ana Rey']), 'Ana Gil y Ana Rey');
+  assert.strictEqual(d.llama({ nombre: 'Marta Gil', ubicacion: 'enviada' }), 'Llamo a Marta Gil. Ya mandé tu ubicación.'); assert.strictEqual(d.sigue({ nombre: 'Marta Gil', siguiente: 'Andrés Peña' }), '¿Pudiste hablar con Marta? Si no me dices nada, llamo a Andrés Peña.');
+  assert.strictEqual(d.falsa({ contactos: ['Marta Gil'] }), 'Paré. Ya le avisé a Marta que fue una falsa alarma.'); assert.match(d.marcador({}), /123.*abajo en el centro/);
+  assert.match(d.prueba({ pruebas: [{ txt: 'Te oigo', bien: true }, { txt: 'Falta el permiso de ubicación', bien: false }] }), /1 de 2\. No llamé ni escribí a nadie\. Falta el permiso/);
+});
+prueba('un billete se dice como se habla y nunca como auténtico', () => {
+  const d = O.camara.di; assert.strictEqual(d.billete({ valor: 50000 }), 'Parece un billete de 50 mil pesos.'); assert.match(d.billete({ valor: 2000, primera: true }), /2 mil pesos\. Leo el número, pero no sé si es auténtico/);
+  assert.strictEqual(O.camara.plata(1234567), '1.234.567'); assert.strictEqual(d.frente({ titulo: 'Una mesa', cosas: [{ txt: 'Un pocillo', hora: 1 }, { txt: 'Unas llaves', hora: 10, nota: 'cerca' }] }), 'Una mesa. Un pocillo, a la 1. Unas llaves, a las 10, cerca.');
+});
+prueba('los mensajes se cuentan y se describen, también sin texto', () => {
+  const M = O.mensajes; assert.strictEqual(M.di.quien({ chats: [{ nombre: 'Marta', app: 'WhatsApp', n: 3 }, { nombre: 'Taller', app: 'WhatsApp Business', n: 1, audio: true }] }), 'Te escribieron dos. Marta, tres mensajes por WhatsApp. Taller, un audio por WhatsApp Business.');
+  assert.strictEqual(M.di.quien({ chats: [] }), 'No tienes mensajes nuevos.'); assert.strictEqual(M.texto({ de: 'Andrés', clase: 'foto' }), 'Andrés: Una foto'); assert.strictEqual(M.segundos(84), '1:24');
+  assert.strictEqual(M.di.audio(), 'El último mensaje de este chat es un audio. ¿Deseas escucharlo?');
+});
+prueba('se contesta como se habla', () => {
+  const e = O.conversa.entiende;
+  for (const [k, t, a] of [['msAudio', 'sí', 'si'], ['msAudio', 'dale, ponlo', 'si'], ['msAudio', 'no, ahora no', 'no'], ['msAudio', 'mejor después', 'no'], ['msLee', 'respóndele que ya voy', 'responder'], ['msLee', '¿cómo así?', 'repetir'], ['msLee', 'no le respondas, sigue', 'siguiente'],
+    ['aySigue', 'sí, ya hablé', 'hable'], ['aySigue', 'no contestó', 'siguiente'], ['aySigue', 'no', 'siguiente'], ['ayVolumen', 'no, fue sin querer', 'no'], ['ayVolumen', 'ayuda', 'ya'], ['aySinSenal', 'haz ruido', 'ruido'], ['ayNadie', 'sí', 'si'], ['ayNadie', 'llama a la policía', 'si'], ['ayBien', 'sí, avísales', 'avisar'], ['ayBien', 'no', 'no'],
+    ['camMirar', '¿de cuánto es este billete?', 'billete'], ['camMirar', 'qué tengo al frente', 'frente'], ['camMirar', 'léeme esta carta', 'papel'], ['camDuda', 'ya', 'otra'], ['camDuda', 'prende la linterna', 'segundo'], ['camBillete', 'otro', 'otro'], ['camBillete', 'no más, gracias', 'cerrar'],
+    ['recSuena', 'listo', 'listo'], ['recSuena', 'en diez minutos', 'luego'], ['recPaso', 'ya lo hice', 'hecho'], ['recGuardado', 'sí, así está bien', 'bien'], ['recGuardado', 'bórralo', 'borrar'], ['recBorrado', 'deshacer', 'deshacer'], ['enviar', 'espera', 'esperar'], ['enviar', 'envíalo', 'ya'], ['llamada', 'sí', 'contestar'], ['apagar', 'solo la pantalla', 'bloquear'], ['msAudio', 'qué hora es', null], ['msAudio', '', null], ['nada', 'sí', null]]) assert.strictEqual(e(k, t), a, `${k}: «${t}»`);
+  assert.strictEqual(e('aySigue', 'si no me dices nada llamo a andres', O.ayuda.di.sigue({ nombre: 'Marta', siguiente: 'Andrés' })), null, 'la voz de Nexa no se contesta sola'); assert.strictEqual(e('msAudio', '¿deseas escucharlo? sí', O.mensajes.di.audio()), 'si');
+  for (const k in O.conversa.PREGUNTAN) assert.ok(O.conversa.PREGUNTAN[k].di.length <= 34, k);
 });
 
 (async () => {
