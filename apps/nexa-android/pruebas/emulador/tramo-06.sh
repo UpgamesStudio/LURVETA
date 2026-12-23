@@ -169,4 +169,25 @@ gancho "--es escucha 0" 2
 
 $ADB shell input keyevent 3; sleep 2
 gancho "--es oido_prueba 0"
+
+echo "=== 0.6 VERSION FINAL: la que se reparte, instalada encima de la de prueba (puntos 21 y 26) ==="
+# Va de última: al instalarla desaparecen los ganchos de adb. Misma firma, así que entra encima sin desinstalar.
+if [ -f "$S/Nexa-final.apk" ]; then
+  $ADB logcat -c || true
+  echo "final: instalar encima=$(timeout 180 $ADB install -r "$S/Nexa-final.apk" 2>&1 | tail -n 1 | tr -d '\r')"
+  sleep 5
+  $ADB shell am start -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1 || true
+  sleep 15
+  echo "final: proceso vivo=$([ -n "$(timeout 10 $ADB shell pidof com.lurveta.nexa | tr -d '\r')" ] && echo si || echo no)"
+  echo "final: manos enlazadas=$(timeout 15 $ADB shell dumpsys accessibility | grep -i 'Bound services' | grep -c -i -E 'lurveta|nexa')"
+  # el gancho de pruebas ya no existe: pedirle algo por adb no hace nada
+  timeout 20 $ADB shell "$B --es pedir 'prende la linterna'" > /dev/null 2>&1 || true
+  sleep 6
+  echo "final: líneas de detalle en el registro=$(timeout 15 $ADB logcat -d | grep -c -E ' I [A-Za-z]*Nexa[A-Za-z]*: ')"
+  echo "final: cierres=$(timeout 15 $ADB logcat -d | grep -c 'FATAL EXCEPTION')"
+  echo "final: depurable según el teléfono=$(timeout 15 $ADB shell dumpsys package com.lurveta.nexa | grep -c 'DEBUGGABLE')"
+else
+  echo "final: no hay Nexa-final.apk"
+fi
+echo "--- VERSION FINAL ---"
 echo "--- FIN DEL TRAMO 06 ---"

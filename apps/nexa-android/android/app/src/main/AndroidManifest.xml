@@ -3,6 +3,7 @@
 
     <!-- allowBackup=false: la sesión guardada en la app no sale del teléfono en copias de seguridad -->
     <application
+        android:name=".NexaApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

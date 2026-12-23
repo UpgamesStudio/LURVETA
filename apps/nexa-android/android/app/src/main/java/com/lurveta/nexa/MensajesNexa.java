@@ -11,7 +11,6 @@ import android.os.Parcelable;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
-import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -72,17 +71,17 @@ public class MensajesNexa extends NotificationListenerService {
         viva = this;
         int n = 0;
         try { StatusBarNotification[] a = getActiveNotifications(); if (a != null) for (StatusBarNotification s : a) if (tomar(s)) n++; } catch (Exception ignorada) { /* sin acceso todavía */ }
-        Log.i(TAG, "mensajes: acceso a notificaciones activo, " + n + " chats con mensajes");
+        Registro.i(TAG, "mensajes: acceso a notificaciones activo, " + n + " chats con mensajes");
     }
 
     @Override public void onListenerDisconnected() {
         viva = null;
         synchronized (chats) { chats.clear(); }
-        Log.i(TAG, "mensajes: acceso a notificaciones apagado");
+        Registro.i(TAG, "mensajes: acceso a notificaciones apagado");
     }
 
     @Override public void onNotificationPosted(StatusBarNotification s) {
-        try { tomar(s); } catch (Exception e) { Log.w(TAG, "mensajes: una notificación no se pudo leer"); }
+        try { tomar(s); } catch (Exception e) { Registro.w(TAG, "mensajes: una notificación no se pudo leer"); }
     }
 
     // Al abrir el chat (o descartar la notificación) esos mensajes ya no están pendientes
@@ -151,7 +150,7 @@ public class MensajesNexa extends NotificationListenerService {
             if (ya != null) e.chat.dichoHasta = ya;
             chats.put(s.getKey(), e);
         }
-        Log.i(TAG, "mensajes: llegó uno por " + Mensajes.appDicha(app) + " (" + e.chat.mensajes.size() + " en ese chat" + (e.responder != null ? ", se puede responder" : "") + ")");
+        Registro.i(TAG, "mensajes: llegó uno por " + Mensajes.appDicha(app) + " (" + e.chat.mensajes.size() + " en ese chat" + (e.responder != null ? ", se puede responder" : "") + ")");
         return true;
     }
 
@@ -185,10 +184,10 @@ public class MensajesNexa extends NotificationListenerService {
             for (RemoteInput x : r) b.putCharSequence(x.getResultKey(), texto.trim());
             RemoteInput.addResultsToIntent(r, i, b);
             e.responder.actionIntent.send(c, 0, i);
-            Log.i(TAG, "mensajes: respuesta enviada por la notificación de " + Mensajes.appDicha(e.chat.app));
+            Registro.i(TAG, "mensajes: respuesta enviada por la notificación de " + Mensajes.appDicha(e.chat.app));
             return true;
         } catch (Exception x) {
-            Log.w(TAG, "mensajes: la notificación no aceptó la respuesta");
+            Registro.w(TAG, "mensajes: la notificación no aceptó la respuesta");
             return false;
         }
     }

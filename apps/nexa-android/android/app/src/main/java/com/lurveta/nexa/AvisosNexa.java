@@ -58,7 +58,7 @@ final class AvisosNexa {
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
             .setPersisted(true);          // sigue después de reiniciar el teléfono
         // Si Android rechaza la programación, la app sigue: los avisos se ven igual en la campana
-        try { js.schedule(b.build()); } catch (Exception e) { android.util.Log.w("AvisosNexa", "no se pudo programar la revisión", e); }
+        try { js.schedule(b.build()); } catch (Exception e) { Registro.w("AvisosNexa", "no se pudo programar la revisión", e); }
     }
 
     private static void canal(Context c) {

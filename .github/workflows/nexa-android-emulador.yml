@@ -63,6 +63,7 @@ jobs:
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LugaresPrueba 2>&1 | tee -a "$O" || echo "LUGARES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RutinasPrueba 2>&1 | tee -a "$O" || echo "RUTINAS: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.VetadasPrueba 2>&1 | tee -a "$O" || echo "VETADAS: FALLÓ" >> "$O"
+          bash apps/nexa-android/pruebas/registros.sh 2>&1 | tee -a "$O" || echo "REGISTROS: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 101 apps/nexa-android/pruebas/habla-nuevas.txt 36 apps/nexa-android/pruebas/habla-tercera.txt 27 2>&1 | tee -a "$O" || echo "HABLA: FALLÓ" >> "$O"
           python3 apps/nexa-android/herramientas/firma.py --autoprueba 2>&1 | tee -a "$O" || echo "FIRMA: FALLÓ" >> "$O"
       - name: SDK de Android

@@ -29,4 +29,7 @@ ok "la versión que se reparte se compila y lleva la misma firma que la de prueb
 ok "la versión que se reparte no es depurable ni trae las piezas de prueba" "grep -q '^depurable=no' apk-final.txt && grep -q '^piezas=no' apk-final.txt"
 ok "la versión que se reparte no acepta tráfico sin cifrar" "grep -q '^claro=no' apk-final.txt"
 ok "la de prueba sí trae sus piezas: la comprobación de arriba mira de verdad" "unzip -p Nexa-prueba.apk 'classes*.dex' 2> /dev/null | grep -a -q 'com/lurveta/nexa/PruebaOrden'"
+ok "la versión que se reparte entra encima de la de prueba, arranca con sus manos y no es depurable" "tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: instalar encima=Success' && tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: proceso vivo=si' && tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: manos enlazadas=1' && tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: cierres=0' && tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: depurable según el teléfono=0'"
+# Punto 26: nada privado en los registros
+ok "la versión que se reparte no deja ningún detalle en el registro del teléfono" "tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: líneas de detalle en el registro=0' && grep -q 'Registros: .* · 0 mal' ordenes.txt"
 ok "tramo 06 sin cierres inesperados" "grep -q 'FIN DEL TRAMO 06' $E && ! grep -q 'FATAL EXCEPTION' $E"

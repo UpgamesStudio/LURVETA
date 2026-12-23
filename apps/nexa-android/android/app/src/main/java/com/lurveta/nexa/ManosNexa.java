@@ -38,7 +38,6 @@ import android.provider.Settings;
 import android.telephony.PhoneNumberUtils;
 import android.telephony.TelephonyManager;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -118,16 +117,16 @@ public class ManosNexa extends AccessibilityService {
         try {
             android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
             if (info != null) { info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS; setServiceInfo(info); }
-        } catch (Exception e) { Log.w(TAG, "sin botones de volumen", e); }
+        } catch (Exception e) { Registro.w(TAG, "sin botones de volumen", e); }
         try {
             alPresente = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { alDesbloquear(); } };
             registerReceiver(alPresente, new IntentFilter(Intent.ACTION_USER_PRESENT));
-        } catch (Exception e) { Log.w(TAG, "sin aviso de desbloqueo", e); }
-        Log.i(TAG, "encendidas");
+        } catch (Exception e) { Registro.w(TAG, "sin aviso de desbloqueo", e); }
+        Registro.i(TAG, "encendidas");
         // Lo que se pasó con el teléfono apagado se dice ahora, y queda programado lo que sigue
         RutinasNexa.cargar(this);
         ui.postDelayed(vigia, 2500);
-        trabajo.postDelayed(() -> { try { RecordatoriosNexa.alSonar(this); } catch (Exception e) { Log.w(TAG, "recordatorios: no se pudieron revisar al encender"); } }, 6000);
+        trabajo.postDelayed(() -> { try { RecordatoriosNexa.alSonar(this); } catch (Exception e) { Registro.w(TAG, "recordatorios: no se pudieron revisar al encender"); } }, 6000);
     }
 
     @Override
@@ -189,7 +188,7 @@ public class ManosNexa extends AccessibilityService {
         if (emergencia != null) { emergencia.apagar(); emergencia = null; }
         if (panel != null) { panel.destruir(); panel = null; }
         if (hilo != null) { hilo.quitSafely(); hilo = null; }
-        Log.i(TAG, "apagadas");
+        Registro.i(TAG, "apagadas");
     }
 
     boolean ocupado() { return ocupado; }
@@ -209,7 +208,7 @@ public class ManosNexa extends AccessibilityService {
     private int sinOido;
     private boolean dijoSinOido;
     private final Runnable vigia = new Runnable() { @Override public void run() {
-        try { vigilarOido(); } catch (Exception e) { Log.w(TAG, "escucha: el vigilante tropezó: " + e.getClass().getSimpleName()); }
+        try { vigilarOido(); } catch (Exception e) { Registro.w(TAG, "escucha: el vigilante tropezó: " + e.getClass().getSimpleName()); }
         ui.postDelayed(this, pruebaVigiaMs > 0 ? pruebaVigiaMs : 15000);
     } };
 
@@ -232,21 +231,21 @@ public class ManosNexa extends AccessibilityService {
         OidoClave o = OidoClave.activo;
         // Una pausa que nadie soltó (el panel ya se cerró y no hay llamada) dejaría a Nexa sorda sin que se note
         if (OidoClave.msEnPausa() > PAUSA_MAX_MS && !ocupado && (panel == null || !panel.enUso()) && (llamadas == null || !llamadas.enLlamada())) {
-            Log.w(TAG, "escucha: llevaba " + OidoClave.msEnPausa() / 1000 + " s en pausa sin que nadie la usara; la reanudo");
+            Registro.w(TAG, "escucha: llevaba " + OidoClave.msEnPausa() / 1000 + " s en pausa sin que nadie la usara; la reanudo");
             OidoClave.pausa(false);
         }
         if (o != null && !o.sordo()) {
             o.revisar();
             sinOido = 0;
-            if (dijoSinOido && !OidoClave.enPausa()) { dijoSinOido = false; Log.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
+            if (dijoSinOido && !OidoClave.enPausa()) { dijoSinOido = false; Registro.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
             return;
         }
         sinOido++;
-        if (o == null && sinOido == 1 && EscuchaNexa.revivir(this)) { Log.i(TAG, "escucha: nadie esperaba «nexa»; revivo el servicio de escucha"); return; }
+        if (o == null && sinOido == 1 && EscuchaNexa.revivir(this)) { Registro.i(TAG, "escucha: nadie esperaba «nexa»; revivo el servicio de escucha"); return; }
         if (o == null || (o.sordo() && o != oidoPropio)) {
             // El servicio de escucha no arrancó, o arrancó y Android no le deja el micrófono: se escucha desde aquí
             if (o != null) stopService(new Intent(this, EscuchaNexa.class));
-            Log.i(TAG, "escucha: " + (o == null ? "el servicio de escucha no arrancó" : "el servicio de escucha se quedó sin micrófono") + "; escucho desde accesibilidad");
+            Registro.i(TAG, "escucha: " + (o == null ? "el servicio de escucha no arrancó" : "el servicio de escucha se quedó sin micrófono") + "; escucho desde accesibilidad");
             if (oidoPropio != null) oidoPropio.parar();
             oidoPropio = new OidoClave(this, "accesibilidad");
             oidoPropio.empezar();
@@ -258,7 +257,7 @@ public class ManosNexa extends AccessibilityService {
     private void sinOidoYa(String frase, String porQue) {
         if (dijoSinOido) return;
         dijoSinOido = true;
-        Log.w(TAG, "escucha: no se oye «nexa» (" + porQue + "); se le dice a la persona");
+        Registro.w(TAG, "escucha: no se oye «nexa» (" + porQue + "); se le dice a la persona");
         if (panel != null) panel.oidoDormido(true);
         if (!ocupado) decirEnVoz(frase);
     }
@@ -303,7 +302,7 @@ public class ManosNexa extends AccessibilityService {
                 }
                 if (q != null) {
                     esperar("confirmar", "si", null, null, pasos.toString());
-                    Log.i(TAG, "conversación: un envío sin «nexa» pide confirmación");
+                    Registro.i(TAG, "conversación: un envío sin «nexa» pide confirmación");
                     terminar(true, "CONFIRMAR", q, hechos);
                     return;
                 }
@@ -323,7 +322,7 @@ public class ManosNexa extends AccessibilityService {
                         return;
                     }
                 }
-            } catch (Exception e) { Log.w(TAG, "desbloqueo: fallo", e); }
+            } catch (Exception e) { Registro.w(TAG, "desbloqueo: fallo", e); }
             try {
                 for (int i = 0; i < pasos.length() && bien; i++) {
                     if (parar) { bien = false; mensaje = "Lo paraste."; break; }
@@ -337,7 +336,7 @@ public class ManosNexa extends AccessibilityService {
                 }
             } catch (Exception e) {
                 bien = false; mensaje = "Algo falló al usar el teléfono.";
-                Log.w(TAG, "fallo", e);
+                Registro.w(TAG, "fallo", e);
             }
             terminar(bien, "", mensaje, hechos);
         }
@@ -362,7 +361,7 @@ public class ManosNexa extends AccessibilityService {
             Intento r = new Intento();
             soloMirar = sinClave || !Cuidado.pideActuar(tarea);      // sin «nexa», al pensar pasos solo puede moverse y mirar
             freno = null;
-            Log.i(TAG, "tarea pensada: " + (soloMirar ? "solo moverse y mirar" : "puede enviar o cambiar cosas"));
+            Registro.i(TAG, "tarea pensada: " + (soloMirar ? "solo moverse y mirar" : "puede enviar o cambiar cosas"));
             try {
                 String equipo = " [Teléfono: " + equipo() + "]";
                 intentar(tarea.trim(), tarea.trim() + equipo, hechos, r);
@@ -370,7 +369,7 @@ public class ManosNexa extends AccessibilityService {
                 // Si tampoco, lo dice en una frase; no se queda dando vueltas.
                 if (r.atascado && !parar) {
                     String pista = pista(tarea.trim());
-                    Log.i(TAG, "atascada: " + r.mensaje + " · pista=" + (pista == null ? "ninguna" : "sí"));
+                    Registro.i(TAG, "atascada: " + r.mensaje + " · pista=" + (pista == null ? "ninguna" : "sí"));
                     if (pista != null) {
                         burbuja("Averigüé cómo se hace aquí; lo intento otra vez");
                         hechos.put(new Hecho("pista", true, "Averigüé cómo se hace en este teléfono").json());
@@ -383,7 +382,7 @@ public class ManosNexa extends AccessibilityService {
                 }
             } catch (Exception e) {
                 r.bien = false; r.mensaje = "Algo falló al usar el teléfono.";
-                Log.w(TAG, "fallo", e);
+                Registro.w(TAG, "fallo", e);
             } finally {
                 soloMirar = false;
                 freno = null;
@@ -446,7 +445,7 @@ public class ManosNexa extends AccessibilityService {
         for (int paso = 0; paso < MAX_PASOS; paso++) {
             if (parar) { r.mensaje = "Lo paraste."; return; }
             if (paso > 0) quieto(2500);
-            if (vetadaDelante()) { Log.i(TAG, "candado: app vetada delante, no se piensan pasos sobre ella"); r.bien = false; r.codigo = "VETADA"; r.mensaje = Vetadas.AVISO; return; }
+            if (vetadaDelante()) { Registro.i(TAG, "candado: app vetada delante, no se piensan pasos sobre ella"); r.bien = false; r.codigo = "VETADA"; r.mensaje = Vetadas.AVISO; return; }
             List<Nodo> nodos = leer();
             // En plena transición Android puede no dar nada: se espera un poco antes de preguntarle al cerebro
             for (int k = 0; k < 6 && nodos.isEmpty() && !parar; k++) { dormir(400); nodos = leer(); }
@@ -495,7 +494,7 @@ public class ManosNexa extends AccessibilityService {
             String destino = norma(a.optString("paquete") + " " + a.optString("app"));
             if ("abrir_app".equals(tipo) && destino.matches(".*(?:settings|ajustes|configuracion).*") && Parecido.llano(tarea).matches(DIRECTO)) {
                 String directo = Ordenes.suelta(Ordenes.llano(tarea));
-                Log.i(TAG, "sin pasar por Ajustes: " + (directo == null ? "no sé cuál" : directo));
+                Registro.i(TAG, "sin pasar por Ajustes: " + (directo == null ? "no sé cuál" : directo));
                 if (directo != null) { Hecho h = hacer(new JSONObject(directo), null, true); hechos.put(h.json()); burbuja(h); r.bien = h.ok; r.mensaje = h.texto; return; }
                 r.mensaje = "Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».";
                 return;
@@ -509,14 +508,14 @@ public class ManosNexa extends AccessibilityService {
             if (repite || desliza || quieta) {
                 r.atascado = true;
                 r.mensaje = repite ? "Estaba repitiendo lo mismo sin avanzar y me detuve." : desliza ? "Deslicé varias veces sin encontrarlo y me detuve." : "La pantalla no cambiaba con lo que hacía y me detuve.";
-                Log.i(TAG, "sin avanzar: " + f);
+                Registro.i(TAG, "sin avanzar: " + f);
                 return;
             }
             String nota = a.optString("nota");
             if (!nota.isEmpty()) burbuja(nota);
             Hecho h = hacer(a, nodos, false);
             hechos.put(h.json());
-            if (freno != null) { r.codigo = "FRENO"; r.mensaje = freno; Log.i(TAG, "freno: " + h.texto); return; }
+            if (freno != null) { r.codigo = "FRENO"; r.mensaje = freno; Registro.i(TAG, "freno: " + h.texto); return; }
             if (nota.isEmpty()) burbuja(h);
         }
         r.atascado = true;
@@ -606,7 +605,7 @@ public class ManosNexa extends AccessibilityService {
         // Una voz que sale del propio teléfono no da órdenes: si otra app está sonando, ese «nexa» pudo decirlo un video o
         // una nota de voz. La orden se hace, pero lo que envíe o llame pide un «sí» (la emergencia queda libre).
         boolean dudosa = Sonido.suenaOtraApp(this) && !Ordenes.esEmergencia(orden);
-        if (dudosa) Log.i(TAG, "escucha: «nexa» con otra app sonando; lo que envíe o llame pide un sí");
+        if (dudosa) Registro.i(TAG, "escucha: «nexa» con otra app sonando; lo que envíe o llame pide un sí");
         panel.enviar(orden, dudosa);
     }
 
@@ -636,9 +635,9 @@ public class ManosNexa extends AccessibilityService {
         // Una emergencia no espera a que Nexa termine otra cosa: la corta y pide ayuda de una vez
         if (ocupado && emergencia != null && Ordenes.esEmergencia(texto)) {
             parar = true;
-            Log.i(TAG, "emergencia: se pidió con Nexa ocupada, corta lo anterior");
+            Registro.i(TAG, "emergencia: se pidió con Nexa ocupada, corta lo anterior");
             final String t = texto;
-            new Thread(() -> { try { JSONObject a = new JSONArray(Ordenes.entender(t)).getJSONObject(0); String dicho = pedirAyuda(a.optString("contacto")); if (dicho == null) emergencia.ofrecerLinea("No tienes contactos de emergencia guardados."); else decirEnVoz(dicho); } catch (Exception e) { Log.w(TAG, "emergencia: fallo", e); } }).start();
+            new Thread(() -> { try { JSONObject a = new JSONArray(Ordenes.entender(t)).getJSONObject(0); String dicho = pedirAyuda(a.optString("contacto")); if (dicho == null) emergencia.ofrecerLinea("No tienes contactos de emergencia guardados."); else decirEnVoz(dicho); } catch (Exception e) { Registro.w(TAG, "emergencia: fallo", e); } }).start();
             return true;
         }
         if (ocupado) return false;
@@ -831,7 +830,7 @@ public class ManosNexa extends AccessibilityService {
                     for (String a : Plan.ACCIONES) acciones.put(a);
                     long t0 = SystemClock.uptimeMillis();
                     Red.Respuesta r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(frase, 500)).put("contexto", contexto).put("acciones", acciones), 15000);
-                    Log.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
+                    Registro.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
                     if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
                     if (r.status == 404 || r.status == 405 || r.status == 501 || r.status == 403) sinPlanHasta = SystemClock.uptimeMillis() + 600000;
                     else if (r.status >= 200 && r.status < 300 && r.json.optBoolean("ok")) {
@@ -858,27 +857,27 @@ public class ManosNexa extends AccessibilityService {
                                     limpio.put(o);
                                 }
                                 if (v.motivo == null) {
-                                    Log.i(TAG, "plan: " + limpio.length() + " pasos " + limpio);
+                                    Registro.i(TAG, "plan: " + limpio.length() + " pasos " + limpio);
                                     ejecutar(limpio);
                                     return;
                                 }
                             }
-                            Log.i(TAG, "plan: descartado, " + v.motivo);
+                            Registro.i(TAG, "plan: descartado, " + v.motivo);
                         } else if (!pregunta.isEmpty()) {
                             // Falta un dato de verdad: una sola pregunta corta, y la respuesta vuelve al servidor con la frase de antes
                             esperar("plan", "respuesta", null, null, frase);
                             esperaPregunta = recorta(pregunta, 160);
-                            Log.i(TAG, "plan: pregunta");
+                            Registro.i(TAG, "plan: pregunta");
                             terminar(true, "PREGUNTA", esperaPregunta, new JSONArray());
                             return;
-                        } else if (r.json.optBoolean("charla")) { Log.i(TAG, "plan: es charla"); charla(frase); return; }
-                        else Log.i(TAG, "plan: a improvisar");
+                        } else if (r.json.optBoolean("charla")) { Registro.i(TAG, "plan: es charla"); charla(frase); return; }
+                        else Registro.i(TAG, "plan: a improvisar");
                         sinPlan(frase);
                         return;
                     }
                 }
             } catch (Exception e) {
-                Log.w(TAG, "plan: fallo", e);
+                Registro.w(TAG, "plan: fallo", e);
             }
             sinPlan(frase);
         });
@@ -907,7 +906,7 @@ public class ManosNexa extends AccessibilityService {
     private void terminar(boolean bien, String codigo, String mensaje, JSONArray hechos) {
         JSONObject r = new JSONObject();
         try { r.put("ok", bien).put("codigo", codigo).put("mensaje", mensaje == null ? "" : mensaje).put("pasos", hechos).put("espera", espera != null).put("dicho", PanelNexa.frase(r.put("pasos", hechos))); JSONObject e = espera; if (e != null) r.put("pregunta", new JSONObject().put("tipo", e.optString("tipo")).put("falta", e.optString("falta"))); JSONObject fin = hechos.length() > 0 ? hechos.optJSONObject(hechos.length() - 1) : null; if (fin != null && fin.optBoolean("mudo") && (mensaje == null || mensaje.isEmpty())) r.put("mudo", true); } catch (Exception ignorada) { /* claves fijas */ }
-        Log.i(TAG, "fin ok=" + bien + " codigo=" + codigo + " pasos=" + hechos.length());
+        Registro.i(TAG, "fin ok=" + bien + " codigo=" + codigo + " pasos=" + hechos.length());
         ultimo = r.toString();
         ocupado = false;
         ui.post(this::quitarBurbuja);
@@ -983,7 +982,7 @@ public class ManosNexa extends AccessibilityService {
     boolean vetadaDelante() { return vetada(raizDeApp()); }
 
     private Hecho veto(String tipo) {
-        Log.i(TAG, "candado: app de banco, de dinero o de claves; no se hace «" + tipo + "»");
+        Registro.i(TAG, "candado: app de banco, de dinero o de claves; no se hace «" + tipo + "»");
         return new Hecho(tipo, false, Vetadas.AVISO);
     }
 
@@ -1303,7 +1302,7 @@ public class ManosNexa extends AccessibilityService {
                 if (r == null) return new Hecho(tipo, true, "No tengo una rutina con ese nombre. " + Rutinas.todas(todas));
                 todas.remove(r);
                 RutinasNexa.guardar(this, todas);
-                Log.i(TAG, "rutinas: una borrada, quedan " + todas.size());
+                Registro.i(TAG, "rutinas: una borrada, quedan " + todas.size());
                 return new Hecho(tipo, true, "Listo, borré la rutina «" + r.nombre + "»" + (r.fabrica ? ". Si la quieres de vuelta, di «restaura las rutinas de fábrica»" : ""));
             }
             case "rutinas_restaurar": { RutinasNexa.restaurar(this); return new Hecho(tipo, true, "Listo, «buenas noches» y «buenos días» quedaron como venían. Las que tú creaste siguen igual"); }
@@ -1397,7 +1396,7 @@ public class ManosNexa extends AccessibilityService {
         String p = pendientes;
         pendientes = null;
         if (p == null || SystemClock.uptimeMillis() > pendientesHasta) return;
-        Log.i(TAG, "desbloqueo: sigo con lo pendiente");
+        Registro.i(TAG, "desbloqueo: sigo con lo pendiente");
         ui.postDelayed(() -> { paraPanel = true; if (!ordenar(p)) paraPanel = false; }, 900);
     }
 
@@ -1449,13 +1448,13 @@ public class ManosNexa extends AccessibilityService {
                 @SuppressWarnings("deprecation")
                 PowerManager.WakeLock w = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "nexa:despertar");
                 w.acquire(10000);
-            } catch (Exception e) { Log.w(TAG, "desbloqueo: sin permiso para encender", e); }
+            } catch (Exception e) { Registro.w(TAG, "desbloqueo: sin permiso para encender", e); }
             for (int k = 0; k < 8 && !pm.isInteractive(); k++) dormir(250);
-            Log.i(TAG, "desbloqueo: pantalla " + (pm.isInteractive() ? "encendida" : "sigue apagada"));
+            Registro.i(TAG, "desbloqueo: pantalla " + (pm.isInteractive() ? "encendida" : "sigue apagada"));
             if (!pm.isInteractive()) return "No pude encender la pantalla desde aquí.";
             dormir(700);
         }
-        if (!km.isKeyguardLocked()) { Log.i(TAG, "desbloqueo: sin bloqueo, listo"); return null; }
+        if (!km.isKeyguardLocked()) { Registro.i(TAG, "desbloqueo: sin bloqueo, listo"); return null; }
         DisplayMetrics dm = getResources().getDisplayMetrics();
         // Deslizar hacia arriba: sin PIN quita el bloqueo; con PIN muestra el teclado. El gesto empieza donde no hay nada
         // de Nexa (su panel vive abajo), para que caiga en la pantalla de bloqueo y no en ella misma.
@@ -1468,19 +1467,19 @@ public class ManosNexa extends AccessibilityService {
             dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(p, 0, 260)).build(), null, null);
             dormir(1400);
         }
-        if (!km.isKeyguardLocked()) { Log.i(TAG, "desbloqueo: sin PIN, listo"); return null; }
+        if (!km.isKeyguardLocked()) { Registro.i(TAG, "desbloqueo: sin PIN, listo"); return null; }
         if (!km.isDeviceSecure()) return "Encendí la pantalla, pero no pude quitar el bloqueo: desliza tú.";
-        if (teclasDelPin().size() < 10) { Log.i(TAG, "desbloqueo: no es un PIN"); return "Encendí la pantalla. Este bloqueo es de patrón, huella o contraseña, y ese lo pones tú."; }
-        if (!pruebaSecreto && (panel == null || !panel.oyeEnSecreto())) { Log.i(TAG, "desbloqueo: sin reconocimiento de voz dentro del teléfono"); return "Encendí la pantalla. Este celular no reconoce la voz sin internet, así que el PIN lo marcas tú."; }
+        if (teclasDelPin().size() < 10) { Registro.i(TAG, "desbloqueo: no es un PIN"); return "Encendí la pantalla. Este bloqueo es de patrón, huella o contraseña, y ese lo pones tú."; }
+        if (!pruebaSecreto && (panel == null || !panel.oyeEnSecreto())) { Registro.i(TAG, "desbloqueo: sin reconocimiento de voz dentro del teléfono"); return "Encendí la pantalla. Este celular no reconoce la voz sin internet, así que el PIN lo marcas tú."; }
         for (int intento = 0; intento < 2 && !parar; intento++) {
             String dicho = oirEnSecreto(intento == 0 ? "Dime tu PIN." : "Ese PIN no entró. Dímelo una vez más.");
             if (dicho == null) return "Encendí la pantalla. Aquí no puedo oír el PIN sin que salga del teléfono, así que lo marcas tú.";
             String pin = Ordenes.digitos(dicho);
-            if (pin.isEmpty()) { Log.i(TAG, "desbloqueo: no oí un PIN"); if (intento == 0) continue; return "No alcancé a oír el PIN. La pantalla quedó encendida para que lo marques tú."; }
+            if (pin.isEmpty()) { Registro.i(TAG, "desbloqueo: no oí un PIN"); if (intento == 0) continue; return "No alcancé a oír el PIN. La pantalla quedó encendida para que lo marques tú."; }
             Map<Character, Nodo> teclas = teclasDelPin();
             if (teclas.size() < 10) return "Encendí la pantalla, pero el teclado del PIN ya no está a la vista. Márcalo tú.";
             for (int i = 0; i < pin.length(); i++) { tocar(teclas.get(pin.charAt(i))); dormir(140); }
-            Log.i(TAG, "desbloqueo: PIN marcado");             // nunca el PIN ni cuántos dígitos tiene
+            Registro.i(TAG, "desbloqueo: PIN marcado");             // nunca el PIN ni cuántos dígitos tiene
             // Algunos teclados piden confirmar con «Intro» u «OK»; otros entran solos
             dormir(500);
             if (km.isKeyguardLocked()) for (Nodo n : leerTodo()) {
@@ -1488,8 +1487,8 @@ public class ManosNexa extends AccessibilityService {
                 if (id.endsWith("key_enter") || id.endsWith("/ok") || e.matches("(?:enter|intro|aceptar|ok|confirmar|listo|done)")) { tocar(n); break; }
             }
             for (int k = 0; k < 14 && km.isKeyguardLocked(); k++) dormir(250);
-            if (!km.isKeyguardLocked()) { Log.i(TAG, "desbloqueo: listo"); return null; }
-            Log.i(TAG, "desbloqueo: ese PIN no entró");
+            if (!km.isKeyguardLocked()) { Registro.i(TAG, "desbloqueo: listo"); return null; }
+            Registro.i(TAG, "desbloqueo: ese PIN no entró");
             dormir(900);
         }
         return "El PIN no entró dos veces y me detuve, para no bloquear el celular. Quedó en la pantalla del PIN.";
@@ -1512,7 +1511,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private boolean abrirUrl(String url) {
-        if (Vetadas.direccion(url)) { Log.i(TAG, "candado: no se abre la web de un banco"); return false; }
+        if (Vetadas.direccion(url)) { Registro.i(TAG, "candado: no se abre la web de un banco"); return false; }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;
@@ -1667,7 +1666,7 @@ public class ManosNexa extends AccessibilityService {
             dentro = entrada || (cuadro && nombre);
         }
         if (sinWa) return new Hecho("chat", false, "El número de " + c[0] + " no está en " + cual + ". No abrí ningún chat");
-        Log.i(TAG, "chat: " + (dentro ? "abierto y comprobado" : "sin poder comprobarlo") + " en " + pk);
+        Registro.i(TAG, "chat: " + (dentro ? "abierto y comprobado" : "sin poder comprobarlo") + " en " + pk);
         return dentro ? new Hecho("chat", true, "Abrí el chat de " + c[0] + " en " + cual)
             : new Hecho("chat", false, "Abrí " + cual + " con el número de " + c[0] + ", pero no pude comprobar que quedó en su chat. No toqué nada más");
     }
@@ -1803,7 +1802,7 @@ public class ManosNexa extends AccessibilityService {
                 Red.Respuesta r = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000);
                 if (r.status == 429 && "IA_EN_CURSO".equals(r.txt("code"))) { dormir(2500); r = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000); }
                 String code = r.txt("code");
-                Log.i(TAG, "mirar: " + modo + ", respuesta " + r.status + (code.isEmpty() ? "" : " " + code));
+                Registro.i(TAG, "mirar: " + modo + ", respuesta " + r.status + (code.isEmpty() ? "" : " " + code));
                 if (r.status == 404 || r.status == 405 || r.status == 501) { sinFotoHasta = SystemClock.uptimeMillis() + 600000; return null; }
                 if (r.status == 0 || r.status >= 500) return null;          // sin conexión o el modelo de imagen no respondió: queda el texto
                 if (r.status == 413 && k + 1 < medidas.length) continue;
@@ -1816,7 +1815,7 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho("pantalla", true, "describir".equals(modo) ? primeroLoImportante(t) : t);
             }
         } catch (Exception e) {
-            Log.w(TAG, "mirar: fallo", e);
+            Registro.w(TAG, "mirar: fallo", e);
         }
         return null;
     }
@@ -2075,7 +2074,7 @@ public class ManosNexa extends AccessibilityService {
         if (sin != null) return sin;
         List<Mensajes.Chat> todos = MensajesNexa.pendientes(), l = deApp(todos, app);
         String cual = "business".equals(app) ? "WhatsApp Business" : "WhatsApp";
-        Log.i(TAG, "mensajes: " + modo + ", " + l.size() + " chats y " + Mensajes.cuenta(l) + " sin decir");
+        Registro.i(TAG, "mensajes: " + modo + ", " + l.size() + " chats y " + Mensajes.cuenta(l) + " sin decir");
         // Con la pantalla bloqueada se respeta lo que el teléfono ya decidió mostrar ahí
         if (!pantallaLista() && ocultaEnBloqueo() && !"repite".equals(modo)) {
             int n = Mensajes.cuenta(l);
@@ -2168,7 +2167,7 @@ public class ManosNexa extends AccessibilityService {
         }
         lecturaHasta = SystemClock.uptimeMillis() + 300000;
         if (boton == null || !tocar(boton)) return new Hecho(tipo, false, "Abrí el chat de " + quien + ", pero no encontré el botón del audio. Tócalo para oírlo");
-        Log.i(TAG, "mensajes: suena el audio (chat abierto por su notificación)");
+        Registro.i(TAG, "mensajes: suena el audio (chat abierto por su notificación)");
         return new Hecho(tipo, true, "Suena el audio de " + quien + ". El chat quedó como leído.").mudo();
     }
 
@@ -2234,12 +2233,12 @@ public class ManosNexa extends AccessibilityService {
             String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000);
             String lo = oido == null ? "" : norma(oido);
             if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto)\\b.*")) {
-                Log.i(TAG, "mensajes: la persona detuvo la respuesta");
+                Registro.i(TAG, "mensajes: la persona detuvo la respuesta");
                 return new Hecho(tipo, true, "Listo, no lo envié.");
             }
             if (oido == null || (!lo.isEmpty() && !lo.matches("^(?:si|dale|envialo|enviala|mandalo|mandala|ok|okay|listo|de una|hagale|hazlo|correcto)\\b.{0,20}$"))) {
                 // No se pudo oír bien el silencio (la cortaron, o dijo otra cosa): no se envía a ciegas
-                Log.i(TAG, "mensajes: sin silencio claro, la respuesta espera un sí");
+                Registro.i(TAG, "mensajes: sin silencio claro, la respuesta espera un sí");
                 esperar("confirmar", "si", null, null, confirmar);
                 return new Hecho(tipo, true, "No lo envié todavía. ¿Lo envío? Dime sí o no.");
             }
@@ -2338,7 +2337,7 @@ public class ManosNexa extends AccessibilityService {
         while (elegido == null && !parar) {
             List<Nodo> nodos = leer();
             // El video anterior quedó encima de los resultados: se minimiza una vez
-            if (youtube && !volvi && hayReproductorEncima(nodos)) { volvi = true; Log.i(TAG, "elegir: había un video encima, lo minimizo"); performGlobalAction(GLOBAL_ACTION_BACK); dormir(1300); continue; }
+            if (youtube && !volvi && hayReproductorEncima(nodos)) { volvi = true; Registro.i(TAG, "elegir: había un video encima, lo minimizo"); performGlobalAction(GLOBAL_ACTION_BACK); dormir(1300); continue; }
             int van = 0;
             for (Nodo x : nodos) {
                 if (x.r.top < dm.heightPixels * 0.12 || x.r.bottom > dm.heightPixels * 0.95 || x.edita || !x.clic) continue;
@@ -2361,7 +2360,7 @@ public class ManosNexa extends AccessibilityService {
         if (!tocar(elegido)) return new Hecho("elegir", false, "No pude abrir " + cual);
         titulo = titulo.split("\\s[-–—·|]\\s|\\n")[0].trim();
         String nombre = titulo.isEmpty() || titulo.length() > 70 ? cual : "«" + titulo + "»";
-        Log.i(TAG, "elegir: abrí " + cual);
+        Registro.i(TAG, "elegir: abrí " + cual);
         // ¿Empezó a sonar? Solo se afirma lo que se comprueba
         if (!sonaba && am != null && (youtube || tiktok || sitio.toLowerCase().contains("spotify"))) {
             for (int k = 0; k < 12 && !parar; k++) { dormir(600); if (am.isMusicActive()) return new Hecho("elegir", true, "Abrí " + nombre + " y ya está sonando"); }
@@ -2547,7 +2546,7 @@ public class ManosNexa extends AccessibilityService {
                 dormir(250);
             }
             if (bloquea && !parar) { Hecho h = hacer(new JSONObject().put("tipo", "bloquear"), null, true); (h.ok ? hechos : fallos).add(h.texto); }
-            Log.i(TAG, "rutinas: hecha (" + hechos.size() + " bien, " + fallos.size() + " mal)");
+            Registro.i(TAG, "rutinas: hecha (" + hechos.size() + " bien, " + fallos.size() + " mal)");
             Hecho fin = new Hecho(tipo, !hechos.isEmpty() || fallos.isEmpty(), Rutinas.resumen(r.nombre, hechos, fallos));
             return reservado ? fin.reservado() : fin;
         } catch (Exception e) {
@@ -2578,7 +2577,7 @@ public class ManosNexa extends AccessibilityService {
         r.vista = true;
         if (ya != null) todas.set(todas.indexOf(ya), r); else todas.add(r);
         RutinasNexa.guardar(this, todas);
-        Log.i(TAG, "rutinas: una " + (ya != null ? "cambiada" : "guardada") + ", van " + todas.size());
+        Registro.i(TAG, "rutinas: una " + (ya != null ? "cambiada" : "guardada") + ", van " + todas.size());
         return new Hecho(tipo, true, "Listo, guardé «" + r.nombre + "». Di «nexa, " + r.nombre + "» cuando la quieras");
     }
 
@@ -2602,7 +2601,7 @@ public class ManosNexa extends AccessibilityService {
         String dicho = d == null ? "" : Lugares.dondeDicho(d[0], d[1], d[2], d[3], l.hasAccuracy() ? l.getAccuracy() : 0);
         if (dicho.isEmpty()) dicho = "No pude averiguar la dirección; sin internet solo tengo las coordenadas: " + Lugares.coordenadas(l.getLatitude(), l.getLongitude()) + ".";
         if (vieja > 5 * 60000L) dicho = "No logré una ubicación nueva. La última que tuve es de hace " + Lugares.haceDicho(vieja) + ". " + dicho;
-        Log.i(TAG, "ubicación: dicha (" + (d == null ? "sin dirección" : "con dirección") + ", precisión " + (l.hasAccuracy() ? Math.round(l.getAccuracy()) + " m" : "desconocida") + ")");
+        Registro.i(TAG, "ubicación: dicha (" + (d == null ? "sin dirección" : "con dirección") + ", precisión " + (l.hasAccuracy() ? Math.round(l.getAccuracy()) + " m" : "desconocida") + ")");
         return new Hecho(tipo, true, dicho).reservado();
     }
 
@@ -2657,7 +2656,7 @@ public class ManosNexa extends AccessibilityService {
         }
         String app = UbicacionNexa.abrirRuta(this, l, l == null ? destino : "", modo);
         if (app == null) return new Hecho(tipo, false, "No encontré Google Maps ni otra app de mapas en el teléfono");
-        Log.i(TAG, "ubicación: ruta abierta (" + (l != null ? "lugar guardado" : "sitio dicho") + ", " + modo + ", " + app + ")");
+        Registro.i(TAG, "ubicación: ruta abierta (" + (l != null ? "lugar guardado" : "sitio dicho") + ", " + modo + ", " + app + ")");
         String a = l != null ? Lugares.tuyo(l.nombre) : destino.trim();
         String dicho = "otra".equals(app) ? "No está Google Maps; abrí " + a + " en la app de mapas que hay"
             : "bus".equals(modo) ? "Abrí en Google Maps las rutas en bus a " + a + ". Pregúntame «¿qué dice ahí?» y te las leo"
@@ -2679,7 +2678,7 @@ public class ManosNexa extends AccessibilityService {
         // En una llamada no habla encima: queda la notificación, que vibra
         try {
             android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE);
-            if (tm != null && checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED && tm.getCallState() != android.telephony.TelephonyManager.CALL_STATE_IDLE) { Log.i(TAG, "recordatorios: hay una llamada, no lo digo en voz alta"); return; }
+            if (tm != null && checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED && tm.getCallState() != android.telephony.TelephonyManager.CALL_STATE_IDLE) { Registro.i(TAG, "recordatorios: hay una llamada, no lo digo en voz alta"); return; }
         } catch (Exception ignorada) { /* sin permiso: lo dice */ }
         if (!pregunta) { decirEnVoz(texto); return; }
         // «Nexa, listo» o «nexa, en 10 minutos» también valen durante unos minutos, aunque no alcance a oír la respuesta ahora
@@ -2749,7 +2748,7 @@ public class ManosNexa extends AccessibilityService {
             boolean oscuro = r.oscuro;
             soltar(r);
             if (t1 == null && t2 == null) return new Hecho(tipo, false, "El lector de letras de este teléfono no respondió. Inténtalo otra vez en un momento");
-            Log.i(TAG, "billete: intento " + intento + ", lecturas " + Billetes.valor(t1) + " y " + Billetes.valor(t2));
+            Registro.i(TAG, "billete: intento " + intento + ", lecturas " + Billetes.valor(t1) + " y " + Billetes.valor(t2));
             String dicho = Billetes.respuesta(t1, t2, primera);
             if (dicho != null) {
                 if (primera) Ajustes.billeteAvisado(this, true);
@@ -2820,7 +2819,7 @@ public class ManosNexa extends AccessibilityService {
         android.graphics.Bitmap c = f < 1f ? android.graphics.Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * f), Math.round(b.getHeight() * f), true) : b;
         java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
         c.compress(android.graphics.Bitmap.CompressFormat.JPEG, calidad, o);
-        Log.i(TAG, "foto de la cámara: " + c.getWidth() + "x" + c.getHeight() + ", " + o.size() / 1024 + " KB");
+        Registro.i(TAG, "foto de la cámara: " + c.getWidth() + "x" + c.getHeight() + ", " + o.size() / 1024 + " KB");
         if (c != b) c.recycle();
         return android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP);
     }
@@ -2847,7 +2846,7 @@ public class ManosNexa extends AccessibilityService {
                 Red.Respuesta x = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000);
                 if (x.status == 429 && "IA_EN_CURSO".equals(x.txt("code"))) { dormir(2500); x = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000); }
                 String code = x.txt("code");
-                Log.i(TAG, "cámara: foto enviada, respuesta " + x.status + (code.isEmpty() ? "" : " " + code));
+                Registro.i(TAG, "cámara: foto enviada, respuesta " + x.status + (code.isEmpty() ? "" : " " + code));
                 if (x.status == 413 && k + 1 < medidas.length) continue;
                 if (x.status == 0) return new Hecho(tipo, false, "Sin conexión con Lurveta. Sin internet sí puedo leer un papel o un billete");
                 if (x.status == 401) return new Hecho(tipo, false, "Tu sesión terminó. Abre Nexa y entra otra vez");
@@ -2861,7 +2860,7 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, true, p.isEmpty() && !esBillete ? primeroLoImportante(t) : t).reservado();
             }
         } catch (Exception e) {
-            Log.w(TAG, "cámara: fallo al enviar la foto (" + e.getClass().getSimpleName() + ")");
+            Registro.w(TAG, "cámara: fallo al enviar la foto (" + e.getClass().getSimpleName() + ")");
         } finally {
             soltar(r);
         }
@@ -2878,7 +2877,7 @@ public class ManosNexa extends AccessibilityService {
 
     String fotoDePantalla(final int lado, final int calidad) {
         if (Build.VERSION.SDK_INT < 30) return null;
-        if (vetadaDelante()) { Log.i(TAG, "candado: no se toma foto de una app vetada"); return null; }
+        if (vetadaDelante()) { Registro.i(TAG, "candado: no se toma foto de una app vetada"); return null; }
         esconderLoMio(true);
         dormir(300);
         try { return foto(lado, calidad); } finally { esconderLoMio(false); }
@@ -2900,19 +2899,19 @@ public class ManosNexa extends AccessibilityService {
                             if (f < 1f) { android.graphics.Bitmap c = android.graphics.Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * f), Math.round(b.getHeight() * f), true); b.recycle(); b = c; }
                             java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
                             b.compress(android.graphics.Bitmap.CompressFormat.JPEG, calidad, o);
-                            Log.i(TAG, "foto: " + b.getWidth() + "x" + b.getHeight() + ", " + o.size() / 1024 + " KB");
+                            Registro.i(TAG, "foto: " + b.getWidth() + "x" + b.getHeight() + ", " + o.size() / 1024 + " KB");
                             b.recycle();
                             out[0] = android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP);
                         }
                         hb.close();
-                    } catch (Throwable t) { Log.w(TAG, "foto: no se pudo preparar", t); }
+                    } catch (Throwable t) { Registro.w(TAG, "foto: no se pudo preparar", t); }
                     listo.countDown();
                 }
-                @Override public void onFailure(int codigo) { Log.i(TAG, "foto: Android no la dio (" + codigo + ")"); listo.countDown(); }
+                @Override public void onFailure(int codigo) { Registro.i(TAG, "foto: Android no la dio (" + codigo + ")"); listo.countDown(); }
             });
             listo.await(5, java.util.concurrent.TimeUnit.SECONDS);
         } catch (Throwable t) {
-            Log.w(TAG, "foto: fallo", t);
+            Registro.w(TAG, "foto: fallo", t);
         }
         return out[0];
     }
@@ -3218,7 +3217,7 @@ public class ManosNexa extends AccessibilityService {
             if (quedo == null || quedo == encender || vez == 1) break;
             Nodo p = interruptor(wifi);
             if (p == null) break;
-            Log.i(TAG, "ajuste: el interruptor no cambió, segundo toque");
+            Registro.i(TAG, "ajuste: el interruptor no cambió, segundo toque");
             ok = tocar(p);
         }
         performGlobalAction(GLOBAL_ACTION_BACK);
@@ -3314,7 +3313,7 @@ public class ManosNexa extends AccessibilityService {
     // El resultado de un paso. Si trae mensajes de la persona, al registro del teléfono va solo de qué fue, nunca el texto.
     private void burbuja(Hecho h) {
         if (!h.reservado) { burbuja(h.texto); return; }
-        Log.i(TAG, "paso: (" + h.tipo + ": no se registra)");
+        Registro.i(TAG, "paso: (" + h.tipo + ": no se registra)");
         Oyente o = oyente;
         if (o != null) o.paso(h.texto);
         final String de = h.tipo.startsWith("recordatorio") || "agenda".equals(h.tipo) ? "recordatorios" : "camara".equals(h.tipo) ? "cámara" : h.tipo.matches("ubicacion|navegar|lugares|lugar_.*") ? "ubicación" : "mensajes";
@@ -3322,7 +3321,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private void burbuja(final String texto) {
-        Log.i(TAG, "paso: " + texto);
+        Registro.i(TAG, "paso: " + texto);
         Oyente o = oyente;
         if (o != null) o.paso(texto);
         ui.post(() -> { if (burbujaTexto != null) burbujaTexto.setText("Nexa · " + texto); });
@@ -3374,7 +3373,7 @@ public class ManosNexa extends AccessibilityService {
             burbuja = caja;
         } catch (Exception e) {
             burbuja = null;
-            Log.w(TAG, "sin burbuja", e);
+            Registro.w(TAG, "sin burbuja", e);
         }
     }
 

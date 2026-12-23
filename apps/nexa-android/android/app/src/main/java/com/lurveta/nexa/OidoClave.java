@@ -12,7 +12,6 @@ import android.os.SystemClock;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
-import android.util.Log;
 
 // El oído que espera la palabra «nexa». Es el bucle que antes vivía dentro de EscuchaNexa, separado para que
 // lo pueda sostener cualquiera de los dos: el servicio con aviso fijo (EscuchaNexa) o, si Android no deja
@@ -38,7 +37,7 @@ final class OidoClave implements RecognitionListener {
     private volatile long latido;
     private volatile int sinMicro;
     private final Runnable otraVez = this::escuchar;
-    private final Runnable microSuyo = () -> { if (sinMicro > 0) Log.i("ManosNexa", "escucha: el micrófono volvió a dejarse usar"); sinMicro = 0; };
+    private final Runnable microSuyo = () -> { if (sinMicro > 0) Registro.i("ManosNexa", "escucha: el micrófono volvió a dejarse usar"); sinMicro = 0; };
 
     OidoClave(Context c, String desde) { this.c = c; this.desde = desde; }
 
@@ -51,7 +50,7 @@ final class OidoClave implements RecognitionListener {
         latido = SystemClock.uptimeMillis();
         ui.removeCallbacks(otraVez);
         ui.postDelayed(otraVez, 400);
-        Log.i(TAG, "escucha: oído de «nexa» desde " + desde);
+        Registro.i(TAG, "escucha: oído de «nexa» desde " + desde);
     }
 
     void parar() {
@@ -94,7 +93,7 @@ final class OidoClave implements RecognitionListener {
     boolean revisar() {
         if (parado || pausada || activo != this) return false;
         if (SystemClock.uptimeMillis() - latido < TRABADO_MS) return false;
-        Log.w(TAG, "escucha: el oído llevaba " + (SystemClock.uptimeMillis() - latido) / 1000 + " s sin dar señal; lo rehago");
+        Registro.w(TAG, "escucha: el oído llevaba " + (SystemClock.uptimeMillis() - latido) / 1000 + " s sin dar señal; lo rehago");
         latido = SystemClock.uptimeMillis();
         ui.post(() -> { ui.removeCallbacks(otraVez); soltar(); ui.postDelayed(otraVez, 300); });
         return true;
@@ -108,11 +107,11 @@ final class OidoClave implements RecognitionListener {
                 boolean local = Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(c);
                 oido = local ? SpeechRecognizer.createOnDeviceSpeechRecognizer(c) : SpeechRecognizer.createSpeechRecognizer(c);
                 oido.setRecognitionListener(this);
-                Log.i(TAG, "escucha: reconocimiento " + (local ? "en el teléfono" : "del servicio de voz"));
+                Registro.i(TAG, "escucha: reconocimiento " + (local ? "en el teléfono" : "del servicio de voz"));
             }
             escuchando = true;
             latido = SystemClock.uptimeMillis();
-            if (pruebaTrabado) { Log.i(TAG, "prueba: el oído se queda trabado"); return; }
+            if (pruebaTrabado) { Registro.i(TAG, "prueba: el oído se queda trabado"); return; }
             if (pruebaSinMicro) { ui.postDelayed(() -> onError(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS), 300); return; }
             oido.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -141,7 +140,7 @@ final class OidoClave implements RecognitionListener {
         String dicho = PanelNexa.primero(b), orden = dicho.isEmpty() ? null : EscuchaNexa.orden(dicho);
         ManosNexa m = ManosNexa.viva;
         if (orden != null && m != null) {
-            Log.i(TAG, "escucha: oí «nexa»" + (orden.isEmpty() ? "" : " con una orden"));
+            Registro.i(TAG, "escucha: oí «nexa»" + (orden.isEmpty() ? "" : " con una orden"));
             m.despertar(orden);
         }
         reintentar(orden != null ? 1500 : 250);
@@ -156,7 +155,7 @@ final class OidoClave implements RecognitionListener {
             // Pasa con el permiso quitado, y también con el permiso dado cuando Android no deja grabar a una app en
             // segundo plano. El ajuste no se toca: quien vigila decide si se oye desde otro lado y se lo dice a la persona.
             sinMicro++;
-            if (sinMicro <= 3) Log.w(TAG, "escucha: el micrófono no se dejó usar desde " + desde + " (" + sinMicro + ")");
+            if (sinMicro <= 3) Registro.w(TAG, "escucha: el micrófono no se dejó usar desde " + desde + " (" + sinMicro + ")");
             soltar();
             reintentar(sinMicro < 3 ? 2500 : pruebaSinMicro ? 3000 : 20000);
             return;

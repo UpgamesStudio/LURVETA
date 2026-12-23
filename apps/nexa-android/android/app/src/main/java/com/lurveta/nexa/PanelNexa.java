@@ -21,7 +21,6 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -247,7 +246,7 @@ final class PanelNexa {
     // Un tono corto al abrir el oído y otro al cerrarlo: quien no mira la pantalla sabe cuándo puede hablar
     private void tono(boolean abre) {
         if (!Ajustes.sonidos(s)) return;
-        Log.i(TAG, abre ? "panel: tono de escucha" : "panel: tono de fin");
+        Registro.i(TAG, abre ? "panel: tono de escucha" : "panel: tono de fin");
         ultimoTono = SystemClock.uptimeMillis();
         try {
             if (tonos == null) tonos = Sonido.tonos();
@@ -259,7 +258,7 @@ final class PanelNexa {
     private boolean seguir() {
         String no = panel == null ? "sin panel" : escribiendo ? "está escribiendo" : !Ajustes.conversa(s) ? "apagada en los ajustes" : bloqueada() ? "pantalla bloqueada"
             : enLlamada() ? "hay una llamada" : s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ? "sin micrófono" : null;
-        if (no != null) { Log.i(TAG, "conversación: no queda abierta, " + no); return false; }
+        if (no != null) { Registro.i(TAG, "conversación: no queda abierta, " + no); return false; }
         // Si sonaba algo de otra app antes de que ella hablara, o suena ahora, se mira otra vez un instante después antes
         // de darlo por música: así un sonido que justo se acaba no cierra la conversación
         if (sonaba || suenaAlgo()) {
@@ -278,7 +277,7 @@ final class PanelNexa {
     private boolean conSonido;
     private android.media.AudioFocusRequest foco;
     private final Runnable soltarFoco = () -> {
-        try { if (foco != null && Build.VERSION.SDK_INT >= 26) { audio().abandonAudioFocusRequest(foco); Log.i(TAG, "sonido: lo que sonaba vuelve a su volumen"); } } catch (Exception ignorada) { /* ya estaba suelto */ }
+        try { if (foco != null && Build.VERSION.SDK_INT >= 26) { audio().abandonAudioFocusRequest(foco); Registro.i(TAG, "sonido: lo que sonaba vuelve a su volumen"); } } catch (Exception ignorada) { /* ya estaba suelto */ }
         foco = null;
         conSonido = false;
     };
@@ -291,7 +290,7 @@ final class PanelNexa {
                 .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANT).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
                 .setOnAudioFocusChangeListener(cambio -> { }).build();
             audio().requestAudioFocus(foco);
-            Log.i(TAG, pausa ? "sonido: pausa un momento lo que suena, para oír la respuesta" : "sonido: baja un momento lo que suena, para oír");
+            Registro.i(TAG, pausa ? "sonido: pausa un momento lo que suena, para oír la respuesta" : "sonido: baja un momento lo que suena, para oír");
         } catch (Exception e) { foco = null; }
     }
 
@@ -303,7 +302,7 @@ final class PanelNexa {
         ui.removeCallbacks(soltarFoco);
         conSonido = sonido;
         if (sonido) { bajarLoQueSuena(false); ui.postDelayed(soltarFoco, abiertaMs() + 1500); }
-        Log.i(TAG, sonido ? "conversación: abierta con sonido de fondo, solo órdenes cortas" : "conversación: abierta, escucho sin «nexa»");
+        Registro.i(TAG, sonido ? "conversación: abierta con sonido de fondo, solo órdenes cortas" : "conversación: abierta, escucho sin «nexa»");
         ui.removeCallbacks(finAbierta);
         ui.postDelayed(finAbierta, abiertaMs());
         escuchar();
@@ -317,7 +316,7 @@ final class PanelNexa {
         if (!abierta) return;
         abierta = false;
         ui.removeCallbacks(soltarFoco); soltarFoco.run();
-        Log.i(TAG, "conversación: cerrada por silencio");
+        Registro.i(TAG, "conversación: cerrada por silencio");
         if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
         tono(false);
         EscuchaNexa.pausa(false);
@@ -335,7 +334,7 @@ final class PanelNexa {
             parcial = "";
             // Se oyó a sí misma: no es un pedido. Sigue escuchando sin decir nada más.
             if (esEco(t, true)) {
-                Log.i(TAG, "panel: eco de su propia voz, no se toma como pedido");
+                Registro.i(TAG, "panel: eco de su propia voz, no se toma como pedido");
                 if (abierta) { if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run(); }
                 else if (++fallos < 3) escuchar(); else ui.postDelayed(autoCierre, 4000);
                 return;
@@ -347,7 +346,7 @@ final class PanelNexa {
             // Con sonido de fondo, lo que no sea una orden corta (ni traiga «nexa») puede ser el video: se deja pasar y sigue oyendo
             final boolean sonido = era && conSonido;
             if (sonido && EscuchaNexa.orden(t) == null && !Parecido.llano(t).matches(CIERRE) && !Ordenes.corta(t)) {
-                Log.i(TAG, "conversación: con sonido de fondo, lo oído no es una orden corta y se deja pasar");
+                Registro.i(TAG, "conversación: con sonido de fondo, lo oído no es una orden corta y se deja pasar");
                 if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
                 return;
             }
@@ -359,7 +358,7 @@ final class PanelNexa {
             if (era) {
                 String clave = EscuchaNexa.orden(t);
                 if (clave != null && !clave.isEmpty()) { t = clave; era = sonido; }            // dijo «nexa» de todos modos: vale como siempre, salvo con sonido de fondo (pudo decirlo el video)
-                else if (Parecido.llano(t).matches(CIERRE)) { Log.i(TAG, "conversación: cerrada por la persona"); avisar("Listo.", () -> ui.postDelayed(autoCierre, 600)); return; }
+                else if (Parecido.llano(t).matches(CIERRE)) { Registro.i(TAG, "conversación: cerrada por la persona"); avisar("Listo.", () -> ui.postDelayed(autoCierre, 600)); return; }
             }
             fallos = 0;
             decir(t);
@@ -379,7 +378,7 @@ final class PanelNexa {
             if (pasos == null || Ordenes.dudosa(t)) return;
             JSONArray a = new JSONArray(pasos);
             for (int i = 0; i < a.length(); i++) if (!a.getJSONObject(i).optString("tipo").matches(CERRADAS)) return;
-            Log.i(TAG, "panel: orden completa, no espera el silencio");
+            Registro.i(TAG, "panel: orden completa, no espera el silencio");
             oido.stopListening();
         } catch (Exception ignorada) { /* sigue esperando el silencio */ }
     };
@@ -387,7 +386,7 @@ final class PanelNexa {
     // Callarla hablándole encima (experimental): mientras habla, el micrófono con cancelación de eco vigila si entra otra voz
     private void vigilarVoz() {
         if (!Ajustes.interrumpir(s) || pruebaOido || s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
-        if (!android.media.audiofx.AcousticEchoCanceler.isAvailable()) { Log.i(TAG, "panel: este teléfono no quita el eco, no se puede interrumpir hablando"); return; }
+        if (!android.media.audiofx.AcousticEchoCanceler.isAvailable()) { Registro.i(TAG, "panel: este teléfono no quita el eco, no se puede interrumpir hablando"); return; }
         vigilando = true;
         new Thread(() -> {
             android.media.AudioRecord r = null;
@@ -413,7 +412,7 @@ final class PanelNexa {
                     if (altos >= 12) { vigilando = false; ui.post(this::interrumpir); break; }                    // un cuarto de segundo de voz encima
                 }
             } catch (Exception e) {
-                Log.i(TAG, "panel: no se pudo vigilar el micrófono");
+                Registro.i(TAG, "panel: no se pudo vigilar el micrófono");
             } finally {
                 vigilando = false;
                 try { if (eco != null) eco.release(); } catch (Exception ignorada) { /* ya suelto */ }
@@ -432,7 +431,7 @@ final class PanelNexa {
             resto = "";
             if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
             calloEn = SystemClock.uptimeMillis();
-            Log.i(TAG, "panel: interrumpida, escucha");
+            Registro.i(TAG, "panel: interrumpida, escucha");
             ui.removeCallbacks(autoCierre);
             fallos = 0;
             ui.postDelayed(this::escuchar, 250);
@@ -606,10 +605,10 @@ final class PanelNexa {
             escribiendo = false; teclado = false;
             wm.addView(caja, p);
             panel = caja;
-            Log.i(TAG, t.simple ? "panel: tarjeta «resultado»" + (dial != null ? ", bajo el dial" : "") : "panel: tarjeta «" + (t.ambar ? "ámbar" : "negra") + (t.arriba ? ", arriba" : "") + "» con " + t.botones.length + " botones");
+            Registro.i(TAG, t.simple ? "panel: tarjeta «resultado»" + (dial != null ? ", bajo el dial" : "") : "panel: tarjeta «" + (t.ambar ? "ámbar" : "negra") + (t.arriba ? ", arriba" : "") + "» con " + t.botones.length + " botones");
             return true;
         } catch (Exception e) {
-            Log.w(TAG, "sin tarjeta", e);
+            Registro.w(TAG, "sin tarjeta", e);
             panel = null;
             return false;
         }
@@ -619,7 +618,7 @@ final class PanelNexa {
     void botonDePrueba(final String dicho) {
         ui.post(() -> {
             Tarjeta t = tarjeta;
-            if (panel == null || t == null || !java.util.Arrays.asList(t.dichos).contains(dicho)) { Log.i(TAG, "panel: no hay un botón que valga «" + dicho + "»"); return; }
+            if (panel == null || t == null || !java.util.Arrays.asList(t.dichos).contains(dicho)) { Registro.i(TAG, "panel: no hay un botón que valga «" + dicho + "»"); return; }
             tocado(dicho);
         });
     }
@@ -633,7 +632,7 @@ final class PanelNexa {
         if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
         calloEn = SystemClock.uptimeMillis();
         aroLibre();
-        Log.i(TAG, "panel: botón tocado");
+        Registro.i(TAG, "panel: botón tocado");
         if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; EscuchaNexa.pausa(false); r.dicho(dicho); return; }
         EscuchaNexa.pausa(false);
         enviar(dicho, false);
@@ -646,7 +645,7 @@ final class PanelNexa {
     private void ponAro(int e) {
         if (aro == null || aro.estado() == e) return;
         aro.estado(e);
-        Log.i("BurbujaNexa", "burbuja: " + AroBurbuja.NOMBRES[e]);   // etiqueta aparte: el registro de ManosNexa lo leen las pruebas de la 0.4 por sus últimas líneas
+        Registro.i("BurbujaNexa", "burbuja: " + AroBurbuja.NOMBRES[e]);   // etiqueta aparte: el registro de ManosNexa lo leen las pruebas de la 0.4 por sus últimas líneas
     }
 
     private void aro(int e) {
@@ -711,8 +710,8 @@ final class PanelNexa {
             if (panel != null) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; escribiendo = false; teclado = false; }
             final DialNexa d = new DialNexa(s, derecha, cy, k, new DialNexa.Escucha() {
                 @Override public void elegida(int cual) { elegirDial(cual); }
-                @Override public void giro(int cual) { Log.i(TAG, "dial: gira a «" + DialNexa.OPCIONES[cual] + "»"); if (dial != null) dial.announceForAccessibility(DialNexa.OPCIONES[cual]); }
-                @Override public void fuera() { Log.i(TAG, "dial: toque fuera"); cerrar(); }
+                @Override public void giro(int cual) { Registro.i(TAG, "dial: gira a «" + DialNexa.OPCIONES[cual] + "»"); if (dial != null) dial.announceForAccessibility(DialNexa.OPCIONES[cual]); }
+                @Override public void fuera() { Registro.i(TAG, "dial: toque fuera"); cerrar(); }
             });
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
@@ -723,8 +722,8 @@ final class PanelNexa {
             dial = d; pDial = p; marcoDial = marco;
             subDial = "";
             boton.setVisibility(View.INVISIBLE);     // la media luna sale de donde estaba la burbuja y la reemplaza mientras está abierta
-            Log.i(TAG, "dial: abierto a la " + (derecha ? "derecha" : "izquierda") + ", centro " + (derecha ? ancho : 0) + "," + Math.round(cy) + ", radio " + Math.round(r) + ", elegida «" + DialNexa.OPCIONES[d.elegida()] + "»");
-        } catch (Exception e) { Log.w(TAG, "sin dial", e); dial = null; pDial = null; }
+            Registro.i(TAG, "dial: abierto a la " + (derecha ? "derecha" : "izquierda") + ", centro " + (derecha ? ancho : 0) + "," + Math.round(cy) + ", radio " + Math.round(r) + ", elegida «" + DialNexa.OPCIONES[d.elegida()] + "»");
+        } catch (Exception e) { Registro.w(TAG, "sin dial", e); dial = null; pDial = null; }
     }
 
     private void quitarDial() {
@@ -732,7 +731,7 @@ final class PanelNexa {
         quitar(dial);
         dial = null; pDial = null; delDial = false;
         if (boton != null) boton.setVisibility(vetado ? View.INVISIBLE : View.VISIBLE);
-        Log.i(TAG, "dial: cerrado");
+        Registro.i(TAG, "dial: cerrado");
     }
 
     // Mientras Nexa trabaja, la media luna deja pasar los toques: así Nexa (y la persona) pueden tocar la app de abajo
@@ -745,7 +744,7 @@ final class PanelNexa {
 
     private void elegirDial(int cual) {
         if (dial == null) return;
-        Log.i(TAG, "dial: elegida «" + DialNexa.OPCIONES[cual] + "»");
+        Registro.i(TAG, "dial: elegida «" + DialNexa.OPCIONES[cual] + "»");
         switch (cual) {
             case DialNexa.ESCRIBIR:
                 // Un mensaje, por voz: a quién y qué. Lo que falte lo pregunta Nexa, y nada sale sin leerlo antes.
@@ -767,9 +766,9 @@ final class PanelNexa {
         ui.post(() -> {
             try {
                 if ("abre".equals(que)) { if (boton != null) boton.performClick(); }
-                else if ("izquierda".equals(que) || "derecha".equals(que)) { Ajustes.flotanteEn(s, "izquierda".equals(que) ? 0f : 1f, 0.5f); if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); } Log.i(TAG, "boton: llevado a la " + que); }
+                else if ("izquierda".equals(que) || "derecha".equals(que)) { Ajustes.flotanteEn(s, "izquierda".equals(que) ? 0f : 1f, 0.5f); if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); } Registro.i(TAG, "boton: llevado a la " + que); }
                 else if (que != null && que.startsWith("opcion:") && dial != null) dial.getChildAt(Integer.parseInt(que.substring(7))).performClick();
-            } catch (Exception e) { Log.w(TAG, "prueba del dial", e); }
+            } catch (Exception e) { Registro.w(TAG, "prueba del dial", e); }
         });
     }
 
@@ -810,7 +809,7 @@ final class PanelNexa {
                                 if (!arrastra) { w.performClick(); return true; }
                                 // sin break: soltar tras arrastrar guarda el sitio, igual que si Android corta el gesto
                             case MotionEvent.ACTION_CANCEL:
-                                if (arrastra) { int[] libre = libre(); Ajustes.flotanteEn(s, libre[0] > 0 ? p.x / (float) libre[0] : 1f, libre[1] > 0 ? p.y / (float) libre[1] : 0.5f); Log.i(TAG, "boton: movido a " + p.x + "," + p.y); }
+                                if (arrastra) { int[] libre = libre(); Ajustes.flotanteEn(s, libre[0] > 0 ? p.x / (float) libre[0] : 1f, libre[1] > 0 ? p.y / (float) libre[1] : 0.5f); Registro.i(TAG, "boton: movido a " + p.x + "," + p.y); }
                                 arrastra = false;
                                 w.setAlpha(1f);
                                 return true;
@@ -820,7 +819,7 @@ final class PanelNexa {
                 });
                 wm.addView(v, p);
                 boton = v;
-            } catch (Exception e) { Log.w(TAG, "sin botón flotante", e); }
+            } catch (Exception e) { Registro.w(TAG, "sin botón flotante", e); }
         });
     }
 
@@ -844,7 +843,7 @@ final class PanelNexa {
         ui.post(() -> {
             quitarDial();      // la pantalla cambió de forma: el dial se abre de nuevo con sus medidas
             try {
-                if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); int[] l = libre(); Log.i(TAG, "boton: recolocado en " + pBoton.x + "," + pBoton.y + " de " + l[0] + "x" + l[1]); }
+                if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); int[] l = libre(); Registro.i(TAG, "boton: recolocado en " + pBoton.x + "," + pBoton.y + " de " + l[0] + "x" + l[1]); }
                 if (panel != null && pPanel != null) { pPanel.width = s.getResources().getDisplayMetrics().widthPixels - px(24); wm.updateViewLayout(panel, pPanel); }
             } catch (Exception ignorada) { /* ya no están */ }
         });
@@ -904,7 +903,7 @@ final class PanelNexa {
         ui.post(() -> {
             if (dormido == si) return;
             dormido = si;
-            Log.i("ManosNexa", si ? "burbuja: sin oído" : "burbuja: con oído");
+            Registro.i("ManosNexa", si ? "burbuja: sin oído" : "burbuja: con oído");
         });
     }
     boolean oidoDormido() { return dormido; }
@@ -915,7 +914,7 @@ final class PanelNexa {
         ui.post(() -> {
             if (vetado == si) return;
             vetado = si;
-            Log.i(TAG, si ? "candado: burbuja escondida" : "candado: burbuja de vuelta");
+            Registro.i(TAG, si ? "candado: burbuja escondida" : "candado: burbuja de vuelta");
             try {
                 if (si && dial != null) quitarDial();
                 if (boton != null) boton.setVisibility(si || dial != null ? View.INVISIBLE : View.VISIBLE);
@@ -1034,7 +1033,7 @@ final class PanelNexa {
                     int pisa = in.getInsets(WindowInsets.Type.ime()).bottom;
                     if (visible && pisa > 0) { p.y += pisa + px(10); actualizarPanel(); }
                     else if (!visible && teclado) { p.y = px(28); actualizarPanel(); tecladoCerrado(); }
-                    if (visible != teclado) Log.i(TAG, "panel: teclado " + (visible ? "abierto" : "cerrado") + ", panel a " + p.y + " px del borde");
+                    if (visible != teclado) Registro.i(TAG, "panel: teclado " + (visible ? "abierto" : "cerrado") + ", panel a " + p.y + " px del borde");
                     teclado = visible;
                     return in;
                 });
@@ -1043,7 +1042,7 @@ final class PanelNexa {
             panel = caja;
             return true;
         } catch (Exception e) {
-            Log.w(TAG, "sin panel", e);
+            Registro.w(TAG, "sin panel", e);
             panel = null;
             return false;
         }
@@ -1058,7 +1057,7 @@ final class PanelNexa {
         if (escribiendo || panel == null) return;
         escribiendo = true;
         quitarDial();
-        Log.i(TAG, "panel: escribiendo, la escucha se pausa");
+        Registro.i(TAG, "panel: escribiendo, la escucha se pausa");
         ui.removeCallbacks(autoCierre);
         ui.removeCallbacks(finDeVoz);
         ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);
@@ -1076,7 +1075,7 @@ final class PanelNexa {
         if (!escribiendo || campo == null) return;
         if (!campo.getText().toString().trim().isEmpty()) return;
         escribiendo = false;
-        Log.i(TAG, "panel: teclado cerrado, vuelve la escucha");
+        Registro.i(TAG, "panel: teclado cerrado, vuelve la escucha");
         fallos = 0;
         escuchar();
     }
@@ -1180,7 +1179,7 @@ final class PanelNexa {
             delDial = false;
             s.paraPanel = true;
             if (!s.pedir(t, sinClave)) { if (panel == null) armar(); avisar("Sigo con lo anterior. Espera un momento.", null); return; }
-            Log.i(TAG, "panel: pedido aceptado");
+            Registro.i(TAG, "panel: pedido aceptado");
             quitar(panel);
             panel = null; estado = null; campo = null; tarjeta = null;
             escribiendo = false; teclado = false;
@@ -1203,7 +1202,7 @@ final class PanelNexa {
             ui.removeCallbacks(autoCierre);
             fallos = 0;
             // Lo que no se dice (ya está sonando el audio que la persona pidió oír): se muestra y nada más
-            if (r.optBoolean("mudo")) { if (pruebaOido) Log.i(TAG, "panel: muestra sin decir"); ui.postDelayed(autoCierre, 5000); return; }
+            if (r.optBoolean("mudo")) { if (pruebaOido) Registro.i(TAG, "panel: muestra sin decir"); ui.postDelayed(autoCierre, 5000); return; }
             // Si Nexa preguntó algo («¿a cuál?», «dime qué le escribo»), vuelve a escuchar sola al terminar de hablar
             final boolean pregunta = r.optBoolean("espera");
             // Una pregunta con algo sonando en el teléfono: se pide que pare un momento, para que el «sí» sea de la persona y no del video
@@ -1267,7 +1266,7 @@ final class PanelNexa {
         EscuchaNexa.pausa(true);
         vigilando = false;
         // En las pruebas no hay altavoz: «hablar» dura lo que duraría la frase, para que los tiempos sean los de verdad
-        if (pruebaOido) { Log.i(TAG, "panel: dice «" + (dicho.length() > 400 ? dicho.substring(0, 400) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
+        if (pruebaOido) { Registro.i(TAG, "panel: dice «" + (dicho.length() > 400 ? dicho.substring(0, 400) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
         if (voz == null || !vozLista || dicho.isEmpty() || conTalkBack()) { ui.postDelayed(finDeVoz, conTalkBack() ? tope : 400); return; }
         if (voz.speak(dicho, TextToSpeech.QUEUE_FLUSH, null, "nexa") != TextToSpeech.SUCCESS) { ui.postDelayed(finDeVoz, 400); return; }
         ui.postDelayed(finDeVoz, tope + 4000);
@@ -1289,7 +1288,7 @@ final class PanelNexa {
         ui.removeCallbacks(autoCierre);
         if (pruebaOido) {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";
-            Log.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));
+            Registro.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));
             if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); }
             otraVez = false; callado = false;
             aro(AroBurbuja.OYE);

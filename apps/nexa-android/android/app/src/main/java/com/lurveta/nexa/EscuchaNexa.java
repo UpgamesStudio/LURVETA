@@ -16,7 +16,6 @@ import android.os.Looper;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
-import android.util.Log;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -45,7 +44,7 @@ public class EscuchaNexa extends Service {
         try {
             Intent i = new Intent(c, EscuchaNexa.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
-        } catch (Exception e) { Log.w(TAG, "no se pudo encender: " + e.getClass().getSimpleName()); }
+        } catch (Exception e) { Registro.w(TAG, "no se pudo encender: " + e.getClass().getSimpleName()); }
     }
 
     /** Android ya dijo que no a arrancar este servicio con la app cerrada: no se insiste hasta que la persona abra la app. */
@@ -58,7 +57,7 @@ public class EscuchaNexa extends Service {
     static boolean revivir(Context c) {
         if (negado) return false;
         try { c.startService(new Intent(c, EscuchaNexa.class)); return true; }
-        catch (Exception e) { negado = true; Log.w(TAG, "Android no dejó revivir el servicio de escucha: " + e.getClass().getSimpleName()); return false; }
+        catch (Exception e) { negado = true; Registro.w(TAG, "Android no dejó revivir el servicio de escucha: " + e.getClass().getSimpleName()); return false; }
     }
 
     static void apagar(Context c) {
@@ -89,7 +88,7 @@ public class EscuchaNexa extends Service {
         } catch (Exception e) {
             // Android no deja abrir el micrófono a un servicio que arranca con la app cerrada (tras reiniciar el teléfono,
             // o cuando el sistema lo revive). El ajuste queda como estaba: el servicio de accesibilidad toma el relevo.
-            Log.w(TAG, "Android no dejó arrancar la escucha con su aviso: " + e.getClass().getSimpleName());
+            Registro.w(TAG, "Android no dejó arrancar la escucha con su aviso: " + e.getClass().getSimpleName());
             negado = true;
             try { stopForeground(true); } catch (Exception ignorada) { /* no llegó a estar en primer plano */ }
             stopSelf();
@@ -99,13 +98,13 @@ public class EscuchaNexa extends Service {
         OidoClave.pausa(false);
         if (oido == null) oido = new OidoClave(this, "el servicio de escucha");
         oido.empezar();
-        Log.i(TAG, "encendida");
+        Registro.i(TAG, "encendida");
         return START_STICKY;
     }
 
     @Override
     public void onTaskRemoved(Intent i) {
-        Log.i(TAG, "Nexa salió de recientes; la escucha sigue");
+        Registro.i(TAG, "Nexa salió de recientes; la escucha sigue");
         super.onTaskRemoved(i);
     }
 
@@ -113,7 +112,7 @@ public class EscuchaNexa extends Service {
     public void onDestroy() {
         if (viva == this) viva = null;
         if (oido != null) { oido.parar(); oido = null; }
-        Log.i(TAG, "apagada");
+        Registro.i(TAG, "apagada");
         super.onDestroy();
     }
 

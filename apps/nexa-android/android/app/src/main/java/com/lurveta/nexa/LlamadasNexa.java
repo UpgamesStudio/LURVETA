@@ -15,7 +15,6 @@ import android.os.Looper;
 import android.provider.ContactsContract;
 import android.telecom.TelecomManager;
 import android.telephony.TelephonyManager;
-import android.util.Log;
 
 /**
  * Contestar por voz una llamada que entra: cuando el teléfono suena, Nexa dice quién llama, pregunta si contesta
@@ -50,8 +49,8 @@ final class LlamadasNexa extends BroadcastReceiver {
                 IntentFilter f = new IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED);
                 if (Build.VERSION.SDK_INT >= 33) s.registerReceiver(this, f, Context.RECEIVER_EXPORTED); else s.registerReceiver(this, f);
                 registrado = true;
-                Log.i(TAG, "llamadas: atenta a las que entren");
-            } catch (Exception e) { Log.w(TAG, "llamadas: no pude engancharme", e); }
+                Registro.i(TAG, "llamadas: atenta a las que entren");
+            } catch (Exception e) { Registro.w(TAG, "llamadas: no pude engancharme", e); }
         } else if (!quiere && registrado) apagar();
     }
 
@@ -74,7 +73,7 @@ final class LlamadasNexa extends BroadcastReceiver {
             ui.postDelayed(empezar, 900);
         } else if (sonando || atendida) {
             boolean contestada = TelephonyManager.EXTRA_STATE_OFFHOOK.equals(estado);
-            Log.i(TAG, "llamadas: " + (contestada ? "en curso" : "terminó"));
+            Registro.i(TAG, "llamadas: " + (contestada ? "en curso" : "terminó"));
             fin();
             // durante la llamada el micrófono es de la llamada: «di nexa» espera a que termine
             EscuchaNexa.pausa(contestada);
@@ -86,7 +85,7 @@ final class LlamadasNexa extends BroadcastReceiver {
     private void preguntar() {
         if (!sonando) return;
         String quien = quien(numero);
-        Log.i(TAG, "llamadas: entra una de " + quien);
+        Registro.i(TAG, "llamadas: entra una de " + quien);
         bajarTimbre();
         PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta("Te llama " + quien, "Llamada entrante", "", "", new String[] { "Contestar", "No contestar" }, new String[] { "sí", "no" }, false, false);
         s.preguntarEnVoz(intentos == 0 ? "Te llama " + quien + ". ¿Contestas?" : "No te entendí. ¿Contesto la llamada de " + quien + "? Di sí o no.", this::respuesta, tj);
@@ -96,7 +95,7 @@ final class LlamadasNexa extends BroadcastReceiver {
     void respuesta(String dicho) {
         if (!sonando) return;
         String l = ManosNexa.norma(dicho);
-        Log.i(TAG, "llamadas: respuesta «" + l + "»");
+        Registro.i(TAG, "llamadas: respuesta «" + l + "»");
         boolean si = l.matches(".*\\b(?:si|contesta|contestar|contestala|responde|responder|respondela|acepta|aceptar|atiende|dale|claro|de una|hagale|okay|ok)\\b.*");
         boolean no = l.matches(".*\\b(?:no|rechaza|rechazar|rechazala|cuelga|colgar|cuelgala|ignora|ignorala|despues|ahora no)\\b.*");
         if (no && !l.matches("^si\\b.*")) { rechazar(); return; }
@@ -112,9 +111,9 @@ final class LlamadasNexa extends BroadcastReceiver {
         try {
             TelecomManager tm = (TelecomManager) s.getSystemService(Context.TELECOM_SERVICE);
             if (tm != null && tiene(Manifest.permission.ANSWER_PHONE_CALLS)) { tm.acceptRingingCall(); ok = true; }
-        } catch (Exception e) { Log.w(TAG, "llamadas: no pude contestar", e); }
+        } catch (Exception e) { Registro.w(TAG, "llamadas: no pude contestar", e); }
         if (!ok) ok = s.tocarEnPantalla("contestar", "responder", "answer", "aceptar");      // plan B: el botón de la pantalla de llamada
-        Log.i(TAG, "llamadas: contestar=" + ok);
+        Registro.i(TAG, "llamadas: contestar=" + ok);
         if (!ok) { s.decirEnVoz("No pude contestar por ti. Contesta en la pantalla."); return; }
         atendida = true;
         s.cerrarPanelDeVoz();
@@ -133,7 +132,7 @@ final class LlamadasNexa extends BroadcastReceiver {
     private void altavoz(int intento) {
         if (!atendida) return;
         int r = s.tocarEnPantalla(true, "altavoz", "speaker", "altoparlante", "manos libres");
-        Log.i(TAG, "llamadas: altavoz=" + (r > 0) + (r == 2 ? " (ya estaba)" : "") + " intento " + intento + (r == 0 && intento == 5 ? " a la vista: " + s.etiquetasEnPantalla() : ""));
+        Registro.i(TAG, "llamadas: altavoz=" + (r > 0) + (r == 2 ? " (ya estaba)" : "") + " intento " + intento + (r == 0 && intento == 5 ? " a la vista: " + s.etiquetasEnPantalla() : ""));
         if (r == 0 && intento < 5) ui.postDelayed(() -> altavoz(intento + 1), 1300);
     }
 
@@ -143,9 +142,9 @@ final class LlamadasNexa extends BroadcastReceiver {
         try {
             TelecomManager tm = (TelecomManager) s.getSystemService(Context.TELECOM_SERVICE);
             if (Build.VERSION.SDK_INT >= 28 && tm != null && tiene(Manifest.permission.ANSWER_PHONE_CALLS)) ok = tm.endCall();
-        } catch (Exception e) { Log.w(TAG, "llamadas: no pude rechazar", e); }
+        } catch (Exception e) { Registro.w(TAG, "llamadas: no pude rechazar", e); }
         if (!ok) ok = s.tocarEnPantalla("rechazar", "decline", "colgar", "reject");
-        Log.i(TAG, "llamadas: rechazar=" + ok);
+        Registro.i(TAG, "llamadas: rechazar=" + ok);
         s.decirEnVoz(ok ? "Listo, no contesté." : "No pude rechazarla por ti.");
     }
 
