@@ -1094,6 +1094,8 @@ final class PanelNexa {
         if (sosten.puesto()) {
             if (boton != null) boton.setAlpha(0f);
             if (panel != null) panel.setVisibility(View.INVISIBLE);       // como en el dibujo: solo la burbuja grande y la tarjeta
+            if (nota != null) nota.setVisibility(View.INVISIBLE);
+            if (dial != null) dial.setVisibility(View.INVISIBLE);
             Registro.i(TAG, "panel: muestra «" + Sosten.TITULO + "» y «‹ Cancelar»");
         }
         callado = true; otraVez = false;                          // sin «Te escucho…»: el aviso de arriba ya lo dice
@@ -1105,6 +1107,8 @@ final class PanelNexa {
         if (sosten != null) sosten.quitar();
         if (boton != null) boton.setAlpha(1f);
         if (panel != null) panel.setVisibility(View.VISIBLE);
+        if (nota != null) nota.setVisibility(View.VISIBLE);
+        if (dial != null) dial.setVisibility(View.VISIBLE);
     }
 
     /** La soltaron: lo que oyó se envía como cualquier orden dicha. */
@@ -1396,6 +1400,9 @@ final class PanelNexa {
 
     /** Antes de tocar el disparador: la tarjetita de la foto también se quita. */
     void sinCuentaFoto() { ui.post(() -> { ui.removeCallbacks(quitaFoto); quitaFoto.run(); }); }
+
+    /** Cuando ya está a la vista el teclado del PIN, la tarjeta sobre el bloqueo se quita: no debe tapar las teclas. */
+    void sinTarjetaBloqueo() { ui.post(() -> { ui.removeCallbacks(quitaBloq); quitaBloq.run(); }); }
 
     void tarjetaBloqueo(final String titulo, final String texto) { tarjetaBloqueo(titulo, texto, null); }
     void tarjetaBloqueo(final String titulo, final String texto, final String nota) {

@@ -383,7 +383,7 @@ public class ManosNexa extends AccessibilityService {
                 if (porPrivado) {
                     Registro.i(TAG, "privado: con el celular bloqueado, primero desbloquear");
                     // Pantalla 3-3 aprobada: sobre el bloqueo, «Primero desbloquea», qué es lo privado y lo que no lo pide
-                    if (panel != null) panel.tarjetaBloqueo("Primero desbloquea", privadoDicho(pasos), "Emergencia, linterna, hora y alarmas no lo piden.");
+                    if (panel != null) { panel.tarjetaBloqueo("Primero desbloquea", privadoDicho(pasos), "Emergencia, linterna, hora y alarmas no lo piden."); dormir(1000); }
                 }
                 if ((necesitaPantalla(pasos) && !pantallaLista()) || porPrivado) {
                     String queda = despertarYDesbloquear(porPrivado ? "Eso es privado y el celular está bloqueado." : null);
@@ -1809,6 +1809,15 @@ public class ManosNexa extends AccessibilityService {
         final String[] out = { "" };
         final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
         PanelNexa.Oido o = t -> { out[0] = t; listo.countDown(); };
+        // con el teclado del PIN a la vista: fuera la tarjeta de abajo (taparía las teclas) y el aviso «en ello…» de arriba,
+        // que se montaba sobre la pregunta
+        if (panel != null) panel.sinTarjetaBloqueo();
+        ui.post(() -> { try { if (burbuja != null) burbuja.setVisibility(View.INVISIBLE); } catch (Exception ignorada) { /* ya no estaba */ } });
+        try { return oirEnSecretoYa(pregunta, o, listo, out); }
+        finally { ui.post(() -> { try { if (burbuja != null) burbuja.setVisibility(View.VISIBLE); } catch (Exception ignorada) { /* ya no estaba */ } }); }
+    }
+
+    private String oirEnSecretoYa(String pregunta, PanelNexa.Oido o, java.util.concurrent.CountDownLatch listo, String[] out) {
         if (pruebaSecreto) { secreto = o; if (panel != null) panel.anunciar(pregunta); }
         else if (panel == null) return null;
         else panel.preguntarEnSecreto(pregunta, o);

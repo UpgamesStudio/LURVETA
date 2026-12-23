@@ -432,7 +432,8 @@ final class Recordatorios {
 
     /** Pantalla 3-1: lo que va bajo «¿Lo borro?»: «Mañana a las 3 de la tarde. Si lo borro, no te aviso.» */
     static String borrarNota(R r, long ahora, TimeZone tz) {
-        return mayuscula(diaDicho(r.cuando, ahora, tz)) + " a " + horaDicha(r.cuando, tz) + ". Si lo borro, no te aviso.";
+        // como en la pantalla 3-1: «Mañana a las 3 de la tarde» (en punto, sin «:00»)
+        return mayuscula(diaDicho(r.cuando, ahora, tz)) + " a " + horaDicha(r.cuando, tz).replaceFirst(":00 ", " ") + ". Si lo borro, no te aviso.";
     }
 
     static String borrado(R r, long ahora, TimeZone tz) {
