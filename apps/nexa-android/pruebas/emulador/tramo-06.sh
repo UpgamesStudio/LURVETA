@@ -143,11 +143,12 @@ decir 'nexa preguntale a mamita como esta' 1
 espera_n 'panel: dice «¿A Mamita le hablas de tú o de usted' 1 25
 gancho "--es oido 'de tu'" 1
 espera_n 'panel: escuchando (una respuesta)' 1 25
-sleep 7
+foto e06-21-vista                          # «Antes de enviar» con su cuenta atrás, para ponerla junto a la pantalla 2-1
+sleep 6
 espera_n 'mensajes: enviado y comprobado' 1 25
 sleep 4
 echo "tras enviarle a Mamita, delante: $(delante)"
-marca 'PREGUNTALE' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 40
+marca 'PREGUNTALE' 'paso:|fin ok|mensajes:|panel: dice|panel: hoja|prueba: WAFALSO' 40
 
 # 2. «Espera» en esos 3 segundos lo detiene: no sale nada
 decir 'nexa dile a nati como amaneciste' 1

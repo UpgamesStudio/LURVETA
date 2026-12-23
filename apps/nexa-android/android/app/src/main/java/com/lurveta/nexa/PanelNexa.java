@@ -1,5 +1,9 @@
 package com.lurveta.nexa;
 
+import android.graphics.Canvas;
+
+import android.graphics.Paint;
+
 import android.util.TypedValue;
 
 import android.Manifest;
@@ -196,13 +200,17 @@ final class PanelNexa {
      * Entrega lo que oyó, o "" si nadie dijo nada. Con `ms` en 0 solo avisa cuando terminó de hablar.
      * Sobre el bloqueo no escucha (ahí no se abre el micrófono encima del teclado del PIN): entrega null sin decir nada.
      */
-    void decirYOir(final String texto, final long ms, final Oido r) {
+    void decirYOir(final String texto, final long ms, final Oido r) { decirYOir(texto, ms, r, null); }
+    /** tj: la hoja con que se muestra (2-1, «Antes de enviar»); null: el panel de siempre. */
+    void decirYOir(final String texto, final long ms, final Oido r, final Tarjeta tj) {
         ui.post(() -> {
-            vestir(null);      // lo que sigue va en el panel de siempre, no en la tarjeta que hubiera
+            vestir(tj);        // lo que sigue va en su hoja, o en el panel de siempre si no trae una
             soltarOido();
             ui.removeCallbacks(autoCierre);
             final boolean[] ya = { false };
-            final Oido una = t -> { if (ya[0]) return; ya[0] = true; r.dicho(t); };
+            final Oido una = t -> { if (ya[0]) return; ya[0] = true; tocarHoja = null; r.dicho(t); };
+            // con su hoja, «Enviar ya» o «Espera» valen también mientras Nexa todavía lo está diciendo
+            tocarHoja = tj != null ? una : null;
             if (bloqueada() || (panel == null && !armar())) { una.dicho(null); return; }
             fallos = 0;
             alOir = null;
@@ -210,6 +218,7 @@ final class PanelNexa {
                 if (ms <= 0) { una.dicho(""); return; }
                 alOir = una;
                 callado = true; sinTonoFin = true;
+                if (cuentaHoja != null) cuentaHoja.empezar();
                 escuchar();
                 ui.postDelayed(() -> {
                     if (alOir == una) { alOir = null; sinTonoFin = false; if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } } EscuchaNexa.pausa(false); }
@@ -500,7 +509,7 @@ final class PanelNexa {
         // 0.6: la hoja de abajo de las pantallas 2-1, 2-2 y 3-1 (asa, título grande, una caja, una nota y dos botones grandes)
         boolean hoja;
         String aroCabeza = "", encima = "", etiqueta = "";
-        int margenBotones = 40;
+        int margenBotones = 40, altoBotones = 68, cuenta;       // cuenta: segundos de la cuenta atrás de «Lo envío en 3 segundos» (2-1)
         static Tarjeta hoja(String aroCabeza, String encima, String titulo, String etiqueta, String cuerpo, String nota, String[] botones, String[] dichos, int margenBotones) {
             Tarjeta t = new Tarjeta(titulo, "", cuerpo, nota, botones, dichos, false, false);
             t.hoja = true; t.aroCabeza = aroCabeza == null ? "" : aroCabeza; t.encima = encima == null ? "" : encima; t.etiqueta = etiqueta == null ? "" : etiqueta;
@@ -710,6 +719,19 @@ final class PanelNexa {
                 ln.topMargin = px(19);
                 caja.addView(n, ln);
             }
+            cuentaHoja = null;
+            if (t.cuenta > 0) {
+                // 2-1: el aro de la cuenta atrás con el número, y «Lo envío en 3 segundos»
+                final Cuenta cu = new Cuenta(s, t.cuenta);
+                LinearLayout.LayoutParams lcu = new LinearLayout.LayoutParams(px(96), px(96));
+                lcu.gravity = Gravity.CENTER_HORIZONTAL; lcu.topMargin = px(28);
+                caja.addView(cu, lcu);
+                cu.leyenda = texto(cu.frase(), 17, false, GR); cu.leyenda.setIncludeFontPadding(false); cu.leyenda.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams lle = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lle.topMargin = px(8);
+                caja.addView(cu.leyenda, lle);
+                cuentaHoja = cu;
+            }
             // Dos botones grandes, como en los dibujos: el primero crema con letra negra, el segundo gris oscuro
             LinearLayout fila = new LinearLayout(s);
             for (int i = 0; i < t.botones.length && i < t.dichos.length && i < 2; i++) {
@@ -717,14 +739,14 @@ final class PanelNexa {
                 boolean principal = i == 0;
                 TextView b = texto(t.botones[i], 19, true, principal ? BG : CR);
                 b.setGravity(Gravity.CENTER);
-                b.setBackground(fondo(principal ? CR : CA2, 34, 0));
+                b.setBackground(fondo(principal ? CR : CA2, t.altoBotones / 2f, 0));
                 b.setFocusable(true);
                 b.setOnClickListener(v -> tocado(dicho));
-                LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(0, px(68), 1);
+                LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(0, px(t.altoBotones), 1);
                 if (i > 0) lb.leftMargin = px(12);
                 fila.addView(b, lb);
             }
-            LinearLayout.LayoutParams lfb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(68));
+            LinearLayout.LayoutParams lfb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(t.altoBotones));
             lfb.topMargin = px(t.margenBotones);
             caja.addView(fila, lfb);
             estado = texto("", 13, false, GR);
@@ -740,12 +762,38 @@ final class PanelNexa {
             escribiendo = false; teclado = false;
             wm.addView(caja, p);
             panel = caja;
-            Registro.i(TAG, "panel: hoja «" + t.titulo + "»" + (t.aroCabeza.isEmpty() ? "" : " bajo «" + t.aroCabeza + "»"));
+            Registro.i(TAG, "panel: hoja «" + (t.titulo.isEmpty() && t.cuenta > 0 ? "antes de enviar" : t.titulo) + "»" + (t.aroCabeza.isEmpty() ? "" : " bajo «" + t.aroCabeza + "»"));
             return true;
         } catch (Exception e) {
             Registro.w(TAG, "sin hoja", e);
             panel = null;
             return false;
+        }
+    }
+
+    private Cuenta cuentaHoja;
+    private Oido tocarHoja;             // la hoja de 2-1 espera su botón aunque Nexa siga hablando
+
+    /** El aro de la cuenta atrás de la pantalla 2-1: carril gris, arco ámbar que se acorta y el número en el centro. */
+    private final class Cuenta extends View {
+        final int total; long desde; TextView leyenda; int ultimo = -1;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Cuenta(Context c, int total) { super(c); this.total = total; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        void empezar() { desde = SystemClock.uptimeMillis(); invalidate(); }
+        int falta() { if (desde == 0) return total; return (int) Math.max(0, Math.ceil(total - (SystemClock.uptimeMillis() - desde) / 1000.0)); }
+        String frase() { int n = falta(); return "Lo envío en " + n + (n == 1 ? " segundo" : " segundos"); }
+        @Override protected void onDraw(Canvas k) {
+            float cx = getWidth() / 2f, cy = getHeight() / 2f, r = 40 * dp;
+            float queda = desde == 0 ? 1f : Math.max(0f, 1f - (SystemClock.uptimeMillis() - desde) / (total * 1000f));
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(8 * dp);
+            p.setColor(0xFF26252A); k.drawCircle(cx, cy, r, p);
+            p.setColor(0xFFF2A65A); k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -90, 360 * queda, false, p);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFFF4F1EC); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(38 * getResources().getDisplayMetrics().scaledDensity);
+            if (Letra.media(getContext()) != null) p.setTypeface(Letra.media(getContext()));
+            int n = falta();
+            k.drawText(String.valueOf(Math.max(1, n)), cx, cy + 14 * dp, p);
+            if (leyenda != null && n != ultimo) { ultimo = n; leyenda.setText(frase()); }
+            if (desde != 0 && queda > 0) postInvalidateOnAnimation();
         }
     }
 
@@ -769,6 +817,7 @@ final class PanelNexa {
         aroLibre();
         Registro.i(TAG, "panel: botón tocado");
         if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; EscuchaNexa.pausa(false); r.dicho(dicho); return; }
+        if (tocarHoja != null) { Oido r = tocarHoja; tocarHoja = null; ui.removeCallbacks(finDeVoz); EscuchaNexa.pausa(false); r.dicho(dicho); return; }
         EscuchaNexa.pausa(false);
         enviar(dicho, false);
     }

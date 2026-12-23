@@ -2375,7 +2375,7 @@ public class ManosNexa extends AccessibilityService {
     // Di lo que va a salir y da tres segundos para frenarlo con «espera». Devuelve null si puede seguir.
     private Hecho previa(String aviso, JSONObject a) {
         if (a.optBoolean("confirmado") || panel == null) return null;
-        String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000);
+        String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
         String lo = oido == null ? "" : norma(oido);
         if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto|asi no)\\b.*")) {
             Registro.i(TAG, "mensajes: la persona detuvo el envío");
@@ -3075,12 +3075,23 @@ public class ManosNexa extends AccessibilityService {
     }
 
     // Dice algo por el panel y espera a que termine; con `ms`, además escucha ese tiempo. null: no se pudo (bloqueo, la cortaron).
-    private String decirYEsperar(String texto, long ms) {
+    private String decirYEsperar(String texto, long ms) { return decirYEsperar(texto, ms, null); }
+
+    /** Pantalla 2-1 aprobada: «A Mamita, por WhatsApp Business», el mensaje tal cual, la cuenta atrás y «Enviar ya» / «Espera». */
+    private static PanelNexa.Tarjeta hojaDeEnvio(String aviso) {
+        int k = aviso.indexOf(": «"), f = aviso.lastIndexOf('»');
+        if (k <= 0 || f <= k + 3) return null;
+        PanelNexa.Tarjeta t = PanelNexa.Tarjeta.hoja("", aviso.substring(0, k), "", "", aviso.substring(k + 3, f), "", new String[] { "Enviar ya", "Espera" }, new String[] { "ya", "espera" }, 25);
+        t.cuenta = 3; t.altoBotones = 60;
+        return t;
+    }
+
+    private String decirYEsperar(String texto, long ms, PanelNexa.Tarjeta tj) {
         final PanelNexa p = panel;
         if (p == null) return null;
         final String[] oido = { null };
         final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
-        p.decirYOir(texto, ms, t -> { oido[0] = t; listo.countDown(); });
+        p.decirYOir(texto, ms, t -> { oido[0] = t; listo.countDown(); }, tj);
         try { if (!listo.await(1500 + texto.length() * 85L + 4000 + ms + 3000, java.util.concurrent.TimeUnit.MILLISECONDS)) return null; }
         catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
         return oido[0];
@@ -3133,7 +3144,7 @@ public class ManosNexa extends AccessibilityService {
                 esperar("confirmar", "si", null, null, confirmar);
                 return new Hecho(tipo, true, aviso + " ¿Lo envío? Dime sí o no.").reservado();
             }
-            String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000);
+            String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
             String lo = oido == null ? "" : norma(oido);
             if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto)\\b.*")) {
                 Registro.i(TAG, "mensajes: la persona detuvo la respuesta");
