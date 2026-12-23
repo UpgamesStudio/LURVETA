@@ -91,10 +91,14 @@ final class PanelNexa {
     interface Oido { void dicho(String texto); }
 
     /** Pregunta en voz alta y entrega lo que la persona conteste ("" si no se oyó nada). No lo trata como un pedido. */
-    void preguntar(final String texto, final Oido r) {
+    void preguntar(final String texto, final Oido r) { preguntar(texto, r, null); }
+
+    /** Con `t`, la pregunta sale en una tarjeta con sus botones; tocar uno vale por decir su respuesta. */
+    void preguntar(final String texto, final Oido r, final Tarjeta t) {
         ui.post(() -> {
             ui.removeCallbacks(autoCierre);
             soltarOido();
+            vestir(t);
             if (panel == null && !armar()) { r.dicho(""); return; }
             fallos = 0;
             alOir = r;
@@ -113,6 +117,7 @@ final class PanelNexa {
      */
     void preguntarEnSecreto(final String texto, final Oido r) {
         ui.post(() -> {
+            vestir(null);      // lo que sigue va en el panel de siempre, no en la tarjeta que hubiera
             if (!oyeEnSecreto()) { r.dicho(null); return; }
             ui.removeCallbacks(autoCierre);
             alOir = null;
@@ -155,6 +160,7 @@ final class PanelNexa {
      */
     void oirCorto(final String texto, final long ms, final Oido r) {
         ui.post(() -> {
+            vestir(null);      // lo que sigue va en el panel de siempre, no en la tarjeta que hubiera
             soltarOido();
             ui.removeCallbacks(autoCierre);
             ui.removeCallbacks(finDeVoz);
@@ -182,6 +188,7 @@ final class PanelNexa {
      */
     void decirYOir(final String texto, final long ms, final Oido r) {
         ui.post(() -> {
+            vestir(null);      // lo que sigue va en el panel de siempre, no en la tarjeta que hubiera
             soltarOido();
             ui.removeCallbacks(autoCierre);
             final boolean[] ya = { false };
@@ -203,14 +210,17 @@ final class PanelNexa {
     }
 
     /** Dice algo en voz alta (y lo muestra) sin esperar respuesta. */
-    void anunciar(final String texto) {
+    void anunciar(final String texto) { anunciar(texto, null); }
+
+    void anunciar(final String texto, final Tarjeta t) {
         ui.post(() -> {
             ui.removeCallbacks(autoCierre);
             soltarOido();
             alOir = null;
+            vestir(t);
             if (bloqueada()) { soltarPanel(); notar(texto); hablar(texto, () -> ui.postDelayed(quitaNota, 2500)); return; }
             if (panel == null) armar();
-            avisar(texto, () -> ui.postDelayed(autoCierre, 2500));
+            avisar(texto, () -> ui.postDelayed(autoCierre, t != null ? 20000 : 2500));
         });
     }
 
@@ -429,6 +439,151 @@ final class PanelNexa {
         return t;
     }
 
+    // ── Tarjetas: lo que Nexa pone sobre otras apps, con la forma del diseño ────
+    /** Título, texto, nota y botones para lo próximo que Nexa pregunte o diga. Cada botón vale por decir su respuesta. */
+    static final class Tarjeta {
+        final String titulo, sub, cuerpo, nota;
+        final String[] botones, dichos;
+        final boolean ambar, arriba;
+        Tarjeta(String titulo, String sub, String cuerpo, String nota, String[] botones, String[] dichos, boolean ambar, boolean arriba) {
+            this.titulo = titulo == null ? "" : titulo; this.sub = sub == null ? "" : sub; this.cuerpo = cuerpo == null ? "" : cuerpo; this.nota = nota == null ? "" : nota;
+            this.botones = botones == null ? new String[0] : botones; this.dichos = dichos == null ? new String[0] : dichos;
+            this.ambar = ambar; this.arriba = arriba;
+        }
+    }
+    private Tarjeta tarjeta;            // la que el panel tiene puesta; null: el panel de siempre, con su campo para escribir
+
+    /** Cambia la forma del panel si hace falta: lo quita y el siguiente armar() lo pone con la nueva. */
+    private void vestir(Tarjeta t) {
+        if (t == tarjeta) return;
+        if (panel != null) { quitar(panel); panel = null; estado = null; campo = null; escribiendo = false; teclado = false; }
+        tarjeta = t;
+    }
+
+    private TextView texto(String t, float sp, boolean media, int color) {
+        TextView v = new TextView(s);
+        v.setText(t); v.setTextSize(sp); v.setTextColor(color);
+        if (media) Letra.media(v); else Letra.normal(v);
+        return v;
+    }
+
+    private boolean armarTarjeta(final Tarjeta t) {
+        try {
+            final int fondoC = t.ambar ? 0xFFF2A65A : 0xFF09090B, tinta = t.ambar ? 0xFF09090B : 0xFFF4F1EC, tenue = t.ambar ? 0xC809090B : 0xFF9A948C;
+            LinearLayout caja = new LinearLayout(s);
+            caja.setOrientation(LinearLayout.VERTICAL);
+            int alto = 0;
+            if (t.arriba) { int id = s.getResources().getIdentifier("status_bar_height", "dimen", "android"); alto = id > 0 ? s.getResources().getDimensionPixelSize(id) : px(24); }
+            caja.setPadding(px(20), px(18) + alto, px(20), px(16));
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(fondoC);
+            float r = 32 * dp;
+            if (t.arriba) g.setCornerRadii(new float[] { 0, 0, 0, 0, r, r, r, r }); else { g.setCornerRadius(r); if (!t.ambar) g.setStroke(px(1), 0xFF232227); }
+            caja.setBackground(g);
+            // Cabeza: el aro, el título con su renglón gris y la equis
+            LinearLayout cabeza = new LinearLayout(s);
+            cabeza.setGravity(Gravity.CENTER_VERTICAL);
+            AroBurbuja icono = new AroBurbuja(s);
+            icono.suelto(tinta, t.ambar ? 0xFFF4F1EC : 0xFFF2A65A);
+            if (t.ambar) icono.estado(AroBurbuja.FALLO);
+            icono.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout nombres = new LinearLayout(s);
+            nombres.setOrientation(LinearLayout.VERTICAL);
+            TextView titulo = texto(t.titulo, 19, true, tinta);
+            titulo.setMaxLines(2);
+            nombres.addView(titulo);
+            if (!t.sub.isEmpty()) nombres.addView(texto(t.sub, 14, false, tenue));
+            TextView x = texto("✕", 15, true, tinta);
+            x.setGravity(Gravity.CENTER);
+            x.setBackground(fondo(t.ambar ? 0x2209090B : 0xFF26252A, 20, 0));
+            x.setContentDescription("Cerrar");
+            x.setOnClickListener(v -> cerrar());
+            LinearLayout.LayoutParams lpN = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+            lpN.setMarginStart(px(12)); lpN.setMarginEnd(px(8));
+            cabeza.addView(icono, new LinearLayout.LayoutParams(px(46), px(46)));
+            cabeza.addView(nombres, lpN);
+            cabeza.addView(x, new LinearLayout.LayoutParams(px(40), px(40)));
+            caja.addView(cabeza);
+            if (!t.cuerpo.isEmpty()) {
+                TextView c = texto(t.cuerpo, 22, true, tinta);
+                c.setMaxLines(6); c.setEllipsize(TextUtils.TruncateAt.END);
+                c.setPadding(0, px(16), 0, 0);
+                caja.addView(c);
+            }
+            if (!t.nota.isEmpty()) { TextView n = texto(t.nota, 14, false, tenue); n.setPadding(0, px(10), 0, 0); caja.addView(n); }
+            // Botones: el primero es el principal; con tres, el primero va solo en su renglón
+            LinearLayout fila = null;
+            for (int i = 0; i < t.botones.length && i < t.dichos.length; i++) {
+                final String dicho = t.dichos[i];
+                boolean principal = i == 0;
+                TextView b = texto(t.botones[i], 16, true, t.ambar ? (principal ? 0xFFF4F1EC : 0xFF09090B) : (principal ? 0xFF09090B : 0xFFF4F1EC));
+                b.setGravity(Gravity.CENTER);
+                b.setMinHeight(px(52));
+                b.setPadding(px(10), px(8), px(10), px(8));
+                b.setBackground(fondo(t.ambar ? (principal ? 0xFF09090B : 0xFFDB9049) : (principal ? 0xFFF4F1EC : 0xFF26252A), 26, 0));
+                b.setFocusable(true);
+                b.setOnClickListener(v -> tocado(dicho));
+                boolean solo = t.botones.length != 2 && i == 0;
+                if (solo || fila == null) {
+                    fila = new LinearLayout(s);
+                    LinearLayout.LayoutParams lpF = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    lpF.topMargin = px(i == 0 ? 16 : 10);
+                    caja.addView(fila, lpF);
+                }
+                LinearLayout.LayoutParams lpB = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+                if (fila.getChildCount() > 0) lpB.setMarginStart(px(10));
+                fila.addView(b, lpB);
+                if (solo) fila = null;
+            }
+            estado = texto("", 13, false, tenue);
+            estado.setGravity(Gravity.CENTER);
+            estado.setMaxLines(2);
+            estado.setPadding(0, px(12), 0, 0);
+            estado.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            campo = null;
+            caja.addView(estado);
+            // No toma el foco: lo de abajo (el marcador con el 123, el chat) se sigue usando
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(t.arriba ? WindowManager.LayoutParams.MATCH_PARENT : s.getResources().getDisplayMetrics().widthPixels - px(24), WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            p.gravity = t.arriba ? Gravity.TOP : Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            p.y = t.arriba ? 0 : px(28);
+            pPanel = p;
+            escribiendo = false; teclado = false;
+            wm.addView(caja, p);
+            panel = caja;
+            Log.i(TAG, "panel: tarjeta «" + (t.ambar ? "ámbar" : "negra") + (t.arriba ? ", arriba" : "") + "» con " + t.botones.length + " botones");
+            return true;
+        } catch (Exception e) {
+            Log.w(TAG, "sin tarjeta", e);
+            panel = null;
+            return false;
+        }
+    }
+
+    /** Solo en pruebas: como tocar el botón de la tarjeta que vale por `dicho`. */
+    void botonDePrueba(final String dicho) {
+        ui.post(() -> {
+            Tarjeta t = tarjeta;
+            if (panel == null || t == null || !java.util.Arrays.asList(t.dichos).contains(dicho)) { Log.i(TAG, "panel: no hay un botón que valga «" + dicho + "»"); return; }
+            tocado(dicho);
+        });
+    }
+
+    /** Un botón de la tarjeta: vale por haber dicho su respuesta. */
+    private void tocado(final String dicho) {
+        ui.removeCallbacks(pronto); ui.removeCallbacks(finDeVoz); ui.removeCallbacks(autoCierre); ui.removeCallbacks(finAbierta);
+        if (trasCallar != null) { ui.removeCallbacks(trasCallar); trasCallar = null; }
+        alCallar = null; vigilando = false; abierta = false; resto = "";
+        if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
+        if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
+        calloEn = SystemClock.uptimeMillis();
+        aroLibre();
+        Log.i(TAG, "panel: botón tocado");
+        if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; EscuchaNexa.pausa(false); r.dicho(dicho); return; }
+        EscuchaNexa.pausa(false);
+        enviar(dicho, false);
+    }
+
     // ── La burbuja dice qué pasa ────────────────────────────────────────────────
     private boolean trabajando;         // hay una tarea en marcha: al dejar de oír vuelve a «trabaja», no a «lista»
     private final Runnable aLista = () -> ponAro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA);
@@ -563,10 +718,10 @@ final class PanelNexa {
     private void soltarPanel() {
         ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);
         abierta = false;
-        if (panel == null) return;
+        if (panel == null) { tarjeta = null; return; }
         if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
         quitar(panel);
-        panel = null; estado = null; campo = null;
+        panel = null; estado = null; campo = null; tarjeta = null;
         escribiendo = false; teclado = false;
     }
 
@@ -614,6 +769,7 @@ final class PanelNexa {
         ui.post(() -> {
             ui.removeCallbacks(autoCierre);
             soltarOido();
+            vestir(null);
             if (panel == null && !armar()) return;
             fallos = 0;
             if (escuchar) avisar("Dime", this::escuchar); else decir("¿Qué hago?");
@@ -621,6 +777,7 @@ final class PanelNexa {
     }
 
     private boolean armar() {
+        if (tarjeta != null) return armarTarjeta(tarjeta);
         try {
             LinearLayout caja = new LinearLayout(s) {
                 @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -779,9 +936,14 @@ final class PanelNexa {
         if (estado != null) estado.setText(t);
     }
 
+    /** Lo que Nexa dice, a la vista. En una tarjeta el texto ya está puesto con su forma: abajo solo va lo que se oye. */
+    private void mostrar(String t) {
+        if (tarjeta == null) decir(t); else decir(tarjeta.botones.length > 0 ? "También puedes decirlo" : "");
+    }
+
     /** Muestra y dice en voz alta; `despues` corre cuando termina de hablar. */
     private void avisar(String t, Runnable despues) {
-        decir(t);
+        mostrar(t);
         hablar(t, despues);
     }
 
@@ -802,7 +964,7 @@ final class PanelNexa {
             alOir = null;
             if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
             quitar(panel);
-            panel = null; estado = null; campo = null;
+            panel = null; estado = null; campo = null; tarjeta = null;
             escribiendo = false; teclado = false;
             EscuchaNexa.pausa(false);
         });
@@ -828,20 +990,23 @@ final class PanelNexa {
             if (!s.pedir(t, sinClave)) { if (panel == null) armar(); avisar("Sigo con lo anterior. Espera un momento.", null); return; }
             Log.i(TAG, "panel: pedido aceptado");
             quitar(panel);
-            panel = null; estado = null; campo = null;
+            panel = null; estado = null; campo = null; tarjeta = null;
             escribiendo = false; teclado = false;
         });
     }
 
     /** Lo que resultó: se muestra y se dice en voz alta. */
-    void resultado(final JSONObject r) {
+    void resultado(final JSONObject r) { resultado(r, null); }
+
+    void resultado(final JSONObject r, final Tarjeta tj) {
         ui.post(() -> {
             soltarOido();
+            vestir(tj);
             String t = frase(r);
             // Sobre la pantalla de bloqueo el panel taparía el teclado del PIN: Nexa habla y deja solo una nota arriba
             if (bloqueada() && !r.optBoolean("espera")) { soltarPanel(); notar(t); fallos = 0; hablar(t, () -> ui.postDelayed(quitaNota, 3500)); return; }
             boolean visto = panel != null || armar();
-            if (visto) decir(t);
+            if (visto) mostrar(t);
             ui.removeCallbacks(autoCierre);
             fallos = 0;
             // Lo que no se dice (ya está sonando el audio que la persona pidió oír): se muestra y nada más

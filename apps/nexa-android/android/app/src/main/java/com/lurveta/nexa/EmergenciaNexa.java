@@ -351,12 +351,13 @@ final class EmergenciaNexa {
         if (pruebaDuracion > -2) { Log.i(TAG, "emergencia: (prueba) duración fijada en " + pruebaDuracion + " s; el registro del teléfono decía " + duro); duro = pruebaDuracion; }
         Log.i(TAG, "emergencia: la llamada a " + k[0] + " terminó, duración " + (duro < 0 ? "desconocida" : duro + " s"));
         if (duro == 0) { siguiente(k[0] + " no contestó."); return; }
+        PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta("Ayuda en curso", "Llamé a " + k[0], "¿Pudiste hablar con " + k[0] + "?", "", new String[] { "Sí, ya hablé", "Llama al siguiente" }, new String[] { "sí", "no contestó" }, true, false);
         s.preguntarEnVoz("¿Pudiste hablar con " + k[0] + "?", dicho -> {
             String l = Parecido.llano(dicho);
             if (!activa) return;
             if (l.matches("^(?:si|claro|ya|listo|ya hable|si pude|pude|correcto|afirmativo)\\b.*")) fin("Listo. Si necesitas más ayuda, di: nexa, ayuda.");
             else siguiente(l.isEmpty() ? "No te escuché." : "");
-        });
+        }, tj);
     }
 
     // Segundos que duró la última llamada saliente a ese número desde que empezó esta; -1 si no se puede saber
@@ -401,6 +402,8 @@ final class EmergenciaNexa {
             try { s.startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", linea, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
             catch (Exception e) { return "No pude abrir el marcador. Marca el " + linea + " tú."; }
         }
+        // Encima del marcador, como en el diseño: falta un toque, y es de la persona
+        s.proxima = new PanelNexa.Tarjeta("Falta un toque", "Ya puse el " + linea, "Toca el botón de llamar, abajo en el centro.", "Android no me deja marcarlo sola.", null, null, true, true);
         return "Ya está el " + linea + " en el marcador. Toca el botón verde de llamar.";
     }
 

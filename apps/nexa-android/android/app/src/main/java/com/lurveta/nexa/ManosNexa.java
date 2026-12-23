@@ -449,8 +449,15 @@ public class ManosNexa extends AccessibilityService {
     // ── Voz sin pasar por una orden (lo usa LlamadasNexa) ───────────────────────
     void revisarLlamadas() { ui.post(() -> { if (llamadas != null) llamadas.revisar(); }); }
     void respuestaLlamada(String dicho) { ui.post(() -> { if (llamadas != null) llamadas.respuesta(dicho); }); }
-    void preguntarEnVoz(String texto, PanelNexa.Oido alOir) { if (panel != null) panel.preguntar(texto, alOir); }
-    void decirEnVoz(String texto) { if (panel != null) panel.anunciar(texto); }
+    /**
+     * La forma de lo próximo que Nexa diga o pregunte sobre otras apps (título, botones): la deja quien sabe de qué se
+     * trata (el mensaje leído, el 123 en el marcador) y la toma el panel al mostrarlo. Solo se ve; nunca se registra.
+     */
+    volatile PanelNexa.Tarjeta proxima;
+    private PanelNexa.Tarjeta tomar() { PanelNexa.Tarjeta t = proxima; proxima = null; return t; }
+    void preguntarEnVoz(String texto, PanelNexa.Oido alOir) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.preguntar(texto, alOir, t); }
+    void preguntarEnVoz(String texto, PanelNexa.Oido alOir, PanelNexa.Tarjeta t) { proxima = null; if (panel != null) panel.preguntar(texto, alOir, t); }
+    void decirEnVoz(String texto) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.anunciar(texto, t); }
     void cerrarPanelDeVoz() { if (panel != null) panel.cerrar(); }
     /** Muestra un aviso sin voz y escucha unos segundos por si la persona dice algo (la cuenta atrás de la emergencia). */
     void oirCorto(String texto, long ms, PanelNexa.Oido alOir) { if (panel != null) panel.oirCorto(texto, ms, alOir); }
@@ -500,6 +507,7 @@ public class ManosNexa extends AccessibilityService {
     }
     /** Pruebas: lo que el panel «oye» llega por adb, y la interrupción también. */
     void oidoDePrueba(String texto, boolean eco) { if (panel != null) panel.oyoDePrueba(texto, eco); }
+    void botonDePrueba(String dicho) { if (panel != null) panel.botonDePrueba(dicho); }
     void interrumpirVoz() { if (panel != null) panel.interrumpir(); }
 
     /** Se dijo «nexa»: con una orden detrás se hace de una vez; sola, se abre el panel a escuchar. */
@@ -770,6 +778,7 @@ public class ManosNexa extends AccessibilityService {
         ocupado = true;
         parar = false;
         ultimo = "";
+        proxima = null;
         ui.post(() -> ponerBurbuja("en ello…"));
         if (panel != null) panel.trabaja();
     }
@@ -784,7 +793,8 @@ public class ManosNexa extends AccessibilityService {
         Oyente o = oyente;
         if (o != null) o.fin(r);
         if (panel != null) panel.termino(bien, espera != null);
-        if (paraPanel && panel != null) panel.resultado(r);
+        PanelNexa.Tarjeta tj = tomar();
+        if (paraPanel && panel != null) panel.resultado(r, tj);
         paraPanel = false;
         sinClave = false;
     }
@@ -1957,6 +1967,17 @@ public class ManosNexa extends AccessibilityService {
         } else if (sigue != null) cola = " Sigue " + (sigue.grupo ? "el grupo " : "") + sigue.titulo + ". Di «siguiente» o «respóndele».";
         else if (!pistaDeRespuesta && MensajesNexa.puedeResponder(c.clave)) { pistaDeRespuesta = true; cola = " Si quieres contestar, di «respóndele que…»."; }
         ultimaLectura = t + cola;
+        // Sobre otras apps: quién escribió, lo último que dijo y los botones del diseño
+        try {
+            Mensajes.M ultimoM = c.mensajes.isEmpty() ? null : c.mensajes.get(c.mensajes.size() - 1);
+            boolean audio = Mensajes.terminaEnAudio(c);
+            String cuerpo = ultimoM == null ? "" : audio ? "Un audio" : "«" + (ultimoM.texto.length() > 140 ? ultimoM.texto.substring(0, 140) + "…" : ultimoM.texto) + "»";
+            String app = "business".equals(c.app) ? "WhatsApp Business" : "WhatsApp";
+            proxima = audio
+                ? new PanelNexa.Tarjeta((c.grupo ? "Grupo " : "") + c.titulo, app, cuerpo, "Para oírlo abro el chat y queda como leído", new String[] { "Escucharlo", "Ahora no" }, new String[] { "sí", "no" }, false, false)
+                : new PanelNexa.Tarjeta((c.grupo ? "Grupo " : "") + c.titulo, app, cuerpo, "", sigue != null ? new String[] { "Responder", "Repetir", "Siguiente" } : new String[] { "Responder", "Repetir" },
+                    sigue != null ? new String[] { "respóndele", "repite", "siguiente" } : new String[] { "respóndele", "repite" }, false, false);
+        } catch (Exception ignorada) { /* sin tarjeta: sale en el panel de siempre */ }
         return new Hecho("mensajes", true, t + cola).reservado();
     }
 
@@ -2501,6 +2522,15 @@ public class ManosNexa extends AccessibilityService {
         // «Nexa, listo» o «nexa, en 10 minutos» también valen durante unos minutos, aunque no alcance a oír la respuesta ahora
         esperar("recordatorio", "suena", null, null, ids);
         esperaHasta = SystemClock.uptimeMillis() + 4 * 60000L;
+        // Sobre otras apps sale como en el diseño: qué es, la hora y dos botones que valen lo mismo que decirlo
+        boolean pasado = texto.startsWith("Con el teléfono apagado");
+        String que0 = texto.replaceFirst("\\. Di «listo».*$", "");
+        int dos = que0.indexOf(": ");
+        if (dos >= 0) que0 = que0.substring(dos + 2);
+        String hora = "";
+        try { hora = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date()); } catch (Exception ignorada) { /* sin formato de hora */ }
+        PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta(que0.isEmpty() ? "Recordatorio" : Character.toUpperCase(que0.charAt(0)) + que0.substring(1), pasado ? "Se pasó con el teléfono apagado" : hora.isEmpty() ? "Ahora" : "Ahora, " + hora, "", "",
+            new String[] { "Listo", "En " + Recordatorios.LUEGO_MIN + " min" }, new String[] { "listo", "en " + Recordatorios.LUEGO_MIN + " minutos" }, false, false);
         preguntarEnVoz(texto, dicho -> {
             int[] min = new int[1];
             String que = Recordatorios.respuesta(dicho, min);
@@ -2509,7 +2539,7 @@ public class ManosNexa extends AccessibilityService {
             if (e != null && "recordatorio".equals(e.optString("tipo")) && ids.equals(e.optString("texto"))) espera = null;
             if ("listo".equals(que)) { RecordatoriosNexa.listo(this, ids); decirEnVoz("Listo."); }
             else { RecordatoriosNexa.posponer(this, ids, min[0]); decirEnVoz("Te lo recuerdo en " + Ordenes.duracionDicha(min[0] * 60) + "."); }
-        });
+        }, tj);
     }
 
     // ── La cámara: de cuánto es un billete, leer un papel y qué hay al frente ────

@@ -638,5 +638,16 @@ sleep 3
 echo "burbuja con un fallo: $(timeout 10 $ADB logcat -d -s BurbujaNexa | grep -oE 'burbuja: [a-zó ]+' | tr '\n' ',' )"
 marca 'SIN PREGUNTAR LA RUTA' 'paso:|fin ok|panel: dice' 12
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+# Las tarjetas sobre otras apps: el recordatorio suena con la suya, y tocar «Listo» vale lo mismo que decirlo
+gancho "--es rec_limpia 1" 1
+gancho "--es rec_prueba 'texto=regar las matas;hace=60'" 1
+gancho "--es rec_suena 1" 1
+espera_n 'panel: escuchando' 1 25
+foto emulador-05-tarjeta-recordatorio
+gancho "--es boton 'listo'" 1
+espera_n 'recordatorios: listo' 1 15
+sleep 3
+marca 'TARJETA' 'panel: tarjeta|panel: botón|panel: dice|recordatorios:' 12
+gancho "--es rec_limpia 1" 1
 gancho "--es oido_prueba 0"
 echo "--- FIN DEL TRAMO 05 ---"

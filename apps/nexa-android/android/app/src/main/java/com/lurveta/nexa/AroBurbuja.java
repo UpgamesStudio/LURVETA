@@ -32,6 +32,12 @@ final class AroBurbuja extends View {
         setContentDescription("Hablar con Nexa");
     }
 
+    private boolean suelto;             // sin el círculo de fondo: el aro como ícono de una tarjeta
+    private int tinta = CREMA, punto = AMBAR;
+
+    /** El aro solo, con otros colores: para la cabeza de una tarjeta. */
+    void suelto(int tinta, int punto) { suelto = true; this.tinta = tinta; this.punto = punto; invalidate(); }
+
     int estado() { return estado; }
 
     void estado(int e) {
@@ -56,9 +62,13 @@ final class AroBurbuja extends View {
     @Override protected void onDraw(Canvas c) {
         final float w = Math.min(getWidth(), getHeight()), cx = getWidth() / 2f, cy = getHeight() / 2f, u = w / 56f;
         final long t = SystemClock.uptimeMillis() - desde;
-        punto(c, cx, cy, w / 2f - u, FONDO);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, u)); p.setColor(BORDE);
-        c.drawCircle(cx, cy, w / 2f - u, p);
+        if (!suelto) {
+            punto(c, cx, cy, w / 2f - u, FONDO);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, u)); p.setColor(BORDE);
+            c.drawCircle(cx, cy, w / 2f - u, p);
+        }
+        final int CREMA = tinta, AMBAR = punto;      // en una tarjeta ámbar el aro va en negro y el punto en crema
+        final float k = suelto ? 1.55f : 1f;         // suelto, el dibujo llena la vista
         switch (estado) {
             case OYE: {
                 aro(c, cx, cy, 8.5f * u, 3.4f * u, CREMA, 0, 360);
@@ -86,12 +96,12 @@ final class AroBurbuja extends View {
                 punto(c, cx, cy, 5.6f * u, AMBAR);
                 break;
             case FALLO:
-                aro(c, cx, cy - 2.5f * u, 10.5f * u, 4.6f * u, CREMA, 90 + 36, 360 - 72);
-                punto(c, cx, cy + 13.5f * u, 3.3f * u, AMBAR);
+                aro(c, cx, cy - 2.5f * u * k, 10.5f * u * k, 4.6f * u * k, CREMA, 90 + 36, 360 - 72);
+                punto(c, cx, cy + 13.5f * u * k, 3.3f * u * k, AMBAR);
                 break;
             default: {
                 // El logo: mismo trazo que O.logo en www/orbita/nucleo.js (aro de radio 29 y grosor 14 en una caja de 77,5)
-                float s = w * 0.56f / 77.5f, ax = cx - 2.75f * s, ay = cy + 2.75f * s;
+                float s = w * 0.56f * k / 77.5f, ax = cx - 2.75f * s, ay = cy + 2.75f * s;
                 aro(c, ax, ay, 29f * s, 14f * s, CREMA, -12, 294);
                 punto(c, cx + 28.25f * s, cy - 28.25f * s, 10.5f * s, AMBAR);
             }

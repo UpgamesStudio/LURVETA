@@ -84,7 +84,8 @@ final class LlamadasNexa extends BroadcastReceiver {
         String quien = quien(numero);
         Log.i(TAG, "llamadas: entra una de " + quien);
         bajarTimbre();
-        s.preguntarEnVoz(intentos == 0 ? "Te llama " + quien + ". ¿Contestas?" : "No te entendí. ¿Contesto la llamada de " + quien + "? Di sí o no.", this::respuesta);
+        PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta("Te llama " + quien, "Llamada entrante", "", "", new String[] { "Contestar", "No contestar" }, new String[] { "sí", "no" }, false, false);
+        s.preguntarEnVoz(intentos == 0 ? "Te llama " + quien + ". ¿Contestas?" : "No te entendí. ¿Contesto la llamada de " + quien + "? Di sí o no.", this::respuesta, tj);
     }
 
     /** Lo que la persona dijo (o "" si no se oyó nada). */
