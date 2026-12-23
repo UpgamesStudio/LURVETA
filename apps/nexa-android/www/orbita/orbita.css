@@ -186,7 +186,10 @@ span.ob-t { display: block; }
 .ob-aj-t i::after { left: 3px; top: 3px; width: 22px; height: 22px; background: var(--fondo); }
 .ob-aj-t[aria-checked='true'] i::after { transform: translateX(20px); }
 .ob-aj-problema { display: flex; flex-direction: column; gap: 4px; min-height: 96px; padding: 25px 24px 18px; border-radius: 26px; border: 1.4px solid #2E2D33; }
-.ob-aj-persona { display: flex; align-items: flex-start; gap: 16px; min-height: 84px; padding: 19px 24px 14px; border-radius: 26px; background: var(--tarjeta); }
+.ob-aj-persona { position: relative; display: flex; align-items: flex-start; gap: 16px; min-height: 84px; padding: 19px 24px 14px; border-radius: 26px; background: var(--tarjeta); }
+/* como en el dibujo: «Cambiar» arriba a la derecha y la app debajo, de lado a lado */
+.ob-aj-persona .ob-aj-link { position: absolute; top: 9px; right: 14px; margin: 0; }
+.ob-aj-persona > span:nth-child(2) > :first-child { padding-right: 76px; }
 .ob-aj-persona > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ob-aj-avatar { flex: none; width: 40px; height: 40px; margin-top: 3px; border-radius: 50%; background: var(--boton); display: flex; align-items: center; justify-content: center; }
 .ob-aj-link { flex: none; min-height: 44px; margin: -10px -10px 0 0; padding: 10px; display: flex; align-items: flex-start; }
