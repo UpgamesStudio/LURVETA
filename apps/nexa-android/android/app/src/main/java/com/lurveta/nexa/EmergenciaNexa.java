@@ -454,11 +454,14 @@ final class EmergenciaNexa {
         ventana = true;
         Log.i(TAG, "emergencia: tres toques al volumen, 3 segundos para cancelar");
         vibrar(new long[] { 0, 180, 120, 180, 120, 180 });
-        s.oirCorto("Emergencia en 3 segundos. Para detenerla toca el volumen o di «cancela».", 3000, dicho -> {
+        s.oirCorto("Emergencia en 3 segundos. Para detenerla toca el volumen o di «cancela».", pruebaVentana, dicho -> {
             if (ventana && Parecido.llano(dicho).matches(".*\\b(?:cancela|cancelar|cancelala|no|falsa alarma|para|detente|alto|detenla)\\b.*")) cancelar("la voz");
         });
-        ui.postDelayed(disparo, 3000);
+        ui.postDelayed(disparo, pruebaVentana);
     }
+
+    /** Los 3 segundos para cancelar. Solo las pruebas lo alargan, para que una foto o un Android lento no se coman la ventana. */
+    static int pruebaVentana = 3000;
 
     // (referencia a un método, no una lambda: una lambda aquí no puede usar `s` antes de que el constructor lo asigne)
     private final Runnable disparo = this::disparar;

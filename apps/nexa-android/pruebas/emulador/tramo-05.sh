@@ -179,6 +179,8 @@ marca 'FALSA ALARMA' 'paso:|fin ok|emergencia:|panel: dice' 30
 colgar_si_hay; despierta; $ADB shell input keyevent 3; sleep 2
 
 # Tres toques al botón de volumen: vibra y espera 3 segundos; se cancela con la voz o con otro toque
+# (para estas dos la ventana se alarga: entre la foto y lo lento del Android de prueba, 3 segundos justos se quedaban cortos)
+gancho "--es sos_ventana 9000" 1
 gancho "--es teclas 3" 1
 espera_n 'panel: escuchando (una respuesta)' 1
 foto e05-04-cuenta-atras
@@ -187,12 +189,14 @@ gancho "--es teclas 3" 1
 gancho "--es teclas 1" 5
 echo "tras cancelar dos veces: $(estado_llamada)"
 marca 'TRES TOQUES CANCELADOS' 'emergencia:|panel: dice' 20
-# …y si nadie la cancela, a los 3 segundos pide ayuda
+# …y si nadie la cancela, a los 3 segundos (los de verdad) pide ayuda
+gancho "--es sos_ventana 3000" 1
 gancho "--es teclas 3" 1
 espera_n 'emergencia: llamando a Mamita' 1 15
 sleep 4
 echo "tras los tres toques: $(estado_llamada)"
-decir 'nexa falsa alarma' 4
+# Un «cancela» a secas, dicho tarde, con la ayuda ya en marcha: vale por «falsa alarma»
+decir 'nexa cancela' 4
 $ADB emu gsm cancel 3005550101 || true
 sleep 4
 marca 'TRES TOQUES' 'emergencia:|panel: dice' 20

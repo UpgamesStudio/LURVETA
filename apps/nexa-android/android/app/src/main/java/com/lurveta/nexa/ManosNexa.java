@@ -537,6 +537,8 @@ public class ManosNexa extends AccessibilityService {
     /** oidoSinClave: se oyó con la conversación abierta, sin que dijeran «nexa». */
     boolean pedir(String texto, boolean oidoSinClave) {
         if (texto == null || texto.trim().isEmpty()) return false;
+        // Con la ayuda ya en marcha, un «cancela» a secas (dicho un instante tarde) es la falsa alarma: no es algo para que Nexa lo piense
+        if (emergencia != null && emergencia.activa() && Parecido.llano(texto).matches("^(?:nexa )?(?:ya )?(?:(?:cancel[ae](?:la|lo)?|cancelar)(?: (?:eso|todo|la llamada|ya))?|no llames(?: a nadie)?|detenla|deten eso)$")) texto = "falsa alarma";
         // Una emergencia no espera a que Nexa termine otra cosa: la corta y pide ayuda de una vez
         if (ocupado && emergencia != null && Ordenes.esEmergencia(texto)) {
             parar = true;
