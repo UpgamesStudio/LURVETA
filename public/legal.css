@@ -44,8 +44,9 @@ strong { color: var(--txt); font-weight: 700; }
   -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
   border-bottom: 1px solid var(--bd);
 }
-.lg-logo { font-weight: 800; letter-spacing: -.02em; color: var(--txt); font-size: 1.05rem; }
-.lg-logo b { color: var(--g); }
+.lg-logo { display: inline-block; flex: none; width: 106px; height: 20px; overflow: hidden; font-size: 0; color: transparent; background: url(icons/logo-lurveta.svg?v=2) left center / contain no-repeat; }
+.lg-logo b { color: inherit; }
+html[data-modo="claro"] .lg-logo { background-image: url(icons/logo-lurveta-claro.svg?v=2); }
 .lg-top nav { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .lg-top nav::-webkit-scrollbar { display: none; }
 .lg-top nav a {

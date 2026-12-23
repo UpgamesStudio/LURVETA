@@ -27,7 +27,7 @@ html[data-tema] .game-tile *, html[data-tema] .ugc *, html[data-tema] #bottom-na
 
 /* ── Cabecera ─────────────────────────────────────────────────── */
 html[data-tema] #app-header { background: rgba(8, 12, 11, .78) !important; border-bottom: 0 !important; }
-html[data-tema] #app-header .hdr-logo { width: 124px; height: 28px; background-image: url(icons/logo-lurveta.svg); }
+html[data-tema] #app-header .hdr-logo { width: 124px; height: 28px; background-image: url(icons/logo-lurveta.svg?v=2); }
 html[data-tema] #app-header .hdr-actions { display: flex; align-items: center; gap: 10px; }
 html[data-tema] #app-header #hdr-uc { order: 1; }
 html[data-tema] #app-header #notif-btn { order: 2; }

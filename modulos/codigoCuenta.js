@@ -22,7 +22,7 @@ function plantilla(usuario, codigo, proposito) {
     return `
     <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;background:#0B0A0E;color:#F4F1EC;border-radius:14px;overflow:hidden">
       <div style="padding:30px 28px 18px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08)">
-        <div style="font-size:13px;letter-spacing:.32em;font-weight:700">LURVETA</div>
+        <div style="line-height:1"><img src="https://lurveta.com/public/icons/logo-lurveta-correo.png" alt="lurveta" width="150" height="31" style="display:inline-block;border:0;outline:none;width:150px;height:auto;color:#F4F1EC;font-family:Arial,sans-serif;font-size:25px;font-weight:700;letter-spacing:-.01em"></div>
         <div style="color:#8C8792;font-size:11px;margin-top:6px;letter-spacing:.14em">CÓDIGO DE VERIFICACIÓN</div>
       </div>
       <div style="padding:28px">

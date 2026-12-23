@@ -150,7 +150,7 @@ async function alCrear(notifs) {
         await enviarA([...porUsuario.keys()], (usuario, pref) => {
             const { n, cat } = porUsuario.get(usuario);
             if (cat !== 'cuenta' && pref[cat] === false) return null;
-            return { ...contenido(n), id: String(n._id || ''), categoria: cat, icon: './icons/icon-192.png?v=3', badge: './icons/icon-96.png?v=2' };
+            return { ...contenido(n), id: String(n._id || ''), categoria: cat, icon: './icons/icon-192.png?v=4', badge: './icons/insignia-96.png' };
         });
     } catch (e) { logger.warn(`[push] alCrear: ${e.message}`); }
 }

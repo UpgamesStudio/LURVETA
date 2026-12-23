@@ -65,9 +65,10 @@ html.lv3 .v3-oculto { position:absolute!important; width:1px; height:1px; overfl
   html.lv3[data-lv-ui] body { font-family:var(--lv-font)!important; }
 }
 
-/* Marca del diseño: punto ámbar con brillo + LURVETA espaciado */
-html.lv3 .v3-marca { display:inline-flex; align-items:center; gap:10px; color:var(--lv-text); font:600 12px/1 var(--lv-font); letter-spacing:.42em; text-decoration:none; white-space:nowrap; }
-html.lv3 .v3-marca::before { content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--lv-accent); box-shadow:0 0 14px var(--lv-accent); }
+/* Marca: el logo «Órbita» (aro abierto + punto ámbar y «lurveta»). El texto del enlace queda para lectores de pantalla */
+html.lv3 .v3-marca { display:inline-block; flex:none; width:116px; height:22px; overflow:hidden; font-size:0; line-height:0; letter-spacing:0; color:transparent; text-decoration:none; white-space:nowrap; background:url(icons/logo-lurveta.svg?v=2) left center/contain no-repeat; }
+html.lv3 .v3-marca::before { content:none; }
+html.lv3[data-modo="claro"] .v3-marca { background-image:url(icons/logo-lurveta-claro.svg?v=2); }
 
 /* ═══ BIBLIOTECA ═══════════════════════════════════════════════════════════════════════ */
 html.lv3[data-tema][data-modo] body.r2 {
@@ -90,11 +91,11 @@ html.lv3[data-tema][data-modo] body.r2.lv-home #app-header :is(#lv-search-toggle
 html.lv3[data-tema][data-modo="claro"] body.r2.lv-home #app-header :is(#lv-search-toggle,#lv-services-toggle,#notif-btn,#hdr-uc) { background:rgba(255,255,255,.8)!important; box-shadow:var(--v3-ring2)!important; }
 html.lv3[data-tema][data-modo] body.r2.lv-home #app-header #notif-btn .ugn-badge:not([hidden]) { background:var(--lv-accent)!important; color:var(--lv-ink)!important; }
 
-/* Cabecera: marca del diseño (punto + LURVETA) y avatar con anillo ámbar */
-html.lv3[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo { font:600 12px/1 var(--lv-font)!important; letter-spacing:.42em!important; text-shadow:none!important; color:var(--lv-text)!important; gap:0!important; }
-html.lv3[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo::before { width:8px!important; height:8px!important; margin-right:10px!important; border-radius:50%; -webkit-mask:none!important; mask:none!important; background:var(--lv-accent)!important; box-shadow:0 0 14px var(--lv-accent); }
-html.lv3[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo > .gm::first-letter { color:inherit!important; -webkit-text-fill-color:currentColor!important; }
-html.lv3[data-tema][data-modo="claro"] body.r2.lv-discovery.lv-home #app-header .hdr-logo { filter:none!important; }
+/* Cabecera: logo «Órbita» y avatar con anillo ámbar */
+html.lv3[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo { display:block!important; flex:none!important; width:116px!important; min-width:0!important; height:22px!important; font-size:0!important; text-shadow:none!important; background:url(icons/logo-lurveta.svg?v=2) left center/contain no-repeat!important; filter:none!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo::before { content:none!important; }
+html.lv3[data-tema][data-modo] body.r2.lv-discovery.lv-home #app-header .hdr-logo > span { opacity:0!important; font-size:0!important; }
+html.lv3[data-tema][data-modo="claro"] body.r2.lv-discovery.lv-home #app-header .hdr-logo { background-image:url(icons/logo-lurveta-claro.svg?v=2)!important; }
 html.lv3 body.r2 .r2-avatar { border:0!important; background:#1E1B22!important; color:var(--lv-text)!important; font:600 13px/1 var(--lv-font)!important; letter-spacing:.04em; box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 4px var(--lv-bg),0 0 0 5px rgba(242,166,90,.35)!important; }
 html.lv3[data-modo="claro"] body.r2 .r2-avatar { background:#EBE6DE!important; }
 html.lv3 body.r2 .r2-avatar::after { background:var(--lv-accent)!important; }
@@ -254,9 +255,8 @@ html.lv3 body #profile-view .pf-guest h3 { font:400 34px/1 var(--lv-display)!imp
 html.lv3[data-lv-ui] body :is(.lve-btn-p,.lp-btn-pri,.lg-pri,.btn-neon,.btn.pri) { background:var(--lv-accent)!important; color:var(--lv-ink)!important; border-color:transparent!important; }
 
 /* ═══ ACCESO (login.html) ══════════════════════════════════════════════════════════════════ */
-html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo { font:600 12px/1 var(--lv-font)!important; letter-spacing:.42em!important; color:var(--lv-text)!important; display:inline-flex; align-items:center; gap:0; }
-html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo::before { content:""; width:8px; height:8px; margin-right:10px; border-radius:50%; background:var(--lv-accent); box-shadow:0 0 14px var(--lv-accent); }
-html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo span { color:inherit!important; }
+html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-logo { display:inline-block; width:116px; height:22px; padding:0!important; font-size:0!important; color:transparent!important; background:url(icons/logo-lurveta.svg?v=2) left center/contain no-repeat!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
+html.lv3[data-lv-ui][data-modo="claro"] body[data-lv-page="login"] .lg-logo { background-image:url(icons/logo-lurveta-claro.svg?v=2)!important; }
 html.lv3[data-lv-ui] body[data-lv-page="login"] h1 { font-size:clamp(40px,11vw,56px)!important; line-height:.95!important; }
 html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-card { background:var(--lv-surface)!important; border:0!important; box-shadow:var(--v3-ring),0 30px 60px -30px rgba(0,0,0,.9)!important; border-radius:24px!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
 html.lv3[data-lv-ui] body[data-lv-page="login"] .lg-campo :is(input,select) { background:var(--v3-input)!important; border:0!important; box-shadow:var(--v3-ring2)!important; border-radius:16px!important; color:var(--lv-text)!important; }

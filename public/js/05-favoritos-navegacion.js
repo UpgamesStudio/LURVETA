@@ -120,8 +120,8 @@ function ugTarjeta(it) {
   const l2 = [n > 0 ? `${n.toLocaleString('es-CO')} ${esV ? 'vistas' : 'descargas'}` : catLabel(it.category), it.usuario ? '@' + it.usuario : ''].filter(Boolean).join(' · ');
   return m[1] + m[2] + ['c_fill,g_auto,w_1200,h_630', 'e_gradient_fade:40,y_-0.6,b_rgb:07080c',
     `l_text:Arial_60_bold:${enc(corta(it.title, 64))},co_white,c_fit,w_1080`, 'fl_layer_apply,g_south_west,x_60,y_120',
-    `l_text:Arial_32_bold:${enc(l2)},co_rgb:32D583`, 'fl_layer_apply,g_south_west,x_60,y_62',
-    'l_text:Arial_30_bold:LURVETA,co_rgb:32D583,b_rgb:07080c,bo_14px_solid_rgb:07080c', 'fl_layer_apply,g_north_east,x_40,y_36',
+    `l_text:Arial_32_bold:${enc(l2)},co_rgb:F2A65A`, 'fl_layer_apply,g_south_west,x_60,y_62',
+    'l_text:Arial_30_bold:lurveta,co_rgb:F2A65A,b_rgb:07080c,bo_14px_solid_rgb:07080c', 'fl_layer_apply,g_north_east,x_40,y_36',
     'q_auto:good,f_jpg'].join('/') + '/' + m[3];
 }
 // Enlace para compartir: la página estática (/p/…) si ya existe, que trae la vista previa lista
