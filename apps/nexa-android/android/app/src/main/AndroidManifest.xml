@@ -91,6 +91,8 @@
     <!-- READ_CONTACTS: encontrar el número de «mamá» para escribirle por WhatsApp. Android lo pregunta en la app.
          FOREGROUND_SERVICE*: mantener el micrófono abierto para «di nexa» mientras esté encendido. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- «Sube el brillo»: Android lo pide como permiso especial, que se enciende en su propia pantalla de ajustes -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <!-- «Llama a mamá»: marcar sola. Sin este permiso deja el número en el marcador -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />

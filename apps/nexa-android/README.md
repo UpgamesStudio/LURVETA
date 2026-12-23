@@ -8,7 +8,9 @@ Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia
 - **Entrar** con la cuenta de Lurveta (usuario o correo, contraseña y código 2FA si la cuenta lo tiene).
 - **Chat con Nexa**: el mismo `/nexus/chat` de la web, con el historial que Nexa recuerda, las tarjetas de
   resultados y las acciones que propone. Lo que es de la web (Planes, perfil, publicaciones) se abre en el navegador.
-- **Dictado**: el micrófono de la barra escribe lo que dices. No envía solo: revisas y mandas.
+- **Dictado**: el micrófono de la barra escribe lo que dices y, cuando pasan 1 o 2 segundos sin palabras, lo
+  envía solo y lee la respuesta en voz alta (0.3). Si no dijiste nada, no envía nada. Ese silencio lo mide el
+  reconocimiento de voz del teléfono: la app le pide 1,5 s, pero cada teléfono puede usar su propio tiempo.
 - **Leer en voz alta**: botón «Escuchar» en cada respuesta y opción para leerlas todas.
 - **Modo conversación**: por turnos, manos libres. Escucha → Nexa responde → lo lee → vuelve a escuchar.
   Cada turno es un mensaje normal de Nexa (misma cuota y mismo costo que escrito).
@@ -25,10 +27,16 @@ Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia
     - Llamadas: «llama a mamá», «llama al 3001234567», «llama a Laura por WhatsApp». Busca el contacto como
       esté guardado («mamá» encuentra «Mamita»), y con el permiso de llamadas marca sola; sin él deja el número
       en el marcador. Si varios contactos coinciden, pregunta a cuál.
-    - Búsquedas: «busca arepas en Google», «… en YouTube», «… en Maps».
+    - Búsquedas: «busca arepas en Google», «… en YouTube», «… en TikTok», «… en Spotify», «… en la Play Store»,
+      «… en Maps». Sin decir dónde, busca en la app que esté abierta si es una de esas, y si no en Google.
+      «Busca … en Lurveta» se le pregunta a Nexa, que busca en el catálogo y lo cuenta.
+    - Videos: «pon videos de gatos en TikTok», «pon el tráiler de Dune en YouTube»: abre los resultados y toca
+      el primero (a ojo: esas apps no dejan pedir «reproduce esto» desde fuera). «Pon Soda Stereo», sin decir
+      dónde, va a la app de música o video que esté abierta, o a la de música del teléfono.
     - El propio teléfono: «¿cuánta batería tengo?», «¿qué hora es?», «¿qué día es hoy?», «¿cuánto espacio me
       queda?», «¿tengo internet?», «¿en cuánto está el volumen?»; «bloquea el celular», «apaga el celular»,
-      «reinicia el celular», «toma una captura», «sube/baja el volumen», «prende la linterna», «activa/apaga
+      «reinicia el celular», «toma una captura», «sube/baja el volumen», «volumen al 50», «silencia el celular»,
+      «sube/baja el brillo», «brillo al máximo», «prende la linterna», «activa/apaga
       el wifi», «activa/apaga el Bluetooth», «pon una alarma a las 7», «pon un temporizador de 10 minutos».
     - Pantalla, encadenadas con comas: «abre WhatsApp, toca Buscar, escribe hola, envía», «baja», «atrás»,
       «inicio», «notificaciones», «recientes», «espera 3 segundos».
@@ -86,6 +94,7 @@ escuchando en bucle y, cuando lo que oye contiene «nexa», abre el panel o ejec
 | `READ_CONTACTS` | Encontrar el número de un contacto para escribirle por WhatsApp o llamarlo | Al encender «Ver mis contactos y llamar» en el modo teléfono |
 | `CALL_PHONE` | Que «llama a mamá» marque sola (sin él, deja el número en el marcador) | Junto con el de contactos |
 | `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MICROPHONE` | El servicio de «di nexa» | Al instalar (Android no pregunta) |
+| `WRITE_SETTINGS` | Cambiar el brillo | Permiso especial: la primera vez que se pide el brillo, Nexa abre su pantalla en Ajustes y lo enciende |
 | `SET_ALARM` | Alarmas y temporizadores en la app de reloj | Al instalar (Android no pregunta) |
 | Accesibilidad (servicio `ManosNexa`) | Leer la pantalla y tocar, escribir y deslizar en otras apps | Se enciende a mano en Ajustes → Accesibilidad |
 
@@ -141,7 +150,9 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
    `whatsapp {contacto, texto?, app?}`, `buscar {texto, donde?: google|youtube|maps}`, `media {tecla: pausa|siguiente|anterior|play}`,
    `volumen {direccion: subir|bajar}`, `bloquear`, `captura`, `ajustes_rapidos`, `apagar {modo: apagar|reiniciar|menu}`,
    `info {que: bateria|hora|fecha|almacenamiento|volumen|red}`, `linterna {estado}`, `ajuste {cual: wifi|bluetooth, estado}`,
-   `alarma {hora, minuto}`, `temporizador {segundos}`, `llamar {contacto, app?}` (`estado` es `encender` o `apagar`).
+   `alarma {hora, minuto}`, `temporizador {segundos}`, `llamar {contacto, app?}`, `brillo {direccion | nivel}`,
+   `volumen {nivel}`, `video {texto, app?: youtube|tiktok}`; `buscar` acepta además `donde: tiktok|spotify|play store`
+   (`estado` es `encender` o `apagar`; `nivel` va de 0 a 100).
 
    Errores: `401` cierra la sesión en la app; `404`, `405` o `501` se leen como «todavía no existe»; cualquier otro
    `4xx/5xx` con `{ error }` se le muestra a la persona. Decidir en el servidor: cuota o cobro por paso, y si en

@@ -319,6 +319,9 @@ final class PanelNexa {
             oido.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                // se da por terminado tras 1,5 s sin palabras, y entonces se envía solo (el reconocedor puede usar su propio tiempo)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, s.getPackageName()));
         } catch (Exception e) {
             avisar("No pude usar el micrófono. Puedes escribir.", () -> ui.postDelayed(autoCierre, 8000));

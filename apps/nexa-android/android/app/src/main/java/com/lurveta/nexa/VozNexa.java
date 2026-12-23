@@ -164,6 +164,9 @@ public class VozNexa implements TextToSpeech.OnInitListener {
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            // 1,5 s sin palabras = terminó de hablar (el reconocedor del teléfono puede usar su propio tiempo)
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L);
             Locale tel = Locale.getDefault();
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es".equals(tel.getLanguage()) ? tel.toLanguageTag() : "es-US");
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, actividad.getPackageName());

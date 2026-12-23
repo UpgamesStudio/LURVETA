@@ -15,6 +15,7 @@ final class Ordenes {
 
     private static final String VERBOS = "abre|abrir|abreme|lanza|inicia|toca|tocar|pulsa|presiona|oprime|escribe|escribir|escribele|teclea|envia|enviar|envialo|enviarlo|enviale|manda|mandale|dile|avisale|baja|bajar|bajale|sube|subir|subele|desliza|atras|vuelve|volver|regresa|ve|inicio|recientes|notificaciones|espera|bloquea|bloquear|apaga|pon|ponme|reproduce|coloca|pausa|pausar|para|deten|siguiente|anterior|reanuda|continua|toma|haz|saca|busca|buscame|googlea|investiga";
     private static final String MUSICA = "spotify|youtube music|yt music|youtube|deezer|tidal|apple music|amazon music|soundcloud";
+    private static final String SITIOS = "google maps|maps|mapas|youtube|you tube|tiktok|tik tok|spotify|play store|google play|tienda|tienda de apps|google|internet|web|chrome";
     private static final String WA = "whatsapp business|whatsapp|wasap|guasap";
     private static final Pattern CORTE = Pattern.compile("(?:(?:\\s*[,;]\\s*|\\.\\s+)(?:(?:y\\s+)?(?:luego|despues)\\s+|y\\s+)?|\\s+(?:y\\s+luego|y\\s+despues|luego|despues|y)\\s+)(?=(?:" + VERBOS + ")\\b)");
 
@@ -63,6 +64,18 @@ final class Ordenes {
     private static final String BATERIA = "(?:(?:dime|oye) )?(?:(?:cual es|como esta|como va|como anda|que tal|que tal esta|cuanta|cuanto|que|que tanta|como voy de|como estoy de) )?"
         + "(?:(?:el |la |mi )?(?:estado|nivel|porcentaje|carga) (?:de |del )?)?(?:la |mi |el )?(?:bateria|pila)"
         + "(?: (?:tengo|tiene|queda|me queda|le queda|hay|tiene el celular|del celular|del telefono|de mi celular|de mi telefono|actual|restante|ahora))*";
+
+    // «sube el brillo», «baja el volumen», «pon el brillo al 80», «volumen al máximo», «más brillo»
+    private static String nivel(Matcher x) {
+        String verbo = x.group(1) != null ? x.group(1) : x.group(3) != null ? x.group(3) : "pon";
+        String que = x.group(2) != null ? x.group(2) : x.group(4) != null ? x.group(4) : x.group(5), n = x.group(6);
+        if (n != null) {
+            String v = n.equals("maximo") || n.equals("tope") ? "100" : n.equals("minimo") ? "0" : n.equals("medio") || n.equals("la mitad") ? "50" : String.valueOf(Math.min(100, Integer.parseInt(n)));
+            return paso(que, "nivel", v);
+        }
+        if (verbo.matches("pon|ponle|deja") || x.group(5) != null) return null;        // «pon el volumen» sin decir a cuánto: no es una orden completa
+        return paso(que, "direccion", verbo.matches("sube|subir|subele|aumenta|mas") ? "subir" : "bajar");
+    }
 
     private static String alarma(Matcher x) {
         int h = Integer.parseInt(x.group(1)), min = 0;
@@ -118,11 +131,15 @@ final class Ordenes {
             else if ((x = m("(?:pon|ponme|programa|crea|configura|despiertame)(?: una?)?(?: alarma)?(?: para| a)? las? (\\d{1,2})(?:(?::| y | con | )(\\d{1,2}|media|cuarto))?(?: horas?)?(?: (?:de la |de el |del |en la |por la )?(manana|tarde|noche|madrugada|mediodia|am|pm|a m|p m|a\\.m\\.|p\\.m\\.))?", l)) != null && (l.contains("alarma") || l.startsWith("despiertame"))) p = alarma(x);
             else if ((x = m("(?:pon|ponme|programa|inicia|crea)(?: una?)? (?:temporizador|cronometro|timer|cuenta atras|cuenta regresiva) (?:de|por|a|en) (\\d{1,3}) (segundos?|minutos?|horas?)", l)) != null) p = paso("temporizador", "segundos", String.valueOf(Integer.parseInt(x.group(1)) * (x.group(2).startsWith("s") ? 1 : x.group(2).startsWith("m") ? 60 : 3600)));
             else if (m("(?:toma|haz|saca) (?:una? )?(?:captura|pantallazo|screenshot)(?: de (?:la )?pantalla)?", l) != null) p = paso("captura");
-            else if ((x = m("(sube|subir|subele|baja|bajar|bajale)(?: (?:el|al))? volumen", l)) != null) p = paso("volumen", "direccion", x.group(1).startsWith("sub") ? "subir" : "bajar");
+            else if ((x = m("(?:(sube|subir|subele|aumenta|baja|bajar|bajale|reduce|disminuye|pon|ponle|deja)(?:me)?(?: (?:el|al|le))? (volumen|brillo)|(mas|menos) (volumen|brillo)|(volumen|brillo))(?: (?:al|a|en|hasta)(?: el)? (maximo|minimo|medio|la mitad|tope|\\d{1,3})(?: por ciento| %|%)?)?", l)) != null && (x.group(1) != null || x.group(3) != null || x.group(6) != null)) p = nivel(x);
+            else if (m("(?:silencia|silenciar|mutea)(?: (?:el|la|mi))?(?: (?:celular|telefono|volumen|musica|sonido))?|quita(?:le)? el (?:sonido|volumen)|pon(?:lo)?(?: el (?:celular|telefono))? en silencio", l) != null) p = paso("volumen", "nivel", "0");
             else if (m("(?:pausa|pausar|para|deten)(?: (?:la )?(?:musica|cancion))?|(?:apaga|quita|calla) (?:la )?(?:musica|cancion)", l) != null) p = paso("media", "tecla", "pausa");
             else if (m("(?:siguiente|(?:pon |pasa a )?(?:la )?siguiente(?: cancion)?|pasa (?:la|de) cancion|cambia (?:la|de) cancion)", l) != null) p = paso("media", "tecla", "siguiente");
             else if (m("(?:anterior|(?:pon )?(?:la )?(?:cancion )?anterior)", l) != null) p = paso("media", "tecla", "anterior");
             else if (m("(?:reproduce|reanuda|continua)(?: (?:la )?musica)?", l) != null) p = paso("media", "tecla", "play");
+            // Poner un video: «pon videos de gatos en TikTok», «pon el tráiler de Dune en YouTube»
+            else if ((x = m("(?:pon|ponme|reproduce|coloca|muestrame|ver)(?: (?:el|un|unos|los|algun|algunos))? videos? (?:de |del |sobre )?(.+?)(?: (?:en|por) (youtube|tiktok|tik tok))?", l)) != null) p = paso("video", "texto", orig(o, x, 1), "app", x.group(2));
+            else if ((x = m("(?:pon|ponme|reproduce|coloca|muestrame)(?: la cancion| el tema| el video| a)? (.+) (?:en|por) (tiktok|tik tok)", l)) != null) p = paso("video", "texto", orig(o, x, 1), "app", "tiktok");
             else if ((x = m("(?:pon|ponme|reproduce|coloca)(?: a sonar)? (?:algo de )?(?:musica|una cancion|canciones)(?: (?:en|con|por) (" + MUSICA + "))?", l)) != null) { app = x.group(1); p = paso("musica", "app", app); }
             else if ((x = m("(?:pon|ponme|reproduce|coloca)(?: la cancion| el tema| a)? (.+) (?:en|con|por) (" + MUSICA + ")", l)) != null) p = paso("musica", "texto", orig(o, x, 1), "app", x.group(2));
             // WhatsApp: «envíale un mensaje a mi mamá por WhatsApp que diga ya voy», «dile a Juan por WhatsApp que llego tarde»
@@ -131,7 +148,10 @@ final class Ordenes {
             // Llamadas: «llama a mamá», «llama al 3001234567», «llama a Laura por WhatsApp»
             else if ((x = m("(?:llama|llamar|llamale|llamame|marca|marcale|telefonea|haz(?:le)? una llamada)(?: a| al| a la| a el)? (?:mi )?(.+?)(?: (?:por|en|al|con|a traves de) (" + WA + "))?", l)) != null) p = paso("llamar", "contacto", orig(o, x, 1), "app", x.group(2));
             else if ((x = m("(?:cuelga|colgar|corta|termina|finaliza)(?: la)?(?: llamada)?", l)) != null) p = paso("colgar");
-            else if ((x = m("(?:busca|buscame|googlea|investiga) (.+?)(?: (?:en|por) (google maps|maps|youtube|google|internet|la web|chrome))?", l)) != null) p = paso("buscar", "texto", orig(o, x, 1), "donde", x.group(2));
+            // Buscar: donde se diga (Google, YouTube, TikTok, Spotify, Play Store, Maps); sin decirlo, en la app que esté abierta o en Google.
+            // «busca … en Lurveta» no es de aquí: va a Nexa, que busca en el catálogo y lo cuenta.
+            else if (l.matches("(?:busca|buscame|googlea|investiga) .*\\blurveta\\b.*")) return null;
+            else if ((x = m("(?:busca|buscame|googlea|investiga) (.+?)(?: (?:en|por)(?: la| el)? (" + SITIOS + "))?", l)) != null) p = paso("buscar", "texto", orig(o, x, 1), "donde", x.group(2));
             else if (m("(?:atras|vuelve|volver|regresa|vuelve atras|ve atras)", l) != null) p = paso("atras");
             else if (m("(?:abre |baja )?(?:las )?notificaciones", l) != null) p = paso("notificaciones");
             else if (m("(?:abre )?(?:las )?(?:apps )?recientes", l) != null) p = paso("recientes");
@@ -141,7 +161,10 @@ final class Ordenes {
             else if ((x = m("(?:abre|abrir|abreme|lanza|inicia) (?:la app |la aplicacion |el |la |los |las )?(.+)", l)) != null) { app = orig(o, x, 1); p = paso("abrir_app", "app", app); }
             else if ((x = m("(?:toca|tocar|pulsa|presiona|oprime) (?:en |sobre )?(?:el boton |la opcion |el |la )?(.+)", l)) != null) p = paso("tocar", "texto", orig(o, x, 1));
             else if ((x = m("(?:escribe|escribir|teclea) (.+)", l)) != null) p = paso("escribir", "texto", orig(o, x, 1));
+            // «pon Soda Stereo», sin decir dónde: la app que esté abierta si es de música o video, o la de música del teléfono
+            else if ((x = m("(?:pon|ponme|reproduce)(?: la cancion| el tema| a)? (.+)", l)) != null && !l.matches(".*\\b(?:modo|alarma|brillo|volumen|temporizador|celular|telefono|wifi|bluetooth|pantalla|silencio|linterna|datos)\\b.*")) p = paso("musica", "texto", orig(o, x, 1));
             else return null;
+            if (p == null) return null;
             // «abre Spotify y pon música»: la música va a la app que se acaba de abrir
             if (p.equals("{\"tipo\":\"musica\"}") && !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app")) p = paso("musica", "app", apps.get(apps.size() - 1));
             pasos.add(p);

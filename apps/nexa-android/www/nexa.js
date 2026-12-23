@@ -280,7 +280,14 @@
     if (!S.dictando) return;
     const campo = document.getElementById('q');
     if (evento === 'oido-parcial' && campo) campo.value = d.texto || '';
-    else if (evento === 'oido-final') { if (campo && d.texto) campo.value = d.texto; finDictado(); if (campo) campo.focus(); }
+    else if (evento === 'oido-final') {
+      // El reconocedor da el texto final cuando pasan 1 o 2 segundos sin palabras: ahí se envía solo.
+      // Sin texto (silencio desde el principio) no se envía nada.
+      finDictado();
+      const texto = String(d.texto || '').trim();
+      if (campo) campo.value = '';
+      if (texto) { S.porVoz = true; preguntar(texto); }
+    }
     else if (evento === 'oido-error') { finDictado(); if (d.codigo !== 'silencio') tostada(ERR_OIDO[d.codigo] || ERR_OIDO.fallo); }
   };
   function dictar() {
@@ -446,9 +453,11 @@
   /** Manda un mensaje a Nexa. Devuelve el turno ya resuelto (lo usa el modo conversación). */
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
+    const porVoz = !!S.porVoz;                 // lo dictado se contesta también en voz alta
+    S.porVoz = false;
     if (!texto || S.enviando || S.tarea) return null;
     callar();
-    if (S.manos && T) return enTelefono(texto);
+    if (S.manos && T) return enTelefono(texto, porVoz);
     S.enviando = true;
     const turno = { q: texto, estado: 'pensando' };
     S.turnos.push(turno); S.turnos = S.turnos.slice(-30);
@@ -463,7 +472,8 @@
       Object.assign(turno, { estado: 'ok', texto: String(r.d.texto || '').trim() || (items.length ? `Encontré ${items.length} resultado${items.length === 1 ? '' : 's'}.` : 'Esta vez no tengo una respuesta.'), items, acciones: Array.isArray(r.d.acciones) ? r.d.acciones : [], lurs: r.d.lurs || null });
     }
     pintarHilo();
-    if (turno.estado === 'ok' && S.leer && !S.llamada && conVoz()) leerTurno(turno);
+    if (turno.estado === 'ok' && (S.leer || porVoz) && !S.llamada && conVoz()) leerTurno(turno);
+    else if (turno.estado === 'error' && porVoz && !S.llamada && conVoz()) N.hablar(String(turno.error || 'Nexa no pudo responder ahora.'), nuevoId());
     return turno;
   }
   // Lo que Nexa propone: «buscar» se resuelve aquí con el buscador del catálogo (no gasta otro mensaje);
@@ -642,7 +652,7 @@
   let hojaManos = null;
   function abrirManos() {
     const activo = !!telefono().manos;
-    const ejemplos = h('p', null, 'Prueba con: pon Soda Stereo en Spotify, envíale a mamá por WhatsApp que ya voy, busca arepas en Google, bloquea el celular, abre YouTube.');
+    const ejemplos = h('p', null, 'Prueba con: pon Soda Stereo en Spotify, envíale a mamá por WhatsApp que ya voy, llama a mamá, busca arepas en Google, ¿cuánta batería tengo?, sube el brillo, abre YouTube.');
     const e = telefono();
     const palanca = (cual, si, titulo, sub, alTocar) => {
       const i = h('span', { class: 'interruptor' + (si ? ' si' : ''), 'aria-hidden': 'true', dataset: { cual } });
@@ -663,11 +673,11 @@
     if (activo) hojaManos.classList.add('alta');
     hojaManos.dataset.activo = String(activo);
   }
-  const AYUDA_ORDENES = '- pon Soda Stereo en Spotify, pausa, siguiente\n- envíale a mamá por WhatsApp que ya voy\n- busca arepas en Google o en YouTube\n- abre WhatsApp, toca Buscar, escribe hola, envía\n- bloquea el celular, toma una captura, sube el volumen';
+  const AYUDA_ORDENES = '- pon Soda Stereo en Spotify, pausa, siguiente\n- envíale a mamá por WhatsApp que ya voy, llama a mamá\n- busca arepas en Google, en YouTube, en TikTok o en la Play Store\n- ¿cuánta batería tengo?, ¿qué hora es?, sube el brillo, baja el volumen\n- abre WhatsApp, toca Buscar, escribe hola, envía\n- bloquea el celular, apaga el celular, toma una captura';
   /** Manda una orden al teléfono. Devuelve una promesa con el turno ya resuelto (lo usa el modo conversación). */
-  function enTelefono(texto) {
+  function enTelefono(texto, porVoz) {
     if (!telefono().manos) { S.manos = false; marcarManos(); abrirManos(); return Promise.resolve(null); }
-    const turno = { q: texto, estado: 'pensando', manos: true, paso: '' };
+    const turno = { q: texto, estado: 'pensando', manos: true, paso: '', porVoz: !!porVoz };
     S.turnos.push(turno); S.turnos = S.turnos.slice(-30);
     pintarHilo();
     if (!T.pedir(texto)) {
@@ -692,7 +702,7 @@
     else texto = (d.ok ? (mensaje || 'Hecho.') : (mensaje || 'No pude terminar.')) + (hechos.length ? '\n\n' + hechos.map(x => '- ' + x).join('\n') : '');
     Object.assign(t.turno, { estado: 'ok', texto, items: [], acciones: [] });
     pintarHilo();
-    if (S.leer && !S.llamada && conVoz() && !document.hidden) leerTurno(t.turno);
+    if ((S.leer || t.turno.porVoz) && !S.llamada && conVoz() && !document.hidden) leerTurno(t.turno);
     t.listo(t.turno);
   }
   // Al volver a la app: avisos nuevos, una notificación tocada, el fin de una tarea o la accesibilidad recién encendida

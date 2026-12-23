@@ -514,9 +514,18 @@ public class ManosNexa extends AccessibilityService {
                 boolean subir = norma(a.optString("direccion", "subir")).startsWith("sub");
                 AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
                 if (am == null) return new Hecho(tipo, false, "No pude cambiar el volumen");
-                am.adjustStreamVolume(AudioManager.STREAM_MUSIC, subir ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);
-                return new Hecho(tipo, true, subir ? "Subí el volumen" : "Bajé el volumen");
+                int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                if (a.has("nivel")) {
+                    int pct = Math.max(0, Math.min(a.optInt("nivel", 50), 100));
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(max * pct / 100f), AudioManager.FLAG_SHOW_UI);
+                    return new Hecho(tipo, true, pct == 0 ? "Dejé la música en silencio" : "Puse el volumen al " + pct + " por ciento");
+                }
+                // dos pasos de una vez: un solo paso casi no se nota
+                for (int k = 0; k < 2; k++) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, subir ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);
+                return new Hecho(tipo, true, (subir ? "Subí el volumen" : "Bajé el volumen") + (max > 0 ? " al " + am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max + " por ciento" : ""));
             }
+            case "brillo": return brillo(a);
+            case "video": return video(texto, a.optString("app"));
             case "bloquear":
                 if (Build.VERSION.SDK_INT < 28) return new Hecho(tipo, false, "Esta versión de Android no deja bloquear la pantalla desde una app");
                 return global(tipo, GLOBAL_ACTION_LOCK_SCREEN, "Bloqueé el teléfono");
@@ -767,14 +776,97 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("colgar", false, "Todavía no puedo colgar por ti: cuelga con el botón del teléfono");
     }
 
+    // La app que está delante, si es una de las que sabemos buscar: así «busca gatos» dentro de YouTube busca en YouTube
+    private String sitioAbierto() {
+        try {
+            AccessibilityNodeInfo r = getRootInActiveWindow();
+            String pk = r == null ? "" : s(r.getPackageName());
+            if (pk.equals("com.google.android.youtube")) return "youtube";
+            if (pk.equals("com.zhiliaoapp.musically") || pk.equals("com.ss.android.ugc.trill")) return "tiktok";
+            if (pk.equals("com.spotify.music")) return "spotify";
+            if (pk.equals("com.android.vending")) return "play store";
+            if (pk.equals("com.google.android.apps.maps")) return "maps";
+        } catch (Exception ignorada) { /* sin ventana activa */ }
+        return "";
+    }
+
+    /**
+     * «Pon videos de gatos en TikTok», «pon el tráiler de Dune en YouTube»: abre los resultados y toca el primero.
+     * Ninguna de las dos apps deja pedir «reproduce esto» desde fuera, así que el toque al primer resultado es a ojo.
+     */
+    private Hecho video(String texto, String app) {
+        String q = texto == null ? "" : texto.trim(), d = norma(app).replace("tik tok", "tiktok");
+        if (q.isEmpty()) return new Hecho("video", false, "No me dijiste qué video poner");
+        if (d.isEmpty()) d = sitioAbierto();
+        boolean tiktok = d.contains("tiktok");
+        Hecho h = buscarEnWeb(q, tiktok ? "tiktok" : "youtube");
+        if (!h.ok) return new Hecho("video", false, h.texto);
+        String sitio = tiktok ? "TikTok" : "YouTube";
+        quieto(4000);
+        dormir(1200);
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        Nodo primero = null;
+        for (Nodo n : leer()) {
+            if (n.r.top < dm.heightPixels * 0.14 || n.r.bottom > dm.heightPixels * 0.92 || n.edita) continue;
+            boolean ancho = n.r.width() > dm.widthPixels * (tiktok ? 0.3 : 0.6), alto = n.r.height() > dm.heightPixels * 0.08;
+            if (ancho && alto && (n.clic || n.info.isClickable()) && (!n.desc.isEmpty() || !n.texto.isEmpty() || tiktok)) { primero = n; break; }
+        }
+        if (primero == null || !tocar(primero)) return new Hecho("video", true, "Busqué «" + corto(q) + "» en " + sitio + ". Los resultados están en pantalla, pero no pude abrir el primero");
+        return new Hecho("video", true, "Busqué «" + corto(q) + "» en " + sitio + " y abrí el primer resultado");
+    }
+
+    /**
+     * Brillo: Android solo deja cambiarlo con el permiso «Modificar ajustes del sistema». Si falta, abre esa pantalla
+     * e intenta encenderlo; después pone el brillo en manual y lo ajusta.
+     */
+    private Hecho brillo(JSONObject a) {
+        if (!Settings.System.canWrite(this)) {
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY));
+                long fin = SystemClock.uptimeMillis() + 4500;
+                Nodo palanca = null;
+                while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
+                    dormir(600);
+                    for (Nodo n : leerTodo()) if (n.r.width() > 0 && (n.clase.contains("Switch") || n.info.isCheckable())) { palanca = n; break; }
+                }
+                if (palanca != null && !palanca.info.isChecked()) { tocar(palanca); dormir(900); }
+            } catch (Exception ignorada) { /* se dice abajo */ }
+            if (!Settings.System.canWrite(this)) return new Hecho("brillo", false, "Para cambiar el brillo, Android pide permitirle a Nexa «Modificar ajustes del sistema». Te dejé abierta esa pantalla: enciéndelo y pídemelo otra vez");
+            performGlobalAction(GLOBAL_ACTION_BACK);
+        }
+        try {
+            int id = android.content.res.Resources.getSystem().getIdentifier("config_screenBrightnessSettingMaximum", "integer", "android");
+            int max = id != 0 ? android.content.res.Resources.getSystem().getInteger(id) : 255;
+            if (max < 10) max = 255;
+            int ahora = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, max / 2), nuevo;
+            if (a.has("nivel")) nuevo = Math.round(max * Math.max(0, Math.min(a.optInt("nivel", 50), 100)) / 100f);
+            else nuevo = ahora + Math.round(max * 0.25f) * (norma(a.optString("direccion", "subir")).startsWith("sub") ? 1 : -1);
+            nuevo = Math.max(Math.max(1, max / 50), Math.min(nuevo, max));
+            Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+            Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, nuevo);
+            return new Hecho("brillo", true, (nuevo > ahora ? "Subí" : nuevo < ahora ? "Bajé" : "Dejé") + " el brillo al " + Math.round(nuevo * 100f / max) + " por ciento");
+        } catch (Exception e) {
+            return new Hecho("brillo", false, "No pude cambiar el brillo");
+        }
+    }
+
     /** «busca recetas de arepas», «busca X en YouTube», «busca X en Maps». */
     private Hecho buscarEnWeb(String texto, String donde) {
-        String q = texto == null ? "" : texto.trim(), d = norma(donde);
+        String q = texto == null ? "" : texto.trim(), d = norma(donde).replace("you tube", "youtube").replace("tik tok", "tiktok");
         if (q.isEmpty()) return new Hecho("buscar", false, "No me dijiste qué buscar");
+        if (d.isEmpty()) d = sitioAbierto();          // sin decir dónde: en la app que esté abierta, si es de las que sabemos buscar
         Intent i, plan;
         String sitio;
-        if (d.contains("youtube")) { sitio = "YouTube"; i = new Intent(Intent.ACTION_SEARCH).setPackage("com.google.android.youtube").putExtra(SearchManager.QUERY, q); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q))); }
-        else if (d.contains("maps")) { sitio = "Maps"; i = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(q))); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/" + Uri.encode(q))); }
+        if (d.contains("tiktok")) {
+            sitio = "TikTok";
+            String pk = instalada("com.zhiliaoapp.musically") ? "com.zhiliaoapp.musically" : instalada("com.ss.android.ugc.trill") ? "com.ss.android.ugc.trill" : null;
+            plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.tiktok.com/search?q=" + Uri.encode(q)));
+            i = pk == null ? plan : new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.tiktok.com/search?q=" + Uri.encode(q))).setPackage(pk);
+        }
+        else if (d.contains("spotify")) { sitio = "Spotify"; i = new Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))).setPackage("com.spotify.music"); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://open.spotify.com/search/" + Uri.encode(q))); }
+        else if (d.contains("play") || d.contains("tienda")) { sitio = "Play Store"; i = new Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=" + Uri.encode(q) + "&c=apps")); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/search?q=" + Uri.encode(q) + "&c=apps")); }
+        else if (d.contains("youtube")) { sitio = "YouTube"; i = new Intent(Intent.ACTION_SEARCH).setPackage("com.google.android.youtube").putExtra(SearchManager.QUERY, q); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q))); }
+        else if (d.contains("maps") || d.contains("mapas")) { sitio = "Maps"; i = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(q))); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/" + Uri.encode(q))); }
         else { sitio = "Google"; i = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(q))); }
         for (Intent x : new Intent[] { i, plan }) {
             try {
@@ -789,6 +881,10 @@ public class ManosNexa extends AccessibilityService {
     /** «pon música en Spotify», «pon Soda Stereo en Spotify»: se lo pide a la app de música con el intent
      *  estándar de Android (reproducir desde una búsqueda) y, por si acaso, le da a reproducir. */
     private Hecho musica(String app, String que) {
+        boolean conTexto = que != null && !que.trim().isEmpty();
+        if (conTexto && app != null && norma(app).replace(" ", "").matches("youtube|tiktok")) return video(que, app);
+        if (conTexto && (app == null || app.trim().isEmpty()) && sitioAbierto().matches("youtube|tiktok")) return video(que, "");
+        if (conTexto && (app == null || app.trim().isEmpty()) && sitioAbierto().equals("spotify")) app = "spotify";
         String[] destino = app == null || app.trim().isEmpty() ? null : buscarApp(app);
         if (app != null && !app.trim().isEmpty() && destino == null) return new Hecho("musica", false, "No encontré una app llamada «" + app + "»");
         String donde = destino == null ? "" : " en " + destino[1];
