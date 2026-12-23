@@ -45,10 +45,10 @@ const TELEFONO = () => {
   const anota = (...a) => { t.llamadas.push(a); };
   window.NexaTelefono = {
     sesion: (tok, u) => anota('sesion', tok, u), cerrarSesion: () => anota('cerrarSesion'),
-    estado: () => JSON.stringify({ android: 34, avisos: t.avisos, manos: t.manos, ocupado: false }),
+    estado: () => JSON.stringify({ android: 34, avisos: t.avisos, manos: t.manos, ocupado: false, contactos: false, flotante: true, escucha: false }),
     pendiente: () => { const v = t.pendiente; t.pendiente = ''; return v; },
     activarAvisos: si => anota('activarAvisos', si), ajustesManos: () => anota('ajustesManos'), ajustesApp: () => anota('ajustesApp'),
-    ordenar: j => { anota('ordenar', j); return true; }, encargar: x => { anota('encargar', x); return true; },
+    pedir: x => { anota('pedir', x); return true; }, pedirContactos: () => anota('pedirContactos'), flotante: si => anota('flotante', si), escucha: si => anota('escucha', si),
     parar: () => anota('parar'), resultado: () => { const v = t.resultado; t.resultado = ''; return v; },
   };
 };
@@ -299,8 +299,7 @@ const RESPUESTAS = {
     const chats = () => pedidos.filter(x => x.ruta === '/nexus/chat').length, antesTel = chats();
     await p.fill('#q', 'Abre WhatsApp, toca Buscar, escribe mamá y envía'); await p.press('#q', 'Enter');
     await p.waitForSelector('.nexa .pensando .parar');
-    const orden = (await tel()).filter(l => l[0] === 'ordenar').pop();
-    c.prueba('una orden directa se convierte en pasos y no sale del teléfono', !!orden && JSON.stringify(JSON.parse(orden[1])) === JSON.stringify([{ tipo: 'abrir_app', app: 'WhatsApp' }, { tipo: 'tocar', texto: 'Buscar' }, { tipo: 'escribir', texto: 'mamá' }, { tipo: 'enviar' }]) && chats() === antesTel);
+    c.prueba('lo que se escribe en modo teléfono va a las manos, no al chat', (await tel()).some(l => l[0] === 'pedir' && l[1] === 'Abre WhatsApp, toca Buscar, escribe mamá y envía') && chats() === antesTel);
     await aviso(p, 'manos-paso', { texto: 'Abrí WhatsApp' });
     c.prueba('mientras trabaja se ve el paso y se puede parar', (await p.textContent('.pensando .paso')) === 'Abrí WhatsApp');
     await foto(p, '11-telefono-trabajando');
@@ -311,19 +310,36 @@ const RESPUESTAS = {
     await foto(p, '12-telefono-hecho');
     await p.fill('#q', 'mándale a mamá por WhatsApp que llego tarde'); await p.press('#q', 'Enter');
     await p.waitForSelector('.nexa .pensando .parar');
-    c.prueba('lo que no es una orden directa se le encarga a Nexa', (await tel()).some(l => l[0] === 'encargar' && l[1] === 'mándale a mamá por WhatsApp que llego tarde') && chats() === antesTel);
+    c.prueba('una tarea más larga también se pide tal cual', (await tel()).some(l => l[0] === 'pedir' && l[1] === 'mándale a mamá por WhatsApp que llego tarde') && chats() === antesTel);
     await p.evaluate(() => { window.__tel.resultado = JSON.stringify({ ok: false, codigo: 'SIN_CEREBRO', mensaje: '', pasos: [] }); document.dispatchEvent(new Event('visibilitychange')); });
     await p.waitForSelector('.nexa .pensando', { state: 'detached' });
     c.prueba('si el servidor aún no sabe pensar los pasos, lo dice y enseña las órdenes directas', await p.evaluate(() => { const n = [...document.querySelectorAll('.nexa')].pop(); return /no puedo pensar los pasos/.test(n.querySelector('.lead').textContent) && n.querySelectorAll('ul.lista li').length === 5; }));
     await p.fill('#q', 'baja'); await p.press('#q', 'Enter');
     await p.waitForSelector('.nexa .pensando .parar');
     await aviso(p, 'manos-fin', { ok: false, codigo: '', mensaje: '', pasos: [{ accion: 'deslizar', ok: false, texto: 'No pude deslizar' }] });
-    c.prueba('si un paso falla, lo dice', await p.evaluate(() => { const n = [...document.querySelectorAll('.nexa')].pop(); return n.querySelector('.lead').textContent === 'No pude terminar.' && n.querySelector('ul.lista li').textContent === 'No pude deslizar'; }));
+    c.prueba('si un paso falla, lo dice', await p.evaluate(() => { const n = [...document.querySelectorAll('.nexa')].pop(); return n.querySelector('.lead').textContent === 'No pude deslizar.'; }));
+    await p.fill('#q', '¿qué hay nuevo?'); await p.press('#q', 'Enter');
+    await p.waitForSelector('.nexa .pensando .parar');
+    await aviso(p, 'manos-fin', { ok: true, codigo: 'CHAT', mensaje: 'Hay **tres** publicaciones nuevas.', pasos: [] });
+    c.prueba('una pregunta hecha en modo teléfono muestra la respuesta de Nexa', await p.evaluate(() => { const n = [...document.querySelectorAll('.nexa')].pop(); return n.querySelector('.lead').textContent === 'Hay tres publicaciones nuevas.'; }));
     await p.click('.tel');
     await preguntar(p, '¿Cómo publico?');
     c.prueba('al apagar el modo teléfono, vuelve a hablar con Nexa', chats() === antesTel + 1 && await p.getAttribute('.tel', 'aria-pressed') === 'false');
     await p.click('button[aria-label="Opciones"]');
     c.prueba('Opciones muestra que las manos están encendidas', /Encendido/.test(await p.textContent('.hoja .fila:has-text("Que Nexa use mi teléfono")')));
+    await p.click('.hoja .fila:has-text("Que Nexa use mi teléfono")');
+    await p.waitForSelector('.hoja .interruptor[data-cual="escucha"]');
+    await foto(p, '13-telefono-opciones');
+    await p.click('.hoja .fila:has-text("diciendo «nexa»")');
+    c.prueba('«Activarla diciendo nexa» se pide al teléfono y solo se enciende si Android deja', (await tel()).some(l => l[0] === 'escucha' && l[1] === true) && await p.getAttribute('.hoja .fila:has-text("diciendo «nexa»")', 'aria-checked') === 'false');
+    await aviso(p, 'telefono-permiso', { cual: 'escucha', ok: true });
+    c.prueba('queda encendida cuando el micrófono está permitido', await p.getAttribute('.hoja .fila:has-text("diciendo «nexa»")', 'aria-checked') === 'true');
+    await p.click('.hoja .fila:has-text("Ver mis contactos")');
+    await p.click('.hoja .fila:has-text("Botón de Nexa")');
+    c.prueba('contactos y botón flotante también se manejan desde ahí', (await tel()).some(l => l[0] === 'pedirContactos') && (await tel()).some(l => l[0] === 'flotante' && l[1] === false));
+    await p.mouse.click(200, 12);
+    await p.waitForSelector('.fondo', { state: 'detached' });
+    await p.click('button[aria-label="Opciones"]');
     await p.click('.fila:has-text("Cerrar sesión")');
     await p.waitForSelector('.entrar');
     c.prueba('cerrar sesión también la borra de la parte nativa', (await tel()).some(l => l[0] === 'cerrarSesion'));

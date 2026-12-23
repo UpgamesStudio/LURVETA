@@ -38,6 +38,12 @@ final class Ajustes {
     static long ultimoAviso(Context c) { return p(c).getLong("ultimo_aviso", 0); }
     static void ultimoAviso(Context c, long s) { p(c).edit().putLong("ultimo_aviso", s).apply(); }
 
+    // Botón flotante de Nexa sobre otras apps (encendido por defecto) y «di nexa» (apagado por defecto)
+    static boolean flotante(Context c) { return p(c).getBoolean("flotante", true); }
+    static void flotante(Context c, boolean si) { p(c).edit().putBoolean("flotante", si).apply(); }
+    static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
+    static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
+
     static String pendiente(Context c) {
         String v = p(c).getString("pendiente", "");
         if (!v.isEmpty()) p(c).edit().remove("pendiente").apply();

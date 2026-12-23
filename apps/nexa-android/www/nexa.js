@@ -12,8 +12,11 @@
  *   · Avisos: la campana lista los avisos de tu cuenta (los mismos de la web) y, si los enciendes, la app
  *     revisa cada ~15 minutos y muestra los nuevos como notificación de Android.
  *   · Manos: con la accesibilidad encendida y el modo teléfono activo, lo que escribes o dictas es una orden
- *     para el teléfono. Las órdenes directas («abre WhatsApp, toca Buscar») se entienden aquí y no salen del
- *     teléfono; lo demás se le encarga a Nexa, que decide los pasos en el servidor (POST /nexus/manos).
+ *     para el teléfono. Las órdenes directas («abre WhatsApp», «pon Soda Stereo en Spotify», «envíale a mamá
+ *     por WhatsApp que ya voy», «busca arepas en Google») las entiende la parte nativa (Ordenes.java) y no salen
+ *     del teléfono; lo demás se le encarga a Nexa, que decide los pasos en el servidor (POST /nexus/manos).
+ *     Con las manos encendidas Nexa también queda sobre las otras apps (botón flotante) y, si se enciende,
+ *     escucha siempre para activarse al decir «nexa».
  *
  * Todo lo que llega del servidor se pinta como texto (createElement/textContent): nada de innerHTML.
  */
@@ -65,6 +68,17 @@
     tel: 'M8.5 3.5h7A1.5 1.5 0 0117 5v14a1.5 1.5 0 01-1.5 1.5h-7A1.5 1.5 0 017 19V5a1.5 1.5 0 011.5-1.5zM10.5 17.5h3',
   };
   const estrella = tam => svg(P.nexa, tam, '#B3A8FF');
+  // El logo de Lurveta («Órbita»): un círculo abierto del que sale un punto
+  function orbita(tam) {
+    const s = document.createElementNS(SVG, 'svg');
+    s.setAttribute('width', tam); s.setAttribute('height', tam); s.setAttribute('viewBox', '0 4 100 100'); s.setAttribute('aria-hidden', 'true');
+    const arco = document.createElementNS(SVG, 'path');
+    arco.setAttribute('d', 'M74.37 49.97A29 29 0 1 1 52.03 27.63'); arco.setAttribute('fill', 'none'); arco.setAttribute('stroke', '#F4F1EC'); arco.setAttribute('stroke-width', '14'); arco.setAttribute('stroke-linecap', 'round');
+    const punto = document.createElementNS(SVG, 'circle');
+    punto.setAttribute('cx', '77'); punto.setAttribute('cy', '25'); punto.setAttribute('r', '10.5'); punto.setAttribute('fill', '#F2A65A');
+    s.append(arco, punto);
+    return s;
+  }
   function tostada(texto) {
     document.querySelectorAll('.tostada').forEach(t => t.remove());
     const t = h('div', { class: 'tostada', role: 'status' }, texto);
@@ -254,6 +268,7 @@
     if (evento === 'manos-fin') return finTarea(d);
     if (evento === 'avisos-permiso') return permisoAvisos(!!d.ok);
     if (evento === 'pendiente') return alVolver();
+    if (evento === 'telefono-permiso') { const i = document.querySelector(`.interruptor[data-cual="${d.cual}"]`); if (i) { i.classList.toggle('si', !!d.ok); i.parentNode.setAttribute('aria-checked', String(!!d.ok)); } if (!d.ok && d.cual === 'contactos') tostada('Sin el permiso de Contactos no puedo escribirle a nadie por WhatsApp.'); return; }
     if (evento === 'voz-fin') {
       if (d.id !== S.hablando) return;
       S.hablando = null; marcarOir();
@@ -317,6 +332,7 @@
     raiz.replaceChildren(
       h('div', { class: 'halo', 'aria-hidden': 'true' }),
       h('main', { class: 'entrar' },
+        h('img', { class: 'logo sube', src: 'lurveta.svg', alt: 'Lurveta', width: '132', height: '49' }),
         h('div', { class: 'marca sube' }, estrella(14), 'NEXA'),
         h('h1', { class: 'sube' }, 'La IA de Lurveta, en tu teléfono.'),
         h('p', { class: 'sub sube' }, 'Entra con tu cuenta de Lurveta para hablar con Nexa, por escrito o por voz.'),
@@ -399,7 +415,7 @@
     if (!hilo) return;
     if (!S.turnos.length) {
       hilo.replaceChildren(h('div', { class: 'vacio' },
-        h('img', { class: 'sube', src: 'nucleo.webp', alt: '', width: '880', height: '684' }),
+        h('div', { class: 'astro sube', 'aria-hidden': 'true' }, orbita(132)),
         h('h2', { class: 'sube' }, S.cargado ? '¿En qué te ayudo?' : 'Un momento…'),
         h('p', { class: 'sube' }, N ? 'Escríbeme, díctame con el micrófono o toca el botón de arriba para conversar por voz.' : 'Escríbeme lo que necesites.'),
         h('div', { class: 'ideas' }, IDEAS.map(t => h('button', { class: 'idea sube', type: 'button', onclick: () => preguntar(t) }, t, svg(P.arrow, 16))))));
@@ -571,39 +587,6 @@
   }
 
   // ── Manos: que Nexa use el teléfono ─────────────────────────────────────────
-  const sinAcentos = t => String(t || '').normalize('NFC').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const VERBOS = 'abre|abrir|abreme|lanza|inicia|toca|tocar|pulsa|presiona|oprime|escribe|escribir|teclea|envia|enviar|envialo|enviarlo|baja|bajar|sube|subir|desliza|atras|vuelve|volver|regresa|ve|inicio|recientes|notificaciones|espera';
-  const RE_CORTE = new RegExp(`(?:(?:\\s*[,;]\\s*|\\.\\s+)(?:(?:y\\s+)?(?:luego|despues)\\s+|y\\s+)?|\\s+(?:y\\s+luego|y\\s+despues|luego|despues|y)\\s+)(?=(?:${VERBOS})\\b)`, 'gi');
-  const limpio = t => t.trim().replace(/^["'«“]+|["'»”.]+$/g, '').trim();
-  /** Órdenes directas → pasos para ManosNexa. Devuelve null si alguna parte no es una orden directa (eso lo piensa Nexa). */
-  function entender(texto) {
-    const original = String(texto || '').normalize('NFC').trim().replace(/[.!]+$/, '');
-    const llano = sinAcentos(original).toLowerCase();      // misma longitud que `original`: los índices coinciden
-    if (llano.length !== original.length) return null;
-    const trozos = [];
-    let ini = 0, m;
-    RE_CORTE.lastIndex = 0;
-    while ((m = RE_CORTE.exec(llano))) { trozos.push([ini, m.index]); ini = m.index + m[0].length; }
-    trozos.push([ini, llano.length]);
-    const pasos = [];
-    for (const [a, b] of trozos) {
-      const l = llano.slice(a, b).trim(), o = original.slice(a, b).trim();
-      if (!l) continue;
-      let x;
-      if (/^(?:ve |vuelve |volver |regresa )?(?:a |al |a la )?(?:pantalla de )?inicio$/.test(l)) pasos.push({ tipo: 'inicio' });
-      else if (/^(?:atras|vuelve|volver|regresa|vuelve atras|ve atras)$/.test(l)) pasos.push({ tipo: 'atras' });
-      else if (/^(?:abre |baja )?(?:las )?notificaciones$/.test(l)) pasos.push({ tipo: 'notificaciones' });
-      else if (/^(?:abre )?(?:las )?(?:apps )?recientes$/.test(l)) pasos.push({ tipo: 'recientes' });
-      else if ((x = l.match(/^(?:baja|bajar|sube|subir|desliza)(?: (?:hacia |para |a )?(?:la )?(abajo|arriba|izquierda|derecha))?$/))) pasos.push({ tipo: 'deslizar', direccion: x[1] || (/^sub/.test(l) ? 'arriba' : 'abajo') });
-      else if ((x = l.match(/^espera(?: (\d{1,2})(?: segundos?)?)?$/))) pasos.push({ tipo: 'esperar', ms: Math.min(+(x[1] || 2), 10) * 1000 });
-      else if (/^(?:envia|enviar|envialo|enviarlo)$/.test(l)) pasos.push({ tipo: 'enviar' });
-      else if ((x = l.match(/^(?:abre|abrir|abreme|lanza|inicia) (?:la app |la aplicacion |el |la |los |las )?(.+)$/))) pasos.push({ tipo: 'abrir_app', app: limpio(o.slice(o.length - x[1].length)) });
-      else if ((x = l.match(/^(?:toca|tocar|pulsa|presiona|oprime) (?:en |sobre )?(?:el boton |la opcion |el |la )?(.+)$/))) pasos.push({ tipo: 'tocar', texto: limpio(o.slice(o.length - x[1].length)) });
-      else if ((x = l.match(/^(?:escribe|escribir|teclea) (.+)$/))) pasos.push({ tipo: 'escribir', texto: limpio(o.slice(o.length - x[1].length)) });
-      else return null;
-    }
-    return pasos.length ? pasos : null;
-  }
   function marcarManos() {
     const b = document.querySelector('.tel'), q = document.getElementById('q');
     if (b) { b.classList.toggle('activo', S.manos); b.setAttribute('aria-pressed', String(S.manos)); }
@@ -618,27 +601,35 @@
   let hojaManos = null;
   function abrirManos() {
     const activo = !!telefono().manos;
-    const ejemplos = h('p', null, 'Prueba con: abre WhatsApp, toca Buscar, escribe hola. También baja, sube, atrás, inicio y envía.');
+    const ejemplos = h('p', null, 'Prueba con: pon Soda Stereo en Spotify, envíale a mamá por WhatsApp que ya voy, busca arepas en Google, bloquea el celular, abre YouTube.');
+    const e = telefono();
+    const palanca = (cual, si, titulo, sub, alTocar) => {
+      const i = h('span', { class: 'interruptor' + (si ? ' si' : ''), 'aria-hidden': 'true', dataset: { cual } });
+      return h('button', { class: 'fila', type: 'button', role: 'switch', 'aria-checked': String(!!si), onclick: () => alTocar(!i.classList.contains('si'), i) }, h('span', null, titulo, h('small', null, sub)), i);
+    };
+    const directo = (quiere, i) => { i.classList.toggle('si', quiere); i.parentNode.setAttribute('aria-checked', String(quiere)); };
     hojaManos = activo
       ? hoja(h('h3', null, 'Nexa ya puede usar tu teléfono'),
           h('p', null, 'Toca el botón del teléfono junto al micrófono y dile qué hacer. Mientras trabaja verás una burbuja con el botón Parar.'), ejemplos,
+          palanca('flotante', e.flotante, 'Botón de Nexa sobre otras apps', 'Un botón flotante para pedirle algo sin abrir esta app.', (q, i) => { T.flotante(q); directo(q, i); }),
+          palanca('escucha', e.escucha, 'Activarla diciendo «nexa»', 'Experimental. El micrófono queda siempre encendido: gasta batería y Android muestra un aviso fijo.', q => T.escucha(q)),
+          palanca('contactos', e.contactos, 'Ver mis contactos', 'Para escribirle a alguien por WhatsApp con solo decir su nombre.', (q, i) => { if (q) T.pedirContactos(); else { directo(true, i); tostada('Ese permiso se quita en los ajustes de Android, en Aplicaciones, Nexa.'); } }),
           h('button', { class: 'fila', type: 'button', onclick: () => T.ajustesManos() }, h('span', null, 'Apagarlo', h('small', null, 'Se apaga en la accesibilidad de Android, donde lo encendiste.'))))
       : hoja(h('h3', null, 'Que Nexa use tu teléfono'),
           h('p', null, 'Con la accesibilidad de Android encendida, Nexa puede leer la pantalla y tocar, escribir y deslizar en cualquier app cuando se lo pidas aquí.'),
           h('button', { class: 'fila', type: 'button', onclick: () => T.ajustesManos() }, h('span', null, '1. Abrir Accesibilidad', h('small', null, 'Busca Nexa y enciéndela. Si Android dice que es un ajuste restringido, haz el paso 2 y vuelve a este.'))),
           h('button', { class: 'fila', type: 'button', onclick: () => T.ajustesApp() }, h('span', null, '2. Abrir la ficha de Nexa', h('small', null, 'Toca los tres puntos de arriba y Permitir ajustes restringidos. Solo aparece en Android 13 o más nuevo, después de intentar el paso 1.'))));
+    if (activo) hojaManos.classList.add('alta');
     hojaManos.dataset.activo = String(activo);
   }
-  const AYUDA_ORDENES = '- abre WhatsApp\n- toca Buscar\n- escribe hola\n- envía\n- baja, sube, atrás, inicio';
+  const AYUDA_ORDENES = '- pon Soda Stereo en Spotify, pausa, siguiente\n- envíale a mamá por WhatsApp que ya voy\n- busca arepas en Google o en YouTube\n- abre WhatsApp, toca Buscar, escribe hola, envía\n- bloquea el celular, toma una captura, sube el volumen';
   /** Manda una orden al teléfono. Devuelve una promesa con el turno ya resuelto (lo usa el modo conversación). */
   function enTelefono(texto) {
     if (!telefono().manos) { S.manos = false; marcarManos(); abrirManos(); return Promise.resolve(null); }
     const turno = { q: texto, estado: 'pensando', manos: true, paso: '' };
     S.turnos.push(turno); S.turnos = S.turnos.slice(-30);
     pintarHilo();
-    const pasos = entender(texto);
-    const aceptada = pasos ? T.ordenar(JSON.stringify(pasos)) : T.encargar(texto);
-    if (!aceptada) {
+    if (!T.pedir(texto)) {
       Object.assign(turno, { estado: 'ok', texto: 'Ahora mismo no puedo usar el teléfono.\n\nRevisa que Nexa siga encendida en la accesibilidad de Android, o espera a que termine lo que está haciendo.', items: [], acciones: [] });
       pintarHilo();
       return Promise.resolve(turno);
@@ -655,7 +646,8 @@
     const hechos = (Array.isArray(d.pasos) ? d.pasos : []).map(p => String((p && p.texto) || '')).filter(Boolean);
     const mensaje = String(d.mensaje || '').trim();
     let texto;
-    if (d.codigo === 'SIN_CEREBRO') texto = 'Todavía no puedo pensar los pasos por mi cuenta.\n\nEsa parte va en el servidor de Lurveta y aún no está lista. Por ahora entiendo órdenes directas, separadas por comas:\n\n' + AYUDA_ORDENES;
+    if (d.codigo === 'SIN_CEREBRO') texto = 'Todavía no puedo pensar los pasos por mi cuenta.\n\nEsa parte va en el servidor de Lurveta y aún no está publicada. Mientras tanto entiendo órdenes directas como estas:\n\n' + AYUDA_ORDENES;
+    else if (hechos.length === 1 && !mensaje) texto = hechos[0] + '.';
     else texto = (d.ok ? (mensaje || 'Hecho.') : (mensaje || 'No pude terminar.')) + (hechos.length ? '\n\n' + hechos.map(x => '- ' + x).join('\n') : '');
     Object.assign(t.turno, { estado: 'ok', texto, items: [], acciones: [] });
     pintarHilo();

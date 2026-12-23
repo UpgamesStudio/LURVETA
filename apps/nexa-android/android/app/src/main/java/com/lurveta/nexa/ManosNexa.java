@@ -1,23 +1,33 @@
 package com.lurveta.nexa;
 
 import android.accessibilityservice.AccessibilityService;
+import android.Manifest;
 import android.accessibilityservice.GestureDescription;
+import android.app.SearchManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.database.Cursor;
+import android.net.Uri;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.ContactsContract;
+import android.provider.MediaStore;
+import android.telephony.PhoneNumberUtils;
+import android.telephony.TelephonyManager;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -64,6 +74,8 @@ public class ManosNexa extends AccessibilityService {
     private volatile long ultimoEvento;
     private View burbuja;
     private TextView burbujaTexto;
+    private PanelNexa panel;
+    volatile boolean paraPanel;                  // el pedido en curso vino del panel o de la voz: el resultado vuelve ahí
 
     // ── Vida del servicio ───────────────────────────────────────────────────────
     @Override
@@ -72,6 +84,8 @@ public class ManosNexa extends AccessibilityService {
         hilo.start();
         trabajo = new Handler(hilo.getLooper());
         viva = this;
+        panel = new PanelNexa(this);
+        if (Ajustes.flotante(this)) panel.boton(true);
         Log.i(TAG, "encendidas");
     }
 
@@ -101,6 +115,7 @@ public class ManosNexa extends AccessibilityService {
         parar = true;
         if (viva == this) viva = null;
         quitarBurbuja();
+        if (panel != null) { panel.destruir(); panel = null; }
         if (hilo != null) { hilo.quitSafely(); hilo = null; }
         Log.i(TAG, "apagadas");
     }
@@ -191,6 +206,50 @@ public class ManosNexa extends AccessibilityService {
         return true;
     }
 
+    void flotante(boolean ver) {
+        if (panel != null) panel.boton(ver);
+    }
+
+    void abrirPanel(boolean escuchar) {
+        if (panel != null) panel.abrir(escuchar);
+    }
+
+    /** Se dijo «nexa»: con una orden detrás se hace de una vez; sola, se abre el panel a escuchar. */
+    void despertar(String orden) {
+        if (panel == null) return;
+        if (orden == null || orden.trim().isEmpty()) panel.abrir(true); else panel.enviar(orden);
+    }
+
+    /** Lo que la persona pide, escrito o dicho: orden directa, pregunta para Nexa o tarea que Nexa piensa. */
+    boolean pedir(String texto) {
+        if (texto == null || texto.trim().isEmpty()) return false;
+        String pasos = Ordenes.entender(texto);
+        if (pasos != null) return ordenar(pasos);
+        return Ordenes.esPregunta(texto) ? conversar(texto) : encargar(texto);
+    }
+
+    /** Una pregunta para Nexa (el mismo /nexus/chat de la app), sin tocar el teléfono. */
+    boolean conversar(final String texto) {
+        if (ocupado || trabajo == null) return false;
+        ocupado = true; parar = false; ultimo = "";
+        trabajo.post(() -> {
+            boolean bien = false;
+            String codigo = "CHAT", mensaje;
+            try {
+                JSONObject cuerpo = new JSONObject().put("mensaje", texto.trim()).put("contexto", new JSONObject().put("pestana", "app"));
+                Red.Respuesta r = Red.pedir(this, "POST", "/nexus/chat", cuerpo, 40000);
+                if (r.status == 401) { codigo = "SESION"; mensaje = "Tu sesión terminó. Abre Nexa y entra otra vez."; }
+                else if (r.status == 0) mensaje = "Sin conexión con Lurveta.";
+                else if (r.status >= 400 || !r.json.optBoolean("ok")) mensaje = r.json.optString("error", "Nexa no pudo responder ahora.");
+                else { bien = true; mensaje = r.json.optString("texto").trim(); if (mensaje.isEmpty()) mensaje = "Esta vez no tengo una respuesta."; }
+            } catch (Exception e) {
+                mensaje = "Nexa no pudo responder ahora.";
+            }
+            terminar(bien, codigo, mensaje, new JSONArray());
+        });
+        return true;
+    }
+
     private void empezar() {
         ocupado = true;
         parar = false;
@@ -207,6 +266,8 @@ public class ManosNexa extends AccessibilityService {
         ui.post(this::quitarBurbuja);
         Oyente o = oyente;
         if (o != null) o.fin(r);
+        if (paraPanel && panel != null) panel.resultado(r);
+        paraPanel = false;
     }
 
     private static JSONArray ultimos(JSONArray a, int n) {
@@ -218,7 +279,7 @@ public class ManosNexa extends AccessibilityService {
     // ── Leer la pantalla ────────────────────────────────────────────────────────
     static final class Nodo {
         AccessibilityNodeInfo info;
-        String texto = "", desc = "", clase = "";
+        String texto = "", desc = "", clase = "", id = "";
         boolean clic, edita, desliza, marcado, clave;
         final Rect r = new Rect();
     }
@@ -256,6 +317,7 @@ public class ManosNexa extends AccessibilityService {
             if (x.r.width() <= 0 || x.r.height() <= 0) continue;
             String cl = s(n.getClassName());
             x.clase = cl.substring(cl.lastIndexOf('.') + 1);
+            x.id = s(n.getViewIdResourceName());
             x.info = n;
             out.add(x);
         }
@@ -376,6 +438,24 @@ public class ManosNexa extends AccessibilityService {
                 String d = a.optString("direccion", "abajo");
                 return deslizar(d) ? new Hecho(tipo, true, "Deslicé hacia " + d) : new Hecho(tipo, false, "No pude deslizar");
             }
+            case "whatsapp": return whatsapp(a.optString("contacto"), a.optString("app"), texto);
+            case "buscar": return buscarEnWeb(texto, a.optString("donde"));
+            case "musica": return musica(a.optString("app"), texto);
+            case "media": return tecla(a.optString("tecla", "play"));
+            case "volumen": {
+                boolean subir = norma(a.optString("direccion", "subir")).startsWith("sub");
+                AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am == null) return new Hecho(tipo, false, "No pude cambiar el volumen");
+                am.adjustStreamVolume(AudioManager.STREAM_MUSIC, subir ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);
+                return new Hecho(tipo, true, subir ? "Subí el volumen" : "Bajé el volumen");
+            }
+            case "bloquear":
+                if (Build.VERSION.SDK_INT < 28) return new Hecho(tipo, false, "Esta versión de Android no deja bloquear la pantalla desde una app");
+                return global(tipo, GLOBAL_ACTION_LOCK_SCREEN, "Bloqueé el teléfono");
+            case "captura":
+                if (Build.VERSION.SDK_INT < 28) return new Hecho(tipo, false, "Esta versión de Android no deja tomar capturas desde una app");
+                return global(tipo, GLOBAL_ACTION_TAKE_SCREENSHOT, "Tomé una captura de pantalla");
+            case "ajustes_rapidos": return global(tipo, GLOBAL_ACTION_QUICK_SETTINGS, "Abrí los ajustes rápidos");
             case "atras": return global(tipo, GLOBAL_ACTION_BACK, "Volví atrás");
             case "inicio": return global(tipo, GLOBAL_ACTION_HOME, "Fui al inicio");
             case "recientes": return global(tipo, GLOBAL_ACTION_RECENTS, "Abrí las apps recientes");
@@ -438,8 +518,147 @@ public class ManosNexa extends AccessibilityService {
         return dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(p, 0, 320)).build(), null, null);
     }
 
+    // ── WhatsApp y búsquedas ────────────────────────────────────────────────────
+    private boolean instalada(String paquete) {
+        return getPackageManager().getLaunchIntentForPackage(paquete) != null;
+    }
+
+    /** «envíale a mamá por WhatsApp que ya voy»: abre el chat con el mensaje escrito y toca Enviar. */
+    private Hecho whatsapp(String contacto, String app, String texto) {
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
+            return new Hecho("whatsapp", false, "Para escribirle a tus contactos necesito el permiso de Contactos. Abre Nexa, entra a Opciones y toca «Que Nexa use mi teléfono» para dármelo");
+        boolean negocio = norma(app).contains("business");
+        String pk = instalada("com.whatsapp.w4b") && (negocio || !instalada("com.whatsapp")) ? "com.whatsapp.w4b" : "com.whatsapp";
+        if (!instalada(pk)) return new Hecho("whatsapp", false, "No encontré WhatsApp en este teléfono");
+        String[] c = buscarContacto(contacto, pk);
+        if (c == null) return new Hecho("whatsapp", false, "No encontré a «" + contacto + "» en tus contactos");
+        boolean conTexto = texto != null && !texto.trim().isEmpty();
+        try {
+            Uri u = Uri.parse("https://api.whatsapp.com/send?phone=" + c[1] + (conTexto ? "&text=" + Uri.encode(texto.trim()) : ""));
+            startActivity(new Intent(Intent.ACTION_VIEW, u).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            return new Hecho("whatsapp", false, "No pude abrir el chat con " + c[0]);
+        }
+        if (!conTexto) return new Hecho("whatsapp", true, "Abrí el chat de WhatsApp con " + c[0] + ". Dime qué le escribo");
+        long fin = SystemClock.uptimeMillis() + 10000;
+        Nodo boton = null;
+        while (boton == null && SystemClock.uptimeMillis() < fin && !parar) {
+            dormir(600);
+            for (Nodo n : leer()) {
+                String d = norma(n.desc);
+                if (n.id.endsWith(":id/send") || d.equals("enviar") || d.equals("send")) { boton = n; break; }
+            }
+        }
+        if (boton == null) return new Hecho("whatsapp", false, "Dejé el mensaje escrito para " + c[0] + ", pero no encontré el botón de enviar");
+        return tocar(boton) ? new Hecho("whatsapp", true, "Le envié a " + c[0] + " por WhatsApp: «" + corto(texto.trim()) + "»") : new Hecho("whatsapp", false, "Dejé el mensaje escrito para " + c[0] + ", pero no pude tocar Enviar");
+    }
+
+    /** El contacto que mejor coincide con el nombre: { nombre, número internacional solo con dígitos } o null. */
+    private String[] buscarContacto(String pedido, String paqueteWa) {
+        String q = norma(pedido);
+        if (q.isEmpty()) return null;
+        String nombre = null, numero = null;
+        int nota = 0;
+        String mime = "com.whatsapp.w4b".equals(paqueteWa) ? "vnd.android.cursor.item/vnd.com.whatsapp.w4b.profile" : "vnd.android.cursor.item/vnd.com.whatsapp.profile";
+        // 1) Los contactos que WhatsApp ya enlazó traen el número tal como lo usa WhatsApp
+        try (Cursor c = getContentResolver().query(ContactsContract.Data.CONTENT_URI, new String[] { ContactsContract.Data.DISPLAY_NAME, ContactsContract.Data.DATA1 }, ContactsContract.Data.MIMETYPE + "=?", new String[] { mime }, null)) {
+            while (c != null && c.moveToNext()) {
+                int p = puntos(norma(c.getString(0)), q) * 2 + 1;
+                String n = s(c.getString(1)).replaceAll("@.*$", "").replaceAll("\\D", "");
+                if (p > 1 && p > nota && n.length() >= 8) { nota = p; nombre = c.getString(0); numero = n; }
+            }
+        } catch (Exception ignorada) { /* sin esas filas */ }
+        // 2) Si no, el teléfono guardado, llevado a formato internacional con el país de la SIM
+        if (numero == null) {
+            String pais = "";
+            TelephonyManager tm = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+            if (tm != null) pais = s(tm.getSimCountryIso()).isEmpty() ? s(tm.getNetworkCountryIso()) : s(tm.getSimCountryIso());
+            if (pais.isEmpty()) pais = java.util.Locale.getDefault().getCountry();
+            try (Cursor c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, new String[] { ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER }, null, null, null)) {
+                while (c != null && c.moveToNext()) {
+                    int p = puntos(norma(c.getString(0)), q) * 2;
+                    if (p == 0 || p <= nota) continue;
+                    String e164 = s(c.getString(2));
+                    if (e164.isEmpty()) e164 = s(PhoneNumberUtils.formatNumberToE164(s(c.getString(1)), pais.toUpperCase()));
+                    String n = e164.replaceAll("\\D", "");
+                    if (n.length() >= 8) { nota = p; nombre = c.getString(0); numero = n; }
+                }
+            } catch (Exception ignorada) { /* sin contactos */ }
+        }
+        return numero == null ? null : new String[] { nombre, numero };
+    }
+
+    /** «busca recetas de arepas», «busca X en YouTube», «busca X en Maps». */
+    private Hecho buscarEnWeb(String texto, String donde) {
+        String q = texto == null ? "" : texto.trim(), d = norma(donde);
+        if (q.isEmpty()) return new Hecho("buscar", false, "No me dijiste qué buscar");
+        Intent i, plan;
+        String sitio;
+        if (d.contains("youtube")) { sitio = "YouTube"; i = new Intent(Intent.ACTION_SEARCH).setPackage("com.google.android.youtube").putExtra(SearchManager.QUERY, q); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q))); }
+        else if (d.contains("maps")) { sitio = "Maps"; i = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(q))); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/" + Uri.encode(q))); }
+        else { sitio = "Google"; i = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q); plan = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(q))); }
+        for (Intent x : new Intent[] { i, plan }) {
+            try {
+                startActivity(x.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return new Hecho("buscar", true, "Busqué «" + corto(q) + "» en " + sitio);
+            } catch (Exception ignorada) { /* se prueba el plan B */ }
+        }
+        return new Hecho("buscar", false, "No pude abrir la búsqueda en " + sitio);
+    }
+
+    // ── Música ──────────────────────────────────────────────────────────────────
+    /** «pon música en Spotify», «pon Soda Stereo en Spotify»: se lo pide a la app de música con el intent
+     *  estándar de Android (reproducir desde una búsqueda) y, por si acaso, le da a reproducir. */
+    private Hecho musica(String app, String que) {
+        String[] destino = app == null || app.trim().isEmpty() ? null : buscarApp(app);
+        if (app != null && !app.trim().isEmpty() && destino == null) return new Hecho("musica", false, "No encontré una app llamada «" + app + "»");
+        String donde = destino == null ? "" : " en " + destino[1];
+        if (destino == null && (que == null || que.trim().isEmpty())) return tecla("play");     // «pon música»: sigue lo último que sonaba
+        boolean pedido = false;
+        try {
+            Intent i = new Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
+                .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+                .putExtra(SearchManager.QUERY, que == null ? "" : que.trim())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (destino != null) i.setPackage(destino[0]);
+            startActivity(i);
+            pedido = true;
+        } catch (Exception e) {
+            if (destino != null) pedido = abrirApp(destino[0]) != null;
+        }
+        if (que != null && !que.trim().isEmpty()) return pedido ? new Hecho("musica", true, "Pedí «" + corto(que.trim()) + "»" + donde) : new Hecho("musica", false, "No pude pedirle música" + (donde.isEmpty() ? " a ninguna app" : donde.replace(" en ", " a ")));
+        quieto(3000);
+        boolean tecla = tecla("play").ok;
+        return pedido || tecla ? new Hecho("musica", true, "Le di a reproducir" + donde) : new Hecho("musica", false, "No pude poner música" + donde);
+    }
+
+    private Hecho tecla(String cual) {
+        String c = norma(cual);
+        int codigo = c.startsWith("paus") ? KeyEvent.KEYCODE_MEDIA_PAUSE : c.startsWith("sig") ? KeyEvent.KEYCODE_MEDIA_NEXT : c.startsWith("ant") ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : KeyEvent.KEYCODE_MEDIA_PLAY;
+        String dicho = c.startsWith("paus") ? "Pausé la música" : c.startsWith("sig") ? "Pasé a la siguiente canción" : c.startsWith("ant") ? "Volví a la canción anterior" : "Le di a reproducir";
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am == null) return new Hecho("media", false, "No pude controlar la música");
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, codigo));
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, codigo));
+        return new Hecho("media", true, dicho);
+    }
+
     /** Abre una app por nombre («whatsapp») o por paquete. Devuelve su nombre, o null si no está instalada. */
     private String abrirApp(String pedido) {
+        String[] app = buscarApp(pedido);
+        if (app == null) return null;
+        Intent i = getPackageManager().getLaunchIntentForPackage(app[0]);
+        if (i == null) return null;
+        try {
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return app[1];
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** La app instalada que mejor coincide con el nombre o paquete pedido: { paquete, nombre } o null. */
+    private String[] buscarApp(String pedido) {
         PackageManager pm = getPackageManager();
         String q = norma(pedido);
         if (q.isEmpty()) return null;
@@ -451,15 +670,7 @@ public class ManosNexa extends AccessibilityService {
             if (p == 0 && q.length() >= 4 && q.contains(norma(etiqueta)) && norma(etiqueta).length() >= 4) p = 1;
             if (p > nota) { nota = p; paquete = pk; nombre = etiqueta; }
         }
-        if (paquete == null) return null;
-        Intent i = pm.getLaunchIntentForPackage(paquete);
-        if (i == null) return null;
-        try {
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return nombre;
-        } catch (Exception e) {
-            return null;
-        }
+        return paquete == null ? null : new String[] { paquete, nombre };
     }
 
     private JSONArray apps() {

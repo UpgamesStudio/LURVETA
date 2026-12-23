@@ -5,5 +5,5 @@
             <solid android:color="@color/ic_launcher_background" />
         </shape>
     </item>
-    <item android:drawable="@drawable/ic_nexa_foreground" />
+    <item android:drawable="@drawable/ic_lurveta_foreground" />
 </layer-list>

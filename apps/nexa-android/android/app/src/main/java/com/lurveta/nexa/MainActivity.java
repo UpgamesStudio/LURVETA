@@ -15,16 +15,17 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() != null) getBridge().getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
     }
 
-    // Respuesta de Android a los permisos que pide la app: micrófono (VozNexa) y notificaciones (AvisosNexa)
+    // Respuesta de Android a los permisos que pide la app: micrófono (VozNexa, «di nexa»), notificaciones y contactos
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if ((requestCode != VozNexa.PERMISO_MIC && requestCode != AvisosNexa.PERMISO) || getBridge() == null) return;
+        if (getBridge() == null) return;
         PluginHandle h = getBridge().getPlugin("NexaVoz");
         if (h == null || !(h.getInstance() instanceof NexaVozPlugin)) return;
         NexaVozPlugin p = (NexaVozPlugin) h.getInstance();
         boolean concedido = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
         if (requestCode == VozNexa.PERMISO_MIC && p.voz != null) p.voz.permisoResuelto(concedido);
         if (requestCode == AvisosNexa.PERMISO && p.telefono != null) p.telefono.permisoAvisos(concedido);
+        if ((requestCode == TelefonoNexa.PERMISO_CONTACTOS || requestCode == TelefonoNexa.PERMISO_ESCUCHA) && p.telefono != null) p.telefono.permiso(requestCode, concedido);
     }
 }

@@ -11,6 +11,7 @@ import android.util.Log;
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es pasos '[{"tipo":"inicio"}]'
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es api http://10.0.2.2:8787 --es token x --es usuario prueba --es avisos 1
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es tarea 'abre los ajustes'
+//   … --es pedir 'busca arepas en google'   (como si se escribiera)   … --es voz 'nexa bloquea el celular'   (como si se oyera)   … --es panel 1
 public class PruebaOrden extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
@@ -28,11 +29,14 @@ public class PruebaOrden extends BroadcastReceiver {
                     pendiente.finish();
                 }).start();
             }
-            String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea");
-            if (pasos == null && tarea == null) return;
+            if (i.hasExtra("escucha")) { if ("1".equals(i.getStringExtra("escucha"))) EscuchaNexa.encender(app); else EscuchaNexa.apagar(app); }
+            String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
-            Log.i("ManosNexa", "prueba: aceptada=" + (pasos != null ? m.ordenar(pasos) : m.encargar(tarea)));
+            if (panel != null) { m.abrirPanel(false); return; }
+            if (voz != null) { String o = EscuchaNexa.orden(voz); Log.i("ManosNexa", "prueba: voz → " + (o == null ? "sin «nexa»" : "orden «" + o + "»")); if (o != null) m.despertar(o); return; }
+            Log.i("ManosNexa", "prueba: aceptada=" + (pedir != null ? m.pedir(pedir) : pasos != null ? m.ordenar(pasos) : m.encargar(tarea)));
         } catch (Throwable t) {
             Log.e("ManosNexa", "prueba: fallo", t);
         }

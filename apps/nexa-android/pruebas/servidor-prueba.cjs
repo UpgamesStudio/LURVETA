@@ -1,6 +1,6 @@
 /**
  * Nexa para Android · servidor simulado para probar en el emulador (no es el servidor de Lurveta).
- * Responde lo mínimo de dos rutas: los avisos y un «cerebro» de guion para POST /nexus/manos, que sigue el
+ * Responde lo mínimo: los avisos, una respuesta fija de /nexus/chat y un «cerebro» de guion para POST /nexus/manos, que sigue el
  * contrato del README: abre Ajustes, entra a una sección, vuelve y termina. Deja en la salida lo que recibió.
  *
  *   node apps/nexa-android/pruebas/servidor-prueba.cjs      (escucha en el puerto 8787)
@@ -19,6 +19,10 @@ http.createServer((req, res) => {
     if (req.method === 'GET' && /^\/notificaciones\/[^/]+$/.test(ruta)) {
       console.log('GET', ruta, '→ 1 aviso sin leer');
       return json(200, { success: true, noLeidas: 1, notificaciones: [{ _id: hex(Date.now() / 1000 + 300), tipo: 'descarga', emisor: 'marea', itemTitle: 'Ceniza Roja', leida: false, fecha: new Date().toISOString() }] });
+    }
+    if (req.method === 'POST' && ruta === '/nexus/chat') {
+      console.log('POST /nexus/chat', cuerpo.slice(0, 120));
+      return json(200, { ok: true, texto: 'Lurveta es una plataforma para **creadores independientes**.', items: [], acciones: [] });
     }
     if (req.method === 'POST' && ruta === '/nexus/manos') {
       let d = {};

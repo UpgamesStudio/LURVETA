@@ -15,6 +15,7 @@ import org.json.JSONObject;
 // Lo que la interfaz puede pedirle al teléfono además de la voz: avisos de Lurveta y las «manos» (ManosNexa).
 // Se expone como window.NexaTelefono. Los avisos vuelven por window.__nexaNativo(evento, datos).
 public class TelefonoNexa implements ManosNexa.Oyente {
+    static final int PERMISO_CONTACTOS = 4713, PERMISO_ESCUCHA = 4714;
     private final Activity actividad;
     private final WebView web;
 
@@ -23,6 +24,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         this.web = web;
         ManosNexa.oyente = this;
         if (Ajustes.avisos(actividad)) AvisosNexa.programar(actividad);
+        if (Ajustes.escucha(actividad) && permitido(Manifest.permission.RECORD_AUDIO)) EscuchaNexa.encender(actividad);   // se reanuda al abrir la app
         anotar(actividad.getIntent());
     }
 
@@ -72,6 +74,9 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("avisos", Ajustes.avisos(actividad) && AvisosNexa.permiso(actividad))
                 .put("manos", m != null || manosEnAjustes())
                 .put("ocupado", m != null && m.ocupado())
+                .put("contactos", permitido(Manifest.permission.READ_CONTACTS))
+                .put("flotante", Ajustes.flotante(actividad))
+                .put("escucha", Ajustes.escucha(actividad) && EscuchaNexa.viva != null)
                 .toString();
         } catch (Exception e) {
             return "{}";
@@ -109,6 +114,46 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     @JavascriptInterface
     public void ajustesApp() {
         try { actividad.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + actividad.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignorada) { /* sin ficha */ }
+    }
+
+    private boolean permitido(String permiso) {
+        return actividad.checkSelfPermission(permiso) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Lo que se escribe o se dicta en el modo teléfono: orden directa, pregunta o tarea para Nexa. */
+    @JavascriptInterface
+    public boolean pedir(String texto) {
+        ManosNexa m = ManosNexa.viva;
+        if (m == null) return false;
+        m.paraPanel = false;
+        return m.pedir(texto);
+    }
+
+    // Contactos: para «envíale a mamá por WhatsApp…»
+    @JavascriptInterface
+    public void pedirContactos() {
+        if (permitido(Manifest.permission.READ_CONTACTS)) { permiso(PERMISO_CONTACTOS, true); return; }
+        actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.READ_CONTACTS }, PERMISO_CONTACTOS));
+    }
+
+    @JavascriptInterface
+    public void flotante(boolean si) {
+        Ajustes.flotante(actividad, si);
+        ManosNexa m = ManosNexa.viva;
+        if (m != null) m.flotante(si);
+    }
+
+    // «Di nexa»: micrófono siempre encendido (EscuchaNexa)
+    @JavascriptInterface
+    public void escucha(boolean si) {
+        if (!si) { EscuchaNexa.apagar(actividad); permiso(PERMISO_ESCUCHA, false); return; }
+        if (permitido(Manifest.permission.RECORD_AUDIO)) { permiso(PERMISO_ESCUCHA, true); return; }
+        actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, PERMISO_ESCUCHA));
+    }
+
+    void permiso(int cual, boolean concedido) {
+        if (cual == PERMISO_ESCUCHA && concedido) EscuchaNexa.encender(actividad);
+        try { avisar("telefono-permiso", new JSONObject().put("cual", cual == PERMISO_ESCUCHA ? "escucha" : "contactos").put("ok", concedido)); } catch (Exception ignorada) { /* claves fijas */ }
     }
 
     @JavascriptInterface

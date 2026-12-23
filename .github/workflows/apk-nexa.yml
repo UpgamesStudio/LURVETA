@@ -34,6 +34,10 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
+      - name: Órdenes directas (Ordenes.java, sin Android)
+        run: |
+          javac -d "$RUNNER_TEMP/ordenes" apps/nexa-android/android/app/src/main/java/com/lurveta/nexa/Ordenes.java apps/nexa-android/pruebas/OrdenesPrueba.java
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba
       - name: Prueba de la interfaz
         run: node apps/nexa-android/pruebas/interfaz.cjs
         env:
