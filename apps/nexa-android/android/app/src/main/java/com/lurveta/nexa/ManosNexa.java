@@ -234,13 +234,40 @@ public class ManosNexa extends AccessibilityService {
 
     /** Toca en la pantalla el primer botón cuyo nombre sea (o empiece por) alguna de estas palabras. */
     boolean tocarEnPantalla(String... claves) {
+        return tocarEnPantalla(false, claves) > 0;
+    }
+
+    /** 1 si lo tocó, 2 si ya estaba encendido (solo con soloApagado), 0 si no hay tal botón a la vista. */
+    int tocarEnPantalla(boolean soloApagado, String... claves) {
         try {
             for (Nodo n : leerTodo()) {
                 String t = norma(n.texto), d = norma(n.desc);
-                for (String c : claves) if (t.equals(c) || d.equals(c) || t.startsWith(c + " ") || d.startsWith(c + " ")) return tocar(n);
+                for (String c : claves) {
+                    if (!empiezaCon(t, c) && !empiezaCon(d, c)) continue;
+                    if (soloApagado && (n.marcado || d.matches(".*\\b(on|activado|encendido)\\b.*"))) return 2;
+                    return tocar(n) ? 1 : 0;
+                }
             }
         } catch (Exception ignorada) { /* sin pantalla que leer */ }
-        return false;
+        return 0;
+    }
+
+    // «Speaker», «Speaker, off», «Altavoz desactivado»: la palabra al principio de una etiqueta corta
+    private static boolean empiezaCon(String etiqueta, String clave) {
+        if (etiqueta.length() > 40 || !etiqueta.startsWith(clave)) return false;
+        return etiqueta.length() == clave.length() || !Character.isLetterOrDigit(etiqueta.charAt(clave.length()));
+    }
+
+    /** Para el registro de pruebas: las etiquetas cortas que hay a la vista. */
+    String etiquetasEnPantalla() {
+        StringBuilder b = new StringBuilder();
+        try {
+            for (Nodo n : leerTodo()) {
+                String e = !n.texto.isEmpty() ? n.texto : n.desc;
+                if (!e.isEmpty() && e.length() <= 24 && b.length() < 400) b.append(e).append(" | ");
+            }
+        } catch (Exception ignorada) { /* sin pantalla que leer */ }
+        return b.toString();
     }
 
     void abrirPanel(boolean escuchar) {

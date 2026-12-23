@@ -121,7 +121,15 @@ final class LlamadasNexa extends BroadcastReceiver {
                 if (tm != null) tm.showInCallScreen(false);
             } catch (Exception ignorada) { /* se intenta con lo que haya en pantalla */ }
         }, 900);
-        ui.postDelayed(() -> { boolean alt = s.tocarEnPantalla("altavoz", "speaker", "altoparlante", "manos libres", "audio"); Log.i(TAG, "llamadas: altavoz=" + alt); }, 2800);
+        ui.postDelayed(() -> altavoz(1), 2200);
+    }
+
+    // La pantalla de llamada tarda en aparecer: se busca el botón varias veces, y no se toca si ya está encendido
+    private void altavoz(int intento) {
+        if (!atendida) return;
+        int r = s.tocarEnPantalla(true, "altavoz", "speaker", "altoparlante", "manos libres");
+        Log.i(TAG, "llamadas: altavoz=" + (r > 0) + (r == 2 ? " (ya estaba)" : "") + " intento " + intento + (r == 0 && intento == 5 ? " a la vista: " + s.etiquetasEnPantalla() : ""));
+        if (r == 0 && intento < 5) ui.postDelayed(() -> altavoz(intento + 1), 1300);
     }
 
     private void rechazar() {
