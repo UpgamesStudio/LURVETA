@@ -21,10 +21,16 @@ final class Capacidades {
         new C("buscar", "", "buscar en internet", "Buscar en Google, YouTube, TikTok, Spotify, Maps y la Play Store", "busca arepas en Google · busca Soda Stereo en YouTube"),
         new C("musica", "", "poner música y videos", "Poner música y videos", "pon Soda Stereo en Spotify · pausa · siguiente"),
         new C("chat", "contactos", "abrir chats y mandar WhatsApp", "Abrir un chat o mandar un WhatsApp", "entra al chat de mamá · dile a mamá por WhatsApp que ya voy"),
+        new C("mensajes", "notificaciones", "leerte los mensajes de WhatsApp y responderlos", "Leerte los mensajes de WhatsApp y WhatsApp Business, y responderlos", "léeme los mensajes · ¿quién me escribió? · respóndele que ya voy"),
+        new C("recordatorios", "", "recordarte cosas y citas", "Guardar recordatorios y citas, avisarte a su hora y decirte qué tienes pendiente", "mañana a las 3 tengo que entregar una tarea, recuérdamelo · ¿qué tengo mañana? · borra lo de la tarea"),
+        new C("rutinas", "", "hacer rutinas", "Hacer varias cosas con una sola frase: «buenas noches», «buenos días» o las que tú crees", "buenas noches · cuando diga modo clase, silencia y baja el brillo · ¿qué rutinas tengo?"),
+        new C("ubicacion", "ubicacion", "decirte dónde estás y guiarte", "Decirte dónde estás, guardar tus lugares y abrir la ruta a un sitio", "¿dónde estoy? · mi casa es aquí · llévame a la casa"),
+        new C("camara", "camara", "leer billetes y papeles", "Decirte de cuánto es un billete, leerte un papel y contarte qué tienes al frente", "¿de cuánto es este billete? · léeme este papel · ¿qué tengo al frente?"),
         new C("llamar", "contactos", "llamar", "Llamar a un contacto", "llama a mamá · cuelga"),
         new C("contestar", "llamadas", "contestar llamadas por voz", "Decirte quién llama y contestar por voz", "cuando suene: «sí, contesta» o «no»"),
         new C("niveles", "", "cambiar el brillo y el volumen", "Cambiar el brillo y el volumen", "sube el brillo · más bajito · silencio · brillo al 40"),
         new C("telefono", "", "decirte la batería y la hora", "Decirte la batería, la hora y la conexión; linterna, wifi, alarmas y temporizador", "¿cuánta batería tengo? · prende la linterna · pon una alarma a las 7"),
+        new C("emergencia", "", "pedir ayuda a tus contactos de emergencia", "Pedir ayuda: llamar a tus contactos de emergencia y escribirles con tu ubicación", "nexa, ayuda · agrega a mamá como contacto de emergencia · prueba de emergencia"),
         new C("pantalla", "", "leer o traducir tu pantalla", "Describir, leer o traducir lo que hay en la pantalla", "describe mi pantalla · lee la pantalla · traduce la pantalla"),
         new C("bloquear", "", "apagar la pantalla o el celular", "Apagar la pantalla, tomar una captura, o apagar el celular si me lo confirmas", "apaga la pantalla · toma una captura · apaga el celular"),
         new C("pasos", "", "moverme por otras apps", "Moverme por otras apps paso a paso", "abre WhatsApp, toca Buscar, escribe hola"),
@@ -36,6 +42,9 @@ final class Capacidades {
         switch (permiso) {
             case "contactos": return "Contactos";
             case "llamadas": return "Teléfono";
+            case "notificaciones": return "el acceso a las notificaciones";
+            case "camara": return "el permiso de la cámara";
+            case "ubicacion": return "el permiso de ubicación";
             case "archivos": return "acceso a los archivos";
             case "sesion": return "iniciar sesión en Lurveta";
             default: return permiso;

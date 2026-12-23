@@ -183,7 +183,23 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"chat\",\"contacto\":\"Laura\",\"app\":\"whatsapp\"}]", "abre el chat de Laura en WhatsApp", "métete al WhatsApp de Laura", "entra al whatsapp de Laura", "abre el WhatsApp de Laura", "busca a Laura en WhatsApp", "abre WhatsApp y entra al chat de Laura", "abre WhatsApp y busca a Laura");
         varias("[{\"tipo\":\"chat\",\"contacto\":\"Laura\",\"app\":\"whatsapp business\"}]", "busca a Laura en WhatsApp Business", "abre el chat de Laura en WhatsApp Business", "entra a WhatsApp Business y entra al chat de Laura", "métete al WhatsApp Business de Laura");
         // Qué sabe hacer: lo responde la app con su propia lista
-        varias("[{\"tipo\":\"capacidades\"}]", "que puedes hacer?", "¿Qué puedes hacer?", "qué sabes hacer", "en qué me puedes ayudar", "qué funciones tienes", "cuáles son tus funciones", "para qué sirves", "ayuda", "qué más puedes hacer", "Nexa, qué puedes hacer en mi celular", "dime qué puedes hacer", "qué te puedo pedir");
+        varias("[{\"tipo\":\"capacidades\"}]", "que puedes hacer?", "¿Qué puedes hacer?", "qué sabes hacer", "en qué me puedes ayudar", "qué funciones tienes", "cuáles son tus funciones", "para qué sirves", "qué más puedes hacer", "Nexa, qué puedes hacer en mi celular", "dime qué puedes hacer", "qué te puedo pedir");
+        // 0.5 Emergencia: solo si la orden entera es «ayuda», «auxilio», «socorro» o «emergencia», con o sin «llama a X»
+        varias("[{\"tipo\":\"emergencia\"}]", "ayuda", "nexa ayuda", "Nexa, ayuda", "auxilio", "socorro", "emergencia", "ayuda urgente", "ayuda ya");
+        varias("[{\"tipo\":\"emergencia\",\"contacto\":\"papá\"}]", "Nexa, ayuda, llama a papá", "ayuda llama a papá", "auxilio llama a mi papá", "emergencia, llámale a papá", "ayuda y llama a papá");
+        es("ayuda urgente llama a Juan Pérez", "[{\"tipo\":\"emergencia\",\"contacto\":\"Juan Pérez\"}]");
+        // …y nada más largo: son órdenes normales
+        for (String f : new String[] { "ayúdame a buscar una receta", "necesito ayuda con la tarea", "ayuda con esto", "busca ayuda para dormir en Google", "dile a mamá que necesito ayuda por WhatsApp", "pon la canción auxilio en Spotify", "qué es una emergencia", "ayuda a mi hermano con la tarea" })
+            ok("no es emergencia: «" + f + "»", !Ordenes.esEmergencia(f));
+        ok("esEmergencia: «nexa, ayuda»", Ordenes.esEmergencia("nexa, ayuda") && Ordenes.esEmergencia("auxilio llama a mamá") && !Ordenes.esEmergencia("prueba de emergencia") && !Ordenes.esEmergencia("falsa alarma"));
+        varias("[{\"tipo\":\"emergencia\",\"modo\":\"prueba\"}]", "prueba de emergencia", "haz una prueba de emergencia", "simulacro de emergencia", "prueba la emergencia");
+        varias("[{\"tipo\":\"emergencia\",\"modo\":\"falsa\"}]", "falsa alarma", "fue una falsa alarma", "cancela la emergencia", "detén la emergencia", "falsa alarma ya estoy bien");
+        varias("[{\"tipo\":\"emergencia\",\"modo\":\"linea\"}]", "llama a emergencias", "llama a la policía", "llama una ambulancia", "marca al 123", "llama a los bomberos");
+        varias("[{\"tipo\":\"emergencia_contacto\",\"accion\":\"agregar\",\"contacto\":\"mamá\"}]", "agrega a mamá como contacto de emergencia", "pon a mi mamá de contacto de emergencia", "añade a mamá a mis contactos de emergencia", "guarda a mamá en mis contactos de emergencia");
+        es("pon a mi tía Rosa de contacto de emergencia", "[{\"tipo\":\"emergencia_contacto\",\"accion\":\"agregar\",\"contacto\":\"tía Rosa\"}]");
+        varias("[{\"tipo\":\"emergencia_contacto\",\"accion\":\"quitar\",\"contacto\":\"papá\"}]", "quita a papá de mis contactos de emergencia", "elimina a papá de los contactos de emergencia", "saca a mi papá de contactos de emergencia");
+        varias("[{\"tipo\":\"emergencia_contacto\",\"accion\":\"principal\",\"contacto\":\"mamá\"}]", "pon a mamá de primero en contactos de emergencia", "pon a mamá como contacto principal", "deja a mamá como principal de emergencia");
+        varias("[{\"tipo\":\"emergencia_contacto\",\"accion\":\"lista\"}]", "quiénes son mis contactos de emergencia", "cuáles son mis contactos de emergencia", "dime mis contactos de emergencia", "a quién llamas en una emergencia");
         // Las órdenes de la lista con la que salió la 0.3, dichas de otra manera
         varias("[{\"tipo\":\"info\",\"que\":\"bateria\"}]", "¿cuánta batería tengo?", "cuánta batería me queda", "batería", "cómo está la batería", "dime la batería", "qué porcentaje de batería tengo", "nivel de batería");
         varias("[{\"tipo\":\"info\",\"que\":\"hora\"}]", "¿qué hora es?", "dime la hora", "qué horas son", "la hora");
@@ -193,17 +209,75 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"whatsapp\",\"contacto\":\"mamá\",\"app\":\"whatsapp\",\"texto\":\"ya voy\"}]", "envíale a mamá por WhatsApp que ya voy", "dile a mamá por WhatsApp que ya voy", "mándale un mensaje a mi mamá por WhatsApp que diga ya voy", "escríbele a mamá por WhatsApp ya voy");
         varias("[{\"tipo\":\"captura\"}]", "toma una captura", "toma un pantallazo", "haz una captura de pantalla", "saca un screenshot");
         varias("[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]", "prende la linterna", "enciende la linterna", "activa el flash", "pon la linterna");
+        // 0.5: la linterna dicha de cualquier forma sale directa (lo reportó con «¿dónde está la opción de la linterna?»)
+        varias("[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]", "alúmbrame", "pon la luz del celular", "activa la linterna del celular", "prende el flash del celular", "necesito luz",
+            "prende la luz", "ilumíname aquí por favor", "dame luz que no veo nada", "enciéndeme la lucecita del cel", "linterna", "pon la luz", "necesito la linterna", "alumbra aquí");
+        varias("[{\"tipo\":\"linterna\",\"estado\":\"apagar\"}]", "apaga la luz", "quita la linterna ya", "apaga el flash del celular", "deja de alumbrar", "quita la luz del celular");
+        es("sube la luz de la pantalla", "[{\"tipo\":\"brillo\",\"direccion\":\"subir\"}]");
+        es("no veo nada", "[{\"tipo\":\"brillo\",\"direccion\":\"subir\"}]");
+        es("pon luz de luna en spotify", "[{\"tipo\":\"musica\",\"texto\":\"luz de luna\",\"app\":\"spotify\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "describe lo que hay en mi pantalla", "describe la pantalla", "qué hay en la pantalla", "dime qué hay en mi pantalla", "qué ves en la pantalla", "explícame lo que hay en la pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "lee la pantalla", "léeme la pantalla", "qué dice la pantalla", "lee lo que dice en mi pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "traduce la pantalla", "traduce lo que dice mi pantalla", "tradúceme la pantalla", "traduce lo que hay en la pantalla");
         // La pantalla, como pregunta la gente (nadie dice «descripción de pantalla»)
-        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "nexa que estoy viendo?", "¿qué estoy viendo?", "qué veo", "qué hay aquí", "qué es esto", "qué me salió", "qué salió aquí", "en qué estoy", "dónde estoy", "qué tengo abierto", "en qué app estoy", "qué pasó aquí");
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "nexa que estoy viendo?", "¿qué estoy viendo?", "qué veo", "qué hay aquí", "qué es esto", "qué me salió", "qué salió aquí", "en qué estoy", "qué tengo abierto", "en qué app estoy", "qué pasó aquí");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "qué dice ahí", "qué dice aquí", "léeme eso", "lee esto", "léeme lo que dice ahí", "dime qué dice aquí", "léelo");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "tradúceme esto", "traduce esto", "qué dice en español", "traduce lo que dice ahí");
         es("traduce esto al inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"inglés\"}]");
         es("qué dice aquí en inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"ingles\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"botones\"}]", "qué puedo tocar aquí", "qué puedo hacer aquí", "qué botones hay", "qué opciones tengo aquí");
-        es("¿quién me escribió?", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"quién me escribió\"}]");
+        // La cámara (0.5): de cuánto es un billete, leer un papel y qué hay al frente. Lo de la pantalla sigue siendo de la pantalla.
+        varias("[{\"tipo\":\"camara\",\"modo\":\"billete\"}]", "¿de cuánto es este billete?", "nexa, de cuánto es este billete", "cuánto vale este billete", "qué billete es este", "qué billete tengo",
+            "dime de cuánto es el billete", "este billete de cuánto es", "mira este billete", "revisa el billete que me dieron", "qué denominación tiene este billete", "de qué valor es este billete", "qué billete me dieron");
+        // Nunca promete decir si es auténtico: lo dice de una vez, sin abrir la cámara
+        String noSabe = "[{\"tipo\":\"decir\",\"texto\":\"No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».\"}]";
+        varias(noSabe, "¿este billete es falso?", "es verdadero este billete", "nexa, este billete es de verdad", "dime si este billete es falso", "este billete será original");
+        varias("[{\"tipo\":\"camara\",\"modo\":\"leer\"}]", "léeme este papel", "lee esta carta", "lee lo que dice esta caja", "qué dice este papel", "qué dice esta etiqueta", "lee con la cámara",
+            "léeme lo que tengo al frente", "lee este recibo que me dieron", "léeme el recibo", "qué dice la caja", "lee esto que tengo en la mano", "léeme la fórmula", "lee el sobre");
+        varias("[{\"tipo\":\"camara\",\"modo\":\"frente\"}]", "¿qué tengo al frente?", "qué tengo en frente", "qué hay al frente", "qué tengo en la mano", "dime qué hay delante de mí", "qué ves con la cámara",
+            "mira con la cámara", "usa la cámara", "abre la cámara y dime qué ves", "toma una foto y dime qué es", "describe lo que tengo al frente");
+        es("de qué color es esta camisa", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"¿De qué color es esta camisa?\"}]");
+        es("de qué color es mi camisa", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"¿De qué color es mi camisa?\"}]");
+        es("de qué color es este pantalón", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"¿De qué color es esto que te muestro: pantalón?\"}]");
+        es("de qué color es el cielo", null);                      // una pregunta de saber, no de mirar
+        es("abre la cámara", "[{\"tipo\":\"abrir_app\",\"app\":\"cámara\"}]");   // la app de cámara del teléfono, como siempre
+        // Lo que ya era de la pantalla o de los mensajes no se va a la cámara
+        es("qué estoy viendo", "[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]");
+        es("qué tengo aquí", "[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]");
+        es("lee esto", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("lee la pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("qué dice el letrero", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"qué dice el letrero\"}]");
+        es("lee el último mensaje", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]");
+        // Desde la 0.5, «¿quién me escribió?» cuenta los mensajes que llegaron (antes preguntaba por la pantalla)
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"resumen\"}]", "¿quién me escribió?", "quien me escribio", "nexa, ¿quién me escribió?", "tengo mensajes nuevos", "hay mensajes sin leer",
+            "cuántos mensajes tengo", "me han escrito", "revisa mis mensajes", "dime si tengo mensajes", "alguien me escribió");
+        es("tengo mensajes en WhatsApp Business", "[{\"tipo\":\"mensajes\",\"modo\":\"resumen\",\"app\":\"business\"}]");
+        es("quién me escribió por whatsapp", "[{\"tipo\":\"mensajes\",\"modo\":\"resumen\",\"app\":\"whatsapp\"}]");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]", "léeme los mensajes", "lee mis mensajes", "leeme los mensajes nuevos", "dime los mensajes que tengo", "léeme el whatsapp", "léeme los whatsapp");
+        es("lee los mensajes de WhatsApp Business", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"app\":\"business\"}]");
+        es("léeme el whatsapp business", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"app\":\"business\"}]");
+        es("léeme mis mensajes de whatsapp", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"app\":\"whatsapp\"}]");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"mamá\"}]", "léeme lo de mamá", "léeme los mensajes de mi mamá", "lee el último mensaje de mamá", "qué me escribió mamá", "qué dijo mi mamá",
+            "dime qué me mandó mamá", "léeme el chat de mamá", "qué me respondió mamá");
+        es("léeme el último mensaje de Carlos por WhatsApp Business", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"Carlos\",\"app\":\"business\"}]");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"siguiente\"}]", "el siguiente mensaje", "siguiente chat", "lee el siguiente mensaje", "pasa al siguiente chat", "el otro mensaje");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"repite\"}]", "repite el mensaje", "léeme otra vez el mensaje", "vuelve a leer los mensajes");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"audio\"}]", "reproduce el audio", "quiero escuchar el audio", "pon el audio", "déjame oír el mensaje de voz");
+        es("pon el audio de mamá", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamá\"}]");
+        // Responder: el texto va entero, con sus «y», y sin partirse en órdenes
+        es("respóndele que ya voy", "[{\"tipo\":\"responder\",\"texto\":\"ya voy\"}]");
+        es("respóndele que ya voy y que me espere", "[{\"tipo\":\"responder\",\"texto\":\"ya voy y que me espere\"}]");
+        es("respóndele que sí y sube el volumen", "[{\"tipo\":\"responder\",\"texto\":\"sí y sube el volumen\"}]");
+        es("contéstale a mamá que llego en diez minutos", "[{\"tipo\":\"responder\",\"de\":\"mamá\",\"texto\":\"llego en diez minutos\"}]");
+        es("responde que sí", "[{\"tipo\":\"responder\",\"texto\":\"sí\"}]");
+        es("respóndele", "[{\"tipo\":\"responder\"}]");
+        es("contéstale a Juan", "[{\"tipo\":\"responder\",\"de\":\"Juan\"}]");
+        // Lo que NO es leer mensajes: la pantalla, las llamadas y la música siguen como estaban
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "qué dice aquí", "léeme esto", "lee la pantalla", "léeme lo que dice aquí");
+        es("siguiente", "[{\"tipo\":\"media\",\"tecla\":\"siguiente\"}]");
+        es("pon la siguiente canción", "[{\"tipo\":\"media\",\"tecla\":\"siguiente\"}]");
+        es("responde el estado de mamá con un sticker", null);
+        es("contesta", Ordenes.entender("contesta"));                  // contestar una llamada no cambia
         es("qué es esto de la notificación", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"qué es esto de la notificación\"}]");
         es("qué dice el mensaje de arriba", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"qué dice el mensaje de arriba\"}]");
         es("qué es Lurveta", null);                                    // una pregunta de verdad sigue yendo a Nexa
@@ -252,8 +326,8 @@ public class OrdenesPrueba {
         es("temporizador de 90 segundos", "[{\"tipo\":\"temporizador\",\"segundos\":\"90\"}]");
         es("despiértame en 8 horas", "[{\"tipo\":\"temporizador\",\"segundos\":\"28800\"}]");
         es("programa una alarma para las 6 am y avísame cuando pase una hora", "[{\"tipo\":\"alarma\",\"hora\":\"6\",\"minuto\":\"0\"},{\"tipo\":\"temporizador\",\"segundos\":\"3600\"}]");
-        // Un recordatorio con texto no es un aviso por tiempo: no sale de las reglas del teléfono
-        ok("un recordatorio con texto no se vuelve temporizador", Ordenes.entender("recuérdame en una hora que tengo que sacar la ropa") == null && Ordenes.entender("avísame cuando llegue mamá") == null && Ordenes.entender("cuenta hasta diez") == null);
+        // Un recordatorio con texto no es un aviso por tiempo: desde la 0.5 es un recordatorio (pruebas/RecordatoriosPrueba.java)
+        ok("un recordatorio con texto no se vuelve temporizador", "[{\"tipo\":\"recordatorio\",\"texto\":\"sacar la ropa\",\"en_segundos\":3600}]".equals(Ordenes.entender("recuérdame en una hora que tengo que sacar la ropa")) && Ordenes.entender("avísame cuando llegue mamá") == null && Ordenes.entender("cuenta hasta diez") == null);
         ok("números dichos con palabras", Ordenes.numero("veinticinco") == 25 && Ordenes.numero("treinta y cinco") == 35 && Ordenes.numero("una") == 1 && Ordenes.numero("dieciseis") == 16 && Ordenes.numero("45") == 45 && Ordenes.numero("muchos") == -1);
         ok("duraciones", Ordenes.duracion("media hora") == 1800 && Ordenes.duracion("hora y media") == 5400 && Ordenes.duracion("un minuto y medio") == 90 && Ordenes.duracion("2 horas 30 minutos") == 9000 && Ordenes.duracion("minutos") == -1 && Ordenes.duracion("30 horas") == -1);
         // Sin «de la mañana» ni «de la tarde», la alarma es la próxima vez que el reloj marque esa hora
@@ -267,6 +341,10 @@ public class OrdenesPrueba {
         es("cuánto me queda de pila", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
         es("quiero oír vallenato", "[{\"tipo\":\"musica\",\"texto\":\"vallenato\"}]");
         varias("[{\"tipo\":\"media\",\"tecla\":\"anterior\"}]", "devuelve la canción", "regresa a la canción anterior", "la de antes");
+        // 0.5: «¿dónde estoy?» ya es el sitio donde está la persona, no la pantalla; la pantalla se pregunta de las otras formas
+        varias("[{\"tipo\":\"ubicacion\"}]", "¿dónde estoy?", "nexa, dime dónde estoy", "en qué barrio estoy", "cuál es mi ubicación", "en qué dirección estoy");
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "dónde quedé", "dónde estoy metido", "en qué app estoy");
+        varias("[{\"tipo\":\"navegar\",\"destino\":\"la casa\"}]", "llévame a la casa", "nexa llévame a la casa por favor", "cómo llego a la casa", "quiero ir a la casa");
         // De usted y con el pronombre pegado: «ábrame», «búsqueme», «márquele», «llévame»
         es("ábrame la cámara", "[{\"tipo\":\"abrir_app\",\"app\":\"cámara\"}]");
         es("búsqueme recetas de arepas en yutub", "[{\"tipo\":\"buscar\",\"texto\":\"recetas de arepas\",\"donde\":\"youtube\"}]");

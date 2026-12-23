@@ -105,6 +105,11 @@ http.createServer((req, res) => {
       if (process.env.GUARDAR_FOTO) { try { require('fs').writeFileSync(process.env.GUARDAR_FOTO, bytes); } catch (_) {} }
       if (FOTO === 'grande') { FOTO = 'si'; console.log('   → 413 (pide una más pequeña)'); return json(413, { ok: false, code: 'IMAGEN_GRANDE', error: 'La imagen pesa demasiado.' }); }
       if (FOTO === 'rapido') { FOTO = 'si'; console.log('   → 429'); return json(429, { ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido con las capturas. Espera un momento y vuelve a pedírmelo.' }); }
+      // La cámara de Nexa (0.5) manda la foto con origen «camara» y su pregunta: aquí se contesta como si se hubiera mirado
+      if (d.origen === 'camara') {
+        const t = /billete/.test(d.pregunta || '') ? 'Es un billete de 50 mil pesos' : /Lee tal cual/.test(d.pregunta || '') ? 'No veo texto en la hoja.' : /color/.test(d.pregunta || '') ? 'Es azul oscuro.' : 'Tienes al frente una mesa con una taza azul y un cuaderno cerrado.';
+        return json(200, { ok: true, modo: 'preguntar', texto: t, cuota: {} });
+      }
       const texto = d.modo === 'traducir' ? 'In ' + (d.idioma || 'español') + ': the picture shows the phone settings.'
         : d.modo === 'preguntar' ? 'Mirando la imagen: ' + (d.pregunta || '') + ' No hay mensajes a la vista.'
         : 'Veo los ajustes del teléfono, con íconos de colores.\n\nArriba hay un buscador y debajo una lista de secciones.';
@@ -121,6 +126,8 @@ http.createServer((req, res) => {
       else if (/esa cosa de los ajustes rapidos/.test(f)) r = { pasos: [{ tipo: 'notificaciones' }, { tipo: 'esperar' }] };            // «esperar» no está en la lista: la app descarta el plan
       else if (/saluda de mi parte/.test(f)) r = { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'hola' }] };                   // sí lo pide (saluda no: la app lo descarta)
       else if (/comunicame/.test(f)) r = { pregunta: '¿A quién llamo?' };
+      // Crear una rutina: el servidor la manda con sus pasos dentro (la app tiene que guardarlos, preguntando antes)
+      else if (/para estudiar tranquilo/.test(f)) r = { pasos: [{ tipo: 'rutina', nombre: 'modo estudio', pasos: [{ tipo: 'volumen', nivel: 0 }, { tipo: 'brillo', direccion: 'bajar' }] }] };
       else if (/de verdad que es lurveta/.test(f)) r = { charla: true };
       else r = { improvisar: true };
       console.log('   →', JSON.stringify(r));
@@ -134,7 +141,7 @@ http.createServer((req, res) => {
       console.log('   pantalla:', nodos.slice(0, 14).map(n => (n.t || n.d || n.c) + (n.k ? '*' : '')).join(' | '));
       console.log('   historial:', JSON.stringify((d.historial || []).slice(-2)));
       // Nexa nunca debe verse a sí misma: ni su panel ni su burbuja llegan en la pantalla que manda
-      if (nodos.some(n => /^(Hablar|Escribe lo que necesitas|Nexa está en ello)/.test(n.t || n.d || ''))) console.log('   ¡VE SU PROPIO PANEL!');
+      if (nodos.some(n => /^(Hablar|Escribe lo que necesitas|Nexa está en ello|Nexa · en ello)/.test(n.t || n.d || ''))) console.log('   ¡VE SU PROPIO PANEL!');
       let accion;
       // El caso del sticker, en la app de mensajería de mentira: un cerebro que se equivoca a propósito. Toca la primera
       // «Mamita» que ve y, si cae en el estado, intenta responderlo. La app tiene que impedirlo cuando nadie pidió enviar.
@@ -159,6 +166,10 @@ http.createServer((req, res) => {
         console.log('   →', JSON.stringify(accion));
         return json(200, { ok: true, accion });
       }
+      // Un cerebro que no sabe por dónde se hace y se lo pregunta a la persona: la app no debe pasarle esa pregunta
+      if (/no sabe por donde/.test(d.tarea || '')) { accion = { tipo: 'preguntar', mensaje: '¿Dónde puedo encontrar la opción para cambiar eso? Dime por qué menús se llega.' }; console.log('   →', JSON.stringify(accion)); return json(200, { ok: true, accion }); }
+      // El servidor de la 0.5 ya no pasa esa pregunta: avisa que se quedó sin camino, con «atascado»
+      if (/quedo sin camino/.test(d.tarea || '')) { accion = { tipo: 'preguntar', mensaje: 'No encuentro por dónde se hace en este teléfono. Si quieres, lo intento de otra forma: dímelo con otras palabras.', atascado: true }; console.log('   →', JSON.stringify(accion)); return json(200, { ok: true, accion }); }
       // Un cerebro que no avanza: repite «atrás» para siempre. La app tiene que notarlo y parar.
       if (/dar vueltas/.test(d.tarea || '')) { accion = { tipo: 'atras' }; console.log('   →', JSON.stringify(accion)); return json(200, { ok: true, accion }); }
       // Un cerebro que quiere apagar el celular sin que nadie lo confirme: la app no lo deja

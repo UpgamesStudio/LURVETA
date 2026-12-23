@@ -63,6 +63,25 @@ public class PlanPrueba {
         ok("llamar por teléfono no sale por WhatsApp", r.vale() && !r.pasos.get(0).containsKey("app"));
         r = Plan.validar(plan(p("tipo", "llamar", "contacto", "mamá", "app", "whatsapp")), "llama a mamá por whatsapp");
         ok("llamar por WhatsApp conserva la app", r.vale() && "whatsapp".equals(r.pasos.get(0).get("app")));
+        // 0.5: recordatorios y mensajes, con la forma del contrato del servidor
+        r = Plan.validar(plan(p("tipo", "recordatorio", "texto", "entregar la tarea", "dia", "manana", "hora", "15", "minuto", "0")), "mañana a las 3 pm tengo que entregar una tarea, recuérdamelo");
+        ok("recordatorio con día y hora", r.vale() && "15".equals(r.pasos.get(0).get("hora")) && "manana".equals(r.pasos.get(0).get("dia")));
+        r = Plan.validar(plan(p("tipo", "recordatorio", "texto", "cita con el odontólogo", "dia", "viernes", "hora", "10", "minuto", "0", "duda", "true", "cita", "true")), "recuérdame el viernes la cita con el odontólogo a las 10");
+        ok("recordatorio con duda y cita", r.vale() && "true".equals(r.pasos.get(0).get("duda")) && "true".equals(r.pasos.get(0).get("cita")));
+        ok("recordatorio con «en una hora»", Plan.validar(plan(p("tipo", "recordatorio", "texto", "sacar la ropa", "en_segundos", "3600")), "avísame en una hora que saque la ropa").vale());
+        ok("recordatorio con una fecha", Plan.validar(plan(p("tipo", "recordatorio", "texto", "pagar", "dia", "2027-01-04", "hora", "8", "minuto", "0")), "recuérdame pagar el 4 de enero a las 8").vale());
+        ok("recordatorio sin texto no", !Plan.validar(plan(p("tipo", "recordatorio", "dia", "manana")), "recuérdame mañana").vale());
+        ok("recordatorio con un día raro no", !Plan.validar(plan(p("tipo", "recordatorio", "texto", "x", "dia", "anteayer")), "recuérdame x").vale());
+        ok("recordatorio con una hora imposible no", !Plan.validar(plan(p("tipo", "recordatorio", "texto", "x", "hora", "25")), "recuérdame x a las 25").vale());
+        ok("agenda, con día y sin día", Plan.validar(plan(p("tipo", "agenda", "dia", "manana")), "qué tengo mañana").vale() && Plan.validar(plan(p("tipo", "agenda")), "qué tengo pendiente").vale());
+        ok("quitar un recordatorio", Plan.validar(plan(p("tipo", "recordatorio_quitar", "texto", "la tarea")), "cancela lo de la tarea").vale());
+        ok("leer mensajes", Plan.validar(plan(p("tipo", "mensajes", "app", "WhatsApp Business", "de", "mamá")), "léeme lo que me mandó mamá al business").vale());
+        ok("responder sin pedirlo no", !Plan.validar(plan(p("tipo", "responder", "texto", "ya voy")), "léeme los mensajes").vale());
+        ok("ubicación y ruta", Plan.validar(plan(p("tipo", "ubicacion")), "dónde estoy").vale() && Plan.validar(plan(p("tipo", "navegar", "destino", "la casa", "modo", "caminando")), "llévame a la casa caminando").vale());
+        ok("ruta sin destino no, y con un modo raro tampoco", !Plan.validar(plan(p("tipo", "navegar")), "llévame").vale() && !Plan.validar(plan(p("tipo", "navegar", "destino", "la casa", "modo", "volando")), "llévame a la casa").vale());
+        ok("una rutina por su nombre", Plan.validar(plan(p("tipo", "rutina", "nombre", "buenas noches")), "buenas noches").vale() && !Plan.validar(plan(p("tipo", "rutina")), "haz la rutina").vale());
+        ok("el servidor no puede crear ni borrar rutinas", !Plan.validar(plan(p("tipo", "rutina_crear", "nombre", "x")), "crea una rutina").vale() && !Plan.validar(plan(p("tipo", "rutina_borrar", "nombre", "x")), "borra la rutina x").vale());
+        ok("responder pedido sí", Plan.validar(plan(p("tipo", "responder", "texto", "ya voy")), "respóndele que ya voy").vale());
         for (String t : Plan.ACCIONES) ok("«" + t + "» está en la tabla de campos", !"una acción que no conozco: ".concat(t).equals(Plan.validar(plan(p("tipo", t)), "envía llama publica escribe apaga el celular").motivo));
         System.out.println(bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);

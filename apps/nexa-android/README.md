@@ -152,6 +152,58 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   bloquear y contestar llamadas. Lo que muestra mensajes, contactos o apps espera al desbloqueo.
 - Riesgo que el dueño conoce: quien esté cerca oye el PIN.
 
+### Conversación, emergencia, mensajes, cámara, recordatorios, ubicación y rutinas (0.5)
+
+- **Conversar sin botones.** Tras un «nexa», Nexa sigue oyendo unos segundos entre órdenes y escucha sola cuando
+  pregunta algo. Se cierra con «gracias» o con silencio. Con la conversación abierta, lo que envía algo pide confirmación
+  si no se dijo «nexa». Los botones siguen ahí.
+- **Emergencia.** «Nexa, ayuda» (o tres toques seguidos a un botón de volumen, con 3 segundos para cancelar) llama a los
+  contactos de emergencia en orden y les manda un SMS con la ubicación. Los contactos se eligen en la app. Sin contactos,
+  ofrece abrir el marcador con la línea de emergencias: Nexa nunca marca sola a esa línea. «Falsa alarma» lo detiene y avisa.
+  Hay una prueba que no llama ni envía.
+- **Mensajes.** Lee en voz alta los mensajes de WhatsApp y WhatsApp Business desde sus notificaciones, sin abrir el chat
+  (no marca «visto»). Si el último es un audio, pregunta antes de abrir el chat para reproducirlo. Responde por la misma
+  notificación: dice a quién, por dónde y qué, y espera 3 segundos por si se dice «espera». El texto de los mensajes no
+  va al servidor, no se escribe en el registro del teléfono y nunca se toma como una orden.
+- **Cámara.** «¿De cuánto es este billete?» toma dos fotos y solo dice el valor si las dos lecturas coinciden; nunca dice
+  que un billete es auténtico. «Léeme este papel» lee letras de imprenta. Las dos cosas se hacen dentro del teléfono (lector
+  de texto incluido en la app): la foto no sale de ahí y no gasta mensajes. «¿Qué tengo al frente?» sí manda una foto a
+  Nexa en el servidor (`POST /nexus/pantalla`, con `origen: "camara"`) y gasta un mensaje. Ninguna foto se guarda. La cámara
+  de Nexa se abre también con el teléfono bloqueado.
+- **Recordatorios y citas.** «Mañana a las 3 pm tengo que entregar una tarea, recuérdamelo» se guarda de una vez y Nexa
+  repite el día y la hora que entendió; solo pregunta lo que falte (qué, cuándo, o «¿de la mañana o de la noche?»). Se
+  guardan en el teléfono y los despierta una alarma del sistema, así que suenan con la app cerrada y tras reiniciar. Al
+  sonar, Nexa lo dice y escucha «listo» o «en 10 minutos»; sin respuesta repite a los 5 minutos, hasta tres veces, y deja
+  la notificación. Las citas avisan una hora antes y a la hora, y con el permiso de calendario quedan también ahí.
+  «¿Qué tengo mañana?», «borra lo de la tarea» y «deshacer». El texto de un recordatorio no va al registro del teléfono.
+  La alarma del reloj («pon una alarma a las 6») y el temporizador siguen yendo a la app de reloj.
+- **Ubicación.** «¿Dónde estoy?» dice la dirección del sitio («Estás en la carrera 7 número 12-40, La Candelaria,
+  Bogotá»); la averigua el servicio de direcciones del propio teléfono y no pasa por el servidor de Lurveta. Sin internet
+  dice las coordenadas. «Mi casa es aquí» o «mi trabajo queda en la calle 72…» guardan un lugar en el teléfono; si ya
+  había uno con ese nombre, pregunta antes de cambiarlo. «Llévame a la casa» abre la navegación de Google Maps, que guía
+  en voz alta; la primera vez pregunta si va caminando, en carro o en bus y lo recuerda. «Llévame a la terminal» sirve con
+  cualquier sitio. Ni el sitio ni el destino se escriben en el registro del teléfono. Desde la 0.5, «¿dónde estoy?» es el
+  lugar; la pantalla se pregunta con «¿qué estoy viendo?» o «¿en qué app estoy?».
+- **Rutinas.** Una rutina es un nombre y una lista de pasos de los que Nexa ya sabe hacer; se guardan en el teléfono.
+  Vienen dos: «buenas noches» (brillo al 5 %, música en silencio, linterna apagada y bloquear) y «buenos días» (volumen y
+  brillo al 60 %, lo que hay para hoy y quién escribió). La primera vez que se pide una, Nexa cuenta lo que va a hacer y
+  pregunta. Se crean por voz: «cuando diga modo clase, silencia y baja el brillo»; Nexa repite los pasos y espera el «sí».
+  «¿Qué rutinas tengo?», «¿qué hace buenas noches?», «agrégale a buenas noches una alarma a las 6», «borra la rutina…» y
+  «restaura las rutinas de fábrica». Una rutina no envía mensajes, no llama, no publica, no apaga el celular y no toca ni
+  escribe en otras apps; tampoco llama a otra rutina. Al terminar dice en una frase lo que hizo. «Silencio» aquí es el de
+  la música y los videos: el timbre de las llamadas no se toca.
+- **Su propia voz.** Al abrir el micrófono, Nexa descarta una vez lo que sea igual al final de lo que acaba de decir
+  (su eco); si la persona lo repite, vale. Un «no», «espera» o «cancela» nunca se descartan.
+- **Sobre otras apps: la burbuja, el dial y las tarjetas.** La burbuja es el aro de Órbita y con su forma dice qué
+  pasa (lista, te oye, trabaja, hecho, falló). Tocarla abre el **dial de media luna** del diseño, pegado al borde
+  donde esté la burbuja: «Escribir», «Leer», «Traducir» y, girando, «Describir». Las opciones giran con el dedo, el
+  punto ámbar marca la elegida y tocarla la hace; lo que resulta sale en una tarjeta negra debajo. Debajo del dial
+  sigue el panel de siempre, que ya escucha: se puede hablar, escribir o decir el nombre de una opción. Con TalkBack
+  cada opción es un botón con nombre. Un toque fuera lo cierra. Las preguntas de Nexa (el recordatorio que suena, el
+  mensaje leído, la llamada que entra, la emergencia) salen en tarjetas con botones que valen lo mismo que decirlos.
+- **Recién instalada sirve de oído.** «Leer las respuestas en voz alta» viene encendido, y «Despertar con Nexa» se
+  enciende sola al dar el micrófono (mientras la persona no la haya apagado antes).
+
 ## Qué NO hace todavía
 
 - Los avisos no llegan al instante ni con el teléfono en ahorro de batería estricto: para eso hace falta push de
@@ -161,7 +213,8 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
 - Que «nexa» siga escuchando con la pantalla apagada depende de cada marca (ahorro de batería): solo se comprueba en el teléfono real.
 - Llamadas de WhatsApp que entran: no las anuncia ni las contesta (no pasan por el teléfono de Android).
 - Colgar por voz durante una llamada: mientras hay llamada el micrófono es de la llamada, así que Nexa no oye «cuelga».
-- SMS: no los envía.
+- SMS: solo envía el de emergencia, a los contactos de emergencia.
+- Billetes: lee el valor impreso; no revisa marcas de seguridad. Letra a mano: no la lee dentro del teléfono.
 
 ## Permisos
 
@@ -179,6 +232,12 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
 | `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MICROPHONE` | El servicio de «di nexa» | Al instalar (Android no pregunta) |
 | `WRITE_SETTINGS` | Cambiar el brillo | Permiso especial: la primera vez que se pide el brillo, Nexa abre su pantalla en Ajustes y lo enciende |
 | `SET_ALARM` | Alarmas y temporizadores en la app de reloj | Al instalar (Android no pregunta) |
+| `SEND_SMS` | El SMS de emergencia a los contactos de emergencia | Al preparar la emergencia en la app |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` | La ubicación que va en el SMS de emergencia, «¿dónde estoy?», guardar lugares y abrir rutas | Al preparar la emergencia o al encender «Saber dónde estoy»; «todo el tiempo» se pide aparte y solo lo usa la emergencia |
+| `CAMERA` | Billetes, papeles y «¿qué tengo al frente?» | Al encender «Ver con la cámara», o la primera vez que se pide |
+| `USE_EXACT_ALARM` (y `SCHEDULE_EXACT_ALARM` hasta Android 12), `RECEIVE_BOOT_COMPLETED` | Que un recordatorio suene a su hora exacta y siga programado tras reiniciar | Al instalar (Android no pregunta) |
+| `READ_CALENDAR`, `WRITE_CALENDAR` | Dejar las citas también en el calendario del teléfono | Solo si se enciende «Citas en mi calendario»; sin él los recordatorios funcionan igual |
+| Acceso a notificaciones (servicio `MensajesNexa`) | Leer los mensajes de WhatsApp y WhatsApp Business, y responderlos | Se enciende a mano en Ajustes → Acceso a notificaciones; Nexa solo mira las de WhatsApp |
 | Accesibilidad (servicio `ManosNexa`) | Leer la pantalla y tocar, escribir y deslizar en otras apps | Se enciende a mano en Ajustes → Accesibilidad |
 
 Sin micrófono, sin avisos y sin accesibilidad la app funciona igual como chat.
@@ -275,7 +334,11 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 
 ## Dónde está cada cosa
 
-- `www/` — la interfaz (HTML, CSS y JS sin dependencias). Colores, tipografía y compositor de Nexa en la web.
+- `www/` — la interfaz, sin dependencias. `www/orbita/` es el diseño Órbita (el aro, el dial, las pantallas y sus
+  reglas: cada pantalla recibe datos y acciones y no sabe nada del teléfono). `www/nexa.js` es la unión: pone esas
+  pantallas con datos de verdad, habla con el servidor y con el teléfono, y lleva la conversación (decir, escuchar sola
+  tras una pregunta, «antes de enviar» con su lectura y sus 3 segundos). La letra Outfit va dentro de la app: no se
+  baja nada de fuera.
 - `android/app/src/main/java/com/lurveta/nexa/VozNexa.java` — voz nativa (`window.NexaNativo`); `NexaVozPlugin.java` la engancha antes de que cargue la página.
 - `…/TelefonoNexa.java` — avisos y manos para la interfaz (`window.NexaTelefono`). `AvisosNexa.java` y `AvisosJob.java`: la
   revisión periódica. `ManosNexa.java`: el servicio de accesibilidad. `Ajustes.java` y `Red.java`: sesión y peticiones nativas.
@@ -286,7 +349,21 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 - `…/Capacidades.java` — la lista única de lo que sabe hacer; `…/Plan.java` — valida el plan del servidor; `…/Cuidado.java` — el
   freno a lo que nadie pidió. Pruebas sin Android: `pruebas/CapacidadesPrueba.java`, `PlanPrueba.java`, `CuidadoPrueba.java` y
   `HablaPrueba.java` (frases de habla real en `habla.txt` y `habla-nuevas.txt`).
-- `pruebas/interfaz.cjs` — prueba de la interfaz en un navegador con tamaño de celular (API, voz, avisos y manos simulados).
+- `…/EmergenciaNexa.java` — contactos de emergencia, llamadas y SMS. `…/MensajesNexa.java` — lee las notificaciones de WhatsApp;
+  `…/Mensajes.java` (Java puro) decide cómo se dicen. `…/CamaraNexa.java` — la pantalla que toma la foto; `…/Lector.java` — lee letras
+  dentro del teléfono; `…/Billetes.java` (Java puro) — de cuánto es un billete. Pruebas sin Android: `MensajesPrueba.java` y `BilletesPrueba.java`.
+- `…/Recordatorios.java` (Java puro) — entiende el pedido, calcula el día y la hora y arma lo que se dice; `…/RecordatoriosNexa.java` —
+  los guarda, programa la alarma y los hace sonar; `…/RecordatorioAviso.java` — recibe la alarma, el arranque del teléfono y los
+  botones del aviso. Prueba sin Android: `RecordatoriosPrueba.java`, con el reloj fijo.
+- `…/Lugares.java` (Java puro) — entiende «¿dónde estoy?», «mi casa es aquí» y «llévame a…», lee una dirección en voz alta y arma la
+  ruta; `…/UbicacionNexa.java` — la posición, la dirección, los lugares guardados y abrir el mapa. Prueba sin Android: `LugaresPrueba.java`.
+- `…/Rutinas.java` (Java puro) — qué es una rutina, cómo se pide, cómo se crea por voz y qué cabe en ella; `…/RutinasNexa.java` — las
+  guarda en el teléfono. Prueba sin Android: `RutinasPrueba.java`.
+- `pruebas/emulador/` — la prueba en un Android de prueba (`.github/workflows/nexa-android-emulador.yml`): tramo 04 (las 61 de la 0.4)
+  y tramo 05 (lo nuevo). `Imagenes.java` dibuja las «fotos» de la cámara: letras sobre un fondo liso, no fotos de billetes.
+- `pruebas/interfaz.cjs` — la interfaz en un navegador con tamaño de celular (API, voz y teléfono simulados): recorre la
+  app pantalla por pantalla y, con `CAPTURAS=carpeta`, guarda una captura de cada una a 390 × 844, el marco del diseño
+  aprobado, para compararlas una a una. `pruebas/orbita/` prueba el diseño solo, sin la unión.
 - `pruebas/servidor-prueba.cjs` — servidor simulado (avisos y un cerebro de guion) para probar en el emulador.
 - `.github/workflows/apk-nexa.yml` — corre la prueba y compila el APK (artefacto «Nexa-apk»).
 

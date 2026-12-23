@@ -1,0 +1,4 @@
+html, body { height: 100%; margin: 0; background: #09090B; overflow: hidden; }
+#raiz { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; }
+/* El sitio que ocuparía el teclado del teléfono */
+#raiz.con-teclado { height: calc(100dvh - 296px); }

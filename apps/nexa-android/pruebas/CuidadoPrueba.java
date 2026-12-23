@@ -69,6 +69,23 @@ public class CuidadoPrueba {
         boolean pidioSticker = Cuidado.pideActuar("responde el estado de mamá con un sticker");
         es("con «responde… con un sticker» el freno no aplica", pidioSticker, true);
 
+        // 0.5: con la conversación abierta (sin «nexa»), un envío se vuelve una pregunta que repite a quién, por dónde y qué
+        es("envío sin «nexa»: WhatsApp con texto pregunta", "¿Le envío a mamá por WhatsApp: «ya voy»? Dime sí o no.".equals(Cuidado.preguntaDeEnvio("whatsapp", "mamá", "whatsapp", "ya voy", false)), true);
+        es("envío sin «nexa»: dice Business si es por ahí", String.valueOf(Cuidado.preguntaDeEnvio("whatsapp", "Juan", "whatsapp business", "listo", false)).contains("WhatsApp Business"), true);
+        es("envío sin «nexa»: abrir el chat sin texto no pregunta", Cuidado.preguntaDeEnvio("whatsapp", "mamá", "whatsapp", "", false) == null, true);
+        es("envío sin «nexa»: tocar Enviar pregunta", Cuidado.preguntaDeEnvio("enviar", "", "", "", false) != null, true);
+        es("envío sin «nexa»: escribir y enviar pregunta", Cuidado.preguntaDeEnvio("escribir", "", "", "hola", true) != null, true);
+        es("envío sin «nexa»: escribir sin enviar no pregunta", Cuidado.preguntaDeEnvio("escribir", "", "", "hola", false) == null, true);
+        for (String t : new String[] { "volumen", "brillo", "linterna", "abrir_app", "buscar", "llamar", "info", "musica", "chat", "bloquear" })
+            es("envío sin «nexa»: «" + t + "» no pregunta", Cuidado.preguntaDeEnvio(t, "mamá", "", "algo", false) == null, true);
+
+        // 0.5: Nexa nunca le pide a la persona la ruta de un menú (lo reportó con «¿dónde puedo encontrar la opción de la linterna?»)
+        for (String q : new String[] { "¿Dónde puedo encontrar la opción de la linterna?", "No sé cómo seguir", "Necesito la ruta para llegar a ese ajuste", "¿Me puedes indicar el menú donde se activa?",
+            "¿Cómo llego a los ajustes de pantalla?", "¿En qué parte de Ajustes está el modo oscuro?", "Dime la ruta, por favor", "¿Por dónde entro?", "No logro encontrar el botón. ¿Sabes dónde queda?", "¿Cómo se activa en tu teléfono?" })
+            es("pide la ruta: «" + q + "»", Cuidado.pideRuta(q), true);
+        for (String q : new String[] { "¿A cuál Juan llamo?", "¿Qué le escribo a mamá?", "¿Cuál de los dos videos pongo?", "¿Para qué hora pongo la alarma?", "¿Lo envío?" })
+            es("pregunta de verdad: «" + q + "»", Cuidado.pideRuta(q), false);
+
         System.out.println("Cuidado: " + bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
     }
