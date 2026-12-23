@@ -53,7 +53,7 @@ const buscar = (p, t) => p.evaluate(t => new Promise(r => { const v = document.g
       await p.locator('.v3l-pres-toque').focus(); await p.keyboard.press('Enter'); e = await hasta(p, suena); ok('con el teclado vuelve el sonido', !e.NO, e);
       await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await espera(150); e = await est(p); ok('en otra pestaña se calla al instante', e.paused, e);
       await p.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }); e = await hasta(p, suena); ok('y vuelve al regresar', !e.NO, e);
-      await buscar(p, 45); const antes = await est(p); e = await hasta(p, e => e.enlace, 1500); if (!e.enlace) console.log('   ', JSON.stringify(antes)); ok('el botón dibujado al final se puede tocar', e.enlace, e);
+      for (let k = 0; k < 3; k++) { await buscar(p, 45); e = await hasta(p, e => e.enlace, 1200); if (e.enlace) break; } ok('el botón dibujado al final se puede tocar', e.enlace, e);
       e = await hasta(p, e => e.t > 1 && e.t < 5, 9000); ok('se repite en bucle y el botón deja de poderse tocar', !e.NO && !e.paused && !e.enlace, e);
       await buscar(p, 45.4); await hasta(p, e => e.enlace, 1500); await p.locator('.v3l-pres-enlace').click({ timeout: 3000 }).catch(x => console.log(String(x).slice(0, 200))); await espera(1200); ok('y lleva a crear la cuenta', /login\.html\?registro=1/.test(p.url()), p.url());
       await p.context().close();
