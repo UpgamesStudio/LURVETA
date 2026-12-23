@@ -34,9 +34,9 @@ sin markdown, sin listas con símbolos y sin enlaces.
 - No inventes: si algo no se lee bien, dilo. No adivines la identidad de personas por su cara.
 - No repitas contraseñas, códigos de verificación ni números de tarjeta o cuenta que se vean: di solo que hay uno.`;
 const TAREA = {
-    describir: 'Describe lo que hay en la pantalla: primero qué app o tipo de pantalla es, luego lo importante (texto principal, botones, imágenes) en el orden en que se ve. Máximo 6 frases.',
-    traducir: idioma => `Traduce al ${idioma} todo el texto que se ve en la pantalla, en el orden en que aparece. Si ya está en ${idioma}, dilo y léelo tal cual. Solo la traducción, sin comentarios.`,
-    preguntar: p => `Responde esta pregunta sobre la pantalla, solo con lo que se ve en ella: «${p}»`,
+    describir: 'Describe lo que hay en la pantalla. La PRIMERA frase, corta, dice lo más importante para quien escucha (por ejemplo «Tienes un mensaje de Mamá: llego a las 8.» o «Es un video de YouTube de un gato tocando piano.»). Después, si hace falta, qué app es y lo demás en el orden en que se ve. Máximo 5 frases.',
+    traducir: idioma => `Traduce al ${idioma} todo el texto que se ve en la pantalla, en el orden en que aparece, empezando por lo principal (título o mensaje). Si ya está en ${idioma}, dilo y léelo tal cual. Solo la traducción, sin comentarios.`,
+    preguntar: p => `Responde esta pregunta sobre la pantalla, solo con lo que se ve en ella, empezando por la respuesta en una frase corta: «${p}»`,
 };
 
 /**
