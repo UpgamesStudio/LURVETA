@@ -2494,8 +2494,12 @@ public class ManosNexa extends AccessibilityService {
                 return null;
             }
             Intent casa = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-            ResolveInfo r = getPackageManager().resolveActivity(casa, 0);
-            if (r != null && antes.equals(r.activityInfo.packageName)) { performGlobalAction(GLOBAL_ACTION_HOME); Registro.i(TAG, "mensajes: vuelvo al inicio"); return null; }
+            // ¿Estaba en el inicio? Ajustes también se anuncia como «inicio» (su pantalla de respaldo mientras arranca el
+            // teléfono), así que no cuenta: si estaba en Ajustes, se vuelve a Ajustes
+            boolean esInicio = false;
+            if (!"com.android.settings".equals(antes))
+                for (ResolveInfo r : getPackageManager().queryIntentActivities(casa, 0)) if (antes.equals(r.activityInfo.packageName)) esInicio = true;
+            if (esInicio) { performGlobalAction(GLOBAL_ACTION_HOME); Registro.i(TAG, "mensajes: vuelvo al inicio"); return null; }
             Intent i = getPackageManager().getLaunchIntentForPackage(antes);
             if (i == null) { Registro.i(TAG, "mensajes: no vuelvo a " + antes + " (no tiene cómo abrirse)"); return null; }
             String nombre = antes;
