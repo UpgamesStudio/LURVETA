@@ -125,3 +125,7 @@ html.lv3app #custom-confirm .cc-btn.confirm.danger { background: rgba(240,154,13
 @keyframes v3isube { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
 @keyframes v3iluz { 0%, 34%, 100% { opacity: .58; } 10%, 24% { opacity: 1; } }
 @keyframes v3iflecha { 0%, 34%, 100% { opacity: .4; transform: none; } 10%, 24% { opacity: 1; transform: translate(3px, -3px); } }
+/* Nexa en modo chat: la respuesta nueva entra con un fundido corto aunque la pantalla se repinte sin animaciones */
+@keyframes nxentra { from { opacity: 0; transform: translateY(10px); } }
+#v3app .v3-scr .nx-entra { animation: nxentra .55s cubic-bezier(.16,.84,.24,1) both; }
+@media (prefers-reduced-motion: reduce) { #v3app .v3-scr .nx-entra { animation: none; } }
