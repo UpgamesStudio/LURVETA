@@ -36,7 +36,7 @@ function servirRepo() {
   const web = await servirRepo();
   const PORT = await require('../puerto').puertoLibre(), A = `http://127.0.0.1:${PORT}`;
   const srv = spawn('node', ['index.js'], { cwd: REPO, env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: 's'.repeat(40), PORT: String(PORT), NODE_ENV: 'development', ADMIN_PIN: PIN, CORS_ORIGINS: web.url,
-    GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', https_proxy: '', http_proxy: '' } });
+    NEXA_AGENTE_ACCIONES: '1', GROQ_API_KEY: '', RESEND_API_KEY: '', HTTPS_PROXY: '', HTTP_PROXY: '', https_proxy: '', http_proxy: '' } });
   let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
   for (let i = 0; i < 80; i++) { try { await fetch(A + '/salud'); break; } catch (_) { await espera(500); } }
   const cli = await MongoClient.connect(m.getUri()); const db = cli.db('upgames');
@@ -88,7 +88,7 @@ function servirRepo() {
     C.prueba('el menú tiene «Nexa · Agente» en Plataforma', await p.evaluate(() => !!document.querySelector('#nav .nav-i[data-v="nxagente"]')));
     await p.evaluate(() => go('nxagente')); await espera(1500);
     const v = await p.evaluate(() => ({ on: document.getElementById('v-nxagente').classList.contains('on'), txt: document.getElementById('v-nxagente').innerText, tarjetas: document.querySelectorAll('#v-nxagente .nxa-d').length, sobra: document.documentElement.scrollWidth - innerWidth }));
-    C.prueba('abre con el estado «Encendida en modo observador»', v.on && /Encendida en modo observador/.test(v.txt), v.txt.slice(0, 200));
+    C.prueba('abre con el estado «Encendida en modo observador» (el modo por defecto)', v.on && /Encendida en modo observador/.test(v.txt), v.txt.slice(0, 200));
     C.prueba('«Para revisar» muestra solo lo que Nexa dejó para el equipo (2)', v.tarjetas === 2, v.tarjetas);
     C.prueba('dice lo que haría y que no lo hizo', /Haría: Ocultarla del catálogo/.test(v.txt) && /no lo hizo: modo observador/.test(v.txt));
     C.prueba('sin desborde horizontal en celular', v.sobra <= 2, v.sobra);
@@ -107,14 +107,14 @@ function servirRepo() {
 
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.click('#v-nxagente [data-t="reglamento"]'); await espera(500);
-    const rg = await p.evaluate(() => ({ reglas: document.querySelectorAll('#v-nxagente .nxa-r').length, crit: document.getElementById('nxaCrit')?.value || '', sobra: document.documentElement.scrollWidth - innerWidth }));
+    const rg = await p.evaluate(() => ({ reglas: document.querySelectorAll('#v-nxagente #nxaReglas .nxa-r').length, crit: document.getElementById('nxaCrit')?.value || '', sobra: document.documentElement.scrollWidth - innerWidth }));
     C.prueba('el reglamento muestra las 7 reglas base y el criterio', rg.reglas === 7 && /Lurveta solo aloja/.test(rg.crit), JSON.stringify(rg));
     C.prueba('el reglamento no desborda en celular', rg.sobra <= 2, rg.sobra);
     await p.evaluate(() => document.querySelector('#v-nxagente .nxa-tabs')?.scrollIntoView({ block: 'start' }));
     await foto(p, '03-reglamento');
 
     // Editar: bajar la regla de 5 reportes a 3 y guardar
-    await p.evaluate(() => { const r = [...document.querySelectorAll('#v-nxagente .nxa-r')].find(x => /Cinco o más/.test(x.querySelector('.r-nombre').value)); r.querySelector('.r-nombre').value = 'Tres o más reportes'; r.querySelector('.c-valor').value = '3'; });
+    await p.evaluate(() => { const r = [...document.querySelectorAll('#v-nxagente #nxaReglas .nxa-r')].find(x => /Cinco o más/.test(x.querySelector('.r-nombre').value)); r.querySelector('.r-nombre').value = 'Tres o más reportes'; r.querySelector('.c-valor').value = '3'; });
     await p.click('#nxaGuardar'); await espera(1200);
     const rgDb = await db.collection('nexa_reglamento').findOne({ _id: 'actual' });
     const r3 = rgDb?.reglas.find(x => x.id === 'reportes-5');
@@ -133,6 +133,36 @@ function servirRepo() {
     C.prueba('apagada, un reporte nuevo ya no se registra', !(await D.findOne({ 'objetivo.id': String(J2) })));
     await p.click('#nxaOn'); await espera(800);
     C.prueba('se vuelve a encender', /Encendida/.test(await p.evaluate(() => document.getElementById('v-nxagente').innerText)));
+
+    C.seccion('Etapa 2 · actuar con deshacer (servidor con NEXA_AGENTE_ACCIONES=1)');
+    // Modo «actuar» con «ocultar» permitido, desde el panel
+    await p.click('#v-nxagente [data-t="reglamento"]'); await espera(500);
+    p.once('dialog', dl => dl.accept());
+    await p.evaluate(() => { document.querySelector('input[name="nxaModo"][value="actuar"]').checked = true; document.querySelector('#nxaTab .m-acc[value="ocultar"]').checked = true; });
+    await p.evaluate(() => document.querySelector('#v-nxagente .nxa-modo')?.scrollIntoView({ block: 'start' }));
+    await foto(p, '05-modo-actuar');
+    await p.click('#nxaGuardar'); await espera(1200);
+    const rg2 = await db.collection('nexa_reglamento').findOne({ _id: 'actual' });
+    C.prueba('el dueño activa «actuar» solo con «ocultar»', rg2.modo === 'actuar' && JSON.stringify(rg2.acciones) === '["ocultar"]', JSON.stringify({ m: rg2.modo, a: rg2.acciones }));
+    const J3 = (await db.collection('juegos').insertOne({ ...base, usuario: 'ana', title: 'Instalador sospechoso', reportes: 1, reportesDesglose: { malware: 1 } })).insertedId;
+    const tok2 = (await (await fetch(A + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario: 'nuevo', password: 'clave-de-prueba' }) })).json()).token;
+    await fetch(A + `/items/report/${J3}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok2 }, body: JSON.stringify({ motivo: 'malware' }) });
+    let d3 = null; for (let i = 0; i < 40 && !d3; i++) { await espera(250); d3 = await D.findOne({ 'objetivo.id': String(J3) }); }
+    const j3 = await db.collection('juegos').findOne({ _id: J3 });
+    C.prueba('con dos reportes de malware Nexa la oculta sola', d3?.ejecutada === true && j3.status === 'pendiente' && j3.linkStatus === 'revision', JSON.stringify({ d: d3?.ejecucion, s: j3.status, l: j3.linkStatus }));
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.click('#v-nxagente [data-t="registro"]'); await espera(400);
+    await p.click('#v-nxagente [data-f="ejecutadas"]'); await espera(800);
+    const tx = await p.evaluate(() => document.getElementById('v-nxagente').innerText);
+    C.prueba('el panel dice que actúa y muestra «Hecho por Nexa» con Deshacer', /Encendida y actuando/.test(tx) && /Hecho por Nexa/.test(tx), tx.slice(0, 160));
+    await p.evaluate(() => document.querySelector('#v-nxagente [data-undo]')?.scrollIntoView({ block: 'center' }));
+    await foto(p, '06-hecho-por-nexa');
+    p.once('dialog', dl => dl.accept());
+    await p.click('#v-nxagente [data-undo]'); await espera(1200);
+    const j3b = await db.collection('juegos').findOne({ _id: J3 });
+    C.prueba('«Deshacer» la devuelve a como estaba', j3b.status === 'aprobado' && j3b.linkStatus === 'online', JSON.stringify({ s: j3b.status, l: j3b.linkStatus }));
+    C.prueba('queda anotado quién la deshizo', !!(await D.findOne({ _id: d3._id })).deshecha?.por);
+    await foto(p, '07-deshecha');
     await ctx.close();
 
     C.seccion('Salud general');

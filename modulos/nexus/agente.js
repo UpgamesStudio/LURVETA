@@ -8,8 +8,14 @@
  *    3. Si las reglas no bastan, razona con Groq usando herramientas de SOLO LECTURA.
  *    4. Guarda su decisión con las razones en el registro (nexa_decisiones).
  *
- *  En esta etapa Nexa NO ejecuta nada sobre la plataforma: no aprueba, no oculta, no borra,
- *  no notifica a usuarios. Solo decide y lo deja escrito para que el equipo lo revise.
+ *  ETAPA 1 (modo «observador», el de siempre): solo decide y lo deja escrito.
+ *  ETAPA 2 (modo «actuar»): además EJECUTA las acciones que el dueño permitió, solo si se cumplen TODAS:
+ *    - el servidor lo permite (NEXA_AGENTE_ACCIONES=1; sin esa variable nunca actúa),
+ *    - el dueño eligió el modo «actuar» en el panel,
+ *    - la decisión está en su lista de acciones permitidas (solo «revisar» y «ocultar» existen),
+ *    - la confianza llega al umbral y no se pasó el tope diario.
+ *  Cada acción guarda cómo estaba la publicación y se puede DESHACER desde el panel.
+ *  Nunca borra, nunca rechaza (eso avisa al autor) y nunca toca dinero ni cuentas.
  *  Se apaga desde el panel (reglamento.activo) o con NEXA_AGENTE=0 en el servidor.
  * ══════════════════════════════════════════════════════════════════
  */
@@ -23,12 +29,18 @@ const GRAVEDAD = { sin_accion: 0, aprobar: 1, revisar: 2, ocultar: 3, rechazar: 
 const EVENTOS = ['publicacion_nueva', 'reporte'];
 const OPERADORES = ['<', '<=', '>', '>=', '=', '!=', 'contiene', 'no_contiene'];
 const DIAS_REGISTRO = 180;
+const MODOS = ['observador', 'actuar'];
+const EJECUTABLES = ['revisar', 'ocultar'];   // lo único que Nexa puede hacer sola (y se deshace); rechazar/borrar quedan para personas
+const UMBRAL_BASE = 0.85, TOPE_BASE = 20;
 
 // ── Modelos ──────────────────────────────────────────────────────
 const Reglamento = mongoose.models.NexaReglamento || mongoose.model('NexaReglamento', new mongoose.Schema({
     _id: { type: String, default: 'actual' },
     activo: { type: Boolean, default: true },
-    modo: { type: String, enum: ['observador'], default: 'observador' },   // etapa 1: no hay otro modo
+    modo: { type: String, enum: MODOS, default: 'observador' },
+    acciones: { type: [String], default: [] },          // de EJECUTABLES: lo que el dueño deja hacer a Nexa sola
+    umbral: { type: Number, default: UMBRAL_BASE },     // confianza mínima para actuar
+    topeDiario: { type: Number, default: TOPE_BASE },   // acciones como máximo por día
     criterio: { type: String, default: '', maxlength: 2000 },              // instrucciones libres del dueño para los casos que las reglas no cubren
     reglas: [{ _id: false, id: String, evento: String, nombre: String, si: [{ _id: false, campo: String, op: String, valor: mongoose.Schema.Types.Mixed }], decision: String, final: Boolean, activa: { type: Boolean, default: true } }],
     actualizado: { type: Date, default: Date.now }, por: String,
@@ -42,7 +54,9 @@ const Decision = mongoose.models.NexaDecision || mongoose.model('NexaDecision', 
     confianza: Number, razones: [String], reglas: [String],
     fuente: { type: String, enum: ['reglas', 'modelo', 'reglas+modelo', 'sin_modelo'] },
     modelo: String, tokens: { entrada: Number, salida: Number }, ms: Number,
-    ejecutada: { type: Boolean, default: false }, // siempre false en la etapa 1
+    ejecutada: { type: Boolean, default: false },
+    ejecucion: { fecha: Date, cambio: mongoose.Schema.Types.Mixed, antes: mongoose.Schema.Types.Mixed, motivoNo: String },
+    deshecha: { por: String, fecha: Date },
     revision: { por: String, acuerdo: Boolean, nota: String, fecha: Date },
     fecha: { type: Date, default: Date.now, index: true },
 }, { collection: 'nexa_decisiones', versionKey: false }));
@@ -69,6 +83,9 @@ async function reglamento() {
     return r;
 }
 const encendido = r => process.env.NEXA_AGENTE !== '0' && r?.activo !== false;
+const accionesEnServidor = () => process.env.NEXA_AGENTE_ACCIONES === '1';
+/** ¿Nexa puede actuar ahora? (servidor, panel y modo) */
+const actua = r => encendido(r) && accionesEnServidor() && r?.modo === 'actuar' && (r.acciones || []).length > 0;
 
 /** Valida y limpia un reglamento que llega del panel. → { ok, reglamento } | { ok:false, errores } */
 function validarReglamento(b = {}) {
@@ -85,7 +102,11 @@ function validarReglamento(b = {}) {
     });
     if (new Set(reglas.map(r => r.id)).size !== reglas.length) errores.push('Hay dos reglas con el mismo nombre interno');
     if (errores.length) return { ok: false, errores };
-    return { ok: true, reglamento: { activo: b.activo !== false, modo: 'observador', criterio: String(b.criterio || '').slice(0, 2000), reglas } };
+    const modo = MODOS.includes(b.modo) ? b.modo : 'observador';
+    const acciones = [...new Set((Array.isArray(b.acciones) ? b.acciones : []).filter(a => EJECUTABLES.includes(a)))];
+    const umbral = Math.min(1, Math.max(0.5, Number(b.umbral) || UMBRAL_BASE));
+    const topeDiario = Math.min(200, Math.max(1, Math.round(Number(b.topeDiario) || TOPE_BASE)));
+    return { ok: true, reglamento: { activo: b.activo !== false, modo, acciones, umbral, topeDiario, criterio: String(b.criterio || '').slice(0, 2000), reglas } };
 }
 
 async function guardarReglamento(b, por) {
@@ -246,12 +267,53 @@ async function procesar(evento, d, { logger } = {}) {
             dec = { decision, confianza: ia.confianza, razones: [...previa.aplicadas.map(x => `Regla del dueño: ${x.nombre}.`), ...ia.razones].slice(0, 5), accion: decision === ia.decision ? ia.accion || ACCION[decision] : ACCION[decision], fuente: previa.aplicadas.length ? 'reglas+modelo' : 'modelo', modelo: ia.modelo, tokens: ia.uso };
         } else dec = { decision: previa.decision || 'revisar', confianza: previa.decision ? 0.7 : 0.3, razones: previa.aplicadas.length ? previa.aplicadas.map(x => `Regla del dueño: ${x.nombre}.`) : ['Nexa no pudo razonar ahora; queda para que lo mire una persona.'], accion: ACCION[previa.decision || 'revisar'], fuente: 'sin_modelo', tokens: ia.uso };
     }
+    const ejecucion = await ejecutar(r, dec, datos);
     const doc = await Decision.create({
         evento, objetivo: { tipo: 'publicacion', id: datos.publicacion.id, titulo: datos.publicacion.titulo, usuario: datos.publicacion.usuario },
-        ...dec, reglas: previa.aplicadas.map(x => x.id), ejecutada: false, ms: Date.now() - t0,
+        ...dec, reglas: previa.aplicadas.map(x => x.id), ejecutada: !!ejecucion.cambio, ejecucion, ms: Date.now() - t0,
     });
-    logger?.info?.(`[nexa agente] ${evento} · ${datos.publicacion.titulo} → ${dec.decision} (${dec.fuente}, observador)`);
+    logger?.info?.(`[nexa agente] ${evento} · ${datos.publicacion.titulo} → ${dec.decision} (${dec.fuente}, ${ejecucion.cambio ? 'ejecutada' : ejecucion.motivoNo})`);
     return doc.toObject();
+}
+
+// ── Etapa 2: actuar (solo lo permitido) y deshacer ───────────────
+const CAMBIOS = {
+    revisar: { linkStatus: 'revision' },                        // a la cola de revisión; sigue visible
+    ocultar: { status: 'pendiente', linkStatus: 'revision' },   // fuera del catálogo hasta que una persona la revise
+};
+async function ejecutar(r, dec, datos) {
+    const fecha = new Date();
+    if (!EJECUTABLES.includes(dec.decision)) return { motivoNo: 'no es una acción que Nexa pueda hacer sola', fecha };
+    if (!encendido(r) || r.modo !== 'actuar') return { motivoNo: 'modo observador', fecha };
+    if (!accionesEnServidor()) return { motivoNo: 'acciones apagadas en el servidor', fecha };
+    if (!(r.acciones || []).includes(dec.decision)) return { motivoNo: 'acción no permitida en el reglamento', fecha };
+    if ((dec.confianza ?? 0) < (r.umbral ?? UMBRAL_BASE)) return { motivoNo: 'confianza bajo el umbral', fecha };
+    if (dec.fuente === 'sin_modelo' && !(dec.razones || []).some(x => /Regla del dueño/.test(x))) return { motivoNo: 'sin razones suficientes', fecha };
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    if (await Decision.countDocuments({ ejecutada: true, fecha: { $gte: hoy } }) >= (r.topeDiario ?? TOPE_BASE)) return { motivoNo: 'tope diario alcanzado', fecha };
+    const cambio = CAMBIOS[dec.decision];
+    const j = await M('Juego').findById(datos.publicacion.id).select('status linkStatus').lean();
+    if (!j) return { motivoNo: 'la publicación ya no existe', fecha };
+    if (Object.entries(cambio).every(([k, v]) => j[k] === v)) return { motivoNo: 'ya estaba así', fecha };
+    if (j.status === 'rechazado') return { motivoNo: 'ya está rechazada', fecha };
+    const antes = { status: j.status, linkStatus: j.linkStatus };
+    // Solo si nadie la cambió entre la lectura y la escritura
+    const res = await M('Juego').updateOne({ _id: j._id, status: j.status, linkStatus: j.linkStatus }, { $set: cambio });
+    if (!(res?.modifiedCount ?? res?.nModified ?? 1)) return { motivoNo: 'cambió mientras Nexa decidía', fecha };
+    return { cambio, antes, fecha };
+}
+
+/** Deshace la acción de una decisión: devuelve la publicación a como estaba, si nadie la tocó después. */
+async function deshacer(id, por) {
+    const d = await Decision.findById(id).lean();
+    if (!d) return { ok: false, status: 404, error: 'No existe' };
+    if (!d.ejecutada || !d.ejecucion?.antes) return { ok: false, status: 400, error: 'Nexa no ejecutó nada en esta decisión' };
+    if (d.deshecha?.fecha) return { ok: false, status: 409, error: 'Ya se deshizo' };
+    const filtro = { _id: d.objetivo.id, ...d.ejecucion.cambio };
+    const res = await M('Juego').updateOne(filtro, { $set: d.ejecucion.antes });
+    if (!(res?.matchedCount ?? res?.n ?? 0)) return { ok: false, status: 409, error: 'La publicación cambió después de la acción de Nexa; revísala a mano' };
+    await Decision.updateOne({ _id: d._id }, { $set: { deshecha: { por, fecha: new Date() }, revision: { por, acuerdo: false, nota: 'Deshecha', fecha: new Date() } } });
+    return { ok: true };
 }
 
 /** Para las rutas: se dispara y se olvida; un fallo de Nexa nunca afecta al usuario que publica o reporta. */
@@ -268,7 +330,8 @@ async function resumen(dias = 7) {
         Decision.countDocuments({ fecha: { $gte: desde }, decision: { $in: ['revisar', 'ocultar', 'rechazar'] }, 'revision.fecha': null }),
     ]);
     const acuerdo = revisadas.find(x => x._id === true)?.n || 0, desacuerdo = revisadas.find(x => x._id === false)?.n || 0;
-    return { dias, total: porDecision.reduce((a, x) => a + x.n, 0), porDecision: Object.fromEntries(porDecision.map(x => [x._id, x.n])), pendientes, acuerdo, desacuerdo, acierto: acuerdo + desacuerdo ? Math.round(acuerdo / (acuerdo + desacuerdo) * 100) : null };
+    const [ejecutadas, deshechas] = await Promise.all([Decision.countDocuments({ fecha: { $gte: desde }, ejecutada: true }), Decision.countDocuments({ fecha: { $gte: desde }, 'deshecha.fecha': { $ne: null } })]);
+    return { dias, total: porDecision.reduce((a, x) => a + x.n, 0), porDecision: Object.fromEntries(porDecision.map(x => [x._id, x.n])), pendientes, acuerdo, desacuerdo, acierto: acuerdo + desacuerdo ? Math.round(acuerdo / (acuerdo + desacuerdo) * 100) : null, ejecutadas, deshechas };
 }
 
-module.exports = { evento, procesar, reglamento, guardarReglamento, validarReglamento, aplicarReglas, cumple, resumen, Decision, Reglamento, REGLAS_BASE, CAMPOS, DECISIONES, OPERADORES, EVENTOS, encendido, _reset: () => { cache = null; } };
+module.exports = { evento, procesar, reglamento, guardarReglamento, validarReglamento, aplicarReglas, cumple, resumen, deshacer, Decision, Reglamento, REGLAS_BASE, CAMPOS, DECISIONES, OPERADORES, EVENTOS, MODOS, EJECUTABLES, encendido, actua, accionesEnServidor, _reset: () => { cache = null; } };
