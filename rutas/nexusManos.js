@@ -11,6 +11,13 @@
  *       POST /nexus/agente/decisiones/:id/deshacer
  *  4. POST /nexus/plan { frase, contexto?, acciones, version? } → { pasos | pregunta | charla | improvisar } (frase entera → acciones directas)
  *  5. POST /nexus/redactar { dicho, trato?: tu|usted, tipo?: recado|pregunta } → { ok, texto } | { ok:false, code:'NO_REDACTADO' }
+ *  6. «Contesto por ti» (punto 41, solo el dueño): Nexa contesta por él mientras está ocupado.
+ *       POST /nexus/ausencia { encendida, hasta, canales: { business, lurveta }, familia: [usuarios], nombre? } → estado
+ *       GET  /nexus/ausencia                    → { ok, encendida, desde, hasta, canales, familia }
+ *       GET  /nexus/ausencia/resumen            → { ok, personas: [{ canal: 'lurveta', quien, quiso, lediji, urgente }] } (se borra al entregarse)
+ *       POST /nexus/atender { canal: 'business', voz, nombre, conversacion, deNexa } → { respuesta, urgente, motivo, resumen, fin }
+ *     El chat de Lurveta lo vigila el servidor (modulos/nexus/ausencia.js); WhatsApp Business, el teléfono. Nada de lo
+ *     que dicen se guarda ni va a los registros.
  *  3. Publicar desde el teléfono con una orden («publica musica.apk, ponle Musicor y saca la info de la última PR de X»):
  *       POST /nexus/github                 { repo, numero? }  → descripción del repo, la PR y el README (solo lectura)
  *       POST /nexus/publicar/preparar      { orden, archivo: { nombre, bytes, tipo } } → BORRADOR de la publicación
@@ -122,6 +129,8 @@ Responde SOLO JSON: {"accion":{"tipo":"…", …, "nota":"…"}}`;
 const GH = require('../modulos/nexus/github');
 const Plan = require('../modulos/nexus/plan');
 const Redactar = require('../modulos/nexus/redactar');
+const Atender = require('../modulos/nexus/atender');
+const Ausencia = require('../modulos/nexus/ausencia');
 const cortaML = (t, n) => { t = String(t ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const CATEGORIAS_ARCHIVO = ['Juego', 'Mod', 'Apps', 'Software', 'Ajustes', 'Optimizacion'];
 const ENTENDER = `Extrae de la ORDEN del dueño de Lurveta los datos para publicar un archivo. Responde SOLO JSON:
@@ -225,6 +234,39 @@ function registrar(app, { verificarToken, Usuario, logger }) {
             logger.error(`[nexa redactar] ${e.message}`);
             res.json({ ok: false, code: 'NO_REDACTADO' });
         }
+    });
+
+    // ── 6. «Contesto por ti» ──
+    app.post('/nexus/ausencia', verificarToken, soloDueno, async (req, res) => {
+        try {
+            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            const r = await Ausencia.poner(req.usuario, req.body || {});
+            if (r.ok === false) return res.status(r.status || 400).json(r);
+            logger.info(`[nexa ausencia] @${req.usuario} ${r.encendida ? `encendida (${Object.keys(r.canales).filter(c => r.canales[c]).join(', ')})` : 'apagada'}`);
+            res.json(r);
+        } catch (e) { logger.error(`[nexa ausencia] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude cambiarlo ahora. Inténtalo otra vez.' }); }
+    });
+    app.get('/nexus/ausencia', verificarToken, soloDueno, async (req, res) => {
+        try { res.json(await Ausencia.estado(req.usuario)); }
+        catch (e) { logger.error(`[nexa ausencia] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude leerlo ahora.' }); }
+    });
+    app.get('/nexus/ausencia/resumen', verificarToken, soloDueno, (req, res) => res.json({ ok: true, personas: Ausencia.entregarResumen(req.usuario) }));
+    app.post('/nexus/atender', verificarToken, soloDueno, async (req, res) => {
+        try {
+            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            const b = req.body || {};
+            if (b.canal !== 'business') return res.status(400).json({ ok: false, code: 'CANAL', error: 'Por ahora solo contesto WhatsApp Business desde el teléfono.' });
+            const a = await Ausencia.encendida(req.usuario, 'business');
+            if (!a) return res.status(409).json({ ok: false, code: 'APAGADA', error: '«Contesto por ti» está apagado para Business.' });
+            const v = Atender.validar({ ...b, dueno: b.dueno || a.nombre });
+            if (!v) return res.status(400).json({ ok: false, error: 'Falta la conversación, y lo último tiene que ser de la otra persona.' });
+            const t0 = Date.now();
+            const r = await Atender.atender(v);
+            if (r.respuesta && !(await Limites.permitir(`nexa-ausencia:${req.usuario}`, [[Limites.HORA, Ausencia.POR_HORA]])))
+                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA' });
+            logger.info(`[nexa atender] business ${r.respuesta ? 'contestó' : 'sin respuesta'} en ${Date.now() - t0} ms`);   // nunca lo que dicen
+            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin });
+        } catch (e) { logger.error(`[nexa atender] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude contestar ahora.' }); }
     });
 
     app.post('/nexus/manos', verificarToken, async (req, res) => {

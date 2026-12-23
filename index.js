@@ -830,7 +830,8 @@ const MensajeSchema = new mongoose.Schema({
     borrado:     { type: Boolean, default: false },                 // eliminado para todos
     ocultoPara:  { type: [String], default: [] },                   // eliminado/vaciado solo para esos usuarios
     replyTo:     { id: String, de: String, texto: String, imagen: Boolean },
-    reacciones:  { type: [{ u: String, e: String, _id: false }], default: [] }
+    reacciones:  { type: [{ u: String, e: String, _id: false }], default: [] },
+    deNexa:      { type: Boolean }                                  // lo escribió Nexa por el dueño mientras estaba ocupado (punto 41)
 }, { collection: 'mensajes', timestamps: false });
 MensajeSchema.index({ de: 1, para: 1, fecha: 1 });
 MensajeSchema.index({ para: 1, leido: 1 });
