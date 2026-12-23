@@ -25,6 +25,27 @@ final class Redaccion {
 
     static final int TOPE_VECES = 5;
 
+    /**
+     * ¿Se puede usar lo que devolvió el servidor al pulir un recado? Solo si no trae nada que la persona no dijo:
+     * una sola línea, sin enlaces, sin cifras nuevas, de un largo parecido, y con su «?» si era una pregunta.
+     * El servidor ya lo revisa; el teléfono no se fía y lo vuelve a mirar antes de leerlo en voz alta.
+     */
+    static boolean pulidoVale(String dicho, String pulido, boolean pregunta) {
+        if (dicho == null || pulido == null) return false;
+        String p = pulido.trim();
+        if (p.isEmpty() || p.length() > Math.max(60, dicho.length() * 2 + 20) || p.length() > 400) return false;
+        if (p.matches("(?s).*[\\n\\r\\u0000-\\u001f].*")) return false;
+        String l = p.toLowerCase(java.util.Locale.ROOT);
+        if (l.contains("://") || l.contains("www.") || l.contains("@") || l.matches(".*[a-z0-9]\\.(?:com|co|net|org|app|ly|io|me|info|xyz|site|link)(?:[^a-z].*)?$")) return false;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(p);
+        String d = " " + dicho.replaceAll("\\D+", " ") + " ";
+        while (m.find()) if (!d.contains(" " + m.group() + " ")) return false;
+        if (pregunta && !p.contains("?")) return false;
+        // Nada de caritas ni símbolos que no se dictaron
+        for (int i = 0; i < p.length(); ) { int c = p.codePointAt(i); i += Character.charCount(c); if (c > 0x2000 && dicho.indexOf(new String(Character.toChars(c))) < 0) return false; }
+        return true;
+    }
+
     private static final String INTERROGATIVO = "por que|para que|a que|de que|en que|con que|con quien|a quien|de quien|de donde|a donde|por donde|para donde|desde cuando|hasta cuando|que|como|cuando|donde|adonde|quien|quienes|cual|cuales|cuanto|cuanta|cuantos|cuantas";
     private static final Pattern PREGUNTA = Pattern.compile("^(?:que )?(" + INTERROGATIVO + ")\\b(.*)$");
     private static final Pattern SI = Pattern.compile("^(?:que )?si (.+)$");

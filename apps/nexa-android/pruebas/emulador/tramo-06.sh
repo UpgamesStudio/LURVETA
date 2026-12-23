@@ -226,6 +226,36 @@ gancho "--es falso_chat Nati --es audio 1 --es mudo 1" 4
 decir 'nexa reproduce el audio en el chat' 14
 marca 'AUDIO QUE NO ARRANCA' 'paso:|fin ok|audio:|panel: dice|panel: muestra|prueba: WAFALSO' 30
 gancho "--es oido 'gracias'" 3
+$ADB shell input keyevent 3; sleep 2
+
+# 11. Lo nuevo del servidor (contrato de la 0.6). Una pregunta que las reglas del teléfono dejan dudosa («si ya almorzo»,
+#     sin tilde: «¿Ya almorzo?») se le pide pulir al servidor; lo pulido se dice antes de enviarlo.
+decir 'nexa preguntale a nati si ya almorzo' 1
+espera_n 'mensajes: enviado y comprobado' 1 40
+sleep 4
+marca 'PULIDO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+gancho "--es oido 'gracias'" 3
+# 12. Si lo que devuelve el servidor trae algo que la persona no dijo (un enlace, una cifra), no se usa: sale el del teléfono
+decir 'nexa preguntale a nati si ya salio' 1
+espera_n 'mensajes: enviado y comprobado' 1 40
+sleep 4
+marca 'PULIDO CON TRAMPA' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+gancho "--es oido 'gracias'" 3
+# 13. Y con un servidor que todavía no tiene esa pieza (responde 404), la app sigue como hasta hoy
+decir 'nexa preguntale a nati si ya llego' 1
+espera_n 'mensajes: enviado y comprobado' 1 40
+sleep 4
+marca 'SERVIDOR SIN PULIDO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+gancho "--es oido 'gracias'" 3
+# 14. Dicho de una forma que las reglas del teléfono no cubren: el plan del servidor trae la pregunta con su «modo»
+#     (solo porque la app manda su versión) y a Mamita le llega bien escrita.
+decir 'nexa sera que le preguntas a mamita como sigue' 1
+espera_n 'mensajes: enviado y comprobado' 1 45
+sleep 4
+echo "plan del servidor con la versión de la app: $(grep -c 'POST /nexus/plan frase="sera que le preguntas a mamita como sigue" version="0.6.0"' "$S/servidor-prueba${SUFIJO}.txt" || true)"
+echo "pulidos pedidos al servidor: $(grep -c 'POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si ya ' "$S/servidor-prueba${SUFIJO}.txt" || true) con otros campos: $(grep 'POST /nexus/redactar' "$S/servidor-prueba${SUFIJO}.txt" | grep -vc 'otros=ninguno' || true)"
+marca 'PLAN CON MODO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO|plan' 30
+gancho "--es oido 'gracias'" 3
 gancho "--es chat_prueba no" 1
 $ADB shell input keyevent 3; sleep 2
 
@@ -357,6 +387,8 @@ gancho "--es oido_estado reconocedor-real" 1
 marca 'OIDO REAL' 'escucha:|prueba: oído' 20
 # De aquí en adelante el reconocedor de mentira oye bien, para que estas escenas no dependan del de este Android
 gancho "--es oido_sano 1" 1
+# …y la sonda del micrófono contesta «hay sonido bajo»: un Android de prueba no tiene micrófono de verdad
+gancho "--es oido_sonda ruido" 1
 gancho "--es escucha 0" 2
 gancho "--es escucha 1" 4
 gancho "--es oido_estado encendida" 1
@@ -419,6 +451,7 @@ marca 'PROCESO MUERTO' 'encendidas|escucha:|prueba:|burbuja:|paso:|fin ok' 40
 #    si ahí tampoco llega sonido, lo dice en voz alta; y cuando el sonido vuelve, avisa. (El proceso es nuevo: los ganchos se ponen otra vez.)
 gancho "--es vigia_ms 4000" 1
 gancho "--es oido_prueba 1" 1
+gancho "--es oido_sano 1" 1
 gancho "--es oido_sonda ceros" 1
 gancho "--es oido_plano 1" 1
 espera_n 'solo llega silencio' 1 40
@@ -429,7 +462,6 @@ gancho "--es oido_sonda ruido" 1
 espera_n 'panel: dice «Ya te oigo otra vez' 1 60
 sleep 5
 gancho "--es oido_plano 0" 1
-gancho "--es oido_sonda real" 1
 gancho "--es oido_estado con-sonido" 2
 marca 'MICROFONO MUDO' 'escucha:|prueba:|burbuja:|panel: dice' 40
 
@@ -440,7 +472,6 @@ espera_n 'hay silencio alrededor' 1 40
 sleep 8
 gancho "--es oido_estado cuarto-en-silencio" 1
 gancho "--es oido_plano 0" 1
-gancho "--es oido_sonda real" 1
 marca 'SILENCIO DE VERDAD' 'escucha:|prueba:|burbuja:|panel: dice' 30
 
 # 9. La sospecha principal de su reporte: el reconocimiento dentro del teléfono «está», pero no tiene el español (error 13).
@@ -466,6 +497,46 @@ sleep 5
 gancho "--es oido_estado reconocedor-de-vuelta" 1
 marca 'SIN RECONOCEDOR' 'escucha:|prueba:|burbuja:|panel: dice' 40
 gancho "--es oido_error_local 0" 1
+
+# 11. «nexa» no es una palabra que el reconocedor conozca: entrega varias versiones de lo que oyó y la buena puede no
+#     ser la primera. Se miran todas.
+gancho "--es escucha 0" 2
+gancho "--es escucha 1" 5
+gancho "--es oido_oye 'alexa que hora es|anexa que hora es|nexa que hora es'" 1
+espera_n 'fin ok' 1 30
+marca 'VARIAS VERSIONES' 'escucha:|prueba:|panel: dice|paso:|fin ok' 30
+gancho "--es oido 'gracias'" 3
+
+# 12. Y si en ninguna versión sale «nexa» pero la frase EMPIEZA con una palabra que suena casi igual («next», «nexo»),
+#     despierta con cuidado: una pregunta la contesta, un envío pide «sí». En medio de una frase, esa palabra no despierta.
+gancho "--es oido_oye 'next que dia es hoy|nexo que dia es hoy'" 1
+espera_n 'fin ok' 1 30
+marca 'PARECIDA' 'escucha:|prueba:|panel: dice|paso:|fin ok' 30
+gancho "--es oido 'gracias'" 3
+gancho "--es oido_oye 'nexo dile a mamita que ya voy'" 1
+espera_n 'panel: escuchando' 1 30
+sleep 3
+gancho "--es oido 'no'" 5
+gancho "--es oido 'gracias'" 4
+marca 'PARECIDA NO ENVIA' 'escucha:|prueba:|panel: dice|paso:|fin ok|mensajes:' 30
+gancho "--es oido_oye 'pon la next cancion|hay un nexo entre las dos'" 6
+gancho "--es oido_estado tras-parecidas" 1
+marca 'PARECIDA EN MEDIO' 'escucha:|prueba:|panel: dice|paso:|fin ok' 20
+
+# 13. Su prueba del 23 de diciembre hablándole también en inglés: hay sonido cerca del teléfono y el reconocedor no nota
+#     ninguna voz. Tras varios intentos así cambia de oído; si desde el otro tampoco, lo dice. Y al notar una voz, avisa.
+gancho "--es oido_sonda voz" 1
+espera_n 'hay sonido y el reconocedor de voz del sistema no nota ninguna voz desde el servicio de escucha' 1 90
+espera_n 'hay sonido y el reconocedor no nota ninguna voz; escucho desde accesibilidad' 1 40
+espera_n 'panel: dice «Ahora no te oigo' 1 120
+gancho "--es oido_estado sonido-sin-voz" 1
+gancho "--es oido_sonda ruido" 1
+gancho "--es oido_oye 'hola como estas'" 1
+espera_n 'panel: dice «Ya te oigo otra vez' 1 60
+sleep 5
+gancho "--es oido_estado voz-de-vuelta" 1
+marca 'SONIDO SIN VOZ' 'escucha:|prueba:|burbuja:|panel: dice' 60
+gancho "--es oido_sonda real" 1
 gancho "--es oido_sano 0" 1
 gancho "--es escucha 0" 2
 

@@ -493,6 +493,8 @@ final class Ordenes {
             boolean trasWa = !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app") && apps.get(apps.size() - 1) != null && llano(apps.get(apps.size() - 1)).matches("(?:" + WA + ")");
             String bv = brilloVolumen(l);
             if (bv != null) p = bv;
+            // 0.6: «¿me oyes?», «¿por qué no me oyes?»: dice cómo está su oído y la última falla que tuvo
+            else if (m("(?:oye |dime |a ver )?(?:(?:si )?me (?:oyes|escuchas|estas (?:oyendo|escuchando))(?: bien| ahora| siempre)?|por que no me (?:oyes|escuchas|oias|escuchabas|respondes|respondias)(?: .+)?|(?:como esta|estado de|revisa|revisame)(?: tu| el| la)? (?:oido|escucha|microfono))", l) != null) p = paso("info", "que", "oido");
             // 0.6, punto 24: el interruptor de lo privado con el celular bloqueado. Solo sale de aquí, nunca del servidor.
             else if (m("(?:permite|permitir|permiteme|deja|dejame|activa|habilita)(?: que)?(?: (?:leer|leas|leerme|me leas|usar|uses|ver|oir|escuchar))?(?: (?:los|mis|lo|las))? (?:mensajes|privado|cosas privadas)(?: .+)? con (?:el |la |mi )?(?:celular|cel|telefono|movil|pantalla) bloquead[oa]|(?:ya )?no (?:me )?pidas desbloque(?:ar|o)(?: .+)?", l) != null) p = paso("privado", "estado", "encender");
             else if (m("(?:pide|pideme|pida|vuelve a pedir|vuelve a pedirme|exige)(?: siempre)? desbloque(?:ar|o)(?: .+)?|(?:ya )?no (?:leas|me leas|permitas|uses|dejes|muestres)(?: .+)? con (?:el |la |mi )?(?:celular|cel|telefono|movil|pantalla) bloquead[oa]|(?:quita|desactiva|apaga)(?: el permiso (?:de|para))?(?: (?:los|mis|lo|las))? (?:mensajes|privado|cosas privadas) con (?:el |la |mi )?(?:celular|cel|telefono|movil|pantalla) bloquead[oa]", l) != null) p = paso("privado", "estado", "apagar");

@@ -1058,7 +1058,7 @@
     const e = telefono(), em = emergencia();
     const grupos = [{ titulo: 'Voz', filas: [
       N ? { id: 'leer', nombre: 'Leer las respuestas en voz alta', si: S.leer } : null,
-      T ? { id: 'despertar', nombre: 'Despertar con «Nexa»', nota: 'Micrófono siempre encendido', si: !!e.escucha } : null,
+      T ? { id: 'despertar', nombre: 'Despertar con «Nexa»', nota: (e.escucha && e.oido) || 'Micrófono siempre encendido', si: !!e.escucha } : null,
       T ? { id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: e.conversa !== false } : null,
       T ? { id: 'sonidos', nombre: 'Tonos al escuchar', si: e.sonidos !== false } : null,
       T ? { id: 'interrumpir', nombre: 'Callarla hablándole encima', nota: 'Mejor con audífonos', si: !!e.interrumpir } : null,

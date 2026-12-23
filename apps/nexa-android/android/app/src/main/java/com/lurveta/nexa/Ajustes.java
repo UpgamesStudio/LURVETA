@@ -76,6 +76,16 @@ final class Ajustes {
     static boolean privadoBloqueado(Context c) { return p(c).getBoolean("privado_bloqueado", false); }
     static void privadoBloqueado(Context c, boolean si) { p(c).edit().putBoolean("privado_bloqueado", si).apply(); }
 
+    // La última falla del oído de «nexa»: código, cuál reconocedor, desde dónde y cuándo. Solo eso (nada de lo que se oyó).
+    // Queda guardada para poder leerla en los ajustes de la app y saber la causa real en ese teléfono.
+    static void oidoFalla(Context c, int codigo, String reconocedor, String desde) {
+        p(c).edit().putString("oido_falla", codigo + "|" + reconocedor + "|" + desde + "|" + System.currentTimeMillis()).apply();
+    }
+    static String oidoFalla(Context c) { return p(c).getString("oido_falla", ""); }
+    // Con qué reconocedor e idioma se entendió «nexa» la última vez en este teléfono («telefono|es-US», «sistema|»): por ahí se empieza
+    static void oidoBueno(Context c, String cual) { if (!cual.equals(oidoBueno(c))) p(c).edit().putString("oido_bueno", cual).apply(); }
+    static String oidoBueno(Context c) { return p(c).getString("oido_bueno", ""); }
+
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
     /** ¿La persona ya encendió o apagó «di nexa» alguna vez? Mientras no, se enciende sola al dar el micrófono. */

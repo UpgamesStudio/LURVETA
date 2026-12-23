@@ -225,6 +225,35 @@ public class ManosNexa extends AccessibilityService {
         return OidoClave.enPausa() ? "pausada" : "oyendo";
     }
 
+    /** Cómo está el oído de «nexa», en una línea para los ajustes de la app: si oye, por dónde, y la última falla que tuvo. */
+    String oidoNota() {
+        String e = oidoEstado();
+        OidoClave o = OidoClave.activo;
+        String ahora;
+        switch (e) {
+            case "apagada": return "";
+            case "sin_permiso": ahora = "No te oigo: falta el permiso del micrófono"; break;
+            case "sorda": ahora = "No te oigo: Android no me deja el micrófono"; break;
+            case "muda": ahora = "No te oigo: el micrófono solo me entrega silencio"; break;
+            case "fallando": ahora = "No te oigo: " + OidoClave.falla(o == null ? 0 : o.ultimoError()); break;
+            default: ahora = "Te oigo" + (o == null ? "" : " por el reconocedor " + (o.reconocedor().startsWith("dentro") ? "del teléfono" : "del sistema") + ", desde " + o.desde);
+        }
+        String[] f = Ajustes.oidoFalla(this).split("\\|");
+        if (f.length == 4) {
+            try {
+                long min = Math.max(0, (System.currentTimeMillis() - Long.parseLong(f[3])) / 60000);
+                String hace = min < 1 ? "hace un momento" : min < 60 ? "hace " + min + " min" : min < 2880 ? "hace " + min / 60 + " h" : "hace " + min / 1440 + " días";
+                ahora += ". Última falla, " + hace + ": " + OidoClave.falla(Integer.parseInt(f[0])) + " (código " + f[0] + ", reconocedor " + f[1] + ", desde " + f[2] + ")";
+            } catch (Exception ignorada) { /* una nota vieja con otro formato */ }
+        }
+        if (o != null && o.escuchas() > 0) {
+            long min = Math.max(1, (System.currentTimeMillis() - o.cuentaDesde()) / 60000);
+            ahora += ". En " + (min < 120 ? min + " min" : min / 60 + " h") + ": " + o.escuchas() + " escuchas, " + o.conVoz() + " con voz y " + o.conClave() + " con «nexa»";
+            if (o.conClave() == 0 && !o.casi().isEmpty()) ahora += ". Lo más parecido que entendí: «" + o.casi() + "»";
+        }
+        return ahora;
+    }
+
     void vigilarOido() {
         if (!Ajustes.escucha(this)) {
             if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
@@ -250,14 +279,14 @@ public class ManosNexa extends AccessibilityService {
         if (o == null || o != oidoPropio) {
             // El servicio de escucha no arrancó, o arrancó y Android no le deja el micrófono (o le entrega silencio): se escucha desde aquí
             if (o != null) stopService(new Intent(this, EscuchaNexa.class));
-            Registro.i(TAG, "escucha: " + (o == null ? "el servicio de escucha no arrancó" : o.mudo() ? "al servicio de escucha solo le llega silencio" : o.fallando() ? "en el servicio de escucha el reconocedor solo da error " + o.ultimoError() : "el servicio de escucha se quedó sin micrófono") + "; escucho desde accesibilidad");
+            Registro.i(TAG, "escucha: " + (o == null ? "el servicio de escucha no arrancó" : o.mudo() ? "al servicio de escucha solo le llega silencio" : o.fallando() ? (o.ultimoError() == -2 ? "en el servicio de escucha hay sonido y el reconocedor no nota ninguna voz" : "en el servicio de escucha el reconocedor solo da error " + o.ultimoError()) : "el servicio de escucha se quedó sin micrófono") + "; escucho desde accesibilidad");
             if (oidoPropio != null) oidoPropio.parar();
             oidoPropio = new OidoClave(this, "accesibilidad");
             oidoPropio.empezar();
             return;
         }
         boolean sinRed = o.fallando() && (o.ultimoError() == android.speech.SpeechRecognizer.ERROR_NETWORK || o.ultimoError() == android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT || o.ultimoError() == android.speech.SpeechRecognizer.ERROR_SERVER);
-        sinOidoYa(sinRed ? SIN_OIDO_RED : SIN_OIDO, o.mudo() ? "el micrófono aparece en uso, pero ni desde accesibilidad llega sonido" : o.fallando() ? "el reconocedor de voz (" + o.reconocedor() + ") solo da error " + o.ultimoError() : "ni desde accesibilidad se deja usar el micrófono");
+        sinOidoYa(sinRed ? SIN_OIDO_RED : SIN_OIDO, o.mudo() ? "el micrófono aparece en uso, pero ni desde accesibilidad llega sonido" : o.fallando() ? (o.ultimoError() == -2 ? "hay sonido y el reconocedor de voz no nota ninguna voz, tampoco desde accesibilidad" : "el reconocedor de voz (" + o.reconocedor() + ") solo da error " + o.ultimoError()) : "ni desde accesibilidad se deja usar el micrófono");
     }
 
     private void sinOidoYa(String frase, String porQue) {
@@ -302,7 +331,8 @@ public class ManosNexa extends AccessibilityService {
                         q = Cuidado.preguntaDeEnvio("responder", c == null ? a.optString("de") : (c.grupo ? "el grupo " : "") + c.titulo, c == null ? "" : c.app, a.optString("texto"), true);
                         try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
                     } else if ("whatsapp".equals(a.optString("tipo"))) {
-                        String listo = componer(a, Ajustes.tratoDe(this, a.optString("contacto")).isEmpty() ? "tu" : Ajustes.tratoDe(this, a.optString("contacto"))).texto;
+                        String tr = Ajustes.tratoDe(this, a.optString("contacto")).isEmpty() ? "tu" : Ajustes.tratoDe(this, a.optString("contacto"));
+                        String listo = pulir(a, tr, componer(a, tr)).texto;   // lo que se pregunta es lo mismo que después se envía
                         q = Cuidado.preguntaDeEnvio("whatsapp", a.optString("contacto"), a.optString("app"), listo.isEmpty() ? a.optString("texto") : listo, false);
                         if (q != null) try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
                     } else q = Cuidado.preguntaDeEnvio(a.optString("tipo"), a.optString("contacto"), a.optString("app"), a.optString("texto"), a.optBoolean("enviar"));
@@ -619,9 +649,13 @@ public class ManosNexa extends AccessibilityService {
     void interrumpirVoz() { if (panel != null) panel.interrumpir(); }
 
     /** Se dijo «nexa»: con una orden detrás se hace de una vez; sola, se abre el panel a escuchar. */
-    void despertar(String orden) {
+    void despertar(String orden) { despertar(orden, false); }
+
+    /** parecida: no se oyó «nexa» tal cual sino una palabra que suena casi igual al empezar la frase; pudo no ser para ella. */
+    void despertar(String orden, boolean parecida) {
         if (panel == null) return;
         if (orden == null || orden.trim().isEmpty()) { panel.abrir(true); return; }
+        if (parecida && !Ordenes.esEmergencia(orden)) { panel.enviar(orden, true); return; }
         // Una voz que sale del propio teléfono no da órdenes: si otra app está sonando, ese «nexa» pudo decirlo un video o
         // una nota de voz. La orden se hace, pero lo que envíe o llame pide un «sí» (la emergencia queda libre).
         boolean dudosa = Sonido.suenaOtraApp(this) && !Ordenes.esEmergencia(orden);
@@ -874,7 +908,7 @@ public class ManosNexa extends AccessibilityService {
                     JSONArray acciones = new JSONArray();
                     for (String a : Plan.ACCIONES) acciones.put(a);
                     long t0 = SystemClock.uptimeMillis();
-                    Red.Respuesta r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(frase, 500)).put("contexto", contexto).put("acciones", acciones), 15000);
+                    Red.Respuesta r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(frase, 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
                     Registro.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
                     if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
                     if (r.status == 404 || r.status == 405 || r.status == 501 || r.status == 403) sinPlanHasta = SystemClock.uptimeMillis() + 600000;
@@ -2096,6 +2130,30 @@ public class ManosNexa extends AccessibilityService {
         return "pregunta".equals(modo) ? Redaccion.pregunta(crudo, trato) : Redaccion.recado(crudo, trato);
     }
 
+    // Si las reglas del teléfono no están seguras de cómo quedó el recado, se le pide al servidor que lo pula (0.6, /nexus/redactar).
+    // Solo viaja lo que la persona dictó; lo que vuelve se revisa, y si no sirve o el servidor no tiene la pieza, sigue el del teléfono.
+    // El resultado se guarda en el paso para no pedirlo dos veces (entre una pregunta y su respuesta) y se lee igual antes de enviar.
+    private Redaccion.Texto pulir(JSONObject a, String trato, Redaccion.Texto x) {
+        if (x.seguro || x.texto.isEmpty() || "si".equals(a.optString("literal")) || "saludo".equals(a.optString("modo"))) return x;
+        try {
+            String ya = a.optString("pulido", null);
+            if (ya != null) return ya.isEmpty() ? x : new Redaccion.Texto(ya, x.veces, true);
+            a.put("pulido", "");
+            if (Ajustes.token(this).isEmpty()) return x;
+            String dicho = recorta(a.optString("texto"), 500);
+            boolean pregunta = "pregunta".equals(a.optString("modo")) || x.texto.contains("?");
+            Red.Respuesta r = Red.pedir(this, "POST", "/nexus/redactar", new JSONObject().put("dicho", dicho).put("trato", "usted".equals(trato) ? "usted" : "tu").put("tipo", pregunta ? "pregunta" : "recado"), 8000);
+            String t = r.status == 200 && r.json.optBoolean("ok") ? r.txt("texto") : "";
+            if (!t.isEmpty() && Redaccion.pulidoVale(dicho, t, pregunta)) {
+                Registro.i(TAG, "mensajes: el servidor pulió el texto");
+                a.put("pulido", t);
+                return new Redaccion.Texto(t, x.veces, true);
+            }
+            Registro.i(TAG, "mensajes: el servidor no pulió el texto (" + (r.status == 200 ? (t.isEmpty() ? r.txt("code", "sin texto") : "lo que devolvió no sirve") : "respondió " + r.status) + "); sigue el del teléfono");
+        } catch (Exception e) { Registro.w(TAG, "mensajes: no se pudo pedir el pulido; sigue el del teléfono"); }
+        return x;
+    }
+
     private void esperarRecado(String falta, JSONObject a) {
         try {
             espera = new JSONObject().put("tipo", "recado").put("falta", falta).put("texto", a.toString());
@@ -2145,7 +2203,7 @@ public class ManosNexa extends AccessibilityService {
                 if (vetadaDelante()) return veto(tipo);
                 ChatVisto ch = chatALaVista();
                 if (ch != null) {
-                    Redaccion.Texto x = componer(a, "tu");
+                    Redaccion.Texto x = pulir(a, "tu", componer(a, "tu"));
                     if (x.texto.isEmpty()) { esperarRecado("texto", a); return new Hecho(tipo, true, "¿Qué le escribo?"); }
                     Hecho alto = previa((ch.titulo.isEmpty() ? "Aquí" : (ch.grupo ? "Al grupo " : "A ") + ch.titulo) + ": «" + x.texto + "»" + (x.veces > 1 ? ", " + x.veces + " veces." : "."), a);
                     if (alto != null) return alto;
@@ -2185,7 +2243,7 @@ public class ManosNexa extends AccessibilityService {
                 if (!componer(a, "tu").texto.equals(componer(a, "usted").texto)) { esperarRecado("trato", a); return new Hecho(tipo, true, "¿A " + c[0] + " le hablas de tú o de usted? Me lo dices una vez y lo recuerdo"); }
                 trato = "tu";
             }
-            Redaccion.Texto x = componer(a, trato);
+            Redaccion.Texto x = pulir(a, trato, componer(a, trato));
             if (x.texto.isEmpty()) { esperarRecado("texto", a); return new Hecho(tipo, true, ("pregunta".equals(a.optString("modo")) ? "¿Qué le pregunto a " : "¿Qué le escribo a ") + c[0] + "?"); }
             String porDonde = prueba ? "WhatsApp" : appDicha(pk);
             // 5. Lo dice antes de que salga
@@ -2228,7 +2286,7 @@ public class ManosNexa extends AccessibilityService {
     // El destinatario es una app (Claude, por ejemplo): se abre, se escribe en su chat y se envía, con las mismas comprobaciones
     private Hecho recadoEnApp(String[] ap, JSONObject a) {
         if (Vetadas.paquete(ap[0]) || Vetadas.nombre(ap[1])) return veto("whatsapp");
-        Redaccion.Texto x = componer(a, "tu");
+        Redaccion.Texto x = pulir(a, "tu", componer(a, "tu"));
         if (x.texto.isEmpty()) { esperarRecado("texto", a); return new Hecho("whatsapp", true, "¿Qué le escribo a " + ap[1] + "?"); }
         if (!pantallaLista()) return new Hecho("whatsapp", false, "Para escribir en " + ap[1] + " necesito el celular desbloqueado");
         Hecho alto = previa("En " + ap[1] + ": «" + x.texto + "»" + (x.veces > 1 ? ", " + x.veces + " veces." : "."), a);
@@ -3576,6 +3634,10 @@ public class ManosNexa extends AccessibilityService {
                         if (falta > 60000) t += ". Le faltan unos " + (falta >= 3600000 ? (falta / 3600000) + " h " : "") + ((falta % 3600000) / 60000) + " min para llenarse";
                     } else t += " y no se está cargando" + (pct <= 15 ? ". Queda poca" : "");
                     return new Hecho("info", true, t);
+                }
+                case "oido": {
+                    String nota = oidoNota();
+                    return new Hecho("info", true, nota.isEmpty() ? "Sí te oigo ahora, porque tocaste la burbuja o abriste la app. «Despertar con Nexa» está apagado: por eso no respondo a mi nombre" : nota.startsWith("Te oigo") ? "Sí. " + nota : nota);
                 }
                 case "hora": {
                     java.util.Calendar c = java.util.Calendar.getInstance();

@@ -109,6 +109,26 @@ escuchando en bucle y, cuando lo que oye contiene «nexa», abre el panel o ejec
 - Se probó un modelo sin conexión (Vosk, español pequeño): «nexa» no está en su vocabulario y con palabras
   parecidas daba demasiados falsos positivos. Un motor de palabra clave de verdad necesita una cuenta del dueño.
 
+Desde la 0.6 (`OidoClave`, `Clave`), porque en el teléfono del dueño el micrófono aparecía en uso y Nexa no respondía
+a su nombre, y no hay forma de saber la causa desde fuera:
+
+- **No se queda reintentando en silencio.** Pide el español de varias formas (el del teléfono, `es-US`, `es-MX`…); si
+  el reconocimiento dentro del teléfono da error o no nota ninguna voz habiendo sonido, pasa al reconocedor de voz del
+  sistema, que es el de la burbuja (ahí el audio puede pasar por los servidores de Google); si desde el servicio de
+  escucha solo llega silencio, escucha desde el servicio de accesibilidad; y si de ninguna forma oye, lo dice en voz
+  alta una vez («Ahora no te oigo cuando dices mi nombre…») y avisa cuando vuelve.
+- **Comprueba que el micrófono entrega sonido de verdad**: al arrancar y tras varias escuchas sin voz graba menos de un
+  segundo, sin guardarlo ni enviarlo, solo para distinguir ceros exactos (Android silenciando a la app), un cuarto
+  callado y sonido fuerte que el reconocedor no está notando.
+- **«nexa» no es una palabra que el reconocedor conozca.** Se miran todas las versiones que entrega (hasta 5), se le
+  dice qué palabra se espera donde Android lo permite, y una palabra que suena casi igual («next», «nexo», «anexa»,
+  «alexa»…) despierta solo si la frase EMPIEZA con ella, y con cuidado: lo que envíe o llame pide un «sí».
+- **Se puede saber qué pasa en un teléfono concreto**: la fila «Despertar con Nexa» de las opciones y la pregunta
+  «nexa, ¿me oyes?» dicen por dónde oye, la última falla (su código) y cuántas escuchas hubo, cuántas con voz y
+  cuántas con «nexa». De lo oído solo se recuerda, en memoria, la palabra suelta que más se pareció a «nexa».
+- Lo que el Android de prueba no puede mostrar: sonido real. Sus escenas simulan cada caso; el micrófono de verdad
+  solo se comprueba en el teléfono.
+
 ### Entender como habla la gente (0.4)
 
 Tres niveles, en este orden:
@@ -268,6 +288,15 @@ derecha) aparece «Permitir ajustes restringidos». La app guía esos dos pasos.
 responde una de cuatro cosas: `pasos` (1 a 6 acciones de `Plan.ACCIONES` con sus datos), `pregunta` (una sola, corta),
 `charla: true` (va a `/nexus/chat`) o `improvisar: true` (va a `/nexus/manos`). Mientras el servidor responda 404, la
 app sigue como antes. `pruebas/servidor-prueba.cjs` lo simula para las pruebas del emulador. No gasta del cupo del chat.
+
+Desde la 0.6 la app manda además `version` (`Plan.VERSION`, «0.6.0»): solo así el servidor devuelve en un paso
+`whatsapp` los campos nuevos `modo` (`pregunta`, `saludo`), `destino` (`aqui`, `app`) y `literal` (`si`). Un servidor
+que no los conozca sigue sirviendo: la app arma la pregunta o el recado con sus reglas (`Redaccion`).
+
+**`POST /nexus/redactar`** (0.6): `{ dicho, trato: tu|usted, tipo: recado|pregunta }` → `{ ok, texto }`. Solo se llama
+cuando las reglas del teléfono dejan dudoso un mensaje, y solo viaja lo que la persona dictó. Lo que vuelve se revisa
+en el teléfono (`Redaccion.pulidoVale`: una línea, sin enlaces ni cifras nuevas, con su «?» si era pregunta) y se dice
+en voz alta antes de enviar. Con 404, `NO_REDACTADO` o cualquier fallo, sale el texto del teléfono.
 
 **`POST /nexus/pantalla`** (0.4): `{ imagen: "data:image/jpeg;base64,…", modo: describir|traducir|preguntar, pregunta?, idioma? }`
 → `{ ok, texto }`. 413 = imagen muy pesada (la app reintenta una vez, más pequeña); 429 y 402 se dicen tal cual.

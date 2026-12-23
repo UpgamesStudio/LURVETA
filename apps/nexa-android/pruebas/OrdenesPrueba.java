@@ -93,6 +93,8 @@ public class OrdenesPrueba {
         es("¿tengo internet?", "[{\"tipo\":\"info\",\"que\":\"red\"}]");
         es("en cuánto está el volumen", "[{\"tipo\":\"info\",\"que\":\"volumen\"}]");
         es("prende la linterna", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
+        // 0.6, punto 19: preguntarle por su oído
+        varias("[{\"tipo\":\"info\",\"que\":\"oido\"}]", "me oyes", "si me escuchas", "por que no me oyes", "por que no me respondias cuando te llamaba", "como esta tu oido");
         // 0.6, punto 37 (su reporte): «reproduzca el audio en el chat» es el audio del chat abierto, no música
         varias("[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"aqui\":\"si\"}]", "reproduce el audio en el chat", "reproduzca el audio en el chat", "reproduce el audio del chat", "reproduce el ultimo audio de este chat", "escucha el audio que me mandaron");
         es("reproduce el audio", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\"}]");

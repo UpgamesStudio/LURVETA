@@ -29,6 +29,23 @@ public class PlanPrueba {
         // Nada que no se pidió
         ok("abrir un chat no trae mensaje", !Plan.validar(plan(p("tipo", "whatsapp", "contacto", "mamá", "texto", "hola")), "entra al chat de mamá").vale());
         ok("un mensaje pedido sí va", Plan.validar(plan(p("tipo", "whatsapp", "contacto", "mamá", "texto", "ya voy")), "dile a mamá que ya voy").vale());
+        // 0.6: lo nuevo del servidor para mensajes (modo, destino, literal)
+        Plan.Resultado n = Plan.validar(plan(p("tipo", "whatsapp", "contacto", "Mamita", "texto", "como sigue", "modo", "pregunta")), "será que le preguntas a mamita cómo sigue");
+        ok("una pregunta del servidor pasa con su modo", n.vale() && "pregunta".equals(n.pasos.get(0).get("modo")) && "como sigue".equals(n.pasos.get(0).get("texto")));
+        n = Plan.validar(plan(p("tipo", "whatsapp", "destino", "aqui", "texto", "ya voy")), "escribe aquí que ya voy");
+        ok("al chat que está a la vista, sin contacto", n.vale() && "aqui".equals(n.pasos.get(0).get("destino")));
+        n = Plan.validar(plan(p("tipo", "whatsapp", "contacto", "Claude", "destino", "app", "texto", "hola", "literal", "si")), "dile a claude hola");
+        ok("a un asistente, tal cual se dijo", n.vale() && "app".equals(n.pasos.get(0).get("destino")) && "si".equals(n.pasos.get(0).get("literal")));
+        n = Plan.validar(plan(p("tipo", "whatsapp", "contacto", "Nati", "modo", "saludo")), "saluda a nati de mi parte");
+        ok("un saludo no necesita texto", n.vale() && "saludo".equals(n.pasos.get(0).get("modo")));
+        ok("un saludo que nadie pidió no pasa", !Plan.validar(plan(p("tipo", "whatsapp", "contacto", "Nati", "modo", "saludo")), "entra al chat de nati").vale());
+        ok("una pregunta que nadie pidió no pasa", !Plan.validar(plan(p("tipo", "whatsapp", "contacto", "Nati", "texto", "como esta", "modo", "pregunta")), "abre whatsapp").vale());
+        ok("un modo que no existe descarta el plan", !Plan.validar(plan(p("tipo", "whatsapp", "contacto", "Nati", "texto", "hola", "modo", "difusion")), "dile a nati hola").vale());
+        ok("un destino que no existe descarta el plan", !Plan.validar(plan(p("tipo", "whatsapp", "contacto", "Nati", "texto", "hola", "destino", "todos")), "dile a nati hola").vale());
+        ok("sin contacto ni destino no hay a quién", !Plan.validar(plan(p("tipo", "whatsapp", "texto", "hola")), "dile hola").vale());
+        ok("«averigua con» también es pedir un envío", Plan.validar(plan(p("tipo", "whatsapp", "contacto", "Nati", "texto", "a que hora llega", "modo", "pregunta")), "averigua con nati a qué hora llega").vale());
+        ok("«averigua» a secas no lo es", !Plan.validar(plan(p("tipo", "whatsapp", "contacto", "Nati", "texto", "el clima", "modo", "pregunta")), "averigua el clima de mañana").vale());
+        ok("la versión del contrato que manda la app", "0.6.0".equals(Plan.VERSION));
         ok("el chat solo, sí", Plan.validar(plan(p("tipo", "chat", "contacto", "mamá", "app", "WhatsApp Business")), "entra a whatsapp business y entra al chat de mamá").vale());
         ok("llamar sin pedirlo no", !Plan.validar(plan(p("tipo", "llamar", "contacto", "mamá")), "busca a mamá").vale());
         ok("llamar pedido sí", Plan.validar(plan(p("tipo", "llamar", "contacto", "mamá")), "márcale a mi mamá").vale());

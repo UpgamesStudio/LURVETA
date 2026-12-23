@@ -103,6 +103,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("contactos", todosLosDeLlamadas())
                 .put("flotante", Ajustes.flotante(actividad))
                 .put("escucha", Ajustes.escucha(actividad) && OidoClave.activo != null)
+                .put("oido", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoNota())
                 .put("conversa", Ajustes.conversa(actividad))
                 .put("sonidos", Ajustes.sonidos(actividad))
                 .put("interrumpir", Ajustes.interrumpir(actividad))

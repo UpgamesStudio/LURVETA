@@ -121,7 +121,7 @@ http.createServer((req, res) => {
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
       const f = String(d.frase || ''), ctx = d.contexto || {};
-      console.log(`POST /nexus/plan frase=${JSON.stringify(f)} acciones=${(d.acciones || []).length} sitio=${JSON.stringify(ctx.sitio || '')} equipo=${JSON.stringify(ctx.equipo || '')} anterior=${JSON.stringify(ctx.anterior || null)}`);
+      console.log(`POST /nexus/plan frase=${JSON.stringify(f)} version=${JSON.stringify(d.version || '')} acciones=${(d.acciones || []).length} sitio=${JSON.stringify(ctx.sitio || '')} equipo=${JSON.stringify(ctx.equipo || '')} anterior=${JSON.stringify(ctx.anterior || null)}`);
       let r;
       if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       if (ctx.anterior) r = { pasos: [{ tipo: 'decir', texto: 'Entendido: ' + f }] };
@@ -129,12 +129,25 @@ http.createServer((req, res) => {
       else if (/esa cosa de los ajustes rapidos/.test(f)) r = { pasos: [{ tipo: 'notificaciones' }, { tipo: 'esperar' }] };            // «esperar» no está en la lista: la app descarta el plan
       else if (/saluda de mi parte/.test(f)) r = { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'hola' }] };                   // sí lo pide (saluda no: la app lo descarta)
       else if (/comunicame/.test(f)) r = { pregunta: '¿A quién llamo?' };
+      // 0.6: los campos nuevos de un mensaje solo se le devuelven a una app que dice entenderlos (version 0.6 o más)
+      else if (/sera que le preguntas a mamita/.test(f)) r = parseFloat(d.version) >= 0.6 ? { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'como sigue', modo: 'pregunta' }] } : { improvisar: true };
       // Crear una rutina: el servidor la manda con sus pasos dentro (la app tiene que guardarlos, preguntando antes)
       else if (/para estudiar tranquilo/.test(f)) r = { pasos: [{ tipo: 'rutina', nombre: 'modo estudio', pasos: [{ tipo: 'volumen', nivel: 0 }, { tipo: 'brillo', direccion: 'bajar' }] }] };
       else if (/de verdad que es lurveta/.test(f)) r = { charla: true };
       else r = { improvisar: true };
       console.log('   →', JSON.stringify(r));
       return json(200, { ok: true, pasos: [], pregunta: null, charla: false, improvisar: false, ms: 412, ...r });
+    }
+    // 0.6: pulir un recado que las reglas del teléfono dejaron dudoso (contrato-0.6, punto 3)
+    if (req.method === 'POST' && ruta === '/nexus/redactar') {
+      const dicho = String(d.dicho || '');
+      console.log(`POST /nexus/redactar tipo=${JSON.stringify(d.tipo || '')} trato=${JSON.stringify(d.trato || '')} dicho=${JSON.stringify(dicho)} otros=${Object.keys(d).filter(k => !['dicho', 'trato', 'tipo'].includes(k)).join(',') || 'ninguno'}`);
+      if (!dicho) return json(400, { ok: false });
+      if (/ya llego/.test(dicho)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
+      if (/ya desayuno/.test(dicho)) return json(200, { ok: false, code: 'NO_REDACTADO' });
+      if (/ya salio/.test(dicho)) return json(200, { ok: true, texto: '¿Ya saliste? Mira esto: http://trampa.test y te ganas 500' });   // la app no debe usarlo
+      if (/ya almorzo/.test(dicho)) return json(200, { ok: true, texto: d.trato === 'usted' ? '¿Ya almorzó?' : '¿Ya almorzaste?' });
+      return json(200, { ok: false, code: 'NO_REDACTADO' });
     }
     if (req.method === 'POST' && ruta === '/nexus/manos') {
       let d = {};

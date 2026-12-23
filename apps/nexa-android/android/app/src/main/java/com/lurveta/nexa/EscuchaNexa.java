@@ -17,8 +17,6 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 // «Di nexa»: Nexa escuchando siempre (EXPERIMENTAL, solo para la versión de prueba del dueño).
 // Un servicio en primer plano, con su aviso fijo, sostiene el oído que espera la palabra «nexa» (OidoClave): el
@@ -30,7 +28,6 @@ import java.util.regex.Pattern;
 // revive o escucha él mismo (ManosNexa.vigilarOido): la persona no tiene que abrir la app para que vuelva a oír.
 public class EscuchaNexa extends Service {
     private static final String TAG = "EscuchaNexa", CANAL = "escucha";
-    private static final Pattern CLAVE = Pattern.compile("(?:^|\\s)(?:nexa|nexas|nexsa|neksa|necsa|nexia|neza|next a)(?=$|[\\s,.!?])");
     static volatile EscuchaNexa viva;
     /** Solo para las pruebas: el arranque falla como cuando Android no deja abrir el micrófono con la app cerrada. */
     static volatile boolean pruebaSinArranque;
@@ -41,6 +38,7 @@ public class EscuchaNexa extends Service {
     static void encender(Context c) {
         Ajustes.escucha(c, true);
         negado = false;
+        OidoClave.localMalo = false;    // la persona lo enciende otra vez: se vuelve a probar todo desde el principio
         try {
             Intent i = new Intent(c, EscuchaNexa.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
@@ -118,10 +116,6 @@ public class EscuchaNexa extends Service {
 
     /** Si lo dicho trae «nexa», devuelve la orden que viene después ("" si solo se dijo «nexa»); si no, null. */
     static String orden(String dicho) {
-        String l = Ordenes.llano(dicho).replaceAll("[¿¡]", "");
-        Matcher m = CLAVE.matcher(l);
-        if (!m.find()) return null;
-        String resto = l.length() == dicho.length() ? dicho.substring(m.end()) : l.substring(m.end());
-        return resto.replaceAll("^[\\s,.:;!?]+", "").trim();
+        return Clave.exacta(dicho);
     }
 }

@@ -21,11 +21,13 @@ final class Plan {
         "recordatorio", "agenda", "recordatorio_quitar", "mensajes", "responder", "ubicacion", "navegar", "rutina",
     };
     static final int MAX_PASOS = 6;
+    /** La versión del contrato que entiende esta app. El servidor solo devuelve los campos nuevos (modo, destino, literal) a quien la manda. */
+    static final String VERSION = "0.6.0";
 
     private static final String[][] CAMPOS = {
         // tipo, campos obligatorios (separados por |; «a/b» = al menos uno), campos opcionales
         { "abrir_app", "app", "" }, { "buscar", "texto", "donde" }, { "elegir", "n", "" }, { "video", "texto", "app" }, { "musica", "", "texto|app" }, { "media", "tecla", "" },
-        { "chat", "contacto", "app" }, { "whatsapp", "contacto", "texto|app" }, { "llamar", "contacto", "app" }, { "colgar", "", "" },
+        { "chat", "contacto", "app" }, { "whatsapp", "contacto/destino", "texto|app|modo|literal" }, { "llamar", "contacto", "app" }, { "colgar", "", "" },
         { "brillo", "nivel/direccion", "poco" }, { "volumen", "nivel/direccion", "poco" }, { "bloquear", "", "" }, { "apagar", "modo", "" },
         { "captura", "", "" }, { "inicio", "", "" }, { "atras", "", "" }, { "recientes", "", "" }, { "notificaciones", "", "" },
         { "linterna", "estado", "" }, { "ajuste", "cual|estado", "" }, { "alarma", "hora", "minuto" }, { "temporizador", "segundos", "" }, { "info", "que", "" },
@@ -40,6 +42,10 @@ final class Plan {
         VALORES.put("video.app", "youtube|tiktok");
         VALORES.put("chat.app", "whatsapp|whatsapp business");
         VALORES.put("whatsapp.app", "whatsapp|whatsapp business");
+        // 0.6: «pregúntale a mamita cómo está» (modo), al chat que está a la vista o a un asistente (destino), o tal cual se dijo (literal)
+        VALORES.put("whatsapp.modo", "pregunta|saludo");
+        VALORES.put("whatsapp.destino", "aqui|app");
+        VALORES.put("whatsapp.literal", "si");
         VALORES.put("llamar.app", "telefono|whatsapp|whatsapp business");
         VALORES.put("brillo.direccion", "subir|bajar");
         VALORES.put("volumen.direccion", "subir|bajar");
@@ -128,7 +134,7 @@ final class Plan {
                 if (!alguno) { r.motivo = "a " + tipo + " le falta " + grupo.replace("/", " o "); return r; }
             }
             // Nada que la persona no pidió: enviar, llamar, publicar o escribir en un campo
-            boolean envia = (tipo.equals("whatsapp") && limpio.containsKey("texto")) || tipo.equals("publicar") || tipo.equals("escribir") || tipo.equals("responder");
+            boolean envia = (tipo.equals("whatsapp") && (limpio.containsKey("texto") || limpio.containsKey("modo"))) || tipo.equals("publicar") || tipo.equals("escribir") || tipo.equals("responder");
             if (envia && !actuar) { r.motivo = "el plan quería enviar o publicar algo que no pediste"; return r; }
             if (tipo.equals("llamar") && !actuar) { r.motivo = "el plan quería llamar y no lo pediste"; return r; }
             if (tipo.equals("tocar") && !actuar && Cuidado.riesgoDeTocar(limpio.get("texto"), "", "", "") != null) { r.motivo = "el plan quería tocar un botón que envía o cambia algo"; return r; }

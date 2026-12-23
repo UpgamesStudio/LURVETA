@@ -93,13 +93,20 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6: el reconocimiento dentro del teléfono «está» pero contesta siempre un error de idioma; el del sistema, uno de red; o todo sano
             if (i.hasExtra("oido_error_local")) { OidoClave.pruebaErrorLocal = Integer.parseInt(i.getStringExtra("oido_error_local")); Log.i("ManosNexa", "prueba: el reconocimiento dentro del teléfono contesta error " + OidoClave.pruebaErrorLocal); return; }
             if (i.hasExtra("oido_error_sistema")) { OidoClave.pruebaErrorSistema = Integer.parseInt(i.getStringExtra("oido_error_sistema")); Log.i("ManosNexa", "prueba: el reconocedor del sistema contesta error " + OidoClave.pruebaErrorSistema); return; }
+            if (i.hasExtra("oido_oye")) {
+                // Lo que entregaría el reconocedor del oído de «nexa»: varias versiones de lo mismo, separadas por |
+                OidoClave o = OidoClave.activo;
+                Log.i("ManosNexa", "prueba: el oído de «nexa» recibe " + i.getStringExtra("oido_oye").split("\\|").length + " versiones" + (o == null ? " (no hay oído)" : ""));
+                if (o != null) o.pruebaResultados(i.getStringExtra("oido_oye").split("\\|"));
+                return;
+            }
             if (i.hasExtra("oido_sano")) { OidoClave.pruebaSano = "1".equals(i.getStringExtra("oido_sano")); Log.i("ManosNexa", "prueba: el reconocedor oye bien=" + OidoClave.pruebaSano); return; }
             if (i.hasExtra("oido_trabado")) { OidoClave.pruebaTrabado = "1".equals(i.getStringExtra("oido_trabado")); Log.i("ManosNexa", "prueba: el oído se traba=" + OidoClave.pruebaTrabado); return; }
             if (i.hasExtra("oido_pausa")) { Log.i("ManosNexa", "prueba: una pausa que nadie suelta"); OidoClave.pausa(true); return; }
             if (i.hasExtra("vigia_ms")) { ManosNexa.pruebaVigiaMs = Long.parseLong(i.getStringExtra("vigia_ms")); Log.i("ManosNexa", "prueba: el vigilante mira cada " + ManosNexa.pruebaVigiaMs + " ms"); return; }
             if (i.hasExtra("oido_estado")) {
                 ManosNexa v = ManosNexa.viva; OidoClave o = OidoClave.activo;
-                Log.i("ManosNexa", "prueba: oído=" + (v == null ? "sin manos" : v.oidoEstado()) + " desde=" + (o == null ? "nadie" : o.desde) + " ajuste=" + Ajustes.escucha(app) + " pausa=" + OidoClave.enPausa() + " (" + i.getStringExtra("oido_estado") + ")");
+                Log.i("ManosNexa", "prueba: oído=" + (v == null ? "sin manos" : v.oidoEstado()) + " desde=" + (o == null ? "nadie" : o.desde) + " ajuste=" + Ajustes.escucha(app) + " pausa=" + OidoClave.enPausa() + " (" + i.getStringExtra("oido_estado") + ")" + (v == null ? "" : " nota=«" + v.oidoNota() + "»"));
                 return;
             }
             if (i.hasExtra("muere")) { Log.i("ManosNexa", "prueba: el teléfono mata el proceso de Nexa"); android.os.Process.killProcess(android.os.Process.myPid()); return; }
