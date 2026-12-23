@@ -19,6 +19,15 @@ public class ClavePrueba {
         oye("nexa con orden", "abre Spotify", false, "Nexa abre Spotify");
         oye("oye nexa", "qué hora es", false, "oye nexa, qué hora es");
         oye("nexa en medio", "sube el volumen", false, "bueno nexa sube el volumen");
+        // Los saludos que él dice (23 dic, punto 43): «nexa», «hola nexa», «oye nexa», «hey nexa», con y sin la orden pegada
+        oye("hola nexa sola", "", false, "hola nexa");
+        oye("oye nexa sola", "", false, "oye nexa");
+        oye("hey nexa sola", "", false, "hey nexa");
+        oye("ey nexa sola", "", false, "ey nexa");
+        oye("hola nexa con orden", "abre TikTok", false, "hola nexa abre TikTok");
+        oye("hey nexa con orden", "pon música", false, "hey Nexa pon música");
+        oye("oiga nexa con orden", "llama a mamita", false, "oiga nexa llama a mamita");
+        oye("buenos días nexa con orden", "qué hora es", false, "buenos días nexa qué hora es");
         oye("next a", "pon música", false, "next a pon música");
         oye("neksa", "llama a mamita", false, "neksa llama a mamita");
         // Todas las versiones del reconocedor, no solo la primera
