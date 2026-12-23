@@ -40,7 +40,9 @@ final class DialNexa extends ViewGroup {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF o = new RectF();
     private final boolean derecha, quieto;
-    private final float k, cy, r;
+    private final float k, cyPantalla, r;
+    private float cy;                       // el centro en lo de la vista: sale de dónde quedó la ventana en la pantalla
+    private final int[] donde = new int[2];
     private final Escucha escucha;
     private final int holgura;
     private final Typeface letra;
@@ -50,10 +52,10 @@ final class DialNexa extends ViewGroup {
     private int elegida = LEER;
     private boolean ocupado;
 
-    /** @param derecha pegado al borde derecho (si no, al izquierdo); `cy`: altura del centro; `k`: píxeles por unidad del diseño */
+    /** @param derecha pegado al borde derecho (si no, al izquierdo); `cy`: altura del centro en la pantalla; `k`: píxeles por unidad del diseño */
     DialNexa(Context c, boolean derecha, float cy, float k, Escucha escucha) {
         super(c);
-        this.derecha = derecha; this.cy = cy; this.k = k; this.r = 178 * k; this.escucha = escucha;
+        this.derecha = derecha; this.cyPantalla = cy; this.cy = cy; this.k = k; this.r = 178 * k; this.escucha = escucha;
         holgura = ViewConfiguration.get(c).getScaledTouchSlop();
         letra = Letra.media(c);
         float escala = 1f;
@@ -72,10 +74,11 @@ final class DialNexa extends ViewGroup {
     }
 
     int elegida() { return elegida; }
-    float abajo() { return cy + r; }
+    /** Hasta dónde llega la media luna, medido en la pantalla. */
+    float abajo() { return cyPantalla + r; }
     float radio() { return r; }
     float centroX() { return derecha ? getWidth() : 0; }
-    float centroY() { return cy; }
+    float centroY() { return cyPantalla; }
 
     /** Mientras Nexa trabaja en lo elegido, el punto late. */
     void ocupado(boolean si) { ocupado = si; invalidate(); }
@@ -100,6 +103,8 @@ final class DialNexa extends ViewGroup {
     }
 
     @Override protected void onLayout(boolean cambio, int l, int t, int rr, int b) {
+        getLocationOnScreen(donde);
+        cy = cyPantalla - donde[1];
         final float alto = 52 * k, n = getChildCount();
         for (int i = 0; i < n; i++) {
             float arriba = cy + (i - (n - 1) / 2f) * alto - alto / 2f;
@@ -174,6 +179,9 @@ final class DialNexa extends ViewGroup {
 
     @Override protected void onDraw(Canvas c) {
         final long t = SystemClock.uptimeMillis();
+        // Si la ventana no quedó donde se pidió (un teléfono que no la deja pasar bajo la barra de estado), el centro se corrige solo
+        getLocationOnScreen(donde);
+        if (cy != cyPantalla - donde[1]) { cy = cyPantalla - donde[1]; requestLayout(); }
         final float e = quieto ? 1f : suave(Math.min(1f, (t - abreDesde) / (float) ABRE_MS));
         final float cx = centroX(), rr = r * e;
         // Lo de atrás se oscurece un poco: sigue viéndose la app

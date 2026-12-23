@@ -556,7 +556,7 @@ final class PanelNexa {
             p.y = t.arriba ? 0 : px(28);
             // Con el dial puesto, lo que resultó va justo debajo de la media luna, como en el diseño
             if (t.simple && dial != null) {
-                int total = s.getResources().getDisplayMetrics().heightPixels, tope = (int) (dial.abajo() + dial.radio() * 20 / 178);
+                int total = s.getResources().getDisplayMetrics().heightPixels, tope = (int) (dial.abajo() - marcoDial + dial.radio() * 20 / 178);
                 p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
                 p.y = Math.min(tope, total - px(150));
                 titulo.setMaxLines(Math.max(2, Math.min(6, (total - p.y - px(90)) / px(26))));
@@ -647,6 +647,7 @@ final class PanelNexa {
     // Tocar la burbuja abre la media luna del diseño pegada a su lado, y debajo el panel de siempre, que ya escucha.
     private DialNexa dial;
     private WindowManager.LayoutParams pDial;
+    private int marcoDial;                  // dónde empieza en la pantalla el marco de las demás ventanas de Nexa
     private boolean delDial;            // lo que se va a pedir lo eligió la persona en el dial
     private String subDial = "";        // el renglón gris de la tarjeta del resultado
 
@@ -659,7 +660,12 @@ final class PanelNexa {
             // Las medidas del diseño son para 390 de ancho; acostado, la media luna no pasa de la mitad del alto
             final float k = Math.min(ancho, alto * 0.5f) / 390f, r = 178 * k;
             final float tope = r + px(36), fondo = Math.max(tope, alto * 0.51f);
-            final float cy = Math.max(tope, Math.min(pBoton.y + px(28), fondo));
+            // La burbuja vive en el marco de las ventanas de Nexa, debajo de la barra de estado; la media luna cubre la
+            // pantalla entera, como en el diseño, así que su centro se da en la pantalla
+            final int[] lb = new int[2];
+            boton.getLocationOnScreen(lb);
+            final int marco = Math.max(0, Math.min(lb[1] - pBoton.y, px(96)));
+            final float cy = Math.max(tope, Math.min(pBoton.y + px(28), fondo)) + marco;
             // El panel va encima del dial: si ya estaba, se quita y abrir() lo pone de nuevo
             if (panel != null) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; escribiendo = false; teclado = false; }
             final DialNexa d = new DialNexa(s, derecha, cy, k, new DialNexa.Escucha() {
@@ -670,8 +676,10 @@ final class PanelNexa {
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
             p.gravity = Gravity.TOP | Gravity.START;
+            if (Build.VERSION.SDK_INT >= 30) { p.setFitInsetsTypes(0); p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; }
+            else if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             wm.addView(d, p);
-            dial = d; pDial = p;
+            dial = d; pDial = p; marcoDial = marco;
             subDial = "";
             boton.setVisibility(View.INVISIBLE);     // la media luna sale de donde estaba la burbuja y la reemplaza mientras está abierta
             Log.i(TAG, "dial: abierto a la " + (derecha ? "derecha" : "izquierda") + ", centro " + (derecha ? ancho : 0) + "," + Math.round(cy) + ", radio " + Math.round(r) + ", elegida «" + DialNexa.OPCIONES[d.elegida()] + "»");

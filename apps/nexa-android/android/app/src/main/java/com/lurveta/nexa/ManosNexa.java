@@ -3039,6 +3039,9 @@ public class ManosNexa extends AccessibilityService {
         boolean wifi = "wifi".equals(cual);
         String nombre = wifi ? "el wifi" : "el Bluetooth";
         Nodo palanca = null;
+        // Lo que de verdad pasa con el wifi lo dice el sistema, no el dibujo del interruptor: si ya está como se pidió, no se abre nada
+        final boolean real = wifi && wifiReal() >= 0;
+        if (real && (wifiReal() == 1) == encender) return new Hecho("ajuste", true, "El wifi ya estaba " + (encender ? "encendido" : "apagado"));
         // Primero el panel rápido del wifi; si no trae interruptor (o es Bluetooth), la pantalla completa de ajustes
         Intent[] caminos = wifi && Build.VERSION.SDK_INT >= 29 ? new Intent[] { new Intent(Settings.Panel.ACTION_WIFI), new Intent(Settings.ACTION_WIFI_SETTINGS) }
             : new Intent[] { new Intent(wifi ? Settings.ACTION_WIFI_SETTINGS : Settings.ACTION_BLUETOOTH_SETTINGS) };
@@ -3051,30 +3054,33 @@ public class ManosNexa extends AccessibilityService {
             long fin = SystemClock.uptimeMillis() + 4500;
             while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
                 dormir(600);
-                palanca = interruptor();
+                palanca = interruptor(wifi);
             }
             if (palanca != null || parar) break;
         }
         if (!abierto) return new Hecho("ajuste", false, "No pude abrir los ajustes de " + (wifi ? "wifi" : "Bluetooth"));
         if (palanca == null) return new Hecho("ajuste", false, "Te abrí los ajustes de " + (wifi ? "wifi" : "Bluetooth") + ", pero no encontré el interruptor. Ese toque queda en ti");
-        boolean estaba = palanca.info.isChecked();
+        boolean estaba = real ? wifiReal() == 1 : palanca.info.isChecked();
         if (estaba == encender) { performGlobalAction(GLOBAL_ACTION_BACK); return new Hecho("ajuste", true, (wifi ? "El wifi" : "El Bluetooth") + " ya estaba " + (encender ? "encendido" : "apagado")); }
         boolean ok = tocar(palanca);
-        // No se da por hecho: se vuelve a mirar el interruptor. Si el panel aún se estaba acomodando y el toque no entró,
-        // un segundo toque; y si tampoco, se dice la verdad en vez de «listo».
+        // No se da por hecho: se vuelve a mirar (el wifi, en el sistema; lo demás, en el interruptor). Si el panel aún se
+        // estaba acomodando y el toque no entró, un segundo toque; y si tampoco, se dice la verdad en vez de «listo».
         Boolean quedo = null;
         for (int vez = 0; vez < 2 && ok && !parar; vez++) {
             quedo = null;
-            long hasta = SystemClock.uptimeMillis() + 2600;
+            long hasta = SystemClock.uptimeMillis() + (real ? 4500 : 2600);
             while (SystemClock.uptimeMillis() < hasta && !parar) {
                 dormir(450);
-                Nodo p = interruptor();
-                if (p == null) continue;
-                quedo = p.info.isChecked();
+                if (real) quedo = wifiReal() == 1;
+                else {
+                    Nodo p = interruptor(wifi);
+                    if (p == null) continue;
+                    quedo = p.info.isChecked();
+                }
                 if (quedo == encender) break;
             }
             if (quedo == null || quedo == encender || vez == 1) break;
-            Nodo p = interruptor();
+            Nodo p = interruptor(wifi);
             if (p == null) break;
             Log.i(TAG, "ajuste: el interruptor no cambió, segundo toque");
             ok = tocar(p);
@@ -3085,9 +3091,27 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("ajuste", true, (encender ? "Encendí " : "Apagué ") + nombre);
     }
 
-    private Nodo interruptor() {
-        for (Nodo n : leerTodo()) if (n.r.width() > 0 && (n.clase.contains("Switch") || n.info.isCheckable())) return n;
-        return null;
+    private Nodo interruptor() { return interruptor(false); }
+
+    /** El primer interruptor a la vista; para el wifi, primero el que lleva su nombre (el panel puede traer también el de datos). */
+    private Nodo interruptor(boolean wifi) {
+        Nodo primero = null;
+        for (Nodo n : leerTodo()) {
+            if (n.r.width() <= 0 || !(n.clase.contains("Switch") || n.info.isCheckable())) continue;
+            if (!wifi) return n;
+            if (primero == null) primero = n;
+            String rotulo = (n.texto + " " + n.desc + " " + n.id).toLowerCase(java.util.Locale.ROOT);
+            if (rotulo.matches(".*wi.?fi.*")) return n;
+        }
+        return primero;
+    }
+
+    /** 1 si el wifi está encendido, 0 si apagado, -1 si este teléfono no lo deja saber. */
+    private int wifiReal() {
+        try {
+            int v = Settings.Global.getInt(getContentResolver(), Settings.Global.WIFI_ON, -1);
+            return v < 0 ? -1 : v == 0 || v == 3 ? 0 : 1;
+        } catch (Exception e) { return -1; }
     }
 
     /** Abre una app por nombre («whatsapp») o por paquete. Devuelve su nombre, o null si no está instalada. */
