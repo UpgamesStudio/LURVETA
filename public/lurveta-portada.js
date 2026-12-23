@@ -56,15 +56,15 @@
     };
     paso = requestAnimationFrame(seguir);
   };
-  const reproducir = () => { const r = v.play(); if (r && r.catch) r.catch(e => { if (e && e.name === 'NotAllowedError' && v.muted) { quiere = false; pintar(); } }); };   // ni sin sonido (p. ej. ahorro de batería): queda la imagen con el botón
+  const reproducir = () => { const mudo = v.muted, r = v.play(); if (r && r.catch) r.catch(e => { if (mudo && !probando && e && e.name === 'NotAllowedError') { quiere = false; pintar(); } }); };   // ni sin sonido (p. ej. ahorro de batería): queda la imagen con el botón
   const sonar = () => {
     if (probando) return;
     if (!v.muted) return rampa(1);
-    if (!puede) return;
+    if (!puede || v.paused || v.readyState < 3) return;   // se intenta con el video ya andando (el evento «playing» vuelve a pasar por aquí)
     probando = true; if (conVolumen) v.volume = 0;
     v.muted = false;
     const fin = bien => { probando = false; if (!bien) { puede = false; v.muted = true; } aplicar(); };   // bloqueado: sigue sin sonido hasta el próximo toque
-    Promise.resolve(v.play()).then(() => fin(!v.paused && !v.muted), e => fin(e && e.name === 'AbortError' && !v.muted));
+    Promise.resolve(v.play()).then(() => fin(!v.paused && !v.muted), () => fin(false));
   };
   const aplicar = () => {
     if (probando) return;
@@ -84,7 +84,9 @@
     puede = true; aplicar();
   };
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => window.addEventListener(t, permiso, { capture: true, passive: true }));
-  v.addEventListener('playing', () => caja.classList.add('v3l-en-video'));
+  v.addEventListener('playing', () => { caja.classList.add('v3l-en-video'); aplicar(); });
+  // Lo pausó el navegador, no nosotros (bloqueo tardío del sonido, una llamada…): sigue andando en silencio hasta el próximo toque
+  v.addEventListener('pause', () => { if (seVe() && !probando && !v.muted) { puede = false; cancelAnimationFrame(paso); v.muted = true; aplicar(); } });
   v.addEventListener('timeupdate', () => { enlace.hidden = !(v.currentTime > 44.6 && v.currentTime < 47.6); });   // al volver a empezar deja de poderse tocar
   document.addEventListener('visibilitychange', aplicar);
   new IntersectionObserver(e => {
