@@ -55,3 +55,13 @@ gancho() { timeout 20 $ADB shell "$B $1" > /dev/null 2>&1 || true; sleep "${2:-2
 # marca 'TITULO': vuelca lo que dijo e hizo Nexa desde la marca anterior, bajo un título que el resumen busca
 marca() { echo "--- $1 ---"; timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}" | tail -n "${3:-30}" || true; $ADB logcat -c || true; }
 foto() { timeout 15 $ADB exec-out screencap -p > "$S/$1.png" || true; }
+# espera_n 'patrón' N [segundos]: espera a que el registro de Nexa tenga N líneas con ese patrón (sin adivinar tiempos)
+espera_n() {
+  local i
+  for i in $(seq 1 "${3:-30}"); do
+    [ "$(timeout 10 $ADB logcat -d -s ManosNexa | grep -c "$1")" -ge "$2" ] && return 0
+    sleep 1
+  done
+  echo "NO LLEGÓ A TIEMPO: $2 × «$1»"
+  return 0
+}

@@ -48,9 +48,22 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida")) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
+            // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb
+            if (i.hasExtra("oido_prueba")) { PanelNexa.pruebaOido = "1".equals(i.getStringExtra("oido_prueba")); Log.i("ManosNexa", "prueba: lo oído llega por adb=" + PanelNexa.pruebaOido); return; }
+            if (i.hasExtra("oido")) { m.oidoDePrueba(i.getStringExtra("oido")); return; }
+            if (i.hasExtra("interrumpe")) { m.interrumpirVoz(); return; }
+            if (i.hasExtra("ajuste_voz")) {     // conversa=0|1, sonidos=0|1, interrumpir=0|1
+                for (String par : i.getStringExtra("ajuste_voz").split(",")) {
+                    String[] kv = par.split("=");
+                    boolean si = kv.length > 1 && "1".equals(kv[1]);
+                    if ("conversa".equals(kv[0])) Ajustes.conversa(app, si); else if ("sonidos".equals(kv[0])) Ajustes.sonidos(app, si); else if ("interrumpir".equals(kv[0])) Ajustes.interrumpir(app, si);
+                }
+                Log.i("ManosNexa", "prueba: voz conversa=" + Ajustes.conversa(app) + " sonidos=" + Ajustes.sonidos(app) + " interrumpir=" + Ajustes.interrumpir(app));
+                return;
+            }
             if (i.hasExtra("pin_prueba")) { ManosNexa.pruebaSecreto = "1".equals(i.getStringExtra("pin_prueba")); Log.i("ManosNexa", "prueba: el PIN llega por adb=" + ManosNexa.pruebaSecreto); return; }
             if (i.hasExtra("olvida")) { m.olvidarServidor(); Log.i("ManosNexa", "prueba: vuelve a preguntar al servidor por el plan y las imágenes"); return; }
             if (i.hasExtra("secreto")) { m.respuestaSecreta(i.getStringExtra("secreto")); return; }

@@ -83,6 +83,9 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("contactos", todosLosDeLlamadas())
                 .put("flotante", Ajustes.flotante(actividad))
                 .put("escucha", Ajustes.escucha(actividad) && EscuchaNexa.viva != null)
+                .put("conversa", Ajustes.conversa(actividad))
+                .put("sonidos", Ajustes.sonidos(actividad))
+                .put("interrumpir", Ajustes.interrumpir(actividad))
                 .toString();
         } catch (Exception e) {
             return "{}";
@@ -156,6 +159,14 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         Ajustes.flotante(actividad, si);
         ManosNexa m = ManosNexa.viva;
         if (m != null) m.flotante(si);
+    }
+
+    /** Ajustes de la conversación por voz: "conversa" (seguir oyendo entre órdenes), "sonidos" (tonos) e "interrumpir" (callarla hablándole). */
+    @JavascriptInterface
+    public void voz(String cual, boolean si) {
+        if ("conversa".equals(cual)) Ajustes.conversa(actividad, si);
+        else if ("sonidos".equals(cual)) Ajustes.sonidos(actividad, si);
+        else if ("interrumpir".equals(cual)) Ajustes.interrumpir(actividad, si);
     }
 
     // «Di nexa»: micrófono siempre encendido (EscuchaNexa)

@@ -51,6 +51,16 @@ final class Ajustes {
     static boolean llamadas(Context c) { return p(c).getBoolean("llamadas", true); }
     static void llamadas(Context c, boolean si) { p(c).edit().putBoolean("llamadas", si).apply(); }
 
+    // Conversación abierta: tras una orden, Nexa sigue oyendo un momento sin que haya que repetir «nexa» (encendida por defecto)
+    static boolean conversa(Context c) { return p(c).getBoolean("conversa", true); }
+    static void conversa(Context c, boolean si) { p(c).edit().putBoolean("conversa", si).apply(); }
+    // Un tono corto al empezar a oír y otro al dejar de oír, para quien no mira la pantalla (encendidos por defecto)
+    static boolean sonidos(Context c) { return p(c).getBoolean("sonidos", true); }
+    static void sonidos(Context c, boolean si) { p(c).edit().putBoolean("sonidos", si).apply(); }
+    // Callar a Nexa hablándole encima. Experimental: depende de que el teléfono quite bien el eco (apagado por defecto)
+    static boolean interrumpir(Context c) { return p(c).getBoolean("interrumpir", false); }
+    static void interrumpir(Context c, boolean si) { p(c).edit().putBoolean("interrumpir", si).apply(); }
+
     static String pendiente(Context c) {
         String v = p(c).getString("pendiente", "");
         if (!v.isEmpty()) p(c).edit().remove("pendiente").apply();

@@ -248,7 +248,7 @@
   }
   function callar() {
     if (N && S.hablando) N.callar();
-    S.hablando = null; marcarOir();
+    S.hablando = null; S.seguir = null; marcarOir();
   }
   function marcarOir() {
     document.querySelectorAll('.oir').forEach(b => {
@@ -276,6 +276,8 @@
       if (d.id !== S.hablando) return;
       S.hablando = null; marcarOir();
       if (S.llamada && S.llamada.estado === 'hablando') escucharLlamada();
+      // Conversación abierta: si el turno fue por voz, al terminar de leerlo el micrófono se abre solo para lo siguiente
+      else if (d.id === S.seguir && !S.llamada && !S.dictando && !S.enviando && !S.tarea && !document.hidden && conDictado() && telefono().conversa !== false) { S.seguir = null; S.seguimiento = true; dictar(); }
       return;
     }
     if (S.llamada) return oidoLlamada(evento, d);
@@ -285,9 +287,12 @@
     else if (evento === 'oido-final') {
       // El reconocedor da el texto final cuando pasan 1 o 2 segundos sin palabras: ahí se envía solo.
       // Sin texto (silencio desde el principio) no se envía nada.
+      const seguia = !!S.seguimiento;
       finDictado();
       const texto = String(d.texto || '').trim();
       if (campo) campo.value = '';
+      // «gracias» o «eso es todo» cierran la conversación abierta sin gastar un mensaje
+      if (seguia && CIERRE.test(llano(texto))) return;
       if (texto) { S.porVoz = true; preguntar(texto); }
     }
     else if (evento === 'oido-error') { finDictado(); if (d.codigo !== 'silencio') tostada(ERR_OIDO[d.codigo] || ERR_OIDO.fallo); }
@@ -299,7 +304,9 @@
     S.dictando = true; marcarDictado();
     N.escuchar();
   }
-  function finDictado() { S.dictando = false; marcarDictado(); }
+  function finDictado() { S.dictando = false; S.seguimiento = false; marcarDictado(); }
+  const llano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const CIERRE = /^(?:(?:no|ya|listo|ok|okay|bueno|vale|perfecto) )*(?:gracias|muchas gracias|mil gracias|eso es todo|eso era todo|nada mas|ya no mas|es todo|seria todo|chao|adios|hasta luego|ya|listo|ok|okay|vale|perfecto|no|nada)(?: (?:gracias|muchas gracias|eso es todo|nada mas|por ahora|nexa|chao))*$/;
   function marcarDictado() {
     const c = document.querySelector('.compositor'), m = document.querySelector('.mic'), q = document.getElementById('q');
     if (c) c.classList.toggle('dictando', S.dictando);
@@ -474,7 +481,7 @@
       Object.assign(turno, { estado: 'ok', texto: String(r.d.texto || '').trim() || (items.length ? `Encontré ${items.length} resultado${items.length === 1 ? '' : 's'}.` : 'Esta vez no tengo una respuesta.'), items, acciones: Array.isArray(r.d.acciones) ? r.d.acciones : [], lurs: r.d.lurs || null });
     }
     pintarHilo();
-    if (turno.estado === 'ok' && (S.leer || porVoz) && !S.llamada && conVoz()) leerTurno(turno);
+    if (turno.estado === 'ok' && (S.leer || porVoz) && !S.llamada && conVoz()) { const id = leerTurno(turno); if (porVoz) S.seguir = id; }
     else if (turno.estado === 'error' && porVoz && !S.llamada && conVoz()) N.hablar(String(turno.error || 'Nexa no pudo responder ahora.'), nuevoId());
     return turno;
   }
@@ -666,6 +673,9 @@
           h('p', null, 'Toca el botón del teléfono junto al micrófono y dile qué hacer. Mientras trabaja verás una burbuja con el botón Parar.'), ejemplos,
           palanca('flotante', e.flotante, 'Botón de Nexa sobre otras apps', 'Un botón flotante para pedirle algo sin abrir esta app.', (q, i) => { T.flotante(q); directo(q, i); }),
           palanca('escucha', e.escucha, 'Activarla diciendo «nexa»', 'Experimental. El micrófono queda siempre encendido: gasta batería y Android muestra un aviso fijo.', q => T.escucha(q)),
+          palanca('conversa', e.conversa !== false, 'Seguir oyendo entre órdenes', 'Después de una orden por voz, Nexa escucha unos segundos más sin que repitas «nexa». Se cierra con «gracias» o con silencio.', (q, i) => { T.voz('conversa', q); directo(q, i); }),
+          palanca('sonidos', e.sonidos !== false, 'Tonos al escuchar', 'Un tono corto cuando Nexa empieza a oírte y otro cuando deja de oír.', (q, i) => { T.voz('sonidos', q); directo(q, i); }),
+          palanca('interrumpir', !!e.interrumpir, 'Callarla hablándole encima', 'Experimental. Depende de que tu teléfono quite bien el eco; funciona mejor con audífonos.', (q, i) => { T.voz('interrumpir', q); directo(q, i); }),
           palanca('contactos', e.contactos, 'Contactos y llamadas', 'Para escribirle o llamar a alguien por su nombre, y para decirte quién llama y contestar por voz.', (q, i) => { if (q) T.pedirContactos(); else { directo(true, i); tostada('Ese permiso se quita en los ajustes de Android, en Aplicaciones, Nexa.'); } }),
           h('button', { class: 'fila', type: 'button', onclick: () => T.ajustesManos() }, h('span', null, 'Apagarlo', h('small', null, 'Se apaga en la accesibilidad de Android, donde lo encendiste.'))))
       : hoja(h('h3', null, 'Que Nexa use tu teléfono'),
@@ -710,7 +720,7 @@
     else texto = detalle || resultado;
     Object.assign(t.turno, { estado: 'ok', texto, items: [], acciones: [], voz: detalle ? resultado : '' });   // con detalle en pantalla, en voz va la versión corta
     pintarHilo();
-    if ((S.leer || t.turno.porVoz) && !S.llamada && conVoz() && !document.hidden) leerTurno(t.turno);
+    if ((S.leer || t.turno.porVoz) && !S.llamada && conVoz() && !document.hidden) { const id = leerTurno(t.turno); if (t.turno.porVoz) S.seguir = id; }
     t.listo(t.turno);
   }
   // Al volver a la app: avisos nuevos, una notificación tocada, el fin de una tarea o la accesibilidad recién encendida

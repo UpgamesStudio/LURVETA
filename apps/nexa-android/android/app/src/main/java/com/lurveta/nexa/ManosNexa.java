@@ -98,6 +98,7 @@ public class ManosNexa extends AccessibilityService {
     private PanelNexa panel;
     private LlamadasNexa llamadas;
     volatile boolean paraPanel;                  // el pedido en curso vino del panel o de la voz: el resultado vuelve ahí
+    private volatile boolean sinClave;           // el pedido en curso se oyó con la conversación abierta, sin «nexa»: un envío pide un «sí»
 
     // ── Vida del servicio ───────────────────────────────────────────────────────
     @Override
@@ -182,6 +183,20 @@ public class ManosNexa extends AccessibilityService {
             // Con la pantalla apagada o bloqueada: lo que no necesita desbloquear se hace igual; lo demás enciende, desbloquea
             // si puede y, si no, queda guardado para hacerlo apenas la persona desbloquee
             despierto = false;
+            // Con la conversación abierta nadie dijo «nexa»: pudo hablar otra persona o la tele. Ahí nada se envía sin un «sí».
+            if (sinClave) {
+                String q = null;
+                for (int i = 0; i < pasos.length() && q == null; i++) {
+                    JSONObject a = pasos.optJSONObject(i);
+                    if (a != null) q = Cuidado.preguntaDeEnvio(a.optString("tipo"), a.optString("contacto"), a.optString("app"), a.optString("texto"), a.optBoolean("enviar"));
+                }
+                if (q != null) {
+                    esperar("confirmar", "si", null, null, pasos.toString());
+                    Log.i(TAG, "conversación: un envío sin «nexa» pide confirmación");
+                    terminar(true, "CONFIRMAR", q, hechos);
+                    return;
+                }
+            }
             // Una orden nueva que usa la pantalla reemplaza lo que había quedado pendiente de una anterior
             if (necesitaPantalla(pasos)) pendientes = null;
             try {
@@ -234,7 +249,7 @@ public class ManosNexa extends AccessibilityService {
                 if (queda != null) { terminar(false, "BLOQUEADO", queda + " Cuando desbloquees, pídemelo otra vez.", hechos); return; }
             }
             Intento r = new Intento();
-            soloMirar = !Cuidado.pideActuar(tarea);
+            soloMirar = sinClave || !Cuidado.pideActuar(tarea);      // sin «nexa», al pensar pasos solo puede moverse y mirar
             freno = null;
             Log.i(TAG, "tarea pensada: " + (soloMirar ? "solo moverse y mirar" : "puede enviar o cambiar cosas"));
             try {
@@ -360,7 +375,7 @@ public class ManosNexa extends AccessibilityService {
             if ("preguntar".equals(tipo)) {
                 r.mensaje = a.optString("mensaje");
                 // «No sé cómo seguir» no es una pregunta para la persona: es quedarse sin camino
-                if (norma(r.mensaje).matches(".*(?:no se como|no encuentro|no veo como|donde (?:esta|puedo|encuentro|queda)|que toco|como sigo).*")) { r.atascado = true; r.mensaje = "No encontré por dónde se hace en este teléfono."; }
+                if (Cuidado.pideRuta(r.mensaje)) { r.atascado = true; r.mensaje = "No encontré por dónde se hace en este teléfono. Si lo abres tú, sigo desde ahí."; }
                 else r.codigo = "PREGUNTA";
                 return;
             }
@@ -455,6 +470,9 @@ public class ManosNexa extends AccessibilityService {
     void abrirPanel(boolean escuchar) {
         if (panel != null) panel.abrir(escuchar);
     }
+    /** Pruebas: lo que el panel «oye» llega por adb, y la interrupción también. */
+    void oidoDePrueba(String texto) { if (panel != null) panel.oyo(texto); }
+    void interrumpirVoz() { if (panel != null) panel.interrumpir(); }
 
     /** Se dijo «nexa»: con una orden detrás se hace de una vez; sola, se abre el panel a escuchar. */
     void despertar(String orden) {
@@ -478,9 +496,13 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Lo que la persona pide, escrito o dicho: orden directa, pregunta para Nexa o tarea que Nexa piensa. */
-    boolean pedir(String texto) {
+    boolean pedir(String texto) { return pedir(texto, false); }
+
+    /** oidoSinClave: se oyó con la conversación abierta, sin que dijeran «nexa». */
+    boolean pedir(String texto, boolean oidoSinClave) {
         if (texto == null || texto.trim().isEmpty()) return false;
         if (ocupado) return false;
+        sinClave = oidoSinClave;
         JSONObject e = espera;
         espera = null;
         if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
@@ -495,6 +517,11 @@ public class ManosNexa extends AccessibilityService {
                 if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {
                     if (publica) publicacion = null;
                     return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : "Listo, no envío nada")).toString());
+                }
+                if ("confirmar".equals(e.optString("tipo"))) {
+                    // El «sí» a un envío que se oyó sin «nexa». Cualquier otra cosa es un pedido nuevo y no se envía nada
+                    if (l.matches("^(?:si|claro|dale|hazlo|hagale|envialo|enviala|enviaselo|mandalo|mandala|mandaselo|envia|manda|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto)\\b.{0,30}$")) { sinClave = false; return ordenar(e.optString("texto")); }
+                    throw new IllegalStateException("pedido nuevo");
                 }
                 if (apaga) {
                     String modo = e.optString("texto");
@@ -647,7 +674,7 @@ public class ManosNexa extends AccessibilityService {
         ocupado = true;
         parar = false;
         ultimo = "";
-        ui.post(() -> ponerBurbuja("Nexa está en ello…"));
+        ui.post(() -> ponerBurbuja("en ello…"));
     }
 
     private void terminar(boolean bien, String codigo, String mensaje, JSONArray hechos) {
@@ -661,6 +688,7 @@ public class ManosNexa extends AccessibilityService {
         if (o != null) o.fin(r);
         if (paraPanel && panel != null) panel.resultado(r);
         paraPanel = false;
+        sinClave = false;
     }
 
     private static JSONArray ultimos(JSONArray a, int n) {

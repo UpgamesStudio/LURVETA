@@ -89,4 +89,31 @@ final class Cuidado {
         }
         return alguno;
     }
+
+    /**
+     * Con la conversación abierta (nadie dijo «nexa») pudo hablar otra persona o la tele: un paso que envía algo se
+     * convierte en una pregunta que repite a quién, por dónde y qué. Devuelve null si el paso no envía nada.
+     */
+    static String preguntaDeEnvio(String tipo, String contacto, String app, String texto, boolean enviar) {
+        String t = texto == null ? "" : texto.trim(), c = contacto == null ? "" : contacto.trim();
+        if ("whatsapp".equals(tipo) && !t.isEmpty()) {
+            boolean negocio = app != null && Parecido.llano(app).contains("business");
+            return "¿Le envío a " + (c.isEmpty() ? "ese contacto" : c) + " por WhatsApp" + (negocio ? " Business" : "") + ": «" + t + "»? Dime sí o no.";
+        }
+        if ("enviar".equals(tipo) || ("escribir".equals(tipo) && enviar)) return t.isEmpty() ? "¿Lo envío? Dime sí o no." : "¿Envío «" + t + "»? Dime sí o no.";
+        if ("publicar_subir".equals(tipo)) return "¿Lo publico? Dime sí o no.";
+        return null;
+    }
+
+    // Nexa nunca le pide a la persona que le explique cómo se hace algo en el teléfono: eso es quedarse sin camino
+    private static final Pattern RUTA = Pattern.compile(".*(?:no se como|no encuentro|no veo como|no logro encontrar|no pude encontrar|no se donde"
+        + "|donde (?:esta|estan|puedo|encuentro|queda|quedan|se encuentra|lo encuentro|la encuentro|se (?:activa|enciende|prende|cambia|hace))"
+        + "|que toco|como sigo|como llego|como (?:se hace|lo hago|accedo|entro|la activo|lo activo|se activa)|por donde (?:entro|se|es|voy|sigo)"
+        + "|(?:necesito|dame|dime|indicame|indiqueme|me (?:das|dices|indicas|puedes (?:dar|decir|indicar))|puedes (?:darme|decirme|indicarme)) (?:la |una |el |cual es la |cual es el )?(?:ruta|camino|ubicacion|menu|opcion|ajuste|seccion|pasos)"
+        + "|cual es la ruta|en que (?:menu|parte|seccion|ajuste|pantalla)(?: de \\w+(?: \\w+)?)? (?:esta|queda|se encuentra)|sabes donde|me (?:guias|orientas|ayudas a encontrar)).*");
+
+    /** ¿El «mensaje» de Nexa le está pidiendo a la persona la ruta de un menú o cómo se hace algo? */
+    static boolean pideRuta(String mensaje) {
+        return RUTA.matcher(Parecido.llano(mensaje)).matches();
+    }
 }

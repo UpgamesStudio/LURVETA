@@ -212,7 +212,13 @@ const RESPUESTAS = {
     c.prueba('al callar, lo dictado se envía solo', dictados.length === antesDictado + 1 && dictados.pop().cuerpo.mensaje === 'cuántas descargas tengo hoy' && await p.inputValue('#q') === '' && await p.locator('.compositor.dictando').count() === 0);
     const dicho = (await voz(p)).filter(v => v[0] === 'hablar').pop();
     c.prueba('y la respuesta a lo dictado se lee en voz alta', !!dicho && dicho[1].startsWith('Claro. Hoy tienes dos publicaciones aprobadas.'));
+    const escuchasAntes = (await voz(p)).filter(v => v[0] === 'escuchar').length;
     await aviso(p, 'voz-fin', { id: dicho[2] });
+    c.prueba('conversación abierta: tras leer la respuesta a lo dictado, el micrófono se abre solo', await p.locator('.compositor.dictando').count() === 1 && (await voz(p)).filter(v => v[0] === 'escuchar').length === escuchasAntes + 1);
+    await aviso(p, 'oido-final', { texto: 'Gracias, eso es todo' });
+    await aviso(p, 'voz-fin', { id: dicho[2] });
+    await p.waitForTimeout(200);
+    c.prueba('conversación abierta: «gracias» o «eso es todo» la cierran sin gastar un mensaje', pedidos.filter(x => x.ruta === '/nexus/chat').length === antesDictado + 1 && await p.locator('.compositor.dictando').count() === 0);
     await p.click('.mic'); await aviso(p, 'oido-final', { texto: '' });
     await p.waitForTimeout(250);
     c.prueba('si no dijiste nada, no se envía ningún mensaje', pedidos.filter(x => x.ruta === '/nexus/chat').length === antesDictado + 1 && await p.locator('.compositor.dictando').count() === 0);
@@ -226,6 +232,7 @@ const RESPUESTAS = {
     c.prueba('el botón pasa a «Parar»', /Parar/.test(await p.locator('.oir').last().textContent()));
     await aviso(p, 'voz-fin', { id: leido[2] });
     c.prueba('al terminar de leer vuelve a «Escuchar»', /Escuchar/.test(await p.locator('.oir').last().textContent()));
+    c.prueba('conversación abierta: una pregunta escrita no abre el micrófono al leerla', await p.locator('.compositor.dictando').count() === 0);
 
     c.seccion('Modo conversación');
     await p.waitForSelector('.tostada', { state: 'detached' });

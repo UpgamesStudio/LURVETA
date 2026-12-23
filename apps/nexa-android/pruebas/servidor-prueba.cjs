@@ -134,7 +134,7 @@ http.createServer((req, res) => {
       console.log('   pantalla:', nodos.slice(0, 14).map(n => (n.t || n.d || n.c) + (n.k ? '*' : '')).join(' | '));
       console.log('   historial:', JSON.stringify((d.historial || []).slice(-2)));
       // Nexa nunca debe verse a sí misma: ni su panel ni su burbuja llegan en la pantalla que manda
-      if (nodos.some(n => /^(Hablar|Escribe lo que necesitas|Nexa está en ello)/.test(n.t || n.d || ''))) console.log('   ¡VE SU PROPIO PANEL!');
+      if (nodos.some(n => /^(Hablar|Escribe lo que necesitas|Nexa está en ello|Nexa · en ello)/.test(n.t || n.d || ''))) console.log('   ¡VE SU PROPIO PANEL!');
       let accion;
       // El caso del sticker, en la app de mensajería de mentira: un cerebro que se equivoca a propósito. Toca la primera
       // «Mamita» que ve y, si cae en el estado, intenta responderlo. La app tiene que impedirlo cuando nadie pidió enviar.

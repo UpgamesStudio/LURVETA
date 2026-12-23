@@ -193,6 +193,13 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"whatsapp\",\"contacto\":\"mamá\",\"app\":\"whatsapp\",\"texto\":\"ya voy\"}]", "envíale a mamá por WhatsApp que ya voy", "dile a mamá por WhatsApp que ya voy", "mándale un mensaje a mi mamá por WhatsApp que diga ya voy", "escríbele a mamá por WhatsApp ya voy");
         varias("[{\"tipo\":\"captura\"}]", "toma una captura", "toma un pantallazo", "haz una captura de pantalla", "saca un screenshot");
         varias("[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]", "prende la linterna", "enciende la linterna", "activa el flash", "pon la linterna");
+        // 0.5: la linterna dicha de cualquier forma sale directa (lo reportó con «¿dónde está la opción de la linterna?»)
+        varias("[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]", "alúmbrame", "pon la luz del celular", "activa la linterna del celular", "prende el flash del celular", "necesito luz",
+            "prende la luz", "ilumíname aquí por favor", "dame luz que no veo nada", "enciéndeme la lucecita del cel", "linterna", "pon la luz", "necesito la linterna", "alumbra aquí");
+        varias("[{\"tipo\":\"linterna\",\"estado\":\"apagar\"}]", "apaga la luz", "quita la linterna ya", "apaga el flash del celular", "deja de alumbrar", "quita la luz del celular");
+        es("sube la luz de la pantalla", "[{\"tipo\":\"brillo\",\"direccion\":\"subir\"}]");
+        es("no veo nada", "[{\"tipo\":\"brillo\",\"direccion\":\"subir\"}]");
+        es("pon luz de luna en spotify", "[{\"tipo\":\"musica\",\"texto\":\"luz de luna\",\"app\":\"spotify\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "describe lo que hay en mi pantalla", "describe la pantalla", "qué hay en la pantalla", "dime qué hay en mi pantalla", "qué ves en la pantalla", "explícame lo que hay en la pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "lee la pantalla", "léeme la pantalla", "qué dice la pantalla", "lee lo que dice en mi pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "traduce la pantalla", "traduce lo que dice mi pantalla", "tradúceme la pantalla", "traduce lo que hay en la pantalla");
