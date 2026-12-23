@@ -250,6 +250,42 @@ public class ManosNexa extends AccessibilityService {
         return OidoClave.enPausa() ? "pausada" : "oyendo";
     }
 
+    /** Pantalla 1-5: la nota corta bajo «Despertar con «Nexa»»: si oye y por cuál reconocedor. */
+    String oidoCorto() {
+        String e = oidoEstado();
+        OidoClave o = OidoClave.activo;
+        switch (e) {
+            case "apagada": return "Apagado: te oigo cuando tocas la burbuja";
+            case "sin_permiso": return "No te oigo: falta el permiso del micrófono";
+            case "sorda": return "No te estoy oyendo: Android no me deja el micrófono";
+            case "muda": return "No te estoy oyendo: el micrófono solo me entrega silencio";
+            case "fallando": return "No te estoy oyendo: " + OidoClave.falla(o == null ? 0 : o.ultimoError());
+            default: {
+                boolean enTel = o != null && o.reconocedor().startsWith("dentro");
+                String t = "Te oigo por el reconocedor " + (enTel ? "del teléfono" : "de la burbuja") + ".";
+                String[] f = Ajustes.oidoFalla(this).split("\\|");
+                if (!enTel && f.length == 4 && f[1].startsWith("dentro") && (f[0].equals("12") || f[0].equals("13"))) t += " El del teléfono no tiene español.";
+                return t;
+            }
+        }
+    }
+
+    /** Pantalla 1-5: «Hoy 12:21 · no tiene el español (código 12)», o "" si nunca falló. */
+    String oidoUltimaFalla() {
+        String[] f = Ajustes.oidoFalla(this).split("\\|");
+        if (f.length != 4) return "";
+        try {
+            int cod = Integer.parseInt(f[0]);
+            long t = Long.parseLong(f[3]);
+            java.util.Calendar c = java.util.Calendar.getInstance(), hoy = java.util.Calendar.getInstance();
+            c.setTimeInMillis(t);
+            String dia = c.get(java.util.Calendar.YEAR) == hoy.get(java.util.Calendar.YEAR) && c.get(java.util.Calendar.DAY_OF_YEAR) == hoy.get(java.util.Calendar.DAY_OF_YEAR) ? "Hoy"
+                : c.get(java.util.Calendar.YEAR) == hoy.get(java.util.Calendar.YEAR) && c.get(java.util.Calendar.DAY_OF_YEAR) == hoy.get(java.util.Calendar.DAY_OF_YEAR) - 1 ? "Ayer"
+                : new java.text.SimpleDateFormat("d 'de' MMMM", new java.util.Locale("es")).format(new java.util.Date(t));
+            return dia + " " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.ROOT).format(new java.util.Date(t)) + " · " + OidoClave.falla(cod) + " (código " + cod + ")";
+        } catch (Exception e) { return ""; }
+    }
+
     /** Cómo está el oído de «nexa», en una línea para los ajustes de la app: si oye, por dónde, y la última falla que tuvo. */
     String oidoNota() {
         String e = oidoEstado();
@@ -1516,6 +1552,8 @@ public class ManosNexa extends AccessibilityService {
             }
             case "whatsapp": return recado(a);
             case "prefiere": return prefiere(a.optString("contacto"), a.optString("app"));
+            case "olvidar": return olvidarDe(a.optString("que"), a.optString("contacto"));
+            case "aprendido": return aprendidoDicho();
             case "trato": return trato(a.optString("contacto"), a.optString("trato"));
             case "buscar": return buscarEnWeb(texto, a.optString("donde"));
             case "musica": return musica(a.optString("app"), texto);
@@ -2628,6 +2666,38 @@ public class ManosNexa extends AccessibilityService {
             Registro.i(TAG, "mensajes: volví a " + antes);
             return nombre;
         } catch (Exception e) { Registro.i(TAG, "mensajes: no pude volver a la app anterior (" + e.getClass().getSimpleName() + ")"); return null; }
+    }
+
+    /** «Olvida que a mamita le hablo de tú»: borra ese dato de esa persona (pantalla 3-4, por voz). */
+    private Hecho olvidarDe(String que, String contacto) {
+        String quien = Parecido.compacto(Parecido.llano(contacto).replaceFirst("^(?:mi|a mi) ", ""));
+        org.json.JSONArray l = Ajustes.aprendido(this);
+        for (int i = 0; i < l.length(); i++) {
+            JSONObject x = l.optJSONObject(i);
+            if (x == null || !que.equals(x.optString("que"))) continue;
+            String n = Parecido.compacto(x.optString("nombre"));
+            if (quien.isEmpty() || !(n.equals(quien) || n.startsWith(quien) || quien.startsWith(n))) continue;
+            Ajustes.olvidar(this, que, x.optString("clave"));
+            return new Hecho("olvidar", true, "trato".equals(que) ? "Listo, olvidé cómo le hablas a " + x.optString("nombre") + ". La próxima vez te pregunto." : "Listo, olvidé por cuál app le escribes a " + x.optString("nombre") + ". La próxima vez te pregunto.");
+        }
+        return new Hecho("olvidar", true, "No tenía guardado " + ("trato".equals(que) ? "cómo le hablas" : "por cuál app le escribes") + " a " + contacto + ".");
+    }
+
+    /** «¿Qué has aprendido de mí?»: lo mismo que la pantalla 3-4, dicho en voz alta. */
+    private Hecho aprendidoDicho() {
+        org.json.JSONArray l = Ajustes.aprendido(this);
+        if (l.length() == 0) return new Hecho("aprendido", true, "Todavía no he aprendido nada de ti. Cuando me digas cómo le hablas a alguien o por cuál app le escribes, lo recuerdo aquí en el teléfono.");
+        StringBuilder b = new StringBuilder();
+        int n = Math.min(l.length(), 6);
+        for (int i = 0; i < n; i++) {
+            JSONObject x = l.optJSONObject(i);
+            if (x == null) continue;
+            String v = x.optString("valor");
+            b.append(i == 0 ? "" : i == n - 1 ? " y " : ", ").append("trato".equals(x.optString("que")) ? "a " + x.optString("nombre") + " le hablas de " + ("usted".equals(v) ? "usted" : "tú")
+                : "a " + x.optString("nombre") + " le escribes por " + (v.contains("business") ? "WhatsApp Business" : "WhatsApp"));
+        }
+        String t = "Sé que " + b + "." + (l.length() > n ? " Y " + (l.length() - n) + " cosas más, en Ajustes." : "") + " Para borrar algo, di «olvida que a…».";
+        return new Hecho("aprendido", true, t).reservado();
     }
 
     private Hecho prefiere(String contacto, String app) {

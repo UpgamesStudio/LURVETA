@@ -179,6 +179,20 @@ span.ob-t { display: block; }
 .ob-ajuste i { flex: none; margin-top: 7px; position: relative; width: 58px; height: 34px; border-radius: 17px; background: #3A3840; transition: background-color .2s ease; }
 .ob-ajuste i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--crema); transition: transform .2s ease, background-color .2s ease; }
 .ob-ajuste[aria-checked='true'] i { background: var(--ambar); } .ob-ajuste[aria-checked='true'] i::after { transform: translateX(24px); background: var(--fondo); }
+/* 0.6: pantallas 1-5, 2-5 y 3-4 (tarjetas de 342 de ancho y radio 26) */
+.ob-aj-t { width: 100%; min-height: 118px; gap: 10px; padding: 22px 20px 20px 24px; border-radius: 26px; background: var(--tarjeta); text-align: left; }
+.ob-aj-t > span { padding-top: 0 !important; } .ob-aj-t .ob-t + .ob-t { margin-top: 6px !important; }
+.ob-aj-t i { margin-top: 8px; width: 48px; height: 28px; border-radius: 14px; background: var(--boton); }
+.ob-aj-t i::after { left: 3px; top: 3px; width: 22px; height: 22px; background: var(--fondo); }
+.ob-aj-t[aria-checked='true'] i::after { transform: translateX(20px); }
+.ob-aj-problema { display: flex; flex-direction: column; gap: 4px; min-height: 96px; padding: 25px 24px 18px; border-radius: 26px; border: 1.4px solid #2E2D33; }
+.ob-aj-persona { display: flex; align-items: flex-start; gap: 16px; min-height: 84px; padding: 19px 24px 14px; border-radius: 26px; background: var(--tarjeta); }
+.ob-aj-persona > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ob-aj-avatar { flex: none; width: 40px; height: 40px; margin-top: 3px; border-radius: 50%; background: var(--boton); display: flex; align-items: center; justify-content: center; }
+.ob-aj-link { flex: none; min-height: 44px; margin: -10px -10px 0 0; padding: 10px; display: flex; align-items: flex-start; }
+.ob-aj-cosa { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 108px; padding: 19px 24px 11px; border-radius: 26px; background: var(--tarjeta); }
+.ob-aj-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ob-aj-pie .ob-aj-link { margin: -12px -10px -12px 0; align-items: center; }
 :where(.ob-escena) hr { height: 1px; border: 0; background: var(--carril); }
 .ob-va { display: flex; align-items: center; justify-content: space-between; min-height: 46px; } .ob-va .ob-ico { color: var(--gris); }
 .ob-salir .ob-t { color: #FF8B73; }

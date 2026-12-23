@@ -112,6 +112,8 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("flotante", Ajustes.flotante(actividad))
                 .put("escucha", Ajustes.escucha(actividad) && OidoClave.activo != null)
                 .put("oido", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoNota())
+                .put("oidoCorto", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoCorto())
+                .put("oidoFalla", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoUltimaFalla())
                 .put("conversa", Ajustes.conversa(actividad))
                 .put("sonidos", Ajustes.sonidos(actividad))
                 .put("interrumpir", Ajustes.interrumpir(actividad))
@@ -203,6 +205,14 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         ManosNexa m = ManosNexa.viva;
         return m == null || nombre == null ? "{}" : m.persona(nombre, app == null ? "" : app);
     }
+
+    // Pantallas 2-5 y 3-4: lo que Nexa aprendió de cada persona (solo en el teléfono)
+    @JavascriptInterface
+    public String aprendido() { return Ajustes.aprendido(actividad).toString(); }
+    @JavascriptInterface
+    public void olvidar(String que, String clave) { if (que != null && clave != null) Ajustes.olvidar(actividad, que, clave); }
+    @JavascriptInterface
+    public String cambiarApp(String clave) { return clave == null ? "" : Ajustes.cambiarApp(actividad, clave); }
 
     // Contactos: para «envíale a mamá por WhatsApp…»
     @JavascriptInterface

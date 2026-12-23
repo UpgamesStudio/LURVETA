@@ -323,21 +323,70 @@
     return { nodo: pantalla('permisos', { cab: cabecera('Primeros pasos', ac, { avisos: false, menu: false }), cuerpo: [centrado(240, 100, aro, linea(34, `${Math.min(n, dados + 1)} de ${n}`, { p: 500, centro: true, lh: 38 }), linea(18, 'permisos', { c: 'gris', centro: true })), N(384, 268, columna('ob-permisos', 384, filas, 'ol'))], pie: [boton(692, 68, txt, ac.dar, { tono: 'claro' }), N(768, 44, leer)] }) };
   };
   /** grupos: [{ titulo, filas: [{ id, nombre, nota?, si }] }] */
-  P.ajustes = function ({ grupos }, ac = {}) {
-    const cuerpo = []; let y = 112;
+  /** Cabecera de las pantallas 0.6 de ajustes (1-5, 2-5, 3-4): logo, título y el menú, que aquí vuelve. */
+  function cabMenu(titulo, al) {
+    return h('header', { class: 'ob-cab' }, O.logo(26), h('h1', { tabindex: -1, 'data-titulo': '' }, titulo), bIcono('menu', 'Volver', al));
+  }
+  /** Un ajuste en su tarjeta, como en la pantalla 1-5: nombre, nota debajo y el interruptor a la derecha. */
+  function ajuste(f, ac) {
+    const b = h('button', { type: 'button', role: 'switch', class: 'ob-ajuste ob-aj-t', 'aria-checked': String(!!f.si), onclick: () => { f.si = !f.si; b.setAttribute('aria-checked', String(f.si)); (ac.cambia || nada)(f.id, f.si); } },
+      h('span', {}, linea(20, f.nombre, { p: 500, tag: 'span', lh: 26 }), f.nota ? linea(16, f.nota, { c: 'gris', tag: 'span', lh: 22 }) : null), h('i', { 'aria-hidden': 'true' }));
+    return b;
+  }
+
+  /**
+   * Pantalla 1-5 aprobada: «Voz» con sus tarjetas, el último problema del oído en un recuadro y cómo preguntar por él.
+   * Lo demás (teléfono, pantalla, las otras pantallas y la sesión) sigue debajo, con las mismas tarjetas.
+   */
+  P.ajustes = function ({ grupos, problema, pista }, ac = {}) {
+    const cuerpo = []; let y = 128;
     grupos.forEach((g, i) => {
-      if (i) y += 12;
-      cuerpo.push(T(y + 14, 17, g.titulo, { p: 500, c: 'ambar', tag: 'h2' })); y += 34;
-      g.filas.forEach(f => {
-        const alto = f.nota ? 62 : 54, b = h('button', { type: 'button', role: 'switch', class: 'ob-ajuste', 'aria-checked': String(!!f.si), onclick: () => { f.si = !f.si; b.setAttribute('aria-checked', String(f.si)); (ac.cambia || nada)(f.id, f.si); } }, h('span', {}, linea(19, f.nombre, { p: 500, tag: 'span' }), f.nota ? linea(16, f.nota, { c: 'gris', tag: 'span' }) : null), h('i', { 'aria-hidden': 'true' }));
-        b.style.minHeight = alto - 4 + 'px'; b.classList.toggle('ob-con-nota', !!f.nota);
-        cuerpo.push(N(y, alto - 4, b)); y += alto;
-      });
+      if (i) y += 66;
+      cuerpo.push(T(y, 26, g.titulo, { p: 500, tag: 'h2' })); y += 32;
+      g.filas.forEach((f, k) => { if (k) y += 12; cuerpo.push(N(y, 118, ajuste(f, ac))); y += 118; });
+      if (i === 0) {
+        if (problema) {
+          y += 18;
+          cuerpo.push(N(y, 96, h('div', { class: 'ob-aj-problema', role: 'note' }, linea(18, problema.titulo, { p: 500, tag: 'span', lh: 23 }), linea(16, problema.nota, { c: 'gris', tag: 'span', lh: 22 }))));
+          y += 96;
+        }
+        if (pista) { cuerpo.push(T(y + 56, 17, pista, { c: 'gris', lh: 24, n: 2 })); y += 72; }
+      }
     });
-    cuerpo.push(N(y + 2, 1, h('hr', {})), T(y + 30, 16, 'El tamaño de letra y las animaciones siguen los de tu teléfono.', { c: 'gris', lh: 22, n: 2 })); y += 78;
+    cuerpo.push(N(y + 30, 1, h('hr', {})), T(y + 58, 16, 'El tamaño de letra y las animaciones siguen los de tu teléfono.', { c: 'gris', lh: 22, n: 2 })); y += 106;
     for (const [txt, al] of [['Empezar conversación nueva', ac.nueva], ['Abrir Lurveta', ac.lurveta]]) { cuerpo.push(N(y - 15, 46, h('button', { type: 'button', class: 'ob-va', onclick: al || nada }, linea(19, txt, { p: 500, tag: 'span' }), icono('flecha', 24, 1.8)))); y += 46; }
     cuerpo.push(N(y - 13, 46, h('button', { type: 'button', class: 'ob-va ob-salir', onclick: ac.salir || nada }, linea(19, 'Cerrar sesión', { p: 500, tag: 'span' }))));
-    const t = h('h1', { tabindex: -1, 'data-titulo': '' }, 'Ajustes'); letra(t, 22);
-    return { nodo: pantalla('ajustes', { cab: h('header', { class: 'ob-cab ob-cab-a' }, bIcono('atras', 'Volver', ac.volver, { z: 28, trazo: 2 }), t), cuerpo }) };
+    return { nodo: pantalla('ajustes', { cab: cabMenu('Ajustes', ac.volver), cuerpo }) };
+  };
+
+  /** Pantalla 2-5 aprobada: por cuál app le escribe a cada persona, con «Cambiar», y «Listo» abajo. */
+  P.apps = function ({ personas = [] }, ac = {}) {
+    const cuerpo = [T(130, 17, 'Cuando les escribo o los llamo, uso esta app sin preguntarte.', { c: 'gris', lh: 24, n: 2 })];
+    let y = 196;
+    if (!personas.length) { cuerpo.push(T(y + 24, 19, 'Todavía no sé por cuál app le escribes a nadie. La primera vez que le escribas a alguien, te pregunto y lo recuerdo.', { lh: 26, n: 3 })); y += 84; }
+    personas.forEach((q, i) => {
+      if (i) y += 12;
+      const av = h('span', { class: 'ob-aj-avatar', 'aria-hidden': 'true' }, linea(19, (q.nombre || '?').trim().charAt(0).toUpperCase(), { p: 500, tag: 'span' }));
+      const cambiar = h('button', { type: 'button', class: 'ob-aj-link', 'aria-label': `Cambiar la app de ${q.nombre}. Ahora ${q.app}`, onclick: () => (ac.cambiar || nada)(i) }, linea(15, 'Cambiar', { p: 500, c: 'ambar', tag: 'span' }));
+      cuerpo.push(N(y, 84, h('div', { class: 'ob-aj-persona' }, av, h('span', {}, linea(20, q.nombre, { p: 500, tag: 'span', lh: 25 }), linea(16, 'Siempre por ' + q.app, { c: 'gris', tag: 'span', lh: 20 })), cambiar)));
+      y += 84;
+    });
+    cuerpo.push(T(y + 28 + 17 * .8 + 3.5, 17, 'Dilo por voz: «a Nati escríbele siempre por WhatsApp Business».', { c: 'gris', lh: 24, n: 2 }));
+    return { nodo: pantalla('apps', { cab: cabMenu('Tu app con cada persona', ac.volver), cuerpo, pie: [boton(744, 68, 'Listo', ac.listo || ac.volver, { tono: 'tarjeta' })] }) };
+  };
+
+  /** Pantalla 3-4 aprobada: lo que aprendió, cada cosa en su tarjeta con de dónde lo sabe y «Olvida esta». */
+  P.aprendi = function ({ cosas = [] }, ac = {}) {
+    const cuerpo = [T(130, 17, 'Lo uso para entenderte a la primera. Nada de esto sale del teléfono.', { c: 'gris', lh: 24, n: 2 })];
+    let y = 196;
+    if (!cosas.length) { cuerpo.push(T(y + 24, 19, 'Todavía no he aprendido nada de ti. Cuando me digas cómo le hablas a alguien o por cuál app le escribes, lo verás aquí.', { lh: 26, n: 3 })); y += 84; }
+    cosas.forEach((c, i) => {
+      if (i) y += 14;
+      const olvida = h('button', { type: 'button', class: 'ob-aj-link', 'aria-label': `Olvida esta: ${c.texto}`, onclick: () => (ac.olvidar || nada)(i) }, linea(15, 'Olvida esta', { p: 500, c: 'ambar', tag: 'span' }));
+      cuerpo.push(N(y, 108, h('div', { class: 'ob-aj-cosa' }, linea(19, c.texto, { p: 500, tag: 'span', lh: 26 }), h('span', { class: 'ob-aj-pie' }, linea(15, c.nota, { c: 'gris', tag: 'span', lh: 19 }), olvida))));
+      y += 108;
+    });
+    cuerpo.push(T(y + 28 + 17 * .8 + 3.5, 17, 'Dilo por voz: «olvida que a mamita le hablo de tú».', { c: 'gris', lh: 24, n: 2 }));
+    return { nodo: pantalla('aprendi', { cab: cabMenu('Lo que aprendí de ti', ac.volver), cuerpo }) };
   };
 })(window.Orbita);

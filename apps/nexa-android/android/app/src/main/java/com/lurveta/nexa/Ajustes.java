@@ -68,9 +68,51 @@ final class Ajustes {
     // Cómo le escribe a cada persona: por cuál WhatsApp y si de tú o de usted. Lo dice o lo elige la persona y se
     // guarda solo en el teléfono, con el nombre del contacto en llano como clave. "" = todavía no se sabe.
     static String appDe(Context c, String contacto) { return p(c).getString("app_de:" + Parecido.compacto(contacto), ""); }
-    static void appDe(Context c, String contacto, String app) { p(c).edit().putString("app_de:" + Parecido.compacto(contacto), app == null ? "" : app).apply(); }
+    static void appDe(Context c, String contacto, String app) { recordar(c, "app_de:", contacto, app); }
     static String tratoDe(Context c, String contacto) { return p(c).getString("trato_de:" + Parecido.compacto(contacto), ""); }
-    static void tratoDe(Context c, String contacto, String trato) { p(c).edit().putString("trato_de:" + Parecido.compacto(contacto), trato == null ? "" : trato).apply(); }
+    static void tratoDe(Context c, String contacto, String trato) { recordar(c, "trato_de:", contacto, trato); }
+
+    // Con cada dato se guarda también el nombre tal como está en los contactos y cuándo se aprendió, para las pantallas
+    // 2-5 («Tu app con cada persona») y 3-4 («Lo que aprendí de ti»). Todo queda en el teléfono.
+    private static void recordar(Context c, String que, String contacto, String valor) {
+        String k = Parecido.compacto(contacto);
+        SharedPreferences.Editor e = p(c).edit().putString(que + k, valor == null ? "" : valor);
+        if (valor != null && !valor.isEmpty()) e.putString("nombre_de:" + k, contacto).putLong("cuando_" + que + k, System.currentTimeMillis());
+        e.apply();
+    }
+
+    /** Lo aprendido de cada persona: [{ clave, nombre, que: "app"|"trato", valor, cuando }]. */
+    static org.json.JSONArray aprendido(Context c) {
+        org.json.JSONArray l = new org.json.JSONArray();
+        try {
+            java.util.List<String> claves = new java.util.ArrayList<>(p(c).getAll().keySet());
+            java.util.Collections.sort(claves);
+            for (String k : claves) {
+                String que = k.startsWith("app_de:") ? "app" : k.startsWith("trato_de:") ? "trato" : null;
+                if (que == null) continue;
+                String v = p(c).getString(k, "");
+                if (v.isEmpty()) continue;
+                String clave = k.substring(k.indexOf(':') + 1);
+                l.put(new org.json.JSONObject().put("clave", clave).put("nombre", p(c).getString("nombre_de:" + clave, clave)).put("que", que).put("valor", v)
+                    .put("cuando", p(c).getLong("cuando_" + k, 0)));
+            }
+        } catch (Exception ignorada) { /* lo que se pudo leer */ }
+        return l;
+    }
+
+    /** «Olvida esta»: borra ese dato de esa persona (que: "app" o "trato"). */
+    static void olvidar(Context c, String que, String clave) {
+        String k = ("app".equals(que) ? "app_de:" : "trato_de:") + clave;
+        p(c).edit().remove(k).remove("cuando_" + k).apply();
+    }
+
+    /** «Cambiar» en 2-5: la otra app de mensajes para esa persona. */
+    static String cambiarApp(Context c, String clave) {
+        String ahora = p(c).getString("app_de:" + clave, "");
+        String otra = ahora.contains("business") ? "whatsapp" : "whatsapp business";
+        p(c).edit().putString("app_de:" + clave, otra).putLong("cuando_app_de:" + clave, System.currentTimeMillis()).apply();
+        return otra;
+    }
 
     /** Lo privado (mensajes, agenda, cámara, ubicación) con el celular bloqueado: por defecto pide desbloquear. */
     static boolean privadoBloqueado(Context c) { return p(c).getBoolean("privado_bloqueado", false); }

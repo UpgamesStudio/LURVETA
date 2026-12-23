@@ -400,6 +400,14 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"mirar\",\"modo\":\"otra\"}]", "y este", "y esta", "y ahora", "mira otra vez", "y este otro", "y este qué es", "mira de nuevo");
         // «¿Qué es esto?» o «mira» solos: la cámara si está delante o se acaba de usar; si no, pregunta «¿Miro por la cámara o la pantalla?»
         varias("[{\"tipo\":\"mirar\",\"modo\":\"duda\"}]", "mira", "qué es esto", "qué es eso", "y esto qué es", "¿qué es esto?");
+        // 0.6, punto 32: el tono del alma por voz; «la serie» no es «seria»
+        varias("[{\"tipo\":\"tono\",\"modo\":\"seria\"}]", "más seria", "ponte seria", "habla más seria por favor", "al grano", "sin adornos");
+        varias("[{\"tipo\":\"tono\",\"modo\":\"tierna\"}]", "más tierna", "sé más tierna", "vuelve a ser tierna", "más cariñosa");
+        es("ponme la serie de netflix", "[{\"tipo\":\"musica\",\"texto\":\"la serie de netflix\"}]");
+        // 0.6, pantallas 2-5 y 3-4: lo aprendido de cada persona, por voz
+        es("olvida que a mamita le hablo de tú", "[{\"tipo\":\"olvidar\",\"que\":\"trato\",\"contacto\":\"mamita\"}]");
+        es("olvida por cuál app le escribo a nati", "[{\"tipo\":\"olvidar\",\"que\":\"app\",\"contacto\":\"nati\"}]");
+        varias("[{\"tipo\":\"aprendido\"}]", "qué has aprendido de mí", "qué sabes de mí", "qué aprendiste de mí");
         // «Mira» con la pantalla dicha es la pantalla
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "mira mi pantalla", "mira este chat", "mira lo que hay en la pantalla", "mira la pantalla", "mira esta página");
         // Un billete que no es dinero en la mano no abre la cámara; y «mira» en otras órdenes sigue como antes

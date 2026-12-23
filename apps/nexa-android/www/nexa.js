@@ -1057,13 +1057,16 @@
   function verAjustes() {
     callar(); dejaDeOir();
     const e = telefono(), em = emergencia();
+    // Pantalla 1-5 aprobada: «Voz» con despertar, tonos y leer; debajo, el último problema del oído y cómo preguntar por él
     const grupos = [{ titulo: 'Voz', filas: [
-      N ? { id: 'leer', nombre: 'Leer las respuestas en voz alta', si: S.leer } : null,
-      T ? { id: 'despertar', nombre: 'Despertar con «Nexa»', nota: (e.escucha && e.oido) || 'Micrófono siempre encendido', si: !!e.escucha } : null,
-      T ? { id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: e.conversa !== false } : null,
-      T ? { id: 'sonidos', nombre: 'Tonos al escuchar', si: e.sonidos !== false } : null,
-      T ? { id: 'interrumpir', nombre: 'Callarla hablándole encima', nota: 'Mejor con audífonos', si: !!e.interrumpir } : null,
+      T ? { id: 'despertar', nombre: 'Despertar con «Nexa»', nota: e.oidoCorto || (e.escucha ? 'Micrófono siempre encendido' : 'Apagado: te oigo cuando tocas la burbuja'), si: !!e.escucha } : null,
+      T ? { id: 'sonidos', nombre: 'Tonos al escuchar', nota: 'Un sonido corto al empezar y al terminar', si: e.sonidos !== false } : null,
+      N ? { id: 'leer', nombre: 'Leer en voz alta', nota: 'Respuestas y mensajes', si: S.leer } : null,
     ].filter(Boolean) }];
+    if (T) grupos.push({ titulo: 'Conversación', filas: [
+      { id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: e.conversa !== false },
+      { id: 'interrumpir', nombre: 'Callarla hablándole encima', nota: 'Mejor con audífonos', si: !!e.interrumpir },
+    ] });
     if (T) grupos.push({ titulo: 'Teléfono', filas: [
       { id: 'burbuja', nombre: 'Burbuja sobre otras apps', nota: 'La mueves con el dedo', si: !!e.flotante },
       { id: 'contactos', nombre: 'Contactos y llamadas', si: !!e.contactos },
@@ -1076,7 +1079,8 @@
     ] });
     grupos.push({ titulo: 'Pantalla', filas: [{ id: 'lista', nombre: 'Inicio en lista', nota: 'Sin dial, con botones grandes', si: S.lista }] });
     if (!grupos[0].filas.length) grupos.shift();
-    const p = P.ajustes({ grupos }, {
+    const problema = T && e.oidoFalla ? { titulo: 'Último problema del oído', nota: e.oidoFalla } : null;
+    const p = P.ajustes({ grupos, problema, pista: T ? 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' : '' }, {
       volver: () => { if (fuera) history.back(); else verInicio(); },
       cambia: (id, si) => {
         if (id === 'leer') { S.leer = si; guardado.poner('nexa_leer', si ? '1' : '0'); if (!si) callar(); }
@@ -1101,6 +1105,8 @@
       const va = (txt, al) => { const b = h('button', { type: 'button', class: 'ob-va', onclick: al }, O.maqueta.linea(19, txt, { p: 500, tag: 'span' }), O.icono('flecha', 24, 1.8)); b.style.setProperty('--sep', '0px'); return b; };
       primero.after(
         va('Contactos de emergencia', () => verContactos({ callada: true })),
+        va('Tu app con cada persona', () => verApps()),
+        va('Lo que aprendí de ti', () => verAprendi()),
         va('Recordatorios y citas', () => verRecLista({})),
         va('Mis lugares', () => pedido('¿Qué lugares tengo guardados?', {})),
         va('Mis rutinas', () => pedido('¿Qué rutinas tengo?', {})),
@@ -1108,6 +1114,41 @@
     }
     ir(p, { de: verAjustes });
   }
+  // ── Lo que Nexa aprendió de cada persona (pantallas 2-5 y 3-4). Vive solo en el teléfono ─────────────
+  function aprendido() { try { const l = JSON.parse(T.aprendido() || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  const APP_DICHA = v => (/business/i.test(v) ? 'WhatsApp Business' : /whatsapp/i.test(v) ? 'WhatsApp' : /sms|texto/i.test(v) ? 'Mensaje de texto' : String(v || ''));
+  function verApps() {
+    callar(); dejaDeOir();
+    if (!T) return verAjustes();
+    const personas = aprendido().filter(x => x.que === 'app').map(x => ({ clave: String(x.clave), nombre: String(x.nombre || x.clave), app: APP_DICHA(x.valor) }));
+    ir(P.apps({ personas }, {
+      volver: () => verAjustes(), listo: () => verAjustes(),
+      cambiar: i => { const q = personas[i]; if (!q) return; const v = APP_DICHA(T.cambiarApp(q.clave)); tostada(`A ${q.nombre}, siempre por ${v}.`); verApps(); },
+    }), { de: verApps });
+  }
+  function cuandoDicho(ms) {
+    if (!ms) return 'Lo aprendí antes';
+    const d = new Date(ms), hoy = new Date(), ayer = new Date(Date.now() - 864e5);
+    const igual = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    if (igual(d, hoy)) return 'Me lo dijiste hoy';
+    if (igual(d, ayer)) return 'Me lo dijiste ayer';
+    return 'Lo aprendí el ' + d.getDate() + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getMonth()];
+  }
+  function verAprendi() {
+    callar(); dejaDeOir();
+    if (!T) return verAjustes();
+    const l = aprendido();
+    const cosas = l.map(x => ({
+      que: x.que, clave: String(x.clave),
+      texto: x.que === 'trato' ? `A ${x.nombre} le hablas de ${x.valor === 'usted' ? 'usted' : 'tú'}` : `A ${x.nombre} le escribes por ${APP_DICHA(x.valor)}`,
+      nota: cuandoDicho(Number(x.cuando) || 0),
+    }));
+    ir(P.aprendi({ cosas }, {
+      volver: () => verAjustes(),
+      olvidar: i => { const c = cosas[i]; if (!c) return; T.olvidar(c.que, c.clave); tostada('Listo, lo olvidé.'); verAprendi(); },
+    }), { de: verAprendi });
+  }
+
   // «Empezar conversación nueva» borra lo que Nexa recuerda: pide un segundo toque
   let nueva = 0;
   async function confirmarNueva() {
