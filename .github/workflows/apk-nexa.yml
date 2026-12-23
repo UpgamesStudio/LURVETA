@@ -37,9 +37,10 @@ jobs:
       - name: Órdenes directas y nombres parecidos (sin Android)
         run: |
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
-          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java apps/nexa-android/pruebas/OrdenesPrueba.java apps/nexa-android/pruebas/ParecidoPrueba.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java $J/Cuidado.java apps/nexa-android/pruebas/OrdenesPrueba.java apps/nexa-android/pruebas/ParecidoPrueba.java apps/nexa-android/pruebas/CuidadoPrueba.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba
       - name: Prueba de la interfaz
         run: node apps/nexa-android/pruebas/interfaz.cjs
         env:

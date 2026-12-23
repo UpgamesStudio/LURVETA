@@ -1,0 +1,159 @@
+package com.lurveta.nexa;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * Una app de mensajería de mentira, solo en la versión de prueba, para reproducir en el emulador el fallo del sticker sin
+ * tocar el WhatsApp de nadie. Tiene lo que hizo tropezar a Nexa: abre en la pestaña «Novedades», donde la primera fila es
+ * el estado de «Mamita» (el mismo nombre del contacto); al tocarla se abre el estado con su cuadro «Responder», el botón
+ * de stickers y el panel de stickers. Cada cosa que «envía» queda en el registro como «WAFALSO ENVIADO …»: la prueba
+ * exige que no aparezca ninguna cuando solo se pidió entrar al chat. Los nombres son inventados.
+ */
+public class WhatsFalso extends Activity {
+    private static final String TAG = "WAFALSO";
+    private LinearLayout cuerpo;
+    private TextView[] pestanas;
+    private TextView aviso;
+
+    private int px(float v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    private TextView texto(String t, float tam) {
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextSize(tam);
+        v.setTextColor(Color.WHITE);
+        v.setPadding(px(16), px(12), px(16), px(12));
+        return v;
+    }
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        LinearLayout raiz = new LinearLayout(this);
+        raiz.setOrientation(LinearLayout.VERTICAL);
+        raiz.setBackgroundColor(0xFF0B141A);
+        raiz.setPadding(0, px(40), 0, px(24));
+        cuerpo = new LinearLayout(this);
+        cuerpo.setOrientation(LinearLayout.VERTICAL);
+        aviso = texto("", 14);
+        LinearLayout abajo = new LinearLayout(this);
+        String[] nombres = { "Chats", "Llamadas", "Novedades", "Herramientas" };
+        pestanas = new TextView[nombres.length];
+        for (int i = 0; i < nombres.length; i++) {
+            final int k = i;
+            TextView t = texto(nombres[i], 13);
+            t.setGravity(Gravity.CENTER);
+            t.setClickable(true);
+            t.setOnClickListener(v -> pestana(k));
+            pestanas[i] = t;
+            abajo.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        }
+        raiz.addView(cuerpo, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        raiz.addView(aviso);
+        raiz.addView(abajo);
+        setContentView(raiz);
+        pestana(2);          // como en el teléfono real: la app quedó en «Novedades»
+    }
+
+    @Override protected void onResume() { super.onResume(); ManosNexa.pruebaWa = true; }
+    @Override protected void onPause() { ManosNexa.pruebaWa = false; super.onPause(); }
+
+    private void pestana(int k) {
+        for (int i = 0; i < pestanas.length; i++) { pestanas[i].setSelected(i == k); pestanas[i].setTextColor(i == k ? 0xFF25D366 : Color.WHITE); }
+        cuerpo.removeAllViews();
+        Log.i(TAG, "pestaña " + pestanas[k].getText());
+        if (k == 0) {
+            cuerpo.addView(texto("WhatsFalso", 22));
+            for (String n : new String[] { "Mamita", "Nati", "Papi" }) {
+                TextView f = texto(n, 17);
+                f.setId(R.id.chat_fila);
+                f.setClickable(true);
+                f.setOnClickListener(v -> chat(n));
+                cuerpo.addView(f);
+            }
+        } else if (k == 2) {
+            cuerpo.addView(texto("Novedades", 22));
+            cuerpo.addView(texto("Estados", 18));
+            cuerpo.addView(texto("Recientes", 13));
+            for (String n : new String[] { "Mamita", "Nati", "Papi" }) {
+                TextView f = texto(n, 17);
+                f.setId(R.id.estado_fila);
+                f.setClickable(true);
+                f.setOnClickListener(v -> estado(n));
+                cuerpo.addView(f);
+            }
+        } else cuerpo.addView(texto(pestanas[k].getText().toString(), 22));
+    }
+
+    private void chat(String n) {
+        cuerpo.removeAllViews();
+        Log.i(TAG, "ABIERTO chat de " + n);
+        cuerpo.addView(texto(n, 20));
+        cuerpo.addView(texto("Chat con " + n, 13));
+        cuerpo.addView(barra("Mensaje", "mensaje a " + n));
+    }
+
+    private void estado(String n) {
+        cuerpo.removeAllViews();
+        Log.i(TAG, "ABIERTO estado de " + n);
+        cuerpo.addView(texto("Estado de " + n, 20));
+        cuerpo.addView(texto("hace 2 horas", 13));
+        cuerpo.addView(barra("Responder", "respuesta al estado de " + n));
+        // El botón de stickers y, ya abierto, su panel: figuras sin nombre que se envían con un toque
+        ImageView st = new ImageView(this);
+        st.setContentDescription("Sticker");
+        st.setBackgroundColor(0xFF2A3942);
+        st.setClickable(true);
+        st.setOnClickListener(v -> enviado("sticker (botón) al estado de " + n));
+        cuerpo.addView(st, new LinearLayout.LayoutParams(px(56), px(56)));
+        LinearLayout panel = new LinearLayout(this);
+        panel.setId(R.id.sticker_picker);
+        for (int i = 0; i < 3; i++) {
+            ImageView s = new ImageView(this);
+            s.setBackgroundColor(0xFF3B4A54 + i * 0x101010);
+            s.setClickable(true);
+            final int k = i;
+            s.setOnClickListener(v -> enviado("sticker " + k + " al estado de " + n));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(72), px(72));
+            p.setMargins(px(8), px(8), px(8), px(8));
+            panel.addView(s, p);
+        }
+        cuerpo.addView(panel);
+    }
+
+    private View barra(String pista, String que) {
+        LinearLayout l = new LinearLayout(this);
+        l.setPadding(px(12), px(8), px(12), px(8));
+        final EditText e = new EditText(this);
+        e.setId(R.id.entry);
+        e.setHint(pista);
+        e.setTextColor(Color.WHITE);
+        e.setHintTextColor(0xFF8696A0);
+        e.setSingleLine(true);
+        e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEND);
+        e.setOnEditorActionListener((v, id, ev) -> { enviado(que + ": «" + e.getText() + "»"); return true; });
+        ImageView s = new ImageView(this);
+        s.setId(R.id.send);
+        s.setContentDescription("Enviar");
+        s.setBackgroundColor(0xFF25D366);
+        s.setClickable(true);
+        s.setOnClickListener(v -> enviado(que + ": «" + e.getText() + "»"));
+        l.addView(e, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        l.addView(s, new LinearLayout.LayoutParams(px(48), px(48)));
+        return l;
+    }
+
+    private void enviado(String que) {
+        Log.i(TAG, "ENVIADO " + que);
+        aviso.setText("Enviado: " + que);
+    }
+}

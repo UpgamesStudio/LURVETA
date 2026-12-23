@@ -11,6 +11,7 @@ import android.util.Log;
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es pasos '[{"tipo":"inicio"}]'
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es api http://10.0.2.2:8787 --es token x --es usuario prueba --es avisos 1
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es tarea 'abre los ajustes'
+//   … --es falso 1   (abre la app de mensajería de mentira)
 //   … --es pedir 'busca arepas en google'   (como si se escribiera)   … --es voz 'nexa bloquea el celular'   (como si se oyera)   … --es panel 1
 public class PruebaOrden extends BroadcastReceiver {
     @Override
@@ -31,6 +32,8 @@ public class PruebaOrden extends BroadcastReceiver {
                 }).start();
             }
             if (i.hasExtra("escucha")) { if ("1".equals(i.getStringExtra("escucha"))) EscuchaNexa.encender(app); else EscuchaNexa.apagar(app); }
+            // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
+            if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
             if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde")) return;
             ManosNexa m = ManosNexa.viva;

@@ -94,6 +94,28 @@ public class OrdenesPrueba {
         es("¿qué hay nuevo en Lurveta?", null);
         es("organiza mis fotos de ayer en un álbum", null);
         if (!Ordenes.esPregunta("¿qué hay nuevo en Lurveta?") || !Ordenes.esPregunta("cómo van mis publicaciones") || Ordenes.esPregunta("organiza mis fotos de ayer")) { mal++; System.out.println("  ✗ esPregunta"); } else bien++;
+        // Abrir un chat sin escribir ni enviar (el fallo del sticker empezó porque esto no era una orden directa)
+        es("entra a WhatsApp Business y entra al chat de mamá", "[{\"tipo\":\"chat\",\"contacto\":\"mamá\",\"app\":\"whatsapp business\"}]");
+        es("abre WhatsApp Business y entra al chat de mamá", "[{\"tipo\":\"chat\",\"contacto\":\"mamá\",\"app\":\"whatsapp business\"}]");
+        es("abre el chat de mamá en WhatsApp Business", "[{\"tipo\":\"chat\",\"contacto\":\"mamá\",\"app\":\"whatsapp business\"}]");
+        es("entra al chat de mamá", "[{\"tipo\":\"chat\",\"contacto\":\"mamá\"}]");
+        es("Nexa, abre la conversación con Juan Pérez", "[{\"tipo\":\"chat\",\"contacto\":\"Juan Pérez\"}]");
+        es("abre WhatsApp y busca a mamita", "[{\"tipo\":\"chat\",\"contacto\":\"mamita\",\"app\":\"whatsapp\"}]");
+        es("busca a mi mamá en wasap", "[{\"tipo\":\"chat\",\"contacto\":\"mamá\",\"app\":\"wasap\"}]");
+        es("abre WhatsApp Business", "[{\"tipo\":\"abrir_app\",\"app\":\"WhatsApp Business\"}]");
+        es("entra a tik tok", "[{\"tipo\":\"abrir_app\",\"app\":\"tik tok\"}]");
+        es("ve a YouTube y busca gatos", "[{\"tipo\":\"abrir_app\",\"app\":\"YouTube\"},{\"tipo\":\"buscar\",\"texto\":\"gatos\"}]");
+        es("entra a ajustes y mira cuánto espacio usa WhatsApp", null);
+        es("abre ajustes y dime cuánto espacio usa WhatsApp", null);
+        es("envíale un mensaje a mamá por WhatsApp Business que diga ya voy", "[{\"tipo\":\"whatsapp\",\"contacto\":\"mamá\",\"app\":\"whatsapp business\",\"texto\":\"ya voy\"}]");
+        // La pantalla, de oído
+        es("Nexa, describe lo que hay en mi pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]");
+        es("¿qué hay en mi pantalla?", "[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]");
+        es("traduce lo que dice en mi pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]");
+        es("traduce la pantalla al inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"inglés\"}]");
+        es("lee la pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("léeme lo que dice la pantalla por favor", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("oye nexa, qué hora es", "[{\"tipo\":\"info\",\"que\":\"hora\"}]");
         System.out.println(bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
     }

@@ -6,22 +6,32 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -56,6 +66,11 @@ final class PanelNexa {
     private Runnable alCallar;          // qué hacer cuando Nexa termine de hablar (volver a escuchar, cerrar)
     private int fallos;                 // veces seguidas que no escuchó nada
     private Oido alOir;                 // quién espera lo próximo que se oiga (una pregunta suelta), en vez de tomarlo como pedido
+    private boolean escribiendo;        // la persona está escribiendo: ni escucha, ni habla, ni se cierra sola
+    private boolean teclado;            // el teclado está a la vista
+    private String ultimoDicho = "";    // lo último que Nexa dijo en voz alta, para no tomar su propio eco como un pedido
+    private long calloEn;               // cuándo terminó de decirlo
+    private WindowManager.LayoutParams pBoton, pPanel;
 
     interface Oido { void dicho(String texto); }
 
@@ -80,8 +95,9 @@ final class PanelNexa {
         });
     }
 
-    private final Runnable autoCierre = this::cerrar;
-    private final Runnable finDeVoz = () -> { Runnable r = alCallar; alCallar = null; EscuchaNexa.pausa(false); if (r != null) r.run(); };
+    private final Runnable autoCierre = () -> { if (!escribiendo) cerrar(); };
+    // Al terminar de hablar espera un momento antes de seguir: si escucha enseguida, oye el final de su propia voz
+    private final Runnable finDeVoz = () -> { Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) ui.postDelayed(r, 350); };
 
     PanelNexa(ManosNexa servicio) {
         s = servicio;
@@ -135,13 +151,68 @@ final class PanelNexa {
                 v.setBackground(fondo(0xF207070A, 28, 0x55F2A65A));
                 v.setContentDescription("Hablar con Nexa");
                 v.setOnClickListener(x -> abrir(true));
-                WindowManager.LayoutParams p = new WindowManager.LayoutParams(px(56), px(56), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                final WindowManager.LayoutParams p = new WindowManager.LayoutParams(px(56), px(56), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
-                p.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
-                p.x = px(8);
+                p.gravity = Gravity.TOP | Gravity.START;
+                pBoton = p;
+                colocarBoton();
+                // Se puede arrastrar con el dedo a donde estorbe menos. Arrastrar no cuenta como toque.
+                final int holgura = ViewConfiguration.get(s).getScaledTouchSlop();
+                v.setOnTouchListener(new View.OnTouchListener() {
+                    float x0, y0; int px0, py0; boolean arrastra;
+                    @Override public boolean onTouch(View w, MotionEvent e) {
+                        switch (e.getActionMasked()) {
+                            case MotionEvent.ACTION_DOWN: x0 = e.getRawX(); y0 = e.getRawY(); px0 = p.x; py0 = p.y; arrastra = false; return true;
+                            case MotionEvent.ACTION_MOVE: {
+                                float dx = e.getRawX() - x0, dy = e.getRawY() - y0;
+                                if (!arrastra && Math.hypot(dx, dy) > holgura) arrastra = true;
+                                if (arrastra) {
+                                    int[] libre = libre();
+                                    p.x = Math.max(0, Math.min(libre[0], px0 + (int) dx));
+                                    p.y = Math.max(0, Math.min(libre[1], py0 + (int) dy));
+                                    try { wm.updateViewLayout(w, p); } catch (Exception ignorada) { /* ya no está */ }
+                                }
+                                return true;
+                            }
+                            case MotionEvent.ACTION_UP:
+                                if (!arrastra) { w.performClick(); return true; }
+                                // sin break: soltar tras arrastrar guarda el sitio, igual que si Android corta el gesto
+                            case MotionEvent.ACTION_CANCEL:
+                                if (arrastra) { int[] libre = libre(); Ajustes.flotanteEn(s, libre[0] > 0 ? p.x / (float) libre[0] : 1f, libre[1] > 0 ? p.y / (float) libre[1] : 0.5f); Log.i(TAG, "boton: movido a " + p.x + "," + p.y); }
+                                arrastra = false;
+                                return true;
+                            default: return false;
+                        }
+                    }
+                });
                 wm.addView(v, p);
                 boton = v;
             } catch (Exception e) { Log.w(TAG, "sin botón flotante", e); }
+        });
+    }
+
+    // Espacio por el que puede moverse el botón: la pantalla menos su tamaño
+    private int[] libre() {
+        DisplayMetrics dm = s.getResources().getDisplayMetrics();
+        return new int[] { Math.max(0, dm.widthPixels - px(56)), Math.max(0, dm.heightPixels - px(56)) };
+    }
+
+    // El sitio guardado es una fracción de ese espacio: al girar la pantalla el botón sigue dentro
+    private void colocarBoton() {
+        if (pBoton == null) return;
+        int[] libre = libre();
+        float fx = Ajustes.flotanteX(s), fy = Ajustes.flotanteY(s);
+        pBoton.x = fx < 0 ? Math.max(0, libre[0] - px(8)) : Math.round(Math.max(0f, Math.min(1f, fx)) * libre[0]);
+        pBoton.y = fy < 0 ? libre[1] / 2 : Math.round(Math.max(0f, Math.min(1f, fy)) * libre[1]);
+    }
+
+    /** La pantalla giró o cambió de tamaño: el botón vuelve a su sitio dentro de ella y el panel toma el ancho nuevo. */
+    void recolocar() {
+        ui.post(() -> {
+            try {
+                if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); }
+                if (panel != null && pPanel != null) { pPanel.width = s.getResources().getDisplayMetrics().widthPixels - px(24); wm.updateViewLayout(panel, pPanel); }
+            } catch (Exception ignorada) { /* ya no están */ }
         });
     }
 
@@ -192,7 +263,15 @@ final class PanelNexa {
             LinearLayout abajo = new LinearLayout(s);
             abajo.setGravity(Gravity.CENTER_VERTICAL);
             campo = new EditText(s);
-            campo.setHint("Escribe lo que necesitas");
+            campo.setHint("Escribe aquí");
+            campo.setEllipsize(TextUtils.TruncateAt.END);
+            // Al tocar el campo o teclear, Nexa deja de escuchar y de hablar hasta que se envíe o se cierre el teclado
+            campo.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_UP) escribir(); return false; });
+            campo.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) { }
+                @Override public void onTextChanged(CharSequence c, int a, int b, int d) { if (c.length() > 0 && campo != null && campo.hasFocus()) escribir(); }
+                @Override public void afterTextChanged(Editable e) { }
+            });
             campo.setHintTextColor(0xFF8E8880);
             campo.setTextColor(0xFFF4F1EC);
             campo.setTextSize(15);
@@ -205,7 +284,7 @@ final class PanelNexa {
             TextView hablar = pastilla("Hablar", false), mandar = pastilla("Enviar", true);
             hablar.setContentDescription("Hablarle a Nexa");
             mandar.setContentDescription("Enviar lo escrito a Nexa");
-            hablar.setOnClickListener(v -> { fallos = 0; escuchar(); });
+            hablar.setOnClickListener(v -> { escribiendo = false; ocultarTeclado(); fallos = 0; escuchar(); });
             mandar.setOnClickListener(v -> enviar(campo.getText().toString()));
             LinearLayout.LayoutParams sep = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             sep.setMarginStart(px(8));
@@ -220,6 +299,20 @@ final class PanelNexa {
             p.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
             p.y = px(28);
             p.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+            pPanel = p;
+            escribiendo = false; teclado = false;
+            if (Build.VERSION.SDK_INT >= 30) {
+                // El teclado no debe tapar el panel: cuando aparece, el panel sube lo que el teclado le pisa
+                caja.setOnApplyWindowInsetsListener((v, in) -> {
+                    boolean visible = in.isVisible(WindowInsets.Type.ime());
+                    int pisa = in.getInsets(WindowInsets.Type.ime()).bottom;
+                    if (visible && pisa > 0) { p.y += pisa + px(10); actualizarPanel(); }
+                    else if (!visible && teclado) { p.y = px(28); actualizarPanel(); tecladoCerrado(); }
+                    if (visible != teclado) Log.i(TAG, "panel: teclado " + (visible ? "abierto" : "cerrado") + ", panel a " + p.y + " px del borde");
+                    teclado = visible;
+                    return in;
+                });
+            }
             wm.addView(caja, p);
             panel = caja;
             return true;
@@ -228,6 +321,50 @@ final class PanelNexa {
             panel = null;
             return false;
         }
+    }
+
+    private void actualizarPanel() {
+        try { if (panel != null && pPanel != null) wm.updateViewLayout(panel, pPanel); } catch (Exception ignorada) { /* ya no está */ }
+    }
+
+    // La persona empezó a escribir: Nexa calla, deja de escuchar y no cierra el panel
+    private void escribir() {
+        if (escribiendo || panel == null) return;
+        escribiendo = true;
+        Log.i(TAG, "panel: escribiendo, la escucha se pausa");
+        ui.removeCallbacks(autoCierre);
+        ui.removeCallbacks(finDeVoz);
+        alCallar = null;
+        alOir = null;
+        if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
+        if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
+        EscuchaNexa.pausa(true);
+        decir("Escribe y toca Enviar.");
+    }
+
+    // Cerró el teclado sin escribir nada: la escucha vuelve sola. Con algo escrito, espera a que lo envíe.
+    private void tecladoCerrado() {
+        if (!escribiendo || campo == null) return;
+        if (!campo.getText().toString().trim().isEmpty()) return;
+        escribiendo = false;
+        Log.i(TAG, "panel: teclado cerrado, vuelve la escucha");
+        fallos = 0;
+        escuchar();
+    }
+
+    private void ocultarTeclado() {
+        try {
+            InputMethodManager imm = (InputMethodManager) s.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null && campo != null) imm.hideSoftInputFromWindow(campo.getWindowToken(), 0);
+        } catch (Exception ignorada) { /* sin teclado */ }
+    }
+
+    // ¿Lo que se oyó es la propia voz de Nexa? Pasa si el micrófono alcanza a oír el final de lo que ella dijo.
+    private boolean esEco(String oido) {
+        String a = Parecido.llano(oido), b = Parecido.llano(ultimoDicho);
+        if (a.isEmpty() || b.isEmpty() || SystemClock.uptimeMillis() - calloEn > 9000) return false;
+        if (!(" " + b + " ").contains(" " + a + " ")) return false;
+        return a.split(" ").length >= 3 || b.endsWith(a) || b.equals(a);
     }
 
     private void decir(String t) {
@@ -255,6 +392,7 @@ final class PanelNexa {
             if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
             quitar(panel);
             panel = null; estado = null; campo = null;
+            escribiendo = false; teclado = false;
             EscuchaNexa.pausa(false);
         });
     }
@@ -269,6 +407,7 @@ final class PanelNexa {
             Log.i(TAG, "panel: pedido aceptado");
             quitar(panel);
             panel = null; estado = null; campo = null;
+            escribiendo = false; teclado = false;
         });
     }
 
@@ -302,6 +441,7 @@ final class PanelNexa {
         ui.removeCallbacks(finDeVoz);
         alCallar = despues;
         String dicho = t.length() > 700 ? t.substring(0, 700) : t;
+        ultimoDicho = dicho;
         // tiempo de sobra para decirlo, por si el motor de voz nunca avisa que terminó (o lo lee TalkBack)
         long tope = 1500 + dicho.length() * 85L;
         EscuchaNexa.pausa(true);
@@ -312,6 +452,7 @@ final class PanelNexa {
 
     // No escuchó nada: lo dice, vuelve a intentar una vez y después se cierra sola
     private void noEscuche(boolean sinPermiso) {
+        if (escribiendo) return;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
         if (++fallos < 2) avisar("No te escuché. Dime otra vez.", this::escuchar);
         else avisar("No te escuché. Cuando quieras, di nexa o toca el botón.", () -> ui.postDelayed(autoCierre, 4000));
@@ -319,6 +460,7 @@ final class PanelNexa {
 
     // ── Dictado dentro del panel ────────────────────────────────────────────────
     private void escuchar() {
+        if (escribiendo) return;
         if (panel == null && !armar()) return;
         ui.removeCallbacks(autoCierre);
         if (s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { avisar("Para hablarme desde aquí, abre Nexa una vez y permite el micrófono. Mientras tanto puedes escribir.", () -> ui.postDelayed(autoCierre, 10000)); return; }
@@ -337,13 +479,17 @@ final class PanelNexa {
                     @Override public void onBufferReceived(byte[] b) { }
                     @Override public void onEndOfSpeech() { }
                     @Override public void onEvent(int t, Bundle b) { }
-                    @Override public void onPartialResults(Bundle b) { String t = primero(b); if (!t.isEmpty()) decir(t); }
+                    @Override public void onPartialResults(Bundle b) { String t = primero(b); if (!t.isEmpty() && !esEco(t)) decir(t); }
                     @Override public void onResults(Bundle b) {
                         String t = primero(b);
+                        if (escribiendo) return;
+                        // Se oyó a sí misma: no es un pedido. Sigue escuchando sin decir nada más.
+                        if (esEco(t)) { Log.i(TAG, "panel: eco de su propia voz, no se toma como pedido"); if (++fallos < 3) escuchar(); else ui.postDelayed(autoCierre, 4000); return; }
                         if (alOir != null) { Oido r = alOir; alOir = null; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
                         if (t.isEmpty()) noEscuche(false); else { fallos = 0; decir(t); EscuchaNexa.pausa(false); enviar(t); }
                     }
                     @Override public void onError(int e) {
+                        if (escribiendo) return;
                         if (alOir != null) { Oido r = alOir; alOir = null; r.dicho(""); return; }
                         if (panel != null) noEscuche(e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS); else EscuchaNexa.pausa(false);
                     }

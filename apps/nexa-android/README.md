@@ -24,6 +24,15 @@ Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia
     - WhatsApp y WhatsApp Business: «envíale a mamá por WhatsApp que ya voy». Busca el contacto, abre el chat
       con el texto y toca Enviar. Sin texto abre el chat y pregunta qué escribir; si dos contactos coinciden
       igual de bien pregunta a cuál, y la siguiente frase completa la orden.
+    - Abrir un chat y nada más (0.4): «entra al chat de mamá», «abre WhatsApp Business y entra al chat de mamá»,
+      «abre WhatsApp y busca a Juan». Va directo al chat por el número del contacto, sin buscar el nombre en la
+      pantalla (en la pestaña Novedades ese mismo nombre es su estado), comprueba que quedó en un chat y no
+      escribe ni envía nada. Si el contacto no existe o no está en WhatsApp, lo dice y no abre nada.
+    - La pantalla, de oído (0.4): «describe lo que hay en mi pantalla», «lee la pantalla», «traduce lo que dice
+      mi pantalla», «traduce la pantalla al inglés». Leer lo hace el teléfono solo. Describir y traducir se le
+      piden a Nexa por `/nexus/chat` con el texto de la pantalla (hasta 1500 caracteres con la pregunta), marcado
+      como dato y no como orden. Solo ve texto: fotos y dibujos todavía no (haría falta una captura y que el
+      servidor reciba imágenes). Lo escrito en campos de contraseña no se lee ni se manda.
     - Llamadas: «llama a mamá», «llama al 3001234567», «llama a Laura por WhatsApp». Busca el contacto como
       esté guardado («mamá» encuentra «Mamita»), y con el permiso de llamadas marca sola; sin él deja el número
       en el marcador. Si varios contactos coinciden, pregunta a cuál.
@@ -45,6 +54,17 @@ Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia
   - Una **pregunta** («¿qué hay nuevo en Lurveta?») va a Nexa (`/nexus/chat`) y la respuesta se muestra y se lee.
   - Cualquier otra cosa se le encarga a Nexa, que decide los pasos en el servidor (`POST /nexus/manos`, ver
     «El servidor»). Si el servidor aún no lo tiene publicado, la app lo dice.
+  - **No hace algo distinto de lo pedido** (0.4, `Cuidado.java`). Cuando Nexa piensa los pasos y la orden era
+    solo abrir, entrar, buscar o mirar, ningún paso puede enviar, responder, llamar, publicar, pagar ni borrar:
+    no toca botones como «Enviar», «Responder», «Sticker» o «Llamar», ni figuras del panel de stickers o emojis,
+    ni «escribe y envía» fuera de un cuadro de búsqueda. Si el siguiente paso era uno de esos, se detiene y lo
+    dice en voz alta. No es un límite a lo que sí se pide: «mándale un sticker a mamá» sigue pudiendo enviarlo.
+    Además, en WhatsApp pasa primero a la pestaña Chats, salvo que la orden hable de estados, llamadas o canales.
+    Nació de un fallo real: «entra al chat de mamá» terminó respondiendo su estado con un sticker.
+  - **Panel y botón flotante** (0.4): el botón se arrastra con el dedo y recuerda su sitio, también tras reiniciar
+    o girar la pantalla. Al tocar el campo para escribir, Nexa deja de escuchar y de hablar hasta que se envíe o se
+    cierre el teclado (con el campo vacío, la escucha vuelve sola), y el panel sube por encima del teclado. «Di
+    nexa» sigue en pausa mientras el panel está abierto. Nexa ya no toma el eco de su propia voz como un pedido.
 - **Decisiones del agente de Nexa** (0.3, solo la cuenta del dueño): en Opciones, lo que el agente decidió en la
   plataforma y espera revisión, con «De acuerdo», «No estoy de acuerdo» y «Deshacer» (`/nexus/agente`).
 

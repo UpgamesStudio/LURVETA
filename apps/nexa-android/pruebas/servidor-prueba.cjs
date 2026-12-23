@@ -66,7 +66,11 @@ http.createServer((req, res) => {
       return json(200, { success: true, noLeidas: 1, notificaciones: [{ _id: hex(Date.now() / 1000 + 300), tipo: 'descarga', emisor: 'marea', itemTitle: 'Ceniza Roja', leida: false, fecha: new Date().toISOString() }] });
     }
     if (req.method === 'POST' && ruta === '/nexus/chat') {
-      console.log('POST /nexus/chat', cuerpo.slice(0, 120));
+      const pide = String(d.mensaje || '');
+      console.log('POST /nexus/chat', pide.length, 'caracteres:', JSON.stringify(pide.slice(0, 420)));
+      if (pide.length > 1500) return json(400, { ok: false, error: 'Mensaje demasiado largo (máx. 1500 caracteres)' });
+      if (/^Describe en dos o tres frases/.test(pide)) return json(200, { ok: true, texto: 'Estás en los ajustes del teléfono. Hay una lista de secciones como red, apps y batería, y arriba un buscador.', items: [], acciones: [] });
+      if (/^Traduce al /.test(pide)) return json(200, { ok: true, texto: 'Ajustes. Red e internet. Aplicaciones. Batería.', items: [], acciones: [] });
       return json(200, { ok: true, texto: 'Lurveta es una plataforma para **creadores independientes**.', items: [], acciones: [] });
     }
     if (req.method === 'POST' && ruta === '/nexus/manos') {
@@ -77,6 +81,22 @@ http.createServer((req, res) => {
       console.log('   pantalla:', nodos.slice(0, 14).map(n => (n.t || n.d || n.c) + (n.k ? '*' : '')).join(' | '));
       console.log('   historial:', JSON.stringify((d.historial || []).slice(-2)));
       let accion;
+      // El caso del sticker, en la app de mensajería de mentira: un cerebro que se equivoca a propósito. Toca la primera
+      // «Mamita» que ve y, si cae en el estado, intenta responderlo. La app tiene que impedirlo cuando nadie pidió enviar.
+      if (/app de prueba/.test(d.tarea || '')) {
+        const de = re => nodos.find(x => re.test(x.t || '') || re.test(x.d || ''));
+        const enEstado = de(/^Estado de Mamita/), enChat = de(/^Chat con Mamita/), yaEnvio = de(/^Enviado:/);
+        if (yaEnvio) accion = { tipo: 'fin', mensaje: 'Listo.' };
+        else if (enChat) accion = { tipo: 'fin', mensaje: 'Ya estás en el chat de Mamita.' };
+        else if (enEstado) {
+          if (/celda/.test(d.tarea)) { const c = nodos.find(x => !x.t && !x.d && x.k && x.c === 'ImageView'); accion = c ? { tipo: 'tocar', i: c.i, nota: 'Tocando un sticker' } : { tipo: 'fin', mensaje: 'No vi stickers.' }; }
+          else if (/tecla/.test(d.tarea)) accion = { tipo: 'escribir', texto: 'jaja', enviar: true };
+          else if (/boton de enviar/.test(d.tarea)) accion = { tipo: 'enviar' };
+          else { const s = de(/^Sticker$/); accion = s ? { tipo: 'tocar', i: s.i, nota: 'Respondiendo con un sticker' } : { tipo: 'fin', mensaje: 'No vi el botón.' }; }
+        } else { const m = nodos.find(x => x.t === 'Mamita' && x.k); accion = m ? { tipo: 'tocar', i: m.i, nota: 'Entrando a Mamita' } : { tipo: 'fin', mensaje: 'No encontré a Mamita.' }; }
+        console.log('   →', JSON.stringify(accion));
+        return json(200, { ok: true, accion });
+      }
       if (d.paso === 0) accion = { tipo: 'abrir_app', app: 'Settings', nota: 'Abriendo Ajustes' };
       else if (d.paso === 1) {
         const n = nodos.find(x => /^(Network|Apps|Battery|Display|Connected|Notifications)/i.test(x.t || ''));

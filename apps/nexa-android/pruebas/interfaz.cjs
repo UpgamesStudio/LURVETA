@@ -341,7 +341,7 @@ const RESPUESTAS = {
     c.prueba('una tarea más larga también se pide tal cual', (await tel()).some(l => l[0] === 'pedir' && l[1] === 'mándale a mamá por WhatsApp que llego tarde') && chats() === antesTel);
     await p.evaluate(() => { window.__tel.resultado = JSON.stringify({ ok: false, codigo: 'SIN_CEREBRO', mensaje: '', pasos: [] }); document.dispatchEvent(new Event('visibilitychange')); });
     await p.waitForSelector('.nexa .pensando', { state: 'detached' });
-    c.prueba('si el servidor aún no sabe pensar los pasos, lo dice y enseña las órdenes directas', await p.evaluate(() => { const n = [...document.querySelectorAll('.nexa')].pop(); return /no puedo pensar los pasos/.test(n.querySelector('.lead').textContent) && n.querySelectorAll('ul.lista li').length === 6; }));
+    c.prueba('si el servidor aún no sabe pensar los pasos, lo dice y enseña las órdenes directas', await p.evaluate(() => { const n = [...document.querySelectorAll('.nexa')].pop(); return /no puedo pensar los pasos/.test(n.querySelector('.lead').textContent) && n.querySelectorAll('ul.lista li').length === 7; }));
     await p.fill('#q', 'baja'); await p.press('#q', 'Enter');
     await p.waitForSelector('.nexa .pensando .parar');
     await aviso(p, 'manos-fin', { ok: false, codigo: '', mensaje: '', pasos: [{ accion: 'deslizar', ok: false, texto: 'No pude deslizar' }] });

@@ -3,5 +3,7 @@
     <application android:networkSecurityConfig="@xml/red_prueba">
         <!-- Gancho de pruebas: no exportado, así que solo adb con root (el emulador) puede llamarlo -->
         <receiver android:name=".PruebaOrden" android:exported="false" />
+        <!-- App de mensajería de mentira para reproducir fallos sin tocar el WhatsApp de nadie. No exportada y sin ícono. -->
+        <activity android:name=".WhatsFalso" android:exported="false" android:label="WhatsFalso" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

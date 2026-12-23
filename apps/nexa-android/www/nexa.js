@@ -673,7 +673,7 @@
     if (activo) hojaManos.classList.add('alta');
     hojaManos.dataset.activo = String(activo);
   }
-  const AYUDA_ORDENES = '- pon Soda Stereo en Spotify, pausa, siguiente\n- envíale a mamá por WhatsApp que ya voy, llama a mamá\n- busca arepas en Google, en YouTube, en TikTok o en la Play Store\n- ¿cuánta batería tengo?, ¿qué hora es?, sube el brillo, baja el volumen\n- abre WhatsApp, toca Buscar, escribe hola, envía\n- bloquea el celular, apaga el celular, toma una captura';
+  const AYUDA_ORDENES = '- pon Soda Stereo en Spotify, pausa, siguiente\n- envíale a mamá por WhatsApp que ya voy, llama a mamá, entra al chat de mamá\n- busca arepas en Google, en YouTube, en TikTok o en la Play Store\n- ¿cuánta batería tengo?, ¿qué hora es?, sube el brillo, baja el volumen\n- describe lo que hay en mi pantalla, lee la pantalla, traduce la pantalla\n- abre WhatsApp, toca Buscar, escribe hola, envía\n- bloquea el celular, apaga el celular, toma una captura';
   /** Manda una orden al teléfono. Devuelve una promesa con el turno ya resuelto (lo usa el modo conversación). */
   function enTelefono(texto, porVoz) {
     if (!telefono().manos) { S.manos = false; marcarManos(); abrirManos(); return Promise.resolve(null); }

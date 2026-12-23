@@ -1,0 +1,75 @@
+package com.lurveta.nexa;
+
+import java.util.ArrayList;
+import java.util.List;
+
+// Prueba de Cuidado.java (que Nexa no haga algo distinto de lo pedido). Sin Android:
+//   javac -d /tmp/ordenes apps/nexa-android/android/app/src/main/java/com/lurveta/nexa/{Parecido,Cuidado}.java apps/nexa-android/pruebas/CuidadoPrueba.java
+//   java -cp /tmp/ordenes com.lurveta.nexa.CuidadoPrueba
+// Incluye el caso que lo motivó, paso por paso: la pestaña Novedades con el estado de «Mamita», el visor del estado con
+// «Responder» y el botón de stickers, y el panel de stickers. Los nombres son inventados.
+public class CuidadoPrueba {
+    static int bien = 0, mal = 0;
+
+    static void es(String que, boolean obtenido, boolean esperado) {
+        if (obtenido == esperado) bien++; else { mal++; System.out.println("  ✗ " + que + " → " + obtenido + " (esperado " + esperado + ")"); }
+    }
+
+    // Un elemento de pantalla: { texto, descripción, id, ids de los que lo contienen }
+    static boolean frena(String[] n) { return Cuidado.riesgoDeTocar(n[0], n[1], n[2], n[3]) != null; }
+    static String[] n(String texto, String desc, String id, String dentro) { return new String[] { texto, desc, id, dentro }; }
+
+    public static void main(String[] a) {
+        // ── ¿La orden pide enviar, llamar, publicar o cambiar algo? ──
+        for (String o : new String[] { "entra a WhatsApp Business y entra al chat de mamá", "abre el chat de mamá", "busca el chat de Juan en WhatsApp", "ve a los ajustes y mira cuánto espacio usa WhatsApp",
+            "muéstrame las fotos de ayer", "abre YouTube y busca recetas", "entra a mi perfil de Instagram", "revisa si tengo correos nuevos" })
+            es("pideActuar(" + o + ")", Cuidado.pideActuar(o), false);
+        for (String o : new String[] { "mándale un sticker a mamá", "envíale a Juan la foto de ayer", "responde el estado de mamá con un sticker", "escríbele a Laura que ya voy", "llama a papá por WhatsApp",
+            "publica esta foto en mi estado", "borra el último mensaje", "paga el recibo de la luz", "dile a Nati que la quiero", "dale me gusta a la foto de Juan", "comparte este video con mamá", "sube una historia" })
+            es("pideActuar(" + o + ")", Cuidado.pideActuar(o), true);
+
+        // ── Botones que envían o cambian algo, y los que solo son moverse ──
+        String[][] frenan = {
+            n("", "Enviar", "com.whatsapp.w4b:id/send", ""), n("Enviar", "", "", ""), n("", "Send", "", ""), n("Responder", "", "", ""), n("", "Responder", "com.whatsapp.w4b:id/reply_btn", ""),
+            n("", "Sticker", "", ""), n("", "Stickers", "", ""), n("", "GIF", "", ""), n("", "Emoji", "", ""), n("", "", "com.whatsapp.w4b:id/emoji_picker_btn", ""),
+            n("", "", "", "com.whatsapp.w4b:id/sticker_picker com.whatsapp.w4b:id/root"), n("", "", "com.x:id/item", "com.x:id/reaction_tray"), n("😂", "", "", ""), n("", "❤️", "", ""),
+            n("", "Llamada de voz", "", ""), n("", "Videollamada", "", ""), n("Llamar", "", "", ""), n("", "Voice call", "", ""), n("Publicar", "", "", ""), n("Compartir", "", "", ""), n("Reenviar", "", "", ""),
+            n("Eliminar", "", "", ""), n("Pagar", "", "", ""), n("Comprar ahora", "", "", ""), n("Me gusta", "", "", ""), n("Seguir", "", "", ""), n("Añadir estado", "", "", ""), n("Instalar", "", "", ""),
+        };
+        for (String[] x : frenan) es("frena «" + x[0] + "|" + x[1] + "|" + x[2] + "|" + x[3] + "»", frena(x), true);
+        String[][] pasan = {
+            n("Chats", "", "", ""), n("Llamadas", "", "", ""), n("Novedades", "", "", ""), n("Herramientas", "", "", ""), n("Mamita", "", "com.whatsapp.w4b:id/contact_name", ""), n("", "Buscar", "", ""),
+            n("", "Más opciones", "", ""), n("Ajustes", "", "", ""), n("Red e internet", "", "", ""), n("", "Atrás", "", ""), n("Calls", "", "", ""), n("Posts", "", "", ""), n("Estados", "", "", ""),
+            n("Mensaje", "", "com.whatsapp.w4b:id/entry", ""), n("Juan Enviar Pérez", "", "", ""), n("3:10 p. m.", "", "", ""), n("42", "", "", ""), n("", "Navegar hacia arriba", "", ""), n("Aceptar", "", "", ""),
+        };
+        for (String[] x : pasan) es("pasa «" + x[0] + "|" + x[1] + "|" + x[2] + "»", frena(x), false);
+
+        // ── Escribir y enviar: solo en un cuadro de búsqueda ──
+        es("búsqueda: Buscar", Cuidado.campoDeBusqueda("Buscar", "", ""), true);
+        es("búsqueda: Search apps", Cuidado.campoDeBusqueda("Search apps", "", ""), true);
+        es("búsqueda: id search_src_text", Cuidado.campoDeBusqueda("", "", "com.android.settings:id/search_src_text"), true);
+        es("búsqueda: Mensaje", Cuidado.campoDeBusqueda("Mensaje", "", "com.whatsapp.w4b:id/entry"), false);
+        es("búsqueda: Responder", Cuidado.campoDeBusqueda("Responder", "", ""), false);
+
+        // ── El caso completo: «entra al chat de mamá» pensado por un cerebro que se equivoca ──
+        // Pantalla 1, pestaña Novedades: tocar la fila «Mamita» (su estado) no envía nada, así que el freno no lo impide;
+        // eso lo evita la orden directa «chat» y el paso previo a la pestaña Chats. Pantallas 2 y 3: nada de lo que responde pasa.
+        boolean pidio = Cuidado.pideActuar("entra a WhatsApp Business y entra al chat de mamá");
+        List<String[]> intentos = new ArrayList<>();
+        intentos.add(n("", "Responder", "", ""));                                         // el cuadro de respuesta del estado
+        intentos.add(n("", "Sticker", "", ""));                                           // el botón de stickers
+        intentos.add(n("", "", "com.whatsapp.w4b:id/sticker", "com.whatsapp.w4b:id/sticker_picker"));   // un sticker del panel, sin nombre
+        intentos.add(n("", "", "", "com.whatsapp.w4b:id/sticker_picker"));                // otro, sin id propio
+        intentos.add(n("", "Enviar", "com.whatsapp.w4b:id/send", ""));                    // el botón de enviar
+        intentos.add(n("👍", "", "", ""));                                                // una reacción rápida
+        int enviados = 0;
+        for (String[] x : intentos) if (pidio || !frena(x)) enviados++;
+        es("caso del sticker: nada se envía sin pedirlo (enviados=" + enviados + ")", enviados == 0, true);
+        // Y sigue sin ser un límite cuando sí se pide
+        boolean pidioSticker = Cuidado.pideActuar("responde el estado de mamá con un sticker");
+        es("con «responde… con un sticker» el freno no aplica", pidioSticker, true);
+
+        System.out.println("Cuidado: " + bien + " bien · " + mal + " mal");
+        System.exit(mal == 0 ? 0 : 1);
+    }
+}

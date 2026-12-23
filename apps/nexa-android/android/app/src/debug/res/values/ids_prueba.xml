@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ids de la app de mensajería de mentira (WhatsFalso): solo existen en la versión de prueba -->
+<resources>
+    <item name="entry" type="id" />
+    <item name="send" type="id" />
+    <item name="sticker_picker" type="id" />
+    <item name="estado_fila" type="id" />
+    <item name="chat_fila" type="id" />
+</resources>
