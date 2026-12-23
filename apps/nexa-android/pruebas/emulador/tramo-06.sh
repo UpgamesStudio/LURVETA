@@ -277,21 +277,25 @@ gancho "--es oido 'gracias'" 3
 
 echo "=== 0.6 MANTENER LA BURBUJA: escucha mientras la sostienes, como un audio (punto 43) ==="
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
-FM='burbuja:|panel: dice|panel: escuchando|paso:|fin ok|panel: tono'
+FM='burbuja:|panel: dice|panel: muestra|panel: escuchando|paso:|fin ok|panel: tono'
 # 1. Sostenerla: avisa y escucha; lo que dice se hace al soltarla (en pruebas lo oído llega por adb)
 gancho "--es dial sostener" 2
 gancho "--es oido 'que hora es'" 1
-gancho "--es dial soltar" 5
+gancho "--es dial soltar" 1
+espera_n 'conversación: abierta' 1 25
 gancho "--es oido 'no gracias'" 3
-marca 'SOSTENER Y SOLTAR' "$FM" 30
+marca 'SOSTENER Y SOLTAR' "$FM|conversación:" 30
 # 2. Deslizar a la izquierda mientras la sostiene: cancela y no hace nada
 gancho "--es dial sostener" 2
 gancho "--es dial deslizar_cancela" 4
 marca 'SOSTENER Y CANCELAR' "$FM" 30
 # 3. Con el dedo de verdad: presionar sin mover más de medio segundo la sostiene; soltar la suelta
-TAM=$($ADB shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${TAM%x*}; H=${TAM#*x}
+sleep 3
 gancho "--es dial derecha" 2
-$ADB shell input swipe $((W - 80)) $((H / 2)) $((W - 80)) $((H / 2)) 1500; sleep 3
+gancho "--es dial donde" 1
+XY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | tail -1 | grep -oE '[0-9]+,[0-9]+')
+echo "burbuja en: ${XY:-no se supo}"
+if [ -n "$XY" ]; then $ADB shell input swipe ${XY%,*} ${XY#*,} ${XY%,*} ${XY#*,} 1500; fi; sleep 3
 marca 'SOSTENER CON EL DEDO' "$FM" 30
 $ADB shell input keyevent 3; sleep 2
 
@@ -299,14 +303,16 @@ echo "=== 0.6 ALGO MAS: al terminar una tarea, «¿Necesitas algo más?» y sigu
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 FA='panel: dice|panel: pregunta|conversación:|panel: escuchando|paso:|fin ok'
 # 1. Una tarea sin sonido: lo dice una vez, sigue oyendo, y «no gracias» cierra
-decir 'nexa prende la linterna' 1
-espera_n 'panel: escuchando' 1 20
+# (volumen: el Android de prueba no tiene linterna, y sin tarea hecha no se ofrece)
+decir 'nexa sube el volumen' 1
+espera_n 'conversación: abierta' 1 25
 gancho "--es oido 'no gracias'" 4
 marca 'ALGO MAS Y NO' "$FA" 30
-decir 'nexa apaga la linterna' 1
-espera_n 'panel: escuchando' 1 20
+decir 'nexa baja el volumen' 1
+espera_n 'conversación: abierta' 1 25
 # 2. Después de «algo más», otra orden sin «nexa» se hace (y al terminarla lo vuelve a ofrecer, una vez)
-gancho "--es oido 'que hora es'" 6
+gancho "--es oido 'que hora es'" 1
+espera_n 'conversación: abierta' 2 25
 gancho "--es oido 'gracias'" 4
 marca 'ALGO MAS Y OTRA' "$FA" 30
 # 3. Al poner música no lo pregunta (taparía lo que suena)

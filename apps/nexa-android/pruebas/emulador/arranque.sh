@@ -43,6 +43,9 @@ preparar() {
   sleep 4
 }
 encender_manos() {
+  # «Modificar ajustes del sistema» (brillo): a veces el primer intento no queda; se repite y se dice cómo quedó
+  for k in 1 2 3; do $ADB shell appops set com.lurveta.nexa WRITE_SETTINGS allow > /dev/null 2>&1 || true; $ADB shell appops get com.lurveta.nexa WRITE_SETTINGS 2>/dev/null | grep -q allow && break; sleep 1; done
+  echo "permiso del brillo: $($ADB shell appops get com.lurveta.nexa WRITE_SETTINGS 2>/dev/null | tr -d '\r' | head -1)"
   $ADB shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa
   $ADB shell settings put secure accessibility_enabled 1
   sleep 8

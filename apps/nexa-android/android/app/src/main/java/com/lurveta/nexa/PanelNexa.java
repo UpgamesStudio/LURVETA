@@ -776,6 +776,7 @@ final class PanelNexa {
         if (boton != null) boton.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
         if (panel == null && !armar()) { sostenido = false; return; }
         mostrar(SOSTENER_AVISO);
+        Registro.i(TAG, "panel: muestra «" + SOSTENER_AVISO + "»");
         callado = true; otraVez = false;                          // sin «Te escucho…»: el aviso de arriba ya lo dice
         escuchar();
         if (conTono) tono(true);
@@ -808,6 +809,7 @@ final class PanelNexa {
             try {
                 if ("abre".equals(que)) { if (boton != null) boton.performClick(); }
                 else if ("sostener".equals(que)) sostener(true);
+                else if ("donde".equals(que) && boton != null) { int[] xy = new int[2]; boton.getLocationOnScreen(xy); Registro.i(TAG, "burbuja: centro " + (xy[0] + boton.getWidth() / 2) + "," + (xy[1] + boton.getHeight() / 2) + " visible=" + boton.isShown()); }
                 else if ("soltar".equals(que)) soltar();
                 else if ("deslizar_cancela".equals(que)) cancelarSostenido();
                 else if ("izquierda".equals(que) || "derecha".equals(que)) { Ajustes.flotanteEn(s, "izquierda".equals(que) ? 0f : 1f, 0.5f); if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); } Registro.i(TAG, "boton: llevado a la " + que); }

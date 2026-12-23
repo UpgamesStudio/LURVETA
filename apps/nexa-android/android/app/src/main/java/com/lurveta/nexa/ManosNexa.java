@@ -1670,7 +1670,7 @@ public class ManosNexa extends AccessibilityService {
     /** El celular está bloqueado de verdad: hace falta PIN, patrón, huella o contraseña para entrar. */
     private boolean bloqueadoDeVerdad() {
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        return km != null && km.isDeviceLocked();
+        return km != null && km.isDeviceLocked() && km.isKeyguardLocked();
     }
     private boolean privadoCerrado() { return !Ajustes.privadoBloqueado(this) && bloqueadoDeVerdad(); }
     private boolean pidePrivado(JSONArray pasos) {
@@ -1807,7 +1807,13 @@ public class ManosNexa extends AccessibilityService {
                 if (id.endsWith("key_enter") || id.endsWith("/ok") || e.matches("(?:enter|intro|aceptar|ok|confirmar|listo|done)")) { tocar(n); break; }
             }
             for (int k = 0; k < 14 && km.isKeyguardLocked(); k++) dormir(250);
-            if (!km.isKeyguardLocked()) { Registro.i(TAG, "desbloqueo: listo"); return null; }
+            if (!km.isKeyguardLocked()) {
+                // Android avisa que el bloqueo se fue un poco antes de dar el celular por desbloqueado: se espera a que lo haga,
+                // para que lo privado que se pidió no se niegue justo después del PIN
+                for (int k = 0; k < 30 && km.isDeviceLocked(); k++) dormir(100);
+                Registro.i(TAG, "desbloqueo: listo");
+                return null;
+            }
             Registro.i(TAG, "desbloqueo: ese PIN no entró");
             dormir(900);
         }
@@ -2474,7 +2480,7 @@ public class ManosNexa extends AccessibilityService {
         if (r == null) return new Hecho("whatsapp", true, hecho + ". Todavía no veo su respuesta; quedó en su chat");
         Registro.i(TAG, "mensajes: leo la respuesta de la app (" + r.length() + " letras)");
         boolean larga = r.length() > 700;
-        return new Hecho("whatsapp", true, ap[1] + " respondió: " + (larga ? r.substring(0, 700).replaceFirst("\\s+\\S*$", "") + "… Sigue; el resto está en su chat" : r) + (vuelta == null ? "" : ". Te dejé otra vez en " + vuelta)).reservado();
+        return new Hecho("whatsapp", true, ap[1] + " respondió: " + (larga ? r.substring(0, 700).replaceFirst("\\s+\\S*$", "") + "… Sigue; el resto está en su chat" : r.replaceFirst("[.\\s]+$", "")) + (vuelta == null ? "" : ". Te dejé otra vez en " + vuelta)).reservado();
     }
 
     // Espera, hasta un minuto, la respuesta que aparece en un chat después de enviar una pregunta: solo el texto nuevo que
