@@ -78,3 +78,34 @@ sleep 25
 gancho "--es oido 'no'" 4
 $ADB logcat -d -s ManosNexa | grep -E 'paso:|fin ok|billete:|lector:|panel: dice' | tail -n 20 || true
 echo "--- BILLETE SIN NUMERO POR LA CAMARA ---"
+
+echo "=== 0.6 MIRA: «y este», «qué es esto», «mira esta moneda» (punto 44, su reporte: «cuando digo mira no funciona») ==="
+FM='mirar:|billete: intento|cámara: foto|panel: dice|paso:|fin ok|prueba: olvidé'
+# 1. Recién usada la cámara: «y este» mira otra vez por la cámara, en el mismo modo (billete)
+gancho "--es camara_fotos f.jpg,f.jpg" 1
+$ADB logcat -c || true
+decir 'nexa y este' 1
+espera_n 'billete: intento' 1 45
+sleep 6
+gancho "--es oido 'gracias'" 3
+marca 'Y ESTE TRAS LA CAMARA' "$FM" 30
+# 2. Sin cámara reciente y sin la app de cámara delante: «qué es esto» pregunta, y «la pantalla» describe la pantalla
+gancho "--es olvida_camara si" 1
+$ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+decir 'nexa que es esto' 6
+gancho "--es oido 'la pantalla'" 8
+gancho "--es oido 'gracias'" 3
+marca 'QUE ES ESTO SIN PISTA' "$FM" 30
+# 3. Sin cámara reciente, «y ahora» no abre la cámara
+gancho "--es olvida_camara si" 1
+$ADB logcat -c || true
+decir 'nexa y ahora' 8
+marca 'Y AHORA SIN CAMARA' "$FM" 30
+# 4. «Mira esta moneda»: la cámara al frente, no la pantalla
+gancho "--es camara_fotos f.jpg" 1
+$ADB logcat -c || true
+decir 'nexa mira esta moneda' 1
+espera_n 'cámara: foto' 1 45
+sleep 4
+gancho "--es oido 'gracias'" 3
+marca 'MIRA ESTA MONEDA' "$FM" 30

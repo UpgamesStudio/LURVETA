@@ -245,7 +245,7 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "lee la pantalla", "léeme la pantalla", "qué dice la pantalla", "lee lo que dice en mi pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "traduce la pantalla", "traduce lo que dice mi pantalla", "tradúceme la pantalla", "traduce lo que hay en la pantalla");
         // La pantalla, como pregunta la gente (nadie dice «descripción de pantalla»)
-        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "nexa que estoy viendo?", "¿qué estoy viendo?", "qué veo", "qué hay aquí", "qué es esto", "qué me salió", "qué salió aquí", "en qué estoy", "qué tengo abierto", "en qué app estoy", "qué pasó aquí");
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "nexa que estoy viendo?", "¿qué estoy viendo?", "qué veo", "qué hay aquí", "qué me salió", "qué salió aquí", "en qué estoy", "qué tengo abierto", "en qué app estoy", "qué pasó aquí");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "qué dice ahí", "qué dice aquí", "léeme eso", "lee esto", "léeme lo que dice ahí", "dime qué dice aquí", "léelo");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "tradúceme esto", "traduce esto", "qué dice en español", "traduce lo que dice ahí");
         es("traduce esto al inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"inglés\"}]");
@@ -384,6 +384,32 @@ public class OrdenesPrueba {
         // Punto 44 (su reporte del 23 dic): pedir la cámara para un billete o para mirar algo nunca describe la pantalla
         es("abre la cámara para ver un billete", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
         es("mira con la cámara qué billete tengo", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
+        // Su reporte del 23 dic (punto 44): «cuando digo mira no funciona». Con «mira» y algo a la mano, o un objeto, es la cámara
+        es("mira esto", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira esto\"}]");
+        es("mira esto que tengo", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira esto que tengo\"}]");
+        es("mira lo que tengo", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira lo que tengo\"}]");
+        es("mira aquí", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira aquí\"}]");
+        es("mira esta moneda", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira esta moneda\"}]");
+        es("qué moneda es esta", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"qué moneda es esta\"}]");
+        es("cuánto suman estas monedas", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"cuánto suman estas monedas\"}]");
+        es("mira esta pastilla", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira esta pastilla\"}]");
+        es("mira qué es esto", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira qué es esto\"}]");
+        es("mira lo que te muestro", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira lo que te muestro\"}]");
+        es("mira bien esto", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira bien esto\"}]");
+        // «Y este», «otra vez»: lo mismo que la última vez (la cámara, solo si fue lo último; si no, el plan de siempre)
+        varias("[{\"tipo\":\"mirar\",\"modo\":\"otra\"}]", "y este", "y esta", "y ahora", "mira otra vez", "y este otro", "y este qué es", "mira de nuevo");
+        // «¿Qué es esto?» o «mira» solos: la cámara si está delante o se acaba de usar; si no, pregunta «¿Miro por la cámara o la pantalla?»
+        varias("[{\"tipo\":\"mirar\",\"modo\":\"duda\"}]", "mira", "qué es esto", "qué es eso", "y esto qué es", "¿qué es esto?");
+        // «Mira» con la pantalla dicha es la pantalla
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "mira mi pantalla", "mira este chat", "mira lo que hay en la pantalla", "mira la pantalla", "mira esta página");
+        // Un billete que no es dinero en la mano no abre la cámara; y «mira» en otras órdenes sigue como antes
+        es("pásame el billete de lotería de mamá", null);
+        es("dame el billete de avión", null);
+        es("mira el mensaje de mamá", null);
+        es("mira qué hora es", "[{\"tipo\":\"info\",\"que\":\"hora\"}]");
+        es("mira este billete", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
+        es("mira si este billete es falso", "[{\"tipo\":\"decir\",\"texto\":\"No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».\"}]");
+
         es("ayúdame con este billete", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
         es("abre la cámara y mira qué tengo al frente", "[{\"tipo\":\"camara\",\"modo\":\"frente\"}]");
         es("lee este papel con la cámara", "[{\"tipo\":\"camara\",\"modo\":\"leer\"}]");

@@ -249,6 +249,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("boton")) { m.botonDePrueba(i.getStringExtra("boton")); return; }
             // El dial de media luna: abrirlo como tocando la burbuja, llevar la burbuja a un lado, activar una opción como TalkBack
             if (i.hasExtra("dial")) { m.dialDePrueba(i.getStringExtra("dial")); return; }
+            if (i.hasExtra("olvida_camara")) { m.olvidarCamara(); return; }
             if (i.hasExtra("oido_eco")) { m.oidoDePrueba(i.getStringExtra("oido_eco"), true); return; }
             if (i.hasExtra("interrumpe")) { m.interrumpirVoz(); return; }
             if (i.hasExtra("ajuste_voz")) {     // conversa=0|1, sonidos=0|1, interrumpir=0|1

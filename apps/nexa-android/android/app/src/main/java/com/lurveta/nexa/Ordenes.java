@@ -57,6 +57,36 @@ final class Ordenes {
     // Cosas con letras que se leen con la cámara (no «mensaje», «aviso» ni «letrero»: esos suelen estar en la pantalla)
     private static final String PAPEL = "papel|papelito|hoja|carta|recibo|factura|documento|empaque|caja|cajita|etiqueta|frasco|medicamento|medicina|remedio|sobre|libro|pagina|menu|carta del restaurante|tarjeta|volante|formula|receta|tiquete|boleta|periodico|revista|cartel|envase|lata|botella";
 
+    static final String MIRA = "(?:mira|mirame|mire|miren|observa)";
+    static final String FISICO = "monedas?|pastillas?|medicinas?|medicamentos?|remedios?|frascos?|cajas?|plantas?|matas?|comida|ropa|camisas?|zapatos?"
+        + "|objetos?|cosas?|etiquetas?|botellas?|productos?|tarros?|latas?|llaves?|animal(?:es)?|bichos?|insectos?|juguetes?|frutas?|hojas?|papeles?";
+    static final String DE_PANTALLA = "pantalla|chat|conversacion|pagina|app|aplicacion|publicacion|perfil";
+
+    /** Pedidos de mirar dichos con «mira», un objeto en la mano o una vuelta tras la cámara (punto 44). l: la frase llana entera. */
+    static String mirada(String l, String o) {
+        if (l.matches(".*\\b(?:envia\\w*|enviale|escribe\\w*|dile|manda\\w*|busca\\w*|google|youtube|whatsapp|llama\\w*|recuerda\\w*|abre|abreme|pon|ponme)\\b.*")) return null;
+        // La pantalla, dicha con «mira»: «mira mi pantalla», «mira este chat», «mira lo que hay en la pantalla»
+        if (l.matches(MIRA + " .*") && l.matches(".*\\b(?:" + DE_PANTALLA + ")\\b.*")) return paso("pantalla", "modo", "describir");
+        // «Mira si este billete es falso»: nunca se dice si es auténtico
+        if (l.matches(".*\\bbilletes?\\b.*") && l.matches(".*\\b(?:" + FALSO + ")\\b.*"))
+            return paso("decir", "texto", "No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».");
+        // «¿Qué es esto?» o «mira» sin más: si la cámara está delante o se acaba de usar, la cámara; si no, se pregunta
+        if (l.matches(MIRA + "|(?:y )?(?:que es|que sera) (?:esto|eso)|(?:y )?(?:esto|eso) que es|que es esta cosa")) return paso("mirar", "modo", "duda");
+        // Otra vez lo mismo: solo es la cámara si lo último fue la cámara (eso lo decide quien la hace, no esta regla)
+        if (l.matches("(?:" + MIRA + " )?(?:otra vez|de nuevo|nuevamente)|" + MIRA + " (?:este|esta|ese|esa) otr[oa]"
+            + "|y (?:este|esta|esto|ese|esa|eso|aqui|aca|ahora)(?: otr[oa])?(?: que (?:es|sera|ves|hay)| cual es| de cuanto es)?|y (?:que tal|que me dices de) (?:este|esta|esto)(?: otr[oa])?"))
+            return paso("mirar", "modo", "otra");
+        // Algo que tiene a la mano: la cámara, con la pregunta tal cual
+        if (l.matches(MIRA + "(?: bien)? (?:esto|eso|aqui|aca|lo que (?:tengo|te muestro|traigo)(?: aqui| en la mano)?|esto que (?:tengo|te muestro|traigo)(?: aqui| en la mano)?"
+                + "|(?:que|lo que) es (?:esto|eso)|que (?:tengo|traigo) (?:aqui|en la mano)|que hay aqui)(?: .*)?")
+            || l.matches(MIRA + "(?: bien)? (?:este|esta|estos|estas|ese|esa|esos|esas|mi|mis|la|el|las|los) (?:" + FISICO + ")(?: .*)?")
+            || l.matches("(?:dime )?(?:que|cual|de que) (?:" + FISICO + ") (?:es|son|sera|seran) (?:esta|este|estas|estos|esa|ese|esas|esos)(?: .*)?")
+            || l.matches("(?:dime )?(?:que|cual) (?:es|son) (?:esta|este|estas|estos|esa|ese|esas|esos) (?:" + FISICO + ")(?: .*)?")
+            || l.matches("(?:dime )?(?:cuanto|cuanta plata|cuanto dinero|de cuanto) (?:suman|son|valen|vale|es|hay en|tengo en) (?:estas |estos |esas |esos |las |mis )?monedas?(?: .*)?"))
+            return paso("camara", "modo", "frente", "pregunta", o);
+        return null;
+    }
+
     private static String limpio(String t) {
         return t.trim().replaceAll("^[\"'«“]+|[\"'»”.]+$", "").trim();
     }
@@ -476,6 +506,10 @@ final class Ordenes {
         // «Avísame si llega alguna notificación», «¿cuál fue mi última notificación?» (0.6, punto 2)
         String aviso = Avisos.entender(original);
         if (aviso != null) return aviso;
+        // «Mira esto», «¿qué moneda es esta?», «y este», «¿qué es esto?»: se mira antes de quitar muletillas, porque «mira» y
+        // «esto» son justo lo que dice a dónde mirar (punto 44)
+        String mira = mirada(llano(original), limpio(original));
+        if (mira != null) return "[" + mira + "]";
         original = hablado(original);
         String todo = llano(original);
         // ¿La frase señala algo que la persona tiene a la mano? («este», «esta», «mi»: se pierde más adelante, al quitar muletillas)
@@ -542,7 +576,7 @@ final class Ordenes {
             // Su reporte del 23 dic (punto 44): «abre la cámara para ver un billete», «mira con la cámara qué billete tengo».
             // Cualquier frase que hable de un billete, sin pedir un mensaje, una búsqueda o la pantalla, es la cámara en modo
             // billete; y la que nombra la cámara para mirar algo, la cámara al frente. Nunca la pantalla.
-            else if (l.matches(".*\\bbilletes?\\b.*") && !l.matches(".*\\b(?:pantalla|envia\\w*|enviale|escribe\\w*|dile|dige|manda\\w*|mensajes?|recuerda\\w*|recordatorio|busca\\w*|google|youtube|whatsapp|guarda\\w*|anota\\w*|compra\\w*|paga\\w*|transfer\\w*)\\b.*")
+            else if (l.matches(".*\\bbilletes?\\b.*") && !l.matches(".*\\b(?:loteria|rifa|chance|avion|vuelo|tren|bus|buses|pasaje|boleto|boleta|entrada|concierto|pasame|pasa|dame|traeme|trae|guarda|guardame|esconde|escondeme|pantalla|envia\\w*|enviale|escribe\\w*|dile|dige|manda\\w*|mensajes?|recuerda\\w*|recordatorio|busca\\w*|google|youtube|whatsapp|guarda\\w*|anota\\w*|compra\\w*|paga\\w*|transfer\\w*)\\b.*")
                 && !l.matches(".*\\b(?:" + FALSO + ")\\b.*")) p = paso("camara", "modo", "billete");
             else if (l.matches(".*\\bcamara\\b.*") && l.matches(".*\\b(?:mira\\w*|ve|ver|veas|mirar|describe\\w*|dime|cuentame|que (?:hay|tengo|es|ves|se ve)|al frente|enfrente|delante)\\b.*")
                 && !l.matches(".*\\b(?:foto|fotos|selfie|video|graba\\w*|pantalla|lee\\w*|papel|recibo|letra|carta)\\b.*")) p = paso("camara", "modo", "frente");

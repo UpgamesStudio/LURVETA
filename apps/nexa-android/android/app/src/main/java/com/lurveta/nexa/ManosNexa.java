@@ -815,6 +815,12 @@ public class ManosNexa extends AccessibilityService {
         if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
             String t = texto.trim(), l = norma(t);
             try {
+                // «¿Miro por la cámara o la pantalla?»: la respuesta dice a dónde; otra cosa es un pedido nuevo
+                if ("mirar".equals(e.optString("tipo"))) {
+                    if (l.matches(".*\\b(?:camara|lo que tengo|en la mano|al frente|enfrente|afuera|esto que tengo)\\b.*")) { Registro.i(TAG, "mirar: respondió la cámara"); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "camara").put("modo", "frente")).toString()); }
+                    if (l.matches(".*\\b(?:pantalla|celular|telefono|cel|app|aplicacion)\\b.*")) { Registro.i(TAG, "mirar: respondió la pantalla"); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "pantalla").put("modo", "describir")).toString()); }
+                    throw new IllegalStateException("pedido nuevo");
+                }
                 if ("plan".equals(e.optString("tipo"))) {
                     // Una orden nueva y completa manda; si no, es la respuesta a la pregunta de Nexa
                     if (Ordenes.entender(t) == null || t.split("\\s+").length <= 3) return planear(t, new JSONObject().put("frase", e.optString("texto")).put("pregunta", esperaPregunta));
@@ -952,6 +958,8 @@ public class ManosNexa extends AccessibilityService {
         if (deLectura != null) return ordenar(deLectura);
         // «llama a mamá, no, mejor a papá»: una corrección a mitad la entiende mejor el servidor, cuando lo tiene
         String pasos = Ordenes.entender(texto);
+        // «Y ahora», «y este» sin la cámara de por medio: no es mirar; lo resuelve el plan como antes
+        if (pasos != null && pasos.startsWith("[{\"tipo\":\"mirar\",\"modo\":\"otra\"") && !camaraReciente()) return planear(texto, null);
         if (pasos != null && !(Ordenes.dudosa(texto) && SystemClock.uptimeMillis() >= sinPlanHasta && !Ajustes.token(this).isEmpty())) return ordenar(pasos);
         return planear(texto, null);
     }
@@ -1599,6 +1607,18 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, false, "No hay nada reciente que deshacer");
             }
             case "camara": return camara(a.optString("modo", "frente"), a.optString("pregunta"));
+            case "mirar": {
+                // Punto 44. «Y este», «otra vez»: lo mismo que la última vez, si fue la cámara
+                if ("otra".equals(a.optString("modo"))) {
+                    if (camaraReciente()) { Registro.i(TAG, "mirar: lo último fue la cámara; miro otra vez por la cámara (" + camaraModo + ")"); return camara(camaraModo, ""); }
+                    return new Hecho(tipo, false, "No sé qué quieres que mire otra vez. Dime «mira con la cámara» o «qué hay en mi pantalla»");
+                }
+                // «¿Qué es esto?», «mira»: la cámara si está delante o se acaba de usar; si no, se pregunta en vez de adivinar
+                if (camaraDelante() || camaraReciente()) { Registro.i(TAG, "mirar: la cámara está delante o se acaba de usar; miro por la cámara"); return camara("frente", ""); }
+                Registro.i(TAG, "mirar: no sé si es la cámara o la pantalla; pregunto");
+                esperar("mirar", "donde", "", "", "");
+                return new Hecho(tipo, true, MIRAR_DONDE);
+            }
             case "foto": return foto(a.optString("modo", "tomar"), "frente".equals(a.optString("lado")), a.optInt("espera", 0));
             case "avisos": return avisos(a.optString("modo"), a.optString("quien").trim(), a.optInt("minutos", 0));
             case "mensajes":
@@ -3534,8 +3554,17 @@ public class ManosNexa extends AccessibilityService {
      * del teléfono (Lector): la foto no sale de aquí y no gasta mensajes. «Qué hay al frente» sí va a Nexa en el servidor,
      * porque describir una imagen no se puede hacer aquí. Ninguna foto se guarda, y lo leído no se escribe en el registro.
      */
+    private volatile long camaraEn;                 // cuándo se miró por la cámara por última vez (para «y este», «otra vez»)
+    private volatile String camaraModo = "frente";
+    static final String MIRAR_DONDE = "¿Miro por la cámara o la pantalla?";
+    static final long CAMARA_RECIENTE_MS = 5 * 60000L;
+    private boolean camaraReciente() { return camaraEn > 0 && SystemClock.uptimeMillis() - camaraEn < CAMARA_RECIENTE_MS; }
+    void olvidarCamara() { camaraEn = 0; Registro.i(TAG, "prueba: olvidé la última vez que miré por la cámara"); }
+
     private Hecho camara(String modo, String pregunta) {
         final String tipo = "camara";
+        camaraEn = SystemClock.uptimeMillis();
+        camaraModo = "billete_servidor".equals(modo) ? "frente" : modo;
         if (CamaraNexa.pruebaFotos == null && !getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return new Hecho(tipo, false, "Este teléfono no tiene una cámara que pueda usar");
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED && !pantallaLista())
             return new Hecho(tipo, false, "Para ver con la cámara necesito su permiso, y Android solo lo pide con el teléfono desbloqueado. Desbloquéalo y pídemelo otra vez");
