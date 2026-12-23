@@ -10,8 +10,8 @@ const llm = require('./llm');
 const { limpiarTexto } = require('./cerebro');
 
 const MAX_BYTES = 3 * 1024 * 1024;   // ~3 MB ya decodificada (una captura JPEG de un teléfono pesa 200-800 KB)
-const TIPOS = { 'image/jpeg': b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff, 'image/png': b => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
-    'image/webp': b => b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP' };
+const TIPOS = new Map(Object.entries({ 'image/jpeg': b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff, 'image/png': b => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
+    'image/webp': b => b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP' }));
 const MODOS = ['describir', 'traducir', 'preguntar'];
 
 /** → { ok:true, dataUrl, bytes, tipo } o { ok:false, status, code, error } */
@@ -22,7 +22,8 @@ function validarImagen(imagen) {
     if (bytes > MAX_BYTES) return { ok: false, status: 413, code: 'IMAGEN_GRANDE', error: 'La captura pesa demasiado (máximo 3 MB). Bájale la calidad e inténtalo de nuevo.' };
     if (bytes < 100) return { ok: false, status: 400, code: 'IMAGEN_INVALIDA', error: 'La captura llegó vacía.' };
     const cabeza = Buffer.from(m[2].slice(0, 24), 'base64');
-    if (!TIPOS[m[1]](cabeza)) return { ok: false, status: 400, code: 'IMAGEN_INVALIDA', error: 'El archivo no es una imagen válida.' };
+    const coincide = TIPOS.get(m[1]);   // solo los tres tipos de la lista
+    if (typeof coincide !== 'function' || !coincide(cabeza)) return { ok: false, status: 400, code: 'IMAGEN_INVALIDA', error: 'El archivo no es una imagen válida.' };
     return { ok: true, dataUrl: imagen, bytes, tipo: m[1] };
 }
 
