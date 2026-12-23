@@ -14,7 +14,8 @@ let mal = 0; const ok = (n, c, x) => { if (!c) mal++; console.log(`  ${c ? '✓'
 const est = p => p.evaluate(() => { const v = document.getElementById('lp-video'), c = document.querySelector('.v3l-pres-video'), m = document.querySelector('.v3l-pres-marco').getBoundingClientRect();
   return { t: +v.currentTime.toFixed(2), paused: v.paused, muted: v.muted, loop: v.loop, src: v.currentSrc.split('/').pop(), clases: c.className, enlace: !document.querySelector('.v3l-pres-enlace').hidden, w: Math.round(m.width), h: Math.round(m.height), alto: innerHeight, sobra: document.documentElement.scrollWidth - innerWidth, err: v.error && v.error.message }; });
 const ir = (p, sel, block = 'center') => p.evaluate(([s, b]) => document.querySelector(s).scrollIntoView({ block: b, behavior: 'instant' }), [sel, block]);
-const anda = p => p.waitForFunction(() => { const v = document.getElementById('lp-video'); return !v.paused && v.currentTime > .3; }, null, { timeout: 15000 }).then(() => true, () => false);
+const hasta = async (p, f, ms) => { for (let i = 0; i < ms / 200; i++) { if (f(await est(p))) return true; await espera(200); } return false; };   // la CSP no deja usar waitForFunction
+const anda = p => hasta(p, e => !e.paused && e.t > .3, 15000);
 const buscar = (p, t) => p.evaluate(t => new Promise(r => { const v = document.getElementById('lp-video'); v.addEventListener('seeked', () => setTimeout(r, 250), { once: true }); v.currentTime = t; }), t);
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}`;
@@ -39,7 +40,7 @@ const buscar = (p, t) => p.evaluate(t => new Promise(r => { const v = document.g
     await buscar(p, 45.2); await espera(500); e = await est(p); ok('el botón dibujado al final se puede tocar', e.enlace, e); await foto(p, n + '-4-final');
     await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await espera(500); ok('se pausa fuera de la vista', (await est(p)).paused, await est(p));
     await ir(p, '.v3l-pres-marco'); await espera(600); ok('sigue al volver', !(await est(p)).paused, await est(p));
-    await p.waitForFunction(() => document.getElementById('lp-video').ended, null, { timeout: 9000 }).catch(() => {}); await espera(900); e = await est(p);
+    await hasta(p, e => /v3l-parado/.test(e.clases), 9000); await espera(900); e = await est(p);
     ok('con sonido termina y vuelve la imagen con el botón', /v3l-parado/.test(e.clases) && !/v3l-en-video/.test(e.clases) && !e.enlace, e); await foto(p, n + '-5-terminado');
     await p.locator('.v3l-pres-marco').click(); await espera(900); e = await est(p); ok('tocar el video lo repite', !e.paused && e.t < 4, e);
     await buscar(p, 45.2); await espera(500); await Promise.all([p.waitForURL('**/login.html?registro=1', { timeout: 8000 }).catch(() => {}), p.locator('.v3l-pres-enlace').click({ timeout: 3000 }).catch(x => console.log(String(x).slice(0, 200)))]);
