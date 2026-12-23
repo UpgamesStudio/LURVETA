@@ -17,7 +17,11 @@ public class CapacidadesPrueba {
         ok("lo dicho es corto para oírlo (" + todo.length() + ")", todo.length() < 520);
         ok("lo dicho no trae símbolos", !todo.matches("(?s).*[*#`_\\[\\]].*"));
         String sin = Capacidades.dicho(Arrays.asList("contactos", "llamadas", "archivos"));
-        ok("sin Contactos no ofrece llamar ni WhatsApp", !sin.contains("llamar,") && !sin.contains("WhatsApp") && !sin.contains("contestar"));
+        ok("sin Contactos no ofrece llamar ni mandar WhatsApp", !sin.contains("llamar,") && !sin.contains("mandar WhatsApp") && !sin.contains("contestar"));
+        // Leer los mensajes no depende de Contactos, sino del acceso a notificaciones
+        ok("con el acceso a notificaciones ofrece leer los mensajes", sin.contains("leerte los mensajes de WhatsApp"));
+        String sinAvisos = Capacidades.dicho(Arrays.asList("notificaciones"));
+        ok("sin el acceso a notificaciones no ofrece leer mensajes y dice qué falta", !sinAvisos.contains("leerte los mensajes") && sinAvisos.contains("el acceso a las notificaciones"));
         ok("sin Contactos dice qué permiso falta", sin.contains("Contactos") && sin.contains("Teléfono") && sin.contains("archivos"));
         ok("sin archivos no ofrece publicar", !sin.contains("publicar archivos"));
         String lista = Capacidades.lista(Collections.<String>emptySet());

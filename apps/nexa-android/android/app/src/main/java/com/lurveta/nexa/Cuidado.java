@@ -100,6 +100,10 @@ final class Cuidado {
             boolean negocio = app != null && Parecido.llano(app).contains("business");
             return "¿Le envío a " + (c.isEmpty() ? "ese contacto" : c) + " por WhatsApp" + (negocio ? " Business" : "") + ": «" + t + "»? Dime sí o no.";
         }
+        if ("responder".equals(tipo) && !t.isEmpty()) {
+            boolean negocio = app != null && Parecido.llano(app).contains("business");
+            return "¿Le respondo " + (c.isEmpty() ? "a ese chat" : c.startsWith("el ") ? "al " + c.substring(3) : "a " + c) + " por WhatsApp" + (negocio ? " Business" : "") + ": «" + t + "»? Dime sí o no.";
+        }
         if ("enviar".equals(tipo) || ("escribir".equals(tipo) && enviar)) return t.isEmpty() ? "¿Lo envío? Dime sí o no." : "¿Envío «" + t + "»? Dime sí o no.";
         if ("publicar_subir".equals(tipo)) return "¿Lo publico? Dime sí o no.";
         return null;

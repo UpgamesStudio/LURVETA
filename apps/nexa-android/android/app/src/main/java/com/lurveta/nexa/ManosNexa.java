@@ -203,7 +203,12 @@ public class ManosNexa extends AccessibilityService {
                 String q = null;
                 for (int i = 0; i < pasos.length() && q == null; i++) {
                     JSONObject a = pasos.optJSONObject(i);
-                    if (a != null) q = Cuidado.preguntaDeEnvio(a.optString("tipo"), a.optString("contacto"), a.optString("app"), a.optString("texto"), a.optBoolean("enviar"));
+                    if (a == null) continue;
+                    if ("responder".equals(a.optString("tipo")) && !a.optString("texto").trim().isEmpty() && !a.optBoolean("confirmado")) {
+                        Mensajes.Chat c = chatParaResponder(a.optString("de", a.optString("contacto")));
+                        q = Cuidado.preguntaDeEnvio("responder", c == null ? a.optString("de") : (c.grupo ? "el grupo " : "") + c.titulo, c == null ? "" : c.app, a.optString("texto"), true);
+                        try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
+                    } else q = Cuidado.preguntaDeEnvio(a.optString("tipo"), a.optString("contacto"), a.optString("app"), a.optString("texto"), a.optBoolean("enviar"));
                 }
                 if (q != null) {
                     esperar("confirmar", "si", null, null, pasos.toString());
@@ -236,7 +241,7 @@ public class ManosNexa extends AccessibilityService {
                     if (i > 0) quieto(2500);
                     Hecho h = hacer(a, null, true);
                     hechos.put(h.json());
-                    burbuja(h.texto);
+                    burbuja(h);
                     bien = h.ok;
                 }
             } catch (Exception e) {
@@ -399,7 +404,7 @@ public class ManosNexa extends AccessibilityService {
             if ("abrir_app".equals(tipo) && destino.matches(".*(?:settings|ajustes|configuracion).*") && Parecido.llano(tarea).matches(DIRECTO)) {
                 String directo = Ordenes.suelta(Ordenes.llano(tarea));
                 Log.i(TAG, "sin pasar por Ajustes: " + (directo == null ? "no sé cuál" : directo));
-                if (directo != null) { Hecho h = hacer(new JSONObject(directo), null, true); hechos.put(h.json()); burbuja(h.texto); r.bien = h.ok; r.mensaje = h.texto; return; }
+                if (directo != null) { Hecho h = hacer(new JSONObject(directo), null, true); hechos.put(h.json()); burbuja(h); r.bien = h.ok; r.mensaje = h.texto; return; }
                 r.mensaje = "Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».";
                 return;
             }
@@ -420,7 +425,7 @@ public class ManosNexa extends AccessibilityService {
             Hecho h = hacer(a, nodos, false);
             hechos.put(h.json());
             if (freno != null) { r.codigo = "FRENO"; r.mensaje = freno; Log.i(TAG, "freno: " + h.texto); return; }
-            if (nota.isEmpty()) burbuja(h.texto);
+            if (nota.isEmpty()) burbuja(h);
         }
         r.atascado = true;
         r.mensaje = "Llegué al máximo de pasos sin terminar.";
@@ -541,6 +546,16 @@ public class ManosNexa extends AccessibilityService {
                     throw new IllegalStateException("pedido nuevo");
                 }
                 boolean publica = "publicar".equals(e.optString("tipo")), apaga = "apagar".equals(e.optString("tipo")), linea = "linea".equals(e.optString("tipo"));
+                // Mensajes: «¿te los leo?», «¿deseas escucharlo?», «¿lo abro?»
+                if ("mensajes".equals(e.optString("tipo"))) {
+                    String falta = e.optString("falta");
+                    boolean si = l.matches("^(?:si|claro|dale|hazlo|hagale|leelos|leemelos|lee|leelo|leemelo|escuchalo|escucharlo|reproducelo|ponlo|abrelo|quiero|quiero (?:oirlo|escucharlo)|ok|okay|listo|de una|adelante|por favor|por supuesto)\\b.{0,30}$");
+                    if (si && "leer".equals(falta)) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "mensajes").put("modo", "leer").put("app", e.optString("app"))).toString());
+                    if (si && "audio".equals(falta)) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "mensajes").put("modo", "audio").put("clave", e.optString("texto"))).toString());
+                    if (si && "abrir".equals(falta)) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "chat").put("contacto", e.optString("contacto")).put("app", e.optString("app"))).put(new JSONObject().put("tipo", "pantalla").put("modo", "leer")).toString());
+                    if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no|despues|ahora no|luego)\\b.*")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo")).toString());
+                    throw new IllegalStateException("pedido nuevo");
+                }
                 // La línea de emergencias: con el «sí» queda en el marcador; pedir ayuda otra vez es un pedido nuevo
                 if (linea && l.matches(EmergenciaNexa.SI_MARCA)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
                 if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {
@@ -588,6 +603,9 @@ public class ManosNexa extends AccessibilityService {
                 }
             } catch (Exception ignorada) { /* sigue como un pedido nuevo */ }
         }
+        // Recién leído un chat: «siguiente», «repite» y «dile que…» hablan de esos mensajes
+        String deLectura = deLaLectura(texto);
+        if (deLectura != null) return ordenar(deLectura);
         // «llama a mamá, no, mejor a papá»: una corrección a mitad la entiende mejor el servidor, cuando lo tiene
         String pasos = Ordenes.entender(texto);
         if (pasos != null && !(Ordenes.dudosa(texto) && SystemClock.uptimeMillis() >= sinPlanHasta && !Ajustes.token(this).isEmpty())) return ordenar(pasos);
@@ -709,7 +727,7 @@ public class ManosNexa extends AccessibilityService {
 
     private void terminar(boolean bien, String codigo, String mensaje, JSONArray hechos) {
         JSONObject r = new JSONObject();
-        try { r.put("ok", bien).put("codigo", codigo).put("mensaje", mensaje == null ? "" : mensaje).put("pasos", hechos).put("espera", espera != null).put("dicho", PanelNexa.frase(r.put("pasos", hechos))); } catch (Exception ignorada) { /* claves fijas */ }
+        try { r.put("ok", bien).put("codigo", codigo).put("mensaje", mensaje == null ? "" : mensaje).put("pasos", hechos).put("espera", espera != null).put("dicho", PanelNexa.frase(r.put("pasos", hechos))); JSONObject fin = hechos.length() > 0 ? hechos.optJSONObject(hechos.length() - 1) : null; if (fin != null && fin.optBoolean("mudo") && (mensaje == null || mensaje.isEmpty())) r.put("mudo", true); } catch (Exception ignorada) { /* claves fijas */ }
         Log.i(TAG, "fin ok=" + bien + " codigo=" + codigo + " pasos=" + hechos.length());
         ultimo = r.toString();
         ocupado = false;
@@ -891,10 +909,14 @@ public class ManosNexa extends AccessibilityService {
         final String tipo, texto;
         final boolean ok;
         String detalle;                           // lo mismo contado por extenso, para leerlo en el chat de la app (la voz dice `texto`)
+        boolean reservado;                        // trae mensajes de la persona: se dice y se muestra, pero no se escribe en el registro del teléfono
+        boolean mudo;                             // se muestra y no se dice (ya suena el audio que pidió oír)
         Hecho(String tipo, boolean ok, String texto) { this.tipo = tipo; this.ok = ok; this.texto = texto; }
         Hecho con(String detalle) { this.detalle = detalle; return this; }
+        Hecho reservado() { reservado = true; return this; }
+        Hecho mudo() { mudo = true; return this; }
         JSONObject json() {
-            try { JSONObject o = new JSONObject().put("accion", tipo).put("ok", ok).put("texto", texto); if (detalle != null) o.put("detalle", detalle); return o; } catch (Exception e) { return new JSONObject(); }
+            try { JSONObject o = new JSONObject().put("accion", tipo).put("ok", ok).put("texto", texto); if (detalle != null) o.put("detalle", detalle); if (mudo) o.put("mudo", true); return o; } catch (Exception e) { return new JSONObject(); }
         }
     }
 
@@ -1045,6 +1067,8 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, true, emergencia.preguntaDeLinea("No tienes contactos de emergencia guardados."));
             }
             case "emergencia_contacto": return contactoDeEmergencia(a.optString("accion"), a.optString("contacto"));
+            case "mensajes": return mensajes(a.optString("modo", "leer"), a.optString("de"), a.optString("app"), a.optString("clave"));
+            case "responder": return responder(a.optString("de", a.optString("contacto")), texto, a.optBoolean("confirmado"));
             case "chat": return chat(a.optString("contacto"), a.optString("app"));
             case "pantalla": return "botones".equals(a.optString("modo")) ? botonesDichos() : pantallaDicha(a.optString("modo", "describir"), a.optString("idioma"), a.optString("pregunta"));
             case "colgar": return colgar();
@@ -1068,7 +1092,7 @@ public class ManosNexa extends AccessibilityService {
     static volatile boolean pruebaSecreto;          // solo la versión de prueba: el PIN llega por adb en vez de por el micrófono
     private volatile PanelNexa.Oido secreto;
     // Lo que se puede hacer sin desbloquear: nada que muestre mensajes, contactos ni apps
-    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto";
+    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -1197,6 +1221,7 @@ public class ManosNexa extends AccessibilityService {
         if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED || (Build.VERSION.SDK_INT >= 26 && checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) != PackageManager.PERMISSION_GRANTED)) f.add("llamadas");
         if (!veArchivos()) f.add("archivos");
         if (Ajustes.token(this).isEmpty()) f.add("sesion");
+        if (!MensajesNexa.permitido(this)) f.add("notificaciones");
         return f;
     }
 
@@ -1703,6 +1728,226 @@ public class ManosNexa extends AccessibilityService {
         if (c == null) return new Hecho(tipo, false, "No encontré a «" + quien + "» en tus contactos");
         if (c[0] == null) return new Hecho(tipo, false, "Tengo varios contactos que coinciden con «" + quien + "»: " + c[1] + ". Dímelo otra vez con el nombre completo");
         return new Hecho(tipo, true, EmergenciaNexa.agregar(this, c[0], c[2] != null && !c[2].isEmpty() ? c[2] : "+" + c[1]));
+    }
+
+    // ── Mensajes de WhatsApp y WhatsApp Business, leídos desde sus notificaciones ───────────────────────────────
+    // Lo leído es contenido: se dice en voz alta y nada más. Nunca pasa por `pedir`, ni por las reglas, ni va al servidor.
+    private volatile String lecturaClave = "", ultimaLectura = "";
+    private volatile long lecturaHasta;
+    private boolean pistaDeRespuesta;
+
+    private boolean enLectura() { return SystemClock.uptimeMillis() < lecturaHasta && !lecturaClave.isEmpty(); }
+
+    // Con un chat recién leído, las formas cortas hablan de él. Devuelve los pasos, o null si la frase no es de esto.
+    private String deLaLectura(String texto) {
+        if (!enLectura()) return null;
+        String o = texto.trim().replaceAll("[¿?¡!.]+", " ").trim().replaceFirst("(?i)^(?:(?:oye|hey|ok)[ ,]+)?nexa[ ,:]+", "").trim(), l = norma(o);
+        try {
+            if (l.matches("(?:y )?(?:el |la |lee el |leeme el |pasa al |sigue con el )?(?:siguiente|proximo|otro)")) return new JSONArray().put(new JSONObject().put("tipo", "mensajes").put("modo", "siguiente")).toString();
+            if (l.matches("(?:repite|repitelo|repitemelo|repiteme|otra vez|de nuevo|leelo otra vez|leemelo otra vez|como|que dijo|que decia|no (?:te )?(?:entendi|escuche|oi))")) return new JSONArray().put(new JSONObject().put("tipo", "mensajes").put("modo", "repite")).toString();
+            if (l.matches("(?:si )?(?:escuchalo|reproducelo|ponlo|quiero (?:oirlo|escucharlo)|pon el audio|reproduce el audio)")) return new JSONArray().put(new JSONObject().put("tipo", "mensajes").put("modo", "audio").put("clave", lecturaClave)).toString();
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(?:dile|digale|escribele|escribale|ponle|avisale|respondele|contestale) (?:que diga |diciendo que |que |: ?)(.+)$").matcher(l);
+            if (m.matches() && l.length() == o.length()) return new JSONArray().put(new JSONObject().put("tipo", "responder").put("texto", o.substring(m.start(1)).trim())).toString();
+            if (l.matches("(?:responde|respondele|respondale|contestale|quiero responder(?:le)?|quiero contestar(?:le)?)")) return new JSONArray().put(new JSONObject().put("tipo", "responder")).toString();
+        } catch (Exception ignorada) { /* claves fijas */ }
+        return null;
+    }
+
+    // ¿El teléfono esconde el contenido de las notificaciones con la pantalla bloqueada? Entonces Nexa tampoco lo dice.
+    private boolean ocultaEnBloqueo() {
+        try {
+            return Settings.Secure.getInt(getContentResolver(), "lock_screen_allow_private_notifications", 1) == 0
+                || Settings.Secure.getInt(getContentResolver(), "lock_screen_show_notifications", 1) == 0;
+        } catch (Exception e) { return false; }
+    }
+
+    private static List<Mensajes.Chat> deApp(List<Mensajes.Chat> l, String app) {
+        if (app == null || app.isEmpty()) return l;
+        List<Mensajes.Chat> out = new ArrayList<>();
+        for (Mensajes.Chat c : l) if (app.equals(c.app)) out.add(c);
+        return out;
+    }
+
+    // Sin el acceso a notificaciones no hay nada que leer: se dice cómo darlo (y se abre esa pantalla si se puede)
+    private Hecho sinAccesoAMensajes(String tipo) {
+        if (MensajesNexa.permitido(this)) {
+            if (MensajesNexa.viva != null) return null;
+            try { if (Build.VERSION.SDK_INT >= 24) android.service.notification.NotificationListenerService.requestRebind(new android.content.ComponentName(this, MensajesNexa.class)); } catch (Exception ignorada) { /* se conectará sola */ }
+            for (int k = 0; k < 8 && MensajesNexa.viva == null; k++) dormir(250);
+            return MensajesNexa.viva != null ? null : new Hecho(tipo, false, "Android todavía no me conecta con tus notificaciones. Pídemelo otra vez en un momento");
+        }
+        if (!pantallaLista()) return new Hecho(tipo, false, "Para leerte los mensajes necesito el acceso a las notificaciones. Desbloquea el celular, abre Nexa y toca «Leer mis mensajes»");
+        try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        catch (Exception e) { return new Hecho(tipo, false, "Para leerte los mensajes necesito el acceso a las notificaciones. Abre Nexa y toca «Leer mis mensajes»"); }
+        return new Hecho(tipo, false, "Para leerte los mensajes necesito el acceso a las notificaciones. Te abrí esa pantalla: activa Nexa en la lista y vuelve a pedírmelo");
+    }
+
+    private Hecho mensajes(String modo, String de, String app, String clave) {
+        final String tipo = "mensajes";
+        Hecho sin = sinAccesoAMensajes(tipo);
+        if (sin != null) return sin;
+        List<Mensajes.Chat> todos = MensajesNexa.pendientes(), l = deApp(todos, app);
+        String cual = "business".equals(app) ? "WhatsApp Business" : "WhatsApp";
+        Log.i(TAG, "mensajes: " + modo + ", " + l.size() + " chats y " + Mensajes.cuenta(l) + " sin decir");
+        // Con la pantalla bloqueada se respeta lo que el teléfono ya decidió mostrar ahí
+        if (!pantallaLista() && ocultaEnBloqueo() && !"repite".equals(modo)) {
+            int n = Mensajes.cuenta(l);
+            return new Hecho(tipo, true, n == 0 ? "No tienes mensajes nuevos de " + cual + "." : "Tienes " + (n == 1 ? "un mensaje nuevo" : n + " mensajes nuevos") + ". Tu teléfono oculta su contenido con la pantalla bloqueada: desbloquéalo y te los leo");
+        }
+        switch (modo) {
+            case "resumen": {
+                if (Mensajes.cuenta(l) == 0) return new Hecho(tipo, true, "No tienes mensajes nuevos de " + cual + ".");
+                esperar("mensajes", "leer", null, app, null);
+                return new Hecho(tipo, true, Mensajes.resumen(l) + " ¿Te los leo?").reservado();
+            }
+            case "siguiente": {
+                Mensajes.Chat c = Mensajes.siguiente(l, lecturaClave, app);
+                return c == null ? new Hecho(tipo, true, "No hay más mensajes nuevos.") : leerChat(c, false);
+            }
+            case "repite":
+                return ultimaLectura.isEmpty() ? new Hecho(tipo, true, "Todavía no te he leído ningún mensaje.") : new Hecho(tipo, true, ultimaLectura).reservado();
+            case "audio": {
+                Mensajes.Chat c = null;
+                if (!clave.isEmpty()) for (Mensajes.Chat x : todos) if (x.clave.equals(clave)) c = x;
+                if (c == null && !de.isEmpty()) c = Mensajes.buscar(l, de, app);
+                if (c == null && de.isEmpty() && enLectura()) for (Mensajes.Chat x : todos) if (x.clave.equals(lecturaClave)) c = x;
+                if (c == null && de.isEmpty()) for (Mensajes.Chat x : l) if (Mensajes.terminaEnAudio(x)) c = x;
+                if (c == null) return new Hecho(tipo, false, de.isEmpty() ? "No tengo ningún audio pendiente en las notificaciones." : "No tengo un audio pendiente de «" + de + "» en las notificaciones.");
+                return reproducir(c);
+            }
+            default: {
+                if (de.isEmpty()) {
+                    Mensajes.Chat c = Mensajes.siguiente(l, "", app);
+                    return c == null ? new Hecho(tipo, true, "No tienes mensajes nuevos de " + cual + ".") : leerChat(c, false);
+                }
+                Mensajes.Chat c = Mensajes.buscar(l, de, app);
+                if (c != null) return leerChat(c, c.nuevos().isEmpty());
+                // Sin notificación de esa persona (chat silenciado, o llegó antes de dar el acceso): solo abriendo el chat
+                esperar("mensajes", "abrir", de, app, null);
+                return new Hecho(tipo, true, "No tengo mensajes nuevos de «" + de + "» en las notificaciones. Para leerlo tengo que abrir el chat y quedará como leído. ¿Lo abro?");
+            }
+        }
+    }
+
+    private Hecho leerChat(Mensajes.Chat c, boolean todos) {
+        String t = Mensajes.leer(c, todos);
+        MensajesNexa.dicho(c);
+        lecturaClave = c.clave;
+        lecturaHasta = SystemClock.uptimeMillis() + 300000;
+        Mensajes.Chat sigue = Mensajes.siguiente(MensajesNexa.pendientes(), c.clave, "");
+        String cola = "";
+        if (Mensajes.terminaEnAudio(c)) {
+            // Su frase, tal como la pidió, y antes de abrir nada se dice lo que cuesta oírlo
+            esperar("mensajes", "audio", null, null, c.clave);
+            cola = " El último mensaje de este chat es un audio. Para oírlo abro el chat y queda como leído. ¿Deseas escucharlo?";
+        } else if (sigue != null) cola = " Sigue " + (sigue.grupo ? "el grupo " : "") + sigue.titulo + ". Di «siguiente» o «respóndele».";
+        else if (!pistaDeRespuesta && MensajesNexa.puedeResponder(c.clave)) { pistaDeRespuesta = true; cola = " Si quieres contestar, di «respóndele que…»."; }
+        ultimaLectura = t + cola;
+        return new Hecho("mensajes", true, t + cola).reservado();
+    }
+
+    // Abre ese chat tocando su notificación y toca el botón de reproducir del último audio. Lo dice ANTES, para no hablar encima del audio.
+    private Hecho reproducir(Mensajes.Chat c) {
+        final String tipo = "mensajes", quien = (c.grupo ? "el grupo " : "") + c.titulo;
+        if (!pantallaLista()) return new Hecho(tipo, false, "Para oír el audio hay que abrir el chat. Desbloquea el celular y dime «reproduce el audio»");
+        decirYEsperar("Abro el chat de " + quien + ".", 0);
+        if (!MensajesNexa.abrir(this, c.clave)) return new Hecho(tipo, false, "No pude abrir el chat de " + quien);
+        String pk = "business".equals(c.app) ? "com.whatsapp.w4b" : "com.whatsapp";
+        Nodo boton = null;
+        long fin = SystemClock.uptimeMillis() + 9000;
+        while (SystemClock.uptimeMillis() < fin && !parar && boton == null) {
+            dormir(600);
+            AccessibilityNodeInfo raiz = raizDeApp();
+            if (raiz == null || !(pk.contentEquals(s(raiz.getPackageName())) || pruebaWa)) continue;
+            try {
+                for (Nodo n : leerTodo()) {
+                    String e = norma(n.desc.isEmpty() ? n.texto : n.desc);
+                    // un botón de verdad (se puede tocar): el texto de un mensaje que diga «reproducir…» no cuenta
+                    if (!n.clic || e.length() > 40 || !e.matches("^(?:reproducir|play)\\b.*")) continue;
+                    if (boton == null || n.r.bottom > boton.r.bottom) boton = n;      // el de más abajo es el último que llegó
+                }
+            } catch (Exception ignorada) { /* la pantalla está cambiando */ }
+        }
+        lecturaHasta = SystemClock.uptimeMillis() + 300000;
+        if (boton == null || !tocar(boton)) return new Hecho(tipo, false, "Abrí el chat de " + quien + ", pero no encontré el botón del audio. Tócalo para oírlo");
+        Log.i(TAG, "mensajes: suena el audio (chat abierto por su notificación)");
+        return new Hecho(tipo, true, "Suena el audio de " + quien + ". El chat quedó como leído.").mudo();
+    }
+
+    // Dice algo por el panel y espera a que termine; con `ms`, además escucha ese tiempo. null: no se pudo (bloqueo, la cortaron).
+    private String decirYEsperar(String texto, long ms) {
+        final PanelNexa p = panel;
+        if (p == null) return null;
+        final String[] oido = { null };
+        final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
+        p.decirYOir(texto, ms, t -> { oido[0] = t; listo.countDown(); });
+        try { if (!listo.await(1500 + texto.length() * 85L + 4000 + ms + 3000, java.util.concurrent.TimeUnit.MILLISECONDS)) return null; }
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
+        return oido[0];
+    }
+
+    // A qué chat va una respuesta: al nombrado; si no, al que se acaba de leer; si no, al único que hay
+    private Mensajes.Chat chatParaResponder(String de) {
+        List<Mensajes.Chat> l = MensajesNexa.pendientes();
+        if (de != null && !de.trim().isEmpty()) return Mensajes.buscar(l, de, "");
+        if (enLectura()) for (Mensajes.Chat x : l) if (x.clave.equals(lecturaClave)) return x;
+        return l.size() == 1 ? l.get(0) : null;
+    }
+
+    /**
+     * Responde por la propia notificación. Antes repite a quién, por dónde y qué, y espera 3 segundos por si la persona
+     * dice «espera». Si oye otra cosa, o la pantalla está bloqueada, no envía: pregunta y espera el «sí».
+     */
+    private Hecho responder(String de, String texto, boolean confirmado) {
+        final String tipo = "responder";
+        String quien = de == null ? "" : de.trim(), t = texto == null ? "" : texto.trim();
+        Hecho sin = sinAccesoAMensajes(tipo);
+        if (sin != null) return quien.isEmpty() || t.isEmpty() ? sin : whatsapp(quien, null, t);
+        List<Mensajes.Chat> l = MensajesNexa.pendientes();
+        Mensajes.Chat c = chatParaResponder(quien);
+        if (c == null) {
+            // No hay notificación de esa persona: va por el envío de siempre, que abre su chat y lo comprueba antes de escribir
+            if (!quien.isEmpty()) {
+                if (!t.isEmpty()) return whatsapp(quien, null, t);
+                esperar("responder", "texto", quien, null, null);
+                return new Hecho(tipo, true, "¿Qué le respondo a " + quien + "?");
+            }
+            if (l.isEmpty()) return new Hecho(tipo, false, "No tengo ningún mensaje pendiente para responder. Dime a quién, por ejemplo: «dile a mamá por WhatsApp que ya voy»");
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < l.size() && i < 4; i++) b.append(i == 0 ? "" : i == Math.min(l.size(), 4) - 1 ? " y " : ", ").append(l.get(i).titulo);
+            esperar("responder", "contacto", null, null, t);
+            return new Hecho(tipo, true, "¿A quién le respondo? Tienes mensajes de " + b + ".").reservado();
+        }
+        String aQuien = (c.grupo ? "al grupo " : "a ") + c.titulo;
+        if (t.isEmpty()) {
+            esperar("responder", "texto", c.titulo, null, null);
+            return new Hecho(tipo, true, "¿Qué le respondo " + aQuien + "?");
+        }
+        if (!MensajesNexa.puedeResponder(c.clave))
+            return c.grupo ? new Hecho(tipo, false, "La notificación de ese grupo no deja responder desde aquí. Abre el chat y te ayudo a escribir") : whatsapp(c.titulo, c.app, t);
+        String aviso = Mensajes.avisoDeRespuesta(c, t);
+        if (!confirmado) {
+            String confirmar = null;
+            try { confirmar = new JSONArray().put(new JSONObject().put("tipo", "responder").put("de", c.titulo).put("texto", t).put("confirmado", true)).toString(); } catch (Exception ignorada) { /* claves fijas */ }
+            if (!pantallaLista()) {
+                esperar("confirmar", "si", null, null, confirmar);
+                return new Hecho(tipo, true, aviso + " ¿Lo envío? Dime sí o no.").reservado();
+            }
+            String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000);
+            String lo = oido == null ? "" : norma(oido);
+            if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto)\\b.*")) {
+                Log.i(TAG, "mensajes: la persona detuvo la respuesta");
+                return new Hecho(tipo, true, "Listo, no lo envié.");
+            }
+            if (oido == null || (!lo.isEmpty() && !lo.matches("^(?:si|dale|envialo|enviala|mandalo|mandala|ok|okay|listo|de una|hagale|hazlo|correcto)\\b.{0,20}$"))) {
+                // No se pudo oír bien el silencio (la cortaron, o dijo otra cosa): no se envía a ciegas
+                Log.i(TAG, "mensajes: sin silencio claro, la respuesta espera un sí");
+                esperar("confirmar", "si", null, null, confirmar);
+                return new Hecho(tipo, true, "No lo envié todavía. ¿Lo envío? Dime sí o no.");
+            }
+        }
+        if (!MensajesNexa.responder(this, c.clave, t)) return new Hecho(tipo, false, "No pude responderle " + aQuien + " desde la notificación. No se envió nada");
+        return new Hecho(tipo, true, "Enviado " + aQuien + ".");
     }
 
     /** Corta la llamada en curso, si Android lo permite. */
@@ -2286,6 +2531,15 @@ public class ManosNexa extends AccessibilityService {
     }
 
     // ── Burbuja: se ve qué hace Nexa y se puede parar ────────────────────────────
+    // El resultado de un paso. Si trae mensajes de la persona, al registro del teléfono va solo de qué fue, nunca el texto.
+    private void burbuja(Hecho h) {
+        if (!h.reservado) { burbuja(h.texto); return; }
+        Log.i(TAG, "paso: (" + h.tipo + ": no se registra)");
+        Oyente o = oyente;
+        if (o != null) o.paso(h.texto);
+        ui.post(() -> { if (burbujaTexto != null) burbujaTexto.setText("Nexa · mensajes"); });
+    }
+
     private void burbuja(final String texto) {
         Log.i(TAG, "paso: " + texto);
         Oyente o = oyente;

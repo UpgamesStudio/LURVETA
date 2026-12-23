@@ -66,6 +66,11 @@ final class Ordenes {
         return b.append('"').toString();
     }
 
+    // «por WhatsApp Business» → "business"; «por WhatsApp» → "whatsapp"; sin nombrarla → null (los dos)
+    private static String appDeMensajes(String dicha) {
+        return dicha == null ? null : dicha.contains("business") ? "business" : "whatsapp";
+    }
+
     private static String paso(String tipo, String... pares) {
         StringBuilder b = new StringBuilder("{\"tipo\":").append(js(tipo));
         for (int i = 0; i + 1 < pares.length; i += 2) {
@@ -424,6 +429,8 @@ final class Ordenes {
         int ini = 0;
         // Un mensaje de WhatsApp se queda entero: lo que va después de «que diga» no se parte en órdenes
         boolean mensaje = todo.matches(".*\\b(?:" + WA + ")\\b.*") && todo.matches("^(?:envia|enviale|manda|mandale|dile|escribele|avisale|escribe)\\b.*");
+        // Una respuesta también se queda entera: «respóndele que ya voy y que me espere» es un solo mensaje
+        if (todo.matches("^(?:respondele|respondale|responde|responder|contestale|contestele|contesta|contestar)(?: (?:a|al) .+?)? (?:que diga|diciendo que|diciendo|que|con que) .+")) mensaje = true;
         while (!mensaje && c.find()) { trozos.add(new int[] { ini, c.start() }); ini = c.end(); }
         trozos.add(new int[] { ini, todo.length() });
         List<String> pasos = new ArrayList<>();
@@ -446,6 +453,29 @@ final class Ordenes {
             else if ((x = m("(?:quita|quitame|elimina|borra|saca)(?: a)?(?: mi)? (.+?) de(?: mis| los)? contactos? de (?:emergencia|emergencias)", l)) != null) p = paso("emergencia_contacto", "accion", "quitar", "contacto", orig(o, x, 1));
             else if (m("(?:llama|llamale|llame|marca|marcale|marque)(?: a| al)?(?: la| el| los| una)? (?:emergencias|linea de emergencias?|numero de emergencias?|policia|ambulancia|bomberos|123|911|112)", l) != null) p = paso("emergencia", "modo", "linea");
             else if (m("(?:dime |muestrame |lee |leeme )?(?:cuales|quienes) son mis contactos de (?:emergencia|emergencias)|(?:dime |muestrame |lee |leeme )?mis contactos de (?:emergencia|emergencias)|a quien(?:es)? (?:llamas|llamarias|le avisas|avisas) en (?:una |caso de )?emergencia|(?:tengo|cuantos) contactos de emergencia(?: tengo)?", l) != null) p = paso("emergencia_contacto", "accion", "lista");
+            // Mensajes de WhatsApp y WhatsApp Business, leídos desde sus notificaciones: «¿quién me escribió?», «léeme los
+            // mensajes», «léeme lo de mamá», «el siguiente mensaje», «reproduce el audio», «respóndele que ya voy»
+            else if ((x = m("(?:(?:dime |mira |revisa )?(?:quien|quienes) me (?:ha |han )?(?:escribio|escrito|escribieron|hablo|hablaron|mando mensajes?|mandaron mensajes?)"
+                + "|(?:dime |mira |revisa )?(?:si )?(?:tengo|hay|me llegaron|me han llegado|llegaron|me llego)(?: algun| algunos| un)? (?:mensajes?|whatsapps?|wasaps?)(?: nuevos?| sin leer| pendientes?)?"
+                + "|(?:dime )?(?:que|cuantos) (?:mensajes|whatsapps|wasaps) (?:nuevos )?(?:tengo|hay|me llegaron|me han llegado)(?: nuevos| sin leer| pendientes)?"
+                + "|me han escrito|me escribio alguien|alguien me (?:escribio|ha escrito)|revisa(?:me)? (?:mis|los) (?:mensajes|whatsapps?|wasaps?))(?: (?:por|en|de|del|al)(?: el)? (" + WA + "))?", l)) != null)
+                p = paso("mensajes", "modo", "resumen", "app", appDeMensajes(x.group(1)));
+            else if ((x = m("(?:(?:lee|leeme|leer|leame|dime|cuentame|pasa a|pasa al|sigue con|continua con|y) )?(?:el |la )?(?:siguiente|proximo|otro) (?:mensaje|chat|conversacion)", l)) != null) p = paso("mensajes", "modo", "siguiente");
+            else if (m("(?:repite|repiteme|repitame|leeme otra vez|lee otra vez|vuelve a leer|vuelve a leerme|vuelveme a leer) (?:el|los|ese|esos|el ultimo|los ultimos) mensajes?", l) != null) p = paso("mensajes", "modo", "repite");
+            else if ((x = m("(?:reproduce|reproduceme|reproducir|pon|ponme|ponlo|escuchar|quiero (?:escuchar|oir)|dejame (?:escuchar|oir)|oir|escucha|escuchemos|abre) (?:el|ese|su|el ultimo) (?:audio|mensaje de voz|nota de voz)(?: (?:de|del|que (?:me )?(?:mando|envio)) (?:mi )?(.+))?", l)) != null)
+                p = paso("mensajes", "modo", "audio", "de", x.group(1) == null ? null : orig(o, x, 1));
+            else if ((x = m("(?:lee|leeme|leer|leame|dime|cuentame)(?: (?:los|mis|el|todos los|todos mis))?(?: ultimos?| nuevos?)? (?:mensajes?|whatsapps?|wasaps?)(?: nuevos?| sin leer| pendientes?)?(?: que (?:tengo|me llegaron|hay|me han llegado))?(?: (?:por|en|de|del)(?: el)? (" + WA + "))?", l)) != null)
+                p = paso("mensajes", "modo", "leer", "app", appDeMensajes(x.group(1)));
+            else if ((x = m("(?:lee|leeme|leer|leame|dime|cuentame)(?: el| mi)? (" + WA + ")", l)) != null) p = paso("mensajes", "modo", "leer", "app", appDeMensajes(x.group(1)));
+            else if ((x = m("(?:lee|leeme|leer|leame|dime|cuentame) (?:los mensajes|los ultimos mensajes|el mensaje|el ultimo mensaje|lo|lo ultimo|lo que (?:me )?(?:escribio|mando|envio|dijo|puso)|el chat|el whatsapp|el wasap) (?:de |del )?(?:mi )?(.+?)(?: (?:por|en)(?: el)? (" + WA + "))?", l)) != null
+                && !x.group(1).matches("(?:aqui|ahi|esto|eso|.*\\bpantalla\\b.*|que dice.*|que hay.*)"))
+                p = paso("mensajes", "modo", "leer", "de", orig(o, x, 1), "app", appDeMensajes(x.group(2)));
+            else if ((x = m("(?:dime )?que (?:fue lo que )?(?:me )?(?:escribio|mando|respondio|contesto|puso|dijo) (?:mi )?(.+?)(?: (?:por|en)(?: el)? (" + WA + "))?", l)) != null
+                && !x.group(1).matches("(?:aqui|ahi|esto|eso|el|la|ese|esa|este|esta)\\b.*"))
+                p = paso("mensajes", "modo", "leer", "de", orig(o, x, 1), "app", appDeMensajes(x.group(2)));
+            else if ((x = m("(?:respondele|respondale|responde|responder|contestale|contestele|contesta|contestar)(?: (?:a|al) (?:mi )?(.+?))? (?:que diga|diciendo que|diciendo|que|con que|:|,) (.+)", l)) != null)
+                p = paso("responder", "de", x.group(1) == null ? null : orig(o, x, 1), "texto", orig(o, x, 2));
+            else if ((x = m("(?:respondele|respondale|contestale|contestele)(?: (?:a|al) (?:mi )?(.+))?", l)) != null) p = paso("responder", "de", x.group(1) == null ? null : orig(o, x, 1));
             else if (m("(?:ve |vete |vamos |vuelve |volver |regresa |lleva |llevame |sal |salte )?(?:a |al |a la )?(?:pantalla de )?inicio", l) != null) p = paso("inicio");
             // «Prende el celular», «desbloquea la pantalla»: encender la pantalla y, si se puede, quitar el bloqueo
             else if (m("(?:prende|prender|prendeme|enciende|encender|enciendeme|despierta|activa|desbloquea|desbloquear|desbloqueame)(?: (?:el|la|mi))? (?:celular|cel|telefono|movil|pantalla|equipo)(?: (?:del|de mi) (?:celular|cel|telefono))?", l) != null) p = paso("despertar");

@@ -701,6 +701,7 @@
           palanca('conversa', e.conversa !== false, 'Seguir oyendo entre órdenes', 'Después de una orden por voz, Nexa escucha unos segundos más sin que repitas «nexa». Se cierra con «gracias» o con silencio.', (q, i) => { T.voz('conversa', q); directo(q, i); }),
           palanca('sonidos', e.sonidos !== false, 'Tonos al escuchar', 'Un tono corto cuando Nexa empieza a oírte y otro cuando deja de oír.', (q, i) => { T.voz('sonidos', q); directo(q, i); }),
           palanca('interrumpir', !!e.interrumpir, 'Callarla hablándole encima', 'Experimental. Depende de que tu teléfono quite bien el eco; funciona mejor con audífonos.', (q, i) => { T.voz('interrumpir', q); directo(q, i); }),
+          palanca('mensajes', !!e.mensajes, 'Leer mis mensajes', 'Para leerte en voz alta los mensajes de WhatsApp y WhatsApp Business sin abrir el chat, y responderlos. Se da en Android, en «Acceso a notificaciones»; Nexa solo mira las de WhatsApp.', () => T.ajustesMensajes()),
           palanca('contactos', e.contactos, 'Contactos y llamadas', 'Para escribirle o llamar a alguien por su nombre, y para decirte quién llama y contestar por voz.', (q, i) => { if (q) T.pedirContactos(); else { directo(true, i); tostada('Ese permiso se quita en los ajustes de Android, en Aplicaciones, Nexa.'); } }),
           h('button', { class: 'fila', type: 'button', onclick: () => T.ajustesManos() }, h('span', null, 'Apagarlo', h('small', null, 'Se apaga en la accesibilidad de Android, donde lo encendiste.'))))
       : hoja(h('h3', null, 'Que Nexa use tu teléfono'),
@@ -745,7 +746,8 @@
     else texto = detalle || resultado;
     Object.assign(t.turno, { estado: 'ok', texto, items: [], acciones: [], voz: detalle ? resultado : '' });   // con detalle en pantalla, en voz va la versión corta
     pintarHilo();
-    if ((S.leer || t.turno.porVoz) && !S.llamada && conVoz() && !document.hidden) { const id = leerTurno(t.turno); if (t.turno.porVoz) S.seguir = id; }
+    // d.mudo: ya suena el audio que pidió oír, así que el resultado se muestra y no se dice encima
+    if (!d.mudo && (S.leer || t.turno.porVoz) && !S.llamada && conVoz() && !document.hidden) { const id = leerTurno(t.turno); if (t.turno.porVoz) S.seguir = id; }
     t.listo(t.turno);
   }
   // Al volver a la app: avisos nuevos, una notificación tocada, el fin de una tarea o la accesibilidad recién encendida

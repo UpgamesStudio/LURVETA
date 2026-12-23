@@ -54,6 +54,18 @@
             </intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/manos_nexa" />
         </service>
+
+        <!-- Leer los mensajes de WhatsApp y WhatsApp Business desde sus notificaciones (MensajesNexa). Apagado hasta que
+             el dueño del teléfono le da el «acceso a notificaciones» en Ajustes; solo el sistema puede enlazarlo. -->
+        <service
+            android:name=".MensajesNexa"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 
     <!-- Android 11+: para ver el motor de voz y el reconocimiento de voz del teléfono, abrir lurveta.com en el

@@ -35,6 +35,18 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("escucha")) { if ("1".equals(i.getStringExtra("escucha"))) EscuchaNexa.encender(app); else EscuchaNexa.apagar(app); }
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
             if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
+            // Mensajes: notificaciones como las de WhatsApp, puestas por esta misma app (los nombres y textos son inventados)
+            if (i.hasExtra("wa_prueba")) { MensajesNexa.pruebaPaquete = "1".equals(i.getStringExtra("wa_prueba")) ? app.getPackageName() : null; Log.i("ManosNexa", "prueba: notificaciones de mentira=" + (MensajesNexa.pruebaPaquete != null)); return; }
+            if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
+            if (i.hasExtra("wa_quita")) { ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", Integer.parseInt(i.getStringExtra("wa_quita"))); return; }
+            // La respuesta que alguien escribió en una de esas notificaciones (aquí, Nexa): queda en el registro y la notificación se va, como en WhatsApp
+            if (i.hasExtra("wa_respuesta")) {
+                android.os.Bundle r = android.app.RemoteInput.getResultsFromIntent(i);
+                CharSequence t = r == null ? null : r.getCharSequence("respuesta");
+                Log.i("ManosNexa", "prueba: WAFALSO RESPUESTA a " + i.getStringExtra("wa_respuesta") + " por " + i.getStringExtra("wa_app") + ": «" + t + "»");
+                ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", i.getIntExtra("wa_id", 0));
+                return;
+            }
             // Lo guardado en el teléfono, sin mostrar valores: sirve para comprobar que una actualización no borra nada
             if (i.hasExtra("datos")) {
                 Log.i("ManosNexa", "prueba: datos sesion=" + (Ajustes.token(app).isEmpty() ? "no" : "sí") + " usuario=" + Ajustes.usuario(app) + " manos=" + (ManosNexa.viva != null ? "encendidas" : "apagadas"));
@@ -85,5 +97,44 @@ public class PruebaOrden extends BroadcastReceiver {
         } catch (Throwable t) {
             Log.e("ManosNexa", "prueba: fallo", t);
         }
+    }
+
+    // «id=1;app=whatsapp|business;chat=Mamita;grupo=1;de=Ana|Luis;textos=Hola|[audio 0:07]|[foto]»
+    // Los textos llegan por adb sin acentos ni emojis; las marcas [audio m:ss], [foto], [video], [sticker] se cambian por lo que pone WhatsApp.
+    private static void avisoFalso(Context app, String datos) {
+        java.util.Map<String, String> d = new java.util.HashMap<>();
+        for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }
+        int id = Integer.parseInt(d.getOrDefault("id", "1"));
+        boolean negocio = "business".equals(d.get("app")), grupo = "1".equals(d.get("grupo")), audio = false;
+        String chat = d.getOrDefault("chat", "Mamita");
+        String[] textos = d.getOrDefault("textos", "Hola").split("\\|"), de = d.getOrDefault("de", "").split("\\|");
+        android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.createNotificationChannel(new android.app.NotificationChannel("wafalso", "WhatsFalso", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        android.app.Notification.MessagingStyle estilo = new android.app.Notification.MessagingStyle(new android.app.Person.Builder().setName("Yo").build());
+        if (grupo) estilo.setConversationTitle(chat).setGroupConversation(true);
+        long t0 = System.currentTimeMillis() - textos.length * 1000L;
+        for (int k = 0; k < textos.length; k++) {
+            String t = textos[k].trim();
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^\\[audio (\\d+:\\d+)\\]$").matcher(t);
+            if (m.matches()) { t = "\uD83C\uDFA4 Mensaje de voz (" + m.group(1) + ")"; audio = k == textos.length - 1; }
+            else if (t.equals("[foto]")) t = "\uD83D\uDCF7 Foto";
+            else if (t.equals("[video]")) t = "\uD83C\uDFA5 Video";
+            else if (t.equals("[sticker]")) t = "\uD83D\uDC9F Sticker";
+            String quien = grupo ? (k < de.length && !de[k].isEmpty() ? de[k] : "Alguien") : chat;
+            estilo.addMessage(t, t0 + k * 1000L, new android.app.Person.Builder().setName(quien).build());
+        }
+        int mutable = android.os.Build.VERSION.SDK_INT >= 31 ? android.app.PendingIntent.FLAG_MUTABLE : 0;
+        android.app.PendingIntent responder = android.app.PendingIntent.getBroadcast(app, 100 + id,
+            new Intent(app, PruebaOrden.class).putExtra("wa_respuesta", chat).putExtra("wa_app", negocio ? "business" : "whatsapp").putExtra("wa_id", id), android.app.PendingIntent.FLAG_UPDATE_CURRENT | mutable);
+        android.app.PendingIntent abrir = android.app.PendingIntent.getActivity(app, 200 + id,
+            new Intent(app, WhatsFalso.class).putExtra("chat", chat).putExtra("audio", audio).putExtra("aviso", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        android.os.Bundle como = new android.os.Bundle();
+        como.putString("nexa.como", negocio ? "com.whatsapp.w4b" : "com.whatsapp");
+        android.app.Notification n = new android.app.Notification.Builder(app, "wafalso")
+            .setSmallIcon(R.drawable.ic_aviso).setStyle(estilo).setCategory(android.app.Notification.CATEGORY_MESSAGE).setContentIntent(abrir).addExtras(como)
+            .addAction(new android.app.Notification.Action.Builder(null, "Responder", responder).addRemoteInput(new android.app.RemoteInput.Builder("respuesta").setLabel("Responder").build()).build())
+            .build();
+        nm.notify("wafalso", id, n);
+        Log.i("ManosNexa", "prueba: notificación de mentira " + id + " puesta (" + textos.length + " mensajes)");
     }
 }

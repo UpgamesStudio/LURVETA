@@ -226,7 +226,36 @@ public class OrdenesPrueba {
         es("traduce esto al inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"inglés\"}]");
         es("qué dice aquí en inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"ingles\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"botones\"}]", "qué puedo tocar aquí", "qué puedo hacer aquí", "qué botones hay", "qué opciones tengo aquí");
-        es("¿quién me escribió?", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"quién me escribió\"}]");
+        // Desde la 0.5, «¿quién me escribió?» cuenta los mensajes que llegaron (antes preguntaba por la pantalla)
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"resumen\"}]", "¿quién me escribió?", "quien me escribio", "nexa, ¿quién me escribió?", "tengo mensajes nuevos", "hay mensajes sin leer",
+            "cuántos mensajes tengo", "me han escrito", "revisa mis mensajes", "dime si tengo mensajes", "alguien me escribió");
+        es("tengo mensajes en WhatsApp Business", "[{\"tipo\":\"mensajes\",\"modo\":\"resumen\",\"app\":\"business\"}]");
+        es("quién me escribió por whatsapp", "[{\"tipo\":\"mensajes\",\"modo\":\"resumen\",\"app\":\"whatsapp\"}]");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]", "léeme los mensajes", "lee mis mensajes", "leeme los mensajes nuevos", "dime los mensajes que tengo", "léeme el whatsapp", "léeme los whatsapp");
+        es("lee los mensajes de WhatsApp Business", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"app\":\"business\"}]");
+        es("léeme el whatsapp business", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"app\":\"business\"}]");
+        es("léeme mis mensajes de whatsapp", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"app\":\"whatsapp\"}]");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"mamá\"}]", "léeme lo de mamá", "léeme los mensajes de mi mamá", "lee el último mensaje de mamá", "qué me escribió mamá", "qué dijo mi mamá",
+            "dime qué me mandó mamá", "léeme el chat de mamá", "qué me respondió mamá");
+        es("léeme el último mensaje de Carlos por WhatsApp Business", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"Carlos\",\"app\":\"business\"}]");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"siguiente\"}]", "el siguiente mensaje", "siguiente chat", "lee el siguiente mensaje", "pasa al siguiente chat", "el otro mensaje");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"repite\"}]", "repite el mensaje", "léeme otra vez el mensaje", "vuelve a leer los mensajes");
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"audio\"}]", "reproduce el audio", "quiero escuchar el audio", "pon el audio", "déjame oír el mensaje de voz");
+        es("pon el audio de mamá", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamá\"}]");
+        // Responder: el texto va entero, con sus «y», y sin partirse en órdenes
+        es("respóndele que ya voy", "[{\"tipo\":\"responder\",\"texto\":\"ya voy\"}]");
+        es("respóndele que ya voy y que me espere", "[{\"tipo\":\"responder\",\"texto\":\"ya voy y que me espere\"}]");
+        es("respóndele que sí y sube el volumen", "[{\"tipo\":\"responder\",\"texto\":\"sí y sube el volumen\"}]");
+        es("contéstale a mamá que llego en diez minutos", "[{\"tipo\":\"responder\",\"de\":\"mamá\",\"texto\":\"llego en diez minutos\"}]");
+        es("responde que sí", "[{\"tipo\":\"responder\",\"texto\":\"sí\"}]");
+        es("respóndele", "[{\"tipo\":\"responder\"}]");
+        es("contéstale a Juan", "[{\"tipo\":\"responder\",\"de\":\"Juan\"}]");
+        // Lo que NO es leer mensajes: la pantalla, las llamadas y la música siguen como estaban
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "qué dice aquí", "léeme esto", "lee la pantalla", "léeme lo que dice aquí");
+        es("siguiente", "[{\"tipo\":\"media\",\"tecla\":\"siguiente\"}]");
+        es("pon la siguiente canción", "[{\"tipo\":\"media\",\"tecla\":\"siguiente\"}]");
+        es("responde el estado de mamá con un sticker", null);
+        es("contesta", Ordenes.entender("contesta"));                  // contestar una llamada no cambia
         es("qué es esto de la notificación", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"qué es esto de la notificación\"}]");
         es("qué dice el mensaje de arriba", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"qué dice el mensaje de arriba\"}]");
         es("qué es Lurveta", null);                                    // una pregunta de verdad sigue yendo a Nexa

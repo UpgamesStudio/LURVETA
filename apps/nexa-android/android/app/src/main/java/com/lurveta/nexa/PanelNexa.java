@@ -175,6 +175,33 @@ final class PanelNexa {
         });
     }
 
+    /**
+     * Dice algo y, al terminar de decirlo, escucha `ms` milisegundos sin tonos por si la persona lo detiene («espera»).
+     * Entrega lo que oyó, o "" si nadie dijo nada. Con `ms` en 0 solo avisa cuando terminó de hablar.
+     * Sobre el bloqueo no escucha (ahí no se abre el micrófono encima del teclado del PIN): entrega null sin decir nada.
+     */
+    void decirYOir(final String texto, final long ms, final Oido r) {
+        ui.post(() -> {
+            soltarOido();
+            ui.removeCallbacks(autoCierre);
+            final boolean[] ya = { false };
+            final Oido una = t -> { if (ya[0]) return; ya[0] = true; r.dicho(t); };
+            if (bloqueada() || (panel == null && !armar())) { una.dicho(null); return; }
+            fallos = 0;
+            alOir = null;
+            avisar(texto, () -> {
+                if (ms <= 0) { una.dicho(""); return; }
+                alOir = una;
+                callado = true; sinTonoFin = true;
+                escuchar();
+                ui.postDelayed(() -> {
+                    if (alOir == una) { alOir = null; sinTonoFin = false; if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } } EscuchaNexa.pausa(false); }
+                    una.dicho("");
+                }, ms);
+            });
+        });
+    }
+
     /** Dice algo en voz alta (y lo muestra) sin esperar respuesta. */
     void anunciar(final String texto) {
         ui.post(() -> {
@@ -753,6 +780,8 @@ final class PanelNexa {
             if (visto) decir(t);
             ui.removeCallbacks(autoCierre);
             fallos = 0;
+            // Lo que no se dice (ya está sonando el audio que la persona pidió oír): se muestra y nada más
+            if (r.optBoolean("mudo")) { if (pruebaOido) Log.i(TAG, "panel: muestra sin decir"); ui.postDelayed(autoCierre, 5000); return; }
             // Si Nexa preguntó algo («¿a cuál?», «dime qué le escribo»), vuelve a escuchar sola al terminar de hablar
             final boolean pregunta = r.optBoolean("espera");
             hablar(t, () -> { if ((pregunta || !resto.isEmpty()) && panel != null) escuchar(); else if (!seguir()) ui.postDelayed(autoCierre, 6000); });
@@ -812,7 +841,7 @@ final class PanelNexa {
         EscuchaNexa.pausa(true);
         vigilando = false;
         // En las pruebas no hay altavoz: «hablar» dura lo que duraría la frase, para que los tiempos sean los de verdad
-        if (pruebaOido) { Log.i(TAG, "panel: dice «" + (dicho.length() > 60 ? dicho.substring(0, 60) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
+        if (pruebaOido) { Log.i(TAG, "panel: dice «" + (dicho.length() > 400 ? dicho.substring(0, 400) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
         if (voz == null || !vozLista || dicho.isEmpty() || conTalkBack()) { ui.postDelayed(finDeVoz, conTalkBack() ? tope : 400); return; }
         if (voz.speak(dicho, TextToSpeech.QUEUE_FLUSH, null, "nexa") != TextToSpeech.SUCCESS) { ui.postDelayed(finDeVoz, 400); return; }
         ui.postDelayed(finDeVoz, tope + 4000);

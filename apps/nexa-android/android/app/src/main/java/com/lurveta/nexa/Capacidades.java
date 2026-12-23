@@ -21,6 +21,7 @@ final class Capacidades {
         new C("buscar", "", "buscar en internet", "Buscar en Google, YouTube, TikTok, Spotify, Maps y la Play Store", "busca arepas en Google · busca Soda Stereo en YouTube"),
         new C("musica", "", "poner música y videos", "Poner música y videos", "pon Soda Stereo en Spotify · pausa · siguiente"),
         new C("chat", "contactos", "abrir chats y mandar WhatsApp", "Abrir un chat o mandar un WhatsApp", "entra al chat de mamá · dile a mamá por WhatsApp que ya voy"),
+        new C("mensajes", "notificaciones", "leerte los mensajes de WhatsApp y responderlos", "Leerte los mensajes de WhatsApp y WhatsApp Business, y responderlos", "léeme los mensajes · ¿quién me escribió? · respóndele que ya voy"),
         new C("llamar", "contactos", "llamar", "Llamar a un contacto", "llama a mamá · cuelga"),
         new C("contestar", "llamadas", "contestar llamadas por voz", "Decirte quién llama y contestar por voz", "cuando suene: «sí, contesta» o «no»"),
         new C("niveles", "", "cambiar el brillo y el volumen", "Cambiar el brillo y el volumen", "sube el brillo · más bajito · silencio · brillo al 40"),
@@ -37,6 +38,7 @@ final class Capacidades {
         switch (permiso) {
             case "contactos": return "Contactos";
             case "llamadas": return "Teléfono";
+            case "notificaciones": return "el acceso a las notificaciones";
             case "archivos": return "acceso a los archivos";
             case "sesion": return "iniciar sesión en Lurveta";
             default: return permiso;

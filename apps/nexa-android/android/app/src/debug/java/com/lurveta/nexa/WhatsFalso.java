@@ -62,6 +62,29 @@ public class WhatsFalso extends Activity {
         raiz.addView(abajo);
         setContentView(raiz);
         pestana(2);          // como en el teléfono real: la app quedó en «Novedades»
+        desdeAviso(getIntent());
+    }
+
+    @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); desdeAviso(i); }
+
+    // Se tocó una notificación: como en WhatsApp, se abre ese chat y el mensaje queda leído (su notificación se va)
+    private void desdeAviso(android.content.Intent i) {
+        if (i == null || !i.hasExtra("chat")) return;
+        ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel("wafalso", i.getIntExtra("aviso", 0));
+        chat(i.getStringExtra("chat"));
+        if (!i.getBooleanExtra("audio", false)) return;
+        // Dos audios: el botón de más abajo es el del último que llegó
+        for (final String cual : new String[] { "viejo", "nuevo" }) {
+            ImageView play = new ImageView(this);
+            play.setContentDescription("Reproducir");
+            play.setBackgroundColor(0xFF2A3942);
+            play.setClickable(true);
+            final String n = i.getStringExtra("chat");
+            play.setOnClickListener(v -> { Log.i(TAG, "REPRODUCE audio " + cual + " de " + n); Log.i("ManosNexa", "prueba: WAFALSO REPRODUCE el audio " + cual + " de " + n); aviso.setText("Suena el audio " + cual + " de " + n); });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(48), px(48));
+            p.setMargins(px(16), px(8), px(16), px(8));
+            cuerpo.addView(play, cuerpo.getChildCount() - 1, p);
+        }
     }
 
     @Override protected void onResume() { super.onResume(); ManosNexa.pruebaWa = true; }

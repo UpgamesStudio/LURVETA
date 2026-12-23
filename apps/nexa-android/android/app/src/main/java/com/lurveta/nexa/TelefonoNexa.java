@@ -86,6 +86,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("conversa", Ajustes.conversa(actividad))
                 .put("sonidos", Ajustes.sonidos(actividad))
                 .put("interrumpir", Ajustes.interrumpir(actividad))
+                .put("mensajes", MensajesNexa.permitido(actividad))
                 .toString();
         } catch (Exception e) {
             return "{}";
@@ -159,6 +160,15 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         Ajustes.flotante(actividad, si);
         ManosNexa m = ManosNexa.viva;
         if (m != null) m.flotante(si);
+    }
+
+    /** Abre la pantalla de Android donde la persona le da (o le quita) a Nexa el acceso a las notificaciones, para leerle los mensajes. */
+    @JavascriptInterface
+    public void ajustesMensajes() {
+        actividad.runOnUiThread(() -> {
+            try { actividad.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
+            catch (Exception e) { ajustesApp(); }
+        });
     }
 
     // ── Emergencia ──────────────────────────────────────────────────────────────
