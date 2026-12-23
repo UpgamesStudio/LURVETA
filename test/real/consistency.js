@@ -48,6 +48,7 @@ async function snapshot(browser,web,c,width,mode,version){
  if(version==='after'){
  assert.ok(v.overflow<=1,c.name+' '+width+' overflow '+v.overflow);
  if(c.name==='landing')assert.ok(v.titleRight<=width+1,'headline clipped '+v.titleRight);
+ if(c.name==='landing'){const aire=await p.evaluate(()=>document.querySelector('.v3l-entrar').getBoundingClientRect().left-document.querySelector('[data-lv-mode]').getBoundingClientRect().right);assert.ok(aire>=8,'el botón de tema pisa «Entrar»: '+aire);const fondos=await p.evaluate(()=>['.v3l-entrar','[data-lv-mode]'].map(q=>getComputedStyle(document.querySelector(q)).backgroundColor));if(mode==='claro')assert.equal(fondos[1],fondos[0],'el botón de tema no se lee en modo claro')}
  if(c.name==='blogs')assert.ok(await p.locator('.panel > .barra').evaluate(e=>e.getBoundingClientRect().height<=90),'oversized Blogs header');
  if(c.name==='profile')assert.ok(v.mask&&!/90deg|\)\s*,\s*linear-gradient\(/.test(v.mask),'side mask remains '+v.mask);
  if(['profile','blogs','chats'].includes(c.name)){
