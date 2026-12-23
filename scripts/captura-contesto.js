@@ -20,7 +20,8 @@ const conv = yo => ({ success: true, conversaciones: [{ contacto: yo === 'jhonat
         await ctx.addInitScript(([m, u]) => { localStorage.setItem('ug_modo', m); localStorage.setItem('token', 'x'); localStorage.setItem('user_admin', u); }, [modo, yo]);
         await ctx.route('**/*', r => {
             const u = new URL(r.request().url());
-            if (u.hostname === 'api.lurveta.com') {
+            // En 127.0.0.1 chats.html usa el mismo origen como API: todo lo que no es un archivo es la API simulada
+            if (u.hostname === 'api.lurveta.com' || (u.hostname === '127.0.0.1' && !/\.[a-z0-9]+$/i.test(u.pathname))) {
                 const p = u.pathname;
                 let b = { success: true };
                 if (p === '/chat/conversaciones') b = conv(yo);
