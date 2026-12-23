@@ -29,6 +29,7 @@ const CASOS = {
   largo: { q: 'explícame cómo funcionan los retiros de ganancias en Lurveta y qué necesito', r: [200, { ok: true, texto: 'Para retirar necesitas al menos 500 Lurs ganados, estar verificado con nivel 1, tener el email verificado y un método de cobro configurado en Planes, que puede ser PayPal o Mercado Pago.\n\nLos Lurs comprados o de regalo no se retiran: solo se gastan dentro de Lurveta. El equipo revisa cada solicitud y envía el dinero en 24 a 72 horas hábiles.', items: [], acciones: [{ tipo: 'ir_a', valor: 'economia', etiqueta: 'Abrir Planes' }] }] },
   pantallazo: { q: 'que es Lurveta?', r: [200, { ok: true, texto: 'Lurveta es una plataforma con varios servicios que comparten la misma cuenta y los mismos Lurs:\n- Biblioteca: juegos indie, mods, apps, software, herramientas y videos publicados por la comunidad; ver y descargar es libre.\n- Videos: feed vertical a pantalla completa.\n- Blogs: crea tu propio sitio o blog con un editor de bloques.\n- Chats: mensajes privados y grupos.\n- Academy: cursos de programación con ejercicios, evaluaciones y certificado.\n- Planes (antes Economía): Premium, Lurs, ganancias y retiros.\n- Business: modo profesional para organizar publicaciones en proyectos y trabajar en equipo.\n- Nexa: esta IA que te ayuda.\n(Shield Cloud es un proyecto futuro y aún no está disponible).', items: [] }] },
   hilo: { q: '¿y cuánto cuesta Premium?', historial: [{ rol: 'user', texto: 'que es Lurveta?' }, { rol: 'assistant', texto: 'Lurveta es una plataforma para crear, publicar y descubrir.\n\n- **Biblioteca:** juegos, mods y apps.\n- **Academy:** cursos de programación.' }], r: [200, { ok: true, texto: 'Premium mensual cuesta US$13,99.\n\nIncluye Academy, más mensajes de Nexa y 10 GB.', items: [], acciones: [{ tipo: 'ir_a', valor: 'economia', etiqueta: 'Ver Planes' }] }] },
+  vivo: { q: 'explícame qué es una variable', sse: true, r: [200, { ok: true, texto: 'Una variable es un nombre que guarda un valor.\n\n```python\nedad = 20\n```\n\n- Puede cambiar de valor.\n- Tiene un tipo: número, texto…', items: [], acciones: [] }] },
   html: { q: 'prueba', r: [200, { ok: true, texto: 'Hola <img src=x onerror="window.__xss=1"> y **negrita**.\n\n<script>window.__xss=2</script>', items: [] }] },
   invitado: { q: 'hola nexa', sesion: false, r: [401, { ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' }] },
   limite: { q: 'otra pregunta', r: [402, { ok: false, code: 'IA_LIMITE', error: 'Usaste tus 10 mensajes gratis de hoy. Puedes seguir con Lurs o hacerte Premium.' }] },
@@ -77,6 +78,9 @@ const ESPERADO = {
   pantallazo: async (p, v) => {
     C.prueba('la respuesta del pantallazo: titular entero y lista', /^Lurveta es una plataforma con varios servicios/.test(v.lead) && v.li === 8 && !/…/.test(v.lead), v.lead);
   },
+  vivo: async (p, v) => {
+    C.prueba('en vivo: llega la respuesta completa con su formato', v.lead === 'Una variable es un nombre que guarda un valor.' && v.pre === 1 && v.li === 2 && !/está escribiendo/.test(v.texto), v.lead);
+  },
   html: async (p, v) => {
     C.prueba('el HTML de una respuesta se muestra como texto y no se ejecuta', v.xss === null && /<img src=x/.test(v.texto) && v.img === 0, String(v.xss));
   },
@@ -114,7 +118,13 @@ const ESPERADO = {
       if (api === null) return propio || ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(U.hostname) || U.hostname === 'unpkg.com' ? r.continue() : r.abort();
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       if (ruta === '/items') return json(ITEMS);
-      if (ruta === '/nexus/chat') return setTimeout(() => json(c.r[1], c.r[0]), 600);
+      if (ruta === '/nexus/chat' && c.sse) {
+        // Respuesta en vivo: varios «parcial» y el «fin» (Playwright entrega el cuerpo de una vez; se prueba el lector)
+        const t = c.r[1].texto, ev = (e, o) => `event: ${e}\ndata: ${JSON.stringify(o)}\n\n`;
+        const cuerpo = ev('parcial', { texto: t.slice(0, 20) }) + ev('parcial', { texto: t.slice(0, 60) }) + ev('fin', c.r[1]);
+        return setTimeout(() => r.fulfill({ status: 200, contentType: 'text/event-stream; charset=utf-8', body: cuerpo, headers: cors }), 600);
+      }
+      if (ruta === '/nexus/chat') { if (q.postDataJSON()?.stream !== true) c.sinStream = true; return setTimeout(() => json(c.r[1], c.r[0]), 600); }
       if (ruta === '/nexus/historial') { if (q.method() === 'DELETE') { c.borrado = (c.borrado || 0) + 1; return json({ ok: true }); } return json({ ok: true, historial: c.historial || [] }); }
       if (ruta === '/nexus/cuota') return json({ ok: true, premium: false, gratisDia: 10, usadosHoy: 10, restantesHoy: 0, creditos: 0, lurs: { activo: false, disponibles: 120, lursMillonEntrada: 200, lursMillonSalida: 400, minimo: 1 } });
       if (ruta.startsWith('/search/query')) return json({ success: true, items: [] });
