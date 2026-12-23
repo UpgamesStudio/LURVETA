@@ -122,13 +122,13 @@ function guion(t){
   if(t<T.todos){const n=Math.min(3,Math.floor((t-T.mont)/1.5)),k=(t-T.mont-n*1.5)/1.5,g=sal(ci(k*1.6)),s=n%2?-1:1;   // cuatro mundos, uno por compás
     return{cam:[s*mix(2.4,.35,g)-s*k*.25,.1+.12*k,mix(6.4,4.75,g)-.2*k],mira:[s*mix(-.9,0,g),.38,0],fov:.42,roll:s*mix(.35,-.05,g),sol:U([[.8,.5,.55],[-.7,.55,.7],[.95,.35,-.30],[-.75,.45,.8]][n]),si:1,neb:1,pl:[[O,1,n+1,0,[.6,-1.0,.4,.12][n]+k*.22*(n===3?.8:1),1]],pol:1,exp:1.05}}
   if(t<T.tel){const k=pr(t,21,3),w=t-21,o=(r,a,v,i)=>{const q=a+w*v;return S(CA,[r*Math.cos(q),r*Math.sin(q),0])};   // el sistema completo gira alrededor del anillo
-    return{cam:S(CA,esf(mix(30,34,sal(k)),rad(mix(-24,-6,suave(k))),rad(mix(-62,-50,suave(k))))),mira:S(CA,[0,.6,1.5]),fov:.40,roll:mix(.18,.06,k),sol:U([.55,.5,.75]),si:1,neb:1,an:[CA,AN],pl:[[o(4.175,.785,.55),1,0,.05,t*.1,1],[o(6.1,2.5,.42),.85,1,0,t*.2,1],[o(7.4,3.9,.36),1.05,2,0,t*.15,1],[o(6.5,5.75,.40),.8,3,0,t*.2,1],[o(8.9,5.0,.30),1.35,4,0,-.4+t*.1,1]],pol:1,orb:sal(k),exp:1.05}}
+    return{cam:S(CA,esf(mix(30,34,sal(k)),rad(mix(-24,-6,suave(k))),rad(mix(-62,-50,suave(k))))),mira:S(CA,[0,.6,1.5]),fov:.40,roll:mix(.18,.06,k),sol:U([.55,.5,.75]),si:1,neb:1,an:[CA,AN],pl:[[o(4.175,.785,.55),1,0,.05,t*.1,1],[o(6.1,2.5,.42),.85,1,0,t*.2,1],[o(7.4,4.8,.36),1.05,2,0,t*.15,1],[o(6.5,5.75,.40),.8,3,0,t*.2,1],[o(8.9,3.65,.30),1.35,4,0,-.4+t*.1,1]],pol:1,orb:sal(k),exp:1.05}}
   if(t<T.lurs){const k=(t-24)/4.5;   // el monolito: la app real, alineada con tu mundo y el sol
     return{cam:[mix(-1.05,.75,suave(k)),mix(-.75,-.12,sal(k)),mix(4.7,4.25,k)],mira:[0,.42,0],fov:.42,roll:mix(-.06,.02,k),sol:U(R([mix(1.75,2.0,k),mix(1.55,1.95,k),-7.5],[mix(-1.05,.75,suave(k)),mix(-.75,-.12,sal(k)),mix(4.7,4.25,k)])),si:.8,neb:1,pl:[[[0,.05,-7.5],2.6,0,0,t*.04+1,1]],tel:[[0,0,0],mix(-.30,.16,suave(k))],pol:1,exp:1.1}}
   if(t<T.flash+.22){const e=pr(t,T.ecl,2.9),z=io(e),gl_=suave(pr(t,31,1.9))*(1-suave(pr(t,34.6,1.6)));   // los Lurs caen, tu mundo se enciende y tapa el sol
     const c0=esf(6.6,.25+.10*(t-28.5),.16),c1=E(LS,-7.2),az0=Math.atan2(c0[0],c0[2]),az1=Math.atan2(c1[0],c1[2]),el0=Math.asin(c0[1]/6.6),el1=Math.asin(c1[1]/7.2),d=mix(6.6,7.2,z),c=esf(d,mix(az0,az1,z),mix(el0,el1,z));
     const f=pr(t,37.1,.75),dr=U(X([0,1,0],E(LS,-1))),up=X(E(LS,-1),dr),ds=.0985*io(f),sol=U(S(LS,S(E(dr,ds*Math.SQRT1_2),E(up,ds*Math.SQRT1_2))));
-    return{cam:c,mira:[0,mix(.80,0,z),0],fov:.42,roll:0,sol:e>0?U(L(U([.8,.45,.7]),sol,z)):U([.8,.45,.7]),si:1,cor:suave(pr(t,35.6,1.2)),neb:mix(.9,.35,z),pl:[[O,1,0,gl_*.42,t*.05+.8,1]],pts:lurs(t),pol:.6*(1-z),exp:mix(1.05,.95,z)}}
+    return{cam:c,mira:[0,mix(.80,0,z),0],fov:.42,roll:0,sol:e>0?U(L(U([.8,.45,.7]),sol,z)):U([.8,.45,.7]),si:1,cor:suave(pr(t,35.6,1.2)),neb:mix(.9,.35,z),pl:[[O,1,0,gl_*.24,t*.05+.8,1]],pts:lurs(t),pol:.6*(1-z),exp:mix(1.05,.95,z)}}
   const k=pr(t,T.flash+.22,7);return{cam:[0,0,0],mira:[mix(0,.12,k),mix(0,.05,k),-1],fov:.42,roll:mix(0,.05,k),sol:[0,0,1],si:0,neb:.75,pl:[],pol:0,exp:1};
 }
 const polvo=Array.from({length:260},(_,i)=>[az(i)*2-1,az(i+500)*2-1,az(i+900)*2-1]);
