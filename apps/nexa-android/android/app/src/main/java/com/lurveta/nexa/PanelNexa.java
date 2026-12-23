@@ -89,6 +89,7 @@ final class PanelNexa {
     private boolean sostenido;          // la persona mantiene presionada la burbuja: se escucha hasta que la suelte (punto 43)
     private boolean fueSostenida;       // este toque fue sostenerla: al soltarla no cuenta como toque
     private Sosten sosten;              // la burbuja grande, «‹ Cancelar» y la tarjeta de la pantalla 1-4
+    private Oyendo oyendo;              // la hoja «Te escucho» de la pantalla 1-3, mientras oye
     private boolean otraVez;            // el oído se reabre dentro de la misma espera: sin repetir el tono
     private boolean callado;            // esta escucha va sin tonos ni «Te escucho…» (la cuenta atrás de la emergencia)
     private boolean sinTonoFin;
@@ -664,7 +665,29 @@ final class PanelNexa {
     }
 
     /** Dejó de oír o de hablar: vuelve a lo que estaba. */
-    private void aroLibre() { if (aro != null && aro.estado() == AroBurbuja.OYE) aro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA); }
+    private void aroLibre() { quitarOyendo(); if (aro != null && aro.estado() == AroBurbuja.OYE) aro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA); }
+
+    /** Pantalla 1-3: al empezar a oír por un pedido (no en la conversación abierta ni al sostener la burbuja), la hoja «Te escucho». */
+    private void ponerOyendo() {
+        if (abierta || sostenido || callado || escribiendo) return;
+        if (oyendo == null) oyendo = new Oyendo(s, wm);
+        if (oyendo.puesta()) return;
+        oyendo.mostrar(s, this::cancelarEscucha);
+        if (oyendo.puesta()) Registro.i(TAG, "panel: muestra «" + Oyendo.TITULO + "» con «" + Oyendo.BOTON + "»");
+    }
+    private void quitarOyendo() { if (oyendo != null) oyendo.quitar(); }
+
+    /** «Cancelar» en la hoja: deja de oír sin hacer nada. */
+    private void cancelarEscucha() {
+        Registro.i(TAG, "panel: escucha cancelada por la persona");
+        ui.removeCallbacks(pronto);
+        try { if (oido != null) oido.cancel(); } catch (Exception ignorada) { /* ya había terminado */ }
+        alOir = null;
+        aroLibre();
+        tono(false);
+        EscuchaNexa.pausa(false);
+        ui.postDelayed(autoCierre, 3000);
+    }
 
     /** Lo avisa ManosNexa al empezar una tarea. */
     void trabaja() { ui.post(() -> { trabajando = true; aro(AroBurbuja.TRABAJA); dialOcupado(true); }); }
@@ -1002,11 +1025,11 @@ final class PanelNexa {
                         TextView t = new TextView(s);
                         t.setText("!");
                         t.setTextColor(0xFF09090B);
-                        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+                        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
                         Letra.media(t);
                         t.setGravity(Gravity.CENTER);
                         t.setIncludeFontPadding(false);
-                        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(0xFFF2A65A); g.setStroke(px(2), 0xFF09090B);
+                        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(0xFFF2A65A); 
                         t.setBackground(g);
                         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                         q = new WindowManager.LayoutParams(lado, lado, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -1530,7 +1553,7 @@ final class PanelNexa {
 
     void destruir() {
         ui.removeCallbacksAndMessages(null);
-        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda);
+        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda); quitarOyendo(); if (sosten != null) sosten.quitar();
         panel = null; boton = null; dial = null; insignia = null; tarjetaSorda = null;
         if (oido != null) { try { oido.destroy(); } catch (Exception ignorada) { /* ya destruido */ } oido = null; }
         if (voz != null) { try { voz.shutdown(); } catch (Exception ignorada) { /* ya cerrado */ } voz = null; }

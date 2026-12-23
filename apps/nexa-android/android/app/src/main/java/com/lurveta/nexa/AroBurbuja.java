@@ -114,9 +114,11 @@ final class AroBurbuja extends View {
                 float s = w * 0.56f * k / 77.5f, ax = cx - 2.75f * s, ay = cy + 2.75f * s;
                 if (sorda && !suelto) {
                     // sin oído: el aro en gris, sin su punto, y una raya ámbar que lo cruza (el «!» va aparte, fuera de la burbuja)
-                    aro(c, ax, ay, 29f * s, 14f * s, GRIS, -12, 294);
-                    p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(3.2f * u); p.setColor(AMBAR);
-                    float r = 11.8f * u;
+                    // como en el dibujo 1-2 (burbuja de 30): aro de 15 y trazo 5, abierto donde iría el punto; raya de 12,6 y trazo 3,4
+                    float d = 0.9f * u;
+                    aro(c, cx, cy, 15f * d, 5f * d, GRIS, -45 + 16, 360 - 32);
+                    p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(3.4f * d); p.setColor(AMBAR);
+                    float r = 12.6f * d;
                     c.drawLine(cx - r, cy - r, cx + r, cy + r, p);
                     break;
                 }
