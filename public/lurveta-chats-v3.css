@@ -125,5 +125,4 @@ html.v3c#lvc body { background: radial-gradient(120% 60% at 70% -10%, rgba(242,1
 #lvc .nexa-tag { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 3px 12px; font-size: .72rem; font-weight: 600; color: #B79CFF; }
 #lvc .nexa-tag ion-icon { font-size: .8rem; }
 #lvc .row.mine .nexa-tag { align-self: flex-end; margin: 0 12px 3px 0; }
-#lvc[data-modo="claro"] .nexa-tag { color: #6D4BD8; }
-#lvc .bwrap.de-nexa .bubble { box-shadow: inset 0 0 0 1px rgba(183, 156, 255, .45); }
+#lvc[data-modo="claro"]:not(.v3c) .nexa-tag { color: #6D4BD8; }   /* el diseño v3 del chat es siempre oscuro */
