@@ -112,3 +112,4 @@ ok "antes de borrar un recordatorio pregunta «¿Lo borro?» en su hoja, y con e
 ok "…y con el botón «Sí, bórralo» lo borra" "tramo 'LO BORRO Y NO ---' 'LO BORRO Y SI ---' | grep -q 'recordatorios: con el «sí» borro el que pregunté' && tramo 'LO BORRO Y NO ---' 'LO BORRO Y SI ---' | grep -q 'panel: dice «Borré el de mañana'"
 ok "lo que llega sale en su hoja «¿Te lo leo?» con «Sí, léemelo» y «Después» (pantalla 2-2)" "tramo 'AVISO DE UNA APP ---' 'AVISO DE MAMITA ---' | grep -q 'panel: hoja «¿Te lo leo?» bajo «Mamita te escribió por WhatsApp Business»'"
 ok "con el celular bloqueado, la tarjeta sobre el bloqueo dice solo la app (pantalla 2-3)" "grep -q 'tarjeta sobre el bloqueo: 1' $E"
+ok "con el celular bloqueado, lo privado muestra «Primero desbloquea» sobre el bloqueo (pantalla 3-3)" "grep -q 'tarjeta primero desbloquea: 1' $E"

@@ -21,7 +21,10 @@ final class TarjetaAro {
     private TarjetaAro() { }
 
     /** gris: el aro apagado (gris con el punto gris), como cuando Nexa no entra. */
-    static LinearLayout crear(Context c, String titulo, String texto, boolean gris, int fondo) {
+    static LinearLayout crear(Context c, String titulo, String texto, boolean gris, int fondo) { return crear(c, titulo, texto, null, gris, fondo); }
+
+    /** nota: un renglón más pequeño y apagado al final (pantalla 3-3: «Emergencia, linterna, hora y alarmas no lo piden.»). */
+    static LinearLayout crear(Context c, String titulo, String texto, String nota, boolean gris, int fondo) {
         float dp = c.getResources().getDisplayMetrics().density;
         LinearLayout caja = new LinearLayout(c);
         caja.setOrientation(LinearLayout.VERTICAL);
@@ -49,7 +52,14 @@ final class TarjetaAro {
             lb.topMargin = Math.round(11 * dp); lb.leftMargin = Math.round(16 * dp);   // el texto a 24 del borde; el aro, centrado a 28
             caja.addView(b, lb);
         }
-        caja.setContentDescription(titulo + (texto == null || texto.isEmpty() ? "" : ". " + texto));
+        if (nota != null && !nota.isEmpty()) {
+            TextView n = new TextView(c);
+            n.setText(nota); n.setTextColor(0xFF77726B); n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); Letra.normal(n); n.setIncludeFontPadding(false);
+            LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            ln.topMargin = Math.round(22 * dp); ln.leftMargin = Math.round(16 * dp);
+            caja.addView(n, ln);
+        }
+        caja.setContentDescription(titulo + (texto == null || texto.isEmpty() ? "" : ". " + texto) + (nota == null || nota.isEmpty() ? "" : ". " + nota));
         caja.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         return caja;
     }

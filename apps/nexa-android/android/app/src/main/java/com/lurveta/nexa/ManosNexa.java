@@ -379,7 +379,11 @@ public class ManosNexa extends AccessibilityService {
             if (necesitaPantalla(pasos)) pendientes = null;
             try {
                 boolean porPrivado = pidePrivado(pasos) && privadoCerrado();
-                if (porPrivado) Registro.i(TAG, "privado: con el celular bloqueado, primero desbloquear");
+                if (porPrivado) {
+                    Registro.i(TAG, "privado: con el celular bloqueado, primero desbloquear");
+                    // Pantalla 3-3 aprobada: sobre el bloqueo, «Primero desbloquea», qué es lo privado y lo que no lo pide
+                    if (panel != null) panel.tarjetaBloqueo("Primero desbloquea", privadoDicho(pasos), "Emergencia, linterna, hora y alarmas no lo piden.");
+                }
                 if ((necesitaPantalla(pasos) && !pantallaLista()) || porPrivado) {
                     String queda = despertarYDesbloquear(porPrivado ? "Eso es privado y el celular está bloqueado." : null);
                     if (queda != null && porPrivado) queda = "Eso es privado y el celular está bloqueado. " + queda;
@@ -1715,6 +1719,16 @@ public class ManosNexa extends AccessibilityService {
     private boolean pidePrivado(JSONArray pasos) {
         for (int i = 0; i < pasos.length(); i++) { JSONObject a = pasos.optJSONObject(i); if (a != null && a.optString("tipo").matches(PRIVADO)) return true; }
         return false;
+    }
+    /** Lo que va bajo «Primero desbloquea»: qué es lo privado de lo pedido. */
+    private static String privadoDicho(JSONArray pasos) {
+        String t = "";
+        for (int i = 0; i < pasos.length(); i++) { JSONObject a = pasos.optJSONObject(i); if (a != null && a.optString("tipo").matches(PRIVADO)) { t = a.optString("tipo"); break; } }
+        if (t.matches("mensajes|responder")) return "Tus mensajes son privados. Di el PIN o pon tu huella, y te los leo.";
+        if (t.matches("agenda|recordatorio_quitar|recordatorio_deshacer")) return "Tu agenda es privada. Di el PIN o pon tu huella, y te la digo.";
+        if (t.matches("camara|foto")) return "La cámara es privada. Di el PIN o pon tu huella, y la uso.";
+        if (t.matches("ubicacion|lugares|lugar_guardar|lugar_quitar")) return "Dónde estás es privado. Di el PIN o pon tu huella, y te lo digo.";
+        return "Eso es privado. Di el PIN o pon tu huella, y lo hago.";
     }
     private static final String PRIVADO_CERRADO = "Eso es privado y el celular está bloqueado. Desbloquéalo y te lo hago.";
 

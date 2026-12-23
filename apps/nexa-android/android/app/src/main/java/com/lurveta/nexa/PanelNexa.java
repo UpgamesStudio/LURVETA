@@ -1210,12 +1210,13 @@ final class PanelNexa {
     private final Runnable quitaBloq = () -> { quitar(tarjetaBloq); tarjetaBloq = null; };
 
     /** Pantalla 2-3 aprobada: sobre la pantalla de bloqueo, la tarjeta translúcida con el aro; diez segundos y sin recibir toques. */
-    void tarjetaBloqueo(final String titulo, final String texto) {
+    void tarjetaBloqueo(final String titulo, final String texto) { tarjetaBloqueo(titulo, texto, null); }
+    void tarjetaBloqueo(final String titulo, final String texto, final String nota) {
         ui.post(() -> {
             ui.removeCallbacks(quitaBloq);
             quitaBloq.run();
             try {
-                LinearLayout caja = TarjetaAro.crear(s, titulo, texto, false, 0xE017161A);
+                LinearLayout caja = TarjetaAro.crear(s, titulo, texto, nota, false, 0xE017161A);
                 WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
                 k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;

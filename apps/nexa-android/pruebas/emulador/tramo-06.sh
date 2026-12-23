@@ -517,7 +517,10 @@ gancho "--es estado tras-pedir-interruptor" 1
 marca 'LIBRE Y SIN INTERRUPTOR' 'privado:|desbloqueo:|paso:|fin ok|mensajes:|prueba: estado' 30
 
 # 2. «¿quién me escribió?» con el celular bloqueado: primero desbloquear. Con el PIN dicho, entra y sigue con lo pedido.
-decir 'nexa quien me escribio' 9
+decir 'nexa quien me escribio' 3
+foto e06-33-desbloquea                     # «Primero desbloquea» sobre el bloqueo, para ponerla junto a la pantalla 3-3
+echo "tarjeta primero desbloquea: $($ADB logcat -d -s ManosNexa | grep -c 'panel: muestra «Primero desbloquea» sobre el bloqueo')"
+sleep 6
 gancho "--es estado pide-pin" 1
 gancho "--es secreto 'uno dos tres cuatro'" 10
 gancho "--es estado tras-pin" 1
