@@ -23,9 +23,14 @@ function parsear(entrada) {
 
 // Quita los comentarios ocultos (<!-- … -->), también anidados o sin cerrar: lo que no se ve en GitHub no llega al modelo
 function sinComentarios(t) {
-    let s = String(t || ''), antes;
-    do { antes = s; s = s.replace(/<!--[\s\S]*?-->/g, ''); } while (s !== antes);
-    return s.replace(/<!--[\s\S]*$/, '').replace(/<!--|-->/g, '');
+    let s = String(t || '');
+    for (let a = s.indexOf('<!--'); a !== -1; a = s.indexOf('<!--')) {
+        const fines = [s.indexOf('-->', a + 4), s.indexOf('--!>', a + 4)].filter(x => x !== -1);
+        if (!fines.length) { s = s.slice(0, a); break; }              // sin cerrar: se quita hasta el final
+        const fin = Math.min(...fines);
+        s = s.slice(0, a) + s.slice(fin + (s.startsWith('--!>', fin) ? 4 : 3));
+    }
+    return s;
 }
 const corta = (t, n = MAX_TEXTO) => { const s = sinComentarios(t).replace(/\r/g, '').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
 
