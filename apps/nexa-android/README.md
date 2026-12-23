@@ -133,6 +133,11 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   los permisos, y la ayuda de la app sale de la misma lista.
 - La pantalla se pregunta como habla la gente: «¿qué estoy viendo?», «¿qué dice ahí?», «tradúceme esto», «¿quién me
   escribió?», «¿qué puedo tocar aquí?». Dice primero lo importante; el detalle, con «sigue».
+- Para describir, Nexa **mira** la pantalla: manda una captura a `POST /nexus/pantalla` (JPEG, lado mayor de 1280 px; no
+  se guarda en el teléfono y Nexa no sale en ella) y dice lo que el servidor responde, así que también ve fotos y
+  videos. Leer, traducir y las preguntas usan el texto de la pantalla, que es exacto; la imagen solo cuando casi no hay
+  texto. Si el servidor aún no tiene esa pieza (404) o no hay captura (Android 10 o una pantalla protegida), sigue con
+  el texto. Cada captura gasta un mensaje del cupo de Nexa.
 - Solo se dice el resultado, nunca la bitácora de pasos, y nunca «Hecho» delante de un fallo.
 
 ### Pantalla apagada o bloqueada (0.4)
@@ -153,7 +158,6 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   verdad (Firebase + registro de dispositivos en el servidor).
 - Apagar del todo depende de cómo dibuje cada marca su menú de apagado: la app lo abre y toca «Apagar» (dos
   veces si pide confirmar); si el teléfono pide deslizar, ese gesto queda en la persona.
-- Describir fotos o videos de la pantalla: la foto ya se toma (`fotoDePantalla`), falta que el servidor reciba imágenes.
 - Que «nexa» siga escuchando con la pantalla apagada depende de cada marca (ahorro de batería): solo se comprueba en el teléfono real.
 - Llamadas de WhatsApp que entran: no las anuncia ni las contesta (no pasan por el teléfono de Android).
 - Colgar por voz durante una llamada: mientras hay llamada el micrófono es de la llamada, así que Nexa no oye «cuelga».
@@ -204,7 +208,13 @@ derecha) aparece «Permitir ajustes restringidos». La app guía esos dos pasos.
 **`POST /nexus/plan`** (pedido en la 0.4): recibe `{ frase, contexto: { paquete, sitio, equipo, anterior? }, acciones }` y
 responde una de cuatro cosas: `pasos` (1 a 6 acciones de `Plan.ACCIONES` con sus datos), `pregunta` (una sola, corta),
 `charla: true` (va a `/nexus/chat`) o `improvisar: true` (va a `/nexus/manos`). Mientras el servidor responda 404, la
-app sigue como antes. `pruebas/servidor-prueba.cjs` lo simula para las pruebas del emulador.
+app sigue como antes. `pruebas/servidor-prueba.cjs` lo simula para las pruebas del emulador. No gasta del cupo del chat.
+
+**`POST /nexus/pantalla`** (0.4): `{ imagen: "data:image/jpeg;base64,…", modo: describir|traducir|preguntar, pregunta?, idioma? }`
+→ `{ ok, texto }`. 413 = imagen muy pesada (la app reintenta una vez, más pequeña); 429 y 402 se dicen tal cual.
+
+**`POST /nexus/manos`** recibe además `acciones` (lo que la app hace directo) y puede responder con una de ellas
+(`buscar`, `musica`, `brillo`, `volumen`…) en vez de tocar la pantalla.
 
 Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras no esté publicada, la app responde
 «todavía no puedo pensar los pasos» y no muestra las decisiones del agente.
