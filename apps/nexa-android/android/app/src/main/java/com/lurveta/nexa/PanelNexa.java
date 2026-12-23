@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import android.util.TypedValue;
+
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
@@ -838,6 +840,7 @@ final class PanelNexa {
             try {
                 final AroBurbuja v = new AroBurbuja(s);
                 aro = v;
+                v.sorda(dormido);
                 // Si Nexa está hablando, tocar la burbuja la calla y la pone a escuchar
                 v.setOnClickListener(x -> { boolean habla = false; try { habla = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ } if (habla && panel != null) interrumpir(); else { abrirDial(); abrir(true); } });
                 final WindowManager.LayoutParams p = new WindowManager.LayoutParams(px(56), px(56), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -971,7 +974,86 @@ final class PanelNexa {
             if (dormido == si) return;
             dormido = si;
             Registro.i("ManosNexa", si ? "burbuja: sin oído" : "burbuja: con oído");
+            // Pantalla 1-2 aprobada: la burbuja en gris, tachada en ámbar, con un «!»; y una vez, la tarjeta de abajo
+            if (aro != null) aro.sorda(si);
+            ui.removeCallbacks(seguirInsignia);
+            if (si) { seguirInsignia.run(); esperasSorda = 0; avisoSorda(); } else { quitar(insignia); insignia = null; quitar(tarjetaSorda); tarjetaSorda = null; }
         });
+    }
+
+    static final String SORDA_TITULO = "No te estoy oyendo", SORDA_TEXTO = "Abre Nexa para que vuelva a escuchar.";
+    private View insignia, tarjetaSorda;
+    private int esperasSorda;
+    private final Runnable quitaSorda = () -> { quitar(tarjetaSorda); tarjetaSorda = null; };
+
+    /** El «!» ámbar va arriba a la derecha de la burbuja y la sigue a donde la muevan. */
+    private final Runnable seguirInsignia = new Runnable() {
+        @Override public void run() {
+            if (!dormido) { quitar(insignia); insignia = null; return; }
+            try {
+                boolean ver = boton != null && boton.isShown() && boton.getAlpha() > 0.5f && !sostenido;
+                if (!ver) { quitar(insignia); insignia = null; }
+                else {
+                    int[] xy = new int[2];
+                    boton.getLocationOnScreen(xy);
+                    int cx = xy[0] + boton.getWidth() / 2, cy = xy[1] + boton.getHeight() / 2, lado = px(17);
+                    WindowManager.LayoutParams q;
+                    if (insignia == null) {
+                        TextView t = new TextView(s);
+                        t.setText("!");
+                        t.setTextColor(0xFF09090B);
+                        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+                        Letra.media(t);
+                        t.setGravity(Gravity.CENTER);
+                        t.setIncludeFontPadding(false);
+                        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(0xFFF2A65A); g.setStroke(px(2), 0xFF09090B);
+                        t.setBackground(g);
+                        t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                        q = new WindowManager.LayoutParams(lado, lado, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                        q.gravity = Gravity.TOP | Gravity.START;
+                        q.x = cx + px(22) - lado / 2; q.y = cy - px(21) - lado / 2;
+                        wm.addView(t, q);
+                        insignia = t;
+                    } else {
+                        q = (WindowManager.LayoutParams) insignia.getLayoutParams();
+                        int x = cx + px(22) - lado / 2, y = cy - px(21) - lado / 2;
+                        if (q.x != x || q.y != y) { q.x = x; q.y = y; wm.updateViewLayout(insignia, q); }
+                    }
+                }
+            } catch (Exception e) { insignia = null; }
+            ui.postDelayed(this, 60);
+        }
+    };
+
+    /** Abajo, una vez cada vez que deja de oír: «No te estoy oyendo / Abre Nexa para que vuelva a escuchar.» No recibe toques. */
+    private void avisoSorda() {
+        try {
+            quitar(tarjetaSorda);
+            LinearLayout caja = new LinearLayout(s);
+            caja.setOrientation(LinearLayout.VERTICAL);
+            caja.setBackground(fondo(0xFF09090B, 26, 0));
+            caja.setPadding(px(24), px(22), px(24), px(22));
+            TextView a = new TextView(s);
+            a.setText(SORDA_TITULO); a.setTextColor(0xFFF4F1EC); a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21); Letra.media(a);
+            TextView b = new TextView(s);
+            b.setText(SORDA_TEXTO); b.setTextColor(0xFF9A948C); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17); b.setLineSpacing(px(4), 1f); b.setPadding(0, px(8), 0, 0); Letra.normal(b);
+            caja.addView(a); caja.addView(b);
+            caja.setContentDescription(SORDA_TITULO + ". " + SORDA_TEXTO);
+            WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            k.y = px(44);
+            // con el panel abierto (Nexa lo está diciendo en voz alta) espera a que se cierre; delante de un banco, nada
+            if (panel != null || vetado) { if (++esperasSorda <= 40) ui.postDelayed(this::avisoSorda, 1000); return; }
+            esperasSorda = 0;
+            if (!dormido) return;
+            wm.addView(caja, k);
+            tarjetaSorda = caja;
+            Registro.i(TAG, "panel: muestra «" + SORDA_TITULO + "»");
+            ui.removeCallbacks(quitaSorda);
+            ui.postDelayed(quitaSorda, 10000);
+        } catch (Exception e) { tarjetaSorda = null; }
     }
     boolean oidoDormido() { return dormido; }
     /** El panel está a la vista, hablando o esperando una respuesta: la pausa del oído de «nexa» es suya. */
@@ -1448,8 +1530,8 @@ final class PanelNexa {
 
     void destruir() {
         ui.removeCallbacksAndMessages(null);
-        quitar(panel); quitar(boton); quitar(dial);
-        panel = null; boton = null; dial = null;
+        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda);
+        panel = null; boton = null; dial = null; insignia = null; tarjetaSorda = null;
         if (oido != null) { try { oido.destroy(); } catch (Exception ignorada) { /* ya destruido */ } oido = null; }
         if (voz != null) { try { voz.shutdown(); } catch (Exception ignorada) { /* ya cerrado */ } voz = null; }
         vigilando = false;

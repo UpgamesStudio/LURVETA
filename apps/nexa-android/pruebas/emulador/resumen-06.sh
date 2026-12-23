@@ -104,3 +104,4 @@ ok "la versión que se reparte entra encima de la de prueba, arranca con sus man
 # Punto 26: nada privado en los registros
 ok "la versión que se reparte no deja ningún detalle en el registro del teléfono" "tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: líneas de detalle en el registro=0' && grep -q 'Registros: .* · 0 mal' ordenes.txt"
 ok "tramo 06 sin cierres inesperados" "grep -q 'FIN DEL TRAMO 06' $E && ! grep -q 'FATAL EXCEPTION' $E"
+ok "sin oído, queda la burbuja tachada y la tarjeta «No te estoy oyendo» de la pantalla 1-2" "tramo 'PAUSA OLVIDADA ---' 'SIN MICROFONO ---' | grep -q 'burbuja: sin oído' && tramo 'PAUSA OLVIDADA ---' 'SIN MICROFONO ---' | grep -q 'panel: muestra «No te estoy oyendo»'"

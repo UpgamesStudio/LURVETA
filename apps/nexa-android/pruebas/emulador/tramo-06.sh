@@ -587,12 +587,15 @@ gancho "--es oido_prueba 1" 1
 gancho "--es oido_sin_micro 1" 1
 espera_n 'panel: dice «Ahora no te oigo' 1 60
 gancho "--es oido_estado sorda" 1
-sleep 14
+# Pantalla 1-2 aprobada: al cerrarse el panel queda la burbuja gris y tachada con su «!», y la tarjeta de abajo
+espera_n 'panel: muestra «No te estoy oyendo»' 1 40
+foto e06-19-sorda                          # para ponerla junto a la pantalla 1-2
+sleep 2
 gancho "--es oido_sin_micro 0" 1
 espera_n 'panel: dice «Ya te oigo otra vez' 1 40
 sleep 5
 gancho "--es oido_estado de-vuelta" 1
-marca 'SIN MICROFONO' 'escucha:|prueba:|burbuja:|panel: dice' 40
+marca 'SIN MICROFONO' 'escucha:|prueba:|burbuja:|panel: dice|panel: muestra' 40
 
 # 6. El teléfono mata el proceso de Nexa (como al quitarla de recientes en algunos teléfonos): al revivir, vuelve a oír sola
 gancho "--es muere 1" 3
