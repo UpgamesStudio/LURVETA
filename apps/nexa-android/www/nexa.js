@@ -356,12 +356,29 @@
     return ir(p, { casa: true, de: verInicio });
   }
 
+  /**
+   * El diseño pinta cada turno como un titular. Una respuesta larga no cabe así: su primera frase queda de titular y
+   * el resto baja a letra de lectura, con sus párrafos y listas.
+   */
+  function parteLarga(e) {
+    e.style.whiteSpace = 'pre-line';
+    const nodo = e.lastChild;
+    if (!nodo || nodo.nodeType !== 3) return;
+    const t = nodo.nodeValue, corte = t.indexOf('\n');
+    if (t.length <= 120 && corte < 0) return;
+    let titulo = corte >= 0 ? t.slice(0, corte) : '', resto = corte >= 0 ? t.slice(corte).replace(/^\n+/, '') : t;
+    if (titulo.length > 120) { titulo = ''; resto = t; }
+    if (!titulo) { const m = /^(.{12,110}?[.!?…:])\s+([\s\S]+)$/.exec(resto); if (m) { titulo = m[1]; resto = m[2]; } }
+    nodo.nodeValue = titulo;
+    e.append(h('span', { class: 'nx-resto' + (titulo ? '' : ' nx-solo') }, resto));
+  }
+
   // ── Conversación ────────────────────────────────────────────────────────────
   /** o: { texto, porVoz, mudo }: lo que Nexa dice al mostrarla. Si se le habló, después se queda escuchando en la franja. */
   function verConversacion(o = {}) {
     const turnos = S.turnos.length ? S.turnos : (S.viejos.length ? S.viejos : [{ de: 'nexa', txt: '¿En qué te ayudo?', filas: P.PUEDO }]);
     const p = P.conversacion({ turnos }, Object.assign(base(), { ejemplo }));
-    for (const e of p.nodo.querySelectorAll('.ob-cuerpo > p.ob-t')) e.style.whiteSpace = 'pre-line';
+    for (const e of p.nodo.querySelectorAll('.ob-cuerpo > p.ob-t')) parteLarga(e);
     const oyendo = !!(o.porVoz && conDictado() && telefono().conversa !== false && !S.pensando);
     // Si se le habló, se queda oyendo en la franja; si no hay respuesta, vuelve el campo de escribir
     if (oyendo) O.conversa.une(p, { di: 'Dime qué más, o «gracias»', alTocar: () => p.escucha && p.escucha() });
@@ -554,7 +571,13 @@
           const q = persona(e.a, m.app);
           if (q.nombre) { d.quien = q.nombre; arma(); } else { tostada(`No encontré a ${mayus(e.a)} en tus contactos.`); pan.oido.estado('pausa'); }
         } else if (e.tipo === 'ya') { if (suelta) envia(); }
-        else pan.oido.estado('pausa');
+        else if (suelta || !porVoz) pan.oido.estado('pausa');
+        else {
+          // Detenida de palabra: lo dice y sigue oyendo, para que «envíalo» o un cambio no necesiten tocar nada
+          const aqui = pan;
+          pan.oido.estado('habla');
+          di('Espero. Di «envíalo», o qué cambio.').then(() => { if (pan === aqui && escena.actual === aqui && sal.fase !== 'cuenta' && sal.fase !== 'enviada') oyeEspera(true); });
+        }
         return true;
       };
       oye({
@@ -911,7 +934,12 @@
     if (!r.ok) return;
     const antes = S.noLeidas;
     S.noLeidas = +r.d.noLeidas || 0;
-    if (!!antes !== !!S.noLeidas && (en('inicio') || en('lista'))) verInicio();
+    if (!!antes !== !!S.noLeidas) campana();
+  }
+  /** El punto de la campana cambia en su sitio: repintar la pantalla entera se vería como un parpadeo. */
+  function campana() {
+    const hay = !!(S.noLeidas || (S.agente && S.agente.pendientes && S.agente.pendientes.length));
+    for (const b of raiz.querySelectorAll('.ob-pantalla:not([inert]) .ob-cab [aria-label^="Avisos"]')) { b.classList.toggle('ob-punto', hay); b.setAttribute('aria-label', hay ? 'Avisos: hay algo pendiente' : 'Avisos'); }
   }
   const sinHtml = x => String(x || '').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e])).trim();
   // Las mismas frases que la campana de la web

@@ -14,3 +14,10 @@ html, body { height: 100%; margin: 0; background: #09090B; color: #F4F1EC; overf
 
 /* Para medir si el teléfono tiene la letra agrandada */
 .sonda { position: absolute; visibility: hidden; font: 100px/1 sans-serif; white-space: nowrap; }
+
+/* Una respuesta larga en la conversación: la primera frase es el titular del diseño y el resto baja a letra de lectura */
+.nx-resto { display: block; margin-top: 10px; font-size: 17px; line-height: 1.5; font-weight: 400; opacity: .9; }
+.nx-resto.nx-solo { margin-top: 0; }
+/* Lo que sube al recorrer la conversación o la lista no se monta sobre la cabecera, igual que abajo con el campo */
+.ob-pantalla:is([data-pantalla='conversacion'], [data-pantalla='rec-lista']) > .ob-cab::before { content: ''; position: absolute; z-index: -1; left: -40px; right: -40px; top: -140px; bottom: -18px;
+  background: linear-gradient(0deg, rgba(9,9,11,0), #09090B 18px); pointer-events: none; }

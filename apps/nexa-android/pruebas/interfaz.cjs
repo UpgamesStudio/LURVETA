@@ -171,7 +171,8 @@ const RESPUESTAS = {
     catch (e) { throw new Error('esperaba la pantalla «' + nombre + '» y está ' + await p.evaluate(() => [...document.querySelectorAll('.ob-pantalla')].map(x => '«' + x.dataset.pantalla + '»: ' + x.textContent.slice(0, 160)).join(' + '))); }
   };
   const texto = p => p.evaluate(() => { const l = document.querySelectorAll('.ob-pantalla'); return l[l.length - 1].innerText; });
-  const foto = async (p, nombre) => { if (CAPTURAS) { await p.waitForTimeout(1100); await p.screenshot({ path: path.join(CAPTURAS, nombre + '.png') }); } };
+  /** Espera a que termine el cambio de pantalla y a que se vaya el aviso corto, que taparía los botones. */
+  const foto = async (p, nombre) => { if (CAPTURAS) { await p.waitForTimeout(1100); await hasta(p, () => !document.querySelector('.tostada'), null, 6000).catch(() => {}); await p.screenshot({ path: path.join(CAPTURAS, nombre + '.png') }); } };
   const voz = p => p.evaluate(() => window.__voz);
   const tel = p => p.evaluate(() => window.__tel.llamadas);
   const pon = (p, cambios) => p.evaluate(x => { Object.assign(window.__tel.estado, x); }, cambios);
@@ -252,6 +253,7 @@ const RESPUESTAS = {
     const pc = pedidos.filter(x => x.ruta === '/nexus/chat').pop();
     c.prueba('una pregunta va a Nexa con la sesión', pc.cuerpo.mensaje === '¿Cómo publico?' && pc.auth === 'Bearer tok.de.prueba' && pc.cuerpo.contexto.pestana === 'app');
     c.prueba('la respuesta se ve como texto llano, con su lista', await p.evaluate(() => { const t = document.body.innerText; return /1\. Entra a Publicar/.test(t) && !/\*\*|##/.test(t); }), await texto(p));
+    c.prueba('una respuesta larga deja la primera frase de titular y baja el resto a letra de lectura', await p.evaluate(() => { const r = document.querySelector('.ob-pantalla:not([inert]) .nx-resto'); return !!r && /^1\. Entra a Publicar/.test(r.textContent) && /Publicar en Lurveta toma tres pasos\.$/.test(r.previousSibling.nodeValue); }));
     c.prueba('lo escrito no se lee en voz alta', !(await dichos(p)).length);
     c.prueba('lo que Nexa propone sale como filas', await p.locator('.ob-fila').count() === 2);
     await foto(p, '06-conversacion');
@@ -341,6 +343,11 @@ const RESPUESTAS = {
     await hasta(p, () => /Espero tu sí/.test(document.body.innerText));
     await p.waitForTimeout(3400);
     c.prueba('«espera» la detiene y ya no sale sola', !(await tel(p)).some(l => l[0] === 'ordenar'));
+    c.prueba('lo confirma en voz alta', /^Espero\./.test((await dichos(p)).pop()), (await dichos(p)).pop());
+    const oia = (await voz(p)).filter(v => v[0] === 'escuchar').length;
+    await terminaVoz(p);
+    await hasta(p, n => window.__voz.filter(v => v[0] === 'escuchar').length === n + 1 && /Te escucho/.test(document.body.innerText), oia);
+    c.prueba('y sigue oyendo, para «envíalo» o un cambio, sin tocar nada', true);
     await foto(p, '14-enviar-espera');
     // cambiar una pieza: vuelve a leer y a contar
     await p.locator('.ob-pantalla:not([inert]) .ob-pieza').nth(1).click();
@@ -428,7 +435,7 @@ const RESPUESTAS = {
     // ── 7 · Recordatorios ───────────────────────────────────────────────────
     c.seccion('Recordatorios y citas');
     await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
-    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click().catch(async () => { await boton(p, 'Listo').click(); await llega(p, 'conversacion'); await p.locator('[aria-label="Ajustes"]').click(); });
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click().catch(async () => { await boton(p, 'Listo').click(); await llega(p, 'conversacion'); await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); });
     await llega(p, 'ajustes');
     await p.locator('.ob-va', { hasText: 'Recordatorios y citas' }).click();
     await llega(p, 'rec-lista');
@@ -465,7 +472,7 @@ const RESPUESTAS = {
 
     // ── 8 · Emergencia ──────────────────────────────────────────────────────
     c.seccion('Contactos de emergencia');
-    await p.locator('[aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
     await foto(p, '23-ajustes');
     await p.locator('.ob-va', { hasText: 'Contactos de emergencia' }).click();
     await llega(p, 'ay-contactos');
@@ -499,7 +506,7 @@ const RESPUESTAS = {
     await p.reload(); await llega(p, 'inicio');
     await pon(p, { manos: true, contactos: true, flotante: true });   // al recargar, el teléfono simulado vuelve a nacer sin permisos
     await hasta(p, () => !!document.querySelector('.ob-punto'));
-    await p.locator('[aria-label^="Avisos"]').click();
+    await p.locator('.ob-pantalla:not([inert]) [aria-label^="Avisos"]').click();
     await llega(p, 'avisos');
     await hasta(p, () => /@marea descargó tu contenido/.test(document.body.innerText));
     c.prueba('los avisos de Lurveta con las frases de la web, sin HTML', await p.evaluate(() => { const t = document.body.innerText; return /@pixelera comentó tu publicación/.test(t) && !/<img/.test(t) && window.__xss === undefined; }));
@@ -515,7 +522,7 @@ const RESPUESTAS = {
     await hasta(p, () => true);
     await llega(p, 'avisos');
     c.prueba('«De acuerdo» se anota en el servidor', pedidos.some(x => x.m === 'POST' && x.ruta === '/nexus/agente/decisiones/' + 'e'.repeat(24) + '/revisar' && x.cuerpo.acuerdo === true));
-    await p.locator('[aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
     await p.locator('.ob-ajuste', { hasText: 'Leer las respuestas en voz alta' }).click();
     c.prueba('«leer en voz alta» se guarda en el teléfono', await p.evaluate(() => localStorage.getItem('nexa_leer') === '1'));
     await p.locator('.ob-ajuste', { hasText: 'Despertar con «Nexa»' }).click();
@@ -525,7 +532,7 @@ const RESPUESTAS = {
     const t9 = await tel(p);
     c.prueba('cada ajuste pide su permiso al teléfono', t9.some(l => l[0] === 'escucha' && l[1] === true) && t9.some(l => l[0] === 'ajustesMensajes') && t9.some(l => l[0] === 'pedirCamara') && t9.some(l => l[0] === 'pedirUbicacion'));
     await p.locator('.ob-ajuste', { hasText: 'Inicio en lista' }).click();
-    await p.locator('[aria-label="Volver"]').click();
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Volver"]').click();
     await llega(p, 'lista');
     c.prueba('«inicio en lista» cambia el dial por botones grandes', /Hablar/.test(await texto(p)) && /Leer la pantalla/.test(await texto(p)));
     await foto(p, '29-lista');
@@ -537,13 +544,13 @@ const RESPUESTAS = {
     await fin(p, { pasos: [{ accion: 'llamar', ok: true, texto: 'Llamando a Mamita' }] });
     await p.waitForTimeout(300);
     await p.goBack().catch(() => {});
-    await p.locator('[aria-label="Ajustes"]').click().catch(() => {}); await llega(p, 'ajustes');
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click().catch(() => {}); await llega(p, 'ajustes');
     await p.locator('.ob-va', { hasText: 'Empezar conversación nueva' }).click();
     c.prueba('empezar de cero pide un segundo toque', !pedidos.some(x => x.m === 'DELETE'));
     await p.locator('.ob-va', { hasText: 'Empezar conversación nueva' }).click();
     await hasta(p, () => true); await llega(p, 'lista');
     c.prueba('al segundo toque borra lo que Nexa recuerda', pedidos.some(x => x.m === 'DELETE' && x.ruta === '/nexus/historial'));
-    await p.locator('[aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
     await p.locator('.ob-va', { hasText: 'Cerrar sesión' }).click();
     await llega(p, 'entrar');
     c.prueba('cerrar sesión la borra aquí y en la parte nativa', (await tel(p)).some(l => l[0] === 'cerrarSesion') && await p.evaluate(() => !localStorage.getItem('nexa_token')));
@@ -589,7 +596,7 @@ const RESPUESTAS = {
     c.prueba('fuera de la app instalada todo es conversación con Nexa', pedidos.filter(x => x.ruta === '/nexus/chat').pop().cuerpo.mensaje === 'abre WhatsApp');
     await p.locator('.ob-pantalla:not([inert]) .ob-mic').click();
     c.prueba('sin la voz del teléfono el micrófono lo explica y no se queda escuchando', /reconocimiento de voz/.test(await p.locator('.tostada').innerText()) && (await cual(p)) === 'conversacion');
-    await p.locator('[aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
     c.prueba('y los ajustes no ofrecen lo que es del teléfono', !/Burbuja|Contactos de emergencia|Despertar/.test(await texto(p)) && /Inicio en lista/.test(await texto(p)));
     await ctx.close();
 
@@ -600,7 +607,7 @@ const RESPUESTAS = {
     const fuera = () => { const W = innerWidth, pa = document.querySelector('.ob-pantalla'); const mal = []; if (pa.scrollWidth > pa.clientWidth + 1) mal.push('se desplaza hacia los lados'); for (const t of pa.querySelectorAll('.ob-t, .ob-boton span')) { const r = t.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > W + 1)) mal.push('texto fuera: ' + t.textContent.slice(0, 30)); } return mal; };
     c.prueba('el inicio cabe', !(await p.evaluate(fuera)).length, (await p.evaluate(fuera)).join(' · '));
     await pon(p, { manos: true, contactos: true });
-    await p.locator('[aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
     c.prueba('los ajustes caben y se pueden recorrer', !(await p.evaluate(fuera)).length && await p.evaluate(() => { const pa = document.querySelector('.ob-pantalla'); return pa.scrollHeight > pa.clientHeight; }), (await p.evaluate(fuera)).join(' · '));
     await foto(p, '32-ajustes-pequeno');
     await ctx.close();
