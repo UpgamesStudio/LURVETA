@@ -222,9 +222,10 @@ public class ManosNexa extends AccessibilityService {
     // reiniciar el teléfono). Por eso vigila desde aquí que alguien esté esperando la palabra «nexa» mientras el ajuste
     // «Despertar con Nexa» esté encendido: revive el servicio de escucha o, si Android no lo deja con la app cerrada,
     // escucha él mismo. Nunca apaga el ajuste; si de ninguna forma puede oír, lo dice en voz alta una sola vez.
-    static final String SIN_OIDO = "Ahora no te oigo cuando dices mi nombre. Toca mi burbuja o abre Nexa, y vuelvo a oírte.";
+    // la frase del alma aprobada (alma-0.6.md, «Cuando no está oyendo»)
+    static final String SIN_OIDO = "No te estoy oyendo. Abre Nexa para que vuelva a escuchar.";
     // El reconocedor de voz del teléfono necesita internet cuando no tiene el español descargado: se dice cómo dejar de depender de eso
-    static final String SIN_OIDO_RED = "Ahora no te oigo cuando dices mi nombre, porque el reconocimiento de voz del celular se quedó sin internet. Toca mi burbuja y te escucho. Para que no vuelva a pasar, descarga el español sin conexión en los ajustes de voz de Google.";
+    static final String SIN_OIDO_RED = "No te estoy oyendo: el reconocimiento de voz del celular se quedó sin internet. Abre Nexa para que vuelva a escuchar.";
     static final String SIN_PERMISO_OIDO = "No tengo permiso para usar el micrófono, así que no te oigo cuando dices mi nombre. Abre Nexa para dármelo.";
     static final String CON_OIDO = "Ya te oigo otra vez.";
     /** Solo para las pruebas: cada cuánto mira el vigilante (0 = lo de siempre). */

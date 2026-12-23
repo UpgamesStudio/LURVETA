@@ -632,7 +632,7 @@ marca 'PAUSA OLVIDADA' 'escucha:|prueba:' 30
 # 5. De ninguna forma se deja usar el micrófono: lo dice en voz alta una sola vez, no apaga el ajuste, y avisa cuando vuelve
 gancho "--es oido_prueba 1" 1
 gancho "--es oido_sin_micro 1" 1
-espera_n 'panel: dice «Ahora no te oigo' 1 60
+espera_n 'panel: dice «No te estoy oyendo' 1 60
 gancho "--es oido_estado sorda" 1
 # Pantalla 1-2 aprobada: al cerrarse el panel queda la burbuja gris y tachada con su «!», y la tarjeta de abajo
 espera_n 'panel: muestra «No te estoy oyendo»' 1 40
@@ -664,7 +664,7 @@ gancho "--es oido_sonda ceros" 1
 gancho "--es oido_plano 1" 1
 espera_n 'solo llega silencio' 1 40
 espera_n 'al servicio de escucha solo le llega silencio; escucho desde accesibilidad' 1 30
-espera_n 'panel: dice «Ahora no te oigo' 1 60
+espera_n 'panel: dice «No te estoy oyendo' 1 60
 gancho "--es oido_estado sin-sonido" 1
 gancho "--es oido_sonda ruido" 1
 espera_n 'panel: dice «Ya te oigo otra vez' 1 60
@@ -697,7 +697,7 @@ marca 'SIN ESPANOL' 'escucha:|prueba:|burbuja:|panel: dice' 30
 #     tampoco, lo dice una vez con la causa. Cuando vuelve, avisa.
 gancho "--es oido_error_sistema 2" 1
 espera_n 'escucho desde accesibilidad' 1 90
-espera_n 'panel: dice «Ahora no te oigo cuando dices mi nombre, porque' 1 120
+espera_n 'panel: dice «No te estoy oyendo: el reconocimiento' 1 120
 gancho "--es oido_estado sin-reconocedor" 1
 gancho "--es oido_error_sistema 0" 1
 espera_n 'panel: dice «Ya te oigo otra vez' 1 60
@@ -736,7 +736,7 @@ marca 'PARECIDA EN MEDIO' 'escucha:|prueba:|panel: dice|paso:|fin ok' 20
 gancho "--es oido_sonda voz" 1
 espera_n 'hay sonido y el reconocedor de voz del sistema no nota ninguna voz desde el servicio de escucha' 1 90
 espera_n 'hay sonido y el reconocedor no nota ninguna voz; escucho desde accesibilidad' 1 40
-espera_n 'panel: dice «Ahora no te oigo' 1 120
+espera_n 'panel: dice «No te estoy oyendo' 1 120
 gancho "--es oido_estado sonido-sin-voz" 1
 gancho "--es oido_sonda ruido" 1
 gancho "--es oido_oye 'hola como estas'" 1
