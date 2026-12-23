@@ -182,6 +182,8 @@ public class ManosNexa extends AccessibilityService {
             // Con la pantalla apagada o bloqueada: lo que no necesita desbloquear se hace igual; lo demás enciende, desbloquea
             // si puede y, si no, queda guardado para hacerlo apenas la persona desbloquee
             despierto = false;
+            // Una orden nueva que usa la pantalla reemplaza lo que había quedado pendiente de una anterior
+            if (necesitaPantalla(pasos)) pendientes = null;
             try {
                 if (necesitaPantalla(pasos) && !pantallaLista()) {
                     String queda = despertarYDesbloquear();
@@ -226,6 +228,7 @@ public class ManosNexa extends AccessibilityService {
     private void pensar(String tarea) {
         {
             JSONArray hechos = new JSONArray();
+            pendientes = null;           // pensar pasos también es una orden nueva: lo pendiente de antes ya no va
             if (!pantallaLista()) {
                 String queda = despertarYDesbloquear();
                 if (queda != null) { terminar(false, "BLOQUEADO", queda + " Cuando desbloquees, pídemelo otra vez.", hechos); return; }
@@ -1734,7 +1737,7 @@ public class ManosNexa extends AccessibilityService {
                 Nodo palanca = null;
                 while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
                     dormir(600);
-                    for (Nodo n : leerTodo()) if (n.r.width() > 0 && (n.clase.contains("Switch") || n.info.isCheckable())) { palanca = n; break; }
+                    palanca = interruptor();
                 }
                 if (palanca != null && !palanca.info.isChecked()) { tocar(palanca); dormir(900); }
             } catch (Exception ignorada) { /* se dice abajo */ }
@@ -1834,7 +1837,7 @@ public class ManosNexa extends AccessibilityService {
                 Nodo palanca = null;
                 while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
                     dormir(600);
-                    for (Nodo n : leerTodo()) if (n.r.width() > 0 && (n.clase.contains("Switch") || n.info.isCheckable())) { palanca = n; break; }
+                    palanca = interruptor();
                 }
                 if (palanca != null && !palanca.info.isChecked()) { tocar(palanca); dormir(900); }
                 if (veArchivos()) performGlobalAction(GLOBAL_ACTION_BACK);
@@ -2085,7 +2088,7 @@ public class ManosNexa extends AccessibilityService {
             long fin = SystemClock.uptimeMillis() + 4500;
             while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
                 dormir(600);
-                for (Nodo n : leerTodo()) if (n.r.width() > 0 && (n.clase.contains("Switch") || n.info.isCheckable())) { palanca = n; break; }
+                palanca = interruptor();
             }
             if (palanca != null || parar) break;
         }
@@ -2094,9 +2097,34 @@ public class ManosNexa extends AccessibilityService {
         boolean estaba = palanca.info.isChecked();
         if (estaba == encender) { performGlobalAction(GLOBAL_ACTION_BACK); return new Hecho("ajuste", true, (wifi ? "El wifi" : "El Bluetooth") + " ya estaba " + (encender ? "encendido" : "apagado")); }
         boolean ok = tocar(palanca);
-        dormir(900);
+        // No se da por hecho: se vuelve a mirar el interruptor. Si el panel aún se estaba acomodando y el toque no entró,
+        // un segundo toque; y si tampoco, se dice la verdad en vez de «listo».
+        Boolean quedo = null;
+        for (int vez = 0; vez < 2 && ok && !parar; vez++) {
+            quedo = null;
+            long hasta = SystemClock.uptimeMillis() + 2600;
+            while (SystemClock.uptimeMillis() < hasta && !parar) {
+                dormir(450);
+                Nodo p = interruptor();
+                if (p == null) continue;
+                quedo = p.info.isChecked();
+                if (quedo == encender) break;
+            }
+            if (quedo == null || quedo == encender || vez == 1) break;
+            Nodo p = interruptor();
+            if (p == null) break;
+            Log.i(TAG, "ajuste: el interruptor no cambió, segundo toque");
+            ok = tocar(p);
+        }
         performGlobalAction(GLOBAL_ACTION_BACK);
-        return ok ? new Hecho("ajuste", true, (encender ? "Encendí " : "Apagué ") + nombre) : new Hecho("ajuste", false, "Te abrí los ajustes, pero no pude tocar el interruptor de " + (wifi ? "wifi" : "Bluetooth"));
+        if (!ok) return new Hecho("ajuste", false, "Te abrí los ajustes, pero no pude tocar el interruptor de " + (wifi ? "wifi" : "Bluetooth"));
+        if (quedo != null && quedo != encender) return new Hecho("ajuste", false, "Toqué el interruptor, pero " + nombre + " sigue " + (encender ? "apagado" : "encendido") + ". Ese toque queda en ti");
+        return new Hecho("ajuste", true, (encender ? "Encendí " : "Apagué ") + nombre);
+    }
+
+    private Nodo interruptor() {
+        for (Nodo n : leerTodo()) if (n.r.width() > 0 && (n.clase.contains("Switch") || n.info.isCheckable())) return n;
+        return null;
     }
 
     /** Abre una app por nombre («whatsapp») o por paquete. Devuelve su nombre, o null si no está instalada. */
