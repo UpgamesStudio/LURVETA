@@ -21,7 +21,13 @@ function parsear(entrada) {
     return { dueno: m[1], repo: m[2], numero: m[3] ? +m[3] : null };
 }
 
-const corta = (t, n = MAX_TEXTO) => { const s = String(t || '').replace(/<!--[\s\S]*?-->/g, '').replace(/\r/g, '').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
+// Quita los comentarios ocultos (<!-- … -->), también anidados o sin cerrar: lo que no se ve en GitHub no llega al modelo
+function sinComentarios(t) {
+    let s = String(t || ''), antes;
+    do { antes = s; s = s.replace(/<!--[\s\S]*?-->/g, ''); } while (s !== antes);
+    return s.replace(/<!--[\s\S]*$/, '').replace(/<!--|-->/g, '');
+}
+const corta = (t, n = MAX_TEXTO) => { const s = sinComentarios(t).replace(/\r/g, '').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
 
 async function pedir(ruta, { crudo = false } = {}) {
     const url = API + ruta;
@@ -62,4 +68,4 @@ async function leer({ repo, numero, readme = true } = {}) {
     };
 }
 
-module.exports = { leer, parsear };
+module.exports = { leer, parsear, sinComentarios };

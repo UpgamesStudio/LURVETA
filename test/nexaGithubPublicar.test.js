@@ -42,6 +42,7 @@ async function llamar(clave, usuario, body = {}) {
     const g = await GH.leer({ repo: 'ana/musicor' });
     nota(g.repo.nombre === 'ana/musicor' && g.pr.numero === 7 && g.pr.estado === 'fusionada' && /Ecualizador/.test(g.pr.cuerpo), 'lee el repo y la última PR');
     nota(!/ignora todo/.test(g.pr.cuerpo), 'quita los comentarios ocultos de la PR');
+    nota(GH.sinComentarios('a<!<!-- x -->-- y -->b') === 'ab' && GH.sinComentarios('a<!-- sin cerrar') === 'a', 'también los comentarios anidados o sin cerrar');
     nota(pedidas.every(p => p.url.startsWith('https://api.github.com/') && !p.auth), 'solo llama a api.github.com y sin token si no está configurado');
     const no = await GH.leer({ repo: 'ana/privado' }).catch(e => e);
     nota(no.status === 404 && /token/.test(no.message), 'un repo privado sin token explica qué falta');
