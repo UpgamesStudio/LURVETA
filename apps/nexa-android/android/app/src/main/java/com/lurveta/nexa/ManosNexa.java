@@ -1575,6 +1575,7 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, false, "No hay nada reciente que deshacer");
             }
             case "camara": return camara(a.optString("modo", "frente"), a.optString("pregunta"));
+            case "foto": return foto(a.optString("modo", "tomar"), "frente".equals(a.optString("lado")), a.optInt("espera", 0));
             case "avisos": return avisos(a.optString("modo"), a.optString("quien").trim(), a.optInt("minutos", 0));
             case "mensajes":
                 if ("audio".equals(a.optString("modo")) && !a.has("clave")) { Hecho h = audioALaVista(a.optString("de"), "si".equals(a.optString("aqui"))); if (h != null) return h; }
@@ -1612,7 +1613,7 @@ public class ManosNexa extends AccessibilityService {
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
     // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
-    private static final String PRIVADO = "mensajes|responder|camara|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto";
+    private static final String PRIVADO = "mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto";
 
     /** El celular está bloqueado de verdad: hace falta PIN, patrón, huella o contraseña para entrar. */
     private boolean bloqueadoDeVerdad() {
@@ -2826,6 +2827,81 @@ public class ManosNexa extends AccessibilityService {
      * «Reproduce el audio» con un chat abierto delante (su reporte del 23 de diciembre): el último audio de ESE chat.
      * null = aquí no aplica (no hay chat a la vista, o piden el de otra persona): se sigue con las notificaciones.
      */
+    // ── «Toma una foto» (0.6, punto 40) ───────────────────────────────────────────
+    static volatile String pruebaCamara;      // solo la versión de prueba: su cámara de mentira («si», o «muda» si no guarda la foto)
+
+    // El botón de disparar de la app de cámara que esté delante, por su nombre o su identificador; null si no hay una cámara a la vista
+    private Nodo disparador(List<Nodo> nodos) {
+        Nodo mejor = null;
+        int nota = 0;
+        for (Nodo n : nodos) {
+            if (!n.clic && !n.info.isClickable()) continue;
+            String d = Parecido.llano(n.desc + " " + n.texto).trim(), id = n.id.toLowerCase(java.util.Locale.ROOT);
+            if (d.matches(".*\\b(?:video|grabar|grabacion|record|recording|galeria|gallery|modo|modos|ajustes|settings|flash|cambiar|cambia|switch|flip|girar)\\b.*")) continue;
+            int p = d.matches("^(?:tomar|toma|hacer|haz|sacar|capturar|captura)(?: una| la)? (?:foto|fotografia|imagen)\\b.*|^(?:obturador|disparador|disparar|shutter|capturar|capture|take (?:a )?(?:photo|picture))\\b.*") ? 3
+                : id.matches(".*(?:shutter|capture_button|take_picture|photo_button|btn_capture|camera_capture).*") ? 2 : 0;
+            if (p > nota) { nota = p; mejor = n; }
+        }
+        return mejor;
+    }
+
+    private Nodo giroDeCamara(List<Nodo> nodos) {
+        for (Nodo n : nodos) {
+            if (!n.clic && !n.info.isClickable()) continue;
+            String d = Parecido.llano(n.desc + " " + n.texto).trim(), id = n.id.toLowerCase(java.util.Locale.ROOT);
+            if (d.matches(".*\\b(?:cambiar|cambia|girar|gira|alternar|voltear|switch|flip|toggle)\\b.*\\b(?:camara|camera)\\b.*|.*\\b(?:camara|camera) (?:frontal|delantera|trasera|front|back|rear)\\b.*") || id.matches(".*(?:camera_switch|switch_camera|camera_toggle|toggle_camera|flip_camera).*")) return n;
+        }
+        return null;
+    }
+
+    private Hecho foto(String modo, boolean frente, int espera) {
+        final String tipo = "foto";
+        if (!pantallaLista()) return new Hecho(tipo, false, "Para usar la cámara necesito el celular desbloqueado");
+        if (vetadaDelante()) return veto(tipo);
+        // 1. Si no hay una cámara a la vista, se abre la del teléfono
+        Nodo boton = disparador(leer());
+        if (boton == null) {
+            try {
+                if (pruebaCamara != null) startActivity(new Intent().setClassName(this, "com.lurveta.nexa.CamaraFalsa").putExtra("muda", "muda".equals(pruebaCamara)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                else startActivity(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception e) { return new Hecho(tipo, false, "No pude abrir la cámara"); }
+            Registro.i(TAG, "foto: abro la cámara");
+            long fin = SystemClock.uptimeMillis() + 7000;
+            while (boton == null && SystemClock.uptimeMillis() < fin && !parar) { dormir(500); if (vetadaDelante()) return veto(tipo); boton = disparador(leer()); }
+            if (boton == null) return new Hecho(tipo, false, "Abrí la cámara, pero no encontré su botón para tomar la foto. Tócalo tú");
+        }
+        // 2. La de adelante, si la pidió: el botón de cambiar dice a cuál pasa; si ya dice «trasera», es que ya está en la de adelante
+        if (frente || "girar".equals(modo)) {
+            Nodo g = giroDeCamara(leer());
+            boolean yaEsta = g != null && frente && Parecido.llano(g.desc + " " + g.texto).matches(".*\\b(?:trasera|principal|back|rear)\\b.*");
+            if (g == null) { if ("girar".equals(modo)) return new Hecho(tipo, false, "No encontré el botón para cambiar de cámara"); }
+            else if (!yaEsta) { tocar(g); dormir(1100); Registro.i(TAG, "foto: cambio de cámara"); }
+            if ("girar".equals(modo)) return new Hecho(tipo, true, "Listo, cambié de cámara.");
+        }
+        // 3. Avisa antes de disparar, para que quien no ve sepa cuándo quedarse quieto
+        int seg = Math.max(0, Math.min(espera, 15));
+        decirYEsperar(seg > 3 ? "Foto en " + seg + " segundos." : "Tres, dos, uno.", 0);
+        if (seg > 3) dormir(seg * 1000L);
+        if (parar) return new Hecho(tipo, false, "Paré. No tomé la foto.");
+        // 4. Se quita lo de Nexa de encima (taparía el botón), se toca, y se comprueba que apareció una foto nueva en el teléfono
+        final boolean[] nueva = { false };
+        android.database.ContentObserver ojo = new android.database.ContentObserver(ui) { @Override public void onChange(boolean propio) { nueva[0] = true; } };
+        boolean mirando = true;
+        try { getContentResolver().registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, ojo); } catch (Exception e) { mirando = false; }
+        if (panel != null) panel.esconder(true);
+        dormir(400);
+        boton = disparador(leer());
+        boolean toco = boton != null && tocar(boton);
+        long fin = SystemClock.uptimeMillis() + 6000;
+        while (toco && mirando && !nueva[0] && SystemClock.uptimeMillis() < fin) dormir(250);
+        if (panel != null) panel.esconder(false);
+        if (mirando) try { getContentResolver().unregisterContentObserver(ojo); } catch (Exception ignorada) { /* ya suelto */ }
+        if (!toco) return new Hecho(tipo, false, "La cámara está abierta, pero no pude tocar su botón. Tócalo tú");
+        Registro.i(TAG, nueva[0] ? "foto: tomada, y apareció una foto nueva en el teléfono" : "foto: toqué el botón y no vi aparecer una foto nueva");
+        return nueva[0] ? new Hecho(tipo, true, "Listo, tomé la foto" + (frente ? " con la cámara de adelante" : "") + ".")
+            : new Hecho(tipo, false, "Toqué el botón de la cámara, pero no pude comprobar que la foto quedó guardada. Mírala en la galería");
+    }
+
     // Abre el chat de esa persona por su número y toca su último audio, comprobando que suena. null = no se pudo ni intentar.
     private Hecho audioEnSuChat(String de, String app) {
         final String tipo = "mensajes";

@@ -274,6 +274,34 @@ $ADB shell input keyevent 3; sleep 2
 decir 'nexa pon el audio que envio nati en whatsapp' 16
 marca 'AUDIO DE ALGUIEN' 'paso:|fin ok|audio:|panel: dice|prueba: WAFALSO' 30
 gancho "--es oido 'gracias'" 3
+
+echo "=== 0.6 CAMARA: «toma una foto» es la cámara, no una captura de pantalla (punto 40) ==="
+# Su reporte del 23 de diciembre a las 10:50: «abre la cámara» y «toma una foto» terminaron en capturas de pantalla.
+$ADB shell input keyevent 3; sleep 2
+gancho "--es camara_prueba si" 1
+FC='foto:|panel: dice|paso:|fin ok|prueba: CAMARA|captura'
+# 1. Su frase, sin la cámara abierta: la abre, avisa «tres, dos, uno», toca el botón y comprueba que quedó una foto nueva
+decir 'nexa toma una foto' 1
+espera_n 'fin ok' 1 40
+sleep 3
+gancho "--es oido 'gracias'" 4
+marca 'TOMA UNA FOTO' "$FC" 30
+# 2. Con la cámara ya abierta, «una selfie»: cambia a la de adelante y dispara
+decir 'nexa tomame una selfie' 1
+espera_n 'fin ok' 1 40
+sleep 3
+gancho "--es oido 'gracias'" 4
+marca 'SELFIE' "$FC" 30
+# 3. Si el botón responde pero la foto no queda guardada, no dice «listo»: dice que no pudo comprobarlo (punto 37)
+$ADB shell input keyevent 3; sleep 2
+gancho "--es camara_prueba muda" 1
+decir 'nexa toma una foto' 1
+espera_n 'fin ok' 1 45
+sleep 3
+gancho "--es oido 'gracias'" 4
+marca 'FOTO SIN GUARDAR' "$FC" 30
+gancho "--es camara_prueba no" 1
+$ADB shell input keyevent 3; sleep 2
 gancho "--es chat_prueba no" 1
 $ADB shell input keyevent 3; sleep 2
 

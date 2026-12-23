@@ -93,6 +93,15 @@ public class OrdenesPrueba {
         es("¿tengo internet?", "[{\"tipo\":\"info\",\"que\":\"red\"}]");
         es("en cuánto está el volumen", "[{\"tipo\":\"info\",\"que\":\"volumen\"}]");
         es("prende la linterna", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
+        // 0.6, punto 40: «foto» es la cámara; «captura» y «pantallazo» son la pantalla
+        varias("[{\"tipo\":\"foto\"}]", "toma una foto", "tómame una foto", "saca una foto", "sácame una fotico", "hazme una foto", "tómale una foto a esto", "foto", "otra foto");
+        varias("[{\"tipo\":\"foto\",\"lado\":\"frente\"}]", "tómame una selfie", "una selfie", "selfie", "toma una foto con la cámara de adelante", "tómame una foto a mí");
+        es("toma una foto en 5 segundos", "[{\"tipo\":\"foto\",\"espera\":\"5\"}]");
+        es("una selfie con temporizador", "[{\"tipo\":\"foto\",\"lado\":\"frente\",\"espera\":\"5\"}]");
+        varias("[{\"tipo\":\"foto\",\"modo\":\"girar\"}]", "cambia a la cámara de adelante", "cambia de cámara", "gira la cámara", "pasa a la frontal");
+        varias("[{\"tipo\":\"abrir_app\",\"app\":\"camara\"}]", "cámara", "la cámara");
+        es("abre la cámara", "[{\"tipo\":\"abrir_app\",\"app\":\"cámara\"}]");
+        varias("[{\"tipo\":\"captura\"}]", "toma una captura", "toma un pantallazo", "tómale captura a esto");
         // 0.6, punto 9: la app no es parte del nombre de quien envió el audio
         es("pon el audio que envio mamita en whatsapp business", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"app\":\"whatsapp business\"}]");
         es("reproduce el audio de nati por whatsapp", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"nati\",\"app\":\"whatsapp\"}]");
@@ -372,7 +381,7 @@ public class OrdenesPrueba {
         es("préndeme la linterna un momentico", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "oye, ¿qué dice ahí en la pantalla?", "léeme eso que salió");
         es("tómale una captura a eso", "[{\"tipo\":\"captura\"}]");
-        ok("tomar una foto no es una captura de pantalla", Ordenes.entender("tómale foto a esto") == null);
+        ok("tomar una foto no es una captura de pantalla", "[{\"tipo\":\"foto\"}]".equals(Ordenes.entender("tómale foto a esto")));   // 0.6: ahora es la cámara (antes no se entendía)
         // Con la pantalla apagada: «prende el celular» y lo que siga
         varias("[{\"tipo\":\"despertar\"}]", "prende el celular", "enciende la pantalla", "prende la pantalla", "desbloquea el celular", "desbloquea el teléfono", "despierta el celular", "enciende el teléfono", "Nexa, prende el celular");
         es("prende el celular y abre TikTok", "[{\"tipo\":\"despertar\"},{\"tipo\":\"abrir_app\",\"app\":\"TikTok\"}]");

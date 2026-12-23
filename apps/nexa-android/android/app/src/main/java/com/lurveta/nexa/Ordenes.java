@@ -79,6 +79,28 @@ final class Ordenes {
     // «reproduce el audio», «…de mamita», y (0.6, su reporte del 23 de diciembre) «reproduzca el audio en el chat»: el del
     // chat que está a la vista. Antes esa frase se iba a poner música y Nexa decía que lo había hecho.
     private static final String AUDIO_QUE = "(?:reproduce|reproduceme|reproducir|reproduzca|reproduzcas|reprodusca|pon|ponme|ponlo|ponga|dale play a|dale play al|escuchar|quiero (?:escuchar|oir)|dejame (?:escuchar|oir)|oir|oye|escucha|escuche|escuchemos|abre)(?: (?:el|ese|este|su|el ultimo|ese ultimo|este ultimo|mi ultimo))? ?(?:audio|mensaje de voz|nota de voz)";
+    private static final String TOMA = "(?:toma|tomar|tomame|tomale|tomanos|saca|sacar|sacame|sacale|sacanos|haz|hazme|hazle|haznos|tira|tirame|echa|echame|dispara)";
+    private static final String CUENTA = "(?: (?:con (?:el )?temporizador|en (\\d{1,2}|tres|cinco|diez) segundos|con temporizador de (\\d{1,2}|tres|cinco|diez)(?: segundos)?))?";
+    /** «toma una foto», «una selfie en 5 segundos», «cambia a la cámara de adelante» → un paso «foto». */
+    private static String fotoDicha(String l) {
+        Matcher x;
+        if ((x = m("(?:" + TOMA + " )?(?:una |otra |la |me una |nos una )?(?:selfie|selfi|autofoto|autorretrato)" + CUENTA, l)) != null
+            || (x = m(TOMA + " (?:una |otra |la )?(?:foto|fotico|fotito|fotografia) (?:con la (?:camara )?(?:de adelante|frontal|delantera)|a mi|de mi cara|a nosotros)" + CUENTA, l)) != null)
+            return paso("foto", "lado", "frente", "espera", segundos(l, x));
+        if ((x = m(TOMA + " (?:una |otra |la |me una |nos una )?(?:foto|fotico|fotito|fotografia)(?: (?:a|de) (?:esto|eso|aqui|esta cosa|lo que hay))?" + CUENTA, l)) != null
+            || (x = m("(?:una |otra )?(?:foto|fotico)" + CUENTA, l)) != null)
+            return paso("foto", "espera", segundos(l, x));
+        if (m("(?:cambia|cambiate|cambie|pasa|pasate|gira|voltea|pon|ponme|usa)(?:le)? (?:a |de |la )?(?:la )?(?:camara )?(?:de |a la de )?(?:adelante|frontal|delantera|atras|trasera|principal|selfie)|(?:cambia|gira|voltea)(?:le)? (?:la|de) camara", l) != null)
+            return paso("foto", "modo", "girar");
+        return null;
+    }
+
+    private static String segundos(String l, Matcher x) {
+        String n = x.group(x.groupCount() - 1) != null ? x.group(x.groupCount() - 1) : x.group(x.groupCount());
+        if (n == null) return l.contains("temporizador") ? "5" : null;
+        return n.equals("tres") ? "3" : n.equals("cinco") ? "5" : n.equals("diez") ? "10" : n;
+    }
+
     private static String audioDeChat(String l, String o) {
         Matcher x;
         if (m(AUDIO_QUE, l) != null) return paso("mensajes", "modo", "audio");
@@ -586,6 +608,9 @@ final class Ordenes {
             else if ((bv = alarmaDicha(l)) != null) p = bv;
             else if ((bv = aviso(l)) != null) p = bv;
             else if (m("(?:toma|haz|saca)(?:le|me)? (?:una? )?(?:captura|pantallazo|screenshot)(?: (?:de|a) (?:la |mi )?pantalla| (?:de|a) (?:esto|eso))?", l) != null) p = paso("captura");
+            // 0.6, punto 40: «foto» es la cámara («captura» y «pantallazo» son la pantalla). «Cámara» a secas la abre.
+            else if (m("(?:la )?camara", l) != null) p = paso("abrir_app", "app", "camara");
+            else if ((bv = fotoDicha(l)) != null) p = bv;
             else if (m("(?:pausa|pausar|para|deten|pausalo|pausala|paralo|parala|detenlo|detenla|ponle pausa|ponlo en pausa|ponla en pausa)(?: (?:el |la |ese |esa |este |esta )?(?:musica|cancion|video|audio|pelicula|peli))?|(?:apaga|quita|calla) (?:la )?(?:musica|cancion)", l) != null) p = paso("media", "tecla", "pausa");
             else if (m("(?:siguiente|(?:pon |pasa a |pasa al |pasa )?(?:la |el )?(?:siguiente|otra|otro|proxima|proximo|que sigue)(?: cancion| video)?|pasa (?:la|de|esa) cancion|cambia (?:la|de|esa) cancion|otra cancion|otro video)", l) != null) p = paso("media", "tecla", "siguiente");
             else if (m("(?:anterior|(?:pon )?(?:la )?(?:cancion )?anterior|(?:devuelve|devuelvete|devuelveme|regresa|regresame|retrocede|vuelve)(?: a)?(?: la| esa| una)? cancion(?: anterior| de antes)?|la (?:cancion )?de antes)", l) != null) p = paso("media", "tecla", "anterior");
