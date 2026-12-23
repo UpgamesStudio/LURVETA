@@ -241,5 +241,15 @@ async function test(name, fn) {
         assert.strictEqual(lim('a'), null); assert.strictEqual(lim('a'), null); assert.ok(lim('a')); assert.strictEqual(lim('b'), null);
     });
 
+    console.log('conversación actual');
+    await test('una pausa de más de 3 h empieza otra conversación', () => {
+        const { conversacionActual } = require('../modulos/nexus/memoria');
+        const h = (m, f) => ({ rol: 'user', texto: m, fecha: new Date(Date.now() - f) });
+        const hist = [h('hace días', 3 * 864e5), h('hace 2 h', 2 * 3600e3), h('hace 1 h', 3600e3), h('ahora', 60e3)];
+        assert.deepStrictEqual(conversacionActual(hist).map(x => x.texto), ['hace 2 h', 'hace 1 h', 'ahora']);
+        assert.deepStrictEqual(conversacionActual([h('ayer', 864e5)]), []);
+        assert.deepStrictEqual(conversacionActual([{ rol: 'user', texto: 'sin fecha' }]), []);
+    });
+
     console.log(`\n${passed} pruebas OK`);
 })();
