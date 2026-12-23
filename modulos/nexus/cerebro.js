@@ -123,6 +123,12 @@ function cifrasNuevas(texto, fuentes) {
     return raras.slice(0, 5);
 }
 
+async function esDueno(usuario, deps) {
+    const correos = require('../dueno').correos();
+    if (!correos.length || !deps.Usuario) return false;
+    const u = await deps.Usuario.findOne({ usuario }).select('email').lean().catch(() => null);
+    return !!u?.email && correos.includes(String(u.email).trim().toLowerCase());
+}
 const recorte = o => { const s = JSON.stringify(o); return s.length > 3500 ? s.slice(0, 3500) + '…' : s; };
 
 /**
@@ -167,7 +173,7 @@ async function responder(p, deps) {
     // (son más de la mitad de los tokens de cada vuelta). Ante la duda, todas.
     const def = n => H.DEFINICIONES.filter(d => n.includes(d.function.name));
     const BASE = ['reglas_upgames', 'proponer_accion', 'mi_cuenta'];
-    const herramientas = intento.intencion === 'compatibilidad' ? def([...BASE, 'buscar_contenido', 'ver_contenido', 'funciona_en_mi_equipo', 'mostrar_contenido'])
+    let herramientas = intento.intencion === 'compatibilidad' ? def([...BASE, 'buscar_contenido', 'ver_contenido', 'funciona_en_mi_equipo', 'mostrar_contenido'])
         : intento.intencion === 'consejos' ? def([...BASE, 'mis_publicaciones', 'consejos_publicacion'])
         : !seguro ? H.GENERALES
         : intento.intencion === 'educativa' ? def([...BASE, 'academy_cursos'])
@@ -178,6 +184,8 @@ async function responder(p, deps) {
         : H.GENERALES;
     // Código y explicaciones de Premium: el modelo razona más antes de responder (más tokens de razonamiento y unos segundos más)
     const esfuerzo = p.premium && ['tecnica', 'educativa'].includes(intento.intencion) ? 'medium' : 'low';
+    // GitHub: solo para la cuenta del dueño (fase de prueba) y solo cuando el mensaje habla de un repositorio
+    if (ctx.usuario && /github|repositorio|\brepo\b|pull request|\bPRs?\b/i.test(p.mensaje) && await esDueno(ctx.usuario, deps)) { ctx.dueno = true; herramientas = [...herramientas, H.GITHUB_DEF]; }
     if (llm.disponible()) {
         for (let ronda = 0; ronda <= MAX_RONDAS; ronda++) {
             // Premium usa el modelo más potente (lo dicen los Términos) y respuestas más largas; gratis, el modelo rápido.
