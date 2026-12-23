@@ -61,35 +61,51 @@ jobs:
           python3 apps/nexa-android/herramientas/firma.py --autoprueba 2>&1 | tee -a "$O" || echo "FIRMA: FALLÓ" >> "$O"
       - name: SDK de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      # Todo lo que se descarga de npm se instala ANTES de que exista la llave: así ningún paquete de terceros corre
+      # con la frase, la llave o su clave a la vista. Vale para esta versión y para la anterior (la de main).
+      - name: Dependencias (esta versión y la anterior), sin la llave
+        run: |
+          set -o pipefail
+          # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          {
+            ( cd apps/nexa-android && npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
+            git fetch --depth=1 origin main
+            git worktree add "$RUNNER_TEMP/anterior" FETCH_HEAD
+            ( cd "$RUNNER_TEMP/anterior/apps/nexa-android" && npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
+          } 2>&1 | tail -n 60 | tee "$RUNNER_TEMP/salida/dependencias.txt" || true
       # La misma frase da siempre la misma llave. Sin el secreto, la firma es la de prueba de esta máquina y cambia cada vez.
+      # Un PR que venga de otro repositorio (fork) no recibe el secreto: GitHub no se lo pasa, y aquí sale «fija=no».
+      # La clave derivada se enmascara en los registros; la frase ya la enmascara GitHub por ser un secreto.
       - name: Firma fija (frase NEXA_FIRMA)
         env:
           NEXA_FIRMA: ${{ secrets.NEXA_FIRMA }}
         run: |
           if [ -n "$NEXA_FIRMA" ]; then
             python3 apps/nexa-android/herramientas/firma.py "$RUNNER_TEMP/firma" && echo "fija=si" > "$RUNNER_TEMP/salida/firma.txt"
+            [ -f "$RUNNER_TEMP/firma/nexa-firma.clave" ] && echo "::add-mask::$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"
           else
             echo "Sin NEXA_FIRMA: la firma de prueba cambia en cada compilación"; echo "fija=no" > "$RUNNER_TEMP/salida/firma.txt"
           fi
       - name: APK
-        working-directory: apps/nexa-android
+        working-directory: apps/nexa-android/android
         run: |
           set -o pipefail
-          # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
-          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
-          if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
-            export NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa
-            NEXA_KEYSTORE_PASSWORD="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"; export NEXA_KEYSTORE_PASSWORD NEXA_KEY_PASSWORD="$NEXA_KEYSTORE_PASSWORD"
-          fi
+          # La llave solo la ve Gradle: se le pasa a esa orden y a ninguna otra
+          compilar() {
+            if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
+              C="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"
+              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon
+            else
+              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon
+            fi
+          }
           {
-            npm install --no-audit --no-fund
-            npm run sync
-            cd android && chmod +x gradlew
-            for i in 1 2 3 4 5; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon && break; echo "Intento $i fallido"; sleep 60; done
+            for i in 1 2 3 4 5; do compilar && break; echo "Intento $i fallido"; sleep 60; done
           } 2>&1 | tee "$RUNNER_TEMP/compilacion-completa.txt" | tail -n 400 > "$RUNNER_TEMP/salida/compilacion.txt" || true
           S="$RUNNER_TEMP/salida"
-          if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
-            cp android/app/build/outputs/apk/debug/app-debug.apk "$S/Nexa-prueba.apk"
+          if [ -f app/build/outputs/apk/debug/app-debug.apk ]; then
+            cp app/build/outputs/apk/debug/app-debug.apk "$S/Nexa-prueba.apk"
             ls -la "$S/Nexa-prueba.apk" | tee -a "$S/compilacion.txt"
             "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/Nexa-prueba.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk|application-label:" > "$S/apk-permisos.txt" || true
             sha256sum "$S/Nexa-prueba.apk" | tee -a "$S/apk-permisos.txt"
@@ -104,12 +120,7 @@ jobs:
         run: |
           S="$RUNNER_TEMP/salida"
           {
-            git fetch --depth=1 origin main
-            git worktree add "$RUNNER_TEMP/anterior" FETCH_HEAD
-            cd "$RUNNER_TEMP/anterior/apps/nexa-android"
-            npm install --no-audit --no-fund
-            npm run sync
-            cd android && chmod +x gradlew
+            cd "$RUNNER_TEMP/anterior/apps/nexa-android/android"
             # La firma fija se le pasa a esa versión por las propiedades de Gradle de esta máquina (no por la línea de
             # órdenes), y sirve aunque esa versión todavía no la conozca. El archivo se borra al terminar.
             PROPS="$HOME/.gradle/gradle.properties"; mkdir -p "$HOME/.gradle"
@@ -123,6 +134,22 @@ jobs:
             "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/Nexa-anterior.apk" | grep -E "^package"
             "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$S/Nexa-anterior.apk" | grep -m1 'certificate SHA-256 digest' | sed 's/.*: /huella de la anterior=/'
           } 2>&1 | tail -n 40 | tee "$S/compilacion-anterior.txt" || true
+      # La llave no sale de esta máquina: se borra antes de guardar nada, y lo que se guarda no puede traerla
+      - name: Borrar la llave y comprobar que no va en lo que se guarda
+        if: always()
+        run: |
+          # la clave derivada no puede estar escrita en nada de lo que se guarda (se mira antes de borrarla)
+          MAL=""
+          if [ -f "$RUNNER_TEMP/firma/nexa-firma.clave" ] && grep -rlaF -- "$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")" "$RUNNER_TEMP/salida" | grep -q .; then MAL=1; fi
+          rm -rf "$RUNNER_TEMP/firma" "$HOME/.gradle/gradle.properties"
+          if [ -n "$MAL" ]; then echo "LA CLAVE DE LA LLAVE QUEDÓ ESCRITA EN LA CARPETA DE SALIDA"; exit 1; fi
+          if find "$RUNNER_TEMP/salida" -type f \( -name '*.p12' -o -name '*.clave' -o -name '*.jks' -o -name '*.keystore' -o -name '*.pem' -o -name 'gradle.properties' \) | grep -q .; then
+            echo "HAY UNA LLAVE EN LA CARPETA DE SALIDA"; exit 1
+          fi
+          if grep -rIlE -- "-----BEGIN [A-Z ]*PRIVATE KEY-----|signing\.(store|key)\.password" "$RUNNER_TEMP/salida" | grep -q .; then
+            echo "HAY MATERIAL DE LA LLAVE EN LA CARPETA DE SALIDA"; exit 1
+          fi
+          echo "La carpeta de salida no trae la llave ni su clave"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nexa-salida

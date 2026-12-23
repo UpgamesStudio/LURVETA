@@ -98,6 +98,8 @@ jobs:
           NEXA_FIRMA: ${{ secrets.NEXA_FIRMA }}
         run: |
           if [ -n "$NEXA_FIRMA" ]; then python3 herramientas/firma.py "$RUNNER_TEMP/firma"; else echo "Sin NEXA_FIRMA: la firma de prueba cambia en cada compilación"; fi
+          # La clave derivada se enmascara en los registros (la frase ya la enmascara GitHub por ser un secreto)
+          if [ -f "$RUNNER_TEMP/firma/nexa-firma.clave" ]; then echo "::add-mask::$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"; fi
 
       - name: Compilar APK
         env:
@@ -124,6 +126,8 @@ jobs:
             cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Nexa.apk"
           fi
           ls -la "$RUNNER_TEMP/Nexa.apk"
+          # La llave no sale de esta máquina: se borra apenas termina de compilar
+          rm -rf "$RUNNER_TEMP/firma" "$RUNNER_TEMP/nexa.keystore"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
