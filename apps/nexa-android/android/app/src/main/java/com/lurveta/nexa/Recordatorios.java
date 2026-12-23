@@ -430,6 +430,11 @@ final class Recordatorios {
         return "Con el teléfono apagado se pasó un recordatorio de " + diaDicho(r.cuando, ahora, tz) + " a " + horaDicha(r.cuando, tz) + ": " + r.texto + ".";
     }
 
+    /** Pantalla 3-1: lo que va bajo «¿Lo borro?»: «Mañana a las 3 de la tarde. Si lo borro, no te aviso.» */
+    static String borrarNota(R r, long ahora, TimeZone tz) {
+        return mayuscula(diaDicho(r.cuando, ahora, tz)) + " a " + horaDicha(r.cuando, tz) + ". Si lo borro, no te aviso.";
+    }
+
     static String borrado(R r, long ahora, TimeZone tz) {
         return "Borré el de " + diaDicho(r.cuando, ahora, tz) + " a " + horaDicha(r.cuando, tz) + ": " + r.texto + ". Di «deshacer» si no era ese.";
     }

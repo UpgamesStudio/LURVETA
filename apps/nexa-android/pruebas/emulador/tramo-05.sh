@@ -436,8 +436,11 @@ decir 'nexa que tengo manana' 1
 espera_n 'panel: escuchando' 1 25
 gancho "--es oido 'borra lo de la tarea'" 1
 espera_n 'panel: escuchando' 2 25
-gancho "--es oido 'deshacer'" 1
+# 0.6, pantalla 3-1 aprobada: antes de borrar pregunta «¿Lo borro?», y borra con el «sí»
+gancho "--es oido 'sí'" 1
 espera_n 'panel: escuchando' 3 25
+gancho "--es oido 'deshacer'" 1
+espera_n 'panel: escuchando' 4 25
 gancho "--es rec_cuantos 1" 1
 marca 'AGENDA' 'paso:|fin ok|panel: dice|recordatorios:|prueba: recordatorios' 20
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true

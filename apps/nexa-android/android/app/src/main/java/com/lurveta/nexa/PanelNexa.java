@@ -497,6 +497,16 @@ final class PanelNexa {
         final String[] botones, dichos;
         final boolean ambar, arriba;
         boolean simple;                 // lo que resultó, como bajo el dial del diseño: el texto, un renglón gris y la equis
+        // 0.6: la hoja de abajo de las pantallas 2-1, 2-2 y 3-1 (asa, título grande, una caja, una nota y dos botones grandes)
+        boolean hoja;
+        String aroCabeza = "", encima = "", etiqueta = "";
+        int margenBotones = 40;
+        static Tarjeta hoja(String aroCabeza, String encima, String titulo, String etiqueta, String cuerpo, String nota, String[] botones, String[] dichos, int margenBotones) {
+            Tarjeta t = new Tarjeta(titulo, "", cuerpo, nota, botones, dichos, false, false);
+            t.hoja = true; t.aroCabeza = aroCabeza == null ? "" : aroCabeza; t.encima = encima == null ? "" : encima; t.etiqueta = etiqueta == null ? "" : etiqueta;
+            t.margenBotones = margenBotones;
+            return t;
+        }
         static Tarjeta resultado(String texto, String sub) { Tarjeta t = new Tarjeta(texto, sub, "", "", null, null, false, false); t.simple = true; return t; }
         Tarjeta(String titulo, String sub, String cuerpo, String nota, String[] botones, String[] dichos, boolean ambar, boolean arriba) {
             this.titulo = titulo == null ? "" : titulo; this.sub = sub == null ? "" : sub; this.cuerpo = cuerpo == null ? "" : cuerpo; this.nota = nota == null ? "" : nota;
@@ -522,6 +532,7 @@ final class PanelNexa {
     }
 
     private boolean armarTarjeta(final Tarjeta t) {
+        if (t.hoja) return armarHoja(t);
         try {
             final int fondoC = t.ambar ? 0xFFF2A65A : 0xFF09090B, tinta = t.ambar ? 0xFF09090B : 0xFFF4F1EC, tenue = t.ambar ? 0xC809090B : 0xFF9A948C;
             LinearLayout caja = new LinearLayout(s);
@@ -618,6 +629,121 @@ final class PanelNexa {
             return true;
         } catch (Exception e) {
             Registro.w(TAG, "sin tarjeta", e);
+            panel = null;
+            return false;
+        }
+    }
+
+    /** La hoja de abajo de las pantallas 0.6 (2-1, 2-2, 3-1), con las medidas de sus dibujos. */
+    private boolean armarHoja(final Tarjeta t) {
+        try {
+            final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, CA = 0xFF151418, CA2 = 0xFF26252A;
+            LinearLayout caja = new LinearLayout(s);
+            caja.setOrientation(LinearLayout.VERTICAL);
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(BG);
+            float r = 34 * dp;
+            g.setCornerRadii(new float[] { r, r, r, r, 0, 0, 0, 0 });
+            caja.setBackground(g);
+            caja.setPadding(px(24), px(12), px(24), px(32));
+            View asa = new View(s);
+            asa.setBackground(fondo(0xFF3A3940, 2.5f, 0));
+            LinearLayout.LayoutParams la = new LinearLayout.LayoutParams(px(70), px(5));
+            la.gravity = Gravity.CENTER_HORIZONTAL;
+            caja.addView(asa, la);
+            View ultimo = asa;
+            if (!t.aroCabeza.isEmpty()) {
+                // 2-2: el aro pequeño y «Nati te escribió por WhatsApp»
+                LinearLayout fila = new LinearLayout(s);
+                fila.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams li = new LinearLayout.LayoutParams(px(40), px(40));
+                li.leftMargin = px(8);
+                fila.addView(new TarjetaAro.Icono(s, false), li);
+                TextView c = texto(t.aroCabeza, 20, true, CR);
+                LinearLayout.LayoutParams lc = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+                lc.leftMargin = px(12);
+                fila.addView(c, lc);
+                LinearLayout.LayoutParams lf = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lf.topMargin = px(25);
+                caja.addView(fila, lf);
+                ultimo = fila;
+            }
+            if (!t.encima.isEmpty()) {
+                TextView e = texto(t.encima, 18, true, GR); e.setIncludeFontPadding(false);
+                LinearLayout.LayoutParams le = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                le.topMargin = px(26);
+                caja.addView(e, le);
+                ultimo = e;
+            }
+            TextView titulo = null;
+            if (!t.titulo.isEmpty()) {
+                titulo = texto(t.titulo, 30, true, CR); titulo.setIncludeFontPadding(false);
+                LinearLayout.LayoutParams lt = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lt.topMargin = px(ultimo == asa ? 19 : 12);
+                caja.addView(titulo, lt);
+            }
+            if (!t.cuerpo.isEmpty()) {
+                LinearLayout cx = new LinearLayout(s);
+                cx.setOrientation(LinearLayout.VERTICAL);
+                cx.setBackground(fondo(CA, 24, 0));
+                if (!t.etiqueta.isEmpty()) {
+                    cx.setPadding(px(24), px(25), px(24), px(27));
+                    TextView et = texto(t.etiqueta, 16, false, GR); et.setIncludeFontPadding(false);
+                    cx.addView(et);
+                    TextView q = texto(t.cuerpo, 20, true, CR); q.setIncludeFontPadding(false); q.setMaxLines(3); q.setEllipsize(TextUtils.TruncateAt.END);
+                    LinearLayout.LayoutParams lq = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    lq.topMargin = px(9);
+                    cx.addView(q, lq);
+                } else {
+                    // 2-1: el mensaje tal cual va a salir, grande
+                    cx.setPadding(px(24), px(21), px(24), px(24));
+                    TextView q = texto(t.cuerpo, 22, true, CR); q.setIncludeFontPadding(false); q.setLineSpacing(px(3), 1f); q.setMaxLines(6); q.setEllipsize(TextUtils.TruncateAt.END);
+                    cx.addView(q);
+                }
+                LinearLayout.LayoutParams lx = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lx.topMargin = px(titulo != null ? 18 : 17);
+                caja.addView(cx, lx);
+            }
+            if (!t.nota.isEmpty()) {
+                TextView n = texto(t.nota, 18, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(3), 1f);
+                LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                ln.topMargin = px(19);
+                caja.addView(n, ln);
+            }
+            // Dos botones grandes, como en los dibujos: el primero crema con letra negra, el segundo gris oscuro
+            LinearLayout fila = new LinearLayout(s);
+            for (int i = 0; i < t.botones.length && i < t.dichos.length && i < 2; i++) {
+                final String dicho = t.dichos[i];
+                boolean principal = i == 0;
+                TextView b = texto(t.botones[i], 19, true, principal ? BG : CR);
+                b.setGravity(Gravity.CENTER);
+                b.setBackground(fondo(principal ? CR : CA2, 34, 0));
+                b.setFocusable(true);
+                b.setOnClickListener(v -> tocado(dicho));
+                LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(0, px(68), 1);
+                if (i > 0) lb.leftMargin = px(12);
+                fila.addView(b, lb);
+            }
+            LinearLayout.LayoutParams lfb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(68));
+            lfb.topMargin = px(t.margenBotones);
+            caja.addView(fila, lfb);
+            estado = texto("", 13, false, GR);
+            estado.setVisibility(View.GONE);            // lo que se dice ya está en la hoja; el estado no se ve en este diseño
+            caja.addView(estado);
+            campo = null;
+            caja.setContentDescription((t.aroCabeza.isEmpty() ? "" : t.aroCabeza + ". ") + (t.encima.isEmpty() ? "" : t.encima + ". ") + t.titulo
+                + (t.etiqueta.isEmpty() ? "" : " " + t.etiqueta + ": ") + (t.cuerpo.isEmpty() ? "" : " " + t.cuerpo) + (t.nota.isEmpty() ? "" : ". " + t.nota));
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            p.gravity = Gravity.BOTTOM;
+            pPanel = p;
+            escribiendo = false; teclado = false;
+            wm.addView(caja, p);
+            panel = caja;
+            Registro.i(TAG, "panel: hoja «" + t.titulo + "»" + (t.aroCabeza.isEmpty() ? "" : " bajo «" + t.aroCabeza + "»"));
+            return true;
+        } catch (Exception e) {
+            Registro.w(TAG, "sin hoja", e);
             panel = null;
             return false;
         }

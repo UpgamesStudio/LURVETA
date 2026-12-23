@@ -815,6 +815,18 @@ public class ManosNexa extends AccessibilityService {
         if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
             String t = texto.trim(), l = norma(t);
             try {
+                // «¿Lo borro?» (pantalla 3-1): con el «sí» se borra ese mismo; con el «no», nada
+                if ("borrar".equals(e.optString("tipo"))) {
+                    if (l.matches("^(?:si|sí|claro|dale|de una|hagale|borralo|bórralo|si borralo|si bórralo|ok|okay|bueno)\\b.*") && !l.matches(".*\\bno\\b.*")) {
+                        Registro.i(TAG, "recordatorios: con el «sí» borro el que pregunté");
+                        return ordenar(new JSONArray().put(new JSONObject().put("tipo", "recordatorio_quitar").put("id", e.optString("texto")).put("confirmado", true)).toString());
+                    }
+                    if (l.matches("^(?:no|nada|mejor no|dejalo|déjalo|no lo borres|espera)\\b.*")) {
+                        Registro.i(TAG, "recordatorios: con el «no» no borro nada");
+                        return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo, no lo borro.")).toString());
+                    }
+                    throw new IllegalStateException("pedido nuevo");
+                }
                 // «¿Miro por la cámara o la pantalla?»: la respuesta dice a dónde; otra cosa es un pedido nuevo
                 if ("mirar".equals(e.optString("tipo"))) {
                     if (l.matches(".*\\b(?:camara|lo que tengo|en la mano|al frente|enfrente|afuera|esto que tengo)\\b.*")) { Registro.i(TAG, "mirar: respondió la cámara"); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "camara").put("modo", "frente")).toString()); }
@@ -1590,7 +1602,18 @@ public class ManosNexa extends AccessibilityService {
                 List<Recordatorios.R> todos = RecordatoriosNexa.leer(this);
                 if (todos.isEmpty()) return new Hecho(tipo, true, "No tienes recordatorios guardados.");
                 Recordatorios.R r = Recordatorios.buscar(todos, texto);
+                if (a.has("id")) { r = null; for (Recordatorios.R x : todos) if (x.id.equals(a.optString("id"))) r = x; if (r == null) return new Hecho(tipo, false, "Ese recordatorio ya no está"); }
                 if (r == null) return new Hecho(tipo, true, "No sé cuál quieres borrar. " + Recordatorios.agendaDicha(todos, "", System.currentTimeMillis() - 86400000L, java.util.TimeZone.getDefault()) + " Dime cuál: «borra lo de…».").reservado();
+                // Pantalla 3-1 aprobada: antes de borrar pregunta «¿Lo borro?», con lo que es y cuándo; borra solo con su «sí»
+                if (!a.optBoolean("confirmado")) {
+                    long ahora = System.currentTimeMillis();
+                    String nota = Recordatorios.borrarNota(r, ahora, java.util.TimeZone.getDefault());
+                    String que = r.texto.isEmpty() ? r.texto : Character.toUpperCase(r.texto.charAt(0)) + r.texto.substring(1);
+                    proxima = PanelNexa.Tarjeta.hoja("", "", "¿Lo borro?", "Recordatorio", "«" + que + "»", nota, new String[] { "Sí, bórralo", "No" }, new String[] { "sí", "no" }, 69);
+                    esperar("borrar", "si", "", "", r.id);
+                    Registro.i(TAG, "recordatorios: pregunto antes de borrar uno");
+                    return new Hecho(tipo, true, "¿Lo borro? Recordatorio: «" + r.texto + "». " + nota).reservado();
+                }
                 RecordatoriosNexa.quitar(this, r.id);
                 RecordatoriosNexa.ultimoBorrado = r; RecordatoriosNexa.ultimoGuardado = ""; RecordatoriosNexa.ultimoCambio = System.currentTimeMillis();
                 return new Hecho(tipo, true, Recordatorios.borrado(r, System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado().dato(recVisto(r));

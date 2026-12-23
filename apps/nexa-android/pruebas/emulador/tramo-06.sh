@@ -315,6 +315,28 @@ gancho "--es dial hoja_cancelar" 3
 marca 'HOJA Y CANCELAR' "$FH" 20
 $ADB shell input keyevent 3; sleep 2
 
+echo "=== 0.6 LO BORRO: antes de borrar un recordatorio pregunta, con su hoja (pantalla 3-1) ==="
+$ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+FB='panel: hoja|recordatorios:|paso:|panel: dice|fin ok'
+decir 'nexa recuerdame manana a las 3 de la tarde entregar la tarea de calculo' 1
+espera_n 'fin ok' 1 25
+gancho "--es oido 'gracias'" 3
+decir 'nexa borra lo de la tarea de calculo' 1
+espera_n 'panel: hoja «¿Lo borro?»' 1 25
+sleep 3
+foto e06-31-borrar                         # para ponerla junto a la pantalla 3-1
+gancho "--es oido 'no'" 1
+espera_n 'recordatorios: con el «no» no borro nada' 1 20
+sleep 3
+marca 'LO BORRO Y NO' "$FB" 20
+decir 'nexa borra lo de la tarea de calculo' 1
+espera_n 'panel: hoja «¿Lo borro?»' 1 25
+gancho "--es boton sí" 1
+espera_n 'recordatorios: con el «sí» borro' 1 20
+sleep 3
+gancho "--es oido 'gracias'" 3
+marca 'LO BORRO Y SI' "$FB" 20
+
 echo "=== 0.6 ALGO MAS: al terminar una tarea, «¿Necesitas algo más?» y sigue oyendo (punto 5) ==="
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 FA='panel: dice|panel: pregunta|conversación:|panel: escuchando|paso:|fin ok'
