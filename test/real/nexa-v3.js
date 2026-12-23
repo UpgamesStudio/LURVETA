@@ -199,7 +199,7 @@ const ESPERADO = {
       return { texto: t, lead: h2 ? h2.textContent : '', li: r ? r.querySelectorAll('li').length : 0, ol: r ? r.querySelectorAll('ol li').length : 0, strong: r ? r.querySelectorAll('strong').length : 0,
         pre: r ? r.querySelectorAll('pre').length : 0, preTxt: r ? [...r.querySelectorAll('pre')].map(x => x.textContent).join('\n') : '', code: r ? r.querySelectorAll('p code, li code').length : 0,
         p: r ? r.querySelectorAll('p').length : 0, img: r ? r.querySelectorAll('img').length : 0, xss: window.__xss ?? null,
-        burbuja: (m && m.querySelector('#nx-actual span[style*="border-radius:21px 21px 6px 21px"]')?.textContent) || '', cabeza: (m && m.querySelector('div[style*="position:sticky"]')?.innerText) || '',
+        burbuja: (m && m.querySelector('#nx-actual span[style*="border-radius:21px;background:linear-gradient"]')?.textContent) || '', cabeza: (m && m.querySelector('div[style*="position:sticky"]')?.innerText) || '',
         repetido: !!(h2 && r && r.innerText.includes(h2.textContent.replace(/\.$/, ''))), botones: m ? [...m.querySelectorAll('[data-a="nexa-acc"]')].map(x => x.textContent.trim()) : [] };
     });
     C.prueba('se ve la pantalla de Nexa', await p.evaluate(() => document.documentElement.dataset.v3) === 'nexa');

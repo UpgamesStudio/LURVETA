@@ -67,6 +67,9 @@
   };
   const NEXA = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z" fill="#B3A8FF"></path></svg>';
   const nexaIc = s => NEXA.replace(/\{s\}/g, s);
+  // El aro de Nexa (lurveta-nexa-aro.js), el mismo de la app de Android: sustituye a la estrella en el Inicio y en la conversación
+  const NX = window.NexaAro;
+  const aroNx = (z, o) => NX ? NX.logo(z, o) : nexaIc(z);
   const ic = (p, s = 20, w = 1.6) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"></path></svg>`;
   const starsSvg = r => [1, 2, 3, 4, 5].map(n => `<svg width="11" height="11" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="${r >= n - 0.25 ? A : 'rgba(255,255,255,.18)'}"></path></svg>`).join('');
   const BTN = 'border:0;font:inherit;cursor:pointer';
@@ -143,9 +146,12 @@ ${valoracion(c, '11.5px')}
   // ── 2 · Inicio ──────────────────────────────────────────────────────────────
   // Ajustes de Jhonatan: la barra de Nexa queda abajo, pegada al borde; las secciones (Explorar · Blog · Video) van debajo de la barra, no de entrada.
   // Barra para escribirle a Nexa (Inicio y respuesta de Nexa). Ajuste de Jhonatan: más delgada y sin el borde naranja al escribir.
-  const compositor = (id, val, ph, alto) => `<div class="v3-comp" style="display:flex;align-items:center;gap:10px;height:${alto}px;padding:0 7px 0 16px;border-radius:${alto / 2}px;background:#111015;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 24px 50px -20px rgba(0,0,0,.9),0 0 40px -10px rgba(167,155,255,.25)">
-${nexaIc(16)}
+  // El micrófono solo sale donde el navegador trae dictado. `conAro` es la barra del Inicio (en la conversación el aro ya está arriba)
+  const micro = () => NX && NX.hayVoz() ? `<button type="button" data-a="nexa-hablar" class="nxa-mic v3-press" aria-label="Hablar con Nexa" aria-pressed="${!!S.nxOye}" style="${BTN};flex:none;width:40px;height:40px;margin:0 -10px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:none;color:#C9C2B8">${ic(P_MIC, 22, 1.7)}</button>` : '';
+  const compositor = (id, val, ph, alto, conAro) => `<div class="v3-comp" style="display:flex;align-items:center;gap:10px;height:${alto}px;padding:0 7px 0 ${conAro ? 16 : 22}px;border-radius:${alto / 2}px;background:#111015;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 24px 50px -20px rgba(0,0,0,.9)">
+${conAro ? aroNx(22.7, { viaja: true }) : ''}
 <input id="${id}" name="q" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off" enterkeyhint="send" style="flex:1;min-width:0;height:${alto - 14}px;border:0;outline:0;background:transparent;color:#F4F1EC;font:inherit;font-size:15px">
+${micro()}
 <button type="submit" aria-label="Preguntar a Nexa" class="v3-press" style="${BTN};width:${alto - 14}px;height:${alto - 14}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;flex:none">${ic(P.up, 18)}</button>
 </div>`;
   // Banner de los planes (ajuste de Jhonatan): sale en el Inicio una o dos veces por semana (cada 3,5 días como mínimo),
@@ -178,14 +184,15 @@ ${nexaIc(16)}
   // · La barra de Nexa y las secciones quedan pegadas abajo (también con el teclado abierto); las secciones llevan ícono.
   const ETIQ = 'font-size:11px;font-weight:600;letter-spacing:.2em;color:#A39C93';
   const P_IR = 'M7 17L17 7M9 7h8v8';
+  const P_MIC = 'M12 3.5a3 3 0 013 3v5a3 3 0 01-6 0v-5a3 3 0 013-3zM5.5 11.5a6.5 6.5 0 0013 0M12 18v3';
   const NACE = Date.now();   // mientras el catálogo no llega se ven tres huecos; pasados 3 s sin nada, se toma por vacío
   function sugerenciasHTML() {
     const L = [yo() ? 'Recomiéndame algo para jugar' : '¿Qué puedo hacer en Lurveta?', '¿Cómo publico mi proyecto?', 'Enséñame Python desde cero'];
     return `<section aria-label="Pregúntale a Nexa" style="margin-top:22px">
-<div class="v3-rise" style="display:flex;align-items:center;gap:8px;${ETIQ};animation-delay:.34s">${nexaIc(12)}PREGÚNTALE A NEXA</div>
+<div class="v3-rise" style="display:flex;align-items:center;gap:8px;${ETIQ};animation-delay:.34s">${aroNx(14)}PREGÚNTALE A NEXA</div>
 <div style="margin-top:6px;display:flex;flex-direction:column">${L.map((t, i) => {
       const dl = (0.42 + i * 0.14).toFixed(2), luz = (1.6 + i * 2.5).toFixed(1);
-      return `${i ? `<span aria-hidden="true" class="v3-rise" style="height:1px;background:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,0) 88%);animation-delay:${dl}s"></span>` : ''}<button class="v3-rise" data-a="nexa-sug" data-q="${esc(t)}" style="${BTN};display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0;background:none;color:#F4F1EC;text-align:left;${SERIF};font-style:italic;font-size:23px;letter-spacing:-.005em;animation-delay:${dl}s"><span class="v3i-luz" style="flex:1;min-width:0;animation-delay:${luz}s">${esc(t)}</span><span class="v3i-flecha" style="flex:none;display:flex;color:#B3A8FF;animation-delay:${luz}s">${ic(P_IR, 17)}</span></button>`;
+      return `${i ? `<span aria-hidden="true" class="v3-rise" style="height:1px;background:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,0) 88%);animation-delay:${dl}s"></span>` : ''}<button class="v3-rise" data-a="nexa-sug" data-q="${esc(t)}" style="${BTN};display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0;background:none;color:#F4F1EC;text-align:left;${SERIF};font-style:italic;font-size:23px;letter-spacing:-.005em;animation-delay:${dl}s"><span class="v3i-luz" style="flex:1;min-width:0;animation-delay:${luz}s">${esc(t)}</span><span class="v3i-flecha" style="flex:none;display:flex;color:${A};animation-delay:${luz}s">${ic(P_IR, 17)}</span></button>`;
     }).join('')}</div>
 </section>`;
   }
@@ -262,7 +269,7 @@ ${sugerenciasHTML()}
 <div style="position:sticky;bottom:0;z-index:2;margin:0 -24px;padding:8px 24px 0;background:linear-gradient(180deg,rgba(7,7,10,0),#07070A 20px)">
 <form class="v3-rise" data-f="nexa" style="margin:0;animation-delay:.28s">
 <label for="nx-home" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
-${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
+${compositor('nx-home', S.query, '¿Qué estás buscando?', 54, true)}
 </form>
 <nav class="v3-rise" aria-label="Secciones" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 0 calc(10px + env(safe-area-inset-bottom));animation-delay:.36s">${[['explore', 'Explorar', P.compass], ['blog', 'Blog', P.doc], ['video', 'Video', P.play], ['economy', 'Planes', P.star]].map(([k, l, p]) => `<button data-a="ir" data-s="${k}" style="${BTN};height:52px;padding:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:500;color:#C9C2B8">${ic(p, 20)}${l}</button>`).join('')}</nav>
 </div>
@@ -328,12 +335,12 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
     return bloques.map((b, k) => {
       const d = `animation-delay:${(0.12 + Math.min(k, 6) * 0.04).toFixed(2)}s`;
       if (b.tipo === 'p') return `<p class="v3-rise" style="margin:14px 0 0;${NX_TXT};${d}">${b.lineas.map(nxInline).join('<br>')}</p>`;
-      if (b.tipo === 'h') return `<p class="v3-rise" style="margin:22px 0 0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#B3A8FF;${d}">${nxInline(nxPlano(b.texto))}</p>`;
+      if (b.tipo === 'h') return `<p class="v3-rise" style="margin:22px 0 0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${A};${d}">${nxInline(nxPlano(b.texto))}</p>`;
       if (b.tipo === 'code') return `<div class="v3-rise" style="position:relative;margin:14px 0 0;${d}"><pre tabindex="0" aria-label="Código" style="margin:0;padding:14px 16px;padding-top:40px;border-radius:16px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow-x:auto;-webkit-overflow-scrolling:touch;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#E8E2D9;white-space:pre"><code>${esc(b.texto)}</code></pre><button type="button" data-a="nexa-copiar" aria-label="Copiar el código" style="${BTN};position:absolute;top:8px;right:8px;height:28px;padding:0 11px;border-radius:14px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);color:#C9C2B8;font-size:12px;font-weight:500">${ic('M8 8h11v12H8zM5 16V4h11', 14)}Copiar</button></div>`;
       const ol = b.tipo === 'ol';
-      return `<${b.tipo} class="v3-rise" role="list"${ol && b.inicio !== 1 ? ` start="${b.inicio}"` : ''} style="margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;${d}">${b.items.map((x, j) => `<li style="position:relative;padding-left:${ol ? 26 : 20}px;${NX_TXT}">${ol
-        ? `<span aria-hidden="true" style="position:absolute;left:0;top:0;min-width:20px;font-weight:600;color:#B3A8FF">${b.inicio + j}.</span>`
-        : '<span aria-hidden="true" style="position:absolute;left:2px;top:.66em;width:6px;height:6px;border-radius:50%;background:#B3A8FF"></span>'}${nxInline(x)}</li>`).join('')}</${b.tipo}>`;
+      return `<${b.tipo} class="v3-rise" role="list"${ol && b.inicio !== 1 ? ` start="${b.inicio}"` : ''} style="margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;${d}">${b.items.map((x, j) => `<li style="position:relative;padding-left:${ol ? 22 : 20}px;${NX_TXT}">${ol
+        ? `<span aria-hidden="true" style="position:absolute;left:0;top:0;min-width:20px;font-weight:600;color:${A}">${b.inicio + j}</span>`
+        : '<span aria-hidden="true" style="position:absolute;left:2px;top:.66em;width:6px;height:6px;border-radius:50%;background:#F2A65A"></span>'}${nxInline(x)}</li>`).join('')}</${b.tipo}>`;
     }).join('');
   }
   function resultadosNexa() {
@@ -347,9 +354,11 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
   const nxModoChat = N => N.modo !== 'catalogo' && !(N.items || []).length && !(N.thinking && pareceBusqueda(N.q));
   // ── Modo chat (preguntas y conversación): burbujas como en un chat, texto a escala de lectura y entradas suaves.
   //    El modo catálogo (cuando Nexa trae resultados) no cambia: se dibuja como siempre, más abajo.
-  const nxYo = (q, cls = '') => `<div class="${cls}" style="display:flex;justify-content:flex-end"><span style="max-width:84%;padding:11px 16px;border-radius:21px 21px 6px 21px;background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.055));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font-size:15px;line-height:1.45;color:#F4F1EC;overflow-wrap:anywhere">${esc(q)}</span></div>`;
-  const nxFirma = (cls = '') => `<div class="${cls}" style="margin-top:18px;display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(167,155,255,.3),rgba(167,155,255,.06) 70%);box-shadow:inset 0 0 0 1px rgba(167,155,255,.25)">${nexaIc(12)}</span><span style="font-size:11px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">NEXA</span></div>`;
-  const nxPuntos = t => `<div role="status" style="margin-top:12px;display:flex;align-items:center;gap:9px;font-size:14px;color:#A39C93">${t}<span style="display:flex;gap:4px"><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF"></span><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.15s"></span><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.3s"></span></span></div>`;
+  const nxYo = (q, cls = '') => `<div class="${cls}" style="display:flex;justify-content:flex-end"><span style="max-width:84%;padding:11px 16px;border-radius:21px;background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.055));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font-size:15px;line-height:1.45;color:#F4F1EC;overflow-wrap:anywhere">${esc(q)}</span></div>`;
+  /** La firma de Nexa. Mientras escribe va sin punto: el punto está al final del texto. */
+  const nxFirma = (cls = '', o = {}) => `<div class="${cls}" style="margin:20px 0 0 2px;display:flex;align-items:center;gap:7px">${aroNx(23, o)}<span style="font-size:11px;font-weight:600;letter-spacing:.16em;color:#A39C93">NEXA</span></div>`;
+  /** Pensar y fallar. Celular: el aro con el texto al lado. Computador ancho: el aro grande va a la izquierda, fuera de la columna. */
+  const nxConAro = (estado, titulo, sub, extra = '') => `<div class="nxa-junto nxa-${estado}"><span class="nxa-junto-aro">${NX ? NX.hueco(estado, 30, 8) : ''}</span><div class="nxa-solo-pc">${nxFirma()}</div><div class="nxa-junto-t${nxaFase === estado ? '' : ' nx-entra'}"><p class="nxa-t">${titulo}</p>${sub ? `<p class="nxa-s">${sub}</p>` : ''}${extra}</div></div>`;
   const nxLead = (t, actual) => t ? `<${actual ? 'h2' : 'p'} style="margin:12px 0 0;${SERIF};font-weight:400;font-size:${t.length <= 60 ? 25 : 22}px;line-height:1.16;letter-spacing:-.005em;color:#F4F1EC">${esc(t)}</${actual ? 'h2' : 'p'}>` : '';
   /** Un turno del chat: lo que preguntaste (derecha) y lo que dijo Nexa (izquierda). El actual y los anteriores se ven igual. */
   function nxTurnoChat(t, actual) {
@@ -359,28 +368,39 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54)}
     const N = S.nexa, H = S.nxHilo || [], entra = S.nxEntra ? ' class="nx-entra"' : '';
     S.nxEntra = false;
     let actual = '';
-    if (N.thinking) actual = `${nxYo(N.q, 'nx-entra')}${nxFirma('nx-entra')}${nxPuntos('Nexa está pensando')}`;
+    if (N.thinking) actual = `${nxYo(N.q, nxaFase === 'piensa' ? '' : 'nx-entra')}${nxConAro('piensa', 'Pensando', 'Busco la mejor respuesta')}`;
     else if (N.error) {
       const E = { IA_LOGIN: ['Crea tu cuenta para hablar con Nexa.', 'Crear cuenta gratis', 'nexa-cuenta'], IA_LIMITE: ['Llegaste a tu límite de Nexa.', 'Ver opciones', 'nexa-opciones'],
         IA_SIN_LURS: ['Te faltan Lurs para seguir.', 'Recargar Lurs', 'recargar'], IA_EN_CURSO: ['Nexa sigue con tu mensaje anterior.', 'Intentar otra vez', 'nexa-reintentar'] }[N.code]
-        || ['Nexa no pudo responder.', 'Intentar otra vez', 'nexa-reintentar'];
-      actual = `${nxYo(N.q)}${nxFirma()}<div${entra}><p style="margin:12px 0 0;${SERIF};font-size:24px;line-height:1.15;color:#F4F1EC">${E[0]}</p>
+        || null;
+      // Falló de verdad: el punto se cae del aro. Lo que pide la cuenta o el cupo no es un fallo y va con la firma de siempre
+      if (!E) actual = `${nxYo(N.q)}${nxConAro('falla', 'No pude responder.', esc(N.error), `<button data-a="nexa-reintentar" class="v3-press" style="${BTN};margin-top:16px;height:44px;padding:0 29px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px;white-space:nowrap">Intentar otra vez</button>`)}`;
+      else actual = `${nxYo(N.q)}${nxFirma()}<div${entra}><p style="margin:12px 0 0;${SERIF};font-size:24px;line-height:1.15;color:#F4F1EC">${E[0]}</p>
 <p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</p>
 <button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:16px;height:44px;padding:0 20px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button></div>`;
     } else {
-      const escribe = N.escribiendo ? nxPuntos('Nexa está escribiendo') : '';
-      const acc = (N.acciones || []).length ? `<div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(140,120,255,.12);color:#E1DCFF;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(167,155,255,.32)">${esc(x.etiqueta || x.valor)}${ic(P.arrow, 15)}</button>`).join('')}</div>` : '';
+      const acc = (N.acciones || []).length ? `<div class="${nxaFase === 'escribe' ? 'nx-entra' : ''}" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(244,241,236,.07);color:#F4F1EC;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(244,241,236,.2)">${esc(x.etiqueta || x.valor)}<span style="display:flex;color:${A}">${ic(P.arrow, 15)}</span></button>`).join('')}</div>` : '';
       const costo = N.lurs && N.lurs.costo != null ? `<p style="margin:14px 0 0;font-size:12px;color:#8E8880">Esta respuesta costó ${esc(String(Math.round(N.lurs.costo * 100) / 100).replace('.', ','))} Lurs.</p>` : '';
-      actual = `${nxYo(N.q)}${nxFirma()}<div${entra}>${nxLead(N.texto, true)}${(N.bloques || []).length ? `<div class="nx-resp">${nxCuerpoHTML(N.bloques).replace(/ class="v3-rise"/g, '').replace(/margin:14px 0 0/g, 'margin:12px 0 0')}</div>` : ''}${escribe}${acc}${costo}</div>`;
+      actual = `${nxYo(N.q)}${nxFirma('', { sinPunto: N.escribiendo, viaja: true })}<div${entra}>${nxLead(N.texto, true)}${(N.bloques || []).length ? `<div class="nx-resp">${nxCuerpoHTML(N.bloques).replace(/ class="v3-rise"/g, '').replace(/margin:14px 0 0/g, 'margin:12px 0 0')}</div>` : ''}${acc}${costo}</div>`;
     }
-    const cabeza = `<div style="position:sticky;top:0;z-index:3;margin:0 -20px;padding:14px 20px 18px;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(11,10,12,.96) 0%,rgba(11,10,12,.86) 70%,rgba(11,10,12,0) 100%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)">
+    const cabeza = `<div class="nxa-cab" style="position:sticky;top:0;z-index:3;margin:0 -20px;padding:14px 20px 18px;display:flex;align-items:center;gap:12px">
 <button type="button" data-a="ir" data-s="home" aria-label="Volver al inicio" style="${ROUND};flex:none">${ic(P.back, 20)}</button>
-<span style="display:flex;align-items:center;gap:8px;${SERIF};font-size:22px;color:#F4F1EC">${nexaIc(14)}Nexa</span></div>`;
+<span style="display:flex;align-items:center;gap:5px;${SERIF};font-size:22px;color:#F4F1EC">${aroNx(19.2)}Nexa</span></div>`;
+    if (S.nxOye) return nexaOye(cabeza);
     const hilo = H.length ? `<section aria-label="Antes en esta conversación">${H.map(t => nxTurnoChat(t, false)).join('')}<div aria-hidden="true" style="height:30px"></div></section>` : '';
     const nueva = nxPie(H);
-    return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-220px;height:520px;background:radial-gradient(closest-side,rgba(140,120,255,.16),rgba(140,120,255,0));pointer-events:none"></div>
+    return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-220px;height:520px;background:radial-gradient(closest-side,rgba(242,140,70,.13),rgba(242,140,70,0));pointer-events:none"></div>
 <div style="position:relative;padding:0 20px">${cabeza}${hilo}<div id="nx-actual" style="scroll-margin-top:84px;padding-bottom:140px">${actual}${nueva}</div></div>`;
   }
+  /** «Te escucho». Celular: el aro grande con lo que va oyendo dentro. Computador ancho: el aro va a la izquierda y las palabras, en la burbuja. */
+  function nexaOye(cabeza) {
+    const t = S.nxOye.texto, H = innerHeight, bajo = H < 480;   // bajo: celular acostado; ahí solo va el aro con las palabras
+    const radio = Math.round(Math.max(60, Math.min(132, innerWidth / 2 - 60, bajo ? H * .5 - 74 : H * .56 - 196)));
+    return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-220px;height:520px;background:radial-gradient(closest-side,rgba(242,140,70,.13),rgba(242,140,70,0));pointer-events:none"></div>
+<div style="position:relative;padding:0 20px">${cabeza}<div class="nxa-solo-pc" style="justify-content:flex-end"><span class="nxa-globo" data-nxa-texto>${esc(t) || '…'}</span></div></div>
+<div class="nxa-escucha${bajo ? ' nxa-bajo' : ''}"><div class="nxa-escucha-aro" style="margin-top:-${radio}px;width:${2 * radio}px;height:${2 * radio}px">${NX.hueco('oye', radio, 14)}<p class="nxa-dicho" data-nxa-texto data-largo="${largoDe(t)}">${esc(t)}</p></div><p class="nxa-t">Te escucho</p><p class="nxa-s">Cuando te calles, te respondo</p></div>`;
+  }
+  const largoDe = t => t.length > 90 ? 'mucho' : t.length > 40 ? 'si' : '';
   // Pie de la conversación: un solo «Nueva conversación» y, si hay conversaciones de antes, «Historial»
   function nxPie(H) {
     if (S.nexa.thinking) return '';
@@ -421,7 +441,7 @@ ${t.texto ? `<p style="margin:6px 0 0;font-size:13.5px;line-height:1.45;color:#A
   function nexaPantalla() {
     if (S.nxVerHist) return nexaHistorial();
     const N = S.nexa;
-    if (nxModoChat(N)) return nexaChat();
+    if (S.nxOye || nxModoChat(N)) return nexaChat();
     // Ajuste de Jhonatan: la barra para escribir queda abajo (como un chat) y vacía tras cada mensaje; arriba solo se lee lo que preguntaste.
     const top = `<div style="display:flex;gap:10px;align-items:center">
 <button type="button" data-a="ir" data-s="home" aria-label="Volver al inicio" style="${ROUND};flex:none">${ic(P.back, 20)}</button>
@@ -430,8 +450,8 @@ ${t.texto ? `<p style="margin:6px 0 0;font-size:13.5px;line-height:1.45;color:#A
     let cuerpo = '';
     if (N.thinking) {
       cuerpo = `<div style="margin-top:120px;display:flex;flex-direction:column;align-items:center;gap:22px">
-<div class="v3-float" style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(167,155,255,.28),rgba(167,155,255,0) 70%)">${nexaIc(22)}</div>
-<div role="status" style="display:flex;align-items:center;gap:10px;font-size:15px;color:#C9C2E8">Nexa está buscando<span style="display:flex;gap:4px"><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF"></span><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.15s"></span><span class="v3-dot" style="width:5px;height:5px;border-radius:50%;background:#B3A8FF;animation-delay:.3s"></span></span></div>
+${NX ? NX.hueco('piensa', 36, 9.6) : ''}
+<p style="margin:0;font-size:15px;color:#C9C2B8">Nexa está buscando</p>
 <span style="font-size:13px;color:#8E8880;text-align:center">“${esc(N.q)}”</span>
 </div>`;
     } else if (N.error) {
@@ -439,7 +459,7 @@ ${t.texto ? `<p style="margin:6px 0 0;font-size:13.5px;line-height:1.45;color:#A
       const E = { IA_LOGIN: ['Crea tu cuenta para hablar con Nexa.', 'Crear cuenta gratis', 'nexa-cuenta'], IA_LIMITE: ['Llegaste a tu límite de Nexa.', 'Ver opciones', 'nexa-opciones'],
         IA_SIN_LURS: ['Te faltan Lurs para seguir.', 'Recargar Lurs', 'recargar'], IA_EN_CURSO: ['Nexa sigue con tu mensaje anterior.', 'Intentar otra vez', 'nexa-reintentar'] }[N.code]
         || ['Nexa no pudo responder.', 'Intentar otra vez', 'nexa-reintentar'];
-      cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
+      cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#A39C93">${aroNx(17)}NEXA</div>
 <div class="v3-rise" style="margin-top:18px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <span style="${SERIF};font-size:28px;line-height:1">${E[0]}</span>
 <span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</span>
@@ -473,13 +493,12 @@ ${t.texto ? `<p style="margin:6px 0 0;font-size:13.5px;line-height:1.45;color:#A
 <span style="font-size:14px;line-height:1.5;color:#A39C93">Quita uno y Nexa vuelve a ordenar los resultados.</span>
 <button data-a="filtros-reset" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">Restablecer filtros</button></div>`;
       }
-      const escribe = N.escribiendo ? `<div role="status" style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:13px;color:#A39C93">Nexa está escribiendo<span style="display:flex;gap:4px"><span class="v3-dot" style="width:4px;height:4px;border-radius:50%;background:#B3A8FF"></span><span class="v3-dot" style="width:4px;height:4px;border-radius:50%;background:#B3A8FF;animation-delay:.15s"></span><span class="v3-dot" style="width:4px;height:4px;border-radius:50%;background:#B3A8FF;animation-delay:.3s"></span></span></div>` : '';
-      const acc = (N.acciones || []).length ? `<div class="v3-rise" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;animation-delay:.18s">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(140,120,255,.12);color:#E1DCFF;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(167,155,255,.32)">${esc(x.etiqueta || x.valor)}${ic(P.arrow, 15)}</button>`).join('')}</div>` : '';
+      const acc = (N.acciones || []).length ? `<div class="v3-rise" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;animation-delay:.18s">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(244,241,236,.07);color:#F4F1EC;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(244,241,236,.2)">${esc(x.etiqueta || x.valor)}<span style="display:flex;color:${A}">${ic(P.arrow, 15)}</span></button>`).join('')}</div>` : '';
       const costo = N.lurs && N.lurs.costo != null ? `<p class="v3-rise" style="margin:16px 0 0;font-size:12px;color:#8E8880;animation-delay:.2s">Esta respuesta costó ${esc(String(Math.round(N.lurs.costo * 100) / 100).replace('.', ','))} Lurs.</p>` : '';
-      cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(14)}NEXA</div>
+      cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#A39C93">${aroNx(17)}NEXA</div>
 ${frase ? `<h2 class="v3-rise" style="margin:12px 0 0;${SERIF};font-weight:400;font-size:${frase.length <= 60 ? 32 : 26}px;line-height:1.08;letter-spacing:-.01em;animation-delay:.08s">${esc(frase)}</h2>` : ''}
 ${N.bloques && N.bloques.length ? `<div class="nx-resp" style="${frase ? '' : 'margin-top:2px'}">${nxCuerpoHTML(N.bloques)}</div>` : ''}
-${escribe}${acc}${costo}${filtros}${lista}`;
+${acc}${costo}${filtros}${lista}`;
     }
     // Entrega 2: la conversación se ve. Los turnos anteriores van ARRIBA (como en un chat) y la pantalla abre en la pregunta
     // actual, con el diseño de siempre; se suben con el dedo. «Nueva conversación» borra el historial de Nexa.
@@ -487,18 +506,70 @@ ${escribe}${acc}${costo}${filtros}${lista}`;
     const hilo = H.length ? `<section aria-label="Antes en esta conversación" style="position:relative;padding:18px 20px 6px">
 <div style="font-size:11px;font-weight:600;letter-spacing:.2em;color:#8E8880">EN ESTA CONVERSACIÓN</div>
 ${H.map(t => `<div style="margin-top:22px;display:flex;justify-content:flex-end"><span style="max-width:82%;padding:10px 14px;border-radius:18px 18px 6px 18px;background:rgba(255,255,255,.06);font-size:14px;line-height:1.45;color:#E8E2D9;overflow-wrap:anywhere">${esc(t.q)}</span></div>
-<div style="margin-top:12px;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.16em;color:#B3A8FF">${nexaIc(12)}NEXA</div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.16em;color:#A39C93">${aroNx(14)}NEXA</div>
 ${t.texto ? `<p style="margin:8px 0 0;${SERIF};font-size:22px;line-height:1.12">${esc(t.texto)}</p>` : ''}<div style="opacity:.92">${nxCuerpoHTML(t.bloques || []).replace(/ class="v3-rise"/g, '')}</div>${t.n ? `<p style="margin:10px 0 0;font-size:12px;color:#8E8880">${t.n} resultado${t.n === 1 ? '' : 's'} del catálogo</p>` : ''}`).join('')}
-<div aria-hidden="true" style="margin-top:26px;height:1px;background:linear-gradient(90deg,rgba(167,155,255,0),rgba(167,155,255,.35),rgba(167,155,255,0))"></div>
+<div aria-hidden="true" style="margin-top:26px;height:1px;background:linear-gradient(90deg,rgba(244,241,236,0),rgba(244,241,236,.22),rgba(244,241,236,0))"></div>
 </section>` : '';
     const nueva = nxPie(H);
-    return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-200px;height:520px;background:radial-gradient(closest-side,rgba(140,120,255,.2),rgba(140,120,255,0));pointer-events:none"></div>
+    return `<div aria-hidden="true" style="position:absolute;left:-60px;right:-60px;top:-200px;height:520px;background:radial-gradient(closest-side,rgba(242,140,70,.15),rgba(242,140,70,0));pointer-events:none"></div>
 ${hilo}<div id="nx-actual" style="position:relative;padding:18px 20px 120px;scroll-margin-top:0">${top}${cuerpo}${nueva}</div>`;
   }
-  const barraNexa = quieta => `<form class="v3-flota${quieta ? '' : ' v3-sube'}" data-f="nexa" style="position:absolute;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;margin:0">
+  const barraNexa = quieta => `<form class="v3-flota${quieta ? '' : ' v3-sube'}${S.nxOye ? ' nxa-oye' : ''}" data-f="nexa" style="position:absolute;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;margin:0">
 <label for="nx-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Escríbele a Nexa</label>
-${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
+${compositor('nx-q', '', innerWidth < 460 && NX && NX.hayVoz() ? 'Responde a Nexa' : 'Responde a Nexa o pregunta otra cosa', 52)}
+${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-press" style="${BTN}">Cancelar</button>` : ''}
 </form>`;
+  // ── Hablarle a Nexa ─────────────────────────────────────────────────────────
+  // El navegador pide el permiso del micrófono al tocarlo; «Te escucho» solo sale cuando de verdad está oyendo.
+  let oido = null;
+  const AVISO_VOZ = { 'not-allowed': 'El navegador no tiene permiso para usar el micrófono.', 'service-not-allowed': 'El navegador no tiene permiso para usar el micrófono.', 'audio-capture': 'No encontré un micrófono.', network: 'El dictado necesita internet. Puedes escribirlo.', 'no-speech': 'No te oí. Toca el micrófono y habla.', '': 'No te oí. Toca el micrófono y habla.' };
+  function hablar() {
+    if (!NX || !NX.hayVoz()) return;
+    if (oido) { oido.parar(); return; }                       // tocarlo otra vez: ya terminé, responde
+    if (!tok()) { g('ugPedirSesion')?.('hablar con Nexa'); return; }
+    const de = S.screen;
+    const mio = oido = NX.escuchar({
+      alEmpezar() {
+        if (oido !== mio) return;
+        S.nxOye = { texto: '', de }; S.nxVerHist = false;
+        try { navigator.vibrate && navigator.vibrate(18); } catch (_) {}
+        ir('nexa', { sinAnim: true, sinFoco: true });
+        // El foco va a un control corto: si el lector de pantalla leyera la pantalla entera, su voz entraría en el dictado
+        [...marco.querySelectorAll('[data-a="nexa-callar"], form.nxa-oye [data-a="nexa-hablar"]')].find(b => b.getClientRects().length)?.focus({ preventScroll: true });
+      },
+      alOir(t) {
+        if (oido !== mio || !S.nxOye) return;
+        S.nxOye.texto = t;
+        marco.querySelectorAll('[data-nxa-texto]').forEach(x => { x.textContent = t; x.dataset.largo = largoDe(t); });
+      },
+      alAcabar({ texto, error }) {
+        if (oido !== mio) return;
+        oido = null;
+        if (texto && error !== 'cancelado') { S.nxOye = null; preguntar(texto); return; }
+        dejarDeOir();
+        if (error === 'cancelado') return;
+        const aviso = AVISO_VOZ[error] || 'No pude escucharte. Puedes escribirlo.';
+        toastV3(aviso); decir(aviso);
+      },
+    });
+  }
+  /** Cierra «Te escucho» y deja a la persona donde estaba. */
+  function dejarDeOir() {
+    const o = S.nxOye; S.nxOye = null;
+    if (!o || S.screen !== 'nexa') return;
+    if (o.de === 'nexa') { pintar({ sinAnim: true }); return; }
+    if (history.state && history.state.v3 === 'nexa') history.back(); else ir(o.de || 'home', { reemplazar: true });
+  }
+  function callar() { if (oido) oido.cancelar(); else dejarDeOir(); }
+  /** Lo que un lector de pantalla dice en voz alta. Vive fuera de la pantalla, que se repinta con cada trozo de la respuesta. */
+  function decir(t) { const v = d.getElementById('nxa-voz'); if (v) v.textContent = t; }
+  /** En qué está Nexa, para el aro. */
+  function estadoNexa() {
+    const N = S.nexa;
+    if (S.screen !== 'nexa' || S.nxVerHist) return '';
+    return S.nxOye ? 'oye' : N.thinking ? 'piensa' : N.escribiendo ? 'escribe' : N.error && !['IA_LOGIN', 'IA_LIMITE', 'IA_SIN_LURS', 'IA_EN_CURSO'].includes(N.code) ? 'falla' : 'listo';
+  }
+  let nxaFase = '';   // la fase que se pintó por última vez
   function nexaAccion(x) {
     if (!x) return;
     if (x.tipo === 'filtrar_categoria') { S.cat = CATS.some(c => c[0] === x.valor) ? x.valor : 'todo'; ir('explore'); return; }
@@ -525,13 +596,15 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
   async function buscarEnCatalogo(q) {
     const texto = String(q || '').trim().slice(0, 80); if (!texto) return;
     const n = ++nexaSeq;
-    archivarTurno(); S.nxIrActual = true; S.nxVerHist = false;
+    archivarTurno(); S.nxIrActual = true; S.nxVerHist = false; S.nxOye = null;
+    decir('Nexa está buscando');
     S.filt = {}; S.nexa = { q: texto, modo: 'catalogo', thinking: true, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
     ir('nexa');
     const s2 = await jget(`/search/query?q=${encodeURIComponent(texto)}&limit=24`, 8000);
     if (n !== nexaSeq) return;
     const lista = s2.ok && Array.isArray(s2.d.items) ? s2.d.items : [];
     S.nexa = { ...S.nexa, modo: 'catalogo', thinking: false, texto: lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.', items: lista };
+    if (S.screen === 'nexa') decir(S.nexa.texto);
     if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
   }
   // La respuesta anterior pasa al hilo (solo las que salieron bien; como mucho 8 turnos en pantalla)
@@ -585,6 +658,8 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
   }
   let nexaSeq = 0;
   // Lee los eventos «parcial» (texto mientras escribe), «fin» (la respuesta completa) y «error» de /nexus/chat en vivo
+  /** La respuesta como texto corrido, para leerla en voz alta. */
+  const textoNexa = N => [N.texto, ...(N.bloques || []).map(b => b.tipo === 'code' ? 'Bloque de código.' : b.items ? b.items.map((x, i) => (b.tipo === 'ol' ? `${b.inicio + i}. ` : '') + nxPlano(x)).join('. ') : nxPlano(b.texto || (b.lineas || []).join(' '))), (N.items || []).length ? `${N.items.length} resultado${N.items.length === 1 ? '' : 's'} del catálogo.` : ''].filter(Boolean).join(' ');
   async function leerEnVivo(r, n) {
     const rd = r.body.getReader(), dec = new TextDecoder();
     let buf = '', fin = null, pend = null, cuadro = 0;
@@ -610,9 +685,11 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     if (!texto) { d.getElementById('nx-home')?.focus(); return; }
     const n = ++nexaSeq;
     S.query = ''; S.filt = {};
-    archivarTurno(); S.nxIrActual = true; S.nxVerHist = false;
+    if (oido) { const x = oido; oido = null; x.cancelar(); }   // escribió mientras escuchaba: manda lo escrito
+    archivarTurno(); S.nxIrActual = true; S.nxVerHist = false; S.nxOye = null;
+    decir('Nexa está pensando');
     S.nexa = { q: texto, thinking: true, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
-    ir('nexa');
+    ir('nexa', { sinAnim: S.screen === 'nexa' });
     cargarHiloGuardado(texto);
     const h = { 'Content-Type': 'application/json' }; if (tok()) h.Authorization = `Bearer ${tok()}`;
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
@@ -645,6 +722,7 @@ ${compositor('nx-q', '', 'Responde a Nexa o pregunta otra cosa', 52)}
     // La respuesta entra con un fundido suave (en el chat); si ya se fue escribiendo en vivo, no se repite la entrada
     S.nxEntra = !S.nexa.escribio;
     S.nxIrActual = true;
+    if (S.screen === 'nexa') decir(S.nexa.error ? `No pude responder. ${S.nexa.error}` : `Nexa: ${textoNexa(S.nexa)}`);
     if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
   }
 
@@ -683,7 +761,7 @@ ${tend.length ? `<div class="v3-rise" style="margin-top:36px;display:flex;justif
 <div id="v3-mas" style="height:1px"></div>
 </div>`;
   }
-  const flotaNexa = () => `<button class="v3-press v3-toast v3-flota" data-a="pregunta-nexa" style="${BTN};position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);height:50px;padding:0 20px 0 16px;border-radius:25px;display:flex;align-items:center;gap:10px;background:#16141B;color:#F4F1EC;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 20px 40px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(167,155,255,.3);animation-delay:.6s;z-index:5">${nexaIc(18)}Pregúntale a Nexa</button>`;
+  const flotaNexa = () => `<button class="v3-press v3-toast v3-flota" data-a="pregunta-nexa" style="${BTN};position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);height:50px;padding:0 20px 0 16px;border-radius:25px;display:flex;align-items:center;gap:10px;background:#16141B;color:#F4F1EC;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 20px 40px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.14);animation-delay:.6s;z-index:5">${aroNx(20)}Pregúntale a Nexa</button>`;
   function masCatalogo() {
     const caja = d.getElementById('v3-catalogo'); if (!caja) return;
     const lista = listaExplorar(); if (explorarMostrados >= lista.length) return;
@@ -2659,13 +2737,14 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
   let raiz, marco, saliendo = false, ultimaMain = null;
   function montar() {
     raiz = d.createElement('div'); raiz.id = 'v3app';
-    raiz.innerHTML = '<div id="v3-marco" class="ph"></div><button type="button" id="v3-volver" aria-label="Volver a Lurveta" hidden></button>';
+    raiz.innerHTML = '<p id="nxa-voz" aria-live="polite" style="position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"></p><div id="v3-marco" class="ph"></div><button type="button" id="v3-volver" aria-label="Volver a Lurveta" hidden></button>';
     body.appendChild(raiz);
     marco = raiz.querySelector('#v3-marco');
     const vb = raiz.querySelector('#v3-volver'); vb.innerHTML = ic(P.back, 20);
     vb.addEventListener('click', salirDeLegado);
     marco.addEventListener('click', alClic);
     marco.addEventListener('submit', alEnviar);
+    d.addEventListener('keydown', e => { if (e.key === 'Escape' && S.nxOye) { e.preventDefault(); callar(); } });
     marco.addEventListener('input', e => {
       if (e.target.id === 'nx-home') S.query = e.target.value;
       if (e.target.id === 'bz-q' && S.page && S.page.tipo === 'bz') { const q = e.target.value.toLowerCase().trim(); marco.querySelectorAll('[data-a="bz-proy"]').forEach(x => { x.style.display = !q || x.textContent.toLowerCase().includes(q) ? '' : 'none'; }); }
@@ -2676,6 +2755,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
   }
   function pintar(o = {}) {
     const fn = PANT[S.screen] || inicio;
+    if (S.nxOye && S.screen !== 'nexa') { S.nxOye = null; if (oido) { const x = oido; oido = null; x.cancelar(); } }   // salió con Atrás: el micrófono se apaga
     const main = d.createElement('main');
     main.className = 'v3-scr' + (SIDE.has(S.screen) ? ' v3-side' : '') + (o.sinAnim ? ' v3-noanim' : '');
     main.setAttribute('aria-label', { home: 'Inicio', explore: 'Explorar', nexa: 'Respuesta de Nexa', detail: S.detail ? S.detail.title : 'Publicación', profile: 'Menú del perfil', blog: 'Blog', video: 'Video', page: S.page ? S.page.titulo : 'Página', economy: 'Planes' }[S.screen] || 'Lurveta');
@@ -2691,13 +2771,21 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       try { console.error('[v3] pantalla', S.screen, err); } catch (_) {}
       main.innerHTML = `<div style="padding:120px 28px;display:flex;flex-direction:column;gap:16px;align-items:flex-start"><h1 style="${SERIF};font-weight:400;font-size:40px;line-height:1;margin:0">Algo no cargó.</h1><p style="margin:0;color:#B5AEA4;font-size:15px;line-height:1.5">Esta pantalla tuvo un problema. Vuelve al inicio e inténtalo de nuevo.</p><button data-a="ir" data-s="home" style="${BTN};height:46px;padding:0 20px;border-radius:23px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600">Ir al inicio</button></div>`;
     }
+    const fase = estadoNexa(), faseAntes = nxaFase, cambia = fase !== faseAntes;
+    const sitioAntes = NX && fase && cambia ? NX.medir(marco) : null; nxaFase = fase;
     marco.querySelectorAll('main.v3-scr, .v3-flota').forEach(n => n.remove());
     marco.prepend(main);
     if (S.screen === 'explore') { marco.insertAdjacentHTML('beforeend', flotaNexa()); vigilarCatalogo(main); }
     if (S.screen === 'nexa') { marco.insertAdjacentHTML('beforeend', barraNexa(o.sinAnim)); const q = d.getElementById('nx-q'); if (nxV) q.value = nxV; if (nxF) q.focus(); }
+    if (NX) { if (cambia) NX.fase(); if (sitioAntes && sitioAntes.aro) main.classList.add('nxa-llega'); NX.llenar(main); NX.ponerLado(raiz, fase === 'listo' ? '' : fase); if (fase === 'escribe') NX.ponerCursor(main.querySelector('#nx-actual')); }
     if (y) main.scrollTop = y;
     // Con conversación arriba, Nexa abre en la pregunta actual (lo anterior se ve subiendo)
     if (S.screen === 'nexa' && S.nxIrActual) { S.nxIrActual = false; const a = main.querySelector('#nx-actual'); if (a) main.scrollTop = Math.max(0, a.offsetTop - (parseInt(a.style.scrollMarginTop, 10) || 0)); }
+    // El fondo de la cabecera de Nexa solo hace falta cuando pasa texto por debajo
+    const cab = main.querySelector('.nxa-cab'), fondo = () => cab.classList.toggle('nxa-tapa', main.scrollTop > 8);
+    if (cab) { fondo(); main.addEventListener('scroll', fondo, { passive: true }); }
+    // El aro que se veía viaja a su sitio nuevo, y el punto vuelve al aro cuando la respuesta termina
+    if (sitioAntes) { if (sitioAntes.cursor && fase === 'listo') NX.volverPunto(marco, sitioAntes.cursor); else NX.viajar(main, sitioAntes.aro, fase === 'oye' ? 800 : 650); }
     if (tiras.length) main.querySelectorAll('.v3-hs').forEach((t, i) => { if (tiras[i]) t.scrollLeft = tiras[i]; });
     ultimaMain = main;
     // Foco al contenido nuevo: el lector de pantalla anuncia la pantalla (antes el foco caía al body)
@@ -2758,7 +2846,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     if (screen === 'blog') cargarBlog();
     // Volver a Explorar desde el historial: donde estabas, con lo que ya habías cargado
     const restaurar = !!o.desdeHistoria && screen === 'explore' && !!memExplorar;
-    const cambiar = () => { salidaT = null; S.screen = screen; saliendo = false; pintar({ sinAnim: o.sinAnim, restaurar }); if (screen === 'home' && o.foco) setTimeout(() => d.getElementById('nx-home')?.focus(), 60); };
+    const cambiar = () => { salidaT = null; S.screen = screen; saliendo = false; pintar({ sinAnim: o.sinAnim, sinFoco: o.sinFoco, restaurar }); if (screen === 'home' && o.foco) setTimeout(() => d.getElementById('nx-home')?.focus(), 60); };
     const actual = marco.querySelector('main.v3-scr');
     if (quieto() || !actual || o.sinAnim || antes === screen) { cambiar(); return; }
     saliendo = true;
@@ -2779,6 +2867,8 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
       case 'pregunta-nexa': ir('home', { foco: true }); break;
       case 'nexa-reintentar': preguntar(S.nexa.q); break;
       case 'nexa-sug': preguntar(b.dataset.q); break;
+      case 'nexa-hablar': hablar(); break;
+      case 'nexa-callar': callar(); break;
       case 'ver-todo': ir('explore'); break;
       case 'nexa-opciones': abrirEco2('nexa-mensajes'); break;
       case 'nexa-cuenta': g('ugPedirSesion')?.('hablar con Nexa'); break;
