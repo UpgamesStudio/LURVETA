@@ -2,7 +2,12 @@
 # No se ejecuta solo: lo carga emulador.sh, que ya definió S (carpeta de salida), SDK, IMG y ADB.
 ls -la /dev/kvm || true
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
-yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "emulator" "platform-tools" "$IMG" > /dev/null 2>&1 || true
+# A veces la descarga falla (o la imagen del runner no trae el emulador): se reintenta y, si falla, se dice por qué
+for k in 1 2 3; do
+  yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "emulator" "platform-tools" "$IMG" > "$RUNNER_TEMP/sdkmanager.txt" 2>&1 || true
+  [ -x "$SDK/emulator/emulator" ] && [ -d "$SDK/system-images" ] && break
+  echo "sdkmanager, intento $k sin emulador o sin imagen:"; grep -v "^\[=*" "$RUNNER_TEMP/sdkmanager.txt" | tail -n 8; sleep 20
+done
 "$SDK/emulator/emulator" -accel-check || true
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6
 "$SDK/emulator/emulator" -list-avds
