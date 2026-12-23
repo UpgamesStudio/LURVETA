@@ -77,7 +77,7 @@ html.lv3app:not(.v3-legado) body .ugm { display: none !important; }   /* el dise
 /* Ajuste de Jhonatan: al escribir no sale el borde naranja grueso. La barra de Nexa se ilumina apenas; los demás campos aclaran su borde. */
 html.lv3app #v3app :is(input,textarea,select):is(:focus,:focus-visible) { outline: none !important; }
 #v3app .v3-comp { transition: box-shadow .25s ease; }
-#v3app .v3-comp:focus-within { box-shadow: inset 0 0 0 1px rgba(179,168,255,.38), 0 24px 50px -20px rgba(0,0,0,.9), 0 0 40px -10px rgba(167,155,255,.35) !important; }
+#v3app .v3-comp:has(input:focus) { box-shadow: inset 0 0 0 1px rgba(244,241,236,.32), 0 24px 50px -20px rgba(0,0,0,.9) !important; }
 #v3app :is(input,textarea,select):not([readonly]):focus:not(.v3-comp *) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.34) !important; }
 @media (prefers-reduced-motion: reduce) { #v3app *, #v3app .v3-scr { animation: none !important; transition: none !important; } }
 
@@ -136,3 +136,48 @@ html.lv3app #custom-confirm .cc-btn.confirm.danger { background: rgba(240,154,13
 #v3app .v3-frase.entra { animation: v3FraseEntra .6s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes v3FraseSale { to { opacity: 0; transform: translateY(-14px); filter: blur(2px); } }
 @keyframes v3FraseEntra { from { opacity: 0; transform: translateY(16px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Nexa con el aro (diseño «Nexa en la web», 22 dic 2026; el aro: lurveta-nexa-aro.js). Celular y columna: el aro va dentro.
+   Desde 1200 px: el aro grande va a la izquierda, fuera de la columna, y la columna queda como un chat. */
+#v3app .nxa-aro { display: block; overflow: visible; }
+#v3app .nxa-t { margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1; color: #F4F1EC; }
+#v3app .nxa-s { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: #A39C93; }
+#v3app .nxa-junto { display: flex; align-items: center; gap: 18px; margin: 40px 0 0 10px; }
+#v3app .nxa-junto-aro { flex: none; }
+#v3app .nxa-falla { align-items: flex-start; margin-top: 34px; }
+#v3app .nxa-falla .nxa-junto-t { padding-top: 11px; }
+#v3app .nxa-falla .nxa-s { margin-top: 4px; font-size: 15px; line-height: 23px; }
+#v3app .nxa-solo-pc { display: none; }
+#v3app .nxa-globo { max-width: 84%; padding: 11px 16px; border-radius: 21px; box-shadow: inset 0 0 0 1px rgba(244,241,236,.5); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+#v3app .nxa-escucha { position: absolute; left: 0; right: 0; top: 44%; display: flex; flex-direction: column; align-items: center; }
+#v3app .nxa-escucha-aro { position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 63px; }
+#v3app .nxa-escucha-aro > span { position: absolute; left: 0; top: 0; }
+#v3app .nxa-dicho { position: relative; top: 6px; margin: 0; max-width: calc(100% - 62px); font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 34px; line-height: 38px; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+#v3app .nxa-dicho[data-largo="si"] { font-size: 25px; line-height: 29px; }
+#v3app .nxa-dicho[data-largo="mucho"] { font-size: 18px; line-height: 22px; max-height: 176px; overflow: hidden; display: flex; align-items: flex-end; }
+#v3app .nxa-nueva > p { animation: nxaveo .45s ease .4s both; }
+@keyframes nxaveo { from { opacity: 0; } }
+#v3app .nxa-bajo > p { display: none; }
+#v3app .nxa-cab::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .2s ease; background: linear-gradient(180deg,rgba(11,10,12,.96) 0%,rgba(11,10,12,.86) 70%,rgba(11,10,12,0) 100%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#v3app .nxa-cab.nxa-tapa::before { opacity: 1; }
+#v3app .nxa-cancelar { display: block; width: 100%; height: 52px; border-radius: 26px; background: #151418; color: #F4F1EC; font-size: 15px; font-weight: 500; text-align: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+#v3app .nxa-oye .v3-comp { display: none !important; }
+#v3app .nxa-cursor { display: inline-block; width: 10px; height: 10px; margin: 0 -10px 0 5px; border-radius: 50%; background: #F2A65A; vertical-align: calc(.32em - 5px); }
+.nxa-vuela { position: fixed; z-index: 470; width: 10px; height: 10px; border-radius: 50%; background: #F2A65A; pointer-events: none; }
+#v3app .v3-scr.nxa-llega { animation: none; }   /* llega con el aro viajando: la pantalla no se desenfoca */
+#nxa-lado { display: none; }
+@media (min-width: 1200px) and (min-height: 600px) {
+  #nxa-lado { position: absolute; left: 0; top: calc(46.7% - 130px); width: calc((100% - 520px) / 2); display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+  #nxa-lado.nxa-ve { opacity: 1; }
+  #nxa-lado p { margin: 0; line-height: 1; }
+  #nxa-lado .nxa-lado-t { margin-top: 55px; font-family: 'Instrument Serif', Georgia, serif; font-size: 34px; color: #F4F1EC; }
+  #nxa-lado[data-estado="falla"] .nxa-lado-t { margin-top: 79px; }
+  #nxa-lado .nxa-lado-s { margin-top: 9px; font-size: 15px; color: #A39C93; }
+  #v3app .nxa-solo-pc { display: flex; }
+  #v3app .nxa-escucha, #v3app .nxa-junto-aro, #v3app .nxa-oye .nxa-cancelar { display: none; }
+  #v3app .nxa-oye .v3-comp { display: flex !important; }
+  #v3app .nxa-junto, #v3app .nxa-falla { display: block; margin: 0; }
+  #v3app .nxa-piensa .nxa-t { margin-top: 10px; font: 14px/1.4 'Inter Tight', system-ui, sans-serif; color: #A39C93; }
+  #v3app .nxa-piensa .nxa-s { display: none; }
+  #v3app .nxa-falla .nxa-junto-t { padding-top: 16px; }
+}

@@ -29,6 +29,9 @@ def con_aire(contenido, caja, aire):
 for n in (48, 72, 96, 144, 192, 512):
     png(cuadrado(512, .58), n).convert('RGB').save(R(f'public/icons/icon-{n}.png'), optimize=True)
 png(cuadrado(512, .56), 180).convert('RGB').save(R('public/icons/apple-touch-icon.png'), optimize=True)
+# favicon.ico en la raíz: lo que piden por su cuenta los navegadores y varios buscadores (16, 32 y 48 px, cada uno dibujado a su tamaño)
+ico = [png(cuadrado(512, .62 if n < 48 else .58), n).convert('RGBA') for n in (48, 32, 16)]
+ico[0].save(R('favicon.ico'), format='ICO', sizes=[(48, 48), (32, 32), (16, 16)], append_images=ico[1:])
 # Íconos adaptables de Android: todo dentro del círculo seguro del 80 %
 for n in (192, 512):
     png(cuadrado(512, .46), n).convert('RGB').save(R(f'public/icons/maskable-{n}.png'), optimize=True)
