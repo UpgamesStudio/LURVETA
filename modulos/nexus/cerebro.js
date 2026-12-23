@@ -37,6 +37,10 @@ const PISTA = {
     general: 'pregunta general: respóndela tú con brevedad; no uses el catálogo si no pide contenido',
 };
 
+const TELEFONO_APP = 'TE ESCRIBEN DESDE LA APP DE NEXA EN EL TELÉFONO: lo que pide es sobre el teléfono, no sobre lurveta.com. Usa la información de Lurveta (reglas_upgames) solo si la frase nombra Lurveta, su cuenta, Lurs, Premium u otra parte de Lurveta. Nunca respondas con una ruta de ajustes o de menús a algo que te pidió HACER («avísame si llega…», «prende…»): si desde aquí no puedes hacerlo, dilo en una frase corta y ofrece lo que sí puedes.';
+const normal = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const desdeTelefono = p => p?.contexto?.pestana === 'app';
+const nombraLurveta = m => /\b(lurveta|upgames|mi cuenta|mi perfil|mis? lurs?|lurs|upcoins?|premium|academy|business|shield|retir\w*|publicaci\w*|biblioteca|mis? blogs?|chats? de lurveta|la web|la pagina)\b/.test(normal(m));
 const TONO_APP = 'TONO (app del teléfono, «Más tierna»): cálida, cercana y cariñosa sin empalagar; frases cortas que se oyen bien. No cierres siempre igual (varía o no cierres). Si das un valor, dilo con el valor; di que algo quedó hecho solo si lo comprobaste. Para emergencias, envíos o borrados, pocas palabras y claras.';
 function sistema({ usuario, contexto, gustos, intencion }) {
     const hoy = new Date().toISOString().slice(0, 10);
@@ -63,7 +67,7 @@ function sistema({ usuario, contexto, gustos, intencion }) {
         usuario ? `El usuario ha iniciado sesión como @${usuario}.` : 'El usuario es un invitado (sin sesión): no puedes ver su cuenta; si pregunta por saldo o publicaciones, invítalo a iniciar sesión.',
     ];
     // App de Nexa en el teléfono (pestaña «app»): el tono que eligió el dueño, «Más tierna». La web sigue igual.
-    if (contexto?.pestana === 'app') lineas.push(TONO_APP);
+    if (contexto?.pestana === 'app') lineas.push(TELEFONO_APP, TONO_APP);
     if (intencion && PISTA[intencion]) lineas.push(`Pista (orientativa, decide tú con toda la conversación): parece que ${PISTA[intencion]}.`);
     if (contexto) {
         const c = [];
@@ -147,7 +151,10 @@ async function responder(p, deps) {
     const usadas = [];
     const uso = { entrada: 0, salida: 0 };   // tokens de todas las vueltas: con ellos se cobra Nexa en Lurs (nexus/tarifa.js)
     const previos = (p.historial || []).filter(h => h?.texto && ['user', 'assistant'].includes(h.rol)).slice(-TURNOS);
-    const intento = clasificar(p.mensaje, previos);
+    let intento = clasificar(p.mensaje, previos);
+    // Desde la app del teléfono, «avísame si llega una notificación» es del teléfono, no de lurveta.com: la ayuda de la
+    // web (reglas_upgames) solo entra si la frase nombra Lurveta o su cuenta. La web no cambia.
+    if (desdeTelefono(p) && intento.tema && !nombraLurveta(p.mensaje)) intento = { ...intento, intencion: 'general', tema: null };
 
     const mensajes = [{ role: 'system', content: sistema({ ...p, intencion: intento.intencion }) }];
     // Las respuestas guardadas antes del cambio de nombre no deben enseñarle al modelo a llamarse de otra forma
@@ -330,4 +337,4 @@ async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
     return 'Ahora mismo mi IA está con disponibilidad limitada y no puedo responder bien a esa pregunta. Sí puedo ayudarte con cosas de Lurveta: contarte qué servicios hay, mostrarte los cursos de Academy, buscar juegos, mods o apps en el catálogo, o revisar tu cuenta y tus retiros. ¿Con cuál de esas te ayudo? También puedes repetir tu pregunta en unos minutos.';
 }
 
-module.exports = { responder, sistema, limpiarTexto, parcial, modoBasico, estadisticas, cifrasNuevas, PLAZO_MS };
+module.exports = { nombraLurveta, responder, sistema, limpiarTexto, parcial, modoBasico, estadisticas, cifrasNuevas, PLAZO_MS };
