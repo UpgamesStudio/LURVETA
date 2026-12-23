@@ -1,0 +1,35 @@
+01-app-inicio-sin-cuenta
+   #v3app header img {"x":24,"y":25,"w":116,"h":22,"fondo":"http://127.0.0.1:43445/public/icons/logo-lurveta.svg?v=2","natural":300}
+02-app-inicio-con-cuenta
+   #v3app header img {"x":24,"y":25,"w":116,"h":22,"fondo":"http://127.0.0.1:43445/public/icons/logo-lurveta.svg?v=2","natural":300}
+03-app-explorar
+04-precarga
+   .pl-logo {"x":77,"y":361,"w":236,"h":45,"fondo":"logo-lurveta.svg"}
+05-portada-arriba
+   header.v3l-top a.v3-marca {"x":24,"y":35,"w":116,"h":22,"fondo":"logo-lurveta.svg"}
+06-portada-pie
+   footer.v3l-pie a.v3-marca {"x":24,"y":305,"w":138,"h":26,"fondo":"logo-lurveta.svg"}
+07-portada-arriba-claro
+   header.v3l-top a.v3-marca {"x":24,"y":35,"w":116,"h":22,"fondo":"logo-lurveta.svg"}
+08-portada-pie-claro
+   footer.v3l-pie a.v3-marca {"x":24,"y":305,"w":138,"h":26,"fondo":"logo-lurveta-claro.svg"}
+09-acceso
+10-no-encontrada
+   b.l {"x":126,"y":340,"w":138,"h":26,"fondo":"logo-lurveta.svg"}
+11-terminos
+   .lg-logo {"x":14,"y":22,"w":106,"h":20,"fondo":"logo-lurveta.svg"}
+12-guia-blogs
+   .lg-logo {"x":14,"y":22,"w":106,"h":20,"fondo":"logo-lurveta.svg"}
+13-blogs
+   .logo > span {"x":18,"y":46,"w":106,"h":20,"fondo":"logo-lurveta.svg"}
+14-admin
+   .al-logo img {"x":35,"y":150,"w":95,"h":18,"fondo":"http://127.0.0.1:43445/public/icons/logo-lurveta.svg?v=2","natural":300}
+15-perfil-publico
+   .top-bar-logo {"x":0,"y":0,"w":0,"h":0,"fondo":"logo-lurveta.svg"}
+16-app-de-siempre-sin-v3app
+   #app-header .hdr-logo {"x":33,"y":30,"w":116,"h":22,"fondo":"logo-lurveta.svg"}
+17-pagina-de-publicacion
+   .logo img {"x":16,"y":23,"w":116,"h":22,"fondo":"http://127.0.0.1:43445/public/icons/logo-lurveta.svg?v=2","natural":300}
+18-correo-de-verificacion
+   img {"x":107,"y":48,"w":176,"h":36,"fondo":"https://lurveta.com/public/icons/logo-lurveta-correo.png","natural":640}
+19-iconos-y-compartir
