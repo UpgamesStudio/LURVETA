@@ -29,12 +29,11 @@ final class TarjetaAro {
         g.setColor(fondo);
         g.setCornerRadius(28 * dp);
         caja.setBackground(g);
-        caja.setPadding(Math.round(24 * dp), Math.round(22 * dp), Math.round(24 * dp), Math.round(35 * dp));
+        caja.setPadding(Math.round(8 * dp), Math.round(22 * dp), Math.round(24 * dp), Math.round(35 * dp));
         LinearLayout fila = new LinearLayout(c);
         fila.setGravity(Gravity.CENTER_VERTICAL);
         View aro = new Icono(c, gris);
         LinearLayout.LayoutParams li = new LinearLayout.LayoutParams(Math.round(40 * dp), Math.round(40 * dp));
-        li.leftMargin = Math.round(-16 * dp);                 // el centro del aro queda a 28 del borde, como en el dibujo
         fila.addView(aro, li);
         TextView a = new TextView(c);
         a.setText(titulo); a.setTextColor(CR); a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20); Letra.media(a); a.setIncludeFontPadding(false);
@@ -47,7 +46,7 @@ final class TarjetaAro {
             b.setText(texto); b.setTextColor(GR); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16); Letra.normal(b); b.setIncludeFontPadding(false);
             b.setLineSpacing(2 * dp, 1f);
             LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lb.topMargin = Math.round(11 * dp);
+            lb.topMargin = Math.round(11 * dp); lb.leftMargin = Math.round(16 * dp);   // el texto a 24 del borde; el aro, centrado a 28
             caja.addView(b, lb);
         }
         caja.setContentDescription(titulo + (texto == null || texto.isEmpty() ? "" : ". " + texto));

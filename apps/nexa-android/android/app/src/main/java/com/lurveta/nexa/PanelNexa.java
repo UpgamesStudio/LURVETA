@@ -675,9 +675,14 @@ final class PanelNexa {
         if (oyendo == null) oyendo = new Oyendo(s, wm);
         if (oyendo.puesta()) return;
         oyendo.mostrar(s, this::escribirDesdeHoja, this::cancelarEscucha);
+        if (oyendo.puesta() && boton != null) boton.setAlpha(0f);       // como en el dibujo: mientras está la hoja, la burbuja no se ve
         if (oyendo.puesta()) Registro.i(TAG, "panel: muestra «" + Oyendo.TITULO + "» con «" + Oyendo.ESCRIBIR + "» y «" + Oyendo.BOTON + "»");
     }
-    private void quitarOyendo() { if (oyendo != null) oyendo.quitar(); }
+    private void quitarOyendo() {
+        if (oyendo == null || !oyendo.puesta()) return;
+        oyendo.quitar();
+        if (boton != null && !sostenido) boton.setAlpha(1f);
+    }
 
     /** «Escribir» en la hoja: deja de oír, como tocar el campo, y abre el teclado en el campo del panel. */
     private void escribirDesdeHoja() {
@@ -824,7 +829,11 @@ final class PanelNexa {
         if (boton != null) { int[] xy = new int[2]; boton.getLocationOnScreen(xy); cx = xy[0] + boton.getWidth() / 2; cy = xy[1] + boton.getHeight() / 2; }
         if (sosten == null) sosten = new Sosten(s, wm);
         sosten.mostrar(s, cx, cy);
-        if (sosten.puesto()) { if (boton != null) boton.setAlpha(0f); Registro.i(TAG, "panel: muestra «" + Sosten.TITULO + "» y «‹ Cancelar»"); }
+        if (sosten.puesto()) {
+            if (boton != null) boton.setAlpha(0f);
+            if (panel != null) panel.setVisibility(View.INVISIBLE);       // como en el dibujo: solo la burbuja grande y la tarjeta
+            Registro.i(TAG, "panel: muestra «" + Sosten.TITULO + "» y «‹ Cancelar»");
+        }
         callado = true; otraVez = false;                          // sin «Te escucho…»: el aviso de arriba ya lo dice
         escuchar();
         if (conTono) tono(true);
@@ -833,6 +842,7 @@ final class PanelNexa {
     private void quitarSosten() {
         if (sosten != null) sosten.quitar();
         if (boton != null) boton.setAlpha(1f);
+        if (panel != null) panel.setVisibility(View.VISIBLE);
     }
 
     /** La soltaron: lo que oyó se envía como cualquier orden dicha. */
@@ -1020,7 +1030,8 @@ final class PanelNexa {
             // Pantalla 1-2 aprobada: la burbuja en gris, tachada en ámbar, con un «!»; y una vez, la tarjeta de abajo
             if (aro != null) aro.sorda(si);
             ui.removeCallbacks(seguirInsignia);
-            if (si) { seguirInsignia.run(); esperasSorda = 0; avisoSorda(); } else { quitar(insignia); insignia = null; quitar(tarjetaSorda); tarjetaSorda = null; }
+            // la tarjeta, cuando el panel que lo dice en voz alta se haya abierto y cerrado (si no, lo taparía)
+            if (si) { seguirInsignia.run(); esperasSorda = 0; ui.postDelayed(this::avisoSorda, 1500); } else { quitar(insignia); insignia = null; quitar(tarjetaSorda); tarjetaSorda = null; }
         });
     }
 
