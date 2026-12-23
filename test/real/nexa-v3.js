@@ -33,6 +33,7 @@ const CASOS = {
     { rol: 'user', texto: 'recomiéndame algo', fecha: new Date(Date.now() - 3 * 864e5) }, { rol: 'assistant', texto: '¿Qué tipo de contenido te gustaría descubrir? ¿Juego, mod, app, software o video?', fecha: new Date(Date.now() - 3 * 864e5) },
     { rol: 'user', texto: '¿qué eres?', fecha: new Date(Date.now() - 2 * 864e5) }, { rol: 'assistant', texto: 'Soy Nexa, la IA de Lurveta que te ayuda a encontrar contenido.', fecha: new Date(Date.now() - 2 * 864e5) }],
     r: [200, { ok: true, texto: '¡Hola! ¿En qué puedo ayudarte hoy? Puedes pedirme recomendaciones, dudas sobre Lurveta o información de nuestros cursos.', items: [] }] },
+  bienvenidas: { q: '', soloInicio: true },
   vivo: { q: 'explícame qué es una variable', sse: true, r: [200, { ok: true, texto: 'Una variable es un nombre que guarda un valor.\n\n```python\nedad = 20\n```\n\n- Puede cambiar de valor.\n- Tiene un tipo: número, texto…', items: [], acciones: [] }] },
   equipo: { q: '¿Ruta Nocturna funciona en mi celular?', r: [200, { ok: true, texto: 'Sí, debería irte bien en tu celular.\n\n- **GPU:** tu Adreno 740 es de gama alta, de sobra para este juego.\n- **RAM:** tienes 8 GB o más y pide 3 GB.\n\nSi notas tirones, baja la calidad gráfica en el menú del juego. Es una estimación, no una prueba real.', items: [{ id: ID(1) }], acciones: [] }] },
   consejos: { q: '¿cómo consigo más descargas en mi mod?', r: [200, { ok: true, texto: 'Tu mod **Texturas HD Castillo** puede rendir más con tres ajustes.\n\n1. Escribe una descripción más completa: qué incluye y cómo instalarlo.\n2. Añade dos capturas del resultado.\n3. Pon etiquetas con el juego y la versión.\n\nLleva 148 descargas y su puntuación es 6,5 de 10.', items: [], acciones: [{ tipo: 'ir_a', valor: 'herramientas', etiqueta: 'Editar publicación' }] }] },
@@ -63,6 +64,21 @@ const ESPERADO = {
     C.prueba('al seguir preguntando, la respuesta anterior pasa al hilo', n === 2, n);
     await p.click('#nx-actual [data-a="nexa-nueva"]'); await espera(900);
     C.prueba('«Nueva conversación» borra el historial y vuelve al inicio', CASOS.hilo.borrado === 1 && await p.evaluate(() => document.documentElement.dataset.v3) === 'home');
+  },
+  bienvenidas: async p => {
+    const frase = () => p.evaluate(() => document.getElementById('v3-frase')?.textContent || '');
+    // Se recarga para leer la primera justo al aparecer (la carga de la prueba ya dejó pasar unos segundos)
+    await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('#v3-frase', { timeout: 8000 });
+    await p.evaluate(() => { document.getElementById('preloader')?.remove(); }); await espera(500);
+    const vistas = [await frase()];
+    if (OUT) await p.screenshot({ path: path.join(OUT, 'bienvenida-1.png') });
+    for (let k = 2; k <= 4; k++) { await espera(2000); vistas.push(await frase()); if (OUT) await p.screenshot({ path: path.join(OUT, `bienvenida-${k}.png`) }); }
+    C.prueba('la primera bienvenida es la de siempre', vistas[0] === '¿Qué quieres descubrir hoy?', vistas[0]);
+    C.prueba('cambia cada 2 s a otra bienvenida', new Set(vistas).size >= 3, vistas.join(' | '));
+    C.prueba('la palabra clave sigue en naranja', await p.evaluate(() => !!document.querySelector('#v3-frase em')));
+    const h = await p.evaluate(() => { const h1 = document.querySelector('.v3-home h1'); return { alto: h1.getBoundingClientRect().height, label: h1.getAttribute('aria-label') }; });
+    C.prueba('el título reserva su alto (no salta el resto de la pantalla)', h.alto >= 88, h.alto);
+    C.prueba('los lectores de pantalla leen la bienvenida principal', h.label === '¿Qué quieres descubrir hoy?', h.label);
   },
   pasado: async (p, v) => {
     await espera(600);
@@ -168,6 +184,12 @@ const ESPERADO = {
     await p.goto(`${web.url}/public/biblioteca.html`, { waitUntil: 'domcontentloaded' }); await espera(3000);
     if (OUT) require('fs').mkdirSync(OUT, { recursive: true });
     await p.evaluate(() => { document.getElementById('preloader')?.remove(); });
+    if (c.soloInicio) {
+      C.seccion(`${nombre} · inicio`);
+      await ESPERADO[nombre](p);
+      C.prueba('sin errores de JavaScript', !err.length, err.join(' | '));
+      await ctx.close(); continue;
+    }
     await p.fill('#nx-home', c.q); await p.press('#nx-home', 'Enter');
     await espera(2600);
     C.seccion(`${nombre} · «${c.q}»`);

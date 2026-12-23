@@ -129,3 +129,10 @@ html.lv3app #custom-confirm .cc-btn.confirm.danger { background: rgba(240,154,13
 @keyframes nxentra { from { opacity: 0; transform: translateY(10px); } }
 #v3app .v3-scr .nx-entra { animation: nxentra .55s cubic-bezier(.16,.84,.24,1) both; }
 @media (prefers-reduced-motion: reduce) { #v3app .v3-scr .nx-entra { animation: none; } }
+
+/* Bienvenidas del inicio: fundido con desplazamiento, una cada 2 s (lurveta-v3app.js, rotarBienvenidas) */
+#v3app .v3-frase { display: block; will-change: opacity, transform; }
+#v3app .v3-frase.sale { animation: v3FraseSale .42s cubic-bezier(.4, 0, .6, 1) forwards; }
+#v3app .v3-frase.entra { animation: v3FraseEntra .6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes v3FraseSale { to { opacity: 0; transform: translateY(-14px); filter: blur(2px); } }
+@keyframes v3FraseEntra { from { opacity: 0; transform: translateY(16px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }

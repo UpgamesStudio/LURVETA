@@ -102,7 +102,8 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
   {
     const { ctx, p, errores, visto } = await abrir(b, web, VP);
     C.prueba('la app v3 está montada y empieza en el Inicio', await pantalla(p) === 'home' && await visible(p, '#v3app main.v3-scr'));
-    const h = await p.evaluate(() => ({ h1: document.querySelector('#v3app h1')?.textContent, saludo: document.querySelector('#v3app .v3-home span.v3-rise')?.textContent,
+    // Las bienvenidas rotan: el nombre accesible del titular es siempre la primera
+    const h = await p.evaluate(() => ({ h1: document.querySelector('#v3app h1')?.getAttribute('aria-label') || document.querySelector('#v3app h1')?.textContent, saludo: document.querySelector('#v3app .v3-home span.v3-rise')?.textContent,
       tabs: [...document.querySelectorAll('#v3app nav[aria-label="Secciones"] button')].map(x => x.textContent.trim()) }));
     C.prueba('titular «¿Qué quieres descubrir hoy?» y saludo de invitado', /¿Qué quieres descubrir hoy\?/.test(h.h1 || '') && /explorando sin cuenta/.test(h.saludo || ''), JSON.stringify(h));
     C.prueba('secciones Explorar · Blog · Video · Planes (sin pestañas de entrada)', JSON.stringify(h.tabs) === JSON.stringify(['Explorar', 'Blog', 'Video', 'Planes']), JSON.stringify(h.tabs));
