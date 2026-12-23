@@ -50,13 +50,20 @@ jobs:
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           SERVICIO: ${{ vars.RAILWAY_SERVICE || 'UpGames' }}
+          # Archivos que solo publica Pages (nunca el servidor). Todo lo demás, incluidos package-lock.json,
+          # Dockerfile, nixpacks.toml, railway.toml y los public/*.js que usa el servidor, detiene el despliegue.
+          SOLO_WEB: '^(public/(p|u)/[^/]+\.html|public/[^/]+\.(html|css|webp|png|jpe?g|svg|ico|mp4|webm|txt|xml|json)|public/(portada|icons|img|imagenes)/.+|[^/]+\.html|favicon\.ico|service-worker\.js|sitemap[^/]*\.xml|robots\.txt|test/real/.+)$'
           SALUD_URL: https://api.lurveta.com/salud   # dominio público de la API (el *.up.railway.app dejó de responder el 19-dic-2026)
         run: |
+          # Commits que producción puede servir para dar por buena esta revisión: el propio y, si main avanzó
+          # solo con archivos de la web, también el de main (el código del servidor es idéntico).
+          aceptados="[]"
           esperar_revision() {
             for ((i=1; i<=$1; i++)); do
               if curl --fail --silent --show-error --max-time 10 "$SALUD_URL" |
-                jq -e --arg commit "$revision" '.ok == true and .db == true and .commit == $commit' >/dev/null; then
-                echo "Producción sirve $revision"
+                jq -e --arg commit "$revision" --argjson otros "$aceptados" \
+                  '.ok == true and .db == true and (.commit == $commit or (.commit as $c | $otros | index($c) != null))' >/dev/null; then
+                echo "Producción sirve $revision (o un main con el mismo código del servidor)"
                 return 0
               fi
               if (( i < $1 )); then sleep 15; fi
@@ -72,8 +79,24 @@ jobs:
             # Un redeploy antiguo nunca debe reemplazar un main más reciente.
             remoto=$(git ls-remote origin refs/heads/main | cut -f1)
             if [ "$remoto" != "$revision" ]; then
-              echo "::error::main avanzó desde $revision hasta $remoto; se omite el despliegue de esta revisión."
-              exit 1
+              # Si main avanzó solo con archivos de la web (la tarea del sitemap, un cambio de portada), el código
+              # del servidor de esta revisión es el mismo de main: se despliega igual. Si no se puede saber qué
+              # cambió, o cambió cualquier otro archivo, se detiene como siempre.
+              cambios=""
+              if [ -z "$remoto" ] || ! git fetch --quiet --no-tags --depth=200 origin "$remoto" ||
+                 ! git merge-base --is-ancestor "$revision" "$remoto" ||
+                 ! cambios=$(git diff --name-only "$revision" "$remoto") || [ -z "$cambios" ]; then
+                echo "::error::main avanzó desde $revision hasta $remoto y no se pudo saber qué cambió; se omite el despliegue de esta revisión."
+                exit 1
+              fi
+              servidor=$(printf '%s\n' "$cambios" | grep -Ev "$SOLO_WEB" || true)
+              if [ -n "$servidor" ]; then
+                echo "::error::main avanzó desde $revision hasta $remoto con archivos que no son solo de la web; se omite el despliegue de esta revisión:"
+                printf '%s\n' "$servidor" | head -20
+                exit 1
+              fi
+              echo "main avanzó hasta $remoto solo con archivos de la web ($(printf '%s\n' "$cambios" | wc -l)); el servidor es el mismo, se despliega $revision."
+              aceptados=$(jq -cn --arg c "$remoto" '[$c]')
             fi
             npm install --global @railway/cli@4.68.0
             printf '%s\n' "$revision" > .lurveta-build-commit
