@@ -9,6 +9,7 @@
  *       GET  /nexus/agente                         resumen y decisiones pendientes
  *       POST /nexus/agente/decisiones/:id/revisar  { acuerdo, correcta?, nota? }
  *       POST /nexus/agente/decisiones/:id/deshacer
+ *  4. POST /nexus/plan { frase, contexto?, acciones } → { pasos | pregunta | charla | improvisar } (frase entera → acciones directas)
  *  3. Publicar desde el teléfono con una orden («publica musica.apk, ponle Musicor y saca la info de la última PR de X»):
  *       POST /nexus/github                 { repo, numero? }  → descripción del repo, la PR y el README (solo lectura)
  *       POST /nexus/publicar/preparar      { orden, archivo: { nombre, bytes, tipo } } → BORRADOR de la publicación
@@ -48,7 +49,14 @@ function limpiarPantalla(p = {}) {
 }
 
 /** Comprueba la acción que propone el modelo contra el contrato y la pantalla. → acción válida o null */
-function validarAccion(a, pantalla, apps = []) {
+// Acciones directas que /nexus/manos puede proponer si la app manda su lista (b.acciones, app 0.4+). Las que envían,
+// llaman, publican o apagan quedan fuera: esas solo las da /nexus/plan, que comprueba que la frase las pide.
+const DIRECTAS_MANOS = ['buscar', 'elegir', 'video', 'musica', 'media', 'chat', 'colgar', 'brillo', 'volumen', 'bloquear', 'captura', 'linterna', 'ajuste', 'alarma', 'temporizador', 'info', 'pantalla'];
+function validarAccion(a, pantalla, apps = [], directas = new Set()) {
+    if (a && !ACCIONES.includes(a.tipo) && directas.has(a.tipo)) {
+        const p = Plan.validarPaso(a, directas);
+        return p ? { ...p, ...(a.nota ? { nota: corta(a.nota, 120) } : {}) } : null;
+    }
     if (!a || !ACCIONES.includes(a.tipo)) return null;
     const ids = new Set(pantalla.nodos.map(n => n.i));
     const nota = a.nota ? corta(a.nota, 120) : undefined;
@@ -96,6 +104,7 @@ Responde SOLO JSON: {"accion":{"tipo":"…", …, "nota":"…"}}`;
 
 // ── Preparar una publicación a partir de una orden ──
 const GH = require('../modulos/nexus/github');
+const Plan = require('../modulos/nexus/plan');
 const cortaML = (t, n) => { t = String(t ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const CATEGORIAS_ARCHIVO = ['Juego', 'Mod', 'Apps', 'Software', 'Ajustes', 'Optimizacion'];
 const ENTENDER = `Extrae de la ORDEN del dueño de Lurveta los datos para publicar un archivo. Responde SOLO JSON:
@@ -164,6 +173,25 @@ function registrar(app, { verificarToken, Usuario, logger }) {
     const ventanas = new Map();
     const tope = usuario => { const ahora = Date.now(), l = (ventanas.get(usuario) || []).filter(t => ahora - t < 60e3); if (l.length >= 30) return true; l.push(ahora); ventanas.set(usuario, l); if (ventanas.size > 5000) ventanas.clear(); return false; };
 
+    // ── POST /nexus/plan: la frase entera → plan de acciones directas (contrato en apps/nexa-android). Solo el dueño en la
+    // fase de prueba. No descuenta del cupo del chat (es enrutamiento, como /nexus/manos). La frase nunca va a los registros.
+    app.post('/nexus/plan', verificarToken, async (req, res) => {
+        try {
+            if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora esto es solo para la cuenta del dueño de Lurveta.' });
+            if (tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            const b = req.body || {};
+            const frase = corta(b.frase, 500);
+            if (!frase) return res.status(400).json({ ok: false, error: 'Falta la frase' });
+            if (!llm.disponible()) return res.json({ ok: true, pasos: [], pregunta: null, charla: false, improvisar: true });
+            const r = await Plan.planear({ frase, contexto: b.contexto, acciones: b.acciones });
+            logger.info(`[nexa plan] @${req.usuario} ${r.charla ? 'charla' : r.improvisar ? 'improvisar' : r.pregunta ? 'pregunta' : r.pasos.map(p => p.tipo).join('+')} en ${r.ms} ms`);
+            res.json({ ok: true, pasos: r.pasos, pregunta: r.pregunta, charla: r.charla, improvisar: r.improvisar, ms: r.ms });
+        } catch (e) {
+            logger.error(`[nexa plan] ${e.message}`);
+            res.json({ ok: true, pasos: [], pregunta: null, charla: false, improvisar: true });   // la app sigue con su camino de siempre
+        }
+    });
+
     app.post('/nexus/manos', verificarToken, async (req, res) => {
         try {
             if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora las manos de Nexa son solo para la cuenta del dueño de Lurveta.' });
@@ -177,16 +205,18 @@ function registrar(app, { verificarToken, Usuario, logger }) {
             const pantalla = limpiarPantalla(b.pantalla);
             const historial = (Array.isArray(b.historial) ? b.historial : []).slice(-12).map(h => ({ accion: corta(h?.accion, 20), ok: !!h?.ok, texto: corta(h?.texto, 160) }));
             const apps = paso === 0 && Array.isArray(b.apps) ? b.apps.slice(0, 200).map(a => ({ nombre: corta(a?.nombre, 60), paquete: corta(a?.paquete, 120) })) : [];
+            const directas = new Set((Array.isArray(b.acciones) ? b.acciones : []).filter(t => DIRECTAS_MANOS.includes(t)));
+            const extra = directas.size ? `\nACCIONES DIRECTAS (prefiérelas a tocar o a abrir Ajustes cuando sirvan): ${[...directas].join(', ')}. Datos: buscar{texto,donde?}, elegir{n}, video{texto,app?}, musica{texto?,app?}, media{tecla}, chat{contacto,app?} (no envía), brillo/volumen{nivel|direccion}, bloquear, linterna{estado}, ajuste{cual,estado}, alarma{hora,minuto}, temporizador{segundos}, info{que}, pantalla{modo}.` : '';
             const usuarioMsg = `TAREA: ${tarea}\nPASO: ${paso + 1} de ${MAX_PASOS}\nHECHO: ${JSON.stringify(historial)}\n${apps.length ? `APPS INSTALADAS: ${JSON.stringify(apps)}\n` : ''}PANTALLA (${pantalla.paquete || 'desconocida'}): ${JSON.stringify(pantalla.nodos).slice(0, 24000)}`;
             let accion = null, ultimo = null;
             for (let intento = 0; intento < 2 && !accion; intento++) {
-                const msgs = [{ role: 'system', content: SISTEMA }, { role: 'user', content: usuarioMsg }];
+                const msgs = [{ role: 'system', content: SISTEMA + extra }, { role: 'user', content: usuarioMsg }];
                 if (ultimo) msgs.push({ role: 'assistant', content: ultimo }, { role: 'user', content: 'Esa acción no es válida para esta pantalla (índice que no existe, tipo desconocido o falta un dato). Da otra.' });
                 const r = await llm.completar({ mensajes: msgs, json: true, maxTokens: 300, temperatura: 0.1, rapido: true, timeout: 15000 });
                 if (!r) break;
                 ultimo = r.mensaje.content || '';
                 const o = llm.parsearJSON(ultimo);
-                accion = validarAccion(o?.accion || o, pantalla, apps);
+                accion = validarAccion(o?.accion || o, pantalla, apps, directas);
             }
             if (!accion) return res.json({ ok: true, accion: { tipo: 'preguntar', mensaje: 'No sé cómo seguir en esta pantalla. ¿Me dices qué toco?' } });
             logger.info(`[nexa manos] @${req.usuario} paso ${paso + 1}: ${accion.tipo}${accion.paquete ? ' ' + accion.paquete : ''}`);

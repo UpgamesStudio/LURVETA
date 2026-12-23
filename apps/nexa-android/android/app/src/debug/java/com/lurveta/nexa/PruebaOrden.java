@@ -11,6 +11,8 @@ import android.util.Log;
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es pasos '[{"tipo":"inicio"}]'
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es api http://10.0.2.2:8787 --es token x --es usuario prueba --es avisos 1
 //   adb shell am broadcast -n com.lurveta.nexa/.PruebaOrden --es tarea 'abre los ajustes'
+//   … --es foto 1 (toma la captura)   … --es olvida 1 (vuelve a probar /nexus/plan y /nexus/pantalla)   … --es estado x
+//   … --es falso 1   (abre la app de mensajería de mentira)
 //   … --es pedir 'busca arepas en google'   (como si se escribiera)   … --es voz 'nexa bloquea el celular'   (como si se oyera)   … --es panel 1
 public class PruebaOrden extends BroadcastReceiver {
     @Override
@@ -31,11 +33,24 @@ public class PruebaOrden extends BroadcastReceiver {
                 }).start();
             }
             if (i.hasExtra("escucha")) { if ("1".equals(i.getStringExtra("escucha"))) EscuchaNexa.encender(app); else EscuchaNexa.apagar(app); }
+            // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
+            if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
+            // Cómo está la pantalla, visto desde la app: encendida o no, bloqueada o no
+            if (i.hasExtra("estado")) {
+                android.os.PowerManager pm = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
+                android.app.KeyguardManager km = (android.app.KeyguardManager) app.getSystemService(Context.KEYGUARD_SERVICE);
+                Log.i("ManosNexa", "prueba: estado " + i.getStringExtra("estado") + ": encendida=" + (pm != null && pm.isInteractive()) + " bloqueado=" + (km != null && km.isKeyguardLocked()));
+                return;
+            }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde")) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
+            if (i.hasExtra("pin_prueba")) { ManosNexa.pruebaSecreto = "1".equals(i.getStringExtra("pin_prueba")); Log.i("ManosNexa", "prueba: el PIN llega por adb=" + ManosNexa.pruebaSecreto); return; }
+            if (i.hasExtra("olvida")) { m.olvidarServidor(); Log.i("ManosNexa", "prueba: vuelve a preguntar al servidor por el plan y las imágenes"); return; }
+            if (i.hasExtra("secreto")) { m.respuestaSecreta(i.getStringExtra("secreto")); return; }
             if (panel != null) { m.abrirPanel(false); return; }
+            if (i.hasExtra("foto")) { new Thread(() -> { String f = m.fotoDePantalla(); Log.i("ManosNexa", "prueba: foto " + (f == null ? "no hay" : "lista, " + f.length() / 1024 + " KB en base64")); }).start(); return; }
             if (i.hasExtra("responde")) { m.revisarLlamadas(); m.respuestaLlamada(i.getStringExtra("responde")); return; }
             if (voz != null) { String o = EscuchaNexa.orden(voz); Log.i("ManosNexa", "prueba: voz → " + (o == null ? "sin «nexa»" : "orden «" + o + "»")); if (o != null) m.despertar(o); return; }
             Log.i("ManosNexa", "prueba: aceptada=" + (pedir != null ? m.pedir(pedir) : pasos != null ? m.ordenar(pasos) : m.encargar(tarea)));

@@ -17,6 +17,9 @@ final class Red {
     static final class Respuesta {
         int status;
         JSONObject json = new JSONObject();
+        /** Un texto de la respuesta; "" si no viene o viene como null (optString de Android devolvería la palabra «null»). */
+        String txt(String clave) { return json.isNull(clave) ? "" : json.optString(clave, "").trim(); }
+        String txt(String clave, String siFalta) { String t = txt(clave); return t.isEmpty() ? siFalta : t; }
     }
 
     private Red() {}

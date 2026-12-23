@@ -24,6 +24,15 @@ Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia
     - WhatsApp y WhatsApp Business: «envíale a mamá por WhatsApp que ya voy». Busca el contacto, abre el chat
       con el texto y toca Enviar. Sin texto abre el chat y pregunta qué escribir; si dos contactos coinciden
       igual de bien pregunta a cuál, y la siguiente frase completa la orden.
+    - Abrir un chat y nada más (0.4): «entra al chat de mamá», «abre WhatsApp Business y entra al chat de mamá»,
+      «abre WhatsApp y busca a Juan». Va directo al chat por el número del contacto, sin buscar el nombre en la
+      pantalla (en la pestaña Novedades ese mismo nombre es su estado), comprueba que quedó en un chat y no
+      escribe ni envía nada. Si el contacto no existe o no está en WhatsApp, lo dice y no abre nada.
+    - La pantalla, de oído (0.4): «describe lo que hay en mi pantalla», «lee la pantalla», «traduce lo que dice
+      mi pantalla», «traduce la pantalla al inglés». Leer lo hace el teléfono solo. Describir y traducir se le
+      piden a Nexa por `/nexus/chat` con el texto de la pantalla (hasta 1500 caracteres con la pregunta), marcado
+      como dato y no como orden. Solo ve texto: fotos y dibujos todavía no (haría falta una captura y que el
+      servidor reciba imágenes). Lo escrito en campos de contraseña no se lee ni se manda.
     - Llamadas: «llama a mamá», «llama al 3001234567», «llama a Laura por WhatsApp». Busca el contacto como
       esté guardado («mamá» encuentra «Mamita»), y con el permiso de llamadas marca sola; sin él deja el número
       en el marcador. Si varios contactos coinciden, pregunta a cuál.
@@ -45,6 +54,17 @@ Nexa, la IA de Lurveta, como app instalable. Es un cliente: toda la inteligencia
   - Una **pregunta** («¿qué hay nuevo en Lurveta?») va a Nexa (`/nexus/chat`) y la respuesta se muestra y se lee.
   - Cualquier otra cosa se le encarga a Nexa, que decide los pasos en el servidor (`POST /nexus/manos`, ver
     «El servidor»). Si el servidor aún no lo tiene publicado, la app lo dice.
+  - **No hace algo distinto de lo pedido** (0.4, `Cuidado.java`). Cuando Nexa piensa los pasos y la orden era
+    solo abrir, entrar, buscar o mirar, ningún paso puede enviar, responder, llamar, publicar, pagar ni borrar:
+    no toca botones como «Enviar», «Responder», «Sticker» o «Llamar», ni figuras del panel de stickers o emojis,
+    ni «escribe y envía» fuera de un cuadro de búsqueda. Si el siguiente paso era uno de esos, se detiene y lo
+    dice en voz alta. No es un límite a lo que sí se pide: «mándale un sticker a mamá» sigue pudiendo enviarlo.
+    Además, en WhatsApp pasa primero a la pestaña Chats, salvo que la orden hable de estados, llamadas o canales.
+    Nació de un fallo real: «entra al chat de mamá» terminó respondiendo su estado con un sticker.
+  - **Panel y botón flotante** (0.4): el botón se arrastra con el dedo y recuerda su sitio, también tras reiniciar
+    o girar la pantalla. Al tocar el campo para escribir, Nexa deja de escuchar y de hablar hasta que se envíe o se
+    cierre el teclado (con el campo vacío, la escucha vuelve sola), y el panel sube por encima del teclado. «Di
+    nexa» sigue en pausa mientras el panel está abierto. Nexa ya no toma el eco de su propia voz como un pedido.
 - **Decisiones del agente de Nexa** (0.3, solo la cuenta del dueño): en Opciones, lo que el agente decidió en la
   plataforma y espera revisión, con «De acuerdo», «No estoy de acuerdo» y «Deshacer» (`/nexus/agente`).
 
@@ -89,12 +109,56 @@ escuchando en bucle y, cuando lo que oye contiene «nexa», abre el panel o ejec
 - Se probó un modelo sin conexión (Vosk, español pequeño): «nexa» no está en su vocabulario y con palabras
   parecidas daba demasiados falsos positivos. Un motor de palabra clave de verdad necesita una cuenta del dueño.
 
+### Entender como habla la gente (0.4)
+
+Tres niveles, en este orden:
+
+1. **Reglas en el teléfono** (`Ordenes.java`): lo simple y claro, al instante y sin internet. Aceptan muletillas
+   («oye», «porfa»), cortesías («¿me puedes abrir…?», «quiero que busques…»), nombres mal dictados («yutub»,
+   «espotifai», «briyo»), varias acciones en una frase y «no, mejor…». Brillo y volumen salen siempre por aquí
+   («bájale», «no veo nada», «más duro», «silencio»), igual que «apaga la pantalla» (que solo bloquea).
+2. **Plan del servidor** (`POST /nexus/plan`, contrato abajo): lo que las reglas no entienden. El modelo lee la frase
+   entera y devuelve un plan corto hecho solo con acciones que la app ya ejecuta directo. `Plan.java` valida ese plan
+   antes de ejecutarlo: tipos conocidos, datos en rango y nada que envíe, llame o publique si la frase no lo pidió.
+3. **Tocar la pantalla paso a paso** (`POST /nexus/manos`): último recurso. Nexa no se mira ni se toca a sí misma, se
+   detiene si repite sin avanzar, no abre Ajustes para lo que cambia directo, no apaga el celular sin confirmación y,
+   cuando no sabe por dónde se llega a algo, consulta una vez la ruta de menús de ese modelo de teléfono.
+
+`pruebas/habla.txt` (frases que deben salir todas) y `pruebas/habla-nuevas.txt` (frases escritas después de ajustar
+las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 entendía 16 y la 0.4 entiende 31.
+
+- «Pon el primero», «ese», «ponlo», «el segundo» abren lo que **ya está en pantalla**: esperan a que carguen los
+  resultados, saltan anuncios, no tocan botones que instalan o compran y comprueban si empezó a sonar.
+- «¿Qué puedes hacer?» sale de `Capacidades.java`, la única lista de capacidades: dice solo lo que está activo según
+  los permisos, y la ayuda de la app sale de la misma lista.
+- La pantalla se pregunta como habla la gente: «¿qué estoy viendo?», «¿qué dice ahí?», «tradúceme esto», «¿quién me
+  escribió?», «¿qué puedo tocar aquí?». Dice primero lo importante; el detalle, con «sigue».
+- Para describir, Nexa **mira** la pantalla: manda una captura a `POST /nexus/pantalla` (JPEG, lado mayor de 1280 px; no
+  se guarda en el teléfono y Nexa no sale en ella) y dice lo que el servidor responde, así que también ve fotos y
+  videos. Leer, traducir y las preguntas usan el texto de la pantalla, que es exacto; la imagen solo cuando casi no hay
+  texto. Si el servidor aún no tiene esa pieza (404) o no hay captura (Android 10 o una pantalla protegida), sigue con
+  el texto. Cada captura gasta un mensaje del cupo de Nexa.
+- Solo se dice el resultado, nunca la bitácora de pasos, y nunca «Hecho» delante de un fallo.
+
+### Pantalla apagada o bloqueada (0.4)
+
+- «Nexa, prende el celular y abre TikTok»: enciende la pantalla, quita el bloqueo si no tiene PIN y sigue con la orden.
+- Con PIN: Nexa lo pide en voz alta y lo marca en el teclado del bloqueo. El PIN se oye **solo** con el reconocimiento
+  de voz del propio teléfono (Android 12 o más nuevo); si el teléfono no lo tiene, no se pide y lo marca la persona.
+  No se guarda, no se muestra (el panel enseña «••••»), no se repite, no se registra y no sale del teléfono. Tras un
+  PIN que no entra hay un solo intento más. Patrón, huella y contraseña los pone la persona.
+- Si el bloqueo lo quita la persona, lo que había pedido se hace apenas desbloquea (hasta tres minutos después).
+- Sin desbloquear responde: hora, batería y conexión, volumen, brillo, música (pausa, siguiente), linterna, wifi,
+  bloquear y contestar llamadas. Lo que muestra mensajes, contactos o apps espera al desbloqueo.
+- Riesgo que el dueño conoce: quien esté cerca oye el PIN.
+
 ## Qué NO hace todavía
 
 - Los avisos no llegan al instante ni con el teléfono en ahorro de batería estricto: para eso hace falta push de
   verdad (Firebase + registro de dispositivos en el servidor).
 - Apagar del todo depende de cómo dibuje cada marca su menú de apagado: la app lo abre y toca «Apagar» (dos
   veces si pide confirmar); si el teléfono pide deslizar, ese gesto queda en la persona.
+- Que «nexa» siga escuchando con la pantalla apagada depende de cada marca (ahorro de batería): solo se comprueba en el teléfono real.
 - Llamadas de WhatsApp que entran: no las anuncia ni las contesta (no pasan por el teléfono de Android).
 - Colgar por voz durante una llamada: mientras hay llamada el micrófono es de la llamada, así que Nexa no oye «cuelga».
 - SMS: no los envía.
@@ -140,6 +204,17 @@ derecha) aparece «Permitir ajustes restringidos». La app guía esos dos pasos.
   La Política de Privacidad tendrá que decirlo antes de publicarla.
 
 ### El servidor (lo lleva la tarea dueña del código de Nexa)
+
+**`POST /nexus/plan`** (pedido en la 0.4): recibe `{ frase, contexto: { paquete, sitio, equipo, anterior? }, acciones }` y
+responde una de cuatro cosas: `pasos` (1 a 6 acciones de `Plan.ACCIONES` con sus datos), `pregunta` (una sola, corta),
+`charla: true` (va a `/nexus/chat`) o `improvisar: true` (va a `/nexus/manos`). Mientras el servidor responda 404, la
+app sigue como antes. `pruebas/servidor-prueba.cjs` lo simula para las pruebas del emulador. No gasta del cupo del chat.
+
+**`POST /nexus/pantalla`** (0.4): `{ imagen: "data:image/jpeg;base64,…", modo: describir|traducir|preguntar, pregunta?, idioma? }`
+→ `{ ok, texto }`. 413 = imagen muy pesada (la app reintenta una vez, más pequeña); 429 y 402 se dicen tal cual.
+
+**`POST /nexus/manos`** recibe además `acciones` (lo que la app hace directo) y puede responder con una de ellas
+(`buscar`, `musica`, `brillo`, `volumen`…) en vez de tocar la pantalla.
 
 Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras no esté publicada, la app responde
 «todavía no puedo pensar los pasos» y no muestra las decisiones del agente.
@@ -208,6 +283,9 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
   el emulador) y permiso de http únicamente hacia `10.0.2.2` (el servidor simulado de las pruebas).
 - `…/Ordenes.java` — las órdenes directas (Java puro) y `…/Parecido.java` — nombres parecidos; se prueban sin Android con
   `pruebas/OrdenesPrueba.java` y `pruebas/ParecidoPrueba.java`. `PanelNexa.java`: botón flotante y panel. `EscuchaNexa.java`: «di nexa».
+- `…/Capacidades.java` — la lista única de lo que sabe hacer; `…/Plan.java` — valida el plan del servidor; `…/Cuidado.java` — el
+  freno a lo que nadie pidió. Pruebas sin Android: `pruebas/CapacidadesPrueba.java`, `PlanPrueba.java`, `CuidadoPrueba.java` y
+  `HablaPrueba.java` (frases de habla real en `habla.txt` y `habla-nuevas.txt`).
 - `pruebas/interfaz.cjs` — prueba de la interfaz en un navegador con tamaño de celular (API, voz, avisos y manos simulados).
 - `pruebas/servidor-prueba.cjs` — servidor simulado (avisos y un cerebro de guion) para probar en el emulador.
 - `.github/workflows/apk-nexa.yml` — corre la prueba y compila el APK (artefacto «Nexa-apk»).

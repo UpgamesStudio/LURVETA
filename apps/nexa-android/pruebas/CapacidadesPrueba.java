@@ -1,0 +1,41 @@
+package com.lurveta.nexa;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+// Prueba de la lista única de capacidades (Capacidades.java) y de que cada ejemplo que anuncia es de verdad
+// una orden directa (Ordenes.java). Sin Android:
+//   javac -d /tmp/ordenes …/Ordenes.java …/Parecido.java …/Capacidades.java pruebas/CapacidadesPrueba.java
+//   java -cp /tmp/ordenes com.lurveta.nexa.CapacidadesPrueba
+public class CapacidadesPrueba {
+    static int bien = 0, mal = 0;
+    static void ok(String que, boolean v) { if (v) bien++; else { mal++; System.out.println("  ✗ " + que); } }
+
+    public static void main(String[] a) {
+        String todo = Capacidades.dicho(Collections.<String>emptySet());
+        ok("lo dicho nombra llamar", todo.contains("llamar") && todo.contains("WhatsApp") && todo.contains("brillo") && todo.contains("pantalla") && todo.contains("publicar"));
+        ok("lo dicho es corto para oírlo (" + todo.length() + ")", todo.length() < 520);
+        ok("lo dicho no trae símbolos", !todo.matches("(?s).*[*#`_\\[\\]].*"));
+        String sin = Capacidades.dicho(Arrays.asList("contactos", "llamadas", "archivos"));
+        ok("sin Contactos no ofrece llamar ni WhatsApp", !sin.contains("llamar,") && !sin.contains("WhatsApp") && !sin.contains("contestar"));
+        ok("sin Contactos dice qué permiso falta", sin.contains("Contactos") && sin.contains("Teléfono") && sin.contains("archivos"));
+        ok("sin archivos no ofrece publicar", !sin.contains("publicar archivos"));
+        String lista = Capacidades.lista(Collections.<String>emptySet());
+        ok("la lista tiene una línea por capacidad", lista.split("\n- ").length - 1 == Capacidades.TODAS.length);
+        ok("la lista sin permisos separa lo que falta", Capacidades.lista(Arrays.asList("contactos")).contains("Con un permiso más también puedo") && Capacidades.lista(Arrays.asList("contactos")).contains("(falta Contactos)"));
+        ok("las negritas de la lista cierran", lista.split("\\*\\*", -1).length % 2 == 1);
+        ok("los ejemplos dichos son frases", Capacidades.ejemplosDichos(Collections.<String>emptySet()).startsWith("Por ejemplo: «abre WhatsApp»"));
+        ok("la ayuda tiene sus líneas", Capacidades.ayuda().split("\n").length == Capacidades.TODAS.length - 1);
+        // Cada ejemplo anunciado tiene que ser una orden directa de verdad (o, en Lurveta, una pregunta para Nexa)
+        for (Capacidades.C c : Capacidades.TODAS) {
+            if (c.clave.equals("contestar")) continue;
+            for (String e : c.ejemplos.split(" · ")) {
+                String r = Ordenes.entender(e);
+                if (c.clave.equals("lurveta")) ok("«" + e + "» va a Nexa", r == null && Ordenes.esPregunta(e));
+                else ok("«" + e + "» es una orden directa", r != null);
+            }
+        }
+        System.out.println(bien + " bien · " + mal + " mal");
+        System.exit(mal == 0 ? 0 : 1);
+    }
+}
