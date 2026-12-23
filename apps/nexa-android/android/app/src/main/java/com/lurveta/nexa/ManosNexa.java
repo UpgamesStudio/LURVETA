@@ -5,6 +5,7 @@ import android.Manifest;
 import android.accessibilityservice.GestureDescription;
 import android.app.SearchManager;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.database.Cursor;
@@ -13,15 +14,24 @@ import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
 import android.media.AudioManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.StatFs;
 import android.os.SystemClock;
+import android.provider.AlarmClock;
 import android.provider.ContactsContract;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.telephony.PhoneNumberUtils;
 import android.telephony.TelephonyManager;
 import android.util.DisplayMetrics;
@@ -32,6 +42,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -220,9 +231,37 @@ public class ManosNexa extends AccessibilityService {
         if (orden == null || orden.trim().isEmpty()) panel.abrir(true); else panel.enviar(orden);
     }
 
+    // Lo que quedó a medias y la siguiente frase completa: el texto de un WhatsApp o cuál contacto era
+    private volatile JSONObject espera;
+    private volatile long esperaHasta;
+
+    private void esperar(String falta, String contacto, String app, String texto) {
+        try {
+            espera = new JSONObject().put("falta", falta).put("contacto", contacto == null ? "" : contacto).put("app", app == null ? "" : app).put("texto", texto == null ? "" : texto);
+            esperaHasta = SystemClock.uptimeMillis() + 90000;
+        } catch (Exception e) { espera = null; }
+    }
+
     /** Lo que la persona pide, escrito o dicho: orden directa, pregunta para Nexa o tarea que Nexa piensa. */
     boolean pedir(String texto) {
         if (texto == null || texto.trim().isEmpty()) return false;
+        if (ocupado) return false;
+        JSONObject e = espera;
+        espera = null;
+        if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
+            String t = texto.trim(), l = norma(t);
+            try {
+                if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*"))
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo, no envío nada")).toString());
+                boolean eraTexto = "texto".equals(e.optString("falta"));
+                if (!eraTexto || Ordenes.entender(t) == null) {
+                    JSONObject p = new JSONObject().put("tipo", "whatsapp").put("app", e.optString("app"))
+                        .put("contacto", eraTexto ? e.optString("contacto") : t.replaceAll("(?i)^(?:a|al|es|el de|la de|con)\\s+", ""))
+                        .put("texto", eraTexto ? t.replaceAll("(?i)^(?:que diga|dile que|dile|escribele que|que)\\s+", "") : e.optString("texto"));
+                    return ordenar(new JSONArray().put(p).toString());
+                }
+            } catch (Exception ignorada) { /* sigue como un pedido nuevo */ }
+        }
         String pasos = Ordenes.entender(texto);
         if (pasos != null) return ordenar(pasos);
         return Ordenes.esPregunta(texto) ? conversar(texto) : encargar(texto);
@@ -259,7 +298,7 @@ public class ManosNexa extends AccessibilityService {
 
     private void terminar(boolean bien, String codigo, String mensaje, JSONArray hechos) {
         JSONObject r = new JSONObject();
-        try { r.put("ok", bien).put("codigo", codigo).put("mensaje", mensaje == null ? "" : mensaje).put("pasos", hechos); } catch (Exception ignorada) { /* claves fijas */ }
+        try { r.put("ok", bien).put("codigo", codigo).put("mensaje", mensaje == null ? "" : mensaje).put("pasos", hechos).put("espera", espera != null); } catch (Exception ignorada) { /* claves fijas */ }
         Log.i(TAG, "fin ok=" + bien + " codigo=" + codigo + " pasos=" + hechos.length());
         ultimo = r.toString();
         ocupado = false;
@@ -289,8 +328,23 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private List<Nodo> leer() {
+        return leer(getRootInActiveWindow());
+    }
+
+    /** Todas las ventanas a la vista (el menú de apagado o un panel del sistema no siempre son «la ventana activa»). */
+    private List<Nodo> leerTodo() {
         List<Nodo> out = new ArrayList<>();
-        AccessibilityNodeInfo raiz = getRootInActiveWindow();
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) {
+                if (w.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue;      // nuestras propias ventanas
+                out.addAll(leer(w.getRoot()));
+            }
+        } catch (Exception ignorada) { /* sin permiso para ver ventanas: queda la activa */ }
+        return out.isEmpty() ? leer() : out;
+    }
+
+    private List<Nodo> leer(AccessibilityNodeInfo raiz) {
+        List<Nodo> out = new ArrayList<>();
         if (raiz == null) return out;
         ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>();
         cola.add(raiz);
@@ -367,6 +421,16 @@ public class ManosNexa extends AccessibilityService {
             if (soloEditables && !n.edita) continue;
             int p = Math.max(puntos(norma(n.texto), q), puntos(norma(n.desc), q));
             if (p == 0) continue;
+            p = p * 2 + (n.clic ? 1 : 0);
+            if (p > nota) { nota = p; mejor = n; }
+        }
+        if (mejor != null) return mejor;
+        // Nada coincide tal cual: el que más se parece («buscar» ↔ «Búsqueda», una letra cambiada por el dictado)
+        for (Nodo n : nodos) {
+            if (soloEditables && !n.edita) continue;
+            if (n.texto.length() > 40 && n.desc.length() > 40) continue;
+            int p = Math.max(n.texto.length() > 40 ? 0 : Parecido.nota(n.texto, texto), n.desc.length() > 40 ? 0 : Parecido.nota(n.desc, texto));
+            if (p < 60) continue;
             p = p * 2 + (n.clic ? 1 : 0);
             if (p > nota) { nota = p; mejor = n; }
         }
@@ -456,6 +520,18 @@ public class ManosNexa extends AccessibilityService {
                 if (Build.VERSION.SDK_INT < 28) return new Hecho(tipo, false, "Esta versión de Android no deja tomar capturas desde una app");
                 return global(tipo, GLOBAL_ACTION_TAKE_SCREENSHOT, "Tomé una captura de pantalla");
             case "ajustes_rapidos": return global(tipo, GLOBAL_ACTION_QUICK_SETTINGS, "Abrí los ajustes rápidos");
+            case "apagar": return apagar(a.optString("modo", "apagar"));
+            case "info": return info(a.optString("que"));
+            case "linterna": return linterna(!"apagar".equals(a.optString("estado")));
+            case "ajuste": return ajuste(a.optString("cual"), !"apagar".equals(a.optString("estado")));
+            case "alarma": return reloj(new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, a.optInt("hora")).putExtra(AlarmClock.EXTRA_MINUTES, a.optInt("minuto")).putExtra(AlarmClock.EXTRA_MESSAGE, "Nexa"),
+                "alarma", "Puse una alarma para las " + a.optInt("hora") + ":" + (a.optInt("minuto") < 10 ? "0" : "") + a.optInt("minuto"));
+            case "temporizador": {
+                int seg = Math.max(1, Math.min(a.optInt("segundos", 60), 86400));
+                return reloj(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, seg).putExtra(AlarmClock.EXTRA_MESSAGE, "Nexa"),
+                    "temporizador", "Puse un temporizador de " + (seg % 3600 == 0 ? seg / 3600 + " h" : seg % 60 == 0 ? seg / 60 + " min" : seg + " s"));
+            }
+            case "decir": return new Hecho(tipo, true, texto);
             case "atras": return global(tipo, GLOBAL_ACTION_BACK, "Volví atrás");
             case "inicio": return global(tipo, GLOBAL_ACTION_HOME, "Fui al inicio");
             case "recientes": return global(tipo, GLOBAL_ACTION_RECENTS, "Abrí las apps recientes");
@@ -532,6 +608,7 @@ public class ManosNexa extends AccessibilityService {
         if (!instalada(pk)) return new Hecho("whatsapp", false, "No encontré WhatsApp en este teléfono");
         String[] c = buscarContacto(contacto, pk);
         if (c == null) return new Hecho("whatsapp", false, "No encontré a «" + contacto + "» en tus contactos");
+        if (c[0] == null) { esperar("contacto", null, app, texto); return new Hecho("whatsapp", false, "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo"); }
         boolean conTexto = texto != null && !texto.trim().isEmpty();
         try {
             Uri u = Uri.parse("https://api.whatsapp.com/send?phone=" + c[1] + (conTexto ? "&text=" + Uri.encode(texto.trim()) : ""));
@@ -539,7 +616,7 @@ public class ManosNexa extends AccessibilityService {
         } catch (Exception e) {
             return new Hecho("whatsapp", false, "No pude abrir el chat con " + c[0]);
         }
-        if (!conTexto) return new Hecho("whatsapp", true, "Abrí el chat de WhatsApp con " + c[0] + ". Dime qué le escribo");
+        if (!conTexto) { esperar("texto", c[0], app, null); return new Hecho("whatsapp", true, "Abrí el chat de WhatsApp con " + c[0] + ". Dime qué le escribo"); }
         long fin = SystemClock.uptimeMillis() + 10000;
         Nodo boton = null;
         while (boton == null && SystemClock.uptimeMillis() < fin && !parar) {
@@ -553,39 +630,59 @@ public class ManosNexa extends AccessibilityService {
         return tocar(boton) ? new Hecho("whatsapp", true, "Le envié a " + c[0] + " por WhatsApp: «" + corto(texto.trim()) + "»") : new Hecho("whatsapp", false, "Dejé el mensaje escrito para " + c[0] + ", pero no pude tocar Enviar");
     }
 
-    /** El contacto que mejor coincide con el nombre: { nombre, número internacional solo con dígitos } o null. */
+    /**
+     * El contacto que mejor coincide con el nombre: { nombre, número internacional solo con dígitos }, o null si no hay.
+     * Si varios contactos distintos coinciden igual de bien, no elige: devuelve { null, "Ana, Ana María" } para preguntar,
+     * porque un mensaje enviado a quien no era no se puede recoger.
+     */
     private String[] buscarContacto(String pedido, String paqueteWa) {
-        String q = norma(pedido);
+        String q = Parecido.llano(pedido).replaceAll("^(?:mi|a mi|el|la|al|a) ", "");
         if (q.isEmpty()) return null;
-        String nombre = null, numero = null;
-        int nota = 0;
+        // nombre llano → { nombre, número, nota }
+        java.util.LinkedHashMap<String, String[]> vistos = new java.util.LinkedHashMap<>();
         String mime = "com.whatsapp.w4b".equals(paqueteWa) ? "vnd.android.cursor.item/vnd.com.whatsapp.w4b.profile" : "vnd.android.cursor.item/vnd.com.whatsapp.profile";
         // 1) Los contactos que WhatsApp ya enlazó traen el número tal como lo usa WhatsApp
         try (Cursor c = getContentResolver().query(ContactsContract.Data.CONTENT_URI, new String[] { ContactsContract.Data.DISPLAY_NAME, ContactsContract.Data.DATA1 }, ContactsContract.Data.MIMETYPE + "=?", new String[] { mime }, null)) {
             while (c != null && c.moveToNext()) {
-                int p = puntos(norma(c.getString(0)), q) * 2 + 1;
+                int p = Parecido.nota(c.getString(0), q);
                 String n = s(c.getString(1)).replaceAll("@.*$", "").replaceAll("\\D", "");
-                if (p > 1 && p > nota && n.length() >= 8) { nota = p; nombre = c.getString(0); numero = n; }
+                if (p >= Parecido.MINIMO && n.length() >= 8) anotar(vistos, c.getString(0), n, p + 1);
             }
         } catch (Exception ignorada) { /* sin esas filas */ }
-        // 2) Si no, el teléfono guardado, llevado a formato internacional con el país de la SIM
-        if (numero == null) {
-            String pais = "";
-            TelephonyManager tm = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
-            if (tm != null) pais = s(tm.getSimCountryIso()).isEmpty() ? s(tm.getNetworkCountryIso()) : s(tm.getSimCountryIso());
-            if (pais.isEmpty()) pais = java.util.Locale.getDefault().getCountry();
-            try (Cursor c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, new String[] { ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER }, null, null, null)) {
-                while (c != null && c.moveToNext()) {
-                    int p = puntos(norma(c.getString(0)), q) * 2;
-                    if (p == 0 || p <= nota) continue;
-                    String e164 = s(c.getString(2));
-                    if (e164.isEmpty()) e164 = s(PhoneNumberUtils.formatNumberToE164(s(c.getString(1)), pais.toUpperCase()));
-                    String n = e164.replaceAll("\\D", "");
-                    if (n.length() >= 8) { nota = p; nombre = c.getString(0); numero = n; }
-                }
-            } catch (Exception ignorada) { /* sin contactos */ }
+        // 2) Y el teléfono guardado, llevado a formato internacional con el país de la SIM
+        String pais = "";
+        TelephonyManager tm = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+        if (tm != null) pais = s(tm.getSimCountryIso()).isEmpty() ? s(tm.getNetworkCountryIso()) : s(tm.getSimCountryIso());
+        if (pais.isEmpty()) pais = java.util.Locale.getDefault().getCountry();
+        try (Cursor c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, new String[] { ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER }, null, null, null)) {
+            while (c != null && c.moveToNext()) {
+                int p = Parecido.nota(c.getString(0), q);
+                if (p < Parecido.MINIMO) continue;
+                String e164 = s(c.getString(2));
+                if (e164.isEmpty()) e164 = s(PhoneNumberUtils.formatNumberToE164(s(c.getString(1)), pais.toUpperCase()));
+                String n = e164.replaceAll("\\D", "");
+                if (n.length() >= 8) anotar(vistos, c.getString(0), n, p);
+            }
+        } catch (Exception ignorada) { /* sin contactos */ }
+        if (vistos.isEmpty()) return null;
+        String[] mejor = null;
+        for (String[] v : vistos.values()) if (mejor == null || Integer.parseInt(v[2]) > Integer.parseInt(mejor[2])) mejor = v;
+        int tope = Integer.parseInt(mejor[2]);
+        // ¿Hay otra persona que coincide casi igual? Un nombre exacto (100) gana solo; «juan» con dos Juanes, no.
+        StringBuilder otros = new StringBuilder(mejor[0]);
+        int cuantos = 1;
+        for (String[] v : vistos.values()) {
+            if (v == mejor || Integer.parseInt(v[2]) < tope - 8 || tope >= 100) continue;
+            if (cuantos++ < 4) otros.append(", ").append(v[0]);
         }
-        return numero == null ? null : new String[] { nombre, numero };
+        if (cuantos > 1) return new String[] { null, otros.toString() };
+        return new String[] { mejor[0], mejor[1] };
+    }
+
+    private static void anotar(java.util.Map<String, String[]> vistos, String nombre, String numero, int nota) {
+        String k = Parecido.compacto(nombre);
+        String[] ya = vistos.get(k);
+        if (ya == null || nota > Integer.parseInt(ya[2])) vistos.put(k, new String[] { nombre, numero, String.valueOf(nota) });
     }
 
     /** «busca recetas de arepas», «busca X en YouTube», «busca X en Maps». */
@@ -643,6 +740,135 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("media", true, dicho);
     }
 
+    // ── El propio teléfono ──────────────────────────────────────────────────────
+    /**
+     * «Apaga el celular»: abre el menú de apagado y toca «Apagar» (o «Reiniciar»), dos veces si el teléfono pide
+     * confirmar. Cada marca dibuja ese menú a su manera; si el suyo pide deslizar, ese gesto no se puede asegurar.
+     */
+    private Hecho apagar(String modo) {
+        if (!performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)) return new Hecho("apagar", false, "Android no me dejó abrir el menú de apagado");
+        if ("menu".equals(modo)) return new Hecho("apagar", true, "Abrí el menú de apagado");
+        boolean reiniciar = "reiniciar".equals(modo);
+        String[] claves = reiniciar ? new String[] { "reiniciar", "restart", "reboot" } : new String[] { "apagar", "power off", "shut down", "apagado" };
+        String verbo = reiniciar ? "Reiniciar" : "Apagar";
+        int toques = 0;
+        long fin = SystemClock.uptimeMillis() + 5000;
+        while (SystemClock.uptimeMillis() < fin && toques < 2 && !parar) {
+            dormir(toques == 0 ? 700 : 1300);
+            Nodo n = null;
+            for (Nodo x : leerTodo()) {
+                String t = norma(x.texto), d = norma(x.desc);
+                if (t.contains("emergencia") || d.contains("emergencia") || t.contains("emergency") || d.contains("emergency")) continue;
+                for (String c : claves) if (t.equals(c) || d.equals(c) || t.startsWith(c + " ") || d.startsWith(c + " ")) { n = x; break; }
+                if (n != null) break;
+            }
+            if (n == null) { if (toques > 0) break; continue; }
+            if (!tocar(n)) break;
+            toques++;
+            fin = Math.max(fin, SystemClock.uptimeMillis() + 2500);
+        }
+        if (toques == 0) return new Hecho("apagar", false, "Abrí el menú de apagado, pero no encontré el botón «" + verbo + "». En este teléfono ese último toque queda en ti");
+        return new Hecho("apagar", true, "Abrí el menú de apagado y toqué «" + verbo + "»" + (toques > 1 ? " dos veces" : "") + ". Si el teléfono sigue encendido, pide un gesto que no puedo hacer por ti");
+    }
+
+    /** Lo que el teléfono sabe de sí mismo, sin servidor: batería, hora, fecha, espacio, volumen y conexión. */
+    private Hecho info(String que) {
+        try {
+            switch (que) {
+                case "bateria": {
+                    BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
+                    Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                    int pct = bm == null ? -1 : bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                    if ((pct <= 0 || pct > 100) && i != null && i.getIntExtra(BatteryManager.EXTRA_SCALE, 0) > 0) pct = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                    if (pct < 0 || pct > 100) return new Hecho("info", false, "No pude leer la batería");
+                    int estado = i == null ? -1 : i.getIntExtra(BatteryManager.EXTRA_STATUS, -1), enchufe = i == null ? 0 : i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+                    String t = "La batería está al " + pct + " por ciento";
+                    if (estado == BatteryManager.BATTERY_STATUS_FULL) t += " y ya está llena";
+                    else if (estado == BatteryManager.BATTERY_STATUS_CHARGING || enchufe != 0) {
+                        t += " y se está cargando";
+                        long falta = Build.VERSION.SDK_INT >= 28 && bm != null ? bm.computeChargeTimeRemaining() : -1;
+                        if (falta > 60000) t += ". Le faltan unos " + (falta >= 3600000 ? (falta / 3600000) + " h " : "") + ((falta % 3600000) / 60000) + " min para llenarse";
+                    } else t += " y no se está cargando" + (pct <= 15 ? ". Queda poca" : "");
+                    return new Hecho("info", true, t);
+                }
+                case "hora": return new Hecho("info", true, "Son las " + new java.text.SimpleDateFormat("h:mm a", new java.util.Locale("es")).format(new java.util.Date()).replace("a. m.", "de la mañana").replace("p. m.", "de la tarde").replace("AM", "de la mañana").replace("PM", "de la tarde"));
+                case "fecha": return new Hecho("info", true, "Hoy es " + new java.text.SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", new java.util.Locale("es")).format(new java.util.Date()));
+                case "almacenamiento": {
+                    StatFs st = new StatFs(Environment.getDataDirectory().getPath());
+                    double libre = st.getAvailableBytes() / 1e9, total = st.getTotalBytes() / 1e9;
+                    return new Hecho("info", true, String.format(new java.util.Locale("es"), "Te quedan %.1f GB libres de %.0f GB", libre, total));
+                }
+                case "volumen": {
+                    AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                    int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                    return new Hecho("info", true, "El volumen de la música está al " + (max > 0 ? am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max : 0) + " por ciento");
+                }
+                case "red": {
+                    ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                    NetworkCapabilities nc = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
+                    if (nc == null || !nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return new Hecho("info", true, "Ahora mismo no tienes conexión a internet");
+                    String por = nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "por wifi" : nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "por datos móviles" : "por otra red";
+                    return new Hecho("info", true, "Tienes conexión " + por + (nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) ? " y funciona" : ", pero Android no ha confirmado que haya internet"));
+                }
+                default: return new Hecho("info", false, "Eso del teléfono todavía no lo sé leer");
+            }
+        } catch (Exception e) {
+            return new Hecho("info", false, "No pude leer ese dato del teléfono");
+        }
+    }
+
+    private Hecho linterna(boolean encender) {
+        try {
+            CameraManager cm = (CameraManager) getSystemService(CAMERA_SERVICE);
+            for (String id : cm.getCameraIdList()) {
+                Boolean flash = cm.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                if (flash == null || !flash) continue;
+                cm.setTorchMode(id, encender);
+                return new Hecho("linterna", true, encender ? "Encendí la linterna" : "Apagué la linterna");
+            }
+            return new Hecho("linterna", false, "Este teléfono no tiene linterna");
+        } catch (Exception e) {
+            return new Hecho("linterna", false, "No pude usar la linterna");
+        }
+    }
+
+    // Alarmas y temporizadores van a la app de reloj del teléfono, sin abrirla
+    private Hecho reloj(Intent i, String tipo, String dicho) {
+        try {
+            startActivity(i.putExtra(AlarmClock.EXTRA_SKIP_UI, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return new Hecho(tipo, true, dicho);
+        } catch (Exception e) {
+            return new Hecho(tipo, false, "La app de reloj de este teléfono no aceptó el pedido");
+        }
+    }
+
+    /**
+     * Wifi y Bluetooth: Android ya no deja que una app los cambie directo, así que abre su panel y toca el interruptor.
+     */
+    private Hecho ajuste(String cual, boolean encender) {
+        boolean wifi = "wifi".equals(cual);
+        String nombre = wifi ? "el wifi" : "el Bluetooth";
+        try {
+            Intent i = wifi && Build.VERSION.SDK_INT >= 29 ? new Intent(Settings.Panel.ACTION_WIFI) : new Intent(wifi ? Settings.ACTION_WIFI_SETTINGS : Settings.ACTION_BLUETOOTH_SETTINGS);
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            return new Hecho("ajuste", false, "No pude abrir los ajustes de " + (wifi ? "wifi" : "Bluetooth"));
+        }
+        long fin = SystemClock.uptimeMillis() + 5000;
+        Nodo palanca = null;
+        while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
+            dormir(600);
+            for (Nodo n : leerTodo()) if (n.clase.contains("Switch") && n.r.width() > 0) { palanca = n; break; }
+        }
+        if (palanca == null) return new Hecho("ajuste", false, "Te abrí los ajustes de " + (wifi ? "wifi" : "Bluetooth") + ", pero no encontré el interruptor. Ese toque queda en ti");
+        boolean estaba = palanca.info.isChecked();
+        if (estaba == encender) { performGlobalAction(GLOBAL_ACTION_BACK); return new Hecho("ajuste", true, (wifi ? "El wifi" : "El Bluetooth") + " ya estaba " + (encender ? "encendido" : "apagado")); }
+        boolean ok = tocar(palanca);
+        dormir(900);
+        performGlobalAction(GLOBAL_ACTION_BACK);
+        return ok ? new Hecho("ajuste", true, (encender ? "Encendí " : "Apagué ") + nombre) : new Hecho("ajuste", false, "Te abrí los ajustes, pero no pude tocar el interruptor de " + (wifi ? "wifi" : "Bluetooth"));
+    }
+
     /** Abre una app por nombre («whatsapp») o por paquete. Devuelve su nombre, o null si no está instalada. */
     private String abrirApp(String pedido) {
         String[] app = buscarApp(pedido);
@@ -657,18 +883,21 @@ public class ManosNexa extends AccessibilityService {
         }
     }
 
-    /** La app instalada que mejor coincide con el nombre o paquete pedido: { paquete, nombre } o null. */
+    /**
+     * La app instalada que mejor coincide con el nombre o paquete pedido: { paquete, nombre } o null.
+     * No hace falta el nombre exacto: vale «tik tok», «Tik», «wasap», «espotifai» o «ajustes» (ver Parecido).
+     */
     private String[] buscarApp(String pedido) {
         PackageManager pm = getPackageManager();
-        String q = norma(pedido);
-        if (q.isEmpty()) return null;
+        if (pedido == null || Parecido.compacto(pedido).isEmpty()) return null;
         String paquete = null, nombre = null;
         int nota = 0;
         for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
             String etiqueta = s(r.loadLabel(pm)), pk = r.activityInfo.packageName;
-            int p = pk.equalsIgnoreCase(pedido.trim()) ? 5 : puntos(norma(etiqueta), q);
-            if (p == 0 && q.length() >= 4 && q.contains(norma(etiqueta)) && norma(etiqueta).length() >= 4) p = 1;
-            if (p > nota) { nota = p; paquete = pk; nombre = etiqueta; }
+            int p = pk.equalsIgnoreCase(pedido.trim()) ? 101 : Parecido.notaConAlias(etiqueta, pedido);
+            if (p < Parecido.MINIMO) continue;
+            // a igual nota, el nombre más corto: «google» es Google antes que Google Fotos
+            if (p > nota || (p == nota && nombre != null && etiqueta.length() < nombre.length())) { nota = p; paquete = pk; nombre = etiqueta; }
         }
         return paquete == null ? null : new String[] { paquete, nombre };
     }

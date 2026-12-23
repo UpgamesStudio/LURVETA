@@ -5,7 +5,7 @@
     android:summary="@string/manos_resumen"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagDefault|flagReportViewIds"
+    android:accessibilityFlags="flagDefault|flagReportViewIds|flagRetrieveInteractiveWindows"
     android:notificationTimeout="80"
     android:canRetrieveWindowContent="true"
     android:canPerformGestures="true"

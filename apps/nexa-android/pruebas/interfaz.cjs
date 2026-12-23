@@ -78,7 +78,7 @@ const RESPUESTAS = {
   const pedidos = [];
   let chat = 'formato', estadoChat = 200, historial = [], cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 7, lurs: { activo: false } };
 
-  let noLeidas = 2;
+  let noLeidas = 2, agente = null;
   async function contexto({ conVoz = true, conTelefono = false, token = '' } = {}) {
     const ctx = await b.newContext({ viewport: { width: 412, height: 892 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO' });
     if (conVoz) await ctx.addInitScript(NATIVO);
@@ -98,6 +98,8 @@ const RESPUESTAS = {
       if (u.pathname === '/nexus/historial') return req.method() === 'DELETE' ? json(200, { ok: true }) : json(200, { ok: true, historial });
       if (u.pathname === '/nexus/cuota') return json(200, cuota);
       if (u.pathname === '/search/query') return json(200, { items: ITEMS.slice(0, 2) });
+      if (u.pathname === '/nexus/agente') return agente ? json(200, agente) : json(404, {});
+      if (/^\/nexus\/agente\/decisiones\/[a-f\d]{24}\/(revisar|deshacer)$/.test(u.pathname)) return json(200, { ok: true });
       if (/^\/notificaciones\/count\/[^/]+$/.test(u.pathname)) return json(200, { success: true, noLeidas });
       if (/^\/notificaciones\/marcar-leidas\/[^/]+$/.test(u.pathname) && req.method() === 'PUT') { noLeidas = 0; return json(200, { success: true }); }
       if (/^\/notificaciones\/[^/]+$/.test(u.pathname) && req.method() === 'GET') return json(200, { success: true, notificaciones: AVISOS().map(a => noLeidas ? a : { ...a, leida: true }), noLeidas });
@@ -253,6 +255,9 @@ const RESPUESTAS = {
     // ── 5 · Avisos de Lurveta ─────────────────────────────────────────────────
     c.seccion('Avisos de Lurveta');
     estadoChat = 200; chat = 'formato';
+    agente = { ok: true, encendido: true, actua: false, modo: 'observador', resumen: {}, pendientes: [
+      { id: 'e'.repeat(24), evento: 'publicacion', titulo: 'Faro del Norte', autor: 'marea', decision: 'revisar', confianza: 0.62, razones: ['La descripción no dice qué incluye la descarga.'], ejecutada: false, deshecha: false, escalada: true },
+      { id: 'f'.repeat(24), evento: 'publicacion', titulo: 'Kit de sprites', autor: 'pixelera', decision: 'ocultar', confianza: 0.91, razones: ['Enlace externo repetido.'], ejecutada: true, deshecha: false, escalada: false }] };
     ctx = await contexto({ conTelefono: true, token: 'tok.de.prueba' }); p = await ctx.newPage();
     const errores2 = []; p.on('pageerror', e => errores2.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|fonts\.g/.test(m.text())) errores2.push(m.text()); });
     const tel = () => p.evaluate(() => window.__tel.llamadas);
@@ -340,6 +345,20 @@ const RESPUESTAS = {
     await p.mouse.click(200, 12);
     await p.waitForSelector('.fondo', { state: 'detached' });
     await p.click('button[aria-label="Opciones"]');
+    await p.click('.fila:has-text("Decisiones de Nexa")');
+    await p.waitForSelector('.decision');
+    c.prueba('el dueño ve lo que el agente decidió y lo que espera su revisión', await p.locator('.decision').count() === 2 && /modo observador/.test(await p.textContent('.hoja p')) && /propone dejar en revisión · 62 % segura/.test(await p.locator('.decision').first().textContent()) && await p.locator('.decision').nth(1).locator('button:has-text("Deshacer")').count() === 1);
+    await foto(p, '14-agente');
+    await p.locator('.decision').first().locator('button:has-text("De acuerdo")').click();
+    await p.waitForFunction(() => /estás de acuerdo/.test(document.querySelector('.decision').textContent));
+    c.prueba('«De acuerdo» guarda la revisión en el servidor', pedidos.some(x => x.m === 'POST' && x.ruta === '/nexus/agente/decisiones/' + 'e'.repeat(24) + '/revisar' && x.cuerpo.acuerdo === true));
+    await p.locator('.decision').nth(1).locator('button:has-text("Deshacer")').click();
+    await p.waitForFunction(() => /Deshecho/.test(document.querySelectorAll('.decision')[1].textContent));
+    c.prueba('«Deshacer» revierte una decisión ya ejecutada', pedidos.some(x => x.m === 'POST' && x.ruta === '/nexus/agente/decisiones/' + 'f'.repeat(24) + '/deshacer'));
+    await p.mouse.click(200, 12);
+    await p.waitForSelector('.fondo', { state: 'detached' });
+    agente = null;
+    await p.click('button[aria-label="Opciones"]');
     await p.click('.fila:has-text("Cerrar sesión")');
     await p.waitForSelector('.entrar');
     c.prueba('cerrar sesión también la borra de la parte nativa', (await tel()).some(l => l[0] === 'cerrarSesion'));
@@ -356,6 +375,8 @@ const RESPUESTAS = {
     c.prueba('con sesión guardada abre directo en el chat con lo que Nexa recuerda', (await p.textContent('.yo')) === '¿Qué es Lurveta?' && /creadores independientes/.test(await p.textContent('.nexa')));
     c.prueba('sin la voz del teléfono no hay micrófono, ni «Escuchar», ni modo conversación', await p.locator('.mic, .oir, button[aria-label^="Hablar con Nexa"]').count() === 0);
     c.prueba('fuera de la app instalada no hay modo teléfono', await p.locator('.tel').count() === 0);
+    await p.click('button[aria-label="Opciones"]');
+    c.prueba('una cuenta que no es la del dueño no ve las decisiones del agente', await p.locator('.fila:has-text("Decisiones de Nexa")').count() === 0);
     await ctx.close();
   } catch (e) {
     c.prueba('la prueba terminó sin excepciones', false, e.stack || e.message);

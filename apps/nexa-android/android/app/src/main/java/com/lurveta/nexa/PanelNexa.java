@@ -20,6 +20,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityManager;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -35,6 +36,11 @@ import java.util.Locale;
 // Nexa sobre las demás apps: un botón flotante y un panel pequeño para pedirle algo por voz o escrito sin abrir
 // la app. Vive dentro del servicio de accesibilidad (ManosNexa), así que no necesita el permiso de «mostrar
 // sobre otras apps». Todo esto corre en el hilo principal.
+//
+// Está pensado para usarse sin mirar la pantalla: todo lo que el panel muestra también se dice en voz alta (el
+// resultado, y también cuando no escuchó, no entendió o algo falló), y cuando Nexa pregunta algo vuelve a
+// escuchar sola. Con TalkBack encendido no usa su propia voz: el texto es una región viva y lo lee TalkBack,
+// para que las dos voces no se pisen.
 final class PanelNexa {
     private static final String TAG = "ManosNexa";
     private final ManosNexa s;
@@ -47,7 +53,10 @@ final class PanelNexa {
     private SpeechRecognizer oido;
     private TextToSpeech voz;
     private boolean vozLista;
+    private Runnable alCallar;          // qué hacer cuando Nexa termine de hablar (volver a escuchar, cerrar)
+    private int fallos;                 // veces seguidas que no escuchó nada
     private final Runnable autoCierre = this::cerrar;
+    private final Runnable finDeVoz = () -> { Runnable r = alCallar; alCallar = null; EscuchaNexa.pausa(false); if (r != null) r.run(); };
 
     PanelNexa(ManosNexa servicio) {
         s = servicio;
@@ -60,8 +69,8 @@ final class PanelNexa {
                 voz.setLanguage(new Locale("es", Locale.getDefault().getCountry()));
                 voz.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
-                    @Override public void onDone(String id) { EscuchaNexa.pausa(false); }
-                    @Override public void onError(String id) { EscuchaNexa.pausa(false); }
+                    @Override public void onDone(String id) { ui.removeCallbacks(finDeVoz); ui.post(finDeVoz); }
+                    @Override public void onError(String id) { ui.removeCallbacks(finDeVoz); ui.post(finDeVoz); }
                 });
             });
         } catch (Exception e) { voz = null; }
@@ -84,6 +93,9 @@ final class PanelNexa {
         t.setTextColor(fuerte ? 0xFF050506 : 0xFFEDEAF5);
         t.setPadding(px(14), px(9), px(14), px(9));
         t.setBackground(fondo(fuerte ? 0xFFF2A65A : 0x22FFFFFF, 18, 0));
+        t.setFocusable(true);
+        t.setMinHeight(px(40));
+        t.setGravity(Gravity.CENTER);
         return t;
     }
 
@@ -118,8 +130,8 @@ final class PanelNexa {
         ui.post(() -> {
             ui.removeCallbacks(autoCierre);
             if (panel == null && !armar()) return;
-            decir(escuchar ? "Te escucho…" : "¿Qué hago?");
-            if (escuchar) escuchar();
+            fallos = 0;
+            if (escuchar) avisar("Dime", this::escuchar); else decir("¿Qué hago?");
         });
     }
 
@@ -142,6 +154,7 @@ final class PanelNexa {
             marca.setLetterSpacing(0.16f);
             marca.setTextColor(0xFFB3A8FF);
             TextView x = pastilla("Cerrar", false);
+            x.setContentDescription("Cerrar el panel de Nexa");
             x.setOnClickListener(v -> cerrar());
             arriba.addView(marca, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             arriba.addView(x);
@@ -150,6 +163,7 @@ final class PanelNexa {
             estado.setTextSize(16);
             estado.setMaxLines(7);
             estado.setPadding(0, px(10), px(4), px(12));
+            estado.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             LinearLayout abajo = new LinearLayout(s);
             abajo.setGravity(Gravity.CENTER_VERTICAL);
             campo = new EditText(s);
@@ -164,7 +178,9 @@ final class PanelNexa {
             campo.setPadding(px(14), px(9), px(14), px(9));
             campo.setOnEditorActionListener((v, id, e) -> { enviar(campo.getText().toString()); return true; });
             TextView hablar = pastilla("Hablar", false), mandar = pastilla("Enviar", true);
-            hablar.setOnClickListener(v -> escuchar());
+            hablar.setContentDescription("Hablarle a Nexa");
+            mandar.setContentDescription("Enviar lo escrito a Nexa");
+            hablar.setOnClickListener(v -> { fallos = 0; escuchar(); });
             mandar.setOnClickListener(v -> enviar(campo.getText().toString()));
             LinearLayout.LayoutParams sep = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             sep.setMarginStart(px(8));
@@ -193,10 +209,23 @@ final class PanelNexa {
         if (estado != null) estado.setText(t);
     }
 
+    /** Muestra y dice en voz alta; `despues` corre cuando termina de hablar. */
+    private void avisar(String t, Runnable despues) {
+        decir(t);
+        hablar(t, despues);
+    }
+
+    private boolean conTalkBack() {
+        AccessibilityManager am = (AccessibilityManager) s.getSystemService(Context.ACCESSIBILITY_SERVICE);
+        return am != null && am.isTouchExplorationEnabled();
+    }
+
     void cerrar() {
         ui.post(() -> {
             ui.removeCallbacks(autoCierre);
             if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
+            ui.removeCallbacks(finDeVoz);
+            alCallar = null;
             quitar(panel);
             panel = null; estado = null; campo = null;
             EscuchaNexa.pausa(false);
@@ -209,7 +238,7 @@ final class PanelNexa {
             String t = texto == null ? "" : texto.trim();
             if (t.isEmpty()) return;
             s.paraPanel = true;
-            if (!s.pedir(t)) { if (panel == null) armar(); decir("Sigo con lo anterior. Espera un momento o toca Parar."); return; }
+            if (!s.pedir(t)) { if (panel == null) armar(); avisar("Sigo con lo anterior. Espera un momento.", null); return; }
             Log.i(TAG, "panel: pedido aceptado");
             quitar(panel);
             panel = null; estado = null; campo = null;
@@ -220,11 +249,13 @@ final class PanelNexa {
     void resultado(final JSONObject r) {
         ui.post(() -> {
             String t = frase(r);
-            if (panel == null && !armar()) return;
-            decir(t);
-            hablar(t);
+            boolean visto = panel != null || armar();
+            if (visto) decir(t);
             ui.removeCallbacks(autoCierre);
-            ui.postDelayed(autoCierre, 14000);
+            fallos = 0;
+            // Si Nexa preguntó algo («¿a cuál?», «dime qué le escribo»), vuelve a escuchar sola al terminar de hablar
+            final boolean pregunta = r.optBoolean("espera");
+            hablar(t, () -> { if (pregunta && panel != null) escuchar(); else ui.postDelayed(autoCierre, 6000); });
         });
     }
 
@@ -240,17 +271,34 @@ final class PanelNexa {
         return b.toString().replaceAll("[*#`_]+", "").replaceAll("\\s+", " ").trim();
     }
 
-    private void hablar(String t) {
-        if (voz == null || !vozLista || t.isEmpty()) return;
+    private void hablar(String t, Runnable despues) {
+        ui.removeCallbacks(finDeVoz);
+        alCallar = despues;
+        String dicho = t.length() > 700 ? t.substring(0, 700) : t;
+        // tiempo de sobra para decirlo, por si el motor de voz nunca avisa que terminó (o lo lee TalkBack)
+        long tope = 1500 + dicho.length() * 85L;
         EscuchaNexa.pausa(true);
-        voz.speak(t.length() > 700 ? t.substring(0, 700) : t, TextToSpeech.QUEUE_FLUSH, null, "nexa");
+        if (voz == null || !vozLista || dicho.isEmpty() || conTalkBack()) { ui.postDelayed(finDeVoz, conTalkBack() ? tope : 400); return; }
+        if (voz.speak(dicho, TextToSpeech.QUEUE_FLUSH, null, "nexa") != TextToSpeech.SUCCESS) { ui.postDelayed(finDeVoz, 400); return; }
+        ui.postDelayed(finDeVoz, tope + 4000);
+    }
+
+    // No escuchó nada: lo dice, vuelve a intentar una vez y después se cierra sola
+    private void noEscuche(boolean sinPermiso) {
+        if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
+        if (++fallos < 2) avisar("No te escuché. Dime otra vez.", this::escuchar);
+        else avisar("No te escuché. Cuando quieras, di nexa o toca el botón.", () -> ui.postDelayed(autoCierre, 4000));
     }
 
     // ── Dictado dentro del panel ────────────────────────────────────────────────
     private void escuchar() {
-        if (s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { decir("Para hablarme desde aquí, abre Nexa una vez y permite el micrófono. Mientras tanto puedes escribir."); return; }
-        if (!SpeechRecognizer.isRecognitionAvailable(s)) { decir("Este teléfono no tiene activo el reconocimiento de voz. Puedes escribir."); return; }
+        if (panel == null && !armar()) return;
+        ui.removeCallbacks(autoCierre);
+        if (s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { avisar("Para hablarme desde aquí, abre Nexa una vez y permite el micrófono. Mientras tanto puedes escribir.", () -> ui.postDelayed(autoCierre, 10000)); return; }
+        if (!SpeechRecognizer.isRecognitionAvailable(s)) { avisar("Este teléfono no tiene activo el reconocimiento de voz. Puedes escribir.", () -> ui.postDelayed(autoCierre, 10000)); return; }
         EscuchaNexa.pausa(true);
+        ui.removeCallbacks(finDeVoz);
+        alCallar = null;
         if (voz != null) voz.stop();
         try {
             if (oido == null) {
@@ -263,8 +311,8 @@ final class PanelNexa {
                     @Override public void onEndOfSpeech() { }
                     @Override public void onEvent(int t, Bundle b) { }
                     @Override public void onPartialResults(Bundle b) { String t = primero(b); if (!t.isEmpty()) decir(t); }
-                    @Override public void onResults(Bundle b) { String t = primero(b); if (t.isEmpty()) decir("No te escuché. Toca Hablar o escribe."); else { decir(t); enviar(t); } EscuchaNexa.pausa(false); }
-                    @Override public void onError(int e) { decir(e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Android no me deja usar el micrófono desde aquí. Puedes escribir." : "No te escuché. Toca Hablar o escribe."); EscuchaNexa.pausa(false); }
+                    @Override public void onResults(Bundle b) { String t = primero(b); if (t.isEmpty()) noEscuche(false); else { fallos = 0; decir(t); EscuchaNexa.pausa(false); enviar(t); } }
+                    @Override public void onError(int e) { if (panel != null) noEscuche(e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS); else EscuchaNexa.pausa(false); }
                 });
             }
             oido.cancel();
@@ -273,8 +321,7 @@ final class PanelNexa {
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, s.getPackageName()));
         } catch (Exception e) {
-            decir("No pude usar el micrófono. Puedes escribir.");
-            EscuchaNexa.pausa(false);
+            avisar("No pude usar el micrófono. Puedes escribir.", () -> ui.postDelayed(autoCierre, 8000));
         }
     }
 

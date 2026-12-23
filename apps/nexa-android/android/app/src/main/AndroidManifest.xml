@@ -91,6 +91,8 @@
     <!-- READ_CONTACTS: encontrar el número de «mamá» para escribirle por WhatsApp. Android lo pregunta en la app.
          FOREGROUND_SERVICE*: mantener el micrófono abierto para «di nexa» mientras esté encendido. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Alarmas y temporizadores en la app de reloj del teléfono («pon una alarma a las 7») -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />

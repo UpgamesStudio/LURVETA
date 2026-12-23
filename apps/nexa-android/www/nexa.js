@@ -112,6 +112,7 @@
     noLeidas: 0,             // avisos sin leer (campana)
     manos: false,            // modo teléfono: lo que se envía es una orden para el teléfono
     tarea: null,             // { turno, listo } mientras Nexa usa el teléfono
+    agente: null,            // lo que el agente de Nexa decidió en la plataforma (solo la cuenta del dueño lo recibe)
   };
   const telefono = () => { try { return T ? JSON.parse(T.estado() || '{}') : {}; } catch (_) { return {}; } };
   const sincronizar = () => { if (T) T.sesion(S.token, S.usuario); };
@@ -136,7 +137,7 @@
   function cerrarSesion(mensaje) {
     callar(); finLlamada(true);
     if (S.tarea) { const t = S.tarea; S.tarea = null; t.listo(null); }
-    S.token = ''; S.turnos = []; S.cargado = false; S.cuota = null; S.noLeidas = 0; S.manos = false;
+    S.token = ''; S.turnos = []; S.cargado = false; S.cuota = null; S.noLeidas = 0; S.manos = false; S.agente = null;
     guardado.poner('nexa_token', '');
     if (T) T.cerrarSesion();
     pintarEntrar(mensaje || '');
@@ -440,7 +441,7 @@
     }
     pintarHilo();
     api('/nexus/cuota').then(c => { if (c.ok) { S.cuota = c.d; const e = document.getElementById('cuota'); if (e) e.textContent = textoCuota(); } });
-    contarAvisos();
+    contarAvisos(); leerAgente();
   }
   /** Manda un mensaje a Nexa. Devuelve el turno ya resuelto (lo usa el modo conversación). */
   async function preguntar(q) {
@@ -494,6 +495,7 @@
       N ? h('button', { class: 'fila', type: 'button', role: 'switch', 'aria-checked': String(S.leer), onclick: e => {
         S.leer = !S.leer; guardado.poner('nexa_leer', S.leer ? '1' : ''); palanca.classList.toggle('si', S.leer); e.currentTarget.setAttribute('aria-checked', String(S.leer)); if (!S.leer) callar();
       } }, h('span', null, 'Leer las respuestas en voz alta', h('small', null, 'Usa la voz de tu teléfono. No cuesta nada.')), palanca) : null,
+      S.agente ? h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); abrirAgente(); } }, h('span', null, 'Decisiones de Nexa en Lurveta', h('small', null, S.agente.pendientes.length ? `${S.agente.pendientes.length} esperan tu revisión.` : 'Nada espera tu revisión.'))) : null,
       T ? h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); abrirManos(); } }, h('span', null, 'Que Nexa use mi teléfono', h('small', null, telefono().manos ? 'Encendido. Nexa puede abrir y manejar otras apps.' : 'Apagado. Se enciende en la accesibilidad de Android.'))) : null,
       h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); confirmarNueva(); } }, h('span', null, 'Nueva conversación', h('small', null, 'Nexa olvida lo que hablaron hasta ahora.'))),
       h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); abrirWeb('/'); } }, h('span', null, 'Abrir Lurveta', h('small', null, 'Planes, tu perfil y tus publicaciones están en la web.'))),
@@ -583,6 +585,45 @@
         h('span', { class: 'que' }, h('b', null, t.quien), ' ', t.accion),
         t.sub ? h('span', { class: 'sub' }, t.sub) : null,
         h('small', null, hace(n.fecha)));
+    }));
+  }
+
+  // ── Órdenes al agente de Nexa en la plataforma ──────────────────────────────
+  // GET /nexus/agente y POST /nexus/agente/decisiones/:id/{revisar,deshacer}: solo responden a la cuenta del
+  // dueño; para cualquier otra cuenta (o si el servidor aún no las tiene) esta parte no aparece.
+  async function leerAgente() {
+    const r = await api('/nexus/agente');
+    S.agente = r.ok && r.d.ok && Array.isArray(r.d.pendientes) ? r.d : null;
+    return S.agente;
+  }
+  const TXT_DECISION = { aprobar: 'aprobar', revisar: 'dejar en revisión', ocultar: 'ocultar', rechazar: 'rechazar' };
+  async function abrirAgente() {
+    const lista = h('div', { class: 'avisos', role: 'list' }, h('p', null, 'Un momento…'));
+    const cabeza = h('p', null, '');
+    const f = hoja(h('h3', null, 'Decisiones de Nexa'), cabeza, lista);
+    f.classList.add('alta');
+    const a = await leerAgente();
+    if (!a) { lista.replaceChildren(h('p', null, 'No pude leer las decisiones de Nexa. Inténtalo otra vez.')); return; }
+    cabeza.textContent = !a.encendido ? 'El agente está apagado.' : a.actua ? 'El agente está encendido y actúa.' : 'El agente está en modo observador: decide y registra, no ejecuta.';
+    if (!a.pendientes.length) { lista.replaceChildren(h('p', null, 'Nada espera tu revisión.')); return; }
+    lista.replaceChildren(...a.pendientes.slice(0, 30).map(d => {
+      const fila = h('div', { class: 'decision', role: 'listitem' });
+      const mandar = async (ruta, cuerpo, hecho) => {
+        fila.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        const r = await api(`/nexus/agente/decisiones/${encodeURIComponent(d.id)}/${ruta}`, { metodo: 'POST', cuerpo });
+        if (!r.ok) { fila.querySelectorAll('button').forEach(b => { b.disabled = false; }); tostada(r.d.error || 'No se pudo guardar. Inténtalo otra vez.'); return; }
+        fila.replaceChildren(h('small', null, hecho));
+        S.agente.pendientes = S.agente.pendientes.filter(x => x.id !== d.id);
+      };
+      fila.append(
+        h('span', { class: 'que' }, h('b', null, String(d.titulo || 'Publicación')), d.autor ? ' de @' + d.autor : ''),
+        h('span', { class: 'sub' }, `Nexa ${d.ejecutada && !d.deshecha ? 'decidió' : 'propone'} ${TXT_DECISION[d.decision] || d.decision}` + (d.confianza != null ? ` · ${Math.round(d.confianza * (d.confianza <= 1 ? 100 : 1))} % segura` : '')),
+        (d.razones || []).length ? h('small', null, String(d.razones[0])) : null,
+        h('div', { class: 'botones' },
+          h('button', { class: 'secundario', type: 'button', onclick: () => mandar('revisar', { acuerdo: false }, 'Anotado: no estás de acuerdo.') }, 'No estoy de acuerdo'),
+          d.ejecutada && !d.deshecha ? h('button', { class: 'secundario', type: 'button', onclick: () => mandar('deshacer', {}, 'Deshecho.') }, 'Deshacer') : null,
+          h('button', { class: 'principal', type: 'button', onclick: () => mandar('revisar', { acuerdo: true }, 'Anotado: estás de acuerdo.') }, 'De acuerdo')));
+      return fila;
     }));
   }
 

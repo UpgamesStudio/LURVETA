@@ -56,6 +56,25 @@ final class Ordenes {
         return x.start(g) < 0 ? null : limpio(o.substring(x.start(g), x.end(g)));
     }
 
+    // Frases que empiezan como otra orden («busca baterías para carro») no son una pregunta sobre el teléfono
+    private static final String NO_ORDEN = "(?!(?:busca|buscame|googlea|investiga|abre|abrir|toca|escribe|pon|ponme|reproduce|envia|enviale|manda|mandale|dile|escribele|avisale) )";
+
+    // «¿cuál es el estado de la batería?», «cuánta batería me queda», «batería»; no «¿qué es una batería de litio?»
+    private static final String BATERIA = "(?:(?:dime|oye) )?(?:(?:cual es|como esta|como va|como anda|que tal|que tal esta|cuanta|cuanto|que|que tanta|como voy de|como estoy de) )?"
+        + "(?:(?:el |la |mi )?(?:estado|nivel|porcentaje|carga) (?:de |del )?)?(?:la |mi |el )?(?:bateria|pila)"
+        + "(?: (?:tengo|tiene|queda|me queda|le queda|hay|tiene el celular|del celular|del telefono|de mi celular|de mi telefono|actual|restante|ahora))*";
+
+    private static String alarma(Matcher x) {
+        int h = Integer.parseInt(x.group(1)), min = 0;
+        String m = x.group(2), parte = x.group(3) == null ? "" : x.group(3);
+        if (m != null) min = m.equals("media") ? 30 : m.equals("cuarto") ? 15 : Integer.parseInt(m);
+        boolean tarde = parte.startsWith("tarde") || parte.startsWith("noche") || parte.startsWith("p"), manana = parte.startsWith("man") || parte.startsWith("mad") || parte.startsWith("a");
+        if (tarde && h < 12) h += 12;
+        if (manana && h == 12) h = 0;
+        if (h > 23 || min > 59) return paso("decir", "texto", "No entendí esa hora para la alarma");
+        return paso("alarma", "hora", String.valueOf(h), "minuto", String.valueOf(min));
+    }
+
     /** ¿Es una pregunta o charla (va a /nexus/chat) y no algo que hacer en el teléfono? */
     static boolean esPregunta(String texto) {
         String l = llano(texto).trim();
@@ -64,7 +83,7 @@ final class Ordenes {
 
     /** Pasos en JSON ([{"tipo":…}, …]) o null si alguna parte no es una orden directa. */
     static String entender(String texto) {
-        String original = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFC).trim().replaceAll("[.!]+$", "");
+        String original = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFC).replaceAll("[¿?¡!]", " ").trim().replaceAll("[.]+$", "").trim();
         String todo = llano(original);
         if (todo.length() != original.length() || todo.isEmpty()) return null;
         List<int[]> trozos = new ArrayList<>();
@@ -84,10 +103,23 @@ final class Ordenes {
             Matcher x;
             String p, app = null;
             if (m("(?:ve |vuelve |volver |regresa )?(?:a |al |a la )?(?:pantalla de )?inicio", l) != null) p = paso("inicio");
-            else if (m("(?:bloquea|bloquear|apaga)(?: (?:el|la|mi))? (?:celular|cel|telefono|movil|pantalla)", l) != null) p = paso("bloquear");
+            else if (m("(?:bloquea|bloquear)(?: (?:el|la|mi))? (?:celular|cel|telefono|movil|pantalla)|apaga(?:r)?(?: la)? pantalla", l) != null) p = paso("bloquear");
+            // El propio teléfono: apagar, y lo que la app sabe contestar sola (sin servidor)
+            else if ((x = m("(apaga|apagar|apagame|reinicia|reiniciar|reiniciame)(?: (?:el|la|mi))? (?:celular|cel|telefono|movil|dispositivo|equipo)", l)) != null) p = paso("apagar", "modo", x.group(1).startsWith("rein") ? "reiniciar" : "apagar");
+            else if (m("(?:abre |muestra |saca )?(?:el )?menu de (?:apagado|encendido)", l) != null) p = paso("apagar", "modo", "menu");
+            else if (m(BATERIA + "|(?:cuanta|que|que tanta) carga (?:tengo|tiene|me queda|queda)|(?:esta|se esta) cargando(?: el (?:celular|telefono))?", l) != null) p = paso("info", "que", "bateria");
+            else if (m("(?:dime )?(?:que hora es|que horas son|la hora|que hora tienes|hora actual)", l) != null) p = paso("info", "que", "hora");
+            else if (m("(?:dime )?(?:que dia es(?: hoy)?|que fecha es(?: hoy)?|a que (?:dia|fecha) estamos|la fecha(?: de hoy)?|fecha de hoy|a como estamos(?: hoy)?)", l) != null) p = paso("info", "que", "fecha");
+            else if (m(NO_ORDEN + "(?:cuanto|cuanta|que|que tanto|como esta|como va|estado de|dime)(?: .*)? (?:almacenamiento|espacio|memoria)(?: .*)?", l) != null) p = paso("info", "que", "almacenamiento");
+            else if (m("(?:dime )?(?:en cuanto|a cuanto|como|cual es|que nivel tiene|en que nivel)(?: esta| es)?(?: el)?(?: nivel (?:de|del))? volumen(?: .*)?", l) != null) p = paso("info", "que", "volumen");
+            else if (m("(?:dime si )?(?:estoy conectad[oa](?: a (?:internet|wifi|la red))?|tengo (?:internet|wifi|conexion|datos|senal)|hay (?:internet|wifi|conexion)|a que (?:wifi|red) estoy conectad[oa]|como esta (?:el|la|mi) (?:internet|wifi|conexion|red|senal))", l) != null) p = paso("info", "que", "red");
+            else if ((x = m("(enciende|prende|activa|pon|apaga|quita|desactiva)(?:me)?(?: la| el)? (?:linterna|flash)", l)) != null) p = paso("linterna", "estado", x.group(1).matches("apaga|quita|desactiva") ? "apagar" : "encender");
+            else if ((x = m("(enciende|prende|activa|conecta|apaga|quita|desactiva|desconecta)(?:me)?(?: el| la| los)? (wifi|wi fi|wi-fi|bluetooth|blutu|bluetu)", l)) != null) p = paso("ajuste", "cual", x.group(2).startsWith("w") ? "wifi" : "bluetooth", "estado", x.group(1).matches("apaga|quita|desactiva|desconecta") ? "apagar" : "encender");
+            else if ((x = m("(?:pon|ponme|programa|crea|configura|despiertame)(?: una?)?(?: alarma)?(?: para| a)? las? (\\d{1,2})(?:(?::| y | con | )(\\d{1,2}|media|cuarto))?(?: horas?)?(?: (?:de la |de el |del |en la |por la )?(manana|tarde|noche|madrugada|mediodia|am|pm|a m|p m|a\\.m\\.|p\\.m\\.))?", l)) != null && (l.contains("alarma") || l.startsWith("despiertame"))) p = alarma(x);
+            else if ((x = m("(?:pon|ponme|programa|inicia|crea)(?: una?)? (?:temporizador|cronometro|timer|cuenta atras|cuenta regresiva) (?:de|por|a|en) (\\d{1,3}) (segundos?|minutos?|horas?)", l)) != null) p = paso("temporizador", "segundos", String.valueOf(Integer.parseInt(x.group(1)) * (x.group(2).startsWith("s") ? 1 : x.group(2).startsWith("m") ? 60 : 3600)));
             else if (m("(?:toma|haz|saca) (?:una? )?(?:captura|pantallazo|screenshot)(?: de (?:la )?pantalla)?", l) != null) p = paso("captura");
             else if ((x = m("(sube|subir|subele|baja|bajar|bajale)(?: (?:el|al))? volumen", l)) != null) p = paso("volumen", "direccion", x.group(1).startsWith("sub") ? "subir" : "bajar");
-            else if (m("(?:pausa|pausar|para|deten)(?: (?:la )?(?:musica|cancion))?", l) != null) p = paso("media", "tecla", "pausa");
+            else if (m("(?:pausa|pausar|para|deten)(?: (?:la )?(?:musica|cancion))?|(?:apaga|quita|calla) (?:la )?(?:musica|cancion)", l) != null) p = paso("media", "tecla", "pausa");
             else if (m("(?:siguiente|(?:pon |pasa a )?(?:la )?siguiente(?: cancion)?|pasa (?:la|de) cancion|cambia (?:la|de) cancion)", l) != null) p = paso("media", "tecla", "siguiente");
             else if (m("(?:anterior|(?:pon )?(?:la )?(?:cancion )?anterior)", l) != null) p = paso("media", "tecla", "anterior");
             else if (m("(?:reproduce|reanuda|continua)(?: (?:la )?musica)?", l) != null) p = paso("media", "tecla", "play");
