@@ -68,8 +68,16 @@ public class WhatsFalso extends Activity {
     @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); desdeAviso(i); }
 
     // Se tocó una notificación: como en WhatsApp, se abre ese chat y el mensaje queda leído (su notificación se va)
+    // 0.6: el chat se puede abrir ya con un texto escrito (como hace WhatsApp con su enlace), con un botón que no envía
+    // («mudo») o como grupo. Solo entonces lo enviado se anota también en el registro de Nexa, que es el que leen las pruebas nuevas.
+    private String prellenado;
+    private boolean mudo, anota;
     private void desdeAviso(android.content.Intent i) {
         if (i == null || !i.hasExtra("chat")) return;
+        prellenado = i.getStringExtra("texto");
+        mudo = i.getBooleanExtra("mudo", false);
+        anota = i.hasExtra("texto") || i.hasExtra("grupo") || i.getBooleanExtra("anota", false);
+        if (anota) { chat(i.getStringExtra("chat"), i.getStringExtra("grupo")); return; }
         ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel("wafalso", i.getIntExtra("aviso", 0));
         chat(i.getStringExtra("chat"));
         if (!i.getBooleanExtra("audio", false)) return;
@@ -117,11 +125,19 @@ public class WhatsFalso extends Activity {
         } else cuerpo.addView(texto(pestanas[k].getText().toString(), 22));
     }
 
-    private void chat(String n) {
+    private void chat(String n) { chat(n, null); }
+
+    private void chat(String n, String miembros) {
         cuerpo.removeAllViews();
         Log.i(TAG, "ABIERTO chat de " + n);
-        cuerpo.addView(texto(n, 20));
-        cuerpo.addView(texto("Chat con " + n, 13));
+        TextView titulo = texto(n, 20);
+        if (anota) titulo.setId(R.id.conversation_contact_name);
+        cuerpo.addView(titulo);
+        TextView estado = texto(miembros != null ? miembros : "Chat con " + n, 13);
+        if (miembros != null) estado.setId(R.id.conversation_contact_status);
+        cuerpo.addView(estado);
+        // el campo queda abajo, como en un chat de verdad
+        if (anota) cuerpo.addView(new View(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         cuerpo.addView(barra("Mensaje", "mensaje a " + n));
     }
 
@@ -169,7 +185,8 @@ public class WhatsFalso extends Activity {
         s.setContentDescription("Enviar");
         s.setBackgroundColor(0xFF25D366);
         s.setClickable(true);
-        s.setOnClickListener(v -> enviado(que + ": «" + e.getText() + "»"));
+        if (prellenado != null) { e.setText(prellenado); prellenado = null; }
+        s.setOnClickListener(v -> { if (mudo) { Log.i("ManosNexa", "prueba: WAFALSO el botón no envió"); return; } enviado(que + ": «" + e.getText() + "»"); if (anota) e.setText(""); });
         l.addView(e, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         l.addView(s, new LinearLayout.LayoutParams(px(48), px(48)));
         return l;
@@ -177,6 +194,7 @@ public class WhatsFalso extends Activity {
 
     private void enviado(String que) {
         Log.i(TAG, "ENVIADO " + que);
+        if (anota) Log.i("ManosNexa", "prueba: WAFALSO ENVIADO " + que);
         aviso.setText("Enviado: " + que);
     }
 }

@@ -74,6 +74,17 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             if (i.hasExtra("muere")) { Log.i("ManosNexa", "prueba: el teléfono mata el proceso de Nexa"); android.os.Process.killProcess(android.os.Process.myPid()); return; }
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
+            // 0.6, mensajes: la mensajería de mentira hace de WhatsApp («si»), abre el chat de otra persona («otro») o su botón no envía («mudo»)
+            if (i.hasExtra("chat_prueba")) { String v = i.getStringExtra("chat_prueba"); ManosNexa.pruebaChat = "no".equals(v) || v == null || v.isEmpty() ? null : v; Log.i("ManosNexa", "prueba: mensajería de mentira=" + ManosNexa.pruebaChat); return; }
+            // …y un chat ya abierto en ella: «falso_chat Mamita» o «falso_chat 'LOS AMO' --es grupo 'Lauris, Mamita, Nati, Tú'»
+            if (i.hasExtra("falso_chat")) {
+                Intent w = new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("chat", i.getStringExtra("falso_chat")).putExtra("anota", true);
+                if (i.hasExtra("grupo")) w.putExtra("grupo", i.getStringExtra("grupo"));
+                if (i.hasExtra("mudo")) w.putExtra("mudo", true);
+                if (i.hasExtra("texto")) w.putExtra("texto", i.getStringExtra("texto"));
+                (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(w);
+                return;
+            }
             if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             // Mensajes: notificaciones como las de WhatsApp, puestas por esta misma app (los nombres y textos son inventados)
             if (i.hasExtra("wa_prueba")) { MensajesNexa.pruebaPaquete = "1".equals(i.getStringExtra("wa_prueba")) ? app.getPackageName() : null; Log.i("ManosNexa", "prueba: notificaciones de mentira=" + (MensajesNexa.pruebaPaquete != null)); return; }

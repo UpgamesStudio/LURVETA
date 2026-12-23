@@ -41,6 +41,13 @@ final class Ajustes {
     // Botón flotante de Nexa sobre otras apps (encendido por defecto) y «di nexa» (apagado por defecto)
     static boolean flotante(Context c) { return p(c).getBoolean("flotante", true); }
     static void flotante(Context c, boolean si) { p(c).edit().putBoolean("flotante", si).apply(); }
+    // Cómo le escribe a cada persona: por cuál WhatsApp y si de tú o de usted. Lo dice o lo elige la persona y se
+    // guarda solo en el teléfono, con el nombre del contacto en llano como clave. "" = todavía no se sabe.
+    static String appDe(Context c, String contacto) { return p(c).getString("app_de:" + Parecido.compacto(contacto), ""); }
+    static void appDe(Context c, String contacto, String app) { p(c).edit().putString("app_de:" + Parecido.compacto(contacto), app == null ? "" : app).apply(); }
+    static String tratoDe(Context c, String contacto) { return p(c).getString("trato_de:" + Parecido.compacto(contacto), ""); }
+    static void tratoDe(Context c, String contacto, String trato) { p(c).edit().putString("trato_de:" + Parecido.compacto(contacto), trato == null ? "" : trato).apply(); }
+
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
     /** ¿La persona ya encendió o apagó «di nexa» alguna vez? Mientras no, se enciende sola al dar el micrófono. */

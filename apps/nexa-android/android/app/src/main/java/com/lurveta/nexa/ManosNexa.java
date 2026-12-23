@@ -295,6 +295,10 @@ public class ManosNexa extends AccessibilityService {
                         Mensajes.Chat c = chatParaResponder(a.optString("de", a.optString("contacto")));
                         q = Cuidado.preguntaDeEnvio("responder", c == null ? a.optString("de") : (c.grupo ? "el grupo " : "") + c.titulo, c == null ? "" : c.app, a.optString("texto"), true);
                         try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
+                    } else if ("whatsapp".equals(a.optString("tipo"))) {
+                        String listo = componer(a, Ajustes.tratoDe(this, a.optString("contacto")).isEmpty() ? "tu" : Ajustes.tratoDe(this, a.optString("contacto"))).texto;
+                        q = Cuidado.preguntaDeEnvio("whatsapp", a.optString("contacto"), a.optString("app"), listo.isEmpty() ? a.optString("texto") : listo, false);
+                        if (q != null) try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
                     } else q = Cuidado.preguntaDeEnvio(a.optString("tipo"), a.optString("contacto"), a.optString("app"), a.optString("texto"), a.optBoolean("enviar"));
                     // Con otra app sonando, esa voz pudo salir del propio teléfono (un video, una nota de voz): tampoco llama sin un «sí»
                     if (q == null && "llamar".equals(a.optString("tipo")) && Sonido.suenaOtraApp(this))
@@ -695,6 +699,31 @@ public class ManosNexa extends AccessibilityService {
                     if (Ordenes.entender(t) != null || !l.matches("^(?:(?:es |queda |esta )?(?:en )?(?:la |el )?)?(?:" + Lugares.VIA + ")\\b.{2,}")) throw new IllegalStateException("pedido nuevo");
                     String dir = t.replaceAll("(?i)^(?:es |queda |est[aá] )?(?:en )?", "").trim();
                     return ordenar(new JSONArray().put(new JSONObject().put("tipo", "lugar_guardar").put("nombre", e.optString("texto")).put("direccion", dir)).put(new JSONObject().put("tipo", "navegar").put("destino", e.optString("texto"))).toString());
+                }
+                // Mensajes: «¿por WhatsApp o por Business?», «¿de tú o de usted?», «¿a quién?», «¿qué le escribo?», «¿lo envío?»
+                if ("recado".equals(e.optString("tipo"))) {
+                    JSONObject p = new JSONObject(e.optString("texto"));
+                    String falta = e.optString("falta");
+                    if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no|mejor no)\\b.{0,20}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo, no envío nada")).toString());
+                    if ("app".equals(falta)) {
+                        if (l.matches(".*\\b(?:business|bisnes|negocio|negocios|empresa|trabajo)\\b.*")) p.put("app", "whatsapp business");
+                        else if (l.matches(".*\\b(?:whatsapp|wasap|guasap|normal|personal|el otro|la otra|el verde)\\b.*")) p.put("app", "whatsapp");
+                        else throw new IllegalStateException("pedido nuevo");
+                        p.put("recordar_app", true);
+                    } else if ("trato".equals(falta)) {
+                        if (l.matches(".*\\busted\\b.*")) p.put("trato", "usted");
+                        else if (l.matches(".*\\b(?:tu|tuteo|tutear|vos|confianza)\\b.*")) p.put("trato", "tu");
+                        else throw new IllegalStateException("pedido nuevo");
+                    } else if ("quien".equals(falta)) {
+                        if (Ordenes.entender(t) != null) throw new IllegalStateException("pedido nuevo");
+                        p.put("contacto", t.replaceAll("(?i)^(?:a|al|es|el de|la de|con|para)\\s+", "")).put("destino", "").put("cola", "");
+                    } else if ("texto".equals(falta)) {
+                        if (Ordenes.entender(t) != null) throw new IllegalStateException("pedido nuevo");
+                        p.put("texto", t.replaceAll("(?i)^(?:que diga|dile que|dile|escr[ií]bele que|preg[uú]ntale|que)\\s+", ""));
+                    } else if (!l.matches("^(?:si|claro|dale|hazlo|hagale|envialo|enviala|enviaselo|mandalo|mandala|mandaselo|envia|manda|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto)\\b.{0,30}$")) throw new IllegalStateException("pedido nuevo");
+                    // Es la respuesta a una pregunta que Nexa hizo sobre un mensaje ya pedido: sigue siendo esa orden. El texto se dice igual antes de salir.
+                    sinClave = false;
+                    return ordenar(new JSONArray().put(p).toString());
                 }
                 boolean publica = "publicar".equals(e.optString("tipo")), apaga = "apagar".equals(e.optString("tipo")), linea = "linea".equals(e.optString("tipo"));
                 // Mensajes: «¿te los leo?», «¿deseas escucharlo?», «¿lo abro?»
@@ -1181,6 +1210,16 @@ public class ManosNexa extends AccessibilityService {
                 Nodo n = null;
                 if (a.has("i") && nodos != null) { int i = a.optInt("i", -1); if (i >= 0 && i < nodos.size() && nodos.get(i).edita) n = nodos.get(i); }
                 AccessibilityNodeInfo campo = n != null ? n.info : campoParaEscribir(conPaciencia);
+                // Con un chat a la vista y sin otro campo elegido, «escribe los amo» va al campo de ese chat, escrito como mensaje.
+                // «Escribe lo mismo» es el último mensaje que salió.
+                ChatVisto ch = n == null && !soloMirar && !a.optBoolean("enviar") ? chatALaVista() : null;
+                if (ch != null) {
+                    AccessibilityNodeInfo foco = campoConFoco();
+                    if (foco == null || !foco.isEditable() || foco.equals(ch.campo)) {
+                        campo = ch.campo;
+                        texto = norma(texto).matches("lo mismo(?: de antes| otra vez)?|el mismo mensaje|eso mismo|lo mismo que antes") && !ultimoTexto.isEmpty() ? ultimoTexto : Redaccion.literal(texto).texto;
+                    } else ch = null;
+                }
                 if (campo == null) return new Hecho(tipo, false, "No hay dónde escribir en esta pantalla");
                 Bundle b = new Bundle();
                 b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, texto);
@@ -1189,10 +1228,28 @@ public class ManosNexa extends AccessibilityService {
                 // Sin que lo hayan pedido, «escribir y enviar» solo vale en un cuadro de búsqueda: en un chat sería mandar un mensaje
                 boolean mandar = a.optBoolean("enviar") && (!soloMirar || Cuidado.campoDeBusqueda(Build.VERSION.SDK_INT >= 26 ? s(campo.getHintText()) : "", s(campo.getContentDescription()), s(campo.getViewIdResourceName())));
                 if (ok && mandar) { dormir(300); enviar(campo); }
+                if (ok && ch != null) {
+                    // Escrito no es enviado: se dice dónde quedó y se ofrece enviarlo. Si el paso siguiente es «enviar», él borra esta espera.
+                    ultimoEscrito = texto;
+                    esperar("confirmar", "si", null, null, "[{\"tipo\":\"enviar\",\"confirmado\":true}]");
+                    return new Hecho(tipo, true, "Escribí «" + corto(texto) + "»" + (ch.titulo.isEmpty() ? "" : " en el chat " + (ch.grupo ? "del grupo " : "de ") + ch.titulo) + ". No lo he enviado. ¿Lo envío?");
+                }
                 return ok ? new Hecho(tipo, true, "Escribí «" + corto(texto) + "»") : new Hecho(tipo, false, "No pude escribir ahí");
             }
             case "enviar": {
                 if (soloMirar) return frenar(tipo, "enviar lo que hay escrito", "No envié nada");
+                // En un chat: se toca su botón de enviar y se comprueba que el mensaje salió. Lo que no escribió Nexa se lee antes y se pregunta.
+                ChatVisto ch = chatALaVista();
+                if (ch != null) {
+                    String hay = textoDe(ch.campo);
+                    if (hay.isEmpty()) return new Hecho(tipo, false, "No hay nada escrito para enviar" + (ch.titulo.isEmpty() ? "" : " en el chat " + (ch.grupo ? "del grupo " : "de ") + ch.titulo));
+                    if (!hay.equals(ultimoEscrito) && !a.optBoolean("confirmado")) {
+                        esperar("confirmar", "si", null, null, "[{\"tipo\":\"enviar\",\"confirmado\":true}]");
+                        return new Hecho(tipo, true, "En el campo dice: «" + corto(hay) + "». ¿Lo envío" + (ch.titulo.isEmpty() ? "" : " " + aQuien(ch, "")) + "? Dime sí o no.").reservado();
+                    }
+                    espera = null;
+                    return enviarAqui(ch, new Redaccion.Texto(hay, 1, true), "", "");
+                }
                 AccessibilityNodeInfo campo = campoConFoco();
                 if (campo != null && enviar(campo)) return new Hecho(tipo, true, "Lo envié");
                 Nodo n = buscar(leer(), "enviar", false);
@@ -1203,7 +1260,9 @@ public class ManosNexa extends AccessibilityService {
                 String d = a.optString("direccion", "abajo");
                 return deslizar(d) ? new Hecho(tipo, true, "Deslicé hacia " + d) : new Hecho(tipo, false, "No pude deslizar");
             }
-            case "whatsapp": return whatsapp(a.optString("contacto"), a.optString("app"), texto);
+            case "whatsapp": return recado(a);
+            case "prefiere": return prefiere(a.optString("contacto"), a.optString("app"));
+            case "trato": return trato(a.optString("contacto"), a.optString("trato"));
             case "buscar": return buscarEnWeb(texto, a.optString("donde"));
             case "musica": return musica(a.optString("app"), texto);
             case "media": return tecla(a.optString("tecla", "play"));
@@ -1839,32 +1898,308 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private Hecho whatsapp(String contacto, String app, String texto) {
-        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
-            return new Hecho("whatsapp", false, "Para escribirle a tus contactos necesito el permiso de Contactos. Abre Nexa, entra a Opciones y toca «Que Nexa use mi teléfono» para dármelo");
-        String pk = paqueteWa(app);
-        if (pk == null) return new Hecho("whatsapp", false, "No encontré WhatsApp en este teléfono");
-        String[] c = buscarContacto(contacto, pk);
-        if (c == null) return new Hecho("whatsapp", false, "No encontré a «" + contacto + "» en tus contactos");
-        if (c[0] == null) { esperar("contacto", null, app, texto); return new Hecho("whatsapp", false, "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo").dato(varios(contacto, c[1])); }
-        boolean conTexto = texto != null && !texto.trim().isEmpty();
+        try { return recado(new JSONObject().put("tipo", "whatsapp").put("contacto", contacto == null ? "" : contacto).put("app", app == null ? "" : app).put("texto", texto == null ? "" : texto)); }
+        catch (Exception e) { return new Hecho("whatsapp", false, "No pude preparar el mensaje"); }
+    }
+
+    // ── Mensajes: a quién, por dónde y qué, comprobado antes y después de enviar ──────────────────────
+    /** Solo para las pruebas (lo pone PruebaOrden): la mensajería de mentira hace de WhatsApp. "si", "otro" (abre el chat de otra persona) o "mudo" (su botón no envía). */
+    static volatile String pruebaChat;
+    private String ultimoA = "", ultimaApp = "", ultimoTexto = "", ultimoEscrito = "";
+    private long ultimoEnvio;
+
+    /** El chat que está a la vista: su campo de mensaje, su título y de qué app es. */
+    private static final class ChatVisto { AccessibilityNodeInfo campo; Rect r = new Rect(); String titulo = "", paquete = ""; boolean grupo, wa; }
+
+    private static String textoDe(AccessibilityNodeInfo campo) {
         try {
-            Uri u = Uri.parse("https://api.whatsapp.com/send?phone=" + c[1] + (conTexto ? "&text=" + Uri.encode(texto.trim()) : ""));
-            startActivity(new Intent(Intent.ACTION_VIEW, u).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception e) {
-            return new Hecho("whatsapp", false, "No pude abrir el chat con " + c[0]);
+            campo.refresh();
+            if (Build.VERSION.SDK_INT >= 26 && campo.isShowingHintText()) return "";
+            return s(campo.getText());
+        } catch (Exception e) { return ""; }
+    }
+
+    private ChatVisto chatALaVista() {
+        AccessibilityNodeInfo raiz = raizDeApp();
+        if (raiz == null || vetada(raiz)) return null;
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        ChatVisto c = new ChatVisto();
+        c.paquete = s(raiz.getPackageName());
+        c.wa = c.paquete.startsWith("com.whatsapp") || pruebaWa;
+        List<Nodo> nodos = leer();
+        Nodo campo = null;
+        for (Nodo n : nodos) {
+            if (!n.edita || n.clave) continue;
+            String pista = Build.VERSION.SDK_INT >= 26 ? s(n.info.getHintText()) : "";
+            if (Cuidado.campoDeBusqueda(pista, n.desc, n.id)) continue;
+            // En WhatsApp, el cuadro «Responder» de un estado no es un chat: escribir ahí fue el caso del sticker
+            if (c.wa && Parecido.llano(pista + " " + n.desc).matches("^(?:responder|reply|responde)\\b.*")) continue;
+            if (n.r.centerY() < dm.heightPixels * 0.45f) continue;            // el campo de un chat está abajo
+            if (campo == null || n.r.top > campo.r.top) campo = n;
         }
-        if (!conTexto) { esperar("texto", c[0], app, null); return new Hecho("whatsapp", true, "Abrí el chat de WhatsApp con " + c[0] + ". Dime qué le escribo"); }
-        long fin = SystemClock.uptimeMillis() + 10000;
-        Nodo boton = null;
-        while (boton == null && SystemClock.uptimeMillis() < fin && !parar) {
-            dormir(600);
-            for (Nodo n : leer()) {
-                String d = norma(n.desc);
-                if (n.id.endsWith(":id/send") || d.equals("enviar") || d.equals("send")) { boton = n; break; }
+        if (campo == null) return null;
+        c.campo = campo.info;
+        c.r.set(campo.r);
+        // El título: en WhatsApp tiene nombre propio; en las demás, el primer texto de la franja de arriba
+        Nodo titulo = null, estado = null;
+        for (Nodo n : nodos) {
+            if (n.id.endsWith(":id/conversation_contact_name")) titulo = n;
+            if (n.id.endsWith(":id/conversation_contact_status")) estado = n;
+        }
+        if (titulo == null) for (Nodo n : nodos) {
+            if (n.texto.isEmpty() || n.texto.length() > 48 || n.edita || n.r.top > dm.heightPixels * 0.2f) continue;
+            if (titulo == null || n.r.top < titulo.r.top - 4 || (Math.abs(n.r.top - titulo.r.top) <= 4 && n.r.left < titulo.r.left)) titulo = n;
+        }
+        if (titulo != null) c.titulo = titulo.texto;
+        String e = estado == null ? "" : estado.texto;
+        c.grupo = e.contains(",") || Parecido.llano(e).matches(".*\\b(?:tu|you|participantes|miembros|members)\\b.*");
+        return c;
+    }
+
+    // El botón de enviar del chat: por su nombre o, si es una flecha sin nombre, por estar pegado a la derecha del campo
+    private Nodo botonDeEnviar(ChatVisto c) {
+        Nodo porSitio = null;
+        for (Nodo n : leer()) {
+            String d = Parecido.llano(n.desc + " " + n.texto);
+            if (n.id.endsWith(":id/send") || d.matches("^(?:enviar|send|enviar mensaje|send message)\\b.*")) return n;
+            if (!n.clic || n.edita || d.matches(".*\\b(?:voz|voice|microfono|audio|grabar|record|adjuntar|attach|camara|camera|emoji|emojis|sticker|stickers|gif|foto|galeria|mas opciones)\\b.*")) continue;
+            boolean alLado = n.r.left >= c.r.right - 8 && n.r.centerY() > c.r.top - c.r.height() && n.r.centerY() < c.r.bottom + c.r.height();
+            if (alLado && (porSitio == null || n.r.left > porSitio.r.left)) porSitio = n;
+        }
+        return porSitio;
+    }
+
+    private static String aQuien(ChatVisto c, String nombre) {
+        String n = nombre != null && !nombre.isEmpty() ? nombre : c.titulo;
+        return n.isEmpty() ? "" : (c.grupo ? "al grupo " : "a ") + n;
+    }
+
+    /**
+     * Escribe el texto en el chat que está a la vista, lo envía las veces pedidas y lo comprueba cada vez: el campo tiene
+     * exactamente ese texto antes de tocar Enviar, y queda vacío después. Nunca dice «envié» sin haberlo visto.
+     */
+    private Hecho enviarAqui(ChatVisto c, Redaccion.Texto x, String nombre, String porDonde) {
+        String para = aQuien(c, nombre), por = porDonde == null || porDonde.isEmpty() ? "" : " por " + porDonde;
+        for (int vez = 1; vez <= Math.max(1, x.veces); vez++) {
+            if (parar) return new Hecho("whatsapp", false, "Paré. " + (vez > 1 ? "Alcancé a enviar " + (vez - 1) + "." : "No envié nada."));
+            Bundle b = new Bundle();
+            b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, x.texto);
+            c.campo.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
+            c.campo.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+            dormir(450);
+            if (!textoDe(c.campo).equals(x.texto)) {
+                Registro.i(TAG, "mensajes: el campo no quedó con el texto pedido; no se envía");
+                return new Hecho("whatsapp", false, "No pude dejar el mensaje bien escrito" + (para.isEmpty() ? "" : " para " + para.replaceFirst("^(?:a|al) ", "")) + ", así que no envié nada. Revisa lo que quedó en el campo");
             }
+            ultimoEscrito = x.texto;
+            Nodo boton = botonDeEnviar(c);
+            if (boton == null) return new Hecho("whatsapp", false, "Dejé escrito «" + corto(x.texto) + "»" + (para.isEmpty() ? "" : " " + para) + ", pero no encontré el botón de enviar. No salió");
+            // Entre escribir y enviar nada pudo cambiar el chat: si el título ya no es el mismo, no se envía
+            ChatVisto ahora = chatALaVista();
+            if (ahora == null || !Parecido.llano(ahora.titulo).equals(Parecido.llano(c.titulo))) return new Hecho("whatsapp", false, "El chat cambió mientras escribía. No envié nada");
+            tocar(boton);
+            boolean salio = false;
+            long fin = SystemClock.uptimeMillis() + 3500;
+            while (!salio && SystemClock.uptimeMillis() < fin) { dormir(300); salio = textoDe(c.campo).isEmpty(); }
+            if (!salio) {
+                Registro.i(TAG, "mensajes: toqué enviar y el texto sigue en el campo");
+                return new Hecho("whatsapp", false, (vez > 1 ? "Envié " + (vez - 1) + " y el siguiente quedó escrito" : "Lo dejé escrito" + (para.isEmpty() ? "" : " " + para)) + ", pero no salió: toqué enviar y el mensaje sigue en el campo");
+            }
+            Registro.i(TAG, "mensajes: enviado y comprobado (" + vez + " de " + Math.max(1, x.veces) + ")");
+            if (vez < x.veces) dormir(500);
         }
-        if (boton == null) return new Hecho("whatsapp", false, "Dejé el mensaje escrito para " + c[0] + ", pero no encontré el botón de enviar");
-        return tocar(boton) ? new Hecho("whatsapp", true, "Le envié a " + c[0] + " por WhatsApp: «" + corto(texto.trim()) + "»") : new Hecho("whatsapp", false, "Dejé el mensaje escrito para " + c[0] + ", pero no pude tocar Enviar");
+        ultimoTexto = x.texto; ultimoEnvio = SystemClock.uptimeMillis(); ultimoEscrito = "";
+        return new Hecho("whatsapp", true, (para.isEmpty() ? "Envié" : "Le envié " + para).replace("Le envié al grupo", "Envié al grupo") + por + ": «" + corto(x.texto) + "»" + (x.veces > 1 ? ", " + x.veces + " veces" : ""));
+    }
+
+    private Redaccion.Texto componer(JSONObject a, String trato) {
+        String crudo = a.optString("texto"), modo = a.optString("modo");
+        if ("saludo".equals(modo)) return Redaccion.saludo(trato);
+        if ("si".equals(a.optString("literal"))) return Redaccion.literal(crudo);
+        return "pregunta".equals(modo) ? Redaccion.pregunta(crudo, trato) : Redaccion.recado(crudo, trato);
+    }
+
+    private void esperarRecado(String falta, JSONObject a) {
+        try {
+            espera = new JSONObject().put("tipo", "recado").put("falta", falta).put("texto", a.toString());
+            esperaHasta = SystemClock.uptimeMillis() + 90000;
+        } catch (Exception e) { espera = null; }
+    }
+
+    // Di lo que va a salir y da tres segundos para frenarlo con «espera». Devuelve null si puede seguir.
+    private Hecho previa(String aviso, JSONObject a) {
+        if (a.optBoolean("confirmado") || panel == null) return null;
+        String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000);
+        String lo = oido == null ? "" : norma(oido);
+        if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto|asi no)\\b.*")) {
+            Registro.i(TAG, "mensajes: la persona detuvo el envío");
+            return new Hecho("whatsapp", true, "Listo, no lo envié.");
+        }
+        if (oido == null || (!lo.isEmpty() && !lo.matches("^(?:si|dale|envialo|enviala|mandalo|mandala|ok|okay|listo|de una|hagale|hazlo|correcto)\\b.{0,20}$"))) {
+            Registro.i(TAG, "mensajes: sin silencio claro, el envío espera un sí");
+            try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
+            esperarRecado("confirmar", a);
+            return new Hecho("whatsapp", true, "No lo envié todavía. ¿Lo envío? Dime sí o no.");
+        }
+        return null;
+    }
+
+    private static String appDicha(String pk) { return "com.whatsapp.w4b".equals(pk) ? "WhatsApp Business" : "WhatsApp"; }
+
+    /** «pregúntale a mamita cómo está», «dile que la quiero», «salúdame a Nati», «envíale dos te amo»: el mensaje entero, de punta a punta. */
+    private Hecho recado(JSONObject a) {
+        final String tipo = "whatsapp";
+        String contacto = a.optString("contacto").trim(), app = a.optString("app"), destino = a.optString("destino");
+        boolean prueba = pruebaChat != null;
+        try {
+            // 1. Sin decir a quién: quien se nombró al final, el chat que está a la vista o la persona a la que se le acaba de escribir
+            if (contacto.isEmpty()) {
+                String cola = a.optString("cola");
+                if (!cola.isEmpty() && checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+                    String[] c = buscarContacto(cola, "com.whatsapp");
+                    if (c != null && c[0] != null && Parecido.notaPersona(c[0], Parecido.llano(cola)) >= 85) {
+                        contacto = cola;
+                        a.put("contacto", cola).put("texto", a.optString("texto").replaceFirst("(?i)\\s+(?:a|al)\\s+(?:mi\\s+|la\\s+|el\\s+)?" + Pattern.quote(cola) + "\\s*$", "")).put("destino", "");
+                        destino = "";
+                    }
+                }
+            }
+            if (contacto.isEmpty()) {
+                if (vetadaDelante()) return veto(tipo);
+                ChatVisto ch = chatALaVista();
+                if (ch != null) {
+                    Redaccion.Texto x = componer(a, "tu");
+                    if (x.texto.isEmpty()) { esperarRecado("texto", a); return new Hecho(tipo, true, "¿Qué le escribo?"); }
+                    Hecho alto = previa((ch.titulo.isEmpty() ? "Aquí" : (ch.grupo ? "Al grupo " : "A ") + ch.titulo) + ": «" + x.texto + "»" + (x.veces > 1 ? ", " + x.veces + " veces." : "."), a);
+                    if (alto != null) return alto;
+                    ch = chatALaVista();
+                    return ch == null ? new Hecho(tipo, false, "El chat ya no está a la vista. No envié nada") : enviarAqui(ch, x, "", "");
+                }
+                if (!ultimoA.isEmpty() && SystemClock.uptimeMillis() - ultimoEnvio < 180000) { contacto = ultimoA; if (app.isEmpty()) app = ultimaApp; a.put("contacto", contacto).put("app", app); }
+                else { esperarRecado("quien", a); return new Hecho(tipo, true, "¿A quién se lo envío?"); }
+            }
+            // 2. ¿Es un contacto o una app?
+            String[] c = null;
+            String pk = prueba ? "prueba" : paqueteWa(app);
+            if (!"app".equals(destino)) {
+                if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
+                    return new Hecho(tipo, false, "Para escribirle a tus contactos necesito el permiso de Contactos. Abre Nexa, entra a Opciones y toca «Que Nexa use mi teléfono» para dármelo");
+                if (pk != null) c = buscarContacto(contacto, prueba ? "com.whatsapp" : pk);
+            }
+            if (c == null) {
+                String[] ap = buscarApp(contacto);
+                if (ap != null && !ap[0].startsWith("com.whatsapp")) return recadoEnApp(ap, a);
+                if (pk == null) return new Hecho(tipo, false, "No encontré WhatsApp en este teléfono");
+                return new Hecho(tipo, false, "No encontré a «" + contacto + "» en tus contactos" + ("app".equals(destino) ? " ni una app con ese nombre" : ""));
+            }
+            if (c[0] == null) { esperarRecado("quien", a); return new Hecho(tipo, false, "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo").dato(varios(contacto, c[1])); }
+            // 3. Por cuál WhatsApp: la que dijo, la que usa siempre con esa persona, o se pregunta una vez
+            if (!prueba && norma(app).isEmpty() && instalada("com.whatsapp") && instalada("com.whatsapp.w4b")) {
+                String sabe = Ajustes.appDe(this, c[0]);
+                if (!sabe.isEmpty()) pk = sabe.contains("business") ? "com.whatsapp.w4b" : "com.whatsapp";
+                else { esperarRecado("app", a); return new Hecho(tipo, true, "¿A " + c[0] + " le escribo por WhatsApp o por WhatsApp Business? Me lo dices una vez y lo recuerdo"); }
+            }
+            // La app que dijo o eligió para esa persona se recuerda (solo en el teléfono); se cambia por voz: «a mamita siempre por Business»
+            if (a.optBoolean("recordar_app") || (!norma(app).isEmpty() && Ajustes.appDe(this, c[0]).isEmpty())) Ajustes.appDe(this, c[0], "com.whatsapp.w4b".equals(pk) || norma(app).contains("business") ? "whatsapp business" : "whatsapp");
+            // 4. De tú o de usted: solo se pregunta si cambia lo que se va a escribir
+            String trato = Ajustes.tratoDe(this, c[0]);
+            if (a.has("trato")) { trato = a.optString("trato"); Ajustes.tratoDe(this, c[0], trato); }
+            if (trato.isEmpty()) {
+                if (!componer(a, "tu").texto.equals(componer(a, "usted").texto)) { esperarRecado("trato", a); return new Hecho(tipo, true, "¿A " + c[0] + " le hablas de tú o de usted? Me lo dices una vez y lo recuerdo"); }
+                trato = "tu";
+            }
+            Redaccion.Texto x = componer(a, trato);
+            if (x.texto.isEmpty()) { esperarRecado("texto", a); return new Hecho(tipo, true, ("pregunta".equals(a.optString("modo")) ? "¿Qué le pregunto a " : "¿Qué le escribo a ") + c[0] + "?"); }
+            String porDonde = prueba ? "WhatsApp" : appDicha(pk);
+            // 5. Lo dice antes de que salga
+            if (!pantallaLista()) { a.put("confirmado", true); esperarRecado("confirmar", a); return new Hecho(tipo, true, "A " + c[0] + ", por " + porDonde + ": «" + x.texto + "». ¿Lo envío? Dime sí o no.").reservado(); }
+            Hecho alto = previa("A " + c[0] + ", por " + porDonde + ": «" + x.texto + "»" + (x.veces > 1 ? ", " + x.veces + " veces." : "."), a);
+            if (alto != null) return alto;
+            // 6. Abre ese chat por su número (nunca buscando el nombre en la pantalla) y comprueba que es el de esa persona
+            String antes = paqueteActivo();
+            try {
+                if (prueba) startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("chat", "otro".equals(pruebaChat) ? "Lauris" : c[0]).putExtra("texto", x.texto).putExtra("mudo", "mudo".equals(pruebaChat)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                else startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=" + c[1] + "&text=" + Uri.encode(x.texto))).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception e) { return new Hecho(tipo, false, "No pude abrir el chat con " + c[0]); }
+            ChatVisto ch = null;
+            long fin = SystemClock.uptimeMillis() + 10000;
+            while (ch == null && SystemClock.uptimeMillis() < fin && !parar) { dormir(600); ChatVisto v = chatALaVista(); if (v != null && (prueba ? pruebaWa : pk.equals(v.paquete))) ch = v; }
+            if (ch == null) return new Hecho(tipo, false, "Abrí " + porDonde + ", pero no llegué al chat de " + c[0] + ". No envié nada");
+            String digitos = ch.titulo.replaceAll("\\D", "");
+            boolean esEl = Parecido.notaPersona(ch.titulo, Parecido.llano(c[0])) >= Parecido.MINIMO || Parecido.notaPersona(c[0], Parecido.llano(ch.titulo)) >= Parecido.MINIMO || (digitos.length() >= 7 && (c[1].endsWith(digitos) || digitos.endsWith(c[1])));
+            if (!esEl) {
+                Registro.i(TAG, "mensajes: el chat abierto no es el del contacto; no se envía");
+                Bundle b = new Bundle();
+                b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "");
+                ch.campo.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+                return new Hecho(tipo, false, "Se abrió el chat de «" + corto(ch.titulo) + "» y no el de " + c[0] + ". Borré lo escrito y no envié nada");
+            }
+            Hecho h = enviarAqui(ch, x, c[0], porDonde);
+            if (h.ok) {
+                ultimoA = c[0]; ultimaApp = "com.whatsapp.w4b".equals(pk) ? "whatsapp business" : app;
+                // 7. Y vuelve a donde estaba la persona, si estaba en otra app
+                String vuelta = volverA(antes, prueba ? getPackageName() : pk);
+                if (vuelta != null) return new Hecho(tipo, true, h.texto + ". Te dejé otra vez en " + vuelta);
+            }
+            return h;
+        } catch (Exception e) {
+            Registro.w(TAG, "mensajes: fallo al preparar el envío", e);
+            return new Hecho(tipo, false, "No pude preparar el mensaje. No envié nada");
+        }
+    }
+
+    // El destinatario es una app (Claude, por ejemplo): se abre, se escribe en su chat y se envía, con las mismas comprobaciones
+    private Hecho recadoEnApp(String[] ap, JSONObject a) {
+        if (Vetadas.paquete(ap[0]) || Vetadas.nombre(ap[1])) return veto("whatsapp");
+        Redaccion.Texto x = componer(a, "tu");
+        if (x.texto.isEmpty()) { esperarRecado("texto", a); return new Hecho("whatsapp", true, "¿Qué le escribo a " + ap[1] + "?"); }
+        if (!pantallaLista()) return new Hecho("whatsapp", false, "Para escribir en " + ap[1] + " necesito el celular desbloqueado");
+        Hecho alto = previa("En " + ap[1] + ": «" + x.texto + "»" + (x.veces > 1 ? ", " + x.veces + " veces." : "."), a);
+        if (alto != null) return alto;
+        if (!ap[0].equals(paqueteActivo())) {
+            Intent i = getPackageManager().getLaunchIntentForPackage(ap[0]);
+            if (i == null) return new Hecho("whatsapp", false, "No pude abrir " + ap[1]);
+            try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { return new Hecho("whatsapp", false, "No pude abrir " + ap[1]); }
+        }
+        ChatVisto ch = null;
+        long fin = SystemClock.uptimeMillis() + 9000;
+        while (ch == null && SystemClock.uptimeMillis() < fin && !parar) { dormir(600); ChatVisto v = chatALaVista(); if (v != null && ap[0].equals(v.paquete)) ch = v; }
+        if (ch == null) return new Hecho("whatsapp", false, "Abrí " + ap[1] + ", pero no veo un chat donde escribir. No envié nada");
+        ch.titulo = ch.titulo.isEmpty() ? ap[1] : ch.titulo;
+        Hecho h = enviarAqui(ch, x, "", "");
+        return h.ok ? new Hecho("whatsapp", true, "Le escribí a " + ap[1] + ": «" + corto(x.texto) + "»" + (x.veces > 1 ? ", " + x.veces + " veces" : "")) : h;
+    }
+
+    // Tras enviar, de vuelta a la app donde estaba la persona. Devuelve su nombre, o null si no hacía falta volver.
+    private String volverA(String antes, String donde) {
+        try {
+            if (antes == null || antes.isEmpty() || antes.equals(donde) || antes.equals(getPackageName()) || antes.startsWith("com.whatsapp") || Vetadas.paquete(antes)) return null;
+            Intent casa = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            ResolveInfo r = getPackageManager().resolveActivity(casa, 0);
+            if (r != null && antes.equals(r.activityInfo.packageName)) { performGlobalAction(GLOBAL_ACTION_HOME); return null; }
+            Intent i = getPackageManager().getLaunchIntentForPackage(antes);
+            if (i == null) return null;
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return s(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(antes, 0)));
+        } catch (Exception e) { return null; }
+    }
+
+    private Hecho prefiere(String contacto, String app) {
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return new Hecho("prefiere", false, "Para recordarlo necesito el permiso de Contactos");
+        String[] c = buscarContacto(contacto, norma(app).contains("business") ? "com.whatsapp.w4b" : "com.whatsapp");
+        if (c == null || c[0] == null) return new Hecho("prefiere", false, c == null ? "No encontré a «" + contacto + "» en tus contactos" : "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". Dímelo con el nombre completo");
+        boolean negocio = norma(app).contains("business");
+        Ajustes.appDe(this, c[0], negocio ? "whatsapp business" : "whatsapp");
+        return new Hecho("prefiere", true, "Listo, a " + c[0] + " le escribo siempre por " + (negocio ? "WhatsApp Business" : "WhatsApp"));
+    }
+
+    private Hecho trato(String contacto, String trato) {
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return new Hecho("trato", false, "Para recordarlo necesito el permiso de Contactos");
+        String[] c = buscarContacto(contacto, "com.whatsapp");
+        if (c == null || c[0] == null) return new Hecho("trato", false, c == null ? "No encontré a «" + contacto + "» en tus contactos" : "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". Dímelo con el nombre completo");
+        boolean usted = "usted".equals(trato);
+        Ajustes.tratoDe(this, c[0], usted ? "usted" : "tu");
+        return new Hecho("trato", true, "Listo, a " + c[0] + " le escribo de " + (usted ? "usted" : "tú"));
     }
 
     /**

@@ -6,4 +6,6 @@
     <item name="sticker_picker" type="id" />
     <item name="estado_fila" type="id" />
     <item name="chat_fila" type="id" />
+    <item name="conversation_contact_name" type="id" />
+    <item name="conversation_contact_status" type="id" />
 </resources>

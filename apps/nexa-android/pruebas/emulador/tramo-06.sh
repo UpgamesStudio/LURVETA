@@ -107,6 +107,103 @@ espera_n 'conversación: abierta, escucho' 1 25
 gancho "--es oido 'gracias'" 3
 marca 'SIN SONIDO OTRA VEZ' 'paso:|fin ok|conversación:|prueba: suena|prueba: SUENA' 30
 
+echo "=== 0.6 MENSAJES: a la persona correcta, bien escritos y enviados (puntos 35, 36, 14, 8, 10, 23 y 37) ==="
+delante() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity' | tr -d '\r'; }
+n=0
+for c in "Mamita:3005550101" "Nati:3005550103" "Lauris:3005550104"; do
+  n=$((n+1))
+  $ADB shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${c%%:*}'" || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${c##*:} --bind data2:i:2" || true
+done
+$ADB shell pm grant com.lurveta.nexa android.permission.READ_CONTACTS > /dev/null 2>&1 || true
+gancho "--es oido_prueba 1" 1
+gancho "--es chat_prueba si" 1
+$ADB logcat -c || true
+
+# 1. Su frase del 23 de diciembre, con otra app delante (los Ajustes hacen de TikTok): «pregúntale a mamita cómo está».
+#    La primera vez pregunta si le habla de tú o de usted; dice el texto antes de enviarlo; va al chat de Mamita y vuelve.
+$ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4
+decir 'nexa preguntale a mamita como esta' 1
+espera_n 'panel: dice «¿A Mamita le hablas de tú o de usted' 1 25
+gancho "--es oido 'de tu'" 1
+espera_n 'panel: escuchando (una respuesta)' 1 25
+sleep 7
+espera_n 'mensajes: enviado y comprobado' 1 25
+sleep 4
+echo "tras enviarle a Mamita, delante: $(delante)"
+marca 'PREGUNTALE' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 40
+
+# 2. «Espera» en esos 3 segundos lo detiene: no sale nada
+decir 'nexa dile a nati como amaneciste' 1
+espera_n 'panel: escuchando (una respuesta)' 1 25
+gancho "--es oido 'espera'" 6
+marca 'ESPERA EL MENSAJE' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+
+# 3. Se abre el chat de otra persona (lo que pasó en TikTok): no escribe ahí ni envía, y lo dice
+gancho "--es chat_prueba otro" 1
+decir 'nexa dile a mamita que la quiero' 1
+espera_n 'panel: escuchando (una respuesta)' 1 25
+sleep 7
+espera_n 'fin ok' 1 25
+sleep 2
+marca 'CHAT EQUIVOCADO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+
+# 4. El botón de enviar no responde: no dice «le envié», dice que quedó escrito y no salió
+gancho "--es chat_prueba mudo" 1
+decir 'nexa dile a mamita que ya voy' 1
+espera_n 'panel: escuchando (una respuesta)' 1 25
+sleep 7
+espera_n 'fin ok' 1 25
+sleep 2
+marca 'NO SALIO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+
+# 5. Su frase «envíale a mamita dos teamo»: son dos mensajes que dicen «Te amo»
+gancho "--es chat_prueba si" 1
+decir 'nexa enviale a mamita dos teamo' 1
+espera_n 'panel: escuchando (una respuesta)' 1 25
+sleep 7
+espera_n 'mensajes: enviado y comprobado (2 de 2)' 1 30
+sleep 3
+marca 'DOS TE AMO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+
+# 6. Su caso del grupo «LOS AMO»: «escribe los amo y envía el mensaje», con el chat del grupo a la vista
+gancho "--es falso_chat 'LOS AMO' --es grupo 'Lauris, Mamita, Nati, Tú'" 4
+decir 'nexa escribe los amo y envia el mensaje' 1
+espera_n 'mensajes: enviado y comprobado' 1 25
+sleep 3
+foto e06-01-los-amo
+marca 'LOS AMO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+# …y por partes: «escribe los amo» lo deja escrito y lo dice; «envía el mensaje» lo envía
+gancho "--es oido 'gracias'" 3
+decir 'nexa escribe los amo' 6
+gancho "--es oido 'envia el mensaje'" 1
+espera_n 'mensajes: enviado y comprobado' 1 25
+sleep 3
+marca 'POR PARTES' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+
+# 7. Un texto que no escribió Nexa: antes de enviarlo lo lee y pregunta
+gancho "--es oido 'gracias'" 3
+gancho "--es falso_chat 'LOS AMO' --es grupo 'Lauris, Mamita, Nati, Tú' --es texto hola" 4
+decir 'nexa envia el mensaje' 6
+gancho "--es oido 'si'" 1
+espera_n 'mensajes: enviado y comprobado' 1 25
+sleep 3
+marca 'TEXTO AJENO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+
+# 8. «Pregúntale cómo está», sin decir a quién, con un chat a la vista: va a ese chat
+gancho "--es oido 'gracias'" 3
+gancho "--es falso_chat Nati" 4
+decir 'nexa preguntale como esta' 1
+espera_n 'panel: escuchando (una respuesta)' 1 25
+sleep 7
+espera_n 'mensajes: enviado y comprobado' 1 25
+sleep 3
+marca 'AL CHAT A LA VISTA' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+gancho "--es oido 'gracias'" 3
+gancho "--es chat_prueba no" 1
+$ADB shell input keyevent 3; sleep 2
+
 echo "=== 0.6 OIDO SIEMPRE: «nexa» con la app cerrada (punto 19) ==="
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
