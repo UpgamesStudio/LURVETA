@@ -550,6 +550,9 @@ public class ManosNexa extends AccessibilityService {
     void preguntarEnVoz(String texto, PanelNexa.Oido alOir, PanelNexa.Tarjeta t) { proxima = null; if (panel != null) panel.preguntar(texto, alOir, t); }
     void decirEnVoz(String texto) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.anunciar(texto, t); }
     void cerrarPanelDeVoz() { if (panel != null) panel.cerrar(); }
+    /** Una llamada de WhatsApp vista en su notificación (MensajesNexa): se pregunta igual que las del teléfono. */
+    void llamadaDeApp(String clave, String quien, String app, boolean video, android.app.PendingIntent contestar, android.app.PendingIntent rechazar, boolean enCurso) { LlamadasNexa l = llamadas; if (l != null) l.deApp(clave, quien, app, video, contestar, rechazar, enCurso); }
+    void llamadaDeAppSeFue(String clave) { LlamadasNexa l = llamadas; if (l != null) l.deAppSeFue(clave); }
     /** Muestra un aviso sin voz y escucha unos segundos por si la persona dice algo (la cuenta atrás de la emergencia). */
     void oirCorto(String texto, long ms, PanelNexa.Oido alOir) { if (panel != null) panel.oirCorto(texto, ms, alOir); }
     /** Pruebas: los toques al botón de volumen llegan por adb. */

@@ -69,7 +69,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("vigia_ms")) { ManosNexa.pruebaVigiaMs = Long.parseLong(i.getStringExtra("vigia_ms")); Log.i("ManosNexa", "prueba: el vigilante mira cada " + ManosNexa.pruebaVigiaMs + " ms"); return; }
             if (i.hasExtra("oido_estado")) {
                 ManosNexa v = ManosNexa.viva; OidoClave o = OidoClave.activo;
-                Log.i("ManosNexa", "prueba: oído=" + (v == null ? "sin manos" : v.oidoEstado()) + " desde=" + (o == null ? "nadie" : o.desde) + " ajuste=" + Ajustes.escucha(app) + " (" + i.getStringExtra("oido_estado") + ")");
+                Log.i("ManosNexa", "prueba: oído=" + (v == null ? "sin manos" : v.oidoEstado()) + " desde=" + (o == null ? "nadie" : o.desde) + " ajuste=" + Ajustes.escucha(app) + " pausa=" + OidoClave.enPausa() + " (" + i.getStringExtra("oido_estado") + ")");
                 return;
             }
             if (i.hasExtra("muere")) { Log.i("ManosNexa", "prueba: el teléfono mata el proceso de Nexa"); android.os.Process.killProcess(android.os.Process.myPid()); return; }
@@ -134,6 +134,16 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("sos_duracion")) { EmergenciaNexa.pruebaDuracion = Integer.parseInt(i.getStringExtra("sos_duracion")); return; }
             if (i.hasExtra("billete_olvida")) { Ajustes.billeteAvisado(app, false); return; }
             if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
+            // 0.6, punto 42: una llamada de WhatsApp de mentira. Su notificación trae «Contestar» y «Rechazar», como la de verdad
+            if (i.hasExtra("wa_llamada")) { llamadaFalsa(app, i.getStringExtra("wa_llamada"), false); return; }
+            if (i.hasExtra("wa_llamada_boton")) {
+                String que = i.getStringExtra("wa_llamada_boton"), datos = i.getStringExtra("wa_llamada_datos");
+                Log.i("ManosNexa", "prueba: WAFALSO LLAMADA " + que);
+                int id = i.getIntExtra("wa_id", 0);
+                if ("contestada".equals(que)) llamadaFalsa(app, datos, true);        // pasa a «en curso», con su botón de colgar
+                else ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", id);
+                return;
+            }
             if (i.hasExtra("wa_quita")) { ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", Integer.parseInt(i.getStringExtra("wa_quita"))); return; }
             // La respuesta que alguien escribió en una de esas notificaciones (aquí, Nexa): queda en el registro y la notificación se va, como en WhatsApp
             if (i.hasExtra("wa_respuesta")) {
@@ -202,6 +212,28 @@ public class PruebaOrden extends BroadcastReceiver {
 
     // «id=1;app=whatsapp|business;chat=Mamita;grupo=1;de=Ana|Luis;textos=Hola|[audio 0:07]|[foto]»
     // Los textos llegan por adb sin acentos ni emojis; las marcas [audio m:ss], [foto], [video], [sticker] se cambian por lo que pone WhatsApp.
+    private static void llamadaFalsa(Context app, String datos, boolean enCurso) {
+        java.util.Map<String, String> d = new java.util.HashMap<>();
+        for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }
+        int id = Integer.parseInt(d.getOrDefault("id", "7"));
+        boolean negocio = "business".equals(d.get("app")), video = "1".equals(d.get("video"));
+        String quien = d.getOrDefault("quien", "Mamita");
+        android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.createNotificationChannel(new android.app.NotificationChannel("wafalso", "WhatsFalso", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        int fijo = android.os.Build.VERSION.SDK_INT >= 31 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0;
+        android.os.Bundle como = new android.os.Bundle();
+        como.putString("nexa.como", negocio ? "com.whatsapp.w4b" : "com.whatsapp");
+        android.app.Notification.Builder b = new android.app.Notification.Builder(app, "wafalso").setSmallIcon(R.drawable.ic_aviso).setCategory(android.app.Notification.CATEGORY_CALL)
+            .setContentTitle(quien).setContentText(enCurso ? "Llamada en curso" : video ? "Videollamada entrante" : "Llamada entrante").setOngoing(true).addExtras(como);
+        String[][] botones = enCurso ? new String[][] { { "Colgar", "colgada" } } : new String[][] { { "Rechazar", "rechazada" }, { "Contestar", "contestada" } };
+        int k = 0;
+        for (String[] bt : botones)
+            b.addAction(new android.app.Notification.Action.Builder(null, bt[0], android.app.PendingIntent.getBroadcast(app, 300 + id * 10 + (k++) + (enCurso ? 5 : 0),
+                new Intent(app, PruebaOrden.class).putExtra("wa_llamada_boton", bt[1]).putExtra("wa_llamada_datos", datos).putExtra("wa_id", id), android.app.PendingIntent.FLAG_UPDATE_CURRENT | fijo)).build());
+        nm.notify("wafalso", id, b.build());
+        Log.i("ManosNexa", "prueba: WAFALSO LLAMADA " + (enCurso ? "en curso" : "timbrando") + " de " + quien);
+    }
+
     private static void avisoFalso(Context app, String datos) {
         java.util.Map<String, String> d = new java.util.HashMap<>();
         for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }

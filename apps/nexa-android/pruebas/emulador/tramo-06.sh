@@ -204,6 +204,57 @@ gancho "--es oido 'gracias'" 3
 gancho "--es chat_prueba no" 1
 $ADB shell input keyevent 3; sleep 2
 
+echo "=== 0.6 LLAMADAS DE WHATSAPP: decir quién llama y contestar o rechazar por voz (punto 42) ==="
+# Su reporte del 23 de diciembre: «me llamaran por WhatsApp business y WhatsApp y nexa no dice quien llama».
+# Esas llamadas no pasan por el teléfono: llegan como una notificación con «Contestar» y «Rechazar». La versión de
+# prueba pone una igual; nadie llama a nadie.
+OYENTE=com.lurveta.nexa/com.lurveta.nexa.MensajesNexa
+$ADB shell input keyevent 3; sleep 2
+$ADB logcat -c || true
+$ADB shell cmd notification allow_listener $OYENTE
+espera_n 'mensajes: acceso a notificaciones activo' 1 20
+gancho "--es wa_prueba 1" 1
+gancho "--es oido_prueba 1" 1
+gancho "--es oido_estado antes-de-llamada" 1
+
+# 1. Entra una por WhatsApp Business: dice quién y por dónde, y con «sí» pulsa «Contestar» de la notificación
+gancho "--es wa_llamada 'id=7;app=business;quien=Mamita'" 1
+espera_n 'panel: dice «Te llama Mamita por WhatsApp Business' 1 20
+foto e06-llamada-whatsapp
+gancho "--es responde 'si contesta'" 1
+espera_n 'prueba: WAFALSO LLAMADA contestada' 1 15
+sleep 3
+gancho "--es oido_estado en-llamada" 2
+# al colgar, «di nexa» vuelve
+$ADB shell "$B --es wa_llamada_boton colgada --ei wa_id 7"; sleep 4
+gancho "--es oido_estado tras-colgar" 2
+marca 'WA CONTESTA' 'llamadas:|panel: dice|prueba: WAFALSO LLAMADA|prueba: oído|mensajes: llegó' 30
+
+# 2. Videollamada por WhatsApp: avisa que es con cámara, y con «no» pulsa «Rechazar»
+gancho "--es wa_llamada 'id=8;app=whatsapp;quien=Nati;video=1'" 1
+espera_n 'panel: dice «Te llama Nati en videollamada' 1 20
+gancho "--es responde 'no'" 1
+espera_n 'prueba: WAFALSO LLAMADA rechazada' 1 15
+sleep 3
+marca 'WA RECHAZA' 'llamadas:|panel: dice|prueba: WAFALSO LLAMADA' 30
+
+# 3. Quien llama cuelga antes de que se responda: Nexa deja de preguntar y un «sí» tardío no pulsa nada
+gancho "--es wa_llamada 'id=9;app=whatsapp;quien=Lauris'" 1
+espera_n 'panel: dice «Te llama Lauris por WhatsApp' 1 20
+$ADB shell "$B --es wa_quita 9"; sleep 3
+gancho "--es responde 'si'" 3
+marca 'WA SE FUE' 'llamadas:|panel: dice|prueba: WAFALSO LLAMADA' 30
+
+# 4. Una llamada que timbra no cuenta como mensaje por leer; y si nadie responde, Nexa la deja sonando sin pulsar nada
+gancho "--es wa_llamada 'id=10;app=whatsapp;quien=Mamita'" 1
+espera_n 'panel: dice «Te llama Mamita por WhatsApp' 1 20
+gancho "--es responde 'mmm'" 4
+gancho "--es responde 'mmm'" 4
+$ADB shell "$B --es wa_quita 10"; sleep 3
+marca 'WA NO ES MENSAJE' 'llamadas:|panel: dice|mensajes:|prueba: WAFALSO LLAMADA' 30
+gancho "--es wa_prueba 0" 1
+$ADB shell input keyevent 3; sleep 2
+
 echo "=== 0.6 OIDO SIEMPRE: «nexa» con la app cerrada (punto 19) ==="
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true

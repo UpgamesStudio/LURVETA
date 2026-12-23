@@ -88,6 +88,41 @@ public class MensajesNexa extends NotificationListenerService {
     @Override public void onNotificationRemoved(StatusBarNotification s) {
         if (s == null) return;
         synchronized (chats) { if (chats.remove(s.getKey()) != null) dichos.remove(s.getKey()); }
+        ManosNexa m = ManosNexa.viva;
+        if (m != null) m.llamadaDeAppSeFue(s.getKey());
+    }
+
+    private static android.app.PendingIntent boton(Bundle x, String k) { try { Parcelable p = x.getParcelable(k); return p instanceof android.app.PendingIntent ? (android.app.PendingIntent) p : null; } catch (Exception e) { return null; } }
+
+    // Una llamada de WhatsApp (timbrando, o ya en curso) no es un mensaje: se le pasa a quien pregunta «¿contestas?».
+    // Se reconoce por la categoría «llamada» o por el estilo de llamada de Android 12+, y sus botones salen de ahí.
+    private boolean llamada(StatusBarNotification s, Notification n, String app) {
+        Bundle x = n.extras;
+        int tipo = x.getInt("android.callType", 0);                     // 1 entrante, 2 en curso, 3 filtrando
+        if (!Notification.CATEGORY_CALL.equals(n.category) && tipo == 0) return false;
+        android.app.PendingIntent contestar = boton(x, "android.answerIntent"), rechazar = boton(x, "android.declineIntent");
+        boolean colgar = boton(x, "android.hangUpIntent") != null;
+        if (n.actions != null) for (Notification.Action a : n.actions) {
+            if (a.actionIntent == null) continue;
+            String t = Parecido.llano(str(a.title));
+            if (contestar == null && t.matches("^(?:contestar|responder|atender|aceptar|answer|accept)\\b.*")) contestar = a.actionIntent;
+            if (rechazar == null && t.matches("^(?:rechazar|declinar|decline|reject|ignorar)\\b.*")) rechazar = a.actionIntent;
+            if (t.matches("^(?:colgar|finalizar|terminar|hang ?up|end)\\b.*")) colgar = true;
+        }
+        // En curso: lo dice Android, o es una notificación fija con botón de colgar. Una «llamada perdida» no es ninguna
+        // de las dos (ni timbra ni está en curso): sigue su camino de siempre, como un aviso que se puede leer.
+        boolean enCurso = contestar == null && (tipo == 2 || ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0 && colgar));
+        if (contestar == null && !enCurso) return false;
+        ManosNexa m = ManosNexa.viva;
+        if (m == null) return true;
+        String nombreApp = Mensajes.appDicha(app);
+        if (enCurso) { m.llamadaDeApp(s.getKey(), null, nombreApp, false, null, null, true); return true; }
+        String quien = "";
+        try { Parcelable p = x.getParcelable("android.callPerson"); if (p instanceof android.app.Person && ((android.app.Person) p).getName() != null) quien = ((android.app.Person) p).getName().toString(); } catch (Exception ignorada) { /* sin persona */ }
+        if (quien.isEmpty()) quien = str(cs(x, Notification.EXTRA_TITLE));
+        boolean video = x.getBoolean("android.callIsVideo", false) || Parecido.llano(str(cs(x, Notification.EXTRA_TEXT))).matches(".*\\bvideo.*");
+        m.llamadaDeApp(s.getKey(), quien, nombreApp, video, contestar, rechazar, false);
+        return true;
     }
 
     private static CharSequence cs(Bundle b, String k) { try { return b.getCharSequence(k); } catch (Exception e) { return null; } }
@@ -100,6 +135,7 @@ public class MensajesNexa extends NotificationListenerService {
         if (n == null || n.extras == null) return false;
         String app = appDe(s.getPackageName(), n.extras);
         if (app == null) return false;                                                    // otra app: ni se mira
+        if (llamada(s, n, app)) return false;                                             // una llamada timbrando o en curso no es un mensaje
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return false;                 // el resumen «5 mensajes de 2 chats» repite lo demás
         Bundle x = n.extras;
         Parcelable[] crudos = null;
