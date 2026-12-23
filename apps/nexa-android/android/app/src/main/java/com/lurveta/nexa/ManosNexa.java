@@ -652,7 +652,7 @@ public class ManosNexa extends AccessibilityService {
             while (c != null && c.moveToNext()) {
                 int p = Parecido.notaPersona(c.getString(0), q);
                 String n = s(c.getString(1)).replaceAll("@.*$", "").replaceAll("\\D", "");
-                if (p >= Parecido.MINIMO && n.length() >= 8) anotar(vistos, c.getString(0), n, p + 1);
+                if (p >= Parecido.MINIMO && n.length() >= 8) anotar(vistos, c.getString(0), n, "+" + n, p + 1);
             }
         } catch (Exception ignorada) { /* sin esas filas */ }
         // 2) Y el teléfono guardado, llevado a formato internacional con el país de la SIM
@@ -664,10 +664,12 @@ public class ManosNexa extends AccessibilityService {
             while (c != null && c.moveToNext()) {
                 int p = Parecido.notaPersona(c.getString(0), q);
                 if (p < Parecido.MINIMO) continue;
-                String e164 = s(c.getString(2));
-                if (e164.isEmpty()) e164 = s(PhoneNumberUtils.formatNumberToE164(s(c.getString(1)), pais.toUpperCase()));
-                String n = e164.replaceAll("\\D", "");
-                if (n.length() >= 8) anotar(vistos, c.getString(0), n, p);
+                String guardado = s(c.getString(1)), e164 = s(c.getString(2));
+                if (e164.isEmpty()) e164 = s(PhoneNumberUtils.formatNumberToE164(guardado, pais.toUpperCase()));
+                String n = e164.replaceAll("\\D", ""), crudo = guardado.replaceAll("[^\\d+]", "");
+                // Android no supo llevarlo a formato internacional: se arma con el prefijo del país de la SIM
+                if (n.length() < 8 && crudo.replaceAll("\\D", "").length() >= 7) n = crudo.startsWith("+") ? crudo.substring(1) : prefijo(pais) + crudo.replaceFirst("^0+", "");
+                if (n.length() >= 8) anotar(vistos, c.getString(0), n, crudo.isEmpty() ? "+" + n : crudo, p);
             }
         } catch (Exception ignorada) { /* sin contactos */ }
         if (vistos.isEmpty()) return null;
@@ -681,14 +683,26 @@ public class ManosNexa extends AccessibilityService {
             if (v == mejor || Integer.parseInt(v[2]) < tope - 8 || tope >= 100) continue;
             if (cuantos++ < 4) otros.append(", ").append(v[0]);
         }
-        if (cuantos > 1) return new String[] { null, otros.toString() };
-        return new String[] { mejor[0], mejor[1] };
+        if (cuantos > 1) return new String[] { null, otros.toString(), null };
+        return new String[] { mejor[0], mejor[1], mejor[3] };
     }
 
-    private static void anotar(java.util.Map<String, String[]> vistos, String nombre, String numero, int nota) {
+    // { nombre, número internacional solo con dígitos (para WhatsApp), nota, número para marcar tal como está guardado }
+    private static void anotar(java.util.Map<String, String[]> vistos, String nombre, String numero, String marcar, int nota) {
         String k = Parecido.compacto(nombre);
         String[] ya = vistos.get(k);
-        if (ya == null || nota > Integer.parseInt(ya[2])) vistos.put(k, new String[] { nombre, numero, String.valueOf(nota) });
+        if (ya == null || nota > Integer.parseInt(ya[2])) vistos.put(k, new String[] { nombre, numero, String.valueOf(nota), marcar });
+    }
+
+    // Prefijo telefónico del país de la SIM, para los números guardados sin él
+    private static String prefijo(String pais) {
+        switch (pais == null ? "" : pais.toLowerCase()) {
+            case "co": return "57"; case "mx": return "52"; case "ar": return "54"; case "pe": return "51"; case "cl": return "56";
+            case "ec": return "593"; case "ve": return "58"; case "bo": return "591"; case "py": return "595"; case "uy": return "598";
+            case "pa": return "507"; case "cr": return "506"; case "gt": return "502"; case "sv": return "503"; case "hn": return "504";
+            case "ni": return "505"; case "do": case "pr": case "us": case "ca": return "1"; case "es": return "34"; case "br": return "55";
+            default: return "";
+        }
     }
 
     /**
@@ -732,7 +746,7 @@ public class ManosNexa extends AccessibilityService {
             String[] c = buscarContacto(quien, "com.whatsapp");
             if (c == null) return new Hecho("llamar", false, "No encontré a «" + quien + "» en tus contactos");
             if (c[0] == null) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo"); }
-            nombre = c[0]; numero = "+" + c[1];
+            nombre = c[0]; numero = c[2] != null && !c[2].isEmpty() ? c[2] : "+" + c[1];
         }
         boolean sola = checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
         try {
@@ -921,18 +935,24 @@ public class ManosNexa extends AccessibilityService {
     private Hecho ajuste(String cual, boolean encender) {
         boolean wifi = "wifi".equals(cual);
         String nombre = wifi ? "el wifi" : "el Bluetooth";
-        try {
-            Intent i = wifi && Build.VERSION.SDK_INT >= 29 ? new Intent(Settings.Panel.ACTION_WIFI) : new Intent(wifi ? Settings.ACTION_WIFI_SETTINGS : Settings.ACTION_BLUETOOTH_SETTINGS);
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception e) {
-            return new Hecho("ajuste", false, "No pude abrir los ajustes de " + (wifi ? "wifi" : "Bluetooth"));
-        }
-        long fin = SystemClock.uptimeMillis() + 5000;
         Nodo palanca = null;
-        while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
-            dormir(600);
-            for (Nodo n : leerTodo()) if (n.clase.contains("Switch") && n.r.width() > 0) { palanca = n; break; }
+        // Primero el panel rápido del wifi; si no trae interruptor (o es Bluetooth), la pantalla completa de ajustes
+        Intent[] caminos = wifi && Build.VERSION.SDK_INT >= 29 ? new Intent[] { new Intent(Settings.Panel.ACTION_WIFI), new Intent(Settings.ACTION_WIFI_SETTINGS) }
+            : new Intent[] { new Intent(wifi ? Settings.ACTION_WIFI_SETTINGS : Settings.ACTION_BLUETOOTH_SETTINGS) };
+        boolean abierto = false;
+        for (Intent i : caminos) {
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY));
+                abierto = true;
+            } catch (Exception e) { continue; }
+            long fin = SystemClock.uptimeMillis() + 4500;
+            while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
+                dormir(600);
+                for (Nodo n : leerTodo()) if (n.r.width() > 0 && (n.clase.contains("Switch") || n.info.isCheckable())) { palanca = n; break; }
+            }
+            if (palanca != null || parar) break;
         }
+        if (!abierto) return new Hecho("ajuste", false, "No pude abrir los ajustes de " + (wifi ? "wifi" : "Bluetooth"));
         if (palanca == null) return new Hecho("ajuste", false, "Te abrí los ajustes de " + (wifi ? "wifi" : "Bluetooth") + ", pero no encontré el interruptor. Ese toque queda en ti");
         boolean estaba = palanca.info.isChecked();
         if (estaba == encender) { performGlobalAction(GLOBAL_ACTION_BACK); return new Hecho("ajuste", true, (wifi ? "El wifi" : "El Bluetooth") + " ya estaba " + (encender ? "encendido" : "apagado")); }
