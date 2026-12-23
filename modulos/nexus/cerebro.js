@@ -37,6 +37,7 @@ const PISTA = {
     general: 'pregunta general: respóndela tú con brevedad; no uses el catálogo si no pide contenido',
 };
 
+const TONO_APP = 'TONO (app del teléfono, «Más tierna»): cálida, cercana y cariñosa sin empalagar; frases cortas que se oyen bien. No cierres siempre igual (varía o no cierres). Si das un valor, dilo con el valor; di que algo quedó hecho solo si lo comprobaste. Para emergencias, envíos o borrados, pocas palabras y claras.';
 function sistema({ usuario, contexto, gustos, intencion }) {
     const hoy = new Date().toISOString().slice(0, 10);
     const lineas = [
@@ -61,6 +62,8 @@ function sistema({ usuario, contexto, gustos, intencion }) {
         `Hoy es ${hoy}.`,
         usuario ? `El usuario ha iniciado sesión como @${usuario}.` : 'El usuario es un invitado (sin sesión): no puedes ver su cuenta; si pregunta por saldo o publicaciones, invítalo a iniciar sesión.',
     ];
+    // App de Nexa en el teléfono (pestaña «app»): el tono que eligió el dueño, «Más tierna». La web sigue igual.
+    if (contexto?.pestana === 'app') lineas.push(TONO_APP);
     if (intencion && PISTA[intencion]) lineas.push(`Pista (orientativa, decide tú con toda la conversación): parece que ${PISTA[intencion]}.`);
     if (contexto) {
         const c = [];
