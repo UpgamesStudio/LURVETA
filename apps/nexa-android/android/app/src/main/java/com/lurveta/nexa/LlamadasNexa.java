@@ -144,7 +144,10 @@ final class LlamadasNexa extends BroadcastReceiver {
         bajarTimbre();
         // Por WhatsApp se dice por dónde, y si es con cámara: quien no ve la pantalla tiene que saberlo antes de contestar
         String como = app ? (appVideo ? " en videollamada, con cámara," : "") + " por " + appNombre : "";
-        PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta("Te llama " + quien, app ? (appVideo ? "Videollamada por " : "Llamada por ") + appNombre : "Llamada entrante", "", "", new String[] { "Contestar", "No contestar" }, new String[] { "sí", "no" }, false, false);
+        // pantalla 2-4: a pantalla completa, el aro grande con quién llama y por dónde, la pregunta y «Contestar» / «Rechazar»
+        PanelNexa.Tarjeta tj = PanelNexa.Tarjeta.llamada(quien, app ? (appVideo ? "Videollamada por " + appNombre : appNombre) : "Llamada",
+            "Te llama " + quien + (app ? (appVideo ? " en videollamada" : "") + " por " + appNombre : "") + ". ¿Contestas?",
+            new String[] { "Contestar", "Rechazar" }, new String[] { "sí", "no" });
         s.preguntarEnVoz(intentos == 0 ? "Te llama " + quien + como + ". ¿Contestas?" : "No te entendí. ¿Contesto la llamada de " + quien + "? Di sí o no.", this::respuesta, tj);
     }
 

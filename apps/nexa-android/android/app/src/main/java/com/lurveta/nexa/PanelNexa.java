@@ -113,7 +113,8 @@ final class PanelNexa {
             vestir(t);
             if (panel == null && !armar()) { r.dicho(""); return; }
             fallos = 0;
-            alOir = r;
+            // la pantalla de la llamada se quita en cuanto hay respuesta: debajo está la de Android, que hay que poder tocar
+            alOir = t != null && t.llamada ? d -> { if (tarjeta == t) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; } r.dicho(d); } : r;
             avisar(texto, this::escuchar);
         });
     }
@@ -507,7 +508,13 @@ final class PanelNexa {
         final boolean ambar, arriba;
         boolean simple;                 // lo que resultó, como bajo el dial del diseño: el texto, un renglón gris y la equis
         // 0.6: la hoja de abajo de las pantallas 2-1, 2-2 y 3-1 (asa, título grande, una caja, una nota y dos botones grandes)
-        boolean hoja;
+        boolean hoja, llamada;
+        /** Pantalla 2-4 aprobada: la llamada que entra, a pantalla completa, con el aro grande, quién y por dónde. */
+        static Tarjeta llamada(String quien, String por, String frase, String[] botones, String[] dichos) {
+            Tarjeta t = new Tarjeta(quien, por, frase, "Di «sí» o «no»", botones, dichos, false, false);
+            t.llamada = true;
+            return t;
+        }
         String aroCabeza = "", encima = "", etiqueta = "";
         int margenBotones = 40, altoBotones = 68, cuenta;       // cuenta: segundos de la cuenta atrás de «Lo envío en 3 segundos» (2-1)
         static Tarjeta hoja(String aroCabeza, String encima, String titulo, String etiqueta, String cuerpo, String nota, String[] botones, String[] dichos, int margenBotones) {
@@ -542,6 +549,7 @@ final class PanelNexa {
 
     private boolean armarTarjeta(final Tarjeta t) {
         if (t.hoja) return armarHoja(t);
+        if (t.llamada) return armarLlamada(t);
         try {
             final int fondoC = t.ambar ? 0xFFF2A65A : 0xFF09090B, tinta = t.ambar ? 0xFF09090B : 0xFFF4F1EC, tenue = t.ambar ? 0xC809090B : 0xFF9A948C;
             LinearLayout caja = new LinearLayout(s);
@@ -768,6 +776,85 @@ final class PanelNexa {
             Registro.w(TAG, "sin hoja", e);
             panel = null;
             return false;
+        }
+    }
+
+    private boolean armarLlamada(final Tarjeta t) {
+        try {
+            final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, CA2 = 0xFF26252A;
+            android.widget.FrameLayout caja = new android.widget.FrameLayout(s);
+            caja.setBackgroundColor(0xFF101014);
+            // el aro grande con quién llama y por dónde, centrado a 300 del borde de arriba
+            AroLlamada aro = new AroLlamada(s, t.titulo, t.sub);
+            android.widget.FrameLayout.LayoutParams la = new android.widget.FrameLayout.LayoutParams(px(240), px(240), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            la.topMargin = px(300 - 120);
+            caja.addView(aro, la);
+            TextView frase = texto(t.cuerpo, 26, true, CR); frase.setIncludeFontPadding(false); frase.setLineSpacing(px(3), 1f);
+            android.widget.FrameLayout.LayoutParams lf = new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP);
+            lf.topMargin = px(459); lf.leftMargin = px(24); lf.rightMargin = px(24);
+            caja.addView(frase, lf);
+            TextView di = texto(t.nota, 18, false, GR); di.setIncludeFontPadding(false);
+            android.widget.FrameLayout.LayoutParams ld = new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP);
+            ld.topMargin = px(576); ld.leftMargin = px(24);
+            caja.addView(di, ld);
+            LinearLayout fila = new LinearLayout(s);
+            for (int i = 0; i < t.botones.length && i < t.dichos.length && i < 2; i++) {
+                final String dicho = t.dichos[i];
+                boolean principal = i == 0;
+                TextView b = texto(t.botones[i], 19, true, principal ? BG : CR);
+                b.setGravity(Gravity.CENTER);
+                b.setBackground(fondo(principal ? CR : CA2, 34, 0));
+                b.setFocusable(true);
+                b.setOnClickListener(v -> tocado(dicho));
+                LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(0, px(68), 1);
+                if (i > 0) lb.leftMargin = px(12);
+                fila.addView(b, lb);
+            }
+            android.widget.FrameLayout.LayoutParams lbs = new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, px(68), Gravity.BOTTOM);
+            lbs.leftMargin = px(24); lbs.rightMargin = px(24); lbs.bottomMargin = px(32);
+            caja.addView(fila, lbs);
+            estado = texto("", 13, false, GR);
+            estado.setVisibility(View.GONE);
+            caja.addView(estado);
+            campo = null;
+            caja.setContentDescription(t.cuerpo + " " + t.nota);
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            pPanel = p;
+            escribiendo = false; teclado = false;
+            wm.addView(caja, p);
+            panel = caja;
+            Registro.i(TAG, "panel: pantalla de llamada de «" + t.titulo + "»" + (t.sub.isEmpty() ? "" : " por «" + t.sub + "»"));
+            return true;
+        } catch (Exception e) {
+            Registro.w(TAG, "sin pantalla de llamada", e);
+            panel = null;
+            return false;
+        }
+    }
+
+    /** El aro de Órbita grande de la pantalla 2-4 (radio 96, trazo 16, el punto a -45°) con el nombre y la app dentro. */
+    private final class AroLlamada extends View {
+        private final String quien, por;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        AroLlamada(Context c, String quien, String por) { super(c); this.quien = quien; this.por = por; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        @Override protected void onDraw(Canvas k) {
+            float cx = getWidth() / 2f, cy = getHeight() / 2f, r = 96 * dp, sp = getResources().getDisplayMetrics().scaledDensity;
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(16 * dp); p.setColor(0xFFF4F1EC);
+            k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -45 + 14, 360 - 28, false, p);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFFF2A65A);
+            k.drawCircle(cx + r * (float) Math.cos(Math.toRadians(-45)), cy + r * (float) Math.sin(Math.toRadians(-45)), 13 * dp, p);
+            p.setTextAlign(Paint.Align.CENTER);
+            if (Letra.media(getContext()) != null) p.setTypeface(Letra.media(getContext()));
+            p.setColor(0xFFF4F1EC);
+            float z = 40 * sp, ancho = 2 * (r - 22 * dp);
+            p.setTextSize(z);
+            while (p.measureText(quien) > ancho && z > 18 * sp) { z -= sp; p.setTextSize(z); }
+            k.drawText(quien, cx, cy - 8 * dp, p);
+            if (!por.isEmpty()) {
+                p.setColor(0xFF9A948C); p.setTextSize(18 * sp);
+                k.drawText(por, cx, cy + 24 * dp, p);
+            }
         }
     }
 

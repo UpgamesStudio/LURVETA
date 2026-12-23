@@ -416,7 +416,7 @@ gancho "--es oido_estado en-llamada" 2
 # al colgar, «di nexa» vuelve
 $ADB shell "$B --es wa_llamada_boton colgada --ei wa_id 7"; sleep 4
 gancho "--es oido_estado tras-colgar" 2
-marca 'WA CONTESTA' 'llamadas:|panel: dice|prueba: WAFALSO LLAMADA|prueba: oído|mensajes: llegó' 30
+marca 'WA CONTESTA' 'llamadas:|panel: dice|panel: pantalla de llamada|prueba: WAFALSO LLAMADA|prueba: oído|mensajes: llegó' 30
 
 # 2. Videollamada por WhatsApp: avisa que es con cámara, y con «no» pulsa «Rechazar»
 gancho "--es wa_llamada 'id=8;app=whatsapp;quien=Nati;video=1'" 1
