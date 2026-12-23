@@ -22,7 +22,7 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; intentar(); }).observe(arte);
 })();
 
-/* Lurveta · Portada: video de presentación. No se descarga hasta que la sección se acerca; arranca solo y sin sonido
+/* Lurveta · Portada: video de presentación. No se descarga hasta que asoma en pantalla; arranca solo y sin sonido
    al verse, y se pausa fuera de la vista. Con «reducir movimiento», ahorro de datos o conexión lenta espera a que lo pidan. */
 (() => {
   'use strict';
@@ -57,10 +57,11 @@
   v.addEventListener('timeupdate', () => { enlace.hidden = !(v.currentTime > 44.6 && v.currentTime < 47.8); });
   v.addEventListener('ended', () => { quiere = false; enlace.hidden = true; caja.classList.remove('v3l-en-video'); pintar(); });   // con sonido se ve una vez y vuelve la imagen
   document.addEventListener('visibilitychange', aplicar);
-  if (hayIO) {
-    new IntersectionObserver(e => { visible = e[e.length - 1].intersectionRatio >= .4; aplicar(); }, { threshold: [0, .4] }).observe(marco);
-    if (solo) { const cerca = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { v.preload = 'auto'; cerca.disconnect(); } }, { rootMargin: '400px 0px' }); cerca.observe(marco); }
-  }
+  if (hayIO) new IntersectionObserver(e => {
+    const r = e[e.length - 1].intersectionRatio;
+    if (r > 0 && solo) v.preload = 'auto';   // empieza a bajar al asomar: la sección queda justo debajo de la portada y con más margen lo bajaría todo el mundo
+    visible = r >= .4; aplicar();
+  }, { threshold: [0, .01, .4] }).observe(marco);
   pintar();
 })();
 
