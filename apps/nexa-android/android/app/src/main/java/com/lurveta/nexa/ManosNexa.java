@@ -126,6 +126,7 @@ public class ManosNexa extends AccessibilityService {
         Log.i(TAG, "encendidas");
         // Lo que se pasó con el teléfono apagado se dice ahora, y queda programado lo que sigue
         RutinasNexa.cargar(this);
+        ui.postDelayed(vigia, 2500);
         trabajo.postDelayed(() -> { try { RecordatoriosNexa.alSonar(this); } catch (Exception e) { Log.w(TAG, "recordatorios: no se pudieron revisar al encender"); } }, 6000);
     }
 
@@ -181,6 +182,8 @@ public class ManosNexa extends AccessibilityService {
     private void apagar() {
         parar = true;
         if (viva == this) viva = null;
+        ui.removeCallbacks(vigia);
+        if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
         quitarBurbuja();
         if (llamadas != null) { llamadas.apagar(); llamadas = null; }
         if (emergencia != null) { emergencia.apagar(); emergencia = null; }
@@ -190,6 +193,75 @@ public class ManosNexa extends AccessibilityService {
     }
 
     boolean ocupado() { return ocupado; }
+
+    // ── El vigilante del oído ──────────────────────────────────────────────
+    // Este servicio es el único que el sistema mantiene vivo y revive solo (tras cerrar la app, quitarla de recientes o
+    // reiniciar el teléfono). Por eso vigila desde aquí que alguien esté esperando la palabra «nexa» mientras el ajuste
+    // «Despertar con Nexa» esté encendido: revive el servicio de escucha o, si Android no lo deja con la app cerrada,
+    // escucha él mismo. Nunca apaga el ajuste; si de ninguna forma puede oír, lo dice en voz alta una sola vez.
+    static final String SIN_OIDO = "Ahora no te oigo cuando dices mi nombre. Toca mi burbuja o abre Nexa, y vuelvo a oírte.";
+    static final String SIN_PERMISO_OIDO = "No tengo permiso para usar el micrófono, así que no te oigo cuando dices mi nombre. Abre Nexa para dármelo.";
+    static final String CON_OIDO = "Ya te oigo otra vez.";
+    /** Solo para las pruebas: cada cuánto mira el vigilante (0 = lo de siempre). */
+    static volatile long pruebaVigiaMs;
+    private static final long PAUSA_MAX_MS = 45000;
+    private OidoClave oidoPropio;
+    private int sinOido;
+    private boolean dijoSinOido;
+    private final Runnable vigia = new Runnable() { @Override public void run() {
+        try { vigilarOido(); } catch (Exception e) { Log.w(TAG, "escucha: el vigilante tropezó: " + e.getClass().getSimpleName()); }
+        ui.postDelayed(this, pruebaVigiaMs > 0 ? pruebaVigiaMs : 15000);
+    } };
+
+    /** Lo que ve el vigilante, para la burbuja y para la app: "apagada", "oyendo", "pausada", "sorda" o "sin_permiso". */
+    String oidoEstado() {
+        if (!Ajustes.escucha(this)) return "apagada";
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return "sin_permiso";
+        OidoClave o = OidoClave.activo;
+        if (o == null || o.sordo()) return "sorda";
+        return OidoClave.enPausa() ? "pausada" : "oyendo";
+    }
+
+    void vigilarOido() {
+        if (!Ajustes.escucha(this)) {
+            if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
+            sinOido = 0; dijoSinOido = false;
+            return;
+        }
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) { sinOidoYa(SIN_PERMISO_OIDO, "sin permiso de micrófono"); return; }
+        OidoClave o = OidoClave.activo;
+        // Una pausa que nadie soltó (el panel ya se cerró y no hay llamada) dejaría a Nexa sorda sin que se note
+        if (OidoClave.msEnPausa() > PAUSA_MAX_MS && !ocupado && (panel == null || !panel.enUso()) && (llamadas == null || !llamadas.enLlamada())) {
+            Log.w(TAG, "escucha: llevaba " + OidoClave.msEnPausa() / 1000 + " s en pausa sin que nadie la usara; la reanudo");
+            OidoClave.pausa(false);
+        }
+        if (o != null && !o.sordo()) {
+            o.revisar();
+            sinOido = 0;
+            if (dijoSinOido && !OidoClave.enPausa()) { dijoSinOido = false; Log.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
+            return;
+        }
+        sinOido++;
+        if (o == null && sinOido == 1 && EscuchaNexa.revivir(this)) { Log.i(TAG, "escucha: nadie esperaba «nexa»; revivo el servicio de escucha"); return; }
+        if (o == null || (o.sordo() && o != oidoPropio)) {
+            // El servicio de escucha no arrancó, o arrancó y Android no le deja el micrófono: se escucha desde aquí
+            if (o != null) stopService(new Intent(this, EscuchaNexa.class));
+            Log.i(TAG, "escucha: " + (o == null ? "el servicio de escucha no arrancó" : "el servicio de escucha se quedó sin micrófono") + "; escucho desde accesibilidad");
+            if (oidoPropio != null) oidoPropio.parar();
+            oidoPropio = new OidoClave(this, "accesibilidad");
+            oidoPropio.empezar();
+            return;
+        }
+        sinOidoYa(SIN_OIDO, "ni desde accesibilidad se deja usar el micrófono");
+    }
+
+    private void sinOidoYa(String frase, String porQue) {
+        if (dijoSinOido) return;
+        dijoSinOido = true;
+        Log.w(TAG, "escucha: no se oye «nexa» (" + porQue + "); se le dice a la persona");
+        if (panel != null) panel.oidoDormido(true);
+        if (!ocupado) decirEnVoz(frase);
+    }
 
     void parar() { parar = true; }
 

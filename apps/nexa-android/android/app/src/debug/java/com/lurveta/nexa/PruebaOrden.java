@@ -60,6 +60,19 @@ public class PruebaOrden extends BroadcastReceiver {
                 }).start();
             }
             if (i.hasExtra("escucha")) { if ("1".equals(i.getStringExtra("escucha"))) EscuchaNexa.encender(app); else EscuchaNexa.apagar(app); }
+            // El oído de «nexa» (punto 19): lo que le pasa en un teléfono que cierra o duerme a Nexa
+            if (i.hasExtra("escucha_cae")) { Log.i("ManosNexa", "prueba: el servicio de escucha se cae"); app.stopService(new Intent(app, EscuchaNexa.class)); return; }
+            if (i.hasExtra("escucha_sin_arranque")) { EscuchaNexa.pruebaSinArranque = "1".equals(i.getStringExtra("escucha_sin_arranque")); EscuchaNexa.negado = false; Log.i("ManosNexa", "prueba: el servicio de escucha no arranca=" + EscuchaNexa.pruebaSinArranque); return; }
+            if (i.hasExtra("oido_sin_micro")) { OidoClave.pruebaSinMicro = "1".equals(i.getStringExtra("oido_sin_micro")); Log.i("ManosNexa", "prueba: el micrófono no se deja usar=" + OidoClave.pruebaSinMicro); return; }
+            if (i.hasExtra("oido_trabado")) { OidoClave.pruebaTrabado = "1".equals(i.getStringExtra("oido_trabado")); Log.i("ManosNexa", "prueba: el oído se traba=" + OidoClave.pruebaTrabado); return; }
+            if (i.hasExtra("oido_pausa")) { Log.i("ManosNexa", "prueba: una pausa que nadie suelta"); OidoClave.pausa(true); return; }
+            if (i.hasExtra("vigia_ms")) { ManosNexa.pruebaVigiaMs = Long.parseLong(i.getStringExtra("vigia_ms")); Log.i("ManosNexa", "prueba: el vigilante mira cada " + ManosNexa.pruebaVigiaMs + " ms"); return; }
+            if (i.hasExtra("oido_estado")) {
+                ManosNexa v = ManosNexa.viva; OidoClave o = OidoClave.activo;
+                Log.i("ManosNexa", "prueba: oído=" + (v == null ? "sin manos" : v.oidoEstado()) + " desde=" + (o == null ? "nadie" : o.desde) + " ajuste=" + Ajustes.escucha(app) + " (" + i.getStringExtra("oido_estado") + ")");
+                return;
+            }
+            if (i.hasExtra("muere")) { Log.i("ManosNexa", "prueba: el teléfono mata el proceso de Nexa"); android.os.Process.killProcess(android.os.Process.myPid()); return; }
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
             if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             // Mensajes: notificaciones como las de WhatsApp, puestas por esta misma app (los nombres y textos son inventados)

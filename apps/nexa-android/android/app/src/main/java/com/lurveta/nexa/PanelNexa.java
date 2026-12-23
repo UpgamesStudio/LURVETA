@@ -898,6 +898,19 @@ final class PanelNexa {
     private boolean vetado;             // hay delante una app de banco, de dinero o de claves: la burbuja no se muestra
 
     /** El candado: mientras esa app esté a la vista, la burbuja se esconde (y la media luna, si estaba abierta). */
+    /** El vigilante avisa que Nexa no oye su nombre (o que ya volvió a oírlo). La burbuja lo deja ver; el aspecto final está por aprobar. */
+    private boolean dormido;
+    void oidoDormido(final boolean si) {
+        ui.post(() -> {
+            if (dormido == si) return;
+            dormido = si;
+            Log.i("ManosNexa", si ? "burbuja: sin oído" : "burbuja: con oído");
+        });
+    }
+    boolean oidoDormido() { return dormido; }
+    /** El panel está a la vista, hablando o esperando una respuesta: la pausa del oído de «nexa» es suya. */
+    boolean enUso() { return panel != null || vigilando || alOir != null || escribiendo; }
+
     void vetar(final boolean si) {
         ui.post(() -> {
             if (vetado == si) return;

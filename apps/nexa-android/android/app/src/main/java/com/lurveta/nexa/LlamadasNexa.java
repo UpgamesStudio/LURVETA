@@ -30,6 +30,9 @@ final class LlamadasNexa extends BroadcastReceiver {
     private static final String TAG = "ManosNexa";
     private final ManosNexa s;
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private volatile boolean enCurso;
+    /** Hay una llamada en curso: el micrófono es de la llamada. */
+    boolean enLlamada() { return enCurso; }
     private boolean registrado, sonando, atendida;
     private String numero = "";
     private int timbreAntes = -1, intentos;
@@ -76,6 +79,7 @@ final class LlamadasNexa extends BroadcastReceiver {
             // durante la llamada el micrófono es de la llamada: «di nexa» espera a que termine
             EscuchaNexa.pausa(contestada);
             atendida = contestada;
+            enCurso = contestada;
         }
     }
 

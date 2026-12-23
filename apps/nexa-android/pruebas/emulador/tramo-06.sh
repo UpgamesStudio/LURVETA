@@ -107,6 +107,66 @@ espera_n 'conversación: abierta, escucho' 1 25
 gancho "--es oido 'gracias'" 3
 marca 'SIN SONIDO OTRA VEZ' 'paso:|fin ok|conversación:|prueba: suena|prueba: SUENA' 30
 
+echo "=== 0.6 OIDO SIEMPRE: «nexa» con la app cerrada (punto 19) ==="
+$ADB shell input keyevent 3; sleep 2
+$ADB logcat -c || true
+gancho "--es vigia_ms 4000" 1
+gancho "--es escucha 1" 4
+gancho "--es oido_estado encendida" 1
+# 1. El teléfono cierra el servicio de escucha: el vigilante lo revive solo, sin abrir la app
+gancho "--es escucha_cae 1" 1
+espera_n 'escucha: nadie esperaba «nexa»' 1 25
+espera_n 'escucha: oído de «nexa» desde' 2 25
+# unos segundos de más: si Android no le dejara el micrófono al revivido, aquí ya se habría quejado tres veces
+sleep 12
+gancho "--es oido_estado revivida" 1
+marca 'SE CAE Y REVIVE' 'escucha:|prueba:|burbuja:|panel: dice' 30
+
+# 2. Android no deja arrancar ese servicio con la app cerrada: Nexa escucha desde accesibilidad y el ajuste sigue encendido
+gancho "--es escucha_sin_arranque 1" 1
+gancho "--es escucha_cae 1" 1
+espera_n 'escucho desde accesibilidad' 1 30
+espera_n 'escucha: oído de «nexa» desde accesibilidad' 1 10
+sleep 12
+gancho "--es oido_estado accesibilidad" 1
+decir 'nexa prende la linterna' 1
+espera_n 'fin ok' 1 25
+marca 'DESDE ACCESIBILIDAD' 'escucha:|prueba:|burbuja:|panel: dice|paso:|fin ok' 30
+
+# 3. El reconocedor se queda trabado (empieza a oír y no vuelve a dar señal): el vigilante lo rehace
+gancho "--es oido_trabado 1" 1
+espera_n 'sin dar señal; lo rehago' 1 100
+gancho "--es oido_trabado 0" 1
+marca 'TRABADO' 'escucha:|prueba:' 30
+
+# 4. Una pausa que nadie soltó: se reanuda sola
+gancho "--es oido_pausa 1" 1
+espera_n 'en pausa sin que nadie la usara; la reanudo' 1 70
+gancho "--es oido_estado tras-la-pausa" 1
+marca 'PAUSA OLVIDADA' 'escucha:|prueba:' 30
+
+# 5. De ninguna forma se deja usar el micrófono: lo dice en voz alta una sola vez, no apaga el ajuste, y avisa cuando vuelve
+gancho "--es oido_prueba 1" 1
+gancho "--es oido_sin_micro 1" 1
+espera_n 'panel: dice «Ahora no te oigo' 1 60
+gancho "--es oido_estado sorda" 1
+sleep 14
+gancho "--es oido_sin_micro 0" 1
+espera_n 'panel: dice «Ya te oigo otra vez' 1 40
+gancho "--es oido_estado de-vuelta" 1
+marca 'SIN MICROFONO' 'escucha:|prueba:|burbuja:|panel: dice' 40
+
+# 6. El teléfono mata el proceso de Nexa (como al quitarla de recientes en algunos teléfonos): al revivir, vuelve a oír sola
+gancho "--es muere 1" 3
+espera_n 'encendidas' 1 60
+espera_n 'escucha: oído de «nexa» desde' 1 40
+sleep 12
+gancho "--es oido_estado tras-morir" 1
+decir 'nexa apaga la linterna' 1
+espera_n 'fin ok' 1 30
+marca 'PROCESO MUERTO' 'encendidas|escucha:|prueba:|burbuja:|paso:|fin ok' 40
+gancho "--es escucha 0" 2
+
 $ADB shell input keyevent 3; sleep 2
 gancho "--es oido_prueba 0"
 echo "--- FIN DEL TRAMO 06 ---"
