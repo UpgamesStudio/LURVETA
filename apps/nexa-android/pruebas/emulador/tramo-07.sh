@@ -37,19 +37,16 @@ echo "=== 0.6 BILLETE REAL DE 2 MIL: lo que lee el lector de verdad (punto 44) =
 BR="$RUNNER_TEMP/billete-real"; mkdir -p "$BR"
 cp apps/nexa-android/pruebas/emulador/billetes-reales/2000-frente.jpg "$BR/f.jpg"
 cp apps/nexa-android/pruebas/emulador/billetes-reales/2000-reverso.jpg "$BR/r.jpg"
-if command -v convert > /dev/null; then
-  convert "$BR/f.jpg" -rotate 90 "$BR/f-girado.jpg"
-  convert "$BR/r.jpg" -rotate 180 "$BR/r-girado.jpg"
-  convert "$BR/f.jpg" -modulate 45 "$BR/f-oscuro.jpg"
-  convert "$BR/r.jpg" -modulate 45 "$BR/r-oscuro.jpg"
-  convert "$BR/f.jpg" -fill '#808080' -draw "rectangle 150,40 305,230" "$BR/f-sin2.jpg"
-  convert "$BR/r.jpg" -fill '#808080' -draw "rectangle 55,110 195,325" "$BR/r-sin2.jpg"
-  convert "$BR/r-sin2.jpg" -fill '#808080' -draw "rectangle 1220,650 1450,780" "$BR/r-sin2-sindos.jpg"
-else echo "NO HAY convert PARA LAS VARIANTES"; fi
 for f in "$BR"/*.jpg; do
   n=$(basename "$f")
   $ADB push "$f" "/data/local/tmp/$n" > /dev/null 2>&1 || true
   $ADB shell "chmod 644 /data/local/tmp/$n; run-as com.lurveta.nexa cp /data/local/tmp/$n files/$n" > /dev/null 2>&1 || true
+done
+# Las variantes se hacen en el teléfono (el Android de prueba no trae ImageMagick)
+for v in "f.jpg>f-girado.jpg:girar=90" "r.jpg>r-girado.jpg:girar=180" "f.jpg>f-oscuro.jpg:luz=45" "r.jpg>r-oscuro.jpg:luz=45" \
+         "f.jpg>f-sin2.jpg:tapar=150,40,305,230" "r.jpg>r-sin2.jpg:tapar=55,110,195,325" \
+         "r.jpg>r-sin2-sindos.jpg:tapar=55,110,195,325;tapar=1220,640,1545,790"; do
+  gancho "--es variante_foto '$v'" 2
 done
 echo "fotos del billete en el teléfono: $($ADB shell "run-as com.lurveta.nexa ls files" | grep jpg | tr '\r\n' '  ')"
 $ADB logcat -c || true

@@ -141,7 +141,7 @@ final class Billetes {
         String t = leido == null ? "" : leido.trim();
         if (oscuro) return "Está oscuro. Prendo la luz; déjalo quieto.";
         if (v == -1) return "Veo más de un valor. Deja un solo billete frente a la cámara.";
-        if (v == 0 && Parecido.llano(t.replace('\n', ' ')).matches(".*\\bmil pesos\\b.*")) return "Veo «mil pesos», pero no el número que va delante. Muévelo un poco para que se vea el número grande.";
+        if (v == 0 && Parecido.llano(t.replace('\n', ' ')).matches(".*\\bmil pesos\\b.*")) return "Veo «mil pesos», pero no el número que va delante. Dale la vuelta al billete, o muévelo un poco para que se vea el número grande.";
         if (t.length() < 6) return intento == 1 ? "No alcanzo a leerlo. Acércalo a un palmo de la cámara y déjalo quieto." : "Sigo sin leerlo. Voltéalo por el otro lado.";
         return "Leo algo, pero no el valor. Aléjalo un poco, que se vea completo.";
     }

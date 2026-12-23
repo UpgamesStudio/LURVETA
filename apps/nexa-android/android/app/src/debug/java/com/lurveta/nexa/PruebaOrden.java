@@ -175,6 +175,34 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6, punto 25: cerrar la sesión como lo hace el botón «Salir» de la app
             // El lector de letras de verdad sobre una foto de archivo (en la carpeta de la app): qué lee y dónde, bloque por
             // bloque y renglón por renglón, con su caja. Para guardar como prueba lo que lee en un billete real (con la serie tapada)
+            // «f.jpg>f-girado.jpg:girar=90;luz=45;tapar=x1,y1,x2,y2»: una variante de una foto de prueba, hecha en el teléfono
+            if (i.hasExtra("variante_foto")) {
+                final String v = i.getStringExtra("variante_foto");
+                try {
+                    String[] ab = v.split(":", 2), od = ab[0].split(">");
+                    android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(new java.io.File(app.getFilesDir(), od[0]).getPath());
+                    if (b == null) { Log.i("ManosNexa", "prueba: VARIANTE " + od[1] + " sin origen"); return; }
+                    b = b.copy(android.graphics.Bitmap.Config.ARGB_8888, true);
+                    for (String op : ab.length > 1 ? ab[1].split(";") : new String[0]) {
+                        String[] kv = op.split("=");
+                        if ("girar".equals(kv[0])) { android.graphics.Matrix m = new android.graphics.Matrix(); m.postRotate(Float.parseFloat(kv[1])); b = android.graphics.Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true).copy(android.graphics.Bitmap.Config.ARGB_8888, true); }
+                        else if ("luz".equals(kv[0])) {
+                            float f = Float.parseFloat(kv[1]) / 100f;
+                            android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix(new float[] { f,0,0,0,0, 0,f,0,0,0, 0,0,f,0,0, 0,0,0,1,0 });
+                            android.graphics.Bitmap o = android.graphics.Bitmap.createBitmap(b.getWidth(), b.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+                            android.graphics.Paint p = new android.graphics.Paint(); p.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
+                            new android.graphics.Canvas(o).drawBitmap(b, 0, 0, p); b = o;
+                        } else if ("tapar".equals(kv[0])) {
+                            String[] c = kv[1].split(",");
+                            android.graphics.Paint p = new android.graphics.Paint(); p.setColor(0xFF808080);
+                            new android.graphics.Canvas(b).drawRect(Float.parseFloat(c[0]), Float.parseFloat(c[1]), Float.parseFloat(c[2]), Float.parseFloat(c[3]), p);
+                        }
+                    }
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(app.getFilesDir(), od[1]))) { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, out); }
+                    Log.i("ManosNexa", "prueba: VARIANTE " + od[1] + " lista " + b.getWidth() + "x" + b.getHeight());
+                } catch (Throwable e) { Log.i("ManosNexa", "prueba: VARIANTE falló (" + e.getClass().getSimpleName() + ")"); }
+                return;
+            }
             if (i.hasExtra("lector_archivo")) {
                 final String nombre = i.getStringExtra("lector_archivo");
                 new Thread(() -> {

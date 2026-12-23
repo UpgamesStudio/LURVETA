@@ -67,7 +67,14 @@ public class BilletesPrueba {
         es("describir: billete de mil", Billetes.sinValores("Se ve un billete de 1.000 pesos."), "Veo dinero, pero no te digo de cuánto mirándolo así. Si es un billete, dime «¿qué billete tengo?» y lo leo.");
         es("describir: sin dinero no cambia", Billetes.sinValores("Estás en el chat de Mamita. Hay tres mensajes."), "Estás en el chat de Mamita. Hay tres mensajes.");
         es("describir: una hora no es dinero", Billetes.sinValores("Son las 5 de la tarde y la batería está al 40 por ciento."), "Son las 5 de la tarde y la batería está al 40 por ciento.");
-        es("y pide ver el número", Billetes.guia(sinDos, false, 1), "Veo «mil pesos», pero no el número que va delante. Muévelo un poco para que se vea el número grande.");
+        // Lo que leyó el lector de verdad (ML Kit en el Android de prueba) en las fotos del billete de 2 mil, serie tapada (23 dic)
+        String frenteReal = "BI\nile.\nGERENTE GENERAL\nGERENTE EJECUTIVA\nMIL\nPESOS\nBANCO DE LA REPÚBLICA\nCOLOMBIA\nLACAOSo\nDEBO\nRA ARANGO\nANGO PERE2";
+        String reversoReal = "2\nMIL\nPESOS\nCANO CRISTMACARENA\nSERRANLA DE\nBBC\nGNoSTARDO trca\noaoa PEz\nLCARDENAL\"\nDBEANO DE LA REPÓQLCA\nDOSSos";
+        es("real 2 mil, frente: sin el número no adivina", Billetes.valor(frenteReal), 0);
+        es("real 2 mil, frente: pide darle la vuelta", Billetes.guia(frenteReal, false, 1), "Veo «mil pesos», pero no el número que va delante. Dale la vuelta al billete, o muévelo un poco para que se vea el número grande.");
+        es("real 2 mil, reverso: 2 mil", Billetes.valor(reversoReal), 2000);
+        es("real 2 mil, reverso sin el «2»: nada", Billetes.valor(reversoReal.replaceFirst("^2\\n", "")), 0);
+        es("y pide ver el número", Billetes.guia(sinDos, false, 1), "Veo «mil pesos», pero no el número que va delante. Dale la vuelta al billete, o muévelo un poco para que se vea el número grande.");
         es("una toma sin valor", Billetes.respuesta(cara, "COLOMBIA", false), null);
         es("una toma con dos valores", Billetes.respuesta(cara, "50 MIL PESOS 2 MIL PESOS", false), null);
         es("nunca dice auténtico como afirmación", String.valueOf(Billetes.respuesta(cara, cara, true)).contains("es auténtico.") && !String.valueOf(Billetes.respuesta(cara, cara, true)).contains("no puedo saber si es auténtico"), false);
