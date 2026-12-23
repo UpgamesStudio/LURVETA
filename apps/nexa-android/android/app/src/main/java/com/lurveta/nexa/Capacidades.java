@@ -1,0 +1,85 @@
+package com.lurveta.nexa;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+// La ÚNICA lista de lo que esta versión de Nexa sabe hacer en el teléfono. De aquí sale lo que responde a
+// «¿qué puedes hacer?» (en voz y en el chat) y la ayuda de la app: al agregar una orden, se agrega aquí una línea
+// y nada más queda desactualizado. Java puro para poder probarlo sin Android: pruebas/CapacidadesPrueba.java.
+final class Capacidades {
+    private Capacidades() {}
+
+    static final class C {
+        final String clave, requiere, voz, texto, ejemplos;
+        /** @param requiere "" si siempre está; o el permiso sin el cual no funciona: contactos, llamadas, archivos, sesion */
+        C(String clave, String requiere, String voz, String texto, String ejemplos) { this.clave = clave; this.requiere = requiere; this.voz = voz; this.texto = texto; this.ejemplos = ejemplos; }
+    }
+
+    static final C[] TODAS = {
+        new C("apps", "", "abrir apps y sitios", "Abrir apps y sitios", "abre WhatsApp · abre Lurveta · entra a YouTube"),
+        new C("buscar", "", "buscar en internet", "Buscar en Google, YouTube, TikTok, Spotify, Maps y la Play Store", "busca arepas en Google · busca Soda Stereo en YouTube"),
+        new C("musica", "", "poner música y videos", "Poner música y videos", "pon Soda Stereo en Spotify · pausa · siguiente"),
+        new C("chat", "contactos", "abrir chats y mandar WhatsApp", "Abrir un chat o mandar un WhatsApp", "entra al chat de mamá · dile a mamá por WhatsApp que ya voy"),
+        new C("llamar", "contactos", "llamar", "Llamar a un contacto", "llama a mamá · cuelga"),
+        new C("contestar", "llamadas", "contestar llamadas por voz", "Decirte quién llama y contestar por voz", "cuando suene: «sí, contesta» o «no»"),
+        new C("niveles", "", "cambiar el brillo y el volumen", "Cambiar el brillo y el volumen", "sube el brillo · más bajito · silencio · brillo al 40"),
+        new C("telefono", "", "decirte la batería y la hora", "Decirte la batería, la hora y la conexión; linterna, wifi, alarmas y temporizador", "¿cuánta batería tengo? · prende la linterna · pon una alarma a las 7"),
+        new C("pantalla", "", "leer o traducir tu pantalla", "Describir, leer o traducir lo que hay en la pantalla", "describe mi pantalla · lee la pantalla · traduce la pantalla"),
+        new C("bloquear", "", "apagar la pantalla o el celular", "Apagar la pantalla, tomar una captura, o apagar el celular si me lo confirmas", "apaga la pantalla · toma una captura · apaga el celular"),
+        new C("pasos", "", "moverme por otras apps", "Moverme por otras apps paso a paso", "abre WhatsApp, toca Buscar, escribe hola"),
+        new C("publicar", "archivos", "publicar archivos en Lurveta", "Publicar en Lurveta un archivo del teléfono", "publica musica.apk en Lurveta"),
+        new C("lurveta", "sesion", "responder dudas de Lurveta", "Responder dudas de Lurveta y buscar en su catálogo", "busca juegos de carros en Lurveta"),
+    };
+
+    private static String nombre(String permiso) {
+        switch (permiso) {
+            case "contactos": return "Contactos";
+            case "llamadas": return "Teléfono";
+            case "archivos": return "acceso a los archivos";
+            case "sesion": return "iniciar sesión en Lurveta";
+            default: return permiso;
+        }
+    }
+
+    private static String junta(List<String> l) {
+        if (l.isEmpty()) return "";
+        if (l.size() == 1) return l.get(0);
+        String ult = l.get(l.size() - 1);
+        return String.join(", ", l.subList(0, l.size() - 1)) + (ult.matches("(?i)^h?i.*") ? " e " : " y ") + ult;
+    }
+
+    /** Lo que se dice en voz alta: una frase, solo con lo que está activo. `faltan`: permisos que no están dados. */
+    static String dicho(Collection<String> faltan) {
+        List<String> si = new ArrayList<>(), no = new ArrayList<>();
+        for (C c : TODAS) if (c.requiere.isEmpty() || !faltan.contains(c.requiere)) si.add(c.voz); else if (!no.contains(nombre(c.requiere))) no.add(nombre(c.requiere));
+        return "En tu celular puedo " + junta(si) + "." + (no.isEmpty() ? "" : " Haría más cosas si me permites " + junta(no) + ".") + " Di «ejemplos» y te digo cómo pedirlo.";
+    }
+
+    /** Unas pocas frases de ejemplo, para oírlas. */
+    static String ejemplosDichos(Collection<String> faltan) {
+        List<String> f = new ArrayList<>();
+        for (C c : TODAS) if ((c.requiere.isEmpty() || !faltan.contains(c.requiere)) && f.size() < 7 && !c.clave.equals("contestar") && !c.clave.equals("pasos")) f.add("«" + c.ejemplos.split(" · ")[0] + "»");
+        return "Por ejemplo: " + junta(f) + ".";
+    }
+
+    /** La lista completa, para leerla en el chat de la app (Markdown sencillo). */
+    static String lista(Collection<String> faltan) {
+        StringBuilder b = new StringBuilder("Esto es lo que hago en tu celular:\n");
+        List<String> no = new ArrayList<>();
+        for (C c : TODAS) {
+            if (!c.requiere.isEmpty() && faltan.contains(c.requiere)) { no.add(c.texto + " (falta " + nombre(c.requiere) + ")"); continue; }
+            b.append("\n- **").append(c.texto).append("**: ").append(c.ejemplos);
+        }
+        if (!no.isEmpty()) { b.append("\n\nCon un permiso más también puedo:\n"); for (String n : no) b.append("\n- ").append(n); }
+        b.append("\n\nLo que no esté en esta lista lo intento paso a paso, y me detengo antes de enviar o cambiar algo que no pediste.");
+        return b.toString();
+    }
+
+    /** Las órdenes de ejemplo, una línea por capacidad (la ayuda de la app). */
+    static String ayuda() {
+        StringBuilder b = new StringBuilder();
+        for (C c : TODAS) if (!c.clave.equals("contestar")) b.append(b.length() == 0 ? "" : "\n").append("- ").append(c.ejemplos.replace(" · ", ", "));
+        return b.toString();
+    }
+}

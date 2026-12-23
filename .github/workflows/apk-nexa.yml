@@ -37,10 +37,14 @@ jobs:
       - name: Órdenes directas y nombres parecidos (sin Android)
         run: |
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
-          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java $J/Cuidado.java apps/nexa-android/pruebas/OrdenesPrueba.java apps/nexa-android/pruebas/ParecidoPrueba.java apps/nexa-android/pruebas/CuidadoPrueba.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java apps/nexa-android/pruebas/*.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CapacidadesPrueba
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanPrueba
+          # Frases dichas como habla la gente: las del primer archivo tienen que salir todas; las del segundo, no bajar de su marca
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 92 apps/nexa-android/pruebas/habla-nuevas.txt 31
       - name: Prueba de la interfaz
         run: node apps/nexa-android/pruebas/interfaz.cjs
         env:

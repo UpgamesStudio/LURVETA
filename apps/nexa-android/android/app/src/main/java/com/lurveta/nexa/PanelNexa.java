@@ -68,6 +68,7 @@ final class PanelNexa {
     private Oido alOir;                 // quién espera lo próximo que se oiga (una pregunta suelta), en vez de tomarlo como pedido
     private boolean escribiendo;        // la persona está escribiendo: ni escucha, ni habla, ni se cierra sola
     private boolean teclado;            // el teclado está a la vista
+    private String resto = "";          // lo que quedó sin decir de un texto largo: se dice con «sigue»
     private String ultimoDicho = "";    // lo último que Nexa dijo en voz alta, para no tomar su propio eco como un pedido
     private long calloEn;               // cuándo terminó de decirlo
     private WindowManager.LayoutParams pBoton, pPanel;
@@ -402,6 +403,13 @@ final class PanelNexa {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
             if (t.isEmpty()) return;
+            if (!resto.isEmpty() && Parecido.llano(t).matches("(?:si )?(?:sigue|siga|continua|continue|el resto|lo demas|sigue leyendo|lee mas|mas|que mas|dale|si)(?: por favor| porfa)?")) {
+                final String parte = resto;
+                ui.removeCallbacks(autoCierre);
+                hablar(parte, () -> { if (!resto.isEmpty() && panel != null) escuchar(); else ui.postDelayed(autoCierre, 6000); });
+                return;
+            }
+            resto = "";
             s.paraPanel = true;
             if (!s.pedir(t)) { if (panel == null) armar(); avisar("Sigo con lo anterior. Espera un momento.", null); return; }
             Log.i(TAG, "panel: pedido aceptado");
@@ -421,26 +429,51 @@ final class PanelNexa {
             fallos = 0;
             // Si Nexa preguntó algo («¿a cuál?», «dime qué le escribo»), vuelve a escuchar sola al terminar de hablar
             final boolean pregunta = r.optBoolean("espera");
-            hablar(t, () -> { if (pregunta && panel != null) escuchar(); else ui.postDelayed(autoCierre, 6000); });
+            hablar(t, () -> { if ((pregunta || !resto.isEmpty()) && panel != null) escuchar(); else ui.postDelayed(autoCierre, 6000); });
         });
     }
 
+    /**
+     * Lo que se dice: solo el resultado, no la bitácora. Si Nexa dejó un mensaje, ese; si algo falló, lo que falló
+     * (nunca «Hecho» delante de un fallo); si todo salió, lo último que hizo.
+     */
     static String frase(JSONObject r) {
         String codigo = r.optString("codigo"), mensaje = r.optString("mensaje").trim();
         if ("SIN_CEREBRO".equals(codigo)) return "Todavía no puedo pensar los pasos por mi cuenta. Esa parte va en el servidor de Lurveta.";
-        StringBuilder b = new StringBuilder(mensaje.isEmpty() ? (r.optBoolean("ok") ? "Hecho." : "No pude terminar.") : mensaje);
+        String ultimo = "", fallo = "";
         JSONArray pasos = r.optJSONArray("pasos");
         for (int i = 0; pasos != null && i < pasos.length(); i++) {
-            String p = pasos.optJSONObject(i) == null ? "" : pasos.optJSONObject(i).optString("texto");
-            if (!p.isEmpty()) b.append(i == 0 ? " " : ". ").append(p);
+            JSONObject o = pasos.optJSONObject(i);
+            String p = o == null ? "" : o.optString("texto").trim();
+            if (p.isEmpty()) continue;
+            if (!o.optBoolean("ok", true)) fallo = p;
+            ultimo = p;
         }
-        return b.toString().replaceAll("[*#`_]+", "").replaceAll("\\s+", " ").trim();
+        String t;
+        if (!mensaje.isEmpty()) t = mensaje;
+        else if (!r.optBoolean("ok")) t = !fallo.isEmpty() ? fallo : !ultimo.isEmpty() ? ultimo : "No pude terminar.";
+        else t = ultimo.isEmpty() ? "Hecho." : ultimo;
+        t = t.replaceAll("[*#`_]+", "").replaceAll("[ \\t]+", " ").replaceAll(" ?\\n ?", "\n").replaceAll("\\n{2,}", "\n\n").trim();
+        return t.matches("(?s).*[.!?…»]$") ? t : t + ".";
     }
 
     private void hablar(String t, Runnable despues) {
         ui.removeCallbacks(finDeVoz);
         alCallar = despues;
-        String dicho = t.length() > 700 ? t.substring(0, 700) : t;
+        // Un texto largo se dice por partes: lo primero ahora y, si dices «sigue», lo demás
+        String dicho = t;
+        resto = "";
+        int parrafo = t.indexOf("\n\n");
+        if (parrafo > 20 && t.length() > 170) {                  // lo importante primero; el detalle, solo si lo pide
+            dicho = t.substring(0, parrafo).trim() + " Di «sigue» para el detalle.";
+            resto = t.substring(parrafo).trim();
+        } else if (t.length() > 430) {
+            int corte = Math.max(Math.max(t.lastIndexOf(". ", 400), t.lastIndexOf("? ", 400)), t.lastIndexOf("! ", 400));
+            if (corte < 120) corte = t.lastIndexOf(' ', 400);
+            if (corte < 120) corte = 400;
+            dicho = t.substring(0, corte + 1).trim() + " Di «sigue» para oír el resto.";
+            resto = t.substring(corte + 1).trim();
+        }
         ultimoDicho = dicho;
         // tiempo de sobra para decirlo, por si el motor de voz nunca avisa que terminó (o lo lee TalkBack)
         long tope = 1500 + dicho.length() * 85L;

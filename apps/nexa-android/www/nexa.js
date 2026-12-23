@@ -182,23 +182,24 @@
     else { const m = l0.match(/^(.{4,130}?[.!?…:])(\s+|$)/); if (!m || plano(m[1]).length > 130) return { lead: '', bloques: bl }; lead = m[1]; resto = l0.slice(m[0].length).trim(); }
     const lineas = [resto, ...mas].filter(Boolean), cuerpo = bl.slice(1);
     if (lineas.length) cuerpo.unshift({ tipo: 'p', lineas });
-    return { lead: plano(lead).replace(/:$/, '.'), bloques: cuerpo };
+    return { lead: plano(lead), bloques: cuerpo };
   }
   // Negrita, cursiva y código en línea → nodos. Los enlaces quedan como texto: la app no abre lo que venga en una respuesta.
   function enLinea(t) {
     const frag = document.createDocumentFragment();
     const re = /`([^`\n]+)`|\*\*([^*\n]+?)\*\*|__([^_\n]+?)__|\[([^\]\n]+)\]\([^)\s]+\)|\*([^*\s][^*\n]*?)\*/g;
     const s = String(t || '');
+    const suelto = x => x.replace(/\*{2,}/g, '');     // una negrita que quedó abierta («Mostrar **») no deja asteriscos a la vista
     let ult = 0, m;
     while ((m = re.exec(s))) {
-      if (m.index > ult) frag.append(s.slice(ult, m.index));
+      if (m.index > ult) frag.append(suelto(s.slice(ult, m.index)));
       if (m[1] != null) frag.append(h('code', null, m[1]));
       else if (m[2] != null || m[3] != null) frag.append(h('strong', null, m[2] || m[3]));
       else if (m[4] != null) frag.append(m[4]);
       else frag.append(h('em', null, m[5]));
       ult = re.lastIndex;
     }
-    if (ult < s.length) frag.append(s.slice(ult));
+    if (ult < s.length) frag.append(suelto(s.slice(ult)));
     return frag;
   }
   function nodosCuerpo(bl) {
@@ -218,6 +219,7 @@
   }
   // Lo que se lee en voz alta: sin formato y sin bloques de código
   function paraVoz(turno) {
+    if (turno.voz) return turno.voz;
     const { lead, bloques: bl } = partir(turno.texto || '');
     const trozos = [lead];
     let codigo = false;
@@ -673,7 +675,8 @@
     if (activo) hojaManos.classList.add('alta');
     hojaManos.dataset.activo = String(activo);
   }
-  const AYUDA_ORDENES = '- pon Soda Stereo en Spotify, pausa, siguiente\n- envíale a mamá por WhatsApp que ya voy, llama a mamá, entra al chat de mamá\n- busca arepas en Google, en YouTube, en TikTok o en la Play Store\n- ¿cuánta batería tengo?, ¿qué hora es?, sube el brillo, baja el volumen\n- describe lo que hay en mi pantalla, lee la pantalla, traduce la pantalla\n- abre WhatsApp, toca Buscar, escribe hola, envía\n- bloquea el celular, apaga el celular, toma una captura';
+  // La ayuda sale de la lista única de capacidades de la app (Capacidades.java); el texto fijo solo cubre un navegador
+  const AYUDA_ORDENES = (T && typeof T.capacidades === 'function' && T.capacidades()) || '- abre WhatsApp, abre Lurveta, entra a YouTube\n- busca arepas en Google, busca Soda Stereo en YouTube\n- pon Soda Stereo en Spotify, pausa, siguiente\n- entra al chat de mamá, dile a mamá por WhatsApp que ya voy\n- llama a mamá, cuelga\n- sube el brillo, más bajito, silencio, brillo al 40\n- ¿cuánta batería tengo?, prende la linterna, pon una alarma a las 7\n- describe mi pantalla, lee la pantalla, traduce la pantalla\n- apaga la pantalla, toma una captura, apaga el celular';
   /** Manda una orden al teléfono. Devuelve una promesa con el turno ya resuelto (lo usa el modo conversación). */
   function enTelefono(texto, porVoz) {
     if (!telefono().manos) { S.manos = false; marcarManos(); abrirManos(); return Promise.resolve(null); }
@@ -694,13 +697,18 @@
     if (T) T.resultado();                                  // ya lo tenemos: que no se repita al volver a la app
     d = d || {};
     if (d.codigo === 'SESION') { t.listo(null); cerrarSesion('Tu sesión terminó. Entra otra vez.'); return; }
-    const hechos = (Array.isArray(d.pasos) ? d.pasos : []).map(p => String((p && p.texto) || '')).filter(Boolean);
+    const pasos = Array.isArray(d.pasos) ? d.pasos : [];
+    const hechos = pasos.map(p => String((p && p.texto) || '')).filter(Boolean);
     const mensaje = String(d.mensaje || '').trim();
+    // Solo el resultado, no la bitácora: el mensaje de Nexa; si algo falló, lo que falló (nunca «Hecho» delante); si salió, lo último
+    const fallo = (pasos.filter(p => p && p.ok === false).map(p => String(p.texto || '')).filter(Boolean).pop()) || '';
+    const punto = x => /\n/.test(x) || /[.!?…»:*)]$/.test(x) ? x : x + '.';
+    const resultado = punto(mensaje || (d.ok ? (hechos[hechos.length - 1] || 'Hecho') : (fallo || hechos[hechos.length - 1] || 'No pude terminar')));
+    const detalle = pasos.map(p => p && p.detalle).filter(Boolean).pop();
     let texto;
     if (d.codigo === 'SIN_CEREBRO') texto = 'Todavía no puedo pensar los pasos por mi cuenta.\n\nEsa parte va en el servidor de Lurveta y aún no está publicada. Mientras tanto entiendo órdenes directas como estas:\n\n' + AYUDA_ORDENES;
-    else if (hechos.length === 1 && !mensaje) texto = hechos[0] + '.';
-    else texto = (d.ok ? (mensaje || 'Hecho.') : (mensaje || 'No pude terminar.')) + (hechos.length ? '\n\n' + hechos.map(x => '- ' + x).join('\n') : '');
-    Object.assign(t.turno, { estado: 'ok', texto, items: [], acciones: [] });
+    else texto = detalle || resultado;
+    Object.assign(t.turno, { estado: 'ok', texto, items: [], acciones: [], voz: detalle ? resultado : '' });   // con detalle en pantalla, en voz va la versión corta
     pintarHilo();
     if ((S.leer || t.turno.porVoz) && !S.llamada && conVoz() && !document.hidden) leerTurno(t.turno);
     t.listo(t.turno);

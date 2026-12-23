@@ -56,6 +56,8 @@ final class Cuidado {
         }
         String corto = idCorto(id);
         if (ID.matcher(corto).matches()) return "ese botón";
+        // Sin nombre, sin descripción y sin id: no hay forma de saber qué hace (así se fue el sticker)
+        if (t.isEmpty() && d.isEmpty() && corto.isEmpty()) return "un botón sin nombre";
         for (String a : (ancestros == null ? "" : ancestros).split("\\s+")) if (!a.isEmpty() && PANEL.matcher(idCorto(a)).matches()) return "algo del panel de stickers o emojis";
         // Un emoji suelto es una reacción rápida: tocarlo la envía
         String crudo = !s(texto).isEmpty() ? s(texto) : s(desc);
