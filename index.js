@@ -1385,6 +1385,7 @@ const nexusDeps = {
     academy: null,   // se enlaza más abajo, cuando Academy ya está registrada (Nexa consulta su catálogo)
 };
 const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
+require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
 // ================================================================================================
 
 // ========== MEJORAS v2 ==========
