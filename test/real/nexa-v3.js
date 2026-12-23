@@ -101,8 +101,8 @@ const ESPERADO = {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
     await ctx.addInitScript(([s]) => { try {
       localStorage.setItem('lv3app', '1'); localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('lv_banner_planes', String(Date.now()));
-      localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.2-P4.8', f: new Date().toISOString() }));
-      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'jhonatan'); localStorage.setItem('ug_legal_ses', JSON.stringify({ v: 'T9.2-P4.8', u: 'jhonatan', s: '*', f: new Date().toISOString() })); }
+      localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.3-P4.8', f: new Date().toISOString() }));
+      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'jhonatan'); localStorage.setItem('ug_legal_ses', JSON.stringify({ v: 'T9.3-P4.8', u: 'jhonatan', s: '*', f: new Date().toISOString() })); }
     } catch (_) {} }, [sesion]);
     await ctx.route('**/*', r => {
       const q = r.request(), U = new URL(q.url()), ruta = U.pathname, propio = U.origin === web.url;
@@ -119,7 +119,7 @@ const ESPERADO = {
       if (ruta === '/nexus/cuota') return json({ ok: true, premium: false, gratisDia: 10, usadosHoy: 10, restantesHoy: 0, creditos: 0, lurs: { activo: false, disponibles: 120, lursMillonEntrada: 200, lursMillonSalida: 400, minimo: 1 } });
       if (ruta.startsWith('/search/query')) return json({ success: true, items: [] });
       if (ruta === '/monedas/saldo') return json({ success: true, upcoins: { total: 2480 } });
-      if (ruta.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T9.2-P4.8' });
+      if (ruta.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T9.3-P4.8' });
       if (ruta.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
       return json([]);
     });
