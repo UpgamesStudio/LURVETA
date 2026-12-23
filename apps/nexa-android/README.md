@@ -325,7 +325,11 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 
 ## Dónde está cada cosa
 
-- `www/` — la interfaz (HTML, CSS y JS sin dependencias). Colores, tipografía y compositor de Nexa en la web.
+- `www/` — la interfaz, sin dependencias. `www/orbita/` es el diseño Órbita (el aro, el dial, las pantallas y sus
+  reglas: cada pantalla recibe datos y acciones y no sabe nada del teléfono). `www/nexa.js` es la unión: pone esas
+  pantallas con datos de verdad, habla con el servidor y con el teléfono, y lleva la conversación (decir, escuchar sola
+  tras una pregunta, «antes de enviar» con su lectura y sus 3 segundos). La letra Outfit va dentro de la app: no se
+  baja nada de fuera.
 - `android/app/src/main/java/com/lurveta/nexa/VozNexa.java` — voz nativa (`window.NexaNativo`); `NexaVozPlugin.java` la engancha antes de que cargue la página.
 - `…/TelefonoNexa.java` — avisos y manos para la interfaz (`window.NexaTelefono`). `AvisosNexa.java` y `AvisosJob.java`: la
   revisión periódica. `ManosNexa.java`: el servicio de accesibilidad. `Ajustes.java` y `Red.java`: sesión y peticiones nativas.
@@ -348,7 +352,9 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
   guarda en el teléfono. Prueba sin Android: `RutinasPrueba.java`.
 - `pruebas/emulador/` — la prueba en un Android de prueba (`.github/workflows/nexa-android-emulador.yml`): tramo 04 (las 61 de la 0.4)
   y tramo 05 (lo nuevo). `Imagenes.java` dibuja las «fotos» de la cámara: letras sobre un fondo liso, no fotos de billetes.
-- `pruebas/interfaz.cjs` — prueba de la interfaz en un navegador con tamaño de celular (API, voz, avisos y manos simulados).
+- `pruebas/interfaz.cjs` — la interfaz en un navegador con tamaño de celular (API, voz y teléfono simulados): recorre la
+  app pantalla por pantalla y, con `CAPTURAS=carpeta`, guarda una captura de cada una a 390 × 844, el marco del diseño
+  aprobado, para compararlas una a una. `pruebas/orbita/` prueba el diseño solo, sin la unión.
 - `pruebas/servidor-prueba.cjs` — servidor simulado (avisos y un cerebro de guion) para probar en el emulador.
 - `.github/workflows/apk-nexa.yml` — corre la prueba y compila el APK (artefacto «Nexa-apk»).
 

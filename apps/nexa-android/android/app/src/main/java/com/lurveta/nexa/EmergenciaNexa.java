@@ -123,6 +123,18 @@ final class EmergenciaNexa {
         return "Listo. " + k[0] + " es ahora tu contacto de emergencia principal.";
     }
 
+    /** Lleva a ese contacto al puesto pedido (0 es el primero): el orden de la lista es el orden en que se llama. */
+    static String mover(Context c, String pedido, int puesto) {
+        List<String[]> l = contactos(c);
+        int cual = entre(l, pedido);
+        if (cual < 0) return "No encontré a «" + pedido + "» entre tus contactos de emergencia.";
+        String[] k = l.remove(cual);
+        int a = Math.max(0, Math.min(puesto, l.size()));
+        l.add(a, k);
+        guardar(c, l);
+        return a == 0 ? "Listo. " + k[0] + " es ahora tu contacto de emergencia principal." : "Listo. " + k[0] + " quedó de número " + (a + 1) + ".";
+    }
+
     static String lista(Context c) {
         List<String[]> l = contactos(c);
         if (l.isEmpty()) return "No tienes contactos de emergencia. Di: nexa, agrega a mamá como contacto de emergencia.";

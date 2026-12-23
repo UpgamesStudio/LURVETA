@@ -204,6 +204,30 @@ final class RecordatoriosNexa {
         Log.i(TAG, "recordatorios: pospuesto " + minutos + " min");
     }
 
+    /**
+     * Cambia la hora de un recordatorio sin tocar su día (la pantalla «cambiar la hora»), y en una cita cuánto antes avisa.
+     * Si esa hora de ese día ya pasó, no cambia nada y devuelve false.
+     */
+    static boolean cambiar(Context c, String id, int hora, int minuto, int antes) {
+        boolean bien = false;
+        synchronized (candado) {
+            List<Recordatorios.R> l = leer(c);
+            for (Recordatorios.R r : l) {
+                if (!r.id.equals(id)) continue;
+                java.util.Calendar k = java.util.Calendar.getInstance();
+                k.setTimeInMillis(r.cuando);
+                if (hora >= 0 && hora <= 23 && minuto >= 0 && minuto <= 59) { k.set(java.util.Calendar.HOUR_OF_DAY, hora); k.set(java.util.Calendar.MINUTE, minuto); k.set(java.util.Calendar.SECOND, 0); k.set(java.util.Calendar.MILLISECOND, 0); }
+                if (k.getTimeInMillis() <= System.currentTimeMillis()) break;
+                r.cuando = k.getTimeInMillis(); r.sigue = 0; r.veces = 0; r.previoDado = false;
+                if (r.cita && antes >= 0 && antes <= 1440) r.antes = antes;
+                bien = true;
+            }
+            if (bien) escribir(c, l);
+        }
+        if (bien) { programar(c); Log.i(TAG, "recordatorios: uno cambiado de hora"); }
+        return bien;
+    }
+
     private static void cerrarAviso(Context c) {
         try { NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (nm != null) nm.cancel(AVISO); } catch (Exception ignorada) { /* sin avisos */ }
     }

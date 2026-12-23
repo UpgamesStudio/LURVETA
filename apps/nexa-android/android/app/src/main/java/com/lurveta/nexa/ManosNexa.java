@@ -775,7 +775,7 @@ public class ManosNexa extends AccessibilityService {
 
     private void terminar(boolean bien, String codigo, String mensaje, JSONArray hechos) {
         JSONObject r = new JSONObject();
-        try { r.put("ok", bien).put("codigo", codigo).put("mensaje", mensaje == null ? "" : mensaje).put("pasos", hechos).put("espera", espera != null).put("dicho", PanelNexa.frase(r.put("pasos", hechos))); JSONObject fin = hechos.length() > 0 ? hechos.optJSONObject(hechos.length() - 1) : null; if (fin != null && fin.optBoolean("mudo") && (mensaje == null || mensaje.isEmpty())) r.put("mudo", true); } catch (Exception ignorada) { /* claves fijas */ }
+        try { r.put("ok", bien).put("codigo", codigo).put("mensaje", mensaje == null ? "" : mensaje).put("pasos", hechos).put("espera", espera != null).put("dicho", PanelNexa.frase(r.put("pasos", hechos))); JSONObject e = espera; if (e != null) r.put("pregunta", new JSONObject().put("tipo", e.optString("tipo")).put("falta", e.optString("falta"))); JSONObject fin = hechos.length() > 0 ? hechos.optJSONObject(hechos.length() - 1) : null; if (fin != null && fin.optBoolean("mudo") && (mensaje == null || mensaje.isEmpty())) r.put("mudo", true); } catch (Exception ignorada) { /* claves fijas */ }
         Log.i(TAG, "fin ok=" + bien + " codigo=" + codigo + " pasos=" + hechos.length());
         ultimo = r.toString();
         ocupado = false;
@@ -959,12 +959,14 @@ public class ManosNexa extends AccessibilityService {
         String detalle;                           // lo mismo contado por extenso, para leerlo en el chat de la app (la voz dice `texto`)
         boolean reservado;                        // trae mensajes de la persona: se dice y se muestra, pero no se escribe en el registro del teléfono
         boolean mudo;                             // se muestra y no se dice (ya suena el audio que pidió oír)
+        JSONObject dato;                          // lo que la pantalla de la app necesita para dibujarlo (nunca va al registro)
         Hecho(String tipo, boolean ok, String texto) { this.tipo = tipo; this.ok = ok; this.texto = texto; }
         Hecho con(String detalle) { this.detalle = detalle; return this; }
         Hecho reservado() { reservado = true; return this; }
         Hecho mudo() { mudo = true; return this; }
+        Hecho dato(JSONObject d) { dato = d; return this; }
         JSONObject json() {
-            try { JSONObject o = new JSONObject().put("accion", tipo).put("ok", ok).put("texto", texto); if (detalle != null) o.put("detalle", detalle); if (mudo) o.put("mudo", true); return o; } catch (Exception e) { return new JSONObject(); }
+            try { JSONObject o = new JSONObject().put("accion", tipo).put("ok", ok).put("texto", texto); if (detalle != null) o.put("detalle", detalle); if (mudo) o.put("mudo", true); if (dato != null) o.put("dato", dato); return o; } catch (Exception e) { return new JSONObject(); }
         }
     }
 
@@ -1161,7 +1163,7 @@ public class ManosNexa extends AccessibilityService {
                 if (r == null) return new Hecho(tipo, true, "No sé cuál quieres borrar. " + Recordatorios.agendaDicha(todos, "", System.currentTimeMillis() - 86400000L, java.util.TimeZone.getDefault()) + " Dime cuál: «borra lo de…».").reservado();
                 RecordatoriosNexa.quitar(this, r.id);
                 RecordatoriosNexa.ultimoBorrado = r; RecordatoriosNexa.ultimoGuardado = ""; RecordatoriosNexa.ultimoCambio = System.currentTimeMillis();
-                return new Hecho(tipo, true, Recordatorios.borrado(r, System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado();
+                return new Hecho(tipo, true, Recordatorios.borrado(r, System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado().dato(recVisto(r));
             }
             case "recordatorio_deshacer": {
                 boolean reciente = System.currentTimeMillis() - RecordatoriosNexa.ultimoCambio < 5 * 60000L;
@@ -1466,7 +1468,7 @@ public class ManosNexa extends AccessibilityService {
         String cual = pk.endsWith("w4b") ? "WhatsApp Business" : "WhatsApp";
         String[] c = buscarContacto(contacto, pk);
         if (c == null) return new Hecho("chat", false, "No encontré a «" + contacto + "» en tus contactos, así que no abrí ningún chat");
-        if (c[0] == null) { esperar("chat", "contacto", null, app, null); return new Hecho("chat", false, "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". ¿De cuál abro el chat? Dime el nombre completo"); }
+        if (c[0] == null) { esperar("chat", "contacto", null, app, null); return new Hecho("chat", false, "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". ¿De cuál abro el chat? Dime el nombre completo").dato(varios(contacto, c[1])); }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=" + c[1])).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
@@ -1669,7 +1671,7 @@ public class ManosNexa extends AccessibilityService {
         if (pk == null) return new Hecho("whatsapp", false, "No encontré WhatsApp en este teléfono");
         String[] c = buscarContacto(contacto, pk);
         if (c == null) return new Hecho("whatsapp", false, "No encontré a «" + contacto + "» en tus contactos");
-        if (c[0] == null) { esperar("contacto", null, app, texto); return new Hecho("whatsapp", false, "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo"); }
+        if (c[0] == null) { esperar("contacto", null, app, texto); return new Hecho("whatsapp", false, "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo").dato(varios(contacto, c[1])); }
         boolean conTexto = texto != null && !texto.trim().isEmpty();
         try {
             Uri u = Uri.parse("https://api.whatsapp.com/send?phone=" + c[1] + (conTexto ? "&text=" + Uri.encode(texto.trim()) : ""));
@@ -1789,7 +1791,7 @@ public class ManosNexa extends AccessibilityService {
                 }
             } catch (Exception ignorada) { /* sin esas filas */ }
             if (id < 0) return new Hecho("llamar", false, "No encontré a «" + quien + "» entre tus contactos de WhatsApp");
-            if (empates > 0) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + nombre + ", " + otros + ". ¿A cuál? Dime el nombre completo"); }
+            if (empates > 0) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + nombre + ", " + otros + ". ¿A cuál? Dime el nombre completo").dato(varios(quien, nombre + ", " + otros)); }
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.android.contacts/data/" + id), mime).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return new Hecho("llamar", true, "Estoy llamando a " + nombre + " por WhatsApp");
@@ -1800,7 +1802,7 @@ public class ManosNexa extends AccessibilityService {
         if (numero == null) {
             String[] c = buscarContacto(quien, "com.whatsapp");
             if (c == null) return new Hecho("llamar", false, "No encontré a «" + quien + "» en tus contactos");
-            if (c[0] == null) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo"); }
+            if (c[0] == null) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo").dato(varios(quien, c[1])); }
             nombre = c[0]; numero = c[2] != null && !c[2].isEmpty() ? c[2] : "+" + c[1];
         }
         boolean sola = checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
@@ -2251,20 +2253,20 @@ public class ManosNexa extends AccessibilityService {
         Recordatorios.Pedido p = pedidoDe(a);
         long ahora = System.currentTimeMillis();
         java.util.TimeZone tz = java.util.TimeZone.getDefault();
-        if (p.texto.isEmpty()) { esperar(tipo, "texto", null, null, Recordatorios.paso(p)); return new Hecho(tipo, true, "¿Qué te recuerdo?"); }
+        if (p.texto.isEmpty()) { esperar(tipo, "texto", null, null, Recordatorios.paso(p)); return new Hecho(tipo, true, "¿Qué te recuerdo?").dato(pedidoVisto(p)); }
         long cuando;
         if (p.enSegundos > 0) cuando = ahora + Math.min(p.enSegundos, 604800) * 1000L;
         else {
             if (p.hora < 0) {
                 esperar(tipo, "hora", null, null, Recordatorios.paso(p));
-                return new Hecho(tipo, true, p.dia.isEmpty() && p.parte.isEmpty() ? "¿Cuándo te lo recuerdo?" : "¿A qué hora?");
+                return new Hecho(tipo, true, p.dia.isEmpty() && p.parte.isEmpty() ? "¿Cuándo te lo recuerdo?" : "¿A qué hora?").dato(pedidoVisto(p));
             }
             if (p.duda) {
                 int h = Recordatorios.sinDuda(p.dia, p.hora, p.minuto, ahora, tz);
                 if (h < 0) {
                     int h12 = p.hora % 12 == 0 ? 12 : p.hora % 12;
                     esperar(tipo, "ampm", null, null, Recordatorios.paso(p));
-                    return new Hecho(tipo, true, "¿A " + (h12 == 1 ? "la 1" : "las " + h12) + (p.minuto > 0 ? ":" + (p.minuto < 10 ? "0" : "") + p.minuto : "") + " de la mañana o de la " + (h12 == 12 || h12 < 7 ? "tarde" : "noche") + "? Dime cuál.");
+                    return new Hecho(tipo, true, "¿A " + (h12 == 1 ? "la 1" : "las " + h12) + (p.minuto > 0 ? ":" + (p.minuto < 10 ? "0" : "") + p.minuto : "") + " de la mañana o de la " + (h12 == 12 || h12 < 7 ? "tarde" : "noche") + "? Dime cuál.").dato(pedidoVisto(p));
                 }
                 p.hora = h; p.duda = false;
             }
@@ -2273,11 +2275,56 @@ public class ManosNexa extends AccessibilityService {
             if (cuando <= ahora) {
                 p.hora = -1; p.dia = ""; p.duda = false;
                 esperar(tipo, "hora", null, null, Recordatorios.paso(p));
-                return new Hecho(tipo, true, "Esa hora ya pasó. ¿Para cuándo lo dejo?");
+                return new Hecho(tipo, true, "Esa hora ya pasó. ¿Para cuándo lo dejo?").dato(pedidoVisto(p));
             }
         }
         Recordatorios.R r = RecordatoriosNexa.agregar(this, p.texto, cuando, p.cita, 60);
-        return new Hecho(tipo, true, Recordatorios.guardado(r, ahora, tz, p.enSegundos <= 0, r.evento > 0)).reservado();
+        JSONObject visto = null;
+        try { visto = new JSONObject().put("id", r.id); } catch (Exception ignorada) { /* clave fija */ }
+        return new Hecho(tipo, true, Recordatorios.guardado(r, ahora, tz, p.enSegundos <= 0, r.evento > 0)).reservado().dato(visto);
+    }
+
+    /** Un recordatorio tal como lo piden las pantallas de la app: texto, día ya escrito, hora y minuto. */
+    static JSONObject recVisto(Recordatorios.R r) {
+        try {
+            java.util.TimeZone tz = java.util.TimeZone.getDefault();
+            java.util.Calendar c = java.util.Calendar.getInstance(tz);
+            c.setTimeInMillis(r.cuando);
+            String dia = Recordatorios.diaDicho(r.cuando, System.currentTimeMillis(), tz);
+            return new JSONObject().put("id", r.id).put("texto", r.texto.substring(0, 1).toUpperCase() + r.texto.substring(1)).put("dia", dia.substring(0, 1).toUpperCase() + dia.substring(1))
+                .put("hora", c.get(java.util.Calendar.HOUR_OF_DAY)).put("minuto", c.get(java.util.Calendar.MINUTE)).put("cuando", r.cuando).put("cita", r.cita).put("antes", r.cita ? r.antes : 0);
+        } catch (Exception e) { return null; }
+    }
+
+    /** Lo que ya se sabe de un recordatorio a medio pedir, para que la app dibuje «me falta un dato». No va al registro. */
+    private static JSONObject pedidoVisto(Recordatorios.Pedido p) {
+        try { return new JSONObject().put("texto", p.texto).put("dia", p.dia).put("hora", p.hora).put("minuto", p.minuto); } catch (Exception e) { return null; }
+    }
+
+    /** Los nombres entre los que hay que elegir, para la pantalla «¿a cuál?» de la app. */
+    private static JSONObject varios(String pedido, String nombres) {
+        try {
+            JSONArray a = new JSONArray();
+            for (String n : nombres.split(", ")) if (!n.trim().isEmpty()) a.put(n.trim());
+            return new JSONObject().put("nombre", pedido).put("contactos", a);
+        } catch (Exception e) { return null; }
+    }
+
+    /**
+     * Para la pantalla «antes de enviar» de la app: a quién le llegaría un mensaje para ese nombre. Devuelve
+     * { nombre, fin } si hay una sola persona, { varios: [nombres] } si hay que elegir, o {} si no hay nadie o falta el permiso.
+     * `fin` son los dos últimos dígitos del número: sirve para distinguir a dos personas, y el número entero no sale de aquí.
+     */
+    String persona(String pedido, String app) {
+        try {
+            if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return "{\"permiso\":false}";
+            String pk = paqueteWa(app);
+            String[] c = buscarContacto(pedido, pk == null ? "com.whatsapp" : pk);
+            if (c == null) return "{}";
+            if (c[0] == null) return varios(pedido, c[1]).put("varios", true).toString();
+            String n = c[1] == null ? "" : c[1];
+            return new JSONObject().put("nombre", c[0]).put("fin", n.length() >= 2 ? n.substring(n.length() - 2) : "").toString();
+        } catch (Exception e) { return "{}"; }
     }
 
     // ── Rutinas: varias cosas con una frase ──────────────────────────────────────

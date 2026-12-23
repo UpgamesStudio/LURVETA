@@ -161,6 +161,39 @@ jobs:
           path: ${{ runner.temp }}/salida
           retention-days: 7
 
+  # La interfaz en un navegador con tamaño de celular. Sale en un par de minutos y deja sus capturas en la rama de
+  # resultados sin esperar al Android de prueba, para ir comparándolas con el diseño aprobado. No ve ningún secreto.
+  vista:
+    name: Interfaz · capturas junto al diseño
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - name: Playwright
+        working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Interfaz (API, voz y teléfono simulados)
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/vista"
+          CAPTURAS="$RUNNER_TEMP/vista" node apps/nexa-android/pruebas/interfaz.cjs 2>&1 | tee "$RUNNER_TEMP/vista/interfaz.txt" || echo "INTERFAZ: FALLÓ" >> "$RUNNER_TEMP/vista/interfaz.txt"
+      # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
+      - name: Publicar en la rama capturas-nexa-android
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cd "$RUNNER_TEMP/vista"
+          git init -q && git checkout -q -b capturas-nexa-android
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: interfaz ${GITHUB_SHA::7} (el Android de prueba sigue corriendo)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-android
+
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
     needs: apk

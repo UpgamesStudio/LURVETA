@@ -90,10 +90,17 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("mensajes", MensajesNexa.permitido(actividad))
                 .put("camara", permitido(Manifest.permission.CAMERA))
                 .put("calendario", RecordatoriosNexa.conCalendario(actividad))
+                .put("ubicacion", permitido(Manifest.permission.ACCESS_FINE_LOCATION) || permitido(Manifest.permission.ACCESS_COARSE_LOCATION))
+                .put("microfono", permitido(Manifest.permission.RECORD_AUDIO))
+                .put("whatsapp", instalada("com.whatsapp")).put("negocio", instalada("com.whatsapp.w4b"))
                 .toString();
         } catch (Exception e) {
             return "{}";
         }
+    }
+
+    private boolean instalada(String paquete) {
+        try { actividad.getPackageManager().getPackageInfo(paquete, 0); return true; } catch (Exception e) { return false; }
     }
 
     private boolean manosEnAjustes() {
@@ -146,6 +153,27 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         if (m == null) return false;
         m.paraPanel = false;
         return m.pedir(texto);
+    }
+
+    /**
+     * Lo que Nexa entiende sola de una frase, sin hacer nada: { pasos: [...] } si es una orden directa, { pregunta: true } si
+     * es algo para conversar, o {} si hay que pensarlo. La app lo usa para mostrar «antes de enviar» y los pasos de la orden.
+     */
+    @JavascriptInterface
+    public String entender(String texto) {
+        try {
+            String local = Ordenes.entender(texto == null ? "" : texto);
+            if (local != null) return new JSONObject().put("pasos", new JSONArray(local)).toString();
+            if (Ordenes.esPregunta(texto)) return "{\"pregunta\":true}";
+        } catch (Exception ignorada) { /* cae abajo */ }
+        return "{}";
+    }
+
+    /** A quién le llegaría un mensaje para ese nombre: { nombre, fin }, { varios, contactos } o {}. No sale el número entero. */
+    @JavascriptInterface
+    public String persona(String nombre, String app) {
+        ManosNexa m = ManosNexa.viva;
+        return m == null || nombre == null ? "{}" : m.persona(nombre, app == null ? "" : app);
     }
 
     // Contactos: para «envíale a mamá por WhatsApp…»
@@ -239,17 +267,9 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     public String recordatorios() {
         try {
             JSONArray a = new JSONArray();
-            long ahora = System.currentTimeMillis();
-            java.util.TimeZone tz = java.util.TimeZone.getDefault();
             java.util.List<Recordatorios.R> l = RecordatoriosNexa.leer(actividad);
             l.sort((x, y) -> Long.compare(x.cuando, y.cuando));
-            for (Recordatorios.R r : l) {
-                java.util.Calendar c = java.util.Calendar.getInstance(tz);
-                c.setTimeInMillis(r.cuando);
-                String dia = Recordatorios.diaDicho(r.cuando, ahora, tz);
-                a.put(new JSONObject().put("id", r.id).put("texto", r.texto.substring(0, 1).toUpperCase() + r.texto.substring(1)).put("dia", dia.substring(0, 1).toUpperCase() + dia.substring(1))
-                    .put("hora", c.get(java.util.Calendar.HOUR_OF_DAY)).put("minuto", c.get(java.util.Calendar.MINUTE)).put("cuando", r.cuando).put("cita", r.cita).put("antes", r.cita ? r.antes : 0));
-            }
+            for (Recordatorios.R r : l) { JSONObject o = ManosNexa.recVisto(r); if (o != null) a.put(o); }
             return a.toString();
         } catch (Exception e) {
             return "[]";
@@ -261,6 +281,10 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         Recordatorios.R r = RecordatoriosNexa.quitar(actividad, id);
         if (r != null) { RecordatoriosNexa.ultimoBorrado = r; RecordatoriosNexa.ultimoGuardado = ""; RecordatoriosNexa.ultimoCambio = System.currentTimeMillis(); }
     }
+
+    /** La pantalla «cambiar la hora»: mismo día, otra hora; en una cita, también cuántos minutos antes avisa (-1 lo deja igual). */
+    @JavascriptInterface
+    public boolean recordatorioCambiar(String id, int hora, int minuto, int antes) { return RecordatoriosNexa.cambiar(actividad, id, hora, minuto, antes); }
 
     @JavascriptInterface
     public boolean recordatorioDeshacer() {
@@ -313,8 +337,29 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         try (android.database.Cursor c = actividad.getContentResolver().query(contacto, new String[] { android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER }, null, null, null)) {
             if (c != null && c.moveToFirst()) { nombre = String.valueOf(c.getString(0)); numero = String.valueOf(c.getString(1)); }
         } catch (Exception ignorada) { /* sin acceso a ese contacto */ }
-        avisarEmergencia(numero.isEmpty() ? "No pude leer ese contacto." : EmergenciaNexa.agregar(actividad, nombre, numero));
+        if (numero.isEmpty()) { avisarEmergencia("No pude leer ese contacto."); return; }
+        // Queda aquí hasta que la persona diga «guardar» en la pantalla: a la interfaz solo va el nombre y cómo termina el número
+        elegido = new String[] { nombre, numero };
+        try { avisar("emergencia-elegido", new JSONObject().put("nombre", nombre).put("fin", EmergenciaNexa.cola4(numero)).put("puesto", EmergenciaNexa.contactos(actividad).size())); } catch (Exception ignorada) { /* claves fijas */ }
     }
+    private volatile String[] elegido;                    // { nombre, número } del contacto recién elegido en la agenda, sin guardar todavía
+
+    /** Guarda el contacto que la persona acaba de elegir en la agenda, en el puesto que confirmó en la pantalla (0 es el primero). */
+    @JavascriptInterface
+    public void emergenciaGuardar(int puesto) {
+        String[] k = elegido;
+        elegido = null;
+        if (k == null) { avisarEmergencia("Elige otra vez el contacto."); return; }
+        String dicho = EmergenciaNexa.agregar(actividad, k[0], k[1]);
+        if (dicho.startsWith("Listo") && puesto >= 0 && puesto < EmergenciaNexa.contactos(actividad).size() - 1) EmergenciaNexa.mover(actividad, k[0], puesto);
+        avisarEmergencia(dicho);
+    }
+
+    @JavascriptInterface
+    public void emergenciaDescartar() { elegido = null; }
+
+    @JavascriptInterface
+    public void emergenciaMover(String nombre, int puesto) { avisarEmergencia(EmergenciaNexa.mover(actividad, nombre, puesto)); }
 
     @JavascriptInterface
     public void emergenciaQuitar(String nombre) { avisarEmergencia(EmergenciaNexa.quitar(actividad, nombre)); }
