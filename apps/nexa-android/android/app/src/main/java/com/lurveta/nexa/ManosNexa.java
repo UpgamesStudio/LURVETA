@@ -113,6 +113,7 @@ public class ManosNexa extends AccessibilityService {
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
         emergencia = new EmergenciaNexa(this);
+        trabajo.postDelayed(revisarCostumbres, 60000);
         // Para el disparador de emergencia: ver los botones de volumen (con la pantalla encendida o en el bloqueo)
         try {
             android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
@@ -139,7 +140,10 @@ public class ManosNexa extends AccessibilityService {
             // La última app que la persona tenía delante (sin contar a Nexa ni la barra del sistema): para volver a ella después
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
                 String pk = s(e.getPackageName());
-                if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod")) ultimaAppDelante = pk;
+                if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod")) {
+                    if (!pk.equals(ultimaAppDelante)) costumbreVista(pk);
+                    ultimaAppDelante = pk;
+                }
             }
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                 || (t == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && ultimoEvento - vetoMirado > 1500 && Vetadas.navegador(s(e.getPackageName())))) {
@@ -2666,6 +2670,131 @@ public class ManosNexa extends AccessibilityService {
             Registro.i(TAG, "mensajes: volví a " + antes);
             return nombre;
         } catch (Exception e) { Registro.i(TAG, "mensajes: no pude volver a la app anterior (" + e.getClass().getSimpleName() + ")"); return null; }
+    }
+
+    // ── Punto 34: sus costumbres. Dos charlas al día como mucho, de 8 a 9 de la noche, nunca en llamada ni bloqueado ──
+    /** Solo pruebas: el tipo de app que se le da a un paquete (hace de juego), y la hora fija «dia|hora|minuto». */
+    static volatile String pruebaCostumbreTipo, pruebaCostumbreReloj;
+    private static final String COSTUMBRES = "nexa_costumbres";
+    private final Runnable revisarCostumbres = new Runnable() { @Override public void run() { try { revisarCostumbres(false); } catch (Exception ignorada) { /* la próxima */ } if (trabajo != null) trabajo.postDelayed(this, 5 * 60000); } };
+
+    static Costumbres costumbres(android.content.Context c) { return new Costumbres(c.getSharedPreferences(COSTUMBRES, MODE_PRIVATE).getString("d", "")); }
+    static void guardar(android.content.Context c, Costumbres x) { c.getSharedPreferences(COSTUMBRES, MODE_PRIVATE).edit().putString("d", x.guardar()).apply(); }
+
+    /** juego, seguir (video o serie) o trabajo; null = no se observa (bancos y todo lo demás quedan fuera). */
+    private String tipoDeApp(String pk) {
+        if (pk == null || pk.isEmpty() || Vetadas.paquete(pk)) return null;
+        String pr = pruebaCostumbreTipo;
+        if (pr != null && pr.startsWith(pk + "=")) return pr.substring(pk.length() + 1);
+        if (pk.matches("com\\.zhiliaoapp\\.musically|com\\.ss\\.android\\.ugc\\.trill|com\\.google\\.android\\.youtube|com\\.netflix\\.mediaclient|com\\.disney\\.disneyplus|com\\.amazon\\.avod\\.thirdpartyclient")) return "seguir";
+        if (pk.matches("com\\.anthropic\\.claude|com\\.github\\.android")) return "trabajo";
+        if (pk.matches("com\\.tencent\\.ig|com\\.ea\\.gp\\.fifamobile|com\\.rockstargames\\..*|com\\.activision\\..*|com\\.dts\\.freefireth|com\\.dts\\.freefiremax")) return "juego";
+        try { if (Build.VERSION.SDK_INT >= 26 && getPackageManager().getApplicationInfo(pk, 0).category == android.content.pm.ApplicationInfo.CATEGORY_GAME) return "juego"; } catch (Exception ignorada) { /* no está */ }
+        return null;
+    }
+
+    private int[] ahoraCostumbre() {
+        String r = pruebaCostumbreReloj;
+        if (r != null) { String[] p = r.split("\\|"); try { return new int[] { Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]) }; } catch (Exception ignorada) { /* el de verdad */ } }
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        long local = c.getTimeInMillis() + c.get(java.util.Calendar.ZONE_OFFSET) + c.get(java.util.Calendar.DST_OFFSET);
+        return new int[] { (int) (local / 86400000L), c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE) };
+    }
+
+    private void costumbreVista(String pk) {
+        final String tipo = tipoDeApp(pk);
+        if (tipo == null) return;
+        trabajo.post(() -> {
+            String nombre = pk;
+            try { nombre = s(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pk, 0))); } catch (Exception ignorada) { /* sin nombre */ }
+            int[] t = ahoraCostumbre();
+            Costumbres c = costumbres(this);
+            c.vio(pk, tipo, nombre, t[0], t[1]);
+            guardar(this, c);
+            Registro.i(TAG, "costumbre: vista una app de tipo " + tipo + " a las " + t[1]);
+        });
+    }
+
+    /** ¿Se puede hablarle primero ahora? Nunca bloqueado, con la pantalla apagada, en llamada, con algo sonando ni ocupada. */
+    private String porQueNoHablar() {
+        try {
+            android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (km != null && km.isKeyguardLocked()) return "bloqueado";
+            if (pm != null && !pm.isInteractive()) return "pantalla apagada";
+            if (am != null && (am.getMode() == AudioManager.MODE_IN_CALL || am.getMode() == AudioManager.MODE_IN_COMMUNICATION || am.getMode() == AudioManager.MODE_RINGTONE)) return "en llamada";
+            if (Sonido.suenaOtraApp(this)) return "algo suena";
+            if (ocupado || panel == null || panel.enUso()) return "ocupada";
+            if (emergencia != null && emergencia.activa()) return "emergencia";
+            if (vetadaDelante()) return "app de banco delante";
+        } catch (Exception e) { return "no se pudo mirar"; }
+        return null;
+    }
+
+    /** Cada cinco minutos: ¿toca proponer una costumbre? `forzada`: solo pruebas, sin esperar el reloj. */
+    void revisarCostumbres(boolean forzada) {
+        int[] t = ahoraCostumbre();
+        Costumbres c = costumbres(this);
+        final String k = c.toca(t[0], t[1], t[2], ultimaAppDelante);
+        if (k == null) { if (forzada) Registro.i(TAG, "costumbre: nada que proponer ahora"); return; }
+        String no = porQueNoHablar();
+        if (no != null) { Registro.i(TAG, "costumbre: no hablo primero: " + no); return; }
+        final boolean pide = !"si".equals(c.estado(k));
+        final String app = c.nombre(k), tipo = c.tipo(k), pk = Costumbres.paquete(k);
+        String frase = costumbreFrase(pide, tipo, app, pk);
+        c.dicha(k, t[0]);
+        guardar(this, c);
+        Registro.i(TAG, "costumbre: " + (pide ? "pido permiso" : "propongo") + " (" + tipo + "), van " + c.dichasHoy(t[0]) + " de " + Costumbres.TOPE + " hoy");
+        final int dia = t[0];
+        panel.preguntar(frase, dicho -> trabajo.post(() -> {
+            String l = norma(dicho == null ? "" : dicho);
+            Boolean si = l.isEmpty() ? null : l.matches("(?:.*\\b(?:no|nop|ahora no|despues|luego|mas tarde|dejalo|tranquila)\\b.*)") && !l.matches("^(?:si|claro|dale)\\b.*") ? Boolean.FALSE
+                : l.matches(".*\\b(?:si|claro|dale|de una|bueno|ok|okay|vale|abrelo|abre|hagale|sale|porfa|por favor)\\b.*") ? Boolean.TRUE : null;
+            Costumbres c2 = costumbres(this);
+            String queda = c2.contesto(k, si, System.currentTimeMillis());
+            guardar(this, c2);
+            Registro.i(TAG, "costumbre: contestó " + (si == null ? "nada" : si ? "sí" : "no") + "; queda " + queda);
+            if (si == null) return;
+            if (!si) { decirEnVoz(queda.equals("no") ? "Listo, no te vuelvo a preguntar por eso." : almaO("costumbre_no", "Listo, no te molesto con eso.", null)); return; }
+            if (pide) { decirEnVoz("Listo. Desde mañana te lo propongo a esta hora."); return; }
+            // se abre la app que vio, por su paquete (nunca una de banco: esas ni se observan)
+            boolean abierta = false;
+            try { Intent i = Vetadas.paquete(pk) ? null : getPackageManager().getLaunchIntentForPackage(pk); if (i != null) { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); abierta = true; } }
+            catch (Exception ignorada) { /* no se pudo */ }
+            decirEnVoz(abierta ? "Listo, abrí " + app + "." : "No pude abrir " + app + ".");
+        }));
+    }
+
+    /** La frase aprobada que va con esa costumbre (alma-0.6, «Las que empieza ella»), o una corta si el tono es serio. */
+    private String costumbreFrase(boolean pide, String tipo, String app, String pk) {
+        java.util.Map<String, String> d = new java.util.HashMap<>();
+        d.put("app", app);
+        if (!Alma.tierna(this) || Alma.enPrueba == 0) return pide ? "Sueles abrir " + app + " a esta hora. ¿Te lo recuerdo los próximos días?" : "Sueles abrir " + app + " a esta hora. ¿Lo abro?";
+        java.util.List<String> l = Alma.frases(this).get(pide ? "costumbre_permiso" : "juego".equals(tipo) ? "costumbre_juego" : "trabajo".equals(tipo) ? "costumbre_trabajo" : "costumbre_seguir");
+        java.util.List<String> sirven = new java.util.ArrayList<>();
+        if (l != null) for (String x : l) {
+            if (x.contains("noches")) continue;                                       // de noche no habla primero
+            if (x.contains("juegas") && !"juego".equals(tipo)) continue;
+            if (!pide && "juego".equals(tipo) && !x.contains("{app}")) continue;       // con el nombre, para que un «sí» sepa qué abrir
+            if (x.contains("TikTok") && !pk.matches("com\\.zhiliaoapp\\.musically|com\\.ss\\.android\\.ugc\\.trill")) continue;
+            if (x.contains("peli") && !pk.matches("com\\.netflix\\.mediaclient|com\\.disney\\.disneyplus|com\\.amazon\\.avod\\.thirdpartyclient")) continue;
+            if (x.contains("video a medias") && !pk.equals("com.google.android.youtube")) continue;
+            if (x.contains("Claude") && !pk.equals("com.anthropic.claude")) continue;
+            sirven.add(x.replace("{app}", app));
+        }
+        if (sirven.isEmpty()) return pide ? "He visto que a esta hora abres " + app + ". ¿Te aviso los próximos días?" : "Sueles abrir " + app + " a esta hora. ¿Lo abro?";
+        return sirven.get(new java.util.Random().nextInt(sirven.size()));
+    }
+
+    private String almaO(String situacion, String normal, String app) {
+        try {
+            if (!Alma.tierna(this)) return normal;
+            java.util.Map<String, String> d = new java.util.HashMap<>();
+            d.put("_", situacion); if (app != null) d.put("app", app);
+            String a = Alma.decir(this, d);
+            return a == null ? normal : a;
+        } catch (Exception e) { return normal; }
     }
 
     /** «Olvida que a mamita le hablo de tú»: borra ese dato de esa persona (pantalla 3-4, por voz). */

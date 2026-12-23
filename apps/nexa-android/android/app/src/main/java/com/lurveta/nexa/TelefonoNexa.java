@@ -208,9 +208,24 @@ public class TelefonoNexa implements ManosNexa.Oyente {
 
     // Pantallas 2-5 y 3-4: lo que Nexa aprendió de cada persona (solo en el teléfono)
     @JavascriptInterface
-    public String aprendido() { return Ajustes.aprendido(actividad).toString(); }
+    public String aprendido() {
+        org.json.JSONArray l = Ajustes.aprendido(actividad);
+        // punto 34: también sus costumbres (la app, la hora y cuántos días la vio; nada más)
+        try {
+            Costumbres c = ManosNexa.costumbres(actividad);
+            java.util.Calendar k = java.util.Calendar.getInstance();
+            int hoy = (int) ((k.getTimeInMillis() + k.get(java.util.Calendar.ZONE_OFFSET) + k.get(java.util.Calendar.DST_OFFSET)) / 86400000L);
+            for (String x : c.conocidas(hoy)) l.put(new JSONObject().put("clave", x).put("nombre", c.nombre(x)).put("que", "costumbre").put("valor", c.estado(x))
+                .put("hora", Costumbres.hora(x)).put("dias", c.dias(x, hoy + 1)).put("cuando", c.desde(x)));
+        } catch (Exception ignorada) { /* sin costumbres */ }
+        return l.toString();
+    }
     @JavascriptInterface
-    public void olvidar(String que, String clave) { if (que != null && clave != null) Ajustes.olvidar(actividad, que, clave); }
+    public void olvidar(String que, String clave) {
+        if (que == null || clave == null) return;
+        if ("costumbre".equals(que)) { Costumbres c = ManosNexa.costumbres(actividad); c.olvidar(clave); ManosNexa.guardar(actividad, c); return; }
+        Ajustes.olvidar(actividad, que, clave);
+    }
     @JavascriptInterface
     public String cambiarApp(String clave) { return clave == null ? "" : Ajustes.cambiarApp(actividad, clave); }
 

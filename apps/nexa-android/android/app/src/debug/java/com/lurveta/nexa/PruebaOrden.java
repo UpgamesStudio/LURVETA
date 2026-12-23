@@ -73,6 +73,19 @@ public class PruebaOrden extends BroadcastReceiver {
             // pruebas va apagada salvo que una escena la pida («--es alma si»)
             if (i.hasExtra("alma")) { Alma.enPrueba = "si".equals(i.getStringExtra("alma")) ? 1 : 0; Log.i("ManosNexa", "prueba: alma=" + (Alma.enPrueba == 1 ? "si" : "no")); return; }
             if (Alma.enPrueba < 0) Alma.enPrueba = 0;
+            // Punto 34, costumbres: una app que hace de juego, un reloj fijo «dia|hora|minuto», días vistos y revisar ya
+            if (i.hasExtra("costumbre_tipo")) { ManosNexa.pruebaCostumbreTipo = i.getStringExtra("costumbre_tipo"); Log.i("ManosNexa", "prueba: costumbre tipo " + ManosNexa.pruebaCostumbreTipo); return; }
+            if (i.hasExtra("costumbre_reloj")) { String r = i.getStringExtra("costumbre_reloj"); ManosNexa.pruebaCostumbreReloj = "real".equals(r) ? null : r; Log.i("ManosNexa", "prueba: costumbre reloj " + r); return; }
+            if (i.hasExtra("costumbre_vio")) {
+                String[] p = i.getStringExtra("costumbre_vio").split("\\|");
+                Costumbres x = ManosNexa.costumbres(app);
+                x.vio(p[0], p[1], p[2], Integer.parseInt(p[3]), Integer.parseInt(p[4]));
+                ManosNexa.guardar(app, x);
+                Log.i("ManosNexa", "prueba: costumbre vista el día " + p[3] + " a las " + p[4]);
+                return;
+            }
+            if (i.hasExtra("costumbre_borrar")) { app.getSharedPreferences("nexa_costumbres", Context.MODE_PRIVATE).edit().clear().commit(); Log.i("ManosNexa", "prueba: costumbres borradas"); return; }
+            if (i.hasExtra("costumbre_revisar")) { final ManosNexa mm = ManosNexa.viva; if (mm != null) new Thread(() -> mm.revisarCostumbres(true)).start(); return; }
             if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
             if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
             Log.i("ManosNexa", "prueba: api=" + Ajustes.api(app));

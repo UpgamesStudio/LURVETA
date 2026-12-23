@@ -134,3 +134,43 @@ decir 'nexa sube el volumen' 1; espera_n 'fin ok' 2 30; gancho "--es oido 'graci
 decir 'nexa mas tierna' 1; espera_n 'fin ok' 3 30; gancho "--es oido 'gracias'" 3
 marca 'ALMA SERIA' "$FA2" 40
 gancho "--es alma no" 1
+
+echo "=== 0.6 COSTUMBRES: dos al día, primero pide permiso y con su «sí» la propone (punto 34) ==="
+# Ajustes hace de juego; un reloj fijo hace de «las 8:05 de la noche» de días seguidos
+FC2='costumbre:|panel: dice|fin ok|prueba: costumbre'
+delante() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity' | tr -d '\r'; }
+gancho "--es costumbre_borrar si" 1
+gancho "--es costumbre_tipo com.android.settings=juego" 1
+for d in 19997 19998 19999; do gancho "--es costumbre_vio 'com.android.settings|juego|Ajustes|$d|20'" 1; done
+$ADB shell input keyevent 3; sleep 2
+$ADB logcat -c || true
+# 1. El primer día que ya es costumbre: pide permiso; «sí» la deja propuesta
+gancho "--es costumbre_reloj 20000|20|5" 1
+gancho "--es costumbre_revisar si" 1
+espera_n 'costumbre: pido permiso' 1 20
+espera_n 'panel: escuchando (una respuesta)' 1 20
+gancho "--es oido 'sí'" 1
+espera_n 'costumbre: contestó' 1 20
+sleep 4
+# en el mismo día no vuelve a preguntar por ella
+gancho "--es costumbre_reloj 20000|20|12" 1
+gancho "--es costumbre_revisar si" 2
+marca 'COSTUMBRE PERMISO' "$FC2" 30
+# 2. Al día siguiente la propone ella; con «sí» abre la app
+gancho "--es costumbre_reloj 20001|20|5" 1
+gancho "--es costumbre_revisar si" 1
+espera_n 'costumbre: propongo' 1 20
+espera_n 'panel: escuchando (una respuesta)' 1 20
+gancho "--es oido 'sí, ábrelo'" 1
+espera_n 'costumbre: contestó' 1 20
+sleep 5
+echo "tras el sí, delante: $(delante)"
+marca 'COSTUMBRE PROPUESTA' "$FC2" 30
+# 3. De noche no habla primero
+gancho "--es costumbre_reloj 20002|22|0" 1
+gancho "--es costumbre_revisar si" 2
+marca 'COSTUMBRE DE NOCHE' "$FC2" 20
+gancho "--es costumbre_reloj real" 1
+gancho "--es costumbre_tipo ninguno" 1
+gancho "--es costumbre_borrar si" 1
+$ADB shell input keyevent 3; sleep 2

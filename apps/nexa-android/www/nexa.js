@@ -1126,6 +1126,10 @@
       cambiar: i => { const q = personas[i]; if (!q) return; const v = APP_DICHA(T.cambiarApp(q.clave)); tostada(`A ${q.nombre}, siempre por ${v}.`); verApps(); },
     }), { de: verApps });
   }
+  function horaDicha(h) {
+    const h12 = h % 12 === 0 ? 12 : h % 12, parte = h === 12 ? 'del mediodía' : h < 6 ? 'de la madrugada' : h < 12 ? 'de la mañana' : h < 19 ? 'de la tarde' : 'de la noche';
+    return (h12 === 1 ? 'A la 1 ' : 'A las ' + h12 + ' ') + parte;
+  }
   function cuandoDicho(ms) {
     if (!ms) return 'Lo aprendí antes';
     const d = new Date(ms), hoy = new Date(), ayer = new Date(Date.now() - 864e5);
@@ -1140,8 +1144,9 @@
     const l = aprendido();
     const cosas = l.map(x => ({
       que: x.que, clave: String(x.clave),
-      texto: x.que === 'trato' ? `A ${x.nombre} le hablas de ${x.valor === 'usted' ? 'usted' : 'tú'}` : `A ${x.nombre} le escribes por ${APP_DICHA(x.valor)}`,
-      nota: cuandoDicho(Number(x.cuando) || 0),
+      texto: x.que === 'costumbre' ? `${horaDicha(Number(x.hora))} sueles abrir ${x.nombre}`
+        : x.que === 'trato' ? `A ${x.nombre} le hablas de ${x.valor === 'usted' ? 'usted' : 'tú'}` : `A ${x.nombre} le escribes por ${APP_DICHA(x.valor)}`,
+      nota: x.que === 'costumbre' ? (x.valor === 'si' ? 'Te la propongo a esa hora' : `Lo vi ${Number(x.dias) || 0} días`) : cuandoDicho(Number(x.cuando) || 0),
     }));
     ir(P.aprendi({ cosas }, {
       volver: () => verAjustes(),
