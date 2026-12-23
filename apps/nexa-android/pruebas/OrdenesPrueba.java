@@ -228,6 +228,7 @@ public class OrdenesPrueba {
         es("dile a mamá que ya voy", "[{\"tipo\":\"whatsapp\",\"contacto\":\"mamá\",\"texto\":\"ya voy\"}]");
         es("busca Lurveta en gugul", "[{\"tipo\":\"buscar\",\"texto\":\"Lurveta\",\"donde\":\"google\"}]");
         ok("«no, mejor» se reconoce como corrección", Ordenes.dudosa("llama a mamá, no, mejor a papá") && !Ordenes.dudosa("no veo nada") && !Ordenes.dudosa("pon mejor música"));
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "qué estoy viendo en la pantalla", "qué es lo que estoy viendo", "dime qué estoy viendo", "qué estoy viendo en el celular", "nexa, ¿qué estoy viendo ahora?", "qué es lo que tengo en la pantalla");
         // Con la pantalla apagada: «prende el celular» y lo que siga
         varias("[{\"tipo\":\"despertar\"}]", "prende el celular", "enciende la pantalla", "prende la pantalla", "desbloquea el celular", "desbloquea el teléfono", "despierta el celular", "enciende el teléfono", "Nexa, prende el celular");
         es("prende el celular y abre TikTok", "[{\"tipo\":\"despertar\"},{\"tipo\":\"abrir_app\",\"app\":\"TikTok\"}]");
