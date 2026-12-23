@@ -210,7 +210,7 @@ final class PanelNexa {
     void recolocar() {
         ui.post(() -> {
             try {
-                if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); }
+                if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); int[] l = libre(); Log.i(TAG, "boton: recolocado en " + pBoton.x + "," + pBoton.y + " de " + l[0] + "x" + l[1]); }
                 if (panel != null && pPanel != null) { pPanel.width = s.getResources().getDisplayMetrics().widthPixels - px(24); wm.updateViewLayout(panel, pPanel); }
             } catch (Exception ignorada) { /* ya no están */ }
         });

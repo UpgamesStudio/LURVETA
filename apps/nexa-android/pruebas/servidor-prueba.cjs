@@ -86,12 +86,12 @@ http.createServer((req, res) => {
       if (/app de prueba/.test(d.tarea || '')) {
         const de = re => nodos.find(x => re.test(x.t || '') || re.test(x.d || ''));
         const enEstado = de(/^Estado de Mamita/), enChat = de(/^Chat con Mamita/), yaEnvio = de(/^Enviado:/);
-        if (yaEnvio) accion = { tipo: 'fin', mensaje: 'Listo.' };
+        if (yaEnvio || (d.historial || []).some(h => h.accion === 'escribir')) accion = { tipo: 'fin', mensaje: 'Listo.' };
         else if (enChat) accion = { tipo: 'fin', mensaje: 'Ya estás en el chat de Mamita.' };
         else if (enEstado) {
           if (/celda/.test(d.tarea)) { const c = nodos.find(x => !x.t && !x.d && x.k && x.c === 'ImageView'); accion = c ? { tipo: 'tocar', i: c.i, nota: 'Tocando un sticker' } : { tipo: 'fin', mensaje: 'No vi stickers.' }; }
           else if (/tecla/.test(d.tarea)) accion = { tipo: 'escribir', texto: 'jaja', enviar: true };
-          else if (/boton de enviar/.test(d.tarea)) accion = { tipo: 'enviar' };
+          else if (/boton verde/.test(d.tarea)) accion = { tipo: 'enviar' };
           else { const s = de(/^Sticker$/); accion = s ? { tipo: 'tocar', i: s.i, nota: 'Respondiendo con un sticker' } : { tipo: 'fin', mensaje: 'No vi el botón.' }; }
         } else { const m = nodos.find(x => x.t === 'Mamita' && x.k); accion = m ? { tipo: 'tocar', i: m.i, nota: 'Entrando a Mamita' } : { tipo: 'fin', mensaje: 'No encontré a Mamita.' }; }
         console.log('   →', JSON.stringify(accion));
