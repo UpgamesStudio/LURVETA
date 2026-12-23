@@ -77,7 +77,7 @@ function servirRepo() {
 
     C.seccion('Panel en celular');
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: CAPT ? 2 : 1 });
-    await ctx.route(/unpkg\.com|fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await ctx.route(/^https:\/\/(unpkg\.com|fonts\.(googleapis|gstatic)\.com)\//, r => r.abort());
     const p = await ctx.newPage();
     p.on('pageerror', e => errores.push(e.message));
     await p.goto(`${web.url}/admin/index.html?api=${encodeURIComponent(A)}`, { waitUntil: 'domcontentloaded' });

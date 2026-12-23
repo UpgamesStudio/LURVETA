@@ -48,7 +48,8 @@ function registrar(app, { verificarAdmin, logger }) {
             if (req.query.filtro === 'pendientes') Object.assign(f, { decision: { $in: ['revisar', 'ocultar', 'rechazar'] }, 'revision.fecha': null });
             else if (req.query.filtro === 'acuerdo') f['revision.acuerdo'] = true;
             else if (req.query.filtro === 'desacuerdo') f['revision.acuerdo'] = false;
-            if (A.EVENTOS.includes(req.query.evento)) f.evento = req.query.evento;
+            const evento = A.EVENTOS.find(e => e === String(req.query.evento || ''));   // solo un valor de la lista, nunca lo que llegó
+            if (evento) f.evento = evento;
             const limite = Math.min(Math.max(parseInt(req.query.limite, 10) || 50, 1), 200);
             const lista = await A.Decision.find(f).sort({ fecha: -1 }).limit(limite).lean();
             res.json({ success: true, decisiones: lista });
