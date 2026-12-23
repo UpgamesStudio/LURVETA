@@ -124,6 +124,11 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .fila:active { background: rgba(255,255,255,.05); }
 .fila small { display: block; margin-top: 2px; font-size: 12.5px; color: #8E8880; }
 .fila.peligro { color: #FFB4A8; }
+/* Emergencia: un contacto de la lista, con sus dos botones pequeños */
+.fila.contacto { cursor: default; }
+.fila.contacto > span { flex: 1; min-width: 0; }
+.mini { min-height: 40px; padding: 0 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: none; color: #EDEAF5; font-size: 13px; }
+.mini:active { background: rgba(255,255,255,.08); }
 .interruptor { flex: none; width: 46px; height: 28px; border-radius: 14px; background: rgba(255,255,255,.14); position: relative; transition: background .25s ease; }
 .interruptor::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #F4F1EC; transition: transform .25s ease; }
 .interruptor.si { background: #F2A65A; }

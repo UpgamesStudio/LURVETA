@@ -52,8 +52,9 @@ encender_manos() {
 pedir() { timeout 20 $ADB shell "$B --es pedir '$1'" > /dev/null 2>&1 || true; sleep "${2:-4}"; }
 decir() { timeout 20 $ADB shell "$B --es voz '$1'" > /dev/null 2>&1 || true; sleep "${2:-4}"; }
 gancho() { timeout 20 $ADB shell "$B $1" > /dev/null 2>&1 || true; sleep "${2:-2}"; }
-# marca 'TITULO': vuelca lo que dijo e hizo Nexa desde la marca anterior, bajo un título que el resumen busca
-marca() { echo "--- $1 ---"; timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}" | tail -n "${3:-30}" || true; $ADB logcat -c || true; }
+# marca 'TITULO': vuelca lo que dijo e hizo Nexa desde la marca anterior y lo cierra con «--- TITULO ---». El resumen lee
+# cada prueba entre el título anterior y el suyo: tramo 'ANTERIOR ---' 'TITULO ---'
+marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}" | tail -n "${3:-30}" || true; echo "--- $1 ---"; $ADB logcat -c || true; }
 foto() { timeout 15 $ADB exec-out screencap -p > "$S/$1.png" || true; }
 # espera_n 'patrón' N [segundos]: espera a que el registro de Nexa tenga N líneas con ese patrón (sin adivinar tiempos)
 espera_n() {

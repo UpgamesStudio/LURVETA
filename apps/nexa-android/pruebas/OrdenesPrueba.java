@@ -183,7 +183,23 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"chat\",\"contacto\":\"Laura\",\"app\":\"whatsapp\"}]", "abre el chat de Laura en WhatsApp", "métete al WhatsApp de Laura", "entra al whatsapp de Laura", "abre el WhatsApp de Laura", "busca a Laura en WhatsApp", "abre WhatsApp y entra al chat de Laura", "abre WhatsApp y busca a Laura");
         varias("[{\"tipo\":\"chat\",\"contacto\":\"Laura\",\"app\":\"whatsapp business\"}]", "busca a Laura en WhatsApp Business", "abre el chat de Laura en WhatsApp Business", "entra a WhatsApp Business y entra al chat de Laura", "métete al WhatsApp Business de Laura");
         // Qué sabe hacer: lo responde la app con su propia lista
-        varias("[{\"tipo\":\"capacidades\"}]", "que puedes hacer?", "¿Qué puedes hacer?", "qué sabes hacer", "en qué me puedes ayudar", "qué funciones tienes", "cuáles son tus funciones", "para qué sirves", "ayuda", "qué más puedes hacer", "Nexa, qué puedes hacer en mi celular", "dime qué puedes hacer", "qué te puedo pedir");
+        varias("[{\"tipo\":\"capacidades\"}]", "que puedes hacer?", "¿Qué puedes hacer?", "qué sabes hacer", "en qué me puedes ayudar", "qué funciones tienes", "cuáles son tus funciones", "para qué sirves", "qué más puedes hacer", "Nexa, qué puedes hacer en mi celular", "dime qué puedes hacer", "qué te puedo pedir");
+        // 0.5 Emergencia: solo si la orden entera es «ayuda», «auxilio», «socorro» o «emergencia», con o sin «llama a X»
+        varias("[{\"tipo\":\"emergencia\"}]", "ayuda", "nexa ayuda", "Nexa, ayuda", "auxilio", "socorro", "emergencia", "ayuda urgente", "ayuda ya");
+        varias("[{\"tipo\":\"emergencia\",\"contacto\":\"papá\"}]", "Nexa, ayuda, llama a papá", "ayuda llama a papá", "auxilio llama a mi papá", "emergencia, llámale a papá", "ayuda y llama a papá");
+        es("ayuda urgente llama a Juan Pérez", "[{\"tipo\":\"emergencia\",\"contacto\":\"Juan Pérez\"}]");
+        // …y nada más largo: son órdenes normales
+        for (String f : new String[] { "ayúdame a buscar una receta", "necesito ayuda con la tarea", "ayuda con esto", "busca ayuda para dormir en Google", "dile a mamá que necesito ayuda por WhatsApp", "pon la canción auxilio en Spotify", "qué es una emergencia", "ayuda a mi hermano con la tarea" })
+            ok("no es emergencia: «" + f + "»", !Ordenes.esEmergencia(f));
+        ok("esEmergencia: «nexa, ayuda»", Ordenes.esEmergencia("nexa, ayuda") && Ordenes.esEmergencia("auxilio llama a mamá") && !Ordenes.esEmergencia("prueba de emergencia") && !Ordenes.esEmergencia("falsa alarma"));
+        varias("[{\"tipo\":\"emergencia\",\"modo\":\"prueba\"}]", "prueba de emergencia", "haz una prueba de emergencia", "simulacro de emergencia", "prueba la emergencia");
+        varias("[{\"tipo\":\"emergencia\",\"modo\":\"falsa\"}]", "falsa alarma", "fue una falsa alarma", "cancela la emergencia", "detén la emergencia", "falsa alarma ya estoy bien");
+        varias("[{\"tipo\":\"emergencia\",\"modo\":\"linea\"}]", "llama a emergencias", "llama a la policía", "llama una ambulancia", "marca al 123", "llama a los bomberos");
+        varias("[{\"tipo\":\"emergencia_contacto\",\"accion\":\"agregar\",\"contacto\":\"mamá\"}]", "agrega a mamá como contacto de emergencia", "pon a mi mamá de contacto de emergencia", "añade a mamá a mis contactos de emergencia", "guarda a mamá en mis contactos de emergencia");
+        es("pon a mi tía Rosa de contacto de emergencia", "[{\"tipo\":\"emergencia_contacto\",\"accion\":\"agregar\",\"contacto\":\"tía Rosa\"}]");
+        varias("[{\"tipo\":\"emergencia_contacto\",\"accion\":\"quitar\",\"contacto\":\"papá\"}]", "quita a papá de mis contactos de emergencia", "elimina a papá de los contactos de emergencia", "saca a mi papá de contactos de emergencia");
+        varias("[{\"tipo\":\"emergencia_contacto\",\"accion\":\"principal\",\"contacto\":\"mamá\"}]", "pon a mamá de primero en contactos de emergencia", "pon a mamá como contacto principal", "deja a mamá como principal de emergencia");
+        varias("[{\"tipo\":\"emergencia_contacto\",\"accion\":\"lista\"}]", "quiénes son mis contactos de emergencia", "cuáles son mis contactos de emergencia", "dime mis contactos de emergencia", "a quién llamas en una emergencia");
         // Las órdenes de la lista con la que salió la 0.3, dichas de otra manera
         varias("[{\"tipo\":\"info\",\"que\":\"bateria\"}]", "¿cuánta batería tengo?", "cuánta batería me queda", "batería", "cómo está la batería", "dime la batería", "qué porcentaje de batería tengo", "nivel de batería");
         varias("[{\"tipo\":\"info\",\"que\":\"hora\"}]", "¿qué hora es?", "dime la hora", "qué horas son", "la hora");

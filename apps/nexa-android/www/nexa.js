@@ -271,6 +271,7 @@
     if (evento === 'manos-fin') return finTarea(d);
     if (evento === 'avisos-permiso') return permisoAvisos(!!d.ok);
     if (evento === 'pendiente') return alVolver();
+    if (evento === 'emergencia') { if (d.dicho) tostada(String(d.dicho)); if (hojaEmergencia && hojaEmergencia.isConnected) { hojaEmergencia.remove(); abrirEmergencia(); } return; }
     if (evento === 'telefono-permiso') { const i = document.querySelector(`.interruptor[data-cual="${d.cual}"]`); if (i) { i.classList.toggle('si', !!d.ok); i.parentNode.setAttribute('aria-checked', String(!!d.ok)); } if (!d.ok && d.cual === 'contactos') tostada('Sin el permiso de Contactos no puedo escribirle a nadie por WhatsApp.'); return; }
     if (evento === 'voz-fin') {
       if (d.id !== S.hablando) return;
@@ -516,9 +517,33 @@
       } }, h('span', null, 'Leer las respuestas en voz alta', h('small', null, 'Usa la voz de tu teléfono. No cuesta nada.')), palanca) : null,
       S.agente ? h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); abrirAgente(); } }, h('span', null, 'Decisiones de Nexa en Lurveta', h('small', null, S.agente.pendientes.length ? `${S.agente.pendientes.length} esperan tu revisión.` : 'Nada espera tu revisión.'))) : null,
       T ? h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); abrirManos(); } }, h('span', null, 'Que Nexa use mi teléfono', h('small', null, telefono().manos ? 'Encendido. Nexa puede abrir y manejar otras apps.' : 'Apagado. Se enciende en la accesibilidad de Android.'))) : null,
+      T && T.emergencia ? h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); abrirEmergencia(); } }, h('span', null, 'Emergencia', h('small', null, (() => { const n = (emergencia().contactos || []).length; return n ? `${n} contacto${n === 1 ? '' : 's'}. Di «nexa, ayuda» y los llamo.` : 'Elige a quién llamo si dices «nexa, ayuda».'; })()))) : null,
       h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); confirmarNueva(); } }, h('span', null, 'Nueva conversación', h('small', null, 'Nexa olvida lo que hablaron hasta ahora.'))),
       h('button', { class: 'fila', type: 'button', onclick: () => { f.remove(); abrirWeb('/'); } }, h('span', null, 'Abrir Lurveta', h('small', null, 'Planes, tu perfil y tus publicaciones están en la web.'))),
       h('button', { class: 'fila peligro', type: 'button', onclick: () => { f.remove(); cerrarSesion(''); } }, h('span', null, 'Cerrar sesión', h('small', null, S.usuario ? '@' + S.usuario : ''))));
+  }
+  // ── Emergencia: a quién llama y le escribe Nexa cuando dices «nexa, ayuda» ───
+  const emergencia = () => { try { return JSON.parse((T && T.emergencia && T.emergencia()) || '{}'); } catch (_) { return {}; } };
+  let hojaEmergencia = null;
+  function abrirEmergencia() {
+    const e = emergencia(), lista = Array.isArray(e.contactos) ? e.contactos : [];
+    const filas = lista.map((c, i) => h('div', { class: 'fila contacto' },
+      h('span', null, String(c.nombre || ''), h('small', null, (i === 0 ? 'Principal · ' : `Número ${i + 1} · `) + 'termina en ' + String(c.fin || ''))),
+      i > 0 ? h('button', { class: 'mini', type: 'button', 'aria-label': `Poner a ${c.nombre} de primero`, onclick: () => T.emergenciaPrincipal(String(c.nombre)) }, 'Primero') : null,
+      h('button', { class: 'mini', type: 'button', 'aria-label': `Quitar a ${c.nombre}`, onclick: () => T.emergenciaQuitar(String(c.nombre)) }, 'Quitar')));
+    const faltan = [!e.llamar && 'llamar', !e.sms && 'enviar SMS', !e.ubicacion && 'ver tu ubicación'].filter(Boolean);
+    const palanca = h('span', { class: 'interruptor' + (e.boton !== false ? ' si' : ''), 'aria-hidden': 'true' });
+    hojaEmergencia = hoja(h('h3', null, 'Emergencia'),
+      h('p', null, lista.length ? 'Di «nexa, ayuda» y llamo al primero con altavoz, sin preguntar. Si no contesta, sigo con el siguiente. A todos les escribo un SMS con tu ubicación.' : 'Elige a quién llamo cuando digas «nexa, ayuda». El primero de la lista es el principal.'),
+      ...filas,
+      lista.length < (e.maximo || 5) ? h('button', { class: 'fila', type: 'button', onclick: () => T.emergenciaAgregar() }, h('span', null, 'Agregar un contacto', h('small', null, 'Lo eliges de tu agenda. También por voz: «nexa, agrega a mamá como contacto de emergencia».'))) : null,
+      faltan.length ? h('button', { class: 'fila', type: 'button', onclick: () => T.emergenciaPermisos() }, h('span', null, 'Dar los permisos que faltan', h('small', null, 'Falta permiso para ' + faltan.join(', ') + '. Android te los pregunta uno por uno.'))) : null,
+      !faltan.length && e.ubicacion && !e.siempre ? h('button', { class: 'fila', type: 'button', onclick: () => T.emergenciaSiempre() }, h('span', null, 'Ubicación con la app cerrada', h('small', null, 'Para mandar dónde estás aunque Nexa no esté abierta. En Android elige «Permitir todo el tiempo».'))) : null,
+      h('button', { class: 'fila', type: 'button', role: 'switch', 'aria-checked': String(e.boton !== false), onclick: ev => { const q = !palanca.classList.contains('si'); T.emergenciaBoton(q); palanca.classList.toggle('si', q); ev.currentTarget.setAttribute('aria-checked', String(q)); } },
+        h('span', null, 'Tres toques al botón de volumen', h('small', null, 'Pide ayuda sin hablar. Nexa vibra y espera 3 segundos: otro toque o decir «cancela» la detiene. Con la pantalla apagada puede no funcionar.')), palanca),
+      lista.length ? h('button', { class: 'fila', type: 'button', onclick: () => { if (telefono().manos) { hojaEmergencia.remove(); S.porVoz = true; enTelefono('prueba de emergencia', true); } else tostada('Enciende primero «Que Nexa use mi teléfono».'); } }, h('span', null, 'Probar sin llamar', h('small', null, 'Nexa dice a quién llamaría y a quién le escribiría. No llama ni escribe.'))) : null,
+      h('p', { class: 'nota' }, 'No es un sistema de emergencias certificado. Android no deja que una app marque sola al 123: Nexa lo deja en el marcador y falta un toque.'));
+    hojaEmergencia.classList.add('alta');
   }
   function confirmarNueva() {
     const si = h('button', { class: 'principal', type: 'button', onclick: async () => {

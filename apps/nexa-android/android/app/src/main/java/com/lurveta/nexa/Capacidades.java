@@ -25,6 +25,7 @@ final class Capacidades {
         new C("contestar", "llamadas", "contestar llamadas por voz", "Decirte quién llama y contestar por voz", "cuando suene: «sí, contesta» o «no»"),
         new C("niveles", "", "cambiar el brillo y el volumen", "Cambiar el brillo y el volumen", "sube el brillo · más bajito · silencio · brillo al 40"),
         new C("telefono", "", "decirte la batería y la hora", "Decirte la batería, la hora y la conexión; linterna, wifi, alarmas y temporizador", "¿cuánta batería tengo? · prende la linterna · pon una alarma a las 7"),
+        new C("emergencia", "", "pedir ayuda a tus contactos de emergencia", "Pedir ayuda: llamar a tus contactos de emergencia y escribirles con tu ubicación", "nexa, ayuda · agrega a mamá como contacto de emergencia · prueba de emergencia"),
         new C("pantalla", "", "leer o traducir tu pantalla", "Describir, leer o traducir lo que hay en la pantalla", "describe mi pantalla · lee la pantalla · traduce la pantalla"),
         new C("bloquear", "", "apagar la pantalla o el celular", "Apagar la pantalla, tomar una captura, o apagar el celular si me lo confirmas", "apaga la pantalla · toma una captura · apaga el celular"),
         new C("pasos", "", "moverme por otras apps", "Moverme por otras apps paso a paso", "abre WhatsApp, toca Buscar, escribe hola"),

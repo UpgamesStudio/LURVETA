@@ -97,6 +97,7 @@ public class ManosNexa extends AccessibilityService {
     private TextView burbujaTexto;
     private PanelNexa panel;
     private LlamadasNexa llamadas;
+    private EmergenciaNexa emergencia;
     volatile boolean paraPanel;                  // el pedido en curso vino del panel o de la voz: el resultado vuelve ahí
     private volatile boolean sinClave;           // el pedido en curso se oyó con la conversación abierta, sin «nexa»: un envío pide un «sí»
 
@@ -111,6 +112,12 @@ public class ManosNexa extends AccessibilityService {
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
+        emergencia = new EmergenciaNexa(this);
+        // Para el disparador de emergencia: ver los botones de volumen (con la pantalla encendida o en el bloqueo)
+        try {
+            android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
+            if (info != null) { info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS; setServiceInfo(info); }
+        } catch (Exception e) { Log.w(TAG, "sin botones de volumen", e); }
         try {
             alPresente = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { alDesbloquear(); } };
             registerReceiver(alPresente, new IntentFilter(Intent.ACTION_USER_PRESENT));
@@ -134,6 +141,13 @@ public class ManosNexa extends AccessibilityService {
         parar = true;
     }
 
+    // Los botones de volumen pasan por aquí solo para contar los tres toques de emergencia. Nunca se retienen: el volumen cambia igual.
+    @Override
+    protected boolean onKeyEvent(android.view.KeyEvent e) {
+        try { if (emergencia != null) emergencia.tecla(e); } catch (Exception ignorada) { /* una tecla nunca tumba el servicio */ }
+        return false;
+    }
+
     @Override
     public boolean onUnbind(Intent i) {
         try { if (alPresente != null) unregisterReceiver(alPresente); } catch (Exception ignorada) { /* no estaba registrado */ }
@@ -153,6 +167,7 @@ public class ManosNexa extends AccessibilityService {
         if (viva == this) viva = null;
         quitarBurbuja();
         if (llamadas != null) { llamadas.apagar(); llamadas = null; }
+        if (emergencia != null) { emergencia.apagar(); emergencia = null; }
         if (panel != null) { panel.destruir(); panel = null; }
         if (hilo != null) { hilo.quitSafely(); hilo = null; }
         Log.i(TAG, "apagadas");
@@ -428,6 +443,10 @@ public class ManosNexa extends AccessibilityService {
     void preguntarEnVoz(String texto, PanelNexa.Oido alOir) { if (panel != null) panel.preguntar(texto, alOir); }
     void decirEnVoz(String texto) { if (panel != null) panel.anunciar(texto); }
     void cerrarPanelDeVoz() { if (panel != null) panel.cerrar(); }
+    /** Muestra un aviso sin voz y escucha unos segundos por si la persona dice algo (la cuenta atrás de la emergencia). */
+    void oirCorto(String texto, long ms, PanelNexa.Oido alOir) { if (panel != null) panel.oirCorto(texto, ms, alOir); }
+    /** Pruebas: los toques al botón de volumen llegan por adb. */
+    void teclaDePrueba(int codigo) { if (emergencia != null) emergencia.tecla(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, codigo)); }
 
     /** Toca en la pantalla el primer botón cuyo nombre sea (o empiece por) alguna de estas palabras. */
     boolean tocarEnPantalla(String... claves) {
@@ -501,6 +520,14 @@ public class ManosNexa extends AccessibilityService {
     /** oidoSinClave: se oyó con la conversación abierta, sin que dijeran «nexa». */
     boolean pedir(String texto, boolean oidoSinClave) {
         if (texto == null || texto.trim().isEmpty()) return false;
+        // Una emergencia no espera a que Nexa termine otra cosa: la corta y pide ayuda de una vez
+        if (ocupado && emergencia != null && Ordenes.esEmergencia(texto)) {
+            parar = true;
+            Log.i(TAG, "emergencia: se pidió con Nexa ocupada, corta lo anterior");
+            final String t = texto;
+            new Thread(() -> { try { JSONObject a = new JSONArray(Ordenes.entender(t)).getJSONObject(0); String dicho = pedirAyuda(a.optString("contacto")); if (dicho == null) emergencia.ofrecerLinea("No tienes contactos de emergencia guardados."); else decirEnVoz(dicho); } catch (Exception e) { Log.w(TAG, "emergencia: fallo", e); } }).start();
+            return true;
+        }
         if (ocupado) return false;
         sinClave = oidoSinClave;
         JSONObject e = espera;
@@ -513,11 +540,14 @@ public class ManosNexa extends AccessibilityService {
                     if (Ordenes.entender(t) == null || t.split("\\s+").length <= 3) return planear(t, new JSONObject().put("frase", e.optString("texto")).put("pregunta", esperaPregunta));
                     throw new IllegalStateException("pedido nuevo");
                 }
-                boolean publica = "publicar".equals(e.optString("tipo")), apaga = "apagar".equals(e.optString("tipo"));
+                boolean publica = "publicar".equals(e.optString("tipo")), apaga = "apagar".equals(e.optString("tipo")), linea = "linea".equals(e.optString("tipo"));
+                // La línea de emergencias: con el «sí» queda en el marcador; pedir ayuda otra vez es un pedido nuevo
+                if (linea && l.matches(EmergenciaNexa.SI_MARCA)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
                 if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {
                     if (publica) publicacion = null;
-                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : "Listo, no envío nada")).toString());
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : linea ? "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda" : "Listo, no envío nada")).toString());
                 }
+                if (linea) throw new IllegalStateException("pedido nuevo");      // ni sí ni no: lo que dijo se toma como un pedido nuevo
                 if ("confirmar".equals(e.optString("tipo"))) {
                     // El «sí» a un envío que se oyó sin «nexa». Cualquier otra cosa es un pedido nuevo y no se envía nada
                     if (l.matches("^(?:si|claro|dale|hazlo|hagale|envialo|enviala|enviaselo|mandalo|mandala|mandaselo|envia|manda|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto)\\b.{0,30}$")) { sinClave = false; return ordenar(e.optString("texto")); }
@@ -1001,6 +1031,20 @@ public class ManosNexa extends AccessibilityService {
             }
             case "decir": return new Hecho(tipo, true, texto);
             case "llamar": return llamar(a.optString("contacto"), a.optString("app"));
+            case "emergencia": {
+                if (emergencia == null) return new Hecho(tipo, false, "No pude empezar la emergencia");
+                String modo = a.optString("modo");
+                if ("prueba".equals(modo)) return new Hecho(tipo, true, emergencia.prueba());
+                if ("falsa".equals(modo)) return new Hecho(tipo, true, emergencia.falsa());
+                if ("marcador".equals(modo)) return new Hecho(tipo, true, emergencia.marcador());
+                if ("linea".equals(modo)) { esperar("linea", "confirmar", null, null, null); return new Hecho(tipo, true, emergencia.preguntaDeLinea("Android no me deja marcar sola a la línea de emergencias.")); }
+                String dicho = pedirAyuda(a.optString("contacto"));
+                if (dicho != null) return new Hecho(tipo, true, dicho);
+                // Sin contactos de emergencia: se ofrece la línea de emergencias y se espera el «sí»
+                esperar("linea", "confirmar", null, null, null);
+                return new Hecho(tipo, true, emergencia.preguntaDeLinea("No tienes contactos de emergencia guardados."));
+            }
+            case "emergencia_contacto": return contactoDeEmergencia(a.optString("accion"), a.optString("contacto"));
             case "chat": return chat(a.optString("contacto"), a.optString("app"));
             case "pantalla": return "botones".equals(a.optString("modo")) ? botonesDichos() : pantallaDicha(a.optString("modo", "describir"), a.optString("idioma"), a.optString("pregunta"));
             case "colgar": return colgar();
@@ -1024,7 +1068,7 @@ public class ManosNexa extends AccessibilityService {
     static volatile boolean pruebaSecreto;          // solo la versión de prueba: el PIN llega por adb en vez de por el micrófono
     private volatile PanelNexa.Oido secreto;
     // Lo que se puede hacer sin desbloquear: nada que muestre mensajes, contactos ni apps
-    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste";
+    private static final String SIN_DESBLOQUEAR = "info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -1633,6 +1677,36 @@ public class ManosNexa extends AccessibilityService {
         return sola ? new Hecho("llamar", true, "Estoy llamando a " + nombre)
             : new Hecho("llamar", true, "Dejé el número de " + nombre + " en el marcador. Para que marque sola, abre Nexa y vuelve a encender «Contactos y llamadas»");
     }
+
+    // «Ayuda» o «ayuda, llama a papá»: si ese alguien no es contacto de emergencia, se busca en la agenda para llamarlo primero
+    private String pedirAyuda(String soloA) {
+        String[] otro = null;
+        String quien = soloA == null ? "" : soloA.trim();
+        if (!quien.isEmpty() && checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+            try {
+                String[] c = buscarContacto(quien, "com.whatsapp");
+                if (c != null && c[0] != null) otro = new String[] { c[0], c[2] != null && !c[2].isEmpty() ? c[2] : "+" + c[1] };
+            } catch (Exception ignorada) { /* sin agenda: se llama a los de emergencia */ }
+        }
+        return emergencia.pedir(quien, otro);
+    }
+
+    private Hecho contactoDeEmergencia(String accion, String contacto) {
+        String tipo = "emergencia_contacto", quien = contacto == null ? "" : contacto.trim();
+        if ("lista".equals(accion)) return new Hecho(tipo, true, EmergenciaNexa.lista(this));
+        if (quien.isEmpty()) return new Hecho(tipo, false, "No me dijiste a quién");
+        if ("quitar".equals(accion)) return new Hecho(tipo, true, EmergenciaNexa.quitar(this, quien));
+        if ("principal".equals(accion)) return new Hecho(tipo, true, EmergenciaNexa.principal(this, quien));
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
+            return new Hecho(tipo, false, "Para buscar a «" + quien + "» necesito el permiso de Contactos. Abre Nexa y entra a Emergencia: ahí también puedes elegirlo de tu agenda");
+        String[] c = buscarContacto(quien, "com.whatsapp");
+        if (c == null) return new Hecho(tipo, false, "No encontré a «" + quien + "» en tus contactos");
+        if (c[0] == null) return new Hecho(tipo, false, "Tengo varios contactos que coinciden con «" + quien + "»: " + c[1] + ". Dímelo otra vez con el nombre completo");
+        return new Hecho(tipo, true, EmergenciaNexa.agregar(this, c[0], c[2] != null && !c[2].isEmpty() ? c[2] : "+" + c[1]));
+    }
+
+    /** Corta la llamada en curso, si Android lo permite. */
+    boolean colgarLlamada() { return colgar().ok; }
 
     // «Cuelga»: Android solo deja colgar a una app con ese permiso (va junto con el de contestar, versión siguiente)
     private Hecho colgar() {

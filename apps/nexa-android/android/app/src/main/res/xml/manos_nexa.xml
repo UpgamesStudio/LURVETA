@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Las manos de Nexa: leer la pantalla (canRetrieveWindowContent) y tocar o deslizar (canPerformGestures) -->
+<!-- Las manos de Nexa: leer la pantalla (canRetrieveWindowContent), tocar o deslizar (canPerformGestures) y ver los
+     botones de volumen (canRequestFilterKeyEvents) para el disparador de emergencia de tres toques. Las teclas no se retienen. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/manos_descripcion"
     android:summary="@string/manos_resumen"
@@ -10,4 +11,5 @@
     android:notificationTimeout="80"
     android:canRetrieveWindowContent="true"
     android:canPerformGestures="true"
+    android:canRequestFilterKeyEvents="true"
     android:settingsActivity="com.lurveta.nexa.MainActivity" />

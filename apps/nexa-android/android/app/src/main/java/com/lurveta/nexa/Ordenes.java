@@ -44,7 +44,7 @@ final class Ordenes {
     private static final String CAPACES = "(?:y )?(?:tu )?(?:(?:que|cuales)(?: cosas| mas| otras cosas| mas cosas)? (?:puedes|sabes|podes|podrias) hacer(?: tu| aqui| ahora| por mi| en (?:mi|el|este) (?:celular|telefono))?"
         + "|en que (?:me )?(?:puedes|podrias|podes) ayudar(?:me)?|que (?:funciones|ordenes|comandos|capacidades|habilidades) (?:tienes|entiendes|aceptas|sabes)"
         + "|(?:cuales son|dime|muestrame|cuentame)(?: todas)? (?:tus|las) (?:funciones|capacidades|ordenes|habilidades|comandos)(?: que (?:tienes|entiendes))?"
-        + "|(?:dime|cuentame|muestrame)(?: todo)? (?:lo que|que) (?:puedes|sabes) hacer|para que sirves|como te uso|que te puedo (?:pedir|decir|ordenar)|que haces|ayuda)";
+        + "|(?:dime|cuentame|muestrame)(?: todo)? (?:lo que|que) (?:puedes|sabes) hacer|para que sirves|como te uso|que te puedo (?:pedir|decir|ordenar)|que haces)";
     private static final String WA = "whatsapp business|whatsapp|wasap|guasap";
     private static final Pattern CORTE = Pattern.compile("(?:(?:\\s*[,;]\\s*|\\.\\s+)(?:(?:y\\s+)?(?:luego|despues)\\s+|y\\s+)?|\\s+(?:y\\s+luego|y\\s+despues|luego|despues|y)\\s+)(?=(?:" + VERBOS + ")\\b)");
 
@@ -397,6 +397,14 @@ final class Ordenes {
     }
 
     /** Pasos en JSON ([{"tipo":…}, …]) o null si alguna parte no es una orden directa. */
+    private static final Pattern SOS = Pattern.compile("^(?:ayuda|auxilio|socorro|emergencia)(?:[ ,]+(?:urgente|rapido|ya))*(?:[ ,]+(?:y )?(?:llama|llamale|llame|llamen|marca|marcale|marque)(?: a| al)?(?: mi)? (.+))?$");
+
+    /** ¿La frase es un pedido de ayuda de emergencia? (lo usa el servicio para atenderlo aunque esté ocupado) */
+    static boolean esEmergencia(String texto) {
+        String p = entender(texto);
+        return p != null && p.startsWith("[{\"tipo\":\"emergencia\"") && !p.contains("\"modo\"");
+    }
+
     static String entender(String texto) {
         String original = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFC).replaceAll("[¿?¡!]", " ").trim().replaceAll("[.]+$", "").trim();
         // «Nexa, describe…», «oye Nexa abre…», «…por favor»: el saludo y la cortesía no son parte de la orden
@@ -407,6 +415,10 @@ final class Ordenes {
         // Publicar un archivo del teléfono en Lurveta: la frase va entera (Nexa la lee en el servidor para armar la ficha)
         if (todo.matches("^(?:publica|publicar|publicame|publicalo)\\b.*") || todo.matches("^(?:sube|subir|subeme)\\b.*\\blurveta\\b.*"))
             return "[" + paso("publicar", "orden", limpio(Normalizer.normalize(texto, Normalizer.Form.NFC)), "archivo", archivoDe(original)) + "]";
+        // Emergencia: la orden ENTERA es «ayuda», «auxilio», «socorro» o «emergencia», con o sin «llama a X».
+        // «Ayúdame a buscar…» o «necesito ayuda con la tarea» son órdenes normales y no pasan por aquí.
+        Matcher sos = SOS.matcher(todo);
+        if (sos.matches()) return "[" + (sos.group(1) == null ? paso("emergencia") : paso("emergencia", "contacto", original.substring(sos.start(1), sos.end(1)).trim())) + "]";
         List<int[]> trozos = new ArrayList<>();
         Matcher c = CORTE.matcher(todo);
         int ini = 0;
@@ -426,6 +438,14 @@ final class Ordenes {
             boolean trasWa = !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app") && apps.get(apps.size() - 1) != null && llano(apps.get(apps.size() - 1)).matches("(?:" + WA + ")");
             String bv = brilloVolumen(l);
             if (bv != null) p = bv;
+            // Emergencia: probarla sin llamar, avisar que fue falsa alarma, y la lista de contactos de emergencia
+            else if (m("(?:haz |hagamos |hazme |quiero )?(?:una |un )?(?:prueba|simulacro|ensayo) de (?:la )?emergencia|prueba (?:la|el modo de) emergencia|prueba la ayuda", l) != null) p = paso("emergencia", "modo", "prueba");
+            else if (m("(?:es |fue |era )?(?:una )?falsa alarma(?: (?:ya )?estoy bien)?|(?:cancela|cancelar|deten|detener|para|parar|quita) la (?:emergencia|ayuda|alerta)|ya estoy bien(?: falsa alarma)?", l) != null) p = paso("emergencia", "modo", "falsa");
+            else if ((x = m("(?:pon|deja|quiero)(?: a)?(?: mi)? (.+?) (?:de primero|de primera|como (?:mi )?(?:contacto )?principal)(?: (?:de|en) (?:la )?emergencia| en(?: mis)? contactos de emergencia)?", l)) != null && l.matches(".*\\b(?:principal|primero|primera)\\b.*") && l.matches(".*\\bemergencia\\b.*|.*\\bcontacto principal\\b.*")) p = paso("emergencia_contacto", "accion", "principal", "contacto", orig(o, x, 1));
+            else if ((x = m("(?:agrega|agregame|anade|pon|ponme|guarda|registra|deja)(?: a)?(?: mi)? (.+?) (?:como|de|en|entre|a)(?: uno de)?(?: mi| mis| un| los)? contactos? de (?:emergencia|emergencias)", l)) != null) p = paso("emergencia_contacto", "accion", "agregar", "contacto", orig(o, x, 1));
+            else if ((x = m("(?:quita|quitame|elimina|borra|saca)(?: a)?(?: mi)? (.+?) de(?: mis| los)? contactos? de (?:emergencia|emergencias)", l)) != null) p = paso("emergencia_contacto", "accion", "quitar", "contacto", orig(o, x, 1));
+            else if (m("(?:llama|llamale|llame|marca|marcale|marque)(?: a| al)?(?: la| el| los| una)? (?:emergencias|linea de emergencias?|numero de emergencias?|policia|ambulancia|bomberos|123|911|112)", l) != null) p = paso("emergencia", "modo", "linea");
+            else if (m("(?:dime |muestrame |lee |leeme )?(?:cuales|quienes) son mis contactos de (?:emergencia|emergencias)|(?:dime |muestrame |lee |leeme )?mis contactos de (?:emergencia|emergencias)|a quien(?:es)? (?:llamas|llamarias|le avisas|avisas) en (?:una |caso de )?emergencia|(?:tengo|cuantos) contactos de emergencia(?: tengo)?", l) != null) p = paso("emergencia_contacto", "accion", "lista");
             else if (m("(?:ve |vete |vamos |vuelve |volver |regresa |lleva |llevame |sal |salte )?(?:a |al |a la )?(?:pantalla de )?inicio", l) != null) p = paso("inicio");
             // «Prende el celular», «desbloquea la pantalla»: encender la pantalla y, si se puede, quitar el bloqueo
             else if (m("(?:prende|prender|prendeme|enciende|encender|enciendeme|despierta|activa|desbloquea|desbloquear|desbloqueame)(?: (?:el|la|mi))? (?:celular|cel|telefono|movil|pantalla|equipo)(?: (?:del|de mi) (?:celular|cel|telefono))?", l) != null) p = paso("despertar");

@@ -48,7 +48,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz")) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
             // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb
@@ -64,6 +64,16 @@ public class PruebaOrden extends BroadcastReceiver {
                 Log.i("ManosNexa", "prueba: voz conversa=" + Ajustes.conversa(app) + " sonidos=" + Ajustes.sonidos(app) + " interrumpir=" + Ajustes.interrumpir(app));
                 return;
             }
+            // Emergencia: en las pruebas los SMS y la línea de emergencias no salen (quedan en el registro), los contactos se
+            // ponen por adb con números inventados («Nombre=numero;Nombre=numero») y los toques al volumen también llegan por adb
+            if (i.hasExtra("sos_prueba")) { EmergenciaNexa.simulada = "1".equals(i.getStringExtra("sos_prueba")); Log.i("ManosNexa", "prueba: emergencia simulada=" + EmergenciaNexa.simulada); return; }
+            if (i.hasExtra("sos_contactos")) {
+                Ajustes.emergencia(app, "[]");
+                for (String par : i.getStringExtra("sos_contactos").split(";")) { String[] kv = par.split("="); if (kv.length == 2) Log.i("ManosNexa", "prueba: " + EmergenciaNexa.agregar(app, kv[0].trim(), kv[1].trim())); }
+                Log.i("ManosNexa", "prueba: " + EmergenciaNexa.lista(app));
+                return;
+            }
+            if (i.hasExtra("teclas")) { int n = Integer.parseInt(i.getStringExtra("teclas")); for (int k = 0; k < n; k++) m.teclaDePrueba(android.view.KeyEvent.KEYCODE_VOLUME_DOWN); return; }
             if (i.hasExtra("pin_prueba")) { ManosNexa.pruebaSecreto = "1".equals(i.getStringExtra("pin_prueba")); Log.i("ManosNexa", "prueba: el PIN llega por adb=" + ManosNexa.pruebaSecreto); return; }
             if (i.hasExtra("olvida")) { m.olvidarServidor(); Log.i("ManosNexa", "prueba: vuelve a preguntar al servidor por el plan y las imágenes"); return; }
             if (i.hasExtra("secreto")) { m.respuestaSecreta(i.getStringExtra("secreto")); return; }

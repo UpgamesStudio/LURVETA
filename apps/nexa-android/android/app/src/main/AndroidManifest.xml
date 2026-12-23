@@ -107,6 +107,16 @@
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- «Nexa, prende el celular»: encender la pantalla cuando se le pide por voz -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Emergencia («nexa, ayuda»): escribirles por SMS a los contactos de emergencia, con la ubicación. La ubicación
+         también con la app cerrada, porque la ayuda se pide por voz sobre cualquier app. Vibrar: la cuenta atrás de los
+         tres toques al volumen. Android pregunta cada permiso en la pantalla de Emergencia de la app. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />

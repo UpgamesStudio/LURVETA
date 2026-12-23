@@ -1,4 +1,5 @@
 # Tramo 05: lo nuevo de la 0.5, en un Android recién arrancado.
+PERMISOS="SEND_SMS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_BACKGROUND_LOCATION"
 echo "=== ACTUALIZAR: la versión nueva se instala encima de la anterior y no se pierde nada ==="
 if [ -f "$S/Nexa-anterior.apk" ]; then
   echo "instalar la anterior: $($ADB install -r "$S/Nexa-anterior.apk" 2>&1 | tail -n 1)"
@@ -91,5 +92,111 @@ for q in 'alumbrame' 'pon la luz del celular' 'necesito luz' 'apaga la luz'; do
   echo "tras «$q»: $($ADB shell dumpsys window | grep -E 'mCurrentFocus' | head -n 1)"
 done
 marca 'LINTERNA' 'paso:|fin ok|plan:|tarea pensada' 20
+
+echo "=== 0.5 EMERGENCIA: «nexa, ayuda» ==="
+# Números inventados en un Android sin línea. Los SMS y la línea de emergencias NO salen: quedan en el registro.
+gancho "--es sos_prueba 1"
+$ADB shell cmd location set-location-enabled true || true
+$ADB shell settings put secure location_mode 3 || true
+$ADB emu geo fix -74.08 4.61 || true
+n=0
+for c in "Mamita:3005550101" "Papa:3005550102"; do
+  n=$((n+1))
+  $ADB shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${c%%:*}'" || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${c##*:} --bind data2:i:2" || true
+done
+estado_llamada() { $ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'; }
+$ADB shell input keyevent 3; sleep 2
+$ADB logcat -c || true
+
+# Sin contactos de emergencia: ofrece dejar la línea de emergencias en el marcador (simulado) y no llama a nadie
+gancho "--es sos_contactos ''"
+decir 'nexa ayuda' 1
+espera_n 'panel: escuchando' 1
+gancho "--es oido 'si'" 5
+echo "sin contactos: $(estado_llamada)"
+# «llama a emergencias» tampoco marca sola: pregunta, y con el «no» no pone nada en el marcador
+decir 'nexa llama a emergencias' 1
+espera_n 'panel: escuchando' 2
+gancho "--es oido 'no'" 4
+echo "tras llama a emergencias: $(estado_llamada)"
+marca 'SIN CONTACTOS' 'paso:|fin ok|emergencia:|panel: dice' 20
+
+# Los contactos se agregan por voz, desde la agenda, y Nexa repite el nombre y cómo termina el número
+pedir 'agrega a mamita como contacto de emergencia' 5
+pedir 'pon a papa de contacto de emergencia' 5
+pedir 'quienes son mis contactos de emergencia' 4
+marca 'CONTACTOS POR VOZ' 'paso:|fin ok' 12
+
+# La prueba dice a quién llamaría y a quién le escribiría, y no llama ni escribe
+decir 'nexa prueba de emergencia' 8
+echo "tras la prueba: $(estado_llamada)"
+marca 'PRUEBA' 'paso:|fin ok|emergencia:' 12
+gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
+
+# De verdad: llama al principal de una vez, les escribe a todos con la ubicación y, si no contesta, sigue con el siguiente
+decir 'nexa ayuda' 1
+espera_n 'emergencia: llamando a Mamita' 1
+sleep 4
+echo "llamando a Mamita: $(estado_llamada)"
+foto e05-03-emergencia-llamando
+$ADB emu gsm cancel 3005550101 || true          # no contestó
+espera_n 'emergencia: llamando a Papa' 1 25
+sleep 3
+echo "llamando a Papa: $(estado_llamada)"
+$ADB emu gsm accept 3005550102 || true          # contesta
+sleep 5
+$ADB emu gsm cancel 3005550102 || true          # y cuelgan
+espera_n 'la llamada a Papa terminó' 1 20
+espera_n 'panel: escuchando (una respuesta)' 1 15
+gancho "--es oido 'si'" 4
+espera_n 'Mi ubicación\|la ubicación no llegó\|Estoy aquí' 1 45
+echo "al terminar: $(estado_llamada)"
+marca 'AYUDA' 'paso:|fin ok|emergencia:|panel: dice' 40
+
+# «Ayuda, llama a papá»: primero a quien se nombró. Y «falsa alarma» detiene todo y les avisa a los que ya se les escribió
+decir 'nexa ayuda llama a papa' 1
+espera_n 'emergencia: llamando a Papa' 1
+sleep 3
+decir 'nexa falsa alarma' 6
+echo "tras la falsa alarma: $(estado_llamada)"
+$ADB emu gsm cancel 3005550102 || true
+sleep 4
+marca 'FALSA ALARMA' 'paso:|fin ok|emergencia:|panel: dice' 30
+$ADB shell input keyevent KEYCODE_ENDCALL || true; $ADB shell input keyevent 3; sleep 2
+
+# Tres toques al botón de volumen: vibra y espera 3 segundos; se cancela con la voz o con otro toque
+gancho "--es teclas 3" 1
+espera_n 'panel: escuchando (una respuesta)' 1
+foto e05-04-cuenta-atras
+gancho "--es oido 'cancela'" 5
+gancho "--es teclas 3" 1
+gancho "--es teclas 1" 5
+echo "tras cancelar dos veces: $(estado_llamada)"
+marca 'TRES TOQUES CANCELADOS' 'emergencia:|panel: dice' 20
+# …y si nadie la cancela, a los 3 segundos pide ayuda
+gancho "--es teclas 3" 1
+espera_n 'emergencia: llamando a Mamita' 1 15
+sleep 4
+echo "tras los tres toques: $(estado_llamada)"
+decir 'nexa falsa alarma' 4
+$ADB emu gsm cancel 3005550101 || true
+sleep 4
+marca 'TRES TOQUES' 'emergencia:|panel: dice' 20
+# Los botones de verdad (solo se anota si el Android de prueba se los entrega al servicio)
+$ADB shell "input keyevent 25 25 25" || true
+sleep 1
+echo "botones de volumen de verdad: $(timeout 10 $ADB logcat -d -s ManosNexa | grep -c 'tres toques al volumen')"
+decir 'nexa falsa alarma' 5
+$ADB shell input keyevent KEYCODE_ENDCALL || true
+$ADB logcat -c || true
+
+# Lo que no es una emergencia no llama a nadie
+pedir 'ayudame a buscar recetas de arepas' 6
+cerrarWeb
+echo "tras «ayudame a buscar»: $(estado_llamada)"
+marca 'NO ES EMERGENCIA' 'paso:|fin ok|emergencia:' 10
+gancho "--es sos_prueba 0"
 gancho "--es oido_prueba 0"
 echo "--- FIN DEL TRAMO 05 ---"

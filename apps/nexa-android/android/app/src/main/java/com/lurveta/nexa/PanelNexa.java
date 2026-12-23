@@ -83,6 +83,8 @@ final class PanelNexa {
     private volatile boolean vigilando; // el micrófono vigila si le hablan encima mientras ella habla (experimental)
     private String parcial = "";        // lo último que el reconocedor mostró a medias
     private boolean otraVez;            // el oído se reabre dentro de la misma espera: sin repetir el tono
+    private boolean callado;            // esta escucha va sin tonos ni «Te escucho…» (la cuenta atrás de la emergencia)
+    private boolean sinTonoFin;
     /** Solo en pruebas (lo fija PruebaOrden): el micrófono no se abre y lo oído llega por adb. */
     static volatile boolean pruebaOido;
 
@@ -147,6 +149,32 @@ final class PanelNexa {
         });
     }
 
+    /**
+     * Muestra un aviso sin decirlo y escucha `ms` milisegundos por si la persona dice algo (la cuenta atrás de la emergencia:
+     * «cancela»). Sin tonos. Sobre el bloqueo solo deja la nota: ahí no se abre el micrófono encima del teclado del PIN.
+     */
+    void oirCorto(final String texto, final long ms, final Oido r) {
+        ui.post(() -> {
+            soltarOido();
+            ui.removeCallbacks(autoCierre);
+            ui.removeCallbacks(finDeVoz);
+            alCallar = null;
+            if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
+            final boolean[] ya = { false };
+            final Oido una = t -> { if (ya[0]) return; ya[0] = true; r.dicho(t == null ? "" : t); };
+            if (bloqueada() || (panel == null && !armar())) { soltarPanel(); notar(texto); ui.postDelayed(quitaNota, ms + 1500); ui.postDelayed(() -> una.dicho(""), ms); return; }
+            fallos = 0;
+            alOir = una;
+            callado = true; sinTonoFin = true;
+            escuchar();
+            decir(texto);
+            ui.postDelayed(() -> {
+                if (alOir == una) { alOir = null; sinTonoFin = false; if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } } EscuchaNexa.pausa(false); ui.postDelayed(autoCierre, 2500); }
+                una.dicho("");
+            }, ms);
+        });
+    }
+
     /** Dice algo en voz alta (y lo muestra) sin esperar respuesta. */
     void anunciar(final String texto) {
         ui.post(() -> {
@@ -161,7 +189,9 @@ final class PanelNexa {
 
     private final Runnable autoCierre = () -> { if (!escribiendo) cerrar(); };
     // Al terminar de hablar espera un momento antes de seguir: si escucha enseguida, oye el final de su propia voz
-    private final Runnable finDeVoz = () -> { vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) ui.postDelayed(r, 350); };
+    private final Runnable finDeVoz = () -> { vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
+    // Lo que seguía a la frase anterior (volver a escuchar, cerrarse): si Nexa empieza a decir otra cosa antes, ya no va
+    private Runnable trasCallar;
 
     // ── Conversación abierta ────────────────────────────────────────────────────
     private android.media.AudioManager audio() { return (android.media.AudioManager) s.getSystemService(Context.AUDIO_SERVICE); }
@@ -239,7 +269,7 @@ final class PanelNexa {
                 else if (++fallos < 3) escuchar(); else ui.postDelayed(autoCierre, 4000);
                 return;
             }
-            if (alOir != null) { Oido r = alOir; alOir = null; tono(false); if (!t.isEmpty()) decir(t); r.dicho(t); return; }
+            if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
             boolean era = abierta;
             if (era && t.isEmpty()) { if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run(); return; }
             abierta = false;
@@ -755,6 +785,7 @@ final class PanelNexa {
 
     private void hablar(String t, Runnable despues) {
         ui.removeCallbacks(finDeVoz);
+        if (trasCallar != null) { ui.removeCallbacks(trasCallar); trasCallar = null; }
         alCallar = despues;
         // Un texto largo se dice por partes: lo primero ahora y, si dices «sigue», lo demás
         String dicho = t;
@@ -804,7 +835,8 @@ final class PanelNexa {
         if (pruebaOido) {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";
             Log.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));
-            decir("Te escucho…"); if (!otraVez) tono(true); otraVez = false;
+            if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); }
+            otraVez = false; callado = false;
             return;
         }
         if (s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { avisar("Para hablarme desde aquí, abre Nexa una vez y permite el micrófono. Mientras tanto puedes escribir.", () -> ui.postDelayed(autoCierre, 10000)); return; }
@@ -819,7 +851,7 @@ final class PanelNexa {
             if (oido == null) {
                 oido = SpeechRecognizer.createSpeechRecognizer(s);
                 oido.setRecognitionListener(new RecognitionListener() {
-                    @Override public void onReadyForSpeech(Bundle b) { decir("Te escucho…"); if (!otraVez) tono(true); otraVez = false; }
+                    @Override public void onReadyForSpeech(Bundle b) { if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); } otraVez = false; callado = false; }
                     // Empezó a hablar: ya no se cierra por silencio, se espera a que termine la frase
                     @Override public void onBeginningOfSpeech() { ui.removeCallbacks(finAbierta); }
                     @Override public void onRmsChanged(float v) { }
@@ -837,7 +869,7 @@ final class PanelNexa {
                     @Override public void onError(int e) {
                         if (escribiendo) return;
                         ui.removeCallbacks(pronto);
-                        if (alOir != null) { Oido r = alOir; alOir = null; tono(false); r.dicho(""); return; }
+                        if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; r.dicho(""); return; }
                         if (abierta) { oyo(""); return; }
                         if (panel != null) noEscuche(e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS); else EscuchaNexa.pausa(false);
                     }

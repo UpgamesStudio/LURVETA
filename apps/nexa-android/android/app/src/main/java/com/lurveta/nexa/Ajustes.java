@@ -61,6 +61,12 @@ final class Ajustes {
     static boolean interrumpir(Context c) { return p(c).getBoolean("interrumpir", false); }
     static void interrumpir(Context c, boolean si) { p(c).edit().putBoolean("interrumpir", si).apply(); }
 
+    // Emergencia: los contactos (lista ordenada en JSON, el primero es el principal) y el disparador de tres toques al volumen
+    static String emergencia(Context c) { return p(c).getString("emergencia", "[]"); }
+    static void emergencia(Context c, String json) { p(c).edit().putString("emergencia", json == null ? "[]" : json).apply(); }
+    static boolean emergenciaBoton(Context c) { return p(c).getBoolean("emergencia_boton", true); }
+    static void emergenciaBoton(Context c, boolean si) { p(c).edit().putBoolean("emergencia_boton", si).apply(); }
+
     static String pendiente(Context c) {
         String v = p(c).getString("pendiente", "");
         if (!v.isEmpty()) p(c).edit().remove("pendiente").apply();

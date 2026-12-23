@@ -15,7 +15,7 @@ import org.json.JSONObject;
 // Lo que la interfaz puede pedirle al teléfono además de la voz: avisos de Lurveta y las «manos» (ManosNexa).
 // Se expone como window.NexaTelefono. Los avisos vuelven por window.__nexaNativo(evento, datos).
 public class TelefonoNexa implements ManosNexa.Oyente {
-    static final int PERMISO_CONTACTOS = 4713, PERMISO_ESCUCHA = 4714;
+    static final int PERMISO_CONTACTOS = 4713, PERMISO_ESCUCHA = 4714, PERMISO_EMERGENCIA = 4715, PERMISO_UBICACION_SIEMPRE = 4716, ELEGIR_CONTACTO = 4720;
     static final String[] PERMISOS_LLAMADAS = { Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.ANSWER_PHONE_CALLS };
 
     private boolean todosLosDeLlamadas() {
@@ -160,6 +160,72 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         ManosNexa m = ManosNexa.viva;
         if (m != null) m.flotante(si);
     }
+
+    // ── Emergencia ──────────────────────────────────────────────────────────────
+    /** Los contactos de emergencia (sin el número entero: solo cómo termina), el disparador de volumen y qué permisos faltan. */
+    @JavascriptInterface
+    public String emergencia() {
+        try {
+            org.json.JSONArray l = new org.json.JSONArray();
+            for (String[] k : EmergenciaNexa.contactos(actividad)) l.put(new JSONObject().put("nombre", k[0]).put("fin", EmergenciaNexa.cola4(k[1])));
+            boolean ubica = permitido(Manifest.permission.ACCESS_FINE_LOCATION) || permitido(Manifest.permission.ACCESS_COARSE_LOCATION);
+            return new JSONObject().put("contactos", l).put("maximo", EmergenciaNexa.MAXIMO).put("boton", Ajustes.emergenciaBoton(actividad))
+                .put("llamar", permitido(Manifest.permission.CALL_PHONE)).put("sms", permitido(Manifest.permission.SEND_SMS)).put("ubicacion", ubica)
+                .put("siempre", ubica && (Build.VERSION.SDK_INT < 29 || permitido(Manifest.permission.ACCESS_BACKGROUND_LOCATION))).toString();
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    private void avisarEmergencia(String dicho) {
+        try { avisar("emergencia", new JSONObject().put("dicho", dicho == null ? "" : dicho)); } catch (Exception ignorada) { /* claves fijas */ }
+    }
+
+    /** Abre la agenda del teléfono para elegir un contacto. Android entrega solo el que la persona toque: no hace falta el permiso de Contactos. */
+    @JavascriptInterface
+    public void emergenciaAgregar() {
+        actividad.runOnUiThread(() -> {
+            try { actividad.startActivityForResult(new Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI), ELEGIR_CONTACTO); }
+            catch (Exception e) { avisarEmergencia("Este teléfono no tiene una agenda de contactos que pueda abrir."); }
+        });
+    }
+
+    /** Lo llama MainActivity con el contacto que la persona tocó en la agenda. */
+    void contactoElegido(Uri contacto) {
+        if (contacto == null) return;
+        String nombre = "", numero = "";
+        try (android.database.Cursor c = actividad.getContentResolver().query(contacto, new String[] { android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER }, null, null, null)) {
+            if (c != null && c.moveToFirst()) { nombre = String.valueOf(c.getString(0)); numero = String.valueOf(c.getString(1)); }
+        } catch (Exception ignorada) { /* sin acceso a ese contacto */ }
+        avisarEmergencia(numero.isEmpty() ? "No pude leer ese contacto." : EmergenciaNexa.agregar(actividad, nombre, numero));
+    }
+
+    @JavascriptInterface
+    public void emergenciaQuitar(String nombre) { avisarEmergencia(EmergenciaNexa.quitar(actividad, nombre)); }
+
+    @JavascriptInterface
+    public void emergenciaPrincipal(String nombre) { avisarEmergencia(EmergenciaNexa.principal(actividad, nombre)); }
+
+    @JavascriptInterface
+    public void emergenciaBoton(boolean si) { Ajustes.emergenciaBoton(actividad, si); }
+
+    /** Pide llamar, enviar SMS y ubicación. La ubicación «todo el tiempo» Android la pide aparte, después (emergenciaSiempre). */
+    @JavascriptInterface
+    public void emergenciaPermisos() {
+        java.util.List<String> faltan = new java.util.ArrayList<>();
+        for (String p : new String[] { Manifest.permission.CALL_PHONE, Manifest.permission.SEND_SMS, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_PHONE_STATE })
+            if (!permitido(p)) faltan.add(p);
+        if (faltan.isEmpty()) { avisarEmergencia(""); return; }
+        actividad.runOnUiThread(() -> actividad.requestPermissions(faltan.toArray(new String[0]), PERMISO_EMERGENCIA));
+    }
+
+    @JavascriptInterface
+    public void emergenciaSiempre() {
+        if (Build.VERSION.SDK_INT < 29 || permitido(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) { avisarEmergencia(""); return; }
+        actividad.runOnUiThread(() -> actividad.requestPermissions(new String[] { Manifest.permission.ACCESS_BACKGROUND_LOCATION }, PERMISO_UBICACION_SIEMPRE));
+    }
+
+    void permisoEmergencia() { avisarEmergencia(""); }
 
     /** Ajustes de la conversación por voz: "conversa" (seguir oyendo entre órdenes), "sonidos" (tonos) e "interrumpir" (callarla hablándole). */
     @JavascriptInterface
