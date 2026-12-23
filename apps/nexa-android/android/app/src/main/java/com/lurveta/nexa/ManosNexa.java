@@ -1418,7 +1418,9 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, false, "No hay nada reciente que deshacer");
             }
             case "camara": return camara(a.optString("modo", "frente"), a.optString("pregunta"));
-            case "mensajes": return mensajes(a.optString("modo", a.has("de") || a.has("clave") ? "leer" : "resumen"), a.optString("de"), a.optString("app").contains("business") ? "business" : a.optString("app"), a.optString("clave"));
+            case "mensajes":
+                if ("audio".equals(a.optString("modo")) && !a.has("clave")) { Hecho h = audioALaVista(a.optString("de"), "si".equals(a.optString("aqui"))); if (h != null) return h; }
+                return mensajes(a.optString("modo", a.has("de") || a.has("clave") ? "leer" : "resumen"), a.optString("de"), a.optString("app").contains("business") ? "business" : a.optString("app"), a.optString("clave"));
             case "responder": return responder(a.optString("de", a.optString("contacto")), texto, a.optBoolean("confirmado"));
             case "chat": return chat(a.optString("contacto"), a.optString("app"));
             case "pantalla": return "botones".equals(a.optString("modo")) ? botonesDichos() : pantallaDicha(a.optString("modo", "describir"), a.optString("idioma"), a.optString("pregunta"));
@@ -2533,19 +2535,73 @@ public class ManosNexa extends AccessibilityService {
             dormir(600);
             AccessibilityNodeInfo raiz = raizDeApp();
             if (raiz == null || !(pk.contentEquals(s(raiz.getPackageName())) || pruebaWa)) continue;
-            try {
-                for (Nodo n : leerTodo()) {
-                    String e = norma(n.desc.isEmpty() ? n.texto : n.desc);
-                    // un botón de verdad (se puede tocar): el texto de un mensaje que diga «reproducir…» no cuenta
-                    if (!n.clic || e.length() > 40 || !e.matches("^(?:reproducir|play)\\b.*")) continue;
-                    if (boton == null || n.r.bottom > boton.r.bottom) boton = n;      // el de más abajo es el último que llegó
-                }
-            } catch (Exception ignorada) { /* la pantalla está cambiando */ }
+            boton = ultimoAudio();
         }
         lecturaHasta = SystemClock.uptimeMillis() + 300000;
-        if (boton == null || !tocar(boton)) return new Hecho(tipo, false, "Abrí el chat de " + quien + ", pero no encontré el botón del audio. Tócalo para oírlo");
+        if (boton == null) return new Hecho(tipo, false, "Abrí el chat de " + quien + ", pero no encontré el botón del audio. Tócalo para oírlo");
+        // 0.6, punto 37: no se dice «suena» sin comprobarlo
+        if (!tocarYOir(boton)) return new Hecho(tipo, false, "Abrí el chat de " + quien + " y toqué el audio, pero no suena. Tócalo tú para oírlo");
         Registro.i(TAG, "mensajes: suena el audio (chat abierto por su notificación)");
         return new Hecho(tipo, true, "Suena el audio de " + quien + ". El chat quedó como leído.").mudo();
+    }
+
+    // El botón de reproducir del último audio a la vista: un botón de verdad (se puede tocar); el texto de un mensaje que diga «reproducir…» no cuenta
+    private Nodo ultimoAudio() {
+        Nodo boton = null;
+        try {
+            for (Nodo n : leerTodo()) {
+                String e = norma(n.desc.isEmpty() ? n.texto : n.desc);
+                if (!n.clic || e.length() > 40 || !e.matches("^(?:reproducir|play)\\b.*")) continue;
+                if (boton == null || n.r.bottom > boton.r.bottom) boton = n;      // el de más abajo es el último que llegó
+            }
+        } catch (Exception ignorada) { /* la pantalla está cambiando */ }
+        return boton;
+    }
+
+    /**
+     * Toca «reproducir» y comprueba que de verdad suena: Android dice que empezó una reproducción que antes no estaba, o
+     * el propio botón pasó a «pausar». Si no, lo intenta una vez más (solo si el botón sigue diciendo «reproducir», para
+     * no pausar algo que sí arrancó). Devuelve si quedó sonando.
+     */
+    private boolean tocarYOir(Nodo boton) {
+        for (int intento = 0; intento < 2 && boton != null && !parar; intento++) {
+            int antes = Sonido.ajenas(this);
+            Rect donde = new Rect(boton.r);
+            if (!tocar(boton)) return false;
+            long fin = SystemClock.uptimeMillis() + 3000;
+            while (SystemClock.uptimeMillis() < fin && !parar) {
+                dormir(350);
+                if (antes >= 0 && Sonido.ajenas(this) > antes) { Registro.i(TAG, "audio: comprobado, Android dice que suena"); return true; }
+                try {
+                    for (Nodo n : leerTodo()) {
+                        String e = norma(n.desc.isEmpty() ? n.texto : n.desc);
+                        if (n.clic && e.length() <= 40 && e.matches("^(?:pausar|pausa|pause)\\b.*") && Math.abs(n.r.centerY() - donde.centerY()) <= Math.max(donde.height(), 60)) { Registro.i(TAG, "audio: comprobado, el botón pasó a pausa"); return true; }
+                    }
+                } catch (Exception ignorada) { /* la pantalla está cambiando */ }
+            }
+            Registro.i(TAG, "audio: lo toqué y no suena" + (intento == 0 ? "; lo intento una vez más" : ""));
+            Nodo otra = ultimoAudio();
+            boton = otra != null && Math.abs(otra.r.centerY() - donde.centerY()) <= Math.max(donde.height(), 60) ? otra : null;
+        }
+        return false;
+    }
+
+    /**
+     * «Reproduce el audio» con un chat abierto delante (su reporte del 23 de diciembre): el último audio de ESE chat.
+     * null = aquí no aplica (no hay chat a la vista, o piden el de otra persona): se sigue con las notificaciones.
+     */
+    private Hecho audioALaVista(String de, boolean aqui) {
+        final String tipo = "mensajes";
+        if (!pantallaLista() || vetadaDelante()) return null;
+        ChatVisto ch = chatALaVista();
+        if (ch == null) return null;
+        if (!de.trim().isEmpty() && !Parecido.compacto(ch.titulo).contains(Parecido.compacto(de)) && !Parecido.compacto(de).contains(Parecido.compacto(ch.titulo))) return null;
+        String quien = ch.titulo.isEmpty() ? "este chat" : (ch.grupo ? "el grupo " : "") + ch.titulo;
+        Nodo boton = ultimoAudio();
+        if (boton == null) return aqui || !de.trim().isEmpty() ? new Hecho(tipo, false, "En el chat de " + quien + " no veo ningún audio para reproducir. Si está más arriba, súbelo a la vista y pídemelo otra vez") : null;
+        Registro.i(TAG, "audio: el último del chat que está a la vista");
+        if (!tocarYOir(boton)) return new Hecho(tipo, false, "Toqué el último audio de " + quien + ", pero no suena. Tócalo tú para oírlo");
+        return new Hecho(tipo, true, "Suena el audio de " + quien + ".").mudo();
     }
 
     // Dice algo por el panel y espera a que termine; con `ms`, además escucha ese tiempo. null: no se pudo (bloqueo, la cortaron).

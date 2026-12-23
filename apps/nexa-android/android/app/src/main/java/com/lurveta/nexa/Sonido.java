@@ -38,6 +38,27 @@ final class Sonido {
         try { return new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 45); } catch (Exception e) { return null; }
     }
 
+    /**
+     * Cuántas reproducciones ajenas hay en marcha ahora (música, video, juego o una nota de voz, también por el auricular).
+     * Sirve para comprobar que algo empezó a sonar de verdad tras tocar «reproducir»: se compara antes y después.
+     * -1 si este Android no lo deja saber.
+     */
+    static int ajenas(Context c) {
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null || Build.VERSION.SDK_INT < 26) return -1;
+            int n = 0;
+            for (AudioPlaybackConfiguration x : am.getActivePlaybackConfigurations()) {
+                AudioAttributes a = x.getAudioAttributes();
+                int u = a == null ? AudioAttributes.USAGE_UNKNOWN : a.getUsage();
+                if (u == AudioAttributes.USAGE_MEDIA || u == AudioAttributes.USAGE_GAME || u == AudioAttributes.USAGE_UNKNOWN || u == AudioAttributes.USAGE_VOICE_COMMUNICATION) n++;
+            }
+            return n;
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
     /** ¿Otra app está reproduciendo música, un video o un juego ahora mismo? La voz y los tonos de Nexa no cuentan. */
     static boolean suenaOtraApp(Context c) {
         Boolean p = dePrueba;

@@ -76,6 +76,18 @@ final class Ordenes {
         return dicha == null ? null : dicha.contains("business") ? "business" : "whatsapp";
     }
 
+    // «reproduce el audio», «…de mamita», y (0.6, su reporte del 23 de diciembre) «reproduzca el audio en el chat»: el del
+    // chat que está a la vista. Antes esa frase se iba a poner música y Nexa decía que lo había hecho.
+    private static final String AUDIO_QUE = "(?:reproduce|reproduceme|reproducir|reproduzca|reproduzcas|reprodusca|pon|ponme|ponlo|ponga|dale play a|dale play al|escuchar|quiero (?:escuchar|oir)|dejame (?:escuchar|oir)|oir|oye|escucha|escuche|escuchemos|abre)(?: (?:el|ese|este|su|el ultimo|ese ultimo|este ultimo|mi ultimo))? ?(?:audio|mensaje de voz|nota de voz)";
+    private static String audioDeChat(String l, String o) {
+        Matcher x;
+        if (m(AUDIO_QUE, l) != null) return paso("mensajes", "modo", "audio");
+        if ((x = m(AUDIO_QUE + " (?:(?:en|de|del)(?: el| este| ese)? chat|(?:de )?(?:aqui|aca)|que (?:me )?(?:mandaron|enviaron|llego|acaba de llegar)|otra vez|de nuevo)(?: (?:de|con) (?:mi )?(.+))?", l)) != null)
+            return paso("mensajes", "modo", "audio", "de", x.group(1) == null ? null : orig(o, x, 1), "aqui", "si");
+        if ((x = m(AUDIO_QUE + " (?:de|del|que (?:me )?(?:mando|envio)) (?:mi )?(.+)", l)) != null) return paso("mensajes", "modo", "audio", "de", orig(o, x, 1));
+        return null;
+    }
+
     static String paso(String tipo, String... pares) {
         StringBuilder b = new StringBuilder("{\"tipo\":").append(js(tipo));
         for (int i = 0; i + 1 < pares.length; i += 2) {
@@ -477,7 +489,7 @@ final class Ordenes {
             String l = l0.trim(), o = o0.substring(izq, izq + l.length());
             if (l.isEmpty()) continue;
             Matcher x;
-            String p, app = null, chatDe = null, chatApp = null, lugar;
+            String p, app = null, chatDe = null, chatApp = null, lugar, audio;
             boolean trasWa = !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app") && apps.get(apps.size() - 1) != null && llano(apps.get(apps.size() - 1)).matches("(?:" + WA + ")");
             String bv = brilloVolumen(l);
             if (bv != null) p = bv;
@@ -523,8 +535,7 @@ final class Ordenes {
                 p = paso("mensajes", "modo", "resumen", "app", appDeMensajes(x.group(1)));
             else if ((x = m("(?:(?:lee|leeme|leer|leame|dime|cuentame|pasa a|pasa al|sigue con|continua con|y) )?(?:el |la )?(?:siguiente|proximo|otro) (?:mensaje|chat|conversacion)", l)) != null) p = paso("mensajes", "modo", "siguiente");
             else if (m("(?:repite|repiteme|repitame|leeme otra vez|lee otra vez|vuelve a leer|vuelve a leerme|vuelveme a leer) (?:el|los|ese|esos|el ultimo|los ultimos) mensajes?", l) != null) p = paso("mensajes", "modo", "repite");
-            else if ((x = m("(?:reproduce|reproduceme|reproducir|pon|ponme|ponlo|escuchar|quiero (?:escuchar|oir)|dejame (?:escuchar|oir)|oir|escucha|escuchemos|abre) (?:el|ese|su|el ultimo) (?:audio|mensaje de voz|nota de voz)(?: (?:de|del|que (?:me )?(?:mando|envio)) (?:mi )?(.+))?", l)) != null)
-                p = paso("mensajes", "modo", "audio", "de", x.group(1) == null ? null : orig(o, x, 1));
+            else if ((audio = audioDeChat(l, o)) != null) p = audio;
             else if ((x = m("(?:lee|leeme|leer|leame|dime|cuentame)(?: (?:los|mis|el|todos los|todos mis))?(?: ultimos?| nuevos?)? (?:mensajes?|whatsapps?|wasaps?)(?: nuevos?| sin leer| pendientes?)?(?: que (?:tengo|me llegaron|hay|me han llegado))?(?: (?:por|en|de|del)(?: el)? (" + WA + "))?", l)) != null)
                 p = paso("mensajes", "modo", "leer", "app", appDeMensajes(x.group(1)));
             else if ((x = m("(?:lee|leeme|leer|leame|dime|cuentame)(?: el| mi)? (" + WA + ")", l)) != null) p = paso("mensajes", "modo", "leer", "app", appDeMensajes(x.group(1)));

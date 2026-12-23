@@ -77,10 +77,14 @@ public class WhatsFalso extends Activity {
         prellenado = i.getStringExtra("texto");
         mudo = i.getBooleanExtra("mudo", false);
         anota = i.hasExtra("texto") || i.hasExtra("grupo") || i.getBooleanExtra("anota", false);
-        if (anota) { chat(i.getStringExtra("chat"), i.getStringExtra("grupo")); return; }
+        if (anota) { chat(i.getStringExtra("chat"), i.getStringExtra("grupo")); if (i.getBooleanExtra("audio", false)) audios(i); return; }
         ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel("wafalso", i.getIntExtra("aviso", 0));
         chat(i.getStringExtra("chat"));
         if (!i.getBooleanExtra("audio", false)) return;
+        audios(i);
+    }
+
+    private void audios(android.content.Intent i) {
         // Dos audios: el botón de más abajo es el del último que llegó
         for (final String cual : new String[] { "viejo", "nuevo" }) {
             ImageView play = new ImageView(this);
@@ -88,7 +92,13 @@ public class WhatsFalso extends Activity {
             play.setBackgroundColor(0xFF2A3942);
             play.setClickable(true);
             final String n = i.getStringExtra("chat");
-            play.setOnClickListener(v -> { Log.i(TAG, "REPRODUCE audio " + cual + " de " + n); Log.i("ManosNexa", "prueba: WAFALSO REPRODUCE el audio " + cual + " de " + n); aviso.setText("Suena el audio " + cual + " de " + n); });
+            // Como en WhatsApp: al sonar, el botón pasa a «Pausar». Con «mudo» el toque llega pero no arranca nada.
+            play.setOnClickListener(v -> {
+                if (mudo) { Log.i("ManosNexa", "prueba: WAFALSO el audio " + cual + " de " + n + " no arrancó"); return; }
+                if ("Pausar".contentEquals(play.getContentDescription())) { play.setContentDescription("Reproducir"); Log.i("ManosNexa", "prueba: WAFALSO PAUSA el audio " + cual + " de " + n); return; }
+                Log.i(TAG, "REPRODUCE audio " + cual + " de " + n); Log.i("ManosNexa", "prueba: WAFALSO REPRODUCE el audio " + cual + " de " + n); aviso.setText("Suena el audio " + cual + " de " + n);
+                play.setContentDescription("Pausar");
+            });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(48), px(48));
             p.setMargins(px(16), px(8), px(16), px(8));
             cuerpo.addView(play, cuerpo.getChildCount() - 1, p);

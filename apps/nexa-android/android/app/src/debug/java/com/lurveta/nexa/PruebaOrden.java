@@ -81,6 +81,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 Intent w = new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("chat", i.getStringExtra("falso_chat")).putExtra("anota", true);
                 if (i.hasExtra("grupo")) w.putExtra("grupo", i.getStringExtra("grupo"));
                 if (i.hasExtra("mudo")) w.putExtra("mudo", true);
+                if (i.hasExtra("audio")) w.putExtra("audio", true);
                 if (i.hasExtra("texto")) w.putExtra("texto", i.getStringExtra("texto"));
                 (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(w);
                 return;

@@ -93,6 +93,11 @@ public class OrdenesPrueba {
         es("¿tengo internet?", "[{\"tipo\":\"info\",\"que\":\"red\"}]");
         es("en cuánto está el volumen", "[{\"tipo\":\"info\",\"que\":\"volumen\"}]");
         es("prende la linterna", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
+        // 0.6, punto 37 (su reporte): «reproduzca el audio en el chat» es el audio del chat abierto, no música
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"aqui\":\"si\"}]", "reproduce el audio en el chat", "reproduzca el audio en el chat", "reproduce el audio del chat", "reproduce el ultimo audio de este chat", "escucha el audio que me mandaron");
+        es("reproduce el audio", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\"}]");
+        es("reproduce el audio de mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\"}]");
+        es("pon musica", "[{\"tipo\":\"musica\"}]");
         // 0.6, punto 24: el interruptor de lo privado con el celular bloqueado, dicho en voz alta
         varias("[{\"tipo\":\"privado\",\"estado\":\"encender\"}]", "permite leer mensajes con el celular bloqueado", "deja leer mis mensajes con el celular bloqueado", "permite lo privado con la pantalla bloqueada", "no me pidas desbloquear");
         varias("[{\"tipo\":\"privado\",\"estado\":\"apagar\"}]", "pide desbloquear", "pide desbloquear para lo privado", "no leas mensajes con el celular bloqueado", "quita lo privado con el celular bloqueado");

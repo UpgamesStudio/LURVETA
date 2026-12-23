@@ -201,6 +201,18 @@ espera_n 'mensajes: enviado y comprobado' 1 25
 sleep 3
 marca 'AL CHAT A LA VISTA' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 gancho "--es oido 'gracias'" 3
+
+# 9. Su reporte del 23 de diciembre (punto 37): «reproduzca el audio en el chat» y Nexa dijo que lo hizo sin hacerlo.
+#    Con el chat abierto: toca el último audio (no el viejo) y comprueba que suena antes de decirlo.
+gancho "--es falso_chat Nati --es audio 1" 4
+decir 'nexa reproduzca el audio en el chat' 10
+marca 'AUDIO DEL CHAT' 'paso:|fin ok|audio:|panel: dice|panel: muestra|prueba: WAFALSO' 30
+gancho "--es oido 'gracias'" 3
+# 10. Un audio que no arranca al tocarlo: lo intenta una vez más y admite que no suena
+gancho "--es falso_chat Nati --es audio 1 --es mudo 1" 4
+decir 'nexa reproduce el audio en el chat' 14
+marca 'AUDIO QUE NO ARRANCA' 'paso:|fin ok|audio:|panel: dice|panel: muestra|prueba: WAFALSO' 30
+gancho "--es oido 'gracias'" 3
 gancho "--es chat_prueba no" 1
 $ADB shell input keyevent 3; sleep 2
 
