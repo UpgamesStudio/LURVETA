@@ -2092,6 +2092,8 @@ public class ManosNexa extends AccessibilityService {
                     String e = r.txt("error").replaceAll("[.\\s]+$", "");
                     return new Hecho("pantalla", false, e.isEmpty() ? "No pude mirar la pantalla ahora" : e);
                 }
+                // Mirando la pantalla tampoco se dice de cuánto es un billete o una moneda (su reporte del 23 dic: «50 centavos»)
+                if (!"leer".equals(modo) && !"traducir".equals(modo)) t = Billetes.sinValores(t);
                 return new Hecho("pantalla", true, "describir".equals(modo) ? primeroLoImportante(t) : t);
             }
         } catch (Exception e) {
@@ -3654,7 +3656,9 @@ public class ManosNexa extends AccessibilityService {
                     String e = x.txt("error").replaceAll("[.\\s]+$", "");
                     return new Hecho(tipo, false, e.isEmpty() ? "No pude mirar la foto ahora" : e);
                 }
-                if (esBillete) t = "Según la imagen: " + t.trim() + (t.trim().matches("(?s).*[.!?…]$") ? "" : ".") + " No puedo saber si es auténtico.";
+                // Un valor de dinero nunca se adivina: del billete, solo un valor colombiano válido; de lo demás, sin valores
+                if (esBillete) t = Billetes.delServidor(t);
+                else t = Billetes.sinValores(t);
                 return new Hecho(tipo, true, p.isEmpty() && !esBillete ? primeroLoImportante(t) : t).reservado();
             }
         } catch (Exception e) {

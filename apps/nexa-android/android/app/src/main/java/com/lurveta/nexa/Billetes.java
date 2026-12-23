@@ -32,7 +32,7 @@ final class Billetes {
     /**
      * El valor en pesos que sostiene ese texto, 0 si no hay ninguno claro, -1 si aparecen dos distintos.
      * El texto llega como lo entregó el lector: en varias líneas, con mayúsculas y con errores.
-     * Vale «CINCUENTA MIL», «50 MIL», «50.000 PESOS» y, para el de mil, «MIL PESOS». Un número sin «MIL» no vale, ni uno
+     * Vale «CINCUENTA MIL», «50 MIL», «50.000 PESOS» y, para el de mil, «MIL PESOS» con su «1000». Un número sin «MIL» no vale, ni uno
      * pegado a otros números («2.50 MIL», una serie, una fecha).
      */
     static int valor(String leido) {
@@ -48,7 +48,7 @@ final class Billetes {
             if (!fin.isEmpty()) fin.set(fin.size() - 1, true);
         }
         int hallado = 0;
-        boolean soloMil = false;
+        boolean soloMil = false, milEnNumero = false;
         for (int i = 0; i < p.size(); i++) {
             String t = p.get(i), antes = i > 0 ? p.get(i - 1) : "", antes2 = i > 1 ? p.get(i - 2) : "", sigue = i + 1 < p.size() ? p.get(i + 1) : "";
             // otro número justo antes, en la misma línea, lo vuelve parte de una cifra más larga
@@ -60,11 +60,15 @@ final class Billetes {
                 else if (sigue.equals("pesos") && !(i > 0 && numero(antes) && !fin.get(i - 1))) soloMil = true;      // un número en la línea de arriba (la serie, el año) no cuenta
             } else if (t.equals("000") && sigue.equals("pesos") && NUMERO.matcher(antes).matches() && !pegado) v = Integer.parseInt(antes) * 1000;
             else if (t.matches("(?:100|50|20|10|5|2|1)000") && sigue.equals("pesos") && !(i > 0 && numero(antes) && !fin.get(i - 1))) v = Integer.parseInt(t);
+            // «1000» o «1.000» suelto, sin otro número pegado: es lo único que confirma un «MIL PESOS» sin número delante
+            if ((t.equals("1000") || (t.equals("000") && antes.equals("1") && !pegado)) && !(i > 0 && numero(antes) && !fin.get(i - 1) && !t.equals("000")) && !(numero(sigue) && !fin.get(i))) milEnNumero = true;
             if (v == 0) continue;
             if (hallado != 0 && hallado != v) return -1;
             hallado = v;
         }
-        return hallado == 0 && soloMil ? 1000 : hallado;
+        // «MIL PESOS» solo, sin el número delante, no basta: el lector se come el «DOS» o el «2» del de 2 mil y saldría
+        // «mil pesos» por un billete que vale el doble. Solo cuenta si el mismo texto trae también el «1000» del billete.
+        return hallado == 0 && soloMil && milEnNumero ? 1000 : hallado;
     }
 
     /** ¿El texto parece de un billete colombiano? (para no llamar billete a un recibo que diga «50 mil pesos») */
@@ -98,12 +102,46 @@ final class Billetes {
             + (primeraVez ? " Leo lo que dice el billete; no puedo saber si es auténtico." : "");
     }
 
+    // ── Lo que responde el servidor al mirar una foto ─────────────────────────────
+    // Un valor de dinero nunca se adivina: ni el servidor puede decir «2 pesos mexicanos» o «50 centavos» por algo que
+    // no leyó con claridad. Se acepta solo un valor de billete colombiano (VALORES) y nada que lo contradiga.
+    private static final Pattern OTRA_MONEDA = Pattern.compile("centavo|mexican|dolar|euro|real(?:es)?\\b|sol(?:es)?\\b|bolivar|quetzal|moneda|\\busd\\b|\\bmxn\\b|\\beur\\b");
+    private static final Pattern DINERO = Pattern.compile("\\$\\s?\\d|\\d[\\d.,]*\\s*(?:mil\\s+)?(?:pesos|centavos|dolares|euros|reales)\\b|\\b(?:un|una|uno|dos|tres|cuatro|cinco|diez|veinte|cincuenta|cien|doscientos|quinientos|mil)\\s+(?:mil\\s+)?(?:pesos|centavos|dolares|euros)\\b|\\bbillete(?:s)? de\\b|\\bmoneda(?:s)? de\\b|\\bdenominacion\\b");
+
+    /** La respuesta del servidor sobre un billete, ya revisada: solo un valor colombiano válido, o que no se distingue. */
+    static String delServidor(String texto) {
+        String t = Parecido.llano(texto == null ? "" : texto.replace('\n', ' '));
+        int v = valor(texto);
+        boolean valido = false;
+        for (int x : VALORES) if (x == v) valido = true;
+        if (!valido || OTRA_MONEDA.matcher(t).find()) return "No se distingue bien el valor del billete. Prueba con más luz, sobre una mesa, y pídemelo otra vez.";
+        return "Según la imagen, parece un billete de " + dicho(v) + ". No puedo saber si es auténtico.";
+    }
+
+    /**
+     * Una descripción de la pantalla o de lo que ve la cámara, sin valores de dinero: se quitan las frases que dicen de
+     * cuánto es un billete o una moneda, porque mirando así se adivina. Si se quitó algo, se dice cómo saberlo.
+     */
+    static String sinValores(String texto) {
+        if (texto == null) return null;
+        StringBuilder out = new StringBuilder();
+        boolean quitada = false;
+        for (String f : texto.trim().split("(?<=[.!?])\\s+")) {
+            if (DINERO.matcher(Parecido.llano(f)).find()) { quitada = true; continue; }
+            out.append(out.length() == 0 ? "" : " ").append(f);
+        }
+        if (!quitada) return texto;
+        String aviso = "Veo dinero, pero no te digo de cuánto mirándolo así. Si es un billete, dime «¿qué billete tengo?» y lo leo.";
+        return out.length() == 0 ? aviso : out + " " + aviso;
+    }
+
     /** Qué pedirle a la persona cuando no se pudo leer: según lo poco o lo mucho que se alcanzó a ver. */
     static String guia(String leido, boolean oscuro, int intento) {
         int v = valor(leido);
         String t = leido == null ? "" : leido.trim();
         if (oscuro) return "Está oscuro. Prendo la luz; déjalo quieto.";
         if (v == -1) return "Veo más de un valor. Deja un solo billete frente a la cámara.";
+        if (v == 0 && Parecido.llano(t.replace('\n', ' ')).matches(".*\\bmil pesos\\b.*")) return "Veo «mil pesos», pero no el número que va delante. Muévelo un poco para que se vea el número grande.";
         if (t.length() < 6) return intento == 1 ? "No alcanzo a leerlo. Acércalo a un palmo de la cámara y déjalo quieto." : "Sigo sin leerlo. Voltéalo por el otro lado.";
         return "Leo algo, pero no el valor. Aléjalo un poco, que se vea completo.";
     }
