@@ -374,12 +374,13 @@ final class OidoClave implements RecognitionListener {
                 } else if (r > 0) {
                     ceros = 0;
                     if (mudo || escuchas == 0) Registro.i(TAG, "escucha: desde " + desde + " el micrófono sí entrega sonido");
+                    boolean plano = planas >= PLANAS_PARA_SONDA;
                     oyeDeVerdad();
                     // Si lo que suena es el propio teléfono (música, un video), ese sonido no dice nada del reconocedor
                     boolean propio = r == 2 && pruebaSonda == null && suenaElTelefono();
                     if (r == 1 || propio) {
                         // hay silencio alrededor: no hace falta sondear tan seguido
-                        if (r == 1 && sondaCada <= 60000 && escuchas > 0) Registro.i(TAG, "escucha: no se oye ninguna voz, pero el micrófono sí entrega sonido: hay silencio alrededor");
+                        if (r == 1 && (plano || (sondaCada <= 60000 && escuchas > 0))) Registro.i(TAG, "escucha: no se oye ninguna voz, pero el micrófono sí entrega sonido: hay silencio alrededor");
                         sonidoSinVoz = 0; sondaCada = propio ? 60000 : Math.min(sondaCada * 2, 600000);
                     }
                     else if (sinVoz >= SIN_VOZ_PARA_SONDA) {
