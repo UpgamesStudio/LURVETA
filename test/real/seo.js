@@ -155,7 +155,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
       let e = await hasta(x => x.anda);
       C.prueba(`${n}: el video de presentación se descarga al asomar y arranca solo, en bucle y sin mandos`, alCargar === 0 && pedidos.length > 0 && e.anda && e.loop && !e.controls && e.botones === '', JSON.stringify({ alCargar, e }));
       C.prueba(`${n}: el video vertical se ve entero`, e.prop === 0.56 && e.alto <= e.ventana, JSON.stringify(e));
-      await p.mouse.click(5, vp.height / 2); e = await hasta(x => x.suena);
+      await p.mouse.click(5, 20); e = await hasta(x => x.suena);
       C.prueba(`${n}: el primer toque en la página activa el sonido`, e.suena && e.nombre === 'Silenciar el video', JSON.stringify(e));
       await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); e = await hasta(x => x.pausa);
       C.prueba(`${n}: fuera de la vista se calla y se pausa`, e.pausa && e.callado, JSON.stringify(e));

@@ -70,7 +70,7 @@
     if (probando) return;
     pintar();
     if (seVe()) { if (v.paused) reproducir(); if (seOye()) sonar(); else if (!v.muted) rampa(0); return; }
-    if (document.hidden || v.muted || v.paused || !v.volume) { cancelAnimationFrame(paso); if (conVolumen) v.volume = 0; v.pause(); }
+    if (document.hidden || v.muted || v.paused || !v.volume) { cancelAnimationFrame(paso); if (conVolumen) v.volume = 0; if (!v.paused) v.pause(); }
     else rampa(0, () => { if (!seVe()) v.pause(); });
   };
   toque.addEventListener('click', () => {
