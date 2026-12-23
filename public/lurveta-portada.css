@@ -92,10 +92,10 @@ html[data-modo="claro"] .v3l-btn2:not(.v3l-hero .v3l-btn2):not(.v3l-sec-osc) { b
    por eso va escrita debajo (.v3l-pres-nota). Sin JS quedan los controles del navegador. */
 .v3l-pres { --v3l-tx:#F4F1EC; --v3l-tx2:#B8B1A8; --v3l-tx3:#A39C93; --v3l-ac:#F2A65A; max-width:none; padding:56px max(24px,calc(50% - 356px)) 0; overflow:hidden; background:#07070A; color:#F4F1EC; }
 html[data-modo="claro"] .v3l-pres { padding-bottom:48px; }
-.v3l-pres .v3l-h2 em { white-space:nowrap; }
+.v3l-pres .v3l-h2 em { white-space:nowrap; color:#F2A65A!important; }
 .v3l-pres-video { margin:6px -24px 0; }
 .v3l-pres-marco { position:relative; width:min(100%,460px,50.5svh); margin:0 auto; aspect-ratio:624/1112; }
-.v3l-pres-marco :is(img,video) { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain;
+.v3l-pres-marco :is(img,video) { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; mix-blend-mode:lighten;   /* el negro del video es más oscuro que el fondo: así no se nota ni como una sombra */
   --lados:linear-gradient(90deg,transparent,rgba(0,0,0,.12) 2%,rgba(0,0,0,.45) 4%,rgba(0,0,0,.82) 6%,#000 8.5%,#000 91.5%,rgba(0,0,0,.82) 94%,rgba(0,0,0,.45) 96%,rgba(0,0,0,.12) 98%,transparent);
   --alto:linear-gradient(180deg,transparent,rgba(0,0,0,.12) 2.5%,rgba(0,0,0,.5) 6%,rgba(0,0,0,.88) 9%,#000 11.5%,#000 84%,rgba(0,0,0,.86) 87%,rgba(0,0,0,.45) 91%,rgba(0,0,0,.1) 94%,transparent 95.6%);
   -webkit-mask-image:var(--lados),var(--alto); -webkit-mask-composite:source-in; mask-image:var(--lados),var(--alto); mask-composite:intersect; }
