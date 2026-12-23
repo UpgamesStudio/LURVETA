@@ -1,0 +1,33 @@
+# TEMPORAL (no se fusiona): capturas del logo nuevo a tamaño de celular; las deja en la rama capturas-logo-orbita.
+name: Capturas del logo Órbita (temporal)
+on:
+  push:
+    branches: [claude/logo-orbita-capturas]
+permissions:
+  contents: write
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - name: Playwright
+        working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Capturas
+        run: |
+          mkdir -p "$RUNNER_TEMP/capt"
+          CAPTURAS="$RUNNER_TEMP/capt" node scripts/tmp-capturas-logo/capturar.js 2>&1 | tee "$RUNNER_TEMP/capt/salida.txt"
+          CAPTURAS="$RUNNER_TEMP/capt/prueba" node test/real/v3app.js > "$RUNNER_TEMP/capt/prueba-v3app.txt" 2>&1 || true
+      - name: Publicar en la rama capturas-logo-orbita
+        run: |
+          cd "$RUNNER_TEMP/capt"
+          git init -q && git checkout -q -b capturas-logo-orbita
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Capturas del logo Órbita ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-logo-orbita
