@@ -39,7 +39,7 @@ jobs:
       - name: Órdenes directas y nombres parecidos (sin Android)
         run: |
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
-          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Redaccion.java $J/Recados.java apps/nexa-android/pruebas/*.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Redaccion.java $J/Recados.java $J/Clave.java apps/nexa-android/pruebas/*.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba
@@ -52,6 +52,7 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RutinasPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.VetadasPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RecadosPrueba
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ClavePrueba
           bash apps/nexa-android/pruebas/registros.sh
           # El plan del servidor (su código real, sin red ni modelo) contra el validador de la app
           if [ -f modulos/nexus/plan.js ]; then node apps/nexa-android/pruebas/contrato-servidor.cjs modulos/nexus/plan.js "$(java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ContratoPrueba acciones)" | java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ContratoPrueba; else echo "Esta rama aún no trae modulos/nexus/plan.js: cruce con el servidor omitido"; fi
