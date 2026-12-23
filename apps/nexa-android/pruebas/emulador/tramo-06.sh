@@ -256,6 +256,18 @@ echo "plan del servidor con la versión de la app: $(grep -c 'POST /nexus/plan f
 echo "pulidos pedidos al servidor: $(grep -c 'POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si ya ' "$S/servidor-prueba${SUFIJO}.txt" || true) con otros campos: $(grep 'POST /nexus/redactar' "$S/servidor-prueba${SUFIJO}.txt" | grep -vc 'otros=ninguno' || true)"
 marca 'PLAN CON MODO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO|plan' 30
 gancho "--es oido 'gracias'" 3
+# 15. Su pedido del 23 de diciembre (punto 4): «pregúntale a Claude…» y que le lea la respuesta. Con un asistente de
+#     mentira que ya tiene una conversación vieja y contesta poco a poco: Nexa envía la pregunta, espera a que termine,
+#     lee SOLO la respuesta nueva (23 letras: ni lo viejo ni el botón «Copiar») y vuelve a la app donde estaba.
+gancho "--es chat_prueba asistente" 1
+$ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4
+decir 'nexa preguntale a lumen cuanto es dos mas dos' 1
+espera_n 'mensajes: leo la respuesta de la app' 1 50
+sleep 6
+echo "tras leer la respuesta del asistente, delante: $(delante)"
+marca 'PREGUNTA A UN ASISTENTE' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
+gancho "--es oido 'gracias'" 3
+gancho "--es chat_prueba si" 1
 gancho "--es chat_prueba no" 1
 $ADB shell input keyevent 3; sleep 2
 

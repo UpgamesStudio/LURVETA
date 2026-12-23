@@ -71,10 +71,11 @@ public class WhatsFalso extends Activity {
     // 0.6: el chat se puede abrir ya con un texto escrito (como hace WhatsApp con su enlace), con un botón que no envía
     // («mudo») o como grupo. Solo entonces lo enviado se anota también en el registro de Nexa, que es el que leen las pruebas nuevas.
     private String prellenado;
-    private boolean mudo, anota;
+    private boolean mudo, anota, asistente;
     private void desdeAviso(android.content.Intent i) {
         if (i == null || !i.hasExtra("chat")) return;
         prellenado = i.getStringExtra("texto");
+        asistente = i.hasExtra("asistente");
         mudo = i.getBooleanExtra("mudo", false);
         anota = i.hasExtra("texto") || i.hasExtra("grupo") || i.getBooleanExtra("anota", false);
         if (anota) { chat(i.getStringExtra("chat"), i.getStringExtra("grupo")); if (i.getBooleanExtra("audio", false)) audios(i); return; }
@@ -146,6 +147,8 @@ public class WhatsFalso extends Activity {
         TextView estado = texto(miembros != null ? miembros : "Chat con " + n, 13);
         if (miembros != null) estado.setId(R.id.conversation_contact_status);
         cuerpo.addView(estado);
+        // Un asistente de mentira: ya tiene una conversación vieja, que Nexa no debe leer
+        if (asistente) cuerpo.addView(texto("Ayer hablamos de otra cosa.", 15));
         // el campo queda abajo, como en un chat de verdad
         if (anota) cuerpo.addView(new View(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         cuerpo.addView(barra("Mensaje", "mensaje a " + n));
@@ -202,7 +205,23 @@ public class WhatsFalso extends Activity {
         return l;
     }
 
+    // El asistente de mentira muestra la pregunta y contesta poco a poco, con un botón «Copiar» debajo, como los de verdad
+    private void contesta(String pregunta) {
+        final int donde = cuerpo.getChildCount() - 2;      // encima del hueco y del campo
+        cuerpo.addView(texto(pregunta, 15), donde);
+        final TextView r = texto("Dos más", 15);
+        cuerpo.postDelayed(() -> cuerpo.addView(r, donde + 1), 1500);
+        cuerpo.postDelayed(() -> {
+            r.setText("Dos más dos son cuatro.");
+            TextView copiar = texto("Copiar", 13);
+            copiar.setClickable(true);
+            cuerpo.addView(copiar, donde + 2);
+            Log.i("ManosNexa", "prueba: WAFALSO el asistente terminó de responder");
+        }, 3200);
+    }
+
     private void enviado(String que) {
+        if (asistente && que.contains("«")) contesta(que.substring(que.indexOf('«') + 1, que.lastIndexOf('»')));
         Log.i(TAG, "ENVIADO " + que);
         if (anota) Log.i("ManosNexa", "prueba: WAFALSO ENVIADO " + que);
         aviso.setText("Enviado: " + que);

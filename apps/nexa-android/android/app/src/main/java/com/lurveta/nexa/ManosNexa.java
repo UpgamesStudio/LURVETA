@@ -2223,6 +2223,7 @@ public class ManosNexa extends AccessibilityService {
             }
             if (c == null) {
                 String[] ap = buscarApp(contacto);
+                if (ap == null && prueba && pruebaChat.startsWith("asistente")) ap = new String[] { "prueba.asistente", contacto.substring(0, 1).toUpperCase() + contacto.substring(1) };   // solo en las pruebas: un asistente de mentira
                 if (ap != null && !ap[0].startsWith("com.whatsapp")) return recadoEnApp(ap, a);
                 if (pk == null) return new Hecho(tipo, false, "No encontré WhatsApp en este teléfono");
                 return new Hecho(tipo, false, "No encontré a «" + contacto + "» en tus contactos" + ("app".equals(destino) ? " ni una app con ese nombre" : ""));
@@ -2291,18 +2292,65 @@ public class ManosNexa extends AccessibilityService {
         if (!pantallaLista()) return new Hecho("whatsapp", false, "Para escribir en " + ap[1] + " necesito el celular desbloqueado");
         Hecho alto = previa("En " + ap[1] + ": «" + x.texto + "»" + (x.veces > 1 ? ", " + x.veces + " veces." : "."), a);
         if (alto != null) return alto;
-        if (!ap[0].equals(paqueteActivo())) {
+        boolean prueba = pruebaChat != null;
+        String antes = paqueteActivo();
+        if (prueba) {
+            try { startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("chat", ap[1]).putExtra("texto", "").putExtra("asistente", pruebaChat).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); }
+            catch (Exception e) { return new Hecho("whatsapp", false, "No pude abrir " + ap[1]); }
+        } else if (!ap[0].equals(antes)) {
             Intent i = getPackageManager().getLaunchIntentForPackage(ap[0]);
             if (i == null) return new Hecho("whatsapp", false, "No pude abrir " + ap[1]);
             try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { return new Hecho("whatsapp", false, "No pude abrir " + ap[1]); }
         }
         ChatVisto ch = null;
         long fin = SystemClock.uptimeMillis() + 9000;
-        while (ch == null && SystemClock.uptimeMillis() < fin && !parar) { dormir(600); ChatVisto v = chatALaVista(); if (v != null && ap[0].equals(v.paquete)) ch = v; }
+        while (ch == null && SystemClock.uptimeMillis() < fin && !parar) { dormir(600); ChatVisto v = chatALaVista(); if (v != null && (prueba ? pruebaWa : ap[0].equals(v.paquete))) ch = v; }
         if (ch == null) return new Hecho("whatsapp", false, "Abrí " + ap[1] + ", pero no veo un chat donde escribir. No envié nada");
         ch.titulo = ch.titulo.isEmpty() ? ap[1] : ch.titulo;
+        // Lo que ya había en ese chat antes de escribir: no es la respuesta, y no se lee
+        java.util.Set<String> habia = new java.util.HashSet<>();
+        boolean espera = "pregunta".equals(a.optString("modo")) || x.texto.contains("?");
+        if (espera) for (Nodo n : leer()) if (!n.texto.trim().isEmpty()) habia.add(n.texto.trim());
         Hecho h = enviarAqui(ch, x, "", "");
-        return h.ok ? new Hecho("whatsapp", true, "Le escribí a " + ap[1] + ": «" + corto(x.texto) + "»" + (x.veces > 1 ? ", " + x.veces + " veces" : "")) : h;
+        if (!h.ok) return h;
+        String hecho = "Le escribí a " + ap[1] + ": «" + corto(x.texto) + "»" + (x.veces > 1 ? ", " + x.veces + " veces" : "");
+        if (!espera) return new Hecho("whatsapp", true, hecho);
+        // Era una pregunta (punto 4): se espera la respuesta en ese mismo chat, se lee en voz alta y se vuelve a donde estaba
+        String r = respuestaDe(prueba ? null : ap[0], ch, habia, x.texto);
+        String vuelta = r == null ? null : volverA(antes, prueba ? getPackageName() : ap[0]);
+        if (r == null) return new Hecho("whatsapp", true, hecho + ". Todavía no veo su respuesta; quedó en su chat");
+        Registro.i(TAG, "mensajes: leo la respuesta de la app (" + r.length() + " letras)");
+        boolean larga = r.length() > 700;
+        return new Hecho("whatsapp", true, ap[1] + " respondió: " + (larga ? r.substring(0, 700).replaceFirst("\\s+\\S*$", "") + "… Sigue; el resto está en su chat" : r) + (vuelta == null ? "" : ". Te dejé otra vez en " + vuelta)).reservado();
+    }
+
+    // Espera, hasta un minuto, la respuesta que aparece en un chat después de enviar una pregunta: solo el texto nuevo que
+    // queda encima del campo de escribir, cuando deja de crecer. Lo demás del chat no se lee ni se guarda. Lo que diga la
+    // respuesta se lee en voz alta y nada más: nunca es una orden para Nexa. null = no apareció nada.
+    private String respuestaDe(String paquete, ChatVisto ch, java.util.Set<String> habia, String enviado) {
+        long fin = SystemClock.uptimeMillis() + 60000, quieta = 0;
+        String ultima = "";
+        while (SystemClock.uptimeMillis() < fin && !parar) {
+            dormir(1000);
+            if (paquete == null ? !pruebaWa : !paquete.equals(paqueteActivo())) break;          // la persona salió de esa app
+            if (vetadaDelante()) return null;
+            StringBuilder sb = new StringBuilder();
+            List<Nodo> nodos = leer();
+            // La respuesta viene debajo de la pregunta que se acaba de enviar: lo que quede más arriba no cuenta
+            int desde = -1;
+            for (Nodo n : nodos) if (n.texto.trim().equals(enviado) && !n.edita && n.r.top < ch.r.top) desde = Math.max(desde, n.r.bottom);
+            for (Nodo n : nodos) {
+                String t = n.texto.trim();
+                if (t.length() < 2 || n.edita || habia.contains(t) || t.equals(enviado) || n.r.top >= ch.r.top || n.r.top < desde) continue;
+                if (n.clic && t.length() < 25) continue;                                           // un botón («Copiar», «Reintentar»), no la respuesta
+                if (sb.indexOf(t) < 0) sb.append(sb.length() > 0 ? " " : "").append(t);
+            }
+            String ahora = sb.toString();
+            if (ahora.isEmpty()) continue;
+            if (!ahora.equals(ultima)) { ultima = ahora; quieta = SystemClock.uptimeMillis(); }
+            else if (SystemClock.uptimeMillis() - quieta >= 3000) break;                           // dejó de crecer: ya terminó de escribir
+        }
+        return ultima.isEmpty() ? null : ultima;
     }
 
     // Tras enviar, de vuelta a la app donde estaba la persona. Devuelve su nombre, o null si no hacía falta volver.
