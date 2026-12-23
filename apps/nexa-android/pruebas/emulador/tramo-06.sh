@@ -280,25 +280,25 @@ echo "=== 0.6 CAMARA: «toma una foto» es la cámara, no una captura de pantall
 $ADB shell input keyevent 3; sleep 2
 gancho "--es camara_prueba si" 1
 FC='foto:|panel: dice|paso:|fin ok|prueba: CAMARA|captura'
+# Cada foto empieza con el registro limpio, para que «fin ok» sea el de esa foto y no el de la orden anterior; y no se le
+# habla mientras trabaja (una voz a media foto es otra orden: «Sigo con lo anterior»)
+$ADB logcat -c || true
 # 1. Su frase, sin la cámara abierta: la abre, avisa «tres, dos, uno», toca el botón y comprueba que quedó una foto nueva
 decir 'nexa toma una foto' 1
-espera_n 'fin ok' 1 40
-sleep 3
-gancho "--es oido 'gracias'" 4
+espera_n 'foto: tomada\|foto: toqué\|foto: no' 1 45
+sleep 4
 marca 'TOMA UNA FOTO' "$FC" 30
 # 2. Con la cámara ya abierta, «una selfie»: cambia a la de adelante y dispara
 decir 'nexa tomame una selfie' 1
-espera_n 'fin ok' 1 40
-sleep 3
-gancho "--es oido 'gracias'" 4
+espera_n 'foto: tomada\|foto: toqué\|foto: no' 1 45
+sleep 4
 marca 'SELFIE' "$FC" 30
 # 3. Si el botón responde pero la foto no queda guardada, no dice «listo»: dice que no pudo comprobarlo (punto 37)
 $ADB shell input keyevent 3; sleep 2
 gancho "--es camara_prueba muda" 1
 decir 'nexa toma una foto' 1
-espera_n 'fin ok' 1 45
-sleep 3
-gancho "--es oido 'gracias'" 4
+espera_n 'foto: tomada\|foto: toqué\|foto: no' 1 45
+sleep 4
 marca 'FOTO SIN GUARDAR' "$FC" 30
 gancho "--es camara_prueba no" 1
 $ADB shell input keyevent 3; sleep 2
@@ -472,6 +472,8 @@ marca 'VUELVE A PEDIR' 'privado:|desbloqueo:|paso:|fin ok|mensajes:|prueba: esta
 
 # 6. Con el celular bloqueado, «avísame si llega…» se puede pedir, pero de lo que llega solo dice la app (punto 2 con el 24)
 decir 'nexa avisame si llega alguna notificacion' 8
+dormirla
+gancho "--es estado aviso-bloqueado" 1
 gancho "--es wa_aviso 'id=23;app=whatsapp;chat=Nati;textos=Ya llegue'" 1
 espera_n 'avisos: digo 1' 1 45
 sleep 6

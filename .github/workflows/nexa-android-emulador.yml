@@ -244,6 +244,12 @@ jobs:
         if: always()
         run: |
           bash apps/nexa-android/pruebas/emulador/resumen.sh "${{ matrix.tramo }}"
+          # Si la comprobación del PIN del tramo 04 encuentra sus cifras en lo que escribió la app, muestra dónde, con las
+          # cifras tapadas (es el PIN de prueba, pero así no se repite), para saber qué línea fue
+          if [ "${{ matrix.tramo }}" = "04" ] && [ -f "$RUNNER_TEMP/nexa-crudo.txt" ]; then
+            grep -nE '(^|[^0-9])(1234|9999|8888)([^0-9]|$)|uno dos tres|nueve nueve|8 8 8' "$RUNNER_TEMP/nexa-crudo.txt" | sed -E 's/1234|9999|8888/####/g; s/uno dos tres( cuatro)?|nueve nueve( nueve)*|8 8 8( 8)?/(cifras dichas)/g' | cut -c1-300 | head -n 10 > "$RUNNER_TEMP/salida/pin-en-registro.txt" || true
+            [ -s "$RUNNER_TEMP/salida/pin-en-registro.txt" ] && { echo "--- dónde salieron las cifras del PIN ---"; cat "$RUNNER_TEMP/salida/pin-en-registro.txt"; } || true
+          fi
           # El APK ya viaja en el artefacto del primer trabajo
           rm -f "$RUNNER_TEMP/salida/Nexa-prueba.apk" "$RUNNER_TEMP/salida/Nexa-anterior.apk" "$RUNNER_TEMP/salida/Nexa-final.apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

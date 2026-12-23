@@ -2467,15 +2467,29 @@ public class ManosNexa extends AccessibilityService {
     // Tras enviar, de vuelta a la app donde estaba la persona. Devuelve su nombre, o null si no hacía falta volver.
     private String volverA(String antes, String donde) {
         try {
-            if (antes == null || antes.isEmpty() || antes.equals(donde) || antes.equals(getPackageName()) || antes.startsWith("com.whatsapp") || Vetadas.paquete(antes)) return null;
+            if (antes == null || antes.isEmpty() || antes.equals(donde) || antes.equals(getPackageName()) || antes.startsWith("com.whatsapp") || Vetadas.paquete(antes)) {
+                Registro.i(TAG, "mensajes: no vuelvo a otra app (" + (antes == null || antes.isEmpty() ? "no sé dónde estabas" : antes.equals(donde) ? "ya estás en ella" : "es " + antes) + ")");
+                return null;
+            }
             Intent casa = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
             ResolveInfo r = getPackageManager().resolveActivity(casa, 0);
-            if (r != null && antes.equals(r.activityInfo.packageName)) { performGlobalAction(GLOBAL_ACTION_HOME); return null; }
+            if (r != null && antes.equals(r.activityInfo.packageName)) { performGlobalAction(GLOBAL_ACTION_HOME); Registro.i(TAG, "mensajes: vuelvo al inicio"); return null; }
             Intent i = getPackageManager().getLaunchIntentForPackage(antes);
-            if (i == null) return null;
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return s(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(antes, 0)));
-        } catch (Exception e) { return null; }
+            if (i == null) { Registro.i(TAG, "mensajes: no vuelvo a " + antes + " (no tiene cómo abrirse)"); return null; }
+            String nombre = antes;
+            try { nombre = s(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(antes, 0))); } catch (Exception sinNombre) { /* se dice el paquete */ }
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+            // Comprueba que de verdad quedó delante; si no, lo intenta una vez más desde la lista de apps recientes
+            for (int k = 0; k < 8 && !antes.equals(paqueteActivo()); k++) dormir(300);
+            if (!antes.equals(paqueteActivo())) {
+                Registro.i(TAG, "mensajes: abrí " + antes + " y no quedó delante; lo intento otra vez");
+                startActivity(i);
+                for (int k = 0; k < 8 && !antes.equals(paqueteActivo()); k++) dormir(300);
+                if (!antes.equals(paqueteActivo())) { Registro.i(TAG, "mensajes: no logré volver a " + antes); return null; }
+            }
+            Registro.i(TAG, "mensajes: volví a " + antes);
+            return nombre;
+        } catch (Exception e) { Registro.i(TAG, "mensajes: no pude volver a la app anterior (" + e.getClass().getSimpleName() + ")"); return null; }
     }
 
     private Hecho prefiere(String contacto, String app) {
