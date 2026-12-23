@@ -84,6 +84,7 @@ final class PanelNexa {
     private android.media.ToneGenerator tonos;
     private volatile boolean vigilando; // el micrófono vigila si le hablan encima mientras ella habla (experimental)
     private String parcial = "";        // lo último que el reconocedor mostró a medias
+    private boolean sostenido;          // la persona mantiene presionada la burbuja: se escucha hasta que la suelte (punto 43)
     private boolean otraVez;            // el oído se reabre dentro de la misma espera: sin repetir el tono
     private boolean callado;            // esta escucha va sin tonos ni «Te escucho…» (la cuenta atrás de la emergencia)
     private boolean sinTonoFin;
@@ -763,11 +764,52 @@ final class PanelNexa {
         }
     }
 
+    static final long SOSTENER_MS = 450;
+    static final String SOSTENER_AVISO = "Te escucho mientras la sostienes. Suelta para enviar.";
+
+    /** La burbuja quedó presionada: calla a Nexa si hablaba y escucha hasta que la suelten. */
+    private void sostener(boolean conTono) {
+        if (sostenido || escribiendo || vetado) return;
+        sostenido = true;
+        Registro.i(TAG, "burbuja: sostenida, escucho mientras la sostienes");
+        try { if (voz != null) voz.stop(); } catch (Exception ignorada) { /* motor sin arrancar */ }
+        if (boton != null) boton.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+        if (panel == null && !armar()) { sostenido = false; return; }
+        mostrar(SOSTENER_AVISO);
+        callado = true; otraVez = false;                          // sin «Te escucho…»: el aviso de arriba ya lo dice
+        escuchar();
+        if (conTono) tono(true);
+    }
+
+    /** La soltaron: lo que oyó se envía como cualquier orden dicha. */
+    private void soltar() {
+        if (!sostenido) return;
+        sostenido = false;
+        Registro.i(TAG, "burbuja: soltada, envío lo que oí");
+        if (pruebaOido) return;                                   // en pruebas lo oído llega por adb
+        try { if (oido != null) oido.stopListening(); } catch (Exception ignorada) { /* ya había terminado */ }
+    }
+
+    /** Deslizó a la izquierda mientras la sostenía: no se envía nada. */
+    private void cancelarSostenido() {
+        if (!sostenido) return;
+        sostenido = false;
+        Registro.i(TAG, "burbuja: cancelado al deslizar, no envío nada");
+        ui.removeCallbacks(pronto);
+        try { if (oido != null) oido.cancel(); } catch (Exception ignorada) { /* ya había terminado */ }
+        aroLibre();
+        EscuchaNexa.pausa(false);
+        avisar("Cancelado.", () -> ui.postDelayed(autoCierre, 1500));
+    }
+
     /** Solo en pruebas. «abre»: como tocar la burbuja. «izquierda» / «derecha»: lleva la burbuja a ese lado. «opcion:N»: como activarla con TalkBack. */
     void dialDePrueba(final String que) {
         ui.post(() -> {
             try {
                 if ("abre".equals(que)) { if (boton != null) boton.performClick(); }
+                else if ("sostener".equals(que)) sostener(true);
+                else if ("soltar".equals(que)) soltar();
+                else if ("deslizar_cancela".equals(que)) cancelarSostenido();
                 else if ("izquierda".equals(que) || "derecha".equals(que)) { Ajustes.flotanteEn(s, "izquierda".equals(que) ? 0f : 1f, 0.5f); if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); } Registro.i(TAG, "boton: llevado a la " + que); }
                 else if (que != null && que.startsWith("opcion:") && dial != null) dial.getChildAt(Integer.parseInt(que.substring(7))).performClick();
             } catch (Exception e) { Registro.w(TAG, "prueba del dial", e); }
@@ -791,14 +833,18 @@ final class PanelNexa {
                 colocarBoton();
                 // Se puede arrastrar con el dedo a donde estorbe menos. Arrastrar no cuenta como toque.
                 final int holgura = ViewConfiguration.get(s).getScaledTouchSlop();
+                // Mantenerla presionada, sin moverla, es hablar como en un audio de WhatsApp: escucha mientras la sostienes y al
+                // soltarla envía lo que oyó; deslizar a la izquierda mientras la sostienes cancela (punto 43)
+                final Runnable aSostener = () -> sostener(true);
                 v.setOnTouchListener(new View.OnTouchListener() {
                     float x0, y0; int px0, py0; boolean arrastra;
                     @Override public boolean onTouch(View w, MotionEvent e) {
                         switch (e.getActionMasked()) {
-                            case MotionEvent.ACTION_DOWN: x0 = e.getRawX(); y0 = e.getRawY(); px0 = p.x; py0 = p.y; arrastra = false; return true;
+                            case MotionEvent.ACTION_DOWN: x0 = e.getRawX(); y0 = e.getRawY(); px0 = p.x; py0 = p.y; arrastra = false; ui.postDelayed(aSostener, SOSTENER_MS); return true;
                             case MotionEvent.ACTION_MOVE: {
                                 float dx = e.getRawX() - x0, dy = e.getRawY() - y0;
-                                if (!arrastra && Math.hypot(dx, dy) > holgura) { arrastra = true; w.setAlpha(0.6f); }   // se aclara mientras se mueve, como en el diseño
+                                if (sostenido) { if (dx < -px(90)) cancelarSostenido(); return true; }
+                                if (!arrastra && Math.hypot(dx, dy) > holgura) { ui.removeCallbacks(aSostener); arrastra = true; w.setAlpha(0.6f); }   // se aclara mientras se mueve, como en el diseño
                                 if (arrastra) {
                                     int[] libre = libre();
                                     p.x = Math.max(0, Math.min(libre[0], px0 + (int) dx));
@@ -808,9 +854,13 @@ final class PanelNexa {
                                 return true;
                             }
                             case MotionEvent.ACTION_UP:
+                                ui.removeCallbacks(aSostener);
+                                if (sostenido) { soltar(); return true; }
                                 if (!arrastra) { w.performClick(); return true; }
                                 // sin break: soltar tras arrastrar guarda el sitio, igual que si Android corta el gesto
                             case MotionEvent.ACTION_CANCEL:
+                                ui.removeCallbacks(aSostener);
+                                if (sostenido && e.getActionMasked() == MotionEvent.ACTION_CANCEL) cancelarSostenido();
                                 if (arrastra) { int[] libre = libre(); Ajustes.flotanteEn(s, libre[0] > 0 ? p.x / (float) libre[0] : 1f, libre[1] > 0 ? p.y / (float) libre[1] : 0.5f); Registro.i(TAG, "boton: movido a " + p.x + "," + p.y); }
                                 arrastra = false;
                                 w.setAlpha(1f);
@@ -1349,7 +1399,7 @@ final class PanelNexa {
                         if (t.isEmpty() || esEco(t, false)) return;
                         ui.removeCallbacks(finAbierta);
                         decir(t);
-                        if (!t.equals(parcial)) { parcial = t; ui.removeCallbacks(pronto); ui.postDelayed(pronto, 900); }
+                        if (!t.equals(parcial)) { parcial = t; ui.removeCallbacks(pronto); if (!sostenido) ui.postDelayed(pronto, 900); }
                     }
                     @Override public void onResults(Bundle b) { oyo(primero(b)); }
                     @Override public void onError(int e) {
@@ -1367,8 +1417,8 @@ final class PanelNexa {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 // se da por terminado tras 1,5 s sin palabras, y entonces se envía solo (el reconocedor puede usar su propio tiempo)
-                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
-                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, sostenido ? 15000L : 1500L)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, sostenido ? 15000L : 1500L)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, s.getPackageName()));
             aro(AroBurbuja.OYE);
         } catch (Exception e) {

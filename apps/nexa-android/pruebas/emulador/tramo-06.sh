@@ -275,6 +275,26 @@ decir 'nexa pon el audio que envio nati en whatsapp' 16
 marca 'AUDIO DE ALGUIEN' 'paso:|fin ok|audio:|panel: dice|prueba: WAFALSO' 30
 gancho "--es oido 'gracias'" 3
 
+echo "=== 0.6 MANTENER LA BURBUJA: escucha mientras la sostienes, como un audio (punto 43) ==="
+$ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+FM='burbuja:|panel: dice|panel: escuchando|paso:|fin ok|panel: tono'
+# 1. Sostenerla: avisa y escucha; lo que dice se hace al soltarla (en pruebas lo oído llega por adb)
+gancho "--es dial sostener" 2
+gancho "--es oido 'que hora es'" 1
+gancho "--es dial soltar" 5
+gancho "--es oido 'no gracias'" 3
+marca 'SOSTENER Y SOLTAR' "$FM" 30
+# 2. Deslizar a la izquierda mientras la sostiene: cancela y no hace nada
+gancho "--es dial sostener" 2
+gancho "--es dial deslizar_cancela" 4
+marca 'SOSTENER Y CANCELAR' "$FM" 30
+# 3. Con el dedo de verdad: presionar sin mover más de medio segundo la sostiene; soltar la suelta
+TAM=$($ADB shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${TAM%x*}; H=${TAM#*x}
+gancho "--es dial derecha" 2
+$ADB shell input swipe $((W - 80)) $((H / 2)) $((W - 80)) $((H / 2)) 1500; sleep 3
+marca 'SOSTENER CON EL DEDO' "$FM" 30
+$ADB shell input keyevent 3; sleep 2
+
 echo "=== 0.6 ALGO MAS: al terminar una tarea, «¿Necesitas algo más?» y sigue oyendo (punto 5) ==="
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 FA='panel: dice|panel: pregunta|conversación:|panel: escuchando|paso:|fin ok'
