@@ -57,8 +57,8 @@ const BLOGS = [blog(1, 'La luz que no se ve', 'Cómo una sola lámpara cambió t
   await p.evaluate(() => document.getElementById('preloader')?.remove());
   const foto = async n => { await p.evaluate(() => { const w = document.createTreeWalker(document.querySelector('#v3app'), 4); while (w.nextNode()) w.currentNode.data = w.currentNode.data.replace(' · 0 vistas', ''); }); await p.evaluate(() => document.fonts.ready); await espera(1500); const f = path.join(OUT, n + '.png'); await p.screenshot({ path: f }); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-c:v', 'libwebp', '-quality', '92', f.replace('.png', '.webp')]); fs.unlinkSync(f); console.log(n); };
   const ir = async s => { await p.evaluate(s => window.LurvetaV3.ir(s), s); await espera(1200); };
-  await p.locator('#v3-banner [data-a="banner-cerrar"]').click().catch(() => {}); await foto('inicio');
-  await ir('explore'); await foto('explorar');
+  await p.locator('#v3-banner [data-a="banner-cerrar"]').click().catch(() => {});
+  await ir('explore');
   await p.evaluate(() => document.querySelector('#v3app main [data-a="abrir"]').click()); await espera(1500); await foto('ficha');
   await ir('blog'); await foto('blog');
   await ir('video'); await foto('video');
