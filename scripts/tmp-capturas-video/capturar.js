@@ -12,47 +12,67 @@ const srv = http.createServer((q, r) => {   // con rangos, como GitHub Pages
 });
 let mal = 0; const ok = (n, c, x) => { if (!c) mal++; console.log(`  ${c ? '✓' : '✗'} ${n}${c ? '' : ' → ' + JSON.stringify(x)}`); };
 const est = p => p.evaluate(() => { const v = document.getElementById('lp-video'), c = document.querySelector('.v3l-pres-video'), m = document.querySelector('.v3l-pres-marco').getBoundingClientRect();
-  return { t: +v.currentTime.toFixed(2), paused: v.paused, muted: v.muted, loop: v.loop, src: v.currentSrc.split('/').pop(), clases: c.className, enlace: !document.querySelector('.v3l-pres-enlace').hidden, w: Math.round(m.width), h: Math.round(m.height), alto: innerHeight, sobra: document.documentElement.scrollWidth - innerWidth, err: v.error && v.error.message }; });
+  return { t: +v.currentTime.toFixed(2), paused: v.paused, muted: v.muted, vol: +v.volume.toFixed(2), loop: v.loop, src: v.currentSrc.split('/').pop(), clases: c.className.replace('v3l-pres-video', '').trim(), nombre: document.querySelector('.v3l-pres-toque').getAttribute('aria-label'), enlace: !document.querySelector('.v3l-pres-enlace').hidden, w: Math.round(m.width), h: Math.round(m.height), alto: innerHeight, sobra: document.documentElement.scrollWidth - innerWidth }; });
 const ir = (p, sel, block = 'center') => p.evaluate(([s, b]) => document.querySelector(s).scrollIntoView({ block: b, behavior: 'instant' }), [sel, block]);
-const hasta = async (p, f, ms) => { for (let i = 0; i < ms / 200; i++) { if (f(await est(p))) return true; await espera(200); } return false; };   // la CSP no deja usar waitForFunction
-const anda = p => hasta(p, e => !e.paused && e.t > .3, 15000);
+const fondo = p => p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+const hasta = async (p, f, ms = 8000) => { let e; for (let i = 0; i < ms / 100; i++) { e = await est(p); if (f(e)) return e; await espera(100); } return { ...e, NO: true }; };
+const suena = e => !e.paused && !e.muted && e.vol > .95, callado = e => e.paused || e.muted || e.vol === 0;
 const buscar = (p, t) => p.evaluate(t => new Promise(r => { const v = document.getElementById('lp-video'); v.addEventListener('seeked', () => setTimeout(r, 250), { once: true }); v.currentTime = t; }), t);
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}`;
-  const abrir = async (b, vp, o = {}) => { const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: o.dsf || 1, serviceWorkers: 'block', locale: 'es-CO', reducedMotion: o.quieto ? 'reduce' : 'no-preference', ...(o.tactil ? { isMobile: true, hasTouch: true } : {}) });
+  const MOVIL = { width: 390, height: 844 }, ESC = { width: 1440, height: 900 };
+  const abrir = async (b, vp, o = {}) => { const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: o.dsf || 1, serviceWorkers: 'block', locale: 'es-CO', reducedMotion: o.quieto ? 'reduce' : 'no-preference', ...(o.tactil ? { hasTouch: true, ...(o.movil === false ? {} : { isMobile: true }) } : {}) });
     if (o.claro) await ctx.addInitScript(() => localStorage.setItem('ug_modo', 'claro'));
     await ctx.route(/api\.lurveta\.com|unpkg\.com/, r => r.abort());
     const p = await ctx.newPage(); p.videos = []; p.on('request', q => { if (/presentacion\.(webm|mp4)/.test(q.url())) p.videos.push(q.url().split('/').pop()); }); p.on('pageerror', e => console.log('  error:', String(e).slice(0, 160)));
-    await p.goto(url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await espera(1500); return p; };
+    await p.goto(url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await espera(1200); return p; };
   const foto = (p, n, o = {}) => p.screenshot({ path: path.join(out, n + '.png'), ...o });
-  const b = await pw.chromium.launch();
-  const MOVIL = { width: 390, height: 844 }, ESC = { width: 1440, height: 900 };
+  const lanzar = n => pw[n].launch(n === 'chromium' ? { args: ['--autoplay-policy=document-user-activation-required'] } : n === 'firefox' ? { firefoxUserPrefs: { 'media.autoplay.default': 1, 'media.autoplay.blocking_policy': 0, 'media.autoplay.block-webaudio': true } } : {});
+  // 1. Comportamiento en los tres motores
+  for (const nav of ['chromium', 'firefox', 'webkit']) {
+    const b = await lanzar(nav);
+    for (const [n, vp, o] of [['celular', MOVIL, { tactil: true, movil: nav !== 'firefox' }], ['computador', ESC, {}]]) {
+      console.log(`${nav} · ${n}`); const p = await abrir(b, vp, o); let e; const toque = (x, y) => o.tactil ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
+      ok('no descarga el video al abrir la página', !p.videos.length, p.videos);
+      await ir(p, '.v3l-pres-marco'); await hasta(p, e => !e.paused && e.t > .3, 15000); await espera(1200); e = await est(p); console.log('   sin tocar nada:', JSON.stringify(e));
+      ok('sin tocar nada: se reproduce, sin quedarse parado', !e.paused && e.t > .3 && e.loop && e.sobra <= 0 && e.h <= e.alto, e);
+      ok('sin tocar nada: sigue en silencio (bloqueo del navegador)', e.muted, e);
+      const y = await p.evaluate(() => document.querySelector('.v3l-pres-marco').getBoundingClientRect().top); await toque(6, vp.height / 2);
+      const m = []; for (let i = 0; i < 7; i++) { m.push((await est(p)).vol); await espera(110); } e = await hasta(p, suena); console.log('   volumen al entrar:', m.join(' '), JSON.stringify(e)); ok('el primer toque en la página activa el sonido', !e.NO, e);
+      await fondo(p); const s = []; for (let i = 0; i < 7; i++) { const q = await est(p); s.push(q.paused ? 'pausa' : q.muted ? 'mudo' : q.vol); await espera(110); } e = await hasta(p, e => e.paused); console.log('   volumen al salir:', s.join(' ')); ok('fuera de la vista se calla y se pausa', !e.NO && callado(e), e);
+      await ir(p, '.v3l-pres-marco'); e = await hasta(p, suena); ok('al volver suena otra vez', !e.NO, e);
+      await toque(vp.width / 2 + (n === 'computador' ? 380 : 0), 300); e = await hasta(p, callado); ok('tocar el video lo silencia sin pararlo', !e.NO && !e.paused && /Activar/.test(e.nombre), e);
+      await fondo(p); await espera(900); await ir(p, '.v3l-pres-marco'); await espera(1200); e = await est(p); ok('si lo silenció, sigue en silencio al volver', callado(e) && !e.paused, e);
+      await p.locator('.v3l-pres-toque').focus(); await p.keyboard.press('Enter'); e = await hasta(p, suena); ok('con el teclado vuelve el sonido', !e.NO, e);
+      await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await espera(150); e = await est(p); ok('en otra pestaña se calla al instante', e.paused, e);
+      await p.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }); e = await hasta(p, suena); ok('y vuelve al regresar', !e.NO, e);
+      await buscar(p, 45.4); e = await hasta(p, e => e.enlace, 1500); ok('el botón dibujado al final se puede tocar', e.enlace, e);
+      e = await hasta(p, e => e.t > 1 && e.t < 5, 9000); ok('se repite en bucle y el botón deja de poderse tocar', !e.NO && !e.paused && !e.enlace, e);
+      await buscar(p, 45.4); await hasta(p, e => e.enlace, 1500); await p.locator('.v3l-pres-enlace').click({ timeout: 3000 }).catch(x => console.log(String(x).slice(0, 200))); await espera(1200); ok('y lleva a crear la cuenta', /login\.html\?registro=1/.test(p.url()), p.url());
+      await p.context().close();
+      // el primer toque sobre un enlace también lo abre
+      const q = await abrir(b, vp, o); await ir(q, '.v3l-pres-marco'); await espera(1500); await ir(q, '.v3l-nuevo', 'end'); await espera(300); const c = await q.locator('.v3l-nuevo').boundingBox(); await (o.tactil ? q.touchscreen.tap(c.x + 20, c.y + c.height / 2) : q.mouse.click(c.x + 20, c.y + c.height / 2)); await espera(1500); ok('el primer toque en un enlace también lo abre', /blog\.html/.test(q.url()), q.url()); await q.context().close();
+    }
+    await b.close();
+  }
+  // 2. Capturas
+  const b = await lanzar('chromium');
   for (const [n, vp, o] of [['celular', MOVIL, { dsf: 2, tactil: true }], ['computador', ESC, { dsf: 1.5 }]]) {
-    console.log(n); const p = await abrir(b, vp, o);
-    ok('no descarga el video al abrir la página', !p.videos.length, p.videos); await foto(p, n + '-1-portada');
-    if (n === 'celular') { await ir(p, '.v3l-pres', 'start'); await espera(1500); await foto(p, n + '-2-llegando'); }
-    await ir(p, '.v3l-pres-marco'); ok('arranca solo', await anda(p), await est(p)); let e = await est(p); console.log('  ', JSON.stringify(e));
-    ok('sin sonido, en bucle y sin desborde', e.muted && e.loop && e.sobra <= 0 && e.h <= e.alto, e);
-    if (n === 'celular') await p.evaluate(() => scrollBy(0, 36));
-    await buscar(p, 23); await espera(900); await foto(p, n + '-3-video');
-    await p.locator('.v3l-pres-sonido').click(); await espera(1200); e = await est(p);
-    ok('«Ver con sonido» lo empieza de nuevo con sonido', !e.muted && !e.paused && e.t < 4 && !e.loop, e);
-    await buscar(p, 45.2); await espera(500); e = await est(p); ok('el botón dibujado al final se puede tocar', e.enlace, e); await foto(p, n + '-4-final');
-    await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await espera(500); ok('se pausa fuera de la vista', (await est(p)).paused, await est(p));
-    await ir(p, '.v3l-pres-marco'); await espera(600); ok('sigue al volver', !(await est(p)).paused, await est(p));
-    await hasta(p, e => /v3l-parado/.test(e.clases), 9000); await espera(900); e = await est(p);
-    ok('con sonido termina y vuelve la imagen con el botón', /v3l-parado/.test(e.clases) && !/v3l-en-video/.test(e.clases) && !e.enlace, e); await foto(p, n + '-5-terminado');
-    await p.locator('.v3l-pres-marco').click(); await espera(900); e = await est(p); ok('tocar el video lo repite', !e.paused && e.t < 4, e);
-    await buscar(p, 45.2); await espera(500); await Promise.all([p.waitForURL('**/login.html?registro=1', { timeout: 8000 }).catch(() => {}), p.locator('.v3l-pres-enlace').click({ timeout: 3000 }).catch(x => console.log(String(x).slice(0, 200)))]);
-    ok('y lleva a crear la cuenta', /login\.html\?registro=1/.test(p.url()), p.url()); await p.context().close();
-  }
+    const p = await abrir(b, vp, o); if (n === 'celular') { await ir(p, '.v3l-pres', 'start'); await espera(2600); await foto(p, n + '-1-llegando'); }
+    await ir(p, '.v3l-pres-marco'); await hasta(p, e => !e.paused && e.t > .3); for (const [t, x] of [[16, '2-aro'], [23, '3-video'], [36.5, '4-noventa'], [45.4, '5-final']]) { await buscar(p, t); await espera(700); await foto(p, `${n}-${x}`); } await p.context().close(); }
   for (const [n, vp, o] of [['extra-celular-claro', MOVIL, { dsf: 2, tactil: true, claro: true }], ['extra-computador-claro', ESC, { claro: true }], ['extra-celular-320', { width: 320, height: 640 }, { dsf: 2, tactil: true }], ['extra-tableta', { width: 820, height: 1180 }, { tactil: true }], ['extra-900', { width: 900, height: 700 }, {}], ['extra-celular-acostado', { width: 844, height: 390 }, { tactil: true }], ['extra-reducir-movimiento', MOVIL, { dsf: 2, tactil: true, quieto: true }]]) {
-    console.log(n); const p = await abrir(b, vp, o); await ir(p, '.v3l-pres-marco'); await espera(1500); const e = await est(p); console.log('  ', JSON.stringify(e));
+    console.log(n); const p = await abrir(b, vp, o); await ir(p, '.v3l-pres-marco'); await espera(1500); const e = await est(p);
     ok('entero y sin desborde', e.sobra <= 0 && e.h <= e.alto, e); if (o.quieto) ok('no arranca ni se descarga', e.paused && !p.videos.length, p.videos); else await buscar(p, 23);
-    await espera(700); await foto(p, n); await p.context().close();
-  }
-  { console.log('recorrido completo'); const p = await abrir(b, ESC, { quieto: true }); await foto(p, 'extra-computador-completa', { fullPage: true }); await p.context().close(); }
-  await b.close();
-  for (const nav of ['firefox', 'webkit']) { console.log(nav); try { const x = await pw[nav].launch(), ctx = await x.newContext({ viewport: MOVIL }); await ctx.route(/api\.lurveta\.com|unpkg\.com/, r => r.abort()); const p = await ctx.newPage(); await p.goto(url + '/', { waitUntil: 'load' }); await espera(1000); await ir(p, '.v3l-pres-marco'); const a = await anda(p); await espera(800); console.log('  ', a, JSON.stringify(await est(p))); ok('se reproduce', a); await foto(p, 'extra-' + nav); await x.close(); } catch (e) { console.log('  no se pudo:', String(e).slice(0, 200)); } }
-  console.log(`mal: ${mal}`); srv.close();
+    if (/claro/.test(n)) await p.evaluate(() => scrollBy(0, 120)); await espera(700); await foto(p, n);
+    if (o.quieto) { await p.locator('.v3l-pres-toque').focus(); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab'); await espera(200); await foto(p, 'extra-foco-teclado'); } await p.context().close(); }
+  // 3. Clip: cuadros reales de la página (sin sonido), con su tiempo
+  for (const [n, vp, o] of [['celular', MOVIL, { dsf: 2, tactil: true }], ['computador', ESC, { dsf: 1 }]]) {
+    const p = await abrir(b, vp, o), d = path.join(out, 'clip-' + n); fs.mkdirSync(d, { recursive: true }); const cdp = await p.context().newCDPSession(p), lista = []; let k = 0;
+    cdp.on('Page.screencastFrame', f => { const a = String(k++).padStart(5, '0') + '.jpg'; fs.writeFileSync(path.join(d, a), Buffer.from(f.data, 'base64')); lista.push([a, f.metadata.timestamp]); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: vp.width * (o.dsf || 1), maxHeight: vp.height * (o.dsf || 1), everyNthFrame: 1 });
+    await espera(900); const y = await p.evaluate(() => { const m = document.querySelector('.v3l-pres-marco').getBoundingClientRect(); return m.top + scrollY + m.height / 2 - innerHeight / 2; });
+    for (let i = 1; i <= 60; i++) { const x = i / 60, s = x * x * (3 - 2 * x); await p.evaluate(v => scrollTo({ top: v, behavior: 'instant' }), y * s); await espera(16); }
+    await espera(4200); lista.push(['corte']); await buscar(p, 21.6); await espera(4200); lista.push(['corte']); await buscar(p, 44); await espera(8000); await cdp.send('Page.stopScreencast');
+    let txt = ''; const f = lista.filter(x => x[0] !== 'corte'); f.forEach((x, i) => { txt += `file '${x[0]}'\nduration ${Math.min(1, Math.max(.01, (f[i + 1] ? f[i + 1][1] : x[1] + .04) - x[1])).toFixed(3)}\n`; }); fs.writeFileSync(path.join(d, 'lista.txt'), txt); console.log(`clip ${n}: ${f.length} cuadros en ${(f[f.length - 1][1] - f[0][1]).toFixed(1)} s`); await p.context().close(); }
+  await b.close(); console.log(`mal: ${mal}`); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

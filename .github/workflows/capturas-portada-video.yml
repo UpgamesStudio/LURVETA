@@ -20,10 +20,12 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium firefox webkit
+          which ffmpeg || sudo apt-get install -y ffmpeg
       - name: Capturas
         run: |
           mkdir -p "$RUNNER_TEMP/capt"
           CAPTURAS="$RUNNER_TEMP/capt" node scripts/tmp-capturas-video/capturar.js 2>&1 | tee "$RUNNER_TEMP/capt/salida.txt"
+          for n in celular computador; do (cd "$RUNNER_TEMP/capt/clip-$n" && ffmpeg -v error -y -f concat -safe 0 -i lista.txt -vf "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" -c:v libx264 -crf 20 -preset slow -movflags +faststart ../clip-$n.mp4); rm -rf "$RUNNER_TEMP/capt/clip-$n"; done
           node test/real/seo.js > "$RUNNER_TEMP/capt/prueba-seo.txt" 2>&1 || true
       - name: Publicar en la rama capturas-portada-video
         if: always()
