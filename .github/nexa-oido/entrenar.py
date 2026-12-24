@@ -219,29 +219,29 @@ def decir(voz, texto, vel):
 
 
 # ───────────────────────── Habla real (MLS español, CC BY 4.0) ─────────────────────────
-def mls(division, horas):
+def mls(division, horas, saltar_h=0.0):
+    """Graba por grabación (audio a 16 kHz, transcripción) de MLS español, sin guardar todo en memoria."""
     from huggingface_hub import list_repo_files, hf_hub_download
     import pyarrow.parquet as pq
     import soundfile as sf
     archivos = sorted(f for f in list_repo_files("facebook/multilingual_librispeech", repo_type="dataset")
                       if f.startswith("spanish/%s" % division) and f.endswith(".parquet"))
-    p("MLS español %s: %d archivos" % (division, len(archivos)))
-    trozos, seg = [], 0.0
+    seg = 0.0
     for f in archivos:
-        t = pq.read_table(hf_hub_download("facebook/multilingual_librispeech", f, repo_type="dataset"), columns=["audio"])
-        for fila in t.column("audio").to_pylist():
-            try:
-                a, sr = sf.read(io.BytesIO(fila["bytes"]), dtype="float32")
-            except Exception:
-                continue
-            a = a16k(a if a.ndim == 1 else a.mean(1), sr)
-            trozos.append(a)
-            seg += len(a) / SR
-            if seg >= horas * 3600:
-                p("  %.2f h de habla de %d grabaciones" % (seg / 3600, len(trozos)))
-                return trozos
-    p("  %.2f h de habla de %d grabaciones" % (seg / 3600, len(trozos)))
-    return trozos
+        pf = pq.ParquetFile(hf_hub_download("facebook/multilingual_librispeech", f, repo_type="dataset"))
+        for lote in pf.iter_batches(batch_size=64, columns=["audio", "transcript"]):
+            for fila, texto in zip(lote.column("audio").to_pylist(), lote.column("transcript").to_pylist()):
+                try:
+                    a, sr = sf.read(io.BytesIO(fila["bytes"]), dtype="float32")
+                except Exception:
+                    continue
+                a = a16k(a if a.ndim == 1 else a.mean(1), sr)
+                seg += len(a) / SR
+                if seg <= saltar_h * 3600:
+                    continue
+                yield a, texto or ""
+                if seg >= (saltar_h + horas) * 3600:
+                    return
 
 
 # ───────────────────────── Cuarto, ruido, lejanía ─────────────────────────
@@ -321,13 +321,17 @@ def rasgos(clips):
 
 
 # ───────────────────────── 1. Generar ─────────────────────────
-habla_train = mls("train", float(os.environ.get("HORAS_TRAIN", "3")))
-habla_prueba = mls("test", float(os.environ.get("HORAS_PRUEBA", "2")))
-
-VT, VP = lista_voces(False), lista_voces(True)
-p("voces para entrenar: %d · voces solo para la prueba: %d (%s)" % (len(VT), len(VP), ", ".join(v[0] for v in VP)))
-POS = positivas()
-
+# Habla real: 1 h para mezclar de fondo; las horas de entrenamiento se pasan a rasgos sin guardar el audio
+H_TRAIN = float(os.environ.get("HORAS_TRAIN", "30"))
+H_MINAR = float(os.environ.get("HORAS_MINAR", "4"))
+H_PRUEBA = float(os.environ.get("HORAS_PRUEBA", "8"))
+fondo, frases_mls = [], []
+for a, t in mls("train", 1.0):
+    fondo.append(a)
+    if t:
+        frases_mls.append(t)
+habla_train = fondo
+p("habla de fondo: %d grabaciones (1 h)" % len(fondo))
 
 def generar(voces, frases, por_frase, repeticiones, positivo, habla, tope):
     clips, info = [], []
@@ -355,30 +359,78 @@ def generar(voces, frases, por_frase, repeticiones, positivo, habla, tope):
     return clips, info
 
 
+VT, VP = lista_voces(False), lista_voces(True)
+p("voces para entrenar: %d · voces solo para la prueba: %d (%s)" % (len(VT), len(VP), ", ".join(v[0] for v in VP)))
+POS = positivas()
+
+# Frases de libro (las transcripciones de MLS) dichas por las MISMAS voces sintéticas: así el detector no puede
+# aprender «voz sintética = nexa» y tiene que fijarse en la palabra
+trozos_mls = []
+for t in frases_mls:
+    w = t.split()
+    for _ in range(2):
+        if len(w) > 4:
+            n = rng.randint(3, 9); i0 = rng.randrange(max(1, len(w) - n))
+            trozos_mls.append(" ".join(w[i0:i0 + n]))
+rng.shuffle(trozos_mls)
+
 p("\n1. Ejemplos para entrenar")
 pos_t, _ = generar(VT, POS * 2, 30, 3, True, habla_train, 12000)
 trampa_t, _ = generar(VT, TRAMPAS, 30, 2, False, habla_train, 7000)
 alma_t, _ = generar(VT, ALMA_TRAIN, 4, 1, False, habla_train, 1500)
 comun_t, _ = generar(VT, FRASES_COMUNES, 15, 1, False, habla_train, 600)
-p("  llamadas %d · trampas %d · voz de Nexa %d · frases comunes %d" % (len(pos_t), len(trampa_t), len(alma_t), len(comun_t)))
-
-# Habla real y ruido como negativos (ventanas de 2 s cada 1 s)
-neg_habla = []
-for t in habla_train:
-    for i in range(0, max(1, len(t) - CLIP), SR):
-        w = t[i:i + CLIP]
-        if len(w) == CLIP:
-            neg_habla.append(ensuciar(w, None, fuerte=False) if rng.random() < 0.3 else w)
-neg_ruido = [np.clip(ruido_color(CLIP) * rng.uniform(0.001, 0.3), -1, 1) for _ in range(1500)]
-p("  ventanas de habla real %d · de ruido %d" % (len(neg_habla), len(neg_ruido)))
+libro_t, _ = generar(VT, trozos_mls[:int(os.environ.get("FRASES_LIBRO", "2500"))], 1, 1, False, habla_train, 3000)
+p("  llamadas %d · trampas %d · voz de Nexa %d · frases comunes %d · frases de libro %d" % (
+    len(pos_t), len(trampa_t), len(alma_t), len(comun_t), len(libro_t)))
 
 p("\n2. Rasgos")
+
+
+def secuencia(audio):
+    """Todos los rasgos de un audio largo, uno cada 80 ms: (n, 96)."""
+    x = a_int16(audio)
+    if len(x) < SR * 1.5:
+        x = np.pad(x, (int(SR * 1.5) - len(x), 0))
+    e = RASGOS._get_embeddings(x)
+    return np.asarray(e, dtype=np.float32).reshape(-1, 96)
+
+
+class Bolsa:
+    """Ventanas de 16 rasgos tomadas de secuencias largas, sin copiarlas (un solo arreglo y sus comienzos)."""
+    def __init__(self):
+        self.partes, self.inicios, self.pesos, self.n = [], [], [], 0
+
+    def poner(self, e, peso, paso=2):
+        if len(e) < 16:
+            return
+        self.partes.append(e.astype(np.float16))
+        self.inicios.append(self.n + np.arange(0, len(e) - 15, paso))
+        self.pesos.append(np.full(len(self.inicios[-1]), peso, np.float32))
+        self.n += len(e)
+
+    def cerrar(self):
+        self.E = np.concatenate(self.partes); self.I = np.concatenate(self.inicios); self.W = np.concatenate(self.pesos)
+        del self.partes
+        return self
+
+    def tomar(self, idx):
+        return self.E[self.I[idx][:, None] + np.arange(16)].astype(np.float32)
+
+
 Xp = rasgos(pos_t)
-Xn = np.concatenate([rasgos(trampa_t), rasgos(alma_t), rasgos(comun_t), rasgos(neg_habla), rasgos(neg_ruido)])
-Wn = np.concatenate([np.full(len(trampa_t), 3.0), np.full(len(alma_t), 2.0), np.full(len(comun_t), 1.5),
-                     np.full(len(neg_habla), 1.0), np.full(len(neg_ruido), 1.0)]).astype(np.float32)
-p("  positivos %s · negativos %s" % (Xp.shape, Xn.shape))
-del pos_t, trampa_t, alma_t, comun_t, neg_habla, neg_ruido
+neg = Bolsa()
+for grupo, peso in ((trampa_t, 3.0), (alma_t, 2.0), (comun_t, 1.5), (libro_t, 2.0)):
+    for x in grupo:
+        neg.poner(secuencia(x), peso, paso=1)
+del pos_t, trampa_t, alma_t, comun_t, libro_t
+for _ in range(800):
+    neg.poner(secuencia(np.clip(ruido_color(CLIP * 2) * rng.uniform(0.001, 0.3), -1, 1)), 1.0)
+horas_neg = 0.0
+for a, _ in mls("train", H_TRAIN, saltar_h=1.0):
+    neg.poner(secuencia(a), 1.0, paso=2)
+    horas_neg += len(a) / SR / 3600
+neg.cerrar()
+p("  positivos %s · ventanas negativas %d (habla real de entrenamiento: %.1f h)" % (Xp.shape, len(neg.I), horas_neg))
 
 # ───────────────────────── 3. Entrenar ─────────────────────────
 import torch
@@ -388,68 +440,82 @@ torch.manual_seed(11)
 
 
 class Detector(nn.Module):
-    def __init__(self, ancho=64):
+    def __init__(self, ancho=64, caida=0.3):
         super().__init__()
         self.red = nn.Sequential(nn.Flatten(), nn.Linear(16 * 96, ancho), nn.LayerNorm(ancho), nn.ReLU(),
                                  nn.Linear(ancho, ancho), nn.LayerNorm(ancho), nn.ReLU(), nn.Linear(ancho, 1), nn.Sigmoid())
+        self.caida = nn.Dropout(caida)
 
     def forward(self, x):
-        return self.red(x)
+        r = self.red
+        h = r[3](r[2](r[1](r[0](x))))
+        if self.training:
+            h = self.caida(h)
+        h = r[6](r[5](r[4](h)))
+        if self.training:
+            h = self.caida(h)
+        return r[8](r[7](h))
 
 
-def entrenar(Xp, Xn, Wn, pasos=12000, ancho=64):
+def entrenar(Xp, bolsa, extra=None, pasos=15000, ancho=64):
     m = Detector(ancho)
-    opt = torch.optim.AdamW(m.parameters(), lr=1e-3, weight_decay=1e-3)
-    Xp_t, Xn_t, Wn_t = torch.tensor(Xp), torch.tensor(Xn), torch.tensor(Wn)
+    opt = torch.optim.AdamW(m.parameters(), lr=1e-3, weight_decay=1e-2)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, pasos)
+    Xp_t = torch.tensor(Xp)
     bce = nn.BCELoss(reduction="none")
     for paso in range(pasos):
+        m.train()
         ip = torch.randint(0, len(Xp_t), (256,))
-        ineg = torch.randint(0, len(Xn_t), (768,))
-        x = torch.cat([Xp_t[ip], Xn_t[ineg]])
-        y = torch.cat([torch.ones(256), torch.zeros(768)])
-        # Los falsos despertares cuestan más a medida que avanza (como openWakeWord)
-        w = torch.cat([torch.ones(256), Wn_t[ineg] * (1 + 9 * paso / pasos)])
-        out = m(x).squeeze(1)
-        loss = (bce(out, y) * w).mean()
-        opt.zero_grad(); loss.backward(); opt.step()
-        if paso % 2000 == 0:
+        ineg = np.random.randint(0, len(bolsa.I), 1536)
+        xn = torch.tensor(bolsa.tomar(ineg)); wn = torch.tensor(bolsa.W[ineg])
+        if extra is not None and len(extra) > 0:
+            ie = np.random.randint(0, len(extra), 256)
+            xn = torch.cat([xn, torch.tensor(extra[ie])]); wn = torch.cat([wn, torch.full((256,), 4.0)])
+        x = torch.cat([Xp_t[ip], xn])
+        y = torch.cat([torch.full((256,), 0.95), torch.zeros(len(xn))])
+        w = torch.cat([torch.ones(256), wn * (1 + 19 * paso / pasos)])
+        loss = (bce(m(x).squeeze(1), y) * w).mean()
+        opt.zero_grad(); loss.backward(); opt.step(); sched.step()
+        if paso % 3000 == 0:
             p("  paso %d · pérdida %.4f" % (paso, loss.item()))
     m.eval()
     return m
 
 
-p("\n3. Entrenar")
-modelo = entrenar(Xp, Xn, Wn)
+def puntuar(m, ventanas):
+    with torch.no_grad():
+        return np.concatenate([m(torch.tensor(ventanas[i:i + 4096])).squeeze(1).numpy() for i in range(0, len(ventanas), 4096)]) if len(ventanas) else np.zeros(0)
+
+
+def ventanas_de(e):
+    return np.stack([e[i:i + 16] for i in range(len(e) - 15)]) if len(e) >= 16 else np.zeros((0, 16, 96), np.float32)
+
+
+p("\n3. Entrenar el detector")
+modelo = entrenar(Xp, neg)
 onnx_ruta = os.path.join(SALIDA, "nexa.onnx")
 torch.onnx.export(modelo, torch.zeros(1, 16, 96), onnx_ruta, input_names=["x"], output_names=["nexa"], opset_version=13, dynamo=False)
-p("  modelo guardado: %d bytes" % os.path.getsize(onnx_ruta))
-del Xp, Xn
+p("  detector guardado: %d bytes" % os.path.getsize(onnx_ruta))
+
+# Segundo paso: un verificador entrenado con los falsos del detector en otras horas de habla (que tampoco se usan al probar)
+p("\n3b. Verificador: los falsos del detector en %.0f h de habla que no vio" % H_MINAR)
+duros = []
+for a, _ in mls("train", H_MINAR, saltar_h=1.0 + H_TRAIN):
+    v = ventanas_de(secuencia(a))
+    if len(v):
+        sc = puntuar(modelo, v)
+        duros.extend(v[sc >= 0.3])
+duros = np.array(duros, dtype=np.float32) if duros else np.zeros((0, 16, 96), np.float32)
+p("  ventanas que lo engañaron: %d" % len(duros))
+torch.manual_seed(12)
+verificador = entrenar(Xp, neg, extra=duros, pasos=15000)
+ver_ruta = os.path.join(SALIDA, "verificador.onnx")
+torch.onnx.export(verificador, torch.zeros(1, 16, 96), ver_ruta, input_names=["x"], output_names=["nexa"], opset_version=13, dynamo=False)
 
 # ───────────────────────── 4. Medir con lo que no vio ─────────────────────────
-from openwakeword.model import Model as OWW
-
-
-DET = OWW(wakeword_models=[onnx_ruta], inference_framework="onnx")
-
-
-def puntajes(audio):
-    d = DET
-    d.reset()
-    x = a_int16(audio)
-    s = []
-    for i in range(0, len(x) - 1279, 1280):
-        r = d.predict(x[i:i + 1280])
-        s.append(list(r.values())[0])
-    return np.array(s)
-
-
-def despierta(audio, umbral):
-    return bool(np.max(puntajes(np.concatenate([np.zeros(SR, np.float32), audio, np.zeros(SR // 2, np.float32)]))) >= umbral)
-
-
-p("\n4. Prueba con voces y habla que no vio al entrenar")
-UMBRALES = [0.3, 0.5, 0.7, 0.85, 0.95]
+p("\n4. Prueba con voces y personas que no se usaron al entrenar ni al ajustar")
 prueba_pos = {"sola": [], "con": [], "orden": []}
+fondo_prueba = [a for a, _ in mls("dev", 0.5)]
 for tipo, texto in POS:
     for voz in VP:
         a = decir(voz, texto, rng.uniform(0.85, 1.15))
@@ -460,69 +526,79 @@ for tipo, texto in POS:
             if cond == "limpio":
                 x = a
             elif cond == "ruido":
-                x = mezclar(a, ruido_color(len(a)) + tomar(habla_prueba, len(a)), rng.uniform(5, 15))
+                x = mezclar(a, ruido_color(len(a)) + tomar(fondo_prueba, len(a)), rng.uniform(5, 15))
             else:
                 x = eco(normal(a, 0.08))
-            prueba_pos[tipo].append((cond, np.clip(x, -1, 1).astype(np.float32)))
-pp = {t: [(c, np.max(puntajes(np.concatenate([np.zeros(SR, np.float32), x, np.zeros(SR // 2, np.float32)])))) for c, x in v]
-      for t, v in prueba_pos.items()}
-
-trampas_p = []
+            prueba_pos[tipo].append((cond, ventanas_de(secuencia(np.concatenate([np.zeros(SR, np.float32), np.clip(x, -1, 1), np.zeros(SR // 2, np.float32)])))))
+otras = []
 for texto in TRAMPAS + FRASES_COMUNES:
     for voz in VP:
         a = decir(voz, texto, rng.uniform(0.85, 1.15))
         if a is not None:
-            trampas_p.append((texto, normal(a, 0.5)))
-alma_p = []
+            otras.append(("trampa", texto, ventanas_de(secuencia(np.concatenate([np.zeros(SR, np.float32), normal(a, 0.5), np.zeros(SR // 2, np.float32)])))))
 for texto in ALMA_PRUEBA:
-    voz = rng.choice(VP)
-    a = decir(voz, texto, rng.uniform(0.85, 1.15))
+    a = decir(rng.choice(VP), texto, rng.uniform(0.85, 1.15))
     if a is not None:
-        alma_p.append((texto, normal(a, 0.5)))
-pt = [(t, np.max(puntajes(np.concatenate([np.zeros(SR, np.float32), a, np.zeros(SR // 2, np.float32)])))) for t, a in trampas_p]
-pa = [(t, np.max(puntajes(np.concatenate([np.zeros(SR, np.float32), a, np.zeros(SR // 2, np.float32)])))) for t, a in alma_p]
+        otras.append(("alma", texto, ventanas_de(secuencia(np.concatenate([np.zeros(SR, np.float32), normal(a, 0.5), np.zeros(SR // 2, np.float32)])))))
 
-# Habla continua de otras personas: se cuentan los despertares (con 2 s de pausa entre uno y otro)
-continua = np.concatenate(habla_prueba)
-horas = len(continua) / SR / 3600
-sc = puntajes(continua)
+# Habla continua de personas que no están en el entrenamiento (MLS «test»: otras personas, otros libros)
+cont_a, cont_v, cont_seg = [], [], 0.0
+for a, _ in mls("test", H_PRUEBA):
+    v = ventanas_de(secuencia(a))
+    if len(v):
+        cont_a.append(puntuar(modelo, v)); cont_v.append(puntuar(verificador, v))
+    cont_seg += len(a) / SR
+horas = cont_seg / 3600
 
 
-def contar(s, umbral):
+def decide(sa, sv, u, seguidos, uv):
+    """¿Despierta? sa/sv: puntajes de cada 80 ms; pide `seguidos` trozos seguidos ≥ u y, si uv, el verificador ≥ uv."""
+    ok = (sa >= u)
+    if uv is not None:
+        ok &= (sv >= uv)
+    if seguidos > 1:
+        c = np.convolve(ok.astype(np.int32), np.ones(seguidos, np.int32), mode="full")[:len(ok)]
+        ok = c >= seguidos
+    return ok
+
+
+def contar(ok):
     n, ult = 0, -100
-    for i, v in enumerate(s):
-        if v >= umbral and i - ult > 25:
-            n += 1
-            ult = i
+    for i in np.flatnonzero(ok):
+        if i - ult > 25:
+            n += 1; ult = i
     return n
 
 
-p("habla continua de prueba: %.2f h · trampas: %d · voz de Nexa: %d" % (horas, len(pt), len(pa)))
+pp = {t: [(c, puntuar(modelo, v), puntuar(verificador, v)) for c, v in l] for t, l in prueba_pos.items()}
+oo = [(g, t, puntuar(modelo, v), puntuar(verificador, v)) for g, t, v in otras]
+p("audio de prueba: %d llamadas de %d voces que no vio · %d frases trampa y de Nexa · %.1f h de habla continua de otras personas" % (
+    sum(len(v) for v in pp.values()), len(VP), len(oo), horas))
+filas = []
+for u in (0.5, 0.7, 0.85, 0.95):
+    for seguidos in (1, 2, 3):
+        for uv in (None, 0.5, 0.8):
+            r = {}
+            for tipo, l in pp.items():
+                r[tipo] = (sum(1 for _, a, v in l if decide(a, v, u, seguidos, uv).any()), len(l))
+            ft = sum(1 for g, _, a, v in oo if g == "trampa" and decide(a, v, u, seguidos, uv).any())
+            fa = sum(1 for g, _, a, v in oo if g == "alma" and decide(a, v, u, seguidos, uv).any())
+            fc = sum(contar(decide(a, v, u, seguidos, uv)) for a, v in zip(cont_a, cont_v))
+            filas.append((u, seguidos, uv, r, ft, fa, fc))
+nt = sum(1 for g, *_ in oo if g == "trampa"); na = sum(1 for g, *_ in oo if g == "alma")
+p("\numbral · seguidos · verificador | «nexa» sola | «oye/hey/hola nexa» | «nexa + orden» | trampas | voz de Nexa | falsos en %.1f h (por hora)" % horas)
 mejor = None
-for u in UMBRALES:
-    linea = []
-    total_b = total_n = 0
-    for tipo in ("sola", "con", "orden"):
-        b = sum(1 for _, s in pp[tipo] if s >= u)
-        linea.append("%s %d/%d (%.0f%%)" % ({"sola": "«nexa» sola", "con": "«oye/hey/hola nexa»", "orden": "«nexa + orden»"}[tipo],
-                                             b, len(pp[tipo]), 100 * b / max(1, len(pp[tipo]))))
-        total_b += b; total_n += len(pp[tipo])
-    por_cond = {}
-    for tipo in pp:
-        for c, s in pp[tipo]:
-            x, y = por_cond.get(c, (0, 0)); por_cond[c] = (x + (s >= u), y + 1)
-    ft = [t for t, s in pt if s >= u]
-    fa = [t for t, s in pa if s >= u]
-    fh = contar(sc, u) / max(horas, 1e-9)
-    p("\n== umbral %.2f ==" % u)
-    p("aciertos: %d de %d (%.0f%%) · %s" % (total_b, total_n, 100 * total_b / total_n, " · ".join(linea)))
-    p("  por condición: " + " · ".join("%s %d/%d" % (c, x, y) for c, (x, y) in por_cond.items()))
-    p("falsos en habla continua: %d en %.2f h = %.2f por hora" % (contar(sc, u), horas, fh))
-    p("falsos con trampas y frases comunes: %d de %d%s" % (len(ft), len(pt), (" · " + " | ".join(sorted(set(ft))[:8])) if ft else ""))
-    p("falsos con la voz de Nexa: %d de %d" % (len(fa), len(pa)))
-    if total_b / total_n >= 0.9 and fh < 1 and (mejor is None or u < mejor[0]):
-        mejor = (u, total_b / total_n, fh)
-p("\nmeta (90%% y menos de un falso por hora): %s" % ("SÍ, umbral %.2f: %.0f%% y %.2f por hora" % (mejor[0], 100 * mejor[1], mejor[2]) if mejor else "no se llega"))
-json.dump({"umbrales": UMBRALES, "meta": mejor}, open(os.path.join(SALIDA, "meta.json"), "w"))
+for u, sg, uv, r, ft, fa, fc in filas:
+    pct = {k: 100.0 * a / max(1, b) for k, (a, b) in r.items()}
+    p("%.2f · %d · %s | %d/%d (%.0f%%) | %d/%d (%.0f%%) | %d/%d (%.0f%%) | %d/%d | %d/%d | %d (%.2f)" % (
+        u, sg, "no" if uv is None else "%.1f" % uv, r["sola"][0], r["sola"][1], pct["sola"], r["con"][0], r["con"][1], pct["con"],
+        r["orden"][0], r["orden"][1], pct["orden"], ft, nt, fa, na, fc, fc / max(horas, 1e-9)))
+    if min(pct["sola"], pct["con"]) >= 90 and fc / max(horas, 1e-9) < 1 and (mejor is None or fc < mejor[-1]):
+        mejor = (u, sg, uv, pct["sola"], pct["con"], fc)
+p("\nmeta (90%% en «nexa» sola y en «oye/hey/hola nexa», y menos de un falso por hora en %.1f h): %s" % (
+    horas, ("SÍ: umbral %.2f, %d seguidos, verificador %s · %.0f%% y %.0f%% · %d falsos" % mejor) if mejor else "no se llega"))
+p("nota: con %.1f h de habla, aunque salgan 0 falsos solo se puede afirmar (con 95%% de confianza) menos de %.2f por hora; con %d falsos, el número es una estimación." % (
+    horas, 3.0 / max(horas, 1e-9), mejor[-1] if mejor else -1))
+json.dump({"meta": mejor, "horas_prueba": horas}, open(os.path.join(SALIDA, "meta.json"), "w"))
 p("tiempo total: %.0f min" % ((time.time() - T0) / 60))
 REP.close()

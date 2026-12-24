@@ -25,8 +25,10 @@ jobs:
     permissions:
       contents: write
     env:
-      HORAS_TRAIN: '3'
-      HORAS_PRUEBA: '2'
+      HORAS_TRAIN: '30'
+      HORAS_MINAR: '4'
+      HORAS_PRUEBA: '8'
+      FRASES_LIBRO: '2500'
       TOPE_GENERAR_S: '9000'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
