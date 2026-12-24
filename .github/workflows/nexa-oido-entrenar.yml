@@ -65,6 +65,8 @@ jobs:
           ls -la "$BASE"
           sha256sum "$BASE"/melspectrogram.tflite "$BASE"/embedding_model.tflite | tee -a "$RUNNER_TEMP/vista/informe.txt"
           python .github/nexa-oido/movil.py "$RUNNER_TEMP/vista" "$BASE" | tee -a "$RUNNER_TEMP/vista/informe.txt"
+          # Los modelos base (Apache 2.0) junto a los resultados, para medir un audio suelto sin bajarlos de otro lado
+          cp "$BASE"/melspectrogram.onnx "$BASE"/embedding_model.onnx "$RUNNER_TEMP/vista/" 2>/dev/null || true
       - name: Resumen
         if: always()
         run: |

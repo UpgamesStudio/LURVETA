@@ -77,6 +77,7 @@ def positivas():
         f.append(("sola", x))
     for x in LLAMADA_CON:
         f.append(("con", x))
+        f.append(("con", x))          # es como más la llaman: el doble de ejemplos
     for o in ORDENES:
         f.append(("orden", "nexa " + o))
         f.append(("orden", "oye nexa, " + o))
@@ -348,7 +349,11 @@ def generar(voces, frases, por_frase, repeticiones, positivo, habla, tope):
             a = decir(voz, texto, rng.uniform(0.8, 1.25))
             if a is None or len(a) < SR * 0.15:
                 continue
-            a = normal(a[np.argmax(np.abs(a) > 0.01):], 0.5)
+            voz_on = np.flatnonzero(np.abs(a) > 0.01 * np.max(np.abs(a)) / 0.5) if np.max(np.abs(a)) > 0 else []
+            if len(voz_on) == 0:
+                continue
+            # Sin el silencio de antes ni el de después: así «nexa» queda de verdad al final del ejemplo
+            a = normal(a[voz_on[0]:voz_on[-1] + int(SR * 0.05)], 0.5)
             base_a = a
             for _ in range(repeticiones):
                 a = tono(base_a, rng.uniform(0.84, 1.2)) if positivo and rng.random() < 0.6 else base_a
