@@ -544,7 +544,7 @@ if SOLO:
 p("\n4. Prueba con voces y personas que no se usaron al entrenar ni al ajustar")
 prueba_pos = {"sola": [], "con": [], "orden": []}
 fondo_prueba = [a for a, _ in mls("dev", 0.5)]
-for tipo, texto in POS:
+for tipo, texto in dict.fromkeys(POS):       # sin los ejemplos repetidos del entrenamiento
     for voz in VP:
         a = decir(voz, texto, rng.uniform(0.85, 1.15))
         if a is None:
@@ -557,7 +557,7 @@ for tipo, texto in POS:
                 x = mezclar(a, ruido_color(len(a)) + tomar(fondo_prueba, len(a)), rng.uniform(5, 15))
             else:
                 x = eco(normal(a, 0.08))
-            prueba_pos[tipo].append((cond, ventanas_de(secuencia(np.concatenate([np.zeros(SR, np.float32), np.clip(x, -1, 1), np.zeros(SR // 2, np.float32)])))))
+            prueba_pos[tipo].append(((cond, voz[0], texto), ventanas_de(secuencia(np.concatenate([np.zeros(SR, np.float32), np.clip(x, -1, 1), np.zeros(SR // 2, np.float32)])))))
 otras = []
 for texto in TRAMPAS + FRASES_COMUNES:
     for voz in VP:
@@ -629,6 +629,28 @@ p("\nmeta (90%% en «nexa» sola y en «oye/hey/hola nexa», y menos de un falso
     horas, ("SÍ: umbral %.2f, %d seguidos, verificador %s · %.0f%% y %.0f%% · %d falsos" % mejor) if mejor else "no se llega"))
 p("nota: con %.1f h de habla, aunque salgan 0 falsos solo se puede afirmar (con 95%% de confianza) menos de %.2f por hora; con %d falsos, el número es una estimación." % (
     horas, 3.0 / max(horas, 1e-9), mejor[-1] if mejor else -1))
+# Dónde falla: por condición, por voz y por frase, con dos ajustes que casi llegan
+for u, sg, uv in [(0.5, 1, 0.5), (0.85, 2, 0.3)]:
+    p("\ndónde falla con umbral %.2f · %d seguidos · verificador %s:" % (u, sg, uv))
+    for nombre, clave in (("condición", 0), ("voz", 1)):
+        cuentas = {}
+        for tipo, l in pp.items():
+            if tipo == "orden":
+                continue
+            for c, a, v in l:
+                k = c[clave]; t = cuentas.setdefault(k, [0, 0])
+                t[0] += int(decide(a, v, u, sg, uv).any()); t[1] += 1
+        p("  por %s: %s" % (nombre, " · ".join("%s %d/%d" % (k, a, b) for k, (a, b) in sorted(cuentas.items()))))
+    falla = {}
+    for tipo in ("sola", "con"):
+        for c, a, v in pp[tipo]:
+            t = falla.setdefault(c[2], [0, 0]); t[0] += int(decide(a, v, u, sg, uv).any()); t[1] += 1
+    p("  por frase: %s" % " · ".join("«%s» %d/%d" % (k, a, b) for k, (a, b) in falla.items()))
+    mx = {}
+    for c, a, v in pp["sola"] + pp["con"]:
+        if not decide(a, v, u, sg, uv).any():
+            mx.setdefault(c[0], []).append(float(a.max()) if len(a) else 0.0)
+    p("  puntaje más alto en las que no oyó: %s" % " · ".join("%s %s" % (k, ",".join("%.2f" % x for x in sorted(l)[-6:])) for k, l in mx.items()))
 json.dump({"meta": mejor, "horas_prueba": horas}, open(os.path.join(SALIDA, "meta.json"), "w"))
 p("tiempo total: %.0f min" % ((time.time() - T0) / 60))
 REP.close()
