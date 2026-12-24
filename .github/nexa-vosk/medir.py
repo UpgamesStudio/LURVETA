@@ -96,7 +96,17 @@ def oir(audio, gramatica):
     return " ".join(t.get("text", "") for t in textos).strip(), palabras
 
 
+INICIO = False      # «solo al inicio»: la palabra clave abre la frase (tras «oye», «hey» u «hola» si los hay)
+
+
 def despierta(palabras, clave, minimo):
+    if INICIO:
+        resto = [w for w in palabras if w["word"] not in ("oye", "hey", "hola", "[unk]")]
+        if not resto:
+            return False
+        w = resto[0]
+        previas = [x for x in palabras if x["end"] <= w["start"] and x["word"] not in ("oye", "hey", "hola")]
+        return w["word"] in clave and w.get("conf", 0) >= minimo and not previas
     return any(w["word"] in clave and w.get("conf", 0) >= minimo for w in palabras)
 
 
@@ -129,7 +139,7 @@ for w, n in oidas.most_common(20):
     p("  «%s»: %d" % (w, n))
 
 # Las gramáticas que se comparan: con la palabra que el modelo conozca para «nexa»
-claves = [w for w in ["nexa", "nexo", "anexa", "nexus", "neza", "nesa", "next", "nexos", "anexo"] if w in vocab]
+claves = [w for w in ["nexa", "nexo", "neza", "next"] if w in vocab]
 if not claves:
     p("NINGUNA palabra cercana a «nexa» está en el vocabulario")
 gramaticas = {}
@@ -141,9 +151,12 @@ if len(juntas) > 1:
     gramaticas["juntas: " + " ".join(juntas)] = ([x for w in juntas for x in (w, "oye " + w, "hey " + w, "hola " + w)] + ["[unk]"], set(juntas))
 gramaticas["libre"] = (None, set(w for w, _ in oidas.most_common(3)) | {"nexa"})
 
-for nombre, (gram, clave) in gramaticas.items():
-    for minimo in (0.5, 0.75, 0.9):
-        p("\n== lista corta «%s» · confianza mínima %.2f ==" % (nombre, minimo))
+variantes = [(n, g, c, m, False) for n, (g, c) in gramaticas.items() for m in (0.75, 0.9)]
+variantes += [(n, g, c, m, True) for n, (g, c) in gramaticas.items() if n != "libre" for m in (0.6, 0.75, 0.9)]
+for nombre, gram, clave, minimo, inicio in variantes:
+    INICIO = inicio
+    if True:
+        p("\n== lista corta «%s»%s · confianza mínima %.2f ==" % (nombre, " · solo al inicio" if inicio else "", minimo))
         bien = total = 0
         por_ruido = {}
         for frase in LLAMADAS:

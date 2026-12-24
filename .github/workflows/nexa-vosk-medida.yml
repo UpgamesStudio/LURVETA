@@ -31,7 +31,7 @@ jobs:
       - name: Voz sintética y Vosk
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng > /dev/null
-          python3 -m pip install --quiet vosk==0.3.45 numpy
+          python3 -m pip install --quiet vosk==0.3.45 numpy sherpa-onnx==1.12.20 sentencepiece
       - name: Modelo español pequeño (fuente oficial)
         run: |
           mkdir -p "$RUNNER_TEMP/modelo" && cd "$RUNNER_TEMP/modelo"
@@ -39,12 +39,21 @@ jobs:
           echo "sha256 del modelo: $(sha256sum m.zip | cut -d' ' -f1)" | tee "$RUNNER_TEMP/huella.txt"
           echo "peso del modelo: $(stat -c%s m.zip)" | tee -a "$RUNNER_TEMP/huella.txt"
           unzip -q m.zip
+      - name: Buscador de palabras clave de sherpa-onnx (fuente oficial)
+        run: |
+          mkdir -p "$RUNNER_TEMP/kws" && cd "$RUNNER_TEMP/kws"
+          K=sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
+          curl -fsSL -o k.tar.bz2 "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/$K.tar.bz2"
+          echo "sha256 del buscador: $(sha256sum k.tar.bz2 | cut -d' ' -f1)" | tee -a "$RUNNER_TEMP/huella.txt"
+          echo "peso del buscador: $(stat -c%s k.tar.bz2)" | tee -a "$RUNNER_TEMP/huella.txt"
+          tar xjf k.tar.bz2 && ls "$K"
       - name: Medir
         run: |
           mkdir -p "$RUNNER_TEMP/vista"
           cp "$RUNNER_TEMP/huella.txt" "$RUNNER_TEMP/vista/"
           python3 .github/nexa-vosk/medir.py "$RUNNER_TEMP/modelo/$MODELO" apps/nexa-android/android/app/src/main/assets/alma-frases.txt "$RUNNER_TEMP/vista/medida-vosk.txt"
-          { echo '```'; cat "$RUNNER_TEMP/vista/huella.txt" "$RUNNER_TEMP/vista/medida-vosk.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          python3 .github/nexa-vosk/medir-sherpa.py "$RUNNER_TEMP/kws/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01" apps/nexa-android/android/app/src/main/assets/alma-frases.txt "$RUNNER_TEMP/vista/medida-sherpa.txt" || echo "sherpa-onnx falló" >> "$RUNNER_TEMP/vista/medida-sherpa.txt"
+          { echo '```'; cat "$RUNNER_TEMP/vista/huella.txt" "$RUNNER_TEMP/vista/medida-vosk.txt" "$RUNNER_TEMP/vista/medida-sherpa.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Publicar en la rama capturas-nexa-vosk
         if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         run: |
