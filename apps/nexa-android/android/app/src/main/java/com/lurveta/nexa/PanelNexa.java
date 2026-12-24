@@ -911,6 +911,24 @@ final class PanelNexa {
         if (Build.VERSION.SDK_INT >= 30) { p.setFitInsetsTypes(0); p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; }
     }
 
+    /**
+     * 0.6.1: antes de que Nexa toque otra app, nada suyo tapa toda la pantalla. Una página entera (la llamada, «Contesto
+     * por ti», lo urgente) se quita; el panel de siempre, que deja ver la app, se queda. Espera a que esté hecho.
+     */
+    void antesDeTocarOtraApp() {
+        final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
+        ui.post(() -> {
+            try {
+                ui.removeCallbacks(quitaAparte);
+                if (aparte != null) { quitar(aparte); aparte = null; Registro.i(TAG, "panel: quito la página aparte antes de tocar otra app"); }
+                if (panel != null && pPanel != null && pPanel.height == WindowManager.LayoutParams.MATCH_PARENT) { Registro.i(TAG, "panel: quito la pantalla entera antes de tocar otra app"); cerrarYa(false); }
+            } catch (Exception ignorada) { /* ya no estaba */ }
+            listo.countDown();
+        });
+        if (Looper.myLooper() == Looper.getMainLooper()) return;
+        try { listo.await(2, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
     void sinAparte() { ui.post(() -> { ui.removeCallbacks(quitaAparte); quitaAparte.run(); }); }
 
     /** El aro de Órbita grande de la pantalla 2-4 (radio 96, trazo 16, el punto a -45°) con el nombre y la app dentro. */

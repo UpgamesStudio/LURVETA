@@ -2026,6 +2026,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private boolean tocar(Nodo n) {
+        if (panel != null && n.info != null && !getPackageName().contentEquals(s(n.info.getPackageName()))) panel.antesDeTocarOtraApp();
         for (AccessibilityNodeInfo x = n.info; x != null; x = x.getParent()) {
             if (x.isClickable() && x.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
         }
@@ -2033,6 +2034,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private boolean toque(float x, float y) {
+        if (panel != null) panel.antesDeTocarOtraApp();
         Path p = new Path();
         p.moveTo(x, y);
         return dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(p, 0, 70)).build(), null, null);
@@ -2432,6 +2434,7 @@ public class ManosNexa extends AccessibilityService {
         String para = aQuien(c, nombre), por = porDonde == null || porDonde.isEmpty() ? "" : " por " + porDonde;
         for (int vez = 1; vez <= Math.max(1, x.veces); vez++) {
             if (parar) return new Hecho("whatsapp", false, "Paré. " + (vez > 1 ? "Alcancé a enviar " + (vez - 1) + "." : "No envié nada."));
+            if (panel != null) panel.antesDeTocarOtraApp();
             Bundle b = new Bundle();
             b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, x.texto);
             c.campo.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
@@ -2458,7 +2461,7 @@ public class ManosNexa extends AccessibilityService {
                 // No se sabe: se dice tal cual y no se vuelve a enviar, para que nunca le llegue dos veces
                 Registro.i(TAG, "mensajes: toqué enviar y no pude comprobar si salió; no lo vuelvo a enviar");
                 ultimoTexto = x.texto; ultimoEnvio = SystemClock.uptimeMillis(); ultimoEscrito = "";
-                return new Hecho("whatsapp", true, (vez > 1 ? "Envié " + (vez - 1) + ". Del siguiente, t" : "T") + "oqué enviar" + (para.isEmpty() ? "" : " " + para) + ", pero no alcancé a confirmar que salió. Míralo en el chat antes de pedírmelo otra vez").mudo();
+                return new Hecho("whatsapp", true, (vez > 1 ? "Envié " + (vez - 1) + ". Del siguiente, t" : "T") + "oqué enviar" + (para.isEmpty() ? "" : " " + para) + ", pero no alcancé a confirmar que salió. No lo vuelvo a enviar, para que no le llegue dos veces").mudo();
             }
             Registro.i(TAG, "mensajes: enviado y comprobado (" + vez + " de " + Math.max(1, x.veces) + ")");
             if (vez < x.veces) dormir(500);
