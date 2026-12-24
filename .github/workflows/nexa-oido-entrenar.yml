@@ -30,16 +30,23 @@ jobs:
       TOPE_GENERAR_S: '9000'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      # Kokoro pide Python menor que 3.13: se usa el 3.11 que ya trae la máquina de GitHub
+      - name: Python 3.11
+        run: |
+          PY=$(ls -d /opt/hostedtoolcache/Python/3.11.*/x64/bin 2>/dev/null | tail -1)
+          [ -n "$PY" ] || { echo "no hay Python 3.11 en la máquina"; ls /opt/hostedtoolcache/Python || true; exit 1; }
+          echo "$PY" >> "$GITHUB_PATH"
+          "$PY/python" --version
       - name: Herramientas (voces, openWakeWord, PyTorch CPU)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng > /dev/null
-          python3 -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
-          python3 -m pip install --quiet "openwakeword==0.6.0" onnxruntime numpy scipy "kokoro>=0.9.4" soundfile piper-tts pyarrow huggingface_hub onnx
-          python3 -m pip list 2>/dev/null | grep -iE "^(torch|openwakeword|onnxruntime|kokoro|misaki|piper-tts|onnx) " || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng libsndfile1 > /dev/null
+          python -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --quiet "openwakeword==0.6.0" onnxruntime numpy scipy "kokoro>=0.9.4" soundfile piper-tts pyarrow huggingface_hub onnx
+          python -m pip list 2>/dev/null | grep -iE "^(torch|openwakeword|onnxruntime|kokoro|misaki|piper-tts|onnx) " || true
       - name: Entrenar y medir
         run: |
           mkdir -p "$RUNNER_TEMP/vista"
-          python3 .github/nexa-oido/entrenar.py "$RUNNER_TEMP/trabajo" .github/nexa-vosk/frases-de-nexa.txt "$RUNNER_TEMP/vista"
+          python .github/nexa-oido/entrenar.py "$RUNNER_TEMP/trabajo" .github/nexa-vosk/frases-de-nexa.txt "$RUNNER_TEMP/vista"
       - name: Resumen
         if: always()
         run: |
