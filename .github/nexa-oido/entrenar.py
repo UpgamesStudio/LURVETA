@@ -201,6 +201,16 @@ def lista_voces(prueba):
                 a, b = rng.sample(base + otras, 2)
                 w = rng.uniform(0.3, 0.7)
                 vs.append(("kokoro:%s+%s" % (a, b), KV[a] * w + KV[b] * (1 - w)))
+            # Voces de mujer: en la tercera vuelta casi no oía a una mujer que no conocía (2 de 36)
+            mujeres = [v for v in base + otras if len(v) > 1 and v[1] == "f"]
+            ya = {n for n, _ in vs}
+            for v in mujeres:
+                if "kokoro:" + v not in ya:
+                    vs.append(("kokoro:" + v, KV[v]))
+            for i in range(int(os.environ.get("MEZCLAS_MUJER", "60"))):
+                a, b = rng.sample(mujeres, 2)
+                w = rng.uniform(0.3, 0.7)
+                vs.append(("kokoro:%s+%s" % (a, b), KV[a] * w + KV[b] * (1 - w)))
     return vs
 
 
@@ -356,7 +366,7 @@ def generar(voces, frases, por_frase, repeticiones, positivo, habla, tope):
             a = normal(a[voz_on[0]:voz_on[-1] + int(SR * 0.05)], 0.5)
             base_a = a
             for _ in range(repeticiones):
-                a = tono(base_a, rng.uniform(0.84, 1.2)) if positivo and rng.random() < 0.6 else base_a
+                a = tono(base_a, rng.uniform(0.84, 1.38)) if positivo and rng.random() < 0.6 else base_a
                 if positivo and tipo == "orden":
                     # «nexa abre youtube»: el detector debe saltar al terminar «nexa», no al final de la orden.
                     # Se corta el audio a ~0,55 s tras el comienzo (solo «oye nexa» o «nexa»), lo de después va de fondo.
