@@ -8,6 +8,7 @@ process.env.OWNER_EMAIL = 'dueno@lurveta.test';
 delete process.env.NEXA_MANOS_TODOS;
 const mongoose = require('mongoose');
 const llm = require('../modulos/nexus/llm');
+require('../modulos/limites').permitir = async () => true;   // sin Mongo: los topes se prueban en nexaBlindaje.test.js
 let bien = 0, mal = 0;
 const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '✓' : '✗'} ${n}${ok || !det ? '' : `\n      ${det}`}`); };
 const cadena = v => { const c = { select: () => c, sort: () => c, limit: () => c, lean: async () => v, then: (a, b) => Promise.resolve(v).then(a, b) }; return c; };
@@ -172,12 +173,63 @@ llm.completar = async o => { vistos.push(o); const v = typeof respuesta === 'fun
     pr = P.validarPlan({ pasos: [{ tipo: 'navegar', destino: '' }] }, TODAS, 'llévame');
     nota(pr.improvisar, 'navegar sin destino no pasa');
 
+    console.log('\nNexa · WhatsApp en la 0.6 (pregúntale, saludo, aquí, tal cual)');
+    const ACC = P.TIPOS;
+    respuesta = { pasos: [{ tipo: 'whatsapp', contacto: 'mamita', modo: 'pregunta', texto: 'cómo está' }] };
+    let b6 = await P.planear({ frase: 'pregúntale a mamita cómo está', acciones: ACC, version: '0.6.0' });
+    nota(b6.pasos[0]?.modo === 'pregunta' && b6.pasos[0].texto === 'cómo está' && /modo\?: pregunta\|saludo/.test(vistos.at(-1).mensajes[0].content) && vistos.at(-1).mensajes[0].content.includes('pregúntale a mamita cómo está'), '«pregúntale a mamita cómo está» → whatsapp con modo pregunta (app 0.6)', JSON.stringify(b6));
+    b6 = await P.planear({ frase: 'pregúntale a mamita cómo está', acciones: ACC, version: '0.5.2' });
+    nota(b6.improvisar && !/modo\?: pregunta/.test(vistos.at(-1).mensajes[0].content), 'la 0.5 nunca recibe «modo» (mandaría «cómo está» crudo): improvisa como hoy');
+    b6 = await P.planear({ frase: 'pregúntale a mamita cómo está', acciones: ACC });
+    nota(b6.improvisar, 'sin versión, igual que la 0.5');
+    respuesta = { pasos: [{ tipo: 'whatsapp', destino: 'aquí', texto: 'ya voy' }] };
+    b6 = await P.planear({ frase: 'escríbele aquí que ya voy', acciones: ACC, version: '0.6.0' });
+    nota(b6.pasos[0]?.destino === 'aqui' && !b6.pasos[0].contacto, '«escríbele aquí…» → destino aqui, sin contacto');
+    respuesta = { pasos: [{ tipo: 'whatsapp', contacto: 'Juan', texto: 'llego 8:15', literal: true }] };
+    b6 = await P.planear({ frase: 'mándale a Juan este mensaje: llego 8:15', acciones: ACC, version: '0.6.0' });
+    nota(b6.pasos[0]?.literal === 'si' && b6.pasos[0].texto === 'llego 8:15', '«este mensaje: …» → literal "si"');
+    pr = P.validarPlan({ pasos: [{ tipo: 'whatsapp', contacto: 'mamá', modo: 'pregunta', texto: 'cómo está' }] }, new Set([...TODAS, P.V06]), 'abre el chat de mamá');
+    nota(pr.improvisar, 'en la 0.6 tampoco: abrir un chat nunca se vuelve un envío');
+    pr = P.validarPlan({ pasos: [{ tipo: 'whatsapp', modo: 'pregunta', texto: 'x' }] }, new Set([...TODAS, P.V06]), 'pregúntale x');
+    nota(pr.improvisar, 'sin contacto solo vale el chat que está a la vista (destino aqui)');
+    nota(P.esV06('0.6.0') && P.esV06('1.2') && !P.esV06('0.5.9') && !P.esV06('') && !P.esV06('x0.6'), 'la versión se lee bien');
+
+    console.log('\nNexa · pulir un recado (POST /nexus/redactar)');
+    respuesta = { texto: 'Nati, si te parece lo del sábado, avísame.' };
+    r = await llamar('POST /nexus/redactar', 'jhonatan', { dicho: 'dile a nati que si le parece lo del sábado pues que me avise', trato: 'tu' });
+    nota(r.c === 200 && r.b.ok && r.b.texto === 'Nati, si te parece lo del sábado, avísame.', 'pule el recado en una frase', JSON.stringify(r.b));
+    const sisR6 = vistos.at(-1);
+    nota(/no agregues promesas, horas, fechas, cifras/.test(sisR6.mensajes[0].content) && /TRATO: tú/.test(sisR6.mensajes[1].content) && sisR6.rapido && sisR6.maxTokens <= 120, 'modelo rápido, sin agregar nada que él no dijo, con el trato');
+    respuesta = { texto: '¿Usted va a venir mañana a las 3?' };
+    r = await llamar('POST /nexus/redactar', 'jhonatan', { dicho: 'pregúntele a don Luis si viene mañana', trato: 'usted', tipo: 'pregunta' });
+    nota(r.b.ok === false && r.b.code === 'NO_REDACTADO', 'si el modelo agrega una hora que él no dijo, no se usa (la app pregunta como hoy)');
+    respuesta = { texto: 'Te quiero mucho ❤️' };
+    r = await llamar('POST /nexus/redactar', 'jhonatan', { dicho: 'dile a mamá que la quiero mucho' });
+    nota(r.b.ok === false, 'sin emojis que él no dijo');
+    respuesta = { texto: 'Mira esto: https://x.co' };
+    r = await llamar('POST /nexus/redactar', 'jhonatan', { dicho: 'dile a Juan que mire esto' });
+    nota(r.b.ok === false, 'sin enlaces');
+    respuesta = { texto: 'Don Luis, ¿viene mañana?' };
+    r = await llamar('POST /nexus/redactar', 'jhonatan', { dicho: 'pregúntele a don Luis si viene mañana', trato: 'usted', tipo: 'pregunta' });
+    nota(r.b.ok && r.b.texto === 'Don Luis, ¿viene mañana?' && /TRATO: usted/.test(vistos.at(-1).mensajes[1].content), 'pregunta con usted');
+    respuesta = null;
+    r = await llamar('POST /nexus/redactar', 'jhonatan', { dicho: 'dile a Ana que ya llegué' });
+    nota(r.b.ok === false && r.b.code === 'NO_REDACTADO', 'si el modelo no responde, ok:false');
+    r = await llamar('POST /nexus/redactar', 'jhonatan', {});
+    nota(r.c === 400, 'sin lo dicho responde 400');
+    r = await llamar('POST /nexus/redactar', 'otra', { dicho: 'x' });
+    nota(r.c === 403, 'solo la cuenta del dueño en la fase de prueba');
+
+    console.log('\nNexa · tono «Más tierna» en la app');
+    const C = require('../modulos/nexus/cerebro');
+    nota(/«Más tierna»/.test(C.sistema({ usuario: 'jhonatan', contexto: { pestana: 'app' } })) && !/«Más tierna»/.test(C.sistema({ usuario: 'jhonatan', contexto: { pestana: 'biblioteca' } })) && !/«Más tierna»/.test(C.sistema({ usuario: null })), 'el chat de la app usa el tono que eligió; la web sigue igual');
+
     console.log('\nNexa · acceso y registros');
     r = await llamar('POST /nexus/plan', 'otra', { frase: 'x' });
     nota(r.c === 403, 'en la fase de prueba solo la cuenta del dueño');
     r = await llamar('POST /nexus/plan', 'jhonatan', {});
     nota(r.c === 400, 'sin frase responde 400');
-    nota(registros.length > 0 && !registros.some(x => /querer|mamá|Lurveta en Google|llego tarde|tarea|odontólogo|ropa|ya voy|casa|modo clase/.test(String(x))), 'los registros dicen el tipo de plan y el tiempo, nunca la frase');
+    nota(registros.length > 0 && !registros.some(x => /querer|mamá|Lurveta en Google|llego tarde|tarea|odontólogo|ropa|ya voy|casa|modo clase|sábado|Nati|nati|don Luis|quiero/.test(String(x))), 'los registros dicen el tipo de plan y el tiempo, nunca la frase');
 
     console.log('\nNexa · manos con acciones directas');
     const PANT = { paquete: 'com.android.settings', nodos: [{ i: 0, t: 'Pantalla', k: 1 }] };

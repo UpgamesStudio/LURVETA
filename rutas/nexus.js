@@ -28,6 +28,7 @@ const filtrosNexus = require('../modulos/nexus/filtros');
 const compat = require('../modulos/nexus/compatibilidad');
 const Tarifa = require('../modulos/nexus/tarifa');
 const Pantalla = require('../modulos/nexus/pantalla');
+const Vetadas = require('../modulos/nexus/vetadas');
 
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 
@@ -235,6 +236,8 @@ function registrar(app, deps) {
         const usuario = req.usuario;
         const v = Pantalla.validarImagen(req.body?.imagen);
         if (!v.ok) return res.status(v.status).json({ ok: false, code: v.code, error: v.error });
+        // La app dice qué app se ve en la captura: si es un banco, una billetera o un gestor de claves, no se mira ni se cobra
+        if (Vetadas.paqueteVetado(req.body?.paquete)) return res.status(403).json({ ok: false, code: 'APP_VETADA', error: Vetadas.AVISO });
         const modo = Pantalla.MODOS.includes(req.body?.modo) ? req.body.modo : 'describir';
         if (!(await Limites.permitir(`pantalla:${usuario}`, [[Limites.MIN, 8]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
         const lim = limUsuario(usuario);
@@ -245,7 +248,7 @@ function registrar(app, deps) {
         if (!reserva) return res.status(402).json(await sinCupo(usuario));
         try {
             const origen = Pantalla.ORIGENES.includes(req.body?.origen) ? req.body.origen : 'pantalla';
-            const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen });
+            const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen, pais: req.body?.pais, zona: req.body?.zona });
             if (!r) {
                 await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/pantalla] reembolso @${usuario}: ${e.message}`));
                 return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'No pude ver tu pantalla ahora. Inténtalo de nuevo en un momento.' });

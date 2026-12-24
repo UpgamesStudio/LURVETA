@@ -259,6 +259,30 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
     const revHeaders = { 'x-admin-token': sesionRevocable };
     const salida = await fetch(A + '/admin/auth/logout', { method: 'POST', headers: revHeaders });
     C.prueba('logout persiste revocación y rechaza token anterior', salida.ok && await db.collection('admin_sesiones_revocadas').countDocuments() > 0 && (await fetch(A + '/admin/auth/me', { headers: revHeaders })).status === 401);
+    // Segundo paso de una cuenta del equipo, de punta a punta en el celular: encender, entrar con código y apagar
+    {
+      Object.assign(process.env, { JWT_SECRET: 's'.repeat(40), MONGODB_URI: uri });
+      const { generarTOTP } = require('../../modulos/twoFactor');
+      await db.collection('usuarios').insertOne({ usuario: 'segundoqa', email: 'segundoqa@t.test', password: await require('bcryptjs').hash('clave-de-prueba-1', 4), emailVerificado: true, adminRol: 'analista', adminPermisos: ['estadisticas'], adminPermisosV: 2 });
+      const cx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const g = await cx.newPage(); g.on('pageerror', e => errores.push('segundo paso: ' + e.message));
+      const entra = async codigo => {
+        await g.goto(`${web.url}/admin/index.html?api=${encodeURIComponent(A)}`); await g.fill('#lgEmail', 'segundoqa'); await g.fill('#lgPass', 'clave-de-prueba-1'); await g.click('#lgBtn');
+        if (codigo) { await g.waitForSelector('#lgCode', { state: 'visible' }); await g.fill('#lgCode', codigo); await g.click('#lgBtn'); }
+        await g.waitForSelector('#app.on'); await g.waitForFunction(() => document.getElementById('spEst').textContent); await g.evaluate(() => { if (!document.getElementById('turno').hidden) tnCerrar(); openMenu(); });
+      };
+      const estado = () => g.textContent('#spEst');
+      await entra(); C.prueba('segundo paso: apagado por defecto y nadie está obligado', await estado() === 'Apagado');
+      await g.click('#spBtn'); await g.fill('#spPass', 'clave-de-prueba-1'); await g.click('#mSp form button'); await g.waitForSelector('#spClave');
+      const clave = (await g.textContent('#spClave')).replace(/\s/g, ''), respaldo = await g.locator('.sp-cods li').allTextContents();
+      await g.fill('#spCod', generarTOTP(clave, -1)); await g.click('#mSp .btn.pri');
+      C.prueba('segundo paso: no se enciende sin confirmar que guardó los códigos', /guarda los códigos/.test(await g.textContent('#spErr')) && respaldo.length === 10);
+      await g.check('#spGuarde'); await g.click('#mSp .btn.pri'); await g.waitForFunction(() => document.getElementById('spEst').textContent === 'Activo');
+      await g.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('ugAdmin'); });
+      await entra(respaldo[0]); C.prueba('segundo paso: entra con un código de respaldo', await estado() === 'Activo');
+      await g.click('#spBtn'); await g.fill('#spCod', respaldo[1]); await g.click('#mSp .btn.bad'); await g.waitForFunction(() => document.getElementById('spEst').textContent === 'Apagado');
+      C.prueba('segundo paso: se apaga con un código y la página no conserva la clave', !(await g.content()).includes(clave));
+      await cx.close(); await db.collection('usuarios').deleteOne({ usuario: 'segundoqa' }); await db.collection('two_factor').deleteMany({ usuario: 'segundoqa' });
+    }
     C.prueba('la cola dice si el retiro se paga solo (sin PayPal configurado: manual)', sol.find(x => String(x._id) === String(P.pend))?.automatico === false, JSON.stringify(sol.map(x => x.automatico)));
     let r = await adm('POST', `/admin/finanzas/procesar-pago/${P.pend}`, {});
     C.prueba('sin modo explícito no se puede procesar un retiro', r.s === 400 && r.d.code === 'MODO_REQUERIDO', JSON.stringify(r));

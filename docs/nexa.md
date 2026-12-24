@@ -62,6 +62,14 @@ Pendiente del propietario: la versión legal (`modulos/versionLegal.js`) no se s
 - **Registros.** Del proveedor solo se guarda tipo de fallo, modelo, HTTP y un código corto validado (`codigoSeguro`); nunca el cuerpo del error. Una línea por tipo y modelo cada 5 minutos como máximo.
 - **Capacidad.** Cupo por modelo según las cabeceras del proveedor (reparto entre modelos, espera corta si cabe en el plazo, respaldo inmediato si no), cola por orden de llegada con `NEXA_CONCURRENCIA` (8) peticiones simultáneas, `Retry-After` respetado y sin cadenas de reintentos. Gratis y Premium esperan igual.
 
+## Límites de seguridad en el servidor
+- **Apps vetadas** (`modulos/nexus/vetadas.js`): bancos, billeteras, inversiones, cripto y gestores de claves. `/nexus/manos` no lee su pantalla
+  ni propone acciones sobre ellas, `/nexus/plan` no las abre y `/nexus/pantalla` responde 403 `APP_VETADA` si la app manda `paquete`. Sin interruptor.
+  Es la segunda cerradura: la primera debe vivir en la app, que no debería mandar esas pantallas.
+- **Topes por cuenta** en Mongo para plan, manos, GitHub y publicar: 30 por minuto y 3.000 por día, compartidos.
+- **`NEXA_GITHUB_TOKEN`** solo se usa para la cuenta del dueño, aunque `NEXA_MANOS_TODOS=1`; su caché va aparte.
+- **`POST /auth/logout`** cierra en el servidor la sesión Bearer con la que se pide (las apps instaladas). Los registros tapan las claves que van en la dirección.
+
 ## Pruebas
 
 `node test/real/nexa.js` (navegador real, API simulada; `CAPTURAS=dir` guarda capturas). Corre en `.github/workflows/pruebas-reales.yml`.

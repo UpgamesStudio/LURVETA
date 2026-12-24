@@ -420,6 +420,33 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
         res.json({ success: true, admin: { ...infoAdmin(req.admin), expiraEn: req.admin.exp ? req.admin.exp * 1000 : null }, permisos: PERMISOS });
     });
 
+    // ── Segundo paso (2FA) de MI cuenta, desde el panel. Voluntario: cada quien lo enciende y lo apaga. Encenderlo pide la
+    // contraseña (una sesión abierta no basta para ponerle un código a la cuenta); apagarlo y renovar los códigos, un código.
+    const mi2fa = fn => [verificarAdmin, async (req, res) => {
+        res.set('Cache-Control', 'no-store');
+        if (req.admin.usuario === 'llave-maestra') return res.status(400).json({ success: false, error: 'Entra con tu cuenta para configurar tu segundo paso' });
+        try {
+            const r = await fn(req, req.admin.usuario);
+            res.status(r.status || (r.ok === false ? 400 : 200)).json({ success: r.ok !== false, ...r, status: undefined });
+        } catch (e) { logger.error(`[admin 2fa] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo completar. Inténtalo de nuevo.' }); }
+    }];
+    const codigo2fa = req => String(req.body?.token2fa || '').replace(/\s/g, '').slice(0, 16);
+    app.get('/admin/auth/2fa', ...mi2fa((req, u) => twoFactor.estado(u)));
+    app.post('/admin/auth/2fa/iniciar', ...mi2fa(async (req, u) => {
+        if (!(await Limites.reservar(`admin2fa:${u}`, 15 * Limites.MIN, 10))) return { ok: false, status: 429, error: 'Demasiados intentos. Espera 15 minutos.' };
+        const cuenta = await Usuario.findOne({ usuario: u }).select('password').lean();
+        if (!cuenta || !(await bcrypt.compare(String(req.body?.password || ''), cuenta.password))) return { ok: false, error: 'Esa no es tu contraseña' };
+        const { ok, error, secret, qrUrl, backupCodes } = await twoFactor.iniciarSetup(u, u);
+        return ok === false ? { ok, error } : { clave: secret, enlace: qrUrl, respaldo: backupCodes };
+    }));
+    app.post('/admin/auth/2fa/confirmar', ...mi2fa((req, u) => twoFactor.confirmarActivacion(u, codigo2fa(req))));
+    app.post('/admin/auth/2fa/respaldo', ...mi2fa(async (req, u) => {
+        if (!(await twoFactor.tieneActivo(u))) return { ok: false, error: 'Tu segundo paso está apagado' };
+        const r = await twoFactor.regenerarBackupCodes(u, codigo2fa(req));
+        return r.ok ? { respaldo: r.backupCodes } : r;
+    }));
+    app.post('/admin/auth/2fa/apagar', ...mi2fa((req, u) => twoFactor.desactivar(u, codigo2fa(req))));
+
     app.post('/admin/auth/logout', async (req, res) => {
         let p;
         if (cookies.solicita(req) && cookies.leer(req, 'admin') && !tokenAdmin(req)) return res.status(409).json({ success: false, error: 'La sesión de esta pestaña cambió; vuelve a entrar' });

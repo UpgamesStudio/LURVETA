@@ -215,7 +215,7 @@ const opcionesCors = {
 // El preflight usa la misma lista (antes respondía «*» a cualquier origen)
 app.options('*', cors(opcionesCors));
 app.use(cors(opcionesCors));
-app.use(cookiesSesion.proteger(allowedOrigins.filter(o => /^https:\/\//i.test(o) || (config.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(o)))));
+app.use(cookiesSesion.proteger(cookiesSesion.origenesWeb(allowedOrigins, config.NODE_ENV === 'production')));
 
 // Los listados públicos no llevan el enlace de descarga (lo entrega GET /descargas/:id): modulos/sinEnlace.js
 // La antigua categoría de copias de consola («ROM») ya no existe: no se puede publicar ni pasar una publicación a ella
@@ -371,11 +371,12 @@ app.use((req, res, next) => blogsPorHost ? blogsPorHost(req, res, next) : next()
 
 // ========== LOGGING DE REQUESTS ==========
 const monitor = require('./modulos/monitor');
+const { paraRegistro } = require('./modulos/rutaSegura');   // tapa las claves que van dentro de la dirección
 app.use((req, res, next) => {
     const start = Date.now();
     res.on('finish', () => {
         const duration = Date.now() - start;
-        const msg = `[${req.method}] ${req.path} - ${res.statusCode} (${duration}ms)`;
+        const msg = `[${req.method}] ${paraRegistro(req.path)} - ${res.statusCode} (${duration}ms)`;
         monitor.anotar(res.statusCode, duration);   // panel → Empresa → Operación (modulos/monitor.js)
         if (res.statusCode >= 400) logger.warn(msg);
         else logger.info(msg);
@@ -829,7 +830,8 @@ const MensajeSchema = new mongoose.Schema({
     borrado:     { type: Boolean, default: false },                 // eliminado para todos
     ocultoPara:  { type: [String], default: [] },                   // eliminado/vaciado solo para esos usuarios
     replyTo:     { id: String, de: String, texto: String, imagen: Boolean },
-    reacciones:  { type: [{ u: String, e: String, _id: false }], default: [] }
+    reacciones:  { type: [{ u: String, e: String, _id: false }], default: [] },
+    deNexa:      { type: Boolean }                                  // lo escribió Nexa por el dueño mientras estaba ocupado (punto 41)
 }, { collection: 'mensajes', timestamps: false });
 MensajeSchema.index({ de: 1, para: 1, fecha: 1 });
 MensajeSchema.index({ para: 1, leido: 1 });
@@ -851,11 +853,12 @@ const Story = mongoose.model('Story', StorySchema);
 const origenWeb = new URL(config.APP_URL).origin;
 const firmarToken = (u, req) => {
     const web = cookiesSesion.solicita(req) || req?.userTokenData?.web === true || [origenWeb, 'https://lurveta.com', 'https://www.lurveta.com'].includes(req?.get('origin'));
-    return jwt.sign({ usuario: u.usuario, ...(u._id ? { uid: String(u._id) } : {}), sv: u.sesionVer || 0, ...(web ? { web: true } : {}), ...(cookiesSesion.solicita(req) ? { jti: crypto.randomBytes(16).toString('hex'), cookie: true } : {}) }, JWT_SECRET, { expiresIn: web ? '24h' : '30d' });
+    return jwt.sign({ usuario: u.usuario, ...(u._id ? { uid: String(u._id) } : {}), sv: u.sesionVer || 0, ...(web ? { web: true } : {}), jti: crypto.randomBytes(16).toString('hex'), ...(cookiesSesion.solicita(req) ? { cookie: true } : {}) }, JWT_SECRET, { expiresIn: web ? '24h' : '30d' });
 };
 const SesionWebRevocada = mongoose.models.SesionWebRevocada || mongoose.model('SesionWebRevocada', new mongoose.Schema({ _id: String, expira: { type: Date, expires: 0 } }, { collection: 'web_sesiones_revocadas' }));
-const validarSesion = require('./modulos/sesiones').crear({
-    revocada: jti => SesionWebRevocada.exists({ _id: jti }),
+const { crear: crearSesiones, salir } = require('./modulos/sesiones');
+const validarSesion = crearSesiones({
+    revocada: id => SesionWebRevocada.exists({ _id: id }),
     secreto: JWT_SECRET,
     buscarCuenta: usuario => Usuario.findOne({ usuario }).select('sesionVer suspendido createdAt').lean(),
     estaSuspendido: usuario => adminPanel.estaSuspendido(usuario),
@@ -1234,6 +1237,11 @@ app.post('/auth/cookie-logout', verificarToken, async (req, res, next) => {
     if (!cookiesSesion.solicita(req) || !req.userTokenData.cookie || !req.userTokenData.jti) return res.status(400).json({ success: false, error: 'Se requiere sesión de cookie' });
     try { await SesionWebRevocada.updateOne({ _id: req.userTokenData.jti }, { $setOnInsert: { expira: new Date(req.userTokenData.exp * 1000) } }, { upsert: true }); cookiesSesion.borrar(req, res, 'web'); Auditoria.evento('sesión cerrada', req.usuario, req.ip, 'cookie revocada'); res.json({ success: true }); } catch (e) { next(e); }
 });
+// Cerrar solo ESTA sesión de una app instalada (token Bearer): deja de valer en el servidor, no solo en el teléfono.
+app.post('/auth/logout', verificarToken, salir({
+    tokenDePeticion, auditar: req => Auditoria.evento('sesión cerrada', req.usuario, req.ip, 'token revocado'),
+    revocar: (id, expira) => SesionWebRevocada.updateOne({ _id: id }, { $setOnInsert: { expira } }, { upsert: true }),
+}));
 // Shield D-14: cerrar la sesión en TODOS los dispositivos sin cambiar la contraseña (un Bearer de 30 días no se podía
 // revocar de otra forma). Sube sesionVer: todos los tokens y cookies anteriores, y las sesiones del panel, dejan de valer.
 app.post('/auth/logout-all', verificarToken, async (req, res, next) => {
