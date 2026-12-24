@@ -329,4 +329,33 @@ sleep 55
 marca 'CERRAR ES CERRAR' "$FV" 30
 $ADB shell input keyevent 3; sleep 2
 gancho "--es chat_prueba no" 1
+
+echo "=== 0.6.1 OÍDO PROPIO: «nexa» con el oído de Nexa dentro del teléfono (Vosk), su registro corto y el aviso real ==="
+FO='escucha:|prueba: oído propio|prueba: el oído propio|prueba: registro de la escucha|prueba: diario|panel: dice|conversación:|paso:|fin ok'
+$ADB shell input keyevent 3; sleep 2
+espera_libre 40
+$ADB logcat -c || true
+gancho "--es oido_propio 1" 2
+espera_n 'escucha: oído propio de prueba' 1 40
+gancho "--es oido_propio_oye 'nexa abre ajustes'" 2
+espera_n 'fin ok' 1 40
+sleep 3
+marca 'DESPIERTA CON NEXA' "$FO" 40
+$ADB shell input keyevent 3; sleep 2
+espera_libre 40
+gancho "--es oido_propio_oye 'pon la siguiente canción'" 5
+marca 'SIN NEXA NO DESPIERTA' "$FO" 20
+gancho "--es oido_propio_sordo 1" 2
+espera_n 'escucha: no se oye «nexa»' 1 40
+sleep 6
+marca 'NO TE ESTOY OYENDO' "$FO" 20
+gancho "--es oido_propio_sordo 0" 2
+espera_n 'escucha: vuelve a oír «nexa»' 1 40
+marca 'VUELVE A OÍR' "$FO" 20
+espera_libre 40
+decir 'copia el registro de la escucha' 2
+espera_n 'escucha: copié el registro de la escucha' 1 30
+gancho "--es oido_propio_diario si" 3
+marca 'REGISTRO DE LA ESCUCHA' "$FO" 90
+gancho "--es oido_propio 0" 2
 echo "--- FIN 0.6.1 ---"

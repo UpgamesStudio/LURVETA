@@ -156,6 +156,7 @@ final class OidoClave implements RecognitionListener {
         ui.removeCallbacks(otraVez);
         ui.postDelayed(otraVez, 400);
         Registro.i(TAG, "escucha: oído de «nexa» desde " + desde);
+        DiarioOido.anotar(c, "empieza el oído desde " + desde + " con " + reconocedor() + (idioma() == null ? "" : " " + idioma()));
     }
 
     void parar() {
@@ -266,6 +267,7 @@ final class OidoClave implements RecognitionListener {
         if (versiones != null) for (String v : versiones) algo |= v != null && !v.trim().isEmpty();
         cuenta(algo || vozEnSesion);
         Clave.Oida o = algo ? Clave.entender(versiones) : null;
+        DiarioOido.anotar(c, desde + " · " + reconocedor() + ": " + (o != null ? (o.parecida ? "oyó algo parecido a nexa" : "oyó nexa") : algo ? "oyó voz, sin nexa" : "terminó sin voz") + " · nivel " + DiarioOido.nivel(niveles, nivelMin, nivelMax));
         ManosNexa m = ManosNexa.viva;
         if (o != null) {
             conClave++;
@@ -291,6 +293,7 @@ final class OidoClave implements RecognitionListener {
     public void onError(int e) {
         escuchando = false;
         latido = SystemClock.uptimeMillis();
+        if (!pausada) DiarioOido.anotar(c, desde + " · " + reconocedor() + ": error " + e + " (" + falla(e) + ")" + (vozEnSesion ? " con voz" : "") + " · nivel " + DiarioOido.nivel(niveles, nivelMin, nivelMax));
         if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
             ui.removeCallbacks(microSuyo);
             // Pasa con el permiso quitado, y también con el permiso dado cuando Android no deja grabar a una app en
@@ -361,7 +364,9 @@ final class OidoClave implements RecognitionListener {
     private void sondear() {
         sondaEn = SystemClock.uptimeMillis();
         new Thread(() -> {
-            final int r = sonda();
+            final boolean plana = planas >= PLANAS_PARA_SONDA;
+            final int r = sonda(plana ? 20 : 10);
+            DiarioOido.anotar(c, desde + " · sonda propia: " + (r == 2 ? "sonido fuerte" : r == 1 ? "sonido bajo" : r == 0 ? "solo ceros" : "no se pudo") + (plana ? " (el reconocedor llega plano)" : ""));
             ui.post(() -> {
                 if (parado || activo != this) return;
                 if (r == 0) {
@@ -381,14 +386,16 @@ final class OidoClave implements RecognitionListener {
                     if (r == 1 || propio) {
                         // hay silencio alrededor: no hace falta sondear tan seguido
                         if (r == 1 && (plano || (sondaCada <= 60000 && escuchas > 0))) Registro.i(TAG, "escucha: no se oye ninguna voz, pero el micrófono sí entrega sonido: hay silencio alrededor");
-                        sonidoSinVoz = 0; sondaCada = propio ? 60000 : Math.min(sondaCada * 2, 600000);
+                        // 0.6.1: con el reconocedor plano no se espacia (antes llegaba a 10 minutos y nunca alcanzaba a oír a la
+                        // persona hablando): se sigue mirando cada 15 s, hasta que llegue una voz o el nivel se mueva
+                        sonidoSinVoz = 0; sondaCada = propio ? 60000 : plano ? 15000 : Math.min(sondaCada * 2, 600000);
                     }
                     else if (sinVoz >= SIN_VOZ_PARA_SONDA) {
                         // Hay sonido fuerte cerca del teléfono y el reconocedor lleva varias escuchas sin notar ninguna voz.
                         // Cambiar de reconocedor no cuesta nada (dos sondas); darlo por sordo y decirlo en voz alta pide una más.
                         sonidoSinVoz++;
                         sondaCada = 15000;
-                        if (sonidoSinVoz >= (enTelefono ? 2 : 3)) {
+                        if (sonidoSinVoz >= (enTelefono || plano ? 2 : 3)) {
                             sonidoSinVoz = 0;
                             Ajustes.oidoFalla(c, -2, reconocedor(), desde);
                             if (enTelefono) { Registro.w(TAG, "escucha: hay sonido y el reconocimiento dentro del teléfono no nota ninguna voz; paso al reconocedor de voz del sistema, el mismo de la burbuja"); alSistema(); return; }
@@ -415,7 +422,7 @@ final class OidoClave implements RecognitionListener {
     }
 
     /** 2 = llega sonido fuerte (alguien habla o algo suena cerca); 1 = llega sonido bajo (silencio alrededor); 0 = ceros exactos; -1 = no se pudo sondear. */
-    private int sonda() {
+    private int sonda(int decimas) {
         String p = pruebaSonda;
         if (p != null) return "ceros".equals(p) ? 0 : "voz".equals(p) ? 2 : 1;
         if (sinMicroReal()) return -1;
@@ -434,15 +441,18 @@ final class OidoClave implements RecognitionListener {
             boolean algo = false;
             // medio segundo (hasta uno entero si solo llegan ceros), sin guardarlo: la primera décima no cuenta para el nivel,
             // porque el micrófono puede arrancar en cero o con un chasquido
-            for (int k = 0; k < 10 && (k < 5 || !algo); k++) {
+            int fuertes = 0;
+            for (int k = 0; k < decimas && (k < decimas / 2 || !algo || decimas > 10); k++) {
                 int n = g.read(b, 0, b.length);
                 if (n <= 0) break;
                 leidas += n;
-                for (int i = 0; i < n; i++) { if (b[i] != 0) algo = true; if (k > 0) { suma += Math.abs(b[i]); contadas++; } }
+                long s1 = 0;
+                for (int i = 0; i < n; i++) { if (b[i] != 0) algo = true; if (k > 0) { suma += Math.abs(b[i]); contadas++; s1 += Math.abs(b[i]); } }
+                if (k > 0 && s1 / n >= 600) fuertes++;               // una décima con voz o algo fuerte cerca
             }
             if (leidas < 3200) return -1;
             if (!algo) return 0;
-            return contadas > 0 && suma / contadas >= 600 ? 2 : 1;
+            return (contadas > 0 && suma / contadas >= 600) || fuertes >= 2 ? 2 : 1;
         } catch (Exception e) {
             return -1;
         } finally {

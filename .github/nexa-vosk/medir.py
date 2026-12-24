@@ -23,14 +23,29 @@ def p(*a):
     out.flush()
 
 
-# 1. ¿Está «nexa» en el vocabulario del modelo? Una palabra desconocida en la lista corta se ignora.
-vocab = set()
-for ruta in ("graph/words.txt", "words.txt"):
-    f = os.path.join(modelo_dir, ruta)
-    if os.path.exists(f):
-        vocab |= {l.split()[0] for l in open(f, encoding="utf-8", errors="ignore") if l.strip()}
-p("palabras en el vocabulario:", len(vocab))
-for w in ["nexa", "nexo", "anexa", "next", "alexa", "neza", "nesa", "necsa", "oye", "hey", "hola", "hello", "hi", "ne", "sa", "xa"]:
+# 1. ¿Está la palabra en el vocabulario del modelo? El modelo pequeño no trae la lista de palabras: se pregunta a Vosk
+#    en un proceso aparte, que avisa «missing in vocabulary» cuando una palabra de la lista corta no la conoce.
+CANDIDATAS = ["nexa", "nexo", "nexos", "anexa", "anexo", "next", "alexa", "neza", "nesa", "necsa", "nexus", "texas",
+              "flexa", "nex", "neka", "nexia", "oye", "hey", "hola", "hello", "hi", "conexa", "sexta", "mexa"]
+prueba_vocab = """
+import json, sys
+from vosk import Model, KaldiRecognizer, SetLogLevel
+SetLogLevel(0)
+m = Model(sys.argv[1])
+for w in sys.argv[2:]:
+    sys.stderr.write("@@" + w + "\\n"); sys.stderr.flush()
+    KaldiRecognizer(m, 16000, json.dumps([w, "[unk]"]))
+"""
+r = subprocess.run([sys.executable, "-c", prueba_vocab, modelo_dir] + CANDIDATAS, capture_output=True, text=True)
+faltan, actual = set(), None
+for l in r.stderr.splitlines():
+    if l.startswith("@@"):
+        actual = l[2:]
+    elif "missing in vocabulary" in l and actual:
+        faltan.add(actual)
+vocab = {w for w in CANDIDATAS if w not in faltan}
+p("palabras probadas:", len(CANDIDATAS), "· que el modelo conoce:", len(vocab))
+for w in CANDIDATAS:
     p("  en el vocabulario «%s»: %s" % (w, "si" if w in vocab else "no"))
 
 modelo = Model(modelo_dir)
@@ -99,14 +114,32 @@ for l in open(frases_alma, encoding="utf-8"):
 random.shuffle(alma)
 alma = alma[:120]
 
+# 2. Sin lista corta: qué escribe el modelo cuando se le dice «nexa» (para saber qué palabras buscar)
+from collections import Counter
+oidas = Counter()
+for frase in ["nexa", "oye nexa", "hey nexa", "hola nexa"]:
+    for voz, vel, tono in VARIANTES:
+        for snr in RUIDOS:
+            t, _ = oir(con_ruido(tts(frase, voz, vel, tono), snr), None)
+            for w in t.split():
+                if w not in ("oye", "hey", "hola", "ey", "o"):
+                    oidas[w] += 1
+p("\n== lo que escribe el modelo, sin lista, cuando la llaman (96 audios) ==")
+for w, n in oidas.most_common(20):
+    p("  «%s»: %d" % (w, n))
+
 # Las gramáticas que se comparan: con la palabra que el modelo conozca para «nexa»
-claves = [w for w in ["nexa", "nexo", "anexa"] if w in vocab]
+claves = [w for w in ["nexa", "nexo", "anexa", "nexus", "neza", "nesa", "next", "nexos", "anexo"] if w in vocab]
 if not claves:
     p("NINGUNA palabra cercana a «nexa» está en el vocabulario")
 gramaticas = {}
 for k in claves:
     gramaticas[k] = (["%s" % k, "oye %s" % k, "hey %s" % k, "hola %s" % k, "[unk]"], {k})
-gramaticas["libre"] = (None, {"nexa", "nexo", "anexa"})
+# Varias palabras a la vez: lo que el modelo suele escribir por «nexa» (las más oídas en el paso 2 que conoce)
+juntas = [w for w, _ in oidas.most_common(6) if w in vocab] or claves[:3]
+if len(juntas) > 1:
+    gramaticas["juntas: " + " ".join(juntas)] = ([x for w in juntas for x in (w, "oye " + w, "hey " + w, "hola " + w)] + ["[unk]"], set(juntas))
+gramaticas["libre"] = (None, set(w for w, _ in oidas.most_common(3)) | {"nexa"})
 
 for nombre, (gram, clave) in gramaticas.items():
     for minimo in (0.5, 0.75, 0.9):

@@ -106,6 +106,10 @@ jobs:
           npm ci --no-audit --no-fund
           npm run sync
 
+      # 0.6.1: el modelo español pequeño del oído propio (Vosk), con versión fija y su suma de comprobación
+      - name: Oído propio · modelo de Vosk
+        run: bash herramientas/modelo-vosk.sh
+
       - name: Firma fija de la versión de prueba (frase NEXA_FIRMA)
         env:
           NEXA_FIRMA: ${{ secrets.NEXA_FIRMA }}

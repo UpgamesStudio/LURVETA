@@ -116,6 +116,12 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6: el reconocimiento dentro del teléfono «está» pero contesta siempre un error de idioma; el del sistema, uno de red; o todo sano
             if (i.hasExtra("oido_error_local")) { OidoClave.pruebaErrorLocal = Integer.parseInt(i.getStringExtra("oido_error_local")); Log.i("ManosNexa", "prueba: el reconocimiento dentro del teléfono contesta error " + OidoClave.pruebaErrorLocal); return; }
             if (i.hasExtra("oido_error_sistema")) { OidoClave.pruebaErrorSistema = Integer.parseInt(i.getStringExtra("oido_error_sistema")); Log.i("ManosNexa", "prueba: el reconocedor del sistema contesta error " + OidoClave.pruebaErrorSistema); return; }
+            // 0.6.1: el oído propio (Vosk). En el emulador no hay micrófono: con «oido_propio 1» corre en modo de prueba y lo
+            // que «oye» llega con «oido_propio_oye». «oido_propio_diario» escribe el registro corto de la escucha.
+            if (i.hasExtra("oido_propio")) { OidoPropio.prueba = "1".equals(i.getStringExtra("oido_propio")); if (!OidoPropio.prueba && OidoPropio.activo != null) OidoPropio.activo.parar(); Log.i("ManosNexa", "prueba: oído propio de prueba=" + OidoPropio.prueba + " hay modelo=" + OidoPropio.hay(app)); return; }
+            if (i.hasExtra("oido_propio_oye")) { OidoPropio p = OidoPropio.activo; Log.i("ManosNexa", "prueba: el oído propio recibe una frase" + (p == null ? " (no hay oído propio)" : "")); if (p != null) p.pruebaOye(i.getStringExtra("oido_propio_oye")); return; }
+            if (i.hasExtra("oido_propio_sordo")) { OidoPropio.pruebaSordo = "1".equals(i.getStringExtra("oido_propio_sordo")); Log.i("ManosNexa", "prueba: el oído propio solo recibe ceros=" + OidoPropio.pruebaSordo); return; }
+            if (i.hasExtra("oido_propio_diario")) { String d = DiarioOido.leer(app); Log.i("ManosNexa", "prueba: registro de la escucha con " + (d.isEmpty() ? 0 : d.split("\n").length) + " líneas"); for (String l : d.split("\n")) Log.i("ManosNexa", "prueba: diario " + l); return; }
             if (i.hasExtra("oido_oye")) {
                 // Lo que entregaría el reconocedor del oído de «nexa»: varias versiones de lo mismo, separadas por |
                 OidoClave o = OidoClave.activo;
@@ -290,7 +296,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("boton") && !i.hasExtra("dial") && !i.hasExtra("olvida_camara") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_propio") && !i.hasExtra("oido_propio_oye") && !i.hasExtra("oido_propio_diario") && !i.hasExtra("oido_propio_sordo") && !i.hasExtra("boton") && !i.hasExtra("dial") && !i.hasExtra("olvida_camara") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
             // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb

@@ -237,6 +237,8 @@ public class ManosNexa extends AccessibilityService {
     static volatile long pruebaVigiaMs;
     private static final long PAUSA_MAX_MS = 45000;
     private OidoClave oidoPropio;
+    private OidoPropio oidoVosk;          // 0.6.1: el oído propio con Vosk
+    static final String SIN_OIDO_PROPIO = "No te estoy oyendo: Android no me está dejando oír el micrófono. Toca la burbuja para hablarme.";
     private int sinOido;
     private boolean dijoSinOido;
     private final Runnable vigia = new Runnable() { @Override public void run() {
@@ -327,6 +329,20 @@ public class ManosNexa extends AccessibilityService {
             return;
         }
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) { sinOidoYa(SIN_PERMISO_OIDO, "sin permiso de micrófono"); return; }
+        // 0.6.1: el oído propio (Vosk), con el micrófono leído desde aquí mismo. Si está, es el único oído de «nexa».
+        if (OidoPropio.hay(this) && (OidoPropio.prueba || !OidoPropio.emulador())) {
+            if (oidoVosk == null || !oidoVosk.vivo()) {
+                if (oidoVosk != null) oidoVosk.parar();
+                oidoVosk = new OidoPropio(this);
+                oidoVosk.empezar();
+            }
+            OidoClave viejo = OidoClave.activo;
+            if (viejo != null) { viejo.parar(); Registro.i(TAG, "escucha: el oído propio toma el relevo del dictado de Google"); }
+            if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
+            if (oidoVosk.sordo()) sinOidoYa(SIN_OIDO_PROPIO, oidoVosk.porQue());
+            else if (dijoSinOido && !OidoClave.enPausa()) { dijoSinOido = false; Registro.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
+            return;
+        }
         OidoClave o = OidoClave.activo;
         // Una pausa que nadie soltó (el panel ya se cerró y no hay llamada) dejaría a Nexa sorda sin que se note
         if (OidoClave.msEnPausa() > PAUSA_MAX_MS && !ocupado && (panel == null || !panel.enUso()) && (llamadas == null || !llamadas.enLlamada())) {
@@ -1619,6 +1635,7 @@ public class ManosNexa extends AccessibilityService {
             case "despertar": return new Hecho(tipo, true, despierto ? "Listo, el celular ya está encendido y desbloqueado" : "La pantalla ya estaba encendida");
             case "info": return info(a.optString("que"));
             case "linterna": return linterna(!"apagar".equals(a.optString("estado")));
+            case "diario_escucha": return diarioEscucha();
             case "ajuste": return ajuste(a.optString("cual"), !"apagar".equals(a.optString("estado")));
             case "alarma": {
                 int h = a.optInt("hora"), mi = a.optInt("minuto");
@@ -2550,6 +2567,24 @@ public class ManosNexa extends AccessibilityService {
             try { return new JSONObject().put("tipo", "whatsapp").put("contacto", p[0]).put("texto", p[1]); } catch (Exception e) { return null; }
         }
         return null;
+    }
+
+    /** 0.6.1: copia el registro corto de la escucha (hora, oído, error y nivel; nunca lo que se dijo) para mandarlo. */
+    private Hecho diarioEscucha() {
+        String d = DiarioOido.leer(this);
+        if (d.isEmpty()) return new Hecho("diario_escucha", true, "Todavía no hay nada en el registro de la escucha.");
+        String todo = "Nexa " + versionApp() + " · registro de la escucha\n" + d;
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            final android.content.ClipData clip = android.content.ClipData.newPlainText("Registro de la escucha de Nexa", todo);
+            new Handler(getMainLooper()).post(() -> { try { cm.setPrimaryClip(clip); } catch (Exception ignorada) { /* sin portapapeles */ } });
+        } catch (Exception e) { return new Hecho("diario_escucha", false, "No pude copiar el registro de la escucha"); }
+        Registro.i(TAG, "escucha: copié el registro de la escucha (" + d.split("\n").length + " líneas)");
+        return new Hecho("diario_escucha", true, "Copié el registro de la escucha. Pégalo en el chat donde me pidas ayuda.");
+    }
+
+    private String versionApp() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
     }
 
     private static String appDicha(String pk) { return "com.whatsapp.w4b".equals(pk) ? "WhatsApp Business" : "WhatsApp"; }

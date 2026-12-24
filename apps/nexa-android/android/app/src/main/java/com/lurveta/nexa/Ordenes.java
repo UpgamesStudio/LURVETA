@@ -557,6 +557,8 @@ final class Ordenes {
             boolean trasWa = !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app") && apps.get(apps.size() - 1) != null && llano(apps.get(apps.size() - 1)).matches("(?:" + WA + ")");
             String bv = brilloVolumen(l);
             if (bv != null) p = bv;
+            // 0.6.1: el registro corto de la escucha, para mandarlo cuando «nexa» no la despierta
+            else if (m("(?:copia|copiame|copiar|pasa|pasame|dame|da|manda|mandame|envia|enviame)(?: el)? (?:registro|diario|historial|reporte) (?:de la escucha|del oido|del microfono|de escucha|de lo que oyes)", l) != null) p = paso("diario_escucha");
             // 0.6: «¿me oyes?», «¿por qué no me oyes?»: dice cómo está su oído y la última falla que tuvo
             else if (m("(?:oye |dime |a ver )?(?:(?:si )?me (?:oyes|escuchas|estas (?:oyendo|escuchando))(?: bien| ahora| siempre)?|por que no me (?:oyes|escuchas|oias|escuchabas|respondes|respondias)(?: .+)?|(?:como esta|estado de|revisa|revisame)(?: tu| el| la)? (?:oido|escucha|microfono))", l) != null) p = paso("info", "que", "oido");
             // 0.6, punto 32: el tono del alma, por voz. «Más seria» va corta y sin adornos; «más tierna» vuelve al cariño

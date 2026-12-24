@@ -94,8 +94,10 @@ public class EscuchaNexa extends Service {
         }
         viva = this;
         OidoClave.pausa(false);
-        if (oido == null) oido = new OidoClave(this, "el servicio de escucha");
-        oido.empezar();
+        // 0.6.1: con el oído propio corriendo en el servicio de accesibilidad, este servicio solo lleva el aviso fijo
+        OidoPropio propio = OidoPropio.activo;
+        if (propio != null && propio.vivo()) Registro.i(TAG, "escucha: el oído propio ya escucha; el servicio solo lleva el aviso");
+        else { if (oido == null) oido = new OidoClave(this, "el servicio de escucha"); oido.empezar(); }
         Registro.i(TAG, "encendida");
         return START_STICKY;
     }

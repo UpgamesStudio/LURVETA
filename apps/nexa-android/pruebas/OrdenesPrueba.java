@@ -433,6 +433,9 @@ public class OrdenesPrueba {
         ok("PIN dicho con números", "1234".equals(Ordenes.digitos("12 34")) && "908172".equals(Ordenes.digitos("9 0 8 1 7 2")));
         ok("PIN dentro de una frase", "4071".equals(Ordenes.digitos("mi pin es cuatro cero siete uno")));
         ok("muy pocos dígitos no son un PIN", Ordenes.digitos("uno dos").isEmpty() && Ordenes.digitos("hola").isEmpty() && Ordenes.digitos("").isEmpty() && Ordenes.digitos(null).isEmpty());
+        // 0.6.1: el registro corto de la escucha, para mandarlo cuando «nexa» no la despierta
+        for (String f : new String[] { "copia el registro de la escucha", "cópiame el registro del oído", "pásame el registro de la escucha", "dame el diario de la escucha", "copia el historial del micrófono" })
+            ok("«" + f + "» copia el registro de la escucha", "[{\"tipo\":\"diario_escucha\"}]".equals(Ordenes.entender(f)));
         System.out.println(bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
     }
