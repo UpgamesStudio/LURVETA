@@ -41,12 +41,20 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng libsndfile1 > /dev/null
           python -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --quiet "openwakeword==0.6.0" onnxruntime numpy scipy "kokoro>=0.9.4" soundfile piper-tts pyarrow huggingface_hub onnx
+          python -m pip install --quiet "openwakeword==0.6.0" onnxruntime numpy scipy "kokoro>=0.9.4" soundfile piper-tts pyarrow huggingface_hub onnx onnxscript ai-edge-litert
           python -m pip list 2>/dev/null | grep -iE "^(torch|openwakeword|onnxruntime|kokoro|misaki|piper-tts|onnx) " || true
       - name: Entrenar y medir
         run: |
           mkdir -p "$RUNNER_TEMP/vista"
           python .github/nexa-oido/entrenar.py "$RUNNER_TEMP/trabajo" .github/nexa-vosk/frases-de-nexa.txt "$RUNNER_TEMP/vista"
+      - name: Para el teléfono (nexa.bin) y comparación con TensorFlow Lite
+        run: |
+          BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
+          ls -la "$BASE"
+          python -c "import openwakeword.utils as u; u.download_models()" || true
+          ls -la "$BASE"
+          sha256sum "$BASE"/melspectrogram.tflite "$BASE"/embedding_model.tflite | tee -a "$RUNNER_TEMP/vista/informe.txt"
+          python .github/nexa-oido/movil.py "$RUNNER_TEMP/vista" "$BASE" | tee -a "$RUNNER_TEMP/vista/informe.txt"
       - name: Resumen
         if: always()
         run: |

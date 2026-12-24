@@ -421,7 +421,7 @@ def entrenar(Xp, Xn, Wn, pasos=12000, ancho=64):
 p("\n3. Entrenar")
 modelo = entrenar(Xp, Xn, Wn)
 onnx_ruta = os.path.join(SALIDA, "nexa.onnx")
-torch.onnx.export(modelo, torch.zeros(1, 16, 96), onnx_ruta, input_names=["x"], output_names=["nexa"], opset_version=13)
+torch.onnx.export(modelo, torch.zeros(1, 16, 96), onnx_ruta, input_names=["x"], output_names=["nexa"], opset_version=13, dynamo=False)
 p("  modelo guardado: %d bytes" % os.path.getsize(onnx_ruta))
 del Xp, Xn
 
