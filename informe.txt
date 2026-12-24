@@ -1,0 +1,124 @@
+Kokoro-82M: 54 voces (licencia Apache 2.0 del modelo y sus voces, según su ficha)
+Piper es_MX-ald-medium · ficha: * License: http://unlicense.org | Finetuned from the rdh base model (medium quality; nl_BE, one Flemish speaker, CC0), with MRD and SDP.
+Piper es_ES-davefx-medium · ficha: * License: CC0 | Finetuned from the rdh base model (medium quality; nl_BE, one Flemish speaker, CC0), with MRD and SDP.
+Piper es_ES-sharvard-medium · ficha: * License: http://creativecommons.org/licenses/by/3.0/
+Piper es_ES-carlfm-x_low no cargó: RemoteEntryNotFoundError('404 Client Error. (Request ID: Root=1-6b2d04d9-306c6f9d124623bb4e63376e;1c47561c-eab9-42ca-9408-fca5193fde39)\n\nEntry Not Found for url: https://huggingface.co/rhasspy/piper
+Piper es_ES-mls_10246-low no cargó: RemoteEntryNotFoundError('404 Client Error. (Request ID: Root=1-6b2d04d9-4dfc7eea266a7be6654c0262;f2c5165d-568f-4d3e-9249-c9e17d5fc55b)\n\nEntry Not Found for url: https://huggingface.co/rhasspy/piper
+Piper es_ES-mls_9972-low no cargó: RemoteEntryNotFoundError('404 Client Error. (Request ID: Root=1-6b2d04d9-6213a7b401c039b82b0dd9c1;de09b4e4-1193-4ad7-8545-79f15e041f2d)\n\nEntry Not Found for url: https://huggingface.co/rhasspy/piper
+Piper es_AR-daniela-high · ficha: * License: Attribution-ShareAlike 4.0 International
+Piper es_MX-claude-high · ficha: * License: apache-2.0
+openWakeWord ? · extractor de rasgos listo (código Apache 2.0; melspectrograma y embedding de Google, Apache 2.0)
+habla de fondo: 240 grabaciones (1 h)
+voces para entrenar: 189 · voces solo para la prueba: 3 (piper:es_AR-daniela-high:None, piper:es_MX-claude-high:None, kokoro:em_santa)
+
+1. Ejemplos para entrenar
+  2700 ejemplos en 1081 s
+  800 ejemplos en 1160 s
+  210 ejemplos en 249 s
+  480 ejemplos en 726 s
+  llamadas 15000 · trampas 2700 · voz de Nexa 800 · frases comunes 210 · frases de libro 480
+
+2. Rasgos
+  positivos (15000, 16, 96) · ventanas negativas 604082 (habla real de entrenamiento: 30.0 h)
+
+3. Entrenar el detector
+  paso 0 · pérdida 0.5795
+  paso 3000 · pérdida 0.0497
+  paso 6000 · pérdida 0.0520
+  paso 9000 · pérdida 0.0332
+  paso 12000 · pérdida 0.0297
+  detector guardado: 414291 bytes
+
+3b. Verificador: los falsos del detector en 4 h de habla que no vio
+  ventanas que lo engañaron: 70
+  paso 0 · pérdida 1.0415
+  paso 3000 · pérdida 0.0658
+  paso 6000 · pérdida 0.0342
+  paso 9000 · pérdida 0.0371
+  paso 12000 · pérdida 0.0283
+
+4. Prueba con voces y personas que no se usaron al entrenar ni al ajustar
+audio de prueba: 324 llamadas de 3 voces que no vio · 249 frases trampa y de Nexa · 8.0 h de habla continua de otras personas
+
+umbral · seguidos · verificador | «nexa» sola | «oye/hey/hola nexa» | «nexa + orden» | trampas | voz de Nexa | falsos en 8.0 h (por hora)
+0.20 · 1 · no | 29/36 (81%) | 65/72 (90%) | 213/216 (99%) | 17/177 | 0/72 | 52 (6.50)
+0.20 · 1 · 0.3 | 27/36 (75%) | 63/72 (88%) | 210/216 (97%) | 12/177 | 0/72 | 25 (3.12)
+0.20 · 1 · 0.5 | 27/36 (75%) | 61/72 (85%) | 208/216 (96%) | 11/177 | 0/72 | 19 (2.37)
+0.20 · 1 · 0.8 | 27/36 (75%) | 58/72 (81%) | 208/216 (96%) | 7/177 | 0/72 | 14 (1.75)
+0.20 · 2 · no | 21/36 (58%) | 59/72 (82%) | 207/216 (96%) | 10/177 | 0/72 | 24 (3.00)
+0.20 · 2 · 0.3 | 20/36 (56%) | 58/72 (81%) | 206/216 (95%) | 8/177 | 0/72 | 10 (1.25)
+0.20 · 2 · 0.5 | 20/36 (56%) | 56/72 (78%) | 203/216 (94%) | 8/177 | 0/72 | 9 (1.12)
+0.20 · 2 · 0.8 | 20/36 (56%) | 56/72 (78%) | 200/216 (93%) | 5/177 | 0/72 | 7 (0.87)
+0.20 · 3 · no | 16/36 (44%) | 54/72 (75%) | 202/216 (94%) | 7/177 | 0/72 | 9 (1.12)
+0.20 · 3 · 0.3 | 15/36 (42%) | 51/72 (71%) | 199/216 (92%) | 5/177 | 0/72 | 4 (0.50)
+0.20 · 3 · 0.5 | 15/36 (42%) | 50/72 (69%) | 198/216 (92%) | 5/177 | 0/72 | 4 (0.50)
+0.20 · 3 · 0.8 | 14/36 (39%) | 49/72 (68%) | 194/216 (90%) | 3/177 | 0/72 | 4 (0.50)
+0.30 · 1 · no | 28/36 (78%) | 65/72 (90%) | 212/216 (98%) | 16/177 | 0/72 | 44 (5.50)
+0.30 · 1 · 0.3 | 26/36 (72%) | 63/72 (88%) | 209/216 (97%) | 12/177 | 0/72 | 23 (2.87)
+0.30 · 1 · 0.5 | 26/36 (72%) | 61/72 (85%) | 207/216 (96%) | 11/177 | 0/72 | 17 (2.12)
+0.30 · 1 · 0.8 | 26/36 (72%) | 58/72 (81%) | 207/216 (96%) | 7/177 | 0/72 | 14 (1.75)
+0.30 · 2 · no | 21/36 (58%) | 59/72 (82%) | 207/216 (96%) | 10/177 | 0/72 | 22 (2.75)
+0.30 · 2 · 0.3 | 20/36 (56%) | 58/72 (81%) | 206/216 (95%) | 8/177 | 0/72 | 10 (1.25)
+0.30 · 2 · 0.5 | 20/36 (56%) | 56/72 (78%) | 203/216 (94%) | 8/177 | 0/72 | 9 (1.12)
+0.30 · 2 · 0.8 | 20/36 (56%) | 56/72 (78%) | 200/216 (93%) | 5/177 | 0/72 | 7 (0.87)
+0.30 · 3 · no | 16/36 (44%) | 53/72 (74%) | 200/216 (93%) | 7/177 | 0/72 | 7 (0.87)
+0.30 · 3 · 0.3 | 15/36 (42%) | 51/72 (71%) | 198/216 (92%) | 5/177 | 0/72 | 4 (0.50)
+0.30 · 3 · 0.5 | 15/36 (42%) | 50/72 (69%) | 197/216 (91%) | 5/177 | 0/72 | 4 (0.50)
+0.30 · 3 · 0.8 | 14/36 (39%) | 49/72 (68%) | 192/216 (89%) | 3/177 | 0/72 | 4 (0.50)
+0.50 · 1 · no | 28/36 (78%) | 63/72 (88%) | 212/216 (98%) | 13/177 | 0/72 | 34 (4.25)
+0.50 · 1 · 0.3 | 26/36 (72%) | 63/72 (88%) | 209/216 (97%) | 11/177 | 0/72 | 20 (2.50)
+0.50 · 1 · 0.5 | 26/36 (72%) | 61/72 (85%) | 207/216 (96%) | 10/177 | 0/72 | 15 (1.87)
+0.50 · 1 · 0.8 | 26/36 (72%) | 58/72 (81%) | 207/216 (96%) | 7/177 | 0/72 | 12 (1.50)
+0.50 · 2 · no | 21/36 (58%) | 58/72 (81%) | 205/216 (95%) | 9/177 | 0/72 | 12 (1.50)
+0.50 · 2 · 0.3 | 20/36 (56%) | 57/72 (79%) | 204/216 (94%) | 7/177 | 0/72 | 5 (0.62)
+0.50 · 2 · 0.5 | 20/36 (56%) | 56/72 (78%) | 202/216 (94%) | 7/177 | 0/72 | 5 (0.62)
+0.50 · 2 · 0.8 | 20/36 (56%) | 56/72 (78%) | 200/216 (93%) | 5/177 | 0/72 | 5 (0.62)
+0.50 · 3 · no | 16/36 (44%) | 51/72 (71%) | 199/216 (92%) | 4/177 | 0/72 | 5 (0.62)
+0.50 · 3 · 0.3 | 15/36 (42%) | 51/72 (71%) | 197/216 (91%) | 3/177 | 0/72 | 3 (0.37)
+0.50 · 3 · 0.5 | 15/36 (42%) | 50/72 (69%) | 196/216 (91%) | 3/177 | 0/72 | 3 (0.37)
+0.50 · 3 · 0.8 | 14/36 (39%) | 49/72 (68%) | 191/216 (88%) | 2/177 | 0/72 | 3 (0.37)
+0.70 · 1 · no | 27/36 (75%) | 62/72 (86%) | 208/216 (96%) | 12/177 | 0/72 | 25 (3.12)
+0.70 · 1 · 0.3 | 26/36 (72%) | 62/72 (86%) | 206/216 (95%) | 10/177 | 0/72 | 15 (1.87)
+0.70 · 1 · 0.5 | 26/36 (72%) | 60/72 (83%) | 206/216 (95%) | 9/177 | 0/72 | 11 (1.37)
+0.70 · 1 · 0.8 | 26/36 (72%) | 58/72 (81%) | 206/216 (95%) | 7/177 | 0/72 | 9 (1.12)
+0.70 · 2 · no | 19/36 (53%) | 57/72 (79%) | 203/216 (94%) | 9/177 | 0/72 | 9 (1.12)
+0.70 · 2 · 0.3 | 19/36 (53%) | 56/72 (78%) | 202/216 (94%) | 7/177 | 0/72 | 4 (0.50)
+0.70 · 2 · 0.5 | 19/36 (53%) | 55/72 (76%) | 200/216 (93%) | 7/177 | 0/72 | 4 (0.50)
+0.70 · 2 · 0.8 | 19/36 (53%) | 54/72 (75%) | 197/216 (91%) | 5/177 | 0/72 | 4 (0.50)
+0.70 · 3 · no | 15/36 (42%) | 51/72 (71%) | 197/216 (91%) | 4/177 | 0/72 | 5 (0.62)
+0.70 · 3 · 0.3 | 15/36 (42%) | 51/72 (71%) | 195/216 (90%) | 3/177 | 0/72 | 3 (0.37)
+0.70 · 3 · 0.5 | 15/36 (42%) | 50/72 (69%) | 194/216 (90%) | 3/177 | 0/72 | 3 (0.37)
+0.70 · 3 · 0.8 | 14/36 (39%) | 49/72 (68%) | 190/216 (88%) | 2/177 | 0/72 | 3 (0.37)
+0.85 · 1 · no | 26/36 (72%) | 59/72 (82%) | 207/216 (96%) | 11/177 | 0/72 | 15 (1.87)
+0.85 · 1 · 0.3 | 26/36 (72%) | 58/72 (81%) | 206/216 (95%) | 10/177 | 0/72 | 11 (1.37)
+0.85 · 1 · 0.5 | 26/36 (72%) | 57/72 (79%) | 206/216 (95%) | 9/177 | 0/72 | 8 (1.00)
+0.85 · 1 · 0.8 | 26/36 (72%) | 56/72 (78%) | 206/216 (95%) | 7/177 | 0/72 | 6 (0.75)
+0.85 · 2 · no | 19/36 (53%) | 55/72 (76%) | 200/216 (93%) | 9/177 | 0/72 | 6 (0.75)
+0.85 · 2 · 0.3 | 19/36 (53%) | 54/72 (75%) | 198/216 (92%) | 7/177 | 0/72 | 4 (0.50)
+0.85 · 2 · 0.5 | 19/36 (53%) | 54/72 (75%) | 196/216 (91%) | 7/177 | 0/72 | 4 (0.50)
+0.85 · 2 · 0.8 | 19/36 (53%) | 53/72 (74%) | 193/216 (89%) | 5/177 | 0/72 | 4 (0.50)
+0.85 · 3 · no | 14/36 (39%) | 48/72 (67%) | 190/216 (88%) | 3/177 | 0/72 | 5 (0.62)
+0.85 · 3 · 0.3 | 14/36 (39%) | 48/72 (67%) | 188/216 (87%) | 2/177 | 0/72 | 3 (0.37)
+0.85 · 3 · 0.5 | 14/36 (39%) | 48/72 (67%) | 187/216 (87%) | 2/177 | 0/72 | 3 (0.37)
+0.85 · 3 · 0.8 | 14/36 (39%) | 47/72 (65%) | 185/216 (86%) | 1/177 | 0/72 | 3 (0.37)
+
+meta (90% en «nexa» sola y en «oye/hey/hola nexa», y menos de un falso por hora en 8.0 h): no se llega
+nota: con 8.0 h de habla, aunque salgan 0 falsos solo se puede afirmar (con 95% de confianza) menos de 0.37 por hora; con -1 falsos, el número es una estimación.
+
+dónde falla con umbral 0.50 · 1 seguidos · verificador 0.5:
+  por condición: lejos 30/36 · limpio 30/36 · ruido 27/36
+  por voz: kokoro:em_santa 36/36 · piper:es_AR-daniela-high:None 19/36 · piper:es_MX-claude-high:None 32/36
+  por frase: «nexa» 5/9 · «nexa.» 6/9 · «¡nexa!» 6/9 · «nexa?» 9/9 · «oye nexa» 6/9 · «hey nexa» 6/9 · «hola nexa» 9/9 · «oye, nexa» 9/9 · «hey, nexa» 8/9 · «hola, nexa» 9/9 · «ey nexa» 6/9 · «hello nexa» 8/9
+  puntaje más alto en las que no oyó: limpio 0.00,0.00,0.01,0.26,0.82,0.85 · ruido 0.00,0.00,0.09,0.37,0.58,0.87 · lejos 0.00,0.00,0.00,0.08,0.20,0.45
+
+dónde falla con umbral 0.85 · 2 seguidos · verificador 0.3:
+  por condición: lejos 22/36 · limpio 26/36 · ruido 25/36
+  por voz: kokoro:em_santa 34/36 · piper:es_AR-daniela-high:None 8/36 · piper:es_MX-claude-high:None 31/36
+  por frase: «nexa» 3/9 · «nexa.» 5/9 · «¡nexa!» 5/9 · «nexa?» 6/9 · «oye nexa» 6/9 · «hey nexa» 5/9 · «hola nexa» 8/9 · «oye, nexa» 8/9 · «hey, nexa» 8/9 · «hola, nexa» 7/9 · «ey nexa» 6/9 · «hello nexa» 6/9
+  puntaje más alto en las que no oyó: limpio 0.82,0.85,0.89,0.90,0.94,0.95 · ruido 0.09,0.37,0.58,0.87,0.90,0.91 · lejos 0.84,0.90,0.90,0.91,0.93,0.95
+tiempo total: 215 min
+96fa0adccb6e8cf95cb14465409a1a2898ee4a96a85bb9ed3c7eb0e68bf163e8  /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/openwakeword/resources/models/melspectrogram.tflite
+c0aea21eb84a4ce90a08c870da41b7a7173b45269e6a3207c71d67c40f3a59d8  /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/openwakeword/resources/models/embedding_model.tflite
+pesos en el onnx: {'red.1.weight': (64, 1536), 'red.1.bias': (64,), 'red.2.weight': (64,), 'red.2.bias': (64,), 'red.4.weight': (64, 64), 'red.4.bias': (64,), 'red.5.weight': (64,), 'red.5.bias': (64,), 'red.7.weight': (1, 64), 'red.7.bias': (1,)}
+nexa.bin: 411408 bytes (entrada 1536, ancho 64)
+teléfono contra medición: 48 audios · misma decisión en 48 · diferencia máxima del puntaje 0.097 · media 0.008
