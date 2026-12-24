@@ -433,6 +433,12 @@ public class OrdenesPrueba {
         ok("PIN dicho con números", "1234".equals(Ordenes.digitos("12 34")) && "908172".equals(Ordenes.digitos("9 0 8 1 7 2")));
         ok("PIN dentro de una frase", "4071".equals(Ordenes.digitos("mi pin es cuatro cero siete uno")));
         ok("muy pocos dígitos no son un PIN", Ordenes.digitos("uno dos").isEmpty() && Ordenes.digitos("hola").isEmpty() && Ordenes.digitos("").isEmpty() && Ordenes.digitos(null).isEmpty());
+        // 0.6.1: «dile a Nati que se apure»: el «que» se queda si sigue una orden (así sale «Apúrate»); si no, se quita
+        ok("«escríbele a nati que se apure» deja «que se apure»", Ordenes.entender("escríbele a nati que se apure").contains("\"texto\":\"que se apure\""));
+        ok("«dile a mamita que me llame» deja «que me llame»", Ordenes.entender("dile a mamita que me llame").contains("\"texto\":\"que me llame\""));
+        ok("«dile a mamita que ya voy» queda «ya voy»", Ordenes.entender("dile a mamita que ya voy").contains("\"texto\":\"ya voy\""));
+        ok("«escríbele a juan que llego tarde» queda «llego tarde»", Ordenes.entender("escríbele a juan que llego tarde").contains("\"texto\":\"llego tarde\""));
+        ok("…y «que se apure» se escribe «Apúrate»", "Apúrate".equals(Redaccion.recado("que se apure", "tu").texto));
         // 0.6.1: el registro corto de la escucha, para mandarlo cuando «nexa» no la despierta
         for (String f : new String[] { "copia el registro de la escucha", "cópiame el registro del oído", "pásame el registro de la escucha", "dame el diario de la escucha", "copia el historial del micrófono" })
             ok("«" + f + "» copia el registro de la escucha", "[{\"tipo\":\"diario_escucha\"}]".equals(Ordenes.entender(f)));

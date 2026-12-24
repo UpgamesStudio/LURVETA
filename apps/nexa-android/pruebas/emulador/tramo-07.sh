@@ -318,7 +318,7 @@ espera_libre 40
 echo "preguntas en las tres escenas: $(timeout 10 $ADB logcat -d -s ManosNexa | grep -E 'panel: dice «' | grep -c '¿')"
 
 echo "=== 0.6.1 SOLO CON LA VOZ: tres órdenes seguidas sin tocar nada, y la hoja «Te escucho» solo cuando tocas la burbuja ==="
-FV='panel: muestra|panel: escuchando|panel: dice|conversación:|paso:|fin ok|costumbre:|prueba: no había'
+FV='panel: muestra|panel: escuchando|panel: escucha cancelada|panel: dice|conversación:|paso:|fin ok|costumbre:|prueba: no había|prueba: hablar primero'
 $ADB shell input keyevent 3; sleep 3
 espera_libre 40
 $ADB logcat -c || true
@@ -334,6 +334,7 @@ espera_libre 40
 # Tocar la burbuja sí abre la hoja; cancelarla es cerrar: en un minuto no vuelve a salir nada, ni una costumbre
 gancho "--es dial abre" 3
 gancho "--es dial hoja_cancelar" 3
+gancho "--es calla si" 1
 gancho "--es costumbre_reloj '20009|20|5'" 1
 gancho "--es costumbre_revisar si" 2
 sleep 55
@@ -366,7 +367,7 @@ gancho "--es oido_propio_sordo 0" 2
 espera_n 'escucha: vuelve a oír «nexa»' 1 40
 marca 'VUELVE A OÍR' "$FO" 20
 espera_libre 40
-decir 'copia el registro de la escucha' 2
+decir 'nexa copia el registro de la escucha' 2
 espera_n 'escucha: copié el registro de la escucha' 1 30
 gancho "--es oido_propio_diario si" 3
 marca 'REGISTRO DE LA ESCUCHA' "$FO" 90
