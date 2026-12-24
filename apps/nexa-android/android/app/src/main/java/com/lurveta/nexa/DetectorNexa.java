@@ -40,6 +40,7 @@ final class DetectorNexa implements OidoPropio.Detector {
 
     private DetectorNexa(Interpreter mel, Interpreter rasgos, Clasificador c, Clasificador verificador) {
         this.mel = mel; this.rasgos = rasgos; this.c = c; this.verificador = verificador;
+        // El modelo ya viene con esta entrada (1760 muestras): Android lo prepara al abrirlo y con 1 muestra fallaba
         mel.resizeInput(0, new int[] { 1, TROZO + PREVIO });
         mel.allocateTensors();
         for (float[] f : mels) java.util.Arrays.fill(f, 1f);
