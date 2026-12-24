@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Lurveta · Calibre</title>
+<!-- Lurveta como un movimiento de alta relojería: siete servicios, siete mecanismos, y al alejarse son el logo.
+     ?v=1 film vertical de 36 s · ?v=0 bucle horizontal para el encabezado (periodo de 4 s) · &t=12 un instante.
+     Cada cuadro suma N imágenes con las luces, el lente y el instante un poco movidos: así salen la sombra suave, el desenfoque y el movimiento. -->
+<style>@font-face{font-family:Titular;src:url(../creadores/fuentes/InstrumentSerif.woff2)}@font-face{font-family:Tight;font-weight:100 900;src:url(../creadores/fuentes/InterTight.woff2)}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}#txt div{position:absolute;left:0;width:1080px;text-align:center;color:#f7f2ea;opacity:0}
+.g{top:1392px;font:400 158px/1 Titular;letter-spacing:-.02em}.s{top:1566px;font:400 44px/1.35 Tight;color:#d9cfc2!important}.f{top:1480px;font:400 136px/1 Titular;letter-spacing:-.02em}.n{top:1812px;font:400 27px/1 Tight;color:#b9ad9e!important}</style></head><body><div id="txt"></div>
+<script type="importmap">{"imports":{"three":"../lanzamiento/lib/three.module.min.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import { toCreasedNormals } from '../../games/monoplaza/lib/addons/utils/BufferGeometryUtils.js';
+const Q = new URLSearchParams(location.search), FILM = Q.get('v') !== '0', W = FILM ? 1080 : 1920, H = FILM ? 1920 : 1080, N = +(Q.get('n') || 16); window.DURACION = FILM ? 36 : 4; window.FPS = 30;
+const PI = Math.PI, TAU = PI * 2, G = PI / 180, V = (x, y, z) => new T.Vector3(x, y, z), ci = x => x < 0 ? 0 : x > 1 ? 1 : x, pr = (t, a, d) => ci((t - a) / d), mix = (a, b, k) => a + (b - a) * k, suave = x => x * x * (3 - 2 * x), seda = x => x * x * x * (x * (x * 6 - 15) + 10), sal = x => 1 - (1 - x) ** 4;
+const r = new T.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H, false); r.shadowMap.enabled = true; r.shadowMap.type = T.BasicShadowMap; document.body.prepend(r.domElement);
+const E = new T.Scene(), cam = new T.PerspectiveCamera(30, W / H, .3, 90); E.background = new T.Color('#020202');
+
+// ── el estudio: cajas de luz calculadas en el sombreador (reflejos nítidos) ──
+T.ShaderChunk.envmap_physical_pars_fragment = `#ifdef USE_ENVMAP
+uniform float uFrente;
+float caja(vec3 d,vec3 c,vec2 m,float s){c=normalize(c);float k=dot(d,c);if(k<.03)return 0.;vec3 x=normalize(cross(vec3(0.,1.,.001),c)),y=cross(c,x);vec2 p=abs(vec2(dot(d,x),dot(d,y))/k),e=smoothstep(m+s,m-s,p);return e.x*e.y*m.x*m.y/((m.x+s*.45)*(m.y+s*.45));}
+vec3 estudio(vec3 d,float a){float s=mix(.035,1.3,a*a+.12*a);vec3 c=vec3(.016,.015,.015)*(1.+d.y);
+c+=vec3(1.,.95,.88)*2.9*caja(d,vec3(-.15,.62,.80),vec2(.62,.10),s);
+c+=vec3(1.,.96,.91)*2.2*caja(d,vec3(.42,.28,.86),vec2(.05,.70),s);
+c+=vec3(.86,.92,1.)*1.5*caja(d,vec3(-.92,.05,.35),vec2(.22,.95),s);
+c+=vec3(1.,.50,.16)*2.6*caja(d,vec3(.88,-.42,.30),vec2(.30,.55),s);
+c+=vec3(1.,.96,.90)*.9*caja(d,vec3(-.35,-.75,.55),vec2(.40,.06),s);
+c+=vec3(1.,.965,.91)*uFrente*(1.05*caja(d,vec3(-.10,.16,1.),vec2(.46,.30),s+.10)+.35);return c;}
+vec3 getIBLIrradiance(const in vec3 n){if(metalness>.99)return vec3(0.);return PI*envMapIntensity*estudio(envMapRotation*inverseTransformDirection(n,viewMatrix),1.);}
+vec3 getIBLRadiance(const in vec3 v,const in vec3 n,const in float a){vec3 q=normalize(mix(reflect(-v,n),n,a*a));return envMapIntensity*estudio(envMapRotation*inverseTransformDirection(q,viewMatrix),a);}
+#endif`;
+const ENV = new T.PMREMGenerator(r).fromScene(new T.Scene()).texture, GIRO = new T.Euler(), FR = { value: 0 }, MATS = [];
+const ruido = 'float h1(float n){return fract(sin(n*91.3458)*47453.5453);}float n1(float x){float i=floor(x),f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}';
+// acabados: costillas de Ginebra, graneado circular y rayos de sol
+const ACABADO = {
+  ginebra: 'vec2 d=vec2(.5,.866);float s=dot(vL.xy,d)/.27;q=d*(fract(s)-.5)*.26+d*((n1(s*46.)-.5)*.035+(n1(s*190.)-.5)*.03);',
+  circular: 'float a=length(vL.xy);q=vL.xy/max(a,.001)*((n1(a*230.)-.5)*.16+(n1(a*41.)-.5)*.06);',
+  sol: 'float a=atan(vL.y,vL.x);q=vec2(-sin(a),cos(a))*((n1(a*95.)-.5)*.22+(n1(a*23.)-.5)*.12);', liso: '', hoja: 'if(distance(vW,vec2(SITIO))>.66)discard;' };
+const metal = (c, a, acabado = 'liso', i = 1, o = {}) => { const m = new (o.clearcoat ? T.MeshPhysicalMaterial : T.MeshStandardMaterial)({ color: new T.Color(c), metalness: 1, roughness: a, envMap: ENV, envMapIntensity: i, ...o }); m.i0 = i;
+  m.onBeforeCompile = s => { s.uniforms.uFrente = FR;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL,vX,vY,vZ;varying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xy;vL=position;vX=normalize(normalMatrix*vec3(1.,0.,0.));vY=normalize(normalMatrix*vec3(0.,1.,0.));vZ=normalize(normalMatrix*vec3(0.,0.,1.));');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL,vX,vY,vZ;varying vec2 vW;' + ruido)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec2 q=vec2(0.);${ACABADO[acabado]}normal=normalize(normal+(vX*q.x+vY*q.y)*smoothstep(.93,.995,dot(normal,vZ)));}`)
+      // la primera luz solo mide cuánto cielo ve cada punto: oscurece los reflejos en los huecos
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0\n{DirectionalLightShadow q=directionalLightShadows[0];float o=mix(.07,1.,getShadow(directionalShadowMap[0],q.shadowMapSize,q.shadowIntensity,q.shadowBias,q.shadowRadius,vDirectionalShadowCoord[0]));radiance*=o;iblIrradiance*=o;\n#ifdef USE_CLEARCOAT\nclearcoatRadiance*=o;\n#endif\n}\n#endif`); };
+  m.customProgramCacheKey = () => acabado; MATS.push(m); return m; };
+const PLATINO = metal('#efe8dc', .24, 'ginebra'), BISEL = metal('#fff6ea', .07), ORO = metal('#e8a878', .2, 'circular'), OROP = metal('#f0b283', .08), ACERO = metal('#d9dade', .12, 'circular'), NEGRO = metal('#3a383b', .3, 'circular'), NEGROP = metal('#4a484c', .14, 'sol'), FONDO = metal('#1d1b1c', .42, 'ginebra', .8), HUECO = metal('#171516', .35, 'sol', .9), AMBAR = metal('#f09a3e', .12, 'liso', 1, { emissive: new T.Color('#ff7a18'), emissiveIntensity: .25 });
+const rubi = () => metal('#ff8a2a', .05, 'liso', 1, { metalness: .2, clearcoat: 1, clearcoatRoughness: .02, emissive: new T.Color('#ff6a10'), emissiveIntensity: .55 }), RUBI = rubi(), RUBIP = rubi(), RUBIF = rubi();
+
+// ── piezas ──
+const pon = (g, m, x = 0, y = 0, z = 0, p = E) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; }, grupo = (x, y, z, p = E) => { const g = new T.Group(); g.position.set(x, y, z); p.add(g); return g; };
+// sin puntos repetidos: con ellos la triangulación recorta mal los agujeros
+const limpia = (s, n) => { const l = c => c.getPoints(n).filter((p, i, a) => p.distanceTo(a[(i + 1) % a.length]) > 1e-4), q = new T.Shape(l(s)); q.holes = s.holes.map(h => new T.Path(l(h))); return q; };
+const extr = (s, h, b = .012, seg = 48, nb = 2, borde = -b) => { const g = new T.ExtrudeGeometry(limpia(s, seg), { depth: h - b * 2, bevelSize: b, bevelOffset: borde, bevelThickness: b, bevelSegments: nb, curveSegments: seg }); g.translate(0, 0, b); const q = toCreasedNormals(g, .5), P = q.attributes.position, M = q.attributes.normal; for (let i = 0; i < P.count; i += 3) if (P.getZ(i) === P.getZ(i + 1) && P.getZ(i) === P.getZ(i + 2)) for (let j = 0; j < 3; j++) M.setXYZ(i + j, 0, 0, P.getZ(i) > h / 2 ? 1 : -1); return q; };
+const circ = (R, ...h) => { const s = new T.Shape(); s.absarc(0, 0, R, 0, TAU); for (const q of h) { const p = new T.Path(); p.absarc(q[1] || 0, q[2] || 0, q[0], 0, TAU, true); s.holes.push(p); } return s; }, disco = (R, h, b, ...hs) => extr(circ(R, ...hs), h, b, 72);
+const ventana = (a0, a1, r0, r1, w) => { const p = new T.Path(), o = w / r1, i = w / r0; p.absarc(0, 0, r1, a0 + o, a1 - o, false); p.absarc(0, 0, r0, a1 - i, a0 + i, true); p.closePath(); return p; };
+const DIENTES = {}, rueda = (n, m, h = .1, brazos = n / 12) => DIENTES[[n, m, h, brazos]] ??= (() => { const R = n * m / 2, s = new T.Shape(), a = TAU / n; for (let i = 0; i < n; i++) for (const [f, q] of [[-.31, R - m * 1.15], [-.27, R - m * .5], [-.13, R + m * .86], [0, R + m * .95], [.13, R + m * .86], [.27, R - m * .5], [.31, R - m * 1.15]]) { const w = (i + f) * a; s[i || f > -.31 ? 'lineTo' : 'moveTo'](Math.cos(w) * q, Math.sin(w) * q); } s.closePath();
+  const r1 = R - m * 2.6, r0 = Math.max(.1, R * .24); if (brazos > 1 && r1 - r0 > .08) for (let i = 0; i < brazos; i++) s.holes.push(ventana(i * TAU / brazos, (i + 1) * TAU / brazos, r0, r1, Math.min(.05, R * .06))); return extr(s, h, .009, 20, 1); })();
+const cabeza = disco(.05, .035, .008), ranura = new T.BoxGeometry(.075, .011, .006), tornillo = (x, y, z, k = 1, p = E, m = OROP) => { const g = grupo(x, y, z, p); g.scale.setScalar(k); pon(cabeza, m, 0, 0, 0, g); const q = pon(ranura, HUECO, 0, 0, .035, g); q.rotation.z = x * 7 + y * 3; return g; };
+const CUP = new T.SphereGeometry(.05, 40, 20, 0, TAU, 0, PI / 2); CUP.rotateX(PI / 2); const ARO = new T.TorusGeometry(.062, .014, 16, 60), joya = (x, y, z, k = 1, p = E, m = RUBI) => { const g = grupo(x, y, z, p); g.scale.setScalar(k); pon(ARO, OROP, 0, 0, 0, g); const c = pon(CUP, m, 0, 0, 0, g); c.scale.z = .55; return g; };
+const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+const foto = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; }), redondo = (im, sx, sy, s) => lienzo(512, 512, x => x.drawImage(im, sx, sy, s, s, 0, 0, 512, 512));
+await Promise.all([document.fonts.load('400 40px Titular'), document.fonts.load('500 40px Tight')]);
+const ARTE = await Promise.all(['ceniza', 'orbita', 'forja', 'pulso', 'portada'].map(n => foto(`../../public/portada/v3/${n}.webp`)));
+const esmalte = (map, k = 1.5) => new T.MeshBasicMaterial({ map, color: new T.Color(k, k, k), toneMapped: false });
+
+// ── el aro del logo: R 2.9, grueso 1.4, abierto de 12° a 78° ──
+const R = 2.9, A = k => (99 + 42 * k) * G, SIT = [0, 1, 2, 3, 4, 5, 6].map(k => V(Math.cos(A(k)) * R, Math.sin(A(k)) * R, 0)), HU = .57;
+{ const s = new T.Shape(), a = 78 * G, b = 372 * G, q = .655; // el contorno va ya encogido: así la tapa se triangula donde queda
+  s.absarc(0, 0, R + q, a, b, false); s.absarc(Math.cos(b) * R, Math.sin(b) * R, q, b, b + PI, false); s.absarc(0, 0, R - q, b, a, true); s.absarc(Math.cos(a) * R, Math.sin(a) * R, q, a + PI, a + TAU, false);
+  for (const p of SIT) { const h = new T.Path(); h.absarc(p.x, p.y, HU + .045, 0, TAU, true); s.holes.push(h); } const g = extr(s, .26, .045, 150, 5, 0); g.translate(0, 0, -.26); pon(g, PLATINO); }
+ACABADO.hoja = ACABADO.hoja.replace('SITIO', `${SIT[1].x.toFixed(4)},${SIT[1].y.toFixed(4)}`); const HOJAS = [metal('#d9dade', .16, 'hoja'), metal('#4a484c', .16, 'hoja')];
+const NOMBRES = ['Biblioteca', 'Videos', 'Blogs', 'Chats', 'Academy', 'Business', 'Nexa'];
+SIT.forEach((p, k) => { pon(new T.TorusGeometry(HU - .005, .016, 14, 120), OROP, p.x, p.y, -.012); pon(disco(HU + .03, .06, .005), HUECO, p.x, p.y, -.41); pon(new T.CylinderGeometry(HU + .01, HU + .01, .26, 90, 1, true).rotateX(PI / 2), NEGROP, p.x, p.y, -.36).material.side = T.DoubleSide;
+  const a = A(k) + 21 * G, c = Math.cos(a), s = Math.sin(a); joya(c * R, s * R, 0, 1.15, E, RUBIP);
+  for (const q of [-1, 1]) tornillo(c * (R + q * .5), s * (R + q * .5), -.012, .8); }); joya(Math.cos(78 * G) * R, Math.sin(78 * G) * R, 0, 1.5);
+
+// ── los trenes de ruedas: cada una engrana con su vecina; 12 dientes cada 4 s y tantos brazos como docenas de dientes, así todo se repite exacto ──
+let sem = 11; const az = () => (sem = sem * 16807 % 2147483647) / 2147483647, RUEDAS = [];
+const tren = (z, m, h, ns, x0, y0, n0, cabe, total, mats) => { const L = [{ x: x0, y: y0, n: n0, dir: 1, f: 0 }]; for (let q = 0; q < 6000 && L.length < total; q++) { const p = L[az() * L.length | 0], n = ns[az() * ns.length | 0], a = az() * TAU, d = (p.n + n) * m / 2, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d; if (!cabe(x, y, n * m / 2) || L.some(o => o !== p && Math.hypot(o.x - x, o.y - y) < (o.n + n) * m / 2 + m * 2.6)) continue; L.push({ x, y, n, dir: -p.dir, f: a + PI + (p.n * (a - p.f) - PI) / n }); }
+  L.forEach((o, i) => { o.o = pon(rueda(o.n, m, h), mats[i % mats.length], o.x, o.y, z); RUEDAS.push(o); const k = Math.min(2.2, o.n * m * .55); if (!(FILM && z < -.7 && Math.abs(o.x) < 4.4 && o.y < -4.4 && o.y > -9.7)) joya(o.x, o.y, z + h + .004, k, E, z < -.7 ? RUBIF : RUBI); }); };
+const LEJOS = (x, y, q) => Math.abs(x) < 10.5 && Math.abs(y) < 10.5;
+tren(-.98, .1, .12, [36, 48, 60, 72], -1.5, -1.2, 60, LEJOS, 30, [NEGRO, NEGROP]); tren(-.76, .075, .1, [24, 36, 48, 60, 72], 5.2, -1, 60, (x, y, q) => LEJOS(x, y) && Math.hypot(x, y) > 3.2 + q * .2, 34, [NEGRO, NEGROP]);
+tren(-.40, .058, .1, [24, 36, 48], -.55, .35, 36, (x, y, q) => Math.hypot(x, y) + q < 2.12, 9, [ORO, ACERO, ORO]);
+pon(new T.PlaneGeometry(40, 40), FONDO, 0, 0, -1.12);
+{ const g = rueda(36, .058, .06, 3); pon(disco(.34, .05, .01, [.2]), ACERO, -.55, .35, -.29); }
+
+// ── el corazón: volante, espiral y luz ámbar ── es el punto del logo
+const CO = V(3.1, 3.1, 0), corazon = grupo(CO.x, CO.y, 0), BRASA = new T.ShaderMaterial({ uniforms: { k: { value: 1 }, w: { value: 0 } }, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 p;uniform float k,w;void main(){float r=length(p);vec3 a=mix(vec3(1.,.42,.10)*.10,vec3(1.,.36,.06)*.9,exp(-r*r*5.));vec3 b=vec3(1.,.29,.045)*(1.18-.25*r);gl_FragColor=vec4(mix(a,b*.92,w)*k,1.);}' });
+pon(extr(circ(1.05, [.955]), .24, .035, 120, 5), OROP, 0, 0, -.24, corazon); const brasa = pon(new T.CircleGeometry(.98, 120), BRASA, 0, 0, -.42, corazon); brasa.castShadow = false;
+const volante = grupo(0, 0, -.2, corazon); { const s = circ(.84); for (let i = 0; i < 3; i++) s.holes.push(ventana(i * TAU / 3, (i + 1) * TAU / 3, .13, .72, .042)); pon(extr(s, .1, .016, 90, 3), ORO, 0, 0, 0, volante); for (let i = 0; i < 12; i++) if (i % 4) { const a = i * TAU / 12, t = pon(new T.CylinderGeometry(.032, .032, .07, 20), OROP, Math.cos(a) * .865, Math.sin(a) * .865, .05, volante); t.rotation.z = a + PI / 2; } }
+const espira = f => { const P = [], n = 900; for (let i = 0; i <= n; i++) { const u = i / n, a = u * TAU * 9 + f * (1 - u), q = .1 + .40 * u; P.push(V(Math.cos(a) * q, Math.sin(a) * q, 0)); } return P; }, cinta = P => { const p = [], ix = [], w = .0045, h = .035; P.forEach((c, i) => { const l = Math.hypot(c.x, c.y), x = c.x / l * w, y = c.y / l * w; p.push(c.x - x, c.y - y, 0, c.x - x, c.y - y, h, c.x + x, c.y + y, h, c.x + x, c.y + y, 0); if (i) for (const [a, b] of [[0, 1], [1, 2], [2, 3]]) { const q = (i - 1) * 4, s = i * 4; ix.push(q + a, s + a, q + b, s + a, s + b, q + b); } }); return [p, ix]; };
+const RESORTE = (() => { const g = new T.BufferGeometry(), [p, ix] = cinta(espira(0)); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); g.morphAttributes.position = [new T.Float32BufferAttribute(cinta(espira(1.2))[0], 3)]; const o = pon(g, ACERO, 0, 0, -.075, corazon); o.material = metal('#e8ecf5', .16, 'liso', 1.3); o.material.side = T.DoubleSide; return o; })();
+joya(0, 0, -.045, 1.7, corazon); pon(disco(.12, .05, .012), OROP, 0, 0, -.1, corazon);
+
+// ── las siete complicaciones ── cada una anima con su propio reloj: m(t, l) → t mecánico, l segundos desde que la cámara llega
+const ANIMA = [], sitio = (k, z = -.34) => grupo(SIT[k].x, SIT[k].y, z);
+{ // 1 · Biblioteca: un carrusel de cinco portadas esmaltadas
+  const g = sitio(0), c = grupo(0, 0, 0, g); pon(rueda(60, .0175, .05, 0), ORO, 0, 0, 0, c); const M = ARTE.map((im, i) => { const q = grupo(Math.cos(i * TAU / 5 + PI / 2) * .325, Math.sin(i * TAU / 5 + PI / 2) * .325, .05, c); pon(disco(.182, .05, .012, [.158]), OROP, 0, 0, 0, q); const s = Math.min(im.width, im.height) * .62, y = i === 3 ? .5 : i === 1 ? .16 : .3; pon(new T.CircleGeometry(.16, 60), esmalte(redondo(im, (im.width - s) / 2, (im.height - s) * y, s)), 0, 0, .03, q); return q; }); joya(0, 0, .06, 1.7, g);
+  ANIMA[0] = t => { const u = t / .8, a = -(Math.floor(u) + seda(ci((u % 1) / .5))) * TAU / 5; c.rotation.z = a; M.forEach(q => q.rotation.z = -a); }; }
+{ // 2 · Videos: un diafragma que se abre
+  const g = sitio(1), n = 10, L = [];
+  const im = ARTE[0], tx = redondo(im, 0, 150, 720), v = pon(new T.CircleGeometry(.5, 80), esmalte(tx, 1.25), 0, 0, -.006, g); tx.center.set(.5, .5); pon(disco(.56, .12, .012, [.475]), ACERO, 0, 0, .05, g);
+  const hg = extr((() => { const q = new T.Shape(); q.moveTo(-.02, 0); q.quadraticCurveTo(.24, .20, .56, .02); q.lineTo(.54, -.30); q.quadraticCurveTo(.26, -.16, -.02, 0); return q; })(), .010, .003, 24, 1);
+  for (let i = 0; i < n; i++) { const e = grupo(0, 0, .0 + i * .0035, g), b = grupo(.5, 0, 0, e); e.rotation.z = i * TAU / n; pon(hg, HOJAS[i % 2], 0, 0, 0, b); L.push(b); }
+  ANIMA[1] = (t, l) => { const a = FILM ? sal(pr(l, .05, 1.1)) : .72 + .28 * Math.cos(t * TAU / 4); L.forEach(b => b.rotation.z = mix(PI * .86, PI * .56, a)); tx.repeat.setScalar(mix(.8, .62, suave(ci(l / 2.6)))); tx.offset.set(.05 * Math.sin(t * TAU / 4), 0); }; }
+{ // 3 · Blogs: tambores de letras que se detienen en tu dominio
+  const g = sitio(2, -.24), txt = 'tu.com', L = [], w = .148, q = .15; [...txt].forEach((c, i) => { const abc = [c, ...'aeronsimlvptc'.replace(c, '').slice(i).slice(0, 6)], tx = lienzo(896, 128, x => { x.fillStyle = '#f1eadf'; x.fillRect(0, 0, 896, 128); x.fillStyle = '#15100c'; x.font = '400 138px Titular'; x.textAlign = 'center'; x.textBaseline = 'middle'; abc.forEach((a, j) => { x.save(); x.translate(j * 128 + 64, 64); x.rotate(PI / 2); x.fillText(a, 0, a === '.' ? 0 : 4); x.restore(); }); });
+    const e = grupo((i - 2.5) * w, 0, 0, g), o = pon(new T.CylinderGeometry(q, q, w * .90, 80, 1, true), metal('#ffffff', .38, 'liso', 1.1, { metalness: 0, map: tx }), 0, 0, 0, e); o.rotation.z = PI / 2; const pv = grupo(0, 0, 0, e); pv.add(o); for (const s of [-1, 1]) pon(new T.CylinderGeometry(q + .008, q + .008, .009, 80), OROP, s * w * .47, 0, 0, pv).rotation.z = PI / 2; L.push(pv); });
+  const p = pon(new T.CylinderGeometry(.03, .03, 1.1, 24), ACERO, 0, 0, 0, g); p.rotation.z = PI / 2; for (const s of [-1, 1]) { pon(new T.BoxGeometry(1.0, .022, .03), OROP, 0, s * .185, .10, g); joya(0, s * .37, -.06, 1.3, g); tornillo(-.27, s * .36, -.1, .9, g); tornillo(.27, s * .36, -.1, .9, g); }
+  ANIMA[2] = (t, l) => L.forEach((o, i) => { const z = FILM ? -(1 - sal(pr(l, 0, .75 + i * .17))) * TAU * 2.2 : -seda(ci(((t + i * .12) % 4) / 1.7)) * TAU; o.rotation.x = z + 46 * G; }); }
+{ // 4 · Chats: dos martillos, dos globos, una conversación
+  const g = sitio(3), globo = m => { const s = new T.Shape(), a = .15, b = .105, q = .07; s.moveTo(-a + q, -b); s.lineTo(-.085, -b); s.lineTo(-.115, -b - .062); s.lineTo(-.02, -b); s.lineTo(a - q, -b); s.absarc(a - q, -b + q, q, -PI / 2, 0); s.absarc(a - q, b - q, q, 0, PI / 2); s.absarc(-a + q, b - q, q, PI / 2, PI); s.absarc(-a + q, -b + q, q, PI, PI * 1.5); return extr(s, .11, .022, 16, 4); };
+  const ON = [0, 1, 2].map(i => pon(new T.TorusGeometry(.505 - i * .035, .0085, 12, 160), metal('#f0b283', .1, 'liso', 1, { emissive: new T.Color('#ff7a18'), emissiveIntensity: 0 }), 0, 0, .06 + i * .03, g)), B = [-1, 1].map((s, i) => { const p = grupo(s * .02, -.36, .05, g), b = extr((() => { const q = new T.Shape(); q.moveTo(-.022, 0); q.lineTo(-.016, .40); q.lineTo(.016, .40); q.lineTo(.022, 0); q.closePath(); return q; })(), .05, .01, 4); pon(b, ACERO, 0, 0, 0, p); const h = pon(globo(), i ? AMBAR : BISEL, 0, .46, 0, p); h.scale.x = -s; joya(0, 0, .055, 1.2, p); return { p, s, h }; });
+  if (B[1].h.scale.x < 0) { const q = B[1].h.geometry.clone(); q.scale(-1, 1, 1); const ix = q.attributes; for (const n of ['position', 'normal']) { const a = ix[n].array; for (let i = 0; i < a.length; i += 9) for (let j = 0; j < 3; j++) { const e = a[i + 3 + j]; a[i + 3 + j] = a[i + 6 + j]; a[i + 6 + j] = e; } } B[1].h.geometry = q; B[1].h.scale.x = 1; }
+  ANIMA[3] = t => { let e = 0; B.forEach(({ p, s }, i) => { const u = ((t + i * .5) % 1 + 1) % 1, k = u < .12 ? u / .12 : 1 - seda(ci((u - .12) / .6)); p.rotation.z = -s * mix(.40, .74, k); e = Math.max(e, u > .11 ? Math.exp(-(u - .11) * 5) : 0); }); ON.forEach((o, i) => { o.material.emissiveIntensity = 2.6 * e / (1 + i * .5); }); }; }
+{ // 5 · Academy: una reserva de marcha que se llena
+  const g = sitio(4), a0 = 215 * G, a1 = -35 * G, L = []; pon(disco(.55, .05, .012, [.30]), PLATINO, 0, 0, 0, g); for (let i = 0; i <= 24; i++) { const a = mix(a0, a1, i / 24), gr = i % 6 === 0, o = pon(new T.BoxGeometry(gr ? .12 : .075, gr ? .022 : .012, .02), metal('#2a2018', .3, 'liso', 1, { emissive: new T.Color('#ff7a18'), emissiveIntensity: 0 }), Math.cos(a) * .455, Math.sin(a) * .455, .058, g); o.rotation.z = a; L.push(o); }
+  const s = new T.Shape(); s.moveTo(-.12, -.02); s.lineTo(-.12, .02); s.lineTo(.1, .03); s.lineTo(.40, .004); s.lineTo(.40, -.004); s.lineTo(.1, -.03); s.closePath(); const m = grupo(0, 0, .09, g); pon(extr(s, .03, .009, 4), OROP, 0, 0, 0, m); pon(disco(.07, .05, .014), OROP, 0, 0, 0, m); joya(0, 0, .05, .8, m); pon(rueda(36, .0145, .04, 3), ORO, 0, 0, .0, g).name = 'r'; const rr = g.children.at(-1);
+  ANIMA[4] = (t, l) => { const u = ((t % 4) + 4) % 4, k = FILM ? seda(pr(l, .15, 1.75)) : seda(pr(u, 0, 2.6)) * (1 - seda(pr(u, 3.3, .6))); m.rotation.z = mix(a0, a1, k); rr.rotation.z = -m.rotation.z * 1; L.forEach((o, i) => o.material.emissiveIntensity = 2.4 * ci((k * 24 - i) * 2 + .5)); }; }
+{ // 6 · Business: un planetario, el equipo que gira junto
+  const g = sitio(5), m = .0215, zs = 18, zp = 15, zr = 48, s = circ(.56), h = new T.Path(), Ri = zr * m / 2, a = TAU / zr; for (let i = 0; i < zr; i++) for (const [f, q] of [[.31, Ri + m * 1.15], [.13, Ri - m * .85], [-.13, Ri - m * .85], [-.31, Ri + m * 1.15]].reverse()) { const w = (i + .5 + f) * a; h[i || f > -.31 ? 'lineTo' : 'moveTo'](Math.cos(w) * q, Math.sin(w) * q); } h.closePath(); s.holes.push(h);
+  pon(extr(s, .11, .007, 90, 1), PLATINO, 0, 0, 0, g); const S = pon(rueda(zs, m, .12, 0), OROP, 0, 0, 0, g), d = (zs + zp) * m / 2, P = [0, 1, 2].map(() => { const p = grupo(0, 0, 0, g); pon(rueda(zp, m, .09, 0), ORO, 0, 0, 0, p); joya(0, 0, .092, 1.05, p); return p; }), br = grupo(0, 0, .125, g), y = new T.Shape(); joya(0, 0, .13, 1.5, g);
+  ANIMA[5] = t => { const c = t * TAU / 12; P.forEach((p, i) => { const f = c + i * TAU / 3; p.position.set(Math.cos(f) * d, Math.sin(f) * d, 0); p.rotation.z = f - (zr * f) / zp; }); S.rotation.z = c + (zp * PI + zr * c + PI) / zs; }; }
+let pantalla; { // 7 · Nexa: la pantalla real de la app escuchando, dentro de una corona de agujas que suben con la voz
+  const g = sitio(6), n = 72, c = document.createElement('canvas'); c.width = c.height = 768; const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; const x = c.getContext('2d'), L = []; pon(new T.CircleGeometry(.445, 100), esmalte(tx, 1.35), 0, 0, .10, g).castShadow = false; pon(disco(.475, .13, .012, [.44]), OROP, 0, 0, 0, g);
+  const ag = extr(circ(.0135), .2, .006, 12, 2); for (let i = 0; i < n; i++) { const a = i * TAU / n; L.push(pon(ag, metal('#f0b283', .12, 'liso', 1, { emissive: new T.Color('#ff7a18'), emissiveIntensity: 0 }), Math.cos(a) * .518, Math.sin(a) * .518, 0, g)); }
+  const cache = {}; pantalla = async i => { const im = await (cache[i] ??= foto(`../nexa-futuro/tomas/mensaje/${String(i).padStart(5, '0')}.jpg`)); x.drawImage(im, 0, 490, 1014, 1014, 0, 0, 768, 768); tx.needsUpdate = true; for (const k in cache) if (Math.abs(k - i) > 3) delete cache[k]; };
+  ANIMA[6] = (t, l) => { const v = FILM ? suave(pr(l, .1, .4)) * (1 - suave(pr(l, 4.2, .8))) : .55; L.forEach((o, i) => { const a = i * TAU / n, w = TAU / 4 * t, e = v * Math.abs(.5 * Math.sin(a * 3 + w * 3) + .3 * Math.sin(a * 7 - w * 5) + .3 * Math.sin(a * 5 + w * 8)) ** 1.2; o.position.z = -.02 + .24 * e; o.material.emissiveIntensity = 2.2 * e; }); }; }
+
+// ── la palabra Lurveta, con el trazo del logo oficial ──
+const LETRAS = await (async () => { const d = (await (await fetch('../../public/icons/logo-lurveta.svg')).text()).match(/<path d="([^"]+)" fill="#/g).at(-1).split('"')[1], T0 = d.match(/[MVHQLZ]|-?[\d.]+/g), p = new T.ShapePath(), k = .0213, X = v => (v - 266.6) * k, Y = v => (55 - v) * k; let i = 0, c, x = 0, y = 0; const n = () => +T0[i++]; while (i < T0.length) { if (/[A-Z]/.test(T0[i])) c = T0[i++]; if (c === 'Z') continue; if (c === 'M') { x = n(); y = n(); p.moveTo(X(x), Y(y)); c = 'L'; } else if (c === 'H') { x = n(); p.lineTo(X(x), Y(y)); } else if (c === 'V') { y = n(); p.lineTo(X(x), Y(y)); } else if (c === 'L') { x = n(); y = n(); p.lineTo(X(x), Y(y)); } else { const a = n(), b = n(); x = n(); y = n(); p.quadraticCurveTo(X(a), Y(b), X(x), Y(y)); } }
+  const f = p.toShapes(false).sort((a, b) => a.getPoint(0).x - b.getPoint(0).x); return f.map(s => { const m = metal('#efe8dc', .2, 'liso'); return pon(extr(s, .2, .03, 14, 4), m, .28, -5.75, 0); }); })();
+LETRAS.forEach(o => o.visible = FILM);
+
+// ── luces ──
+const cielo = new T.DirectionalLight('#fff', .0001), sol = new T.DirectionalLight('#ffe9cf', 2.2), LUCES = [cielo, sol]; LUCES.forEach(l => { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.radius = 2; l.shadow.camera.near = 1; l.shadow.camera.far = 60; E.add(l, l.target); });
+const brillo = new T.PointLight('#ff8a2a', 0, 9, 1.6); brillo.position.set(CO.x, CO.y, .9); E.add(brillo);
+
+// ── la cámara ──
+const LLEGA = [5, 7.5, 10, 12.5, 15, 17.5, 20], SALE = 24, LOGO = 29, OJO = V(), MIRA = V();
+const halton = (i, b) => { let f = 1, q = 0; while (i > 0) { f /= b; q += f * (i % b); i = i / b | 0; } return q; }, MU = Array.from({ length: N }, (_, i) => [2, 3, 5, 7, 11, 13].map(b => halton(i + 1, b)));
+function toma(t) { // → mira, distancia, giro (alrededor), caída (0 = de frente), balanceo, apertura
+  if (!FILM) { const w = t * TAU / 4; return { m: V(.28 + .10 * Math.sin(w), .02, 0), d: 17.2 + .15 * Math.cos(w), az: -90 + 7 * Math.sin(w), el: 17 + 2 * Math.cos(w), ro: -5, ap: .16, f: 17 }; }
+  if (t < SALE) { let u = -1; LLEGA.forEach((a, k) => { const d = k ? .95 : 1.5; u = mix(u, k, seda(pr(t, a - d / 2, d))); }); const a = A(u), c = suave(ci(u + 1)), m = V(Math.cos(a) * R, Math.sin(a) * R, -.1); m.lerpVectors(V(CO.x, CO.y, -.1), m, c); const via = 1 - Math.abs(2 * (u - Math.floor(u)) - 1), l = t - (u < -.5 ? 0 : LLEGA[Math.max(0, Math.round(u))]);
+    const it = mix(4.1, 5.4, suave(ci(t / 4.6))); return { m: m.add(V(0, -.36 * c - .30 * (1 - c), 0)), d: mix(it, 4.75 - .13 * l + .75 * via, c), az: -90 + mix(-26 + 9 * t, (u % 2 ? 1 : -1) * 0 + 9 * Math.sin(u * PI) + 3.2 * l, c), el: mix(44 - 2.2 * t, 31 - 1.5 * l, c), ro: mix(-14 + 2.4 * t, 0, c), ap: mix(.075, .06, c), f: 4.8 }; }
+  const p = pr(t, SALE, LOGO - SALE), k = seda(p), e = 1 - (1 - p) ** 2.2, a0 = toma(SALE - 1e-6), f = Math.exp(mix(Math.log(a0.d), Math.log(32.5), seda(p ** .9))), l = Math.max(0, t - LOGO);
+  return { m: a0.m.clone().lerp(V(.28, -1.55, 0), seda(ci(p * 1.15))), d: f * (1 - .006 * l), az: mix(a0.az, -90, k) + 70 * Math.sin(PI * k), el: mix(a0.el, 0, seda(ci(p * 1.02))) + 22 * Math.sin(PI * p) ** 2 + 0 * l, ro: -26 * Math.sin(PI * k) ** 2, ap: mix(.06, .10, p), f }; }
+const mec = t => !FILM ? t : t + (t > SALE ? 9 * (seda(pr(t, SALE, LOGO - SALE)) - 0) : 0);
+function mundo(t, i) { const q = toma(t), [a, b, c, d, e, f] = MU[i], mt = mec(t), az_ = q.az * G, el = q.el * G, dir = V(Math.sin(el) * Math.cos(az_), Math.sin(el) * Math.sin(az_), Math.cos(el));
+  OJO.copy(q.m).addScaledVector(dir, q.d); MIRA.copy(q.m); const arriba = V(0, 1, 0).applyAxisAngle(dir, q.ro * G), x = V().crossVectors(arriba, dir).normalize(), y = V().crossVectors(dir, x), s = Math.sqrt(e) * q.ap, w = f * TAU; OJO.addScaledVector(x, Math.cos(w) * s).addScaledVector(y, Math.sin(w) * s);
+  cam.position.copy(OJO); cam.up.copy(arriba); cam.lookAt(MIRA); cam.setViewOffset(W, H, a - .5, b - .5, W, H); cam.updateProjectionMatrix();
+  const ext = q.d * Math.tan(15 * G) * (FILM ? 1 : W / H) * 1.25 + .4, th = Math.sqrt(c) * .97, ph = d * TAU; [V(th * Math.cos(ph), th * Math.sin(ph), Math.sqrt(1 - th * th)), V(-.55 + (a - .5) * .22, .72 + (d - .5) * .22, 1).normalize()].forEach((v, j) => { const l = LUCES[j], k = l.shadow.camera; l.target.position.copy(q.m); l.position.copy(q.m).addScaledVector(v, 30); k.left = k.bottom = -ext; k.right = k.top = ext; k.updateProjectionMatrix(); l.shadow.bias = -.0006 - ext * .00006; l.shadow.normalBias = .002 + ext * .0012; });
+  // el tren avanza a golpes de escape: 16 por cada 4 s
+  const tic = mt * 4, paso = (Math.floor(tic) + mix(ci((tic % 1) * 1), sal(ci((tic % 1) * 2.2)), .7)) / 4; RUEDAS.forEach(o => o.o.rotation.z = o.f + o.dir * paso * TAU * 3 / o.n);
+  const os = Math.sin(t * TAU * 1); volante.rotation.z = 2.1 * os; RESORTE.morphTargetInfluences[0] = os; ANIMA.forEach((g, k) => g(k === 5 && FILM ? mt * 1.5 : t, FILM ? t - LLEGA[k] : t));
+  LETRAS.forEach((o, i) => { const k = pr(t, LOGO + .25 + i * .09, .9); o.position.z = mix(-1.5, 0, sal(k)); o.visible = FILM && k > 0; o.material.envMapIntensity = 1.5 * suave(k); }); }
+
+// ── suma y revelado ──
+const rt = o => new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, ...o }), UNA = rt({ depthBuffer: true }), SUMA = rt({ depthBuffer: false }), FINAL = rt({ depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), OC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), TRI = new T.PlaneGeometry(2, 2), VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const pase = (uniforms, fs, o) => { const e = new T.Scene(), m = new T.ShaderMaterial({ uniforms, vertexShader: VS, fragmentShader: fs, depthTest: false, depthWrite: false, toneMapped: false, ...o }); e.add(new T.Mesh(TRI, m)); return d => { r.setRenderTarget(d); r.render(e, OC); }; };
+const sumar = pase({ s: { value: UNA.texture }, k: { value: 1 / N } }, 'varying vec2 u;uniform sampler2D s;uniform float k;void main(){gl_FragColor=vec4(min(texture2D(s,u).rgb,vec3(14.))*k,1.);}', { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true }), copiar = pase({ s: { value: SUMA.texture } }, 'varying vec2 u;uniform sampler2D s;void main(){gl_FragColor=vec4(texture2D(s,u).rgb,1.);}');
+const UF = { s: { value: FINAL.texture }, t: { value: 0 }, e: { value: 1 }, b: { value: .5 }, p: { value: 0 }, R: { value: new T.Vector2(W, H) } }, revelar = pase(UF, `varying vec2 u;uniform sampler2D s;uniform float t,e,b,p;uniform vec2 R;float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 bl(float l){vec2 d=exp2(l)/R*.75;vec3 c=vec3(0.);for(int i=0;i<4;i++)for(int j=0;j<4;j++)c+=textureLod(s,u+(vec2(float(i),float(j))-1.5)*d,l).rgb;return c/16.;}
+void main(){vec3 c=texture2D(s,u).rgb,g=bl(2.)*.30+bl(4.)*.30+bl(5.5)*.24+bl(7.)*.16;c=c*(1.-.10*b)+g*vec3(1.,.90,.80)*.26*b;c*=1.-p*.975*smoothstep(.46,.27,u.y);vec2 v=(u-.5)*vec2(1.,.9);c*=1.-.75*smoothstep(.22,.80,length(v));c*=e;
+c=max(c,0.);c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));float l=dot(c,vec3(.3,.6,.1));c=mix(c,c*mix(vec3(.96,.99,1.05),vec3(1.025,1.,.965),smoothstep(.0,.6,l)),.8);c+=(h(u*R+t*17.)-.5)*.016;gl_FragColor=vec4(c,1.);}`);
+
+// ── los textos ──
+const TX = []; const di = (cl, s, a, b) => { const e = document.createElement('div'); e.className = cl; e.innerHTML = s; document.getElementById('txt').append(e); TX.push({ e, a, b }); };
+if (FILM) { di('f', 'Siete piezas.', 1.9, 4.35); const SUB = ['Juegos, mods y apps', 'A pantalla completa', 'Tu sitio, con tu propio dominio', 'Mensajes y grupos', 'Cursos con certificado', 'Proyectos en equipo', 'La inteligencia artificial de Lurveta']; NOMBRES.forEach((n, k) => { const a = LLEGA[k] + .12, b = k < 6 ? LLEGA[k + 1] - .28 : SALE + .15; di('g', n, a, b); di('s', SUB[k], a + .14, b); }); di('n', 'Pantalla real de la app, con datos de ejemplo', LLEGA[6] + .5, SALE + .15);
+  di('f', 'Un solo movimiento.', 25.2, 28.35); di('s', 'Juegos, videos, blogs, cursos e inteligencia artificial.<br>Todo con una sola cuenta.', LOGO + 1.9, 99); TX.at(-1).e.style.top = '1590px'; di('s', 'lurveta.com', LOGO + 2.7, 99); TX.at(-1).e.style.cssText += 'top:1756px;color:#f3a859!important;font-weight:500'; }
+window.render = async t => { await pantalla(FILM ? Math.round(Math.max(0, Math.min(4.2, t - LLEGA[6])) * 23) + 4 : 60);
+  const fin = FILM ? suave(pr(t, LOGO - .9, 1.5)) : .62, despierta = FILM ? suave(pr(t, .2, 3.6)) : 1; FR.value = FILM ? fin : .55; GIRO.set(FILM ? .10 * Math.sin(t * .7) : .10 * Math.sin(t * TAU / 4), FILM ? .22 * Math.sin(t * .9) + mix(-.9, 0, suave(pr(t, 0, 4))) + .9 * (1 - suave(pr(t, LOGO - .2, 2.6))) * suave(pr(t, SALE, 4)) : .32 * Math.sin(t * TAU / 4 + 1), 0);
+  MATS.forEach(m => { m.envMapRotation.copy(GIRO); m.envMapIntensity = m.i0 * despierta * (m === RUBIP ? mix(.3, 1, FILM ? fin : 1) : m === RUBIF ? mix(1, .02, FILM ? fin : 0) : m === PLATINO ? mix(.58, 1, FILM ? fin : 1) : [NEGRO, NEGROP, FONDO].includes(m) ? mix(1, .16, FILM ? fin : .35) : m === ORO || m === ACERO ? mix(1, .55, FILM ? fin : .2) : 1); }); RUBIP.emissiveIntensity = .55 * mix(.3, 1, FILM ? fin : 1); RUBIF.emissiveIntensity = .55 * mix(1, .02, FILM ? fin : 0); sol.intensity = 2.2 * despierta * mix(1, .7, fin);
+  const golpe = FILM ? Math.exp(-Math.max(0, t - LOGO) * 1.6) * (t >= LOGO ? 1 : 0) : 0, late = .5 + .5 * Math.cos(t * TAU * 2); BRASA.uniforms.w.value = FILM ? suave(pr(t, LOGO - .25, .5)) : .85; BRASA.uniforms.k.value = (FILM ? suave(pr(t, .15, 1.2)) : 1) * (.82 + .18 * late) + golpe * 1.3; brillo.intensity = (FILM ? 1.5 * suave(pr(t, .3, 2)) + 5 * fin : 5) * (.8 + .2 * late) + golpe * 26;
+  r.setRenderTarget(SUMA); r.setClearColor(0, 1); r.clear(); for (let i = 0; i < N; i++) { mundo(Math.max(0, t + i / N / 60), i); r.setRenderTarget(UNA); r.autoClear = true; r.render(E, cam); r.autoClear = false; sumar(SUMA); r.autoClear = true; }
+  copiar(FINAL); UF.t.value = Math.round(t * 30) % 97; UF.b.value = .9 + golpe * 1.4; UF.p.value = FILM ? mix(.92, 0, suave(pr(t, LOGO - .7, .7))) * suave(pr(t, 1.6, .6)) : 0; UF.e.value = FILM ? suave(pr(t, 0, .5)) * (1 - suave(pr(t, 35.4, .55))) : 1; revelar(null);
+  for (const { e, a, b } of TX) { const k = sal(pr(t, a, .7)), f = suave(pr(t, b, .28)); e.style.opacity = k * (1 - f); e.style.transform = `translateY(${(1 - k) * 34 - f * 14}px)`; e.style.filter = k < 1 ? `blur(${(1 - k) * 10}px)` : ''; } r.getContext().finish(); };
+window.listo = Promise.all([document.fonts.load('400 40px Titular'), document.fonts.load('400 40px Tight'), document.fonts.load('500 40px Tight')]); if (Q.has('t')) await window.render(+Q.get('t'));
+</script></body></html>
