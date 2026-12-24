@@ -29,6 +29,8 @@ jobs:
       HORAS_MINAR: '4'
       HORAS_PRUEBA: '8'
       FRASES_LIBRO: '2500'
+      # 1 = solo medir los modelos de la vuelta anterior (rama capturas-nexa-oido), sin reentrenar
+      SOLO_MEDIR: '1'
       TOPE_GENERAR_S: '9000'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -48,6 +50,11 @@ jobs:
       - name: Entrenar y medir
         run: |
           mkdir -p "$RUNNER_TEMP/vista"
+          if [ -n "$SOLO_MEDIR" ]; then
+            git fetch -q origin capturas-nexa-oido
+            for f in nexa.onnx verificador.onnx; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/vista/$f"; done
+            git show FETCH_HEAD:informe.txt | sed -n '1,/^4\. Prueba/p' > "$RUNNER_TEMP/entreno-anterior.txt" || true
+          fi
           python .github/nexa-oido/entrenar.py "$RUNNER_TEMP/trabajo" .github/nexa-vosk/frases-de-nexa.txt "$RUNNER_TEMP/vista"
       - name: Para el teléfono (nexa.bin) y comparación con TensorFlow Lite
         run: |

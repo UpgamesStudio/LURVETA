@@ -365,25 +365,27 @@ POS = positivas()
 
 # Frases de libro (las transcripciones de MLS) dichas por las MISMAS voces sintéticas: así el detector no puede
 # aprender «voz sintética = nexa» y tiene que fijarse en la palabra
-trozos_mls = []
-for t in frases_mls:
-    w = t.split()
-    for _ in range(2):
-        if len(w) > 4:
-            n = rng.randint(3, 9); i0 = rng.randrange(max(1, len(w) - n))
-            trozos_mls.append(" ".join(w[i0:i0 + n]))
-rng.shuffle(trozos_mls)
+SOLO = bool(os.environ.get("SOLO_MEDIR"))
+if not SOLO:
+    trozos_mls = []
+    for t in frases_mls:
+        w = t.split()
+        for _ in range(2):
+            if len(w) > 4:
+                n = rng.randint(3, 9); i0 = rng.randrange(max(1, len(w) - n))
+                trozos_mls.append(" ".join(w[i0:i0 + n]))
+    rng.shuffle(trozos_mls)
 
-p("\n1. Ejemplos para entrenar")
-pos_t, _ = generar(VT, POS * 2, 30, 3, True, habla_train, 12000)
-trampa_t, _ = generar(VT, TRAMPAS, 30, 2, False, habla_train, 7000)
-alma_t, _ = generar(VT, ALMA_TRAIN, 4, 1, False, habla_train, 1500)
-comun_t, _ = generar(VT, FRASES_COMUNES, 15, 1, False, habla_train, 600)
-libro_t, _ = generar(VT, trozos_mls[:int(os.environ.get("FRASES_LIBRO", "2500"))], 1, 1, False, habla_train, 3000)
-p("  llamadas %d · trampas %d · voz de Nexa %d · frases comunes %d · frases de libro %d" % (
-    len(pos_t), len(trampa_t), len(alma_t), len(comun_t), len(libro_t)))
+    p("\n1. Ejemplos para entrenar")
+    pos_t, _ = generar(VT, POS * 2, 30, 3, True, habla_train, 12000)
+    trampa_t, _ = generar(VT, TRAMPAS, 30, 2, False, habla_train, 7000)
+    alma_t, _ = generar(VT, ALMA_TRAIN, 4, 1, False, habla_train, 1500)
+    comun_t, _ = generar(VT, FRASES_COMUNES, 15, 1, False, habla_train, 600)
+    libro_t, _ = generar(VT, trozos_mls[:int(os.environ.get("FRASES_LIBRO", "2500"))], 1, 1, False, habla_train, 3000)
+    p("  llamadas %d · trampas %d · voz de Nexa %d · frases comunes %d · frases de libro %d" % (
+        len(pos_t), len(trampa_t), len(alma_t), len(comun_t), len(libro_t)))
 
-p("\n2. Rasgos")
+    p("\n2. Rasgos")
 
 
 def secuencia(audio):
@@ -417,69 +419,70 @@ class Bolsa:
         return self.E[self.I[idx][:, None] + np.arange(16)].astype(np.float32)
 
 
-Xp = rasgos(pos_t)
-neg = Bolsa()
-for grupo, peso in ((trampa_t, 3.0), (alma_t, 2.0), (comun_t, 1.5), (libro_t, 2.0)):
-    for x in grupo:
-        neg.poner(secuencia(x), peso, paso=1)
-del pos_t, trampa_t, alma_t, comun_t, libro_t
-for _ in range(800):
-    neg.poner(secuencia(np.clip(ruido_color(CLIP * 2) * rng.uniform(0.001, 0.3), -1, 1)), 1.0)
-horas_neg = 0.0
-for a, _ in mls("train", H_TRAIN, saltar_h=1.0):
-    neg.poner(secuencia(a), 1.0, paso=2)
-    horas_neg += len(a) / SR / 3600
-neg.cerrar()
-p("  positivos %s · ventanas negativas %d (habla real de entrenamiento: %.1f h)" % (Xp.shape, len(neg.I), horas_neg))
+if not SOLO:
+    Xp = rasgos(pos_t)
+    neg = Bolsa()
+    for grupo, peso in ((trampa_t, 3.0), (alma_t, 2.0), (comun_t, 1.5), (libro_t, 2.0)):
+        for x in grupo:
+            neg.poner(secuencia(x), peso, paso=1)
+    del pos_t, trampa_t, alma_t, comun_t, libro_t
+    for _ in range(800):
+        neg.poner(secuencia(np.clip(ruido_color(CLIP * 2) * rng.uniform(0.001, 0.3), -1, 1)), 1.0)
+    horas_neg = 0.0
+    for a, _ in mls("train", H_TRAIN, saltar_h=1.0):
+        neg.poner(secuencia(a), 1.0, paso=2)
+        horas_neg += len(a) / SR / 3600
+    neg.cerrar()
+    p("  positivos %s · ventanas negativas %d (habla real de entrenamiento: %.1f h)" % (Xp.shape, len(neg.I), horas_neg))
 
-# ───────────────────────── 3. Entrenar ─────────────────────────
-import torch
-from torch import nn
+    # ───────────────────────── 3. Entrenar ─────────────────────────
+    import torch
+    from torch import nn
 
-torch.manual_seed(11)
-
-
-class Detector(nn.Module):
-    def __init__(self, ancho=64, caida=0.3):
-        super().__init__()
-        self.red = nn.Sequential(nn.Flatten(), nn.Linear(16 * 96, ancho), nn.LayerNorm(ancho), nn.ReLU(),
-                                 nn.Linear(ancho, ancho), nn.LayerNorm(ancho), nn.ReLU(), nn.Linear(ancho, 1), nn.Sigmoid())
-        self.caida = nn.Dropout(caida)
-
-    def forward(self, x):
-        r = self.red
-        h = r[3](r[2](r[1](r[0](x))))
-        if self.training:
-            h = self.caida(h)
-        h = r[6](r[5](r[4](h)))
-        if self.training:
-            h = self.caida(h)
-        return r[8](r[7](h))
+    torch.manual_seed(11)
 
 
-def entrenar(Xp, bolsa, extra=None, pasos=15000, ancho=64):
-    m = Detector(ancho)
-    opt = torch.optim.AdamW(m.parameters(), lr=1e-3, weight_decay=1e-2)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, pasos)
-    Xp_t = torch.tensor(Xp)
-    bce = nn.BCELoss(reduction="none")
-    for paso in range(pasos):
-        m.train()
-        ip = torch.randint(0, len(Xp_t), (256,))
-        ineg = np.random.randint(0, len(bolsa.I), 1536)
-        xn = torch.tensor(bolsa.tomar(ineg)); wn = torch.tensor(bolsa.W[ineg])
-        if extra is not None and len(extra) > 0:
-            ie = np.random.randint(0, len(extra), 256)
-            xn = torch.cat([xn, torch.tensor(extra[ie])]); wn = torch.cat([wn, torch.full((256,), 4.0)])
-        x = torch.cat([Xp_t[ip], xn])
-        y = torch.cat([torch.full((256,), 0.95), torch.zeros(len(xn))])
-        w = torch.cat([torch.ones(256), wn * (1 + 19 * paso / pasos)])
-        loss = (bce(m(x).squeeze(1), y) * w).mean()
-        opt.zero_grad(); loss.backward(); opt.step(); sched.step()
-        if paso % 3000 == 0:
-            p("  paso %d · pérdida %.4f" % (paso, loss.item()))
-    m.eval()
-    return m
+    class Detector(nn.Module):
+        def __init__(self, ancho=64, caida=0.3):
+            super().__init__()
+            self.red = nn.Sequential(nn.Flatten(), nn.Linear(16 * 96, ancho), nn.LayerNorm(ancho), nn.ReLU(),
+                                     nn.Linear(ancho, ancho), nn.LayerNorm(ancho), nn.ReLU(), nn.Linear(ancho, 1), nn.Sigmoid())
+            self.caida = nn.Dropout(caida)
+
+        def forward(self, x):
+            r = self.red
+            h = r[3](r[2](r[1](r[0](x))))
+            if self.training:
+                h = self.caida(h)
+            h = r[6](r[5](r[4](h)))
+            if self.training:
+                h = self.caida(h)
+            return r[8](r[7](h))
+
+
+    def entrenar(Xp, bolsa, extra=None, pasos=15000, ancho=64):
+        m = Detector(ancho)
+        opt = torch.optim.AdamW(m.parameters(), lr=1e-3, weight_decay=1e-2)
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, pasos)
+        Xp_t = torch.tensor(Xp)
+        bce = nn.BCELoss(reduction="none")
+        for paso in range(pasos):
+            m.train()
+            ip = torch.randint(0, len(Xp_t), (256,))
+            ineg = np.random.randint(0, len(bolsa.I), 1536)
+            xn = torch.tensor(bolsa.tomar(ineg)); wn = torch.tensor(bolsa.W[ineg])
+            if extra is not None and len(extra) > 0:
+                ie = np.random.randint(0, len(extra), 256)
+                xn = torch.cat([xn, torch.tensor(extra[ie])]); wn = torch.cat([wn, torch.full((256,), 4.0)])
+            x = torch.cat([Xp_t[ip], xn])
+            y = torch.cat([torch.full((256,), 0.95), torch.zeros(len(xn))])
+            w = torch.cat([torch.ones(256), wn * (1 + 19 * paso / pasos)])
+            loss = (bce(m(x).squeeze(1), y) * w).mean()
+            opt.zero_grad(); loss.backward(); opt.step(); sched.step()
+            if paso % 3000 == 0:
+                p("  paso %d · pérdida %.4f" % (paso, loss.item()))
+        m.eval()
+        return m
 
 
 def puntuar(m, ventanas):
@@ -491,27 +494,39 @@ def ventanas_de(e):
     return np.stack([e[i:i + 16] for i in range(len(e) - 15)]) if len(e) >= 16 else np.zeros((0, 16, 96), np.float32)
 
 
-p("\n3. Entrenar el detector")
-modelo = entrenar(Xp, neg)
-onnx_ruta = os.path.join(SALIDA, "nexa.onnx")
-torch.onnx.export(modelo, torch.zeros(1, 16, 96), onnx_ruta, input_names=["x"], output_names=["nexa"], opset_version=13, dynamo=False)
-p("  detector guardado: %d bytes" % os.path.getsize(onnx_ruta))
+if not SOLO:
+    p("\n3. Entrenar el detector")
+    modelo = entrenar(Xp, neg)
+    onnx_ruta = os.path.join(SALIDA, "nexa.onnx")
+    torch.onnx.export(modelo, torch.zeros(1, 16, 96), onnx_ruta, input_names=["x"], output_names=["nexa"], opset_version=13, dynamo=False)
+    p("  detector guardado: %d bytes" % os.path.getsize(onnx_ruta))
 
-# Segundo paso: un verificador entrenado con los falsos del detector en otras horas de habla (que tampoco se usan al probar)
-p("\n3b. Verificador: los falsos del detector en %.0f h de habla que no vio" % H_MINAR)
-duros = []
-for a, _ in mls("train", H_MINAR, saltar_h=1.0 + H_TRAIN):
-    v = ventanas_de(secuencia(a))
-    if len(v):
-        sc = puntuar(modelo, v)
-        duros.extend(v[sc >= 0.3])
-duros = np.array(duros, dtype=np.float32) if duros else np.zeros((0, 16, 96), np.float32)
-p("  ventanas que lo engañaron: %d" % len(duros))
-torch.manual_seed(12)
-verificador = entrenar(Xp, neg, extra=duros, pasos=15000)
-ver_ruta = os.path.join(SALIDA, "verificador.onnx")
-torch.onnx.export(verificador, torch.zeros(1, 16, 96), ver_ruta, input_names=["x"], output_names=["nexa"], opset_version=13, dynamo=False)
+    # Segundo paso: un verificador entrenado con los falsos del detector en otras horas de habla (que tampoco se usan al probar)
+    p("\n3b. Verificador: los falsos del detector en %.0f h de habla que no vio" % H_MINAR)
+    duros = []
+    for a, _ in mls("train", H_MINAR, saltar_h=1.0 + H_TRAIN):
+        v = ventanas_de(secuencia(a))
+        if len(v):
+            sc = puntuar(modelo, v)
+            duros.extend(v[sc >= 0.3])
+    duros = np.array(duros, dtype=np.float32) if duros else np.zeros((0, 16, 96), np.float32)
+    p("  ventanas que lo engañaron: %d" % len(duros))
+    torch.manual_seed(12)
+    verificador = entrenar(Xp, neg, extra=duros, pasos=15000)
+    ver_ruta = os.path.join(SALIDA, "verificador.onnx")
+    torch.onnx.export(verificador, torch.zeros(1, 16, 96), ver_ruta, input_names=["x"], output_names=["nexa"], opset_version=13, dynamo=False)
 
+import torch
+if SOLO:
+    # Solo medir: los modelos de la vuelta anterior (rama capturas-nexa-oido), sin reentrenar
+    import onnxruntime as ort
+    class Sesion:
+        def __init__(self, ruta): self.s = ort.InferenceSession(ruta)
+        def __call__(self, x):
+            a = x.numpy().astype(np.float32)
+            return torch.tensor(np.concatenate([self.s.run(None, {"x": a[i:i + 1]})[0] for i in range(len(a))]))
+    modelo = Sesion(os.path.join(SALIDA, "nexa.onnx")); verificador = Sesion(os.path.join(SALIDA, "verificador.onnx"))
+    p("solo medir: detector y verificador de la vuelta anterior")
 # ───────────────────────── 4. Medir con lo que no vio ─────────────────────────
 p("\n4. Prueba con voces y personas que no se usaron al entrenar ni al ajustar")
 prueba_pos = {"sola": [], "con": [], "orden": []}
@@ -553,6 +568,8 @@ horas = cont_seg / 3600
 
 def decide(sa, sv, u, seguidos, uv):
     """¿Despierta? sa/sv: puntajes de cada 80 ms; pide `seguidos` trozos seguidos ≥ u y, si uv, el verificador ≥ uv."""
+    if len(sa) == 0:
+        return np.zeros(0, bool)
     ok = (sa >= u)
     if uv is not None:
         ok &= (sv >= uv)
