@@ -1,0 +1,11 @@
+{
+  "dur": 52,
+  "palabras": [
+    { "txt": "Di una palabra.", "y": 0, "ancho": 3.0, "golpes": [[0.75, 0], [1.25, 3], [1.5, 5], [2.0, 8], [2.25, 10], [2.5, 13]] },
+    { "txt": "léeme los mensajes", "y": -4.5, "ancho": 3.1, "golpes": [[5.5, 1], [5.75, 2], [6.0, 4], [6.25, 7], [6.5, 11], [6.75, 14], [7.0, 16]], "tel": { "toca": 8.5, "suelta": 14.25, "toma": "leer", "desde": 5.0, "n": 300 } },
+    { "txt": "recuérdamelo", "y": -10.7, "ancho": 3.0, "golpes": [[17.0, 1], [17.25, 4], [17.5, 7], [17.75, 9], [18.0, 11]], "tel": { "toca": 19.25, "suelta": 23.5, "toma": "cita", "desde": 15.35, "n": 240 } },
+    { "txt": "¿qué tengo al frente?", "y": -17.4, "ancho": 3.1, "golpes": [[26.25, 3], [26.5, 6], [26.75, 9], [27.0, 11], [27.25, 16], [27.5, 19]], "tel": { "toca": 28.75, "suelta": 33.0, "toma": "frente", "desde": 26.25, "n": 255 } },
+    { "txt": "ayuda", "y": -24.6, "ancho": 2.9, "golpes": [[36.0, 0], [36.5, 2], [37.0, 4]], "tel": { "toca": 38.25, "suelta": 43.0, "toma": "auxilio", "desde": 36.05, "n": 255 } }
+  ],
+  "aro": { "entra": 45.0, "sale": 46.5, "punto": 46.757, "nexa": 47.5, "resto": 48.5 }
+}
