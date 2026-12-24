@@ -3,7 +3,7 @@
 <!-- Una sola toma: la bola rebota sobre las palabras, enciende la app y termina siendo el punto del logo. Tiempos en guion.json (los comparte audio.js).
      Cada cuadro suma N imágenes con el sol, el cielo, el lente y el instante un poco movidos: así salen la sombra suave, el desenfoque y el movimiento. ?v=1&t=12 → un instante -->
 <style>*{margin:0}html,body{background:#000;overflow:hidden}canvas{display:block;width:1080px;height:1920px}
-@font-face{font-family:Outfit;font-weight:400 600;src:url(../../apps/nexa-android/www/orbita/outfit.woff2)}#aviso{position:absolute;left:0;top:1846px;width:1080px;text-align:center;font:500 25px Outfit;color:#3a2a1c;opacity:0}</style></head><body><p id="aviso">Pantallas reales de la app con datos de ejemplo. Secuencias abreviadas.</p>
+@font-face{font-family:Outfit;font-weight:400 600;src:url(../../apps/nexa-android/www/orbita/outfit.woff2)}#aviso{position:absolute;left:0;top:1846px;width:1080px;text-align:center;font:600 27px Outfit;color:#fffaf0;text-shadow:0 0 5px #3a2a1c,0 1px 14px #3a2a1c,0 0 30px #3a2a1c;opacity:0}</style></head><body><p id="aviso">Pantallas reales de la app con datos de ejemplo. Secuencias abreviadas.</p>
 <script type="importmap">{"imports":{"three":"../lanzamiento/lib/three.module.min.js"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -134,6 +134,6 @@ void main(){vec2 q=u-.5;vec3 c=texture2D(s,u).rgb+bl()*b;c*=e*(1.-.30*dot(q,q));
 const cargador = new T.ImageLoader(); async function tomas(t) { await Promise.all(TEL.map(async q => { const f = Math.max(0, Math.min(q.n - 1, Math.floor((t - q.desde) * 30 + .01))); if (q.f === f || t < q.desde - 6 || t > q.suelta + 4) return; q.f = f; const i = await cargador.loadAsync(`../nexa-futuro/tomas/${q.toma}/${String(f).padStart(5, '0')}.jpg`).catch(() => { throw new Error('Faltan las tomas: corre antes node ../nexa-futuro/capturar.js'); }); q.m.map?.dispose(); const x = new T.Texture(i); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; x.generateMipmaps = true; x.needsUpdate = true; q.m.map = x; q.m.needsUpdate = true; })); }
 window.render = async t => { await tomas(t); r.setRenderTarget(SUMA); r.setClearColor(0, 1); r.clear(); r.autoClear = true;
   for (let i = 0; i < N; i++) { mundo(Math.max(0, t + i / N / 60), i); r.setRenderTarget(UNA); r.render(E, cam); r.autoClear = false; sumar(SUMA); r.autoClear = true; }
-  copiar(FINAL); UF.t.value = Math.round(t * 30) % 97; UF.b.value = mix(.35, 1.1, suave(pr(t, 33.5, 2.5)) * (1 - suave(pr(t, 47, 1.5)))); UF.e.value = suave(pr(t, -.25, .6)) * (1 - suave(pr(t, G.dur - .55, .5))); revelar(null); document.getElementById('aviso').style.opacity = .85 * suave(pr(t, 9.2, .4)) * (1 - suave(pr(t, 13.6, .4))); r.getContext().finish(); };
+  copiar(FINAL); UF.t.value = Math.round(t * 30) % 97; UF.b.value = mix(.35, 1.1, suave(pr(t, 33.5, 2.5)) * (1 - suave(pr(t, 47, 1.5)))); UF.e.value = suave(pr(t, -.25, .6)) * (1 - suave(pr(t, G.dur - .55, .5))); revelar(null); document.getElementById('aviso').style.opacity = suave(pr(t, 9.2, .4)) * (1 - suave(pr(t, 13.6, .4))); r.getContext().finish(); };
 window.bola = bola; window.listo = document.fonts.load('500 25px Outfit'); if (Q.has('t')) await window.render(+Q.get('t'));
 </script></body></html>
