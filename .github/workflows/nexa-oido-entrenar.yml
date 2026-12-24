@@ -1,0 +1,54 @@
+# Entrena y mide un detector propio de «nexa» (openWakeWord + clasificador pequeño), con voces sintéticas en español,
+# frases trampa y habla real de MLS (CC BY 4.0). Solo mide: no compila ni cambia la app. El informe y el modelo quedan en
+# la rama capturas-nexa-oido (solo resultados, nunca se fusiona).
+name: Nexa · detector propio de «nexa»
+
+on:
+  pull_request:
+    paths:
+      - '.github/nexa-oido/**'
+      - '.github/workflows/nexa-oido-entrenar.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexa-oido-entrenar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  entrenar:
+    name: Detector propio · entrenar y medir
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: write
+    env:
+      HORAS_TRAIN: '3'
+      HORAS_PRUEBA: '2'
+      TOPE_GENERAR_S: '9000'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Herramientas (voces, openWakeWord, PyTorch CPU)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng > /dev/null
+          python3 -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          python3 -m pip install --quiet "openwakeword==0.6.0" onnxruntime numpy scipy "kokoro>=0.9.4" soundfile piper-tts pyarrow huggingface_hub onnx
+          python3 -m pip list 2>/dev/null | grep -iE "^(torch|openwakeword|onnxruntime|kokoro|misaki|piper-tts|onnx) " || true
+      - name: Entrenar y medir
+        run: |
+          mkdir -p "$RUNNER_TEMP/vista"
+          python3 .github/nexa-oido/entrenar.py "$RUNNER_TEMP/trabajo" .github/nexa-vosk/frases-de-nexa.txt "$RUNNER_TEMP/vista"
+      - name: Resumen
+        if: always()
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/vista/informe.txt" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar en la rama capturas-nexa-oido
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: |
+          cd "$RUNNER_TEMP/vista" || exit 0
+          git init -q && git checkout -q -b capturas-nexa-oido
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: detector propio ${GITHUB_SHA::7}" || exit 0
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-oido
