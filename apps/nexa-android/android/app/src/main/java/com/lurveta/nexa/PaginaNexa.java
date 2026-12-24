@@ -31,6 +31,7 @@ final class PaginaNexa extends View {
     private final Typeface media, normal;
     private final int fondo;
     private final float origen;          // la tarjeta 4-2 es un trozo del dibujo: empieza en esta y
+    private float abajo = 640;           // desde esta y del dibujo, lo de abajo va pegado al borde de abajo
     private Toque toque;
     private float k = 1, dy = 0;
     private final StringBuilder dicho = new StringBuilder();
@@ -38,9 +39,9 @@ final class PaginaNexa extends View {
     PaginaNexa(Context c, int fondo, float origen) {
         super(c);
         this.fondo = fondo; this.origen = origen;
-        Typeface m = Letra.media(c);
+        Typeface m = Letra.media(c), n = Letra.normal(c);
         media = m != null ? m : Typeface.DEFAULT_BOLD;
-        normal = Typeface.DEFAULT;
+        normal = n != null ? n : Typeface.DEFAULT;
         setFocusable(true);
     }
 
@@ -49,7 +50,10 @@ final class PaginaNexa extends View {
     /** Lo que un lector de pantalla dice de toda la página. */
     String dicho() { return dicho.toString().trim(); }
 
-    private float y(float y) { return (y - origen) * k + (y >= 640 ? dy : 0); }
+    private float y(float y) { return (y - origen) * k + (y >= abajo ? dy : 0); }
+
+    /** Desde qué y del dibujo las piezas van con el borde de abajo (por defecto 640). */
+    PaginaNexa abajo(float desde) { abajo = desde; return this; }
     private float x(float x) { return x * k; }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {

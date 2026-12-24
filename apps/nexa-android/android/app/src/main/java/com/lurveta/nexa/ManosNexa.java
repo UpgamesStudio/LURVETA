@@ -2833,7 +2833,7 @@ public class ManosNexa extends AccessibilityService {
     /** La pantalla 4-1 aprobada: qué hace, los dos interruptores, hasta cuándo, la familia, el tope y «Empezar» / «Cancelar». */
     private PanelNexa.Tarjeta paginaActivar(final boolean business, final boolean lurveta, final String hasta, final String familia) {
         return PanelNexa.Tarjeta.pagina("contesto por ti", "", c -> {
-            PaginaNexa g = new PaginaNexa(c, PaginaNexa.BG, 0);
+            PaginaNexa g = new PaginaNexa(c, PaginaNexa.BG, 0).abajo(700);      // las filas siguen juntas; solo los botones van abajo
             g.cab("Contesto por ti");
             g.aro(195, 164, 46, 10, -45, 16, PaginaNexa.CR, PaginaNexa.AM, 8); g.ok(195, 164, 24, PaginaNexa.CR, 3);
             g.T(24, 252, "Mientras estás ocupado", true, 26, PaginaNexa.CR, 'l');
@@ -2959,7 +2959,12 @@ public class ManosNexa extends AccessibilityService {
         String error = ContestoNexa.encender(this, hasta, volver, bus, lur);
         if (error != null) return new Hecho(tipo, false, error);
         if (primera) ContestoNexa.vista(this);
-        new Thread(() -> { dormir(4500); cursoDeContesto(true); }).start();      // la tarjeta 4-2 espera la página: fuera del hilo de la pantalla
+        new Thread(() -> {
+            // la tarjeta 4-2 sale cuando el panel ya se cerró, sola sobre la app de abajo, como en el dibujo
+            dormir(2500);
+            for (int v = 0; v < 40 && "ocupada".equals(porQueNoHablar()); v++) dormir(500);
+            cursoDeContesto(true);
+        }).start();      // la tarjeta 4-2 espera la página: fuera del hilo de la pantalla
         String donde = bus && lur ? "" : bus ? " solo en Business" : " solo en Lurveta";
         return new Hecho(tipo, true, (x.encendida ? "Listo, sigo contestando por ti" : "Listo, contesto por ti") + donde + " " + hastaDicho(hasta, volver, ahora) + ". Di «ya volví» para parar.");
     }
