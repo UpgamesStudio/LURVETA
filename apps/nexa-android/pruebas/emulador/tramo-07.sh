@@ -152,6 +152,8 @@ echo "=== 0.6 COSTUMBRES: dos al día, primero pide permiso y con su «sí» la 
 FC2='costumbre:|panel: dice|fin ok|prueba: costumbre'
 delante() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity' | tr -d '\r'; }
 espera_libre 60
+# Que la hayan cerrado hace poco calla las costumbres (0.6.1, «cerrar es cerrar»): aquí se empieza como si nadie la cerró
+gancho "--es olvida_cierre si" 1
 gancho "--es costumbre_borrar si" 1
 gancho "--es costumbre_tipo com.android.settings=juego" 1
 for d in 19997 19998 19999; do gancho "--es costumbre_vio 'com.android.settings|juego|Ajustes|$d|20'" 1; done
@@ -278,6 +280,15 @@ echo "=== 0.6.1 MENSAJES COMO EN SU TELÉFONO: «escríbele a Nati que se apure�
 # El WhatsApp de mentira ahora entrega su campo vacío como el de verdad: con la pista «Mensaje» como texto. Así salía
 # en su celular «Lo dejé escrito a Nati, pero no salió» cuando sí había salido.
 FN='paso:|fin ok|mensajes:|panel: dice|panel: muestra|prueba: WAFALSO|conversación:'
+# Sus contactos de mentira (cada tramo corre en un Android nuevo)
+n=0
+for c in "Mamita:3005550101" "Nati:3005550103"; do
+  n=$((n+1))
+  $ADB shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${c%%:*}'" || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${c##*:} --bind data2:i:2" || true
+done
+$ADB shell pm grant com.lurveta.nexa android.permission.READ_CONTACTS > /dev/null 2>&1 || true
 gancho "--es chat_prueba si" 1
 $ADB shell input keyevent 3; sleep 3
 espera_libre 40
@@ -334,6 +345,8 @@ echo "=== 0.6.1 OÍDO PROPIO: «nexa» con el oído de Nexa dentro del teléfono
 FO='escucha:|prueba: oído propio|prueba: el oído propio|prueba: registro de la escucha|prueba: diario|panel: dice|conversación:|paso:|fin ok'
 $ADB shell input keyevent 3; sleep 2
 espera_libre 40
+$ADB shell pm grant com.lurveta.nexa android.permission.RECORD_AUDIO > /dev/null 2>&1 || true
+gancho "--es escucha 1" 4
 $ADB logcat -c || true
 gancho "--es oido_propio 1" 2
 espera_n 'escucha: oído propio de prueba' 1 40
@@ -358,4 +371,5 @@ espera_n 'escucha: copié el registro de la escucha' 1 30
 gancho "--es oido_propio_diario si" 3
 marca 'REGISTRO DE LA ESCUCHA' "$FO" 90
 gancho "--es oido_propio 0" 2
+gancho "--es escucha 0" 2
 echo "--- FIN 0.6.1 ---"

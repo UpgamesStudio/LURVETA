@@ -3239,7 +3239,9 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Solo pruebas: ¿está libre para hablar primero? (null = sí; si no, por qué). */
-    String libreParaPrueba() { return porQueNoHablar(); }
+    /** Para las pruebas: ¿puede seguir la siguiente escena? Que la hayan cerrado hace poco solo calla las costumbres. */
+    String libreParaPrueba() { String no = porQueNoHablar(); return "la cerraste hace poco".equals(no) ? null : no; }
+    void olvidarCierreParaPrueba() { if (panel != null) panel.olvidarCierre(); }
 
     /** Se acabó el tiempo: el resumen se dice ya si se puede hablar; si no, al desbloquear o al pedirlo. */
     void resumenDeContesto(boolean pedido) {

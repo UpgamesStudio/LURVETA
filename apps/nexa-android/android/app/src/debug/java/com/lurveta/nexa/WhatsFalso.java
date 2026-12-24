@@ -205,10 +205,13 @@ public class WhatsFalso extends Activity {
             if (mudo) { Log.i("ManosNexa", "prueba: WAFALSO el botón no envió"); return; }
             enviado(que + ": «" + e.getText() + "»");
             if (anota) {
-                // como en un chat: el mensaje queda como burbuja encima del campo, y el campo se vacía
-                TextView b = texto(e.getText().toString(), 16);
-                b.setBackgroundColor(0xFF005C4B);
-                cuerpo.addView(b, Math.max(0, cuerpo.getChildCount() - 1));
+                // como en un chat: el mensaje queda como burbuja encima del campo, y el campo se vacía (el asistente de
+                // mentira ya pone la pregunta en su conversación)
+                if (!asistente) {
+                    TextView b = texto(e.getText().toString(), 16);
+                    b.setBackgroundColor(0xFF005C4B);
+                    cuerpo.addView(b, Math.max(0, cuerpo.getChildCount() - 1));
+                }
                 e.setText("");
             }
         });

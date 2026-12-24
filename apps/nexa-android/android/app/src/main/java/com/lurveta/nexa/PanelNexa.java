@@ -378,7 +378,7 @@ final class PanelNexa {
             if (era) {
                 String clave = EscuchaNexa.orden(t);
                 if (clave != null && !clave.isEmpty()) { t = clave; era = sonido; }            // dijo «nexa» de todos modos: vale como siempre, salvo con sonido de fondo (pudo decirlo el video)
-                else if (Parecido.llano(t).matches(CIERRE)) { Registro.i(TAG, "conversación: cerrada por la persona"); avisar(conAlma(Parecido.llano(t).contains("gracias") ? "gracias" : "cierre", "Listo."), () -> ui.postDelayed(autoCierre, 600)); return; }
+                else if (Parecido.llano(t).matches(CIERRE)) { Registro.i(TAG, "conversación: cerrada por la persona"); cerradoEn = SystemClock.uptimeMillis(); avisar(conAlma(Parecido.llano(t).contains("gracias") ? "gracias" : "cierre", "Listo."), () -> ui.postDelayed(autoCierre, 600)); return; }
             }
             fallos = 0;
             decir(t);
@@ -589,7 +589,7 @@ final class PanelNexa {
             x.setGravity(Gravity.CENTER);
             if (!t.simple) x.setBackground(fondo(t.ambar ? 0x2209090B : 0xFF26252A, 20, 0));
             x.setContentDescription("Cerrar");
-            x.setOnClickListener(v -> cerrar());
+            x.setOnClickListener(v -> cerrarLaPersona());
             LinearLayout.LayoutParams lpN = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
             lpN.setMarginStart(px(t.simple ? 0 : 12)); lpN.setMarginEnd(px(8));
             if (!t.simple) cabeza.addView(icono, new LinearLayout.LayoutParams(px(46), px(46)));
@@ -1135,7 +1135,7 @@ final class PanelNexa {
             final DialNexa d = new DialNexa(s, derecha, cy, k, new DialNexa.Escucha() {
                 @Override public void elegida(int cual) { elegirDial(cual); }
                 @Override public void giro(int cual) { Registro.i(TAG, "dial: gira a «" + DialNexa.OPCIONES[cual] + "»"); if (dial != null) dial.announceForAccessibility(DialNexa.OPCIONES[cual]); }
-                @Override public void fuera() { Registro.i(TAG, "dial: toque fuera"); cerrar(); }
+                @Override public void fuera() { Registro.i(TAG, "dial: toque fuera"); cerrarLaPersona(); }
             });
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
@@ -1637,7 +1637,7 @@ final class PanelNexa {
         try {
             LinearLayout caja = new LinearLayout(s) {
                 @Override public boolean dispatchKeyEvent(KeyEvent e) {
-                    if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) cerrar(); return true; }
+                    if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) cerrarLaPersona(); return true; }
                     return super.dispatchKeyEvent(e);
                 }
             };
@@ -1655,7 +1655,7 @@ final class PanelNexa {
             Letra.media(marca);
             TextView x = pastilla("Cerrar", false);
             x.setContentDescription("Cerrar el panel de Nexa");
-            x.setOnClickListener(v -> cerrar());
+            x.setOnClickListener(v -> cerrarLaPersona());
             arriba.addView(marca, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             arriba.addView(x);
             estado = new TextView(s);
@@ -1817,11 +1817,14 @@ final class PanelNexa {
     }
 
     void cerrar() { ui.post(() -> cerrarYa(true)); }
+    /** La persona la cerró (la X, atrás, tocar fuera, «listo»): por un rato no vuelve a salir sola. Las llamadas no cuentan. */
+    void cerrarLaPersona() { cerradoEn = SystemClock.uptimeMillis(); cerrar(); }
+    /** Solo para las pruebas: como si nadie la hubiera cerrado. */
+    void olvidarCierre() { cerradoEn = 0; }
 
     private void cerrarYa(boolean pedido) {
         {
             hojaPorToque = false;
-            if (pedido) cerradoEn = SystemClock.uptimeMillis();
             if (alCallar != null || alOir != null) Registro.i(TAG, "panel: se cierra con algo pendiente (" + (pedido ? "lo pidieron" : "por tiempo") + (alOir != null ? ", esperaba una respuesta" : ", iba a seguir tras hablar") + ")");
             ui.removeCallbacks(autoCierre);
             ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);
