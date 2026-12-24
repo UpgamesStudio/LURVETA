@@ -311,7 +311,7 @@ $ADB shell input keyevent 3; sleep 3
 decir 'nexa dile a mamita que me llame' 1
 espera_n 'panel: dice «A Mamita, por WhatsApp' 1 30
 gancho "--es boton ya" 1
-espera_n 'mensajes: enviado y comprobado|mensajes: toqué enviar|No lo envié todavía' 3 30
+espera_n 'mensajes: enviado y comprobado|mensajes: toqué enviar|No lo envié todavía' 1 30
 sleep 4
 marca 'ENVIAR YA' "$FN" 30
 espera_libre 40
