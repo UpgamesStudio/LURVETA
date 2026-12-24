@@ -26,7 +26,7 @@ final class Plan {
 
     private static final String[][] CAMPOS = {
         // tipo, campos obligatorios (separados por |; «a/b» = al menos uno), campos opcionales
-        { "abrir_app", "app", "" }, { "buscar", "texto", "donde" }, { "elegir", "n", "" }, { "video", "texto", "app" }, { "musica", "", "texto|app" }, { "media", "tecla", "" },
+        { "abrir_app", "app", "" }, { "buscar", "texto", "donde" }, { "elegir", "n", "" }, { "video", "texto", "app" }, { "musica", "", "texto|app|mias" }, { "media", "tecla", "" },
         { "chat", "contacto", "app" }, { "whatsapp", "contacto/destino", "texto|app|modo|literal" }, { "llamar", "contacto", "app" }, { "colgar", "", "" },
         { "brillo", "nivel/direccion", "poco" }, { "volumen", "nivel/direccion", "poco" }, { "bloquear", "", "" }, { "apagar", "modo", "" },
         { "captura", "", "" }, { "inicio", "", "" }, { "atras", "", "" }, { "recientes", "", "" }, { "notificaciones", "", "" },
@@ -40,6 +40,7 @@ final class Plan {
         VALORES.put("media.tecla", "play|pausa|siguiente|anterior");
         VALORES.put("buscar.donde", "google|youtube|tiktok|spotify|play store|maps|chrome|internet|web|navegador");
         VALORES.put("video.app", "youtube|tiktok");
+        VALORES.put("musica.mias", "si");
         VALORES.put("chat.app", "whatsapp|whatsapp business");
         VALORES.put("whatsapp.app", "whatsapp|whatsapp business");
         // 0.6: «pregúntale a mamita cómo está» (modo), al chat que está a la vista o a un asistente (destino), o tal cual se dijo (literal)

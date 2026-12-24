@@ -121,7 +121,9 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("ocupado", m != null && m.ocupado())
                 .put("contactos", todosLosDeLlamadas())
                 .put("flotante", Ajustes.flotante(actividad))
-                .put("escucha", Ajustes.escucha(actividad) && OidoClave.activo != null)
+                // 0.6.3: el interruptor muestra lo que la persona eligió; si de verdad está oyendo va aparte
+                .put("escucha", Ajustes.escucha(actividad))
+                .put("oyendo", ManosNexa.viva != null ? ManosNexa.viva.oyendoNexa() : Ajustes.escucha(actividad) && OidoClave.activo != null)
                 .put("oido", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoNota())
                 .put("oidoCorto", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoCorto())
                 .put("oidoFalla", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoUltimaFalla())

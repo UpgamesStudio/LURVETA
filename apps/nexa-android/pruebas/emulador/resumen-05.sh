@@ -2,6 +2,7 @@
 ESPERADA="$(grep -v '^#' "$DIR/../../firma-esperada.txt" 2>/dev/null | tr -d ' \r\n')"
 ok "firma fija: la APK sale siempre con la misma firma" "grep -q '^fija=si' firma.txt && { [ -z \"$ESPERADA\" ] || grep -q \"^huella=$ESPERADA\$\" firma.txt; }"
 ok "la versión nueva se instala encima de la anterior" "grep -q 'instalar la anterior: Success' $E && grep -q 'instalar encima: Success' $E"
+ok "tras instalar encima con «Despertar con Nexa» encendido, el interruptor sigue encendido y el oído propio se queda con el micrófono" "tramo 'ACTUALIZAR: la versión nueva' 'ACTUALIZAR ---' | grep -q 'prueba: estado de la escucha (tras-actualizar): interruptor=true .*con micrófono=true aperturas=1 ' && ! tramo 'ACTUALIZAR: la versión nueva' 'ACTUALIZAR ---' | grep -q 'suelta el micrófono: otra app graba'"
 ok "tras actualizar, la sesión que venía en claro queda cifrada" "tramo '=== ACTUALIZAR' 'FIN DE ACTUALIZAR' | grep -q 'prueba: datos sesion=sí usuario=mamita .* en_claro=no cifrada=sí'"
 ok "tras actualizar siguen la sesión y la accesibilidad" "tramo '=== ACTUALIZAR' 'FIN DE ACTUALIZAR' | grep -q 'prueba: datos sesion=sí usuario=mamita' && grep -q 'accesibilidad tras actualizar: com.lurveta.nexa/' $E"
 # Conversación natural

@@ -123,6 +123,15 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("oido_propio")) { OidoPropio.prueba = "1".equals(i.getStringExtra("oido_propio")); if (!OidoPropio.prueba && OidoPropio.activo != null) OidoPropio.activo.parar(); Log.i("ManosNexa", "prueba: oído propio de prueba=" + OidoPropio.prueba + " hay modelo=" + OidoPropio.hay(app)); return; }
             if (i.hasExtra("oido_propio_oye")) { OidoPropio p = OidoPropio.activo; Log.i("ManosNexa", "prueba: el oído propio recibe una frase" + (p == null ? " (no hay oído propio)" : "")); if (p != null) p.pruebaOye(i.getStringExtra("oido_propio_oye")); return; }
             if (i.hasExtra("oido_propio_sordo")) { OidoPropio.pruebaSordo = "1".equals(i.getStringExtra("oido_propio_sordo")); Log.i("ManosNexa", "prueba: el oído propio solo recibe ceros=" + OidoPropio.pruebaSordo); return; }
+            // 0.6.3: el oído propio con el micrófono de verdad del emulador (no modo de prueba), y lo que vería la app
+            if (i.hasExtra("oido_real")) { boolean si = "1".equals(i.getStringExtra("oido_real")); OidoPropio.prueba = false; OidoPropio.pruebaMicReal = si; if (!si && OidoPropio.activo != null) OidoPropio.activo.parar(); Log.i("ManosNexa", "prueba: oído propio con el micrófono del emulador=" + si); return; }
+            if (i.hasExtra("estado_escucha")) {
+                ManosNexa v = ManosNexa.viva; OidoPropio p = OidoPropio.activo;
+                Log.i("ManosNexa", "prueba: estado de la escucha (" + i.getStringExtra("estado_escucha") + "): interruptor=" + Ajustes.escucha(app) + " oyendo=" + (v != null && v.oyendoNexa())
+                    + " oído propio=" + (p != null && p.vivo()) + " con micrófono=" + (p != null && p.conMicrofono()) + " aperturas=" + OidoPropio.aperturas
+                    + " nota=«" + (v == null ? "" : v.oidoCorto()) + "»");
+                return;
+            }
             // 0.6.2: el detector propio de verdad (modelos de la APK), con un audio grabado en vez del micrófono
             if (i.hasExtra("oido_archivo")) { final String f = i.getStringExtra("oido_archivo"); new Thread(() -> oirArchivo(app, f), "nexa-oido-archivo").start(); return; }
             if (i.hasExtra("oido_propio_diario")) { String d = DiarioOido.leer(app); Log.i("ManosNexa", "prueba: registro de la escucha con " + (d.isEmpty() ? 0 : d.split("\n").length) + " líneas"); for (String l : d.split("\n")) Log.i("ManosNexa", "prueba: diario " + l); return; }

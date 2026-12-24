@@ -241,6 +241,18 @@ public class OrdenesPrueba {
         es("sube la luz de la pantalla", "[{\"tipo\":\"brillo\",\"direccion\":\"subir\"}]");
         es("no veo nada", "[{\"tipo\":\"brillo\",\"direccion\":\"subir\"}]");
         es("pon luz de luna en spotify", "[{\"tipo\":\"musica\",\"texto\":\"luz de luna\",\"app\":\"spotify\"}]");
+        // 0.6.3: «pon mi música de Spotify» abrió YouTube buscando «música de Spotify». La app nombrada manda siempre,
+        // con «de» igual que con «en», y «mi música» son sus canciones, no una búsqueda
+        es("pon mi música de Spotify", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"spotify\"}]");
+        es("ponme mi música en Spotify", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"spotify\"}]");
+        es("abre Spotify y pon mi música", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"Spotify\"}]");
+        es("pon música en espotifai", "[{\"tipo\":\"musica\",\"app\":\"spotify\"}]");
+        es("pon música de Spotify", "[{\"tipo\":\"musica\",\"app\":\"spotify\"}]");
+        es("pon mi playlist de Spotify", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"spotify\"}]");
+        es("pon mis canciones", "[{\"tipo\":\"musica\",\"mias\":\"si\"}]");
+        es("pon música", "[{\"tipo\":\"musica\"}]");
+        es("busca música de Spotify en YouTube", "[{\"tipo\":\"buscar\",\"texto\":\"música de Spotify\",\"donde\":\"youtube\"}]");
+        es("pon Bohemian Rhapsody de Spotify", "[{\"tipo\":\"musica\",\"texto\":\"Bohemian Rhapsody\",\"app\":\"spotify\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "describe lo que hay en mi pantalla", "describe la pantalla", "qué hay en la pantalla", "dime qué hay en mi pantalla", "qué ves en la pantalla", "explícame lo que hay en la pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "lee la pantalla", "léeme la pantalla", "qué dice la pantalla", "lee lo que dice en mi pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "traduce la pantalla", "traduce lo que dice mi pantalla", "tradúceme la pantalla", "traduce lo que hay en la pantalla");

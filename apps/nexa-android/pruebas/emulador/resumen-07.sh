@@ -57,3 +57,11 @@ D="tramo '=== 0.6.2 DETECTOR PROPIO' 'DETECTOR PROPIO EN AUDIO ---'"
 ok "la APK trae el detector propio y TensorFlow Lite lo corre en el teléfono" "$D | grep -q 'prueba: detector propio en a1.wav: [0-9]' && ! $D | grep -q 'error\|no trae el detector'"
 ok "«nexa», «oye nexa», «hey nexa» y «nexa, abre youtube» la despiertan con el detector propio" "( for n in 1 2 3 4; do $D | grep -q \"en a\$n.wav: [1-9] despertar\" || exit 1; done )"
 ok "«conexión, anexo y nexo» y una frase normal no la despiertan" "$D | grep -q 'en a5.wav: 0 despertares' && $D | grep -q 'en a6.wav: 0 despertares'"
+
+# 0.6.3: el oído propio con el micrófono de verdad del emulador
+M="tramo '=== 0.6.3 OÍDO PROPIO CON MICRÓFONO' 'MICROFONO DE VERDAD ---'"
+ok "el oído propio abre el micrófono y se queda con él (no lo suelta y lo vuelve a abrir sin parar)" "$M | grep -q 'estado de la escucha (encendido): .*con micrófono=true aperturas=1 ' && ! $M | grep -q 'suelta el micrófono: otra app graba'"
+ok "con el oído propio, el interruptor sale encendido y no dice que Android no deja el micrófono" "$M | grep -q 'estado de la escucha (encendido): interruptor=true oyendo=true' && ! $M | grep 'estado de la escucha (encendido)' | grep -q 'no me deja el micrófono'"
+ok "«Despertar con Nexa» apagado suelta el micrófono de verdad" "$M | grep -q 'estado de la escucha (apagado): interruptor=false oyendo=false oído propio=false con micrófono=false'"
+ok "encenderlo otra vez vuelve a abrir el micrófono" "$M | grep -q 'estado de la escucha (otra-vez): interruptor=true .*con micrófono=true'"
+ok "«pon mi música de Spotify» sin Spotify instalado lo dice y no abre YouTube ni busca «música de Spotify»" "tramo '=== 0.6.3 MI MÚSICA' 'MI MUSICA ---' | grep -qi 'No encontré spotify en tu celular' && ! tramo '=== 0.6.3 MI MÚSICA' 'MI MUSICA ---' | grep -qi 'youtube\|Busqué\|Pedí «'"

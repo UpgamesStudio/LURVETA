@@ -680,8 +680,11 @@ final class Ordenes {
             // Poner un video: «pon videos de gatos en TikTok», «pon el tráiler de Dune en YouTube»
             else if ((x = m("(?:pon|ponme|reproduce|coloca|muestrame|ver|quiero ver|quiero mirar|mirar)(?: (?:el|un|unos|los|algun|algunos))? videos? (?:de |del |sobre )?(.+?)(?: (?:en|por) (youtube|tiktok|tik tok))?", l)) != null) p = paso("video", "texto", orig(o, x, 1), "app", x.group(2));
             else if ((x = m("(?:pon|ponme|reproduce|coloca|muestrame)(?: la cancion| el tema| el video| a)? (.+) (?:en|por) (tiktok|tik tok)", l)) != null) p = paso("video", "texto", orig(o, x, 1), "app", "tiktok");
-            else if ((x = m("(?:pon|ponme|reproduce|coloca)(?: a sonar)? (?:algo de )?(?:musica|una cancion|canciones)(?: (?:en|con|por) (" + MUSICA + "))?", l)) != null) { app = x.group(1); p = paso("musica", "app", app); }
-            else if ((x = m("(?:pon|ponme|reproduce|coloca)(?: la cancion| el tema| a)? (.+) (?:en|con|por) (" + MUSICA + ")", l)) != null) p = paso("musica", "texto", orig(o, x, 1), "app", x.group(2));
+            // 0.6.3: «pon mi música de Spotify», «ponme mis canciones», «pon mi playlist en Spotify»: sus canciones, no una búsqueda
+            else if ((x = m("(?:pon|ponme|reproduce|coloca|dale play a)(?: a sonar)? (?:a )?(?:mi musica|mis canciones(?: favoritas| que me gustan)?|mi playlist|mi lista(?: de canciones| de reproduccion)?|mis favoritas|mis me gusta|las canciones que me gustan|lo que me gusta)(?: (?:de|en|con|por|desde) (" + MUSICA + "))?", l)) != null) { app = x.group(1); p = paso("musica", "mias", "si", "app", app); }
+            // «pon música de Spotify» también nombra la app, igual que «en Spotify»: la app nombrada manda siempre
+            else if ((x = m("(?:pon|ponme|reproduce|coloca)(?: a sonar)? (?:algo de )?(?:musica|una cancion|canciones)(?: (?:de|en|con|por|desde) (" + MUSICA + "))?", l)) != null) { app = x.group(1); p = paso("musica", "app", app); }
+            else if ((x = m("(?:pon|ponme|reproduce|coloca)(?: la cancion| el tema| a)? (.+) (?:en|con|por|desde|de) (" + MUSICA + ")", l)) != null) p = paso("musica", "texto", orig(o, x, 1), "app", x.group(2));
             // La pantalla, como pregunta la gente: «¿qué estoy viendo?», «¿qué dice ahí?», «tradúceme esto», «¿quién me escribió?»
             else if (!l.contains("pantalla") && (x = m("(?:traduce|traduceme|traducir|traducime) (?:esto|eso|aqui|ahi|lo que dice(?: aqui| ahi)?|lo de (?:aqui|ahi))(?: (?:al|a|en) (.+))?", l)) != null) p = paso("pantalla", "modo", "traducir", "idioma", x.group(1) == null ? null : orig(o, x, 1));
             else if ((x = m("(?:dime )?que dice(?: aqui| ahi| esto| eso)? en (espanol|ingles|frances|portugues|aleman|italiano|chino|japones)", l)) != null) p = paso("pantalla", "modo", "traducir", "idioma", x.group(1).equals("espanol") ? null : x.group(1));
@@ -750,6 +753,12 @@ final class Ordenes {
             }
             // «abre Spotify y pon música»: la música va a la app que se acaba de abrir
             if (p.equals("{\"tipo\":\"musica\"}") && !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app")) p = paso("musica", "app", apps.get(apps.size() - 1));
+            else if (p.equals("{\"tipo\":\"musica\",\"mias\":\"si\"}") && !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app")) {
+                // «abre Spotify y pon mi música»: un solo paso, sus canciones en esa app
+                String a0 = apps.get(apps.size() - 1);
+                pasos.remove(pasos.size() - 1); tipos.remove(tipos.size() - 1); apps.remove(apps.size() - 1);
+                p = paso("musica", "mias", "si", "app", a0);
+            }
             pasos.add(p);
             tipos.add(p.substring(9, p.indexOf('"', 9)));
             apps.add(app);

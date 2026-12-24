@@ -386,6 +386,32 @@ done
 for n in 1 2 3 4 5 6 7; do gancho "--es oido_archivo a$n.wav" 1; done
 espera_n 'prueba: detector propio en a7' 1 60
 marca 'DETECTOR PROPIO EN AUDIO' 'prueba: detector propio' 20
+
+echo "=== 0.6.3 OÍDO PROPIO CON MICRÓFONO: lo abre y se queda; el interruptor dice lo elegido; apagado lo suelta ==="
+FM='prueba: estado de la escucha|escucha: el oído propio|escucha: «Despertar con Nexa» apagado'
 gancho "--es oido_propio 0" 2
+gancho "--es oido_real 1" 2
+espera_n 'escucha: el oído propio abre el micrófono' 1 60
+sleep 20
+gancho "--es estado_escucha encendido" 2
+gancho "--es escucha 0" 2
+espera_n 'escucha: «Despertar con Nexa» apagado; el oído propio suelta' 1 40
+sleep 3
+gancho "--es estado_escucha apagado" 2
+gancho "--es escucha 1" 2
+espera_n 'escucha: el oído propio abre el micrófono' 2 60
+sleep 5
+gancho "--es estado_escucha otra-vez" 2
+marca 'MICROFONO DE VERDAD' "$FM" 60
+gancho "--es oido_real 0" 2
+
+echo "=== 0.6.3 MI MÚSICA: «pon mi música de Spotify» se queda en Spotify (aquí no está instalado) y no abre YouTube ==="
+$ADB shell input keyevent 3; sleep 2
+espera_libre 40
+$ADB logcat -c || true
+decir 'nexa pon mi música de spotify' 2
+espera_n 'fin ok' 1 40
+sleep 2
+marca 'MI MUSICA' 'paso:|panel: dice|fin ok|elegir:|buscar' 30
 gancho "--es escucha 0" 2
 echo "--- FIN 0.6.1 ---"

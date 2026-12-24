@@ -936,7 +936,7 @@
   function verPrueba() {
     const e = emergencia(), t = telefono(), n = (e.contactos || []).length;
     const pruebas = [
-      { txt: t.escucha ? 'Te oigo con la pantalla apagada' : 'No estoy oyendo «nexa» todo el tiempo', bien: !!t.escucha, arregla: () => T.escucha(true), boton: 'Encender la escucha' },
+      { txt: t.oyendo ? 'Te oigo con la pantalla apagada' : 'No estoy oyendo «nexa» todo el tiempo', bien: !!t.oyendo, arregla: () => T.escucha(true), boton: 'Encender la escucha' },
       { txt: e.boton !== false ? 'Tres toques al volumen' : 'Los tres toques al volumen están apagados', bien: e.boton !== false, arregla: () => { T.emergenciaBoton(true); verPrueba(); }, boton: 'Encender los tres toques' },
       { txt: !n ? 'No tienes a quién llamar' : e.llamar ? `Puedo llamar a ${n === 1 ? 'tu contacto' : 'tus ' + n + ' contactos'}` : 'Falta el permiso para llamar', bien: !!e.llamar && n > 0, arregla: () => (n ? T.emergenciaPermisos() : verContactos({ callada: true })), boton: n ? 'Dar el permiso' : 'Agregar a alguien' },
       { txt: e.sms ? 'Puedo mandar mensajes de texto' : 'Falta el permiso de mensajes de texto', bien: !!e.sms, arregla: () => T.emergenciaPermisos(), boton: 'Dar el permiso' },

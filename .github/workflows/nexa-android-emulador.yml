@@ -83,7 +83,9 @@ jobs:
           printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
           {
             ( cd apps/nexa-android && npm ci --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
-            git fetch --depth=1 origin main
+            # La versión de la que se actualiza: la que tiene el dueño en su teléfono (pruebas/version-anterior.txt), o main
+            ANT="$(tr -d '[:space:]' < apps/nexa-android/pruebas/version-anterior.txt 2>/dev/null || true)"
+            git fetch --depth=1 origin "${ANT:-main}" || git fetch --depth=1 origin main
             git worktree add "$RUNNER_TEMP/anterior" FETCH_HEAD
             ( cd "$RUNNER_TEMP/anterior/apps/nexa-android" && npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
           } 2>&1 | tail -n 60 | tee "$RUNNER_TEMP/salida/dependencias.txt" || true
@@ -143,7 +145,7 @@ jobs:
           } 2>&1 | tail -n 120 > "$S/compilacion-final.txt" || true
           bash ../pruebas/apk-final.sh "$S" app/build/outputs/apk/release || true
       # La versión anterior (la de main), con la misma firma, para probar que la nueva se instala encima sin perder nada
-      - name: APK de la versión anterior (main)
+      - name: APK de la versión anterior (la de su teléfono)
         run: |
           S="$RUNNER_TEMP/salida"
           {

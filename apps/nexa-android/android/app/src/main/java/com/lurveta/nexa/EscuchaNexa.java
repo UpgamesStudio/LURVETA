@@ -43,6 +43,8 @@ public class EscuchaNexa extends Service {
             Intent i = new Intent(c, EscuchaNexa.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
         } catch (Exception e) { Registro.w(TAG, "no se pudo encender: " + e.getClass().getSimpleName()); }
+        ManosNexa m = ManosNexa.viva;
+        if (m != null && m.usaOidoPropio()) m.oidoYa();     // con el dictado de Google, el servicio arranca su oído solo
     }
 
     /** Android ya dijo que no a arrancar este servicio con la app cerrada: no se insiste hasta que la persona abra la app. */
@@ -63,6 +65,10 @@ public class EscuchaNexa extends Service {
         c.stopService(new Intent(c, EscuchaNexa.class));
         OidoClave o = OidoClave.activo;
         if (o != null) o.parar();
+        // 0.6.3: el oído propio también suelta el micrófono en el acto, no al siguiente vistazo del vigilante
+        ManosNexa m = ManosNexa.viva;
+        if (m != null) m.oidoYa();
+        else { OidoPropio p = OidoPropio.activo; if (p != null) p.parar(); }
     }
 
     /** El panel pide silencio mientras dicta una orden o Nexa habla, para no oírse a sí misma. */

@@ -250,11 +250,27 @@ public class ManosNexa extends AccessibilityService {
     String oidoEstado() {
         if (!Ajustes.escucha(this)) return "apagada";
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return "sin_permiso";
+        // 0.6.3: con el oído propio, el estado es el suyo (antes se miraba el dictado de Google, que ya no corre, y salía «sorda»)
+        if (usaOidoPropio()) {
+            OidoPropio p = OidoPropio.activo;
+            if (p == null || !p.vivo()) return "arrancando";
+            if (p.sordo()) return "sorda_propio";
+            return OidoClave.enPausa() ? "pausada" : "oyendo_propio";
+        }
         OidoClave o = OidoClave.activo;
         if (o == null || o.sordo()) return "sorda";
         if (o.mudo()) return "muda";
         if (o.fallando()) return "fallando";
         return OidoClave.enPausa() ? "pausada" : "oyendo";
+    }
+
+    /** ¿Este teléfono escucha «nexa» con el oído propio (el detector dentro de la APK)? */
+    boolean usaOidoPropio() { return OidoPropio.hay(this) && (OidoPropio.prueba || OidoPropio.pruebaMicReal || !OidoPropio.emulador()); }
+
+    /** ¿Alguien está oyendo «nexa» de verdad ahora? (para «Probar sin llamar»; el interruptor muestra el ajuste) */
+    boolean oyendoNexa() {
+        String e = oidoEstado();
+        return e.equals("oyendo") || e.equals("oyendo_propio") || e.equals("pausada");
     }
 
     /** Pantalla 1-5: la nota corta bajo «Despertar con «Nexa»»: si oye y por cuál reconocedor. */
@@ -263,6 +279,9 @@ public class ManosNexa extends AccessibilityService {
         OidoClave o = OidoClave.activo;
         switch (e) {
             case "apagada": return "Apagado: te oigo cuando tocas la burbuja";
+            case "arrancando": return "Encendiendo el oído…";
+            case "oyendo_propio": return "Te oigo con mi propio oído, dentro del teléfono";
+            case "sorda_propio": { OidoPropio p = OidoPropio.activo; return "No te estoy oyendo: " + (p == null || p.porQue().isEmpty() ? "Android me entrega silencio en el micrófono" : p.porQue()); }
             case "sin_permiso": return "No te oigo: falta el permiso del micrófono";
             case "sorda": return "No te estoy oyendo: Android no me deja el micrófono";
             case "muda": return "No te estoy oyendo: el micrófono solo me entrega silencio";
@@ -300,6 +319,9 @@ public class ManosNexa extends AccessibilityService {
         String ahora;
         switch (e) {
             case "apagada": return "";
+            case "arrancando": ahora = "Estoy encendiendo el oído"; break;
+            case "oyendo_propio": ahora = "Te oigo con mi propio oído, dentro del teléfono, sin internet"; break;
+            case "sorda_propio": { OidoPropio p = OidoPropio.activo; ahora = "No te oigo: " + (p == null || p.porQue().isEmpty() ? "Android me entrega silencio en el micrófono" : p.porQue()); break; }
             case "sin_permiso": ahora = "No te oigo: falta el permiso del micrófono"; break;
             case "sorda": ahora = "No te oigo: Android no me deja el micrófono"; break;
             case "muda": ahora = "No te oigo: el micrófono solo me entrega silencio"; break;
@@ -322,15 +344,20 @@ public class ManosNexa extends AccessibilityService {
         return ahora;
     }
 
+    /** Mira el oído ya, en su hilo (al encender o apagar «Despertar con Nexa»). */
+    void oidoYa() { ui.post(() -> { try { vigilarOido(); } catch (Exception e) { Registro.w(TAG, "escucha: el vigilante tropezó: " + e.getClass().getSimpleName()); } }); }
+
     void vigilarOido() {
         if (!Ajustes.escucha(this)) {
             if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
+            // 0.6.3: apagado suelta también el oído propio (antes se quedaba con el micrófono)
+            if (oidoNexa != null) { oidoNexa.parar(); oidoNexa = null; Registro.i(TAG, "escucha: «Despertar con Nexa» apagado; el oído propio suelta el micrófono"); DiarioOido.anotar(this, "apagado por la persona: suelta el micrófono"); }
             sinOido = 0; dijoSinOido = false;
             return;
         }
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) { sinOidoYa(SIN_PERMISO_OIDO, "sin permiso de micrófono"); return; }
         // 0.6.1: el oído propio, con el micrófono leído desde aquí mismo. Si está, es el único oído de «nexa».
-        if (OidoPropio.hay(this) && (OidoPropio.prueba || !OidoPropio.emulador())) {
+        if (usaOidoPropio()) {
             if (oidoNexa == null || !oidoNexa.vivo()) {
                 if (oidoNexa != null) oidoNexa.parar();
                 oidoNexa = new OidoPropio(this);
@@ -1582,7 +1609,7 @@ public class ManosNexa extends AccessibilityService {
             case "ausencia": return ausencia(a);
             case "trato": return trato(a.optString("contacto"), a.optString("trato"));
             case "buscar": return buscarEnWeb(texto, a.optString("donde"));
-            case "musica": return musica(a.optString("app"), texto);
+            case "musica": return "si".equals(a.optString("mias")) ? musicaMia(a.optString("app")) : musica(a.optString("app"), texto);
             case "media": return tecla(a.optString("tecla", "play"));
             case "volumen": {
                 boolean subir = norma(a.optString("direccion", "subir")).startsWith("sub");
@@ -4665,6 +4692,54 @@ public class ManosNexa extends AccessibilityService {
         quieto(3000);
         boolean tecla = tecla("play").ok;
         return pedido || tecla ? new Hecho("musica", true, "Le di a reproducir" + donde) : new Hecho("musica", false, "No pude poner música" + donde);
+    }
+
+    /**
+     * 0.6.3: «pon mi música (de Spotify)»: sus canciones, no una búsqueda de «mi música». Si nombró una app, esa manda
+     * siempre: si no está o no responde, lo dice y no cambia de app. Sin app, Spotify si está instalada.
+     * En Spotify abre «Tus me gusta» y toca su botón de reproducir; si no lo encuentra, sigue lo último que sonaba y lo dice.
+     */
+    private Hecho musicaMia(String app) {
+        boolean nombro = app != null && !app.trim().isEmpty();
+        if (nombro && norma(app).replace(" ", "").matches("youtube|tiktok")) return new Hecho("musica", false, "En " + app.trim() + " no tengo tus canciones guardadas. Dime qué canción quieres y la busco");
+        String[] destino = nombro ? buscarApp(app) : instalada("com.spotify.music") ? new String[] { "com.spotify.music", "Spotify" } : null;
+        if (nombro && destino == null) return new Hecho("musica", false, "No encontré " + app.trim() + " en tu celular");
+        if (destino == null) return tecla("play");                                // sin Spotify ni app nombrada: lo último que sonaba
+        if (Vetadas.paquete(destino[0]) || Vetadas.nombre(destino[1])) return new Hecho("musica", false, "Esa app no la puedo usar");
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (!destino[0].equals("com.spotify.music")) {
+            if (abrirApp(destino[0]) == null) return new Hecho("musica", false, "No pude abrir " + destino[1]);
+            quieto(3000);
+            boolean ok = tecla("play").ok;
+            return ok ? new Hecho("musica", true, "Abrí " + destino[1] + " y le di a reproducir") : new Hecho("musica", false, "Abrí " + destino[1] + ", pero no pude ponerlo a sonar");
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("spotify:collection:tracks")).setPackage(destino[0]).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            if (abrirApp(destino[0]) == null) return new Hecho("musica", false, "No pude abrir Spotify");
+            quieto(3000);
+            return tecla("play").ok ? new Hecho("musica", true, "Abrí Spotify y le di a seguir lo último que sonaba") : new Hecho("musica", false, "Abrí Spotify, pero no pude ponerlo a sonar");
+        }
+        // El botón de reproducir de «Tus me gusta» (no uno de una canción suelta ni de un anuncio)
+        Nodo boton = null;
+        long fin = SystemClock.uptimeMillis() + 8000;
+        while (boton == null && !parar && SystemClock.uptimeMillis() < fin) {
+            dormir(700);
+            for (Nodo x : leer()) {
+                if (!x.clic || x.edita) continue;
+                String d = Parecido.llano(x.desc + " " + x.texto);
+                if (d.matches("(?:reproducir|play|reanudar|resume)(?: (?:tus me gusta|canciones que te gustan|liked songs|lista|playlist))?|(?:reproduccion )?aleatori\\w*|shuffle play|reproducir en orden aleatorio")) { boton = x; break; }
+            }
+        }
+        boolean sonaba = am != null && am.isMusicActive();
+        if (boton != null && !sonaba && tocar(boton)) {
+            for (int k = 0; k < 10 && !parar; k++) { dormir(600); if (am != null && am.isMusicActive()) return new Hecho("musica", true, "Puse tus canciones que te gustan en Spotify"); }
+            return new Hecho("musica", true, "Abrí tus canciones que te gustan en Spotify y le di a reproducir, pero no confirmo que esté sonando");
+        }
+        if (sonaba) return new Hecho("musica", true, "Abrí tus canciones que te gustan en Spotify; ya estaba sonando música");
+        boolean t = tecla("play").ok;
+        return t ? new Hecho("musica", true, "Abrí tus canciones que te gustan en Spotify, pero no encontré su botón; le di a seguir lo último que sonaba")
+                 : new Hecho("musica", false, "Abrí tus canciones que te gustan en Spotify, pero no pude ponerlas a sonar");
     }
 
     private Hecho tecla(String cual) {
