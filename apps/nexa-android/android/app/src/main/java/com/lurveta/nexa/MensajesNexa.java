@@ -264,8 +264,8 @@ public class MensajesNexa extends NotificationListenerService {
         }
         Registro.i(TAG, "mensajes: llegó uno por " + Mensajes.appDicha(app) + " (" + e.chat.mensajes.size() + " en ese chat" + (e.responder != null ? ", se puede responder" : "") + ")");
         // 0.6, punto 41: con «Contesto por ti» encendido, lo nuevo de un chat de Business se contesta desde aquí
-        if (e.responder != null) try { ContestoNexa.llego(this, s.getKey(), app, titulo, grupo, crudos, texto, s.getPostTime()); } catch (Exception x2) { Registro.w(TAG, "contesto: no se pudo mirar ese mensaje"); }
-        else if (ContestoNexa.encendida(this) && Ausencia.BUSINESS.equals(app)) Registro.i(TAG, "contesto: esa notificación no deja contestar");
+        if (e.responder != null) try { ContestoNexa.llego(this, s.getKey(), "business".equals(app) ? Ausencia.BUSINESS : "whatsapp".equals(app) ? "com.whatsapp" : app, titulo, grupo, crudos, texto, s.getPostTime()); } catch (Exception x2) { Registro.w(TAG, "contesto: no se pudo mirar ese mensaje"); }
+        else if (ContestoNexa.encendida(this) && "business".equals(app)) Registro.i(TAG, "contesto: esa notificación no deja contestar");
         return true;
     }
 

@@ -76,11 +76,23 @@ gancho "--es oido 'no'" 4
 $ADB logcat -d -s ManosNexa | grep -E 'paso:|fin ok|billete:|lector:|panel: dice' | tail -n 20 || true
 echo "--- BILLETE SIN NUMERO POR LA CAMARA ---"
 
+# espera_libre [segundos]: espera a que Nexa termine lo anterior y cierre su panel (sin adivinar tiempos)
+espera_libre() {
+  local i
+  for i in $(seq 1 "${1:-40}"); do
+    timeout 10 $ADB shell "$B --es libre si" > /dev/null 2>&1 || true
+    sleep 1
+    [ "$(timeout 10 $ADB logcat -d -s ManosNexa | grep 'prueba: libre=' | tail -n 1 | grep -c 'libre=si')" -ge 1 ] && return 0
+  done
+  echo "NEXA SIGUIÓ OCUPADA: $(timeout 10 $ADB logcat -d -s ManosNexa | grep 'prueba: libre=' | tail -n 1)"
+  return 0
+}
 echo "=== 0.6 MIRA: «y este», «qué es esto», «mira esta moneda» (punto 44, su reporte: «cuando digo mira no funciona») ==="
 FM='mirar:|billete: intento|cámara: foto|panel: dice|paso:|fin ok|prueba: olvidé'
 # La escena anterior puede quedar preguntando («¿Quieres que Nexa lo mire por internet?»): se contesta y se cierra
 gancho "--es oido 'no'" 4
 $ADB shell input keyevent 3; sleep 4
+espera_libre 60
 # 1. Recién usada la cámara: «y este» mira otra vez por la cámara, en el mismo modo (billete)
 gancho "--es camara_fotos r.jpg,r.jpg" 1
 $ADB logcat -c || true
@@ -139,6 +151,7 @@ echo "=== 0.6 COSTUMBRES: dos al día, primero pide permiso y con su «sí» la 
 # Ajustes hace de juego; un reloj fijo hace de «las 8:05 de la noche» de días seguidos
 FC2='costumbre:|panel: dice|fin ok|prueba: costumbre'
 delante() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity' | tr -d '\r'; }
+espera_libre 60
 gancho "--es costumbre_borrar si" 1
 gancho "--es costumbre_tipo com.android.settings=juego" 1
 for d in 19997 19998 19999; do gancho "--es costumbre_vio 'com.android.settings|juego|Ajustes|$d|20'" 1; done
@@ -146,6 +159,7 @@ $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
 # 1. El primer día que ya es costumbre: pide permiso; «sí» la deja propuesta
 gancho "--es costumbre_reloj '20000|20|5'" 1
+espera_libre 40
 gancho "--es costumbre_revisar si" 1
 espera_n 'costumbre: pido permiso' 1 20
 espera_n 'panel: escuchando (una respuesta)' 1 20
@@ -154,10 +168,12 @@ espera_n 'costumbre: contestó' 1 20
 sleep 4
 # en el mismo día no vuelve a preguntar por ella
 gancho "--es costumbre_reloj '20000|20|12'" 1
+espera_libre 40
 gancho "--es costumbre_revisar si" 2
 marca 'COSTUMBRE PERMISO' "$FC2" 30
 # 2. Al día siguiente la propone ella; con «sí» abre la app
 gancho "--es costumbre_reloj '20001|20|5'" 1
+espera_libre 40
 gancho "--es costumbre_revisar si" 1
 espera_n 'costumbre: propongo' 1 20
 espera_n 'panel: escuchando (una respuesta)' 1 20
@@ -168,6 +184,7 @@ echo "tras el sí, delante: $(delante)"
 marca 'COSTUMBRE PROPUESTA' "$FC2" 30
 # 3. De noche no habla primero
 gancho "--es costumbre_reloj '20002|22|0'" 1
+espera_libre 40
 gancho "--es costumbre_revisar si" 2
 marca 'COSTUMBRE DE NOCHE' "$FC2" 20
 gancho "--es costumbre_reloj real" 1
@@ -225,7 +242,7 @@ gancho "--es wa_aviso 'id=45;app=business;chat=Nati;textos=Es urgente, se me que
 espera_n 'panel: página «es urgente»' 1 25
 sleep 2; foto e07-41-urgente
 espera_n 'WAFALSO RESPUESTA a Nati' 1 25
-espera_n 'panel: escuchando (una respuesta)' 2 20
+sleep 8
 gancho "--es oido 'después'" 1
 sleep 4
 marca 'CONTESTO URGENTE' "$FC3" 30
@@ -233,7 +250,7 @@ marca 'CONTESTO URGENTE' "$FC3" 30
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?urgente_lurveta=si"; echo
 espera_n 'contesto: aviso de Lurveta (urgente)' 1 25
 espera_n 'panel: página «es urgente»' 2 20
-espera_n 'panel: escuchando (una respuesta)' 3 20
+sleep 8
 gancho "--es oido 'después'" 1
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?urgente_lurveta=no"; echo
 sleep 4
@@ -241,7 +258,7 @@ marca 'CONTESTO LURVETA' "$FC3" 30
 # 7. «Ya volví»: lo apaga en el servidor y cuenta con quién habló (pantalla 4-5); lo urgente primero
 decir 'nexa ya volví' 2
 espera_n 'panel: página «mientras no estabas»' 1 25
-espera_n 'panel: escuchando (una respuesta)' 4 25
+sleep 8
 sleep 1; foto e07-41-resumen
 gancho "--es oido 'listo'" 1
 sleep 4

@@ -3106,6 +3106,9 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho(tipo, true, "Listo.");
     }
 
+    /** Solo pruebas: ¿está libre para hablar primero? (null = sí; si no, por qué). */
+    String libreParaPrueba() { return porQueNoHablar(); }
+
     /** Se acabó el tiempo: el resumen se dice ya si se puede hablar; si no, al desbloquear o al pedirlo. */
     void resumenDeContesto(boolean pedido) {
         if (!pedido && porQueNoHablar() != null) { Registro.i(TAG, "contesto: el resumen queda para cuando se pueda hablar"); return; }
