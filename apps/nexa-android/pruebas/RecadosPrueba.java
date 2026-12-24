@@ -96,6 +96,28 @@ public class RecadosPrueba {
         // Lo que la regla no sabe convertir queda marcado como dudoso, para pedir la redacción al servidor
         if (Redaccion.pregunta("cómo está", "tu").seguro && !Redaccion.pregunta("si quedó conforme el señor", "tu").texto.isEmpty()) bien++; else { mal++; System.out.println("  ✗ seguro/dudoso"); }
 
+        // 0.6.1, su caso: «escríbele a Nati que se apure» salió «Se apure». Una orden con «que» se dice de frente, de tú por defecto
+        String[][] ordenes = {
+            { "que se apure", "Apúrate" }, { "que me llame", "Llámame" }, { "que ya voy", "Ya voy" }, { "que la amo", "Te amo" },
+            { "que no se demore", "No te demores" }, { "que me traiga pan", "Tráeme pan" }, { "que le mando el archivo", "Te mando el archivo" },
+            { "que venga rápido", "Ven rápido" }, { "que me espere en la puerta", "Espérame en la puerta" }, { "que se cuide mucho", "Cuídate mucho" },
+            { "que no se preocupe", "No te preocupes" }, { "que me avise cuando llegue", "Avísame cuando llegues" }, { "que me escriba", "Escríbeme" },
+            { "que me conteste", "Contéstame" }, { "que haga la tarea", "Haz la tarea" }, { "que vaya a la tienda", "Ve a la tienda" },
+            { "que me diga la hora", "Dime la hora" }, { "que ponga la olla", "Pon la olla" }, { "que salga ya", "Sal ya" },
+            { "que tenga cuidado", "Ten cuidado" }, { "que lea mi mensaje", "Lee mi mensaje" }, { "que cierre la puerta", "Cierra la puerta" },
+            { "que me envíe la foto", "Envíame la foto" }, { "que se acueste temprano", "Acuéstate temprano" }, { "que vuelva pronto", "Vuelve pronto" },
+            { "que no se olvide de la reunión", "No te olvides de la reunión" }, { "que me recoja a las 5", "Recógeme a las 5" },
+            { "que me llame cuando pueda", "Llámame cuando puedas" }, { "que lo extraño", "Te extraño" }, { "que llego tarde", "Llego tarde" },
+            { "que se apure por favor", "Apúrate por favor" }, { "que no me espere", "No me esperes" }, { "que me busque en el parque", "Búscame en el parque" },
+        };
+        for (String[] o : ordenes) r(o[0], "tu", o[1]);
+        r("que se apure", "usted", "Apúrese"); r("que me llame", "usted", "Llámeme"); r("que no se demore", "usted", "No se demore"); r("que me traiga pan", "usted", "Tráigame pan");
+        p("si ya comió", "tu", "¿Ya comiste?");
+        // Lo que parece orden y no se sabe convertir no sale tal cual: va dudoso, para que lo pula el servidor
+        if (!Redaccion.recado("que se esmere", "tu").seguro && Redaccion.recado("que se apure", "tu").seguro) bien++; else { mal++; System.out.println("  ✗ orden dudosa al servidor"); }
+        // El trato: de tú por defecto, de usted solo si se dicta «usted»
+        if ("tu".equals(Redaccion.tratoDicho("que se apure")) && "usted".equals(Redaccion.tratoDicho("que usted me disculpe"))) bien++; else { mal++; System.out.println("  ✗ trato dicho"); }
+
         System.out.println("Recados: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

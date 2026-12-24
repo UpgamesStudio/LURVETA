@@ -273,3 +273,60 @@ gancho "--es contesto_ritmo -1" 1
 gancho "--es contesto_vigia -1" 1
 gancho "--es wa_prueba 0" 1
 $ADB shell input keyevent 3; sleep 2
+
+echo "=== 0.6.1 MENSAJES COMO EN SU TELÉFONO: «escríbele a Nati que se apure», «escribe te amo a Nati», sin preguntas y sin falso «no salió» ==="
+# El WhatsApp de mentira ahora entrega su campo vacío como el de verdad: con la pista «Mensaje» como texto. Así salía
+# en su celular «Lo dejé escrito a Nati, pero no salió» cuando sí había salido.
+FN='paso:|fin ok|mensajes:|panel: dice|panel: muestra|prueba: WAFALSO|conversación:'
+gancho "--es chat_prueba si" 1
+$ADB shell input keyevent 3; sleep 3
+espera_libre 40
+$ADB logcat -c || true
+# 1. Su orden: «escríbele a Nati que se apure». Sale «Apúrate», una vez, y lo da por enviado
+decir 'nexa escríbele a nati que se apure' 1
+espera_n 'mensajes: enviado y comprobado|mensajes: toqué enviar' 1 40
+sleep 4
+marca 'QUE SE APURE' "$FN" 40
+espera_libre 40
+# 2. «escribe te amo a nati» sin un chat delante: es un mensaje para Nati, no «no hay dónde escribir»
+$ADB shell input keyevent 3; sleep 3
+decir 'nexa escribe te amo a nati' 1
+espera_n 'mensajes: enviado y comprobado|mensajes: toqué enviar|No hay dónde escribir' 2 40
+sleep 4
+marca 'TE AMO A NATI' "$FN" 40
+espera_libre 40
+# 3. Tocar «Enviar ya» en la hoja lo manda de una, sin otro «¿lo envío?»
+$ADB shell input keyevent 3; sleep 3
+decir 'nexa dile a mamita que me llame' 1
+espera_n 'panel: dice «A Mamita, por WhatsApp' 1 30
+gancho "--es boton ya" 1
+espera_n 'mensajes: enviado y comprobado|mensajes: toqué enviar|No lo envié todavía' 3 30
+sleep 4
+marca 'ENVIAR YA' "$FN" 30
+espera_libre 40
+echo "preguntas en las tres escenas: $(timeout 10 $ADB logcat -d -s ManosNexa | grep -E 'panel: dice «' | grep -c '¿')"
+
+echo "=== 0.6.1 SOLO CON LA VOZ: tres órdenes seguidas sin tocar nada, y la hoja «Te escucho» solo cuando tocas la burbuja ==="
+FV='panel: muestra|panel: escuchando|panel: dice|conversación:|paso:|fin ok|costumbre:|prueba: no había'
+$ADB shell input keyevent 3; sleep 3
+espera_libre 40
+$ADB logcat -c || true
+decir 'nexa qué hora es' 1
+espera_n 'conversación: abierta' 1 30
+gancho "--es oido 'sube el volumen'" 1
+espera_n 'conversación: abierta' 2 30
+gancho "--es oido 'qué hora es'" 1
+espera_n 'conversación: abierta' 3 30
+gancho "--es oido 'listo gracias'" 4
+marca 'TRES POR VOZ' "$FV" 40
+espera_libre 40
+# Tocar la burbuja sí abre la hoja; cancelarla es cerrar: en un minuto no vuelve a salir nada, ni una costumbre
+gancho "--es dial abre" 3
+gancho "--es dial hoja_cancelar" 3
+gancho "--es costumbre_reloj '20009|20|5'" 1
+gancho "--es costumbre_revisar si" 2
+sleep 55
+marca 'CERRAR ES CERRAR' "$FV" 30
+$ADB shell input keyevent 3; sleep 2
+gancho "--es chat_prueba no" 1
+echo "--- FIN 0.6.1 ---"

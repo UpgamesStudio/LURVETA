@@ -116,7 +116,13 @@ final class Redaccion {
         if (d.isEmpty()) return new Texto("", 1, false);
         String l = sinTilde(d);
         if (l.matches("^que si .+") || PREGUNTA.matcher(l).matches() && l.matches("^(?:que )?(?:" + INTERROGATIVO + ")\\b.*") && !l.matches("^que (?!si |" + INTERROGATIVO.replace("|", " |") + " ).*") && esPregunta(l)) return pregunta(d, trato);
-        if (l.startsWith("que ") && !esPregunta(l)) { d = d.substring(4).trim(); l = sinTilde(d); }
+        if (l.startsWith("que ") && !esPregunta(l)) {
+            // «que se apure» es una orden: se dice de frente, «Apúrate» (0.6.1). La de usted es la misma forma que se dictó.
+            Texto o = orden(d.substring(4).trim(), "usted".equals(trato));
+            if (o != null) return o;
+            if (ordenDudosa(d)) return new Texto(mayus(d.substring(4).trim()), 1, false);     // que la pula el servidor
+            d = d.substring(4).trim(); l = sinTilde(d);
+        }
         Texto veces = cantidad(d);
         if (veces.veces > 1) return veces;
         d = veces.texto;
@@ -129,6 +135,114 @@ final class Redaccion {
             }
         }
         return new Texto(mayus(d), 1, true);
+    }
+
+    /** 0.6.1: el trato ya no se pregunta. De tú, como con la familia y los cercanos, salvo que lo dictado diga «usted». */
+    static String tratoDicho(String dicho) {
+        String l = sinTilde(corregir(dicho == null ? "" : dicho));
+        return l.matches(".*\\busted(?:es)?\\b.*") ? "usted" : "tu";
+    }
+
+    // Órdenes que se dictan con «que»: el subjuntivo (3.ª persona) y su imperativo de tú. Los de usted son el subjuntivo mismo.
+    private static final java.util.Map<String, String> IMPERATIVO = new java.util.HashMap<>();
+    static {
+        String[] p = {
+            "apure", "apura", "apresure", "apresura", "demore", "demora", "venga", "ven", "llame", "llama", "marque", "marca",
+            "escriba", "escribe", "conteste", "contesta", "responda", "responde", "espere", "espera", "cuide", "cuida",
+            "abrigue", "abriga", "traiga", "trae", "compre", "compra", "lleve", "lleva", "recoja", "recoge", "busque", "busca",
+            "pase", "pasa", "avise", "avisa", "acuerde", "acuerda", "olvide", "olvida", "preocupe", "preocupa", "ponga", "pon",
+            "haga", "haz", "diga", "di", "vaya", "ve", "salga", "sal", "tenga", "ten", "quede", "queda", "coma", "come",
+            "duerma", "duerme", "descanse", "descansa", "calme", "calma", "relaje", "relaja", "ayude", "ayuda", "mande", "manda",
+            "envie", "envía", "revise", "revisa", "mire", "mira", "lea", "lee", "abra", "abre", "cierre", "cierra", "baje", "baja",
+            "suba", "sube", "entre", "entra", "deje", "deja", "siga", "sigue", "vuelva", "vuelve", "regrese", "regresa",
+            "llegue", "llega", "saque", "saca", "prenda", "prende", "apague", "apaga", "prepare", "prepara", "alcance", "alcanza",
+            "acueste", "acuesta", "levante", "levanta", "bañe", "baña", "arregle", "arregla", "coja", "coge", "conecte", "conecta",
+            "cuente", "cuenta", "piense", "piensa", "tome", "toma", "beba", "bebe", "pida", "pide", "pague", "paga", "mueva", "mueve",
+            "devuelva", "devuelve", "guarde", "guarda", "limpie", "limpia", "aliste", "alista", "organice", "organiza", "salude", "saluda",
+            "despierte", "despierta", "desconecte", "desconecta", "cargue", "carga", "pruebe", "prueba", "vea", "ve", "oiga", "oye",
+            "sea", "sé", "disfrute", "disfruta", "maneje", "maneja", "vista", "viste", "almuerce", "almuerza", "cene", "cena",
+            "desayune", "desayuna", "camine", "camina", "corra", "corre", "use", "usa", "consiga", "consigue", "cancele", "cancela",
+            "confirme", "confirma", "aguante", "aguanta", "tranquilice", "tranquiliza", "anime", "anima", "cuelgue", "cuelga",
+        };
+        for (int i = 0; i + 1 < p.length; i += 2) IMPERATIVO.put(p[i], p[i + 1]);
+    }
+    private static final java.util.regex.Pattern ORDEN = java.util.regex.Pattern.compile(
+        "^((?:ya|tambien|porfa|por favor) )?(no )?((?:se|me|nos|le|lo|la|los|las|les)(?: (?:lo|la|los|las))?) (\\p{L}+)(.*)$|^((?:ya|tambien|porfa|por favor) )?(no )?(\\p{L}+)(.*)$");
+
+    /**
+     * «que se apure» → «Apúrate», «que me traiga pan» → «Tráeme pan», «que no se demore» → «No te demores». null si no es
+     * una de las órdenes que se saben (lo demás sigue como antes, y lo que parece orden y no se sabe va al servidor).
+     */
+    static Texto orden(String resto, boolean usted) {
+        String d = resto.trim(), l = sinTilde(d);
+        java.util.regex.Matcher m = ORDEN.matcher(l);
+        if (!m.matches()) return null;
+        boolean conPron = m.group(4) != null;
+        String adv = conPron ? m.group(1) : m.group(6), no = conPron ? m.group(2) : m.group(7), pron = conPron ? m.group(3) : null;
+        String verbo = conPron ? m.group(4) : m.group(8), cola = conPron ? m.group(5) : m.group(9);
+        String imp = IMPERATIVO.get(verbo);
+        if (imp == null) return null;
+        // La cola se toma del dictado, con sus tildes y mayúsculas
+        String colaDicha = cola.isEmpty() ? "" : d.substring(Math.max(0, d.length() - cola.length()));
+        String p = pron == null ? "" : usted ? pron : pron.replaceFirst("^se\\b", "te");
+        String vDicho = verboDicho(d, verbo);
+        String r;
+        if (no != null) r = "no " + (p.isEmpty() ? "" : p + " ") + (usted ? vDicho : vDicho + "s");          // «no te demores» / «no se demore»
+        else r = enclitico(usted ? vDicho : imp, p.replace(" ", ""));                                          // «apúrate» / «apúrese»
+        if (!usted) colaDicha = aTuEnCola(colaDicha);
+        return new Texto(mayus((adv == null ? "" : adv) + r + colaDicha), 1, true);
+    }
+
+    private static final String SUBJ_COLA = "pueda|llegue|termine|tenga|salga|vea|este|esté|quiera|sepa|despierte|vuelva|venga|acabe|regrese|salga|entre|lea|mire|tenga tiempo";
+    // «llámame cuando pueda» → «cuando puedas»: tras «cuando», «apenas», «en cuanto»… el verbo también va de tú
+    private static String aTuEnCola(String cola) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?iu)\\b(cuando|apenas|en cuanto|tan pronto|para que|antes de que|hasta que|mientras|si) (\\p{L}+)\\b").matcher(cola);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            String w = m.group(2), lw = sinTilde(w);
+            boolean subj = !"si".equalsIgnoreCase(m.group(1)) && (IMPERATIVO.containsKey(lw) || lw.matches(SUBJ_COLA));
+            m.appendReplacement(b, java.util.regex.Matcher.quoteReplacement(m.group(1) + " " + (subj ? w + "s" : w)));
+        }
+        m.appendTail(b);
+        return b.toString();
+    }
+
+    /** ¿Parece una orden con «que» que no se sabe convertir? («que se esmere»): entonces la pule el servidor antes de enviarla. */
+    static boolean ordenDudosa(String dicho) {
+        String l = sinTilde(corregir(dicho == null ? "" : dicho));
+        if (!l.startsWith("que ") || esPregunta(l)) return false;
+        String r = l.substring(4);
+        if (orden(r, false) != null) return false;
+        return r.matches("^(?:no )?(?:se|me|nos) \\p{L}+[ae]\\b.*") && !r.matches("^(?:no )?(?:me|nos) (?:" + DE_FRENTE + ")\\b.*");
+    }
+
+    // El verbo como se dictó (con su tilde, si la tenía), o el de la lista
+    private static String verboDicho(String d, String llanoVerbo) {
+        for (String w : d.split("\\s+")) if (sinTilde(w).equals(llanoVerbo)) return w.toLowerCase();
+        return llanoVerbo;
+    }
+
+    // Pega el pronombre al verbo y pone la tilde donde se oye: «apura» + «te» → «apúrate», «trae» + «me» → «tráeme».
+    static String enclitico(String verbo, String pron) {
+        if (pron.isEmpty()) return verbo;
+        if (verbo.matches(".*[áéíóú].*")) return verbo + pron;
+        java.util.List<int[]> nucleos = new java.util.ArrayList<>();
+        String v = verbo.toLowerCase();
+        for (int i = 0; i < v.length(); ) {
+            if ("aeiouü".indexOf(v.charAt(i)) < 0) { i++; continue; }
+            int j = i + 1;
+            while (j < v.length() && "aeiouü".indexOf(v.charAt(j)) >= 0 && !("aeo".indexOf(v.charAt(j - 1)) >= 0 && "aeo".indexOf(v.charAt(j)) >= 0)) j++;
+            nucleos.add(new int[] { i, j });
+            i = j;
+        }
+        if (nucleos.size() < 2) return verbo + pron;                         // «ven» + «te» → «vente», «di» + «me» → «dime»
+        int[] n = nucleos.get(nucleos.size() - 2);
+        int k = -1;
+        for (int i = n[0]; i < n[1]; i++) if ("aeo".indexOf(v.charAt(i)) >= 0) k = i;
+        if (k < 0) k = n[1] - 1;                                               // «cuida»: la tilde va en la segunda débil
+        char c = v.charAt(k);
+        char t = c == 'a' ? 'á' : c == 'e' ? 'é' : c == 'i' ? 'í' : c == 'o' ? 'ó' : c == 'u' ? 'ú' : c;
+        return verbo.substring(0, k) + t + verbo.substring(k + 1) + pron;
     }
 
     /** «salúdame a Nati». */

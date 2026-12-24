@@ -137,11 +137,9 @@ gancho "--es chat_prueba si" 1
 $ADB logcat -c || true
 
 # 1. Su frase del 23 de diciembre, con otra app delante (los Ajustes hacen de TikTok): «pregúntale a mamita cómo está».
-#    La primera vez pregunta si le habla de tú o de usted; dice el texto antes de enviarlo; va al chat de Mamita y vuelve.
+#    Sin preguntar de tú o de usted (0.6.1: de tú por defecto); dice el texto antes de enviarlo; va al chat de Mamita y vuelve.
 $ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4
 decir 'nexa preguntale a mamita como esta' 1
-espera_n 'panel: dice «¿A Mamita le hablas de tú o de usted' 1 25
-gancho "--es oido 'de tu'" 1
 espera_n 'panel: escuchando (una respuesta)' 1 25
 foto e06-21-vista                          # «Antes de enviar» con su cuenta atrás, para ponerla junto a la pantalla 2-1
 sleep 6
@@ -306,12 +304,13 @@ $ADB shell input keyevent 3; sleep 2
 echo "=== 0.6 TE ESCUCHO: la hoja mientras oye, con «Escribir» y «Cancelar» (pantalla 1-3, su elección del 23 dic) ==="
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 FH='panel: muestra|panel: escuchando|panel: escribiendo|panel: escucha cancelada|panel: «Escribir»|prueba: no había'
-decir 'nexa' 3
+# 0.6.1: la hoja sale cuando la persona toca la burbuja para hablar (con «nexa» sigue oyendo sin taparle la pantalla)
+gancho "--es dial abre" 3
 foto e06-13-teescucho                      # para ponerla junto a la pantalla 1-3
 gancho "--es dial hoja_escribir" 3
 marca 'HOJA Y ESCRIBIR' "$FH" 20
 $ADB shell input keyevent 4; sleep 2; $ADB shell input keyevent 4; sleep 2
-decir 'nexa' 3
+gancho "--es dial abre" 3
 gancho "--es dial hoja_cancelar" 3
 marca 'HOJA Y CANCELAR' "$FH" 20
 $ADB shell input keyevent 3; sleep 2

@@ -185,7 +185,9 @@ public class WhatsFalso extends Activity {
     private View barra(String pista, String que) {
         LinearLayout l = new LinearLayout(this);
         l.setPadding(px(12), px(8), px(12), px(8));
-        final EditText e = new EditText(this);
+        // 0.6.1: como el WhatsApp de verdad, el campo vacío entrega su pista («Mensaje») como si fuera su texto, sin marcarla
+        // como pista. Con el campo normal de Android las pruebas pasaban y en el teléfono Nexa decía «no salió».
+        final EditText e = anota ? new CampoComoWhatsApp(this) : new EditText(this);
         e.setId(R.id.entry);
         e.setHint(pista);
         e.setTextColor(Color.WHITE);
@@ -199,7 +201,17 @@ public class WhatsFalso extends Activity {
         s.setBackgroundColor(0xFF25D366);
         s.setClickable(true);
         if (prellenado != null) { e.setText(prellenado); prellenado = null; }
-        s.setOnClickListener(v -> { if (mudo) { Log.i("ManosNexa", "prueba: WAFALSO el botón no envió"); return; } enviado(que + ": «" + e.getText() + "»"); if (anota) e.setText(""); });
+        s.setOnClickListener(v -> {
+            if (mudo) { Log.i("ManosNexa", "prueba: WAFALSO el botón no envió"); return; }
+            enviado(que + ": «" + e.getText() + "»");
+            if (anota) {
+                // como en un chat: el mensaje queda como burbuja encima del campo, y el campo se vacía
+                TextView b = texto(e.getText().toString(), 16);
+                b.setBackgroundColor(0xFF005C4B);
+                cuerpo.addView(b, Math.max(0, cuerpo.getChildCount() - 1));
+                e.setText("");
+            }
+        });
         l.addView(e, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         l.addView(s, new LinearLayout.LayoutParams(px(48), px(48)));
         return l;
@@ -218,6 +230,18 @@ public class WhatsFalso extends Activity {
             cuerpo.addView(copiar, donde + 2);
             Log.i("ManosNexa", "prueba: WAFALSO el asistente terminó de responder");
         }, 3200);
+    }
+
+    /** El campo como lo entrega WhatsApp a la accesibilidad: vacío, su «texto» es la pista. */
+    static final class CampoComoWhatsApp extends EditText {
+        CampoComoWhatsApp(android.content.Context c) { super(c); }
+        @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            if (getText().length() == 0 && getHint() != null) {
+                info.setText(getHint());
+                if (android.os.Build.VERSION.SDK_INT >= 26) info.setShowingHintText(false);
+            }
+        }
     }
 
     private void enviado(String que) {

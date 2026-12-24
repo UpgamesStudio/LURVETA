@@ -347,6 +347,7 @@ final class PanelNexa {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
             if (sostenido) quitarSosten();                    // ya oyó: la burbuja vuelve a su tamaño aunque aún la sostengan
+            if (!t.isEmpty()) hojaPorToque = false;           // lo que siga (otra pregunta, la conversación abierta) va sin la hoja
             aroLibre();
             if (escribiendo) return;
             ui.removeCallbacks(pronto);
@@ -1012,6 +1013,9 @@ final class PanelNexa {
     private void ponerOyendo() {
         // nunca sobre la pantalla de bloqueo: taparía las teclas del PIN
         // ni cuando oye la respuesta a una pregunta con su tarjeta («¿Te lo leo?»): la tarjeta lleva sus propios botones
+        // 0.6.1: la hoja grande solo sale cuando la persona tocó la burbuja para hablar. Al terminar una tarea, tras una pregunta
+        // o al despertarla con «nexa», sigue oyendo igual, y eso se ve en el aro de la burbuja: la hoja tapaba media pantalla
+        if (!hojaPorToque) return;
         if (abierta || sostenido || callado || escribiendo || vetado || alOir != null || tarjeta != null || bloqueada()) return;
         if (oyendo == null) oyendo = new Oyendo(s, wm);
         if (oyendo.puesta()) return;
@@ -1019,6 +1023,12 @@ final class PanelNexa {
         if (oyendo.puesta() && boton != null) boton.setAlpha(0f);       // como en el dibujo: mientras está la hoja, la burbuja no se ve
         if (oyendo.puesta()) Registro.i(TAG, "panel: muestra «" + Oyendo.TITULO + "» con «" + Oyendo.ESCRIBIR + "» y «" + Oyendo.BOTON + "»");
     }
+    private boolean hojaPorToque;       // la escucha la pidió un toque a la burbuja: solo entonces va la hoja «Te escucho»
+    private long cerradoEn;             // cuándo la cerró la persona: después de eso no vuelve a salir sola
+
+    /** Milisegundos desde que la persona cerró el panel o la escucha (Long.MAX_VALUE si nunca). */
+    long msDesdeQueLaCerraron() { return cerradoEn == 0 ? Long.MAX_VALUE : SystemClock.uptimeMillis() - cerradoEn; }
+
     private void quitarOyendo() {
         if (oyendo == null || !oyendo.puesta()) return;
         oyendo.quitar();
@@ -1044,6 +1054,7 @@ final class PanelNexa {
     /** «Cancelar» en la hoja: deja de oír sin hacer nada. */
     private void cancelarEscucha() {
         Registro.i(TAG, "panel: escucha cancelada por la persona");
+        hojaPorToque = false; cerradoEn = SystemClock.uptimeMillis();
         ui.removeCallbacks(pronto);
         try { if (oido != null) oido.cancel(); } catch (Exception ignorada) { /* ya había terminado */ }
         alOir = null;
@@ -1240,7 +1251,7 @@ final class PanelNexa {
                 aro = v;
                 v.sorda(dormido);
                 // Si Nexa está hablando, tocar la burbuja la calla y la pone a escuchar
-                v.setOnClickListener(x -> { boolean habla = false; try { habla = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ } if (habla && panel != null) interrumpir(); else { abrirDial(); abrir(true); } });
+                v.setOnClickListener(x -> { boolean habla = false; try { habla = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ } if (habla && panel != null) interrumpir(); else { hojaPorToque = true; abrirDial(); abrir(true); } });
                 final WindowManager.LayoutParams p = new WindowManager.LayoutParams(px(56), px(56), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
                 p.gravity = Gravity.TOP | Gravity.START;
@@ -1791,6 +1802,8 @@ final class PanelNexa {
 
     private void cerrarYa(boolean pedido) {
         {
+            hojaPorToque = false;
+            if (pedido) cerradoEn = SystemClock.uptimeMillis();
             if (alCallar != null || alOir != null) Registro.i(TAG, "panel: se cierra con algo pendiente (" + (pedido ? "lo pidieron" : "por tiempo") + (alOir != null ? ", esperaba una respuesta" : ", iba a seguir tras hablar") + ")");
             ui.removeCallbacks(autoCierre);
             ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);

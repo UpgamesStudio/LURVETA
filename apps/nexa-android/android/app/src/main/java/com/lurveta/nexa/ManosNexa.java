@@ -58,6 +58,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 // Las «manos» de Nexa: un servicio de accesibilidad que lee lo que hay en pantalla y actúa en cualquier app
@@ -989,7 +990,7 @@ public class ManosNexa extends AccessibilityService {
                 if (linea) throw new IllegalStateException("pedido nuevo");      // ni sí ni no: lo que dijo se toma como un pedido nuevo
                 if ("confirmar".equals(e.optString("tipo"))) {
                     // El «sí» a un envío que se oyó sin «nexa». Cualquier otra cosa es un pedido nuevo y no se envía nada
-                    if (l.matches("^(?:si|claro|dale|hazlo|hagale|envialo|enviala|enviaselo|mandalo|mandala|mandaselo|envia|manda|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto)\\b.{0,30}$")) { sinClave = false; return ordenar(e.optString("texto")); }
+                    if (l.matches("^(?:si|claro|dale|hazlo|hagale|envialo|enviala|enviaselo|mandalo|mandala|mandaselo|envia|manda|enviar ya|ya|ya mismo|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto)\\b.{0,30}$")) { sinClave = false; return ordenar(e.optString("texto")); }
                     throw new IllegalStateException("pedido nuevo");
                 }
                 if (apaga) {
@@ -1513,6 +1514,10 @@ public class ManosNexa extends AccessibilityService {
                         campo = ch.campo;
                         texto = norma(texto).matches("lo mismo(?: de antes| otra vez)?|el mismo mensaje|eso mismo|lo mismo que antes") && !ultimoTexto.isEmpty() ? ultimoTexto : Redaccion.literal(texto).texto;
                     } else ch = null;
+                }
+                if (n == null && ch == null && !soloMirar && !a.optBoolean("enviar")) {
+                    JSONObject m = mensajeEnTexto(texto);
+                    if (m != null) { Registro.i(TAG, "mensajes: «escribe» con un contacto nombrado y sin un chat delante: es un mensaje"); return recado(m); }
                 }
                 if (campo == null) return new Hecho(tipo, false, "No hay dónde escribir en esta pantalla");
                 Bundle b = new Bundle();
@@ -2316,9 +2321,52 @@ public class ManosNexa extends AccessibilityService {
     private static String textoDe(AccessibilityNodeInfo campo) {
         try {
             campo.refresh();
-            if (Build.VERSION.SDK_INT >= 26 && campo.isShowingHintText()) return "";
-            return s(campo.getText());
+            return sinPista(campo);
         } catch (Exception e) { return ""; }
+    }
+
+    // Lo escrito en el campo, sin su pista. El WhatsApp de verdad entrega la pista gris («Mensaje») como si fuera el texto
+    // del campo y sin marcarla como pista: con eso un campo vacío parecía ocupado y Nexa decía que no salió (0.6.1).
+    private static String sinPista(AccessibilityNodeInfo campo) {
+        if (Build.VERSION.SDK_INT >= 26 && campo.isShowingHintText()) return "";
+        String t = s(campo.getText());
+        String pista = Build.VERSION.SDK_INT >= 26 ? s(campo.getHintText()) : "";
+        if (!t.isEmpty() && (t.equals(pista) || (pista.isEmpty() && Parecido.llano(t).matches("^(?:mensaje|message|escribe un mensaje|type a message|escribe aqui)$")))) return "";
+        return t;
+    }
+
+    /** El campo leído de nuevo: null si ese campo ya no existe en la pantalla (la app lo cambió por otro). */
+    private static String textoFresco(AccessibilityNodeInfo campo) {
+        try { return campo.refresh() ? sinPista(campo) : null; } catch (Exception e) { return null; }
+    }
+
+    /** Cuántas burbujas del chat dicen exactamente ese texto (sin contar el campo). */
+    private int burbujasCon(String texto) {
+        String t = Parecido.llano(texto);
+        if (t.isEmpty()) return 0;
+        int n = 0;
+        for (Nodo x : leer()) if (!x.edita && Parecido.llano(x.texto).equals(t)) n++;
+        return n;
+    }
+
+    /**
+     * Después de tocar Enviar: 1 si salió (el campo quedó vacío o con su pista, o apareció una burbuja nueva con ese texto),
+     * 0 si el mismo campo, leído de nuevo, sigue con ese texto, y -1 si no se pudo saber. Se lee de nuevo cada vez, nunca
+     * lo que se había leído antes de enviar.
+     */
+    private int salio(ChatVisto c, String texto, int burbujasAntes) {
+        long fin = SystemClock.uptimeMillis() + 4000;
+        int ultimo = -1;
+        while (SystemClock.uptimeMillis() < fin) {
+            dormir(300);
+            if (burbujasCon(texto) > burbujasAntes) return 1;
+            String hay = textoFresco(c.campo);
+            if (hay == null) { ChatVisto v = chatALaVista(); hay = v == null ? null : textoFresco(v.campo); }
+            if (hay == null) { ultimo = -1; continue; }
+            if (hay.isEmpty()) return 1;
+            ultimo = hay.equals(texto) ? 0 : -1;
+        }
+        return ultimo;
     }
 
     private ChatVisto chatALaVista() {
@@ -2399,13 +2447,18 @@ public class ManosNexa extends AccessibilityService {
             // Entre escribir y enviar nada pudo cambiar el chat: si el título ya no es el mismo, no se envía
             ChatVisto ahora = chatALaVista();
             if (ahora == null || !Parecido.llano(ahora.titulo).equals(Parecido.llano(c.titulo))) return new Hecho("whatsapp", false, "El chat cambió mientras escribía. No envié nada");
+            int antes = burbujasCon(x.texto);
             tocar(boton);
-            boolean salio = false;
-            long fin = SystemClock.uptimeMillis() + 3500;
-            while (!salio && SystemClock.uptimeMillis() < fin) { dormir(300); salio = textoDe(c.campo).isEmpty(); }
-            if (!salio) {
+            int salio = salio(c, x.texto, antes);
+            if (salio == 0) {
                 Registro.i(TAG, "mensajes: toqué enviar y el texto sigue en el campo");
                 return new Hecho("whatsapp", false, (vez > 1 ? "Envié " + (vez - 1) + " y el siguiente quedó escrito" : "Lo dejé escrito" + (para.isEmpty() ? "" : " " + para)) + ", pero no salió: toqué enviar y el mensaje sigue en el campo");
+            }
+            if (salio < 0) {
+                // No se sabe: se dice tal cual y no se vuelve a enviar, para que nunca le llegue dos veces
+                Registro.i(TAG, "mensajes: toqué enviar y no pude comprobar si salió; no lo vuelvo a enviar");
+                ultimoTexto = x.texto; ultimoEnvio = SystemClock.uptimeMillis(); ultimoEscrito = "";
+                return new Hecho("whatsapp", true, (vez > 1 ? "Envié " + (vez - 1) + ". Del siguiente, t" : "T") + "oqué enviar" + (para.isEmpty() ? "" : " " + para) + ", pero no alcancé a confirmar que salió. Míralo en el chat antes de pedírmelo otra vez").mudo();
             }
             Registro.i(TAG, "mensajes: enviado y comprobado (" + vez + " de " + Math.max(1, x.veces) + ")");
             if (vez < x.veces) dormir(500);
@@ -2453,6 +2506,10 @@ public class ManosNexa extends AccessibilityService {
     }
 
     // Di lo que va a salir y da tres segundos para frenarlo con «espera». Devuelve null si puede seguir.
+    // Lo que vale por «envíalo» en los 3 segundos de la hoja 2-1. «Enviar ya» llega como «ya»: antes no estaba aquí y hacía
+    // preguntar «¿Lo envío?» después de tocarlo (0.6.1). Lo que pide parar se mira antes, así que «ya no» sigue parando.
+    static final String SI_ENVIO = "^(?:si|dale|envialo|enviala|envialo ya|enviar ya|envia ya|mandalo|mandala|mandalo ya|ya|ya mismo|ok|okay|listo|de una|hagale|hazlo|correcto)\\b.{0,20}$";
+
     private Hecho previa(String aviso, JSONObject a) {
         if (a.optBoolean("confirmado") || panel == null) return null;
         String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
@@ -2461,11 +2518,33 @@ public class ManosNexa extends AccessibilityService {
             Registro.i(TAG, "mensajes: la persona detuvo el envío");
             return new Hecho("whatsapp", true, "Listo, no lo envié.");
         }
-        if (oido == null || (!lo.isEmpty() && !lo.matches("^(?:si|dale|envialo|enviala|mandalo|mandala|ok|okay|listo|de una|hagale|hazlo|correcto)\\b.{0,20}$"))) {
+        if (oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO))) {
             Registro.i(TAG, "mensajes: sin silencio claro, el envío espera un sí");
             try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
             esperarRecado("confirmar", a);
             return new Hecho("whatsapp", true, "No lo envié todavía. ¿Lo envío? Dime sí o no.");
+        }
+        return null;
+    }
+
+    /**
+     * «te amo a Nati», «a Nati te amo», «para mi hermana que la quiero»: si al principio o al final hay un nombre que es uno de
+     * tus contactos, el resto es el mensaje para esa persona. Sin un contacto que coincida bien, null y queda como estaba.
+     */
+    private JSONObject mensajeEnTexto(String dicho) {
+        String d = dicho == null ? "" : dicho.trim();
+        if (d.isEmpty() || checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null;
+        String[][] partes = new String[4][];
+        Matcher x;
+        if ((x = Pattern.compile("(?iu)^(.+?)\\s+(?:a|al|para)\\s+(?:mi\\s+|la\\s+|el\\s+)?(\\S+\\s+\\S+)$").matcher(d)).matches()) partes[0] = new String[] { x.group(2), x.group(1) };
+        if ((x = Pattern.compile("(?iu)^(.+?)\\s+(?:a|al|para)\\s+(?:mi\\s+|la\\s+|el\\s+)?(\\S+)$").matcher(d)).matches()) partes[1] = new String[] { x.group(2), x.group(1) };
+        if ((x = Pattern.compile("(?iu)^(?:a|al|para)\\s+(?:mi\\s+|la\\s+|el\\s+)?(\\S+\\s+\\S+)\\s+(.+)$").matcher(d)).matches()) partes[2] = new String[] { x.group(1), x.group(2) };
+        if ((x = Pattern.compile("(?iu)^(?:a|al|para)\\s+(?:mi\\s+|la\\s+|el\\s+)?(\\S+)\\s+(.+)$").matcher(d)).matches()) partes[3] = new String[] { x.group(1), x.group(2) };
+        for (String[] p : partes) {
+            if (p == null) continue;
+            String[] c = buscarContacto(p[0], "com.whatsapp");
+            if (c == null || c[0] == null || Parecido.notaPersona(c[0], Parecido.llano(p[0])) < 85) continue;
+            try { return new JSONObject().put("tipo", "whatsapp").put("contacto", p[0]).put("texto", p[1]); } catch (Exception e) { return null; }
         }
         return null;
     }
@@ -2532,11 +2611,19 @@ public class ManosNexa extends AccessibilityService {
             String trato = Ajustes.tratoDe(this, c[0]);
             if (a.has("trato")) { trato = a.optString("trato"); Ajustes.tratoDe(this, c[0], trato); }
             if (trato.isEmpty()) {
-                if (!componer(a, "tu").texto.equals(componer(a, "usted").texto)) { esperarRecado("trato", a); return new Hecho(tipo, true, "¿A " + c[0] + " le hablas de tú o de usted? Me lo dices una vez y lo recuerdo"); }
-                trato = "tu";
+                // 0.6.1: no se pregunta (eran preguntas de más para un solo mensaje). Si cambia lo que se escribe, se toma de lo
+                // dictado; ante la duda, sus palabras tal cual. No se guarda: «a Nati háblale de tú» lo deja fijo.
+                trato = componer(a, "tu").texto.equals(componer(a, "usted").texto) ? "tu" : Redaccion.tratoDicho(a.optString("texto"));
+                Registro.i(TAG, "mensajes: el trato sale de lo dictado (" + ("tu".equals(trato) ? "de tú" : "como lo dijiste") + "), sin preguntar");
             }
             Redaccion.Texto x = pulir(a, trato, componer(a, trato));
             if (x.texto.isEmpty()) { esperarRecado("texto", a); return new Hecho(tipo, true, ("pregunta".equals(a.optString("modo")) ? "¿Qué le pregunto a " : "¿Qué le escribo a ") + c[0] + "?"); }
+            // Una orden con «que» que el teléfono no supo poner de frente y el servidor no pudo pulir: no sale a medias sin
+            // que la persona la oiga; una sola pregunta (0.6.1)
+            if (!x.seguro && !a.optBoolean("confirmado") && Redaccion.ordenDudosa(a.optString("texto"))) {
+                a.put("confirmado", true); esperarRecado("confirmar", a);
+                return new Hecho(tipo, true, "No sé si quedó bien: «" + x.texto + "», para " + c[0] + ". ¿Lo envío así? Dime sí o no.").reservado();
+            }
             String porDonde = prueba ? "WhatsApp" : appDicha(pk);
             // 5. Lo dice antes de que salga
             if (!pantallaLista()) { a.put("confirmado", true); esperarRecado("confirmar", a); return new Hecho(tipo, true, "A " + c[0] + ", por " + porDonde + ": «" + x.texto + "». ¿Lo envío? Dime sí o no.").reservado(); }
@@ -2731,6 +2818,8 @@ public class ManosNexa extends AccessibilityService {
             if (am != null && (am.getMode() == AudioManager.MODE_IN_CALL || am.getMode() == AudioManager.MODE_IN_COMMUNICATION || am.getMode() == AudioManager.MODE_RINGTONE)) return "en llamada";
             if (Sonido.suenaOtraApp(this)) return "algo suena";
             if (ocupado || panel == null || panel.enUso()) return "ocupada";
+            // 0.6.1: la persona la cerró hace poco; cerrar es cerrar, y no vuelve a salir sola por un rato
+            if (panel.msDesdeQueLaCerraron() < 10 * 60000L) return "la cerraste hace poco";
             if (emergencia != null && emergencia.activa()) return "emergencia";
             if (vetadaDelante()) return "app de banco delante";
         } catch (Exception e) { return "no se pudo mirar"; }
@@ -3130,7 +3219,7 @@ public class ManosNexa extends AccessibilityService {
             String n = Parecido.compacto(x.optString("nombre"));
             if (quien.isEmpty() || !(n.equals(quien) || n.startsWith(quien) || quien.startsWith(n))) continue;
             Ajustes.olvidar(this, que, x.optString("clave"));
-            return new Hecho("olvidar", true, "trato".equals(que) ? "Listo, olvidé cómo le hablas a " + x.optString("nombre") + ". La próxima vez te pregunto." : "Listo, olvidé por cuál app le escribes a " + x.optString("nombre") + ". La próxima vez te pregunto.");
+            return new Hecho("olvidar", true, "trato".equals(que) ? "Listo, olvidé cómo le hablas a " + x.optString("nombre") + ". La próxima vez lo saco de lo que me dictes." : "Listo, olvidé por cuál app le escribes a " + x.optString("nombre") + ". La próxima vez te pregunto.");
         }
         return new Hecho("olvidar", true, "No tenía guardado " + ("trato".equals(que) ? "cómo le hablas" : "por cuál app le escribes") + " a " + contacto + ".");
     }
@@ -3713,7 +3802,7 @@ public class ManosNexa extends AccessibilityService {
                 Registro.i(TAG, "mensajes: la persona detuvo la respuesta");
                 return new Hecho(tipo, true, "Listo, no lo envié.");
             }
-            if (oido == null || (!lo.isEmpty() && !lo.matches("^(?:si|dale|envialo|enviala|mandalo|mandala|ok|okay|listo|de una|hagale|hazlo|correcto)\\b.{0,20}$"))) {
+            if (oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO))) {
                 // No se pudo oír bien el silencio (la cortaron, o dijo otra cosa): no se envía a ciegas
                 Registro.i(TAG, "mensajes: sin silencio claro, la respuesta espera un sí");
                 esperar("confirmar", "si", null, null, confirmar);
