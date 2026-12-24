@@ -196,7 +196,7 @@ def lista_voces(prueba):
             # Voces de otros idiomas diciendo español (acentos distintos) y mezclas, para tener más «personas»
             for v in rng.sample(otras, min(14, len(otras))):
                 vs.append(("kokoro:" + v, KV[v]))
-            for i in range(24):
+            for i in range(int(os.environ.get("MEZCLAS", "80"))):
                 a, b = rng.sample(base + otras, 2)
                 w = rng.uniform(0.3, 0.7)
                 vs.append(("kokoro:%s+%s" % (a, b), KV[a] * w + KV[b] * (1 - w)))
@@ -281,6 +281,12 @@ def al_final(a, n=CLIP, margen=None):
     return o
 
 
+def tono(a, f):
+    """Cambia tono y ritmo a la vez (como otra persona que habla más agudo o más grave)."""
+    n = int(len(a) / f)
+    return np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32)
+
+
 def ensuciar(x, habla, fuerte=True):
     x = normal(x, rng.uniform(0.05, 0.9))
     if rng.random() < 0.5:
@@ -343,7 +349,9 @@ def generar(voces, frases, por_frase, repeticiones, positivo, habla, tope):
             if a is None or len(a) < SR * 0.15:
                 continue
             a = normal(a[np.argmax(np.abs(a) > 0.01):], 0.5)
+            base_a = a
             for _ in range(repeticiones):
+                a = tono(base_a, rng.uniform(0.84, 1.2)) if positivo and rng.random() < 0.6 else base_a
                 if positivo and tipo == "orden":
                     # «nexa abre youtube»: el detector debe saltar al terminar «nexa», no al final de la orden.
                     # Se corta el audio a ~0,55 s tras el comienzo (solo «oye nexa» o «nexa»), lo de después va de fondo.
@@ -377,7 +385,7 @@ if not SOLO:
     rng.shuffle(trozos_mls)
 
     p("\n1. Ejemplos para entrenar")
-    pos_t, _ = generar(VT, POS * 2, 30, 3, True, habla_train, 12000)
+    pos_t, _ = generar(VT, POS * 3, 40, 3, True, habla_train, 15000)
     trampa_t, _ = generar(VT, TRAMPAS, 30, 2, False, habla_train, 7000)
     alma_t, _ = generar(VT, ALMA_TRAIN, 4, 1, False, habla_train, 1500)
     comun_t, _ = generar(VT, FRASES_COMUNES, 15, 1, False, habla_train, 600)
@@ -508,7 +516,7 @@ if not SOLO:
         v = ventanas_de(secuencia(a))
         if len(v):
             sc = puntuar(modelo, v)
-            duros.extend(v[sc >= 0.3])
+            duros.extend(v[sc >= 0.1])
     duros = np.array(duros, dtype=np.float32) if duros else np.zeros((0, 16, 96), np.float32)
     p("  ventanas que lo engañaron: %d" % len(duros))
     torch.manual_seed(12)
@@ -592,9 +600,9 @@ oo = [(g, t, puntuar(modelo, v), puntuar(verificador, v)) for g, t, v in otras]
 p("audio de prueba: %d llamadas de %d voces que no vio · %d frases trampa y de Nexa · %.1f h de habla continua de otras personas" % (
     sum(len(v) for v in pp.values()), len(VP), len(oo), horas))
 filas = []
-for u in (0.5, 0.7, 0.85, 0.95):
+for u in (0.2, 0.3, 0.5, 0.7, 0.85):
     for seguidos in (1, 2, 3):
-        for uv in (None, 0.5, 0.8):
+        for uv in (None, 0.3, 0.5, 0.8):
             r = {}
             for tipo, l in pp.items():
                 r[tipo] = (sum(1 for _, a, v in l if decide(a, v, u, seguidos, uv).any()), len(l))

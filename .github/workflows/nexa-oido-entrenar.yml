@@ -30,7 +30,8 @@ jobs:
       HORAS_PRUEBA: '8'
       FRASES_LIBRO: '2500'
       # 1 = solo medir los modelos de la vuelta anterior (rama capturas-nexa-oido), sin reentrenar
-      SOLO_MEDIR: '1'
+      SOLO_MEDIR: ''
+      MEZCLAS: '80'
       TOPE_GENERAR_S: '9000'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
