@@ -371,6 +371,21 @@ decir 'nexa copia el registro de la escucha' 2
 espera_n 'escucha: copié el registro de la escucha' 1 30
 gancho "--es oido_propio_diario si" 3
 marca 'REGISTRO DE LA ESCUCHA' "$FO" 90
+
+echo "=== 0.6.2 DETECTOR PROPIO: los modelos de la APK oyen «nexa» en audio grabado (el emulador no tiene micrófono) ==="
+# Voces de espeak-ng hechas aquí mismo; el audio solo pasa por el emulador y no se guarda en ningún resultado.
+command -v espeak-ng > /dev/null 2>&1 || { sudo apt-get install -y -q espeak-ng > /dev/null 2>&1 || true; }
+AUD="$RUNNER_TEMP/oido-audio"; mkdir -p "$AUD"
+n=0
+for t in "nexa" "oye nexa" "hey nexa" "nexa, abre youtube" "conexión, anexo y nexo" "mañana hay reunión a las diez, no se te olvide" "alexa, pon música"; do
+  n=$((n+1)); espeak-ng -v es-419 -w "$AUD/a$n.wav" "$t" 2> /dev/null || true
+  [ -s "$AUD/a$n.wav" ] && $ADB push "$AUD/a$n.wav" /data/local/tmp/a$n.wav > /dev/null 2>&1 && \
+    $ADB shell "cat /data/local/tmp/a$n.wav | run-as com.lurveta.nexa sh -c 'cat > files/a$n.wav'" > /dev/null 2>&1 || true
+  echo "audio a$n: $t"
+done
+for n in 1 2 3 4 5 6 7; do gancho "--es oido_archivo a$n.wav" 1; done
+espera_n 'prueba: detector propio en a7' 1 60
+marca 'DETECTOR PROPIO EN AUDIO' 'prueba: detector propio' 20
 gancho "--es oido_propio 0" 2
 gancho "--es escucha 0" 2
 echo "--- FIN 0.6.1 ---"

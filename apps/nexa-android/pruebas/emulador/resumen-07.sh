@@ -51,3 +51,9 @@ ok "cuando vuelve el sonido, avisa que ya la oye" "tramo 'NO TE ESTOY OYENDO ---
 ok "«copia el registro de la escucha» lo copia y lo dice" "tramo 'VUELVE A OÍR ---' 'REGISTRO DE LA ESCUCHA ---' | grep -q 'escucha: copié el registro de la escucha' && tramo 'VUELVE A OÍR ---' 'REGISTRO DE LA ESCUCHA ---' | grep -q 'panel: dice «Copié el registro de la escucha'"
 ok "el registro corto anota lo que pasó con el oído (empezó, oyó «nexa», soltó el micrófono mientras Nexa hablaba)" "tramo 'VUELVE A OÍR ---' 'REGISTRO DE LA ESCUCHA ---' | grep -q 'prueba: diario .*empieza el oído propio de prueba' && tramo 'VUELVE A OÍR ---' 'REGISTRO DE LA ESCUCHA ---' | grep -q 'prueba: diario .*oyó nexa' && tramo 'VUELVE A OÍR ---' 'REGISTRO DE LA ESCUCHA ---' | grep -q 'prueba: diario .*suelta el micrófono: pausa'"
 ok "el registro de la escucha nunca guarda lo que se dijo" "! tramo 'VUELVE A OÍR ---' 'REGISTRO DE LA ESCUCHA ---' | grep 'prueba: diario' | grep -qi 'ajustes\|siguiente\|canción\|registro de la escucha'"
+
+# 0.6.2: el detector propio de verdad, con los modelos que viajan en la APK, sobre audio grabado
+D="tramo '=== 0.6.2 DETECTOR PROPIO' 'DETECTOR PROPIO EN AUDIO ---'"
+ok "la APK trae el detector propio y TensorFlow Lite lo corre en el teléfono" "$D | grep -q 'prueba: detector propio en a1.wav: [0-9]' && ! $D | grep -q 'error\|no trae el detector'"
+ok "«nexa», «oye nexa», «hey nexa» y «nexa, abre youtube» la despiertan con el detector propio" "( for n in 1 2 3 4; do $D | grep -q \"en a\$n.wav: [1-9] despertar\" || exit 1; done )"
+ok "«conexión, anexo y nexo» y una frase normal no la despiertan" "$D | grep -q 'en a5.wav: 0 despertares' && $D | grep -q 'en a6.wav: 0 despertares'"

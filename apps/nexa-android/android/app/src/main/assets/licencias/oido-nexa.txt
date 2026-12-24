@@ -1,0 +1,30 @@
+El oído propio de Nexa («nexa» sin tocar nada)
+==============================================
+
+Todo corre dentro del teléfono: no usa internet y no guarda el audio.
+
+Piezas que viajan en la app (carpeta oido-nexa):
+
+- melspectrogram.tflite y embedding_model.tflite
+  De openWakeWord (David Scripka), versión 0.5.1. Código y modelos con licencia Apache 2.0.
+  El modelo de rasgos de voz es el «speech_embedding» de Google, con licencia Apache 2.0.
+  https://github.com/dscripka/openWakeWord
+  sha256 96fa0adccb6e8cf95cb14465409a1a2898ee4a96a85bb9ed3c7eb0e68bf163e8 (melspectrogram.tflite)
+  sha256 c0aea21eb84a4ce90a08c870da41b7a7173b45269e6a3207c71d67c40f3a59d8 (embedding_model.tflite)
+
+- nexa.bin y verificador.bin
+  Dos clasificadores pequeños entrenados solo para «nexa» por el proyecto Lurveta, con el método de openWakeWord.
+
+Datos con los que se entrenaron (no viajan en la app):
+
+- Voces sintéticas de Kokoro-82M (hexgrad), licencia Apache 2.0.
+- Voces de Piper (rhasspy): es_MX-ald-medium (Unlicense), es_ES-davefx-medium (CC0) y
+  es_ES-sharvard-medium (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/).
+- Habla real del Multilingual LibriSpeech en español (Pratap y otros, 2020), licencia CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/), como ejemplos de lo que no es «nexa».
+- Voces de espeak-ng, usado solo como herramienta para generar audio.
+
+Para medir (no se usaron al entrenar): Piper es_AR-daniela-high (CC BY-SA 4.0), Piper es_MX-claude-high
+(Apache 2.0), la voz em_santa de Kokoro y el conjunto de prueba del Multilingual LibriSpeech.
+
+Biblioteca para correr los modelos: TensorFlow Lite (Google), licencia Apache 2.0.

@@ -28,14 +28,17 @@ final class OidoPropio implements Runnable {
         float oir(short[] trozo, int n);
         @Override void close();
     }
-    /** Pone el detector que viene en la APK (null mientras no haya uno que pase la medición). */
-    static Detector detector(Context c) { return null; }
-    /** Desde qué seguridad despierta (se fija con la medición, antes de poner el detector). */
-    static float UMBRAL = 0.5f;
+    /** El detector que viene en la APK (DetectorNexa); null si la APK no lo trae. */
+    static Detector detector(Context c) {
+        try { return DetectorNexa.abrir(c); } catch (Exception e) { throw new IllegalStateException(e); }
+    }
+    /** Desde qué seguridad despierta (tercera vuelta de la medición). */
+    static float UMBRAL = 0.85f;
     private static final int HZ = 16000, TROZO = 1280;
 
     static volatile OidoPropio activo;
     private static volatile boolean detectorMalo;
+    private static volatile boolean detectorBueno;
     /** Solo para las pruebas: el emulador no tiene micrófono; lo que «oye» llega por adb. */
     static volatile boolean prueba;
 
@@ -53,8 +56,10 @@ final class OidoPropio implements Runnable {
     static boolean hay(Context c) {
         if (prueba) return true;
         if (detectorMalo) return false;
+        if (detectorBueno) return true;           // ya se abrió una vez: no se vuelven a cargar los modelos en cada vistazo
         Detector d = null;
-        try { d = detector(c); return d != null; } catch (Throwable e) { detectorMalo = true; return false; }
+        try { d = detector(c); detectorBueno = d != null; return detectorBueno; }
+        catch (Throwable e) { detectorMalo = true; DiarioOido.anotar(c, "el detector propio no abrió: " + e.getClass().getSimpleName()); return false; }
         finally { if (d != null) d.close(); }
     }
 

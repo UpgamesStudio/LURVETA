@@ -123,6 +123,8 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("oido_propio")) { OidoPropio.prueba = "1".equals(i.getStringExtra("oido_propio")); if (!OidoPropio.prueba && OidoPropio.activo != null) OidoPropio.activo.parar(); Log.i("ManosNexa", "prueba: oído propio de prueba=" + OidoPropio.prueba + " hay modelo=" + OidoPropio.hay(app)); return; }
             if (i.hasExtra("oido_propio_oye")) { OidoPropio p = OidoPropio.activo; Log.i("ManosNexa", "prueba: el oído propio recibe una frase" + (p == null ? " (no hay oído propio)" : "")); if (p != null) p.pruebaOye(i.getStringExtra("oido_propio_oye")); return; }
             if (i.hasExtra("oido_propio_sordo")) { OidoPropio.pruebaSordo = "1".equals(i.getStringExtra("oido_propio_sordo")); Log.i("ManosNexa", "prueba: el oído propio solo recibe ceros=" + OidoPropio.pruebaSordo); return; }
+            // 0.6.2: el detector propio de verdad (modelos de la APK), con un audio grabado en vez del micrófono
+            if (i.hasExtra("oido_archivo")) { final String f = i.getStringExtra("oido_archivo"); new Thread(() -> oirArchivo(app, f), "nexa-oido-archivo").start(); return; }
             if (i.hasExtra("oido_propio_diario")) { String d = DiarioOido.leer(app); Log.i("ManosNexa", "prueba: registro de la escucha con " + (d.isEmpty() ? 0 : d.split("\n").length) + " líneas"); for (String l : d.split("\n")) Log.i("ManosNexa", "prueba: diario " + l); return; }
             if (i.hasExtra("oido_oye")) {
                 // Lo que entregaría el reconocedor del oído de «nexa»: varias versiones de lo mismo, separadas por |
@@ -416,5 +418,49 @@ public class PruebaOrden extends BroadcastReceiver {
             .build();
         nm.notify("wafalso", id, n);
         Log.i("ManosNexa", "prueba: notificación de mentira " + id + " puesta (" + textos.length + " mensajes)");
+    }
+
+    /** Pasa un WAV (en la carpeta de la app) por el detector propio, como si llegara del micrófono, y dice cuándo despertaría. */
+    static void oirArchivo(Context c, String nombre) {
+        java.io.File f = new java.io.File(c.getFilesDir(), nombre);
+        DetectorNexa d = null;
+        try {
+            byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
+            java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            int canales = 1, hz = 16000, datos = -1, largo = 0;
+            int p = 12;
+            while (p + 8 <= b.length) {
+                String id = new String(b, p, 4, "US-ASCII"); int t = bb.getInt(p + 4);
+                if (id.equals("fmt ")) { canales = bb.getShort(p + 10); hz = bb.getInt(p + 12); }
+                if (id.equals("data")) { datos = p + 8; largo = Math.min(t, b.length - datos); break; }
+                p += 8 + t + (t & 1);
+            }
+            if (datos < 0) throw new java.io.IOException("sin datos");
+            int n = largo / 2 / canales;
+            float[] x = new float[n];
+            for (int k = 0; k < n; k++) x[k] = bb.getShort(datos + 2 * k * canales);
+            int m = (int) ((long) n * 16000 / hz);
+            short[] y = new short[16000 + m + 8000];          // 1 s de silencio antes y medio después
+            for (int k = 0; k < m; k++) {
+                double q = (double) k * hz / 16000; int q0 = (int) q; double w = q - q0;
+                float v = q0 + 1 < n ? (float) (x[q0] * (1 - w) + x[q0 + 1] * w) : x[Math.min(q0, n - 1)];
+                y[16000 + k] = (short) Math.max(-32768, Math.min(32767, Math.round(v)));
+            }
+            d = DetectorNexa.abrir(c);
+            if (d == null) { Log.i("ManosNexa", "prueba: detector propio: la APK no trae el detector"); return; }
+            StringBuilder cuando = new StringBuilder();
+            int veces = 0, espera = 0; float max = 0;
+            short[] trozo = new short[1280];
+            for (int k = 0; k + 1280 <= y.length; k += 1280) {
+                System.arraycopy(y, k, trozo, 0, 1280);
+                float r = d.oir(trozo, 1280);
+                max = Math.max(max, d.ultimo);
+                if (espera > 0) { espera--; continue; }
+                if (r >= OidoPropio.UMBRAL) { veces++; espera = 18; cuando.append(cuando.length() == 0 ? "" : ", ").append(String.format(java.util.Locale.ROOT, "%.1f s", (k + 1280 - 16000) / 16000f)); }
+            }
+            Log.i("ManosNexa", String.format(java.util.Locale.ROOT, "prueba: detector propio en %s: %d despertares%s · puntaje más alto %.2f", nombre, veces, veces > 0 ? " (" + cuando + ")" : "", max));
+        } catch (Throwable e) {
+            Log.i("ManosNexa", "prueba: detector propio en " + nombre + ": error " + e.getClass().getSimpleName() + " " + e.getMessage());
+        } finally { if (d != null) d.close(); }
     }
 }

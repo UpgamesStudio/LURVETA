@@ -38,3 +38,7 @@
 
 # Los avisos de error dicen la clase del error de Android, no la nuestra
 -keepattributes Exceptions,InnerClasses,Signature,EnclosingMethod
+
+# TensorFlow Lite (el oído propio): su código nativo busca clases y métodos de Java por su nombre
+-keep class org.tensorflow.lite.** { *; }
+-dontwarn org.tensorflow.lite.**
