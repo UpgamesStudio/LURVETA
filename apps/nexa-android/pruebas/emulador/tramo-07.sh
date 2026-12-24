@@ -330,7 +330,7 @@ marca 'CERRAR ES CERRAR' "$FV" 30
 $ADB shell input keyevent 3; sleep 2
 gancho "--es chat_prueba no" 1
 
-echo "=== 0.6.1 OÍDO PROPIO: «nexa» con el oído de Nexa dentro del teléfono (Vosk), su registro corto y el aviso real ==="
+echo "=== 0.6.1 OÍDO PROPIO: «nexa» con el oído de Nexa dentro del teléfono, su registro corto y el aviso real ==="
 FO='escucha:|prueba: oído propio|prueba: el oído propio|prueba: registro de la escucha|prueba: diario|panel: dice|conversación:|paso:|fin ok'
 $ADB shell input keyevent 3; sleep 2
 espera_libre 40

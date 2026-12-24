@@ -237,7 +237,7 @@ public class ManosNexa extends AccessibilityService {
     static volatile long pruebaVigiaMs;
     private static final long PAUSA_MAX_MS = 45000;
     private OidoClave oidoPropio;
-    private OidoPropio oidoVosk;          // 0.6.1: el oído propio con Vosk
+    private OidoPropio oidoNexa;          // 0.6.1: el oído propio (detector de «nexa»)
     static final String SIN_OIDO_PROPIO = "No te estoy oyendo: Android no me está dejando oír el micrófono. Toca la burbuja para hablarme.";
     private int sinOido;
     private boolean dijoSinOido;
@@ -329,17 +329,17 @@ public class ManosNexa extends AccessibilityService {
             return;
         }
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) { sinOidoYa(SIN_PERMISO_OIDO, "sin permiso de micrófono"); return; }
-        // 0.6.1: el oído propio (Vosk), con el micrófono leído desde aquí mismo. Si está, es el único oído de «nexa».
+        // 0.6.1: el oído propio, con el micrófono leído desde aquí mismo. Si está, es el único oído de «nexa».
         if (OidoPropio.hay(this) && (OidoPropio.prueba || !OidoPropio.emulador())) {
-            if (oidoVosk == null || !oidoVosk.vivo()) {
-                if (oidoVosk != null) oidoVosk.parar();
-                oidoVosk = new OidoPropio(this);
-                oidoVosk.empezar();
+            if (oidoNexa == null || !oidoNexa.vivo()) {
+                if (oidoNexa != null) oidoNexa.parar();
+                oidoNexa = new OidoPropio(this);
+                oidoNexa.empezar();
             }
             OidoClave viejo = OidoClave.activo;
             if (viejo != null) { viejo.parar(); Registro.i(TAG, "escucha: el oído propio toma el relevo del dictado de Google"); }
             if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
-            if (oidoVosk.sordo()) sinOidoYa(SIN_OIDO_PROPIO, oidoVosk.porQue());
+            if (oidoNexa.sordo()) sinOidoYa(SIN_OIDO_PROPIO, oidoNexa.porQue());
             else if (dijoSinOido && !OidoClave.enPausa()) { dijoSinOido = false; Registro.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
             return;
         }

@@ -7,4 +7,3 @@ android/.gradle/
 android/local.properties
 *.keystore
 *.jks
-android/app/src/main/assets/vosk-es/

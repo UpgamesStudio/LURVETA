@@ -38,10 +38,3 @@
 
 # Los avisos de error dicen la clase del error de Android, no la nuestra
 -keepattributes Exceptions,InnerClasses,Signature,EnclosingMethod
-
-# ── Nexa 0.6.1: el oído propio (Vosk) llama a su biblioteca nativa por JNA, que busca clases y campos por su nombre ──
--keep class org.vosk.** { *; }
--keep class com.sun.jna.** { *; }
--keepclassmembers class * extends com.sun.jna.** { public *; }
--dontwarn java.awt.**
--dontwarn com.sun.jna.**

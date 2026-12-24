@@ -87,10 +87,6 @@ jobs:
             git worktree add "$RUNNER_TEMP/anterior" FETCH_HEAD
             ( cd "$RUNNER_TEMP/anterior/apps/nexa-android" && npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
           } 2>&1 | tail -n 60 | tee "$RUNNER_TEMP/salida/dependencias.txt" || true
-      # 0.6.1: el oído propio (Vosk). Su modelo español pequeño va dentro de la app; se baja de la fuente oficial con la
-      # versión fija y su suma de comprobación, y si no coincide no se compila
-      - name: Oído propio · modelo de Vosk
-        run: bash apps/nexa-android/herramientas/modelo-vosk.sh
       # La misma frase da siempre la misma llave. Sin el secreto, la firma es la de prueba de esta máquina y cambia cada vez.
       # Un PR que venga de otro repositorio (fork) no recibe el secreto: GitHub no se lo pasa, y aquí sale «fija=no».
       # La clave derivada se enmascara en los registros; la frase ya la enmascara GitHub por ser un secreto.

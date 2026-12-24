@@ -116,7 +116,7 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6: el reconocimiento dentro del teléfono «está» pero contesta siempre un error de idioma; el del sistema, uno de red; o todo sano
             if (i.hasExtra("oido_error_local")) { OidoClave.pruebaErrorLocal = Integer.parseInt(i.getStringExtra("oido_error_local")); Log.i("ManosNexa", "prueba: el reconocimiento dentro del teléfono contesta error " + OidoClave.pruebaErrorLocal); return; }
             if (i.hasExtra("oido_error_sistema")) { OidoClave.pruebaErrorSistema = Integer.parseInt(i.getStringExtra("oido_error_sistema")); Log.i("ManosNexa", "prueba: el reconocedor del sistema contesta error " + OidoClave.pruebaErrorSistema); return; }
-            // 0.6.1: el oído propio (Vosk). En el emulador no hay micrófono: con «oido_propio 1» corre en modo de prueba y lo
+            // 0.6.1: el oído propio. En el emulador no hay micrófono: con «oido_propio 1» corre en modo de prueba y lo
             // que «oye» llega con «oido_propio_oye». «oido_propio_diario» escribe el registro corto de la escucha.
             if (i.hasExtra("oido_propio")) { OidoPropio.prueba = "1".equals(i.getStringExtra("oido_propio")); if (!OidoPropio.prueba && OidoPropio.activo != null) OidoPropio.activo.parar(); Log.i("ManosNexa", "prueba: oído propio de prueba=" + OidoPropio.prueba + " hay modelo=" + OidoPropio.hay(app)); return; }
             if (i.hasExtra("oido_propio_oye")) { OidoPropio p = OidoPropio.activo; Log.i("ManosNexa", "prueba: el oído propio recibe una frase" + (p == null ? " (no hay oído propio)" : "")); if (p != null) p.pruebaOye(i.getStringExtra("oido_propio_oye")); return; }
