@@ -1364,6 +1364,15 @@ final class PanelNexa {
         @Override public boolean sonidos() { return Ajustes.sonidos(s); }
     }
 
+    /** Dos toques en el mando de las gafas: lo mismo que tocar la burbuja. */
+    private void toqueDeGafas() {
+        if (vetado) return;
+        String e = hz == null ? "reposo" : hz.estado(); AlHorizonte p = new AlHorizonte();
+        if ("oyendo".equals(e) || "preguntando".equals(e) || "fallo".equals(e)) { hz.cerrar(); p.cerrarAhora(); }
+        else if ("haciendo".equals(e) || "pensando".equals(e)) p.pararAhora();
+        else p.hablarAhora();
+    }
+
     // ── Botón flotante ──────────────────────────────────────────────────────────
     void boton(boolean ver) {
         ui.post(() -> {
@@ -1372,6 +1381,7 @@ final class PanelNexa {
             if (hz != null || boton != null) return;
             hz = new HorizonteNexa(s, new AlHorizonte());
             hz.poner();
+            PuenteGafas.conectar(s, this::toqueDeGafas);
             if (dormido) hz.sorda(true);
             if (vetado) hz.banco(true);
             return;

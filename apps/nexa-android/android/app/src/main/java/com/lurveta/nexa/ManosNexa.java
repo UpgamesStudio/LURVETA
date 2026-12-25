@@ -222,6 +222,7 @@ public class ManosNexa extends AccessibilityService {
         parar = true;
         lurveta.parar();
         solas.parar();
+        PuenteGafas.desconectar(this);
         ui.removeCallbacks(revisarVersion);
         if (bateriaVigia != null) { try { unregisterReceiver(bateriaVigia); } catch (Exception ignorada) { /* ya no estaba */ } bateriaVigia = null; }
         if (viva == this) viva = null;
@@ -2235,6 +2236,7 @@ public class ManosNexa extends AccessibilityService {
             case "permiso_avisos": return activarAccesoAvisos();
             case "borrar_datos": return borrarDatos();
             case "planes": return planes(a.optString("cual"));
+            case "gafas": return PuenteGafas.hacer(this, a.optString("que"), a.optString("cuanto"), "si".equals(a.optString("si")));
             case "hilo": {
                 if ("olvidar".equals(a.optString("modo"))) {
                     cuido.olvidar(); lurveta.olvidar(); conversa.olvidar(); olvidarPersona(); espera = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = "";
@@ -6032,6 +6034,7 @@ public class ManosNexa extends AccessibilityService {
 
     // La guía antes de abrir la cámara («pon el billete…»). Sobre el bloqueo el panel no conversa, pero sí anuncia.
     private void guiar(String texto) {
+        if (PuenteGafas.ojos(this)) return;                    // las gafas ya miran a donde mira la persona
         if (pantallaLista()) { decirYEsperar(texto, 0); return; }
         PanelNexa p = panel;
         if (p == null) return;

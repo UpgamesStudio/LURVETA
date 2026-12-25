@@ -118,6 +118,8 @@
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService" />
         </intent>
+        <!-- Las gafas: la app Lurveta OS en este mismo celular -->
+        <package android:name="com.lurveta.os" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

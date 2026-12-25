@@ -70,6 +70,12 @@ public class CamaraNexa extends Activity {
      * Bloquea hasta 40 segundos. Nunca devuelve null: si algo falla, `error` lo dice.
      */
     static Resultado tomar(Context c, String guia, int tomas, long espera) {
+        // Con las gafas puestas se mira por ellas: ya apuntan a donde mira la persona y no hay que abrir nada en el teléfono
+        if (pruebaFotos == null && PuenteGafas.ojos(c)) {
+            Resultado g = new Resultado();
+            for (int i = 0; i < Math.max(1, Math.min(2, tomas)); i++) { Bitmap b = PuenteGafas.foto(c); if (b != null) g.fotos.add(b); }
+            if (!g.fotos.isEmpty()) return g;
+        }
         Pedido p = new Pedido(guia, Math.max(1, Math.min(2, tomas)), espera);
         synchronized (CamaraNexa.class) {
             if (pedido != null) { p.r.error = "La cámara ya está ocupada"; return p.r; }
