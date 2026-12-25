@@ -15,6 +15,41 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() != null) getBridge().getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
     }
 
+    // ── 0.6.7: la ventana de actualizar ──────────────────────────────────────────
+    private android.app.AlertDialog ventana;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        ActualizarNexa.alAbrir = () -> runOnUiThread(this::ventanaDeActualizar);
+        ventanaDeActualizar();                      // con lo que ya se sabe (también sin internet)
+        ActualizarNexa.consultar(this, false);      // y pregunta de nuevo: si hay algo, vuelve a llamar a alAbrir
+    }
+
+    @Override
+    public void onPause() {
+        ActualizarNexa.alAbrir = () -> {};
+        super.onPause();
+    }
+
+    private void ventanaDeActualizar() {
+        if (isFinishing() || (ventana != null && ventana.isShowing()) || !ActualizarNexa.activa()) return;
+        Version.Info i = ActualizarNexa.guardada(this);
+        if (!Version.hayNueva(ActualizarNexa.instalada(this), i)) return;
+        final boolean obligatoria = ActualizarNexa.bloqueada(this);
+        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
+            .setTitle(obligatoria ? "Hay que actualizar Nexa" : "Versión nueva de Nexa: " + i.nombre)
+            .setMessage(Version.avisoNueva(i, obligatoria).replaceFirst(" ¿La instalo\\?$", "") + "\n\nPesa " + Version.megas(i.bytes) + ". Android te va a pedir que toques Instalar.")
+            .setCancelable(!obligatoria)
+            .setPositiveButton("Actualizar", (d, w) -> ActualizarNexa.actualizar(this, t -> runOnUiThread(() -> {
+                android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show();
+                ManosNexa m = ManosNexa.viva;
+                if (m != null) m.decirEnVozDesdeFuera(t);
+            })));
+        if (!obligatoria) b.setNegativeButton("Después", null);
+        ventana = b.show();
+    }
+
     // Respuesta de Android a los permisos que pide la app: micrófono (VozNexa, «di nexa»), notificaciones y contactos
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {

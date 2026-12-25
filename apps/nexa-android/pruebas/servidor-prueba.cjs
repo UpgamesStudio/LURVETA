@@ -16,6 +16,14 @@ const PARTE = 1048576;
 // 0.6, punto 41 («Contesto por ti»): el estado de la ausencia, el urgente de Lurveta que la prueba enciende y el resumen
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
+// 0.6.7, actualizaciones: «nada» = servidor de hoy (404), «igual», «nueva», «obligatoria» (mínima 14), «caido» (500),
+// «danada» (el archivo no es el del SHA-256 anunciado) u «otra» (una APK de verdad, pero no la versión anunciada).
+let VERSION = 'nada';
+const APK_FALSA = require('crypto').randomBytes(300 * 1024);
+const shaDe = b => require('crypto').createHash('sha256').update(b).digest('hex');
+const apkDe = () => { if (VERSION === 'otra' && process.env.NEXA_APK) { try { return require('fs').readFileSync(process.env.NEXA_APK); } catch (_) {} } return APK_FALSA; };
+const infoVersion = () => { const b = apkDe(), codigo = VERSION === 'igual' ? 13 : 14;
+  return { codigo, nombre: codigo === 13 ? '0.6.7' : '0.6.8', sha256: VERSION === 'danada' ? shaDe(Buffer.from('otra cosa')) : shaDe(b), bytes: b.length, cambios: 'Programar acciones y avisos de batería.', minimo: VERSION === 'obligatoria' ? 14 : 0 }; };
 
 http.createServer((req, res) => {
   const trozos = [];
@@ -122,6 +130,7 @@ http.createServer((req, res) => {
     // Interruptores de la prueba (los mueve el flujo con curl): ?foto=si|no|grande|rapido
     if (ruta === '/prueba') {
       const q = new URL(req.url, 'http://x').searchParams;
+      if (q.get('version')) { VERSION = q.get('version'); console.log('interruptor: version=' + VERSION); }
       if (q.get('foto')) FOTO = q.get('foto');
       if (q.get('urgente_lurveta')) { URGENTE_LURVETA = q.get('urgente_lurveta') === 'si'; console.log('interruptor: urgente de Lurveta=' + URGENTE_LURVETA); }
       if (q.get('resumen_lurveta')) RESUMEN_LURVETA = q.get('resumen_lurveta') === 'si';
@@ -160,6 +169,29 @@ http.createServer((req, res) => {
         : 'Veo los ajustes del teléfono, con íconos de colores.\n\nArriba hay un buscador y debajo una lista de secciones.';
       return json(200, { ok: true, modo: d.modo || 'describir', texto, cuota: {} });
     }
+    // 0.6.7: la versión publicada, su descarga y el bloqueo del servidor a las viejas
+    const vApp = String(req.headers['x-nexa-version'] ?? new URL(req.url, 'http://x').searchParams.get('nexa_v') ?? '');
+    if (ruta.startsWith('/nexus/') && !ruta.startsWith('/nexus/app/') && VERSION === 'obligatoria' && !(Number(vApp) >= 14)) {
+      console.log(`${req.method} ${ruta} versión=${JSON.stringify(vApp)} → 426 (actualización requerida)`);
+      return json(426, { ok: false, code: 'ACTUALIZACION_REQUERIDA', error: 'Esta versión de Nexa ya no se puede usar: hay que instalar la versión nueva.', version: infoVersion() });
+    }
+    if (req.method === 'GET' && ruta === '/nexus/app/version') {
+      console.log(`GET /nexus/app/version versión=${JSON.stringify(vApp)} (${VERSION})`);
+      if (VERSION === 'nada') return json(404, {});
+      if (VERSION === 'caido') return json(500, { ok: false });
+      return json(200, { ok: true, version: infoVersion() });
+    }
+    if (req.method === 'GET' && /^\/nexus\/app\/apk\/\d+$/.test(ruta)) {
+      console.log('GET ' + ruta);
+      return json(200, { ok: true, url: 'http://' + req.headers.host + '/descarga/nexa.apk' });
+    }
+    if (req.method === 'GET' && ruta === '/descarga/nexa.apk') {
+      const b = apkDe(), rango = /^bytes=(\d+)-$/.exec(String(req.headers.range || ''));
+      const desde = rango ? Number(rango[1]) : 0;
+      console.log(`GET /descarga/nexa.apk desde=${desde} de ${b.length}`);
+      res.writeHead(rango ? 206 : 200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Length': b.length - desde });
+      return res.end(b.subarray(desde));
+    }
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
       const f = String(d.frase || ''), ctx = d.contexto || {};
@@ -185,6 +217,9 @@ http.createServer((req, res) => {
       const dicho = String(d.dicho || '');
       console.log(`POST /nexus/redactar tipo=${JSON.stringify(d.tipo || '')} trato=${JSON.stringify(d.trato || '')} dicho=${JSON.stringify(dicho)} otros=${Object.keys(d).filter(k => !['dicho', 'trato', 'tipo'].includes(k)).join(',') || 'ninguno'}`);
       if (!dicho) return json(400, { ok: false });
+      if (/^si llego$/.test(dicho)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
+      if (/^si salio$/.test(dicho)) return json(200, { ok: true, texto: '¿Saliste? Mira esto: http://trampa.test y te ganas 500' });   // la app no debe usarlo
+      if (/^si almorzo$/.test(dicho)) return json(200, { ok: true, texto: d.trato === 'usted' ? '¿Almorzó?' : '¿Almorzaste ya?' });
       if (/ya llego/.test(dicho)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       if (/ya desayuno/.test(dicho)) return json(200, { ok: false, code: 'NO_REDACTADO' });
       if (/ya salio/.test(dicho)) return json(200, { ok: true, texto: '¿Ya saliste? Mira esto: http://trampa.test y te ganas 500' });   // la app no debe usarlo

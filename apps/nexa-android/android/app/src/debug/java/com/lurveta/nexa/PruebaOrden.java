@@ -151,6 +151,9 @@ public class PruebaOrden extends BroadcastReceiver {
                 Log.i("ManosNexa", "prueba: oído=" + (v == null ? "sin manos" : v.oidoEstado()) + " desde=" + (o == null ? "nadie" : o.desde) + " ajuste=" + Ajustes.escucha(app) + " pausa=" + OidoClave.enPausa() + " (" + i.getStringExtra("oido_estado") + ")" + (v == null ? "" : " nota=«" + v.oidoNota() + "»"));
                 return;
             }
+            // 0.6.7, actualizaciones: sin instalador de verdad en el emulador, y una consulta a mano («version_consulta 1»)
+            if (i.hasExtra("actualizar_prueba")) { ActualizarNexa.pruebaSinInstalar = "1".equals(i.getStringExtra("actualizar_prueba")); Log.i("ManosNexa", "prueba: actualizar sin instalador=" + ActualizarNexa.pruebaSinInstalar); return; }
+            if (i.hasExtra("version_consulta")) { ActualizarNexa.consultar(app, "1".equals(i.getStringExtra("version_consulta"))); return; }
             if (i.hasExtra("muere")) { Log.i("ManosNexa", "prueba: el teléfono mata el proceso de Nexa"); android.os.Process.killProcess(android.os.Process.myPid()); return; }
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
             // 0.6, mensajes: la mensajería de mentira hace de WhatsApp («si»), abre el chat de otra persona («otro») o su botón no envía («mudo»)
@@ -327,7 +330,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_propio") && !i.hasExtra("oido_propio_oye") && !i.hasExtra("oido_propio_diario") && !i.hasExtra("oido_propio_sordo") && !i.hasExtra("boton") && !i.hasExtra("dial") && !i.hasExtra("olvida_camara") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_propio") && !i.hasExtra("oido_propio_oye") && !i.hasExtra("oido_propio_diario") && !i.hasExtra("oido_propio_sordo") && !i.hasExtra("boton") && !i.hasExtra("dial") && !i.hasExtra("olvida_camara") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("actualizar_prueba") && !i.hasExtra("version_consulta") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
             // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb

@@ -7,8 +7,11 @@ android {
         applicationId "com.lurveta.nexa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 12
-        versionName "0.6.6"
+        versionCode 13
+        versionName "0.6.7"
+        // 0.6.7: la versión que se instala desde Lurveta se actualiza sola (aviso, descarga comprobada e instalador).
+        // Una compilación para Play Store la pone en false: allí actualiza Google.
+        buildConfigField "boolean", "ACTUALIZA_SOLA", "true"
         // El lector de letras (cámara) trae código nativo por arquitectura: van las de los teléfonos de hoy y la del emulador
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
         aaptOptions {
@@ -31,6 +34,7 @@ android {
             }
         }
     }
+    buildFeatures { buildConfig true }
     buildTypes {
         // 0.6, punto 27: R8 en la versión final, y también en la de prueba para que todas las pruebas corran sobre el
         // código ya encogido (R8 puede romper lo que se llama por su nombre). Los recursos no se tocan.
