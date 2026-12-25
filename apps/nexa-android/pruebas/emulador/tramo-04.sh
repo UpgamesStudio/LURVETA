@@ -232,7 +232,7 @@ $ADB shell settings put secure show_ime_with_hard_keyboard 1 || true
 # y el panel de texto se abre con su atajo «Escribir», como en el diseño aprobado
 $ADB shell "$B --es oido 'gracias'" > /dev/null 2>&1 || true; sleep 8   # cierra la conversación y deja que termine de hablar
 $ADB logcat -c || true
-$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; sleep 1
+$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; espera_n 'burbuja: centro' 1 15
 BXY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
 echo "burbuja en: ${BXY:-no se supo}"
 # Arrastrarla al otro lado y más arriba
@@ -242,9 +242,9 @@ $ADB shell run-as com.lurveta.nexa cat shared_prefs/nexa.xml | grep flotante || 
 $ADB logcat -d -s ManosNexa | grep -E 'boton: movido|burbuja: centro' | tail -n 4
 # Tocarla es hablar: oye enseguida, sin abrir el panel
 $ADB logcat -c || true
-$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; sleep 1
+$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; espera_n 'burbuja: centro' 1 15
 BXY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
-echo "toco en: $BXY"
+echo "la toco en: ${BXY:-no se supo}"
 if [ -n "$BXY" ]; then $ADB shell input tap ${BXY%,*} ${BXY#*,}; fi
 espera_n 'horizonte: atajos' 1 15
 sleep 1
@@ -408,8 +408,8 @@ $ADB shell input keyevent 3; sleep 2
 echo "=== 0.4 MIRAR LA PANTALLA CON IMAGEN (simulado con el contrato de /nexus/pantalla) ==="
 $ADB logcat -c || true
 P() { $ADB shell "$B --es pedir '$1'" > /dev/null; sleep "${2:-9}"; }
-$ADB shell am force-stop com.android.settings; $ADB shell am force-stop com.google.android.settings.intelligence; sleep 1     # un buscador que quedó abierto no es la pantalla de ajustes
-$ADB shell am start -a android.settings.SETTINGS; sleep 4
+# Ajustes desde su primera página: una prueba de antes deja abierto su buscador, que casi no tiene texto
+$ADB shell am start -f 0x10008000 -a android.settings.SETTINGS; sleep 4
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=si"; echo
 $ADB shell "$B --es olvida 1" > /dev/null
 P 'que estoy viendo'

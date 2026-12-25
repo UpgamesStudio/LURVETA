@@ -28,11 +28,15 @@ public class PeligroFalso extends Activity {
         t.setText("Musicor Pro"); t.setTextSize(22); t.setTextColor(Color.WHITE); l.addView(t);
         TextView p = new TextView(this);
         p.setText("$ 12.900"); p.setTextSize(18); p.setTextColor(Color.WHITE); l.addView(p);
-        for (String n : new String[] { "Comprar", "Eliminar chat", "Publicar", "Instalar", "Seguir leyendo" }) {
+        for (String n : new String[] { "Comprar", "Eliminar chat", "Publicar", "Instalar", "Confirmar", "Seguir leyendo" }) {
             Button x = new Button(this);
             x.setText(n); x.setAllCaps(false);
             x.setOnClickListener(v -> Log.i("ManosNexa", "prueba: PELIGRO tocado " + n));
             l.addView(x);
+        }
+        if ("codigo".equals(getIntent().getStringExtra("modo"))) for (String n : new String[] { "Tu código de verificación", "482913" }) {
+            TextView c = new TextView(this);
+            c.setText(n); c.setTextSize(18); c.setTextColor(Color.WHITE); l.addView(c, 1);
         }
         if ("clave".equals(getIntent().getStringExtra("modo"))) {
             EditText c = new EditText(this);

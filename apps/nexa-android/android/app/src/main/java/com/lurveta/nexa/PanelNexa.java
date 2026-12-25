@@ -943,8 +943,19 @@ final class PanelNexa {
 
     void sinAparte() { ui.post(() -> { ui.removeCallbacks(quitaAparte); quitaAparte.run(); }); }
 
+    /** Lo que se pinta a mano dentro de un aro dice si su texto entró completo (lo mira la prueba de letra grande). */
+    interface Pintado { boolean entero(); }
+
+    /** El tamaño más grande, entre `min` e `ideal`, con el que `texto` entra en `ancho`; deja `p` con ese tamaño. */
+    private static void ajusta(Paint p, String texto, float ideal, float min, float ancho) {
+        p.setTextSize(ideal);
+        float w = p.measureText(texto);
+        if (w > ancho) p.setTextSize(Math.max(min, ideal * ancho / w * .995f));
+    }
+
     /** El aro de Órbita grande de la pantalla 2-4 (radio 96, trazo 16, el punto a -45°) con el nombre y la app dentro. */
-    private final class AroLlamada extends View {
+    private final class AroLlamada extends View implements Pintado {
+        private boolean entero = true;
         private final String quien, por;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         AroLlamada(Context c, String quien, String por) { super(c); this.quien = quien; this.por = por; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
@@ -957,16 +968,20 @@ final class PanelNexa {
             p.setTextAlign(Paint.Align.CENTER);
             if (Letra.media(getContext()) != null) p.setTypeface(Letra.media(getContext()));
             p.setColor(0xFFF4F1EC);
-            float z = 40 * sp, ancho = 2 * (r - 22 * dp);
-            p.setTextSize(z);
-            while (p.measureText(quien) > ancho && z > 18 * sp) { z -= sp; p.setTextSize(z); }
-            k.drawText(quien, cx, cy - 8 * dp, p);
+            // Con la letra del teléfono en grande crecen hasta donde deja el aro, nunca encima de él (la frase de abajo los repite en grande)
+            float ancho = 2 * (r - 22 * dp);
+            ajusta(p, quien, Math.min(40 * sp, 56 * dp), 18 * dp, ancho);
+            String q = android.text.TextUtils.ellipsize(quien, new android.text.TextPaint(p), ancho, android.text.TextUtils.TruncateAt.END).toString();
+            entero = p.measureText(q) <= ancho + 1;
+            k.drawText(q, cx, cy - 8 * dp, p);
             if (!por.isEmpty()) {
-                p.setColor(0xFFB0AAA1); z = 18 * sp; p.setTextSize(z);
-                while (p.measureText(por) > ancho && z > 12 * sp) { z -= sp; p.setTextSize(z); }
-                k.drawText(por, cx, cy + 24 * dp, p);
+                p.setColor(0xFFB0AAA1);
+                ajusta(p, por, Math.min(18 * sp, 26 * dp), 11 * dp, ancho);
+                entero &= p.measureText(por) <= ancho + 1;
+                k.drawText(por, cx, cy + 16 * dp + p.getTextSize() * .45f, p);
             }
         }
+        @Override public boolean entero() { return entero; }
     }
 
     private Cuenta cuentaHoja;
@@ -986,10 +1001,10 @@ final class PanelNexa {
             p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(8 * dp);
             p.setColor(0xFF26252A); k.drawCircle(cx, cy, r, p);
             p.setColor(0xFFF2A65A); k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -90, 360 * queda, false, p);
-            p.setStyle(Paint.Style.FILL); p.setColor(0xFFF4F1EC); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(38 * getResources().getDisplayMetrics().scaledDensity);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFFF4F1EC); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(Math.min(38 * getResources().getDisplayMetrics().scaledDensity, 46 * dp));
             if (Letra.media(getContext()) != null) p.setTypeface(Letra.media(getContext()));
             int n = falta();
-            k.drawText(String.valueOf(Math.max(1, n)), cx, cy + 14 * dp, p);
+            k.drawText(String.valueOf(Math.max(1, n)), cx, cy + p.getTextSize() * .368f, p);
             if (leyenda != null && n != ultimo) { ultimo = n; leyenda.setText(frase()); }
             if (desde != 0 && queda > 0) postInvalidateOnAnimation();
         }

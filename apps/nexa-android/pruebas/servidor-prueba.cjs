@@ -35,6 +35,7 @@ http.createServer((req, res) => {
     const ruta = new URL(req.url, 'http://x').pathname;
     let d = {};
     try { d = JSON.parse(cuerpo); } catch (_) {}
+    if (cuerpo.includes('482913')) console.log('CODIGO A LA VISTA salió por ' + ruta + ' (mal)');     // 0.7: el tramo 15 pone ese código en la pantalla
     // El almacenamiento (R2 en producción) recibe cada parte con una dirección firmada y SIN la sesión
     let m = /^\/r2\/(arc_[a-f0-9]+)\/(\d+)$/.exec(ruta);
     if (req.method === 'PUT' && m) {
