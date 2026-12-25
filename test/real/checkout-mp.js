@@ -51,7 +51,7 @@ const { servirRaiz, navegador } = require('./util');
     await p.locator('#mp-test-number').waitFor({ state: 'visible' });
     assert.equal(await p.getByRole('button', { name: 'Reintentar formulario' }).count(), 0);
     // ── Planes: PSE y saldo en la página de Mercado Pago ──
-    const foto = async n => { if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `${n}.png`) }); };
+    const foto = async n => { if (process.env.CAPTURAS) await p.waitForTimeout(500); if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `${n}.png`) }); };
     assert.equal(await p.locator('[data-ugp="ventana"]').count(), 0, 'los paquetes de Lurs siguen con tarjeta y PayPal');
     await p.evaluate(() => { localStorage.setItem('token', 'prueba'); localStorage.setItem('user_admin', 'daniel'); document.body.style.cssText = 'margin:0;padding:14px;background:#0B0A0C;font-family:system-ui;color:#fff'; });
     const plan = () => p.evaluate(() => { window.__exito = 0; return window.UGPagos.pagar(document.getElementById('checkout'), { producto: 'plan:pase30', estado: { monedas: 0 }, alExito: () => { window.__exito++; } }); });
