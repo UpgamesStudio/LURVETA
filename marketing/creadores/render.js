@@ -4,6 +4,7 @@
  *   node render.js h                      horizontal 1920×1080 → lurveta-creadores-horizontal.mp4
  *   node render.js v                      vertical 1080×1920 → lurveta-creadores-vertical.mp4
  *   PREVIEW="2,13.5,36" node render.js v  solo esos instantes como PNG en previas/
+ *   EXTRA="&n=4"                          añade opciones a la página: con n=4, previas más rápidas
  *   SOLO_AUDIO=1 node render.js h         rehace solo el sonido
  *   node render.js b plataforma           bucle horizontal del encabezado (?v=2)
  *   node render.js v mundos               graba otra carpeta de marketing/ con el mismo motor (video.html + audio.js)
@@ -47,7 +48,7 @@ async function trabajador(url, a, b, dir, fps) {
   const f = process.argv[2]; if (!['h', 'v', 'b'].includes(f)) { console.error('Uso: node render.js h|v|b [carpeta]'); process.exit(1); }
   const nombre = process.argv[3] || 'creadores', DIR = path.join(__dirname, '..', nombre);
   const salida = path.join(DIR, `lurveta-${nombre}-${{ v: 'vertical', h: 'horizontal', b: 'bucle' }[f]}.mp4`), tmp = salida.replace('.mp4', '.sin-audio.mp4');
-  const srv = await servidor(), url = `http://127.0.0.1:${srv.address().port}/marketing/${nombre}/video.html?v=${{ v: 1, h: 0, b: 2 }[f]}`;
+  const srv = await servidor(), url = `http://127.0.0.1:${srv.address().port}/marketing/${nombre}/video.html?v=${{ v: 1, h: 0, b: 2 }[f]}${process.env.EXTRA || ''}`;
   const { b, p } = await pagina(url), dur = await p.evaluate(() => window.DURACION), fps = await p.evaluate(() => window.FPS || 30);
   if (process.env.PREVIEW) {
     const dir = path.join(DIR, 'previas'); fs.mkdirSync(dir, { recursive: true });

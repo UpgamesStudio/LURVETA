@@ -8,7 +8,7 @@
 'use strict';
 const mongoose = require('mongoose'), path = require('path'), fs = require('fs');
 const { abrir } = require('../creadores/capturar'), { levantar } = require('../../scripts/academy-local');
-const OUT = path.join(__dirname, 'capturas'), IDX = path.join(OUT, 'cintas.json'), ARTE = path.join(__dirname, '../../public/portada/v3'), solo = process.argv.slice(2), quiere = n => !solo.length || solo.includes(n);
+const OUT = path.resolve(process.env.SALIDA || path.join(__dirname, 'capturas')), IDX = path.join(OUT, 'cintas.json'), ARTE = path.join(__dirname, '../../public/portada/v3'), solo = process.argv.slice(2), quiere = n => !solo.length || solo.includes(n);
 const real = ms => new Promise(r => setTimeout(r, ms)), min = m => new Date(Date.now() - m * 6e4).toISOString(), arte = n => `https://res.cloudinary.com/demo/image/upload/${n}.webp`;
 const cintas = fs.existsSync(IDX) ? JSON.parse(fs.readFileSync(IDX)) : {};
 const RITMO = [2, 1, 2, 1, 1, 3, 1, 2, 1, 2, 1, 1, 2, 4];   // cuadros entre tecla y tecla
@@ -99,5 +99,7 @@ async function computador() {
     ]);
   } finally { await b.close(); web.cerrar(); await S.cerrar(); }
 }
+const guarda = () => fs.writeFileSync(IDX, JSON.stringify(cintas));
+module.exports = { cinta, telefono, inicio, limpia, toca, real, arte, min, quiere, guarda, CHAT, ARTE };
 fs.mkdirSync(OUT, { recursive: true });
-Promise.all([computador(), ...[0, 1].map(async k => { for (const [i, [n, f, extra]] of APP.entries()) if (i % 2 === k) await telefono(n, f, extra); })]).then(() => { fs.writeFileSync(IDX, JSON.stringify(cintas)); process.exit(0); }, e => { console.error(e); process.exit(1); });
+if (require.main === module) Promise.all([computador(), ...[0, 1].map(async k => { for (const [i, [n, f, extra]] of APP.entries()) if (i % 2 === k) await telefono(n, f, extra); })]).then(() => { guarda(); process.exit(0); }, e => { console.error(e); process.exit(1); });
