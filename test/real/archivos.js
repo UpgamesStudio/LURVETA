@@ -11,14 +11,12 @@
 'use strict';
 const path = require('path'), fs = require('fs');
 const { spawn } = require('child_process');
-const { navegador, contador, requerir } = require('./util');
+const { navegador, contador, requerir, hasta } = require('./util');
 const { MongoMemoryReplSet } = requerir('mongodb-memory-server');
 const { MongoClient } = requerir('mongodb');
 const bcrypt = requerir('bcryptjs');
 const REPO = path.join(__dirname, '..', '..'), CAPT = process.env.CAPTURAS;
 const espera = ms => new Promise(r => setTimeout(r, ms));
-// En vez de page.waitForFunction: con la CSP de business.html (sin 'unsafe-eval') falla en algunas versiones de Playwright
-const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;) { if (await p.evaluate(fn)) return; if (Date.now() > fin) throw new Error('tiempo agotado esperando: ' + fn); await espera(100); } };
 
 (async () => {
   const C = contador('Lurveta Business · Archivos alojados');

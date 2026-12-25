@@ -87,4 +87,7 @@ function esErrorSandboxPlaywright(error) {
     && /at <anonymous>/.test(error.stack || '');
 }
 
-module.exports = { servir, servirRaiz, requerir, navegador, contador, esErrorSandboxPlaywright, PUBLIC };
+// En vez de page.waitForFunction: con la CSP de las páginas (sin 'unsafe-eval') falla en algunas versiones de Playwright
+const hasta = async (p, fn, ms = 8000) => { for (const fin = Date.now() + ms; ;) { if (await p.evaluate(fn)) return; if (Date.now() > fin) throw new Error('tiempo agotado esperando: ' + fn); await new Promise(r => setTimeout(r, 100)); } };
+
+module.exports = { hasta, servir, servirRaiz, requerir, navegador, contador, esErrorSandboxPlaywright, PUBLIC };

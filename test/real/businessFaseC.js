@@ -14,7 +14,7 @@
 'use strict';
 const path = require('path'), fs = require('fs'), http = require('http'), crypto = require('crypto');
 const { spawn } = require('child_process');
-const { navegador, contador, requerir } = require('./util');
+const { navegador, contador, requerir, hasta } = require('./util');
 const { MongoMemoryReplSet } = requerir('mongodb-memory-server');
 const { MongoClient, ObjectId } = requerir('mongodb');
 const bcrypt = requerir('bcryptjs');
@@ -239,7 +239,7 @@ async function servidor(uri, extra = {}) {
 
     await tramo('17 · la versión de la cuenta no retrocede', async () => {
       let p; ({ p, ctx } = await abrir(tokA, 'ana', '/public/biblioteca.html'));
-      await p.waitForFunction(() => window.LurvetaBusiness && window.LurvetaBusiness.estado(), null, { timeout: 15000 });
+      await hasta(p, () => !!(window.LurvetaBusiness && window.LurvetaBusiness.estado()), 15000);
       const r = await p.evaluate(() => { const L = window.LurvetaBusiness, e = L.estado(); L.aplicar({ ...e, modo: 'personal', rev: e.rev - 1 }); return { antes: e.modo, despues: L.estado().modo }; });
       C.prueba('17 · una respuesta con versión anterior no deshace el modo vigente', r.antes === 'business' && r.despues === 'business', JSON.stringify(r));
     });
@@ -265,7 +265,7 @@ async function servidor(uri, extra = {}) {
       let p; ({ p, ctx } = await abrir(tokA, 'ana', '/public/biblioteca.html', { ancho: 390, alto: 844 }));
       await p.waitForSelector('#lvb-menu', { state: 'attached', timeout: 20000 });
       await p.locator('#bottom-nav .nav-tab[data-tab="profile"]').click();
-      await p.waitForFunction(() => window.pfHistorialPendiente === true, null, { timeout: 10000 }).catch(() => {});
+      await hasta(p, () => window.pfHistorialPendiente === true, 10000).catch(() => {});
       const enPersonal = await p.$$eval('#pf-showContent .pf2-tile, #pf-showContent img', xs => xs.length);
       C.prueba('32 · en Personal no se pintan mosaicos ni imágenes de la galería', enPersonal === 0, `${enPersonal} elementos`);
       await p.locator('#pf-btn-ajustes').click(); await p.locator('#lvb-menu').click();
