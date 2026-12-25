@@ -34,6 +34,9 @@ const R = window.RODAJE = {
     // el humo y el agua no reciben luz en el juego: aquí toman el color del ambiente de la toma
     const h = T.efectos.humo; h._emitir ??= h.emitir;
     h.emitir = (x, y, z, vx, vy, vz, tam, al, vida, cr, r, g, b) => h._emitir(x, y, z, vx, vy, vz, tam, al * humo.k, vida, cr, r * humo.tono[0], g * humo.tono[1], b * humo.tono[2]);
+    // las chispas del fondo, finas y en estela en vez de bolas
+    const c = T.efectos.chispas; c._emitir ??= c.emitir;
+    c.emitir = (x, y, z, vx, vy, vz, tam, ...r) => { for (let i = 0; i < 5; i++) { const u = Math.random() * .016; c._emitir(x + vx * 2 * u, y + vy * u * .5 + .02 * Math.random(), z + vz * 2 * u, vx * (.8 + .4 * Math.random()), vy * (.5 + Math.random()), vz * (.8 + .4 * Math.random()), tam * (.18 + .22 * Math.random()), ...r); } };
     s.estado = 'carrera'; s.luces = 0; s.tiempo = 60;
     R.heroe = j; R.rivales = s.participantes.filter(p => p !== j && !AZULES.has(p.equipo.corto)); conducen = [];
     R.rivales.sort((x, y) => (y.equipo.corto === 'RSV') - (x.equipo.corto === 'RSV')); if (R.rivales.length < 6) throw Error('faltan rivales: ' + R.rivales.map(p => p.equipo.corto));
@@ -119,16 +122,17 @@ window.preparar = async id => {
 /** Un cuadro final: n imágenes repartidas en medio obturador (180°). Devuelve jpeg y telemetría. */
 window.cuadro = async (n, saltar = 0) => {
   const vel = t => typeof toma.vel === 'function' ? toma.vel(t) : toma.vel ?? 1, t0 = cuadroN / 30, k = vel(t0) / 30, ob = .62;
-  const rn = T.renderer, w = lienzo.width, h = lienzo.height;
+  const rn = T.renderer, w = lienzo.width, h = lienzo.height, dib = rn.render; n = toma.muestras || n;
+  if (saltar) rn.render = () => {};                        // mismos pasos aunque no se dibuje: la previa y la toma final coinciden
   g.bindFramebuffer(g.FRAMEBUFFER, SUMA.f); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT);
-  if (!saltar) for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n; i++) {
     mover = cam => { const t = t0 + i / n * ob / 30; toma.cam(R, cam, t / toma.dur, t); cam.setViewOffset(w, h, halton(i + 1, 2) - .5, halton(i + 1, 3) - .5, w, h); };
-    __paso(k * ob / n);
+    __paso(k * ob / n); if (saltar) continue;
     g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, ENTRA); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, lienzo);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); pasa(P_SUMA, SUMA, [ENTRA], l => g.uniform1f(l('k'), 1 / n)); g.disable(g.BLEND);
   }
   // lo que queda con el obturador cerrado avanza sin dibujar
-  const dib = rn.render; rn.render = () => {}; for (let i = 0; i < (saltar ? 4 : 2); i++) __paso(k * (saltar ? 1 : 1 - ob) / (saltar ? 4 : 2)); rn.render = dib;
+  rn.render = () => {}; for (let i = 0; i < 2; i++) __paso(k * (1 - ob) / 2); rn.render = dib;
   cuadroN++;
   const dato = p => { const c = p.coche, q = T.camara.cam.position; return [Math.round(c.rpm), +(c.mandos.acelerador || 0).toFixed(2), +c.velocidad.toFixed(1), +Math.hypot(c.x - q.x, c.z - q.z).toFixed(1)]; };
   const tele = { v: vel(t0), h: dato(R.heroe), r: dato(R.rivales[0]) };

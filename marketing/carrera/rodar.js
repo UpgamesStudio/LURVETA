@@ -12,11 +12,11 @@ const [w, h] = f === 'v' ? [1080, 1920] : [1920, 1080], k = PRUEBA ? 3 : 1;
     let e = null;
     while (cola.length) {
       const [id] = cola.shift(), d = path.join(dir, id);
-      e ||= await estudio({ ancho: Math.round(w / (PRUEBA ? 3 : 1.5)), alto: Math.round(h / (PRUEBA ? 3 : 1.5)), w: w / k, h: h / k, calidad: PRUEBA ? 2 : 3 });
+      e ||= await estudio({ ancho: Math.round(w / (PRUEBA ? 3 : 1.5)), alto: Math.round(h / (PRUEBA ? 3 : 1.5)), w: w / k, h: h / k, calidad: 3 });
       fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true });
       const n = await e.p.evaluate(id => preparar(id), id), tele = [], quiero = PRUEBA ? new Set(Array.from({ length: PRUEBA }, (_, i) => Math.round((i + .5) / PRUEBA * (n - 1)))) : null;
       for (let i = 0; i < n; i++) {
-        const r = await e.p.evaluate(([n, s]) => cuadro(n, s), [PRUEBA ? 1 : N, quiero && !quiero.has(i) ? 1 : 0]);
+        const r = await e.p.evaluate(([n, s]) => cuadro(n, s), [N, quiero && !quiero.has(i) ? 1 : 0]);
         tele.push(r.tele); if (r.jpg) fs.writeFileSync(path.join(d, String(i).padStart(4, '0') + '.jpg'), Buffer.from(r.jpg, 'base64'));
       }
       fs.writeFileSync(path.join(d, 'tele.json'), JSON.stringify(tele));
