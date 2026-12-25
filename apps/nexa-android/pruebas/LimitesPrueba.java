@@ -72,6 +72,12 @@ public class LimitesPrueba {
         // ── Un «sí» no es cualquier frase que empiece parecido ──
         for (String y : new String[] { "eso es mentira", "bueno a ver qué dice", "listo ya voy", "ok google", "si llama tu papá", "claro el cielo está claro", "dale volumen", "bueno mijo la comida está lista", "vale mil pesos", "sale mañana" }) es("no es un sí(" + y + ")", Limites.si(y), false);
         for (String y : new String[] { "sí, cómpralo", "sí envíalo", "dale, bórrala", "sí, sí", "claro, hazlo", "sí quiero", "ok, hágale", "sí, estoy seguro", "listo, dale", "sí nexa" }) es("sí es un sí(" + y + ")", Limites.si(y), true);
+        // ── En las gafas no se escribe un código ──
+        for (String g : new String[] { "Te llegó un código de Nequi, por mensaje de texto: 4, 8, 2, 9, 1, 3. No se lo dictes a nadie, ni al banco.", "4, 8, 2, 9, 1, 3. Otra vez: 4, 8, 2, 9, 1, 3.", "Tu código es 482913", "A, 7, K, 2, P, 9. Otra vez: A, 7, K, 2, P, 9.", "mi clave es 4821", "la tarjeta 4111 1111 1111 1111" })
+            es("en otra pantalla no va: " + g + " → " + Limites.enOtraPantalla(g), String.valueOf(Limites.enOtraPantalla(g).matches("(?s).*(?:4, 8|482|A, 7|4821|4111).*")), "false");
+        for (String g : new String[] { "Son las 9:30 a. m.", "Te quedan 2 pagos: mañana, Railway; y el 30 de diciembre, arriendo.", "Llamando a Mamita", "Tienes 3, uno de Nati, 1 de Juan", "" }) es("lo demás va igual", Limites.enOtraPantalla(g), g);
+        es("sin texto no falla", Limites.enOtraPantalla(null), "");
+
         System.out.println("Límites de la versión pública: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

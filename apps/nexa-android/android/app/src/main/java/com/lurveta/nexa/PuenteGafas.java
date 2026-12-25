@@ -23,27 +23,20 @@ import java.io.InputStream;
  */
 final class PuenteGafas {
     private PuenteGafas() {}
-    private static final String TAG = "ManosNexa", APP = "com.lurveta.os"; private static final Uri OJOS = Uri.parse("content://com.lurveta.os.ojos");
+    static final String APP = "com.lurveta.os"; private static final String TAG = "ManosNexa";
+    /** Solo en pruebas: se enlaza aunque la firma no sea la misma, para ver que las gafas también la rechazan. */
+    static volatile boolean pruebaSinFirma; private static boolean dicho;
+    private static final Uri OJOS = Uri.parse("content://com.lurveta.os.ojos");
     private static final int ORDEN = 1, HOLA = 2, ADIOS = 3, DE_LAS_GAFAS = 10;
     private static volatile Messenger gafas; private static volatile Runnable alTocar; private static boolean enlazada; private static long intento; private static ServiceConnection hilo;
-
-    /**
-     * Lo que Nexa oye y dice pasa por aquí: solo a una app firmada con la misma clave, nunca a otra que se ponga ese nombre. En la
-     * pública está apagado hasta que el dueño diga cómo sale.
-     */
-    private static boolean deLaCasa(Context c) {
-        if (BuildConfig.PUBLICA) return false;
-        if (BuildConfig.DEBUG) return true;                                    // en las pruebas cada APK lleva su firma de prueba
-        boolean si = c.getPackageManager().checkSignatures(c.getPackageName(), APP) == android.content.pm.PackageManager.SIGNATURE_MATCH;
-        if (!si) Registro.w(TAG, "gafas: esa app no lleva la firma de Lurveta; no me conecto");
-        return si;
-    }
 
     /** Se llama al encender las manos y cuando empieza a oír: si la app de las gafas se instaló después, se enlaza sola. */
     static synchronized void conectar(Context c0, Runnable toque) {
         if (toque != null) alTocar = toque; if (enlazada) return; long a = SystemClock.elapsedRealtime(); if (intento > 0 && a - intento < 20000) return; intento = a; final Context c = c0.getApplicationContext();
         try { c.getPackageManager().getPackageInfo(APP, 0); } catch (Exception e) { return; }
-        if (!deLaCasa(c)) return;
+        if (BuildConfig.PUBLICA) return;                       // en la pública el puente va apagado
+        // Por ahí pasa lo que la persona dice y lo que Nexa contesta: solo a la app firmada con la misma llave, no a cualquiera que se llame igual
+        if (!mismaFirma(c)) { if (!dicho) Registro.i(TAG, "gafas: Lurveta OS no tiene la misma firma que Nexa; no me conecto"); dicho = true; if (!pruebaSinFirma) return; }
         hilo = new ServiceConnection() {
             @Override public void onServiceConnected(ComponentName n, IBinder b) { Messenger m = new Messenger(b); try { Message x = Message.obtain(null, HOLA); x.replyTo = OYE; m.send(x); gafas = m; Registro.i(TAG, "gafas: conectada"); } catch (Exception e) { Registro.w(TAG, "gafas: no saludó", e); } }
             @Override public void onServiceDisconnected(ComponentName n) { gafas = null; OrdenGafas.abiertas = false; Registro.i(TAG, "gafas: se fueron"); }
@@ -52,6 +45,7 @@ final class PuenteGafas {
         };
         try { enlazada = c.bindService(new Intent().setClassName(APP, APP + ".PuenteService"), hilo, Context.BIND_AUTO_CREATE); if (!enlazada) c.unbindService(hilo); } catch (Exception e) { enlazada = false; Registro.w(TAG, "gafas: no pude enlazar", e); }
     }
+    private static boolean mismaFirma(Context c) { return c.getPackageManager().checkSignatures(c.getPackageName(), APP) == android.content.pm.PackageManager.SIGNATURE_MATCH; }
     static synchronized void desconectar(Context c) {
         Messenger g = gafas; if (g != null) try { g.send(Message.obtain(null, ADIOS)); } catch (Exception ignorada) { /* ya no estaban */ }
         gafas = null; OrdenGafas.abiertas = false; if (enlazada) try { c.getApplicationContext().unbindService(hilo); } catch (Exception ignorada) { /* ya suelto */ } enlazada = false; intento = 0;
@@ -63,19 +57,19 @@ final class PuenteGafas {
         return true;
     }));
 
-    // ── Lo que se ve en las gafas ──
+    // ── Lo que se ve en las gafas ── (un código, una clave o una tarjeta nunca pasan: eso se mira en el celular)
     private static Bundle b(String op) { Bundle b = new Bundle(); b.putString("op", op); return b; }
     static void manda(Bundle b) { Messenger g = gafas; if (g == null || !OrdenGafas.abiertas) return; try { Message m = Message.obtain(null, ORDEN); m.setData(b); g.send(m); } catch (Exception e) { gafas = null; } }
     static void di(String op) { if (OrdenGafas.abiertas) manda(b(op)); }
-    static void di(String op, String texto, double segundos) { if (!OrdenGafas.abiertas) return; Bundle x = b(op); x.putString("texto", texto == null ? "" : texto); x.putDouble("segundos", segundos); manda(x); }
+    static void di(String op, String texto, double segundos) { if (!OrdenGafas.abiertas) return; Bundle x = b(op); x.putString("texto", Limites.enOtraPantalla(texto)); x.putDouble("segundos", segundos); manda(x); }
     static void nivel(double n) { if (!OrdenGafas.abiertas) return; Bundle x = b("nivel"); x.putDouble("n", n); manda(x); }
     static void si(String op, boolean si) { if (!OrdenGafas.abiertas) return; Bundle x = b(op); x.putBoolean("si", si); manda(x); }
-    static void preguntar(String q, String[] ops) { if (!OrdenGafas.abiertas) return; Bundle x = b("preguntar"); x.putString("texto", q == null ? "" : q); x.putStringArray("opciones", ops == null ? new String[0] : ops); manda(x); }
+    static void preguntar(String q, String[] ops) { if (!OrdenGafas.abiertas) return; Bundle x = b("preguntar"); x.putString("texto", Limites.enOtraPantalla(q)); x.putStringArray("opciones", ops == null ? new String[0] : ops); manda(x); }
 
     // ── Lo que las gafas ven ──
     private static Bundle estado(Context c) { try { Bundle b = c.getContentResolver().call(OJOS, "estado", null, null); return b == null ? new Bundle() : b; } catch (Exception e) { return new Bundle(); } }
     /** ¿Hay imagen de las gafas en este momento? */
-    static boolean ojos(Context c) { return OrdenGafas.abiertas && estado(c).getBoolean("camara"); }
+    static boolean ojos(Context c) { return OrdenGafas.abiertas && mismaFirma(c) && estado(c).getBoolean("camara"); }
     /** Lo que hay al frente ahora; null si no se pudo. No se guarda en el teléfono. */
     static Bitmap foto(Context c) { try (InputStream in = c.getContentResolver().openInputStream(Uri.withAppendedPath(OJOS, "foto"))) { return BitmapFactory.decodeStream(in); } catch (Exception e) { Registro.w(TAG, "gafas: sin foto", e); return null; } }
 

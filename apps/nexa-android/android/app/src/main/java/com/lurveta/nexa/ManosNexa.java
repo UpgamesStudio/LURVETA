@@ -157,6 +157,7 @@ public class ManosNexa extends AccessibilityService {
             // La última app que la persona tenía delante (sin contar a Nexa ni la barra del sistema): para volver a ella después
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
                 String pk = s(e.getPackageName());
+                if (pk.equals(PuenteGafas.APP)) { AccessibilityNodeInfo enCelular = raizDeApp(); pk = enCelular == null ? "" : pkDe(enCelular); }
                 if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod")) {
                     if (!pk.equals(ultimaAppDelante)) costumbreVista(pk);
                     ultimaAppDelante = pk;
@@ -1590,6 +1591,11 @@ public class ManosNexa extends AccessibilityService {
         if (Build.VERSION.SDK_INT < 30) return false;
         try { AccessibilityWindowInfo w = r.getWindow(); return w != null && w.getDisplayId() != android.view.Display.DEFAULT_DISPLAY; } catch (Exception e) { return false; }
     }
+    /**
+     * La vista de las gafas es otra pantalla y puede tener el foco mientras en el celular hay otra app. Si se tomara por «lo que
+     * está delante», taparía una app de banco abierta en el celular: ahí se mira siempre la pantalla del celular.
+     */
+    private static boolean enLasGafas(AccessibilityNodeInfo raiz) { return PuenteGafas.APP.contentEquals(raiz.getPackageName() == null ? "" : raiz.getPackageName()); }
 
     /** La app que la persona tiene delante. Nexa no se mira ni se toca a sí misma: con su panel abierto, es la app de debajo. */
     private AccessibilityNodeInfo raizDeApp() {
@@ -1597,10 +1603,11 @@ public class ManosNexa extends AccessibilityService {
         // Con otra pantalla conectada (las gafas, un televisor), la ventana activa puede ser la de allá y taparle a Nexa el banco que
         // está abierto en el celular: manda lo que hay en el celular. Un banco en la otra pantalla también cierra el candado
         if (r != null && enOtraPantalla(r) && !vetada(r)) r = null;
-        if (r != null && !propia(r)) return r;
+        if (r != null && !propia(r) && !enLasGafas(r)) return r;
         try {
             AccessibilityNodeInfo mejor = null;
             int capa = Integer.MIN_VALUE;
+            // Son las ventanas de la pantalla del celular: las de las gafas (otra pantalla) no entran en esta lista
             for (AccessibilityWindowInfo w : getWindows()) {
                 if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
                 AccessibilityNodeInfo x = w.getRoot();

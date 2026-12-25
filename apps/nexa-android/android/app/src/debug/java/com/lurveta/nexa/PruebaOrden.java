@@ -252,6 +252,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             // El candado de bancos: un paquete de mentira que se veta para la prueba (solo agrega, nunca quita), y cómo se ve desde Nexa
+            if (i.hasExtra("gafas_sin_firma")) { PuenteGafas.pruebaSinFirma = true; PuenteGafas.desconectar(app); PuenteGafas.conectar(app, null); return; }
             if (i.hasExtra("vetada_prueba")) {
                 String pk = i.getStringExtra("vetada_prueba");
                 Vetadas.deMentira = pk == null || pk.isEmpty() ? null : pk.toLowerCase(java.util.Locale.ROOT);

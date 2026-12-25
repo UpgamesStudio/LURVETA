@@ -240,6 +240,13 @@ final class Limites {
         for (String c : codigos) t = t.replaceAll("(?<!\\d)" + Pattern.quote(c) + "(?!\\d)", Matcher.quoteReplacement(TAPADO));
         return t;
     }
+    // «4, 8, 2, 9, 1, 3»: así dice Nexa un código. En otra pantalla (las gafas) no se escribe
+    private static final Pattern DELETREADO = Pattern.compile("(?<![\\p{L}\\d])(?:[\\dA-Z], ){3,}[\\dA-Z](?![\\p{L}\\d])(?:\\. Otra vez: (?:[\\dA-Z], ){3,}[\\dA-Z](?![\\p{L}\\d]))?");
+    /** Lo que se manda a otra pantalla de la persona: lo mismo que se dice, sin códigos, claves ni tarjetas. */
+    static String enOtraPantalla(String texto) {
+        String t = DELETREADO.matcher(texto == null ? "" : texto).replaceAll("míralo en el celular");
+        return tapar(t, codigos(t));
+    }
     static boolean llevaClave(String texto) { return !tapar(texto).equals(texto == null ? "" : texto); }
     static boolean esTarjeta(String n) {
         if (!n.matches("\\d{13,19}") || n.matches("(\\d)\\1+")) return false;
