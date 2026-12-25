@@ -12,15 +12,16 @@ const APP = path.resolve(__dirname, '../../apps/nexa-android'), TIPOS = { '.html
 const PREPARA = () => {
   const O = window.Orbita, P = O.pantallas, esc = window.muestra.escena, V = window.VISTAS, ac = { pendientes: true }, z = ms => new Promise(k => setTimeout(k, ms)), LOS3 = ['Marta Gil', 'Andrés Peña', 'Lucía Mora'];
   const dice = async (p, frase, ms) => { const l = frase.split(' '); for (let i = 1; i <= l.length; i++) { p.nivel(.55 + .45 * Math.abs(Math.sin(i * 2.1))); p.oye(l.slice(0, i).join(' ')); await z(ms); } p.nivel(0); };
+  const manda = texto => ({ s: 11.5, async va(p) {
+    await z(1050); await dice(p, 'escríbele a Camila Rojas por WhatsApp ' + texto[0].toLowerCase() + texto.slice(1), 225); await z(350);
+    const e = P.enviar({ quien: 'Camila Rojas', otro: 'Tomás', app: 'WhatsApp', dice: texto, fase: 'lee', pieza: -1 }, ac); await esc.ir(e);
+    for (let i = 0; i < 3; i++) { e.pon({ pieza: i }); await z(430); }
+    await O.mover(1500, q => e.pon({ fase: 'cuenta', faltan: Math.max(1, Math.ceil(3 * (1 - q))) }, q)); e.pon({ fase: 'enviada' }, 1);
+    const o = P.orden({ pasos: [{ verbo: 'Abriendo', hecho: 'Abrí WhatsApp', ahora: 'Abro WhatsApp', falta: 'Abrir WhatsApp' }, { verbo: 'Buscando', hecho: 'Abrí el chat de Camila Rojas', ahora: 'Busco el chat de Camila Rojas', falta: 'Buscar el chat de Camila Rojas' }, { verbo: 'Escribiendo', hecho: `Escribí «${texto}»`, ahora: `Escribo «${texto}»`, falta: `Escribir «${texto}»` }, { verbo: 'Enviando', hecho: 'Lo envié', ahora: 'Lo envío', falta: 'Enviar' }] }, ac);
+    await esc.ir(o); for (let i = 1; i <= 4; i++) await o.avanza(i);
+  } });
   const T = window.TOMAS = {
-    mensaje: { s: 11.5, async va(p) {
-      await z(1050); await dice(p, 'escríbele a Camila Rojas por WhatsApp ya voy para allá', 225); await z(350);
-      const e = P.enviar({ quien: 'Camila Rojas', otro: 'Tomás', app: 'WhatsApp', dice: 'Ya voy para allá', fase: 'lee', pieza: -1 }, ac); await esc.ir(e);
-      for (let i = 0; i < 3; i++) { e.pon({ pieza: i }); await z(430); }
-      await O.mover(1500, q => e.pon({ fase: 'cuenta', faltan: Math.max(1, Math.ceil(3 * (1 - q))) }, q)); e.pon({ fase: 'enviada' }, 1);
-      const o = P.orden({ pasos: [{ verbo: 'Abriendo', hecho: 'Abrí WhatsApp', ahora: 'Abro WhatsApp', falta: 'Abrir WhatsApp' }, { verbo: 'Buscando', hecho: 'Abrí el chat de Camila Rojas', ahora: 'Busco el chat de Camila Rojas', falta: 'Buscar el chat de Camila Rojas' }, { verbo: 'Escribiendo', hecho: 'Escribí «Ya voy para allá»', ahora: 'Escribo «Ya voy para allá»', falta: 'Escribir «Ya voy para allá»' }, { verbo: 'Enviando', hecho: 'Lo envié', ahora: 'Lo envío', falta: 'Enviar' }] }, ac);
-      await esc.ir(o); for (let i = 1; i <= 4; i++) await o.avanza(i);
-    } },
+    mensaje: manda('Ya voy para allá'), ceniza: manda('Ya salió Ceniza'),   // «ceniza» es la de ../ceniza
     recordar: { s: 5.5, promesa: 'lo guardo', async va(p) { await z(150); await dice(p, 'mañana a las 3 tengo que entregar una tarea recuérdamelo', 185); await z(200); await esc.ir(P.recGuardado({ dia: 'Mañana', hora: 15, minuto: 0, texto: 'Entregar una tarea' }, ac)); } },
     mirar: { s: 5.5, abre: () => P.camMirar({ vista: V.billete() }, ac), async va() { await z(800); await esc.ir(P.camBillete({ vista: V.billete(), valor: 50000 }, ac)); await z(1050); await esc.ir(P.camPapel({ vista: V.papel(), que: 'Es un recibo de la luz', dato: '$84.300', nota: 'Pagas antes del 5 de enero', recordar: 'Recordarme pagarlo' }, ac)); } },
     ayuda: { s: 7.5, async va(p) {
@@ -47,7 +48,7 @@ const PREPARA = () => {
 
 (async () => {
   const srv = await new Promise(ok => { const s = http.createServer((q, r) => { const f = path.join(APP, path.normalize(new URL(q.url, 'http://x').pathname)); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, '127.0.0.1', () => ok(s)); });
-  const b = await chromium.launch(), lista = process.argv[2] ? [process.argv[2]] : ['mensaje', 'recordar', 'mirar', 'ayuda', 'leer', 'cita', 'frente', 'auxilio'];
+  const b = await chromium.launch(), lista = process.argv[2] ? [process.argv[2]] : ['mensaje', 'ceniza', 'recordar', 'mirar', 'ayuda', 'leer', 'cita', 'frente', 'auxilio'];
   await Promise.all(lista.map(async n => {
     const dir = path.join(__dirname, 'tomas', n); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true }); let mal = 0;
