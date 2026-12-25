@@ -101,6 +101,8 @@
     <!-- Android 11+: para ver el motor de voz y el reconocimiento de voz del teléfono, abrir lurveta.com en el
          navegador y, para las manos, ver qué apps se pueden abrir desde el cajón de apps -->
     <queries>
+        <!-- Las gafas: la app Lurveta OS en este mismo celular -->
+        <package android:name="com.lurveta.os" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
