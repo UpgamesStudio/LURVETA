@@ -79,7 +79,9 @@ const { servirRaiz, navegador } = require('./util');
     assert.equal(await p.locator('[data-ugp="tarjeta"],[data-ugp="paypal"],[data-ugp="ventana"],[data-ugp="upcoins"]').count(), 0); await foto('web-plan-en-revision');
     ventana.estado = ['pendiente', 'aprobada'];
     await p.getByRole('button', { name: 'Ver cómo va' }).click(); await p.getByRole('button', { name: /Sigue en revisión/ }).click();
-    await p.waitForFunction(() => window.__exito === 1);
+    // Sin page.waitForFunction: si no se cumple a la primera usa eval, y la CSP de esta página (con razón) no lo deja
+    for (let i = 0; i < 60 && await p.evaluate(() => window.__exito) !== 1; i++) await p.waitForTimeout(100);
+    assert.equal(await p.evaluate(() => window.__exito), 1);
     console.log('Planes en la web: PSE y saldo en Mercado Pago, vuelta y pago en revisión (simulados, sin cobros).');
     console.log('Checkout MP: CSP, error visible, PayPal independiente y recuperación (SDK simulado).');
   } finally { await ctx.close(); await b.close(); web.cerrar(); }
