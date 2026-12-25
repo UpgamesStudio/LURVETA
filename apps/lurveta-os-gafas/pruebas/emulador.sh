@@ -34,7 +34,9 @@ adb shell cmd notification allow_listener $P/$P.Avisos; sleep 2; adb logcat -c; 
 adb shell locksettings set-pin 1379 > /dev/null; adb shell input keyevent 223; sleep 2; adb shell input keyevent 224; sleep 2; adb logcat -c; aviso Banco dos 'tu codigo es 482913'
 es "bloqueado: el aviso espera" "$(espera LurvetaOS 'avisos: bloqueado, espera' 10)"; es "y no se muestra quién es" "$([ "$(hay LurvetaOS 'avisos: se muestra')" = 0 ] && echo 1 || echo 0)"; foto 7c-bloqueado; sleep 1
 cerrado() { adb shell dumpsys window | grep -cE 'mDreamingLockscreen=true|isKeyguardShowing=true|KeyguardShowing=true' | sed 's/^[1-9].*/1/'; }
-for k in 1 2 3; do adb shell wm dismiss-keyguard; sleep 4; adb shell input text 1379; sleep 1; adb shell input keyevent 66; sleep 3; [ "$(cerrado)" = 0 ] && break; done; echo "intentos para desbloquear: $k, cerrado=$(cerrado)"
+# Con las gafas abiertas el foco está en ellas: sin «-d 0» la clave se escribiría en la otra pantalla
+for k in 1 2 3; do adb shell input -d 0 keyevent 224; adb shell input -d 0 swipe 540 1900 540 500 250; sleep 2; adb shell input -d 0 text 1379; sleep 1; adb shell input -d 0 keyevent 66; sleep 4; [ "$(cerrado)" = 0 ] && break; foto 7d-clave-$k; done; echo "intentos para desbloquear: $k, cerrado=$(cerrado)"
+[ "$(cerrado)" = 0 ] || { echo "la clave no entró: se quita el bloqueo"; adb shell locksettings clear --old 1379; sleep 2; adb shell wm dismiss-keyguard; sleep 4; echo "cerrado=$(cerrado)"; adb shell dumpsys window | grep -iE 'keyguard|lockscreen' | head -12; }
 es "al desbloquear, ahí sí" "$(espera LurvetaOS 'avisos: se muestra «Banco»' 12)"
 adb shell locksettings clear --old 1379 > /dev/null; adb shell wm dismiss-keyguard; sleep 2
 
