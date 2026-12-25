@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -19,7 +21,6 @@ import android.widget.TextView;
  */
 final class Oyendo {
     static final String TITULO = "Te escucho", TEXTO = "Sigo aquí mientras hablas", BOTON = "Cancelar", ESCRIBIR = "Escribir";
-    private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, AM = 0xFFF2A65A, CA = 0xFF151418, ASA = 0xFF3A3940;
 
     private final WindowManager wm;
     private final float dp;
@@ -63,7 +64,7 @@ final class Oyendo {
             caja.addView(a, lt);
 
             TextView b = new TextView(c);
-            b.setText(TEXTO); b.setTextColor(GR); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17); Letra.normal(b);
+            b.setText(TEXTO); b.setTextColor(GR); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, z(17)); Letra.normal(b);
             b.setGravity(Gravity.CENTER); b.setIncludeFontPadding(false);
             LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lb.topMargin = px(6);
@@ -94,7 +95,7 @@ final class Oyendo {
         TextView x = new TextView(c);
         x.setText(texto); x.setTextColor(CR); x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19); Letra.media(x);
         x.setGravity(Gravity.CENTER); x.setMinHeight(px(68)); x.setPadding(px(10), px(8), px(10), px(8));
-        GradientDrawable gb = new GradientDrawable(); gb.setColor(CA); gb.setCornerRadius(34 * dp);
+        GradientDrawable gb = new GradientDrawable(); gb.setColor(CA); gb.setCornerRadius(34 * dp); if (clara) gb.setStroke(px(1.5f), BD);
         x.setBackground(gb);
         x.setContentDescription(dicho);
         x.setOnClickListener(v -> { if (accion != null) accion.run(); });

@@ -71,15 +71,36 @@
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', alto); window.visualViewport.addEventListener('scroll', alto); }
   window.addEventListener('resize', alto); alto();
   /** La letra del teléfono está agrandada: el inicio y «antes de enviar» pasan a su versión grande. */
-  const letraGrande = (() => {
-    let v = null;
-    return () => {
-      if (v != null) return v;
-      const s = h('span', { class: 'sonda' }, 'M');
-      document.body.append(s); v = s.offsetHeight >= 128; s.remove();
-      return v;
-    };
-  })();
+  let grandeYa = null;
+  const letraGrande = () => {
+    if (grandeYa != null) return grandeYa;
+    const s = h('span', { class: 'sonda' }, 'M');
+    document.body.append(s); grandeYa = s.offsetHeight >= 128; s.remove();
+    return grandeYa;
+  };
+
+  // ── Lectura clara y tamaño de letra ─────────────────────────────────────────
+  // En el teléfono las guarda la parte nativa (las usan también la burbuja, las hojas y el mensaje del día) y ella pone
+  // el tamaño, sumado al del teléfono. En un navegador quedan aquí. Gratis en todos los planes: es para poder leer.
+  const TAMANOS = [100, 115, 130, 150], nativa = !!(T && typeof T.lectura === 'function' && T.lectura());
+  const lectura = () => {
+    const l = nativa ? json(T.lectura(), {}) : { si: guardado.leer('nexa_clara') === '1', tam: guardado.leer('nexa_letra') || (guardado.leer('nexa_clara') === '1' ? 1 : 0) };
+    return { si: !!l.si, tam: Math.max(0, Math.min(3, Number(l.tam) || 0)) };
+  };
+  function ponLectura() {
+    const l = lectura();
+    escena.clara(l.si); document.documentElement.classList.toggle('nx-clara', l.si);
+    if (!nativa) document.documentElement.style.setProperty('-webkit-text-size-adjust', TAMANOS[l.tam] + '%');
+    grandeYa = null;
+    if (escena.actual && escena.actual.lectura) escena.actual.lectura(l);
+    return l;
+  }
+  function cambiaLectura(si) {
+    if (nativa) T.lecturaClara(si);
+    else { guardado.poner('nexa_clara', si ? '1' : ''); if (si && guardado.leer('nexa_letra') === '0') guardado.poner('nexa_letra', ''); }
+    ponLectura();
+  }
+  function cambiaTamano(i) { if (nativa) T.tamanoLetra(i); else guardado.poner('nexa_letra', String(i)); ponLectura(); }
 
   // ── Estado ──────────────────────────────────────────────────────────────────
   const S = {
@@ -218,6 +239,7 @@
     if (evento === 'pendiente') return alVolver();
     if (evento === 'compra-vuelta') return volvioDePagar(String(d.id || ''), !!d.no);
     if (evento === 'datos-borrados') return datosBorrados(!!d.cuenta);
+    if (evento === 'lectura') return void ponLectura();
     if (evento === 'avisos-permiso' || evento === 'telefono-permiso') {
       if (!d.ok && evento === 'avisos-permiso' && pidioAvisos) tostada('Android no deja mostrar notificaciones de Nexa. Puedes permitirlas en Ajustes, Aplicaciones, Nexa.');
       if (!d.ok && d.cual === 'escucha') tostada('Sin el micrófono no puedo oír «nexa».');
@@ -522,6 +544,11 @@
     if (PUB && e.pasos && e.pasos.length === 1 && e.pasos[0].tipo === 'planes') return ({ mio: verMiPlan, premium: () => verPlan('premium'), avanzado: () => verPlan('avanzado') }[e.pasos[0].cual] || verPlanes)();
     if (PUB && e.pasos && e.pasos.length === 1 && e.pasos[0].tipo === 'borrar_datos') return verBorrar();
     if (e.pasos && e.pasos.length) {
+      // «No veo bien», «letra más grande»: es de la propia app, así que se hace aunque Nexa no tenga permiso para usar el teléfono
+      if (!conManos() && nativa && e.pasos.every(p => p.tipo === 'lectura')) {
+        let t = ''; e.pasos.forEach(p => { t = T.pideLectura(p.clara || '', p.letra || '', p.segun || ''); });
+        pon('nexa', t); return verConversacion({ texto: t, porVoz });
+      }
       if (!conManos()) { pon('nexa', 'Para hacer eso en tu teléfono primero necesito la accesibilidad de Android.'); return verPermisos(); }
       const m = e.pasos.length === 1 && e.pasos[0];
       if (m && m.tipo === 'whatsapp' && m.contacto && m.texto) return antesDeEnviar({ contacto: m.contacto, app: m.app || '', texto: m.texto }, porVoz);
@@ -830,11 +857,13 @@
   }
   // Al volver a la app: avisos nuevos, una notificación tocada, el fin de una tarea o un permiso recién dado
   function alVolver() {
+    ponLectura();
     if (!S.token) return;
     contarAvisos();
     if (!T) return;
     const pide = T.pendiente();
     if (pide === 'avisos' && !en('avisos')) return verAvisos();
+    if (pide === 'ajustes' && !en('ajustes')) return verAjustes();
     if (PUB && pide === 'miplan') return verMiPlan();
     if (PUB && pide === 'planes') return verPlanes();
     if (PUB && (pide === 'premium' || pide === 'avanzado')) return verPlan(pide);
@@ -1106,10 +1135,12 @@
     grupos.push({ titulo: 'Pantalla', filas: [{ id: 'lista', nombre: 'Inicio en lista', nota: 'Sin dial, con botones grandes', si: S.lista }] });
     if (!grupos[0].filas.length) grupos.shift();
     const problema = T && e.oidoFalla ? { titulo: 'Último problema del oído', nota: e.oidoFalla } : null;
-    const p = P.ajustes({ grupos, problema, pista: T ? 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' : '' }, {
+    const p = P.ajustes({ lectura: lectura(), grupos, problema, pista: T ? 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' : '' }, {
       volver: () => { if (fuera) history.back(); else verInicio(); },
+      tamano: cambiaTamano,
       cambia: (id, si) => {
-        if (id === 'leer') { S.leer = si; guardado.poner('nexa_leer', si ? '1' : '0'); if (!si) callar(); }
+        if (id === 'lectura') cambiaLectura(si);
+        else if (id === 'leer') { S.leer = si; guardado.poner('nexa_leer', si ? '1' : '0'); if (!si) callar(); }
         else if (id === 'lista') { S.lista = si; guardado.poner('nexa_lista', si ? '1' : ''); }
         else if (id === 'despertar' && PUB && si) verMicro(verAjustes);
         else if (id === 'despertar') T.escucha(si);
@@ -1387,6 +1418,7 @@
   // Si la app deja de verse, Nexa se calla y suelta el micrófono (y «antes de enviar» no cuenta a escondidas)
   document.addEventListener('visibilitychange', () => { if (document.hidden) { callar(); dejaDeOir(); } else alVolver(); });
   function arranca() {
+    ponLectura();
     if (S.token) { sincronizar(); empezar(false); } else verEntrar('');
   }
   // La letra del diseño va dentro de la app; si tarda, no se espera por ella

@@ -111,6 +111,7 @@ public class CamaraNexa extends Activity {
     private int quietas;
 
     private int px(float v) { return (int) (v * getResources().getDisplayMetrics().density); }
+    @Override public android.content.res.Resources getResources() { return LecturaNexa.recursos(this, super.getResources()); }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -127,7 +128,8 @@ public class CamaraNexa extends Activity {
         letrero.setTextColor(Color.WHITE);
         letrero.setTextSize(22);
         letrero.setGravity(Gravity.CENTER);
-        letrero.setBackgroundColor(0xCC09090B);
+        letrero.setBackgroundColor(Tema.clara ? 0xFF000000 : 0xCC09090B);
+        Letra.media(letrero);
         letrero.setPadding(px(20), px(18), px(20), px(28));
         Pedido p = pedido;
         letrero.setText(p == null ? "" : p.guia);

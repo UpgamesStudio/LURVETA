@@ -156,6 +156,11 @@ final class Ajustes {
     /** 0.7: avisar sola de los mensajes con señales de estafa. */
     static boolean avisaEstafas(Context c) { return p(c).getBoolean("avisa_estafas", true); }
     static void avisaEstafas(Context c, boolean si) { p(c).edit().putBoolean("avisa_estafas", si).apply(); }
+    // 0.6.10: «Lectura clara» ("si", "no" o "" = la persona no ha elegido y sigue al teléfono) y el tamaño de letra (0 a 3; -1 = sin elegir)
+    static String lecturaClara(Context c) { return p(c).getString("lectura_clara", ""); }
+    static void lecturaClara(Context c, String v) { p(c).edit().putString("lectura_clara", v == null ? "" : v).apply(); }
+    static int tamanoLetra(Context c) { return Math.max(-1, Math.min(3, p(c).getInt("letra_tamano", -1))); }
+    static void tamanoLetra(Context c, int i) { p(c).edit().putInt("letra_tamano", i).apply(); }
 
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     /** 0.6.5: qué tan rápido habla Nexa (1 = normal), cambiado por voz: «más despacio», «más rápido», «normal». */

@@ -60,6 +60,18 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         web.post(() -> web.evaluateJavascript(js, null));
     }
 
+    // ── 0.6.10: Lectura clara y tamaño de letra ──
+    @JavascriptInterface
+    public String lectura() { return "{\"si\":" + LecturaNexa.clara(actividad) + ",\"tam\":" + LecturaNexa.tamano(actividad) + "}"; }
+    @JavascriptInterface
+    public void lecturaClara(boolean si) { LecturaNexa.clara(actividad, si); }
+    @JavascriptInterface
+    public void tamanoLetra(int i) { LecturaNexa.tamano(actividad, i); }
+    /** «No veo bien», dicho en la app sin el servicio de accesibilidad: es de la propia app y se hace igual. */
+    @JavascriptInterface
+    public String pideLectura(String clara, String letra, String segun) { return LecturaNexa.pide(actividad, clara, letra, segun); }
+    void lecturaCambio() { avisar("lectura", null); }
+
     // ── Sesión (para la parte nativa) ───────────────────────────────────────────
     /** 0.6, punto 27: con la contraseña o el código a la vista, Android no deja capturar ni grabar la pantalla de Nexa. */
     @JavascriptInterface

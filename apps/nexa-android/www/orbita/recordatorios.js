@@ -109,7 +109,7 @@
   // ── Las pantallas ─────────────────────────────────────────────────────────────────────────────
   /** Un renglón de piezas: textos sueltos y { p, al, falta }. */
   function renglon(y, z, alto, ...x) {
-    const f = h('div', { class: 'ob-orden-f ob-rec-f' }, x.filter(Boolean).map(q => { if (typeof q === 'string') { const t = h('span', { class: 'ob-suelta' }, q); t.style.fontWeight = 500; return t; } const p = O.pieza(q.p, { estado: q.falta ? 'falta' : '', alTocar: q.al }); p.style.minHeight = alto + 'px'; p.style.borderRadius = alto / 2 + 'px'; p.style.padding = `4px ${r2(alto * .36)}px`; return p; }));
+    const f = h('div', { class: 'ob-orden-f ob-rec-f' }, x.filter(Boolean).map(q => { if (typeof q === 'string') { const t = h('span', { class: 'ob-suelta' }, q); t.style.fontWeight = 'calc(500 + var(--peso, 0))'; return t; } const p = O.pieza(q.p, { estado: q.falta ? 'falta' : '', alTocar: q.al }); p.style.minHeight = alto + 'px'; p.style.borderRadius = alto / 2 + 'px'; p.style.padding = `4px ${r2(alto * .36)}px`; return p; }));
     return N(y - alto / 2, alto, letra(f, z));
   }
   /** El hilo de la izquierda: un trozo de una órbita enorme con un aro por fila, que sigue al desplazamiento. nudos: [{ fila, g }] */

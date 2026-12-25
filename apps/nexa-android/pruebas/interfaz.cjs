@@ -78,6 +78,10 @@ const TELEFONO = () => {
     cerrarSesion: () => { anota('cerrarSesion'); try { sessionStorage.removeItem('__tel_sesion'); } catch (_) {} },
     mismoServidor: () => true,
     estado: () => JSON.stringify(t.estado),
+    // 0.6.10: Lectura clara y el tamaño de letra los guarda el teléfono (Lectura.java), con sus mismas reglas
+    lectura: () => { const l = t.lectura || {}; return JSON.stringify({ si: !!l.si, tam: l.tam == null ? (l.si ? 1 : 0) : l.tam }); },
+    lecturaClara: si => { anota('lecturaClara', si); const l = t.lectura || {}; t.lectura = { si, tam: si && l.tam === 0 ? null : l.tam }; },
+    tamanoLetra: i => { anota('tamanoLetra', i); t.lectura = Object.assign({}, t.lectura, { tam: i }); },
     pendiente: () => { const v = t.pendiente; t.pendiente = ''; return v; },
     resultado: () => { const v = t.resultado; t.resultado = ''; return v; },
     entender: x => JSON.stringify(entender(x)),
@@ -639,6 +643,18 @@ const RESPUESTAS = {
     await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
     c.prueba('ajustes (1-5): «Voz» con despertar, tonos y leer, y el último problema del oído', await p.evaluate(() => { const x = document.querySelector('.ob-pantalla:not([inert])').innerText; return /Voz/.test(x) && /Te oigo por el reconocedor de la burbuja/.test(x) && /Último problema del oído/.test(x) && /código 12/.test(x) && /Pregúntame «¿me oyes\?»/.test(x); }));
     await foto(p, '23b-ajustes-voz');
+    // 0.6.10: «Lectura» va de primera, cambia al instante y la usa toda la app
+    const lee = () => p.evaluate(() => { const x = document.querySelector('.ob-pantalla:not([inert])'), e = document.querySelector('.ob-escena'), r = x.querySelector('.ob-lee-a[aria-checked=true]'); return { titulo: x.querySelector('h2').innerText, clara: e.classList.contains('ob-clara'), tam: r && r.getAttribute('aria-label'), aro: !!r.querySelector('.ob-aro'), dicho: x.querySelector('.ob-lee-cab').innerText, fondo: getComputedStyle(e).backgroundColor, gris: getComputedStyle(x.querySelector('.ob-lee-m .ob-c-gris')).fontSize }; });
+    let l0 = await lee();
+    c.prueba('«Lectura» va de primera, apagada y con letra normal', l0.titulo === 'Lectura' && !l0.clara && l0.tam === 'Normal' && l0.aro, JSON.stringify(l0));
+    await p.locator('.ob-ajuste', { hasText: 'Lectura clara' }).click(); l0 = await lee();
+    c.prueba('al encender «Lectura clara» cambia al instante y sube a letra Grande', l0.clara && l0.tam === 'Grande' && /Grande/.test(l0.dicho) && l0.fondo === 'rgb(0, 0, 0)' && l0.gris === '18px' && (await tel(p)).some(l => l[0] === 'lecturaClara' && l[1] === true), JSON.stringify(l0));
+    await foto(p, '23c-lectura-clara');
+    await p.locator('.ob-lee-a[aria-label="Muy grande"]').click(); l0 = await lee();
+    c.prueba('se elige otro tamaño con un toque, y el aro lo señala', l0.tam === 'Muy grande' && l0.aro && /Muy grande/.test(l0.dicho) && (await tel(p)).some(l => l[0] === 'tamanoLetra' && l[1] === 3), JSON.stringify(l0));
+    await p.evaluate(() => { window.__tel.lectura = { si: false, tam: 0 }; }).catch(() => {});
+    await aviso(p, 'lectura'); l0 = await lee();
+    c.prueba('si se cambia hablando, la pantalla abierta se pone al día sola', !l0.clara && l0.tam === 'Normal', JSON.stringify(l0));
     await p.locator('.ob-va', { hasText: 'Tu app con cada persona' }).click(); await llega(p, 'apps');
     c.prueba('«Tu app con cada persona» (2-5): cada uno con su app', /Mamita[\s\S]*Siempre por WhatsApp Business/.test(await texto(p)) && /Nati[\s\S]*Siempre por WhatsApp/.test(await texto(p)));
     await foto(p, '23c-apps');
