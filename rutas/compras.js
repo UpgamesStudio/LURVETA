@@ -52,7 +52,7 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
     app.get('/pagos/vuelta/:id', envolver(async (req, res) => {
         const id = String(req.params.id || '');
         const c = /^[a-f\d]{24}$/.test(id) ? await (repo || C.repo).leer(id) : null;
-        const v = Compras.paginaVuelta(c);
+        const v = Compras.paginaVuelta(c, req.query.no === '1');
         if (v.redirigir) return res.redirect(302, v.redirigir);
         res.set('Cache-Control', 'no-store'); res.set('Referrer-Policy', 'no-referrer');
         res.type('html').send(v.html);

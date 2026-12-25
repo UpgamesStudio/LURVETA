@@ -160,6 +160,7 @@ const falla = async (p, code) => { try { await p; } catch (e) { assert.strictEqu
     await test('la vuelta: a la app con su paquete, a la web con su compra, y nunca dice si se pagó', async () => {
         const id = 'a'.repeat(24), v = Compras.paginaVuelta({ _id: id, canal: 'publica', estado: 'aprobada' });
         assert.ok(v.enlace === `intent://compra/${id}#Intent;scheme=lurvetanexa;package=com.lurveta.nexa.app;end`); assert.ok(!/aprobad|pagad/i.test(v.html));
+        assert.ok(Compras.paginaVuelta({ _id: id, canal: 'publica' }, true).html.includes(`intent://compra/${id}?no=1#Intent`)); assert.ok(!v.html.includes('?no=1'));
         assert.strictEqual(Compras.paginaVuelta({ _id: id, canal: 'web' }).redirigir, `https://lurveta.com/?compra=${id}`); assert.ok(Compras.paginaVuelta(null).redirigir);
     });
     console.log(`\n${bien} pruebas de compras bien\n`);
