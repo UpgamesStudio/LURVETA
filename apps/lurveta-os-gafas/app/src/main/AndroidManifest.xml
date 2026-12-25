@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
@@ -38,6 +39,9 @@
         </activity-alias>
 
         <activity android:name=".AjustarActivity" android:exported="false" android:label="Ajustar la vista" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode" />
+
+        <!-- Prueba técnica de la cámara con la mano: sin entrada desde la app hasta que se aprueben las láminas -->
+        <activity android:name=".CamaraManoActivity" android:exported="false" android:label="Cámara con la mano" android:screenOrientation="portrait" android:excludeFromRecents="true" android:theme="@style/Lurveta.Vista" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode" />
 
         <!-- La vista: siempre acostada, en su propia tarea para que viva en la pantalla de las gafas -->
         <activity android:name=".VisorActivity" android:exported="false" android:label="Vista de las gafas" android:taskAffinity="com.lurveta.os.gafas" android:screenOrientation="sensorLandscape" android:resizeableActivity="true" android:excludeFromRecents="true" android:theme="@style/Lurveta.Vista" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation" />

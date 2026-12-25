@@ -5,3 +5,5 @@ local.properties
 *.jks
 *.keystore
 *.p12
+app/src/main/assets/mano.task
+app/src/main/assets/*.parte

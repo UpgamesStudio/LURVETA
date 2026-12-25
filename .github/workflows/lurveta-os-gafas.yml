@@ -34,6 +34,8 @@ jobs:
           set -o pipefail; mkdir -p "$RUNNER_TEMP/salida"; J=app/src/main/java/com/lurveta/os
           javac -d "$RUNNER_TEMP/pc" $J/{Horizonte,Hud,Optica,Vetadas}.java pruebas/com/lurveta/os/*.java
           java -Djava.awt.headless=true -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/pc" com.lurveta.os.Comprobaciones | tee "$RUNNER_TEMP/salida/comprobaciones.txt"
+          javac -d "$RUNNER_TEMP/pc" $J/{Mano,Ventanas,Puntos,Calor}.java pruebas/com/lurveta/os/ManoPrueba.java
+          java -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/pc" com.lurveta.os.ManoPrueba | tee "$RUNNER_TEMP/salida/comprobaciones-mano.txt"
       - name: SDK de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - name: APK
@@ -87,6 +89,37 @@ jobs:
         if: always()
         with:
           name: lurveta-os-emulador
+          path: ${{ runner.temp }}/salida
+          retention-days: 14
+
+  mano:
+    name: La cámara con la mano
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: lurveta-os-salida
+          path: ${{ runner.temp }}/salida
+      # Las fotos de manos con las que Google prueba el mismo detector; no van en el repositorio
+      - name: Fotos de manos
+        run: mkdir -p "$RUNNER_TEMP/manos"; cd "$RUNNER_TEMP/manos"; for f in fist pointing_up thumb_up victory right_hands; do curl -sSf --retry 3 -O "https://storage.googleapis.com/mediapipe-assets/$f.jpg"; done
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador
+        timeout-minutes: 18
+        run: bash apps/lurveta-os-gafas/pruebas/camara-mano.sh "$RUNNER_TEMP/salida/LurvetaOS-gafas-prueba.apk" "$RUNNER_TEMP/manos" "$RUNNER_TEMP/salida"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: lurveta-os-camara-mano
           path: ${{ runner.temp }}/salida
           retention-days: 14
 
@@ -151,7 +184,7 @@ jobs:
 
   resultado:
     name: Guardar resultados
-    needs: [apk, emulador, nexa]
+    needs: [apk, emulador, mano, nexa]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -162,13 +195,15 @@ jobs:
         with:
           path: ${{ runner.temp }}/partes
       - name: Juntar
-        run: mkdir -p "$RUNNER_TEMP/salida"; for p in lurveta-os-salida lurveta-os-emulador lurveta-os-con-nexa; do cp -rn "$RUNNER_TEMP/partes/$p/." "$RUNNER_TEMP/salida/" 2>/dev/null || true; done; cat "$RUNNER_TEMP"/salida/resumen*.txt || true
+        run: mkdir -p "$RUNNER_TEMP/salida"; for p in lurveta-os-salida lurveta-os-emulador lurveta-os-camara-mano lurveta-os-con-nexa; do cp -rn "$RUNNER_TEMP/partes/$p/." "$RUNNER_TEMP/salida/" 2>/dev/null || true; done; cat "$RUNNER_TEMP"/salida/resumen*.txt || true
       # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
-      - name: Publicar en la rama capturas-lurveta-os-gafas
+      - name: Publicar los resultados en su propia rama
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          RAMA: ${{ github.head_ref == 'claude/lurveta-os-camara-mano' && 'capturas-lurveta-os-camara-mano' || 'capturas-lurveta-os-gafas' }}
         run: |
           cd "$RUNNER_TEMP/salida"
-          git init -q && git checkout -q -b capturas-lurveta-os-gafas
+          git init -q && git checkout -q -b "$RAMA"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Lurveta OS gafas: prueba ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-lurveta-os-gafas
