@@ -1286,7 +1286,8 @@ final class PanelNexa {
     HorizonteNexa horizonteDePrueba() { return hz; }
     void escena(String e) { if (hz != null) hz.escena(e); }
     void paso(String t) { if (hz != null && trabajando && t != null && !t.isEmpty()) hz.hacer(t); }
-    void mensajeDelDia(boolean si) { if (hz != null) hz.mensajeDelDia(si); }
+    private boolean diaHz;
+    void mensajeDelDia(boolean si) { diaHz = si; if (hz != null) hz.mensajeDelDia(si); }
     private final Runnable cierreHz = () -> { if (hz != null) { String e = hz.estado(); if ("oyendo".equals(e) || "pensando".equals(e) || "haciendo".equals(e)) hz.cerrar(); } };
     private final Runnable falloMudo = () -> { if (hz != null && falloHz) { falloHz = false; hz.fallar(""); } };
 
@@ -2112,7 +2113,7 @@ final class PanelNexa {
         }
         ultimoDicho = dicho;
         ecoVisto = "";
-        if (hz != null && !dicho.isEmpty()) { if (falloHz) hz.fallar(dicho); else hz.decir(dicho); falloHz = false; }
+        if (hz != null && !dicho.isEmpty() && !diaHz) { if (falloHz) hz.fallar(dicho); else hz.decir(dicho); falloHz = false; }
         // tiempo de sobra para decirlo, por si el motor de voz nunca avisa que terminó (o lo lee TalkBack)
         long tope = 1500 + dicho.length() * 85L;
         // ¿Sonaba música o un video antes de que ella hablara? (su propia voz y sus tonos no cuentan)

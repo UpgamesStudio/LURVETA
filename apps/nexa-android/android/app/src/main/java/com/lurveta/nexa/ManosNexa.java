@@ -1574,6 +1574,9 @@ public class ManosNexa extends AccessibilityService {
     HorizonteNexa horizonteDePrueba() { return panel == null ? null : panel.horizonteDePrueba(); }
     PanelNexa panelDePrueba() { return panel; }
 
+    /** El mensaje del día está a la vista: el borde de la burbuja se enciende, y lo que diga no sale también en la lengüeta. */
+    void mensajeDelDiaEnBurbuja(boolean si) { if (panel != null) panel.mensajeDelDia(si); }
+
     /** Tocar la burbuja mientras hace algo: para ya, sin deshacer lo hecho. */
     void pararTarea() { parar = true; }
 
