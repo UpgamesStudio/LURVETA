@@ -94,6 +94,11 @@ cambia: todo sigue siendo solo del dueño.
 - **Latinoamérica** (`modulos/nexus/paisApp.js`): por la zona horaria del navegador o la declaración de la persona. No es un
   candado.
 
+- **Comprar un plan** (`modulos/compras.js`, `rutas/compras.js`): la ventana de Mercado Pago (Checkout Pro: tarjeta, PSE o
+  saldo; sin efectivo) o de PayPal. El precio lo pone la tienda y el plan lo entrega la tienda, una vez por pago. Se enciende
+  con el aviso del proveedor o preguntándole con nuestro token, nunca porque lo diga la app. Una compra viva por cuenta; con un
+  pago en revisión no se abre otro. Las compras vivas se revisan solas cada minuto, por si el aviso no llega.
+
 | Variable (todas opcionales) | Efecto |
 |---|---|
 | `NEXA_PUBLICA=1` | Abre la app pública a todas las cuentas. Quitarla la cierra |
