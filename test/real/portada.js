@@ -8,6 +8,10 @@
 const { servirRaiz, navegador, contador, esErrorSandboxPlaywright } = require('./util');
 const API = (process.env.API || 'https://api.lurveta.com').replace(/\/+$/, '');
 const espera = ms => new Promise(r => setTimeout(r, ms));
+// Repite las publicaciones reales (con otro _id) hasta tener `total`. Solo en la respuesta que ve este navegador: no toca producción.
+const repetir = (lista, total) => { const base = lista.filter(i => i.category !== 'Video'), mas = [];
+  for (let k = 0; base.length && base.length + mas.length < total; k++) mas.push({ ...base[k % base.length], _id: k.toString(16).padStart(24, 'f') });
+  return [...lista, ...mas]; };
 
 (async () => {
   const C = contador('Portada y ficha con el catálogo real');
@@ -20,6 +24,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   const errores = [], imgsMal = new Set();
   p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) errores.push(e.message); });
   p.on('response', r => { if (/res\.cloudinary\.com\/.+\/image\/upload\//.test(r.url()) && r.status() >= 400) imgsMal.add(`${r.status()} ${r.url()}`); });
+  let publicadas = null, minimo = 0;   // ids que devolvió /items · si es > 0, el catálogo se completa hasta ese tamaño (sección «recuerda dónde ibas»)
   // El catálogo y las fichas vienen de producción; el resto de la API (sesión, notificaciones…) se responde vacío
   await ctx.route('**/*', async r => {
     let u = r.request().url();
@@ -30,7 +35,9 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     if (process.env.DEPURAR && u.startsWith(API)) console.log('    API', r.request().method(), u);
     if (u.startsWith(API) && r.request().method() === 'GET' && !/\/(m|errores)\//.test(u)) {   // toda lectura va a producción (catálogo, fichas, reseñas…)
       try { const h = { ...r.request().headers(), origin: 'https://lurveta.com', referer: 'https://lurveta.com/' };   // producción solo acepta su propio origen
-        const resp = await r.fetch({ url: u, headers: h }); return r.fulfill({ status: resp.status(), body: await resp.body(), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); } catch (e) { console.log('    (no se pudo pedir ' + u + ': ' + e.message.split('\n')[0] + ')'); return r.abort(); }
+        const resp = await r.fetch({ url: u, headers: h }); let body = await resp.body();
+        if (new URL(u).pathname === '/items' && resp.ok()) { const d = JSON.parse(body.toString()); if (Array.isArray(d)) { publicadas = d.map(i => i._id); if (minimo) body = JSON.stringify(repetir(d, minimo)); } }
+        return r.fulfill({ status: resp.status(), body, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); } catch (e) { console.log('    (no se pudo pedir ' + u + ': ' + e.message.split('\n')[0] + ')'); return r.abort(); }
     }
     return r.fulfill({ status: 200, body: '[]', contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
   });
@@ -39,10 +46,11 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   p.on('requestfinished', async q => { if (/\/items(\?|$)/.test(q.url())) apiPedidas.push(`${q.url().slice(0, 80)} → ${(await q.response())?.status()}`); });
   await p.goto(`${web.url}/public/biblioteca.html`, { waitUntil: 'domcontentloaded' });
   let espera1 = '';
-  await p.waitForFunction(() => document.querySelectorAll('#output .game-tile').length > 3, null, { timeout: 30000 }).catch(e => { espera1 = e.message.split('\n')[0]; });
+  await p.waitForFunction(() => document.querySelector('#output .game-tile, #output .empty-state'), null, { timeout: 30000 }).catch(e => { espera1 = e.message.split('\n')[0]; });
   const n = await p.evaluate(() => typeof todosLosItems !== 'undefined' ? todosLosItems.length : 0).catch(e => `sin contexto: ${e.message.split('\n')[0]}`);
   // Si no carga, que el registro diga por qué (espera, URL, errores de la página y respuesta del catálogo)
-  if (!C.prueba('el catálogo real cargó', n > 3, `publicaciones: ${n} · espera: ${espera1 || 'ok'} · url: ${p.url()} · errores: ${errores.slice(0, 3).join(' | ') || 'ninguno'} · /items: ${apiPedidas.join(' ; ') || 'sin pedir'}`)) { await b.close(); web.cerrar(); process.exit(1); }
+  // El tamaño lo decide producción (puede tener 2 publicaciones o 200): la página debe tener todas las que devolvió /items, y al menos una
+  if (!C.prueba(`el catálogo real cargó (${n} publicaciones)`, n > 0 && n === publicadas?.length, `publicaciones: ${n} · en /items: ${publicadas?.length} · espera: ${espera1 || 'ok'} · url: ${p.url()} · errores: ${errores.slice(0, 3).join(' | ') || 'ninguno'} · /items: ${apiPedidas.join(' ; ') || 'sin pedir'}`)) { await b.close(); web.cerrar(); process.exit(1); }
   await espera(1500);
 
   // Rediseño Liquid Glass: «Recomendados para ti» son tarjetas editoriales horizontales (sustituyen al carrusel anterior)
@@ -50,10 +58,19 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   const hayRec = await p.$('.r2-sec-rec .r2-card');
   // Las filas de arriba (Destacados, Nuevos, Recomendados) solo existen con 8 publicaciones o más que no sean videos
   // (upgames-ux.js, filas()). Con un catálogo más pequeño no aparecen a propósito: se comprueba eso en vez de exigirlas.
-  const sinVideos = await p.evaluate(() => todosLosItems.filter(i => i.category !== 'Video').length);
+  // «Recomendados» lleva lo que no cupo en Destacados (6) ni en Nuevos (12), mínimo 2: solo es seguro desde 20 con portada.
+  const { sinVideos, conPortada, filas, faltan, sobran } = await p.evaluate(() => {
+    const deben = todosLosItems.filter(i => i.category !== 'Video'), ids = deben.map(i => i._id);
+    const hay = [...document.querySelectorAll('#output .game-tile')].filter(t => t.offsetHeight > 0).map(t => t.dataset.id);
+    return { sinVideos: deben.length, conPortada: deben.filter(i => i.image && !/\.(mp4|webm|mov)(\?|$)/i.test(i.image)).length, filas: document.querySelectorAll('#output .r2-sec').length,
+      faltan: ids.filter(i => !hay.includes(i)), sobran: hay.filter((i, k) => !ids.includes(i) || hay.indexOf(i) !== k) };
+  });
+  C.prueba(`el catálogo muestra cada publicación una vez y sin videos (${sinVideos})`, !faltan.length && !sobran.length, JSON.stringify({ faltan, sobran }));
   if (sinVideos < 8) {
     console.log(`  (catálogo real pequeño: ${sinVideos} publicaciones sin contar videos; las filas de arriba no se muestran)`);
-    C.prueba('con menos de 8 publicaciones no hay filas de arriba y el catálogo se ve', !hayRec && await p.evaluate(() => document.querySelectorAll('#output .game-tile').length > 3));
+    C.prueba('con menos de 8 publicaciones no hay filas de arriba', filas === 0, `filas: ${filas}`);
+  } else if (C.prueba('hay filas de arriba', filas > 0) && !hayRec && conPortada < 20) {
+    console.log(`  (${conPortada} publicaciones con portada: todas pueden caber en Destacados y Nuevos)`);
   } else if (C.prueba('aparece', !!hayRec)) {
     const pista = '.r2-sec-rec .r2-track';
     await p.locator('.r2-sec-rec').scrollIntoViewIfNeeded(); await espera(1500);
@@ -73,7 +90,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 
   // El hero grande se retira expresamente; el carrusel editorial anterior sigue probado arriba.
   C.seccion('Inicio: sin portada rotativa grande');
-  await p.evaluate(() => { for (let i = 0; i < 3; i++) render(todosLosItems); });
+  await p.evaluate(() => { for (let i = 0; i < 3; i++) render(filteredItems); });   // la lista que pinta la página (sin videos)
   await espera(800);
   const hero = await p.evaluate(() => { const c = document.getElementById('hero-carousel'); return {hidden:!!c && getComputedStyle(c).display==='none', slides:c?.querySelectorAll('.hero-slide').length||0,timer:heroTimer}; });
   C.prueba('hero eliminado de la interfaz y sin imágenes ni temporizador', hero.hidden && hero.slides===0 && hero.timer===null, JSON.stringify(hero));
@@ -82,6 +99,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   C.prueba('ya no hay fila «Para Android»', !/para android/i.test(filasTit), filasTit);
 
   C.seccion('Ficha de la publicación');
+  if (!C.prueba('hay una publicación con portada para abrir', await p.evaluate(() => todosLosItems.some(i => i.category !== 'Video' && i.image)), 'el catálogo real no tiene ninguna publicación con imagen que no sea video')) { await b.close(); web.cerrar(); process.exit(1); }
   const item = await p.evaluate(() => { const it = todosLosItems.find(i => i.category !== 'Video' && i.image); openDetail(it); return { id: it._id, t: it.title }; });
   await espera(1500);
   const ficha = await p.evaluate(() => ({ titulo: document.getElementById('ds-title').textContent, dl: document.getElementById('ds-download').getAttribute('href') || '', panel: !!document.querySelector('#r2-ds-cta #ds-download'), val: document.getElementById('dst-val')?.textContent || '', url: location.search }));
@@ -112,12 +130,20 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   await p2.close();
 
   C.seccion('El inicio recuerda dónde ibas');
+  // Con pocas publicaciones la página no tiene hacia dónde bajar y esto no probaría nada: se completa con las mismas
+  // publicaciones reales repetidas, así la memoria de posición se comprueba siempre, sea cual sea el catálogo.
+  if (sinVideos < 12) {
+    minimo = 12; console.log(`  (catálogo completado de ${sinVideos} a ${minimo} publicaciones solo para esta sección)`);
+    await p.reload({ waitUntil: 'domcontentloaded' });
+    await p.waitForFunction(m => document.querySelectorAll('#output .game-tile').length >= m, minimo, { timeout: 30000 }).catch(() => {});
+    await espera(1500);
+  }
   await p.evaluate(() => scrollTo({ top: Math.min(1400, document.documentElement.scrollHeight - innerHeight - 50), behavior: 'instant' })); await espera(500);
   const y0 = await p.evaluate(() => scrollY);
   await p.evaluate(() => switchTab('favs')); await espera(300);
   await p.evaluate(() => switchTab('main')); await espera(400);
   const y1 = await p.evaluate(() => scrollY);
-  C.prueba('al volver de otra pestaña', Math.abs(y1 - y0) < 60, `antes ${y0} · después ${y1}`);
+  C.prueba('al volver de otra pestaña', y0 > 200 && Math.abs(y1 - y0) < 60, `antes ${y0} · después ${y1}`);
   await p.evaluate(() => scrollTo({ top: Math.min(1200, document.documentElement.scrollHeight - innerHeight - 80), behavior: 'instant' })); await espera(600);
   const yR = await p.evaluate(() => scrollY);
   const diag = async () => p.evaluate(() => ({ y: scrollY, alto: document.documentElement.scrollHeight, vista: innerHeight, tiles: document.querySelectorAll('#output .game-tile').length, topCat: Math.round(document.getElementById('output')?.getBoundingClientRect().top + scrollY), guardado: sessionStorage.getItem('ug_pos_inicio') }));
@@ -125,7 +151,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   await p.reload({ waitUntil: 'domcontentloaded' }); await espera(7000);
   const y2 = await p.evaluate(() => scrollY);
   const dDespues = await diag();
-  C.prueba('al recargar o volver de otra página', Math.abs(y2 - yR) < 80, `antes ${yR} · después ${y2} · ${JSON.stringify({ antes: dAntes, despues: dDespues })}`);
+  C.prueba('al recargar o volver de otra página', yR > 200 && Math.abs(y2 - yR) < 80, `antes ${yR} · después ${y2} · ${JSON.stringify({ antes: dAntes, despues: dDespues })}`);
 
   C.seccion('Salud general');
   C.prueba('sin imágenes rotas de Cloudinary (4xx/5xx)', imgsMal.size === 0, [...imgsMal].slice(0, 3).join('\n'));
