@@ -21,7 +21,22 @@ android {
 dependencies {
     // La cámara doble por USB (UVC). Licencia Apache 2.0; por dentro usa libuvc (BSD), libusb (LGPL 2.1) y libjpeg-turbo
     implementation 'com.herohan:UVCAndroid:1.0.13'
+    // Encuentra la mano en la imagen, dentro del celular (MediaPipe, de Google; Apache 2.0). Sin permiso de internet no puede enviar nada
+    implementation 'com.google.mediapipe:tasks-vision:0.10.33'
 }
+
+// El modelo de la mano (7,8 MB, Apache 2.0) no va en el repositorio: se baja una vez al compilar y se revisa su huella
+def modelo = file('src/main/assets/mano.task')
+tasks.register('modeloMano') {
+    outputs.file(modelo); onlyIf { !modelo.exists() }
+    doLast {
+        def t = file("${modelo}.parte"); new URL('https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task').withInputStream { i -> t.withOutputStream { it << i } }
+        def huella = java.security.MessageDigest.getInstance('SHA-256').digest(t.bytes).encodeHex().toString()
+        if (huella != 'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1') { t.delete(); throw new GradleException('El modelo de la mano no es el esperado') }
+        t.renameTo(modelo)
+    }
+}
+preBuild.dependsOn 'modeloMano'
 
 // Kotlin 1.8 ya trae lo de jdk7 y jdk8; las copias viejas que arrastra la librería chocan
 configurations.configureEach { exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'; exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8' }
