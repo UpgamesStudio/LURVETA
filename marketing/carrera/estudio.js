@@ -9,6 +9,8 @@ module.exports = async function estudio({ ancho, alto, w = 1080, h = 1920, calid
     if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
     // sin MSAA: cada cuadro suma varias imágenes desplazadas menos de un píxel, que ya suavizan los bordes
     if (f.endsWith('/monoplaza/js/main.js')) { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end(fs.readFileSync(f, 'utf8').replace('samples: 2 }', 'samples: 0 }')); }
+    // un píxel no válido se extiende por el resplandor y apaga media imagen: se corta antes
+    if (f.endsWith('/LuminosityHighPassShader.js')) { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end(fs.readFileSync(f, 'utf8').replace('float v = luminance', 'if (!(dot(texel.rgb, vec3(1.)) < 1e4) || !(dot(texel.rgb, vec3(1.)) >= 0.)) texel = vec4(0., 0., 0., 1.);\n\t\t\tfloat v = luminance')); }
     // esa valla anuncia un servicio que ya no existe
     if (f.endsWith('/render/escenario.js')) { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end(fs.readFileSync(f, 'utf8').replace("'LURVETA LIVE', 'Transmite tus carreras'", "'LURVETA RACING', 'Corre en tu navegador'")); }
     r.writeHead(200, { 'content-type': TIPOS[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);

@@ -97,14 +97,14 @@ const destino = (w, h) => { const t = tex(w, h, g.RGBA16F), f = g.createFramebuf
 const ENTRA = tex(), SUMA = destino(W, H), B1 = destino(W >> 3, H >> 3), B2 = destino(W >> 3, H >> 3);
 const P_SUMA = prog(`uniform sampler2D x;uniform float k;void main(){vec3 c=texture(x,vec2(u.x,1.-u.y)).rgb;o=vec4(pow(c,vec3(2.2))*k,1.);}`);
 const P_LUZ = prog(`uniform sampler2D x;void main(){vec3 c=texture(x,u).rgb;float l=max(c.r,max(c.g,c.b));o=vec4(c*smoothstep(.8,1.,l),1.);}`);
-const P_DIF = prog(`uniform sampler2D x;uniform vec2 d;void main(){vec3 c=vec3(0.);float s=0.;for(int i=-14;i<=14;i++){float w=exp(-float(i*i)/70.);c+=texture(x,u+d*float(i)).rgb*w;s+=w;}o=vec4(c/s,1.);}`);
+const P_DIF = prog(`uniform sampler2D x;uniform vec2 d;void main(){vec3 c=vec3(0.);float s=0.;for(int i=-14;i<=14;i++){float w=exp(-float(i*i)/38.);c+=texture(x,u+d*float(i)).rgb*w;s+=w;}o=vec4(c/s,1.);}`);
 const P_FIN = prog(`uniform sampler2D x,y;uniform vec4 g;uniform vec3 som,luz;uniform float vin;void main(){
 vec3 c=texture(x,u).rgb+texture(y,u).rgb*vec3(1.,.82,.66)*g.x;c*=g.y;c=pow(c,vec3(1./2.55));c=mix(c,.72+(c-.72)/(1.+1.9*(c-.72)),step(.72,c));
 c=mix(c,c*c*(3.-2.*c),g.z);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,g.w);c+=som*(1.-smoothstep(0.,.5,l))+luz*smoothstep(.45,1.,l);
 vec2 d=u-.5;c*=1.-vin*smoothstep(.3,.8,length(d*vec2(1.,.9)));o=vec4(clamp(c,0.,1.),1.);}`);
 const pasa = (p, dst, tx, f) => { g.useProgram(p); g.bindFramebuffer(g.FRAMEBUFFER, dst?.f || null); g.viewport(0, 0, dst?.w || W, dst?.h || H); tx.forEach((t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(g.getUniformLocation(p, i ? 'y' : 'x'), i); }); f?.(n => g.getUniformLocation(p, n)); g.drawArrays(g.TRIANGLES, 0, 3); };
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
-const COLOR = { atardecer: { g: [.2, 1.05, .16, 1.16], som: [-.004, .002, .016], luz: [.035, -.02, -.1], vin: .2 }, lluvia: { g: [.2, 1.08, .24, .86], som: [-.012, .002, .02], luz: [-.012, .002, .012], vin: .26 }, noche: { g: [.8, 1.5, .1, 1.18], som: [-.004, .008, .04], luz: [.01, 0, 0], vin: .24 } };
+const COLOR = { atardecer: { g: [.2, 1.05, .16, 1.16], som: [-.004, .002, .016], luz: [.035, -.02, -.1], vin: .2 }, lluvia: { g: [.2, 1.08, .24, .86], som: [-.012, .002, .02], luz: [-.012, .002, .012], vin: .26 }, noche: { g: [.5, 1.5, .1, 1.18], som: [-.004, .008, .04], luz: [.01, 0, 0], vin: .24 } };
 
 let toma = null, cuadroN = 0;
 /** Prepara una toma: la carrera, los coches y unos instantes de rodaje sin dibujar para que todo asiente. */
