@@ -207,10 +207,10 @@ function crear(d) {
 }
 
 const PAQUETES = { publica: 'com.lurveta.nexa.app', prueba: 'com.lurveta.nexa' };
-/** La página a la que vuelve la ventana de pago. No sabe ni dice si se pagó: solo devuelve a la persona a donde estaba. */
-function paginaVuelta(c, web = 'https://lurveta.com') {
+/** La página a la que vuelve la ventana de pago. No sabe ni dice si se pagó: solo devuelve a la persona a donde estaba. `salio`: PayPal dijo que canceló; es solo una pista para preguntar ya. */
+function paginaVuelta(c, salio = false, web = 'https://lurveta.com') {
     if (!c || c.canal === 'web') return { redirigir: `${web}/public/biblioteca.html?compra=${c ? c._id : ''}` };
-    const enlace = `intent://compra/${c._id}#Intent;scheme=lurvetanexa;package=${PAQUETES[c.canal] || PAQUETES.publica};end`;
+    const enlace = `intent://compra/${c._id}${salio ? '?no=1' : ''}#Intent;scheme=lurvetanexa;package=${PAQUETES[c.canal] || PAQUETES.publica};end`;
     return { html: `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Volver a Nexa</title>
 <style>body{margin:0;background:#09090B;color:#F4F1EC;font:500 20px/1.4 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}main{padding:24px;max-width:342px}a{display:block;margin-top:28px;padding:20px;border-radius:40px;background:#F4F1EC;color:#09090B;text-decoration:none}p{color:#9A948C;font-weight:400;font-size:17px}</style></head>
 <body><main><h1 style="font-size:28px;margin:0">Vuelve a Nexa</h1><p>Ahí te digo cómo quedó tu pago.</p><a id="volver" href="${enlace}" autofocus>Volver a Nexa</a></main></body></html>`, enlace };
