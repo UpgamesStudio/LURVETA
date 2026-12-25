@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Sin internet, sin micrófono y sin archivos: la voz y la red las lleva Nexa. La librería de la cámara pide de más; aquí se le quita -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+
+    <queries>
+        <package android:name="com.lurveta.nexa" />
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/icono"
+        android:label="Lurveta OS"
+        android:theme="@style/Lurveta">
+
+        <activity android:name=".InicioActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+        <!-- Inicio del celular: apagado hasta que la persona lo pide -->
+        <activity-alias android:name=".Casa" android:targetActivity=".InicioActivity" android:exported="true" android:enabled="false" android:label="Lurveta OS">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </activity-alias>
+
+        <activity android:name=".AjustarActivity" android:exported="false" android:label="Ajustar la vista" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode" />
+
+        <!-- La vista: siempre acostada, en su propia tarea para que viva en la pantalla de las gafas -->
+        <activity android:name=".VisorActivity" android:exported="false" android:label="Vista de las gafas" android:taskAffinity="com.lurveta.os.gafas" android:screenOrientation="landscape" android:resizeableActivity="true" android:excludeFromRecents="true" android:theme="@style/Lurveta.Vista" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation" />
+
+        <!-- El puente y las fotos: por dentro solo dejan entrar a la app de Nexa (PuenteService.permitido) -->
+        <service android:name=".PuenteService" android:exported="true" tools:ignore="ExportedService" />
+        <provider android:name=".FotoProvider" android:authorities="com.lurveta.os.ojos" android:exported="true" tools:ignore="ExportedContentProvider" />
+
+        <service android:name=".Avisos" android:exported="true" android:label="Avisos en las gafas" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
+    </application>
+</manifest>
