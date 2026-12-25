@@ -3,11 +3,13 @@
 # espera un toque». Aquí se fotografía cada estado para ponerlo junto al diseño, y se mide que nunca esté quieta mientras oye.
 hz() { gancho "--es horizonte '$1'" "${2:-1}"; }
 # se_mueve NOMBRE: dos capturas seguidas; si son distintas, el dibujo se está moviendo
+# Tres fotos con pausas distintas: un giro regular puede verse igual si dos fotos caen justo a una vuelta de distancia
 se_mueve() {
   timeout 15 $ADB exec-out screencap -p > "$S/.m1.png" || true; sleep 0.25
-  timeout 15 $ADB exec-out screencap -p > "$S/.m2.png" || true
-  if cmp -s "$S/.m1.png" "$S/.m2.png"; then echo "MOVIMIENTO $1: quieta"; else echo "MOVIMIENTO $1: se mueve"; fi
-  rm -f "$S/.m1.png" "$S/.m2.png"
+  timeout 15 $ADB exec-out screencap -p > "$S/.m2.png" || true; sleep 0.6
+  timeout 15 $ADB exec-out screencap -p > "$S/.m3.png" || true
+  if cmp -s "$S/.m1.png" "$S/.m2.png" && cmp -s "$S/.m2.png" "$S/.m3.png"; then echo "MOVIMIENTO $1: quieta"; else echo "MOVIMIENTO $1: se mueve"; fi
+  rm -f "$S/.m1.png" "$S/.m2.png" "$S/.m3.png"
 }
 preparar
 gancho "--es oido_prueba 1" 1
