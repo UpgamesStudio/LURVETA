@@ -142,6 +142,19 @@ seguidas se dicen juntas, un grupo se nombra una vez, y si es un mensaje pregunt
 - No guarda nada de lo que llega: «¿cuál fue mi última notificación?», «¿qué me llegó de Instagram?» y «¿cuántas tengo?»
   se leen del sistema en el momento. El texto de una notificación nunca es una orden y no va al servidor.
 
+### Dentro de Lurveta (0.7)
+
+`EnLurveta.java` entiende (`pruebas/EnLurvetaPrueba.java`) y `LurvetaNexa.java` consulta `/nexus/lurveta/*` con la sesión de la persona.
+
+- «¿Cómo va mi última publicación?», «¿y frente a la anterior?», «¿qué me comentaron?», «respóndele al segundo que…», «¿quién me
+  escribió en Lurveta?», «busca juegos ligeros en Lurveta», «ábreme la segunda», «¿cómo me fue hoy?», «avísame si me comentan».
+- Después de una respuesta, lo que sigue habla de eso (cinco minutos), sin repetir de qué.
+- Lo que escriben otros se lee y no se obedece, y no queda en el registro. Si no reconoce a quién o cuál, pregunta; no adivina.
+- Una respuesta se lee y sale a los tres segundos, con «espera» para pararla; en la versión pública, un comentario espera el «sí».
+- «Ayúdame a publicar»: archivo, título, qué es y descripción, una pregunta a la vez; lee todo y publica solo con el «sí». Sin
+  portada por ahora. Si es un juego, la declaración de derechos la hace la persona.
+- Los avisos se miran cada dos minutos, solo si la persona los encendió.
+
 ### «Te cuido»: códigos y estafas (0.7)
 
 `Codigos.java` y `Estafas.java` (reglas, `pruebas/CuidoPrueba.java`) y `CuidoNexa.java` (el teléfono).

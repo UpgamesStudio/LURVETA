@@ -36,7 +36,7 @@ final class Capacidades {
         new C("bloquear", "", "apagar la pantalla o el celular", "Apagar la pantalla, tomar una captura, o apagar el celular si me lo confirmas", "apaga la pantalla · toma una captura · apaga el celular"),
         new C("pasos", "", "moverme por otras apps", "Moverme por otras apps paso a paso", "abre WhatsApp, toca Buscar, escribe hola"),
         new C("publicar", "archivos", "publicar archivos en Lurveta", "Publicar en Lurveta un archivo del teléfono", "publica musica.apk en Lurveta"),
-        new C("lurveta", "sesion", "responder dudas de Lurveta", "Responder dudas de Lurveta y buscar en su catálogo", "busca juegos de carros en Lurveta"),
+        new C("lurveta", "sesion", "ayudarte en Lurveta", "Decirte los números de tus publicaciones, leer y responder comentarios y mensajes de Lurveta, avisarte, buscar y ayudarte a publicar", "¿cómo va mi última publicación? · ¿qué me comentaron? · ayúdame a publicar · busca juegos de carros en Lurveta"),
     };
 
     private static String nombre(String permiso) {

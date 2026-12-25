@@ -679,6 +679,9 @@ final class Ordenes {
             prog = Programadas.entender(Parecido.llano(original), original, ahora0, zona0);
             if (prog != null) return "[" + prog + "]";
         }
+        // 0.7: lo de Lurveta (números, comentarios, avisos, «ayúdame a publicar»); «publica musica.apk» sigue abajo
+        String lur = EnLurveta.entender(original);
+        if (lur != null) return "[" + lur + "]";
         // Mensajes dichos como habla la gente («pregúntale a mamita cómo está»): también con la frase entera y sin quitarle
         // muletillas, porque lo que se dicta puede traer «este», «pues» o «y» que sí son parte del mensaje
         String recado = Recados.entender(original);

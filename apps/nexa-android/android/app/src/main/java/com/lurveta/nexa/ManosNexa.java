@@ -99,6 +99,7 @@ public class ManosNexa extends AccessibilityService {
     private PanelNexa panel;
     private LlamadasNexa llamadas;
     final CuidoNexa cuido = new CuidoNexa(this);
+    final LurvetaNexa lurveta = new LurvetaNexa(this);
     private EmergenciaNexa emergencia;
     volatile boolean paraPanel;                  // el pedido en curso vino del panel o de la voz: el resultado vuelve ahí
     private volatile boolean sinClave;           // el pedido en curso se oyó con la conversación abierta, sin «nexa»: un envío pide un «sí»
@@ -116,6 +117,7 @@ public class ManosNexa extends AccessibilityService {
         catch (Exception e) { Registro.w(TAG, "bateria: no se pudo escuchar el nivel (" + e.getClass().getSimpleName() + ")"); }
         // 0.6.7: ¿hay versión nueva? Al encender y cada 6 horas (una consulta pequeña)
         if (ActualizarNexa.activa()) ui.postDelayed(revisarVersion, 20000);
+        lurveta.arrancar();
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -216,6 +218,7 @@ public class ManosNexa extends AccessibilityService {
 
     private void apagar() {
         parar = true;
+        lurveta.parar();
         ui.removeCallbacks(revisarVersion);
         if (bateriaVigia != null) { try { unregisterReceiver(bateriaVigia); } catch (Exception ignorada) { /* ya no estaba */ } bateriaVigia = null; }
         if (viva == this) viva = null;
@@ -1045,6 +1048,36 @@ public class ManosNexa extends AccessibilityService {
                     String[] d = LeerPantalla.parteDicha(t);
                     if (d != null) { JSONObject x = new JSONObject().put("tipo", "pantalla").put("modo", "leer").put("parte", d[0]); if (!"0".equals(d[1])) x.put("n", Integer.parseInt(d[1])); if (d[2] != null) x.put("texto", d[2]); return ordenar(new JSONArray().put(x).toString()); }
                     throw new IllegalStateException("pedido nuevo");
+                }
+                // 0.7: lo que faltaba de algo de Lurveta, y cada respuesta de la publicación que se arma hablando
+                if (TIPO_LURVETA.equals(e.optString("tipo")) || "guia".equals(e.optString("tipo"))) {
+                    String falta = e.optString("falta");
+                    boolean g = "guia".equals(e.optString("tipo"));
+                    if (Ordenes.esEmergencia(t)) throw new IllegalStateException("pedido nuevo");
+                    if (EnLurveta.cancela(l) || (l.matches("^(?:no|nada)$") && !"confirmar".equals(falta))) { lurveta.dejarGuia(); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", g ? "Listo, no publico nada." : "Listo.")).toString()); }
+                    if (!g) {
+                        JSONObject p = new JSONObject(e.optString("texto"));
+                        if (falta.equals("a")) { int k = EnLurveta.cual(l); if (k != 0) p.put("cual", k < 0 ? "ultimo" : String.valueOf(k)); else p.put("a", t.replaceAll("(?i)^(?:a|al|el de|la de|de)\\s+", "").replaceAll("[.]+$", "")); }
+                        else p.put(falta, "texto".equals(falta) ? t.replaceAll("(?i)^(?:que diga|dile que|dile|resp[oó]ndele que|que)\\s+", "") : t.replaceAll("[.]+$", ""));
+                        return ordenar(new JSONArray().put(p).toString());
+                    }
+                    if (falta.equals("confirmar")) {
+                        String cambia = EnLurveta.cambia(l);
+                        if (!cambia.isEmpty()) { esperar("guia", cambia, null, null, ""); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", cambia.equals("titulo") ? "¿Cuál título le pongo?" : cambia.equals("categoria") ? "¿Qué es: juego, mod, app, software, ajustes, optimización o video?" : cambia.equals("archivo") ? "¿Qué archivo publico?" : "¿Qué descripción le pongo?")).toString()); }
+                        if (l.matches("^(?:si|claro|dale|hazlo|hagale|publicalo|publicala|publica|ok|okay|listo|de una|adelante|por supuesto|asi esta bien|esta bien)\\b.{0,40}$") && !l.matches(".*\\bno\\b.*")) {
+                            publicacion = lurveta.entregarGuia();
+                            if (publicacion == null) return ordenar("[{\"tipo\":\"decir\",\"texto\":\"Ya no tengo ese borrador. Di «ayúdame a publicar» y lo armamos otra vez.\"}]");
+                            if (publicacion.optBoolean("requiereDeclaracion")) {
+                                esperar("publicar", "declarar", null, null, null);
+                                return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Es un juego, y Lurveta pide una declaración tuya antes de publicarlo. ¿Declaras que tienes los derechos para publicar este juego?")).toString());
+                            }
+                            return ordenar(new JSONArray().put(new JSONObject().put("tipo", "publicar_subir").put("declara", false)).toString());
+                        }
+                        if (l.matches("^no\\b.{0,30}$")) { esperar("guia", "confirmar", null, null, ""); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "¿Qué cambio: el título, la descripción, la categoría o el archivo? Si no la quieres publicar, di «cancela».")).toString()); }
+                        lurveta.dejarGuia();
+                        throw new IllegalStateException("pedido nuevo");
+                    }
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", TIPO_LURVETA).put("que", "guia").put("campo", falta).put("valor", EnLurveta.respuesta(falta, t))).toString());
                 }
                 // «¿Miro por la cámara o la pantalla?»: la respuesta dice a dónde; otra cosa es un pedido nuevo
                 if ("mirar".equals(e.optString("tipo"))) {
@@ -2085,6 +2118,7 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, true, MIRAR_DONDE);
             }
             case "foto": return foto(a.optString("modo", "tomar"), "frente".equals(a.optString("lado")), a.optInt("espera", 0));
+            case "lurveta": return lurveta.hacer(a);
             case "codigo": return cuido.codigo(a.optString("modo"));
             case "estafa": return cuido.estafa(a.optString("modo"));
             case "avisos": return avisos(a.optString("modo"), a.optString("quien").trim(), a.optInt("minutos", 0));
@@ -2142,7 +2176,7 @@ public class ManosNexa extends AccessibilityService {
             case "planes": return planes(a.optString("cual"));
             case "hilo": {
                 if ("olvidar".equals(a.optString("modo"))) {
-                    cuido.olvidar(); conversa.olvidar(); olvidarPersona(); espera = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = "";
+                    cuido.olvidar(); lurveta.olvidar(); conversa.olvidar(); olvidarPersona(); espera = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = "";
                     return new Hecho(tipo, true, "Listo, empecemos de nuevo.");
                 }
                 String[] dicha = conversa.respuesta();
@@ -2183,7 +2217,7 @@ public class ManosNexa extends AccessibilityService {
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
     // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
-    private static final String PRIVADO = "mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa";
+    private static final String PRIVADO = "mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta";
 
     /** El celular está bloqueado de verdad: hace falta PIN, patrón, huella o contraseña para entrar. */
     private boolean bloqueadoDeVerdad() {
@@ -2197,6 +2231,15 @@ public class ManosNexa extends AccessibilityService {
     void tarjetaDeCuido(String titulo, String texto, String nota) { if (panel != null) panel.tarjetaBloqueo(titulo, texto, nota); }
     Hecho faltaVerAvisos(String tipo) { Hecho h = sinAccesoAMensajes(tipo); return h != null ? h : new Hecho(tipo, false, "Todavía no pude ver tus notificaciones. Pídemelo otra vez en un momento."); }
     Mensajes.Chat chatEnLectura() { if (enLectura()) for (Mensajes.Chat c : MensajesNexa.pendientes()) if (c.clave.equals(lecturaClave)) return c; return null; }
+    void esperarDe(String tipo, String falta, String texto) { esperar(tipo, falta, null, null, texto); }
+    String escritoPara(String quien, String dicho) { return comoSeEscribe(quien, dicho); }
+    /** Lo lee y da tres segundos para decir «espera»: 1 = que salga, -1 = lo paró, -2 = no se oyó claro (hay que preguntar). */
+    int tresSegundos(String aviso) {
+        String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso)), lo = oido == null ? "" : norma(oido);
+        if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto)\\b.*")) return -1;
+        return oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO)) ? -2 : 1;
+    }
+    Hecho pideArchivos() { return publicar("", ""); }
     /** Un paso que nace de un «sí» a algo que Nexa ofreció. */
     void ordenDeCuido(String paso) { paraPanel = true; if (!ordenar("[" + paso + "]")) paraPanel = false; }
     /** El texto de la app de delante, sin lo de Nexa, el inicio ni una app vetada (de esa no se lee nada). */
@@ -2234,6 +2277,7 @@ public class ManosNexa extends AccessibilityService {
         for (int i = 0; i < pasos.length(); i++) { JSONObject a = pasos.optJSONObject(i); if (a != null && a.optString("tipo").matches(PRIVADO)) { t = a.optString("tipo"); break; } }
         if (t.matches("mensajes|responder")) return "Tus mensajes son privados. " + ABRE + ", y te los leo.";
         if (t.matches("agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho")) return "Tu agenda es privada. " + ABRE + ", y te la digo.";
+        if (t.equals("lurveta")) return "Lo de tu cuenta de Lurveta es privado. " + ABRE + ", y te lo digo.";
         if (t.equals("codigo")) return "Un código no se dice con el celular bloqueado. " + ABRE + ", y te lo digo.";
         if (t.matches("camara|foto")) return "La cámara es privada. " + ABRE + ", y la uso.";
         if (t.matches("ubicacion|lugares|lugar_guardar|lugar_quitar")) return "Dónde estás es privado. " + ABRE + ", y te lo digo.";
@@ -2259,7 +2303,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
+    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -2539,7 +2583,7 @@ public class ManosNexa extends AccessibilityService {
 
     void olvidarTodo() {
         DatosNexa.borrar(this);
-        cuido.olvidar(); conversa.olvidar(); olvidarPersona(); espera = null; pendientes = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = ""; ultimoA = ""; ultimoTexto = ""; ultimoEscrito = "";
+        cuido.olvidar(); lurveta.olvidar(); conversa.olvidar(); olvidarPersona(); espera = null; pendientes = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = ""; ultimoA = ""; ultimoTexto = ""; ultimoEscrito = "";
     }
 
     /** El tope contra el correo basura: null si puede salir. */
@@ -4139,6 +4183,8 @@ public class ManosNexa extends AccessibilityService {
 
     // Con un chat recién leído, las formas cortas hablan de él. Devuelve los pasos, o null si la frase no es de esto.
     private String deLaLectura(String texto) {
+        // 0.7: lo último de lo que se habló manda: si fue Lurveta, «ábreme el segundo» y «respóndele que…» son de Lurveta
+        if (lurveta.desde() > (enLectura() ? lecturaHasta - 300000 : 0)) { String deLurveta = lurveta.sigue(texto); if (deLurveta != null) return "[" + deLurveta + "]"; }
         // 0.7: con un código recién dicho, «repítelo» es ese código
         if (cuido.recien() && norma(texto.replaceAll("[¿?¡!.,]+", " ").trim()).matches("(?:nexa )?(?:repite|repitelo|repitemelo|repiteme|otra vez|de nuevo|dimelo otra vez|dilo otra vez|mas (?:despacio|lento)|repitelo mas (?:despacio|lento)|como|no (?:te )?(?:entendi|escuche|oi|alcance))")) return "[{\"tipo\":\"codigo\",\"modo\":\"repite\"}]";
         if (!enLectura()) return null;
@@ -6067,7 +6113,7 @@ public class ManosNexa extends AccessibilityService {
     // ── Publicar en Lurveta un archivo del teléfono ─────────────────────────────
     private volatile JSONObject publicacion;        // { ruta, borrador, requiereDeclaracion } mientras espera el «sí»
 
-    private boolean veArchivos() {
+    boolean veArchivos() {
         if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
         return checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
     }
@@ -6119,6 +6165,8 @@ public class ManosNexa extends AccessibilityService {
         esperar("publicar", "confirmar", null, null, orden);
         return new Hecho("publicar", true, t.toString());
     }
+
+    private static final String TIPO_LURVETA = "lurveta";
 
     /** La persona dijo que sí: sube el archivo a su espacio de Lurveta y lo publica. */
     private Hecho publicarSubir(boolean declara) {

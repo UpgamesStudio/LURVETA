@@ -2,6 +2,7 @@
 # no paga ni abre el banco. Qué se paga no queda en el registro del teléfono.
 preparar
 P='paso:|fin ok|panel: dice|recordatorios:|prueba: (repite|recordatorios)'
+gancho "--es oido_prueba 1" 1
 gancho "--es rec_limpia 1" 1
 $ADB logcat -c || true
 echo "=== 0.7 LO QUE SE REPITE ==="

@@ -70,7 +70,7 @@ public class OrdenesPrueba {
         es("busca videos de gatos en TikTok", "[{\"tipo\":\"buscar\",\"texto\":\"videos de gatos\",\"donde\":\"tiktok\"}]");
         es("busca Soda Stereo en Spotify", "[{\"tipo\":\"buscar\",\"texto\":\"Soda Stereo\",\"donde\":\"spotify\"}]");
         es("busca WhatsApp en la Play Store", "[{\"tipo\":\"buscar\",\"texto\":\"WhatsApp\",\"donde\":\"play store\"}]");
-        es("busca juegos de terror en Lurveta", null);
+        es("busca juegos de terror en Lurveta", "[{\"tipo\":\"lurveta\",\"que\":\"buscar\",\"texto\":\"juegos de terror\"}]");      // 0.7: ya no pasa por el chat; busca en el catálogo
         es("pon videos de recetas en YouTube", "[{\"tipo\":\"video\",\"texto\":\"recetas\",\"app\":\"youtube\"}]");
         es("pon el tráiler de Dune en YouTube", "[{\"tipo\":\"musica\",\"texto\":\"el tráiler de Dune\",\"app\":\"youtube\"}]");
         es("pon bailes en tiktok", "[{\"tipo\":\"video\",\"texto\":\"bailes\",\"app\":\"tiktok\"}]");
@@ -126,7 +126,7 @@ public class OrdenesPrueba {
         es("¿qué es una batería de litio y cómo se cuida?", null);
         es("qué porcentaje de batería tengo", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
         es("cómo voy de batería", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
-        es("¿qué hay nuevo en Lurveta?", null);
+        es("¿qué hay nuevo en Lurveta?", "[{\"tipo\":\"lurveta\",\"que\":\"novedades\"}]");
         es("organiza mis fotos de ayer en un álbum", null);
         if (!Ordenes.esPregunta("¿qué hay nuevo en Lurveta?") || !Ordenes.esPregunta("cómo van mis publicaciones") || Ordenes.esPregunta("organiza mis fotos de ayer")) { mal++; System.out.println("  ✗ esPregunta"); } else bien++;
         // Abrir un chat sin escribir ni enviar (el fallo del sticker empezó porque esto no era una orden directa)
@@ -197,7 +197,7 @@ public class OrdenesPrueba {
         es("busca juegos de pc en la play store", "[{\"tipo\":\"buscar\",\"texto\":\"juegos de pc\",\"donde\":\"play store\"}]");
         es("busca arepas", "[{\"tipo\":\"buscar\",\"texto\":\"arepas\"}]");
         es("googlea el clima de Bogotá", "[{\"tipo\":\"buscar\",\"texto\":\"el clima de Bogotá\"}]");
-        es("busca juegos de carros en Lurveta", null);                 // el catálogo de Lurveta lo busca Nexa en el servidor
+        es("busca juegos de carros en Lurveta", "[{\"tipo\":\"lurveta\",\"que\":\"buscar\",\"texto\":\"juegos de carros\"}]");
         es("pon Soda Stereo en Spotify", "[{\"tipo\":\"musica\",\"texto\":\"Soda Stereo\",\"app\":\"spotify\"}]");   // el camino que ya funciona en su teléfono: no se toca
         es("busca De música ligera en Spotify", "[{\"tipo\":\"buscar\",\"texto\":\"De música ligera\",\"donde\":\"spotify\"}]");
         es("busca juesgos de oc en YouTube", "[{\"tipo\":\"buscar\",\"texto\":\"juesgos de oc\",\"donde\":\"youtube\"}]");

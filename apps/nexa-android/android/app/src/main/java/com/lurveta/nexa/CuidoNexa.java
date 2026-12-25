@@ -94,13 +94,13 @@ final class CuidoNexa {
         }, "código");
     }
 
-    private interface Paso { boolean hacer(); }
+    interface Paso { boolean hacer(); }
 
     /**
      * Dice algo en cuanto se pueda. `p` devuelve false si solo pudo avisar (bloqueado, en llamada): entonces se vuelve a
      * intentar al desbloquear o al colgar, sin repetir el aviso, y se deja a los diez minutos: un código ya venció.
      */
-    private void cuandoPueda(final Paso p, final String que) {
+    void cuandoPueda(final Paso p, final String que) {
         soltar(que);
         final long tope = SystemClock.elapsedRealtime() + VIVE;
         final String[] avisado = { "" };

@@ -258,6 +258,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("abierta_ms")) { PanelNexa.pruebaAbiertaMs = Long.parseLong(i.getStringExtra("abierta_ms")); Log.i("ManosNexa", "prueba: conversación abierta por " + PanelNexa.pruebaAbiertaMs + " ms"); return; }
             if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
             // 0.7: la próxima de cada uno que se repite, sin decir qué es
+            if (i.hasExtra("lurveta_sondeo")) { if (ManosNexa.viva != null) ManosNexa.viva.lurveta.sondearYa(); return; }
             // 0.7: los dos avisos de «Te cuido», encendidos o apagados: «codigos=0;estafas=1»
             if (i.hasExtra("cuido")) { String cu = i.getStringExtra("cuido"); if (cu.contains("codigos=")) Ajustes.codigosSolos(app, cu.contains("codigos=1")); if (cu.contains("estafas=")) Ajustes.avisaEstafas(app, cu.contains("estafas=1")); Log.i("ManosNexa", "prueba: cuido " + cu); return; }
             if (i.hasExtra("rec_proximos")) { for (Recordatorios.R r : RecordatoriosNexa.leer(app)) Log.i("ManosNexa", "prueba: repite=" + r.repite + " próxima=" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(new java.util.Date(r.cuando)) + " pendiente=" + (r.pendiente > 0) + " hecho=" + (r.hecho > 0)); return; }

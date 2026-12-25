@@ -148,6 +148,11 @@ final class Ajustes {
     /** 0.7: decir solo los códigos que llegan. En la pública viene apagado y se enciende en los ajustes o por voz. */
     static boolean codigosSolos(Context c) { return p(c).getBoolean("codigos_solos", !BuildConfig.PUBLICA); }
     static void codigosSolos(Context c, boolean si) { p(c).edit().putBoolean("codigos_solos", si).apply(); }
+    /** 0.7: decir en voz alta los avisos de Lurveta, y hasta cuál se dijeron. */
+    static boolean lurvetaVoz(Context c) { return p(c).getBoolean("lurveta_voz", false); }
+    static void lurvetaVoz(Context c, boolean si) { p(c).edit().putBoolean("lurveta_voz", si).apply(); }
+    static long lurvetaCursor(Context c) { return p(c).getLong("lurveta_cursor", 0); }
+    static void lurvetaCursor(Context c, long v) { p(c).edit().putLong("lurveta_cursor", v).apply(); }
     /** 0.7: avisar sola de los mensajes con señales de estafa. */
     static boolean avisaEstafas(Context c) { return p(c).getBoolean("avisa_estafas", true); }
     static void avisaEstafas(Context c, boolean si) { p(c).edit().putBoolean("avisa_estafas", si).apply(); }
