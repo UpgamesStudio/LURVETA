@@ -5293,7 +5293,8 @@ public class ManosNexa extends AccessibilityService {
         if (enLlamada()) return "en una llamada";
         if (emergencia != null && emergencia.activa()) return "emergencia";
         if (panel != null && panel.enUso()) return "Nexa está hablando contigo";
-        try { if (vetadaDelante()) return "encima de un banco"; } catch (Exception ignorada) { /* sin ventana: se sigue */ }
+        // La ventana de delante, y también la última app que se vio delante (al desbloquear la ventana puede tardar en llegar)
+        try { if (vetadaDelante() || Vetadas.paquete(ultimaAppDelante)) return "encima de un banco"; } catch (Exception ignorada) { /* sin ventana: se sigue */ }
         return null;
     }
     boolean conTalkBack() {
