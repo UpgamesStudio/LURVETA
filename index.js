@@ -1393,8 +1393,14 @@ const nexusDeps = {
     Juego, Usuario, Favorito, series, search: searchModule, recommendations,
     academy: null,   // se enlaza más abajo, cuando Academy ya está registrada (Nexa consulta su catálogo)
 };
+// Nexa 0.6.7: versiones de la app Android. Las rutas de Nexa que usa la APP rechazan (426) una versión menor a la mínima;
+// la web de Nexa no se toca. Va antes de las rutas para que el bloqueo corra primero. NEXA_APP_SIN_BLOQUEO=1 lo apaga.
+const VersionApp = require('./modulos/nexus/versionApp');
+let almacenApp = null;
+const versionApp = VersionApp.crear({ repo: VersionApp.repoMongo(mongoose), almacen: () => (almacenApp = almacenApp || require('./modulos/almacenamiento').crear()), logger });
+app.use(VersionApp.RUTAS_APP, versionApp.exigir);
 const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
-require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
+require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger, versionApp });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
 require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaje, Notificacion });   // Nexa 0.7: asistente dentro de Lurveta (solo la cuenta que pregunta)
 // ================================================================================================
 
