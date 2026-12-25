@@ -49,8 +49,9 @@ $ADB shell cmd uimode night no > /dev/null 2>&1 || true
 marca 'NO MOLESTAR Y DESLIZAR' 'mensaje del día|panel: dice|prueba:' 30
 
 # 6. Encima de un banco no sale (para esta prueba, Ajustes cuenta como banco), y sale en el siguiente desbloqueo
-gancho "--es vetada_prueba com.android.settings" 1
 $ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1 || true; sleep 3
+gancho "--es vetada_prueba com.android.settings" 1
+echo "delante, antes del desbloqueo: $($ADB shell dumpsys activity activities | grep -m1 topResumedActivity)"
 md reiniciar; md hora:9; md desbloqueo 4
 gancho "--es vetada_prueba ''" 1
 $ADB shell input keyevent 3; sleep 2

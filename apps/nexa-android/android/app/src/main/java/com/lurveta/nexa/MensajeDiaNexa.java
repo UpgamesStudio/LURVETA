@@ -83,7 +83,7 @@ final class MensajeDiaNexa {
     /** hablar: si lo dice él mismo (al desbloquear). Al pedirlo, lo dice la respuesta normal de Nexa. */
     private static void mostrar(final ManosNexa m, final int i, final boolean hablar) {
         ui.post(() -> {
-            quitar(m, false);
+            quitarYa(m, false);      // en el acto: si pasara por la cola, quitaría el banner nuevo
             final boolean voz = hablar && !m.callado() && !m.conTalkBack();
             View v = armar(m, i, voz || !hablar);
             WindowManager wm = (WindowManager) m.getSystemService(Context.WINDOW_SERVICE);
@@ -106,8 +106,10 @@ final class MensajeDiaNexa {
     }
 
     /** Cerrar: con un toque o deslizándolo. Si Nexa lo estaba diciendo, se calla. */
-    static void quitar(ManosNexa m, boolean porLaPersona) {
-        ui.post(() -> {
+    static void quitar(ManosNexa m, boolean porLaPersona) { ui.post(() -> quitarYa(m, porLaPersona)); }
+
+    private static void quitarYa(ManosNexa m, boolean porLaPersona) {
+        {
             if (soloSeVa != null) { ui.removeCallbacks(soloSeVa); soloSeVa = null; }
             final View v = vista;
             vista = null;
@@ -115,7 +117,7 @@ final class MensajeDiaNexa {
             if (porLaPersona) { Registro.i(TAG, "mensaje del día: cerrado"); m.mensajeDiaCallar(); }
             Runnable fuera = () -> { try { ((WindowManager) m.getSystemService(Context.WINDOW_SERVICE)).removeView(v); } catch (Exception ignorada) { /* ya no estaba */ } };
             if (animacionesApagadas(m)) fuera.run(); else v.animate().alpha(0f).setDuration(180).withEndAction(fuera).start();
-        });
+        }
     }
 
     static boolean visible() { return vista != null; }
