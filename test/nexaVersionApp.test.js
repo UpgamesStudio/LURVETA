@@ -99,6 +99,70 @@ async function pasa(api, req) { let siguio = false; const res = respuesta(); awa
     nota(V.RUTAS_APP.includes('/nexus/plan') && V.RUTAS_APP.includes('/nexus/manos') && V.RUTAS_APP.includes('/nexus/chat') && V.RUTAS_APP.includes('/nexus/pantalla') && V.RUTAS_APP.includes('/nexus/atender'), 'plan, manos, charla, imágenes y «contesto por ti» se bloquean');
     nota(!V.RUTAS_APP.some(x => x.startsWith('/auth') || x.startsWith('/nexus/app') || x === '/nexus/status'), 'la sesión, la actualización y el estado quedan abiertos');
 
+    // ── Publicar desde GitHub con la clave que solo sirve para publicar ──
+    const CLAVE = 'k'.repeat(20) + crypto.randomBytes(16).toString('hex');
+    const repoG = V.repoMemoria(), AG = almacenFalso(), avisos = [];
+    const apiG = V.crear({ repo: repoG, almacen: () => AG, logger: { info() {}, warn: x => avisos.push(String(x)) }, env: { NEXA_APP_PUBLICAR_CLAVE: CLAVE } });
+    const rutas = {};
+    const sesion = (req, res, next) => req.headers.authorization === 'Bearer dueno' ? (req.usuario = 'dueno', next()) : res.status(401).json({ ok: false });
+    const dueno_ = (req, res, next) => req.usuario === 'dueno' ? next() : res.status(403).json({ ok: false });
+    apiG.registrar({ get: (p, ...f) => { rutas['GET ' + p] = f; }, post: (p, ...f) => { rutas['POST ' + p] = f; } }, { verificarToken: sesion, soloDueno: dueno_ });
+    const llamar = async (clave, headers, body = {}, ip = '1.2.3.4', params = {}) => {
+        const res = respuesta(), f = rutas[clave], req = { headers, body, ip, params };
+        let i = 0; const next = async () => { const fn = f[++i]; if (fn) await fn(req, res, next); };
+        await f[0](req, res, next); return { res, req };
+    };
+    nota(V.clavePublicarValida(CLAVE, { NEXA_APP_PUBLICAR_CLAVE: CLAVE }) && !V.clavePublicarValida(CLAVE + 'x', { NEXA_APP_PUBLICAR_CLAVE: CLAVE }) && !V.clavePublicarValida('corta', { NEXA_APP_PUBLICAR_CLAVE: 'corta' }) && !V.clavePublicarValida(CLAVE, {}), 'la clave se compara completa, pide 32 caracteres o más y sin la variable está apagada');
+    const apkG = crypto.randomBytes(12 * 1024 * 1024 + 7), shaG = crypto.createHash('sha256').update(apkG).digest('hex');
+    let x = await llamar('POST /nexus/app/publicar/iniciar', { 'x-nexa-publicar': CLAVE }, { codigo: 16, nombre: '0.6.9', sha256: shaG, bytes: apkG.length, cambios: 'Burbuja Horizonte' });
+    nota(x.res.cuerpo?.ok && x.res.cuerpo.partes.length === 2 && x.req.usuario === 'github', 'con la clave, GitHub inicia la subida (sin sesión)', JSON.stringify(x.res.cuerpo));
+    AG.subir(x.res.cuerpo.subida, 1, apkG.subarray(0, 10485760)); AG.subir(x.res.cuerpo.subida, 2, apkG.subarray(10485760));
+    x = await llamar('POST /nexus/app/publicar/completar', { 'x-nexa-publicar': CLAVE }, { codigo: 16, subida: x.res.cuerpo.subida });
+    nota(x.res.cuerpo?.ok && x.res.cuerpo.version.codigo === 16 && (await repoG.version(16)).por === 'github', 'y la completa: queda publicada, con «github» como quien la subió');
+    nota((await repoG.ajuste()).minimo === 0, 'publicar no cambia la versión mínima: no bloquea ninguna anterior');
+    x = await llamar('POST /nexus/app/minimo', { 'x-nexa-publicar': CLAVE }, { codigo: 16 });
+    nota(x.res.codigo === 401 && (await repoG.ajuste()).minimo === 0, 'la clave no sirve para cambiar la mínima');
+    x = await llamar('GET /nexus/app/version', { 'x-nexa-publicar': CLAVE });
+    nota(x.res.codigo === 401, 'ni para leer versiones');
+    x = await llamar('GET /nexus/app/apk/:codigo', { 'x-nexa-publicar': CLAVE }, {}, '1.2.3.4', { codigo: '16' });
+    nota(x.res.codigo === 401, 'ni para descargar la APK');
+    x = await llamar('POST /nexus/app/publicar/iniciar', { 'x-nexa-publicar': 'otra-clave-que-no-es-la-buena-1234567890' }, { codigo: 17, nombre: '0.7.0', sha256: shaG, bytes: 4096 });
+    nota(x.res.codigo === 403 && !(await repoG.ajuste()).pendiente, 'con otra clave: 403 y no empieza nada');
+    nota(!avisos.some(a => a.includes(CLAVE) || a.includes('otra-clave')), 'ninguna clave queda en los registros');
+    for (let i = 0; i < 10; i++) await llamar('POST /nexus/app/publicar/iniciar', { 'x-nexa-publicar': 'mala' + i }, {}, '9.9.9.9');
+    x = await llamar('POST /nexus/app/publicar/iniciar', { 'x-nexa-publicar': CLAVE }, { codigo: 17, nombre: '0.7.0', sha256: shaG, bytes: 4096 }, '9.9.9.9');
+    nota(x.res.codigo === 429, 'diez claves malas desde la misma dirección la frenan una hora');
+    x = await llamar('POST /nexus/app/publicar/iniciar', { authorization: 'Bearer dueno' }, { codigo: 17, nombre: '0.7.0', sha256: shaG, bytes: 4096 });
+    nota(x.res.cuerpo?.ok, 'la sesión del dueño sigue publicando como antes');
+    const sinClaveSrv = V.crear({ repo: V.repoMemoria(), almacen: () => AG, logger: { info() {}, warn() {} }, env: {} });
+    const r3 = {}; sinClaveSrv.registrar({ get() {}, post: (p, ...f) => { r3[p] = f; } }, { verificarToken: sesion, soloDueno: dueno_ });
+    const res3 = respuesta(); await r3['/nexus/app/publicar/iniciar'][0]({ headers: { 'x-nexa-publicar': CLAVE }, body: {}, ip: '5.5.5.5' }, res3, () => {});
+    nota(res3.codigo === 403, 'sin NEXA_APP_PUBLICAR_CLAVE en el servidor, publicar con clave está apagado');
+
+    // ── El script que usa GitHub (scripts/publicar-apk-nexa.js), contra un servidor simulado ──
+    const P = require('../scripts/publicar-apk-nexa');
+    const GRADLE = "android {\n  defaultConfig {\n        versionCode 18\n        versionName \"0.7.1\"\n  }\n}\n";
+    nota(P.versionDe(GRADLE).codigo === 18 && P.versionDe(GRADLE).nombre === '0.7.1', 'lee versionCode y versionName del build.gradle');
+    let sinVersion = false; try { P.versionDe('nada'); } catch (_) { sinVersion = true; }
+    nota(sinVersion, 'sin versión en el build.gradle no publica');
+    const vistos = [];
+    const fetchFalso = async (url, o) => {
+        vistos.push({ url, metodo: o.method, cab: o.headers });
+        if (url.endsWith('/nexus/app/publicar/iniciar') || url.endsWith('/nexus/app/publicar/completar')) {
+            const { res } = await llamar('POST ' + url.replace('https://api.prueba', ''), Object.fromEntries(Object.entries(o.headers).map(([k, v]) => [k.toLowerCase(), v])), JSON.parse(o.body), '7.7.7.7');
+            return { ok: res.codigo === 200, status: res.codigo, json: async () => res.cuerpo };
+        }
+        const u = new URL(url); AG.subir(u.searchParams.get('subida'), Number(u.searchParams.get('parte')), Buffer.from(o.body));
+        return { ok: true, status: 200 };
+    };
+    const lineas = [];
+    const apk18 = crypto.randomBytes(3 * 1024 * 1024);
+    const pub = await P.publicar({ apk: apk18, gradle: GRADLE, cambios: 'Nexa en Lurveta', api: 'https://api.prueba', clave: CLAVE, fetch: fetchFalso, log: l => lineas.push(l) });
+    nota(pub.codigo === 18 && (await repoG.version(18)).sha256 === crypto.createHash('sha256').update(apk18).digest('hex'), 'el script sube la APK por partes y el servidor la publica con su SHA-256', lineas.join(' | '));
+    nota(!lineas.some(l => l.includes(CLAVE)) && vistos.filter(v => v.metodo === 'PUT').every(v => !JSON.stringify(v.cab).includes(CLAVE)), 'la clave no se imprime ni viaja al almacenamiento');
+    let sinClave = false; try { await P.publicar({ apk: apk18, gradle: GRADLE, clave: '', fetch: fetchFalso, log() {} }); } catch (_) { sinClave = true; }
+    nota(sinClave, 'sin la clave, el script no intenta nada');
+
     console.log(`\nVersiones de la app: ${bien} bien · ${mal} mal`);
     process.exit(mal ? 1 : 0);
 })();
