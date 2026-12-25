@@ -246,8 +246,10 @@ jobs:
     timeout-minutes: 65
     strategy:
       fail-fast: false
+      # La 0.7 usa la mitad de las máquinas a la vez, para no hacer esperar a la versión que está por salir. Empieza por lo más nuevo
+      max-parallel: ${{ startsWith(github.head_ref, 'claude/nexa-publica') && 8 || 16 }}
       matrix:
-        tramo: ['04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19']
+        tramo: ['15', '16', '17', '19', '18', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
