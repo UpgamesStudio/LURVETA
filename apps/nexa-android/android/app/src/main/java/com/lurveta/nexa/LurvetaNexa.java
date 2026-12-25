@@ -97,6 +97,7 @@ final class LurvetaNexa {
         hablamosDe("numeros");
         if (!"comparar".equals(a.optString("modo"))) { String x = r.optString("texto"); int k = x.indexOf(" La anterior, «"); return di(k > 0 ? x.substring(0, k) : x); }
         JSONObject c = r.optJSONObject("comparacion");
+        if (c == null && !r.optString("comparar").isEmpty()) return di("Comparar tus publicaciones viene con Premium, el mismo plan de Lurveta. Los números de cada una te los digo siempre. " + r.optString("texto"));
         if (c == null) return di("Es tu primera publicación, así que no hay otra con qué compararla. " + r.optString("texto"));
         JSONObject n = r.getJSONObject("numeros"), n2 = c.getJSONObject("numeros"), p = r.getJSONObject("publicacion"), p2 = c.getJSONObject("publicacion");
         return di(EnLurveta.compara(p.optString("titulo"), new long[] { n.optLong("descargas"), n.optLong("favoritos"), n.optLong("comentarios") },

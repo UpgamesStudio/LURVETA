@@ -692,7 +692,7 @@
 
   // ── Que Nexa use el teléfono ────────────────────────────────────────────────
   // Lo que solo contesta o guarda algo: no hay «pasos» que mostrar, la respuesta va a la conversación
-  const DICE = /^(?:info|hora|fecha|bateria|almacenamiento|red|decir|capacidades|agenda|recordatorio|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|recordatorio_respuesta|lugares|lugar_guardar|lugar_quitar|ubicacion|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|mensajes|responder|camara|pantalla|resumen|repite|siguiente|emergencia_contacto|notificaciones|apagar)$/;
+  const DICE = /^(?:info|hora|fecha|bateria|almacenamiento|red|decir|capacidades|agenda|recordatorio|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|recordatorio_respuesta|lugares|lugar_guardar|lugar_quitar|ubicacion|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar|mensajes|responder|camara|pantalla|resumen|repite|siguiente|emergencia_contacto|notificaciones|apagar)$/;
   const cita = t => (t ? `«${String(t).slice(0, 28)}${String(t).length > 28 ? '…' : ''}»` : '');
   function etiqueta(p) {
     const app = mayus(p.app || p.texto || 'la app'), q = cita(p.texto), a = (v, hecho, ahora, falta) => ({ verbo: v, hecho, ahora, falta });

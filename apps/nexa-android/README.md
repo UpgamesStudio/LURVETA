@@ -445,3 +445,23 @@ npm run apk        # android/app/build/outputs/apk/prueba/debug/app-prueba-debug
 Hace falta el SDK de Android (plataforma 36) y Java 21. Sin los secretos `NEXA_KEYSTORE_*` sale una versión de
 prueba firmada con una clave temporal: para actualizarla hay que desinstalar la anterior. Para repartirla a más
 personas hace falta una clave de firma propia guardada en los secretos del repositorio.
+
+### Lo que hace sola (0.7)
+
+`Automaticas.java` entiende cuándo y qué, en cualquier orden («pon mi música cuando conecte los audífonos», «avísale a mamá
+cuando llegue a casa»); `AutomaticasNexa.java` recibe las señales de Android y las cumple.
+
+| Señal | De dónde sale |
+|---|---|
+| despertar | el primer desbloqueo de la mañana, después del mensaje del día |
+| dormir | «buenas noches», «me voy a dormir», o de noche al ponerlo a cargar |
+| audífonos, carro | Android avisa al conectarlos; el carro se reconoce por el bluetooth que la persona confirmó, o por el modo carro |
+| cargador | Android avisa |
+| llegar, salir | la ubicación aproximada, solo si hay alguna guardada; entra a 150 m y sale a 300 m |
+| una hora | alarma exacta, y sigue tras reiniciar |
+
+- Antes de hacerla la dice y espera unos segundos: «espera» la frena. En una llamada, en una emergencia o con un banco delante no arranca.
+- Escribir o llamar pregunta siempre. Pagar, borrar, publicar y apagar el celular no se pueden guardar.
+- Lo que abre una pantalla o lee lo privado espera a que se desbloquee. Todo queda en el teléfono; el lugar no va al registro.
+- En la pública vienen con Premium (hasta 10) y Avanzado (sin tope): lo dice el servidor. Los recordatorios, también los que se repiten, son gratis.
+- Pruebas: `AutomaticasPrueba.java` (unas 250 frases) y el tramo 19 del emulador.

@@ -17,8 +17,9 @@ public class RecordatorioAviso extends BroadcastReceiver {
         if (RecordatoriosNexa.LISTO.equals(a) && ids != null) RecordatoriosNexa.listo(c, ids);
         else if (RecordatoriosNexa.LUEGO.equals(a) && ids != null) RecordatoriosNexa.posponer(c, ids, Recordatorios.LUEGO_MIN);
         else if (RecordatoriosNexa.SUENA.equals(a)) RecordatoriosNexa.alSonar(c);
+        else if (AutomaticasNexa.SUENA.equals(a)) AutomaticasNexa.alSonar(c, i.getLongExtra("cuando", 0));
         // Al encender: unos segundos de margen, para que las manos de Nexa ya estén arriba y lo pueda decir en voz alta
-        else if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) RecordatoriosNexa.programar(c, System.currentTimeMillis() + 25000);
-        else if (Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) RecordatoriosNexa.programar(c);
+        else if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) { RecordatoriosNexa.programar(c, System.currentTimeMillis() + 25000); AutomaticasNexa.leer(c); AutomaticasNexa.programar(c); }
+        else if (Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) { RecordatoriosNexa.programar(c); AutomaticasNexa.leer(c); AutomaticasNexa.programar(c); }
     }
 }

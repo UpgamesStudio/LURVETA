@@ -131,3 +131,9 @@ echo "aviso del plan: $($ADB shell dumpsys notification --noredact | grep -c 'Ya
 marca 'COMPRA CONFIRMADA' "$P|compra:|prueba: ventana" 40
 pedir 'qué trae premium' 6; foto 45-publica-planes
 marca 'VER PLANES' "$P" 20
+
+# 10. Las rutinas que arrancan solas vienen con Premium; los recordatorios, también los que se repiten, son gratis siempre
+pedir 'cuando conecte los audífonos pon mi música' 8
+pedir 'recuérdame tomar la pastilla todos los días a las 8 de la noche' 8
+gancho "--es auto_estado 1" 1
+marca 'SOLA CON PREMIUM' "$P|prueba: autom|recordatorios:" 30

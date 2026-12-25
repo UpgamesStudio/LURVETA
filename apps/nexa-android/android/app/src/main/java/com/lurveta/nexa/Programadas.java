@@ -272,7 +272,7 @@ final class Programadas {
     }
 
 
-    private static String limpiar(String r) {
+    static String limpiar(String r) {
         String t = (r == null ? "" : r).replaceAll("[,;:.]+", " ").replaceAll("\\s+", " ").trim();
         String antes;
         do {

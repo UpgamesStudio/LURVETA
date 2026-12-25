@@ -667,6 +667,9 @@ final class Ordenes {
         if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
         if (Parecido.llano(original).matches("^(?:y )?(?:actualizate|actualizese|actualiza(?:te)?(?: a)? (?:nexa|la app|la aplicacion|tu app|tu aplicacion)|actualizar (?:nexa|la app)|(?:instala|instalame|descarga|descargame|baja|bajame|pon|ponme)(?: la)? (?:actualizacion|version nueva|nueva version|ultima version)(?: de nexa)?|(?:busca|buscar|mira si hay|revisa si hay|hay)(?: alguna| una)? (?:actualizacion(?:es)?|version nueva|nueva version)(?: de nexa)?|(?:quiero |hay que )?actualizar(?:la|te)?|actualizala|ya actualizate)$"))
             return "[" + paso("actualizar") + "]";
+        // 0.7: lo que arranca solo («cuando conecte los audífonos, pon mi música»). Va antes de todo lo que mira solo la acción
+        String sola = Automaticas.entender(original);
+        if (sola != null) return "[" + sola + "]";
         String rutina = Rutinas.entender(Parecido.llano(original), original);
         if (rutina != null) return "[" + rutina + "]";
         // 0.6.7: «a las 11:50 llamar a mamita», «mañana al mediodía escríbele a Nati si ya llegó»: una acción a una hora.

@@ -260,6 +260,11 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("abierta_ms")) { PanelNexa.pruebaAbiertaMs = Long.parseLong(i.getStringExtra("abierta_ms")); Log.i("ManosNexa", "prueba: conversación abierta por " + PanelNexa.pruebaAbiertaMs + " ms"); return; }
             if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
             // 0.7: la próxima de cada uno que se repite, sin decir qué es
+            // 0.7: lo que arranca solo, sin audífonos ni viajes de verdad: «bluetooth|Toyota|1», la hora que se finge y el sitio de ubica_prueba
+            if (i.hasExtra("auto_audio")) { String[] x = i.getStringExtra("auto_audio").split("\\|"); new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (ManosNexa.viva != null) ManosNexa.viva.solas.conectado(x[0], x[1], x[2].equals("1")); }); return; }
+            if (i.hasExtra("auto_hora")) { AutomaticasNexa.pruebaHora = Integer.parseInt(i.getStringExtra("auto_hora")); return; }
+            if (i.hasExtra("auto_lugar")) { if (ManosNexa.viva != null) ManosNexa.viva.solas.estoy(UbicacionNexa.reciente(app, 60000)); return; }
+            if (i.hasExtra("auto_estado")) { for (Automaticas.A x : AutomaticasNexa.leer(app)) Log.i("ManosNexa", "prueba: automática " + x.cuando + " activa=" + x.activa + " una=" + x.una + " pide=" + x.pide + " pasos=" + Rutinas.leer(x.pasos).size()); Log.i("ManosNexa", "prueba: automáticas=" + AutomaticasNexa.leer(app).size()); return; }
             if (i.hasExtra("portada_a")) { Publicar.pruebaPortada = i.getStringExtra("portada_a"); return; }
             if (i.hasExtra("lurveta_sondeo")) { if (ManosNexa.viva != null) ManosNexa.viva.lurveta.sondearYa(); return; }
             // 0.7: los dos avisos de «Te cuido», encendidos o apagados: «codigos=0;estafas=1»

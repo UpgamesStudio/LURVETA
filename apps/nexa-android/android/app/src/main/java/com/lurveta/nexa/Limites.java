@@ -143,6 +143,8 @@ final class Limites {
         + "|(?:toda? |todos |todas )?(?:mis datos(?: personales)?|mi informacion|la informacion mia|mi info|los datos mios|mis cosas guardadas|mi memoria|tu memoria (?:de|sobre) mi|mi historial(?: (?:con nexa|contigo|de nexa))?|nuestras conversaciones|nuestra conversacion|lo que hemos (?:hablado|conversado)))"
         + "(?: (?:por favor|ya|de una|de una vez|del todo|completo|completamente|para siempre|de este celular|de aqui|de tu memoria|de nexa|porfa|pues))*$");
     /** ¿Pide que Nexa borre lo que sabe de la persona? «Olvida eso» o «borra los datos móviles» no lo son. */
+    /** Las rutinas que arrancan solas vienen con un plan. Vacío es «no se sabe»: se pregunta antes de decidir. */
+    static boolean sinRutinas(String plan) { return !"premium".equals(plan) && !"avanzado".equals(plan); }
     static boolean pideBorrarLoMio(String texto) { return BORRAR_LO_MIO.matcher(llano(texto)).matches(); }
 
     // ── Claves dictadas ─────────────────────────────────────────────────────────

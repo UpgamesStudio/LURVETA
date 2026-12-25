@@ -232,6 +232,8 @@ http.createServer((req, res) => {
       res.writeHead(rango ? 206 : 200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Length': b.length - desde });
       return res.end(b.subarray(desde));
     }
+    // El plan de la cuenta (0.7): gratis, sin las rutinas que arrancan solas
+    if (req.method === 'GET' && ruta === '/nexus/app/plan') { console.log('GET /nexus/app/plan'); return json(200, { plan: 'gratis', hasta: null, funciones: [{ id: 'recordatorios', nombre: 'Recordatorios y alarmas', plan: 'gratis', incluida: true }, { id: 'rutinas_solas', nombre: 'Hasta 10 rutinas que arrancan solas', plan: 'premium', incluida: false }] }); }
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
       const f = String(d.frase || ''), ctx = d.contexto || {};

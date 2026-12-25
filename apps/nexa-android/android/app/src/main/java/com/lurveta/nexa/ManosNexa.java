@@ -100,6 +100,7 @@ public class ManosNexa extends AccessibilityService {
     private LlamadasNexa llamadas;
     final CuidoNexa cuido = new CuidoNexa(this);
     final LurvetaNexa lurveta = new LurvetaNexa(this);
+    final AutomaticasNexa solas = new AutomaticasNexa(this);        // 0.7: las rutinas que arrancan solas
     private EmergenciaNexa emergencia;
     volatile boolean paraPanel;                  // el pedido en curso vino del panel o de la voz: el resultado vuelve ahí
     private volatile boolean sinClave;           // el pedido en curso se oyó con la conversación abierta, sin «nexa»: un envío pide un «sí»
@@ -118,6 +119,7 @@ public class ManosNexa extends AccessibilityService {
         // 0.6.7: ¿hay versión nueva? Al encender y cada 6 horas (una consulta pequeña)
         if (ActualizarNexa.activa()) ui.postDelayed(revisarVersion, 20000);
         lurveta.arrancar();
+        solas.arrancar();
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -219,6 +221,7 @@ public class ManosNexa extends AccessibilityService {
     private void apagar() {
         parar = true;
         lurveta.parar();
+        solas.parar();
         ui.removeCallbacks(revisarVersion);
         if (bateriaVigia != null) { try { unregisterReceiver(bateriaVigia); } catch (Exception ignorada) { /* ya no estaba */ } bateriaVigia = null; }
         if (viva == this) viva = null;
@@ -1124,6 +1127,14 @@ public class ManosNexa extends AccessibilityService {
                     if (l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no)\\b.{0,20}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "hacer".equals(e.optString("falta")) ? "Listo, no hice nada" : "Listo, no la guardé")).toString());
                     throw new IllegalStateException("pedido nuevo");
                 }
+                // 0.7: «¿le escribo a mamá?» de una rutina que arrancó sola, y «¿es tu carro?»
+                if ("auto_pide".equals(e.optString("tipo")) || "auto_carro".equals(e.optString("tipo"))) {
+                    boolean carro = "auto_carro".equals(e.optString("tipo"));
+                    boolean si = l.matches("^(?:si|claro|dale|hazlo|hagale|ok|okay|listo|de una|adelante|por supuesto|correcto|exacto|asi es|ese es|envialo|enviaselo|escribele|llamala|llamalo|llama|escribelo|mandalo|mandaselo)\\b.{0,30}$");
+                    if (!si && !l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no|todavia no|ahora no|ahorita no)\\b.{0,25}$")) throw new IllegalStateException("pedido nuevo");
+                    if (carro) return ordenar("[{\"tipo\":\"auto_carro\",\"si\":" + si + "}]");
+                    return ordenar(si ? e.optString("texto") : "[{\"tipo\":\"decir\",\"texto\":\"Listo, esta vez no.\"}]");
+                }
                 // Lugares: «¿lo cambio?», «¿caminando, en carro o en bus?» y la dirección de un sitio que no estaba guardado
                 if ("lugar".equals(e.optString("tipo"))) {
                     String falta = e.optString("falta");
@@ -2022,7 +2033,18 @@ public class ManosNexa extends AccessibilityService {
                 ActualizarNexa.actualizar(this, this::decirEnVozDesdeFuera);
                 return new Hecho("actualizar", true, "Busco la versión nueva.");
             }
-            case "rutina": return rutina(a.optString("nombre"), a.optBoolean("confirmada"));
+            case "rutina": {
+                Hecho h = rutina(a.optString("nombre"), a.optBoolean("confirmada"));
+                // «Buenas noches» también es la señal de «al dormir» (la suya primero)
+                if (h.ok && Automaticas.buscar("dormir") != null && Parecido.llano(a.optString("nombre")).equals("buenas noches")) ui.postDelayed(() -> solas.senal("dormir"), 9000);
+                return h;
+            }
+            case "auto_crear": return solas.crear(a);
+            case "auto_lista": return solas.lista();
+            case "auto_cambia": return solas.cambia(a.optString("modo"), a.optString("cuando"));
+            case "auto_carro": return solas.carro(a.optBoolean("si"));
+            case "auto_ya": ui.postDelayed(() -> solas.senal(a.optString("cuando")), 5000); return new Hecho(tipo, true, "Que descanses. Me encargo de lo de la noche.");
+            case "revisar": return AutomaticasNexa.revisar(this, a.optString("que"));
             case "rutina_crear": return rutinaCrear(a.optString("nombre"), a.optJSONArray("pasos"), a.optBoolean("confirmada"), false);
             case "rutina_agregar": return rutinaCrear(a.optString("nombre"), a.optJSONArray("pasos"), a.optBoolean("confirmada"), true);
             case "rutinas": return new Hecho(tipo, true, Rutinas.todas(RutinasNexa.cargar(this)));
@@ -2306,7 +2328,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
+    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -2324,6 +2346,7 @@ public class ManosNexa extends AccessibilityService {
 
     /** Al desbloquear la persona: lo que había quedado pendiente se hace ahora. */
     void alDesbloquear() {
+        solas.desbloqueo();
         // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
         String u = urgenteEspera;
         if (u != null) { urgenteEspera = null; if (panel != null) panel.sinAparte(); ui.postDelayed(() -> { if (!ordenar(u)) urgenteEspera = u; }, 1200); return; }
@@ -2585,6 +2608,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     void olvidarTodo() {
+        AutomaticasNexa.olvidar(this);
         DatosNexa.borrar(this);
         cuido.olvidar(); lurveta.olvidar(); conversa.olvidar(); olvidarPersona(); espera = null; pendientes = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = ""; ultimoA = ""; ultimoTexto = ""; ultimoEscrito = "";
     }
@@ -5778,6 +5802,23 @@ public class ManosNexa extends AccessibilityService {
             android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             return nm != null && nm.getCurrentInterruptionFilter() > android.app.NotificationManager.INTERRUPTION_FILTER_ALL;
         } catch (Exception e) { return false; }
+    }
+
+    /** 0.7: ¿se pueden hacer ya esos pasos? Con el teléfono bloqueado, solo los que no abren una pantalla ni leen lo privado. */
+    boolean puedeAhora(String pasos) {
+        if (pantallaLista()) return true;
+        for (java.util.Map<String, String> p : Rutinas.leer(pasos)) { String t = p.getOrDefault("tipo", ""); if (!t.matches(SIN_DESBLOQUEAR) || t.matches("mensajes|agenda|lurveta|ubicacion|avisos|rutina") && !Ajustes.privadoBloqueado(this)) return false; }
+        return true;
+    }
+    /** Una pregunta que Nexa hace por una rutina: queda en la notificación y, si no hay silencio, la dice y escucha. */
+    void preguntarSola(String q) {
+        RecordatoriosNexa.notificar(this, "Nexa pregunta", q, "", true);
+        if (!callado() && !enLlamada()) decirEnVoz(q);
+    }
+    /** Lo que pidió que le recordara al pasar algo («cuando llegue a casa…»). */
+    void avisarSola(String t) {
+        RecordatoriosNexa.notificar(this, "Me pediste que te lo recordara", t, "", true);
+        if (!callado() && !enLlamada()) decirEnVoz(t);
     }
 
     void programadaSuena(final String texto, final String pasos, final long cuando, final boolean tarde) { programadaSuena(texto, pasos, cuando, tarde, null); }
