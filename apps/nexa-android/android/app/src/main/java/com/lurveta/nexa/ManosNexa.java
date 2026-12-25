@@ -2983,7 +2983,8 @@ public class ManosNexa extends AccessibilityService {
                 trato = componer(a, "tu").texto.equals(componer(a, "usted").texto) ? "tu" : Redaccion.tratoDicho(a.optString("texto"));
                 Registro.i(TAG, "mensajes: el trato sale de lo dictado (" + ("tu".equals(trato) ? "de tú" : "como lo dijiste") + "), sin preguntar");
             }
-            Redaccion.Texto x = pulir(a, trato, componer(a, trato));
+            // 0.6.7: una programada ya trae el texto que se le dijo al programar: sale exactamente ese
+            Redaccion.Texto x = a.optBoolean("programada") && !a.optString("texto").trim().isEmpty() ? new Redaccion.Texto(a.optString("texto").trim(), 1, true) : pulir(a, trato, componer(a, trato));
             if (x.texto.isEmpty()) { esperarRecado("texto", a); return new Hecho(tipo, true, ("pregunta".equals(a.optString("modo")) ? "¿Qué le pregunto a " : "¿Qué le escribo a ") + c[0] + "?"); }
             // Una orden con «que» que el teléfono no supo poner de frente y el servidor no pudo pulir: no sale a medias sin
             // que la persona la oiga; una sola pregunta (0.6.1)
@@ -5327,7 +5328,8 @@ public class ManosNexa extends AccessibilityService {
             ui.postDelayed(hacer[0], 8000);
             return;
         }
-        oirCorto(aviso, 7000, dicho -> {
+        // Lo dice en voz alta y escucha unos segundos por si dice «espera»
+        panel.decirYOir(aviso, 5000, dicho -> {
             if (Parecido.llano(dicho == null ? "" : dicho).matches(".*\\b(?:espera|esperate|espere|para|frena|frenala|detente|alto|cancela|cancelala|cancelalo|no|no la hagas|no lo hagas|todavia no|aun no)\\b.*")) {
                 Registro.i(TAG, "programada: frenada por voz");
                 RecordatoriosNexa.notificar(this, "Frenada: " + texto, "No la hice porque dijiste «espera».", "", false);
@@ -5335,7 +5337,7 @@ public class ManosNexa extends AccessibilityService {
                 return;
             }
             ui.post(hacer[0]);
-        });
+        }, null);
     }
 
     void recordatorioSuena(final String texto, final String ids, final boolean pregunta) {

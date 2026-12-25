@@ -321,6 +321,10 @@ final class Redaccion {
             || interrogativo.equals("si") && lv.equals("es") && lcola.matches("^(?:verdad|cierto|necesario|posible|hoy|manana|el|la|los|las|que|un|una|muy tarde|tarde|temprano)\\b.*");
         if (!experimenta && !sujetoAparte) {
             String v2 = verboATu(verbo);
+            // El dictado suele perder la tilde del pasado: «si ya llego» es «si ya llegó» → «¿Ya llegaste?», «si ya comio» → «¿Ya comiste?»
+            boolean conYa = i > 0 && sinTilde(w[i - 1]).equals("ya");
+            if (v2 == null && lv.matches("[a-zñ]{3,}io$")) { v2 = verbo.substring(0, verbo.length() - 2) + "iste"; seguro = conYa; }
+            else if (v2 == null && lv.matches("[a-zñ]{3,}o$") && !lv.matches(".*oy$|^(?:tengo|vengo|digo|hago|pongo|salgo|traigo|oigo|pero|como|solo|todo|algo|mucho|poco|bueno|malo|cuanto|luego|lo|eso|esto|mismo|rato|ahorita)$")) { v2 = verbo.substring(0, verbo.length() - 1) + "aste"; seguro = conYa; }
             if (v2 == null) seguro = false; else verbo = v2;
         }
         b.append(verbo);

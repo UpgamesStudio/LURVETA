@@ -72,6 +72,12 @@ public class ProgramadasPrueba {
         es("lo que repite al programar: qué, a quién, cuándo y el texto exacto", Programadas.queHara(w, "¿Ya llegaste?", c.getTimeInMillis(), ahora, tz), "Mañana a las 12:00 del mediodía, le escribo a Nati por WhatsApp: «¿Ya llegaste?».");
         es("en menos de una hora dice «en N minutos»", Programadas.queHara(Programadas.mapas("[{\"tipo\":\"llamar\",\"contacto\":\"mamita\"}]").get(0), "", ahora + 20 * 60000L, ahora, tz), "En 20 minutos, llamo a mamita.");
 
+        // El dictado pierde la tilde del pasado: «si ya llego» es «¿Ya llegaste?», no «¿Ya llego?»
+        es("«si ya llego» → «¿Ya llegaste?»", Redaccion.pregunta("si ya llego", "tu").texto, "¿Ya llegaste?");
+        es("«si ya comio» → «¿Ya comiste?»", Redaccion.pregunta("si ya comio", "tu").texto, "¿Ya comiste?");
+        es("«que si ya almorzo» → «¿Ya almorzaste?»", Redaccion.pregunta("que si ya almorzo", "tu").texto, "¿Ya almorzaste?");
+        es("«si tiene hambre» sigue igual", Redaccion.pregunta("si tiene hambre", "tu").texto, "¿Tienes hambre?");
+
         // ── Avisos por la batería ──
         es("«avisame cuando la batería llege a 30%» (tal cual)", Ordenes.entender("avisame cuando la batería llege a 30%"), "[{\"tipo\":\"programar\",\"modo\":\"bateria\",\"nivel\":\"30\",\"sentido\":\"\"}]");
         es("«dime cuando mi celular este en 20%» (tal cual)", Ordenes.entender("dime cuando mi celular este en 20%"), "[{\"tipo\":\"programar\",\"modo\":\"bateria\",\"nivel\":\"20\",\"sentido\":\"\"}]");
