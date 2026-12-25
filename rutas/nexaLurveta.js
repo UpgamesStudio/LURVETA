@@ -34,7 +34,7 @@ const Cifra = require('../modulos/shield/chat');
 const CATEGORIAS = ['Juego', 'Mod', 'Apps', 'Software', 'Ajustes', 'Optimizacion', 'Video'];
 const esId = v => typeof v === 'string' && /^[a-f\d]{24}$/i.test(v);
 const corta = (s, n) => { s = String(s ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
-const sinEnlaces = s => corta(String(s ?? '').replace(/https?:\/\/\S+|www\.\S+/gi, '[enlace]').replace(/<[^>]*>/g, ''), 600);
+const sinEnlaces = s => corta(String(s ?? '').replace(/https?:\/\/\S+|www\.\S+/gi, '[enlace]').replace(/[<>]/g, ''), 600);
 const normal = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const n = v => Math.max(0, Math.round(Number(v) || 0));
 const mil = v => n(v).toLocaleString('es-CO');
@@ -224,7 +224,7 @@ function registrar(app, deps) {
     // ── Responder un comentario por voz: solo el borrador; la app lo publica con POST /comentarios tras el «sí» ──
     ruta('post', '/nexus/lurveta/responder', async (req, res) => {
         const { comentarioId } = req.body || {};
-        const dicho = corta(req.body?.dicho, 460).replace(/<[^>]*>/g, '');
+        const dicho = corta(req.body?.dicho, 460).replace(/[<>]/g, '');
         if (!esId(comentarioId) || !dicho) return res.status(400).json({ ok: false, error: 'Falta el comentario o lo que quieres responder.' });
         const c = await Comentario.findById(comentarioId).lean();
         const j = c && await Juego.findOne({ _id: esId(c.itemId) ? c.itemId : null, usuario: req.usuario }).select('title').lean();
