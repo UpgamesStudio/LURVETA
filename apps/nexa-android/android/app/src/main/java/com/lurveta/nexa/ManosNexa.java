@@ -953,11 +953,11 @@ public class ManosNexa extends AccessibilityService {
         // no se corta el audio. Solo un pedido de ayuda pasa igual (tiene su propia cuenta atrás y su «falsa alarma»)
         // En la pública, una emergencia pedida mientras algo suena en el celular tiene cuenta atrás: pudo decirla un video. Sin un «no», llama
         if (BuildConfig.PUBLICA && orden != null && Ordenes.esEmergencia(orden) && Sonido.suenaOtraApp(this)) {
-            Registro.i(TAG, "emergencia: con otra app sonando; 8 segundos para frenarla");
+            Registro.i(TAG, "emergencia: con otra app sonando; unos segundos para frenarla");
             trabajo.post(() -> {
                 pausarParaElSi();
-                String oido = preguntaYEspera("Oí que pides ayuda. En 8 segundos llamo a tus contactos de emergencia. Di «no» si no fuiste tú.", null, 8000);
-                if (oido != null && Limites.no(oido) && !Ordenes.esEmergencia(oido)) { Registro.i(TAG, "emergencia: frenada por voz"); decirEnVoz("Listo, no llamé a nadie."); return; }
+                String oido = preguntaYEspera("Oí que pides ayuda y voy a llamar. Di «no» si no fuiste tú.", null, 5000);
+                if (oido != null && Limites.no(oido) && !Ordenes.esEmergencia(oido)) { Registro.i(TAG, "emergencia: frenada por voz"); decirEnVoz("Listo, no llamé a nadie."); ui.postDelayed(() -> { if (espera == null) reanudarTrasElSi(null); }, 3500); return; }
                 ui.post(() -> panel.enviar(orden, false));
             });
             return;
