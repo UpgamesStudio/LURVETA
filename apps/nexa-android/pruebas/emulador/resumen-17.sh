@@ -1,4 +1,4 @@
-# Las comprobaciones del tramo 16 (0.6.10: la letra del teléfono en grande). Lo carga resumen.sh.
+# Las comprobaciones del tramo 17 (0.6.10: la letra del teléfono en grande). Lo carga resumen.sh.
 A='=== 0.6.10 LETRA GRANDE'
 for z in 1.3 2.0; do
   for q in hoja llamada mensaje; do
