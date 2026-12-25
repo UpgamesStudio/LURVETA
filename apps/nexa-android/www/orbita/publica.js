@@ -43,7 +43,7 @@
   P.planes = function ({ planes, mio = 'gratis' }, ac = {}) {
     const filas = planes.map((x, i) => N(292 + i * 130, 118, h('button', { type: 'button', class: 'ob-pu-plan' + (x.id === mio ? ' ob-si' : ''), onclick: () => (ac.elegir || nada)(x) },
       h('span', { class: 'ob-pu-f' }, span(23, x.nombre, { p: 500 }), span(16, x.id === mio ? 'Tu plan' : x.precio, { p: 500, c: x.id === mio ? 'ambar' : 'gris' })), span(16, x.nota, { c: 'gris', lh: 22, ancho: 270 }))));
-    return { nodo: pantalla('planes', { cab: cabMenu('Planes', ac.volver), cuerpo: [T(136, 30, 'La asistencia es gratis, siempre', { p: 500, lh: 37, n: 2, tag: 'h2' }), T(222, 17, 'Llamar, leer, ver con la cámara y pedir ayuda no dependen de ningún plan.', { c: 'gris', lh: 24, n: 2, holgado: true }), ...filas,
+    return { nodo: pantalla('planes', { cab: cabMenu('Planes', ac.volver), cuerpo: [T(136, 30, 'La asistencia es gratis, siempre', { p: 500, lh: 37, n: 2, tag: 'h2' }), T(222, 17, 'Llamar, leer, ver con la cámara y pedir ayuda no dependen de ningún plan.', { c: 'gris', lh: 24, n: 2 }), ...filas,
       T(712, 16, 'Es el mismo plan de Lurveta: uno solo sirve en la web y aquí.', { c: 'gris', lh: 22, n: 2 })], pie: [boton(756, 64, 'Comparar planes', ac.comparar)] }) };
   };
   /**
@@ -53,7 +53,7 @@
   P.plan = function ({ plan, precios, sel = 0, funciones = [], extra = [] }, ac = {}) {
     const av = plan === 'avanzado', l = [...trae(plan, funciones), ...extra], y0 = av ? 226 : 186, paso = av ? 38 : 58, yp = av ? 574 : 492, alto = av ? 88 : 104;
     const fichas = precios.map((x, i) => { const b = h('button', { type: 'button', role: 'radio', class: 'ob-pu-precio', 'aria-checked': String(i === sel), 'aria-label': `${tiempo(x.dias)}, ${dolar(x.usd)} dólares`, onclick: () => { sel = i; fichas.forEach((f, k) => f.setAttribute('aria-checked', String(k === i))); } }, span(17, tiempo(x.dias), { p: 500 }), av ? span(23, 'US$' + dolar(x.usd), { p: 500 }) : span(25, dolar(x.usd), { p: 500 }), av ? null : span(13, 'US$')); return b; });
-    const grupo = h('div', { class: 'ob-pu-precios', role: 'radiogroup', 'aria-label': 'Por cuánto tiempo' }, fichas); grupo.style.minHeight = alto + 'px'; grupo.style.gridTemplateColumns = `repeat(${precios.length}, minmax(0, 1fr))`;
+    const grupo = h('div', { class: 'ob-pu-precios', role: 'radiogroup', 'aria-label': 'Por cuánto tiempo' }, fichas); grupo.style.minHeight = alto + 'px';
     return { nodo: pantalla(plan, { cab: cabMenu(av ? 'Avanzado' : 'Premium', ac.volver), cuerpo: [av ? T(136, 30, 'Todo lo de Premium, y a tu medida', { p: 500, lh: 37, n: 2, tag: 'h2' }) : T(136, 32, 'Que se haga solo', { p: 500, lh: 38, tag: 'h2' }), ...marcas(y0, l, paso, av ? 17 : 18), N(yp, alto, grupo),
       av ? null : T(632, 17, 'No se renueva solo. Al vencer, tu asistencia sigue igual.', { c: 'gris', lh: 24, n: 2 })],
       pie: [boton(692, 64, 'Elegir cómo pagar', () => (ac.pagar || nada)(precios[sel]), { tono: 'claro' }), enlace(770, av ? 'Volver a Premium' : 'Ver Avanzado', ac.otro)] }), get sel() { return sel; } };
@@ -120,7 +120,7 @@
       N(398 + (medios.length - 1) * 130, 96, h('div', { class: 'ob-pu-nota' }, span(16, 'Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada.', { c: 'gris', lh: 22 }))),
       T(530 + (medios.length - 1) * 130, 16, `El mismo precio y plan que en Lurveta.com${regalo ? `, con ${regalo} Lurs de regalo` : ''}.`, { c: 'gris', lh: 22, n: 2 })], pie: [paga] }), espera: si => { pide = !!si; pinta(); }, get medio() { return medios[sel]; } };
   };
-  const cobro = (nombre, aro, dentro, titulo, renglones, txt, resto, pie, ac) => ({ nodo: pantalla(nombre, { cab: cabMenu('Pagar', ac.volver), cuerpo: [centrado(276, R, aro, dentro), T(440, renglones > 1 ? 30 : 32, titulo, { p: 500, lh: renglones > 1 ? 37 : 38, n: renglones, tag: 'h2' }), T(renglones > 1 ? 528 : 484, 18, txt, { c: 'gris', lh: 26, n: renglones > 1 ? 3 : 2, holgado: true }), ...resto], pie }) });
+  const cobro = (nombre, aro, dentro, titulo, renglones, txt, resto, pie, ac) => ({ nodo: pantalla(nombre, { cab: cabMenu('Pagar', ac.volver), cuerpo: [centrado(276, R, aro, dentro), T(440, renglones > 1 ? 30 : 32, titulo, { p: 500, lh: renglones > 1 ? 37 : 38, n: renglones, tag: 'h2' }), T(renglones > 1 ? 528 : 484, 18, txt, { c: 'gris', lh: 26, n: renglones > 1 ? 3 : 2 }), ...resto], pie }) });
   /** 9-3. El aro da vueltas mientras el proveedor contesta. */
   P.pagoEspera = function ({ medio }, ac = {}) {
     const aro = cuenta(1 / 3), p = cobro('pago-espera', aro, linea(20, 'Un momento', { p: 500, c: 'gris', centro: true }), `Confirmando con ${MEDIO[medio]}`, 2, 'El plan se enciende cuando ellos confirman el pago. Si cierras esto, sigue igual y te aviso.', [], [boton(744, 68, 'Seguir usando Nexa', ac.seguir)], ac);

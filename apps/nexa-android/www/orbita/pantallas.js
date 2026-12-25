@@ -17,7 +17,6 @@
     const lh = o.lh || 1.26 * z, n = o.n || 1;
     const el = h(o.tag || 'p', { class: `ob-t ob-c-${o.c || 'crema'}${o.centro ? ' ob-centro' : ''}`, tabindex: o.titulo && -1, 'data-titulo': o.titulo }, txt);
     letra(el, z, lh); el.style.fontWeight = o.p || 400;
-    if (o.holgado) el.style.marginRight = '-12px';   // el renglón cabe justo: sin esto parte una palabra antes que en el diseño
     if (o.gap != null) el.style.marginTop = o.gap + 'px';
     if (o.ancho) el.style.maxWidth = o.ancho + 'px';
     return { y: y - lh / 2 - .37 * z, alto: n * lh, el };
@@ -200,7 +199,7 @@
       n = pantalla('enviar-grande', { desde: 0, cuerpo: [N(54, 47.9, fila(suelta(verbo))), N(113, 82, fila(pz(quien, 0))), N(209, 82, fila(suelta('por'), pz(app, 1))), N(305, 82, fila(pz(dice, 2))), Object.assign(T(452, 34, titulo, { p: 500 }), {}), N(478, 16, h('div', { class: 'ob-barra', 'aria-hidden': 'true' }, barra))], pie: [boton(546, 112, 'Enviar ya', ac.ya, { tono: 'claro', z: 38, p: 600 }), boton(682, 112, 'Esperar', ac.esperar, { tono: 'oscuro', z: 38, p: 600 })] });
     } else {
       const j = junto(126, 38, 130, { nodo: h('div', { class: 'ob-cuenta' }, aro.nodo, h('div', { class: 'ob-dentro' }, num, voz)) }, [titulo, ayuda]); j.el.classList.add('ob-junto-c');
-      n = pantalla('enviar', { cab: cabecera('Antes de enviar', ac), cuerpo: [j, N(254, 40.3, fila(suelta(verbo))), N(309, 62, fila(pz(quien, 0))), N(385, 62, fila(suelta('por'), pz(app, 1))), N(461, 62, fila(pz(dice, 2))), T(572, 18, nota || `Toca una pieza para cambiarla, o di «cambia ${quien.split(' ')[0]} por ${otro}».`, { c: 'gris', lh: 26, n: 2, holgado: !!nota })], pie: [boton(664, 68, 'Enviar ya', ac.ya, { tono: 'claro' }), boton(744, 68, 'Esperar', ac.esperar, { tono: 'oscuro' })] });
+      n = pantalla('enviar', { cab: cabecera('Antes de enviar', ac), cuerpo: [j, N(254, 40.3, fila(suelta(verbo))), N(309, 62, fila(pz(quien, 0))), N(385, 62, fila(suelta('por'), pz(app, 1))), N(461, 62, fila(pz(dice, 2))), T(572, 18, nota || `Toca una pieza para cambiarla, o di «cambia ${quien.split(' ')[0]} por ${otro}».`, { c: 'gris', lh: 26, n: 2 })], pie: [boton(664, 68, 'Enviar ya', ac.ya, { tono: 'claro' }), boton(744, 68, 'Esperar', ac.esperar, { tono: 'oscuro' })] });
     }
     titulo.setAttribute('aria-live', 'off');
     pon({}, avance);
@@ -264,7 +263,7 @@
     return { nodo: pantalla('no-pude', { cab: cabecera('No pude', ac), cuerpo: [centrado(250, 96, O.aroRoto({ r: 96, w: 16, en, n: de }), ...m), T(430, 30, motivo, { p: 500, lh: 37, n: 2, tag: 'h2' }), T(520, 19, hecho, { c: 'gris', lh: 27 })], pie: [...salidas.slice(0, 2).map((x, i) => boton(560 + i * 70, 58, x.txt, x.al)), dos(744, 68, { txt: 'Reintentar', al: ac.reintentar }, { txt: 'Dejarlo así', al: ac.dejar })] }) };
   };
   P.sinRed = function ({ puedo = [['tel', 'Llamar a tus contactos'], ['ajustes', 'Subir el brillo o el volumen'], ['abrir', 'Abrir tus apps']] }, ac = {}) {
-    return { nodo: pantalla('sin-red', { cab: cabecera('Sin internet', ac), cuerpo: [centrado(240, 96, O.aroSinSenal({ r: 96, w: 16 })), T(410, 30, 'Sin internet sigo haciendo esto', { p: 500, lh: 37, n: 2, tag: 'h2', holgado: true }), ...puedo.map((f, i) => N(486 + i * 52, 26, h('div', { class: 'ob-puedo' }, icono(f[0], 26, 1.7), linea(19, f[1], { p: 500, tag: 'span' })))), T(680, 18, 'Lo demás vuelve cuando haya señal.', { c: 'gris' })], pie: [boton(744, 68, 'Hablar', ac.hablar, { tono: 'claro', ico: 'mic' })] }) };
+    return { nodo: pantalla('sin-red', { cab: cabecera('Sin internet', ac), cuerpo: [centrado(240, 96, O.aroSinSenal({ r: 96, w: 16 })), T(410, 30, 'Sin internet sigo haciendo esto', { p: 500, lh: 37, n: 2, tag: 'h2' }), ...puedo.map((f, i) => N(486 + i * 52, 26, h('div', { class: 'ob-puedo' }, icono(f[0], 26, 1.7), linea(19, f[1], { p: 500, tag: 'span' })))), T(680, 18, 'Lo demás vuelve cuando haya señal.', { c: 'gris' })], pie: [boton(744, 68, 'Hablar', ac.hablar, { tono: 'claro', ico: 'mic' })] }) };
   };
   P.limite = function ({ total = 10 }, ac = {}) {
     const aro = O.aroCuenta({ r: 96, w: 16, p: 0, pr: 13 });
