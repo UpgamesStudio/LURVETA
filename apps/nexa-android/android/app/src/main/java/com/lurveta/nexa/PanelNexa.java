@@ -1261,7 +1261,10 @@ final class PanelNexa {
     void dialDePrueba(final String que) {
         ui.post(() -> {
             try {
-                if (hz != null && ("abre".equals(que) || "donde".equals(que) || "izquierda".equals(que) || "derecha".equals(que))) hz.dePrueba(que);
+                if (hz != null && ("abre".equals(que) || "donde".equals(que) || "izquierda".equals(que) || "derecha".equals(que) || que.startsWith("atajo:"))) hz.dePrueba(que);
+                // con Horizonte no hay hoja: «Escribir» es su atajo y «Cancelar» es tocarla otra vez mientras oye
+                else if (hz != null && "hoja_escribir".equals(que)) hz.dePrueba("atajo:escribir");
+                else if (hz != null && "hoja_cancelar".equals(que)) hz.dePrueba("abre");
                 else if ("abre".equals(que)) { if (boton != null) boton.performClick(); }
                 else if ("sostener".equals(que)) sostener(true);
                 else if ("donde".equals(que) && boton != null) { int[] xy = new int[2]; boton.getLocationOnScreen(xy); Registro.i(TAG, "burbuja: centro " + (xy[0] + boton.getWidth() / 2) + "," + (xy[1] + boton.getHeight() / 2) + " visible=" + boton.isShown()); }
@@ -1570,7 +1573,7 @@ final class PanelNexa {
     /** Pantalla 2-3 aprobada: sobre la pantalla de bloqueo, la tarjeta translúcida con el aro; diez segundos y sin recibir toques. */
     static final String FOTO_TITULO = "Tres, dos, uno.", FOTO_TEXTO = "Me quito de en medio y la tomo";
     private View tarjetaFoto;
-    private final Runnable quitaFoto = () -> { quitar(tarjetaFoto); tarjetaFoto = null; };
+    private final Runnable quitaFoto = () -> { quitar(tarjetaFoto); tarjetaFoto = null; if (this.hz != null) this.hz.esconder(false); };
 
     /**
      * Pantalla 3-5 aprobada: antes de la foto, arriba y sobre la cámara, solo la tarjetita con el aro, «Tres, dos, uno.» y
@@ -1582,6 +1585,7 @@ final class PanelNexa {
             quitaFoto.run();
             try {
                 if (boton != null) boton.setVisibility(View.INVISIBLE);
+                if (hz != null) hz.esconder(true);
                 if (panel != null) panel.setVisibility(View.INVISIBLE);
                 if (nota != null) nota.setVisibility(View.INVISIBLE);
                 LinearLayout caja = new LinearLayout(s);

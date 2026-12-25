@@ -321,7 +321,11 @@ final class HorizonteNexa implements Horizonte.Oyente {
     void dePrueba(String que) {
         ui.post(() -> {
             if ("abre".equals(que)) { m.toque(); arrancar(); }
-            else if ("donde".equals(que)) { double[] z = m.zona(); Registro.i(TAG, "burbuja: centro " + px(z[0] + z[2] / 2) + "," + px(z[1] + z[3] / 2) + " visible=" + (toque != null && toque.isShown())); }
+            else if ("donde".equals(que)) {
+                double[] z = m.zona(); Registro.i(TAG, "burbuja: centro " + px(z[0] + z[2] / 2) + "," + px(z[1] + z[3] / 2) + " visible=" + (toque != null && toque.isShown()));
+                if (m.conAcc() && m.zAcc != null && m.visAcc != null) for (int i = 0; i < m.zAcc.length && i < m.visAcc.length; i++) { double[] q = m.zAcc[i]; Registro.i(TAG, "horizonte: atajo «" + Horizonte.nombreAcc(m.visAcc[i]) + "» en " + px(q[0] + q[2] / 2) + "," + px(q[1] + q[3] / 2)); }
+            }
+            else if (que.startsWith("atajo:")) atajo(que.substring(6));      // como la acción de TalkBack
             else { m.lugar("izquierda".equals(que) ? -1 : 1, m.casaY); movida(m.lado, m.casaY); medirLienzo(grande); medirToque(); arrancar(); Registro.i(TAG, "boton: llevado a la " + que); }
         });
     }
