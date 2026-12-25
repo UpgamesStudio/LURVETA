@@ -17,6 +17,13 @@ public class RecadosPrueba {
         if (esperado.equals(x.texto) && veces == x.veces) bien++; else { mal++; System.out.println("  ✗ " + que + "\n      esperado: " + esperado + (veces > 1 ? " ×" + veces : "") + "\n      obtenido: " + x.texto + (x.veces > 1 ? " ×" + x.veces : "")); }
     }
     static String w(String... pares) { return "[" + Ordenes.paso("whatsapp", pares) + "]"; }
+    // 0.6.9: la frase entera, como se dicta, hasta el texto que sale (Ordenes → Redaccion)
+    static void dicta(String frase, String esperado) {
+        String r = Ordenes.entender(frase);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"texto\":\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(r == null ? "" : r);
+        String sale = !m.find() ? "(sin mensaje: " + r + ")" : (r.contains("\"modo\":\"pregunta\"") ? Redaccion.pregunta(m.group(1), "tu") : Redaccion.recado(m.group(1), "tu")).texto;
+        if (esperado.equals(sale)) bien++; else { mal++; System.out.println("  ✗ " + frase + "\n      esperado: " + esperado + "\n      obtenido: " + sale); }
+    }
 
     public static void main(String[] a) {
         // ── A quién, por dónde y qué ──
@@ -118,6 +125,67 @@ public class RecadosPrueba {
         // El trato: de tú por defecto, de usted solo si se dicta «usted»
         if ("tu".equals(Redaccion.tratoDicho("que se apure")) && "usted".equals(Redaccion.tratoDicho("que usted me disculpe"))) bien++; else { mal++; System.out.println("  ✗ trato dicho"); }
 
+        // 0.6.9: recados de varias partes, como los dicta la gente (reporte del 25 dic: «…que la amo mucho que Buenos días y que
+        // Feliz Navidad» salía «amo mucho que Buenos días y que Feliz Navidad»). Cada parte se convierte sola: «la amo» → «Te amo»,
+        // los «que» que unen se van, y las mayúsculas que pone el dictado en medio («Feliz») quedan en minúscula.
+        dicta("dile a Nati que la amo mucho que Buenos días y que Feliz Navidad", "Te amo mucho. Buenos días y feliz Navidad");
+        dicta("dile a Nati que la amo mucho, que buenos días y que feliz navidad", "Te amo mucho. Buenos días y feliz navidad");
+        dicta("dile a Nati por WhatsApp Business que la amo mucho que buenos días y que feliz Navidad", "Te amo mucho. Buenos días y feliz Navidad");
+        dicta("escríbele a Nati que la amo mucho y que feliz Navidad", "Te amo mucho y feliz Navidad");
+        dicta("escríbele a mamita que la quiero mucho, que buenos días", "Te quiero mucho. Buenos días");
+        dicta("dile a mi papá que lo quiero y que feliz navidad", "Te quiero y feliz navidad");
+        dicta("mándale a Nati que la extraño que buenas noches", "Te extraño. Buenas noches");
+        dicta("dile a Nati que buenos días que la amo", "Buenos días. Te amo");
+        dicta("dile a Juan que gracias por todo y que lo espero mañana", "Gracias por todo y te espero mañana");
+        dicta("dile a Nati que ya voy y que me espere", "Ya voy y espérame");
+        dicta("dile a mamita que ya llegué y que si necesita algo", "Ya llegué. ¿Necesitas algo?");
+        dicta("dile a Nati que la amo", "Te amo");
+        dicta("dile a Nati que la amo mucho", "Te amo mucho");
+        dicta("dile a Nati que la amo mucho, buenos días", "Te amo mucho. Buenos días");
+        dicta("dile a Nati que Feliz Navidad que la quiero mucho", "Feliz Navidad. Te quiero mucho");
+        dicta("dile a Nati que Feliz Navidad y que la quiero mucho", "Feliz Navidad y te quiero mucho");
+        dicta("dile a Juan que llego tarde porque hay trancón", "Llego tarde porque hay trancón");
+        dicta("dile a Juan que el carro que me prestó está bien", "El carro que me prestó está bien");
+        dicta("dile a Nati que no sé que hacer", "No sé que hacer");
+        dicta("dile a mamita que la llamo más tarde que estoy en clase", "Te llamo más tarde que estoy en clase");
+        dicta("dile a Nati que la amo mucho que Buenos días y que Feliz Año Nuevo", "Te amo mucho. Buenos días y feliz Año Nuevo");
+        dicta("dile a Lina que los quiero mucho a todos y que feliz navidad", "Los quiero mucho a todos y feliz navidad");
+        dicta("dile a los muchachos que los quiero y que feliz navidad", "Los quiero y feliz navidad");
+        dicta("dile a Nati que la amo mucho que te cuides y que buenos días", "Te amo mucho. Cuídate y buenos días");
+        dicta("dile a Nati que ya salí que la veo ahorita", "Ya salí. Te veo ahorita");
+        dicta("dile a Nati que la quiero, que la extraño y que buenas noches", "Te quiero. Te extraño y buenas noches");
+        dicta("dile a mamita que Dios la bendiga", "Dios te bendiga");
+        dicta("dile a Nati que la amo mucho que buenos dias y que feliz navidad", "Te amo mucho. Buenos dias y feliz navidad");
+        dicta("Nexa dile a Nati que la amo mucho que buenos días y que feliz navidad", "Te amo mucho. Buenos días y feliz navidad");
+        dicta("oye dile a mi mamá que la quiero mucho y que buenos días", "Te quiero mucho y buenos días");
+        dicta("dile a Nati que la amo mucho que buenos días que feliz navidad", "Te amo mucho. Buenos días. Feliz navidad");
+        dicta("dile a Nati que la amo mucho y feliz navidad", "Te amo mucho y feliz navidad");
+        dicta("dile a Nati que feliz navidad, que la quiero, que la extraño", "Feliz navidad. Te quiero. Te extraño");
+        dicta("dile a Nati que ya salí y que la amo", "Ya salí y te amo");
+        dicta("dile a Nati que ya llegué", "Ya llegué");
+        dicta("dile a Nati que se apure", "Apúrate");
+        dicta("dile a Nati que se apure y que la espero abajo", "Apúrate y te espero abajo");
+        dicta("dile a Nati que la espero abajo que se apure", "Te espero abajo. Apúrate");
+        dicta("dile a mamita que Dios la bendiga", "Dios te bendiga");
+        dicta("dile a mamita que buenos días que Dios la bendiga", "Buenos días. Dios te bendiga");
+        dicta("dile a Nati que la amo mucho que te cuides y que buenos días", "Te amo mucho. Cuídate y buenos días");
+        dicta("dile a Nati que la amo mucho, que se cuide y que buenas noches", "Te amo mucho. Cuídate y buenas noches");
+        dicta("dile a Nati que la amo mucho que descanse", "Te amo mucho. Descansa");
+        dicta("dile a Juan que gracias que le vaya bien", "Gracias. Que te vaya bien");
+        dicta("dile a mamita que ya llegué y que si necesita algo", "Ya llegué. ¿Necesitas algo?");
+        dicta("dile a Nati que la amo mucho mucho", "Te amo mucho mucho");
+        dicta("dile a Nati que Feliz Navidad", "Feliz Navidad");
+        dicta("dile a Nati que la quiero y que Feliz Navidad para toda su familia", "Te quiero y feliz Navidad para toda su familia");
+        dicta("dile a Nati que se cuide mucho", "Cuídate mucho");
+        dicta("dile a Nati que buenos días mi amor", "Buenos días mi amor");
+        dicta("dile a Nati que amo mucho", "Te amo mucho");
+        dicta("dile a Nati que la amo con todo mi corazón y que feliz Navidad", "Te amo con todo mi corazón y feliz Navidad");
+        dicta("escríbele a Nati que la amo mucho que Buenos días y que Feliz Navidad", "Te amo mucho. Buenos días y feliz Navidad");
+        dicta("mándale a Nati que la amo mucho que buenos días y que feliz navidad", "Te amo mucho. Buenos días y feliz navidad");
+        dicta("envíale a Nati que la amo mucho que buenos días y que feliz navidad", "Te amo mucho. Buenos días y feliz navidad");
+        dicta("dile a Nati que la llamo mañana y que buenas noches", "Te llamo mañana y buenas noches");
+        dicta("dile a Nati que lo siento y que la quiero", "Lo siento y te quiero");
+        dicta("dile a Nati que la quiero pero que estoy ocupado", "Te quiero pero que estoy ocupado");
         System.out.println("Recados: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

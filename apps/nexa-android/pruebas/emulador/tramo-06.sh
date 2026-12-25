@@ -125,7 +125,7 @@ marca 'SIN SONIDO OTRA VEZ' 'paso:|fin ok|conversación:|prueba: suena|prueba: S
 echo "=== 0.6 MENSAJES: a la persona correcta, bien escritos y enviados (puntos 35, 36, 14, 8, 10, 23 y 37) ==="
 delante() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity' | tr -d '\r'; }
 n=0
-for c in "Mamita:3005550101" "Nati:3005550103" "Lauris:3005550104"; do
+for c in "Mamita:3005550101" "Nati:3005550103" "Marta:3005550104"; do
   n=$((n+1))
   $ADB shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: || true
   $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${c%%:*}'" || true
@@ -182,7 +182,7 @@ sleep 3
 marca 'DOS TE AMO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 
 # 6. Su caso del grupo «LOS AMO»: «escribe los amo y envía el mensaje», con el chat del grupo a la vista
-gancho "--es falso_chat 'LOS AMO' --es grupo 'Lauris, Mamita, Nati, Tú'" 4
+gancho "--es falso_chat 'LOS AMO' --es grupo 'Marta, Mamita, Nati, Tú'" 4
 decir 'nexa escribe los amo y envia el mensaje' 1
 espera_n 'mensajes: enviado y comprobado' 1 25
 sleep 3
@@ -198,7 +198,7 @@ marca 'POR PARTES' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 
 # 7. Un texto que no escribió Nexa: antes de enviarlo lo lee y pregunta
 gancho "--es oido 'gracias'" 3
-gancho "--es falso_chat 'LOS AMO' --es grupo 'Lauris, Mamita, Nati, Tú' --es texto hola" 4
+gancho "--es falso_chat 'LOS AMO' --es grupo 'Marta, Mamita, Nati, Tú' --es texto hola" 4
 decir 'nexa envia el mensaje' 6
 gancho "--es oido 'si'" 1
 espera_n 'mensajes: enviado y comprobado' 1 25
@@ -303,8 +303,10 @@ marca 'SOSTENER CON EL DEDO' "$FM" 30
 $ADB shell input keyevent 3; sleep 2
 
 echo "=== 0.6 TE ESCUCHO: la hoja mientras oye, con «Escribir» y «Cancelar» (pantalla 1-3, su elección del 23 dic) ==="
+# empieza en reposo: si quedó una conversación abierta, el toque la cerraría en vez de abrir la escucha
+gancho "--es oido 'gracias'" 4
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
-FH='panel: muestra|panel: escuchando|panel: escribiendo|panel: escucha cancelada|panel: «Escribir»|prueba: no había'
+FH='panel: muestra|panel: escuchando|panel: escribiendo|panel: escucha cancelada|panel: «Escribir»|prueba: no había|horizonte'
 # 0.6.1: la hoja sale cuando la persona toca la burbuja para hablar (con «nexa» sigue oyendo sin taparle la pantalla)
 gancho "--es dial abre" 3
 foto e06-13-teescucho                      # para ponerla junto a la pantalla 1-3
@@ -427,8 +429,8 @@ sleep 3
 marca 'WA RECHAZA' 'llamadas:|panel: dice|prueba: WAFALSO LLAMADA' 30
 
 # 3. Quien llama cuelga antes de que se responda: Nexa deja de preguntar y un «sí» tardío no pulsa nada
-gancho "--es wa_llamada 'id=9;app=whatsapp;quien=Lauris'" 1
-espera_n 'panel: dice «Te llama Lauris por WhatsApp' 1 20
+gancho "--es wa_llamada 'id=9;app=whatsapp;quien=Marta'" 1
+espera_n 'panel: dice «Te llama Marta por WhatsApp' 1 20
 $ADB shell "$B --es wa_quita 9"; sleep 3
 gancho "--es responde 'si'" 3
 marca 'WA SE FUE' 'llamadas:|panel: dice|prueba: WAFALSO LLAMADA' 30
@@ -445,7 +447,7 @@ echo "=== 0.6 AVISOS: «avísame si llega alguna notificación» lo dice en voz 
 # Su reporte del 23 de diciembre a las 12:41: con esa frase la 0.5 contestó con la ayuda de la web y una ruta de ajustes.
 FA='avisos:|panel: dice|panel: hoja|paso:|fin ok|mensajes:|prueba: notific'
 # 1. Su frase exacta: lo enciende y confirma qué va a avisar y hasta cuándo. Lo que llegó antes de pedirlo no se dice.
-gancho "--es wa_aviso 'id=30;app=whatsapp;chat=Lauris;textos=Hola'" 6
+gancho "--es wa_aviso 'id=30;app=whatsapp;chat=Marta;textos=Hola'" 6
 decir 'nexa avisame si llega alguna notificacion' 1
 espera_n 'fin ok' 1 25
 sleep 3

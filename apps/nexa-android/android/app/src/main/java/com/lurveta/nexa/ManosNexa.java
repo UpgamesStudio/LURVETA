@@ -149,6 +149,7 @@ public class ManosNexa extends AccessibilityService {
                 if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod")) {
                     if (!pk.equals(ultimaAppDelante)) costumbreVista(pk);
                     ultimaAppDelante = pk;
+                    if (panel != null) panel.escena(escenaDelante(pk));
                 }
             }
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -469,8 +470,9 @@ public class ManosNexa extends AccessibilityService {
                     if (a == null) continue;
                     if ("responder".equals(a.optString("tipo")) && !a.optString("texto").trim().isEmpty() && !a.optBoolean("confirmado")) {
                         Mensajes.Chat c = chatParaResponder(a.optString("de", a.optString("contacto")));
-                        q = Cuidado.preguntaDeEnvio("responder", c == null ? a.optString("de") : (c.grupo ? "el grupo " : "") + c.titulo, c == null ? "" : c.app, a.optString("texto"), true);
-                        try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
+                        String listo = comoSeEscribe(c == null ? a.optString("de") : c.titulo, a.optString("texto"));   // lo que se pregunta es lo que sale
+                        q = Cuidado.preguntaDeEnvio("responder", c == null ? a.optString("de") : (c.grupo ? "el grupo " : "") + c.titulo, c == null ? "" : c.app, listo, true);
+                        try { a.put("confirmado", true).put("texto", listo); } catch (Exception ignorada) { /* clave fija */ }
                     } else if ("whatsapp".equals(a.optString("tipo"))) {
                         String tr = Ajustes.tratoDe(this, a.optString("contacto")).isEmpty() ? "tu" : Ajustes.tratoDe(this, a.optString("contacto"));
                         String listo = pulir(a, tr, componer(a, tr)).texto;   // lo que se pregunta es lo mismo que después se envía
@@ -1506,6 +1508,90 @@ public class ManosNexa extends AccessibilityService {
             return null;
         }
     }
+
+    // ── 0.6.9 · Horizonte ─────────────────────────────────────────────────────────────────────
+    /** Dónde hay letra o algo que tocar en la app de abajo, en dp: {x, y, w, h, peso}. Cabecera del chat 2, caja de texto y Enviar 3. */
+    /**
+     * La burbuja lee la pantalla aparte solo cuando Nexa no está haciendo nada ni el celular está bloqueado: esa lectura
+     * compite con la de la tarea (desbloquear con el PIN, buscar un chat) y la volvía lenta. Si una tarea empieza a mitad,
+     * la lectura se corta.
+     */
+    boolean horizontePuedeLeer() {
+        if (ocupado) return false;
+        try { KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE); return km == null || !km.isKeyguardLocked(); }
+        catch (Exception e) { return false; }
+    }
+
+    List<double[]> letrasParaHorizonte(float d) {
+        List<double[]> out = new ArrayList<>();
+        if (!horizontePuedeLeer()) return out;
+        AccessibilityNodeInfo raiz = raizDeApp();
+        if (raiz == null || vetada(raiz)) return out;
+        ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); cola.add(raiz);
+        Rect r = new Rect(); int vistos = 0;
+        while (!cola.isEmpty() && vistos < 600 && !ocupado) {
+            AccessibilityNodeInfo n = cola.poll(); vistos++;
+            if (n == null) continue;
+            boolean letra = n.getText() != null && n.getText().length() > 0 || n.getContentDescription() != null && n.getContentDescription().length() > 0;
+            if ((letra || n.isClickable() || n.isEditable()) && n.isVisibleToUser()) {
+                n.getBoundsInScreen(r);
+                if (r.width() > 0 && r.height() > 0 && r.width() * r.height() < 600000 * d * d) {
+                    double peso = n.isEditable() ? 3 : r.top < 110 * d && letra ? 2 : 1;
+                    CharSequence cls = n.getClassName();
+                    if (cls != null && cls.toString().contains("Button") && r.top > 300 * d && n.isClickable() && r.width() < 80 * d) peso = 3;
+                    out.add(new double[] { r.left / d, r.top / d, r.width() / d, r.height() / d, peso });
+                }
+            }
+            for (int i = 0; i < n.getChildCount(); i++) cola.add(n.getChild(i));
+        }
+        return out;
+    }
+
+    /** Para el primer atajo: «otro» si lo escrito está en otro idioma, «imagen» si casi no hay letra y hay una imagen grande. Se decide aquí, sin servidor. */
+    String[] vistaParaHorizonte() {
+        if (!horizontePuedeLeer()) return new String[] { "normal" };
+        AccessibilityNodeInfo raiz = raizDeApp();
+        if (raiz == null || vetada(raiz)) return new String[] { "normal" };
+        ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); cola.add(raiz);
+        StringBuilder b = new StringBuilder(); Rect r = new Rect(); long imagen = 0; int vistos = 0;
+        DisplayMetrics dm = getResources().getDisplayMetrics(); long pantalla = (long) dm.widthPixels * dm.heightPixels;
+        while (!cola.isEmpty() && vistos < 600 && !ocupado) {
+            AccessibilityNodeInfo n = cola.poll(); vistos++;
+            if (n == null) continue;
+            if (n.getText() != null) b.append(' ').append(n.getText());
+            CharSequence cls = n.getClassName();
+            if (cls != null && cls.toString().contains("Image") && n.isVisibleToUser()) { n.getBoundsInScreen(r); imagen = Math.max(imagen, (long) r.width() * r.height()); }
+            for (int i = 0; i < n.getChildCount(); i++) cola.add(n.getChild(i));
+        }
+        return new String[] { Horizonte.queHay(b.toString(), imagen > pantalla / 4) };
+    }
+
+    /** Lo que tiene delante para la burbuja: «juego» (cero toques, solo «nexa»), «video» a pantalla completa (un hilito) o «normal». */
+    private String escenaDelante(String pk) {
+        String tipo = tipoDeApp(pk);
+        if ("juego".equals(tipo)) return "juego";
+        if ("seguir".equals(tipo)) {
+            try {
+                Rect r = new Rect(); DisplayMetrics dm = new DisplayMetrics(); ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(dm);
+                for (AccessibilityWindowInfo w : getWindows()) {
+                    if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                    w.getBoundsInScreen(r);
+                    if (r.width() >= dm.widthPixels && r.height() >= dm.heightPixels) return "video";
+                }
+            } catch (Exception ignorada) { /* sin ventanas */ }
+        }
+        return "normal";
+    }
+
+    /** Solo las pruebas: la burbuja Horizonte, para fingir sus estados y fotografiarlos. */
+    HorizonteNexa horizonteDePrueba() { return panel == null ? null : panel.horizonteDePrueba(); }
+    PanelNexa panelDePrueba() { return panel; }
+
+    /** El mensaje del día está a la vista: el borde de la burbuja se enciende, y lo que diga no sale también en la lengüeta. */
+    void mensajeDelDiaEnBurbuja(boolean si) { if (panel != null) panel.mensajeDelDia(si); }
+
+    /** Tocar la burbuja mientras hace algo: para ya, sin deshacer lo hecho. */
+    void pararTarea() { parar = true; }
 
     /** Todas las ventanas a la vista (el menú de apagado o un panel del sistema no siempre son «la ventana activa»). */
     private List<Nodo> leerTodo() {
@@ -3022,7 +3108,7 @@ public class ManosNexa extends AccessibilityService {
             String antes = appDeLaPersona();
             Registro.i(TAG, "mensajes: la persona estaba en " + (antes.isEmpty() ? "ninguna app" : antes));
             try {
-                if (prueba) startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("chat", "otro".equals(pruebaChat) ? "Lauris" : c[0]).putExtra("texto", x.texto).putExtra("mudo", "mudo".equals(pruebaChat)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                if (prueba) startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("chat", "otro".equals(pruebaChat) ? "Marta" : c[0]).putExtra("texto", x.texto).putExtra("mudo", "mudo".equals(pruebaChat)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
                 else startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=" + c[1] + "&text=" + Uri.encode(x.texto))).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (Exception e) { return new Hecho(tipo, false, "No pude abrir el chat con " + c[0]); }
             ChatVisto ch = null;
@@ -4330,6 +4416,9 @@ public class ManosNexa extends AccessibilityService {
         String cual = nombreWa(pk);
         if (!abrirWa(pk) || !esperarApp(pk, 8000)) return new Hecho(tipo, false, "No pude abrir " + cual);
         int alto = getResources().getDisplayMetrics().heightPixels;
+        // En un teléfono lento la lista tarda en dibujarse después de abrir la app: se espera la lupa hasta 3 segundos
+        // antes de pensar que quedó dentro de un chat (un «atrás» de más cerraba la app y se iba a buscar en la otra)
+        for (int k = 0; k < 6 && !parar && lupaDeLista(leer()) == null && chatALaVista() == null; k++) dormir(500);
         // Si quedó dentro de otro chat o de un estado, atrás hasta la lista (máximo tres veces)
         for (int k = 0; k < 3 && !parar; k++) {
             if (lupaDeLista(leer()) != null) break;
@@ -4657,6 +4746,17 @@ public class ManosNexa extends AccessibilityService {
         return oido[0];
     }
 
+    /** Lo que se dictó para alguien, escrito como se le dice (las mismas reglas de un mensaje nuevo, y el servidor si no están seguras). */
+    private String comoSeEscribe(String quien, String dicho) {
+        try {
+            String trato = Ajustes.tratoDe(this, quien);
+            if (trato.isEmpty()) trato = Redaccion.tratoDicho(dicho);
+            JSONObject a = new JSONObject().put("texto", dicho);
+            String t = pulir(a, trato, componer(a, trato)).texto;
+            return t.isEmpty() ? dicho.trim() : t;
+        } catch (Exception e) { return dicho.trim(); }
+    }
+
     // A qué chat va una respuesta: al nombrado; si no, al que se acaba de leer; si no, al único que hay
     private Mensajes.Chat chatParaResponder(String de) {
         List<Mensajes.Chat> l = MensajesNexa.pendientes();
@@ -4696,6 +4796,10 @@ public class ManosNexa extends AccessibilityService {
         }
         if (!MensajesNexa.puedeResponder(c.clave))
             return c.grupo ? new Hecho(tipo, false, "La notificación de ese grupo no deja responder desde aquí. Abre el chat y te ayudo a escribir") : whatsapp(c.titulo, c.app, t);
+        // 0.6.9: lo dictado se escribe como se le dice a la persona, igual que en un mensaje nuevo: «que la amo mucho, que buenos
+        // días» → «Te amo mucho. Buenos días». Antes la respuesta por la notificación salía tal cual se dictó. Al confirmar ya viene escrito.
+        if (!confirmado) t = comoSeEscribe(c.titulo, t);
+        if (t.isEmpty()) { esperar("responder", "texto", c.titulo, null, null); return new Hecho(tipo, true, "¿Qué le respondo " + aQuien + "?"); }
         String aviso = Mensajes.avisoDeRespuesta(c, t);
         if (!confirmado) {
             String confirmar = null;
@@ -4851,13 +4955,14 @@ public class ManosNexa extends AccessibilityService {
         if (!Settings.System.canWrite(this)) {
             try {
                 startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY));
-                long fin = SystemClock.uptimeMillis() + 4500;
+                // En un teléfono lento esa pantalla tarda en salir: hasta 9 segundos, y tras el toque se espera a que Android dé el permiso
+                long fin = SystemClock.uptimeMillis() + 9000;
                 Nodo palanca = null;
                 while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
                     dormir(600);
                     palanca = interruptor();
                 }
-                if (palanca != null && !palanca.info.isChecked()) { tocar(palanca); dormir(900); }
+                if (palanca != null && !palanca.info.isChecked()) { tocar(palanca); for (int k = 0; k < 12 && !Settings.System.canWrite(this); k++) dormir(250); }
             } catch (Exception ignorada) { /* se dice abajo */ }
             if (!Settings.System.canWrite(this)) return new Hecho("brillo", false, "Para cambiar el brillo, Android pide permitirle a Nexa «Modificar ajustes del sistema». Te dejé abierta esa pantalla: enciéndelo y pídemelo otra vez");
             performGlobalAction(GLOBAL_ACTION_BACK);
@@ -6119,11 +6224,13 @@ public class ManosNexa extends AccessibilityService {
         Registro.i(TAG, "paso: " + texto);
         Oyente o = oyente;
         if (o != null) o.paso(texto);
+        if (panel != null) panel.paso(texto);
         ui.post(() -> { if (burbujaTexto != null) burbujaTexto.setText("Nexa · " + texto); });
     }
 
     private void ponerBurbuja(String texto) {
         if (burbuja != null || viva != this) return;
+        if (panel != null && panel.conHorizonte()) return;       // 0.6.9: lo dice la burbuja de la orilla; para parar se toca ella
         try {
             float dp = getResources().getDisplayMetrics().density;
             LinearLayout caja = new LinearLayout(this);

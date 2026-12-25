@@ -67,6 +67,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
         if (r < 0) r = tts.setLanguage(new Locale("es", "US"));
         if (r < 0) r = tts.setLanguage(new Locale("es", "ES"));
         if (r < 0) tts.setLanguage(tel);
+        Sonido.elegirVoz(tts);                  // 0.6.9: la más natural que tenga el teléfono, sin internet
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String id) { }
             @Override public void onDone(String id) { finDeFrase(id); }

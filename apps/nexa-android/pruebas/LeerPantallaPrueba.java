@@ -54,7 +54,7 @@ public class LeerPantallaPrueba {
         es("poco texto", LeerPantalla.pocoTexto(pp), true);
         // Lo de una persona en un chat: lo que va después de su nombre
         List<Mensajes.Pieza> ch = new ArrayList<>();
-        ch.add(t("Grupo Familia", 120)); ch.add(t("Lauris", 400)); ch.add(t("Yo llevo el pan y las gaseosas", 460)); ch.add(t("Nati", 600)); ch.add(t("Yo llevo el postre", 660));
+        ch.add(t("Grupo Familia", 120)); ch.add(t("Marta", 400)); ch.add(t("Yo llevo el pan y las gaseosas", 460)); ch.add(t("Nati", 600)); ch.add(t("Yo llevo el postre", 660));
         es("lo que dice Nati", LeerPantalla.leer(LeerPantalla.partes(ch, 1080, 2400), "de", 0, "nati"), "[Yo llevo el postre.]");
         // Trozos: un texto largo se corta entre frases
         StringBuilder largo = new StringBuilder();

@@ -13,3 +13,4 @@ mkdir -p "$S"
   . "$DIR/arranque.sh"
   . "$DIR/tramo-$T.sh"
 } 2>&1 | tee "$S/emulador$SUFIJO.txt" || true
+if [ -s "$S/caidas$SUFIJO.txt" ]; then { echo "=== CAÍDAS DE NEXA EN ESTE TRAMO ==="; grep -A30 "com.lurveta.nexa" "$S/caidas$SUFIJO.txt" | head -150; } | tee -a "$S/emulador$SUFIJO.txt"; fi

@@ -41,7 +41,7 @@ public class WhatsReal extends Activity {
             ">Qué rico", ">Dile a tu hermana", "<Ya le dije", ">Bueno mijo", "#HOY", "<a:mio:0:09", ">Buenos días", ">¿Cómo amaneciste?",
             "<Bien, ¿y tú?", ">Bien gracias a Dios", ">Ya casi salgo", ">Voy en el bus", ">a:a2:0:04", "<Ya voy", ">Nexa apaga el celular",
             ">a:a3:0:05", ">a:a4:0:06" });
-        CHATS.put("com.whatsapp|Familia", new String[] { "#HOY", ">Lauris:Yo llevo el pan", ">Tío Beto:a:f1:0:07", "<Yo llevo la gaseosa", ">Lauris:a:f2:0:03" });
+        CHATS.put("com.whatsapp|Familia", new String[] { "#HOY", ">Marta:Yo llevo el pan", ">Tío Beto:a:f1:0:07", "<Yo llevo la gaseosa", ">Marta:a:f2:0:03" });
         CHATS.put("com.whatsapp|Nati", new String[] { "#HOY", ">¿Vienes hoy?", ">d:n1:0:08", ">Se eliminó este mensaje" });
         CHATS.put("com.whatsapp|Don Julio", new String[] { "#HOY", ">El carro ya está listo" });
         CHATS.put("com.whatsapp|Tienda La Esquina", new String[] { "#AYER", ">Llegó el pedido" });
@@ -181,7 +181,7 @@ public class WhatsReal extends Activity {
         TextView titulo = texto(nombre, 20, Color.WHITE);
         titulo.setId(R.id.conversation_contact_name);
         raiz.addView(titulo);
-        if (grupo) { TextView st = texto("Lauris, Tío Beto, Tú", 13, 0xFF8696A0); st.setId(R.id.conversation_contact_status); raiz.addView(st); }
+        if (grupo) { TextView st = texto("Marta, Tío Beto, Tú", 13, 0xFF8696A0); st.setId(R.id.conversation_contact_status); raiz.addView(st); }
         LinearLayout lista = new LinearLayout(this);
         lista.setOrientation(LinearLayout.VERTICAL);
         for (int k = 0; k < h.length; k++) { posicion = k; lista.addView(burbuja(nombre, h[k])); }

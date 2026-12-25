@@ -26,7 +26,7 @@ v danada
 decir 'nexa actualízate' 12
 marca 'DANADA' 'paso:|fin ok|actualizar:|panel: dice|descarga' 40
 
-# 4. Una APK de verdad que no es la versión anunciada (esta misma, anunciada como la 15) → no se instala
+# 4. Una APK de verdad que no es la versión anunciada (esta misma, anunciada como la 16) → no se instala
 v otra
 decir 'nexa hay una versión nueva' 25
 marca 'OTRA APK' 'paso:|fin ok|actualizar:|panel: dice' 60

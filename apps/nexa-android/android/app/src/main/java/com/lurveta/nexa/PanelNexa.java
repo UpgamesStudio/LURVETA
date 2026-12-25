@@ -253,7 +253,7 @@ final class PanelNexa {
     // instante empezaría a hablar y el cierre atrasado le cortaría la frase y la dejaría sin escuchar la respuesta.
     private final Runnable autoCierre = () -> { if (!escribiendo) cerrarYa(false); };
     // Al terminar de hablar espera un momento antes de seguir: si escucha enseguida, oye el final de su propia voz
-    private final Runnable finDeVoz = () -> { vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
+    private final Runnable finDeVoz = () -> { if (this.hz != null) this.hz.dijo(); vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
     // Lo que seguía a la frase anterior (volver a escuchar, cerrarse): si Nexa empieza a decir otra cosa antes, ya no va
     private Runnable trasCallar;
 
@@ -271,6 +271,7 @@ final class PanelNexa {
         if (!Ajustes.sonidos(s)) return;
         Registro.i(TAG, abre ? "panel: tono de escucha" : "panel: tono de fin");
         ultimoTono = SystemClock.uptimeMillis();
+        if (hz != null) { if (abre) hz.abrio(); return; }      // 0.6.9: las dos notas de Horizonte (sol y re) cuando el micrófono de verdad se abrió
         try {
             if (tonos == null) tonos = Sonido.tonos();
             if (tonos != null) tonos.startTone(abre ? android.media.ToneGenerator.TONE_PROP_BEEP : android.media.ToneGenerator.TONE_PROP_ACK, abre ? 80 : 120);
@@ -473,6 +474,7 @@ final class PanelNexa {
                 if (!vozLista) return;
                 Sonido.comoAsistente(voz);
                 voz.setLanguage(new Locale("es", Locale.getDefault().getCountry()));
+                Sonido.elegirVoz(voz);          // 0.6.9: la más natural que tenga el teléfono, sin internet
                 voz.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
                     @Override public void onDone(String id) { ui.removeCallbacks(finDeVoz); ui.post(finDeVoz); }
@@ -1017,6 +1019,14 @@ final class PanelNexa {
     private final Runnable aLista = () -> ponAro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA);
 
     private void ponAro(int e) {
+        if (hz != null) {
+            ui.removeCallbacks(cierreHz);
+            if (estHz == e) return;
+            estHz = e;
+            Registro.i("BurbujaNexa", "burbuja: " + AroBurbuja.NOMBRES[e]);
+            alHorizonte(e);
+            return;
+        }
         if (aro == null || aro.estado() == e) return;
         aro.estado(e);
         Registro.i("BurbujaNexa", "burbuja: " + AroBurbuja.NOMBRES[e]);   // etiqueta aparte: el registro de ManosNexa lo leen las pruebas de la 0.4 por sus últimas líneas
@@ -1030,7 +1040,7 @@ final class PanelNexa {
     }
 
     /** Dejó de oír o de hablar: vuelve a lo que estaba. */
-    private void aroLibre() { quitarOyendo(); if (aro != null && aro.estado() == AroBurbuja.OYE) aro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA); }
+    private void aroLibre() { quitarOyendo(); if (hz != null ? estHz == AroBurbuja.OYE : aro != null && aro.estado() == AroBurbuja.OYE) aro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA); }
 
     /** Pantalla 1-3: al empezar a oír por un pedido (no en la conversación abierta ni al sostener la burbuja), la hoja «Te escucho». */
     private void ponerOyendo() {
@@ -1038,7 +1048,7 @@ final class PanelNexa {
         // ni cuando oye la respuesta a una pregunta con su tarjeta («¿Te lo leo?»): la tarjeta lleva sus propios botones
         // 0.6.1: la hoja grande solo sale cuando la persona tocó la burbuja para hablar. Al terminar una tarea, tras una pregunta
         // o al despertarla con «nexa», sigue oyendo igual, y eso se ve en el aro de la burbuja: la hoja tapaba media pantalla
-        if (!hojaPorToque) return;
+        if (!hojaPorToque || hz != null) return;          // 0.6.9: con Horizonte no hay hoja; lo dice la burbuja de la orilla
         if (abierta || sostenido || callado || escribiendo || vetado || alOir != null || tarjeta != null || bloqueada()) return;
         if (oyendo == null) oyendo = new Oyendo(s, wm);
         if (oyendo.puesta()) return;
@@ -1202,9 +1212,9 @@ final class PanelNexa {
         // Como en la pantalla 1-4: la burbuja crece donde está, al lado «‹ Cancelar» y abajo la tarjeta
         int cx = 0, cy = 0;
         if (boton != null) { int[] xy = new int[2]; boton.getLocationOnScreen(xy); cx = xy[0] + boton.getWidth() / 2; cy = xy[1] + boton.getHeight() / 2; }
-        if (sosten == null) sosten = new Sosten(s, wm);
-        sosten.mostrar(s, cx, cy);
-        if (sosten.puesto()) {
+        if (sosten == null && hz == null) sosten = new Sosten(s, wm);
+        if (hz == null) sosten.mostrar(s, cx, cy);
+        if (hz == null && sosten.puesto()) {
             if (boton != null) boton.setAlpha(0f);
             if (panel != null) panel.setVisibility(View.INVISIBLE);       // como en el dibujo: solo la burbuja grande y la tarjeta
             if (nota != null) nota.setVisibility(View.INVISIBLE);
@@ -1251,7 +1261,11 @@ final class PanelNexa {
     void dialDePrueba(final String que) {
         ui.post(() -> {
             try {
-                if ("abre".equals(que)) { if (boton != null) boton.performClick(); }
+                if (hz != null && ("abre".equals(que) || "donde".equals(que) || "izquierda".equals(que) || "derecha".equals(que) || que.startsWith("atajo:"))) hz.dePrueba(que);
+                // con Horizonte no hay hoja: «Escribir» es su atajo y «Cancelar» es tocarla otra vez mientras oye
+                else if (hz != null && "hoja_escribir".equals(que)) hz.dePrueba("atajo:escribir");
+                else if (hz != null && "hoja_cancelar".equals(que)) hz.dePrueba("abre");
+                else if ("abre".equals(que)) { if (boton != null) boton.performClick(); }
                 else if ("sostener".equals(que)) sostener(true);
                 else if ("donde".equals(que) && boton != null) { int[] xy = new int[2]; boton.getLocationOnScreen(xy); Registro.i(TAG, "burbuja: centro " + (xy[0] + boton.getWidth() / 2) + "," + (xy[1] + boton.getHeight() / 2) + " visible=" + boton.isShown()); }
                 else if ("soltar".equals(que)) soltar();
@@ -1264,8 +1278,101 @@ final class PanelNexa {
         });
     }
 
+    // ── 0.6.9 · Horizonte ──────────────────────────────────────────────────────
+    private HorizonteNexa hz;
+    private int estHz = -1;
+    private boolean falloHz;            // terminó mal: lo próximo que diga sale en ámbar, como un fallo
+    boolean conHorizonte() { return hz != null; }
+    HorizonteNexa horizonteDePrueba() { return hz; }
+    void escena(String e) { if (hz != null) hz.escena(e); }
+    void paso(String t) { if (hz != null && trabajando && t != null && !t.isEmpty()) hz.hacer(t); }
+    private boolean diaHz;
+    void mensajeDelDia(boolean si) { diaHz = si; if (hz != null) hz.mensajeDelDia(si); }
+    private final Runnable cierreHz = () -> { if (hz != null) { String e = hz.estado(); if ("oyendo".equals(e) || "pensando".equals(e) || "haciendo".equals(e)) hz.cerrar(); } };
+    private final Runnable falloMudo = () -> { if (hz != null && falloHz) { falloHz = false; hz.fallar(""); } };
+
+    /** Lo que antes dibujaba el aro, ahora lo hace Horizonte. «Lista» espera un instante: casi siempre sigue «trabaja» y no se ve el cierre. */
+    private void alHorizonte(int e) {
+        switch (e) {
+            case AroBurbuja.TRABAJA: { String h = hz.estado(); if (!"pensando".equals(h) && !"haciendo".equals(h)) hz.pensar(); break; }
+            case AroBurbuja.HECHO: falloHz = false; hz.acabar(); break;
+            case AroBurbuja.FALLO: falloHz = true; ui.removeCallbacks(falloMudo); ui.postDelayed(falloMudo, 900); break;
+            case AroBurbuja.LISTA: ui.postDelayed(cierreHz, 320); break;
+            default: break;                                   // «oye»: ya lo dijo escuchar()
+        }
+    }
+
+    /** El panel de texto: con Horizonte no se ve ni se toca, salvo para escribir. Lo que Nexa dice sale en la lengüeta. */
+    private void panelHz() {
+        if (panel == null || pPanel == null || panel != campoPadre()) return;
+        boolean oculto = hz != null && !escribiendo;
+        panel.setAlpha(oculto ? 0f : 1f);
+        int quitarle = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        int f = oculto ? pPanel.flags | quitarle : pPanel.flags & ~quitarle;
+        if (f == pPanel.flags) return;
+        pPanel.flags = f;
+        try { wm.updateViewLayout(panel, pPanel); } catch (Exception ignorada) { /* ya no está */ }
+    }
+    // el panel de texto es el que tiene el campo; las tarjetas, hojas y llamadas se ven siempre
+    private View campoPadre() { View v = campo; while (v != null && v.getParent() instanceof View) { v = (View) v.getParent(); if (v == panel) return panel; } return null; }
+
+    /** Lo que pasa con un toque a Horizonte. */
+    private final class AlHorizonte implements HorizonteNexa.Panel {
+        @Override public void hablarAhora() {
+            boolean habla = false;
+            try { habla = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ }
+            if (habla && panel != null) { interrumpir(); return; }
+            // tocarla es hablar: sin «Dime», sin hoja y sin dial. Oye desde ya y se ve
+            hojaPorToque = true;
+            ui.removeCallbacks(autoCierre);
+            soltarOido();
+            vestir(null);
+            if (panel == null && !armar()) return;
+            fallos = 0;
+            escuchar();
+        }
+        @Override public void cerrarAhora() { Registro.i(TAG, "panel: escucha cancelada por la persona"); cerrarLaPersona(); }
+        @Override public void pararAhora() {
+            s.pararTarea();
+            try { if (voz != null) voz.stop(); } catch (Exception ignorada) { /* nada sonando */ }
+            Registro.i(TAG, "panel: la persona paró lo que hacía");
+        }
+        @Override public void sostener() { PanelNexa.this.sostener(false); }
+        @Override public void soltar(boolean enviar) { if (enviar) PanelNexa.this.soltar(); else cancelarSostenido(); }
+        @Override public void atajo(String cual) {
+            if ("escribir".equals(cual)) { escribirDesdeHoja(); return; }
+            ui.removeCallbacks(pronto);
+            try { if (oido != null) oido.cancel(); } catch (Exception ignorada) { /* ya había terminado */ }
+            alOir = null;
+            switch (cual) {
+                case "repetir": avisar(ultimoDicho == null || ultimoDicho.isEmpty() ? "Todavía no te he dicho nada." : ultimoDicho, () -> ui.postDelayed(autoCierre, 2500)); return;
+                case "leer": enviar("lee lo que dice mi pantalla"); return;
+                case "traducir": enviar("traduce lo que dice mi pantalla"); return;
+                case "describir": enviar("describe lo que hay en mi pantalla"); return;
+                case "esconder": Ajustes.flotante(s, false); avisar("Escondí la burbuja. Di «nexa» cuando me necesites; la vuelves a encender en Nexa.", () -> { boton(false); ui.postDelayed(autoCierre, 1500); }); return;
+                default: cerrarLaPersona();
+            }
+        }
+        @Override public void respuesta(int i, String texto) { oyo(texto); }
+        @Override public void movida(int lado, float fy) { Ajustes.flotanteEn(s, lado > 0 ? 1f : 0f, fy); }
+        @Override public boolean sonidos() { return Ajustes.sonidos(s); }
+    }
+
     // ── Botón flotante ──────────────────────────────────────────────────────────
     void boton(boolean ver) {
+        ui.post(() -> {
+            // 0.6.9: la burbuja es Horizonte, la del diseño aprobado. Reemplaza al aro, la hoja «Te escucho», el dial y la pastilla «Parar»
+            if (!ver) { if (hz != null) hz.quitar(); hz = null; estHz = -1; quitar(boton); boton = null; aro = null; return; }
+            if (hz != null || boton != null) return;
+            hz = new HorizonteNexa(s, new AlHorizonte());
+            hz.poner();
+            if (dormido) hz.sorda(true);
+            if (vetado) hz.banco(true);
+            return;
+        });
+    }
+
+    private void botonViejo(boolean ver) {
         ui.post(() -> {
             if (!ver) { quitar(boton); boton = null; aro = null; return; }
             if (boton != null) return;
@@ -1342,6 +1449,7 @@ final class PanelNexa {
 
     /** La pantalla giró o cambió de tamaño: el botón vuelve a su sitio dentro de ella y el panel toma el ancho nuevo. */
     void recolocar() {
+        if (hz != null) hz.recolocar();
         ui.post(() -> {
             quitarDial();      // la pantalla cambió de forma: el dial se abre de nuevo con sus medidas
             try {
@@ -1408,6 +1516,7 @@ final class PanelNexa {
             Registro.i("ManosNexa", si ? "burbuja: sin oído" : "burbuja: con oído");
             // Pantalla 1-2 aprobada: la burbuja en gris, tachada en ámbar, con un «!»; y una vez, la tarjeta de abajo
             if (aro != null) aro.sorda(si);
+            if (hz != null) hz.sorda(si);
             ui.removeCallbacks(seguirInsignia);
             // la tarjeta, cuando el panel que lo dice en voz alta se haya abierto y cerrado (si no, lo taparía)
             if (si) { seguirInsignia.run(); esperasSorda = 0; ui.postDelayed(this::avisoSorda, 1500); } else { quitar(insignia); insignia = null; quitar(tarjetaSorda); tarjetaSorda = null; }
@@ -1465,7 +1574,7 @@ final class PanelNexa {
     /** Pantalla 2-3 aprobada: sobre la pantalla de bloqueo, la tarjeta translúcida con el aro; diez segundos y sin recibir toques. */
     static final String FOTO_TITULO = "Tres, dos, uno.", FOTO_TEXTO = "Me quito de en medio y la tomo";
     private View tarjetaFoto;
-    private final Runnable quitaFoto = () -> { quitar(tarjetaFoto); tarjetaFoto = null; };
+    private final Runnable quitaFoto = () -> { quitar(tarjetaFoto); tarjetaFoto = null; if (this.hz != null) this.hz.esconder(false); };
 
     /**
      * Pantalla 3-5 aprobada: antes de la foto, arriba y sobre la cámara, solo la tarjetita con el aro, «Tres, dos, uno.» y
@@ -1477,6 +1586,7 @@ final class PanelNexa {
             quitaFoto.run();
             try {
                 if (boton != null) boton.setVisibility(View.INVISIBLE);
+                if (hz != null) hz.esconder(true);
                 if (panel != null) panel.setVisibility(View.INVISIBLE);
                 if (nota != null) nota.setVisibility(View.INVISIBLE);
                 LinearLayout caja = new LinearLayout(s);
@@ -1601,6 +1711,7 @@ final class PanelNexa {
             vetado = si;
             Registro.i(TAG, si ? "candado: burbuja escondida" : "candado: burbuja de vuelta");
             avisoBanco(si);
+            if (hz != null) hz.banco(si);
             try {
                 if (si && dial != null) quitarDial();
                 if (boton != null) boton.setVisibility(si || dial != null ? View.INVISIBLE : View.VISIBLE);
@@ -1610,6 +1721,7 @@ final class PanelNexa {
 
     /** Mientras se toma una captura de la pantalla, Nexa no sale en ella. */
     void esconder(final boolean si) {
+        if (hz != null) hz.esconder(si);
         ui.post(() -> {
             try {
                 if (boton != null) boton.setVisibility(si || dial != null || vetado ? View.INVISIBLE : View.VISIBLE);
@@ -1719,6 +1831,7 @@ final class PanelNexa {
                     int pisa = in.getInsets(WindowInsets.Type.ime()).bottom;
                     if (visible && pisa > 0) { p.y += pisa + px(10); actualizarPanel(); }
                     else if (!visible && teclado) { p.y = px(28); actualizarPanel(); tecladoCerrado(); }
+                    if (hz != null) hz.teclado(visible ? pisa / s.getResources().getDisplayMetrics().density : 0);
                     if (visible != teclado) Registro.i(TAG, "panel: teclado " + (visible ? "abierto" : "cerrado") + ", panel a " + p.y + " px del borde");
                     teclado = visible;
                     return in;
@@ -1726,6 +1839,7 @@ final class PanelNexa {
             }
             wm.addView(caja, p);
             panel = caja;
+            panelHz();
             return true;
         } catch (Exception e) {
             Registro.w(TAG, "sin panel", e);
@@ -1743,6 +1857,8 @@ final class PanelNexa {
         if (escribiendo || panel == null) return;
         escribiendo = true;
         quitarDial();
+        panelHz();
+        if (hz != null) hz.cerrar();
         Registro.i(TAG, "panel: escribiendo, la escucha se pausa");
         ui.removeCallbacks(autoCierre);
         ui.removeCallbacks(finDeVoz);
@@ -1761,6 +1877,7 @@ final class PanelNexa {
         if (!escribiendo || campo == null) return;
         if (!campo.getText().toString().trim().isEmpty()) return;
         escribiendo = false;
+        panelHz();
         Registro.i(TAG, "panel: teclado cerrado, vuelve la escucha");
         fallos = 0;
         escuchar();
@@ -1812,6 +1929,7 @@ final class PanelNexa {
 
     /** Muestra y dice en voz alta; `despues` corre cuando termina de hablar. */
     private void avisar(String t, Runnable despues) {
+        t = tierno(t);
         mostrar(t);
         hablar(t, despues);
     }
@@ -1965,7 +2083,15 @@ final class PanelNexa {
         return t.matches("(?s).*[.!?…»]$") ? t : t + ".";
     }
 
+    // 0.6.9: lo de todos los días con el tono «más tierna» (Tono.java). Con «más seria», o en las pruebas, sale como siempre.
+    private int vezTierna;
+    private String tierno(String t) {
+        try { if (t == null || !Alma.tierna(s)) return t; String n = Tono.tierno(t, vezTierna++); return n == null ? t : n; }
+        catch (Exception e) { return t; }
+    }
+
     private void hablar(String t, Runnable despues) {
+        t = tierno(t);
         // Una frase nueva con algo que hacer después manda sobre un cierre que hubiera quedado programado de la frase anterior
         if (despues != null) ui.removeCallbacks(autoCierre);
         ui.removeCallbacks(finDeVoz);
@@ -1987,6 +2113,7 @@ final class PanelNexa {
         }
         ultimoDicho = dicho;
         ecoVisto = "";
+        if (hz != null && !dicho.isEmpty() && !diaHz) { if (falloHz) hz.fallar(dicho); else hz.decir(dicho); falloHz = false; }
         // tiempo de sobra para decirlo, por si el motor de voz nunca avisa que terminó (o lo lee TalkBack)
         long tope = 1500 + dicho.length() * 85L;
         // ¿Sonaba música o un video antes de que ella hablara? (su propia voz y sus tonos no cuentan)
@@ -2024,7 +2151,9 @@ final class PanelNexa {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";
             Registro.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));
             ponerOyendo();
+            if (hz != null) hz.oir(!hojaPorToque);
             if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); }
+            if (hz != null) hz.abrio();                         // en las pruebas el micrófono es adb: ya está abierto
             otraVez = false; callado = false;
             aro(AroBurbuja.OYE);
             return;
@@ -2041,10 +2170,10 @@ final class PanelNexa {
             if (oido == null) {
                 oido = SpeechRecognizer.createSpeechRecognizer(s);
                 oido.setRecognitionListener(new RecognitionListener() {
-                    @Override public void onReadyForSpeech(Bundle b) { if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); } otraVez = false; callado = false; }
+                    @Override public void onReadyForSpeech(Bundle b) { if (hz != null) hz.abrio(); if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); } otraVez = false; callado = false; }
                     // Empezó a hablar: ya no se cierra por silencio, se espera a que termine la frase
                     @Override public void onBeginningOfSpeech() { ui.removeCallbacks(finAbierta); }
-                    @Override public void onRmsChanged(float v) { if (sosten != null) sosten.nivel(v); }
+                    @Override public void onRmsChanged(float v) { if (sosten != null) sosten.nivel(v); if (hz != null) hz.nivel(v); }
                     @Override public void onBufferReceived(byte[] b) { }
                     @Override public void onEndOfSpeech() { }
                     @Override public void onEvent(int t, Bundle b) { }
@@ -2053,6 +2182,7 @@ final class PanelNexa {
                         if (t.isEmpty() || esEco(t, false)) return;
                         ui.removeCallbacks(finAbierta);
                         decir(t);
+                        if (hz != null) hz.palabras(t);
                         if (!t.equals(parcial)) { parcial = t; ui.removeCallbacks(pronto); if (!sostenido) ui.postDelayed(pronto, 900); }
                     }
                     @Override public void onResults(Bundle b) { oyo(primero(b)); }
@@ -2074,6 +2204,7 @@ final class PanelNexa {
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, sostenido ? 15000L : 1500L)
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, sostenido ? 15000L : 1500L)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, s.getPackageName()));
+            if (hz != null) hz.oir(!hojaPorToque);              // se ve que oye desde ya; la ola sale solo cuando el micrófono se abra
             ponerOyendo();
             aro(AroBurbuja.OYE);
         } catch (Exception e) {

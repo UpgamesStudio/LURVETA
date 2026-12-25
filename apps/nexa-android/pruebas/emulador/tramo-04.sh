@@ -228,13 +228,34 @@ $ADB logcat -d -s ManosNexa | grep -E "paso:|fin ok" | tail -n 8
 $ADB shell input keyevent 3; sleep 9
 echo "=== 0.4 MOVER LA BURBUJA Y ESCRIBIR CON EL TECLADO ABIERTO ==="
 $ADB shell settings put secure show_ime_with_hard_keyboard 1 || true
+# 0.6.9, Horizonte (su sí del 25 dic): la burbuja vive en la orilla y se arrastra con el dedo; tocarla es hablar,
+# y el panel de texto se abre con su atajo «Escribir», como en el diseño aprobado
+$ADB shell "$B --es oido 'gracias'" > /dev/null 2>&1 || true; sleep 8   # cierra la conversación y deja que termine de hablar
 $ADB logcat -c || true
-$ADB shell input swipe 984 1104 200 500 900; sleep 2
+$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; sleep 1
+BXY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
+echo "burbuja en: ${BXY:-no se supo}"
+# Arrastrarla al otro lado y más arriba
+if [ -n "$BXY" ]; then $ADB shell input swipe ${BXY%,*} ${BXY#*,} 60 $(( ${BXY#*,} - 500 )) 900; fi; sleep 2
 $ADB exec-out screencap -p > "$S/emulador-26-burbuja-movida.png"
 $ADB shell run-as com.lurveta.nexa cat shared_prefs/nexa.xml | grep flotante || echo "sin sitio guardado"
-$ADB shell input tap 200 500; sleep 5
+$ADB logcat -d -s ManosNexa | grep -E 'boton: movido|burbuja: centro' | tail -n 4
+# Tocarla es hablar: oye enseguida, sin abrir el panel
+$ADB logcat -c || true
+$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; sleep 1
+BXY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
+if [ -n "$BXY" ]; then $ADB shell input tap ${BXY%,*} ${BXY#*,}; fi
+espera_n 'horizonte: atajos' 1 15
+sleep 1
+$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; sleep 1
+# con el micrófono de verdad, oír se ve en «tono de escucha» (el «panel: escuchando» es del oído de prueba)
+echo "burbuja tocada: $($ADB logcat -d -s ManosNexa | grep -cE 'horizonte: toque, a oír|panel: tono de escucha|panel: escuchando') escuchas, $($ADB logcat -d -s ManosNexa | grep -cE 'panel: escribiendo') paneles"
+# Su atajo «Escribir» abre el panel de texto con el teclado
+EXY=$($ADB logcat -d -s ManosNexa | grep -oE 'atajo «Escribir» en [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
+echo "atajo «Escribir» en: ${EXY:-no se supo}"
+if [ -n "$EXY" ]; then $ADB shell input tap ${EXY%,*} ${EXY#*,}; else $ADB shell "$B --es dial atajo:escribir" > /dev/null 2>&1 || true; fi
+sleep 5
 $ADB exec-out screencap -p > "$S/emulador-27-panel.png"
-$ADB shell input tap 324 2240; sleep 4
 $ADB exec-out screencap -p > "$S/emulador-28-teclado.png"
 $ADB shell input text hola; sleep 2
 $ADB exec-out screencap -p > "$S/emulador-29-escrito.png"

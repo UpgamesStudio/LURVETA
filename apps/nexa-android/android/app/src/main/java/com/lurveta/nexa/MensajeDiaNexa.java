@@ -94,6 +94,7 @@ final class MensajeDiaNexa {
             lp.y = Math.round(alto * 124f / 844f);          // donde lo marcó en su captura (lámina 5)
             try { wm.addView(v, lp); } catch (Exception e) { Registro.w(TAG, "mensaje del día: sin permiso para mostrarlo", e); return; }
             vista = v;
+            m.mensajeDelDiaEnBurbuja(true);         // 0.6.9: el borde de Horizonte se enciende mientras está la tarjeta
             boolean quieto = animacionesApagadas(m);
             if (!quieto) { v.setAlpha(0f); v.setTranslationY(-dp(m, 16)); v.animate().alpha(1f).translationY(0).setDuration(260).start(); }
             Registro.i(TAG, "mensaje del día: banner arriba (" + (oscuro(m) ? "claro, el teléfono en oscuro" : "oscuro") + ")" + (voz ? ", lo digo en voz alta" : hablar ? (m.conTalkBack() ? ", lo lee TalkBack" : ", en silencio: solo se ve") : ""));
@@ -114,6 +115,7 @@ final class MensajeDiaNexa {
             final View v = vista;
             vista = null;
             if (v == null) return;
+            m.mensajeDelDiaEnBurbuja(false);
             if (porLaPersona) { Registro.i(TAG, "mensaje del día: cerrado"); m.mensajeDiaCallar(); }
             Runnable fuera = () -> { try { ((WindowManager) m.getSystemService(Context.WINDOW_SERVICE)).removeView(v); } catch (Exception ignorada) { /* ya no estaba */ } };
             if (animacionesApagadas(m)) fuera.run(); else v.animate().alpha(0f).setDuration(180).withEndAction(fuera).start();
@@ -144,35 +146,37 @@ final class MensajeDiaNexa {
         LinearLayout caja = new LinearLayout(c);
         caja.setOrientation(LinearLayout.VERTICAL);
         caja.setBackground(capas);
-        caja.setPadding(dp(c, 22), dp(c, 20), dp(c, 24), dp(c, 24 + 7));
-        // Cabeza: el aro, «Tu mensaje de hoy», la fecha y la X
+        // 0.6.9, medido sobre la lámina 5: el aro va a 13 dp del borde (su centro a 26) y alineado con el título, no con
+        // el título y la fecha juntos; el texto de abajo empieza a 22 dp. La lámina está hecha a 390 dp de ancho: en un
+        // teléfono más ancho o más angosto, la frase crece o se achica en la misma proporción, para que se vea igual
+        float k = Math.max(.92f, Math.min(1.1f, c.getResources().getConfiguration().screenWidthDp / 390f));
+        caja.setPadding(dp(c, 13), dp(c, 20), dp(c, 24), dp(c, 24 + 7));
+        final int sangria = dp(c, 9);
+        // Cabeza: el aro, «Tu mensaje de hoy» y la X en una fila; la fecha debajo del título
         LinearLayout cabeza = new LinearLayout(c);
         cabeza.setOrientation(LinearLayout.HORIZONTAL);
         cabeza.setGravity(Gravity.CENTER_VERTICAL);
         cabeza.addView(new Aro(c, tinta), new LinearLayout.LayoutParams(dp(c, 26), dp(c, 26)));
-        LinearLayout titulos = new LinearLayout(c);
-        titulos.setOrientation(LinearLayout.VERTICAL);
-        titulos.addView(texto(c, "Tu mensaje de hoy", 16, true, tinta));
-        String fecha = new java.text.SimpleDateFormat("EEEE, d 'de' MMMM", new java.util.Locale("es", "CO")).format(new java.util.Date());
-        TextView f = texto(c, fecha, 13, false, sub);
-        LinearLayout.LayoutParams lf = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); lf.topMargin = dp(c, 4);
-        titulos.addView(f, lf);
-        LinearLayout.LayoutParams lt = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); lt.leftMargin = dp(c, 10);
-        cabeza.addView(titulos, lt);
+        LinearLayout.LayoutParams lt = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); lt.leftMargin = dp(c, 8);
+        cabeza.addView(texto(c, "Tu mensaje de hoy", 16, true, tinta), lt);
         View x = new Equis(c, sub);
         x.setContentDescription("Cerrar el mensaje de hoy");
         x.setOnClickListener(v -> quitar(m, true));
         cabeza.addView(x, new LinearLayout.LayoutParams(dp(c, 36), dp(c, 36)));
         caja.addView(cabeza);
+        String fecha = new java.text.SimpleDateFormat("EEEE, d 'de' MMMM", new java.util.Locale("es", "CO")).format(new java.util.Date());
+        TextView f = texto(c, fecha, 13, false, sub);
+        LinearLayout.LayoutParams lf = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); lf.topMargin = -dp(c, 6); lf.leftMargin = dp(c, 26 + 8);
+        caja.addView(f, lf);
         // La frase, entre comillas, y el autor
-        TextView frase = texto(c, "«" + MensajeDia.frase(i) + "»", 23, true, tinta);
-        frase.setLineSpacing(dp(c, 3), 1f);
-        LinearLayout.LayoutParams lfr = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lfr.topMargin = dp(c, 26);
+        TextView frase = texto(c, "«" + MensajeDia.frase(i) + "»", 23 * k, true, tinta);
+        frase.setLineSpacing(dp(c, 1.4f * k), 1f);
+        LinearLayout.LayoutParams lfr = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lfr.topMargin = dp(c, 24); lfr.leftMargin = sangria;
         caja.addView(frase, lfr);
         if (!MensajeDia.deNexa(i)) {
             TextView a = texto(c, "— " + MensajeDia.autor(i), 15, false, sub);
             a.setMaxLines(2); a.setEllipsize(TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams la = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); la.topMargin = dp(c, 12);
+            LinearLayout.LayoutParams la = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); la.topMargin = dp(c, 12); la.leftMargin = sangria;
             caja.addView(a, la);
         }
         // Pie: las tres barritas ámbar y cómo se cierra
@@ -183,7 +187,7 @@ final class MensajeDiaNexa {
         p.setSingleLine(true); p.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); lp.leftMargin = seDice ? dp(c, 8) : 0;
         pie.addView(p, lp);
-        LinearLayout.LayoutParams lpie = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lpie.topMargin = dp(c, 24);
+        LinearLayout.LayoutParams lpie = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lpie.topMargin = dp(c, 24); lpie.leftMargin = sangria;
         caja.addView(pie, lpie);
         marco.addView(caja, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
         // TalkBack: todo de una vez, y con doble toque se cierra
@@ -222,16 +226,16 @@ final class MensajeDiaNexa {
         return v;
     }
 
-    /** El aro de Órbita: radio 11, trazo 4, abierto en el punto ámbar a −45°. */
+    /** El aro de Órbita: radio 11, trazo 4, abierto en el punto ámbar a −45° (0.6.9: con las medidas de la lámina; antes 9,5 y 3,6). */
     private static final class Aro extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); private final int tinta;
         Aro(Context c, int tinta) { super(c); this.tinta = tinta; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
         @Override protected void onDraw(Canvas k) {
-            float d = getResources().getDisplayMetrics().density, cx = getWidth() / 2f, cy = getHeight() / 2f, r = 9.5f * d;
-            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(3.6f * d); p.setColor(tinta);
+            float d = getResources().getDisplayMetrics().density, cx = getWidth() / 2f, cy = getHeight() / 2f, r = 11f * d;
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(4f * d); p.setColor(tinta);
             k.drawArc(new RectF(cx - r, cy - r, cx + r, cy + r), -45 + 18, 360 - 36, false, p);
             p.setStyle(Paint.Style.FILL); p.setColor(AM);
-            k.drawCircle(cx + r * (float) Math.cos(Math.toRadians(-45)), cy + r * (float) Math.sin(Math.toRadians(-45)), 3.2f * d, p);
+            k.drawCircle(cx + r * (float) Math.cos(Math.toRadians(-45)), cy + r * (float) Math.sin(Math.toRadians(-45)), 3.6f * d, p);
         }
     }
 
