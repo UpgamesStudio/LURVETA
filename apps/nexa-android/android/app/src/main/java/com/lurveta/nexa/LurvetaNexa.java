@@ -297,26 +297,38 @@ final class LurvetaNexa {
                 return di("Hay " + l.size() + " archivos parecidos: " + EnLurveta.titulos(n) + ". ¿Cuál? Dime el nombre completo.");
             }
             g.put("ruta", l.get(0).getAbsolutePath());
+        } else if (campo.equals("portada")) {
+            String l2 = Codigos.llano(valor);
+            boolean captura = l2.matches(".*\\b(?:captura|pantallazo|screenshot)\\b.*");
+            if (EnLurveta.noQuiere(l2)) { g.put("portada", false); g.remove("portadaRuta"); }
+            else if (captura || l2.matches(".*\\b(?:si|foto|ultima|imagen|claro|dale|bueno|ponle)\\b.*")) {
+                File f = Publicar.ultimaImagen(captura);
+                if (f == null) { m.esperarDe("guia", "portada", ""); return di(captura ? "No encontré capturas en tu teléfono. ¿Uso la última foto, o va sin portada?" : "No encontré fotos de la cámara. ¿Uso la última captura, o va sin portada?"); }
+                g.put("portada", true).put("portadaRuta", f.getAbsolutePath()).put("portadaDicha", (captura ? "la captura de " : "la foto de ") + EnLurveta.cuando(f.lastModified(), System.currentTimeMillis(), java.util.TimeZone.getDefault()));
+            } else { m.esperarDe("guia", "portada", ""); return di("Dime «la última foto», «la última captura» o «sin portada»."); }
         } else if (!campo.isEmpty()) g.put(campo, valor);
         else if (!m.veArchivos()) { guia = null; return m.pideArchivos(); }
-        JSONObject r = pedir("POST", "/nexus/lurveta/publicar/guia", new JSONObject().put("archivo", g.has("ruta")).put("titulo", g.optString("titulo")).put("categoria", g.optString("categoria")).put("descripcion", g.optString("descripcion")).put("portada", false));
+        JSONObject lleva = new JSONObject().put("archivo", g.has("ruta")).put("titulo", g.optString("titulo")).put("categoria", g.optString("categoria")).put("descripcion", g.optString("descripcion"));
+        if (g.has("portada")) lleva.put("portada", g.optBoolean("portada"));
+        JSONObject r = pedir("POST", "/nexus/lurveta/publicar/guia", lleva);
         JSONObject b = r.optJSONObject("borrador");
         if (!r.optBoolean("completo")) {
             String falta = r.optString("siguiente");
             m.esperarDe("guia", falta, "");
             String nombre = campo.equals("archivo") ? "Encontré " + new File(g.optString("ruta")).getName() + ". " : r.has("aviso") ? r.optString("aviso") + " " : "";
+            if ("portada".equals(falta)) return di("¿Qué portada le pongo? Di «la última foto», «la última captura» o «sin portada».");
             return di(nombre + ("archivo".equals(falta) ? "Vamos paso a paso. ¿Cómo se llama el archivo que quieres publicar?" : r.optString("pregunta")));
         }
         g.put("titulo", b.optString("titulo")).put("categoria", b.optString("categoria")).put("descripcion", b.optString("descripcion"));
         m.esperarDe("guia", "confirmar", "");
-        return di("Así queda: «" + b.optString("titulo") + "», en " + b.optString("categoria") + ". Descripción: " + b.optString("descripcion").replaceAll("[.]+$", "") + ". El archivo es " + new File(g.optString("ruta")).getName() + ". Va sin portada; se la puedes poner después en Lurveta. ¿La publico, o cambiamos algo?");
+        return di("Así queda: «" + b.optString("titulo") + "», en " + b.optString("categoria") + ". Descripción: " + b.optString("descripcion").replaceAll("[.]+$", "") + ". El archivo es " + new File(g.optString("ruta")).getName() + (g.has("portadaRuta") ? ". De portada, " + g.optString("portadaDicha") : ". Va sin portada") + ". ¿La publico, o cambiamos algo?");
     }
     /** Lo armado, listo para el envío de siempre: { ruta, borrador, requiereDeclaracion }. Se entrega una sola vez. */
     JSONObject entregarGuia() throws Exception {
         JSONObject g = guia; guia = null;
         if (g == null || !g.has("ruta")) return null;
         return new JSONObject().put("ruta", g.optString("ruta")).put("requiereDeclaracion", "Juego".equals(g.optString("categoria")))
-            .put("borrador", new JSONObject().put("title", g.optString("titulo")).put("category", g.optString("categoria")).put("description", g.optString("descripcion")));
+            .put("borrador", new JSONObject().put("title", g.optString("titulo")).put("category", g.optString("categoria")).put("description", g.optString("descripcion")).put("portadaRuta", g.optString("portadaRuta")));
     }
     void dejarGuia() { guia = null; }
 }

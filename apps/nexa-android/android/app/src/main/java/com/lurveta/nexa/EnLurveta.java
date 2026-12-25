@@ -189,6 +189,14 @@ final class EnLurveta {
         if (dias > 0) s.append(" Ten en cuenta que la anterior lleva ").append(cuantos(dias, "día", "días")).append(" más publicada.");
         return s.toString();
     }
+    /** De cuándo es una foto: «hoy a las 3:12 de la tarde», «ayer…», «el 3 de diciembre…». */
+    static String cuando(long t, long ahora, java.util.TimeZone tz) {
+        java.util.Calendar c = java.util.Calendar.getInstance(tz), h = java.util.Calendar.getInstance(tz); c.setTimeInMillis(t); h.setTimeInMillis(ahora);
+        String dia, uno = c.get(java.util.Calendar.YEAR) + "-" + c.get(java.util.Calendar.DAY_OF_YEAR);
+        if (uno.equals(h.get(java.util.Calendar.YEAR) + "-" + h.get(java.util.Calendar.DAY_OF_YEAR))) dia = "hoy";
+        else { h.add(java.util.Calendar.DAY_OF_YEAR, -1); dia = uno.equals(h.get(java.util.Calendar.YEAR) + "-" + h.get(java.util.Calendar.DAY_OF_YEAR)) ? "ayer" : "el " + c.get(java.util.Calendar.DAY_OF_MONTH) + " de " + new String[] { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre" }[c.get(java.util.Calendar.MONTH)]; }
+        return dia + ", " + Programadas.horaConA(t, tz);
+    }
     private static String cierra(String t) { t = t.trim(); return t.matches("(?s).*[.!?…]$") ? t : t + "."; }
     /** De a tres comentarios: { quién, publicación, texto }. */
     static String leidos(java.util.List<String[]> l, int desde, int total, boolean primero) {
@@ -254,6 +262,6 @@ final class EnLurveta {
     /** «Cambia el título», «mejor en juegos»: qué quiere cambiar del borrador ya leído, o "". */
     static String cambia(String l) {
         if (!l.matches("(?:no )?(?:cambia|cambiale|cambiar|corrige|modifica|arregla|quiero cambiar|ponle otr[oa]|otr[oa])\\b.*")) return "";
-        return hay("titulo|nombre", l) ? "titulo" : hay("descripcion|texto|lo que dice", l) ? "descripcion" : hay("categoria|tipo|seccion", l) ? "categoria" : hay("archivo", l) ? "archivo" : "";
+        return hay("titulo|nombre", l) ? "titulo" : hay("descripcion|texto|lo que dice", l) ? "descripcion" : hay("categoria|tipo|seccion", l) ? "categoria" : hay("portada|foto|imagen", l) ? "portada" : hay("archivo", l) ? "archivo" : "";
     }
 }

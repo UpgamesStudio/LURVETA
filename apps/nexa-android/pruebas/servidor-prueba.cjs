@@ -44,6 +44,11 @@ http.createServer((req, res) => {
       console.log(`PUT ${ruta} ${crudo.length} bytes` + (req.headers.authorization ? ' ¡CON sesión! (mal)' : ' sin sesión (bien)'));
       res.writeHead(200); return res.end();
     }
+    // La portada: como Cloudinary, sin la sesión de Lurveta. Aquí se ve si la foto lleva la ubicación
+    if (req.method === 'POST' && ruta === '/cld/image/upload') {
+      console.log(`POST portada ${crudo.length} bytes` + (req.headers.authorization ? ' ¡CON sesión! (mal)' : ' sin sesión (bien)') + (crudo.includes('Exif') ? ' con datos de la cámara (mal)' : ' sin datos de la cámara (bien)'));
+      return json(200, { secure_url: 'https://res.cloudinary.com/dd4w2plxn/image/upload/v1/covers/prueba.jpg' });
+    }
     if (req.headers.authorization !== 'Bearer prueba') { console.log(req.method, ruta, '→ 401'); return json(401, { success: false, code: 'NO_TOKEN' }); }
     if (req.method === 'POST' && ruta === '/auth/logout') { console.log('POST /auth/logout → sesión cerrada en el servidor'); return json(200, { success: true }); }
     // 0.7, asistente dentro de Lurveta (servidor-0.7.md): datos de mentira con la misma forma que rutas/nexaLurveta.js
@@ -70,8 +75,8 @@ http.createServer((req, res) => {
       if (que === 'buscar' || que === 'recomendar') return json(200, { ok: true, resultados: [{ posicion: 1, id: P(8), titulo: 'Pista Veloz' }, { posicion: 2, id: P(9), titulo: 'Motor 3D' }], texto: 'Encontré 2 resultados: 1, «Pista Veloz»; 2, «Motor 3D».' });
       if (que === 'responder') { const c = com.find(x => x.id === d.comentarioId); return c ? json(200, { ok: true, borrador: {}, leer: 'x', confirmar: { metodo: 'POST', ruta: '/comentarios', cuerpo: { itemId: c.itemId, texto: `@${c.quien} ${d.dicho[0].toUpperCase()}${d.dicho.slice(1)}` } } }) : json(404, { ok: false, error: 'Ese comentario no está en una publicación tuya.' }); }
       if (que === 'publicar/guia') {
-        const cat = /juego/i.test(d.categoria || '') ? 'Juego' : /app/i.test(d.categoria || '') ? 'Apps' : null, falta = !d.archivo ? 'archivo' : !d.titulo ? 'titulo' : !cat ? 'categoria' : !d.descripcion ? 'descripcion' : null;
-        const P2 = { archivo: '¿Qué archivo publico?', titulo: '¿Cómo se llama la publicación?', categoria: '¿Qué es: juego, mod, app, software, ajustes, optimización o video?', descripcion: 'Cuéntame en pocas palabras de qué se trata.' };
+        const cat = /juego/i.test(d.categoria || '') ? 'Juego' : /app/i.test(d.categoria || '') ? 'Apps' : null, falta = !d.archivo ? 'archivo' : !d.titulo ? 'titulo' : !cat ? 'categoria' : !d.descripcion ? 'descripcion' : d.portada === undefined ? 'portada' : null;
+        const P2 = { archivo: '¿Qué archivo publico?', titulo: '¿Cómo se llama la publicación?', categoria: '¿Qué es: juego, mod, app, software, ajustes, optimización o video?', descripcion: 'Cuéntame en pocas palabras de qué se trata.', portada: '¿Quieres ponerle una portada?' };
         const borrador = { titulo: d.titulo || null, categoria: cat, descripcion: d.descripcion || null, archivo: !!d.archivo, portada: false };
         return json(200, falta ? { ok: true, completo: false, siguiente: falta, pregunta: P2[falta], borrador, ...(d.categoria && !cat ? { aviso: 'No entendí la categoría.' } : {}) } : { ok: true, completo: true, borrador });
       }

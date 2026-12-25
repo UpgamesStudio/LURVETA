@@ -65,6 +65,10 @@ public class EnLurvetaPrueba {
         ok("avisos juntos, lo urgente primero", EnLurveta.junta(n).equals("Urgente. Te escribió @mama en Lurveta. 2 comentarios en «Musicor». @carla empezó a seguirte."), EnLurveta.junta(n));
         ok("sin avisos no dice nada", EnLurveta.junta(new java.util.ArrayList<>()).isEmpty(), "");
 
+        java.util.TimeZone bog = java.util.TimeZone.getTimeZone("America/Bogota"); long ahora = 1798232400000L;      // 25 de diciembre de 2026, 4 de la tarde
+        ok("la foto, de cuándo es", EnLurveta.cuando(ahora - 3600000, ahora, bog).startsWith("hoy, a las 3") && EnLurveta.cuando(ahora - 86400000, ahora, bog).startsWith("ayer, a las 4") && EnLurveta.cuando(ahora - 5 * 86400000L, ahora, bog).startsWith("el 20 de diciembre, a las 4"), EnLurveta.cuando(ahora - 5 * 86400000L, ahora, bog));
+        ok("cambiar la portada", EnLurveta.cambia("cambia la foto").equals("portada") && EnLurveta.cambia("cambia la descripcion").equals("descripcion"), "");
+
         System.out.println("En Lurveta: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

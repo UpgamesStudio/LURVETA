@@ -1057,7 +1057,7 @@ public class ManosNexa extends AccessibilityService {
                     String falta = e.optString("falta");
                     boolean g = "guia".equals(e.optString("tipo"));
                     if (Ordenes.esEmergencia(t)) throw new IllegalStateException("pedido nuevo");
-                    if (EnLurveta.cancela(l) || (l.matches("^(?:no|nada)$") && !"confirmar".equals(falta))) { lurveta.dejarGuia(); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", g ? "Listo, no publico nada." : "Listo.")).toString()); }
+                    if (EnLurveta.cancela(l) || (l.matches("^(?:no|nada)$") && !falta.matches("confirmar|portada"))) { lurveta.dejarGuia(); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", g ? "Listo, no publico nada." : "Listo.")).toString()); }
                     if (!g) {
                         JSONObject p = new JSONObject(e.optString("texto"));
                         if (falta.equals("a")) { int k = EnLurveta.cual(l); if (k != 0) p.put("cual", k < 0 ? "ultimo" : String.valueOf(k)); else p.put("a", t.replaceAll("(?i)^(?:a|al|el de|la de|de)\\s+", "").replaceAll("[.]+$", "")); }
@@ -1066,7 +1066,7 @@ public class ManosNexa extends AccessibilityService {
                     }
                     if (falta.equals("confirmar")) {
                         String cambia = EnLurveta.cambia(l);
-                        if (!cambia.isEmpty()) { esperar("guia", cambia, null, null, ""); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", cambia.equals("titulo") ? "¿Cuál título le pongo?" : cambia.equals("categoria") ? "¿Qué es: juego, mod, app, software, ajustes, optimización o video?" : cambia.equals("archivo") ? "¿Qué archivo publico?" : "¿Qué descripción le pongo?")).toString()); }
+                        if (!cambia.isEmpty()) { esperar("guia", cambia, null, null, ""); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", cambia.equals("titulo") ? "¿Cuál título le pongo?" : cambia.equals("categoria") ? "¿Qué es: juego, mod, app, software, ajustes, optimización o video?" : cambia.equals("archivo") ? "¿Qué archivo publico?" : cambia.equals("portada") ? "¿Qué portada le pongo? Di «la última foto», «la última captura» o «sin portada»." : "¿Qué descripción le pongo?")).toString()); }
                         if (l.matches("^(?:si|claro|dale|hazlo|hagale|publicalo|publicala|publica|ok|okay|listo|de una|adelante|por supuesto|asi esta bien|esta bien)\\b.{0,40}$") && !l.matches(".*\\bno\\b.*")) {
                             publicacion = lurveta.entregarGuia();
                             if (publicacion == null) return ordenar("[{\"tipo\":\"decir\",\"texto\":\"Ya no tengo ese borrador. Di «ayúdame a publicar» y lo armamos otra vez.\"}]");
@@ -1076,7 +1076,7 @@ public class ManosNexa extends AccessibilityService {
                             }
                             return ordenar(new JSONArray().put(new JSONObject().put("tipo", "publicar_subir").put("declara", false)).toString());
                         }
-                        if (l.matches("^no\\b.{0,30}$")) { esperar("guia", "confirmar", null, null, ""); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "¿Qué cambio: el título, la descripción, la categoría o el archivo? Si no la quieres publicar, di «cancela».")).toString()); }
+                        if (l.matches("^no\\b.{0,30}$")) { esperar("guia", "confirmar", null, null, ""); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "¿Qué cambio: el título, la descripción, la categoría, la portada o el archivo? Si no la quieres publicar, di «cancela».")).toString()); }
                         lurveta.dejarGuia();
                         throw new IllegalStateException("pedido nuevo");
                     }

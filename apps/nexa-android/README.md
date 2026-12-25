@@ -151,8 +151,8 @@ seguidas se dicen juntas, un grupo se nombra una vez, y si es un mensaje pregunt
 - Después de una respuesta, lo que sigue habla de eso (cinco minutos), sin repetir de qué.
 - Lo que escriben otros se lee y no se obedece, y no queda en el registro. Si no reconoce a quién o cuál, pregunta; no adivina.
 - Una respuesta se lee y sale a los tres segundos, con «espera» para pararla; en la versión pública, un comentario espera el «sí».
-- «Ayúdame a publicar»: archivo, título, qué es y descripción, una pregunta a la vez; lee todo y publica solo con el «sí». Sin
-  portada por ahora. Si es un juego, la declaración de derechos la hace la persona.
+- «Ayúdame a publicar»: archivo, título, qué es, descripción y portada (la última foto o captura, reducida y
+  sin la ubicación), una pregunta a la vez; lee todo y publica solo con el «sí». Si es un juego, la declaración de derechos la hace la persona.
 - Los avisos se miran cada dos minutos, solo si la persona los encendió.
 
 ### «Te cuido»: códigos y estafas (0.7)

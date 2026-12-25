@@ -83,6 +83,9 @@ marca 'AVISOS LURVETA' "$P" 40; $ADB logcat -c || true
 # 7. Publicar hablando, una pregunta a la vez. Se puede cambiar algo, y solo sale con el «sí»
 $ADB shell appops set com.lurveta.nexa MANAGE_EXTERNAL_STORAGE allow || true
 $ADB shell "dd if=/dev/urandom of=/sdcard/Download/musica.apk bs=1024 count=1300" || true
+# Una foto de mentira en la cámara; la portada se sube al servidor de prueba, no a Cloudinary
+$ADB shell mkdir -p /sdcard/DCIM/Camera; $ADB exec-out screencap -p > "$S/portada.png"; $ADB push "$S/portada.png" /sdcard/DCIM/Camera/IMG_1.png > /dev/null 2>&1
+gancho "--es portada_a http://10.0.2.2:8787/cld/image/upload" 1
 decir 'nexa ayudame a publicar en lurveta' 1
 espera_n 'panel: dice «Vamos paso a paso' 1 25
 gancho "--es oido 'musica punto apk'" 1
@@ -92,6 +95,8 @@ espera_n 'panel: dice «¿Qué es: juego' 1 25
 gancho "--es oido 'una app'" 1
 espera_n 'panel: dice «Cuéntame en pocas palabras' 1 25
 gancho "--es oido 'un reproductor de música para celulares viejos'" 1
+espera_n 'panel: dice «¿Qué portada le pongo' 1 25
+gancho "--es oido 'la última foto'" 1
 espera_n 'panel: dice «Así queda: «Musicor»' 1 25
 foto e18-03-publicar
 gancho "--es oido 'cambia el título'" 1
@@ -103,5 +108,5 @@ gancho "--es oido 'sí, publícala'" 1
 espera_n 'panel: dice «Publiqué «Musicor dos»' 1 60
 gancho "--es oido 'gracias'" 3
 marca 'PUBLICAR HABLANDO' "$P" 60
-grep 'POST /items/add' "$SV" | tail -n 1
+grep -E 'POST (/items/add|portada)' "$SV" | tail -n 2
 echo "--- FIN EN LURVETA ---"
