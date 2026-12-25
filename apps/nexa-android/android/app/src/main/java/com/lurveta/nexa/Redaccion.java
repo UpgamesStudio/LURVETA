@@ -110,10 +110,86 @@ final class Redaccion {
         return new Texto("¿" + mayus(c.texto) + "?", 1, false);
     }
 
+    // 0.6.9: un recado de varias partes. «la amo mucho que buenos días y que feliz Navidad» es «Te amo mucho. Buenos días y
+    // feliz Navidad». Se parte en «, que», «y que» y en un «que» o una coma seguidos de algo que abre un mensaje propio
+    // («buenos días», «feliz…», «gracias», «te quiero», «la extraño»). Cada parte se convierte sola, y las palabras de todos
+    // los días que el dictado escribe con mayúscula en medio («Buenos días», «Feliz Navidad») quedan en minúscula.
+    private static final String NUEVO = "(?:buenos dias|buenas tardes|buenas noches|buen dia|feliz|gracias|hola|un beso|un abrazo|besos|abrazos|cuidate|bendiciones|dios te bendiga"
+        + "|te amo|te quiero|te adoro|te extrano|te extraño|te mando|te cuides|te mejores|te diviertas|te portes bien|descanses|duermas bien|(?:te|le) vaya bien|se cuide|se mejore|descanse|se apure|no se demore|me llame|me espere"
+        + "|(?:dios|diosito) (?:la|lo|le|los|las) |(?:ya |no |tambien |siempre )?(?:la|lo|le|los|las|les) (?:" + DE_FRENTE + "))\\b";
+    private static final Pattern CORTE = Pattern.compile(",? y que |, que | que (?=" + NUEVO + ")|, (?=" + NUEVO + ")");
+    private static final java.util.Set<String> COMUNES = new java.util.HashSet<>(java.util.Arrays.asList(("feliz buenos buenas buen buena hola gracias te la lo le "
+        + "los las les que y o muy mucho mucha muchos muchas un una unos unas el de del en con para por mi mis tu tus su sus besos beso abrazos abrazo cumpleaños "
+        + "cumpleanos dia dias día días noche noches tarde tardes amor ya no si sí también tambien siempre bendiciones cuidate cuídate").split(" ")));
+
     /** «la quiero», «llego tarde», «que si viene» → lo que se le escribe. Reconoce sola cuando en realidad es una pregunta. */
     static Texto recado(String dicho, String trato) {
         String d = corregir(dicho);
         if (d.isEmpty()) return new Texto("", 1, false);
+        java.util.List<String> partes = new java.util.ArrayList<>(), uniones = new java.util.ArrayList<>();
+        String l0 = sinTilde(d);
+        if (l0.length() == d.length()) {
+            Matcher c = CORTE.matcher(l0);
+            int desde = 0;
+            while (c.find()) {
+                if (c.start() <= desde) continue;
+                partes.add(d.substring(desde, c.start()).trim());
+                uniones.add(c.group().contains(" y ") ? "y" : ".");
+                desde = c.end();
+            }
+            partes.add(d.substring(desde).trim());
+        }
+        if (partes.size() < 2 || partes.contains("")) return recadoUno(d, trato, true);
+        StringBuilder b = new StringBuilder();
+        boolean seguro = true;
+        for (int i = 0; i < partes.size(); i++) {
+            String parte = partes.get(i);
+            Texto x = recadoUno(i == 0 ? parte : "que " + parte, trato, false);
+            seguro &= x.seguro;
+            String t = sinMayusDeMas(x.texto);
+            boolean pregunta = t.startsWith("¿");
+            if (i == 0) { b.append(mayus(t)); continue; }
+            if ("y".equals(uniones.get(i - 1)) && !pregunta && !b.toString().endsWith("?")) {
+                String w = parte.split(" ")[0];
+                boolean bajar = Character.isLowerCase(w.charAt(0)) || COMUNES.contains(w.toLowerCase());
+                b.append(" y ").append(bajar ? minus(t) : t);
+            } else {
+                if (!b.toString().matches("(?s).*[.?!]$")) b.append('.');
+                b.append(' ').append(mayus(t));
+            }
+        }
+        return new Texto(b.toString(), 1, seguro);
+    }
+
+    /** Las palabras de todos los días que el dictado deja con mayúscula en medio de la frase: «te mando Feliz Navidad» → «feliz Navidad». */
+    static String sinMayusDeMas(String t) {
+        String[] w = t.split(" ", -1);
+        for (int i = 1; i < w.length; i++) {
+            String x = w[i];
+            if (x.length() < 2 || !Character.isUpperCase(x.charAt(0)) || x.equals(x.toUpperCase())) continue;
+            if (w[i - 1].matches(".*[.?!]$")) continue;
+            if (COMUNES.contains(x.toLowerCase().replaceAll("[,;:]+$", ""))) w[i] = minus(x);
+        }
+        return String.join(" ", w);
+    }
+
+    // Los deseos que se dictan en subjuntivo y se escriben de frente: «que te cuides» → «Cuídate»
+    private static final String[][] DESEO = { { "te cuides", "Cuídate" }, { "te mejores", "Mejórate" }, { "te diviertas", "Diviértete" }, { "te portes bien", "Pórtate bien" },
+        { "descanses", "Descansa" }, { "duermas bien", "Duerme bien" }, { "te acuestes temprano", "Acuéstate temprano" } };
+
+    private static Texto recadoUno(String dicho, String trato, boolean conCantidad) {
+        String d = corregir(dicho);
+        if (d.isEmpty()) return new Texto("", 1, false);
+        if (!"usted".equals(trato)) {
+            String l1 = sinTilde(d);
+            Matcher dm = Pattern.compile("^(?:que )?(dios|diosito) (?:la|lo|le|los|las) (bendiga|cuide|proteja|acompane|acompañe|guarde|ilumine)\\b(.*)$").matcher(l1);
+            if (dm.matches() && l1.length() == d.length()) return new Texto(mayus(d.substring(dm.start(1), dm.end(1))) + " te " + d.substring(dm.start(2)), 1, true);
+            if (l1.matches("^(?:que )?(?:te|le) vaya (?:muy )?bien\\b.*") && l1.length() == d.length()) return new Texto("Que te " + d.substring(l1.indexOf("vaya")), 1, true);
+            for (String[] x : DESEO) if (l1.matches("^(?:que )?" + x[0] + "\\b.*") && l1.length() == d.length()) {
+                int k = l1.indexOf(x[0]) + x[0].length();
+                return new Texto(x[1] + d.substring(k), 1, true);
+            }
+        }
         String l = sinTilde(d);
         if (l.matches("^que si .+") || PREGUNTA.matcher(l).matches() && l.matches("^(?:que )?(?:" + INTERROGATIVO + ")\\b.*") && !l.matches("^que (?!si |" + INTERROGATIVO.replace("|", " |") + " ).*") && esPregunta(l)) return pregunta(d, trato);
         if (l.startsWith("que ") && !esPregunta(l)) {
@@ -123,18 +199,25 @@ final class Redaccion {
             if (ordenDudosa(d)) return new Texto(mayus(d.substring(4).trim()), 1, false);     // que la pula el servidor
             d = d.substring(4).trim(); l = sinTilde(d);
         }
-        Texto veces = cantidad(d);
-        if (veces.veces > 1) return veces;
-        d = veces.texto;
+        if (conCantidad) {
+            Texto veces = cantidad(d);
+            if (veces.veces > 1) return veces;
+            d = veces.texto;
+        }
         l = sinTilde(d);
         if (!"usted".equals(trato)) {
             Matcher m = CLITICO.matcher(l);
-            if (m.matches()) {
+            // «los quiero», «las extraño»: a un grupo se le habla en plural, y así se queda (0.6.9)
+            if (m.matches() && m.group(3).matches("los|las|les")) { /* se queda como se dijo */ }
+            else if (m.matches()) {
                 String antes = m.group(2) == null ? "" : d.substring(m.start(2), m.end(2)) + " ";
                 d = antes + "te " + d.substring(m.start(4));
             }
+            // 0.6.9: «amo mucho» sin a quién (el pronombre se perdió por el camino): a un contacto es «Te amo mucho»
+            else if (l.matches("^(?:amo|adoro|extrano|extraño)(?: (?:mucho|muchisimo|demasiado|un monton|con todo mi corazon|con el alma))?\\b.*") && !l.matches("^(?:amo|adoro|extrano|extraño) (?:a|al|la|el|los|las|mi|mis|que|cuando|tu|tus|su|sus|estar|ir|ver|comer|hablar)\\b.*"))
+                d = "te " + minus(d);
         }
-        return new Texto(mayus(d), 1, true);
+        return new Texto(mayus(sinMayusDeMas(d)), 1, true);
     }
 
     /** 0.6.1: el trato ya no se pregunta. De tú, como con la familia y los cercanos, salvo que lo dictado diga «usted». */
@@ -186,6 +269,8 @@ final class Redaccion {
         String colaDicha = cola.isEmpty() ? "" : d.substring(Math.max(0, d.length() - cola.length()));
         String p = pron == null ? "" : usted ? pron : pron.replaceFirst("^se\\b", "te");
         String vDicho = verboDicho(d, verbo);
+        // 0.6.9: «ya llegué» con tilde es pasado, no la orden «que llegue»: el dictado sí la escribe, y sin ella se confundían
+        if (vDicho.endsWith("é") || vDicho.endsWith("ó")) return null;
         String r;
         if (no != null) r = "no " + (p.isEmpty() ? "" : p + " ") + (usted ? vDicho : vDicho + "s");          // «no te demores» / «no se demore»
         else r = enclitico(usted ? vDicho : imp, p.replace(" ", ""));                                          // «apúrate» / «apúrese»

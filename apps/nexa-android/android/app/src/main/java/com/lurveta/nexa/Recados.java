@@ -81,7 +81,7 @@ final class Recados {
         if ((x = m("(?:" + DECIR + "|envia|manda|escribe)(?: un)?(?: mensaje| mensajito)? (?:a|al) (?:mi |la |el )?(.+?)(?: (?:por|en|al) (" + WA + "))? (?:este mensaje|esto|lo siguiente|tal cual|textualmente|literal|literalmente|asi)[: ,]+(.+)", l)) != null)
             return "[" + Ordenes.paso("whatsapp", "contacto", sub(o, x, 1), "app", x.group(2) != null ? x.group(2) : app, "texto", sub(o, x, 3), "literal", "si") + "]";
         // «dile a Nati cómo amaneciste», «dile a mamita que cómo está»: es una pregunta aunque no se diga «pregúntale»
-        if ((x = m("(?:" + DECIR + ") (?:a|al) (?:mi |la |el )?(.+?)(?: (?:por|en|al) (" + WA + "))? (" + DILE_Q + ")", l)) != null)
+        if ((x = m("(?:" + DECIR + ") (?:a|al) (?:mi |la |el )?(.+?)(?: (?:por|en|al) (" + WA + "))? (" + DILE_Q + ")", l)) != null && !x.group(1).matches(".*\\bque\\b.*"))
             return "[" + Ordenes.paso("whatsapp", "contacto", sub(o, x, 1), "app", x.group(2) != null ? x.group(2) : app, "texto", sub(o, x, 3), "modo", "pregunta") + "]";
         // «envíale a mamita dos te amo»: tras el nombre viene la cantidad y el mensaje, sin «que»
         if ((x = m("(?:" + DECIR + ") (?:a|al) (?:mi |la |el )?(.+?)(?: (?:por|en|al) (" + WA + "))? " + NO_ES_TEXTO + "((?:" + NUM + ") .+)", l)) != null && !x.group(1).matches(".*\\b(?:que|y)\\b.*"))

@@ -469,8 +469,9 @@ public class ManosNexa extends AccessibilityService {
                     if (a == null) continue;
                     if ("responder".equals(a.optString("tipo")) && !a.optString("texto").trim().isEmpty() && !a.optBoolean("confirmado")) {
                         Mensajes.Chat c = chatParaResponder(a.optString("de", a.optString("contacto")));
-                        q = Cuidado.preguntaDeEnvio("responder", c == null ? a.optString("de") : (c.grupo ? "el grupo " : "") + c.titulo, c == null ? "" : c.app, a.optString("texto"), true);
-                        try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
+                        String listo = comoSeEscribe(c == null ? a.optString("de") : c.titulo, a.optString("texto"));   // lo que se pregunta es lo que sale
+                        q = Cuidado.preguntaDeEnvio("responder", c == null ? a.optString("de") : (c.grupo ? "el grupo " : "") + c.titulo, c == null ? "" : c.app, listo, true);
+                        try { a.put("confirmado", true).put("texto", listo); } catch (Exception ignorada) { /* clave fija */ }
                     } else if ("whatsapp".equals(a.optString("tipo"))) {
                         String tr = Ajustes.tratoDe(this, a.optString("contacto")).isEmpty() ? "tu" : Ajustes.tratoDe(this, a.optString("contacto"));
                         String listo = pulir(a, tr, componer(a, tr)).texto;   // lo que se pregunta es lo mismo que después se envía
@@ -4657,6 +4658,17 @@ public class ManosNexa extends AccessibilityService {
         return oido[0];
     }
 
+    /** Lo que se dictó para alguien, escrito como se le dice (las mismas reglas de un mensaje nuevo, y el servidor si no están seguras). */
+    private String comoSeEscribe(String quien, String dicho) {
+        try {
+            String trato = Ajustes.tratoDe(this, quien);
+            if (trato.isEmpty()) trato = Redaccion.tratoDicho(dicho);
+            JSONObject a = new JSONObject().put("texto", dicho);
+            String t = pulir(a, trato, componer(a, trato)).texto;
+            return t.isEmpty() ? dicho.trim() : t;
+        } catch (Exception e) { return dicho.trim(); }
+    }
+
     // A qué chat va una respuesta: al nombrado; si no, al que se acaba de leer; si no, al único que hay
     private Mensajes.Chat chatParaResponder(String de) {
         List<Mensajes.Chat> l = MensajesNexa.pendientes();
@@ -4696,6 +4708,10 @@ public class ManosNexa extends AccessibilityService {
         }
         if (!MensajesNexa.puedeResponder(c.clave))
             return c.grupo ? new Hecho(tipo, false, "La notificación de ese grupo no deja responder desde aquí. Abre el chat y te ayudo a escribir") : whatsapp(c.titulo, c.app, t);
+        // 0.6.9: lo dictado se escribe como se le dice a la persona, igual que en un mensaje nuevo: «que la amo mucho, que buenos
+        // días» → «Te amo mucho. Buenos días». Antes la respuesta por la notificación salía tal cual se dictó. Al confirmar ya viene escrito.
+        if (!confirmado) t = comoSeEscribe(c.titulo, t);
+        if (t.isEmpty()) { esperar("responder", "texto", c.titulo, null, null); return new Hecho(tipo, true, "¿Qué le respondo " + aQuien + "?"); }
         String aviso = Mensajes.avisoDeRespuesta(c, t);
         if (!confirmado) {
             String confirmar = null;
