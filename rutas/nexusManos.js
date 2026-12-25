@@ -186,7 +186,7 @@ async function prepararPublicacion({ orden, archivo, conToken = false }) {
     };
 }
 
-function registrar(app, { verificarToken, Usuario, logger }) {
+function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     async function esDueno(usuario) {
         const correos = dueno.correos();
         if (!correos.length) return false;
@@ -194,6 +194,8 @@ function registrar(app, { verificarToken, Usuario, logger }) {
         return !!u?.email && correos.includes(String(u.email).trim().toLowerCase());
     }
     const soloDueno = async (req, res, next) => (await esDueno(req.usuario)) ? next() : res.status(403).json({ ok: false, error: 'Por ahora solo la cuenta del dueño de Lurveta puede usar esto.' });
+    // 7. Versiones de la app (0.6.7): consultar, descargar, publicar y la mínima (modulos/nexus/versionApp.js). Solo el dueño.
+    if (versionApp) versionApp.registrar(app, { verificarToken, soloDueno });
 
     // Tope por minuto y por día, por cuenta (protege la cuota y el gasto de Groq). Va en Mongo: no se reinicia con cada
     // despliegue ni se reparte entre copias del servidor. true = ya no quedan.
