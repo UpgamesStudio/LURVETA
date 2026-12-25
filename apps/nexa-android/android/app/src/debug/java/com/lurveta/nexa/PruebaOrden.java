@@ -274,6 +274,8 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
             // 0.6.4: la WhatsApp de mentira completa (WhatsReal): encenderla, abrir un chat o la lista, si sigue sola con el
             // siguiente audio, olvidar lo descargado, y quitar una notificación de mentira (como si la persona la hubiera visto)
+            // 0.6.5: una pantalla de mentira para leer por partes (tienda, aviso, letra, seleccion, foto, web)
+            if (i.hasExtra("texto_falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, TextoFalso.class).putExtra("modo", i.getStringExtra("texto_falso")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             if (i.hasExtra("wareal")) { ManosNexa.pruebaReal = "1".equals(i.getStringExtra("wareal")); Log.i("ManosNexa", "prueba: WhatsApp de mentira completa=" + ManosNexa.pruebaReal); return; }
             if (i.hasExtra("wareal_abre")) {
                 String[] v = i.getStringExtra("wareal_abre").split(";");

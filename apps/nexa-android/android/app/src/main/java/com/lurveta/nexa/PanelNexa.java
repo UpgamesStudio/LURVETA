@@ -1994,8 +1994,10 @@ final class PanelNexa {
         // En las pruebas no hay altavoz: «hablar» dura lo que duraría la frase, para que los tiempos sean los de verdad
         if (pruebaOido) { Registro.i(TAG, "panel: dice «" + (dicho.length() > 400 ? dicho.substring(0, 400) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
         if (voz == null || !vozLista || dicho.isEmpty() || conTalkBack()) { ui.postDelayed(finDeVoz, conTalkBack() ? tope : 400); return; }
+        float ritmo = Ajustes.ritmo(s);
+        try { voz.setSpeechRate(ritmo); } catch (Exception ignorada) { /* el motor no deja cambiarlo */ }
         if (voz.speak(dicho, TextToSpeech.QUEUE_FLUSH, null, "nexa") != TextToSpeech.SUCCESS) { ui.postDelayed(finDeVoz, 400); return; }
-        ui.postDelayed(finDeVoz, tope + 4000);
+        ui.postDelayed(finDeVoz, (long) (tope / Math.min(1f, ritmo)) + 4000);
         if (despues != null) vigilarVoz();
     }
 

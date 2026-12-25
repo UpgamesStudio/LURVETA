@@ -51,7 +51,7 @@ jobs:
           set -o pipefail
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
           O="$RUNNER_TEMP/salida/ordenes.txt"
-          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java apps/nexa-android/pruebas/*.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java apps/nexa-android/pruebas/*.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba 2>&1 | tee "$O" || echo "ORDENES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba 2>&1 | tee -a "$O" || echo "PARECIDO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba 2>&1 | tee -a "$O" || echo "CUIDADO: FALLÓ" >> "$O"
@@ -66,6 +66,7 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RecadosPrueba 2>&1 | tee -a "$O" || echo "RECADOS: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ClavePrueba 2>&1 | tee -a "$O" || echo "CLAVE: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AvisosPrueba 2>&1 | tee -a "$O" || echo "AVISOS: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LeerPantallaPrueba 2>&1 | tee -a "$O" || echo "LEER PANTALLA: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AlmaPrueba 2>&1 | tee -a "$O" || echo "ALMA: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CostumbresPrueba 2>&1 | tee -a "$O" || echo "COSTUMBRES: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AusenciaPrueba 2>&1 | tee -a "$O" || echo "AUSENCIA: FALLÓ" >> "$O"
@@ -226,7 +227,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tramo: ['04', '05', '06', '07', '08']
+        tramo: ['04', '05', '06', '07', '08', '09']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -281,10 +282,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 04 05 06 07 08; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 04 05 06 07 08 09; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 04 05 06 07 08; do
+            for t in 04 05 06 07 08 09; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done

@@ -963,6 +963,16 @@ public class ManosNexa extends AccessibilityService {
                     }
                     throw new IllegalStateException("pedido nuevo");
                 }
+                // 0.6.5: «¿Te leo el título, lo de arriba…?» y «¿Sigo?»
+                if ("pantalla".equals(e.optString("tipo"))) {
+                    String falta = e.optString("falta");
+                    if (l.matches("^(?:no|nada|ya|ya no|para|parale|detente|basta|listo|gracias|ahora no|deja asi)\\b.{0,12}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo")).toString());
+                    if ("sigue".equals(falta) && l.matches("^(?:si|sigue|siguele|sigo|siguiente|continua|continuale|dale|mas|lee mas|el siguiente|el que sigue|adelante|por favor)\\b.{0,16}$")) { trozoPantalla++; return ordenar(new JSONArray().put(new JSONObject().put("tipo", "pantalla_sigue")).toString()); }
+                    if (l.matches("^(?:repite|repitelo|otra vez|de nuevo|repiteme|que)\\b.{0,12}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "pantalla_sigue")).toString());
+                    String[] d = LeerPantalla.parteDicha(t);
+                    if (d != null) { JSONObject x = new JSONObject().put("tipo", "pantalla").put("modo", "leer").put("parte", d[0]); if (!"0".equals(d[1])) x.put("n", Integer.parseInt(d[1])); if (d[2] != null) x.put("texto", d[2]); return ordenar(new JSONArray().put(x).toString()); }
+                    throw new IllegalStateException("pedido nuevo");
+                }
                 // «¿Miro por la cámara o la pantalla?»: la respuesta dice a dónde; otra cosa es un pedido nuevo
                 if ("mirar".equals(e.optString("tipo"))) {
                     if (l.matches(".*\\b(?:camara|lo que tengo|en la mano|al frente|enfrente|afuera|esto que tengo)\\b.*")) { Registro.i(TAG, "mirar: respondió la cámara"); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "camara").put("modo", "frente")).toString()); }
@@ -1334,8 +1344,10 @@ public class ManosNexa extends AccessibilityService {
             AccessibilityWindowInfo w = raiz.getWindow();
             if (w != null && w.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) return true;
         } catch (Exception ignorada) { /* sin ventana: decide el paquete */ }
-        return getPackageName().equals(s(raiz.getPackageName())) && !pruebaWa;
+        return getPackageName().equals(s(raiz.getPackageName())) && !pruebaWa && !pruebaAjena;
     }
+    /** Pruebas (0.6.5): las pantallas de mentira (TextoFalso) cuentan como otra app, para leerlas. */
+    static volatile boolean pruebaAjena;
 
     // ── El candado de apps de banco, de dinero y de claves (Vetadas) ────────────
     // Todo lo que lee, captura, toca o escribe pasa por leer() y por hacer(): ahí se cierra, venga la orden de la voz,
@@ -1868,10 +1880,20 @@ public class ManosNexa extends AccessibilityService {
                     return camara("frente", a.optString("pregunta"));
                 }
                 // 0.6.4: «léelo», «lee esto» con un chat de WhatsApp abierto: los últimos mensajes de ese chat
-                if ("leer".equals(modo) && pantallaLista()) { ChatVisto v = chatALaVista(); if (v != null && v.wa) { try { return delChat(new JSONObject().put("modo", "leer").put("aqui", "si")); } catch (Exception ignorada) { /* sigue con la pantalla */ } } }
+                if ("leer".equals(modo) && pantallaLista() && !a.has("parte")) { ChatVisto v = chatALaVista(); if (v != null && v.wa) { try { return delChat(new JSONObject().put("modo", "leer").put("aqui", "si")); } catch (Exception ignorada) { /* sigue con la pantalla */ } } }
+                // 0.6.5 (punto 45): leer por partes, y preguntar cuál cuando hay mucho
+                if ("leer".equals(modo)) return leerPorPartes(a.optString("parte", null), a.optInt("n", 0), a.optString("texto", null));
                 return "botones".equals(modo) ? botonesDichos() : pantallaDicha(modo, a.optString("idioma"), a.optString("pregunta"));
             }
             case "permiso_avisos": return activarAccesoAvisos();
+            case "voz": {
+                // 0.6.5: el ritmo de su voz, por pasos y con tope (0.6 a 1.6)
+                float r = Ajustes.ritmo(this), nuevo = "normal".equals(a.optString("ritmo")) ? 1f : "menos".equals(a.optString("ritmo")) ? r - 0.2f : r + 0.2f;
+                Ajustes.ritmo(this, nuevo);
+                float q = Ajustes.ritmo(this);
+                return new Hecho(tipo, true, q == r ? ("menos".equals(a.optString("ritmo")) ? "Ya hablo lo más despacio que puedo." : "Ya hablo lo más rápido que puedo.") : Math.abs(q - 1f) < 0.05f ? "Listo, hablo a la velocidad normal." : q < r ? "Listo, hablo más despacio." : "Listo, hablo más rápido.");
+            }
+            case "pantalla_sigue": return trozoDicho("");
             case "colgar": return colgar();
             case "atras": return global(tipo, GLOBAL_ACTION_BACK, "Volví atrás");
             case "inicio": return global(tipo, GLOBAL_ACTION_HOME, "Fui al inicio");
@@ -2322,6 +2344,97 @@ public class ManosNexa extends AccessibilityService {
             }
         } catch (Exception ignorada) { /* el árbol cambió */ }
         return "";
+    }
+
+    // ── 0.6.5 (punto 45): leer en voz alta lo que dice la pantalla, por partes ──────────────────────────────────────
+    private volatile List<String> trozosPantalla = new ArrayList<>();
+    private volatile int trozoPantalla;
+
+    /** Las piezas de la pantalla de las apps; si encima hay una ventana más pequeña (un aviso, un diálogo), solo esa. */
+    private List<Mensajes.Pieza> piezasDePantalla(boolean[] dialogo, String[] seleccion, String[] app) {
+        List<Mensajes.Pieza> out = new ArrayList<>();
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        List<AccessibilityNodeInfo> raices = new ArrayList<>();
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                AccessibilityNodeInfo r = w.getRoot();
+                if (r == null) continue;
+                Rect b = new Rect();
+                w.getBoundsInScreen(b);
+                // La de más arriba (Android las da de arriba abajo), si no ocupa toda la pantalla, es un aviso o un diálogo
+                if (raices.isEmpty() && b.height() < dm.heightPixels * 0.8f && b.width() > 0) { dialogo[0] = true; raices.add(r); break; }
+                raices.add(r);
+            }
+        } catch (Exception ignorada) { /* sin ventanas: la activa */ }
+        if (raices.isEmpty()) { AccessibilityNodeInfo r = raizDeApp(); if (r != null) raices.add(r); }
+        for (AccessibilityNodeInfo r : raices) {
+            if (app[0] == null || app[0].isEmpty()) try { app[0] = s(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(s(r.getPackageName()), 0))); } catch (Exception ignorada) { app[0] = ""; }
+            for (Nodo n : leer(r)) {
+                if (n.clave) continue;                                   // lo escrito en un campo de clave no se lee
+                // Texto seleccionado: es lo que quiere oír
+                try {
+                    int a = n.info.getTextSelectionStart(), z = n.info.getTextSelectionEnd();
+                    if (seleccion[0] == null && a >= 0 && z > a && z <= n.texto.length()) seleccion[0] = n.texto.substring(a, z);
+                } catch (Exception ignorada) { /* sin selección */ }
+                out.add(new Mensajes.Pieza(n.id, n.texto, n.desc, n.clic, n.r.left, n.r.top, n.r.right, n.r.bottom));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * «Qué dice ahí», «léeme esto», «cuál es esa letra», «lee lo de arriba»… Una sola cosa evidente (un aviso encima, texto
+     * seleccionado, poco texto) se lee de una vez; si hay mucho, dice qué partes hay y pregunta cuál.
+     */
+    private Hecho leerPorPartes(String parte, int n, String texto) {
+        final String tipo = "pantalla";
+        boolean[] dialogo = { false };
+        String[] seleccion = { null }, app = { "" };
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        List<Mensajes.Pieza> pz = piezasDePantalla(dialogo, seleccion, app);
+        LeerPantalla.Partes ps = LeerPantalla.partes(pz, dm.widthPixels, dm.heightPixels);
+        Registro.i(TAG, "pantalla: leo por partes (" + (parte == null ? "sin parte" : parte) + "), " + ps.textos.size() + " textos y " + ps.botones.size() + " botones" + (dialogo[0] ? ", con un aviso encima" : "") + (seleccion[0] != null ? ", con texto seleccionado" : ""));
+        List<String> trozos;
+        String antes = "";
+        if (parte == null || parte.isEmpty()) {
+            if (seleccion[0] != null && seleccion[0].trim().length() > 0) { trozos = LeerPantalla.juntarTrozos(java.util.Collections.singletonList(seleccion[0])); antes = "Lo seleccionado dice: "; }
+            else if (dialogo[0] || LeerPantalla.pocoTexto(ps)) {
+                trozos = LeerPantalla.leer(ps, "todo", 0, null);
+                if (dialogo[0] && !ps.botones.isEmpty() && trozos.size() <= 1) trozos = LeerPantalla.juntarTrozos(java.util.Arrays.asList((trozos.isEmpty() ? "" : trozos.get(0)), LeerPantalla.leer(ps, "botones", 0, null).isEmpty() ? "" : LeerPantalla.leer(ps, "botones", 0, null).get(0)));
+                antes = dialogo[0] ? "El aviso dice: " : app[0].isEmpty() ? "" : "En " + app[0] + " dice: ";
+            } else {
+                esperar("pantalla", "parte", null, null, null);
+                return new Hecho(tipo, true, LeerPantalla.resumen(ps)).reservado();
+            }
+        } else trozos = LeerPantalla.leer(ps, parte, n, texto);
+        // «Lo que dice Nati» y Nati no está en la pantalla: son sus mensajes de WhatsApp
+        if (trozos.isEmpty() && "de".equals(parte) && texto != null && !texto.trim().isEmpty()) {
+            try { return delChat(new JSONObject().put("modo", "leer").put("de", texto.trim())); } catch (Exception ignorada) { /* sigue */ }
+        }
+        if (trozos.isEmpty()) {
+            // Sin texto que leer (una foto, un dibujo): el lector de imagen, que dice si no alcanza a leer y no inventa
+            if (ps.textos.isEmpty() || "letra".equals(parte)) {
+                Hecho h = mirar("preguntar", null, "letra".equals(parte)
+                    ? "¿Qué letra, número o texto pequeño se ve en la pantalla? Dilo tal cual y deletréalo. Si no se distingue bien, di que no se alcanza a leer; no lo inventes."
+                    : "Lee el texto que se ve en la pantalla, también el de las fotos, tal cual. Si una parte no se alcanza a leer, dilo; no lo inventes.");
+                if (h != null) return h;
+            }
+            String que = parte == null ? "texto" : parte.equals("titulo") ? "un título" : parte.equals("precio") ? "precios" : parte.equals("botones") ? "botones" : parte.equals("parrafo") ? "ese párrafo" : parte.equals("de") || parte.equals("desde") ? "«" + (texto == null ? "" : texto) + "»" : parte.equals("letra") ? "una letra suelta" : "texto ahí";
+            return new Hecho(tipo, false, "No veo " + que + " en esta pantalla");
+        }
+        trozosPantalla = trozos;
+        trozoPantalla = 0;
+        return trozoDicho(antes);
+    }
+
+    private Hecho trozoDicho(String antes) {
+        List<String> l = trozosPantalla;
+        int k = trozoPantalla;
+        if (k >= l.size()) return new Hecho("pantalla", true, "Ya no hay más.");
+        boolean mas = k + 1 < l.size();
+        if (mas) esperar("pantalla", "sigue", null, null, null);
+        return new Hecho("pantalla", true, antes + l.get(k) + (mas ? " ¿Sigo?" : "")).reservado();
     }
 
     private Hecho pantallaDicha(String modo, String idioma, String pregunta) {

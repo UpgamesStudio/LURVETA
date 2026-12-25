@@ -138,6 +138,9 @@ final class Ajustes {
     static String avisosQuien(Context c) { return p(c).getString("avisos_quien", ""); }
 
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
+    /** 0.6.5: qué tan rápido habla Nexa (1 = normal), cambiado por voz: «más despacio», «más rápido», «normal». */
+    static float ritmo(Context c) { return Math.max(0.6f, Math.min(1.6f, p(c).getFloat("ritmo", 1f))); }
+    static void ritmo(Context c, float r) { p(c).edit().putFloat("ritmo", Math.max(0.6f, Math.min(1.6f, r))).apply(); }
     static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
     /** ¿La persona ya encendió o apagó «di nexa» alguna vez? Mientras no, se enciende sola al dar el micrófono. */
     static boolean escuchaElegida(Context c) { return p(c).contains("escucha"); }

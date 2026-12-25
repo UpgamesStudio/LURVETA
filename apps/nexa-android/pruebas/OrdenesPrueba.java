@@ -272,6 +272,22 @@ public class OrdenesPrueba {
         es("ya no me leas los mensajes", "[{\"tipo\":\"avisos\",\"modo\":\"apagar\"}]");
         es("lee el mensaje anterior de nati", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"nati\",\"cual\":\"2\"}]");
         es("pon un video de gatos", "[{\"tipo\":\"video\",\"texto\":\"gatos\"}]");
+        // 0.6.5 (punto 45): leer la pantalla por partes, en cualquier app; «la letra de una canción» no es esto
+        es("qué dice ahí", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("q dise ahi", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("leme esto", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("cuál es esa letra", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"letra\"}]");
+        es("cual es sa letra", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"letra\"}]");
+        es("leme el titulo", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"titulo\"}]");
+        es("lee lo de arriba", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"arriba\"}]");
+        es("lee el segundo párrafo", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"parrafo\",\"n\":2}]");
+        es("lee desde donde dice llegan mañana", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"desde\",\"texto\":\"llegan mañana\"}]");
+        es("lee lo que dice Nati", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"de\",\"texto\":\"Nati\"}]");
+        es("cuánto cuesta esto", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"precio\"}]");
+        es("lee todo", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"todo\"}]");
+        es("habla más despacio", "[{\"tipo\":\"voz\",\"ritmo\":\"menos\"}]");
+        es("velocidad normal", "[{\"tipo\":\"voz\",\"ritmo\":\"normal\"}]");
+        es("pon despacito", "[{\"tipo\":\"musica\",\"texto\":\"despacito\"}]");
         es("ponme mi música en Spotify", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"spotify\"}]");
         es("abre Spotify y pon mi música", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"Spotify\"}]");
         es("pon música en espotifai", "[{\"tipo\":\"musica\",\"app\":\"spotify\"}]");

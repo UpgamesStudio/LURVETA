@@ -8,6 +8,7 @@
         <activity android:name=".CamaraFalsa" android:exported="false" android:label="CamaraFalsa" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <!-- 0.6.4: WhatsApp de mentira completa (lista, lupa, chats largos, audios) para probar audios y lectura sin notificación -->
         <activity android:name=".WhatsReal" android:exported="false" android:label="WhatsReal" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity android:name=".TextoFalso" android:exported="false" android:label="TextoFalso" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <activity android:name=".WhatsFalso" android:exported="false" android:label="WhatsFalso" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

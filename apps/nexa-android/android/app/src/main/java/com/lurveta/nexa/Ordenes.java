@@ -135,6 +135,24 @@ final class Ordenes {
         return n.equals("tres") ? "3" : n.equals("cinco") ? "5" : n.equals("diez") ? "10" : n;
     }
 
+    // ── 0.6.5 (punto 45): leer una parte de la pantalla, en cualquier app ────────────────────────────────────────────
+    /** «lee lo de arriba», «léeme el título», «lee el segundo párrafo», «cuál es esa letra», «lee desde donde dice…», «lee todo». */
+    static String pantallaParte(String l, String o) {
+        if (!l.matches("^(?:lee|leeme|leer|leemelo|leelo|leela|dime|di|que dice|que es|cual es|cuales son|que letra|deletrea|deletreame|cuanto (?:cuesta|vale|sale)|y )\\b.*")) return null;
+        if (l.matches(".*\\b(?:cancion|canciones|musica|tema que suena)\\b.*")) return null;
+        // «¿Qué dice el mensaje de arriba?» es una pregunta sobre la pantalla, no una parte
+        if (l.matches("^(?:que dice|que es|que significa) (?:el|la|este|esta|ese|esa) (?:mensaje|notificacion|aviso|letrero|correo|ventana|error)\\b.*")) return null;
+        // El precio solo si es el de la pantalla: «dime el precio del dólar» es una pregunta para Nexa
+        if (l.matches(".*\\bprecios?\\b.*") && !l.matches(".*\\bprecios?(?: (?:de esto|de eso|aqui|ahi|que sale|que dice|en la pantalla|que hay))?$")) return null;
+        if (l.matches("^cuanto (?:cuesta|vale|sale)\\b.*") && !l.matches("^cuanto (?:cuesta|vale|sale)(?: (?:esto|eso|aqui|ahi))?$")) return null;
+        String[] d = LeerPantalla.parteDicha(l);
+        if (d == null) return null;
+        // «Léeme lo de mamá» son los mensajes de mamá (como en la 0.6); «lo que dice Nati» se busca en la pantalla
+        if ("de".equals(d[0]) && l.matches("^(?:lee|leeme|dime) lo de .*")) return null;
+        String texto = d[2] == null ? null : nombreDe(o, d[2]);
+        return paso("pantalla", "modo", "leer", "parte", d[0], "n", "0".equals(d[1]) ? null : d[1], "texto", texto);
+    }
+
     // ── 0.6.4: audios y mensajes de WhatsApp y WhatsApp Business, como habla la gente ─────────────────────────────────
     // Su captura del 24 de diciembre: «reproduce el audio que ella envió» terminó buscando en YouTube, porque las reglas de
     // audios esperaban un nombre después del verbo y la frase cayó en «reproduce…», que es la de música.
@@ -576,7 +594,9 @@ final class Ordenes {
              .replaceAll("(?i)\\b(?:tic toc|tic tok|tik toc|tiktoc|tictoc)\\b", "TikTok").replaceAll("(?i)\\b(?:espotifai|spotifai|espotify|espotifay|spotifay)\\b", "Spotify")
              .replaceAll("(?i)\\b(?:guasap|whatsap|watsap|wasa|guatsap|wasap)\\b", "WhatsApp").replaceAll("(?i)\\b(?:plei estor|play estor|playstore|pleistor)\\b", "Play Store")
              // 0.6.4: «lee en voz alta los mensajes»: Nexa siempre lee en voz alta, así que no cambia la orden
-             .replaceAll("(?i)[ ,]+en voz alta\\b", "");
+             .replaceAll("(?i)[ ,]+en voz alta\\b", "")
+             // 0.6.5: lo que el dictado escribe a su manera en «qué dice ahí», «léeme esto», «cuál es esa letra»
+             .replaceAll("(?i)\\bdise\\b", "dice").replaceAll("(?i)\\b(?:leme|leeme|lee me|léeme|lé eme)\\b", "léeme").replaceAll("(?i)^q\\b", "qué").replaceAll("(?i)\\bsa letra\\b", "esa letra").replaceAll("(?i)\\b(?:ahí|ahi) mismo\\b", "ahí");
         String antes;
         do {
             antes = t;
@@ -649,6 +669,14 @@ final class Ordenes {
         if (aviso != null) return aviso;
         // «Mira esto», «¿qué moneda es esta?», «y este», «¿qué es esto?»: se mira antes de quitar muletillas, porque «mira» y
         // «esto» son justo lo que dice a dónde mirar (punto 44)
+        // 0.6.5: «más despacio», «habla más rápido», «velocidad normal» (antes de quitar muletillas: «rápido» es una de ellas)
+        {
+            Matcher x = m("(?:(?:habla|hablame|lee|leeme|di|dime|ve|vete|ahora)(?: un poco| un poquito)? )?mas (despacio|lento|despacito|rapido|ligero|deprisa)(?: por favor)?|(?:habla|hablame|lee|leeme) (despacio|lento|rapido|ligero|normal)(?: por favor)?|(?:velocidad|ritmo|voz) (normal)|(?:habla|lee) a (?:la )?velocidad (normal)", llano(original).trim());
+            if (x != null) {
+                String r = x.group(1) != null ? x.group(1) : x.group(2) != null ? x.group(2) : x.group(3) != null ? x.group(3) : x.group(4);
+                return "[" + paso("voz", "ritmo", r.matches("despacio|lento|despacito") ? "menos" : r.equals("normal") ? "normal" : "mas") + "]";
+            }
+        }
         String mira = mirada(llano(original), limpio(original));
         if (mira != null) return "[" + mira + "]";
         original = hablado(original);
@@ -694,7 +722,7 @@ final class Ordenes {
             String l = l0.trim(), o = o0.substring(izq, izq + l.length());
             if (l.isEmpty()) continue;
             Matcher x;
-            String p, app = null, chatDe = null, chatApp = null, lugar, audio;
+            String p, app = null, chatDe = null, chatApp = null, lugar, audio, pp;
             boolean trasWa = !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app") && apps.get(apps.size() - 1) != null && llano(apps.get(apps.size() - 1)).matches("(?:" + WA + ")");
             String bv = brilloVolumen(l);
             if (bv != null) p = bv;
@@ -759,6 +787,7 @@ final class Ordenes {
                 p = paso("mensajes", "modo", "resumen", "app", appDeMensajes(x.group(1)));
             else if ((x = m("(?:(?:lee|leeme|leer|leame|dime|cuentame|pasa a|pasa al|sigue con|continua con|y) )?(?:el |la )?(?:siguiente|proximo|otro) (?:mensaje|chat|conversacion)", l)) != null) p = paso("mensajes", "modo", "siguiente");
             else if (m("(?:repite|repiteme|repitame|leeme otra vez|lee otra vez|vuelve a leer|vuelve a leerme|vuelveme a leer) (?:el|los|ese|esos|el ultimo|los ultimos) mensajes?", l) != null) p = paso("mensajes", "modo", "repite");
+            else if (!hablaDeMensajes(l) && (pp = pantallaParte(l, o)) != null) p = pp;
             else if ((audio = mensajeDicho(l, o)) != null) p = audio;
             else if ((audio = audioDeChat(l, o)) != null) p = todosLosAudios(audio, l);
             else if ((x = m("(?:lee|leeme|leer|leame|dime|cuentame)(?: (?:los|mis|el|todos los|todos mis))?(?: ultimos?| nuevos?)? (?:mensajes?|whatsapps?|wasaps?)(?: nuevos?| sin leer| pendientes?)?(?: que (?:tengo|me llegaron|hay|me han llegado))?(?: (?:por|en|de|del)(?: el)? (" + WA + "))?", l)) != null)
@@ -822,6 +851,7 @@ final class Ordenes {
             // La pantalla, como pregunta la gente: «¿qué estoy viendo?», «¿qué dice ahí?», «tradúceme esto», «¿quién me escribió?»
             else if (!l.contains("pantalla") && (x = m("(?:traduce|traduceme|traducir|traducime) (?:esto|eso|aqui|ahi|lo que dice(?: aqui| ahi)?|lo de (?:aqui|ahi))(?: (?:al|a|en) (.+))?", l)) != null) p = paso("pantalla", "modo", "traducir", "idioma", x.group(1) == null ? null : orig(o, x, 1));
             else if ((x = m("(?:dime )?que dice(?: aqui| ahi| esto| eso)? en (espanol|ingles|frances|portugues|aleman|italiano|chino|japones)", l)) != null) p = paso("pantalla", "modo", "traducir", "idioma", x.group(1).equals("espanol") ? null : x.group(1));
+            else if ((pp = pantallaParte(l, o)) != null) p = pp;
             else if (m("(?:lee|leeme|leer|leelo|leeme lo)(?: (?:esto|eso|aqui|ahi|lo que dice(?: aqui| ahi)?|lo de (?:aqui|ahi)|lo que (?:hay|sale)(?: aqui| ahi)?))|(?:dime )?que dice (?:aqui|ahi|esto|eso)(?: en (?:la|mi|esta) pantalla)?|(?:lee|leeme) (?:esto|eso) que (?:salio|aparecio|dice|llego)|leelo|leemelo", l) != null) p = paso("pantalla", "modo", "leer");
             else if (m("que (?:puedo|se puede|podria) (?:tocar|hacer|oprimir|presionar|pulsar)(?: aqui| ahi| en (?:esta|la|mi) pantalla)?|que (?:botones|opciones) (?:hay|tengo|aparecen|salen)(?: aqui| ahi| en (?:esta|la|mi) pantalla)?", l) != null) p = paso("pantalla", "modo", "botones");
             else if (m("quien (?:me )?(?:escribio|esta escribiendo|mando (?:esto|eso|el mensaje|ese mensaje)|me llamo)|de quien es (?:este|ese|el|esta|esa|la) (?:mensaje|chat|correo|numero|llamada|notificacion)"
