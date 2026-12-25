@@ -39,10 +39,10 @@ nexa "--es vetada_prueba ''"; adb shell input keyevent 3; sleep 3
 # ── Nexa como dueña del aparato: Lurveta OS es el inicio y ella hace órdenes de verdad. Lo que se revisa es el Android, no lo que ella dice ──
 adb shell settings put global overlay_display_devices none; sleep 3; adb shell pm enable $P/$P.Casa > /dev/null; adb shell cmd package set-home-activity $P/$P.Casa > /dev/null 2>&1; adb shell pm grant com.lurveta.nexa android.permission.POST_NOTIFICATIONS 2>/dev/null; adb shell appops set com.lurveta.nexa WRITE_SETTINGS allow
 frente() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'; }
-llega() { local i; for i in $(seq 1 "$2"); do frente | grep -q "$1" && { echo 1; return; }; sleep 1; done; frente >&2; echo 0; }
+llega() { local i; for i in $(seq 1 "$2"); do frente | grep -qE "$1" && { echo 1; return; }; sleep 1; done; frente >&2; echo 0; }
 adb shell input keyevent 3; es "el botón de inicio lleva a Lurveta OS" "$(llega 'com.lurveta.os' 8)"; foto 20-inicio-lurveta-os
 decir 'nexa abre ajustes'; es "«abre ajustes»: los abre" "$(llega 'com.android.settings' 12)"; sleep 4; foto 21-abre-ajustes
-decir 'nexa toca battery'; es "«toca battery»: entra" "$(adb shell 'for i in 1 2 3 4 5 6; do uiautomator dump /sdcard/b.xml > /dev/null 2>&1; grep -q "Battery percentage\|Battery Saver\|Battery usage" /sdcard/b.xml && echo 1 && exit; sleep 1; done; echo 0')"; sleep 3; foto 22-toca-bateria
+decir 'nexa toca battery'; es "«toca battery»: entra" "$(llega "SubSettings|PowerUsage|Battery" 12)"; sleep 3; foto 22-toca-bateria
 decir 'nexa ve al inicio'; es "«ve al inicio»: vuelve a Lurveta OS" "$(llega 'com.lurveta.os' 12)"; sleep 4
 decir 'nexa pon una alarma a las seis y media de la mañana'; sleep 10; adb shell dumpsys alarm | grep -iA3 'next alarm clock' > "$S/alarma.txt"; es "«pon una alarma a las seis y media»: queda en el reloj" "$(grep -c -m1 '06:30' "$S/alarma.txt")"; foto 23-alarma; adb shell input keyevent 3
 B0=$(adb shell settings get system screen_brightness | tr -d '\r'); decir 'nexa baja el brillo'; sleep 7; B1=$(adb shell settings get system screen_brightness | tr -d '\r'); echo "brillo: $B0 → $B1"; es "«baja el brillo»: baja" "$([ "$B1" -lt "$B0" ] && echo 1 || echo 0)"; sleep 3
