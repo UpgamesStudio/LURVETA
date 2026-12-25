@@ -27,6 +27,18 @@ public class OrdenesPrueba {
         es("Abre WhatsApp, toca Buscar, escribe mamá y envía", "[{\"tipo\":\"abrir_app\",\"app\":\"WhatsApp\"},{\"tipo\":\"tocar\",\"texto\":\"Buscar\"},{\"tipo\":\"escribir\",\"texto\":\"mamá\"},{\"tipo\":\"enviar\"}]");
         es("toca el botón «Enviar»", "[{\"tipo\":\"tocar\",\"texto\":\"Enviar\"}]");
         es("escribe pan y leche", "[{\"tipo\":\"escribir\",\"texto\":\"pan y leche\"}]");
+        // 0.7: preguntas sobre lo que hay a la vista: se miran en la pantalla y no quedan en la charla
+        es("qué cuesta eso en mi pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"qué cuesta eso en mi pantalla\"}]");
+        es("cuánto vale lo que estoy viendo", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuánto vale lo que estoy viendo\"}]");
+        es("a cómo está esto", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"a cómo está esto\"}]");
+        es("quién sale en la pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"quién sale en la pantalla\"}]");
+        es("cuántas estrellas tiene lo que estoy viendo", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuántas estrellas tiene lo que estoy viendo\"}]");
+        es("hay algún botón de pagar en la pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"hay algún botón de pagar en la pantalla\"}]");
+        es("cuál es el precio de esta publicación", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuál es el precio de esta publicación\"}]");
+        es("de qué trata esta página", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"de qué trata esta página\"}]");
+        es("cuánto cuesta esa camisa", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuánto cuesta esa camisa\"}]");
+        es("con quién estoy hablando en esta pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"con quién estoy hablando en esta pantalla\"}]");
+        es("apaga la pantalla", "[{\"tipo\":\"bloquear\"}]");
         es("ve al inicio", "[{\"tipo\":\"inicio\"}]");
         es("atrás", "[{\"tipo\":\"atras\"}]");
         es("abre las notificaciones", "[{\"tipo\":\"notificaciones\"}]");
