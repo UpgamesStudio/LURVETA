@@ -11,7 +11,9 @@ $ADB logcat -c || true
 echo "=== 0.7 LO QUE HACE SOLA ==="
 
 # 1. Se crea hablando: repite lo que entendió y la guarda con el «sí»
-decir 'nexa cuando conecte los audifonos baja el brillo' 1
+decir 'nexa cuando conecte los audifonos baja el brillo y prende la linterna' 1
+espera_n 'panel: dice «Al conectar los audífonos voy a bajar el brillo y encender la linterna. ¿La guardo' 1 25
+gancho "--es oido 'mejor sin la linterna'" 1
 espera_n 'panel: dice «Al conectar los audífonos voy a bajar el brillo. ¿La guardo' 1 25
 gancho "--es oido 'sí'" 1
 espera_n 'panel: dice «Listo, la guardé' 1 25

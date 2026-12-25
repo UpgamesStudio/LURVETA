@@ -285,6 +285,28 @@ final class Automaticas {
         return s.isEmpty() ? "" : "¿" + s.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + s.substring(1) + "?";
     }
 
+    /** Antes de guardar: «mejor sin los mensajes», «y también baja el brillo». Los pasos corregidos, "" si no queda nada, o null si no es una corrección. */
+    static String corrige(String pasos, String dicho) {
+        String o = dicho == null ? "" : dicho.replaceAll("[¿?¡!.,]+", " ").replaceAll("\\s+", " ").trim(), l = llano(o);
+        Matcher x = Pattern.compile("^(?:no )?(?:(?:mejor|pero|si pero|dale pero|solo que) )*(?:sin|quita|quitale|menos|saca|sacale|no me|no) (?:lo de |eso de )?(?<q>.+)$").matcher(l);
+        if (x.matches()) {
+            String q = x.group("q"), tipo = q.matches(".*\\b(?:mensajes?|leas|whatsapp)\\b.*") ? "mensajes" : q.matches(".*\\b(?:musica|canciones|spotify)\\b.*") ? "musica" : q.matches(".*\\bbrillo\\b.*") ? "brillo" : q.matches(".*\\b(?:silencio|volumen|silencies)\\b.*") ? "volumen"
+                : q.matches(".*\\bagenda|pendientes\\b.*") ? "agenda" : q.matches(".*\\blinterna\\b.*") ? "linterna" : q.matches(".*\\b(?:alarma|carga|cargando|cargador)\\b.*") ? "revisar" : "";
+            if (tipo.isEmpty()) return null;
+            StringBuilder b = new StringBuilder(); boolean hubo = false;
+            Matcher p = Pattern.compile("\\{[^{}]*\\}").matcher(pasos);
+            while (p.find()) if (p.group().contains("\"tipo\":\"" + tipo + "\"")) hubo = true; else b.append(b.length() > 0 ? "," : "").append(p.group());
+            return !hubo ? null : b.length() == 0 ? "" : "[" + b + "]";
+        }
+        x = Pattern.compile("^(?:(?:si|dale|bueno|pero) )*(?:y )?(?:tambien|ademas|agregale|sumale|ponle)(?: que| tambien)? (?<q>.+)$").matcher(l);
+        if (!x.matches()) return null;
+        String mas = todo(arregla(o.substring(x.start("q")))), imp = Programadas.limpiar(arregla(o.substring(x.start("q"))));
+        if (!cabe(mas) && !imp.isEmpty()) mas = todo(imp);
+        if (!cabe(mas) || mas.contains("\"tipo\":\"whatsapp\"") || mas.contains("\"tipo\":\"llamar\"")) return null;
+        String r = Rutinas.unir(pasos, mas);
+        return Rutinas.leer(r).size() > Rutinas.MAX_PASOS ? null : r;
+    }
+
     /** Para repetirla antes de guardar: «Al conectar los audífonos voy a poner tu música.» */
     static String cuenta(A a) { return dicho(a.cuando, a.una) + (a.cuando.startsWith("hora:") ? "," : "") + " voy a " + queHace(a.pasos) + (a.pide ? ". Te pregunto cada vez antes de " + (a.pasos.contains("\"llamar\"") ? "llamar" : "escribir") : "") + "."; }
 

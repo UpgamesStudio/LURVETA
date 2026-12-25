@@ -1122,6 +1122,16 @@ public class ManosNexa extends AccessibilityService {
                 }
                 // Rutinas: «¿la hago?» (la primera vez) y «¿la guardo?»
                 if ("rutina".equals(e.optString("tipo"))) {
+                    // 0.7: «mejor sin los mensajes», «y también baja el brillo», antes de guardar una que arranca sola
+                    if (e.optString("texto").contains("\"auto_crear\"")) {
+                        JSONObject g = new JSONObject(e.optString("texto"));
+                        String otros = Automaticas.corrige(g.optString("pasos"), t);
+                        if (otros != null) {
+                            if (otros.isEmpty()) return ordenar("[{\"tipo\":\"decir\",\"texto\":\"Entonces no queda nada que hacer. No la guardé.\"}]");
+                            g.put("pasos", otros).remove("confirmada");
+                            return ordenar("[" + g + "]");
+                        }
+                    }
                     if (l.matches("^(?:si|claro|dale|hazlo|hagale|hazla|guardala|guardalo|guarda|ok|okay|listo|de una|adelante|por supuesto|correcto|esta bien)\\b.{0,30}$"))
                         return ordenar("hacer".equals(e.optString("falta")) ? new JSONArray().put(new JSONObject().put("tipo", "rutina").put("nombre", e.optString("texto")).put("confirmada", true)).toString() : "[" + e.optString("texto") + "]");
                     if (l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no)\\b.{0,20}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "hacer".equals(e.optString("falta")) ? "Listo, no hice nada" : "Listo, no la guardé")).toString());

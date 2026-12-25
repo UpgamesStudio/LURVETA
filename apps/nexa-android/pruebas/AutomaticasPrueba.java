@@ -90,6 +90,13 @@ public class AutomaticasPrueba {
         String[][] pasa = { { "con:audifonos", "Conectaste los audífonos" }, { "llega:casa", "Llegaste a casa" }, { "llega:trabajo", "Llegaste al trabajo" }, { "sale:trabajo", "Saliste del trabajo" }, { "sale:casa", "Saliste de casa" }, { "hora:06:00:dia", "Son las 6:00 de la mañana" }, { "hora:13:00:dia", "Es la 1:00 de la tarde" } };
         for (String[] d : pasa) ok("pasó " + d[0], Automaticas.paso(d[0]).equals(d[1]), Automaticas.paso(d[0]));
 
+        // Cambiar algo antes de guardar
+        String dos = "[{\"tipo\":\"musica\",\"mias\":\"si\"},{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]";
+        for (String f : new String[] { "mejor sin los mensajes", "sin los mensajes", "quita los mensajes", "no, sin lo de los mensajes", "sí pero sin los mensajes", "quítale los mensajes", "mejor no me leas los mensajes" }) ok(f, "[{\"tipo\":\"musica\",\"mias\":\"si\"}]".equals(Automaticas.corrige(dos, f)), Automaticas.corrige(dos, f));
+        for (String f : new String[] { "y también baja el brillo", "también bájale al brillo", "agrégale que baje el brillo", "sí y además baja el brillo", "súmale bajar el brillo" }) { String r = Automaticas.corrige(dos, f); ok(f, r != null && r.contains("brillo") && r.contains("mensajes"), r); }
+        ok("si no queda nada, vacío", "".equals(Automaticas.corrige("[{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]", "sin los mensajes")), "");
+        for (String f : new String[] { "sí", "no", "guárdala", "sin el brillo", "qué hora es", "y también escríbele a mamá que hola", "no gracias" }) ok("no corrige: " + f, Automaticas.corrige(dos, f) == null, Automaticas.corrige(dos, f));
+
         // Lugares: entra cerca, sale lejos, y lo impreciso no cuenta
         ok("cerca", Automaticas.dentro(80, 20) == 1, ""); ok("a 200 m sigue como estaba", Automaticas.dentro(200, 20) == -1, ""); ok("lejos", Automaticas.dentro(400, 20) == 0, ""); ok("impreciso no cuenta", Automaticas.dentro(50, 900) == -1, ""); ok("lejos pero impreciso no saca", Automaticas.dentro(500, 300) == -1, "");
         double mt = Automaticas.metros(4.7110, -74.0721, 4.7120, -74.0721); ok("metros", mt > 105 && mt < 117, mt);
