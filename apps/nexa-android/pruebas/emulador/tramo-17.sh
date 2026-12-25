@@ -36,7 +36,7 @@ for z in 1.3 2.0; do
   $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos
   $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 20
   foto "e17-app-$z"
-  marca "LETRA $z" 'prueba: cortes|panel: hoja|pantalla de llamada|mensaje del día: banner' 40
+  marca "LETRA $z" 'prueba: cortes|paso:|fin ok|panel: dice|recordatorios:|panel: hoja|pantalla de llamada|mensaje del día: banner' 70
   $ADB logcat -c || true
   gancho "--es oido_prueba 1" 1
 done
