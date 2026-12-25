@@ -206,4 +206,4 @@ jobs:
           git init -q && git checkout -q -b "$RAMA"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Lurveta OS gafas: prueba ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-lurveta-os-gafas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$RAMA"
