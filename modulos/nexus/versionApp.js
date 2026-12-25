@@ -141,7 +141,8 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
         const b = req.body, codigo = Number(b.codigo);
         const pub = await repo.publicada();
         if (pub && codigo <= pub.codigo) return res.status(409).json({ ok: false, error: `La publicada ya es la ${pub.codigo}: la nueva tiene que ser mayor.` });
-        const clave = `nexa-app/subida-${codigo}-${crypto.randomBytes(6).toString('hex')}.apk`;
+        // Sin punto ni mayúsculas: el almacenamiento solo acepta claves a-z, 0-9, / _ - (modulos/almacenamiento.js)
+        const clave = `nexa-app/subida-${codigo}-${crypto.randomBytes(6).toString('hex')}`;
         const subida = await almacen().iniciar(clave, 'application/vnd.android.package-archive');
         const n = Math.ceil(Number(b.bytes) / PARTE), partes = [];
         for (let i = 1; i <= n; i++) partes.push(await almacen().urlParte(clave, subida, i));
@@ -164,7 +165,7 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
         for await (const trozo of await A.leer('cuarentena', p.clave, cab.etag)) h.update(trozo);
         const sha = h.digest('hex');
         if (sha !== p.sha256) { await A.borrar('cuarentena', p.clave).catch(() => {}); aj.pendiente = null; await repo.guardarAjuste(aj); return res.status(400).json({ ok: false, error: 'El SHA-256 del archivo subido no es el anunciado. Se borró.' }); }
-        const final = `nexa-app/Nexa-${p.codigo}.apk`;
+        const final = `nexa-app/nexa-${p.codigo}`;   // el nombre «Nexa-0.6.9.apk» lo pone la descarga
         await A.promover(p.clave, final, cab.etag);
         await A.borrar('cuarentena', p.clave).catch(() => {});
         const v = { codigo: p.codigo, nombre: p.nombre, sha256: sha, bytes: p.bytes, cambios: p.cambios, clave: final, publicadaEn: ahora(), por: p.por };
