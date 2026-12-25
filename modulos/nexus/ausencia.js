@@ -1,0 +1,179 @@
+/**
+ * nexus/ausencia.js — «Contesto por ti» (punto 41 de la 0.6): mientras el dueño está ocupado, Nexa contesta los chats
+ * privados de Lurveta que le escriban, con las voces de modulos/nexus/atender.js. WhatsApp Business lo vigila el
+ * teléfono (POST /nexus/atender); este módulo vigila el chat de Lurveta desde el servidor, así funciona con el
+ * celular apagado.
+ *
+ * Cuidados (aprobados por él; contrato-0.6.md, sección 6):
+ * - Solo la cuenta que lo encendió y solo mientras está encendido (`hasta`, se apaga sola). Solo chats de uno a uno.
+ * - Respeta bloqueos (y el «se siguen mutuamente» del chat) y no contesta a quien él reportó.
+ * - Nunca empieza un chat: solo contesta a lo último que escribió la otra persona. Si él escribe en ese chat, se calla ahí.
+ * - Nunca dos Nexas en bucle: lo que manda Nexa no vuelve a pasar por aquí, y no contesta a otra respuesta automática.
+ * - Tope: 5 mensajes por persona en cada ausencia y 30 por hora en total.
+ * - El mensaje se guarda en la conversación como cualquier otro (es la conversación entre las dos personas), marcado
+ *   `deNexa: true`. Lo que Nexa procesa no se guarda: el resumen vive en memoria y se borra al entregarse. En la base solo
+ *   queda el encendido (cuándo, hasta cuándo, la familia que él nombró, a quién no volver a escribir), que se borra al apagar.
+ * - Nada de lo que dicen va a los registros.
+ */
+'use strict';
+const mongoose = require('mongoose');
+const Atender = require('./atender');
+const Limites = require('../limites');
+
+const POR_HORA = 30;
+const MAX_HORAS = 24;
+const ESPERA = { ms: 4000 };   // junta los mensajes seguidos en una sola respuesta (las pruebas lo bajan)
+const DUENO_DEFECTO = 'Jhonatan';
+
+const Esquema = new mongoose.Schema({
+    usuario: { type: String, required: true, unique: true },
+    desde:   { type: Date, default: Date.now },
+    hasta:   { type: Date, required: true },
+    canales: { business: { type: Boolean, default: false }, lurveta: { type: Boolean, default: false } },
+    familia: { type: [{ usuario: String, nombre: String, _id: false }], default: [] },
+    nombre:  { type: String, default: DUENO_DEFECTO },        // cómo lo llama Nexa («Jhonatan»)
+    callados:{ type: [String], default: [] },                 // pidieron que Nexa no les escriba más
+    avisados:{ type: [String], default: [] },                 // ya se le avisó de su urgencia
+}, { collection: 'nexa_ausencias', timestamps: false });
+Esquema.index({ hasta: 1 }, { expireAfterSeconds: 0 });
+const NexaAusencia = () => mongoose.models.NexaAusencia || mongoose.model('NexaAusencia', Esquema);
+
+let deps = null;                       // { Mensaje, Notificacion, Cifra, relacion, enviarComoNexa, logger }
+const activas = new Map();             // dueño → hasta (ms); se llena desde la base la primera vez
+let cargadas = null;
+const resumenes = new Map();           // dueño → Map(persona → { canal, quien, quiso, lediji, urgente })
+const timers = new Map(), ocupados = new Map();
+
+function configurar(d) { deps = d; }
+async function cargar() {
+    if (!cargadas) cargadas = NexaAusencia().find({ hasta: { $gt: new Date() }, 'canales.lurveta': true }).select('usuario hasta').lean()
+        .then(l => l.forEach(a => activas.set(a.usuario, +new Date(a.hasta)))).catch(() => { cargadas = null; });
+    return cargadas;
+}
+const limpiarNombre = s => String(s ?? '').replace(/[^\p{L} '.-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
+const handle = s => String(s ?? '').toLowerCase().trim().replace(/^@/, '').slice(0, 40);
+
+/** Encender o apagar. → el estado como lo ve la app */
+async function poner(usuario, b = {}) {
+    if (b.encendida === false) return apagar(usuario);
+    const ahora = Date.now();
+    let hasta = typeof b.hasta === 'number' ? b.hasta : Date.parse(b.hasta || '');
+    if (!Number.isFinite(hasta)) hasta = ahora + 3 * 3600e3;
+    hasta = Math.max(ahora + 60e3, Math.min(ahora + MAX_HORAS * 3600e3, hasta));
+    const canales = { business: b.canales?.business === true, lurveta: b.canales?.lurveta === true };
+    if (!canales.business && !canales.lurveta) return { ok: false, status: 400, code: 'SIN_CANAL', error: 'Dime qué contesto: Business, Lurveta o los dos.' };
+    const familia = (Array.isArray(b.familia) ? b.familia : []).slice(0, 30).map(f => typeof f === 'string' ? { usuario: handle(f), nombre: '' } : { usuario: handle(f?.usuario), nombre: limpiarNombre(f?.nombre) })
+        .filter(f => /^[a-z0-9._-]{2,40}$/.test(f.usuario));
+    const nombre = limpiarNombre(b.nombre) || DUENO_DEFECTO;
+    const previa = await NexaAusencia().findOne({ usuario }).lean();
+    const sigue = previa && +new Date(previa.hasta) > ahora;
+    await NexaAusencia().updateOne({ usuario }, { $set: { hasta: new Date(hasta), canales, familia, nombre, ...(sigue ? {} : { desde: new Date(ahora), callados: [], avisados: [] }) } }, { upsert: true });
+    if (canales.lurveta) activas.set(usuario, hasta); else activas.delete(usuario);
+    return estado(usuario);
+}
+async function apagar(usuario) {
+    await NexaAusencia().deleteOne({ usuario });
+    activas.delete(usuario);
+    for (const [k, t] of timers) if (k.startsWith(usuario + '|')) { clearTimeout(t); timers.delete(k); }
+    return { ok: true, encendida: false };
+}
+async function estado(usuario) {
+    const a = await NexaAusencia().findOne({ usuario, hasta: { $gt: new Date() } }).lean();
+    if (!a) return { ok: true, encendida: false };
+    return { ok: true, encendida: true, desde: a.desde, hasta: a.hasta, canales: a.canales, familia: a.familia.map(f => f.usuario), nombre: a.nombre };
+}
+/** ¿Está encendido para este canal? (para /nexus/atender) */
+async function encendida(usuario, canal) {
+    const a = await NexaAusencia().findOne({ usuario, hasta: { $gt: new Date() } }).lean();
+    return a && a.canales?.[canal] ? a : null;
+}
+/** El resumen por persona de lo que pasó en Lurveta. Se borra al entregarse. */
+function entregarResumen(usuario) {
+    const r = resumenes.get(usuario);
+    resumenes.delete(usuario);
+    return r ? [...r.values()] : [];
+}
+function anotar(dueno, persona, cambio) {
+    if (!resumenes.has(dueno)) resumenes.set(dueno, new Map());
+    const m = resumenes.get(dueno), prev = m.get(persona) || { canal: 'lurveta', quien: persona, quiso: '', lediji: '', urgente: false };
+    m.set(persona, { ...prev, ...Object.fromEntries(Object.entries(cambio).filter(([, v]) => v !== '' && v != null)), urgente: prev.urgente || !!cambio.urgente });
+}
+
+/** Lo llama /chat/enviar después de guardar un mensaje normal (nunca uno de Nexa). No bloquea la respuesta. */
+function alRecibir({ de, para }) {
+    if (!deps) return;
+    cargar().then(() => {
+        const hasta = activas.get(para);
+        if (!hasta) return;
+        if (hasta <= Date.now()) { activas.delete(para); return; }
+        const k = `${para}|${de}`;
+        clearTimeout(timers.get(k));
+        timers.set(k, setTimeout(() => { timers.delete(k); turno(para, de); }, ESPERA.ms));
+    }).catch(() => {});
+}
+
+async function reportado(dueno, persona) {
+    const re = new RegExp(`@${dueno.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+    const db = mongoose.connection;
+    const [a, b] = await Promise.all([
+        db.collection('moderacion_log').findOne({ tipo: 'chat', usuario: persona, motivo: re }, { projection: { _id: 1 } }).catch(() => null),
+        db.collection('incidentes_seguridad').findOne({ usuario: persona, motivo: re }, { projection: { _id: 1 } }).catch(() => null),
+    ]);
+    return !!(a || b);
+}
+
+/** Un turno de Nexa en el chat dueño ↔ persona. Si llega otro mensaje mientras trabaja, vuelve a mirar al terminar. */
+async function turno(dueno, persona) {
+    const k = `${dueno}|${persona}`;
+    if (ocupados.get(k)) { ocupados.set(k, 'otra'); return; }
+    ocupados.set(k, true);
+    try { await responder(dueno, persona); }
+    catch (e) { deps.logger?.warn?.(`[nexa ausencia] no contestó: ${e.message}`); }
+    finally { const otra = ocupados.get(k) === 'otra'; ocupados.delete(k); if (otra) turno(dueno, persona); }
+}
+
+async function responder(dueno, persona) {
+    const { Mensaje, Notificacion, Cifra, relacion, enviarComoNexa } = deps;
+    const a = await encendida(dueno, 'lurveta');
+    if (!a) { activas.delete(dueno); return; }
+    if (a.callados.includes(persona)) return;
+    const rel = await relacion(dueno, persona);
+    if (!rel?.puedeChatear) return;                                   // bloqueos en cualquier sentido, o ya no se siguen
+    if (await reportado(dueno, persona)) return;
+    const desde = new Date(a.desde);
+    // Si él mismo escribió en este chat durante la ausencia, el chat es suyo: Nexa no se mete
+    if (await Mensaje.exists({ de: dueno, para: persona, deNexa: { $ne: true }, fecha: { $gte: desde } })) return;
+    const filas = await Mensaje.find({ $or: [{ de: dueno, para: persona }, { de: persona, para: dueno }], borrado: { $ne: true }, ocultoPara: { $ne: dueno } })
+        .sort({ fecha: -1, _id: -1 }).limit(Atender.TURNOS).lean();
+    filas.reverse();
+    const ultimo = filas[filas.length - 1];
+    if (!ultimo || ultimo.de !== persona || new Date(ultimo.fecha) < desde) return;   // nunca empieza ni contesta lo viejo
+    const conversacion = filas.map(m => ({ quien: m.de === persona ? 'ellos' : m.deNexa ? 'nexa' : 'dueno',
+        texto: Cifra.abrir(m._id, 'texto', m.texto) || (m.imagen ? '(mandó una foto)' : '') }));
+    const deNexa = await Mensaje.countDocuments({ de: dueno, para: persona, deNexa: true, fecha: { $gte: desde } });
+    const fam = a.familia.find(f => f.usuario === persona);
+    const v = Atender.validar({ voz: fam ? 'familia' : 'clientes', nombre: fam ? (fam.nombre || persona) : '', dueno: a.nombre, conversacion, deNexa });
+    if (!v) return;
+    const r = await Atender.atender(v);
+    let respuesta = r.respuesta;
+    const yaAvisado = `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} Si es una emergencia, llama también al 123.`;
+    if (r.urgente && respuesta && a.avisados.includes(persona)) respuesta = yaAvisado;
+    if (r.aviso && !a.avisados.includes(persona)) {
+        const urgente = !!r.urgente;
+        const creada = await Notificacion.create({ destinatario: dueno, emisor: persona, tipo: 'sistema', itemId: urgente ? 'nexa-ausencia:urgente' : 'nexa-ausencia:hablar',
+            itemTitle: urgente ? `Nexa: @${persona} dice que es urgente` : `Nexa: @${persona} quiere hablar contigo`, mensaje: '' }).then(() => true).catch(() => false);
+        if (creada) {
+            await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { avisados: persona } });
+            // «Ya le avisé» solo cuando el aviso quedó creado
+            if (urgente && respuesta) respuesta = yaAvisado;
+        }
+    }
+    if (r.motivo === 'pidió que no le escriban') await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { callados: persona } });
+    if (respuesta) {
+        if (!(await Limites.permitir(`nexa-ausencia:${dueno}`, [[Limites.HORA, POR_HORA]]))) { anotar(dueno, persona, { quiso: r.motivo || r.resumen, urgente: r.urgente }); return; }
+        await enviarComoNexa(dueno, persona, respuesta);
+    }
+    anotar(dueno, persona, { quiso: r.motivo || r.resumen, lediji: respuesta || '', urgente: r.urgente });
+}
+
+module.exports = { configurar, poner, apagar, estado, encendida, entregarResumen, alRecibir, turno, ESPERA, POR_HORA, NexaAusencia, _activas: activas, _resumenes: resumenes };

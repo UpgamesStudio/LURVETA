@@ -44,6 +44,35 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     await P.mirar({ imagen: PNG, origen: 'otra cosa' });
     nota(!/FOTO tomada con la cámara|lo que tienes al frente/.test(vistos[4].mensajes[0].content), 'un origen desconocido es pantalla, como en la 0.4');
 
+    console.log('\nNexa · billetes y monedas (punto 44)');
+    const n0 = vistos.length;
+    await P.mirar({ imagen: PNG, origen: 'camara' });
+    const sinPais = vistos[n0].mensajes[0].content;
+    nota(/SOLO si lees el número/.test(sinPais) && /Nunca lo deduzcas por el color/.test(sinPais) && /No alcanzo a ver el valor/.test(sinPais), 'siempre: el valor solo si se lee impreso; si no, lo dice y pide acercarlo');
+    nota(!/Colombia|colombianos/.test(sinPais), 'sin zona ni país no supone Colombia');
+    await P.mirar({ imagen: PNG, origen: 'camara', zona: 'America/Bogota' });
+    const bog = vistos[n0 + 1].mensajes[0].content;
+    nota(/está en Colombia/.test(bog) && /pesos colombianos/.test(bog) && /1\.000, 2\.000, 5\.000, 10\.000, 20\.000, 50\.000, 100\.000/.test(bog), 'con Bogotá: pesos colombianos y solo los billetes que existen', bog.slice(-400));
+    await P.mirar({ imagen: PNG, origen: 'camara', pais: 'mx' });
+    nota(/está en México/.test(vistos[n0 + 2].mensajes[0].content) && !/colombianos/.test(vistos[n0 + 2].mensajes[0].content), 'con otro país lo nombra y no usa la lista de Colombia');
+    nota(P.paisDe({ zona: 'America/Bogota' }) === 'CO' && P.paisDe({ pais: 'CO', zona: 'Europe/Madrid' }) === 'CO' && P.paisDe({ zona: 'Marte/Base' }) === '' && P.paisDe({}) === '', 'el país sale de pais o de la zona, nunca por defecto');
+    const cuentas = [
+        ['Parece un billete de 2 pesos mexicanos.', false], ['Es un billete de 2 pesos.', false], ['Veo una moneda de 50 centavos.', false], ['Es un billete de 3.000 pesos.', false],
+        ['Parece un billete de 2 dólares.', false],
+        ['Es un billete de 2.000 pesos.', true], ['Tienes un billete de dos mil pesos y una moneda de 500 pesos.', true], ['Es un billete de cincuenta mil.', true],
+        ['Parece un billete de $20.000.', true], ['Billete de 100 mil pesos.', true], ['Es una caja de cereal; la etiqueta dice 12.500 pesos.', true], ['No alcanzo a ver el valor.', true],
+    ];
+    let todas = true, falla = '';
+    for (const [dicho, pasa] of cuentas) {
+        respuesta = dicho;
+        const x = await P.mirar({ imagen: PNG, origen: 'camara', zona: 'America/Bogota' });
+        if ((x.texto === dicho) !== pasa || (!pasa && x.texto !== P.NO_DISTINGO)) { todas = false; falla += `${dicho} → ${x.texto}; `; }
+    }
+    nota(todas, 'en Colombia, un valor que no existe (2 pesos, 50 centavos, 3.000, otra moneda) se cambia por «no alcanzo a ver el valor»; los reales y los precios pasan', falla);
+    respuesta = 'Parece un billete de 2 pesos mexicanos.';
+    nota((await P.mirar({ imagen: PNG, origen: 'camara' })).texto === respuesta, 'sin país conocido la respuesta no se cambia (solo vale la regla del prompt)');
+    nota((await P.mirar({ imagen: PNG, origen: 'pantalla', zona: 'America/Bogota' })).texto === respuesta, 'en la pantalla (capturas, tiendas) no se cambia la respuesta');
+
     console.log('\nNexa · POST /nexus/pantalla');
     const m = await MongoMemoryServer.create();
     await mongoose.connect(m.getUri('nexapantalla'));
@@ -77,6 +106,10 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     r = await llamar('ana', { imagen: JPG });
     nota(r.c === 402, 'sin cupo responde 402 como el chat');
     nota(!registros.some(x => /base64|iVBOR|\/9j\//.test(String(x))), 'nunca escribe la imagen en los registros');
+    await Usuario.updateOne({ usuario: 'ana' }, { $set: { 'iaUso.usados': 0 } });
+    respuesta = 'Es un billete de 2 pesos mexicanos.';
+    r = await llamar('ana', { imagen: JPG, origen: 'camara', zona: 'America/Bogota' });
+    nota(r.c === 200 && r.b.texto === P.NO_DISTINGO, 'la ruta pasa la zona del teléfono: en Bogotá no dice un billete que no existe', JSON.stringify(r.b));
 
     await mongoose.disconnect(); await m.stop();
     console.log(`\n  ${bien} bien, ${mal} mal\n`);

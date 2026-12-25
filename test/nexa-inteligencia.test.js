@@ -142,6 +142,19 @@ async function evaluar(titulo, cerebro, { premium = false, esperaLimitada, pausa
         const ra = await c.responder({ mensaje: 'Quiero aprender Python', usuario: 'tester' }, deps());
         nota(ra.limitada === false && /python-professional|Python Professional/.test(peticiones.at(-1).sys) && ra.acciones.some(a => a.valor === 'academy') && ra.herramientas.includes('academy_cursos'), 'petición educativa con modelo: los cursos reales van en la consulta y el botón de Academy no depende del modelo', JSON.stringify(ra.acciones));
 
+        // Desde la app del teléfono, «avísame si llega una notificación» no es la ayuda de lurveta.com (reporte del 23 dic)
+        peticiones = [];
+        const rt = await c.responder({ mensaje: 'Avísame si llega alguna notificación', usuario: 'tester', contexto: { pestana: 'app' } }, deps());
+        const rt2 = await c.responder({ mensaje: 'avísame si me llegan notificaciones', usuario: 'tester', contexto: { pestana: 'app' } }, deps());
+        const sysApp = peticiones.map(x => x.sys).join(' ');
+        nota(!/Avisos en tu móvil/.test(sysApp) && /DESDE LA APP DE NEXA EN EL TELÉFONO/.test(sysApp) && /Nunca respondas con una ruta de ajustes/.test(sysApp) && !rt.herramientas.includes('reglas_upgames') && !rt2.herramientas.includes('reglas_upgames'), 'app del teléfono: «avísame si llega alguna notificación» no recibe la ayuda de la web ni una ruta de ajustes');
+        peticiones = [];
+        await c.responder({ mensaje: 'avísame si me llegan notificaciones', usuario: 'tester', contexto: { pestana: 'main' } }, deps());
+        nota(/Avisos en tu móvil/.test(peticiones.map(x => x.sys).join(' ')) && !/DESDE LA APP DE NEXA/.test(peticiones.map(x => x.sys).join(' ')), 'en la web la misma frase sigue recibiendo la ayuda de Lurveta, como antes');
+        peticiones = [];
+        await c.responder({ mensaje: '¿Cómo activo las notificaciones de Lurveta?', usuario: 'tester', contexto: { pestana: 'app' } }, deps());
+        nota(/Avisos en tu móvil/.test(peticiones.map(x => x.sys).join(' ')), 'en la app, si nombra Lurveta, sí recibe la ayuda de Lurveta');
+
         for (const [m, tipo] of [['clave', 'autenticacion'], ['saturado', 'limite'], ['vacio', 'vacia'], ['caido', 'proveedor']]) {
             c = fresco(); modo = m; peticiones = [];
             const t0 = Date.now(), r2 = await c.responder({ mensaje: 'Quiero aprender Python', usuario: 'tester' }, deps()), ms = Date.now() - t0;
