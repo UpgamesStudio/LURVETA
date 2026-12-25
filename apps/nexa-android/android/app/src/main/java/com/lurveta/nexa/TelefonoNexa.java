@@ -86,6 +86,14 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     @JavascriptInterface
     public boolean mismoServidor() { return Ajustes.API.equals(Ajustes.api(actividad)); }
 
+    /** 0.6.7: la versión instalada (versionCode), para que el servidor sepa si esta app ya no se puede usar. */
+    @JavascriptInterface
+    public int version() { return ActualizarNexa.instalada(actividad); }
+
+    /** 0.6.7: el servidor dijo «actualización requerida» (426): se guarda y se muestra la ventana de actualizar. */
+    @JavascriptInterface
+    public void actualizacionRequerida(String json) { ActualizarNexa.alRechazo(actividad, json); }
+
     /**
      * Cerrar la sesión de verdad: se borra del teléfono de inmediato y se le avisa al servidor para que ese pase deje de
      * valer (POST /auth/logout). Sin internet se borra igual la del teléfono.

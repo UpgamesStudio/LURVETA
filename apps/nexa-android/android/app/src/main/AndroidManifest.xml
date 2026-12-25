@@ -44,6 +44,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- 0.6.7: el botón «Actualizar» de la notificación y la respuesta del instalador de Android. No exportado. -->
+        <receiver
+            android:name=".ActualizarNexa$Aviso"
+            android:exported="false" />
+
         <!-- La cámara de Nexa: una pantalla que toma la foto y se cierra. Tarea aparte, para volver a lo que la persona tenía abierto. -->
         <activity
             android:name=".CamaraNexa"
@@ -173,4 +178,6 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <!-- 0.6.7: instalar la versión nueva de Nexa (Android pide además que la persona lo permita y toque Instalar) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>

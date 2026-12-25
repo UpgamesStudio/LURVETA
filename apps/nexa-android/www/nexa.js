@@ -112,8 +112,11 @@
       const cab = {};
       if (cuerpo) cab['Content-Type'] = 'application/json';
       if (S.token && !sinSesion) cab.Authorization = 'Bearer ' + S.token;
-      const r = await fetch(API + ruta, { method: metodo, headers: cab, body: cuerpo ? JSON.stringify(cuerpo) : undefined, signal: ctl.signal, cache: 'no-store', credentials: 'omit' });
+      // 0.6.7: la versión va en la dirección y no en una cabecera, para no cambiar lo que el servidor de hoy acepta (CORS)
+      const v = T && typeof T.version === 'function' ? (ruta.includes('?') ? '&' : '?') + 'nexa_v=' + encodeURIComponent(String(T.version())) : '';
+      const r = await fetch(API + ruta + v, { method: metodo, headers: cab, body: cuerpo ? JSON.stringify(cuerpo) : undefined, signal: ctl.signal, cache: 'no-store', credentials: 'omit' });
       const d = await r.json().catch(() => ({}));
+      if (r.status === 426 && d.code === 'ACTUALIZACION_REQUERIDA' && T && typeof T.actualizacionRequerida === 'function') T.actualizacionRequerida(JSON.stringify(d));
       return { ok: r.ok, status: r.status, d };
     } catch (e) {
       return { ok: false, status: 0, d: { error: e.name === 'AbortError' ? 'Tardó demasiado. Inténtalo otra vez.' : 'Sin conexión. Revisa tu internet e inténtalo otra vez.' } };

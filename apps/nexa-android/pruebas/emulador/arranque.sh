@@ -38,7 +38,7 @@ B="am broadcast -n com.lurveta.nexa/.PruebaOrden"
 preparar() {
   $ADB install -r "$S/Nexa-prueba.apk"
   $ADB logcat -c || true
-  node apps/nexa-android/pruebas/servidor-prueba.cjs > "$S/servidor-prueba${SUFIJO}.txt" 2>&1 &
+  NEXA_APK="$S/Nexa-prueba.apk" node apps/nexa-android/pruebas/servidor-prueba.cjs > "$S/servidor-prueba${SUFIJO}.txt" 2>&1 &
   $ADB root || true
   sleep 6
   timeout 60 $ADB wait-for-device || true

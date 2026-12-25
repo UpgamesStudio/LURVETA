@@ -113,6 +113,8 @@ public class ManosNexa extends AccessibilityService {
         // 0.6.7: los avisos de batería; Android lo llama solo cuando cambia el nivel, y al registrarlo da el de ahora
         try { bateriaVigia = new BateriaNexa.Vigia(); registerReceiver(bateriaVigia, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); }
         catch (Exception e) { Registro.w(TAG, "bateria: no se pudo escuchar el nivel (" + e.getClass().getSimpleName() + ")"); }
+        // 0.6.7: ¿hay versión nueva? Al encender y cada 6 horas (una consulta pequeña)
+        if (ActualizarNexa.activa()) ui.postDelayed(revisarVersion, 20000);
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -212,6 +214,7 @@ public class ManosNexa extends AccessibilityService {
 
     private void apagar() {
         parar = true;
+        ui.removeCallbacks(revisarVersion);
         if (bateriaVigia != null) { try { unregisterReceiver(bateriaVigia); } catch (Exception ignorada) { /* ya no estaba */ } bateriaVigia = null; }
         if (viva == this) viva = null;
         ui.removeCallbacks(vigia);
@@ -433,6 +436,16 @@ public class ManosNexa extends AccessibilityService {
         final JSONArray pasos;
         try { pasos = new JSONArray(pasosJson); } catch (Exception e) { return false; }
         if (pasos.length() == 0) return false;
+        // 0.6.7: con una versión bloqueada, ni lo programado ni lo que pida la interfaz corre (salvo actualizar y emergencia)
+        if (ActualizarNexa.bloqueada(this)) {
+            for (int i = 0; i < pasos.length(); i++) {
+                JSONObject a = pasos.optJSONObject(i);
+                if (a != null && !Version.sirveBloqueada(a.optString("tipo"))) {
+                    Registro.i(TAG, "actualizar: pasos frenados, esta versión ya no se puede usar");
+                    try { return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Esta versión de Nexa ya no se puede usar. Dime «actualízate».")).toString()); } catch (Exception x) { return false; }
+                }
+            }
+        }
         anotarPasos(pasos, null);
         empezar();
         trabajo.post(() -> ejecutar(pasos));
@@ -964,6 +977,18 @@ public class ManosNexa extends AccessibilityService {
             return true;
         }
         if (ocupado) return false;
+        // 0.6.7: con una versión que ya no se puede usar solo se deja actualizar (y la emergencia, que va arriba y en ordenar)
+        if (ActualizarNexa.bloqueada(this) && !Ordenes.esEmergencia(texto)) {
+            String pp = Ordenes.entender(texto);
+            boolean siAlAviso = espera != null && "actualizar".equals(espera.optString("tipo")) && norma(texto).matches("^(?:si|claro|dale|hazlo|ok|okay|listo|de una|adelante|instalala|actualizala|actualiza|actualizate|bueno|no|ahora no|despues|luego)\\b.{0,30}$");
+            if (!siAlAviso && (pp == null || !pp.contains("\"tipo\":\"actualizar\""))) {
+                Version.Info vi = ActualizarNexa.guardada(this);
+                esperar("actualizar", "si", null, null, "");
+                Registro.i(TAG, "actualizar: orden frenada, esta versión ya no se puede usar");
+                try { return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", vi == null ? "Esta versión de Nexa ya no se puede usar. ¿La actualizo?" : Version.avisoNueva(vi, true).replace("¿La instalo?", "¿La actualizo ahora?"))).toString()); }
+                catch (Exception x) { return false; }
+            }
+        }
         sinClave = oidoSinClave;
         hiloDesde = SystemClock.uptimeMillis();
         conversa.dijo(hiloDesde, texto, "reglas", null);
@@ -972,6 +997,11 @@ public class ManosNexa extends AccessibilityService {
         if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
             String t = texto.trim(), l = norma(t);
             try {
+                // 0.6.7: «hay una versión nueva, ¿la instalo?»
+                if ("actualizar".equals(e.optString("tipo"))) {
+                    if (l.matches("^(?:si|claro|dale|hazlo|hagale|ok|okay|listo|de una|adelante|instalala|actualizala|actualiza|actualizate|si por favor|por favor|bueno)\\b.{0,30}$")) return ordenar("[{\"tipo\":\"actualizar\"}]");
+                    if (l.matches("^(?:no|ahora no|despues|luego|mas tarde|todavia no|aun no|dejalo)\\b.{0,25}$")) return ordenar("[{\"tipo\":\"decir\",\"texto\":\"" + (ActualizarNexa.bloqueada(this) ? "Listo. Hasta que la actualices solo puedo actualizarme o pedir ayuda en una emergencia." : "Listo, después. Cuando quieras, dime «actualízate».") + "\"}]");
+                }
                 // 0.6.7: «¿de la mañana o de la noche?» al programar, y «se pasó la hora, ¿lo hago ahora?»
                 if ("programar".equals(e.optString("tipo"))) {
                     String falta = e.optString("falta");
@@ -1816,6 +1846,11 @@ public class ManosNexa extends AccessibilityService {
             case "emergencia_contacto": return contactoDeEmergencia(a.optString("accion"), a.optString("contacto"));
             case "recordatorio": return recordatorio(a);
             case "programar": return programar(a);
+            case "actualizar": {
+                if (!ActualizarNexa.activa()) return new Hecho("actualizar", true, "Esta versión de Nexa se actualiza desde la tienda de aplicaciones.");
+                ActualizarNexa.actualizar(this, this::decirEnVozDesdeFuera);
+                return new Hecho("actualizar", true, "Busco la versión nueva.");
+            }
             case "rutina": return rutina(a.optString("nombre"), a.optBoolean("confirmada"));
             case "rutina_crear": return rutinaCrear(a.optString("nombre"), a.optJSONArray("pasos"), a.optBoolean("confirmada"), false);
             case "rutina_agregar": return rutinaCrear(a.optString("nombre"), a.optJSONArray("pasos"), a.optBoolean("confirmada"), true);
@@ -5171,6 +5206,21 @@ public class ManosNexa extends AccessibilityService {
             return new Hecho(tipo, false, "No pude dejarlo programado.");
         }
     }
+
+    // ── 0.6.7: actualizaciones ──────────────────────────────────────────────────────
+    /** Lo dice en voz alta desde otro hilo (la descarga, el instalador). */
+    void decirEnVozDesdeFuera(String t) { ui.post(() -> decirEnVoz(t)); }
+
+    /** «Hay una versión nueva, ¿la instalo?»: en voz alta si se puede (no en llamada, silencio ni no molestar), y espera el sí. */
+    void ofrecerActualizacion(final String dicho) {
+        ui.post(() -> {
+            if (ocupado || enLlamada() || callado()) { Registro.i(TAG, "actualizar: aviso solo en notificación (ocupada, en llamada o en silencio)"); return; }
+            esperar("actualizar", "si", null, null, "");
+            esperaHasta = SystemClock.uptimeMillis() + 3 * 60000L;
+            decirEnVoz(dicho);
+        });
+    }
+    private final Runnable revisarVersion = new Runnable() { @Override public void run() { ActualizarNexa.consultar(ManosNexa.this, true); ui.postDelayed(this, 6 * 3600_000L); } };
 
     // ── 0.6.7: avisos por la batería ────────────────────────────────────────────────
     private Hecho avisoDeBateria(JSONObject a) throws Exception {

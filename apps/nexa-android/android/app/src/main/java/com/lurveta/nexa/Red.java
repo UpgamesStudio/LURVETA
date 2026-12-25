@@ -76,6 +76,7 @@ final class Red {
             con.setInstanceFollowRedirects(false);
             con.setRequestProperty("Accept", "application/json");
             con.setRequestProperty("User-Agent", "NexaAndroid");
+            con.setRequestProperty("X-Nexa-Version", String.valueOf(ActualizarNexa.instalada(c)));   // 0.6.7: el servidor rechaza las viejas
             String token = Ajustes.token(c);
             if (!token.isEmpty()) con.setRequestProperty("Authorization", "Bearer " + token);
             if (cuerpo != null) {
@@ -100,6 +101,7 @@ final class Red {
         } finally {
             if (con != null) con.disconnect();
         }
+        if (r.status == 426 && "ACTUALIZACION_REQUERIDA".equals(r.txt("code"))) ActualizarNexa.alRechazo(c, r.json.toString());
         return r;
     }
 
