@@ -21,7 +21,9 @@ nexa "--es api http://10.0.2.2:8787 --es token prueba --es usuario prueba"; slee
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=si" > /dev/null     # el servidor de mentira ya sabe mirar fotos
 
 adb logcat -c; nexa "--es voz 'nexa acércalo'"; sleep 4; es "con las gafas cerradas no hay órdenes de gafas" "$([ "$(hay ManosNexa 'paso: gafas|gafas ok')" = 0 ] && echo 1 || echo 0)"
+espera ManosNexa 'conversación: cerrada|fin ok' 45 > /dev/null; sleep 3     # que acabe lo que haya entendido antes de abrir las gafas
 pantalla_externa; gafas; es "abren las gafas" "$(espera LurvetaOS 'GAFAS 3840x1080, una imagen por ojo' 25)"; es "y Nexa lo sabe" "$(espera ManosNexa 'gafas: abiertas' 10)"; sleep 5
+adb logcat -c; adb shell input -d "$D" keyevent 4; es "«atrás» no cierra las gafas" "$(espera LurvetaOS 'gafas: atrás no las cierra' 8)"; sleep 2; es "y siguen abiertas" "$([ "$(hay ManosNexa 'gafas: cerradas')" = 0 ] && adb shell dumpsys activity activities | grep -c -m1 'VisorActivity' || echo 0)"
 
 decir 'nexa me puse las tapas'; sleep 5; es "«me puse las tapas»: ve por la cámara" "$(adb logcat -d -s ManosNexa | grep -c -m1 'Ahora ves por la cámara')"; adb logcat -d -s ManosNexa | tail -15 > "$S/nexa-tapas.txt"
 decir 'nexa acércalo al doble'; es "«acércalo al doble»: acerca" "$(espera ManosNexa 'Ahora a 2 veces' 10)"; es "captura: Nexa contesta en las gafas" "$(externa 11-nexa-acercar)"; sleep 3
