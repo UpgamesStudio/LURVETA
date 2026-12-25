@@ -229,7 +229,10 @@ final class LurvetaNexa {
     private ManosNexa.Hecho enviar() throws Exception {
         JSONObject p = porEnviar; porEnviar = null;
         if (p == null) return no("Ya no tengo ese mensaje. Díctamelo otra vez.");
+        ManosNexa.Hecho tope = m.topeDeEnvio(TIPO, p.optString("a"), p.getJSONObject("cuerpo").optString("texto"));
+        if (tope != null) return tope;
         pedir("POST", p.optString("ruta"), p.getJSONObject("cuerpo"));
+        m.anotarEnvio(p.optString("a"), p.getJSONObject("cuerpo").optString("texto"));
         return di("Enviado a " + p.optString("a") + ".");
     }
 

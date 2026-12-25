@@ -86,7 +86,12 @@ marca 'BLOQUEADA' "$P|PIN" 50
 $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3
 $ADB shell locksettings clear --old 1234 || true
 $ADB shell locksettings set-disabled true || true
-$ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2; $ADB shell input keyevent 3; sleep 2
+# Quitar el PIN no levanta un bloqueo que ya está puesto: se apaga y se prende la pantalla, y se comprueba
+for k in 1 2 3 4 5; do
+  $ADB shell input keyevent 223; sleep 2; $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 2
+  $ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true' || break
+done
+$ADB shell input keyevent 3; sleep 2
 echo "sigue bloqueado: $($ADB shell dumpsys window | grep -c 'mDreamingLockscreen=true\|isKeyguardShowing=true')"
 
 # 7. Cada cuenta ve lo suyo, y «borra todo lo que sabes de mí» borra menos los contactos de emergencia

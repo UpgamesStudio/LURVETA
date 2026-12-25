@@ -211,6 +211,17 @@ final class CuidoNexa {
     }
 
     /** ¿Ese nombre o número está en los contactos? Sin permiso para verlos, un nombre cuenta como conocido: mejor callar que asustar. */
+    /** ¿El título de ese chat es de alguien que no está en los contactos? */
+    boolean sinGuardar(String titulo) { return !guardado(titulo); }
+    /** ¿Hay un contacto guardado que se llame así («mamá» encuentra «Mamita»)? */
+    boolean hayContacto(String nombre) {
+        if (m.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return false;
+        String q = Parecido.llano(nombre).replaceAll("^(?:mi|a mi|el|la|al|a) ", "");
+        try (Cursor c = m.getContentResolver().query(ContactsContract.Contacts.CONTENT_URI, new String[] { ContactsContract.Contacts.DISPLAY_NAME_PRIMARY }, ContactsContract.Contacts.HAS_PHONE_NUMBER + "=1", null, null)) {
+            while (c != null && c.moveToNext()) if (c.getString(0) != null && Parecido.notaPersona(c.getString(0), q) >= Parecido.MINIMO) return true;
+        } catch (Exception e) { /* sin agenda */ }
+        return false;
+    }
     private boolean guardado(String titulo) {
         String t = titulo == null ? "" : titulo.trim();
         if (t.isEmpty() || t.startsWith("~")) return false;

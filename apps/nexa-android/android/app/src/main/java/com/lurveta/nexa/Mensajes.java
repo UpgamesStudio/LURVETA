@@ -158,7 +158,7 @@ final class Mensajes {
         List<M> l = todos ? c.mensajes : c.nuevos();
         if (l.isEmpty()) return "No hay mensajes nuevos " + de(c) + ".";
         StringBuilder b = new StringBuilder();
-        b.append(c.grupo ? "En el grupo " + c.titulo : c.titulo).append(", por ").append(appDicha(c.app)).append(l.size() == 1 ? ": " : ", " + l.size() + " mensajes: ");
+        b.append(c.grupo ? "En el grupo " + c.titulo : quienEs(c.titulo)).append(", por ").append(appDicha(c.app)).append(l.size() == 1 ? ": " : ", " + l.size() + " mensajes: ");
         String antes = null;
         for (int i = 0; i < l.size(); i++) {
             M m = l.get(i);
@@ -177,6 +177,10 @@ final class Mensajes {
         return b.toString().trim();
     }
 
+    /** WhatsApp pone «~» delante del nombre que eligió alguien que no está en los contactos. Dicho en voz, eso no se oye: se dice. */
+    static String quienEs(String titulo) { return titulo != null && titulo.trim().startsWith("~") ? "Un número que no tienes guardado, que se hace llamar " + nombreLimpio(titulo) : titulo; }
+    static String nombreLimpio(String titulo) { return titulo == null ? "" : titulo.trim().replaceFirst("^~\\s*", ""); }
+
     /** ¿Lo último que llegó a este chat es un audio? */
     static boolean terminaEnAudio(Chat c) {
         return !c.mensajes.isEmpty() && "audio".equals(tipo(c.mensajes.get(c.mensajes.size() - 1).texto));
@@ -191,7 +195,9 @@ final class Mensajes {
         for (Chat c : chats) {
             if (app != null && !app.isEmpty() && !app.equals(c.app)) continue;
             int p = Parecido.notaPersona(c.titulo, q);
-            if (p >= Parecido.MINIMO && p > nota) { nota = p; mejor = c; }
+            if (p >= Parecido.MINIMO && c.titulo.trim().startsWith("~")) p = 1;          // solo si no hay otro
+            else if (p < Parecido.MINIMO) continue;
+            if (p > nota) { nota = p; mejor = c; }
         }
         return mejor;
     }

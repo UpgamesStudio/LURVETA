@@ -352,7 +352,7 @@ final class ContestoNexa {
             try {
                 JSONArray conv = new JSONArray();
                 int desde = Math.max(0, p.turnos.size() - 10);
-                for (int i = desde; i < p.turnos.size(); i++) conv.put(new JSONObject().put("quien", p.turnos.get(i)[0]).put("texto", p.turnos.get(i)[1]));
+                for (int i = desde; i < p.turnos.size(); i++) conv.put(new JSONObject().put("quien", p.turnos.get(i)[0]).put("texto", Limites.tapar(p.turnos.get(i)[1])));
                 b = new JSONObject().put("canal", "business").put("voz", p.voz).put("nombre", p.nombre).put("conversacion", conv).put("deNexa", p.deNexa);
             } catch (Exception e) { return; }
         }
@@ -364,7 +364,7 @@ final class ContestoNexa {
         JSONObject o = r.json;
         String respuesta = o.isNull("respuesta") ? null : o.optString("respuesta", null);
         boolean urgente = o.optBoolean("urgente"), aviso = o.optBoolean("aviso", urgente), fin = o.optBoolean("fin");
-        String motivo = o.optString("motivo"), resumen = o.optString("resumen");
+        String motivo = Limites.tapar(o.optString("motivo")), resumen = Limites.tapar(o.optString("resumen"));
         boolean avisado = false;
         synchronized (ContestoNexa.class) {
             if (!motivo.isEmpty()) p.quiso = motivo.substring(0, 1).toUpperCase() + motivo.substring(1);

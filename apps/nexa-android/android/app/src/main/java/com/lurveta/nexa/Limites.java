@@ -27,8 +27,31 @@ final class Limites {
         + "|pedir ahora|order now|(?:ir a|continuar (?:al|con el)|proceder al) pag\\w+|checkout|suscribirme|suscribirse por|suscribirte por|renovar|contratar|(?:empezar|iniciar|comenzar) (?:la )?prueba|start (?:free )?trial|reservar y pagar)" + FIN);
     private static final Pattern PRECIO = Pattern.compile("^(?:(?:comprar|pagar|obtener|suscribir\\w*|pedir|buy|pay|get|desde|por) .*)?(?:us ?\\$|cop|usd|mxn|ars|clp|pen|\\$|s/) ?\\d[\\d.,]*(?: ?(?:cop|usd|/ ?mes|al mes))?$");
     private static final Pattern BORRA = Pattern.compile("^(?:eliminar|borrar|delete|erase|vaciar|empty|mover a (?:la )?papelera|move to trash|restablecer|formatear|factory reset|desinstalar|uninstall|remove account|quitar cuenta|cerrar cuenta|eliminar para)" + FIN);
-    private static final Pattern PUBLICA = Pattern.compile("^(?:publicar|postear|post|tweet|twittear|tuitear|publish|compartir (?:ahora|historia|en (?:tu|mi) historia)|share now|tu historia|your story|anadir a (?:tu|mi) historia|add to (?:your )?story|transmitir|iniciar directo|go live|comentar|enviar (?:comentario|resena|opinion)|publicar resena)$");
-    private static final Pattern INSTALA = Pattern.compile("^(?:instalar|install|obtener|instalar de todos modos|install anyway)$");
+    private static final Pattern PUBLICA = Pattern.compile("^(?:publicar|postear|post|tweet|twittear|tuitear|publish|compartir (?:ahora|historia|en (?:tu|mi) historia)|share now|tu historia|your story|anadir a (?:tu|mi) historia|add to (?:your )?story|transmitir|iniciar directo|go live|comentar|enviar (?:comentario|resena|opinion)|publicar (?:resena|ahora|ya|en .+)|(?:si|ok|yes) (?:publicar|publish|post))$");
+    private static final Pattern INSTALA = Pattern.compile("^(?:instalar|install|obtener|instalar (?:de todos modos|app|la app|aplicacion|la aplicacion|ahora|juego|el juego)|install (?:anyway|app|now)|(?:si|ok|yes) (?:instalar|install))$");
+    // La misma palabra más adentro: «Confirmar y pagar», «Sí, comprar», «Revisar y pagar», «Tramitar pedido», «Reservar ahora»
+    private static final Pattern PAGA_DENTRO = Pattern.compile("^(?:[a-z]+ ){0,3}(?:y|and|e|&|si|yes|ok|o|or|continue to|review and) (?:pagar|pague|paga|pay|comprar|compra|buy|pedir|order|transferir|transfer|suscribir\\w*|subscribe|reservar|book|donar|donate|renovar|contratar)(?![a-z]).*"
+        + "|^(?:tramitar|enviar|procesar|pasar|cerrar|submit|send|review) (?:el |la |mi |tu |your )?(?:pedido|orden de compra|compra|order|payment)(?![a-z]).*|^(?:reservar ahora|reserve now|book now|suscribete (?:por|ahora)|subscribe (?:now|for)|(?:pide|compra|paga|reserva) (?:ahora|ya|aqui))(?![a-z]).*"
+        + "|^(?:desliza|deslizar|swipe|toca|manten presionado) (?:para |to )(?:pagar|comprar|confirmar|pay|buy).*");
+    private static final Pattern BORRA_DENTRO = Pattern.compile("^(?:[a-z]+ ){0,3}(?:y|and|si|yes|ok) (?:eliminar|elimina|borrar|borra|delete|erase|desinstalar|uninstall)(?![a-z]).*");
+    // Un «Confirmar» o un «Continuar» no dice qué hace: lo dice lo que hay en la pantalla
+    private static final Pattern GENERICO = Pattern.compile("^(?:confirmar|confirma|confirm|aceptar|acepto|accept|agree|si|yes|ok|okay|continuar|continue|siguiente|next|listo|done|finalizar|finish|terminar|proceder|proceed|enviar|submit|solicitar|request|suscribirse|suscribete|subscribe|reservar|book|unirse|unirme|join|obtener|empezar|start|activar)(?: (?!como|en|de|leyendo|viendo|chats?)[a-z0-9 ]{1,24})?$");
+    private static final Pattern HAY_PRECIO = Pattern.compile("(?:us ?\\$|r\\$|\\$|€|s/|\\b(?:cop|usd|mxn|ars|clp|pen|brl|eur)\\b) ?\\d|\\d[\\d.,]* ?(?:cop|usd|mxn|ars|clp|pen|brl|pesos|soles|dolares|euros)\\b");
+    private static final Pattern HAY_COBRO = Pattern.compile("\\b(?:total|subtotal|pagar|pago|cobro|cobrar|cobraremos|tarjeta|compra|pedido|reserva|suscripcion|tarifa|viaje|plan|al mes|mensual|mensuales|payment|checkout|order|purchase|per month|card)\\b");
+    private static final Pattern PREGUNTA_BORRAR = Pattern.compile("(?:¿|\\b(?:quieres|deseas|seguro|do you want|are you sure)\\b)[^?]{0,60}\\b(?:eliminar|borrar|vaciar|desinstalar|restablecer|delete|erase|uninstall|remove)\\b|\\bno se (?:puede|podra) (?:deshacer|recuperar)|cannot be undone|\\b(?:se eliminara|se borrara|sera eliminad[oa])");
+    private static final Pattern PREGUNTA_PUBLICAR = Pattern.compile("(?:¿|\\b(?:quieres|deseas)\\b)[^?]{0,60}\\b(?:publicar|compartir|transmitir)\\b");
+    /**
+     * Un botón que no dice qué hace («Confirmar», «Continuar», «Suscribirse»): qué haría, según lo que hay a la vista. "" si nada
+     * en la pantalla habla de cobrar, borrar o publicar.
+     */
+    static String claseSegun(String texto, String desc, String pantalla) {
+        String t = llano(texto), d = llano(desc);
+        if (!GENERICO.matcher(t).matches() && !(t.isEmpty() && GENERICO.matcher(d).matches())) return "";
+        String p = pantalla == null ? "" : java.text.Normalizer.normalize(pantalla, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ");
+        if (PREGUNTA_BORRAR.matcher(p).find()) return "borrar";
+        if (HAY_PRECIO.matcher(p).find() && HAY_COBRO.matcher(p).find()) return "pagar";
+        return PREGUNTA_PUBLICAR.matcher(p).find() ? "publicar" : "";
+    }
     // Pantallas de Android donde el último toque es de la persona
     private static final Pattern DE_PERMISOS = Pattern.compile("permissioncontroller|packageinstaller|\\.permission\\b");
     private static final Pattern PERMITE = Pattern.compile("^(?:permitir|allow|conceder|autorizar|activar|aceptar|accept|si|yes|ok|usar nexa|use nexa|nexa|permitir acceso|permitir de esta fuente|allow from this source|permitir (?:el )?acceso a (?:las )?notificaciones|mientras (?:la app )?se usa|solo esta vez|while using the app|only this time)$");
@@ -45,8 +68,8 @@ final class Limites {
         for (String e : es) {
             if (e.isEmpty() || e.length() > 60) continue;
             if (pk.contains("settings") && PERMITE.matcher(e).matches()) return "permiso";
-            if (PAGA.matcher(e).matches() || PRECIO.matcher(e).matches()) return "pagar";
-            if (BORRA.matcher(e).matches()) return "borrar";
+            if (PAGA.matcher(e).matches() || PRECIO.matcher(e).matches() || PAGA_DENTRO.matcher(e).matches()) return "pagar";
+            if (BORRA.matcher(e).matches() || BORRA_DENTRO.matcher(e).matches()) return "borrar";
             if (PUBLICA.matcher(e).matches()) return "publicar";
             if (INSTALA.matcher(e).matches()) return "instalar";
         }
@@ -77,12 +100,17 @@ final class Limites {
     static final String PERMISO_TUYO = "Ese permiso lo das tú. Te dejé la pantalla abierta: toca «Permitir» si quieres.";
 
     private static final Pattern NO = Pattern.compile(".*\\b(?:no|nada|espera|esperate|espere|para|cancela|cancelalo|cancelar|detente|alto|dejalo|mejor no|todavia no|ni se te ocurra|jamas|nunca)\\b.*");
-    private static final Pattern SI = Pattern.compile("^(?:(?:ay |pues |bueno |ok |listo |claro que |que |ajam? )?(?:si|sip|sisas|claro|dale|hagale|hazlo|de una|listo|ok|okay|bueno|correcto|confirmo|confirmado|adelante|por supuesto|obvio|acepto|vale|sale|orale|eso|exacto|hagamoslo|metele|simon|cierto|toca(?:lo)?|pagalo|borralo|publicalo|instalalo))\\b.{0,24}$");
+    private static final Pattern SI = Pattern.compile("^(?:(?:ay|pues|bueno|ok|listo|claro que|que|aja|ajam|si|dale|ya) )*(?:si|sip|sisas|claro|dale|hagale|hazlo|de una|listo|ok|okay|bueno|correcto|confirmo|confirmado|adelante|por supuesto|obvio|acepto|vale|sale|orale|eso|exacto|hagamoslo|metele|simon|cierto|toca(?:lo)?)"
+        // Después de un sí solo cabe lo que lo confirma: «sí, cómpralo», «dale pues», «claro que sí». «Eso es mentira» o «si llama tu papá» no lo son
+        + "(?: (?:por favor|porfa|pues|ya|claro|dale|de una|que si|senora?|nexa|gracias|mi amor|esta bien|esta perfecto|confirmo|correcto|adelante|eso es|asi es|hagale|hazlo|si|toca|quiero|estoy segur[oa]|segur[oa]|[a-z]{2,11}(?:alo|ala|elo|ela|ilo|ila|alos|alas|elos|elas)))*$");
     /** ¿Dijo que sí? Solo un sí claro cuenta: el silencio, un «no» o cualquier otra cosa es no. */
     static boolean si(String dicho) {
         String d = llano(dicho);
         return !d.isEmpty() && !NO.matcher(d).matches() && SI.matcher(d).matches();
     }
+
+    /** ¿Dijo que no, o pidió esperar? */
+    static boolean no(String dicho) { return NO.matcher(llano(dicho)).matches(); }
 
     // ── Las órdenes las da la persona ───────────────────────────────────────────
     /** ¿La persona nombró a este contacto en lo que pidió? Un paso pensado a partir de la pantalla no le escribe a nadie más. */
@@ -151,11 +179,43 @@ final class Limites {
     // Las mismas reglas del servidor (modulos/nexus/secretos.js): si cambias unas, cambia las otras
     static final String TAPADO = "[clave no guardada]", TARJETA = "[número de tarjeta no guardado]";
     private static final int U = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
-    private static final String NOMBRE = "(?:contrase(?:ñ|n)as?|claves?|pin|cvv|cvc|password|token|c[oó]digo\\s+(?:de\\s+)?(?:verificaci[oó]n|seguridad|acceso|whatsapp|banco|sms))";
-    private static final Pattern DICHA = Pattern.compile("((?<![\\p{L}\\d])" + NOMBRE + "(?:\\s+(?:de|del|la|el|mi|tu|su|para|en|a|al|wifi|wi-fi|\\p{L}{2,20})){0,5}?\\s*(?:(?<=\\s)es(?=\\s)|(?<=\\s)son(?=\\s)|:|=)\\s*[«\"']?)([^\\s«»\"',.;]{3,64}|\\d(?:[\\s-]?\\d){2,11})", U);
-    private static final Pattern NUMERO = Pattern.compile("((?<![\\p{L}\\d])(?:pin|cvv|cvc|clave|c[oó]digo\\s+(?:de\\s+)?(?:verificaci[oó]n|seguridad))\\s+)(\\d(?:[\\s-]?\\d){2,11})(?!\\d)", U);
+    private static final String NOMBRE = "(?:contrase(?:ñ|n)as?|claves?|pin|cvv|cvc|password|token|otp|c[oó]digo\\s+(?:de\\s+)?(?:verificaci[oó]n|seguridad|acceso|whatsapp|banco|sms))";
+    private static final String CODIGO = "(?:c[oó]digos?(?!\\s+(?:postal|de\\s+barras|de\\s+[aá]rea|de\\s+pa[ií]s|qr|de\\s+descuento|promocional|fuente|penal|civil|de\\s+tr[aá]nsito|de\\s+polic[ií]a|de\\s+vestir)))";
+    private static final String CIFRA = "(?:\\d+|(?:cero|un[oa]|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|mil|dieci\\p{L}+|veinti\\p{L}+|\\p{L}+cient[oa]s|quinient[oa]s)(?![\\p{L}\\d]))";
+    private static final String CIFRAS = CIFRA + "(?:[\\s,-]*(?:y\\s+)?" + CIFRA + ")*";
+    private static final String ENTRE = "(?:\\s+\\p{L}{1,20}|\\s+wi-fi){0,5}?\\s*(?:(?<=\\s)(?:es|son|era|fue)(?=\\s)|:|=)\\s*";
+    // «Mi clave es el 1234», «el código es uno dos tres cuatro», «el PIN es 4 8 2 1»
+    private static final Pattern DICHA_CIFRAS = Pattern.compile("((?<![\\p{L}\\d])(?:" + NOMBRE + "|" + CODIGO + ")" + ENTRE + "(?:(?:el|la|los|un|este|esta|n[uú]mero)\\s+){0,2}[«\"']?)(" + CIFRAS + ")(?![\\p{L}\\d])", U);
+    // «Mi contraseña es mi perro Firulais 2020»: hasta donde acaba la frase o empieza otra orden
+    private static final Pattern DICHA = Pattern.compile("((?<![\\p{L}\\d])" + NOMBRE + ENTRE + "[«\"']?)([^\\s«»\"',.;]{3,64}|mi(?=\\s))((?:\\s+(?!(?:y|e|pero|para|porque)\\s+(?:dile|dime|manda\\w*|escr[ií]b\\w*|gu[aá]rd\\w*|pon\\w*|abre|que|no|me|recu[eé]rd\\w*)(?![\\p{L}]))[^\\s,.;:»\"\\n]+)*)", U);
+    private static final Pattern NUMERO = Pattern.compile("((?<![\\p{L}\\d])(?:pin|cvv|cvc|clave|" + CODIGO + "(?:\\s+(?:de\\s+)?(?:verificaci[oó]n|seguridad|acceso))?)\\s+)(" + CIFRAS + ")(?![\\p{L}\\d])", U);
     private static final Pattern COMUN = Pattern.compile("^(?:que|muy|tan|m[aá]s|menos|la|el|los|las|un|una|no|s[ií]|ser|tener|\\p{L}+(?:ar|er|ir)|importante|segura?|d[eé]bil|fuerte|incorrecta?|correcta?|privada?|secreta?|esta|esa|igual|vieja|nueva|larga|corta|f[aá]cil|dif[ií]cil|necesaria|obligatoria)$", U);
     private static final Pattern LARGO = Pattern.compile("(?<!\\d)\\d(?:[ -]?\\d){12,18}(?!\\d)");
+    // Un número de 4 a 8 cifras cerca de «código», «clave» o «PIN», venga antes o después: «G-482913 es tu código de verificación»
+    private static final Pattern CERCA = Pattern.compile("(?<![\\p{L}\\d])(?:" + NOMBRE + "|" + CODIGO + "|verificaci[oó]n|verification|passcode|code)(?![\\p{L}\\d])", U);
+    private static final Pattern SUELTO = Pattern.compile("(?<![\\w$.,/*#+:-])(?<!\\d )(?:[A-Z]{1,3}-)?(?:\\d{3}[ -]\\d{3}|\\d{4,8})(?![\\w/%]|[.,:]\\d|-\\d| \\d{2}| ?(?:minutos|horas|d[ií]as|puntos|pesos|mil|megas|d[oó]lares|cop|usd))");
+    private static final Pattern NO_ES = Pattern.compile("(?:terminad[ao] en|termina en|pedido|orden|gu[ií]a|factura|referencia|radicado|caso|ticket|llama(?:r|nos)? al?|l[ií]nea|nit|cc|a[nñ]o|de(?:l)?|\\$)\\s*(?:n[uú]mero |no\\.? |#)?$", U);
+
+    /** Los números que parecen un código o un PIN en ese texto. Nunca se escriben en el registro. */
+    static Set<String> codigos(String texto) {
+        Set<String> r = new java.util.LinkedHashSet<>();
+        String t = texto == null ? "" : texto;
+        List<int[]> p = new ArrayList<>();
+        Matcher m = CERCA.matcher(t);
+        while (m.find()) p.add(new int[] { m.start(), m.end() });
+        if (p.isEmpty()) return r;
+        m = SUELTO.matcher(t);
+        while (m.find()) {
+            if (NO_ES.matcher(t.substring(0, m.start())).find()) continue;
+            for (int[] x : p) if ((m.start() >= x[1] ? m.start() - x[1] : x[0] - m.end()) <= 90) { r.add(m.group()); break; }
+        }
+        return r;
+    }
+    private static boolean bastante(String cifras) {
+        int n = 0;
+        for (String x : cifras.trim().split("[\\s,-]+")) n += x.matches("\\d+") ? x.length() : x.equalsIgnoreCase("y") ? 0 : 1;
+        return n >= 3;
+    }
 
     static String tapar(String texto) {
         String t = texto == null ? "" : texto;
@@ -163,12 +223,22 @@ final class Limites {
         StringBuffer b = new StringBuffer();
         while (m.find()) m.appendReplacement(b, Matcher.quoteReplacement(esTarjeta(m.group().replaceAll("\\D", "")) ? TARJETA : m.group()));
         t = m.appendTail(b).toString();
+        for (Pattern p : new Pattern[] { DICHA_CIFRAS, NUMERO }) {
+            m = p.matcher(t); b = new StringBuffer();
+            while (m.find()) m.appendReplacement(b, Matcher.quoteReplacement(bastante(m.group(2)) ? m.group(1) + TAPADO : m.group()));
+            t = m.appendTail(b).toString();
+        }
         m = DICHA.matcher(t); b = new StringBuffer();
-        while (m.find()) m.appendReplacement(b, Matcher.quoteReplacement(COMUN.matcher(m.group(2)).matches() ? m.group() : m.group(1) + TAPADO));
+        while (m.find()) m.appendReplacement(b, Matcher.quoteReplacement(COMUN.matcher(m.group(2)).matches() || m.group(2).startsWith("[clave") ? m.group() : m.group(1) + TAPADO));
         t = m.appendTail(b).toString();
-        m = NUMERO.matcher(t); b = new StringBuffer();
-        while (m.find()) m.appendReplacement(b, Matcher.quoteReplacement(m.group(1) + TAPADO));
-        return m.appendTail(b).toString();
+        for (String c : codigos(t)) t = t.replace(c, TAPADO);
+        return t;
+    }
+    /** Lo que hay en la pantalla o en un chat, para mandarlo a pensar: sin claves, y sin los códigos que se vieron en cualquier parte de ella. */
+    static String tapar(String texto, Set<String> codigos) {
+        String t = tapar(texto);
+        for (String c : codigos) t = t.replaceAll("(?<!\\d)" + Pattern.quote(c) + "(?!\\d)", Matcher.quoteReplacement(TAPADO));
+        return t;
     }
     static boolean llevaClave(String texto) { return !tapar(texto).equals(texto == null ? "" : texto); }
     static boolean esTarjeta(String n) {

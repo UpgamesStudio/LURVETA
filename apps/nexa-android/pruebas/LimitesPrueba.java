@@ -53,6 +53,25 @@ public class LimitesPrueba {
         for (String[] x : s) es("tapar(" + x[0] + ")", Limites.tapar(x[0]), x[1]);
         for (String t : new String[] { "la clave es practicar", "mi contraseña es muy larga", "¿cómo cambio mi contraseña?", "llama al 3001234567", "la guía 1234567890123456 no llegó", "el código postal es 110111", "olvidé la clave", "", "la clave del éxito es la constancia" }) es("no tapa(" + t + ")", Limites.tapar(t), t);
         es("null", Limites.tapar(null), "");
+        // Lo que encontró la revisión del 25 de diciembre: se escapaba el resto de la clave
+        for (String[] y : new String[][] { { "Tu código es 482913", "482913" }, { "el código es 4829", "4829" }, { "G-482913 es tu código de verificación", "482913" }, { "482 913 es tu código de WhatsApp", "482 913" }, { "mi clave es el 1234", "1234" }, { "mi contraseña es mi perro Firulais 2020", "perro|Firulais|2020" }, { "mi clave es uno dos tres cuatro", "dos|tres|cuatro" },
+            { "la clave del wifi es Casa Azul 2024", "Casa|Azul|2024" }, { "el pin es cuarenta y ocho veintiuno tres", "cuarenta|veintiuno" }, { "código 4829", "4829" }, { "mi pin es el número 4821 no se te olvide", "4821" }, { "Bancolombia: tu clave dinámica es 739201. Vence en 5 minutos", "739201" }, { "Usa 55012 como código de acceso", "55012" }, { "contraseña = Luna de miel", "Luna|miel" }, { "la clave era 9 9 1 2", "9 9 1 2" } })
+            for (String z : y[1].split("\\|")) es("no queda «" + z + "» de: " + y[0], Limites.tapar(y[0]).contains(z), false);
+        for (String y : new String[] { "mi clave es Gato2024 y dile a mamá que ya voy" }) es("la otra orden se queda", Limites.tapar(y).endsWith("y dile a mamá que ya voy") && !Limites.tapar(y).contains("Gato"), true);
+        for (String y : new String[] { "el código es bueno", "son 56000 pesos", "me piden un pin de 4 dígitos", "¿cuál es el código postal de Bogotá? 110111", "la clave es practicar todos los días", "pon una alarma a las 6:30", "el código de barras no pasa", "la clave de sol", "tu pedido 48291 va en camino", "nací en el año 2005", "mi mamá tiene 3 gatos" }) es("no tapa(" + y + ")", Limites.tapar(y), y);
+        // En la pantalla la palabra y el número pueden ir en dos piezas distintas
+        java.util.Set<String> cod = Limites.codigos("Tu código de acceso | 482913 | Vence en 5 minutos | Saldo $ 35.000");
+        es("código en otra pieza", Limites.tapar("482913", cod), Limites.TAPADO); es("el resto de la pantalla queda", Limites.tapar("Saldo $ 35.000", cod), "Saldo $ 35.000"); es("sin código no hay nada que tapar", Limites.codigos("Llega a las 8 con 4 personas").isEmpty(), true);
+        // ── Botones que llevan la palabra adentro, y los que no dicen qué hacen ──
+        clase("pagar", "Confirmar y pagar", "Confirma y paga", "Confirm and pay", "Revisar y pagar", "Tramitar pedido", "Reservar ahora", "Sí, comprar", "Suscríbete por $ 9.900", "Compra ya", "Desliza para pagar");
+        clase("borrar", "Sí, eliminar", "Aceptar y borrar"); clase("instalar", "Instalar app", "Sí, instalar"); clase("publicar", "Publicar ahora");
+        clase("", "Amor y paz", "Tú y yo", "Pizza y pasta", "Ir a mis pedidos", "Ver compra", "Reservas", "Confirmar", "Continuar");
+        String cobro = "Viaje a casa | Total $ 18.500 | Visa 4242", borra = "¿Quieres eliminar este chat? No se puede deshacer | Cancelar", nada = "Bienvenido | Elige tu idioma";
+        for (String y : new String[] { "Confirmar", "Aceptar", "Sí", "Continuar", "Confirmar UberX", "Suscribirse", "Solicitar", "Siguiente" }) { es("con precio a la vista «" + y + "»", Limites.claseSegun(y, "", cobro), "pagar"); es("sin nada «" + y + "»", Limites.claseSegun(y, "", nada), ""); }
+        es("aceptar un borrado", Limites.claseSegun("Aceptar", "", borra), "borrar"); es("«Chats» no", Limites.claseSegun("Chats", "", cobro), ""); es("«Juan» no", Limites.claseSegun("Juan Pérez", "", cobro), ""); es("«Continuar viendo» no", Limites.claseSegun("Continuar viendo", "", cobro), "");
+        // ── Un «sí» no es cualquier frase que empiece parecido ──
+        for (String y : new String[] { "eso es mentira", "bueno a ver qué dice", "listo ya voy", "ok google", "si llama tu papá", "claro el cielo está claro", "dale volumen", "bueno mijo la comida está lista", "vale mil pesos", "sale mañana" }) es("no es un sí(" + y + ")", Limites.si(y), false);
+        for (String y : new String[] { "sí, cómpralo", "sí envíalo", "dale, bórrala", "sí, sí", "claro, hazlo", "sí quiero", "ok, hágale", "sí, estoy seguro", "listo, dale", "sí nexa" }) es("sí es un sí(" + y + ")", Limites.si(y), true);
         System.out.println("Límites de la versión pública: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

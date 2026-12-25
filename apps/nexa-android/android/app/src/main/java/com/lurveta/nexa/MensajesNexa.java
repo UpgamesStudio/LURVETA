@@ -106,6 +106,8 @@ public class MensajesNexa extends NotificationListenerService {
 
     // ── «Avísame si llega alguna notificación» (0.6, punto 2) ───────────────────────
     /** Una notificación vista por fuera: de qué app, su título, y si se puede decir. Su texto solo se usa para decidir; no se guarda. */
+    // Las apps de SMS de fábrica: algunas no marcan sus avisos como «mensaje»
+    private static final java.util.regex.Pattern SMS = java.util.regex.Pattern.compile("com\\.google\\.android\\.apps\\.messaging|com\\.android\\.(?:mms|messaging)(?:\\..*)?|com\\.samsung\\.android\\.messaging");
     static final class Vista {
         String clave, paquete, app, titulo, texto, largo = ""; boolean mensaje, grupo, secreta, correo; long cuando;
         /** El texto completo, cuando la notificación trae más que el renglón que se ve. */
@@ -137,7 +139,7 @@ public class MensajesNexa extends NotificationListenerService {
         else try { v.app = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(paquete, 0))); } catch (Exception e) { v.app = "una app"; }
         Parcelable[] crudos = null;
         try { crudos = x.getParcelableArray(Notification.EXTRA_MESSAGES); } catch (Exception ignorada) { /* sin estilo de mensajes */ }
-        v.mensaje = deWhatsApp || Notification.CATEGORY_MESSAGE.equals(n.category) || (crudos != null && crudos.length > 0);
+        v.mensaje = deWhatsApp || SMS.matcher(v.paquete).matches() || Notification.CATEGORY_MESSAGE.equals(n.category) || (crudos != null && crudos.length > 0);
         v.grupo = x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false);
         String titulo = str(cs(x, Notification.EXTRA_CONVERSATION_TITLE));
         if (titulo.isEmpty()) titulo = str(cs(x, Notification.EXTRA_TITLE));

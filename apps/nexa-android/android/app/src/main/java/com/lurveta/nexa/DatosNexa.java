@@ -17,7 +17,7 @@ final class DatosNexa {
     private DatosNexa() {}
 
     private static final String NEXA = "nexa", DUENO = "datos_de";
-    private static final String[] ARCHIVOS = { "nexa_costumbres", "nexa_ausencia", "nexa_bateria" };
+    private static final String[] ARCHIVOS = { "nexa_costumbres", "nexa_ausencia", "nexa_bateria", "nexa_automaticas", "nexa_compra" };
     private static boolean suya(String k) { return k.matches("(?:app_de|trato_de|nombre_de):.*|cuando_.*|recordatorios|rutinas|lugares|modo_viaje|avisos_(?:modo|quien|hasta)|ultimo_aviso|pendiente|envios"); }
 
     private static SharedPreferences p(Context c, String n) { return c.getApplicationContext().getSharedPreferences(n, Context.MODE_PRIVATE); }
@@ -51,6 +51,9 @@ final class DatosNexa {
         p(c, NEXA).edit().putString(DUENO, u).commit();
         ContestoNexa.releer();
         RecordatoriosNexa.programar(c);
+        AutomaticasNexa.releer(c);
+        ManosNexa v = ManosNexa.viva;
+        if (v != null) v.olvidarMemoria();
         Registro.i("ManosNexa", "datos: cambió la cuenta; cada una con lo suyo");
     }
 
@@ -61,6 +64,7 @@ final class DatosNexa {
         if (!u.isEmpty()) cajon(c, u).edit().clear().commit();
         ContestoNexa.releer();
         RecordatoriosNexa.programar(c);
+        AutomaticasNexa.releer(c);
     }
 
     private static void vaciar(Context c) {

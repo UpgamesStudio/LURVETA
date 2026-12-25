@@ -99,7 +99,7 @@ echo "de día: $($ADB logcat -d -s ManosNexa | grep -c 'automáticas: toca (dorm
 $ADB shell dumpsys battery unplug; sleep 2
 gancho "--es auto_hora 22" 1; $ADB shell dumpsys battery set ac 1
 espera_n 'panel: dice «Buenas noches: voy a revisar' 1 25
-espera_n 'alarma' 3 40; sleep 5
+espera_n 'panel: dice «.*\(No tienes ninguna alarma puesta\|Tu próxima alarma\)' 1 45; sleep 3
 gancho "--es auto_hora -1" 1; $ADB shell dumpsys battery reset
 marca 'DORMIR' "$P" 50; $ADB logcat -c || true
 

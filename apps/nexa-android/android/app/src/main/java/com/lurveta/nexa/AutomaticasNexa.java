@@ -51,7 +51,8 @@ final class AutomaticasNexa {
     private LocationListener lugar;
     private long desde;
     private volatile List<Automaticas.A> alDesbloquear = new ArrayList<>();
-    private volatile long alDesbloquearHasta;
+    private volatile long alDesbloquearHasta, pideHasta;
+    private volatile Automaticas.A pideAlDesbloquear;
     private volatile String porConocer = "";             // el nombre del bluetooth que se preguntó si es el carro
 
     AutomaticasNexa(ManosNexa m) { this.m = m; }
@@ -83,7 +84,9 @@ final class AutomaticasNexa {
         Automaticas.cargadas = new ArrayList<>(l);
         programar(c);
     }
-    static void olvidar(Context c) { prefs(c).edit().clear().apply(); Automaticas.cargadas = new ArrayList<>(); programar(c); ManosNexa v = ManosNexa.viva; if (v != null && v.solas != null) v.solas.mirarLugares(); }
+    static void olvidar(Context c) { prefs(c).edit().clear().commit(); releer(c); }
+    /** Cambió lo guardado (otra cuenta, o se borró todo): la alarma y los lugares siguen a lo que hay ahora. */
+    static void releer(Context c) { leer(c); programar(c); ManosNexa v = ManosNexa.viva; if (v != null && v.solas != null) v.solas.ui.post(v.solas::mirarLugares); }
 
     // ── Crear, contar y cambiar, por voz ────────────────────────────────────────
     private static final String TIPO = "auto_crear";
@@ -299,9 +302,11 @@ final class AutomaticasNexa {
         String paso = Automaticas.paso(tocan.get(0).cuando);
         Registro.i(TAG, "automáticas: toca (" + tocan.get(0).cuando.replaceAll("^(llega|sale):.*", "$1").replaceAll("^hora:.*", "hora") + ", " + Rutinas.leer(pasos).size() + " cosas" + (decir.length() > 0 ? ", un recordatorio" : "") + (pide != null ? ", pregunto antes de enviar" : "") + ")");
         if (pide != null) {
-            String q = paso + ". " + Automaticas.pregunta(pide.pasos);
+            // Bloqueado, ni a quién ni qué: se pregunta al desbloquear
+            if (m.bloqueado()) { pideAlDesbloquear = pide; pideHasta = SystemClock.uptimeMillis() + 30 * 60000L; m.avisarSola("Tengo algo que preguntarte. Desbloquea el celular."); }
+            else { String q = paso + ". " + Automaticas.pregunta(pide.pasos);
             m.esperarDe("auto_pide", "si", pide.pasos);     // con el «sí» se hace; con «no» o sin respuesta, nada
-            m.preguntarSola(q);
+            m.preguntarSola(q); }
         }
         if (decir.length() > 0) m.avisarSola(paso + ". " + decir);
         if (Rutinas.leer(pasos).isEmpty()) return;
@@ -319,6 +324,8 @@ final class AutomaticasNexa {
 
     /** Al desbloquear: lo que quedó esperando y, de mañana, lo de «al despertar». */
     void desbloqueo() {
+        Automaticas.A pide = pideAlDesbloquear; pideAlDesbloquear = null;
+        if (pide != null && SystemClock.uptimeMillis() < pideHasta) ui.postDelayed(() -> { m.esperarDe("auto_pide", "si", pide.pasos); m.preguntarSola(Automaticas.paso(pide.cuando) + ". " + Automaticas.pregunta(pide.pasos)); }, 1500);
         List<Automaticas.A> l = alDesbloquear;
         if (!l.isEmpty()) {
             alDesbloquear = new ArrayList<>();
