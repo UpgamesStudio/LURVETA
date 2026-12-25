@@ -234,6 +234,7 @@ marca 'CONTESTO CLIENTE' "$FC3" 30
 # 3. En WhatsApp normal y en un grupo de Business no contesta nada
 gancho "--es wa_aviso 'id=42;app=whatsapp;chat=Pedro;textos=Hola, estás?'" 1
 gancho "--es wa_aviso 'id=43;app=business;grupo=1;chat=Ventas;de=Ana;textos=Hola a todos'" 1
+gancho "--es cuido codigos=0" 0
 gancho "--es wa_aviso 'id=46;app=business;chat=85432;textos=Tu código de verificación es 482913'" 1
 sleep 8
 marca 'CONTESTO NUNCA' "$FC3" 30

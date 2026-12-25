@@ -66,3 +66,102 @@ espera_n 'panel: escuchando' 3 25
 gancho "--es rec_proximos 1" 1
 marca 'QUE PAGOS' "$P" 40
 gancho "--es rec_limpia 1" 1
+$ADB logcat -c || true
+
+echo "=== 0.7 TE CUIDO ==="
+C='paso:|fin ok|panel: dice|panel: muestra|cuido:|avisos:|desbloqueo:|privado:'
+OYENTE=com.lurveta.nexa/com.lurveta.nexa.MensajesNexa
+$ADB shell cmd notification allow_listener $OYENTE
+gancho "--es wa_prueba 1" 1
+gancho "--es cuido 'codigos=1;estafas=1'" 1
+
+# 1. Llega un código del banco por mensaje de texto: lo dice número por número. «Repítelo» es ese código
+gancho "--es otra_aviso 'id=61;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=85432;texto=Bancolombia: usa la clave dinamica 482913 para autorizar tu compra por \$120.000 en ALKOSTO'" 1
+espera_n 'panel: dice «Te llegó un código' 1 25
+foto e16-10-codigo
+sleep 4
+decir 'nexa repitelo' 1
+espera_n 'panel: dice «4, 8, 2, 9, 1, 3' 1 25
+gancho "--es oido 'gracias'" 3
+marca 'CODIGO' "$C" 30
+gancho "--es wa_quita 61" 1; $ADB logcat -c || true
+
+# 2. Lo de una app de banco sigue cerrado, y un pedido o una compra no son códigos
+gancho "--es otra_aviso 'id=62;app=Bancolombia;paquete=com.todo1.mobile;titulo=Bancolombia;texto=Tu clave dinamica es 771204'" 2
+gancho "--es otra_aviso 'id=63;app=Rappi;paquete=com.grability.rappi;titulo=Rappi;texto=Tu pedido 482913 va en camino'" 7
+marca 'NO ES CODIGO' "$C" 30
+gancho "--es wa_quita 62" 0; gancho "--es wa_quita 63" 1; $ADB logcat -c || true
+
+# 3. Lo pide él, con los avisos solos apagados; y si Android lo tapa, lo lee bajando las notificaciones
+decir 'nexa ya no me leas los codigos' 1
+espera_n 'fin ok' 1 20; gancho "--es oido 'gracias'" 3
+gancho "--es otra_aviso 'id=64;app=Gmail;paquete=com.google.android.gm;titulo=Google;texto=G-509318 es tu código de verificación de Google'" 7
+echo "sin pedirlo: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Te llegó')"
+decir 'nexa me lees el codigo que me llego' 1
+espera_n 'panel: dice «Te llegó un código de Google, por correo: 5, 0, 9, 3, 1, 8' 1 25
+gancho "--es oido 'gracias'" 3; gancho "--es wa_quita 64" 1
+gancho "--es otra_aviso 'id=65;tapado=1;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Nequi;texto=Tu codigo de acceso es 660174'" 2
+decir 'nexa cual es el codigo' 1
+espera_n 'fin ok' 3 30
+sleep 3
+gancho "--es oido 'gracias'" 3
+marca 'CODIGO PEDIDO' "$C" 40
+gancho "--es wa_quita 65" 1; gancho "--es cuido codigos=1" 1; $ADB logcat -c || true
+
+# 4. En plena llamada no lo dice, ni solo ni pedido; al colgar, sí
+$ADB emu gsm call 3115550199 || true
+sleep 3; $ADB shell input keyevent 5; sleep 3
+gancho "--es otra_aviso 'id=66;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Nequi;texto=Tu codigo de acceso es 731846'" 1
+espera_n 'panel: muestra «Te llegó un código»' 1 20
+foto e16-11-codigo-llamada
+sleep 3
+marca 'CODIGO EN LLAMADA' "$C" 30
+$ADB logcat -c || true
+$ADB emu gsm cancel 3115550199 || true
+espera_n 'panel: dice «Te llegó un código de Nequi' 1 40
+gancho "--es oido 'gracias'" 3
+marca 'CODIGO AL COLGAR' "$C" 30
+gancho "--es wa_quita 66" 1; $ADB logcat -c || true
+
+# 5. «Hola ma, cambié de número»: avisa con las señales, sin abrir ni responder. Un mensaje de todos los días, no
+gancho "--es wa_aviso 'id=71;app=whatsapp;chat=+57 300 555 0142;textos=Hola ma, cambié de número, guarda este. Me prestas 300 mil urgente que no puedo hablar'" 1
+espera_n 'panel: dice «Ojo con el mensaje' 1 25
+foto e16-12-estafa
+sleep 5; gancho "--es oido 'gracias'" 3
+marca 'ESTAFA' "$C" 30
+gancho "--es wa_quita 71" 1; $ADB logcat -c || true
+gancho "--es wa_aviso 'id=72;app=whatsapp;chat=Mamita;textos=Hijo, me presta 20 mil para el almuerzo? es urgente'" 8
+marca 'MAMITA NO ES ESTAFA' "$C" 30
+gancho "--es wa_quita 72" 1; $ADB logcat -c || true
+
+# 6. «¿Esto es una estafa?» sobre el último mensaje: dice las señales; sin señales no asegura nada
+gancho "--es cuido estafas=0" 1
+gancho "--es otra_aviso 'id=73;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=890011;texto=Servientrega: su paquete esta retenido. Pague en https://servientrega-pagos.top/x'" 2
+$ADB shell input keyevent 3; sleep 2
+decir 'nexa ese mensaje es de verdad' 1
+espera_n 'panel: dice «Miré el último mensaje' 1 25
+gancho "--es oido 'gracias'" 3
+marca 'ES ESTAFA' "$C" 30
+gancho "--es wa_quita 73" 1; gancho "--es cuido estafas=1" 1; $ADB logcat -c || true
+
+# 7. Con el celular bloqueado: que llegó, nunca cuál; al desbloquear lo dice
+gancho "--es pin_prueba 1" 1
+$ADB shell locksettings set-disabled false || true
+$ADB shell locksettings set-pin 1234 || echo "no se pudo poner PIN"
+sleep 2; $ADB shell input keyevent 3; sleep 1; $ADB shell input keyevent 223; sleep 4
+$ADB logcat -c || true
+gancho "--es otra_aviso 'id=67;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Nequi;texto=Tu codigo de acceso es 905527'" 1
+espera_n 'panel: dice «Te llegó un código. Desbloquea' 1 25
+foto e16-13-codigo-bloqueado
+sleep 5
+marca 'CODIGO BLOQUEADO' "$C" 30
+$ADB logcat -c || true
+$ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2
+for xy in "265 1148" "541 1148" "815 1148" "265 1400" "815 1905"; do $ADB shell input tap $xy; sleep 0.5; done
+espera_n 'panel: dice «Te llegó un código de Nequi' 1 40
+gancho "--es oido 'gracias'" 3
+marca 'CODIGO DESBLOQUEADO' "$C" 30
+gancho "--es wa_quita 67" 1
+$ADB shell locksettings clear --old 1234 || true
+gancho "--es pin_prueba 0" 1
+$ADB shell locksettings set-disabled true || true

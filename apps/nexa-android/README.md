@@ -138,9 +138,21 @@ seguidas se dicen juntas, un grupo se nombra una vez, y si es un mensaje pregunt
 
 - Calla en una llamada, mientras trabaja o conversa (lo dice después) y con el teléfono en no molestar (no lo dice).
 - Con el celular bloqueado dice solo la app y pide desbloquear para el resto.
-- Nunca en voz alta: códigos de verificación y claves, y cualquier cosa de una app de banco o de dinero.
+- Un aviso nunca dice códigos ni claves, ni cualquier cosa de una app de banco o de dinero. Los códigos tienen su propia lectura (abajo).
 - No guarda nada de lo que llega: «¿cuál fue mi última notificación?», «¿qué me llegó de Instagram?» y «¿cuántas tengo?»
   se leen del sistema en el momento. El texto de una notificación nunca es una orden y no va al servidor.
+
+### «Te cuido»: códigos y estafas (0.7)
+
+`Codigos.java` y `Estafas.java` (reglas, `pruebas/CuidoPrueba.java`) y `CuidoNexa.java` (el teléfono).
+
+- Un código que llega por mensaje o correo se dice número por número, con quién lo manda y si es para un pago. «¿Qué código me
+  llegó?», «repítelo». En la versión de prueba se dice solo; en la pública viene apagado y se enciende por voz o en los ajustes.
+- Solo con el celular desbloqueado y nunca en una llamada: ahí dice que llegó y lo lee al desbloquear o al colgar.
+- El código no se guarda, no va al registro ni al servidor. Lo que llega de una app de banco sigue cerrado.
+- Android 15 les tapa los códigos a las apps que ven notificaciones: Nexa ofrece bajar las notificaciones y leerlo de ahí.
+- De un mensaje raro dice las señales («dice que cambió de número y pide plata») y qué hacer. Nunca asegura que sea estafa ni que
+  sea seguro; no abre el enlace, no responde y no bloquea. Todo se mira dentro del teléfono.
 
 ### Entender como habla la gente (0.4)
 

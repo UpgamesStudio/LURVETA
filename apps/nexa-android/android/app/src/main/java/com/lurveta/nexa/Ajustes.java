@@ -145,6 +145,13 @@ final class Ajustes {
     }
     static String avisosQuien(Context c) { return p(c).getString("avisos_quien", ""); }
 
+    /** 0.7: decir solo los códigos que llegan. En la pública viene apagado y se enciende en los ajustes o por voz. */
+    static boolean codigosSolos(Context c) { return p(c).getBoolean("codigos_solos", !BuildConfig.PUBLICA); }
+    static void codigosSolos(Context c, boolean si) { p(c).edit().putBoolean("codigos_solos", si).apply(); }
+    /** 0.7: avisar sola de los mensajes con señales de estafa. */
+    static boolean avisaEstafas(Context c) { return p(c).getBoolean("avisa_estafas", true); }
+    static void avisaEstafas(Context c, boolean si) { p(c).edit().putBoolean("avisa_estafas", si).apply(); }
+
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     /** 0.6.5: qué tan rápido habla Nexa (1 = normal), cambiado por voz: «más despacio», «más rápido», «normal». */
     static float ritmo(Context c) { return Math.max(0.6f, Math.min(1.6f, p(c).getFloat("ritmo", 1f))); }

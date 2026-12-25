@@ -98,6 +98,7 @@ public class ManosNexa extends AccessibilityService {
     private TextView burbujaTexto;
     private PanelNexa panel;
     private LlamadasNexa llamadas;
+    final CuidoNexa cuido = new CuidoNexa(this);
     private EmergenciaNexa emergencia;
     volatile boolean paraPanel;                  // el pedido en curso vino del panel o de la voz: el resultado vuelve ahí
     private volatile boolean sinClave;           // el pedido en curso se oyó con la conversación abierta, sin «nexa»: un envío pide un «sí»
@@ -2084,6 +2085,8 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, true, MIRAR_DONDE);
             }
             case "foto": return foto(a.optString("modo", "tomar"), "frente".equals(a.optString("lado")), a.optInt("espera", 0));
+            case "codigo": return cuido.codigo(a.optString("modo"));
+            case "estafa": return cuido.estafa(a.optString("modo"));
             case "avisos": return avisos(a.optString("modo"), a.optString("quien").trim(), a.optInt("minutos", 0));
             case "mensajes": {
                 String mmodo = a.optString("modo", a.has("de") || a.has("clave") ? "leer" : "resumen");
@@ -2139,7 +2142,7 @@ public class ManosNexa extends AccessibilityService {
             case "planes": return planes(a.optString("cual"));
             case "hilo": {
                 if ("olvidar".equals(a.optString("modo"))) {
-                    conversa.olvidar(); olvidarPersona(); espera = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = "";
+                    cuido.olvidar(); conversa.olvidar(); olvidarPersona(); espera = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = "";
                     return new Hecho(tipo, true, "Listo, empecemos de nuevo.");
                 }
                 String[] dicha = conversa.respuesta();
@@ -2180,13 +2183,46 @@ public class ManosNexa extends AccessibilityService {
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
     // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
-    private static final String PRIVADO = "mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto";
+    private static final String PRIVADO = "mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa";
 
     /** El celular está bloqueado de verdad: hace falta PIN, patrón, huella o contraseña para entrar. */
     private boolean bloqueadoDeVerdad() {
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         return km != null && km.isDeviceLocked() && km.isKeyguardLocked();
     }
+    // ── 0.7: lo que CuidoNexa necesita ver ──────────────────────────────────────────
+    boolean bloqueado() { return bloqueadoDeVerdad(); }
+    boolean enUnaLlamada() { return enLlamada() || (llamadas != null && llamadas.enLlamada()); }
+    boolean ocupadaConVoz() { return ocupado || panel == null || panel.enUso() || sonandoAudioDeChat(); }
+    void tarjetaDeCuido(String titulo, String texto, String nota) { if (panel != null) panel.tarjetaBloqueo(titulo, texto, nota); }
+    Hecho faltaVerAvisos(String tipo) { Hecho h = sinAccesoAMensajes(tipo); return h != null ? h : new Hecho(tipo, false, "Todavía no pude ver tus notificaciones. Pídemelo otra vez en un momento."); }
+    Mensajes.Chat chatEnLectura() { if (enLectura()) for (Mensajes.Chat c : MensajesNexa.pendientes()) if (c.clave.equals(lecturaClave)) return c; return null; }
+    /** Un paso que nace de un «sí» a algo que Nexa ofreció. */
+    void ordenDeCuido(String paso) { paraPanel = true; if (!ordenar("[" + paso + "]")) paraPanel = false; }
+    /** El texto de la app de delante, sin lo de Nexa, el inicio ni una app vetada (de esa no se lee nada). */
+    String textoDelante() {
+        try {
+            AccessibilityNodeInfo r = raizDeApp();
+            if (r == null || vetada(r)) return "";
+            String p = s(r.getPackageName());
+            for (ResolveInfo x : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) if (p.equals(x.activityInfo.packageName)) return "";
+            return juntar(leer(r));
+        } catch (Exception e) { return ""; }
+    }
+    String textoDeTodo() { try { return juntar(leerTodo()); } catch (Exception e) { return ""; } }
+    private static String juntar(List<Nodo> l) {
+        StringBuilder b = new StringBuilder();
+        String antes = "";
+        for (Nodo n : l) { String t = !n.texto.isEmpty() ? n.texto : n.desc; if (t.isEmpty() || t.equals(antes) || b.length() > 6000) continue; b.append(t).append(t.matches(".*[.!?:]$") ? " " : ". "); antes = t; }
+        return b.toString();
+    }
+    /** Los primeros nombres de la pantalla: en un chat, ahí está con quién se habla. */
+    List<String> titulosDelante() {
+        List<String> l = new ArrayList<>();
+        try { for (Nodo n : leer()) { String t = n.texto.trim(); if (!t.isEmpty() && t.length() <= 40) l.add(t); if (l.size() >= 6) break; } } catch (Exception ignorada) { /* sin pantalla */ }
+        return l;
+    }
+
     private boolean privadoCerrado() { return !Ajustes.privadoBloqueado(this) && bloqueadoDeVerdad(); }
     private boolean pidePrivado(JSONArray pasos) {
         for (int i = 0; i < pasos.length(); i++) { JSONObject a = pasos.optJSONObject(i); if (a != null && a.optString("tipo").matches(PRIVADO)) return true; }
@@ -2198,6 +2234,7 @@ public class ManosNexa extends AccessibilityService {
         for (int i = 0; i < pasos.length(); i++) { JSONObject a = pasos.optJSONObject(i); if (a != null && a.optString("tipo").matches(PRIVADO)) { t = a.optString("tipo"); break; } }
         if (t.matches("mensajes|responder")) return "Tus mensajes son privados. " + ABRE + ", y te los leo.";
         if (t.matches("agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho")) return "Tu agenda es privada. " + ABRE + ", y te la digo.";
+        if (t.equals("codigo")) return "Un código no se dice con el celular bloqueado. " + ABRE + ", y te lo digo.";
         if (t.matches("camara|foto")) return "La cámara es privada. " + ABRE + ", y la uso.";
         if (t.matches("ubicacion|lugares|lugar_guardar|lugar_quitar")) return "Dónde estás es privado. " + ABRE + ", y te lo digo.";
         return "Eso es privado. " + ABRE + ", y lo hago.";
@@ -2222,7 +2259,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
+    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -2502,7 +2539,7 @@ public class ManosNexa extends AccessibilityService {
 
     void olvidarTodo() {
         DatosNexa.borrar(this);
-        conversa.olvidar(); olvidarPersona(); espera = null; pendientes = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = ""; ultimoA = ""; ultimoTexto = ""; ultimoEscrito = "";
+        cuido.olvidar(); conversa.olvidar(); olvidarPersona(); espera = null; pendientes = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = ""; ultimoA = ""; ultimoTexto = ""; ultimoEscrito = "";
     }
 
     /** El tope contra el correo basura: null si puede salir. */
@@ -4102,6 +4139,8 @@ public class ManosNexa extends AccessibilityService {
 
     // Con un chat recién leído, las formas cortas hablan de él. Devuelve los pasos, o null si la frase no es de esto.
     private String deLaLectura(String texto) {
+        // 0.7: con un código recién dicho, «repítelo» es ese código
+        if (cuido.recien() && norma(texto.replaceAll("[¿?¡!.,]+", " ").trim()).matches("(?:nexa )?(?:repite|repitelo|repitemelo|repiteme|otra vez|de nuevo|dimelo otra vez|dilo otra vez|mas (?:despacio|lento)|repitelo mas (?:despacio|lento)|como|no (?:te )?(?:entendi|escuche|oi|alcance))")) return "[{\"tipo\":\"codigo\",\"modo\":\"repite\"}]";
         if (!enLectura()) return null;
         String o = texto.trim().replaceAll("[¿?¡!.]+", " ").trim().replaceFirst("(?i)^(?:(?:oye|hey|ok)[ ,]+)?nexa[ ,:]+", "").trim(), l = norma(o);
         try {

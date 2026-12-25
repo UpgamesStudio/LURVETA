@@ -258,6 +258,8 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("abierta_ms")) { PanelNexa.pruebaAbiertaMs = Long.parseLong(i.getStringExtra("abierta_ms")); Log.i("ManosNexa", "prueba: conversación abierta por " + PanelNexa.pruebaAbiertaMs + " ms"); return; }
             if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
             // 0.7: la próxima de cada uno que se repite, sin decir qué es
+            // 0.7: los dos avisos de «Te cuido», encendidos o apagados: «codigos=0;estafas=1»
+            if (i.hasExtra("cuido")) { String cu = i.getStringExtra("cuido"); if (cu.contains("codigos=")) Ajustes.codigosSolos(app, cu.contains("codigos=1")); if (cu.contains("estafas=")) Ajustes.avisaEstafas(app, cu.contains("estafas=1")); Log.i("ManosNexa", "prueba: cuido " + cu); return; }
             if (i.hasExtra("rec_proximos")) { for (Recordatorios.R r : RecordatoriosNexa.leer(app)) Log.i("ManosNexa", "prueba: repite=" + r.repite + " próxima=" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(new java.util.Date(r.cuando)) + " pendiente=" + (r.pendiente > 0) + " hecho=" + (r.hecho > 0)); return; }
             if (i.hasExtra("rec_cuantos")) { Log.i("ManosNexa", "prueba: recordatorios guardados=" + RecordatoriosNexa.leer(app).size()); return; }
             if (i.hasExtra("sos_ventana")) { EmergenciaNexa.pruebaVentana = Integer.parseInt(i.getStringExtra("sos_ventana")); return; }
@@ -472,6 +474,7 @@ public class PruebaOrden extends BroadcastReceiver {
         android.os.Bundle como = new android.os.Bundle();
         como.putString("nexa.como", d.getOrDefault("paquete", "com.ejemplo.otra"));
         como.putString("nexa.app", d.getOrDefault("app", "Otra app"));
+        if (d.containsKey("tapado")) como.putString("nexa.tapado", "1");      // como lo entrega Android 15: se ve al bajar las notificaciones, pero no se lo da a Nexa
         nm.notify("wafalso", id, new android.app.Notification.Builder(app, "wafalso").setSmallIcon(R.drawable.ic_aviso).setContentTitle(d.getOrDefault("titulo", "Algo nuevo")).setContentText(d.getOrDefault("texto", "")).addExtras(como).build());
         Log.i("ManosNexa", "prueba: notificación de otra app " + id + " puesta (" + d.getOrDefault("app", "Otra app") + ")");
     }

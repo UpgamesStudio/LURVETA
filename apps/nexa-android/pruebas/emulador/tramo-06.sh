@@ -477,6 +477,7 @@ espera_n 'panel: escuchando' 1 20
 gancho "--es oido 'no'" 5
 marca 'AVISO EN RAFAGA' "$FA" 30
 # 5. Un código de verificación y un aviso de una app de banco: eso nunca se dice en voz alta
+gancho "--es cuido codigos=0" 0           # 0.7: con la lectura de códigos apagada, un aviso nunca lo dice (encendida se prueba en el 16)
 gancho "--es otra_aviso 'id=35;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=890123;texto=Tu codigo de verificacion es 482913'" 1
 gancho "--es otra_aviso 'id=36;app=Bancolombia;paquete=com.todo1.mobile;titulo=Bancolombia;texto=Compra aprobada'" 9
 marca 'AVISO SECRETO' "$FA" 30
