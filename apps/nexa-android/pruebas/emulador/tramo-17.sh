@@ -6,6 +6,10 @@
 letra() { $ADB shell settings put system font_scale "$1" > /dev/null 2>&1; sleep 3; }
 # La página de la app: el Android de prueba la captura en negro, así que se dibuja desde adentro
 webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
+# Sin internet mientras se mira la app: su página habla con el servidor de verdad y ahí la sesión de prueba no existe (la
+# sacaría a la pantalla de entrar). Sin red se queda dentro, con la sesión de prueba
+red() { $ADB shell "svc wifi $1; svc data $1" > /dev/null 2>&1; sleep 3; }
+sesion() { $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; }
 hz() { gancho "--es horizonte '$1'" "${2:-1}"; }
 md() { gancho "--es mensaje_dia '$1'" "${2:-1}"; }
 preparar
@@ -38,11 +42,12 @@ for z in 1.3 2.0; do
   gancho "--es cortes mensaje" 1; foto "e17-mensaje-$z"
   md cerrar 2
   # La app: el inicio con letra grande y los ajustes
-  $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos
+  red disable; $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; sesion
   $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 20
   webfoto "e17-app-$z"
   echo "la página de la app: $($ADB shell dumpsys activity top 2>/dev/null | grep -m1 -E 'ACTIVITY com.lurveta' | tr -d '\r') · WebView $($ADB shell dumpsys webviewupdate 2>/dev/null | grep -m1 'Current WebView' | tr -d '\r')"
   $ADB logcat -d 2>/dev/null | grep -iE "Capacitor|chromium|cr_[A-Z]|WebView|AndroidRuntime" | grep -viE "nexa-prueba|token" | tail -n 25 | cut -c1-260
+  red enable
   marca "LETRA $z" 'prueba: cortes|panel: hoja|pantalla de llamada|mensaje del día: banner' 40
   $ADB logcat -c || true
   gancho "--es oido_prueba 1" 1
@@ -95,21 +100,24 @@ for q in '1.0 1' '1.3 3'; do
   espera_n 'mensaje del día: banner arriba' 1 20; sleep 2
   gancho "--es cortes mensaje-$n" 1; foto "e17-mensaje-$n"
   md cerrar 2
-  $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos
+  red disable; $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; sesion
   $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 20
   webfoto "e17-app-$n"
   $ADB shell am start -W -n com.lurveta.nexa/.MainActivity --es abrir ajustes > /dev/null 2>&1; sleep 5
   webfoto "e17-ajustes-$n"
   gancho "--es web pantalla" 2
   gancho "--es lectura estado" 1
-  marca "CLARA $1 $2" 'lectura|prueba: cortes|panel: hoja|pantalla de llamada|mensaje del día: banner' 60
+  red enable
+  marca "CLARA $1 $2" 'lectura|prueba: cortes|prueba: web|panel: hoja|pantalla de llamada|mensaje del día: banner' 60
 done
 # El interruptor de verdad, en Ajustes: apagarlo y encenderlo desde la página cambia lo de afuera
-letra 1.0; gancho "--es lectura si" 2; $ADB logcat -c || true
+letra 1.0; gancho "--es lectura si" 2; red disable; sesion; $ADB logcat -c || true
+$ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; sesion
+$ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 15
 $ADB shell am start -W -n com.lurveta.nexa/.MainActivity --es abrir ajustes > /dev/null 2>&1; sleep 6
 gancho "--es web interruptor" 3; gancho "--es lectura estado" 1
 gancho "--es web interruptor" 3; gancho "--es lectura estado" 1
 webfoto e17-ajustes-tocado
 marca "INTERRUPTOR" 'lectura|prueba: web' 40
-gancho "--es lectura sin" 1
+gancho "--es lectura sin" 1; red enable
 md hora:-1
