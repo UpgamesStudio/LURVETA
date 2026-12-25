@@ -46,7 +46,7 @@ jobs:
           node test/real/roturas/romper.js "$NOMBRE"
           if [ -n "$N" ]; then node test/real/roturas/api.js & sleep 2; export API=http://127.0.0.1:8099; fi
           if [ -n "$API_MALA" ]; then export API="$API_MALA"; fi
-          node test/real/portada.js > salida.txt 2>&1; codigo=$?
+          codigo=0; node test/real/portada.js > salida.txt 2>&1 || codigo=$?
           cat salida.txt
           if [ -z "$ESPERA" ]; then exit $codigo; fi
           [ $codigo -ne 0 ] && grep -F '✗' salida.txt | grep -qF "$ESPERA" && echo "DETECTADA: $ESPERA"
