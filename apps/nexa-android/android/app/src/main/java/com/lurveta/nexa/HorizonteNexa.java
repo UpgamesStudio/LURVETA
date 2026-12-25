@@ -97,9 +97,14 @@ final class HorizonteNexa implements Horizonte.Oyente {
         try {
             if (Build.VERSION.SDK_INT >= 31) {
                 android.view.RoundedCorner r = wm.getDefaultDisplay().getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_RIGHT);
-                if (r != null && r.getRadius() > 0) return Math.max(12, r.getRadius() / d);
+                if (r != null && r.getRadius() > 0) {
+                    double e = Math.max(12, r.getRadius() / d);
+                    Registro.i(TAG, "horizonte: esquinas de la pantalla " + Math.round(e) + " dp (las da el teléfono)");
+                    return e;
+                }
             }
         } catch (Exception ignorada) { /* sin esquinas conocidas */ }
+        Registro.i(TAG, "horizonte: esquinas de 36 dp (el teléfono no dice las suyas)");
         return 36;
     }
     private boolean sinAnimaciones() {
