@@ -235,7 +235,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("rec_prueba")) {
                 java.util.Map<String, String> d = new java.util.HashMap<>();
                 for (String par : i.getStringExtra("rec_prueba").split(";")) { String[] kv = par.split("=", 2); if (kv.length == 2) d.put(kv[0].trim(), kv[1].trim()); }
-                RecordatoriosNexa.agregar(app, d.getOrDefault("texto", "algo"), System.currentTimeMillis() - Long.parseLong(d.getOrDefault("hace", "1800")) * 1000L, false, 0);
+                RecordatoriosNexa.agregar(app, d.getOrDefault("texto", "algo"), System.currentTimeMillis() + (d.containsKey("en") ? Long.parseLong(d.get("en")) : -Long.parseLong(d.getOrDefault("hace", "1800"))) * 1000L, false, 0);
                 return;
             }
             // El candado de bancos: un paquete de mentira que se veta para la prueba (solo agrega, nunca quita), y cómo se ve desde Nexa
@@ -324,6 +324,15 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6.5: una pantalla de mentira para leer por partes (tienda, aviso, letra, seleccion, foto, web)
             if (i.hasExtra("texto_falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, TextoFalso.class).putExtra("modo", i.getStringExtra("texto_falso")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             // 0.7: los límites de la versión pública
+            if (i.hasExtra("compra")) {      // «tapa»: la pantalla de mentira hace de ventana de pago; «mira»: si Nexa la mira; «revisa=ID»: cómo quedó
+                String v = i.getStringExtra("compra");
+                if (v.equals("tapa")) CompraNexa.prueba(app.getPackageName());
+                if (v.startsWith("abre=")) Log.i("ManosNexa", "prueba: se abrió=" + CompraNexa.abrir(app, v.substring(5), "65f0a1b2c3d4e5f6a7b8c9d0"));
+                if (v.startsWith("revisa=")) { CompraNexa.sigue(app, v.substring(7)); new Thread(() -> CompraNexa.revisar(app)).start(); return; }
+                ManosNexa m0 = ManosNexa.viva;
+                Log.i("ManosNexa", "prueba: ventana de pago delante=" + (m0 != null && m0.vetadaDelante()) + " pendiente=" + CompraNexa.pendiente(app));
+                return;
+            }
             if (i.hasExtra("peligro")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, PeligroFalso.class).putExtra("modo", i.getStringExtra("peligro")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             if (i.hasExtra("datos_estado")) {
                 Log.i("ManosNexa", "prueba: publica=" + BuildConfig.PUBLICA + " datos: usuario=" + Ajustes.usuario(app) + " aprendido=" + Ajustes.aprendido(app).length() + " recordatorios=" + RecordatoriosNexa.leer(app).size() + " lugares=" + UbicacionNexa.leer(app).size() + " emergencia=" + EmergenciaNexa.contactos(app).size() + " envíos=" + (Ajustes.envios(app).split(";").length - (Ajustes.envios(app).isEmpty() ? 1 : 0)));

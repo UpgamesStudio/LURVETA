@@ -65,6 +65,9 @@ public class CompraNexa extends JobService {
 
     /** ¿Lo de delante es la ventana de pago? Lo pregunta el candado de ManosNexa antes de leer, capturar, tocar o escribir. */
     static boolean tapa(String paquete) { return Compra.tapa(paquete, abierta, con, System.currentTimeMillis()); }
+    /** Solo la versión de prueba (PruebaOrden): esa pantalla hace de ventana de pago, o esa compra queda en camino. */
+    static void prueba(String paquete) { if (BuildConfig.DEBUG) { con = paquete; abierta = System.currentTimeMillis(); } }
+    static void sigue(Context c, String id) { if (BuildConfig.DEBUG) seguir(c, id, 0); }
     /** La persona volvió a Nexa: se acabó la ventana. */
     static void volvio() { abierta = 0; con = ""; }
 

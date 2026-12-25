@@ -44,6 +44,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         String enlace = i == null || !Intent.ACTION_VIEW.equals(i.getAction()) ? "" : String.valueOf(i.getDataString()), compra = Compra.vuelta(enlace);
         if (!compra.isEmpty()) {      // volvió de la ventana de pago: solo dice cuál compra mirar, nunca que esté pagada
             CompraNexa.volvio();
+            Registro.i("ManosNexa", "compra: volvió de la ventana de pago; se le pregunta al servidor");
             i.setData(null);
             try { avisar("compra-vuelta", new JSONObject().put("id", compra).put("no", Compra.dijoQueNo(enlace))); } catch (Exception ignorada) { /* claves fijas */ }
             return;

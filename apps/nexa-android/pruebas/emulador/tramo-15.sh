@@ -108,3 +108,22 @@ pedir 'qué cuesta eso en mi pantalla' 10
 pedir 'traduce esta pantalla al inglés' 10
 echo "asistir: $(grep -c 'POST /nexus/asistir' "$S/servidor-prueba${SUFIJO}.txt") chat nuevos: $(( $(grep -c 'POST /nexus/chat' "$S/servidor-prueba${SUFIJO}.txt") - antes ))"
 marca 'ASISTENCIA APARTE' "$P" 20
+
+# 9. Comprar un plan: en la ventana de pago Nexa no lee ni toca, solo se abren Mercado Pago y PayPal, y el plan lo confirma el servidor
+gancho "--es peligro normal" 4
+gancho "--es compra tapa" 2
+pedir 'toca seguir leyendo' 8; pedir 'qué dice mi pantalla' 8; foto 44-publica-ventana-pago
+gancho "--es compra mira" 1
+gancho "--es compra 'abre=https://paypal.com.estafa.test/pagar'" 2
+marca 'VENTANA DE PAGO' "$P|candado|compra:|prueba: (ventana|se abrió)" 40
+$ADB shell am start -n $PUB/com.lurveta.nexa.MainActivity > /dev/null 2>&1; sleep 5
+$ADB shell "am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'lurvetanexa://compra/65f0a1b2c3d4e5f6a7b8c9d0' $PUB" > /dev/null 2>&1; sleep 4
+gancho "--es peligro normal" 3
+pedir 'toca seguir leyendo' 7
+marca 'VOLVIO DE PAGAR' "$P|candado|compra:|prueba: ventana" 40
+gancho "--es compra revisa=b5f0a1b2c3d4e5f6a7b8c9d0" 5; gancho "--es compra mira" 1
+gancho "--es compra revisa=65f0a1b2c3d4e5f6a7b8c9d0" 5; gancho "--es compra mira" 1
+echo "aviso del plan: $($ADB shell dumpsys notification --noredact | grep -c 'Ya tienes Premium')"
+marca 'COMPRA CONFIRMADA' "$P|compra:|prueba: ventana" 40
+pedir 'qué trae premium' 6; foto 45-publica-planes
+marca 'VER PLANES' "$P" 20
