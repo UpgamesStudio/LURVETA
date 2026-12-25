@@ -7,7 +7,7 @@ La idea: un Android siempre a mano, con Lurveta OS de inicio, que Nexa usa como 
 Lurveta OS corre sobre Android, así que hace falta un Android. En un servidor hay dos formas:
 
 - **Emulador:** necesita que la máquina deje usar KVM.
-- **Android en contenedor (redroid):** no usa KVM, pero necesita el módulo `binder` del núcleo y un contenedor con todos los permisos. Falta probarlo con estas dos apps.
+- **Android en contenedor (redroid):** no usa KVM, pero necesita el módulo `binder` del núcleo y un contenedor con todos los permisos. Es lo que instala la carpeta `servidor/`; cada cambio se prueba instalándolo de cero en un Ubuntu 24.04 (`pruebas/servidor.sh`).
 
 Railway no da ninguna de las dos cosas a sus servicios (respuesta de su soporte en el foro).
 

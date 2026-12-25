@@ -1,0 +1,97 @@
+# La casa de Nexa: instala el Android con Lurveta OS en un Ubuntu 24.04 limpio, igual que en un servidor de verdad, y lo prueba.
+# No usa ningún secreto y no contrata nada. Deja los resultados en la rama capturas-lurveta-os-servidor.
+name: Lurveta OS servidor · prueba de instalación
+
+on:
+  pull_request:
+    paths:
+      - 'apps/lurveta-os-gafas/servidor/**'
+      - 'apps/lurveta-os-gafas/pruebas/servidor.sh'
+      - '.github/workflows/lurveta-os-servidor.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lurveta-os-servidor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  servidor:
+    name: Instalar de cero y probar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: claude/nexa-gafas
+          path: con-puente
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: APK de Nexa con el puente
+        working-directory: con-puente/apps/nexa-android
+        run: |
+          mkdir -p "$RUNNER_TEMP/salida"
+          # «yes» termina con error cuando sdkmanager deja de leer: por eso va antes de pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          set -o pipefail
+          npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew; cd android
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon 2>&1 | tail -n 200 | tee "$RUNNER_TEMP/salida/compilacion-nexa.txt" && break; echo "Intento $i fallido"; sleep 20; done
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/nexa.apk"
+      - name: APK de Lurveta OS
+        working-directory: apps/lurveta-os-gafas
+        run: |
+          set -o pipefail
+          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon 2>&1 | tail -n 60 && break; echo "Intento $i fallido"; sleep 20; done
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/salida/LurvetaOS-gafas-prueba.apk"
+      # Dos llaves de usar y botar: las apps se firman con la misma, y otra Nexa con la otra para ver que no la dejan entrar
+      - name: Firmas de prueba
+        run: |
+          B="$ANDROID_HOME/build-tools/36.0.0/apksigner"; cd "$RUNNER_TEMP"
+          for k in buena ajena; do keytool -genkeypair -keystore $k.p12 -storetype PKCS12 -storepass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 30 -dname "CN=$k" 2> /dev/null; done
+          "$B" sign --ks ajena.p12 --ks-pass pass:prueba1 --out nexa-ajena.apk nexa.apk
+          "$B" sign --ks buena.p12 --ks-pass pass:prueba1 --out nexa-buena.apk nexa.apk
+          "$B" sign --ks buena.p12 --ks-pass pass:prueba1 --out os-buena.apk salida/LurvetaOS-gafas-prueba.apk
+      - name: Instalar y probar
+        timeout-minutes: 20
+        run: bash apps/lurveta-os-gafas/pruebas/servidor.sh "$RUNNER_TEMP/os-buena.apk" "$RUNNER_TEMP/nexa-buena.apk" con-puente "$RUNNER_TEMP/salida"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: lurveta-os-servidor
+          path: ${{ runner.temp }}/salida
+          retention-days: 14
+
+  resultado:
+    name: Guardar resultados
+    needs: servidor
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lurveta-os-servidor
+          path: ${{ runner.temp }}/salida
+      # Solo para ramas de este mismo repositorio
+      - name: Publicar en la rama capturas-lurveta-os-servidor
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cd "$RUNNER_TEMP/salida"; rm -f ./*.apk
+          git init -q && git checkout -q -b capturas-lurveta-os-servidor
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Lurveta OS servidor: prueba ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-lurveta-os-servidor
