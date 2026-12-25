@@ -32,6 +32,7 @@ const Esquema = new mongoose.Schema({
     canales: { business: { type: Boolean, default: false }, lurveta: { type: Boolean, default: false } },
     familia: { type: [{ usuario: String, nombre: String, _id: false }], default: [] },
     nombre:  { type: String, default: DUENO_DEFECTO },        // cómo lo llama Nexa («Jhonatan»)
+    neutro:  { type: Boolean, default: false },               // app pública: sin suponer si es hombre o mujer ni el país
     callados:{ type: [String], default: [] },                 // pidieron que Nexa no les escriba más
     avisados:{ type: [String], default: [] },                 // ya se le avisó de su urgencia
 }, { collection: 'nexa_ausencias', timestamps: false });
@@ -54,7 +55,7 @@ const limpiarNombre = s => String(s ?? '').replace(/[^\p{L} '.-]+/gu, ' ').repla
 const handle = s => String(s ?? '').toLowerCase().trim().replace(/^@/, '').slice(0, 40);
 
 /** Encender o apagar. → el estado como lo ve la app */
-async function poner(usuario, b = {}) {
+async function poner(usuario, b = {}, { dueno = true } = {}) {
     if (b.encendida === false) return apagar(usuario);
     const ahora = Date.now();
     let hasta = typeof b.hasta === 'number' ? b.hasta : Date.parse(b.hasta || '');
@@ -64,10 +65,11 @@ async function poner(usuario, b = {}) {
     if (!canales.business && !canales.lurveta) return { ok: false, status: 400, code: 'SIN_CANAL', error: 'Dime qué contesto: Business, Lurveta o los dos.' };
     const familia = (Array.isArray(b.familia) ? b.familia : []).slice(0, 30).map(f => typeof f === 'string' ? { usuario: handle(f), nombre: '' } : { usuario: handle(f?.usuario), nombre: limpiarNombre(f?.nombre) })
         .filter(f => /^[a-z0-9._-]{2,40}$/.test(f.usuario));
-    const nombre = limpiarNombre(b.nombre) || DUENO_DEFECTO;
+    // Cada quien con su nombre: el del dueño de Lurveta nunca sale en la cuenta de otra persona
+    const nombre = limpiarNombre(b.nombre) || (dueno ? DUENO_DEFECTO : limpiarNombre(usuario.replace(/[._\d-]+/g, ' ')) || 'la persona a la que le escribes');
     const previa = await NexaAusencia().findOne({ usuario }).lean();
     const sigue = previa && +new Date(previa.hasta) > ahora;
-    await NexaAusencia().updateOne({ usuario }, { $set: { hasta: new Date(hasta), canales, familia, nombre, ...(sigue ? {} : { desde: new Date(ahora), callados: [], avisados: [] }) } }, { upsert: true });
+    await NexaAusencia().updateOne({ usuario }, { $set: { hasta: new Date(hasta), canales, familia, nombre, neutro: !dueno, ...(sigue ? {} : { desde: new Date(ahora), callados: [], avisados: [] }) } }, { upsert: true });
     if (canales.lurveta) activas.set(usuario, hasta); else activas.delete(usuario);
     return estado(usuario);
 }
@@ -152,11 +154,11 @@ async function responder(dueno, persona) {
         texto: Cifra.abrir(m._id, 'texto', m.texto) || (m.imagen ? '(mandó una foto)' : '') }));
     const deNexa = await Mensaje.countDocuments({ de: dueno, para: persona, deNexa: true, fecha: { $gte: desde } });
     const fam = a.familia.find(f => f.usuario === persona);
-    const v = Atender.validar({ voz: fam ? 'familia' : 'clientes', nombre: fam ? (fam.nombre || persona) : '', dueno: a.nombre, conversacion, deNexa });
+    const v = Atender.validar({ voz: fam ? 'familia' : 'clientes', nombre: fam ? (fam.nombre || persona) : '', dueno: a.nombre, conversacion, deNexa, neutro: a.neutro === true });
     if (!v) return;
     const r = await Atender.atender(v);
     let respuesta = r.respuesta;
-    const yaAvisado = `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} Si es una emergencia, llama también al 123.`;
+    const yaAvisado = `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} ${Atender.emergenciaTxt(v.neutro)}`;
     if (r.urgente && respuesta && a.avisados.includes(persona)) respuesta = yaAvisado;
     if (r.aviso && !a.avisados.includes(persona)) {
         const urgente = !!r.urgente;

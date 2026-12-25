@@ -65,6 +65,8 @@ async function purgarHistorialViejo() {
     return r.modifiedCount || 0;
 }
 
+/** Todo lo que Nexa sabe de la cuenta: conversaciones, gustos y recientes. */
+const olvidar = usuario => NexusMemoria.deleteOne({ _id: usuario });
 const borrarHistorial = usuario => NexusMemoria.updateOne({ _id: usuario }, { $set: { historial: [] } });
 
 /** Registra una señal de gusto. item: { _id, category, tags } (opcional) */
@@ -96,4 +98,4 @@ async function gustos(usuario) {
     };
 }
 
-module.exports = { NexusMemoria, historial, conversacionActual, PAUSA_CONVERSACION, guardarTurno, borrarHistorial, purgarHistorialViejo, aprender, gustos, PESO, DIAS_HISTORIAL };
+module.exports = { NexusMemoria, historial, conversacionActual, PAUSA_CONVERSACION, guardarTurno, borrarHistorial, olvidar, purgarHistorialViejo, aprender, gustos, PESO, DIAS_HISTORIAL };

@@ -37,6 +37,7 @@ const llm = require('../modulos/nexus/llm');
 const dueno = require('../modulos/dueno');
 const Limites = require('../modulos/limites');
 const Vetadas = require('../modulos/nexus/vetadas');
+const PlanApp = require('../modulos/nexus/planApp');
 
 const ACCIONES = ['abrir_app', 'tocar', 'escribir', 'enviar', 'deslizar', 'atras', 'inicio', 'recientes', 'notificaciones', 'esperar', 'fin', 'preguntar'];
 const DIRECCIONES = ['abajo', 'arriba', 'izquierda', 'derecha'];
@@ -187,12 +188,10 @@ async function prepararPublicacion({ orden, archivo, conToken = false }) {
 }
 
 function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
-    async function esDueno(usuario) {
-        const correos = dueno.correos();
-        if (!correos.length) return false;
-        const u = await Usuario.findOne({ usuario }).select('email').lean().catch(() => null);
-        return !!u?.email && correos.includes(String(u.email).trim().toLowerCase());
-    }
+    const esDueno = usuario => dueno.es(Usuario, usuario);
+    // Quién puede usar la app y qué trae su plan de Lurveta (modulos/nexus/planApp.js). Se abre al público con NEXA_PUBLICA=1.
+    const cuenta = usuario => Usuario.findOne({ usuario }).select(PlanApp.CAMPOS).lean();
+    const permisos = PlanApp.permisos({ esDueno, cuenta, logger });
     const soloDueno = async (req, res, next) => (await esDueno(req.usuario)) ? next() : res.status(403).json({ ok: false, error: 'Por ahora solo la cuenta del dueño de Lurveta puede usar esto.' });
     // 7. Versiones de la app (0.6.7): consultar, descargar, publicar y la mínima (modulos/nexus/versionApp.js). Solo el dueño.
     if (versionApp) versionApp.registrar(app, { verificarToken, soloDueno });
@@ -203,9 +202,8 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
 
     // ── POST /nexus/plan: la frase entera → plan de acciones directas (contrato en apps/nexa-android). Solo el dueño en la
     // fase de prueba. No descuenta del cupo del chat (es enrutamiento, como /nexus/manos). La frase nunca va a los registros.
-    app.post('/nexus/plan', verificarToken, async (req, res) => {
+    app.post('/nexus/plan', verificarToken, permisos.app(), async (req, res) => {
         try {
-            if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora esto es solo para la cuenta del dueño de Lurveta.' });
             if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
             const b = req.body || {};
             const frase = corta(b.frase, 500);
@@ -221,9 +219,8 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     });
 
     // Pulir un recado dudoso que dictó el dueño (app 0.6). Solo lo que él dijo; si no queda bien, ok:false y la app pregunta.
-    app.post('/nexus/redactar', verificarToken, async (req, res) => {
+    app.post('/nexus/redactar', verificarToken, permisos.app(), async (req, res) => {
         try {
-            if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora esto es solo para la cuenta del dueño de Lurveta.' });
             if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
             const v = Redactar.validar(req.body || {});
             if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que dijiste' });
@@ -238,29 +235,40 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
         }
     });
 
-    // ── 6. «Contesto por ti» ──
-    app.post('/nexus/ausencia', verificarToken, soloDueno, async (req, res) => {
+    // ── El plan de la cuenta y lo que trae (la app solo muestra lo que ya funciona) ──
+    app.get('/nexus/app/plan', verificarToken, permisos.app(), async (req, res) => {
+        try {
+            const u = await cuenta(req.usuario);
+            if (!u) return res.status(404).json({ ok: false, error: 'Cuenta no encontrada' });
+            res.json({ ok: true, ...PlanApp.publico(u), sinLimites: req.nexa.sinLimites });
+        } catch (e) { logger.error(`[nexa plan] ${e.message}`); res.status(503).json({ ok: false, code: 'PLAN_NO_DISPONIBLE', error: 'No pude leer tu plan ahora.' }); }
+    });
+
+    // ── 6. «Contesto por ti»: comodidad de Premium. Apagarlo nunca pide plan (si vence, la persona lo puede apagar) ──
+    const contesto = permisos.con('contesto'), entrar = permisos.app();
+    const conContesto = (req, res, next) => (req.body?.encendida === false ? entrar : contesto)(req, res, next);
+    app.post('/nexus/ausencia', verificarToken, conContesto, async (req, res) => {
         try {
             if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
-            const r = await Ausencia.poner(req.usuario, req.body || {});
+            const r = await Ausencia.poner(req.usuario, req.body || {}, { dueno: req.nexa.sinLimites });
             if (r.ok === false) return res.status(r.status || 400).json(r);
             logger.info(`[nexa ausencia] @${req.usuario} ${r.encendida ? `encendida (${Object.keys(r.canales).filter(c => r.canales[c]).join(', ')})` : 'apagada'}`);
             res.json(r);
         } catch (e) { logger.error(`[nexa ausencia] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude cambiarlo ahora. Inténtalo otra vez.' }); }
     });
-    app.get('/nexus/ausencia', verificarToken, soloDueno, async (req, res) => {
+    app.get('/nexus/ausencia', verificarToken, permisos.app(), async (req, res) => {
         try { res.json(await Ausencia.estado(req.usuario)); }
         catch (e) { logger.error(`[nexa ausencia] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude leerlo ahora.' }); }
     });
-    app.get('/nexus/ausencia/resumen', verificarToken, soloDueno, (req, res) => res.json({ ok: true, personas: Ausencia.entregarResumen(req.usuario) }));
-    app.post('/nexus/atender', verificarToken, soloDueno, async (req, res) => {
+    app.get('/nexus/ausencia/resumen', verificarToken, permisos.app(), (req, res) => res.json({ ok: true, personas: Ausencia.entregarResumen(req.usuario) }));
+    app.post('/nexus/atender', verificarToken, permisos.con('contesto'), async (req, res) => {
         try {
             if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
             const b = req.body || {};
             if (b.canal !== 'business') return res.status(400).json({ ok: false, code: 'CANAL', error: 'Por ahora solo contesto WhatsApp Business desde el teléfono.' });
             const a = await Ausencia.encendida(req.usuario, 'business');
             if (!a) return res.status(409).json({ ok: false, code: 'APAGADA', error: '«Contesto por ti» está apagado para Business.' });
-            const v = Atender.validar({ ...b, dueno: b.dueno || a.nombre });
+            const v = Atender.validar({ ...b, dueno: b.dueno || a.nombre, neutro: !req.nexa.sinLimites });
             if (!v) return res.status(400).json({ ok: false, error: 'Falta la conversación, y lo último tiene que ser de la otra persona.' });
             const t0 = Date.now();
             const r = await Atender.atender(v);
@@ -271,9 +279,8 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
         } catch (e) { logger.error(`[nexa atender] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude contestar ahora.' }); }
     });
 
-    app.post('/nexus/manos', verificarToken, async (req, res) => {
+    app.post('/nexus/manos', verificarToken, permisos.app('Por ahora las manos de Nexa son solo para la cuenta del dueño de Lurveta.'), async (req, res) => {
         try {
-            if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora las manos de Nexa son solo para la cuenta del dueño de Lurveta.' });
             if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento y sigue.' });
             const b = req.body || {};
             const tarea = corta(b.tarea, 500);
