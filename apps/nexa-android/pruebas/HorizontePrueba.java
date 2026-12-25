@@ -98,6 +98,13 @@ public class HorizontePrueba {
         Oye o2 = new Oye(); Horizonte q = nueva(o2); q.quieto = true; q.oir(false); q.abrio(); cuadro(q, 1 / 60.0);
         ok("con las animaciones apagadas, se ve que oye igual", "oyendo".equals(q.est));
 
+        // La versión ligera (ahorro de batería, teléfono caliente o lento): sin sombras ni olas, pero oír se sigue viendo moverse
+        Oye o3 = new Oye(); Horizonte g = nueva(o3); g.ligera = true; g.oir(false);
+        ok("ligera: antes de abrirse el micrófono se mueve", semueve(g, 30));
+        g.abrio(); g.nivel(0);
+        ok("ligera: en silencio, con el micrófono abierto, se mueve", semueve(g, 180));
+        g.pensar(); ok("ligera: pensando se mueve", semueve(g, 40));
+
         // Primer atajo, decidido en el teléfono
         ok("texto en inglés: el primer atajo es Traducir", "otro".equals(Horizonte.queHay("Hello, are you coming to the party with your friends? It is at the beach", false)));
         ok("texto en español: Repetir", "normal".equals(Horizonte.queHay("Hola, ¿vienes a la fiesta con tus amigos? Es en la playa de la casa", false)));

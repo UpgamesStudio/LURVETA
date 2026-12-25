@@ -234,7 +234,7 @@ final class Horizonte {
         else if (eleg >= 0) { lleno.a = 1; iLleno = eleg; }
         // La voz: con el micrófono, su volumen real; mientras oye y aún no hay voz, una respiración suave, para que nunca se vea quieta
         double s = .35 + .65 * Math.abs(Math.sin(t * 8.3) * Math.sin(t * 3.1 + 1)), ob;
-        if ("oyendo".equals(est)) ob = Math.max(nivel, oyeDeVerdad ? .22 + .12 * Math.sin(t * 2.4) : .1);
+        if ("oyendo".equals(est)) ob = Math.max(nivel, oyeDeVerdad ? .3 + .14 * Math.sin(t * 2.4) : .1);
         else ob = vozA * (q ? .6 : s);
         voz += (ob - voz) * (1 - Math.exp(-dt * (ob > voz ? 26 : 11)));
         kTxt = "hablando".equals(est) ? cl(te / durTxt) : 1;
@@ -261,7 +261,8 @@ final class Horizonte {
         lengua();
         for (R x : new R[] { by, sx, kb, oculta, presa, pr, rev, lin, bb, bs, rx, mini, gris, tacha, dia, apaga, ow, gc, gh, rr, lw, lh, ly, la, lleno }) x.tick(dt, q);
         boolean gira = "pensando".equals(e) || ("oyendo".equals(e) && !oyeDeVerdad);
-        if (gira) sp += dt * (q ? 0 : 900 + 700 * Math.sin(te * 3.2)); else sp = 0;
+        // en la versión ligera la orilla se ve solo cerca de la burbuja: la luz va y viene por ese tramo, nunca se pierde de vista
+        if (gira) { if (ligera && !q) sp = 200 * Math.sin(te * 2.4); else sp += dt * (q ? 0 : 900 + 700 * Math.sin(te * 3.2)); } else sp = 0;
     }
 
     /** ¿Ya no se mueve nada? Entonces no se dibuja ni un cuadro más (reposo). */
@@ -402,7 +403,7 @@ final class Horizonte {
         if (L > 0) s0 = cl(by0 - radio, 0, HH - radio - rb);
         else { s0 = Ps[0]; for (int i = 0; i < n; i++) if (Px[i] == 0 && Py[i] <= by0) { s0 = Ps[i]; break; } }
         double revx = cl(rev.x), bbv = bb.x * (1 - o * 1.3) * (1 - suelta) * (1 - minix) * (junto ? 1 - ss(30, 110, lw.x) * .85 : 1), bsv = bs.x; boolean soloLado = ligera;
-        boolean hablan = "hablando".equals(e) || "dia".equals(e); double olas = !ligera && ("oyendo".equals(e) || hablan) ? voz : 0, yl = junto ? by0 : ly.x, hl = lw.x > 20 ? lh.x / 2 + 15 : -99;
+        boolean hablan = "hablando".equals(e) || "dia".equals(e); double olas = ("oyendo".equals(e) || hablan) ? voz : 0, yl = junto ? by0 : ly.x, hl = lw.x > 20 ? lh.x / 2 + 15 : -99;
         double[] pv = new double[n], pds = new double[n];
         for (int i = 0; i < n; i++) {
             double ds = Ps[i] - s0; if (ds > TT / 2) ds -= TT; if (ds < -TT / 2) ds += TT; double as = Math.abs(ds); pds[i] = ds;
@@ -486,7 +487,7 @@ final class Horizonte {
             boolean gira = "pensando".equals(e) || ("oyendo".equals(e) && !oyeDeVerdad);
             if (gira) {
                 for (int k = 44; k >= 0; k--) {
-                    double u = 1 - k / 44.0, l2 = sp - k * 7; if (l2 < 0 && !quieto) continue;
+                    double u = 1 - k / 44.0, l2 = sp - k * 7; if (l2 < 0 && !quieto && !ligera) continue;
                     double[] a2 = en(l2, I0, TL, N), b2 = en(l2 - 7, I0, TL, N); if (a2[2] < .3) continue;
                     c.alfa(u * linx); c.empezar(); c.mover(b2[0], b2[1]); c.linea(a2[0], a2[1]); c.trazo(mc(OS, AM, u * u), 1.2 + 3.4 * u);
                 }

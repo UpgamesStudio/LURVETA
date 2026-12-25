@@ -569,7 +569,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 StringBuilder b = new StringBuilder();
                 for (android.speech.tts.Voice x : v.getVoices()) if (x.getLocale() != null && "es".equals(x.getLocale().getLanguage()) || x.getLocale() != null && "spa".equals(x.getLocale().getISO3Language()))
                     b.append(x.getName()).append(" (").append(x.getQuality()).append(x.isNetworkConnectionRequired() ? ", red" : "").append(x.getFeatures() != null && x.getFeatures().contains(android.speech.tts.TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) ? ", sin bajar" : "").append(") ");
-                Log.i("ManosNexa", "prueba: voces en español: " + b);
+                Log.i("ManosNexa", "prueba: voz, voces en español: " + b);
             } catch (Exception ignorada) { /* sin lista */ }
             v.synthesizeToFile(frase, null, new java.io.File(dir, "voz-antes.wav"), "antes");
         });

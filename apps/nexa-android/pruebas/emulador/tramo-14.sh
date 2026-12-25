@@ -99,9 +99,10 @@ hz cerrar 1
 hz dia 1
 foto e14-18-borde-del-mensaje-del-dia
 hz sindia 1
-marca 'OTRAS' 'horizonte|prueba:' 40
+marca 'OTRAS' 'horizonte|boton:|prueba:' 40
 
 # 8. Encima de un banco se esconde con su sonido y se quitan sus ventanas; al salir, vuelve
+$ADB shell input keyevent 3; sleep 2
 gancho "--es vetada_prueba com.android.settings" 2
 $ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1 || true; sleep 3
 foto e14-19-banco

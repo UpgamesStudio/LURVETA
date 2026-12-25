@@ -65,7 +65,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     private float d;
     private Lienzo lienzo; private WindowManager.LayoutParams pLienzo;
     private Toque toque; private WindowManager.LayoutParams pToque;
-    private final List<View> zonas = new ArrayList<>(); private String firmaZonas = "";
+    private final List<View> zonas = new ArrayList<>(); private String firmaZonas = "", nombresZonas = "";
     private boolean corriendo, escondida, quitada, grande;
     private long antes;
     private final Typeface letra;
@@ -176,18 +176,18 @@ final class HorizonteNexa implements Horizonte.Oyente {
     }
 
     // ── Lo que llega del panel ──
-    void oir(boolean deVoz) { ui.post(() -> { m.ligera = ligera(); m.primeroAcc = primerAtajo(); m.oir(deVoz); leerHuecos(); arrancar(); }); }
+    void oir(boolean deVoz) { ui.post(() -> { m.ligera = ligera() || lenta; m.oir(deVoz); arrancar(); leerAparte(true); }); }
     void abrio() { ui.post(() -> { m.abrio(); arrancar(); }); }
     void palabras(String p) { ui.post(() -> { m.palabras(p); arrancar(); }); }
     void nivel(float rmsDb) { m.nivel(Math.max(0, Math.min(1, (rmsDb + 2) / 12.0))); }
     void pensar() { ui.post(() -> { m.pensar(); arrancar(); }); }
     void hacer(String paso) { ui.post(() -> { double av = "haciendo".equals(m.est) ? Math.min(.9, m.pr.a + .2) : .15; m.hacer(paso, av); arrancar(); }); }
-    void decir(String t) { ui.post(() -> { leerHuecos(); m.decir(t, Math.max(1.2, t.length() * .066)); arrancar(); }); }
+    void decir(String t) { ui.post(() -> { leerAparte(false); m.decir(t, Math.max(1.2, t.length() * .066)); arrancar(); }); }
     void dijo() { ui.post(() -> { m.dijo(); arrancar(); }); }
     void acabar() { ui.post(() -> { m.acabar(); arrancar(); }); }
-    void fallar(String t) { ui.post(() -> { leerHuecos(); m.fallar(t); arrancar(); }); }
+    void fallar(String t) { ui.post(() -> { leerAparte(false); m.fallar(t); arrancar(); }); }
     void cerrar() { ui.post(() -> { if (!"reposo".equals(m.est) && !"sorda".equals(m.est) && !"banco".equals(m.est)) { m.cerrar(true); arrancar(); } }); }
-    void preguntar(String q, String[] ops, boolean riesgo, String pide) { ui.post(() -> { leerHuecos(); m.preguntar(q, ops, riesgo, pide); arrancar(); }); }
+    void preguntar(String q, String[] ops, boolean riesgo, String pide) { ui.post(() -> { leerAparte(false); m.preguntar(q, ops, riesgo, pide); arrancar(); }); }
     void sorda(boolean si) { ui.post(() -> { m.sorda(si); arrancar(); if (toque != null) toque.describir(); }); }
     void mensajeDelDia(boolean si) { ui.post(() -> { m.mensajeDelDia(si); arrancar(); }); }
     void escena(String e) {
@@ -225,20 +225,34 @@ final class HorizonteNexa implements Horizonte.Oyente {
         } catch (Exception ignorada) { /* sin pantalla */ }
         return "repetir";
     }
-    /** Dónde hay letra en la app de abajo, para que la lengüeta busque el hueco (una vez al salir, no en cada cuadro). */
-    private void leerHuecos() {
-        try {
-            List<double[]> l = s.letrasParaHorizonte(d);
-            m.tx.clear(); if (l != null) m.tx.addAll(l);
-        } catch (Exception ignorada) { m.tx.clear(); }
+    /**
+     * Dónde hay letra en la app de abajo (para que la lengüeta busque el hueco) y cuál es el primer atajo. Leer la pantalla
+     * por accesibilidad tarda: se hace en otro hilo, así la burbuja se mueve desde el primer cuadro y nunca se traba.
+     */
+    private volatile int lecturas;
+    private void leerAparte(final boolean atajo) {
+        final int yo = ++lecturas;
+        new Thread(() -> {
+            List<double[]> l = null; String pa = null;
+            try { l = s.letrasParaHorizonte(d); } catch (Exception ignorada) { /* sin pantalla */ }
+            if (atajo) pa = primerAtajo();
+            final List<double[]> L = l; final String PA = pa;
+            ui.post(() -> {
+                if (yo != lecturas) return;
+                m.tx.clear(); if (L != null) m.tx.addAll(L);
+                if (PA != null && !m.conAcc()) m.primeroAcc = PA;          // si los atajos ya se ven, no cambian bajo el dedo
+            });
+        }, "nexa-horizonte-lee").start();
     }
 
     // ── El reloj de cuadros: un solo Choreographer, que se detiene cuando ya no se mueve nada ──
     private final Choreographer.FrameCallback cuadro = new Choreographer.FrameCallback() {
         @Override public void doFrame(long ns) {
             if (quitada || lienzo == null) { corriendo = false; return; }
-            double dt = antes == 0 ? 1 / 60.0 : Math.min(.05, (ns - antes) / 1e9);
+            double real = antes == 0 ? 1 / 60.0 : (ns - antes) / 1e9;
+            double dt = Math.min(.2, real);              // los tiempos son de reloj: si un cuadro tarda, la animación no va en cámara lenta
             antes = ns;
+            medirRitmo(real);
             m.tick(dt);
             boolean quieta = m.quieta();
             medirToque();
@@ -250,6 +264,18 @@ final class HorizonteNexa implements Horizonte.Oyente {
             Choreographer.getInstance().postFrameCallback(this);
         }
     };
+    // Si el teléfono no alcanza a dibujarla con fluidez (cuadros de más de 34 ms seguidos), pasa a la versión ligera:
+    // sin sombras, solo la orilla de su lado. Sigue viéndose que oye, que piensa y que hace
+    private boolean lenta; private int nRitmo; private double sumaRitmo;
+    private void medirRitmo(double real) {
+        if (lenta || pruebaDibujo || !m.activa()) { nRitmo = 0; sumaRitmo = 0; return; }
+        if (real > .5) return;                         // una pausa (pantalla apagada, cambio de app) no cuenta
+        nRitmo++; sumaRitmo += real;
+        if (nRitmo < 45) return;
+        if (sumaRitmo / nRitmo > .034) { lenta = true; m.ligera = true; Registro.i(TAG, "horizonte: versión ligera, el teléfono va lento (" + Math.round(sumaRitmo / nRitmo * 1000) + " ms por cuadro)"); }
+        nRitmo = 0; sumaRitmo = 0;
+    }
+
     private void arrancar() {
         if (corriendo || quitada) return;
         corriendo = true; antes = 0;
@@ -283,10 +309,19 @@ final class HorizonteNexa implements Horizonte.Oyente {
         if (m.conAcc() && m.zAcc != null && m.visAcc != null) for (int i = 0; i < m.zAcc.length && i < m.visAcc.length; i++) { r.add(m.zAcc[i]); nom.add(m.visAcc[i]); cual.add(-1 - i); }
         if ("preguntando".equals(m.est) && m.zOps != null && m.eleg < 0) for (int i = 0; i < m.zOps.length; i++) { r.add(m.zOps[i]); nom.add(m.ops[i]); cual.add(i); }
         for (double[] q : r) f.append(Math.round(q[0] / 8)).append(',').append(Math.round(q[1] / 8)).append(',').append(Math.round(q[2] / 8)).append(';');
-        String firma = f.toString();
+        String firma = f.toString(), nombres = String.join(",", nom) + "|" + cual;
         if (firma.equals(firmaZonas)) return;
         firmaZonas = firma;
+        // Los mismos atajos o respuestas que ya están: solo se mueven sus ventanas, no se rehacen
+        if (nombres.equals(nombresZonas) && zonas.size() == r.size()) {
+            for (int i = 0; i < r.size(); i++) {
+                double[] q = r.get(i); View z = zonas.get(i);
+                try { WindowManager.LayoutParams p = (WindowManager.LayoutParams) z.getLayoutParams(); p.x = px(q[0]); p.y = px(q[1]); p.width = px(q[2]); p.height = px(q[3]); wm.updateViewLayout(z, p); } catch (Exception ignorada) { /* ya no está */ }
+            }
+            return;
+        }
         quitarZonas();
+        firmaZonas = firma; nombresZonas = nombres;
         for (int i = 0; i < r.size(); i++) {
             double[] q = r.get(i); final int k = cual.get(i); final String n = nom.get(i);
             try {
@@ -299,7 +334,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
         }
         if (!r.isEmpty()) Registro.i(TAG, "horizonte: " + ("preguntando".equals(m.est) ? "respuestas " : "atajos ") + String.join(", ", nom));
     }
-    private void quitarZonas() { for (View z : zonas) { try { wm.removeView(z); } catch (Exception ignorada) { /* ya no estaba */ } } zonas.clear(); firmaZonas = ""; }
+    private void quitarZonas() { for (View z : zonas) { try { wm.removeView(z); } catch (Exception ignorada) { /* ya no estaba */ } } zonas.clear(); firmaZonas = ""; nombresZonas = ""; }
 
     // ── Horizonte.Oyente: lo que pasa por un toque o un estado ──
     @Override public void aviso(String que, String texto) { Sonidos.tocar(s, que, panel.sonidos()); if (pruebaDibujo && !"toca".equals(que)) Registro.i(TAG, "horizonte: suena «" + que + "»"); }
