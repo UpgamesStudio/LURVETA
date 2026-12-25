@@ -12,6 +12,7 @@
  */
 'use strict';
 
+const Hilo = require('./hilo');
 const llm = require('./llm');
 const H = require('./herramientas');
 const { sinEnlaces } = H;
@@ -68,6 +69,9 @@ function sistema({ usuario, contexto, gustos, intencion }) {
     ];
     // App de Nexa en el teléfono (pestaña «app»): el tono que eligió el dueño, «Más tierna». La web sigue igual.
     if (contexto?.pestana === 'app') lineas.push(TELEFONO_APP, TONO_APP);
+    // 0.6.6: de qué teléfono habla (antes iba pegado a cada mensaje y quedaba en el historial) y lo hecho en el teléfono
+    if (contexto?.pestana === 'app' && contexto.equipo) lineas.push(`Su teléfono es un ${contexto.equipo}: si hablas del teléfono, que sea de ese.`);
+    if (contexto?.pestana === 'app' && contexto.hilo?.length) lineas.push(Hilo.textoHilo(contexto.hilo));
     if (intencion && PISTA[intencion]) lineas.push(`Pista (orientativa, decide tú con toda la conversación): parece que ${PISTA[intencion]}.`);
     if (contexto) {
         const c = [];
