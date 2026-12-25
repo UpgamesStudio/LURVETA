@@ -338,7 +338,9 @@ final class Horizonte {
         for (double y = 78; y <= fin - (dos ? h + 8 : h / 2 + 24); y += 6) {
             double dy = Math.abs(y - b), y2 = y + 82;
             if (dy < (dos ? 22 : h / 2) + 68 || dos && (Math.abs(y2 - b) < 96 || b > y && b < y2)) continue;
-            double c = choca(y, h, w, dos) + dy * 4; if (c < c0) { c0 = c; mejor = y; junto = false; }
+            // Un sitio cuenta solo si de verdad está libre: tapar un poco de letra lejos de la burbuja es peor que ir junto a ella
+            double tapa = choca(y, h, w, dos); if (tapa > 60) continue;
+            double c = tapa + dy * 4; if (c < c0) { c0 = c; mejor = y; junto = false; }
         }
         abajo = !dos || !junto || b + 82 + 36 < fin; return mejor;
     }
