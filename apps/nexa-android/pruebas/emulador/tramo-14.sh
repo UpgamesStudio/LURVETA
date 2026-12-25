@@ -27,7 +27,7 @@ marca 'REPOSO' 'horizonte|boton:|prueba:' 30
 
 # 2. Tocarla es hablar: oye ya, sin «Dime», sin hoja «Te escucho» y sin dial. Las dos notas cuando se abre el micrófono
 gancho "--es dial abre" 0
-sleep 0.35
+espera_n 'horizonte: toque' 1 5        # se mide en cuanto el toque llegó (en el emulador la orden por adb a veces tarda)
 foto e14-02-al-tocar
 se_mueve AL_TOCAR
 sleep 0.8

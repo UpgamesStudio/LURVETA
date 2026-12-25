@@ -69,6 +69,11 @@ if ! $ADB logcat -d -s ManosNexa | grep -q 'TEXTOFALSO web lista'; then gancho "
 sleep 2
 decir 'nexa lee el segundo párrafo' 1
 espera_n 'panel: dice' 1 30
+# Si el emulador tumbó la página de prueba mientras Nexa la leía, se abre otra vez y se repite la orden (una vez)
+if $ADB logcat -d -s ManosNexa | grep -q 'TEXTOFALSO la página se cayó'; then
+  gancho "--es texto_falso web" 2; espera_n 'TEXTOFALSO web lista' 2 30; sleep 2
+  decir 'nexa lee el segundo párrafo' 1; espera_n 'panel: dice' 2 30
+fi
 sleep 3
 marca 'PAGINA WEB' 'paso:|fin ok|pantalla:|panel: dice|prueba: TEXTOFALSO' 30
 
