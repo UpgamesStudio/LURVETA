@@ -5,6 +5,9 @@
 #   compila la versión de publicación firmada; si no, una de prueba (instalable a mano igualmente).
 # - Si existe el secreto NEXA_FIRMA (una frase), la versión de prueba sale siempre con la misma firma
 #   (apps/nexa-android/herramientas/firma.py), y cada APK se instala encima de la anterior.
+# - Publicar en Lurveta (para el botón Actualizar de la app) solo pasa si se lanza A MANO con publicar=true, después de
+#   que todas las pruebas pasaron y la APK salió con la firma fija. Usa el secreto NEXA_APP_PUBLICAR_CLAVE, que solo
+#   sirve para publicar (scripts/publicar-apk-nexa.js). No cambia la versión mínima: no bloquea ninguna versión anterior.
 name: APK Nexa
 
 on:
@@ -13,12 +16,22 @@ on:
       - 'apps/nexa-android/**'
       - '.github/workflows/apk-nexa.yml'
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Publicar esta APK en Lurveta para el botón Actualizar (solo una versión completa y probada)'
+        type: boolean
+        default: false
+      cambios:
+        description: 'Qué trae esta versión (se muestra en la app, máximo 300 caracteres)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: apk-nexa-${{ github.ref }}
+  # Una publicación nunca la corta otra compilación
+  group: apk-nexa-${{ github.ref }}-${{ inputs.publicar && github.run_id || 'compilar' }}
   cancel-in-progress: true
 
 jobs:
@@ -122,8 +135,10 @@ jobs:
             export NEXA_KEYSTORE="$RUNNER_TEMP/nexa.keystore"
             compilar assembleRelease
             cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Nexa.apk"
+            touch "$RUNNER_TEMP/firma-fija"
           else
             if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
+              touch "$RUNNER_TEMP/firma-fija"
               export NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa
               NEXA_KEYSTORE_PASSWORD="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"; export NEXA_KEYSTORE_PASSWORD NEXA_KEY_PASSWORD="$NEXA_KEYSTORE_PASSWORD"
             fi
@@ -139,3 +154,14 @@ jobs:
           name: Nexa-apk
           path: ${{ runner.temp }}/Nexa.apk
           if-no-files-found: error
+
+      - name: Publicar en Lurveta (solo a mano, con publicar=true)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publicar }}
+        working-directory: .
+        env:
+          NEXA_APP_PUBLICAR_CLAVE: ${{ secrets.NEXA_APP_PUBLICAR_CLAVE }}
+          CAMBIOS: ${{ inputs.cambios }}
+        run: |
+          # Solo con la firma fija: una APK con otra firma no se instala encima de la que ya tiene el teléfono
+          if [ ! -f "$RUNNER_TEMP/firma-fija" ]; then echo "::error::Esta APK no salió con la firma fija (NEXA_FIRMA): no se publica"; exit 1; fi
+          node scripts/publicar-apk-nexa.js "$RUNNER_TEMP/Nexa.apk" apps/nexa-android/android/app/build.gradle "$CAMBIOS"

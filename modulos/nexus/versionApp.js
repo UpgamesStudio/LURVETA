@@ -9,6 +9,10 @@
  *   POST /nexus/app/minimo/atras         → { ok, minimo }  (vuelve al mínimo anterior)
  *
  * Fase de prueba: todo esto es solo para la cuenta del dueño (OWNER_EMAIL); la APK no queda en ningún enlace público.
+ * Publicar desde GitHub (workflow «APK Nexa» con publicar=true): las DOS rutas de publicar aceptan también la cabecera
+ * X-Nexa-Publicar con la clave NEXA_APP_PUBLICAR_CLAVE (variable de Railway, mínimo 32 caracteres; la misma va en un
+ * secreto de GitHub). Esa clave solo inicia y completa una subida: no lee versiones, no descarga APK, no toca la mínima
+ * ni sirve para nada más del servidor. Sin la variable, publicar con clave queda apagado.
  * El bloqueo del lado del servidor (exigir): las rutas de Nexa que usa la APP responden 426 ACTUALIZACION_REQUERIDA a
  * una versión menor a la mínima, o a una petición de la app sin versión o con una inválida. La web de Nexa nunca se
  * bloquea por esto. NEXA_APP_SIN_BLOQUEO=1 lo apaga del todo (volver atrás rápido desde Railway).
@@ -18,6 +22,15 @@
 const crypto = require('crypto');
 
 const CANAL = 'prueba', PARTE = 10 * 1024 * 1024, TOPE = 200 * 1024 * 1024;
+const CABECERA_PUBLICAR = 'x-nexa-publicar', MIN_CLAVE = 32;
+
+/** ¿La clave que llega es la de publicar? Comparación en tiempo constante; nunca se escribe la clave en ningún lado. */
+function clavePublicarValida(dada, env = process.env) {
+    const real = String(env.NEXA_APP_PUBLICAR_CLAVE || '');
+    if (real.length < MIN_CLAVE || typeof dada !== 'string' || !dada) return false;
+    const h = s => crypto.createHash('sha256').update(s).digest();
+    return crypto.timingSafeEqual(h(dada), h(real));
+}
 /** Las rutas de Nexa que usa la app y se bloquean con una versión vieja. Quedan abiertas: la sesión (/auth), /nexus/app/*
  *  (consultar y descargar la actualización), /nexus/status y lo de la web que la app no usa. La emergencia no pasa por el servidor. */
 const RUTAS_APP = ['/nexus/plan', '/nexus/manos', '/nexus/redactar', '/nexus/chat', '/nexus/pantalla', '/nexus/ausencia', '/nexus/atender', '/nexus/agente', '/nexus/github', '/nexus/publicar', '/nexus/historial', '/nexus/cuota', '/nexus/lurs'];
@@ -183,15 +196,31 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
     }
 
     const envolver = fn => async (req, res) => { try { await fn(req, res); } catch (e) { logger.warn?.(`[nexa-app] ${e.message}`); res.status(502).json({ ok: false, error: 'No se pudo completar. Inténtalo en unos minutos.' }); } };
+    /** Publicar: con la clave de publicar (GitHub) o con la sesión del dueño. La clave no abre ninguna otra ruta. */
+    const fallos = new Map();   // ip → [veces, desde]: frena a quien prueba claves
+    const publicadorODueno = (verificarToken, soloDueno) => (req, res, next) => {
+        const dada = (req.headers || {})[CABECERA_PUBLICAR];
+        if (dada === undefined) return verificarToken(req, res, () => soloDueno(req, res, next));
+        const ip = String(req.ip || '');
+        const f = fallos.get(ip);
+        if (f && f[0] >= 10 && Date.now() - f[1] < 3600e3) return res.status(429).json({ ok: false, error: 'Demasiados intentos con una clave equivocada. Espera una hora.' });
+        if (!clavePublicarValida(String(dada), env)) {
+            fallos.set(ip, f && Date.now() - f[1] < 3600e3 ? [f[0] + 1, f[1]] : [1, Date.now()]);
+            logger.warn?.(`[nexa-app] intento de publicar con una clave no válida${String(env.NEXA_APP_PUBLICAR_CLAVE || '').length < MIN_CLAVE ? ' (publicar con clave está apagado)' : ''}`);
+            return res.status(403).json({ ok: false, error: 'Clave de publicación no válida.' });
+        }
+        req.usuario = 'github';   // queda como «por» en la versión publicada
+        return next();
+    };
     function registrar(app, { verificarToken, soloDueno }) {
         app.get('/nexus/app/version', verificarToken, soloDueno, envolver(version));
         app.get('/nexus/app/apk/:codigo', verificarToken, soloDueno, envolver(apk));
-        app.post('/nexus/app/publicar/iniciar', verificarToken, soloDueno, envolver(iniciar));
-        app.post('/nexus/app/publicar/completar', verificarToken, soloDueno, envolver(completar));
+        app.post('/nexus/app/publicar/iniciar', publicadorODueno(verificarToken, soloDueno), envolver(iniciar));
+        app.post('/nexus/app/publicar/completar', publicadorODueno(verificarToken, soloDueno), envolver(completar));
         app.post('/nexus/app/minimo', verificarToken, soloDueno, envolver(minimo));
         app.post('/nexus/app/minimo/atras', verificarToken, soloDueno, envolver(atras));
     }
-    return { exigir, registrar, estado, olvidar, handlers: { version, apk, iniciar, completar, minimo, atras } };
+    return { exigir, registrar, estado, olvidar, publicadorODueno, handlers: { version, apk, iniciar, completar, minimo, atras } };
 }
 
-module.exports = { RUTAS_APP, crear, esApp, versionDe, minimoReal, validar, repoMongo, repoMemoria };
+module.exports = { RUTAS_APP, crear, esApp, versionDe, minimoReal, validar, repoMongo, repoMemoria, clavePublicarValida, CABECERA_PUBLICAR, MIN_CLAVE };
