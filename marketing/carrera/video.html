@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Última vuelta</title>
+<!-- Monta las tomas grabadas del juego con sus rótulos. ?v=1 vertical, ?v=0 horizontal. Lo graba ../creadores/render.js (node render.js v carrera). -->
+<style>@font-face{font-family:Tight;font-weight:100 900;src:url(../creadores/fuentes/InterTight.woff2)}
+*{margin:0;box-sizing:border-box}body{background:#000;overflow:hidden;font-family:Tight;color:#fff;-webkit-font-smoothing:antialiased}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden}.h #c{width:1920px;height:1080px}#c>*{position:absolute}#f{inset:0;width:100%;height:100%}
+#flash,#sombra,#negro{inset:0}#flash{background:#fff4e2}#negro{background:#000}#sombra{background:linear-gradient(#0000 52%,#02061266 72%,#0206128c)}
+.titulo{left:72px;right:72px;top:210px;font-weight:800;font-size:92px;line-height:1.02;white-space:nowrap;letter-spacing:-.035em;color:#0a1238}.titulo span{display:block}.titulo .azul{color:#0d3bdc}
+.h .titulo{left:96px;top:78px}#vuelta{font-size:168px;top:200px}.h #vuelta{font-size:150px;top:70px}
+#puesto{left:72px;top:180px;height:112px;display:flex;font-weight:800;transform-origin:0 50%}.h #puesto{left:96px;top:72px;height:96px}
+#puesto b{background:#0d47ff;padding:0 30px;font-size:80px;line-height:112px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:156px;text-align:center;overflow:hidden}.h #puesto b{font-size:68px;line-height:96px;min-width:136px}
+#puesto i{font-style:normal;background:#0a1238;padding:0 28px;font-size:38px;font-weight:600;line-height:112px}.h #puesto i{line-height:96px;font-size:34px}#puesto.uno b{background:#fff;color:#0d47ff}
+#radio{left:72px;right:132px;top:1268px}.h #radio{left:360px;right:360px;top:830px;text-align:center}
+#quien{display:flex;align-items:center;gap:18px;font-weight:700;font-size:38px;letter-spacing:.01em;margin-bottom:16px}.h #quien{justify-content:center;font-size:28px;margin-bottom:10px}
+#ondas{display:flex;gap:5px;align-items:center;height:36px}#ondas u{width:6px;border-radius:3px;background:currentColor;display:block}
+#dice{font-weight:650;font-size:62px;line-height:1.12;letter-spacing:-.022em;text-wrap:balance;text-shadow:0 2px 22px #01051299,0 1px 3px #010512b3}.h #dice{font-size:52px}
+#fin{left:0;right:0;top:1240px;text-align:center}.h #fin{top:118px}#marca{display:flex;justify-content:center;align-items:center;gap:30px;margin-bottom:34px}#marca img{height:104px}#marca b{font-weight:800;font-size:128px;line-height:1;letter-spacing:-.05em;color:#5ff0ff;translate:0 -4px}.h #marca img{height:100px}.h #marca b{font-size:122px}
+#fin p{font-weight:700;font-size:64px;letter-spacing:-.03em;line-height:1.1}.h #fin p{font-size:56px}#fin a{display:inline-block;margin-top:26px;font-weight:600;font-size:40px;letter-spacing:-.01em;background:#0d47ff;padding:20px 38px}.h #fin a{font-size:34px;margin-top:20px;padding:16px 32px}
+</style>
+<div id="c"><img id="f"><div id="sombra"></div>
+<div class="titulo" id="gancho"><span>Esto es un juego.</span><span class="azul">Corre en tu navegador.</span></div><div class="titulo" id="vuelta">Última<br>vuelta</div>
+<div id="puesto"><b></b><i>Lurveta Racing</i></div><div id="radio"><div id="quien"><div id="ondas"></div><span></span></div><div id="dice"></div></div>
+<div id="flash"></div><div id="negro"></div><div id="fin"><div id="marca"><img src="../../public/icons/logo-lurveta.svg"><b>Racing</b></div><p>Juega gratis. Sin instalar nada.</p><a>lurveta.com/games/monoplaza</a></div></div>
+<script type="module">
+const V = new URLSearchParams(location.search).get('v') !== '0', $ = q => document.querySelector(q), S = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) ** 4, sale = (t, a, b, d = .3) => Math.min(S((t - a) / d), Math.max(0, Math.min(1, (b - t) / .12)));
+document.body.className = V ? 'v' : 'h';
+const DIR = new URLSearchParams(location.search).get('dir') || 'tomas'; const M = await (await fetch('montaje.json')).json(), { TOMAS } = await import('./tomas.js'), CUADROS = M.orden.flatMap(id => Array.from({ length: Math.round(TOMAS.find(x => x.id === id).dur * 30) }, (_, i) => `${DIR}/${V ? 'v' : 'h'}/${id}/${String(i).padStart(4, '0')}.jpg`));
+window.FPS = 30; window.DURACION = CUADROS.length / 30;
+$('#ondas').innerHTML = '<u></u>'.repeat(7);
+const FRASES = M.voces.flatMap(([k, , dur, t, f]) => f.map(([a, x], i) => ({ quien: k.startsWith('ing') ? 'Ingeniero' : 'Piloto', a: t + a, b: i < f.length - 1 ? t + f[i + 1][0] : t + Math.max(dur, 1) + .25, x, primera: !i })));
+window.render = async t => {
+  const f = $('#f'), src = CUADROS[Math.min(CUADROS.length - 1, Math.round(t * 30))]; if (f.getAttribute('src') !== src) { f.src = src; await f.decode(); }
+  const pon = (q, o, y = 0) => { const e = $(q); e.style.opacity = o; e.style.visibility = o ? '' : 'hidden'; e.style.translate = `0 ${y}px`; };
+  // el gancho: qué es esto, desde el primer cuadro
+  pon('#gancho', t < 3.5 ? Math.min(1, (3.5 - t) / .15) : 0); { const s = $('.azul'), k = S((t - .7) / .35); s.style.opacity = k; s.style.translate = `0 ${(1 - k) * 26}px`; }
+  { const k = sale(t, 28.05, 30, .35); pon('#vuelta', k, (1 - S((t - 28.05) / .35)) * 34); $('#vuelta').style.letterSpacing = (-.05 + .012 * Math.max(0, t - 28)) + 'em'; }
+  // el puesto en carrera: baja con el golpe y sube con cada adelantamiento
+  const P = M.puesto, i = P.findLastIndex(([a]) => t >= a), k = i < 0 ? 0 : S((t - P[i][0]) / .28); pon('#puesto', i < 0 || t >= 45 || (t > 27.98 && t < 30) ? 0 : 1); if (i >= 0) { const b = $('#puesto b'); b.textContent = 'P' + P[i][1]; $('#puesto').className = P[i][1] === 1 ? 'uno' : ''; $('#puesto').style.scale = i ? 1 + .22 * (1 - k) : 1; }
+  const r = FRASES.find(x => t >= x.a && t < x.b); pon('#radio', r ? r.primera ? sale(t, r.a, r.b, .16) : 1 : 0); $('#sombra').style.opacity = r && t < 45 ? 1 : .35;
+  if (r) { $('#dice').textContent = r.x; $('#quien span').textContent = r.quien; $('#quien').style.color = r.quien === 'Piloto' ? '#5ff0ff' : '#ffd84a'; [...$('#ondas').children].forEach((u, n) => u.style.height = 6 + 30 * Math.abs(Math.sin(t * (9 + n * 2.3) + n * 1.7) * Math.sin(t * 5 + n)) + 'px'); }
+  pon('#flash', Math.max(0, t < 10.4 ? 0 : 1 - (t - 10.4) / .16) * .75 + (t >= 45 ? Math.max(0, 1 - (t - 45) / .3) * .9 : 0)); $('#negro').style.opacity = t > 51.6 ? (t - 51.6) / .4 : 0;
+  { const k = S((t - 47) / .6); pon('#fin', k, (1 - k) * 40); $('#marca').style.scale = .94 + .06 * k + .006 * Math.max(0, t - 47); for (const [q, a] of [['#fin p', 47.6], ['#fin a', 48.2]]) { const v = S((t - a) / .45); $(q).style.opacity = v; $(q).style.translate = `0 ${(1 - v) * 24}px`; } }
+};
+window.listo = Promise.all([document.fonts.load('800 40px Tight'), document.fonts.load('600 40px Tight'), $('#fin img').decode()]);
+</script>
