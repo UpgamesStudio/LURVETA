@@ -4416,6 +4416,9 @@ public class ManosNexa extends AccessibilityService {
         String cual = nombreWa(pk);
         if (!abrirWa(pk) || !esperarApp(pk, 8000)) return new Hecho(tipo, false, "No pude abrir " + cual);
         int alto = getResources().getDisplayMetrics().heightPixels;
+        // En un teléfono lento la lista tarda en dibujarse después de abrir la app: se espera la lupa hasta 3 segundos
+        // antes de pensar que quedó dentro de un chat (un «atrás» de más cerraba la app y se iba a buscar en la otra)
+        for (int k = 0; k < 6 && !parar && lupaDeLista(leer()) == null && chatALaVista() == null; k++) dormir(500);
         // Si quedó dentro de otro chat o de un estado, atrás hasta la lista (máximo tres veces)
         for (int k = 0; k < 3 && !parar; k++) {
             if (lupaDeLista(leer()) != null) break;
